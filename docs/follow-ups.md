@@ -89,6 +89,9 @@ it. Sessions add to it by day; sprint lanes file follow-up issues instead. Movin
   cognitive-complexity) and its test 1 publicly-writable-directories, baselined in `eslint-suppressions.json`
   because the file is a byte-identical copy from Korean. Fix them in the root copy, port it to every repo, then
   `pnpm exec eslint . --prune-suppressions`. [28 Nov 2026, architect on the hookspath-ask port]
+- `callAsks` in `tools/hooks/hookspath-ask.mjs` stops at any subcommand but `config`, so `git clone -c
+core.hooks$X=…` with a key built from a variable does not ask. Fix it in the root copy with the findings above.
+  [28 Nov 2026, agy on #758]
 - `reusableVerdict` (`tools/gemini/rails.mjs:155`) reuses an earlier audit comment without checking
   `trustedComment(c)`; require it too. [28 Nov 2026, reviewer on #755]
 - The seek migration repeats one literal several times (SonarCloud on #737): name it once in the SQL. [28 Nov 2026,
