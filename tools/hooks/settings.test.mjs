@@ -113,6 +113,13 @@ test("the handoff hook runs when a turn ends and when a session starts or is cle
   assert.deepEqual(starts, ["startup|clear"]);
 });
 
+test("every Bash and PowerShell call passes the hookspath ask (any spelling of core.hooksPath)", () => {
+  const { hooks } = JSON.parse(read(".claude/settings.json"));
+  const ask = hooks.PreToolUse?.find((h) => /hookspath-ask\.mjs/.test(JSON.stringify(h)));
+  assert.ok(ask, "PreToolUse does not wire tools/hooks/hookspath-ask.mjs");
+  assert.equal(ask.matcher, "Bash|PowerShell");
+});
+
 for (const agent of ["implementer", "reviewer", "architect"]) {
   test(`the ${agent} agent can't use the web at all`, () => {
     const tools = disallowedTools(agent);
