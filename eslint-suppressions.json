@@ -674,6 +674,22 @@
       "count": 1
     }
   },
+  "tools/hooks/hookspath-ask.mjs": {
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    },
+    "sonarjs/regex-complexity": {
+      "count": 4
+    },
+    "sonarjs/super-linear-regex": {
+      "count": 2
+    }
+  },
+  "tools/hooks/hookspath-ask.test.mjs": {
+    "sonarjs/publicly-writable-directories": {
+      "count": 1
+    }
+  },
   "tools/hooks/quick-check.mjs": {
     "sonarjs/no-nested-template-literals": {
       "count": 1
