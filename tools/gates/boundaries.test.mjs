@@ -1,16 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, realpathSync } from "node:fs";
-import os from "node:os";
-import path from "node:path";
+import { realpathSync } from "node:fs";
 import { checkBoundaries } from "./boundaries.mjs";
-import { writeFiles } from "../hooks/test-helpers.mjs";
+import { makeTempDir, writeFiles } from "../hooks/test-helpers.mjs";
 
 const PACKAGES = ["engine", "content", "host", "ai", "app", "server"];
 
 // A throwaway workspace with all six packages plus `files` ({ "packages/engine/src/a.ts": "..." }).
 function workspace(files) {
-  const root = realpathSync(mkdtempSync(path.join(os.tmpdir(), "td-boundaries-")));
+  const root = realpathSync(makeTempDir("td-boundaries-"));
   const manifests = Object.fromEntries(
     PACKAGES.map((p) => [`packages/${p}/package.json`, JSON.stringify({ name: `@terminal-dusk/${p}` })]),
   );

@@ -3,10 +3,10 @@
 // keeps back for sessions it has just started. Each test gets its own empty state folder.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync } from "node:fs";
-import os from "node:os";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { WHO_AM_I } from "../github-trust.mjs";
+import { makeTempDir } from "../hooks/test-helpers.mjs";
 import { eastern, newWindow, nightShiftWork } from "./cue.mjs";
 import { main } from "./queue.mjs";
 import { backlog } from "./rules.mjs";
@@ -20,7 +20,7 @@ const DOC_TEXT = OCTOBER_DOC.replace(
   "**Window (UTC):** set by `/sprint-start`.",
 ).replace("issue `#<n>` (filled in at setup)", "issue `#290`");
 const CUE = new Date("2026-10-27T23:59:30Z");
-const fresh = () => mkdtempSync(path.join(os.tmpdir(), "sprint-state-"));
+const fresh = () => makeTempDir("sprint-state-");
 const run = (argv, opts, stdin) => {
   const r = main(argv, { docText: DOC_TEXT, now: CUE, stdin, ...opts });
   return { code: r.code, json: JSON.parse(r.out) };

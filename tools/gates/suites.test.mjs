@@ -1,15 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { copyFileSync, mkdtempSync, readFileSync, realpathSync, symlinkSync } from "node:fs";
-import os from "node:os";
+import { copyFileSync, readFileSync, realpathSync, symlinkSync } from "node:fs";
 import path from "node:path";
 import { findSuites, parseArgs, planRun } from "./suites.mjs";
-import { writeFiles } from "../hooks/test-helpers.mjs";
+import { makeTempDir, writeFiles } from "../hooks/test-helpers.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
 const tempRoot = (files = {}) => {
-  const dir = realpathSync(mkdtempSync(path.join(os.tmpdir(), "td-suites-")));
+  const dir = realpathSync(makeTempDir("td-suites-"));
   writeFiles(dir, files);
   return dir;
 };

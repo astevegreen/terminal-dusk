@@ -1,21 +1,12 @@
 // local-state's writes wait out Windows' brief locks on the renamed file (tools/rename-retry.mjs) instead of
 // throwing. The window and trigger records themselves are tested through queue.mjs in cue.test.mjs.
-import { after, test } from "node:test";
+import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readdirSync, renameSync, rmSync } from "node:fs";
-import os from "node:os";
-import path from "node:path";
+import { readdirSync, renameSync } from "node:fs";
+import { makeTempDir } from "../hooks/test-helpers.mjs";
 import { readTriggers, readWindow, recordTrigger, writeWindow } from "./local-state.mjs";
 
-const dirs = [];
-after(() => {
-  for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
-});
-const tempDir = () => {
-  const dir = mkdtempSync(path.join(os.tmpdir(), "sprint-state-"));
-  dirs.push(dir);
-  return dir;
-};
+const tempDir = () => makeTempDir("sprint-state-");
 
 // A rename that Windows refuses with `code` twice, then lets through; `calls` counts its tries.
 function heldTwice(code) {

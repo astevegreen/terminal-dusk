@@ -2,15 +2,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { makeTempDir } from "./hooks/test-helpers.mjs";
 import { exitCode, startCommand, stopCommand } from "./stack-lock-command.mjs";
 
 const TOOL = fileURLToPath(new URL("./stack-lock.mjs", import.meta.url));
-const dir = mkdtempSync(path.join(os.tmpdir(), "td-stack-lock-"));
+const dir = makeTempDir("td-stack-lock-");
 const script = (name, body) => {
   const file = path.join(dir, name);
   writeFileSync(file, body);

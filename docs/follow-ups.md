@@ -152,5 +152,8 @@ it. Sessions add to it by day; sprint lanes file follow-up issues instead. Movin
 - `.claude/skills/sprint-plan/SKILL.md:45` still sends a "where is X" lookup to the Explore agent; since #751 that
   is the `scout` agent's job (Explore now answers "how does X work"). Sprint skills were out of #751's scope.
   [28 Nov 2026, reviewer on #751]
+- `pnpm gate` lints packages only, so `tools/` can collect lint errors unseen: `tools/hooks/handoff-nudge.test.mjs:121`
+  has one (`no-useless-escape`). Fix it, and decide whether the gate lints changed tool files. [28 Nov 2026, temp-folder
+  clean-up]
 
 ## Docs

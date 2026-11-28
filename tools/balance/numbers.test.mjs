@@ -3,10 +3,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { SIX_REGION_MAP_SCENARIO } from "@terminal-dusk/content";
+import { makeTempDir } from "../hooks/test-helpers.mjs";
 import { balanceConfig, eraIdsOf, scenarioConfig } from "./config.mjs";
 import { applyNumbers, numbersError, readNumbers } from "./numbers.mjs";
 import { playBalanceGame } from "./play.mjs";
@@ -24,7 +25,7 @@ const sixMap = () => scenarioConfig("six-region").setup.map;
 const stabilityOf = (map, id) => map.countries.find((c) => c.id === id).stability;
 const listOf = (map, era) => map.battlegrounds.find((list) => list.era === era).countries;
 const tempFile = (content) => {
-  const file = path.join(mkdtempSync(path.join(tmpdir(), "td-numbers-")), "numbers.json");
+  const file = path.join(makeTempDir("td-numbers-"), "numbers.json");
   writeFileSync(file, typeof content === "string" ? content : JSON.stringify(content));
   return file;
 };

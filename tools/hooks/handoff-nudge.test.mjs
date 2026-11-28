@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { runHook, tempRepo, writeFiles } from "./test-helpers.mjs";
+import { makeTempDir, runHook, tempRepo, writeFiles } from "./test-helpers.mjs";
 
 const owner = (text) => ({ type: "user", message: { content: text } });
 const said = (tokens, content = [{ type: "text", text: "Done." }]) => ({
@@ -18,7 +18,7 @@ const notification = (id) =>
   owner(`<task-notification>\n<tool-use-id>${id}</tool-use-id>\n<status>completed</status>\n</task-notification>`);
 
 function stop(entries, { session = randomUUID(), window = "200000" } = {}) {
-  const transcript = path.join(mkdtempSync(path.join(os.tmpdir(), "td-handoff-")), "t.jsonl");
+  const transcript = path.join(makeTempDir("td-handoff-"), "t.jsonl");
   writeFileSync(transcript, entries.map((e) => JSON.stringify(e)).join("\n"));
   return runHook("handoff-nudge.mjs", { hook_event_name: "Stop", session_id: session, transcript_path: transcript, cwd: os.tmpdir() }, {
     env: { CLAUDE_CODE_AUTO_COMPACT_WINDOW: window },
@@ -152,7 +152,7 @@ test("at session start, a note that only said Complete is filed quietly for Clau
 });
 
 test("at session start outside a git repository, says nothing", () => {
-  const r = sessionStart(mkdtempSync(path.join(os.tmpdir(), "td-nogit-")));
+  const r = sessionStart(makeTempDir("td-nogit-"));
   assert.equal(r.status, 0);
   assert.equal(r.stdout, "");
 });

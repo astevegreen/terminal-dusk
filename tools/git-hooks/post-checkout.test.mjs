@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { sh, writeFiles } from "../hooks/test-helpers.mjs";
+import { beside, sh, writeFiles } from "../hooks/test-helpers.mjs";
 import { MAP, branchWith, commit, mapOf, repoWithHook, storedMode } from "./test-repo.mjs";
 
 const FEATURE = { "feature.ts": "// Only on the branch.\n" };
@@ -25,7 +25,7 @@ test("a checkout leaves a fresh docs/repo-map.md and a clean working tree", () =
 test("`git worktree add` leaves a fresh docs/repo-map.md in the new worktree", () => {
   const repo = repoWithHook("post-checkout");
   branchWith(repo, "feature", FEATURE);
-  const worktree = `${repo}-worktree`;
+  const worktree = beside(repo, "-worktree");
   sh("git", ["worktree", "add", "-q", worktree, "feature"], repo);
 
   assert.match(mapOf(worktree), /`feature\.ts` - Only on the branch\./);
@@ -39,7 +39,7 @@ test("a worktree that uses the main checkout's hooks folder still gets its own m
   // Claude Code's worktrees point core.hooksPath at the main checkout, by its full path.
   sh("git", ["config", "core.hooksPath", path.join(repo, "tools/git-hooks")], repo);
   branchWith(repo, "feature", FEATURE);
-  const worktree = `${repo}-worktree`;
+  const worktree = beside(repo, "-worktree");
   sh("git", ["worktree", "add", "-q", worktree, "feature"], repo);
 
   assert.match(mapOf(worktree), /`feature\.ts`/);
@@ -49,7 +49,7 @@ test("a worktree that uses the main checkout's hooks folder still gets its own m
 test("a checkout and a `git worktree add` still succeed when the map script fails", () => {
   const repo = repoWithHook("post-checkout");
   commit(repo, "break the map script", BROKEN);
-  const worktree = `${repo}-worktree`;
+  const worktree = beside(repo, "-worktree");
   // sh throws when git exits with an error, and git passes the hook's exit code on.
   sh("git", ["switch", "-q", "-c", "other"], repo);
   sh("git", ["worktree", "add", "-q", worktree, "main"], repo);

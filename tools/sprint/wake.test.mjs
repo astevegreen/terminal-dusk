@@ -2,9 +2,9 @@
 // `window ids --wake`: when it is armed, when the hourly run at :02 covers it, and that it is kept across windows.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync } from "node:fs";
-import os from "node:os";
+import { readFileSync } from "node:fs";
 import path from "node:path";
+import { makeTempDir } from "../hooks/test-helpers.mjs";
 import { main } from "./queue.mjs";
 
 const DOC_TEXT = readFileSync(path.join(import.meta.dirname, "fixtures", "october-sprint.md"), "utf8")
@@ -14,7 +14,7 @@ const START = new Date("2026-10-28T20:00:00Z");
 const at = (iso) => String(Date.parse(iso) / 1000);
 
 function cue() {
-  const dir = mkdtempSync(path.join(os.tmpdir(), "sprint-wake-"));
+  const dir = makeTempDir("sprint-wake-");
   const io = { dir, now: START };
   const run = (argv) => {
     const r = main(argv, { docText: DOC_TEXT, ...io });

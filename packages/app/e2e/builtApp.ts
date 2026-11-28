@@ -13,15 +13,32 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 export async function serveBuiltApp(): Promise<{ url: string; stop: () => Promise<void> }> {
   // Each Playwright worker builds its own copy, so two projects running at once never share a folder.
   const outDir = mkdtempSync(join(tmpdir(), "td-built-app-"));
-  await build({ root, logLevel: "error", build: { outDir, emptyOutDir: true } });
-  const server = await preview({ root, logLevel: "error", build: { outDir }, preview: { port: 0, open: false } });
-  const url = server.resolvedUrls?.local[0];
-  if (!url) throw new Error("the built app's server has no address");
-  return {
-    url,
-    stop: async () => {
+  try {
+    await build({ root, logLevel: "error", build: { outDir, emptyOutDir: true } });
+    const server = await preview({ root, logLevel: "error", build: { outDir }, preview: { port: 0, open: false } });
+    const url = server.resolvedUrls?.local[0];
+    if (!url) {
       await server.close();
-      rmSync(outDir, { recursive: true, force: true });
-    },
-  };
+      throw new Error("the built app's server has no address");
+    }
+    return {
+      url,
+      stop: async () => {
+        await server.close();
+        discard(outDir);
+      },
+    };
+  } catch (error) {
+    // A build or server that failed leaves no folder behind either.
+    discard(outDir);
+    throw error;
+  }
+}
+
+function discard(dir: string): void {
+  try {
+    rmSync(dir, { recursive: true, force: true, maxRetries: 2 });
+  } catch {
+    // Windows may still hold a file open: a folder left behind never fails a test.
+  }
 }

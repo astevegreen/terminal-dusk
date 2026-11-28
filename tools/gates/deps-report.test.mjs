@@ -2,13 +2,13 @@
 // when the audit gave no answer on a change that touches dependencies.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
-import os from "node:os";
+import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { advisories, catalog, depChanges, lockfileChanged, manifests, newAdvisories, report } from "./deps-report.mjs";
+import { makeTempDir } from "../hooks/test-helpers.mjs";
 
 function tree(files) {
-  const root = mkdtempSync(path.join(os.tmpdir(), "deps-report-"));
+  const root = makeTempDir("deps-report-");
   for (const [file, text] of Object.entries(files)) {
     mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
     writeFileSync(path.join(root, file), typeof text === "string" ? text : JSON.stringify(text));

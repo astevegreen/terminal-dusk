@@ -1,26 +1,18 @@
 // recordSession takes a lock file beside the session-ids index while it reads, adds to and renames it, so two
 // sessions saving or claiming in the same instant both keep their entries. The rest of handoff-notes is tested in
 // handoff-notes.test.mjs; its rename retries in handoff-notes-retry.test.mjs.
-import { after, test } from "node:test";
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
-import os from "node:os";
+import { existsSync, mkdirSync, readFileSync, utimesSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { recordSession } from "./handoff-notes.mjs";
+import { makeTempDir } from "./hooks/test-helpers.mjs";
 
 const NOW = new Date(2026, 9, 17, 14, 5);
 const MODULE = pathToFileURL(path.join(import.meta.dirname, "handoff-notes.mjs")).href;
-const configs = [];
-after(() => {
-  for (const dir of configs) rmSync(dir, { recursive: true, force: true });
-});
-function configDir() {
-  const dir = mkdtempSync(path.join(os.tmpdir(), "handoff-config-"));
-  configs.push(dir);
-  return dir;
-}
+const configDir = () => makeTempDir("handoff-config-");
 const indexFile = (config) => path.join(config, "session-ids", "handoff.json");
 const lockFile = (config) => `${indexFile(config)}.lock`;
 const entriesOf = (config) => JSON.parse(readFileSync(indexFile(config), "utf8")).entries;
