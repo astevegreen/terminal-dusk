@@ -181,6 +181,19 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/tools/hooks/hookspath-ask.mjs"
+            ],
+            "timeout": 10
+          }
+        ]
       }
     ],
     "PostToolUse": [
