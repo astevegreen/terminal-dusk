@@ -1,9 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, realpathSync } from "node:fs";
-import os from "node:os";
+import { realpathSync } from "node:fs";
 import path from "node:path";
-import { runHook, tempRepo, writeFiles } from "./test-helpers.mjs";
+import { makeTempDir, runHook, tempRepo, writeFiles } from "./test-helpers.mjs";
 
 const repo = tempRepo({ "package.json": "{\"name\":\"t\",\"private\":true}\n" });
 const check = (rel, content) => {
@@ -49,7 +48,7 @@ test("output to Claude is capped at 20 lines", () => {
 
 // A folder outside any repository, like Claude's scratchpad. GIT_CEILING_DIRECTORIES stops git
 // looking above it, in case this machine's temp folder sits inside a repository.
-const outside = realpathSync(mkdtempSync(path.join(os.tmpdir(), "td-outside-")));
+const outside = realpathSync(makeTempDir("td-outside-"));
 const checkOutside = (name, content, cwd) => {
   writeFiles(outside, { [name]: content });
   return runHook("quick-check.mjs", { cwd, tool_name: "Write", tool_input: { file_path: path.join(outside, name) } },

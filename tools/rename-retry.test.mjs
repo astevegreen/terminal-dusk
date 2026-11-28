@@ -1,8 +1,8 @@
-import { after, test } from "node:test";
+import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import os from "node:os";
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { makeTempDir } from "./hooks/test-helpers.mjs";
 import { renameRetry } from "./rename-retry.mjs";
 
 const failure = (code) => Object.assign(new Error(code), { code });
@@ -18,14 +18,8 @@ function flaky(...codes) {
   return fake;
 }
 
-const dirs = [];
-after(() => {
-  for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
-});
-
 function tempFile() {
-  const dir = mkdtempSync(path.join(os.tmpdir(), "rename-retry-"));
-  dirs.push(dir);
+  const dir = makeTempDir("rename-retry-");
   const from = path.join(dir, "a.tmp");
   writeFileSync(from, "new\n");
   return { from, to: path.join(dir, "a.json") };

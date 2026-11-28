@@ -1,10 +1,40 @@
-// Shared helpers for the hook tests (tools/hooks/*.test.mjs).
+// Shared helpers for the tool tests (tools/**/*.test.mjs).
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, realpathSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { after } from "node:test";
 
 export const HOOKS = import.meta.dirname;
+
+// Every temp folder made here goes once the test file's tests have run (each file is its own process): left behind,
+// tens of thousands piled up in %TEMP%.
+const made = [];
+after(() => {
+  for (const dir of made) discard(dir);
+});
+
+export function discard(dir, rm = rmSync) {
+  try {
+    rm(dir, { recursive: true, force: true, maxRetries: 2 });
+  } catch {
+    // Windows may still hold a file open: a folder left behind never fails a test.
+  }
+}
+
+// A new folder in the system's temp folder, named `prefix` plus six random characters.
+export function makeTempDir(prefix) {
+  const dir = mkdtempSync(path.join(os.tmpdir(), prefix));
+  made.push(dir);
+  return dir;
+}
+
+// A path next to `dir`, for what a test creates there (a second worktree): removed along with the rest.
+export function beside(dir, suffix) {
+  const sibling = `${dir}${suffix}`;
+  made.push(sibling);
+  return sibling;
+}
 
 // Run a hook script with `input` as its stdin JSON, the way Claude Code does.
 export function runHook(script, input, { args = [], env = {} } = {}) {
@@ -31,7 +61,7 @@ export function sh(cmd, args, cwd) {
 
 // A throwaway git repository on branch main with one commit.
 export function tempRepo(files = {}) {
-  const dir = realpathSync(mkdtempSync(path.join(os.tmpdir(), "td-hook-test-")));
+  const dir = realpathSync(makeTempDir("td-hook-test-"));
   sh("git", ["init", "-q", "-b", "main"], dir);
   sh("git", ["config", "user.email", "test@example.com"], dir);
   sh("git", ["config", "user.name", "Test"], dir);

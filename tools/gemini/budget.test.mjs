@@ -2,8 +2,7 @@
 // ledger, the token count, and a quota write that fails on Windows without failing the review.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import os from "node:os";
+import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import {
   CARRY,
@@ -21,6 +20,7 @@ import {
   replyTokens,
   skipReason,
 } from "./agy.mjs";
+import { discard, makeTempDir } from "../hooks/test-helpers.mjs";
 
 const QUOTA = "Individual quota reached. Resets in 1h.";
 
@@ -108,7 +108,7 @@ test("the delta preamble names the earlier verdict, its blockers and notes, and 
 });
 
 test("the ledger appends one JSON line per review and reads them back, skipping a broken line", () => {
-  const dir = mkdtempSync(path.join(os.tmpdir(), "ledger-"));
+  const dir = makeTempDir("ledger-");
   const file = path.join(dir, "ledger.jsonl");
   try {
     assert.deepEqual(readLedger(file), []);
@@ -123,7 +123,7 @@ test("the ledger appends one JSON line per review and reads them back, skipping 
     );
     assert.doesNotThrow(() => appendLedger({ x: 1 }, path.join(dir, "no", "such", "dir.jsonl")));
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    discard(dir);
   }
 });
 

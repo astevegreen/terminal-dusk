@@ -3,10 +3,9 @@
 // the stash stays as a backup, and bash-guard --unattended lets every step run.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import os from "node:os";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { runHook, decision, sh } from "./test-helpers.mjs";
+import { makeTempDir, runHook, decision, sh } from "./test-helpers.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
 const STEPS = readFileSync(path.join(ROOT, ".claude", "agents", "implementer.md"), "utf8");
@@ -28,7 +27,7 @@ test("the implementer's steps name the commands this test runs", () => {
 });
 
 test("a stopped session's uncommitted, untracked and unpushed work all reach task/<n>-2", () => {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), "td-restore-"));
+  const tmp = makeTempDir("td-restore-");
   const origin = path.join(tmp, "origin.git");
   const main = path.join(tmp, "main");
   const left = path.join(tmp, "left");

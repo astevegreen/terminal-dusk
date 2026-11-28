@@ -1,7 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import os from "node:os";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import {
   DEEP_PATHS,
@@ -18,6 +17,7 @@ import {
   quotaFile,
   resetsAt,
 } from "./agy.mjs";
+import { discard, makeTempDir } from "../hooks/test-helpers.mjs";
 
 // Sample ids, as agy names them. Which models a review asks is tested in agy-models.test.mjs; these stand for any
 // model a quota file or an old report may still name.
@@ -213,7 +213,7 @@ test("the reset time is read from agy's message, or is an hour away when it give
 });
 
 test("the quota file keeps one reset time per model and survives a missing or broken file", () => {
-  const dir = mkdtempSync(path.join(os.tmpdir(), "agy-quota-test-"));
+  const dir = makeTempDir("agy-quota-test-");
   try {
     const file = path.join(dir, "quota.json");
     const store = quotaFile(file);
@@ -231,7 +231,7 @@ test("the quota file keeps one reset time per model and survives a missing or br
     writeFileSync(file, "not json");
     assert.equal(store.outUntil(ARGON, NOW), null);
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    discard(dir);
   }
 });
 

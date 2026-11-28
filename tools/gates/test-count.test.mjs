@@ -1,16 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
-import os from "node:os";
+import { mkdirSync, readFileSync, realpathSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { compareCounts, countTests, heldByOwner } from "./test-count.mjs";
-import { writeFiles } from "../hooks/test-helpers.mjs";
+import { makeTempDir, writeFiles } from "../hooks/test-helpers.mjs";
 
 // Fixtures write ^ for the dot, so this file never trips the skipped-test scan.
 const code = (text) => text.replaceAll("^", ".");
 const REPO = path.resolve(import.meta.dirname, "..", "..");
-const tempDir = () => realpathSync.native(mkdtempSync(path.join(os.tmpdir(), "td-count-test-")));
+const tempDir = () => realpathSync.native(makeTempDir("td-count-test-"));
 const counts = (files, skipped = []) => ({ total: Object.values(files).reduce((a, b) => a + b, 0), files, skipped });
 
 test("fewer tests than the base branch fails and names every file that lost tests", () => {

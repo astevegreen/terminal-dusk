@@ -1,20 +1,15 @@
 // handoff-notes' two renames (the session index, and a claimed note into done/) wait out Windows' brief locks
 // (tools/rename-retry.mjs) instead of failing. The rest of handoff-notes is tested in handoff-notes.test.mjs.
-import { after, test } from "node:test";
+import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs";
-import os from "node:os";
+import { readdirSync, readFileSync, renameSync } from "node:fs";
 import path from "node:path";
 import { claim, recordSession, save } from "./handoff-notes.mjs";
-import { tempRepo, writeFiles } from "./hooks/test-helpers.mjs";
+import { makeTempDir, tempRepo, writeFiles } from "./hooks/test-helpers.mjs";
 
 const NOW = new Date(2026, 9, 17, 14, 5);
 const DRAFT =
   "# Handoff: card draw\n(save fills this line)\n\n## Goal\nDraw cards.\n\n## Next\n1. Edit packages/engine/src/draw.ts\n";
-const configs = [];
-after(() => {
-  for (const dir of configs) rmSync(dir, { recursive: true, force: true });
-});
 
 // A rename that Windows refuses with `code` twice, then lets through; `calls` counts its tries.
 function heldTwice(code) {
@@ -28,8 +23,7 @@ function heldTwice(code) {
 }
 
 test("recordSession retries a rename that Windows refuses for a moment, instead of dropping the entry", () => {
-  const config = mkdtempSync(path.join(os.tmpdir(), "handoff-config-"));
-  configs.push(config);
+  const config = makeTempDir("handoff-config-");
   const env = { CLAUDE_CODE_SESSION_ID: "session-a", CLAUDE_CONFIG_DIR: config };
   const rename = heldTwice("EPERM");
   assert.equal(recordSession("wrote", "a.md", "s", { env, now: NOW, rename }), true);

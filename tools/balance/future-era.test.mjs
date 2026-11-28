@@ -3,9 +3,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import path from "node:path";
+import { makeTempDir } from "../hooks/test-helpers.mjs";
 import { balanceConfig, scenarioConfig, setupNumbers } from "./config.mjs";
 import { playBalanceGame } from "./play.mjs";
 import { parseArgs } from "./run.mjs";
@@ -55,7 +55,7 @@ test("six-region has no future cards, so its numbers may still change one of the
 });
 
 test("--numbers that part the two lists exit with the reason and play no game", () => {
-  const file = path.join(mkdtempSync(path.join(tmpdir(), "td-future-")), "numbers.json");
+  const file = path.join(makeTempDir("td-future-"), "numbers.json");
   writeFileSync(file, JSON.stringify({ battlegrounds: { future: era3().slice(1) } }));
   const r = balance("--scenario", SCENARIO, "--games", "1", "--numbers", file);
   assert.equal(r.status, 1);

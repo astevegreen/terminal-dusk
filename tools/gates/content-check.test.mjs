@@ -1,15 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, realpathSync } from "node:fs";
-import os from "node:os";
+import { realpathSync } from "node:fs";
 import path from "node:path";
 import { checkContent, contentFolderOf, listContentFiles } from "./content-check.mjs";
-import { writeFiles } from "../hooks/test-helpers.mjs";
+import { makeTempDir, writeFiles } from "../hooks/test-helpers.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
 const tempRoot = (files) => {
-  const dir = realpathSync(mkdtempSync(path.join(os.tmpdir(), "td-content-")));
+  const dir = realpathSync(makeTempDir("td-content-"));
   writeFiles(dir, files);
   return dir;
 };
