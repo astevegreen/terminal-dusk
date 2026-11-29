@@ -8,7 +8,7 @@ const edit = (file, cwd = repo, tool_name = "Edit") =>
   runHook("file-lock.mjs", { cwd, tool_name, tool_input: { file_path: path.join(cwd, file) } });
 
 // The guards, hooks and gates that govern a lane's or night run's own session (owner's policy, 28 Oct 2026, P6).
-for (const file of [".claude/settings.json", ".claude/agents/implementer.md", ".claude/skills/sprint-lane/SKILL.md",
+for (const file of [".claude/settings.json", ".claude/agents/implementer.md", ".claude/skills/night-shift/SKILL.md",
   "tools/hooks/gate.mjs", "tools/gates/gate.mjs", "tools/git-hooks/pre-commit"]) {
   test(`refuses edits to Locked file ${file}`, () => {
     const r = edit(file);

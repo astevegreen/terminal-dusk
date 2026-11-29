@@ -43,7 +43,8 @@ test("refuses when the input is empty or malformed", () => {
 });
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
-const UNATTENDED = ["sprint-supervisor", "sprint-lane", "sprint-plan", "sprint-start", "sprint-stop", "night-shift"];
+// The sprint skills were archived on 29 Nov 2026 (archive/sprints-2026-10); the night shift is the one left.
+const UNATTENDED = ["night-shift"];
 
 test("every unattended sprint skill runs it on the plugin's tools", () => {
   for (const skill of UNATTENDED) {

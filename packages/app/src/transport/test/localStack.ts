@@ -1,4 +1,4 @@
-// The phase 4 rehearsal's link to the local Supabase stack (docs/sprint.md, lane "online": no hosted project).
+// The phase 4 rehearsal's link to the local Supabase stack (archive/sprints-2026-10/docs/sprint.md, lane "online": no hosted project).
 // The URL and keys come from environment variables at test time, never from the repository. Everything goes
 // through plain fetch: the auth admin and sign-in endpoints for test users, the invite function to make each
 // match as two players would, and service-role reads for what the server holds. Clients never use the service

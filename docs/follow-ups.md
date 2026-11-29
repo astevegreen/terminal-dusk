@@ -1,7 +1,7 @@
 # Follow-ups
 
 Known work that a session found outside its task. The list carries it forward, so session summaries stop repeating
-it. Sessions add to it by day; sprint lanes file follow-up issues instead. Moving an item into an issue deletes it here.
+it. Sessions add to it by day; night runs file follow-up issues instead. Moving an item into an issue deletes it here.
 
 ## How to use
 
@@ -158,11 +158,11 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   another remote branch unasked: have bash-guard ask about push deletions. [27 Nov 2026, reviewer on #720]
 - `checkout_unmatched` stores no amount, currency or buyer hint, so `tools/unmatched-receipts.mjs list` cannot show them:
   store them from the Paddle webhook. [28 Nov 2026, #740]
-- `.claude/skills/sprint-plan/SKILL.md:45` still sends a "where is X" lookup to the Explore agent; since #751 that
-  is the `scout` agent's job (Explore now answers "how does X work"). Sprint skills were out of #751's scope.
-  [28 Nov 2026, reviewer on #751]
-- `pnpm gate` lints packages only, so `tools/` can collect lint errors unseen: `tools/hooks/handoff-nudge.test.mjs:121`
-  has one (`no-useless-escape`). Fix it, and decide whether the gate lints changed tool files. [28 Nov 2026, temp-folder
+- `pnpm gate` lints packages only, so `tools/` can collect lint errors unseen (a `no-useless-escape` sat in
+  `tools/hooks/handoff-nudge.test.mjs`): decide whether the gate lints changed tool files. [28 Nov 2026, temp-folder
   clean-up]
+- `packages/app/src/vsAi/sixRegionMapGame.test.ts:14` plays two whole games inside vitest's 5 s default and times
+  out on this PC when the gate runs the app and server suites together (2 of 3 runs on clean main 3282f28; it passes
+  alone): give it its own time limit or a shorter game. [29 Nov 2026, local gate on #761]
 
 ## Docs

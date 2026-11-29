@@ -1,5 +1,5 @@
 // Runs a command while holding the computer's one local Supabase stack, so two folders never use it at once:
-// a `supabase db reset` from one would empty the database under the other's stack tests (docs/sprint.md, online).
+// a `supabase db reset` from one would empty the database under the other's stack tests (archive/sprints-2026-10/docs/sprint.md, online).
 //   node tools/stack-lock.mjs <command…>   wait for the stack (up to 8 minutes), run the command, let the stack go
 // The lock is a listening socket on 127.0.0.1, port 47853. The system lets only one program listen on a port and
 // frees it the moment that program ends, even in a crash, so a lock is never left behind and never needs taking over.
