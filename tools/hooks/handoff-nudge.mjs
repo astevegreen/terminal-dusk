@@ -63,7 +63,7 @@ function stop() {
   }
   if (nightShift(entries)) process.exit(0);
 
-  const window = Number(process.env.CLAUDE_CODE_AUTO_COMPACT_WINDOW) || 200_000;
+  const window = Number(process.env.CLAUDE_CODE_AUTO_COMPACT_WINDOW) || 300_000;
   const line = Math.round(window * SHARE);
   const context = contextSize(entries);
   const dir = path.join(os.tmpdir(), "terminal-dusk-handoff");

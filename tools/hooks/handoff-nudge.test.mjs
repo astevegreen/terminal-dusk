@@ -17,7 +17,7 @@ const result = (id, text) => ({ type: "user", message: { content: [{ type: "tool
 const notification = (id) =>
   owner(`<task-notification>\n<tool-use-id>${id}</tool-use-id>\n<status>completed</status>\n</task-notification>`);
 
-function stop(entries, { session = randomUUID(), window = "200000" } = {}) {
+function stop(entries, { session = randomUUID(), window = "300000" } = {}) {
   const transcript = path.join(makeTempDir("td-handoff-"), "t.jsonl");
   writeFileSync(transcript, entries.map((e) => JSON.stringify(e)).join("\n"));
   return runHook("handoff-nudge.mjs", { hook_event_name: "Stop", session_id: session, transcript_path: transcript, cwd: os.tmpdir() }, {
@@ -26,26 +26,26 @@ function stop(entries, { session = randomUUID(), window = "200000" } = {}) {
 }
 
 test("stays quiet below 60% of the auto-compact window", () => {
-  const r = stop([owner("Add card draw."), said(119_000)]);
+  const r = stop([owner("Add card draw."), said(179_000)]);
   assert.equal(r.status, 0);
   assert.equal(r.stdout + r.stderr, "");
 });
 
 test("past the line, sends Claude back to write the handoff, once per session", () => {
   const session = randomUUID();
-  const r = stop([owner("Add card draw."), said(125_000)], { session });
+  const r = stop([owner("Add card draw."), said(185_000)], { session });
   assert.equal(r.status, 2);
-  assert.match(r.stderr, /125k tokens, past the handoff line \(120k/);
+  assert.match(r.stderr, /185k tokens, past the handoff line \(180k/);
   assert.match(r.stderr, /\/handoff/);
   assert.match(r.stderr, /write no note: put future work on docs\/follow-ups\.md, close this session's own open notes/);
-  assert.equal(stop([owner("Go on."), said(130_000)], { session }).status, 0, "already asked in this session");
+  assert.equal(stop([owner("Go on."), said(190_000)], { session }).status, 0, "already asked in this session");
 });
 
 test("asks again after a compaction brings the context back under the line", () => {
   const session = randomUUID();
-  assert.equal(stop([owner("a"), said(125_000)], { session }).status, 2);
+  assert.equal(stop([owner("a"), said(185_000)], { session }).status, 2);
   assert.equal(stop([owner("b"), said(40_000)], { session }).status, 0);
-  assert.equal(stop([owner("c"), said(125_000)], { session }).status, 2);
+  assert.equal(stop([owner("c"), said(185_000)], { session }).status, 2);
 });
 
 test("the line follows the auto-compact window setting", () => {
@@ -53,24 +53,29 @@ test("the line follows the auto-compact window setting", () => {
   assert.equal(stop([owner("a"), said(61_000)], { window: "100000" }).status, 2);
 });
 
+test("with no auto-compact window set, takes this repo's 300k", () => {
+  assert.equal(stop([owner("a"), said(179_000)], { window: "" }).status, 0);
+  assert.equal(stop([owner("a"), said(181_000)], { window: "" }).status, 2);
+});
+
 test("waits for background work to finish, then asks on the turn after its notification", () => {
   const session = randomUUID();
   const launched = [
     owner("Run the fuzz."),
-    said(125_000, [toolUse("toolu_A1", "Bash", { command: "pnpm fuzz:quick", run_in_background: true })]),
+    said(185_000, [toolUse("toolu_A1", "Bash", { command: "pnpm fuzz:quick", run_in_background: true })]),
     result("toolu_A1", "Command running in background with ID: b1"),
-    said(125_000),
+    said(185_000),
   ];
   assert.equal(stop(launched, { session }).status, 0, "the fuzz run is still going");
-  assert.equal(stop([...launched, notification("toolu_A1"), said(126_000)], { session }).status, 2);
+  assert.equal(stop([...launched, notification("toolu_A1"), said(186_000)], { session }).status, 2);
 });
 
 test("a foreground command whose output mentions background work doesn't hold it", () => {
   const r = stop([
     owner("Search the logs."),
-    said(125_000, [toolUse("toolu_B1", "Bash", { command: "grep background log.txt" })]),
+    said(185_000, [toolUse("toolu_B1", "Bash", { command: "grep background log.txt" })]),
     result("toolu_B1", "Command running in background with ID: old"),
-    said(125_000),
+    said(185_000),
   ]);
   assert.equal(r.status, 2);
 });
@@ -78,15 +83,15 @@ test("a foreground command whose output mentions background work doesn't hold it
 test("doesn't ask when this turn already saved a handoff", () => {
   const r = stop([
     owner("/handoff"),
-    said(125_000, [toolUse("toolu_C1", "Bash", { command: "node tools/handoff-notes.mjs save .handoff/card-draw.md" })]),
+    said(185_000, [toolUse("toolu_C1", "Bash", { command: "node tools/handoff-notes.mjs save .handoff/card-draw.md" })]),
     result("toolu_C1", "saved FRESH1-card-draw.md"),
-    said(125_000),
+    said(185_000),
   ]);
   assert.equal(r.status, 0);
 });
 
 test("leaves the night shift alone: no owner is there to resume a note", () => {
-  assert.equal(stop([owner("Run the `/night-shift` skill."), said(150_000)]).status, 0);
+  assert.equal(stop([owner("Run the `/night-shift` skill."), said(210_000)]).status, 0);
 });
 
 test("finishes quietly on input it can't read", () => {
