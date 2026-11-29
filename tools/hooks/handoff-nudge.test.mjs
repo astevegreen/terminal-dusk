@@ -7,70 +7,105 @@ import path from "node:path";
 import { makeTempDir, runHook, tempRepo, writeFiles } from "./test-helpers.mjs";
 
 const owner = (text) => ({ type: "user", message: { content: text } });
-const said = (tokens, content = [{ type: "text", text: "Done." }]) => ({
+const said = (tokens, content = [{ type: "text", text: "Done." }], model = "claude-opus-5-5") => ({
   type: "assistant",
   timestamp: new Date().toISOString(),
-  message: { content, usage: { input_tokens: 5, cache_read_input_tokens: tokens - 5, cache_creation_input_tokens: 0 } },
+  message: { model, content, usage: { input_tokens: 5, cache_read_input_tokens: tokens - 5, cache_creation_input_tokens: 0 } },
 });
 const toolUse = (id, name, input) => ({ type: "tool_use", id, name, input });
 const result = (id, text) => ({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: id, content: text }] } });
 const notification = (id) =>
   owner(`<task-notification>\n<tool-use-id>${id}</tool-use-id>\n<status>completed</status>\n</task-notification>`);
 
-function stop(entries, { session = randomUUID(), window = "200000" } = {}) {
-  const transcript = path.join(makeTempDir("td-handoff-"), "t.jsonl");
-  writeFileSync(transcript, entries.map((e) => JSON.stringify(e)).join("\n"));
+// Runs the Stop hook on a transcript whose first model call read `start` (the session's fixed load) and whose
+// later entries are `entries`. Home is a fresh folder holding `settings` as ~/.claude/settings.json; a `window` or
+// `line` of "" leaves that variable unset.
+function stop(entries, { session = randomUUID(), window = "300000", line = "", start = 30_000, settings } = {}) {
+  const dir = makeTempDir("td-handoff-");
+  if (settings) writeFiles(dir, { ".claude/settings.json": JSON.stringify(settings) });
+  const transcript = path.join(dir, "t.jsonl");
+  const [first, ...rest] = entries;
+  writeFileSync(transcript, [first, said(start), ...rest].map((e) => JSON.stringify(e)).join("\n"));
   return runHook("handoff-nudge.mjs", { hook_event_name: "Stop", session_id: session, transcript_path: transcript, cwd: os.tmpdir() }, {
-    env: { CLAUDE_CODE_AUTO_COMPACT_WINDOW: window },
+    env: { CLAUDE_CODE_AUTO_COMPACT_WINDOW: window, CLAUDE_HANDOFF_LINE: line, HOME: dir, USERPROFILE: dir },
   });
 }
 
-test("stays quiet below 60% of the auto-compact window", () => {
-  const r = stop([owner("Add card draw."), said(119_000)]);
+test("stays quiet below the 240k handoff line", () => {
+  const r = stop([owner("Add card draw."), said(235_000)]);
   assert.equal(r.status, 0);
   assert.equal(r.stdout + r.stderr, "");
 });
 
 test("past the line, sends Claude back to write the handoff, once per session", () => {
   const session = randomUUID();
-  const r = stop([owner("Add card draw."), said(125_000)], { session });
+  const r = stop([owner("Add card draw."), said(245_000)], { session });
   assert.equal(r.status, 2);
-  assert.match(r.stderr, /125k tokens, past the handoff line \(120k/);
+  assert.match(r.stderr, /245k tokens, past the handoff line \(240k: the handoff line, held 60k under the 300k auto-compact window/);
   assert.match(r.stderr, /\/handoff/);
   assert.match(r.stderr, /write no note: put future work on docs\/follow-ups\.md, close this session's own open notes/);
-  assert.equal(stop([owner("Go on."), said(130_000)], { session }).status, 0, "already asked in this session");
+  assert.equal(stop([owner("Go on."), said(250_000)], { session }).status, 0, "already asked in this session");
 });
 
 test("asks again after a compaction brings the context back under the line", () => {
   const session = randomUUID();
-  assert.equal(stop([owner("a"), said(125_000)], { session }).status, 2);
+  assert.equal(stop([owner("a"), said(245_000)], { session }).status, 2);
   assert.equal(stop([owner("b"), said(40_000)], { session }).status, 0);
-  assert.equal(stop([owner("c"), said(125_000)], { session }).status, 2);
+  assert.equal(stop([owner("c"), said(245_000)], { session }).status, 2);
 });
 
-test("the line follows the auto-compact window setting", () => {
-  assert.equal(stop([owner("a"), said(59_000)], { window: "100000" }).status, 0);
-  assert.equal(stop([owner("a"), said(61_000)], { window: "100000" }).status, 2);
+test("a bigger auto-compact window doesn't move the 240k line", () => {
+  assert.equal(stop([owner("a"), said(235_000)], { window: "400000" }).status, 0);
+  assert.match(stop([owner("a"), said(245_000)], { window: "400000" }).stderr, /handoff line \(240k/);
+});
+
+test("a smaller window pulls the line in to stay 60k under it", () => {
+  assert.equal(stop([owner("a"), said(135_000)], { window: "200000" }).status, 0);
+  assert.match(stop([owner("a"), said(145_000)], { window: "200000" }).stderr, /handoff line \(140k/);
+});
+
+test("the line sits at least 50k past the session's first call, so a heavy start isn't nudged at once", () => {
+  assert.equal(stop([owner("a"), said(145_000)], { window: "200000", start: 110_000 }).status, 0);
+  assert.match(stop([owner("a"), said(165_000)], { window: "200000", start: 110_000 }).stderr, /handoff line \(160k/);
+});
+
+test("CLAUDE_HANDOFF_LINE overrides the 240k line", () => {
+  assert.equal(stop([owner("a"), said(215_000)], { line: "220000" }).status, 0);
+  assert.match(stop([owner("a"), said(225_000)], { line: "220000" }).stderr, /handoff line \(220k/);
+});
+
+test("with no window in the env, takes the model's autoCompactWindow from the user settings", () => {
+  const settings = { modelSettings: { "claude-opus-5-5": { autoCompactWindow: 200_000 } } };
+  assert.equal(stop([owner("a"), said(135_000)], { window: "", settings }).status, 0);
+  assert.match(stop([owner("a"), said(145_000)], { window: "", settings }).stderr, /held 60k under the 200k/);
+  const big = [owner("a"), said(145_000, undefined, "claude-opus-5-5[1m]")];
+  assert.equal(stop(big, { window: "", settings }).status, 2, "a [1m] model id finds its base entry");
+  assert.equal(stop([owner("a"), said(145_000, undefined, "claude-sonnet-5-5")], { window: "", settings }).status, 0, "no entry for it");
+});
+
+test("with no window in the env or the settings, takes this repo's 300k", () => {
+  assert.equal(stop([owner("a"), said(235_000)], { window: "" }).status, 0);
+  assert.match(stop([owner("a"), said(245_000)], { window: "" }).stderr, /held 60k under the 300k/);
 });
 
 test("waits for background work to finish, then asks on the turn after its notification", () => {
   const session = randomUUID();
   const launched = [
     owner("Run the fuzz."),
-    said(125_000, [toolUse("toolu_A1", "Bash", { command: "pnpm fuzz:quick", run_in_background: true })]),
+    said(245_000, [toolUse("toolu_A1", "Bash", { command: "pnpm fuzz:quick", run_in_background: true })]),
     result("toolu_A1", "Command running in background with ID: b1"),
-    said(125_000),
+    said(245_000),
   ];
   assert.equal(stop(launched, { session }).status, 0, "the fuzz run is still going");
-  assert.equal(stop([...launched, notification("toolu_A1"), said(126_000)], { session }).status, 2);
+  assert.equal(stop([...launched, notification("toolu_A1"), said(246_000)], { session }).status, 2);
 });
 
 test("a foreground command whose output mentions background work doesn't hold it", () => {
   const r = stop([
     owner("Search the logs."),
-    said(125_000, [toolUse("toolu_B1", "Bash", { command: "grep background log.txt" })]),
+    said(245_000, [toolUse("toolu_B1", "Bash", { command: "grep background log.txt" })]),
     result("toolu_B1", "Command running in background with ID: old"),
-    said(125_000),
+    said(245_000),
   ]);
   assert.equal(r.status, 2);
 });
@@ -78,15 +113,15 @@ test("a foreground command whose output mentions background work doesn't hold it
 test("doesn't ask when this turn already saved a handoff", () => {
   const r = stop([
     owner("/handoff"),
-    said(125_000, [toolUse("toolu_C1", "Bash", { command: "node tools/handoff-notes.mjs save .handoff/card-draw.md" })]),
+    said(245_000, [toolUse("toolu_C1", "Bash", { command: "node tools/handoff-notes.mjs save .handoff/card-draw.md" })]),
     result("toolu_C1", "saved FRESH1-card-draw.md"),
-    said(125_000),
+    said(245_000),
   ]);
   assert.equal(r.status, 0);
 });
 
 test("leaves the night shift alone: no owner is there to resume a note", () => {
-  assert.equal(stop([owner("Run the `/night-shift` skill."), said(150_000)]).status, 0);
+  assert.equal(stop([owner("Run the `/night-shift` skill."), said(250_000)]).status, 0);
 });
 
 test("finishes quietly on input it can't read", () => {
@@ -118,7 +153,7 @@ test("at session start, tells the owner about open notes and how to resume them"
   assert.equal(sessionStart(repo).json?.systemMessage, `Open handoff note: ${first}. Type /handoff resume to continue it.`);
 
   writeFiles(repo, { [`.handoff/${second}`]: note("1. Edit it") });
-  assert.match(sessionStart(repo).json?.systemMessage, new RegExp(`^2 open handoff notes, newest ${second}\. Type /handoff resume`));
+  assert.match(sessionStart(repo).json?.systemMessage, new RegExp(`^2 open handoff notes, newest ${second}\\. Type /handoff resume`));
 });
 
 test("at session start, files notes with nothing outstanding and names the old open ones to Claude", () => {

@@ -158,8 +158,8 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   another remote branch unasked: have bash-guard ask about push deletions. [27 Nov 2026, reviewer on #720]
 - `checkout_unmatched` stores no amount, currency or buyer hint, so `tools/unmatched-receipts.mjs list` cannot show them:
   store them from the Paddle webhook. [28 Nov 2026, #740]
-- `pnpm gate` lints packages only, so `tools/` can collect lint errors unseen: `tools/hooks/handoff-nudge.test.mjs:121`
-  has one (`no-useless-escape`). Fix it, and decide whether the gate lints changed tool files. [28 Nov 2026, temp-folder
+- `pnpm gate` lints packages only, so `tools/` can collect lint errors unseen (a `no-useless-escape` sat in
+  `tools/hooks/handoff-nudge.test.mjs`): decide whether the gate lints changed tool files. [28 Nov 2026, temp-folder
   clean-up]
 
 ## Docs
