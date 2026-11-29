@@ -64,9 +64,16 @@ test("a smaller window pulls the line in to stay 60k under it", () => {
   assert.match(stop([owner("a"), said(145_000)], { window: "200000" }).stderr, /handoff line \(140k/);
 });
 
-test("the line sits at least 50k past the session's first call, so a heavy start isn't nudged at once", () => {
-  assert.equal(stop([owner("a"), said(145_000)], { window: "200000", start: 110_000 }).status, 0);
-  assert.match(stop([owner("a"), said(165_000)], { window: "200000", start: 110_000 }).stderr, /handoff line \(160k/);
+test("where the window allows, the line sits 50k past the session's first call, so a heavy start isn't nudged at once", () => {
+  assert.equal(stop([owner("a"), said(265_000)], { window: "400000", start: 220_000 }).status, 0);
+  assert.match(stop([owner("a"), said(275_000)], { window: "400000", start: 220_000 }).stderr, /handoff line \(270k/);
+});
+
+test("the window wins over a heavy start: the line never sits closer than 60k to it", () => {
+  assert.equal(stop([owner("a"), said(135_000)], { window: "200000", start: 180_000 }).status, 0);
+  const r = stop([owner("a"), said(185_000)], { window: "200000", start: 180_000 });
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /handoff line \(140k/);
 });
 
 test("CLAUDE_HANDOFF_LINE overrides the 240k line", () => {

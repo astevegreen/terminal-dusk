@@ -14,7 +14,7 @@ import { openNotes, STALE_DAYS, storeDir, sweep } from "../handoff-notes.mjs";
 
 const HANDOFF_AT = 240_000; // the handoff line, set apart from the compact window; CLAUDE_HANDOFF_LINE overrides it
 const NOTE_ROOM = 60_000; // never later than this before the window: compaction starts ~33k early, the note needs the rest
-const GROWTH = 50_000; // never earlier than this past the session's first call, so a resume turn isn't nudged at once
+const GROWTH = 50_000; // this far past the session's first call where the window allows, so a resume turn isn't nudged at once
 const DEFAULT_WINDOW = 300_000; // this repo's auto-compact window when neither the env var nor user settings name one
 const STALE_MS = 2 * 60 * 60 * 1000;
 const input = await readInput();
@@ -86,7 +86,7 @@ function stop() {
   process.stderr.write(
     `The conversation is ${Math.round(context / 1000)}k tokens, past the handoff line ` +
       `(${Math.round(line / 1000)}k: the handoff line, held ${NOTE_ROOM / 1000}k under the ${Math.round(window / 1000)}k ` +
-      `auto-compact window and ${GROWTH / 1000}k past the ${Math.round(start / 1000)}k this session started at). ` +
+      `auto-compact window and, where that allows, ${GROWTH / 1000}k past the ${Math.round(start / 1000)}k this session started at). ` +
       `Before this turn ends, write a handoff ` +
       `with the handoff skill (/handoff). If the gate is red, get it green first; a question you were about ` +
       `to ask the owner goes under Decide first. If the task is finished and nothing waits on the owner or a ` +
@@ -97,10 +97,11 @@ function stop() {
 }
 
 // The handoff line: its own setting (CLAUDE_HANDOFF_LINE, else 240k), not a share of the compact window. It moves
-// earlier only to leave NOTE_ROOM before the window, and later only to sit GROWTH past the session's start.
+// later to sit GROWTH past the session's start, and earlier to leave NOTE_ROOM before the window. The window wins:
+// a session starting within GROWTH + NOTE_ROOM of the window gets the line NOTE_ROOM under the window.
 export function handoffLine(window, start, env = process.env) {
   const own = Number(env.CLAUDE_HANDOFF_LINE) > 0 ? Number(env.CLAUDE_HANDOFF_LINE) : HANDOFF_AT;
-  return Math.max(Math.min(own, window - NOTE_ROOM), start + GROWTH);
+  return Math.min(Math.max(own, start + GROWTH), window - NOTE_ROOM);
 }
 
 // The auto-compact window this session really has: the env var, else the user settings' per-model
