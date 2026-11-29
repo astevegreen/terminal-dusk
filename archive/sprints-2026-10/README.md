@@ -10,6 +10,9 @@ Here, below this folder at their old paths (`skills/` was `.claude/skills/`, so 
   the hooks their frontmatter wired.
 - `docs/sprint.md`, the October sprint's plan.
 
+The commit hook ran Prettier over these copies (blank lines, indents), so they are for reading; the tag holds the
+originals byte for byte, and the restore below takes them from there.
+
 What stayed, because the night shift still runs on it: `tools/sprint/` (`queue.mjs` and its rules; it runs with
 `docs/sprint.md` gone, as `queue.test.mjs` "between sprints" checks), the `implementer` agent and the hooks in
 `tools/hooks/`. TD had no StopFailure usage-limit hook in its settings.
@@ -21,5 +24,9 @@ git checkout sprints-2026-10 -- .claude/skills/sprint-lane .claude/skills/sprint
 git rm -r -q archive/sprints-2026-10
 ```
 
-Then put the sprint-lane wording back by hand, from `git diff sprints-2026-10 -- CLAUDE.md .claude/skills/implement-issue
-.claude/agents/implementer.md tools/hooks/no-plugin-writes.test.mjs tools/hooks/settings.test.mjs`.
+Then put the sprint wording back by hand, from `git diff sprints-2026-10 -- CLAUDE.md .claude/skills/implement-issue
+.claude/agents/implementer.md docs/follow-ups.md tools/hooks/no-plugin-writes.test.mjs tools/hooks/settings.test.mjs
+tools/hooks/file-lock.test.mjs tools/gemini/rails.test.mjs`, and point these comments at `docs/sprint.md` again:
+`packages/app/src/transport/test/localStack.ts`, `packages/server/src/mailMessages.ts`,
+`packages/server/src/migrations/localStack.ts`, `packages/server/supabase/config.toml`, `tools/stack-lock.mjs` and
+`tools/stack-stop.mjs` (`git grep -l archive/sprints-2026-10/docs/sprint.md` finds them).
