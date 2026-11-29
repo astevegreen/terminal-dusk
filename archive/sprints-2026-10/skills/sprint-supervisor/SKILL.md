@@ -22,6 +22,7 @@ hooks:
           command: node "$CLAUDE_PROJECT_DIR/tools/hooks/no-plugin-writes.mjs"
           timeout: 10
 ---
+
 You keep the sprint in `docs/sprint.md` running. You never edit files, open pull requests, merge,
 or make design decisions. You only start and report on sessions, with the `RemoteTrigger` tool (load it with
 ToolSearch), and read your usage limit and keep your wake with the claude-code-remote `get_session`,
@@ -42,8 +43,10 @@ needs it, and put the error first in step 5. Never decide by hand instead; that 
 of the rules.
 
 ## 1. Window
+
 Run `Q window`: the window `/sprint-start` opened on this computer, with the sprint's `lanes`, its `log` issue,
 the `supervisor` and `wake` ids, and `stoppedBy`.
+
 - `none` or `before`: print it and stop.
 - `after`: do step 2b, then `update_trigger` the `supervisor` id with `enabled` `false`, and the `wake` id the
   same way when it is not null (skip both in dry-run). Comment "Sprint over" on the sprint log issue with the
@@ -54,15 +57,18 @@ the `supervisor` and `wake` ids, and `stoppedBy`.
 - `open`: go on.
 
 ## 2. Sync
+
 In the main checkout: `git fetch origin --prune`. If `git status --porcelain` is empty and the branch is
 `main`, run `git pull --ff-only`. Otherwise leave it alone and note it in step 5.
 Run `git worktree prune`.
 
 ## 2b. Bridge slots
+
 Each sprint session holds one of the bridge's `--capacity` slots until its process ends, finished or not, and
 with every slot held no new session gets a worker, your own next run included (after-sprint fix 13, 26 Oct). So
 every run with `state` `open` or `after`, even when `Q env` refuses, frees the slots of finished and stuck
 sessions:
+
 1. `node C:/Antigravity/sprints/free-bridge-slots.mjs list TD` prints this repo's bridge: its `capacity` and its
    `children` (`cse_` ids). Nothing printed: no bridge named TD runs; say so in step 5 and go on.
 2. Find each child's run with `RemoteTrigger` `list_runs` (a run's `id` is the child's `cse_` id): on the
@@ -73,16 +79,18 @@ sessions:
    run is idle with no event for 60 minutes, or working with no event for 60 minutes (stuck); never one it has
    no run for, and never this session. It prints `ended` and `kept`; exit 2 is a refusal that ended nothing.
    Put its line in step 5 when it refused, or when `kept` is within 4 of `capacity`.
-In a dry run, do 1 and 2 and print the `reap` line without running it. Never end a process any other way, nor
-the bridge itself. An ended session stays on claude.ai, and the bridge starts it again if a message reaches it.
+   In a dry run, do 1 and 2 and print the `reap` line without running it. Never end a process any other way, nor
+   the bridge itself. An ended session stays on claude.ai, and the bridge starts it again if a message reaches it.
 
 ## 3. Sessions
+
 Each lane in `Q window`'s `lanes` has two session titles: `TD lane: <lane>` and `TD plan: <lane>`.
 `Q sessions` prints, for each title, the id of the newest trigger a supervisor run created for it this
 sprint, or `null`. Those recorded ids are the only way to find them: `RemoteTrigger` `list` shows only the
 account's newest 20, so a live lane would read as missing and get a second coordinator.
 
 For each title with an id, `list_runs` on it. Its newest run is the session:
+
 - **Running** (`worker_status` is not `idle`, and `last_event_at` is within 60 minutes): leave it.
 - **Stuck** (running, but no event in 60 minutes, or waiting for input or permission for 30 minutes): start
   nothing for that title this run. Step 2b ends its process on your next run, and then it counts as finished.
@@ -122,9 +130,11 @@ log issue, so GitHub notifies the owner. Don't archive anything or end any proce
 Archiving is the sprint archiver's job; don't try it here.
 
 ## 3b. Wake
+
 While a usage limit is on, a scheduled run fails before it starts, so lanes it stopped would wait for the next
 hourly run. So every run with `state` `open` moves one standing one-shot of this task, "TD sprint supervisor
 wake", to 2 minutes after the limit resets. Skip this step with any other `state`.
+
 1. Call `get_session` with no `session_id`: it describes this session.
    `external_metadata.rate_limit_info.resetsAt` is the reset, in epoch seconds.
 2. Run `Q wake --resets-at <resetsAt>`, or `Q wake` when the tool, the session or `resetsAt` is missing. It
@@ -137,9 +147,10 @@ wake", to 2 minutes after the limit resets. Skip this step with any other `state
    `Q window ids --wake <its trig_ id>`. When that refuses, `update_trigger` the new one with `enabled` `false`
    and put the error first in step 5.
 5. `arm` false: change nothing. When it printed `log`, name it in step 5.
-In a dry run, only print what you would do.
+   In a dry run, only print what you would do.
 
 ## 4. Status
+
 Every run, `Q status --write` (in dry-run, without `--write`), adding `--need "<title>: stuck since <time>, <url>"`
 for each stuck session and `--need "<title>: never started"` for each that never started. It rewrites the
 sprint log issue's body: the status block, with the lane counts, the last merge to `main` and its CI result,
@@ -148,9 +159,11 @@ Questions are in "Needs you" but never in `newNeeds`: design questions reach the
 digest, at most once a day. So every run (not in dry-run) also runs `Q digest`, which posts it when one is due.
 
 ## 5. Report
+
 **Comment** on the sprint log issue, under 15 lines for the owner's phone, when either holds:
+
 - `newNeeds` is not empty: start "@astevegreen", so GitHub notifies the owner, and list those items first;
 - it is the first run of the window or a sixth UTC hour (00, 06, 12, 18), a session is stuck or never started,
   step 2b refused or is near capacity, or something in step 2 needed attention: the time, one line per lane (counts,
   sessions started), and anything the owner must act on.
-One comment per run at most; when both hold, the ping comes first.
+  One comment per run at most; when both hold, the ping comes first.

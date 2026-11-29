@@ -50,14 +50,14 @@ test("ordinary code, docs, skills' prose, issue templates and a package's own pa
     "docs/architecture.md",
     ".github/ISSUE_TEMPLATE/task.yml",
     "tools/sprint/rules.mjs",
-    ".claude/skills/sprint-lane/SKILL.md",
+    ".claude/skills/night-shift/SKILL.md",
     "packages/app/package.json",
   ])
     assert.deepEqual(railHits(diff(file, "+Run the reviewer again.")), [], file);
 });
 
 test("a skill or agent line that wires a hook or a tool limit is a rail change", () => {
-  assert.equal(railHits(diff(".claude/skills/sprint-lane/SKILL.md", '-    - matcher: "Bash"')).length, 1);
+  assert.equal(railHits(diff(".claude/skills/night-shift/SKILL.md", '-    - matcher: "Bash"')).length, 1);
   assert.equal(railHits(diff(".claude/agents/reviewer.md", "+disallowedTools: Edit")).length, 1);
   assert.equal(
     railHits(

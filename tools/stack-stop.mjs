@@ -1,5 +1,5 @@
 // Stops the computer's local Supabase stack and keeps its data. The sprint archiver runs it once the window is over
-// and no sprint session is left (docs/sprint.md, Machinery); anyone may run it after starting the stack by hand.
+// and no sprint session is left (archive/sprints-2026-10/docs/sprint.md, Machinery); anyone may run it after starting the stack by hand.
 //   node tools/stack-stop.mjs
 // The stack's containers restart with Docker, and Docker Desktop starts at sign-in, so a stack nobody stops runs
 // for ever. The stop waits its turn behind stack tests (tools/stack-lock.mjs), so it never pulls the stack from

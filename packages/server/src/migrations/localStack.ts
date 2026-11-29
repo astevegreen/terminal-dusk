@@ -1,4 +1,4 @@
-// Connects the migration test to the local Supabase stack (docs/sprint.md, lane "online": no hosted project).
+// Connects the migration test to the local Supabase stack (archive/sprints-2026-10/docs/sprint.md, lane "online": no hosted project).
 // Keys and the URL come from environment variables at test time, never from the repository.
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 

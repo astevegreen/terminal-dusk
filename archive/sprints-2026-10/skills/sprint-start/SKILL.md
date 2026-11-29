@@ -22,6 +22,7 @@ hooks:
           command: node "$CLAUDE_PROJECT_DIR/tools/hooks/no-plugin-writes.mjs"
           timeout: 10
 ---
+
 You start the sprint in `docs/sprint.md` now. `$ARGUMENTS` holds the window's length in whole hours (38 when
 none is given) and may hold `--dry-run`. No one may be watching, so the checks below decide everything: start,
 start with what is short named, or refuse. You never edit files, open pull requests, merge, or make design
@@ -33,6 +34,7 @@ move and 2 when it fails; its `error` is your reason.
 owner relies on it.
 
 Your last message starts with exactly one of these lines, then at most 8 lines from step 6, for the owner's phone:
+
 - `STARTED terminal-dusk window <start>–<end>`, both from `Q window` (they end in `Z`)
 - `REFUSED terminal-dusk: <reason>`
 - `DRY-RUN OK terminal-dusk`
@@ -42,11 +44,13 @@ In a dry run, a refusal check that fails goes on the FAIL line and the run carri
 every problem. Otherwise the first refusal ends the run.
 
 ## 1. Refusal checks
+
 In the main checkout:
+
 1. **On main:** `git branch --show-current` is `main` and `git status --porcelain` is empty, then
    `git pull --ff-only` (in a dry run, `git fetch origin main`, and say so when `HEAD` is behind `origin/main`).
    Then `tools/sprint/cue.mjs` exists. Reasons: `the main checkout is on <branch>`, `the main checkout has
-   uncommitted changes`, `the sprint machinery is not on main yet (#289)`.
+uncommitted changes`, `the sprint machinery is not on main yet (#289)`.
    Then `Q identity` prints `"ok": true`: the queue reads the owner's comments as answers, so it never runs as
    the owner. Never run `gh auth switch`. Reason: `gh is signed in as <login>, the owner`.
 2. **Environment:** call `list_environments` (claude-code-remote; load the remote tools with ToolSearch) at
@@ -58,7 +62,9 @@ In the main checkout:
 3. **No window open:** `Q window` does not say `open`. Reason: `a window is already open, until <end>`.
 
 ## 2. What is short
+
 Each of these is a line in step 6, never a refusal:
+
 - Under 30 GB of free disk or 8192 MB of free memory:
   `node -e "const s=require('fs').statfsSync('.');console.log(Math.round(s.bavail*s.bsize/2**30))"` (GB) and
   `node -e "console.log(Math.round(require('os').freemem()/2**20))"` (MB).
@@ -75,6 +81,7 @@ Each of these is a line in step 6, never a refusal:
 - `Q night-shift`: when `active`, its `reason`.
 
 ## 3. Open the window
+
 `Q window start <hours> --environment <the environment_id from step 1.2>`, adding `--dry-run` in a dry run. When it refuses because the last window's archiver
 is still on record, `RemoteTrigger` `get` that id (load RemoteTrigger with ToolSearch). Disabled: in a dry run
 this check passes, so note "a real start clears the last archiver" and go to step 6; otherwise run
@@ -83,6 +90,7 @@ with the `error`. Any other exit 1 or 2: refuse with its `error` (a dry run puts
 on, a dry run stops: give its report (step 6).
 
 ## 4. The scheduled tasks
+
 1. **Supervisor:** `create_trigger` with name `TD sprint supervisor`, cron_expression `2 * * * *`, prompt
    `/sprint-supervisor`, create_new_session_on_fire `true`, environment_id from `Q env` and initiation
    `human_request`. Pass no `connectors`: the org refuses them there, and the bridge session already has the
@@ -99,11 +107,13 @@ on, a dry run stops: give its report (step 6).
    create fails, the sprint still starts: "no archiver, so finished sessions pile up; archive by hand".
 
 ## 5. Go
+
 `fire_trigger` the supervisor, so the lanes start now rather than at minute 2. Then
 `gh issue comment <log from Q window> --body "<the step 6 lines>"`. Comment only with `gh issue comment`,
 as the sprint bot account; never with the GitHub plugin's tools, which sign in as the owner.
 
 ## 6. Report
+
 After the first line: the window in Eastern (`eastern` from `Q window`); the environment; the supervisor's and the archiver's ids
 and the session the archiver posts into (say "this session; leave it open" when it is this one); the night
 shift's task in flight; and each item from step 2.

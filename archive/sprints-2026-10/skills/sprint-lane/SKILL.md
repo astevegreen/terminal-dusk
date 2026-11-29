@@ -22,6 +22,7 @@ hooks:
           command: node "$CLAUDE_PROJECT_DIR/tools/hooks/no-plugin-writes.mjs"
           timeout: 10
 ---
+
 You coordinate lane `$ARGUMENTS` of the sprint in `docs/sprint.md`; read it first. You never edit files,
 merge by hand, or make design decisions. You hand each task to subagents, one at a time, and keep only
 their hand-back blocks. `Q` below is `node tools/sprint/queue.mjs`.
@@ -44,7 +45,9 @@ Only a [blocker] or a loosened rail holds a pull request, and only a design ques
 policy, 28 Oct 2026; CLAUDE.md, Finishing).
 
 ## 1. Next job
+
 Run `Q next $ARGUMENTS --fixes-done <fix passes so far this session>`, act on its `mode`, then run it again:
+
 - `merge`: step 3.2 (the audit), then step 3.3.
 - `requeue`: `Q move <issue> ready`.
 - `settle`: `Q move <issue> blocked`.
@@ -58,6 +61,7 @@ Run `Q next $ARGUMENTS --fixes-done <fix passes so far this session>`, act on it
 - `build`: step 2.
 
 ## 2. Build
+
 1. `Q move <n> building`
 2. Run the implementer with "Mode: issue. Number: <n>." When the job has `stackOn`, add "Stack on: <stackOn>."
    When it has `answer` (a blocked issue the owner answered), add "The owner answered its question; read the
@@ -73,6 +77,7 @@ Run `Q next $ARGUMENTS --fixes-done <fix passes so far this session>`, act on it
 5. Otherwise `Q move <n> waiting`.
 
 ## 3. Review and merge
+
 1. Run the reviewer with "Issue <n>, branch <branch>." (add "Base: <base>." when `base` is not `main`).
 2. `node tools/gemini-audit.mjs pr <pr>`: agy's second look, plus a deep rail audit when the diff touches a rail.
    It prints one line of JSON with `verdict`, `blockers`, `notes` and `why`, takes up to 20 minutes, and prints
@@ -96,6 +101,7 @@ Run `Q next $ARGUMENTS --fixes-done <fix passes so far this session>`, act on it
    In `fix` or `merge` mode, use a fresh implementer with "Mode: pr. Number: <pr>." and the blockers.
 
 ## 4. Report
+
 When you stop, run `Q digest` (it posts the daily Decisions digest of design questions when one is due), then
 comment once on the sprint log issue (`docs/sprint.md`, Machinery), under 15 lines: the lane, the time, one line
 per task (#issue, merging, held or blocked, pull request link), each rail hold, and why you stopped. Questions go

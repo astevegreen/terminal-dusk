@@ -4,6 +4,7 @@ description: Short sprint status from the sprint log (sprint-only; invoke as /sp
 disable-model-invocation: true
 model: sonnet
 ---
+
 Read the status block: the body of the sprint log issue named in `docs/sprint.md`
 (`gh issue view <n> --json body,updatedAt`). Answer in at most 8 lines, for the owner's phone: when the block was written, what needs
 the owner (with links), what is stuck, and the lane counts. A block over 2 hours old means the supervisor may

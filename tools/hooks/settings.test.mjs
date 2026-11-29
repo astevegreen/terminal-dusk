@@ -88,7 +88,7 @@ test("CI workflows, which run with the repository's secrets once pushed, are Loc
   assert.ok(usesSecrets.length > 0, "no workflow reads a secret: this test no longer says why workflows are Locked");
   // The unattended sessions run the guard that enforces it.
   assert.match(read(".claude/agents/implementer.md"), /tools\/hooks\/file-lock\.mjs"/);
-  for (const file of [".claude/agents/implementer.md", ".claude/skills/sprint-lane/SKILL.md", ".claude/skills/night-shift/SKILL.md"])
+  for (const file of [".claude/agents/implementer.md", ".claude/skills/night-shift/SKILL.md"])
     assert.match(read(file), /tools\/hooks\/bash-guard\.mjs" --unattended/, file);
 });
 

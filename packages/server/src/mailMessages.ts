@@ -1,4 +1,4 @@
-// The two emails online play sends (docs/sprint.md, O8): the sign-in code and the turn alert. Sign-in uses a
+// The two emails online play sends (archive/sprints-2026-10/docs/sprint.md, O8): the sign-in code and the turn alert. Sign-in uses a
 // 6-digit code, not a magic link (Decision 5), so the sign-in email has no link at all. The turn alert takes
 // no match state, so it cannot name a card, a hand or anything secret.
 import type { Email } from "./mailer.ts";

@@ -22,6 +22,7 @@ hooks:
           command: node "$CLAUDE_PROJECT_DIR/tools/hooks/no-plugin-writes.mjs"
           timeout: 10
 ---
+
 You turn the next backlog items of lane `$ARGUMENTS` in `docs/sprint.md` into issues the lane coordinator can
 build. Owner permission 1 in that file approves the backlog, so you do not wait for the owner. You never edit
 files, write code, or invent game rules. `L` below is the label `lane:$ARGUMENTS`.
@@ -39,16 +40,19 @@ and report the error in your log comment.
 Stop when `ready` has reached `target`, or `todo` has no item left to take.
 
 ## 1. Pick
+
 Run `backlog` (above) and read each `todo` item's line in `docs/sprint.md`.
 Take the first `todo` item, skipping one with an unanswered question on "Sprint questions" (step 2).
 Read only what its spec needs: `docs/repo-map.md`, the design files it
 names, the related decisions in `docs/architecture.md`, and the code files the Explore agent points you to.
 
 ## 2. Check it can be specified
+
 First read the "Sprint questions" issue (`docs/sprint.md`, Planning day): an `astevegreen` comment there that
 answers a question by number settles it, like a line of `docs/design/`.
 If the item needs a game-design choice that is not written in `docs/design/`, `docs/design/cards/`,
 `docs/architecture.md`, `docs/sprint.md` (see "What still stops a task") or those answers:
+
 - on the planning day: comment it on "Sprint questions" (create that issue if it is missing)
   as `Q<next number> <ID>: <question>`, with options and a recommended answer. File nothing for the item yet,
   and go to the next item.
@@ -61,6 +65,7 @@ create its issue with that finding and close it with `--reason "not planned"`. N
 say "unverified" in the Goal, so the implementer's failing test decides.
 
 ## 3. Write
+
 Create each issue with the task form fields: Goal, Read first (exact paths and sections), Acceptance criteria
 (testable statements), Out of scope, Size, Model, Depends on. Title `[task] <ID>: <what it does>`. Read the
 acceptance criteria back once and remove any two that contradict each other.
@@ -70,6 +75,7 @@ Name a Locked path (`tools/hooks/shared.mjs`) in the Goal when the task must tou
 a day session. Label each `L`.
 
 ## 4. Audit
+
 Run `node tools/gemini-audit.mjs specs <issue numbers>`. It prints nothing; read its findings from each
 issue's comments. For each point: apply it by editing the issue body when it is valid and inside the backlog
 item; otherwise comment why not. A point that needs a design choice makes the issue `blocked` (step 2). A technical
@@ -77,6 +83,7 @@ point is never a question: decide it with the `architect` agent and write the de
 If the audit fails, comment that on the issue and continue.
 
 ## 5. Release
+
 For each issue without `blocked`: `gh issue edit <n> --add-label sprint-ready --remove-label spec-review`.
 A blocked issue never gets `sprint-ready`; remove its `spec-review` too, so it is audited only once. Then go back to step 1.
 
