@@ -87,7 +87,8 @@ its summary, or ask the `reviewer` or `architect`. Then sort what is left by who
 - **Known follow-up work** (a test missing outside the task, a stale doc, a file past 350 lines) goes on
   `docs/follow-ups.md`, once: its "How to use" says how.
 - **A design question** (How to work) is the summary's closing question, with your recommendation.
-- **Leftovers you made** (a scratch file, a worktree, a handoff note whose work you finished): clean them up.
+- **Leftovers you made** (a scratch file, a handoff note whose work you finished): clean them up.
+  After a merge, leave your worktree and branch; the daily cleanup removes merged ones.
 
 End every task with:
 - **What changed** - the behaviour, in plain English, one bullet per change the owner would notice
