@@ -12,6 +12,9 @@
   width: max-content;
   translate: -50% -50%;
   scale: calc(1 / var(--dm-scale, 1));
+  /* The narrow named fonts, as a country's name uses: a wider one, such as an era's monospace or Linux's default,
+     would make the label outgrow its place and cover a country. */
+  font-family: var(--map-name-font);
 }
 .dm-label-name {
   font-size: var(--map-label-name-size);

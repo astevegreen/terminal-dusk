@@ -5,6 +5,7 @@
 // folder and attached.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
+import { LABEL } from "../src/game/map/layout.ts";
 import { countryButtons, decisionButtons, playFromStrip, tapAnswer, tapCountry, yourDecision } from "./answer.ts";
 import { mapForm, tapRegion } from "./mapTaps.ts";
 import { shoot } from "./measure.ts";
@@ -104,6 +105,11 @@ test("six region labels sit on the whole map, each with both sides' points, over
   await expect(labels).toHaveCount(6);
   for (const label of await labels.all()) await expect(label).toBeVisible();
   await expect.poll(() => labelsInTheWay(page)).toEqual([]);
+  // On a phone no label is wider than the room the layout keeps for it (LABEL in layout.ts), whatever fonts the
+  // system has.
+  if (page.viewportSize()!.width < 1000)
+    for (const label of await labels.all())
+      expect((await label.boundingBox())!.width, (await label.textContent())!).toBeLessThanOrEqual(LABEL.w);
   // Every side names itself and ends with the region's points now, as the engine works them out.
   for (const text of await labelStandings(map))
     expect(text).toMatch(/: lio (none|present|ahead|all) \d+ \| sae (none|present|ahead|all) \d+$/);
