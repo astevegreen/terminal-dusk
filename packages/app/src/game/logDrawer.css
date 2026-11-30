@@ -103,6 +103,10 @@
   padding: 0 4px 4px;
   overflow: auto;
 }
+/* Room for the log's line numbers up to three digits, which the scrolling box would otherwise cut off at the left. */
+.game .game-drawer > .game-log ol {
+  padding-left: 5ch;
+}
 /* The Details panel's three parts, each in a box, one after another. */
 .game .game-details-body {
   flex: 0 1 auto;

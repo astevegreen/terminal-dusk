@@ -39,10 +39,14 @@ test("the largest hand shows whole in the strip, with no sideways scroll, each c
       right = b.right;
     }
     expect(right).toBeLessThanOrEqual(viewport.width + 0.5);
+    const countsLeft = (await box(page.getByTestId("strip-counts"))).left;
     for (let i = 0; i < LARGEST_HAND; i++) {
       const b = await box(chips.nth(i));
       expect(b.width).toBeGreaterThanOrEqual(44);
       expect(b.height).toBeGreaterThanOrEqual(44);
+      // No card runs under the counts beside the strip, nor does its name run past the card.
+      expect(b.right, `card ${i + 1} under the counts`).toBeLessThanOrEqual(countsLeft + 0.5);
+      expect((await box(chips.nth(i).locator(".strip-chip-name"))).right).toBeLessThanOrEqual(b.right + 0.5);
     }
     await expectNoPageScroll(page);
   };
