@@ -21,12 +21,11 @@ describe("App placeholder screen", () => {
 });
 
 describe("the home screen", () => {
-  it("offers the six-region map against the AI as its own button, which opens the vsAiMap screen (#439)", () => {
+  it('offers one button against the AI, first, which opens the "vsAi" screen (#439, #767)', () => {
     const picked: string[] = [];
     const tree = treeOf(<Home onPick={(screen) => picked.push(screen)} />);
-    // The map game comes first: playtesters who took the first button got the map-less game and saw no map.
+    // The base game comes first. It has the map (#767), so there is no second button for the map.
     expect(tree.buttons.map((b) => b.text)).toEqual([
-      "Play the six-region map",
       "Play against the AI",
       "Play the 2025-2027 game",
       "Play the free game: The Thaw (Era 1)",
@@ -34,12 +33,11 @@ describe("the home screen", () => {
       "Play online",
       "Test mode",
     ]);
-    button(tree, "Play the six-region map").press();
     button(tree, "Play against the AI").press();
     button(tree, "Play the 2025-2027 game").press();
     button(tree, "Play the free game: The Thaw (Era 1)").press();
     button(tree, "Tutorial").press();
-    expect(picked).toEqual(["vsAiMap", "vsAi", "vsAiFuture", "vsAiFree", "tutorial"]);
+    expect(picked).toEqual(["vsAi", "vsAiFuture", "vsAiFree", "tutorial"]);
   });
 });
 

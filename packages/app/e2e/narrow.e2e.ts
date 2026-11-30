@@ -3,14 +3,21 @@
 // short "turn your phone sideways" hint, instead of #412's one column.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
+import { NO_MAP_PAGE } from "./start.ts";
 
 const box = (locator: Locator): Promise<DOMRect> => locator.evaluate((el) => el.getBoundingClientRect().toJSON());
 
-async function startVsAi(page: Page): Promise<void> {
-  await page.goto("/");
+/** Opens "Play against the AI" on the page at `url` as LIO and waits for the first decision. */
+async function startAt(page: Page, url: string): Promise<void> {
+  await page.goto(url);
   await page.getByRole("button", { name: "Play against the AI" }).click();
   await page.getByRole("button", { name: "Play as LIO" }).click();
   await expect(page.getByTestId("decision")).toBeVisible();
+}
+
+/** A game against the AI with no map. */
+async function startVsAi(page: Page): Promise<void> {
+  await startAt(page, NO_MAP_PAGE);
   await expect(page.getByTestId("map-area")).toContainText("No map in this game");
 }
 
@@ -29,6 +36,9 @@ async function expectHandUnscrolled(page: Page): Promise<void> {
 
 test("against the AI: the whole hand shows, with no scroll inside the hand box", async ({ page }) => {
   await startVsAi(page);
+  await expectHandUnscrolled(page);
+  // The app's own game against the AI has the map (#767).
+  await startAt(page, "/");
   await expectHandUnscrolled(page);
 });
 
@@ -65,6 +75,13 @@ test.describe("on a phone held upright", () => {
     await page.goto("/");
     await page.getByRole("button", { name: "Test mode" }).click();
     await expect(page.getByTestId("decision")).toBeVisible();
+    await checkUpright(page, true);
+    await expectHandUnscrolled(page);
+    expect((await box(page.getByTestId("map-area"))).height).toBeGreaterThanOrEqual(150);
+  });
+
+  test("against the AI: the hint above the same layout, and the map keeps room for itself", async ({ page }) => {
+    await startAt(page, "/");
     await checkUpright(page, true);
     await expectHandUnscrolled(page);
     expect((await box(page.getByTestId("map-area"))).height).toBeGreaterThanOrEqual(150);

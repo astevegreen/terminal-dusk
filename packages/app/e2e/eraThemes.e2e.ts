@@ -1,5 +1,5 @@
-// The era themes (#481), run at both configured sizes (844x390 and 1280x800): a whole first-deck game against the AI
-// starts in the green-screen terminal of Era 1, turns into the news desk when Era 2 starts and into the data
+// The era themes (#481), run at both configured sizes (844x390 and 1280x800): a whole first-deck game against the AI,
+// on the six-region map (#767), starts in the green-screen terminal of Era 1, turns into the news desk when Era 2 starts and into the data
 // dashboard when Era 3 starts, and stays there to the end of the base game (which has no future cards since #575;
 // the future cards' theme is covered by the unit tests eraTheme.test.ts and eraThemeScreen.test.tsx). Each theme's
 // stylesheet really reaches the
@@ -8,7 +8,13 @@
 import { expect, test } from "@playwright/test";
 import type { Page, TestInfo } from "@playwright/test";
 import { answerOnce, yourDecision } from "./answer.ts";
-import { openOwnerGame } from "./start.ts";
+import { fixRandom, openOwnerGame } from "./start.ts";
+
+/**
+ * A seed whose game against the Easy AI, answered as below, lasts all 10 turns at both sizes. On the map the score
+ * track can end a game before Era 2. A change to the cards or the AI may need another seed.
+ */
+const WHOLE_GAME_SEED = 6;
 
 /** Each theme's furniture background, as its stylesheet in src/game/themes/ sets it. */
 const BACKGROUND: Readonly<Record<string, string>> = {
@@ -38,14 +44,16 @@ async function shoot(page: Page, testInfo: TestInfo, theme: string): Promise<voi
 test("each era wears its own theme: the terminal, then the news desk, then the dashboard, with the same layout", async ({
   page,
 }, testInfo) => {
-  test.setTimeout(180_000);
+  test.setTimeout(300_000);
+  await fixRandom(page, WHOLE_GAME_SEED);
   await openOwnerGame(page, "Play against the AI");
+  await page.getByRole("radio", { name: "Easy" }).check();
   await page.getByRole("button", { name: "Play as LIO" }).click();
   await expect(page.getByTestId("decision")).toBeVisible();
 
   const order: Seen[] = [];
   const gameOver = page.getByText("Game over");
-  for (let step = 0; step < 100; step++) {
+  for (let step = 0; step < 300; step++) {
     await yourDecision(page).or(gameOver).first().waitFor();
     if (await gameOver.isVisible()) break;
     const seen = await look(page);

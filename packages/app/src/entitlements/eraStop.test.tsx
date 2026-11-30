@@ -38,7 +38,7 @@ async function playPast(session: VsAiSession, standIn: StandIn, turn: number): P
   throw new Error(`the game did not pass turn ${turn} within 200 steps`);
 }
 
-const SCREENS = ["vsAi", "vsAiMap", "vsAiFuture"] as const;
+const SCREENS = ["vsAi", "vsAiFuture"] as const;
 
 describe("a free player's games against the AI (#686)", () => {
   const games = playerGames(appGames, false);
@@ -67,13 +67,13 @@ describe("a free player's games against the AI (#686)", () => {
     const { session } = start(game);
     await flush();
     expect(pub(session).turns).toBe(3);
-    // The map games keep their map; "Play against the AI" never had one.
-    expect(pub(session).map === undefined).toBe(screen === "vsAi");
+    // Every one is on the six-region map (#767).
+    expect(pub(session).map?.regions).toHaveLength(6);
     session.stop();
   });
 
   it('"vsAiFree" follows #668: the free game with the offer', () => {
-    expect(games.vsAiFree?.note).toBe(appGames.freeGame.note);
+    expect(games.vsAiFree?.note).toBe(appGames.freeMapGame.note);
     expect(games.vsAiFree?.offerFullGame).toBe(true);
   });
 });
@@ -101,7 +101,7 @@ describe("an owner's games against the AI (#686)", () => {
 
   it('"vsAiFree" stays the Era 1 game (#668) and shows an owner no offer', async () => {
     const game = games.vsAiFree!;
-    expect(game.note).toBe(appGames.freeGame.note);
+    expect(game.note).toBe(appGames.freeMapGame.note);
     expect(game.offerFullGame).toBeFalsy();
     const { session, standIn } = start(game);
     await playOut(session, standIn);

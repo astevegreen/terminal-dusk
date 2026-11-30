@@ -20,7 +20,7 @@ test("replay: the map fills the screen, the controls sit in the top bar, and a s
 }, testInfo) => {
   test.setTimeout(180_000);
   await fixRandom(page, 1);
-  await playToGameOver(page, "six-region");
+  await playToGameOver(page);
   await page.getByRole("button", { name: "Watch replay" }).click();
   const step = page.getByText(/^Step \d+ of \d+$/);
   await expect(step).toHaveText(/^Step 1 of \d+$/);

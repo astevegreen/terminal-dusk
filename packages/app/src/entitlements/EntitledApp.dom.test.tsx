@@ -72,7 +72,7 @@ describe("the app with real entitlements (#686)", () => {
 
   it("with no online setup, the player is free", async () => {
     await render(<EntitledApp clock={clock} newSeed={newSeed} newAiSeed={newAiSeed} {...appGames} />);
-    await press("Play the six-region map");
+    await press("Play the 2025-2027 game");
     expect(screen.textContent).toContain(FREE_NOTE);
   });
 
@@ -81,7 +81,7 @@ describe("the app with real entitlements (#686)", () => {
     fake.answerNext({ status: 200, body: [WEB_ROW] });
     await mount(true, fake);
     await press("Play against the AI");
-    expect(screen.textContent).toContain(appGames.game.note);
+    expect(screen.textContent).toContain(appGames.mapGame.note);
     expect(screen.textContent).not.toContain(FREE_NOTE);
   });
 
@@ -110,7 +110,7 @@ describe("the app with real entitlements (#686)", () => {
     fake.answerNext({ status: 200, body: [WEB_ROW] });
     await press(RETRY);
     expect(screen.textContent).not.toContain(CHECK_FAILED);
-    expect(screen.textContent).toContain(appGames.game.note);
+    expect(screen.textContent).toContain(appGames.mapGame.note);
   });
 
   it("reads the rows after a sign-in on the online screen, so the next game is the owner's", async () => {
@@ -134,7 +134,7 @@ describe("the app with real entitlements (#686)", () => {
     expect(fake.reads()).toHaveLength(1);
     await press("Back");
     await press("Play against the AI");
-    expect(screen.textContent).toContain(appGames.game.note);
+    expect(screen.textContent).toContain(appGames.mapGame.note);
   });
 });
 

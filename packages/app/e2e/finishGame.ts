@@ -1,34 +1,31 @@
-// Plays a first-deck game against the AI to its end, for the replay tests (not a test file: only *.e2e.ts files are
+// Plays games against the AI to their end, for the browser tests (not a test file: only *.e2e.ts files are
 // tests). Moved here from vsAiReplay.e2e.ts when the map-first replay (#493) needed it too.
 import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { answerOnce, yourDecision } from "./answer.ts";
 import { openOwnerGame } from "./start.ts";
 
-const FIRST_DECK_NOTE =
-  "First deck, the base game: 10 turns. The Thaw (Era 1) starts, The Shock (Era 2) joins on turn 4, The Fracture (Era 3) on turn 6";
+/** Answers the player's decisions, one after another, until the game is over or `most` of them are answered. */
+export async function answerToTheEnd(page: Page, most = 300): Promise<void> {
+  const gameOver = page.getByText("Game over");
+  // Waits for the AI: either the player has a decision to answer or the game has ended.
+  await yourDecision(page).or(gameOver).first().waitFor();
+  if (most === 0 || (await gameOver.isVisible())) return;
+  await answerOnce(page);
+  await answerToTheEnd(page, most - 1);
+}
 
 /**
- * Plays a full game, as an owner, against the Easy AI as LIO to its end and returns the end screen's "Game over: ..."
- * line: the first deck (which has no map), or with `map` the six-region map.
+ * Plays a full game on the six-region map, as an owner, against the Easy AI as LIO to its end and returns the end
+ * screen's "Game over: ..." line.
  */
-export async function playToGameOver(page: Page, map?: "six-region"): Promise<string> {
-  if (map === "six-region") {
-    await openOwnerGame(page, "Play the six-region map");
-  } else {
-    await openOwnerGame(page, "Play against the AI");
-    await expect(page.getByText(FIRST_DECK_NOTE, { exact: true })).toBeVisible();
-  }
+export async function playToGameOver(page: Page): Promise<string> {
+  await openOwnerGame(page, "Play against the AI");
   await page.getByRole("radio", { name: "Easy" }).check();
   await page.getByRole("button", { name: "Play as LIO" }).click();
   await expect(page.getByTestId("decision")).toBeVisible();
 
-  const gameOver = page.getByText("Game over");
-  for (let step = 0; step < 300; step++) {
-    await yourDecision(page).or(gameOver).first().waitFor();
-    if (await gameOver.isVisible()) break;
-    await answerOnce(page);
-  }
+  await answerToTheEnd(page);
   const line = page.getByTestId("status-bar").getByText(/^Game over: /);
   await expect(line).toBeVisible();
   return line.innerText();

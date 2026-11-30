@@ -72,31 +72,42 @@ describe("the end of a game against the AI (#668)", () => {
 
 describe("the games the App opens against the AI (#668)", () => {
   const named = (note: string): VsAiGame => ({ ...plain, note });
-  const given = { game: named("first"), mapGame: named("map"), freeGame: named("free"), futureGame: named("future") };
+  const given = {
+    game: named("first"),
+    mapGame: named("map"),
+    freeGame: named("free"),
+    futureGame: named("future"),
+    freeMapGame: named("free map"),
+  };
 
-  it('"vsAiFree" shows the offer at the end', () => {
+  it('"vsAiFree" plays the free game on the map (#767) and shows the offer at the end', () => {
     const free = vsAiGames(given).vsAiFree;
-    expect(free?.note).toBe("free");
+    expect(free?.note).toBe("free map");
     expect(draw(finished, free)).toContain(OFFER_TEXT);
   });
 
-  it('"vsAi", "vsAiMap" and "vsAiFuture" show none', () => {
+  it('"vsAi" plays the game on the map (#767), "vsAiFuture" its own, and neither shows an offer', () => {
     const games = vsAiGames(given);
-    expect([games.vsAi?.note, games.vsAiMap?.note, games.vsAiFuture?.note]).toEqual(["first", "map", "future"]);
-    for (const game of [games.vsAi, games.vsAiMap, games.vsAiFuture]) {
+    expect([games.vsAi?.note, games.vsAiFuture?.note]).toEqual(["map", "future"]);
+    for (const game of [games.vsAi, games.vsAiFuture]) {
       expect(draw(finished, game)).not.toContain(OFFER_TEXT);
     }
+  });
+
+  it("with no map games, the screens fall back to the free game and the plain one", () => {
+    const games = vsAiGames({ game: given.game, freeGame: given.freeGame });
+    expect([games.vsAi?.note, games.vsAiFree?.note]).toEqual(["first", "free"]);
   });
 
   it("a screen with no game of its own plays the plain one, and only the free screen's copy of it has the offer", () => {
     const games = vsAiGames({ game: given.game });
     expect(draw(finished, games.vsAiFree)).toContain(OFFER_TEXT);
-    for (const game of [games.vsAi, games.vsAiMap, games.vsAiFuture, given.game]) {
+    for (const game of [games.vsAi, games.vsAiFuture, given.game]) {
       expect(draw(finished, game)).not.toContain(OFFER_TEXT);
     }
   });
 
   it("with no games at all every screen plays the developer fixture, which has no offer", () => {
-    expect(Object.values(vsAiGames({}))).toEqual([undefined, undefined, undefined, undefined]);
+    expect(Object.values(vsAiGames({}))).toEqual([undefined, undefined, undefined]);
   });
 });

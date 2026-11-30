@@ -1,30 +1,29 @@
 import { expect, test } from "@playwright/test";
 import { answerOnce, liftedCard, stripChips, yourDecision } from "./answer.ts";
+import { answerToTheEnd } from "./finishGame.ts";
 import { openOwnerGame } from "./start.ts";
 
-const FIRST_DECK_NOTE =
-  "First deck, the base game: 10 turns. The Thaw (Era 1) starts, The Shock (Era 2) joins on turn 4, The Fracture (Era 3) on turn 6";
+const SIX_REGION_MAP_NOTE =
+  "First deck on the six-region map (placeholder stabilities, battlegrounds and starting influence)";
+const FREE_MAP_NOTE =
+  "The free game: The Thaw (Era 1, 1991–2001) only, 3 turns, on the six-region map (placeholder stabilities, battlegrounds and starting influence)";
 
 test("play against the AI: pick LIO and tap through a whole game against the worker AI", async ({ page }) => {
+  test.setTimeout(180_000);
   // The full game is an owner's (#686).
   await openOwnerGame(page, "Play against the AI");
-  // The game against the AI deals the real first deck (FIRST_DECK_NOTE in packages/host/src/firstDeck.ts), not the
-  // developer fixture that test mode keeps.
-  await expect(page.getByText(FIRST_DECK_NOTE, { exact: true })).toBeVisible();
+  // The game against the AI deals the real first deck on the six-region map (SIX_REGION_MAP_NOTE in
+  // packages/host/src/firstDeck.ts), not the developer fixture that test mode keeps.
+  await expect(page.getByText(SIX_REGION_MAP_NOTE, { exact: true })).toBeVisible();
   // A new player meets Medium; this game is against Easy, to check the choice is kept for the next game (#508).
   await expect(page.getByRole("radio", { name: "Medium" })).toBeChecked();
   await page.getByRole("radio", { name: "Easy" }).check();
   await page.getByRole("button", { name: "Play as LIO" }).click();
   await expect(page.getByTestId("decision")).toBeVisible();
 
+  // Each answer is the decision's own button, or a card's lifted from the hand strip (L6, #486).
+  await answerToTheEnd(page);
   const gameOver = page.getByText("Game over");
-  for (let step = 0; step < 100; step++) {
-    // Waits for the AI: either the human has a decision to answer or the game has ended.
-    await yourDecision(page).or(gameOver).first().waitFor();
-    if (await gameOver.isVisible()) break;
-    // The decision's own buttons, or a card's lifted from the hand strip (L6, #486).
-    await answerOnce(page);
-  }
   await expect(gameOver).toBeVisible();
   await expect(page.getByText(/^AI refused:/)).toHaveCount(0);
   // Only the free game ends with the Full Game offer (#668).
@@ -105,22 +104,16 @@ test("against the AI, the side picker says who each side is and each card shows 
 });
 
 test("the free Era 1 game starts from the home screen and plays its 3 turns to the end (L12)", async ({ page }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(180_000);
   await page.goto("/");
   await page.getByRole("button", { name: "Play the free game: The Thaw (Era 1)" }).click();
-  await expect(
-    page.getByText("The free game: The Thaw (Era 1, 1991–2001) only, 3 turns", { exact: true }),
-  ).toBeVisible();
+  // The free game is played on the six-region map, as its note says (#767).
+  await expect(page.getByText(FREE_MAP_NOTE, { exact: true })).toBeVisible();
   await page.getByRole("radio", { name: "Easy" }).check();
   await page.getByRole("button", { name: "Play as LIO" }).click();
   await expect(page.getByTestId("decision")).toBeVisible();
-  const gameOver = page.getByText("Game over");
-  for (let step = 0; step < 100; step++) {
-    await yourDecision(page).or(gameOver).first().waitFor();
-    if (await gameOver.isVisible()) break;
-    await answerOnce(page);
-  }
-  await expect(gameOver).toBeVisible();
+  await answerToTheEnd(page);
+  await expect(page.getByText("Game over")).toBeVisible();
   await expect(page.getByText(/^AI refused:/)).toHaveCount(0);
 });
 
@@ -131,13 +124,8 @@ test("the 2025-2027 game starts from the home screen and plays its 11 turns to t
   await page.getByRole("radio", { name: "Easy" }).check();
   await page.getByRole("button", { name: "Play as LIO" }).click();
   await expect(page.getByTestId("decision")).toBeVisible();
-  const gameOver = page.getByText("Game over");
-  for (let step = 0; step < 600; step++) {
-    await yourDecision(page).or(gameOver).first().waitFor();
-    if (await gameOver.isVisible()) break;
-    await answerOnce(page);
-  }
-  await expect(gameOver).toBeVisible();
+  await answerToTheEnd(page, 600);
+  await expect(page.getByText("Game over")).toBeVisible();
   await expect(page.getByText(/^AI refused:/)).toHaveCount(0);
   await expect(page.getByRole("region", { name: "The Full Game" })).toHaveCount(0);
 });

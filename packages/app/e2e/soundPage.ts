@@ -20,11 +20,12 @@ export async function countSounds(page: Page): Promise<void> {
       constructor() {
         tally.contexts += 1;
       }
-      async resume(): Promise<void> {
+      resume(): Promise<void> {
         this.state = "running";
+        return Promise.resolve();
       }
-      async decodeAudioData(data: ArrayBuffer): Promise<unknown> {
-        return { bytes: data.byteLength };
+      decodeAudioData(data: ArrayBuffer): Promise<unknown> {
+        return Promise.resolve({ bytes: data.byteLength });
       }
       createGain() {
         return { gain: { value: 1 }, connect() {} };
@@ -70,7 +71,7 @@ export function watch(page: Page): { files: string[]; errors: string[] } {
 }
 
 export async function startGame(page: Page): Promise<void> {
-  await page.getByRole("button", { name: "Play the six-region map" }).click();
+  await page.getByRole("button", { name: "Play against the AI" }).click();
   await page.getByRole("button", { name: "Play as LIO" }).click();
   await page.getByTestId("decision").waitFor();
 }
