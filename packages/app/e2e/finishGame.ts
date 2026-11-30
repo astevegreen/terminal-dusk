@@ -20,8 +20,7 @@ export async function answerToTheEnd(page: Page, most = 300): Promise<void> {
  * screen's "Game over: ..." line.
  */
 export async function playToGameOver(page: Page): Promise<string> {
-  await openOwnerGame(page, "Play against the AI");
-  await page.getByRole("radio", { name: "Easy" }).check();
+  await openOwnerGame(page, "Play against the AI", "Easy");
   await page.getByRole("button", { name: "Play as LIO" }).click();
   await expect(page.getByTestId("decision")).toBeVisible();
 

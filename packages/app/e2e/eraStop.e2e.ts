@@ -20,9 +20,9 @@ const PAST_ERA_1_SEED = 6;
 /** Opens `button`'s game from the page at `url`, against the Easy AI as LIO, once the note above it is the one. */
 async function start(page: Page, url: string, button: string, note: string | RegExp): Promise<void> {
   await page.goto(url);
+  await page.getByRole("radio", { name: "Easy" }).check();
   await page.getByRole("button", { name: button }).click();
   await expect(page.getByText(note, { exact: typeof note === "string" })).toBeVisible();
-  await page.getByRole("radio", { name: "Easy" }).check();
   await page.getByRole("button", { name: "Play as LIO" }).click();
   await expect(page.getByTestId("decision")).toBeVisible();
 }

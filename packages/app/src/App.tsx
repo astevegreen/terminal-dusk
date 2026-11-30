@@ -1,11 +1,9 @@
-// The home screen: the game's name, a button to play against the AI on the six-region map (A14, #439; #767) first,
-// the 2025-2027 game and the free game, the tutorial (#642), a button to play online, a button into developer test
-// mode and the sound controls (#646). The AI games, the tutorial and test mode need no account; only Play online asks
-// to sign in.
-import { ERA_1_FREE_BUTTON } from "@terminal-dusk/host/first-deck";
+// The app's screens: the home panel on the map (home/HomeScreen.tsx, #769) and what each of its entries opens, which
+// game against the AI a player gets (#686), the AI's difficulty those games start with (#508), and watch links.
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { HomeSound } from "./audio/soundControls.tsx";
+import { Home } from "./home/HomeScreen.tsx";
+import type { Screen } from "./home/HomeScreen.tsx";
 import { OnlineScreen } from "./online/OnlineScreen.tsx";
 import { WatchScreen } from "./online/watch/WatchScreen.tsx";
 import { cardAffiliation as fixtureAffiliation, cardName, cardQuestion } from "./testMode/fixture.ts";
@@ -21,6 +19,7 @@ import { TestModeScreen } from "./testMode/TestModeScreen.tsx";
 import { tutorialEdition } from "./tutorial/edition.ts";
 import type { OwnedEntitlements } from "./tutorial/edition.ts";
 import { TutorialScreen } from "./tutorial/TutorialScreen.tsx";
+import { useAiTier } from "./vsAi/difficulty.tsx";
 import { VsAiScreen } from "./vsAi/VsAiScreen.tsx";
 import type { VsAiGame } from "./vsAi/VsAiScreen.tsx";
 
@@ -61,10 +60,6 @@ export type AppProps = {
   watch?: string;
 };
 
-const TAP = { minHeight: 44, minWidth: 44 } as const;
-
-type Screen = "vsAi" | "vsAiFree" | "vsAiFuture" | "tutorial" | "online" | "testMode";
-
 export function App({
   clock,
   newSeed,
@@ -85,6 +80,8 @@ export function App({
 }: Readonly<AppProps>) {
   const [screen, setScreen] = useState<"home" | Screen>("home");
   const [watching, setWatching] = useState(watch ?? null);
+  // Held here, above the screens, so the panel and every game against the AI share one difficulty (#508).
+  const [tier, chooseTier] = useAiTier(store);
   const edition = tutorialEdition(entitlements);
   const owns = edition === "full";
   // Kept between renders, so a screen is handed a new game only when what the player gets changes.
@@ -141,8 +138,9 @@ export function App({
           newSeed={newSeed}
           newAiSeed={newAiSeed}
           {...(played ? { game: played } : {})}
-          {...(store ? { store } : {})}
+          tier={tier}
           notice={notice}
+          onBack={() => setScreen("home")}
         />
       );
     }
@@ -153,7 +151,7 @@ export function App({
         () => setScreen("vsAi"),
       );
     }
-    return <Home onPick={setScreen} notice={notice} />;
+    return <Home onPick={setScreen} notice={notice} tier={tier} onTier={chooseTier} />;
   };
   return <PurchaseDeskContext.Provider value={desk}>{page()}</PurchaseDeskContext.Provider>;
 }
@@ -241,34 +239,5 @@ export function onlineRoute(
       affiliation={game?.cardAffiliation}
       onBack={onBack}
     />
-  );
-}
-
-/** The home screen's buttons; `onPick` opens the chosen screen. */
-export function Home({ onPick, notice }: Readonly<{ onPick: (screen: Screen) => void; notice?: ReactNode }>) {
-  return (
-    <main>
-      <h1>Terminal Dusk</h1>
-      {notice}
-      <button type="button" style={TAP} onClick={() => onPick("vsAi")}>
-        Play against the AI
-      </button>
-      <button type="button" style={TAP} onClick={() => onPick("vsAiFuture")}>
-        Play the 2025-2027 game
-      </button>
-      <button type="button" style={TAP} onClick={() => onPick("vsAiFree")}>
-        {ERA_1_FREE_BUTTON}
-      </button>
-      <button type="button" style={TAP} onClick={() => onPick("tutorial")}>
-        Tutorial
-      </button>
-      <button type="button" style={TAP} onClick={() => onPick("online")}>
-        Play online
-      </button>
-      <button type="button" style={TAP} onClick={() => onPick("testMode")}>
-        Test mode
-      </button>
-      <HomeSound />
-    </main>
   );
 }

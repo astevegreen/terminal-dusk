@@ -1,5 +1,6 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { button, treeOf } from "../online/test/screenTree.ts";
 import { byCodeUnit } from "../test/order.ts";
 import { createVsAiSession } from "./session.ts";
 import type { VsAiSession } from "./session.ts";
@@ -21,25 +22,23 @@ const start = (options: StandInOptions = {}) => {
 const view = (session: VsAiSession): string =>
   renderToString(<VsAiView snapshot={session.getSnapshot()} session={session} onNewGame={() => {}} />);
 
-describe("the difficulty choice (#508)", () => {
-  const radios = (out: string): string[] =>
-    [...out.matchAll(/<input[^>]*name="ai-difficulty"[^>]*>/g)].map((m) => m[0]);
-  it("offers Easy, Medium and Hard under AI difficulty, with Medium chosen for a new player", () => {
-    const out = renderToString(<VsAiScreen clock={clock} newSeed={() => GAME_SEED} newAiSeed={() => 1} />);
-    expect(out).toContain("<legend>AI difficulty</legend>");
-    const inputs = radios(out);
-    expect(inputs.map((r) => /value="(\w+)"/.exec(r)?.[1])).toEqual(["easy", "medium", "hard"]);
-    expect(inputs.map((r) => r.includes("checked"))).toEqual([false, true, false]);
-    for (const name of ["Easy", "Medium", "Hard"])
-      expect(out).toMatch(new RegExp(`min-height:44px[^>]*><input[^>]*>${name}</label>`));
-  });
-  it("shows the difficulty it is given as chosen", () => {
-    const out = renderToString(<SidePicker onPick={() => {}} tier="hard" />);
-    expect(radios(out).map((r) => r.includes("checked"))).toEqual([false, false, true]);
-  });
-});
-
 describe("the way in", () => {
+  it("shows no difficulty on the side picker: it is chosen on the home panel (#769)", () => {
+    const out = renderToString(<VsAiScreen clock={clock} newSeed={() => GAME_SEED} newAiSeed={() => 1} tier="hard" />);
+    expect(out).not.toContain("AI difficulty");
+    expect(out).not.toContain('type="radio"');
+  });
+  it("offers a 44 px Back button only when it can go back, after the two sides (#769)", () => {
+    const out = renderToString(<SidePicker onPick={() => {}} onBack={() => {}} />);
+    expect(out).toMatch(/Play as SAE<\/button>.*min-width:44px[^>]*>Back<\/button><\/main>$/);
+    expect(renderToString(<SidePicker onPick={() => {}} />)).not.toContain("Back</button>");
+  });
+  it("calls onBack from the Back button, and picks no side (#769)", () => {
+    const done: string[] = [];
+    const tree = treeOf(<SidePicker onPick={(side) => done.push(side)} onBack={() => done.push("back")} />);
+    button(tree, "Back").press();
+    expect(done).toEqual(["back"]);
+  });
   it("opens on a side picker with two 44 px buttons and the practice line", () => {
     const out = renderToString(<VsAiScreen clock={clock} newSeed={() => GAME_SEED} newAiSeed={() => 1} />);
     expect(out).toBe(renderToString(<SidePicker onPick={() => {}} />));

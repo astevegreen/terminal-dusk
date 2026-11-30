@@ -9,7 +9,8 @@ import {
 } from "@terminal-dusk/host/first-deck";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { App, Home } from "./App.tsx";
+import { App } from "./App.tsx";
+import { Home } from "./home/HomeScreen.tsx";
 import { eraText, mapNames } from "./displayText.ts";
 import { logLine } from "./eventPresentation.ts";
 import { GameScreen } from "./game/GameScreen.tsx";

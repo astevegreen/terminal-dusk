@@ -52,10 +52,16 @@ const OWNER_NOTES = {
 
 /**
  * Opens an owner's side picker for the game behind `button`, and waits until it shows the full game: until the app
- * has read what the player owns, the same button leads to the free game.
+ * has read what the player owns, the same button leads to the free game. With a `tier`, that difficulty is chosen on
+ * the home panel first (#769).
  */
-export async function openOwnerGame(page: Page, button: keyof typeof OWNER_NOTES): Promise<void> {
+export async function openOwnerGame(
+  page: Page,
+  button: keyof typeof OWNER_NOTES,
+  tier?: "Easy" | "Medium" | "Hard",
+): Promise<void> {
   await page.goto(OWNER_PAGE);
+  if (tier) await page.getByRole("radio", { name: tier }).check();
   await page.getByRole("button", { name: button }).click();
   await expect(page.getByText(OWNER_NOTES[button])).toBeVisible();
 }

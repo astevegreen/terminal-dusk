@@ -1,0 +1,170 @@
+// @vitest-environment happy-dom
+// The App from its home panel (#769), mounted whole in a stand-in page: each entry opens what its button opened, for an
+// owner and for a free player (#686), and the AI difficulty chosen on the panel reaches the game and its Details drawer
+// (#508), also when the game is started from Play online's "Play the AI while you wait".
+import { ERA_1_FREE_BUTTON } from "@terminal-dusk/host/first-deck";
+import { act } from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { App } from "../App.tsx";
+import { appGames } from "../appGames.ts";
+import type { OnlineSetup } from "../online/OnlineScreen.tsx";
+import type { SignIn, SignInSnapshot } from "../online/signIn.ts";
+import { PLAYER, TOKEN, createFakeLobby } from "../online/test/fakeLobby.ts";
+import { TICKET } from "../online/test/rankedRig.ts";
+import { memoryStore } from "../platform/storage.ts";
+import type { KeyValueStore } from "../platform/storage.ts";
+import { settle, testScreen } from "../test/screen.ts";
+import { fakeTimers } from "../transport/test/remoteGame.ts";
+import type { OwnedEntitlements } from "../tutorial/edition.ts";
+import { TIER_KEY } from "../vsAi/difficulty.tsx";
+import type { VsAiOptions } from "../vsAi/session.ts";
+import { standInAi } from "../vsAi/test/standInAi.ts";
+
+/** The options of every vs-AI session the screens have made. The sessions are the real ones, with a stand-in AI. */
+const made = vi.hoisted((): VsAiOptions[] => []);
+vi.mock("../vsAi/session.ts", async () => {
+  const actual = await vi.importActual<typeof import("../vsAi/session.ts")>("../vsAi/session.ts");
+  return {
+    createVsAiSession: (options: VsAiOptions) => {
+      made.push(options);
+      return actual.createVsAiSession({ ...options, makeAi: standInAi({ hold: true }).makeAi });
+    },
+  };
+});
+// The tutorial starts its own game with the worker AI; here only which edition it was opened with matters.
+vi.mock("../tutorial/TutorialScreen.tsx", () => ({
+  TutorialScreen: ({ edition }: { edition: string }) => <p>{`The tutorial, ${edition} edition`}</p>,
+}));
+
+const { screen, render, button, press } = testScreen();
+const props = { clock: () => 0, newSeed: () => "s", newAiSeed: () => 1 };
+const OWNER: OwnedEntitlements = { owned: [{ platform: "web", source: "checkout" }], platform: "web" };
+
+beforeEach(() => {
+  made.length = 0;
+});
+
+async function mount(extra: { entitlements?: OwnedEntitlements; store?: KeyValueStore; online?: OnlineSetup } = {}) {
+  await render(<App {...props} {...appGames} {...extra} />);
+  await settle();
+}
+const radio = (name: string): HTMLInputElement => {
+  const label = [...screen.querySelectorAll("label")].find((l) => l.textContent === name);
+  expect(label, `a "${name}" radio`).toBeDefined();
+  return label!.querySelector("input")!;
+};
+const chosenTier = (): string | undefined =>
+  screen.querySelector<HTMLInputElement>('input[name="ai-difficulty"]:checked')?.value;
+const choose = (name: string): Promise<void> => act(async () => radio(name).click());
+
+const ENTRIES = ["Play against the AI", "Play the 2025-2027 game", ERA_1_FREE_BUTTON] as const;
+
+describe("each entry opens what its old button opened (#769)", () => {
+  it.each([
+    ["an owner", OWNER, [appGames.mapGame.note, appGames.futureGame.note, appGames.freeMapGame.note], "full"],
+    ["a free player", undefined, Array<string>(3).fill(appGames.freeMapGame.note), "free"],
+  ] as const)("for %s", async (_who, entitlements, notes, edition) => {
+    for (const [i, entry] of ENTRIES.entries()) {
+      await mount(entitlements ? { entitlements } : {});
+      await press(entry);
+      expect(screen.querySelector("h1")!.textContent, entry).toBe("Play against the AI");
+      expect(screen.querySelector("p")!.textContent, entry).toBe(notes[i]);
+      await press("Back");
+      expect(button("Test mode"), "Back returns to the home panel").toBeDefined();
+    }
+    await press("Tutorial");
+    expect(screen.textContent).toContain(`The tutorial, ${edition} edition`);
+  });
+
+  it("opens Play online and Test mode", async () => {
+    await mount();
+    await press("Play online");
+    expect(screen.querySelector("h1")!.textContent).toBe("Play online");
+    await press("Back");
+    await press("Test mode");
+    expect(screen.querySelector("h1")!.textContent).toBe("Test mode");
+  });
+});
+
+describe("the AI difficulty chosen on the home panel (#508, #769)", () => {
+  it("is Medium for a new player, and Medium reaches the game and the Details drawer", async () => {
+    await mount({ store: memoryStore() });
+    expect(chosenTier()).toBe("medium");
+    await press("Play against the AI");
+    expect(screen.querySelectorAll('input[name="ai-difficulty"]')).toHaveLength(0);
+    expect(button("Play as SAE")).toBeDefined();
+    await press("Play as LIO");
+    expect(made.map((o) => o.tier)).toEqual(["medium"]);
+    expect(screen.textContent).toContain("AI difficulty: Medium");
+  });
+
+  it("is saved, and reaches the game and the Details drawer from the panel", async () => {
+    const store = memoryStore();
+    await mount({ store });
+    await choose("Hard");
+    expect(await store.get(TIER_KEY)).toBe("hard");
+    await press("Play against the AI");
+    await press("Play as SAE");
+    expect(made.map((o) => o.tier)).toEqual(["hard"]);
+    expect(screen.textContent).toContain("AI difficulty: Hard");
+  });
+
+  it("is read back on the next visit, and kept when the player goes Back from the side picker", async () => {
+    const store = memoryStore();
+    await store.set(TIER_KEY, "easy");
+    await mount({ store });
+    expect(chosenTier()).toBe("easy");
+    await press("Play against the AI");
+    await press("Back");
+    expect(chosenTier()).toBe("easy");
+    await press("Play the 2025-2027 game");
+    await press("Play as LIO");
+    expect(made.map((o) => o.tier)).toEqual(["easy"]);
+  });
+
+  it("reaches the game with no store at all", async () => {
+    await mount();
+    await choose("Easy");
+    await press("Play against the AI");
+    await press("Play as LIO");
+    expect(made.map((o) => o.tier)).toEqual(["easy"]);
+  });
+
+  it("never restarts a running game when the saved difficulty is read late, and never overrides a pick", async () => {
+    let answer: (saved: string) => void = () => {};
+    const slow: KeyValueStore = { ...memoryStore(), get: () => new Promise((resolve) => (answer = resolve)) };
+    await mount({ store: slow });
+    await press("Play against the AI");
+    await press("Play as LIO");
+    await act(async () => answer("hard"));
+    await settle();
+    expect(made.map((o) => o.tier)).toEqual(["medium"]);
+    expect(screen.textContent).toContain("AI difficulty: Medium");
+  });
+
+  it("reaches the game started from Play online's offer to play the AI", async () => {
+    const fake = createFakeLobby();
+    const online: OnlineSetup = { auth: fake.endpoint, store: memoryStore(), platform: "web", copy: () => {} };
+    const snapshot: SignInSnapshot = { kind: "signedIn", userId: PLAYER, busy: false, refusal: null };
+    const signIn = {
+      getSnapshot: () => snapshot,
+      subscribe: () => () => {},
+      start: () => Promise.resolve(),
+      signOut: () => Promise.resolve(),
+      accessToken: () => Promise.resolve(TOKEN),
+    } as unknown as SignIn;
+    fake.answerNext({ status: 200, body: [] });
+    await render(<App {...props} {...appGames} online={online} signIn={signIn} timers={fakeTimers()} />);
+    await settle();
+    await choose("Hard");
+    await press("Play online");
+    fake.answerNext({ status: 200, body: [] });
+    fake.answerNext({ status: 200, body: [{ id: TICKET, preset: "normal", side: null }] });
+    await press("Find a ranked game");
+    await press("Play the AI while you wait");
+    expect(screen.querySelectorAll('input[name="ai-difficulty"]')).toHaveLength(0);
+    await press("Play as LIO");
+    expect(made.map((o) => o.tier)).toEqual(["hard"]);
+    expect(screen.textContent).toContain("AI difficulty: Hard");
+  });
+});

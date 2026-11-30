@@ -30,10 +30,10 @@ for (const player of PLAYERS) {
         page,
       }, testInfo) => {
         await page.goto(player.url);
+        await page.getByRole("radio", { name: tier }).check();
         await page.getByRole("button", { name: game.button, exact: true }).click();
         await expect(page.getByText(player.name === "owner" ? game.owner : FREE_NOTE)).toBeVisible();
         await expect(page.getByText(CHECKING)).toHaveCount(0);
-        await page.getByRole("radio", { name: tier }).check();
         await page.getByRole("button", { name: "Play as LIO" }).click();
         await expect(page.getByTestId("decision")).toBeVisible();
 
