@@ -44,11 +44,11 @@ type HandStripProps = Readonly<{
   counts: ReactNode;
   end?: ReactNode;
   /** Draws a card tapped in a pile's sheet, lifted: it has no choices. */
-  pileCard: (chip: StripChip) => ReactNode;
+  renderPileCard: (chip: StripChip) => ReactNode;
   children: readonly ReactNode[];
 }>;
 
-function HandStripInner({ chips, piles, counts, end, pileCard, children }: HandStripProps) {
+function HandStripInner({ chips, piles, counts, end, renderPileCard, children }: HandStripProps) {
   const [picked, setPicked] = useState<Lifted | null>(null);
   // The keyboard's place: a card's position in the hand, or a pile's button.
   const [place, setPlace] = useState<number | PileId>(0);
@@ -198,7 +198,7 @@ function HandStripInner({ chips, piles, counts, end, pileCard, children }: HandS
           data-side={pileChip.side}
           tabIndex={-1}
         >
-          {pileCard(pileChip)}
+          {renderPileCard(pileChip)}
         </div>
       )}
     </section>

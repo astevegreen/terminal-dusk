@@ -187,7 +187,7 @@ export function GameScreen({
           <HandStrip
             chips={chips}
             piles={pilesOf(pub, label, points, affiliation)}
-            pileCard={(chip) => <LiftedCard chip={chip} rules={rules} />}
+            renderPileCard={(chip) => <LiftedCard chip={chip} rules={rules} />}
             counts={<StripCounts frame={frame} />}
             end={
               <>
