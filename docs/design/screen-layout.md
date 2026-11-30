@@ -248,10 +248,13 @@ the hand strip.
 | 13   | #780  | Replays and watching on the new screen; the Details drawer's contents                     | #770, #774           |
 | 14   | #781  | The tutorial coach beside the piece it explains                                           | #770, #772 to #774   |
 | 15   | #778  | One type scale, tabular numbers and SVG icons across the new screen                       | all of steps 3 to 14 |
-| 16   | #783  | The era themes on every new piece, with readable contrast, in every state                 | #778                 |
+| 16   | #783  | The era themes' colours on every new piece, with a contrast check over the map            | #778                 |
+| 17   | #784  | Home and the screens around a game wear the era theme too                                 | #783                 |
+| 18   | #785  | Every screen state in every era theme, checked at both sizes                              | #783, #784           |
 
 Steps 1, 2, 4, 6 and 7 need nothing else and can be built in any order; step 2 is server work.
-Steps 15 and 16 come last so they style the finished pieces.
+Steps 15 to 18 come last so they style and check the finished pieces. Screens outside a game wear Era 1's theme,
+the one the app already shows before a game's era is known.
 
 ## Later, not in these steps
 
