@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { answerOnce, liftedCard, stripChips, yourDecision } from "./answer.ts";
+import { answerOnce, gameOverLine, liftedCard, questionOf, stripChips, yourDecision } from "./answer.ts";
 import { answerToTheEnd } from "./finishGame.ts";
+import { menuClick, openDetails } from "./menu.ts";
 import { openOwnerGame } from "./start.ts";
 
 const SIX_REGION_MAP_NOTE =
@@ -19,38 +20,34 @@ test("play against the AI: pick LIO and tap through a whole game against the wor
   await expect(page.getByRole("radio", { name: "Medium" })).toBeChecked();
   await page.getByRole("radio", { name: "Easy" }).check();
   await page.getByRole("button", { name: "Play as LIO" }).click();
-  await expect(page.getByTestId("decision")).toBeVisible();
+  await expect(questionOf(page)).toBeVisible();
 
   // Each answer is the decision's own button, or a card's lifted from the hand strip (L6, #486).
   await answerToTheEnd(page);
-  const gameOver = page.getByText("Game over");
+  const gameOver = gameOverLine(page);
   await expect(gameOver).toBeVisible();
   await expect(page.getByText(/^AI refused:/)).toHaveCount(0);
   // Only the free game ends with the Full Game offer (#668).
   await expect(page.getByRole("region", { name: "The Full Game" })).toHaveCount(0);
 
-  // The log is in the drawer the ticker opens (L9, #489); its Close button shuts it again.
-  await page.getByTestId("ticker").click();
+  // The log is in the drawer the hand strip's Log button opens (L9, #489; #770); its Close button shuts it again.
+  await page.getByRole("button", { name: "Log", exact: true }).click();
   const log = await page.getByTestId("log").innerText();
   expect(log).toMatch(/^LIO /m);
   expect(log).toMatch(/^SAE /m);
   await page.getByRole("dialog", { name: "Game log" }).getByRole("button", { name: "Close", exact: true }).click();
   await expect(page.getByTestId("log")).toBeHidden();
   // The finished game can be watched back, and Close returns to it.
-  await page.getByRole("button", { name: "Watch replay" }).click();
+  await menuClick(page, "Watch replay");
   await expect(page.getByText(/^Step 1 of \d+$/)).toBeVisible();
   // The replay's Details panel names the difficulty, as the game's does (#493).
-  await page.getByRole("button", { name: "Details" }).click();
+  await openDetails(page);
   const details = page.getByRole("dialog", { name: "Game details" });
   await expect(details.getByText("AI difficulty: Easy", { exact: true })).toBeVisible();
   await details.getByRole("button", { name: "Close", exact: true }).click();
-  await page
-    .getByRole("navigation", { name: "Replay controls" })
-    .getByRole("button", { name: "Close", exact: true })
-    .click();
+  await menuClick(page, "Close");
   await expect(gameOver).toBeVisible();
-  await expect(page.getByRole("button", { name: "New game" })).toBeVisible();
-  await page.getByRole("button", { name: "New game" }).click();
+  await menuClick(page, "New game");
   await expect(page.getByRole("button", { name: "Play as SAE" })).toBeVisible();
   // New game offers the difficulty last chosen.
   await expect(page.getByRole("radio", { name: "Easy" })).toBeChecked();
@@ -71,7 +68,7 @@ for (const tier of ["Easy", "Medium", "Hard"]) {
     }
     await expect(aiPlayed.first()).toBeAttached();
     await yourDecision(page).waitFor();
-    await page.getByRole("button", { name: "Details" }).click();
+    await openDetails(page);
     await expect(
       page.getByRole("dialog", { name: "Game details" }).getByText(`AI difficulty: ${tier}`, { exact: true }),
     ).toBeVisible();
@@ -111,9 +108,9 @@ test("the free Era 1 game starts from the home screen and plays its 3 turns to t
   await expect(page.getByText(FREE_MAP_NOTE, { exact: true })).toBeVisible();
   await page.getByRole("radio", { name: "Easy" }).check();
   await page.getByRole("button", { name: "Play as LIO" }).click();
-  await expect(page.getByTestId("decision")).toBeVisible();
+  await expect(questionOf(page)).toBeVisible();
   await answerToTheEnd(page);
-  await expect(page.getByText("Game over")).toBeVisible();
+  await expect(gameOverLine(page)).toBeVisible();
   await expect(page.getByText(/^AI refused:/)).toHaveCount(0);
 });
 
@@ -123,9 +120,9 @@ test("the 2025-2027 game starts from the home screen and plays its 11 turns to t
   await expect(page.getByText(/^The 2025-2027 game: 11 turns/)).toBeVisible();
   await page.getByRole("radio", { name: "Easy" }).check();
   await page.getByRole("button", { name: "Play as LIO" }).click();
-  await expect(page.getByTestId("decision")).toBeVisible();
+  await expect(questionOf(page)).toBeVisible();
   await answerToTheEnd(page, 600);
-  await expect(page.getByText("Game over")).toBeVisible();
+  await expect(gameOverLine(page)).toBeVisible();
   await expect(page.getByText(/^AI refused:/)).toHaveCount(0);
   await expect(page.getByRole("region", { name: "The Full Game" })).toHaveCount(0);
 });

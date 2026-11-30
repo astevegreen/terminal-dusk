@@ -49,8 +49,9 @@ describe("the end of a game against the AI (#668)", () => {
     const buy = new RegExp(`<button[^>]*>${OFFER_BUY}</button>`).exec(out)?.[0];
     expect(buy).toContain("disabled");
     expect(buy).toContain("min-height:44px");
-    // The offer comes before the end buttons, so it is read first.
-    expect(out.indexOf(OFFER_TEXT)).toBeLessThan(out.indexOf("New game"));
+    // The offer is on the page under the game; New game waits in the strip's closed menu (#770).
+    expect(out).toMatch(/<div[^>]*class="game-menu-body" hidden="">[^]*?>New game<\/button>[^]*?<\/div>/);
+    expect(out.indexOf(OFFER_TEXT)).toBeGreaterThan(out.indexOf('class="game-bottom"'));
   });
 
   it("a finished game from the plain game shows the result and no offer", () => {

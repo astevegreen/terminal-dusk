@@ -24,13 +24,14 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 
 ## App, host and server
 
+- On a phone (844x390) a country's details box (`packages/app/src/game/map/CountryDetails.tsx` `detailsPlace`, about
+  227 px tall) can run past the map area: it only picks up or down from the country's half. Zoomed into Europe,
+  Belarus's Close button sits under the hand strip, and Ukraine's name under the thin banner since #770 made the map
+  22 px shorter. Keep the box inside what shows of the map. [30 Nov 2026, #770 merge check]
 - The phase 4 browser gate (`packages/app/e2e-stack/phase4.e2e.ts:198-218`) still presses the first button of the
   decision banner, where card and country choices have not been since L6 (#486) and L7 (#487), and online games are
   on the map since #768: answer with `e2e/answer.ts`, re-check its 10-minute limit for a whole map game, and run it on
   the local stack (CI does not). [30 Nov 2026, #768]
-- Watching a finished game, the top bar cuts off "The replay is not available yet." even at 1280x800
-  (`packages/app/src/online/watch/WatchView.tsx`): #780 (replays and watching on the new screen) should give it room.
-  [30 Nov 2026, screenshots on #768]
 - The tutorial's real lesson needs live fill-in first: `docs/design/tutorial.md` ("Coaching words", approved) quotes
   points and places from the game, with variants (no Taiwan, the Rwandan Genocide sum, chapter 6's can't-pay line),
   and a step's `say` is fixed text (`packages/content/schema/tutorial.ts`). Add named slots in `say`, optional

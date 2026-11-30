@@ -1,7 +1,8 @@
 // The replay viewer: steps through a finished game's recorded frames, both hands showing. It shows what the
 // recording holds and never runs the rules. Since #493 it is the game screen itself (GameScreen), as a spectator
 // sees it: the drawn map fills the screen with each step's influence and lights the countries that step touched,
-// the replay controls and its own status lines sit in the top bar, and both hands are in the Details panel.
+// the step controls sit at the bottom edge, Close and the seed check in the strip's menu (#770), and both hands in the
+// Details panel.
 import { SIDES } from "@terminal-dusk/engine";
 import type { CardId, EraId, Side } from "@terminal-dusk/engine";
 import type { Frame, ReplayFrame } from "@terminal-dusk/host";
@@ -56,12 +57,7 @@ export function spectatorFrame(recording: ReplayRecording, frame: ReplayFrame): 
   };
 }
 
-function Controls({
-  index,
-  count,
-  onGo,
-  onClose,
-}: Readonly<{ index: number; count: number; onGo: (index: number) => void; onClose: () => void }>) {
+function Controls({ index, count, onGo }: Readonly<{ index: number; count: number; onGo: (index: number) => void }>) {
   const first = index === 0;
   const last = index === count - 1;
   return (
@@ -78,9 +74,6 @@ function Controls({
       </button>
       <button type="button" style={TAP} disabled={last} onClick={() => onGo(count - 1)}>
         Last
-      </button>
-      <button type="button" style={TAP} onClick={onClose}>
-        Close
       </button>
     </nav>
   );
@@ -121,12 +114,14 @@ export function ReplayView({
   const log = frames
     .slice(0, index + 1)
     .flatMap((f) => f.events.map((event) => logLine(event, { card: label, era: eraText, ...mapNames(f.view.public) })));
-  // Cut short with "…" in the top bar on a phone; the Details panel holds it, and the game's result, in full. The AI's difficulty is in the
-  // Details panel's head, as in the game (#508), so the bar keeps its room for the status and the end of the game.
+  // The seed check is in the menu and, with the game's result, in the Details panel. The AI's difficulty is in the
+  // Details panel's head, as in the game (#508).
   const seed = `Seed checked: ${recording.seedHash}`;
-  const bar = (
+  const menu = (
     <>
-      <Controls index={index} count={frames.length} onGo={onGo} onClose={onClose} />
+      <button type="button" style={TAP} onClick={onClose}>
+        Close
+      </button>
       {atLast && <p>{seed}</p>}
     </>
   );
@@ -142,7 +137,8 @@ export function ReplayView({
         rules={rules}
         onAnswer={undefined}
         refusal={null}
-        bar={bar}
+        menu={menu}
+        foot={<Controls index={index} count={frames.length} onGo={onGo} />}
         // Only Next sounds a step: First, Last and Back are silent.
         soundPace="step"
         {...(recording.aiTier === undefined ? {} : { detailsNote: difficultyText(recording.aiTier) })}

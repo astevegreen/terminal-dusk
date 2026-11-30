@@ -1,8 +1,7 @@
 // The test page behind onlineBars.e2e.ts (L10, #490): the real Online and Watch game views (OnlineGameView,
 // WatchView), drawn from a real frame of the six-region game made on a local match, with a snapshot written here in
-// place of the one the online session would fetch. So their top bars, whose page lines (Back, the turn and deadline
-// lines, "Watching") share one line with the status, the Details button and the ticker, are measured in a browser
-// without the online stack. `?view=` picks the screen: `online-mine`, `online-rival` (the default) or `watch`.
+// place of the one the online session would fetch. So their status strips, whose page lines (Back, the turn and
+// deadline lines, "Watching") wait in the strip's menu (#770), are measured in a browser without the online stack. `?view=` picks the screen: `online-mine`, `online-rival` (the default) or `watch`.
 import { createRoot } from "react-dom/client";
 import type { Viewer } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
@@ -67,8 +66,10 @@ function screen(view: string) {
   // online-used: your move, with the extra deadline already used, the Details panel's longest deadline line (#504).
   const mine = view === "online-mine" || view === "online-used";
   const deadline = mine ? { ...DEADLINE, graceLeft: view !== "online-used" } : { ...DEADLINE, side: "sae" as const };
+  const frame = frameFor("lio");
   const snapshot: OnlineGameSnapshot = {
-    frame: frameFor("lio"),
+    // On the rival's turn this side has no decision to answer.
+    frame: mine ? frame : { ...frame, decision: null },
     log: LOG,
     era: "era-1",
     turn: mine ? "mine" : "rival",

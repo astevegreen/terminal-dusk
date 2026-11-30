@@ -7,6 +7,7 @@ import type { Page } from "@playwright/test";
 import { countryButtons, decisionButtons } from "./answer.ts";
 import { tapRegion } from "./mapTaps.ts";
 import { box, coveredOnMap, expectNoPageScroll, expectTapTargets, shoot } from "./measure.ts";
+import { menuBody, menuButton, menuClick, openMenu } from "./menu.ts";
 
 const PAGE = "/e2e/watching/index.html";
 
@@ -27,9 +28,11 @@ async function expectTheWatchedMap(page: Page): Promise<void> {
 
 test("watching a live online game draws the six-region map, read-only", async ({ page }, testInfo) => {
   await page.goto(PAGE);
-  const top = page.locator(".game-top");
-  await expect(top.getByText("Watching", { exact: true })).toBeVisible();
-  await expect(top.getByText(/^Waiting for (LIO|SAE)$/)).toBeVisible();
+  await openMenu(page);
+  await expect(menuBody(page).getByText("Watching", { exact: true })).toBeVisible();
+  await expect(menuBody(page).getByText(/^Waiting for (LIO|SAE)$/)).toBeVisible();
+  await menuButton(page).click();
+  await expect(menuBody(page)).toBeHidden();
   await expectTheWatchedMap(page);
   await shoot(page, testInfo, "watch", "live");
 
@@ -39,13 +42,17 @@ test("watching a live online game draws the six-region map, read-only", async ({
   await map.getByRole("button", { name: "Whole map", exact: true }).click();
   await expect.poll(() => coveredOnMap(page)).toEqual([]);
 
-  await top.getByRole("button", { name: "Back", exact: true }).click();
+  await menuClick(page, "Back");
   await expect(page.getByRole("heading", { name: "Terminal Dusk" })).toBeVisible();
 });
 
 test("watching a finished online game still draws its map", async ({ page }, testInfo) => {
   await page.goto(`${PAGE}?over`);
-  await expect(page.getByText("The replay is not available yet.")).toBeVisible();
+  await openMenu(page);
+  await expect(menuBody(page).getByText("The replay is not available yet.")).toBeInViewport({ ratio: 1 });
+  await shoot(page, testInfo, "watch", "finished-menu");
+  await menuButton(page).click();
+  await expect(menuBody(page)).toBeHidden();
   await expectTheWatchedMap(page);
   await shoot(page, testInfo, "watch", "finished");
 });

@@ -8,6 +8,7 @@ import { expect, test } from "@playwright/test";
 import type { Locator, Page, TestInfo } from "@playwright/test";
 import { expectTapTargets } from "./measure.ts";
 import { mapForm, tapMiddle, tapRegion } from "./mapTaps.ts";
+import { detailsItem, menuButton } from "./menu.ts";
 import { startSixRegionGame } from "./start.ts";
 
 const phone = (page: Page): boolean => page.viewportSize()!.width < 1000;
@@ -177,8 +178,10 @@ test("the details box closes with Escape, a tap outside it, or another thing ope
   // Details panel takes over, the box is gone, and focus stays with the panel's side, not the country.
   await tapMiddle(page, france);
   await expect(details).toBeVisible();
-  const open = page.locator(".game-top").getByRole("button", { name: "Details" });
-  await open.focus();
+  await menuButton(page).focus();
+  await page.keyboard.press("Enter");
+  await expect(details).toBeHidden();
+  await detailsItem(page).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("dialog", { name: "Game details" })).toBeVisible();
   await expect(details).toBeHidden();

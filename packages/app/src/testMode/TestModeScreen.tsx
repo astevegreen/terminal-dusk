@@ -35,18 +35,22 @@ export function TestModeView({ snapshot, session }: Readonly<{ snapshot: Snapsho
         onClose={() => setWatching(null)}
       />
     );
+  const viewers = (
+    <nav aria-label="Viewer">
+      {VIEWERS.map(({ viewer: v, text }) => (
+        <button key={v} type="button" style={TAP} aria-pressed={v === viewer} onClick={() => session.setViewer(v)}>
+          {text}
+        </button>
+      ))}
+    </nav>
+  );
   return (
     <main className="game-page">
-      {/* One row of developer controls where the screen is wide enough, so the game keeps its height (L7, #487). */}
+      {/* One row of developer controls where the screen is wide enough, so the game keeps its height (L7, #487). In a
+          game the viewer switcher waits in the status strip's menu (#770). */}
       <div className="test-mode-bar">
         <h1>Test mode</h1>
-        <nav aria-label="Viewer">
-          {VIEWERS.map(({ viewer: v, text }) => (
-            <button key={v} type="button" style={TAP} aria-pressed={v === viewer} onClick={() => session.setViewer(v)}>
-              {text}
-            </button>
-          ))}
-        </nav>
+        {!frame && viewers}
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -80,6 +84,7 @@ export function TestModeView({ snapshot, session }: Readonly<{ snapshot: Snapsho
           points={cardPoints}
           onAnswer={(value) => void session.answer(value)}
           refusal={snapshot.refusal}
+          menu={viewers}
         />
       )}
     </main>

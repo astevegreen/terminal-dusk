@@ -1,7 +1,7 @@
 // The words the game screens share: side names and who each side is, era names, why a game ended, and what the log calls cards and
 // eras. Display data only; era names come from the first deck through the host (the app may not import content).
 import type { CardId, CountryId, EraId, GameStatus, PublicState, RegionId, Ruleset, Side } from "@terminal-dusk/engine";
-import { firstDeckEraName } from "@terminal-dusk/host/first-deck";
+import { firstDeckEraName, firstDeckEraTitle } from "@terminal-dusk/host/first-deck";
 import { countryNames } from "./countryChoices.ts";
 
 /** A card's shown name. */
@@ -72,6 +72,24 @@ export const sideFullName = (side: Side): string => `${SIDE_NAME[side]} (${SIDE_
 
 /** An era's shown name, such as "The Shock (Era 2, 2001–2008)"; an id with no name shows as it is. */
 export const eraText = (era: EraId): string => firstDeckEraName(era);
+
+/**
+ * An era as the status strip shows it (#770): long, "Era 2: The Shock", and short, "Era 2". A title with no era
+ * number, such as the future cards', is shown as it is.
+ */
+export function eraClock(era: EraId): { long: string; short: string } {
+  const title = firstDeckEraTitle(era);
+  const [, name, number] = /^(.+) \((Era \d+)\)$/.exec(title) ?? [];
+  return name === undefined || number === undefined
+    ? { long: title, short: title }
+    : { long: `${number}: ${name}`, short: number };
+}
+
+/** The score as the status strip labels it (#770): "LIO +2", "SAE +3" or "Even". Negative leans LIO. */
+export function scoreShort(score: number): string {
+  if (score === 0) return "Even";
+  return `${score < 0 ? "LIO" : "SAE"} +${Math.abs(score)}`;
+}
 
 /**
  * "Plays this turn: 2 of 2". The frame's `playsMade` counts both sides' plays together, and each side makes

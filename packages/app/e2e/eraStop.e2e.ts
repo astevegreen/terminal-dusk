@@ -3,7 +3,7 @@
 // same buttons past Era 1 and never sees it. The free game's own button is freeGameOffer.e2e.ts's (#668).
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { answerOnce, yourDecision } from "./answer.ts";
+import { answerOnce, gameOverLine, questionOf, yourDecision } from "./answer.ts";
 import { expectFullGameOffer } from "./fullGameOffer.ts";
 import { OWNER_PAGE, fixRandom } from "./start.ts";
 
@@ -24,12 +24,12 @@ async function start(page: Page, url: string, button: string, note: string | Reg
   await expect(page.getByText(note, { exact: typeof note === "string" })).toBeVisible();
   await page.getByRole("radio", { name: "Easy" }).check();
   await page.getByRole("button", { name: "Play as LIO" }).click();
-  await expect(page.getByTestId("decision")).toBeVisible();
+  await expect(questionOf(page)).toBeVisible();
 }
 
 /** Answers decisions until `done`, or the game ends. */
 async function playUntil(page: Page, done: () => Promise<boolean>): Promise<void> {
-  const gameOver = page.getByText("Game over");
+  const gameOver = gameOverLine(page);
   for (let step = 0; step < 150; step++) {
     await yourDecision(page).or(gameOver).first().waitFor();
     if ((await gameOver.isVisible()) || (await done())) return;
@@ -48,7 +48,7 @@ for (const game of GAMES) {
     const status = page.getByTestId("status-bar");
     await expect(status).toContainText("Turn 1 of 3");
     await playUntil(page, async () => false);
-    await expect(page.getByText("Game over")).toBeVisible();
+    await expect(gameOverLine(page)).toBeVisible();
     await expect(status).toContainText(/Turn [1-3] of 3/);
     await expectFullGameOffer(page);
   });

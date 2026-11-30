@@ -1,6 +1,7 @@
 // Shared starts for the Playwright smoke tests (not a test file: only *.e2e.ts files are tests).
 import { expect } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
+import { questionOf } from "./answer.ts";
 
 /**
  * Makes the page's random numbers a fixed sequence from `seed`, before the app loads. The app takes its game seed
@@ -68,7 +69,7 @@ export async function startSixRegionGame(page: Page, seed?: number): Promise<Loc
   if (seed !== undefined) await fixRandom(page, seed);
   await openOwnerGame(page, "Play against the AI");
   await page.getByRole("button", { name: "Play as LIO" }).click();
-  await expect(page.getByTestId("decision")).toBeVisible();
+  await expect(questionOf(page)).toBeVisible();
   return page.getByTestId("map-area");
 }
 

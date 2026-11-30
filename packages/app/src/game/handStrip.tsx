@@ -139,7 +139,7 @@ function HandStripInner({
 
 /**
  * Takes one lifted card per chip as children, in the chips' order; `end` is drawn last on the strip, after the
- * counts, and is no part of the cards the arrow keys move along. Wrapped in `memo`, like TopBar: the test
+ * counts, and is no part of the cards the arrow keys move along. Wrapped in `memo`, like GamePanels: the test
  * walkers that call function components directly (testMode/promptTree.ts, online/test/screenTree.ts) step over its
  * hooks and walk on into the lifted cards, reaching the choices on them.
  */

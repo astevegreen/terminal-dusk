@@ -1,11 +1,12 @@
 /* The tutorial's coach (#642): a small box over the map's left side, so the map keeps the whole screen and the
-   decision banner and hand strip stay free at the bottom. It starts under the map's tools (#666): their two-row block
-   on a wide map ends at 150px at the most (the large screen's 54px top bar, then 4 + 44 + 4 + 44), their one row on a
-   narrow map or on the List higher up. Above the map (z-index 0) and under the lifted card, the top bar's menu and the
-   side panels, which are drawn over it where they meet. Placeholder look only. */
+   answers and hand strip stay free at the bottom. It starts under the map's tools (#666): their two-row block on a
+   wide map ends at 162px on a phone (the 44px status strip, the 22px thin banner, then 4 + 44 + 4 + 44) and at 180px
+   on a large screen (52px and 32px at the most), their one row on a narrow map or on the List higher up. Above the map
+   (z-index 0) and under the lifted card, the strip's menu and the side panels, which are drawn over it where they
+   meet. Placeholder look only. */
 .game-page > .tutorial-coach {
   position: fixed;
-  top: 154px;
+  top: 166px;
   left: 8px;
   z-index: 1;
   box-sizing: border-box;
@@ -16,6 +17,11 @@
   background: rgb(255 255 255 / 92%);
   color: #111;
   font-size: 0.875em;
+}
+@media (min-width: 1200px) {
+  .game-page > .tutorial-coach {
+    top: 184px;
+  }
 }
 .tutorial-coach p,
 .tutorial-coach h2 {

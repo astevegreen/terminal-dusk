@@ -2,12 +2,12 @@
 // tests). Moved here from vsAiReplay.e2e.ts when the map-first replay (#493) needed it too.
 import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { answerOnce, yourDecision } from "./answer.ts";
+import { answerOnce, gameOverLine, questionOf, yourDecision } from "./answer.ts";
 import { openOwnerGame } from "./start.ts";
 
 /** Answers the player's decisions, one after another, until the game is over or `most` of them are answered. */
 export async function answerToTheEnd(page: Page, most = 300): Promise<void> {
-  const gameOver = page.getByText("Game over");
+  const gameOver = gameOverLine(page);
   // Waits for the AI: either the player has a decision to answer or the game has ended.
   await yourDecision(page).or(gameOver).first().waitFor();
   if (most === 0 || (await gameOver.isVisible())) return;
@@ -23,7 +23,7 @@ export async function playToGameOver(page: Page): Promise<string> {
   await openOwnerGame(page, "Play against the AI");
   await page.getByRole("radio", { name: "Easy" }).check();
   await page.getByRole("button", { name: "Play as LIO" }).click();
-  await expect(page.getByTestId("decision")).toBeVisible();
+  await expect(questionOf(page)).toBeVisible();
 
   await answerToTheEnd(page);
   const line = page.getByTestId("status-bar").getByText(/^Game over: /);

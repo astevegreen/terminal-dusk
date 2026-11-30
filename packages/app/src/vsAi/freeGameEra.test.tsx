@@ -29,8 +29,8 @@ describe("the era line on turn 1 of a free game (#669)", () => {
     });
     await flush();
     const out = renderToString(<TutorialGame lesson={lesson} started={started} edition="free" onNewGame={() => {}} />);
-    expect(out).toContain("<span>Turn 1 of 3</span>");
-    expect(out).toContain("<span>The Thaw (Era 1, 1991–2001)</span>");
+    expect(out).toContain('<span class="strip-turn-long">Turn 1 of 3</span>');
+    expect(out).toContain('<span class="sr-only">The Thaw (Era 1, 1991–2001)</span>');
     expect(out).not.toContain("Era not shown yet");
     started.session.stop();
   });
@@ -49,8 +49,8 @@ describe("the era line on turn 1 of a free game (#669)", () => {
     await flush();
     expect(session.getSnapshot().frame!.view.public.era).toBeUndefined();
     const out = renderToString(<Game session={session} onNewGame={() => {}} game={free} />);
-    expect(out).toContain("<span>Turn 1 of 3</span>");
-    expect(out).toContain("<span>Era not shown yet</span>");
+    expect(out).toContain('<span class="strip-turn-long">Turn 1 of 3</span>');
+    expect(out).toContain('<span class="sr-only">Era not shown yet</span>');
     session.stop();
   });
 });

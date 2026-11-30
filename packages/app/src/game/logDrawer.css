@@ -1,8 +1,7 @@
-/* The two panels the top bar opens (L9, #489; L10, #490; docs/design/screen-layout.md; the ticker and the Details
-   button themselves are in gameBars.css): the log drawer and the Details panel. Their widths and colours are
-   settings on .game (gameScreen.css), so an era's theme (#481) can restyle them. Each runs from under the top bar
-   to the decision banner, on the right, about half the width, over the map. (The top bar's Menu is not open with
-   them: the tap that opens the Menu closes the open panel.) Each scrolls its own body. They slide in where the
+/* The two drawers (L9, #489; L10, #490; #770; docs/design/screen-layout.md; drawers.tsx): the log drawer and the
+   Details panel. Their widths and colours are settings on .game (gameScreen.css), so an era's theme (#481) can
+   restyle them. Each runs from under the thin banner to the answers above the hand, on the right, about half the
+   width, over the map. (The menu is not open with them: one thing is open at a time.) Each scrolls its own body. They slide in where the
    browser can. On a large screen the log can be pinned open instead: narrower, about a quarter of the width, and
    the map fits itself beside it (gameScreen.css). */
 .game .game-drawer {
@@ -54,11 +53,17 @@
 .game .game-drawer:focus {
   outline: none;
 }
-/* A game with no map has only a line in its map row, so the panels take the empty rows down to the decision banner,
-   which sits at the foot of its row (decisionBanner.css) and stays in sight. */
+/* A game with no map has only a line in its map row, so the panels take the empty rows down to the answers above the
+   hand, which sit at the foot of their row (decisionBanner.css) and stay in sight. */
 .game.game-no-map > .game-drawer {
   grid-row: map-start / banner-end;
+}
+.game.game-no-map:has(> .game-banner:not(:empty)) > .game-drawer {
   margin-bottom: var(--game-banner-h);
+}
+/* What a phone's status strip has no room for, on the panel's first line (#770). */
+.game .game-this-game {
+  flex: none;
 }
 .game .game-drawer-head {
   display: flex;

@@ -99,20 +99,23 @@ type Rect = Pick<DOMRect, "left" | "right" | "top" | "bottom">;
 const overlaps = (a: Rect, b: Rect): boolean =>
   a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
 
-/** The coach box lies over none of the map's tools, the decision banner or the hand strip, shows all its text on
- *  the screen, and the page does not scroll. */
+/** The coach box lies over none of the map's tools, the thin banner, the answer buttons or the hand strip, shows all
+ *  its text on the screen, and the page does not scroll. */
 async function expectCoachClear(page: Page): Promise<void> {
   const coach = page.locator(".tutorial-coach");
   const coachBox = await box(coach);
   const others = {
     "map tools": page.getByRole("toolbar", { name: "Map view" }),
-    "decision banner": page.getByTestId("decision"),
+    "thin banner": page.getByTestId("prompt"),
     "hand strip": page.getByTestId("hand"),
   };
   for (const [name, other] of Object.entries(others)) {
     await expect(other).toBeVisible();
     expect(overlaps(coachBox, await box(other)), `the coach box overlaps the ${name}`).toBe(false);
   }
+  // The answer buttons' region takes no room when the decision's choices are on the cards or the map (#770).
+  const answers = page.getByTestId("decision");
+  if (await answers.isVisible()) expect(overlaps(coachBox, await box(answers)), "the answers").toBe(false);
   const viewport = page.viewportSize()!;
   expect(coachBox.left).toBeGreaterThanOrEqual(0);
   expect(coachBox.top).toBeGreaterThanOrEqual(0);

@@ -1,29 +1,32 @@
-// The Online and Watch screens' top bars (L10, #490), measured without the online stack on a test page (bars/) that
-// draws the real OnlineGameView and WatchView from a real six-region frame. Their page lines (Back, the turn and
-// deadline lines, "Watching" and who it waits for) share the one-line top bar with the status, the Details button
-// and the ticker (L9, #489). At 844x390, 1280x800 and 1920x1080 everything stays inside the bar: the bar stays slim,
-// Back, Details and the ticker stay whole tap targets, the ticker keeps its least width at the right end, and the
-// turn line and the status's state text are never cut. A long deadline line may give way with "…".
+// The Online and Watch screens' strip and menu (L10, #490; #770), measured without the online stack on a test page
+// (bars/) that draws the real OnlineGameView and WatchView from a real six-region frame. Their page lines (Back, the
+// turn and deadline lines, "Watching" and who it waits for) wait in the status strip's menu. At 844x390, 1280x800 and
+// 1920x1080 the strip stays slim with nothing pushed off it; in the menu Back and Details are whole tap targets and
+// every line shows in full; and the thin banner holds the question on your turn, else the newest log line.
 import { expect, test } from "@playwright/test";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+import { questionOf } from "./answer.ts";
 import { box, expectNoPageScroll, expectTapTargets } from "./measure.ts";
-import { sizesFor } from "./sizes.ts";
+import { detailsItem, menuBody, openDetails, openMenu } from "./menu.ts";
+import { isLarge, sizesFor } from "./sizes.ts";
 
-/** Whether an element's text shows in full: not cut short itself, nor by the box it sits in (the top bar, or the
- *  status line's own part of it), and wholly inside the screen's width. */
-const whole = (page: Page, selector: string): Promise<boolean> =>
-  page.locator(selector).evaluate((el) => {
+/** Whether an element's text shows in full: not cut short itself, nor by the menu it sits in, and wholly on screen. */
+const whole = (line: Locator): Promise<boolean> =>
+  line.evaluate((el) => {
     const r = el.getBoundingClientRect();
-    const clip = (el.closest(".game-top-main") ?? el.closest(".game-top")!).getBoundingClientRect();
+    const clip = el.closest(".game-menu-body")!.getBoundingClientRect();
     return (
       el.scrollWidth <= el.clientWidth + 0.5 &&
       r.left >= clip.left - 0.5 &&
       r.right <= clip.right + 0.5 &&
-      r.right <= window.innerWidth + 0.5
+      r.top >= clip.top - 0.5 &&
+      r.bottom <= clip.bottom + 0.5 &&
+      r.right <= window.innerWidth + 0.5 &&
+      r.bottom <= window.innerHeight + 0.5
     );
   });
 
-/** The top bar's items that stick out of it, by their text. */
+/** The strip's parts that stick out of it, by their text. */
 const outsideTheBar = (page: Page): Promise<string[]> =>
   page.locator(".game-top").evaluate((bar) => {
     const b = bar.getBoundingClientRect();
@@ -35,37 +38,51 @@ const outsideTheBar = (page: Page): Promise<string[]> =>
       .map((el) => el.textContent ?? "");
   });
 
-for (const view of ["online-mine", "online-rival", "watch"]) {
-  test(`${view}: the page's lines share the top bar without pushing anything off it`, async ({ page }) => {
+const STATE = { "online-mine": "Your decision", "online-rival": "Waiting for the other side", watch: "Game active" };
+
+for (const [view, state] of Object.entries(STATE)) {
+  test(`${view}: the page's lines wait in the strip's menu, and nothing is pushed off the strip`, async ({ page }) => {
+    // A stopped clock keeps the banner's newest line, which otherwise goes after 4 seconds.
+    await page.clock.install({ time: new Date("2030-01-01T00:00:00Z") });
+    await page.clock.pauseAt(new Date("2030-01-01T00:01:00Z"));
     for (const size of sizesFor(page)) {
       await page.setViewportSize(size);
       await page.goto(`/e2e/bars/index.html?view=${view}`);
       const top = page.locator(".game-top");
-      await expect(top.getByRole("button", { name: "Back", exact: true })).toBeVisible();
+      await expect(top).toBeVisible();
       await expectNoPageScroll(page);
 
       const bar = await box(top);
-      expect(bar.height, `${size.width}`).toBeLessThanOrEqual(size.height * 0.12);
+      expect(bar.height, `${size.width}`).toBeLessThanOrEqual(isLarge(size) ? 52 : 44);
       expect(await outsideTheBar(page), `${size.width}`).toEqual([]);
-      const ticker = await box(top.getByTestId("ticker"));
-      expect(ticker.width, `${size.width}`).toBeGreaterThanOrEqual(160);
-      expect(ticker.height).toBeGreaterThanOrEqual(44);
-      expect(ticker.right).toBeGreaterThanOrEqual(size.width - 8);
-      await expect(top.getByRole("button", { name: "Details" })).toBeInViewport({ ratio: 1 });
-      await expect(top.getByRole("button", { name: "Back", exact: true })).toBeInViewport({ ratio: 1 });
+      await expect(page.getByTestId("status-bar").getByRole("status")).toHaveText(state);
+      await expect(page.getByRole("button", { name: "Back", exact: true })).toHaveCount(0);
+      if (view === "online-mine") await expect(questionOf(page)).toBeInViewport({ ratio: 1 });
+      else {
+        const line = page.getByTestId("prompt").getByTestId("ticker");
+        await expect(line).toBeInViewport({ ratio: 1 });
+        expect((await box(line)).height).toBeGreaterThanOrEqual(44);
+        expect((await box(line)).width).toBeGreaterThanOrEqual(160);
+      }
+
+      await openMenu(page);
+      await expect(detailsItem(page)).toBeInViewport({ ratio: 1 });
+      await expect(menuBody(page).getByRole("button", { name: "Back", exact: true })).toBeInViewport({ ratio: 1 });
       await expectTapTargets(page);
 
-      // The page's own turn line (its role="status") and the status line's state text show in full.
-      expect(await whole(page, '.game-top > p[role="status"]'), `${size.width} turn line`).toBe(true);
-      expect(await whole(page, '[data-testid="status-bar"] [role="status"]'), `${size.width} state`).toBe(true);
-      if (view === "watch") expect(await whole(page, ".game-top > p:not([role])"), `${size.width} Watching`).toBe(true);
-      else await expect(top.getByText(/left, then one extra deadline$/)).toBeAttached();
+      // The page's own lines show in full: the turn or watching lines, and the deadline.
+      const lines = menuBody(page).locator("p");
+      await expect(lines).toHaveCount(2);
+      for (const line of await lines.all()) expect(await whole(line), `${size.width}`).toBe(true);
+      if (view === "watch") await expect(lines.first()).toHaveText("Watching");
+      else await expect(lines.last()).toHaveText(/left, then one extra deadline$/);
+      await expectNoPageScroll(page);
     }
   });
 }
 
-// The bar's deadline line may give way with "…" at 844, so the Details panel shows the deadline in full: whose it
-// is, the time left and the extra deadline still to come or used (#504). On the rival's turn it is the rival's.
+// The deadline's own line in the menu does not say whose it is, so the Details panel shows it in full: whose it is,
+// the time left and the extra deadline still to come or used (#504). On the rival's turn it is the rival's.
 const detailLines = {
   "online-mine": "Your deadline: 3 days 23 hours left, then one extra deadline",
   "online-rival": "SAE's deadline: 3 days 23 hours left, then one extra deadline",
@@ -76,7 +93,7 @@ for (const [view, text] of Object.entries(detailLines)) {
     for (const size of sizesFor(page)) {
       await page.setViewportSize(size);
       await page.goto(`/e2e/bars/index.html?view=${view}`);
-      await page.locator(".game-top").getByRole("button", { name: "Details" }).click();
+      await openDetails(page);
       const line = page.getByRole("dialog", { name: "Game details" }).getByTestId("deadline-detail");
       await expect(line).toHaveText(text);
       await expect(line, `${size.width}`).toBeInViewport({ ratio: 1 });

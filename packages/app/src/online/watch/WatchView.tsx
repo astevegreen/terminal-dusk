@@ -63,17 +63,14 @@ export function WatchView({
     );
   }
   const showing = frame !== null && turn !== "loading";
-  const items = (
-    <>
-      <button type="button" style={TAP} onClick={onBack}>
-        Back
-      </button>
-      <p>Watching</p>
-      <p role="status">{watchText(snapshot)}</p>
-      {turn === "over" && replay === "none" && <p>The replay is not available yet.</p>}
-    </>
+  const backButton = (
+    <button type="button" style={TAP} onClick={onBack}>
+      Back
+    </button>
   );
-  // In a game the lines go in the game's top bar, so the map gets the whole screen (L5, #485).
+  const missing = turn === "over" && replay === "none" && <p>The replay is not available yet.</p>;
+  // In a game, Back and the lines wait in the status strip's menu, so the map gets the whole screen (L5, #485; #770).
+  // The strip's own status announces the changes.
   return (
     <main className="game-page">
       {showing ? (
@@ -88,10 +85,22 @@ export function WatchView({
           affiliation={affiliation}
           onAnswer={undefined}
           refusal={null}
-          bar={items}
+          menu={
+            <>
+              {backButton}
+              <p>Watching</p>
+              <p>{watchText(snapshot)}</p>
+              {missing}
+            </>
+          }
         />
       ) : (
-        <div style={BAR}>{items}</div>
+        <div style={BAR}>
+          {backButton}
+          <p>Watching</p>
+          <p role="status">{watchText(snapshot)}</p>
+          {missing}
+        </div>
       )}
     </main>
   );

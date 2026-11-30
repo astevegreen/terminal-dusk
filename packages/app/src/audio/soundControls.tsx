@@ -77,6 +77,6 @@ function MuteButtonInner() {
   return settings === null ? null : <GameButton settings={settings} />;
 }
 
-// Wrapped in `memo`, like TopBar: the test walkers that call function components directly step over their hooks.
+// Wrapped in `memo`, like GamePanels: the test walkers that call function components directly step over their hooks.
 export const HomeSound = memo(HomeSoundInner);
 export const MuteButton = memo(MuteButtonInner);

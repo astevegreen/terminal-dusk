@@ -3,6 +3,7 @@
 // Set TRACKS_SHOTS to a folder to save a screenshot at each size.
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { questionOf } from "./answer.ts";
 
 const SIZES = [
   { name: "phone-375", width: 375, height: 667 },
@@ -43,7 +44,7 @@ test("the six-region map shows its 20-step score track, starting 7 steps towards
   await page.goto("/");
   await page.getByRole("button", { name: "Play against the AI" }).click();
   await page.getByRole("button", { name: "Play as LIO" }).click();
-  await expect(page.getByTestId("decision")).toBeVisible();
+  await expect(questionOf(page)).toBeVisible();
   const tracks = page.getByTestId("tracks");
   await expect(tracks.getByRole("meter", { name: "Score track" })).toHaveAttribute("aria-valuemax", "20");
   await expect(tracks.getByRole("meter", { name: "Score track" })).toHaveAttribute("aria-valuenow", "7");

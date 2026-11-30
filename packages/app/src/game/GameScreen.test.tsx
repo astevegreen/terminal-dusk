@@ -108,46 +108,40 @@ describe("GameScreen for a side", () => {
   });
 });
 
-describe("the top bar (L5, #485)", () => {
+describe("the status strip and its menu (L5, #485; #770)", () => {
   const lio = frameFor("lio");
-  it("holds the page's Menu, then the page's own items, then the status and the tracks", () => {
-    const out = html(lio, { menu: <p>A note</p>, bar: <button type="button">Back</button> });
+  it("holds the Menu button, then Details and the page's own items in the menu, then the status and the tracks", () => {
+    const out = html(lio, { menu: <button type="button">Back</button> });
     const order = [
       tagAt(out, "div", { class: "game-top" }),
-      tagAt(out, "details", { class: "game-menu" }),
-      out.indexOf("<summary>Menu</summary>"),
-      out.indexOf("<p>A note</p>"),
-      tagAt(out, "button", { type: "button" }),
-      tagAt(out, "div", { class: "game-top-main" }),
+      tagAt(out, "button", { class: "game-menu-button", "aria-label": "Menu" }),
+      tagAt(out, "div", { class: "game-menu-body" }),
+      tagAt(out, "button", { class: "game-details-button" }),
+      out.indexOf(">Back</button>"),
       tagAt(out, "section", { "aria-label": "Status", "data-testid": "status-bar" }),
+      out.indexOf('data-testid="tracks"'),
+      out.indexOf('data-testid="prompt"'),
+      out.indexOf('data-testid="map-area"'),
     ];
     expect(order.every((at) => at >= 0)).toBe(true);
     expect(order).toEqual(order.toSorted((a, b) => a - b));
-    // The Menu closes before the page's own items start: they sit in the bar, not inside the Menu.
-    expect(out.indexOf("</details>")).toBeLessThan(order[4]!);
-    expect(out.indexOf('data-testid="tracks"')).toBeGreaterThan(out.indexOf('data-testid="status-bar"'));
-    expect(out.indexOf('data-testid="tracks"')).toBeLessThan(out.indexOf('data-testid="map-area"'));
+    expect(/<div[^>]*class="game-menu-body"[^>]*>/.exec(out)?.[0]).toMatch(/\shidden=""/);
   });
-  it("has no Menu when the page gives it nothing to hold", () => {
-    const out = html(lio);
-    expect(out).not.toContain("<details");
-    const top = tagAt(out, "div", { class: "game-top" });
-    const main = tagAt(out, "div", { class: "game-top-main" });
-    expect(top).toBeGreaterThanOrEqual(0);
-    expect(out.slice(top, main).replace(/^<div[^>]*>/, "")).toBe("");
-    expect(tagAt(out, "section", { "aria-label": "Status" })).toBeGreaterThan(main);
+  it("holds only Details in the menu when the page gives it nothing", () => {
+    const body = /<div[^>]*class="game-menu-body"[^>]*>(.*?)<\/div>/.exec(html(lio))?.[1] ?? "";
+    expect(body).toMatch(/^<button[^>]*class="game-details-button"[^>]*>Details<\/button>$/);
   });
 });
 
-describe("the ticker and the log drawer (L9, #489)", () => {
+describe("the newest log line and the log drawer (L9, #489; #770)", () => {
   const out = html(frameFor("lio"), { log: ["first", "second"] });
-  it("puts the ticker at the top bar's right end, after the tracks, showing the newest log line", () => {
-    const top = /<div class="game-top">[^]*?<\/button><\/div>/.exec(out)?.[0] ?? "";
-    expect(top).toMatch(/data-testid="tracks"[^]*data-testid="ticker"[^]*<\/button><\/div>$/);
-    expect(top).toContain('<span class="game-ticker-line">second</span>');
+  it("puts the newest line in the thin banner, under the strip and before the map", () => {
+    const banner = /<section[^>]*data-testid="prompt"[^]*?<\/section>/.exec(out)?.[0] ?? "";
+    expect(banner).toContain('<span class="game-ticker-line">second</span>');
+    expect(out.indexOf('data-testid="tracks"')).toBeLessThan(out.indexOf('data-testid="ticker"'));
     expect(out.indexOf('data-testid="ticker"')).toBeLessThan(out.indexOf('data-testid="map-area"'));
   });
-  it("keeps the log in the drawer the ticker opens, and the sheet and its tabs are gone (L10, #490)", () => {
+  it("keeps the log in the drawer the line opens, and the sheet and its tabs are gone (L10, #490)", () => {
     const drawer = out.indexOf('class="game-drawer"');
     expect(out.indexOf('data-testid="log"')).toBeGreaterThan(drawer);
     expect(out.indexOf('data-testid="log"')).toBeLessThan(out.indexOf('data-testid="map-area"'));
@@ -159,11 +153,10 @@ describe("the ticker and the log drawer (L9, #489)", () => {
 describe("the Details panel (L10, #490)", () => {
   const out = html(frameFor("lio"), { log: ["first"] });
   const panel = /<div[^>]*class="game-drawer game-details"[^]*?(?=<section aria-label="Map")/.exec(out)?.[0] ?? "";
-  it("is opened from a Details button in the top bar, before the ticker", () => {
-    const top = /<div class="game-top">[^]*?<\/button><\/div>/.exec(out)?.[0] ?? "";
-    expect(top).toMatch(
-      /data-testid="tracks"[^]*class="game-details-button"[^>]*>Details<\/button><button[^>]*data-testid="ticker"/,
-    );
+  it("is opened from the Details button in the menu, and the strip shows no log line", () => {
+    const top = out.slice(out.indexOf('<div class="game-top"'), out.indexOf('data-testid="prompt"'));
+    expect(tagAt(top, "button", { class: "game-details-button" })).toBeGreaterThan(-1);
+    expect(top).not.toContain("game-ticker");
   });
   it("holds what the sheet's Details tab held: the rival's hand size, the table and the Contingency decks", () => {
     expect(panel).toContain('aria-label="Game details"');
@@ -176,13 +169,13 @@ describe("the Details panel (L10, #490)", () => {
     expect(rival.length).toBeGreaterThan(0);
     for (const card of rival) expect(panel).not.toContain(cardName(card));
   });
-  it("leaves only the decision banner and the hand strip at the bottom", () => {
+  it("leaves only the answers and the hand strip at the bottom", () => {
     const bottom = /<div class="game-bottom">[^]*$/.exec(out)?.[0] ?? "";
     expect(bottom).toContain('data-testid="hand"');
     expect(bottom).not.toContain("Game details");
     expect(out.indexOf('data-testid="decision"')).toBeLessThan(out.indexOf('class="game-bottom"'));
   });
-  it("gives a spectator the same ticker, from the log the page gives it", () => {
+  it("gives a spectator the same newest line, from the log the page gives it", () => {
     expect(html(frameFor("spectator"), { log: ["SAE spent 2 points."] })).toContain(
       '<span class="game-ticker-line">SAE spent 2 points.</span>',
     );
@@ -201,11 +194,12 @@ describe("the discard pile", () => {
 
 describe("the era line", () => {
   it("names a first-deck era by its name, number and years, and the future cards by theirs", () => {
-    expect(html(frameFor("lio"), { era: "era-2" })).toContain("<span>The Shock (Era 2, 2001–2008)</span>");
-    expect(html(frameFor("lio"), { era: "future" })).toContain("<span>Future cards (2025–2027)</span>");
+    const line = (era: string) => html(frameFor("lio"), { era });
+    expect(line("era-2")).toContain('<span class="sr-only">The Shock (Era 2, 2001–2008)</span>');
+    expect(line("future")).toContain('<span class="sr-only">Future cards (2025–2027)</span>');
   });
   it("shows an era id it has no text for as it is", () => {
-    expect(html(frameFor("lio"), { era: "late" })).toContain("<span>late</span>");
+    expect(html(frameFor("lio"), { era: "late" })).toContain('<span class="sr-only">late</span>');
   });
   it("says the era is not shown yet for null when the frame has no era either", () => {
     const noEra = withPublic(frameFor("lio"), {});
@@ -221,9 +215,10 @@ describe("GameScreen for a spectator", () => {
     expect(out).not.toContain('data-testid="opponent"');
     expect(out).toContain("Game active");
   });
-  it("shows no card ids and read-only prompts with no buttons", () => {
+  it("shows no card ids, and no question or answer button, since it can answer nothing (#770)", () => {
     expect(out).not.toMatch(/\bt\d+\b/);
-    expect(out.match(/pick an opening card/g)).toHaveLength(2);
+    // The rivals' moves show as log lines; #771 names whose move it is in the thin banner.
+    expect(out).not.toContain("pick an opening card");
     expect(decisionOf(out)).not.toContain("<button");
   });
 });
@@ -240,13 +235,17 @@ describe("the decision region", () => {
   });
   it("gives the yes/no prompt the frame's stack, so it names the asking card and its question", () => {
     const yesNo = { id: "d9", side: "sae" as const, kind: "yesNo" as const, options: {} };
-    const asking = withPublic(frameFor("spectator"), {
-      pending: [yesNo],
-      stack: [{ kind: "program", source: "t2", steps: [], next: 0, vars: [] }],
-    });
+    const asking: Frame = {
+      ...withPublic(frameFor("sae"), {
+        pending: [yesNo],
+        stack: [{ kind: "program", source: "t2", steps: [], next: 0, vars: [] }],
+      }),
+      decision: yesNo,
+    };
     const question = (card: string) => (card === "t2" ? "Hold the line?" : undefined);
-    expect(html(asking, { question })).toContain("SAE, Test card 2: Hold the line?");
-    expect(html(asking)).toContain("SAE: yes or no?");
+    const onAnswer = () => {};
+    expect(html(asking, { question, onAnswer })).toContain("SAE, Test card 2: Hold the line?");
+    expect(html(asking, { onAnswer })).toContain("SAE: yes or no?");
   });
   it("shows the refusal code when refusal is set, and nothing when it is not", () => {
     expect(html(frameFor("lio"), { refusal: "stale_seq" })).toContain("Refused: stale_seq");
@@ -271,13 +270,12 @@ describe("a game that is over", () => {
 describe("screen-reader support", () => {
   const out = html(frameFor("lio"), { log: ["first", "second"] });
   it("puts only the state text in a polite live region (role=status)", () => {
-    expect(out).toContain('<span role="status">Your decision</span>');
-    expect(html({ ...frameFor("lio"), decision: null })).toContain(
-      '<span role="status">Waiting for the other side</span>',
-    );
-    expect(html(over("sae"))).toContain('<span role="status">Game over: SAE, turns ran out</span>');
+    const status = (text: string) => `<span role="status" class="sr-only">${text}</span>`;
+    expect(out).toContain(status("Your decision"));
+    expect(html({ ...frameFor("lio"), decision: null })).toContain(status("Waiting for the other side"));
+    expect(html(over("sae"))).toContain(status("Game over: SAE, turns ran out"));
     expect(out.match(/role="status"/g)).toHaveLength(1);
-    expect(out).toContain("<span>You play LIO (Liberal International Order)</span>");
+    expect(out).toContain('<span class="sr-only">You play LIO (Liberal International Order)</span>');
   });
   it("announces the refusal as an alert, keeping its <output> and its Refused: text", () => {
     const refused = html(frameFor("lio"), { refusal: "stale_seq" });
@@ -319,12 +317,14 @@ describe("screen-reader support", () => {
       hasTag(out, "div", { class: "game-details-body", role: "group", "aria-label": "Details", tabindex: "0" }),
     ).toBe(true);
   });
-  it("gives a spectator's two open prompts different question ids", () => {
-    const spectator = html(frameFor("spectator"));
-    const ids = [...spectator.matchAll(/aria-labelledby="([^"]+)"><p id="([^"]+)"/g)];
-    expect(ids).toHaveLength(2);
-    for (const [, by, id] of ids) expect(by).toBe(id);
-    expect(ids[0]?.[1]).not.toBe(ids[1]?.[1]);
-    expect(decisionOf(spectator)).not.toContain("<button");
+  it("names the group of answers above the hand by the question in the thin banner, whose id it alone has", () => {
+    const yesNo = { id: "d9", side: "lio" as const, kind: "yesNo" as const, options: {} };
+    const asked = html({ ...frameFor("lio"), decision: yesNo }, { onAnswer: () => {} });
+    const by = /<section[^>]*aria-labelledby="([^"]+)"[^>]*class="decision-answers"/.exec(asked)?.[1];
+    expect(by).toBeDefined();
+    expect(asked.split(`id="${by}"`)).toHaveLength(2);
+    expect(asked.indexOf(`id="${by}"`)).toBeLessThan(asked.indexOf('data-testid="map-area"'));
+    // A spectator is asked nothing, so no question id can clash.
+    expect(html(frameFor("spectator"))).not.toContain("aria-labelledby");
   });
 });
