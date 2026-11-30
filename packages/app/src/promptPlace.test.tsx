@@ -44,15 +44,33 @@ const html = (d: Decision, place: PromptPlace | undefined, answerable = true): s
 
 describe("a play (playCardAs)", () => {
   const d = decision("playCardAs", play);
-  it("puts each card's play buttons on that card, with today's wording", () => {
+  it("puts each card's play buttons on that card, named for what they do (#775)", () => {
     expect(drawn(d, { card: "a" })).toEqual({
-      texts: ["Card a: event", "Card a: points"],
+      texts: ["Play the event", "Spend the points"],
       sent: [
         { kind: "playCardAs", card: "a", as: "event" },
         { kind: "playCardAs", card: "a", as: "points" },
       ],
     });
-    expect(drawn(d, { card: "b" }).texts).toEqual(["Card b: points"]);
+    // Card b is SAE's, so LIO plays it for the points only, and its event happens anyway.
+    expect(drawn(d, { card: "b" }).texts).toEqual(["Spend the points (SAE's event happens)"]);
+  });
+  it("says each card's points as its label gives them: own, rival and neutral cards (#775)", () => {
+    const uses = decision("playCardAs", {
+      from: "hand",
+      uses: { own: ["event", "points"], rival: ["points"], neutral: ["event", "points"] },
+    });
+    const props = (card: string): PromptProps => ({
+      ...propsFor(uses, { card }, []),
+      hand: ["own", "rival", "neutral"],
+      affiliation: (c) => ({ own: "lio", rival: "sae", neutral: "neutral" })[c] as "lio" | "sae" | "neutral",
+      points: (c) => ({ own: 3, rival: 1, neutral: 2 })[c],
+    });
+    const texts = (card: string) =>
+      buttonsOf(createElement(decisionPrompts.playCardAs, props(card))).map((b) => b.text);
+    expect(texts("own")).toEqual(["Play the event", "Spend 3 points"]);
+    expect(texts("rival")).toEqual(["Spend 1 point (SAE's event happens)"]);
+    expect(texts("neutral")).toEqual(["Play the event", "Spend 2 points"]);
   });
   it("puts the question in the thin banner with a hint to tap a card, and no card buttons anywhere else", () => {
     const thin = html(d, "thin");
@@ -85,19 +103,26 @@ describe("the other card decisions", () => {
   it("extraPlay: the plays go on the cards and Pass stays in the decision's region", () => {
     const d = decision("extraPlay", play);
     expect(drawn(d, "banner").texts).toEqual(["Pass"]);
-    expect(drawn(d, { card: "c" }).texts).toEqual(["Card c: event", "Card c: points"]);
+    expect(drawn(d, { card: "c" }).texts).toEqual(["Play the event", "Spend the points"]);
   });
-  it("chooseCard: each card's pick is on that card", () => {
+  it("chooseCard: each card's pick is on that card, as Choose this card", () => {
     const d = decision("chooseCard", { from: "hand" });
-    expect(drawn(d, { card: "b" })).toEqual({ texts: ["Card b"], sent: [{ kind: "chooseCard", card: "b" }] });
+    expect(drawn(d, { card: "b" })).toEqual({ texts: ["Choose this card"], sent: [{ kind: "chooseCard", card: "b" }] });
     expect(drawn(d, "banner").texts).toEqual([]);
     expect(html(d, "thin")).toContain("LIO: pick an opening card");
   });
-  it("discardCards from the hand: each set is on every card in it", () => {
+  it("discardCards from the hand: a single card is Discard this card", () => {
+    const d = decision("discardCards", { from: "hand", count: 1 });
+    expect(drawn(d, { card: "b" })).toEqual({
+      texts: ["Discard this card"],
+      sent: [{ kind: "discardCards", cards: ["b"] }],
+    });
+  });
+  it("discardCards from the hand: each set is on every card in it, as Discard A and B", () => {
     const d = decision("discardCards", { from: "hand", count: 2 });
-    expect(drawn(d, { card: "a" }).texts).toEqual(["Discard Card a, Card b", "Discard Card a, Card c"]);
+    expect(drawn(d, { card: "a" }).texts).toEqual(["Discard Card a and Card b", "Discard Card a and Card c"]);
     expect(drawn(d, { card: "c" })).toEqual({
-      texts: ["Discard Card a, Card c", "Discard Card b, Card c"],
+      texts: ["Discard Card a and Card c", "Discard Card b and Card c"],
       sent: [
         { kind: "discardCards", cards: ["a", "c"] },
         { kind: "discardCards", cards: ["b", "c"] },
@@ -116,7 +141,7 @@ describe("the other card decisions", () => {
 describe("decisions that use no card", () => {
   it.each([
     [decision("yesNo", {}), ["Yes", "No"]],
-    [decision("rivalEventOrder", {}), ["Before the points", "After the points"]],
+    [decision("rivalEventOrder", {}), ["Event first", "Points first"]],
   ])("%#: keep every choice in the decision's region, with no hint, and draw nothing on a card", (d, texts) => {
     expect(drawn(d, "banner").texts).toEqual(texts);
     expect(html(d, "banner")).not.toContain(TAP_A_CARD);
@@ -157,5 +182,64 @@ describe("a read-only prompt", () => {
     expect(banner).toContain("<li>Card a: event</li>");
     expect(banner).not.toContain(TAP_A_CARD);
     expect(html(d, { card: "a" }, false)).toBe("");
+  });
+});
+
+describe("the card in play (#775): the decisions after a play go on the played card", () => {
+  const menu = decision("chooseAction", {
+    points: 2,
+    actions: ["place", "intervene", "realign", "techRace", "pass"],
+    targets: ["ukraine"],
+  });
+  /** The prompt with card x in play and the "Intervene" step at `on`, recording each step it is set to. */
+  function onPlayed(d: Decision, place: PromptPlace | undefined, on = false) {
+    const sent: AnswerValue[] = [];
+    const steps: boolean[] = [];
+    const props = { ...propsFor(d, place, sent), played: "x", intervene: { on, set: (v: boolean) => steps.push(v) } };
+    const buttons = buttonsOf(createElement(decisionPrompts[d.kind], props));
+    for (const b of buttons) b.click();
+    return { texts: buttons.map((b) => b.text), sent, steps };
+  }
+
+  it("rivalEventOrder: Event first and Points first on the played card, nothing in the decision's region", () => {
+    const d = decision("rivalEventOrder", {});
+    expect(onPlayed(d, { card: "x" })).toEqual({
+      texts: ["Event first", "Points first"],
+      sent: [
+        { kind: "rivalEventOrder", event: "before" },
+        { kind: "rivalEventOrder", event: "after" },
+      ],
+      steps: [],
+    });
+    expect(onPlayed(d, "banner").texts).toEqual([]);
+  });
+
+  it("chooseAction: each action named for what it does, on the played card; Intervene sends nothing", () => {
+    expect(onPlayed(menu, { card: "x" })).toEqual({
+      texts: ["Place influence", "Intervene", "Realign", "Tech race", "Leave the points unspent"],
+      sent: [
+        { kind: "chooseAction", action: "place" },
+        { kind: "chooseAction", action: "realign" },
+        { kind: "chooseAction", action: "techRace" },
+        { kind: "chooseAction", action: "pass" },
+      ],
+      steps: [true],
+    });
+    expect(onPlayed(menu, "banner").texts).toEqual([]);
+    expect(onPlayed(menu, { card: "a" }).texts).toEqual([]);
+  });
+
+  it("after Intervene, the countries are choices tapped on the map, not buttons on the card", () => {
+    expect(onPlayed(menu, { card: "x" }, true).texts).not.toContain("Intervene in Ukraine");
+    expect(onPlayed(menu, "thin", true).texts).not.toContain("Intervene in Ukraine");
+    // With no place given (the test screens and a screen reader's full list), they are listed by name.
+    const listed = onPlayed(menu, undefined, true);
+    expect(listed.texts).toContain("Intervene in Ukraine");
+    expect(listed.sent).toContainEqual({ kind: "chooseAction", action: "intervene", country: "ukraine" });
+  });
+
+  it("Intervene is not offered when no country can be intervened in", () => {
+    const none = decision("chooseAction", { points: 2, actions: ["place", "intervene"], targets: [] });
+    expect(onPlayed(none, { card: "x" }).texts).not.toContain("Intervene");
   });
 });

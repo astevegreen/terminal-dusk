@@ -1,8 +1,8 @@
 // Shared answering for the Playwright smoke tests (not a test file: only *.e2e.ts files are tests). A decision's
 // question and a refused answer read in the thin banner under the status strip (#770). Its choices are in three
 // places (L6, #486): the buttons above the hand strip (yes/no, actions, Stop realigning, Pass), the glowing
-// countries on the map (L7, #487: placings, realignments, interventions) and, for a card decision (play, opening
-// pick, discard), on each card lifted from the hand strip.
+// countries on the map (L7, #487: placings, realignments, interventions), for a card decision (play, opening
+// pick, discard) on each card lifted from the hand strip, and after a play on the card in play (#775).
 import { expect } from "@playwright/test";
 import type { ElementHandle, Locator, Page } from "@playwright/test";
 import { mapForm, tapMiddle } from "./mapTaps.ts";
@@ -19,8 +19,17 @@ export const pileButton = (page: Page, pile: "discard" | "removed"): Locator =>
 /** A pile's sheet, shown or not. */
 export const pileSheet = (page: Page, pile: "discard" | "removed"): Locator =>
   page.locator(`.game-pile-sheet[data-pile="${pile}"]`);
-/** The lifted card, when one is lifted. */
-export const liftedCard = (page: Page): Locator => page.locator(".game-lifted:visible");
+/** The card lifted from the hand strip or a pile's sheet, when one is lifted (not the card in play). */
+export const liftedCard = (page: Page): Locator => page.locator(".game-lifted:not(.game-played):visible");
+/** The card in play, open with the decision after its play (#775): Event first or Points first, then the actions. */
+export const playedCard = (page: Page): Locator => page.locator('[data-testid="played-card"]:visible');
+/** The card in play folded to a tab above the hand strip (#775): its name, and Cancel after "Intervene". */
+export const playedTab = (page: Page): Locator => page.getByTestId("played-tab");
+/** The buttons that answer neither with a card nor a country: above the hand strip, or on the card in play while
+ *  it is open (#775: Event first or Points first, and the actions). */
+export const choiceButtons = (page: Page): Locator => decisionButtons(page).or(playedCard(page).getByRole("button"));
+/** A lifted card's buttons that answer a decision: not its Close, which only drops the card (#775). */
+const answerButtons = (card: Locator): Locator => card.locator("button:not(.card-close)");
 /** The waiting decision's question in the thin banner (#770): shown once a decision waits for this screen. */
 export const questionOf = (page: Page): Locator => page.getByTestId("prompt").locator(".decision-question");
 /** The status line's "Your decision": a decision waits for this screen. */
@@ -168,6 +177,44 @@ async function tapCountriesUntilTaken(page: Page): Promise<boolean> {
   return false;
 }
 
+/** Taps `buttons` in order, skipping greyed-out ones, until the waiting decision changes; true when one was taken.
+ *  For the card in play, whose buttons stay as the next decision's come (#775). */
+async function tapUntilAnswered(page: Page, buttons: Locator): Promise<boolean> {
+  const count = await buttons.count();
+  for (let i = 0; i < count; i++) {
+    const button = buttons.nth(i);
+    if (await button.isDisabled()) continue;
+    const question = await questionIdOf(page);
+    await button.click();
+    if (await answeredOrRefused(page, question)) return true;
+  }
+  return false;
+}
+
+/** Answers from the card in play when it is open (#775): its buttons in order, then "Intervene" and a country,
+ *  with Cancel when none is taken. True when an answer was taken. */
+async function answerOnPlayed(page: Page): Promise<boolean> {
+  const card = playedCard(page);
+  if ((await card.count()) === 0) return false;
+  if (await tapUntilAnswered(page, card.locator("button").filter({ hasNotText: /^Intervene$/ }))) return true;
+  const intervene = card.getByRole("button", { name: "Intervene", exact: true });
+  if ((await intervene.count()) === 0 || (await intervene.isDisabled())) return false;
+  await intervene.click();
+  if (await tapCountriesUntilTaken(page)) return true;
+  await playedTab(page).getByRole("button", { name: "Cancel", exact: true }).click();
+  return false;
+}
+
+/** Opens the card in play from its tab, when something else folded it (a panel, a lifted card); true when it opened.
+ *  Not while "Intervene" waits for a country, when the tab's Cancel would be the only way back. */
+async function reopenPlayed(page: Page): Promise<boolean> {
+  const tab = playedTab(page);
+  if ((await tab.count()) === 0 || (await tab.getByRole("button", { name: "Cancel", exact: true }).count()) > 0)
+    return false;
+  await tab.locator(".played-tab-name").click();
+  return (await playedCard(page).count()) > 0;
+}
+
 /**
  * Answers a card decision (play, opening pick, discard) from the hand strip: lifts each card in turn and taps its
  * button that plays it for its points, or its first button, until one is taken; then the card has left the hand, so
@@ -179,9 +226,9 @@ export async function playFromStrip(page: Page): Promise<void> {
   for (let i = 0; i < count; i++) {
     const chip = chips.nth(i);
     if ((await chip.getAttribute("aria-expanded")) !== "true") await chip.click();
-    const buttons = liftedCard(page).getByRole("button");
+    const buttons = answerButtons(liftedCard(page));
     const names = await buttons.allTextContents();
-    const pick = names.find((n) => n.endsWith(": points")) ?? names[0];
+    const pick = names.find((n) => n.startsWith("Spend")) ?? names[0];
     if (pick === undefined || !(await tapAnswer(page, buttons.getByText(pick, { exact: true })))) continue;
     await expect(liftedCard(page)).toHaveCount(0);
     return;
@@ -191,18 +238,20 @@ export async function playFromStrip(page: Page): Promise<void> {
 
 /**
  * Answers the waiting decision with taps (the games offer some refused moves): the buttons above the hand in
- * order, then the glowing countries on the map, then each card in the strip, lifted in turn, with its buttons in
- * order.
+ * order, then the card in play's when it is open, then the glowing countries on the map, then the card in play's
+ * again after opening it from its tab, then each card in the strip, lifted in turn, with its buttons in order.
  */
 export async function answerOnce(page: Page): Promise<void> {
   if (await tapUntilTaken(page, decisionButtons(page))) return;
+  if (await answerOnPlayed(page)) return;
   if (await tapCountriesUntilTaken(page)) return;
+  if ((await reopenPlayed(page)) && (await answerOnPlayed(page))) return;
   const chips = stripChips(page);
   const count = await chips.count();
   for (let i = 0; i < count; i++) {
     const chip = chips.nth(i);
     if ((await chip.getAttribute("aria-expanded")) !== "true") await chip.click();
-    if (await tapUntilTaken(page, liftedCard(page).getByRole("button"))) return;
+    if (await tapUntilTaken(page, answerButtons(liftedCard(page)))) return;
   }
   throw new Error("every choice was refused");
 }

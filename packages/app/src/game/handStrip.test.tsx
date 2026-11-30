@@ -88,12 +88,14 @@ describe("the lifted cards", () => {
   it("carry the waiting decision's choices for their card, which answer it", () => {
     const sent: AnswerValue[] = [];
     const buttons = buttonsOf(<GameScreen {...props(lio, { onAnswer: (v) => sent.push(v) })} />);
-    const pick = buttons.find((b) => b.text === "Test card 3");
+    // One "Choose this card" on each lifted card, in the hand's order: the third is Test card 3's.
+    const pick = buttons.filter((b) => b.text === "Choose this card")[2];
     pick?.click();
     expect(sent).toEqual([{ kind: "chooseCard", card: "t3" }]);
   });
-  it("carry no choices on a read-only screen", () => {
+  it("carry no choices on a read-only screen, only Close (#775)", () => {
     expect(stripOf(html(lio))).not.toContain("lifted-choices");
+    expect(stripOf(html(lio))).toContain('<button type="button" class="card-close">Close</button>');
     expect(stripOf(html(lio, { onAnswer: () => {} }))).toContain("lifted-choices");
   });
   it("carry a discard from the hand: tap a card to pick it", () => {
@@ -102,10 +104,12 @@ describe("the lifted cards", () => {
     const buttons = buttonsOf(
       <GameScreen {...props({ ...lio, decision: discard }, { onAnswer: (v) => sent.push(v) })} />,
     );
-    buttons.find((b) => b.text === "Discard Test card 2")?.click();
+    // One "Discard this card" on each lifted card, in the hand's order: the second is Test card 2's (#775).
+    buttons.filter((b) => b.text === "Discard this card")[1]?.click();
     expect(sent).toEqual([{ kind: "discardCards", cards: ["t2"] }]);
     const out = html({ ...lio, decision: discard }, { onAnswer: () => {} });
-    expect(stripOf(out)).toContain(">Discard Test card 2</button>");
+    expect(stripOf(out)).toContain(">Discard this card</button>");
+    expect(stripOf(out)).not.toContain("card-close");
   });
 });
 

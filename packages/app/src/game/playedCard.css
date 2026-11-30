@@ -1,0 +1,64 @@
+/* The card in play (#775; playedCard.tsx). Open, it is the lifted card's box (handStrip.css, .game-lifted) above the
+   hand strip. Folded, it is a slim tab centred just above the strip: the card's name in its side's colour, and while
+   "Intervene" waits for a country, Cancel beside it. Both are at least 44 px, so a thumb finds them. The tab has a
+   band of its own on top of the bottom edge, so the map above shrinks to make room and no country lies under it. */
+.game {
+  --played-tab-h: 48px;
+  /* The band's height: the tab's while it shows, so a card lifted from the hand still fits above it. */
+  --played-tab-room: 0px;
+}
+.game:has(.game-played-tab) {
+  --played-tab-room: var(--played-tab-h);
+}
+.game .game-bottom:has(> .game-played-tab) {
+  box-sizing: border-box;
+  height: calc(var(--game-strip-h) + var(--played-tab-room));
+  padding-top: var(--played-tab-room);
+}
+.game .game-played-tab {
+  position: absolute;
+  top: 0;
+  right: 8px;
+  left: 8px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  max-width: calc(100% - 16px);
+  height: var(--played-tab-h);
+  margin: 0 auto;
+}
+.game .game-played-tab > button {
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid var(--game-edge);
+  border-radius: 6px;
+  background: var(--lifted-bg);
+  box-shadow: var(--lifted-shadow);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.game .game-played-tab > .played-tab-name {
+  overflow: hidden;
+  min-width: 0;
+  max-width: 20em;
+  border-left: var(--strip-chip-edge) solid var(--strip-neutral);
+  font-weight: bold;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.game .game-played-tab[data-side="lio"] > .played-tab-name {
+  border-left-color: var(--strip-lio);
+}
+.game .game-played-tab[data-side="sae"] > .played-tab-name {
+  border-left-color: var(--strip-sae);
+}
+.game .game-played-tab > button:focus-visible {
+  outline: 3px solid var(--game-fg);
+  outline-offset: -3px;
+}

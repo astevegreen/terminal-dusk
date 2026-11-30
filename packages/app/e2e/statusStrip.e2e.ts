@@ -80,7 +80,7 @@ test("an opening pick's, a play's and a country decision's questions read in the
 }, testInfo) => {
   await startSixRegionGame(page, 7);
   const prompt = promptOf(page);
-  await expect(prompt).toContainText("LIO: pick an opening card — Tap a card in your hand");
+  await expect(prompt).toContainText("LIO: pick an opening card — Tap a card to see what you can do with it.");
   expect((await box(prompt)).top).toBeCloseTo((await box(page.locator(".game-top"))).bottom, 0);
   const seen = new Set<string>();
   for (let step = 0; step < 60 && seen.size < 2; step++) {

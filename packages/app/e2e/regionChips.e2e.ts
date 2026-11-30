@@ -5,7 +5,7 @@
 // attached.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page, TestInfo } from "@playwright/test";
-import { countryButtons, decisionButtons, playFromStrip, tapAnswer, tapCountry, yourDecision } from "./answer.ts";
+import { countryButtons, choiceButtons, playFromStrip, tapAnswer, tapCountry, yourDecision } from "./answer.ts";
 import { tapRegion } from "./mapTaps.ts";
 import { startSixRegionGame } from "./start.ts";
 
@@ -143,7 +143,6 @@ test("six standings chips sit under the region names, over no marker, whole map 
 
 test("a chip changes after influence is placed", async ({ page }) => {
   const map = await startSixRegionGame(page);
-  const decision = page.getByTestId("decision");
   const prompt = page.getByTestId("prompt");
   const before = await chipTexts(map);
   expect(before).toHaveLength(6);
@@ -164,7 +163,8 @@ test("a chip changes after influence is placed", async ({ page }) => {
       if (!taken) target = glowing.find((c) => c !== target);
       continue;
     }
-    const names = await decisionButtons(page).allTextContents();
+    // "Intervene" answers nothing by itself (#775): it only lights the countries.
+    const names = (await choiceButtons(page).allTextContents()).filter((n) => n !== "Intervene");
     if (names.length === 0) {
       await playFromStrip(page);
       continue;
@@ -173,7 +173,7 @@ test("a chip changes after influence is placed", async ({ page }) => {
       names.find((n) => n === "Place influence") ??
       names.find((n) => /: (points|influence|operations)/i.test(n)) ??
       names[0]!;
-    await tapAnswer(page, decision.getByRole("button", { name: pick, exact: true }));
+    await tapAnswer(page, choiceButtons(page).getByText(pick, { exact: true }));
   }
   expect((await chipTexts(map)).join()).not.toBe(before.join());
 });

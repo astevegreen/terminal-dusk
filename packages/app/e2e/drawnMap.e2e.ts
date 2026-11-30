@@ -8,7 +8,7 @@ import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import {
   countryButtons,
-  decisionButtons,
+  choiceButtons,
   playFromStrip,
   questionOf,
   tapAnswer,
@@ -249,7 +249,6 @@ async function decisionNumber(page: Page): Promise<number | undefined> {
  */
 async function placeAndWatch(page: Page, area: Locator, count: number): Promise<string[]> {
   const lit: string[] = [];
-  const decision = page.getByTestId("decision");
   for (let step = 0; step < 60 && lit.length < count; step++) {
     // A choice to make: a button in the decision's region, or a card in the hand strip whose choices are on it
     // when it is lifted (L6, #486).
@@ -264,7 +263,8 @@ async function placeAndWatch(page: Page, area: Locator, count: number): Promise<
       lit.push(country);
       continue;
     }
-    const names = await decisionButtons(page).allTextContents();
+    // "Intervene" answers nothing by itself (#775): it only lights the countries.
+    const names = (await choiceButtons(page).allTextContents()).filter((n) => n !== "Intervene");
     if (names.length === 0) {
       await playFromStrip(page);
       continue;
@@ -273,7 +273,7 @@ async function placeAndWatch(page: Page, area: Locator, count: number): Promise<
       names.find((n) => n === "Place influence") ??
       names.find((n) => /: (points|influence|operations)/i.test(n)) ??
       names[0]!;
-    await tapAnswer(page, decision.getByRole("button", { name: pick, exact: true }));
+    await tapAnswer(page, choiceButtons(page).getByText(pick, { exact: true }));
   }
   return lit;
 }

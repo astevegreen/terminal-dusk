@@ -1,0 +1,85 @@
+/* The whole card (#775; notes 1 and 2 of docs/design/screen-layout.md): its picture on the left, its points, name,
+   side and full text on the right, the buttons under the text. It never scrolls inside: a longer text gets a wider
+   face and smaller type, picked by `data-length` (cardFace.tsx), so the longest text of every era fits between the
+   status strip and the hand strip at 844x390 and at 1280x800. Every size and colour is a variable on .game, so the
+   era themes restyle the face without moving it. */
+.game {
+  --card-w: min(560px, calc(100cqw - 16px));
+  --card-w-long: min(720px, calc(100cqw - 16px));
+  --card-w-longest: min(820px, calc(100cqw - 16px));
+  --card-type: 1em;
+  --card-type-long: 0.95em;
+  --card-type-longest: 0.88em;
+  --card-picture-w: 96px;
+  --card-picture-longest-w: 72px;
+  --card-picture-min-h: 96px;
+  --card-picture-radius: 4px;
+  /* The placeholder: the card's side colour, softened, with a faint frame. */
+  --card-picture-tint: 55%;
+}
+@media (min-width: 1000px) {
+  .game {
+    --card-w: min(620px, calc(100cqw - 16px));
+    --card-w-long: min(760px, calc(100cqw - 16px));
+    --card-w-longest: min(900px, calc(100cqw - 16px));
+    --card-picture-w: 160px;
+    --card-picture-longest-w: 140px;
+    --card-picture-min-h: 140px;
+  }
+}
+.game .card-face {
+  box-sizing: border-box;
+  display: flex;
+  gap: 8px;
+  width: var(--card-w);
+  max-width: 100%;
+  font-size: var(--card-type);
+}
+.game .card-face[data-length="long"] {
+  width: var(--card-w-long);
+  font-size: var(--card-type-long);
+}
+.game .card-face[data-length="longest"] {
+  width: var(--card-w-longest);
+  font-size: var(--card-type-longest);
+}
+.game .card-picture {
+  box-sizing: border-box;
+  flex: none;
+  align-self: stretch;
+  width: var(--card-picture-w);
+  min-height: var(--card-picture-min-h);
+  border-radius: var(--card-picture-radius);
+  object-fit: cover;
+}
+.game .card-face[data-length="longest"] .card-picture {
+  width: var(--card-picture-longest-w);
+}
+.game .card-picture-none {
+  border: 1px solid var(--game-edge);
+  background: color-mix(in srgb, var(--strip-neutral) var(--card-picture-tint), transparent);
+}
+.game .card-picture-none[data-side="lio"] {
+  background: color-mix(in srgb, var(--strip-lio) var(--card-picture-tint), transparent);
+}
+.game .card-picture-none[data-side="sae"] {
+  background: color-mix(in srgb, var(--strip-sae) var(--card-picture-tint), transparent);
+}
+.game .card-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.game .card-body .lifted-head,
+.game .card-body .hand-card-rules {
+  margin: 0;
+}
+.game .card-body .hand-card-rules {
+  line-height: 1.3;
+}
+.game .card-close {
+  min-width: 44px;
+  min-height: 44px;
+}

@@ -1,6 +1,7 @@
 // How a prompt draws its question and its choices (decisionPrompts.tsx), and where (L6, #486; #770;
 // docs/design/screen-layout.md). The question goes in the thin banner under the status strip. A choice that belongs
-// to cards in the hand, such as playing a card or discarding it, goes on the lifted card in the hand strip. A choice
+// to cards in the hand, such as playing a card or discarding it, goes on the lifted card in the hand strip; one about
+// the card in play, such as the action its points go to, goes on that card, open above the strip (#775). A choice
 // that names a country (L7, #487) is tapped on the map. The rest are buttons above the hand strip. The prompt is
 // drawn once per place, and each place shows only its own part; left out, everything is drawn in one place.
 import type { AnswerValue, CardId, CountryId, Decision } from "@terminal-dusk/engine";
@@ -19,21 +20,26 @@ export type PromptPlace = "thin" | "banner" | { readonly card: CardId };
  */
 export type Choice = {
   text: string;
+  /** The shorter text when the choice is drawn on its own card, which already names it: "Play the event" (#775). */
+  onCard?: string;
   value: AnswerValue;
   cards?: readonly CardId[];
   country?: CountryId;
   disabled?: true;
+  /** Given: tapping the choice sends nothing and calls this instead, a step on the screen such as "Intervene", after
+   *  which the countries glow (#775). `value` is then only a sample of where it leads. */
+  step?: () => void;
 };
 
 /** Whether `choice` can be tapped: not marked disabled, and its answer not refused by `allows` when one is given. */
 export const canTap = (choice: Choice, allows?: (value: AnswerValue) => boolean): boolean =>
-  choice.disabled !== true && allows?.(choice.value) !== false;
+  choice.disabled !== true && (choice.step !== undefined || allows?.(choice.value) !== false);
 
 /** The smallest tap target (.claude/rules/app.md). */
 export const BUTTON_STYLE = { minHeight: 44, minWidth: 44 } as const;
 
-/** The hint under the question when the choices are on the cards in the hand strip. */
-export const TAP_A_CARD = "Tap a card in your hand to see what you can do with it.";
+/** The hint under the question when the choices are on a card: one in the hand strip, or the card in play (#775). */
+export const TAP_A_CARD = "Tap a card to see what you can do with it.";
 
 /** The hint after the question when the choices are countries, which glow on the map (L7, #487). */
 export const TAP_A_COUNTRY = "Tap a glowing country on the map.";
@@ -47,7 +53,8 @@ function ChoiceButtons({
   choices,
   onAnswer,
   allows,
-}: Readonly<{ choices: Choice[]; onAnswer: (value: AnswerValue) => void; allows?: Allows }>) {
+  onCard = false,
+}: Readonly<{ choices: Choice[]; onAnswer: (value: AnswerValue) => void; allows?: Allows; onCard?: boolean }>) {
   return (
     <div>
       {choices.map((choice) => (
@@ -56,9 +63,9 @@ function ChoiceButtons({
           type="button"
           style={BUTTON_STYLE}
           disabled={!canTap(choice, allows)}
-          onClick={() => onAnswer(choice.value)}
+          onClick={() => (choice.step ? choice.step() : onAnswer(choice.value))}
         >
-          {choice.text}
+          {onCard ? (choice.onCard ?? choice.text) : choice.text}
         </button>
       ))}
     </div>
@@ -92,7 +99,7 @@ export function Choices({
     // Named by the question in the thin banner, so the question's words are on the screen once.
     return (
       <section role="group" aria-labelledby={questionId} className="lifted-choices">
-        <ChoiceButtons choices={own} onAnswer={onAnswer} allows={allows} />
+        <ChoiceButtons choices={own} onAnswer={onAnswer} allows={allows} onCard />
       </section>
     );
   }
