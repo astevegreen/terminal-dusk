@@ -38,9 +38,9 @@ function withConfig(config: () => ReturnType<typeof firstDeckConfig>, note: stri
 }
 
 /**
- * The free game on the six-region map (#686): what a free player gets for the six-region map and the 2025-2027 game.
- * It is the free game's own config, so it ends where the free game ends, with only the map taken from the six-region
- * game, as the tutorial's config does (host's tutorial/config.ts).
+ * The free game on the six-region map (#686, #767): the free game's button, and every button against the AI for a free
+ * player. It is the free game's own config, so it ends where the free game ends, with only the map taken from the
+ * six-region game, as the tutorial's config does (host's tutorial/config.ts).
  */
 function era1FreeMapConfig(): ReturnType<typeof era1FreeConfig> {
   const free = era1FreeConfig();
@@ -52,10 +52,11 @@ function era1FreeMapConfig(): ReturnType<typeof era1FreeConfig> {
 const sixRegionNote = "on the six-region map (placeholder stabilities, battlegrounds and starting influence)";
 
 export const appGames = {
+  /** The first deck with no map, for watching, online play (until #768) and the tests. */
   game: firstDeckGame,
-  /** The first deck on the six-region map (A14, #439): the same cards, only the map is added. */
+  /** "Play against the AI": the first deck on the six-region map (A14, #439): the same cards, only the map is added. */
   mapGame: withConfig(sixRegionMapConfig, SIX_REGION_MAP_NOTE),
-  /** The free player's game (L12, #575): Era 1's cards only, 3 turns. */
+  /** The free game with no map (L12, #575): Era 1's cards only, 3 turns. No button opens it (#767). */
   freeGame: withConfig(era1FreeConfig, ERA_1_FREE_NOTE),
   freeMapGame: withConfig(era1FreeMapConfig, `${ERA_1_FREE_NOTE}, ${sixRegionNote}`),
   /** The optional 2025-2027 game (#601): the whole first deck plus the future cards on turn 11, on the six-region map. */

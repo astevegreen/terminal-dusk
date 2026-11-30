@@ -38,14 +38,14 @@ async function shoot(page: Page, testInfo: TestInfo, theme: string): Promise<voi
 test("each era wears its own theme: the terminal, then the news desk, then the dashboard, with the same layout", async ({
   page,
 }, testInfo) => {
-  test.setTimeout(180_000);
+  test.setTimeout(300_000);
   await openOwnerGame(page, "Play against the AI");
   await page.getByRole("button", { name: "Play as LIO" }).click();
   await expect(page.getByTestId("decision")).toBeVisible();
 
   const order: Seen[] = [];
   const gameOver = page.getByText("Game over");
-  for (let step = 0; step < 100; step++) {
+  for (let step = 0; step < 300; step++) {
     await yourDecision(page).or(gameOver).first().waitFor();
     if (await gameOver.isVisible()) break;
     const seen = await look(page);

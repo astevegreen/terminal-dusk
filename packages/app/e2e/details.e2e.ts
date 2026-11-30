@@ -8,7 +8,7 @@ import type { Locator, Page } from "@playwright/test";
 import { liftedCard, stripChips } from "./answer.ts";
 import { box, expectNoPageScroll, expectTapTargets, shoot } from "./measure.ts";
 import { isLarge, sizesFor } from "./sizes.ts";
-import { startSixRegionGame } from "./start.ts";
+import { NO_MAP_PAGE, startSixRegionGame } from "./start.ts";
 
 const OLD_DETAILS_TAB = ["opponent", "table", "contingency"];
 const detailsButton = (page: Page): Locator => page.locator(".game-top").getByRole("button", { name: "Details" });
@@ -79,7 +79,7 @@ test("one tap on Details shows everything the old Details tab showed, at every s
 test("in a game with no map, the Details panel still shows everything in full", async ({ page }) => {
   for (const size of sizesFor(page)) {
     await page.setViewportSize(size);
-    await page.goto("/");
+    await page.goto(NO_MAP_PAGE);
     await page.getByRole("button", { name: "Play against the AI" }).click();
     await page.getByRole("button", { name: "Play as LIO" }).click();
     await expect(page.getByTestId("map-area")).toContainText("No map in this game");

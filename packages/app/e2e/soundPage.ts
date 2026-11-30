@@ -70,7 +70,7 @@ export function watch(page: Page): { files: string[]; errors: string[] } {
 }
 
 export async function startGame(page: Page): Promise<void> {
-  await page.getByRole("button", { name: "Play the six-region map" }).click();
+  await page.getByRole("button", { name: "Play against the AI" }).click();
   await page.getByRole("button", { name: "Play as LIO" }).click();
   await page.getByTestId("decision").waitFor();
 }

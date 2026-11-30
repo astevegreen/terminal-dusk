@@ -19,7 +19,7 @@ test("the free game against the AI ends with the result and the Full Game offer,
   page,
   context,
 }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(180_000);
   await fixRandom(page, 668);
   await page.goto(app.url);
   await expect(page.getByRole("button", { name: "Play the free game: The Thaw (Era 1)" })).toBeVisible();
@@ -30,11 +30,13 @@ test("the free game against the AI ends with the result and the Full Game offer,
   await page.getByRole("radio", { name: "Easy" }).check();
   await page.getByRole("button", { name: "Play as LIO" }).click();
   await expect(page.getByTestId("decision")).toBeVisible();
+  // The free game is played on the six-region map (#767).
+  await expect(page.getByTestId("map-area").locator(".dm-marker")).toHaveCount(42);
   const offer = page.getByRole("region", { name: "The Full Game" });
   await expect(offer).toHaveCount(0);
 
   const gameOver = page.getByTestId("status-bar").getByText(/^Game over: /);
-  for (let step = 0; step < 100 && !(await gameOver.isVisible()); step++) {
+  for (let step = 0; step < 300 && !(await gameOver.isVisible()); step++) {
     await yourDecision(page).or(gameOver).first().waitFor();
     if (await gameOver.isVisible()) break;
     await answerOnce(page);
