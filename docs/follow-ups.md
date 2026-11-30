@@ -82,6 +82,9 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   the refusal, then make the two key the same way. [28 Nov 2026, review of #738]
 - A Paddle transaction can still be created after `priceTimedOut`: check `cancel.signal.aborted` before the ask, so a
   timed-out price lookup never ends in a charge the buyer didn't see. [28 Nov 2026, agy on #739]
+- The approved home menu (`docs/design/screen-layout.md`, Home menu row) shows Continue game, Replays and Settings,
+  but none of those screens exists (`packages/app/src/App.tsx:246-275`), so #769 builds the menu with today's
+  entries. Each is a new screen and needs its own task. [29 Nov 2026, reviewer on the Phase 3 issues]
 
 ## Tests and tooling
 
