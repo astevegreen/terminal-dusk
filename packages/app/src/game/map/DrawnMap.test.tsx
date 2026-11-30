@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { button, treeOf } from "../../online/test/screenTree.ts";
 import { baseFrame, map as fixtureMap, withMap } from "../test/mapFixture.ts";
 import { DrawnMap } from "./DrawnMap.tsx";
-import { leaderLines, neighbourPairs } from "./layout.ts";
+import { leaderLines, markerExtent, neighbourPairs } from "./layout.ts";
 import type { MapLayout } from "./layout.ts";
 import { layoutFor } from "./layoutFor.ts";
 import { SIX_REGION_LAYOUT } from "./sixRegionLayout.ts";
@@ -65,6 +65,17 @@ describe("the six-region map drawn", () => {
     button(pressed, "Europe").press();
     button(pressed, "The Americas").press();
     expect(regions).toEqual(["europe", "americas"]);
+  });
+
+  it("starts each region's name no further left than the countries reach, which Whole map frames (#772)", () => {
+    const framed = markerExtent(SIX_REGION_LAYOUT);
+    const americas = SIX_REGION_LAYOUT.regions["americas"]!;
+    expect(americas.x).toBeLessThan(framed.x);
+    const style = (id: string): string =>
+      new RegExp(`<button type="button" class="dm-region" data-region="${id}" style="([^"]*)"`).exec(html)![1]!;
+    expect(style("americas")).toContain(`padding-left:${8 + framed.x - americas.x}px`);
+    // A region that starts inside the countries' reach keeps the stylesheet's own space.
+    expect(style("europe")).not.toContain("padding-left");
   });
 
   it("draws a line for each pair of neighbours once, and from each home box to its listed countries", () => {

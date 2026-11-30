@@ -14,7 +14,7 @@ import { closedRegions } from "@terminal-dusk/host/first-deck";
 import type { ReactNode, Ref } from "react";
 import { SIDE_NAME } from "../../displayText.ts";
 import { countryFacts } from "./countryFacts.ts";
-import { neighbourPairs } from "./layout.ts";
+import { markerExtent, neighbourPairs } from "./layout.ts";
 import type { MapLayout, Point } from "./layout.ts";
 import { Marker, placeOf } from "./Marker.tsx";
 import type { MarkerHandlers } from "./Marker.tsx";
@@ -90,10 +90,19 @@ function Picture({ pub, layout }: Readonly<{ pub: PublicState; layout: MapLayout
   );
 }
 
-/** A button over each region's area, named after the region, which zooms to it. */
+/** The name's usual space from a region's left edge (drawnMap.css, `.dm-region`). */
+const NAME_PAD = 8;
+
+/**
+ * A button over each region's area, named after the region, which zooms to it. A name starts no further left than
+ * the countries reach (#772): "Whole map" frames the countries, not the whole drawing, so a name at the drawing's very
+ * edge would be cut off there on a wide screen.
+ */
 function RegionButtons({ pub, layout, onRegion }: Readonly<Pick<DrawnMapProps, "pub" | "layout" | "onRegion">>) {
+  const framed = markerExtent(layout);
   return pub.map!.regions.map((region) => {
     const r = layout.regions[region.id]!;
+    const indent = Math.max(0, framed.x - r.x);
     const closed = closedRegions(pub).includes(region.id);
     return (
       <button
@@ -102,7 +111,13 @@ function RegionButtons({ pub, layout, onRegion }: Readonly<Pick<DrawnMapProps, "
         className="dm-region"
         data-region={region.id}
         data-closed={closed ? "true" : undefined}
-        style={{ left: r.x, top: r.y, width: r.w, height: r.h }}
+        style={{
+          left: r.x,
+          top: r.y,
+          width: r.w,
+          height: r.h,
+          paddingLeft: indent > 0 ? NAME_PAD + indent : undefined,
+        }}
         onClick={() => onRegion(region.id)}
       >
         {closed ? `${region.name} (closed)` : region.name}

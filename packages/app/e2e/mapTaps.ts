@@ -1,0 +1,48 @@
+// Shared reading and tapping of the drawn map for the Playwright tests (not a test file). Since #772 each country is
+// drawn as a plaque or a badge at the same size on screen at every zoom, and its marker is its tap target (at least
+// 44 px each way), so on a zoomed-out map the countries cover much of each region. The wrapper says which form shows
+// and whether the view is the whole map, once the view settles (mapControl.ts).
+import type { Locator, Page } from "@playwright/test";
+
+export type MapForm = { form: "plaque" | "badge"; whole: boolean };
+
+/** The form the countries show, and whether the view is the whole map, as the wrapper says once the view settles. */
+export const mapForm = (page: Page): Promise<MapForm> =>
+  page
+    .getByTestId("map-area")
+    .locator(".dm-world")
+    .evaluate((el) => ({
+      form: (el as HTMLElement).dataset["form"] === "badge" ? "badge" : "plaque",
+      whole: (el as HTMLElement).dataset["whole"] === "true",
+    }));
+
+/** The drawn form of each country (its plaque or its badge, whichever shows), not its larger tap target. */
+export const drawnForms = (area: Locator): Locator =>
+  area.locator(".dm-marker .dm-plaque:visible, .dm-marker .dm-badge:visible");
+
+/** Taps the middle of `target` with the mouse, as a finger would: where two countries' targets overlap there, the
+ *  app sends the tap to the nearer centre, which is this one. */
+export async function tapMiddle(page: Page, target: Locator): Promise<void> {
+  const box = await target.boundingBox();
+  if (box === null) throw new Error("nothing to tap");
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+}
+
+/**
+ * Taps the region named `name` where no country covers it, as a player taps a region's open ground (a tap on a
+ * country there does the country's own thing). Throws when every spot of it in view is covered.
+ */
+export async function tapRegion(page: Page, name: string): Promise<void> {
+  const region = page.getByTestId("map-area").getByRole("button", { name, exact: true });
+  const spot = await region.evaluate((el) => {
+    const view = el.closest(".dm-view")!.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    const [left, right] = [Math.max(r.left, view.left) + 2, Math.min(r.right, view.right) - 2];
+    const [top, bottom] = [Math.max(r.top, view.top) + 2, Math.min(r.bottom, view.bottom) - 2];
+    for (let y = top; y <= bottom; y += 6)
+      for (let x = left; x <= right; x += 6) if (document.elementFromPoint(x, y) === el) return { x, y };
+    return null;
+  });
+  if (spot === null) throw new Error(`every spot of ${name} in view is covered`);
+  await page.mouse.click(spot.x, spot.y);
+}

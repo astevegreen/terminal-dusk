@@ -7,8 +7,8 @@ import { sixRegionMapConfig } from "@terminal-dusk/host/first-deck";
 import { describe, expect, it } from "vitest";
 import { testModeConfig } from "../../testMode/fixture.ts";
 import { autoLayout } from "./autoLayout.ts";
-import { chipBox, chipPlaces } from "./chipPlaces.ts";
-import { CHIP, LABEL_BAND, MARKER, contains, grow, markerArea, markerBox, overlaps } from "./layout.ts";
+import { COUNTRY_REACH, chipBox, chipPlaces } from "./chipPlaces.ts";
+import { CHIP, LABEL_BAND, MARKER, contains, grow, markerArea, markerBox, markerExtent, overlaps } from "./layout.ts";
 import type { MapLayout, Rect } from "./layout.ts";
 import { SIX_REGION_LAYOUT } from "./sixRegionLayout.ts";
 
@@ -67,6 +67,34 @@ describe("chipPlaces", () => {
     for (const region of sixMap.regions) {
       const rect = SIX_REGION_LAYOUT.regions[region.id]!;
       expect(places[region.id]!.y - (rect.y + LABEL_BAND), region.id).toBeLessThanOrEqual(MARKER.h + 8);
+    }
+  });
+
+  it("keeps each six-region chip clear of every country as drawn on the phone's whole map, and out of the name band (#772)", () => {
+    // An 18 px tall, 26 px wide badge at the 844x390 whole map's scale (0.288), in layout units.
+    const badge = { w: 26 / 0.288, h: 18 / 0.288 };
+    expect(COUNTRY_REACH.w).toBeGreaterThanOrEqual(badge.w);
+    expect(COUNTRY_REACH.h).toBeGreaterThanOrEqual(badge.h);
+    const places = chipPlaces(SIX_REGION_LAYOUT);
+    expect(Object.keys(places)).toHaveLength(6);
+    for (const [id, at] of Object.entries(places)) {
+      const box = chipBox(at);
+      const rect = SIX_REGION_LAYOUT.regions[id]!;
+      expect(at.y, id).toBeGreaterThanOrEqual(rect.y + LABEL_BAND);
+      for (const [country, p] of Object.entries(SIX_REGION_LAYOUT.countries)) {
+        const drawn = { x: p.x - badge.w / 2, y: p.y - badge.h / 2, ...badge };
+        expect(overlaps(box, drawn), `${id} over ${country}`).toBe(false);
+      }
+    }
+  });
+
+  it("keeps each chip across within the countries' reach, which Whole map frames (#772)", () => {
+    for (const layout of [SIX_REGION_LAYOUT, autoLayout(testMap)]) {
+      const framed = markerExtent(layout);
+      for (const [id, at] of Object.entries(chipPlaces(layout))) {
+        expect(at.x, id).toBeGreaterThanOrEqual(framed.x);
+        expect(at.x + CHIP.w, id).toBeLessThanOrEqual(framed.x + framed.w);
+      }
     }
   });
 

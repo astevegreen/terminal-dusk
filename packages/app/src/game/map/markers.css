@@ -3,14 +3,14 @@
    move), so it is drawn at the same size on screen at every zoom. It holds both forms; the wrapper's `data-form`,
    written when the view settles, shows one. Every size and colour is a map setting (mapTheme.css), so an era's
    theme restyles them. The marker is its own tap target: the plaque's size, at least 44 px each way, or a 44 px
-   square round a badge. */
+   square round a badge, each 1 px over so that undoing the zoom never rounds it under 44 px on screen. */
 .dm-world {
-  --dm-w: var(--map-plaque-w);
-  --dm-h: max(var(--map-plaque-h), var(--map-tap));
+  --dm-w: calc(max(var(--map-plaque-w), var(--map-tap)) + 1px);
+  --dm-h: calc(max(var(--map-plaque-h), var(--map-tap)) + 1px);
 }
 .dm-world[data-form="badge"] {
-  --dm-w: var(--map-tap);
-  --dm-h: var(--map-tap);
+  --dm-w: calc(var(--map-tap) + 1px);
+  --dm-h: calc(var(--map-tap) + 1px);
 }
 .dm-marker {
   position: absolute;
@@ -142,9 +142,9 @@
 }
 .dm-marker[data-touched="true"] .dm-plaque,
 .dm-marker[data-touched="true"] .dm-badge {
-  outline: 3px solid var(--map-touched);
+  outline: 5px solid var(--map-touched);
   outline-offset: 1px;
-  box-shadow: 0 0 0 6px var(--map-touched-glow);
+  box-shadow: 0 0 0 9px var(--map-touched-glow);
 }
 /* They pulse briefly (L9, #489): the beat (data-pulse, game/map/pulse.ts) flips with each new move, and each beat
    has its own copy of the same animation, so changing it starts the pulse again. Reduced motion: no pulse. */
@@ -218,9 +218,9 @@
   scale: calc(1 / var(--dm-scale, 1));
   transform-origin: 0 0;
   pointer-events: auto;
-  outline: none;
 }
 .dm-details-box {
+  outline: none;
   position: absolute;
   box-sizing: border-box;
   width: var(--map-details-w);
@@ -231,7 +231,7 @@
   color: var(--map-details-text);
   font: var(--map-details-size) / 1.3 var(--map-font);
 }
-.dm-details:focus-visible .dm-details-box {
+.dm-details-box:focus-visible {
   outline: 3px solid var(--map-focus);
 }
 .dm-details[data-side="right"] .dm-details-box {

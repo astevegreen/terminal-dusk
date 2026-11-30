@@ -151,16 +151,24 @@ function ZoomableMapInner({
     [openDetails],
   );
 
-  /** Closes the details box and puts focus back on its country. */
+  /**
+   * Closes the details box and puts focus back on its country. A tap outside the box closes it on its way down, and the
+   * browser then moves focus to whatever the tap landed on, or to the page when that takes no focus: so once the tap
+   * is over, focus left on the page goes back to the country too.
+   */
   const shown = useRef<CountryId | null>(null);
   shown.current = open?.country ?? null;
   const closeDetails = useCallback(() => {
     const was = shown.current;
     setOpen(null);
-    if (was !== null)
-      viewport.current
-        ?.querySelector<HTMLElement>(`.dm-marker[data-country="${was}"] button`)
-        ?.focus({ preventScroll: true });
+    if (was === null) return;
+    const country = (): HTMLElement | null | undefined =>
+      viewport.current?.querySelector<HTMLElement>(`.dm-marker[data-country="${was}"] button`);
+    country()?.focus({ preventScroll: true });
+    setTimeout(() => {
+      if (document.activeElement === null || document.activeElement === document.body)
+        country()?.focus({ preventScroll: true });
+    }, 0);
   }, []);
 
   const w = layout?.size.w ?? 0;

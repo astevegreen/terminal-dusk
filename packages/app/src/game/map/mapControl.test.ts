@@ -325,13 +325,14 @@ describe("plaques or badges, only when the view settles (#772)", () => {
   });
 
   it("Whole map frames the countries and home boxes with room for a plaque, not the whole drawing", () => {
-    const { control, view } = setUpFramed();
+    const { control, view, wrapper } = setUpFramed();
     control.whole();
     // (500 - 2 * (30 + 8)) / 400 across, (400 - 2 * (22 + 8)) / 200 down: the smaller wins, centred on the extent.
     expect(view().scale).toBeCloseTo(1.06);
     expect(300 * view().scale + view().x).toBeCloseTo(250);
     expect(200 * view().scale + view().y).toBeCloseTo(200);
     expect(control.isWhole()).toBe(true);
+    expect(wrapper.dataset["whole"]).toBe("true");
     expect(control.form()).toBe("plaque");
   });
 
@@ -350,6 +351,8 @@ describe("plaques or badges, only when the view settles (#772)", () => {
     pointer("pointerup", 1, 200, 200);
     expect(wrapper.dataset["form"]).toBe("plaque");
     expect(control.form()).toBe("plaque");
+    // Zoomed in past the whole map's scale, which the wrapper says too.
+    expect(wrapper.dataset["whole"]).toBe("false");
   });
 
   it("a tap that never dragged settles nothing", () => {

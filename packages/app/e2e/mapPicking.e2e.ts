@@ -1,8 +1,9 @@
 // Choosing countries by tapping them on the map (L7, #487), in the six-region game against the AI at both configured
 // sizes (844x390 and 1280x800): a placing, a realignment and an intervention are each answered by tapping a glowing
-// country; a tap on a dim country, or a drag across a glowing one, never answers; a country answers only when its
-// marker is at least 44 px tall at that moment (the first tap zooms); the banner names countries, never ids; the
-// keyboard picks with Tab and Enter; and the List still answers. Screenshots of a placing are saved and attached.
+// country; a tap on a dim country opens its details box (#772), and neither it nor a drag across a glowing one ever
+// answers; a country's tap target is at least 44 px tall when it answers, and a glowing badge on the whole map first
+// zooms into its region (#772); the banner names countries, never ids; the keyboard picks with Tab and Enter; and the
+// List still answers. Screenshots of a placing are saved and attached.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page, TestInfo } from "@playwright/test";
 import {
@@ -15,6 +16,7 @@ import {
   tapCountry,
   yourDecision,
 } from "./answer.ts";
+import { mapForm, tapMiddle } from "./mapTaps.ts";
 import { startSixRegionGame } from "./start.ts";
 
 const banner = (page: Page): Locator => page.getByTestId("decision");
@@ -66,7 +68,8 @@ async function scaleOf(page: Page): Promise<number> {
   return Number(/scale\(([\d.e-]+)\)/.exec(transform)?.[1]);
 }
 
-/** A tap on a dim country never answers: from the whole map, it falls through to its region, which zooms in. */
+/** A tap on a dim country never answers: from the whole map, it opens the country's details box and leaves the map
+ *  where it is (#772); Escape closes the box. */
 async function expectDimTapIgnored(page: Page): Promise<void> {
   const map = page.getByTestId("map-area");
   await map.getByRole("button", { name: "Whole map", exact: true }).click();
@@ -74,10 +77,14 @@ async function expectDimTapIgnored(page: Page): Promise<void> {
   expect(dim.length).toBeGreaterThan(0);
   const question = await questionIdOf(page);
   const before = await scaleOf(page);
-  await map.locator(`.dm-marker[data-country="${dim[0]}"]`).click({ force: true });
-  await expect.poll(() => scaleOf(page)).toBeGreaterThan(before);
+  const marker = map.locator(`.dm-marker[data-country="${dim[0]}"]`);
+  await tapMiddle(page, marker);
+  const details = map.getByRole("dialog", { name: (await marker.getAttribute("title"))! });
+  await expect(details).toBeVisible();
+  expect(await scaleOf(page)).toBe(before);
   expect(await questionIdOf(page)).toBe(question);
-  await map.getByRole("button", { name: "Whole map", exact: true }).click();
+  await page.keyboard.press("Escape");
+  await expect(details).toBeHidden();
 }
 
 test("a placing: tap a glowing country to place; a dim one or a drag never answers; 44 px at the moment it answers", async ({
@@ -93,7 +100,7 @@ test("a placing: tap a glowing country to place; a dim one or a drag never answe
   expect(dim.length).toBeGreaterThan(0);
   // Each glowing country is a button named after its choice and its numbers, by the country's name, never its id.
   const name = (await countryButtons(page).first().textContent()) ?? "";
-  expect(name).toMatch(/^Place in [A-Z].*: LIO \d+, SAE \d+, stability \d+/);
+  expect(name).toMatch(/^Place in [A-Z][^:]*: [A-Z][^,]*, LIO \d+, SAE \d+, stability \d+/);
   for (const id of glow) expect(await countryButtons(page).allTextContents()).not.toContain(`Place in ${id}:`);
   await shoot(page, testInfo, "placing");
 
@@ -110,7 +117,8 @@ test("a placing: tap a glowing country to place; a dim one or a drag never answe
   await page.waitForTimeout(150);
   expect(await questionIdOf(page)).toBe(question);
 
-  // A tap answers: the first zooms in while the marker is under 44 px tall, the next picks it at 44 px or more.
+  // A tap answers, on a target at least 44 px tall: a badge on the whole map first zooms into its region, and there
+  // a tap picks it; a plaque picks at once.
   const marker = countryButtons(page).first().locator("xpath=..");
   const id = (await marker.getAttribute("data-country"))!;
   const countryName = (await marker.getAttribute("title"))!;
@@ -129,6 +137,32 @@ test("a placing: tap a glowing country to place; a dim one or a drag never answe
     .evaluate((el) => [el.scrollLeft, el.scrollTop, el.closest('[data-testid="map-area"]')!.scrollTop]);
   expect(scrolled).toEqual([0, 0, 0]);
   await shoot(page, testInfo, "placed");
+});
+
+test("in a placing, a glowing plaque picks at once, and a glowing badge on the whole map first zooms into its region (#772)", async ({
+  page,
+}) => {
+  await startSixRegionGame(page);
+  await playUntil(page, PLACING, (names) => names.find((n) => n === "Place influence"));
+  await page.getByTestId("map-area").getByRole("button", { name: "Whole map", exact: true }).click();
+  await expect.poll(async () => (await mapForm(page)).whole).toBe(true);
+  const glowing = countryButtons(page).first();
+  const id = (await glowing.locator("xpath=..").getAttribute("data-country"))!;
+  const question = await questionIdOf(page);
+  const { form } = await mapForm(page);
+  // The whole map shows plaques on the desktop and badges on the phone.
+  expect(form).toBe((page.viewportSize()?.width ?? 0) < 1000 ? "badge" : "plaque");
+  if (form === "badge") {
+    await tapMiddle(page, glowing);
+    await expect.poll(async () => (await mapForm(page)).whole).toBe(false);
+    expect(await questionIdOf(page)).toBe(question);
+    await expect(page.locator(`.dm-marker[data-country="${id}"]`)).toBeInViewport();
+  }
+  const scale = await scaleOf(page);
+  await tapMiddle(page, page.locator(`.dm-marker[data-country="${id}"] .dm-pick`));
+  expect(await answeredOrRefused(page, question)).toBe(true);
+  // The picking tap moved nothing: on the desktop the map is still whole.
+  expect(await scaleOf(page)).toBe(scale);
 });
 
 test("an intervention and a realignment are each answered by tapping a glowing country, never a dim one", async ({

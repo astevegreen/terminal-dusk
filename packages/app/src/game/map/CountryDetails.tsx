@@ -66,17 +66,14 @@ function CountryDetailsInner({ facts, place, onClose }: Readonly<DetailsProps>) 
 
   return (
     <div
-      ref={box}
       className="dm-details"
-      role="dialog"
-      aria-label={facts.name}
-      tabIndex={-1}
       data-country={facts.id}
       data-side={place.side}
       data-grow={place.grow}
       style={{ left: facts.x, top: facts.y }}
     >
-      <div className="dm-details-box">
+      {/* The anchor above is a point at the country; the box beside it is the dialog. */}
+      <div ref={box} className="dm-details-box" role="dialog" aria-label={facts.name} tabIndex={-1}>
         <h3 className="dm-details-name">{facts.name}</h3>
         <dl className="dm-details-facts">
           <dt>Region</dt>

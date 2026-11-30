@@ -109,7 +109,11 @@ export function controlMap(
     wrapper.style.transform = transformCss(view);
     wrapper.style.setProperty("--dm-scale", String(view.scale));
   };
-  /** The view has settled: plaques where they fit, badges otherwise. */
+  const isWhole = (): boolean => {
+    const now = screen();
+    return saved.current === null || !hasSize(now) || saved.current.scale <= wholeOn(now).scale + WHOLE_SLACK;
+  };
+  /** The view has settled: plaques where they fit, badges otherwise; and whether it shows the whole map. */
   const settle = (): void => {
     const view = saved.current;
     if (view === null) return;
@@ -119,6 +123,7 @@ export function controlMap(
       screen(),
     );
     wrapper.dataset["form"] = form;
+    wrapper.dataset["whole"] = String(isWhole());
   };
   const showSettled = (view: View): void => {
     show(view);
@@ -217,10 +222,7 @@ export function controlMap(
     scale: () => saved.current?.scale ?? 0,
     view: () => saved.current,
     form: () => form,
-    isWhole: () => {
-      const now = screen();
-      return saved.current === null || !hasSize(now) || saved.current.scale <= wholeOn(now).scale + WHOLE_SLACK;
-    },
+    isWhole,
     plaque,
     resize,
     dispose: () => {
