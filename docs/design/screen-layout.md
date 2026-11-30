@@ -1,13 +1,17 @@
 # Screen layout: the map is the board
 
-Decided by the owner in chat on 2026-10-29. Build tasks: #485 to #490 (L5 to L10), then the era themes (#481, L4).
+Decided by the owner in chat on 2026-10-29 and built as L5 to L10 (#485 to #490), then the era themes (#481, L4).
+Overhauled on 2026-11-29: the owner approved the Phase 2 prototype and added the notes below. The build issues
+for the overhaul are Phase 3.
 The look of the map itself is in `art-direction.md`; this file is about where everything sits on the screen.
 
-The owner showed a screenshot of the original game's digital edition as an example of a screen that works on phones
-and large monitors alike. We take **layout ideas only** from it (the map as the background, slim furniture over
-it, a hand along the bottom). Nothing is copied: no names, art, text, colours or graphics.
+The owner showed the original game's digital edition as an example of a screen that works on phones and large
+monitors alike. We take **layout and polish ideas only** from it. Nothing is copied: no names, art, text, colours
+or graphics. Even when quoting the owner, this file says "the reference game" instead of its name.
 
 ## What the owner decided
+
+### 29 Oct 2026, built in L5 to L10
 
 - **The map is the background of the whole screen**, with everything else built on top of it. Owner: "The base map
   should serve as the background for the whole interface and everything should be built on top of it so it looks
@@ -15,178 +19,215 @@ it, a hand along the bottom). Nothing is copied: no names, art, text, colours or
 - **Phones and large screens use the same layout.** Owner: "I am open to having some differences in our game, but as
   it stands now it is extremely cramped and difficult to follow what's happening geographically."
 - **The hand is a slim strip along the bottom.** Tap a card to lift it, with its play buttons on the lifted card.
-- **Region standings show on the map**, as a small chip under each region's name.
+- **Region standings show on the map**, under each region's name.
 - **Phones stay sideways only.** An upright phone keeps showing "Turn your phone sideways to play."
-- **What just happened shows as a ticker line** at the right end of the top bar (L9 found a row of its own under the
-  bar cost the phone map too much), with the full log in a drawer, and the countries a move touched pulse on the map.
+- **What just happened shows as a ticker line** at the right end of the top bar, with the full log in a drawer, and
+  the countries a move touched pulse on the map. On 29 Nov the owner moved the log button to the bottom bar (note 6).
 
-## The problem today
+### 29 Nov 2026: the screen overhaul
 
-Measured on a phone-sized screen (844x390, the size Decision 6 designs for):
+The owner's brief (28 Nov): make the in-game screen elegant and legible on an 844x390 landscape phone, then the
+menus. Every game mode a player sees uses the six-region map.
 
-| Part                           | Size on screen | Share of the screen                          |
-| ------------------------------ | -------------- | -------------------------------------------- |
-| Page note line and top bar     | 82 px tall     | a fifth of the height, before the map starts |
-| Map area                       | 545x304 px     | about half                                   |
-| The world drawing inside it    | 535x225 px     | **about a third**                            |
-| Side panel (one tab at a time) | 287x304 px     | a third of the width, beside the map         |
-| One country marker             | 25x13 px       | too small to read or tap                     |
+- **Phase 1**, an audit of the screen as built: <https://claude.ai/artifact/4ewieesAxgABcZaUHnEUCA>. Only the owner
+  can open it.
+- **Phase 2**, a clickable prototype at 844x390 and 1280x800: <https://claude.ai/artifact/Lej5WncpyNwWwCHBn9wWtN>.
+  - It uses the real map, cards and countries, and shows every screen state in all three era themes.
+  - The owner approved it on 29 Nov: "I consider this mockup a dramatic improvement over what we had before--
+    although it still has some room for improvement later."
 
-And:
+The owner approved these changes (Decision 6 in `docs/architecture.md` now says the same):
 
-- To pick a country you press a button in the side panel that names it by its ID ("Place in ukraine"), far from
-  where the country is on the map.
-- What the rival just did is in a Log tab you have to open. Nothing on the map shows it.
-- How each side stands in a region is not shown anywhere until the region scores.
+- **Plaques wherever they fit.**
+  - A country shows its full plaque (name, stability, both sides' influence) whenever the plaques on screen don't
+    overlap, zoomed in or not.
+  - Where they would overlap, every country shows a small badge, and tapping one gives its details.
+  - So a large screen shows plaques even on the whole map. A phone shows badges on the whole map, and also inside
+    East and South Asia and the Americas, where the countries sit too close.
+- **Home is on the map.** The menu is a slim panel over the live map, not a separate screen.
+- **The prompt is in the status strip.** "Your move: play a card" reads in the top strip instead of a banner above
+  the hand.
+- **A decision card.** A question with buttons of its own (a yes or no, such as answering a card) shows as a card
+  above the hand.
+- **A region header.** Zoomed in, a slim header names the region and both sides' standing in it. Arrows step to the
+  previous and next region.
+- **The lifted card may cover part of the map** while it is open. In the prototype it is 600x176 on a phone, taller
+  than the third the old layout allowed.
+
+### 29 Nov 2026: the owner's notes for the build
+
+1. **Card art.**
+   - Owner: "Eventually the cards will have pictures on them."
+   - Every card gets an iconic picture, as the reference game's cards do. The art is our own, from the art pipeline
+     in `docs/workflow.md`.
+   - Layouts leave room for the picture now.
+2. **A card shows whole.**
+   - Owner: "If possible, UX elements (like cards) should show their full picture/text without having to scroll."
+   - This holds on a phone too, so the phone's lifted card has to change shape to fit a picture. Phase 3 settles how.
+3. **Two choices look different.**
+   - Owner: "When choices are presented (like in Chip Chokepoint) it would be nice to have some kind of visual
+     disparity between the two options".
+   - The note was cut off after "perhaps by having", so the rest of the idea was asked on 29 Nov.
+4. **Any card, any time.**
+   - Owner: "Clicking on a card at any time (including viewing it in the discard or removed pile) should show the
+     whole card so that players can remember what happened in the game when that card was played."
+   - That means a card in the hand, the Discard, the Removed pile, or named in the log.
+   - Proposed: once a card has been played in this game, its view also shows what happened then: who played it, on
+     which turn, and its log lines.
+5. **Whose turn it is is obvious.**
+   - In the reference game, the player's picture runs down like a clock while their time runs, and the side to move's
+     home country pulses.
+   - A very thin banner at the top middle carries cues such as "waiting for opponent to decide…". This keeps the
+     screen clean and symmetrical.
+   - Proposed for us, not yet approved:
+     - each side's emblem, never a portrait of a real person;
+     - a ring around the emblem that runs down to the deadline in online games;
+     - a pulse in the colour of the side to move;
+     - the thin banner in the middle.
+   - Our map already draws each side's home box: the United States for LIO, and Russia and China for SAE
+     (`map-and-points.md`). Home boxes are not countries for placing or control.
+   - Proposed: the home box of the side to move pulses. Asked on 29 Nov. The countries next to a home box (`homeBox` in
+     `six-region-map.json`; 17 for SAE) would be too many to pulse, and would clash with the pulse of a move.
+6. **The log button moves to the bottom bar**, so the top bar can be centred and symmetrical. LIO is on one side, SAE
+   on the other, and the shared score track and Escalation are in the middle.
 
 ## Principles
 
 1. **The map is the board.** It fills the whole screen, edge to edge. Everything else floats on top of it.
-2. **Furniture is slim and see-through, and gets out of the way.** The picture runs on under the slim bars, but
-   "Whole map" keeps every country clear of them, and anything bigger (a lifted card, a drawer, a panel) closes
-   again (Decision 6).
-3. **Choose on the map.** When a decision asks for a country, the countries you may pick glow and you tap one.
-4. **Show, don't make them read.** The latest move shows in one ticker line and as a pulse on the countries it
-   touched. Standings show on the regions.
+2. **Furniture is slim and see-through, and gets out of the way.**
+   - The picture runs on under the slim bars, but "Whole map" keeps every country clear of them.
+   - Anything bigger (a lifted card, a drawer, a panel) closes again (Decision 6).
+3. **Choose on the map.** When a decision asks for a country, the countries you may pick glow, the others dim, and
+   you tap one.
+4. **Show, don't make them read.** The latest move pulses on the countries it touched. Standings show on the regions.
+   Plaques show wherever they fit.
 5. **One thing open at a time.** A lifted card, the log drawer and the details panel each close when another opens.
 6. **One layout for every screen.** A large screen gets bigger cards, bigger text and room to pin the log open; it
    never gets a different board.
 7. **One layout for every era.** The era themes (#481) restyle the furniture; they never move it.
+8. **Whose turn it is shows at a glance**, without reading. How it shows is proposed in note 5 and settled in
+   Phase 3.
+9. **A card always shows whole**, with its picture and its full text and no scrolling, wherever it is opened
+   (notes 2 and 4).
 
 ## The screen, piece by piece
 
-| Piece           | Where                                 | Phone (844x390)       | What it holds                                                                                   |
-| --------------- | ------------------------------------- | --------------------- | ----------------------------------------------------------------------------------------------- |
-| Map             | the whole screen, behind everything   | 844x390               | the Blue Marble picture, borders, region names, country markers                                 |
-| Top bar         | top edge, see-through                 | about 40 px tall      | menu, your side, turn, era, score track, Escalation, the status line ("Your move: play a card") |
-| Ticker          | right end of the top bar              | 44 px, in the top bar | the newest log line; tap to open the log drawer. No row of its own: the map keeps every pixel   |
-| Standings chips | on the map, under each region's name  | small                 | each side's level in that region (present, ahead, holds every battleground) and its points now  |
-| Map tools       | floating, top-left corner of the map  | 44 px buttons         | Map/List, Whole map                                                                             |
-| Decision banner | just above the hand strip             | one line, about 44 px | the question and any buttons that are not countries or cards                                    |
-| Hand strip      | bottom edge                           | at most 56 px tall    | your cards as chips; the rival's hand size; deck and discard counts; Mute at its right end      |
-| Lifted card     | above the strip, middle of the screen | at most a third       | the card's full text and its play buttons                                                       |
-| Log drawer      | slides in from the right              | about half the width  | the full log, newest first                                                                      |
-| Details panel   | opened from the top bar               | about half the width  | the cards in play, the discard pile, the three Contingency decks, each side's special ability   |
-| Credit          | bottom-right corner, small            |                       | "Blue Marble imagery: NASA Earth Observatory"                                                   |
+As in the approved prototype, with the owner's notes applied. The phone size comes first, then the large screen's
+in brackets.
 
-The map fits itself into the space between the top bar and the hand strip, so "Whole map" shows every country; the
-picture runs on under the see-through bars to the screen's edges. On a short screen (500 px tall or less) the
-Details panel is a little wider, 58% of the width, so each Contingency deck and each special ability takes one line
-and nothing scrolls inside it (#602).
+| Piece           | Where                                       | Phone (large)                      | What it holds                                                                                                         |
+| --------------- | ------------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Map             | the whole screen, behind everything         | 844x390 (1280x800)                 | the Blue Marble picture, borders, region labels, country plaques or badges                                            |
+| Status strip    | top edge, see-through, centred (note 6)     | 44 px tall (52)                    | menu, each side's emblem, turn, era, score track, Escalation; the prompt in a thin banner under its middle (note 5)   |
+| Region labels   | on the map, at "Whole map" only             | small                              | the region's name, each side's level as one to three pips and its points now; "closed" when Escalation shuts it       |
+| Region header   | under the strip, zoomed in only             | 42 px tall (50)                    | arrows to the previous and next region, the region's name, both sides' standing, closed or not                        |
+| Map tools       | floating, top-left corner of the map        | 44 px buttons                      | Whole map, List                                                                                                       |
+| Country plaque  | on the country, wherever plaques fit        | 60x44 (62x36)                      | name, stability, LIO and SAE influence, a battleground mark, the controller's colour along the top                    |
+| Country badge   | on the country, where plaques would overlap | 26x18, 44 px to tap                | net influence: filled when controlled, outlined when only ahead, "=" when tied, a dot when empty; a battleground ring |
+| Country details | beside a tapped country                     | 230 px wide                        | the country in words: region, stability, battleground, both influences, who controls it                               |
+| Hand strip      | bottom edge                                 | 52 px tall (104)                   | every card in the hand, never a sideways scroll; rival's hand size, deck, Discard, Removed, Mute, Log (note 6)        |
+| Lifted card     | above the strip, middle                     | the whole card, no scroll (note 2) | picture, name, points, side, full text; buttons named for what they do                                                |
+| Decision card   | above the strip, middle                     | the whole card                     | the card that asks, the question, and its two answers, which look different (note 3)                                  |
+| Scoring card    | right side, while an era scores             | 300 px wide (380)                  | each region in scoring order: both levels, points and the net; Next region, Skip to the end                           |
+| Panels          | middle of the screen                        | 520 px wide                        | opening picks revealed, an era's scoring total, game over                                                             |
+| Log drawer      | slides in from the right                    | half the width (pinned: a quarter) | the full log, newest first                                                                                            |
+| Details drawer  | slides in from the left                     | half the width                     | this game, records, the three Contingency decks, both abilities, how to read the map                                  |
+| Replay controls | in place of the hand                        | the strip                          | first, back, play or pause, forward, last; "Move 3 of 6"                                                              |
+| Tutorial coach  | beside the piece it explains                | 300 px wide                        | a ring around the piece, the step's text, Skip and Next                                                               |
+| Home menu       | a slim panel on the live map                |                                    | Continue game, New game vs AI, Play online, Watch, Tutorial, Replays, Settings; AI difficulty                         |
+| Credit          | bottom-right corner, small                  |                                    | "Blue Marble imagery: NASA Earth Observatory"                                                                         |
+
+Card buttons say what they do: "Play the event" and "Spend 3 points" (or "Spend 3 points (SAE's event happens)" for a
+rival card), then "Place influence", "Intervene", "Realign", "Tech race" and "Back". When a rival card is played for
+points, "Event first" and "Points first" choose when its event happens. Icons are drawn as SVG, and numbers use
+tabular figures so they don't jump as they change. Motion comes from events only (Decision 6).
 
 ### A phone, your turn, nothing open
 
 ```
 +------------------------------------------------------------------------------------+
-| = LIO  Turn 3/10  Era 1 | LIO +2 | Esc 4 | Your move |  > SAE placed 2 in Germany  |  top bar, ticker
-|                                                                                    |
-|                                                                                    |
-|  [Whole map]                  EUROPE                                               |
-|  [List]                    [LIO ahead 5 | SAE present 1]           ASIA            |
-|                          (Pol)(Ger)(Fin)                       [LIO - | SAE - ]    |
-|   AMERICAS                    (Serbia)                    (Ind)                    |
-|   [ - | - ]           MIDDLE EAST                                  (Taiwan)        |
-|                       [ - | SAE present 1]                                         |
+| =  [LIO]  Turn 3/10 · Era 1   SAE [=====|===+=] LIO +2   Esc [##-----] 2   [SAE]   |  status strip
+|                          Your move: play a card                                    |  thin banner
+|  [Whole map]                                                                       |
+|  [List]               EUROPE                                                       |
+|                       LIO ** 7 | SAE * 3                 EAST AND SOUTH ASIA       |
+|   AMERICAS        (Pol)(Ger)(Fin)                         LIO * 3 | SAE * 3        |
+|   LIO * 2 | SAE * 2    (Serbia)                         (Ind)   (Taiwan)           |
 |                 the Blue Marble picture fills the screen, edge to edge             |
 |                                                                                    |
-| [3 Card][2 Card][4 Card][1 Card][3 Card][2 Card][4 Card]    Rival 7   Deck 23     |  hand strip
+| [3 Card][3 Card][4 Card][1 Card][3 Card][2 Card][4 Card]  SAE 7  Deck 40  [Log]    |  hand strip
 +------------------------------------------------------------------------------------+
 ```
 
-### Tap a card: it lifts, with its buttons
+### Tap a card: it lifts, whole, with its buttons
 
 ```
-| ...                                                                                |
-|                        +--------------------------------+                          |
-|                        | 3   Card name                  |                          |
-|                        |     The card's text, in full.  |                          |
-|                        | [ Event ]  [ Points ]          |                          |
-|                        +--------------------------------+                          |
-| [3 Card][2 Card][ ^^^^ ][1 Card][3 Card][2 Card][4 Card]    Rival 7   Deck 23     |
+|            +-----------------------------------------------------------+           |
+|            | +-------------+  3  Card name                    LIO card |           |
+|            | |   picture   |     The card's full text, never cut off.  |           |
+|            | |             |                                           |           |
+|            | +-------------+  [ Play the event ]  [ Spend 3 points ]   |           |
+|            +-----------------------------------------------------------+           |
+| [3 Card][ ^^^^ ][4 Card][1 Card][3 Card][2 Card][4 Card][2 Card]  SAE 7  Deck 40   |
 +------------------------------------------------------------------------------------+
 ```
 
-### Choose a country: the choices glow on the map
-
-```
-|                              EUROPE                                                |
-|                          ((Pol))((Ger)) (Fin)      <- glowing: you may pick these |
-|                              (Serbia)              <- dim: you may not            |
-| LIO: place 1 influence (3 points left) - tap a glowing country                    |  decision banner
-| [3 Card][2 Card][4 Card][1 Card][3 Card][2 Card]            Rival 7   Deck 23     |
-+------------------------------------------------------------------------------------+
-```
-
-### A large screen (1200 px wide and up; drawn here at 1280x800)
-
-The same pieces with more room: the hand strip shows bigger cards with their names in full, text is larger, and the
-log drawer can be pinned open on the right without covering the middle of the map. (As built in L10: Pin is a button
-in the log drawer, shown only on a large screen; pinned, the log takes about a quarter of the width and the map fits
-itself beside it. The ticker stays at the right end of the top bar, as on a phone; the sketch below still draws it
-under the bar.)
-
-```
-+--------------------------------------------------------------------------------------------+
-| =  LIO  Turn 3/10  Era 1 |  Score [=======|====      ] LIO +2  |  Escalation 4  | Your move  |
-| > SAE placed 2 in Germany                                                                  |
-|                                                                        +-----------------+ |
-|                                                                        | Log (pinned)    | |
-|            the map, much bigger, every marker readable                 | SAE placed 2 in | |
-|                                                                        | Germany         | |
-|                                                                        | ...             | |
-|                                                                        +-----------------+ |
-| +--------+ +--------+ +--------+ +--------+ +--------+ +--------+            Rival 7       |
-| | 3 Card | | 2 Card | | 4 Card | | 1 Card | | 3 Card | | 2 Card |            Deck 23       |
-| +--------+ +--------+ +--------+ +--------+ +--------+ +--------+                          |
-+--------------------------------------------------------------------------------------------+
-```
+On a large screen the same pieces get more room. The hand shows bigger cards with their names in full, the text is
+larger, and the log can be pinned open on the right, where it takes a quarter of the width and the map fits beside
+it.
 
 ## A turn, start to finish
 
-1. The rival moves. The ticker says "SAE placed 2 in Germany", Germany's marker pulses, and Europe's standings chip
-   changes.
-2. Your turn. The status line says "Your move: play a card" and the hand strip lights up.
-3. You tap a card. It lifts, showing its text and the buttons Event and Points.
-4. You tap Points, then Place influence. The banner asks "LIO: place 1 influence (3 points left)". The countries you
-   may place in glow on the map.
-5. You tap Poland, then Germany twice. Each tap answers one decision; the marker's numbers and the chip update as you
-   go. On a phone, a tap on a small country first zooms into its region so every target is at least 44 px (#487
-   settles exactly how).
-6. The banner goes away, the ticker shows your last move, and the rival's turn begins.
+1. **The rival moves.**
+   - The banner says "SAE is playing…", and the map moves to the region where it plays.
+   - The countries it touched pulse, the newest move shows, and the map returns to the whole view.
+2. **Your turn.** The banner says "Your move: play a card", the cue for your side lights up (proposed in note 5), and the hand
+   strip comes alive.
+3. **You tap a card.** It lifts, whole, with "Play the event" and "Spend 3 points".
+4. **You choose an action.** "Spend 3 points" offers Place influence, Intervene, Realign or the Tech race. For a rival
+   card you first choose whether its event happens before or after.
+5. **You place influence.**
+   - The banner asks "LIO: place 1 influence (3 points left) — tap a glowing country".
+   - The countries you may place in glow, and the rest dim. Each tap places one.
+   - On a phone at "Whole map", tapping a small country first zooms into its region, so every target is at least
+     44 px.
+6. **The turn passes.** The card goes to the Discard, the newest move shows, and the rival's turn begins.
 
 ## What stays the same
 
-- The rules, the frames and the decisions. All of this is presentation: nothing goes in the engine, the scenario or
-  the game state.
-- Decision 6: designed for 844x390 landscape first; one prompt component per decision kind; animation from events,
-  never from comparing states; pan and zoom move one wrapper with CSS transforms outside React renders; the List view
-  stays as an alternative to the map. The hand strip is Decision 6's bottom sheet in its folded form: it never
-  covers a country at "Whole map", and the lifted card drops back when you tap elsewhere.
-- Tap targets of at least 44 px, keyboard play, and screen-reader names for every piece.
-- vs AI, online play, watching, Test mode and the replay all use the same screen.
-- In a game against the AI, the player picks the AI's difficulty before the game starts. A new player's default
-  is **Medium**, and the chosen difficulty shows in the Details panel and in the game's replay (owner, 21 Nov
-  2026, #508).
-- LIO blue and SAE red, in every era.
+- **Rules and game state.** The rules, the frames and the decisions don't change. All of this is presentation: nothing
+  goes in the engine, the scenario or the game state.
+- **Decision 6.**
+  - Designed for 844x390 landscape first.
+  - One prompt component per decision kind.
+  - Animation from events, never from comparing states.
+  - Pan and zoom move one wrapper with CSS transforms, outside React renders.
+  - The List view stays as an alternative to the map.
+  - The hand strip is Decision 6's bottom sheet in its folded form: it never covers a country at "Whole map", and a
+    lifted card drops back when you tap elsewhere.
+- **Access.** Tap targets of at least 44 px, keyboard play, and screen-reader names for every piece.
+- **Every mode uses this screen.** That includes vs AI, online play, watching, Test mode, the replay and the tutorial,
+  and the home menu sits on the map.
+- **AI difficulty.** In a game against the AI, the player picks the AI's difficulty before the game starts.
+  - A new player's default is **Medium**.
+  - The chosen difficulty shows in the Details panel and in the game's replay (owner, 21 Nov 2026, #508).
+- **Colours.** LIO is blue and SAE is red, in every era.
 
-## Build order
+## Open for Phase 3
 
-| Step | Issue | What it does                                                                                    | Needs       |
-| ---- | ----- | ----------------------------------------------------------------------------------------------- | ----------- |
-| L5   | #485  | The map fills the screen; a see-through top bar; today's tabs move into a sheet that folds down | #479 merged |
-| L6   | #486  | The hand strip along the bottom, and the lifted card with its play buttons                      | L5          |
-| L7   | #487  | Choose countries by tapping them on the map; country names, never IDs                           | L5          |
-| L8   | #488  | Region standings chips on the map                                                               | L5          |
-| L9   | #489  | The ticker, the log drawer, and touched countries pulse                                         | L5          |
-| L10  | #490  | The details panel, the sheet removed, and large screens                                         | L5 to L9    |
-| L4   | #481  | Era themes, styling all of the furniture above                                                  | L5 to L10   |
+The Phase 3 issues settle these, after the owner's yes on this file:
 
-L5 comes first because every other step builds on its frame. L6 to L9 each touch a different piece and can be built
-one after another in any order. The era themes come last so they style the new furniture rather than the old.
+- **The phone's card shape** with a picture and the full text, and no scrolling (note 2).
+- **The two answers on a decision card** (note 3): the owner's full idea was asked on 29 Nov.
+- **How the side to move shows** (note 5): the emblem, the ring and the thin banner are proposed. What pulses was
+  asked on 29 Nov; the proposal is the side's home box on the map.
+- **Where the newest move goes** once the log button leaves the top bar (note 6). Proposed: the thin banner shows it
+  between prompts.
+- **A card's story in this game** (note 4): who played it, when, and its log lines.
+- **The map in every mode**, against the AI and online.
 
 ## Later, not in these steps
 
 - **Staged answers with undo.** Decision 6 lets a player place all their influence with free undo and confirm once.
   Today each placement is its own decision. Building that changes how answers are sent, so it needs the `architect`
   agent first, and its own task.
-- **Card art** on the lifted card and in the strip, from the art pipeline in `docs/workflow.md`.

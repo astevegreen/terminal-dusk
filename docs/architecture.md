@@ -320,11 +320,12 @@ The React app draws whatever the current frame says and sends answers back; it c
 - **Staged answers**: the player builds a compound answer locally, for example placing four influence with free undo, then confirms once. Live cost previews use pure helper functions the engine exports for public data. The server re-checks everything.
 - **Type-checked maps**: `decisionPrompts: Record<DecisionKind, PromptComponent>`, `eventPresentation: Record<EventKind, { log; animate? }>` and `eventSounds: Record<EventKind, SoundId | null>`. An event's sound comes from `eventSounds` (`packages/app/src/audio/cues.ts`); null means silent.
 - **Animation and sound come from events**, never from comparing two states.
-- **The map, designed for phones first** (844×390 landscape, then scaled up):
-  - Zoomed out, each country is a badge showing net influence in its controller's colour.
-  - Zoomed into a region, countries expand into full boxes with stability, both influence numbers and large tap targets.
+- **The map, designed for phones first** (844×390 landscape, then scaled up). Every game mode draws the six-region map, and the home menu is a slim panel on it. The screen itself is described in `docs/design/screen-layout.md`.
+  - Each country shows as a full plaque (stability, both influence numbers) wherever the plaques fit on screen without overlapping, zoomed in or not. Where they would overlap, every country shows as a badge of net influence in its controller's colour, with a tap target of at least 44 px. Changed by the owner on 29 Nov 2026; before, the rule was badges when zoomed out and boxes only when zoomed in.
   - A country list view is an alternative to tapping the map.
-  - The hand sits in a bottom sheet that never permanently covers the map.
+  - The prompt for the current decision reads in the status strip at the top. A decision that needs buttons of its own, such as a yes or no, shows as a decision card (owner, 29 Nov 2026).
+  - Zoomed into a region, a slim header names it and both sides' standing there, with arrows to the previous and next region (owner, 29 Nov 2026).
+  - The hand sits in a bottom sheet that never permanently covers the map. A lifted card shows the whole card and covers part of the map only while it is open.
   - Pan and zoom move one wrapper with CSS transforms, updated outside React's render cycle. A country re-renders only when its own data changes.
 - **Native feel**: no text selection, no browser context menu, safe-area padding, and audio unlocked on the first tap (iOS requires a tap before sound plays).
 
