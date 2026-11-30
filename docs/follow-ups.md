@@ -94,6 +94,10 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   but none of those screens exists, so the menu (`packages/app/src/home/HomeScreen.tsx`, #769) holds today's
   entries. Each is a new screen and needs its own task. [29 Nov 2026, reviewer on the Phase 3 issues]
 
+- The region header (`packages/app/src/game/map/RegionHeader.tsx`, `regionHeader.css`) changes the region it shows by
+  flipping which words are visible, which a screen reader may not announce although the box is `aria-live`: have
+  `showInHeader` also write the shown words into a visually hidden live line, and try it with a screen reader.
+  [30 Nov 2026, agy on #797]
 - `MapControl.focus` (`packages/app/src/game/map/mapControl.ts:211`), `focusTransform`
   (`packages/app/src/game/map/fitTransform.ts:92`) and `PICK_SCALE` (`packages/app/src/game/map/layout.ts:51`) are
   now used only by their tests: since #772 a tap target is 44 px at every zoom, so nothing zooms a country up to be

@@ -65,8 +65,10 @@ describe("the header names a region, both sides' standing in words, and whether 
     expect(renderToString(header(pubWith([], 2)))).not.toContain("closed");
   });
 
-  it("names the region alone, and closed, on a map without scoring", () => {
+  it("names the region alone on a map without scoring, with closed once Escalation closes it", () => {
     expect(wordsOf(fixturePub, "west")).toEqual({ name: "Western Shore", standing: "" });
+    const shut: PublicState = { ...fixturePub, map: { ...fixturePub.map!, closingOrder: ["west"] }, escalation: 3 };
+    expect(wordsOf(shut, "west")).toEqual({ name: "Western Shore", standing: "closed" });
   });
 });
 
