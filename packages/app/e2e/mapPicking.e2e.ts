@@ -17,7 +17,8 @@ import {
 } from "./answer.ts";
 import { startSixRegionGame } from "./start.ts";
 
-const banner = (page: Page): Locator => page.getByTestId("decision");
+/** The thin banner, where the question and its hint read (#770); its answers stay in the decision's region. */
+const banner = (page: Page): Locator => page.getByTestId("prompt");
 const bannerText = async (page: Page): Promise<string> => (await banner(page).textContent()) ?? "";
 const MENU = /: spend all \d+ points? on one action/;
 const PLACING = /: place 1 influence \(\d+ points? left\)/;

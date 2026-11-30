@@ -138,17 +138,18 @@ test("six standings chips sit under the region names, over no marker, whole map 
 test("a chip changes after influence is placed", async ({ page }) => {
   const map = await startSixRegionGame(page);
   const decision = page.getByTestId("decision");
+  const prompt = page.getByTestId("prompt");
   const before = await chipTexts(map);
   expect(before).toHaveLength(6);
   // Play LIO's choices, placing influence in the same country while it can, until some chip reads differently. A
   // placing's countries glow on the map (L7, #487); a card decision's choices are on the card lifted from the hand
-  // strip (L6, #486); every other choice is a button in the decision banner. Each tap waits until its answer is
+  // strip (L6, #486); every other choice is a button above the hand. Each tap waits until its answer is
   // taken, as the tap returns before the redraw.
   let target: string | undefined;
   for (let step = 0; step < 80; step++) {
     if ((await chipTexts(map)).join() !== before.join()) break;
     await expect(yourDecision(page)).toBeVisible();
-    if (/: place 1 influence/.test((await decision.textContent()) ?? "")) {
+    if (/: place 1 influence/.test((await prompt.textContent()) ?? "")) {
       const glowing = await countryButtons(page)
         .locator("xpath=..")
         .evaluateAll((all) => all.map((li) => (li as HTMLElement).dataset["country"]!));

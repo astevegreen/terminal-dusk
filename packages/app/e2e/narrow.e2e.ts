@@ -3,6 +3,7 @@
 // short "turn your phone sideways" hint, instead of #412's one column.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
+import { questionOf } from "./answer.ts";
 
 const box = (locator: Locator): Promise<DOMRect> => locator.evaluate((el) => el.getBoundingClientRect().toJSON());
 
@@ -10,7 +11,7 @@ async function startVsAi(page: Page): Promise<void> {
   await page.goto("/");
   await page.getByRole("button", { name: "Play against the AI" }).click();
   await page.getByRole("button", { name: "Play as LIO" }).click();
-  await expect(page.getByTestId("decision")).toBeVisible();
+  await expect(questionOf(page)).toBeVisible();
   await expect(page.getByTestId("map-area")).toContainText("No map in this game");
 }
 
@@ -37,7 +38,8 @@ test.describe("on a phone held upright", () => {
 
   /**
    * The same sideways layout under a short turn-your-phone hint (L1, #464): no page scroll either way, the hint
-   * above the status bar, the status bar, map and decision on screen, and the bottom edge along the bottom of the
+   * above the status bar, the strip's parts side by side in full, the map and the question on screen (#770), and the
+   * bottom edge along the bottom of the
    * map, which fills the screen behind it (L5, #485): the hand strip from its left side to its right (L6, #486; the
    * sheet's tab row left it in L10, #490). With no map, the map's one line sits above the strip instead.
    */
@@ -51,7 +53,18 @@ test.describe("on a phone held upright", () => {
     const hint = page.getByText("Turn your phone sideways to play.");
     await expect(hint).toBeVisible();
     expect((await box(hint)).bottom).toBeLessThanOrEqual((await box(page.getByTestId("status-bar"))).top);
-    for (const id of ["status-bar", "map-area", "decision"]) await expect(page.getByTestId(id)).toBeInViewport();
+    for (const id of ["status-bar", "map-area", "prompt"]) await expect(page.getByTestId(id)).toBeInViewport();
+    // The strip's parts all show in full, left to right, none over another.
+    let right = 0;
+    const strip = [".game-menu-button", '.side-chip[data-side="lio"]', ".game-status", ".track-score"];
+    for (const selector of [...strip, ".track-escalation", '.side-chip[data-side="sae"]']) {
+      const part = page.locator(`.game-top ${selector}`);
+      if ((await part.count()) === 0) continue;
+      await expect(part, selector).toBeInViewport({ ratio: 1 });
+      const b = await box(part);
+      expect(b.left, selector).toBeGreaterThanOrEqual(right - 0.5);
+      right = b.right;
+    }
     const map = await box(page.getByTestId("map-area"));
     const hand = await box(page.getByTestId("hand"));
     if (hasMap) {
@@ -64,7 +77,7 @@ test.describe("on a phone held upright", () => {
   test("test mode: the hint above the same layout, and the map keeps room for itself", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("button", { name: "Test mode" }).click();
-    await expect(page.getByTestId("decision")).toBeVisible();
+    await expect(questionOf(page)).toBeVisible();
     await checkUpright(page, true);
     await expectHandUnscrolled(page);
     expect((await box(page.getByTestId("map-area"))).height).toBeGreaterThanOrEqual(150);

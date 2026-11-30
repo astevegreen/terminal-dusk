@@ -1,20 +1,26 @@
-// The ticker, the log drawer and the pulse (L9, #489), run at both configured sizes (844x390 and 1280x800) in the
-// six-region game against the AI. After the AI moves, the ticker, at the top bar's right end (Decision (architect)
-// on #489: no row of its own, so the map keeps every pixel), shows its newest log line and the
-// countries its move touched pulse, or, with reduced motion, keep a steady outline. The ticker opens the full log
-// in a drawer on the right, which closes on a tap outside, on Close and on Escape, by touch and by keyboard.
-// Screenshots of the ticker with a pulse and of the open drawer are saved in the test's output folder and attached.
+// The newest log line (the ticker), the log drawer and the pulse (L9, #489; #770), run at both configured sizes
+// (844x390 and 1280x800). After the AI moves in the six-region game, the thin banner under the status strip shows its
+// newest log line and the countries its move touched pulse, or, with reduced motion, keep a steady outline; a new
+// prompt takes the line's place. The line opens the full log in a drawer on the right, which closes on a tap outside,
+// on Close and on Escape, by touch and by keyboard: checked on the strip test page, whose line stays while its clock
+// is stopped. Screenshots of the line with a pulse and of the open drawer are saved in the test's output folder.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page, TestInfo } from "@playwright/test";
-import { answerOnce, yourDecision } from "./answer.ts";
+import { answerOnce, questionOf, yourDecision } from "./answer.ts";
 import { startSixRegionGame } from "./start.ts";
+import { change, FIRST, openStripPage } from "./stripPage.ts";
 import { expectTapTargets } from "./measure.ts";
 
 const box = (locator: Locator): Promise<DOMRect> => locator.evaluate((el) => el.getBoundingClientRect().toJSON());
 const tickerOf = (page: Page): Locator => page.getByTestId("ticker");
 const drawerOf = (page: Page): Locator => page.getByRole("dialog", { name: "Game log", includeHidden: true });
-const newestLogLine = (page: Page): Promise<string | null> =>
-  page.getByTestId("log").locator("li").first().textContent();
+
+/** The test page showing one log line in its banner. */
+async function showLine(page: Page): Promise<void> {
+  await openStripPage(page);
+  await change(page, { log: [FIRST] });
+  await expect(tickerOf(page)).toBeVisible();
+}
 
 async function shoot(page: Page, testInfo: TestInfo, name: string): Promise<void> {
   const viewport = page.viewportSize()!;
@@ -96,8 +102,9 @@ test("after the AI moves, the ticker shows its log line and the countries it tou
     expect(seen.log).not.toContain(` in ${marker.id}:`);
     expect(seen.log).not.toContain(` in ${marker.id} for`);
   }
-  // And now, on LIO's turn, the ticker still shows the log's newest line.
-  await expect(tickerOf(page).locator(".game-ticker-line")).toHaveText((await newestLogLine(page))!);
+  // And now, on LIO's turn, the question has taken the line's place in the banner.
+  await expect(questionOf(page)).toBeVisible();
+  await expect(tickerOf(page)).toHaveCount(0);
   await shoot(page, testInfo, "ticker-pulse");
 });
 
@@ -113,34 +120,25 @@ test.describe("with reduced motion", () => {
   });
 });
 
-test("the ticker sits at the top bar's right end, see-through and a tap target tall, and opens the drawer on the right", async ({
+test("the newest line sits in the banner under the strip, see-through and a tap target tall, and opens the drawer on the right", async ({
   page,
 }, testInfo) => {
-  await startSixRegionGame(page);
+  await showLine(page);
   const viewport = page.viewportSize()!;
   const ticker = tickerOf(page);
   const top = await box(page.locator(".game-top"));
   const tickerBox = await box(ticker);
-  // Inside the top bar, which stays slim (at most 12% of the height), so the map loses nothing to it.
-  await expect(page.locator(".game-top").getByTestId("ticker")).toBeVisible();
+  // In the thin banner, under the strip, which stays slim (at most 12% of the height), so the map loses one slim
+  // line to it. The button is a tap target tall, reaching up from the line.
+  await expect(page.getByTestId("prompt").getByTestId("ticker")).toBeVisible();
   expect(top.height).toBeLessThanOrEqual(viewport.height * 0.12);
-  expect(tickerBox.top).toBeGreaterThanOrEqual(top.top);
-  expect(tickerBox.bottom).toBeLessThanOrEqual(top.bottom);
-  expect(tickerBox.right).toBeGreaterThanOrEqual(viewport.width - 8);
+  const face = await box(ticker.locator(".game-ticker-face"));
+  expect(face.top).toBeGreaterThanOrEqual(top.bottom - 0.5);
+  expect(face.height).toBeLessThanOrEqual(viewport.height * 0.08);
+  expect(Math.abs((face.left + face.right) / 2 - viewport.width / 2)).toBeLessThanOrEqual(2);
   expect(tickerBox.height).toBeGreaterThanOrEqual(44);
   expect(tickerBox.width).toBeGreaterThanOrEqual(160);
-  // The status line's own state text stays in full beside it.
-  await expect(page.getByTestId("status-bar").getByRole("status")).toBeInViewport({ ratio: 1 });
-  const statusShown = await page
-    .getByTestId("status-bar")
-    .getByRole("status")
-    .evaluate((el) => {
-      const s = el.getBoundingClientRect();
-      const bar = el.closest(".game-top-main")!.getBoundingClientRect();
-      return s.right <= bar.right + 0.5 && el.scrollWidth <= el.clientWidth;
-    });
-  expect(statusShown).toBe(true);
-  const alpha = await ticker.evaluate((el) => {
+  const alpha = await ticker.locator(".game-ticker-face").evaluate((el) => {
     const parts = /rgba?\(([^)]+)\)/.exec(getComputedStyle(el).backgroundColor)?.[1]?.split(/[\s,/]+/) ?? [];
     return parts.length === 4 ? Number(parts[3]) : 1;
   });
@@ -153,14 +151,14 @@ test("the ticker sits at the top bar's right end, see-through and a tap target t
   await expect(drawer).toBeVisible();
   await expect(ticker).toHaveAttribute("aria-expanded", "true");
   await expect(drawer.getByRole("log", { name: "Log" })).toBeVisible();
-  // About half the width, on the right, under the ticker: the left half of the map stays in sight. It slides in,
+  // About half the width, on the right, under the line: the left half of the map stays in sight. It slides in,
   // so it is measured once it has arrived, and the game has not moved sideways to show it.
   await expect.poll(async () => Math.round((await box(drawer)).right)).toBe(viewport.width);
   const drawerBox = await box(drawer);
   expect((await box(page.locator(".game"))).left).toBe(0);
   expect(await page.locator(".game").evaluate((el) => el.scrollLeft)).toBe(0);
   expect(drawerBox.left).toBeGreaterThanOrEqual(viewport.width * 0.4);
-  expect(drawerBox.top).toBeGreaterThanOrEqual(tickerBox.bottom - 1);
+  expect(drawerBox.top).toBeGreaterThanOrEqual(face.bottom - 1);
   await expectTapTargets(page);
   await shoot(page, testInfo, "drawer");
 });
@@ -169,7 +167,7 @@ test.describe("by touch", () => {
   test.use({ hasTouch: true });
 
   test("the drawer opens from the ticker and closes on a tap outside it or on Close", async ({ page }) => {
-    await startSixRegionGame(page);
+    await showLine(page);
     const ticker = tickerOf(page);
     const drawer = drawerOf(page);
 
@@ -178,8 +176,9 @@ test.describe("by touch", () => {
     // A tap inside the drawer keeps it open.
     await drawer.getByRole("log").tap();
     await expect(drawer).toBeVisible();
-    // A tap outside, here on the top bar's status, closes it.
-    await page.getByTestId("status-bar").tap();
+    // A tap outside, here on SAE's side at the strip's right end, closes it. (The strip's middle lies under the
+    // line's own tap target.)
+    await page.locator('.side-chip[data-side="sae"]').tap();
     await expect(drawer).toBeHidden();
     await expect(ticker).toHaveAttribute("aria-expanded", "false");
 
@@ -199,7 +198,7 @@ test.describe("by touch", () => {
 test("by keyboard, the drawer opens from the ticker, takes the keyboard, and Escape closes it back to the ticker", async ({
   page,
 }) => {
-  await startSixRegionGame(page);
+  await showLine(page);
   const ticker = tickerOf(page);
   const drawer = drawerOf(page);
 

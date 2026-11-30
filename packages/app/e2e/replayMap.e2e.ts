@@ -1,11 +1,13 @@
 // The replay viewer on the map-first game screen (#493; docs/design/screen-layout.md), run at both configured sizes
 // (844x390 and 1280x800). A finished six-region game against the AI is watched back: the drawn map fills the
-// screen, the replay controls sit in the slim top bar, both hands are in the Details panel, and stepping forward
-// changes the influence on the map and lights the countries that step touched. Screenshots are attached.
+// screen, the replay controls sit at the bottom edge, where a replay has no hand (#770), Close and the seed check
+// are in the strip's menu, both hands are in the Details panel, and stepping forward changes the influence on the
+// map and lights the countries that step touched. Screenshots are attached.
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { box, expectNoPageScroll, expectTapTargets, shoot } from "./measure.ts";
 import { playToGameOver } from "./finishGame.ts";
+import { menuBody, menuClick, openDetails, openMenu } from "./menu.ts";
 import { fixRandom } from "./start.ts";
 
 /** Every country marker's text (its name and influence), so two steps' maps can be compared. */
@@ -15,13 +17,13 @@ const markers = (page: Page): Promise<string[]> =>
     .locator(".dm-marker")
     .evaluateAll((all) => all.map((el) => el.textContent ?? ""));
 
-test("replay: the map fills the screen, the controls sit in the top bar, and a step lights what it touched", async ({
+test("replay: the map fills the screen, the controls sit at the bottom edge, and a step lights what it touched", async ({
   page,
 }, testInfo) => {
   test.setTimeout(180_000);
   await fixRandom(page, 1);
   await playToGameOver(page, "six-region");
-  await page.getByRole("button", { name: "Watch replay" }).click();
+  await menuClick(page, "Watch replay");
   const step = page.getByText(/^Step \d+ of \d+$/);
   await expect(step).toHaveText(/^Step 1 of \d+$/);
   const total = Number(/of (\d+)$/.exec(await step.innerText())![1]);
@@ -37,11 +39,15 @@ test("replay: the map fills the screen, the controls sit in the top bar, and a s
   expect(mapBox.height).toBeCloseTo(viewport.height, 0);
   await expectNoPageScroll(page);
 
-  // The controls are one landmark, in the top bar, which takes at most 12% of the height; the bottom edge (the
-  // decision banner and the strip's counts) at most 15%.
+  // The controls are one landmark, at the bottom edge beside the strip's counts, which takes at most 15% of the
+  // height; the status strip at most 12%.
   const topBar = page.locator(".game-top");
   await expect(page.getByRole("navigation", { name: "Replay controls" })).toHaveCount(1);
-  await expect(topBar.getByRole("navigation", { name: "Replay controls" })).toBeVisible();
+  await expect(page.locator(".game-bottom").getByRole("navigation", { name: "Replay controls" })).toBeVisible();
+  // All five are on the screen in full, none scrolled out of the bottom edge.
+  for (const name of ["First", "Back", "Next", "Last"])
+    await expect(page.getByRole("button", { name, exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(step).toBeInViewport({ ratio: 1 });
   await expect(topBar.getByTestId("status-bar")).toBeVisible();
   expect((await box(topBar)).height).toBeLessThanOrEqual(viewport.height * 0.12);
   const bottom = await box(page.locator(".game-bottom"));
@@ -63,7 +69,7 @@ test("replay: the map fills the screen, the controls sit in the top bar, and a s
   await shoot(page, testInfo, "replay", "touched");
 
   // Both hands are in the Details panel, which a tap on Details opens.
-  await topBar.getByRole("button", { name: "Details" }).click();
+  await openDetails(page);
   const details = page.getByRole("dialog", { name: "Game details" });
   await expect(details.getByText("LIO hand")).toBeVisible();
   await expect(details.getByText("SAE hand")).toBeVisible();
@@ -72,15 +78,16 @@ test("replay: the map fills the screen, the controls sit in the top bar, and a s
   await shoot(page, testInfo, "replay", "details-open");
   await details.getByRole("button", { name: "Close", exact: true }).click();
 
-  // The last step: the seed check in the top bar, the page still unscrolled.
+  // The last step: the seed check in the menu, the page still unscrolled.
   await page.getByRole("button", { name: "Last", exact: true }).click();
-  await expect(topBar.getByText(/^Seed checked: \S+/)).toBeVisible();
+  await openMenu(page);
+  await expect(menuBody(page).getByText(/^Seed checked: \S+/)).toBeVisible();
   await expectNoPageScroll(page);
   expect((await box(topBar)).height).toBeLessThanOrEqual(viewport.height * 0.12);
   await shoot(page, testInfo, "replay", "last-step");
 
-  // The bar may cut the result short on a phone; the Details panel holds it and the seed check in full.
-  await topBar.getByRole("button", { name: "Details" }).click();
+  // The Details panel holds the result and the seed check in full.
+  await openDetails(page);
   await expect(details.getByText(/^Game over: .+, .+$/)).toBeVisible();
   await expect(details.getByText(/^Seed checked: \S+$/)).toBeVisible();
   await expectNoPageScroll(page);

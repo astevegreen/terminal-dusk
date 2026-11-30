@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { playToGameOver } from "./finishGame.ts";
 import { expectTapTargets } from "./measure.ts";
+import { menuBody, menuClick, openDetails, openMenu } from "./menu.ts";
 
 test("vs AI replay: a full first-deck game steps from the first step to the last and ends as the game did", async ({
   page,
@@ -9,7 +10,7 @@ test("vs AI replay: a full first-deck game steps from the first step to the last
   const endLine = await playToGameOver(page);
   expect(endLine).toMatch(/^Game over: .+, .+$/);
 
-  await page.getByRole("button", { name: "Watch replay" }).click();
+  await menuClick(page, "Watch replay");
   const status = page.getByTestId("status-bar");
   const step = page.getByText(/^Step \d+ of \d+$/);
   const next = page.getByRole("button", { name: "Next", exact: true });
@@ -20,7 +21,7 @@ test("vs AI replay: a full first-deck game steps from the first step to the last
   expect(total).toBeGreaterThan(1);
   await expect(page.getByRole("button", { name: "Back", exact: true })).toBeDisabled();
   // Both hands are in the Details panel (#493).
-  await page.getByRole("button", { name: "Details" }).click();
+  await openDetails(page);
   await expect(page.getByText("LIO hand")).toBeVisible();
   await expect(page.getByText("SAE hand")).toBeVisible();
   await page.getByRole("dialog", { name: "Game details" }).getByRole("button", { name: "Close", exact: true }).click();
@@ -39,8 +40,9 @@ test("vs AI replay: a full first-deck game steps from the first step to the last
 
   // The last step: the same result line as the end screen, and a seed check with a value.
   await expect(status.getByText(/^Game over: /)).toHaveText(endLine, { useInnerText: true });
-  // The seed check is a line of the replay's own in the top bar (#493).
-  await expect(page.locator(".game-top").getByText(/^Seed checked: \S+/)).toBeVisible();
+  // The seed check is a line of the replay's own in the strip's menu (#493, #770).
+  await openMenu(page);
+  await expect(menuBody(page).getByText(/^Seed checked: \S+/)).toBeVisible();
   await expect(status.getByText("Game active")).toHaveCount(0);
 
   // Phone and desktop: nothing scrolls sideways and every visible button is tall enough to tap.
@@ -54,7 +56,8 @@ test("vs AI replay: a full first-deck game steps from the first step to the last
   await expect(step).toHaveText(`Step ${total} of ${total}`);
 
   // Close returns to the end screen, unchanged.
-  await page.getByRole("button", { name: "Close", exact: true }).click();
+  await menuClick(page, "Close");
   await expect(page.getByTestId("status-bar").getByText(/^Game over: /)).toHaveText(endLine, { useInnerText: true });
-  await expect(page.getByRole("button", { name: "New game" })).toBeVisible();
+  await openMenu(page);
+  await expect(menuBody(page).getByRole("button", { name: "New game" })).toBeVisible();
 });

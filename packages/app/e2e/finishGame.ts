@@ -2,7 +2,7 @@
 // tests). Moved here from vsAiReplay.e2e.ts when the map-first replay (#493) needed it too.
 import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { answerOnce, yourDecision } from "./answer.ts";
+import { answerOnce, questionOf, yourDecision } from "./answer.ts";
 import { openOwnerGame } from "./start.ts";
 
 const FIRST_DECK_NOTE =
@@ -21,7 +21,7 @@ export async function playToGameOver(page: Page, map?: "six-region"): Promise<st
   }
   await page.getByRole("radio", { name: "Easy" }).check();
   await page.getByRole("button", { name: "Play as LIO" }).click();
-  await expect(page.getByTestId("decision")).toBeVisible();
+  await expect(questionOf(page)).toBeVisible();
 
   const gameOver = page.getByText("Game over");
   for (let step = 0; step < 300; step++) {

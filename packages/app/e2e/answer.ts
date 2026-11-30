@@ -1,11 +1,12 @@
-// Shared answering for the Playwright smoke tests (not a test file: only *.e2e.ts files are tests). Since L6 (#486)
-// a decision's choices are in three places: the decision banner (yes/no, actions, Stop realigning, Pass), the
-// glowing countries on the map (L7, #487: placings, realignments, interventions) and, for a card decision (play,
-// opening pick, discard), on each card lifted from the hand strip.
+// Shared answering for the Playwright smoke tests (not a test file: only *.e2e.ts files are tests). A decision's
+// question and a refused answer read in the thin banner under the status strip (#770). Its choices are in three
+// places (L6, #486): the buttons above the hand strip (yes/no, actions, Stop realigning, Pass), the glowing
+// countries on the map (L7, #487: placings, realignments, interventions) and, for a card decision (play, opening
+// pick, discard), on each card lifted from the hand strip.
 import { expect } from "@playwright/test";
 import type { ElementHandle, Locator, Page } from "@playwright/test";
 
-/** The decision banner's own buttons. */
+/** The buttons above the hand strip, for the answers that are neither cards nor countries. */
 export const decisionButtons = (page: Page): Locator => page.getByTestId("decision").getByRole("button");
 /** The glowing countries' buttons on the drawn map (L7, #487), one per country the decision lets you pick. */
 export const countryButtons = (page: Page): Locator => page.getByTestId("map-area").locator(".dm-marker .dm-pick");
@@ -13,6 +14,8 @@ export const countryButtons = (page: Page): Locator => page.getByTestId("map-are
 export const stripChips = (page: Page): Locator => page.getByTestId("hand").getByRole("toolbar").getByRole("button");
 /** The lifted card, when one is lifted. */
 export const liftedCard = (page: Page): Locator => page.locator(".game-lifted:visible");
+/** The waiting decision's question in the thin banner (#770): shown once a decision waits for this screen. */
+export const questionOf = (page: Page): Locator => page.getByTestId("prompt").locator(".decision-question");
 /** The status line's "Your decision": a decision waits for this screen. */
 export const yourDecision = (page: Page): Locator =>
   page.getByTestId("status-bar").getByText("Your decision", { exact: true });
@@ -22,7 +25,7 @@ export async function takenOrRefused(page: Page, tapped: ElementHandle): Promise
   const done = await page.waitForFunction(
     (button) =>
       !button.isConnected ||
-      [...document.querySelectorAll('[data-testid="decision"] output')].some((line) =>
+      [...document.querySelectorAll('[data-testid="prompt"] output')].some((line) =>
         line.textContent?.startsWith("Refused:"),
       ),
     tapped,
@@ -64,18 +67,16 @@ const within = (inner: Box, outer: Box): boolean =>
   inner.x + inner.width <= outer.x + outer.width + 0.5 &&
   inner.y + inner.height <= outer.y + outer.height + 0.5;
 
-/** The waiting decision's question id in the banner, which changes once its answer is taken. */
+/** The waiting decision's question id in the thin banner, which changes once its answer is taken. */
 export const questionIdOf = (page: Page): Promise<string | null> =>
-  page.evaluate(
-    () => document.querySelector('[data-testid="decision"] [role="group"]')?.getAttribute("aria-labelledby") ?? null,
-  );
+  page.evaluate(() => document.querySelector('[data-testid="prompt"] .decision-question > span[id]')?.id ?? null);
 
 /** Waits until the decision asked as `question` is gone (its answer was taken) or a "Refused:" line shows. */
 export async function answeredOrRefused(page: Page, question: string | null): Promise<boolean> {
   const done = await page.waitForFunction((was) => {
-    const now = document.querySelector('[data-testid="decision"] [role="group"]')?.getAttribute("aria-labelledby");
+    const now = document.querySelector('[data-testid="prompt"] .decision-question > span[id]')?.id ?? null;
     if (now !== was) return "taken";
-    const refused = [...document.querySelectorAll('[data-testid="decision"] output')].some((line) =>
+    const refused = [...document.querySelectorAll('[data-testid="prompt"] output')].some((line) =>
       line.textContent?.startsWith("Refused:"),
     );
     return refused ? "refused" : false;
@@ -180,7 +181,7 @@ export async function playFromStrip(page: Page): Promise<void> {
 }
 
 /**
- * Answers the waiting decision with taps (the games offer some refused moves): the decision banner's buttons in
+ * Answers the waiting decision with taps (the games offer some refused moves): the buttons above the hand in
  * order, then the glowing countries on the map, then each card in the strip, lifted in turn, with its buttons in
  * order.
  */

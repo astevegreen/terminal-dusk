@@ -3,7 +3,7 @@
 // same buttons past Era 1 and never sees it. The free game's own button is freeGameOffer.e2e.ts's (#668).
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { answerOnce, yourDecision } from "./answer.ts";
+import { answerOnce, questionOf, yourDecision } from "./answer.ts";
 import { expectFullGameOffer } from "./fullGameOffer.ts";
 import { OWNER_PAGE } from "./start.ts";
 
@@ -22,7 +22,7 @@ async function start(page: Page, url: string, button: string, note: string | Reg
   await expect(page.getByText(note, { exact: typeof note === "string" })).toBeVisible();
   await page.getByRole("radio", { name: "Easy" }).check();
   await page.getByRole("button", { name: "Play as LIO" }).click();
-  await expect(page.getByTestId("decision")).toBeVisible();
+  await expect(questionOf(page)).toBeVisible();
 }
 
 /** Answers decisions until `done`, or the game ends. */

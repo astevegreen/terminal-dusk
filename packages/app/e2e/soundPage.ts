@@ -3,7 +3,7 @@
 // needs one serves its own manifest and bytes.
 import type { Page } from "@playwright/test";
 import { SOUND_IDS } from "../src/audio/cues.ts";
-import { answerOnce, yourDecision } from "./answer.ts";
+import { answerOnce, questionOf, yourDecision } from "./answer.ts";
 
 type Counts = { contexts: number; started: number };
 
@@ -72,7 +72,7 @@ export function watch(page: Page): { files: string[]; errors: string[] } {
 export async function startGame(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Play the six-region map" }).click();
   await page.getByRole("button", { name: "Play as LIO" }).click();
-  await page.getByTestId("decision").waitFor();
+  await questionOf(page).waitFor();
 }
 
 /** Answers the player's next decision, once the AI has made its moves. */

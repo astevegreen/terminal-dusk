@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { expectTapTargets } from "./measure.ts";
+import { menuBody, openMenu } from "./menu.ts";
 
 // Watching a real game on the local Supabase stack. It runs only when WATCH_MATCH_ID names a game put in on the
 // stack and the app is served with VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY for that stack (a spectator needs
@@ -14,7 +15,8 @@ test("watching a game on the local stack: spectating, read-only, only spectator 
   await page.goto(`/?watch=${matchId}`);
 
   await expect(page.getByText("Spectating", { exact: false }).first()).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByRole("button", { name: "Back", exact: true })).toBeVisible();
+  await openMenu(page);
+  await expect(menuBody(page).getByRole("button", { name: "Back", exact: true })).toBeVisible();
   const noSideScroll = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
   expect(noSideScroll).toBe(true);
   await expectTapTargets(page);

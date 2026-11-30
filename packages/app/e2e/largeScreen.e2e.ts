@@ -8,8 +8,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { playFromStrip, stripChips } from "./answer.ts";
+import { playFromStrip, questionOf, stripChips } from "./answer.ts";
 import { box, coveredOnMap, expectNoPageScroll, expectTapTargets, shoot } from "./measure.ts";
+import { logButton, openDetails } from "./menu.ts";
 import { isLarge, sizesFor } from "./sizes.ts";
 import { startSixRegionGame } from "./start.ts";
 
@@ -32,7 +33,7 @@ test("on a large screen the log can be pinned open at the side, leaving the midd
     await page.setViewportSize(size);
     const map = await startSixRegionGame(page);
     const drawer = drawerOf(page);
-    await page.getByTestId("ticker").click();
+    await logButton(page).click();
     await expect(drawer).toBeVisible();
     if (!isLarge(size)) {
       // A phone held sideways has no room to pin it: no Pin.
@@ -44,7 +45,7 @@ test("on a large screen the log can be pinned open at the side, leaving the midd
     await pinOf(page).click();
     await expect(pinOf(page)).toHaveText("Unpin");
     await expect(pinOf(page)).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByTestId("ticker")).toHaveAttribute("aria-expanded", "true");
+    await expect(logButton(page)).toHaveAttribute("aria-expanded", "true");
 
     // Pinned, it is narrower (at most about a quarter of the width, on the right), and the map fits itself beside
     // it: its middle is in sight, and at "Whole map" no country or region name is under the log.
@@ -65,12 +66,12 @@ test("on a large screen the log can be pinned open at the side, leaving the midd
     await page.keyboard.press("Escape");
     await expect(drawer).toBeVisible();
     await playFromStrip(page);
-    await expect(page.getByTestId("decision")).toBeVisible();
+    await expect(questionOf(page)).toBeVisible();
     await expect(drawer).toBeVisible();
     await expect(drawer.getByTestId("log").locator("li")).not.toHaveCount(0);
 
     // Details opens over it and closes again; the pinned log is still there.
-    await page.locator(".game-top").getByRole("button", { name: "Details" }).click();
+    await openDetails(page);
     await expect(page.getByTestId("contingency")).toBeInViewport({ ratio: 1 });
     await page.keyboard.press("Escape");
     await expect(page.getByTestId("contingency")).toBeHidden();
@@ -85,7 +86,7 @@ test("on a large screen the log can be pinned open at the side, leaving the midd
     await expect(drawer).toBeHidden();
 
     // Pinned again, Close unpins and closes it, and the map has the whole width back.
-    await page.getByTestId("ticker").click();
+    await logButton(page).click();
     await pinOf(page).click();
     await drawer.getByRole("button", { name: "Close", exact: true }).click();
     await expect(drawer).toBeHidden();
