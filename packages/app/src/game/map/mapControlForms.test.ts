@@ -141,6 +141,20 @@ describe("plaques or badges, only when the view settles (#772)", () => {
     vi.unstubAllGlobals();
   });
 
+  it("a resize in the middle of a wheel run that started on the whole map keeps its zoom", () => {
+    vi.useFakeTimers();
+    const { control, viewport } = setUpFramed();
+    control.whole();
+    const whole = control.scale();
+    viewport.fire("wheel", { deltaY: -200, deltaMode: 0, clientX: 210, clientY: 220 });
+    const zoomed = control.scale();
+    expect(zoomed).toBeGreaterThan(whole);
+    viewport.clientWidth = 520;
+    control.resize();
+    expect(control.scale()).toBeCloseTo(zoomed);
+    expect(control.isWhole()).toBe(false);
+  });
+
   it("dispose stops a pending wheel settle", () => {
     vi.useFakeTimers();
     const { wrapper, viewport, control } = setUpFramed({ current: { scale: 0.5, x: 0, y: 0 } });

@@ -96,7 +96,8 @@ export function controlMap(
   let gesture = NO_GESTURE;
   let shownOn: Size = { w: 0, h: 0 };
   let form: MarkerForm = "plaque";
-  /** Whether the view showed the whole map when it last settled. */
+  /** The view when it last settled, and whether it showed the whole map then. */
+  let settledView: View | null = null;
   let settledWhole = false;
   let wheelTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -130,6 +131,7 @@ export function controlMap(
       plaque(),
       screen(),
     );
+    settledView = view;
     settledWhole = isWhole();
     wrapper.dataset["form"] = form;
     wrapper.dataset["whole"] = String(settledWhole);
@@ -156,9 +158,11 @@ export function controlMap(
     const now = screen();
     if (!hasSize(now)) return;
     const was = saved.current;
-    // Whether it showed the whole map as it last settled: worked out again now, the old screen's whole map would use
-    // the new screen's plaque size from the stylesheet, which a resize across a breakpoint changes (#772).
-    const wasWhole = was === null || !hasSize(shownOn) || settledWhole;
+    // Whether it showed the whole map as it last settled, and has not moved since (a wheel run or a pinch still going
+    // keeps its zoom): worked out again now, the old screen's whole map would use the new screen's plaque size from the
+    // stylesheet, which a resize across a breakpoint changes (#772).
+    const wasWhole =
+      was === null || !hasSize(shownOn) || (settledWhole && settledView !== null && sameView(was, settledView));
     showSettled(wasWhole ? wholeOn(now) : clampView(was, bounds()));
   };
 
