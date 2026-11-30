@@ -180,7 +180,11 @@ function ZoomableMapInner({
   // Re-run only when the drawing's size changes or the drawn map is shown, so new frames keep the view.
   useLayoutEffect(() => {
     if (mode !== "map" || viewport.current === null || wrapper.current === null || layout === undefined) return;
-    const frame = { extent: markerExtent(layout), countries: Object.values(layout.countries) };
+    const frame = {
+      extent: markerExtent(layout),
+      countries: Object.values(layout.countries),
+      regions: Object.values(layout.regions),
+    };
     const made = controlMap(viewport.current, wrapper.current, { w, h }, saved, frame);
     control.current = made;
     return () => {

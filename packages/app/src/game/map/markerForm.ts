@@ -2,7 +2,7 @@
 // changed it on 29 Nov 2026). Pure maths on screen pixels, asked only when the view settles (mapControl.ts): every
 // country shows its full plaque when no two plaques on screen would overlap, and otherwise every country shows a
 // small badge. A badge's tap target is larger than the badge, so two targets may overlap; a tap there goes to the
-// badge whose centre is nearer.
+// badge whose centre is nearer. A region's name button hides when the map is drawn too small to tap it.
 import type { View } from "./fitTransform.ts";
 import type { Point, Rect, Size } from "./layout.ts";
 import { overlaps } from "./layout.ts";
@@ -23,6 +23,15 @@ export const framePad = (plaque: Size): Size => ({ w: plaque.w / 2 + FRAME_MARGI
 export const TAP = 44;
 /** A badge's tap target: a TAP-sized square. */
 const BADGE_TARGET: Size = { w: TAP, h: TAP };
+/** Rounding slack when a side lands on exactly TAP px. */
+const TAP_SLACK = 1e-9;
+
+/**
+ * Whether every region's name button (its whole rectangle, drawn at `scale`) is at least TAP px each way on screen
+ * (#772). One answer for all of them, so the names hide or show together; true with no regions.
+ */
+export const regionsTappable = (regions: readonly Rect[], scale: number): boolean =>
+  regions.every((r) => r.w * scale >= TAP - TAP_SLACK && r.h * scale >= TAP - TAP_SLACK);
 
 /** Where the layout point `p` is drawn on screen in `view`. */
 export const onScreen = (view: View, p: Point): Point => ({

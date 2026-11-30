@@ -6,6 +6,7 @@
 // React, while the form switches once it ends. Screenshots of each size, whole map and zoomed, are attached.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page, TestInfo } from "@playwright/test";
+import { expectTapTargets } from "./measure.ts";
 import { mapForm, tapMiddle, tapRegion } from "./mapTaps.ts";
 import { startSixRegionGame } from "./start.ts";
 
@@ -84,6 +85,21 @@ test("a resize on the whole map, between 844x390 and 1280x800, stays on the whol
       .poll(async () => mapForm(page), `${size.width}x${size.height}`)
       .toEqual({ form: expected, whole: true });
   }
+});
+
+test("on a phone held upright (375x667) the whole map hides the region names, too small to tap, and they show again held sideways", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  const map = await startWhole(page);
+  const names = map.locator(".dm-region");
+  await expect(names).toHaveCount(6);
+  for (const name of await names.all()) await expect(name).toBeHidden();
+  await expectTapTargets(page);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect.poll(async () => (await mapForm(page)).whole).toBe(true);
+  for (const name of await names.all()) await expect(name).toBeVisible();
+  await expectTapTargets(page);
 });
 
 test("every country's tap target is at least 44 px each way, whole map and zoomed in", async ({ page }) => {

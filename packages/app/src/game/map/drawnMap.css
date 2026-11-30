@@ -183,6 +183,11 @@
   color: var(--map-region-text-on-picture);
   text-shadow: var(--map-region-text-shadow);
 }
+/* Drawn too small to tap (under 44 px; mapControl.ts writes data-regions as the view settles, #772), the region names
+   hide, out of the tab order too. A badge's tap and the List still reach every region. */
+.dm-world[data-regions="hidden"] .dm-region {
+  visibility: hidden;
+}
 /* Markers and home boxes sit on top, but let taps through to the region under them. */
 .dm-homes,
 .dm-markers {

@@ -155,6 +155,34 @@ describe("plaques or badges, only when the view settles (#772)", () => {
     expect(control.isWhole()).toBe(false);
   });
 
+  it("hides the region names when the smallest region is drawn under 44 px, and shows them again once it is not", () => {
+    // The smaller region is 100 units tall: under 44 px below scale 0.44.
+    const regions = [
+      { x: 0, y: 0, w: 1000, h: 460 },
+      { x: 0, y: 460, w: 1000, h: 100 },
+    ];
+    const { wrapper, control, viewport } = setUp({ current: null }, [200, 100], { ...frame, regions });
+    // The whole map on a 200x100 map area is drawn at scale 0.2: the names are about 20 px tall.
+    expect(control.scale()).toBeLessThan(0.44);
+    expect(wrapper.dataset["regions"]).toBe("hidden");
+    viewport.clientWidth = 500;
+    viewport.clientHeight = 400;
+    control.resize();
+    expect(control.scale()).toBeGreaterThanOrEqual(0.44);
+    expect(wrapper.dataset["regions"]).toBe("shown");
+    viewport.clientWidth = 200;
+    viewport.clientHeight = 100;
+    control.resize();
+    expect(wrapper.dataset["regions"]).toBe("hidden");
+    control.fit({ x: 400, y: 200, w: 120, h: 100 });
+    expect(wrapper.dataset["regions"]).toBe("shown");
+  });
+
+  it("with no regions to frame, the region names always show", () => {
+    const { wrapper } = setUp({ current: null }, [200, 100], frame);
+    expect(wrapper.dataset["regions"]).toBe("shown");
+  });
+
   it("dispose stops a pending wheel settle", () => {
     vi.useFakeTimers();
     const { wrapper, viewport, control } = setUpFramed({ current: { scale: 0.5, x: 0, y: 0 } });
