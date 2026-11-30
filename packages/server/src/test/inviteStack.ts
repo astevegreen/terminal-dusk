@@ -5,7 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Side } from "@terminal-dusk/engine";
 import { hostCreate } from "@terminal-dusk/host";
 import type { HostResult, PlayerId } from "@terminal-dusk/host";
-import { firstDeckConfig, firstDeckRuleset } from "@terminal-dusk/host/first-deck";
+import { firstDeckRuleset, sixRegionMapConfig } from "@terminal-dusk/host/first-deck";
 import { afterAll, beforeAll } from "vitest";
 import type { InviteDeps } from "../invite.ts";
 import { inviteCode } from "../inviteCode.ts";
@@ -37,7 +37,7 @@ export type InviteStack = {
 
 /** The match `joinInvite` makes for these players, id and time, with the stack seed. */
 export function expectedStart(matchId: string, players: Record<Side, PlayerId>, now: number): HostResult {
-  const made = hostCreate(firstDeckRuleset, { matchId, players, setup: firstDeckConfig().setup }, STACK_SEED, now);
+  const made = hostCreate(firstDeckRuleset, { matchId, players, setup: sixRegionMapConfig().setup }, STACK_SEED, now);
   if (!made.ok) throw new Error(`hostCreate failed: ${made.error.code}`);
   return made.value;
 }

@@ -5,7 +5,7 @@ import { SIDES } from "@terminal-dusk/engine";
 import type { Seed, Side } from "@terminal-dusk/engine";
 import { createOnlineRefusal, hostCreate, isPlatform } from "@terminal-dusk/host";
 import type { HostEffect, HostError, Platform, PlayerId } from "@terminal-dusk/host";
-import { firstDeckConfig, firstDeckRuleset } from "@terminal-dusk/host/first-deck";
+import { firstDeckRuleset, sixRegionMapConfig } from "@terminal-dusk/host/first-deck";
 import type { EntitlementStore } from "./entitlementStore.ts";
 import { inviteCode } from "./inviteCode.ts";
 import type { InviteStore, SideMode } from "./inviteStore.ts";
@@ -95,8 +95,8 @@ export async function previewInvite(deps: InviteDeps, code: string): Promise<Inv
 }
 
 /**
- * Joins an unused invite: assigns the sides as its mode says, creates the first-deck match with a fresh id
- * and seed, and stores it while marking the invite used. Checks run in a fixed order and the first that
+ * Joins an unused invite: assigns the sides as its mode says, creates a first-deck match on the six-region map
+ * with a fresh id and seed, and stores it while marking the invite used. Checks run in a fixed order and the first that
  * fails is the answer. A refusal stores nothing. It never throws and never changes its inputs.
  */
 export async function joinInvite(deps: InviteDeps, request: JoinInviteRequest): Promise<InviteOutcome<JoinedInvite>> {
@@ -116,7 +116,7 @@ export async function joinInvite(deps: InviteDeps, request: JoinInviteRequest): 
     const joinerSide = joinerSideFor(deps, sides, side);
     const players = { [joinerSide]: player, [other(joinerSide)]: found.host } as Record<Side, PlayerId>;
     const matchId = deps.matchId();
-    const config = { matchId, players, setup: firstDeckConfig().setup };
+    const config = { matchId, players, setup: sixRegionMapConfig().setup };
     const created = hostCreate(firstDeckRuleset, config, deps.seed(), now);
     if (!created.ok) return { ok: false, error: created.error };
     const { effects, ...write } = created.value;
