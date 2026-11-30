@@ -114,6 +114,33 @@ describe("plaques or badges, only when the view settles (#772)", () => {
     expect(wrapper.dataset["form"]).toBe("plaque");
   });
 
+  it("a resize on the whole map stays on the whole map, though the stylesheet's plaque changes with the screen, and asks the form again", () => {
+    // The stylesheet's plaque size, read from the wrapper as a browser would; a larger screen draws it wider and shorter.
+    vi.stubGlobal("getComputedStyle", (el: { vars: Map<string, string> }) => ({
+      getPropertyValue: (name: string) => el.vars.get(name) ?? "",
+    }));
+    const { wrapper, control, viewport, view } = setUpFramed();
+    const sizes = [
+      { w: 1000, h: 700, plaque: ["62px", "36px"] },
+      { w: 500, h: 400, plaque: ["60px", "44px"] },
+    ];
+    control.whole();
+    for (const size of sizes) {
+      wrapper.vars.set("--map-plaque-w", size.plaque[0]!);
+      wrapper.vars.set("--map-plaque-h", size.plaque[1]!);
+      viewport.clientWidth = size.w;
+      viewport.clientHeight = size.h;
+      wrapper.dataset["form"] = "marked";
+      control.resize();
+      const after = view();
+      expect(wrapper.dataset["whole"], `${size.w}x${size.h}`).toBe("true");
+      expect(wrapper.dataset["form"], `${size.w}x${size.h}`).not.toBe("marked");
+      control.whole();
+      expect(after, `${size.w}x${size.h}`).toEqual(view());
+    }
+    vi.unstubAllGlobals();
+  });
+
   it("dispose stops a pending wheel settle", () => {
     vi.useFakeTimers();
     const { wrapper, viewport, control } = setUpFramed({ current: { scale: 0.5, x: 0, y: 0 } });

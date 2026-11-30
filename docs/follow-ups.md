@@ -97,6 +97,11 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   region buttons). On the phone the Americas' rectangle is the drawing's full height, so a tap on "The Americas"
   zooms nowhere. A badge's tap now frames the region's countries instead (`MapControl.frame`, `regionExtent`); do the
   same for the region names, as part of #773's region header. [30 Nov 2026, #772]
+- On the desktop's whole map (1280x800) the Italy, Greece and Crimea plaques sit on the line between Europe and the
+  Middle East, and Japan's plaque touches the screen's right edge. The countries' places are in
+  `packages/app/src/game/map/sixRegionLayout.ts`, and the clamp that keeps the drawing over the screen
+  (`clampView`, `packages/app/src/game/map/fitTransform.ts`) can push Whole map's plaque margin off an edge. Look again
+  with #773's region labels. [30 Nov 2026, #772 orchestrator check]
 
 ## Tests and tooling
 

@@ -71,6 +71,21 @@ test("the whole map shows plaques at 1280x800 and badges at 844x390; zoomed in, 
   }
 });
 
+test("a resize on the whole map, between 844x390 and 1280x800, stays on the whole map and asks the form again", async ({
+  page,
+}) => {
+  await startWhole(page);
+  const start = page.viewportSize()!;
+  const other = phone(page) ? { width: 1280, height: 800 } : { width: 844, height: 390 };
+  for (const size of [other, start]) {
+    await page.setViewportSize(size);
+    const expected = size.width < 1000 ? "badge" : "plaque";
+    await expect
+      .poll(async () => mapForm(page), `${size.width}x${size.height}`)
+      .toEqual({ form: expected, whole: true });
+  }
+});
+
 test("every country's tap target is at least 44 px each way, whole map and zoomed in", async ({ page }) => {
   await startWhole(page);
   expect(await smallTargets(page)).toEqual([]);
