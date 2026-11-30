@@ -61,6 +61,7 @@ function Shown({
       label={play.label}
       question={play.question}
       rules={play.rules}
+      points={play.points}
       affiliation={play.affiliation}
       onBack={() => {
         game.close();
@@ -93,6 +94,7 @@ export function WatchScreen({ auth, matchId, play, loadReplay, onBack }: Readonl
         label={play.label}
         question={play.question}
         rules={play.rules}
+        points={play.points}
         affiliation={play.affiliation}
         onBack={onBack}
       />

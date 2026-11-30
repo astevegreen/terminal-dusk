@@ -51,6 +51,13 @@ describe("WatchView", () => {
     expect(renderToString(tree)).toContain("Watching");
   });
 
+  it("gives the board the points it is handed (#768)", async () => {
+    const { live } = await snapshots();
+    const points = () => 3;
+    const tree = WatchView({ snapshot: live, replay: null, points, ...base });
+    expect(gameScreenIn(tree)!.props.points).toBe(points);
+  });
+
   it("names the winner by side, never 'You won'", async () => {
     const { over } = await snapshots();
     expect(over.turn).toBe("over");

@@ -173,3 +173,19 @@ test("an e2e failure in CI is retried once with a trace, still fails when only t
   assert.match(all[upload], /path: packages\/app\/playwright-report\/\n/);
   assert.doesNotMatch(all[run], /continue-on-error/);
 });
+
+test("the e2e suite runs as shards that together cover every test file, each reporting its own failures", () => {
+  const job = jobs(read("ci.yml")).get("e2e");
+  const shards = /\n {8}shard: \[([\d, ]+)\]\n/.exec(job);
+  assert.ok(shards, "a shard matrix on the e2e job");
+  const list = shards[1].split(",").map((n) => Number(n.trim()));
+  // A shard missing from the list would silently skip its part of the test files.
+  assert.deepEqual(list, Array.from({ length: list.length }, (_, i) => i + 1));
+  assert.match(job, /\n {6}fail-fast: false\n/);
+  const run = steps(job).find((s) => /test:e2e/.test(s));
+  assert.match(run, new RegExp(String.raw`--shard="\$SHARD/${list.length}"`));
+  assert.match(run, /SHARD: \$\{\{ matrix\.shard \}\}/);
+  const upload = steps(job).find((s) => /uses: actions\/upload-artifact@/.test(s));
+  // Shards uploading under one name would collide and lose a report.
+  assert.match(upload, /name: playwright-report-shard-\$\{\{ matrix\.shard \}\}\n/);
+});
