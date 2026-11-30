@@ -30,8 +30,7 @@ jobs:
         with:
           node-version: 24
       - name: Install
-        run: |
-          if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile; else pnpm install --no-frozen-lockfile; fi
+        run: pnpm install --frozen-lockfile
       - name: Gate (all packages)
         run: pnpm gate --all
 
@@ -80,8 +79,7 @@ jobs:
         with:
           node-version: 24
       - name: Install
-        run: |
-          if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile; else pnpm install --no-frozen-lockfile; fi
+        run: pnpm install --frozen-lockfile
       - name: Test count (no fewer tests than the base branch)
         if: github.event_name == 'pull_request'
         env:
@@ -135,8 +133,7 @@ jobs:
         with:
           node-version: 24
       - name: Install
-        run: |
-          if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile; else pnpm install --no-frozen-lockfile; fi
+        run: pnpm install --frozen-lockfile
       - name: Fuzz (10,000 games, or 2,000 when the core is untouched)
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
