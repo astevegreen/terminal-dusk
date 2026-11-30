@@ -37,7 +37,8 @@ type DetailsProps = {
   facts: CountryFacts;
   place: DetailsPlace;
   /** Closes the box; ZoomableMap then returns focus to the country. */
-  onClose: () => void;
+  /** Closes the box; `refocus` asks for focus back on its country, false when another thing that opened has it. */
+  onClose: (how: { refocus: boolean }) => void;
 };
 
 function CountryDetailsInner({ facts, place, onClose }: Readonly<DetailsProps>) {
@@ -49,14 +50,15 @@ function CountryDetailsInner({ facts, place, onClose }: Readonly<DetailsProps>) 
     box.current?.focus({ preventScroll: true });
     announceOpen(document, "country");
     const onKey = (event: KeyboardEvent): void => {
-      if (event.key === "Escape") close.current();
+      if (event.key === "Escape") close.current({ refocus: true });
     };
     const onDown = (event: PointerEvent): void => {
-      if (!(event.target instanceof Node) || box.current?.contains(event.target) !== true) close.current();
+      if (!(event.target instanceof Node) || box.current?.contains(event.target) !== true)
+        close.current({ refocus: true });
     };
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onDown, true);
-    const stop = onOtherOpen(document, "country", () => close.current());
+    const stop = onOtherOpen(document, "country", () => close.current({ refocus: false }));
     return () => {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onDown, true);
@@ -90,7 +92,7 @@ function CountryDetailsInner({ facts, place, onClose }: Readonly<DetailsProps>) 
         <p className="dm-details-control" data-control={facts.control}>
           {CONTROL[facts.control] ?? "Nobody controls it"}
         </p>
-        <button type="button" className="dm-details-close" onClick={() => onClose()}>
+        <button type="button" className="dm-details-close" onClick={() => onClose({ refocus: true })}>
           Close
         </button>
       </dialog>

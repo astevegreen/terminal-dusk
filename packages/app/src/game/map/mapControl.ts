@@ -162,10 +162,18 @@ export function controlMap(
     if (saved.current === null) return;
     show(zoomAt(saved.current, wheelFactor(event.deltaY, event.deltaMode, event.ctrlKey), at(event), bounds()));
     clearTimeout(wheelTimer);
-    wheelTimer = setTimeout(settle, WHEEL_SETTLE_MS);
+    wheelTimer = setTimeout(settleWheel, WHEEL_SETTLE_MS);
+  };
+  /** A wheel run has ended: its pause, or a finger or button down before the pause, which settles it there. */
+  const settleWheel = (): void => {
+    clearTimeout(wheelTimer);
+    wheelTimer = undefined;
+    settle();
   };
   const onDown = (event: PointerEvent): void => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
+    // So the wheel's pause never settles the view in the middle of the drag or pinch this may start.
+    if (wheelTimer !== undefined) settleWheel();
     gesture = pointerDown(gesture, event.pointerId, at(event));
   };
   const onMove = (event: PointerEvent): void => {

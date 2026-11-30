@@ -2,8 +2,8 @@
 // decision that asks for a country: which form shows on the whole map and zoomed into a region; every country's tap
 // target at least 44 px each way; a badge on the whole map zooms into its region, and any other country opens its
 // details box; the box closes with Escape, a tap outside it, or another thing opening, and Escape and a tap outside
-// put focus back on its country; and a drag or a pinch renders nothing in React, while the form switches once it
-// ends. Screenshots of each size, whole map and zoomed, are attached.
+// put focus back on its country, while another thing opening keeps its own; and a drag or a pinch renders nothing in
+// React, while the form switches once it ends. Screenshots of each size, whole map and zoomed, are attached.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page, TestInfo } from "@playwright/test";
 import { mapForm, tapMiddle, tapRegion } from "./mapTaps.ts";
@@ -142,12 +142,16 @@ test("the details box closes with Escape, a tap outside it, or another thing ope
   await expect(details).toBeHidden();
   await expect(button).toBeFocused();
 
-  // Another thing opening (openOne, principle 5): the Details panel takes over, and the box is gone.
+  // Another thing opening (openOne, principle 5), from the keyboard so no tap outside closes the box first: the
+  // Details panel takes over, the box is gone, and focus stays with the panel's side, not the country.
   await tapMiddle(page, france);
   await expect(details).toBeVisible();
-  await page.locator(".game-top").getByRole("button", { name: "Details" }).click();
+  const open = page.locator(".game-top").getByRole("button", { name: "Details" });
+  await open.focus();
+  await page.keyboard.press("Enter");
   await expect(page.getByRole("dialog", { name: "Game details" })).toBeVisible();
   await expect(details).toBeHidden();
+  await expect(button).not.toBeFocused();
 });
 
 declare global {

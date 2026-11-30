@@ -6,10 +6,9 @@
 import type { Country } from "@terminal-dusk/engine";
 import { sixRegionMapConfig } from "@terminal-dusk/host/first-deck";
 import { describe, expect, it } from "vitest";
-import { FakeElement, viewOf } from "../../test/fakeElement.ts";
+import { mapOn } from "../../test/fakeElement.ts";
 import { MARKER, markerExtent, regionExtent } from "./layout.ts";
 import type { MapLayout } from "./layout.ts";
-import { controlMap } from "./mapControl.ts";
 import { resolveTap } from "./mapTaps.ts";
 import type { TapContext } from "./mapTaps.ts";
 import { SIX_REGION_LAYOUT } from "./sixRegionLayout.ts";
@@ -17,19 +16,11 @@ import { SIX_REGION_LAYOUT } from "./sixRegionLayout.ts";
 const sixMap = sixRegionMapConfig().setup.map!;
 
 /** The map as ZoomableMap wires it, on a map area of `w` x `h` px. */
-function mapOn(layout: MapLayout, w: number, h: number) {
-  const viewport = new FakeElement(w, h);
-  const wrapper = new FakeElement();
-  const frame = { extent: markerExtent(layout), countries: Object.values(layout.countries) };
-  const control = controlMap(
-    viewport as unknown as HTMLElement,
-    wrapper as unknown as HTMLElement,
-    layout.size,
-    { current: null },
-    frame,
-  );
-  return { control, view: () => viewOf(wrapper.style.transform) };
-}
+const mapOfSix = (w: number, h: number) =>
+  mapOn(SIX_REGION_LAYOUT.size, { current: null }, [w, h], {
+    extent: markerExtent(SIX_REGION_LAYOUT),
+    countries: Object.values(SIX_REGION_LAYOUT.countries),
+  });
 
 describe("regionExtent", () => {
   const at = (id: string, region: string): Pick<Country, "id" | "region"> => ({ id, region });
@@ -62,7 +53,7 @@ describe("a badge's tap zooms into its region by framing its countries", () => {
   for (const [name, [w, h]] of Object.entries(areas))
     it(`leaves the whole map for every region of the six-region map at ${name}, the Americas too`, () => {
       for (const region of sixMap.regions) {
-        const { control, view } = mapOn(SIX_REGION_LAYOUT, w, h);
+        const { control, view } = mapOfSix(w, h);
         control.whole();
         const whole = view().scale;
         const extent = regionExtent(SIX_REGION_LAYOUT, sixMap.countries, region.id)!;
@@ -80,7 +71,7 @@ describe("a badge's tap zooms into its region by framing its countries", () => {
     });
 
   it("moves nothing, and says so, when the region's countries frame no closer than the whole map", () => {
-    const { control, view } = mapOn(SIX_REGION_LAYOUT, 744, 238);
+    const { control, view } = mapOfSix(744, 238);
     control.whole();
     const before = view();
     expect(control.frame(markerExtent(SIX_REGION_LAYOUT))).toBe(false);
