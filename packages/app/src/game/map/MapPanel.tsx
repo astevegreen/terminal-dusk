@@ -1,7 +1,7 @@
 // The Map area's contents (L2, #465): a Map/List toggle (with the picture's credit on a real-geography map, L3,
-// #479), then the drawn map or the List, which is MapView as it was
-// before the drawn map. No hooks: ZoomableMap holds the mode, the List's zoom and the drawn map's refs, and passes
-// them in, so tests render and walk this without a browser.
+// #479), then the drawn map with its region header (#773) or the List, which is MapView as it was before the drawn
+// map. No hooks: ZoomableMap holds the mode, the List's zoom and the drawn map's refs, and passes them in, so tests
+// render and walk this without a browser.
 import type { CountryId, PublicState, RegionId } from "@terminal-dusk/engine";
 import type { ReactNode, Ref } from "react";
 import { MapView, shownZoom } from "../MapView.tsx";
@@ -12,6 +12,7 @@ import { layoutFor } from "./layoutFor.ts";
 import type { MapPicks } from "./mapPicks.ts";
 import type { MarkerHandlers } from "./Marker.tsx";
 import type { Beat } from "./pulse.ts";
+import { RegionHeader } from "./RegionHeader.tsx";
 
 export type MapMode = "map" | "list";
 
@@ -20,10 +21,12 @@ export type PanelHandlers = {
   mode: (mode: MapMode) => void;
   /** The List's zoom, as MapView asks for it. */
   zoom: OnZoom;
-  /** Fit a region of the drawn map to the screen. */
+  /** Zoom the drawn map to a region. */
   region: (region: RegionId) => void;
   /** Show the whole drawn map. */
   whole: () => void;
+  /** Zoom the drawn map to the next region (1) or the one before (-1), from the region header's arrows (#773). */
+  step: (by: 1 | -1) => void;
 };
 
 export type PanelProps = {
@@ -44,6 +47,8 @@ export type PanelProps = {
   details?: ReactNode;
   viewportRef?: Ref<HTMLDivElement> | undefined;
   wrapperRef?: Ref<HTMLDivElement> | undefined;
+  /** The region header, which ZoomableMap measures and tells which region to show (#773). */
+  headerRef?: Ref<HTMLElement> | undefined;
 };
 
 function Toggle({ mode, on, credit }: Readonly<Pick<PanelProps, "mode" | "on"> & { credit: string | undefined }>) {
@@ -78,6 +83,7 @@ export function MapPanel({
   details,
   viewportRef,
   wrapperRef,
+  headerRef,
 }: Readonly<PanelProps>) {
   const { map } = pub;
   if (map === undefined) return <p>No map in this game</p>;
@@ -85,6 +91,7 @@ export function MapPanel({
   return (
     <div className="dm" data-mode={mode}>
       <Toggle mode={mode} on={on} credit={drawing.art?.credit} />
+      {mode === "map" && <RegionHeader pub={pub} layout={drawing} onStep={on.step} headerRef={headerRef} />}
       {mode === "map" ? (
         <DrawnMap
           pub={pub}

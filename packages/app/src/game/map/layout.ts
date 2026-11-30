@@ -18,6 +18,10 @@ export type MapLayout = {
   homes: Readonly<Record<Side, Point>>;
   /** Short names for markers; a country left out shows `shortName` of its full name. */
   short: Readonly<Record<CountryId, string>>;
+  /** Short names for the regions' labels on the whole map (#773); a region left out shows its full name. */
+  regionShort?: Readonly<Record<RegionId, string>>;
+  /** The centre of each region's label (#773); a region left out has it in the band at its rectangle's top. */
+  labels?: Readonly<Record<RegionId, Point>>;
   /** Each country's true place on a real-geography map (L3, #479); a marker away from it gets a leader line. */
   places?: Readonly<Record<CountryId, Point>>;
   /** The real-geography map's picture, country shapes and borders, drawn under the markers. */
@@ -51,8 +55,13 @@ export const MARKER: Size = { w: 92, h: 48 };
 export const PICK_SCALE = 44 / MARKER.h;
 /** The band at the top of each region rectangle that holds the region's name; no marker sits in it. */
 export const LABEL_BAND = 26;
-/** A region's standings chip (L8, #488): two lines, one per side, wide enough for "SAE every battleground 11". */
-export const CHIP: Size = { w: 220, h: 44 };
+/**
+ * The most a region's label covers on screen, in CSS px (#773): it keeps this size at every zoom (regionLabels.css),
+ * so labelPlaces.test.ts places it where it is largest in layout units, on the phone's whole map.
+ */
+export const LABEL: Size = { w: 108, h: 34 };
+/** The room autoLayout leaves under each region's name band for its label, in layout units (L8, #488). */
+export const LABEL_ROOM: Size = { w: 220, h: 44 };
 /** The longest name a marker shows. */
 export const SHORT_MAX = 9;
 
@@ -68,6 +77,14 @@ export const markerBox = (p: Point): Rect => ({
   w: MARKER.w,
   h: MARKER.h,
 });
+
+/** The centre of `region`'s label (#773): the layout's place for it, else in the band at its rectangle's top. */
+export function labelAt(layout: MapLayout, region: RegionId): Point {
+  const at = layout.labels?.[region];
+  if (at !== undefined) return at;
+  const rect = layout.regions[region]!;
+  return { x: rect.x + rect.w / 2, y: rect.y + LABEL_BAND / 2 };
+}
 
 /** The whole drawing as a rectangle. */
 export const wholeRect = (layout: MapLayout): Rect => ({ x: 0, y: 0, w: layout.size.w, h: layout.size.h });

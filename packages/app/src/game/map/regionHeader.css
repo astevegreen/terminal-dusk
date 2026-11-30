@@ -1,0 +1,88 @@
+/* The region header (#773): a slim bar over the top of the map area, under the status strip and the thin banner,
+   shown only while the drawn map is zoomed in past the whole map (data-whole, mapControl.ts). Its arrows are 44 px
+   tap targets that may reach past its edges. The map fits itself below it. Colours and sizes come from mapTheme.css
+   and the game screen's settings, so an era's theme (#481) restyles them. */
+.dm-header {
+  display: none;
+}
+.game .dm[data-mode="map"] > .dm-header {
+  z-index: 2;
+  align-self: start;
+  justify-self: center;
+  box-sizing: border-box;
+  display: flex;
+  /* Hidden, not removed, on the whole map, so the map's controller can measure the room it will cover. */
+  visibility: hidden;
+  align-items: center;
+  gap: 4px;
+  height: var(--map-header-h);
+  max-width: max(300px, calc(100% - 440px));
+  margin-top: 1px;
+  padding: 0 4px;
+  border: 1px solid var(--game-edge);
+  border-radius: 6px;
+  background: var(--game-bar-bg);
+  color: var(--game-fg);
+  font-family: var(--game-font);
+}
+.game .dm[data-mode="map"]:has(.dm-world[data-whole="false"]) > .dm-header {
+  visibility: visible;
+}
+/* A narrow screen held upright: the map tools' row spans it, so the header sits under them. */
+@container dm-map (max-width: 699px) and (max-aspect-ratio: 1960 / 826) {
+  .game .dm[data-mode="map"] > .dm-header {
+    max-width: calc(100% - 8px);
+    margin-top: var(--game-tools-row);
+  }
+}
+/* A phone held sideways: the map tools stand in a block at the left, so the header centres over the map beside it. */
+@container dm-map (min-aspect-ratio: 1960 / 826) {
+  .game .dm[data-mode="map"] > .dm-header {
+    max-width: calc(100% - var(--game-tools-block) - 8px);
+    margin-left: var(--game-tools-block);
+  }
+}
+.dm-step {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: bold 24px var(--game-font);
+  line-height: 1;
+  cursor: pointer;
+}
+/* Every region's words share one cell, so the header keeps the widest one's width as the arrows step. */
+.dm-head {
+  display: grid;
+  min-width: 0;
+  text-align: center;
+}
+.dm .dm-head > .dm-head-region {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  margin: 0;
+  line-height: 1.2;
+  visibility: hidden;
+}
+.dm .dm-head > .dm-head-region[data-current] {
+  visibility: inherit;
+}
+.dm-head-region > strong,
+.dm-head-region > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dm-head-region > strong {
+  font-size: var(--map-header-name-size);
+}
+.dm-head-region > span {
+  font-size: var(--map-header-line-size);
+}

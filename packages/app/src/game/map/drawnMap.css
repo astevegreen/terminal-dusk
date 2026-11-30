@@ -155,21 +155,17 @@
 .dm-home-link[data-home="sae"] {
   stroke: var(--map-sae);
 }
-/* A region's button covers its shade and is see-through; its name sits in the band at the top. */
+/* A region's button covers its shade and is see-through; its label sits at its place inside it (regionLabels.css). */
 .dm-region {
   position: absolute;
   box-sizing: border-box;
   margin: 0;
-  padding: 3px 8px;
+  padding: 0;
   border: 0;
   border-radius: 8px;
   background: transparent;
   color: var(--map-region-text);
   font: bold 17px var(--map-font);
-  text-align: left;
-  vertical-align: top;
-  display: flex;
-  align-items: flex-start;
   cursor: zoom-in;
 }
 .dm-region:focus-visible {
@@ -183,8 +179,8 @@
   color: var(--map-region-text-on-picture);
   text-shadow: var(--map-region-text-shadow);
 }
-/* Drawn too small to tap (under 44 px; mapControl.ts writes data-regions as the view settles, #772), the region names
-   hide, out of the tab order too. A badge's tap and the List still reach every region. */
+/* Drawn too small to tap (under 44 px; mapControl.ts writes data-regions as the view settles, #772), the regions
+   hide, out of the tab order too, their labels with them. A badge's tap and the List still reach every region. */
 .dm-world[data-regions="hidden"] .dm-region {
   visibility: hidden;
 }
@@ -212,6 +208,8 @@
   color: var(--map-marker-text);
   font: bold 17px var(--map-font);
   line-height: 1;
+  /* Over the regions' labels (regionLabels.css, #773). */
+  z-index: 1;
 }
 .dm-home[data-home="lio"] {
   border-color: var(--map-lio);

@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { button, treeOf } from "../../online/test/screenTree.ts";
 import { baseFrame, map as fixtureMap, withMap } from "../test/mapFixture.ts";
 import { DrawnMap } from "./DrawnMap.tsx";
-import { leaderLines, markerExtent, neighbourPairs } from "./layout.ts";
+import { labelAt, leaderLines, markerExtent, neighbourPairs } from "./layout.ts";
 import type { MapLayout } from "./layout.ts";
 import { layoutFor } from "./layoutFor.ts";
 import { SIX_REGION_LAYOUT } from "./sixRegionLayout.ts";
@@ -60,22 +60,26 @@ describe("the six-region map drawn", () => {
     expect([...html.matchAll(/<rect class="dm-area" data-region="([^"]+)"/g)].map((m) => m[1])).toEqual(
       sixMap.regions.map((r) => r.id),
     );
-    expect(tree.buttons.map((b) => b.text)).toEqual(sixMap.regions.map((r) => r.name));
+    // The button's name is the region's, whatever its label shows (#773).
+    expect(tree.buttons.map((b) => b.label)).toEqual(sixMap.regions.map((r) => r.name));
     const { tree: pressed, regions } = drawn(sixPub);
     button(pressed, "Europe").press();
     button(pressed, "The Americas").press();
     expect(regions).toEqual(["europe", "americas"]);
   });
 
-  it("starts each region's name no further left than the countries reach, which Whole map frames (#772)", () => {
+  it("puts each region's label inside its button at the layout's place for it, no further left than Whole map frames (#772, #773)", () => {
     const framed = markerExtent(SIX_REGION_LAYOUT);
-    const americas = SIX_REGION_LAYOUT.regions["americas"]!;
-    expect(americas.x).toBeLessThan(framed.x);
-    const style = (id: string): string =>
-      new RegExp(`<button type="button" class="dm-region" data-region="${id}" style="([^"]*)"`).exec(html)![1]!;
-    expect(style("americas")).toContain(`padding-left:${8 + framed.x - americas.x}px`);
-    // A region that starts inside the countries' reach keeps the stylesheet's own space.
-    expect(style("europe")).not.toContain("padding-left");
+    for (const { id } of sixMap.regions) {
+      const rect = SIX_REGION_LAYOUT.regions[id]!;
+      const at = labelAt(SIX_REGION_LAYOUT, id);
+      expect(at.x, id).toBeGreaterThanOrEqual(framed.x);
+      expect(html, id).toMatch(
+        new RegExp(
+          `<button type="button" class="dm-region" data-region="${id}"[^>]*><span class="dm-label" style="left:${at.x - rect.x}px;top:${at.y - rect.y}px">`,
+        ),
+      );
+    }
   });
 
   it("draws a line for each pair of neighbours once, and from each home box to its listed countries", () => {
@@ -124,12 +128,11 @@ describe("the six-region map drawn", () => {
   });
 });
 
-describe("the region standings chips (L8, #488)", () => {
-  it("draws a chip for each of the six regions, and none on a map without scoring", () => {
-    const chips = (html: string): string[] =>
-      [...html.matchAll(/<li class="dm-chip" data-region="([^"]+)"/g)].map((m) => m[1]!);
-    expect(chips(drawn(sixPub).html)).toEqual(sixMap.regions.map((r) => r.id));
-    expect(chips(drawn(fixturePub).html)).toEqual([]);
+describe("the region standings on the labels (L8, #488; #773)", () => {
+  it("shows both sides' standing on each of the six regions' labels, and none on a map without scoring", () => {
+    const sides = (html: string): number => html.match(/class="dm-chip-side"/g)?.length ?? 0;
+    expect(sides(drawn(sixPub).html)).toBe(2 * sixMap.regions.length);
+    expect(sides(drawn(fixturePub).html)).toBe(0);
   });
 });
 
@@ -162,7 +165,7 @@ describe("closed regions", () => {
     );
     expect(closed).toEqual([first]);
     const name = sixMap.regions.find((r) => r.id === first)!.name;
-    expect(tree.buttons.map((b) => b.text)).toContain(`${name} (closed)`);
+    expect(tree.buttons.map((b) => b.label)).toContain(`${name} (closed)`);
     expect(drawn({ ...sixPub, escalation: 2 }).html).not.toContain('data-closed="true"');
   });
 });
@@ -171,7 +174,7 @@ describe("any other map", () => {
   it("is drawn from its automatic layout: every country a marker, every region an area and a button", () => {
     const { html, tree } = drawn(fixturePub);
     expect([...markersOf(html).keys()]).toEqual(fixtureMap.countries.map((c) => c.id));
-    expect(tree.buttons.map((b) => b.text)).toEqual(["Eastern Reach", "Western Shore"]);
+    expect(tree.buttons.map((b) => b.label)).toEqual(["Eastern Reach", "Western Shore"]);
     expect(markerOf(html, "w1")).toContain('data-control="lio"');
     expect(markerOf(html, "w1")).toMatch(/class="dm-lio"[^>]*>3<.*class="dm-sae"[^>]*>0</);
   });

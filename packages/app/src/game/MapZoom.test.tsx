@@ -93,7 +93,7 @@ describe("the game screen with a map", () => {
       />
     );
     expect(buttonsOf(element).length).toBeGreaterThan(0);
-    expect(renderToString(element)).toContain(">Eastern Reach</button>");
+    expect(renderToString(element)).toContain('<span class="dm-label-name">Eastern Reach</span>');
   });
 
   it("highlights on the drawn map exactly the countries the frame's events touched (L2, #465)", () => {

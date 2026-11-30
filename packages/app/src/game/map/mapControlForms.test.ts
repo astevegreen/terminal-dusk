@@ -96,13 +96,15 @@ describe("plaques or badges, only when the view settles (#772)", () => {
     expect(wrapper.dataset["form"]).toBe("marked");
   });
 
-  it("a region fit, a resize and a reveal each settle the form", () => {
+  it("a region zoom, a resize and a reveal each settle the form", () => {
+    vi.useFakeTimers();
     const { wrapper, control, viewport } = setUpFramed();
-    control.fit({ x: 0, y: 0, w: 1000, h: 560 });
+    // The wheel out as far as it goes, past the Whole map's zoom, which still counts as the whole map.
+    viewport.fire("wheel", { deltaY: 2000, deltaMode: 0, clientX: 210, clientY: 220 });
+    vi.advanceTimersByTime(WHEEL_SETTLE_MS);
     expect(wrapper.dataset["form"]).toBe("badge");
-    // Zoomed out past Whole map still counts as the whole map.
     expect(control.isWhole()).toBe(true);
-    control.fit({ x: 400, y: 200, w: 120, h: 100 });
+    control.show({ x: 400, y: 200, w: 120, h: 100 }, "west");
     expect(wrapper.dataset["form"]).toBe("plaque");
     expect(control.isWhole()).toBe(false);
     wrapper.dataset["form"] = "marked";
@@ -174,7 +176,8 @@ describe("plaques or badges, only when the view settles (#772)", () => {
     viewport.clientHeight = 100;
     control.resize();
     expect(wrapper.dataset["regions"]).toBe("hidden");
-    control.fit({ x: 400, y: 200, w: 120, h: 100 });
+    // A region zoom frames its countries with room for their plaques (#773): these are drawn at about 0.67.
+    control.show({ x: 400, y: 200, w: 120, h: 60 }, "west");
     expect(wrapper.dataset["regions"]).toBe("shown");
   });
 

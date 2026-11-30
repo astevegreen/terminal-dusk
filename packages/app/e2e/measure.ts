@@ -35,7 +35,7 @@ export const coveredOnMap = (page: Page): Promise<string[]> =>
       const r = el.getBoundingClientRect();
       if (!shown(r.left + r.width / 2, r.top + r.height / 2)) covered.push(el.textContent ?? "");
     }
-    for (const el of document.querySelectorAll(".dm-region")) {
+    for (const el of document.querySelectorAll(".dm-label-name")) {
       const name = document.createRange();
       name.selectNodeContents(el);
       const r = name.getClientRects()[0]!;

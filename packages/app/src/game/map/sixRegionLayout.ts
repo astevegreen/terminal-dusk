@@ -137,6 +137,23 @@ export const SIX_REGION_LAYOUT: MapLayout = {
     kyrgyzstan: "Kyrgyz.",
     tajikistan: "Tajik.",
   },
+  // The approved layout's short region names (docs/design/screen-layout.md); a screen reader hears the full ones.
+  regionShort: {
+    americas: "Americas",
+    "middle-east-north-africa": "Mid. East & N. Africa",
+    "eastern-europe-central-asia": "E. Europe & C. Asia",
+    "east-south-asia": "East & South Asia",
+  },
+  // Each label's centre (#773): in open water or open land inside its region's rectangle, clear of every country as
+  // drawn on the phone's whole map, both home boxes, the true places and the other labels (labelPlaces.test.ts).
+  labels: {
+    americas: { x: 409, y: 106 },
+    europe: { x: 667, y: 226 },
+    "middle-east-north-africa": { x: 741, y: 350 },
+    "sub-saharan-africa": { x: 1049, y: 610 },
+    "eastern-europe-central-asia": { x: 1323, y: 66 },
+    "east-south-asia": { x: 1549, y: 486 },
+  },
   places,
   art: WORLD_ART,
 };
