@@ -11,14 +11,12 @@ const FREE_MAP_NOTE =
 
 test("play against the AI: pick LIO and tap through a whole game against the worker AI", async ({ page }) => {
   test.setTimeout(180_000);
-  // The full game is an owner's (#686).
-  await openOwnerGame(page, "Play against the AI");
+  // The full game is an owner's (#686). This game is against Easy, to check the choice is kept for the next game
+  // (#508); that a new player meets Medium is home.e2e.ts's.
+  await openOwnerGame(page, "Play against the AI", "Easy");
   // The game against the AI deals the real first deck on the six-region map (SIX_REGION_MAP_NOTE in
   // packages/host/src/firstDeck.ts), not the developer fixture that test mode keeps.
   await expect(page.getByText(SIX_REGION_MAP_NOTE, { exact: true })).toBeVisible();
-  // A new player meets Medium; this game is against Easy, to check the choice is kept for the next game (#508).
-  await expect(page.getByRole("radio", { name: "Medium" })).toBeChecked();
-  await page.getByRole("radio", { name: "Easy" }).check();
   await page.getByRole("button", { name: "Play as LIO" }).click();
   await expect(questionOf(page)).toBeVisible();
 
@@ -49,15 +47,16 @@ test("play against the AI: pick LIO and tap through a whole game against the wor
   await expect(gameOver).toBeVisible();
   await menuClick(page, "New game");
   await expect(page.getByRole("button", { name: "Play as SAE" })).toBeVisible();
-  // New game offers the difficulty last chosen.
+  // The difficulty last chosen is still chosen on the home panel, behind the side picker's Back button (#769).
+  await page.getByRole("button", { name: "Back", exact: true }).click();
   await expect(page.getByRole("radio", { name: "Easy" })).toBeChecked();
 });
 
 for (const tier of ["Easy", "Medium", "Hard"]) {
   test(`against the AI, choosing ${tier} starts a game whose Details name ${tier} (#508)`, async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Play against the AI" }).click();
     await page.getByRole("radio", { name: tier }).check();
+    await page.getByRole("button", { name: "Play against the AI" }).click();
     await page.getByRole("button", { name: "Play as SAE" }).click();
     // The first decision is answered by both sides at once, so it shows before the AI has played. Answer until the
     // log has a line of the AI's own (it plays LIO), which proves the worker AI made at this tier answers.
@@ -103,10 +102,10 @@ test("against the AI, the side picker says who each side is and each card shows 
 test("the free Era 1 game starts from the home screen and plays its 3 turns to the end (L12)", async ({ page }) => {
   test.setTimeout(180_000);
   await page.goto("/");
+  await page.getByRole("radio", { name: "Easy" }).check();
   await page.getByRole("button", { name: "Play the free game: The Thaw (Era 1)" }).click();
   // The free game is played on the six-region map, as its note says (#767).
   await expect(page.getByText(FREE_MAP_NOTE, { exact: true })).toBeVisible();
-  await page.getByRole("radio", { name: "Easy" }).check();
   await page.getByRole("button", { name: "Play as LIO" }).click();
   await expect(questionOf(page)).toBeVisible();
   await answerToTheEnd(page);
@@ -116,9 +115,8 @@ test("the free Era 1 game starts from the home screen and plays its 3 turns to t
 
 test("the 2025-2027 game starts from the home screen and plays its 11 turns to the end (#601)", async ({ page }) => {
   test.setTimeout(240_000);
-  await openOwnerGame(page, "Play the 2025-2027 game");
+  await openOwnerGame(page, "Play the 2025-2027 game", "Easy");
   await expect(page.getByText(/^The 2025-2027 game: 11 turns/)).toBeVisible();
-  await page.getByRole("radio", { name: "Easy" }).check();
   await page.getByRole("button", { name: "Play as LIO" }).click();
   await expect(questionOf(page)).toBeVisible();
   await answerToTheEnd(page, 600);
@@ -129,10 +127,8 @@ test("the 2025-2027 game starts from the home screen and plays its 11 turns to t
 
 test("the AI's difficulty is kept after a reload (L11)", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Play against the AI" }).click();
   await expect(page.getByRole("radio", { name: "Medium" })).toBeChecked();
   await page.getByRole("radio", { name: "Hard" }).check();
   await page.reload();
-  await page.getByRole("button", { name: "Play against the AI" }).click();
   await expect(page.getByRole("radio", { name: "Hard" })).toBeChecked();
 });
