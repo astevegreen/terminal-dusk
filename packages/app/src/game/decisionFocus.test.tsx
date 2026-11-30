@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { cardAffiliation, cardName, cardQuestion } from "../testMode/fixture.ts";
 import { createTestSession } from "../testMode/session.ts";
 import {
+  ANY_CHIP,
   FIRST_CHOICE,
   FocusingGameScreen,
   MAP_CHOICE,
@@ -155,6 +156,20 @@ describe("focus for a decision whose choices are on the cards", () => {
     applyDecisionFocus(null, decision("d1"), true, root);
     expect(seen).toEqual([FIRST_CHOICE, MAP_CHOICE, STRIP_CHIP]);
     expect(focused).toBe(STRIP_CHIP);
+  });
+  it("goes to the first chip when the keyboard's place in the strip is on a pile's button (#774)", () => {
+    const seen: string[] = [];
+    let focused = "";
+    // With the place on Discard or Removed, no chip takes Tab, so only the any-chip look finds one.
+    const root: FocusRoot = {
+      querySelector: (selector) => {
+        seen.push(selector);
+        return selector === ANY_CHIP ? { focus: () => (focused = selector) } : null;
+      },
+    };
+    applyDecisionFocus(null, decision("d1"), true, root);
+    expect(seen).toEqual([FIRST_CHOICE, MAP_CHOICE, STRIP_CHIP, ANY_CHIP]);
+    expect(focused).toBe(ANY_CHIP);
   });
 });
 

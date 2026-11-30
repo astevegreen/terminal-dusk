@@ -1,15 +1,19 @@
-// What the hand strip shows (L6, #486; docs/design/screen-layout.md), drawn from the frame and display data only:
-// each card in the hand as a small chip (its points, its name and its side's colour), a lifted card with its full
-// text and the choices the waiting decision offers for it, and the counts beside the strip (the rival's hand size,
-// the deck and the discard pile). The rival's cards are never shown, only their number. No hooks here: the strip
-// itself (handStrip.tsx) holds which card is lifted.
+// What the hand strip shows (L6, #486; #774; docs/design/screen-layout.md), drawn from the frame and display data
+// only: each card in the hand as a small chip (its points, its name and its side's colour), the Discard and Removed
+// piles' cards, a lifted card with its full text and the choices the waiting decision offers for it, and the counts
+// beside the strip (the rival's hand size and the deck). The rival's cards are never shown, only their number. No
+// hooks here: the strip itself (handStrip.tsx) holds which card is lifted.
 import { SIDES } from "@terminal-dusk/engine";
-import type { CardId, Side } from "@terminal-dusk/engine";
+import type { CardId, PublicState, Side } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import type { ReactNode } from "react";
 import type { CardAffiliation } from "../decisionPrompts.tsx";
 import { SIDE_NAME } from "../displayText.ts";
 import type { CardPoints, CardRules, Label } from "../displayText.ts";
+import type { PileId } from "./drawerControl.ts";
+
+/** A pile the strip opens: the Discard or the Removed pile, with its cards newest first. */
+export type Pile = { id: PileId; chips: readonly StripChip[] };
 
 /** One card in the strip: what its chip shows. A card whose side is unknown shows as neutral. */
 export type StripChip = { card: CardId; name: string; points: number | undefined; side: Side | "neutral" };
@@ -25,6 +29,19 @@ export function chipsOf(
     name: label(card),
     points: points?.(card),
     side: affiliation(card) ?? "neutral",
+  }));
+}
+
+/** The Discard pile, then the Removed pile (the cards removed from the game), each newest first. */
+export function pilesOf(
+  pub: Pick<PublicState, "discard" | "removed">,
+  label: Label,
+  points: CardPoints | undefined,
+  affiliation: CardAffiliation,
+): Pile[] {
+  return (["discard", "removed"] as const).map((id) => ({
+    id,
+    chips: chipsOf([...pub[id]].reverse(), label, points, affiliation),
   }));
 }
 
@@ -69,9 +86,9 @@ export function LiftedCard({
   );
 }
 
-/** The counts beside the strip: the rival's hand size (both sides' for a spectator), the deck and the discard pile. */
+/** The counts beside the strip: the rival's hand size (both sides' for a spectator) and the deck. */
 export function StripCounts({ frame }: Readonly<{ frame: Frame }>) {
-  const { counts, public: pub } = frame.view;
+  const { counts } = frame.view;
   const hands =
     frame.viewer === "spectator"
       ? SIDES.map((side) => ({ side, text: `${SIDE_NAME[side]} ${counts.hands[side]}` }))
@@ -87,7 +104,6 @@ export function StripCounts({ frame }: Readonly<{ frame: Frame }>) {
         </span>
       ))}
       <span>{`Deck ${counts.deck}`}</span>
-      <span>{`Discard ${pub.discard.length}`}</span>
     </p>
   );
 }

@@ -23,7 +23,7 @@ import "./gameScreen.css";
 import "./map/mapList.css";
 import "./handStrip.css";
 import "./decisionBanner.css";
-import { LiftedCard, StripCounts, chipsOf } from "./handCards.tsx";
+import { LiftedCard, StripCounts, chipsOf, pilesOf } from "./handCards.tsx";
 import { Abilities } from "./abilities.tsx";
 import { Drawers } from "./drawers.tsx";
 import { HandStrip } from "./handStrip.tsx";
@@ -181,11 +181,13 @@ export function GameScreen({
           {waitingPrompt(data, onAnswer, "banner")}
         </Region>
         {/* The bottom edge, the whole width of the screen: the page's own controls, then the hand strip, with the
-            Log and Mute buttons at its right end. */}
+            Discard and Removed buttons after the cards and the Log and Mute buttons at its right end. */}
         <div className="game-bottom">
           {foot}
           <HandStrip
             chips={chips}
+            piles={pilesOf(pub, label, points, affiliation)}
+            renderPileCard={(chip) => <LiftedCard chip={chip} rules={rules} />}
             counts={<StripCounts frame={frame} />}
             end={
               <>
