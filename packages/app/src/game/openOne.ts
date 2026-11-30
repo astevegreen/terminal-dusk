@@ -1,10 +1,10 @@
 // One thing open at a time (principle 5, docs/design/screen-layout.md; #503), by keyboard as well as by touch. The
-// top bar's panels (topBar.tsx) and the hand strip's lifted card (handStrip.tsx) keep their own state, and a tap
+// menu and the drawers (panels.tsx) and the hand strip's lifted card (handStrip.tsx) keep their own state, and a tap
 // outside closes each through its own `pointerdown` listener, but a key press fires none. So whichever opens says so
 // on the document, and the other, while it is open, closes on hearing it. Kept apart from React and the DOM, so it
 // is tested with a plain EventTarget. Decision (architect) on #503.
 
-/** What opens: one of the top bar's panels, or a lifted card. */
+/** What opens: the menu or a drawer, or a lifted card. */
 export type Opener = "panel" | "card";
 
 const OPENED = "td:open";

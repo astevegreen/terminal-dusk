@@ -82,7 +82,7 @@
 }
 /* Buttons on the furniture are glossy pills. The ticker and the hand's chips have their own look. */
 :is(.game, .replay)[data-theme="newsDesk"]
-  :is(.game-top, .game-banner, .game-drawer, .game-lifted, .game-menu-body, .dm-tools, .replay-controls)
+  :is(.game-top, .game-prompt, .game-banner, .game-drawer, .game-lifted, .game-menu-body, .dm-tools, .replay-controls)
   button:not(.game-ticker) {
   border: 1px solid var(--game-edge);
   border-radius: 4px;

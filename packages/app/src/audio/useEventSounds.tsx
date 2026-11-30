@@ -52,7 +52,7 @@ function EventSoundsInner({ frame, pace }: { frame: Frame; pace?: Pace | undefin
 
 /**
  * `useEventSounds` as an element, for a screen that is drawn without hooks of its own. Draws nothing. Wrapped in
- * `memo`, like TopBar: a memo element is not a plain function, so the test walkers that call function components
+ * `memo`, like GamePanels: a memo element is not a plain function, so the test walkers that call function components
  * directly (testMode/promptTree.ts, online/test/screenTree.ts) step over its hooks.
  */
 export const EventSounds = memo(EventSoundsInner);

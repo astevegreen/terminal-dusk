@@ -1,5 +1,20 @@
 /* The replay viewer is the game screen (#493; src/game/), so its look is the game's and the era's theme (#481)
-   restyles it as it does the game. Only its own parts are here: both hands, in the Details panel. */
+   restyles it as it does the game. Only its own parts are here: the step controls at the bottom edge, before the
+   hand strip's counts (#770), and both hands, in the Details panel. */
+.game .game-bottom > .replay-controls {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 0 4px;
+  overflow: auto hidden;
+  background: var(--strip-bg);
+  white-space: nowrap;
+}
+.game .replay-controls > * {
+  flex: none;
+}
 .game .replay-hands h2 {
   margin: 0 0 2px;
   font-size: 1em;
