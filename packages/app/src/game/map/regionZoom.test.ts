@@ -10,7 +10,8 @@ import { FakeElement, viewOf } from "../../test/fakeElement.ts";
 import { MARKER, markerExtent, regionExtent } from "./layout.ts";
 import type { MapLayout } from "./layout.ts";
 import { controlMap } from "./mapControl.ts";
-import { tapAction } from "./mapTaps.ts";
+import { resolveTap } from "./mapTaps.ts";
+import type { TapContext } from "./mapTaps.ts";
 import { SIX_REGION_LAYOUT } from "./sixRegionLayout.ts";
 
 const sixMap = sixRegionMapConfig().setup.map!;
@@ -87,10 +88,29 @@ describe("a badge's tap zooms into its region by framing its countries", () => {
     expect(control.isWhole()).toBe(true);
   });
 
-  it("a tap that could not zoom acts as it does zoomed in: a glowing country is picked, any other shows its details", () => {
-    const zoomedIn = { form: "badge", whole: false, keyboard: false } as const;
-    expect(tapAction({ ...zoomedIn, pick: "glow" })).toBe("pick");
-    expect(tapAction({ ...zoomedIn, pick: "dim" })).toBe("details");
-    expect(tapAction({ ...zoomedIn, pick: null })).toBe("details");
+  it("a badge's tap on the whole map zooms when it can; when it cannot, a glowing country is picked and any other shows its details", () => {
+    const badgeOnWhole = { form: "badge", whole: true, keyboard: false } as const;
+    const zooms = (): boolean => true;
+    const cannot = (): boolean => false;
+    expect(resolveTap({ ...badgeOnWhole, pick: "glow" }, zooms)).toBe("zoom");
+    expect(resolveTap({ ...badgeOnWhole, pick: null }, zooms)).toBe("zoom");
+    expect(resolveTap({ ...badgeOnWhole, pick: "glow" }, cannot)).toBe("pick");
+    expect(resolveTap({ ...badgeOnWhole, pick: null }, cannot)).toBe("details");
+  });
+
+  it("tries no zoom for a tap that does not zoom", () => {
+    const tried: string[] = [];
+    const zoom = (): boolean => {
+      tried.push("zoom");
+      return true;
+    };
+    const cases: TapContext[] = [
+      { form: "plaque", whole: true, keyboard: false, pick: "glow" },
+      { form: "badge", whole: false, keyboard: false, pick: "glow" },
+      { form: "badge", whole: true, keyboard: true, pick: "glow" },
+      { form: "badge", whole: true, keyboard: false, pick: "dim" },
+    ];
+    expect(cases.map((c) => resolveTap(c, zoom))).toEqual(["pick", "pick", "pick", "details"]);
+    expect(tried).toEqual([]);
   });
 });

@@ -25,7 +25,7 @@ import type { MapControl } from "./map/mapControl.ts";
 import { pickState, tappable, type MapPicks } from "./map/mapPicks.ts";
 import { MapPanel } from "./map/MapPanel.tsx";
 import type { MapMode } from "./map/MapPanel.tsx";
-import { tapAction, tappedCountry, targetOf } from "./map/mapTaps.ts";
+import { resolveTap, tappedCountry, targetOf } from "./map/mapTaps.ts";
 import type { MarkerHandlers, TapHow } from "./map/Marker.tsx";
 import { nextPulse } from "./map/pulse.ts";
 import type { Pulse } from "./map/pulse.ts";
@@ -135,13 +135,10 @@ function ZoomableMapInner({
           whole: ctl?.isWhole() ?? true,
           keyboard: how.keyboard,
         };
-        let action = tapAction(context);
-        if (action === "zoom") {
-          // Where the region's countries frame no closer than the whole map, the tap acts as it does zoomed in, so
-          // every country can be picked by a finger (#772).
+        const action = resolveTap(context, () => {
           const rect = regionOf(now.layout, now.pub, country);
-          if (rect === undefined || ctl?.frame(rect) !== true) action = tapAction({ ...context, whole: false });
-        }
+          return rect !== undefined && ctl?.frame(rect) === true;
+        });
         const choice = now.picks === undefined ? undefined : tappable(now.picks.choices, country);
         if (action === "pick" && choice !== undefined && now.onAnswer !== undefined) {
           setOpen(null);

@@ -32,6 +32,16 @@ export function tapAction({ pick, form, whole, keyboard }: TapContext): TapActio
   return zooms ? "zoom" : "details";
 }
 
+/**
+ * What a tap on a country does, zooming when it should: `zoom` tries to zoom into the country's region and says
+ * whether it could. Where it could not (the region's countries frame no closer than the whole map), the tap acts as
+ * it does zoomed in, so every country can be picked by a finger (#772).
+ */
+export function resolveTap(context: TapContext, zoom: () => boolean): TapAction {
+  const action = tapAction(context);
+  return action === "zoom" && !zoom() ? tapAction({ ...context, whole: false }) : action;
+}
+
 /** A marker's tap target on screen: its drawn size, at least 44 px each way (a badge is a 44 px square). */
 export const targetOf = (form: MarkerForm, plaque: Size): Size =>
   form === "badge" ? { w: TAP, h: TAP } : { w: Math.max(TAP, plaque.w), h: Math.max(TAP, plaque.h) };
