@@ -16,7 +16,7 @@ import {
   tapCountry,
   yourDecision,
 } from "./answer.ts";
-import { mapForm, tapMiddle } from "./mapTaps.ts";
+import { mapForm, nextFrames, tapMiddle } from "./mapTaps.ts";
 import { startSixRegionGame } from "./start.ts";
 
 const banner = (page: Page): Locator => page.getByTestId("decision");
@@ -114,7 +114,7 @@ test("a placing: tap a glowing country to place; a dim one or a drag never answe
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height / 2 + 10, { steps: 6 });
   await page.mouse.up();
-  await page.waitForTimeout(150);
+  await nextFrames(page);
   expect(await questionIdOf(page)).toBe(question);
 
   // A tap answers, on a target at least 44 px tall: a badge on the whole map first zooms into its region, and there

@@ -41,7 +41,7 @@ type DetailsProps = {
 };
 
 function CountryDetailsInner({ facts, place, onClose }: Readonly<DetailsProps>) {
-  const box = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDialogElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
 
@@ -73,7 +73,7 @@ function CountryDetailsInner({ facts, place, onClose }: Readonly<DetailsProps>) 
       style={{ left: facts.x, top: facts.y }}
     >
       {/* The anchor above is a point at the country; the box beside it is the dialog. */}
-      <div ref={box} className="dm-details-box" role="dialog" aria-label={facts.name} tabIndex={-1}>
+      <dialog ref={box} open className="dm-details-box" aria-label={facts.name} tabIndex={-1}>
         <h3 className="dm-details-name">{facts.name}</h3>
         <dl className="dm-details-facts">
           <dt>Region</dt>
@@ -93,7 +93,7 @@ function CountryDetailsInner({ facts, place, onClose }: Readonly<DetailsProps>) 
         <button type="button" className="dm-details-close" onClick={() => onClose()}>
           Close
         </button>
-      </div>
+      </dialog>
     </div>
   );
 }

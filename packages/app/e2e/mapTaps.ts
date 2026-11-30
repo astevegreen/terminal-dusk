@@ -46,3 +46,7 @@ export async function tapRegion(page: Page, name: string): Promise<void> {
   if (spot === null) throw new Error(`every spot of ${name} in view is covered`);
   await page.mouse.click(spot.x, spot.y);
 }
+
+/** Waits until the page has drawn two more frames: anything a tap, a click or a drag's end set off has run by then. */
+export const nextFrames = (page: Page): Promise<void> =>
+  page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));

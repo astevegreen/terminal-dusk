@@ -222,6 +222,12 @@
 .dm-details-box {
   outline: none;
   position: absolute;
+  /* An open <dialog> that is not modal: its browser defaults (centred across its anchor, sized to fit) undone. */
+  inset: auto;
+  margin: 0;
+  height: auto;
+  max-width: none;
+  max-height: none;
   box-sizing: border-box;
   width: var(--map-details-w);
   padding: 8px 10px;

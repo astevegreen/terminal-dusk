@@ -7,7 +7,7 @@
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import { countryButtons, decisionButtons, playFromStrip, tapAnswer, tapCountry, yourDecision } from "./answer.ts";
-import { drawnForms, mapForm, tapRegion } from "./mapTaps.ts";
+import { drawnForms, mapForm, nextFrames, tapRegion } from "./mapTaps.ts";
 import { startSixRegionGame } from "./start.ts";
 
 type View = { scale: number; x: number; y: number };
@@ -172,7 +172,7 @@ test("a drag moves the zoomed-in map without zooming, and is not a tap on the re
   expect(after.scale).toBe(before.scale);
   expect(after.x).not.toBe(before.x);
   // A tap on a region would have fitted it, changing the scale: the drag's click was not a tap.
-  await page.waitForTimeout(100);
+  await nextFrames(page);
   expect((await viewOf(area)).scale).toBe(before.scale);
 });
 

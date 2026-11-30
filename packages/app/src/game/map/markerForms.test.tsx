@@ -95,7 +95,7 @@ describe("a country's details box", () => {
   const box = (element: ReactElement): string => renderToString(element);
   it("is a dialog named after the country that says it in words", () => {
     const m = box(<CountryDetails facts={facts} place={{ side: "right", grow: "down" }} onClose={() => {}} />);
-    expect(m).toMatch(/role="dialog" aria-label="Cuba" tabindex="-1"/);
+    expect(m).toMatch(/<dialog open="" class="dm-details-box" aria-label="Cuba" tabindex="-1">/);
     for (const text of ["Americas", "Stability", ">3<", "Battleground", ">Yes<", "LIO influence", ">1<", ">4<"])
       expect(m).toContain(text);
     expect(m).toContain("SAE controls it");

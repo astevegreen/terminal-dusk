@@ -21,6 +21,8 @@ export const FRAME_MARGIN = 8;
 export const framePad = (plaque: Size): Size => ({ w: plaque.w / 2 + FRAME_MARGIN, h: plaque.h / 2 + FRAME_MARGIN });
 /** The smallest tap target (.claude/rules/app.md); a badge's target is a square this wide around its centre. */
 export const TAP = 44;
+/** A badge's tap target: a TAP-sized square. */
+const BADGE_TARGET: Size = { w: TAP, h: TAP };
 
 /** Where the layout point `p` is drawn on screen in `view`. */
 export const onScreen = (view: View, p: Point): Point => ({
@@ -51,7 +53,7 @@ export function markerForm(centres: readonly Point[], plaque: Size, screen: Size
 export function nearestTarget<K>(
   centres: ReadonlyMap<K, Point>,
   at: Point,
-  target: Size = { w: TAP, h: TAP },
+  target: Size = BADGE_TARGET,
 ): K | undefined {
   let best: K | undefined;
   let bestDistance = Infinity;
