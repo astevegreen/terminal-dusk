@@ -200,4 +200,9 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   out on this PC when the gate runs the app and server suites together (2 of 3 runs on clean main 3282f28; it passes
   alone): give it its own time limit or a shorter game. [29 Nov 2026, local gate on #761]
 
+- CI's `db` job can fail before any test runs with "failed to bind host port 0.0.0.0:44324/tcp: address already in
+  use": the local stack's ports (`packages/server/supabase/config.toml`, 443xx since #389) lie inside Linux's
+  temporary port range, so a runner may already hold one. Reserve them in the job (`.github/workflows/ci.yml`) or
+  retry the start; a workflow change needs a day session. [30 Nov 2026, run 46473848866 on #794]
+
 ## Docs
