@@ -4,75 +4,15 @@
 import { describe, expect, it } from "vitest";
 import { MAX_ZOOM, fitTransform, transformCss } from "./fitTransform.ts";
 import type { View } from "./fitTransform.ts";
-import { controlMap } from "./mapControl.ts";
-import type { SavedView } from "./mapControl.ts";
-
-type Listener = (event: FakeEvent) => void;
-type FakeEvent = Record<string, unknown> & { prevented: boolean; stopped: boolean };
-
-/** Just enough of an element for mapControl: listeners, a size, a place on the page, pointer capture, a style. */
-class FakeElement {
-  readonly listeners: { type: string; fn: Listener; options: unknown }[] = [];
-  readonly style = { transform: "" };
-  readonly captured = new Set<number>();
-  clientWidth: number;
-  clientHeight: number;
-  constructor(clientWidth = 500, clientHeight = 400) {
-    this.clientWidth = clientWidth;
-    this.clientHeight = clientHeight;
-  }
-  addEventListener(type: string, fn: Listener, options?: unknown) {
-    this.listeners.push({ type, fn, options });
-  }
-  removeEventListener(type: string, fn: Listener) {
-    const at = this.listeners.findIndex((l) => l.type === type && l.fn === fn);
-    if (at >= 0) this.listeners.splice(at, 1);
-  }
-  getBoundingClientRect() {
-    return { left: 10, top: 20 };
-  }
-  setPointerCapture(id: number) {
-    this.captured.add(id);
-  }
-  hasPointerCapture(id: number) {
-    return this.captured.has(id);
-  }
-  fire(type: string, init: Record<string, unknown> = {}): FakeEvent {
-    const event: FakeEvent = {
-      prevented: false,
-      stopped: false,
-      ...init,
-      preventDefault() {
-        event.prevented = true;
-      },
-      stopPropagation() {
-        event.stopped = true;
-      },
-    };
-    for (const l of this.listeners.filter((l) => l.type === type)) l.fn(event);
-    return event;
-  }
-}
+import type { MapFrame, SavedView } from "./mapControl.ts";
+import { mapOn } from "../../test/fakeElement.ts";
 
 const content = { w: 1000, h: 560 };
 const whole = (w = 500, h = 400): View => fitTransform({ x: 0, y: 0, ...content }, { w, h });
-/** The view a transform string writes, read back. */
-function viewOf(transform: string): View {
-  const m = /^translate\((-?[\d.e-]+)px, (-?[\d.e-]+)px\) scale\(([\d.e-]+)\)$/.exec(transform);
-  if (!m) throw new Error(`not a map transform: ${transform}`);
-  return { x: Number(m[1]), y: Number(m[2]), scale: Number(m[3]) };
-}
 
-function setUp(saved: SavedView = { current: null }, size?: [number, number]) {
-  const viewport = new FakeElement(...(size ?? []));
-  const wrapper = new FakeElement();
-  const control = controlMap(viewport as unknown as HTMLElement, wrapper as unknown as HTMLElement, content, saved);
-  /** A pointer event at a point inside the viewport (the page is offset by 10, 20). */
-  const pointer = (type: string, id: number, x: number, y: number, extra: Record<string, unknown> = {}) =>
-    viewport.fire(type, { pointerId: id, clientX: x + 10, clientY: y + 20, pointerType: "touch", button: 0, ...extra });
-  return { viewport, wrapper, control, saved, pointer, view: () => viewOf(wrapper.style.transform) };
-}
-
+/** The map wired to stand-in elements, on a map area of `size` (500x400 when left out). */
+const setUp = (saved: SavedView = { current: null }, size?: [number, number], frame?: MapFrame) =>
+  mapOn(content, saved, size, frame);
 describe("starting", () => {
   it("shows the whole map, written as the wrapper's transform and kept in the saved view", () => {
     const { wrapper, saved } = setUp();

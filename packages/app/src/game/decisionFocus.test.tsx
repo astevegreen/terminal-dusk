@@ -181,8 +181,10 @@ describe("focus for a decision whose choices are countries (L7, #487)", () => {
     // Without scrolling: only the map's one CSS transform may move the map area (Decision 6).
     expect(options).toEqual({ preventScroll: true });
   });
-  it("looks for the glowing countries' buttons in the drawn map and in the List", () => {
-    expect(MAP_CHOICE).toContain(".dm-marker button");
+  it("looks for the glowing countries' buttons in the drawn map and in the List, never a dim country's (#772)", () => {
+    // Every country on the drawn map is a button (a dim one opens its details); only a glowing one is a choice.
+    expect(MAP_CHOICE).toContain(".dm-marker .dm-pick");
+    expect(MAP_CHOICE).not.toContain("dm-tap");
     expect(MAP_CHOICE).toContain(".map-pick");
   });
 });

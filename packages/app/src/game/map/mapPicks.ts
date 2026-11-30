@@ -2,13 +2,11 @@
 // choice (countryChoices.ts) and what a tap on it does. Built in ZoomableMap from the decision's options only.
 import type { CountryId } from "@terminal-dusk/engine";
 import type { Choice } from "../../promptChoices.tsx";
-import type { PickHandlers, PickState } from "./Marker.tsx";
+import type { PickState } from "./Marker.tsx";
 
 export type MapPicks = {
   /** The country choices, keyed by country; empty when the waiting decision names none. */
   choices: ReadonlyMap<CountryId, Choice>;
-  /** The drawn map's handlers: a tap answers, or zooms in first while the marker is too small to tap. */
-  on: PickHandlers;
   /** The List answers at once: its buttons are always large enough. */
   answer: (choice: Choice) => void;
 };

@@ -42,7 +42,11 @@ async function watchTheAi(page: Page): Promise<void> {
     const look = (): void => {
       const ticker = document.querySelector(".game-ticker-line")?.textContent ?? "";
       const touched = [...document.querySelectorAll<HTMLElement>('.dm-marker[data-touched="true"]')].map((el) => {
-        const s = getComputedStyle(el);
+        // The country as drawn: its plaque or its badge, whichever shows (#772).
+        const drawn = [...el.querySelectorAll<HTMLElement>(".dm-plaque, .dm-badge")].find(
+          (form) => getComputedStyle(form).display !== "none",
+        );
+        const s = getComputedStyle(drawn ?? el);
         return {
           id: el.dataset["country"]!,
           animation: s.animationName,

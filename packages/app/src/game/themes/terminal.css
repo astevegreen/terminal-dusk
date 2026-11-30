@@ -50,6 +50,10 @@
   --map-marker-text: #ffffff;
   --map-home-fill: #e9ffec;
   --map-badge-fill: #e9ffec;
+  --map-plaque-fill: rgba(2, 6, 2, 0.9);
+  --map-details-fill: rgba(2, 6, 2, 0.96);
+  --map-details-text: #e9ffec;
+  --map-details-edge: #e9ffec;
   --map-battleground: #f0ff5a;
   --map-touched: #f0ff5a;
   --map-touched-glow: rgba(240, 255, 90, 0.45);

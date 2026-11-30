@@ -1,7 +1,7 @@
 // Choosing countries on the map (L7, #487): the countries the waiting decision lists glow with a button named after
-// the choice and the country's numbers, the rest dim with no button (so a tap on one falls through to its region),
-// and the List offers the same choices as buttons. Drawn without a browser: the zoom-or-answer rule and the drag
-// guard are in mapControl.test.ts and the end-to-end tests.
+// the choice and the country in words, the rest dim with a button that only opens their details (#772), and the
+// List offers the same choices as buttons. Drawn without a browser: what a tap does is in mapTaps.test.ts, the drag
+// guard in mapControl.test.ts, and both in the end-to-end tests.
 import type { AnswerValue, CountryId, Decision } from "@terminal-dusk/engine";
 import { isValidElement } from "react";
 import type { ReactElement, ReactNode } from "react";
@@ -14,7 +14,7 @@ import { baseFrame, map, withMap } from "../test/mapFixture.ts";
 import { DrawnMap } from "./DrawnMap.tsx";
 import { layoutFor } from "./layoutFor.ts";
 import { Marker } from "./Marker.tsx";
-import type { MarkerProps } from "./Marker.tsx";
+import type { MarkerHandlers, MarkerProps, TapHow } from "./Marker.tsx";
 import { pickState } from "./mapPicks.ts";
 import type { MapPicks } from "./mapPicks.ts";
 
@@ -28,43 +28,54 @@ const placing: Decision = {
 
 /** The picks for `decision`, recording what each handler was called with. */
 function picksFor(decision: Decision) {
-  const picked: [CountryId, boolean][] = [];
+  const tapped: [CountryId, TapHow][] = [];
   const revealed: CountryId[] = [];
   const answered: AnswerValue[] = [];
   const picks: MapPicks = {
     choices: picksByCountry(countryChoices(decision, countryNames(map))),
-    on: { pick: (c, keyboard) => picked.push([c, keyboard]), reveal: (c) => revealed.push(c) },
     answer: (choice) => answered.push(choice.value),
   };
-  return { picks, picked, revealed, answered };
+  const on: MarkerHandlers = { tap: (c, how) => tapped.push([c, how]), reveal: (c) => revealed.push(c) };
+  return { picks, on, tapped, revealed, answered };
 }
 
+const NO_TAPS: MarkerHandlers = { tap: () => {}, reveal: () => {} };
 const drawnHtml = (picks: MapPicks | undefined): string =>
-  renderToString(<DrawnMap pub={pub} layout={layoutFor(map)} touched={new Set()} onRegion={() => {}} picks={picks} />);
+  renderToString(
+    <DrawnMap
+      pub={pub}
+      layout={layoutFor(map)}
+      touched={new Set()}
+      onRegion={() => {}}
+      picks={picks}
+      markers={NO_TAPS}
+    />,
+  );
 const markerOf = (html: string, id: string): string =>
   new RegExp(`<li class="dm-marker" data-country="${id}"[^>]*>.*?</li>`).exec(html)?.[0] ?? "";
 
 describe("the drawn map while a decision asks for a country", () => {
   const { picks } = picksFor(placing);
   const html = drawnHtml(picks);
-  it("makes the listed countries glow, each with one button named after the choice, then its numbers", () => {
+  it("makes the listed countries glow, each with one button named after the choice, then the country in words", () => {
     for (const id of ["w2", "e1"]) expect(markerOf(html, id)).toContain('data-pick="glow"');
     expect(markerOf(html, "w2")).toMatch(
-      /<button type="button" class="dm-pick" data-choice="Place in Cedaria"><span class="dm-sr">Place in Cedaria: LIO 2, SAE 1, stability 3<\/span><\/button>/,
+      /<button type="button" class="dm-pick" data-choice="Place in Cedaria"><span class="dm-sr">Place in Cedaria: Western Shore, LIO 2, SAE 1, stability 3, nobody controls it<\/span><\/button>/,
     );
-    expect(markerOf(html, "e1")).toContain("Place in Birchmark: LIO 1, SAE 2, stability 1");
+    expect(markerOf(html, "e1")).toContain("Place in Birchmark: Eastern Reach, LIO 1, SAE 2, stability 1");
     expect(html.match(/<button[^>]*class="dm-pick"/g)).toHaveLength(2);
   });
-  it("dims every other country, with no button, so a tap on it reaches its region", () => {
+  it("dims every other country, whose button only opens its details and is not in the keyboard's way (#772)", () => {
     for (const id of ["w1", "w3", "e2"]) {
       expect(markerOf(html, id)).toContain('data-pick="dim"');
-      expect(markerOf(html, id)).not.toContain("<button");
+      expect(markerOf(html, id)).toMatch(/<button type="button" class="dm-tap" tabindex="-1">/);
+      expect(markerOf(html, id)).not.toContain("dm-pick");
     }
   });
   it("names countries, never their ids, in what a reader hears", () => {
     expect(html).not.toMatch(/Place in [we]\d/);
   });
-  it("draws no glow, no dim and no button when no decision asks for a country", () => {
+  it("draws no glow, no dim and no pick button when no decision asks for a country", () => {
     const none = drawnHtml(undefined);
     expect(none).not.toContain("data-pick");
     expect(none).not.toContain("dm-pick");
@@ -90,11 +101,12 @@ function pickButtonOf(
 }
 
 describe("a glowing country's button", () => {
-  const { picks, picked, revealed } = picksFor(placing);
+  const { on, tapped, revealed } = picksFor(placing);
   const props: MarkerProps = {
     id: "w2",
     name: "Cedaria",
     short: "Cedaria",
+    region: "Western Shore",
     x: 100,
     y: 100,
     lio: 2,
@@ -105,15 +117,15 @@ describe("a glowing country's button", () => {
     touched: false,
     pick: "glow",
     choice: "Place in Cedaria",
-    on: picks.on,
+    on,
   };
   const button = pickButtonOf(props);
-  it("tells the map whether a tap (detail 1) or the keyboard (detail 0) clicked it", () => {
-    button.props.onClick({ detail: 1 });
+  it("tells the map whether a tap (detail 1, with where it was) or the keyboard (detail 0) clicked it", () => {
+    button.props.onClick({ detail: 1, clientX: 30, clientY: 40 });
     button.props.onClick({ detail: 0 });
-    expect(picked).toEqual([
-      ["w2", false],
-      ["w2", true],
+    expect(tapped).toEqual([
+      ["w2", { keyboard: false, at: { x: 30, y: 40 } }],
+      ["w2", { keyboard: true }],
     ]);
   });
   it("asks the map to move to it when the keyboard's focus arrives, not a pointer's", () => {
