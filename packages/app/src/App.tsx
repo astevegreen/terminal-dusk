@@ -116,6 +116,7 @@ export function App({
         label: game?.cardName ?? cardName,
         question: game?.cardQuestion ?? cardQuestion,
         rules: game?.cardRules,
+        points: game ? pointsOf(game.ruleset) : undefined,
         affiliation: game?.cardAffiliation ?? fixtureAffiliation,
       };
       return (

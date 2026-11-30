@@ -40,7 +40,7 @@ export const OWNER_PAGE = "/e2e/owner/index.html";
 
 /**
  * A page whose "Play against the AI" plays a game with no map (e2e/nomap/): none of the app's own home buttons does
- * since #767, but online games and older replays still draw that layout.
+ * since #767, but online games stored before #768 and older replays still draw that layout.
  */
 export const NO_MAP_PAGE = "/e2e/nomap/index.html";
 
