@@ -6,13 +6,18 @@
 // pinch, or a pause after the wheel) it asks markerForm.ts and writes the answer as the wrapper's `data-form`, and
 // whether the region names are large enough to tap as `data-regions`. During a pan or zoom both stay as they were,
 // and React never renders. Decisions (architect) on #772.
+// The region header (#773) covers the top of the map area while zoomed in past the whole map: the view is clamped and
+// zoomed below it, and each settle says which region the view is on (`onRegion`): the one last zoomed to, or, once
+// the player has moved the map, the one at the middle of the room below the header.
 import {
   MAX_ZOOM,
+  below,
   clampView,
   fitTransform,
   focusTransform,
   frameExtent,
   minScale,
+  regionView,
   revealView,
   transformCss,
   zoomAt,
@@ -22,39 +27,49 @@ import { NO_GESTURE, pointerDown, pointerMove, pointerUp, wheelFactor } from "./
 import type { Point, Rect, Size } from "./layout.ts";
 import { PLAQUE, framePad, markerForm, onScreen, regionsTappable } from "./markerForm.ts";
 import type { MarkerForm } from "./markerForm.ts";
+import { nearestRegion } from "./regionCycle.ts";
 
 /** The view, kept by ZoomableMap in a ref, so it lasts while the map is redrawn or the List is shown. */
 export type SavedView = { current: View | null };
 
 /**
  * What the map frames and checks (#772): the countries' and home boxes' extent, every country's centre, and the
- * regions' rectangles, whose name buttons hide when the smallest is drawn under 44 px.
+ * regions' rectangles, whose buttons hide when the smallest is drawn under 44 px. For the region header (#773): how
+ * much of the map area's top it covers when zoomed in, and who hears which region the view settled on.
  */
-export type MapFrame = { extent: Rect; countries: readonly Point[]; regions?: readonly Rect[] };
+export type MapFrame = {
+  extent: Rect;
+  countries: readonly Point[];
+  regions?: readonly (Rect & { id?: string })[];
+  headerRoom?: () => number;
+  onRegion?: (region: string) => void;
+};
 
 /** How long after the last wheel event the view counts as settled, in ms. */
 export const WHEEL_SETTLE_MS = 150;
 /** A hair over the Whole map's zoom still counts as the whole map, after rounding. */
 const WHOLE_SLACK = 1e-6;
+/** The least a zoom to a region goes past the whole map's, so it always shows the header (#773). */
+const PAST_WHOLE = 1.05;
 
 export type MapControl = {
-  /** Shows `rect` (a region) as large as fits, centred. */
-  fit: (rect: Rect) => void;
+  /** Zooms to `region`, whose countries `extent` holds, below the header, always past the whole map (#773). */
+  show: (extent: Rect, region: string) => void;
   /** Shows the whole map: every country and home box as large as fits, with room for its plaque (#772). */
   whole: () => void;
   /**
    * Shows `extent` (a region's countries, layout.ts regionExtent) as large as fits with room for its plaques, as
-   * Whole map frames them all (#772). False, moving nothing, when that view would still be the whole map, or the map
-   * area has no size: there is nothing closer to zoom to.
+   * Whole map frames them all (#772), below the header; `region` names it (#773). False, moving nothing, when that
+   * view would still be the whole map, or the map area has no size: there is nothing closer to zoom to.
    */
-  frame: (extent: Rect) => boolean;
+  frame: (extent: Rect, region?: string) => boolean;
   /**
    * Zooms in on `country` in `region` until a marker is drawn at least `pickScale` times its size (L7, #487): the
    * region fitted, or larger and centred on the country, within the clamps. False when that is the view already
    * (or the map area has no size), so there is nothing to zoom to.
    */
   focus: (region: Rect, country: Point, pickScale: number) => boolean;
-  /** Moves the map, without zooming, just enough to show `rect` (a marker the keyboard's focus is on). */
+  /** Moves the map, without zooming, just enough to show `rect` (a marker the keyboard's focus is on) uncovered. */
   reveal: (rect: Rect) => void;
   /** How large the map is drawn now: 1 is the layout's own size; 0 before the map area has a size. */
   scale: () => number;
@@ -64,6 +79,10 @@ export type MapControl = {
   form: () => MarkerForm;
   /** Whether the map shows the whole map, or less zoomed in than it (a pinch out past it). */
   isWhole: () => boolean;
+  /** The region the view last settled on (#773), or undefined before that or on a map with no named regions. */
+  region: () => string | undefined;
+  /** How much of the map area's top the header covers now, in CSS px: 0 on the whole map. */
+  top: () => number;
   /** A plaque's size on screen now, in CSS px, from the stylesheet (it is larger on a large screen). */
   plaque: () => Size;
   /** Fits the view to the map area's new size: still the whole map if it was, otherwise within the clamps. */
@@ -104,9 +123,14 @@ export function controlMap(
   let settledView: View | null = null;
   let settledWhole = false;
   let wheelTimer: ReturnType<typeof setTimeout> | undefined;
+  /** The header's room and the zoom past which it shows, measured as the view is zoomed or resized, not on a drag. */
+  let header = { room: 0, past: 0 };
+  /** The region the view was last zoomed to, until the player moves it; and the region it last settled on. */
+  let aim: string | undefined;
+  let named: string | undefined;
 
   const screen = (): Size => ({ w: viewport.clientWidth, h: viewport.clientHeight });
-  const bounds = (): Bounds => ({ content, viewport: screen() });
+  const bounds = (): Bounds => ({ content, viewport: screen(), header });
   const plaque = (): Size => ({
     w: cssPx(wrapper, "--map-plaque-w") ?? PLAQUE.w,
     h: cssPx(wrapper, "--map-plaque-h") ?? PLAQUE.h,
@@ -122,6 +146,11 @@ export function controlMap(
     wrapper.style.transform = transformCss(view);
     wrapper.style.setProperty("--dm-scale", String(view.scale));
   };
+  const measure = (): void => {
+    const now = screen();
+    if (hasSize(now)) header = { room: frame?.headerRoom?.() ?? 0, past: wholeOn(now).scale + WHOLE_SLACK };
+  };
+  const top = (): number => (saved.current !== null && saved.current.scale > header.past ? header.room : 0);
   const isWhole = (): boolean => {
     const now = screen();
     return saved.current === null || !hasSize(now) || saved.current.scale <= wholeOn(now).scale + WHOLE_SLACK;
@@ -140,6 +169,10 @@ export function controlMap(
     wrapper.dataset["form"] = form;
     wrapper.dataset["whole"] = String(settledWhole);
     wrapper.dataset["regions"] = regionsTappable(frame?.regions ?? [], view.scale) ? "shown" : "hidden";
+    const now = screen();
+    const middle = { x: (now.w / 2 - view.x) / view.scale, y: ((top() + now.h) / 2 - view.y) / view.scale };
+    named = aim ?? nearestRegion(frame?.regions ?? [], middle);
+    if (named !== undefined) frame?.onRegion?.(named);
   };
   const showSettled = (view: View): void => {
     show(view);
@@ -168,12 +201,14 @@ export function controlMap(
     // stylesheet, which a resize across a breakpoint changes (#772).
     const wasWhole =
       was === null || !hasSize(shownOn) || (settledWhole && settledView !== null && sameView(was, settledView));
+    measure();
     showSettled(wasWhole ? wholeOn(now) : clampView(was, bounds()));
   };
 
   const onWheel = (event: WheelEvent): void => {
     event.preventDefault();
     if (saved.current === null) return;
+    aim = undefined;
     show(zoomAt(saved.current, wheelFactor(event.deltaY, event.deltaMode, event.ctrlKey), at(event), bounds()));
     clearTimeout(wheelTimer);
     wheelTimer = setTimeout(settleWheel, WHEEL_SETTLE_MS);
@@ -197,7 +232,9 @@ export function controlMap(
     if (!gesture.dragging) return;
     // Taken only once it is a drag, so a tap's click still reaches the region button under it.
     if (!viewport.hasPointerCapture(event.pointerId)) capture(event.pointerId);
-    if (!sameView(next.view, saved.current)) show(next.view);
+    if (sameView(next.view, saved.current)) return;
+    aim = undefined;
+    show(next.view);
   };
   const onUp = (event: PointerEvent): void => {
     const was = gesture;
@@ -227,39 +264,64 @@ export function controlMap(
   observer?.observe(viewport);
 
   const start = screen();
-  if (hasSize(start)) showSettled(saved.current === null ? wholeOn(start) : clampView(saved.current, bounds()));
+  if (hasSize(start)) {
+    measure();
+    showSettled(saved.current === null ? wholeOn(start) : clampView(saved.current, bounds()));
+  }
+
+  /** Measures the header afresh for a zoom or a move the map makes itself; false while the map area has no size. */
+  const ready = (): boolean => {
+    if (!hasSize(screen())) return false;
+    measure();
+    return true;
+  };
+  /** The map area below the header, where a zoom fits what it shows. */
+  const open = (): Size => ({ w: screen().w, h: screen().h - header.room });
+  const largest = (): number => minScale(bounds()) * MAX_ZOOM;
 
   return {
-    fit: (rect) => {
-      if (hasSize(screen())) showSettled(clampView(fitTransform(rect, screen()), bounds()));
+    show: (extent, region) => {
+      if (!ready()) return;
+      aim = region;
+      const least = wholeOn(screen()).scale * PAST_WHOLE;
+      const next = regionView(extent, screen(), header.room, framePad(plaque()), least, largest());
+      showSettled(clampView(next, bounds()));
     },
     whole: () => {
-      if (hasSize(screen())) showSettled(wholeOn(screen()));
+      if (!ready()) return;
+      aim = undefined;
+      showSettled(wholeOn(screen()));
     },
-    frame: (extent) => {
-      const now = screen();
-      if (!hasSize(now)) return false;
-      const largest = minScale(bounds()) * MAX_ZOOM;
-      const next = clampView(frameExtent(extent, now, framePad(plaque()), largest), bounds());
-      if (next.scale <= wholeOn(now).scale + WHOLE_SLACK) return false;
+    frame: (extent, region) => {
+      if (!ready()) return false;
+      const framed = below(frameExtent(extent, open(), framePad(plaque()), largest()), header.room);
+      const next = clampView(framed, bounds());
+      if (next.scale <= header.past) return false;
+      aim = region;
       showSettled(next);
       return true;
     },
     focus: (region, country, pickScale) => {
-      if (!hasSize(screen())) return false;
-      const largest = minScale(bounds()) * MAX_ZOOM;
-      const next = clampView(focusTransform(region, country, screen(), pickScale, largest), bounds());
+      if (!ready()) return false;
+      const focused = below(focusTransform(region, country, open(), pickScale, largest()), header.room);
+      const next = clampView(focused, bounds());
       if (saved.current !== null && sameView(next, saved.current)) return false;
+      aim = undefined;
       showSettled(next);
       return true;
     },
     reveal: (rect) => {
-      if (saved.current !== null && hasSize(screen())) showSettled(revealView(saved.current, rect, bounds()));
+      if (saved.current === null || !ready()) return;
+      const next = revealView(saved.current, rect, bounds());
+      if (!sameView(next, saved.current)) aim = undefined;
+      showSettled(next);
     },
     scale: () => saved.current?.scale ?? 0,
     view: () => saved.current,
     form: () => form,
     isWhole,
+    region: () => named,
+    top,
     plaque,
     resize,
     dispose: () => {

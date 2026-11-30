@@ -84,16 +84,24 @@
   --map-dim-opacity: 0.45;
   --map-dim-filter: saturate(0.4);
 
-  /* Region standings chips (L8, #488): one line per side, in its colour; a side with nothing there is faded. */
+  /* Region labels (#773; standings chips since L8, #488), in screen px at every zoom: each side's pips and points in
+     its colour; a side with nothing there is faded. */
+  --map-label-name-size: 10px;
   --map-chip-text: #ffffff;
   --map-chip-edge: #222222;
   --map-chip-edge-width: 1px;
   --map-chip-radius: 4px;
-  --map-chip-font-size: 14px;
-  --map-chip-line: 19px;
-  --map-chip-pad: 5px;
-  --map-chip-gap: 2px;
+  --map-chip-font-size: 10px;
+  --map-chip-line: 13px;
+  --map-chip-pad: 2px;
+  --map-chip-gap: 3px;
   --map-chip-none-opacity: 0.6;
+  --map-pip-size: 4px;
+
+  /* The region header (#773), zoomed in: at most 42 px tall on a phone. */
+  --map-header-h: 42px;
+  --map-header-name-size: 13px;
+  --map-header-line-size: 11px;
 
   /* Country plaques and badges (#772), in screen px at every zoom: a plaque wherever plaques fit, otherwise a badge
      with a 44 px tap target. mapControl.ts reads the plaque's size to decide which. */
@@ -124,5 +132,14 @@
     --map-plaque-h: 36px;
     --map-plaque-name-size: 11px;
     --map-plaque-num-size: 11px;
+    --map-label-name-size: 14px;
+    --map-chip-font-size: 12px;
+    --map-chip-line: 16px;
+    --map-chip-pad: 5px;
+    --map-chip-gap: 4px;
+    --map-pip-size: 7px;
+    --map-header-h: 50px;
+    --map-header-name-size: 15px;
+    --map-header-line-size: 13px;
   }
 }

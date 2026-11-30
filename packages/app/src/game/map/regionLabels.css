@@ -1,0 +1,80 @@
+/* Region labels (#773; standings since L8, #488), inside each region's button on the drawn map. A label undoes the
+   wrapper's zoom (--dm-scale, mapControl.ts), so it is drawn at the same size on screen, and shows on the whole map
+   only: zoomed in, the region header says the same in words (regionHeader.css). Its size is LABEL in layout.ts or
+   less on a phone. Colours and sizes come from mapTheme.css, so an era's theme (#481) restyles them. */
+.dm-label {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  width: max-content;
+  translate: -50% -50%;
+  scale: calc(1 / var(--dm-scale, 1));
+  /* The narrow named fonts, as a country's name uses: a wider one, such as an era's monospace or Linux's default,
+     would make the label outgrow its place and cover a country. */
+  font-family: var(--map-name-font);
+}
+.dm-label-name {
+  font-size: var(--map-label-name-size);
+  line-height: var(--map-chip-line);
+  white-space: nowrap;
+}
+.dm-label-standing {
+  display: flex;
+  gap: var(--map-chip-gap);
+}
+.dm-chip-side {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 var(--map-chip-pad);
+  border: var(--map-chip-edge-width) solid var(--map-chip-edge);
+  border-radius: var(--map-chip-radius);
+  color: var(--map-chip-text);
+  font-family: var(--map-name-font);
+  font-size: var(--map-chip-font-size);
+  line-height: var(--map-chip-line);
+  text-shadow: none;
+  white-space: nowrap;
+}
+.dm-chip-side[data-side="lio"] {
+  background: var(--map-lio);
+}
+.dm-chip-side[data-side="sae"] {
+  background: var(--map-sae);
+}
+/* A side with nothing in the region: its colour faded, so the sides that stand somewhere catch the eye. */
+.dm-chip-side[data-level="none"] {
+  opacity: var(--map-chip-none-opacity);
+}
+.dm-pips {
+  display: inline-flex;
+  gap: 1px;
+}
+.dm-pip {
+  width: var(--map-pip-size);
+  height: var(--map-pip-size);
+  border-radius: 50%;
+  background: currentcolor;
+}
+.dm-points {
+  font-variant-numeric: tabular-nums;
+}
+/* A third, tighter line, so a closed region's label stays about as small as an open one's. */
+.dm-label-closed {
+  font-size: calc(var(--map-chip-font-size) - 1px);
+  line-height: calc(var(--map-chip-line) - 3px);
+  text-transform: uppercase;
+}
+/* Zoomed in past the whole map the labels give way to the header (screen-layout.md). Only "hidden" is ever set
+   here, so a region too small to tap (drawnMap.css, data-regions) still hides its label with it. */
+.dm-world[data-whole="false"] .dm-label {
+  visibility: hidden;
+}
+/* The keyboard's focus rings the label as well as the region's edge. */
+.dm-region:focus-visible .dm-label {
+  outline: 2px solid var(--map-focus);
+  outline-offset: 2px;
+}

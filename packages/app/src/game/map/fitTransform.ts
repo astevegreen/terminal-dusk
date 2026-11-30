@@ -4,8 +4,11 @@
 import type { Point, Rect, Size } from "./layout.ts";
 
 export type View = { scale: number; x: number; y: number };
-/** The drawing's size and the screen area it is shown in. */
-export type Bounds = { content: Size; viewport: Size };
+/**
+ * The drawing's size and the screen area it is shown in; with a `header`, a view zoomed in further than `past` keeps
+ * the drawing below the top `room` px, which the region header covers (#773).
+ */
+export type Bounds = { content: Size; viewport: Size; header?: { room: number; past: number } };
 
 /** How far past "the whole map fits" the map may zoom in. */
 export const MAX_ZOOM = 4;
@@ -39,6 +42,24 @@ export function frameExtent(extent: Rect, size: Size, pad: Size, largest = Infin
   };
 }
 
+/**
+ * The view that zooms to a region (#772, #773): `extent` (its countries) framed with `pad` on the part of the screen
+ * below the header's `room`, between the scales `least` and `largest`, and never starting higher than `pad` below
+ * that room, so no country at its top goes under the header. The caller still clamps it.
+ */
+export function regionView(extent: Rect, size: Size, room: number, pad: Size, least: number, largest: number): View {
+  const open = { w: size.w, h: size.h - room };
+  const scale = Math.min(largest, Math.max(least, frameExtent(extent, open, pad, largest).scale));
+  return {
+    scale,
+    x: size.w / 2 - (extent.x + extent.w / 2) * scale,
+    y: Math.max(room + open.h / 2 - (extent.y + extent.h / 2) * scale, room + pad.h - extent.y * scale),
+  };
+}
+
+/** `view`, worked out for a screen `room` px shorter, moved down below a header of that height. */
+export const below = (view: View, room: number): View => ({ ...view, y: view.y + room });
+
 /** A view as the CSS transform that draws it. */
 export const transformCss = (view: View): string => `translate(${view.x}px, ${view.y}px) scale(${view.scale})`;
 
@@ -54,14 +75,22 @@ function clampMove(move: number, drawn: number, screen: number): number {
   return clamp(move, Math.min(0, room), Math.max(0, room));
 }
 
-/** The view kept between the whole map fitting and MAX_ZOOM times that, and never dragged off the screen. */
+/** How much of the screen's top the header covers at `scale`. */
+const topAt = (scale: number, bounds: Bounds): number =>
+  bounds.header !== undefined && scale > bounds.header.past ? bounds.header.room : 0;
+
+/**
+ * The view kept between the whole map fitting and MAX_ZOOM times that, and never dragged off the screen, or, zoomed
+ * in under a header, off the screen below it.
+ */
 export function clampView(view: View, bounds: Bounds): View {
   const low = minScale(bounds);
   const scale = clamp(view.scale, low, low * MAX_ZOOM);
+  const top = topAt(scale, bounds);
   return {
     scale,
     x: clampMove(view.x, bounds.content.w * scale, bounds.viewport.w),
-    y: clampMove(view.y, bounds.content.h * scale, bounds.viewport.h),
+    y: clampMove(view.y - top, bounds.content.h * scale, bounds.viewport.h - top) + top,
   };
 }
 
@@ -107,13 +136,15 @@ function bringInside(low: number, high: number, screen: number, margin: number):
 
 /**
  * The view moved, never zoomed, just enough to show `rect` (a marker, in layout units) with `margin` screen px
- * around it, within the clamps: where the keyboard's focus goes, the map follows (L7, #487).
+ * around it and below any header (#773), within the clamps: where the keyboard's focus goes, the map follows (L7,
+ * #487).
  */
 export function revealView(view: View, rect: Rect, bounds: Bounds, margin = 8): View {
+  const covered = topAt(view.scale, bounds);
   const left = rect.x * view.scale + view.x;
-  const top = rect.y * view.scale + view.y;
+  const top = rect.y * view.scale + view.y - covered;
   const dx = bringInside(left, left + rect.w * view.scale, bounds.viewport.w, margin);
-  const dy = bringInside(top, top + rect.h * view.scale, bounds.viewport.h, margin);
+  const dy = bringInside(top, top + rect.h * view.scale, bounds.viewport.h - covered, margin);
   return dx === 0 && dy === 0 ? view : panBy(view, dx, dy, bounds);
 }
 

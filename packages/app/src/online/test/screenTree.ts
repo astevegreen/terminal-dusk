@@ -5,6 +5,8 @@ import type { ReactElement, ReactNode } from "react";
 
 export type TreeButton = {
   text: string;
+  /** The button's aria-label, which names it when it has one. */
+  label: string | undefined;
   type: string;
   disabled: boolean;
   /** The button's aria-pressed, or undefined when it has none. */
@@ -29,6 +31,7 @@ type Props = {
   type?: string;
   disabled?: boolean;
   name?: string;
+  "aria-label"?: string;
   "aria-pressed"?: boolean;
 };
 
@@ -54,6 +57,7 @@ function walk(node: ReactNode, tree: Tree, fields: string[] | null): void {
   if (element.type === "button") {
     tree.buttons.push({
       text: textOf(props.children),
+      label: props["aria-label"],
       type: props.type ?? "submit",
       disabled: props.disabled === true,
       pressed: props["aria-pressed"],
@@ -88,9 +92,9 @@ export function treeOf(node: ReactNode): Tree {
   return tree;
 }
 
-/** The one button with this text; throws when there is none or more than one. */
+/** The one button with this text or aria-label; throws when there is none or more than one. */
 export function button(tree: Tree, text: string): TreeButton {
-  const found = tree.buttons.filter((b) => b.text === text);
+  const found = tree.buttons.filter((b) => b.text === text || b.label === text);
   if (found.length !== 1) throw new Error(`expected one "${text}" button, found ${found.length}`);
   return found[0]!;
 }
