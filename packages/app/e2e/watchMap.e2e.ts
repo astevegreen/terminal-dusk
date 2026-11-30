@@ -5,6 +5,7 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { countryButtons, decisionButtons } from "./answer.ts";
+import { tapRegion } from "./mapTaps.ts";
 import { box, coveredOnMap, expectNoPageScroll, expectTapTargets, shoot } from "./measure.ts";
 
 const PAGE = "/e2e/watching/index.html";
@@ -34,7 +35,7 @@ test("watching a live online game draws the six-region map, read-only", async ({
 
   // A region opens up to its countries, and Whole map goes back.
   const map = page.getByTestId("map-area");
-  await map.getByRole("button", { name: "Europe", exact: true }).click();
+  await tapRegion(page, "Europe");
   await map.getByRole("button", { name: "Whole map", exact: true }).click();
   await expect.poll(() => coveredOnMap(page)).toEqual([]);
 
