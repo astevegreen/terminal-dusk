@@ -4,6 +4,7 @@
 // opening pick, discard), on each card lifted from the hand strip.
 import { expect } from "@playwright/test";
 import type { ElementHandle, Locator, Page } from "@playwright/test";
+import { mapForm, tapMiddle } from "./mapTaps.ts";
 
 /** The decision banner's own buttons. */
 export const decisionButtons = (page: Page): Locator => page.getByTestId("decision").getByRole("button");
@@ -85,12 +86,13 @@ export async function answeredOrRefused(page: Page, question: string | null): Pr
   return result === "taken";
 }
 
-/** Whether a tap at the middle of `button` reaches it, rather than something drawn over it (the game menu, say). */
+/** Whether a tap at the middle of `button` reaches it, rather than something drawn over it (the game menu, say). A
+ *  neighbouring country's tap target there counts as reaching it: the app sends the tap to the nearer centre (#772). */
 const reachable = (button: Locator): Promise<boolean> =>
   button.evaluate((el) => {
     const r = el.getBoundingClientRect();
     const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
-    return top !== null && el.contains(top);
+    return top !== null && (el.contains(top) || top.closest(".dm-marker") !== null);
   });
 
 /** Waits until `button` has stopped moving: the map glides to a new view. */
@@ -113,34 +115,32 @@ async function wholeMap(page: Page, button: Locator): Promise<void> {
 }
 
 /**
- * Taps a glowing country as a player would (L7, #487): from the whole map when it is off the map area or covered
- * there (a panned map can slide a country under the game menu or the coach), then once to
- * zoom in while it is drawn under 44 px tall, then once more to pick it. Returns the button's box at the moment it
- * answered and whether the answer was taken; not taken, and not tapped, when the zoom left it covered.
+ * Taps a glowing country as a player would (L7, #487; #772): from the whole map when it is off the map area or covered
+ * there (a panned map can slide a country under the game menu or the coach); then, when the whole map shows badges,
+ * once to zoom into its region, which answers nothing; then once more to pick it. Returns the button's box at the
+ * moment it answered and whether the answer was taken; not taken, and not tapped, when the zoom left it covered.
  */
 export async function tapCountry(page: Page, button: Locator): Promise<{ box: Box; taken: boolean }> {
   const area = await page.getByTestId("map-area").locator(".dm-view").boundingBox();
   if (area === null) throw new Error("no drawn map");
-  let box = await button.boundingBox();
-  if (box === null || !within(box, area) || !(await reachable(button))) {
-    await wholeMap(page, button);
-    box = await button.boundingBox();
-  }
-  if (box === null) throw new Error("the glowing country has no box");
-  if (box.height < 43.5) {
+  const box = await button.boundingBox();
+  if (box === null || !within(box, area) || !(await reachable(button))) await wholeMap(page, button);
+  const { form, whole } = await mapForm(page);
+  if (form === "badge" && whole) {
     const question = await questionIdOf(page);
-    await button.click();
-    await expect.poll(async () => (await button.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(43.5);
+    await tapMiddle(page, button);
+    await expect.poll(async () => (await mapForm(page)).whole).toBe(false);
     // The zooming tap answered nothing.
     expect(await questionIdOf(page)).toBe(question);
     await settled(button);
-    box = (await button.boundingBox())!;
     // Zooming can bring the country under the tutorial's coach box, which lies over the map's left side (#642).
-    if (!(await reachable(button))) return { box, taken: false };
+    if (!(await reachable(button))) return { box: (await button.boundingBox())!, taken: false };
   }
+  const at = await button.boundingBox();
+  if (at === null) throw new Error("the glowing country has no box");
   const question = await questionIdOf(page);
-  await button.click();
-  return { box, taken: await answeredOrRefused(page, question) };
+  await tapMiddle(page, button);
+  return { box: at, taken: await answeredOrRefused(page, question) };
 }
 
 /** Taps each glowing country in turn until one is not refused; true when an answer was taken. A country something

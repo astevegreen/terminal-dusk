@@ -1,0 +1,278 @@
+/* The countries on the drawn map (#772): plaques wherever they fit, badges where they would overlap. Each marker
+   sits on its country's centre and undoes the wrapper's zoom (`--dm-scale`, written by mapControl.ts with every
+   move), so it is drawn at the same size on screen at every zoom. It holds both forms; the wrapper's `data-form`,
+   written when the view settles, shows one. Every size and colour is a map setting (mapTheme.css), so an era's
+   theme restyles them. The marker is its own tap target: the plaque's size, at least 44 px each way, or a 44 px
+   square round a badge, each 1 px over so that undoing the zoom never rounds it under 44 px on screen. */
+.dm-world {
+  --dm-w: calc(max(var(--map-plaque-w), var(--map-tap)) + 1px);
+  --dm-h: calc(max(var(--map-plaque-h), var(--map-tap)) + 1px);
+}
+.dm-world[data-form="badge"] {
+  --dm-w: calc(var(--map-tap) + 1px);
+  --dm-h: calc(var(--map-tap) + 1px);
+}
+.dm-marker {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--dm-w);
+  height: var(--dm-h);
+  margin-left: calc(var(--dm-w) / -2);
+  margin-top: calc(var(--dm-h) / -2);
+  scale: calc(1 / var(--dm-scale, 1));
+  color: var(--map-marker-text);
+  line-height: 1;
+}
+
+/* The plaque: short name and battleground mark over LIO's influence, stability and SAE's influence, with the
+   controller's colour along the top. */
+.dm-plaque {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: var(--map-plaque-w);
+  height: var(--map-plaque-h);
+  padding: 2px 3px 3px;
+  border-top: var(--map-plaque-bar) solid var(--map-none);
+  border-radius: var(--map-plaque-radius);
+  background: var(--map-plaque-fill);
+}
+.dm-marker[data-control="lio"] .dm-plaque {
+  border-top-color: var(--map-lio);
+}
+.dm-marker[data-control="sae"] .dm-plaque {
+  border-top-color: var(--map-sae);
+}
+.dm-name {
+  display: flex;
+  justify-content: space-between;
+  gap: 1px;
+  overflow: hidden;
+  font-family: var(--map-name-font);
+  font-size: var(--map-plaque-name-size);
+  font-weight: bold;
+  white-space: nowrap;
+}
+.dm-bg {
+  color: var(--map-battleground);
+}
+.dm-nums {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+  font-size: var(--map-plaque-num-size);
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+.dm-lio,
+.dm-sae,
+.dm-stab {
+  min-width: 14px;
+  padding: 1px 2px;
+  border-radius: 3px;
+  text-align: center;
+}
+.dm-lio {
+  background: var(--map-badge-fill);
+  color: var(--map-lio);
+}
+.dm-sae {
+  background: var(--map-badge-fill);
+  color: var(--map-sae);
+}
+.dm-stab {
+  border: 1px solid var(--map-marker-text);
+}
+
+/* The badge: net influence, filled in the controller's colour when controlled, outlined in the leader's when only
+   ahead, "=" when tied, a dot when empty, and a ring on a battleground. */
+.dm-badge {
+  position: relative;
+  box-sizing: border-box;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--map-badge-w);
+  height: var(--map-badge-h);
+  border: var(--map-badge-edge-width) solid var(--map-none);
+  border-radius: calc(var(--map-badge-h) / 2);
+  background: var(--map-plaque-fill);
+  font-size: var(--map-badge-size);
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+.dm-world[data-form="badge"] .dm-plaque {
+  display: none;
+}
+.dm-world[data-form="badge"] .dm-badge {
+  display: flex;
+}
+.dm-marker[data-lead="lio"] .dm-badge {
+  border-color: var(--map-lio);
+  background: var(--map-badge-fill);
+  color: var(--map-lio);
+}
+.dm-marker[data-lead="sae"] .dm-badge {
+  border-color: var(--map-sae);
+  background: var(--map-badge-fill);
+  color: var(--map-sae);
+}
+.dm-marker[data-lead="lio"][data-control="lio"] .dm-badge {
+  background: var(--map-lio);
+  color: var(--map-marker-text);
+}
+.dm-marker[data-lead="sae"][data-control="sae"] .dm-badge {
+  background: var(--map-sae);
+  color: var(--map-marker-text);
+}
+.dm-marker[data-battleground="true"] .dm-badge::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * (var(--map-badge-edge-width) + var(--map-badge-ring) + 1px));
+  border: var(--map-badge-ring) solid var(--map-battleground);
+  border-radius: calc(var(--map-badge-h) / 2 + var(--map-badge-ring) + 2px);
+}
+
+/* The countries the latest frame's events touched. */
+.dm-marker[data-touched="true"] {
+  z-index: 1;
+}
+.dm-marker[data-touched="true"] .dm-plaque,
+.dm-marker[data-touched="true"] .dm-badge {
+  outline: 5px solid var(--map-touched);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 9px var(--map-touched-glow);
+}
+/* They pulse briefly (L9, #489): the beat (data-pulse, game/map/pulse.ts) flips with each new move, and each beat
+   has its own copy of the same animation, so changing it starts the pulse again. Reduced motion: no pulse. */
+.dm-marker[data-pulse="0"] .dm-plaque,
+.dm-marker[data-pulse="0"] .dm-badge {
+  animation: dm-pulse-0 var(--map-pulse-time) ease-out var(--map-pulse-count);
+}
+.dm-marker[data-pulse="1"] .dm-plaque,
+.dm-marker[data-pulse="1"] .dm-badge {
+  animation: dm-pulse-1 var(--map-pulse-time) ease-out var(--map-pulse-count);
+}
+@keyframes dm-pulse-0 {
+  50% {
+    box-shadow: 0 0 0 var(--map-pulse-ring) var(--map-pulse-glow);
+    scale: 1.15;
+  }
+}
+@keyframes dm-pulse-1 {
+  50% {
+    box-shadow: 0 0 0 var(--map-pulse-ring) var(--map-pulse-glow);
+    scale: 1.15;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-marker[data-pulse] .dm-plaque,
+  .dm-marker[data-pulse] .dm-badge {
+    animation: none;
+  }
+}
+
+/* A decision asks for a country (L7, #487): the ones you may pick glow, the rest dim, in both forms. */
+.dm-marker[data-pick="glow"] {
+  z-index: 2;
+}
+.dm-marker[data-pick="glow"] .dm-plaque,
+.dm-marker[data-pick="glow"] .dm-badge {
+  box-shadow:
+    0 0 0 var(--map-pick-ring) var(--map-pick),
+    0 0 var(--map-pick-blur) var(--map-pick-spread) var(--map-pick-glow);
+}
+.dm-marker[data-pick="dim"] {
+  opacity: var(--map-dim-opacity);
+  filter: var(--map-dim-filter);
+}
+
+/* The marker's button covers its whole tap target. */
+.dm-pick,
+.dm-tap {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--map-plaque-radius);
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.dm-pick:focus-visible,
+.dm-tap:focus-visible {
+  outline: 4px solid var(--map-focus);
+  outline-offset: 2px;
+}
+
+/* A tapped country's details box: anchored at the country, at its screen size, beside its plaque. */
+.dm-details {
+  position: absolute;
+  z-index: 3;
+  width: 0;
+  height: 0;
+  scale: calc(1 / var(--dm-scale, 1));
+  transform-origin: 0 0;
+  pointer-events: auto;
+}
+.dm-details-box {
+  outline: none;
+  position: absolute;
+  /* An open <dialog> that is not modal: its browser defaults (centred across its anchor, sized to fit) undone. */
+  inset: auto;
+  margin: 0;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  box-sizing: border-box;
+  width: var(--map-details-w);
+  padding: 8px 10px;
+  border: 1px solid var(--map-details-edge);
+  border-radius: var(--map-plaque-radius);
+  background: var(--map-details-fill);
+  color: var(--map-details-text);
+  font: var(--map-details-size) / 1.3 var(--map-font);
+}
+.dm-details-box:focus-visible {
+  outline: 3px solid var(--map-focus);
+}
+.dm-details[data-side="right"] .dm-details-box {
+  left: calc(var(--map-plaque-w) / 2 + 8px);
+}
+.dm-details[data-side="left"] .dm-details-box {
+  right: calc(var(--map-plaque-w) / 2 + 8px);
+}
+.dm-details[data-grow="down"] .dm-details-box {
+  top: calc(var(--map-plaque-h) / -2);
+}
+.dm-details[data-grow="up"] .dm-details-box {
+  bottom: calc(var(--map-plaque-h) / -2);
+}
+.dm-details-name {
+  margin: 0 0 4px;
+  font-size: calc(var(--map-details-size) + 2px);
+}
+.dm-details-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1px 10px;
+  margin: 0;
+}
+.dm-details-facts dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.dm-details-control {
+  margin: 4px 0;
+  font-weight: bold;
+}
+.dm-details-close {
+  min-width: var(--map-tap);
+  min-height: var(--map-tap);
+  padding: 0 12px;
+  font: inherit;
+}

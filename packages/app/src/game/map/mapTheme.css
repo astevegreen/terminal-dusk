@@ -94,4 +94,35 @@
   --map-chip-pad: 5px;
   --map-chip-gap: 2px;
   --map-chip-none-opacity: 0.6;
+
+  /* Country plaques and badges (#772), in screen px at every zoom: a plaque wherever plaques fit, otherwise a badge
+     with a 44 px tap target. mapControl.ts reads the plaque's size to decide which. */
+  --map-plaque-w: 60px;
+  --map-plaque-h: 44px;
+  --map-plaque-radius: 5px;
+  --map-plaque-bar: 4px;
+  --map-plaque-fill: rgba(16, 22, 32, 0.88);
+  --map-plaque-name-size: 11px;
+  --map-plaque-num-size: 12px;
+  --map-badge-w: 26px;
+  --map-badge-h: 18px;
+  --map-badge-size: 12px;
+  --map-badge-edge-width: 2px;
+  --map-badge-ring: 2px;
+  --map-tap: 44px;
+  /* A country's details box, beside it. */
+  --map-details-w: 230px;
+  --map-details-fill: rgba(16, 22, 32, 0.95);
+  --map-details-text: #ffffff;
+  --map-details-edge: #ffffff;
+  --map-details-size: 13px;
+}
+/* A large screen, 1200 px wide and up (largeScreen.ts): plaques a little wider and shorter. */
+@media (min-width: 1200px) {
+  :root {
+    --map-plaque-w: 62px;
+    --map-plaque-h: 36px;
+    --map-plaque-name-size: 11px;
+    --map-plaque-num-size: 11px;
+  }
 }
