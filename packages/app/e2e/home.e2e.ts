@@ -4,6 +4,7 @@
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import { CHECK_FAILED, RETRY } from "../src/entitlements/EntitlementNotice.tsx";
+import { stripChips } from "./answer.ts";
 import { box, expectNoPageScroll, shoot } from "./measure.ts";
 import { OWNER_PAGE } from "./start.ts";
 
@@ -134,8 +135,9 @@ test('"Play online" opens online play', async ({ page }) => {
 test('"Test mode" opens test mode', async ({ page }) => {
   await page.goto("/");
   await entry(page, "Test mode").click();
-  await expect(page.getByRole("heading", { name: "Test mode" })).toBeAttached();
-  await expect(page.getByTestId("decision")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Test mode" })).toBeVisible();
+  // Its opening decision is a card pick, answered from the hand strip.
+  await expect(stripChips(page).first()).toBeVisible();
 });
 
 test("the keyboard goes through the entries, the difficulty and the sound in order", async ({ page }) => {
