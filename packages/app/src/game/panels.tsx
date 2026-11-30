@@ -6,7 +6,7 @@
 // pinned at the side of a large screen stays. This is local UI state, so GameScreen stays hook-free: the hooks live
 // here. Decision (architect) on #770.
 import type { Decision } from "@terminal-dusk/engine";
-import { createContext, memo, useContext, useEffect, useId, useRef, useState } from "react";
+import { createContext, memo, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { dismissable, dismissPanel, logShown, shownPanel } from "./drawerControl.ts";
 import type { Opened, PanelId } from "./drawerControl.ts";
@@ -108,50 +108,53 @@ function GamePanelsInner({ waitingId, children }: Readonly<{ waitingId: Decision
   const logOpen = logShown(shown, pinned, large);
   const id = useId();
   const elements = useRef<Elements>({ openers: {}, panels: {} }).current;
-  const close = (): void => setOpened(null);
-  useDismiss(dismissable(shown, pinnedLog), elements, logVia, close);
+  useDismiss(dismissable(shown, pinnedLog), elements, logVia, () => setOpened(null));
 
-  const open = (panel: PanelId): void => {
-    announceOpen(document, "panel");
-    setOpened({ panel, forId: waitingId });
-  };
-  const closeLog = (): void => {
-    setPinned(false);
-    if (shown === "log") close();
-  };
-  const panels: Panels = {
-    ids: { menu: `${id}-menu`, log: `${id}-log`, details: `${id}-details` },
-    shown,
-    logOpen,
-    logVia,
-    large,
-    pinnedLog,
-    setOpener: (opener, element) => {
-      elements.openers[opener] = element;
-    },
-    setPanel: (panel, element) => {
-      elements.panels[panel] = element;
-    },
-    toggleMenu: () => (shown === "menu" ? close() : open("menu")),
-    openDetails: () => open("details"),
-    toggleLog: (via) => {
-      if (logOpen && shown !== "details") {
-        closeLog();
-        return;
-      }
-      setLogVia(via);
-      open("log");
-    },
-    closeBack: (panel) => {
-      if (panel === "log") closeLog();
-      else close();
-      openerOf(elements, panel, logVia)?.focus();
-    },
-    togglePin: () => {
-      if (pinnedLog) open("log");
-      setPinned(!pinnedLog);
-    },
-  };
+  // One object until something it reads changes, so the parts that use it are not redrawn for nothing.
+  const panels = useMemo((): Panels => {
+    const close = (): void => setOpened(null);
+    const open = (panel: PanelId): void => {
+      announceOpen(document, "panel");
+      setOpened({ panel, forId: waitingId });
+    };
+    const closeLog = (): void => {
+      setPinned(false);
+      if (shown === "log") close();
+    };
+    return {
+      ids: { menu: `${id}-menu`, log: `${id}-log`, details: `${id}-details` },
+      shown,
+      logOpen,
+      logVia,
+      large,
+      pinnedLog,
+      setOpener: (opener, element) => {
+        elements.openers[opener] = element;
+      },
+      setPanel: (panel, element) => {
+        elements.panels[panel] = element;
+      },
+      toggleMenu: () => (shown === "menu" ? close() : open("menu")),
+      openDetails: () => open("details"),
+      toggleLog: (via) => {
+        if (logOpen && shown !== "details") {
+          closeLog();
+          return;
+        }
+        setLogVia(via);
+        open("log");
+      },
+      closeBack: (panel) => {
+        if (panel === "log") closeLog();
+        else close();
+        openerOf(elements, panel, logVia)?.focus();
+      },
+      togglePin: () => {
+        if (pinnedLog) open("log");
+        setPinned(!pinnedLog);
+      },
+    };
+  }, [id, elements, waitingId, shown, logOpen, logVia, large, pinnedLog]);
   return <PanelsContext.Provider value={panels}>{children}</PanelsContext.Provider>;
 }
 

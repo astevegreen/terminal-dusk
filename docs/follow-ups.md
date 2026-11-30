@@ -88,6 +88,10 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 
 ## Tests and tooling
 
+- CI's browser job is at its limit (`.github/workflows/ci.yml` job `e2e`, `timeout-minutes: 15`): since #767 main
+  takes 839-898 s, up from 525-619 s, and #788's first run was cancelled at the limit with no failed test reported.
+  Most of the time is the whole-game tests (vsAi, replayMap, vsAiReplay, eraThemes, eraStop). Split the job into
+  shards, or shorten those tests without checking less, before later screen PRs add more. [30 Nov 2026, #770]
 - `tools/hooks/hookspath-ask.mjs` carries 7 sonarjs findings (4 regex-complexity, 2 super-linear regexes, 1
   cognitive-complexity) and its test 1 publicly-writable-directories, baselined in `eslint-suppressions.json`
   because the file is a byte-identical copy from Korean. Fix them in the root copy, port it to every repo, then
