@@ -26,8 +26,8 @@ test("the free game against the AI ends with the result and the Full Game offer,
   await context.setOffline(true);
   const requests: string[] = [];
   page.on("request", (request) => requests.push(request.url()));
-  await page.getByRole("button", { name: "Play the free game: The Thaw (Era 1)" }).click();
   await page.getByRole("radio", { name: "Easy" }).check();
+  await page.getByRole("button", { name: "Play the free game: The Thaw (Era 1)" }).click();
   await page.getByRole("button", { name: "Play as LIO" }).click();
   await expect(questionOf(page)).toBeVisible();
   // The free game is played on the six-region map (#767).

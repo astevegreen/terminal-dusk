@@ -5,8 +5,9 @@
 import { era1FreeConfig, sixRegionMapConfig } from "@terminal-dusk/host/first-deck";
 import type { Frame } from "@terminal-dusk/host";
 import { describe, expect, it } from "vitest";
-import { Home, playerGames, vsAiGames } from "./App.tsx";
+import { playerGames, vsAiGames } from "./App.tsx";
 import { appGames } from "./appGames.ts";
+import { Home } from "./home/HomeScreen.tsx";
 import { button, treeOf } from "./online/test/screenTree.ts";
 import type { VsAiGame } from "./vsAi/VsAiScreen.tsx";
 

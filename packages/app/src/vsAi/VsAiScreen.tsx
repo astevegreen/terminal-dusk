@@ -1,8 +1,9 @@
-// Playing against the AI: a difficulty and a side picker, then the game screen for the human's side. The AI runs in a
-// Web Worker (createWorkerAi) unless a test passes another opponent. Seeds and the clock come from appRoot.tsx.
+// Playing against the AI: a side picker, then the game screen for the human's side, at the difficulty chosen on the
+// home panel (#769). The AI runs in a Web Worker (createWorkerAi) unless a test passes another opponent. Seeds and
+// the clock come from appRoot.tsx.
 import { SIDES } from "@terminal-dusk/engine";
 import type { AnswerValue, CardId, Ruleset, Side } from "@terminal-dusk/engine";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { FocusingGameScreen } from "../game/decisionFocus.tsx";
 import { ReplayScreen } from "../replay/ReplayScreen.tsx";
@@ -13,8 +14,7 @@ import type { CardPoints, CardRules } from "../displayText.ts";
 import { cardAffiliation as fixtureAffiliation, cardName, cardQuestion, fixtureRuleset } from "../testMode/fixture.ts";
 import { FullGameOffer } from "../tutorial/FullGameOffer.tsx";
 import type { AiTier, MakeAi } from "./aiOpponent.ts";
-import type { KeyValueStore } from "../platform/storage.ts";
-import { DEFAULT_TIER, DifficultyPicker, difficultyText, loadTier, saveTier } from "./difficulty.tsx";
+import { DEFAULT_TIER, difficultyText } from "./difficulty.tsx";
 import { createVsAiSession } from "./session.ts";
 import type { VsAiOptions } from "./session.ts";
 import type { VsAiSession, VsAiSnapshot } from "./session.ts";
@@ -43,24 +43,21 @@ export type VsAiGame = {
 export function SidePicker({
   onPick,
   note = PRACTICE_NOTE,
-  tier = DEFAULT_TIER,
-  onTier = () => {},
   notice,
+  onBack,
 }: Readonly<{
   onPick: (side: Side) => void;
   note?: string | undefined;
-  /** The AI's difficulty the next game starts with (#508). */
-  tier?: AiTier | undefined;
-  onTier?: ((tier: AiTier) => void) | undefined;
   /** Anything the app has to say before a game starts (#686). */
   notice?: ReactNode;
+  /** Back to the home panel, where the difficulty is chosen (#769); left out, there is no Back button. */
+  onBack?: (() => void) | undefined;
 }>) {
   return (
     <main>
       <h1>Play against the AI</h1>
       <p>{note}</p>
       {notice}
-      <DifficultyPicker tier={tier} onTier={onTier} />
       {SIDES.map((side) => (
         <div key={side}>
           <button type="button" style={TAP} onClick={() => onPick(side)}>
@@ -69,6 +66,11 @@ export function SidePicker({
           <p>{`${sideFullName(side)}: ${SIDE_WHO[side]}`}</p>
         </div>
       ))}
+      {onBack && (
+        <button type="button" style={TAP} onClick={onBack}>
+          Back
+        </button>
+      )}
     </main>
   );
 }
@@ -227,14 +229,16 @@ export type VsAiScreenProps = {
   makeAi?: MakeAi;
   /** The game to play; the developer fixture when left out. */
   game?: VsAiGame;
-  /** Where the chosen difficulty is kept between visits (Platform.storage); left out, it is not kept. */
-  store?: KeyValueStore;
+  /** The AI's difficulty a game starts with (#508), chosen on the home panel; Medium when left out. */
+  tier?: AiTier;
   /** Shown on the side picker. */
   notice?: ReactNode;
+  /** The side picker's Back button; left out, it has none. */
+  onBack?: () => void;
 };
 
 type SessionInputs = Readonly<
-  Omit<VsAiScreenProps, "makeAi" | "game" | "notice"> & {
+  Pick<VsAiScreenProps, "clock" | "newSeed" | "newAiSeed"> & {
     makeAi?: MakeAi | undefined;
     game?: VsAiGame | undefined;
     tier?: AiTier | undefined;
@@ -258,42 +262,21 @@ export function vsAiOptions(
 }
 
 export function VsAiScreen(props: Readonly<VsAiScreenProps>) {
-  const { clock, newSeed, newAiSeed, makeAi, game, store, notice } = props;
-  // The side and the game as they were when the side was picked: a running game is never swapped for another when
-  // what the player owns changes (#686); the next game is the new one.
-  const [chosen, setChosen] = useState<{ side: Side; game: VsAiGame | undefined } | null>(null);
-  // Kept here, above the game, so New game offers the difficulty last chosen (#508).
-  const [tier, setTier] = useState<AiTier>(DEFAULT_TIER);
-  // The saved difficulty replaces Medium once it is read, unless the player has already picked one by then.
-  const picked = useRef(false);
-  useEffect(() => {
-    if (!store) return;
-    let live = true;
-    void loadTier(store).then((saved) => {
-      if (live && !picked.current) setTier(saved);
-    });
-    return () => {
-      live = false;
-    };
-  }, [store]);
-  // Starting a game also settles the difficulty, so a late read of the saved one never restarts it.
-  const pickSide = (next: Side) => {
-    picked.current = true;
-    setChosen({ side: next, game });
-  };
-  const chooseTier = (next: AiTier) => {
-    picked.current = true;
-    setTier(next);
-    if (store) void saveTier(store, next);
-  };
+  const { clock, newSeed, newAiSeed, makeAi, game, tier = DEFAULT_TIER, notice, onBack } = props;
+  // The side, the game and the difficulty as they were when the side was picked: a running game is never swapped or
+  // restarted when what the player owns changes (#686), or when the saved difficulty is read late (#508); the next
+  // game is the new one.
+  const [chosen, setChosen] = useState<{ side: Side; game: VsAiGame | undefined; tier: AiTier } | null>(null);
   const side = chosen?.side ?? "lio";
   const played = chosen?.game;
+  const level = chosen?.tier;
   const start = useCallback(
-    () => createVsAiSession(vsAiOptions(side, { clock, newSeed, newAiSeed, makeAi, game: played, tier })),
-    [side, newSeed, newAiSeed, clock, makeAi, played, tier],
+    () => createVsAiSession(vsAiOptions(side, { clock, newSeed, newAiSeed, makeAi, game: played, tier: level })),
+    [side, newSeed, newAiSeed, clock, makeAi, played, level],
   );
   if (!chosen) {
-    return <SidePicker onPick={pickSide} note={game?.note} tier={tier} onTier={chooseTier} notice={notice} />;
+    const pickSide = (next: Side): void => setChosen({ side: next, game, tier });
+    return <SidePicker onPick={pickSide} note={game?.note} notice={notice} onBack={onBack} />;
   }
   // The offer is for a free player's game, and goes as soon as the player is an owner.
   const shown = played && { ...played, offerFullGame: played.offerFullGame && game?.offerFullGame };

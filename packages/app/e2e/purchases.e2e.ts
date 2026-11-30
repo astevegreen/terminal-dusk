@@ -56,8 +56,8 @@ test("the offer at a free game's end sells the Full Game, with Restore and a gif
   test.setTimeout(120_000);
   await fixRandom(page, 668);
   await page.goto(BUYER_PAGE);
-  await page.getByRole("button", { name: "Play the free game: The Thaw (Era 1)" }).click();
   await page.getByRole("radio", { name: "Easy" }).check();
+  await page.getByRole("button", { name: "Play the free game: The Thaw (Era 1)" }).click();
   await page.getByRole("button", { name: "Play as LIO" }).click();
   const gameOver = page.getByTestId("status-bar").getByText(/^Game over: /);
   for (let step = 0; step < 100 && !(await gameOver.isVisible()); step++) {

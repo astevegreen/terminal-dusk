@@ -46,8 +46,7 @@ test("each era wears its own theme: the terminal, then the news desk, then the d
 }, testInfo) => {
   test.setTimeout(300_000);
   await fixRandom(page, WHOLE_GAME_SEED);
-  await openOwnerGame(page, "Play against the AI");
-  await page.getByRole("radio", { name: "Easy" }).check();
+  await openOwnerGame(page, "Play against the AI", "Easy");
   await page.getByRole("button", { name: "Play as LIO" }).click();
   await expect(questionOf(page)).toBeVisible();
 
