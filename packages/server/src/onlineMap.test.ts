@@ -2,7 +2,7 @@
 // ranked pairing and a private invite, start from sixRegionMapConfig().setup, the full game; a match stored before
 // the change keeps the setup it started with.
 import { legalAnswers, pendingFor, SIDES } from "@terminal-dusk/engine";
-import type { Side } from "@terminal-dusk/engine";
+import type { GameMap, Side } from "@terminal-dusk/engine";
 import { hostCreate } from "@terminal-dusk/host";
 import type { MatchConfig, PlayerId } from "@terminal-dusk/host";
 import { era1FreeConfig, firstDeckConfig, firstDeckRuleset, sixRegionMapConfig } from "@terminal-dusk/host/first-deck";
@@ -23,7 +23,8 @@ import type { InviteWorld } from "./test/invites.ts";
 const MAP_SETUP = sixRegionMapConfig().setup;
 const T0 = 1_700_000_000_000;
 /** The map as a frame shows it: its regions and countries, which the app draws. */
-const drawn = (map: (typeof MAP_SETUP)["map"]) => map && { regions: map.regions, countries: map.countries };
+const drawn = (map: Pick<GameMap, "regions" | "countries"> | undefined) =>
+  map && { regions: map.regions, countries: map.countries };
 
 /** The match `hostCreate` makes from the six-region setup, as it should be stored (the effects are not stored). */
 function fromMapSetup(config: Omit<MatchConfig, "setup">, seed: string, now: number): MatchWrite {
