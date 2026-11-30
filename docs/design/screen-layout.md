@@ -246,11 +246,12 @@ the hand strip.
 | 11   | #777  | An era's scoring, region by region, then its total                                        | #775                 |
 | 12   | #779  | The opening picks and the end of the game as panels                                       | #775                 |
 | 13   | #780  | Replays and watching on the new screen; the Details drawer's contents                     | #770, #774           |
-| 14   | #781  | The tutorial coach beside the piece it explains                                           | #770, #774           |
-| 15   | #778  | One type scale, SVG icons and the era themes across the new screen                        | all of steps 3 to 14 |
+| 14   | #781  | The tutorial coach beside the piece it explains                                           | #770, #772 to #774   |
+| 15   | #778  | One type scale, tabular numbers and SVG icons across the new screen                       | all of steps 3 to 14 |
+| 16   | #783  | The era themes on every new piece, with readable contrast, in every state                 | #778                 |
 
 Steps 1, 2, 4, 6 and 7 need nothing else and can be built in any order; step 2 is server work.
-Step 15 comes last so it styles the finished pieces.
+Steps 15 and 16 come last so they style the finished pieces.
 
 ## Later, not in these steps
 
