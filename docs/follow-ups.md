@@ -95,6 +95,10 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - `callAsks` in `tools/hooks/hookspath-ask.mjs` stops at any subcommand but `config`, so `git clone -c
 core.hooks$X=…` with a key built from a variable does not ask. Fix it in the root copy with the findings above.
   [28 Nov 2026, agy on #758]
+- `joinLines` (`tools/hooks/hookspath-ask.mjs:106`) joins on a trailing `^` or backtick in every shell, so in Bash
+  `echo x^` followed by `git -c alias.x=y status` on the next line does not ask. Join on them only for cmd or
+  PowerShell, or check each line both joined and as written. Fix it in the root copy with the findings above.
+  [30 Nov 2026, found in flashcards #197, confirmed here; older than that change]
 - `reusableVerdict` (`tools/gemini/rails.mjs:155`) reuses an earlier audit comment without checking
   `trustedComment(c)`; require it too. [28 Nov 2026, reviewer on #755]
 - The seek migration repeats one literal several times (SonarCloud on #737): name it once in the SQL. [28 Nov 2026,
