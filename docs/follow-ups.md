@@ -91,7 +91,7 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - A Paddle transaction can still be created after `priceTimedOut`: check `cancel.signal.aborted` before the ask, so a
   timed-out price lookup never ends in a charge the buyer didn't see. [28 Nov 2026, agy on #739]
 - The approved home menu (`docs/design/screen-layout.md`, Home menu row) shows Continue game, Replays and Settings,
-  but none of those screens exists (`packages/app/src/App.tsx:246-275`), so #769 builds the menu with today's
+  but none of those screens exists, so the menu (`packages/app/src/home/HomeScreen.tsx`, #769) holds today's
   entries. Each is a new screen and needs its own task. [29 Nov 2026, reviewer on the Phase 3 issues]
 
 - `MapControl.focus` (`packages/app/src/game/map/mapControl.ts:211`), `focusTransform`
