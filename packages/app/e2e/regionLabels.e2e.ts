@@ -1,159 +1,148 @@
-// Region standings chips on the map (L8, #488), in the six-region game against the AI at both configured sizes
-// (844x390 and 1280x800): six chips, one under each region's name, none over a country marker or a region's name,
-// whole map or zoomed into a region, their longest line fits, and a chip changes once influence placed changes who
-// controls a country. A screenshot of each size, whole map and zoomed, is saved in the test's output folder and
-// attached.
+// Region labels on the map (#773; standings since L8, #488), in the six-region game against the AI at both configured
+// sizes (844x390 and 1280x800): on the whole map six labels, each in its region's button, none over a country, a home
+// box or another label, even with the most each can say; a label changes once influence placed changes who controls a
+// country; and zoomed in they give way to the region header. A screenshot of each size is saved in the test's output
+// folder and attached.
 import { expect, test } from "@playwright/test";
-import type { Locator, Page, TestInfo } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { countryButtons, decisionButtons, playFromStrip, tapAnswer, tapCountry, yourDecision } from "./answer.ts";
-import { tapRegion } from "./mapTaps.ts";
+import { mapForm, tapRegion } from "./mapTaps.ts";
+import { shoot } from "./measure.ts";
 import { startSixRegionGame } from "./start.ts";
 
 type Box = { left: number; top: number; right: number; bottom: number };
 
-/** Every chip that shares screen area with a country marker, a home box or a region's name, as "chip over thing". */
-const chipsOverMap = (page: Page): Promise<string[]> =>
-  page.evaluate(() => {
-    const boxOf = (r: DOMRect): Box => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
-    const meet = (a: Box, b: Box): boolean =>
-      a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-    const things: [string, Box][] = [];
-    // A country as drawn: its plaque or its badge, whichever shows (#772), not its larger, see-through tap target.
-    for (const el of document.querySelectorAll<HTMLElement>(".dm-marker .dm-plaque, .dm-marker .dm-badge")) {
-      const r = el.getBoundingClientRect();
-      if (r.width > 0) things.push([el.closest<HTMLElement>(".dm-marker")!.dataset["country"]!, boxOf(r)]);
-    }
-    for (const el of document.querySelectorAll<HTMLElement>(".dm-home"))
-      things.push([`${el.dataset["home"]} home`, boxOf(el.getBoundingClientRect())]);
-    for (const el of document.querySelectorAll<HTMLElement>(".dm-region")) {
-      const name = document.createRange();
-      name.selectNodeContents(el);
-      things.push([`${el.dataset["region"]} name`, boxOf(name.getBoundingClientRect())]);
-    }
-    const over: string[] = [];
-    for (const chip of document.querySelectorAll<HTMLElement>(".dm-chip")) {
-      const box = boxOf(chip.getBoundingClientRect());
-      for (const [name, thing] of things) if (meet(box, thing)) over.push(`${chip.dataset["region"]} over ${name}`);
-    }
-    return over;
-  });
-
-/** Whether the longest line a chip can show, "SAE every battleground 11", fits inside a chip in the chip's font. */
-const longestLineFits = (page: Page): Promise<boolean> =>
-  page
-    .locator(".dm-chip")
-    .first()
-    .evaluate((chip) => {
-      const line = chip.querySelector(".dm-chip-side")!.cloneNode() as HTMLElement;
-      line.textContent = "SAE every battleground 11";
-      chip.append(line);
-      const fits = line.offsetWidth <= chip.clientWidth && line.scrollWidth <= line.clientWidth + 1;
-      line.remove();
-      return fits;
-    });
+type Named = { name: string; box: Box };
 
 /**
- * How far a chip reaches past what the screen shows of it, in px on its worst side: 0 or less when all of it shows.
- * What shows is the window, cut down by every box around the chip that hides what overflows it (the map's view,
- * which clips the zoomed map, the map's section, which scrolls, and any other), each inside its borders and
- * scrollbars, as Playwright's toBeInViewport cuts it. Worked out from the boxes because toBeInViewport({ ratio: 1 })
- * reads a wholly shown chip as 0.99999994 at some zooms, a rounding in the browser.
+ * The labels (named after their regions), the things they must not cover (each country as drawn, its plaque or its
+ * badge, not its larger see-through tap target (#772), and each home box), and the map's view.
  */
-const pastScreen = (chip: Locator): Promise<number> =>
-  chip.evaluate((el) => {
-    const shown = { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
-    // The page's own boxes hand their overflow to the window, which is already the starting clip.
-    for (let box = el.parentElement; box && box !== document.body; box = box.parentElement) {
-      const style = getComputedStyle(box);
-      const r = box.getBoundingClientRect();
-      const border = {
-        left: parseFloat(style.borderLeftWidth),
-        right: parseFloat(style.borderRightWidth),
-        top: parseFloat(style.borderTopWidth),
-        bottom: parseFloat(style.borderBottomWidth),
-      };
-      if (style.overflowX !== "visible") {
-        const scrollbar = Math.max(0, box.offsetWidth - box.clientWidth - border.left - border.right);
-        shown.left = Math.max(shown.left, r.left + border.left);
-        shown.right = Math.min(shown.right, r.right - border.right - scrollbar);
-      }
-      if (style.overflowY !== "visible") {
-        const scrollbar = Math.max(0, box.offsetHeight - box.clientHeight - border.top - border.bottom);
-        shown.top = Math.max(shown.top, r.top + border.top);
-        shown.bottom = Math.min(shown.bottom, r.bottom - border.bottom - scrollbar);
-      }
-    }
-    const c = el.getBoundingClientRect();
-    return Math.max(shown.left - c.left, shown.top - c.top, c.right - shown.right, c.bottom - shown.bottom);
+const boxesOnMap = (page: Page): Promise<{ labels: Named[]; things: Named[]; view: Box }> =>
+  page.evaluate(() => {
+    const boxOf = (el: Element): Box => {
+      const { left, top, right, bottom } = el.getBoundingClientRect();
+      return { left, top, right, bottom };
+    };
+    const named = (selector: string, name: (el: HTMLElement) => string) =>
+      [...document.querySelectorAll<HTMLElement>(selector)]
+        .filter((el) => el.getBoundingClientRect().width > 0)
+        .map((el) => ({ name: name(el), box: boxOf(el) }));
+    const country = (el: HTMLElement) => el.closest<HTMLElement>(".dm-marker")!.dataset["country"]!;
+    return {
+      labels: named(".dm-label", (el) => el.closest<HTMLElement>(".dm-region")!.dataset["region"]!),
+      things: [
+        ...named(".dm-marker .dm-plaque, .dm-marker .dm-badge", country),
+        ...named(".dm-home", (el) => `${el.dataset["home"]} home`),
+      ],
+      view: boxOf(document.querySelector(".dm-view")!),
+    };
   });
 
-/** Each chip's two lines as shown, by region. */
-const chipTexts = (map: Locator): Promise<string[]> =>
-  map
-    .locator(".dm-chip")
-    .evaluateAll((chips) =>
-      chips.map((c) =>
-        [...c.querySelectorAll(".dm-chip-side")]
-          .map((s) => `${(c as HTMLElement).dataset["region"]}: ${s.textContent}`)
-          .join(" | "),
-      ),
-    );
+const meet = (a: Box, b: Box): boolean => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+const inside = (a: Box, view: Box): boolean =>
+  a.left >= view.left && a.top >= view.top && a.right <= view.right && a.bottom <= view.bottom;
 
-async function shoot(page: Page, testInfo: TestInfo, name: string): Promise<void> {
-  const viewport = page.viewportSize()!;
-  const path = testInfo.outputPath(`l8-${name}-${viewport.width}.png`);
-  await page.screenshot({ path });
-  await testInfo.attach(`${name} ${viewport.width}x${viewport.height}`, { path, contentType: "image/png" });
+/** Every label that shares screen area with a country, a home box or another label, or reaches past the map's view. */
+async function labelsInTheWay(page: Page): Promise<string[]> {
+  const { labels, things, view } = await boxesOnMap(page);
+  return labels.flatMap(({ name, box }) => [
+    ...[...things, ...labels]
+      .filter((other) => other.name !== name && meet(box, other.box))
+      .map((other) => `${name} over ${other.name}`),
+    ...(inside(box, view) ? [] : [`${name} past the view`]),
+  ]);
 }
 
-test("six standings chips sit under the region names, over no marker, whole map and zoomed in", async ({
+/** Each label as it reads: the region, then each side's level and points. */
+const labelStandings = (map: Locator): Promise<string[]> =>
+  map.locator(".dm-region").evaluateAll((regions) =>
+    regions.map((region) => {
+      const sides = [...region.querySelectorAll<HTMLElement>(".dm-chip-side")].map(
+        (s) => `${s.dataset["side"]} ${s.dataset["level"]} ${s.querySelector(".dm-points")!.textContent}`,
+      );
+      return `${(region as HTMLElement).dataset["region"]}: ${sides.join(" | ")}`;
+    }),
+  );
+
+/**
+ * Writes the most a label can say into every label: one side holding every battleground (three pips) and the other
+ * present (one), two-digit points, and "closed" on the three regions Escalation can close.
+ */
+const fillEveryLabel = (page: Page): Promise<void> =>
+  page.evaluate(() => {
+    const closing = ["eastern-europe-central-asia", "east-south-asia", "europe"];
+    for (const region of document.querySelectorAll<HTMLElement>(".dm-region")) {
+      region.querySelectorAll(".dm-chip-side").forEach((side, i) => {
+        const pips = Array.from({ length: i === 0 ? 3 : 1 }, () => {
+          const pip = document.createElement("span");
+          pip.className = "dm-pip";
+          return pip;
+        });
+        side.querySelector(".dm-pips")!.replaceChildren(...pips);
+        side.querySelector(".dm-points")!.textContent = "13";
+      });
+      if (closing.includes(region.dataset["region"]!)) {
+        const closed = document.createElement("span");
+        closed.className = "dm-label-closed";
+        closed.textContent = "closed";
+        region.querySelector(".dm-label")!.append(closed);
+      }
+    }
+  });
+
+test("six region labels sit on the whole map, each with both sides' points, over no country, home box or label", async ({
   page,
 }, testInfo) => {
-  const map = await startSixRegionGame(page);
+  const map = await startSixRegionGame(page, 1);
   // No panel lies over the map: the Details panel (L10, #490) starts closed.
   await expect(page.getByRole("dialog", { name: "Game details" })).toBeHidden();
-  await map.getByRole("button", { name: "Whole map" }).click();
+  await map.getByRole("button", { name: "Whole map", exact: true }).click();
+  await expect.poll(async () => (await mapForm(page)).whole).toBe(true);
 
-  const chips = map.locator(".dm-chip");
-  await expect(chips).toHaveCount(6);
-  for (const chip of await chips.all()) await expect(chip).toBeInViewport({ ratio: 0.99 });
-  await expect.poll(() => chipsOverMap(page)).toEqual([]);
-  expect(await longestLineFits(page)).toBe(true);
-  // Every line names its side and ends with the region's points now, as the engine works them out.
-  for (const text of await chipTexts(map)) expect(text).toMatch(/: LIO .*\d \| .*: SAE .*\d$/);
-  // A reader hears each chip in full.
-  await expect(map.getByRole("list", { name: "Region standings" }).getByRole("listitem")).toHaveCount(6);
-  await shoot(page, testInfo, "whole");
+  const labels = map.locator(".dm-label");
+  await expect(labels).toHaveCount(6);
+  for (const label of await labels.all()) await expect(label).toBeVisible();
+  await expect.poll(() => labelsInTheWay(page)).toEqual([]);
+  // Every side names itself and ends with the region's points now, as the engine works them out.
+  for (const text of await labelStandings(map))
+    expect(text).toMatch(/: lio (none|present|ahead|all) \d+ \| sae (none|present|ahead|all) \d+$/);
+  // A pip for each step of a side's level, and none for a side with no influence there.
+  const pips = await map
+    .locator(".dm-chip-side")
+    .evaluateAll((sides) =>
+      sides.map((s) => [(s as HTMLElement).dataset["level"]!, s.querySelectorAll(".dm-pip").length] as const),
+    );
+  for (const [level, count] of pips) expect(count, level).toBe(["none", "present", "ahead", "all"].indexOf(level));
+  // A reader hears each region's standing in full.
+  await expect(map.getByRole("button", { name: "Europe", exact: true })).toHaveAccessibleDescription(
+    /^Europe, if it scored now: LIO .*; SAE .*\.$/,
+  );
+  await expect(page.getByRole("navigation", { name: "Region shown" })).toBeHidden();
+  await shoot(page, testInfo, "773", "whole");
 
-  // Zoomed into Europe, its chip is large enough to read, and still covers nothing.
+  await fillEveryLabel(page);
+  expect(await labelsInTheWay(page)).toEqual([]);
+
+  // Zoomed in, the labels give way to the header.
   await tapRegion(page, "Europe");
-  const europe = map.locator('.dm-chip[data-region="europe"]');
-  await expect.poll(() => pastScreen(europe)).toBeLessThanOrEqual(0);
-  await expect
-    .poll(() =>
-      europe
-        .locator(".dm-chip-side")
-        .first()
-        .evaluate((el) => el.getBoundingClientRect().height),
-    )
-    .toBeGreaterThanOrEqual(16);
-  await expect.poll(() => chipsOverMap(page)).toEqual([]);
-  await shoot(page, testInfo, "europe");
+  await expect(page.getByRole("navigation", { name: "Region shown" })).toBeVisible();
+  for (const label of await labels.all()) await expect(label).toBeHidden();
 });
 
-test("a chip changes after influence is placed", async ({ page }) => {
+test("a label changes after influence is placed", async ({ page }, testInfo) => {
   const map = await startSixRegionGame(page);
   const decision = page.getByTestId("decision");
   const prompt = page.getByTestId("prompt");
-  const before = await chipTexts(map);
+  const before = await labelStandings(map);
   expect(before).toHaveLength(6);
-  // Play LIO's choices, placing influence in the same country while it can, until some chip reads differently. A
+  // Play LIO's choices, placing influence in the same country while it can, until some label reads differently. A
   // placing's countries glow on the map (L7, #487); a card decision's choices are on the card lifted from the hand
   // strip (L6, #486); every other choice is a button above the hand. Each tap waits until its answer is
   // taken, as the tap returns before the redraw.
   let target: string | undefined;
   for (let step = 0; step < 80; step++) {
-    if ((await chipTexts(map)).join() !== before.join()) break;
+    if ((await labelStandings(map)).join() !== before.join()) break;
     await expect(yourDecision(page)).toBeVisible();
     if (/: place 1 influence/.test((await prompt.textContent()) ?? "")) {
       const glowing = await countryButtons(page)
@@ -175,5 +164,7 @@ test("a chip changes after influence is placed", async ({ page }) => {
       names[0]!;
     await tapAnswer(page, decision.getByRole("button", { name: pick, exact: true }));
   }
-  expect((await chipTexts(map)).join()).not.toBe(before.join());
+  expect((await labelStandings(map)).join()).not.toBe(before.join());
+  await map.getByRole("button", { name: "Whole map", exact: true }).click();
+  await shoot(page, testInfo, "773", "changed");
 });
