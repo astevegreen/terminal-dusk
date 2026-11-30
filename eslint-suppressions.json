@@ -38,24 +38,11 @@
       "count": 1
     }
   },
-  "packages/app/e2e/drawnMap.e2e.ts": {
-    "sonarjs/no-fixed-wait-in-tests": {
-      "count": 1
-    }
-  },
   "packages/app/e2e/eraThemes.test.ts": {
     "sonarjs/no-nested-conditional": {
       "count": 1
     },
     "sonarjs/super-linear-regex": {
-      "count": 1
-    }
-  },
-  "packages/app/e2e/mapPicking.e2e.ts": {
-    "sonarjs/no-fixed-wait-in-tests": {
-      "count": 1
-    },
-    "sonarjs/no-forced-browser-interaction": {
       "count": 1
     }
   },

@@ -1,8 +1,14 @@
-// One country on the drawn map (L2, #465): a small box at its place, filled in its controller's colour, with its
-// short name, a battleground mark, LIO's influence, its stability and SAE's influence. A reader hears the full
-// line instead. `memo` with plain-value props, so a frame redraws only the markers whose numbers changed.
-// When a decision asks for a country (L7, #487), the countries you may pick glow and hold a button named after the
-// choice, which the keyboard reaches with Tab; the rest dim, and a tap on one falls through to its region.
+// One country on the drawn map (L2, #465; plaques and badges, #772). Its centre sits at its place in the layout,
+// and it is drawn at the same size on screen at every zoom (drawnMap.css undoes the wrapper's scale). It holds both
+// of its forms, and the wrapper's `data-form` (written by mapControl.ts when the view settles, never through a React
+// render) shows one: the plaque, with its short name, a battleground mark, LIO's influence, its stability and SAE's
+// influence, the controller's colour along the top; or the badge, its net influence, filled in the controller's
+// colour when controlled, outlined in the leader's when only ahead, "=" when tied, a dot when empty, a ring on a
+// battleground. A reader hears the full line in words instead. `memo` with plain-value props, so a frame redraws
+// only the markers whose numbers changed.
+// Every marker is one button the size of its tap target. When a decision asks for a country (L7, #487), the
+// countries you may pick glow and their button is named after the choice, which the keyboard reaches with Tab; the
+// rest dim. What a tap does is the map's call (ZoomableMap.tsx): pick, zoom into the region, or open the details.
 import type { CountryId } from "@terminal-dusk/engine";
 import { memo } from "react";
 import type { FocusEvent, MouseEvent } from "react";
@@ -10,20 +16,29 @@ import type { Point } from "./layout.ts";
 import { MARKER } from "./layout.ts";
 import type { Beat } from "./pulse.ts";
 
-/** What the map does with a glowing country: `keyboard` is true for a click from Enter or a screen reader. */
-export type PickHandlers = {
-  pick: (country: CountryId, keyboard: boolean) => void;
-  /** The keyboard's focus came to the country's button: the map moves to show it. */
+/** How a click on a marker came: by the keyboard or a screen reader (no place), or a pointer at a screen point. */
+export type TapHow = { keyboard: true } | { keyboard: false; at: Point };
+
+/** What the map does with a marker. Kept the same from frame to frame (ZoomableMap), so `memo` still holds. */
+export type MarkerHandlers = {
+  /** A click on the marker's button. */
+  tap: (country: CountryId, how: TapHow) => void;
+  /** The keyboard's focus came to a glowing country's button: the map moves to show it. */
   reveal: (country: CountryId) => void;
 };
 
 /** "glow": you may pick it now; "dim": a country decision waits, but not for this one; null: none waits. */
 export type PickState = "glow" | "dim" | null;
 
+/** Who is ahead in a country, for its badge: "empty" when neither side has influence there. */
+export type Lead = "lio" | "sae" | "tie" | "empty";
+
 export type MarkerProps = {
   id: CountryId;
   name: string;
   short: string;
+  /** Its region's name, for a reader. */
+  region: string;
   /** Its centre in the layout. */
   x: number;
   y: number;
@@ -41,21 +56,40 @@ export type MarkerProps = {
   pick?: PickState | undefined;
   /** The choice's text when it glows, such as "Place in Ukraine": its button's name starts with it. */
   choice?: string | undefined;
-  /** Kept the same from frame to frame (ZoomableMap), so `memo` still skips unchanged markers. */
-  on?: PickHandlers | undefined;
+  /** What a click does; left out, the marker is drawn with no button (a test, or a map nobody plays on). */
+  on?: MarkerHandlers | undefined;
 };
 
-/** Where a box centred on `at` starts, as CSS. */
+/** Where a box of the layout's marker size centred on `at` starts, as CSS (the home boxes). */
 export const placeOf = (at: Point) => ({ left: at.x - MARKER.w / 2, top: at.y - MARKER.h / 2 });
 
-/** The marker's numbers, after its name or its choice, for a screen reader. */
-const numbersText = (p: Readonly<MarkerProps>): string =>
-  `LIO ${p.lio}, SAE ${p.sae}, stability ${p.stability}${p.battleground ? ", battleground" : ""}`;
+const SIDE_TEXT: Readonly<Record<string, string>> = { lio: "LIO controls it", sae: "SAE controls it" };
+
+/** Who is ahead, from both sides' influence. */
+export const leadOf = (lio: number, sae: number): Lead => {
+  if (lio === 0 && sae === 0) return "empty";
+  if (lio === sae) return "tie";
+  return lio > sae ? "lio" : "sae";
+};
+
+/** What the badge shows: the net influence, "=" when tied, a dot when empty. */
+export const badgeText = (lio: number, sae: number): string => {
+  const lead = leadOf(lio, sae);
+  if (lead === "empty") return "·";
+  if (lead === "tie") return "=";
+  return String(Math.abs(lio - sae));
+};
+
+/** The country in words after its name or its choice: region, both influences, stability, battleground, control. */
+export const numbersText = (p: Readonly<MarkerProps>): string =>
+  `${p.region}, LIO ${p.lio}, SAE ${p.sae}, stability ${p.stability}${p.battleground ? ", battleground" : ""}, ${
+    SIDE_TEXT[p.control] ?? "nobody controls it"
+  }`;
 
 /** The marker's whole line, for a screen reader. */
 export const markerText = (p: Readonly<MarkerProps>): string => `${p.name}: ${numbersText(p)}`;
 
-/** A glowing country's button name: "Place in Ukraine: LIO 1, SAE 0, stability 2". */
+/** A glowing country's button name: "Place in Ukraine: Eastern Europe, LIO 1, SAE 0, stability 2, …". */
 export const pickText = (p: Readonly<MarkerProps>): string => `${p.choice ?? p.name}: ${numbersText(p)}`;
 
 /** Whether the keyboard (not a pointer) brought the focus here; a browser without `:focus-visible` counts it so. */
@@ -67,44 +101,56 @@ function byKeyboard(target: Element): boolean {
   }
 }
 
+/** How the click came: detail 0 is the keyboard's or a screen reader's. */
+const howOf = (event: MouseEvent<HTMLButtonElement>): TapHow =>
+  event.detail === 0 ? { keyboard: true } : { keyboard: false, at: { x: event.clientX, y: event.clientY } };
+
 function MarkerInner(props: Readonly<MarkerProps>) {
   const { id, name, short, x, y, lio, sae, stability, control, battleground, touched, pulse, pick, choice, on } = props;
-  const glows = pick === "glow" && choice !== undefined && on !== undefined;
+  const glows = pick === "glow" && choice !== undefined;
+  const text = glows ? pickText(props) : markerText(props);
   return (
     <li
       className="dm-marker"
       data-country={id}
       data-control={control}
+      data-lead={leadOf(lio, sae)}
       data-battleground={battleground ? "true" : undefined}
       data-touched={touched ? "true" : undefined}
       data-pulse={touched ? pulse : undefined}
       data-pick={pick ?? undefined}
       title={name}
-      style={placeOf({ x, y })}
+      style={{ left: x, top: y }}
     >
-      {glows ? (
+      {on === undefined ? (
+        <span className="dm-sr">{text}</span>
+      ) : (
         <button
           type="button"
-          className="dm-pick"
-          data-choice={choice}
-          onClick={(event: MouseEvent<HTMLButtonElement>) => on.pick(id, event.detail === 0)}
+          className={glows ? "dm-pick" : "dm-tap"}
+          data-choice={glows ? choice : undefined}
+          tabIndex={glows ? undefined : -1}
+          onClick={(event: MouseEvent<HTMLButtonElement>) => on.tap(id, howOf(event))}
           onFocus={(event: FocusEvent<HTMLButtonElement>) => {
-            if (byKeyboard(event.currentTarget)) on.reveal(id);
+            if (glows && byKeyboard(event.currentTarget)) on.reveal(id);
           }}
         >
-          <span className="dm-sr">{pickText(props)}</span>
+          <span className="dm-sr">{text}</span>
         </button>
-      ) : (
-        <span className="dm-sr">{markerText(props)}</span>
       )}
-      <span className="dm-name" aria-hidden="true">
-        {short}
-        {battleground && <span className="dm-bg">{"◆"}</span>}
+      <span className="dm-plaque" aria-hidden="true">
+        <span className="dm-name">
+          {short}
+          {battleground && <span className="dm-bg">{"◆"}</span>}
+        </span>
+        <span className="dm-nums">
+          <span className="dm-lio">{lio}</span>
+          <span className="dm-stab">{stability}</span>
+          <span className="dm-sae">{sae}</span>
+        </span>
       </span>
-      <span className="dm-nums" aria-hidden="true">
-        <span className="dm-lio">{lio}</span>
-        <span className="dm-stab">{stability}</span>
-        <span className="dm-sae">{sae}</span>
+      <span className="dm-badge" aria-hidden="true">
+        {badgeText(lio, sae)}
       </span>
     </li>
   );

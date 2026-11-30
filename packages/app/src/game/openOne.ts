@@ -2,10 +2,11 @@
 // menu and the drawers (panels.tsx) and the hand strip's lifted card (handStrip.tsx) keep their own state, and a tap
 // outside closes each through its own `pointerdown` listener, but a key press fires none. So whichever opens says so
 // on the document, and the other, while it is open, closes on hearing it. Kept apart from React and the DOM, so it
-// is tested with a plain EventTarget. Decision (architect) on #503.
+// is tested with a plain EventTarget. Decision (architect) on #503. A country's details box on the map (#772) joins
+// them as a third kind: it closes when a panel or a card opens, and they close when it opens.
 
-/** What opens: the menu or a drawer, or a lifted card. */
-export type Opener = "panel" | "card";
+/** What opens: the menu or a drawer, a lifted card, or a country's details box on the map. */
+export type Opener = "panel" | "card" | "country";
 
 const OPENED = "td:open";
 

@@ -1,5 +1,6 @@
 // The drawn map (L2, #465) in the six-region game against the AI, at the phone and desktop sizes: 42 markers and the
-// two home boxes, all inside the map area with none overlapping; a region tap zooms in and "Whole map" goes back;
+// two home boxes, all drawn inside the map area, the plaques overlapping nothing where they show (#772); a tap on a
+// region's open ground zooms in and "Whole map" goes back;
 // the wheel zooms around the cursor without scrolling the page; a drag moves the map; two fingers pinch; and the
 // countries a move touched light up. On the real-geography map (L3, #479), the world picture loads under the
 // markers and its credit shows. With L2_SHOTS set to a folder, it saves a screenshot of each.
@@ -14,6 +15,7 @@ import {
   tapCountry,
   yourDecision,
 } from "./answer.ts";
+import { drawnForms, mapForm, nextFrames, tapRegion } from "./mapTaps.ts";
 import { startSixRegionGame } from "./start.ts";
 
 type View = { scale: number; x: number; y: number };
@@ -65,7 +67,7 @@ async function shoot(page: Page, name: string): Promise<void> {
   await page.screenshot({ path: `${SHOTS}/l2-${size?.width}x${size?.height}-${name}.png` });
 }
 
-test("the whole map: 42 markers and both home boxes inside the map area, none overlapping, nothing sideways", async ({
+test("the whole map: 42 markers and both home boxes drawn inside the map area, plaques overlapping nothing, nothing sideways", async ({
   page,
 }) => {
   const area = await startDrawnMap(page);
@@ -73,17 +75,25 @@ test("the whole map: 42 markers and both home boxes inside the map area, none ov
   await expect(markers).toHaveCount(42);
   await expect(area.locator(".dm-home")).toHaveText(["LIO home", "SAE home"]);
 
+  // What is drawn: each country's plaque or badge (its tap target may reach further), and the home boxes.
+  await expect(drawnForms(area)).toHaveCount(42);
   const view = await boxOf(area.locator(".dm-view"));
-  const boxes = await Promise.all([...(await markers.all()), ...(await area.locator(".dm-home").all())].map(boxOf));
-  for (const b of boxes) {
+  const homes = await Promise.all((await area.locator(".dm-home").all()).map(boxOf));
+  const forms = await Promise.all((await drawnForms(area).all()).map(boxOf));
+  for (const b of [...forms, ...homes]) {
     expect(b.left).toBeGreaterThanOrEqual(view.left - 0.5);
     expect(b.right).toBeLessThanOrEqual(view.right + 0.5);
     expect(b.top).toBeGreaterThanOrEqual(view.top - 0.5);
     expect(b.bottom).toBeLessThanOrEqual(view.bottom + 0.5);
   }
-  for (let i = 0; i < boxes.length; i++)
-    for (let j = i + 1; j < boxes.length; j++)
-      expect(overlaps(boxes[i]!, boxes[j]!), `boxes ${i} and ${j}`).toBe(false);
+  // Plaques show only where none overlaps another (#772); badges may touch, and a tap goes to the nearer centre.
+  const { form, whole } = await mapForm(page);
+  expect(whole).toBe(true);
+  const apart = form === "plaque" ? [...forms, ...homes] : homes;
+  for (let i = 0; i < apart.length; i++)
+    for (let j = i + 1; j < apart.length; j++)
+      expect(overlaps(apart[i]!, apart[j]!), `boxes ${i} and ${j}`).toBe(false);
+  for (const home of homes) for (const f of forms) expect(overlaps(home, f), "a country over a home box").toBe(false);
 
   // Every short name fits its marker: none is cut off.
   const cutOff = await area
@@ -124,7 +134,7 @@ test("the world picture loads under the markers, with the regions tinted and its
 test("tapping a region zooms in on it, and Whole map goes back to the whole map", async ({ page }) => {
   const area = await startDrawnMap(page);
   const whole = await viewOf(area);
-  await area.getByRole("button", { name: "Europe", exact: true }).click();
+  await tapRegion(page, "Europe");
   await expect.poll(async () => (await viewOf(area)).scale).toBeGreaterThan(whole.scale * 1.5);
   await expect(area.locator('.dm-marker[data-country="poland"]')).toBeInViewport();
   await shoot(page, "zoomed");
@@ -172,7 +182,7 @@ test("a drag moves the zoomed-in map without zooming, and is not a tap on the re
   expect(after.scale).toBe(before.scale);
   expect(after.x).not.toBe(before.x);
   // A tap on a region would have fitted it, changing the scale: the drag's click was not a tap.
-  await page.waitForTimeout(100);
+  await nextFrames(page);
   expect((await viewOf(area)).scale).toBe(before.scale);
 });
 

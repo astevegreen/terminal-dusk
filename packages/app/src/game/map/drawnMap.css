@@ -191,24 +191,22 @@
   padding: 0;
   pointer-events: none;
 }
-.dm-marker,
+/* The home boxes are drawn at the layout's size and zoom with the map. The countries' markers keep their screen
+   size at every zoom: markers.css (#772). */
 .dm-home {
   position: absolute;
   box-sizing: border-box;
   width: 92px;
   height: 48px;
-  border: 2px solid var(--map-marker-edge);
-  border-radius: 6px;
-  color: var(--map-marker-text);
-  line-height: 1;
-}
-.dm-home {
   display: flex;
   align-items: center;
   justify-content: center;
+  border: 4px solid var(--map-marker-edge);
+  border-radius: 6px;
   background: var(--map-home-fill);
+  color: var(--map-marker-text);
   font: bold 17px var(--map-font);
-  border-width: 4px;
+  line-height: 1;
 }
 .dm-home[data-home="lio"] {
   border-color: var(--map-lio);
@@ -217,120 +215,6 @@
 .dm-home[data-home="sae"] {
   border-color: var(--map-sae);
   color: var(--map-sae);
-}
-.dm-marker {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 3px 2px;
-}
-.dm-marker[data-control="lio"] {
-  background: var(--map-lio);
-}
-.dm-marker[data-control="sae"] {
-  background: var(--map-sae);
-}
-.dm-marker[data-control="none"] {
-  background: var(--map-none);
-}
-/* The countries the latest frame's events touched. */
-.dm-marker[data-touched="true"] {
-  outline: 5px solid var(--map-touched);
-  outline-offset: 1px;
-  box-shadow: 0 0 0 9px var(--map-touched-glow);
-  z-index: 1;
-}
-/* They pulse briefly (L9, #489): the beat (data-pulse, game/map/pulse.ts) flips with each new move, and each beat
-   has its own copy of the same animation, so changing it starts the pulse again. Reduced motion: no pulse. */
-.dm-marker[data-pulse="0"] {
-  animation: dm-pulse-0 var(--map-pulse-time) ease-out var(--map-pulse-count);
-}
-.dm-marker[data-pulse="1"] {
-  animation: dm-pulse-1 var(--map-pulse-time) ease-out var(--map-pulse-count);
-}
-@keyframes dm-pulse-0 {
-  50% {
-    box-shadow: 0 0 0 var(--map-pulse-ring) var(--map-pulse-glow);
-    scale: 1.15;
-  }
-}
-@keyframes dm-pulse-1 {
-  50% {
-    box-shadow: 0 0 0 var(--map-pulse-ring) var(--map-pulse-glow);
-    scale: 1.15;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .dm-marker[data-pulse] {
-    animation: none;
-  }
-}
-/* A decision asks for a country (L7, #487): the ones you may pick glow and take taps; the rest dim and let taps
-   through to their region, which zooms. The glow's button covers the whole marker, so the marker is the target. */
-.dm-marker[data-pick="glow"] {
-  box-shadow:
-    0 0 0 var(--map-pick-ring) var(--map-pick),
-    0 0 var(--map-pick-blur) var(--map-pick-spread) var(--map-pick-glow);
-  z-index: 2;
-}
-.dm-marker[data-pick="dim"] {
-  opacity: var(--map-dim-opacity);
-  filter: var(--map-dim-filter);
-}
-.dm-pick {
-  position: absolute;
-  inset: -2px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  cursor: pointer;
-  pointer-events: auto;
-}
-.dm-pick:focus-visible {
-  outline: 4px solid var(--map-focus);
-  outline-offset: 3px;
-}
-.dm-name {
-  display: flex;
-  justify-content: space-between;
-  gap: 1px;
-  font-family: var(--map-name-font);
-  font-size: 16px;
-  font-weight: bold;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-}
-.dm-bg {
-  color: var(--map-battleground);
-  font-size: 13px;
-}
-.dm-nums {
-  display: flex;
-  justify-content: space-between;
-  gap: 3px;
-  font-size: 16px;
-  font-weight: bold;
-}
-.dm-lio,
-.dm-sae,
-.dm-stab {
-  min-width: 22px;
-  padding: 1px 3px;
-  border-radius: 3px;
-  text-align: center;
-}
-.dm-lio {
-  background: var(--map-badge-fill);
-  color: var(--map-lio);
-}
-.dm-sae {
-  background: var(--map-badge-fill);
-  color: var(--map-sae);
-}
-.dm-stab {
-  border: 1px solid var(--map-marker-text);
 }
 /* Read aloud, not shown. */
 .dm-sr {

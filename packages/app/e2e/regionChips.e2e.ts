@@ -6,6 +6,7 @@
 import { expect, test } from "@playwright/test";
 import type { Locator, Page, TestInfo } from "@playwright/test";
 import { countryButtons, decisionButtons, playFromStrip, tapAnswer, tapCountry, yourDecision } from "./answer.ts";
+import { tapRegion } from "./mapTaps.ts";
 import { startSixRegionGame } from "./start.ts";
 
 type Box = { left: number; top: number; right: number; bottom: number };
@@ -17,8 +18,13 @@ const chipsOverMap = (page: Page): Promise<string[]> =>
     const meet = (a: Box, b: Box): boolean =>
       a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
     const things: [string, Box][] = [];
-    for (const el of document.querySelectorAll<HTMLElement>(".dm-marker, .dm-home"))
-      things.push([el.dataset["country"] ?? `${el.dataset["home"]} home`, boxOf(el.getBoundingClientRect())]);
+    // A country as drawn: its plaque or its badge, whichever shows (#772), not its larger, see-through tap target.
+    for (const el of document.querySelectorAll<HTMLElement>(".dm-marker .dm-plaque, .dm-marker .dm-badge")) {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0) things.push([el.closest<HTMLElement>(".dm-marker")!.dataset["country"]!, boxOf(r)]);
+    }
+    for (const el of document.querySelectorAll<HTMLElement>(".dm-home"))
+      things.push([`${el.dataset["home"]} home`, boxOf(el.getBoundingClientRect())]);
     for (const el of document.querySelectorAll<HTMLElement>(".dm-region")) {
       const name = document.createRange();
       name.selectNodeContents(el);
@@ -120,7 +126,7 @@ test("six standings chips sit under the region names, over no marker, whole map 
   await shoot(page, testInfo, "whole");
 
   // Zoomed into Europe, its chip is large enough to read, and still covers nothing.
-  await map.getByRole("button", { name: "Europe", exact: true }).click();
+  await tapRegion(page, "Europe");
   const europe = map.locator('.dm-chip[data-region="europe"]');
   await expect.poll(() => pastScreen(europe)).toBeLessThanOrEqual(0);
   await expect

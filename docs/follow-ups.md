@@ -24,6 +24,10 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 
 ## App, host and server
 
+- On a phone (844x390) a country's details box (`packages/app/src/game/map/CountryDetails.tsx` `detailsPlace`, about
+  227 px tall) can run past the map area: it only picks up or down from the country's half. Zoomed into Europe,
+  Belarus's Close button sits under the hand strip, and Ukraine's name under the thin banner since #770 made the map
+  22 px shorter. Keep the box inside what shows of the map. [30 Nov 2026, #770 merge check]
 - The tutorial's real lesson needs live fill-in first: `docs/design/tutorial.md` ("Coaching words", approved) quotes
   points and places from the game, with variants (no Taiwan, the Rwandan Genocide sum, chapter 6's can't-pay line),
   and a step's `say` is fixed text (`packages/content/schema/tutorial.ts`). Add named slots in `say`, optional
@@ -86,12 +90,20 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   but none of those screens exists (`packages/app/src/App.tsx:246-275`), so #769 builds the menu with today's
   entries. Each is a new screen and needs its own task. [29 Nov 2026, reviewer on the Phase 3 issues]
 
+- `MapControl.focus` (`packages/app/src/game/map/mapControl.ts:211`), `focusTransform`
+  (`packages/app/src/game/map/fitTransform.ts:92`) and `PICK_SCALE` (`packages/app/src/game/map/layout.ts:51`) are
+  now used only by their tests: since #772 a tap target is 44 px at every zoom, so nothing zooms a country up to be
+  picked. Remove them, or give the focus zoom #773's header a use. [30 Nov 2026, #772]
+- On the phone's whole map (844x390) the badges in Europe and the Middle East touch or overlap a little
+  (`packages/app/src/game/map/markers.css`): a tap goes to the nearer centre, but they are hard to tell apart. Look
+  again once #773's region labels and #770's banner settle the map area's size. [30 Nov 2026, #772 screenshots]
+- A tap on a region's name still fits the region's rectangle (`MapControl.fit`, `packages/app/src/game/map/DrawnMap.tsx`
+  region buttons). On the phone the Americas' rectangle is the drawing's full height, so a tap on "The Americas"
+  zooms nowhere. A badge's tap now frames the region's countries instead (`MapControl.frame`, `regionExtent`); do the
+  same for the region names, as part of #773's region header. [30 Nov 2026, #772]
+
 ## Tests and tooling
 
-- CI's browser job is at its limit (`.github/workflows/ci.yml` job `e2e`, `timeout-minutes: 15`): since #767 main
-  takes 839-898 s, up from 525-619 s, and #788's first run was cancelled at the limit with no failed test reported.
-  Most of the time is the whole-game tests (vsAi, replayMap, vsAiReplay, eraThemes, eraStop). Split the job into
-  shards, or shorten those tests without checking less, before later screen PRs add more. [30 Nov 2026, #770]
 - `tools/hooks/hookspath-ask.mjs` carries 7 sonarjs findings (4 regex-complexity, 2 super-linear regexes, 1
   cognitive-complexity) and its test 1 publicly-writable-directories, baselined in `eslint-suppressions.json`
   because the file is a byte-identical copy from Korean. Fix them in the root copy, port it to every repo, then

@@ -15,6 +15,18 @@ describe("one thing open at a time, by any means (#503)", () => {
     stopPanel();
     stopCard();
   });
+  it("closes a country's details box when a panel or a card opens, and both when a country's details open (#772)", () => {
+    const doc = new EventTarget();
+    const closed: string[] = [];
+    const stops = (["panel", "card", "country"] as const).map((who) => onOtherOpen(doc, who, () => closed.push(who)));
+    announceOpen(doc, "card");
+    announceOpen(doc, "panel");
+    expect(closed).toEqual(["panel", "country", "card", "country"]);
+    closed.length = 0;
+    announceOpen(doc, "country");
+    expect(closed).toEqual(["panel", "card"]);
+    for (const stop of stops) stop();
+  });
   it("leaves the kind that opened alone: switching between the two panels is the panels' own business", () => {
     const doc = new EventTarget();
     let closed = 0;
