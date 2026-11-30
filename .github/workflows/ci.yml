@@ -154,9 +154,16 @@ jobs:
   # The app's Playwright smoke tests (packages/app/e2e) at both sizes in playwright.config.ts, phone and desktop, so a
   # layout break (sideways scroll, buttons under 44 px) fails the pull request. Runs on every pull request, not only
   # ones that touch packages/app: the app renders what the engine and host produce. It gates merges through "gate".
+  # Three shards run side by side, each a third of the test files (Playwright's --shard), so the suite stays under the
+  # time limit as the screen overhaul adds tests at both sizes. Every shard runs every project; "gate" fails if any
+  # shard fails, and fail-fast is off so each shard reports its own failures.
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -170,15 +177,17 @@ jobs:
       # The Chromium build that matches the @playwright/test version packages/app already has, plus its system libraries.
       - name: Install Chromium
         run: pnpm --filter @terminal-dusk/app exec playwright install --with-deps chromium
-      - name: Playwright smoke tests
-        run: pnpm --filter @terminal-dusk/app test:e2e
+      - name: Playwright smoke tests, shard ${{ matrix.shard }} of 3
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: pnpm --filter @terminal-dusk/app test:e2e --shard="$SHARD/3"
       # The report holds each failed test's retry trace (playwright.config.ts): what the test's browser showed, logged
       # and fetched from the local e2e server while it played a throwaway local game. No real match or secret is in it.
       - name: Upload the Playwright report
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-report
+          name: playwright-report-shard-${{ matrix.shard }}
           path: packages/app/playwright-report/
           retention-days: 14
 
