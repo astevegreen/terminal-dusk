@@ -1,9 +1,19 @@
-// Plays "Play against the AI" to its end, for the replay tests (not a test file: only *.e2e.ts files are
+// Plays games against the AI to their end, for the browser tests (not a test file: only *.e2e.ts files are
 // tests). Moved here from vsAiReplay.e2e.ts when the map-first replay (#493) needed it too.
 import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { answerOnce, yourDecision } from "./answer.ts";
 import { openOwnerGame } from "./start.ts";
+
+/** Answers the player's decisions, one after another, until the game is over or `most` of them are answered. */
+export async function answerToTheEnd(page: Page, most = 300): Promise<void> {
+  const gameOver = page.getByText("Game over");
+  // Waits for the AI: either the player has a decision to answer or the game has ended.
+  await yourDecision(page).or(gameOver).first().waitFor();
+  if (most === 0 || (await gameOver.isVisible())) return;
+  await answerOnce(page);
+  await answerToTheEnd(page, most - 1);
+}
 
 /**
  * Plays a full game on the six-region map, as an owner, against the Easy AI as LIO to its end and returns the end
@@ -15,12 +25,7 @@ export async function playToGameOver(page: Page): Promise<string> {
   await page.getByRole("button", { name: "Play as LIO" }).click();
   await expect(page.getByTestId("decision")).toBeVisible();
 
-  const gameOver = page.getByText("Game over");
-  for (let step = 0; step < 300; step++) {
-    await yourDecision(page).or(gameOver).first().waitFor();
-    if (await gameOver.isVisible()) break;
-    await answerOnce(page);
-  }
+  await answerToTheEnd(page);
   const line = page.getByTestId("status-bar").getByText(/^Game over: /);
   await expect(line).toBeVisible();
   return line.innerText();
