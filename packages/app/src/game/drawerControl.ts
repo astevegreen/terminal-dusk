@@ -58,23 +58,26 @@ const CONTROLS = "button, a[href], input, select, textarea, summary";
 /** Whether the tapped thing is, or is inside, a control. */
 const onControl = (node: Node | null): boolean => ((node as Element | null)?.closest?.(CONTROLS) ?? null) !== null;
 
+/** What shows that a press will end in no click of its own: a later press, a cancelled pointer or a key. */
+const NO_CLICK = ["pointerdown", "pointercancel", "keydown"] as const;
+
 /**
  * Calls `focus` once the tap now going on has ended in its click: the browser moves the focus to what was pressed
- * only after the pointer went down. A press that never becomes a click, such as a drag of the map, drops it at the
- * next press.
+ * only after the pointer went down. A press that never becomes a click, such as a drag of the map, is dropped at the
+ * first of `NO_CLICK`, so a later click from the keyboard leaves the focus alone.
  */
 function focusAfterTap(doc: EventTarget, focus: () => void): void {
   const drop = (): void => {
     doc.removeEventListener("click", back, true);
-    doc.removeEventListener("pointerdown", drop, true);
+    for (const type of NO_CLICK) doc.removeEventListener(type, drop, true);
   };
   const back = (): void => {
     drop();
     focus();
   };
   doc.addEventListener("click", back, true);
-  // Added while the first press is still being handled, below this listener's phase, so it hears only a later one.
-  doc.addEventListener("pointerdown", drop, true);
+  // Added while the first press is still being handled, below this listener's phase, so they hear only later events.
+  for (const type of NO_CLICK) doc.addEventListener(type, drop, true);
 }
 
 /**

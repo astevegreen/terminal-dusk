@@ -191,6 +191,22 @@ describe.each(["discard", "removed"] as const)(
       expect(sheet(pile).hidden).toBe(true);
       expect(document.activeElement).toBe(menu);
     });
+
+    it.each(["keydown", "pointercancel"])(
+      "and a press outside that never clicks is forgotten at a %s",
+      async (next) => {
+        await open();
+        // A drag of the map: the pointer goes down and no click follows.
+        const outside = found('[data-testid="status-bar"]');
+        await act(async () => outside.dispatchEvent(new Event("pointerdown", { bubbles: true })));
+        const menu = found(".game-menu-button");
+        await act(async () => menu.focus());
+        await act(async () => menu.dispatchEvent(new Event(next, { bubbles: true })));
+        // A click with no pointer press before it, as Enter on a button gives.
+        await act(async () => menu.click());
+        expect(document.activeElement).toBe(menu);
+      },
+    );
   },
 );
 
