@@ -84,9 +84,10 @@ The owner approved these changes (Decision 6 in `docs/architecture.md` now says 
      - a ring around the emblem that runs down to the deadline in online games;
      - a pulse in the colour of the side to move;
      - the thin banner in the middle.
-   - Our map has no home country for either side, so what pulses was asked on 29 Nov. One option is each side's home
-     box, the countries it may always place in (`homeBox` in `packages/content/scenarios/six-region-map.json`; for
-     LIO, Mexico, Cuba and Canada).
+   - Our map already draws each side's home box: the United States for LIO, and Russia and China for SAE
+     (`map-and-points.md`). Home boxes are not countries for placing or control.
+   - Proposed: the home box of the side to move pulses. Asked on 29 Nov. The countries next to a home box (`homeBox` in
+     `six-region-map.json`; 17 for SAE) would be too many to pulse, and would clash with the pulse of a move.
 6. **The log button moves to the bottom bar**, so the top bar can be centred and symmetrical. LIO is on one side, SAE
    on the other, and the shared score track and Escalation are in the middle.
 
@@ -219,7 +220,7 @@ The Phase 3 issues settle these, after the owner's yes on this file:
 - **The phone's card shape** with a picture and the full text, and no scrolling (note 2).
 - **The two answers on a decision card** (note 3): the owner's full idea was asked on 29 Nov.
 - **How the side to move shows** (note 5): the emblem, the ring and the thin banner are proposed. What pulses was
-  asked on 29 Nov; one option is the side's home box.
+  asked on 29 Nov; the proposal is the side's home box on the map.
 - **Where the newest move goes** once the log button leaves the top bar (note 6). Proposed: the thin banner shows it
   between prompts.
 - **A card's story in this game** (note 4): who played it, when, and its log lines.
