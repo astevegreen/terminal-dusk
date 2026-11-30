@@ -71,7 +71,6 @@ describe("a disabled country choice on the map (#641)", () => {
   );
   const picks: MapPicks = {
     choices: picksByCountry(choices),
-    on: { pick: () => {}, reveal: () => {} },
     answer: () => {},
   };
   it("dims, like a country the decision does not list", () => {

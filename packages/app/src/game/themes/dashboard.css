@@ -50,6 +50,10 @@
   --map-marker-text: #ffffff;
   --map-home-fill: #f0fdfa;
   --map-badge-fill: #f0fdfa;
+  --map-plaque-fill: rgba(4, 30, 32, 0.9);
+  --map-details-fill: rgba(4, 30, 32, 0.96);
+  --map-details-text: #ffffff;
+  --map-details-edge: #5eead4;
   --map-battleground: #facc15;
   --map-touched: #facc15;
   --map-touched-glow: rgba(250, 204, 21, 0.45);
@@ -78,10 +82,8 @@
   --track-marker-edge: #2dd4bf;
   --strip-chip-bg: rgb(28 33 40 / 0.92);
   --lifted-shadow: 0 0 0 1px rgb(45 212 191 / 0.6), 0 0 14px rgb(45 212 191 / 0.35);
-}
 
-/* Numbers line up, as in a table of figures. */
-:is(.game, .replay)[data-theme="dashboard"] {
+  /* Numbers line up, as in a table of figures. */
   font-variant-numeric: tabular-nums;
 }
 /* The bars' edges glow faintly. */

@@ -1,0 +1,66 @@
+// What a tap on a country does (#772): every rule of the issue, outside a decision and while one asks for a country,
+// and which country a tap goes to where two tap targets overlap.
+import { describe, expect, it } from "vitest";
+import { PLAQUE, PLAQUE_LARGE } from "./markerForm.ts";
+import { tapAction, tappedCountry, targetOf } from "./mapTaps.ts";
+import type { TapContext } from "./mapTaps.ts";
+
+const tap = (over: Partial<TapContext>): string =>
+  tapAction({ pick: null, form: "plaque", whole: true, keyboard: false, ...over });
+
+describe("a tap outside a decision", () => {
+  it("on a badge on the whole map zooms into its region", () => {
+    expect(tap({ form: "badge", whole: true })).toBe("zoom");
+  });
+  it("on a plaque on the whole map (a large screen) opens its details", () => {
+    expect(tap({ form: "plaque", whole: true })).toBe("details");
+  });
+  it("on anything zoomed in, plaque or badge, opens its details", () => {
+    expect(tap({ form: "plaque", whole: false })).toBe("details");
+    expect(tap({ form: "badge", whole: false })).toBe("details");
+  });
+  it("from the keyboard or a screen reader opens its details, never zooms", () => {
+    expect(tap({ form: "badge", whole: true, keyboard: true })).toBe("details");
+  });
+});
+
+describe("a tap while a decision asks for a country", () => {
+  it("on a glowing plaque picks it, on the whole map or zoomed in", () => {
+    expect(tap({ pick: "glow", form: "plaque", whole: true })).toBe("pick");
+    expect(tap({ pick: "glow", form: "plaque", whole: false })).toBe("pick");
+  });
+  it("on a glowing badge on the whole map first zooms into its region, and there picks it", () => {
+    expect(tap({ pick: "glow", form: "badge", whole: true })).toBe("zoom");
+    expect(tap({ pick: "glow", form: "badge", whole: false })).toBe("pick");
+  });
+  it("on a dimmed country opens its details and picks nothing, in either form", () => {
+    for (const form of ["plaque", "badge"] as const)
+      for (const whole of [true, false]) expect(tap({ pick: "dim", form, whole })).toBe("details");
+  });
+  it("from the keyboard on a glowing country picks it at once", () => {
+    expect(tap({ pick: "glow", form: "badge", whole: true, keyboard: true })).toBe("pick");
+  });
+});
+
+describe("tap targets", () => {
+  it("are at least 44 px each way: a badge's a 44 px square, a plaque's its size or more", () => {
+    expect(targetOf("badge", PLAQUE)).toEqual({ w: 44, h: 44 });
+    expect(targetOf("plaque", PLAQUE)).toEqual({ w: 60, h: 44 });
+    expect(targetOf("plaque", PLAQUE_LARGE)).toEqual({ w: 62, h: 44 });
+  });
+
+  const view = { scale: 1, x: 0, y: 0 };
+  const countries = { cuba: { x: 100, y: 100 }, mexico: { x: 130, y: 100 } };
+  it("where two badges' targets overlap, a tap goes to the badge whose centre is nearer", () => {
+    expect(tappedCountry("mexico", { x: 112, y: 100 }, view, countries, targetOf("badge", PLAQUE))).toBe("cuba");
+    expect(tappedCountry("cuba", { x: 118, y: 96 }, view, countries, targetOf("badge", PLAQUE))).toBe("mexico");
+  });
+  it("reads the centres from the view on screen", () => {
+    const zoomed = { scale: 2, x: -100, y: 0 };
+    // Drawn at 100 and 160 across.
+    expect(tappedCountry("cuba", { x: 140, y: 200 }, zoomed, countries, targetOf("badge", PLAQUE))).toBe("mexico");
+  });
+  it("keeps the button the browser chose when the tap is in no target", () => {
+    expect(tappedCountry("cuba", { x: 500, y: 500 }, view, countries, targetOf("badge", PLAQUE))).toBe("cuba");
+  });
+});

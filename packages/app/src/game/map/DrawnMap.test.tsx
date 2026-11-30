@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { button, treeOf } from "../../online/test/screenTree.ts";
 import { baseFrame, map as fixtureMap, withMap } from "../test/mapFixture.ts";
 import { DrawnMap } from "./DrawnMap.tsx";
-import { leaderLines, neighbourPairs } from "./layout.ts";
+import { leaderLines, markerExtent, neighbourPairs } from "./layout.ts";
 import type { MapLayout } from "./layout.ts";
 import { layoutFor } from "./layoutFor.ts";
 import { SIX_REGION_LAYOUT } from "./sixRegionLayout.ts";
@@ -50,10 +50,10 @@ const touchedIn = (html: string): string[] =>
 describe("the six-region map drawn", () => {
   const { html, tree } = drawn(sixPub);
 
-  it("draws one marker per country, 42, each at its place in the layout", () => {
+  it("draws one marker per country, 42, each centred on its place in the layout (#772: CSS centres it)", () => {
     expect(markersOf(html).size).toBe(42);
     const p = SIX_REGION_LAYOUT.countries.cuba!;
-    expect(markerOf(html, "cuba")).toContain(`left:${p.x - 46}px;top:${p.y - 24}px`);
+    expect(markerOf(html, "cuba")).toContain(`left:${p.x}px;top:${p.y}px`);
   });
 
   it("shades one area per region and puts a button named after the region over each, which zooms to it", () => {
@@ -65,6 +65,17 @@ describe("the six-region map drawn", () => {
     button(pressed, "Europe").press();
     button(pressed, "The Americas").press();
     expect(regions).toEqual(["europe", "americas"]);
+  });
+
+  it("starts each region's name no further left than the countries reach, which Whole map frames (#772)", () => {
+    const framed = markerExtent(SIX_REGION_LAYOUT);
+    const americas = SIX_REGION_LAYOUT.regions["americas"]!;
+    expect(americas.x).toBeLessThan(framed.x);
+    const style = (id: string): string =>
+      new RegExp(`<button type="button" class="dm-region" data-region="${id}" style="([^"]*)"`).exec(html)![1]!;
+    expect(style("americas")).toContain(`padding-left:${8 + framed.x - americas.x}px`);
+    // A region that starts inside the countries' reach keeps the stylesheet's own space.
+    expect(style("europe")).not.toContain("padding-left");
   });
 
   it("draws a line for each pair of neighbours once, and from each home box to its listed countries", () => {
@@ -91,7 +102,8 @@ describe("the six-region map drawn", () => {
     const iran = sixMap.countries.find((c) => c.id === "iran")!;
     expect(markerOf(html, "iran")).toContain(`class="dm-stab"`);
     expect(markerOf(html, "iran")).toMatch(new RegExp(`class="dm-stab"[^>]*>${iran.stability}<`));
-    expect(markerOf(html, "iran")).toContain(`Iran: LIO 1, SAE 1, stability ${iran.stability}`);
+    const region = sixMap.regions.find((r) => r.id === iran.region)!.name;
+    expect(markerOf(html, "iran")).toContain(`Iran: ${region}, LIO 1, SAE 1, stability ${iran.stability}`);
     // A country with no influence entry counts 0 for both sides.
     expect(markerOf(html, "japan")).toMatch(/class="dm-lio"[^>]*>0<.*class="dm-sae"[^>]*>0</);
   });

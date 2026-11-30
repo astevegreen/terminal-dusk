@@ -22,8 +22,9 @@ export type FocusRoot = {
   querySelector: (selector: string) => { focus: (options?: FocusOptions) => void } | null;
 };
 export const FIRST_CHOICE = '[data-testid="decision"] button';
-/** The first glowing country, on the drawn map or in the List (L7, #487): where a placing's choices start. */
-export const MAP_CHOICE = '[data-testid="map-area"] .dm-marker button, [data-testid="map-area"] .map-pick';
+/** The first glowing country, on the drawn map or in the List (L7, #487): where a placing's choices start. Every
+ *  country on the drawn map is a button since #772; only a glowing one is a choice. */
+export const MAP_CHOICE = '[data-testid="map-area"] .dm-marker .dm-pick, [data-testid="map-area"] .map-pick';
 /** The hand strip's chip the keyboard is on (L6, #486): where a card decision's choices start, as they are on the
  *  cards. */
 export const STRIP_CHIP = '[data-testid="hand"] .strip-chip[tabindex="0"]';
