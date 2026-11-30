@@ -120,10 +120,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - `callAsks` in `tools/hooks/hookspath-ask.mjs` stops at any subcommand but `config`, so `git clone -c
 core.hooks$X=…` with a key built from a variable does not ask. Fix it in the root copy with the findings above.
   [28 Nov 2026, agy on #758]
-- `joinLines` (`tools/hooks/hookspath-ask.mjs:106`) joins on a trailing `^` or backtick in every shell, so in Bash
-  `echo x^` followed by `git -c alias.x=y status` on the next line does not ask. Join on them only for cmd or
-  PowerShell, or check each line both joined and as written. Fix it in the root copy with the findings above.
-  [30 Nov 2026, found in flashcards #197, confirmed here; older than that change]
 - SonarCloud flags three minor things in `tools/hooks/hookspath-ask.mjs`: `String.fromCharCode` twice (line 39,
   wants `fromCodePoint`) and a global regex at line 222 that `replaceAll` can do. Fix them in the root copy with
   the findings above. [30 Nov 2026, SonarCloud on #791]
