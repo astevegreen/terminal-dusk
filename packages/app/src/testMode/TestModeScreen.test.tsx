@@ -123,15 +123,17 @@ describe("the viewer switch", () => {
     expect(out).not.toContain("pick an opening card");
     // Outside the map (whose region buttons zoom, for every viewer: issue #366), the buttons are Restart, the strip's
     // Menu with Details and the three viewer controls (#770), the two drawers' heads (L9, #489; L10, #490: the log's
-    // Close and Pin, the Details panel's Close) and the hand strip's Log, so the Decision region has none. The sheet
-    // with its tab and Hide is gone since L10.
+    // Close and Pin, the Details panel's Close) and the hand strip's Discard, Removed (#774; their sheets are empty
+    // until opened) and Log, so the Decision region has none. The sheet with its tab and Hide is gone since L10.
     const map = /<section aria-label="Map"[^]*?<\/section>/.exec(out)?.[0] ?? "";
     expect(map).toContain("<button");
     expect(out).not.toContain('role="tab"');
     const buttons = [...out.replace(map, "").matchAll(/<button[^>]*>(.*?)<\/button>/g)].map(([tag, text]) =>
       text!.startsWith("<svg") ? /aria-label="([^"]+)"/.exec(tag)?.[1] : text,
     );
-    expect(buttons).toEqual(["Restart", "Menu", "Details", "LIO", "SAE", "Spectator", "Close", "Pin", "Close", "Log"]);
+    const piles = ["Discard pile, 0 cards", "Removed from the game, 0 cards"];
+    const drawers = ["Close", "Pin", "Close"];
+    expect(buttons).toEqual(["Restart", "Menu", "Details", "LIO", "SAE", "Spectator", ...drawers, ...piles, "Log"]);
   });
   it("marks the chosen viewer", () => {
     const session = fresh();

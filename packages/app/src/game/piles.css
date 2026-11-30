@@ -1,0 +1,147 @@
+/* The Discard and Removed buttons on the hand strip and the sheets that list their cards (#774;
+   docs/design/screen-layout.md). Placeholder look, drawn with the screen's own variables (gameScreen.css,
+   handStrip.css), so every era theme restyles it without moving it. */
+.game .strip-pile {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  align-items: center;
+  align-self: stretch;
+  justify-content: center;
+  gap: 2px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  border-left: 1px solid var(--game-edge);
+  background: none;
+  color: var(--game-fg);
+  font: inherit;
+  cursor: pointer;
+}
+.game .strip-pile > svg {
+  flex: none;
+}
+.game .strip-pile-count {
+  font-weight: bold;
+}
+/* A phone shows the icon and the count; the button's name for a screen reader says which pile it is. */
+.game .strip-pile-word {
+  display: none;
+}
+.game .strip-pile[aria-expanded="true"] {
+  box-shadow: inset 0 -3px 0 var(--game-fg);
+}
+@media (min-width: 1200px) {
+  .game .strip-pile {
+    flex-direction: column;
+    padding: 0 8px;
+  }
+  .game .strip-pile-word {
+    display: inline;
+    font-size: 0.8em;
+  }
+}
+/* A pile's sheet rises from the strip, across the screen, no taller than the room under the banner; its cards
+   scroll if they need more. */
+.game .game-pile-sheet {
+  position: absolute;
+  right: 8px;
+  bottom: 100%;
+  left: 8px;
+  z-index: 1;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100cqh - var(--game-strip-h) - var(--game-top-h) - var(--game-prompt-h) - 12px);
+  margin-bottom: 6px;
+  border: 1px solid var(--game-edge);
+  border-radius: 6px;
+  background: var(--game-panel-bg);
+  box-shadow: var(--lifted-shadow);
+}
+.game .game-pile-sheet[hidden] {
+  display: none;
+}
+.game .pile-sheet-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding-left: 8px;
+  border-bottom: 1px solid var(--game-edge);
+}
+.game .pile-sheet-title {
+  font-weight: bold;
+}
+.game .pile-sheet-order {
+  font-size: 0.85em;
+}
+.game .pile-sheet-head > button {
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0 0 0 auto;
+  padding: 0 12px;
+  border: 0;
+  border-left: 1px solid var(--game-edge);
+  border-radius: 0 6px 0 0;
+  background: none;
+  color: var(--game-fg);
+  font: inherit;
+  cursor: pointer;
+}
+.game .pile-sheet-empty {
+  margin: 0;
+  padding: 12px 8px;
+}
+.game .pile-sheet-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 0;
+  margin: 0;
+  padding: 6px;
+  overflow: auto;
+  list-style: none;
+}
+.game .pile-sheet-cards > li {
+  display: flex;
+}
+.game .pile-card {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 170px;
+  min-height: 44px;
+  padding: 4px 6px;
+  border: 1px solid var(--game-edge);
+  border-left: var(--strip-chip-edge) solid var(--strip-neutral);
+  border-radius: 4px;
+  background: var(--strip-chip-bg);
+  color: var(--game-fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.game .pile-card[data-side="lio"] {
+  border-left-color: var(--strip-lio);
+}
+.game .pile-card[data-side="sae"] {
+  border-left-color: var(--strip-sae);
+}
+@media (min-width: 1200px) {
+  .game .pile-card {
+    width: 200px;
+    min-height: 56px;
+  }
+}
+/* With the log pinned at the side of a large screen, the sheet stops short of it. */
+.game:has(> .game-drawer[data-pinned="true"]:not([hidden])) .game-pile-sheet {
+  right: calc(var(--game-drawer-pinned-w) + 8px);
+}
+/* No map: the bottom edge spans the empty rows above the strip, so the sheet rises from the strip itself. */
+.game.game-no-map .game-pile-sheet {
+  bottom: var(--game-strip-h);
+  max-height: calc(100% - var(--game-strip-h) - 12px);
+}

@@ -2,12 +2,15 @@
    look; every colour and size is a variable on .game, so the era themes (#481) restyle it without moving it. The
    side colours come from the map's (--map-lio, --map-sae, --map-none in map/mapTheme.css). */
 .game {
-  /* The strip's height: at most 56 px on a phone held sideways (Decision 6), a little more on a large screen. */
-  --game-strip-h: 56px;
+  /* The strip's height: 52 px on a phone held sideways (docs/design/screen-layout.md; Decision 6 allows 56), more
+     on a larger screen. */
+  --game-strip-h: 52px;
   --strip-bg: var(--game-bar-bg);
   --strip-chip-bg: rgb(255 255 255 / 0.9);
   --strip-chip-edge: 5px;
-  --strip-chip-name-max: 9em;
+  /* A chip's width at most, and the lines its card's name takes before it is cut short with "…". */
+  --strip-chip-max: 150px;
+  --strip-chip-lines: 2;
   --strip-lio: var(--map-lio);
   --strip-sae: var(--map-sae);
   --strip-neutral: var(--map-none);
@@ -17,22 +20,20 @@
 @media (min-width: 1000px) {
   .game {
     --game-strip-h: 68px;
-    --strip-chip-name-max: 16em;
+    --strip-chip-lines: 3;
   }
 }
-/* A large screen (L10, #490): bigger cards, each with its full name, on up to two lines, never cut short. The strip
-   stays slim (72 px), and its text grows with the game's (gameScreen.css). */
+/* A large screen (L10, #490; #774): taller cards whose names show in full, and the piles' words beside their counts
+   (piles.css). The text grows with the game's (gameScreen.css). */
 @media (min-width: 1200px) {
   .game {
-    --game-strip-h: 72px;
-    --strip-chip-name-max: 11em;
+    --game-strip-h: 104px;
+    --strip-chip-max: 11em;
+    --strip-chip-lines: 4;
   }
-  .game .strip-chip > .strip-chip-name {
-    overflow: visible;
-    line-height: 1.25;
-    text-align: left;
-    text-overflow: clip;
-    white-space: normal;
+  .game .game-strip .strip-chip {
+    justify-content: flex-start;
+    padding: 4px 3px 4px 5px;
   }
 }
 /* The bottom edge holds the strip, the whole width of the screen since the sheet left it (L10, #490); the lifted
@@ -82,10 +83,19 @@
   font-weight: bold;
   box-shadow: inset 0 -3px 0 var(--game-fg);
 }
-/* The chips scroll sideways when the hand is wider than the screen. */
-.game .strip-cards {
+/* What the arrow keys move along: the cards, then the Discard and Removed buttons (piles.css). */
+.game .strip-items {
   display: flex;
   flex: 1 1 auto;
+  align-self: stretch;
+  gap: 6px;
+  min-width: 0;
+}
+/* The cards share the strip's width, so the whole hand shows. Only a screen too narrow to give each card its 44 px
+   scrolls them sideways. */
+.game .strip-cards {
+  display: flex;
+  flex: 1 1 0;
   align-items: center;
   gap: 4px;
   min-width: 0;
@@ -95,19 +105,23 @@
 .game .strip-chip {
   box-sizing: border-box;
   display: flex;
-  flex: none;
-  align-items: center;
-  gap: 6px;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
   min-width: 44px;
+  max-width: var(--strip-chip-max);
   height: calc(var(--game-strip-h) - 8px);
   min-height: 44px;
-  padding: 0 8px 0 6px;
+  overflow: hidden;
+  padding: 0 1px 0 3px;
   border: 1px solid var(--game-edge);
   border-left: var(--strip-chip-edge) solid var(--strip-neutral);
   border-radius: 4px;
   background: var(--strip-chip-bg);
   color: var(--game-fg);
   font: inherit;
+  text-align: left;
   cursor: pointer;
 }
 .game .strip-chip[data-side="lio"],
@@ -126,22 +140,29 @@
   flex: none;
   min-width: 1.4em;
   font-weight: bold;
-  text-align: center;
+  line-height: 1.15;
 }
+/* A card's name, under its points, takes the lines its chip has room for, then ends with "…"; a word wider than the
+   chip breaks. */
 .game .strip-chip-name {
-  max-width: var(--strip-chip-name-max);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--strip-chip-lines);
+  line-clamp: var(--strip-chip-lines);
+  max-width: 100%;
+  min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: 0.8em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
 }
-/* The rival's hand size, the deck and the discard pile, two to a line. */
+/* The rival's hand size and the deck, one to a line. */
 .game .strip-counts {
   display: grid;
   flex: none;
-  grid-template-columns: auto auto;
-  gap: 0 8px;
   margin: 0;
-  font-size: 0.9em;
+  font-size: 0.85em;
+  line-height: 1.2;
   white-space: nowrap;
 }
 /* The lifted card: over the middle third of the screen, from just above the strip; it scrolls if its text is long. */

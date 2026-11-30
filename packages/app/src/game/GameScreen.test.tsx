@@ -304,11 +304,14 @@ describe("screen-reader support", () => {
     expect(hasTag(out, "div", { class: "game", "data-theme": "terminal" })).toBe(true);
   });
   it("lets the keyboard reach each scrolling element, each with a name", () => {
-    // The hand strip scrolls sideways; its chips take the keyboard, so the strip itself needs no tabindex.
+    // The strip's cards scroll sideways only on a screen too narrow for them (#774); its chips take the keyboard, so
+    // neither the strip nor the cards' box needs a tabindex.
     const hand = tagAt(out, "section", { "aria-label": "Your hand", "data-testid": "hand", class: "game-strip" });
     expect(hand).toBeGreaterThanOrEqual(0);
     expect(/^<section[^>]*>/.exec(out.slice(hand))?.[0]).not.toContain("tabindex");
-    expect(hasTag(out, "div", { role: "toolbar", "aria-label": "Your cards", class: "strip-cards" })).toBe(true);
+    expect(hasTag(out, "div", { role: "toolbar", "aria-label": "Your cards", class: "strip-items" })).toBe(true);
+    // The cards' own box, which can scroll, is inside that named toolbar.
+    expect(out).toContain('aria-label="Your cards" class="strip-items"><div class="strip-cards">');
     expect(
       hasTag(out, "section", { "aria-label": "Map", "data-testid": "map-area", class: "game-map", tabindex: "0" }),
     ).toBe(true);

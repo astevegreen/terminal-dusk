@@ -103,7 +103,7 @@ test("on a large screen the strip shows bigger cards with their full names, and 
     const font = await page.locator(".game").evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize));
     const strip = await box(page.getByTestId("hand"));
     const chips = stripChips(page);
-    // How many chips show whole without scrolling the strip, for the record (the strip scrolls sideways for more).
+    // How many chips show whole without scrolling the strip, for the record: every one of them (#774).
     const whole = await page.getByTestId("hand").evaluate((hand) => {
       const cards = hand.querySelector(".strip-cards")!.getBoundingClientRect();
       return [...hand.querySelectorAll(".strip-chip")].filter((chip) => {
@@ -115,13 +115,15 @@ test("on a large screen the strip shows bigger cards with their full names, and 
     if (!isLarge(size)) {
       // A phone held sideways keeps its slim strip and small text.
       expect(font).toBe(13);
-      expect(strip.height).toBeLessThanOrEqual(56);
+      expect(strip.height).toBeLessThanOrEqual(52);
       continue;
     }
     // Larger text, growing with the screen: at least 16 px at 1280 wide, 20 px at 1920.
     expect(font).toBeGreaterThanOrEqual(size.width >= 1920 ? 20 : 16);
-    // The strip stays slim; each chip is bigger, and shows its card's whole name, cut short nowhere.
-    expect(strip.height).toBeLessThanOrEqual(72);
+    // The strip grows to the layout's 104 px (#774); each chip is bigger, and shows its card's whole name, cut short
+    // nowhere.
+    expect(strip.height).toBeLessThanOrEqual(104);
+    expect(whole).toBe(await chips.count());
     const count = await chips.count();
     expect(count).toBeGreaterThanOrEqual(7);
     for (let i = 0; i < count; i++) {
