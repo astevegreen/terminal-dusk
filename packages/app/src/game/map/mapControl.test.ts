@@ -2,9 +2,10 @@
 // cursor without scrolling the page, a drag past 6 px moves the map and is not a tap, two fingers pinch, a region
 // fits the screen, "Whole map" resets, and the view is written only as the wrapper's CSS transform.
 import { describe, expect, it } from "vitest";
-import { MAX_ZOOM, fitTransform, transformCss } from "./fitTransform.ts";
+import { MAX_ZOOM, fitTransform, frameExtent, transformCss } from "./fitTransform.ts";
 import type { View } from "./fitTransform.ts";
 import type { MapFrame, SavedView } from "./mapControl.ts";
+import { framePad, PLAQUE } from "./markerForm.ts";
 import { mapOn } from "../../test/fakeElement.ts";
 
 const content = { w: 1000, h: 560 };
@@ -125,13 +126,13 @@ describe("pinching", () => {
   });
 });
 
-describe("fit and whole", () => {
-  it("fit shows a region as large as fits, all on screen; whole goes back to the whole map", () => {
+describe("show and whole", () => {
+  it("show puts a region as large as fits with room for its plaques, all on screen; whole goes back (#772, #773)", () => {
     const { control, view } = setUp();
     const region = { x: 236, y: 8, w: 348, h: 196 };
-    control.fit(region);
+    control.show(region, "europe");
     const fitted = view();
-    expect(fitted.scale).toBeCloseTo(fitTransform(region, { w: 500, h: 400 }).scale);
+    expect(fitted.scale).toBeCloseTo(frameExtent(region, { w: 500, h: 400 }, framePad(PLAQUE)).scale);
     // Centring would leave a gap above the map's top edge, so the clamps keep the map's edge at the screen's.
     expect(fitted.y).toBe(0);
     for (const [x, y] of [
@@ -155,7 +156,7 @@ describe("a resized map area", () => {
     viewport.clientHeight = 300;
     control.resize();
     expect(view()).toEqual(whole(800, 300));
-    control.fit({ x: 0, y: 0, w: 200, h: 100 });
+    control.show({ x: 0, y: 0, w: 200, h: 100 }, "americas");
     viewport.clientWidth = 400;
     control.resize();
     const after = view();

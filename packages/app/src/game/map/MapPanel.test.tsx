@@ -28,6 +28,7 @@ function panel(mode: MapMode, zoom: Zoom = null, at: PublicState = pub, layout?:
         zoom: (z: Zoom) => asked.push(`zoom:${String(z)}`),
         region: (r: RegionId) => asked.push(`region:${r}`),
         whole: () => asked.push("whole"),
+        step: (by: 1 | -1) => asked.push(`step:${by}`),
       }}
     />
   );
@@ -73,6 +74,18 @@ describe("the Map view", () => {
     button(tree, "Western Shore").press();
     button(tree, "Whole map").press();
     expect(asked).toEqual(["region:west", "whole"]);
+  });
+
+  it("has the region header, whose arrows ask to step back and forward through the regions (#773)", () => {
+    const { html, tree, asked } = panel("map");
+    expect(html).toContain('<nav class="dm-header" aria-label="Region shown">');
+    button(tree, "Previous region").press();
+    button(tree, "Next region").press();
+    expect(asked).toEqual(["step:-1", "step:1"]);
+  });
+
+  it("has no region header on the List, which has its own heading (#773)", () => {
+    expect(panel("list").html).not.toContain("dm-header");
   });
 });
 

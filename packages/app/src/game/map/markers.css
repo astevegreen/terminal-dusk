@@ -24,6 +24,8 @@
   scale: calc(1 / var(--dm-scale, 1));
   color: var(--map-marker-text);
   line-height: 1;
+  /* Over the regions' labels (regionLabels.css, #773). */
+  z-index: 1;
 }
 
 /* The plaque: short name and battleground mark over LIO's influence, stability and SAE's influence, with the
@@ -138,7 +140,7 @@
 
 /* The countries the latest frame's events touched. */
 .dm-marker[data-touched="true"] {
-  z-index: 1;
+  z-index: 2;
 }
 .dm-marker[data-touched="true"] .dm-plaque,
 .dm-marker[data-touched="true"] .dm-badge {
@@ -177,7 +179,7 @@
 
 /* A decision asks for a country (L7, #487): the ones you may pick glow, the rest dim, in both forms. */
 .dm-marker[data-pick="glow"] {
-  z-index: 2;
+  z-index: 3;
 }
 .dm-marker[data-pick="glow"] .dm-plaque,
 .dm-marker[data-pick="glow"] .dm-badge {
@@ -212,7 +214,7 @@
 /* A tapped country's details box: anchored at the country, at its screen size, beside its plaque. */
 .dm-details {
   position: absolute;
-  z-index: 3;
+  z-index: 4;
   width: 0;
   height: 0;
   scale: calc(1 / var(--dm-scale, 1));

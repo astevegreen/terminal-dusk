@@ -7,7 +7,7 @@
 // A tap on a country (#772) follows mapTaps.ts: it picks a glowing country, zooms into the region of a badge on the
 // whole map, or opens the country's details box, the one piece of state here that changes on a tap. Where two tap
 // targets overlap, the nearer centre wins. A click from the keyboard or a screen reader picks at once.
-import type { AnswerValue, CountryId, GameEvent, PublicState } from "@terminal-dusk/engine";
+import type { AnswerValue, CountryId, GameEvent, PublicState, RegionId } from "@terminal-dusk/engine";
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { picksByCountry } from "../countryChoices.ts";
 import { touchedCountries } from "../eventPresentation.ts";
@@ -20,6 +20,8 @@ import type { View } from "./map/fitTransform.ts";
 import { markerExtent, regionExtent } from "./map/layout.ts";
 import type { MapLayout, Rect } from "./map/layout.ts";
 import { layoutFor } from "./map/layoutFor.ts";
+import { regionCycle, stepRegion } from "./map/regionCycle.ts";
+import { headerRoom, showInHeader } from "./map/RegionHeader.tsx";
 import { controlMap } from "./map/mapControl.ts";
 import type { MapControl } from "./map/mapControl.ts";
 import { pickState, tappable, type MapPicks } from "./map/mapPicks.ts";
@@ -51,11 +53,17 @@ type ZoomableMapProps = {
 /** The open details box: which country, and which way it opens. */
 type Open = { country: CountryId; place: DetailsPlace };
 
-/** The box around the countries of `country`'s region, which a badge's tap frames to zoom into it (#772). */
-function regionOf(layout: MapLayout | undefined, pub: PublicState, country: CountryId): Rect | undefined {
+/** `country`'s region and the box around its countries, which a badge's tap frames to zoom into it (#772). */
+function regionOf(
+  layout: MapLayout | undefined,
+  pub: PublicState,
+  country: CountryId,
+): { id: RegionId; rect: Rect } | undefined {
   const countries = pub.map?.countries ?? [];
-  const region = countries.find((c) => c.id === country)?.region;
-  return region === undefined || layout === undefined ? undefined : regionExtent(layout, countries, region);
+  const id = countries.find((c) => c.id === country)?.region;
+  if (id === undefined || layout === undefined) return undefined;
+  const rect = regionExtent(layout, countries, id);
+  return rect === undefined ? undefined : { id, rect };
 }
 
 /** A rectangle the size of a plaque on screen, in layout units at `scale`, centred on the country (to reveal it). */
@@ -79,6 +87,7 @@ function ZoomableMapInner({
   const [open, setOpen] = useState<Open | null>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const wrapper = useRef<HTMLDivElement>(null);
+  const header = useRef<HTMLElement>(null);
   const saved = useRef<View | null>(null);
   const control = useRef<MapControl | null>(null);
   const layout = useMemo(() => (pub.map === undefined ? undefined : layoutFor(pub.map)), [pub.map]);
@@ -107,8 +116,10 @@ function ZoomableMapInner({
     const at = latest.current.layout?.countries[country];
     const area = viewport.current;
     if (ctl === null || !view || at === undefined || area === null) return;
-    const screen = { w: area.clientWidth, h: area.clientHeight };
-    setOpen({ country, place: detailsPlace(at, view, ctl.plaque(), screen) });
+    // The room below the region header, where the box opens clear of it (#773).
+    const top = ctl.top();
+    const screen = { w: area.clientWidth, h: area.clientHeight - top };
+    setOpen({ country, place: detailsPlace(at, { ...view, y: view.y - top }, ctl.plaque(), screen) });
   }, []);
 
   const markers = useMemo<MarkerHandlers>(
@@ -136,8 +147,8 @@ function ZoomableMapInner({
           keyboard: how.keyboard,
         };
         const action = resolveTap(context, () => {
-          const rect = regionOf(now.layout, now.pub, country);
-          return rect !== undefined && ctl?.frame(rect) === true;
+          const region = regionOf(now.layout, now.pub, country);
+          return region !== undefined && ctl?.frame(region.rect, region.id) === true;
         });
         const choice = now.picks === undefined ? undefined : tappable(now.picks.choices, country);
         if (action === "pick" && choice !== undefined && now.onAnswer !== undefined) {
@@ -180,12 +191,15 @@ function ZoomableMapInner({
   // Re-run only when the drawing's size changes or the drawn map is shown, so new frames keep the view.
   useLayoutEffect(() => {
     if (mode !== "map" || viewport.current === null || wrapper.current === null || layout === undefined) return;
+    const area = viewport.current;
     const frame = {
       extent: markerExtent(layout),
       countries: Object.values(layout.countries),
-      regions: Object.values(layout.regions),
+      regions: Object.entries(layout.regions).map(([id, rect]) => ({ id, ...rect })),
+      headerRoom: () => headerRoom(header.current, area),
+      onRegion: (id: RegionId) => showInHeader(header.current, id),
     };
-    const made = controlMap(viewport.current, wrapper.current, { w, h }, saved, frame);
+    const made = controlMap(area, wrapper.current, { w, h }, saved, frame);
     control.current = made;
     return () => {
       made.dispose();
@@ -193,6 +207,18 @@ function ZoomableMapInner({
     };
     // The layout is the same object for a map of the same size (layoutFor), so the size stands for it.
   }, [mode, w, h]);
+
+  /** Zooms the drawn map to a region: its countries, or its rectangle when none of them is drawn. */
+  const showRegion = (id: RegionId): void => {
+    if (layout === undefined) return;
+    const rect = regionExtent(layout, pub.map?.countries ?? [], id) ?? layout.regions[id];
+    if (rect !== undefined) control.current?.show(rect, id);
+  };
+  const stepBy = (by: 1 | -1): void => {
+    if (layout === undefined || pub.map === undefined) return;
+    const id = stepRegion(regionCycle(layout, pub.map), control.current?.region(), by);
+    if (id !== undefined) showRegion(id);
+  };
 
   const country = open === null ? undefined : pub.map?.countries.find((c) => c.id === open.country);
   const details =
@@ -213,14 +239,13 @@ function ZoomableMapInner({
       details={details}
       viewportRef={viewport}
       wrapperRef={wrapper}
+      headerRef={header}
       on={{
         mode: setMode,
         zoom: setZoom,
-        region: (id) => {
-          const rect = layout?.regions[id];
-          if (rect !== undefined) control.current?.fit(rect);
-        },
+        region: showRegion,
         whole: () => control.current?.whole(),
+        step: stepBy,
       }}
     />
   );
