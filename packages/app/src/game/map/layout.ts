@@ -135,6 +135,24 @@ export function markerExtent(layout: MapLayout): Rect {
   return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
 }
 
+/**
+ * The box around the centres of `region`'s countries, at least a marker's size around its own centre: what a badge's
+ * tap on the whole map frames to zoom into its region (#772). Undefined when none of its countries is drawn.
+ */
+export function regionExtent(
+  layout: MapLayout,
+  countries: readonly Pick<GameMap["countries"][number], "id" | "region">[],
+  region: RegionId,
+): Rect | undefined {
+  const centres = countries.filter((c) => c.region === region).flatMap((c) => layout.countries[c.id] ?? []);
+  if (centres.length === 0) return undefined;
+  const [left, right] = [Math.min(...centres.map((p) => p.x)), Math.max(...centres.map((p) => p.x))];
+  const [top, bottom] = [Math.min(...centres.map((p) => p.y)), Math.max(...centres.map((p) => p.y))];
+  const w = Math.max(right - left, MARKER.w);
+  const h = Math.max(bottom - top, MARKER.h);
+  return { x: (left + right - w) / 2, y: (top + bottom - h) / 2, w, h };
+}
+
 /** Whether point `p` lies inside or on the edge of `rect`. */
 export const holds = (rect: Rect, p: Point): boolean =>
   p.x >= rect.x && p.x <= rect.x + rect.w && p.y >= rect.y && p.y <= rect.y + rect.h;

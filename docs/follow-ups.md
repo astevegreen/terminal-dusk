@@ -93,6 +93,10 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - On the phone's whole map (844x390) the badges in Europe and the Middle East touch or overlap a little
   (`packages/app/src/game/map/markers.css`): a tap goes to the nearer centre, but they are hard to tell apart. Look
   again once #773's region labels and #770's banner settle the map area's size. [30 Nov 2026, #772 screenshots]
+- A tap on a region's name still fits the region's rectangle (`MapControl.fit`, `packages/app/src/game/map/DrawnMap.tsx`
+  region buttons). On the phone the Americas' rectangle is the drawing's full height, so a tap on "The Americas"
+  zooms nowhere. A badge's tap now frames the region's countries instead (`MapControl.frame`, `regionExtent`); do the
+  same for the region names, as part of #773's region header. [30 Nov 2026, #772]
 
 ## Tests and tooling
 

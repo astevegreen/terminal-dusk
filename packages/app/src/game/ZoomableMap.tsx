@@ -17,7 +17,7 @@ import { CountryDetails, detailsPlace } from "./map/CountryDetails.tsx";
 import type { DetailsPlace } from "./map/CountryDetails.tsx";
 import { countryFacts } from "./map/countryFacts.ts";
 import type { View } from "./map/fitTransform.ts";
-import { markerExtent } from "./map/layout.ts";
+import { markerExtent, regionExtent } from "./map/layout.ts";
 import type { MapLayout, Rect } from "./map/layout.ts";
 import { layoutFor } from "./map/layoutFor.ts";
 import { controlMap } from "./map/mapControl.ts";
@@ -51,10 +51,11 @@ type ZoomableMapProps = {
 /** The open details box: which country, and which way it opens. */
 type Open = { country: CountryId; place: DetailsPlace };
 
-/** The region's rectangle of `country`, to zoom into. */
+/** The box around the countries of `country`'s region, which a badge's tap frames to zoom into it (#772). */
 function regionOf(layout: MapLayout | undefined, pub: PublicState, country: CountryId): Rect | undefined {
-  const region = pub.map?.countries.find((c) => c.id === country)?.region;
-  return region === undefined ? undefined : layout?.regions[region];
+  const countries = pub.map?.countries ?? [];
+  const region = countries.find((c) => c.id === country)?.region;
+  return region === undefined || layout === undefined ? undefined : regionExtent(layout, countries, region);
 }
 
 /** A rectangle the size of a plaque on screen, in layout units at `scale`, centred on the country (to reveal it). */
@@ -128,20 +129,24 @@ function ZoomableMapInner({
                 now.layout.countries,
                 targetOf(ctl.form(), ctl.plaque()),
               );
-        const action = tapAction({
+        const context = {
           pick: pickState(now.picks, country),
           form: ctl?.form() ?? "plaque",
           whole: ctl?.isWhole() ?? true,
           keyboard: how.keyboard,
-        });
+        };
+        let action = tapAction(context);
+        if (action === "zoom") {
+          // Where the region's countries frame no closer than the whole map, the tap acts as it does zoomed in, so
+          // every country can be picked by a finger (#772).
+          const rect = regionOf(now.layout, now.pub, country);
+          if (rect === undefined || ctl?.frame(rect) !== true) action = tapAction({ ...context, whole: false });
+        }
         const choice = now.picks === undefined ? undefined : tappable(now.picks.choices, country);
         if (action === "pick" && choice !== undefined && now.onAnswer !== undefined) {
           setOpen(null);
           now.onAnswer(choice.value);
-        } else if (action === "zoom") {
-          const rect = regionOf(now.layout, now.pub, country);
-          if (rect !== undefined) ctl?.fit(rect);
-        } else openDetails(country);
+        } else if (action !== "zoom") openDetails(country);
       },
       reveal: (country) => {
         const rect = plaqueRect(latest.current.layout, control.current, country);

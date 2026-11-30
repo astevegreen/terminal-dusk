@@ -25,12 +25,13 @@ export function fitTransform(rect: Rect, size: Size): View {
 /**
  * "Whole map" (#772): the view that shows `extent` (the countries and home boxes, in layout units) as large as fits
  * on a screen of `size`, centred, leaving `pad` screen px (half a plaque and a margin) on each side so every plaque
- * drawn at a centre on the edge of `extent` stays on the screen. The caller still clamps it.
+ * drawn at a centre on the edge of `extent` stays on the screen, and no larger than `largest`, still centred (a
+ * region's countries framed as a badge's tap zooms into them). The caller still clamps it.
  */
-export function frameExtent(extent: Rect, size: Size, pad: Size): View {
+export function frameExtent(extent: Rect, size: Size, pad: Size, largest = Infinity): View {
   const room = { w: size.w - 2 * pad.w, h: size.h - 2 * pad.h };
   if (extent.w <= 0 || extent.h <= 0 || room.w <= 0 || room.h <= 0) return fitTransform(extent, size);
-  const scale = Math.min(room.w / extent.w, room.h / extent.h);
+  const scale = Math.min(room.w / extent.w, room.h / extent.h, largest);
   return {
     scale,
     x: size.w / 2 - (extent.x + extent.w / 2) * scale,

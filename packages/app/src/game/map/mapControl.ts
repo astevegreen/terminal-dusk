@@ -39,6 +39,12 @@ export type MapControl = {
   /** Shows the whole map: every country and home box as large as fits, with room for its plaque (#772). */
   whole: () => void;
   /**
+   * Shows `extent` (a region's countries, layout.ts regionExtent) as large as fits with room for its plaques, as
+   * Whole map frames them all (#772). False, moving nothing, when that view would still be the whole map, or the map
+   * area has no size: there is nothing closer to zoom to.
+   */
+  frame: (extent: Rect) => boolean;
+  /**
    * Zooms in on `country` in `region` until a marker is drawn at least `pickScale` times its size (L7, #487): the
    * region fitted, or larger and centred on the country, within the clamps. False when that is the view already
    * (or the map area has no size), so there is nothing to zoom to.
@@ -207,6 +213,15 @@ export function controlMap(
     },
     whole: () => {
       if (hasSize(screen())) showSettled(wholeOn(screen()));
+    },
+    frame: (extent) => {
+      const now = screen();
+      if (!hasSize(now)) return false;
+      const largest = minScale(bounds()) * MAX_ZOOM;
+      const next = clampView(frameExtent(extent, now, framePad(plaque()), largest), bounds());
+      if (next.scale <= wholeOn(now).scale + WHOLE_SLACK) return false;
+      showSettled(next);
+      return true;
     },
     focus: (region, country, pickScale) => {
       if (!hasSize(screen())) return false;

@@ -6,69 +6,10 @@ import { MAX_ZOOM, fitTransform, transformCss } from "./fitTransform.ts";
 import type { View } from "./fitTransform.ts";
 import { WHEEL_SETTLE_MS, controlMap } from "./mapControl.ts";
 import type { MapFrame, SavedView } from "./mapControl.ts";
-
-type Listener = (event: FakeEvent) => void;
-type FakeEvent = Record<string, unknown> & { prevented: boolean; stopped: boolean };
-
-/** Just enough of an element for mapControl: listeners, a size, a place on the page, pointer capture, a style. */
-class FakeElement {
-  readonly listeners: { type: string; fn: Listener; options: unknown }[] = [];
-  readonly vars = new Map<string, string>();
-  readonly style = {
-    transform: "",
-    setProperty: (name: string, value: string) => {
-      this.vars.set(name, value);
-    },
-  };
-  readonly dataset: Record<string, string> = {};
-  readonly captured = new Set<number>();
-  clientWidth: number;
-  clientHeight: number;
-  constructor(clientWidth = 500, clientHeight = 400) {
-    this.clientWidth = clientWidth;
-    this.clientHeight = clientHeight;
-  }
-  addEventListener(type: string, fn: Listener, options?: unknown) {
-    this.listeners.push({ type, fn, options });
-  }
-  removeEventListener(type: string, fn: Listener) {
-    const at = this.listeners.findIndex((l) => l.type === type && l.fn === fn);
-    if (at >= 0) this.listeners.splice(at, 1);
-  }
-  getBoundingClientRect() {
-    return { left: 10, top: 20 };
-  }
-  setPointerCapture(id: number) {
-    this.captured.add(id);
-  }
-  hasPointerCapture(id: number) {
-    return this.captured.has(id);
-  }
-  fire(type: string, init: Record<string, unknown> = {}): FakeEvent {
-    const event: FakeEvent = {
-      prevented: false,
-      stopped: false,
-      ...init,
-      preventDefault() {
-        event.prevented = true;
-      },
-      stopPropagation() {
-        event.stopped = true;
-      },
-    };
-    for (const l of this.listeners.filter((l) => l.type === type)) l.fn(event);
-    return event;
-  }
-}
+import { FakeElement, viewOf } from "../../test/fakeElement.ts";
 
 const content = { w: 1000, h: 560 };
 const whole = (w = 500, h = 400): View => fitTransform({ x: 0, y: 0, ...content }, { w, h });
-/** The view a transform string writes, read back. */
-function viewOf(transform: string): View {
-  const m = /^translate\((-?[\d.e-]+)px, (-?[\d.e-]+)px\) scale\(([\d.e-]+)\)$/.exec(transform);
-  if (!m) throw new Error(`not a map transform: ${transform}`);
-  return { x: Number(m[1]), y: Number(m[2]), scale: Number(m[3]) };
-}
 
 function setUp(saved: SavedView = { current: null }, size?: [number, number], frame?: MapFrame) {
   const viewport = new FakeElement(...(size ?? []));

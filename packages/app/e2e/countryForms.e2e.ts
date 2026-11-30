@@ -104,6 +104,22 @@ test("outside a decision, a badge on the whole map zooms into its region, and an
   expect(await page.locator(".dm-world").evaluate((el) => (el as HTMLElement).style.transform)).toBe(view);
 });
 
+test("a badge in the Americas, whose region is the drawing's full height, zooms in too, and then a tap opens its details", async ({
+  page,
+}) => {
+  await startWhole(page);
+  const canada = marker(page, "canada");
+  const name = (await canada.getAttribute("title"))!;
+  // On the phone, a badge: the first tap zooms in. On the desktop, a plaque: the one tap below opens its details.
+  if (phone(page)) {
+    await tapMiddle(page, canada);
+    await expect.poll(async () => (await mapForm(page)).whole).toBe(false);
+    await expect(detailsOf(page, name)).toBeHidden();
+  }
+  await tapMiddle(page, canada);
+  await expect(detailsOf(page, name)).toBeVisible();
+});
+
 test("the details box closes with Escape, a tap outside it, or another thing opening, and focus goes back to its country", async ({
   page,
 }) => {
