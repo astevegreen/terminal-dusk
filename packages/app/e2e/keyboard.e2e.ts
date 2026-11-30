@@ -1,6 +1,17 @@
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { decisionButtons, liftedCard, questionOf, stripChips, takenOrRefused, yourDecision } from "./answer.ts";
+import {
+  answeredOrRefused,
+  countryButtons,
+  decisionButtons,
+  gameOverLine,
+  liftedCard,
+  questionIdOf,
+  questionOf,
+  stripChips,
+  takenOrRefused,
+  yourDecision,
+} from "./answer.ts";
 import { menuBody } from "./menu.ts";
 import { OWNER_PAGE } from "./start.ts";
 
@@ -36,8 +47,25 @@ async function enterUntilTaken(page: Page, choices: Locator): Promise<boolean> {
 }
 
 /**
+ * The same along the map's glowing countries (L7, #487). A country can stay pickable after its tap is taken, so the
+ * next question, not the button, says whether the answer was taken.
+ */
+async function pickCountryByKeyboard(page: Page): Promise<boolean> {
+  await expect(countryButtons(page).first()).toBeFocused();
+  const count = await countryButtons(page).count();
+  for (let i = 0; i < count; i++) {
+    const question = await questionIdOf(page);
+    await page.keyboard.press("Enter");
+    if (await answeredOrRefused(page, question)) return true;
+    await page.keyboard.press("Tab");
+  }
+  return false;
+}
+
+/**
  * Answers the waiting decision with the keyboard only. A new decision puts focus on its first choice: a button in
- * the decision's region, or, for a card decision (L6, #486), a chip in the hand strip. Along the strip: Enter lifts
+ * the decision's region; a glowing country on the map, for a decision that has no button; or, for a card decision
+ * (L6, #486), a chip in the hand strip. Along the strip: Enter lifts
  * the card and moves focus onto its choices, Escape drops it and puts focus back on its chip, and the arrow keys
  * move to the next card.
  */
@@ -46,11 +74,17 @@ async function answerByKeyboard(page: Page): Promise<void> {
   const landed = await page.waitForFunction(() => {
     const at = document.activeElement;
     if (at?.classList.contains("strip-chip")) return "chip";
-    return at?.tagName === "BUTTON" && at.closest('[data-testid="decision"]') !== null ? "choice" : false;
+    if (at?.tagName !== "BUTTON") return false;
+    if (at.closest(".dm-marker") !== null) return "country";
+    return at.closest('[data-testid="decision"]') !== null ? "choice" : false;
   });
-  const onChip = (await landed.jsonValue()) === "chip";
+  const on = await landed.jsonValue();
   await landed.dispose();
-  if (!onChip) {
+  if (on === "country") {
+    expect(await pickCountryByKeyboard(page)).toBe(true);
+    return;
+  }
+  if (on === "choice") {
     expect(await enterUntilTaken(page, decisionButtons(page))).toBe(true);
     return;
   }
@@ -74,17 +108,18 @@ async function answerByKeyboard(page: Page): Promise<void> {
 test("keyboard only: start a game against the AI, play it to Game over, then watch and close the replay", async ({
   page,
 }) => {
+  test.setTimeout(180_000);
   // The owner's page, so the game played to its end is the full one (#686).
   await page.goto(OWNER_PAGE);
   await tabTo(page, "Play against the AI");
   await page.keyboard.press("Enter");
-  await expect(page.getByText(/^First deck, the base game: 10 turns/)).toBeVisible();
+  await expect(page.getByText(/^First deck on the six-region map/)).toBeVisible();
   await tabTo(page, "Play as LIO");
   await page.keyboard.press("Space");
   await expect(questionOf(page)).toBeVisible();
 
-  const gameOver = page.getByText("Game over");
-  for (let step = 0; step < 100; step++) {
+  const gameOver = gameOverLine(page);
+  for (let step = 0; step < 300; step++) {
     // Waits for the AI: either the human has a decision to answer or the game has ended.
     await yourDecision(page).or(gameOver).first().waitFor();
     if (await gameOver.isVisible()) break;

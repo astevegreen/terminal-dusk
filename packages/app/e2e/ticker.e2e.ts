@@ -6,7 +6,7 @@
 // is stopped. Screenshots of the line with a pulse and of the open drawer are saved in the test's output folder.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page, TestInfo } from "@playwright/test";
-import { answerOnce, questionOf, yourDecision } from "./answer.ts";
+import { answerOnce, gameOverLine, questionOf, yourDecision } from "./answer.ts";
 import { startSixRegionGame } from "./start.ts";
 import { change, FIRST, openStripPage } from "./stripPage.ts";
 import { expectTapTargets } from "./measure.ts";
@@ -74,7 +74,7 @@ async function watchTheAi(page: Page): Promise<void> {
 async function untilTheAiMoved(page: Page): Promise<Seen> {
   await watchTheAi(page);
   const seen = (): Promise<Seen[]> => page.evaluate(() => (window as unknown as { l9Seen: Seen[] }).l9Seen);
-  const over = page.getByText("Game over");
+  const over = gameOverLine(page);
   for (let step = 0; step < 150; step++) {
     await yourDecision(page).or(over).first().waitFor();
     const found = await seen();

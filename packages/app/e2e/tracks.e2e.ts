@@ -42,7 +42,7 @@ test("the six-region map shows its 20-step score track, starting 7 steps towards
 }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto("/");
-  await page.getByRole("button", { name: "Play the six-region map" }).click();
+  await page.getByRole("button", { name: "Play against the AI" }).click();
   await page.getByRole("button", { name: "Play as LIO" }).click();
   await expect(questionOf(page)).toBeVisible();
   const tracks = page.getByTestId("tracks");

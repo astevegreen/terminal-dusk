@@ -1,6 +1,7 @@
-// The home screen: the game's name, a button to play the six-region map against the AI (A14, #439) first, a button
-// to play against the AI without a map, a button to play online, a button into developer test mode and the sound
-// controls (#646), and the tutorial (#642). The AI games, the tutorial and test mode need no account; only Play online asks to sign in.
+// The home screen: the game's name, a button to play against the AI on the six-region map (A14, #439; #767) first,
+// the 2025-2027 game and the free game, the tutorial (#642), a button to play online, a button into developer test
+// mode and the sound controls (#646). The AI games, the tutorial and test mode need no account; only Play online asks
+// to sign in.
 import { ERA_1_FREE_BUTTON } from "@terminal-dusk/host/first-deck";
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
@@ -29,15 +30,17 @@ export type AppProps = {
   newSeed: () => string;
   /** A fresh seed for the AI's noise. */
   newAiSeed: () => number;
-  /** The game played against the AI; the developer fixture when left out. Test mode always uses its own fixture. */
+  /** The map-less game, whose card names watching and online play use; a screen against the AI with no game of its
+   *  own plays it. The developer fixture when left out. Test mode always uses its own fixture. */
   game?: VsAiGame;
-  /** The game on the six-region map against the AI; the same as `game` when left out. */
+  /** "Play against the AI": the game on the six-region map (#767); the same as `game` when left out. */
   mapGame?: VsAiGame;
-  /** The free player's Era 1 game against the AI (L12); the same as `game` when left out. */
+  /** The free Era 1 game with no map (L12), played when `freeMapGame` is left out; then the same as `game`. */
   freeGame?: VsAiGame;
   /** The optional 2025-2027 game against the AI (#601); the same as `game` when left out. */
   futureGame?: VsAiGame;
-  /** What a free player gets for the two games on a map (#686); the same as `freeGame` when left out. */
+  /** The free Era 1 game on the six-region map: its own button's game, and every AI button's for a free player (#686,
+   *  #767); the same as `freeGame` when left out. */
   freeMapGame?: VsAiGame;
   /** Where the AI's difficulty is kept between visits (Platform.storage); left out, it is not kept. */
   store?: KeyValueStore;
@@ -60,7 +63,7 @@ export type AppProps = {
 
 const TAP = { minHeight: 44, minWidth: 44 } as const;
 
-type Screen = "vsAi" | "vsAiMap" | "vsAiFree" | "vsAiFuture" | "tutorial" | "online" | "testMode";
+type Screen = "vsAi" | "vsAiFree" | "vsAiFuture" | "tutorial" | "online" | "testMode";
 
 export function App({
   clock,
@@ -128,7 +131,7 @@ export function App({
     if (screen === "testMode") return <TestModeScreen clock={clock} />;
     // The tutorial needs no account or entitlement: a guest plays it (#642), and an owner plays on past Era 1 (#647).
     if (screen === "tutorial") return tutorialRoute({ clock, newSeed, newAiSeed, entitlements });
-    if (screen === "vsAi" || screen === "vsAiMap" || screen === "vsAiFree" || screen === "vsAiFuture") {
+    if (screen === "vsAi" || screen === "vsAiFree" || screen === "vsAiFuture") {
       const played = aiGames[screen];
       return (
         <VsAiScreen
@@ -165,26 +168,24 @@ type GivenGames = Readonly<{
 
 /**
  * The game each screen against the AI plays for this player (#686). An owner of the Full Game gets each screen's own
- * game and no offer; the free game's screen is still the Era 1 game. A free player gets an Era 1 game on every screen,
- * on the six-region map where the screen's game has a map, and each ends with the Full Game offer.
+ * game and no offer; the free game's screen is still the Era 1 game. A free player gets that Era 1 game, on the
+ * six-region map, on every screen, and each ends with the Full Game offer.
  */
 export function playerGames(given: GivenGames, owns: boolean) {
   const games = vsAiGames(given);
   if (owns) return { ...games, vsAiFree: games.vsAiFree && { ...games.vsAiFree, offerFullGame: false } };
   const free = games.vsAiFree;
-  const freeMap = given.freeMapGame ? { ...given.freeMapGame, offerFullGame: true } : free;
-  return { vsAi: free, vsAiMap: freeMap, vsAiFree: free, vsAiFuture: freeMap };
+  return { vsAi: free, vsAiFree: free, vsAiFuture: free };
 }
 
 /**
- * The game each screen has: its own, or `game` when it has none. The free game's screen ends with the Full Game offer
- * (#668); playerGames decides who plays which.
+ * The game each screen has, on the six-region map where the app gives one (#767): its own, or `game` when it has none.
+ * The free game's screen ends with the Full Game offer (#668); playerGames decides who plays which.
  */
-export function vsAiGames({ game, mapGame, freeGame, futureGame }: GivenGames) {
-  const free = freeGame ?? game;
+export function vsAiGames({ game, mapGame, freeGame, futureGame, freeMapGame }: GivenGames) {
+  const free = freeMapGame ?? freeGame ?? game;
   return {
-    vsAi: game,
-    vsAiMap: mapGame ?? game,
+    vsAi: mapGame ?? game,
     vsAiFree: free && { ...free, offerFullGame: true },
     vsAiFuture: futureGame ?? game,
   };
@@ -248,9 +249,6 @@ export function Home({ onPick, notice }: Readonly<{ onPick: (screen: Screen) => 
     <main>
       <h1>Terminal Dusk</h1>
       {notice}
-      <button type="button" style={TAP} onClick={() => onPick("vsAiMap")}>
-        Play the six-region map
-      </button>
       <button type="button" style={TAP} onClick={() => onPick("vsAi")}>
         Play against the AI
       </button>

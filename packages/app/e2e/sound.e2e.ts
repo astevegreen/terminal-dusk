@@ -11,7 +11,7 @@ test("the first tap unlocks sound, and the game's events play the manifest's fil
   const listed = await serveSounds(page);
 
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "Play the six-region map" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Play against the AI" })).toBeVisible();
   expect(await counts(page)).toEqual({ contexts: 0, started: 0 });
   expect(seen.files).toEqual([]);
 

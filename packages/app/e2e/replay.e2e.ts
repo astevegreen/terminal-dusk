@@ -37,7 +37,7 @@ test("replay: finish a game, watch it back step by step, and close it", async ({
   await expect(page.getByText("LIO hand")).toBeVisible();
   await expect(page.getByText("SAE hand")).toBeVisible();
   await page.getByRole("dialog", { name: "Game details" }).getByRole("button", { name: "Close", exact: true }).click();
-  await expect(page.getByText("Game active")).toBeVisible();
+  await expect(page.getByTestId("status-bar").getByText("Game active")).toBeVisible();
 
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(step).toHaveText(/^Step 2 of \d+$/);

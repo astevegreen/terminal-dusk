@@ -20,6 +20,9 @@ export const questionOf = (page: Page): Locator => page.getByTestId("prompt").lo
 export const yourDecision = (page: Page): Locator =>
   page.getByTestId("status-bar").getByText("Your decision", { exact: true });
 
+/** The status strip's "Game over: ..." line. The thin banner and Details say it too, so it is read from the strip. */
+export const gameOverLine = (page: Page): Locator => page.getByTestId("status-bar").getByText(/^Game over: /);
+
 /** Waits until a tapped button is gone (its answer was taken) or a "Refused:" line shows; true when it is gone. */
 export async function takenOrRefused(page: Page, tapped: ElementHandle): Promise<boolean> {
   const done = await page.waitForFunction(

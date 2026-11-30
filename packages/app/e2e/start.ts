@@ -39,10 +39,15 @@ export async function fixRandom(page: Page, seed: number): Promise<void> {
  */
 export const OWNER_PAGE = "/e2e/owner/index.html";
 
+/**
+ * A page whose "Play against the AI" plays a game with no map (e2e/nomap/): none of the app's own home buttons does
+ * since #767, but online games and older replays still draw that layout.
+ */
+export const NO_MAP_PAGE = "/e2e/nomap/index.html";
+
 /** Each full game's home button, and how its side picker's note starts. */
 const OWNER_NOTES = {
-  "Play against the AI": /^First deck, the base game: 10 turns/,
-  "Play the six-region map": /^First deck on the six-region map/,
+  "Play against the AI": /^First deck on the six-region map/,
   "Play the 2025-2027 game": /^The 2025-2027 game: 11 turns/,
 } as const;
 
@@ -62,7 +67,7 @@ export async function openOwnerGame(page: Page, button: keyof typeof OWNER_NOTES
  */
 export async function startSixRegionGame(page: Page, seed?: number): Promise<Locator> {
   if (seed !== undefined) await fixRandom(page, seed);
-  await openOwnerGame(page, "Play the six-region map");
+  await openOwnerGame(page, "Play against the AI");
   await page.getByRole("button", { name: "Play as LIO" }).click();
   await expect(questionOf(page)).toBeVisible();
   return page.getByTestId("map-area");

@@ -9,7 +9,7 @@ import { liftedCard, stripChips } from "./answer.ts";
 import { box, expectNoPageScroll, expectTapTargets, shoot } from "./measure.ts";
 import { detailsItem, logButton, menuBody, menuButton, openDetails, openMenu } from "./menu.ts";
 import { isLarge, sizesFor } from "./sizes.ts";
-import { startSixRegionGame } from "./start.ts";
+import { NO_MAP_PAGE, startSixRegionGame } from "./start.ts";
 
 const OLD_DETAILS_TAB = ["opponent", "table", "contingency"];
 const panelOf = (page: Page): Locator => page.getByRole("dialog", { name: "Game details", includeHidden: true });
@@ -85,7 +85,7 @@ test("Details, from the menu, shows everything the old Details tab showed, at ev
 test("in a game with no map, the Details panel still shows everything in full", async ({ page }) => {
   for (const size of sizesFor(page)) {
     await page.setViewportSize(size);
-    await page.goto("/");
+    await page.goto(NO_MAP_PAGE);
     await page.getByRole("button", { name: "Play against the AI" }).click();
     await page.getByRole("button", { name: "Play as LIO" }).click();
     await expect(page.getByTestId("map-area")).toContainText("No map in this game");
