@@ -91,7 +91,7 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - A Paddle transaction can still be created after `priceTimedOut`: check `cancel.signal.aborted` before the ask, so a
   timed-out price lookup never ends in a charge the buyer didn't see. [28 Nov 2026, agy on #739]
 - The approved home menu (`docs/design/screen-layout.md`, Home menu row) shows Continue game, Replays and Settings,
-  but none of those screens exists (`packages/app/src/App.tsx:246-275`), so #769 builds the menu with today's
+  but none of those screens exists, so the menu (`packages/app/src/home/HomeScreen.tsx`, #769) holds today's
   entries. Each is a new screen and needs its own task. [29 Nov 2026, reviewer on the Phase 3 issues]
 
 - `MapControl.focus` (`packages/app/src/game/map/mapControl.ts:211`), `focusTransform`
@@ -199,5 +199,10 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - `packages/app/src/vsAi/sixRegionMapGame.test.ts:14` plays two whole games inside vitest's 5 s default and times
   out on this PC when the gate runs the app and server suites together (2 of 3 runs on clean main 3282f28; it passes
   alone): give it its own time limit or a shorter game. [29 Nov 2026, local gate on #761]
+
+- CI's `db` job can fail before any test runs with "failed to bind host port 0.0.0.0:44324/tcp: address already in
+  use": the local stack's ports (`packages/server/supabase/config.toml`, 443xx since #389) lie inside Linux's
+  temporary port range, so a runner may already hold one. Reserve them in the job (`.github/workflows/ci.yml`) or
+  retry the start; a workflow change needs a day session. [30 Nov 2026, run 46473848866 on #794]
 
 ## Docs

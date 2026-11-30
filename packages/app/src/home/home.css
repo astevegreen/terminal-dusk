@@ -1,0 +1,199 @@
+/* The home screen (#769): the map's picture covers the screen and one slim see-through panel lies over its left side,
+   centred from top to bottom. At 844x390 the panel is under a third of the width and nothing scrolls; a large screen
+   gets the same panel, larger. The colours and the lettering are the furniture's settings (as gameScreen.css names
+   them) and every size is a setting, so an era's theme can restyle them (#784). */
+.home {
+  --game-fg: #f2f4f8;
+  --game-panel-bg: rgb(10 15 25 / 0.86);
+  --game-edge: #8b96a9;
+  --game-font: system-ui, sans-serif;
+  --home-button-bg: rgb(255 255 255 / 0.08);
+  --home-button-chosen-bg: rgb(255 255 255 / 0.22);
+  --home-credit-text: rgb(255 255 255 / 0.75);
+  --home-credit-shadow: 0 1px 2px #000;
+
+  /* The panel: a third of the screen's width at most, and never so narrow that two entries can't share a row. */
+  --home-panel-w: min(max(32vw, 260px), calc(100vw - 16px), 440px);
+  --home-panel-side: 12px;
+  --home-panel-pad: 8px;
+  --home-gap: 6px;
+  --home-radius: 6px;
+  --home-title-size: 18px;
+  --home-text-size: 12px;
+  --home-small-size: 11px;
+
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--map-sea);
+  color: var(--game-fg);
+  font-family: var(--game-font);
+}
+@media (min-width: 1200px) {
+  .home {
+    --home-panel-side: 64px;
+    --home-panel-pad: 20px;
+    --home-gap: 10px;
+    --home-title-size: 24px;
+    --home-text-size: 15px;
+    --home-small-size: 13px;
+  }
+}
+body:has(> #root > .home) {
+  margin: 0;
+}
+.home-map {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* The picture in its own shape, as small as covers the screen both ways, from the centre. */
+.home-world {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, calc(100vh * var(--home-map-ratio)));
+  width: max(100%, calc(100dvh * var(--home-map-ratio)));
+  aspect-ratio: var(--home-map-ratio);
+  translate: -50% -50%;
+}
+.home-world > .dm-picture,
+.home-world > .dm-lines {
+  width: 100%;
+  height: 100%;
+}
+.home-credit {
+  position: absolute;
+  right: 8px;
+  bottom: 4px;
+  margin: 0;
+  color: var(--home-credit-text);
+  text-shadow: var(--home-credit-shadow);
+  font-size: var(--home-small-size);
+}
+/* It scrolls only on a screen shorter than the phone it is made for, so every control can still be reached. */
+.home-panel {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--home-gap);
+  width: var(--home-panel-w);
+  max-height: calc(100% - 8px);
+  overflow-y: auto;
+  margin-left: max(var(--home-panel-side), env(safe-area-inset-left));
+  padding: var(--home-panel-pad);
+  border: 1px solid var(--game-edge);
+  border-radius: var(--home-radius);
+  background: var(--game-panel-bg);
+  backdrop-filter: blur(12px);
+  font-size: var(--home-text-size);
+}
+.home-panel > * {
+  flex: none;
+}
+.home-panel h1 {
+  margin: 0;
+  font-size: var(--home-title-size);
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.home-panel button {
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 1px solid var(--game-edge);
+  border-radius: var(--home-radius);
+  background: var(--home-button-bg);
+  color: var(--game-fg);
+  font: 600 var(--home-text-size) / 1.2 var(--game-font);
+  cursor: pointer;
+}
+.home-panel button:hover {
+  background: var(--home-button-chosen-bg);
+}
+.home-panel :is(button, input):focus-visible {
+  outline: 2px solid var(--game-fg);
+  outline-offset: 1px;
+}
+/* The entries share rows, two to a row, so they fit a phone's height. */
+.home-entries {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--home-gap);
+}
+.home-entries button {
+  text-align: left;
+}
+/* What the app has to say (#686): the words, and beside them the button they come with, such as Try again. */
+.home-notice {
+  font-size: var(--home-small-size);
+  line-height: 1.25;
+}
+.home-notice:empty {
+  display: none;
+}
+.home-notice p {
+  margin: 0;
+}
+.home-notice > div {
+  display: flex;
+  align-items: center;
+  gap: var(--home-gap);
+}
+.home-notice button {
+  flex: none;
+}
+/* The difficulty in one row of three. */
+.home-panel .difficulty {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.home-panel .difficulty legend {
+  padding: 0;
+  font-size: var(--home-small-size);
+}
+.difficulty-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--home-gap);
+}
+.difficulty-row label {
+  justify-content: center;
+  gap: 2px;
+  border: 1px solid var(--game-edge);
+  border-radius: var(--home-radius);
+  background: var(--home-button-bg);
+  cursor: pointer;
+}
+.difficulty-row label:has(:checked) {
+  background: var(--home-button-chosen-bg);
+  font-weight: bold;
+}
+/* Mute and the volume slider (#646) in one row. */
+.home-sound {
+  display: flex;
+  align-items: center;
+  gap: var(--home-gap);
+}
+.home-sound button[aria-pressed="true"] {
+  font-weight: bold;
+  box-shadow: inset 0 -3px 0 currentColor;
+}
+.home-sound label {
+  flex: 1;
+  min-width: 0;
+}
+.home-sound input {
+  flex: 1;
+  min-width: 0;
+}

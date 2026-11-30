@@ -33,7 +33,7 @@ export function VolumeSlider({ volume, onChange }: Readonly<{ volume: number; on
         max={100}
         step={1}
         value={volume}
-        style={{ minHeight: 44, width: 200 }}
+        style={{ minHeight: 44 }}
         onChange={(event) => onChange(Number(event.currentTarget.value))}
       />
       <span aria-hidden="true">{volume}</span>
@@ -45,17 +45,15 @@ function useSetting(settings: SoundSettings) {
   return useSyncExternalStore(settings.subscribe, settings.get, settings.get);
 }
 
-// Home has no stylesheet, so the pressed look is set here: bold, with a bar under the name, as in a game.
-const PRESSED = { fontWeight: "bold", boxShadow: "inset 0 -3px 0 currentColor" } as const;
-
+// One row on the home panel; its layout and pressed look are the panel's (home/home.css).
 function HomeControls({ settings }: Readonly<{ settings: SoundSettings }>) {
   const { muted, volume } = useSetting(settings);
   return (
-    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 16, marginTop: 16 }}>
+    <div className="home-sound">
       <MuteToggle
         muted={muted}
         onChange={(next) => settings.set({ muted: next })}
-        style={{ minHeight: 44, minWidth: 44, ...(muted ? PRESSED : {}) }}
+        style={{ minHeight: 44, minWidth: 44 }}
       />
       <VolumeSlider volume={volume} onChange={(next) => settings.set({ volume: next })} />
     </div>

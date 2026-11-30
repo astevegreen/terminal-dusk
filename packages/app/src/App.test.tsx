@@ -7,7 +7,8 @@ import {
   firstDeckConfig,
   firstDeckRuleset,
 } from "@terminal-dusk/host/first-deck";
-import { App, Home, onlineRoute, tutorialRoute } from "./App.tsx";
+import { App, onlineRoute, tutorialRoute } from "./App.tsx";
+import { Home } from "./home/HomeScreen.tsx";
 import { button, treeOf } from "./online/test/screenTree.ts";
 import { OnlineScreen } from "./online/OnlineScreen.tsx";
 import { fakeTimers } from "./transport/test/remoteGame.ts";

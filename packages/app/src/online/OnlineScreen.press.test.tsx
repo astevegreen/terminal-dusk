@@ -1,6 +1,6 @@
 // Pressing the sign-in screen's buttons and submitting its forms without a browser: each calls the right thing.
 import { describe, expect, it } from "vitest";
-import { Home } from "../App.tsx";
+import { Home } from "../home/HomeScreen.tsx";
 import { SignInView } from "./SignInView.tsx";
 import type { SignInActions } from "./SignInView.tsx";
 import type { SignInSnapshot } from "./signIn.ts";
