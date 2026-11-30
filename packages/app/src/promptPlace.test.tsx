@@ -238,6 +238,19 @@ describe("the card in play (#775): the decisions after a play go on the played c
     expect(listed.sent).toContainEqual({ kind: "chooseAction", action: "intervene", country: "ukraine" });
   });
 
+  it("asks in the thin banner with no hint to tap a card: the card in play is open already", () => {
+    const props = (d: Decision) => ({
+      ...propsFor(d, "thin", []),
+      played: "x",
+      intervene: { on: false, set: () => {} },
+    });
+    const thin = renderToString(createElement(decisionPrompts.chooseAction, props(menu)));
+    expect(thin).toContain("LIO: spend all 2 points on one action");
+    expect(thin).not.toContain(TAP_A_CARD);
+    const order = decision("rivalEventOrder", {});
+    expect(renderToString(createElement(decisionPrompts.rivalEventOrder, props(order)))).not.toContain(TAP_A_CARD);
+  });
+
   it("Intervene is not offered when no country can be intervened in", () => {
     const none = decision("chooseAction", { points: 2, actions: ["place", "intervene"], targets: [] });
     expect(onPlayed(none, { card: "x" }).texts).not.toContain("Intervene");

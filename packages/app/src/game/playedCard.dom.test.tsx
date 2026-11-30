@@ -8,10 +8,9 @@
 import type { AnswerValue, CardId, Decision } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { act } from "react";
-import { createRoot } from "react-dom/client";
-import type { Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { pointsOf } from "../displayText.ts";
+import { testScreen } from "../test/screen.ts";
 import { cardAffiliation, cardName, cardQuestion, fixtureRuleset } from "../testMode/fixture.ts";
 import type { CardArt } from "./cardFace.tsx";
 import { FocusingGameScreen } from "./decisionFocus.tsx";
@@ -41,26 +40,23 @@ const menu: Decision = {
 };
 const placing: Decision = { id: "d3", side: "lio", kind: "placeInfluence", options: { points: 1, countries: ["w2"] } };
 
-let page: HTMLElement;
-let root: Root;
+const { screen: page, render } = testScreen();
 const sent: AnswerValue[] = [];
 
 async function show(frame: Frame, art?: CardArt, Screen = GameScreen): Promise<void> {
-  await act(async () =>
-    root.render(
-      <Screen
-        frame={frame}
-        log={["first"]}
-        era={null}
-        label={cardName}
-        question={cardQuestion}
-        affiliation={cardAffiliation}
-        points={points}
-        rules={rules}
-        art={art}
-        onAnswer={(value) => sent.push(value)}
-      />,
-    ),
+  await render(
+    <Screen
+      frame={frame}
+      log={["first"]}
+      era={null}
+      label={cardName}
+      question={cardQuestion}
+      affiliation={cardAffiliation}
+      points={points}
+      rules={rules}
+      art={art}
+      onAnswer={(value) => sent.push(value)}
+    />,
   );
 }
 
@@ -91,16 +87,7 @@ const pointerDown = async (element: Element): Promise<void> => {
 };
 
 beforeEach(() => {
-  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   sent.length = 0;
-  page = document.body.appendChild(document.createElement("div"));
-  root = createRoot(page);
-});
-
-afterEach(async () => {
-  await act(async () => root.unmount());
-  page.remove();
-  vi.unstubAllGlobals();
 });
 
 describe("the card in play answers the engine's decisions one at a time, from the same open card", () => {

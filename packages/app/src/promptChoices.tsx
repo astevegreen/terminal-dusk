@@ -24,6 +24,8 @@ export type Choice = {
   onCard?: string;
   value: AnswerValue;
   cards?: readonly CardId[];
+  /** On the card in play, which is open already, so the banner does not ask to tap a card for it (#775). */
+  inPlay?: true;
   country?: CountryId;
   disabled?: true;
   /** Given: tapping the choice sends nothing and calls this instead, a step on the screen such as "Intervene", after
@@ -38,7 +40,7 @@ export const canTap = (choice: Choice, allows?: (value: AnswerValue) => boolean)
 /** The smallest tap target (.claude/rules/app.md). */
 export const BUTTON_STYLE = { minHeight: 44, minWidth: 44 } as const;
 
-/** The hint under the question when the choices are on a card: one in the hand strip, or the card in play (#775). */
+/** The hint under the question when the choices are on a card in the hand strip (the card in play opens by itself). */
 export const TAP_A_CARD = "Tap a card to see what you can do with it.";
 
 /** The hint after the question when the choices are countries, which glow on the map (L7, #487). */
@@ -108,7 +110,7 @@ export function Choices({
     return (
       <p className="decision-question">
         <span id={questionId}>{question}</span>
-        {choices.some((choice) => choice.cards !== undefined) && (
+        {choices.some((choice) => choice.cards !== undefined && choice.inPlay !== true) && (
           <span className="decision-hint">{` — ${TAP_A_CARD}`}</span>
         )}
         {choices.some((choice) => choice.country !== undefined) && (

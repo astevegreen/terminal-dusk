@@ -151,8 +151,8 @@ function ExtraPlayPrompt(props: Readonly<PromptProps>) {
 }
 
 /** The choices about the card in play go on it, when it is shown (#775); otherwise above the hand. */
-const onPlayed = (played: CardId | undefined): Pick<Choice, "cards"> =>
-  played === undefined ? {} : { cards: [played] };
+const onPlayed = (played: CardId | undefined): Pick<Choice, "cards" | "inPlay"> =>
+  played === undefined ? {} : { cards: [played], inPlay: true };
 
 /** When a rival card's event happens, chosen on the card in play: "Event first" or "Points first" (#775). */
 function RivalEventOrderPrompt({ decision, played, onAnswer, place, allows }: Readonly<PromptProps>) {
@@ -250,7 +250,7 @@ function interveneChoices({ decision, country, played, intervene, allows }: Read
   const button: Choice = {
     text: "Intervene",
     value: sample.value,
-    cards: [played],
+    ...onPlayed(played),
     step: () => intervene?.set(true),
     ...(countries.some((c) => canTap(c, allows)) ? {} : { disabled: true }),
   };

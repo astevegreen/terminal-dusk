@@ -5,7 +5,7 @@
 // attached.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page, TestInfo } from "@playwright/test";
-import { countryButtons, choiceButtons, playFromStrip, tapAnswer, tapCountry, yourDecision } from "./answer.ts";
+import { answerTowardPlacing, countryButtons, tapCountry, yourDecision } from "./answer.ts";
 import { tapRegion } from "./mapTaps.ts";
 import { startSixRegionGame } from "./start.ts";
 
@@ -163,17 +163,7 @@ test("a chip changes after influence is placed", async ({ page }) => {
       if (!taken) target = glowing.find((c) => c !== target);
       continue;
     }
-    // "Intervene" answers nothing by itself (#775): it only lights the countries.
-    const names = (await choiceButtons(page).allTextContents()).filter((n) => n !== "Intervene");
-    if (names.length === 0) {
-      await playFromStrip(page);
-      continue;
-    }
-    const pick =
-      names.find((n) => n === "Place influence") ??
-      names.find((n) => /: (points|influence|operations)/i.test(n)) ??
-      names[0]!;
-    await tapAnswer(page, choiceButtons(page).getByText(pick, { exact: true }));
+    await answerTowardPlacing(page);
   }
   expect((await chipTexts(map)).join()).not.toBe(before.join());
 });

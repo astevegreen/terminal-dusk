@@ -6,7 +6,7 @@
 // Escape, on a second tap of its chip, or when it leaves the hand or its pile. Keyboard: the arrow keys (and Home and
 // End) move along the cards and the two buttons, Enter lifts a card or opens a pile, Escape drops it. Which card is
 // lifted is local UI state; GameScreen stays hook-free.
-import { memo, useEffect, useId, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 import type { CardId } from "@terminal-dusk/engine";
 import type { PileId } from "./drawerControl.ts";
@@ -113,10 +113,10 @@ function HandStripInner({ chips, piles, counts, end, renderPileCard, children }:
   if (picked !== null && lifted === null) setPicked(null);
 
   /** The open card's Close (cardFace.tsx): drops it, and the keyboard goes back to where it was tapped. */
-  const close = (): void => {
+  const close = useCallback((): void => {
     setPicked(null);
     itemRefs.current[liftedFrom]?.focus();
-  };
+  }, [liftedFrom]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
     const next = stripMove(event.key, at, items);

@@ -6,15 +6,7 @@
 // markers and its credit shows. With L2_SHOTS set to a folder, it saves a screenshot of each.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import {
-  countryButtons,
-  choiceButtons,
-  playFromStrip,
-  questionOf,
-  tapAnswer,
-  tapCountry,
-  yourDecision,
-} from "./answer.ts";
+import { answerTowardPlacing, countryButtons, questionOf, tapCountry, yourDecision } from "./answer.ts";
 import { drawnForms, mapForm, nextFrames, tapRegion } from "./mapTaps.ts";
 import { startSixRegionGame } from "./start.ts";
 
@@ -263,17 +255,7 @@ async function placeAndWatch(page: Page, area: Locator, count: number): Promise<
       lit.push(country);
       continue;
     }
-    // "Intervene" answers nothing by itself (#775): it only lights the countries.
-    const names = (await choiceButtons(page).allTextContents()).filter((n) => n !== "Intervene");
-    if (names.length === 0) {
-      await playFromStrip(page);
-      continue;
-    }
-    const pick =
-      names.find((n) => n === "Place influence") ??
-      names.find((n) => /: (points|influence|operations)/i.test(n)) ??
-      names[0]!;
-    await tapAnswer(page, choiceButtons(page).getByText(pick, { exact: true }));
+    await answerTowardPlacing(page);
   }
   return lit;
 }

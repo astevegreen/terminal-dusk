@@ -237,6 +237,21 @@ export async function playFromStrip(page: Page): Promise<void> {
 }
 
 /**
+ * Answers a decision that names no country by heading for a placing: "Place influence", else a play for its points,
+ * else the first choice, above the hand or on the card in play. "Intervene" answers nothing by itself (#775): it only
+ * lights the countries, so it is never picked. With no choice there, plays a card from the strip.
+ */
+export async function answerTowardPlacing(page: Page): Promise<void> {
+  const names = (await choiceButtons(page).allTextContents()).filter((n) => n !== "Intervene");
+  if (names.length === 0) return playFromStrip(page);
+  const pick =
+    names.find((n) => n === "Place influence") ??
+    names.find((n) => /: (points|influence|operations)/i.test(n)) ??
+    names[0]!;
+  await tapAnswer(page, choiceButtons(page).getByText(pick, { exact: true }));
+}
+
+/**
  * Answers the waiting decision with taps (the games offer some refused moves): the buttons above the hand in
  * order, then the card in play's when it is open, then the glowing countries on the map, then the card in play's
  * again after opening it from its tab, then each card in the strip, lifted in turn, with its buttons in order.
