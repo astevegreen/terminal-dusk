@@ -34,12 +34,15 @@ function ScoreTrack({ score, end }: Readonly<{ score: number; end: number }>) {
   );
 }
 
-/** "Escalation 3 of 6: Confrontation. Closed: Europe, East and South Asia" (or "Closed: none"). */
-function escalationText(pub: PublicState, escalation: number): string {
+/** "Closed: Europe, East and South Asia", or "Closed: none": the regions Escalation has closed. */
+export function closedText(pub: PublicState): string {
   const name = regionNamer(pub);
-  const closed = closedRegions(pub).map(name).join(", ") || "none";
-  return `Escalation ${escalation} of ${ESCALATION_TOP}: ${ESCALATION_NAME[escalation] ?? ""}. Closed: ${closed}`;
+  return `Closed: ${closedRegions(pub).map(name).join(", ") || "none"}`;
 }
+
+/** "Escalation 3 of 6: Confrontation. Closed: Europe, East and South Asia" (or "Closed: none"). */
+const escalationText = (pub: PublicState, escalation: number): string =>
+  `Escalation ${escalation} of ${ESCALATION_TOP}: ${ESCALATION_NAME[escalation] ?? ""}. ${closedText(pub)}`;
 
 /** Escalation's level in short, over one segment for each level from 0 to the top, lit up to this one. */
 function EscalationTrack({ pub, escalation }: Readonly<{ pub: PublicState; escalation: number }>) {

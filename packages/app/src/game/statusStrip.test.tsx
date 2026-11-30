@@ -116,7 +116,13 @@ describe("2. nothing the top bar showed is lost", () => {
     expect(line).toContain("Plays this turn: 0 of 4");
     expect(line).toContain("20 at either end wins");
     expect(line).toContain("Escalation: Unstable Peace");
+    expect(line).toContain("Closed: ");
     expect(out.indexOf("game-this-game")).toBeLessThan(out.indexOf('data-testid="opponent"'));
+  });
+  it("shows in Details whose move it is, which the top bar said in words", () => {
+    const lineOf = (shown: Frame): string => /<p class="game-this-game">([^<]*)<\/p>/.exec(html(shown))?.[1] ?? "";
+    expect(lineOf(scored(0))).toContain("Your decision");
+    expect(lineOf({ ...scored(0), decision: null })).toContain("Waiting for the other side");
   });
 });
 

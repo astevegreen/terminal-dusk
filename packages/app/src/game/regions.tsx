@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { ESCALATION_NAME, eraClock, eraText, gameOverText, playsText, sideFullName } from "../displayText.ts";
 import type { Choice } from "../promptChoices.tsx";
 import type { CardRules, Label } from "../displayText.ts";
+import { closedText } from "./tracks.tsx";
 import { ZoomableMap } from "./ZoomableMap.tsx";
 
 export type { Label } from "../displayText.ts";
@@ -86,14 +87,14 @@ export function StatusBar({ frame, era }: Readonly<{ frame: Frame; era: EraId | 
   );
 }
 
-/** What a phone's strip has no room to show, on one line at the top of the Details panel (#770). */
+/** What the strip has no room to show, on one line at the top of the Details panel (#770). */
 export function ThisGame({ frame }: Readonly<{ frame: Frame }>) {
   const pub = frame.view.public;
   const end = pub.map?.scoring?.track.end;
-  const parts = [viewerText(frame), playsText(pub)];
+  const parts = [viewerText(frame), statusText(frame), playsText(pub)];
   if (end !== undefined) parts.push(`${end} at either end wins`);
   if (end !== undefined && pub.escalation !== undefined)
-    parts.push(`Escalation: ${ESCALATION_NAME[pub.escalation] ?? ""}`);
+    parts.push(`Escalation: ${ESCALATION_NAME[pub.escalation] ?? ""}`, closedText(pub));
   return <p className="game-this-game">{parts.join(" · ")}</p>;
 }
 

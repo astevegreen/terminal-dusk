@@ -7,7 +7,7 @@
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import { answerOnce, countryButtons, yourDecision } from "./answer.ts";
-import { box, expectNoPageScroll, expectTapTargets, shoot } from "./measure.ts";
+import { box, coveredOnMap, expectNoPageScroll, expectTapTargets, shoot } from "./measure.ts";
 import { logButton, menuBody, menuButton } from "./menu.ts";
 import { isLarge, sizesFor } from "./sizes.ts";
 import { startSixRegionGame } from "./start.ts";
@@ -117,6 +117,9 @@ test("yes or no, an extra play's Pass, a refused answer and the AI's refusal sho
   for (const name of ["Yes", "No"])
     expect(await hit(answers(page).getByRole("button", { name, exact: true }))).toBe(true);
   await expectTapTargets(page);
+  // The map makes room for the row of answers: no country or region name lies under it (or under the banner).
+  await expect(answers(page)).toBeVisible();
+  await expect.poll(() => coveredOnMap(page)).toEqual([]);
   await shoot(page, testInfo, "770", "prompt-yes-no");
   await answers(page).getByRole("button", { name: "Yes", exact: true }).click();
   expect(await sent(page)).toEqual([{ kind: "yesNo", yes: true }]);
