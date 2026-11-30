@@ -114,6 +114,75 @@ describe("plaques or badges, only when the view settles (#772)", () => {
     expect(wrapper.dataset["form"]).toBe("plaque");
   });
 
+  it("a resize on the whole map stays on the whole map, though the stylesheet's plaque changes with the screen, and asks the form again", () => {
+    // The stylesheet's plaque size, read from the wrapper as a browser would; a larger screen draws it wider and shorter.
+    vi.stubGlobal("getComputedStyle", (el: { vars: Map<string, string> }) => ({
+      getPropertyValue: (name: string) => el.vars.get(name) ?? "",
+    }));
+    const { wrapper, control, viewport, view } = setUpFramed();
+    const sizes = [
+      { w: 1000, h: 700, plaque: ["62px", "36px"] },
+      { w: 500, h: 400, plaque: ["60px", "44px"] },
+    ];
+    control.whole();
+    for (const size of sizes) {
+      wrapper.vars.set("--map-plaque-w", size.plaque[0]!);
+      wrapper.vars.set("--map-plaque-h", size.plaque[1]!);
+      viewport.clientWidth = size.w;
+      viewport.clientHeight = size.h;
+      wrapper.dataset["form"] = "marked";
+      control.resize();
+      const after = view();
+      expect(wrapper.dataset["whole"], `${size.w}x${size.h}`).toBe("true");
+      expect(wrapper.dataset["form"], `${size.w}x${size.h}`).not.toBe("marked");
+      control.whole();
+      expect(after, `${size.w}x${size.h}`).toEqual(view());
+    }
+    vi.unstubAllGlobals();
+  });
+
+  it("a resize in the middle of a wheel run that started on the whole map keeps its zoom", () => {
+    vi.useFakeTimers();
+    const { control, viewport } = setUpFramed();
+    control.whole();
+    const whole = control.scale();
+    viewport.fire("wheel", { deltaY: -200, deltaMode: 0, clientX: 210, clientY: 220 });
+    const zoomed = control.scale();
+    expect(zoomed).toBeGreaterThan(whole);
+    viewport.clientWidth = 520;
+    control.resize();
+    expect(control.scale()).toBeCloseTo(zoomed);
+    expect(control.isWhole()).toBe(false);
+  });
+
+  it("hides the region names when the smallest region is drawn under 44 px, and shows them again once it is not", () => {
+    // The smaller region is 100 units tall: under 44 px below scale 0.44.
+    const regions = [
+      { x: 0, y: 0, w: 1000, h: 460 },
+      { x: 0, y: 460, w: 1000, h: 100 },
+    ];
+    const { wrapper, control, viewport } = setUp({ current: null }, [200, 100], { ...frame, regions });
+    // The whole map on a 200x100 map area is drawn at scale 0.2: the names are about 20 px tall.
+    expect(control.scale()).toBeLessThan(0.44);
+    expect(wrapper.dataset["regions"]).toBe("hidden");
+    viewport.clientWidth = 500;
+    viewport.clientHeight = 400;
+    control.resize();
+    expect(control.scale()).toBeGreaterThanOrEqual(0.44);
+    expect(wrapper.dataset["regions"]).toBe("shown");
+    viewport.clientWidth = 200;
+    viewport.clientHeight = 100;
+    control.resize();
+    expect(wrapper.dataset["regions"]).toBe("hidden");
+    control.fit({ x: 400, y: 200, w: 120, h: 100 });
+    expect(wrapper.dataset["regions"]).toBe("shown");
+  });
+
+  it("with no regions to frame, the region names always show", () => {
+    const { wrapper } = setUp({ current: null }, [200, 100], frame);
+    expect(wrapper.dataset["regions"]).toBe("shown");
+  });
+
   it("dispose stops a pending wheel settle", () => {
     vi.useFakeTimers();
     const { wrapper, viewport, control } = setUpFramed({ current: { scale: 0.5, x: 0, y: 0 } });
