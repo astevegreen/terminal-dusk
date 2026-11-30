@@ -5,7 +5,7 @@
 // lifted, is saved in the test's output folder and attached.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page, TestInfo } from "@playwright/test";
-import { answerOnce, decisionButtons, liftedCard, stripChips, yourDecision } from "./answer.ts";
+import { answerOnce, decisionButtons, liftedCard, questionOf, stripChips, yourDecision } from "./answer.ts";
 import { pageSize, startSixRegionGame } from "./start.ts";
 
 const box = (locator: Locator): Promise<DOMRect> => locator.evaluate((el) => el.getBoundingClientRect().toJSON());
@@ -77,7 +77,7 @@ test("tapping a card lifts it over the middle third with its text; a tap elsewhe
     await chips.first().locator(".strip-chip-name").innerText(),
   );
   await expect(lifted.locator(".hand-card-rules")).toBeVisible();
-  // Over the middle third of the screen at most, above the strip and below the top bar.
+  // Over the middle third of the screen at most, above the hand strip and below the status strip.
   const card = await box(lifted);
   expect(card.left).toBeGreaterThanOrEqual(viewport.width / 3 - 1);
   expect(card.right).toBeLessThanOrEqual((viewport.width * 2) / 3 + 1);
@@ -96,7 +96,7 @@ test("tapping a card lifts it over the middle third with its text; a tap elsewhe
   }
   await shoot(page, testInfo, "lifted");
 
-  // A tap elsewhere (here the top bar's status line) drops it.
+  // A tap elsewhere (here the status strip's turn and era) drops it.
   await page.getByTestId("status-bar").click();
   await expect(lifted).toHaveCount(0);
   await expect(chips.first()).toHaveAttribute("aria-expanded", "false");
@@ -120,7 +120,7 @@ test("tapping a card lifts it over the middle third with its text; a tap elsewhe
 
 /** Answers decisions until the waiting one asks for a play, then returns its question's text. */
 async function untilPlay(page: Page): Promise<void> {
-  const play = page.getByTestId("decision").getByText(/: play a card for its event or its points$/);
+  const play = questionOf(page).getByText(/: play a card for its event or its points$/);
   for (let step = 0; step < 30; step++) {
     await yourDecision(page).waitFor();
     if (await play.isVisible()) return;
@@ -134,9 +134,9 @@ test("a play through a real turn: the lifted card's Points button answers it, an
 }) => {
   await startSixRegionGame(page);
   await untilPlay(page);
-  // The play's choices are on the cards, not in the decision's region, which says so.
+  // The play's choices are on the cards, not in the decision's region; the thin banner says so.
   await expect(decisionButtons(page)).toHaveCount(0);
-  await expect(page.getByTestId("decision")).toContainText("Tap a card in your hand");
+  await expect(questionOf(page)).toContainText("Tap a card in your hand");
   const chips = stripChips(page);
   const before = await chips.count();
   // One of LIO's own or a neutral card, so no rival event asks to go before or after the points.
@@ -151,7 +151,7 @@ test("a play through a real turn: the lifted card's Points button answers it, an
   }
   expect(played).not.toBe("");
   // Played for its points: the action menu waits, and the card has left the hand, so nothing is lifted.
-  await expect(page.getByTestId("decision")).toContainText(/spend all \d+ points? on one action/);
+  await expect(questionOf(page)).toContainText(/spend all \d+ points? on one action/);
   await expect(chips).toHaveCount(before - 1);
   await expect(liftedCard(page)).toHaveCount(0);
   await expect(chips.locator(".strip-chip-name", { hasText: played })).toHaveCount(0);

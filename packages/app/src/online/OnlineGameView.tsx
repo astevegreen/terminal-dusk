@@ -53,12 +53,13 @@ export function OnlineGameView({
     game?.close();
     onBack();
   };
-  const items = (
+  const backButton = (
+    <button type="button" style={TAP} onClick={back}>
+      Back
+    </button>
+  );
+  const lines = (
     <>
-      <button type="button" style={TAP} onClick={back}>
-        Back
-      </button>
-      <p role="status">{turnText(snapshot)}</p>
       {deadlineLine !== null && <p>{deadlineLine}</p>}
       {turn === "over" && ratingChange?.kind === "changed" && (
         <p data-testid="rating-change">Rating: {ratingChangeText(ratingChange)}</p>
@@ -66,10 +67,11 @@ export function OnlineGameView({
       {turn === "over" && ratingChange?.kind === "waiting" && (
         <p data-testid="rating-change">{RATING_WORDS.notUpdated}</p>
       )}
-      {snapshot.signedOut && <p role="alert">{LOBBY_REFUSAL.notSignedIn}</p>}
     </>
   );
-  // In a game the lines go in the game's top bar, so the map gets the whole screen (L5, #485).
+  const signedOut = snapshot.signedOut ? <p role="alert">{LOBBY_REFUSAL.notSignedIn}</p> : null;
+  // In a game, Back and the lines wait in the status strip's menu and the sign-in warning shows in the thin banner, so
+  // the map gets the whole screen (L5, #485; #770). The strip's own status announces the changes.
   return (
     <main className="game-page">
       {showing ? (
@@ -84,14 +86,26 @@ export function OnlineGameView({
           affiliation={affiliation}
           onAnswer={turn === "mine" && game !== null ? (value) => void game.answer(value) : undefined}
           refusal={snapshot.refusal?.code ?? null}
-          bar={items}
-          // The bar's deadline line may be cut short on a phone; Details shows it in full (#504).
+          menu={
+            <>
+              {backButton}
+              <p>{turnText(snapshot)}</p>
+              {lines}
+            </>
+          }
+          alert={signedOut}
+          // Details shows the deadline in full, with whose it is (#504).
           extraDetails={
             timed === null ? undefined : <p data-testid="deadline-detail">{deadlineDetail(timed, frame.viewer)}</p>
           }
         />
       ) : (
-        <div style={BAR}>{items}</div>
+        <div style={BAR}>
+          {backButton}
+          <p role="status">{turnText(snapshot)}</p>
+          {lines}
+          {signedOut}
+        </div>
       )}
     </main>
   );

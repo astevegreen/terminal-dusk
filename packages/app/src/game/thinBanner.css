@@ -1,0 +1,85 @@
+/* The thin banner under the status strip (#770; docs/design/screen-layout.md; thinBanner.tsx): the question, a
+   refused answer, a page's warning, or the newest log line. It has a row of its own, one slim line, so the map's row
+   starts under it and "Whole map" is never covered. A long question wraps to a second line and is never cut. Its
+   sides let taps through to the map. Sizes and colours are settings on .game (gameScreen.css) for the era themes. */
+.game > .game-prompt {
+  grid-area: prompt;
+  justify-self: center;
+  align-self: start;
+  z-index: 3;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  max-width: calc(100% - 8px);
+  min-width: 0;
+  min-height: var(--game-prompt-h);
+  padding: 0 8px;
+  background: var(--game-bar-bg);
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+.game > .game-prompt:empty {
+  background: none;
+  pointer-events: none;
+}
+.game > .game-prompt p,
+.game > .game-prompt output {
+  margin: 0;
+}
+.game > .game-prompt .decision-hint {
+  font-style: italic;
+  font-weight: normal;
+}
+/* The newest log line. Its button is a tap target tall: the line shows at the foot, in the banner's row, and the rest
+   reaches up over the middle of the status strip, where nothing is tappable. The banner is narrow enough then to keep
+   clear of the menu. Its look is the --game-ticker-* settings. */
+.game > .game-prompt:has(> .game-ticker) {
+  width: calc(100% - 280px);
+  background: none;
+  pointer-events: none;
+}
+.game > .game-prompt > .game-ticker {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 44px;
+  max-width: 100%;
+  height: 44px;
+  margin: calc(var(--game-prompt-h) - 44px) 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--game-ticker-fg);
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.game .game-ticker-face {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  height: var(--game-prompt-h);
+  padding: 0 8px;
+  background: var(--game-bar-bg);
+  font-weight: normal;
+  white-space: nowrap;
+}
+/* The theme's tint over the bar's own colour, so the line reads over any part of the map. */
+.game .game-ticker-line {
+  min-width: 0;
+  overflow: hidden;
+  background: var(--game-ticker-bg);
+  text-overflow: ellipsis;
+}
+.game .game-ticker-mark {
+  flex: none;
+  font-weight: bold;
+}

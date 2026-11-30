@@ -111,14 +111,15 @@ describe("tab order", () => {
     const status = /data-testid="status-bar"[^>]*>(.*?)<\/section>/.exec(out)?.[1] ?? "";
     expect(status).not.toMatch(/<button|<a |<input|tabindex/);
   });
-  it("follows reading order: Details and the ticker, their panels, the map, the decision banner, the hand strip's chips", () => {
-    const at = (text: string): number => out.indexOf(text);
-    // Since L10 (#490) the Details button and the ticker end the top bar, and the two panels they open come right
-    // after it, so the keyboard reaches an open panel next (opening one also moves the keyboard into it). Since L9
-    // (#489) the log is in the drawer the ticker opens. The map's region buttons (issue #366) come next, as the map
-    // does on screen; since L7 (#487) the decision banner sits between the map and the strip; since L6 (#486) the
-    // hand is a strip along the bottom edge, its whole width since L10. The opening pick's choices are on the lifted
-    // cards, so the decision's region has the question only.
+  it("follows reading order: the menu, the newest line, the panels, the map, the answers, the hand strip's chips", () => {
+    // With nothing to answer here, the thin banner shows the newest log line.
+    const page = renderToString(<GameScreen {...props(frameFor("lio"))} log={["first"]} onAnswer={undefined} />);
+    const at = (text: string): number => page.indexOf(text);
+    // Details is in the strip's menu and the newest line in the thin banner under the strip (#770), and the two panels
+    // they open come right after, so the keyboard reaches an open panel next (opening one also moves the keyboard into
+    // it). The map's region buttons (issue #366) come next, as the map does on screen; the decision's region for
+    // answers sits between the map and the hand strip (L7, #487; L6, #486). The opening pick's choices are on the
+    // lifted cards, so that region is empty.
     const marks = [
       at('class="game-details-button"'),
       at('data-testid="ticker"'),

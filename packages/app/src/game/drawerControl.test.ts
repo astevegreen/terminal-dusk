@@ -1,4 +1,4 @@
-// The rules of the top bar's two panels (L9, #489; L10, #490), without a browser: which one shows, when the log is
+// The rules of the game screen's two panels (L9, #489; L10, #490), without a browser: which one shows, when the log is
 // pinned, and how an open one closes. Escape and a tap outside are driven here on a stand-in document, as
 // mapControl.test.ts drives the map with stand-in elements.
 import { describe, expect, it } from "vitest";

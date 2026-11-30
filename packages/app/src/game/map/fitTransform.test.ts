@@ -141,9 +141,9 @@ describe("revealView (L7, #487)", () => {
 });
 
 describe("every six-region country can be picked once focused (L7, #487)", () => {
-  // The drawn map's area at each project size, measured in the browser: the screen less the top bar, the map tools'
-  // block (or row), the decision banner and the hand strip.
-  const areas = { "844x390": { w: 744, h: 238 }, "1280x800": { w: 1280, h: 584 } };
+  // The drawn map's area at each project size, measured in the browser at its smallest: the screen less the status
+  // strip, the thin banner, the map tools' block (or row), a row of answer buttons and the hand strip (#770).
+  const areas = { "844x390": { w: 744, h: 218 }, "1280x800": { w: 1280, h: 548 } };
   const map = sixRegionMapConfig().setup.map!;
   const layout = SIX_REGION_LAYOUT;
   it.each(Object.entries(areas))(

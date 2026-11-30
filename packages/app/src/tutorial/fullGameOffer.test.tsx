@@ -52,8 +52,9 @@ describe("the end of the tutorial's game", () => {
     expect(out).toContain(OFFER_TEXT);
     expect(out).toContain(OFFER_PLACEHOLDER_LABEL);
     expect(out).toMatch(new RegExp(`<button[^>]*disabled[^>]*>${OFFER_BUY}</button>`));
-    // The offer comes before the end buttons, so it is read first.
-    expect(out.indexOf(OFFER_TEXT)).toBeLessThan(out.indexOf("New game"));
+    // The offer is on the page under the game; New game waits in the strip's closed menu (#770).
+    expect(out).toMatch(/<div[^>]*class="game-menu-body" hidden="">[^]*?>New game<\/button>[^]*?<\/div>/);
+    expect(out.indexOf(OFFER_TEXT)).toBeGreaterThan(out.indexOf('class="game-bottom"'));
     started.session.stop();
   });
 

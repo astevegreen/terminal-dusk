@@ -1,15 +1,15 @@
-// The rules of the two panels the top bar opens (L9, #489; L10, #490; docs/design/screen-layout.md), kept apart from
-// React so they are tested without a browser: the log drawer the ticker opens and the Details panel the Details
-// button opens. One shows at a time (principle 5: one thing open at a time). Neither stays over the map: Escape
-// closes the open one and puts the keyboard back on its opener, a tap anywhere outside it and its opener closes it,
-// and a new decision for the player closes it, so the decision is never under it. The one exception is the log
-// pinned open at the side of a large screen (L10), which stays until the player unpins or closes it.
+// The rules of what the game screen opens (L9, #489; L10, #490; #770; docs/design/screen-layout.md), kept apart from
+// React so they are tested without a browser: the menu, the log drawer and the Details panel (panels.tsx). One shows
+// at a time (principle 5: one thing open at a time). None stays over the map: Escape closes the open one and puts the
+// keyboard back on its opener, a tap anywhere outside it and its opener closes it, and a new decision for the player
+// closes it, so the decision is never under it. The one exception is the log pinned open at the side of a large
+// screen (L10), which stays until the player unpins or closes it.
 import type { Decision } from "@terminal-dusk/engine";
 
 type DecisionId = Decision["id"];
 
-/** The panels the top bar opens. */
-export type PanelId = "log" | "details";
+/** What the game screen opens. */
+export type PanelId = "menu" | "log" | "details";
 
 /** The player opened `panel` while `forId` waited (null: no decision waited), or null: none is open. */
 export type Opened = { panel: PanelId; forId: DecisionId | null } | null;
@@ -40,7 +40,7 @@ export type PanelPart = { contains: (node: Node | null) => boolean };
 export type PanelParts = {
   panel: PanelPart;
   opener: PanelPart & { focus: () => void };
-  /** Parts a tap on which leaves the panel open, for them to act on: the ticker, over Details (#503). */
+  /** Parts a tap on which leaves the panel open, for them to act on: the log's openers, over Details (#503). */
   keep?: readonly PanelPart[];
 };
 

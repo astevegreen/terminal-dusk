@@ -5,6 +5,7 @@ import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import { answerOnce, yourDecision } from "./answer.ts";
 import { box, expectTapTargets, shoot } from "./measure.ts";
+import { menuBody, menuButton, openMenu } from "./menu.ts";
 import { fixRandom, pageSize } from "./start.ts";
 
 const BUYER_PAGE = "/e2e/buyer/index.html";
@@ -68,15 +69,18 @@ test("the offer at a free game's end sells the Full Game, with Restore and a gif
 
   const offer = page.getByRole("region", { name: "The Full Game" });
   const buy = offer.getByRole("button", { name: "Get the Full Game" });
-  const newGame = page.getByRole("button", { name: "New game" });
+  const newGame = menuBody(page).getByRole("button", { name: "New game" });
   for (const [name, size] of [
     ["offer", page.viewportSize()!],
     ["offer-upright", UPRIGHT],
   ] as const) {
     await page.setViewportSize(size);
-    // Folded, the offer stays small: the buy button and New game are on screen.
+    // Folded, the offer stays small: the buy button is on screen, and New game is one tap away, in the menu (#770).
     await expect(buy).toBeInViewport({ ratio: 1 });
+    await openMenu(page);
     await expect(newGame).toBeInViewport({ ratio: 1 });
+    await menuButton(page).click();
+    await expect(newGame).toBeHidden();
     await shoot(page, testInfo, "purchases", name);
     await offer.getByText("Restore or redeem a gift code", { exact: true }).click();
     await offer.getByRole("button", { name: "Redeem", exact: true }).scrollIntoViewIfNeeded();

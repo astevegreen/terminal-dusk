@@ -1,6 +1,6 @@
 // Whether the screen is large: 1200 px wide and up (L10, #490; docs/design/screen-layout.md). A large screen gets the
 // same layout with more room: bigger cards in the hand strip, larger text (both pure CSS, at the same width), and
-// the log drawer can be pinned open at the side. Pinning is behaviour, so the top bar asks this hook. It is a
+// the log drawer can be pinned open at the side. Pinning is behaviour, so the screen's panels ask this hook. It is a
 // browser width, the same on every device, so it is no Platform difference (Decision 7).
 import { useSyncExternalStore } from "react";
 

@@ -1,8 +1,8 @@
-/* The decision banner (L7, #487; docs/design/screen-layout.md): one slim see-through line just above the hand
-   strip, in the game's "banner" row, with the question, a hint, the choices that are neither cards nor countries,
-   and a refusal. It is furniture: the map's own row ends above it, so "Whole map" and a zoomed-in country are never
-   under it. Its height is fixed, so the map does not jump from one decision to the next; a line too long for the
-   screen scrolls sideways. Placeholder look; the sizes and colours are variables for the era themes (#481). */
+/* The answers that are neither cards in the hand nor countries on the map, such as Yes and No or Pass (L7, #487;
+   #770; docs/design/screen-layout.md): one slim see-through line just above the hand strip, in the game's "banner"
+   row. The question is in the thin banner under the status strip (thinBanner.css). The map's own row ends above it,
+   so "Whole map" and a zoomed-in country are never under it; with nothing to answer it takes no room. Buttons that
+   do not fit scroll sideways. Placeholder look; the sizes and colours are variables for the era themes (#481). */
 .game {
   --game-banner-h: 50px;
   --game-banner-bg: var(--game-bar-bg);
@@ -21,38 +21,21 @@
   background: var(--game-banner-bg);
   white-space: nowrap;
 }
+.game > .game-banner:empty {
+  display: none;
+}
 .game > .game-banner > section,
-.game > .game-banner > section > div,
-.game > .game-banner > section > ul {
+.game > .game-banner > section > div {
   display: flex;
   flex: none;
   align-items: center;
   gap: 4px 8px;
 }
-.game > .game-banner > section > ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.game > .game-banner > section > ul > li:not(:last-child)::after {
-  content: ",";
-}
-.game > .game-banner p,
-.game > .game-banner output {
-  flex: none;
-  margin: 0;
-}
-.game > .game-banner > section > p:first-child {
-  font-weight: bold;
-}
-.game > .game-banner .decision-hint {
-  font-style: italic;
-}
 /* A game with no map: the bottom edge spans the banner's row too, so the lifted card can take it. The bottom row
    keeps the strip's height, the banner sits at the foot of its own row just above it, and the bottom edge's empty
    part lets taps through to the banner. */
 .game.game-no-map {
-  grid-template-rows: auto auto auto minmax(0, 1fr) var(--game-strip-h);
+  grid-template-rows: auto auto auto auto minmax(0, 1fr) var(--game-strip-h);
 }
 .game.game-no-map > .game-banner {
   align-self: end;

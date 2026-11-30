@@ -105,7 +105,7 @@ export function VsAiView({
   allows?: ((value: AnswerValue) => boolean) | undefined;
   /** The tutorial's coaching, drawn over the game (#642); left out in every other game. */
   coach?: ReactNode;
-  /** Drawn once the game is over, before Watch replay and New game: a free game's Full Game offer (#647, #668). */
+  /** Drawn under the game once it is over: a free game's Full Game offer (#647, #668). */
   ending?: ReactNode;
 }>) {
   const [watching, setWatching] = useState<ReplayRecording | null>(null);
@@ -122,8 +122,24 @@ export function VsAiView({
       />
     );
   const aiRefused = snapshot.aiRefusal ? <p role="alert">{`AI refused: ${snapshot.aiRefusal}`}</p> : null;
-  // In a game the note waits in the top bar's Menu and the AI's refusal shows in the bar, so the map gets the whole
-  // screen (L5, #485). Watch replay and New game, only at the end, stay after the game: after the log in tab order.
+  const over = frame?.view.public.status.kind === "over";
+  // Watch replay once the game can be watched, and New game once it is over or when it never started.
+  const actions = (
+    <>
+      {snapshot.replayReady && (
+        <button type="button" style={TAP} onClick={() => setWatching(session.replay())}>
+          Watch replay
+        </button>
+      )}
+      {(!frame || over) && (
+        <button type="button" style={TAP} onClick={onNewGame}>
+          New game
+        </button>
+      )}
+    </>
+  );
+  // In a game the note, Watch replay and New game wait in the status strip's menu, and the AI's refusal shows in the
+  // thin banner, so the map gets the whole screen (L5, #485; #770).
   return (
     <main className="game-page">
       {frame ? (
@@ -139,8 +155,13 @@ export function VsAiView({
           onAnswer={(value) => void session.answer(value)}
           allows={allows}
           refusal={snapshot.refusal}
-          menu={<p>{note}</p>}
-          bar={aiRefused}
+          menu={
+            <>
+              <p>{note}</p>
+              {actions}
+            </>
+          }
+          alert={aiRefused}
           detailsNote={difficultyText(snapshot.tier)}
         />
       ) : (
@@ -148,20 +169,11 @@ export function VsAiView({
           <p>{note}</p>
           {aiRefused}
           <p role="alert">{`Could not start the game: ${snapshot.refusal ?? "unknown"}`}</p>
+          {actions}
         </>
       )}
       {frame && coach}
-      {frame?.view.public.status.kind === "over" && ending}
-      {snapshot.replayReady && (
-        <button type="button" style={TAP} onClick={() => setWatching(session.replay())}>
-          Watch replay
-        </button>
-      )}
-      {(!frame || frame.view.public.status.kind === "over") && (
-        <button type="button" style={TAP} onClick={onNewGame}>
-          New game
-        </button>
-      )}
+      {over && ending}
     </main>
   );
 }

@@ -1,0 +1,101 @@
+/* The map's List: its regions, home boxes, badges and country boxes, and the countries you may pick (L7, #487).
+   The side colours and the pick's ring are settings in mapTheme.css. */
+.game .map-region h3 {
+  margin: 2px 0;
+  font-size: 1em;
+}
+/* A region's button wraps a long name instead of pushing the map wider than a phone. */
+.game .map-region h3 button {
+  max-width: 100%;
+  white-space: normal;
+}
+/* The two home boxes above the regions: not countries, so a plain box in the side's colour that cannot be tapped. */
+.game .map-homes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
+}
+.game .map-home {
+  padding: 2px 6px;
+  border: 2px solid;
+  border-radius: 4px;
+  font-weight: bold;
+}
+.game .map-home[data-home="lio"] {
+  border-color: var(--map-lio);
+  color: var(--map-lio);
+}
+.game .map-home[data-home="sae"] {
+  border-color: var(--map-sae);
+  color: var(--map-sae);
+}
+.game .map-region ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
+}
+/* A badge is as tall as a tap target and wraps a long name, such as "Democratic Republic of the Congo". */
+.game .map-badge {
+  box-sizing: border-box;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: var(--map-marker-text);
+}
+.game .map-badge-name {
+  overflow-wrap: anywhere;
+}
+.game .map-badge-net {
+  font-weight: bold;
+}
+/* Zoomed into a region: a full box per country, in the same colour as its badge. */
+.game .map-box {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  color: var(--map-marker-text);
+}
+.game .map-box-name {
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+.game .map-box-home {
+  font-style: italic;
+}
+.game .map-badge[data-control="lio"],
+.game .map-box[data-control="lio"] {
+  background: var(--map-lio);
+}
+.game .map-badge[data-control="sae"],
+.game .map-box[data-control="sae"] {
+  background: var(--map-sae);
+}
+.game .map-badge[data-control="none"],
+.game .map-box[data-control="none"] {
+  background: var(--map-none);
+}
+/* The List's countries you may pick (L7, #487): ringed, with a button that answers; the rest faded. */
+.game .map-badge[data-pick="glow"],
+.game .map-box[data-pick="glow"] {
+  outline: var(--map-pick-ring) solid var(--map-pick-glow);
+}
+.game .map-badge[data-pick="dim"],
+.game .map-box[data-pick="dim"] {
+  opacity: var(--map-dim-opacity);
+}
+.game .map-pick {
+  font-weight: bold;
+}

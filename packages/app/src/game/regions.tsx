@@ -4,9 +4,10 @@ import { DECKS, SIDES } from "@terminal-dusk/engine";
 import type { AnswerValue, CardId, DeckId, EraId, PublicState, Side } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import type { ReactNode } from "react";
-import { eraText, gameOverText, playsText, sideFullName } from "../displayText.ts";
+import { ESCALATION_NAME, eraClock, eraText, gameOverText, playsText, sideFullName } from "../displayText.ts";
 import type { Choice } from "../promptChoices.tsx";
 import type { CardRules, Label } from "../displayText.ts";
+import { closedText } from "./tracks.tsx";
 import { ZoomableMap } from "./ZoomableMap.tsx";
 
 export type { Label } from "../displayText.ts";
@@ -55,23 +56,51 @@ const eraLine = (pub: PublicState, era: EraId | null): string => {
   return shown === undefined ? "Era not shown yet" : eraText(shown);
 };
 
+/**
+ * The status strip's turn over its era (#770). The strip shows short words on a phone and long ones on a large
+ * screen (statusStrip.css); what it does not show, and the whole sentences, are kept for a screen reader.
+ */
 export function StatusBar({ frame, era }: Readonly<{ frame: Frame; era: EraId | null }>) {
   const pub = frame.view.public;
+  const shown = era ?? pub.era;
+  const clock = shown === undefined ? null : eraClock(shown);
   return (
     <Region id="status-bar" title="Status" className="game-status">
-      <span>{viewerText(frame)}</span>
-      <span>{`Turn ${pub.turn} of ${pub.turns}`}</span>
-      <span>{playsText(pub)}</span>
-      <span>{eraLine(pub, era)}</span>
+      <span className="sr-only">{viewerText(frame)}</span>
+      <span className="strip-turn">
+        <span className="strip-turn-long">{`Turn ${pub.turn} of ${pub.turns}`}</span>
+        <span className="strip-short" aria-hidden="true">{`Turn ${pub.turn}/${pub.turns}`}</span>
+      </span>
+      <span className="sr-only">{playsText(pub)}</span>
+      {clock !== null && (
+        <span className="strip-era" aria-hidden="true">
+          <span className="strip-long">{clock.long}</span>
+          <span className="strip-short">{clock.short}</span>
+        </span>
+      )}
+      <span className="sr-only">{eraLine(pub, era)}</span>
       {/* Only the state text is a polite live region, so its change is announced and the rest is not. */}
-      <span role="status">{statusText(frame)}</span>
+      <span role="status" className="sr-only">
+        {statusText(frame)}
+      </span>
     </Region>
   );
 }
 
+/** What the strip has no room to show, on one line at the top of the Details panel (#770). */
+export function ThisGame({ frame }: Readonly<{ frame: Frame }>) {
+  const pub = frame.view.public;
+  const end = pub.map?.scoring?.track.end;
+  const parts = [viewerText(frame), statusText(frame), playsText(pub)];
+  if (end !== undefined) parts.push(`${end} at either end wins`);
+  if (end !== undefined && pub.escalation !== undefined)
+    parts.push(`Escalation: ${ESCALATION_NAME[pub.escalation] ?? ""}`, closedText(pub));
+  return <p className="game-this-game">{parts.join(" · ")}</p>;
+}
+
 /**
- * The era in the Details panel's head (#674): on a phone the top bar squeezes the status bar's to no width (#490).
- * In the head, so the panel is no taller and still fits a 390 px screen unscrolled.
+ * The era in the Details panel's head (#674), in full, with its years. In the head, so the panel is no taller and
+ * still fits a 390 px screen unscrolled.
  */
 export function Era({ pub, era }: Readonly<{ pub: PublicState; era: EraId | null }>) {
   return (

@@ -1,0 +1,241 @@
+/* The status strip that floats over the top of the map (#770; docs/design/screen-layout.md; statusStrip.tsx,
+   menu.tsx): the menu and LIO's chip at the left, SAE's chip at the right, and centred between them the turn over the
+   era, the score track and Escalation. The two outer columns are equal, so the middle stays centred whatever they
+   hold. Every colour and size of the bar is a setting on .game, so an era's theme (#481) restyles it. */
+.game .game-top {
+  grid-area: top;
+  z-index: 3;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: var(--game-top-h);
+  padding: 0 6px;
+  border-bottom: 1px solid var(--game-edge);
+  background: var(--game-bar-bg);
+  line-height: 1.15;
+  white-space: nowrap;
+}
+/* The open menu drops down over the thin banner, which otherwise lies over the strip (thinBanner.css). */
+.game .game-top:has(.game-menu-body:not([hidden])) {
+  z-index: 5;
+}
+.game .game-top p {
+  margin: 0;
+}
+.game .strip-left,
+.game .strip-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.game .strip-right {
+  justify-content: flex-end;
+}
+.game .strip-middle,
+.game .game-tracks {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.game .game-status,
+.game .track-score,
+.game .track-escalation {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.game .strip-turn {
+  font-weight: bold;
+}
+.game .strip-era,
+.game .track-label,
+.game .track-escalation,
+.game .side-chip-you {
+  font-size: 0.85em;
+}
+/* A side's chip, in its colour. */
+.game .side-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--strip-lio);
+  color: var(--map-marker-text);
+}
+.game .side-chip[data-side="sae"] {
+  background: var(--strip-sae);
+}
+/* The score track (A15): LIO's colour at its end, SAE's at the other, a line at the middle and the marker. */
+.game .track-bar {
+  position: relative;
+  box-sizing: border-box;
+  width: 96px;
+  height: 8px;
+  background: linear-gradient(
+    to right,
+    var(--strip-lio),
+    var(--track-bg) 49%,
+    var(--track-middle) 49%,
+    var(--track-middle) 51%,
+    var(--track-bg) 51%,
+    var(--strip-sae)
+  );
+}
+.game .track-marker {
+  position: absolute;
+  top: -4px;
+  box-sizing: border-box;
+  width: 6px;
+  height: 16px;
+  margin-left: -3px;
+  background: var(--track-marker);
+  border: 1px solid var(--track-marker-edge);
+}
+.game .track-label {
+  display: flex;
+  gap: 8px;
+}
+.game .track-value {
+  font-weight: bold;
+}
+/* Escalation: one segment for each level, 0 to 6, lit up to the level now. */
+.game .esc-segments {
+  display: flex;
+  gap: 2px;
+}
+.game .esc-segment {
+  box-sizing: border-box;
+  width: 6px;
+  height: 8px;
+  border: 1px solid var(--game-edge);
+  background: var(--track-bg);
+}
+.game .esc-segment[data-on="true"] {
+  background: var(--game-fg);
+}
+/* What the strip keeps for a screen reader without showing it, and, on a phone, the long turn line. */
+.game .sr-only,
+.game .strip-turn-long {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.game .strip-long {
+  display: none;
+}
+/* A phone held upright (under the turn-your-phone hint) has no room for equal sides: each takes what it holds, the
+   middle takes the rest, and the gaps and the score track shrink. */
+@media (orientation: portrait) and (max-width: 600px) {
+  .game .game-top {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 4px;
+  }
+  .game .strip-left,
+  .game .side-chip {
+    gap: 3px;
+  }
+  .game .side-chip {
+    padding: 2px 4px;
+  }
+  .game .strip-middle {
+    justify-content: center;
+  }
+  .game .strip-middle,
+  .game .game-tracks {
+    gap: 8px;
+  }
+  .game .track-bar {
+    width: 56px;
+  }
+}
+/* A large screen (L10, #490; largeScreen.ts) has room for the long words and a longer score track. */
+@media (min-width: 1200px) {
+  .game .strip-long {
+    display: inline;
+  }
+  .game .strip-short {
+    display: none;
+  }
+  .game .strip-turn-long {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+  .game .strip-middle,
+  .game .game-tracks {
+    gap: 24px;
+  }
+  .game .track-bar {
+    width: 170px;
+  }
+  .game .esc-segment {
+    width: 10px;
+  }
+}
+/* The menu: an icon button, and the block it opens over the map with Details and the page's own items. */
+.game .game-menu {
+  position: relative;
+}
+.game .game-menu-button {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--game-fg);
+  cursor: pointer;
+}
+.game .game-menu-button[aria-expanded="true"] {
+  box-shadow: inset 0 -3px 0 var(--game-fg);
+}
+.game .game-menu-body {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 4;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: max-content;
+  min-width: 180px;
+  max-width: min(80vw, 480px);
+  max-height: calc(100cqh - var(--game-top-h) - 8px);
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid var(--game-edge);
+  background: var(--game-panel-bg);
+  line-height: 1.3;
+  white-space: normal;
+}
+.game .game-menu-body[hidden] {
+  display: none;
+}
+.game .game-menu-body > * {
+  flex: none;
+}
+.game .game-menu-body button {
+  min-width: 44px;
+  min-height: 44px;
+}
+/* A page's group of buttons in the menu, such as Test mode's viewer switcher. */
+.game .game-menu-body nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}

@@ -6,7 +6,15 @@
 // markers and its credit shows. With L2_SHOTS set to a folder, it saves a screenshot of each.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { countryButtons, decisionButtons, playFromStrip, tapAnswer, tapCountry, yourDecision } from "./answer.ts";
+import {
+  countryButtons,
+  decisionButtons,
+  playFromStrip,
+  questionOf,
+  tapAnswer,
+  tapCountry,
+  yourDecision,
+} from "./answer.ts";
 import { drawnForms, mapForm, nextFrames, tapRegion } from "./mapTaps.ts";
 import { startSixRegionGame } from "./start.ts";
 
@@ -23,7 +31,7 @@ async function startDrawnMap(page: Page, seed?: number): Promise<Locator> {
 }
 
 /** Makes sure no panel lies over the map where the wheel and drag tests point. The sheet of L5 (#485) is gone since
- *  L10 (#490); its Details tab is a panel the top bar opens, closed until it is asked for. */
+ *  L10 (#490); its Details tab is a panel the strip's menu opens, closed until it is asked for. */
 async function foldSheet(page: Page): Promise<void> {
   const close = page.getByRole("dialog", { name: "Game details" }).getByRole("button", { name: "Close", exact: true });
   if (await close.isVisible()) await close.click();
@@ -138,7 +146,9 @@ test("the wheel zooms in around the cursor and the page does not scroll", async 
   const area = await startDrawnMap(page);
   await foldSheet(page);
   const before = await viewOf(area);
-  const cursor = await centreOf(area.locator(".dm-view"));
+  // A whole pixel: the browser's wheel event reports its place in whole pixels, whatever the pointer was sent to.
+  const centre = await centreOf(area.locator(".dm-view"));
+  const cursor = { x: Math.round(centre.x), y: Math.round(centre.y) };
   const viewBox = await boxOf(area.locator(".dm-view"));
   const local = { x: cursor.x - viewBox.left, y: cursor.y - viewBox.top };
   const under = { x: (local.x - before.x) / before.scale, y: (local.y - before.y) / before.scale };
@@ -205,8 +215,8 @@ test("two fingers spread twice as far apart double the zoom", async ({ page }) =
 });
 
 /** Whether the banner asks LIO to place influence, whose countries glow on the map (L7, #487). */
-const placing = async (decision: Locator): Promise<boolean> =>
-  /: place 1 influence/.test((await decision.textContent()) ?? "");
+const placing = async (page: Page): Promise<boolean> =>
+  /: place 1 influence/.test((await page.getByTestId("prompt").textContent()) ?? "");
 
 /** Taps the glowing countries in turn until a placement is taken; the country placed in, or undefined. */
 async function placeOnMap(page: Page): Promise<string | undefined> {
@@ -224,7 +234,7 @@ async function placeOnMap(page: Page): Promise<string | undefined> {
  * the game had made when it made the decision (engine/src/decisions.ts), and each answer taken is one change.
  */
 async function decisionNumber(page: Page): Promise<number | undefined> {
-  const question = page.getByTestId("decision").locator('[id^="decision-d"][id$="-question"]');
+  const question = questionOf(page).locator('[id^="decision-d"][id$="-question"]');
   if ((await question.count()) === 0) return undefined;
   const match = /^decision-d(\d+)-question$/.exec((await question.first().getAttribute("id")) ?? "");
   return match ? Number(match[1]) : undefined;
@@ -245,7 +255,7 @@ async function placeAndWatch(page: Page, area: Locator, count: number): Promise<
     // when it is lifted (L6, #486).
     await expect(yourDecision(page)).toBeVisible();
     // A placing: tap a glowing country on the map (L7, #487); the tap waits until its answer is taken.
-    if (await placing(decision)) {
+    if (await placing(page)) {
       const answered = await decisionNumber(page);
       const country = await placeOnMap(page);
       if (country === undefined) throw new Error("every glowing country was refused");

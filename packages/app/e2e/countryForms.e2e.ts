@@ -6,7 +6,9 @@
 // React, while the form switches once it ends. Screenshots of each size, whole map and zoomed, are attached.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page, TestInfo } from "@playwright/test";
+import { expectTapTargets } from "./measure.ts";
 import { mapForm, tapMiddle, tapRegion } from "./mapTaps.ts";
+import { detailsItem, menuButton } from "./menu.ts";
 import { startSixRegionGame } from "./start.ts";
 
 const phone = (page: Page): boolean => page.viewportSize()!.width < 1000;
@@ -69,6 +71,36 @@ test("the whole map shows plaques at 1280x800 and badges at 844x390; zoomed in, 
     await expect.poll(shown, region).toBe(form);
     if (region === "Europe") await shoot(page, testInfo, "europe");
   }
+});
+
+test("a resize on the whole map, between 844x390 and 1280x800, stays on the whole map and asks the form again", async ({
+  page,
+}) => {
+  await startWhole(page);
+  const start = page.viewportSize()!;
+  const other = phone(page) ? { width: 1280, height: 800 } : { width: 844, height: 390 };
+  for (const size of [other, start]) {
+    await page.setViewportSize(size);
+    const expected = size.width < 1000 ? "badge" : "plaque";
+    await expect
+      .poll(async () => mapForm(page), `${size.width}x${size.height}`)
+      .toEqual({ form: expected, whole: true });
+  }
+});
+
+test("on a phone held upright (375x667) the whole map hides the region names, too small to tap, and they show again held sideways", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  const map = await startWhole(page);
+  const names = map.locator(".dm-region");
+  await expect(names).toHaveCount(6);
+  for (const name of await names.all()) await expect(name).toBeHidden();
+  await expectTapTargets(page);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect.poll(async () => (await mapForm(page)).whole).toBe(true);
+  for (const name of await names.all()) await expect(name).toBeVisible();
+  await expectTapTargets(page);
 });
 
 test("every country's tap target is at least 44 px each way, whole map and zoomed in", async ({ page }) => {
@@ -146,8 +178,10 @@ test("the details box closes with Escape, a tap outside it, or another thing ope
   // Details panel takes over, the box is gone, and focus stays with the panel's side, not the country.
   await tapMiddle(page, france);
   await expect(details).toBeVisible();
-  const open = page.locator(".game-top").getByRole("button", { name: "Details" });
-  await open.focus();
+  await menuButton(page).focus();
+  await page.keyboard.press("Enter");
+  await expect(details).toBeHidden();
+  await detailsItem(page).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("dialog", { name: "Game details" })).toBeVisible();
   await expect(details).toBeHidden();

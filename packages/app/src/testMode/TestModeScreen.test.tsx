@@ -111,7 +111,7 @@ describe("the viewer switch", () => {
     ]);
     expect(out).toContain("LIO holds 7 cards");
   });
-  it("shows a spectator two hand counts, no card ids, read-only prompts and no answer buttons", () => {
+  it("shows a spectator two hand counts, no card ids, no question and no answer buttons", () => {
     const session = fresh();
     session.setViewer("spectator");
     const out = html(session);
@@ -119,31 +119,19 @@ describe("the viewer switch", () => {
     expect(out).not.toContain('data-testid="opponent"');
     expect(out).not.toMatch(/\bt\d+\b/);
     expect(out).not.toContain("Test card 1,");
-    expect(out.match(/pick an opening card/g)).toHaveLength(2);
-    // Outside the map (whose region buttons zoom, for every viewer: issue #366), and the top bar's two openers with
-    // their panels' heads (L9, #489; L10, #490: Details, the ticker, the log drawer's Close and Pin, the Details
-    // panel's Close), only the three viewer controls and Restart are buttons, so the Decision region has none. The
-    // sheet with its tab and Hide is gone since L10.
+    // A screen that is asked nothing draws no question (#770; #771 names whose move it is).
+    expect(out).not.toContain("pick an opening card");
+    // Outside the map (whose region buttons zoom, for every viewer: issue #366), the buttons are Restart, the strip's
+    // Menu with Details and the three viewer controls (#770), the two drawers' heads (L9, #489; L10, #490: the log's
+    // Close and Pin, the Details panel's Close) and the hand strip's Log, so the Decision region has none. The sheet
+    // with its tab and Hide is gone since L10.
     const map = /<section aria-label="Map"[^]*?<\/section>/.exec(out)?.[0] ?? "";
     expect(map).toContain("<button");
     expect(out).not.toContain('role="tab"');
-    const panels =
-      /<button[^>]*class="game-details-button"[^]*?<div[^>]*class="game-drawer game-details"[^]*?<\/button><\/div>/.exec(
-        out,
-      )?.[0];
-    expect(panels?.match(/<button/g)).toHaveLength(5);
-    expect(panels?.match(/>(Details|Close|Pin)<\/button>/g)).toEqual([
-      ">Details</button>",
-      ">Close</button>",
-      ">Pin</button>",
-      ">Close</button>",
-    ]);
-    expect(
-      out
-        .replace(map, "")
-        .replace(panels ?? "", "")
-        .match(/<button/g),
-    ).toHaveLength(4);
+    const buttons = [...out.replace(map, "").matchAll(/<button[^>]*>(.*?)<\/button>/g)].map(([tag, text]) =>
+      text!.startsWith("<svg") ? /aria-label="([^"]+)"/.exec(tag)?.[1] : text,
+    );
+    expect(buttons).toEqual(["Restart", "Menu", "Details", "LIO", "SAE", "Spectator", "Close", "Pin", "Close", "Log"]);
   });
   it("marks the chosen viewer", () => {
     const session = fresh();

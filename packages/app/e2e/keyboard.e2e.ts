@@ -4,19 +4,24 @@ import {
   answeredOrRefused,
   countryButtons,
   decisionButtons,
+  gameOverLine,
   liftedCard,
   questionIdOf,
+  questionOf,
   stripChips,
   takenOrRefused,
   yourDecision,
 } from "./answer.ts";
+import { menuBody } from "./menu.ts";
 import { OWNER_PAGE } from "./start.ts";
 
-/** Presses Tab until the focused element is the button named `name` (its whole text). No clicks. */
+/** Presses Tab until the focused element is the button named `name` (its label, or its whole text). No clicks. */
 async function tabTo(page: Page, name: string): Promise<void> {
   for (let i = 0; i < 60; i++) {
     const text = await page.evaluate(() =>
-      document.activeElement?.tagName === "BUTTON" ? document.activeElement.textContent : null,
+      document.activeElement?.tagName === "BUTTON"
+        ? (document.activeElement.getAttribute("aria-label") ?? document.activeElement.textContent)
+        : null,
     );
     if (text === name) return;
     await page.keyboard.press("Tab");
@@ -111,9 +116,9 @@ test("keyboard only: start a game against the AI, play it to Game over, then wat
   await expect(page.getByText(/^First deck on the six-region map/)).toBeVisible();
   await tabTo(page, "Play as LIO");
   await page.keyboard.press("Space");
-  await expect(page.getByTestId("decision")).toBeVisible();
+  await expect(questionOf(page)).toBeVisible();
 
-  const gameOver = page.getByText("Game over");
+  const gameOver = gameOverLine(page);
   for (let step = 0; step < 300; step++) {
     // Waits for the AI: either the human has a decision to answer or the game has ended.
     await yourDecision(page).or(gameOver).first().waitFor();
@@ -123,11 +128,18 @@ test("keyboard only: start a game against the AI, play it to Game over, then wat
   await expect(gameOver).toBeVisible();
   await expect(page.getByText(/^AI refused:/)).toHaveCount(0);
 
+  // Watch replay, the replay's Close and New game are in the strip's menu (#770).
+  await tabTo(page, "Menu");
+  await page.keyboard.press("Enter");
   await tabTo(page, "Watch replay");
   await page.keyboard.press("Enter");
   await expect(page.getByText(/^Step 1 of \d+$/)).toBeVisible();
+  await tabTo(page, "Menu");
+  await page.keyboard.press("Enter");
   await tabTo(page, "Close");
   await page.keyboard.press("Space");
   await expect(gameOver).toBeVisible();
-  await expect(page.getByRole("button", { name: "New game" })).toBeVisible();
+  await tabTo(page, "Menu");
+  await page.keyboard.press("Enter");
+  await expect(menuBody(page).getByRole("button", { name: "New game" })).toBeVisible();
 });

@@ -5,7 +5,16 @@ import { clampView, fitTransform, frameExtent } from "./fitTransform.ts";
 import type { View } from "./fitTransform.ts";
 import { markerExtent } from "./layout.ts";
 import type { Rect, Size } from "./layout.ts";
-import { PLAQUE, PLAQUE_LARGE, framePad, markerForm, nearestTarget, onScreen } from "./markerForm.ts";
+import {
+  PLAQUE,
+  PLAQUE_LARGE,
+  TAP,
+  framePad,
+  markerForm,
+  nearestTarget,
+  onScreen,
+  regionsTappable,
+} from "./markerForm.ts";
 import type { MarkerForm } from "./markerForm.ts";
 import { SIX_REGION_LAYOUT } from "./sixRegionLayout.ts";
 
@@ -136,5 +145,21 @@ describe("nearestTarget", () => {
   });
   it("breaks an exact tie to the first badge", () => {
     expect(nearestTarget(badges, { x: 115, y: 100 })).toBe("a");
+  });
+});
+
+describe("regionsTappable", () => {
+  const regions = Object.values(layout.regions);
+  // The smallest side of any region: the Middle East and North Africa's 184-unit height.
+  const cutoff = TAP / 184;
+  it("is true at the phone's whole map (scale 0.288), when every region's name button is at least 44 px each way", () => {
+    expect(regionsTappable(regions, 0.288)).toBe(true);
+  });
+  it("is true at exactly the scale where the smallest region's side is 44 px, and false just under it", () => {
+    expect(regionsTappable(regions, cutoff)).toBe(true);
+    expect(regionsTappable(regions, cutoff - 1e-6)).toBe(false);
+  });
+  it("is true with no regions", () => {
+    expect(regionsTappable([], 0.01)).toBe(true);
   });
 });

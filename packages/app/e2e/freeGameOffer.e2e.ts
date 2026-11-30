@@ -2,7 +2,7 @@
 // with the network off, sees the result and the offer, and no request leaves the page. It runs on the built app, as
 // players get it (builtApp.ts), at phone (844x390) and desktop sizes.
 import { expect, test } from "@playwright/test";
-import { answerOnce, yourDecision } from "./answer.ts";
+import { answerOnce, questionOf, yourDecision } from "./answer.ts";
 import { serveBuiltApp } from "./builtApp.ts";
 import { expectFullGameOffer } from "./fullGameOffer.ts";
 import { fixRandom } from "./start.ts";
@@ -29,7 +29,7 @@ test("the free game against the AI ends with the result and the Full Game offer,
   await page.getByRole("radio", { name: "Easy" }).check();
   await page.getByRole("button", { name: "Play the free game: The Thaw (Era 1)" }).click();
   await page.getByRole("button", { name: "Play as LIO" }).click();
-  await expect(page.getByTestId("decision")).toBeVisible();
+  await expect(questionOf(page)).toBeVisible();
   // The free game is played on the six-region map (#767).
   await expect(page.getByTestId("map-area").locator(".dm-marker")).toHaveCount(42);
   const offer = page.getByRole("region", { name: "The Full Game" });

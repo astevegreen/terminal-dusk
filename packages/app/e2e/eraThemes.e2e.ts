@@ -3,11 +3,11 @@
 // dashboard when Era 3 starts, and stays there to the end of the base game (which has no future cards since #575;
 // the future cards' theme is covered by the unit tests eraTheme.test.ts and eraThemeScreen.test.tsx). Each theme's
 // stylesheet really reaches the
-// screen, and the layout is the same in every era: the top bar and the hand strip keep their size. A screenshot of
+// screen, and the layout is the same in every era: the status strip and the hand strip keep their size. A screenshot of
 // each theme at each size is saved in the test's output folder and attached.
 import { expect, test } from "@playwright/test";
 import type { Page, TestInfo } from "@playwright/test";
-import { answerOnce, yourDecision } from "./answer.ts";
+import { answerOnce, gameOverLine, questionOf, yourDecision } from "./answer.ts";
 import { fixRandom, openOwnerGame } from "./start.ts";
 
 /**
@@ -48,10 +48,10 @@ test("each era wears its own theme: the terminal, then the news desk, then the d
   await fixRandom(page, WHOLE_GAME_SEED);
   await openOwnerGame(page, "Play against the AI", "Easy");
   await page.getByRole("button", { name: "Play as LIO" }).click();
-  await expect(page.getByTestId("decision")).toBeVisible();
+  await expect(questionOf(page)).toBeVisible();
 
   const order: Seen[] = [];
-  const gameOver = page.getByText("Game over");
+  const gameOver = gameOverLine(page);
   for (let step = 0; step < 300; step++) {
     await yourDecision(page).or(gameOver).first().waitFor();
     if (await gameOver.isVisible()) break;

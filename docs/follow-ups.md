@@ -24,13 +24,14 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 
 ## App, host and server
 
+- On a phone (844x390) a country's details box (`packages/app/src/game/map/CountryDetails.tsx` `detailsPlace`, about
+  227 px tall) can run past the map area: it only picks up or down from the country's half. Zoomed into Europe,
+  Belarus's Close button sits under the hand strip, and Ukraine's name under the thin banner since #770 made the map
+  22 px shorter. Keep the box inside what shows of the map. [30 Nov 2026, #770 merge check]
 - The phase 4 browser gate (`packages/app/e2e-stack/phase4.e2e.ts:198-218`) still presses the first button of the
   decision banner, where card and country choices have not been since L6 (#486) and L7 (#487), and online games are
   on the map since #768: answer with `e2e/answer.ts`, re-check its 10-minute limit for a whole map game, and run it on
   the local stack (CI does not). [30 Nov 2026, #768]
-- Watching a finished game, the top bar cuts off "The replay is not available yet." even at 1280x800
-  (`packages/app/src/online/watch/WatchView.tsx`): #780 (replays and watching on the new screen) should give it room.
-  [30 Nov 2026, screenshots on #768]
 - The tutorial's real lesson needs live fill-in first: `docs/design/tutorial.md` ("Coaching words", approved) quotes
   points and places from the game, with variants (no Taiwan, the Rwandan Genocide sum, chapter 6's can't-pay line),
   and a step's `say` is fixed text (`packages/content/schema/tutorial.ts`). Add named slots in `say`, optional
@@ -104,6 +105,11 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   region buttons). On the phone the Americas' rectangle is the drawing's full height, so a tap on "The Americas"
   zooms nowhere. A badge's tap now frames the region's countries instead (`MapControl.frame`, `regionExtent`); do the
   same for the region names, as part of #773's region header. [30 Nov 2026, #772]
+- On the desktop's whole map (1280x800) the Italy, Greece and Crimea plaques sit on the line between Europe and the
+  Middle East, and Japan's plaque touches the screen's right edge. The countries' places are in
+  `packages/app/src/game/map/sixRegionLayout.ts`, and the clamp that keeps the drawing over the screen
+  (`clampView`, `packages/app/src/game/map/fitTransform.ts`) can push Whole map's plaque margin off an edge. Look again
+  with #773's region labels. [30 Nov 2026, #772 orchestrator check]
 
 ## Tests and tooling
 

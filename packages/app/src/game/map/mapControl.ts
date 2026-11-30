@@ -3,8 +3,9 @@
 // React render. The maths is in fitTransform.ts and gestures.ts; this file only listens and writes.
 // Plaques or badges (#772): every move also writes the zoom as `--dm-scale`, which keeps the markers at their screen
 // size, and once the view settles (start, Whole map, a region, a focus, a reveal, a resize, the end of a drag or
-// pinch, or a pause after the wheel) it asks markerForm.ts and writes the answer as the wrapper's `data-form`. During
-// a pan or zoom the form stays as it was, and React never renders. Decision (architect) on #772.
+// pinch, or a pause after the wheel) it asks markerForm.ts and writes the answer as the wrapper's `data-form`, and
+// whether the region names are large enough to tap as `data-regions`. During a pan or zoom both stay as they were,
+// and React never renders. Decisions (architect) on #772.
 import {
   MAX_ZOOM,
   clampView,
@@ -19,14 +20,17 @@ import {
 import type { Bounds, View } from "./fitTransform.ts";
 import { NO_GESTURE, pointerDown, pointerMove, pointerUp, wheelFactor } from "./gestures.ts";
 import type { Point, Rect, Size } from "./layout.ts";
-import { PLAQUE, framePad, markerForm, onScreen } from "./markerForm.ts";
+import { PLAQUE, framePad, markerForm, onScreen, regionsTappable } from "./markerForm.ts";
 import type { MarkerForm } from "./markerForm.ts";
 
 /** The view, kept by ZoomableMap in a ref, so it lasts while the map is redrawn or the List is shown. */
 export type SavedView = { current: View | null };
 
-/** What the map frames and checks (#772): the countries' and home boxes' extent, and every country's centre. */
-export type MapFrame = { extent: Rect; countries: readonly Point[] };
+/**
+ * What the map frames and checks (#772): the countries' and home boxes' extent, every country's centre, and the
+ * regions' rectangles, whose name buttons hide when the smallest is drawn under 44 px.
+ */
+export type MapFrame = { extent: Rect; countries: readonly Point[]; regions?: readonly Rect[] };
 
 /** How long after the last wheel event the view counts as settled, in ms. */
 export const WHEEL_SETTLE_MS = 150;
@@ -96,6 +100,9 @@ export function controlMap(
   let gesture = NO_GESTURE;
   let shownOn: Size = { w: 0, h: 0 };
   let form: MarkerForm = "plaque";
+  /** The view when it last settled, and whether it showed the whole map then. */
+  let settledView: View | null = null;
+  let settledWhole = false;
   let wheelTimer: ReturnType<typeof setTimeout> | undefined;
 
   const screen = (): Size => ({ w: viewport.clientWidth, h: viewport.clientHeight });
@@ -128,8 +135,11 @@ export function controlMap(
       plaque(),
       screen(),
     );
+    settledView = view;
+    settledWhole = isWhole();
     wrapper.dataset["form"] = form;
-    wrapper.dataset["whole"] = String(isWhole());
+    wrapper.dataset["whole"] = String(settledWhole);
+    wrapper.dataset["regions"] = regionsTappable(frame?.regions ?? [], view.scale) ? "shown" : "hidden";
   };
   const showSettled = (view: View): void => {
     show(view);
@@ -153,7 +163,11 @@ export function controlMap(
     const now = screen();
     if (!hasSize(now)) return;
     const was = saved.current;
-    const wasWhole = was === null || !hasSize(shownOn) || sameView(was, wholeOn(shownOn));
+    // Whether it showed the whole map as it last settled, and has not moved since (a wheel run or a pinch still going
+    // keeps its zoom): worked out again now, the old screen's whole map would use the new screen's plaque size from the
+    // stylesheet, which a resize across a breakpoint changes (#772).
+    const wasWhole =
+      was === null || !hasSize(shownOn) || (settledWhole && settledView !== null && sameView(was, settledView));
     showSettled(wasWhole ? wholeOn(now) : clampView(was, bounds()));
   };
 

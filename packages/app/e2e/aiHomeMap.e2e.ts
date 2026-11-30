@@ -4,6 +4,7 @@
 // button's game is saved in the test's output folder.
 import { expect, test } from "@playwright/test";
 import { CHECKING } from "../src/entitlements/EntitlementNotice.tsx";
+import { questionOf } from "./answer.ts";
 import { expectNoPageScroll, shoot } from "./measure.ts";
 import { OWNER_PAGE } from "./start.ts";
 
@@ -35,7 +36,7 @@ for (const player of PLAYERS) {
         await expect(page.getByText(player.name === "owner" ? game.owner : FREE_NOTE)).toBeVisible();
         await expect(page.getByText(CHECKING)).toHaveCount(0);
         await page.getByRole("button", { name: "Play as LIO" }).click();
-        await expect(page.getByTestId("decision")).toBeVisible();
+        await expect(questionOf(page)).toBeVisible();
 
         const map = page.getByTestId("map-area");
         await expect(map.locator(".dm-view")).toBeVisible();

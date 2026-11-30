@@ -46,7 +46,7 @@ describe("the game screen", () => {
         />,
       );
       expect(out).toContain(`data-theme="${theme}"`);
-      expect(out).toContain(`<span>${shown}</span>`);
+      expect(out).toContain(`<span class="sr-only">${shown}</span>`);
     });
 
     it(`logs "${shown}" when that era starts`, () => {

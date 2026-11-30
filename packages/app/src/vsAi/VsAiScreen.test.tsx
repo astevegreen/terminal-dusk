@@ -168,13 +168,17 @@ describe("the replay after a game against the AI", () => {
     expect(JSON.stringify(session.getSnapshot())).not.toContain(GAME_SEED);
     expect(JSON.stringify(recording)).not.toContain(GAME_SEED);
   });
-  it("comes after the log in tab order, then New game, with no positive tabIndex", async () => {
+  it("is in the strip's menu after Details, then New game, with no positive tabIndex", async () => {
     const { session, standIn } = start();
     await playOut(session, standIn);
     const out = view(session);
-    const marks = ['<ol aria-label="Log entries"', "Watch replay</button>", "New game</button>"].map((t) =>
-      out.indexOf(t),
-    );
+    const marks = [
+      'class="game-menu-body"',
+      "Details</button>",
+      "Watch replay</button>",
+      "New game</button>",
+      'data-testid="status-bar"',
+    ].map((t) => out.indexOf(t));
     for (const mark of marks) expect(mark).toBeGreaterThan(-1);
     expect([...marks].sort((a, b) => a - b)).toEqual(marks);
     expect(out).not.toMatch(/tabindex="[1-9]/);

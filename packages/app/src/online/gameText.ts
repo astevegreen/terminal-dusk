@@ -32,7 +32,7 @@ export function deadlineText(deadline: OnlineDeadline): string {
 
 /**
  * The deadline in full, for the Details panel (#504): whose it is, the time left, and whether an extra deadline is
- * still to come or already used. The top bar's line may be cut short at 844 px; this one is not.
+ * still to come or already used. The menu's own line does not say whose it is (#770).
  */
 export function deadlineDetail(deadline: OnlineDeadline, viewer: Viewer): string {
   const whose = deadline.side === viewer ? "Your deadline" : `${SIDE_NAME[deadline.side]}'s deadline`;
