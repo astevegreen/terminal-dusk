@@ -52,7 +52,8 @@ function era1FreeMapConfig(): ReturnType<typeof era1FreeConfig> {
 const sixRegionNote = "on the six-region map (placeholder stabilities, battlegrounds and starting influence)";
 
 export const appGames = {
-  /** The first deck with no map, for watching, online play (until #768) and the tests. */
+  /** The first deck with no map: the names and rules text watching and online play show, and the tests. An online
+   *  game's setup, the six-region map with it, comes from the server (#768). */
   game: firstDeckGame,
   /** "Play against the AI": the first deck on the six-region map (A14, #439): the same cards, only the map is added. */
   mapGame: withConfig(sixRegionMapConfig, SIX_REGION_MAP_NOTE),

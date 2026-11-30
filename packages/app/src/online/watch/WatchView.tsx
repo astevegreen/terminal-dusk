@@ -4,7 +4,7 @@
 import type { CardId } from "@terminal-dusk/engine";
 import type { CardAffiliation, CardQuestion } from "../../decisionPrompts.tsx";
 import { gameOverText } from "../../displayText.ts";
-import type { CardRules } from "../../displayText.ts";
+import type { CardPoints, CardRules } from "../../displayText.ts";
 import { GameScreen } from "../../game/GameScreen.tsx";
 import { ReplayScreen } from "../../replay/ReplayScreen.tsx";
 import type { ReplayRecording } from "../../replay/recording.ts";
@@ -23,6 +23,8 @@ export type WatchViewProps = {
   label: (id: CardId) => string;
   question: CardQuestion;
   rules?: CardRules | undefined;
+  /** A card's points, as the online screen passes the game screen; a watcher holds no hand, so none show today. */
+  points?: CardPoints | undefined;
   affiliation: CardAffiliation;
   /** Leaves the watch screen, after the session is closed. */
   onBack: () => void;
@@ -37,7 +39,16 @@ export function watchText({ turn, frame }: Pick<OnlineGameSnapshot, "turn" | "fr
   return waiting === undefined ? "Loading the game" : `Waiting for ${SIDE_NAME[waiting]}`;
 }
 
-export function WatchView({ snapshot, replay, label, question, rules, affiliation, onBack }: Readonly<WatchViewProps>) {
+export function WatchView({
+  snapshot,
+  replay,
+  label,
+  question,
+  rules,
+  points,
+  affiliation,
+  onBack,
+}: Readonly<WatchViewProps>) {
   const { frame, turn } = snapshot;
   if (turn === "over" && replay !== null && replay !== "none") {
     return (
@@ -70,6 +81,7 @@ export function WatchView({ snapshot, replay, label, question, rules, affiliatio
           label={label}
           question={question}
           rules={rules}
+          points={points}
           affiliation={affiliation}
           onAnswer={undefined}
           refusal={null}

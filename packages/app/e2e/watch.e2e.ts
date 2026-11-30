@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 
 // The Playwright build has no Supabase settings, so a watch link has nothing to watch with: the app ignores it and
-// opens the home screen, with no spectator request sent. The watching screen itself is checked in a browser on the
-// local stack (it needs the served auth function and a game in progress).
+// opens the home screen, with no spectator request sent. The watching screen itself is checked in a browser with a
+// fake server (watchMap.e2e.ts) and on the local stack (watchStack.e2e.ts).
 // Skipped when the app is served against a stack (watchStack.e2e.ts covers that).
 test.skip(Boolean(process.env.VITE_SUPABASE_URL), "the app is served with online play set up");
 

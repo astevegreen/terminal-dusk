@@ -7,7 +7,7 @@ import { SIDES, seedHash } from "@terminal-dusk/engine";
 import type { Seed, Side } from "@terminal-dusk/engine";
 import { hostCreate, joinRankedRefusal, isPlatform, START_RATING } from "@terminal-dusk/host";
 import type { Entitlement, HostError, Platform, PlayerId } from "@terminal-dusk/host";
-import { firstDeckConfig, firstDeckRuleset } from "@terminal-dusk/host/first-deck";
+import { firstDeckRuleset, sixRegionMapConfig } from "@terminal-dusk/host/first-deck";
 import type { EntitlementStore } from "./entitlementStore.ts";
 import type { NotifyStore } from "./notifyStore.ts";
 import { queueAlerts } from "./queueAlerts.ts";
@@ -203,7 +203,7 @@ async function pairOne(
     const config = {
       matchId,
       players,
-      setup: firstDeckConfig().setup,
+      setup: sixRegionMapConfig().setup,
       deadline: PLACEHOLDER_PRESET_DEADLINE[first.preset],
     };
     const created = hostCreate(firstDeckRuleset, config, seed, now);
