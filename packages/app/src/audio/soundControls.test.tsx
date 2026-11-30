@@ -80,11 +80,11 @@ describe("the sound controls on Home (#646)", () => {
 });
 
 describe("the mute button in game (#646)", () => {
-  it("is at the right end of the hand strip, after the counts and not among the cards", async () => {
+  it("is at the right end of the hand strip, after the counts and the Log button, not among the cards", async () => {
     const out = await withSound(game);
     // In the strip's section, which keeps the whole width of the screen: after the counts, before the lifted cards.
     expect(bottomOf(out)).toMatch(
-      /class="strip-counts"[^]*<\/p><button[^>]*class="game-mute-button"[^>]*>Mute<\/button><div[^>]*role="dialog"/,
+      /class="strip-counts"[^]*<\/p><button[^>]*class="game-log-button"[^>]*><svg[^]*?<\/svg><\/button><button[^>]*class="game-mute-button"[^>]*>Mute<\/button><div[^>]*role="dialog"/,
     );
     expect(out.match(/>Mute<\/button>/g)).toHaveLength(1);
   });

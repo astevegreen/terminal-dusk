@@ -24,21 +24,21 @@ const bar = (frameEra: EraId | undefined, era: EraId | null): string =>
 describe("the status bar's era (#669)", () => {
   it("names the frame's era when no eraStarted event has been seen", () => {
     const out = bar("era-1", null);
-    expect(out).toContain("<span>The Thaw (Era 1, 1991–2001)</span>");
+    expect(out).toContain('<span class="sr-only">The Thaw (Era 1, 1991–2001)</span>');
     expect(out).not.toContain("Era not shown yet");
   });
 
   it("lets the era of a seen eraStarted event win over the frame's", () => {
     const out = bar("era-3", "future");
-    expect(out).toContain("<span>Future cards (2025–2027)</span>");
+    expect(out).toContain('<span class="sr-only">Future cards (2025–2027)</span>');
     expect(out).not.toContain("The Fracture");
   });
 
   it("names the era of a seen eraStarted event when the frame has none", () => {
-    expect(bar(undefined, "era-2")).toContain("<span>The Shock (Era 2, 2001–2008)</span>");
+    expect(bar(undefined, "era-2")).toContain('<span class="sr-only">The Shock (Era 2, 2001–2008)</span>');
   });
 
   it("says the era is not shown yet when the frame has none and no event was seen", () => {
-    expect(bar(undefined, null)).toContain("<span>Era not shown yet</span>");
+    expect(bar(undefined, null)).toContain('<span class="sr-only">Era not shown yet</span>');
   });
 });

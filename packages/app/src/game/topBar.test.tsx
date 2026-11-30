@@ -1,28 +1,33 @@
-// The top bar's ticker and the log drawer (L9, #489): the ticker, the top bar's last item, shows the newest log line
-// exactly as the log has it, and opens the full log, newest first, in a drawer that starts closed. Opening and
-// closing in a browser are in e2e/ticker.e2e.ts; when it shows and how it closes are in drawerControl.test.ts.
+// What the top of the screen opens (L9, #489; L10, #490; #770): the newest log line in the thin banner, the log
+// drawer, and the menu with Details and the page's own items, each starting closed. Opening and closing them is in
+// panels.dom.test.tsx and e2e/ticker.e2e.ts; when each shows and how it closes are in drawerControl.test.ts.
 import type { ReactNode } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { buttonsOf } from "../testMode/promptTree.ts";
-import { tagAt } from "../test/html.ts";
-import { TopBar } from "./topBar.tsx";
+import { Drawers } from "./drawers.tsx";
+import { LogButton } from "./logButton.tsx";
+import { GameMenu } from "./menu.tsx";
+import { GamePanels } from "./panels.tsx";
+import { ThinBanner } from "./thinBanner.tsx";
 
 const tickerOf = (html: string): string => /<button[^>]*class="game-ticker"[^>]*>.*?<\/button>/.exec(html)?.[0] ?? "";
 const drawerOf = (html: string): string => /<div[^>]*class="game-drawer"[^>]*>/.exec(html)?.[0] ?? "";
-const bar = (log: string[], waitingId: string | null = null, items: ReactNode = <p>Status</p>): string =>
-  renderToString(
-    <TopBar log={log} waitingId={waitingId}>
-      {items}
-    </TopBar>,
-  );
+const screen = (log: string[], items?: ReactNode, details: ReactNode = null) => (
+  <GamePanels waitingId={null}>
+    <GameMenu>{items}</GameMenu>
+    <ThinBanner log={log} question={null} result={null} />
+    <Drawers log={log} details={details} />
+    <LogButton />
+  </GamePanels>
+);
+const page = (log: string[], items?: ReactNode, details?: ReactNode): string =>
+  renderToString(screen(log, items, details));
 
-describe("the ticker", () => {
-  const out = bar(["LIO placed 1 influence in Poland for 1 point.", "SAE spent 2 points."], "d1");
-  it("is the top bar's last item, after the bar's other items", () => {
-    expect(tagAt(out, "div", { class: "game-top" })).toBe(0);
-    expect(out).toMatch(/^<div[^>]*><p>Status<\/p><button[^>]*>[^]*?<\/button><\/div>/);
-    expect(tagAt(out, "button", { class: "game-ticker" })).toBe(out.indexOf("<button"));
+describe("the newest log line", () => {
+  const out = page(["LIO placed 1 influence in Poland for 1 point.", "SAE spent 2 points."]);
+  it("is in the thin banner", () => {
+    expect(out).toMatch(/<section aria-label="Prompt"[^>]*><button[^>]*class="game-ticker"[^]*?<\/button><\/section>/);
   });
   it("shows the newest log line, word for word, and no other", () => {
     expect(tickerOf(out)).toContain('<span class="game-ticker-line">SAE spent 2 points.</span>');
@@ -37,16 +42,17 @@ describe("the ticker", () => {
     expect(drawerOf(out)).toContain(`id="${controls}"`);
   });
   it("shows the line as text, so nothing in it is read as markup", () => {
-    expect(tickerOf(bar(['<b>"x"</b> & y']))).toContain("&lt;b&gt;&quot;x&quot;&lt;/b&gt; &amp; y");
+    expect(tickerOf(page(['<b>"x"</b> & y']))).toContain("&lt;b&gt;&quot;x&quot;&lt;/b&gt; &amp; y");
   });
-  it("says nothing has happened yet before the first log line", () => {
-    expect(tickerOf(bar([]))).toContain("Nothing has happened yet");
+  it("is not there before the first log line: the banner is empty (#770)", () => {
+    expect(tickerOf(page([]))).toBe("");
+    expect(page([])).toMatch(/<section aria-label="Prompt"[^>]*><\/section>/);
   });
 });
 
 describe("the log drawer", () => {
-  const out = bar(["first", "second"]);
-  it("starts closed: hidden, after the top bar, named Game log", () => {
+  const out = page(["first", "second"]);
+  it("starts closed: hidden, after the thin banner, named Game log", () => {
     const drawer = drawerOf(out);
     expect(drawer).toContain('role="dialog"');
     expect(drawer).toContain('aria-label="Game log"');
@@ -58,10 +64,16 @@ describe("the log drawer", () => {
     expect(out).toContain('<ol aria-label="Log entries" tabindex="0"><li>second</li><li>first</li></ol>');
     expect(out).toMatch(/<button type="button"[^>]*>Close<\/button>/);
   });
+  it("is also opened by the Log button, which says it is closed and names it (#770)", () => {
+    const button = /<button[^>]*class="game-log-button"[^>]*>/.exec(out)?.[0] ?? "";
+    expect(button).toContain('aria-label="Log"');
+    expect(button).toContain('aria-expanded="false"');
+    expect(drawerOf(out)).toContain(`id="${/aria-controls="([^"]+)"/.exec(button)?.[1]}"`);
+  });
 });
 
 describe("pinning the log (L10, #490)", () => {
-  const out = bar(["first"]);
+  const out = page(["first"]);
   it("offers Pin after Close, hidden until the screen is large (a server render is never large)", () => {
     const head = /<div class="game-drawer-head">[^]*?<\/div>/.exec(out)?.[0] ?? "";
     expect(head).toMatch(/>Close<\/button><button type="button"[^>]*class="game-drawer-pin"[^>]*>Pin<\/button>/);
@@ -74,20 +86,17 @@ describe("pinning the log (L10, #490)", () => {
 
 const detailsButtonOf = (html: string): string =>
   /<button[^>]*class="game-details-button"[^>]*>[^<]*<\/button>/.exec(html)?.[0] ?? "";
-const panelOf = (html: string): string => /<div[^>]*class="game-drawer game-details"[^>]*>[^]*$/.exec(html)?.[0] ?? "";
+const panelOf = (html: string): string =>
+  /<div[^>]*class="game-drawer game-details"[^>]*>[^]*?(?=<button[^>]*class="game-log-button")/.exec(html)?.[0] ?? "";
 
 describe("the Details panel (L10, #490)", () => {
-  const out = renderToString(
-    <TopBar log={["first"]} waitingId="d1" details={<p>The rival holds 7 cards</p>}>
-      <p>Status</p>
-    </TopBar>,
-  );
-  it("is opened by a Details button in the top bar, just before the ticker, which stays last", () => {
+  const out = page(["first"], <p>A note</p>, <p>The rival holds 7 cards</p>);
+  it("is opened by a Details button in the menu, before the page's own items", () => {
     expect(out).toMatch(
-      /^<div class="game-top"><p>Status<\/p><button[^>]*class="game-details-button"[^>]*>Details<\/button><button[^>]*class="game-ticker"[^]*?<\/button><\/div>/,
+      /class="game-menu-body" hidden=""><button[^>]*class="game-details-button"[^>]*>Details<\/button><p>A note<\/p><\/div>/,
     );
   });
-  it("names the panel it opens, which starts closed: hidden, after the top bar, named Game details", () => {
+  it("names the panel it opens, which starts closed: hidden, after the menu, named Game details", () => {
     const button = detailsButtonOf(out);
     expect(button).toContain('type="button"');
     expect(button).toContain('aria-expanded="false"');
@@ -104,25 +113,20 @@ describe("the Details panel (L10, #490)", () => {
     expect(panel).toMatch(/<div class="game-drawer-head">[^]*?>Close<\/button><\/div>/);
     expect(panel).toContain("<p>The rival holds 7 cards</p>");
   });
-  it("is left out when the page gives no details", () => {
-    expect(detailsButtonOf(bar(["first"]))).toBe("");
-    expect(bar(["first"])).not.toContain("game-details");
+  it("is in the menu even when the page gives the menu nothing (#770)", () => {
+    expect(detailsButtonOf(page(["first"]))).not.toBe("");
   });
 });
 
 describe("the test walkers", () => {
-  it("step over its hooks, the ticker and Close, and still reach the page's own buttons in the bar", () => {
+  it("step over the hooks, the menu, the Log button and Close, and still reach the page's own buttons", () => {
     const pressed: string[] = [];
     const items = (
       <button type="button" onClick={() => pressed.push("back")}>
         Back
       </button>
     );
-    const buttons = buttonsOf(
-      <TopBar log={["first"]} waitingId={null}>
-        {items}
-      </TopBar>,
-    );
+    const buttons = buttonsOf(screen(["first"], items));
     expect(buttons.map((b) => b.text)).toEqual(["Back"]);
     buttons[0]?.click();
     expect(pressed).toEqual(["back"]);

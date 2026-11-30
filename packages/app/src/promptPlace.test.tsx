@@ -1,5 +1,6 @@
 // Where a prompt draws its choices (L6, #486): the choices that use a card in the hand go on that card when it is
-// lifted from the hand strip, and the decision's own region keeps the question and every other choice.
+// lifted from the hand strip, the question goes in the thin banner (#770), and the decision's own region keeps every
+// other choice.
 import { createElement } from "react";
 import type { AnswerValue, Decision, DecisionOptions } from "@terminal-dusk/engine";
 import { renderToString } from "react-dom/server";
@@ -53,13 +54,14 @@ describe("a play (playCardAs)", () => {
     });
     expect(drawn(d, { card: "b" }).texts).toEqual(["Card b: points"]);
   });
-  it("keeps the question in the decision's region with a hint to tap a card, and no card buttons", () => {
-    const banner = html(d, "banner");
-    expect(banner).toContain("LIO: play a card for its event or its points");
-    expect(banner).toContain(TAP_A_CARD);
-    expect(drawn(d, "banner").texts).toEqual([]);
+  it("puts the question in the thin banner with a hint to tap a card, and no card buttons anywhere else", () => {
+    const thin = html(d, "thin");
+    expect(thin).toContain("LIO: play a card for its event or its points");
+    expect(thin).toContain(TAP_A_CARD);
+    expect(drawn(d, "thin").texts).toEqual([]);
+    expect(html(d, "banner")).toBe("");
   });
-  it("names the lifted card's buttons by the question in the decision's region, so the words show once", () => {
+  it("names the lifted card's buttons by the question in the thin banner, so the words show once", () => {
     const card = html(d, { card: "a" });
     expect(card).toContain('aria-labelledby="decision-d1-question"');
     expect(card).not.toContain("play a card for its event");
@@ -89,7 +91,7 @@ describe("the other card decisions", () => {
     const d = decision("chooseCard", { from: "hand" });
     expect(drawn(d, { card: "b" })).toEqual({ texts: ["Card b"], sent: [{ kind: "chooseCard", card: "b" }] });
     expect(drawn(d, "banner").texts).toEqual([]);
-    expect(html(d, "banner")).toContain("LIO: pick an opening card");
+    expect(html(d, "thin")).toContain("LIO: pick an opening card");
   });
   it("discardCards from the hand: each set is on every card in it", () => {
     const d = decision("discardCards", { from: "hand", count: 2 });
@@ -131,12 +133,12 @@ describe("decisions that name countries (L7, #487): the countries are tapped on 
       ["Place influence", "Realign"],
     ],
     [decision("realign", { attempts: 2, targets: ["ukraine"] }), ["Stop realigning"]],
-  ])("%#: the banner keeps the question and the other choices, with a hint to tap a glowing country", (d, texts) => {
+  ])("%#: the thin banner asks with a hint to tap a glowing country; the region keeps the others", (d, texts) => {
     expect(drawn(d, "banner").texts).toEqual(texts);
-    const banner = html(d, "banner");
-    expect(banner).toContain(TAP_A_COUNTRY);
-    expect(banner).not.toContain(TAP_A_CARD);
-    expect(banner).not.toMatch(/(Place|Intervene|Realign) in /);
+    const thin = html(d, "thin");
+    expect(thin).toContain(TAP_A_COUNTRY);
+    expect(thin).not.toContain(TAP_A_CARD);
+    expect(thin + html(d, "banner")).not.toMatch(/(Place|Intervene|Realign) in /);
     expect(html(d, { card: "a" })).toBe("");
   });
   it("draws the country choices, by name, when no place is given and when read-only", () => {

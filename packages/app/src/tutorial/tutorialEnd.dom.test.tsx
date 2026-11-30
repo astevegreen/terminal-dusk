@@ -105,6 +105,7 @@ async function finishedGame(edition: TutorialEdition): Promise<TutorialSession> 
 
 const coachText = (): string => screen.querySelector(".tutorial-coach")?.textContent ?? "";
 const replayControls = () => screen.querySelector('nav[aria-label="Replay controls"]');
+const replayMenu = (): Element => screen.querySelector(".game-menu-body")!;
 
 /** The end view: the result, both end buttons and no replay. */
 function expectEndView(): void {
@@ -124,15 +125,17 @@ describe("after the tutorial's game ends", () => {
       await press("Watch replay");
       expect(replayControls()?.textContent).toMatch(/Step 1 of \d+/);
       // The replayed game screen has its own "Close" buttons, so these are looked for among the replay's controls.
-      for (const name of ["First", "Back", "Next", "Last", "Close"])
+      for (const name of ["First", "Back", "Next", "Last"])
         expect(buttons(name, replayControls()!), `replay control "${name}"`).toHaveLength(1);
+      // Close is in the strip's menu (#770).
+      expect(buttons("Close", replayMenu())).toHaveLength(1);
       expect(buttons("Watch replay")).toHaveLength(0);
       expect(buttons("New game")).toHaveLength(0);
       expect(screen.textContent).not.toContain(OFFER_TEXT);
       await press("Next", replayControls()!);
       expect(replayControls()?.textContent).toMatch(/Step 2 of \d+/);
 
-      await press("Close", replayControls()!);
+      await press("Close", replayMenu());
       expectEndView();
       expect(screen.textContent).toContain(OFFER_TEXT);
       // The same finished game, not a new one.

@@ -1,6 +1,6 @@
-// The decision banner and the glowing countries on the game screen (L7, #487): the question in a banner just above
-// the hand strip, with the choices that are not countries; the countries the decision lists glow on the map, by
-// name; nothing glows on a screen that cannot answer; and the sheet has no Play tab any more.
+// The decision's two places and the glowing countries on the game screen (L7, #487; #770): the question in the thin
+// banner under the status strip, the choices that are not countries just above the hand strip; the countries the
+// decision lists glow on the map, by name; nothing glows on a screen that cannot answer; and the sheet has no Play tab.
 import type { Decision } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { renderToString } from "react-dom/server";
@@ -31,6 +31,9 @@ const bannerOf = (out: string): string => {
   if (start < 0 || end < 0) throw new Error("no banner between the map and the bottom edge");
   return out.slice(start, end);
 };
+/** The thin banner's html, under the status strip. */
+const promptOf = (out: string): string =>
+  /<section aria-label="Prompt" data-testid="prompt"[^]*?<\/section>/.exec(out)?.[0] ?? "";
 const glowing = (out: string): string[] =>
   [...out.matchAll(/<li class="dm-marker" data-country="([^"]+)"[^>]*data-pick="glow"/g)].map((m) => m[1]!);
 
@@ -49,11 +52,11 @@ const menu: Decision = {
 };
 
 describe("the decision banner (L7, #487)", () => {
-  it("sits between the map and the bottom edge, with the question and a hint to tap a glowing country", () => {
-    const banner = bannerOf(html(asking(placing), { onAnswer: () => {} }));
-    expect(banner).toContain("LIO: place 1 influence (3 points left)");
-    expect(banner).toContain(TAP_A_COUNTRY);
-    expect(banner).not.toContain("<button");
+  it("asks in the thin banner with a hint to tap a glowing country, leaving the answers' region empty", () => {
+    const out = html(asking(placing), { onAnswer: () => {} });
+    expect(promptOf(out)).toContain("LIO: place 1 influence (3 points left)");
+    expect(promptOf(out)).toContain(TAP_A_COUNTRY);
+    expect(bannerOf(out)).toMatch(/^<section[^>]*><\/section>$/);
   });
   it("keeps the choices that are not countries as buttons: Stop realigning, another action", () => {
     expect(bannerOf(html(asking(realign), { onAnswer: () => {} }))).toMatch(/<button[^>]*>Stop realigning<\/button>/);
@@ -61,8 +64,8 @@ describe("the decision banner (L7, #487)", () => {
     expect(actions).toMatch(/<button[^>]*>Place influence<\/button>/);
     expect(actions).not.toContain("Intervene in");
   });
-  it("shows a refusal in the banner", () => {
-    expect(bannerOf(html(asking(placing), { onAnswer: () => {}, refusal: "too dear" }))).toContain("Refused: too dear");
+  it("shows a refusal in the thin banner", () => {
+    expect(promptOf(html(asking(placing), { onAnswer: () => {}, refusal: "too dear" }))).toContain("Refused: too dear");
   });
 });
 
@@ -78,13 +81,14 @@ describe("the glowing countries on the game screen (L7, #487)", () => {
     expect(out).toContain('data-choice="Place in Birchmark"');
     expect(out).not.toMatch(/(Place|Intervene|Realign) in [we]\d/);
   });
-  it("do not glow on a screen that cannot answer, which lists the choices by name in the banner instead", () => {
+  it("do not glow on a screen that cannot answer, which asks nothing and offers nothing (#770)", () => {
     const out = html(asking(placing));
     expect(glowing(out)).toEqual([]);
     expect(out).not.toContain("data-pick");
-    expect(bannerOf(out)).toContain("<li>Place in Cedaria</li>");
+    expect(promptOf(out)).not.toContain("place 1 influence");
+    expect(bannerOf(out)).not.toContain("Cedaria");
   });
-  it("are not a tab: the decision is the banner, and since L10 (#490) no sheet or tab is left at all", () => {
+  it("are not a tab: the decision has its own places, and since L10 (#490) no sheet or tab is left at all", () => {
     const out = html(asking(placing), { onAnswer: () => {} });
     expect(out).not.toContain('role="tab"');
     expect(out).not.toContain("game-sheet");

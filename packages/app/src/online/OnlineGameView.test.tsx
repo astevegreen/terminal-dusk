@@ -37,7 +37,9 @@ const view = (snapshot: OnlineGameSnapshot, game: OnlineGameActions | null, call
 );
 const page = (snapshot: OnlineGameSnapshot, game: OnlineGameActions | null = null): string =>
   renderToString(view(snapshot, game));
-const turnLine = (out: string): string | undefined => /<p role="status">([^<]*)<\/p>/.exec(out)?.[1];
+/** The turn line: a role=status line while loading, and in a game the first line after Back in the menu (#770). */
+const turnLine = (out: string): string | undefined =>
+  (/<p role="status">([^<]*)<\/p>/.exec(out) ?? />Back<\/button><p>([^<]*)<\/p>/.exec(out))?.[1];
 
 /** The GameScreen element the view returns, found without calling any component, or null. */
 function gameScreenIn(node: ReactNode): ReactElement<GameScreenProps> | null {
@@ -75,7 +77,7 @@ const withStatus = (s: OnlineGameSnapshot, status: unknown): OnlineGameSnapshot 
   return { ...s, turn: "over", frame: { ...frame, decision: null, view: { ...frame.view, public: pub } } as Frame };
 };
 
-describe("the turn line, in a role=status element", () => {
+describe("the turn line", () => {
   it("says Your move on your move", async () => {
     const r = await started();
     expect(r.game.getSnapshot().turn).toBe("mine");
@@ -105,8 +107,13 @@ describe("the turn line, in a role=status element", () => {
     const draw = withStatus(r.game.getSnapshot(), { kind: "over", winner: null, reason: "turnLimitReached" });
     expect(turnLine(page(draw))).toBe("Draw");
   });
-  it("says Loading the game before the first frame", () => {
-    expect(turnLine(page(LOADING_SNAPSHOT))).toBe("Loading the game");
+  it("says Loading the game before the first frame, in a role=status element", () => {
+    expect(page(LOADING_SNAPSHOT)).toContain('<p role="status">Loading the game</p>');
+  });
+  it("is in the strip's menu in a game, where the strip's own line is the one that announces changes", async () => {
+    const out = page((await started()).game.getSnapshot());
+    expect(out).toMatch(/class="game-menu-body"[^>]*>.*?>Back<\/button><p>Your move<\/p>/);
+    expect(out.match(/role="status"/g)).toHaveLength(1);
   });
 });
 
@@ -200,7 +207,7 @@ describe("the board", () => {
 
 describe("the deadline line", () => {
   const lineOf = (out: string): string | null => {
-    const m = /<p role="status">[^<]*<\/p><p>([^<]*)<\/p>/.exec(out);
+    const m = />Back<\/button><p>[^<]*<\/p><p>([^<]*)<\/p>/.exec(out);
     return m ? m[1]! : null;
   };
   it("says how long the waiting side has, with the extra deadline still to come", async () => {
@@ -293,7 +300,7 @@ describe("signed out (#536)", () => {
   const alert = (out: string): string | undefined => /<p role="alert">([^<]*)<\/p>/.exec(out)?.[1];
   const SIGNED_OUT = "You are signed out. Sign in again, then try again.";
 
-  it("shows the signed-out alert in the game's bar while polls are refused, and not once a read succeeds", async () => {
+  it("shows the signed-out alert in the thin banner while polls are refused, and not once a read succeeds", async () => {
     const r = await started();
     expect(alert(page(r.game.getSnapshot()))).toBeUndefined();
     r.fake.failNext(401);
@@ -302,6 +309,7 @@ describe("signed out (#536)", () => {
     await poll(r);
     const out = page(r.game.getSnapshot());
     expect(alert(out)).toBe(SIGNED_OUT);
+    expect(/<section[^>]*data-testid="prompt"[^]*?<\/section>/.exec(out)?.[0]).toContain(SIGNED_OUT);
     expect(turnLine(out)).toBe("Your move");
     await play(r);
     expect(alert(page(r.game.getSnapshot()))).toBeUndefined();

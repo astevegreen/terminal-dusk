@@ -1,5 +1,5 @@
-// The Details panel's era line (#674): on a phone the top bar squeezes the era out (#490), so the panel names it too,
-// with the same words and the same fallback as the status bar (#669).
+// The Details panel's era line (#674): a phone's status strip shows the era only in short (#770), so the panel names
+// it in full, with the same words and the same fallback as the strip's whole sentence for a screen reader (#669).
 import type { EraId } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { renderToString } from "react-dom/server";
@@ -35,8 +35,8 @@ const eraLines = (frame: Frame, era: EraId | null): { bar: string | undefined; d
   const status = /data-testid="status-bar"[^]*?<\/section>/.exec(out)?.[0] ?? "";
   const panel = /<div[^>]*class="game-drawer game-details"[^]*?(?=<section aria-label="Map")/.exec(out)?.[0] ?? "";
   return {
-    // The status bar's fourth item: viewer, turn, plays, then the era.
-    bar: [...status.matchAll(/<span>([^<]*)<\/span>/g)][3]?.[1],
+    // The whole sentences the status keeps for a screen reader: viewer, plays, then the era.
+    bar: [...status.matchAll(/<span class="sr-only">([^<]*)<\/span>/g)][2]?.[1],
     details: /data-testid="era"[^>]*><p>([^<]*)<\/p>/.exec(panel)?.[1],
   };
 };

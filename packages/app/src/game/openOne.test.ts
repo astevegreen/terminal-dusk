@@ -15,7 +15,7 @@ describe("one thing open at a time, by any means (#503)", () => {
     stopPanel();
     stopCard();
   });
-  it("leaves the kind that opened alone: switching between the two panels is the top bar's own business", () => {
+  it("leaves the kind that opened alone: switching between the two panels is the panels' own business", () => {
     const doc = new EventTarget();
     let closed = 0;
     const stop = onOtherOpen(doc, "panel", () => void closed++);
