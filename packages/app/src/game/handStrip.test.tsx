@@ -1,5 +1,6 @@
 // The hand strip (L6, #486): each card a chip with its points, name and side; a lifted card with its full text and
-// the waiting decision's choices for it; the rival's hand size and the deck and discard counts beside it.
+// the waiting decision's choices for it; the rival's hand size and the deck beside it, and the piles' buttons (#774;
+// their sheets in piles.dom.test.tsx).
 import type { AnswerValue, Decision } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { renderToString } from "react-dom/server";
@@ -72,7 +73,10 @@ describe("the lifted cards", () => {
   const rules = (card: string): string | undefined => (card === "t2" ? undefined : `Rules of ${card}.`);
   it("are all hidden until a chip is tapped, each named by its card", () => {
     const strip = stripOf(html(lio, { rules }));
-    const cards = [...strip.matchAll(/role="dialog" aria-label="([^"]+)"[^>]*hidden=""/g)].map((m) => m[1]);
+    // Only the cards' dialogs: the piles' sheets (#774) are dialogs too.
+    const cards = [...strip.matchAll(/role="dialog" aria-label="([^"]+)" class="game-lifted"[^>]*hidden=""/g)].map(
+      (m) => m[1],
+    );
     expect(cards.slice(0, 2)).toEqual(["Test card 1", "Test card 2"]);
     expect(cards).toHaveLength(lio.view.mine?.hand.length ?? 0);
   });
@@ -112,7 +116,9 @@ describe("the counts beside the strip", () => {
     const counts = /data-testid="strip-counts">(.*?)<\/p>/.exec(out)?.[1] ?? "";
     expect(counts).toContain(`>Rival ${lio.view.counts.hands.sae}</span>`);
     expect(counts).toContain(`>Deck ${lio.view.counts.deck}</span>`);
-    expect(counts).toContain(">Discard 2</span>");
+    // The discard pile's count is on its own button, which opens it (#774); its cards are drawn only in its sheet.
+    expect(stripOf(out)).toContain('aria-label="Discard pile, 2 cards"');
+    expect(stripOf(out)).toContain('<span class="strip-pile-count">2</span>');
     expect(stripOf(out)).not.toMatch(/Test card (8|9|10|11|12)\b/);
   });
   it("show both hand sizes for a spectator, and no card at all", () => {

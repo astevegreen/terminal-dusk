@@ -28,6 +28,8 @@ export const MAP_CHOICE = '[data-testid="map-area"] .dm-marker .dm-pick, [data-t
 /** The hand strip's chip the keyboard is on (L6, #486): where a card decision's choices start, as they are on the
  *  cards. */
 export const STRIP_CHIP = '[data-testid="hand"] .strip-chip[tabindex="0"]';
+/** The strip's first chip, for when the keyboard's place in the strip is on a pile's button (#774). */
+export const ANY_CHIP = '[data-testid="hand"] .strip-chip';
 
 /**
  * The effect: applies the rule, focuses the first choice inside `root` when it says so (the decision banner's first
@@ -46,7 +48,7 @@ export function applyDecisionFocus(
     const country = banner ? null : root?.querySelector(MAP_CHOICE);
     if (banner) banner.focus();
     else if (country) country.focus({ preventScroll: true });
-    else root?.querySelector(STRIP_CHIP)?.focus();
+    else (root?.querySelector(STRIP_CHIP) ?? root?.querySelector(ANY_CHIP))?.focus();
   }
   return decision?.id ?? null;
 }

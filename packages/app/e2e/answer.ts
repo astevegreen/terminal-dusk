@@ -11,8 +11,14 @@ import { mapForm, tapMiddle } from "./mapTaps.ts";
 export const decisionButtons = (page: Page): Locator => page.getByTestId("decision").getByRole("button");
 /** The glowing countries' buttons on the drawn map (L7, #487), one per country the decision lets you pick. */
 export const countryButtons = (page: Page): Locator => page.getByTestId("map-area").locator(".dm-marker .dm-pick");
-/** The hand strip's chips, one per card in the hand. */
-export const stripChips = (page: Page): Locator => page.getByTestId("hand").getByRole("toolbar").getByRole("button");
+/** The hand strip's chips, one per card in the hand (the strip's toolbar holds the piles' buttons after them). */
+export const stripChips = (page: Page): Locator => page.getByTestId("hand").getByRole("toolbar").locator(".strip-chip");
+/** The hand strip's Discard or Removed button (#774). */
+export const pileButton = (page: Page, pile: "discard" | "removed"): Locator =>
+  page.getByTestId("hand").locator(`.strip-pile[data-pile="${pile}"]`);
+/** A pile's sheet, shown or not. */
+export const pileSheet = (page: Page, pile: "discard" | "removed"): Locator =>
+  page.locator(`.game-pile-sheet[data-pile="${pile}"]`);
 /** The lifted card, when one is lifted. */
 export const liftedCard = (page: Page): Locator => page.locator(".game-lifted:visible");
 /** The waiting decision's question in the thin banner (#770): shown once a decision waits for this screen. */

@@ -1,11 +1,11 @@
 // The hand strip (L6, #486), run at both configured sizes (844x390 and 1280x800): the hand is a slim strip along the
-// bottom edge, each card a chip at least 44 px tall; a full hand fits (scrolling sideways if it must); tapping a
+// bottom edge, each card a chip at least 44 px tall; a full hand fits with nothing scrolled (#774); tapping a
 // card lifts it over the middle third of the screen with its text and its choices, which answer the decision; a tap
 // elsewhere or Escape drops it; and the keyboard moves along the strip. A screenshot of each size, with a card
 // lifted, is saved in the test's output folder and attached.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page, TestInfo } from "@playwright/test";
-import { answerOnce, decisionButtons, liftedCard, questionOf, stripChips, yourDecision } from "./answer.ts";
+import { answerOnce, decisionButtons, liftedCard, pileButton, questionOf, stripChips, yourDecision } from "./answer.ts";
 import { pageSize, startSixRegionGame } from "./start.ts";
 
 const box = (locator: Locator): Promise<DOMRect> => locator.evaluate((el) => el.getBoundingClientRect().toJSON());
@@ -24,19 +24,19 @@ test("the hand is a slim strip along the bottom: a full hand fits, each card at 
   const viewport = page.viewportSize()!;
   const strip = page.getByTestId("hand");
   const stripBox = await box(strip);
-  // Along the bottom edge; at most 56 px tall on a phone held sideways (Decision 6), slim on a large screen too.
+  // Along the bottom edge; 52 px tall on a phone held sideways (Decision 6 allows 56) and 104 on a large screen
+  // (docs/design/screen-layout.md, "Hand strip").
   expect(stripBox.bottom).toBeCloseTo(viewport.height, 0);
   expect(stripBox.left).toBeCloseTo(0, 0);
-  expect(stripBox.height).toBeLessThanOrEqual(viewport.height <= 400 ? 56 : 72);
+  expect(stripBox.height).toBeLessThanOrEqual(viewport.height <= 400 ? 52 : 104);
 
-  // A full first hand: every card has a chip at least 44 px tall inside the strip; one the strip has no room for is
-  // reached by scrolling the strip sideways, never the page.
+  // A full first hand: every card has a chip at least 44 px tall inside the strip, with nothing scrolled (#774;
+  // handPiles.e2e.ts checks the largest hand).
   const chips = stripChips(page);
   const count = await chips.count();
   expect(count).toBeGreaterThanOrEqual(7);
   for (let i = 0; i < count; i++) {
     const chip = chips.nth(i);
-    await chip.scrollIntoViewIfNeeded();
     const chipBox = await box(chip);
     expect(chipBox.height).toBeGreaterThanOrEqual(44);
     expect(chipBox.width).toBeGreaterThanOrEqual(44);
@@ -53,12 +53,14 @@ test("the hand is a slim strip along the bottom: a full hand fits, each card at 
   expect(size.width).toBeLessThanOrEqual(viewport.width);
   expect(size.height).toBeLessThanOrEqual(viewport.height);
 
-  // Beside the cards: the rival's hand size, the deck and the discard pile, as numbers only.
+  // Beside the cards: the rival's hand size and the deck, as numbers only, and each pile's button with its count.
   const counts = page.getByTestId("strip-counts");
   await expect(counts).toBeVisible();
   await expect(counts).toContainText(/Rival \d+/);
   await expect(counts).toContainText(/Deck \d+/);
-  await expect(counts).toContainText(/Discard \d+/);
+  for (const pile of ["discard", "removed"] as const) {
+    await expect(pileButton(page, pile).locator(".strip-pile-count")).toHaveText(/^\d+$/);
+  }
 });
 
 test("tapping a card lifts it over the middle third with its text; a tap elsewhere, Escape or a second tap drops it", async ({
@@ -171,7 +173,11 @@ test("keyboard: the arrow keys move along the strip, Enter lifts onto the card's
   await expect(chips.nth(1)).toBeFocused();
   await page.keyboard.press("ArrowLeft");
   await expect(chips.first()).toBeFocused();
+  // The piles' buttons come after the cards: End goes to the last of them (#774).
   await page.keyboard.press("End");
+  await expect(pileButton(page, "removed")).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
   await expect(chips.last()).toBeFocused();
   await page.keyboard.press("Home");
   await expect(chips.first()).toBeFocused();

@@ -1,16 +1,21 @@
-// The hand strip along the bottom edge (L6, #486; docs/design/screen-layout.md; Decision 6's bottom sheet in its
-// folded form). Each card is a chip; tapping one lifts it above the strip, over the middle third of the screen,
-// with its full text and the waiting decision's choices for it. The lifted card drops back on a tap elsewhere, on
-// Escape, on a second tap of its chip, or when it leaves the hand. Keyboard: the arrow keys (and Home and End) move
-// along the strip, Enter lifts, Escape drops. Which card is lifted is local UI state; GameScreen stays hook-free.
+// The hand strip along the bottom edge (L6, #486; #774; docs/design/screen-layout.md; Decision 6's bottom sheet in its
+// folded form). Each card is a chip, and all of them share the strip's width, so a whole hand shows with no sideways
+// scroll; after them come the Discard and Removed buttons, which open their piles' sheets (piles.tsx). Tapping a card,
+// in the hand or in a sheet, lifts it above the strip, over the middle third of the screen, with its full text and,
+// for a card in the hand, the waiting decision's choices for it. The lifted card drops back on a tap elsewhere, on
+// Escape, on a second tap of its chip, or when it leaves the hand or its pile. Keyboard: the arrow keys (and Home and
+// End) move along the cards and the two buttons, Enter lifts a card or opens a pile, Escape drops it. Which card is
+// lifted is local UI state; GameScreen stays hook-free.
 import { memo, useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 import type { CardId } from "@terminal-dusk/engine";
+import type { PileId } from "./drawerControl.ts";
 import { ChipFace, chipName } from "./handCards.tsx";
+import type { Pile, StripChip } from "./handCards.tsx";
 import { announceOpen, onOtherOpen } from "./openOne.ts";
-import type { StripChip } from "./handCards.tsx";
+import { PileButton, PileSheet } from "./piles.tsx";
 
-/** The chip the keyboard moves to from chip `index` of `count` on `key`, or null for a key the strip ignores. */
+/** The item the keyboard moves to from item `index` of `count` on `key`, or null for a key the strip ignores. */
 export function stripMove(key: string, index: number, count: number): number | null {
   if (count === 0) return null;
   if (key === "ArrowRight" || key === "ArrowDown") return Math.min(index + 1, count - 1);
@@ -20,53 +25,77 @@ export function stripMove(key: string, index: number, count: number): number | n
   return null;
 }
 
-/** The lifted card, if it is still in the hand: a card that has been played or discarded drops by itself. */
+/** The lifted card, if it is still among `chips`: a card that has been played or discarded drops by itself. */
 export function liftedIn(chips: readonly StripChip[], lifted: CardId | null): CardId | null {
   return lifted !== null && chips.some((chip) => chip.card === lifted) ? lifted : null;
 }
+
+/** A lifted card, and where it was tapped: in the hand, or in a pile's sheet. */
+type Lifted = { card: CardId; from: "hand" | PileId };
 
 /** Focuses the lifted card's first button, or the card itself when it offers none. */
 function focusInto(card: HTMLElement | null | undefined): void {
   (card?.querySelector<HTMLElement>("button") ?? card)?.focus();
 }
 
-function HandStripInner({
-  chips,
-  counts,
-  end,
-  children,
-}: Readonly<{ chips: readonly StripChip[]; counts: ReactNode; end?: ReactNode; children: readonly ReactNode[] }>) {
-  const [picked, setPicked] = useState<CardId | null>(null);
-  const [current, setCurrent] = useState(0);
-  const lifted = liftedIn(chips, picked);
+type HandStripProps = Readonly<{
+  chips: readonly StripChip[];
+  piles: readonly Pile[];
+  counts: ReactNode;
+  end?: ReactNode;
+  /** Draws a card tapped in a pile's sheet, lifted: it has no choices. */
+  pileCard: (chip: StripChip) => ReactNode;
+  children: readonly ReactNode[];
+}>;
+
+function HandStripInner({ chips, piles, counts, end, pileCard, children }: HandStripProps) {
+  const [picked, setPicked] = useState<Lifted | null>(null);
+  // The keyboard's place: a card's position in the hand, or a pile's button.
+  const [place, setPlace] = useState<number | PileId>(0);
+  const handCard = picked?.from === "hand" ? liftedIn(chips, picked.card) : null;
+  const fromPile = piles.find((pile) => pile.id === picked?.from);
+  const pileChip = fromPile?.chips.find((chip) => chip.card === picked?.card);
   const base = useId();
-  const chipRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  // The chips, then the piles' buttons: what the arrow keys move along.
+  const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const pileCardRef = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const focusOnLift = useRef(false);
-  const at = Math.min(current, Math.max(chips.length - 1, 0));
-  const liftedAt = chips.findIndex((chip) => chip.card === lifted);
+  const pileAt = (id: PileId): number => chips.length + piles.findIndex((pile) => pile.id === id);
+  const items = chips.length + piles.length;
+  // Cards leaving the hand keep the place on its last card; an empty hand puts it on the first pile.
+  const at = typeof place === "number" ? Math.min(place, Math.max(chips.length - 1, 0)) : pileAt(place);
+  const liftedAt = chips.findIndex((chip) => chip.card === handCard);
+  // What is lifted, if anything still is: the effects below start again when it changes.
+  let lifted: string | null = null;
+  if (liftedAt >= 0) lifted = `hand ${liftedAt}`;
+  else if (pileChip && fromPile) lifted = `${fromPile.id} ${pileChip.card}`;
+  const liftedElement = (): HTMLDivElement | null | undefined =>
+    liftedAt >= 0 ? cardRefs.current[liftedAt] : pileCardRef.current;
+  /** Where the keyboard goes back to when the lifted card drops: its chip, or its pile's button. */
+  const liftedFrom = liftedAt >= 0 || !fromPile ? liftedAt : pileAt(fromPile.id);
 
   // A lift moves the keyboard's place onto the card, so its buttons are the next thing Enter or Tab reaches.
   useEffect(() => {
-    if (!focusOnLift.current || liftedAt < 0) return;
+    if (!focusOnLift.current || lifted === null) return;
     focusOnLift.current = false;
-    focusInto(cardRefs.current[liftedAt]);
-  }, [liftedAt]);
+    focusInto(liftedElement());
+  }, [lifted]);
 
-  // While a card is lifted, Escape drops it (the keyboard's place goes back to its chip), and a tap anywhere but on
-  // the card or the strip's chips drops it too, as does a top-bar panel opening by any means, the keyboard too
-  // (openOne.ts, #503).
+  // While a card is lifted, Escape drops it (the keyboard's place goes back to where it was tapped), and a tap
+  // anywhere but on the card or the strip's own items drops it too, as does a panel or a sheet opening by any means,
+  // the keyboard too (openOne.ts, #503).
   useEffect(() => {
-    if (liftedAt < 0) return undefined;
+    if (lifted === null) return undefined;
     const onKey = (event: globalThis.KeyboardEvent): void => {
       if (event.key !== "Escape") return;
       setPicked(null);
-      chipRefs.current[liftedAt]?.focus();
+      itemRefs.current[liftedFrom]?.focus();
     };
     const onPointer = (event: PointerEvent): void => {
       const target = event.target as Node | null;
-      if (target && (cardRefs.current[liftedAt]?.contains(target) || strip.current?.contains(target))) return;
+      if (target && (liftedElement()?.contains(target) || strip.current?.contains(target))) return;
       setPicked(null);
     };
     document.addEventListener("keydown", onKey);
@@ -77,41 +106,58 @@ function HandStripInner({
       document.removeEventListener("pointerdown", onPointer);
       stopHearing();
     };
-  }, [liftedAt]);
+  }, [lifted, liftedFrom]);
+
+  // A card that has left the hand or its pile is forgotten, so it does not lift again if it comes back.
+  if (picked !== null && lifted === null) setPicked(null);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
-    const next = stripMove(event.key, at, chips.length);
+    const next = stripMove(event.key, at, items);
     if (next === null) return;
     event.preventDefault();
-    setCurrent(next);
-    chipRefs.current[next]?.focus();
+    itemRefs.current[next]?.focus();
+    setPlace(next < chips.length ? next : (piles[next - chips.length]?.id ?? 0));
   };
 
   return (
     <section aria-label="Your hand" data-testid="hand" className="game-strip">
-      <div ref={strip} role="toolbar" aria-label="Your cards" className="strip-cards" onKeyDown={onKeyDown}>
-        {chips.map((chip, i) => (
-          <button
-            key={chip.card}
-            ref={(el) => {
-              chipRefs.current[i] = el;
+      <div ref={strip} role="toolbar" aria-label="Your cards" className="strip-items" onKeyDown={onKeyDown}>
+        <div className="strip-cards">
+          {chips.map((chip, i) => (
+            <button
+              key={chip.card}
+              ref={(el) => {
+                itemRefs.current[i] = el;
+              }}
+              type="button"
+              className="strip-chip"
+              data-side={chip.side}
+              aria-label={chipName(chip)}
+              aria-expanded={chip.card === handCard}
+              aria-controls={`${base}-card-${i}`}
+              tabIndex={i === at ? 0 : -1}
+              onFocus={() => setPlace(i)}
+              onClick={() => {
+                setPlace(i);
+                focusOnLift.current = chip.card !== handCard;
+                if (chip.card !== handCard) announceOpen(document, "card");
+                setPicked(chip.card === handCard ? null : { card: chip.card, from: "hand" });
+              }}
+            >
+              <ChipFace chip={chip} />
+            </button>
+          ))}
+        </div>
+        {piles.map((pile, i) => (
+          <PileButton
+            key={pile.id}
+            pile={pile}
+            tabbable={at === chips.length + i}
+            onFocus={() => setPlace(pile.id)}
+            hold={(el) => {
+              itemRefs.current[chips.length + i] = el;
             }}
-            type="button"
-            className="strip-chip"
-            data-side={chip.side}
-            aria-label={chipName(chip)}
-            aria-expanded={chip.card === lifted}
-            aria-controls={`${base}-card-${i}`}
-            tabIndex={i === at ? 0 : -1}
-            onClick={() => {
-              setCurrent(i);
-              focusOnLift.current = chip.card !== lifted;
-              if (chip.card !== lifted) announceOpen(document, "card");
-              setPicked(chip.card === lifted ? null : chip.card);
-            }}
-          >
-            <ChipFace chip={chip} />
-          </button>
+          />
         ))}
       </div>
       {counts}
@@ -128,19 +174,41 @@ function HandStripInner({
           className="game-lifted"
           data-side={chip.side}
           tabIndex={-1}
-          hidden={chip.card !== lifted}
+          hidden={chip.card !== handCard}
         >
           {children[i]}
         </div>
       ))}
+      {piles.map((pile) => (
+        <PileSheet
+          key={pile.id}
+          pile={pile}
+          onPick={(card) => {
+            focusOnLift.current = true;
+            setPicked({ card, from: pile.id });
+          }}
+        />
+      ))}
+      {pileChip && (
+        <div
+          ref={pileCardRef}
+          role="dialog"
+          aria-label={pileChip.name}
+          className="game-lifted"
+          data-side={pileChip.side}
+          tabIndex={-1}
+        >
+          {pileCard(pileChip)}
+        </div>
+      )}
     </section>
   );
 }
 
 /**
  * Takes one lifted card per chip as children, in the chips' order; `end` is drawn last on the strip, after the
- * counts, and is no part of the cards the arrow keys move along. Wrapped in `memo`, like GamePanels: the test
- * walkers that call function components directly (testMode/promptTree.ts, online/test/screenTree.ts) step over its
- * hooks and walk on into the lifted cards, reaching the choices on them.
+ * counts, and is no part of what the arrow keys move along. Wrapped in `memo`, like GamePanels: the test walkers that
+ * call function components directly (testMode/promptTree.ts, online/test/screenTree.ts) step over its hooks and walk
+ * on into the lifted cards, reaching the choices on them.
  */
 export const HandStrip = memo(HandStripInner);
