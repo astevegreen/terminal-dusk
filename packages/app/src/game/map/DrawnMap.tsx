@@ -7,7 +7,9 @@
 // battlegrounds and the region standings by way of the host, as the app's boundary allows). No hooks: ZoomableMap
 // holds the refs and the zoom, so tests can render and walk it without a browser. When a decision asks for a country (L7, #487), the
 // countries it lists glow and the rest dim (mapPicks.ts). Each marker holds its plaque and its badge, and the
-// wrapper's `data-form` shows one (#772); a tapped country's details box sits after the markers.
+// wrapper's `data-form` shows one (#772); a tapped country's details box sits after the markers. The home box of each
+// side to move pulses in its colour, a steady state while the side has a pending decision (#771; turnCues.ts); the
+// countries next to it never do.
 import { SIDES } from "@terminal-dusk/engine";
 import type { CountryId, PublicState, RegionId } from "@terminal-dusk/engine";
 import { closedRegions } from "@terminal-dusk/host/first-deck";
@@ -22,6 +24,7 @@ import { Leaders, TONES, Tints, WorldPicture } from "./artLayer.tsx";
 import type { Beat } from "./pulse.ts";
 import { RegionButtons } from "./RegionLabel.tsx";
 import { pickState } from "./mapPicks.ts";
+import { sidesToMove } from "../turnCues.ts";
 import type { MapPicks } from "./mapPicks.ts";
 
 export type DrawnMapProps = {
@@ -30,6 +33,8 @@ export type DrawnMapProps = {
   touched: ReadonlySet<CountryId>;
   /** The pulse's beat for the touched countries (pulse.ts); 0 when not given. */
   beat?: Beat | undefined;
+  /** False: no home box pulses (a replay, #771). Left out, the side to move's does. */
+  homePulse?: boolean | undefined;
   onRegion: (region: RegionId) => void;
   /** The countries the waiting decision lets you pick; left out, none glows. */
   picks?: MapPicks | undefined;
@@ -96,6 +101,7 @@ export function DrawnMap({
   layout,
   touched,
   beat = 0,
+  homePulse = true,
   onRegion,
   picks,
   markers,
@@ -105,6 +111,7 @@ export function DrawnMap({
 }: Readonly<DrawnMapProps>) {
   const { map } = pub;
   if (map === undefined) return null;
+  const toMove = homePulse ? sidesToMove(pub) : [];
   return (
     <div className="dm-view" ref={viewportRef}>
       <div
@@ -118,7 +125,13 @@ export function DrawnMap({
         <RegionButtons pub={pub} layout={layout} onRegion={onRegion} />
         <ul className="dm-homes" aria-label="Home boxes">
           {SIDES.map((side) => (
-            <li key={side} className="dm-home" data-home={side} style={placeOf(layout.homes[side])}>
+            <li
+              key={side}
+              className="dm-home"
+              data-home={side}
+              data-to-move={toMove.includes(side) ? "true" : undefined}
+              style={placeOf(layout.homes[side])}
+            >
               {`${SIDE_NAME[side]} home`}
             </li>
           ))}
