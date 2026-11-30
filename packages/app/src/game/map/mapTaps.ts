@@ -1,0 +1,52 @@
+// What a tap on a country does (#772), as pure steps ZoomableMap follows, so every rule is unit-tested.
+// Outside a decision, a badge on the whole map zooms into its region, and any other plaque or badge opens the
+// country's details. While a decision asks for a country, a glowing plaque picks it; a glowing badge on the whole
+// map first zooms into its region (docs/design/screen-layout.md, A turn, step 5), where a tap picks it; a dimmed
+// country opens its details and picks nothing. A click from the keyboard or a screen reader picks a glowing country
+// at once and opens any other's details: zooming helps only a finger.
+import type { CountryId } from "@terminal-dusk/engine";
+import type { View } from "./fitTransform.ts";
+import type { Point, Size } from "./layout.ts";
+import type { MarkerForm } from "./markerForm.ts";
+import { TAP, nearestTarget, onScreen } from "./markerForm.ts";
+import type { PickState } from "./Marker.tsx";
+
+export type TapAction = "pick" | "zoom" | "details";
+
+export type TapContext = {
+  /** The country's state in the waiting decision: null when none asks for a country. */
+  pick: PickState;
+  /** The form the countries have since the view last settled. */
+  form: MarkerForm;
+  /** Whether the map shows the whole map. */
+  whole: boolean;
+  /** A click from the keyboard or a screen reader. */
+  keyboard: boolean;
+};
+
+/** What a tap on a country does. */
+export function tapAction({ pick, form, whole, keyboard }: TapContext): TapAction {
+  const zooms = !keyboard && form === "badge" && whole;
+  if (pick === "glow") return zooms ? "zoom" : "pick";
+  if (pick === "dim") return "details";
+  return zooms ? "zoom" : "details";
+}
+
+/** A marker's tap target on screen: its drawn size, at least 44 px each way (a badge is a 44 px square). */
+export const targetOf = (form: MarkerForm, plaque: Size): Size =>
+  form === "badge" ? { w: TAP, h: TAP } : { w: Math.max(TAP, plaque.w), h: Math.max(TAP, plaque.h) };
+
+/**
+ * The country a pointer's tap at `at` (screen px in the map area) goes to: where two targets overlap, the one whose
+ * centre is nearer. `tapped` (the button the browser chose) when the tap is in no target, as at an edge's rounding.
+ */
+export function tappedCountry(
+  tapped: CountryId,
+  at: Point,
+  view: View,
+  countries: Readonly<Record<CountryId, Point>>,
+  target: Size,
+): CountryId {
+  const centres = new Map(Object.entries(countries).map(([id, p]) => [id, onScreen(view, p)]));
+  return nearestTarget(centres, at, target) ?? tapped;
+}

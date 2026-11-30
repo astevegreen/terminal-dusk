@@ -3,13 +3,14 @@
 // before the drawn map. No hooks: ZoomableMap holds the mode, the List's zoom and the drawn map's refs, and passes
 // them in, so tests render and walk this without a browser.
 import type { CountryId, PublicState, RegionId } from "@terminal-dusk/engine";
-import type { Ref } from "react";
+import type { ReactNode, Ref } from "react";
 import { MapView, shownZoom } from "../MapView.tsx";
 import type { OnZoom, Zoom } from "../MapView.tsx";
 import { DrawnMap } from "./DrawnMap.tsx";
 import type { MapLayout } from "./layout.ts";
 import { layoutFor } from "./layoutFor.ts";
 import type { MapPicks } from "./mapPicks.ts";
+import type { MarkerHandlers } from "./Marker.tsx";
 import type { Beat } from "./pulse.ts";
 
 export type MapMode = "map" | "list";
@@ -37,6 +38,10 @@ export type PanelProps = {
   layout?: MapLayout | undefined;
   /** The countries the waiting decision lets you pick (L7, #487), in both views; left out, none. */
   picks?: MapPicks | undefined;
+  /** What a click on a country of the drawn map does (#772). */
+  markers?: MarkerHandlers | undefined;
+  /** A tapped country's details box, drawn on the map. */
+  details?: ReactNode;
   viewportRef?: Ref<HTMLDivElement> | undefined;
   wrapperRef?: Ref<HTMLDivElement> | undefined;
 };
@@ -69,6 +74,8 @@ export function MapPanel({
   on,
   layout,
   picks,
+  markers,
+  details,
   viewportRef,
   wrapperRef,
 }: Readonly<PanelProps>) {
@@ -86,6 +93,8 @@ export function MapPanel({
           beat={beat}
           onRegion={on.region}
           picks={picks}
+          markers={markers}
+          details={details}
           viewportRef={viewportRef}
           wrapperRef={wrapperRef}
         />

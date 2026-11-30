@@ -44,17 +44,21 @@ export function markerForm(centres: readonly Point[], plaque: Size, screen: Size
 }
 
 /**
- * The badge a tap at `at` goes to: of the badges whose square tap target (`target` px wide around its centre) holds
- * the tap, the one whose centre is nearest; the first in order on a tie. Undefined when the tap is on none.
+ * The marker a tap at `at` goes to: of the markers whose tap target (`target`, centred on the marker; a 44 px square
+ * for a badge) holds the tap, the one whose centre is nearest; the first in order on a tie. Undefined when the tap is
+ * on none.
  */
-export function nearestTarget<K>(badges: ReadonlyMap<K, Point>, at: Point, target = TAP): K | undefined {
-  const half = target / 2;
+export function nearestTarget<K>(
+  centres: ReadonlyMap<K, Point>,
+  at: Point,
+  target: Size = { w: TAP, h: TAP },
+): K | undefined {
   let best: K | undefined;
   let bestDistance = Infinity;
-  for (const [key, centre] of badges) {
+  for (const [key, centre] of centres) {
     const dx = Math.abs(at.x - centre.x);
     const dy = Math.abs(at.y - centre.y);
-    if (dx > half || dy > half) continue;
+    if (dx > target.w / 2 || dy > target.h / 2) continue;
     const distance = Math.hypot(dx, dy);
     if (distance < bestDistance) {
       best = key;

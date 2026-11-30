@@ -50,10 +50,10 @@ const touchedIn = (html: string): string[] =>
 describe("the six-region map drawn", () => {
   const { html, tree } = drawn(sixPub);
 
-  it("draws one marker per country, 42, each at its place in the layout", () => {
+  it("draws one marker per country, 42, each centred on its place in the layout (#772: CSS centres it)", () => {
     expect(markersOf(html).size).toBe(42);
     const p = SIX_REGION_LAYOUT.countries.cuba!;
-    expect(markerOf(html, "cuba")).toContain(`left:${p.x - 46}px;top:${p.y - 24}px`);
+    expect(markerOf(html, "cuba")).toContain(`left:${p.x}px;top:${p.y}px`);
   });
 
   it("shades one area per region and puts a button named after the region over each, which zooms to it", () => {
@@ -91,7 +91,8 @@ describe("the six-region map drawn", () => {
     const iran = sixMap.countries.find((c) => c.id === "iran")!;
     expect(markerOf(html, "iran")).toContain(`class="dm-stab"`);
     expect(markerOf(html, "iran")).toMatch(new RegExp(`class="dm-stab"[^>]*>${iran.stability}<`));
-    expect(markerOf(html, "iran")).toContain(`Iran: LIO 1, SAE 1, stability ${iran.stability}`);
+    const region = sixMap.regions.find((r) => r.id === iran.region)!.name;
+    expect(markerOf(html, "iran")).toContain(`Iran: ${region}, LIO 1, SAE 1, stability ${iran.stability}`);
     // A country with no influence entry counts 0 for both sides.
     expect(markerOf(html, "japan")).toMatch(/class="dm-lio"[^>]*>0<.*class="dm-sae"[^>]*>0</);
   });

@@ -6,16 +6,18 @@
 // top. It reads only the frame's public part, through the engine's pure helpers (the closed regions, the
 // battlegrounds and the region standings by way of the host, as the app's boundary allows). No hooks: ZoomableMap holds the refs and the
 // zoom, so tests can render and walk it without a browser. When a decision asks for a country (L7, #487), the
-// countries it lists glow and the rest dim (mapPicks.ts).
-import { SIDES, controller } from "@terminal-dusk/engine";
+// countries it lists glow and the rest dim (mapPicks.ts). Each marker holds its plaque and its badge, and the
+// wrapper's `data-form` shows one (#772); a tapped country's details box sits after the markers.
+import { SIDES } from "@terminal-dusk/engine";
 import type { CountryId, PublicState, RegionId } from "@terminal-dusk/engine";
-import { closedRegions, isBattleground } from "@terminal-dusk/host/first-deck";
-import type { Ref } from "react";
+import { closedRegions } from "@terminal-dusk/host/first-deck";
+import type { ReactNode, Ref } from "react";
 import { SIDE_NAME } from "../../displayText.ts";
-import { influenceOf } from "../MapView.tsx";
-import { neighbourPairs, shortName } from "./layout.ts";
+import { countryFacts } from "./countryFacts.ts";
+import { neighbourPairs } from "./layout.ts";
 import type { MapLayout, Point } from "./layout.ts";
 import { Marker, placeOf } from "./Marker.tsx";
+import type { MarkerHandlers } from "./Marker.tsx";
 import { Leaders, TONES, Tints, WorldPicture } from "./artLayer.tsx";
 import type { Beat } from "./pulse.ts";
 import { RegionChips } from "./RegionChips.tsx";
@@ -31,6 +33,10 @@ export type DrawnMapProps = {
   onRegion: (region: RegionId) => void;
   /** The countries the waiting decision lets you pick; left out, none glows. */
   picks?: MapPicks | undefined;
+  /** What a click on a country does (ZoomableMap); left out, the markers have no buttons. */
+  markers?: MarkerHandlers | undefined;
+  /** A tapped country's details box (CountryDetails), drawn over the markers. */
+  details?: ReactNode;
   viewportRef?: Ref<HTMLDivElement> | undefined;
   wrapperRef?: Ref<HTMLDivElement> | undefined;
 };
@@ -113,6 +119,8 @@ export function DrawnMap({
   beat = 0,
   onRegion,
   picks,
+  markers,
+  details,
   viewportRef,
   wrapperRef,
 }: Readonly<DrawnMapProps>) {
@@ -138,31 +146,19 @@ export function DrawnMap({
           ))}
         </ul>
         <ul className="dm-markers" aria-label="Countries">
-          {map.countries.map((c) => {
-            const at = layout.countries[c.id]!;
-            const { lio, sae } = influenceOf(pub.influence, c);
-            return (
-              <Marker
-                key={c.id}
-                id={c.id}
-                name={c.name}
-                short={layout.short[c.id] ?? shortName(c.name)}
-                x={at.x}
-                y={at.y}
-                lio={lio}
-                sae={sae}
-                stability={c.stability}
-                control={controller(pub, c.id) ?? "none"}
-                battleground={isBattleground(pub, c.id)}
-                touched={touched.has(c.id)}
-                pulse={touched.has(c.id) ? beat : undefined}
-                pick={pickState(picks, c.id)}
-                choice={picks?.choices.get(c.id)?.text}
-                on={picks?.on}
-              />
-            );
-          })}
+          {map.countries.map((c) => (
+            <Marker
+              key={c.id}
+              {...countryFacts(pub, layout, c)}
+              touched={touched.has(c.id)}
+              pulse={touched.has(c.id) ? beat : undefined}
+              pick={pickState(picks, c.id)}
+              choice={picks?.choices.get(c.id)?.text}
+              on={markers}
+            />
+          ))}
         </ul>
+        {details}
       </div>
     </div>
   );

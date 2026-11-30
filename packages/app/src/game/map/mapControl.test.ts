@@ -1,11 +1,11 @@
 // The drawn map's wiring to the browser (L2, #465), driven here with stand-in elements: the wheel zooms around the
 // cursor without scrolling the page, a drag past 6 px moves the map and is not a tap, two fingers pinch, a region
 // fits the screen, "Whole map" resets, and the view is written only as the wrapper's CSS transform.
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { MAX_ZOOM, fitTransform, transformCss } from "./fitTransform.ts";
 import type { View } from "./fitTransform.ts";
-import { controlMap } from "./mapControl.ts";
-import type { SavedView } from "./mapControl.ts";
+import { WHEEL_SETTLE_MS, controlMap } from "./mapControl.ts";
+import type { MapFrame, SavedView } from "./mapControl.ts";
 
 type Listener = (event: FakeEvent) => void;
 type FakeEvent = Record<string, unknown> & { prevented: boolean; stopped: boolean };
@@ -13,7 +13,14 @@ type FakeEvent = Record<string, unknown> & { prevented: boolean; stopped: boolea
 /** Just enough of an element for mapControl: listeners, a size, a place on the page, pointer capture, a style. */
 class FakeElement {
   readonly listeners: { type: string; fn: Listener; options: unknown }[] = [];
-  readonly style = { transform: "" };
+  readonly vars = new Map<string, string>();
+  readonly style = {
+    transform: "",
+    setProperty: (name: string, value: string) => {
+      this.vars.set(name, value);
+    },
+  };
+  readonly dataset: Record<string, string> = {};
   readonly captured = new Set<number>();
   clientWidth: number;
   clientHeight: number;
@@ -63,10 +70,16 @@ function viewOf(transform: string): View {
   return { x: Number(m[1]), y: Number(m[2]), scale: Number(m[3]) };
 }
 
-function setUp(saved: SavedView = { current: null }, size?: [number, number]) {
+function setUp(saved: SavedView = { current: null }, size?: [number, number], frame?: MapFrame) {
   const viewport = new FakeElement(...(size ?? []));
   const wrapper = new FakeElement();
-  const control = controlMap(viewport as unknown as HTMLElement, wrapper as unknown as HTMLElement, content, saved);
+  const control = controlMap(
+    viewport as unknown as HTMLElement,
+    wrapper as unknown as HTMLElement,
+    content,
+    saved,
+    frame,
+  );
   /** A pointer event at a point inside the viewport (the page is offset by 10, 20). */
   const pointer = (type: string, id: number, x: number, y: number, extra: Record<string, unknown> = {}) =>
     viewport.fire(type, { pointerId: id, clientX: x + 10, clientY: y + 20, pointerType: "touch", button: 0, ...extra });
@@ -287,5 +300,101 @@ describe("dispose", () => {
     expect(viewport.listeners.length).toBeGreaterThan(0);
     control.dispose();
     expect(viewport.listeners).toEqual([]);
+  });
+});
+
+describe("plaques or badges, only when the view settles (#772)", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+  // Two countries 100 layout units apart: plaques (60 px wide) fit once they are drawn 60 px apart, at scale 0.6.
+  const frame: MapFrame = {
+    extent: { x: 100, y: 100, w: 400, h: 200 },
+    countries: [
+      { x: 400, y: 250 },
+      { x: 500, y: 250 },
+    ],
+  };
+  const setUpFramed = (saved: SavedView = { current: null }) => setUp(saved, undefined, frame);
+
+  it("writes the zoom as --dm-scale with every move, so markers keep their screen size", () => {
+    const { wrapper, viewport, control } = setUpFramed();
+    expect(wrapper.vars.get("--dm-scale")).toBe(String(control.scale()));
+    viewport.fire("wheel", { deltaY: -100, deltaMode: 0, clientX: 110, clientY: 120 });
+    expect(wrapper.vars.get("--dm-scale")).toBe(String(control.scale()));
+  });
+
+  it("Whole map frames the countries and home boxes with room for a plaque, not the whole drawing", () => {
+    const { control, view } = setUpFramed();
+    control.whole();
+    // (500 - 2 * (30 + 8)) / 400 across, (400 - 2 * (22 + 8)) / 200 down: the smaller wins, centred on the extent.
+    expect(view().scale).toBeCloseTo(1.06);
+    expect(300 * view().scale + view().x).toBeCloseTo(250);
+    expect(200 * view().scale + view().y).toBeCloseTo(200);
+    expect(control.isWhole()).toBe(true);
+    expect(control.form()).toBe("plaque");
+  });
+
+  it("a drag keeps the form it had until the last finger comes up, then switches it", () => {
+    // Zoomed out so the two plaques overlap: badges.
+    const { wrapper, pointer, control } = setUpFramed({ current: { scale: 0.5, x: 0, y: 0 } });
+    expect(wrapper.dataset["form"]).toBe("badge");
+    // Pinch out: the plaques now fit on screen, but the form waits for the gesture to end.
+    pointer("pointerdown", 1, 200, 200);
+    pointer("pointerdown", 2, 220, 200);
+    pointer("pointermove", 2, 260, 200);
+    expect(control.scale()).toBeGreaterThan(0.6);
+    expect(wrapper.dataset["form"]).toBe("badge");
+    pointer("pointerup", 2, 260, 200);
+    expect(wrapper.dataset["form"]).toBe("badge");
+    pointer("pointerup", 1, 200, 200);
+    expect(wrapper.dataset["form"]).toBe("plaque");
+    expect(control.form()).toBe("plaque");
+  });
+
+  it("a tap that never dragged settles nothing", () => {
+    const { wrapper, pointer } = setUpFramed({ current: { scale: 0.5, x: 0, y: 0 } });
+    wrapper.dataset["form"] = "marked";
+    pointer("pointerdown", 1, 100, 100);
+    pointer("pointerup", 1, 100, 100);
+    expect(wrapper.dataset["form"]).toBe("marked");
+  });
+
+  it("the wheel switches the form only after it pauses", () => {
+    vi.useFakeTimers();
+    const { wrapper, viewport } = setUpFramed({ current: { scale: 0.5, x: 0, y: 0 } });
+    for (let i = 0; i < 3; i++) viewport.fire("wheel", { deltaY: -200, deltaMode: 0, clientX: 210, clientY: 220 });
+    expect(wrapper.dataset["form"]).toBe("badge");
+    vi.advanceTimersByTime(WHEEL_SETTLE_MS - 1);
+    expect(wrapper.dataset["form"]).toBe("badge");
+    vi.advanceTimersByTime(1);
+    expect(wrapper.dataset["form"]).toBe("plaque");
+  });
+
+  it("a region fit, a resize and a reveal each settle the form", () => {
+    const { wrapper, control, viewport } = setUpFramed();
+    control.fit({ x: 0, y: 0, w: 1000, h: 560 });
+    expect(wrapper.dataset["form"]).toBe("badge");
+    // Zoomed out past Whole map still counts as the whole map.
+    expect(control.isWhole()).toBe(true);
+    control.fit({ x: 400, y: 200, w: 120, h: 100 });
+    expect(wrapper.dataset["form"]).toBe("plaque");
+    expect(control.isWhole()).toBe(false);
+    wrapper.dataset["form"] = "marked";
+    viewport.clientWidth = 600;
+    control.resize();
+    expect(wrapper.dataset["form"]).toBe("plaque");
+    wrapper.dataset["form"] = "marked";
+    control.reveal({ x: 0, y: 0, w: 10, h: 10 });
+    expect(wrapper.dataset["form"]).toBe("plaque");
+  });
+
+  it("dispose stops a pending wheel settle", () => {
+    vi.useFakeTimers();
+    const { wrapper, viewport, control } = setUpFramed({ current: { scale: 0.5, x: 0, y: 0 } });
+    viewport.fire("wheel", { deltaY: -400, deltaMode: 0, clientX: 210, clientY: 220 });
+    control.dispose();
+    vi.advanceTimersByTime(WHEEL_SETTLE_MS);
+    expect(wrapper.dataset["form"]).toBe("badge");
   });
 });

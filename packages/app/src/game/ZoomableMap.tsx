@@ -1,35 +1,40 @@
 // The Map area's one hook holder (docs/architecture.md, Decision 6). It keeps the Map/List mode and the List's zoom
 // as local UI state, and, on the drawn map (L2, #465), the view in a ref: mapControl.ts moves the wrapper by a CSS
 // transform written straight to its style on wheel, drag, pinch, a region's tap and "Whole map", outside React's
-// renders. Both zooms stay across frames, so the rival's moves keep the same place on screen with the new numbers;
-// a List zoom the new frame's map lacks draws the whole list (shownZoom).
-// Picking a country (L7, #487): a tap on a glowing country answers only once its marker is drawn at least 44 px
-// tall (PICK_SCALE); before that, the tap zooms in on it. A click from the keyboard or a screen reader always answers.
+// renders, and switches plaques and badges when the view settles (#772). Both zooms stay across frames, so the
+// rival's moves keep the same place on screen with the new numbers; a List zoom the new frame's map lacks draws the
+// whole list (shownZoom).
+// A tap on a country (#772) follows mapTaps.ts: it picks a glowing country, zooms into the region of a badge on the
+// whole map, or opens the country's details box, the one piece of state here that changes on a tap. Where two tap
+// targets overlap, the nearer centre wins. A click from the keyboard or a screen reader picks at once.
 import type { AnswerValue, CountryId, GameEvent, PublicState } from "@terminal-dusk/engine";
-import { memo, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { picksByCountry } from "../countryChoices.ts";
 import { touchedCountries } from "../eventPresentation.ts";
 import type { Choice } from "../promptChoices.tsx";
 import type { Zoom } from "./MapView.tsx";
+import { CountryDetails, detailsPlace } from "./map/CountryDetails.tsx";
+import type { DetailsPlace } from "./map/CountryDetails.tsx";
+import { countryFacts } from "./map/countryFacts.ts";
 import type { View } from "./map/fitTransform.ts";
-import { PICK_SCALE, markerBox } from "./map/layout.ts";
-import type { MapLayout } from "./map/layout.ts";
+import { markerExtent } from "./map/layout.ts";
+import type { MapLayout, Rect } from "./map/layout.ts";
 import { layoutFor } from "./map/layoutFor.ts";
 import { controlMap } from "./map/mapControl.ts";
 import type { MapControl } from "./map/mapControl.ts";
-import { tappable, type MapPicks } from "./map/mapPicks.ts";
+import { pickState, tappable, type MapPicks } from "./map/mapPicks.ts";
 import { MapPanel } from "./map/MapPanel.tsx";
 import type { MapMode } from "./map/MapPanel.tsx";
-import type { PickHandlers } from "./map/Marker.tsx";
+import { tapAction, tappedCountry, targetOf } from "./map/mapTaps.ts";
+import type { MarkerHandlers, TapHow } from "./map/Marker.tsx";
 import { nextPulse } from "./map/pulse.ts";
 import type { Pulse } from "./map/pulse.ts";
 import "./map/mapTheme.css";
 import "./map/drawnMap.css";
+import "./map/markers.css";
 
 const NO_EVENTS: readonly GameEvent[] = [];
 const NO_CHOICES: readonly Choice[] = [];
-/** A hair under PICK_SCALE still counts, so a zoom that lands on it after rounding picks. */
-const PICK_SLACK = 1e-6;
 
 type ZoomableMapProps = {
   pub: PublicState;
@@ -43,12 +48,22 @@ type ZoomableMapProps = {
   onAnswer?: ((value: AnswerValue) => void) | undefined;
 };
 
-/** Where the country is on the drawing, and its region's rectangle, for zooming in on it. */
-function placeOf(layout: MapLayout | undefined, pub: PublicState, country: CountryId) {
+/** The open details box: which country, and which way it opens. */
+type Open = { country: CountryId; place: DetailsPlace };
+
+/** The region's rectangle of `country`, to zoom into. */
+function regionOf(layout: MapLayout | undefined, pub: PublicState, country: CountryId): Rect | undefined {
   const region = pub.map?.countries.find((c) => c.id === country)?.region;
-  const rect = region === undefined ? undefined : layout?.regions[region];
+  return region === undefined ? undefined : layout?.regions[region];
+}
+
+/** A rectangle the size of a plaque on screen, in layout units at `scale`, centred on the country (to reveal it). */
+function plaqueRect(layout: MapLayout | undefined, ctl: MapControl | null, country: CountryId): Rect | undefined {
   const at = layout?.countries[country];
-  return rect === undefined || at === undefined ? undefined : { rect, at };
+  const scale = ctl?.scale() ?? 0;
+  if (at === undefined || ctl === null || scale <= 0) return undefined;
+  const { w, h } = ctl.plaque();
+  return { x: at.x - w / scale / 2, y: at.y - h / scale / 2, w: w / scale, h: h / scale };
 }
 
 function ZoomableMapInner({
@@ -60,6 +75,7 @@ function ZoomableMapInner({
 }: Readonly<ZoomableMapProps>) {
   const [mode, setMode] = useState<MapMode>(startMode);
   const [zoom, setZoom] = useState<Zoom>(null);
+  const [open, setOpen] = useState<Open | null>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const wrapper = useRef<HTMLDivElement>(null);
   const saved = useRef<View | null>(null);
@@ -72,50 +88,102 @@ function ZoomableMapInner({
   const next = nextPulse(pulse, events);
   if (next !== pulse) setPulse(next);
   const byCountry = useMemo(() => picksByCountry(choices), [choices]);
-  // The latest of what the handlers read, so the handlers stay the same object and the markers' memo holds.
-  const latest = useRef({ byCountry, onAnswer, layout, pub });
-  latest.current = { byCountry, onAnswer, layout, pub };
-  const on = useMemo<PickHandlers>(
-    () => ({
-      pick: (country, keyboard) => {
-        const now = latest.current;
-        const choice = tappable(now.byCountry, country);
-        if (choice === undefined || now.onAnswer === undefined) return;
-        const ctl = control.current;
-        const big = ctl === null || ctl.scale() >= PICK_SCALE - PICK_SLACK;
-        const place = placeOf(now.layout, now.pub, country);
-        // Too small to tap: zoom in on it instead, unless there is no more zoom to give.
-        if (!keyboard && !big && ctl !== null && place !== undefined && ctl.focus(place.rect, place.at, PICK_SCALE))
-          return;
-        now.onAnswer(choice.value);
-      },
-      reveal: (country) => {
-        const at = latest.current.layout?.countries[country];
-        if (at !== undefined) control.current?.reveal(markerBox(at));
-      },
-    }),
-    [],
-  );
   const picks = useMemo<MapPicks | undefined>(
     () =>
       onAnswer === undefined || byCountry.size === 0
         ? undefined
-        : { choices: byCountry, on, answer: (choice) => onAnswer(choice.value) },
-    [byCountry, on, onAnswer],
+        : { choices: byCountry, answer: (choice) => onAnswer(choice.value) },
+    [byCountry, onAnswer],
   );
+  // The latest of what the handlers read, so the handlers stay the same object and the markers' memo holds.
+  const latest = useRef({ picks, onAnswer, layout, pub });
+  latest.current = { picks, onAnswer, layout, pub };
+
+  /** Opens the details box of `country`, on the side of it where it fits. */
+  const openDetails = useCallback((country: CountryId) => {
+    const ctl = control.current;
+    const view = ctl?.view();
+    const at = latest.current.layout?.countries[country];
+    const area = viewport.current;
+    if (ctl === null || !view || at === undefined || area === null) return;
+    const screen = { w: area.clientWidth, h: area.clientHeight };
+    setOpen({ country, place: detailsPlace(at, view, ctl.plaque(), screen) });
+  }, []);
+
+  const markers = useMemo<MarkerHandlers>(
+    () => ({
+      tap: (tapped, how: TapHow) => {
+        const now = latest.current;
+        const ctl = control.current;
+        const view = ctl?.view();
+        const area = viewport.current?.getBoundingClientRect();
+        // A pointer's tap goes to the nearer centre where two targets overlap.
+        const country =
+          how.keyboard || ctl === null || !view || area === undefined || now.layout === undefined
+            ? tapped
+            : tappedCountry(
+                tapped,
+                { x: how.at.x - area.left, y: how.at.y - area.top },
+                view,
+                now.layout.countries,
+                targetOf(ctl.form(), ctl.plaque()),
+              );
+        const action = tapAction({
+          pick: pickState(now.picks, country),
+          form: ctl?.form() ?? "plaque",
+          whole: ctl?.isWhole() ?? true,
+          keyboard: how.keyboard,
+        });
+        const choice = now.picks === undefined ? undefined : tappable(now.picks.choices, country);
+        if (action === "pick" && choice !== undefined && now.onAnswer !== undefined) {
+          setOpen(null);
+          now.onAnswer(choice.value);
+        } else if (action === "zoom") {
+          const rect = regionOf(now.layout, now.pub, country);
+          if (rect !== undefined) ctl?.fit(rect);
+        } else openDetails(country);
+      },
+      reveal: (country) => {
+        const rect = plaqueRect(latest.current.layout, control.current, country);
+        if (rect !== undefined) control.current?.reveal(rect);
+      },
+    }),
+    [openDetails],
+  );
+
+  /** Closes the details box and puts focus back on its country. */
+  const shown = useRef<CountryId | null>(null);
+  shown.current = open?.country ?? null;
+  const closeDetails = useCallback(() => {
+    const was = shown.current;
+    setOpen(null);
+    if (was !== null)
+      viewport.current
+        ?.querySelector<HTMLElement>(`.dm-marker[data-country="${was}"] button`)
+        ?.focus({ preventScroll: true });
+  }, []);
+
   const w = layout?.size.w ?? 0;
   const h = layout?.size.h ?? 0;
 
   // Re-run only when the drawing's size changes or the drawn map is shown, so new frames keep the view.
   useLayoutEffect(() => {
-    if (mode !== "map" || viewport.current === null || wrapper.current === null || w === 0) return;
-    const made = controlMap(viewport.current, wrapper.current, { w, h }, saved);
+    if (mode !== "map" || viewport.current === null || wrapper.current === null || layout === undefined) return;
+    const frame = { extent: markerExtent(layout), countries: Object.values(layout.countries) };
+    const made = controlMap(viewport.current, wrapper.current, { w, h }, saved, frame);
     control.current = made;
     return () => {
       made.dispose();
       control.current = null;
     };
+    // The layout is the same object for a map of the same size (layoutFor), so the size stands for it.
   }, [mode, w, h]);
+
+  const country = open === null ? undefined : pub.map?.countries.find((c) => c.id === open.country);
+  const details =
+    open === null || country === undefined || layout === undefined ? undefined : (
+      <CountryDetails facts={countryFacts(pub, layout, country)} place={open.place} onClose={closeDetails} />
+    );
 
   return (
     <MapPanel
@@ -126,6 +194,8 @@ function ZoomableMapInner({
       zoom={zoom}
       layout={layout}
       picks={picks}
+      markers={markers}
+      details={details}
       viewportRef={viewport}
       wrapperRef={wrapper}
       on={{

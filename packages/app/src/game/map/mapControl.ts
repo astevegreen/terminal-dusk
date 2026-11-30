@@ -1,11 +1,16 @@
 // The drawn map's wiring to the browser (L2, #465; docs/architecture.md, Decision 6): wheel, pointer and resize
 // events on the map area move one wrapper by a CSS transform written straight to its style, never through a
 // React render. The maths is in fitTransform.ts and gestures.ts; this file only listens and writes.
+// Plaques or badges (#772): every move also writes the zoom as `--dm-scale`, which keeps the markers at their screen
+// size, and once the view settles (start, Whole map, a region, a focus, a reveal, a resize, the end of a drag or
+// pinch, or a pause after the wheel) it asks markerForm.ts and writes the answer as the wrapper's `data-form`. During
+// a pan or zoom the form stays as it was, and React never renders. Decision (architect) on #772.
 import {
   MAX_ZOOM,
   clampView,
   fitTransform,
   focusTransform,
+  frameExtent,
   minScale,
   revealView,
   transformCss,
@@ -14,14 +19,24 @@ import {
 import type { Bounds, View } from "./fitTransform.ts";
 import { NO_GESTURE, pointerDown, pointerMove, pointerUp, wheelFactor } from "./gestures.ts";
 import type { Point, Rect, Size } from "./layout.ts";
+import { PLAQUE, framePad, markerForm, onScreen } from "./markerForm.ts";
+import type { MarkerForm } from "./markerForm.ts";
 
 /** The view, kept by ZoomableMap in a ref, so it lasts while the map is redrawn or the List is shown. */
 export type SavedView = { current: View | null };
 
+/** What the map frames and checks (#772): the countries' and home boxes' extent, and every country's centre. */
+export type MapFrame = { extent: Rect; countries: readonly Point[] };
+
+/** How long after the last wheel event the view counts as settled, in ms. */
+export const WHEEL_SETTLE_MS = 150;
+/** A hair over the Whole map's zoom still counts as the whole map, after rounding. */
+const WHOLE_SLACK = 1e-6;
+
 export type MapControl = {
   /** Shows `rect` (a region) as large as fits, centred. */
   fit: (rect: Rect) => void;
-  /** Shows the whole map. */
+  /** Shows the whole map: every country and home box as large as fits, with room for its plaque (#772). */
   whole: () => void;
   /**
    * Zooms in on `country` in `region` until a marker is drawn at least `pickScale` times its size (L7, #487): the
@@ -33,6 +48,14 @@ export type MapControl = {
   reveal: (rect: Rect) => void;
   /** How large the map is drawn now: 1 is the layout's own size; 0 before the map area has a size. */
   scale: () => number;
+  /** The view now, or null before the map area has a size. */
+  view: () => View | null;
+  /** How the countries are drawn since the view last settled (#772). */
+  form: () => MarkerForm;
+  /** Whether the map shows the whole map, or less zoomed in than it (a pinch out past it). */
+  isWhole: () => boolean;
+  /** A plaque's size on screen now, in CSS px, from the stylesheet (it is larger on a large screen). */
+  plaque: () => Size;
   /** Fits the view to the map area's new size: still the whole map if it was, otherwise within the clamps. */
   resize: () => void;
   dispose: () => void;
@@ -42,19 +65,64 @@ const sameView = (a: View, b: View): boolean => a.scale === b.scale && a.x === b
 const NOT_PASSIVE: AddEventListenerOptions = { passive: false };
 const CAPTURE: AddEventListenerOptions = { capture: true };
 
-/** Starts listening on `viewport` (the map area) and moving `wrapper` (the drawing of size `content`) inside it. */
-export function controlMap(viewport: HTMLElement, wrapper: HTMLElement, content: Size, saved: SavedView): MapControl {
+/** A CSS length variable of `element` in px, or undefined where there is no stylesheet (a test). */
+function cssPx(element: HTMLElement, name: string): number | undefined {
+  try {
+    const value = Number.parseFloat(getComputedStyle(element).getPropertyValue(name));
+    return Number.isFinite(value) && value > 0 ? value : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Starts listening on `viewport` (the map area) and moving `wrapper` (the drawing of size `content`) inside it.
+ * `frame` is what "Whole map" shows and whose countries decide plaques or badges; left out, the whole drawing and no
+ * countries (always plaques).
+ */
+export function controlMap(
+  viewport: HTMLElement,
+  wrapper: HTMLElement,
+  content: Size,
+  saved: SavedView,
+  frame?: MapFrame,
+): MapControl {
   let gesture = NO_GESTURE;
   let shownOn: Size = { w: 0, h: 0 };
+  let form: MarkerForm = "plaque";
+  let wheelTimer: ReturnType<typeof setTimeout> | undefined;
 
   const screen = (): Size => ({ w: viewport.clientWidth, h: viewport.clientHeight });
   const bounds = (): Bounds => ({ content, viewport: screen() });
-  const wholeOn = (size: Size): View => fitTransform({ x: 0, y: 0, ...content }, size);
+  const plaque = (): Size => ({
+    w: cssPx(wrapper, "--map-plaque-w") ?? PLAQUE.w,
+    h: cssPx(wrapper, "--map-plaque-h") ?? PLAQUE.h,
+  });
+  const wholeOn = (size: Size): View =>
+    frame === undefined
+      ? fitTransform({ x: 0, y: 0, ...content }, size)
+      : clampView(frameExtent(frame.extent, size, framePad(plaque())), { content, viewport: size });
   const hasSize = (size: Size): boolean => size.w > 0 && size.h > 0;
   const show = (view: View): void => {
     saved.current = view;
     shownOn = screen();
     wrapper.style.transform = transformCss(view);
+    wrapper.style.setProperty("--dm-scale", String(view.scale));
+  };
+  /** The view has settled: plaques where they fit, badges otherwise. */
+  const settle = (): void => {
+    const view = saved.current;
+    if (view === null) return;
+    form = markerForm(
+      (frame?.countries ?? []).map((p) => onScreen(view, p)),
+      plaque(),
+      screen(),
+    );
+    wrapper.dataset["form"] = form;
+  };
+  const showSettled = (view: View): void => {
+    show(view);
+    settle();
   };
   const at = (event: { clientX: number; clientY: number }): Point => {
     const box = viewport.getBoundingClientRect();
@@ -75,13 +143,15 @@ export function controlMap(viewport: HTMLElement, wrapper: HTMLElement, content:
     if (!hasSize(now)) return;
     const was = saved.current;
     const wasWhole = was === null || !hasSize(shownOn) || sameView(was, wholeOn(shownOn));
-    show(wasWhole ? wholeOn(now) : clampView(was, bounds()));
+    showSettled(wasWhole ? wholeOn(now) : clampView(was, bounds()));
   };
 
   const onWheel = (event: WheelEvent): void => {
     event.preventDefault();
     if (saved.current === null) return;
     show(zoomAt(saved.current, wheelFactor(event.deltaY, event.deltaMode, event.ctrlKey), at(event), bounds()));
+    clearTimeout(wheelTimer);
+    wheelTimer = setTimeout(settle, WHEEL_SETTLE_MS);
   };
   const onDown = (event: PointerEvent): void => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
@@ -97,7 +167,10 @@ export function controlMap(viewport: HTMLElement, wrapper: HTMLElement, content:
     if (!sameView(next.view, saved.current)) show(next.view);
   };
   const onUp = (event: PointerEvent): void => {
+    const was = gesture;
     gesture = pointerUp(gesture, event.pointerId);
+    // The last finger of a drag or pinch came up: the view has settled.
+    if (gesture.dragging && was.pointers.length > 0 && gesture.pointers.length === 0) settle();
   };
   /** The click that ends a drag or pinch is not a tap. A keyboard's click (detail 0) always goes through. */
   const onClick = (event: MouseEvent): void => {
@@ -121,29 +194,37 @@ export function controlMap(viewport: HTMLElement, wrapper: HTMLElement, content:
   observer?.observe(viewport);
 
   const start = screen();
-  if (hasSize(start)) show(saved.current === null ? wholeOn(start) : clampView(saved.current, bounds()));
+  if (hasSize(start)) showSettled(saved.current === null ? wholeOn(start) : clampView(saved.current, bounds()));
 
   return {
     fit: (rect) => {
-      if (hasSize(screen())) show(clampView(fitTransform(rect, screen()), bounds()));
+      if (hasSize(screen())) showSettled(clampView(fitTransform(rect, screen()), bounds()));
     },
     whole: () => {
-      if (hasSize(screen())) show(wholeOn(screen()));
+      if (hasSize(screen())) showSettled(wholeOn(screen()));
     },
     focus: (region, country, pickScale) => {
       if (!hasSize(screen())) return false;
       const largest = minScale(bounds()) * MAX_ZOOM;
       const next = clampView(focusTransform(region, country, screen(), pickScale, largest), bounds());
       if (saved.current !== null && sameView(next, saved.current)) return false;
-      show(next);
+      showSettled(next);
       return true;
     },
     reveal: (rect) => {
-      if (saved.current !== null && hasSize(screen())) show(revealView(saved.current, rect, bounds()));
+      if (saved.current !== null && hasSize(screen())) showSettled(revealView(saved.current, rect, bounds()));
     },
     scale: () => saved.current?.scale ?? 0,
+    view: () => saved.current,
+    form: () => form,
+    isWhole: () => {
+      const now = screen();
+      return saved.current === null || !hasSize(now) || saved.current.scale <= wholeOn(now).scale + WHOLE_SLACK;
+    },
+    plaque,
     resize,
     dispose: () => {
+      clearTimeout(wheelTimer);
       for (const [type, fn, options] of listeners) viewport.removeEventListener(type, fn as EventListener, options);
       observer?.disconnect();
     },
