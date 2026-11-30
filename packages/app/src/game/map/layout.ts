@@ -125,6 +125,16 @@ export function covers(layout: MapLayout, map: GameMap): boolean {
   );
 }
 
+/** The smallest rectangle around every country's centre and both home boxes: what "Whole map" frames (#772). */
+export function markerExtent(layout: MapLayout): Rect {
+  const homes = Object.values(layout.homes).map(markerBox);
+  const xs = [...Object.values(layout.countries).map((p) => p.x), ...homes.flatMap((b) => [b.x, b.x + b.w])];
+  const ys = [...Object.values(layout.countries).map((p) => p.y), ...homes.flatMap((b) => [b.y, b.y + b.h])];
+  const x = Math.min(...xs);
+  const y = Math.min(...ys);
+  return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
+}
+
 /** Whether point `p` lies inside or on the edge of `rect`. */
 export const holds = (rect: Rect, p: Point): boolean =>
   p.x >= rect.x && p.x <= rect.x + rect.w && p.y >= rect.y && p.y <= rect.y + rect.h;
