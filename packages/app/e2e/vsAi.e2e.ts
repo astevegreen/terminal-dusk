@@ -4,6 +4,8 @@ import { openOwnerGame } from "./start.ts";
 
 const SIX_REGION_MAP_NOTE =
   "First deck on the six-region map (placeholder stabilities, battlegrounds and starting influence)";
+const FREE_MAP_NOTE =
+  "The free game: The Thaw (Era 1, 1991–2001) only, 3 turns, on the six-region map (placeholder stabilities, battlegrounds and starting influence)";
 
 test("play against the AI: pick LIO and tap through a whole game against the worker AI", async ({ page }) => {
   test.setTimeout(180_000);
@@ -109,9 +111,8 @@ test("the free Era 1 game starts from the home screen and plays its 3 turns to t
   test.setTimeout(180_000);
   await page.goto("/");
   await page.getByRole("button", { name: "Play the free game: The Thaw (Era 1)" }).click();
-  await expect(
-    page.getByText("The free game: The Thaw (Era 1, 1991–2001) only, 3 turns", { exact: true }),
-  ).toBeVisible();
+  // The free game is played on the six-region map, as its note says (#767).
+  await expect(page.getByText(FREE_MAP_NOTE, { exact: true })).toBeVisible();
   await page.getByRole("radio", { name: "Easy" }).check();
   await page.getByRole("button", { name: "Play as LIO" }).click();
   await expect(page.getByTestId("decision")).toBeVisible();
