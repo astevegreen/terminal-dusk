@@ -6,9 +6,10 @@ import type { Point, Rect, Size } from "./layout.ts";
 export type View = { scale: number; x: number; y: number };
 /**
  * The drawing's size and the screen area it is shown in; with a `header`, a view zoomed in further than `past` keeps
- * the drawing below the top `room` px, which the region header covers (#773).
+ * the drawing below the top `room` px, which the region header covers (#773), and may lift it `foot` px further up
+ * than the screen's bottom, which the card in play's folded tab covers (#775).
  */
-export type Bounds = { content: Size; viewport: Size; header?: { room: number; past: number } };
+export type Bounds = { content: Size; viewport: Size; header?: { room: number; past: number; foot?: number } };
 
 /** How far past "the whole map fits" the map may zoom in. */
 export const MAX_ZOOM = 4;
@@ -79,18 +80,23 @@ function clampMove(move: number, drawn: number, screen: number): number {
 const topAt = (scale: number, bounds: Bounds): number =>
   bounds.header !== undefined && scale > bounds.header.past ? bounds.header.room : 0;
 
+/** How much of the screen's bottom the card in play's folded tab covers at `scale` (#775): none on the whole map. */
+const footAt = (scale: number, bounds: Bounds): number =>
+  bounds.header !== undefined && scale > bounds.header.past ? (bounds.header.foot ?? 0) : 0;
+
 /**
  * The view kept between the whole map fitting and MAX_ZOOM times that, and never dragged off the screen, or, zoomed
- * in under a header, off the screen below it.
+ * in under a header, off the screen below it; zoomed in over the folded tab, it may be dragged up clear of the tab.
  */
 export function clampView(view: View, bounds: Bounds): View {
   const low = minScale(bounds);
   const scale = clamp(view.scale, low, low * MAX_ZOOM);
   const top = topAt(scale, bounds);
+  const foot = footAt(scale, bounds);
   return {
     scale,
     x: clampMove(view.x, bounds.content.w * scale, bounds.viewport.w),
-    y: clampMove(view.y - top, bounds.content.h * scale, bounds.viewport.h - top) + top,
+    y: clampMove(view.y - top, bounds.content.h * scale, bounds.viewport.h - top - foot) + top,
   };
 }
 
@@ -136,15 +142,16 @@ function bringInside(low: number, high: number, screen: number, margin: number):
 
 /**
  * The view moved, never zoomed, just enough to show `rect` (a marker, in layout units) with `margin` screen px
- * around it and below any header (#773), within the clamps: where the keyboard's focus goes, the map follows (L7,
- * #487).
+ * around it, below any header (#773) and above any folded tab (#775), within the clamps: where the keyboard's focus
+ * goes, the map follows (L7, #487).
  */
 export function revealView(view: View, rect: Rect, bounds: Bounds, margin = 8): View {
   const covered = topAt(view.scale, bounds);
+  const foot = footAt(view.scale, bounds);
   const left = rect.x * view.scale + view.x;
   const top = rect.y * view.scale + view.y - covered;
   const dx = bringInside(left, left + rect.w * view.scale, bounds.viewport.w, margin);
-  const dy = bringInside(top, top + rect.h * view.scale, bounds.viewport.h - covered, margin);
+  const dy = bringInside(top, top + rect.h * view.scale, bounds.viewport.h - covered - foot, margin);
   return dx === 0 && dy === 0 ? view : panBy(view, dx, dy, bounds);
 }
 

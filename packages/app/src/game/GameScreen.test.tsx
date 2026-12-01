@@ -67,7 +67,7 @@ describe("GameScreen for a side", () => {
     const withRules = html(lio, { rules });
     expectAll(withRules, [
       '<span class="hand-card-name">Test card 1</span><span class="lifted-side">LIO card</span></p><p class="hand-card-rules">Rules of t1.</p>',
-      '<span class="hand-card-name">Test card 2</span><span class="lifted-side">LIO card</span></p></div>',
+      '<span class="hand-card-name">Test card 2</span><span class="lifted-side">LIO card</span></p><div class="card-close-row">',
       '<span class="hand-card-name">Test card 3</span><span class="lifted-side">LIO card</span></p><p class="hand-card-rules">Rules of t3.</p>',
     ]);
   });

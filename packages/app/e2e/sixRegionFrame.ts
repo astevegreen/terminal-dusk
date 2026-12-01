@@ -1,5 +1,5 @@
 // The six-region game's first frame for LIO, from a local match with a fixed seed (not a test file: only *.e2e.ts
-// files are tests). The strip and turn test pages (strip/strip.tsx, turn/turn.tsx) draw the real screen from it.
+// files are tests). The test pages draw the real screen from it: vsAiPage.tsx (strip/, cards/) and turn/turn.tsx.
 import type { Frame } from "@terminal-dusk/host";
 import { firstDeckRuleset, sixRegionMapConfig } from "@terminal-dusk/host/first-deck";
 import { createLocalMatch } from "../src/transport/localMatch.ts";

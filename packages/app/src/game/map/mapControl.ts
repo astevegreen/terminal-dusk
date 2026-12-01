@@ -35,13 +35,15 @@ export type SavedView = { current: View | null };
 /**
  * What the map frames and checks (#772): the countries' and home boxes' extent, every country's centre, and the
  * regions' rectangles, whose buttons hide when the smallest is drawn under 44 px. For the region header (#773): how
- * much of the map area's top it covers when zoomed in, and who hears which region the view settled on.
+ * much of the map area's top it covers when zoomed in, and who hears which region the view settled on. For the card
+ * in play's folded tab (#775): how much of its bottom the tab covers, which zoomed views keep clear of.
  */
 export type MapFrame = {
   extent: Rect;
   countries: readonly Point[];
   regions?: readonly (Rect & { id?: string })[];
   headerRoom?: () => number;
+  footRoom?: () => number;
   onRegion?: (region: string) => void;
 };
 
@@ -123,8 +125,9 @@ export function controlMap(
   let settledView: View | null = null;
   let settledWhole = false;
   let wheelTimer: ReturnType<typeof setTimeout> | undefined;
-  /** The header's room and the zoom past which it shows, measured as the view is zoomed or resized, not on a drag. */
-  let header = { room: 0, past: 0 };
+  /** The header's room, the zoom past which it shows and the folded tab's room at the foot (#775), measured as the
+   *  view is zoomed or resized, not on a drag. */
+  let header = { room: 0, past: 0, foot: 0 };
   /** The region the view was last zoomed to, until the player moves it; and the region it last settled on. */
   let aim: string | undefined;
   let named: string | undefined;
@@ -148,7 +151,12 @@ export function controlMap(
   };
   const measure = (): void => {
     const now = screen();
-    if (hasSize(now)) header = { room: frame?.headerRoom?.() ?? 0, past: wholeOn(now).scale + WHOLE_SLACK };
+    if (!hasSize(now)) return;
+    header = {
+      room: frame?.headerRoom?.() ?? 0,
+      past: wholeOn(now).scale + WHOLE_SLACK,
+      foot: frame?.footRoom?.() ?? 0,
+    };
   };
   const top = (): number => (saved.current !== null && saved.current.scale > header.past ? header.room : 0);
   const isWhole = (): boolean => {
@@ -275,8 +283,8 @@ export function controlMap(
     measure();
     return true;
   };
-  /** The map area below the header, where a zoom fits what it shows. */
-  const open = (): Size => ({ w: screen().w, h: screen().h - header.room });
+  /** The map area below the header, and above the folded tab unless `foot` is false, where a zoom fits what it shows. */
+  const open = (foot = true): Size => ({ w: screen().w, h: screen().h - header.room - (foot ? header.foot : 0) });
   const largest = (): number => minScale(bounds()) * MAX_ZOOM;
 
   return {
@@ -284,7 +292,8 @@ export function controlMap(
       if (!ready()) return;
       aim = region;
       const least = wholeOn(screen()).scale * PAST_WHOLE;
-      const next = regionView(extent, screen(), header.room, framePad(plaque()), least, largest());
+      const size = { w: screen().w, h: screen().h - header.foot };
+      const next = regionView(extent, size, header.room, framePad(plaque()), least, largest());
       showSettled(clampView(next, bounds()));
     },
     whole: () => {
@@ -294,8 +303,11 @@ export function controlMap(
     },
     frame: (extent, region) => {
       if (!ready()) return false;
-      const framed = below(frameExtent(extent, open(), framePad(plaque()), largest()), header.room);
-      const next = clampView(framed, bounds());
+      const framedIn = (size: Size): View =>
+        clampView(below(frameExtent(extent, size, framePad(plaque()), largest()), header.room), bounds());
+      // Above the folded tab when that still zooms in; otherwise as large as the room under the header allows.
+      let next = framedIn(open());
+      if (next.scale <= header.past) next = framedIn(open(false));
       if (next.scale <= header.past) return false;
       aim = region;
       showSettled(next);
