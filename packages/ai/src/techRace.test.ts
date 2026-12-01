@@ -13,11 +13,9 @@ import { drawVariants } from "./techRace.ts";
 import { newFirstDeckMapGame, newSixRegionMapGame } from "./test/mapGames.ts";
 import { playEasy } from "./test/playEasy.ts";
 import type { TestState } from "./test/testGames.ts";
+import { WHOLE_GAMES_MS } from "./test/shared.ts";
 import { EASY_WEIGHTS } from "./weights/easy.ts";
 import { MEDIUM_WEIGHTS } from "./weights/medium.ts";
-
-// Whole games and deep searches take seconds here, and far longer on a loaded PC: past Vitest's 5-second default.
-const WHOLE_GAMES_MS = 60_000;
 
 const isAttempt = (value: AnswerValue | null): boolean => value?.kind === "chooseAction" && value.action === "techRace";
 

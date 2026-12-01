@@ -8,10 +8,8 @@ import { seededRandom } from "./random.ts";
 import { MARKER_LABELS, markerRuleset, newMarkerGame } from "./test/markerGames.ts";
 import { playEasy } from "./test/playEasy.ts";
 import type { TestState } from "./test/testGames.ts";
+import { WHOLE_GAMES_MS } from "./test/shared.ts";
 import { EASY_WEIGHTS } from "./weights/easy.ts";
-
-// Whole games and deep searches take seconds here, and far longer on a loaded PC: past Vitest's 5-second default.
-const WHOLE_GAMES_MS = 60_000;
 
 const GAMES = 50;
 

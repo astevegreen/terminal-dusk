@@ -8,10 +8,8 @@ import { seededRandom } from "./random.ts";
 import { escalationRuleset, newMapGame, newPointsMapGame, pointsRuleset } from "./test/mapGames.ts";
 import { playEasy } from "./test/playEasy.ts";
 import type { TestState } from "./test/testGames.ts";
+import { WHOLE_GAMES_MS, once } from "./test/shared.ts";
 import { EASY_WEIGHTS } from "./weights/easy.ts";
-
-// Whole games and deep searches take seconds here, and far longer on a loaded PC: past Vitest's 5-second default.
-const WHOLE_GAMES_MS = 60_000;
 
 const MAP_GAMES = 50;
 const POINTS_GAMES = 20;
@@ -67,14 +65,11 @@ function playAll(rules: typeof pointsRuleset, start: (seed: number) => TestState
   return into;
 }
 
-let mapCache: Played | null = null;
 /** The 50 seeded A11a map games, played once and shared by the tests below. */
-const mapGames = (): Played => (mapCache ??= playAll(escalationRuleset, (seed) => newMapGame(seed), MAP_GAMES));
+const mapGames = once((): Played => playAll(escalationRuleset, (seed) => newMapGame(seed), MAP_GAMES));
 
-let pointsCache: Played | null = null;
 /** The 20 seeded event-points map games, played once. */
-const pointsGames = (): Played =>
-  (pointsCache ??= playAll(pointsRuleset, (seed) => newPointsMapGame(seed), POINTS_GAMES));
+const pointsGames = once((): Played => playAll(pointsRuleset, (seed) => newPointsMapGame(seed), POINTS_GAMES));
 
 describe("Easy answers the action menu's intervene (A11c)", () => {
   it(

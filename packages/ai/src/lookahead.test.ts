@@ -13,12 +13,10 @@ import { mediumAnswer } from "./medium.ts";
 import { seededRandom } from "./random.ts";
 import { newFirstDeckMapGame } from "./test/mapGames.ts";
 import type { TestState } from "./test/testGames.ts";
+import { WHOLE_GAMES_MS } from "./test/shared.ts";
 import type { HardWeights } from "./types.ts";
 import { HARD_WEIGHTS } from "./weights/hard.ts";
 import { MEDIUM_WEIGHTS } from "./weights/medium.ts";
-
-// Whole games and deep searches take seconds here, and far longer on a loaded PC: past Vitest's 5-second default.
-const WHOLE_GAMES_MS = 60_000;
 
 const rules = FIRST_DECK_RULESET;
 /** A search small enough for a unit test that still looks two card plays a side ahead. */

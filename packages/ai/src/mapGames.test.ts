@@ -7,10 +7,8 @@ import { seededRandom } from "./random.ts";
 import { escalationRuleset, newMapGame } from "./test/mapGames.ts";
 import { playEasy } from "./test/playEasy.ts";
 import type { TestState } from "./test/testGames.ts";
+import { WHOLE_GAMES_MS, expectMapStart } from "./test/shared.ts";
 import { EASY_WEIGHTS } from "./weights/easy.ts";
-
-// Whole games and deep searches take seconds here, and far longer on a loaded PC: past Vitest's 5-second default.
-const WHOLE_GAMES_MS = 60_000;
 
 const GAMES = 50;
 
@@ -61,10 +59,7 @@ const sorted = (numbers: readonly number[]): number[] => [...numbers].sort((a, b
 describe("Easy in map games with influence and Escalation", () => {
   it("the map games start with the test map, influence and Escalation 2", () => {
     const start = newMapGame(1);
-    expect(start.public.status.kind).toBe("active");
-    expect(start.public.map).toBeDefined();
-    expect(start.public.influence).toBeDefined();
-    expect(start.public.escalation).toBe(2);
+    expectMapStart(start);
   });
 
   it(
