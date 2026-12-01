@@ -52,32 +52,32 @@ test("skipping git hooks always asks the owner, in Bash and in PowerShell", () =
   // `git commit *` is allowed, so without these `git commit --no-verify` would run unasked.
   // bash-guard catches the spellings these prefixes miss (git commit -anm, -m x -n); PowerShell has no
   // such hook, so it keeps the broader `* -n *`, which also asks when a message holds " -n ".
-  // Setting or unsetting core.hooksPath asks in every spelling git takes, -C, --git-dir, -ccore.hooksPath and
-  // --config-env included; reading it doesn't (the owner's change, 28 Nov 2026).
-  const patterns = ["git commit *--no-verify*", "git commit -n *", "git push *--no-verify*", "git -C * push *--no-verify*", "git -c core.hooksPath*",
-    "git *config *core.hooksPath *", "git *config *unset*core.hooksPath*", "git *-c core.hooksPath*", "git *-ccore.hooksPath*", "git *--config-env*core.hooksPath*"];
+  // Pointing core.hooksPath elsewhere is refused by hookspath-ask in every spelling, so no ask rule names the key: a
+  // trailing ` *` also matches the bare command, so each one prompted on the plain read (the owner's change, 30 Nov 2026).
+  const patterns = ["git commit *--no-verify*", "git commit -n *", "git push *--no-verify*", "git -C * push *--no-verify*"];
   const rules = [...patterns.map((p) => `Bash(${p})`), ...[...patterns, "git commit * -n *"].map((p) => `PowerShell(${p})`)];
   for (const rule of rules) {
     assert.ok(ask.includes(rule), `${rule} is missing from the ask list`);
     assert.ok(!allow.includes(rule), `${rule} is on the allow list`);
   }
-  // `git config core.hooksPath*` also asked on the plain read `git config core.hooksPath`.
-  for (const rule of ["Bash(git config core.hooksPath*)", "PowerShell(git config core.hooksPath*)"])
-    assert.ok(!ask.includes(rule), `${rule} still asks on a read`);
+  assert.deepEqual(ask.filter((r) => /core\.hookspath/i.test(r)), [], "an ask rule naming core.hooksPath also prompts on the plain read");
 });
 
 // P6: what takes effect before any audit runs is guarded where it is written. Settings and the hooks they wire act on
 // the session itself, so by day their edits ask the owner. CI workflows act once pushed, with the repository's
 // secrets, which the owner keeps: an unattended session can't write them at all (file-lock, bash-guard --unattended),
 // while a day session, with the owner there, may, and the rail audit checks them at pull-request time.
-test("edits ask the owner by day only for settings and the hooks they wire (P6)", () => {
+// Owner, 30 Nov 2026: of the hook scripts, only the guards that decide a tool call ask, with what they import. The ones
+// that only report (env-check, quick-check, gate, handoff-nudge) and the tests go through the rail audit like the rest.
+const GUARDS = ["bash-guard", "shared", "shell-words", "hookspath-ask", "file-lock", "no-plugin-writes", "no-web"];
+test("edits ask the owner by day only for settings and the guard hooks (P6)", () => {
   const { ask } = permissions();
   const edits = ask.filter((r) => r.startsWith("Edit("));
-  assert.deepEqual(edits, ["Edit(/.claude/settings.json)", "Edit(/.claude/settings.local.json)", "Edit(/tools/hooks/**)"]);
-  const wired = [...JSON.stringify(JSON.parse(read(".claude/settings.json")).hooks).matchAll(/CLAUDE_PROJECT_DIR\}\/([^"]+)/g)];
-  assert.ok(wired.length > 0);
-  for (const [, script] of wired)
-    assert.ok(script.startsWith("tools/hooks/"), `${script} is wired by settings.json but not covered by Edit(/tools/hooks/**)`);
+  assert.deepEqual(edits, ["Edit(/.claude/settings.json)", "Edit(/.claude/settings.local.json)", ...GUARDS.map((g) => `Edit(/tools/hooks/${g}.mjs)`)]);
+  const guards = [...JSON.stringify(JSON.parse(read(".claude/settings.json")).hooks.PreToolUse).matchAll(/CLAUDE_PROJECT_DIR\}\/([^"]+)/g)];
+  assert.ok(guards.length > 0);
+  for (const [, script] of guards)
+    assert.ok(edits.includes(`Edit(/${script})`), `${script} decides tool calls but doesn't ask before an edit`);
 });
 
 test("CI workflows, which run with the repository's secrets once pushed, are Locked for unattended sessions (P6)", () => {
