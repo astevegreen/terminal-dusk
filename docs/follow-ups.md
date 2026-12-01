@@ -212,7 +212,9 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   `openingRevealed` (cards in resolve order and who picked, pushed in `revealOpening`, `packages/engine/src/turn.ts`),
   its log line and sound entry, re-recorded goldens, and `openingPicks` reading it from `frame.events`. See the
   architect's decision on #779. [30 Nov 2026, #779]
-- The online game over panel has no See the replay or Home button (`OnlineGameView.tsx` has no replay session and its
-  Back goes to the lobby): give the online screen both. [30 Nov 2026, #779]
+- The online game over panel has no See the replay button: a finished online match's omniscient replay archive
+  (`hostArchive.ts`, Decision 3) is not written or served by `packages/server` yet. Once it is, give
+  `OnlineGameScreen` and `WatchScreen` a `loadReplay(matchId)` (`useReplay` in `online/watch/WatchScreen.tsx`) and set
+  the panel's `onReplay` from it. See the architect's decision on #779. [30 Nov 2026, #779]
 
 ## Docs

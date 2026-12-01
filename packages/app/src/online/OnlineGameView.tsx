@@ -32,7 +32,19 @@ export type OnlineGameViewProps = {
   ratingChange?: RatingChange | undefined;
   /** Returns to the lobby, after the session is closed. */
   onBack: () => void;
+  /** Home on the game over panel (#779), after the session is closed; left out, the panel has no Home button. */
+  onHome?: (() => void) | undefined;
 };
+
+/** A leaving button's action: closes the session, then goes where the button goes. */
+const closingFirst = (game: OnlineGameActions | null, then: () => void) => (): void => {
+  game?.close();
+  then();
+};
+
+/** Home's action on the game over panel, or undefined when the screen has no home. */
+const homeAction = (game: OnlineGameActions | null, onHome: (() => void) | undefined) =>
+  onHome && closingFirst(game, onHome);
 
 export function OnlineGameView({
   snapshot,
@@ -44,15 +56,14 @@ export function OnlineGameView({
   affiliation,
   ratingChange,
   onBack,
+  onHome,
 }: Readonly<OnlineGameViewProps>) {
   const { frame, turn, deadline } = snapshot;
   const showing = frame !== null && turn !== "loading";
   const timed = showing && turn !== "over" && deadline !== null ? deadline : null;
   const deadlineLine = timed === null ? null : deadlineText(timed);
-  const back = (): void => {
-    game?.close();
-    onBack();
-  };
+  const back = closingFirst(game, onBack);
+  const home = homeAction(game, onHome);
   const backButton = (
     <button type="button" style={TAP} onClick={back}>
       Back
@@ -95,7 +106,7 @@ export function OnlineGameView({
           }
           alert={signedOut}
           // New game goes back to the lobby, the Play online screen (#779).
-          endPanels={{ onNewGame: back }}
+          endPanels={{ onNewGame: back, onHome: home }}
           deadlines={turn === "over" ? undefined : snapshot.rings}
           // Details shows the deadline in full, with whose it is (#504).
           extraDetails={
