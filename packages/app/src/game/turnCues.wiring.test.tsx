@@ -1,7 +1,5 @@
 // Each screen hands the game screen its turn cues (#771): an online game and a watched game give it their deadline
 // rings until the game is over; a replay turns the home-box pulse and the waiting line off.
-import { isValidElement } from "react";
-import type { ReactElement, ReactNode } from "react";
 import { beforeAll, describe, expect, it } from "vitest";
 import { OnlineGameView } from "../online/OnlineGameView.tsx";
 import type { OnlineGameSnapshot } from "../online/onlineGame.ts";
@@ -14,23 +12,9 @@ import { settle } from "../transport/test/remoteGame.ts";
 import { createVsAiSession } from "../vsAi/session.ts";
 import { playOut } from "../vsAi/test/scriptedHuman.ts";
 import { standInAi } from "../vsAi/test/standInAi.ts";
-import { GameScreen } from "./GameScreen.tsx";
-import type { GameScreenProps } from "./GameScreen.tsx";
+import { gameScreenIn } from "./test/gameScreenIn.ts";
 
 const base = { label: cardName, question: cardQuestion, affiliation: cardAffiliation, onBack: () => undefined };
-
-function gameScreenIn(node: ReactNode): ReactElement<GameScreenProps> | null {
-  if (Array.isArray(node)) {
-    for (const child of node) {
-      const found = gameScreenIn(child);
-      if (found) return found;
-    }
-    return null;
-  }
-  if (!isValidElement(node)) return null;
-  if (node.type === GameScreen) return node as ReactElement<GameScreenProps>;
-  return gameScreenIn((node.props as { children?: ReactNode }).children);
-}
 
 /** A live game's snapshot as `player` sees it, with both deadlines set, and the same game once it is over. */
 async function snapshots(player: string): Promise<{ live: OnlineGameSnapshot; over: OnlineGameSnapshot }> {

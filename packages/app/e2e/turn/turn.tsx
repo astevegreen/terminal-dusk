@@ -10,12 +10,11 @@ import {
   firstDeckCardQuestion,
   firstDeckCardRules,
   firstDeckRuleset,
-  sixRegionMapConfig,
 } from "@terminal-dusk/host/first-deck";
 import { pointsOf } from "../../src/displayText.ts";
 import { GameScreen } from "../../src/game/GameScreen.tsx";
 import type { DeadlineRings } from "../../src/online/matchClock.ts";
-import { createLocalMatch } from "../../src/transport/localMatch.ts";
+import { firstFrame } from "../sixRegionFrame.ts";
 
 /** Whose turn the page shows. */
 export type TurnState = "mine" | "rival" | "opening" | "picked";
@@ -33,17 +32,6 @@ const play = (side: Side): Decision => ({
   kind: "playCardAs",
   options: { from: "hand", uses: { own: [...BOTH], rival: ["points"], neutral: [...BOTH] } },
 });
-
-function firstFrame(): Frame {
-  const made = createLocalMatch(firstDeckRuleset, sixRegionMapConfig(), "0123456789abcdef", () => 0);
-  if (!made.ok) throw new Error(made.error.code);
-  let frame: Frame | null = null;
-  made.value.transportFor("lio").subscribe((f) => {
-    frame = f;
-  });
-  if (frame === null) throw new Error("no frame");
-  return frame;
-}
 
 const start = firstFrame();
 const opening = start.view.public.pending;
