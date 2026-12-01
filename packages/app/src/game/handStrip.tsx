@@ -6,10 +6,11 @@
 // Escape, on a second tap of its chip, or when it leaves the hand or its pile. Keyboard: the arrow keys (and Home and
 // End) move along the cards and the two buttons, Enter lifts a card or opens a pile, Escape drops it. Which card is
 // lifted is local UI state; GameScreen stays hook-free.
-import { memo, useEffect, useId, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 import type { CardId } from "@terminal-dusk/engine";
 import type { PileId } from "./drawerControl.ts";
+import { CloseCardContext } from "./cardFace.tsx";
 import { ChipFace, chipName } from "./handCards.tsx";
 import type { Pile, StripChip } from "./handCards.tsx";
 import { announceOpen, onOtherOpen } from "./openOne.ts";
@@ -111,6 +112,12 @@ function HandStripInner({ chips, piles, counts, end, renderPileCard, children }:
   // A card that has left the hand or its pile is forgotten, so it does not lift again if it comes back.
   if (picked !== null && lifted === null) setPicked(null);
 
+  /** The open card's Close (cardFace.tsx): drops it, and the keyboard goes back to where it was tapped. */
+  const close = useCallback((): void => {
+    setPicked(null);
+    itemRefs.current[liftedFrom]?.focus();
+  }, [liftedFrom]);
+
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
     const next = stripMove(event.key, at, items);
     if (next === null) return;
@@ -120,88 +127,90 @@ function HandStripInner({ chips, piles, counts, end, renderPileCard, children }:
   };
 
   return (
-    <section aria-label="Your hand" data-testid="hand" className="game-strip">
-      <div ref={strip} role="toolbar" aria-label="Your cards" className="strip-items" onKeyDown={onKeyDown}>
-        <div className="strip-cards">
-          {chips.map((chip, i) => (
-            <button
-              key={chip.card}
-              ref={(el) => {
-                itemRefs.current[i] = el;
+    <CloseCardContext.Provider value={close}>
+      <section aria-label="Your hand" data-testid="hand" className="game-strip">
+        <div ref={strip} role="toolbar" aria-label="Your cards" className="strip-items" onKeyDown={onKeyDown}>
+          <div className="strip-cards">
+            {chips.map((chip, i) => (
+              <button
+                key={chip.card}
+                ref={(el) => {
+                  itemRefs.current[i] = el;
+                }}
+                type="button"
+                className="strip-chip"
+                data-side={chip.side}
+                aria-label={chipName(chip)}
+                aria-expanded={chip.card === handCard}
+                aria-controls={`${base}-card-${i}`}
+                tabIndex={i === at ? 0 : -1}
+                onFocus={() => setPlace(i)}
+                onClick={() => {
+                  setPlace(i);
+                  focusOnLift.current = chip.card !== handCard;
+                  if (chip.card !== handCard) announceOpen(document, "card");
+                  setPicked(chip.card === handCard ? null : { card: chip.card, from: "hand" });
+                }}
+              >
+                <ChipFace chip={chip} />
+              </button>
+            ))}
+          </div>
+          {piles.map((pile, i) => (
+            <PileButton
+              key={pile.id}
+              pile={pile}
+              tabbable={at === chips.length + i}
+              onFocus={() => setPlace(pile.id)}
+              hold={(el) => {
+                itemRefs.current[chips.length + i] = el;
               }}
-              type="button"
-              className="strip-chip"
-              data-side={chip.side}
-              aria-label={chipName(chip)}
-              aria-expanded={chip.card === handCard}
-              aria-controls={`${base}-card-${i}`}
-              tabIndex={i === at ? 0 : -1}
-              onFocus={() => setPlace(i)}
-              onClick={() => {
-                setPlace(i);
-                focusOnLift.current = chip.card !== handCard;
-                if (chip.card !== handCard) announceOpen(document, "card");
-                setPicked(chip.card === handCard ? null : { card: chip.card, from: "hand" });
-              }}
-            >
-              <ChipFace chip={chip} />
-            </button>
+            />
           ))}
         </div>
-        {piles.map((pile, i) => (
-          <PileButton
+        {counts}
+        {end}
+        {chips.map((chip, i) => (
+          <div
+            key={chip.card}
+            ref={(el) => {
+              cardRefs.current[i] = el;
+            }}
+            id={`${base}-card-${i}`}
+            role="dialog"
+            aria-label={chip.name}
+            className="game-lifted"
+            data-side={chip.side}
+            tabIndex={-1}
+            hidden={chip.card !== handCard}
+          >
+            {children[i]}
+          </div>
+        ))}
+        {piles.map((pile) => (
+          <PileSheet
             key={pile.id}
             pile={pile}
-            tabbable={at === chips.length + i}
-            onFocus={() => setPlace(pile.id)}
-            hold={(el) => {
-              itemRefs.current[chips.length + i] = el;
+            onPick={(card) => {
+              focusOnLift.current = true;
+              setPicked({ card, from: pile.id });
             }}
           />
         ))}
-      </div>
-      {counts}
-      {end}
-      {chips.map((chip, i) => (
-        <div
-          key={chip.card}
-          ref={(el) => {
-            cardRefs.current[i] = el;
-          }}
-          id={`${base}-card-${i}`}
-          role="dialog"
-          aria-label={chip.name}
-          className="game-lifted"
-          data-side={chip.side}
-          tabIndex={-1}
-          hidden={chip.card !== handCard}
-        >
-          {children[i]}
-        </div>
-      ))}
-      {piles.map((pile) => (
-        <PileSheet
-          key={pile.id}
-          pile={pile}
-          onPick={(card) => {
-            focusOnLift.current = true;
-            setPicked({ card, from: pile.id });
-          }}
-        />
-      ))}
-      {pileChip && (
-        <div
-          ref={pileCardRef}
-          role="dialog"
-          aria-label={pileChip.name}
-          className="game-lifted"
-          data-side={pileChip.side}
-          tabIndex={-1}
-        >
-          {renderPileCard(pileChip)}
-        </div>
-      )}
-    </section>
+        {pileChip && (
+          <div
+            ref={pileCardRef}
+            role="dialog"
+            aria-label={pileChip.name}
+            className="game-lifted"
+            data-side={pileChip.side}
+            tabIndex={-1}
+          >
+            {renderPileCard(pileChip)}
+          </div>
+        )}
+      </section>
+    </CloseCardContext.Provider>
   );
 }
 

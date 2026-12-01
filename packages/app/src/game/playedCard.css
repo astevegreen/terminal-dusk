@@ -1,0 +1,91 @@
+/* The card in play (#775; playedCard.tsx). Open, it is the lifted card's box (handStrip.css, .game-lifted) above the
+   hand strip. Folded, it is a slim tab just above the strip, at the left: the card's name in its side's colour, and while
+   "Intervene" waits for a country, Cancel beside it. Both are at least 44 px, so a thumb finds them. The tab lies
+   over the map's bottom left corner, which the map's layout leaves empty at Whole map at both sizes (cardFace.e2e.ts
+   checks no glowing country lies under it), so the map never changes size when the tab comes or goes and never moves
+   (Decision (architect) on #775: any height taken from a phone's map clashes with the region labels and zoom, #797).
+   Zoomed in, the map fits what it shows above the tab and may be dragged up clear of it (playedTabRoom, mapControl). */
+.game {
+  --played-tab-h: 48px;
+  /* How far above the hand strip the tab sits: over the thin banner while it holds a decision's answers, so they stay
+     free to tap; the map's drawing ends above that banner too, so the tab is still at the map's bottom left. */
+  --played-tab-lift: 0px;
+  /* The tab and what it sits on while it shows, so a card lifted from the hand opens above them. */
+  --played-tab-room: 0px;
+}
+.game:has(> .game-banner:not(:empty)) {
+  --played-tab-lift: var(--game-banner-h);
+}
+.game:has(.game-played-tab) {
+  --played-tab-room: calc(var(--played-tab-lift) + var(--played-tab-h));
+}
+.game .game-played-tab {
+  position: absolute;
+  bottom: calc(100% + var(--played-tab-lift));
+  left: 8px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  /* It stays in the empty left half of the map's foot: South Africa sits at the middle. Like the lifted card, it is
+     drawn over the tutorial's coach box (.game-bottom's layer). */
+  max-width: min(400px, calc(50% - 16px));
+  height: var(--played-tab-h);
+  margin: 0;
+}
+.game .game-played-tab > button {
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid var(--game-edge);
+  border-radius: 6px;
+  background: var(--lifted-bg);
+  box-shadow: var(--lifted-shadow);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+/* The name gives way to a long card's, never Cancel. */
+.game .game-played-tab > .played-tab-cancel {
+  flex: none;
+}
+.game .game-played-tab > .played-tab-name {
+  overflow: hidden;
+  min-width: 0;
+  max-width: 20em;
+  border-left: var(--strip-chip-edge) solid var(--strip-neutral);
+  font-weight: bold;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.game .game-played-tab[data-side="lio"] > .played-tab-name {
+  border-left-color: var(--strip-lio);
+}
+.game .game-played-tab[data-side="sae"] > .played-tab-name {
+  border-left-color: var(--strip-sae);
+}
+.game .game-played-tab > button:focus-visible {
+  outline: 3px solid var(--game-fg);
+  outline-offset: -3px;
+}
+/* No map: the bottom edge spans the empty rows above the strip (gameScreen.css), so the tab rises from the strip; the
+   card and its tab keep their own heights, not the strip's that the bottom edge gives its other parts. */
+.game.game-no-map .game-played-tab {
+  bottom: calc(var(--game-strip-h) + var(--played-tab-lift));
+}
+.game.game-no-map > .game-bottom > .game-played {
+  height: auto;
+}
+.game.game-no-map > .game-bottom > .game-played-tab {
+  height: var(--played-tab-h);
+}
+/* A card lifted from the hand while the tab shows opens above the tab, not over it. */
+.game:has(.game-played-tab) .game-bottom .game-lifted {
+  bottom: calc(100% + var(--played-tab-room));
+}
+.game.game-no-map:has(.game-played-tab) .game-bottom .game-lifted {
+  bottom: calc(var(--game-strip-h) + var(--played-tab-room));
+}
