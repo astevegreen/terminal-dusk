@@ -75,8 +75,11 @@ await onLocalStack("SupabaseSeekStore on the local Supabase stack (#800)", (keys
 
   it("open reads a table of more than one page whole", async () => {
     // One made-up player holds them all (a direct insert skips create_seek's limit), so the clean-up is one filter.
+    // Their times (0 to 1,000 ms after 1970) sort ahead of every other file's tickets (all at NOW or later), so the
+    // stack test files running alongside, adding and removing their own tickets, can't shift one of ours across the
+    // page edge between two reads.
     const player = ticket().player;
-    const many = Array.from({ length: SEEK_PAGE + 1 }, (_, n) => ({ ...ticket(), player, createdAt: NOW + n }));
+    const many = Array.from({ length: SEEK_PAGE + 1 }, (_, n) => ({ ...ticket(), player, createdAt: n }));
     players.length = 0;
     players.push(player);
     const rows = many.map((t) => ({
@@ -92,6 +95,7 @@ await onLocalStack("SupabaseSeekStore on the local Supabase stack (#800)", (keys
     const wanted = new Set(many.map((t) => t.id));
     const open = await store.open();
     expect(open.length).toBeGreaterThan(SEEK_PAGE);
-    expect(open.filter((t) => wanted.has(t.id))).toHaveLength(SEEK_PAGE + 1);
+    // Every one of our 1,001 tickets comes back, oldest first: the read went past the first page.
+    expect(open.filter((t) => wanted.has(t.id)).map((t) => t.id)).toEqual(many.map((t) => t.id));
   }, 120_000);
 });
