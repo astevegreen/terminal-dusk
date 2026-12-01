@@ -69,6 +69,15 @@ describe("the decision banner (L7, #487)", () => {
   });
 });
 
+describe("the decision card shows only to the side that decides (#776)", () => {
+  const yesNo: Decision = { id: "d9", side: "lio", kind: "yesNo", options: {} };
+  it("draws for the deciding side and not for a screen that cannot answer", () => {
+    expect(html(asking(yesNo), { onAnswer: () => {} })).toContain("decision-card");
+    expect(html(asking(yesNo))).not.toContain("decision-card");
+    expect(html(asking(realign))).not.toContain("decision-card");
+  });
+});
+
 describe("the glowing countries on the game screen (L7, #487)", () => {
   it("glow exactly where the decision's options say: a placing, a realignment, an intervention", () => {
     expect(glowing(html(asking(placing), { onAnswer: () => {} })).sort()).toEqual(["e1", "w2"]);
