@@ -6,7 +6,7 @@
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import { LABEL } from "../src/game/map/layout.ts";
-import { countryButtons, decisionButtons, playFromStrip, tapAnswer, tapCountry, yourDecision } from "./answer.ts";
+import { answerTowardPlacing, countryButtons, tapCountry, yourDecision } from "./answer.ts";
 import { mapForm, tapRegion } from "./mapTaps.ts";
 import { shoot } from "./measure.ts";
 import { startSixRegionGame } from "./start.ts";
@@ -138,14 +138,13 @@ test("six region labels sit on the whole map, each with both sides' points, over
 
 test("a label changes after influence is placed", async ({ page }, testInfo) => {
   const map = await startSixRegionGame(page);
-  const decision = page.getByTestId("decision");
   const prompt = page.getByTestId("prompt");
   const before = await labelStandings(map);
   expect(before).toHaveLength(6);
   // Play LIO's choices, placing influence in the same country while it can, until some label reads differently. A
   // placing's countries glow on the map (L7, #487); a card decision's choices are on the card lifted from the hand
-  // strip (L6, #486); every other choice is a button above the hand. Each tap waits until its answer is
-  // taken, as the tap returns before the redraw.
+  // strip (L6, #486); the choices after a play are on the card in play (#775); every other choice is a button
+  // above the hand. Each tap waits until its answer is taken, as the tap returns before the redraw.
   let target: string | undefined;
   for (let step = 0; step < 80; step++) {
     if ((await labelStandings(map)).join() !== before.join()) break;
@@ -159,16 +158,7 @@ test("a label changes after influence is placed", async ({ page }, testInfo) => 
       if (!taken) target = glowing.find((c) => c !== target);
       continue;
     }
-    const names = await decisionButtons(page).allTextContents();
-    if (names.length === 0) {
-      await playFromStrip(page);
-      continue;
-    }
-    const pick =
-      names.find((n) => n === "Place influence") ??
-      names.find((n) => /: (points|influence|operations)/i.test(n)) ??
-      names[0]!;
-    await tapAnswer(page, decision.getByRole("button", { name: pick, exact: true }));
+    await answerTowardPlacing(page);
   }
   expect((await labelStandings(map)).join()).not.toBe(before.join());
   await map.getByRole("button", { name: "Whole map", exact: true }).click();

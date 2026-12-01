@@ -28,6 +28,10 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   227 px tall) can run past the map area: it only picks up or down from the country's half. Zoomed into Europe,
   Belarus's Close button sits under the hand strip, and Ukraine's name under the thin banner since #770 made the map
   22 px shorter. Keep the box inside what shows of the map. [30 Nov 2026, #770 merge check]
+- The card in play's folded tab (#775, `packages/app/src/game/playedCard.css`) lies over the map's bottom left
+  corner, which only today's six-region layout leaves empty at Whole map; a new map (#479) must keep that corner clear
+  (`e2e/cardFace.e2e.ts` `expectClearOf` fails if a country lands there). Zoomed views already keep clear of it
+  (`mapControl.ts` `footRoom`). [30 Nov 2026, #775 architect decision]
 - The phase 4 browser gate (`packages/app/e2e-stack/phase4.e2e.ts:198-218`) still presses the first button of the
   decision banner, where card and country choices have not been since L6 (#486) and L7 (#487), and online games are
   on the map since #768: answer with `e2e/answer.ts`, re-check its 10-minute limit for a whole map game, and run it on
@@ -45,10 +49,12 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - Events that arrive in one frame start their sounds at the same instant
   (`packages/app/src/audio/useEventSounds.tsx` `playEventSounds`): once sound files exist, listen to a busy move and
   stagger or merge them. [27 Nov 2026, #645]
-- The tutorial's coach box (`packages/app/src/tutorial/tutorial.css`, top 154px since #666, under the map's tools)
-  has little height for the real lesson: a line of about 290 characters ends 30px into the decision banner at 667x375
-  and 1px above it at 844x390. Fit the box when those words land. [27 Nov 2026, #666 layout probe]
-
+- The lesson's asides never show: the runner gives each one (`packages/host/src/tutorial/runner.ts`, `aside`), but
+  `TutorialCoaching` (`packages/app/src/tutorial/tutorialMatch.ts`) drops it, so `first-game.json`'s asides reach no
+  player. Show the aside in the coach panel. [30 Nov 2026, architect on #781]
+- A country or region the tutorial coach explains gets no ring while the map is zoomed or dragged away from it
+  (`packages/app/src/tutorial/coachLayout.ts` `targetBox`): once the map offers a way to bring a place into view
+  (`packages/app/src/game/map/mapControl.ts`), use it as the step shows. [30 Nov 2026, #781]
 - The online log marks a late side's `pointsSpent` and `cardsDiscarded` by the event's side alone
   (`packages/app/src/online/gameText.ts` `isMoveOf`), and a card's event can give both without an answer. If a card
   ever gives them inside that side's own stand-in run (rival-granted points, a random discard), the line reads
