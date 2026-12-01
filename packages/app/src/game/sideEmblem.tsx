@@ -44,24 +44,28 @@ type RingProps = {
 };
 
 function DeadlineRingInner({ deadline, now = Date.now, timers = realTimers }: Readonly<RingProps>) {
-  const [time, setTime] = useState(now);
+  // Each tick redraws the ring from the clock, even when the clock reads the same as last time.
+  const [tick, setTick] = useState(0);
   useEffect(() => {
-    const handle = timers.setTimer(() => setTime(now()), RING_REDRAW_MS);
+    const handle = timers.setTimer(() => setTick((t) => t + 1), RING_REDRAW_MS);
     return () => timers.clearTimer(handle);
-  }, [time, now, timers]);
-  const fill = ringFill(deadline.at, deadline.days, time);
+  }, [tick, timers]);
+  const fill = ringFill(deadline.at, deadline.days, now());
   return (
     <svg className="side-ring" data-fill={fill} viewBox="0 0 40 40" aria-hidden="true" focusable="false">
       <circle className="side-ring-track" cx="20" cy="20" r="18" />
-      <circle
-        className="side-ring-fill"
-        cx="20"
-        cy="20"
-        r="18"
-        pathLength={100}
-        strokeDasharray={`${fill} 100`}
-        transform="rotate(-90 20 20)"
-      />
+      {/* An empty ring draws no fill at all: a round cap on a zero-length dash would still leave a dot. */}
+      {fill > 0 && (
+        <circle
+          className="side-ring-fill"
+          cx="20"
+          cy="20"
+          r="18"
+          pathLength={100}
+          strokeDasharray={`${fill} 100`}
+          transform="rotate(-90 20 20)"
+        />
+      )}
     </svg>
   );
 }

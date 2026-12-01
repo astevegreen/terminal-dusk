@@ -82,6 +82,7 @@ test("each side's emblem, home box and deadline ring show whose turn it is, and 
   await expect(ring(page, "sae")).toHaveAttribute("data-fill", "25");
   await page.clock.fastForward("24:00:00");
   await expect(ring(page, "sae")).toHaveAttribute("data-fill", "0");
+  await expect(page.locator('.side-mark[data-side="sae"] .side-ring-fill')).toHaveCount(0);
 
   // Against the AI there is no deadline, so no ring.
   await show(page, "rival");

@@ -42,11 +42,27 @@ describe("the deadline ring empties as its deadline nears", () => {
     clock = 0;
     await act(async () => root.render(<DeadlineRing deadline={{ at: 500, days: 1 }} now={now} />));
     expect(fill()).toBe("1");
+    expect(page.querySelector(".side-ring-fill")).not.toBeNull();
     clock = 500;
     await act(async () => vi.advanceTimersByTime(RING_REDRAW_MS));
     expect(fill()).toBe("0");
+    // No fill stroke at all, so its round cap can't leave a dot at the top of an empty ring.
+    expect(page.querySelector(".side-ring-fill")).toBeNull();
+    expect(page.querySelector(".side-ring-track")).not.toBeNull();
     clock = 10_000;
     await act(async () => vi.advanceTimersByTime(RING_REDRAW_MS));
     expect(fill()).toBe("0");
+  });
+
+  it("keeps redrawing every second even when the clock reads the same twice", async () => {
+    const at = 3 * DAY_MS;
+    clock = 0;
+    await act(async () => root.render(<DeadlineRing deadline={{ at, days: 3 }} now={now} />));
+    await act(async () => vi.advanceTimersByTime(RING_REDRAW_MS));
+    await act(async () => vi.advanceTimersByTime(RING_REDRAW_MS));
+    expect(fill()).toBe("100");
+    clock = 1.5 * DAY_MS;
+    await act(async () => vi.advanceTimersByTime(RING_REDRAW_MS));
+    expect(fill()).toBe("50");
   });
 });
