@@ -1,6 +1,7 @@
 import type { Side } from "@terminal-dusk/engine";
 import { firstDeckConfig, firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import { describe, expect, it } from "vitest";
+import { lineText } from "../eventPresentation.ts";
 import { fixtureConfig, fixtureRuleset } from "../testMode/fixture.ts";
 import { createLocalMatch } from "../transport/localMatch.ts";
 import type { LocalMatch } from "../transport/localMatch.ts";
@@ -75,7 +76,7 @@ describe("the log", () => {
       label: (id) => `Named ${id}`,
     });
     await playOut(session, standIn);
-    const log = session.getSnapshot().log.join("\n");
+    const log = session.getSnapshot().log.map(lineText).join("\n");
     expect(log).toMatch(/^LIO drew Named e1-[a-z]+-\d+\.$/m);
     expect(log).toMatch(/^SAE /m);
     expect(log).not.toMatch(/^(lio|sae) /m);

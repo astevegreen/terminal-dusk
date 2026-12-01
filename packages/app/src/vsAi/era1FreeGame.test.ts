@@ -1,5 +1,6 @@
 import { era1FreeConfig, firstDeckCardName, firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import { describe, expect, it } from "vitest";
+import { lineText } from "../eventPresentation.ts";
 import { createLocalMatch } from "../transport/localMatch.ts";
 import { createVsAiSession } from "./session.ts";
 import { playOut } from "./test/scriptedHuman.ts";
@@ -29,7 +30,7 @@ describe("the free Era 1 game against the AI (L12)", () => {
       expect(status.kind).toBe("over");
       expect(turn).toBeLessThanOrEqual(3);
       const era1Names = era1FreeConfig().setup.deck.map(firstDeckCardName);
-      expect(era1Names.some((name) => snapshot.log.join("\n").includes(name))).toBe(true);
+      expect(era1Names.some((name) => snapshot.log.map(lineText).join("\n").includes(name))).toBe(true);
     });
   }
 });

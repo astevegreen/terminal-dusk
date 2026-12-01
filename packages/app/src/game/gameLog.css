@@ -1,0 +1,17 @@
+/* A card's name in the log (#775; gameLog.tsx): a button inside the line's words that opens the card. Each era's
+   theme draws it as it draws the drawer's other buttons (themes/); here it only sits in the sentence, underlined, and
+   is at least 44 px each way so a finger can hit it (.claude/rules/app.md). */
+.game .log-card {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 2px 0;
+  padding: 0 6px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  vertical-align: middle;
+  cursor: pointer;
+}

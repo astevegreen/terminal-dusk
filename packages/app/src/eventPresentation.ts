@@ -1,6 +1,15 @@
 // How each EventKind is presented. A new kind without an entry here fails the type check (hard rule 9).
 import { SIDES } from "@terminal-dusk/engine";
-import type { CountryId, DeckId, EventKind, GameEvent, HookId, ModifierSpec, VarValue } from "@terminal-dusk/engine";
+import type {
+  CardId,
+  CountryId,
+  DeckId,
+  EventKind,
+  GameEvent,
+  HookId,
+  ModifierSpec,
+  VarValue,
+} from "@terminal-dusk/engine";
 import { SIDE_NAME, scoreText } from "./displayText.ts";
 import type { GameNames } from "./displayText.ts";
 
@@ -142,6 +151,38 @@ function modifierText(mod: ModifierSpec): string {
 /** One log line for an event, naming cards and eras by `names`. */
 export function logLine(event: GameEvent, names: GameNames): string {
   return (eventPresentation[event.kind].log as (e: GameEvent, n: GameNames) => string)(event, names);
+}
+
+/** A piece of a log line: plain words, or a card's name, which the log draws as a button that opens the card. */
+export type LogPart = string | { card: CardId; name: string };
+/** A log line in parts (#775): `text` is the whole line, as logLine reads it; `parts` read the same, in order. */
+export type LogEntry = { text: string; parts: readonly LogPart[] };
+/** A line of the game log: plain words naming no card, or an entry whose card names open the card. */
+export type LogLine = string | LogEntry;
+
+/** The words of a log line. */
+export const lineText = (line: LogLine): string => (typeof line === "string" ? line : line.text);
+
+// Private-use characters around a card's id while a line is split: no card name or log text uses them.
+const CARD_START = "";
+const CARD_END = "";
+
+/**
+ * logLine's line in parts, naming exactly the cards its text names (#775): the same presenter runs with a card namer
+ * that marks each card, and the marks split it. A hidden draw's line names no card, so it has none.
+ * Decision (architect) on #775.
+ */
+export function logEntry(event: GameEvent, names: GameNames): LogEntry {
+  const marked = logLine(event, { ...names, card: (card) => CARD_START + card + CARD_END });
+  const [head = "", ...rest] = marked.split(CARD_START);
+  const parts: LogPart[] = head === "" ? [] : [head];
+  for (const piece of rest) {
+    const end = piece.indexOf(CARD_END);
+    const card = piece.slice(0, end);
+    parts.push({ card, name: names.card(card) });
+    if (end < piece.length - 1) parts.push(piece.slice(end + 1));
+  }
+  return { text: logLine(event, names), parts };
 }
 
 /**

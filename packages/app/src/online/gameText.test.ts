@@ -3,13 +3,26 @@ import { describe, expect, it } from "vitest";
 import type { Frame } from "@terminal-dusk/host";
 import type { OnlineDeadline } from "./matchClock.ts";
 import type { GameEvent } from "@terminal-dusk/engine";
-import { deadlineDetail, deadlineText, logLines, standInLine, timeLeft, turnText } from "./gameText.ts";
+import { deadlineDetail, deadlineText, logLines, standInEntry, standInLine, timeLeft, turnText } from "./gameText.ts";
 
 describe("standInLine: a marked log line for a move the host made for a late side (#605)", () => {
   it("names the side and the deadline, then the ordinary line", () => {
     expect(standInLine("lio", "Placed 1 influence in Poland")).toBe(
       "Played for LIO (deadline passed): Placed 1 influence in Poland",
     );
+  });
+});
+
+describe("standInEntry: a stand-in mark on a log line whose card names open the card (#775)", () => {
+  it("marks the words as standInLine does and keeps the card names as cards, after the mark", () => {
+    const line = { text: "LIO discarded Card A1.", parts: ["LIO discarded ", { card: "a1", name: "Card A1" }, "."] };
+    expect(standInEntry("lio", line)).toEqual({
+      text: standInLine("lio", "LIO discarded Card A1."),
+      parts: ["Played for LIO (deadline passed): ", "LIO discarded ", { card: "a1", name: "Card A1" }, "."],
+    });
+  });
+  it("leaves a plain line plain", () => {
+    expect(standInEntry("sae", "the default answer")).toBe(standInLine("sae", "the default answer"));
   });
 });
 

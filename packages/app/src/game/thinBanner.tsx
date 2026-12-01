@@ -6,6 +6,8 @@
 // banner says whom the game waits on while the viewer is not to move ("SAE is playing…", #771), or the result.
 import { memo, useEffect, useState } from "react";
 import type { ReactNode } from "react";
+import { lineText } from "../eventPresentation.ts";
+import type { LogLine } from "../eventPresentation.ts";
 import { realTimers } from "../online/timers.ts";
 import type { Timers } from "../online/timers.ts";
 import { usePanels } from "./panels.tsx";
@@ -68,7 +70,7 @@ function NewestLineInner({ line, count, quiet, timers = realTimers, children }: 
 export const NewestLine = memo(NewestLineInner);
 
 type ThinBannerProps = {
-  log: readonly string[];
+  log: readonly LogLine[];
   /** The waiting decision's question, or null when this screen has none to answer. */
   question: ReactNode;
   refusal?: string | null | undefined;
@@ -90,12 +92,18 @@ function after(result: string | null, waiting: string | null): ReactNode {
 }
 
 export function ThinBanner({ log, question, refusal, alert, result, waiting = null }: Readonly<ThinBannerProps>) {
+  // Its words only: the line is itself the button that opens the log, where its card names open the cards (#775).
+  const newest = log.at(-1);
   return (
     <section aria-label="Prompt" data-testid="prompt" className="game-prompt">
       {alert}
       {question}
       {typeof refusal === "string" && <output role="alert">{`Refused: ${refusal}`}</output>}
-      <NewestLine line={log.at(-1)} count={log.length} quiet={question === null}>
+      <NewestLine
+        line={newest === undefined ? undefined : lineText(newest)}
+        count={log.length}
+        quiet={question === null}
+      >
         {after(result, waiting)}
       </NewestLine>
     </section>

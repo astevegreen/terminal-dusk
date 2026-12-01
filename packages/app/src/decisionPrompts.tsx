@@ -12,12 +12,14 @@ import type {
   Frame as StackFrame,
   Side,
 } from "@terminal-dusk/engine";
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { countryChoices } from "./countryChoices.ts";
 import type { CountryName } from "./countryChoices.ts";
 import { SIDE_NAME } from "./displayText.ts";
-import type { CardPoints } from "./displayText.ts";
+import type { CardPoints, CardRules } from "./displayText.ts";
 import { playChoices } from "./playChoices.ts";
+import { RivalDiscard } from "./rivalDiscard.tsx";
+import { splitYesNo } from "./yesNoLines.ts";
 import { Choices, canTap } from "./promptChoices.tsx";
 import type { Choice, PromptPlace } from "./promptChoices.tsx";
 
@@ -57,6 +59,10 @@ export type PromptProps = {
    * menu draws the button with no step behind it (its question in the thin banner), so no country glows yet.
    */
   intervene?: { on: boolean; set: (on: boolean) => void } | undefined;
+  /** A card's rules text, to take a yes/no card's "If yes" and "if no" lines from (yesNoLines.ts, #776). Display data. */
+  rules?: CardRules | undefined;
+  /** The card that asks, as a button that opens it whole, drawn on the decision card (game/askingCard.tsx, #776). */
+  asking?: ReactNode;
   /** Present: the prompt shows a button per choice. Absent: it is read-only, with the choices as text. */
   onAnswer?: (value: AnswerValue) => void;
   /** Where this drawing of the prompt is (promptChoices.tsx); left out, every choice is drawn here. */
@@ -84,10 +90,13 @@ function yesNoText({ decision, label, stack, question }: Readonly<PromptProps>):
     : `${SIDE_NAME[decision.side]}, ${label(card)}: ${asked}`;
 }
 
+/** The yes/no card's two halves: Yes and No, each with the card's own line for it when its rules text has one. */
 function YesNoPrompt(props: Readonly<PromptProps>) {
+  const card = askingCard(props.stack);
+  const lines = card === undefined ? undefined : splitYesNo(props.rules?.(card));
   const choices: Choice[] = [
-    { text: "Yes", value: { kind: "yesNo", yes: true } },
-    { text: "No", value: { kind: "yesNo", yes: false } },
+    { text: "Yes", half: "yes", ...(lines && { line: lines.yes }), value: { kind: "yesNo", yes: true } },
+    { text: "No", half: "no", ...(lines && { line: lines.no }), value: { kind: "yesNo", yes: false } },
   ];
   return (
     <Choices
@@ -97,12 +106,13 @@ function YesNoPrompt(props: Readonly<PromptProps>) {
       onAnswer={props.onAnswer}
       place={props.place}
       allows={props.allows}
+      asking={props.asking}
     />
   );
 }
 
 /** The secret opening card pick: every card in the hand. */
-function ChooseCardPrompt({ decision, hand, label, onAnswer, place, allows }: Readonly<PromptProps>) {
+function ChooseCardPrompt({ decision, hand, label, onAnswer, place, allows, asking }: Readonly<PromptProps>) {
   const choices: Choice[] = hand.map((card) => ({
     text: label(card),
     onCard: "Choose this card",
@@ -117,6 +127,7 @@ function ChooseCardPrompt({ decision, hand, label, onAnswer, place, allows }: Re
       onAnswer={onAnswer}
       place={place}
       allows={allows}
+      asking={asking}
     />
   );
 }
@@ -131,6 +142,7 @@ function PlayCardAsPrompt(props: Readonly<PromptProps>) {
       onAnswer={props.onAnswer}
       place={props.place}
       allows={props.allows}
+      asking={props.asking}
     />
   );
 }
@@ -146,6 +158,7 @@ function ExtraPlayPrompt(props: Readonly<PromptProps>) {
       onAnswer={props.onAnswer}
       place={props.place}
       allows={props.allows}
+      asking={props.asking}
     />
   );
 }
@@ -155,7 +168,7 @@ const onPlayed = (played: CardId | undefined): Pick<Choice, "cards" | "inPlay"> 
   played === undefined ? {} : { cards: [played], inPlay: true };
 
 /** When a rival card's event happens, chosen on the card in play: "Event first" or "Points first" (#775). */
-function RivalEventOrderPrompt({ decision, played, onAnswer, place, allows }: Readonly<PromptProps>) {
+function RivalEventOrderPrompt({ decision, played, onAnswer, place, allows, asking }: Readonly<PromptProps>) {
   const choices: Choice[] = [
     { text: "Event first", value: { kind: "rivalEventOrder", event: "before" }, ...onPlayed(played) },
     { text: "Points first", value: { kind: "rivalEventOrder", event: "after" }, ...onPlayed(played) },
@@ -168,6 +181,7 @@ function RivalEventOrderPrompt({ decision, played, onAnswer, place, allows }: Re
       onAnswer={onAnswer}
       place={place}
       allows={allows}
+      asking={asking}
     />
   );
 }
@@ -186,7 +200,7 @@ function setsOf(cards: readonly CardId[], count: number): CardId[][] {
  * A discard pick: one choice per set of `count` cards, from the viewer's hand ("hand") or the rival's cards it
  * has been shown ("rivalHand"), labelled with the card names.
  */
-function DiscardCardsPrompt({ decision, hand, known, label, onAnswer, place, allows }: Readonly<PromptProps>) {
+function DiscardCardsPrompt({ decision, hand, known, label, onAnswer, place, allows, asking }: Readonly<PromptProps>) {
   const options = decision.options;
   const from = "from" in options ? options.from : "hand";
   const count = "count" in options ? options.count : 0;
@@ -199,14 +213,31 @@ function DiscardCardsPrompt({ decision, hand, known, label, onAnswer, place, all
     value: { kind: "discardCards", cards: set },
   }));
   const whose = from === "rivalHand" ? "the rival's hand" : "your hand";
+  const question = `${SIDE_NAME[decision.side]}: discard ${count} card${count === 1 ? "" : "s"} from ${whose}`;
+  // From the rival's shown hand, the cards are chips on the decision card (#776), whatever number of sets there are.
+  if (from === "rivalHand" && place === "banner" && onAnswer) {
+    return (
+      <RivalDiscard
+        decision={decision}
+        question={question}
+        count={count}
+        cards={known}
+        label={label}
+        onAnswer={onAnswer}
+        allows={allows}
+        asking={asking}
+      />
+    );
+  }
   return (
     <Choices
       decision={decision}
-      question={`${SIDE_NAME[decision.side]}: discard ${count} card${count === 1 ? "" : "s"} from ${whose}`}
+      question={question}
       choices={choices}
       onAnswer={onAnswer}
       place={place}
       allows={allows}
+      asking={asking}
     />
   );
 }
@@ -215,7 +246,7 @@ function DiscardCardsPrompt({ decision, hand, known, label, onAnswer, place, all
  * A placing (R16a): one choice per country the decision lists, in its order, with the points left in the
  * question. A country the side cannot afford now is refused by the transport, like any illegal pick.
  */
-function PlaceInfluencePrompt({ decision, country, onAnswer, place, allows }: Readonly<PromptProps>) {
+function PlaceInfluencePrompt({ decision, country, onAnswer, place, allows, asking }: Readonly<PromptProps>) {
   const options = decision.options;
   const points = "points" in options ? options.points : 0;
   return (
@@ -226,6 +257,7 @@ function PlaceInfluencePrompt({ decision, country, onAnswer, place, allows }: Re
       onAnswer={onAnswer}
       place={place}
       allows={allows}
+      asking={asking}
     />
   );
 }
@@ -262,7 +294,7 @@ function interveneChoices({ decision, country, played, intervene, allows }: Read
  * order, named for what it does (#775), on the card in play when it is shown; an intervention as above.
  */
 function ChooseActionPrompt(props: Readonly<PromptProps>) {
-  const { decision, played, onAnswer, place, allows } = props;
+  const { decision, played, onAnswer, place, allows, asking } = props;
   const options = decision.options;
   const points = "actions" in options ? options.points : 0;
   const actions = "actions" in options ? options.actions : [];
@@ -279,6 +311,7 @@ function ChooseActionPrompt(props: Readonly<PromptProps>) {
       onAnswer={onAnswer}
       place={place}
       allows={allows}
+      asking={asking}
     />
   );
 }
@@ -287,7 +320,7 @@ function ChooseActionPrompt(props: Readonly<PromptProps>) {
  * A realignment attempt (R16c): one choice per country the decision lists, then a choice to stop (the attempts
  * left unmade), with the attempts left in the question.
  */
-function RealignPrompt({ decision, country, onAnswer, place, allows }: Readonly<PromptProps>) {
+function RealignPrompt({ decision, country, onAnswer, place, allows, asking }: Readonly<PromptProps>) {
   const options = decision.options;
   const attempts = "attempts" in options ? options.attempts : 0;
   const choices: Choice[] = [
@@ -302,6 +335,7 @@ function RealignPrompt({ decision, country, onAnswer, place, allows }: Readonly<
       onAnswer={onAnswer}
       place={place}
       allows={allows}
+      asking={asking}
     />
   );
 }

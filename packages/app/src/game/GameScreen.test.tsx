@@ -323,7 +323,7 @@ describe("screen-reader support", () => {
   it("names the group of answers above the hand by the question in the thin banner, whose id it alone has", () => {
     const yesNo = { id: "d9", side: "lio" as const, kind: "yesNo" as const, options: {} };
     const asked = html({ ...frameFor("lio"), decision: yesNo }, { onAnswer: () => {} });
-    const by = /<section[^>]*aria-labelledby="([^"]+)"[^>]*class="decision-answers"/.exec(asked)?.[1];
+    const by = /<section[^>]*aria-labelledby="([^"]+)"[^>]*class="decision-answers decision-card"/.exec(asked)?.[1];
     expect(by).toBeDefined();
     expect(asked.split(`id="${by}"`)).toHaveLength(2);
     expect(asked.indexOf(`id="${by}"`)).toBeLessThan(asked.indexOf('data-testid="map-area"'));

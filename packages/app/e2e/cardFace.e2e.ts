@@ -1,7 +1,7 @@
 // A card always opens whole (#775), at 844x390 and at 1280x800, on the card face test page (cards/cards.tsx): every
 // card of every era, open as the card in play with the action menu (its most buttons), lies wholly between the status
 // strip and the hand strip, with no scrolling inside and every button at least 44 px; the same face opens from the
-// hand, the Discard and Removed sheets and in play; the card in play stays open on a tap elsewhere, folds on Escape
+// hand, the Discard and Removed sheets, a log line (#775, part 2) and in play; the card in play stays open on a tap elsewhere, folds on Escape
 // to a tab that opens it again, by keyboard too; it folds by itself for a placing and after "Intervene", and then no
 // glowing country lies under it or its tab; for a realignment, the tab sits above the banner's "Stop realigning".
 import { expect, test } from "@playwright/test";
@@ -74,12 +74,12 @@ const faceOf = (card: Locator): Promise<string> =>
     return copy.outerHTML;
   });
 
-test("the same face opens from the hand, the Discard sheet, the Removed sheet and in play", async ({
+test("the same face opens from the hand, the Discard sheet, the Removed sheet, a log line and in play", async ({
   page,
 }, testInfo) => {
   await openCardsPage(page);
   const card = await longestCard(page);
-  await show(page, { hand: [card], discard: [card], removed: [card], inPlay: [], ask: null });
+  await show(page, { hand: [card], discard: [card], removed: [card], inPlay: [], ask: null, logCards: [card] });
   await stripChips(page).first().click();
   const fromHand = await faceOf(liftedCard(page));
   await expect(liftedCard(page).getByRole("button")).toHaveText(["Close"]);
@@ -94,6 +94,13 @@ test("the same face opens from the hand, the Discard sheet, the Removed sheet an
     await page.keyboard.press("Escape");
     await expect(liftedCard(page)).toHaveCount(0);
   }
+  // A card name in the log (#775): the same face, with Close only.
+  await page.locator(".game-log-button").click();
+  await page.getByRole("dialog", { name: "Game log" }).locator(".log-card").click();
+  expect(await faceOf(liftedCard(page)), "log").toBe(fromHand);
+  await expect(liftedCard(page).getByRole("button")).toHaveText(["Close"]);
+  await page.keyboard.press("Escape");
+  await expect(liftedCard(page)).toHaveCount(0);
   await show(page, { inPlay: [card], ask: "menu" });
   expect(await faceOf(playedCard(page))).toBe(fromHand);
 });

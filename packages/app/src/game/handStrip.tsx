@@ -4,8 +4,9 @@
 // in the hand or in a sheet, lifts it above the strip, over the middle third of the screen, with its full text and,
 // for a card in the hand, the waiting decision's choices for it. The lifted card drops back on a tap elsewhere, on
 // Escape, on a second tap of its chip, or when it leaves the hand or its pile. Keyboard: the arrow keys (and Home and
-// End) move along the cards and the two buttons, Enter lifts a card or opens a pile, Escape drops it. Which card is
-// lifted is local UI state; GameScreen stays hook-free.
+// End) move along the cards and the two buttons, Enter lifts a card or opens a pile, Escape drops it. A card name in
+// the log opens its card here too, with Close (openCard.ts, #775). Which card is lifted is local UI state; GameScreen
+// stays hook-free.
 import { memo, useCallback, useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 import type { CardId } from "@terminal-dusk/engine";
@@ -13,6 +14,7 @@ import type { PileId } from "./drawerControl.ts";
 import { CloseCardContext } from "./cardFace.tsx";
 import { ChipFace, chipName } from "./handCards.tsx";
 import type { Pile, StripChip } from "./handCards.tsx";
+import { onOpenCardAsked } from "./openCard.ts";
 import { announceOpen, onOtherOpen } from "./openOne.ts";
 import { PileButton, PileSheet } from "./piles.tsx";
 
@@ -31,8 +33,8 @@ export function liftedIn(chips: readonly StripChip[], lifted: CardId | null): Ca
   return lifted !== null && chips.some((chip) => chip.card === lifted) ? lifted : null;
 }
 
-/** A lifted card, and where it was tapped: in the hand, or in a pile's sheet. */
-type Lifted = { card: CardId; from: "hand" | PileId };
+/** A lifted card, and where it was tapped: in the hand, in a pile's sheet, or as a card name in the log (#775). */
+type Lifted = { card: CardId; from: "hand" | PileId | "log" };
 
 /** Focuses the lifted card's first button, or the card itself when it offers none. */
 function focusInto(card: HTMLElement | null | undefined): void {
@@ -44,18 +46,24 @@ type HandStripProps = Readonly<{
   piles: readonly Pile[];
   counts: ReactNode;
   end?: ReactNode;
-  /** Draws a card tapped in a pile's sheet, lifted: it has no choices. */
+  /** Draws a card tapped in a pile's sheet or named in the log, lifted: it has no choices. */
   renderPileCard: (chip: StripChip) => ReactNode;
+  /** A card's chip, for a card named in the log (#775); left out, the log's card names open nothing here. */
+  chipOf?: ((card: CardId) => StripChip) | undefined;
   children: readonly ReactNode[];
 }>;
 
-function HandStripInner({ chips, piles, counts, end, renderPileCard, children }: HandStripProps) {
+function HandStripInner({ chips, piles, counts, end, renderPileCard, chipOf, children }: HandStripProps) {
   const [picked, setPicked] = useState<Lifted | null>(null);
   // The keyboard's place: a card's position in the hand, or a pile's button.
   const [place, setPlace] = useState<number | PileId>(0);
   const handCard = picked?.from === "hand" ? liftedIn(chips, picked.card) : null;
   const fromPile = piles.find((pile) => pile.id === picked?.from);
-  const pileChip = fromPile?.chips.find((chip) => chip.card === picked?.card);
+  const fromLog = picked?.from === "log" ? chipOf?.(picked.card) : undefined;
+  // A card lifted from a pile's sheet or from the log: drawn in one place, with Close only.
+  const pileChip = fromPile?.chips.find((chip) => chip.card === picked?.card) ?? fromLog;
+  // Where the keyboard goes when a card opened from the log closes (openCard.ts).
+  const logBack = useRef<(() => void) | null>(null);
   const base = useId();
   // The chips, then the piles' buttons: what the arrow keys move along.
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -71,11 +79,16 @@ function HandStripInner({ chips, piles, counts, end, renderPileCard, children }:
   // What is lifted, if anything still is: the effects below start again when it changes.
   let lifted: string | null = null;
   if (liftedAt >= 0) lifted = `hand ${liftedAt}`;
-  else if (pileChip && fromPile) lifted = `${fromPile.id} ${pileChip.card}`;
+  else if (pileChip) lifted = `${fromPile?.id ?? "log"} ${pileChip.card}`;
   const liftedElement = (): HTMLDivElement | null | undefined =>
     liftedAt >= 0 ? cardRefs.current[liftedAt] : pileCardRef.current;
   /** Where the keyboard goes back to when the lifted card drops: its chip, or its pile's button. */
   const liftedFrom = liftedAt >= 0 || !fromPile ? liftedAt : pileAt(fromPile.id);
+  /** Puts the keyboard back where the lifted card came from: its chip, its pile's button, or the log. */
+  const giveBack = (): void => {
+    if (fromLog) logBack.current?.();
+    else itemRefs.current[liftedFrom]?.focus();
+  };
 
   // A lift moves the keyboard's place onto the card, so its buttons are the next thing Enter or Tab reaches.
   useEffect(() => {
@@ -92,7 +105,7 @@ function HandStripInner({ chips, piles, counts, end, renderPileCard, children }:
     const onKey = (event: globalThis.KeyboardEvent): void => {
       if (event.key !== "Escape") return;
       setPicked(null);
-      itemRefs.current[liftedFrom]?.focus();
+      giveBack();
     };
     const onPointer = (event: PointerEvent): void => {
       const target = event.target as Node | null;
@@ -109,14 +122,25 @@ function HandStripInner({ chips, piles, counts, end, renderPileCard, children }:
     };
   }, [lifted, liftedFrom]);
 
+  // A card name in the log asks for its card (openCard.ts, #775): it opens here, and the keyboard moves onto it.
+  useEffect(
+    () =>
+      onOpenCardAsked(document, (card, back) => {
+        logBack.current = back;
+        focusOnLift.current = true;
+        setPicked({ card, from: "log" });
+      }),
+    [],
+  );
+
   // A card that has left the hand or its pile is forgotten, so it does not lift again if it comes back.
   if (picked !== null && lifted === null) setPicked(null);
 
   /** The open card's Close (cardFace.tsx): drops it, and the keyboard goes back to where it was tapped. */
   const close = useCallback((): void => {
     setPicked(null);
-    itemRefs.current[liftedFrom]?.focus();
-  }, [liftedFrom]);
+    giveBack();
+  }, [lifted, liftedFrom]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
     const next = stripMove(event.key, at, items);

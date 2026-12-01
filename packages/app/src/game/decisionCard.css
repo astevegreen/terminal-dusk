@@ -1,0 +1,182 @@
+/* The decision card (#776; note 3 and the Decision card row of docs/design/screen-layout.md): the card that asks, the
+   question and the answers that are neither a country nor a card in the hand, above the hand strip. A yes/no is the
+   big card: two halves with a clear break between them, Yes filled and No outlined, each with the card's own line for
+   it under its name. The slim card (Pass, Stop realigning) is one line in the banner row, so the map stays in view for
+   the countries it asks for. The big card lies over the map's foot, as the lifted card does, wholly between the status
+   strip and the hand strip, never scrolling inside. Sizes and colours are variables on .game for the era themes. */
+.game {
+  --decision-w: 820px;
+  --decision-pad: 8px;
+  --decision-gap: 14px;
+  --decision-yes-bg: var(--game-fg);
+  --decision-yes-fg: var(--game-bg);
+  --decision-no-edge: var(--game-fg);
+  --decision-line-size: 0.85em;
+  --decision-break: var(--game-edge);
+}
+@media (min-width: 1000px) {
+  .game {
+    --decision-w: 900px;
+    --decision-pad: 12px;
+  }
+}
+.game .asking-card {
+  order: -1;
+  box-sizing: border-box;
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 18em;
+  overflow: hidden;
+  padding: 0 12px;
+  border: 1px solid var(--game-edge);
+  border-left: var(--strip-chip-edge) solid var(--strip-neutral);
+  border-radius: 6px;
+  background: var(--lifted-bg);
+  color: inherit;
+  font: inherit;
+  font-weight: bold;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.game .asking-card[data-side="lio"],
+.game .game-asking[data-side="lio"] {
+  border-left-color: var(--strip-lio);
+}
+.game .asking-card[data-side="sae"],
+.game .game-asking[data-side="sae"] {
+  border-left-color: var(--strip-sae);
+}
+.game .asking-card:focus-visible,
+.game .decision-card button:focus-visible {
+  outline: 3px solid var(--game-fg);
+  outline-offset: -3px;
+}
+/* The big card takes no height in the banner row: it rises from the row's foot over the map. */
+.game > .game-banner:has(> .decision-card[data-size="big"]) {
+  position: relative;
+  display: block;
+  height: 0;
+  padding: 0;
+  overflow: visible;
+  background: none;
+}
+.game .decision-card[data-size="big"] {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  left: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  display: grid;
+  gap: 6px;
+  width: min(var(--decision-w), calc(100cqw - 16px));
+  margin: 0 auto;
+  max-height: calc(100cqh - var(--game-strip-h) - var(--game-top-h) - var(--game-prompt-h) - 12px);
+  padding: var(--decision-pad);
+  overflow: hidden;
+  border: 1px solid var(--game-edge);
+  border-radius: 6px;
+  background: var(--lifted-bg);
+  box-shadow: var(--lifted-shadow);
+  white-space: normal;
+}
+.game .decision-card-question {
+  margin: 0;
+  font-weight: bold;
+}
+.game .decision-card[data-size="big"] > .asking-card {
+  justify-self: start;
+}
+/* The selectors carry [data-theme] so an era theme's own button look (themes/*.css) never flattens the two halves.
+   Two halves with a break between: a thin rule down the middle of the gap. */
+.game > .game-banner .decision-halves {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--decision-gap);
+  background: linear-gradient(var(--decision-break), var(--decision-break)) center / 2px 90% no-repeat;
+}
+.game[data-theme] > .game-banner .decision-halves > button {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 2px solid var(--decision-no-edge);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--game-fg);
+  font: inherit;
+  font-weight: bold;
+  text-align: left;
+  white-space: normal;
+  cursor: pointer;
+}
+.game[data-theme] > .game-banner .decision-halves > button[data-half="yes"] {
+  background: var(--decision-yes-bg);
+  color: var(--decision-yes-fg);
+}
+.game[data-theme] > .game-banner .decision-halves > button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.game .answer-line {
+  font-size: var(--decision-line-size);
+  font-weight: normal;
+  line-height: 1.25;
+}
+/* A discard from the rival's shown hand: the cards as chips to mark, a count, and Discard. */
+.game[data-theme] > .game-banner .decision-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.game[data-theme] > .game-banner .decision-chip {
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 2px solid var(--decision-no-edge);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--game-fg);
+  font: inherit;
+  cursor: pointer;
+}
+.game[data-theme] > .game-banner .decision-chip[aria-pressed="true"] {
+  background: var(--decision-yes-bg);
+  color: var(--decision-yes-fg);
+}
+.game[data-theme] > .game-banner .decision-chips-count {
+  margin: 0;
+}
+.game > .game-banner .decision-send {
+  grid-auto-flow: row;
+  background: none;
+}
+/* The card that asks, open whole over the decision card, with Close: the lifted card's room and box. */
+.game .game-asking {
+  position: fixed;
+  right: 8px;
+  bottom: calc(var(--game-strip-h) + 4px);
+  left: 8px;
+  z-index: 4;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: calc(100% - 16px);
+  max-height: calc(100cqh - var(--game-strip-h) - var(--game-top-h) - var(--game-prompt-h) - 12px);
+  margin: 0 auto;
+  padding: 6px 8px;
+  overflow: auto;
+  border: 1px solid var(--game-edge);
+  border-left: var(--strip-chip-edge) solid var(--strip-neutral);
+  border-radius: 6px;
+  background: var(--lifted-bg);
+  box-shadow: var(--lifted-shadow);
+  white-space: normal;
+}

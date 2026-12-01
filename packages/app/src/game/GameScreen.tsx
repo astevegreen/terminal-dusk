@@ -16,7 +16,7 @@ import { EventSounds } from "../audio/useEventSounds.tsx";
 import type { Pace } from "../audio/useEventSounds.tsx";
 import { countryChoices, countryNames } from "../countryChoices.ts";
 import { gameOverText } from "../displayText.ts";
-import { decisionPrompts } from "../decisionPrompts.tsx";
+import { askingCard, decisionPrompts } from "../decisionPrompts.tsx";
 import type { CardAffiliation, CardQuestion } from "../decisionPrompts.tsx";
 import "./map/mapTheme.css";
 import "./gameScreen.css";
@@ -28,6 +28,7 @@ import { CardFace, CloseCard } from "./cardFace.tsx";
 import type { CardArt } from "./cardFace.tsx";
 import { StripCounts, chipsOf, pilesOf } from "./handCards.tsx";
 import { Abilities } from "./abilities.tsx";
+import { AskingCard } from "./askingCard.tsx";
 import { Drawers } from "./drawers.tsx";
 import { HandStrip } from "./handStrip.tsx";
 import { LogButton } from "./logButton.tsx";
@@ -43,12 +44,13 @@ import { ThinBanner } from "./thinBanner.tsx";
 import { waitingText } from "./turnCues.ts";
 import type { DeadlineRings } from "../online/matchClock.ts";
 import type { CardPoints, CardRules } from "../displayText.ts";
+import type { LogLine } from "../eventPresentation.ts";
 import type { Choice } from "../promptChoices.tsx";
 
 export type GameScreenProps = {
   frame: Frame;
-  /** Log lines, oldest first. */
-  log: string[];
+  /** Log lines, oldest first; an entry's card names open the card (#775). */
+  log: readonly LogLine[];
   /** The era of the latest eraStarted event the caller has seen, or null. */
   era: EraId | null;
   label: Label;
@@ -90,7 +92,10 @@ export type GameScreenProps = {
   turnCues?: boolean;
 };
 
-type PromptData = Pick<GameScreenProps, "frame" | "label" | "question" | "affiliation" | "allows" | "points"> & {
+type PromptData = Pick<
+  GameScreenProps,
+  "frame" | "label" | "question" | "affiliation" | "allows" | "points" | "rules" | "art"
+> & {
   /** The card in play, when it is shown open with the waiting decision's buttons (#775). */
   played: CardId | undefined;
 };
@@ -104,13 +109,26 @@ function withAllows(choices: readonly Choice[], allows: GameScreenProps["allows"
   return choices.map((c): Choice => (allows(c.value) ? c : { ...c, disabled: true }));
 }
 
+/** The decisions whose answers sit on the decision card with the card that asks (#776). */
+const ON_DECISION_CARD: ReadonlySet<Decision["kind"]> = new Set(["yesNo", "extraPlay", "realign", "discardCards"]);
+
+/** The card that asks, as the button on the decision card that opens it whole; none when no card's effect asks. */
+function askingButton({ frame, label, affiliation, points, rules, art }: Readonly<PromptData>): ReactNode {
+  const waiting = frame.decision;
+  const card = waiting && ON_DECISION_CARD.has(waiting.kind) ? askingCard(frame.view.public.stack) : undefined;
+  const chip = card === undefined ? undefined : chipsOf([card], label, points, affiliation)[0];
+  return chip && <AskingCard key={chip.card} chip={chip} rules={rules} art={art} />;
+}
+
 /** The props every prompt on the screen shares, from the frame and the display data. */
-function shared({ frame, label, question, affiliation, allows, points, played }: Readonly<PromptData>) {
+function shared(data: Readonly<PromptData>) {
+  const { frame, label, question, affiliation, allows, points, played, rules } = data;
   const hand = frame.view.mine?.hand ?? [];
   const known = frame.view.mine?.knowledge ?? [];
   const country = countryNames(frame.view.public.map);
   const stack = frame.view.public.stack;
-  return { hand, known, label, country, stack, question, affiliation, allows, points, played };
+  const asking = askingButton(data);
+  return { hand, known, label, country, stack, question, affiliation, allows, points, played, rules, asking };
 }
 
 /** The decisions that follow a card's play and go on it while it is in play (#775), and those that ask for
@@ -184,7 +202,7 @@ export function GameScreen({
   const waiting = onAnswer === undefined ? null : frame.decision;
   const played = playedCardOf(frame, waiting);
   const playedChip = played === undefined ? undefined : chipsOf([played], label, points, affiliation)[0];
-  const data = { frame, label, question, affiliation, allows, points, played };
+  const data = { frame, label, question, affiliation, allows, points, played, rules, art };
   const choices = withAllows(waiting ? countryChoices(waiting, countryNames(pub.map)) : NO_CHOICES, allows);
   const handChoices = asksForHandCards(waiting);
   return (
@@ -239,6 +257,7 @@ export function GameScreen({
             <HandStrip
               chips={chips}
               piles={pilesOf(pub, label, points, affiliation)}
+              chipOf={(card) => chipsOf([card], label, points, affiliation)[0]!}
               renderPileCard={(chip) => (
                 <CardFace chip={chip} rules={rules} art={art}>
                   <CloseCard />

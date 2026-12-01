@@ -6,7 +6,8 @@ import type { AnswerValue, CardId, EraId } from "@terminal-dusk/engine";
 import type { Frame, MatchClock } from "@terminal-dusk/host";
 import { eraText, mapNames } from "../displayText.ts";
 import type { GameNames, MapNames } from "../displayText.ts";
-import { logLine } from "../eventPresentation.ts";
+import { logEntry } from "../eventPresentation.ts";
+import type { LogLine } from "../eventPresentation.ts";
 import { logLines } from "./gameText.ts";
 import type { TransportError } from "../transport/matchTransport.ts";
 import type { FetchLike } from "../transport/remoteHttp.ts";
@@ -22,8 +23,8 @@ export type OnlineTurn = "mine" | "rival" | "over" | "loading";
 export type OnlineGameSnapshot = {
   /** The latest frame, or null before the first. */
   frame: Frame | null;
-  /** Every delivered event as a log line, oldest first. */
-  log: string[];
+  /** Every delivered event as a log line, oldest first, naming its cards (#775). */
+  log: LogLine[];
   /** The era of the latest eraStarted event, or null if none yet. */
   era: EraId | null;
   turn: OnlineTurn;
@@ -130,7 +131,7 @@ export function createOnlineGame(options: OnlineGameOptions): OnlineGame {
     const isNew = frame.seq > lastSeq;
     if (isNew) {
       const context = { ...names, ...mapNames(frame.view.public) };
-      const lines = logLines(frame.events, frame.standInRuns, (event) => logLine(event, context));
+      const lines = logLines(frame.events, frame.standInRuns, (event) => logEntry(event, context));
       log = [...log, ...lines];
       lastSeq = frame.seq;
       for (const event of frame.events) if (event.kind === "eraStarted") era = event.era;
