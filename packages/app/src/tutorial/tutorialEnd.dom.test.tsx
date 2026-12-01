@@ -14,7 +14,8 @@ import type { StandIn } from "../vsAi/test/standInAi.ts";
 import { OFFER_TEXT } from "./FullGameOffer.tsx";
 import { playUntil, pub } from "./test/playTutorial.ts";
 import type { TutorialSession } from "./tutorialSession.ts";
-import { COACHING_OVER, TutorialScreen } from "./TutorialScreen.tsx";
+import { COACHING_OVER } from "./TutorialCoach.tsx";
+import { TutorialScreen } from "./TutorialScreen.tsx";
 
 /** Every session the screen has made, in order. The sessions are the real ones. */
 const made = vi.hoisted((): TutorialSession[] => []);
@@ -103,7 +104,8 @@ async function finishedGame(edition: TutorialEdition): Promise<TutorialSession> 
   return started;
 }
 
-const coachText = (): string => screen.querySelector(".tutorial-coach")?.textContent ?? "";
+/** The coach's words, without its Skip and Next buttons (#781). */
+const coachText = (): string => screen.querySelector(".tutorial-coach-body")?.textContent ?? "";
 const replayControls = () => screen.querySelector('nav[aria-label="Replay controls"]');
 const replayMenu = (): Element => screen.querySelector(".game-menu-body")!;
 
