@@ -1,10 +1,11 @@
 // The fuzz suite and R8a's once-only cards (#205): some fuzz cards are flagged removeAfterEvent, the card count
 // includes the removed pile, the removed pile and the turn-start refill are checked against the state before each
 // step, and the fuzz games reach every way a flagged card can leave play.
-import { apply, createGame, seedHash } from "@terminal-dusk/engine";
+import { createGame, seedHash } from "@terminal-dusk/engine";
 import type { Answer, CardDef, GameState, Setup } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { checkCards } from "./checks.ts";
+import { answeredSteps, withSteps } from "./coverage.ts";
 import { FUZZ_CARDS, playFuzzGame, randomGame, ruleset } from "./play.ts";
 import { seededRng } from "./random.ts";
 import { flaggedLeft, handSizeFor, LEAVING, noteUse } from "./removed.ts";
@@ -191,19 +192,14 @@ describe("the fuzz games move flagged cards out of play every way", () => {
         reshuffle: 0,
       };
       for (let game = 1; game <= GAMES; game++) {
-        const { record } = playFuzzGame(game);
-        const created = createGame(ruleset, record.setup, record.seed);
-        if (!created.ok) throw new Error(`createGame failed: ${created.error.code}`);
-        let state = created.value.state;
+        // Each game runs every check once; the counts read the steps that pass kept, not a replay of its record.
+        const { steps } = withSteps((watch) => playFuzzGame(game, ruleset, "playFuzzGame", watch));
         const uses = new Map<string, Use>();
-        for (const answer of record.answers) {
+        for (const { before, answer, events, after } of answeredSteps(steps)) {
           noteUse(uses, answer);
-          const next = apply(ruleset, state, answer);
-          if (!next.ok) throw new Error(`apply failed: ${next.error.code}`);
-          for (const left of flaggedLeft(LEAVING, uses, state, answer, next.value.state)) counts[kindOf(left)] += 1;
-          const reshuffled = next.value.events.some((e) => e.kind === "drawPileReshuffled");
-          if (reshuffled && state.public.removed.length > 0) counts.reshuffle += 1;
-          state = next.value.state;
+          for (const left of flaggedLeft(LEAVING, uses, before, answer, after)) counts[kindOf(left)] += 1;
+          const reshuffled = events.some((e) => e.kind === "drawPileReshuffled");
+          if (reshuffled && before.public.removed.length > 0) counts.reshuffle += 1;
         }
       }
       expect(counts.ownEvent).toBeGreaterThan(0);
