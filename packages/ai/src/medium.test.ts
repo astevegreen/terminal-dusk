@@ -76,12 +76,16 @@ describe("the Medium tier", () => {
     }
   });
 
-  it("plays whole games on the test map: every answer legal, every game ends, each answer inside the time limit", () => {
-    for (let seed = 1; seed <= 5; seed++) {
-      const { slowest } = playMedium(escalationRuleset, newMapGame(seed), `test map game ${seed}`);
-      expect(slowest).toBeLessThan(SLOWEST_MS);
-    }
-  });
+  it(
+    "plays whole games on the test map: every answer legal, every game ends, each answer inside the time limit",
+    () => {
+      for (let seed = 1; seed <= 5; seed++) {
+        const { slowest } = playMedium(escalationRuleset, newMapGame(seed), `test map game ${seed}`);
+        expect(slowest).toBeLessThan(SLOWEST_MS);
+      }
+    },
+    WHOLE_GAMES_MS,
+  );
 
   it(
     "plays whole games with the real first deck on the test map and the six-region map",

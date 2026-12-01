@@ -7,6 +7,9 @@ import type { GameRecord, Played } from "./play.ts";
 import { branchTaken } from "./playedBy.ts";
 import { seededRng } from "./random.ts";
 
+// Whole games and deep searches take seconds here, and far longer on a loaded PC: past Vitest's 5-second default.
+const WHOLE_GAMES_MS = 60_000;
+
 type Final = Played["final"];
 
 const gamesBySide = new Map<Side, Played[]>();
@@ -45,13 +48,17 @@ function playedByBranches(record: GameRecord): { then: number; else: number } {
 }
 
 describe("Easy in the fuzz games", () => {
-  it("answers its own side's decisions with the AI on either side, and the game still passes every check", () => {
-    for (const easy of SIDES) {
-      const finals = easyFinals(easy);
-      expect(finals).toHaveLength(20);
-      for (const final of finals) expect(final.public.status.kind).toBe("over");
-    }
-  });
+  it(
+    "answers its own side's decisions with the AI on either side, and the game still passes every check",
+    () => {
+      for (const easy of SIDES) {
+        const finals = easyFinals(easy);
+        expect(finals).toHaveLength(20);
+        for (const final of finals) expect(final.public.status.kind).toBe("over");
+      }
+    },
+    WHOLE_GAMES_MS,
+  );
 
   it("reaches the lasting markers of R4b's cards: as each side, at least one Easy game ends with markers set", () => {
     for (const easy of SIDES) {
@@ -73,20 +80,24 @@ describe("Easy in the fuzz games", () => {
     }
   });
 
-  it("does not always answer first in the simultaneous opening pick", () => {
-    const firstSides = new Set<Side | "both">();
-    for (let game = 1; game <= 30; game++) {
-      const rng = seededRng(game);
-      const { setup, seed } = randomGame(rng, game);
-      const answers: Answer[] = playGame(
-        ruleset,
-        `Easy as lio, game ${game}`,
-        setup,
-        seed,
-        easyChooser(ruleset, "lio", rng),
-      ).record.answers;
-      firstSides.add(answers[0]!.side);
-    }
-    expect(firstSides.size).toBe(2);
-  });
+  it(
+    "does not always answer first in the simultaneous opening pick",
+    () => {
+      const firstSides = new Set<Side | "both">();
+      for (let game = 1; game <= 30; game++) {
+        const rng = seededRng(game);
+        const { setup, seed } = randomGame(rng, game);
+        const answers: Answer[] = playGame(
+          ruleset,
+          `Easy as lio, game ${game}`,
+          setup,
+          seed,
+          easyChooser(ruleset, "lio", rng),
+        ).record.answers;
+        firstSides.add(answers[0]!.side);
+      }
+      expect(firstSides.size).toBe(2);
+    },
+    WHOLE_GAMES_MS,
+  );
 });
