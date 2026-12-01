@@ -8,14 +8,15 @@ import type { Decision } from "@terminal-dusk/engine";
 
 type DecisionId = Decision["id"];
 
-/** The two piles whose cards a sheet lists (#774). */
-export type PileId = "discard" | "removed";
+/** The piles whose cards a sheet lists (#774), and both hands in a replay (#780). */
+export type PileId = "discard" | "removed" | "hands";
 
 /** What the game screen opens. */
 export type PanelId = "menu" | "log" | "details" | PileId;
 
 /** Whether `panel` is a pile's sheet, which gives the keyboard back to its button however it closes. */
-export const isPile = (panel: PanelId): panel is PileId => panel === "discard" || panel === "removed";
+export const isPile = (panel: PanelId): panel is PileId =>
+  panel === "discard" || panel === "removed" || panel === "hands";
 
 /** The player opened `panel` while `forId` waited (null: no decision waited), or null: none is open. */
 export type Opened = { panel: PanelId; forId: DecisionId | null } | null;

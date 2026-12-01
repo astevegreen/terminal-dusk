@@ -37,7 +37,7 @@ test("play against the AI: pick LIO and tap through a whole game against the wor
   await expect(page.getByTestId("log")).toBeHidden();
   // The finished game can be watched back, and Close returns to it.
   await menuClick(page, "Watch replay");
-  await expect(page.getByText(/^Step 1 of \d+$/)).toBeVisible();
+  await expect(page.getByText(/^Move 1 of \d+$/)).toBeVisible();
   // The replay's Details panel names the difficulty, as the game's does (#493).
   await openDetails(page);
   const details = page.getByRole("dialog", { name: "Game details" });

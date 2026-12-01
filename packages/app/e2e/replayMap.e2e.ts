@@ -24,8 +24,8 @@ test("replay: the map fills the screen, the controls sit at the bottom edge, and
   await fixRandom(page, 1);
   await playToGameOver(page);
   await menuClick(page, "Watch replay");
-  const step = page.getByText(/^Step \d+ of \d+$/);
-  await expect(step).toHaveText(/^Step 1 of \d+$/);
+  const step = page.locator(".replay-move");
+  await expect(step).toHaveText(/^Move 1 of \d+$/);
   const total = Number(/of (\d+)$/.exec(await step.innerText())![1]);
   const viewport = page.viewportSize()!;
 
@@ -45,7 +45,7 @@ test("replay: the map fills the screen, the controls sit at the bottom edge, and
   await expect(page.getByRole("navigation", { name: "Replay controls" })).toHaveCount(1);
   await expect(page.locator(".game-bottom").getByRole("navigation", { name: "Replay controls" })).toBeVisible();
   // All five are on the screen in full, none scrolled out of the bottom edge.
-  for (const name of ["First", "Back", "Next", "Last"])
+  for (const name of ["First", "Back", "Forward", "Last"])
     await expect(page.getByRole("button", { name, exact: true })).toBeInViewport({ ratio: 1 });
   await expect(step).toBeInViewport({ ratio: 1 });
   await expect(topBar.getByTestId("status-bar")).toBeVisible();
@@ -61,34 +61,37 @@ test("replay: the map fills the screen, the controls sit at the bottom edge, and
   let before = await markers(page);
   for (let k = 1; k < total && (await touched.count()) === 0; k++) {
     before = await markers(page);
-    await page.getByRole("button", { name: "Next", exact: true }).click();
-    await expect(step).toHaveText(`Step ${k + 1} of ${total}`);
+    await page.getByRole("button", { name: "Forward", exact: true }).click();
+    await expect(step).toHaveText(`Move ${k + 1} of ${total}`);
   }
   await expect(touched.first()).toBeVisible();
   expect(await markers(page)).not.toEqual(before);
   await shoot(page, testInfo, "replay", "touched");
 
-  // Both hands are in the Details panel, which a tap on Details opens.
+  // Both hands are in the Hands button's sheet (#780).
+  await page.getByRole("button", { name: /^Both hands, \d+ cards$/ }).click();
+  const hands = page.getByRole("dialog", { name: "Both hands" });
+  await expect(hands.getByText(/^LIO hand \(\d+\)$/)).toBeVisible();
+  await expect(hands.getByText(/^SAE hand \(\d+\)$/)).toBeVisible();
+  await expectTapTargets(page);
+  await hands.getByRole("button", { name: "Close", exact: true }).click();
   await openDetails(page);
   const details = page.getByRole("dialog", { name: "Game details" });
-  await expect(details.getByText("LIO hand")).toBeVisible();
-  await expect(details.getByText("SAE hand")).toBeVisible();
   await expectTapTargets(page);
   await expectNoPageScroll(page);
   await shoot(page, testInfo, "replay", "details-open");
   await details.getByRole("button", { name: "Close", exact: true }).click();
 
-  // The last step: the seed check in the menu, the page still unscrolled.
+  // The last step: the page still unscrolled, with Close in the menu.
   await page.getByRole("button", { name: "Last", exact: true }).click();
   await openMenu(page);
-  await expect(menuBody(page).getByText(/^Seed checked: \S+/)).toBeVisible();
+  await expect(menuBody(page).getByRole("button", { name: "Close", exact: true })).toBeVisible();
   await expectNoPageScroll(page);
   expect((await box(topBar)).height).toBeLessThanOrEqual(viewport.height * 0.12);
   await shoot(page, testInfo, "replay", "last-step");
 
-  // The Details panel holds the result and the seed check in full.
+  // The Details panel holds the seed check; the result is in the status strip.
   await openDetails(page);
-  await expect(details.getByText(/^Game over: .+, .+$/)).toBeVisible();
   await expect(details.getByText(/^Seed checked: \S+$/)).toBeVisible();
   await expectNoPageScroll(page);
 });

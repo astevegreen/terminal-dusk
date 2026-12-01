@@ -1,20 +1,19 @@
 // The replay viewer: steps through a finished game's recorded frames, both hands showing. It shows what the
 // recording holds and never runs the rules. Since #493 it is the game screen itself (GameScreen), as a spectator
-// sees it: the drawn map fills the screen with each step's influence and lights the countries that step touched,
-// the step controls sit at the bottom edge, Close and the seed check in the strip's menu (#770), and both hands in the
-// Details panel.
-import { SIDES } from "@terminal-dusk/engine";
-import type { CardId, EraId, Side } from "@terminal-dusk/engine";
+// sees it: the drawn map fills the screen with each step's influence and lights the countries that step touched, the
+// thin banner says what the step did (its newest move, and the result on the last step), and since #780 the step
+// controls sit at the hand strip's left end, where the hand would be, with a Hands button that opens both hands
+// (ReplayControls). Close is in the menu and the seed check in the Details panel's This game section.
+import type { CardId, EraId } from "@terminal-dusk/engine";
 import type { Frame, ReplayFrame } from "@terminal-dusk/host";
-import { useState } from "react";
-import { eraText, gameOverText, mapNames } from "../displayText.ts";
+import { useEffect, useState } from "react";
+import { eraText, mapNames } from "../displayText.ts";
 import { logEntry } from "../eventPresentation.ts";
 import type { CardAffiliation, CardQuestion } from "../decisionPrompts.tsx";
 import type { CardRules } from "../displayText.ts";
 import { GameScreen } from "../game/GameScreen.tsx";
-import { HandCard, Region } from "../game/regions.tsx";
-import type { Label } from "../game/regions.tsx";
 import type { ReplayRecording } from "./recording.ts";
+import { ReplayControls } from "./ReplayControls.tsx";
 import { difficultyText } from "../vsAi/difficulty.tsx";
 import "./replayScreen.css";
 
@@ -24,9 +23,11 @@ export type ReplayScreenProps = {
   /** A card's yes/no question, for the read-only prompts. Display data only. */
   question: CardQuestion;
   affiliation: CardAffiliation;
-  /** A card's rules text, shown under its name in both hands; left out, the hands show names only. */
+  /** A card's rules text, shown on a card when it opens; left out, cards show names only. */
   rules?: CardRules | undefined;
   onClose: () => void;
+  /** How long Play waits between steps, in milliseconds; 1500 when left out. */
+  stepMs?: number;
 };
 
 const TAP = { minHeight: 44, minWidth: 44 } as const;
@@ -42,7 +43,7 @@ function eraAt(frames: readonly ReplayFrame[], index: number): EraId | null {
 /**
  * One recorded step as a spectator's frame, so the game screen draws it: the public state, the counts and that
  * step's events (which light the countries it touched). No hand of its own and no decision to answer; both hands
- * are shown apart, in the Details panel, exactly as the recording holds them.
+ * are shown apart, from the Hands button, exactly as the recording holds them.
  */
 export function spectatorFrame(recording: ReplayRecording, frame: ReplayFrame): Frame {
   const { public: pub, counts, meta } = frame.view;
@@ -57,45 +58,6 @@ export function spectatorFrame(recording: ReplayRecording, frame: ReplayFrame): 
   };
 }
 
-function Controls({ index, count, onGo }: Readonly<{ index: number; count: number; onGo: (index: number) => void }>) {
-  const first = index === 0;
-  const last = index === count - 1;
-  return (
-    <nav aria-label="Replay controls" className="replay-controls">
-      <button type="button" style={TAP} disabled={first} onClick={() => onGo(0)}>
-        First
-      </button>
-      <button type="button" style={TAP} disabled={first} onClick={() => onGo(index - 1)}>
-        Back
-      </button>
-      <span>{`Step ${index + 1} of ${count}`}</span>
-      <button type="button" style={TAP} disabled={last} onClick={() => onGo(index + 1)}>
-        Next
-      </button>
-      <button type="button" style={TAP} disabled={last} onClick={() => onGo(count - 1)}>
-        Last
-      </button>
-    </nav>
-  );
-}
-
-function Hands({ frame, label, rules }: Readonly<{ frame: ReplayFrame; label: Label; rules: CardRules | undefined }>) {
-  return (
-    <Region id="hands" title="Both hands" className="replay-hands">
-      {SIDES.map((side: Side) => (
-        <div key={side}>
-          <h2>{`${side.toUpperCase()} hand`}</h2>
-          <ol>
-            {frame.view.sides[side].hand.map((card) => (
-              <HandCard key={card} card={card} label={label} rules={rules} />
-            ))}
-          </ol>
-        </div>
-      ))}
-    </Region>
-  );
-}
-
 /** The viewer at step `index` (counting from 0). It uses no state of its own, so a test can drive it. */
 export function ReplayView({
   recording,
@@ -106,7 +68,16 @@ export function ReplayView({
   onClose,
   index,
   onGo,
-}: Readonly<ReplayScreenProps & { index: number; onGo: (index: number) => void }>) {
+  playing = false,
+  onPlay = () => {},
+}: Readonly<
+  Omit<ReplayScreenProps, "stepMs"> & {
+    index: number;
+    onGo: (index: number) => void;
+    playing?: boolean;
+    onPlay?: (playing: boolean) => void;
+  }
+>) {
   const { frames } = recording;
   const frame = frames[index];
   if (!frame) return <p role="alert">This replay has no frames.</p>;
@@ -116,17 +87,7 @@ export function ReplayView({
     .flatMap((f) =>
       f.events.map((event) => logEntry(event, { card: label, era: eraText, ...mapNames(f.view.public) })),
     );
-  // The seed check is in the menu and, with the game's result, in the Details panel. The AI's difficulty is in the
-  // Details panel's head, as in the game (#508).
-  const seed = `Seed checked: ${recording.seedHash}`;
-  const menu = (
-    <>
-      <button type="button" style={TAP} onClick={onClose}>
-        Close
-      </button>
-      {atLast && <p>{seed}</p>}
-    </>
-  );
+  const { lio, sae } = frame.view.sides;
   return (
     <main className="game-page replay">
       <GameScreen
@@ -139,26 +100,47 @@ export function ReplayView({
         rules={rules}
         onAnswer={undefined}
         refusal={null}
-        menu={menu}
-        foot={<Controls index={index} count={frames.length} onGo={onGo} />}
-        // Only Next sounds a step: First, Last and Back are silent.
+        menu={
+          <button type="button" style={TAP} onClick={onClose}>
+            Close
+          </button>
+        }
+        foot={<ReplayControls index={index} count={frames.length} playing={playing} onGo={onGo} onPlay={onPlay} />}
+        hands={{ lio: lio.hand, sae: sae.hand }}
+        // Only a single step forward sounds: First, Last and Back are silent.
         soundPace="step"
         // The step's move goes in the banner (#780), and no home box pulses on a recorded step (#771).
         turnCues={false}
         {...(recording.aiTier === undefined ? {} : { detailsNote: difficultyText(recording.aiTier) })}
-        extraDetails={
-          <>
-            {atLast && recording.status.kind === "over" && <p>{gameOverText(recording.status)}</p>}
-            {atLast && <p>{seed}</p>}
-            <Hands frame={frame} label={label} rules={rules} />
-          </>
-        }
+        extraDetails={atLast ? <p>{`Seed checked: ${recording.seedHash}`}</p> : undefined}
       />
     </main>
   );
 }
 
-export function ReplayScreen(props: Readonly<ReplayScreenProps>) {
+export function ReplayScreen({ stepMs = 1500, ...props }: Readonly<ReplayScreenProps>) {
   const [index, setIndex] = useState(0);
-  return <ReplayView {...props} index={index} onGo={setIndex} />;
+  const [playing, setPlaying] = useState(false);
+  const last = props.recording.frames.length - 1;
+  // Play steps on every `stepMs` and stops at the last step.
+  useEffect(() => {
+    if (!playing) return undefined;
+    const timer = setInterval(() => {
+      setIndex((at) => Math.min(at + 1, last));
+    }, stepMs);
+    return () => clearInterval(timer);
+  }, [playing, stepMs, last]);
+  if (playing && index >= last) setPlaying(false);
+  return (
+    <ReplayView
+      {...props}
+      index={index}
+      onGo={(to) => {
+        setPlaying(false);
+        setIndex(to);
+      }}
+      playing={playing}
+      onPlay={setPlaying}
+    />
+  );
 }

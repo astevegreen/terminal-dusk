@@ -140,6 +140,7 @@ function GamePanelsInner({ waitingId, children }: Readonly<{ waitingId: Decision
         details: `${id}-details`,
         discard: `${id}-discard`,
         removed: `${id}-removed`,
+        hands: `${id}-hands`,
       },
       shown,
       logOpen,

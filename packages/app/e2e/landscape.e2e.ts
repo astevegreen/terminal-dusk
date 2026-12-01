@@ -121,7 +121,7 @@ test("Details opens its panel, Close and Escape close it, and a new decision clo
 
   await openDetails(page);
   await expect(details).toHaveAttribute("aria-expanded", "true");
-  for (const id of ["opponent", "table", "contingency"]) await expect(page.getByTestId(id)).toBeVisible();
+  for (const id of ["opponent", "this-game", "contingency"]) await expect(page.getByTestId(id)).toBeVisible();
   // Test mode's own controls above the game leave it shorter, and the open panel still leaves the map tools clear.
   await expectToolsTappable(page.getByTestId("map-area"));
   await expectNoPageScroll(page);

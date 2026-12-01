@@ -11,7 +11,6 @@ import { closedText } from "./tracks.tsx";
 import { ZoomableMap } from "./ZoomableMap.tsx";
 
 export type { Label } from "../displayText.ts";
-const DISCARD_SHOWN = 5;
 
 /**
  * A named region: an accessible name and a test id. `role` overrides the section's region role (the log);
@@ -87,25 +86,60 @@ export function StatusBar({ frame, era }: Readonly<{ frame: Frame; era: EraId | 
   );
 }
 
-/** What the strip has no room to show, on one line at the top of the Details panel (#770). */
-export function ThisGame({ frame }: Readonly<{ frame: Frame }>) {
+/**
+ * The Details panel's first section (#770, #780): what the strip has no room to show on one line, then the era in
+ * full with its years (#674), the opponent, the AI's difficulty (`note`, a game against the AI), the deck, the cards
+ * in play, and what the page adds after them (a replay's seed check, an online game's deadline).
+ */
+export function ThisGame({
+  frame,
+  era,
+  label,
+  note,
+  children,
+}: Readonly<{ frame: Frame; era: EraId | null; label: Label; note?: string | undefined; children?: ReactNode }>) {
   const pub = frame.view.public;
   const end = pub.map?.scoring?.track.end;
   const parts = [viewerText(frame), statusText(frame), playsText(pub)];
   if (end !== undefined) parts.push(`${end} at either end wins`);
   if (end !== undefined && pub.escalation !== undefined)
     parts.push(`Escalation: ${ESCALATION_NAME[pub.escalation] ?? ""}`, closedText(pub));
-  return <p className="game-this-game">{parts.join(" · ")}</p>;
+  return (
+    <Region id="this-game" title="This game">
+      <p className="game-this-game">{parts.join(" · ")}</p>
+      <Region id="era" title="Era">
+        <p>{eraLine(pub, era)}</p>
+      </Region>
+      <Opponent frame={frame} />
+      {note !== undefined && <p data-testid="ai-difficulty">{note}</p>}
+      <p>{`Deck: ${frame.view.counts.deck} cards`}</p>
+      <p>{`In play: ${names(pub.inPlay, label)}`}</p>
+      {children}
+    </Region>
+  );
 }
 
-/**
- * The era in the Details panel's head (#674), in full, with its years. In the head, so the panel is no taller and
- * still fits a 390 px screen unscrolled.
- */
-export function Era({ pub, era }: Readonly<{ pub: PublicState; era: EraId | null }>) {
+/** The lasting markers' labels (`public.markers`), in the order they were set (#780). */
+export function Records({ pub }: Readonly<{ pub: PublicState }>) {
   return (
-    <Region id="era" title="Era" className="game-drawer-era">
-      <p>{eraLine(pub, era)}</p>
+    <Region id="records" title="Records">
+      <p>{pub.markers.length === 0 ? "None yet" : pub.markers.join(", ")}</p>
+    </Region>
+  );
+}
+
+/** A short key to what the map draws, for a player who has not met it (#780). Its words are placeholders. */
+export function MapKey() {
+  return (
+    <Region id="map-key" title="How to read the map">
+      <ul>
+        <li>
+          Plaque: a country, with its name, stability, both sides&apos; influence and a mark if it is a battleground.
+        </li>
+        <li>Badge: a country where plaques would overlap, with its net influence; a ring marks a battleground.</li>
+        <li>Pips: on a region&apos;s label, each side&apos;s level there, one to three.</li>
+        <li>Glow: a country you may pick now. Tap one to answer.</li>
+      </ul>
     </Region>
   );
 }
@@ -155,24 +189,13 @@ export function HandCard({
   );
 }
 
-export function Opponent({ frame }: Readonly<{ frame: Frame }>) {
+function Opponent({ frame }: Readonly<{ frame: Frame }>) {
   if (frame.viewer === "spectator") return null;
   return (
     <Region id="opponent" title="Opponent">
       {SIDES.filter((s) => s !== frame.viewer).map((s) => (
         <p key={s}>{holds(frame, s)}</p>
       ))}
-    </Region>
-  );
-}
-
-export function Table({ pub, label }: Readonly<{ pub: PublicState; label: Label }>) {
-  const { inPlay, discard } = pub;
-  const newest = discard.slice(-DISCARD_SHOWN).reverse();
-  return (
-    <Region id="table" title="Table">
-      <p>{`In play: ${names(inPlay, label)}`}</p>
-      <p>{`Discard pile: ${discard.length} cards. Last ${DISCARD_SHOWN}, newest first: ${names(newest, label)}`}</p>
     </Region>
   );
 }

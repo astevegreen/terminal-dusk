@@ -6,6 +6,7 @@ import type { CardAffiliation, CardQuestion } from "../../decisionPrompts.tsx";
 import { gameOverText } from "../../displayText.ts";
 import type { CardPoints, CardRules } from "../../displayText.ts";
 import { GameScreen } from "../../game/GameScreen.tsx";
+import { LiveMove } from "../../replay/ReplayControls.tsx";
 import { ReplayScreen } from "../../replay/ReplayScreen.tsx";
 import type { ReplayRecording } from "../../replay/recording.ts";
 import { SIDE_NAME } from "../lobbyText.ts";
@@ -86,6 +87,7 @@ export function WatchView({
           onAnswer={undefined}
           refusal={null}
           deadlines={turn === "over" ? undefined : snapshot.rings}
+          foot={<LiveMove seq={frame.seq} />}
           menu={
             <>
               {backButton}

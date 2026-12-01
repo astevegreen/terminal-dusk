@@ -94,14 +94,21 @@
   margin: 0;
   padding: 12px 8px;
 }
+/* The lists scroll together, so both hands of a replay (#780) share one scroll. */
+.game .pile-sheet-body {
+  min-height: 0;
+  overflow: auto;
+}
+.game .pile-sheet-part-title {
+  margin: 4px 8px 0;
+  font-size: 0.9em;
+}
 .game .pile-sheet-cards {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  min-height: 0;
   margin: 0;
   padding: 6px;
-  overflow: auto;
   list-style: none;
 }
 .game .pile-sheet-cards > li {

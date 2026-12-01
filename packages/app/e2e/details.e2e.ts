@@ -11,31 +11,36 @@ import { detailsItem, logButton, menuBody, menuButton, openDetails, openMenu } f
 import { isLarge, sizesFor } from "./sizes.ts";
 import { NO_MAP_PAGE, startSixRegionGame } from "./start.ts";
 
-const OLD_DETAILS_TAB = ["opponent", "table", "contingency"];
+const OLD_DETAILS_TAB = ["opponent", "this-game", "contingency"];
 const panelOf = (page: Page): Locator => page.getByRole("dialog", { name: "Game details", includeHidden: true });
 const drawerOf = (page: Page): Locator => page.getByRole("dialog", { name: "Game log", includeHidden: true });
 
-/** Each part of the old Details tab shows in full: inside the screen, and inside the panel's own box, unscrolled. */
+/**
+ * Each part of the Details panel (#780) can be scrolled to, and then shows in full inside the screen and inside the
+ * panel's own box. The panel scrolls (its body is a keyboard-reachable group) now that it holds five sections.
+ */
 async function expectAllShown(page: Page): Promise<void> {
   const panel = panelOf(page);
   const body = panel.locator(".game-details-body");
-  const [scrollHeight, clientHeight] = await body.evaluate((el) => [el.scrollHeight, el.clientHeight] as const);
-  expect(scrollHeight, "nothing to scroll inside the panel").toBeLessThanOrEqual(clientHeight + 1);
+  await expect(body).toHaveAttribute("tabindex", "0");
   const inside = await box(body);
-  for (const id of OLD_DETAILS_TAB) {
+  for (const id of [...OLD_DETAILS_TAB, "records", "map-key"]) {
     const part = page.getByTestId(id);
+    await part.scrollIntoViewIfNeeded();
     await expect(part, id).toBeInViewport({ ratio: 1 });
     const b = await box(part);
     expect(b.top, id).toBeGreaterThanOrEqual(inside.top - 0.5);
     expect(b.bottom, id).toBeLessThanOrEqual(inside.bottom + 0.5);
   }
-  // The rival's hand is a number only, as it was in the tab.
+  // The rival's hand is a number only, as it was in the tab; the discard pile is the strip's button now.
   await expect(page.getByTestId("opponent")).toHaveText(/^SAE holds \d+ cards$/);
-  await expect(page.getByTestId("table")).toContainText("In play:");
-  await expect(page.getByTestId("table")).toContainText("Discard pile:");
+  await expect(page.getByTestId("this-game")).toContainText("In play:");
+  await expect(page.getByTestId("this-game")).toContainText("Deck:");
+  await expect(page.getByTestId("this-game")).not.toContainText("Discard pile:");
   for (const deck of ["LIO:", "SAE:", "World:"]) await expect(page.getByTestId("contingency")).toContainText(deck);
   // Each side's special ability (#602), in full and inside the panel too.
   const abilities = page.getByTestId("abilities");
+  await abilities.scrollIntoViewIfNeeded();
   await expect(abilities).toBeInViewport({ ratio: 1 });
   const a = await box(abilities);
   expect(a.top, "abilities").toBeGreaterThanOrEqual(inside.top - 0.5);

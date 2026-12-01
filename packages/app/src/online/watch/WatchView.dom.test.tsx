@@ -73,6 +73,30 @@ describe("WatchView on the six-region map (#768)", () => {
     expect(screen.querySelector('[aria-label="Replay controls"]')).not.toBeNull();
   });
 
+  it("counts the moves so far in a live game, 'Move k of k', and follows the newest as moves arrive (#780)", async () => {
+    const { live } = await watched(sixRegionMapConfig());
+    const move = (): string => screen.querySelector(".replay-move")?.textContent ?? "";
+    await draw(live, "rival", null);
+    expect(move()).toBe(`Move ${live.seq + 1} of ${live.seq + 1}`);
+    await draw({ ...live, seq: live.seq + 3 }, "rival", null);
+    expect(move()).toBe(`Move ${live.seq + 4} of ${live.seq + 4}`);
+    expect(screen.querySelector('nav[aria-label="Move counter"]')).not.toBeNull();
+  });
+
+  it("shows no hidden card in a live watched game: no Hands button, no hand, none of the hands' cards (#780)", async () => {
+    const { live, recording } = await watched(sixRegionMapConfig());
+    await draw(live, "rival", null);
+    expect(screen.querySelector('[data-pile="hands"]')).toBeNull();
+    expect(screen.querySelector(".strip-chip")).toBeNull();
+    const hidden = (["lio", "sae"] as const).flatMap((side) => recording.frames[0]!.view.sides[side].hand);
+    expect(hidden.length).toBeGreaterThan(0);
+    const html = screen.innerHTML;
+    for (const card of hidden) {
+      expect(html).not.toMatch(new RegExp(`\\b${cardName(card)}\\b`));
+      expect(html).not.toContain(`"${card}"`);
+    }
+  });
+
   it("draws no map for a game stored before the change, which has none", async () => {
     const { live } = await watched({ ...firstDeckConfig(), matchId: "old-1" });
     await draw(live, "rival", null);
