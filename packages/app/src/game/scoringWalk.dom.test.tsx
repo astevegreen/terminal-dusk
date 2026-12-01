@@ -157,10 +157,64 @@ describe("an era's scoring walks through the regions, then shows its total (#777
     const scoringFrame = after(start, ERA);
     await show(scoringFrame);
     await click("Next region");
-    await show(after(scoringFrame, [{ kind: "playPassed", visibility: "public", side: "sae" }]));
+    const newer = after(scoringFrame, [{ kind: "playPassed", visibility: "public", side: "sae" }]);
+    const later = { ...newer, view: { ...newer.view, public: { ...newer.view.public, turn: 7 } } };
+    await show(later);
     expect(card()!.textContent).toContain("Eastern Reach");
+    // The newer frame's board is not on screen yet: the strip still shows the scoring frame's turn.
+    expect(page.querySelector(".strip-turn")!.textContent).not.toContain("7");
     await click("Show the total");
     expect(total()!.textContent).toContain("Western Shore");
+    await click("Continue");
+    expect(page.querySelector(".strip-turn")!.textContent).toContain("7");
+  });
+
+  it("answers nothing from a frame the walk holds once a newer one has come", async () => {
+    const start = first();
+    await show(start);
+    const asking: Frame = {
+      ...after(start, ERA),
+      decision: { id: "d", side: "lio", kind: "yesNo", options: {} },
+    };
+    const answers: unknown[] = [];
+    const draw = (frame: Frame) =>
+      act(async () =>
+        root.render(
+          <GameScreen
+            frame={frame}
+            log={[]}
+            era={null}
+            label={cardName}
+            question={cardQuestion}
+            affiliation={cardAffiliation}
+            points={pointsOf(fixtureRuleset)}
+            onAnswer={(value) => answers.push(value)}
+          />,
+        ),
+      );
+    await draw(asking);
+    const hasAnswers = (): boolean =>
+      page.querySelector('[data-testid="decision"] button, .game-banner button') !== null;
+    expect(hasAnswers()).toBe(true);
+    await draw({ ...after(asking, []), decision: null });
+    expect(hasAnswers()).toBe(false);
+  });
+
+  it("reads the levels and battlegrounds of the era that scored, though the frame already shows the next era", async () => {
+    const start = first();
+    await show(start);
+    const pub = start.view.public;
+    const lists = {
+      ...pub.map!,
+      battlegrounds: [
+        { era: "era-1", countries: ["w1"] },
+        { era: "era-2", countries: [] },
+      ],
+    };
+    const scoringFrame = after(start, ERA);
+    const next = { ...scoringFrame, view: { ...scoringFrame.view, public: { ...pub, map: lists, era: "era-2" } } };
+    await show(next);
+    expect(card()!.querySelector('[data-side="lio"]')!.textContent).toContain("1 of 1 battleground");
   });
 
   it("walks a second scoring after the first one's total is closed", async () => {

@@ -5,6 +5,7 @@
 // the points and the track's moves are the events' own, never worked out here.
 import { controller } from "@terminal-dusk/engine";
 import type { GameEvent, PublicState, RegionId, RegionLevel, ScoreChanged, Side } from "@terminal-dusk/engine";
+import type { Frame } from "@terminal-dusk/host";
 import { closedRegions, isBattleground, regionStanding } from "@terminal-dusk/host/first-deck";
 
 /** One region as the events scored it, and the track's move that followed it, if there was one. */
@@ -14,7 +15,7 @@ export type ScoredRegion = { region: RegionId; lio: number; sae: number; move: {
 export type ScoringBatch = { regions: readonly ScoredRegion[]; track: { from: number; to: number } | null };
 
 /** What the walk keeps of one scoring: its events, sorted, and the public part of the frame they came in. */
-export type ScoringEntry = { batch: ScoringBatch; pub: PublicState };
+export type ScoringEntry = { batch: ScoringBatch; pub: PublicState; frame: Frame };
 
 /**
  * The scoring in a frame's events, or null when no region scored. A region's own move is the `scoreChanged` that

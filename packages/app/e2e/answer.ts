@@ -258,6 +258,7 @@ export async function answerTowardPlacing(page: Page): Promise<void> {
  * again after opening it from its tab, then each card in the strip, lifted in turn, with its buttons in order.
  */
 export async function answerOnce(page: Page): Promise<void> {
+  await endScoringWalk(page);
   if (await tapUntilTaken(page, decisionButtons(page))) return;
   if (await answerOnPlayed(page)) return;
   if (await tapCountriesUntilTaken(page)) return;
@@ -270,4 +271,13 @@ export async function answerOnce(page: Page): Promise<void> {
     if (await tapUntilTaken(page, answerButtons(liftedCard(page)))) return;
   }
   throw new Error("every choice was refused");
+}
+
+/** An era's scoring card or total panel (#777), which holds the newer frames of a game until it is closed. */
+export const scoringWalk = (page: Page): Locator =>
+  page.getByTestId("scoring-card").or(page.getByTestId("scoring-total"));
+
+/** Closes an era's scoring walk when one shows: Escape skips to its total and then closes it. */
+export async function endScoringWalk(page: Page): Promise<void> {
+  while (await scoringWalk(page).isVisible()) await page.keyboard.press("Escape");
 }

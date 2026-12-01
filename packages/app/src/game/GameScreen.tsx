@@ -38,7 +38,7 @@ import { MapChoices, PlayedCard, PlayedCardState } from "./playedCard.tsx";
 import type { Intervene } from "./playedCard.tsx";
 import { Contingency, Era, MapArea, Opponent, Region, Table, ThisGame } from "./regions.tsx";
 import type { Label } from "./regions.tsx";
-import { ScoringWalk } from "./ScoringWalk.tsx";
+import { ScoringHold, ScoringPanels } from "./ScoringWalk.tsx";
 import { StatusStrip } from "./statusStrip.tsx";
 import { themeFor } from "./themes/eraTheme.ts";
 import { ThinBanner } from "./thinBanner.tsx";
@@ -175,7 +175,18 @@ function CardChoices({
   return <Prompt decision={waiting} {...shared(data)} place={{ card }} onAnswer={onAnswer} intervene={intervene} />;
 }
 
-export function GameScreen({
+/** The game screen, with an era's scoring walked before a newer frame shows (ScoringHold, #777). */
+export function GameScreen(props: Readonly<GameScreenProps>) {
+  // A replay (the step pace) steps through the recorded moves itself, so it does not walk the scoring.
+  if (props.soundPace === "step") return <GameScreenView {...props} />;
+  return (
+    <ScoringHold frame={props.frame}>
+      <GameScreenView {...props} />
+    </ScoringHold>
+  );
+}
+
+function GameScreenView({
   frame,
   log,
   era,
@@ -241,15 +252,14 @@ export function GameScreen({
             }
           />
           {/* With the card in play open, the action menu's countries glow only after its "Intervene" (#775). */}
-          {/* An era's scoring walks region by region over the map (#777). */}
-          <ScoringWalk frame={frame}>
-            <MapChoices
-              choices={choices}
-              none={NO_CHOICES}
-              hideUntilIntervene={played !== undefined && waiting?.kind === "chooseAction"}
-              render={(shown) => <MapArea frame={frame} choices={shown} onAnswer={onAnswer} homePulse={turnCues} />}
-            />
-          </ScoringWalk>
+          <MapChoices
+            choices={choices}
+            none={NO_CHOICES}
+            hideUntilIntervene={played !== undefined && waiting?.kind === "chooseAction"}
+            render={(shown) => <MapArea frame={frame} choices={shown} onAnswer={onAnswer} homePulse={turnCues} />}
+          />
+          {/* An era's scoring walks region by region over the map (#777; ScoringHold holds the frame). */}
+          <ScoringPanels />
           {/* Takes no room when it is empty (decisionBanner.css). */}
           <Region id="decision" title="Decision" className="game-banner">
             {waitingPrompt(data, onAnswer, "banner")}
