@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { cardAffiliation, cardName, cardQuestion } from "../testMode/fixture.ts";
 import { buttonsOf } from "../testMode/promptTree.ts";
 import { eraText, mapNames } from "../displayText.ts";
-import { logLine } from "../eventPresentation.ts";
+import { logEntry, logLine } from "../eventPresentation.ts";
 import { createVsAiSession } from "../vsAi/session.ts";
 import { playOut } from "../vsAi/test/scriptedHuman.ts";
 import { standInAi } from "../vsAi/test/standInAi.ts";
@@ -45,6 +45,27 @@ const namesOf = (f: (typeof recording.frames)[number]) => ({
 });
 const lines = (upTo: number): string[] =>
   recording.frames.slice(0, upTo + 1).flatMap((f) => f.events.map((e) => logLine(e, namesOf(f))));
+/** The log's lines as drawn in `out`, newest first, as their words: a card's name in a line is a button (#775). */
+const logItems = (out: string): string[] => {
+  const from = out.indexOf('<ol aria-label="Log entries"');
+  const list = from < 0 ? "" : out.slice(from, out.indexOf("</ol>", from));
+  const words = (html: string): string =>
+    html
+      .split("<")
+      .map((piece, i) => (i === 0 ? piece : piece.slice(piece.indexOf(">") + 1)))
+      .join("");
+  return list
+    .split("<li>")
+    .slice(1)
+    .map((item) =>
+      words(item.slice(0, item.indexOf("</li>")))
+        .replaceAll("&#x27;", "'")
+        .replaceAll("&quot;", '"')
+        .replaceAll("&lt;", "<")
+        .replaceAll("&gt;", ">")
+        .replaceAll("&amp;", "&"),
+    );
+};
 /** Presses the named button of the viewer at `index` and returns the step it asked to go to (or null). */
 function press(index: number, name: string): number | null {
   let went: number | null = null;
@@ -152,12 +173,35 @@ describe("the replay viewer on a finished fixture game", () => {
     const grows = recording.frames.findIndex((f, i) => i > 0 && f.events.length > 0);
     expect(grows).toBeGreaterThan(0);
     const newLine = logLine(recording.frames[grows]!.events[0]!, namesOf(recording.frames[grows]!));
-    expect(html(grows)).toContain(newLine);
-    expect(html(grows - 1)).not.toContain(`>${newLine}<`);
-    // Newest first: the last line of the shown steps comes before the first.
-    const shown = lines(recording.frames.length - 1);
-    const out = html(recording.frames.length - 1);
-    expect(out.indexOf(shown.at(-1)!)).toBeLessThan(out.indexOf(shown[0]!));
+    expect(logItems(html(grows))).toContain(newLine);
+    // Each step shows exactly the lines of the steps so far, newest first.
+    for (const at of [grows - 1, grows, recording.frames.length - 1])
+      expect(logItems(html(at))).toEqual(lines(at).reverse());
+    expect(logItems(html(grows - 1))).toHaveLength(lines(grows).length - recording.frames[grows]!.events.length);
+  });
+
+  it("draws each card a log line names as a button that opens the card (#775)", () => {
+    // The fixture game's spectator log names no card, so its last step also has LIO discarding two cards.
+    const cards = recording.frames[0]!.view.sides.lio.hand.slice(0, 2);
+    expect(cards).toHaveLength(2);
+    const last = recording.frames.at(-1)!;
+    const discard = { kind: "cardsDiscarded", visibility: "public", side: "lio", cards } as const;
+    const withDiscard = { ...recording, frames: [...recording.frames.slice(0, -1), { ...last, events: [discard] }] };
+    const out = renderToString(
+      <ReplayView
+        recording={withDiscard}
+        label={cardName}
+        question={cardQuestion}
+        affiliation={cardAffiliation}
+        onClose={() => {}}
+        index={withDiscard.frames.length - 1}
+        onGo={() => {}}
+      />,
+    );
+    expect(logItems(out)[0]).toBe(logLine(discard, namesOf(last)));
+    for (const card of cards) expect(out).toContain(`aria-label="${cardName(card)}: open the card"`);
+    expect(out.split('class="log-card"').length - 1).toBe(2);
+    expect(logEntry(discard, namesOf(last)).parts.filter((p) => typeof p !== "string")).toHaveLength(2);
   });
 
   it("shows both hands by name at every step", () => {

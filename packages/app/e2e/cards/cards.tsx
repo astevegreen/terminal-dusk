@@ -1,11 +1,13 @@
 // The test page behind cardFace.e2e.ts (#775): the real game-against-the-AI view (VsAiView) on a real frame of the
 // six-region game (../vsAiPage.tsx), where the test puts any first-deck card in play, in the Discard or Removed pile,
-// with the waiting decision it names, in that card's era's theme, through `window.cardsPage`. So every card of every
+// with the waiting decision it names, in that card's era's theme, and a log naming cards, through `window.cardsPage`. So every card of every
 // era is opened whole at both sizes without playing a game to reach it. Each change draws at once (flushSync), so the
 // test measures the screen straight after.
 import type { AnswerValue, CardId, Decision, EraId } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
-import { firstDeckCardRules, firstDeckRuleset } from "@terminal-dusk/host/first-deck";
+import { firstDeckCardName, firstDeckCardRules, firstDeckRuleset } from "@terminal-dusk/host/first-deck";
+import { eraText, mapNames } from "../../src/displayText.ts";
+import { logEntry } from "../../src/eventPresentation.ts";
 import { mountVsAiPage } from "../vsAiPage.tsx";
 
 /**
@@ -29,6 +31,8 @@ export type CardsChange = {
   era?: EraId;
   /** True: a game with no map (its map box shows only its one line); false: the six-region map again. */
   noMap?: boolean;
+  /** The log: SAE's hidden draw, then LIO discarding these cards, each a card name that opens the card (#775). */
+  logCards?: CardId[];
 };
 
 export type CardsPage = {
@@ -76,6 +80,15 @@ function withMap(pub: Frame["view"]["public"], noMap: boolean | undefined): Fram
   return mapless;
 }
 
+/** SAE's hidden draw, then LIO discarding `cards`, as the game against the AI writes its log. */
+const logOf = (pub: Frame["view"]["public"], cards: CardId[]) =>
+  (
+    [
+      { kind: "cardDrawnHidden", visibility: "public", side: "sae" },
+      { kind: "cardsDiscarded", visibility: "public", side: "lio", cards },
+    ] as const
+  ).map((event) => logEntry(event, { card: firstDeckCardName, era: eraText, ...mapNames(pub) }));
+
 /** The resolution stack with `asking` as the card whose effect runs; none for null; as it was for undefined. */
 function stackFor(asking: CardId | null | undefined, was: Frame["view"]["public"]["stack"]) {
   if (asking === undefined) return was;
@@ -88,7 +101,7 @@ const page: CardsPage = {
     .map(({ id }) => ({ id, length: firstDeckCardRules(id)?.length ?? 0 }))
     .reduce((a, b) => (b.length > a.length ? b : a)).id,
   answers: view.answers,
-  show: ({ ask, asking, shown, era, hand, inPlay, discard, removed, noMap }) => {
+  show: ({ ask, asking, shown, era, hand, inPlay, discard, removed, noMap, logCards }) => {
     const snapshot = view.snapshot();
     const frame: Frame = snapshot.frame ?? start;
     let decision = frame.decision;
@@ -105,6 +118,7 @@ const page: CardsPage = {
       {
         ...snapshot,
         era: era ?? snapshot.era,
+        log: logCards === undefined ? snapshot.log : logOf(pub, logCards),
         frame: { ...frame, decision, view: { ...frame.view, public: pub, mine: mineWith(frame, hand, shown) } },
       },
       true,

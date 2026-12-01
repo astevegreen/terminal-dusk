@@ -3,6 +3,7 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { countryNames } from "../countryChoices.ts";
 import { decisionPrompts } from "../decisionPrompts.tsx";
+import { lineText } from "../eventPresentation.ts";
 import { byCodeUnit } from "../test/order.ts";
 import { TestModeView } from "./TestModeScreen.tsx";
 import { buttonsOf } from "./promptTree.ts";
@@ -87,9 +88,10 @@ describe("test mode screen", () => {
     await answerOnce(session, "first");
     session.setViewer("sae");
     await answerOnce(session, "first");
-    const lines = session.getSnapshot().log;
+    const lines = session.getSnapshot().log.map(lineText);
     expect(lines.length).toBeGreaterThan(0);
     expect(lines.some((line) => line.startsWith("Marker Test card"))).toBe(true);
+    // The first line names no card, so it is drawn as its words alone.
     expect(html(session)).toContain(`<li>${lines[0]}</li>`);
   });
 });

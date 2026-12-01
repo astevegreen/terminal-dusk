@@ -44,12 +44,13 @@ import { ThinBanner } from "./thinBanner.tsx";
 import { waitingText } from "./turnCues.ts";
 import type { DeadlineRings } from "../online/matchClock.ts";
 import type { CardPoints, CardRules } from "../displayText.ts";
+import type { LogLine } from "../eventPresentation.ts";
 import type { Choice } from "../promptChoices.tsx";
 
 export type GameScreenProps = {
   frame: Frame;
-  /** Log lines, oldest first. */
-  log: string[];
+  /** Log lines, oldest first; an entry's card names open the card (#775). */
+  log: readonly LogLine[];
   /** The era of the latest eraStarted event the caller has seen, or null. */
   era: EraId | null;
   label: Label;
@@ -256,6 +257,7 @@ export function GameScreen({
             <HandStrip
               chips={chips}
               piles={pilesOf(pub, label, points, affiliation)}
+              chipOf={(card) => chipsOf([card], label, points, affiliation)[0]!}
               renderPileCard={(chip) => (
                 <CardFace chip={chip} rules={rules} art={art}>
                   <CloseCard />

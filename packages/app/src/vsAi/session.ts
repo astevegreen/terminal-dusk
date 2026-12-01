@@ -5,7 +5,8 @@ import type { AnswerValue, CardId, EraId, Ruleset, Seed, Side } from "@terminal-
 import type { Frame, HostError } from "@terminal-dusk/host";
 import { eraText, mapNames } from "../displayText.ts";
 import type { GameNames, MapNames } from "../displayText.ts";
-import { logLine } from "../eventPresentation.ts";
+import { logEntry } from "../eventPresentation.ts";
+import type { LogLine } from "../eventPresentation.ts";
 import { cardName, fixtureConfig, fixtureRuleset } from "../testMode/fixture.ts";
 import { toRecording } from "../replay/recording.ts";
 import type { ReplayRecording } from "../replay/recording.ts";
@@ -20,8 +21,8 @@ export type VsAiSnapshot = {
   tier: AiTier;
   /** The human's latest frame, or null when the match could not be made. */
   frame: Frame | null;
-  /** The game's events as log lines for the human, oldest first. */
-  log: string[];
+  /** The game's events as log lines for the human, oldest first, naming their cards (#775). */
+  log: LogLine[];
   /** The era of the latest eraStarted event in the human's log, or null if none yet. */
   era: EraId | null;
   /** The error code of the human's last refused answer or of a failed start, or null. */
@@ -118,7 +119,7 @@ export function createVsAiSession(options: VsAiOptions): VsAiSession {
     // A frame with the seq already logged (the one a subscription starts with) adds no lines.
     let { log, era } = snapshot;
     if (frame.seq > lastSeq) {
-      log = [...log, ...frame.events.map((event) => logLine(event, { ...names, ...mapNames(frame.view.public) }))];
+      log = [...log, ...frame.events.map((event) => logEntry(event, { ...names, ...mapNames(frame.view.public) }))];
       lastSeq = frame.seq;
       for (const event of frame.events) if (event.kind === "eraStarted") era = event.era;
     }
