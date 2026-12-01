@@ -2,7 +2,7 @@
    never scrolling. Every colour and size comes from the era theme's variables on .game. */
 .game .end-panel {
   position: absolute;
-  z-index: 30;
+  z-index: 2; /* under the open menu and the drawers (3 to 5), so they stay reachable */
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
