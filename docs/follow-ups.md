@@ -74,17 +74,10 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - The started ranked game is guessed as the first new game in My games (`packages/app/src/online/rankedSession.ts`),
   because match rows carry no ranked flag: an invite game that starts during a search would be shown instead. Add the
   flag, then use it. [28 Nov 2026, #747 review]
-- The web client's `CHECKOUT_CODES` (`packages/app/src/platform/webPurchases.ts:20`) lacks `tooManyRequests`, so a
-  checkout the server rate-limits (#735) shows "network" instead of its own message. Add the code and its text.
-  [28 Nov 2026, reviewer on #735]
-- `SupabaseCheckoutLimitStore.claim` has no direct test: add one that claims up to the limit and then is refused.
-  [28 Nov 2026, agy on #735]
 - ProfileView has no entry point in the app and no Playwright smoke test: link it from a screen and add a smoke test
   that opens it. [28 Nov 2026, reviewer on #728]
 - Entitlement isn't rechecked when the matchmaker pairs two seeks (#737), so a player whose copy was refunded since
   they sought can still be paired: recheck both sides at pairing (#687). [28 Nov 2026, review of #737, #687]
-- A Paddle transaction can still be created after `priceTimedOut`: check `cancel.signal.aborted` before the ask, so a
-  timed-out price lookup never ends in a charge the buyer didn't see. [28 Nov 2026, agy on #739]
 - The approved home menu (`docs/design/screen-layout.md`, Home menu row) shows Continue game, Replays and Settings,
   but none of those screens exists, so the menu (`packages/app/src/home/HomeScreen.tsx`, #769) holds today's
   entries. Each is a new screen and needs its own task. [29 Nov 2026, reviewer on the Phase 3 issues]
@@ -182,8 +175,6 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - `checkGit` in `tools/hooks/bash-guard.mjs:139-147` never looks at `--delete`, `-d` or a `:branch` refspec, so the
   `git push … task/*`, `design/*` and `claude/*` allow rules in `.claude/settings.json` also let a session delete
   another remote branch unasked: have bash-guard ask about push deletions. [27 Nov 2026, reviewer on #720]
-- `checkout_unmatched` stores no amount, currency or buyer hint, so `tools/unmatched-receipts.mjs list` cannot show them:
-  store them from the Paddle webhook. [28 Nov 2026, #740]
 - `pnpm gate` lints packages only, so `tools/` can collect lint errors unseen (a `no-useless-escape` sat in
   `tools/hooks/handoff-nudge.test.mjs`): decide whether the gate lints changed tool files. [28 Nov 2026, temp-folder
   clean-up]

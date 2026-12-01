@@ -3,6 +3,7 @@
 // server.
 import { describe, expect, it } from "vitest";
 import { WEB_ROW } from "../entitlements/test/fakeEntitlements.ts";
+import { PURCHASE_REFUSAL } from "../purchases/purchaseText.ts";
 import { START, STORED, settle } from "../online/test/signInRig.ts";
 import { APP_ORIGIN, purchaseRig } from "./test/purchaseRig.ts";
 
@@ -66,6 +67,16 @@ describe("unlock (#685)", () => {
     fake.answerCall(refusal(status, code));
     await expect(purchases.unlock()).resolves.toEqual({ status: "refused", code: expected });
     expect(opened).toEqual([]);
+  });
+
+  it("a server tooManyRequests answer maps to its own refusal, with its own words, and not to network (#801)", async () => {
+    const { fake, purchases, opened } = await purchaseRig(STORED);
+    await settle();
+    fake.answerCall(refusal(429, "tooManyRequests"));
+    await expect(purchases.unlock()).resolves.toEqual({ status: "refused", code: "tooManyRequests" });
+    expect(opened).toEqual([]);
+    expect(PURCHASE_REFUSAL.tooManyRequests).toMatch(/wait a little/i);
+    expect(PURCHASE_REFUSAL.tooManyRequests).not.toBe(PURCHASE_REFUSAL.network);
   });
 
   it("reads the entitlements again when the server says the player already owns it, so the offer goes", async () => {

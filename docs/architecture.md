@@ -280,7 +280,7 @@ Supabase Pro hosts accounts, data and exactly one write path for games: the `sub
 | `entitlement` | account, platform, source, receipt reference | the owner |
 | `entitlement_refund` | refunded receipt references, so a late payment message cannot restore a copy (#683) | server only |
 | `entitlement_chargeback` | charged-back receipt references: when each was last charged back and reversed, and the buyer meanwhile (#683) | server only |
-| `checkout_unmatched` | paid web orders no player was found for: receipt reference and reason (#683) | server only |
+| `checkout_unmatched` | paid web orders no player was found for: receipt reference, reason, amount, currency and Paddle customer id (#683, #801) | server only |
 | `seek` | matchmaking tickets: rating, deadline preset, side preference | the owner |
 | `notify_queue` | pending notifications | server only |
 

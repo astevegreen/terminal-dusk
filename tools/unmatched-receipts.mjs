@@ -9,13 +9,15 @@
 // It reads SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY from the environment (or API_URL and SERVICE_ROLE_KEY, the
 // names `supabase status -o env` prints) and never prints the key. A grant is one call to the grant_unmatched_receipt
 // SQL function, which runs in one transaction: it grants fully or changes nothing.
-// The table holds only the receipt, why no player was found, and when; it keeps no amount, currency or buyer hint,
-// so the list cannot show those.
+// The table holds the receipt, why no player was found, when, and (since #801) the amount in the currency's smallest
+// unit, the currency and Paddle's customer id; never an email or name. Older rows show those as not recorded.
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const USAGE = "Usage: node tools/unmatched-receipts.mjs list | grant --receipt <id> --player <uuid>";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const CURRENCY = /^[A-Z]{3}$/;
+const CUSTOMER_ID = /^ctm_[a-z0-9]{1,64}$/;
 const REFUSALS = {
   unknownReceipt: "There is no unmatched receipt with that id. Nothing was changed.",
   already: "That receipt has already been granted. Nothing was changed.",
@@ -67,7 +69,8 @@ export async function main(argv, { env, fetch, now, out, err }) {
 }
 
 async function list(fetch, base, headers, out, err) {
-  const query = "select=source,receipt_ref,reason,created_at&order=created_at.asc,receipt_ref.asc";
+  const query =
+    "select=source,receipt_ref,reason,created_at,amount,currency,buyer_hint&order=created_at.asc,receipt_ref.asc";
   const reply = await call(fetch, `${base}/rest/v1/checkout_unmatched?${query}`, { method: "GET", headers });
   if (reply.failed) {
     err(`The receipts could not be read (${reply.failed}).`);
@@ -84,9 +87,20 @@ async function list(fetch, base, headers, out, err) {
   }
   for (const row of rows) {
     const time = Number.isSafeInteger(row.created_at) ? new Date(row.created_at).toISOString() : "unknown time";
-    out(`${row.receipt_ref}  ${time}  ${row.source}  reason ${row.reason}  amount and currency: not recorded`);
+    out(`${row.receipt_ref}  ${time}  ${row.source}  reason ${row.reason}  ${amountOf(row)}  ${customerOf(row)}`);
   }
   return 0;
+}
+
+/** The amount as stored, in the currency's smallest unit (cents for USD): no decimal point is guessed. */
+function amountOf({ amount, currency }) {
+  const known = Number.isSafeInteger(amount) && amount >= 0 && typeof currency === "string" && CURRENCY.test(currency);
+  return known ? `amount ${amount} ${currency} (smallest unit)` : "amount not recorded";
+}
+
+/** Paddle's customer id, which the owner can look up in Paddle; the table keeps no email or name. */
+function customerOf({ buyer_hint: hint }) {
+  return typeof hint === "string" && CUSTOMER_ID.test(hint) ? `customer ${hint}` : "customer not recorded";
 }
 
 async function grant(fetch, base, headers, options, at, out, err) {

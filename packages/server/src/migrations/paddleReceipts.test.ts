@@ -75,7 +75,8 @@ await onLocalStack("checkout receipts migration on the local Supabase stack", (k
     const row = { source: "paddle", receipt_ref: ref, reason: "unknownPlayer", created_at: NOW };
     expect(await insert("checkout_unmatched", row)).toBeNull();
     expect((await insert("checkout_unmatched", row))?.code).toBe(UNIQUE_VIOLATION);
-    expect(await read("checkout_unmatched", ref)).toEqual([row]);
+    // The details columns (#801) stay empty for a row written without them.
+    expect(await read("checkout_unmatched", ref)).toEqual([{ ...row, amount: null, currency: null, buyer_hint: null }]);
     const other = { ...row, receipt_ref: receipts.fresh(), reason: "guessed" };
     expect((await insert("checkout_unmatched", other))?.code).toBe(CHECK_VIOLATION);
   });
