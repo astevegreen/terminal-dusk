@@ -1,0 +1,66 @@
+// How an era's scoring events are sorted for the scoring card and the total panel (#777), and how a region's standing
+// reads from the frame: levels, countries, battlegrounds and closed.
+import type { GameEvent, GameMap, PublicState } from "@terminal-dusk/engine";
+import { describe, expect, it } from "vitest";
+import { regionFacts, scoringBatch } from "./scoringWalk.ts";
+import { baseFrame, map, withMap } from "./test/mapFixture.ts";
+
+const scored = (region: string, lio: number, sae: number): GameEvent => ({
+  kind: "regionScored",
+  visibility: "public",
+  region,
+  lio,
+  sae,
+});
+const moved = (from: number, to: number): GameEvent => ({ kind: "scoreChanged", visibility: "public", from, to });
+
+describe("scoringBatch", () => {
+  it("gives null when no region scored", () => {
+    expect(scoringBatch([moved(0, 1)])).toBeNull();
+    expect(scoringBatch([])).toBeNull();
+  });
+
+  it("keeps the regions in the events' order, each with the move that followed it", () => {
+    const batch = scoringBatch([scored("west", 5, 2), moved(0, -3), scored("east", 1, 4), moved(-3, 0)]);
+    expect(batch?.regions).toEqual([
+      { region: "west", lio: 5, sae: 2, move: { from: 0, to: -3 } },
+      { region: "east", lio: 1, sae: 4, move: { from: -3, to: 0 } },
+    ]);
+    expect(batch?.track).toEqual({ from: 0, to: 0 });
+  });
+
+  it("gives an equal region no move, and a move after it belongs to the tech race, not to the region", () => {
+    const batch = scoringBatch([scored("west", 3, 3), moved(0, 1)]);
+    expect(batch?.regions[0]?.move).toBeNull();
+    expect(batch?.track).toEqual({ from: 0, to: 1 });
+  });
+
+  it("has no track move when the track never moved", () => {
+    expect(scoringBatch([scored("west", 2, 2)])?.track).toBeNull();
+  });
+});
+
+describe("regionFacts", () => {
+  const scoring = { track: { end: 20, start: 0 }, regions: [{ region: "west", present: 2, ahead: 3, all: 5 }] };
+  const pubOf = (more: Partial<PublicState>, mapMore: Partial<GameMap> = {}): PublicState => {
+    const pub = withMap(baseFrame()).view.public;
+    return { ...pub, map: { ...map, scoring, ...mapMore }, ...more };
+  };
+
+  it("names the region and counts each side's countries and battlegrounds", () => {
+    const facts = regionFacts(pubOf({}, { battlegrounds: [{ era: "era-1", countries: ["w1", "w2"] }] }), "west");
+    expect(facts.name).toBe("Western Shore");
+    expect(facts.countries).toBe(3);
+    expect(facts.battlegrounds).toBe(2);
+    expect(facts.worth).toEqual({ present: 2, ahead: 3, all: 5 });
+    // Only Alderland (w1: 3 against 0, stability 2) is LIO's; Cedaria (2 against 1, stability 3) is not controlled.
+    expect(facts.sides.lio).toMatchObject({ countries: 1, battlegrounds: 1 });
+    expect(facts.sides.sae.countries).toBe(0);
+    expect(facts.closed).toBe(false);
+  });
+
+  it("marks a region Escalation has closed", () => {
+    const facts = regionFacts(pubOf({ escalation: 3 }, { closingOrder: ["west"] }), "west");
+    expect(facts.closed).toBe(true);
+  });
+});

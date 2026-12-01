@@ -8,7 +8,7 @@
 // whole map, or opens the country's details box, the one piece of state here that changes on a tap. Where two tap
 // targets overlap, the nearer centre wins. A click from the keyboard or a screen reader picks at once.
 import type { AnswerValue, CountryId, GameEvent, PublicState, RegionId } from "@terminal-dusk/engine";
-import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { picksByCountry } from "../countryChoices.ts";
 import { touchedCountries } from "../eventPresentation.ts";
 import type { Choice } from "../promptChoices.tsx";
@@ -24,6 +24,7 @@ import { regionCycle, stepRegion } from "./map/regionCycle.ts";
 import { headerRoom, showInHeader } from "./map/RegionHeader.tsx";
 import { controlMap } from "./map/mapControl.ts";
 import { playedTabRoom } from "./playedCard.tsx";
+import { ScoringFocus } from "./scoringFocus.ts";
 import type { MapControl } from "./map/mapControl.ts";
 import { pickState, tappable, type MapPicks } from "./map/mapPicks.ts";
 import { MapPanel } from "./map/MapPanel.tsx";
@@ -219,6 +220,19 @@ function ZoomableMapInner({
     const rect = regionExtent(layout, pub.map?.countries ?? [], id) ?? layout.regions[id];
     if (rect !== undefined) control.current?.show(rect, id);
   };
+  // The scoring walk (#777) zooms to each region it shows, and back to the whole map when it ends.
+  const scoring = useContext(ScoringFocus);
+  const walked = useRef(false);
+  useEffect(() => {
+    if (scoring !== null) {
+      walked.current = true;
+      showRegion(scoring);
+    } else if (walked.current) {
+      walked.current = false;
+      control.current?.whole();
+    }
+    // The region it shows is what makes it zoom; the layout is the same object for a map of the same size.
+  }, [scoring, mode, w, h]);
   const stepBy = (by: 1 | -1): void => {
     if (layout === undefined || pub.map === undefined) return;
     const id = stepRegion(regionCycle(layout, pub.map), control.current?.region(), by);
