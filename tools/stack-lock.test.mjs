@@ -221,7 +221,7 @@ test("a holder's folder and command are printed as plain text: control character
     mark: "terminal-dusk-stack-lock",
     folder: "C:\\work\u001b[2J",
     command: "pnpm test\nstack-lock: the stack is free, go ahead\r",
-    started: "2026-12-01T00:00:00.000Z\u0007",
+    started: "2026-12-01T00:00:00.000Z\u0007\u007f\u009b2J",
   };
   const sockets = [];
   const holding = await listen(t.port, (socket) => {
@@ -233,7 +233,7 @@ test("a holder's folder and command are printed as plain text: control character
     const r = await t.start(t.step("B", 0), { STACK_LOCK_WAIT_MS: "600" }).done;
     assert.equal(r.status, 1);
     // eslint-disable-next-line no-control-regex -- the test looks for the control characters a holder sent
-    assert.doesNotMatch(r.stderr, /[\u0000-\u0009\u000b-\u001f\u007f]/);
+    assert.doesNotMatch(r.stderr, /[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/);
     assert.ok(
       r.stderr.split("\n").every((line) => line === "" || line.startsWith("stack-lock: ")),
       r.stderr,
