@@ -94,6 +94,8 @@ export function OnlineGameView({
             </>
           }
           alert={signedOut}
+          // New game goes back to the lobby, the Play online screen (#779).
+          endPanels={{ onNewGame: back }}
           deadlines={turn === "over" ? undefined : snapshot.rings}
           // Details shows the deadline in full, with whose it is (#504).
           extraDetails={

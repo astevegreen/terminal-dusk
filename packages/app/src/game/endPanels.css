@@ -1,0 +1,83 @@
+/* The opening-picks and game-over panels (#779): in the middle of the screen over the map, 520 px wide on a phone,
+   never scrolling. Every colour and size comes from the era theme's variables on .game. */
+.game .end-panel {
+  position: absolute;
+  z-index: 30;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  width: min(520px, calc(100cqw - 16px));
+  max-height: calc(100% - var(--game-strip-h, 44px) - 64px);
+  padding: 8px 12px;
+  border: 1px solid var(--game-edge, currentcolor);
+  border-radius: 6px;
+  background: var(--game-bar-bg, #222);
+  color: var(--game-fg, #fff);
+  overflow: hidden;
+}
+.game .end-panel h2 {
+  margin: 0 0 4px;
+  font-size: 1.1em;
+}
+.game .end-panel p {
+  margin: 2px 0;
+}
+.game .end-panel .end-headline {
+  font-weight: bold;
+}
+.game .end-panel button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 12px;
+}
+.game .end-picks {
+  list-style: none;
+  margin: 4px 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.game .end-picks button {
+  width: 100%;
+  text-align: left;
+}
+.game .end-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.game .end-over {
+  width: min(640px, calc(100cqw - 16px));
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 16px;
+}
+.game .end-scoring {
+  border-collapse: collapse;
+  font-size: 0.9em;
+  margin-top: 4px;
+}
+.game .end-scoring caption {
+  text-align: left;
+  font-weight: bold;
+}
+.game .end-scoring th,
+.game .end-scoring td {
+  padding: 0 8px 0 0;
+  text-align: left;
+  line-height: 1.25;
+}
+.game .end-over-side .full-game-offer {
+  display: block;
+  font-size: 0.85em;
+}
+.game .end-over-side .full-game-offer > * {
+  margin: 0 0 2px;
+}
+@media (max-width: 480px) {
+  .game .end-over {
+    grid-template-columns: 1fr;
+  }
+}
