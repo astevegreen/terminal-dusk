@@ -20,6 +20,9 @@ import { checkReplay, gameCount, mapGameCount, playFuzzGame, playRecorded, rando
 import type { GameRecord } from "./play.ts";
 import { seededRng } from "./random.ts";
 
+// Whole games and deep searches take seconds here, and far longer on a loaded PC: past Vitest's 5-second default.
+const WHOLE_GAMES_MS = 60_000;
+
 const SEED = "harness-seed";
 const DECK = ["c6", "c7", "c8", "c9", "c10", "c11", "c12", "c13", "c14"];
 
@@ -125,45 +128,57 @@ describe("random games", () => {
     expect(unknown).toEqual([]);
   });
 
-  it("when both sides are waiting, the side that answers first is picked at random, so both orders get played", () => {
-    const sides = Array.from({ length: 20 }, (_, i) => firstAnswerers(playFuzzGame(i + 1).record)).flat();
-    expect(sides).toContain("lio");
-    expect(sides).toContain("sae");
-  });
+  it(
+    "when both sides are waiting, the side that answers first is picked at random, so both orders get played",
+    () => {
+      const sides = Array.from({ length: 20 }, (_, i) => firstAnswerers(playFuzzGame(i + 1).record)).flat();
+      expect(sides).toContain("lio");
+      expect(sides).toContain("sae");
+    },
+    WHOLE_GAMES_MS,
+  );
 
-  it("the random games pause opening events for a yes/no choice, and play one and two plays a turn", () => {
-    let pausedEvents = 0;
-    for (let game = 1; game <= 20; game++) {
-      const { record } = playFuzzGame(game);
-      let state = started(record.setup, record.seed);
-      for (const answer of record.answers) {
-        const next = apply(ruleset, state, answer);
-        if (!next.ok) throw new Error(`apply failed: ${next.error.code}`);
-        state = next.value.state;
-        if (state.public.inPlay.length > 0 && state.public.pending.some((d) => d.kind === "yesNo")) pausedEvents++;
+  it(
+    "the random games pause opening events for a yes/no choice, and play one and two plays a turn",
+    () => {
+      let pausedEvents = 0;
+      for (let game = 1; game <= 20; game++) {
+        const { record } = playFuzzGame(game);
+        let state = started(record.setup, record.seed);
+        for (const answer of record.answers) {
+          const next = apply(ruleset, state, answer);
+          if (!next.ok) throw new Error(`apply failed: ${next.error.code}`);
+          state = next.value.state;
+          if (state.public.inPlay.length > 0 && state.public.pending.some((d) => d.kind === "yesNo")) pausedEvents++;
+        }
       }
-    }
-    expect(pausedEvents).toBeGreaterThan(5);
-    const plays = Array.from({ length: 50 }, (_, i) => randomGame(seededRng(i + 1), i + 1).setup.playsPerTurn);
-    expect(new Set(plays)).toEqual(new Set([1, 2]));
-  });
+      expect(pausedEvents).toBeGreaterThan(5);
+      const plays = Array.from({ length: 50 }, (_, i) => randomGame(seededRng(i + 1), i + 1).setup.playsPerTurn);
+      expect(new Set(plays)).toEqual(new Set([1, 2]));
+    },
+    WHOLE_GAMES_MS,
+  );
 
-  it("the random games play cards for their events and their points, and play rival cards with the event before and after", () => {
-    const uses = new Set<string>();
-    for (let game = 1; game <= 20; game++) {
-      for (const answer of playFuzzGame(game).record.answers) {
-        if (!("value" in answer)) continue;
-        if (answer.value.kind === "playCardAs") uses.add(`play for ${answer.value.as}`);
-        if (answer.value.kind === "rivalEventOrder") uses.add(`rival event ${answer.value.event}`);
+  it(
+    "the random games play cards for their events and their points, and play rival cards with the event before and after",
+    () => {
+      const uses = new Set<string>();
+      for (let game = 1; game <= 20; game++) {
+        for (const answer of playFuzzGame(game).record.answers) {
+          if (!("value" in answer)) continue;
+          if (answer.value.kind === "playCardAs") uses.add(`play for ${answer.value.as}`);
+          if (answer.value.kind === "rivalEventOrder") uses.add(`rival event ${answer.value.event}`);
+        }
       }
-    }
-    expect([...uses].sort(byCodeUnit)).toEqual([
-      "play for event",
-      "play for points",
-      "rival event after",
-      "rival event before",
-    ]);
-  });
+      expect([...uses].sort(byCodeUnit)).toEqual([
+        "play for event",
+        "play for points",
+        "rival event after",
+        "rival event before",
+      ]);
+    },
+    WHOLE_GAMES_MS,
+  );
 
   it("every state from createGame and apply is deep-frozen, and so is the ruleset", () => {
     const { final } = playFuzzGame(1);

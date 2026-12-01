@@ -6,15 +6,7 @@
 // markers and its credit shows. With L2_SHOTS set to a folder, it saves a screenshot of each.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import {
-  countryButtons,
-  decisionButtons,
-  playFromStrip,
-  questionOf,
-  tapAnswer,
-  tapCountry,
-  yourDecision,
-} from "./answer.ts";
+import { answerTowardPlacing, countryButtons, questionOf, tapCountry, yourDecision } from "./answer.ts";
 import { drawnForms, mapForm, nextFrames, tapRegion } from "./mapTaps.ts";
 import { startSixRegionGame } from "./start.ts";
 
@@ -249,7 +241,6 @@ async function decisionNumber(page: Page): Promise<number | undefined> {
  */
 async function placeAndWatch(page: Page, area: Locator, count: number): Promise<string[]> {
   const lit: string[] = [];
-  const decision = page.getByTestId("decision");
   for (let step = 0; step < 60 && lit.length < count; step++) {
     // A choice to make: a button in the decision's region, or a card in the hand strip whose choices are on it
     // when it is lifted (L6, #486).
@@ -264,16 +255,7 @@ async function placeAndWatch(page: Page, area: Locator, count: number): Promise<
       lit.push(country);
       continue;
     }
-    const names = await decisionButtons(page).allTextContents();
-    if (names.length === 0) {
-      await playFromStrip(page);
-      continue;
-    }
-    const pick =
-      names.find((n) => n === "Place influence") ??
-      names.find((n) => /: (points|influence|operations)/i.test(n)) ??
-      names[0]!;
-    await tapAnswer(page, decision.getByRole("button", { name: pick, exact: true }));
+    await answerTowardPlacing(page);
   }
   return lit;
 }

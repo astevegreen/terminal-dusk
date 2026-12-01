@@ -2,8 +2,8 @@
 // first game" (#701), with the network off and is coached through its first card, with the cards the coach refuses
 // greyed out. A second test plays a free player's tutorial to its end after Era 1 (3 turns): the hint shows on the
 // last play, the last chapter's words show at the game's end (owner, #701: "Show it at game end"), and so do the
-// result and the Full Game offer (#647). The coach's box leaves the map's tools free to tap (#666). All run on the
-// built app, as players get it (builtApp.ts).
+// result and the Full Game offer (#647). The coach's box leaves the map's tools free to tap (#666); where it sits
+// beside each step's piece is tutorialCoach.e2e.ts (#781). All run on the built app, as players get it (builtApp.ts).
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import { answerOnce, decisionButtons, liftedCard, stripChips, yourDecision } from "./answer.ts";
@@ -124,7 +124,7 @@ async function expectCoachClear(page: Page): Promise<void> {
   // Nothing in the box is cut off, and nothing else is drawn over its words.
   const text = await coach.evaluate((el) => ({
     cut: el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight,
-    covered: [...el.querySelectorAll("p, h2")]
+    covered: [...el.querySelectorAll("p:not(.sr-only), h2")]
       .filter((line) => {
         const r = line.getBoundingClientRect();
         const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);

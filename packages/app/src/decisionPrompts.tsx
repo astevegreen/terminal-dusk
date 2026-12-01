@@ -7,7 +7,6 @@ import type {
   AnswerValue,
   CardId,
   Decision,
-  PlayUse,
   PointsAction,
   DecisionKind,
   Frame as StackFrame,
@@ -17,7 +16,9 @@ import type { ComponentType } from "react";
 import { countryChoices } from "./countryChoices.ts";
 import type { CountryName } from "./countryChoices.ts";
 import { SIDE_NAME } from "./displayText.ts";
-import { Choices } from "./promptChoices.tsx";
+import type { CardPoints } from "./displayText.ts";
+import { playChoices } from "./playChoices.ts";
+import { Choices, canTap } from "./promptChoices.tsx";
 import type { Choice, PromptPlace } from "./promptChoices.tsx";
 
 export type { PromptPlace } from "./promptChoices.tsx";
@@ -43,6 +44,19 @@ export type PromptProps = {
   /** The public resolution stack from the frame, bottom first: it shows which card's effect is asking. */
   stack: readonly StackFrame[];
   question: CardQuestion;
+  /** A card's points as its label gives them, for "Spend 3 points" (#775); left out, "Spend the points". Display data. */
+  points?: CardPoints | undefined;
+  /**
+   * The card in play (the front of the public inPlay list), when this screen shows it open: the decisions that follow
+   * its play (rivalEventOrder, chooseAction) draw their choices on it, not above the hand (#775).
+   */
+  played?: CardId | undefined;
+  /**
+   * The card in play's "Intervene" step (#775): given, the action menu offers one "Intervene" button that sends
+   * nothing and sets `on`, and only then do its countries count as choices. Left out, while `played` is given, the
+   * menu draws the button with no step behind it (its question in the thin banner), so no country glows yet.
+   */
+  intervene?: { on: boolean; set: (on: boolean) => void } | undefined;
   /** Present: the prompt shows a button per choice. Absent: it is read-only, with the choices as text. */
   onAnswer?: (value: AnswerValue) => void;
   /** Where this drawing of the prompt is (promptChoices.tsx); left out, every choice is drawn here. */
@@ -54,8 +68,6 @@ export type PromptProps = {
   allows?: ((value: AnswerValue) => boolean) | undefined;
 };
 export type PromptComponent = ComponentType<PromptProps>;
-
-const USES: readonly PlayUse[] = ["event", "points"];
 
 /** The card whose effect is running: the source of the nearest program frame from the top, if it has one. */
 export function askingCard(stack: readonly StackFrame[]): CardId | undefined {
@@ -93,6 +105,7 @@ function YesNoPrompt(props: Readonly<PromptProps>) {
 function ChooseCardPrompt({ decision, hand, label, onAnswer, place, allows }: Readonly<PromptProps>) {
   const choices: Choice[] = hand.map((card) => ({
     text: label(card),
+    onCard: "Choose this card",
     value: { kind: "chooseCard", card },
     cards: [card],
   }));
@@ -106,30 +119,6 @@ function ChooseCardPrompt({ decision, hand, label, onAnswer, place, allows }: Re
       allows={allows}
     />
   );
-}
-
-/**
- * Whose card this is from the deciding side's seat, which picks the decision's list of uses for it. A card
- * whose affiliation is unknown counts as neutral, as in the engine. The uses themselves come from the decision.
- */
-function kindOf(card: CardId, side: Side, affiliation: CardAffiliation): "own" | "rival" | "neutral" {
-  const owner = affiliation(card);
-  if (owner === undefined || owner === "neutral") return "neutral";
-  return owner === side ? "own" : "rival";
-}
-
-/** Every card in the hand, with the uses the decision allows for that card's kind. */
-function playChoices({ decision, hand, label, affiliation }: Readonly<PromptProps>): Choice[] {
-  const options = decision.options;
-  return hand.flatMap((card) => {
-    const allowed: ReadonlySet<PlayUse> =
-      "uses" in options ? new Set(options.uses[kindOf(card, decision.side, affiliation)]) : new Set<PlayUse>();
-    return USES.filter((use) => allowed.has(use)).map((as): Choice => ({
-      text: `${label(card)}: ${as}`,
-      value: { kind: "playCardAs", card, as },
-      cards: [card],
-    }));
-  });
 }
 
 /** A play: every card in the hand, with the uses the decision allows for that card's kind. */
@@ -161,10 +150,15 @@ function ExtraPlayPrompt(props: Readonly<PromptProps>) {
   );
 }
 
-function RivalEventOrderPrompt({ decision, onAnswer, place, allows }: Readonly<PromptProps>) {
+/** The choices about the card in play go on it, when it is shown (#775); otherwise above the hand. */
+const onPlayed = (played: CardId | undefined): Pick<Choice, "cards" | "inPlay"> =>
+  played === undefined ? {} : { cards: [played], inPlay: true };
+
+/** When a rival card's event happens, chosen on the card in play: "Event first" or "Points first" (#775). */
+function RivalEventOrderPrompt({ decision, played, onAnswer, place, allows }: Readonly<PromptProps>) {
   const choices: Choice[] = [
-    { text: "Before the points", value: { kind: "rivalEventOrder", event: "before" } },
-    { text: "After the points", value: { kind: "rivalEventOrder", event: "after" } },
+    { text: "Event first", value: { kind: "rivalEventOrder", event: "before" }, ...onPlayed(played) },
+    { text: "Points first", value: { kind: "rivalEventOrder", event: "after" }, ...onPlayed(played) },
   ];
   return (
     <Choices
@@ -177,6 +171,10 @@ function RivalEventOrderPrompt({ decision, onAnswer, place, allows }: Readonly<P
     />
   );
 }
+
+/** "A", "A and B", "A, B and C". */
+const andList = (names: readonly string[]): string =>
+  names.length <= 1 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 
 /** Every set of `count` cards from `cards`, each in the list's order, the sets in order of position. */
 function setsOf(cards: readonly CardId[], count: number): CardId[][] {
@@ -194,10 +192,11 @@ function DiscardCardsPrompt({ decision, hand, known, label, onAnswer, place, all
   const count = "count" in options ? options.count : 0;
   const cards = from === "rivalHand" ? known : hand;
   // From the hand, each set goes on the lifted card of every card in it; the rival's cards are not in the strip.
+  // On its card, a set of one says "Discard this card"; a larger set names its cards, "Discard A and B" (#775).
   const choices: Choice[] = setsOf(cards, count).map((set) => ({
-    text: `Discard ${set.map(label).join(", ")}`,
+    text: `Discard ${andList(set.map(label))}`,
+    ...(from === "hand" ? { cards: set, ...(set.length === 1 ? { onCard: "Discard this card" } : {}) } : {}),
     value: { kind: "discardCards", cards: set },
-    ...(from === "hand" ? { cards: set } : {}),
   }));
   const whose = from === "rivalHand" ? "the rival's hand" : "your hand";
   return (
@@ -234,22 +233,43 @@ function PlaceInfluencePrompt({ decision, country, onAnswer, place, allows }: Re
 const ACTION_TEXT: Record<Exclude<PointsAction, "intervene">, string> = {
   place: "Place influence",
   realign: "Realign",
-  techRace: "Make a tech race attempt",
+  techRace: "Tech race",
   pass: "Leave the points unspent",
 };
 
 /**
- * The action menu (R16b, R16c): all the points go to one action. One choice per action the decision lists, in its
- * order, except an intervention, which is one choice per country the decision lists for it.
+ * An intervention on the action menu. With no card in play shown, one choice per country the decision lists for it,
+ * tapped on the map. With the card in play (#775), one "Intervene" button on it that sends nothing: the countries
+ * count as choices, and glow, only once it is tapped, and the one answer goes with the country tapped then. It is
+ * greyed out only when the tutorial refuses every one of those countries.
  */
-function ChooseActionPrompt({ decision, country, onAnswer, place, allows }: Readonly<PromptProps>) {
+function interveneChoices({ decision, country, played, intervene, allows }: Readonly<PromptProps>): Choice[] {
+  const countries = countryChoices(decision, country);
+  const sample = countries[0];
+  if (played === undefined || sample === undefined) return countries;
+  const button: Choice = {
+    text: "Intervene",
+    value: sample.value,
+    ...onPlayed(played),
+    step: () => intervene?.set(true),
+    ...(countries.some((c) => canTap(c, allows)) ? {} : { disabled: true }),
+  };
+  return intervene?.on === true ? [button, ...countries] : [button];
+}
+
+/**
+ * The action menu (R16b, R16c): all the points go to one action. One choice per action the decision lists, in its
+ * order, named for what it does (#775), on the card in play when it is shown; an intervention as above.
+ */
+function ChooseActionPrompt(props: Readonly<PromptProps>) {
+  const { decision, played, onAnswer, place, allows } = props;
   const options = decision.options;
   const points = "actions" in options ? options.points : 0;
   const actions = "actions" in options ? options.actions : [];
   const choices: Choice[] = actions.flatMap((action): Choice[] =>
     action === "intervene"
-      ? countryChoices(decision, country)
-      : [{ text: ACTION_TEXT[action], value: { kind: "chooseAction", action } }],
+      ? interveneChoices(props)
+      : [{ text: ACTION_TEXT[action], value: { kind: "chooseAction", action }, ...onPlayed(played) }],
   );
   return (
     <Choices

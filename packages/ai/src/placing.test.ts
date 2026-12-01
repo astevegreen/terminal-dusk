@@ -8,6 +8,7 @@ import { seededRandom } from "./random.ts";
 import { escalationRuleset, newMapGame, newPointsMapGame, pointsRuleset } from "./test/mapGames.ts";
 import { playEasy } from "./test/playEasy.ts";
 import type { TestState } from "./test/testGames.ts";
+import { WHOLE_GAMES_MS, once } from "./test/shared.ts";
 import { EASY_WEIGHTS } from "./weights/easy.ts";
 
 const MAP_GAMES = 50;
@@ -67,25 +68,26 @@ function playAll(rules: typeof pointsRuleset, start: (seed: number) => TestState
   return into;
 }
 
-let mapCache: Played | null = null;
 /** The 50 seeded A11a map games, played once and shared by the tests below. */
-const mapGames = (): Played => (mapCache ??= playAll(escalationRuleset, (seed) => newMapGame(seed), MAP_GAMES));
+const mapGames = once((): Played => playAll(escalationRuleset, (seed) => newMapGame(seed), MAP_GAMES));
 
-let pointsCache: Played | null = null;
 /** The 20 seeded event-points map games, played once. */
-const pointsGames = (): Played =>
-  (pointsCache ??= playAll(pointsRuleset, (seed) => newPointsMapGame(seed), POINTS_GAMES));
+const pointsGames = once((): Played => playAll(pointsRuleset, (seed) => newPointsMapGame(seed), POINTS_GAMES));
 
 describe("Easy answers the action menu's place influence (A11b)", () => {
-  it("Easy places in the map games: it picks place, answers placings legally, and every game ends", () => {
-    const { finals, answers, placings } = mapGames();
-    expect(finals).toHaveLength(MAP_GAMES);
-    const pickedPlace = answers.filter(({ value }) => value.kind === "chooseAction" && value.action === "place");
-    expect(pickedPlace.length).toBeGreaterThan(0);
-    expect(placings.length).toBeGreaterThan(0);
-    // Decision 8: one influence per answer, in a country of the play's fixed list.
-    for (const { options, placed } of placings) expect(options.countries).toContain(placed.country);
-  });
+  it(
+    "Easy places in the map games: it picks place, answers placings legally, and every game ends",
+    () => {
+      const { finals, answers, placings } = mapGames();
+      expect(finals).toHaveLength(MAP_GAMES);
+      const pickedPlace = answers.filter(({ value }) => value.kind === "chooseAction" && value.action === "place");
+      expect(pickedPlace.length).toBeGreaterThan(0);
+      expect(placings.length).toBeGreaterThan(0);
+      // Decision 8: one influence per answer, in a country of the play's fixed list.
+      for (const { options, placed } of placings) expect(options.countries).toContain(placed.country);
+    },
+    WHOLE_GAMES_MS,
+  );
 
   it("Easy never names a country it cannot afford", () => {
     const tight = mapGames().placings.filter(({ state, side, options }) =>

@@ -8,6 +8,9 @@ import { playGame, randomChooser, randomGame, ruleset } from "./play.ts";
 import { seededRng } from "./random.ts";
 import { onTestMap } from "./testMap.ts";
 
+// Whole games and deep searches take seconds here, and far longer on a loaded PC: past Vitest's 5-second default.
+const WHOLE_GAMES_MS = 60_000;
+
 const stub = vi.hoisted(() => ({ wrongSide: false }));
 
 vi.mock("@terminal-dusk/engine", async (importOriginal) => {
@@ -57,7 +60,11 @@ describe("the fuzz game loop", () => {
     expect(report).toMatch(/influencePlaced is (lio|sae)'s move, but the answer was (lio|sae)'s/);
   });
 
-  it("passes the same games when every move is the mover's own", () => {
-    for (let game = 0; game < 20; game++) expect(mapGame(game)).not.toThrow();
-  });
+  it(
+    "passes the same games when every move is the mover's own",
+    () => {
+      for (let game = 0; game < 20; game++) expect(mapGame(game)).not.toThrow();
+    },
+    WHOLE_GAMES_MS,
+  );
 });

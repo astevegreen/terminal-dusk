@@ -20,6 +20,9 @@ export type SeekRow = {
 
 const COLUMNS = "id, player, rating, preset, side, created_at, platform";
 
+/** Rows `open` asks for in one request: Supabase's default most-rows-per-response. */
+export const SEEK_PAGE = 1000;
+
 /** A matchmaking storage failure. Its message names only the step and the database's error code. */
 export class SeekStorageError extends Error {
   constructor(step: "create" | "cancel" | "open" | "pair", reason: string) {
@@ -89,12 +92,28 @@ export class SupabaseSeekStore implements SeekStore {
     return Array.isArray(data) && data.length > 0;
   }
 
+  /**
+   * Reads the table a page at a time (Supabase answers at most 1,000 rows a request), oldest first, until a page comes
+   * back short. A ticket paired or cancelled between two pages can shift a later one past the page edge; the next
+   * sweep, a minute later, reads it.
+   */
   async open(): Promise<SeekTicket[]> {
-    const { data, error } = await call("open", () =>
-      this.#db.from("seek").select(COLUMNS).order("created_at", { ascending: true }).order("id", { ascending: true }),
-    );
-    if (error) throw new SeekStorageError("open", reasonOf(error));
-    const tickets = (data as unknown as SeekRow[]).map(ticketFromRow);
+    const rows: SeekRow[] = [];
+    for (let from = 0; ; from += SEEK_PAGE) {
+      const { data, error } = await call("open", () =>
+        this.#db
+          .from("seek")
+          .select(COLUMNS)
+          .order("created_at", { ascending: true })
+          .order("id", { ascending: true })
+          .range(from, from + SEEK_PAGE - 1),
+      );
+      if (error) throw new SeekStorageError("open", reasonOf(error));
+      const page = (data ?? []) as unknown as SeekRow[];
+      rows.push(...page);
+      if (page.length < SEEK_PAGE) break;
+    }
+    const tickets = rows.map(ticketFromRow);
     if (tickets.includes(null)) throw new SeekStorageError("open", "a ticket row is malformed");
     return tickets as SeekTicket[];
   }

@@ -121,3 +121,41 @@ describe("tutorial lesson schema", () => {
     expect(fails(withStep({ when: { start: true }, say: "" }))).toBe(true);
   });
 });
+
+describe("the piece of the screen a step explains (#781)", () => {
+  const step = { when: { start: true }, say: "x" };
+
+  it.each(["hand", "status", "banner", "log", { region: "europe" }, { country: "mexico" }])(
+    "accepts %j, as content:check does",
+    (piece) => {
+      const parsed = lessonSchema.parse(withStep({ ...step, piece }));
+      expect(parsed.chapters[0]!.steps[0]!.piece).toEqual(piece);
+      expect(schemas.tutorial!.safeParse(withStep({ ...step, piece })).success).toBe(true);
+    },
+  );
+
+  it("is optional", () => {
+    expect(lessonSchema.parse(withStep(step)).chapters[0]!.steps[0]!).not.toHaveProperty("piece");
+  });
+
+  it.each([
+    "map",
+    "",
+    null,
+    { region: "" },
+    { country: "" },
+    { region: "europe", country: "france" },
+    { card: "e1-lio-001" },
+  ])("refuses %j", (piece) => {
+    expect(fails(withStep({ ...step, piece }))).toBe(true);
+  });
+
+  it("is a step's alone: a variant or an aside may not carry it", () => {
+    const variant = { if: [{ kind: "gameOver" }], say: "y" };
+    expect(fails(withStep({ ...step, variants: [variant] }))).toBe(false);
+    expect(fails(withStep({ ...step, variants: [{ ...variant, piece: "hand" }] }))).toBe(true);
+    const aside = { when: { event: "scoreChanged" }, before: "ch1", say: "z" };
+    expect(fails({ ...lesson, asides: [aside] })).toBe(false);
+    expect(fails({ ...lesson, asides: [{ ...aside, piece: "hand" }] })).toBe(true);
+  });
+});

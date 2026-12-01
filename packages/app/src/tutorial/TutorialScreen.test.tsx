@@ -5,20 +5,13 @@ import { describe, expect, it } from "vitest";
 import { flush } from "../vsAi/test/scriptedHuman.ts";
 import { standInAi } from "../vsAi/test/standInAi.ts";
 import { VsAiView } from "../vsAi/VsAiScreen.tsx";
-import type { TutorialCoaching } from "./tutorialMatch.ts";
+import { COACHING_OVER, PLACEHOLDER_LABEL, TutorialCoach } from "./TutorialCoach.tsx";
+import { NO_COACHING, type TutorialCoaching } from "./tutorialMatch.ts";
 import { createTutorialSession } from "./tutorialSession.ts";
-import { COACHING_OVER, PLACEHOLDER_LABEL, TutorialCoach } from "./TutorialScreen.tsx";
 
 const clock = (): number => 1_700_000_000_000;
 const placeholder = TUTORIAL_LESSONS.find((l) => l.id === "placeholder")!;
-const coaching = (over: Partial<TutorialCoaching>): TutorialCoaching => ({
-  text: null,
-  chapter: null,
-  style: null,
-  allows: () => true,
-  over: false,
-  ...over,
-});
+const coaching = (over: Partial<TutorialCoaching>): TutorialCoaching => ({ ...NO_COACHING, ...over });
 const start = (lesson: Lesson = placeholder) => {
   const standIn = standInAi();
   const started = createTutorialSession({

@@ -165,16 +165,21 @@
   line-height: 1.2;
   white-space: nowrap;
 }
-/* The lifted card: over the middle third of the screen, from just above the strip; it scrolls if its text is long. */
+/* The lifted card: in the middle, from just above the strip, as wide as its face (cardFace.css) and as tall as its
+   text needs, up to the room under the status strip; its face is sized never to need a scroll (#775). */
 .game .game-lifted {
   position: absolute;
+  right: 8px;
   bottom: 100%;
-  left: calc(100% / 3);
+  left: 8px;
   z-index: 1;
   box-sizing: border-box;
-  width: calc(100% / 3);
-  max-height: calc(100cqh - var(--game-strip-h) - var(--game-top-h) - var(--game-prompt-h) - 8px);
-  margin-bottom: 4px;
+  width: fit-content;
+  max-width: calc(100% - 16px);
+  max-height: calc(
+    100cqh - var(--game-strip-h) - var(--played-tab-room, 0px) - var(--game-top-h) - var(--game-prompt-h) - 8px
+  );
+  margin: 0 auto 4px;
   padding: 6px 8px;
   overflow: auto;
   border: 1px solid var(--game-edge);

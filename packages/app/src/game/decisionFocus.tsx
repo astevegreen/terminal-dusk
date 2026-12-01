@@ -21,7 +21,9 @@ export function shouldFocusDecision(previousId: DecisionId | null, decision: Dec
 export type FocusRoot = {
   querySelector: (selector: string) => { focus: (options?: FocusOptions) => void } | null;
 };
-export const FIRST_CHOICE = '[data-testid="decision"] button';
+/** The decision's first button: above the hand, or on the card in play while it is open (#775), when the region above
+ *  the hand has none. */
+export const FIRST_CHOICE = '[data-testid="decision"] button, [data-testid="played-card"]:not([hidden]) button';
 /** The first glowing country, on the drawn map or in the List (L7, #487): where a placing's choices start. Every
  *  country on the drawn map is a button since #772; only a glowing one is a choice. */
 export const MAP_CHOICE = '[data-testid="map-area"] .dm-marker .dm-pick, [data-testid="map-area"] .map-pick';
