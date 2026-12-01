@@ -249,7 +249,9 @@ describe("4. every kind of decision asks in the thin banner", () => {
       expect(banner).not.toContain('<button type="button" style');
       const answers = answersOf(out);
       for (const text of buttons) expect(answers).toMatch(new RegExp(`<button[^>]*>${text}</button>`));
-      expect(answers).not.toContain(asked);
+      // The big card (a yes/no) repeats the question for the eye, hidden from a screen reader (#776); nowhere else.
+      const apart = answers.replace(/<p class="decision-card-question"[^>]*>[^<]*<\/p>/, "");
+      expect(apart).not.toContain(asked);
       if (buttons.length > 0) expect(answers).toContain('aria-labelledby="decision-d9-question"');
       else expect(answers).not.toContain("<button");
     });

@@ -58,6 +58,11 @@ const QUESTIONS = new Map<CardId, string | undefined>(
  */
 export const firstDeckCardQuestion = (id: CardId): string | undefined => QUESTIONS.get(id);
 
+/** Every first-deck card that asks a yes/no question, in the deck's order. Display data, for the app's tests (#776). */
+export const firstDeckQuestionCards: readonly CardId[] = FIRST_DECK_CARDS.filter(
+  (card) => questionIn(card.text.rules) !== undefined,
+).map((card) => card.id);
+
 const RULES = new Map<CardId, string>(FIRST_DECK_CARDS.map((card) => [card.id, card.text.rules]));
 
 /** A first-deck card's rules text as its card file has it, shown under its name; undefined for an unknown id. */
