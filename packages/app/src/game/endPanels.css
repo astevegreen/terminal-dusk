@@ -5,6 +5,11 @@
   z-index: 2; /* under the open menu and the drawers (3 to 5), so they stay reachable */
   left: 50%;
   top: 50%;
+  /* A <dialog>'s own centring and size limits are reset: the panel places itself. */
+  right: auto;
+  bottom: auto;
+  margin: 0;
+  max-width: none;
   transform: translate(-50%, -50%);
   box-sizing: border-box;
   width: min(520px, calc(100cqw - 16px));

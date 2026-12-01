@@ -59,7 +59,7 @@ function OpeningPanelInner({ frame, label, affiliation, points, rules, art }: Re
   const chip = open && chipsOf([open.card], label, points, affiliation)[0];
   const first = picks[0];
   return (
-    <div className="end-panel" role="dialog" aria-label="Opening picks" data-testid="opening-panel">
+    <dialog open className="end-panel" aria-label="Opening picks" data-testid="opening-panel">
       <h2>Opening picks</h2>
       {chip ? (
         <CardFace chip={chip} rules={rules} art={art}>
@@ -88,7 +88,7 @@ function OpeningPanelInner({ frame, label, affiliation, points, rules, art }: Re
           </div>
         </>
       )}
-    </div>
+    </dialog>
   );
 }
 
@@ -105,7 +105,7 @@ function GameOverPanelInner({ frame, onReplay, onNewGame, onHome, offer }: Reado
   if (status.kind !== "over") return null;
   const headline = status.winner === null ? "It is a draw" : `${SIDE_NAME[status.winner]} wins`;
   return (
-    <div className="end-panel end-over" role="dialog" aria-label="Game over" data-testid="game-over-panel">
+    <dialog open className="end-panel end-over" aria-label="Game over" data-testid="game-over-panel">
       <div className="end-over-main">
         <h2>Game over</h2>
         <p className="end-headline">{headline}</p>
@@ -154,7 +154,7 @@ function GameOverPanelInner({ frame, onReplay, onNewGame, onHome, offer }: Reado
           )}
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }
 

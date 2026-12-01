@@ -71,7 +71,8 @@ describe("the opening picks panel", () => {
   it("shows both cards in inPlay order and says whose resolves first", async () => {
     await show(picks());
     const panel = opening()!;
-    expect(panel.getAttribute("role")).toBe("dialog");
+    expect(panel.tagName).toBe("DIALOG");
+    expect(panel.hasAttribute("open")).toBe(true);
     expect(panel.textContent).toContain("SAE's card resolves first.");
     const items = [...panel.querySelectorAll("li button")].map((b) => b.textContent);
     expect(items).toEqual(["SAE picked Test card 9", "LIO picked Test card 3"]);
