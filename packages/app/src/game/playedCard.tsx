@@ -187,3 +187,17 @@ function PlayedCardInner({ chip, rules, art, folds, children }: PlayedCardProps)
 
 /** Memo-wrapped: the test walkers step over it, and its function child is not walked. */
 export const PlayedCard = memo(PlayedCardInner);
+
+/** The space zoomed views keep above the folded tab, in CSS px. */
+const ABOVE_TAB = 8;
+
+/**
+ * How much of the bottom of the map area `area` the card in play's folded tab covers, with a little space, in CSS px;
+ * 0 while the card is open or there is none. Zoomed views keep clear of it (Decision (architect) on #775).
+ */
+export function playedTabRoom(area: HTMLElement): number {
+  const tab = area.closest(".game")?.querySelector(".game-played-tab");
+  if (!tab) return 0;
+  const cover = area.getBoundingClientRect().bottom - tab.getBoundingClientRect().top;
+  return cover > 0 ? cover + ABOVE_TAB : 0;
+}

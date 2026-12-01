@@ -191,6 +191,14 @@ test('for a realignment, the tab sits above "Stop realigning" over the hand and 
     await answer.click({ trial: true, timeout: 2_000 });
   }
   await expectClearOf(page, playedTab(page));
+
+  // A card lifted from the hand meanwhile opens above the tab, which stays in reach.
+  await stripChips(page).first().click();
+  await expect(liftedCard(page)).toBeVisible();
+  const lifted = (await liftedCard(page).boundingBox())!;
+  const tabNow = (await playedTab(page).boundingBox())!;
+  expect(lifted.y + lifted.height).toBeLessThanOrEqual(tabNow.y + 1);
+  await expect(playedTab(page)).toBeVisible();
 });
 
 /** Every button in `where` is at least 44 px each way. */

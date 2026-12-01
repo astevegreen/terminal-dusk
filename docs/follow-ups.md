@@ -30,8 +30,8 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   22 px shorter. Keep the box inside what shows of the map. [30 Nov 2026, #770 merge check]
 - The card in play's folded tab (#775, `packages/app/src/game/playedCard.css`) lies over the map's bottom left
   corner, which only today's six-region layout leaves empty at Whole map; a new map (#479) must keep that corner clear
-  (`e2e/cardFace.e2e.ts` `expectClearOf` fails if a country lands there). Zoomed in, a glowing country can sit under
-  the tab until the player drags the map. [30 Nov 2026, #775 architect decision]
+  (`e2e/cardFace.e2e.ts` `expectClearOf` fails if a country lands there). Zoomed views already keep clear of it
+  (`mapControl.ts` `footRoom`). [30 Nov 2026, #775 architect decision]
 - The phase 4 browser gate (`packages/app/e2e-stack/phase4.e2e.ts:198-218`) still presses the first button of the
   decision banner, where card and country choices have not been since L6 (#486) and L7 (#487), and online games are
   on the map since #768: answer with `e2e/answer.ts`, re-check its 10-minute limit for a whole map game, and run it on

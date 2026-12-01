@@ -3,7 +3,8 @@
    "Intervene" waits for a country, Cancel beside it. Both are at least 44 px, so a thumb finds them. The tab lies
    over the map's bottom left corner, which the map's layout leaves empty at Whole map at both sizes (cardFace.e2e.ts
    checks no glowing country lies under it), so the map never changes size when the tab comes or goes and never moves
-   (Decision (architect) on #775: any height taken from a phone's map clashes with the region labels and zoom, #797). */
+   (Decision (architect) on #775: any height taken from a phone's map clashes with the region labels and zoom, #797).
+   Zoomed in, the map fits what it shows above the tab and may be dragged up clear of it (playedTabRoom, mapControl). */
 .game {
   --played-tab-h: 48px;
   /* How far above the hand strip the tab sits: over the thin banner while it holds a decision's answers, so they stay

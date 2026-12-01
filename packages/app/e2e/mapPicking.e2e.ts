@@ -172,6 +172,11 @@ test("an intervention and a realignment are each answered by tapping a glowing c
   page,
 }) => {
   await startSixRegionGame(page, INTERVENE_SEED);
+  // The card in play's folded tab at its widest, whatever the fonts: a zoom must keep the glowing countries clear of it
+  // (#775; CI's wider fonts once left the only target under it).
+  await page.addStyleTag({
+    content: ".game .game-played-tab .played-tab-name { width: min(400px, calc(50vw - 16px)); max-width: none; }",
+  });
   // An action menu that offers an intervention, on the card in play beside the other actions (#775): its target
   // countries glow only once "Intervene" is tapped, which folds the card to its tab, with Cancel.
   await playUntil(page, MENU);

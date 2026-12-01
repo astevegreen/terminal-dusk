@@ -23,6 +23,7 @@ import { layoutFor } from "./map/layoutFor.ts";
 import { regionCycle, stepRegion } from "./map/regionCycle.ts";
 import { headerRoom, showInHeader } from "./map/RegionHeader.tsx";
 import { controlMap } from "./map/mapControl.ts";
+import { playedTabRoom } from "./playedCard.tsx";
 import type { MapControl } from "./map/mapControl.ts";
 import { pickState, tappable, type MapPicks } from "./map/mapPicks.ts";
 import { MapPanel } from "./map/MapPanel.tsx";
@@ -197,6 +198,7 @@ function ZoomableMapInner({
       countries: Object.values(layout.countries),
       regions: Object.entries(layout.regions).map(([id, rect]) => ({ id, ...rect })),
       headerRoom: () => headerRoom(header.current, area),
+      footRoom: () => playedTabRoom(area),
       onRegion: (id: RegionId) => showInHeader(header.current, id),
     };
     const made = controlMap(area, wrapper.current, { w, h }, saved, frame);
