@@ -136,6 +136,13 @@ describe("the game over panel", () => {
     expect(gameOver()!.textContent).toContain("No era was scored.");
   });
 
+  it("says nothing about scoring when the screen joined the game after its first turn (a reload)", async () => {
+    await show(frameWith(5, { status: { kind: "active" }, turn: 3 }));
+    await show(frameWith(6, { status: over("lio") }));
+    expect(gameOver()!.textContent).not.toContain("No era was scored");
+    expect(gameOver()!.querySelector("table")).toBeNull();
+  });
+
   it("shows the rest, and nothing about scoring, for a finished game opened from a frame alone", async () => {
     await show(frameWith(9, { status: over("lio"), score: 2 }));
     expect(gameOver()!.textContent).toContain("LIO wins");

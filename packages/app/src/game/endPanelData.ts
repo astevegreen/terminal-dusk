@@ -35,7 +35,7 @@ export function scoreRows(events: readonly GameEvent[], pub: PublicState): Score
 
 /**
  * What the panel knows of the last era's scoring, kept as frames arrive: `rows` from the newest frame that had
- * `regionScored` events; `seen` is true when the panel saw the game while it still ran, so that no rows means no era
+ * `regionScored` events; `seen` is true when the panel saw the game from its first turn, so that no rows means no era
  * was scored. A game opened already over (a watch link, a reload) has no rows and seen false: the panel says nothing
  * about scoring then.
  */
@@ -53,7 +53,7 @@ export function remember(
   const first = memory.seq === -1;
   return {
     seq: frame.seq,
-    seen: first ? pub.status.kind === "active" : memory.seen,
+    seen: first ? pub.status.kind === "active" && pub.turn === 1 : memory.seen,
     rows: rows.length > 0 ? rows : memory.rows,
   };
 }
