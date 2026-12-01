@@ -4,6 +4,7 @@
 // and chooser works on them, and each card's effect is picked by its index from the fixed list below (no
 // randomness in the cards). Nothing here is shipped; the real cards live in packages/content.
 import type { Ruleset, Side, Step } from "@terminal-dusk/engine";
+import type { StepWatcher } from "./coverage.ts";
 import { deepFreeze } from "./deepFreeze.ts";
 import { filteredTriggerOf } from "./filtered.ts";
 import { hasStep, LASTING_LABELS, lastingMarker } from "./markers.ts";
@@ -121,6 +122,6 @@ export const reactionsRuleset: Ruleset = deepFreeze({
 });
 
 /** Reaction game `game`: the setup, seed and choosers of fuzz game `game`, on the reaction cards. */
-export function playReactionGame(game: number): Played {
-  return playFuzzGame(game, reactionsRuleset, "playReactionGame");
+export function playReactionGame(game: number, watch?: StepWatcher): Played {
+  return playFuzzGame(game, reactionsRuleset, "playReactionGame", watch);
 }

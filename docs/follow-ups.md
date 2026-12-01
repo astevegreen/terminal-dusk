@@ -121,10 +121,6 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   `postApi` gained in #608 (a tunnel that opens but carries nothing waits the full 10 minutes there); copy it, with
   its test in `gemini-proxy.test.mjs`, and the `PASS_ON` line in `tools/gemini/agy.mjs` that moves that reason on to
   the next model (tested in `agy-api.test.mjs`). [22 Nov 2026, Gemini API tunnel fix review]
-- The fuzz suites that prove random play "reaches" a feature (`tests/fuzz/easy.test.ts:56`, `reveals.test.ts`,
-  `removed.test.ts`, `neutral.test.ts`, `extraSteps.test.ts`) each replay their games again to count events. One
-  coverage pass that plays each game once and feeds every counter would save the replays; not merged yet because
-  each suite builds its games differently (rulesets, maps, choosers). [6 Nov 2026, test-suite audit]
 - `packages/engine/src/views.property.test.ts` and `views.test.ts` overlap (both check what each viewer sees);
   consolidating them into one property suite with a few named examples would cut duplicate cases. The test-count
   gate (`tools/gates/test-count.mjs`) fails a PR with fewer tests than its base unless the owner labels it `held`,

@@ -18,6 +18,8 @@ import type {
 } from "@terminal-dusk/engine";
 import { FUZZ_CARDS, MAX_ERA_CARDS, MAX_EXTRA, MAX_PILE, MAX_PLAYS, MAX_TURNS, ruleset } from "./cards.ts";
 import { attempt, checkStep, checkVerify, firstDifference, knowledgeOf } from "./checks.ts";
+import type { StepWatcher } from "./coverage.ts";
+import { answerAt, report } from "./failureReport.ts";
 import { deepFreeze } from "./deepFreeze.ts";
 import { checkTriggerFilters } from "./filterChecks.ts";
 import { checkOwnMoves } from "./moveChecks.ts";
@@ -77,14 +79,15 @@ export function mapGameCount(raw: string | undefined): number {
 
 /**
  * Fuzz game `game`, played from its own seed. Every third game has the Easy AI on one side (LIO when
- * game % 6 is 0, SAE when it is 3) and the random chooser on the other; the rest are random on both.
+ * game % 6 is 0, SAE when it is 3) and the random chooser on the other; the rest are random on both. `watch` gets
+ * each checked step (coverage.ts).
  */
-export function playFuzzGame(game: number, rules: Ruleset = ruleset, again = "playFuzzGame"): Played {
+export function playFuzzGame(game: number, rules = ruleset, again = "playFuzzGame", watch?: StepWatcher): Played {
   const rng = seededRng(game);
   const { setup, seed } = randomGame(rng, game);
   const easy: Side | null = game % 6 === 0 ? "lio" : game % 6 === 3 ? "sae" : null;
   const choose = easy === null ? randomChooser(rules, rng) : easyChooser(rules, easy, rng);
-  return playGame(rules, `Fuzz game ${game} (${again}(${game}) plays it again)`, setup, seed, choose);
+  return playGame(rules, `Fuzz game ${game} (${again}(${game}) plays it again)`, setup, seed, choose, watch);
 }
 
 /** A recorded game, answer by answer, with every check (with the base fuzz ruleset, or `rules`). It may stop early. */
@@ -220,14 +223,29 @@ export function easyChooser(rules: Ruleset, side: Side, rng: Rng): Chooser {
  * step's removed pile and turn-start refill are checked against the state before it (removedChecks.ts), and its
  * passed plays against its playPassed events (passedPlays.ts). Each side's ability use follows the step's ability events
  * (abilityChecks.ts). Each placement, intervention, realignment and tech race try in a step is the answering side's own
- * (moveChecks.ts).
+ * (moveChecks.ts). `watch` gets each step once it has passed its checks (coverage.ts).
  */
-export function playGame(rules: Ruleset, label: string, setup: Setup, seed: Seed, choose: Chooser): Played {
-  return play(rules, label, setup, seed, choose, true);
+export function playGame(
+  rules: Ruleset,
+  label: string,
+  setup: Setup,
+  seed: Seed,
+  choose: Chooser,
+  watch?: StepWatcher,
+) {
+  return play(rules, label, setup, seed, choose, true, watch);
 }
 
 /** playGame; `again` plays a failing game's record a second time, so its report says whether the failure repeats. */
-function play(rules: Ruleset, label: string, setup: Setup, seed: Seed, choose: Chooser, again: boolean): Played {
+function play(
+  rules: Ruleset,
+  label: string,
+  setup: Setup,
+  seed: Seed,
+  choose: Chooser,
+  again: boolean,
+  watch?: StepWatcher,
+): Played {
   const record: GameRecord = { setup: deepFreeze(setup), seed, answers: [] };
   let choosing = false;
   const players = new Map<CardId, Side>();
@@ -236,6 +254,7 @@ function play(rules: Ruleset, label: string, setup: Setup, seed: Seed, choose: C
     let { state, events } = started(rules, setup, seed);
     const allEvents = [...events];
     checkStep(rules, setup, state, events, seed, { before: null, allEvents, knowledge: null });
+    watch?.({ before: null, answer: null, events, after: state });
     while (state.public.status.kind === "active") {
       if (record.answers.length >= MAX_ANSWERS) throw new Error(`the game is still going after ${MAX_ANSWERS} answers`);
       choosing = true;
@@ -259,6 +278,7 @@ function play(rules: Ruleset, label: string, setup: Setup, seed: Seed, choose: C
       checkPlayerDraws(events, players);
       checkPlayedBy(events, plays);
       checkOwnMoves(answer, events);
+      watch?.({ before: prior, answer, events, after: state });
     }
     checkReplay(rules, record, state);
     // A recorded game may stop early; verifyGame only accepts a game that reached its end.
@@ -325,21 +345,4 @@ function answered(rules: Ruleset, state: GameState, answer: Answer): Step {
   const r = attempt("apply", () => apply(rules, state, answer));
   if (!r.ok) throw new Error(`apply refused ${JSON.stringify(answer)}: ${r.error.code} ${r.error.message ?? ""}`);
   return deepFreeze(r.value);
-}
-
-/** "at the start" before any answer, else "at answer n". */
-function answerAt(n: number): string {
-  return n === 0 ? "at the start" : `at answer ${n}`;
-}
-
-/** The failure report. The verdict goes on the first line, which the gate's short output keeps. */
-function report(label: string, record: GameRecord, message: string, verdict: string | null): string {
-  const at = answerAt(record.answers.length);
-  const because = verdict === null ? "" : " (" + verdict + ")";
-  return [
-    `${label} failed ${at}${because}: ${message}`,
-    `Seed: ${JSON.stringify(record.seed)}. The game's record (setup, seed and every answer so far):`,
-    JSON.stringify(record),
-    "Once it is fixed, add that record to tests/fuzz/fixedGames.ts so it is checked on every run.",
-  ].join("\n");
 }
