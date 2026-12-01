@@ -91,7 +91,9 @@ export function createTutorialMatch(
       piece: output.piece,
       step: stepName(output, coaching.step),
     };
-    for (const listener of [...listeners]) {
+    // Those listening now: one that subscribes while being told is not told twice.
+    const told = Array.from(listeners);
+    for (const listener of told) {
       try {
         listener();
       } catch {

@@ -73,7 +73,9 @@ function besidePlace({ area, keepOut, width }: Placing, height: number, piece: B
   // Right under or over the piece, else past what lies there, such as the region header under the thin banner.
   const lower = keepOut.map((o) => o.bottom + GAP).filter((top) => top > below);
   const higher = keepOut.map((o) => o.top - GAP - height).filter((top) => top < above);
-  for (const top of [below, above, ...lower.sort((a, b) => a - b), ...higher.sort((a, b) => b - a)]) {
+  lower.sort((a, b) => a - b);
+  higher.sort((a, b) => b - a);
+  for (const top of [below, above, ...lower, ...higher]) {
     const left = columns.find((at) => at < piece.right && at + width > piece.left && free(boxAt(at, top)));
     if (left !== undefined) return { left, top };
   }
