@@ -6,6 +6,7 @@ import { seededRandom } from "./random.ts";
 import { newFirstDeckMapGame } from "./test/mapGames.ts";
 import { playEasy } from "./test/playEasy.ts";
 import type { TestState } from "./test/testGames.ts";
+import { WHOLE_GAMES_MS, expectMapStart } from "./test/shared.ts";
 import { EASY_WEIGHTS } from "./weights/easy.ts";
 
 const GAMES = 10;
@@ -54,16 +55,17 @@ function played(): Played {
 describe("Easy with the real first deck on the test map", () => {
   it("the first-deck map games start with the map, influence and Escalation 2", () => {
     const start = newFirstDeckMapGame(1);
-    expect(start.public.status.kind).toBe("active");
-    expect(start.public.map).toBeDefined();
-    expect(start.public.influence).toBeDefined();
-    expect(start.public.escalation).toBe(2);
+    expectMapStart(start);
   });
 
-  it("plays 10 seeded first-deck map games on both sides with only legal answers, and every game ends", () => {
-    const { finals } = played();
-    expect(finals).toHaveLength(GAMES);
-  });
+  it(
+    "plays 10 seeded first-deck map games on both sides with only legal answers, and every game ends",
+    () => {
+      const { finals } = played();
+      expect(finals).toHaveLength(GAMES);
+    },
+    WHOLE_GAMES_MS,
+  );
 
   it("at least one of the sixteen cards that move Escalation is played across those games", () => {
     const { cards } = played();

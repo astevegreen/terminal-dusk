@@ -7,6 +7,9 @@ import { checkCards, checkNoLeaks, enteredCards, hiddenFrom } from "./checks.ts"
 import { playFuzzGame, randomGame, ruleset } from "./play.ts";
 import { seededRng } from "./random.ts";
 
+// Whole games and deep searches take seconds here, and far longer on a loaded PC: past Vitest's 5-second default.
+const WHOLE_GAMES_MS = 60_000;
+
 const SEED = "eras-seed";
 /** Two turns of one play each: LIO holds c1, c4, c7, c10; SAE c2, c5, c8, c11; the fuzz era brings c3 and c6. */
 const SETUP: Setup = {
@@ -94,22 +97,26 @@ describe("random games with eras", () => {
     }
   });
 
-  it("the random games play through their era changes: every era's cards enter the game, and refills draw some", () => {
-    let changed = 0;
-    let drawn = 0;
-    for (let game = 1; game <= 50; game++) {
-      const { record, final } = playFuzzGame(game);
-      const eras = record.setup.eras ?? [];
-      if (eras.length === 0) continue;
-      changed++;
-      expect(final.secret.eras).toEqual([]);
-      const hands = [...final.private.lio.hand, ...final.private.sae.hand];
-      const inGame = [...final.secret.deck, ...hands, ...final.public.discard, ...final.public.inPlay];
-      const eraCards = eras.flatMap((entry) => entry.cards);
-      expect(inGame).toEqual(expect.arrayContaining(eraCards));
-      drawn += eraCards.filter((card) => !final.secret.deck.includes(card)).length;
-    }
-    expect(changed).toBeGreaterThan(10);
-    expect(drawn).toBeGreaterThan(0);
-  });
+  it(
+    "the random games play through their era changes: every era's cards enter the game, and refills draw some",
+    () => {
+      let changed = 0;
+      let drawn = 0;
+      for (let game = 1; game <= 50; game++) {
+        const { record, final } = playFuzzGame(game);
+        const eras = record.setup.eras ?? [];
+        if (eras.length === 0) continue;
+        changed++;
+        expect(final.secret.eras).toEqual([]);
+        const hands = [...final.private.lio.hand, ...final.private.sae.hand];
+        const inGame = [...final.secret.deck, ...hands, ...final.public.discard, ...final.public.inPlay];
+        const eraCards = eras.flatMap((entry) => entry.cards);
+        expect(inGame).toEqual(expect.arrayContaining(eraCards));
+        drawn += eraCards.filter((card) => !final.secret.deck.includes(card)).length;
+      }
+      expect(changed).toBeGreaterThan(10);
+      expect(drawn).toBeGreaterThan(0);
+    },
+    WHOLE_GAMES_MS,
+  );
 });

@@ -8,28 +8,35 @@ import { byCodeUnit } from "./order.ts";
 import { playFuzzGame, randomGame, ruleset } from "./play.ts";
 import { seededRng } from "./random.ts";
 
+// Whole games and deep searches take seconds here, and far longer on a loaded PC: past Vitest's 5-second default.
+const WHOLE_GAMES_MS = 60_000;
+
 const GAMES = 50;
 
 describe("refilling hands in the random games", () => {
-  it("draws cards at turn starts and runs the draw pile out in some games", () => {
-    let draws = 0;
-    let reshuffles = 0;
-    for (let game = 1; game <= GAMES; game++) {
-      const { record } = playFuzzGame(game);
-      const created = createGame(ruleset, record.setup, record.seed);
-      if (!created.ok) throw new Error(`createGame failed: ${created.error.code}`);
-      let state = created.value.state;
-      for (const answer of record.answers) {
-        const next = apply(ruleset, state, answer);
-        if (!next.ok) throw new Error(`apply failed: ${next.error.code}`);
-        state = next.value.state;
-        draws += next.value.events.filter((e) => e.kind === "cardDrawn").length;
-        reshuffles += next.value.events.filter((e) => e.kind === "drawPileReshuffled").length;
+  it(
+    "draws cards at turn starts and runs the draw pile out in some games",
+    () => {
+      let draws = 0;
+      let reshuffles = 0;
+      for (let game = 1; game <= GAMES; game++) {
+        const { record } = playFuzzGame(game);
+        const created = createGame(ruleset, record.setup, record.seed);
+        if (!created.ok) throw new Error(`createGame failed: ${created.error.code}`);
+        let state = created.value.state;
+        for (const answer of record.answers) {
+          const next = apply(ruleset, state, answer);
+          if (!next.ok) throw new Error(`apply failed: ${next.error.code}`);
+          state = next.value.state;
+          draws += next.value.events.filter((e) => e.kind === "cardDrawn").length;
+          reshuffles += next.value.events.filter((e) => e.kind === "drawPileReshuffled").length;
+        }
       }
-    }
-    expect(draws).toBeGreaterThan(20);
-    expect(reshuffles).toBeGreaterThan(0);
-  });
+      expect(draws).toBeGreaterThan(20);
+      expect(reshuffles).toBeGreaterThan(0);
+    },
+    WHOLE_GAMES_MS,
+  );
   it("gives every game a hand size of at least 1 + plays per turn, and some games a larger one", () => {
     const setups = Array.from({ length: GAMES }, (_, i) => randomGame(seededRng(i + 1), i + 1).setup);
     expect(setups.every((setup) => setup.handSize >= 1 + setup.playsPerTurn)).toBe(true);

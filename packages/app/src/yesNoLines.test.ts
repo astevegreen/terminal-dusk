@@ -1,0 +1,69 @@
+// The two lines under Yes and No, picked out of a card's own rules text (#776).
+import { firstDeckCardRules, firstDeckQuestionCards } from "@terminal-dusk/host/first-deck";
+import { describe, expect, it } from "vitest";
+import { YES_NO_LINE_MAX, splitYesNo } from "./yesNoLines.ts";
+
+const CHIP_CHOKEPOINT =
+  'LIO chooses: Bring the allies in? If yes, (draw from LIO\'s Contingency deck, then if the result is 3 or more, record "chokepoint sealed", then LIO spends 3 points on one action; otherwise, record "controls leak", then LIO spends 1 point on actions); if no, LIO spends 2 points on one action.';
+
+/**
+ * The yes/no cards that have no two lines, which the pull request lists as design questions for the owner: the
+ * cards that ask both sides, the cards with only a "yes" part, and any whose lines pass the length cap (none now: the longest fits at both sizes).
+ */
+export const FALLBACK_CARDS: readonly string[] = [
+  "e1-neu-002",
+  "e1-neu-004",
+  "e1-neu-008",
+  "e2-neu-001",
+  "e2-neu-003",
+  "e3-lio-015",
+  "e3-neu-001",
+  "e3-neu-002",
+  "e3-neu-009",
+];
+
+describe("splitYesNo", () => {
+  it("Chip Chokepoint: its two lines are its own rules text for yes and for no", () => {
+    expect(splitYesNo(CHIP_CHOKEPOINT)).toEqual({
+      yes: 'Draw from LIO\'s Contingency deck, then if the result is 3 or more, record "chokepoint sealed", then LIO spends 3 points on one action; otherwise, record "controls leak", then LIO spends 1 point on actions.',
+      no: "LIO spends 2 points on one action.",
+    });
+  });
+
+  it("ends the no line at its sentence: what follows stays on the card", () => {
+    const text =
+      "SAE chooses: Join? If yes, SAE spends 1 point on actions; if no, LIO spends 1 point on actions. Lower Escalation by 1.";
+    expect(splitYesNo(text)).toEqual({ yes: "SAE spends 1 point on actions.", no: "LIO spends 1 point on actions." });
+  });
+
+  it("splits at a capital If no after a sentence, and keeps the bracketed no part's words", () => {
+    const text = "LIO chooses: Buy in? If yes, LIO spends 2 points; either way, SAE spends 1. If no, LIO spends 1.";
+    expect(splitYesNo(text)).toEqual({ yes: "LIO spends 2 points; either way, SAE spends 1.", no: "LIO spends 1." });
+  });
+
+  it("does not split at an if no inside brackets", () => {
+    const text = "LIO chooses: Go? If yes, (a; if no, b); if no, c.";
+    expect(splitYesNo(text)).toEqual({ yes: "A; if no, b.", no: "C." });
+  });
+
+  it("gives nothing for a card with no yes part and no part: Yes and No show bare", () => {
+    expect(splitYesNo("Draw a card.")).toBeUndefined();
+    expect(splitYesNo(undefined)).toBeUndefined();
+    expect(splitYesNo("LIO chooses: Go? If yes, LIO spends 1 point on actions.")).toBeUndefined();
+    expect(splitYesNo("Each side chooses: Ratify? If LIO says yes, X; otherwise, Y.")).toBeUndefined();
+  });
+
+  it("gives nothing when a line is longer than the room", () => {
+    const text = `LIO chooses: Go? If yes, ${"x".repeat(YES_NO_LINE_MAX)}; if no, y.`;
+    expect(splitYesNo(text)).toBeUndefined();
+    expect(splitYesNo(text, YES_NO_LINE_MAX + 10)).toBeDefined();
+  });
+});
+
+describe("every yes/no card of the first deck", () => {
+  it("splits into two lines, or is on the fallback list the pull request names", () => {
+    const unsplit = firstDeckQuestionCards.filter((id) => splitYesNo(firstDeckCardRules(id)) === undefined);
+    expect(unsplit.toSorted()).toEqual(FALLBACK_CARDS.toSorted());
+    expect(firstDeckQuestionCards.length).toBeGreaterThan(30);
+  });
+});

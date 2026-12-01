@@ -13,6 +13,7 @@ import { mediumAnswer } from "./medium.ts";
 import { seededRandom } from "./random.ts";
 import { newFirstDeckMapGame } from "./test/mapGames.ts";
 import type { TestState } from "./test/testGames.ts";
+import { WHOLE_GAMES_MS } from "./test/shared.ts";
 import type { HardWeights } from "./types.ts";
 import { HARD_WEIGHTS } from "./weights/hard.ts";
 import { MEDIUM_WEIGHTS } from "./weights/medium.ts";
@@ -59,17 +60,21 @@ function lioFirstPlayOf(seed: number, turn: number): TestState {
 }
 
 describe("the Hard tier's lookahead", () => {
-  it("avoids the card that lets the rival take the score track within 2 rounds, which Medium plays", () => {
-    const state = lioFirstPlayOf(79, 3);
-    const decision = state.public.pending.find((d) => d.side === "lio")!;
-    const view = viewFor(state, "lio");
-    const medium = mediumAnswer(rules, view, "lio", MEDIUM_WEIGHTS, seededRandom(7));
-    expect(medium).toEqual({ kind: "playCardAs", card: "e1-neu-008", as: "event" });
-    const hard = hardAnswer(rules, view, "lio", LOOK, seededRandom(7));
-    expect(decision.kind).toBe("playCardAs");
-    expect(hard).not.toEqual(medium);
-    // Medium's card lets SAE move the track far its way; Hard's keeps it nearly level.
-    expect(trackMoveAfter(state, "lio", medium!)).toBeLessThanOrEqual(-10);
-    expect(trackMoveAfter(state, "lio", hard!)).toBeGreaterThan(trackMoveAfter(state, "lio", medium!) + 10);
-  });
+  it(
+    "avoids the card that lets the rival take the score track within 2 rounds, which Medium plays",
+    () => {
+      const state = lioFirstPlayOf(79, 3);
+      const decision = state.public.pending.find((d) => d.side === "lio")!;
+      const view = viewFor(state, "lio");
+      const medium = mediumAnswer(rules, view, "lio", MEDIUM_WEIGHTS, seededRandom(7));
+      expect(medium).toEqual({ kind: "playCardAs", card: "e1-neu-008", as: "event" });
+      const hard = hardAnswer(rules, view, "lio", LOOK, seededRandom(7));
+      expect(decision.kind).toBe("playCardAs");
+      expect(hard).not.toEqual(medium);
+      // Medium's card lets SAE move the track far its way; Hard's keeps it nearly level.
+      expect(trackMoveAfter(state, "lio", medium!)).toBeLessThanOrEqual(-10);
+      expect(trackMoveAfter(state, "lio", hard!)).toBeGreaterThan(trackMoveAfter(state, "lio", medium!) + 10);
+    },
+    WHOLE_GAMES_MS,
+  );
 });

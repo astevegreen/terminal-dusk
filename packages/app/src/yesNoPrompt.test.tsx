@@ -1,0 +1,41 @@
+// The yes/no prompt on the decision card (#776): two halves, each with the asking card's own line from its rules text;
+// a card with no split (a fixture) shows a bare Yes and No; each answer's name includes its line.
+import type { Decision, Frame } from "@terminal-dusk/engine";
+import { createElement } from "react";
+import { renderToString } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { decisionPrompts } from "./decisionPrompts.tsx";
+import { promptProps } from "./test/promptProps.ts";
+
+const decision: Decision = { id: "d1", side: "lio", kind: "yesNo", options: {} };
+const stack: Frame[] = [{ kind: "program", steps: [], next: 0, vars: [], source: "ask" }];
+const RULES = "LIO chooses: Go? If yes, LIO spends 2 points on one action; if no, LIO spends 1 point on actions.";
+
+const banner = (rules: ((card: string) => string | undefined) | undefined): string =>
+  renderToString(
+    createElement(decisionPrompts.yesNo, { ...promptProps(decision, () => {}), stack, rules, place: "banner" }),
+  );
+
+describe("the yes/no prompt's two halves", () => {
+  it("draw Yes and No with the card's own line under each, inside the button", () => {
+    const out = banner(() => RULES);
+    expect(out).toMatch(
+      /<button[^>]*data-half="yes"[^>]*>Yes<span class="answer-line">LIO spends 2 points on one action\.<\/span>/,
+    );
+    expect(out).toMatch(
+      /<button[^>]*data-half="no"[^>]*>No<span class="answer-line">LIO spends 1 point on actions\.<\/span>/,
+    );
+    expect(out).toContain('data-size="big"');
+  });
+
+  it("fall back to a bare Yes and No for a card whose text has no split", () => {
+    const out = banner(() => "Draw a card.");
+    expect(out).not.toContain("answer-line");
+    expect(out).toMatch(/data-half="yes"[^>]*>Yes<\/button>/);
+    expect(out).toMatch(/data-half="no"[^>]*>No<\/button>/);
+  });
+
+  it("fall back to a bare Yes and No when the screen has no rules text at all", () => {
+    expect(banner(undefined)).not.toContain("answer-line");
+  });
+});

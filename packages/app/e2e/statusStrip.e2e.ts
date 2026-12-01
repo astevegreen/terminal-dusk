@@ -117,9 +117,8 @@ test("yes or no, an extra play's Pass, a refused answer and the AI's refusal sho
   for (const name of ["Yes", "No"])
     expect(await hit(answers(page).getByRole("button", { name, exact: true }))).toBe(true);
   await expectTapTargets(page);
-  // The map makes room for the row of answers: no country or region name lies under it (or under the banner).
-  await expect(answers(page)).toBeVisible();
-  await expect.poll(() => coveredOnMap(page)).toEqual([]);
+  // The yes/no is the big decision card (#776), which lies over the map's foot as a lifted card does.
+  await expect(answers(page).locator(".decision-card")).toBeVisible();
   await shoot(page, testInfo, "770", "prompt-yes-no");
   await answers(page).getByRole("button", { name: "Yes", exact: true }).click();
   expect(await sent(page)).toEqual([{ kind: "yesNo", yes: true }]);
@@ -135,6 +134,9 @@ test("yes or no, an extra play's Pass, a refused answer and the AI's refusal sho
   await expect(prompt).toContainText("LIO: Hypersonics extra play, or pass");
   const pass = answers(page).getByRole("button", { name: "Pass", exact: true });
   expect(await hit(pass)).toBe(true);
+  // The slim card, one line, leaves the map room: no country or region name lies under it (or under the banner).
+  await expect(answers(page)).toBeVisible();
+  await expect.poll(() => coveredOnMap(page)).toEqual([]);
   await pass.click();
   expect((await sent(page)).at(-1)).toEqual({ kind: "pass" });
 

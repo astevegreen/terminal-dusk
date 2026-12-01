@@ -13,6 +13,7 @@ import { drawVariants } from "./techRace.ts";
 import { newFirstDeckMapGame, newSixRegionMapGame } from "./test/mapGames.ts";
 import { playEasy } from "./test/playEasy.ts";
 import type { TestState } from "./test/testGames.ts";
+import { WHOLE_GAMES_MS } from "./test/shared.ts";
 import { EASY_WEIGHTS } from "./weights/easy.ts";
 import { MEDIUM_WEIGHTS } from "./weights/medium.ts";
 
@@ -80,17 +81,21 @@ describe("the AI and the tech race", () => {
     expect(MENUS.length).toBeGreaterThan(0);
   });
 
-  it("Easy makes tech race attempts as one more legal answer, and its games end", () => {
-    let attempts = 0;
-    for (let seed = 1; seed <= 4; seed++) {
-      playEasy(FIRST_DECK_RULESET, newSixRegionMapGame(seed), EASY_WEIGHTS, seededRandom(seed), {
-        applied: (_before, _after, _events, answer) => {
-          if ("value" in answer && isAttempt(answer.value)) attempts++;
-        },
-      });
-    }
-    expect(attempts).toBeGreaterThan(0);
-  });
+  it(
+    "Easy makes tech race attempts as one more legal answer, and its games end",
+    () => {
+      let attempts = 0;
+      for (let seed = 1; seed <= 4; seed++) {
+        playEasy(FIRST_DECK_RULESET, newSixRegionMapGame(seed), EASY_WEIGHTS, seededRandom(seed), {
+          applied: (_before, _after, _events, answer) => {
+            if ("value" in answer && isAttempt(answer.value)) attempts++;
+          },
+        });
+      }
+      expect(attempts).toBeGreaterThan(0);
+    },
+    WHOLE_GAMES_MS,
+  );
 
   // Runs Medium over every tech race menu in Easy's games, so its cost follows the games' shape (#664 made them
   // longer); the CI runner is slower when every package's tests run at once.

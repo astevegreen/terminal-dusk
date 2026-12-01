@@ -7,6 +7,7 @@ import { seededRandom } from "./random.ts";
 import { escalationRuleset, newMapGame } from "./test/mapGames.ts";
 import { playEasy } from "./test/playEasy.ts";
 import type { TestState } from "./test/testGames.ts";
+import { WHOLE_GAMES_MS, expectMapStart } from "./test/shared.ts";
 import { EASY_WEIGHTS } from "./weights/easy.ts";
 
 const GAMES = 50;
@@ -58,16 +59,17 @@ const sorted = (numbers: readonly number[]): number[] => [...numbers].sort((a, b
 describe("Easy in map games with influence and Escalation", () => {
   it("the map games start with the test map, influence and Escalation 2", () => {
     const start = newMapGame(1);
-    expect(start.public.status.kind).toBe("active");
-    expect(start.public.map).toBeDefined();
-    expect(start.public.influence).toBeDefined();
-    expect(start.public.escalation).toBe(2);
+    expectMapStart(start);
   });
 
-  it("plays 50 seeded map games on both sides with only legal answers, and every game ends", () => {
-    const { finals } = played();
-    expect(finals).toHaveLength(GAMES);
-  });
+  it(
+    "plays 50 seeded map games on both sides with only legal answers, and every game ends",
+    () => {
+      const { finals } = played();
+      expect(finals).toHaveLength(GAMES);
+    },
+    WHOLE_GAMES_MS,
+  );
 
   it("a card's escalate step is seen raising and lowering Escalation, outside a crisis and a turn end", () => {
     const { cardMoves } = played();
@@ -79,18 +81,22 @@ describe("Easy in map games with influence and Escalation", () => {
     expect(played().crises.length).toBeGreaterThan(0);
   });
 
-  it("rebuilds every state, starting states included, with the real map, influence and Escalation", () => {
-    const { states } = played();
-    for (const [i, state] of states.entries()) {
-      for (const side of SIDES) {
-        const view = viewFor(state, side);
-        const rebuilt = reconstruct(view, guessHidden(escalationRuleset, view, side, seededRandom(i + 1)));
-        expect(rebuilt.public.map).toEqual(state.public.map);
-        expect(rebuilt.public.influence).toEqual(state.public.influence);
-        expect(rebuilt.public.escalation).toEqual(state.public.escalation);
+  it(
+    "rebuilds every state, starting states included, with the real map, influence and Escalation",
+    () => {
+      const { states } = played();
+      for (const [i, state] of states.entries()) {
+        for (const side of SIDES) {
+          const view = viewFor(state, side);
+          const rebuilt = reconstruct(view, guessHidden(escalationRuleset, view, side, seededRandom(i + 1)));
+          expect(rebuilt.public.map).toEqual(state.public.map);
+          expect(rebuilt.public.influence).toEqual(state.public.influence);
+          expect(rebuilt.public.escalation).toEqual(state.public.escalation);
+        }
       }
-    }
-  });
+    },
+    WHOLE_GAMES_MS,
+  );
 
   it("after a crisis, the guessed Contingency decks hold exactly the numbers each view lists as left", () => {
     const { afterCrisis } = played();

@@ -24,9 +24,11 @@ describe("engine fuzz suite", () => {
       expect(finished).toBe(GAMES);
     },
     // Measured 28 Oct 2026: about 16 ms per game with this suite alone, about 33 ms with the whole fuzz folder running
-    // in parallel. The limit is 100 ms per game, three times the busy figure, and never under 30 s.
+    // in parallel. 30 Nov 2026: about 25 ms per game with the whole folder, but 100 ms per game was not enough while
+    // the PC ran other work (27 Nov, docs/follow-ups.md). The limit is 150 ms per game, six times the busy figure,
+    // and never under 60 s; CI's 10,000 games stay inside the fuzz job's 30 minutes.
     // A failure stops at the first failing game.
-    Math.max(30_000, GAMES * 100),
+    Math.max(60_000, GAMES * 150),
   );
 
   it.each(FIXED_GAMES)(

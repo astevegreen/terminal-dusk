@@ -12,9 +12,10 @@ import { mountVsAiPage } from "../vsAiPage.tsx";
 
 /**
  * The waiting decision the test may set: the action menu with every action, a placing in every country, the order of
- * the rival's event, a realignment in every country (its "Stop realigning" in the banner above the hand), or none.
+ * the rival's event, a realignment in every country (its "Stop realigning" in the banner above the hand), a yes/no, a
+ * discard of two from the rival's shown hand, Hypersonics' extra play (#776), or none.
  */
-export type CardsAsk = "menu" | "place" | "order" | "realign" | null;
+export type CardsAsk = "menu" | "place" | "order" | "realign" | "yesNo" | "rivalDiscard" | "extraPlay" | null;
 
 /** What the test may change: the hand, the card in play, the piles, the waiting decision and the era (its theme). */
 export type CardsChange = {
@@ -23,6 +24,10 @@ export type CardsChange = {
   discard?: CardId[];
   removed?: CardId[];
   ask?: CardsAsk;
+  /** The card whose effect asks the waiting decision (the resolution stack's program source), or none (#776). */
+  asking?: CardId | null;
+  /** The rival's cards this side has been shown (#776). */
+  shown?: CardId[];
   era?: EraId;
   /** True: a game with no map (its map box shows only its one line); false: the six-region map again. */
   noMap?: boolean;
@@ -54,11 +59,17 @@ const DECISIONS: Record<NonNullable<CardsAsk>, Decision> = {
   place: { id: "ask-place", side: "lio", kind: "placeInfluence", options: { points: 3, countries } },
   order: { id: "ask-order", side: "lio", kind: "rivalEventOrder", options: {} },
   realign: { id: "ask-realign", side: "lio", kind: "realign", options: { attempts: 3, targets: countries } },
+  yesNo: { id: "ask-yesno", side: "lio", kind: "yesNo", options: {} },
+  rivalDiscard: { id: "ask-discard", side: "lio", kind: "discardCards", options: { from: "rivalHand", count: 2 } },
+  extraPlay: { id: "ask-extra", side: "lio", kind: "extraPlay", options: {} },
 };
 
-/** LIO's own state with `hand` as its hand, or as it was. */
-const mineWith = (frame: Frame, hand: CardId[] | undefined): Frame["view"]["mine"] =>
-  hand === undefined || frame.view.mine === null ? frame.view.mine : { ...frame.view.mine, hand };
+/** LIO's own state with `hand` as its hand and `shown` as the rival's cards it knows, or as they were. */
+const mineWith = (frame: Frame, hand: CardId[] | undefined, shown: CardId[] | undefined): Frame["view"]["mine"] => {
+  const mine = frame.view.mine;
+  if (mine === null) return mine;
+  return { ...mine, hand: hand ?? mine.hand, knowledge: shown ?? mine.knowledge };
+};
 
 /** The public view as it was, with no map for a game without one, or with the six-region map again. */
 function withMap(pub: Frame["view"]["public"], noMap: boolean | undefined): Frame["view"]["public"] {
@@ -78,13 +89,19 @@ const logOf = (pub: Frame["view"]["public"], cards: CardId[]) =>
     ] as const
   ).map((event) => logEntry(event, { card: firstDeckCardName, era: eraText, ...mapNames(pub) }));
 
+/** The resolution stack with `asking` as the card whose effect runs; none for null; as it was for undefined. */
+function stackFor(asking: CardId | null | undefined, was: Frame["view"]["public"]["stack"]) {
+  if (asking === undefined) return was;
+  return asking === null ? [] : [{ kind: "program" as const, steps: [], next: 0, vars: [], source: asking }];
+}
+
 const page: CardsPage = {
   cards: firstDeckRuleset.cards.map(({ id, era }) => ({ id, era })),
   longest: firstDeckRuleset.cards
     .map(({ id }) => ({ id, length: firstDeckCardRules(id)?.length ?? 0 }))
     .reduce((a, b) => (b.length > a.length ? b : a)).id,
   answers: view.answers,
-  show: ({ ask, era, hand, inPlay, discard, removed, noMap, logCards }) => {
+  show: ({ ask, asking, shown, era, hand, inPlay, discard, removed, noMap, logCards }) => {
     const snapshot = view.snapshot();
     const frame: Frame = snapshot.frame ?? start;
     let decision = frame.decision;
@@ -95,13 +112,14 @@ const page: CardsPage = {
       inPlay: inPlay ?? was.inPlay,
       discard: discard ?? was.discard,
       removed: removed ?? was.removed,
+      stack: stackFor(asking, was.stack),
     };
     view.set(
       {
         ...snapshot,
         era: era ?? snapshot.era,
         log: logCards === undefined ? snapshot.log : logOf(pub, logCards),
-        frame: { ...frame, decision, view: { ...frame.view, public: pub, mine: mineWith(frame, hand) } },
+        frame: { ...frame, decision, view: { ...frame.view, public: pub, mine: mineWith(frame, hand, shown) } },
       },
       true,
     );

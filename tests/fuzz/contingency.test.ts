@@ -10,6 +10,9 @@ import { byCodeUnit } from "./order.ts";
 import { playFuzzGame, randomGame, ruleset } from "./play.ts";
 import { seededRng } from "./random.ts";
 
+// Whole games and deep searches take seconds here, and far longer on a loaded PC: past Vitest's 5-second default.
+const WHOLE_GAMES_MS = 60_000;
+
 const SEED = "contingency-seed";
 /**
  * One turn of one play each. LIO's Contingency deck is 1 to 6; SAE's is [6, 2, 4, 2], so it reads [2, 2, 4, 6];
@@ -152,31 +155,36 @@ describe("invariant 4 for the Contingency decks: no view or event shows the orde
 
 describe("the random games' Contingency decks", () => {
   // Moved here from harness.test.ts when the World deck joined it (#131), to keep that file under 350 lines.
-  it("the random games draw contingencies and reshuffle a deck, for each side and the World deck, so the deck checks run on real draws", () => {
-    const seen = new Set<string>();
-    for (let game = 1; game <= 20; game++) {
-      const { record } = playFuzzGame(game);
-      const first = createGame(ruleset, record.setup, record.seed);
-      if (!first.ok) throw new Error(`createGame failed: ${first.error.code}`);
-      let state = first.value.state;
-      for (const answer of record.answers) {
-        const next = apply(ruleset, state, answer);
-        if (!next.ok) throw new Error(`apply failed: ${next.error.code}`);
-        state = next.value.state;
-        for (const e of next.value.events) {
-          if (e.kind === "contingencyDrawn" || e.kind === "contingencyDeckReshuffled") seen.add(`${e.kind} ${e.deck}`);
+  it(
+    "the random games draw contingencies and reshuffle a deck, for each side and the World deck, so the deck checks run on real draws",
+    () => {
+      const seen = new Set<string>();
+      for (let game = 1; game <= 20; game++) {
+        const { record } = playFuzzGame(game);
+        const first = createGame(ruleset, record.setup, record.seed);
+        if (!first.ok) throw new Error(`createGame failed: ${first.error.code}`);
+        let state = first.value.state;
+        for (const answer of record.answers) {
+          const next = apply(ruleset, state, answer);
+          if (!next.ok) throw new Error(`apply failed: ${next.error.code}`);
+          state = next.value.state;
+          for (const e of next.value.events) {
+            if (e.kind === "contingencyDrawn" || e.kind === "contingencyDeckReshuffled")
+              seen.add(`${e.kind} ${e.deck}`);
+          }
         }
       }
-    }
-    expect([...seen].sort(byCodeUnit)).toEqual([
-      "contingencyDeckReshuffled lio",
-      "contingencyDeckReshuffled sae",
-      "contingencyDeckReshuffled world",
-      "contingencyDrawn lio",
-      "contingencyDrawn sae",
-      "contingencyDrawn world",
-    ]);
-  });
+      expect([...seen].sort(byCodeUnit)).toEqual([
+        "contingencyDeckReshuffled lio",
+        "contingencyDeckReshuffled sae",
+        "contingencyDeckReshuffled world",
+        "contingencyDrawn lio",
+        "contingencyDrawn sae",
+        "contingencyDrawn world",
+      ]);
+    },
+    WHOLE_GAMES_MS,
+  );
 
   it("lengths vary, and repeats, two-digit numbers and the default 1 to 6 all turn up", () => {
     const setups = Array.from({ length: 200 }, (_, i) => randomGame(seededRng(i + 1), i + 1).setup);

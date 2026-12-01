@@ -130,10 +130,15 @@ describe("the other card decisions", () => {
     });
     expect(drawn(d, "banner").texts).toEqual([]);
   });
-  it("discardCards from the rival's hand: those cards are not in the strip, so the choices stay in the region", () => {
+  it("discardCards from the rival's hand: those cards are not in the strip, so they are chips on the decision card", () => {
     const d = decision("discardCards", { from: "rivalHand", count: 1 });
-    expect(drawn(d, "banner").texts).toEqual(["Discard Card x", "Discard Card y"]);
-    expect(html(d, "banner")).not.toContain(TAP_A_CARD);
+    // The chips and Discard are one stateful part (rivalDiscard.tsx), which the walker steps over; its taps are
+    // tested in rivalDiscard.dom.test.tsx and decisionCard.e2e.ts.
+    expect(drawn(d, "banner").texts).toEqual([]);
+    const card = html(d, "banner");
+    expect(card).toContain('class="decision-chip"');
+    expect(card).toMatch(/>Card x<[^]*>Card y<[^]*>Discard</);
+    expect(card).not.toContain(TAP_A_CARD);
     expect(html(d, { card: "a" })).toBe("");
   });
 });
