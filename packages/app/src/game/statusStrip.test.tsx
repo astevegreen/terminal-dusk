@@ -72,10 +72,13 @@ describe("1. the strip reads: menu, LIO's side, turn and era, score track, Escal
     ]);
   });
   it("marks the viewer's own chip with You, and neither for a spectator", () => {
-    // A chip also says "to move" to a screen reader while its side is to move (#771).
-    expect(strip).toMatch(/data-side="lio"( data-to-move="true")?><b>LIO<\/b><span class="side-chip-you">You<\/span>/);
+    // The fixture's frame is the turn's opening pick, so both sides are to move, and each chip says so to a screen
+    // reader (#771).
     expect(strip).toMatch(
-      /data-side="sae"( data-to-move="true")?><b>SAE<\/b>(<span class="sr-only">, to move<\/span>)?<\/span>/,
+      /data-side="lio" data-to-move="true"><b>LIO<\/b><span class="side-chip-you">You<\/span><span class="sr-only">, to move<\/span>/,
+    );
+    expect(strip).toMatch(
+      /data-side="sae" data-to-move="true"><b>SAE<\/b><span class="sr-only">, to move<\/span><\/span>/,
     );
     const watcher = stripOf(html({ ...scored(0), viewer: "spectator", decision: null }));
     expect(watcher).not.toContain("side-chip-you");
