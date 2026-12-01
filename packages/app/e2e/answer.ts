@@ -7,8 +7,9 @@ import { expect } from "@playwright/test";
 import type { ElementHandle, Locator, Page } from "@playwright/test";
 import { mapForm, tapMiddle } from "./mapTaps.ts";
 
-/** The buttons above the hand strip, for the answers that are neither cards nor countries. */
-export const decisionButtons = (page: Page): Locator => page.getByTestId("decision").getByRole("button");
+/** The buttons above the hand strip, for the answers that are neither cards nor countries (not the button that opens the card that asks, #776). */
+export const decisionButtons = (page: Page): Locator =>
+  page.getByTestId("decision").locator("button:not(.asking-card)");
 /** The glowing countries' buttons on the drawn map (L7, #487), one per country the decision lets you pick. */
 export const countryButtons = (page: Page): Locator => page.getByTestId("map-area").locator(".dm-marker .dm-pick");
 /** The hand strip's chips, one per card in the hand (the strip's toolbar holds the piles' buttons after them). */

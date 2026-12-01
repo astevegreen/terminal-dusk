@@ -5,6 +5,7 @@
 // that names a country (L7, #487) is tapped on the map. The rest are buttons above the hand strip. The prompt is
 // drawn once per place, and each place shows only its own part; left out, everything is drawn in one place.
 import type { AnswerValue, CardId, CountryId, Decision } from "@terminal-dusk/engine";
+import type { ReactNode } from "react";
 
 /**
  * Where a prompt is drawn: "thin" is the thin banner (the question, and where to answer it), "banner" is the
@@ -28,6 +29,10 @@ export type Choice = {
   inPlay?: true;
   country?: CountryId;
   disabled?: true;
+  /** A yes/no answer drawn as one half of the decision card, with the line under it (#776); the half styles it. */
+  half?: "yes" | "no";
+  /** The card's own rules text for this answer, under its name inside the button (#776); left out, none. */
+  line?: string;
   /** Given: tapping the choice sends nothing and calls this instead, a step on the screen such as "Intervene", after
    *  which the countries glow (#775). `value` is then only a sample of where it leads. */
   step?: () => void;
@@ -47,7 +52,7 @@ export const TAP_A_CARD = "Tap a card to see what you can do with it.";
 export const TAP_A_COUNTRY = "Tap a glowing country on the map.";
 
 /** The question's id, from the decision's id (no useId: tests call prompts as plain functions). */
-const questionIdOf = (decision: Decision): string => `decision-${decision.id}-question`;
+export const questionIdOf = (decision: Decision): string => `decision-${decision.id}-question`;
 
 type Allows = ((value: AnswerValue) => boolean) | undefined;
 
@@ -58,19 +63,52 @@ function ChoiceButtons({
   onCard = false,
 }: Readonly<{ choices: Choice[]; onAnswer: (value: AnswerValue) => void; allows?: Allows; onCard?: boolean }>) {
   return (
-    <div>
+    <div className={choices.some((choice) => choice.half !== undefined) ? "decision-halves" : undefined}>
       {choices.map((choice) => (
         <button
           key={choice.text}
           type="button"
           style={BUTTON_STYLE}
+          data-half={choice.half}
           disabled={!canTap(choice, allows)}
           onClick={() => (choice.step ? choice.step() : onAnswer(choice.value))}
         >
           {onCard ? (choice.onCard ?? choice.text) : choice.text}
+          {choice.line !== undefined && <span className="answer-line">{choice.line}</span>}
         </button>
       ))}
     </div>
+  );
+}
+
+/**
+ * The decision card (#776): the card that asks, the question and the answers, above the hand strip. A yes/no is the big
+ * card with two halves; the other answers (Pass, Stop realigning) make a slim card that leaves the map in view. The
+ * question is read in the thin banner, which names the group, so it is hidden from a screen reader here.
+ */
+export function DecisionCard({
+  questionId,
+  question,
+  asking,
+  big,
+  children,
+}: Readonly<{ questionId: string; question: string; asking?: ReactNode; big: boolean; children: ReactNode }>) {
+  return (
+    <section
+      role="group"
+      aria-labelledby={questionId}
+      className="decision-answers decision-card"
+      data-size={big ? "big" : "slim"}
+    >
+      {big && (
+        <p className="decision-card-question" aria-hidden="true">
+          {question}
+        </p>
+      )}
+      {children}
+      {/* Last in the page order, so the keyboard lands on the first answer, not here; first on the screen (order). */}
+      {asking}
+    </section>
   );
 }
 
@@ -85,12 +123,15 @@ export function Choices({
   onAnswer,
   place,
   allows,
+  asking,
 }: Readonly<{
   decision: Decision;
   question: string;
   choices: Choice[];
   onAnswer?: ((value: AnswerValue) => void) | undefined;
   place?: PromptPlace | undefined;
+  /** The card that asks, as a button that opens it whole (game/askingCard.tsx, #776); drawn on the decision card. */
+  asking?: ReactNode;
   /** Given: a choice whose answer it refuses is drawn disabled (the tutorial, #641). */
   allows?: Allows;
 }>) {
@@ -123,9 +164,9 @@ export function Choices({
     const own = choices.filter((choice) => choice.cards === undefined && choice.country === undefined);
     if (own.length === 0) return null;
     return (
-      <section role="group" aria-labelledby={questionId} className="decision-answers">
+      <DecisionCard questionId={questionId} question={question} asking={asking} big={own.some((c) => c.half)}>
         <ChoiceButtons choices={own} onAnswer={onAnswer} allows={allows} />
-      </section>
+      </DecisionCard>
     );
   }
   return (
