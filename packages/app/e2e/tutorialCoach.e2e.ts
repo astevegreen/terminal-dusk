@@ -199,6 +199,9 @@ test("Next folds the coach to a tab until the next step; Skip ends the coaching 
   await yourDecision(page).waitFor();
   await expect(ring).toBeVisible();
   await expectTapTargets(page);
+  // The panel wears the era's furniture colours.
+  const era = await page.locator(".game").evaluate((game) => getComputedStyle(game).color);
+  await expect(panel).toHaveCSS("color", era);
 
   // By tap.
   await named("Next").click();
@@ -219,8 +222,14 @@ test("Next folds the coach to a tab until the next step; Skip ends the coaching 
   await page.keyboard.press("Shift+Tab");
   await expect(named("Skip")).toBeFocused();
 
-  // Folded, the step's limits stay; the next step opens the panel by itself.
+  // Folded, the step's limits stay: another card's choices are still greyed out.
   await named("Next").click();
+  const refused = stripChips(page).nth(1);
+  await refused.click();
+  await expect(liftedCard(page).locator("button:disabled").first()).toBeVisible();
+  await expect(named("Coach")).toBeVisible();
+  await refused.click();
+  // The next step opens the panel by itself.
   await answerOnce(page);
   await expect(panel.locator(".coaching-text")).toBeVisible();
   await expect(named("Coach")).toBeHidden();

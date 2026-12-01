@@ -2,8 +2,14 @@
    piece of the screen the step explains, with a ring round that piece; coachLayout.ts places both, between the bars,
    and caps the panel's height there. The words scroll inside it and Skip and Next stay below them. Above the map
    (z-index 0) and under the lifted card, the strip's menu and the side panels, which are drawn over it where they
-   meet. Placeholder look only. */
+   meet. One layout for every era: the colours and the width are the --coach-* variables below. Placeholder look
+   only. */
 .game-page > .tutorial-coach {
+  --coach-width: 300px;
+  --coach-bg: rgb(255 255 255 / 96%);
+  --coach-fg: #111;
+  --coach-edge: #888;
+  --coach-button-bg: #fff;
   position: fixed;
   top: 70px;
   left: 4px;
@@ -11,13 +17,32 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  width: 300px;
+  width: var(--coach-width);
   max-width: calc(100vw - 8px);
-  border: 1px solid #888;
+  border: 1px solid var(--coach-edge);
   border-radius: 6px;
-  background: rgb(255 255 255 / 96%);
-  color: #111;
+  background: var(--coach-bg);
+  color: var(--coach-fg);
   font-size: 0.875em;
+}
+/* Each era's own furniture colours (game/themes/): the panel lies outside the game's root, which carries them. */
+.game-page:has(.game[data-theme="terminal"]) > .tutorial-coach {
+  --coach-bg: rgb(3 12 4 / 96%);
+  --coach-fg: #9dffa8;
+  --coach-edge: #2f8f3a;
+  --coach-button-bg: #050a05;
+}
+.game-page:has(.game[data-theme="newsDesk"]) > .tutorial-coach {
+  --coach-bg: rgb(8 28 74 / 97%);
+  --coach-fg: #f2f6ff;
+  --coach-edge: #4f74c4;
+  --coach-button-bg: #06163a;
+}
+.game-page:has(.game[data-theme="dashboard"]) > .tutorial-coach {
+  --coach-bg: rgb(21 24 29 / 97%);
+  --coach-fg: #e6edf3;
+  --coach-edge: #2dd4bf;
+  --coach-button-bg: #15181d;
 }
 .game-page > .tutorial-coach[data-folded="true"] {
   width: auto;
@@ -40,15 +65,15 @@
   justify-content: flex-end;
   gap: 8px;
   padding: 4px 8px;
-  border-top: 1px solid #ccc;
+  border-top: 1px solid var(--coach-edge);
 }
 .tutorial-coach button {
   min-width: 72px;
   min-height: 44px;
-  border: 1px solid #555;
+  border: 1px solid var(--coach-edge);
   border-radius: 6px;
-  background: #fff;
-  color: #111;
+  background: var(--coach-button-bg);
+  color: var(--coach-fg);
   font: inherit;
   font-weight: bold;
   cursor: pointer;
@@ -83,12 +108,14 @@
 }
 /* The ring is decoration: it takes no taps. A dark edge outside the bright one shows it on any era's colours. */
 .game-page > .tutorial-ring {
+  --coach-ring: #ffb000;
+  --coach-ring-edge: rgb(0 0 0 / 70%);
   position: fixed;
   z-index: 3;
   box-sizing: border-box;
-  border: 3px solid #ffb000;
+  border: 3px solid var(--coach-ring);
   border-radius: 8px;
-  box-shadow: 0 0 0 2px rgb(0 0 0 / 70%);
+  box-shadow: 0 0 0 2px var(--coach-ring-edge);
   pointer-events: none;
 }
 .game-page > .tutorial-ring[hidden] {
