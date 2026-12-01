@@ -180,7 +180,7 @@ export function GameScreen(props: Readonly<GameScreenProps>) {
   // A replay (the step pace) steps through the recorded moves itself, so it does not walk the scoring.
   if (props.soundPace === "step") return <GameScreenView {...props} />;
   return (
-    <ScoringHold frame={props.frame}>
+    <ScoringHold frame={props.frame} log={props.log} era={props.era}>
       <GameScreenView {...props} />
     </ScoringHold>
   );

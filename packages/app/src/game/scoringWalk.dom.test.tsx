@@ -42,12 +42,12 @@ const after = (frame: Frame, events: GameEvent[]): Frame => ({ ...frame, seq: fr
 let page: HTMLElement;
 let root: Root;
 
-async function show(frame: Frame): Promise<void> {
+async function show(frame: Frame, log: readonly string[] = []): Promise<void> {
   await act(async () =>
     root.render(
       <GameScreen
         frame={frame}
-        log={[]}
+        log={log}
         era={null}
         label={cardName}
         question={cardQuestion}
@@ -159,14 +159,17 @@ describe("an era's scoring walks through the regions, then shows its total (#777
     await click("Next region");
     const newer = after(scoringFrame, [{ kind: "playPassed", visibility: "public", side: "sae" }]);
     const later = { ...newer, view: { ...newer.view, public: { ...newer.view.public, turn: 7 } } };
-    await show(later);
+    await show(later, ["SAE passed its turn."]);
     expect(card()!.textContent).toContain("Eastern Reach");
+    // Its log line is held back too, from the log drawer and the thin banner.
+    expect(page.textContent).not.toContain("SAE passed its turn.");
     // The newer frame's board is not on screen yet: the strip still shows the scoring frame's turn.
     expect(page.querySelector(".strip-turn")!.textContent).not.toContain("7");
     await click("Show the total");
     expect(total()!.textContent).toContain("Western Shore");
     await click("Continue");
     expect(page.querySelector(".strip-turn")!.textContent).toContain("7");
+    expect(page.textContent).toContain("SAE passed its turn.");
   });
 
   it("answers nothing from a frame the walk holds once a newer one has come", async () => {

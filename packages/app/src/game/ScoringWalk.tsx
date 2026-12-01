@@ -5,7 +5,9 @@
 // walk short: the screen shows it, and can answer its decision, once the walk ends or is skipped; a second scoring
 // waits its turn. The first frame a screen sees, and a frame already seen, never walk. Both are wrapped in `memo`, like
 // GamePanels: the test walkers that call function components step over their hooks and walk on into `children`.
+import type { EraId } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
+import type { LogLine } from "../eventPresentation.ts";
 import { cloneElement, createContext, memo, useContext, useEffect, useRef, useState } from "react";
 import type { ReactElement, RefObject } from "react";
 import { ScoringCard, ScoringTotal } from "./scoringCard.tsx";
@@ -27,9 +29,11 @@ type Walk = {
 const WalkContext = createContext<Walk | null>(null);
 
 /** The props the held game screen is drawn with: the frame being walked, and no answers while it is out of date. */
-type Held = { frame: Frame; onAnswer?: undefined };
+type Held = { frame: Frame; log: readonly LogLine[]; era: EraId | null; onAnswer?: undefined };
 
-function ScoringHoldInner({ frame, children }: Readonly<{ frame: Frame; children: ReactElement<Partial<Held>> }>) {
+type HoldProps = { frame: Frame; log: readonly LogLine[]; era: EraId | null; children: ReactElement<Partial<Held>> };
+
+function ScoringHoldInner({ frame, log, era, children }: Readonly<HoldProps>) {
   const [queue, setQueue] = useState<readonly ScoringEntry[]>([]);
   const [at, setAt] = useState(0);
   const heard = useRef<Heard | null>(null);
@@ -41,7 +45,7 @@ function ScoringHoldInner({ frame, children }: Readonly<{ frame: Frame; children
     const batch = scoringBatch(frame.events);
     // The engine has moved on to the next era when the frame is sent, so the era that scored is the one before.
     const pub = { ...frame.view.public, ...(was.era === undefined ? {} : { era: was.era }) };
-    if (batch !== null) setQueue((q) => [...q, { batch, pub, frame }]);
+    if (batch !== null) setQueue((q) => [...q, { batch, pub, frame, log, era }]);
   }, [frame]);
 
   const entry = queue[0];
@@ -73,7 +77,14 @@ function ScoringHoldInner({ frame, children }: Readonly<{ frame: Frame; children
 
   const walk: Walk = { entry, at, next: () => setAt(at + 1), skip, done, button };
   const held: Partial<Held> =
-    entry === undefined ? {} : { frame: entry.frame, ...(entry.frame === frame ? {} : { onAnswer: undefined }) };
+    entry === undefined
+      ? {}
+      : {
+          frame: entry.frame,
+          log: entry.log,
+          era: entry.era,
+          ...(entry.frame === frame ? {} : { onAnswer: undefined }),
+        };
   return (
     <ScoringFocus.Provider value={walking ? entry.batch.regions[at]!.region : null}>
       <WalkContext.Provider value={walk}>{cloneElement(children, held)}</WalkContext.Provider>
