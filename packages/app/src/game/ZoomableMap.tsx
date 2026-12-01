@@ -49,6 +49,8 @@ type ZoomableMapProps = {
   choices?: readonly Choice[];
   /** Sends a picked country's answer; left out, nothing can be picked. */
   onAnswer?: ((value: AnswerValue) => void) | undefined;
+  /** False: the side to move's home box does not pulse (a replay, #771). Left out, it does. */
+  homePulse?: boolean;
 };
 
 /** The open details box: which country, and which way it opens. */
@@ -82,6 +84,7 @@ function ZoomableMapInner({
   startMode = "map",
   choices = NO_CHOICES,
   onAnswer,
+  homePulse = true,
 }: Readonly<ZoomableMapProps>) {
   const [mode, setMode] = useState<MapMode>(startMode);
   const [zoom, setZoom] = useState<Zoom>(null);
@@ -233,6 +236,7 @@ function ZoomableMapInner({
       pub={pub}
       touched={touched}
       beat={next.beat}
+      homePulse={homePulse}
       mode={mode}
       zoom={zoom}
       layout={layout}

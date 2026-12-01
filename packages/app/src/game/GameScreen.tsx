@@ -40,6 +40,8 @@ import type { Label } from "./regions.tsx";
 import { StatusStrip } from "./statusStrip.tsx";
 import { themeFor } from "./themes/eraTheme.ts";
 import { ThinBanner } from "./thinBanner.tsx";
+import { waitingText } from "./turnCues.ts";
+import type { DeadlineRings } from "../online/matchClock.ts";
 import type { CardPoints, CardRules } from "../displayText.ts";
 import type { Choice } from "../promptChoices.tsx";
 
@@ -82,6 +84,10 @@ export type GameScreenProps = {
   extraDetails?: ReactNode;
   /** Which new frames sound their events: left out, a live game's; the replay viewer's only its next step. */
   soundPace?: Pace;
+  /** An online game's deadline rings around the emblems of the sides to move (#771); left out, none. */
+  deadlines?: DeadlineRings | undefined;
+  /** False (a replay): no home box pulses and the banner names nobody to wait on (#771). Left out, both show. */
+  turnCues?: boolean;
 };
 
 type PromptData = Pick<GameScreenProps, "frame" | "label" | "question" | "affiliation" | "allows" | "points"> & {
@@ -169,6 +175,8 @@ export function GameScreen({
   detailsNote,
   extraDetails,
   soundPace,
+  deadlines,
+  turnCues = true,
 }: Readonly<GameScreenProps>) {
   const pub = frame.view.public;
   const chips = chipsOf(frame.view.mine?.hand ?? [], label, points, affiliation);
@@ -187,13 +195,14 @@ export function GameScreen({
       <EventSounds frame={frame} pace={soundPace} />
       <GamePanels waitingId={frame.decision?.id ?? null}>
         <PlayedCardState waitingId={waiting?.id ?? null}>
-          <StatusStrip frame={frame} era={era} menu={<GameMenu>{menu}</GameMenu>} />
+          <StatusStrip frame={frame} era={era} menu={<GameMenu>{menu}</GameMenu>} deadlines={deadlines} />
           <ThinBanner
             log={log}
             question={waitingPrompt(data, onAnswer, "thin")}
             refusal={refusal}
             alert={alert}
             result={pub.status.kind === "over" ? gameOverText(pub.status) : null}
+            waiting={turnCues ? waitingText(frame.viewer, pub) : null}
           />
           {/* The Details panel holds one line of what a phone's strip cannot show, the rival's hand size, the cards in
             play, the discard pile, the Contingency decks and the sides' special abilities, with the era in its head. */}
@@ -217,7 +226,7 @@ export function GameScreen({
             choices={choices}
             none={NO_CHOICES}
             hideUntilIntervene={played !== undefined && waiting?.kind === "chooseAction"}
-            render={(shown) => <MapArea frame={frame} choices={shown} onAnswer={onAnswer} />}
+            render={(shown) => <MapArea frame={frame} choices={shown} onAnswer={onAnswer} homePulse={turnCues} />}
           />
           {/* Takes no room when it is empty (decisionBanner.css). */}
           <Region id="decision" title="Decision" className="game-banner">

@@ -34,6 +34,8 @@ export type PanelProps = {
   touched: ReadonlySet<CountryId>;
   /** The pulse's beat for the touched countries (pulse.ts); 0 when not given. */
   beat?: Beat | undefined;
+  /** False: no home box pulses (DrawnMap). */
+  homePulse?: boolean | undefined;
   mode: MapMode;
   zoom: Zoom;
   on: PanelHandlers;
@@ -74,6 +76,7 @@ export function MapPanel({
   pub,
   touched,
   beat,
+  homePulse,
   mode,
   zoom,
   on,
@@ -98,6 +101,7 @@ export function MapPanel({
           layout={drawing}
           touched={touched}
           beat={beat}
+          homePulse={homePulse}
           onRegion={on.region}
           picks={picks}
           markers={markers}

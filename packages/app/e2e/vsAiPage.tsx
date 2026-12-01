@@ -10,11 +10,10 @@ import {
   firstDeckCardQuestion,
   firstDeckCardRules,
   firstDeckRuleset,
-  sixRegionMapConfig,
 } from "@terminal-dusk/host/first-deck";
 import { pointsOf } from "../src/displayText.ts";
-import { createLocalMatch } from "../src/transport/localMatch.ts";
 import type { VsAiSession, VsAiSnapshot } from "../src/vsAi/session.ts";
+import { firstFrame } from "./sixRegionFrame.ts";
 import { VsAiView } from "../src/vsAi/VsAiScreen.tsx";
 
 export type VsAiPage = {
@@ -26,17 +25,6 @@ export type VsAiPage = {
   /** Draws `next`; `now` draws it before returning (flushSync), so the test can measure the screen straight after. */
   set: (next: VsAiSnapshot, now?: boolean) => void;
 };
-
-function firstFrame(): Frame {
-  const made = createLocalMatch(firstDeckRuleset, sixRegionMapConfig(), "0123456789abcdef", () => 0);
-  if (!made.ok) throw new Error(made.error.code);
-  let frame: Frame | null = null;
-  made.value.transportFor("lio").subscribe((f) => {
-    frame = f;
-  });
-  if (frame === null) throw new Error("no frame");
-  return frame;
-}
 
 /** Mounts the view in the page's #root with no decision waiting, era 1, and returns its handle. */
 export function mountVsAiPage(): VsAiPage {

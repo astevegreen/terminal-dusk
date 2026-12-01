@@ -1,0 +1,84 @@
+/* Each side's emblem at its end of the status strip and its online deadline ring (#771; sideEmblem.tsx). The side to
+   move's emblem is lit; the other's is dimmed. Sizes and colours are settings on .game, so an era's theme restyles
+   them. With reduced motion the ring is redrawn in steps, with no transition. */
+.game {
+  --emblem-size: 28px;
+  --emblem-ring-size: 38px;
+  --emblem-mark: #ffffff;
+  --emblem-dim: 0.35;
+  --emblem-ring-track: rgba(127, 127, 127, 0.35);
+  --emblem-ring-width: 3.5;
+}
+/* A phone held upright (under the turn-your-phone hint) has no room to spare in the strip (statusStrip.css). */
+@media (orientation: portrait) and (max-width: 600px) {
+  .game {
+    --emblem-size: 14px;
+    --emblem-ring-size: 18px;
+    --emblem-ring-width: 4;
+  }
+}
+@media (min-width: 1200px) {
+  .game {
+    --emblem-size: 34px;
+    --emblem-ring-size: 46px;
+  }
+}
+.game .side-mark {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--emblem-ring-size);
+  height: var(--emblem-ring-size);
+}
+.game .side-emblem {
+  width: var(--emblem-size);
+  height: var(--emblem-size);
+}
+.game .side-emblem-disc {
+  fill: var(--strip-lio);
+}
+.game .side-emblem[data-side="sae"] .side-emblem-disc {
+  fill: var(--strip-sae);
+}
+.game .side-emblem-mark {
+  fill: var(--emblem-mark);
+}
+.game .side-emblem[data-lit="false"] {
+  opacity: var(--emblem-dim);
+  filter: grayscale(0.6);
+}
+.game .side-emblem[data-lit="true"] {
+  filter: drop-shadow(0 0 3px var(--strip-lio));
+}
+.game .side-emblem[data-lit="true"][data-side="sae"] {
+  filter: drop-shadow(0 0 3px var(--strip-sae));
+}
+.game .side-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.game .side-ring circle {
+  fill: none;
+  stroke-width: var(--emblem-ring-width);
+}
+.game .side-ring-track {
+  stroke: var(--emblem-ring-track);
+}
+.game .side-ring-fill {
+  stroke: var(--strip-lio);
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.9s linear;
+}
+.game .side-mark[data-side="sae"] .side-ring-fill {
+  stroke: var(--strip-sae);
+}
+@media (prefers-reduced-motion: reduce) {
+  .game .side-ring-fill {
+    transition: none;
+  }
+}
