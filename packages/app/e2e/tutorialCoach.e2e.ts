@@ -1,0 +1,245 @@
+// The tutorial's coach beside the piece each step explains (#781; docs/design/screen-layout.md, "Tutorial coach"), at
+// both screen sizes, on the built app. A whole free lesson is played and every step is measured as it shows: the panel
+// wholly on screen, clear of the bars and never over the piece it points at, a ring round that piece, and Skip and
+// Next at least 44 px. A second test works Next, the "Coach" tab and Skip by tap and keyboard (owner's decision on
+// #781). The screenshots of a ringed step and a step with no ring are attached to the run.
+import { readFileSync } from "node:fs";
+import { expect, test } from "@playwright/test";
+import type { Page, TestInfo } from "@playwright/test";
+import { answerOnce, gameOverLine, liftedCard, stripChips, yourDecision } from "./answer.ts";
+import { serveBuiltApp } from "./builtApp.ts";
+import { expectNoPageScroll, expectTapTargets, shoot } from "./measure.ts";
+import { fixRandom } from "./start.ts";
+
+type Piece = string | { country: string } | { region: string };
+type Lesson = { chapters: { title: string; steps: { piece?: Piece }[] }[] };
+
+const lesson = JSON.parse(
+  readFileSync(new URL("../../content/tutorial/first-game.json", import.meta.url), "utf8"),
+) as Lesson;
+
+/** What the panel calls a step's piece for a screen reader, and where that piece is on the page. */
+const PIECES: Record<string, { name: string; selector: string }> = {
+  hand: { name: "your hand", selector: '[data-testid="hand"]' },
+  status: { name: "the status strip", selector: '[data-testid="status-bar"]' },
+  banner: { name: "the question banner", selector: '[data-testid="prompt"]' },
+  log: { name: "the Log button", selector: ".game-log-button" },
+  mexico: { name: "Mexico", selector: '.dm-marker[data-country="mexico"]' },
+};
+const keyOf = (piece: Piece): string => (typeof piece === "string" ? piece : Object.values(piece)[0]!);
+const aboutOf = (piece: Piece | undefined): string | null =>
+  piece === undefined ? null : `About: ${PIECES[keyOf(piece)]!.name}.`;
+
+type Rect = { left: number; top: number; right: number; bottom: number; width: number; height: number };
+type Measured = {
+  chapter: string;
+  text: string;
+  about: string | null;
+  panel: Rect;
+  ring: Rect | null;
+  piece: Rect | null;
+  bars: Rect[];
+  buttons: { name: string; width: number; height: number }[];
+};
+
+/** From now on, measures each of the coach's steps in the page, on the frame after it first shows. */
+async function measureSteps(page: Page): Promise<void> {
+  await page.evaluate((pieces) => {
+    const seen: Measured[] = [];
+    Object.assign(window, { coachSteps: seen });
+    const rect = (el: Element): Rect => el.getBoundingClientRect().toJSON() as Rect;
+    const measure = (): void => {
+      const panel = document.querySelector(".tutorial-coach");
+      const text = panel?.querySelector(".coaching-text")?.textContent;
+      const chapter = panel?.querySelector(".coaching-chapter")?.textContent;
+      if (!panel || !text || !chapter) return;
+      if (seen.some((step) => step.chapter === chapter && step.text === text)) return;
+      const about = panel.querySelector(".coaching .sr-only")?.textContent ?? null;
+      const named = Object.values(pieces).find((p) => about === `About: ${p.name}.`);
+      const piece = named ? document.querySelector(named.selector) : null;
+      const ring = document.querySelector<HTMLElement>(".tutorial-ring")!;
+      seen.push({
+        chapter,
+        text,
+        about,
+        panel: rect(panel),
+        ring: ring.hidden ? null : rect(ring),
+        piece: piece && rect(piece),
+        bars: [...document.querySelectorAll(".game-top, .game-prompt, .game-bottom, .game-banner, .dm-tools")]
+          .map(rect)
+          .filter((bar) => bar.width > 0 && bar.height > 0),
+        buttons: [...panel.querySelectorAll("button")]
+          .filter((b) => b.getClientRects().length > 0)
+          .map((b) => ({ name: b.textContent ?? "", width: rect(b).width, height: rect(b).height })),
+      });
+    };
+    new MutationObserver(() => requestAnimationFrame(measure)).observe(document.body, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+    });
+    measure();
+  }, PIECES);
+}
+
+const stepsOf = (page: Page): Promise<Measured[]> =>
+  page.evaluate(() => (window as unknown as { coachSteps: Measured[] }).coachSteps);
+
+/** Whether two boxes share any area; touching edges do not count. */
+const overlaps = (a: Rect, b: Rect): boolean =>
+  a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+
+let app: Awaited<ReturnType<typeof serveBuiltApp>>;
+test.beforeAll(async () => {
+  app = await serveBuiltApp();
+});
+test.afterAll(async () => {
+  await app.stop();
+});
+
+async function openTutorial(page: Page): Promise<void> {
+  await fixRandom(page, 647);
+  await page.goto(app.url);
+  await page.getByRole("button", { name: "Tutorial" }).click();
+  await expect(page.locator(".tutorial-coach")).toBeVisible();
+}
+
+/** Plays the free lesson to its end, taking a screenshot of a ringed step, a step with no ring and the country. */
+async function playLesson(page: Page, testInfo: TestInfo): Promise<string[]> {
+  const coach = page.getByRole("status", { name: "Coach" });
+  const ring = page.locator(".tutorial-ring");
+  const shot = new Set<string>();
+  const shootOnce = async (name: string): Promise<void> => {
+    if (shot.has(name)) return;
+    shot.add(name);
+    await shoot(page, testInfo, "coach", name);
+  };
+  const shows = async (words: string): Promise<boolean> => (await coach.getByText(words).count()) > 0;
+  const noRing = async (): Promise<boolean> =>
+    (await coach.locator(".coaching-text").count()) > 0 && (await ring.isHidden());
+  const over = gameOverLine(page);
+  for (let step = 0; step < 200 && !(await over.isVisible()); step++) {
+    await yourDecision(page).or(over).first().waitFor();
+    if (await over.isVisible()) break;
+    if (await shows("About: your hand.")) await shootOnce("ringed");
+    else if (await noRing()) await shootOnce("no-ring");
+    // The map may have been left zoomed elsewhere: shown whole, the country the step names is ringed.
+    if (!shot.has("country") && (await shows("About: Mexico."))) {
+      await page.getByRole("toolbar", { name: "Map view" }).getByRole("button", { name: "Whole map" }).click();
+      await expect(ring).toBeVisible();
+      await shootOnce("country");
+    }
+    await answerOnce(page);
+  }
+  await expect(over).toBeVisible();
+  return [...shot].sort((a, b) => a.localeCompare(b));
+}
+
+/** The panel is wholly on screen, 300 px wide, over no bar, and its buttons are tap targets. */
+function expectPanel(step: Measured, viewport: { width: number; height: number }, where: string): void {
+  const { panel } = step;
+  expect(panel.left, where).toBeGreaterThanOrEqual(0);
+  expect(panel.top, where).toBeGreaterThanOrEqual(0);
+  expect(panel.right, where).toBeLessThanOrEqual(viewport.width);
+  expect(panel.bottom, where).toBeLessThanOrEqual(viewport.height);
+  expect(panel.width, where).toBe(300);
+  for (const bar of step.bars) expect(overlaps(panel, bar), `${where}: over a bar`).toBe(false);
+  expect(
+    step.buttons.map((b) => b.name),
+    where,
+  ).toContain("Next");
+  for (const b of step.buttons) {
+    expect(b.height, `${where}: ${b.name}`).toBeGreaterThanOrEqual(44);
+    expect(b.width, `${where}: ${b.name}`).toBeGreaterThanOrEqual(44);
+  }
+}
+
+/** A step about a piece rings it, and the panel is never over it; a step about none has no ring. */
+function expectRing(step: Measured, viewport: { width: number; height: number }, where: string): void {
+  const { panel, ring, piece } = step;
+  if (step.about === null) {
+    expect(ring, `${where}: no piece, so no ring`).toBeNull();
+    return;
+  }
+  if (piece) expect(overlaps(panel, piece), `${where}: over its piece`).toBe(false);
+  // A country may be off the map's view when its step first shows; playLesson checks it on the whole map.
+  if (step.about === aboutOf({ country: "mexico" }) && ring === null) return;
+  expect(ring, `${where}: ringed`).not.toBeNull();
+  expect(ring!.left, where).toBeLessThanOrEqual(piece!.left + 0.5);
+  expect(ring!.top, where).toBeLessThanOrEqual(piece!.top + 0.5);
+  expect(ring!.right, where).toBeGreaterThanOrEqual(Math.min(piece!.right, viewport.width) - 0.5);
+  expect(ring!.bottom, where).toBeGreaterThanOrEqual(Math.min(piece!.bottom, viewport.height) - 0.5);
+}
+
+test("every step's panel is on screen beside its piece, never over it, with a ring round it (#781)", async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(240_000);
+  await openTutorial(page);
+  await measureSteps(page);
+  expect(await playLesson(page, testInfo)).toEqual(["country", "no-ring", "ringed"]);
+
+  const steps = await stepsOf(page);
+  // Every step of every chapter showed, naming its own piece, in the lesson's order.
+  expect(steps.map((s) => [s.chapter, s.about])).toEqual(
+    lesson.chapters.flatMap((c) => c.steps.map((s) => [c.title, aboutOf(s.piece)])),
+  );
+  for (const step of steps) {
+    const where = `${step.chapter}: ${step.text.slice(0, 40)}`;
+    expectPanel(step, page.viewportSize()!, where);
+    expectRing(step, page.viewportSize()!, where);
+  }
+});
+
+test("Next folds the coach to a tab until the next step; Skip ends the coaching (#781)", async ({ page }) => {
+  await openTutorial(page);
+  const panel = page.locator(".tutorial-coach");
+  const ring = page.locator(".tutorial-ring");
+  const named = (name: string) => panel.getByRole("button", { name, exact: true });
+  await yourDecision(page).waitFor();
+  await expect(ring).toBeVisible();
+  await expectTapTargets(page);
+
+  // By tap.
+  await named("Next").click();
+  await expect(panel.locator(".coaching-text")).toBeHidden();
+  await expect(ring).toBeHidden();
+  await expect(named("Coach")).toBeFocused();
+  await expectTapTargets(page);
+  await named("Coach").click();
+  await expect(panel.locator(".coaching-text")).toBeVisible();
+  await expect(ring).toBeVisible();
+  await expect(named("Next")).toBeFocused();
+
+  // By keyboard: Enter folds, Space opens.
+  await page.keyboard.press("Enter");
+  await expect(named("Coach")).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(named("Next")).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(named("Skip")).toBeFocused();
+
+  // Folded, the step's limits stay; the next step opens the panel by itself.
+  await named("Next").click();
+  await answerOnce(page);
+  await expect(panel.locator(".coaching-text")).toBeVisible();
+  await expect(named("Coach")).toBeHidden();
+
+  // Skip, by keyboard: no more limits, nothing left to skip, and focus stays in the panel.
+  await named("Skip").focus();
+  await page.keyboard.press("Enter");
+  await expect(named("Skip")).toHaveCount(0);
+  await expect(named("Next")).toBeFocused();
+  await expect(ring).toBeHidden();
+  await expect(panel).toContainText("coaching is over");
+  await yourDecision(page).waitFor();
+  await expect(page.locator('[data-testid="decision"] button:disabled')).toHaveCount(0);
+  for (let i = 0; i < (await stripChips(page).count()); i++) {
+    const chip = stripChips(page).nth(i);
+    if ((await chip.getAttribute("aria-expanded")) !== "true") await chip.click();
+    await expect(liftedCard(page).locator("button:disabled")).toHaveCount(0);
+  }
+  await answerOnce(page);
+  await expect(page.getByText(/^AI refused:/)).toHaveCount(0);
+  await expectNoPageScroll(page);
+});

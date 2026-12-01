@@ -143,7 +143,7 @@ export async function tapCountry(page: Page, button: Locator): Promise<{ box: Bo
     // The zooming tap answered nothing.
     expect(await questionIdOf(page)).toBe(question);
     await settled(button);
-    // Zooming can bring the country under the tutorial's coach box, which lies over the map's left side (#642).
+    // Zooming can bring the country under the tutorial's coach panel, which lies over part of the map (#642, #781).
     if (!(await reachable(button))) return { box: (await button.boundingBox())!, taken: false };
   }
   const at = await button.boundingBox();

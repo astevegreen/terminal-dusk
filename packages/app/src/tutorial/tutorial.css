@@ -1,27 +1,57 @@
-/* The tutorial's coach (#642): a small box over the map's left side, so the map keeps the whole screen and the
-   answers and hand strip stay free at the bottom. It starts under the map's tools (#666): their two-row block on a
-   wide map ends at 162px on a phone (the 44px status strip, the 22px thin banner, then 4 + 44 + 4 + 44) and at 180px
-   on a large screen (52px and 32px at the most), their one row on a narrow map or on the List higher up. Above the map
+/* The tutorial's coach (#642, #781; docs/design/screen-layout.md, "Tutorial coach"): a panel 300px wide beside the
+   piece of the screen the step explains, with a ring round that piece; coachLayout.ts places both, between the bars,
+   and caps the panel's height there. The words scroll inside it and Skip and Next stay below them. Above the map
    (z-index 0) and under the lifted card, the strip's menu and the side panels, which are drawn over it where they
    meet. Placeholder look only. */
 .game-page > .tutorial-coach {
   position: fixed;
-  top: 166px;
-  left: 8px;
+  top: 70px;
+  left: 4px;
   z-index: 1;
+  display: flex;
+  flex-direction: column;
   box-sizing: border-box;
-  max-width: min(45vw, 360px);
-  margin: 0;
-  padding: 4px 8px;
+  width: 300px;
+  max-width: calc(100vw - 8px);
   border: 1px solid #888;
-  background: rgb(255 255 255 / 92%);
+  border-radius: 6px;
+  background: rgb(255 255 255 / 96%);
   color: #111;
   font-size: 0.875em;
 }
-@media (min-width: 1200px) {
-  .game-page > .tutorial-coach {
-    top: 184px;
-  }
+.game-page > .tutorial-coach[data-folded="true"] {
+  width: auto;
+  border: 0;
+  background: none;
+}
+.tutorial-coach [hidden] {
+  display: none;
+}
+.tutorial-coach-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 8px;
+}
+.tutorial-coach-actions {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 4px 8px;
+  border-top: 1px solid #ccc;
+}
+.tutorial-coach button {
+  min-width: 72px;
+  min-height: 44px;
+  border: 1px solid #555;
+  border-radius: 6px;
+  background: #fff;
+  color: #111;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
 }
 .tutorial-coach p,
 .tutorial-coach h2 {
@@ -30,6 +60,14 @@
 .tutorial-coach h2 {
   font-size: 1em;
 }
+.tutorial-coach .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .tutorial-coach .tutorial-label {
   font-weight: bold;
   text-transform: uppercase;
@@ -37,6 +75,24 @@
 }
 .tutorial-coach .coaching-hint {
   font-style: italic;
+}
+/* The page gives its own lines a margin (gameScreen.css), which would shift these two off the places given them. */
+.game-page > .tutorial-coach:not(.game):not(:has(> .game)),
+.game-page > .tutorial-ring:not(.game):not(:has(> .game)) {
+  margin: 0;
+}
+/* The ring is decoration: it takes no taps. A dark edge outside the bright one shows it on any era's colours. */
+.game-page > .tutorial-ring {
+  position: fixed;
+  z-index: 3;
+  box-sizing: border-box;
+  border: 3px solid #ffb000;
+  border-radius: 8px;
+  box-shadow: 0 0 0 2px rgb(0 0 0 / 70%);
+  pointer-events: none;
+}
+.game-page > .tutorial-ring[hidden] {
+  display: none;
 }
 /* The Full Game offer at a free tutorial's end (#647): one row under the game, beside Watch replay and New game, so the
    map keeps most of a phone's height. Placeholder look only. */
