@@ -10,6 +10,7 @@ import type { How } from "./test/playedByGames.ts";
 import { playEasy } from "./test/playEasy.ts";
 import { applyTo } from "./test/testGames.ts";
 import type { TestState } from "./test/testGames.ts";
+import { WHOLE_GAMES_MS } from "./test/shared.ts";
 import { EASY_WEIGHTS } from "./weights/easy.ts";
 
 const GAMES = 50;
@@ -81,10 +82,14 @@ describe("Easy with playedBy conditions", () => {
     }
   });
 
-  it("plays 50 seeded games on both sides with only legal answers, and every game ends", () => {
-    const { finals } = played();
-    expect(finals).toHaveLength(GAMES);
-  });
+  it(
+    "plays 50 seeded games on both sides with only legal answers, and every game ends",
+    () => {
+      const { finals } = played();
+      expect(finals).toHaveLength(GAMES);
+    },
+    WHOLE_GAMES_MS,
+  );
 
   it("records all four branches, and both LIO and SAE answer a choose inside a playedBy branch", () => {
     const kinds = new Set(played().ran.map((r) => `${r.side}-${r.branch}`));
@@ -105,19 +110,23 @@ describe("Easy with playedBy conditions", () => {
     expect(ran.some((r) => r.how === "opening")).toBe(true);
   });
 
-  it("rebuilds every pending state, paused choices included, with the real public part, own private part and meta", () => {
-    const { pending } = played();
-    expect(pending.some((s) => s.public.pending.some((d) => d.kind === "yesNo"))).toBe(true);
-    for (const [i, state] of pending.entries()) {
-      for (const side of SIDES) {
-        const view = viewFor(state, side);
-        const rebuilt = reconstruct(view, guessHidden(playedByRuleset, view, side, seededRandom(i + 1)));
-        expect(rebuilt.public).toEqual(state.public);
-        expect(rebuilt.private[side]).toEqual(state.private[side]);
-        expect(rebuilt.meta).toEqual(state.meta);
+  it(
+    "rebuilds every pending state, paused choices included, with the real public part, own private part and meta",
+    () => {
+      const { pending } = played();
+      expect(pending.some((s) => s.public.pending.some((d) => d.kind === "yesNo"))).toBe(true);
+      for (const [i, state] of pending.entries()) {
+        for (const side of SIDES) {
+          const view = viewFor(state, side);
+          const rebuilt = reconstruct(view, guessHidden(playedByRuleset, view, side, seededRandom(i + 1)));
+          expect(rebuilt.public).toEqual(state.public);
+          expect(rebuilt.private[side]).toEqual(state.private[side]);
+          expect(rebuilt.meta).toEqual(state.meta);
+        }
       }
-    }
-  });
+    },
+    WHOLE_GAMES_MS,
+  );
 
   // The choice asks both sides at once. Once one side has answered, its answer is its own secret, which the
   // other side's rebuilt state cannot hold (guessHidden guesses no rival picks). So this starts where both

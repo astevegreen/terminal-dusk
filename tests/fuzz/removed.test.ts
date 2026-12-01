@@ -11,6 +11,9 @@ import { flaggedLeft, handSizeFor, LEAVING, noteUse } from "./removed.ts";
 import type { Left, Use } from "./removed.ts";
 import { checkRefilled, checkRemoved } from "./removedChecks.ts";
 
+// Whole games and deep searches take seconds here, and far longer on a loaded PC: past Vitest's 5-second default.
+const WHOLE_GAMES_MS = 60_000;
+
 const SEED = "removed-seed";
 // c4 is LIO's and c11 SAE's, both flagged; c1, c2, c3 and c5 to c9 stay in the game.
 const SETUP: Setup = {
@@ -51,13 +54,17 @@ describe("the fuzz cards flagged removeAfterEvent", () => {
       FUZZ_CARDS.map((_, i) => ["lio", "sae", "neutral"][i % 3]),
     );
   });
-  it("leave every random setup accepted by createGame's hand-size check", () => {
-    for (let game = 1; game <= 2000; game++) {
-      const { setup, seed } = randomGame(seededRng(game), game);
-      const r = createGame(ruleset, setup, seed);
-      expect(r.ok ? null : `${game}: ${r.error.message}`).toBeNull();
-    }
-  });
+  it(
+    "leave every random setup accepted by createGame's hand-size check",
+    () => {
+      for (let game = 1; game <= 2000; game++) {
+        const { setup, seed } = randomGame(seededRng(game), game);
+        const r = createGame(ruleset, setup, seed);
+        expect(r.ok ? null : `${game}: ${r.error.message}`).toBeNull();
+      }
+    },
+    WHOLE_GAMES_MS,
+  );
   it("lower the hand size when a hand is dealt more than it, so the other hand can still refill", () => {
     const lio = ["c1", "c2", "c3", "c5", "c6", "c7", "c8", "c9"];
     const era = { lio, sae: ["c10", "c12"], deck: ["c13", "c14"], turns: 1, playsPerTurn: 1 };
