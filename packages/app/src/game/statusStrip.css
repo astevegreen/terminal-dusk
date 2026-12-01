@@ -154,7 +154,7 @@
     gap: 8px;
   }
   .game .track-bar {
-    width: 56px;
+    width: 40px;
   }
 }
 /* A large screen (L10, #490; largeScreen.ts) has room for the long words and a longer score track. */

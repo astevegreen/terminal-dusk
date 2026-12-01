@@ -9,6 +9,14 @@
   --emblem-ring-track: rgba(127, 127, 127, 0.35);
   --emblem-ring-width: 3.5;
 }
+/* A phone held upright (under the turn-your-phone hint) has no room to spare in the strip (statusStrip.css). */
+@media (orientation: portrait) and (max-width: 600px) {
+  .game {
+    --emblem-size: 14px;
+    --emblem-ring-size: 18px;
+    --emblem-ring-width: 4;
+  }
+}
 @media (min-width: 1200px) {
   .game {
     --emblem-size: 34px;
