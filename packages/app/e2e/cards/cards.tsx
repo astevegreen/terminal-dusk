@@ -8,8 +8,11 @@ import type { Frame } from "@terminal-dusk/host";
 import { firstDeckCardRules, firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import { mountVsAiPage } from "../vsAiPage.tsx";
 
-/** The waiting decision the test may set: the action menu with every action, a placing in every country, or none. */
-export type CardsAsk = "menu" | "place" | "order" | null;
+/**
+ * The waiting decision the test may set: the action menu with every action, a placing in every country, the order of
+ * the rival's event, a realignment in every country (its "Stop realigning" in the banner above the hand), or none.
+ */
+export type CardsAsk = "menu" | "place" | "order" | "realign" | null;
 
 /** What the test may change: the hand, the card in play, the piles, the waiting decision and the era (its theme). */
 export type CardsChange = {
@@ -44,6 +47,7 @@ const DECISIONS: Record<NonNullable<CardsAsk>, Decision> = {
   },
   place: { id: "ask-place", side: "lio", kind: "placeInfluence", options: { points: 3, countries } },
   order: { id: "ask-order", side: "lio", kind: "rivalEventOrder", options: {} },
+  realign: { id: "ask-realign", side: "lio", kind: "realign", options: { attempts: 3, targets: countries } },
 };
 
 /** LIO's own state with `hand` as its hand, or as it was. */

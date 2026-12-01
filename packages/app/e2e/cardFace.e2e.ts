@@ -3,7 +3,7 @@
 // strip and the hand strip, with no scrolling inside and every button at least 44 px; the same face opens from the
 // hand, the Discard and Removed sheets and in play; the card in play stays open on a tap elsewhere, folds on Escape
 // to a tab that opens it again, by keyboard too; it folds by itself for a placing and after "Intervene", and then no
-// glowing country lies under it or its tab.
+// glowing country lies under it or its tab; for a realignment, the tab sits above the banner's "Stop realigning".
 import { expect, test } from "@playwright/test";
 import type { Locator, Page, TestInfo } from "@playwright/test";
 import type { CardsChange, CardsPage } from "./cards/cards.tsx";
@@ -174,6 +174,23 @@ test("for countries it folds by itself, and no glowing country lies under the ca
   await expect(playedCard(page)).toHaveCount(1);
   await expect(countryButtons(page)).toHaveCount(0);
   expect(await page.evaluate(() => (window as unknown as { cardsPage: CardsPage }).cardsPage.answers)).toEqual([]);
+});
+
+test('for a realignment, the tab sits above "Stop realigning" over the hand and leaves it free to tap', async ({
+  page,
+}) => {
+  await openCardsPage(page);
+  await show(page, { inPlay: [await longestCard(page)], ask: "realign" });
+  await expect(playedCard(page)).toHaveCount(0);
+  await expect(playedTab(page)).toBeVisible();
+  const tab = (await playedTab(page).boundingBox())!;
+  const answers = page.getByTestId("decision").getByRole("button");
+  await expect(answers).toHaveText(["Stop realigning"]);
+  for (const answer of await answers.all()) {
+    expect((await answer.boundingBox())!.y).toBeGreaterThanOrEqual(tab.y + tab.height);
+    await answer.click({ trial: true, timeout: 2_000 });
+  }
+  await expectClearOf(page, playedTab(page));
 });
 
 /** Every button in `where` is at least 44 px each way. */
