@@ -27,12 +27,12 @@ afterEach(() => {
 });
 
 describe("the deadline ring empties as its deadline nears", () => {
-  it("is full at the start of a two-day deadline and half full a day later, redrawn by its timer", async () => {
-    const at = 2 * DAY_MS;
+  it("is full at the start of a three-day deadline and half full a day and a half later, redrawn by its timer", async () => {
+    const at = 3 * DAY_MS;
     clock = 0;
-    await act(async () => root.render(<DeadlineRing deadline={{ at, days: 2 }} now={now} />));
+    await act(async () => root.render(<DeadlineRing deadline={{ at, days: 3 }} now={now} />));
     expect(fill()).toBe("100");
-    clock = DAY_MS;
+    clock = 1.5 * DAY_MS;
     expect(fill()).toBe("100");
     await act(async () => vi.advanceTimersByTime(RING_REDRAW_MS));
     expect(fill()).toBe("50");
