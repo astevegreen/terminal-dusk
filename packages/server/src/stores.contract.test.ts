@@ -76,6 +76,8 @@ const memoryReceipts = () => {
     player: () => `player-${(ids += 1)}`,
     receipt: () => `receipt-${(ids += 1)}`,
     unmatched: (source: string, receiptRef: string) => Promise.resolve(store.unmatchedFor(source, receiptRef)),
+    unmatchedDetails: (source: string, receiptRef: string) =>
+      Promise.resolve(store.unmatchedDetailsFor(source, receiptRef)),
   };
 };
 

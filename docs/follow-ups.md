@@ -73,11 +73,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - `seekHandler.ts` has no Door entry of its own in `packages/server/src/onlineDoors.audit.test.ts`; it is listed
   under createSeek's `covers`, so the audit does not run its free-player, wrong-platform and entitled-player checks
   through `handleSeek`. [28 Nov 2026, #747 agy audit]
-- The web client's `CHECKOUT_CODES` (`packages/app/src/platform/webPurchases.ts:20`) lacks `tooManyRequests`, so a
-  checkout the server rate-limits (#735) shows "network" instead of its own message. Add the code and its text.
-  [28 Nov 2026, reviewer on #735]
-- `SupabaseCheckoutLimitStore.claim` has no direct test: add one that claims up to the limit and then is refused.
-  [28 Nov 2026, agy on #735]
 - ProfileView has no entry point in the app and no Playwright smoke test: link it from a screen and add a smoke test
   that opens it. [28 Nov 2026, reviewer on #728]
 - `SupabaseSeekStore.open` doesn't page past 1,000 rows (Supabase's default response limit), so a longer seek table
@@ -88,8 +83,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   each. [28 Nov 2026, review of #737]
 - No test covers the in-memory seek store's refusal of a duplicate seek, and its keying differs from the SQL's: test
   the refusal, then make the two key the same way. [28 Nov 2026, review of #738]
-- A Paddle transaction can still be created after `priceTimedOut`: check `cancel.signal.aborted` before the ask, so a
-  timed-out price lookup never ends in a charge the buyer didn't see. [28 Nov 2026, agy on #739]
 - The approved home menu (`docs/design/screen-layout.md`, Home menu row) shows Continue game, Replays and Settings,
   but none of those screens exists, so the menu (`packages/app/src/home/HomeScreen.tsx`, #769) holds today's
   entries. Each is a new screen and needs its own task. [29 Nov 2026, reviewer on the Phase 3 issues]
@@ -187,8 +180,6 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - `checkGit` in `tools/hooks/bash-guard.mjs:139-147` never looks at `--delete`, `-d` or a `:branch` refspec, so the
   `git push … task/*`, `design/*` and `claude/*` allow rules in `.claude/settings.json` also let a session delete
   another remote branch unasked: have bash-guard ask about push deletions. [27 Nov 2026, reviewer on #720]
-- `checkout_unmatched` stores no amount, currency or buyer hint, so `tools/unmatched-receipts.mjs list` cannot show them:
-  store them from the Paddle webhook. [28 Nov 2026, #740]
 - `pnpm gate` lints packages only, so `tools/` can collect lint errors unseen (a `no-useless-escape` sat in
   `tools/hooks/handoff-nudge.test.mjs`): decide whether the gate lints changed tool files. [28 Nov 2026, temp-folder
   clean-up]

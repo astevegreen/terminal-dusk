@@ -3,7 +3,8 @@
 // runs against the fake (stores.contract.test.ts) and the real tables (stores.contract.stack.test.ts).
 import type { PlayerId } from "@terminal-dusk/host";
 import { expect, it } from "vitest";
-import type { EntitlementReceipts, UnmatchedReason } from "../../entitlementReceipts.ts";
+import { NO_DETAILS } from "../../entitlementReceipts.ts";
+import type { EntitlementReceipts, UnmatchedDetails, UnmatchedReason } from "../../entitlementReceipts.ts";
 import type { EntitlementStore } from "../../entitlementStore.ts";
 
 /** What one contract test works with; `setup` gives a fresh one at the start of each test. */
@@ -15,7 +16,11 @@ export type EntitlementReceiptsHarness = {
   receipt(): string;
   /** The reasons recorded for an unmatched receipt. */
   unmatched(source: string, receiptRef: string): Promise<UnmatchedReason[]>;
+  /** The details recorded for an unmatched receipt. */
+  unmatchedDetails(source: string, receiptRef: string): Promise<UnmatchedDetails[]>;
 };
+
+const DETAILS: UnmatchedDetails = { amount: 1999, currency: "USD", buyerHint: "ctm_test0001" };
 
 const COPY = { platform: "web", source: "paddle" } as const;
 const byText = (a: string, b: string): number => (a < b ? -1 : Number(a > b));
@@ -134,6 +139,27 @@ export function entitlementReceiptsContract(setup: () => EntitlementReceiptsHarn
       await s.recordUnmatched("paddle", ref, "unknownPlayer");
       expect(await h.unmatched("paddle", ref)).toEqual(["noPlayerId"]);
       expect(await h.unmatched("paddle", h.receipt())).toEqual([]);
+    },
+    timeout,
+  );
+
+  it(
+    "an unmatched receipt keeps the amount, currency and buyer hint of its first record (#801)",
+    async () => {
+      const { s, h, ref } = one();
+      await s.recordUnmatched("paddle", ref, "noPlayerId", DETAILS);
+      await s.recordUnmatched("paddle", ref, "noPlayerId", { amount: 1, currency: "EUR", buyerHint: "ctm_other" });
+      expect(await h.unmatchedDetails("paddle", ref)).toEqual([DETAILS]);
+    },
+    timeout,
+  );
+
+  it(
+    "an unmatched receipt recorded without details keeps none",
+    async () => {
+      const { s, h, ref } = one();
+      await s.recordUnmatched("paddle", ref, "unknownPlayer");
+      expect(await h.unmatchedDetails("paddle", ref)).toEqual([NO_DETAILS]);
     },
     timeout,
   );

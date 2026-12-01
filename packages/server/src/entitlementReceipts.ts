@@ -15,6 +15,13 @@ export type RevokeStatus = "revoked" | "remembered";
 export type ReversalStatus = "restored" | "remembered";
 /** Why a purchase could not be given to a player: no id, text that is no player id, or an id no account has. */
 export type UnmatchedReason = "noPlayerId" | "badPlayerId" | "unknownPlayer";
+/**
+ * What the payment provider said about an unmatched purchase (#801), so a person can tell which buyer it was: the
+ * amount paid in the currency's smallest unit (cents for USD), the three-letter currency code, and the provider's own
+ * customer id as the buyer hint (Paddle's `ctm_…`; never an email or name). Each is null when the message lacked it.
+ */
+export type UnmatchedDetails = { amount: number | null; currency: string | null; buyerHint: string | null };
+export const NO_DETAILS: UnmatchedDetails = { amount: null, currency: null, buyerHint: null };
 
 export interface EntitlementReceipts {
   /**
@@ -34,6 +41,14 @@ export interface EntitlementReceipts {
    * refunded, the kept buyer gets the entitlement again.
    */
   reverseChargeback(source: string, receiptRef: string, at: number): Promise<ReversalStatus>;
-  /** Keeps a purchase no player could be found for, so a person can settle it; the first record stays. */
-  recordUnmatched(source: string, receiptRef: string, reason: UnmatchedReason): Promise<void>;
+  /**
+   * Keeps a purchase no player could be found for, with what the provider said about it, so a person can settle it;
+   * the first record stays. Leaving out `details` records none.
+   */
+  recordUnmatched(
+    source: string,
+    receiptRef: string,
+    reason: UnmatchedReason,
+    details?: UnmatchedDetails,
+  ): Promise<void>;
 }
