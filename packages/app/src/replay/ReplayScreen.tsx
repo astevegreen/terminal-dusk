@@ -141,6 +141,8 @@ export function ReplayView({
         foot={<Controls index={index} count={frames.length} onGo={onGo} />}
         // Only Next sounds a step: First, Last and Back are silent.
         soundPace="step"
+        // The step's move goes in the banner (#780), and no home box pulses on a recorded step (#771).
+        turnCues={false}
         {...(recording.aiTier === undefined ? {} : { detailsNote: difficultyText(recording.aiTier) })}
         extraDetails={
           <>

@@ -219,6 +219,30 @@
   border-color: var(--map-sae);
   color: var(--map-sae);
 }
+/* The side to move's home box pulses gently in its colour (#771, note 5); with reduced motion it holds a steady
+   glow instead. The countries next to it never pulse. */
+.dm-home[data-to-move] {
+  --dm-home-glow: var(--map-lio);
+  box-shadow: 0 0 0 var(--map-home-glow-ring) var(--dm-home-glow);
+  animation: dm-home-pulse var(--map-home-pulse-time) ease-in-out infinite;
+}
+.dm-home[data-to-move][data-home="sae"] {
+  --dm-home-glow: var(--map-sae);
+}
+@keyframes dm-home-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--dm-home-glow);
+  }
+  50% {
+    box-shadow: 0 0 0 var(--map-home-glow-ring) var(--dm-home-glow);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-home[data-to-move] {
+    animation: none;
+  }
+}
 /* Read aloud, not shown. */
 .dm-sr {
   position: absolute;

@@ -74,6 +74,9 @@
   --map-pulse-ring: 18px;
   --map-pulse-time: 0.8s;
   --map-pulse-count: 3;
+  /* The side to move's home box (#771): a ring of its side's colour that swells and settles while it is to move. */
+  --map-home-glow-ring: 16px;
+  --map-home-pulse-time: 1.8s;
   --map-focus: #000000;
   /* Picking a country (L7, #487): a glowing ring round the countries you may pick; the rest faded. */
   --map-pick: #ffffff;

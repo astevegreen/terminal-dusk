@@ -118,7 +118,14 @@ export function MapArea({
   frame,
   choices,
   onAnswer,
-}: Readonly<{ frame: Frame; choices?: readonly Choice[]; onAnswer?: ((value: AnswerValue) => void) | undefined }>) {
+  homePulse,
+}: Readonly<{
+  frame: Frame;
+  choices?: readonly Choice[];
+  onAnswer?: ((value: AnswerValue) => void) | undefined;
+  /** False: the side to move's home box does not pulse (a replay, #771). */
+  homePulse?: boolean;
+}>) {
   return (
     <Region id="map-area" title="Map" className="game-map" scrolls>
       <ZoomableMap
@@ -126,6 +133,7 @@ export function MapArea({
         events={frame.events}
         {...(choices === undefined ? {} : { choices })}
         onAnswer={onAnswer}
+        {...(homePulse === undefined ? {} : { homePulse })}
       />
     </Region>
   );

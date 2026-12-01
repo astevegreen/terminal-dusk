@@ -3,16 +3,14 @@
 // So the thin banner is checked with decisions a game reaches only sometimes, and with a clock the test controls.
 import { createRoot } from "react-dom/client";
 import type { AnswerValue, Decision } from "@terminal-dusk/engine";
-import type { Frame } from "@terminal-dusk/host";
 import {
   firstDeckCardName,
   firstDeckCardQuestion,
   firstDeckCardRules,
   firstDeckRuleset,
-  sixRegionMapConfig,
 } from "@terminal-dusk/host/first-deck";
 import { pointsOf } from "../../src/displayText.ts";
-import { createLocalMatch } from "../../src/transport/localMatch.ts";
+import { firstFrame } from "../sixRegionFrame.ts";
 import type { VsAiSession, VsAiSnapshot } from "../../src/vsAi/session.ts";
 import { VsAiView } from "../../src/vsAi/VsAiScreen.tsx";
 
@@ -41,17 +39,6 @@ const DECISIONS: Record<"yesNo" | "extraPlay", Decision> = {
     options: { from: "hand", uses: { own: [...BOTH], rival: ["points"], neutral: [...BOTH] } },
   },
 };
-
-function firstFrame(): Frame {
-  const made = createLocalMatch(firstDeckRuleset, sixRegionMapConfig(), "0123456789abcdef", () => 0);
-  if (!made.ok) throw new Error(made.error.code);
-  let frame: Frame | null = null;
-  made.value.transportFor("lio").subscribe((f) => {
-    frame = f;
-  });
-  if (frame === null) throw new Error("no frame");
-  return frame;
-}
 
 const start = firstFrame();
 let snapshot: VsAiSnapshot = {

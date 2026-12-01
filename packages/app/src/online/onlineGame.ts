@@ -11,8 +11,8 @@ import { logLines } from "./gameText.ts";
 import type { TransportError } from "../transport/matchTransport.ts";
 import type { FetchLike } from "../transport/remoteHttp.ts";
 import { createRemoteMatch } from "../transport/remoteMatch.ts";
-import { deadlineFor, readClock } from "./matchClock.ts";
-import type { OnlineDeadline } from "./matchClock.ts";
+import { deadlineFor, readClock, ringsFor } from "./matchClock.ts";
+import type { DeadlineRings, OnlineDeadline } from "./matchClock.ts";
 import { realTimers } from "./timers.ts";
 import type { Timers } from "./timers.ts";
 
@@ -28,6 +28,8 @@ export type OnlineGameSnapshot = {
   era: EraId | null;
   turn: OnlineTurn;
   deadline: OnlineDeadline | null;
+  /** The deadline ring of each side to move, from the same clock read (#771); left out before the first read. */
+  rings?: DeadlineRings;
   /** Why the last answer was refused, or null. */
   refusal: TransportError | null;
   /** True while the server refuses the caller as signed out (#536); only a later read that succeeds clears it. */
@@ -119,7 +121,7 @@ export function createOnlineGame(options: OnlineGameOptions): OnlineGame {
     }
     const frame = snapshot.frame;
     if (closed || id !== clockReads || clock === undefined || frame === null) return;
-    publish({ deadline: deadlineFor(clock, frame, now()) });
+    publish({ deadline: deadlineFor(clock, frame, now()), rings: ringsFor(clock, frame) });
   };
 
   const onFrame = (frame: Frame): void => {
