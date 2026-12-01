@@ -63,12 +63,6 @@ const RULES = new Map<CardId, string>(FIRST_DECK_CARDS.map((card) => [card.id, c
 /** A first-deck card's rules text as its card file has it, shown under its name; undefined for an unknown id. */
 export const firstDeckCardRules = (id: CardId): string | undefined => RULES.get(id);
 
-const ART = new Map<CardId, string>(FIRST_DECK_CARDS.map((card) => [card.id, card.text.art]));
-
-/** A first-deck card's art name as its card file has it, such as "art/e1-lio-001"; undefined for an unknown id.
- *  Display data only: the app shows the picture when a file of that name exists (#775). */
-export const firstDeckCardArt = (id: CardId): string | undefined => ART.get(id);
-
 /** A fresh copy of a scenario's map, starting influence included, through content's scenarioSetup. */
 function mapOf(scenario: typeof TEST_MAP_SCENARIO): NonNullable<Setup["map"]> {
   const { map } = scenarioSetup(scenario);

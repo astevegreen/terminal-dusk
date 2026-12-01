@@ -22,7 +22,7 @@ import { TICKET } from "./test/rankedRig.ts";
 const { screen, render, button, press } = testScreen();
 
 const seekRow = { id: TICKET, preset: "normal", side: null };
-const newGame = matchRow({ match_id: "m-new", sae_player: PLAYER, lio_player: OTHER });
+const newGame = matchRow({ match_id: "m-new", sae_player: PLAYER, lio_player: OTHER, ranked: true });
 
 const SIGNED_IN: SignInSnapshot = { kind: "signedIn", userId: PLAYER, busy: false, refusal: null };
 const stubSignIn = (): SignIn =>

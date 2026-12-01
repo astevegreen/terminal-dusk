@@ -1,6 +1,6 @@
 // The tutorial runner (#639): follows a lesson's chapters from the learner's frames, never GameState (hard rule 2).
 // Pure: the same runner and frame always give the same output, and neither input is changed.
-import type { Lesson, TutorialPiece } from "@terminal-dusk/content";
+import type { Lesson } from "@terminal-dusk/content";
 import type { AnswerValue, Ruleset } from "@terminal-dusk/engine";
 import { firstDeckRuleset } from "../firstDeck.ts";
 import type { Frame } from "../types.ts";
@@ -41,11 +41,9 @@ export type TutorialOutput = {
   chapter: { id: string; title: string } | null;
   /** The showing step's style, or null when nothing shows. */
   style: Step["style"] | null;
-  /** The piece of the screen the showing step explains (#781), or null: nothing shows, or it is about no one piece. */
-  piece: TutorialPiece | null;
   /** Whether the learner may send `answer` to this frame's decision. */
   allows: (answer: AnswerValue) => boolean;
-  /** True once the coaching has ended (its last step, a Skip or the game's end); the match goes on without it. */
+  /** True once the last chapter's last step has ended, or the game is over; the match goes on without coaching. */
   coachingOver: boolean;
 };
 
@@ -77,13 +75,9 @@ const over = (r: TutorialRunner): TutorialOutput => ({
   aside: null,
   chapter: null,
   style: null,
-  piece: null,
   allows: () => true,
   coachingOver: true,
 });
-
-/** Ends the coaching for this game at the learner's Skip (#781): no words and no limits, as after the last step. */
-export const skipTutorial = (runner: TutorialRunner): TutorialOutput => over(runner);
 
 /**
  * The game's final frame. A free game ends at Era 1's scoring, so the scoring step's event arrives on the "over"
@@ -103,7 +97,6 @@ function final(runner: TutorialRunner, frame: Frame): TutorialOutput {
     coaching: fillLine(step, frame, r.ruleset).text,
     chapter: { id: chapter.id, title: chapter.title },
     style: step.style,
-    piece: step.piece ?? null,
   };
 }
 
@@ -147,7 +140,6 @@ export function stepTutorial(runner: TutorialRunner, frame: Frame): TutorialOutp
     aside: r.aside?.text ?? null,
     chapter: { id: chapter.id, title: chapter.title },
     style: showing?.style ?? null,
-    piece: showing?.piece ?? null,
     allows: (answer) => allow === undefined || allowed(allow, answer, decision, frame),
     coachingOver: false,
   };

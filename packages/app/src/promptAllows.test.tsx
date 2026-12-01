@@ -73,8 +73,8 @@ describe("prompts with the tutorial's allows (#641)", () => {
   it("disable a refused choice on the lifted card too", () => {
     const out = html(play, { place: { card: "c2" }, allows: isCard("c1") });
     expect(buttons(out)).toEqual([
-      ["Play the event", true],
-      ["Spend the points", true],
+      ["Card c2: event", true],
+      ["Card c2: points", true],
     ]);
   });
 });

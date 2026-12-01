@@ -26,7 +26,6 @@
       "title": "Opening cards and events",
       "steps": [
         {
-          "piece": "hand",
           "when": {
             "decision": "chooseCard",
             "side": "lio",
@@ -88,7 +87,6 @@
       "title": "Influence and control",
       "steps": [
         {
-          "piece": "hand",
           "when": {
             "decision": "playCardAs",
             "side": "lio",
@@ -112,7 +110,6 @@
           }
         },
         {
-          "piece": { "country": "mexico" },
           "when": {
             "decision": "placeInfluence",
             "side": "lio"
@@ -137,7 +134,6 @@
       "title": "Rival cards",
       "steps": [
         {
-          "piece": "hand",
           "when": {
             "decision": "playCardAs",
             "side": "lio",
@@ -161,7 +157,6 @@
           }
         },
         {
-          "piece": "banner",
           "when": {
             "decision": "rivalEventOrder",
             "side": "lio"
@@ -219,7 +214,6 @@
       "title": "Intervene and the Contingency deck",
       "steps": [
         {
-          "piece": "hand",
           "when": {
             "decision": "chooseCard",
             "side": "lio",
@@ -239,7 +233,6 @@
           }
         },
         {
-          "piece": "hand",
           "when": {
             "decision": "playCardAs",
             "side": "lio",
@@ -299,7 +292,6 @@
           }
         },
         {
-          "piece": "log",
           "when": {
             "event": "intervened",
             "side": "lio",
@@ -319,7 +311,6 @@
       "title": "Escalation and realigning",
       "steps": [
         {
-          "piece": "status",
           "when": {
             "decision": "playCardAs",
             "side": "lio",
@@ -368,7 +359,6 @@
       "title": "The tech race",
       "steps": [
         {
-          "piece": "hand",
           "when": {
             "decision": "chooseCard",
             "side": "lio",
@@ -388,7 +378,6 @@
           }
         },
         {
-          "piece": "hand",
           "when": {
             "decision": "playCardAs",
             "side": "lio",
@@ -521,7 +510,6 @@
       "title": "Scoring, winning and the abilities",
       "steps": [
         {
-          "piece": "status",
           "when": {
             "event": "regionScored"
           },

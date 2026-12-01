@@ -151,7 +151,7 @@ describe("decisionPrompts with an onAnswer", () => {
   });
   it("rivalEventOrder has a before and an after button", () => {
     expect(pressAll(decision("rivalEventOrder", {}, "lio"), [])).toEqual({
-      texts: ["Event first", "Points first"],
+      texts: ["Before the points", "After the points"],
       sent: [
         { kind: "rivalEventOrder", event: "before" },
         { kind: "rivalEventOrder", event: "after" },
@@ -261,16 +261,16 @@ describe("the discardCards prompt (#192)", () => {
     ["b", "c"],
   ];
 
-  it('"hand": one button per set of count cards from the hand, in order, labelled "Discard A and B"', () => {
+  it('"hand": one button per set of count cards from the hand, in order, labelled "Discard A, B"', () => {
     expect(pressAll(fromHand, ["a", "b", "c"], ["x", "y"])).toEqual({
-      texts: ["Discard Card a and Card b", "Discard Card a and Card c", "Discard Card b and Card c"],
+      texts: ["Discard Card a, Card b", "Discard Card a, Card c", "Discard Card b, Card c"],
       sent: pairs.map((cards) => ({ kind: "discardCards", cards })),
     });
   });
 
   it('"rivalHand": the sets come from the cards the viewer knows, not its own hand', () => {
     expect(pressAll(fromRival, ["x", "y"], ["a", "b", "c"])).toEqual({
-      texts: ["Discard Card a and Card b", "Discard Card a and Card c", "Discard Card b and Card c"],
+      texts: ["Discard Card a, Card b", "Discard Card a, Card c", "Discard Card b, Card c"],
       sent: pairs.map((cards) => ({ kind: "discardCards", cards })),
     });
   });
@@ -282,7 +282,7 @@ describe("the discardCards prompt (#192)", () => {
     expect(rival).toContain("LIO: discard 2 cards from the rival&#x27;s hand");
     for (const html of [own, rival]) {
       expect(html).not.toContain("<button");
-      expect(html).toContain("<li>Discard Card a and Card b</li><li>Discard Card a and Card c</li>");
+      expect(html).toContain("<li>Discard Card a, Card b</li><li>Discard Card a, Card c</li>");
       expect(html).not.toContain("Card x");
     }
   });
@@ -302,7 +302,7 @@ describe("decisionPrompts without an onAnswer", () => {
       [
         decision("rivalEventOrder", {}, "lio"),
         [],
-        ["LIO: the rival&#x27;s event happens before or after your points?", "Points first"],
+        ["LIO: the rival&#x27;s event happens before or after your points?", "After the points"],
       ],
     ];
     for (const [d, hand, texts] of cases) {

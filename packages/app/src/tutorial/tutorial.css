@@ -1,82 +1,27 @@
-/* The tutorial's coach (#642, #781; docs/design/screen-layout.md, "Tutorial coach"): a panel 300px wide beside the
-   piece of the screen the step explains, with a ring round that piece; coachLayout.ts places both, between the bars,
-   and caps the panel's height there. The words scroll inside it and Skip and Next stay below them. Above the map
+/* The tutorial's coach (#642): a small box over the map's left side, so the map keeps the whole screen and the
+   answers and hand strip stay free at the bottom. It starts under the map's tools (#666): their two-row block on a
+   wide map ends at 162px on a phone (the 44px status strip, the 22px thin banner, then 4 + 44 + 4 + 44) and at 180px
+   on a large screen (52px and 32px at the most), their one row on a narrow map or on the List higher up. Above the map
    (z-index 0) and under the lifted card, the strip's menu and the side panels, which are drawn over it where they
-   meet. One layout for every era: the colours and the width are the --coach-* variables below. Placeholder look
-   only. */
+   meet. Placeholder look only. */
 .game-page > .tutorial-coach {
-  --coach-width: 300px;
-  --coach-bg: rgb(255 255 255 / 96%);
-  --coach-fg: #111;
-  --coach-edge: #888;
-  --coach-button-bg: #fff;
   position: fixed;
-  top: 70px;
-  left: 4px;
+  top: 166px;
+  left: 8px;
   z-index: 1;
-  display: flex;
-  flex-direction: column;
   box-sizing: border-box;
-  width: var(--coach-width);
-  max-width: calc(100vw - 8px);
-  border: 1px solid var(--coach-edge);
-  border-radius: 6px;
-  background: var(--coach-bg);
-  color: var(--coach-fg);
+  max-width: min(45vw, 360px);
+  margin: 0;
+  padding: 4px 8px;
+  border: 1px solid #888;
+  background: rgb(255 255 255 / 92%);
+  color: #111;
   font-size: 0.875em;
 }
-/* Each era's own furniture colours (game/themes/): the panel lies outside the game's root, which carries them. */
-.game-page:has(.game[data-theme="terminal"]) > .tutorial-coach {
-  --coach-bg: rgb(3 12 4 / 96%);
-  --coach-fg: #9dffa8;
-  --coach-edge: #2f8f3a;
-  --coach-button-bg: #050a05;
-}
-.game-page:has(.game[data-theme="newsDesk"]) > .tutorial-coach {
-  --coach-bg: rgb(8 28 74 / 97%);
-  --coach-fg: #f2f6ff;
-  --coach-edge: #4f74c4;
-  --coach-button-bg: #06163a;
-}
-.game-page:has(.game[data-theme="dashboard"]) > .tutorial-coach {
-  --coach-bg: rgb(21 24 29 / 97%);
-  --coach-fg: #e6edf3;
-  --coach-edge: #2dd4bf;
-  --coach-button-bg: #15181d;
-}
-.game-page > .tutorial-coach[data-folded="true"] {
-  width: auto;
-  border: 0;
-  background: none;
-}
-.tutorial-coach [hidden] {
-  display: none;
-}
-.tutorial-coach-body {
-  flex: 0 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 4px 8px;
-}
-.tutorial-coach-actions {
-  flex: none;
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  padding: 4px 8px;
-  border-top: 1px solid var(--coach-edge);
-}
-.tutorial-coach button {
-  min-width: 72px;
-  min-height: 44px;
-  border: 1px solid var(--coach-edge);
-  border-radius: 6px;
-  background: var(--coach-button-bg);
-  color: var(--coach-fg);
-  font: inherit;
-  font-weight: bold;
-  cursor: pointer;
+@media (min-width: 1200px) {
+  .game-page > .tutorial-coach {
+    top: 184px;
+  }
 }
 .tutorial-coach p,
 .tutorial-coach h2 {
@@ -85,14 +30,6 @@
 .tutorial-coach h2 {
   font-size: 1em;
 }
-.tutorial-coach .sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
 .tutorial-coach .tutorial-label {
   font-weight: bold;
   text-transform: uppercase;
@@ -100,26 +37,6 @@
 }
 .tutorial-coach .coaching-hint {
   font-style: italic;
-}
-/* The page gives its own lines a margin (gameScreen.css), which would shift these two off the places given them. */
-.game-page > .tutorial-coach:not(.game):not(:has(> .game)),
-.game-page > .tutorial-ring:not(.game):not(:has(> .game)) {
-  margin: 0;
-}
-/* The ring is decoration: it takes no taps. A dark edge outside the bright one shows it on any era's colours. */
-.game-page > .tutorial-ring {
-  --coach-ring: #ffb000;
-  --coach-ring-edge: rgb(0 0 0 / 70%);
-  position: fixed;
-  z-index: 3;
-  box-sizing: border-box;
-  border: 3px solid var(--coach-ring);
-  border-radius: 8px;
-  box-shadow: 0 0 0 2px var(--coach-ring-edge);
-  pointer-events: none;
-}
-.game-page > .tutorial-ring[hidden] {
-  display: none;
 }
 /* The Full Game offer at a free tutorial's end (#647): one row under the game, beside Watch replay and New game, so the
    map keeps most of a phone's height. Placeholder look only. */

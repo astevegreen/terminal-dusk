@@ -4,66 +4,35 @@
 import type { AnswerValue, Seed, Viewer } from "@terminal-dusk/engine";
 import {
   neverStuck,
-  skipTutorial,
   startTutorial,
   stepTutorial,
   tutorialConfig,
   type HostError,
   type Lesson,
   type TutorialEdition,
-  type TutorialOutput,
-  type TutorialPiece,
 } from "@terminal-dusk/host";
 import { firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import { createLocalMatch, type ArchiveWith, type LocalMatch } from "../transport/localMatch.ts";
 import type { MatchTransport, SubmitResult } from "../transport/matchTransport.ts";
 
-/**
- * What the coach shows now: its words, the chapter's title, the step's style, its limits, whether it is over, the
- * piece of the screen the step explains, and the step's name (#781).
- */
+/** What the coach shows now: its words, the chapter's title, the step's style, its limits, and whether it is over. */
 export type TutorialCoaching = {
   text: string | null;
   chapter: string | null;
   style: "coach" | "hint" | null;
   allows: (answer: AnswerValue) => boolean;
   over: boolean;
-  piece: TutorialPiece | null;
-  /**
-   * Names the newest step to have shown words, and "over" once the coaching has ended without more: a panel folded
-   * at one step opens again when this changes. It stays between steps, and is "" before the first.
-   */
-  step: string;
-};
-
-/** What the coach shows before the lesson's first frame. */
-export const NO_COACHING: TutorialCoaching = {
-  text: null,
-  chapter: null,
-  style: null,
-  allows: () => true,
-  over: false,
-  piece: null,
-  step: "",
 };
 
 export type TutorialMatch = LocalMatch & {
   coaching(): TutorialCoaching;
-  /** Ends the coaching for this game (#781): its limits lift and the match goes on as a normal game. */
-  skip(): void;
-  /** Calls `listener` each time the coaching changes; the returned function stops it. */
+  /** Calls `listener` each time the coaching moves on to a new frame; the returned function stops it. */
   subscribeCoaching(listener: () => void): () => void;
 };
 
 /** The learner's side: the lesson is always played as LIO. */
 const LEARNER = "lio";
 const notInLesson: SubmitResult = { ok: false, error: { code: "notInLesson" } };
-
-/** The step's name in `output` (TutorialCoaching.step); `last` when it shows no new words and goes on. */
-function stepName({ runner, coaching, coachingOver }: TutorialOutput, last: string): string {
-  if (coaching !== null) return `${runner.chapter}:${runner.step}`;
-  return coachingOver ? "over" : last;
-}
 
 export function createTutorialMatch(
   lesson: Lesson,
@@ -77,37 +46,30 @@ export function createTutorialMatch(
   const inner = made.value;
   let runner = startTutorial(lesson);
   let steppedSeq = -1;
-  let coaching = NO_COACHING;
+  let coaching: TutorialCoaching = { text: null, chapter: null, style: null, allows: () => true, over: false };
   const listeners = new Set<() => void>();
 
-  const show = (output: TutorialOutput): void => {
+  // Subscribed before any screen, so the coaching has moved on before a screen sees the same frame.
+  inner.transportFor(LEARNER).subscribe((frame) => {
+    if (frame.seq <= steppedSeq) return;
+    steppedSeq = frame.seq;
+    let output = stepTutorial(runner, frame);
     runner = output.runner;
+    if (output.style === "coach") output = neverStuck(output, inner.legalAnswers(LEARNER));
     coaching = {
       text: output.coaching,
       chapter: output.chapter?.title ?? null,
       style: output.style,
       allows: output.allows,
       over: output.coachingOver,
-      piece: output.piece,
-      step: stepName(output, coaching.step),
     };
-    // Those listening now: one that subscribes while being told is not told twice.
-    const told = Array.from(listeners);
-    for (const listener of told) {
+    for (const listener of [...listeners]) {
       try {
         listener();
       } catch {
         // A listener's own failure; the coaching and the other listeners carry on.
       }
     }
-  };
-
-  // Subscribed before any screen, so the coaching has moved on before a screen sees the same frame.
-  inner.transportFor(LEARNER).subscribe((frame) => {
-    if (frame.seq <= steppedSeq) return;
-    steppedSeq = frame.seq;
-    const output = stepTutorial(runner, frame);
-    show(output.style === "coach" ? neverStuck(output, inner.legalAnswers(LEARNER)) : output);
   });
 
   const transportFor = (viewer: Viewer): MatchTransport => {
@@ -129,7 +91,6 @@ export function createTutorialMatch(
       ...inner,
       transportFor,
       coaching: () => coaching,
-      skip: () => show(skipTutorial(runner)),
       subscribeCoaching(listener) {
         listeners.add(listener);
         return () => {

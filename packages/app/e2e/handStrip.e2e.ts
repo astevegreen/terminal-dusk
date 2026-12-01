@@ -63,7 +63,7 @@ test("the hand is a slim strip along the bottom: a full hand fits, each card at 
   }
 });
 
-test("tapping a card opens it whole and centred with its text; a tap elsewhere, Escape or a second tap drops it", async ({
+test("tapping a card lifts it over the middle third with its text; a tap elsewhere, Escape or a second tap drops it", async ({
   page,
 }, testInfo) => {
   await startSixRegionGame(page);
@@ -79,11 +79,10 @@ test("tapping a card opens it whole and centred with its text; a tap elsewhere, 
     await chips.first().locator(".strip-chip-name").innerText(),
   );
   await expect(lifted.locator(".hand-card-rules")).toBeVisible();
-  // Centred, wholly on screen (#775: as wide as its text needs), above the hand strip and below the status strip.
+  // Over the middle third of the screen at most, above the hand strip and below the status strip.
   const card = await box(lifted);
-  expect(card.left).toBeGreaterThanOrEqual(0);
-  expect(card.right).toBeLessThanOrEqual(viewport.width);
-  expect(Math.abs(card.left - (viewport.width - card.right))).toBeLessThanOrEqual(1);
+  expect(card.left).toBeGreaterThanOrEqual(viewport.width / 3 - 1);
+  expect(card.right).toBeLessThanOrEqual((viewport.width * 2) / 3 + 1);
   expect(card.bottom).toBeLessThanOrEqual((await box(page.getByTestId("hand"))).top + 0.5);
   expect(card.top).toBeGreaterThanOrEqual((await box(page.locator(".game-top"))).bottom - 0.5);
   // Every button on the lifted card is a tap target, and is what a tap at its centre lands on.
@@ -139,7 +138,7 @@ test("a play through a real turn: the lifted card's Points button answers it, an
   await untilPlay(page);
   // The play's choices are on the cards, not in the decision's region; the thin banner says so.
   await expect(decisionButtons(page)).toHaveCount(0);
-  await expect(questionOf(page)).toContainText("Tap a card to see what you can do with it.");
+  await expect(questionOf(page)).toContainText("Tap a card in your hand");
   const chips = stripChips(page);
   const before = await chips.count();
   // One of LIO's own or a neutral card, so no rival event asks to go before or after the points.
@@ -147,9 +146,9 @@ test("a play through a real turn: the lifted card's Points button answers it, an
   let played = "";
   for (let i = 0; i < (await own.count()) && played === ""; i++) {
     await own.nth(i).click();
-    const points = liftedCard(page).getByRole("button", { name: /^Spend / });
+    const points = liftedCard(page).getByRole("button", { name: /: points$/ });
     if ((await points.count()) === 0) continue;
-    played = await liftedCard(page).locator(".hand-card-name").innerText();
+    played = (await points.innerText()).replace(/: points$/, "");
     await points.click();
   }
   expect(played).not.toBe("");

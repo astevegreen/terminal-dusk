@@ -3,12 +3,10 @@
 // outside closes each through its own `pointerdown` listener, but a key press fires none. So whichever opens says so
 // on the document, and the other, while it is open, closes on hearing it. Kept apart from React and the DOM, so it
 // is tested with a plain EventTarget. Decision (architect) on #503. A country's details box on the map (#772) joins
-// them as a third kind: it closes when a panel or a card opens, and they close when it opens. The card in play (#775)
-// is a fourth: it folds to its tab when another opens, and the others close when it opens again.
+// them as a third kind: it closes when a panel or a card opens, and they close when it opens.
 
-/** What opens: the menu or a drawer, a lifted card, a country's details box on the map, or the card in play opening
- *  again from its tab (#775). */
-export type Opener = "panel" | "card" | "country" | "played";
+/** What opens: the menu or a drawer, a lifted card, or a country's details box on the map. */
+export type Opener = "panel" | "card" | "country";
 
 const OPENED = "td:open";
 

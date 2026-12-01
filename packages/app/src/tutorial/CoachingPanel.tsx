@@ -1,15 +1,13 @@
 // The coach's words beside the tutorial game (#641): the chapter being taught and what the coach says now. A coach
-// step and a hint look different (their class); TutorialCoach.tsx places it on the tutorial screen.
+// step and a hint look different (their class); #642 places the panel on the tutorial screen.
 export type CoachingPanelProps = Readonly<{
   text: string | null;
   chapter: string | null;
   style: "coach" | "hint" | null;
-  /** The name of the piece of the screen the words explain, said to a screen reader, which cannot see the ring. */
-  about?: string | null;
 }>;
 
 /** Nothing when there is neither a chapter nor words; else a status region the screen reader announces. */
-export function CoachingPanel({ text, chapter, style, about = null }: CoachingPanelProps) {
+export function CoachingPanel({ text, chapter, style }: CoachingPanelProps) {
   if (text === null && chapter === null) return null;
   return (
     <section
@@ -18,7 +16,6 @@ export function CoachingPanel({ text, chapter, style, about = null }: CoachingPa
       className={style === "hint" ? "coaching coaching-hint" : "coaching coaching-coach"}
     >
       {chapter !== null && <h2 className="coaching-chapter">{chapter}</h2>}
-      {about !== null && <p className="sr-only">{`About: ${about}.`}</p>}
       {text !== null && <p className="coaching-text">{text}</p>}
     </section>
   );

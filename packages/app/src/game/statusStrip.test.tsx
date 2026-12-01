@@ -194,7 +194,7 @@ const QUESTIONS: readonly { decision: Decision; question: string; buttons: strin
   {
     decision: { id: "d9", side, kind: "rivalEventOrder", options: {} },
     question: "before or after your points?",
-    buttons: ["Event first", "Points first"],
+    buttons: ["Before the points", "After the points"],
   },
   {
     decision: { id: "d9", side, kind: "discardCards", options: { from: "hand", count: 1 } },

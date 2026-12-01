@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import {
   answeredOrRefused,
-  choiceButtons,
   countryButtons,
+  decisionButtons,
   gameOverLine,
   liftedCard,
   questionIdOf,
@@ -38,11 +38,6 @@ async function enterUntilTaken(page: Page, choices: Locator): Promise<boolean> {
   const count = await choices.count();
   for (let i = 0; i < count; i++) {
     const pressed = await page.evaluateHandle(() => document.activeElement as HTMLElement);
-    // The card in play's "Intervene" answers nothing by itself (#775): it lights the countries, so pass it.
-    if ((await pressed.evaluate((button) => button.textContent)) === "Intervene") {
-      await page.keyboard.press("Tab");
-      continue;
-    }
     await page.keyboard.press("Enter");
     if (await takenOrRefused(page, pressed)) return true;
     expect(await pressed.evaluate((button) => button === document.activeElement)).toBe(true);
@@ -69,7 +64,7 @@ async function pickCountryByKeyboard(page: Page): Promise<boolean> {
 
 /**
  * Answers the waiting decision with the keyboard only. A new decision puts focus on its first choice: a button in
- * the decision's region or on the card in play (#775); a glowing country on the map, for a decision that has no button; or, for a card decision
+ * the decision's region; a glowing country on the map, for a decision that has no button; or, for a card decision
  * (L6, #486), a chip in the hand strip. Along the strip: Enter lifts
  * the card and moves focus onto its choices, Escape drops it and puts focus back on its chip, and the arrow keys
  * move to the next card.
@@ -81,7 +76,7 @@ async function answerByKeyboard(page: Page): Promise<void> {
     if (at?.classList.contains("strip-chip")) return "chip";
     if (at?.tagName !== "BUTTON") return false;
     if (at.closest(".dm-marker") !== null) return "country";
-    return at.closest('[data-testid="decision"], [data-testid="played-card"]') !== null ? "choice" : false;
+    return at.closest('[data-testid="decision"]') !== null ? "choice" : false;
   });
   const on = await landed.jsonValue();
   await landed.dispose();
@@ -90,7 +85,7 @@ async function answerByKeyboard(page: Page): Promise<void> {
     return;
   }
   if (on === "choice") {
-    expect(await enterUntilTaken(page, choiceButtons(page))).toBe(true);
+    expect(await enterUntilTaken(page, decisionButtons(page))).toBe(true);
     return;
   }
   const chips = stripChips(page);

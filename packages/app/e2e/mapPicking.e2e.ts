@@ -10,13 +10,11 @@ import {
   answerOnce,
   answeredOrRefused,
   countryButtons,
-  choiceButtons,
   decisionButtons,
   playFromStrip,
   questionIdOf,
   tapCountry,
   yourDecision,
-  playedTab,
 } from "./answer.ts";
 import { mapForm, nextFrames, tapMiddle } from "./mapTaps.ts";
 import { startSixRegionGame } from "./start.ts";
@@ -45,11 +43,11 @@ async function playUntil(page: Page, asked: RegExp, choose?: (names: string[]) =
     await expect(yourDecision(page)).toBeVisible();
     const text = await bannerText(page);
     if (asked.test(text)) return;
-    const names = await choiceButtons(page).allTextContents();
+    const names = await decisionButtons(page).allTextContents();
     const pick = choose?.(names);
     if (pick !== undefined) {
       const question = await questionIdOf(page);
-      await choiceButtons(page).getByText(pick, { exact: true }).click();
+      await decisionButtons(page).getByText(pick, { exact: true }).click();
       await answeredOrRefused(page, question);
     } else if (names.length === 0 && (await countryButtons(page).count()) === 0) await playFromStrip(page);
     else await answerOnce(page);
@@ -172,31 +170,20 @@ test("an intervention and a realignment are each answered by tapping a glowing c
   page,
 }) => {
   await startSixRegionGame(page, INTERVENE_SEED);
-  // The card in play's folded tab at its widest, whatever the fonts: a zoom must keep the glowing countries clear of it
-  // (#775; CI's wider fonts once left the only target under it).
-  await page.addStyleTag({
-    content: ".game .game-played-tab .played-tab-name { width: min(400px, calc(50vw - 16px)); max-width: none; }",
-  });
-  // An action menu that offers an intervention, on the card in play beside the other actions (#775): its target
-  // countries glow only once "Intervene" is tapped, which folds the card to its tab, with Cancel.
+  // An action menu that offers an intervention: its target countries glow, beside the other actions in the banner.
   await playUntil(page, MENU);
   let intervened = false;
   for (let turn = 0; turn < 12 && !intervened; turn++) {
     await playUntil(page, MENU);
-    const intervene = choiceButtons(page).getByText("Intervene", { exact: true });
-    if ((await intervene.isVisible()) && (await intervene.isEnabled())) {
-      await expect(choiceButtons(page).getByText("Place influence", { exact: true })).toBeVisible();
-      await expect(countryButtons(page)).toHaveCount(0);
-      await intervene.click();
-      await expect(countryButtons(page).first()).toBeVisible();
+    if ((await countryButtons(page).count()) > 0) {
+      await expect(decisionButtons(page).getByText("Place influence", { exact: true })).toBeVisible();
       expect(await countryButtons(page).first().textContent()).toMatch(/^Intervene in [A-Z]/);
       await expectDimTapIgnored(page);
       const { taken } = await tapCountry(page, countryButtons(page).first());
       intervened = taken;
-      if (!taken) await playedTab(page).getByRole("button", { name: "Cancel", exact: true }).click();
     } else {
       // No intervention offered yet: place, so the game goes on.
-      await choiceButtons(page).getByText("Place influence", { exact: true }).click();
+      await decisionButtons(page).getByText("Place influence", { exact: true }).click();
     }
   }
   expect(intervened).toBe(true);
@@ -205,9 +192,9 @@ test("an intervention and a realignment are each answered by tapping a glowing c
   let realigned = false;
   for (let turn = 0; turn < 12 && !realigned; turn++) {
     await playUntil(page, MENU);
-    const realign = choiceButtons(page).getByText("Realign", { exact: true });
+    const realign = decisionButtons(page).getByText("Realign", { exact: true });
     if (!(await realign.isVisible())) {
-      await choiceButtons(page).getByText("Place influence", { exact: true }).click();
+      await decisionButtons(page).getByText("Place influence", { exact: true }).click();
       continue;
     }
     await realign.click();
@@ -230,7 +217,7 @@ test("keyboard: focus lands on a glowing country, the map moves to it, Tab moves
   await startSixRegionGame(page);
   await playUntil(page, MENU);
   // Choose "Place influence" by keyboard, so the next decision's focus is the keyboard's.
-  await choiceButtons(page).getByText("Place influence", { exact: true }).focus();
+  await decisionButtons(page).getByText("Place influence", { exact: true }).focus();
   await page.keyboard.press("Enter");
   await expect(banner(page)).toContainText(PLACING);
   const first = countryButtons(page).first();

@@ -1,8 +1,8 @@
 // The tutorial screen (#642): the lesson's game against the Easy AI, played as LIO on the same game view as every
-// game against the AI, with the coach's words drawn over it (TutorialCoach.tsx). A guest opens it with no sign-in and
-// no entitlement: the edition comes from the App (#647): the Full Game for an owner, otherwise the free game, which the
-// engine ends after Era 1's scoring. When the coaching ends the game goes on as a normal game; a free game's end adds
-// the Full Game offer to the usual end of a game against the AI.
+// game against the AI, with the coach's words drawn over it. A guest opens it with no sign-in and no entitlement:
+// the edition comes from the App (#647): the Full Game for an owner, otherwise the free game, which the engine ends
+// after Era 1's scoring. When the coaching ends the game goes on as a normal game; a free game's end adds the Full
+// Game offer to the usual end of a game against the AI.
 import { TUTORIAL_LESSONS } from "@terminal-dusk/host";
 import type { Lesson, TutorialEdition } from "@terminal-dusk/host";
 import {
@@ -18,16 +18,38 @@ import type { MakeAi } from "../vsAi/aiOpponent.ts";
 import { openSession, VsAiView } from "../vsAi/VsAiScreen.tsx";
 import type { VsAiSession } from "../vsAi/session.ts";
 import { createWorkerAi } from "../vsAi/workerAi.ts";
+import { CoachingPanel } from "./CoachingPanel.tsx";
 import { FullGameOffer } from "./FullGameOffer.tsx";
-import { TutorialCoach } from "./TutorialCoach.tsx";
-import { NO_COACHING } from "./tutorialMatch.ts";
-import type { TutorialMatch } from "./tutorialMatch.ts";
+import type { TutorialCoaching, TutorialMatch } from "./tutorialMatch.ts";
 import { createTutorialSession } from "./tutorialSession.ts";
 import type { TutorialSession } from "./tutorialSession.ts";
 import "./tutorial.css";
 
+/** Shown while the lesson is a placeholder, so nobody takes it for the real lesson. */
+export const PLACEHOLDER_LABEL = "Placeholder lesson";
+/** The panel's line once the coaching has ended (Decision (architect) on #642). */
+export const COACHING_OVER = "Placeholder: coaching is over; the game goes on.";
 const points = pointsOf(firstDeckRuleset);
 const affiliation = (id: CardId) => firstDeckRuleset.cards.find((card) => card.id === id)?.affiliation;
+const NO_COACHING: TutorialCoaching = { text: null, chapter: null, style: null, allows: () => true, over: false };
+
+/**
+ * The coach's corner: the placeholder label while the lesson is one, then the chapter and words, or the end line. A
+ * free game ends at Era 1's scoring, so its last chapter's words arrive with the game's end and show there (#701).
+ */
+export function TutorialCoach({ lesson, coaching }: Readonly<{ lesson: Lesson; coaching: TutorialCoaching }>) {
+  return (
+    <div className="tutorial-coach">
+      {lesson.placeholder && <p className="tutorial-label">{PLACEHOLDER_LABEL}</p>}
+      {coaching.over && coaching.text === null ? (
+        <CoachingPanel text={COACHING_OVER} chapter={null} style="hint" />
+      ) : (
+        <CoachingPanel text={coaching.text} chapter={coaching.chapter} style={coaching.style} />
+      )}
+    </div>
+  );
+}
+
 const noMatch = {
   subscribeCoaching: () => () => {},
   coaching: () => NO_COACHING,
@@ -65,14 +87,7 @@ export function TutorialGame({
       rules={firstDeckCardRules}
       points={points}
       allows={coaching.allows}
-      coach={
-        <TutorialCoach
-          lesson={lesson}
-          coaching={coaching}
-          map={snapshot.frame?.view.public.map}
-          onSkip={() => started.match?.skip()}
-        />
-      }
+      coach={<TutorialCoach lesson={lesson} coaching={coaching} />}
       ending={edition === "free" && !owner ? <FullGameOffer /> : undefined}
     />
   );

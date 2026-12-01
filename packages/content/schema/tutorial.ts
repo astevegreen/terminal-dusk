@@ -122,22 +122,9 @@ const variant = z.strictObject({
 });
 
 /**
- * The piece of the game screen a step explains, where the coach panel sits with a ring around it (#781;
- * docs/design/screen-layout.md, "Tutorial coach"): the hand strip, the status strip, the thin banner, the Log button,
- * a region or a country. tutorialPieces.test.ts checks the ids against the six-region map.
- */
-const piece = z.union([
-  z.enum(["hand", "status", "banner", "log"]),
-  z.strictObject({ region: name }),
-  z.strictObject({ country: name }),
-]);
-
-export type TutorialPiece = z.output<typeof piece>;
-
-/**
  * One coaching step. `style` "coach" (the default) may limit the answers with `allow`; a "hint" never does.
  * `until` is the trigger that moves on to the next step. The host shows the first variant whose conditions all hold,
- * else the step's own `say` and `allow`. A step about the whole map, or about no one piece, has no `piece`.
+ * else the step's own `say` and `allow`.
  */
 const step = z
   .strictObject({
@@ -147,7 +134,6 @@ const step = z
     allow: z.array(matcher).min(1).exactOptional(),
     variants: z.array(variant).min(1).exactOptional(),
     until: trigger.exactOptional(),
-    piece: piece.exactOptional(),
   })
   .superRefine((s, ctx) => {
     if (s.style !== "hint") return;

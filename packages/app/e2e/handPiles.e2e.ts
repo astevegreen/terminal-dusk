@@ -177,11 +177,10 @@ test("a pile's sheet lists its cards; one opens as a hand card does; the keyboar
   await expect(sheet).toBeHidden();
   const lifted = liftedCard(page);
   await expect(lifted).toHaveCount(1);
-  // The card only, with Close, which takes the keyboard (#775).
-  await expect(lifted.getByRole("button")).toHaveText(["Close"]);
-  await expect(lifted.getByRole("button", { name: "Close", exact: true })).toBeFocused();
+  await expect(lifted).toBeFocused();
   await expect(lifted.locator(".hand-card-name")).toHaveText(name);
   await expect(lifted.locator(".hand-card-rules")).toBeVisible();
+  await expect(lifted.getByRole("button")).toHaveCount(0);
   await shoot(page, testInfo, "p4", "discard-card");
   await page.keyboard.press("Escape");
   await expect(lifted).toHaveCount(0);

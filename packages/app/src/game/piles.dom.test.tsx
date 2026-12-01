@@ -226,7 +226,7 @@ describe("tapping a card in a sheet opens it as a hand card opens", () => {
     await tap(sheetCards("discard")[1]!);
   };
 
-  it("lifts it with its name, side and full text, and only Close; the sheet closes", async () => {
+  it("lifts it with its name, side and full text, and no choices; the sheet closes", async () => {
     await open();
     expect(sheet("discard").hidden).toBe(true);
     expect(lifted()).toHaveLength(1);
@@ -236,17 +236,8 @@ describe("tapping a card in a sheet opens it as a hand card opens", () => {
     expect(card.dataset["side"]).toBe("sae");
     expect(card.querySelector(".hand-card-name")?.textContent).toBe("Test card 9");
     expect(card.querySelector(".hand-card-rules")?.textContent).toBe("Rules of t9.");
-    // Opened outside a decision, it carries only Close (#775), which takes the keyboard.
-    const buttons = [...card.querySelectorAll("button")];
-    expect(buttons.map((b) => b.textContent)).toEqual(["Close"]);
-    expect(document.activeElement).toBe(buttons[0]);
-  });
-
-  it("drops on its Close, with the keyboard back on the pile's button (#775)", async () => {
-    await open();
-    await click(lifted()[0]!.querySelector("button")!);
-    expect(lifted()).toHaveLength(0);
-    expect(document.activeElement).toBe(pileButton("discard"));
+    expect(card.querySelectorAll("button")).toHaveLength(0);
+    expect(document.activeElement).toBe(card);
   });
 
   it("drops on Escape, with the keyboard back on the pile's button", async () => {

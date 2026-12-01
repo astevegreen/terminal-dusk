@@ -8,7 +8,7 @@
 // see it (#493). It renders from its props alone (HandStrip holds the lifted card, GamePanels what is open), so it
 // stays hook-free. The new events of the frame it draws are heard from here (#645), so every screen that shows a game
 // sounds them, and has the Mute button at the hand strip's right end (#646).
-import type { AnswerValue, CardId, Decision, EraId } from "@terminal-dusk/engine";
+import type { AnswerValue, CardId, EraId } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import type { ReactNode } from "react";
 import { MuteButton } from "../audio/soundControls.tsx";
@@ -23,18 +23,13 @@ import "./gameScreen.css";
 import "./map/mapList.css";
 import "./handStrip.css";
 import "./decisionBanner.css";
-import { firstDeckArt } from "./cardArt.ts";
-import { CardFace, CloseCard } from "./cardFace.tsx";
-import type { CardArt } from "./cardFace.tsx";
-import { StripCounts, chipsOf, pilesOf } from "./handCards.tsx";
+import { LiftedCard, StripCounts, chipsOf, pilesOf } from "./handCards.tsx";
 import { Abilities } from "./abilities.tsx";
 import { Drawers } from "./drawers.tsx";
 import { HandStrip } from "./handStrip.tsx";
 import { LogButton } from "./logButton.tsx";
 import { GameMenu } from "./menu.tsx";
 import { GamePanels } from "./panels.tsx";
-import { MapChoices, PlayedCard, PlayedCardState } from "./playedCard.tsx";
-import type { Intervene } from "./playedCard.tsx";
 import { Contingency, Era, MapArea, Opponent, Region, Table, ThisGame } from "./regions.tsx";
 import type { Label } from "./regions.tsx";
 import { StatusStrip } from "./statusStrip.tsx";
@@ -60,9 +55,6 @@ export type GameScreenProps = {
   rules?: CardRules | undefined;
   /** A card's points value, shown on its chip in the hand strip; left out, the chips show names only. Display data. */
   points?: CardPoints | undefined;
-  /** A card's picture, shown on its face when it opens (#775); left out, the first deck's pictures that exist
-   *  (cardArt.ts), and a placeholder in the card's side colour for the rest. Display data only. */
-  art?: CardArt | undefined;
   /** Present: the waiting decision can be answered. Absent: this screen does not ask it. */
   onAnswer?: ((value: AnswerValue) => void) | undefined;
   /**
@@ -90,10 +82,7 @@ export type GameScreenProps = {
   turnCues?: boolean;
 };
 
-type PromptData = Pick<GameScreenProps, "frame" | "label" | "question" | "affiliation" | "allows" | "points"> & {
-  /** The card in play, when it is shown open with the waiting decision's buttons (#775). */
-  played: CardId | undefined;
-};
+type PromptData = Pick<GameScreenProps, "frame" | "label" | "question" | "affiliation" | "allows">;
 
 /** No country to pick: one shared empty list, so the map's `memo` sees the same value from frame to frame. */
 const NO_CHOICES: readonly Choice[] = [];
@@ -105,31 +94,11 @@ function withAllows(choices: readonly Choice[], allows: GameScreenProps["allows"
 }
 
 /** The props every prompt on the screen shares, from the frame and the display data. */
-function shared({ frame, label, question, affiliation, allows, points, played }: Readonly<PromptData>) {
+function shared({ frame, label, question, affiliation, allows }: Readonly<PromptData>) {
   const hand = frame.view.mine?.hand ?? [];
   const known = frame.view.mine?.knowledge ?? [];
   const country = countryNames(frame.view.public.map);
-  const stack = frame.view.public.stack;
-  return { hand, known, label, country, stack, question, affiliation, allows, points, played };
-}
-
-/** The decisions that follow a card's play and go on it while it is in play (#775), and those that ask for
- *  countries, for which it folds to its tab so the map is clear. */
-const ABOUT_THE_PLAY: ReadonlySet<Decision["kind"]> = new Set(["rivalEventOrder", "chooseAction"]);
-const ASKS_COUNTRIES: ReadonlySet<Decision["kind"]> = new Set(["placeInfluence", "realign"]);
-
-/** The card in play this screen shows open: the front of the public inPlay list (the card resolving), while a
- *  decision about its play, or a placing or realignment that follows, waits for this screen. */
-function playedCardOf(frame: Frame, waiting: Decision | null): CardId | undefined {
-  if (waiting === null || !(ABOUT_THE_PLAY.has(waiting.kind) || ASKS_COUNTRIES.has(waiting.kind))) return undefined;
-  return frame.view.public.inPlay[0];
-}
-
-/** The decisions whose choices go on cards lifted from the hand; a card opened at any other time shows Close. */
-function asksForHandCards(waiting: Decision | null): boolean {
-  if (waiting === null) return false;
-  if (waiting.kind === "discardCards") return !("from" in waiting.options) || waiting.options.from === "hand";
-  return waiting.kind === "playCardAs" || waiting.kind === "extraPlay" || waiting.kind === "chooseCard";
+  return { hand, known, label, country, stack: frame.view.public.stack, question, affiliation, allows };
 }
 
 /**
@@ -143,17 +112,16 @@ function waitingPrompt(data: PromptData, onAnswer: GameScreenProps["onAnswer"], 
   return <Prompt key={waiting.id} decision={waiting} {...shared(data)} place={place} onAnswer={onAnswer} />;
 }
 
-/** The waiting decision's choices for one card, drawn on that card when it is open; nothing when none waits. */
+/** The waiting decision's choices for one card, drawn on that card when it is lifted; nothing when none waits. */
 function CardChoices({
   card,
   onAnswer,
-  intervene,
   ...data
-}: Readonly<PromptData & { card: CardId; onAnswer: GameScreenProps["onAnswer"]; intervene?: Intervene }>) {
+}: Readonly<PromptData & { card: CardId; onAnswer: GameScreenProps["onAnswer"] }>) {
   const waiting = data.frame.decision;
   if (!waiting || !onAnswer) return null;
   const Prompt = decisionPrompts[waiting.kind];
-  return <Prompt decision={waiting} {...shared(data)} place={{ card }} onAnswer={onAnswer} intervene={intervene} />;
+  return <Prompt decision={waiting} {...shared(data)} place={{ card }} onAnswer={onAnswer} />;
 }
 
 export function GameScreen({
@@ -165,7 +133,6 @@ export function GameScreen({
   affiliation,
   rules,
   points,
-  art = firstDeckArt,
   onAnswer,
   allows,
   refusal,
@@ -178,15 +145,12 @@ export function GameScreen({
   deadlines,
   turnCues = true,
 }: Readonly<GameScreenProps>) {
+  const data = { frame, label, question, affiliation, allows };
   const pub = frame.view.public;
   const chips = chipsOf(frame.view.mine?.hand ?? [], label, points, affiliation);
   // The countries the waiting decision lets this screen pick, which glow on the map (L7, #487).
   const waiting = onAnswer === undefined ? null : frame.decision;
-  const played = playedCardOf(frame, waiting);
-  const playedChip = played === undefined ? undefined : chipsOf([played], label, points, affiliation)[0];
-  const data = { frame, label, question, affiliation, allows, points, played };
   const choices = withAllows(waiting ? countryChoices(waiting, countryNames(pub.map)) : NO_CHOICES, allows);
-  const handChoices = asksForHandCards(waiting);
   return (
     // A game with no map gives its map box only its one line (gameScreen.css).
     <div className={pub.map === undefined ? "game game-no-map" : "game"} data-theme={themeFor(pub.era ?? era)}>
@@ -194,85 +158,60 @@ export function GameScreen({
       <p className="game-rotate-hint">Turn your phone sideways to play.</p>
       <EventSounds frame={frame} pace={soundPace} />
       <GamePanels waitingId={frame.decision?.id ?? null}>
-        <PlayedCardState waitingId={waiting?.id ?? null}>
-          <StatusStrip frame={frame} era={era} menu={<GameMenu>{menu}</GameMenu>} deadlines={deadlines} />
-          <ThinBanner
-            log={log}
-            question={waitingPrompt(data, onAnswer, "thin")}
-            refusal={refusal}
-            alert={alert}
-            result={pub.status.kind === "over" ? gameOverText(pub.status) : null}
-            waiting={turnCues ? waitingText(frame.viewer, pub) : null}
-          />
-          {/* The Details panel holds one line of what a phone's strip cannot show, the rival's hand size, the cards in
+        <StatusStrip frame={frame} era={era} menu={<GameMenu>{menu}</GameMenu>} deadlines={deadlines} />
+        <ThinBanner
+          log={log}
+          question={waitingPrompt(data, onAnswer, "thin")}
+          refusal={refusal}
+          alert={alert}
+          result={pub.status.kind === "over" ? gameOverText(pub.status) : null}
+          waiting={turnCues ? waitingText(frame.viewer, pub) : null}
+        />
+        {/* The Details panel holds one line of what a phone's strip cannot show, the rival's hand size, the cards in
             play, the discard pile, the Contingency decks and the sides' special abilities, with the era in its head. */}
-          <Drawers
-            log={log}
-            detailsEra={<Era pub={pub} era={era} />}
-            detailsNote={detailsNote}
-            details={
+        <Drawers
+          log={log}
+          detailsEra={<Era pub={pub} era={era} />}
+          detailsNote={detailsNote}
+          details={
+            <>
+              {extraDetails}
+              <ThisGame frame={frame} />
+              <Opponent frame={frame} />
+              <Table pub={pub} label={label} />
+              <Contingency pub={pub} />
+              <Abilities pub={pub} />
+            </>
+          }
+        />
+        <MapArea frame={frame} choices={choices} onAnswer={onAnswer} homePulse={turnCues} />
+        {/* Takes no room when it is empty (decisionBanner.css). */}
+        <Region id="decision" title="Decision" className="game-banner">
+          {waitingPrompt(data, onAnswer, "banner")}
+        </Region>
+        {/* The bottom edge, the whole width of the screen: the page's own controls, then the hand strip, with the
+            Discard and Removed buttons after the cards and the Log and Mute buttons at its right end. */}
+        <div className="game-bottom">
+          {foot}
+          <HandStrip
+            chips={chips}
+            piles={pilesOf(pub, label, points, affiliation)}
+            renderPileCard={(chip) => <LiftedCard chip={chip} rules={rules} />}
+            counts={<StripCounts frame={frame} />}
+            end={
               <>
-                {extraDetails}
-                <ThisGame frame={frame} />
-                <Opponent frame={frame} />
-                <Table pub={pub} label={label} />
-                <Contingency pub={pub} />
-                <Abilities pub={pub} />
+                <LogButton />
+                <MuteButton />
               </>
             }
-          />
-          {/* With the card in play open, the action menu's countries glow only after its "Intervene" (#775). */}
-          <MapChoices
-            choices={choices}
-            none={NO_CHOICES}
-            hideUntilIntervene={played !== undefined && waiting?.kind === "chooseAction"}
-            render={(shown) => <MapArea frame={frame} choices={shown} onAnswer={onAnswer} homePulse={turnCues} />}
-          />
-          {/* Takes no room when it is empty (decisionBanner.css). */}
-          <Region id="decision" title="Decision" className="game-banner">
-            {waitingPrompt(data, onAnswer, "banner")}
-          </Region>
-          {/* The bottom edge, the whole width of the screen: the page's own controls, then the hand strip, with the
-            Discard and Removed buttons after the cards and the Log and Mute buttons at its right end. */}
-          <div className="game-bottom">
-            {foot}
-            <HandStrip
-              chips={chips}
-              piles={pilesOf(pub, label, points, affiliation)}
-              renderPileCard={(chip) => (
-                <CardFace chip={chip} rules={rules} art={art}>
-                  <CloseCard />
-                </CardFace>
-              )}
-              counts={<StripCounts frame={frame} />}
-              end={
-                <>
-                  <LogButton />
-                  <MuteButton />
-                </>
-              }
-            >
-              {chips.map((chip) => (
-                <CardFace key={chip.card} chip={chip} rules={rules} art={art}>
-                  {handChoices ? <CardChoices card={chip.card} onAnswer={onAnswer} {...data} /> : <CloseCard />}
-                </CardFace>
-              ))}
-            </HandStrip>
-            {playedChip && (
-              <PlayedCard
-                key={playedChip.card}
-                chip={playedChip}
-                rules={rules}
-                art={art}
-                folds={waiting !== null && ASKS_COUNTRIES.has(waiting.kind)}
-              >
-                {(intervene) => (
-                  <CardChoices card={playedChip.card} onAnswer={onAnswer} intervene={intervene} {...data} />
-                )}
-              </PlayedCard>
-            )}
-          </div>
-        </PlayedCardState>
+          >
+            {chips.map((chip) => (
+              <LiftedCard key={chip.card} chip={chip} rules={rules}>
+                <CardChoices card={chip.card} onAnswer={onAnswer} {...data} />
+              </LiftedCard>
+            ))}
+          </HandStrip>
+        </div>
       </GamePanels>
     </div>
   );
