@@ -94,6 +94,7 @@ export function OnlineGameView({
             </>
           }
           alert={signedOut}
+          deadlines={turn === "over" ? undefined : snapshot.rings}
           // Details shows the deadline in full, with whose it is (#504).
           extraDetails={
             timed === null ? undefined : <p data-testid="deadline-detail">{deadlineDetail(timed, frame.viewer)}</p>

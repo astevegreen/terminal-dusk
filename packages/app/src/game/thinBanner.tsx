@@ -2,7 +2,8 @@
 // refused answer, and anything the page has to warn of. Between prompts it shows the newest log line, exactly as the
 // log has it, so it can never show more than the log. The line is a button that opens the log, and it goes after 4
 // seconds; it stays while it has the focus or while the log it opened is open, so there is always a control to give
-// the focus back to. A new prompt replaces it at once. Decision (architect) on #770.
+// the focus back to. A new prompt replaces it at once. Decision (architect) on #770. Once the line has gone, the
+// banner says whom the game waits on while the viewer is not to move ("SAE is playing…", #771), or the result.
 import { memo, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { realTimers } from "../online/timers.ts";
@@ -75,16 +76,27 @@ type ThinBannerProps = {
   alert?: ReactNode;
   /** A finished game's result, or null while it goes on. */
   result: string | null;
+  /** Whom the game waits on while the viewer is not to move (turnCues.ts, #771); null or left out, nothing. */
+  waiting?: string | null;
 };
 
-export function ThinBanner({ log, question, refusal, alert, result }: Readonly<ThinBannerProps>) {
+function after(result: string | null, waiting: string | null): ReactNode {
+  if (result !== null) return <p className="game-result">{result}</p>;
+  return waiting === null ? null : (
+    <p className="game-waiting" data-testid="waiting">
+      {waiting}
+    </p>
+  );
+}
+
+export function ThinBanner({ log, question, refusal, alert, result, waiting = null }: Readonly<ThinBannerProps>) {
   return (
     <section aria-label="Prompt" data-testid="prompt" className="game-prompt">
       {alert}
       {question}
       {typeof refusal === "string" && <output role="alert">{`Refused: ${refusal}`}</output>}
       <NewestLine line={log.at(-1)} count={log.length} quiet={question === null}>
-        {result === null ? null : <p className="game-result">{result}</p>}
+        {after(result, waiting)}
       </NewestLine>
     </section>
   );

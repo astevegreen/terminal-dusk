@@ -4,6 +4,7 @@
 import type { Side } from "@terminal-dusk/engine";
 import type { DeadlineRule, Frame, MatchClock } from "@terminal-dusk/host";
 import type { FetchLike } from "../transport/remoteHttp.ts";
+import { sidesToMove } from "../game/turnCues.ts";
 
 /** The deadline the screen shows: whose it is, when it falls, the match's rule, and the time it was read. */
 export type OnlineDeadline = {
@@ -79,4 +80,23 @@ export function deadlineFor(clock: MatchClock | null, frame: Frame, now: number)
   if (at === null) return null;
   const graceLeft = clock.rule === "graceThenLoss" && !clock.graceUsed[side];
   return { side, at, rule: clock.rule, days: clock.days, graceLeft, now };
+}
+
+/** A deadline ring's data (#771): when the side's deadline falls, and the match's deadline length in days. */
+export type RingDeadline = { at: number; days: 1 | 3 | 7 };
+/** The rings to draw, one for each side to move that has a deadline. */
+export type DeadlineRings = Partial<Record<Side, RingDeadline>>;
+
+/**
+ * The deadline rings for `frame` (#771): one for each side to move (both during a simultaneous pick) whose deadline is
+ * set. None when there is no clock, the game is over or nobody is to move.
+ */
+export function ringsFor(clock: MatchClock | null, frame: Frame): DeadlineRings {
+  const rings: DeadlineRings = {};
+  if (clock === null) return rings;
+  for (const side of sidesToMove(frame.view.public)) {
+    const at = clock.deadlines[side];
+    if (at !== null) rings[side] = { at, days: clock.days };
+  }
+  return rings;
 }

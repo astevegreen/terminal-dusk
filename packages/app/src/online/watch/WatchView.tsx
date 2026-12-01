@@ -85,6 +85,7 @@ export function WatchView({
           affiliation={affiliation}
           onAnswer={undefined}
           refusal={null}
+          deadlines={turn === "over" ? undefined : snapshot.rings}
           menu={
             <>
               {backButton}
