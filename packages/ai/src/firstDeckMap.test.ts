@@ -8,6 +8,9 @@ import { playEasy } from "./test/playEasy.ts";
 import type { TestState } from "./test/testGames.ts";
 import { EASY_WEIGHTS } from "./weights/easy.ts";
 
+// Whole games and deep searches take seconds here, and far longer on a loaded PC: past Vitest's 5-second default.
+const WHOLE_GAMES_MS = 60_000;
+
 const GAMES = 10;
 
 /** The sixteen cards that move Escalation by 1, as listed in packages/content/src/escalationCards.test.ts. */
@@ -60,10 +63,14 @@ describe("Easy with the real first deck on the test map", () => {
     expect(start.public.escalation).toBe(2);
   });
 
-  it("plays 10 seeded first-deck map games on both sides with only legal answers, and every game ends", () => {
-    const { finals } = played();
-    expect(finals).toHaveLength(GAMES);
-  });
+  it(
+    "plays 10 seeded first-deck map games on both sides with only legal answers, and every game ends",
+    () => {
+      const { finals } = played();
+      expect(finals).toHaveLength(GAMES);
+    },
+    WHOLE_GAMES_MS,
+  );
 
   it("at least one of the sixteen cards that move Escalation is played across those games", () => {
     const { cards } = played();

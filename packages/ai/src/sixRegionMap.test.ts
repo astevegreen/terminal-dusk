@@ -7,6 +7,9 @@ import { playEasy } from "./test/playEasy.ts";
 import type { TestState } from "./test/testGames.ts";
 import { EASY_WEIGHTS } from "./weights/easy.ts";
 
+// Whole games and deep searches take seconds here, and far longer on a loaded PC: past Vitest's 5-second default.
+const WHOLE_GAMES_MS = 60_000;
+
 const GAMES = 5;
 
 type Played = { finals: TestState[]; placedIn: Set<string> };
@@ -39,10 +42,14 @@ describe("Easy with the real first deck on the six-region map", () => {
     expect(influence).toEqual(expect.arrayContaining([expect.objectContaining({ country: "taiwan", lio: 2, sae: 0 })]));
   });
 
-  it(`plays ${GAMES} seeded games on both sides with only legal answers, and every game ends`, () => {
-    const { finals } = played();
-    expect(finals).toHaveLength(GAMES);
-  });
+  it(
+    `plays ${GAMES} seeded games on both sides with only legal answers, and every game ends`,
+    () => {
+      const { finals } = played();
+      expect(finals).toHaveLength(GAMES);
+    },
+    WHOLE_GAMES_MS,
+  );
 
   it("the AI places influence on the six-region map, not only on the test map's countries", () => {
     const { placedIn } = played();

@@ -97,20 +97,24 @@ describe("the AI and the tech race step powers", () => {
     expect(step(0, 2)).toBeCloseTo(-(W.tech * 2 + W.techRealign + W.techIntervene));
   });
 
-  it("Easy answers Hypersonics' extra play, mostly making it, and its games end", () => {
-    let plays = 0;
-    let offered = 0;
-    for (const seed of [1, 2, 3]) {
-      for (const marker of [-3, 3]) {
-        const seen = play(seed, marker, "easy");
-        expect(seen.over).toBe(true);
-        offered += seen.extraPlays.length;
-        plays += seen.plays;
+  it(
+    "Easy answers Hypersonics' extra play, mostly making it, and its games end",
+    () => {
+      let plays = 0;
+      let offered = 0;
+      for (const seed of [1, 2, 3]) {
+        for (const marker of [-3, 3]) {
+          const seen = play(seed, marker, "easy");
+          expect(seen.over).toBe(true);
+          offered += seen.extraPlays.length;
+          plays += seen.plays;
+        }
       }
-    }
-    expect(offered).toBeGreaterThan(0);
-    expect(plays * 2).toBeGreaterThan(offered);
-  });
+      expect(offered).toBeGreaterThan(0);
+      expect(plays * 2).toBeGreaterThan(offered);
+    },
+    WHOLE_GAMES_MS,
+  );
 
   it(
     "Medium makes Hypersonics' extra play whenever a card in its hand is safe to play",

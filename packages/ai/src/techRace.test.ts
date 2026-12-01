@@ -16,6 +16,9 @@ import type { TestState } from "./test/testGames.ts";
 import { EASY_WEIGHTS } from "./weights/easy.ts";
 import { MEDIUM_WEIGHTS } from "./weights/medium.ts";
 
+// Whole games and deep searches take seconds here, and far longer on a loaded PC: past Vitest's 5-second default.
+const WHOLE_GAMES_MS = 60_000;
+
 const isAttempt = (value: AnswerValue | null): boolean => value?.kind === "chooseAction" && value.action === "techRace";
 
 /** The menu's side, when `state` waits on an action menu that offers a tech race attempt. */
@@ -80,17 +83,21 @@ describe("the AI and the tech race", () => {
     expect(MENUS.length).toBeGreaterThan(0);
   });
 
-  it("Easy makes tech race attempts as one more legal answer, and its games end", () => {
-    let attempts = 0;
-    for (let seed = 1; seed <= 4; seed++) {
-      playEasy(FIRST_DECK_RULESET, newSixRegionMapGame(seed), EASY_WEIGHTS, seededRandom(seed), {
-        applied: (_before, _after, _events, answer) => {
-          if ("value" in answer && isAttempt(answer.value)) attempts++;
-        },
-      });
-    }
-    expect(attempts).toBeGreaterThan(0);
-  });
+  it(
+    "Easy makes tech race attempts as one more legal answer, and its games end",
+    () => {
+      let attempts = 0;
+      for (let seed = 1; seed <= 4; seed++) {
+        playEasy(FIRST_DECK_RULESET, newSixRegionMapGame(seed), EASY_WEIGHTS, seededRandom(seed), {
+          applied: (_before, _after, _events, answer) => {
+            if ("value" in answer && isAttempt(answer.value)) attempts++;
+          },
+        });
+      }
+      expect(attempts).toBeGreaterThan(0);
+    },
+    WHOLE_GAMES_MS,
+  );
 
   // Runs Medium over every tech race menu in Easy's games, so its cost follows the games' shape (#664 made them
   // longer); the CI runner is slower when every package's tests run at once.

@@ -10,6 +10,9 @@ import { playEasy } from "./test/playEasy.ts";
 import type { TestState } from "./test/testGames.ts";
 import { EASY_WEIGHTS } from "./weights/easy.ts";
 
+// Whole games and deep searches take seconds here, and far longer on a loaded PC: past Vitest's 5-second default.
+const WHOLE_GAMES_MS = 60_000;
+
 const MAP_GAMES = 50;
 const POINTS_GAMES = 20;
 /** The random seeds Easy is asked again with at a menu that offers an intervention. */
@@ -74,15 +77,19 @@ const pointsGames = (): Played =>
   (pointsCache ??= playAll(pointsRuleset, (seed) => newPointsMapGame(seed), POINTS_GAMES));
 
 describe("Easy answers the action menu's intervene (A11c)", () => {
-  it("Easy intervenes in the map games: one intervention per pick, with the menu's points, and every game ends", () => {
-    const { finals, interventions } = mapGames();
-    expect(finals).toHaveLength(MAP_GAMES);
-    expect(interventions.length).toBeGreaterThan(0);
-    for (const { side, options, country, event } of interventions) {
-      expect(options.targets).toContain(country);
-      expect(event).toMatchObject({ side, country, points: options.points });
-    }
-  });
+  it(
+    "Easy intervenes in the map games: one intervention per pick, with the menu's points, and every game ends",
+    () => {
+      const { finals, interventions } = mapGames();
+      expect(finals).toHaveLength(MAP_GAMES);
+      expect(interventions.length).toBeGreaterThan(0);
+      for (const { side, options, country, event } of interventions) {
+        expect(options.targets).toContain(country);
+        expect(event).toMatchObject({ side, country, points: options.points });
+      }
+    },
+    WHOLE_GAMES_MS,
+  );
 
   it("Easy intervenes only where the rival has influence and the region is open", () => {
     const offered = mapGames().menus.filter(({ options }) => options.actions.includes("intervene"));

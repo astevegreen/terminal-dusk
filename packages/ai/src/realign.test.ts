@@ -10,6 +10,9 @@ import { playEasy } from "./test/playEasy.ts";
 import type { TestState } from "./test/testGames.ts";
 import { EASY_WEIGHTS } from "./weights/easy.ts";
 
+// Whole games and deep searches take seconds here, and far longer on a loaded PC: past Vitest's 5-second default.
+const WHOLE_GAMES_MS = 60_000;
+
 const MAP_GAMES = 50;
 const POINTS_GAMES = 20;
 /** The random seeds Easy is asked again with at a realign decision. */
@@ -94,15 +97,19 @@ const pointsGames = (): Played =>
   (pointsCache ??= playAll(pointsRuleset, (seed) => newPointsMapGame(seed), POINTS_GAMES));
 
 describe("Easy answers the action menu's realign (A11d)", () => {
-  it("Easy realigns in the map games: each attempt is one realignment in that country, and every game ends", () => {
-    const { finals, attempts } = mapGames();
-    expect(finals).toHaveLength(MAP_GAMES);
-    expect(attempts.length).toBeGreaterThan(0);
-    for (const { side, options, country, event } of attempts) {
-      expect(options.targets).toContain(country);
-      expect(event).toMatchObject({ side, country });
-    }
-  });
+  it(
+    "Easy realigns in the map games: each attempt is one realignment in that country, and every game ends",
+    () => {
+      const { finals, attempts } = mapGames();
+      expect(finals).toHaveLength(MAP_GAMES);
+      expect(attempts.length).toBeGreaterThan(0);
+      for (const { side, options, country, event } of attempts) {
+        expect(options.targets).toContain(country);
+        expect(event).toMatchObject({ side, country });
+      }
+    },
+    WHOLE_GAMES_MS,
+  );
 
   it("Easy names only a country where the rival has influence, or stops", () => {
     const { asked } = mapGames();

@@ -10,6 +10,9 @@ import { playEasy } from "./test/playEasy.ts";
 import type { TestState } from "./test/testGames.ts";
 import { EASY_WEIGHTS } from "./weights/easy.ts";
 
+// Whole games and deep searches take seconds here, and far longer on a loaded PC: past Vitest's 5-second default.
+const WHOLE_GAMES_MS = 60_000;
+
 const GAMES = 50;
 
 type Played = {
@@ -78,21 +81,25 @@ describe("Easy with lasting markers and has conditions", () => {
     expect(played().finals.some((final) => final.public.markers.length > 0)).toBe(true);
   });
 
-  it("rebuilds states with markers, paused ones included, with the real public part, own private part and meta", () => {
-    const { marked, pausedLater } = played();
-    expect(marked.length).toBeGreaterThan(0);
-    expect(pausedLater.length).toBeGreaterThan(0);
-    for (const [i, state] of marked.entries()) {
-      for (const side of SIDES) {
-        const view = viewFor(state, side);
-        const rebuilt = reconstruct(view, guessHidden(markerRuleset, view, side, seededRandom(i + 1)));
-        expect(rebuilt.public).toEqual(state.public);
-        expect(rebuilt.public.markers).toEqual(state.public.markers);
-        expect(rebuilt.private[side]).toEqual(state.private[side]);
-        expect(rebuilt.meta).toEqual(state.meta);
+  it(
+    "rebuilds states with markers, paused ones included, with the real public part, own private part and meta",
+    () => {
+      const { marked, pausedLater } = played();
+      expect(marked.length).toBeGreaterThan(0);
+      expect(pausedLater.length).toBeGreaterThan(0);
+      for (const [i, state] of marked.entries()) {
+        for (const side of SIDES) {
+          const view = viewFor(state, side);
+          const rebuilt = reconstruct(view, guessHidden(markerRuleset, view, side, seededRandom(i + 1)));
+          expect(rebuilt.public).toEqual(state.public);
+          expect(rebuilt.public.markers).toEqual(state.public.markers);
+          expect(rebuilt.private[side]).toEqual(state.private[side]);
+          expect(rebuilt.meta).toEqual(state.meta);
+        }
       }
-    }
-  });
+    },
+    WHOLE_GAMES_MS,
+  );
 
   it("with markers set, gives the same answer for the same view and the same random sequence", () => {
     const { pausedLater } = played();
