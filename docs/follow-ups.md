@@ -105,6 +105,9 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   `packages/app/src/game/map/sixRegionLayout.ts`, and the clamp that keeps the drawing over the screen
   (`clampView`, `packages/app/src/game/map/fitTransform.ts`) can push Whole map's plaque margin off an edge. Look again
   with #773's region labels. [30 Nov 2026, #772 orchestrator check]
+- A live watched game cannot step back: `createOnlineGame` (`packages/app/src/online/onlineGame.ts`) keeps only the
+  latest frame, so the watch screen shows "Move k of k" and no First, Back, Play or Last (#780). Keep the frames seen
+  so the replay controls can drive a live game. [1 Dec 2026, #780]
 
 ## Tests and tooling
 

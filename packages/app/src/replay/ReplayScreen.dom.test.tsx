@@ -191,6 +191,14 @@ describe("both hands on the Hands button (#780)", () => {
     expect(screen.textContent).toContain(`RULES-OF-${first}`);
   });
 
+  it("opens a card of a hand with its name only when the game gives no rules text (#417)", async () => {
+    await show();
+    await tap(opener());
+    await tap(hands().querySelector<HTMLButtonElement>(".pile-card")!);
+    expect(screen.textContent).not.toContain("RULES-OF-");
+    expect(screen.querySelector(".hand-card-rules")).toBeNull();
+  });
+
   it("closes with Close and puts the keyboard back on the Hands button", async () => {
     await show();
     await tap(opener());
