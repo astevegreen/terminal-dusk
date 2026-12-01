@@ -2,8 +2,9 @@
 // search calls (ranked.ts) and My games (myGames.ts). The player picks a preset and a side, searches, and the
 // screen shows "Searching" until the server's job pairs them. The ticket lives on the server, so the app may be
 // closed: `start` finds a search left open and shows it again. `poll` (the screen calls it now and then while
-// searching) notices that the ticket is gone, and then which game is new. The token is fetched for each call and
-// never kept in the snapshot.
+// searching) notices that the ticket is gone, and then which ranked game is new: an invite game that starts during
+// the search is not ranked, so it is never taken for the paired one. The token is fetched for each call and never
+// kept in the snapshot.
 import type { Side } from "@terminal-dusk/engine";
 import type { Platform } from "@terminal-dusk/host";
 import { refuse } from "./lobbyHttp.ts";
@@ -57,8 +58,10 @@ export function createRankedSession(options: RankedOptions): RankedSession {
   const listeners = new Set<() => void>();
   let started = false;
   let ticketId: string | null = null;
-  // The ids of the games the player had when the search began: the new one is the game that is not among them.
+  // The ids of the games the player had when the search began: the paired one is the ranked game not among them.
   let known = new Set<string>();
+  const paired = (games: readonly MyGame[]): MyGame | undefined =>
+    games.find((g) => g.ranked === true && !known.has(g.matchId));
   let snapshot: RankedSnapshot = {
     preset: DEFAULT_PRESET,
     side: null,
@@ -161,7 +164,7 @@ export function createRankedSession(options: RankedOptions): RankedSession {
       }
       // It was paired just before the cancel: the new game is shown instead. Busy stays on until that is known.
       const games = await withToken((token) => myGames(endpoint, token, playerId));
-      const fresh = games.ok ? games.value.find((g) => !known.has(g.matchId)) : undefined;
+      const fresh = games.ok ? paired(games.value) : undefined;
       publish(fresh === undefined ? { busy: false, phase: "form" } : { busy: false, phase: "started", started: fresh });
     },
 
@@ -173,7 +176,7 @@ export function createRankedSession(options: RankedOptions): RankedSession {
       if (!open.ok || open.value.some((s) => s.id === id) || ticketId !== id) return;
       const games = await withToken((token) => myGames(endpoint, token, playerId));
       if (!games.ok || ticketId !== id) return;
-      const fresh = games.value.find((g) => !known.has(g.matchId));
+      const fresh = paired(games.value);
       ticketId = null;
       publish(fresh === undefined ? { phase: "form" } : { phase: "started", started: fresh });
     },

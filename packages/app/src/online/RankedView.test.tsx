@@ -114,7 +114,7 @@ describe("the ranked screen: a started game", () => {
   const STARTED: RankedSnapshot = {
     ...FORM,
     phase: "started",
-    started: { matchId: "m-9", mySide: "sae", status: { kind: "active" }, updatedAt: 1 },
+    started: { matchId: "m-9", mySide: "sae", status: { kind: "active" }, updatedAt: 1, ranked: true },
   };
 
   it("shows the game, the placeholder notification text and a way to open it", () => {
