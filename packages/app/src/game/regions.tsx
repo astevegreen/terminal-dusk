@@ -194,16 +194,3 @@ export function Contingency({ pub }: Readonly<{ pub: PublicState }>) {
     </Region>
   );
 }
-
-/** The log arrives oldest first and is shown newest first. Its list can take the keyboard; the log drawer scrolls it. */
-export function Log({ log }: Readonly<{ log: readonly string[] }>) {
-  return (
-    <Region id="log" title="Log" className="game-log" role="log">
-      <ol aria-label="Log entries" tabIndex={0}>
-        {[...log].reverse().map((line, i) => (
-          <li key={log.length - i}>{line}</li>
-        ))}
-      </ol>
-    </Region>
-  );
-}

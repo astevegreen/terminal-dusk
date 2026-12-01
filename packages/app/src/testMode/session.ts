@@ -4,7 +4,8 @@ import type { AnswerValue, EraId, GameEvent, Viewer } from "@terminal-dusk/engin
 import { eraText, mapNames } from "../displayText.ts";
 import type { GameNames, MapNames } from "../displayText.ts";
 import type { Frame } from "@terminal-dusk/host";
-import { logLine } from "../eventPresentation.ts";
+import { logEntry } from "../eventPresentation.ts";
+import type { LogLine } from "../eventPresentation.ts";
 import { toRecording } from "../replay/recording.ts";
 import type { ReplayRecording } from "../replay/recording.ts";
 import { createLocalMatch } from "../transport/localMatch.ts";
@@ -16,8 +17,8 @@ export type Snapshot = {
   seed: string;
   /** The viewer's latest frame, or null when the match could not be made. */
   frame: Frame | null;
-  /** The game's events as log lines for this viewer, oldest first. */
-  log: string[];
+  /** The game's events as log lines for this viewer, oldest first, naming their cards (#775). */
+  log: LogLine[];
   /** The era of the latest eraStarted event in this viewer's log, or null if none yet. */
   era: EraId | null;
   /** The error code of the last refused answer or failed start, or null. */
@@ -42,14 +43,14 @@ export type TestSession = {
 const FIXTURE_NAMES: Omit<GameNames, keyof MapNames> = { card: cardName, era: eraText };
 const lineFor =
   (frame: Frame) =>
-  (event: GameEvent): string =>
-    logLine(event, { ...FIXTURE_NAMES, ...mapNames(frame.view.public) });
+  (event: GameEvent): LogLine =>
+    logEntry(event, { ...FIXTURE_NAMES, ...mapNames(frame.view.public) });
 
 export function createTestSession(clock: () => number, startSeed: string = DEFAULT_SEED): TestSession {
   const listeners = new Set<() => void>();
   let match: LocalMatch | null = null;
   let stop = (): void => {};
-  let logs: Record<Viewer, string[]> = { lio: [], sae: [], spectator: [] };
+  let logs: Record<Viewer, LogLine[]> = { lio: [], sae: [], spectator: [] };
   let lastSeq: Record<Viewer, number> = { lio: -1, sae: -1, spectator: -1 };
   let eras: Record<Viewer, EraId | null> = { lio: null, sae: null, spectator: null };
   let snapshot: Snapshot = {

@@ -6,7 +6,8 @@
 import { memo } from "react";
 import type { ReactNode } from "react";
 import { usePanels } from "./panels.tsx";
-import { Log } from "./regions.tsx";
+import type { LogLine } from "../eventPresentation.ts";
+import { Log } from "./gameLog.tsx";
 import "./logDrawer.css";
 
 /** A panel's head: its title, the era and a note if it has them, Close, and anything after Close (the log's Pin). */
@@ -38,7 +39,7 @@ function PanelHead({
 
 type DrawersProps = {
   /** Log lines, oldest first. */
-  log: readonly string[];
+  log: readonly LogLine[];
   /** What the Details panel holds. */
   details: ReactNode;
   /** The era's line in the Details panel's head, after its title (#674). */

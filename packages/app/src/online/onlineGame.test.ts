@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { eraText, mapNames } from "../displayText.ts";
-import { logLine } from "../eventPresentation.ts";
+import { lineText, logEntry } from "../eventPresentation.ts";
 import { cardName } from "../testMode/fixture.ts";
 import { nextMove, POLL_MS, settle, watch } from "../transport/test/remoteGame.ts";
 import type { Frame } from "@terminal-dusk/host";
@@ -59,7 +59,7 @@ describe("createOnlineGame: frames, log and turn", () => {
     }
     // Each frame's lines name its map's regions and countries (L7, #487).
     const expected = watched.frames.flatMap((f) =>
-      f.events.map((e) => logLine(e, { card: cardName, era: eraText, ...mapNames(f.view.public) })),
+      f.events.map((e) => logEntry(e, { card: cardName, era: eraText, ...mapNames(f.view.public) })),
     );
     expect(expected.length).toBeGreaterThan(0);
     expect(r.game.getSnapshot().log).toEqual(expected);
@@ -75,7 +75,7 @@ describe("createOnlineGame: frames, log and turn", () => {
       r.game
         .getSnapshot()
         .log.slice(0, start)
-        .some((l) => l.startsWith("Played for")),
+        .some((l) => lineText(l).startsWith("Played for")),
     ).toBe(false);
     // Cover each step's moving side. In this small test game a move shows no line of its own, so every covered
     // step reads as the default answer, and a new era's line inside a covered step stays plain.
@@ -85,7 +85,7 @@ describe("createOnlineGame: frames, log and turn", () => {
       const before = r.game.getSnapshot().log.length;
       r.fake.markNextStandIn(mover);
       await play(r);
-      const added = r.game.getSnapshot().log.slice(before);
+      const added = r.game.getSnapshot().log.slice(before).map(lineText);
       const marked = added.filter((l) => l.startsWith("Played for "));
       expect(marked.length).toBeGreaterThan(0);
       for (const line of marked)

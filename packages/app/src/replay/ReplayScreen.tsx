@@ -8,7 +8,7 @@ import type { CardId, EraId, Side } from "@terminal-dusk/engine";
 import type { Frame, ReplayFrame } from "@terminal-dusk/host";
 import { useState } from "react";
 import { eraText, gameOverText, mapNames } from "../displayText.ts";
-import { logLine } from "../eventPresentation.ts";
+import { logEntry } from "../eventPresentation.ts";
 import type { CardAffiliation, CardQuestion } from "../decisionPrompts.tsx";
 import type { CardRules } from "../displayText.ts";
 import { GameScreen } from "../game/GameScreen.tsx";
@@ -113,7 +113,9 @@ export function ReplayView({
   const atLast = index === frames.length - 1;
   const log = frames
     .slice(0, index + 1)
-    .flatMap((f) => f.events.map((event) => logLine(event, { card: label, era: eraText, ...mapNames(f.view.public) })));
+    .flatMap((f) =>
+      f.events.map((event) => logEntry(event, { card: label, era: eraText, ...mapNames(f.view.public) })),
+    );
   // The seed check is in the menu and, with the game's result, in the Details panel. The AI's difficulty is in the
   // Details panel's head, as in the game (#508).
   const seed = `Seed checked: ${recording.seedHash}`;

@@ -1,5 +1,6 @@
 import { firstDeckCardName, firstDeckConfig, firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import { describe, expect, it } from "vitest";
+import { lineText } from "../eventPresentation.ts";
 import { createLocalMatch } from "../transport/localMatch.ts";
 import { createVsAiSession } from "./session.ts";
 import { playOut } from "./test/scriptedHuman.ts";
@@ -27,7 +28,7 @@ describe("a game against the AI with the real first deck", () => {
       expect(snapshot.aiRefusal).toBeNull();
       expect(snapshot.frame?.view.public.status.kind).toBe("over");
       // The log names real Era 1 cards by their names, not the developer fixture's "t1" to "t16" or raw ids.
-      const log = snapshot.log.join("\n");
+      const log = snapshot.log.map(lineText).join("\n");
       const era1Names = firstDeckConfig().setup.deck.map(firstDeckCardName);
       expect(era1Names.some((name) => log.includes(name))).toBe(true);
       expect(log).not.toMatch(/Test card|e1-/);

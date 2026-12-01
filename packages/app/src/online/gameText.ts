@@ -3,6 +3,7 @@
 // decides what a missed deadline does.
 import type { GameEvent, Side, Viewer } from "@terminal-dusk/engine";
 import type { StandInRun } from "@terminal-dusk/host";
+import type { LogLine } from "../eventPresentation.ts";
 import type { OnlineDeadline } from "./matchClock.ts";
 import type { OnlineGameSnapshot } from "./onlineGame.ts";
 import { SIDE_NAME } from "./lobbyText.ts";
@@ -48,6 +49,12 @@ export function standInLine(side: Side, line: string): string {
   return `Played for ${SIDE_NAME[side]} (deadline passed): ${line}`;
 }
 
+/** standInLine for a log line of any form: an entry keeps its card names as cards, after the mark (#775). */
+export function standInEntry(side: Side, line: LogLine): LogLine {
+  if (typeof line === "string") return standInLine(side, line);
+  return { text: standInLine(side, line.text), parts: [standInLine(side, ""), ...line.parts] };
+}
+
 /** The event kinds that are a side's own move, so a stand-in step marks them when they are the covered side's. */
 const MOVE_KINDS: ReadonlySet<GameEvent["kind"]> = new Set<GameEvent["kind"]>([
   "pointsSpent",
@@ -68,16 +75,16 @@ const isMoveOf = (event: GameEvent, side: Side): boolean =>
 
 /**
  * The log lines for `events`, where `runs` says which of them the host played for a late side (#605). Inside a run
- * only that side's own moves are marked with standInLine; draws, scoring and the other side's events read as usual
+ * only that side's own moves are marked with standInEntry; draws, scoring and the other side's events read as usual
  * (#616). A run with none of its events marked, or with no events at all, adds one marked line after it, "the
  * default answer", naming no card, so no stand-in passes without a trace.
  */
 export function logLines(
   events: readonly GameEvent[],
   runs: readonly StandInRun[] | undefined,
-  lineOf: (event: GameEvent) => string,
-): string[] {
-  const lines: string[] = [];
+  lineOf: (event: GameEvent) => LogLine,
+): LogLine[] {
+  const lines: LogLine[] = [];
   const fallback = (run: StandInRun): void => {
     const marked = events.slice(run.start, run.start + run.count).some((e) => isMoveOf(e, run.side));
     if (!marked) lines.push(standInLine(run.side, "the default answer"));
@@ -89,7 +96,7 @@ export function logLines(
     empty(i);
     const run = runs?.find((r) => i >= r.start && i < r.start + r.count);
     const line = lineOf(event);
-    lines.push(run !== undefined && isMoveOf(event, run.side) ? standInLine(run.side, line) : line);
+    lines.push(run !== undefined && isMoveOf(event, run.side) ? standInEntry(run.side, line) : line);
     if (run !== undefined && i === run.start + run.count - 1) fallback(run);
   });
   empty(events.length);
