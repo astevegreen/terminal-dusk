@@ -12,6 +12,7 @@ export type PurchaseRefusal =
   | "alreadyOwned"
   | "tooManyGuesses"
   | "checkoutUnavailable"
+  | "tooManyRequests"
   | "network";
 
 /** The rejection of `restore` and `redeemCode`; it carries the code only, never server text or a token. */

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PADDLE_TIMEOUT_MS, paddleCheckout } from "./paddleCheckout.ts";
 import type { CheckoutFetch } from "./paddleCheckout.ts";
-import { created, fakePaddle, PADDLE, PAY_URL } from "./test/checkout.ts";
+import { created, fakePaddle, PADDLE, PAY_URL, price } from "./test/checkout.ts";
 
 const aborted = (signal: unknown): boolean => (signal as { aborted: boolean }).aborted;
 const never = () => new Promise<never>(() => {});
@@ -55,6 +55,24 @@ describe("paddleCheckout: how long it waits for Paddle", () => {
     const asked = paddleCheckout(PADDLE, paddle.fetch)("player-alice");
     await vi.advanceTimersByTimeAsync(PADDLE_TIMEOUT_MS);
     expect(await asked).toEqual({ ok: false, reason: "priceTimedOut" });
+    expect(paddle.calls).toEqual([]);
+  });
+
+  it("after a price time-out, makes no transaction even when the late price answer then confirms it (#801)", async () => {
+    vi.useFakeTimers();
+    let release: () => void = () => {};
+    const late = new Promise<void>((resolve) => (release = resolve));
+    // The price read ignores the cancel and answers only after the time-out, with the full game's price.
+    const paddle = fakePaddle(undefined, async () => {
+      await late;
+      return price();
+    });
+    const asked = paddleCheckout(PADDLE, paddle.fetch)("player-alice");
+    await vi.advanceTimersByTimeAsync(PADDLE_TIMEOUT_MS);
+    expect(await asked).toEqual({ ok: false, reason: "priceTimedOut" });
+    release();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(paddle.priceCalls).toHaveLength(1);
     expect(paddle.calls).toEqual([]);
   });
 
