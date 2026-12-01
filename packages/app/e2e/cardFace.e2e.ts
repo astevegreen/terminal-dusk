@@ -201,6 +201,20 @@ test('for a realignment, the tab sits above "Stop realigning" over the hand and 
   await expect(playedTab(page)).toBeVisible();
 });
 
+test("in a game with no map, the card in play still opens whole and folds to a full-height tab", async ({ page }) => {
+  await openCardsPage(page);
+  await show(page, { noMap: true, inPlay: [await longestCard(page)], ask: "menu" });
+  await expect(page.locator(".game.game-no-map")).toHaveCount(1);
+  const card = playedCard(page);
+  await expect(card.locator(".hand-card-rules")).toBeVisible();
+  expect(await card.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+  await expectTapTargets(card);
+  await card.getByRole("button", { name: "Intervene", exact: true }).click();
+  await expect(playedTab(page)).toBeVisible();
+  await expectTapTargets(playedTab(page));
+  expect((await playedTab(page).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+});
+
 /** Every button in `where` is at least 44 px each way. */
 async function expectTapTargets(where: Locator): Promise<void> {
   for (const button of await where.getByRole("button").all()) {

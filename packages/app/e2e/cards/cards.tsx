@@ -22,6 +22,8 @@ export type CardsChange = {
   removed?: CardId[];
   ask?: CardsAsk;
   era?: EraId;
+  /** True: a game with no map (its map box shows only its one line); false: the six-region map again. */
+  noMap?: boolean;
 };
 
 export type CardsPage = {
@@ -54,20 +56,29 @@ const DECISIONS: Record<NonNullable<CardsAsk>, Decision> = {
 const mineWith = (frame: Frame, hand: CardId[] | undefined): Frame["view"]["mine"] =>
   hand === undefined || frame.view.mine === null ? frame.view.mine : { ...frame.view.mine, hand };
 
+/** The public view as it was, with no map for a game without one, or with the six-region map again. */
+function withMap(pub: Frame["view"]["public"], noMap: boolean | undefined): Frame["view"]["public"] {
+  if (noMap === undefined) return pub;
+  if (!noMap) return { ...pub, ...(start.view.public.map && { map: start.view.public.map }) };
+  const mapless = { ...pub };
+  delete mapless.map;
+  return mapless;
+}
+
 const page: CardsPage = {
   cards: firstDeckRuleset.cards.map(({ id, era }) => ({ id, era })),
   longest: firstDeckRuleset.cards
     .map(({ id }) => ({ id, length: firstDeckCardRules(id)?.length ?? 0 }))
     .reduce((a, b) => (b.length > a.length ? b : a)).id,
   answers: view.answers,
-  show: ({ ask, era, hand, inPlay, discard, removed }) => {
+  show: ({ ask, era, hand, inPlay, discard, removed, noMap }) => {
     const snapshot = view.snapshot();
     const frame: Frame = snapshot.frame ?? start;
     let decision = frame.decision;
     if (ask !== undefined) decision = ask === null ? null : DECISIONS[ask];
     const was = frame.view.public;
     const pub = {
-      ...was,
+      ...withMap(was, noMap),
       inPlay: inPlay ?? was.inPlay,
       discard: discard ?? was.discard,
       removed: removed ?? was.removed,

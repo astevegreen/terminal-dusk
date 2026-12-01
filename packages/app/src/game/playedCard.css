@@ -48,6 +48,10 @@
   font: inherit;
   cursor: pointer;
 }
+/* The name gives way to a long card's, never Cancel. */
+.game .game-played-tab > .played-tab-cancel {
+  flex: none;
+}
 .game .game-played-tab > .played-tab-name {
   overflow: hidden;
   min-width: 0;
@@ -67,9 +71,16 @@
   outline: 3px solid var(--game-fg);
   outline-offset: -3px;
 }
-/* No map: the bottom edge spans the empty rows above the strip (gameScreen.css), so the tab rises from the strip. */
+/* No map: the bottom edge spans the empty rows above the strip (gameScreen.css), so the tab rises from the strip; the
+   card and its tab keep their own heights, not the strip's that the bottom edge gives its other parts. */
 .game.game-no-map .game-played-tab {
   bottom: calc(var(--game-strip-h) + var(--played-tab-lift));
+}
+.game.game-no-map > .game-bottom > .game-played {
+  height: auto;
+}
+.game.game-no-map > .game-bottom > .game-played-tab {
+  height: var(--played-tab-h);
 }
 /* A card lifted from the hand while the tab shows opens above the tab, not over it. */
 .game:has(.game-played-tab) .game-bottom .game-lifted {
