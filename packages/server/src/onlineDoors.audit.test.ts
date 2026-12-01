@@ -15,6 +15,7 @@ import { post } from "./test/handler.ts";
 import { body, inviteHandlerWorld } from "./test/inviteHandler.ts";
 import { INVITE_NOW, inviteWorld, JOINER } from "./test/invites.ts";
 import { findMatchMakers, isRankedMarker, type Sources } from "./test/matchMakers.ts";
+import { trySeekHandler } from "./test/seekDoor.ts";
 
 /** What trying a door gave: the refusal (null when let through) and whether a game was opened or made. */
 type Tried = { refusal: { code: string; message?: string | undefined } | null; stored: boolean };
@@ -71,19 +72,14 @@ const DOORS: Door[] = [
     name: "createSeek (a ranked search)",
     kind: "ranked",
     covers: [
-      // #682: the seek function calls createSeek for every search, so the same door guards it.
-      "src/functionDeps.ts: ranked or matchmaking code (SeekHandlerDeps, seekFunctionDeps, seekHandler, seeks)",
-      "src/seekEdge.ts: ranked or matchmaking code (SeekHandlerDeps, seekFetchHandler, seekHandler)",
-      "src/seekHandler.ts: ranked or matchmaking code (RankedPreset, SeekDeps, SeekErrorCode, SeekHandlerDeps, SeekHandlerErrorCode, SeekStore, matchmake, ranked, rankedPresets, seek, seekStore, seeks)",
-      "supabase/functions/seek/index.ts: ranked or matchmaking code (seekEdge, seekFetchHandler, seekFunctionDeps)",
       "sql: function pair_seeks writes new match rows",
       "src/matchmake.ts: calls hostCreate",
       "src/matchmake.ts: names hostCreate",
       "src/matchmake.ts: ranked or matchmaking code (MATCHMAKE_STATUSES, MatchmakeDeps, MatchmakeResult, RANKED_LIMIT, RankedPreset, SeekDeps, SeekError, SeekErrorCode, SeekOutcome, SeekStore, SeekTicket, isRankedPreset, joinRankedRefusal, matchmake, ranked, rankedPresets, seekStore, seeks)",
       "src/rankedPresets.ts: ranked or matchmaking code (RANKED_PRESETS, RankedPreset, isRankedPreset)",
-      "src/seekStore.ts: ranked or matchmaking code (RankedPreset, SeekStore, SeekTicket, rankedPresets, unfinishedRanked)",
+      "src/seekStore.ts: ranked or matchmaking code (RankedPreset, SeekStore, SeekTicket, rankedPresets, seek_pkey, unfinishedRanked)",
       "src/supabaseSeekStore.ts: calls pair_seeks",
-      "src/supabaseSeekStore.ts: ranked or matchmaking code (Seek, SeekRow, SeekStorageError, SeekStore, SeekTicket, isRankedPreset, rankedPresets, seek, seekStore)",
+      "src/supabaseSeekStore.ts: ranked or matchmaking code (SEEK_PAGE, Seek, SeekRow, SeekStorageError, SeekStore, SeekTicket, isRankedPreset, rankedPresets, seek, seekStore)",
       "src/sweepEdge.ts: ranked or matchmaking code (MATCHMAKE_STATUSES, MatchmakeDeps, MatchmakeEdgeDeps, MatchmakeResult, handleMatchmake, matchmake, matchmakeFetchHandler)",
       "supabase/functions/matchmake/index.ts: ranked or matchmaking code (matchmake, matchmakeFetchHandler, seeks)",
       "supabase/migrations/20261104000000_seek.sql: ranked or matchmaking code (matchmake, matchmake_job, ranked, seek, seek_player)",
@@ -98,6 +94,20 @@ const DOORS: Door[] = [
       const made = await createSeek(deps, { player: JOINER, platform, preset: "normal", now: INVITE_NOW });
       return { refusal: made.ok ? null : made.error, stored: (await seeks.open()).length > 0 };
     },
+  },
+  {
+    // #682, #800: the seek Edge Function's "create", tried through handleSeek itself, so the audit's free-player,
+    // wrong-platform and entitled-player checks run through it. Moved here from createSeek's covers: the seek
+    // function's files sit behind this door now, still each listed once.
+    name: 'the seek Edge Function\'s "create" (handleSeek)',
+    kind: "ranked",
+    covers: [
+      "src/functionDeps.ts: ranked or matchmaking code (SeekHandlerDeps, seekFunctionDeps, seekHandler, seeks)",
+      "src/seekEdge.ts: ranked or matchmaking code (SeekHandlerDeps, seekFetchHandler, seekHandler)",
+      "src/seekHandler.ts: ranked or matchmaking code (RankedPreset, SeekDeps, SeekErrorCode, SeekHandlerDeps, SeekHandlerErrorCode, SeekStore, matchmake, ranked, rankedPresets, seek, seekStore, seeks)",
+      "supabase/functions/seek/index.ts: ranked or matchmaking code (seekEdge, seekFetchHandler, seekFunctionDeps)",
+    ],
+    tryAs: trySeekHandler,
   },
 ];
 

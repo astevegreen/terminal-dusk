@@ -59,6 +59,8 @@ export class MemorySeekStore implements SeekStore {
     return later((): CreateSeekResult => {
       const tickets = [...this.#tickets.values()].filter((t) => t.player === ticket.player).length;
       if (tickets + this.#matches.unfinishedRanked(ticket.player) >= limit) return "limit";
+      // The table's primary key (id), its only unique key, refuses a second ticket with the same id, whoever owns it.
+      if (this.#tickets.has(ticket.id)) throw new Error("duplicate key value violates unique constraint seek_pkey");
       this.#tickets.set(ticket.id, copy(ticket));
       return "saved";
     });
