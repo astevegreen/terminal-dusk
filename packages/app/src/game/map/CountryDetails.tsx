@@ -3,39 +3,40 @@
 // the markers (drawnMap.css), so it rides pan and zoom with no code. It is a dialog that is not modal: focus moves
 // into it, and Escape, a tap outside it, or something else opening (openOne.ts, principle 5) closes it; ZoomableMap
 // then puts focus back on the country. Decision (architect) on #772.
-import { memo, useEffect, useRef } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import { announceOpen, onOtherOpen } from "../openOne.ts";
 import type { CountryFacts } from "./countryFacts.ts";
-import type { View } from "./fitTransform.ts";
+import { DETAILS_H_GUESS, DETAILS_W } from "./detailsPlace.ts";
+import type { DetailsPlace } from "./detailsPlace.ts";
 import type { Size } from "./layout.ts";
-import { onScreen } from "./markerForm.ts";
 
-/** The details box's width on screen, in CSS px. */
-export const DETAILS_W = 230;
-/** The gap between the box and the country's plaque, in CSS px. */
-const GAP = 8;
+/**
+ * The box's size as it would be with no height limit. While a limit holds the box to the area it scrolls, and its
+ * scrollHeight is the whole content, so the borders (offset less client) are added to that. Zero sizes (nothing is
+ * drawn, as in a test) fall back to the guess.
+ */
+export function naturalSize(el: HTMLElement): Size {
+  const borders = el.offsetHeight - el.clientHeight;
+  const h = Math.max(el.offsetHeight, el.scrollHeight + borders);
+  return { w: el.offsetWidth || DETAILS_W, h: h || DETAILS_H_GUESS };
+}
 
-/** Which way the box opens from its country: right of it unless that crosses the map area's right edge; down from
- *  its top half, up from its bottom half. */
-export type DetailsPlace = { side: "right" | "left"; grow: "down" | "up" };
-
-/** Where the box opens beside the country at `facts` in `view`, with plaques of `plaque`, on a map area of `screen`. */
-export function detailsPlace(
-  facts: Pick<CountryFacts, "x" | "y">,
-  view: View,
-  plaque: Size,
-  screen: Size,
-): DetailsPlace {
-  const at = onScreen(view, facts);
-  const side = at.x + plaque.w / 2 + GAP + DETAILS_W > screen.w && at.x - plaque.w / 2 - GAP - DETAILS_W >= 0;
-  return { side: side ? "left" : "right", grow: at.y > screen.h / 2 ? "up" : "down" };
+/** The shift and the height limit, as the stylesheet reads them (markers.css). */
+function boxStyle(at: DetailsPlace): CSSProperties | undefined {
+  if (at.dx === 0 && at.dy === 0 && at.maxH === undefined) return undefined;
+  return {
+    translate: `${at.dx}px ${at.dy}px`,
+    ...(at.maxH === undefined ? {} : { maxHeight: at.maxH, overflowY: "auto" as const }),
+  };
 }
 
 const CONTROL: Readonly<Record<string, string>> = { lio: "LIO controls it", sae: "SAE controls it" };
 
 type DetailsProps = {
   facts: CountryFacts;
-  place: DetailsPlace;
+  /** Where it opens, for a box of the given size: asked with a guess at first, then with the box as drawn (#839). */
+  place: (box: Size) => DetailsPlace;
   /** Closes the box; ZoomableMap then returns focus to the country. */
   /** Closes the box; `refocus` asks for focus back on its country, false when another thing that opened has it. */
   onClose: (how: { refocus: boolean }) => void;
@@ -45,6 +46,14 @@ function CountryDetailsInner({ facts, place, onClose }: Readonly<DetailsProps>) 
   const box = useRef<HTMLDialogElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
+  const [at, setAt] = useState<DetailsPlace>(() => place({ w: DETAILS_W, h: DETAILS_H_GUESS }));
+  // Before the first paint, the box is measured as drawn (its height follows the text sizes) and placed to fit.
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (el === null) return;
+    const next = place(naturalSize(el));
+    setAt((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
+  }, [place, facts.id]);
 
   useEffect(() => {
     box.current?.focus({ preventScroll: true });
@@ -70,12 +79,12 @@ function CountryDetailsInner({ facts, place, onClose }: Readonly<DetailsProps>) 
     <div
       className="dm-details"
       data-country={facts.id}
-      data-side={place.side}
-      data-grow={place.grow}
+      data-side={at.side}
+      data-grow={at.grow}
       style={{ left: facts.x, top: facts.y }}
     >
       {/* The anchor above is a point at the country; the box beside it is the dialog. */}
-      <dialog ref={box} open className="dm-details-box" aria-label={facts.name} tabIndex={-1}>
+      <dialog ref={box} open className="dm-details-box" aria-label={facts.name} tabIndex={-1} style={boxStyle(at)}>
         <h3 className="dm-details-name">{facts.name}</h3>
         <dl className="dm-details-facts">
           <dt>Region</dt>

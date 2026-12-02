@@ -16,11 +16,15 @@ export const RAILS = [
   { test: (f) => /^\.claude\/settings[^/]*\.json$/.test(f), what: ".claude/settings*.json" },
   { test: (f) => /^(\.github\/|docs\/)?CODEOWNERS$/.test(f), what: "CODEOWNERS" },
   { test: (f) => f.startsWith("tools/gemini/") || f === "tools/gemini-audit.mjs", what: "agy's audit" },
+  {
+    test: (f) => f === "tools/github-rest.mjs" || f === "tools/github-trust.mjs",
+    what: "the audit's GitHub trust files",
+  },
   { test: (f) => f === "GEMINI.md", what: "GEMINI.md, agy's instructions" },
   { test: (f) => f === "package.json", what: "the root package.json, whose scripts run the gate" },
 ];
 
-import { sameAccount } from "../github-trust.mjs";
+import { sameAccount, trustedComment } from "../github-trust.mjs";
 
 // The models that audit a rail, in order: Opus, then Gemini's fast models, newest first (agy.mjs, ORDERS.rail;
 // tools/gemini-audit.mjs asks for that order). It is the owner's 28 Oct 2026 order (Argon, Opus, then Flash) without
@@ -158,10 +162,12 @@ export function readVerdict(body) {
 // The verdict a second `pr <n>` may reuse instead of asking agy again: the newest one for this commit, in a comment
 // the audit's own account posted. `me` is the login gh is signed in as (the bot, or the owner while the bot is
 // suspended). A marker in anyone else's comment is ignored, or a pasted marker could merge a pull request agy never
-// saw. A retry is never reused: the audit runs again. comments: gh's { author: { login }, body }, oldest first.
+// saw. It must also pass trustedComment (the owner, a collaborator or the App), so a stranger who takes the login
+// of a deleted account is not read as the audit. A retry is never reused: the audit runs again.
+// comments: gh's { author: { login }, authorAssociation, body }, oldest first.
 export function reusableVerdict(comments, sha, me) {
   if (!me) return null;
-  const mine = (c) => sameAccount(c.author?.login, me);
+  const mine = (c) => sameAccount(c.author?.login, me) && trustedComment(c);
   const v = comments
     .filter(mine)
     .map((c) => readVerdict(c.body))

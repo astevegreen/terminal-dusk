@@ -6,6 +6,7 @@
 import { SIDES } from "@terminal-dusk/engine";
 import type { CardId, PublicState, Side } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
+import { Fragment } from "react";
 import type { CardAffiliation } from "../decisionPrompts.tsx";
 import { SIDE_NAME } from "../displayText.ts";
 import type { CardPoints, Label } from "../displayText.ts";
@@ -78,12 +79,24 @@ const pointsWord = (points: number): string => `${points} point${points === 1 ? 
 export const chipName = ({ name, points, side }: StripChip): string =>
   [name, ...(points === undefined ? [] : [pointsWord(points)]), `${sideWord(side)} card`].join(", ");
 
-/** What a chip shows: its points and its name, cut short with "…" by the strip's style when it must be. */
+/**
+ * What a chip shows: its points and its name, cut short with "…" by the strip's style when it must be. Each word of
+ * the name is a unit of its own, so a line breaks only between words; a word wider than the chip ends with "…"
+ * instead of breaking in the middle (#778; handStrip.css).
+ */
 export function ChipFace({ chip }: Readonly<{ chip: StripChip }>) {
+  const words = chip.name.split(" ");
   return (
     <>
       {chip.points !== undefined && <span className="strip-chip-points">{chip.points}</span>}
-      <span className="strip-chip-name">{chip.name}</span>
+      <span className="strip-chip-name">
+        {words.map((word, i) => (
+          <Fragment key={`${word}@${i}`}>
+            {i > 0 && " "}
+            <span className="strip-chip-word">{word}</span>
+          </Fragment>
+        ))}
+      </span>
     </>
   );
 }

@@ -1,12 +1,12 @@
 // The decision card (#776), at 844x390 and 1280x800 on the card test page (cards/cards.tsx): every yes/no card of the
 // first deck opens its card wholly between the status strip and the hand strip with no scrolling, both answers at least
-// 44 px and each name including its line; the cards on the fallback list show a bare Yes and No; the card that asks
+// 44 px and each name including its line; a card that asks both sides shows its own labels (#821), not a bare Yes and No; the card that asks
 // opens whole when tapped; Pass, Stop realigning and a discard of two from the rival's hand answer from the card.
 import { firstDeckCardRules, firstDeckQuestionCards } from "@terminal-dusk/host/first-deck";
 import { expect, test } from "@playwright/test";
 import type { Page, TestInfo } from "@playwright/test";
 import type { CardsChange, CardsPage } from "./cards/cards.tsx";
-import { splitYesNo } from "../src/yesNoLines.ts";
+import { answerLines } from "../src/answerLines.ts";
 
 async function openCardsPage(page: Page): Promise<void> {
   await page.goto("/e2e/cards/index.html");
@@ -54,7 +54,10 @@ test("every yes/no card's decision card lies wholly between the strips, with no 
   page,
 }) => {
   await openCardsPage(page);
-  const cards = firstDeckQuestionCards.map((id) => ({ id, split: splitYesNo(firstDeckCardRules(id)) !== undefined }));
+  const cards = firstDeckQuestionCards.map((id) => ({
+    id,
+    split: answerLines(id, "lio", firstDeckCardRules(id)) !== undefined,
+  }));
   const measured: Measured[] = await page.evaluate((list) => {
     const cardsPage = (window as unknown as { cardsPage: CardsPage }).cardsPage;
     return list.map(({ id, split }) => {
@@ -111,12 +114,15 @@ test("Chip Chokepoint shows Yes filled and No outlined, with its own line under 
   expect(await answers(page)).toEqual([{ kind: "yesNo", yes: false }]);
 });
 
-test("a card with no split shows a bare Yes and No", async ({ page }) => {
+test("a card that asks both sides shows its own label under Yes and No, not a bare Yes and No (#821)", async ({
+  page,
+}, testInfo) => {
   await openCardsPage(page);
   await show(page, { ask: "yesNo", asking: "e3-neu-001", hand: [] });
-  await expect(decision(page).locator(".answer-line")).toHaveCount(0);
-  await expect(decision(page).getByRole("button", { name: "Yes", exact: true })).toBeVisible();
-  await expect(decision(page).getByRole("button", { name: "No", exact: true })).toBeVisible();
+  await expect(decision(page).locator(".answer-line")).toHaveCount(2);
+  await expect(decision(page).getByRole("button", { name: /^Yes.*Draw from the Contingency deck/ })).toBeVisible();
+  await expect(decision(page).getByRole("button", { name: /^No.*placing influence/ })).toBeVisible();
+  await shoot(page, testInfo, "labelled");
 });
 
 test("the card that asks opens whole when tapped and closes again", async ({ page }, testInfo) => {

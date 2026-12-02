@@ -6,20 +6,21 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { countryButtons, decisionButtons } from "./answer.ts";
 import { tapRegion } from "./mapTaps.ts";
-import { box, coveredOnMap, expectNoPageScroll, expectTapTargets, shoot } from "./measure.ts";
+import { box, coveredOnMap, expectFits, expectNoPageScroll, expectTapTargets, shoot } from "./measure.ts";
 import { menuBody, menuButton, menuClick, openMenu } from "./menu.ts";
 
 const PAGE = "/e2e/watching/index.html";
 
 /** The drawn map fills the screen and shows all 42 countries, none covered, with nothing to pick or answer. */
-async function expectTheWatchedMap(page: Page): Promise<void> {
+async function expectTheWatchedMap(page: Page, panelOver = false): Promise<void> {
   const map = page.getByTestId("map-area");
   await expect(map.locator(".dm-marker")).toHaveCount(42);
   const viewport = page.viewportSize()!;
   const mapBox = await box(map);
   expect(mapBox.width).toBeCloseTo(viewport.width, 0);
   expect(mapBox.height).toBeCloseTo(viewport.height, 0);
-  await expect.poll(() => coveredOnMap(page)).toEqual([]);
+  // A finished game's panel (#822) sits over the map on purpose: only markers under its own box are excused.
+  await expect.poll(() => coveredOnMap(page, panelOver ? "game-over-panel" : undefined)).toEqual([]);
   await expect(countryButtons(page)).toHaveCount(0);
   await expect(decisionButtons(page)).toHaveCount(0);
   await expectNoPageScroll(page);
@@ -53,8 +54,22 @@ test("watching a finished online game still draws its map", async ({ page }, tes
   await shoot(page, testInfo, "watch", "finished-menu");
   await menuButton(page).click();
   await expect(menuBody(page)).toBeHidden();
-  await expectTheWatchedMap(page);
+  await expectTheWatchedMap(page, true);
   await shoot(page, testInfo, "watch", "finished");
+});
+
+test("a finished watched game shows the game over panel with Home, which goes where Back goes (#822)", async ({
+  page,
+}, testInfo) => {
+  await page.goto(`${PAGE}?over`);
+  const panel = page.getByTestId("game-over-panel");
+  await expect(panel).toBeVisible();
+  await expect(panel.getByRole("button", { name: "New game" })).toHaveCount(0);
+  await expectFits(page, panel);
+  await expectNoPageScroll(page);
+  await shoot(page, testInfo, "watch", "game-over-panel");
+  await panel.getByRole("button", { name: "Home", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Terminal Dusk" })).toBeVisible();
 });
 
 test("watching a live game has the replay's step controls, fitting with no scroll, each at least 44 px (#780)", async ({

@@ -64,7 +64,7 @@
 }
 /* A third, tighter line, so a closed region's label stays about as small as an open one's. */
 .dm-label-closed {
-  font-size: calc(var(--map-chip-font-size) - 1px);
+  font-size: var(--map-label-closed-size);
   line-height: calc(var(--map-chip-line) - 3px);
   text-transform: uppercase;
 }

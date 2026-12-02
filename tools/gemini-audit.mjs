@@ -48,6 +48,7 @@ import {
   openPullRequests,
   pullRequest,
 } from "./github-rest.mjs";
+import { linkedSpec, specText } from "./gemini/spec-text.mjs";
 import { collaborators, fromFork, signedInLogin, trustedComment, trustedIssue } from "./github-trust.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
@@ -150,19 +151,8 @@ export const report = (label, answer) =>
   ].join("\n");
 const skipped = (err) => `Gemini audit skipped: ${err.message}`;
 
-// One issue's spec as the audits read it: its body, then its Decision comments (github-rest.mjs, `issue`), under a
-// heading saying which wins, so a change that follows a Decision is not reported as off-spec.
-function issueText(n, ghRun = gh) {
-  const i = issue((args) => ghRun(...args), n);
-  const text = `# #${i.number} ${i.title}\n\n${i.body}\n`;
-  if (!i.decisions.length) return text;
-  return [
-    text,
-    `## Decisions on #${i.number}: they override the issue body above where they differ\n`,
-    "The owner's and the architect's Decision comments, oldest first; where two differ, the later one holds.\n",
-    `${i.decisions.join("\n\n---\n\n")}\n`,
-  ].join("\n");
-}
+// One issue's spec as the audits read it (gemini/spec-text.mjs).
+const issueText = (n, ghRun = gh) => specText(issue((args) => ghRun(...args), n));
 
 // The open issue a collaborator opened under this title: anyone can open an issue of the same name.
 export function pinnedIssueOf(issues, title, team) {
@@ -210,7 +200,7 @@ function specs() {
 // The task spec, description and diff of pull request `pr`, as one material file.
 function prMaterial(pr, diff, ghRun) {
   const linked = /\b(?:closes|fixes|resolves)\s+#(\d+)/i.exec(pr.body ?? "")?.[1];
-  const spec = linked ? issueText(linked, ghRun) : 'No linked task spec (no "Closes #n" in the pull request).\n';
+  const spec = linked ? linkedSpec(linked, ghRun) : 'No linked task spec (no "Closes #n" in the pull request).\n';
   const cut = diff.length > MAX_DIFF ? `${diff.slice(0, MAX_DIFF)}\n${CUT_LINE}\n` : diff;
   return `# Task spec\n\n${spec}\n# Pull request #${pr.number}\n\n${pr.body ?? ""}\n\n# Diff\n\n\`\`\`diff\n${cut}\`\`\`\n`;
 }

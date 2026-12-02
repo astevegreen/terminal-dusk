@@ -62,6 +62,9 @@ export function WatchView({
       />
     );
   }
+  // Decision (architect, #822): a watcher's game over panel offers Home only, going where Back goes; no New game
+  // (they did not play) and no replay button (the replay screen takes over when there is a recording, #811).
+  const endPanels = { onHome: onBack };
   const showing = frame !== null && turn !== "loading";
   const backButton = (
     <button type="button" style={TAP} onClick={onBack}>
@@ -84,6 +87,7 @@ export function WatchView({
           affiliation={affiliation}
           onAnswer={undefined}
           refusal={null}
+          endPanels={endPanels}
           menu={
             <>
               {backButton}

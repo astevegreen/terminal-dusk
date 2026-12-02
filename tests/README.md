@@ -11,6 +11,7 @@ Each package's own unit tests live inside that package instead.
   - `harness.test.ts` proves each check catches what it should.
   - `influence.test.ts` plays random games on the content test map, so the map and influence check
     (`influenceChecks.ts`) runs on real states.
+  - `phase6Gate.test.ts` is the phase 6 gate's end-to-end check (#689): buy, play a ranked game, rating moves, refund, on the server's in-memory stores. It lives in `fuzz/` only because `tools/gates/suites.mjs` runs just `fuzz/` and `golden/`; it plays one game, not `FUZZ_GAMES`.
 - `golden/` - golden replays: saved games that must reproduce exactly. `pnpm golden:check` runs them;
   `pnpm golden:update` re-records them, and only for an intended rules change.
 

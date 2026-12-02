@@ -10,6 +10,7 @@ import { lineText } from "../eventPresentation.ts";
 import type { LogLine } from "../eventPresentation.ts";
 import { realTimers } from "../online/timers.ts";
 import type { Timers } from "../online/timers.ts";
+import { Chevron } from "./icons.tsx";
 import { usePanels } from "./panels.tsx";
 import "./thinBanner.css";
 
@@ -58,7 +59,7 @@ function NewestLineInner({ line, count, quiet, timers = realTimers, children }: 
     >
       <span className="game-ticker-face">
         <span className="game-ticker-mark" aria-hidden="true">
-          {"›"}
+          <Chevron direction="right" size={14} />
         </span>
         <span className="game-ticker-line">{line}</span>
       </span>

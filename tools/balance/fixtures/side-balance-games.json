@@ -1,0 +1,49 @@
+{
+  "matches": [
+    {
+      "match_id": "g1",
+      "lio_player": "a",
+      "sae_player": "b",
+      "ranked": true,
+      "status": { "kind": "over", "winner": "lio", "reason": "resigned" },
+      "seed": "must-never-show"
+    },
+    {
+      "match_id": "g2",
+      "lio_player": "b",
+      "sae_player": "c",
+      "ranked": true,
+      "status": { "kind": "over", "winner": "sae", "reason": "timeout" }
+    },
+    {
+      "match_id": "g3",
+      "lio_player": "c",
+      "sae_player": "a",
+      "ranked": true,
+      "status": { "kind": "over", "winner": null, "reason": "turnLimitReached" }
+    },
+    {
+      "match_id": "g4",
+      "lio_player": "a",
+      "sae_player": "c",
+      "ranked": true,
+      "status": { "kind": "over", "winner": "sae", "reason": "resigned" }
+    },
+    {
+      "match_id": "p1",
+      "lio_player": "a",
+      "sae_player": "b",
+      "ranked": false,
+      "status": { "kind": "over", "winner": "lio", "reason": "resigned" }
+    },
+    { "match_id": "g5", "lio_player": "a", "sae_player": "b", "ranked": true, "status": { "kind": "active" } }
+  ],
+  "ratingChanges": [
+    { "match_id": "g1", "player": "a", "rating_before": 1500, "rating_after": 1550 },
+    { "match_id": "g1", "player": "b", "rating_before": 1500, "rating_after": 1450 },
+    { "match_id": "g2", "player": "b", "rating_before": 1450, "rating_after": 1400 },
+    { "match_id": "g2", "player": "c", "rating_before": 1500, "rating_after": 1560 },
+    { "match_id": "g3", "player": "c", "rating_before": 1560, "rating_after": 1550 },
+    { "match_id": "g3", "player": "a", "rating_before": 1550, "rating_after": 1560 }
+  ]
+}
