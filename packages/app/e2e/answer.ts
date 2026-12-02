@@ -258,6 +258,8 @@ export async function answerTowardPlacing(page: Page): Promise<void> {
  * again after opening it from its tab, then each card in the strip, lifted in turn, with its buttons in order.
  */
 export async function answerOnce(page: Page): Promise<void> {
+  // The opening picks panel (#779) sits over the map and the hand once both picks are revealed: close it first.
+  if (await page.getByTestId("opening-panel").isVisible()) await page.keyboard.press("Escape");
   if (await tapUntilTaken(page, decisionButtons(page))) return;
   if (await answerOnPlayed(page)) return;
   if (await tapCountriesUntilTaken(page)) return;

@@ -1,0 +1,180 @@
+// @vitest-environment happy-dom
+// The opening-picks and game-over panels (#779), with the game screen mounted in a stand-in page. Sizes, 44 px taps,
+// fitting without a scroll and the keyboard in a real browser are in e2e/endPanels.e2e.ts.
+import type { CardId, GameEvent, GameStatus } from "@terminal-dusk/engine";
+import type { Frame } from "@terminal-dusk/host";
+import { act } from "react";
+import { describe, expect, it, vi } from "vitest";
+import { pointsOf } from "../displayText.ts";
+import { testScreen } from "../test/screen.ts";
+import { cardAffiliation, cardName, cardQuestion, fixtureRuleset } from "../testMode/fixture.ts";
+import type { EndPanelProps } from "./endPanels.tsx";
+import { GameScreen } from "./GameScreen.tsx";
+import { baseFrame, withMap } from "./test/mapFixture.ts";
+
+const { screen: page, render } = testScreen();
+const rules = (card: CardId): string => `Rules of ${card}.`;
+
+function frameWith(
+  seq: number,
+  pub: Partial<Frame["view"]["public"]> = {},
+  events: GameEvent[] = [],
+  decision: Frame["decision"] = null,
+): Frame {
+  const frame = withMap(baseFrame());
+  return { ...frame, seq, events, decision, view: { ...frame.view, public: { ...frame.view.public, ...pub } } };
+}
+const picks = (seq = 1): Frame => frameWith(seq, { inPlay: ["t9", "t3"], inPlayBy: ["sae", "lio"], playsMade: 0 });
+const over = (winner: "lio" | "sae" | null, reason = "turnLimitReached"): GameStatus => ({
+  kind: "over",
+  winner,
+  reason,
+});
+const scored = (region: string, lio: number, sae: number): GameEvent => ({
+  kind: "regionScored",
+  visibility: "public",
+  region,
+  lio,
+  sae,
+});
+
+async function show(frame: Frame, end: EndPanelProps | "none" = {}): Promise<void> {
+  await render(
+    <GameScreen
+      frame={frame}
+      log={[]}
+      era={null}
+      label={cardName}
+      question={cardQuestion}
+      affiliation={cardAffiliation}
+      points={pointsOf(fixtureRuleset)}
+      rules={rules}
+      endPanels={end === "none" ? undefined : end}
+    />,
+  );
+}
+const opening = (): HTMLElement | null => page.querySelector('[data-testid="opening-panel"]');
+const gameOver = (): HTMLElement | null => page.querySelector('[data-testid="game-over-panel"]');
+const press = async (root: Element | null, text: string): Promise<void> => {
+  const found = [...(root?.querySelectorAll("button") ?? [])].find((b) => b.textContent === text);
+  expect(found, `a button named "${text}"`).toBeDefined();
+  await act(async () => found!.click());
+};
+
+describe("the opening picks panel", () => {
+  it("shows nothing before the reveal, not even a pick's name", async () => {
+    await show(frameWith(1, { inPlay: [], inPlayBy: [], playsMade: 0 }));
+    expect(opening()).toBeNull();
+    expect(page.textContent).not.toContain("picked");
+  });
+
+  it("shows both cards in inPlay order and says whose resolves first", async () => {
+    await show(picks());
+    const panel = opening()!;
+    expect(panel.tagName).toBe("DIALOG");
+    expect(panel.hasAttribute("open")).toBe(true);
+    expect(panel.textContent).toContain("SAE's card resolves first.");
+    const items = [...panel.querySelectorAll("li button")].map((b) => b.textContent);
+    expect(items).toEqual(["SAE picked Test card 9", "LIO picked Test card 3"]);
+  });
+
+  it("opens a card whole when tapped, and goes back to the picks", async () => {
+    await show(picks());
+    await press(opening(), "LIO picked Test card 3");
+    expect(opening()!.querySelector(".hand-card-rules")?.textContent).toBe("Rules of t3.");
+    await press(opening(), "Back to the picks");
+    expect(opening()!.querySelectorAll("li")).toHaveLength(2);
+  });
+
+  it("closes with Continue, and with Escape, and opens again on the next turn", async () => {
+    await show(picks());
+    await press(opening(), "Continue");
+    expect(opening()).toBeNull();
+    await show(frameWith(2, { inPlay: ["t9", "t3"], inPlayBy: ["sae", "lio"], playsMade: 0, turn: 2 }));
+    expect(opening()).not.toBeNull();
+    await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })));
+    expect(opening()).toBeNull();
+  });
+
+  it("is off for a screen that passes no end panels (a replay)", async () => {
+    await show(picks(), "none");
+    expect(opening()).toBeNull();
+  });
+});
+
+describe("the game over panel", () => {
+  it.each([
+    ["LIO wins", over("lio")],
+    ["SAE wins", over("sae", "trackEnd")],
+    ["It is a draw", over(null, "turnLimitReached")],
+  ])("%s, with its reason and the final track", async (headline, status) => {
+    await show(frameWith(1, { status, score: -3 }));
+    const panel = gameOver()!;
+    expect(panel.querySelector(".end-headline")?.textContent).toBe(headline);
+    expect(panel.textContent).toContain("Why: ");
+    expect(panel.textContent).toContain("Final track: LIO +3");
+  });
+
+  it("shows the last era's scoring by region when this screen saw its events", async () => {
+    await show(frameWith(1, { status: { kind: "active" } }));
+    await show(frameWith(2, { status: over("lio") }, [scored("east", 3, 1), scored("west", 0, 2)]));
+    const rows = [...gameOver()!.querySelectorAll("tbody tr")].map((r) => r.textContent);
+    expect(rows).toEqual(["Eastern Reach31", "Western Shore02"]);
+    expect(gameOver()!.textContent).not.toContain("No era was scored");
+  });
+
+  it("keeps the scoring over a later frame with no scoring events", async () => {
+    await show(frameWith(1, { status: { kind: "active" } }));
+    await show(frameWith(2, { status: { kind: "active" } }, [scored("east", 3, 1)]));
+    await show(frameWith(3, { status: over("sae") }));
+    expect(gameOver()!.querySelectorAll("tbody tr")).toHaveLength(1);
+  });
+
+  it("says no era was scored for a game that ended before any scoring", async () => {
+    await show(frameWith(1, { status: { kind: "active" } }));
+    await show(frameWith(2, { status: over("lio", "resigned") }));
+    expect(gameOver()!.querySelector("table")).toBeNull();
+    expect(gameOver()!.textContent).toContain("No era was scored.");
+  });
+
+  it("says nothing about scoring when the screen joined the game after its first turn (a reload)", async () => {
+    await show(frameWith(5, { status: { kind: "active" }, turn: 3 }));
+    await show(frameWith(6, { status: over("lio") }));
+    expect(gameOver()!.textContent).not.toContain("No era was scored");
+    expect(gameOver()!.querySelector("table")).toBeNull();
+  });
+
+  it("shows the rest, and nothing about scoring, for a finished game opened from a frame alone", async () => {
+    await show(frameWith(9, { status: over("lio"), score: 2 }));
+    expect(gameOver()!.textContent).toContain("LIO wins");
+    expect(gameOver()!.querySelector("table")).toBeNull();
+    expect(gameOver()!.textContent).not.toContain("No era was scored");
+  });
+
+  it("has See the replay, New game and Home, each calling its own", async () => {
+    const calls = { replay: vi.fn(), newGame: vi.fn(), home: vi.fn() };
+    await show(frameWith(1, { status: over("lio") }), {
+      onReplay: calls.replay,
+      onNewGame: calls.newGame,
+      onHome: calls.home,
+    });
+    await press(gameOver(), "See the replay");
+    await press(gameOver(), "New game");
+    await press(gameOver(), "Home");
+    expect([calls.replay.mock.calls.length, calls.newGame.mock.calls.length, calls.home.mock.calls.length]).toEqual([
+      1, 1, 1,
+    ]);
+  });
+
+  it("draws only the buttons it was given, and the offer when given one", async () => {
+    await show(frameWith(1, { status: over("lio") }), { onNewGame: () => {}, offer: <p>The offer</p> });
+    const names = [...gameOver()!.querySelectorAll("button")].map((b) => b.textContent);
+    expect(names).toEqual(["New game"]);
+    expect(gameOver()!.textContent).toContain("The offer");
+  });
+
+  it("is not there while the game runs", async () => {
+    await show(frameWith(1, { status: { kind: "active" } }));
+    expect(gameOver()).toBeNull();
+  });
+});

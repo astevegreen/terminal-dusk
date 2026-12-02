@@ -24,6 +24,8 @@ export type PlaySetup = {
   /** A card's points for its chip in the hand strip; left out, the chips show names only. */
   points?: CardPoints | undefined;
   affiliation: CardAffiliation;
+  /** Home on the game over panel (#779): the home screen; left out, the panel has no Home button. */
+  onHome?: (() => void) | undefined;
 };
 
 /** The snapshot shown before the session is made: loading, with nothing else. */
@@ -89,6 +91,7 @@ export function Shown({
       affiliation={play.affiliation}
       ratingChange={ratingChange}
       onBack={onBack}
+      onHome={play.onHome}
     />
   );
 }

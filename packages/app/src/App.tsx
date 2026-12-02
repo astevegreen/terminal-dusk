@@ -141,6 +141,7 @@ export function App({
           tier={tier}
           notice={notice}
           onBack={() => setScreen("home")}
+          onHome={() => setScreen("home")}
         />
       );
     }

@@ -185,4 +185,14 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   temporary port range, so a runner may already hold one. Reserve them in the job (`.github/workflows/ci.yml`) or
   retry the start; a workflow change needs a day session. [30 Nov 2026, run 46473848866 on #794]
 
+- The opening-picks panel (#779) shows only when a frame has both opening cards in `inPlay`; when the rival's card
+  resolves first with no human decision no frame does, so it is skipped that turn. Fix: a public engine event
+  `openingRevealed` (cards in resolve order and who picked, pushed in `revealOpening`, `packages/engine/src/turn.ts`),
+  its log line and sound entry, re-recorded goldens, and `openingPicks` reading it from `frame.events`. See the
+  architect's decision on #779. [30 Nov 2026, #779]
+- The online game over panel has no See the replay button: a finished online match's omniscient replay archive
+  (`hostArchive.ts`, Decision 3) is not written or served by `packages/server` yet. Once it is, give
+  `OnlineGameScreen` and `WatchScreen` a `loadReplay(matchId)` (`useReplay` in `online/watch/WatchScreen.tsx`) and set
+  the panel's `onReplay` from it. See the architect's decision on #779. [30 Nov 2026, #779]
+
 ## Docs
