@@ -34,10 +34,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   decision banner, where card and country choices have not been since L6 (#486) and L7 (#487), and online games are
   on the map since #768: answer with `e2e/answer.ts`, re-check its 10-minute limit for a whole map game, and run it on
   the local stack (CI does not). [30 Nov 2026, #768]
-- Test the tutorial's never-stuck rule inside a whole match (`packages/app/src/tutorial/tutorialMatch.ts` `neverStuck`):
-  the placeholder lesson can't reach a step that refuses every legal answer. Once the real lesson exists, add a
-  lesson fixture whose coach step allows only an unaffordable country or a card used as a type it lacks.
-  [27 Nov 2026, agy on PR #661]
 - Events that arrive in one frame start their sounds at the same instant
   (`packages/app/src/audio/useEventSounds.tsx` `playEventSounds`): once sound files exist, listen to a busy move and
   stagger or merge them. [27 Nov 2026, #645]
@@ -61,8 +57,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   cannot give a deleted account a copy. It also clears a used gift code's `gift_code.redeemed_by` without making
   the code usable again: the table's check ties it to `redeemed_at`, so that check changes in a new migration (#710).
   [27 Nov 2026, #683, architect]
-- ProfileView has no entry point in the app and no Playwright smoke test: link it from a screen and add a smoke test
-  that opens it. [28 Nov 2026, reviewer on #728]
 - The approved home menu (`docs/design/screen-layout.md`, Home menu row) shows Continue game, Replays and Settings,
   but none of those screens exists, so the menu (`packages/app/src/home/HomeScreen.tsx`, #769) holds today's
   entries. Each is a new screen and needs its own task. [29 Nov 2026, reviewer on the Phase 3 issues]
