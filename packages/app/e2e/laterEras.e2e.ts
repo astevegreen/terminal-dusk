@@ -1,0 +1,51 @@
+// The screen states #785 lists for Era 2's and Era 3's themes, checked at both sizes in one seeded game against the AI
+// played to its end: no text overflows or is cut, every tap target is at least 44 px (e2e/states/stateChecks.ts), and
+// the game over panel shows in the theme of the era the game ends in. The same states are checked in Era 1's theme on
+// the way, so changing era is shown to move nothing: each fixed piece (the status strip, the banner, the hand strip,
+// the Map tools, the region header, the drawers' frames, the emblems) keeps its box in every theme. And each live era
+// change (the eraStarted event) switches the theme without moving a fixed piece or starting an animation. The route
+// is in e2e/states/laterEraRoute.ts.
+import { expect, test } from "@playwright/test";
+import { questionOf } from "./answer.ts";
+import { fixRandom, openOwnerGame } from "./start.ts";
+import { movedAcrossThemes } from "./states/compareBoxes.ts";
+import { eraSwitches, recordEraSwitches } from "./states/eraSwitch.ts";
+import { walkLaterEras } from "./states/laterEraRoute.ts";
+import { BASELINE_STATES, ERA_THEMES, LATER_ERA_STATES, LIVE_STATES } from "./states/laterEraStates.ts";
+import { finish, newRun } from "./states/stateChecks.ts";
+
+/** The seed whose game lasts all 10 turns and reaches every listed state (fixRandom; eraThemes.e2e.ts plays it too). */
+const SEED = 6;
+
+test("each Era 2 and Era 3 game screen keeps its text whole and its tap targets large, and changing era moves nothing", async ({
+  page,
+}, testInfo) => {
+  // A whole game: about 190 of LIO's decisions and a check at each of 32 states, in about a minute on a desktop PC;
+  // three times that for a slower CI machine.
+  test.setTimeout(240_000);
+  await fixRandom(page, SEED);
+  await recordEraSwitches(page);
+  await openOwnerGame(page, "Play against the AI", "Easy");
+  await page.getByRole("button", { name: "Play as LIO" }).click();
+  await expect(questionOf(page)).toBeVisible();
+  const run = newRun("later-eras");
+  await walkLaterEras(page, testInfo, run);
+
+  // Each live era start switched the theme once, in era order, moving no fixed piece and starting no animation.
+  const switches = await eraSwitches(page);
+  expect.soft(switches.map((s) => `${s.from} -> ${s.to}`)).toEqual(["terminal -> newsDesk", "newsDesk -> dashboard"]);
+  for (const s of switches)
+    expect.soft({ started: s.started, moved: s.moved }, `${s.from} -> ${s.to}`).toEqual({ started: [], moved: [] });
+  // The same state in each theme: the fixed pieces keep their boxes.
+  expect.soft(movedAcrossThemes(run, BASELINE_STATES, ERA_THEMES)).toEqual([]);
+  expect
+    .soft(
+      movedAcrossThemes(
+        run,
+        LATER_ERA_STATES.filter((s) => !BASELINE_STATES.includes(s)),
+        ERA_THEMES.slice(1),
+      ),
+    )
+    .toEqual([]);
+  await finish(testInfo, run, LIVE_STATES);
+});
