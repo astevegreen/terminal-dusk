@@ -33,6 +33,26 @@ describe("the game over panel (#779)", () => {
     expect(board?.props.endPanels?.onReplay).toBeUndefined();
   });
 
+  it("gives the board See the replay only when it is handed onReplay (#811, criterion 12)", async () => {
+    const r = onlineRig("alice", { clock: clockWith({ lio: null, sae: null }) });
+    await settle();
+    r.fake.commit({ player: "bob", resign: true });
+    await poll(r);
+    const onReplay = () => undefined;
+    const board = gameScreenIn(
+      OnlineGameView({
+        snapshot: r.game.getSnapshot(),
+        game: null,
+        label: cardName,
+        question: cardQuestion,
+        affiliation: cardAffiliation,
+        onBack: () => undefined,
+        onReplay,
+      }),
+    );
+    expect(board?.props.endPanels?.onReplay).toBe(onReplay);
+  });
+
   it("gives Home when the screen has a home, closing the session first", async () => {
     const r = onlineRig("alice", { clock: clockWith({ lio: null, sae: null }) });
     await settle();

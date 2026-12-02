@@ -16,8 +16,14 @@ import { themeOfPage } from "../../game/themes/eraTheme.ts";
 const TAP = { minHeight: 44, minWidth: 44 } as const;
 const BAR = { display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 } as const;
 
-/** The replay state of a finished game: not asked for yet, the recording, or "none" when there isn't one. */
-export type WatchReplay = ReplayRecording | "none" | null;
+/** The replay state of a finished game: not asked for yet, the recording, "expired" (5 days passed) or "none". */
+export type WatchReplay = ReplayRecording | "expired" | "none" | null;
+
+/** What a finished game's watch link says when it has no replay to open. */
+export const REPLAY_WORDS = {
+  none: "The replay is not available yet.",
+  expired: "Replays are kept for 5 days after the game ends. This one has expired.",
+} as const;
 
 export type WatchViewProps = {
   snapshot: OnlineGameSnapshot;
@@ -52,7 +58,7 @@ export function WatchView({
   onBack,
 }: Readonly<WatchViewProps>) {
   const { frame, turn } = snapshot;
-  if (turn === "over" && replay !== null && replay !== "none") {
+  if (turn === "over" && replay !== null && replay !== "none" && replay !== "expired") {
     return (
       <ReplayScreen
         recording={replay}
@@ -73,7 +79,7 @@ export function WatchView({
       Back
     </button>
   );
-  const missing = turn === "over" && replay === "none" && <p>The replay is not available yet.</p>;
+  const missing = turn === "over" && (replay === "none" || replay === "expired") && <p>{REPLAY_WORDS[replay]}</p>;
   // In a game, Back and the lines wait in the status strip's menu, so the map gets the whole screen (L5, #485; #770).
   // The strip's own status announces the changes.
   return (

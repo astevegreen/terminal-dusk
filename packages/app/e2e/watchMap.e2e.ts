@@ -58,6 +58,23 @@ test("watching a finished online game still draws its map", async ({ page }, tes
   await shoot(page, testInfo, "watch", "finished");
 });
 
+test("a finished watched game with a replay falls through to the replay screen (#811)", async ({ page }) => {
+  await page.goto(`${PAGE}?over&replay`);
+  await expect(page.getByRole("navigation", { name: "Replay controls" })).toBeVisible();
+  await expectNoPageScroll(page);
+  await expectTapTargets(page);
+});
+
+test("a finished watched game whose replay expired says so and keeps the final board (#811)", async ({ page }) => {
+  await page.goto(`${PAGE}?over&replay=expired`);
+  await openMenu(page);
+  await expect(
+    menuBody(page).getByText("Replays are kept for 5 days after the game ends. This one has expired."),
+  ).toBeInViewport({ ratio: 1 });
+  // The final board stays (the watch screen's own "Watching" line is still there, not a replay screen's).
+  await expect(menuBody(page).getByText("Watching", { exact: true })).toBeVisible();
+});
+
 test("a finished watched game shows the game over panel with Home, which goes where Back goes (#822)", async ({
   page,
 }, testInfo) => {

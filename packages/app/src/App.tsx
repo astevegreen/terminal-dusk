@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { Home } from "./home/HomeScreen.tsx";
 import type { Screen } from "./home/HomeScreen.tsx";
 import { OnlineScreen } from "./online/OnlineScreen.tsx";
+import { replayLoader } from "./online/replayHttp.ts";
 import { WatchScreen } from "./online/watch/WatchScreen.tsx";
 import { cardAffiliation as fixtureAffiliation, cardName, cardQuestion } from "./testMode/fixture.ts";
 import type { OnlineSetup } from "./online/OnlineScreen.tsx";
@@ -105,6 +106,11 @@ export function App({
         : null,
     [purchases, owns],
   );
+  // The watch link has no sign-in (#811, owner's decision 1): its replay is asked for with the anon key.
+  const watchReplay = useMemo(
+    () => (online ? replayLoader(online.auth, () => Promise.resolve(null)) : undefined),
+    [online],
+  );
   const page = (): ReactNode => {
     if (watching !== null && online) {
       const play = {
@@ -122,6 +128,7 @@ export function App({
           auth={online.auth}
           matchId={watching}
           play={play}
+          loadReplay={watchReplay}
           onBack={() => setWatching(null)}
         />
       );

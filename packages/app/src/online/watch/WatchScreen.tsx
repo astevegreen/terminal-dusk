@@ -2,48 +2,26 @@
 // WatchView, closed when the screen goes. When the game is over it asks for the replay once, if the build has a
 // way to load one. Drawing is tested on WatchView; this only connects.
 import { useEffect, useState, useSyncExternalStore } from "react";
-import type { ReplayRecording } from "../../replay/recording.ts";
 import type { AuthEndpoint } from "../../transport/emailAuth.ts";
 import { LOADING_SNAPSHOT, openGame } from "../OnlineGameScreen.tsx";
 import type { PlaySetup } from "../OnlineGameScreen.tsx";
+import type { LoadReplay } from "../replayHttp.ts";
+import { replayFor, useReplay } from "../useReplay.ts";
 import { createWatchGame } from "./watchGame.ts";
 import { WatchView } from "./WatchView.tsx";
-import type { WatchReplay } from "./WatchView.tsx";
 import type { OnlineGame } from "../onlineGame.ts";
 
 export type WatchScreenProps = {
   auth: AuthEndpoint;
   matchId: string;
   play: PlaySetup;
-  /** Loads a finished game's replay; null when there is none. Left out where replays are not served yet. */
-  loadReplay?: ((matchId: string) => Promise<ReplayRecording | null>) | undefined;
+  /** Loads a finished game's replay; null when there is none, "expired" after 5 days. Left out: no replay. */
+  loadReplay?: LoadReplay | undefined;
   onBack: () => void;
 };
 
-/** The replay for a finished game: the loaded recording, or "none" when there is no loader, nothing, or a failure. */
-export async function replayFor(
-  load: WatchScreenProps["loadReplay"],
-  matchId: string,
-): Promise<ReplayRecording | "none"> {
-  if (load === undefined) return "none";
-  return (await load(matchId).catch(() => null)) ?? "none";
-}
-
-/** What the screen is given for a finished game: asks `loadReplay` once; a failure or nothing is "none". */
-export function useReplay(over: boolean, matchId: string, load: WatchScreenProps["loadReplay"]): WatchReplay {
-  const [replay, setReplay] = useState<WatchReplay>(null);
-  useEffect(() => {
-    if (!over) return;
-    let current = true;
-    void replayFor(load, matchId).then((found) => {
-      if (current) setReplay(found);
-    });
-    return () => {
-      current = false;
-    };
-  }, [over, matchId, load]);
-  return replay;
-}
+// Moved to useReplay.ts (it would otherwise be imported back from here); re-exported for existing importers.
+export { replayFor, useReplay };
 
 function Shown({
   game,

@@ -3,7 +3,7 @@
 // the submit function answers like O4b and the seen function like O8e. Every request is recorded so tests can
 // check what was asked.
 import type { Ruleset, Seed, Side, Viewer } from "@terminal-dusk/engine";
-import { hostCreate, hostSubmit } from "@terminal-dusk/host";
+import { hostArchive, hostCreate, hostSubmit } from "@terminal-dusk/host";
 import type { HostResult, MatchConfig, Submission } from "@terminal-dusk/host";
 import type { FetchLike, FetchReply } from "../remoteHttp.ts";
 
@@ -51,6 +51,8 @@ export type FakeSupabase = {
    * never answered, or answered with this error status. null makes seen answer again.
    */
   failSeen(mode: "throw" | "never" | number | null): void;
+  /** Turns the replay function on (serving a finished match's recording), to "expired" (410), or off (404, the default). */
+  replayRoute(mode: "off" | "on" | "expired"): void;
   /** Holds every reply until the returned function is called. */
   hold(): () => void;
   /** Called with each request just before it is answered. */
@@ -72,6 +74,7 @@ export function createFakeSupabase(
   let seenFailure: "throw" | "never" | number | null = null;
   let gate: Promise<void> | null = null;
   let standInNext: Side | null = null;
+  let replayMode: "off" | "on" | "expired" = "off";
 
   const record = (h: HostResult): void => {
     for (const viewer of VIEWERS) {
@@ -191,8 +194,40 @@ export function createFakeSupabase(
     return noContent();
   };
 
+  /**
+   * The replay function (#811): off by default (404 like any unknown route); "on" serves a finished match's recording
+   * built with hostArchive, with the archive's other fields too, as a careless server would; "expired" answers 410.
+   */
+  const serveReplay = (request: FakeRequest): FetchReply => {
+    if (request.method !== "POST") return reply(405, { ok: false, error: { code: "methodNotAllowed", message: "" } });
+    const body = request.body as { matchId?: unknown };
+    if (body.matchId !== config.matchId)
+      return reply(404, { ok: false, error: { code: "matchNotFound", message: "" } });
+    if (current.record.status.kind === "active") {
+      return reply(409, { ok: false, error: { code: "gameNotOver", message: "still playing" } });
+    }
+    if (replayMode === "expired") {
+      return reply(410, { ok: false, error: { code: "replayExpired", message: "expired" } });
+    }
+    const archive = hostArchive(ruleset, current.record, current.secret);
+    if (!archive.ok) return reply(500, { ok: false, error: { code: "internalError", message: "" } });
+    const { matchId, seedHash, status, frames } = archive.value;
+    return reply(200, { recording: { matchId, seedHash, status, frames } });
+  };
+
+  const route = (request: FakeRequest): FetchReply => {
+    if (request.path === "/functions/v1/submit") return serveSubmit(request);
+    if (request.path === "/functions/v1/seen") return serveSeen(request);
+    if (request.path === "/functions/v1/replay" && replayMode !== "off") return serveReplay(request);
+    const table = /^\/rest\/v1\/([a-z_]+)$/.exec(request.path)?.[1];
+    return table === undefined ? reply(404, { message: "no route" }) : serveRest(request, table);
+  };
+
   const fake: FakeSupabase = {
     requests: [],
+    replayRoute(mode) {
+      replayMode = mode;
+    },
     onRequest: null,
     current: () => current,
     commit(submission) {
@@ -240,10 +275,7 @@ export function createFakeSupabase(
       fake.onRequest?.(request);
       if (url.slice(0, URL_BASE.length) !== URL_BASE) return reply(404, { message: "wrong host" });
       if (request.headers.apikey !== ANON_KEY) return reply(401, { message: "no apikey" });
-      if (request.path === "/functions/v1/submit") return serveSubmit(request);
-      if (request.path === "/functions/v1/seen") return serveSeen(request);
-      const table = /^\/rest\/v1\/([a-z_]+)$/.exec(request.path)?.[1];
-      return table === undefined ? reply(404, { message: "no route" }) : serveRest(request, table);
+      return route(request);
     },
   };
   return fake;
