@@ -52,10 +52,11 @@
 .game:has(> .game-scoring):has(> .game-drawer[data-pinned="true"]:not([hidden])) .dm[data-mode="map"] > .dm-view {
   margin-right: calc(var(--game-scoring-w) + var(--game-drawer-pinned-w));
 }
-/* The region header (#773) centres over what is left of the map, beside the card. */
+/* The region header (#773) steps aside while the card shows: the card names the region it scores, the header's arrows
+   would step the map away from it, and at 1280 its one width (#785) has no room beside the Map tools and the card.
+   Removed, not hidden, so the map's controller measures no header and fits each region from the top of the map. */
 .game:has(> .game-scoring) .dm[data-mode="map"] > .dm-header {
-  margin-right: var(--game-scoring-w);
-  max-width: calc(100% - var(--game-tools-block) - var(--game-scoring-w) - 8px);
+  display: none;
 }
 .game .game-scoring h2,
 .game .game-scoring-total h2 {
