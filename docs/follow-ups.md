@@ -77,6 +77,10 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   `packages/app/src/game/map/sixRegionLayout.ts`, and the clamp that keeps the drawing over the screen
   (`clampView`, `packages/app/src/game/map/fitTransform.ts`) can push Whole map's plaque margin off an edge. Look again
   with #773's region labels. [30 Nov 2026, #772 orchestrator check]
+- A refused answer shows the engine's code to the player, "Refused: illegalAnswer"
+  (`packages/app/src/game/thinBanner.tsx:102`, and Test mode's bar at `packages/app/src/testMode/TestModeScreen.tsx:75`):
+  give each refusal code a plain sentence in the banner, such as "That costs 2 points; you have 1". [2 Dec 2026, #785
+  refused-action screenshot]
 
 ## Tests and tooling
 

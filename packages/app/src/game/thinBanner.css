@@ -49,7 +49,7 @@
   justify-content: center;
   min-width: 44px;
   max-width: 100%;
-  height: 44px;
+  min-height: 44px;
   margin: calc(var(--game-prompt-h) - 44px) 0 0;
   padding: 0;
   border: 0;
@@ -66,18 +66,18 @@
   gap: 6px;
   min-width: 0;
   max-width: 100%;
-  height: var(--game-prompt-h);
+  min-height: var(--game-prompt-h);
   padding: 0 8px;
   background: var(--game-bar-bg);
   font-weight: normal;
-  white-space: nowrap;
 }
-/* The theme's tint over the bar's own colour, so the line reads over any part of the map. */
+/* The theme's tint over the bar's own colour, so the line reads over any part of the map. A line too long for the bar
+   wraps to a second, like a long question, and is never cut short with "…" (#785; era1Screens.e2e.ts checks the
+   game's longest kind). */
 .game .game-ticker-line {
   min-width: 0;
-  overflow: hidden;
   background: var(--game-ticker-bg);
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 .game .game-ticker-mark {
   flex: none;
