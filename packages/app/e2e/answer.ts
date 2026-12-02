@@ -237,13 +237,27 @@ export async function playFromStrip(page: Page): Promise<void> {
   throw new Error("no card in the strip offers a choice that is taken");
 }
 
+/** Closes the opening picks panel (#779) as a player would, with Escape: it sits over the map and the hand once both
+ *  picks are revealed, and a tap under it is caught by it. True when it was showing and is now closed. */
+export async function closeOpeningPanel(page: Page): Promise<boolean> {
+  const panel = page.getByTestId("opening-panel");
+  if (!(await panel.isVisible())) return false;
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  return true;
+}
+
 /**
  * Answers a decision that names no country by heading for a placing: "Place influence", else a play for its points,
  * else the first choice, above the hand or on the card in play. "Intervene" answers nothing by itself (#775): it only
  * lights the countries, so it is never picked. With no choice there, plays a card from the strip.
  */
 export async function answerTowardPlacing(page: Page): Promise<void> {
-  const names = (await choiceButtons(page).allTextContents()).filter((n) => n !== "Intervene");
+  await closeOpeningPanel(page);
+  let names = (await choiceButtons(page).allTextContents()).filter((n) => n !== "Intervene");
+  // A panel (the opening picks, once closed) folds the card in play to its tab: its choices come back by opening it.
+  if (names.length === 0 && (await reopenPlayed(page)))
+    names = (await choiceButtons(page).allTextContents()).filter((n) => n !== "Intervene");
   if (names.length === 0) return playFromStrip(page);
   const pick =
     names.find((n) => n === "Place influence") ??
@@ -259,8 +273,7 @@ export async function answerTowardPlacing(page: Page): Promise<void> {
  */
 export async function answerOnce(page: Page): Promise<void> {
   await endScoringWalk(page);
-  // The opening picks panel (#779) sits over the map and the hand once both picks are revealed: close it first.
-  if (await page.getByTestId("opening-panel").isVisible()) await page.keyboard.press("Escape");
+  await closeOpeningPanel(page);
   if (await tapUntilTaken(page, decisionButtons(page))) return;
   if (await answerOnPlayed(page)) return;
   if (await tapCountriesUntilTaken(page)) return;
