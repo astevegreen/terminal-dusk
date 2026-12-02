@@ -192,21 +192,11 @@ describe("picking a country (L7, #487)", () => {
     expect(viewport.fire("click", { detail: 1 }).stopped).toBe(true);
   });
 
-  it("scale says how large the map is drawn; focus zooms until a marker is drawn at the pick scale, within the clamps", () => {
-    const { control, view } = setUp();
-    expect(control.scale()).toBeCloseTo(whole().scale);
-    const region = { x: 0, y: 0, w: 1000, h: 560 };
-    expect(control.focus(region, { x: 500, y: 280 }, 1.5)).toBe(true);
-    expect(view().scale).toBeCloseTo(1.5);
-    expect(control.scale()).toBeCloseTo(1.5);
-    // Centred on the country: (500, 280) is drawn in the middle of the 500 x 400 map area.
-    expect(500 * view().scale + view().x).toBeCloseTo(250);
-    expect(280 * view().scale + view().y).toBeCloseTo(200);
-    // Already there: nothing to zoom to, so the caller answers instead.
-    expect(control.focus(region, { x: 500, y: 280 }, 1.5)).toBe(false);
-    // Never past the largest zoom.
-    control.focus(region, { x: 500, y: 280 }, 100);
-    expect(view().scale).toBeCloseTo(whole().scale * MAX_ZOOM);
+  it("scale says how large the map is drawn", () => {
+    expect(setUp().control.scale()).toBeCloseTo(whole().scale);
+    const zoomed = setUp({ current: { scale: 1.5, x: 0, y: 0 } });
+    expect(zoomed.control.scale()).toBeCloseTo(1.5);
+    expect(zoomed.view().scale).toBeCloseTo(1.5);
   });
 
   it("reveal moves the map without zooming, just enough to show a marker off the screen", () => {

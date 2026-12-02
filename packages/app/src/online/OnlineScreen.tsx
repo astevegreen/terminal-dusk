@@ -23,6 +23,8 @@ import { RankedScreen } from "./RankedScreen.tsx";
 import { ProfileScreen } from "./ProfileScreen.tsx";
 import { OnlineGameFlow } from "./OnlineGameScreen.tsx";
 import type { PlaySetup } from "./OnlineGameScreen.tsx";
+import { replayLoader } from "./replayHttp.ts";
+import type { LoadReplay } from "./replayHttp.ts";
 import type { Timers } from "./timers.ts";
 import { LobbyView } from "./LobbyView.tsx";
 import type { LobbyActions } from "./LobbyView.tsx";
@@ -134,6 +136,8 @@ type LobbyStepProps = PlayerProps & {
   onFindRanked?: (() => void) | undefined;
   /** Opens "My profile"; the lobby has no such button when this is left out. */
   onOpenProfile?: (() => void) | undefined;
+  /** Loads a finished game's replay for See the replay (#811), made once per screen; left out, there is none. */
+  loadReplay?: LoadReplay | undefined;
 };
 
 /** What a signed-in player sees: the open game, keyed by its match id, or else the lobby. */
@@ -148,6 +152,7 @@ export function lobbyStep({
   show,
   onFindRanked,
   onOpenProfile,
+  loadReplay,
 }: LobbyStepProps): ReactElement {
   if (open !== null)
     return (
@@ -158,6 +163,7 @@ export function lobbyStep({
         playerId={playerId}
         matchId={open}
         play={play}
+        loadReplay={loadReplay}
         onBack={() => backToLobby(lobby, show)}
       />
     );
@@ -180,6 +186,8 @@ export function LobbyFlow(props: Readonly<PlayerProps>) {
   const [ranked, setRanked] = useState<RankedSession | null>(null);
   const [profile, setProfile] = useState(false);
   const [accessToken] = useState(() => () => signIn.accessToken());
+  // Made once per screen, so a redraw does not ask for the replay again (#811).
+  const [loadReplay] = useState(() => replayLoader(online.auth, accessToken));
   const findRanked = (): void => {
     setRanked(
       createRankedSession({
@@ -224,6 +232,7 @@ export function LobbyFlow(props: Readonly<PlayerProps>) {
     show: openGame,
     onFindRanked: findRanked,
     onOpenProfile: () => setProfile(true),
+    loadReplay,
   });
 }
 

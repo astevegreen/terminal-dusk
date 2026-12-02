@@ -12,6 +12,10 @@ const config = { ...sixRegionMapConfig(), matchId: "watched-1" };
 const fake = createFakeSupabase(firstDeckRuleset, config, "0123456789abcdef", {});
 if (new URLSearchParams(location.search).has("over")) fake.commit({ player: config.players.lio, resign: true });
 
+// `?replay` turns the replay function on (#811), `?replay=expired` makes it answer 410: a finished game's watch link.
+const replay = new URLSearchParams(location.search).get("replay");
+if (replay !== null) fake.replayRoute(replay === "expired" ? "expired" : "on");
+
 const root = document.getElementById("root");
 if (!root) throw new Error("the test page has no #root element");
 createRoot(root).render(

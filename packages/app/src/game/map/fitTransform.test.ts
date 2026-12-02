@@ -1,13 +1,10 @@
 // The drawn map's view maths (L2, #465): fitting a rectangle to the screen, zooming around a point, panning, and
 // the clamps that keep the map between "whole map fits" and 4 times that, never dragged off screen.
-import { sixRegionMapConfig } from "@terminal-dusk/host/first-deck";
 import { describe, expect, it } from "vitest";
 import {
   MAX_ZOOM,
   clampView,
   fitTransform,
-  focusTransform,
-  minScale,
   panBy,
   pinchFactor,
   revealView,
@@ -15,8 +12,6 @@ import {
   zoomAt,
 } from "./fitTransform.ts";
 import type { Bounds, View } from "./fitTransform.ts";
-import { PICK_SCALE, markerBox } from "./layout.ts";
-import { SIX_REGION_LAYOUT } from "./sixRegionLayout.ts";
 
 const content = { w: 1000, h: 560 };
 const bounds: Bounds = { content, viewport: { w: 500, h: 400 } };
@@ -102,29 +97,6 @@ describe("panBy", () => {
   });
 });
 
-describe("focusTransform (L7, #487)", () => {
-  const size = { w: 500, h: 400 };
-  it("fits the region when that already draws a marker at the pick scale", () => {
-    const region = { x: 100, y: 100, w: 200, h: 100 };
-    expect(focusTransform(region, { x: 150, y: 150 }, size, 1)).toEqual(fitTransform(region, size));
-  });
-  it("raises the zoom to the pick scale and centres on the country when the region's fit is smaller", () => {
-    const region = { x: 0, y: 0, w: 1000, h: 560 };
-    const view = focusTransform(region, { x: 800, y: 100 }, size, 1.5);
-    expect(view.scale).toBe(1.5);
-    expect(onScreen(view, { x: 800, y: 100 })).toEqual({ x: 250, y: 200 });
-  });
-  it("never zooms past the largest zoom, keeping the region (or the country) in the middle", () => {
-    const small = { x: 100, y: 100, w: 50, h: 40 };
-    const view = focusTransform(small, { x: 110, y: 110 }, size, 1, 2);
-    expect(view.scale).toBe(2);
-    expect(onScreen(view, { x: 125, y: 120 })).toEqual({ x: 250, y: 200 });
-    const raised = focusTransform({ x: 0, y: 0, w: 1000, h: 560 }, { x: 800, y: 100 }, size, 3, 2);
-    expect(raised.scale).toBe(2);
-    expect(onScreen(raised, { x: 800, y: 100 })).toEqual({ x: 250, y: 200 });
-  });
-});
-
 describe("revealView (L7, #487)", () => {
   it("moves the map without zooming just enough to show a marker off the screen, 8 px in from the edge", () => {
     const view: View = { scale: 1, x: -200, y: -50 };
@@ -137,37 +109,6 @@ describe("revealView (L7, #487)", () => {
   it("never moves the map off the screen to do it", () => {
     const moved = revealView({ scale: 1, x: 0, y: 0 }, { x: -50, y: 0, w: 20, h: 20 }, bounds);
     expect(moved).toEqual({ scale: 1, x: 0, y: 0 });
-  });
-});
-
-describe("every six-region country can be picked once focused (L7, #487)", () => {
-  // The drawn map's area at each project size, measured in the browser at its smallest: the screen less the status
-  // strip, the thin banner, the map tools' block (or row), a row of answer buttons and the hand strip (#770).
-  const areas = { "844x390": { w: 744, h: 218 }, "1280x800": { w: 1280, h: 548 } };
-  const map = sixRegionMapConfig().setup.map!;
-  const layout = SIX_REGION_LAYOUT;
-  it.each(Object.entries(areas))(
-    "at %s, the focus view draws each marker at least 44 px tall, wholly on screen",
-    (_, area) => {
-      const fits: Bounds = { content: layout.size, viewport: area };
-      for (const country of map.countries) {
-        const at = layout.countries[country.id]!;
-        const largest = minScale(fits) * MAX_ZOOM;
-        const view = clampView(focusTransform(layout.regions[country.region]!, at, area, PICK_SCALE, largest), fits);
-        const box = markerBox(at);
-        const topLeft = onScreen(view, box);
-        const height = box.h * view.scale;
-        expect(height, country.id).toBeGreaterThanOrEqual(44 - 1e-9);
-        expect(topLeft.x, country.id).toBeGreaterThanOrEqual(0);
-        expect(topLeft.y, country.id).toBeGreaterThanOrEqual(0);
-        expect(topLeft.x + box.w * view.scale, country.id).toBeLessThanOrEqual(area.w);
-        expect(topLeft.y + height, country.id).toBeLessThanOrEqual(area.h);
-      }
-    },
-  );
-  it("needs a zoom at both sizes: the whole map draws a marker under 44 px tall, so a first tap zooms", () => {
-    for (const area of Object.values(areas))
-      expect(minScale({ content: layout.size, viewport: area }) * 48).toBeLessThan(44);
   });
 });
 

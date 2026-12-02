@@ -73,6 +73,13 @@ describe("WatchView", () => {
     expect(out).toContain("The replay is not available yet.");
   });
 
+  it("a finished game whose replay has expired keeps the final board and says so (#811, criterion 17)", async () => {
+    const { over } = await snapshots();
+    const out = renderToString(WatchView({ snapshot: over, replay: "expired", ...base }));
+    expect(out).toContain("Replays are kept for 5 days after the game ends. This one has expired.");
+    expect(out).not.toContain("The replay is not available yet.");
+  });
+
   it("a finished game with a recording hands over to the replay screen", async () => {
     const { over } = await snapshots();
     const recording: ReplayRecording = {
@@ -102,6 +109,9 @@ describe("replayFor", () => {
   } as unknown as ReplayRecording;
   it("gives the loaded recording", async () => {
     expect(await replayFor(() => Promise.resolve(recording), "m")).toBe(recording);
+  });
+  it("gives expired when the loader says the replay has expired", async () => {
+    expect(await replayFor(() => Promise.resolve("expired"), "m")).toBe("expired");
   });
   it("gives none when there is no loader, nothing found, or the load fails", async () => {
     expect(await replayFor(undefined, "m")).toBe("none");
