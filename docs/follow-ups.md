@@ -93,6 +93,9 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   `packages/app/src/game/map/sixRegionLayout.ts`, and the clamp that keeps the drawing over the screen
   (`clampView`, `packages/app/src/game/map/fitTransform.ts`) can push Whole map's plaque margin off an edge. Look again
   with #773's region labels. [30 Nov 2026, #772 orchestrator check]
+
+## Tests and tooling
+
 - `tools/hooks/hookspath-ask.mjs` carries 7 sonarjs findings (4 regex-complexity, 2 super-linear regexes, 1
   cognitive-complexity) and its test 1 publicly-writable-directories, baselined in `eslint-suppressions.json`
   because the file is a byte-identical copy from Korean. Fix them in the root copy, port it to every repo, then

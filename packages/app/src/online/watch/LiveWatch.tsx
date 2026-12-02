@@ -9,7 +9,7 @@ import { ReplayControls, moveText } from "../../replay/ReplayControls.tsx";
 import type { OnlineGameSnapshot, SeenFrame } from "../onlineGame.ts";
 import type { Frame } from "@terminal-dusk/host";
 
-type ScreenProps = Omit<ComponentProps<typeof GameScreen>, "frame" | "log" | "era" | "foot" | "menu">;
+type ScreenProps = Omit<ComponentProps<typeof GameScreen>, "frame" | "log" | "era" | "foot" | "menu" | "hands">;
 
 export type LiveWatchProps = ScreenProps & {
   snapshot: OnlineGameSnapshot & { frame: Frame };

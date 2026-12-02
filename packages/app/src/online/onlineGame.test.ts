@@ -16,7 +16,6 @@ describe("createOnlineGame: frames, log and turn", () => {
       frame: null,
       log: [],
       era: null,
-      seen: [],
       turn: "loading",
       deadline: null,
       refusal: null,
@@ -140,6 +139,31 @@ describe("createOnlineGame: frames, log and turn", () => {
     await play(r);
     expect(seen.length).toBeGreaterThan(0);
     for (const text of seen) expect(text).not.toContain("token-alice");
+  });
+});
+
+describe("createOnlineGame: frames seen (#780)", () => {
+  it("a watch session (no player id) keeps every frame it receives, oldest first", async () => {
+    const r = onlineRig(null);
+    expect(r.game.getSnapshot().seen).toEqual([]);
+    await settle();
+    r.fake.commit({ player: "bob", resign: true });
+    r.timers.fire();
+    await settle();
+    const { seen, frame } = r.game.getSnapshot();
+    expect(seen!.map((s) => s.frame.seq)).toEqual([0, frame!.seq]);
+    expect(seen!.at(-1)!.frame).toBe(frame);
+    expect(seen![1]!.logCount).toBeGreaterThanOrEqual(seen![0]!.logCount);
+  });
+
+  it("a player's own game keeps none", async () => {
+    const r = onlineRig("alice");
+    await settle();
+    r.fake.commit({ player: "bob", resign: true });
+    r.timers.fire();
+    await settle();
+    expect(r.game.getSnapshot().frame!.seq).toBeGreaterThan(0);
+    expect(r.game.getSnapshot()).not.toHaveProperty("seen");
   });
 });
 

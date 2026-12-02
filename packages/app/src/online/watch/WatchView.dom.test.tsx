@@ -109,13 +109,30 @@ describe("WatchView on the six-region map (#768)", () => {
 describe("a live watched game steps through the moves it has seen (#780)", () => {
   const move = (): string => screen.querySelector(".replay-move")?.textContent ?? "";
   const names = ["First", "Back", "Play", "Forward", "Last"];
-  /** The game as seen so far: moves arriving one after another, each with its own frame. */
+  // Each move has a log line of its own, and each seen frame has a board of its own (its turn number), so a view
+  // that drew the wrong frame shows the wrong line and turn.
+  const WORDS = ["alpha", "bravo", "charlie", "delta", "echo", "foxtrot"];
   const seenTo = (live: Frame, count: number): SeenFrame[] =>
-    Array.from({ length: count }, (_, i) => ({ frame: { ...live, seq: live.seq + i }, logCount: 0, era: null }));
+    Array.from({ length: count }, (_, i) => ({
+      frame: {
+        ...live,
+        seq: live.seq + i,
+        view: { ...live.view, public: { ...live.view.public, turn: 20 + i } },
+      },
+      logCount: i + 1,
+      era: null,
+    }));
   const drawSeen = (seen: SeenFrame[], extra: Partial<OnlineGameSnapshot> = {}) =>
     render(
-      <WatchView snapshot={{ ...snapshot(seen.at(-1)!.frame, "rival"), seen, ...extra }} replay={null} {...base} />,
+      <WatchView
+        snapshot={{ ...snapshot(seen.at(-1)!.frame, "rival"), log: WORDS.slice(0, seen.length), seen, ...extra }}
+        replay={null}
+        {...base}
+      />,
     );
+  /** The log lines the screen shows now; the banner shows the newest line of the viewed move. */
+  const words = (): string[] => WORDS.filter((w) => screen.textContent!.includes(w));
+  const newest = (): string | undefined => words().at(-1);
   // The menu has a Back of its own, so the step controls are looked up inside their own landmark.
   const button = (name: string): HTMLButtonElement | undefined =>
     [...screen.querySelectorAll<HTMLButtonElement>('nav[aria-label="Replay controls"] button')].find(
@@ -140,30 +157,41 @@ describe("a live watched game steps through the moves it has seen (#780)", () =>
   it("steps Back and Forward, and Last returns to the newest", async () => {
     const { live } = await watched(sixRegionMapConfig());
     await drawSeen(seenTo(live, 4));
+    expect(newest()).toBe("delta");
     await press("Back");
     await press("Back");
     expect(move()).toBe(`Move ${live.seq + 2} of ${live.seq + 4}`);
+    expect(newest()).toBe("bravo");
+    expect(words()).not.toContain("charlie");
     await press("Forward");
     expect(move()).toBe(`Move ${live.seq + 3} of ${live.seq + 4}`);
     await press("First");
     expect(move()).toBe(`Move ${live.seq + 1} of ${live.seq + 4}`);
     expect(disabled("Back")).toBe(true);
+    expect(newest()).toBe("alpha");
     await press("Last");
     expect(move()).toBe(`Move ${live.seq + 4} of ${live.seq + 4}`);
+    expect(newest()).toBe("delta");
   });
 
   it("follows the newest while at the newest, and keeps the viewed step when stepped back", async () => {
     const { live } = await watched(sixRegionMapConfig());
     await drawSeen(seenTo(live, 3));
+    expect(newest()).toBe("charlie");
     await drawSeen(seenTo(live, 4));
     expect(move()).toBe(`Move ${live.seq + 4} of ${live.seq + 4}`);
+    expect(newest()).toBe("delta");
     await press("Back");
     await drawSeen(seenTo(live, 5));
     expect(move()).toBe(`Move ${live.seq + 3} of ${live.seq + 5}`);
+    expect(newest()).toBe("charlie");
+    expect(words()).not.toContain("echo");
     await press("Last");
     expect(move()).toBe(`Move ${live.seq + 5} of ${live.seq + 5}`);
+    expect(newest()).toBe("echo");
     await drawSeen(seenTo(live, 6));
     expect(move()).toBe(`Move ${live.seq + 6} of ${live.seq + 6}`);
+    expect(newest()).toBe("foxtrot");
   });
 
   it("Play steps forward on a fake clock and stops at the newest; Pause stops it", async () => {

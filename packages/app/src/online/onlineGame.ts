@@ -29,8 +29,8 @@ export type OnlineGameSnapshot = {
   /** Every delivered event as a log line, oldest first, naming its cards (#775). */
   log: LogLine[];
   /**
-   * Each frame received with a new move, oldest first, so a watcher can step back (#780). Left out where no one
-   * steps; the latest frame is always `frame`.
+   * Each frame received with a new move, oldest first, so a watcher can step back (#780). Only a watch session
+   * (no player id) keeps it; a player's own game has none. The latest frame is always `frame`.
    */
   seen?: readonly SeenFrame[];
   /** The era of the latest eraStarted event, or null if none yet. */
@@ -103,7 +103,7 @@ export function createOnlineGame(options: OnlineGameOptions): OnlineGame {
     frame: null,
     log: [],
     era: null,
-    seen: [],
+    ...(playerId === null ? { seen: [] } : {}),
     turn: "loading",
     deadline: null,
     refusal: null,
@@ -137,7 +137,7 @@ export function createOnlineGame(options: OnlineGameOptions): OnlineGame {
   const onFrame = (frame: Frame): void => {
     if (closed) return;
     let { log, era } = snapshot;
-    let seen = snapshot.seen ?? [];
+    let seen = snapshot.seen;
     const isNew = frame.seq > lastSeq;
     if (isNew) {
       const context = { ...names, ...mapNames(frame.view.public) };
@@ -145,9 +145,9 @@ export function createOnlineGame(options: OnlineGameOptions): OnlineGame {
       log = [...log, ...lines];
       lastSeq = frame.seq;
       for (const event of frame.events) if (event.kind === "eraStarted") era = event.era;
-      seen = [...seen, { frame, logCount: log.length, era }];
+      if (seen) seen = [...seen, { frame, logCount: log.length, era }];
     }
-    publish({ frame, log, era, seen, turn: turnOf(frame), refusal: null });
+    publish({ frame, log, era, ...(seen ? { seen } : {}), turn: turnOf(frame), refusal: null });
     if (isNew) void refreshDeadline();
   };
 
