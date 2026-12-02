@@ -81,7 +81,7 @@ body:has(.game-page) {
   --game-text-shadow: none;
   --game-bar-shadow: none;
   --game-button-bg: rgb(255 255 255 / 0.9);
-  --game-ticker-mark-fg: #000000;
+  --game-ticker-mark-fg: var(--game-ticker-fg);
   --game-ticker-mark-bg: rgb(255 255 255 / 0);
   --game-drawer-w: max(50%, min(100%, 300px));
   /* The Details panel, as wide as the log drawer except on a short screen (below). */
