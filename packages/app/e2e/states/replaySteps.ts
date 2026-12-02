@@ -37,7 +37,7 @@ export const stepTo = (page: Page, to: { move: number } | { theme: string }): Pr
     const reached = (): boolean =>
       "move" in target
         ? move() === target.move
-        : document.querySelector(".game")?.getAttribute("data-theme") === target.theme;
+        : document.querySelector<HTMLElement>(".game")?.dataset.theme === target.theme;
     const button = (name: string): HTMLButtonElement | undefined =>
       [...document.querySelectorAll<HTMLButtonElement>(".replay-controls button")].find(
         (b) => b.textContent?.trim() === name,

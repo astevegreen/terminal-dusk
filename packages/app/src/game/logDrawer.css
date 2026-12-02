@@ -36,11 +36,9 @@
   border-bottom: 0;
   color: inherit;
 }
-/* The Details panel is only as tall as what it holds, so on a large screen it covers no more of the map than it
-   must; it scrolls once that is taller than the room. */
+/* The Details panel's frame, like the log drawer's, takes its whole row, so it keeps one size in every era's theme
+   whatever the lettering of what it holds (#785); its body scrolls once that is taller than the room. */
 .game .game-drawer.game-details {
-  align-self: start;
-  max-height: 100%;
   width: var(--game-details-w);
 }
 .game .game-drawer[data-pinned="true"] {

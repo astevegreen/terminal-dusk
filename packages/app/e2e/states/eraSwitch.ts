@@ -83,8 +83,8 @@ export async function recordEraSwitches(page: Page): Promise<void> {
           .map((name) => `${name} ${round(was.boxes[name]!)} -> ${round(now.boxes[name]!)}`);
       new MutationObserver((records) => {
         for (const record of records) {
-          const el = record.target as Element;
-          const to = el.getAttribute("data-theme") ?? "";
+          const el = record.target as HTMLElement;
+          const to = el.dataset.theme ?? "";
           if (!el.classList.contains("game") || record.oldValue === null || record.oldValue === to) continue;
           const was = before ?? lookNow();
           const now = lookNow();
