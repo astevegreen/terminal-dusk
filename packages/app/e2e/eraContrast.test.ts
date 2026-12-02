@@ -3,13 +3,13 @@
 // (contrastList.ts). What lies over the map picture is part 3's.
 import { describe, expect, it } from "vitest";
 import { THEMES } from "../src/game/themes/eraTheme.ts";
-import { chainOf, neutral, OVER_THE_MAP, PAIRS, themeSettings, valueOf, worst } from "./contrastList.ts";
+import { chainOf, namesOf, neutral, OVER_THE_MAP, PAIRS, themeSettings, valueOf, worst } from "./contrastList.ts";
 import { backingColours, declarations, gameStylesheets, parseColour, screenStylesheets } from "./cssReader.ts";
 
 describe("the contrast list", () => {
   it("is long enough to cover the pieces, and names settings the game has", () => {
     expect(PAIRS.length).toBeGreaterThan(60);
-    const names = new Set(PAIRS.flatMap((p) => [p.fg, ...p.on]));
+    const names = new Set(PAIRS.flatMap(namesOf));
     expect([...names].filter((n) => !neutral.has(n))).toEqual([]);
   });
 
@@ -26,7 +26,7 @@ describe("the contrast list", () => {
     const under = { r: 0, g: 0, b: 0, a: 1 };
     for (const theme of THEMES) {
       const settings = themeSettings(theme);
-      for (const name of new Set(PAIRS.flatMap((p) => [p.fg, ...p.on]))) {
+      for (const name of [...new Set(PAIRS.flatMap(namesOf))].filter((n) => !n.endsWith("-opacity"))) {
         const value = valueOf(settings, name);
         const readable = /gradient\(/.test(value) ? backingColours(value, under).length > 0 : parseColour(value);
         expect(readable, `${theme} ${name}: ${value}`).toBeTruthy();
@@ -68,8 +68,17 @@ const isColour = (name: string): boolean =>
     const value = valueOf(themeSettings(theme), name);
     return /gradient\(/.test(value) || parseColour(value) !== null;
   });
-const listed = new Set(PAIRS.flatMap((p) => [p.fg, ...p.on]).flatMap(chainOf));
-const covered = (name: string): boolean => chainOf(name).some((n) => listed.has(n));
+const listed = new Set(PAIRS.flatMap(namesOf).flatMap(chainOf));
+/** A setting that only points at another one is covered by it, as long as no theme gives it a value of its own: a
+ *  theme that does makes it a colour of its own, which must be in the list itself (the alias rule). */
+const overridden = (name: string): boolean =>
+  chainOf(name).length > 1 &&
+  THEMES.some((theme) => {
+    const own = themeSettings(theme).get(name);
+    return own !== undefined && own !== neutral.get(name);
+  });
+const covered = (name: string): boolean =>
+  listed.has(name) || (!overridden(name) && chainOf(name).some((n) => listed.has(n)));
 
 describe("the scan: no colour skips the list", () => {
   it("sees the colour settings the rules use (so an empty scan cannot pass)", () => {
@@ -84,6 +93,30 @@ describe("the scan: no colour skips the list", () => {
       .filter((name) => isColour(name) && !covered(name) && !OVER_THE_MAP.includes(name))
       .sort((a, b) => a.localeCompare(b));
     expect(missing).toEqual([]);
+  });
+
+  it("finds no colour used as a text, outline, mark or backing that the check cannot read (not a plain colour)", () => {
+    const COLOURISH =
+      /#[0-9a-f]{3,8}\b|\b(?:rgb|hsl|hwb|lab|lch|oklab|oklch)a?\(|color-mix\(|\btransparent\b|currentcolor/i;
+    const unreadable = [...used().keys()].flatMap((name) =>
+      THEMES.flatMap((theme) => {
+        const value = valueOf(themeSettings(theme), name);
+        if (/shadow|filter|-font$|-opacity$/.test(name)) return [];
+        return COLOURISH.test(value) && !/gradient\(/.test(value) && parseColour(value) === null
+          ? [`${theme} ${name}: ${value}`]
+          : [];
+      }),
+    );
+    expect(unreadable).toEqual([]);
+  });
+
+  it("covers a setting that only points at another one only while no theme gives it a value of its own", () => {
+    // --strip-lio points at --side-lio-text; if a theme gave --strip-lio its own colour, the list would miss it.
+    expect(chainOf("--strip-lio")).toEqual(["--strip-lio", "--side-lio-text"]);
+    expect(covered("--strip-lio")).toBe(true);
+    for (const theme of THEMES)
+      for (const name of ["--strip-lio", "--strip-sae", "--strip-neutral"])
+        expect(themeSettings(theme).has(name), `${theme} ${name}`).toBe(false);
   });
 
   it("names each setting left to part 3 once, used, and not in the list too", () => {

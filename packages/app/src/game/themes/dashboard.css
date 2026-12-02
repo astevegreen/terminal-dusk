@@ -8,8 +8,8 @@
   --map-lio: #2160d8;
   --map-sae: #c9252b;
   --map-none: #4b5563;
-  --side-lio-text: #7aa7ff;
-  --side-sae-text: #ff7f86;
+  --side-lio-text: #a8c8ff;
+  --side-sae-text: #ffadb2;
   --side-none-text: #8b95a3;
 
   --map-font: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -47,9 +47,9 @@
   --map-region-text-closed: #99a2ad;
   --map-region-text-on-picture: #f0fdfa;
   --map-region-text-shadow: 0 0 6px #0f766e, 0 1px 2px #000;
-  --map-credit-text: #8b949e;
+  --map-credit-text: #b4bcc6;
 
-  --map-marker-edge: #5eead4;
+  --map-marker-edge: #101317;
   --map-marker-text: #ffffff;
   --map-home-fill: #f0fdfa;
   --map-badge-fill: #f0fdfa;
@@ -64,7 +64,6 @@
   --map-focus: #5eead4;
   --map-pick: #f0fdfa;
   --map-pick-glow: rgba(45, 212, 191, 0.9);
-  --map-dim-filter: saturate(0.3) brightness(0.75);
 
   --map-chip-text: #ffffff;
   --map-chip-edge: #5eead4;
@@ -85,7 +84,7 @@
   --track-marker-edge: #101317;
   --strip-chip-bg: rgb(28 33 40 / 0.92);
   --lifted-shadow: 0 0 0 1px rgb(45 212 191 / 0.6), 0 0 14px rgb(45 212 191 / 0.35);
-  --game-disabled-fg: #8a9096;
+  --game-disabled-fg: #a3a9b0;
   --decision-disabled-bg: #8a9096;
   --decision-disabled-fg: #15181d;
   --game-text-shadow: none;
@@ -95,15 +94,24 @@
   --game-ticker-mark-bg: rgb(0 0 0 / 0);
   /* Backings' opacities and the emblems' colours (#783): each era sets them; today's values are the neutral ones. */
   --card-picture-opacity: 0.55;
+  --card-picture-edge: #e6edf3;
   --map-tint-opacity: 0.38;
   --map-tint-closed-opacity: 0.6;
   --map-border-opacity: 0.8;
   --map-area-edge-on-picture-opacity: 0.35;
-  --map-dim-opacity: 0.45;
-  --map-chip-none-opacity: 0.6;
+  /* Over the picture (#783, part 3): backings at their least opacity, the halo beside marks, and the dimmed look of
+     what can't be picked or has nothing to show. */
+  --map-backing-opacity: 0.78;
+  --map-label-backing: #101317;
+  --map-credit-backing: #101317;
+  --map-halo: #101317;
+  --map-dim-fill: #343b45;
+  --map-dim-text: #e0e6ed;
+  --map-dim-edge: #a6b0bd;
   --emblem-mark: #101317;
-  --emblem-dim-opacity: 0.35;
-  --emblem-ring-track: rgba(160, 170, 180, 0.6);
+  --emblem-dim-disc: #6f7782;
+  --emblem-dim-mark: #101317;
+  --emblem-ring-track: #5e6a76;
 
   /* Numbers line up, as in a table of figures. */
   font-variant-numeric: tabular-nums;

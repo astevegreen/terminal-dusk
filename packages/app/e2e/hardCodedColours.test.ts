@@ -5,15 +5,10 @@
 import { describe, expect, it } from "vitest";
 import { gameStylesheets, hardCoded, screenStylesheets } from "./cssReader.ts";
 
-/** Elements the map fades by opacity today (a country you may not pick; the side that is not to move). Their text is
- *  dimmed with the backing under it, which the map's check (part 3 of #783) is to settle; each is named here so no
- *  other element joins them. */
-const DIMMED_BY_SETTING = [
-  '.game .map-badge[data-pick="dim"], .game .map-box[data-pick="dim"]',
-  '.dm-marker[data-pick="dim"]',
-  '.dm-chip-side[data-level="none"]',
-  '.game .side-emblem[data-lit="false"]',
-];
+/** Elements allowed to fade by opacity: none. The four that did (a country you may not pick on the List and on the
+ *  map, a side chip with nothing in its region, the unlit emblem) have dimmed colours in the contrast list since part 3
+ *  of #783, and `filter: opacity()` counts as an opacity too. */
+const DIMMED_BY_SETTING: string[] = [];
 
 describe("hardCoded (the scan itself)", () => {
   it("finds a colour, a literal opacity, a colour in a fallback and a dimming element, but not a setting's definition", () => {
@@ -23,6 +18,8 @@ describe("hardCoded (the scan itself)", () => {
       .c { opacity: 0.5; fill-opacity: 0.2; }
       .d { opacity: var(--dim); }
       .e { color: var(--fg); background: transparent; border-color: currentcolor; white-space: nowrap; }
+      .f { filter: opacity(0.4); }
+      .g { filter: saturate(0.4); }
       @keyframes k { 50% { opacity: 0; } }`;
     const found = hardCoded(css, []).map((f) => `${f.selector} ${f.prop}`);
     expect(found).toEqual([
@@ -33,6 +30,7 @@ describe("hardCoded (the scan itself)", () => {
       ".c opacity",
       ".c fill-opacity",
       ".d opacity",
+      ".f filter",
     ]);
   });
 

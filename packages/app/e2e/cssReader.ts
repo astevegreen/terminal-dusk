@@ -178,5 +178,6 @@ export const hardCoded = (css: string, mayDim: readonly string[]): Declaration[]
     if (prop.startsWith("--")) return false;
     if (prop === "opacity") return !(value.startsWith("var(") && mayDim.includes(selector));
     if (prop.endsWith("-opacity") && !value.startsWith("var(")) return true;
+    if (prop === "filter" && /opacity\(/i.test(value)) return true;
     return COLOUR.test(value) || FUNCTION.test(value) || hasNamedColour(value);
   });

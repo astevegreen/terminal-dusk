@@ -20,11 +20,16 @@
 .dm-tools button[aria-pressed="true"] {
   font-weight: bold;
   outline: 2px solid var(--map-focus);
+  box-shadow: 0 0 0 calc(2px + var(--map-halo-width)) var(--map-halo);
 }
-/* The picture's credit, at the end of the toolbar. */
+/* The picture's credit, at the end of the toolbar: on a backing that reaches 2 px past its letters. */
 .dm-credit {
   align-self: center;
   margin-left: auto;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--map-credit-backing) calc(var(--map-backing-opacity) * 100%), transparent);
+  box-shadow: 0 0 0 var(--map-halo-width)
+    color-mix(in srgb, var(--map-credit-backing) calc(var(--map-backing-opacity) * 100%), transparent);
   color: var(--map-credit-text);
   font-size: var(--type-map-12);
 }
@@ -103,6 +108,11 @@
   stroke: var(--map-leader);
   stroke-width: var(--map-leader-width);
 }
+/* A dark line under the leader, 2 px wider on each side, so it shows over bright places too (artLayer.tsx). */
+.dm-leader-halo {
+  stroke: var(--map-halo);
+  stroke-width: calc(var(--map-leader-width) + 2 * var(--map-halo-width));
+}
 .dm-place {
   fill: var(--map-place);
   stroke: var(--map-place-edge);
@@ -171,6 +181,8 @@
 .dm-region:focus-visible {
   outline: 4px solid var(--map-focus);
   outline-offset: -4px;
+  /* The ring's halo, just inside it, so it shows on any part of the picture. */
+  box-shadow: inset 0 0 0 calc(4px + var(--map-halo-width)) var(--map-halo);
 }
 .dm-region[data-closed="true"] {
   color: var(--map-region-text-closed);
@@ -222,20 +234,27 @@
 /* The side to move's home box pulses gently in its colour (#771, note 5); with reduced motion it holds a steady
    glow instead. The countries next to it never pulse. */
 .dm-home[data-to-move] {
-  --dm-home-glow: var(--map-lio);
-  box-shadow: 0 0 0 var(--map-home-glow-ring) var(--dm-home-glow);
+  /* The side's light colour, with a dark halo inside it: the fills (--map-lio, --map-sae) fall short on a dark sea. */
+  --dm-home-glow: var(--side-lio-text);
+  box-shadow:
+    0 0 0 var(--map-halo-width) var(--map-halo),
+    0 0 0 var(--map-home-glow-ring) var(--dm-home-glow);
   animation: dm-home-pulse var(--map-home-pulse-time) ease-in-out infinite;
 }
 .dm-home[data-to-move][data-home="sae"] {
-  --dm-home-glow: var(--map-sae);
+  --dm-home-glow: var(--side-sae-text);
 }
 @keyframes dm-home-pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 0 var(--dm-home-glow);
+    box-shadow:
+      0 0 0 0 var(--map-halo),
+      0 0 0 0 var(--dm-home-glow);
   }
   50% {
-    box-shadow: 0 0 0 var(--map-home-glow-ring) var(--dm-home-glow);
+    box-shadow:
+      0 0 0 var(--map-halo-width) var(--map-halo),
+      0 0 0 var(--map-home-glow-ring) var(--dm-home-glow);
   }
 }
 @media (prefers-reduced-motion: reduce) {

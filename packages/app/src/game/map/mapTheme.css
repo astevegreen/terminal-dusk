@@ -88,8 +88,19 @@
   --map-pick-glow: rgba(120, 220, 255, 0.85);
   --map-pick-blur: 20px;
   --map-pick-spread: 8px;
-  --map-dim-opacity: 0.45;
-  --map-dim-filter: saturate(0.4);
+  /* What is not to be picked, or has nothing to show, is dimmed by its own colours, never by fading the element (so
+     its contrast can be checked): a country you can't pick on the List and the map, and a side chip with nothing
+     in its region. */
+  --map-dim-fill: #4a4a4a;
+  --map-dim-text: #ffffff;
+  --map-dim-edge: #d0d0d0;
+  /* Over the picture (#783, part 3): text sits on a backing (its colour at the least opacity the era gives it) and a
+     mark carries a halo of 2 px, so both show on the brightest place of the picture and on the darkest. */
+  --map-halo: #000000;
+  --map-halo-width: 2px;
+  --map-backing-opacity: 0.72;
+  --map-label-backing: #000000;
+  --map-credit-backing: #000000;
 
   /* Region labels (#773; standings chips since L8, #488), in screen px at every zoom: each side's pips and points in
      its colour; a side with nothing there is faded. */
@@ -103,7 +114,6 @@
   --map-chip-line: 13px;
   --map-chip-pad: 2px;
   --map-chip-gap: 3px;
-  --map-chip-none-opacity: 0.6;
   --map-pip-size: 4px;
 
   /* The region header (#773), zoomed in: at most 42 px tall on a phone. */

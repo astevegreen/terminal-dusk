@@ -132,6 +132,8 @@
 }
 .dm-marker[data-battleground="true"] .dm-badge::after {
   content: "";
+  /* The halo beside the ring, so it shows on a bright place and a dark one (#783, part 3). */
+  box-shadow: 0 0 0 var(--map-halo-width) var(--map-halo);
   position: absolute;
   inset: calc(-1 * (var(--map-badge-edge-width) + var(--map-badge-ring) + 1px));
   border: var(--map-badge-ring) solid var(--map-battleground);
@@ -146,7 +148,10 @@
 .dm-marker[data-touched="true"] .dm-badge {
   outline: 5px solid var(--map-touched);
   outline-offset: 1px;
-  box-shadow: 0 0 0 9px var(--map-touched-glow);
+  /* The outline's halo, just outside it, then the soft glow past that. */
+  box-shadow:
+    0 0 0 calc(6px + var(--map-halo-width)) var(--map-halo),
+    0 0 0 calc(9px + var(--map-halo-width)) var(--map-touched-glow);
 }
 /* They pulse briefly (L9, #489): the beat (data-pulse, game/map/pulse.ts) flips with each new move, and each beat
    has its own copy of the same animation, so changing it starts the pulse again. Reduced motion: no pulse. */
@@ -160,13 +165,17 @@
 }
 @keyframes dm-pulse-0 {
   50% {
-    box-shadow: 0 0 0 var(--map-pulse-ring) var(--map-pulse-glow);
+    box-shadow:
+      0 0 0 calc(6px + var(--map-halo-width)) var(--map-halo),
+      0 0 0 var(--map-pulse-ring) var(--map-pulse-glow);
     scale: 1.15;
   }
 }
 @keyframes dm-pulse-1 {
   50% {
-    box-shadow: 0 0 0 var(--map-pulse-ring) var(--map-pulse-glow);
+    box-shadow:
+      0 0 0 calc(6px + var(--map-halo-width)) var(--map-halo),
+      0 0 0 var(--map-pulse-ring) var(--map-pulse-glow);
     scale: 1.15;
   }
 }
@@ -185,11 +194,24 @@
 .dm-marker[data-pick="glow"] .dm-badge {
   box-shadow:
     0 0 0 var(--map-pick-ring) var(--map-pick),
+    0 0 0 calc(var(--map-pick-ring) + var(--map-halo-width)) var(--map-halo),
     0 0 var(--map-pick-blur) var(--map-pick-spread) var(--map-pick-glow);
 }
-.dm-marker[data-pick="dim"] {
-  opacity: var(--map-dim-opacity);
-  filter: var(--map-dim-filter);
+/* The ones you may not pick: the same marker in its dimmed colours (never faded, so its text can be checked). */
+.dm-world .dm-marker[data-pick="dim"] :is(.dm-plaque, .dm-badge) {
+  border-color: var(--map-dim-edge);
+  background: var(--map-dim-fill);
+  color: var(--map-dim-text);
+}
+.dm-world .dm-marker[data-pick="dim"] :is(.dm-lio, .dm-sae) {
+  background: var(--map-dim-fill);
+  color: var(--map-dim-text);
+}
+.dm-world .dm-marker[data-pick="dim"] .dm-bg {
+  color: var(--map-dim-text);
+}
+.dm-world .dm-marker[data-pick="dim"] .dm-stab {
+  border-color: var(--map-dim-edge);
 }
 
 /* The marker's button covers its whole tap target. */
@@ -209,6 +231,8 @@
 .dm-tap:focus-visible {
   outline: 4px solid var(--map-focus);
   outline-offset: 2px;
+  /* The ring's halo, just outside it (and in the 2 px gap before it), so it shows on any part of the picture. */
+  box-shadow: 0 0 0 calc(6px + var(--map-halo-width)) var(--map-halo);
 }
 
 /* A tapped country's details box: anchored at the country, at its screen size, beside its plaque. */
@@ -241,6 +265,7 @@
 }
 .dm-details-box:focus-visible {
   outline: 3px solid var(--map-focus);
+  box-shadow: 0 0 0 calc(3px + var(--map-halo-width)) var(--map-halo);
 }
 .dm-details[data-side="right"] .dm-details-box {
   left: calc(var(--map-plaque-w) / 2 + 8px);
