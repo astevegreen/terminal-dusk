@@ -75,6 +75,14 @@ body:has(.game-page) {
   /* The newest log line in the thin banner (L9, #489; #770), and the log drawer it opens (logDrawer.css). */
   --game-ticker-bg: rgb(0 0 0 / 0.06);
   --game-ticker-fg: var(--game-fg);
+  /* Look settings every era's theme gives its own value (#783): a disabled text's colour, the glow of the lettering
+     and of the bars' edges, a button's backing on the furniture, and the ticker's mark. */
+  --game-disabled-fg: #808080;
+  --game-text-shadow: none;
+  --game-bar-shadow: none;
+  --game-button-bg: rgb(255 255 255 / 0.9);
+  --game-ticker-mark-fg: var(--game-ticker-fg);
+  --game-ticker-mark-bg: rgb(255 255 255 / 0);
   --game-drawer-w: max(50%, min(100%, 300px));
   /* The Details panel, as wide as the log drawer except on a short screen (below). */
   --game-details-w: var(--game-drawer-w);
@@ -254,4 +262,11 @@ body:has(.game-page) {
   .game {
     --game-details-w: max(58%, min(100%, 300px));
   }
+}
+/* The lettering's glow and the bars' edges' glow are the theme's settings (#783); neutral is none. */
+:is(.game, .replay)[data-theme] :is(.game-top, .game-prompt, .game-banner, .game-strip, .game-drawer, .game-lifted) {
+  text-shadow: var(--game-text-shadow);
+}
+:is(.game, .replay)[data-theme] :is(.game-top, .game-strip, .game-banner) {
+  box-shadow: var(--game-bar-shadow);
 }

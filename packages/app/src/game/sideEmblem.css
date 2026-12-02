@@ -5,7 +5,7 @@
   --emblem-size: 28px;
   --emblem-ring-size: 38px;
   --emblem-mark: #ffffff;
-  --emblem-dim: 0.35;
+  --emblem-dim-opacity: 0.35;
   --emblem-ring-track: rgba(127, 127, 127, 0.35);
   --emblem-ring-width: 3.5;
 }
@@ -46,7 +46,7 @@
   fill: var(--emblem-mark);
 }
 .game .side-emblem[data-lit="false"] {
-  opacity: var(--emblem-dim);
+  opacity: var(--emblem-dim-opacity);
   filter: grayscale(0.6);
 }
 .game .side-emblem[data-lit="true"] {

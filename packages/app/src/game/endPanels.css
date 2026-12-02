@@ -17,8 +17,8 @@
   padding: 8px 12px;
   border: 1px solid var(--game-edge, currentcolor);
   border-radius: 6px;
-  background: var(--game-bar-bg, #222);
-  color: var(--game-fg, #fff);
+  background: var(--game-bar-bg);
+  color: var(--game-fg);
   overflow: hidden;
 }
 .game .end-panel h2 {

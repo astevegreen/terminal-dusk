@@ -41,9 +41,6 @@
   "packages/app/e2e/eraThemes.test.ts": {
     "sonarjs/no-nested-conditional": {
       "count": 1
-    },
-    "sonarjs/super-linear-regex": {
-      "count": 1
     }
   },
   "packages/app/e2e/watchStack.e2e.ts": {

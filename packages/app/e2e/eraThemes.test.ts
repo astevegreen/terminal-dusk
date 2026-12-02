@@ -8,28 +8,26 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { THEMES } from "../src/game/themes/eraTheme.ts";
+import {
+  backingColours,
+  declarations,
+  gameStylesheets,
+  isLook,
+  parseColour,
+  settingsOf,
+  withoutComments,
+} from "./cssReader.ts";
 
 const read = (name: string): string => readFileSync(new URL(`../src/game/${name}`, import.meta.url), "utf8");
-const withoutComments = (css: string): string => css.replaceAll(/\/\*[\s\S]*?\*\//g, "");
 
-/** Each setting a stylesheet gives a value, with the first value it gives. */
-const settingsOf = (css: string): Map<string, string> => {
-  const found = new Map<string, string>();
-  for (const m of withoutComments(css).matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g))
-    if (!found.has(m[1]!)) found.set(m[1]!, m[2]!.trim());
-  return found;
-};
+/** Every setting any stylesheet the game uses gives (the themes' own aside), with its neutral value. #783 reads all of
+ *  them, not only the map's and the furniture's four, and counts a backing opacity as a look setting. */
+const base = new Map(
+  gameStylesheets()
+    .filter(({ name }) => !name.startsWith("game/themes/"))
+    .flatMap(({ css }) => [...settingsOf(css)]),
+);
 
-const base = new Map([
-  ...settingsOf(read("map/mapTheme.css")),
-  ...[...settingsOf(read("gameScreen.css") + read("handStrip.css") + read("decisionBanner.css"))].filter(([name]) =>
-    /^--(?:game|track|strip|lifted)-/.test(name),
-  ),
-]);
-
-const COLOUR = /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i;
-/** A setting of the look: its value is a colour, or it is a font, a filter or a shadow. */
-const isLook = (name: string, value: string): boolean => COLOUR.test(value) || /-font$|filter|shadow/.test(name);
 /** A setting of the layout: a size, which a theme must leave alone. */
 const isSize = (name: string, value: string): boolean =>
   !isLook(name, value) && /\d(?:px|r?em|%|vw|vh|dvh)\b|clamp\(|min\(|max\(/.test(value);
@@ -151,6 +149,41 @@ describe("the era themes", () => {
       const theme = settingsOfTheme(name);
       expect(contrast(hex(theme, "--game-fg"), hex(theme, "--game-bg")), name).toBeGreaterThanOrEqual(4.5);
     }
+  });
+
+  it("each give every backing opacity a number from 0 to 1, as a look setting", () => {
+    const opacities = look.filter((setting) => setting.endsWith("-opacity"));
+    expect(opacities).toContain("--map-tint-closed-opacity");
+    for (const { name, css } of themes) {
+      const set = settingsOf(css);
+      for (const setting of opacities) {
+        const value = Number(set.get(setting));
+        expect(value >= 0 && value <= 1, `${name} ${setting}`).toBe(true);
+      }
+    }
+  });
+
+  it("each give colours the check can read: #rrggbb, rgb() or rgba() with an alpha, or a gradient over a base", () => {
+    const under = { r: 0, g: 0, b: 0, a: 1 };
+    for (const { name, css } of themes)
+      for (const [setting, value] of settingsOf(css)) {
+        if (/shadow|filter|-font$|-opacity$/.test(setting) || !isLook(setting, value)) continue;
+        const readable = /gradient\(/.test(value)
+          ? backingColours(value, under).length > 0
+          : parseColour(value) !== null;
+        expect(readable, `${name} ${setting}: ${value}`).toBe(true);
+      }
+  });
+
+  it("use only settings that a stylesheet or a theme gives, so a misspelt use cannot pass silently", () => {
+    const given = new Set([...base.keys(), ...themes.flatMap(({ css }) => [...settingsOf(css).keys()])]);
+    const used = gameStylesheets().flatMap(({ name, css }) =>
+      declarations(css).flatMap(({ value }) =>
+        [...value.matchAll(/var\(\s*(--[a-z0-9-]+)\s*[,)]/g)].map((m) => `${name} ${m[1]!}`),
+      ),
+    );
+    // The map's own scripts set a few settings per element (a size, a centre); they are named where they are set.
+    expect(used.filter((u) => !given.has(u.split(" ")[1]!) && !/--(?:dm|mk|map-view)-/.test(u))).toEqual([]);
   });
 
   it("keep the top bar see-through, so the map runs on under it", () => {
