@@ -162,6 +162,12 @@ function answerFor(ruleset: Ruleset, s: GameState, move: Extract<Move, { kind: "
   return { decisionId: d.id, side: d.side, value: legal[move.pick % legal.length]! };
 }
 
+/** What `apply` is given for a move that is not a program: the resignation, or the answer. */
+function answerOrResign(ruleset: Ruleset, s: GameState, move: Exclude<Move, { kind: "program" }>) {
+  if (move.kind === "resign") return { system: "resign" as const, side: move.side };
+  return answerFor(ruleset, s, move);
+}
+
 export const halfAnswered = (s: GameState): boolean => SIDES.some((side) => s.private[side].picks.length > 0);
 
 /** Every state the game passes through. A program starts only when none is running and no pair is half answered. */
@@ -172,17 +178,13 @@ export function play(game: Game): GameState[] {
   if (!created.ok) throw new Error(`createGame failed: ${created.error.code}`);
   const states = [deepFreeze(created.value.state)];
   for (const move of game.moves) {
-    const s = states[states.length - 1]!;
+    const s = states.at(-1)!;
     if (s.public.status.kind === "over") break;
     if (move.kind === "program" && (s.public.stack.length > 0 || halfAnswered(s))) continue;
     const r =
       move.kind === "program"
         ? startProgram(ruleset, s, move.steps)
-        : apply(
-            ruleset,
-            s,
-            move.kind === "resign" ? { system: "resign", side: move.side } : answerFor(ruleset, s, move),
-          );
+        : apply(ruleset, s, answerOrResign(ruleset, s, move));
     if (!r.ok) throw new Error(`move rejected: ${r.error.code}`);
     states.push(deepFreeze(r.value.state));
   }

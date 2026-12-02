@@ -33,7 +33,7 @@ await onLocalStack("row-level security across every table on the local Supabase 
         // Refused outright, not just hidden by row-level security: every table revokes insert, update and delete
         // from clients, so an update or delete that merely changes zero rows means the grant was left in place.
         // On a table clients may read, a write grant left in place shows here as no error; on one they may not,
-        // Postgres refuses the filter anyway, and the read checks above cover it.
+        // Postgres refuses the filter anyway, and the read checks in rlsCatalogue.test.ts cover it.
         const updated = await db
           .from(table)
           .update(entry.touch(sample) as never)

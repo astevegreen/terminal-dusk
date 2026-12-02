@@ -1,27 +1,18 @@
 // Shared fixture of the local match tests (localMatch.test.ts and localMatch.archive.test.ts): a small two-turn
 // match, a clock that ticks once per call, and helpers to record frames and make the next legal move.
 import { legalAnswers, pendingFor, SIDES } from "@terminal-dusk/engine";
-import type { AnswerValue, CardDef, CardId, Ruleset, Side, Viewer } from "@terminal-dusk/engine";
+import type { AnswerValue, Ruleset, Side, Viewer } from "@terminal-dusk/engine";
 import { hostCreate } from "@terminal-dusk/host";
 import type { Frame, HostResult, MatchConfig, Submission } from "@terminal-dusk/host";
 import { createLocalMatch } from "../localMatch.ts";
 import type { LocalMatch } from "../localMatch.ts";
 import type { MatchTransport } from "../matchTransport.ts";
+import { card, LIO, SAE } from "./remoteGame.ts";
 
 export const SEED = "local-seed-1";
 export const T0 = 1_700_000_000_000;
 export const VIEWERS: Viewer[] = ["lio", "sae", "spectator"];
 
-const side = (id: CardId): Side | "neutral" => (id.startsWith("l") ? "lio" : id.startsWith("s") ? "sae" : "neutral");
-const card = (id: CardId): CardDef => ({
-  id,
-  era: id.startsWith("e") ? "late" : "test",
-  ops: 1,
-  affiliation: side(id),
-  effect: [],
-});
-const LIO = ["l1", "l2", "l3", "l4"];
-const SAE = ["s1", "s2", "s3", "s4"];
 export const ruleset: Ruleset = {
   id: "local-test-ruleset",
   cards: [...LIO, ...SAE, "n1", "n2", "z1", "z2", "z3", "e1", "e2"].map(card),

@@ -13,12 +13,10 @@ export const deckOf = (n: number): number[] => [n, n, n, n, n, n];
  * A map game at LIO's first play where every LIO Contingency card is `lio` and every SAE card `sae`, with
  * influence set from `counts` (0 where none is given), or the map's start.
  */
-export function game(
-  draws: { lio: number; sae: number } = { lio: 3, sae: 3 },
-  counts?: Counts,
-  rs = ruleset,
-): GameState {
-  const setup = { ...mapSetup(), contingency: { lio: deckOf(draws.lio), sae: deckOf(draws.sae), world: deckOf(1) } };
+const DEFAULT_DRAWS = { lio: 3, sae: 3 };
+export function game(draws?: { lio: number; sae: number }, counts?: Counts, rs = ruleset): GameState {
+  const { lio, sae } = draws ?? DEFAULT_DRAWS;
+  const setup = { ...mapSetup(), contingency: { lio: deckOf(lio), sae: deckOf(sae), world: deckOf(1) } };
   const state = playAnswers(startGame(2, 1, rs, setup), 2, rs);
   // The influence comes from mapGame: the same map, so the same countries in the same order.
   return counts === undefined

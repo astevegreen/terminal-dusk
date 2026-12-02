@@ -160,11 +160,6 @@
       "count": 1
     }
   },
-  "packages/app/src/transport/test/localMatchFixture.ts": {
-    "sonarjs/no-nested-conditional": {
-      "count": 1
-    }
-  },
   "packages/app/src/transport/remoteMatch.submit.test.ts": {
     "sonarjs/cognitive-complexity": {
       "count": 1
@@ -334,11 +329,6 @@
   "packages/engine/src/types.ts": {
     "sonarjs/redundant-type-aliases": {
       "count": 5
-    }
-  },
-  "packages/engine/src/test/viewsGames.ts": {
-    "sonarjs/no-nested-conditional": {
-      "count": 1
     }
   },
   "packages/host/src/glicko2.test.ts": {

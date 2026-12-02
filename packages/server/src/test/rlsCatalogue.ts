@@ -172,7 +172,12 @@ export const CATALOGUE: Record<string, Entry> = {
     touch: (row) => ({ created_at: Number(row.created_at) + 1 }),
   },
 };
-export const TABLES = Object.keys(CATALOGUE).toSorted();
+/** Code-unit order, which is what a plain sort gives, so no list changes order. */
+const byCodeUnit = (a: string, b: string): number => {
+  if (a < b) return -1;
+  return a > b ? 1 : 0;
+};
+export const TABLES = Object.keys(CATALOGUE).toSorted(byCodeUnit);
 
 /** The table names in the stack's API description (PostgREST's OpenAPI root), read with the service key. */
 export async function exposedTables(keys: StackKeys): Promise<string[]> {
@@ -182,7 +187,7 @@ export async function exposedTables(keys: StackKeys): Promise<string[]> {
   if (!response.ok) throw new Error(`the API description did not load: HTTP ${response.status}`);
   const description = (await response.json()) as { definitions?: Record<string, unknown> };
   if (!description.definitions) throw new Error("the API description lists no tables");
-  return Object.keys(description.definitions).toSorted();
+  return Object.keys(description.definitions).toSorted(byCodeUnit);
 }
 
 /**
@@ -226,7 +231,7 @@ export function setUpCatalogue(keys: StackKeys) {
     if (error) throw new Error(`reading ${table} failed with ${error.code}`);
     return (data as Row[])
       .map((row) => JSON.stringify(row))
-      .toSorted()
+      .toSorted(byCodeUnit)
       .map((text) => JSON.parse(text) as Row);
   };
 
@@ -304,8 +309,11 @@ export function setUpCatalogue(keys: StackKeys) {
       await service.from("checkout_attempt").delete().eq("player", seeded.player);
       await service.from("rating").delete().eq("player", seeded.player);
       await service.from("rating_change").delete().eq("player", seeded.player);
-      for (const table of ["entitlement_refund", "entitlement_chargeback", "checkout_unmatched"])
-        await service.from(table).delete().eq("receipt_ref", seeded.receipt);
+      await Promise.all(
+        ["entitlement_refund", "entitlement_chargeback", "checkout_unmatched"].map((table) =>
+          service.from(table).delete().eq("receipt_ref", seeded.receipt),
+        ),
+      );
     }
     await cleanUp(service, matchIds, users);
   }, 60_000);
