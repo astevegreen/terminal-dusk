@@ -68,3 +68,21 @@ describe("the tutorial match tells the coach panel (#781)", () => {
     started.session.stop();
   });
 });
+
+describe("the tutorial match passes the lesson's asides to the coach panel (#832)", () => {
+  it("carries the runner's aside, which is a line of the lesson and is null before and after", async () => {
+    const started = start();
+    await flush();
+    const match = started.match!;
+    expect(match.coaching().aside).toBeNull();
+    const seen: (string | null)[] = [];
+    match.subscribeCoaching(() => seen.push(match.coaching().aside));
+    await playUntil(started, (s) => s.match!.coaching().over);
+    const lines = new Set((real.asides ?? []).map((a) => a.say));
+    const shown = seen.filter((a): a is string => a !== null);
+    expect(shown.length, "an aside showed in this game").toBeGreaterThan(0);
+    for (const aside of shown) expect(lines.has(aside)).toBe(true);
+    expect(match.coaching().aside, "none once the coaching is over").toBeNull();
+    started.session.stop();
+  });
+});

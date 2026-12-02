@@ -12,7 +12,10 @@ import { expectNoPageScroll, expectTapTargets, shoot } from "./measure.ts";
 import { fixRandom } from "./start.ts";
 
 type Piece = string | { country: string } | { region: string };
-type Lesson = { chapters: { title: string; steps: { piece?: Piece }[] }[] };
+type Lesson = {
+  chapters: { title: string; steps: { piece?: Piece; say: string | string[] }[] }[];
+  asides?: { say: string }[];
+};
 
 const lesson = JSON.parse(
   readFileSync(new URL("../../content/tutorial/first-game.json", import.meta.url), "utf8"),
@@ -46,21 +49,26 @@ type Measured = {
 async function measureSteps(page: Page): Promise<void> {
   await page.evaluate((pieces) => {
     const seen: Measured[] = [];
-    Object.assign(window, { coachSteps: seen });
+    const withAside: Measured[] = [];
+    Object.assign(window, { coachSteps: seen, coachAsides: withAside });
     const rect = (el: Element): Rect => el.getBoundingClientRect().toJSON() as Rect;
     const measure = (): void => {
       const panel = document.querySelector(".tutorial-coach");
       const text = panel?.querySelector(".coaching-text")?.textContent;
       const chapter = panel?.querySelector(".coaching-chapter")?.textContent;
-      if (!panel || !text || !chapter) return;
-      if (seen.some((step) => step.chapter === chapter && step.text === text)) return;
+      const aside = panel?.querySelector(".coaching-aside")?.textContent;
+      if (!panel) return;
+      // The panel while an aside shows (#832), with or without a step's words: measured once per aside.
+      const target = aside && !withAside.some((s) => s.text === aside) ? withAside : seen;
+      if (target === seen && (!text || !chapter)) return;
+      if (target === seen && seen.some((step) => step.chapter === chapter && step.text === text)) return;
       const about = panel.querySelector(".coaching .sr-only")?.textContent ?? null;
       const named = Object.values(pieces).find((p) => about === `About: ${p.name}.`);
       const piece = named ? document.querySelector(named.selector) : null;
       const ring = document.querySelector<HTMLElement>(".tutorial-ring")!;
-      seen.push({
-        chapter,
-        text,
+      target.push({
+        chapter: chapter ?? "",
+        text: target === withAside ? aside! : text!,
         about,
         panel: rect(panel),
         ring: ring.hidden ? null : rect(ring),
@@ -84,6 +92,8 @@ async function measureSteps(page: Page): Promise<void> {
 
 const stepsOf = (page: Page): Promise<Measured[]> =>
   page.evaluate(() => (window as unknown as { coachSteps: Measured[] }).coachSteps);
+const asidesOf = (page: Page): Promise<Measured[]> =>
+  page.evaluate(() => (window as unknown as { coachAsides: Measured[] }).coachAsides);
 
 /** Whether two boxes share any area; touching edges do not count. */
 const overlaps = (a: Rect, b: Rect): boolean =>
@@ -188,6 +198,66 @@ test("every step's panel is on screen beside its piece, never over it, with a ri
     const where = `${step.chapter}: ${step.text.slice(0, 40)}`;
     expectPanel(step, page.viewportSize()!, where);
     expectRing(step, page.viewportSize()!, where);
+  }
+
+  // An aside that happens to fire in this game (which ones do depends on the play) is a lesson line, and the panel
+  // fits; the test below measures the worst case on purpose.
+  const lines = new Set((lesson.asides ?? []).map((a) => a.say));
+  for (const step of await asidesOf(page)) {
+    const where = `aside: ${step.text.slice(0, 40)}`;
+    expect(lines.has(step.text), `${where}: words from the lesson`).toBe(true);
+    expectPanel(step, page.viewportSize()!, where);
+    if (step.piece) expect(overlaps(step.panel, step.piece), `${where}: over its piece`).toBe(false);
+  }
+});
+
+test("the panel with the longest lesson aside under the longest step still fits and covers no button (#832)", async ({
+  page,
+}) => {
+  await openTutorial(page);
+  await yourDecision(page).waitFor();
+  const longest = (lines: string[]): string => lines.reduce((a, b) => (b.length > a.length ? b : a), "");
+  const say = longest(lesson.chapters.flatMap((c) => c.steps.map((s) => [s.say].flat().join("\n\n"))));
+  const aside = longest((lesson.asides ?? []).map((a) => a.say));
+  // The words are the lesson's own; the panel's layout follows the page every frame, so it re-fits to them.
+  await page.evaluate(
+    ([sayText, asideText]) => {
+      const body = document.querySelector(".tutorial-coach .coaching")!;
+      body.querySelector(".coaching-text")!.textContent = sayText!;
+      body.querySelector(".coaching-aside")?.remove();
+      const line = document.createElement("p");
+      line.className = "coaching-aside";
+      line.textContent = asideText!;
+      body.append(line);
+    },
+    [say, aside],
+  );
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  const viewport = page.viewportSize()!;
+  const measured = await page.evaluate(() => {
+    const rect = (el: Element) => el.getBoundingClientRect().toJSON() as Rect;
+    const panel = document.querySelector(".tutorial-coach")!;
+    return {
+      panel: rect(panel),
+      bars: [...document.querySelectorAll(".game-top, .game-prompt, .game-bottom, .game-banner, .dm-tools")]
+        .map(rect)
+        .filter((bar) => bar.width > 0 && bar.height > 0),
+      hand: rect(document.querySelector('[data-testid="hand"]')!),
+      buttons: [...panel.querySelectorAll("button")]
+        .filter((b) => b.getClientRects().length > 0)
+        .map((b) => ({ name: b.textContent ?? "", ...rect(b) })),
+    };
+  });
+  expect(measured.panel.left).toBeGreaterThanOrEqual(0);
+  expect(measured.panel.top).toBeGreaterThanOrEqual(0);
+  expect(measured.panel.right).toBeLessThanOrEqual(viewport.width);
+  expect(measured.panel.bottom).toBeLessThanOrEqual(viewport.height);
+  for (const bar of measured.bars) expect(overlaps(measured.panel as Rect, bar), "over a bar").toBe(false);
+  expect(overlaps(measured.panel as Rect, measured.hand), "over the hand").toBe(false);
+  expect(measured.buttons.map((b) => b.name)).toContain("Next");
+  for (const b of measured.buttons) {
+    expect(b.height, b.name).toBeGreaterThanOrEqual(44);
+    expect(b.width, b.name).toBeGreaterThanOrEqual(44);
   }
 });
 

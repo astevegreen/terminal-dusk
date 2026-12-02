@@ -30,3 +30,23 @@ describe("the coaching panel (#641)", () => {
     expect(html({ text: null, chapter: null, style: null })).toBe("");
   });
 });
+
+describe("the coaching panel's aside (#832)", () => {
+  it("shows the aside in its own line after the step's words, inside the status region", () => {
+    const out = html({ text: "Play a card.", chapter: "C", style: "coach", aside: "An aside." });
+    expect(out).toContain('class="coaching-aside"');
+    expect(out.indexOf("Play a card.")).toBeLessThan(out.indexOf("An aside."));
+    expect(out.indexOf('role="status"')).toBeLessThan(out.indexOf("An aside."));
+  });
+
+  it("shows an aside between steps, when the coach says nothing", () => {
+    const out = html({ text: null, chapter: "C", style: null, aside: "An aside." });
+    expect(out).toContain("An aside.");
+    expect(out).not.toContain("coaching-text");
+  });
+
+  it("shows no aside line without one", () => {
+    expect(html({ text: "Say", chapter: "C", style: "coach", aside: null })).not.toContain("coaching-aside");
+    expect(html({ text: "Say", chapter: "C", style: "coach" })).not.toContain("coaching-aside");
+  });
+});
