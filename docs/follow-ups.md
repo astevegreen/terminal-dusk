@@ -57,8 +57,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   cannot give a deleted account a copy. It also clears a used gift code's `gift_code.redeemed_by` without making
   the code usable again: the table's check ties it to `redeemed_at`, so that check changes in a new migration (#710).
   [27 Nov 2026, #683, architect]
-- ProfileView has no entry point in the app and no Playwright smoke test: link it from a screen and add a smoke test
-  that opens it. [28 Nov 2026, reviewer on #728]
 - The approved home menu (`docs/design/screen-layout.md`, Home menu row) shows Continue game, Replays and Settings,
   but none of those screens exists, so the menu (`packages/app/src/home/HomeScreen.tsx`, #769) holds today's
   entries. Each is a new screen and needs its own task. [29 Nov 2026, reviewer on the Phase 3 issues]
