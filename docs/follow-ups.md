@@ -106,8 +106,6 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - SonarCloud flags three minor things in `tools/hooks/hookspath-ask.mjs`: `String.fromCharCode` twice (line 39,
   wants `fromCodePoint`) and a global regex at line 222 that `replaceAll` can do. Fix them in the root copy with
   the findings above. [30 Nov 2026, SonarCloud on #791]
-- `reusableVerdict` (`tools/gemini/rails.mjs:155`) reuses an earlier audit comment without checking
-  `trustedComment(c)`; require it too. [28 Nov 2026, reviewer on #755]
 - Agents comment as astevegreen while greenbeanbot is suspended, so after the bot returns a `Blocked:` comment an
   agent posted as the owner can read as the owner's answer (`tools/sprint/rules.mjs:207` `ownerAnswer`): check blocked
   issues then, or mark agent comments so the queue stops relying on the author (7 Nov 2026, review of #540).
@@ -149,12 +147,6 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   verdict `retry` there: the rail audit (`tools/gemini-audit.mjs:215-219`), a diff too long to send whole
   (`tools/gemini/gemini-api.mjs:60`), and spec and repo audits (`gemini-api.mjs:66`). Each is a choice the code comments explain;
   a PR touching a rail waits for a local run. [7 Nov 2026, reviewer on #538]
-- `tools/github-rest.mjs` (`isDecisionComment`, `issue`) and `tools/github-trust.mjs` now decide whose comments
-  override the spec agy reviews against, and neither is a rail (`tools/gemini/rails.mjs:11-21`), so loosening them
-  gets no rail audit: add both. [27 Nov 2026, #672]
-- agy's audit sends a linked issue's body as the spec whoever opened the issue (`tools/gemini-audit.mjs`
-  `prMaterial`), unlike the sprint queue, which takes only issues `trustedIssue` passes: say so in the material, or
-  leave a stranger's body out. [27 Nov 2026, #672]
 - A cloud session's GitHub writes go through `gh api` (GraphQL answers 403 there), and `tools/hooks/bash-guard.mjs:267`
   asks the owner about every `gh api` write, so orchestrator C prompts for each PR comment: let a short list of
   writes to this repository through, such as issue and PR comments. This changes a hook, so it needs the owner's yes
