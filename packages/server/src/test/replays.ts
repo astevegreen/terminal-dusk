@@ -38,6 +38,7 @@ export async function finishedMatch(how: "play" | "resign", archives?: ArchiveSt
   const { store, memoryArchives, deps } = replayWorld(archives);
   let now = NOW;
   let last: SubmitOutcome | null = null;
+  // Each answer reads the state the previous one saved, so the awaits in this loop are sequential on purpose.
   for (;;) {
     const { record, secret } = (await store.load(MATCH))!;
     if (record.status.kind !== "active") {
@@ -45,11 +46,11 @@ export async function finishedMatch(how: "play" | "resign", archives?: ArchiveSt
       return { store, archives: memoryArchives, deps, record, secret, last };
     }
     if (how === "resign") {
-      last = await submit(deps, { matchId: MATCH, player: "alice", body: { resign: true }, now: ++now });
+      last = await submit(deps, { matchId: MATCH, player: "alice", body: { resign: true }, now: ++now }); // NOSONAR: await in a loop, sequential on purpose
     } else {
       const side = nextSide(secret);
       const body = bodyFor(record.seq, secret, side);
-      last = await submit(deps, { matchId: MATCH, player: record.players[side], body, now: ++now });
+      last = await submit(deps, { matchId: MATCH, player: record.players[side], body, now: ++now }); // NOSONAR: await in a loop, sequential on purpose
     }
     if (!last.ok) throw new Error(`submit refused: ${last.error.code}`);
   }

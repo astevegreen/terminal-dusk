@@ -37,7 +37,8 @@ export async function sweepDeadlines(
   const due = await attempt(() => store.due(now));
   if (!due.ok) return [];
   const results: SweepResult[] = [];
-  for (const matchId of due.value) results.push(await sweepOne(store, rulesetFor, matchId, now, archives));
+  // One match at a time on purpose: each sweep commits its step before the next match is read.
+  for (const matchId of due.value) results.push(await sweepOne(store, rulesetFor, matchId, now, archives)); // NOSONAR: await in a loop, sequential on purpose
   return results;
 }
 
