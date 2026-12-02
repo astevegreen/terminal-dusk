@@ -60,9 +60,14 @@ export async function expectFits(page: Page, panel: Locator): Promise<void> {
   expect(
     await panel.evaluate((el) => el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1),
   ).toBe(true);
-  for (const button of await panel.getByRole("button").all()) {
-    expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  }
+  const heights = await panel
+    .getByRole("button")
+    .evaluateAll((all) => all.map((b) => b.getBoundingClientRect().height));
+  expect(heights.length).toBeGreaterThan(0);
+  expect(
+    heights.filter((h) => h < 44),
+    "buttons shorter than 44 px",
+  ).toEqual([]);
 }
 
 /** Every visible button and menu is at least a tap target (44 px) tall and wide (#495). Names any that is not. */
