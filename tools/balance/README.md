@@ -189,3 +189,20 @@ through the match host, with the two tiers swapping sides every game. It prints 
 rate, each tier's wins by the side it played, draws and the average game length. It checks the Decision 8 gate for the
 pairing: Medium beats Easy in over 75% of games, Hard beats Medium in over 65% (draws count against), and exits 1 when
 it fails. 100 Medium-vs-Easy games take about 7 seconds; 200 Hard-vs-Medium games take about 21 minutes.
+
+## The side-balance report (real ranked games)
+
+`node tools/balance/side-balance.mjs <file.json> [--enough <games>] [--json]` reads finished ranked games from a JSON
+file and prints, for LIO and SAE, wins, losses and draws, the share of games each side won (draws count as games),
+and the average rating move of the player on each side. It never touches the live database: the file is a copy of
+rows, `{ "matches": [`match` rows], "ratingChanges": [`rating_change` rows] }` (see
+`tools/balance/fixtures/side-balance-games.json`). It reads only the ids, the `ranked` flag, the result in `status`
+and the two ratings of each `rating_change` row; a seed or any other column is never read or printed. A game that is
+not ranked, not over, or listed twice is skipped and counted. A loss on time and a resignation count as
+losses (the other side wins), as the owner approved (27 Nov 2026).
+
+The last line says how many games the sample has and the margin of error of a win share at that size. The owner
+decides how many games are enough: with `--enough <games>` the line says how many more are needed, and without it
+says that no threshold is set. The report gives no verdict of its own.
+
+The phase 6 end-to-end check (buy, play a ranked game, rating moves, refund) is `tests/fuzz/phase6Gate.test.ts`.
