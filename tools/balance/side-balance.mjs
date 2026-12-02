@@ -92,7 +92,7 @@ export function formatSideBalance(stats, enough = null) {
   const widths = rows[0].map((_, c) => Math.max(...rows.map((r) => String(r[c]).length)));
   const table = rows.map((r) =>
     r
-      .map((cell, c) => String(cell).padEnd(widths[c]))
+      .map((cell, c) => String(cell).padEnd(widths[c] ?? 0))
       .join("  ")
       .trimEnd(),
   );
