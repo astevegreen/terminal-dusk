@@ -12,12 +12,14 @@ export const apart = (a: Box, b: Box): boolean =>
 
 const text = (b: Box): string => `${b.x},${b.y} ${b.width}x${b.height}`;
 
-/** Each piece showing in every one of `seen` whose box in one differs from its box in the first, named. */
-export function movedBetween(seen: Readonly<Record<string, FixedBoxes>>): string[] {
+/** Each piece showing in every one of `seen` (but those in `skip`) whose box in one differs from its box in the
+ *  first, named. */
+export function movedBetween(seen: Readonly<Record<string, FixedBoxes>>, skip: readonly string[] = []): string[] {
   const [first, ...rest] = Object.entries(seen);
   if (first === undefined) return [];
   const moved: string[] = [];
   for (const [piece, box] of Object.entries(first[1]) as [string, Box][]) {
+    if (skip.includes(piece)) continue;
     for (const [where, boxes] of rest) {
       const other = (boxes as Record<string, Box | undefined>)[piece];
       if (other !== undefined && apart(box, other))
@@ -27,9 +29,14 @@ export function movedBetween(seen: Readonly<Record<string, FixedBoxes>>): string
   return moved;
 }
 
-/** For each of `states`, the pieces that moved between the themes `themes` in `run`, and the states not recorded in
- *  every theme. */
-export function movedAcrossThemes(run: StateRun, states: readonly string[], themes: readonly string[]): string[] {
+/** For each of `states`, the pieces (but those in `skip`) that moved between the themes `themes` in `run`, and the
+ *  states not recorded in every theme. */
+export function movedAcrossThemes(
+  run: StateRun,
+  states: readonly string[],
+  themes: readonly string[],
+  skip: readonly string[] = [],
+): string[] {
   const problems: string[] = [];
   for (const state of states) {
     const seen: Record<string, FixedBoxes> = {};
@@ -38,7 +45,7 @@ export function movedAcrossThemes(run: StateRun, states: readonly string[], them
       if (boxes === undefined) problems.push(`${state}: not recorded in ${theme}`);
       else seen[theme] = boxes;
     }
-    problems.push(...movedBetween(seen).map((m) => `${state}: ${m}`));
+    problems.push(...movedBetween(seen, skip).map((m) => `${state}: ${m}`));
   }
   return problems;
 }

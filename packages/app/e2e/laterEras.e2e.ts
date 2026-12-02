@@ -36,16 +36,10 @@ test("each Era 2 and Era 3 game screen keeps its text whole and its tap targets 
   expect.soft(switches.map((s) => `${s.from} -> ${s.to}`)).toEqual(["terminal -> newsDesk", "newsDesk -> dashboard"]);
   for (const s of switches)
     expect.soft({ started: s.started, moved: s.moved }, `${s.from} -> ${s.to}`).toEqual({ started: [], moved: [] });
-  // The same state in each theme: the fixed pieces keep their boxes.
+  // The same state in each theme: the fixed pieces keep their boxes. In those states the banner holds the same
+  // question in every era. During a scoring walk it holds that frame's newest move, or nothing, so it is left out.
   expect.soft(movedAcrossThemes(run, BASELINE_STATES, ERA_THEMES)).toEqual([]);
-  expect
-    .soft(
-      movedAcrossThemes(
-        run,
-        LATER_ERA_STATES.filter((s) => !BASELINE_STATES.includes(s)),
-        ERA_THEMES.slice(1),
-      ),
-    )
-    .toEqual([]);
+  const scoring = LATER_ERA_STATES.filter((s) => !BASELINE_STATES.includes(s));
+  expect.soft(movedAcrossThemes(run, scoring, ERA_THEMES.slice(1), ["banner"])).toEqual([]);
   await finish(testInfo, run, LIVE_STATES);
 });
