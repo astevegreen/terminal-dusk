@@ -48,11 +48,12 @@ function statusText(frame: Frame): string {
 
 /**
  * The era's words, in the status bar and in the Details panel: `era` is the latest `eraStarted` event's; before the
- * first one, the era the frame shows is named (#669).
+ * first one, the era the frame shows is named (#669). A game with no map has no era, and no line (the rules do not
+ * change; the engine sets an era only with a map).
  */
-const eraLine = (pub: PublicState, era: EraId | null): string => {
+const eraLine = (pub: PublicState, era: EraId | null): string | null => {
   const shown = era ?? pub.era;
-  return shown === undefined ? "Era not shown yet" : eraText(shown);
+  return shown === undefined ? null : eraText(shown);
 };
 
 /**
@@ -63,6 +64,7 @@ export function StatusBar({ frame, era }: Readonly<{ frame: Frame; era: EraId | 
   const pub = frame.view.public;
   const shown = era ?? pub.era;
   const clock = shown === undefined ? null : eraClock(shown);
+  const line = eraLine(pub, era);
   return (
     <Region id="status-bar" title="Status" className="game-status">
       <span className="sr-only">{viewerText(frame)}</span>
@@ -77,7 +79,7 @@ export function StatusBar({ frame, era }: Readonly<{ frame: Frame; era: EraId | 
           <span className="strip-short">{clock.short}</span>
         </span>
       )}
-      <span className="sr-only">{eraLine(pub, era)}</span>
+      {line !== null && <span className="sr-only">{line}</span>}
       {/* Only the state text is a polite live region, so its change is announced and the rest is not. */}
       <output className="sr-only">{statusText(frame)}</output>
     </Region>
@@ -98,6 +100,7 @@ export function ThisGame({
 }: Readonly<{ frame: Frame; era: EraId | null; label: Label; note?: string | undefined; children?: ReactNode }>) {
   const pub = frame.view.public;
   const end = pub.map?.scoring?.track.end;
+  const line = eraLine(pub, era);
   const parts = [viewerText(frame), statusText(frame), playsText(pub)];
   if (end !== undefined) parts.push(`${end} at either end wins`);
   if (end !== undefined && pub.escalation !== undefined)
@@ -105,9 +108,11 @@ export function ThisGame({
   return (
     <Region id="this-game" title="This game">
       <p className="game-this-game">{parts.join(" · ")}</p>
-      <Region id="era" title="Era">
-        <p>{eraLine(pub, era)}</p>
-      </Region>
+      {line !== null && (
+        <Region id="era" title="Era">
+          <p>{line}</p>
+        </Region>
+      )}
       <Opponent frame={frame} />
       {note !== undefined && <p data-testid="ai-difficulty">{note}</p>}
       <p>{`Deck: ${frame.view.counts.deck} cards`}</p>

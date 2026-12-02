@@ -38,7 +38,7 @@ describe("the status bar's era (#669)", () => {
     expect(bar(undefined, "era-2")).toContain('<span class="sr-only">The Shock (Era 2, 2001–2008)</span>');
   });
 
-  it("says the era is not shown yet when the frame has none and no event was seen", () => {
-    expect(bar(undefined, null)).toContain('<span class="sr-only">Era not shown yet</span>');
+  it("shows no era line when the frame has none and no event was seen", () => {
+    expect(bar(undefined, null)).not.toContain("Era not shown yet");
   });
 });

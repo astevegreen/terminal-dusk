@@ -18,6 +18,8 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   against Medium is 47%. Find what Hard does less well as SAE (`packages/ai/src/`), like #628 did for Unified
   command; the run's per-card tables and its tech race attempts (SAE 4, LIO 0 in 100 games) are a start.
   [27 Nov 2026, balance re-measure; owner kept the numbers]
+  Decided, no AI change: #694 closed. Over 100 Hard games, LIO beat SAE 65-31-4. Owner, 1 Dec 2026: "I approve all
+  the recommendations from the decisions for owner." Reopen only if a later measure shows Hard worse as SAE.
 - `docs/design/map-and-points.md` ("Map numbers", Open) still says the scenario data has not been changed to the
   21 Nov rules; the scenario is `packages/content/scenarios/base-game.json` since #575. Fix it at the next Notion
   promotion. [21 Nov 2026, #575]
@@ -62,9 +64,10 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   2026, reviewer and agy on #633]
 - `docs/design/core-loop.md` has a new "Missed deadlines" section (#611) with no Notion promotion entry in its header:
   record it at the next promotion. [22 Nov 2026, agy on #611]
-- A game with no map has no era in its frame (`packages/engine/src/createGame.ts:84-92` sets it only with a map), so
-  against the AI the free game says "Era not shown yet" for its whole length, and the base game until Era 2 starts.
-  The app already names the frame's era where there is one (#669); the engine side is lane C's. [27 Nov 2026, #669]
+- Decided, no engine change: a game with no map has no era in its frame (`packages/engine/src/createGame.ts:84-92`
+  sets it only with a map), and the app hides the "Era not shown yet" line (status bar and Details panel) instead of
+  showing it; the rules and goldens do not change. Owner, 1 Dec 2026: "I approve all the recommendations from the
+  decisions for owner." Delete this bullet when the engine ever sets an era without a map. [27 Nov 2026, #669]
 - Account deletion isn't built (`docs/architecture.md`, "Accounts and purchases"). When it is, it deletes the
   player's `entitlement` rows and nulls `entitlement_chargeback.player` and `platform`
   (`packages/server/supabase/migrations/20261101000000_paddle_chargebacks.sql`) so a later chargeback reversal
