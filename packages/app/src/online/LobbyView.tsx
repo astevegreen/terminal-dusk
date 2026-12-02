@@ -208,6 +208,8 @@ export type LobbyViewProps = {
   onOpen: (matchId: string) => void;
   /** Opens "Find a ranked game"; the button shows only when this is given (#682). */
   onFindRanked?: () => void;
+  /** Opens "My profile" (#842); the button shows only when this is given. */
+  onOpenProfile?: () => void;
   /** The account's other part, beside the lobby's: what the app sells (#685). */
   account?: ReactNode;
 };
@@ -220,6 +222,7 @@ export function LobbyView({
   onBack,
   onOpen,
   onFindRanked,
+  onOpenProfile,
   account,
 }: Readonly<LobbyViewProps>) {
   return (
@@ -228,6 +231,11 @@ export function LobbyView({
       {onFindRanked && (
         <button type="button" style={TAP} onClick={onFindRanked}>
           Find a ranked game
+        </button>
+      )}
+      {onOpenProfile && (
+        <button type="button" style={TAP} onClick={onOpenProfile}>
+          My profile
         </button>
       )}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 16 }}>
