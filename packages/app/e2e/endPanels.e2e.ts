@@ -3,8 +3,9 @@
 // order, and See the replay, New game and Home each open their screen. The free game against the Easy AI is played
 // out from the home screen; the unit tests (src/game/endPanels.dom.test.tsx) hold the content.
 import { expect, test } from "@playwright/test";
-import type { Locator, Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { answerOnce, gameOverLine, questionOf, walkToGameOverPanel, yourDecision } from "./answer.ts";
+import { expectFits } from "./measure.ts";
 import { menuBody, openMenu } from "./menu.ts";
 import { fixRandom } from "./start.ts";
 
@@ -28,22 +29,6 @@ async function playToTheEnd(page: Page): Promise<void> {
     await answerOnce(page);
   }
   await walkToGameOverPanel(page);
-}
-
-/** The panel is whole on the screen, nothing in it scrolls, and each button is a full 44 px tap. */
-async function expectFits(page: Page, panel: Locator): Promise<void> {
-  const size = page.viewportSize()!;
-  const box = (await panel.boundingBox())!;
-  expect(box.x).toBeGreaterThanOrEqual(0);
-  expect(box.y).toBeGreaterThanOrEqual(0);
-  expect(box.x + box.width).toBeLessThanOrEqual(size.width);
-  expect(box.y + box.height).toBeLessThanOrEqual(size.height);
-  expect(
-    await panel.evaluate((el) => el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1),
-  ).toBe(true);
-  for (const button of await panel.getByRole("button").all()) {
-    expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  }
 }
 
 test("the opening picks panel appears once both picks are revealed, fits, and closes with Escape", async ({

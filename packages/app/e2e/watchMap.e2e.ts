@@ -6,7 +6,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { countryButtons, decisionButtons } from "./answer.ts";
 import { tapRegion } from "./mapTaps.ts";
-import { box, coveredOnMap, expectNoPageScroll, expectTapTargets, shoot } from "./measure.ts";
+import { box, coveredOnMap, expectFits, expectNoPageScroll, expectTapTargets, shoot } from "./measure.ts";
 import { menuBody, menuButton, menuClick, openMenu } from "./menu.ts";
 
 const PAGE = "/e2e/watching/index.html";
@@ -19,8 +19,8 @@ async function expectTheWatchedMap(page: Page, panelOver = false): Promise<void>
   const mapBox = await box(map);
   expect(mapBox.width).toBeCloseTo(viewport.width, 0);
   expect(mapBox.height).toBeCloseTo(viewport.height, 0);
-  // A finished game's panel (#822) sits over the map on purpose, so its countries are covered there.
-  if (!panelOver) await expect.poll(() => coveredOnMap(page)).toEqual([]);
+  // A finished game's panel (#822) sits over the map on purpose: only markers under its own box are excused.
+  await expect.poll(() => coveredOnMap(page, panelOver ? "game-over-panel" : undefined)).toEqual([]);
   await expect(countryButtons(page)).toHaveCount(0);
   await expect(decisionButtons(page)).toHaveCount(0);
   await expectNoPageScroll(page);
@@ -65,6 +65,7 @@ test("a finished watched game shows the game over panel with Home, which goes wh
   const panel = page.getByTestId("game-over-panel");
   await expect(panel).toBeVisible();
   await expect(panel.getByRole("button", { name: "New game" })).toHaveCount(0);
+  await expectFits(page, panel);
   await expectNoPageScroll(page);
   await shoot(page, testInfo, "watch", "game-over-panel");
   await panel.getByRole("button", { name: "Home", exact: true }).click();
