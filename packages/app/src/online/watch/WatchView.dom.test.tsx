@@ -4,14 +4,15 @@
 import type { Frame } from "@terminal-dusk/host";
 import { firstDeckConfig, firstDeckRuleset, sixRegionMapConfig } from "@terminal-dusk/host/first-deck";
 import type { MatchConfig } from "@terminal-dusk/host";
-import { describe, expect, it } from "vitest";
+import { act } from "react";
+import { describe, expect, it, vi } from "vitest";
 import { pointsOf } from "../../displayText.ts";
 import { toRecording } from "../../replay/recording.ts";
 import type { ReplayRecording } from "../../replay/recording.ts";
 import { testScreen } from "../../test/screen.ts";
 import { cardAffiliation, cardName, cardQuestion } from "../../testMode/fixture.ts";
 import { createLocalMatch } from "../../transport/localMatch.ts";
-import type { OnlineGameSnapshot } from "../onlineGame.ts";
+import type { OnlineGameSnapshot, SeenFrame } from "../onlineGame.ts";
 import { WatchView } from "./WatchView.tsx";
 import type { WatchReplay } from "./WatchView.tsx";
 
@@ -73,14 +74,14 @@ describe("WatchView on the six-region map (#768)", () => {
     expect(screen.querySelector('[aria-label="Replay controls"]')).not.toBeNull();
   });
 
-  it("counts the moves so far in a live game, 'Move k of k', and follows the newest as moves arrive (#780)", async () => {
+  it("counts the moves so far in a live game, 'Move k of k' at the newest, and follows the newest as moves arrive (#780)", async () => {
     const { live } = await watched(sixRegionMapConfig());
     const move = (): string => screen.querySelector(".replay-move")?.textContent ?? "";
     await draw(live, "rival", null);
     expect(move()).toBe(`Move ${live.seq + 1} of ${live.seq + 1}`);
     await draw({ ...live, seq: live.seq + 3 }, "rival", null);
     expect(move()).toBe(`Move ${live.seq + 4} of ${live.seq + 4}`);
-    expect(screen.querySelector('nav[aria-label="Move counter"]')).not.toBeNull();
+    expect(screen.querySelector('nav[aria-label="Replay controls"]')).not.toBeNull();
   });
 
   it("shows no hidden card in a live watched game: no Hands button, no hand, none of the hands' cards (#780)", async () => {
@@ -102,5 +103,99 @@ describe("WatchView on the six-region map (#768)", () => {
     await draw(live, "rival", null);
     expect(countriesDrawn()).toBe(0);
     expect(screen.querySelector(".game-no-map")).not.toBeNull();
+  });
+});
+
+describe("a live watched game steps through the moves it has seen (#780)", () => {
+  const move = (): string => screen.querySelector(".replay-move")?.textContent ?? "";
+  const names = ["First", "Back", "Play", "Forward", "Last"];
+  /** The game as seen so far: moves arriving one after another, each with its own frame. */
+  const seenTo = (live: Frame, count: number): SeenFrame[] =>
+    Array.from({ length: count }, (_, i) => ({ frame: { ...live, seq: live.seq + i }, logCount: 0, era: null }));
+  const drawSeen = (seen: SeenFrame[], extra: Partial<OnlineGameSnapshot> = {}) =>
+    render(
+      <WatchView snapshot={{ ...snapshot(seen.at(-1)!.frame, "rival"), seen, ...extra }} replay={null} {...base} />,
+    );
+  // The menu has a Back of its own, so the step controls are looked up inside their own landmark.
+  const button = (name: string): HTMLButtonElement | undefined =>
+    [...screen.querySelectorAll<HTMLButtonElement>('nav[aria-label="Replay controls"] button')].find(
+      (b) => b.textContent === name,
+    );
+  const press = async (name: string): Promise<void> => {
+    expect(button(name), `a control named "${name}"`).toBeDefined();
+    await act(async () => button(name)!.click());
+  };
+  const disabled = (name: string): boolean => button(name)!.disabled;
+
+  it("shows First, Back, Play, Forward and Last, and 'Move k of N' with N the moves so far", async () => {
+    const { live } = await watched(sixRegionMapConfig());
+    await drawSeen(seenTo(live, 4));
+    expect(screen.querySelector('nav[aria-label="Replay controls"]')).not.toBeNull();
+    for (const name of names) expect(button(name), name).toBeDefined();
+    expect(move()).toBe(`Move ${live.seq + 4} of ${live.seq + 4}`);
+    expect(disabled("Last")).toBe(true);
+    expect(disabled("Back")).toBe(false);
+  });
+
+  it("steps Back and Forward, and Last returns to the newest", async () => {
+    const { live } = await watched(sixRegionMapConfig());
+    await drawSeen(seenTo(live, 4));
+    await press("Back");
+    await press("Back");
+    expect(move()).toBe(`Move ${live.seq + 2} of ${live.seq + 4}`);
+    await press("Forward");
+    expect(move()).toBe(`Move ${live.seq + 3} of ${live.seq + 4}`);
+    await press("First");
+    expect(move()).toBe(`Move ${live.seq + 1} of ${live.seq + 4}`);
+    expect(disabled("Back")).toBe(true);
+    await press("Last");
+    expect(move()).toBe(`Move ${live.seq + 4} of ${live.seq + 4}`);
+  });
+
+  it("follows the newest while at the newest, and keeps the viewed step when stepped back", async () => {
+    const { live } = await watched(sixRegionMapConfig());
+    await drawSeen(seenTo(live, 3));
+    await drawSeen(seenTo(live, 4));
+    expect(move()).toBe(`Move ${live.seq + 4} of ${live.seq + 4}`);
+    await press("Back");
+    await drawSeen(seenTo(live, 5));
+    expect(move()).toBe(`Move ${live.seq + 3} of ${live.seq + 5}`);
+    await press("Last");
+    expect(move()).toBe(`Move ${live.seq + 5} of ${live.seq + 5}`);
+    await drawSeen(seenTo(live, 6));
+    expect(move()).toBe(`Move ${live.seq + 6} of ${live.seq + 6}`);
+  });
+
+  it("Play steps forward on a fake clock and stops at the newest; Pause stops it", async () => {
+    vi.useFakeTimers();
+    try {
+      const { live } = await watched(sixRegionMapConfig());
+      await drawSeen(seenTo(live, 4));
+      await press("First");
+      await press("Play");
+      expect(button("Pause")).toBeDefined();
+      await act(async () => vi.advanceTimersByTime(1500));
+      expect(move()).toBe(`Move ${live.seq + 2} of ${live.seq + 4}`);
+      await press("Pause");
+      await act(async () => vi.advanceTimersByTime(5000));
+      expect(move()).toBe(`Move ${live.seq + 2} of ${live.seq + 4}`);
+      await press("Play");
+      await act(async () => vi.advanceTimersByTime(5000));
+      expect(move()).toBe(`Move ${live.seq + 4} of ${live.seq + 4}`);
+      expect(button("Play")).toBeDefined();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("shows no hidden card while stepping back", async () => {
+    const { live, recording } = await watched(sixRegionMapConfig());
+    await drawSeen(seenTo(live, 3));
+    await press("Back");
+    const html = screen.innerHTML;
+    for (const card of (["lio", "sae"] as const).flatMap((side) => recording.frames[0]!.view.sides[side].hand)) {
+      expect(html).not.toMatch(new RegExp(String.raw`\b${cardName(card)}\b`));
+      expect(html).not.toContain(`"${card}"`);
+    }
   });
 });

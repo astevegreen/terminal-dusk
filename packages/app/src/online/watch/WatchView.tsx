@@ -1,14 +1,13 @@
 // A watched game drawn from an online game snapshot: a "Watching" line, who is being waited for or how the
 // game ended, Back, and the board through the same GameScreen with no way to answer. A finished game shows its
-// replay when there is one. It uses no hooks, so tests can walk it without a browser.
+// replay when there is one. Its live board is LiveWatch, which steps through the moves seen (#780).
 import type { CardId } from "@terminal-dusk/engine";
 import type { CardAffiliation, CardQuestion } from "../../decisionPrompts.tsx";
 import { gameOverText } from "../../displayText.ts";
 import type { CardPoints, CardRules } from "../../displayText.ts";
-import { GameScreen } from "../../game/GameScreen.tsx";
-import { LiveMove } from "../../replay/ReplayControls.tsx";
 import { ReplayScreen } from "../../replay/ReplayScreen.tsx";
 import type { ReplayRecording } from "../../replay/recording.ts";
+import { LiveWatch } from "./LiveWatch.tsx";
 import { SIDE_NAME } from "../lobbyText.ts";
 import type { OnlineGameSnapshot } from "../onlineGame.ts";
 
@@ -75,10 +74,9 @@ export function WatchView({
   return (
     <main className="game-page">
       {showing ? (
-        <GameScreen
-          frame={frame}
-          log={snapshot.log}
-          era={snapshot.era}
+        <LiveWatch
+          snapshot={{ ...snapshot, frame }}
+          deadlines={turn === "over" ? undefined : snapshot.rings}
           label={label}
           question={question}
           rules={rules}
@@ -86,8 +84,6 @@ export function WatchView({
           affiliation={affiliation}
           onAnswer={undefined}
           refusal={null}
-          deadlines={turn === "over" ? undefined : snapshot.rings}
-          foot={<LiveMove seq={frame.seq} />}
           menu={
             <>
               {backButton}

@@ -16,6 +16,7 @@ describe("createOnlineGame: frames, log and turn", () => {
       frame: null,
       log: [],
       era: null,
+      seen: [],
       turn: "loading",
       deadline: null,
       refusal: null,
