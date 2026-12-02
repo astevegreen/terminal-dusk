@@ -203,9 +203,10 @@ export async function playRehearsalGame(rig: GameRig, options: GameOptions): Pro
         }
         result.framesChecked++;
         result.desyncs.push(...checkFrame(frame, snap, side, seq));
-        // The online screen reads the match row's clock after each new frame; that reply is checked like the rest.
-        await rig.readClock(side, recorded[side]);
       }
+      // The online screen reads the match row's clock after each new frame; that reply is checked like the rest.
+      // The seats' reads are independent (each has its own recorder, all at this seq), so they run together.
+      await Promise.all(SIDES.map((side) => rig.readClock(side, recorded[side])));
       const status = snap.secret.state.public.status;
       if (status.kind === "over") {
         result.finished = true;
