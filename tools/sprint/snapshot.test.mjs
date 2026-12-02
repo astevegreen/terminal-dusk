@@ -2,7 +2,7 @@
 // answers, that every list is paged, and that only what the owner, collaborators and the agents' App wrote is read.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkOf, closesOf, loadSnapshot } from "./snapshot.mjs";
+import { checkOf, closesOf, depsOf, loadSnapshot } from "./snapshot.mjs";
 import { octoberRepo, restComment, restGh, restIssue, restPr } from "./rest.fake.mjs";
 
 const NOW = new Date("2026-10-21T12:00:00Z");
@@ -179,6 +179,29 @@ test("closesOf reads GitHub's closing keywords for this repository, in order, on
   assert.deepEqual(closesOf("Fixes other/repo#3. Closes #4.", "o/r"), [4], "another repository's issue");
   assert.deepEqual(closesOf("This prefix #3 and closes the gap, see #8", "o/r"), []);
   assert.deepEqual(closesOf(null, "o/r"), []);
+});
+
+// The expected values are what the regular expression depsOf replaced gave for each body (checked when it was replaced),
+// except the empty section right before another heading: it read on into that next section, which was a bug.
+test("depsOf reads the text under the Depends on heading, up to the next ### section", () => {
+  const cases = [
+    ["### Summary\nx\n\n### Depends on\n\n#4, #5\n\n### Notes\nz", "#4, #5"],
+    ["### Depends on\n#4\n#6\n### Read first\nfiles", "#4\n#6"],
+    ["x\n### Depends on\n#4", "#4"],
+    ["x\n### Depends on\n", ""],
+    ["x\n### Depends on", null],
+    ["### Depends on\r\n\r\n#4\r\n#6\r\n\r\n### Notes\r\n", "#4\r\n#6"],
+    ["### depends ON\n\n\n  #4  \n", "#4"],
+    ["###   Depends on  \n#4", "#4"],
+    ["### Depends on\n### Notes\nz", ""],
+    ["no heading here\n#4", null],
+    ["", null],
+    [undefined, null],
+    [null, null],
+  ];
+  for (const [body, expected] of cases) {
+    assert.equal(depsOf(body), expected, JSON.stringify(body));
+  }
 });
 
 test("checkOf reads REST's lower-case check runs and commit statuses", () => {

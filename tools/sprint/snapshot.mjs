@@ -36,7 +36,17 @@ function trustedComments(gh, n) {
     .map((c) => ({ author: c.login ?? "", createdAt: c.createdAt, body: c.body ?? "" }));
 }
 
-const depsOf = (body) => /###\s*Depends on\s*\r?\n+([\s\S]*?)(\r?\n###|$)/i.exec(body ?? "")?.[1].trim() ?? null;
+// The text under an issue's "### Depends on" heading, up to the next "###" line; null with no heading, or with the
+// heading on the last line (nothing, not even a line break, follows it).
+const DEPENDS_HEADING = /^###\s*depends on$/i;
+export function depsOf(body) {
+  const lines = String(body ?? "").split("\n"); // a CRLF leaves its \r on the line, which trim() drops
+  const at = lines.findIndex((l) => DEPENDS_HEADING.test(l.trim()));
+  if (at < 0 || at === lines.length - 1) return null;
+  const rest = lines.slice(at + 1);
+  const end = rest.findIndex((l) => l.startsWith("###"));
+  return (end < 0 ? rest : rest.slice(0, end)).join("\n").trim();
+}
 
 // The issues a pull request closes, from GitHub's closing keywords in its body (closingIssuesReferences, the GraphQL
 // field, has no REST twin): "Closes #5", "fixes: owner/repo#5", "resolved https://github.com/owner/repo/issues/5",

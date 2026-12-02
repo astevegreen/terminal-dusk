@@ -761,11 +761,6 @@
       "count": 3
     }
   },
-  "tools/sprint/snapshot.mjs": {
-    "sonarjs/super-linear-regex": {
-      "count": 1
-    }
-  },
   "tools/sprint/sprint-doc.mjs": {
     "sonarjs/no-nested-conditional": {
       "count": 1

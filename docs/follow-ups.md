@@ -195,5 +195,10 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - At 844x390 the region header (`packages/app/src/game/map/RegionHeader.tsx`) sits over the top edge of the game over
   panel (`packages/app/src/game/endPanels.css`, z-index 2), hiding the panel's first line behind its arrows. Keep
   the panel below the header or hide the header while the panel shows. [1 Dec 2026, #779 merge check, shot at 844x390]
+- `loadSnapshot` (`tools/sprint/snapshot.mjs:69-88` and `:149`) spawns `gh` about 4 times per open non-fork pull
+  request (`pulls/{n}`, check runs, status, comments) and once per open issue (comments), on top of about 6 list calls:
+  around 75 sequential spawns for one `next` with 30 issues and 10 pull requests, where it was 7. The output is right,
+  only slower. Read all comments in one paged `repos/{owner}/{repo}/issues/comments?since=` call and group them by
+  issue. [2 Dec 2026, reviewer on #844]
 
 ## Docs
