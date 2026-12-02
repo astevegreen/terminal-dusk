@@ -6,7 +6,15 @@
 // test's output folder and attached.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { answerOnce, choiceButtons, countryButtons, playFromStrip, questionIdOf, yourDecision } from "./answer.ts";
+import {
+  answerOnce,
+  choiceButtons,
+  closeOpeningPanel,
+  countryButtons,
+  playFromStrip,
+  questionIdOf,
+  yourDecision,
+} from "./answer.ts";
 import { mapForm, tapMiddle, tapRegion } from "./mapTaps.ts";
 import { shoot } from "./measure.ts";
 import { startSixRegionGame } from "./start.ts";
@@ -158,6 +166,7 @@ test("a glowing badge tapped during a decision zooms in with the header, its reg
   const prompt = page.getByTestId("prompt");
   for (let step = 0; step < 80; step++) {
     await expect(yourDecision(page)).toBeVisible();
+    await closeOpeningPanel(page);
     if (/: place 1 influence/.test((await prompt.textContent()) ?? "")) break;
     // "Place influence" is above the hand, or on the card in play after a play (#775).
     const place = choiceButtons(page).getByText("Place influence", { exact: true });

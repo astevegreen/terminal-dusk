@@ -237,14 +237,14 @@ export async function playFromStrip(page: Page): Promise<void> {
   throw new Error("no card in the strip offers a choice that is taken");
 }
 
-/** Closes the opening picks panel (#779) as a player would, with Escape: it sits over the map and the hand once both
- *  picks are revealed, and a tap under it is caught by it. True when it was showing and is now closed. */
-export async function closeOpeningPanel(page: Page): Promise<boolean> {
+/** Closes the opening picks panel (#779) as a player does, with its Continue button (which leaves the card in play
+ *  open): the panel sits over the map and the hand once both picks are revealed, and a tap under it is caught by it.
+ *  Does nothing when it is not showing, which is also so once the panel clears itself at the next decision. */
+export async function closeOpeningPanel(page: Page): Promise<void> {
   const panel = page.getByTestId("opening-panel");
-  if (!(await panel.isVisible())) return false;
-  await page.keyboard.press("Escape");
+  if (!(await panel.isVisible())) return;
+  await panel.getByRole("button", { name: "Continue" }).click();
   await expect(panel).toBeHidden();
-  return true;
 }
 
 /**
@@ -254,10 +254,7 @@ export async function closeOpeningPanel(page: Page): Promise<boolean> {
  */
 export async function answerTowardPlacing(page: Page): Promise<void> {
   await closeOpeningPanel(page);
-  let names = (await choiceButtons(page).allTextContents()).filter((n) => n !== "Intervene");
-  // A panel (the opening picks, once closed) folds the card in play to its tab: its choices come back by opening it.
-  if (names.length === 0 && (await reopenPlayed(page)))
-    names = (await choiceButtons(page).allTextContents()).filter((n) => n !== "Intervene");
+  const names = (await choiceButtons(page).allTextContents()).filter((n) => n !== "Intervene");
   if (names.length === 0) return playFromStrip(page);
   const pick =
     names.find((n) => n === "Place influence") ??
