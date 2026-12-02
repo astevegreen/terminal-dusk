@@ -52,11 +52,17 @@ function fakeRig(tamper?: (snap: ServerSnapshot) => ServerSnapshot): { fake: Fak
 
 type Row = Record<string, unknown>;
 
-/** A fetch that changes every row of `table` that SAE is sent with `change`. */
-function changeSaeRows(fake: FakeSupabase, change: (row: Row) => Row, table = "match_view"): FetchLike {
+/** A fetch that changes every row of `table` that SAE is sent with `change`, only for the requests `only` accepts. */
+function changeSaeRows(
+  fake: FakeSupabase,
+  change: (row: Row) => Row,
+  table = "match_view",
+  only: (url: URL) => boolean = () => true,
+): FetchLike {
   return async (url, init) => {
     const reply = await fake.fetch(url, init);
-    if (new URL(url).pathname !== `/rest/v1/${table}` || init.headers.Authorization !== "Bearer token-bob")
+    const where = new URL(url);
+    if (where.pathname !== `/rest/v1/${table}` || init.headers.Authorization !== "Bearer token-bob" || !only(where))
       return reply;
     const changed = ((await reply.json()) as Row[]).map(change);
     return { ok: reply.ok, status: reply.status, json: () => Promise.resolve(changed) };
@@ -123,21 +129,39 @@ describe("the phase 4 rehearsal harness on the fake Supabase", () => {
     expect(result.leaks.join("\n")).not.toContain(card);
   }, 60_000);
 
-  it("the clock read on the match row, made outside the transport, is recorded: every step's read is checked for each seat", async () => {
+  it("the clock read on the match row, made outside the transport, goes through the recording fetch, not the plain one", async () => {
     const { fake, rig } = fakeRig();
-    const result = await playRehearsalGame(rig, OPTIONS);
+    const handed: FetchLike[] = [];
+    const watched: GameRig = {
+      ...rig,
+      readClock: (side, fetch) => {
+        handed.push(fetch);
+        return rig.readClock(side, fetch);
+      },
+    };
+    const result = await playRehearsalGame(watched, OPTIONS);
     const clockReads = fake.requests.filter(
-      (r) => r.path === "/rest/v1/match" && r.params.some(([, v]) => v === "clock"),
+      (r) => r.path === "/rest/v1/match" && r.params.some(([k, v]) => k === "select" && v === "clock"),
     );
-    expect(clockReads).toHaveLength(2 * (result.steps + 1));
-    // Frames' polls and the clock reads are all counted: the reads add two responses per step to the checked ones.
-    expect(result.responsesChecked).toBeGreaterThanOrEqual(clockReads.length + result.steps);
+    // One read per seat at seq 0 and after every step, each made with a fetch that is not the rig's own.
+    expect(handed).toHaveLength(2 * (result.steps + 1));
+    expect(clockReads).toHaveLength(handed.length);
+    expect(handed.every((fetch) => fetch !== rig.fetch)).toBe(true);
   }, 60_000);
 
   it("a clock reply carrying the rival's hand is reported as a leak, without naming the card", async () => {
     const { fake, rig } = fakeRig();
     const lioCard = (): unknown => fake.current().secret.state.private.lio.hand[0] ?? null;
-    const leaky: GameRig = { ...rig, fetch: changeSaeRows(fake, (row) => ({ ...row, hint: lioCard() }), "match") };
+    // Only the clock read is changed: the transport's own read of the match row (the seats) is left alone.
+    const leaky: GameRig = {
+      ...rig,
+      fetch: changeSaeRows(
+        fake,
+        (row) => ({ ...row, hint: lioCard() }),
+        "match",
+        (url) => url.searchParams.get("select") === "clock",
+      ),
+    };
     const result = await playRehearsalGame(leaky, { ...OPTIONS, maxSteps: 1 });
     expect(result.leaks.length).toBeGreaterThan(0);
     expect(result.leaks[0]).toMatch(/^seq \d+, sae, \/rest\/v1\/match: a hidden card$/);

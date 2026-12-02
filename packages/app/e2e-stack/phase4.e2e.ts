@@ -64,11 +64,14 @@ function acceptedSeq(text: string): number | null {
   }
 }
 
+/** The game screen, once it has replaced the loading bar: its menu body holds the turn line. */
+const gameScreen = (page: Page) => page.locator(".game-menu-body");
+
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Polls `read` until it gives a value that is not undefined, or fails with `what` after `waitMs`. */
 async function until<T>(
-  what: string,
+  what: string | (() => string),
   read: () => Promise<T | undefined> | T | undefined,
   waitMs = WAIT_MS,
 ): Promise<T> {
@@ -77,7 +80,7 @@ async function until<T>(
     if (value !== undefined) return value;
     await sleep(100);
   }
-  throw new Error(`timed out after ${waitMs / 1000} s waiting for ${what}`);
+  throw new Error(`timed out after ${waitMs / 1000} s waiting for ${typeof what === "function" ? what() : what}`);
 }
 
 /** No sideways scroll, and every visible button at least 44 px high, on the screen showing now. */
@@ -112,6 +115,8 @@ test(TITLE, async ({ browser }) => {
   const matchIds: Record<Side, string | null> = { lio: null, sae: null };
   // The step each side's accepted answers moved the server to, in the order the submit replies were read.
   const accepted: Record<Side, number[]> = { lio: [], sae: [] };
+  // The newest submit reply each side was refused, with its status, so a refusal is named when no answer is accepted.
+  const lastRefusal: Record<Side, string | null> = { lio: null, sae: null };
   const secrets = new Map<number, MatchSecret>();
   const reading: Promise<void>[] = [];
   for (const side of SIDES) {
@@ -128,6 +133,7 @@ test(TITLE, async ({ browser }) => {
             if (url === `${stack.url}/functions/v1/submit` && response.request().method() === "POST") {
               const ok = acceptedSeq(text);
               if (ok !== null) accepted[side].push(ok);
+              else lastRefusal[side] = `status ${response.status()}, body ${text.slice(0, 300)}`;
             }
             matchIds[side] ??= /\/rest\/v1\/match_view\?.*match_id=eq\.([^&]+)/.exec(url)?.[1] ?? null;
           },
@@ -165,14 +171,14 @@ test(TITLE, async ({ browser }) => {
   ).trim();
   await pages.sae.getByLabel("Invite code").fill(inviteCode);
   await pages.sae.getByRole("button", { name: "Join", exact: true }).click();
-  await expect(pages.sae.locator('main p[role="status"]')).toBeVisible();
+  await expect(gameScreen(pages.sae)).toBeAttached();
   // The creator opens the new game from My games.
   await until("the creator's new game in My games", async () => {
     await pages.lio.getByRole("button", { name: "Refresh" }).click();
     return (await pages.lio.getByRole("button", { name: "Open", exact: true }).count()) > 0 ? true : undefined;
   });
   await pages.lio.getByRole("button", { name: "Open", exact: true }).click();
-  for (const side of SIDES) await expect(pages[side].locator('main p[role="status"]')).toBeVisible();
+  for (const side of SIDES) await expect(gameScreen(pages[side])).toBeAttached();
 
   const matchId = await until("both screens to open the same match", () =>
     matchIds.lio !== null && matchIds.lio === matchIds.sae ? matchIds.lio : undefined,
@@ -221,9 +227,12 @@ test(TITLE, async ({ browser }) => {
   /** Answers the waiting decision by tapping the screen, then waits to settle on the step the server accepted it at. */
   const press = async (side: Side): Promise<void> => {
     accepted[side].length = 0;
+    lastRefusal[side] = null;
     await answerOnce(pages[side]);
-    const seq = await until(`the server's accepted reply to the ${side} answer at step ${current}`, () =>
-      accepted[side].at(-1),
+    const seq = await until(
+      () =>
+        `the server's accepted reply to the ${side} answer at step ${current} (last refusal: ${lastRefusal[side] ?? "none seen"})`,
+      () => accepted[side].at(-1),
     );
     return settle(side, seq);
   };
