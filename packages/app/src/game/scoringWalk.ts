@@ -1,0 +1,95 @@
+// An era's scoring as the scoring card and the total panel read it (#777; docs/design/screen-layout.md, Scoring card).
+// The frame's events say what scored: one `regionScored` per region in scoring order, each followed by the
+// `scoreChanged` that moved the track. This file only sorts them for the screen and reads each region's standing
+// (levels, countries, battlegrounds, closed) from the frame's public part with the engine's pure helpers (Decision 6):
+// the points and the track's moves are the events' own, never worked out here.
+import { controller } from "@terminal-dusk/engine";
+import type { EraId, GameEvent, PublicState, RegionId, RegionLevel, ScoreChanged, Side } from "@terminal-dusk/engine";
+import type { Frame } from "@terminal-dusk/host";
+import type { LogLine } from "../eventPresentation.ts";
+import { closedRegions, isBattleground, regionStanding } from "@terminal-dusk/host/first-deck";
+
+/** One region as the events scored it, and the track's move that followed it, if there was one. */
+export type ScoredRegion = { region: RegionId; lio: number; sae: number; move: { from: number; to: number } | null };
+
+/** A frame's scoring: its regions in order, and how the track moved over the whole of it (a tech race bonus too). */
+export type ScoringBatch = { regions: readonly ScoredRegion[]; track: { from: number; to: number } | null };
+
+/** What the walk keeps of one scoring: its events, sorted, and the public part of the frame they came in. */
+export type ScoringEntry = {
+  batch: ScoringBatch;
+  pub: PublicState;
+  frame: Frame;
+  /** The log and era the screen had with that frame, held with it. */
+  log: readonly LogLine[];
+  era: EraId | null;
+};
+
+/**
+ * The scoring in a frame's events, or null when no region scored. A region's own move is the `scoreChanged` that
+ * follows it, when the sides' points differ (an equal region never moves the track: a `scoreChanged` after it belongs
+ * to the tech race bonus that ends the era's scoring).
+ */
+export function scoringBatch(events: readonly GameEvent[]): ScoringBatch | null {
+  const regions: ScoredRegion[] = [];
+  const moves: ScoreChanged[] = [];
+  for (const event of events) {
+    if (event.kind === "regionScored") {
+      regions.push({ region: event.region, lio: event.lio, sae: event.sae, move: null });
+    } else if (event.kind === "scoreChanged") {
+      moves.push(event);
+      const last = regions.at(-1);
+      if (last?.move === null && last.lio !== last.sae) {
+        last.move = { from: event.from, to: event.to };
+      }
+    }
+  }
+  if (regions.length === 0) return null;
+  const first = moves[0];
+  const end = moves.at(-1);
+  return { regions, track: first === undefined || end === undefined ? null : { from: first.from, to: end.to } };
+}
+
+/** One side's standing in a region: its level, and how many countries and battlegrounds it controls there. */
+export type SideFacts = { level: RegionLevel; countries: number; battlegrounds: number };
+
+export type RegionFacts = {
+  name: string;
+  closed: boolean;
+  /** What each level is worth here, from the map's scoring data; none when the map lacks the region. */
+  worth: { present: number; ahead: number; all: number } | undefined;
+  countries: number;
+  battlegrounds: number;
+  sides: Record<Side, SideFacts>;
+};
+
+/** `region` as the public part `pub` shows it. */
+export function regionFacts(pub: PublicState, region: RegionId): RegionFacts {
+  const countries = (pub.map?.countries ?? []).filter((c) => c.region === region);
+  const grounds = countries.filter((c) => isBattleground(pub, c.id));
+  const amounts = pub.map?.scoring?.regions.find((r) => r.region === region);
+  const standing = amounts === undefined ? undefined : regionStanding(pub, amounts);
+  const held = (side: Side, list: typeof countries): number =>
+    list.filter((c) => controller(pub, c.id) === side).length;
+  const side = (s: Side): SideFacts => ({
+    level: standing?.[s].level ?? "none",
+    countries: held(s, countries),
+    battlegrounds: held(s, grounds),
+  });
+  return {
+    name: pub.map?.regions.find((r) => r.id === region)?.name ?? region,
+    closed: closedRegions(pub).includes(region),
+    worth: amounts === undefined ? undefined : { present: amounts.present, ahead: amounts.ahead, all: amounts.all },
+    countries: countries.length,
+    battlegrounds: grounds.length,
+    sides: { lio: side("lio"), sae: side("sae") },
+  };
+}
+
+/** Each level in words, as the region header says it. */
+export const LEVEL_WORDS: Record<RegionLevel, string> = {
+  none: "not present",
+  present: "present",
+  ahead: "ahead",
+  all: "holds every battleground",
+};

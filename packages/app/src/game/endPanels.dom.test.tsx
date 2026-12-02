@@ -52,6 +52,9 @@ async function show(frame: Frame, end: EndPanelProps | "none" = {}): Promise<voi
       endPanels={end === "none" ? undefined : end}
     />,
   );
+  // An era's scoring walks before the panels show (#777): Escape skips the walk and closes its total.
+  for (let i = 0; i < 3 && page.querySelector('[data-testid^="scoring-"]') !== null; i++)
+    await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
 }
 const opening = (): HTMLElement | null => page.querySelector('[data-testid="opening-panel"]');
 const gameOver = (): HTMLElement | null => page.querySelector('[data-testid="game-over-panel"]');

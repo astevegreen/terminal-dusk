@@ -3,7 +3,7 @@
 // game's end, each at least 44 px to tap at phone and desktop sizes and on a phone held upright (375x667).
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { answerOnce, yourDecision } from "./answer.ts";
+import { answerOnce, walkToGameOverPanel, yourDecision } from "./answer.ts";
 import { box, expectTapTargets, shoot } from "./measure.ts";
 import { menuBody, menuButton, openMenu } from "./menu.ts";
 import { fixRandom, pageSize } from "./start.ts";
@@ -66,6 +66,7 @@ test("the offer at a free game's end sells the Full Game, with Restore and a gif
     await answerOnce(page);
   }
   await expect(gameOver).toBeVisible();
+  await walkToGameOverPanel(page);
 
   const offer = page.getByRole("region", { name: "The Full Game" });
   const buy = offer.getByRole("button", { name: "Get the Full Game" });
