@@ -77,3 +77,49 @@ for (const tall of [false, true]) {
     });
   }
 }
+
+// Up or down is chosen from the middle of the whole map area, not of the part the tab leaves (#839): with a card in
+// play folded to its tab, a country whose centre lies between the two middles still opens its box DOWN, as it did
+// before the tab was counted, and the box still fits. (ZoomableMap passes the split; detailsPlace.test.ts covers the
+// function.) Only where the whole map shows plaques; a phone's badge would zoom instead.
+test("with a card in play, a country between the two middles still opens its box down, and the box fits above the tab", async ({
+  page,
+}) => {
+  // Skipped on a phone, on purpose: its whole map shows badges, which zoom instead of opening, so nothing to check.
+  test.skip(page.viewportSize()!.width < 1000, "a phone's whole map shows badges");
+  await startSixRegionGame(page);
+  await reachCardInPlay(page);
+  await page.keyboard.press("Escape");
+  const tab = page.getByTestId("played-tab");
+  await expect(tab).toBeVisible();
+  await expect.poll(async () => (await mapForm(page)).whole).toBe(true);
+  const area = await box(page.getByTestId("map-area").locator(".dm-view"));
+  const tabRoom = area.bottom - (await box(tab)).top + 8;
+  const fullMid = (area.top + area.bottom) / 2;
+  const shortMid = fullMid - tabRoom / 2;
+  const between = await page
+    .getByTestId("map-area")
+    .locator(".dm-marker")
+    .evaluateAll(
+      (all, [low, high]) =>
+        all
+          .map((m) => {
+            const r = m.querySelector("button")!.getBoundingClientRect();
+            return { id: m.getAttribute("data-country")!, y: r.top + r.height / 2 };
+          })
+          .filter((c) => c.y > low! + 4 && c.y < high! - 4)
+          .map((c) => c.id),
+      [shortMid, fullMid],
+    );
+  expect(between.length, "a country lies between the two middles").toBeGreaterThan(0);
+
+  const flag = marker(page, between[0]!);
+  const name = (await flag.getAttribute("title"))!;
+  await tapMiddle(page, flag);
+  const details = page.getByTestId("map-area").getByRole("dialog", { name });
+  await expect(details).toBeVisible();
+  await expect(page.locator(".dm-details")).toHaveAttribute("data-grow", "down");
+  const b = await box(details);
+  expect(b.top).toBeGreaterThanOrEqual(area.top - 1);
+  expect(b.bottom, "above the tab").toBeLessThanOrEqual((await box(tab)).top + 1);
+});
