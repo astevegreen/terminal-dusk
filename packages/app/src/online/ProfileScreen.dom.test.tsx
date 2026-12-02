@@ -84,6 +84,64 @@ describe("My profile from the online lobby", () => {
     expect(screen.textContent).toContain("The rating could not be read");
   });
 
+  it("reads the rating with a GET, never a write (hard rule 7)", async () => {
+    const fake = await openLobby();
+    fake.answerNext({ status: 200, body: [ROW] });
+    await press("My profile");
+    await settle();
+    expect(fake.requests.at(-1)!.method).toBe("GET");
+  });
+
+  describe("while the rating is still being read", () => {
+    /** The lobby, with every reply to the rating read held until `release` is called. */
+    async function openHeld() {
+      const fake = createFakeLobby();
+      let release: () => void = () => {};
+      const held = new Promise<void>((resolve) => (release = resolve));
+      const endpoint = {
+        ...fake.endpoint,
+        fetch: async (url: string) => {
+          if (url.includes("/rest/v1/rating?")) {
+            await held;
+            return { ok: true, status: 200, json: () => Promise.resolve([ROW]) };
+          }
+          return { ok: true, status: 200, json: () => Promise.resolve([]) };
+        },
+      };
+      const online: OnlineSetup = { auth: endpoint, store: memoryStore(), platform: "web", copy: () => {} };
+      const play: PlaySetup = {
+        clock: () => 0,
+        timers: fakeTimers(),
+        label: cardName,
+        question: cardQuestion,
+        affiliation: cardAffiliation,
+      };
+      await render(<LobbyFlow online={online} signIn={signIn} play={play} playerId={PLAYER} onBack={() => {}} />);
+      await settle();
+      return release;
+    }
+
+    it("shows Loading before the reply arrives, then the rating", async () => {
+      const release = await openHeld();
+      await press("My profile");
+      expect(screen.textContent).toContain("Loading");
+      expect(screen.querySelector("[data-testid=rating]")).toBeNull();
+      release();
+      await settle();
+      expect(screen.querySelector("[data-testid=rating]")!.textContent).toBe("Rating: 1512");
+    });
+
+    it("ignores a late reply after Back", async () => {
+      const release = await openHeld();
+      await press("My profile");
+      await press("Back");
+      release();
+      await settle();
+      expect(screen.querySelector("h1")!.textContent).toBe("Play online");
+      expect(screen.querySelector("[data-testid=rating]")).toBeNull();
+    });
+  });
+
   it("goes back to the lobby from Back", async () => {
     const fake = await openLobby();
     fake.answerNext({ status: 200, body: [ROW] });
