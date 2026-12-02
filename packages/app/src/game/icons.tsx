@@ -24,8 +24,8 @@ export function Chevron({ direction, size = 22 }: Readonly<{ direction: Directio
 /** The battleground mark after a country's name; it takes the plaque's text size. */
 export function Diamond() {
   return (
-    <svg aria-hidden="true" focusable="false" viewBox="0 0 10 10" width="0.8em" height="0.8em" className="icon-diamond">
-      <path d="M5 0.5L9.5 5L5 9.5L0.5 5Z" fill="currentColor" />
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 6 8" width="0.55em" height="0.73em" className="icon-diamond">
+      <path d="M3 0L6 4L3 8L0 4Z" fill="currentColor" />
     </svg>
   );
 }

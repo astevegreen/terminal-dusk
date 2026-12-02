@@ -12,16 +12,16 @@
   --type-md: calc(var(--type-base) * 1.15);
   --type-lg: calc(var(--type-base) * 1.4);
   --type-xl: calc(var(--type-base) * 1.85);
-}
-/* The map's lettering is drawn in screen pixels at every zoom, in plaques and badges of fixed size (map/mapTheme.css),
-   so its steps are fixed pixel sizes that do not grow with --type-base. */
-:root {
+  /* The map's lettering is drawn in screen pixels at every zoom, in plaques and badges of fixed size
+     (map/mapTheme.css), so its steps are fixed pixel sizes that do not grow with --type-base. */
+  --type-map-9: 9px;
   --type-map-10: 10px;
   --type-map-11: 11px;
   --type-map-12: 12px;
   --type-map-13: 13px;
   --type-map-14: 14px;
   --type-map-15: 15px;
+  --type-map-17: 17px;
 }
 @media (min-width: 1000px) {
   :root {

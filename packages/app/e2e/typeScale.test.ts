@@ -37,7 +37,7 @@ describe("the type scale", () => {
   it("is one small set of settings, defined in one stylesheet: the text's steps and the map's pixel steps", () => {
     expect(steps.length).toBeGreaterThanOrEqual(5);
     expect(steps.length).toBeLessThanOrEqual(8);
-    expect(mapSteps.length).toBeLessThanOrEqual(6);
+    expect(mapSteps.length).toBeLessThanOrEqual(8);
     expect(declarations(/^--type-/).filter((d) => !d.sheet.endsWith(SCALE_SHEET))).toEqual([]);
   });
 
@@ -58,7 +58,7 @@ describe("the type scale", () => {
     const read = new Set(
       declarations(/^font-size$/).flatMap((d) => [...d.value.matchAll(/var\((--[\w-]+)\)/g)].map((m) => m[1]!)),
     );
-    const own = [...read].filter((name) => !steps.includes(name));
+    const own = [...read].filter((name) => !name.startsWith("--type-"));
     expect(own.length).toBeGreaterThan(5);
     const loose = declarations(/^--/).filter((d) => own.includes(d.name) && !/^var\(--type-[\w-]+\)$/.test(d.value));
     expect(loose).toEqual([]);

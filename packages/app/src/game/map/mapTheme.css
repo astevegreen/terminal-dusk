@@ -95,6 +95,7 @@
   --map-chip-edge-width: 1px;
   --map-chip-radius: 4px;
   --map-chip-font-size: var(--type-map-10);
+  --map-label-closed-size: var(--type-map-9);
   --map-chip-line: 13px;
   --map-chip-pad: 2px;
   --map-chip-gap: 3px;
@@ -138,6 +139,7 @@
     --map-plaque-num-size: var(--type-map-11);
     --map-label-name-size: var(--type-map-14);
     --map-chip-font-size: var(--type-map-12);
+    --map-label-closed-size: var(--type-map-11);
     --map-chip-line: 16px;
     --map-chip-pad: 5px;
     --map-chip-gap: 4px;
