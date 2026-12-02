@@ -81,10 +81,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   flipping which words are visible, which a screen reader may not announce although the box is `aria-live`: have
   `showInHeader` also write the shown words into a visually hidden live line, and try it with a screen reader.
   [30 Nov 2026, agy on #797]
-- `MapControl.focus` (`packages/app/src/game/map/mapControl.ts:211`), `focusTransform`
-  (`packages/app/src/game/map/fitTransform.ts:92`) and `PICK_SCALE` (`packages/app/src/game/map/layout.ts:51`) are
-  now used only by their tests: since #772 a tap target is 44 px at every zoom, so nothing zooms a country up to be
-  picked. Remove them, or give the focus zoom #773's header a use. [30 Nov 2026, #772]
 - On the phone's whole map (844x390) the badges in Europe and the Middle East touch or overlap a little
   (`packages/app/src/game/map/markers.css`): a tap goes to the nearer centre, but they are hard to tell apart. Look
   again once #773's region labels and #770's banner settle the map area's size. [30 Nov 2026, #772 screenshots]

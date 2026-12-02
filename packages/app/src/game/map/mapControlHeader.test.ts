@@ -95,16 +95,15 @@ describe("zooming to a region, with the header over the top of the map (#773)", 
     expect(control.top()).toBe(ROOM);
   });
 
-  it("fits a focus zoom for a decision below the header too, and names it", () => {
+  it("fits a framing zoom for a decision below the header, and names it, again after the whole map", () => {
     // The zoom a badge's tap makes while a decision asks for a country.
     const { control, view, shown } = setUp();
     expect(control.frame(EAST, "east")).toBe(true);
     expect(drawn(view(), EAST).top).toBeGreaterThanOrEqual(ROOM + pad.h - 0.001);
     expect(shown.at(-1)).toBe("east");
     control.whole();
-    expect(control.focus({ x: 0, y: 0, w: 400, h: 300 }, { x: 200, y: 60 }, 1)).toBe(true);
-    expect(view().y).toBeLessThanOrEqual(ROOM);
-    expect(60 * view().scale + view().y).toBeGreaterThanOrEqual(ROOM);
+    expect(control.frame(WEST, "west")).toBe(true);
+    expect(drawn(view(), WEST).top).toBeGreaterThanOrEqual(ROOM + pad.h - 0.001);
     expect(shown.at(-1)).toBe("west");
   });
 
