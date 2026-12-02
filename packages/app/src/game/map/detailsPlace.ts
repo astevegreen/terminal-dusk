@@ -35,9 +35,12 @@ const clamp = (value: number, low: number, high: number): number => Math.max(low
 
 /**
  * Where the box of size `box` opens beside the country at `facts` in `view`, with plaques of `plaque`, inside `area`:
- * the part of the map area that shows (below the thin banner or region header, above the hand strip and the card in
- * play's tab). The usual choice goes first; the other way up or down, then the other side, are tried before the box is
- * moved along the edge, so it stays beside its country where it can. A box taller than `area` pins to its top.
+ * the part of the map area that shows (below the thin banner or region header, above the card in play's tab, inside
+ * its left and right edges). Up or down is chosen by which side of `split` (a y on screen) the country is on: the
+ * middle of the map area without the tab, so the tab does not change where a box that fits opens (#839). The usual
+ * choice goes first; the other way up or down is tried before the box is moved along the edge. (The other side is not
+ * tried: the side is already the right one whenever either side has room across.) A box taller than `area` pins to
+ * its top and gets a height to scroll inside.
  */
 export function detailsPlace(
   facts: Pick<CountryFacts, "x" | "y">,
@@ -45,28 +48,21 @@ export function detailsPlace(
   plaque: Size,
   area: Rect,
   box: Size,
+  split: number = area.y + area.h / 2,
 ): DetailsPlace {
   const c = onScreen(view, facts);
   const rightFits = c.x + plaque.w / 2 + GAP + box.w <= area.x + area.w;
   const leftFits = c.x - plaque.w / 2 - GAP - box.w >= area.x;
   const side: Way["side"] = !rightFits && leftFits ? "left" : "right";
-  const grow: Way["grow"] = c.y > area.y + area.h / 2 ? "up" : "down";
-  const other = (way: Way): Way => ({
-    side: way.side === "right" ? "left" : "right",
-    grow: way.grow === "down" ? "up" : "down",
-  });
-  const ways: Way[] = [
-    { side, grow },
-    { side, grow: other({ side, grow }).grow },
-    { side: other({ side, grow }).side, grow },
-    other({ side, grow }),
-  ];
-  for (const way of ways) if (fits(rectFor(c, way, plaque, box), area)) return { ...way, dx: 0, dy: 0 };
+  const grow: Way["grow"] = c.y > split ? "up" : "down";
+  const usual: Way = { side, grow };
+  const other: Way = { side, grow: grow === "down" ? "up" : "down" };
+  for (const way of [usual, other]) if (fits(rectFor(c, way, plaque, box), area)) return { ...way, dx: 0, dy: 0 };
 
-  // None fits whole: keep the usual way, shrink to the area when taller, and move along the edge to lie inside it.
+  // Neither fits whole: keep the usual way, shrink to the area when taller, and move along the edge to lie inside it.
   const h = Math.min(box.h, area.h);
-  const r = rectFor(c, { side, grow }, plaque, { w: box.w, h });
+  const r = rectFor(c, usual, plaque, { w: box.w, h });
   const dx = clamp(r.x, area.x, Math.max(area.x, area.x + area.w - box.w)) - r.x;
   const dy = clamp(r.y, area.y, area.y + area.h - h) - r.y;
-  return { side, grow, dx, dy, ...(box.h > area.h ? { maxH: area.h } : {}) };
+  return { ...usual, dx, dy, ...(box.h > area.h ? { maxH: area.h } : {}) };
 }

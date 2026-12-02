@@ -127,7 +127,9 @@ function ZoomableMapInner({
     const top = ctl.top();
     const area = { x: 0, y: top, w: map.clientWidth, h: Math.max(0, map.clientHeight - top - playedTabRoom(map)) };
     const plaque = ctl.plaque();
-    setOpen({ country, place: (box) => detailsPlace(at, view, plaque, area, box) });
+    // Up or down is chosen from the map area without the tab, as it was before the tab was counted.
+    const split = top + (map.clientHeight - top) / 2;
+    setOpen({ country, place: (box) => detailsPlace(at, view, plaque, area, box, split) });
   }, []);
 
   const markers = useMemo<MarkerHandlers>(

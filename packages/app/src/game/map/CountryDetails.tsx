@@ -11,6 +11,17 @@ import { DETAILS_H_GUESS, DETAILS_W } from "./detailsPlace.ts";
 import type { DetailsPlace } from "./detailsPlace.ts";
 import type { Size } from "./layout.ts";
 
+/**
+ * The box's size as it would be with no height limit. While a limit holds the box to the area it scrolls, and its
+ * scrollHeight is the whole content, so the borders (offset less client) are added to that. Zero sizes (nothing is
+ * drawn, as in a test) fall back to the guess.
+ */
+export function naturalSize(el: HTMLElement): Size {
+  const borders = el.offsetHeight - el.clientHeight;
+  const h = Math.max(el.offsetHeight, el.scrollHeight + borders);
+  return { w: el.offsetWidth || DETAILS_W, h: h || DETAILS_H_GUESS };
+}
+
 /** The shift and the height limit, as the stylesheet reads them (markers.css). */
 function boxStyle(at: DetailsPlace): CSSProperties | undefined {
   if (at.dx === 0 && at.dy === 0 && at.maxH === undefined) return undefined;
@@ -40,7 +51,7 @@ function CountryDetailsInner({ facts, place, onClose }: Readonly<DetailsProps>) 
   useLayoutEffect(() => {
     const el = box.current;
     if (el === null) return;
-    const next = place({ w: el.offsetWidth || DETAILS_W, h: el.offsetHeight || DETAILS_H_GUESS });
+    const next = place(naturalSize(el));
     setAt((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
   }, [place, facts.id]);
 

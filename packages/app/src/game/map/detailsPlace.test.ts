@@ -35,25 +35,41 @@ describe("detailsPlace", () => {
   it("opens left and up from a bottom-right country that has the room, as before", () => {
     expect(place(at(1280 - DETAILS_W, 500), WIDE)).toEqual({ side: "left", grow: "up", dx: 0, dy: 0 });
   });
-  it("a Belarus-like country low on the phone's map: up would pass the banner, so it clamps inside, Close above the hand strip", () => {
+  it("a Belarus-like country low on the phone's map: neither way fits whole, so the box moves down inside the area, Close above the hand strip", () => {
     const c = at(500, 210);
     const p = place(c, PHONE);
     expectInside(rectOf(c, p, BOX), PHONE);
     expect(p.maxH).toBeUndefined();
   });
-  it("a Ukraine-like country high on the phone's map: down would pass the hand strip, so it moves up inside the area", () => {
+  it("a Ukraine-like country high on the phone's map: the box lies inside the area, however it is placed", () => {
     const c = at(400, 60);
     const p = place(c, PHONE);
     expectInside(rectOf(c, p, BOX), PHONE);
   });
-  it("tries the other way up or down before moving the box", () => {
-    // In the top half but with room for the box only above the country's centre line: up fits, down does not.
-    const area: Rect = { x: 0, y: 0, w: 844, h: 300 };
-    const c = at(100, 140);
-    const p = place(c, area, { w: DETAILS_W, h: 160 });
-    expect(p).toEqual({ side: "right", grow: "down", dx: 0, dy: 0 });
-    const low = place(at(100, 260), area, { w: DETAILS_W, h: 160 });
-    expect(low).toEqual({ side: "right", grow: "up", dx: 0, dy: 0 });
+  it("tries the other way up or down before moving the box: down when up would pass the top, up when down would pass the bottom", () => {
+    const area: Rect = { x: 0, y: 0, w: 844, h: 400 };
+    // Split high, so the country counts as in the bottom half and "up" is the usual way: up does not fit, down does.
+    expect(detailsPlace(at(100, 100), IDENTITY, PLAQUE, area, BOX, 50)).toEqual({
+      side: "right",
+      grow: "down",
+      dx: 0,
+      dy: 0,
+    });
+    // Split low, so "down" is the usual way: down does not fit, up does.
+    expect(detailsPlace(at(100, 300), IDENTITY, PLAQUE, area, BOX, 350)).toEqual({
+      side: "right",
+      grow: "up",
+      dx: 0,
+      dy: 0,
+    });
+  });
+  it("splits up from down at the given line, not the middle of the shortened area: a card in play's tab changes nothing where the box fits", () => {
+    // The map area is 600 tall; the tab takes the bottom 56, so the area that fits is 544 tall.
+    const fit: Rect = { x: 0, y: 0, w: 1280, h: 544 };
+    const c = at(100, 290);
+    // The area's own middle (272) would send this country up; the map's middle (300) says down, and down fits.
+    expect(detailsPlace(c, IDENTITY, PLAQUE, fit, BOX)).toMatchObject({ grow: "up" });
+    expect(detailsPlace(c, IDENTITY, PLAQUE, fit, BOX, 300)).toEqual({ side: "right", grow: "down", dx: 0, dy: 0 });
   });
   it("a country near the left edge opens right, and near the right edge opens left, each whole inside the area", () => {
     for (const c of [at(20, 120), at(824, 120), at(20, 200), at(824, 200)]) {
@@ -70,6 +86,7 @@ describe("detailsPlace", () => {
     const c = at(130, 100);
     const p = place(c, narrow);
     expectInside(rectOf(c, p, BOX), narrow);
+    expect(p.side).toBe("right");
     expect(p.dx).not.toBe(0);
   });
   it("a box taller than the map pins to the top of the map area and shrinks to it, to scroll inside itself", () => {
