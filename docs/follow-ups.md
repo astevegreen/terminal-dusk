@@ -142,6 +142,10 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - `pnpm gate` lints packages only, so `tools/` can collect lint errors unseen (a `no-useless-escape` sat in
   `tools/hooks/handoff-nudge.test.mjs`): decide whether the gate lints changed tool files. [28 Nov 2026, temp-folder
   clean-up]
+- `pnpm gate` checks only the changed packages, not the code that imports them, so a change to a server type can
+  pass locally and fail CI's type check in `tests/` (`tests/fuzz/phase6Gate.test.ts` imports
+  `packages/server/src/submit.ts`; #860 added a required `SubmitDeps.archives` and CI's fuzz and golden-suite runs
+  failed). Have the gate also type-check `tests/` when a package it imports changes. [2 Dec 2026, #860]
 - Past 350 lines on main (15a0de3), outside `tools/sprint`, `tools/hooks` and `tools/gates`: `tools/gemini/agy.mjs`
   (402), `tools/gemini/agy.test.mjs` (401) and `tools/gemini-audit.mjs` (400). Split each by what it covers when
   next touched. [1 Dec 2026, overnight audit rotation]
