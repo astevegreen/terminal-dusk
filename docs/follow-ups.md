@@ -24,10 +24,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 
 ## App, host and server
 
-- On a phone (844x390) a country's details box (`packages/app/src/game/map/CountryDetails.tsx` `detailsPlace`, about
-  227 px tall) can run past the map area: it only picks up or down from the country's half. Zoomed into Europe,
-  Belarus's Close button sits under the hand strip, and Ukraine's name under the thin banner since #770 made the map
-  22 px shorter. Keep the box inside what shows of the map. [30 Nov 2026, #770 merge check]
 - The card in play's folded tab (#775, `packages/app/src/game/playedCard.css`) lies over the map's bottom left
   corner, which only today's six-region layout leaves empty at Whole map; a new map (#479) must keep that corner clear
   (`e2e/cardFace.e2e.ts` `expectClearOf` fails if a country lands there). Zoomed views already keep clear of it

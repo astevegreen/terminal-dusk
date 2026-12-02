@@ -27,7 +27,9 @@ describe("a country's details box closing", () => {
   const { render, press } = testScreen();
   const mount = async () => {
     const onClose = vi.fn();
-    await render(<CountryDetails facts={facts} place={{ side: "right", grow: "down" }} onClose={onClose} />);
+    await render(
+      <CountryDetails facts={facts} place={() => ({ side: "right", grow: "down", dx: 0, dy: 0 })} onClose={onClose} />,
+    );
     return onClose;
   };
 
