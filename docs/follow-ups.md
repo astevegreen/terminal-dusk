@@ -34,10 +34,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   decision banner, where card and country choices have not been since L6 (#486) and L7 (#487), and online games are
   on the map since #768: answer with `e2e/answer.ts`, re-check its 10-minute limit for a whole map game, and run it on
   the local stack (CI does not). [30 Nov 2026, #768]
-- Test the tutorial's never-stuck rule inside a whole match (`packages/app/src/tutorial/tutorialMatch.ts` `neverStuck`):
-  the placeholder lesson can't reach a step that refuses every legal answer. Once the real lesson exists, add a
-  lesson fixture whose coach step allows only an unaffordable country or a card used as a type it lacks.
-  [27 Nov 2026, agy on PR #661]
 - Events that arrive in one frame start their sounds at the same instant
   (`packages/app/src/audio/useEventSounds.tsx` `playEventSounds`): once sound files exist, listen to a busy move and
   stagger or merge them. [27 Nov 2026, #645]
