@@ -22,7 +22,7 @@ export const gameStylesheets = (): { name: string; css: string }[] =>
         .filter((file) => file.endsWith(".css"))
         .map((file) => `${dir}/${file}`),
     )
-    .sort()
+    .sort((a, b) => a.localeCompare(b))
     .map((name) => ({ name, css: readFileSync(srcPath(name), "utf8") }));
 
 /** Each setting a stylesheet gives a value, with the first value it gives. */
