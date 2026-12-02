@@ -10,6 +10,7 @@ import type { Frame } from "@terminal-dusk/host";
 import type { LogLine } from "../eventPresentation.ts";
 import { cloneElement, createContext, memo, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactElement, RefObject } from "react";
+import { applyDecisionFocus } from "./decisionFocus.tsx";
 import { ScoringCard, ScoringTotal } from "./scoringCard.tsx";
 import { ScoringFocus } from "./scoringFocus.ts";
 import { scoringBatch } from "./scoringWalk.ts";
@@ -74,8 +75,19 @@ function ScoringHoldInner({ frame, log, era, children }: Readonly<HoldProps>) {
   }, [entry, walking]);
 
   // The keyboard starts on the button that moves on, for each region and for the total.
+  // When the last walk closes, its button goes away and focus would fall to the page: if the screen under it already
+  // has a decision the player can answer, focus goes to that decision's first choice (#851), as for a new decision.
+  const walked = useRef(false);
+  const live = children.props as { frame?: Frame; onAnswer?: unknown };
   useEffect(() => {
-    if (entry !== undefined) button.current?.focus({ preventScroll: true });
+    if (entry !== undefined) {
+      walked.current = true;
+      button.current?.focus({ preventScroll: true });
+    } else if (walked.current) {
+      walked.current = false;
+      applyDecisionFocus(null, live.frame?.decision ?? null, live.onAnswer !== undefined, document);
+    }
+    // The decision and answers are read only at the moment the walk closes.
   }, [entry, at]);
 
   // One object until the walk moves, so the panels it feeds are not redrawn for nothing.
