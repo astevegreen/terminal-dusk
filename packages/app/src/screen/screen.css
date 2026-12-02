@@ -31,7 +31,9 @@ body:has(> #root > .screen) {
   border: 1px solid var(--game-edge);
   background: var(--game-button-bg);
   color: var(--game-fg);
-  font: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
 }
 :is(.screen, .game-page > :not(.game):not(:has(> .game)), .game-page > .full-game-offer) :is(button, summary) {
   cursor: pointer;
