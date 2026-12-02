@@ -4,6 +4,10 @@
    size, so the layout is the same as in every era. The world picture is dimmed a little so the neon reads over it
    (the owner's decision on #481). Evokes the period; copies no real product. */
 :root [data-theme="dashboard"] {
+  /* Screens (#784): the chosen entry's fill and the tutorial coach's ring. */
+  --screen-chosen-bg: #1f3d3a;
+  --coach-ring: #ffb000;
+  --coach-ring-edge: rgb(0 0 0 / 0.7);
   /* The sides stay blue and red, as clear chart colours, deep enough for white numbers. */
   --map-lio: #2160d8;
   --map-sae: #c9252b;
@@ -129,12 +133,8 @@
 }
 
 /* screens (#784): the home menu, the screens around a game and the pieces drawn beside it wear this theme too. Their
-   settings, and the buttons' corners; the colours and the lettering come from the furniture's settings above. */
-:root [data-theme="dashboard"] {
-  --screen-chosen-bg: #1f3d3a;
-  --coach-ring: #ffb000;
-  --coach-ring-edge: rgb(0 0 0 / 0.7);
-}
+   settings sit in the first rule; here, the buttons' corners. The colours and the lettering come from the
+   furniture's settings above. */
 :root
   [data-theme="dashboard"]
   :is(.screen, .home-panel, .game-page > :not(.game):not(:has(> .game)), .game-page > .full-game-offer)

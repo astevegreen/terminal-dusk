@@ -3,6 +3,10 @@
    ticker, #489). It gives the map's and the furniture's settings new values and never a size, so the layout is the
    same as in every era. Evokes the period; copies no real channel's graphics. */
 :root [data-theme="newsDesk"] {
+  /* Screens (#784): the chosen entry's fill and the tutorial coach's ring. */
+  --screen-chosen-bg: #1d4ba8;
+  --coach-ring: #ffb000;
+  --coach-ring-edge: rgb(0 0 0 / 0.7);
   /* The sides stay blue and red, bright as studio graphics, deep enough for white numbers. */
   --map-lio: #1d5fd1;
   --map-sae: #c8102e;
@@ -132,12 +136,8 @@
 }
 
 /* screens (#784): the home menu, the screens around a game and the pieces drawn beside it wear this theme too. Their
-   settings, and the buttons' corners; the colours and the lettering come from the furniture's settings above. */
-:root [data-theme="newsDesk"] {
-  --screen-chosen-bg: #1d4ba8;
-  --coach-ring: #ffb000;
-  --coach-ring-edge: rgb(0 0 0 / 0.7);
-}
+   settings sit in the first rule; here, the buttons' corners. The colours and the lettering come from the
+   furniture's settings above. */
 :root
   [data-theme="newsDesk"]
   :is(.screen, .home-panel, .game-page > :not(.game):not(:has(> .game)), .game-page > .full-game-offer)

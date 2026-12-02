@@ -4,6 +4,10 @@
    era. The world picture takes a faint green cast (the owner's decision on #481: a theme may tint or dim it).
    Evokes the period; copies no real product. */
 :root [data-theme="terminal"] {
+  /* Screens (#784): the chosen entry's fill and the tutorial coach's ring. */
+  --screen-chosen-bg: #14401c;
+  --coach-ring: #ffb000;
+  --coach-ring-edge: rgb(0 0 0 / 0.7);
   /* The sides stay blue and red, a little deeper, so white numbers stay readable on them. */
   --map-lio: #1f5fae;
   --map-sae: #b3261e;
@@ -146,12 +150,8 @@
 }
 
 /* screens (#784): the home menu, the screens around a game and the pieces drawn beside it wear this theme too. Their
-   settings, and the buttons' corners; the colours and the lettering come from the furniture's settings above. */
-:root [data-theme="terminal"] {
-  --screen-chosen-bg: #14401c;
-  --coach-ring: #ffb000;
-  --coach-ring-edge: rgb(0 0 0 / 0.7);
-}
+   settings sit in the first rule; here, the buttons' corners. The colours and the lettering come from the
+   furniture's settings above. */
 :root
   [data-theme="terminal"]
   :is(.screen, .home-panel, .game-page > :not(.game):not(:has(> .game)), .game-page > .full-game-offer)
