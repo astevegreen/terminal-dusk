@@ -41,7 +41,16 @@ const isColourProp = (prop: string): boolean =>
   COLOUR_PROPS.has(prop) ||
   prop.startsWith("border") ||
   prop.startsWith("outline") ||
-  ["stroke", "box-shadow", "filter"].includes(prop);
+  [
+    "stroke",
+    "box-shadow",
+    "filter",
+    "text-shadow",
+    "-webkit-text-stroke-color",
+    "text-decoration-color",
+    "caret-color",
+    "accent-color",
+  ].includes(prop);
 
 /** Each setting a game stylesheet uses in such a property, and the stylesheet. */
 const used = (): Map<string, string> => {

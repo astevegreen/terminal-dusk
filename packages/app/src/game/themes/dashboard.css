@@ -85,8 +85,8 @@
   --track-marker-edge: #101317;
   --strip-chip-bg: rgb(28 33 40 / 0.92);
   --lifted-shadow: 0 0 0 1px rgb(45 212 191 / 0.6), 0 0 14px rgb(45 212 191 / 0.35);
-  --game-disabled-fg: #7e8388;
-  --decision-disabled-bg: #7e8388;
+  --game-disabled-fg: #8a9096;
+  --decision-disabled-bg: #8a9096;
   --decision-disabled-fg: #15181d;
   --game-text-shadow: none;
   --game-bar-shadow: 0 0 10px rgb(45 212 191 / 0.18);

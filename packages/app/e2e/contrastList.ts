@@ -43,7 +43,14 @@ export const PAIRS: Pair[] = [
   ...text("the ticker's mark", "--game-ticker-mark-fg", ["--game-ticker-mark-bg", "--game-ticker-bg", ...BAR]),
   ...text("the Yes half, and a chosen chip", "--decision-yes-fg", ["--decision-yes-bg"]),
   // Text, disabled.
-  ...text("a half you can't pick, a greyed replay step", "--game-disabled-fg", BUTTON_ON_BAR, BUTTON_ON_PANEL, BAR),
+  ...text(
+    "a half you can't pick, a greyed replay step",
+    "--game-disabled-fg",
+    BUTTON_ON_BAR,
+    BUTTON_ON_PANEL,
+    BAR,
+    PANEL,
+  ),
   ...text("the Yes half, disabled", "--decision-disabled-fg", ["--decision-disabled-bg"]),
   // Text on the sides' colours, the markers and the map's boxes.
   ...text("a side's chip, badge, box, marker", "--map-marker-text", ["--map-lio"], ["--map-sae"], ["--map-none"]),
@@ -72,9 +79,9 @@ export const PAIRS: Pair[] = [
     ["--map-details-fill"],
     PLAQUE,
   ),
-  ...mark("the Yes half's backing", "--decision-yes-bg", BAR),
-  ...mark("a disabled Yes half's backing", "--decision-disabled-bg", BAR),
-  ...mark("the divider between the halves, a half's outline", "--decision-no-edge", BUTTON_ON_BAR),
+  ...mark("the Yes half's backing", "--decision-yes-bg", BAR, PANEL),
+  ...mark("a disabled Yes half's backing", "--decision-disabled-bg", BAR, PANEL),
+  ...mark("the divider between the halves, a half's outline", "--decision-no-edge", BUTTON_ON_BAR, PANEL),
   ...mark("the score track's middle and marker", "--track-middle", ["--track-bg"]),
   ...mark("the score marker on the track", "--track-marker", ["--track-bg"]),
   ...mark(
@@ -89,7 +96,7 @@ export const PAIRS: Pair[] = [
   ...mark("a side's stripe, emblem and deadline ring", "--strip-sae", BAR, CHIP, PANEL),
   ...mark("the neutral stripe", "--strip-neutral", BAR, CHIP, PANEL),
   ...mark("the emblem's sign on its disc", "--emblem-mark", ["--strip-lio"], ["--strip-sae"]),
-  ...mark("LIO's home box and a plaque's top bar", "--map-lio", ["--map-home-fill"]),
+  ...mark("LIO's home box", "--map-lio", ["--map-home-fill"]),
   ...mark("SAE's home box", "--map-sae", ["--map-home-fill"]),
   ...mark("a plaque's and a badge's neutral edge", "--side-none-text", PLAQUE),
   ...mark("the pick's ring on a List country", "--map-pick-glow", ["--game-bg"]),

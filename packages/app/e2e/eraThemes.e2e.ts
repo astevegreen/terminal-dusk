@@ -38,6 +38,8 @@ async function shoot(page: Page, testInfo: TestInfo, theme: string): Promise<voi
   const viewport = page.viewportSize()!;
   const path = testInfo.outputPath(`l4-${theme}-${viewport.width}.png`);
   await page.screenshot({ path });
+  // SHOTS_DIR keeps a copy outside the test output (for a pull request's screenshots).
+  if (process.env.SHOTS_DIR) await page.screenshot({ path: `${process.env.SHOTS_DIR}/${theme}-${viewport.width}.png` });
   await testInfo.attach(`${theme} ${viewport.width}x${viewport.height}`, { path, contentType: "image/png" });
 }
 
