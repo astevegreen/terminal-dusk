@@ -82,14 +82,20 @@ export function isDecisionComment(body) {
   return DECISION_OPENINGS.some((opening) => opening.test(first));
 }
 
-// An issue's number, title and body (a pull request's too: GitHub serves both as issues), and in `decisions` the text
+// An issue's number, title, body and author (a pull request's too: GitHub serves both as issues), and in `decisions` the text
 // of its Decision comments, oldest first: only the owner's and collaborators', as the repository is public.
 export function issue(gh, n) {
   const i = JSON.parse(gh(["api", `repos/{owner}/{repo}/issues/${n}`]));
   const decisions = comments(gh, n)
     .filter((c) => trustedComment(c) && isDecisionComment(c.body))
     .map((c) => c.body);
-  return { number: i.number, title: i.title ?? "", body: i.body ?? "", decisions };
+  return {
+    number: i.number,
+    title: i.title ?? "",
+    body: i.body ?? "",
+    author: { login: i.user?.login ?? "" },
+    decisions,
+  };
 }
 
 // Posts the text in `file` as a comment on issue or pull request n.

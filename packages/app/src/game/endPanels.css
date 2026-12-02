@@ -23,7 +23,7 @@
 }
 .game .end-panel h2 {
   margin: 0 0 4px;
-  font-size: 1.1em;
+  font-size: var(--type-md);
 }
 .game .end-panel p {
   margin: 2px 0;
@@ -61,7 +61,7 @@
 }
 .game .end-scoring {
   border-collapse: collapse;
-  font-size: 0.9em;
+  font-size: var(--type-sm);
   margin-top: 4px;
 }
 .game .end-scoring caption {
@@ -76,7 +76,7 @@
 }
 .game .end-over-side .full-game-offer {
   display: block;
-  font-size: 0.85em;
+  font-size: var(--type-xs);
 }
 .game .end-over-side .full-game-offer > * {
   margin: 0 0 2px;

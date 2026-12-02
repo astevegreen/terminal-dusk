@@ -214,6 +214,21 @@ describe("the card in play stays reachable", () => {
     expect(document.activeElement).toBe(button(openCard(), "Place influence"));
   });
 
+  it("leaves the card open for an Escape another handler already took (#851)", async () => {
+    await show(frameWith(menu));
+    const taken = (event: KeyboardEvent): void => event.preventDefault();
+    document.addEventListener("keydown", taken, true); // capture: runs before the card's listener
+    try {
+      const on = document.activeElement ?? document;
+      const escape = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+      await act(async () => on.dispatchEvent(escape));
+    } finally {
+      document.removeEventListener("keydown", taken, true);
+    }
+    expect(openCard()).not.toBeNull();
+    expect(tab()).toBeNull();
+  });
+
   it("folds by itself when the decision asks for countries, which glow; the tab opens it to read", async () => {
     await show(frameWith(placing));
     expect(card()).not.toBeNull();

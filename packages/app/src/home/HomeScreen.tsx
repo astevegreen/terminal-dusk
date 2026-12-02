@@ -8,6 +8,7 @@ import { HomeSound } from "../audio/soundControls.tsx";
 import type { AiTier } from "../vsAi/aiOpponent.ts";
 import { DEFAULT_TIER, DifficultyPicker } from "../vsAi/difficulty.tsx";
 import { HomeMap } from "./HomeMap.tsx";
+import "../game/typeScale.css";
 import "./home.css";
 
 /** What an entry on the home panel opens. */
