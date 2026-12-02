@@ -69,4 +69,52 @@ export function archiveStoreContract(setup: () => ArchiveStoreHarness, timeout?:
     },
     timeout,
   );
+
+  it(
+    "list gives the match id of every stored archive (#862)",
+    async () => {
+      const { store, freshId } = setup();
+      const [a, b] = [freshId(), freshId()];
+      await store.put(a, stubArchive(a));
+      await store.put(b, stubArchive(b));
+      const listed = await store.list();
+      expect(listed).toEqual(expect.arrayContaining([a, b]));
+      expect(new Set(listed).size).toBe(listed.length);
+    },
+    timeout,
+  );
+
+  it(
+    "remove deletes only the named archives, and removing them again, or one never stored, is no error (#862)",
+    async () => {
+      const { store, freshId } = setup();
+      const [gone, kept, never] = [freshId(), freshId(), freshId()];
+      await store.put(gone, stubArchive(gone));
+      await store.put(kept, stubArchive(kept));
+      await store.remove([gone, never]);
+      expect(await store.get(gone)).toBeNull();
+      expect(await store.get(kept)).toEqual(stubArchive(kept));
+      await store.remove([gone]);
+      await store.remove([]);
+      const listed = await store.list();
+      expect(listed).toContain(kept);
+      expect(listed).not.toContain(gone);
+    },
+    timeout,
+  );
+
+  it(
+    "two removes of the same archive at once both succeed and leave none (#862)",
+    async () => {
+      const { store, freshId } = setup();
+      const id = freshId();
+      await store.put(id, stubArchive(id));
+      await Promise.all([store.remove([id]), store.remove([id])]);
+      expect(await store.get(id)).toBeNull();
+    },
+    timeout,
+  );
 }
+
+/** A small stand-in archive for the list and remove tests, which never look inside a file. */
+export const stubArchive = (matchId: string): ReplayArchive => ({ matchId, frames: [] }) as unknown as ReplayArchive;

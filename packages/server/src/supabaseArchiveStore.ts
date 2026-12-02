@@ -15,11 +15,25 @@ export const REPLAY_BUCKET = "replays";
  * logged: never Storage's own message, nor the archive.
  */
 export class ArchiveStorageError extends Error {
-  constructor(step: "put" | "get", matchId: string, reason: string) {
-    super(`Replay ${step} failed for match ${matchId}: ${reason}.`);
+  /** `matchId` is null for a step about no one match (`list`, `remove`). */
+  constructor(step: "put" | "get" | "list" | "remove", matchId: string | null, reason: string) {
+    const which = matchId === null ? "" : " for match " + matchId;
+    super(`Replay ${step} failed${which}: ${reason}.`);
     this.name = "ArchiveStorageError";
   }
 }
+
+/** How many file names one `list` call asks Storage for, and how many one `remove` call deletes (#862). */
+export const LIST_PAGE = 1000;
+export const REMOVE_BATCH = 1000;
+
+const SUFFIX = archiveFileName("");
+
+/** The match id of an archive's file name, or null for any other name (a folder, a stray file). */
+const matchIdOf = (name: unknown): string | null =>
+  typeof name === "string" && name.endsWith(SUFFIX) && name.length > SUFFIX.length
+    ? name.slice(0, -SUFFIX.length)
+    : null;
 
 /** The fields of a Storage error read here; versions of the client name the status differently. */
 type StorageErrorLike = {
@@ -90,5 +104,50 @@ export class SupabaseArchiveStore implements ArchiveStore {
     } catch {
       throw new ArchiveStorageError("get", matchId, "the stored file is not a gzipped archive");
     }
+  }
+
+  /**
+   * Every archive's match id, from the bucket's top level, page by page in name order until a short page. Only names
+   * are read, never a file. A run that deletes while this one lists can shift later pages, so a name may be missed
+   * then: never a wrong one, and that run or the next day's deletes it.
+   */
+  async list(): Promise<string[]> {
+    const ids: string[] = [];
+    for (let offset = 0; ; offset += LIST_PAGE) {
+      const page = await this.#page(offset); // NOSONAR: await in a loop, each page starts where the last ended
+      for (const entry of page) {
+        const id = matchIdOf(entry.name);
+        if (id !== null) ids.push(id);
+      }
+      if (page.length < LIST_PAGE) return ids;
+    }
+  }
+
+  /** Deletes the matches' files, at most REMOVE_BATCH per call. Storage does not fail on a file already gone. */
+  async remove(matchIds: readonly string[]): Promise<void> {
+    for (let start = 0; start < matchIds.length; start += REMOVE_BATCH) {
+      const names = matchIds.slice(start, start + REMOVE_BATCH).map(archiveFileName);
+      let answer;
+      try {
+        answer = await this.#db.storage.from(REPLAY_BUCKET).remove(names); // NOSONAR: await in a loop, one batch at a time
+      } catch {
+        throw new ArchiveStorageError("remove", null, "Storage did not answer");
+      }
+      if (answer.error) throw new ArchiveStorageError("remove", null, reasonOf(answer.error));
+    }
+  }
+
+  async #page(offset: number): Promise<{ name?: unknown }[]> {
+    let answer;
+    try {
+      answer = await this.#db.storage
+        .from(REPLAY_BUCKET)
+        .list("", { limit: LIST_PAGE, offset, sortBy: { column: "name", order: "asc" } });
+    } catch {
+      throw new ArchiveStorageError("list", null, "Storage did not answer");
+    }
+    const { data, error } = answer as { data: { name?: unknown }[] | null; error: unknown };
+    if (error) throw new ArchiveStorageError("list", null, reasonOf(error));
+    return data ?? [];
   }
 }

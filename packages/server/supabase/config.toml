@@ -52,6 +52,10 @@ verify_jwt = false
 [functions.matchmake]
 verify_jwt = false
 
+# The daily replay clean-up (#862): same service role check as the sweeps (src/sweepEdge.ts).
+[functions.expire-replays]
+verify_jwt = false
+
 # A finished game's replay is open to anyone with its watch link, signed in or not (#811, owner's decision 1):
 # signed-out watchers call it with the anon key, and the handler signs callers in itself (src/replayHandler.ts).
 [functions.replay]

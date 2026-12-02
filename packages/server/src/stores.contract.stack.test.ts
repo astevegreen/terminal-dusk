@@ -16,6 +16,7 @@ import { entitlementReceiptsContract } from "./test/contracts/entitlementReceipt
 import { inviteStoreContract } from "./test/contracts/inviteStore.ts";
 import { matchStoreContract } from "./test/contracts/matchStore.ts";
 import { notifyStoreContract } from "./test/contracts/notifyStore.ts";
+import { replayEndStoreContract } from "./test/contracts/replayEndStore.ts";
 import { createdWithClock } from "./test/deadlines.ts";
 import { inviteStack } from "./test/inviteStack.ts";
 import { created, ruleset } from "./test/match.ts";
@@ -126,6 +127,16 @@ await onLocalStack("the Supabase stores keep the store contracts on the local Su
       const bytes = new Uint8Array(await (data as unknown as { arrayBuffer(): Promise<ArrayBuffer> }).arrayBuffer());
       expect([bytes[0], bytes[1]]).toEqual([0x1f, 0x8b]);
     },
+    TIMEOUT,
+  );
+
+  replayEndStoreContract(
+    () => ({
+      store: new SupabaseStore(stack.service),
+      fresh: () => fresh(),
+      unknownId: () => stack.matchId(),
+      putIn: (write) => putIn(stack.service, write),
+    }),
     TIMEOUT,
   );
 

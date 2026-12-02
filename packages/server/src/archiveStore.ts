@@ -10,6 +10,10 @@ export interface ArchiveStore {
   put(matchId: string, archive: ReplayArchive): Promise<void>;
   /** The match's stored archive, or null when none is stored. */
   get(matchId: string): Promise<ReplayArchive | null>;
+  /** The match id of every stored archive, read from the file names alone: no file is opened (#862). */
+  list(): Promise<string[]>;
+  /** Deletes the named matches' archives. A match with none stored is no error, so removing twice is safe (#862). */
+  remove(matchIds: readonly string[]): Promise<void>;
 }
 
 /** The file name of a match's archive in the bucket. */
@@ -31,6 +35,16 @@ export class MemoryArchiveStore implements ArchiveStore {
     return later(() => {
       const text = this.#files.get(matchId);
       return text === undefined ? null : (JSON.parse(text) as ReplayArchive);
+    });
+  }
+
+  list(): Promise<string[]> {
+    return later(() => [...this.#files.keys()].sort((a, b) => (a < b ? -1 : Number(a > b))));
+  }
+
+  remove(matchIds: readonly string[]): Promise<void> {
+    return later(() => {
+      for (const id of matchIds) this.#files.delete(id);
     });
   }
 

@@ -5,6 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { MatchRecord, MatchSecret, PlayerId } from "@terminal-dusk/host";
 import type { DeadlineStore } from "./deadlineStore.ts";
 import { matchRowFor, recordFromRow } from "./matchRow.ts";
+import type { ReplayEnd, ReplayEndStore } from "./replayEndStore.ts";
 import type { MatchRow } from "./rows.ts";
 import { rowsFor } from "./rows.ts";
 import type { CommitResult, LoadedMatch, MatchStore, MatchWrite, SaveResult } from "./store.ts";
@@ -20,6 +21,9 @@ const RATING_COLUMNS =
   "player, rating, deviation, volatility, ranked_games, lio_wins, lio_losses, lio_draws, sae_wins, sae_losses, " +
   "sae_draws, updated_at";
 
+/** How many match ids one `ended` query asks for (#862). */
+export const ENDED_BATCH = 100;
+
 type SecretRow = { secret: MatchSecret };
 type LoadedRow = MatchRow & { match_secret: SecretRow | SecretRow[] | null };
 
@@ -28,8 +32,12 @@ type LoadedRow = MatchRow & { match_secret: SecretRow | SecretRow[] | null };
  * can be logged: never the database's own message or details, which may quote a row.
  */
 export class StorageError extends Error {
-  /** `matchId` is null for a step about no one match (`due`, `ratings`). */
-  constructor(step: "load" | "commit" | "ratings" | "due" | "saveClock", matchId: string | null, reason: string) {
+  /** `matchId` is null for a step about no one match (`due`, `ratings`, `ended`). */
+  constructor(
+    step: "load" | "commit" | "ratings" | "due" | "saveClock" | "ended",
+    matchId: string | null,
+    reason: string,
+  ) {
     super(`Storage ${step} failed${matchId === null ? "" : ` for match ${matchId}`}: ${reason}.`);
     this.name = "StorageError";
   }
@@ -42,7 +50,7 @@ const reasonOf = (error: { code?: string } | null | undefined): string =>
  * A `MatchStore` over the `match`, `match_secret`, `match_view` and `match_event` tables, and the deadline
  * sweep's `DeadlineStore` over the `match` table's `clock` and `next_deadline` columns.
  */
-export class SupabaseStore implements MatchStore, DeadlineStore {
+export class SupabaseStore implements MatchStore, DeadlineStore, ReplayEndStore {
   readonly #db: SupabaseClient;
 
   /** `db` must be made with the service role key. */
@@ -123,6 +131,29 @@ export class SupabaseStore implements MatchStore, DeadlineStore {
     const { data, error } = answer;
     if (error) throw new StorageError("due", null, reasonOf(error));
     return (data as { match_id: string }[]).map((row) => row.match_id);
+  }
+
+  /**
+   * When each named match ended (#862): only `match_id`, `status` and `updated_at` from the `match` rows, never the
+   * secret or seed, at most ENDED_BATCH ids per query (they go in the request's address).
+   */
+  async ended(matchIds: readonly string[]): Promise<ReplayEnd[]> {
+    const ends: ReplayEnd[] = [];
+    for (let start = 0; start < matchIds.length; start += ENDED_BATCH) {
+      const batch = matchIds.slice(start, start + ENDED_BATCH);
+      let answer;
+      try {
+        answer = await this.#db.from("match").select("match_id, status, updated_at").in("match_id", batch); // NOSONAR: await in a loop, one batch at a time
+      } catch {
+        throw new StorageError("ended", null, "the database did not answer");
+      }
+      const { data, error } = answer;
+      if (error) throw new StorageError("ended", null, reasonOf(error));
+      for (const row of data as unknown as Pick<MatchRow, "match_id" | "status" | "updated_at">[]) {
+        ends.push({ matchId: row.match_id, over: row.status.kind === "over", updatedAt: row.updated_at });
+      }
+    }
+    return ends;
   }
 
   /**
