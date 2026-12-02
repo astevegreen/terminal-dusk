@@ -17,11 +17,14 @@ export const NO_OPENING: OpeningMemory = { seq: -1, turn: -1, picks: null };
  */
 export function rememberOpening(
   memory: OpeningMemory,
-  frame: { seq: number; events: readonly GameEvent[]; view: { public: PublicState } },
+  frame: { seq: number; events: readonly GameEvent[]; decision: unknown; view: { public: PublicState } },
 ): OpeningMemory {
   if (frame.seq === memory.seq) return memory;
   const revealed = frame.events.findLast((event) => event.kind === "openingRevealed");
-  if (revealed?.kind !== "openingRevealed") return { ...memory, seq: frame.seq };
+  if (revealed?.kind !== "openingRevealed") {
+    // The first later frame that asks this viewer something ends the panel: it would cover what that decision taps.
+    return { ...memory, seq: frame.seq, picks: frame.decision == null ? memory.picks : null };
+  }
   return { seq: frame.seq, turn: frame.view.public.turn, picks: revealed.picks.map((p) => ({ ...p })) };
 }
 

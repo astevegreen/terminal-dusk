@@ -115,6 +115,39 @@ describe("the opening picks panel", () => {
     expect(items).toEqual(["SAE picked Test card 9", "LIO picked Test card 3"]);
   });
 
+  const asked = { id: "d1", side: "lio", kind: "yesNo" } as unknown as Frame["decision"];
+  const later = (seq: number, decision: Frame["decision"]): Frame =>
+    frameWith(seq, { inPlay: ["t3"], inPlayBy: ["lio"], playsMade: 0 }, [], decision);
+
+  it("stays up over later frames of the turn that ask the player nothing (the rival or the AI acting)", async () => {
+    await show(picks(1));
+    await show(later(2, null));
+    await show(later(3, null));
+    expect(opening()).not.toBeNull();
+  });
+
+  it("stays up on the reveal frame that itself asks the player something", async () => {
+    await show(frameWith(1, { inPlay: ["t9", "t3"], inPlayBy: ["sae", "lio"], playsMade: 0 }, [revealed], asked));
+    expect(opening()).not.toBeNull();
+  });
+
+  it("goes away at the first later frame of the turn that asks the player something, and stays gone", async () => {
+    await show(picks(1));
+    await show(later(2, asked));
+    expect(opening()).toBeNull();
+    await show(later(3, null));
+    expect(opening()).toBeNull();
+  });
+
+  it("stays closed after Continue over later frames of the same turn, and opens again on the next turn's reveal", async () => {
+    await show(picks(1));
+    await press(opening(), "Continue");
+    await show(later(2, null));
+    expect(opening()).toBeNull();
+    await show(frameWith(3, { inPlay: ["t9", "t3"], inPlayBy: ["sae", "lio"], playsMade: 0, turn: 2 }, [revealed]));
+    expect(opening()).not.toBeNull();
+  });
+
   it("shows no panel for a frame without the event, even with two cards in play", async () => {
     await show(frameWith(1, { inPlay: ["t9", "t3"], inPlayBy: ["sae", "lio"], playsMade: 0 }));
     expect(opening()).toBeNull();
