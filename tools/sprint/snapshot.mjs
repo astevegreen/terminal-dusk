@@ -109,12 +109,12 @@ const pullsAll = (gh) =>
     }),
   }));
 
-const issuesOf = (gh, state, pick) =>
+// GitHub lists pull requests among the issues: `listed` has both, and each one's comment count.
+const listIssues = (gh, state, pick) =>
   everyItem(gh, `${REPO}/issues?state=${state}&per_page=100`, {
     pick: { number: ".number", pr: ".pull_request", ...pick },
-  })
-    .filter((i) => !i.pr)
-    .map((i) => ({ ...i, author: { login: i.login ?? "" } }));
+  });
+const issuesOf = (listed) => listed.filter((i) => !i.pr).map((i) => ({ ...i, author: { login: i.login ?? "" } }));
 
 // GitHub's state as a snapshot for rules.mjs: open items in full, closed ones by number and title.
 export function loadSnapshot({
@@ -123,8 +123,18 @@ export function loadSnapshot({
   freeMb = Math.floor(os.freemem() / 1048576),
   localMinutes = now.getHours() * 60 + now.getMinutes(),
 }) {
-  const openIssues = issuesOf(gh, "open", { title: ".title", login: ".user.login", labels: ".labels", body: ".body" });
-  const allIssues = issuesOf(gh, "all", { title: ".title", login: ".user.login", state: ".state" });
+  const openListed = listIssues(gh, "open", {
+    title: ".title",
+    login: ".user.login",
+    labels: ".labels",
+    body: ".body",
+    commentCount: ".comments",
+  });
+  // An item the list shows with no comments has nothing to read: its comments call would answer [].
+  const quiet = new Set(openListed.filter((i) => i.commentCount === 0).map((i) => i.number));
+  const commentsOf = (n) => (quiet.has(n) ? [] : trustedComments(gh, n));
+  const openIssues = issuesOf(openListed);
+  const allIssues = issuesOf(listIssues(gh, "all", { title: ".title", login: ".user.login", state: ".state" }));
   const allPrs = pullsAll(gh);
   const awaitingOwner = new Set(
     everyItem(gh, `${SEARCH}+is:open+review:required&per_page=100`, {
@@ -146,14 +156,14 @@ export function loadSnapshot({
       state: o ? "OPEN" : i.state.toUpperCase(),
       labels: (o?.labels ?? []).map((l) => l.name),
       deps: depsOf(o?.body),
-      comments: o ? trustedComments(gh, i.number) : [],
+      comments: o ? commentsOf(i.number) : [],
     };
   });
   const prs = allPrs
     .filter((p) => !fromFork(p))
     .map((p) => {
       const isOpen = p.state === "open";
-      const o = isOpen ? openPr(gh, p, (n) => trustedComments(gh, n)) : null;
+      const o = isOpen ? openPr(gh, p, commentsOf) : null;
       let state = "OPEN";
       if (!isOpen) state = p.mergedAt ? "MERGED" : "CLOSED";
       return {

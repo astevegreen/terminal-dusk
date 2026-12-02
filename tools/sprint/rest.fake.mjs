@@ -146,7 +146,13 @@ export function restGh({
   const calls = [];
   const writes = [];
   // GitHub lists a pull request as an issue too.
-  const asIssue = (p) => ({ ...restIssue({ number: p.number, title: p.title, state: p.state }), pull_request: {} });
+  // REST's issue list shows each item's comment count, not the comments.
+  const counted = (i) => ({ ...i, comments: i.comments.length });
+  const asIssue = (p) => ({
+    ...restIssue({ number: p.number, title: p.title, state: p.state }),
+    comments: p.comments.length,
+    pull_request: {},
+  });
   const listed = (items, state) => items.filter((i) => state === "all" || i.state === "open");
   const item = (n) => [...issues, ...prs].find((i) => i.number === Number(n));
   const pr = (n) => prs.find((p) => p.number === Number(n));
@@ -157,7 +163,10 @@ export function restGh({
     [/^search\/issues/, () => JSON.stringify({ items: lastMerged ? [lastMerged] : [] })],
     [/\/collaborators/, () => team.join("\n") + "\n"],
     [/\/commits\/main$/, () => mainChangedAt + "\n"],
-    [/\/issues\?state=(open|all)/, (m, paged) => paged([...listed(issues, m[1]), ...listed(prs, m[1]).map(asIssue)])],
+    [
+      /\/issues\?state=(open|all)/,
+      (m, paged) => paged([...listed(issues, m[1]).map(counted), ...listed(prs, m[1]).map(asIssue)]),
+    ],
     [/\/pulls\?state=(open|all)/, (m, paged) => paged(listed(prs, m[1]))],
     [/\/issues\/(\d+)\/comments/, (m, paged) => paged(item(m[1]).comments)],
     [/\/issues\/(\d+)$/, (m) => JSON.stringify(item(m[1]))],
