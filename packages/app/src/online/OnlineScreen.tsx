@@ -282,6 +282,7 @@ export function OnlineScreen({
       points={points}
       affiliation={affiliation}
       onBack={onBack}
+      onHome={onBack}
       onPlayAi={onPlayAi}
     />
   );

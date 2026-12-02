@@ -30,6 +30,8 @@ import { StripCounts, chipsOf, handsPileOf, pilesOf } from "./handCards.tsx";
 import { Abilities } from "./abilities.tsx";
 import { AskingCard } from "./askingCard.tsx";
 import { Drawers } from "./drawers.tsx";
+import { GameOverPanel, OpeningPanel } from "./endPanels.tsx";
+import type { EndPanelProps } from "./endPanels.tsx";
 import { HandStrip } from "./handStrip.tsx";
 import { LogButton } from "./logButton.tsx";
 import { GameMenu } from "./menu.tsx";
@@ -93,6 +95,9 @@ export type GameScreenProps = {
   deadlines?: DeadlineRings | undefined;
   /** False (a replay): no home box pulses and the banner names nobody to wait on (#771). Left out, both show. */
   turnCues?: boolean;
+  /** Present: the opening picks and the game's end show as panels over the map (#779), with these buttons and offer.
+   *  Left out (a replay), neither shows. */
+  endPanels?: EndPanelProps | undefined;
 };
 
 type PromptData = Pick<
@@ -199,6 +204,7 @@ export function GameScreen({
   soundPace,
   deadlines,
   turnCues = true,
+  endPanels,
 }: Readonly<GameScreenProps>) {
   const pub = frame.view.public;
   const chips = chipsOf(frame.view.mine?.hand ?? [], label, points, affiliation);
@@ -297,6 +303,19 @@ export function GameScreen({
               </PlayedCard>
             )}
           </div>
+          {endPanels && (
+            <>
+              <OpeningPanel
+                frame={frame}
+                label={label}
+                affiliation={affiliation}
+                points={points}
+                rules={rules}
+                art={art}
+              />
+              <GameOverPanel frame={frame} {...endPanels} />
+            </>
+          )}
         </PlayedCardState>
       </GamePanels>
     </div>

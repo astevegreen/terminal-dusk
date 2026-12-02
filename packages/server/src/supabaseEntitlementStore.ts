@@ -6,11 +6,13 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { isEntitlement } from "@terminal-dusk/host";
 import type { Entitlement, PlayerId } from "@terminal-dusk/host";
+import { NO_DETAILS } from "./entitlementReceipts.ts";
 import type {
   EntitlementReceipts,
   GrantStatus,
   ReversalStatus,
   RevokeStatus,
+  UnmatchedDetails,
   UnmatchedReason,
 } from "./entitlementReceipts.ts";
 import type { EntitlementStore } from "./entitlementStore.ts";
@@ -91,8 +93,21 @@ export class SupabaseEntitlementStore implements EntitlementStore, EntitlementRe
     return oneOf<ReversalStatus>(["restored", "remembered"], answer);
   }
 
-  async recordUnmatched(source: string, receiptRef: string, reason: UnmatchedReason): Promise<void> {
-    const row = { source, receipt_ref: receiptRef, reason, created_at: this.#now() };
+  async recordUnmatched(
+    source: string,
+    receiptRef: string,
+    reason: UnmatchedReason,
+    { amount, currency, buyerHint }: UnmatchedDetails = NO_DETAILS,
+  ): Promise<void> {
+    const row = {
+      source,
+      receipt_ref: receiptRef,
+      reason,
+      created_at: this.#now(),
+      amount,
+      currency,
+      buyer_hint: buyerHint,
+    };
     const options = { onConflict: "source,receipt_ref", ignoreDuplicates: true };
     await written(() => this.#db.from("checkout_unmatched").upsert(row, options));
   }

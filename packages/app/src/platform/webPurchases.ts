@@ -17,7 +17,7 @@ type Reply = Awaited<ReturnType<typeof postFunction>>;
 const TRANSACTION = /^txn_[A-Za-z0-9]+$/;
 
 /** The refusal codes of the `checkout` and `redeem` functions that are passed on as they are. */
-const CHECKOUT_CODES: readonly PurchaseRefusal[] = ["alreadyOwned", "checkoutUnavailable"];
+const CHECKOUT_CODES: readonly PurchaseRefusal[] = ["alreadyOwned", "checkoutUnavailable", "tooManyRequests"];
 const REDEEM_CODES: readonly PurchaseRefusal[] = ["unknownCode", "codeUsed", "alreadyOwned", "tooManyGuesses"];
 
 const serverCode = (body: unknown): unknown =>

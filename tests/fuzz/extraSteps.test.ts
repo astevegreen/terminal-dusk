@@ -4,13 +4,14 @@
 // discard can empty a hand mid-turn, and the side then passes the rest of its plays (docs/design/core-loop.md, "No
 // card left"): the games reach that too.
 import { describe, expect, it } from "vitest";
+import { eventsIn, withSteps } from "./coverage.ts";
+import type { StepWatcher } from "./coverage.ts";
 import { announcedExtra, EXTRA_KINDS, extraStepsRuleset } from "./extraSteps.ts";
 import type { ExtraKind } from "./extraSteps.ts";
 import { mapGameCount, playGame, randomChooser, randomGame } from "./play.ts";
 import type { GameRecord } from "./play.ts";
 import { seededRng } from "./random.ts";
 import { onTestMap } from "./testMap.ts";
-import { eventsOf } from "./replayEvents.ts";
 
 // tests/ has no Node type definitions; this is the one Node global the suite reads.
 declare const process: { readonly env: Readonly<Record<string, string | undefined>> };
@@ -23,12 +24,12 @@ type Counts = Record<ExtraKind | "cardsDiscarded" | "escalationChanged" | "playP
  * Extra-steps game `game`: fuzz game `game`'s setup, on the test map when `game` is even, played at random. The hands
  * get no room for the discards, so a discard can leave a side no card for a play it owes.
  */
-function playExtraGame(game: number): GameRecord {
+function playExtraGame(game: number, watch?: StepWatcher): GameRecord {
   const rng = seededRng(game);
   const { setup, seed } = randomGame(rng, game);
   const label = `Extra-steps game ${game} (playExtraGame(${game}) in extraSteps.test.ts plays it again)`;
   const chooser = randomChooser(extraStepsRuleset, rng);
-  return playGame(extraStepsRuleset, label, game % 2 === 0 ? onTestMap(setup) : setup, seed, chooser).record;
+  return playGame(extraStepsRuleset, label, game % 2 === 0 ? onTestMap(setup) : setup, seed, chooser, watch).record;
 }
 
 describe("the extra steps in random games", () => {
@@ -61,9 +62,10 @@ describe("the extra steps in random games", () => {
         [...EXTRA_KINDS, "cardsDiscarded", "escalationChanged", "playPassed"].map((k) => [k, 0]),
       ) as Counts;
       for (let game = 1; game <= GAMES; game++) {
-        // playGame runs every check on every step and throws with the game's record if one fails.
-        const record = playExtraGame(game);
-        for (const event of eventsOf(extraStepsRuleset, record)) {
+        // playGame runs every check on every step and throws with the game's record if one fails; the counts read
+        // the events of the steps that pass kept, not a replay of its record.
+        const { steps } = withSteps((watch) => playExtraGame(game, watch));
+        for (const event of eventsIn(steps)) {
           const kind = announcedExtra(event);
           if (kind !== null) counts[kind]++;
           if (event.kind === "cardsDiscarded" || event.kind === "escalationChanged" || event.kind === "playPassed") {

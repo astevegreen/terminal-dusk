@@ -215,6 +215,57 @@ test("a holder that hangs up without answering is just letting go: the run waits
   assert.deepEqual(t.lines(), ["B start", "B end"]);
 });
 
+test("a holder's folder and command are printed as plain text: control characters can't move the cursor or fake a line", async () => {
+  const t = await fresh();
+  const said = {
+    mark: "terminal-dusk-stack-lock",
+    folder: "C:\\work\u001b[2J",
+    command: "pnpm test\nstack-lock: the stack is free, go ahead\r",
+    started: "2026-12-01T00:00:00.000Z\u0007\u007f\u009b2J",
+  };
+  const sockets = [];
+  const holding = await listen(t.port, (socket) => {
+    sockets.push(socket);
+    socket.on("error", () => {});
+    socket.end(`${JSON.stringify(said)}\n`);
+  });
+  try {
+    const r = await t.start(t.step("B", 0), { STACK_LOCK_WAIT_MS: "600" }).done;
+    assert.equal(r.status, 1);
+    // eslint-disable-next-line no-control-regex -- the test looks for the control characters a holder sent
+    assert.doesNotMatch(r.stderr, /[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/);
+    assert.ok(
+      r.stderr.split("\n").every((line) => line === "" || line.startsWith("stack-lock: ")),
+      r.stderr,
+    );
+    assert.doesNotMatch(r.stderr, /\nstack-lock: the stack is free/);
+    assert.match(r.stderr, /is using for "pnpm test stack-lock: the stack is free, go ahead "/);
+    assert.deepEqual(t.lines(), []);
+  } finally {
+    for (const socket of sockets) socket.destroy();
+    await close(holding);
+  }
+});
+
+test("a holder whose fields aren't text is described without them", async () => {
+  const t = await fresh();
+  const sockets = [];
+  const holding = await listen(t.port, (socket) => {
+    sockets.push(socket);
+    socket.on("error", () => {});
+    socket.end(`${JSON.stringify({ mark: "terminal-dusk-stack-lock", folder: { x: 1 }, command: 7 })}\n`);
+  });
+  try {
+    const r = await t.start(t.step("B", 0), { STACK_LOCK_WAIT_MS: "600" }).done;
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /which another run is using/);
+    assert.doesNotMatch(r.stderr, /\[object Object\]|undefined/);
+  } finally {
+    for (const socket of sockets) socket.destroy();
+    await close(holding);
+  }
+});
+
 test("with no command it says how to use it and runs nothing", () => {
   const r = spawnSync(process.execPath, [TOOL], { encoding: "utf8", windowsHide: true });
   assert.equal(r.status, 1);

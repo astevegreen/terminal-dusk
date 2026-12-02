@@ -5,7 +5,9 @@ import { matchRow } from "./test/lobbyRig.ts";
 import { TICKET, rankedRig, searchingRig } from "./test/rankedRig.ts";
 
 const seekRow = { id: TICKET, preset: "fast", side: "sae" };
-const newGame = matchRow({ match_id: "m-new", sae_player: PLAYER, lio_player: OTHER });
+const newGame = matchRow({ match_id: "m-new", sae_player: PLAYER, lio_player: OTHER, ranked: true });
+/** An invite game that started while the player was searching: new, but not ranked. */
+const inviteGame = matchRow({ match_id: "m-invite", ranked: false, updated_at: 200 });
 
 describe("the ranked search: the form", () => {
   it("starts on the normal preset with no side preference", () => {
@@ -96,6 +98,30 @@ describe("the ranked search: searching, cancelling and starting", () => {
     r.fake.answerNext({ status: 200, body: [matchRow({ match_id: "old" })] });
     await r.ranked.poll();
     expect(r.ranked.getSnapshot().phase).toBe("form");
+  });
+
+  it("shows the ranked game, not an invite game that started during the search", async () => {
+    const r = await searchingRig();
+    r.fake.answerNext({ status: 200, body: [] });
+    r.fake.answerNext({ status: 200, body: [inviteGame, newGame] });
+    await r.ranked.poll();
+    expect(r.ranked.getSnapshot()).toMatchObject({ phase: "started", started: { matchId: "m-new", ranked: true } });
+  });
+
+  it("does not show an invite game as the paired one when no ranked game is new", async () => {
+    const r = await searchingRig();
+    r.fake.answerNext({ status: 200, body: [] });
+    r.fake.answerNext({ status: 200, body: [inviteGame] });
+    await r.ranked.poll();
+    expect(r.ranked.getSnapshot()).toMatchObject({ phase: "form", started: null });
+  });
+
+  it("shows the ranked game, not an invite game, when the cancel meets a search that was just paired", async () => {
+    const r = await searchingRig();
+    r.fake.answerNext({ status: 404, body: refusalBody("ticketNotFound") });
+    r.fake.answerNext({ status: 200, body: [inviteGame, newGame] });
+    await r.ranked.cancel();
+    expect(r.ranked.getSnapshot()).toMatchObject({ phase: "started", started: { matchId: "m-new" } });
   });
 
   it("keeps searching when a poll cannot reach the server", async () => {

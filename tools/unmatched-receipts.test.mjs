@@ -38,6 +38,36 @@ test("list prints each receipt with its id, time, reason and source, and never t
   assert.ok(![...out, ...err].join("\n").includes(KEY));
 });
 
+test("list shows each receipt's amount in the smallest unit, its currency and the Paddle customer (#801)", async () => {
+  const rows = [
+    {
+      source: "paddle",
+      receipt_ref: "txn_01",
+      reason: "noPlayerId",
+      created_at: 1_700_000_000_000,
+      amount: 1999,
+      currency: "USD",
+      buyer_hint: "ctm_01test0001",
+    },
+    { source: "paddle", receipt_ref: "txn_02", reason: "unknownPlayer", created_at: 1_700_000_100_000 },
+    {
+      source: "paddle",
+      receipt_ref: "txn_03",
+      reason: "unknownPlayer",
+      created_at: 1_700_000_200_000,
+      amount: null,
+      currency: "JPY",
+      buyer_hint: null,
+    },
+  ];
+  const { exit, out, store } = await run(["list"], { store: fakeStore(200, rows) });
+  assert.equal(exit, 0);
+  assert.match(out[0], /txn_01.*amount 1999 USD \(smallest unit\)\s+customer ctm_01test0001/);
+  assert.match(out[1], /txn_02.*amount not recorded\s+customer not recorded/);
+  assert.match(out[2], /txn_03.*amount not recorded\s+customer not recorded/);
+  assert.match(store.requests[0].url, /select=[^&]*amount,currency,buyer_hint/);
+});
+
 test("list says so when there are no unmatched receipts", async () => {
   const { exit, out } = await run(["list"], { store: fakeStore(200, []) });
   assert.equal(exit, 0);

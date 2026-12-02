@@ -71,20 +71,8 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   cannot give a deleted account a copy. It also clears a used gift code's `gift_code.redeemed_by` without making
   the code usable again: the table's check ties it to `redeemed_at`, so that check changes in a new migration (#710).
   [27 Nov 2026, #683, architect]
-- The started ranked game is guessed as the first new game in My games (`packages/app/src/online/rankedSession.ts`),
-  because match rows carry no ranked flag: an invite game that starts during a search would be shown instead. Add the
-  flag, then use it. [28 Nov 2026, #747 review]
-- The web client's `CHECKOUT_CODES` (`packages/app/src/platform/webPurchases.ts:20`) lacks `tooManyRequests`, so a
-  checkout the server rate-limits (#735) shows "network" instead of its own message. Add the code and its text.
-  [28 Nov 2026, reviewer on #735]
-- `SupabaseCheckoutLimitStore.claim` has no direct test: add one that claims up to the limit and then is refused.
-  [28 Nov 2026, agy on #735]
 - ProfileView has no entry point in the app and no Playwright smoke test: link it from a screen and add a smoke test
   that opens it. [28 Nov 2026, reviewer on #728]
-- Entitlement isn't rechecked when the matchmaker pairs two seeks (#737), so a player whose copy was refunded since
-  they sought can still be paired: recheck both sides at pairing (#687). [28 Nov 2026, review of #737, #687]
-- A Paddle transaction can still be created after `priceTimedOut`: check `cancel.signal.aborted` before the ask, so a
-  timed-out price lookup never ends in a charge the buyer didn't see. [28 Nov 2026, agy on #739]
 - The approved home menu (`docs/design/screen-layout.md`, Home menu row) shows Continue game, Replays and Settings,
   but none of those screens exists, so the menu (`packages/app/src/home/HomeScreen.tsx`, #769) holds today's
   entries. Each is a new screen and needs its own task. [29 Nov 2026, reviewer on the Phase 3 issues]
@@ -123,11 +111,6 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   the findings above. [30 Nov 2026, SonarCloud on #791]
 - `reusableVerdict` (`tools/gemini/rails.mjs:155`) reuses an earlier audit comment without checking
   `trustedComment(c)`; require it too. [28 Nov 2026, reviewer on #755]
-- The seek migration repeats one literal several times (SonarCloud on #737): name it once in the SQL. [28 Nov 2026,
-  SonarCloud on #737]
-- On a loaded PC a full `pnpm gate` fails on time-outs in tests the change does not touch: the 5 s limit in
-  `packages/ai` (techRace, lookahead, medium's timing), the app's six-region map game and the easy AI fuzz, and the
-  100 s engine fuzz (`tests/fuzz/engine.test.ts`). [27 Nov 2026, sound chain]
 - Agents comment as astevegreen while greenbeanbot is suspended, so after the bot returns a `Blocked:` comment an
   agent posted as the owner can read as the owner's answer (`tools/sprint/rules.mjs:207` `ownerAnswer`): check blocked
   issues then, or mark agent comments so the queue stops relying on the author (7 Nov 2026, review of #540).
@@ -141,13 +124,10 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   `postApi` gained in #608 (a tunnel that opens but carries nothing waits the full 10 minutes there); copy it, with
   its test in `gemini-proxy.test.mjs`, and the `PASS_ON` line in `tools/gemini/agy.mjs` that moves that reason on to
   the next model (tested in `agy-api.test.mjs`). [22 Nov 2026, Gemini API tunnel fix review]
-- The fuzz suites that prove random play "reaches" a feature (`tests/fuzz/easy.test.ts:56`, `reveals.test.ts`,
-  `removed.test.ts`, `neutral.test.ts`, `extraSteps.test.ts`) each replay their games again to count events. One
-  coverage pass that plays each game once and feeds every counter would save the replays; not merged yet because
-  each suite builds its games differently (rulesets, maps, choosers). [6 Nov 2026, test-suite audit]
 - `packages/engine/src/views.property.test.ts` and `views.test.ts` overlap (both check what each viewer sees);
-  consolidating them into one property suite with a few named examples would cut duplicate cases. [6 Nov 2026,
-  test-suite audit]
+  consolidating them into one property suite with a few named examples would cut duplicate cases. The test-count
+  gate (`tools/gates/test-count.mjs`) fails a PR with fewer tests than its base unless the owner labels it `held`,
+  so the merge needs the owner's label. [6 Nov 2026, test-suite audit; 30 Nov 2026, parked overnight]
 - Planned: move the type check to TypeScript 7 (Microsoft's native compiler). Measured 6 Nov 2026: all six packages
   pass with no errors and the type check drops from 19.4s to 3.4s. It stays on 6.0 for now because typescript-eslint
   and `tools/gates/boundaries.mjs` need the compiler API that 7.0 lacks (`pnpm-workspace.yaml` catalog note).
@@ -185,18 +165,37 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - `checkGit` in `tools/hooks/bash-guard.mjs:139-147` never looks at `--delete`, `-d` or a `:branch` refspec, so the
   `git push … task/*`, `design/*` and `claude/*` allow rules in `.claude/settings.json` also let a session delete
   another remote branch unasked: have bash-guard ask about push deletions. [27 Nov 2026, reviewer on #720]
-- `checkout_unmatched` stores no amount, currency or buyer hint, so `tools/unmatched-receipts.mjs list` cannot show them:
-  store them from the Paddle webhook. [28 Nov 2026, #740]
 - `pnpm gate` lints packages only, so `tools/` can collect lint errors unseen (a `no-useless-escape` sat in
   `tools/hooks/handoff-nudge.test.mjs`): decide whether the gate lints changed tool files. [28 Nov 2026, temp-folder
   clean-up]
-- `packages/app/src/vsAi/sixRegionMapGame.test.ts:14` plays two whole games inside vitest's 5 s default and times
-  out on this PC when the gate runs the app and server suites together (2 of 3 runs on clean main 3282f28; it passes
-  alone): give it its own time limit or a shorter game. [29 Nov 2026, local gate on #761]
+- `packages/app/e2e/server.test.ts:27` ("is never a port another run is serving on") starts five Node processes
+  inside vitest's 5 s default and times out when a full `pnpm gate` runs beside other work on this PC (three times on
+  30 Nov; it passes alone, 5 of 5): give it its own time limit, as #804 did for the whole-game tests. [1 Dec 2026,
+  overnight gate runs on #805 and #806]
+- `packages/app/e2e/mapPicking.e2e.ts:253` ("the List offers the same countries as buttons…") hit Playwright's 30 s
+  limit on CI's e2e shard 1 and passed on its retry (run 46567091234 on #806, a change that doesn't touch it); CI
+  fails a run with a flaky test. Find what it waits on. [1 Dec 2026, CI on #806]
+- Past 350 lines on main (15a0de3), outside `tools/sprint`, `tools/hooks` and `tools/gates`: `tools/gemini/agy.mjs`
+  (402), `tools/gemini/agy.test.mjs` (401), `tools/gemini-audit.mjs` (400), and the tests
+  `packages/server/src/migrations/rlsCatalogue.test.ts` (371), `packages/engine/src/views.property.test.ts` (367),
+  `packages/app/src/decisionPrompts.test.tsx` (367), `packages/engine/src/realign.test.ts` (363),
+  `packages/app/src/transport/localMatch.test.ts` (360), `tests/fuzz/harness.test.ts` (356) and
+  `packages/app/src/online/OnlineGameView.test.tsx` (354). Split each by what it covers when next touched.
+  [1 Dec 2026, overnight audit rotation]
 
 - CI's `db` job can fail before any test runs with "failed to bind host port 0.0.0.0:44324/tcp: address already in
   use": the local stack's ports (`packages/server/supabase/config.toml`, 443xx since #389) lie inside Linux's
   temporary port range, so a runner may already hold one. Reserve them in the job (`.github/workflows/ci.yml`) or
   retry the start; a workflow change needs a day session. [30 Nov 2026, run 46473848866 on #794]
+
+- The opening-picks panel (#779) shows only when a frame has both opening cards in `inPlay`; when the rival's card
+  resolves first with no human decision no frame does, so it is skipped that turn. Fix: a public engine event
+  `openingRevealed` (cards in resolve order and who picked, pushed in `revealOpening`, `packages/engine/src/turn.ts`),
+  its log line and sound entry, re-recorded goldens, and `openingPicks` reading it from `frame.events`. See the
+  architect's decision on #779. [30 Nov 2026, #779]
+- The online game over panel has no See the replay button: a finished online match's omniscient replay archive
+  (`hostArchive.ts`, Decision 3) is not written or served by `packages/server` yet. Once it is, give
+  `OnlineGameScreen` and `WatchScreen` a `loadReplay(matchId)` (`useReplay` in `online/watch/WatchScreen.tsx`) and set
+  the panel's `onReplay` from it. See the architect's decision on #779. [30 Nov 2026, #779]
 
 ## Docs

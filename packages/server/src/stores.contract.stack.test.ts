@@ -90,6 +90,7 @@ await onLocalStack("the Supabase stores keep the store contracts on the local Su
     player: () => freshId(),
     receipt: receipts.fresh,
     unmatched: receipts.unmatched,
+    unmatchedDetails: receipts.unmatchedDetails,
   });
   entitlementReceiptsContract(stackReceipts, TIMEOUT);
   entitlementChargebacksContract(stackReceipts, TIMEOUT);

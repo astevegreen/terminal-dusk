@@ -5,11 +5,15 @@ import type { GameStatus, Side } from "@terminal-dusk/engine";
 import { getTable, isObject, outcome, refuse } from "./lobbyHttp.ts";
 import type { LobbyEndpoint, LobbyResult } from "./lobbyHttp.ts";
 
-/** One of the player's games. `updatedAt` is the row's own time number. */
-export type MyGame = { matchId: string; mySide: Side; status: GameStatus; updatedAt: number };
+/**
+ * One of the player's games. `updatedAt` is the row's own time number. `ranked` is the row's ranked flag (#679),
+ * true only for a game the matchmaker made; an invite game, or a row without the flag, is not ranked. myGames
+ * always sets it; it is optional so a hand-built game (a test or a preview page) may leave it out, meaning not ranked.
+ */
+export type MyGame = { matchId: string; mySide: Side; status: GameStatus; updatedAt: number; ranked?: boolean };
 
 /** The only columns read: never `seed`. */
-export const MY_GAMES_COLUMNS = "match_id,lio_player,sae_player,status,updated_at";
+export const MY_GAMES_COLUMNS = "match_id,lio_player,sae_player,status,updated_at,ranked";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -34,7 +38,7 @@ function myGame(row: unknown, playerId: string): MyGame | null {
   if (lio_player === playerId) mySide = "lio";
   else if (sae_player === playerId) mySide = "sae";
   else return null;
-  return { matchId: match_id, mySide, status, updatedAt: updated_at };
+  return { matchId: match_id, mySide, status, updatedAt: updated_at, ranked: row.ranked === true };
 }
 
 function games(body: unknown, playerId: string): MyGame[] | null {

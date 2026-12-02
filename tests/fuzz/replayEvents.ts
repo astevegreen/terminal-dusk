@@ -1,5 +1,5 @@
-// Every event of a played game, from replaying its record answer by answer: the suites that count what random games
-// reach (markers, neutral, extraSteps) read the events this way.
+// Every event of a played game, from replaying its record answer by answer. The suites that count what random games
+// reach read the events of the pass that checked them instead (coverage.ts); markers.test.ts still replays here.
 import { apply, createGame } from "@terminal-dusk/engine";
 import type { GameEvent, Ruleset } from "@terminal-dusk/engine";
 import type { GameRecord } from "./play.ts";

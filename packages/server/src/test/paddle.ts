@@ -16,10 +16,17 @@ type Paid = {
   /** The order's custom data; `undefined` leaves the app's usual `player_id`. */
   customData?: unknown;
   product?: string;
+  /** Fields put over the message's `data` (its amount, currency and customer, say); `undefined` drops one. */
+  data?: Record<string, unknown>;
 };
 
+/** The made-up Paddle customer, amount (in cents) and currency of a paid message. */
+export const CUSTOMER = "ctm_01test0001";
+export const GRAND_TOTAL = "1999";
+export const CURRENCY = "USD";
+
 /** A `transaction.paid` (or `completed`) message for one full-game copy. */
-export function paid({ type = "transaction.paid", id = TXN, customData, product = PRODUCT }: Paid = {}): string {
+export function paid({ type = "transaction.paid", id = TXN, customData, product = PRODUCT, data }: Paid = {}): string {
   return JSON.stringify({
     event_id: `evt_test_${type}_${id}`,
     event_type: type,
@@ -30,6 +37,10 @@ export function paid({ type = "transaction.paid", id = TXN, customData, product 
       status: type === "transaction.paid" ? "paid" : "completed",
       custom_data: customData === undefined ? { player_id: PLAYER } : customData,
       items: [{ quantity: 1, price: { id: "pri_test_0001", product_id: product } }],
+      customer_id: CUSTOMER,
+      currency_code: CURRENCY,
+      details: { totals: { subtotal: "1665", tax: "334", grand_total: GRAND_TOTAL } },
+      ...data,
     },
   });
 }

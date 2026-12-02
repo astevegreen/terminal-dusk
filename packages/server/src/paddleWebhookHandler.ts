@@ -8,7 +8,7 @@
 //
 // Paddle delivers at least once and in no set order, and retries anything but a 200: so a 200 means "dealt with",
 // and a 500 means "send it again".
-import type { EntitlementReceipts, UnmatchedReason } from "./entitlementReceipts.ts";
+import type { EntitlementReceipts, UnmatchedDetails, UnmatchedReason } from "./entitlementReceipts.ts";
 import { isPlainObject, jsonObject, refusal, reply } from "./http.ts";
 import type { HttpReply } from "./http.ts";
 import { paddleSignatureMatches } from "./paddleSignature.ts";
@@ -34,6 +34,10 @@ const COPY = { platform: "web", source: SOURCE } as const;
 const PAID_EVENTS = new Set(["transaction.paid", "transaction.completed"]);
 const REFUND_EVENTS = new Set(["adjustment.created", "adjustment.updated"]);
 const PLAYER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** An unmatched order's details, as the checkout_unmatched table's checks accept them. */
+const AMOUNT = /^\d{1,15}$/;
+const CURRENCY = /^[A-Z]{3}$/;
+const CUSTOMER_ID = /^ctm_[a-z0-9]{1,64}$/;
 
 type Data = Record<string, unknown>;
 
@@ -70,7 +74,7 @@ async function paidOrder(deps: PaddleWebhookDeps, data: Data): Promise<HttpReply
   if (!sells(data.items, deps.productId)) return done("ignored");
   const buyer = await buyerOf(deps, data.custom_data);
   if ("reason" in buyer) {
-    await deps.receipts.recordUnmatched(SOURCE, transaction, buyer.reason);
+    await deps.receipts.recordUnmatched(SOURCE, transaction, buyer.reason, detailsOf(data));
     deps.log(`paddle-webhook: unmatched purchase ${transaction} (${buyer.reason})`);
     return done("unmatched");
   }
@@ -143,6 +147,25 @@ async function buyerOf(
   if (typeof id !== "string" || !PLAYER_ID.test(id)) return { reason: "badPlayerId" };
   return (await deps.playerExists(id)) ? { player: id } : { reason: "unknownPlayer" };
 }
+
+/**
+ * The order's amount (Paddle's `details.totals.grand_total`, whole units of the currency's smallest coin), currency
+ * and customer id, for a person settling an unmatched order. Anything missing or unlike what Paddle sends is null:
+ * a detail never stops the receipt being recorded. Paddle's order carries no email or name, and none is kept.
+ */
+function detailsOf(data: Data): UnmatchedDetails {
+  const totals = isPlainObject(data.details) ? data.details.totals : undefined;
+  const total = isPlainObject(totals) ? totals.grand_total : undefined;
+  return {
+    // At most 15 digits, so the number is always exact.
+    amount: typeof total === "string" && AMOUNT.test(total) ? Number(total) : null,
+    currency: matching(data.currency_code, CURRENCY),
+    buyerHint: matching(data.customer_id, CUSTOMER_ID),
+  };
+}
+
+const matching = (value: unknown, pattern: RegExp): string | null =>
+  typeof value === "string" && pattern.test(value) ? value : null;
 
 const text = (value: unknown): string | undefined => (typeof value === "string" && value !== "" ? value : undefined);
 

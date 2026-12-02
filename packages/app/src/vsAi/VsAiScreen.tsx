@@ -89,10 +89,16 @@ export function VsAiView({
   allows,
   coach,
   ending,
+  offer,
+  onHome,
 }: Readonly<{
   snapshot: VsAiSnapshot;
   session: VsAiSession;
   onNewGame: () => void;
+  /** Home on the game over panel: the home menu (#779); left out, the panel has no Home button. */
+  onHome?: (() => void) | undefined;
+  /** Shown in the game over panel: a free game's Full Game offer (#668, #779). */
+  offer?: ReactNode;
   note?: string | undefined;
   label?: ((id: CardId) => string) | undefined;
   question?: CardQuestion | undefined;
@@ -163,6 +169,17 @@ export function VsAiView({
           }
           alert={aiRefused}
           detailsNote={difficultyText(snapshot.tier)}
+          // The tutorial (it has a coach) keeps its own end view under the game (#647).
+          endPanels={
+            coach === undefined
+              ? {
+                  onReplay: snapshot.replayReady ? () => setWatching(session.replay()) : undefined,
+                  onNewGame,
+                  onHome,
+                  offer,
+                }
+              : undefined
+          }
         />
       ) : (
         <>
@@ -192,8 +209,14 @@ export function openSession(start: () => VsAiSession, show: (session: VsAiSessio
 export function Game({
   session,
   onNewGame,
+  onHome,
   game,
-}: Readonly<{ session: VsAiSession; onNewGame: () => void; game?: VsAiGame | undefined }>) {
+}: Readonly<{
+  session: VsAiSession;
+  onNewGame: () => void;
+  onHome?: (() => void) | undefined;
+  game?: VsAiGame | undefined;
+}>) {
   const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
   return (
     <VsAiView
@@ -206,7 +229,8 @@ export function Game({
       affiliation={game?.cardAffiliation}
       rules={game?.cardRules}
       points={game ? pointsOf(game.ruleset) : undefined}
-      ending={game?.offerFullGame ? <FullGameOffer /> : undefined}
+      offer={game?.offerFullGame ? <FullGameOffer /> : undefined}
+      onHome={onHome}
     />
   );
 }
@@ -214,11 +238,17 @@ export function Game({
 function Playing({
   start,
   onNewGame,
+  onHome,
   game,
-}: Readonly<{ start: () => VsAiSession; onNewGame: () => void; game?: VsAiGame | undefined }>) {
+}: Readonly<{
+  start: () => VsAiSession;
+  onNewGame: () => void;
+  onHome?: (() => void) | undefined;
+  game?: VsAiGame | undefined;
+}>) {
   const [session, setSession] = useState<VsAiSession | null>(null);
   useEffect(() => openSession(start, setSession), [start]);
-  return session ? <Game session={session} onNewGame={onNewGame} game={game} /> : null;
+  return session ? <Game session={session} onNewGame={onNewGame} onHome={onHome} game={game} /> : null;
 }
 
 export type VsAiScreenProps = {
@@ -235,6 +265,8 @@ export type VsAiScreenProps = {
   notice?: ReactNode;
   /** The side picker's Back button; left out, it has none. */
   onBack?: () => void;
+  /** Home on the game over panel (#779); left out, the panel has no Home button. */
+  onHome?: () => void;
 };
 
 type SessionInputs = Readonly<
@@ -262,7 +294,7 @@ export function vsAiOptions(
 }
 
 export function VsAiScreen(props: Readonly<VsAiScreenProps>) {
-  const { clock, newSeed, newAiSeed, makeAi, game, tier = DEFAULT_TIER, notice, onBack } = props;
+  const { clock, newSeed, newAiSeed, makeAi, game, tier = DEFAULT_TIER, notice, onBack, onHome } = props;
   // The side, the game and the difficulty as they were when the side was picked: a running game is never swapped or
   // restarted when what the player owns changes (#686), or when the saved difficulty is read late (#508); the next
   // game is the new one.
@@ -280,5 +312,5 @@ export function VsAiScreen(props: Readonly<VsAiScreenProps>) {
   }
   // The offer is for a free player's game, and goes as soon as the player is an owner.
   const shown = played && { ...played, offerFullGame: played.offerFullGame && game?.offerFullGame };
-  return <Playing start={start} onNewGame={() => setChosen(null)} game={shown} />;
+  return <Playing start={start} onNewGame={() => setChosen(null)} onHome={onHome} game={shown} />;
 }
