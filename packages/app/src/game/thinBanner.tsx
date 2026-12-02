@@ -3,7 +3,8 @@
 // log has it, so it can never show more than the log. The line is a button that opens the log, and it goes after 4
 // seconds; it stays while it has the focus or while the log it opened is open, so there is always a control to give
 // the focus back to. A new prompt replaces it at once. Decision (architect) on #770. Once the line has gone, the
-// banner says whom the game waits on while the viewer is not to move ("SAE is playing…", #771), or the result.
+// banner says whom the game waits on while the viewer is not to move ("SAE is playing…", #771), or the result. While an
+// era's scoring walks, all of these wait for Continue (#785): only the page's warning and a refused answer show.
 import { memo, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { lineText } from "../eventPresentation.ts";
@@ -21,7 +22,7 @@ type NewestLineProps = {
   line: string | undefined;
   /** The log's length, which tells a new line from an old one that reads the same. */
   count: number;
-  /** False while a prompt has the banner. */
+  /** False while a prompt has the banner, or an era's scoring walks. */
   quiet: boolean;
   /** The clock; a test may give its own. */
   timers?: Timers;
@@ -32,7 +33,7 @@ type NewestLineProps = {
 function NewestLineInner({ line, count, quiet, timers = realTimers, children }: Readonly<NewestLineProps>) {
   const { ids, logOpen, logVia, setOpener, toggleLog } = usePanels();
   const [focused, setFocused] = useState(false);
-  // The log's length when the line's time ran out. A prompt forgets it, so the line shows again after the prompt.
+  // The log's length when the line's time ran out. A prompt or a scoring walk forgets it, so the line shows again after.
   const [gone, setGone] = useState<number | null>(null);
   if (!quiet && gone !== null) setGone(null);
   const showing = quiet && line !== undefined && gone !== count;
@@ -81,6 +82,8 @@ type ThinBannerProps = {
   result: string | null;
   /** Whom the game waits on while the viewer is not to move (turnCues.ts, #771); null or left out, nothing. */
   waiting?: string | null;
+  /** True while an era's scoring walks: the question, the newest line, the result and `waiting` show after it. */
+  walking?: boolean;
 };
 
 function after(result: string | null, waiting: string | null): ReactNode {
@@ -92,21 +95,34 @@ function after(result: string | null, waiting: string | null): ReactNode {
   );
 }
 
-export function ThinBanner({ log, question, refusal, alert, result, waiting = null }: Readonly<ThinBannerProps>) {
+export function ThinBanner({
+  log,
+  question,
+  refusal,
+  alert,
+  result,
+  waiting = null,
+  walking = false,
+}: Readonly<ThinBannerProps>) {
   // Its words only: the line is itself the button that opens the log, where its card names open the cards (#775).
   const newest = log.at(-1);
   return (
-    <section aria-label="Prompt" data-testid="prompt" className="game-prompt">
-      {alert}
-      {question}
-      {typeof refusal === "string" && <output role="alert">{`Refused: ${refusal}`}</output>}
-      <NewestLine
-        line={newest === undefined ? undefined : lineText(newest)}
-        count={log.length}
-        quiet={question === null}
-      >
-        {after(result, waiting)}
-      </NewestLine>
-    </section>
+    <>
+      {/* The scoring frame's answers stay usable during the walk, and the question is their name (aria-labelledby, which
+        reads a hidden element too). Outside the section, which stays empty. Decision (architect) on #785. */}
+      {walking && question !== null && <div hidden>{question}</div>}
+      <section aria-label="Prompt" data-testid="prompt" className="game-prompt">
+        {alert}
+        {walking ? null : question}
+        {typeof refusal === "string" && <output role="alert">{`Refused: ${refusal}`}</output>}
+        <NewestLine
+          line={newest === undefined ? undefined : lineText(newest)}
+          count={log.length}
+          quiet={question === null && !walking}
+        >
+          {after(result, waiting)}
+        </NewestLine>
+      </section>
+    </>
   );
 }
