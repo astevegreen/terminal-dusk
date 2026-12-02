@@ -69,7 +69,7 @@ test("watching, the deadline ring and an era's scoring keep their text whole in 
   expect.soft(await unexcused(page), "opening a watch link starts no animation").toEqual([]);
   await checkState(page, testInfo, run, inTheme("terminal", "watching from a watch link"));
 
-  // Era 1's scoring, which a live game shows in Era 2's theme (ScoringWalk.tsx holds the frame that starts Era 2).
+  // Era 1's scoring, which a live game too shows in Era 1's theme until Continue (ScoringWalk.tsx, #785).
   await page.goto("/e2e/scoring/index.html");
   await expect(page.getByTestId("map-area")).toBeVisible();
   expect(await themeNow(page)).toBe("terminal");

@@ -83,6 +83,11 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   them to the hold. The test the reviewer asked for, two frames rendered in one `act`, isn't written yet.
   [1 Dec 2026, reviewer on #818]
 
+- A watcher stepped back across an era start sees the older era's game screen inside a page in the newest era's theme
+  (`packages/app/src/online/watch/WatchView.tsx`, `themeOfPage` reads the newest frame), so the newer theme's rules
+  reach into the game: have `LiveWatch` report the theme it shows (`packages/app/src/game/pageTheme.ts`). [2 Dec 2026,
+  #785 architect decision]
+
 ## Tests and tooling
 
 - `tools/hooks/hookspath-ask.mjs` carries 7 sonarjs findings (4 regex-complexity, 2 super-linear regexes, 1

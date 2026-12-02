@@ -3,6 +3,7 @@
 import type { ReactElement } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { GamePage } from "../../game/GamePage.tsx";
 import { gameScreenIn } from "../../game/test/gameScreenIn.ts";
 import { cardAffiliation, cardName, cardQuestion } from "../../testMode/fixture.ts";
 import { settle } from "../../transport/test/remoteGame.ts";
@@ -94,7 +95,8 @@ describe("WatchView", () => {
   it("a live game ignores a replay and still shows the live board", async () => {
     const { live } = await snapshots();
     const tree = WatchView({ snapshot: live, replay: "none", ...base }) as ReactElement;
-    expect(tree.type).toBe("main");
+    expect(tree.type).toBe(GamePage);
+    expect(gameScreenIn(tree)).not.toBeNull();
   });
 });
 

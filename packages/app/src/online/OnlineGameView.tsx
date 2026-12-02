@@ -4,6 +4,7 @@
 import type { CardId } from "@terminal-dusk/engine";
 import type { CardAffiliation, CardQuestion } from "../decisionPrompts.tsx";
 import type { CardPoints, CardRules } from "../displayText.ts";
+import { GamePage } from "../game/GamePage.tsx";
 import { GameScreen } from "../game/GameScreen.tsx";
 import { deadlineDetail, deadlineText, turnText } from "./gameText.ts";
 import { LOBBY_REFUSAL } from "./lobbyText.ts";
@@ -89,7 +90,7 @@ export function OnlineGameView({
   // In a game, Back and the lines wait in the status strip's menu and the sign-in warning shows in the thin banner, so
   // the map gets the whole screen (L5, #485; #770). The strip's own status announces the changes.
   return (
-    <main className="game-page" data-theme={themeOfPage(frame, snapshot.era)}>
+    <GamePage theme={themeOfPage(frame, snapshot.era)}>
       {showing ? (
         <GameScreen
           frame={frame}
@@ -126,6 +127,6 @@ export function OnlineGameView({
           {signedOut}
         </div>
       )}
-    </main>
+    </GamePage>
   );
 }

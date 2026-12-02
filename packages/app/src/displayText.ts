@@ -91,12 +91,12 @@ export function scoreShort(score: number): string {
   return `${score < 0 ? "LIO" : "SAE"} +${Math.abs(score)}`;
 }
 
-/**
- * "Plays this turn: 2 of 2". The frame's `playsMade` counts both sides' plays together, and each side makes
- * `playsPerTurn`, so the turn's total is twice that (#410).
- */
-export const playsText = ({ playsMade, playsPerTurn }: { playsMade: number; playsPerTurn: number }): string =>
-  `Plays this turn: ${playsMade} of ${2 * playsPerTurn}`;
+/** All the plays of a turn: the frame's `playsMade` counts both sides' together, and each makes `playsPerTurn` (#410). */
+export const playsInTurn = ({ playsPerTurn }: { playsPerTurn: number }): number => 2 * playsPerTurn;
+
+/** "Plays this turn: 2 of 2". */
+export const playsText = (pub: { playsMade: number; playsPerTurn: number }): string =>
+  `Plays this turn: ${pub.playsMade} of ${playsInTurn(pub)}`;
 
 /** Why a game ended, in words, for each reason the engine gives (apply.ts, turn.ts). */
 const REASON_TEXT: Record<string, string> = {
