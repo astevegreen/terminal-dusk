@@ -6,7 +6,7 @@ import type { AuthEndpoint } from "../../transport/emailAuth.ts";
 import { LOADING_SNAPSHOT, openGame } from "../OnlineGameScreen.tsx";
 import type { PlaySetup } from "../OnlineGameScreen.tsx";
 import type { LoadReplay } from "../replayHttp.ts";
-import { replayFor, useReplay } from "../useReplay.ts";
+import { useReplay } from "../useReplay.ts";
 import { createWatchGame } from "./watchGame.ts";
 import { WatchView } from "./WatchView.tsx";
 import type { OnlineGame } from "../onlineGame.ts";
@@ -21,7 +21,7 @@ export type WatchScreenProps = {
 };
 
 // Moved to useReplay.ts (it would otherwise be imported back from here); re-exported for existing importers.
-export { replayFor, useReplay };
+export { replayFor, useReplay } from "../useReplay.ts";
 
 function Shown({
   game,
