@@ -24,7 +24,16 @@ function frameWith(
   const frame = withMap(baseFrame());
   return { ...frame, seq, events, decision, view: { ...frame.view, public: { ...frame.view.public, ...pub } } };
 }
-const picks = (seq = 1): Frame => frameWith(seq, { inPlay: ["t9", "t3"], inPlayBy: ["sae", "lio"], playsMade: 0 });
+const revealed: GameEvent = {
+  kind: "openingRevealed",
+  visibility: "public",
+  picks: [
+    { card: "t9", by: "sae" },
+    { card: "t3", by: "lio" },
+  ],
+};
+const picks = (seq = 1): Frame =>
+  frameWith(seq, { inPlay: ["t9", "t3"], inPlayBy: ["sae", "lio"], playsMade: 0 }, [revealed]);
 const over = (winner: "lio" | "sae" | null, reason = "turnLimitReached"): GameStatus => ({
   kind: "over",
   winner,
@@ -93,9 +102,21 @@ describe("the opening picks panel", () => {
     await show(picks());
     await press(opening(), "Continue");
     expect(opening()).toBeNull();
-    await show(frameWith(2, { inPlay: ["t9", "t3"], inPlayBy: ["sae", "lio"], playsMade: 0, turn: 2 }));
+    await show(frameWith(2, { inPlay: ["t9", "t3"], inPlayBy: ["sae", "lio"], playsMade: 0, turn: 2 }, [revealed]));
     expect(opening()).not.toBeNull();
     await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })));
+    expect(opening()).toBeNull();
+  });
+
+  it("shows both picks when the second card had already started by the next frame, with one card left in play", async () => {
+    await show(frameWith(1, { inPlay: [], inPlayBy: [], playsMade: 0 }));
+    await show(frameWith(2, { inPlay: ["t3"], inPlayBy: ["lio"], playsMade: 0 }, [revealed]));
+    const items = [...opening()!.querySelectorAll("li button")].map((b) => b.textContent);
+    expect(items).toEqual(["SAE picked Test card 9", "LIO picked Test card 3"]);
+  });
+
+  it("shows no panel for a frame without the event, even with two cards in play", async () => {
+    await show(frameWith(1, { inPlay: ["t9", "t3"], inPlayBy: ["sae", "lio"], playsMade: 0 }));
     expect(opening()).toBeNull();
   });
 

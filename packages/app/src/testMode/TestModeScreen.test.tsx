@@ -91,8 +91,10 @@ describe("test mode screen", () => {
     const lines = session.getSnapshot().log.map(lineText);
     expect(lines.length).toBeGreaterThan(0);
     expect(lines.some((line) => line.startsWith("Marker Test card"))).toBe(true);
-    // The first line names no card, so it is drawn as its words alone.
-    expect(html(session)).toContain(`<li>${lines[0]}</li>`);
+    // A line that names no card is drawn as its words alone (the opening cards' line names two).
+    const plain = lines.find((line) => line.startsWith("Marker Test card"));
+    expect(plain).toBeDefined();
+    expect(html(session)).toContain(`<li>${plain}</li>`);
   });
 });
 

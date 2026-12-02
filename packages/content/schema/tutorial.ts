@@ -43,6 +43,7 @@ export const EVENT_KINDS = [
   "marker",
   "modifierEnded",
   "modifierStarted",
+  "openingRevealed",
   "playPassed",
   "pointsSpent",
   "realigned",

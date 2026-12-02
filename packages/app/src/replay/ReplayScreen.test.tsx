@@ -175,7 +175,9 @@ describe("the replay viewer on a finished fixture game", () => {
     );
     expect(logItems(out)[0]).toBe(logLine(discard, namesOf(last)));
     for (const card of cards) expect(out).toContain(`aria-label="${cardName(card)}: open the card"`);
-    expect(out.split('class="log-card"').length - 1).toBe(2);
+    // The opening cards' line (#812) names two cards too: two of the buttons are its own.
+    const opening = recording.frames.flatMap((f) => f.events).filter((e) => e.kind === "openingRevealed").length;
+    expect(out.split('class="log-card"').length - 1).toBe(2 + 2 * opening);
     expect(logEntry(discard, namesOf(last)).parts.filter((p) => typeof p !== "string")).toHaveLength(2);
   });
 
