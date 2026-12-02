@@ -20,7 +20,9 @@ export const CHANGE_COLUMNS = ["match_id", "player", "rating_before", "rating_af
 const PAGE = 1000;
 
 const pick = (row, columns) => Object.fromEntries(columns.map((c) => [c, row[c]]));
-const quoted = (value) => `"${String(value).replaceAll("\\", "\\\\").replaceAll('"', '\\"')}"`;
+const ESCAPED_BACKSLASH = String.raw`\\`;
+const ESCAPED_QUOTE = String.raw`\"`;
+const quoted = (value) => `"${String(value).replaceAll("\\", ESCAPED_BACKSLASH).replaceAll('"', ESCAPED_QUOTE)}"`;
 
 function withoutTrailingSlashes(url) {
   let end = url.length;
