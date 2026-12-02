@@ -102,7 +102,7 @@ async function expectSecretKept(walk: Walk): Promise<void> {
   const id = CARDS.get(card)?.id;
   expect(id, `SAE's pick "${card}" is a first-deck card`).toBeDefined();
   expect(walk.secret, "SAE's hidden pick's name on LIO's screen").not.toContain(card);
-  expect(walk.secret, "SAE's hidden pick's id on LIO's screen").not.toMatch(new RegExp(`\\b${id!}\\b`));
+  expect(walk.secret, "SAE's hidden pick's id on LIO's screen").not.toMatch(new RegExp(String.raw`\b${id!}\b`));
 }
 
 /** A card in the hand matching `wanted`, and the button to use it with. */
@@ -149,8 +149,8 @@ async function chooseAction(walk: Walk): Promise<void> {
 async function yesOrNo(page: Page): Promise<boolean> {
   const card = page.locator('.decision-card[data-size="big"]:visible');
   if ((await card.count()) === 0) return false;
-  const starts = (await card.getByRole("button").allInnerTexts()).map((text) => text.trim().split(/\s/)[0]);
-  return starts.includes("Yes") && starts.includes("No");
+  const starts = new Set((await card.getByRole("button").allInnerTexts()).map((text) => text.trim().split(/\s/)[0]));
+  return starts.has("Yes") && starts.has("No");
 }
 
 /** LIO's decision, by its question. */

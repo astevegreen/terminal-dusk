@@ -44,7 +44,7 @@ function clipsY(s: CSSStyleDeclaration): boolean {
 function srOnly(el: Element): boolean {
   if (!(el instanceof HTMLElement)) return false;
   const s = getComputedStyle(el);
-  const clipped = clipsX(s) || clipsY(s) || s.clip !== "auto" || s.clipPath !== "none";
+  const clipped = clipsX(s) || clipsY(s) || s.getPropertyValue("clip") !== "auto" || s.clipPath !== "none";
   return (el.offsetWidth <= 1 || el.offsetHeight <= 1) && clipped;
 }
 

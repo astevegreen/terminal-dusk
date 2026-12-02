@@ -39,9 +39,6 @@ export async function holdAiAnswers(page: Page, startOn = true): Promise<void> {
       };
     class HeldWorker extends Real {
       #handler: ((event: MessageEvent) => void) | null = null;
-      constructor(...args: ConstructorParameters<typeof Worker>) {
-        super(...args);
-      }
       override get onmessage(): ((event: MessageEvent) => void) | null {
         return this.#handler;
       }
