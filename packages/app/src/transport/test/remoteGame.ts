@@ -12,15 +12,15 @@ import type { FakeSupabase } from "./fakeSupabase.ts";
 export const POLL_MS = 2_000;
 
 const side = (id: CardId): Side | "neutral" => (id.startsWith("l") ? "lio" : id.startsWith("s") ? "sae" : "neutral");
-const card = (id: CardId): CardDef => ({
+export const card = (id: CardId): CardDef => ({
   id,
   era: id.startsWith("e") ? "late" : "test",
   ops: 1,
   affiliation: side(id),
   effect: [],
 });
-const LIO = ["l1", "l2", "l3", "l4"];
-const SAE = ["s1", "s2", "s3", "s4"];
+export const LIO = ["l1", "l2", "l3", "l4"];
+export const SAE = ["s1", "s2", "s3", "s4"];
 export const ruleset: Ruleset = {
   id: "remote-test-ruleset",
   cards: [...LIO, ...SAE, "n1", "n2", "z1", "z2", "z3", "e1", "e2"].map(card),
