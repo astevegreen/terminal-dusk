@@ -6,7 +6,8 @@ import { act } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { testScreen } from "../../test/screen.ts";
 import { announceOpen } from "../openOne.ts";
-import { CountryDetails } from "./CountryDetails.tsx";
+import { CountryDetails, naturalSize } from "./CountryDetails.tsx";
+import { DETAILS_H_GUESS } from "./detailsPlace.ts";
 import type { CountryFacts } from "./countryFacts.ts";
 
 const facts: CountryFacts = {
@@ -27,7 +28,9 @@ describe("a country's details box closing", () => {
   const { render, press } = testScreen();
   const mount = async () => {
     const onClose = vi.fn();
-    await render(<CountryDetails facts={facts} place={{ side: "right", grow: "down" }} onClose={onClose} />);
+    await render(
+      <CountryDetails facts={facts} place={() => ({ side: "right", grow: "down", dx: 0, dy: 0 })} onClose={onClose} />,
+    );
     return onClose;
   };
 
@@ -55,5 +58,20 @@ describe("a country's details box closing", () => {
       await act(async () => announceOpen(document, other));
       expect(onClose, other).toHaveBeenCalledWith({ refocus: false });
     }
+  });
+});
+
+describe("the details box's measured size", () => {
+  const el = (offsetHeight: number, clientHeight: number, scrollHeight: number): HTMLElement =>
+    ({ offsetWidth: 230, offsetHeight, clientHeight, scrollHeight }) as HTMLElement;
+  it("is its drawn size when nothing holds it in", () => {
+    expect(naturalSize(el(227, 225, 225))).toEqual({ w: 230, h: 227 });
+  });
+  it("is its whole content, not the height it was capped to, when the area is shorter than the box and it scrolls", () => {
+    // Capped to 184 px: the content (225) plus the two borders is the 227 the box needs, so it stays capped.
+    expect(naturalSize(el(184, 182, 225))).toEqual({ w: 230, h: 227 });
+  });
+  it("falls back to the guess where nothing is drawn", () => {
+    expect(naturalSize(el(0, 0, 0))).toEqual({ w: 230, h: DETAILS_H_GUESS });
   });
 });

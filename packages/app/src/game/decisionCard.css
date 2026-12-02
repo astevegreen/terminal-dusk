@@ -11,7 +11,7 @@
   --decision-yes-bg: var(--game-fg);
   --decision-yes-fg: var(--game-bg);
   --decision-no-edge: var(--game-fg);
-  --decision-line-size: 0.85em;
+  --decision-line-size: var(--type-xs);
   --decision-break: var(--game-edge);
 }
 @media (min-width: 1000px) {

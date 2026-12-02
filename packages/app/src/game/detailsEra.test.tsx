@@ -1,5 +1,5 @@
 // The Details panel's era line (#674): a phone's status strip shows the era only in short (#770), so the panel names
-// it in full, with the same words and the same fallback as the strip's whole sentence for a screen reader (#669).
+// it in full, with the same words as the strip's whole sentence for a screen reader (#669).
 import type { EraId } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { renderToString } from "react-dom/server";
@@ -47,9 +47,24 @@ describe("the Details panel's era line (#674)", () => {
     ["the era of a seen eraStarted event, over the frame's", "era-1", "era-3", "The Fracture (Era 3, 2008–2025)"],
     ["a seen event's era when the frame has none", undefined, "era-2", "The Shock (Era 2, 2001–2008)"],
     ["an era id it has no text for, as it is", "late", null, "late"],
-    ["the fallback when neither names one", undefined, null, "Era not shown yet"],
   ] as const)("says what the status bar says: %s", (_name, frameEra, seen, words) => {
     expect(eraLines(frameIn("lio", frameEra), seen)).toEqual({ bar: words, details: words });
+  });
+
+  it("hides the era line when neither the frame nor a seen event names one", () => {
+    expect(eraLines(frameIn("lio", undefined), null)).toEqual({ bar: undefined, details: undefined });
+    expect(
+      renderToString(
+        <GameScreen
+          frame={frameIn("lio", undefined)}
+          log={[]}
+          era={null}
+          label={cardName}
+          question={cardQuestion}
+          affiliation={cardAffiliation}
+        />,
+      ),
+    ).not.toContain("Era not shown yet");
   });
 
   it("names the era for a spectator too", () => {

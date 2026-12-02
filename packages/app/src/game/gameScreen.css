@@ -21,7 +21,7 @@ body:has(.game-page) {
 }
 .game-page > h1,
 .game-page > .test-mode-bar > h1 {
-  font-size: 1.25em;
+  font-size: var(--type-md);
 }
 /* Test mode's developer controls in one row that wraps only when it must, so its game keeps the height the decision
    banner (L7, #487) needs beside the map. */
@@ -105,7 +105,7 @@ body:has(.game-page) {
   background: var(--game-bg);
   color: var(--game-fg);
   font-family: var(--game-font);
-  font-size: 13px;
+  font-size: var(--type-base);
 }
 .game ul,
 .game ol {
@@ -240,18 +240,12 @@ body:has(.game-page) {
   display: block;
   margin-bottom: 4px;
 }
-@media (min-width: 1000px) {
-  .game {
-    font-size: 16px;
-  }
-}
-/* A large screen (L10, #490; largeScreen.ts): the same layout with larger text, growing with the screen from 16 px
+/* A large screen (L10, #490; largeScreen.ts): the same layout with larger text (typeScale.css), growing with the screen from 16 px
    at 1280 px wide to 20 px at 1920, with a taller status strip (#770). */
 @media (min-width: 1200px) {
   .game {
     --game-top-h: 52px;
     --game-prompt-h: 1.6em;
-    font-size: clamp(16px, calc(8px + 0.625vw), 20px);
   }
 }
 /* On a short screen the Details panel is a little wider, so each Contingency deck and each special ability takes

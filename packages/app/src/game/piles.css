@@ -39,7 +39,7 @@
   }
   .game .strip-pile-word {
     display: inline;
-    font-size: 0.8em;
+    font-size: var(--type-2xs);
   }
 }
 /* A pile's sheet rises from the strip, across the screen, no taller than the room under the banner; its cards
@@ -84,7 +84,7 @@
   font-weight: bold;
 }
 .game .pile-sheet-order {
-  font-size: 0.85em;
+  font-size: var(--type-xs);
 }
 .game .pile-sheet-head > button {
   min-width: 44px;
@@ -110,7 +110,7 @@
 }
 .game .pile-sheet-part-title {
   margin: 4px 8px 0;
-  font-size: 0.9em;
+  font-size: var(--type-sm);
 }
 .game .pile-sheet-cards {
   display: flex;

@@ -32,5 +32,5 @@
 }
 .game .replay-move {
   padding: 0 6px;
-  font-size: 0.85em;
+  font-size: var(--type-xs);
 }

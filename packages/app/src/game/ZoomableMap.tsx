@@ -13,12 +13,13 @@ import { picksByCountry } from "../countryChoices.ts";
 import { touchedCountries } from "../eventPresentation.ts";
 import type { Choice } from "../promptChoices.tsx";
 import type { Zoom } from "./MapView.tsx";
-import { CountryDetails, detailsPlace } from "./map/CountryDetails.tsx";
-import type { DetailsPlace } from "./map/CountryDetails.tsx";
+import { CountryDetails } from "./map/CountryDetails.tsx";
+import { detailsPlace } from "./map/detailsPlace.ts";
+import type { DetailsPlace } from "./map/detailsPlace.ts";
 import { countryFacts } from "./map/countryFacts.ts";
 import type { View } from "./map/fitTransform.ts";
 import { markerExtent, regionExtent } from "./map/layout.ts";
-import type { MapLayout, Rect } from "./map/layout.ts";
+import type { MapLayout, Rect, Size } from "./map/layout.ts";
 import { layoutFor } from "./map/layoutFor.ts";
 import { regionCycle, stepRegion } from "./map/regionCycle.ts";
 import { headerRoom, showInHeader } from "./map/RegionHeader.tsx";
@@ -55,7 +56,7 @@ type ZoomableMapProps = {
 };
 
 /** The open details box: which country, and which way it opens. */
-type Open = { country: CountryId; place: DetailsPlace };
+type Open = { country: CountryId; place: (box: Size) => DetailsPlace };
 
 /** `country`'s region and the box around its countries, which a badge's tap frames to zoom into it (#772). */
 function regionOf(
@@ -119,12 +120,16 @@ function ZoomableMapInner({
     const ctl = control.current;
     const view = ctl?.view();
     const at = latest.current.layout?.countries[country];
-    const area = viewport.current;
-    if (ctl === null || !view || at === undefined || area === null) return;
-    // The room below the region header, where the box opens clear of it (#773).
+    const map = viewport.current;
+    if (ctl === null || !view || at === undefined || map === null) return;
+    // What shows of the map: below the region header (#773) and the thin banner, above the card in play's tab (#775),
+    // inside the left and right edges (#839). The hand strip is outside the map area.
     const top = ctl.top();
-    const screen = { w: area.clientWidth, h: area.clientHeight - top };
-    setOpen({ country, place: detailsPlace(at, { ...view, y: view.y - top }, ctl.plaque(), screen) });
+    const area = { x: 0, y: top, w: map.clientWidth, h: Math.max(0, map.clientHeight - top - playedTabRoom(map)) };
+    const plaque = ctl.plaque();
+    // Up or down is chosen from the map area without the tab, as it was before the tab was counted.
+    const split = top + (map.clientHeight - top) / 2;
+    setOpen({ country, place: (box) => detailsPlace(at, view, plaque, area, box, split) });
   }, []);
 
   const markers = useMemo<MarkerHandlers>(

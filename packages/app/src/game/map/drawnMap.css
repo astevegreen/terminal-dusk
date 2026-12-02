@@ -26,7 +26,7 @@
   align-self: center;
   margin-left: auto;
   color: var(--map-credit-text);
-  font-size: 12px;
+  font-size: var(--type-map-12);
 }
 /* The map area: it clips the drawing, takes the wheel and the fingers (never the page), and grows to its box. */
 .dm-view {
@@ -165,7 +165,7 @@
   border-radius: 8px;
   background: transparent;
   color: var(--map-region-text);
-  font: bold 17px var(--map-font);
+  font: bold var(--type-map-17) var(--map-font);
   cursor: zoom-in;
 }
 .dm-region:focus-visible {
@@ -206,7 +206,7 @@
   border-radius: 6px;
   background: var(--map-home-fill);
   color: var(--map-marker-text);
-  font: bold 17px var(--map-font);
+  font: bold var(--type-map-17) var(--map-font);
   line-height: 1;
   /* Over the regions' labels (regionLabels.css, #773). */
   z-index: 1;

@@ -62,7 +62,9 @@ describe("the chips", () => {
     const strip = stripOf(html(lio));
     expect(strip).toContain('role="toolbar" aria-label="Your cards"');
     expect(strip).toContain('aria-label="Test card 2, 2 points, LIO card" aria-expanded="false"');
-    expect(strip).toContain('<span class="strip-chip-points">2</span><span class="strip-chip-name">Test card 2</span>');
+    expect(strip).toContain(
+      '<span class="strip-chip-points">2</span><span class="strip-chip-name"><span class="strip-chip-word">Test</span> <span class="strip-chip-word">card</span> <span class="strip-chip-word">2</span></span>',
+    );
     expect(strip).toContain('data-side="sae"');
     expect(strip).not.toContain('aria-expanded="true"');
   });

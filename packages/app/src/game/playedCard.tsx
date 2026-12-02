@@ -100,7 +100,7 @@ function PlayedCardInner({ chip, rules, art, folds, children }: PlayedCardProps)
   useEffect(() => {
     if (shut) return undefined;
     const onKey = (event: KeyboardEvent): void => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || event.defaultPrevented) return;
       focusNext.current = "tab";
       setFolded(true);
     };

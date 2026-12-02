@@ -35,7 +35,7 @@ describe("the era line on turn 1 of a free game (#669)", () => {
     started.session.stop();
   });
 
-  it("the free game against the AI, which has no map, still says the era is not shown yet", async () => {
+  it("the free game against the AI, which has no map, shows no era line", async () => {
     const free: VsAiGame = {
       ruleset: firstDeckRuleset,
       makeMatch: (seed, now) => createLocalMatch(firstDeckRuleset, era1FreeConfig(), seed, now),
@@ -50,7 +50,7 @@ describe("the era line on turn 1 of a free game (#669)", () => {
     expect(session.getSnapshot().frame!.view.public.era).toBeUndefined();
     const out = renderToString(<Game session={session} onNewGame={() => {}} game={free} />);
     expect(out).toContain('<span class="strip-turn-long">Turn 1 of 3</span>');
-    expect(out).toContain('<span class="sr-only">Era not shown yet</span>');
+    expect(out).not.toContain("Era not shown yet");
     session.stop();
   });
 });

@@ -23,7 +23,7 @@
   border-radius: 6px;
   background: var(--coach-bg);
   color: var(--coach-fg);
-  font-size: 0.875em;
+  font-size: var(--type-sm);
 }
 /* Each era's own furniture colours (game/themes/): the panel lies outside the game's root, which carries them. */
 .game-page:has(.game[data-theme="terminal"]) > .tutorial-coach {
@@ -83,7 +83,7 @@
   margin: 2px 0;
 }
 .tutorial-coach h2 {
-  font-size: 1em;
+  font-size: var(--type-base);
 }
 .tutorial-coach .sr-only {
   position: absolute;
@@ -96,7 +96,7 @@
 .tutorial-coach .tutorial-label {
   font-weight: bold;
   text-transform: uppercase;
-  font-size: 0.75em;
+  font-size: var(--type-2xs);
 }
 .tutorial-coach .coaching-hint {
   font-style: italic;
@@ -133,10 +133,10 @@
   margin: 0;
 }
 .full-game-offer h2 {
-  font-size: 1em;
+  font-size: var(--type-base);
 }
 .full-game-offer .tutorial-label {
   font-weight: bold;
   text-transform: uppercase;
-  font-size: 0.75em;
+  font-size: var(--type-2xs);
 }
