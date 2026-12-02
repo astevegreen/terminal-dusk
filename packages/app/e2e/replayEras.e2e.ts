@@ -110,9 +110,10 @@ test("a replay wears each era's theme, keeps each era's screens whole, and chang
     sameCountry[theme] = await countryDetailsBox(page);
     // The era's end shows the most of its cards: in the hands, Discard, Removed or the log.
     await stepTo(page, { move: end });
-    const name = longest[ERAS[era]]!;
+    const eraId = ERAS[era]!;
+    const name = longest[eraId]!;
     const where = await openCardNamed(page, name);
-    expect.soft(where, `${name} (${ERAS[era]}'s longest rules text) shows at move ${end}`).not.toBeNull();
+    expect.soft(where, `${name} (${eraId}'s longest rules text) shows at move ${end}`).not.toBeNull();
     if (where !== null) {
       await checkState(page, testInfo, run, inTheme(theme, "longest card text opened whole"));
       await closeLifted(page);

@@ -70,8 +70,9 @@ export async function recordEraSwitches(page: Page): Promise<void> {
       const round = (b: Box): string => [b.x, b.y, b.width, b.height].map((n) => Math.round(n * 10) / 10).join(",");
       // A home box's pulse is the side to move's cue (#771): one starting on a box that was not pulsing is the new
       // frame's side to move; one starting again on a box already pulsing is the change restarting it.
+      const targetOf = (a: Animation): Element | null => (a.effect as KeyframeEffect | null)?.target ?? null;
       const pulsingBefore = (was: Look, a: Animation): boolean =>
-        [...was.running].some((b) => nameOf(b) === nameOf(a) && b.effect?.target === a.effect?.target);
+        [...was.running].some((b) => nameOf(b) === nameOf(a) && targetOf(b) === targetOf(a));
       const isNew = (was: Look, a: Animation): boolean =>
         !was.running.has(a) && (!EXCUSED.has(nameOf(a)) || (nameOf(a) === "dm-home-pulse" && pulsingBefore(was, a)));
       const movedSince = (was: Look, now: Look): string[] =>

@@ -34,10 +34,11 @@ const DEADLINE = {
 const LOG = ["LIO placed 1 influence in Poland for 1 point.", "SAE placed 1 influence in Ukraine for 1 point."];
 const params = new URLSearchParams(location.search);
 const ERA: EraId = params.get("era") ?? "era-1";
-// Two days of three left on each side's clock: drawn only round the side to move (statusStrip.tsx).
+// Two days of three left on each side's clock: drawn only round the side to move (statusStrip.tsx). Without `?ring`
+// the snapshot has no rings, as before.
 const RINGS = params.has("ring")
-  ? { lio: { at: NOW + 48 * HOUR, days: 3 as const }, sae: { at: NOW + 48 * HOUR, days: 3 as const } }
-  : undefined;
+  ? { rings: { lio: { at: NOW + 48 * HOUR, days: 3 as const }, sae: { at: NOW + 48 * HOUR, days: 3 as const } } }
+  : {};
 
 function frameFor(viewer: Viewer): Frame {
   const made = createLocalMatch(firstDeckRuleset, sixRegionMapConfig(), "0123456789abcdef", () => NOW);
@@ -67,7 +68,7 @@ function screen(view: string) {
       era: ERA,
       turn: "rival",
       deadline: null,
-      rings: RINGS,
+      ...RINGS,
       refusal: null,
       signedOut: false,
     };
@@ -84,7 +85,7 @@ function screen(view: string) {
     era: ERA,
     turn: mine ? "mine" : "rival",
     deadline,
-    rings: RINGS,
+    ...RINGS,
     refusal: null,
     signedOut: false,
   };
