@@ -285,3 +285,15 @@ export async function endScoringWalk(page: Page): Promise<void> {
   await page.keyboard.press("Escape");
   await endScoringWalk(page);
 }
+
+/**
+ * After the "Game over: ..." line shows: waits for the last era's scoring walk (or the panel, when there was none) and
+ * closes the walk the way a player does, so the game over panel (#779) is the next thing on screen.
+ */
+export async function walkToGameOverPanel(page: Page): Promise<void> {
+  await scoringWalk(page)
+    .or(page.getByRole("dialog", { name: "Game over" }))
+    .first()
+    .waitFor();
+  await endScoringWalk(page);
+}
