@@ -38,12 +38,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   decision banner, where card and country choices have not been since L6 (#486) and L7 (#487), and online games are
   on the map since #768: answer with `e2e/answer.ts`, re-check its 10-minute limit for a whole map game, and run it on
   the local stack (CI does not). [30 Nov 2026, #768]
-- The tutorial's real lesson needs live fill-in first: `docs/design/tutorial.md` ("Coaching words", approved) quotes
-  points and places from the game, with variants (no Taiwan, the Rwandan Genocide sum, chapter 6's can't-pay line),
-  and a step's `say` is fixed text (`packages/content/schema/tutorial.ts`). Add named slots in `say`, optional
-  `variants: [{ if, say }]` from fixed name lists the schema checks, and a pure `packages/host/src/tutorial/fill.ts`
-  reading frames only; then write the seven chapters word for word, `placeholder: false`, deckTop from "Cards dealt
-  first", after #642, with a test comparing each filled line with the doc's. [27 Nov 2026, architect on #640]
 - Test the tutorial's never-stuck rule inside a whole match (`packages/app/src/tutorial/tutorialMatch.ts` `neverStuck`):
   the placeholder lesson can't reach a step that refuses every legal answer. Once the real lesson exists, add a
   lesson fixture whose coach step allows only an unaffordable country or a card used as a type it lacks.
