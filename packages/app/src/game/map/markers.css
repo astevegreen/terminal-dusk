@@ -38,15 +38,15 @@
   width: var(--map-plaque-w);
   height: var(--map-plaque-h);
   padding: 2px 3px 3px;
-  border-top: var(--map-plaque-bar) solid var(--map-none);
+  border-top: var(--map-plaque-bar) solid var(--side-none-text);
   border-radius: var(--map-plaque-radius);
   background: var(--map-plaque-fill);
 }
 .dm-marker[data-control="lio"] .dm-plaque {
-  border-top-color: var(--map-lio);
+  border-top-color: var(--side-lio-text);
 }
 .dm-marker[data-control="sae"] .dm-plaque {
-  border-top-color: var(--map-sae);
+  border-top-color: var(--side-sae-text);
 }
 .dm-name {
   display: flex;
@@ -99,7 +99,7 @@
   justify-content: center;
   width: var(--map-badge-w);
   height: var(--map-badge-h);
-  border: var(--map-badge-edge-width) solid var(--map-none);
+  border: var(--map-badge-edge-width) solid var(--side-none-text);
   border-radius: calc(var(--map-badge-h) / 2);
   background: var(--map-plaque-fill);
   font-size: var(--map-badge-size);
