@@ -100,18 +100,22 @@ describe("Finalize: a ranked game's finish updates both ratings once, with the f
     });
     expect(picked.ok).toBe(true);
     expect(await store.ratings([PLAYERS.lio, PLAYERS.sae])).toEqual([]);
-    expect(await sweepDeadlines(store, rulesetFor, NOW + DAY)).toEqual([{ matchId: "ranked-1", status: "timedOut" }]);
+    expect(await sweepDeadlines(store, rulesetFor, NOW + DAY, undefined)).toEqual([
+      { matchId: "ranked-1", status: "timedOut" },
+    ]);
     expect((await store.load("ranked-1"))!.record.status).toMatchObject({ kind: "over", winner: "lio" });
     const rows = await ratingsOf(store);
     expect(results(rows[PLAYERS.lio])).toEqual({ games: 1, lio: [1, 0, 0], sae: [0, 0, 0] });
     expect(results(rows[PLAYERS.sae])).toEqual({ games: 1, lio: [0, 0, 0], sae: [0, 1, 0] });
-    await sweepDeadlines(store, rulesetFor, NOW + DAY + 60_000);
+    await sweepDeadlines(store, rulesetFor, NOW + DAY + 60_000, undefined);
     expect(await ratingsOf(store)).toEqual(rows);
   });
 
   it("a draw on time gives each player a draw", async () => {
     const { store } = rankedWorld(rankedMatch({ deadline: "lossOnTime" }));
-    expect(await sweepDeadlines(store, rulesetFor, NOW + DAY)).toEqual([{ matchId: "ranked-1", status: "timedOut" }]);
+    expect(await sweepDeadlines(store, rulesetFor, NOW + DAY, undefined)).toEqual([
+      { matchId: "ranked-1", status: "timedOut" },
+    ]);
     expect((await store.load("ranked-1"))!.record.status).toMatchObject({ kind: "over", winner: null });
     const rows = await ratingsOf(store);
     expect(results(rows[PLAYERS.lio])).toEqual({ games: 1, lio: [0, 0, 1], sae: [0, 0, 0] });

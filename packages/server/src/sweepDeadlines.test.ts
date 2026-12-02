@@ -10,6 +10,7 @@ const deps = (store: MemoryStore) => ({
   store,
   ruleset: (id: string) => rulesetFor(id) ?? undefined,
   notify: undefined,
+  archives: undefined,
 });
 
 describe("sweepDeadlines: single matches", () => {
@@ -17,7 +18,7 @@ describe("sweepDeadlines: single matches", () => {
     const store = new MemoryStore();
     insertMatch(store, "m1", "lossOnTime", NOW);
     const before = store.stored("m1");
-    expect(await sweepDeadlines(store, rulesetFor, NOW + DAY - 1)).toEqual([]);
+    expect(await sweepDeadlines(store, rulesetFor, NOW + DAY - 1, undefined)).toEqual([]);
     expect(store.stored("m1")).toEqual(before);
   });
 
@@ -27,7 +28,7 @@ describe("sweepDeadlines: single matches", () => {
     const before = store.stored("m1")!;
     const eventsBefore = (await store.rows("m1"))!.events;
     const now = NOW + DAY + 30;
-    expect(await sweepDeadlines(store, rulesetFor, now)).toEqual([{ matchId: "m1", status: "extended" }]);
+    expect(await sweepDeadlines(store, rulesetFor, now, undefined)).toEqual([{ matchId: "m1", status: "extended" }]);
     const after = store.stored("m1")!;
     expect(after.record.seq).toBe(before.record.seq);
     expect(after.record.clock?.deadlines).toEqual({ lio: now + DAY, sae: now + DAY });
@@ -41,7 +42,7 @@ describe("sweepDeadlines: single matches", () => {
     const store = new MemoryStore();
     insertMatch(store, "m1", "graceThenLoss", NOW);
     const now = NOW + DAY + 30;
-    await sweepDeadlines(store, rulesetFor, now);
+    await sweepDeadlines(store, rulesetFor, now, undefined);
     const loaded = (await store.load("m1"))!;
     const body = bodyFor(0, loaded.secret, "lio");
     const result = await submit(deps(store), { matchId: "m1", player: "alice", body, now: now + 1 });
@@ -51,7 +52,9 @@ describe("sweepDeadlines: single matches", () => {
   it("one loss on time: the match row shows the loss on time and the published seed", async () => {
     const store = new MemoryStore();
     await insertSaeLate(store, "m1", "lossOnTime", NOW);
-    expect(await sweepDeadlines(store, rulesetFor, NOW + DAY)).toEqual([{ matchId: "m1", status: "timedOut" }]);
+    expect(await sweepDeadlines(store, rulesetFor, NOW + DAY, undefined)).toEqual([
+      { matchId: "m1", status: "timedOut" },
+    ]);
     const read = (await readMatch(store, "m1", null, -1))!;
     expect(read.match.status).toEqual({ kind: "over", winner: "lio", reason: "timeout" });
     expect(read.match.seed).toBe(SEED);
@@ -64,7 +67,7 @@ describe("sweepDeadlines: single matches", () => {
     await insertSaeLate(store, "m1", "lossOnTime", NOW);
     const loaded = (await store.load("m1"))!;
     const body = bodyFor(1, loaded.secret, "sae");
-    await sweepDeadlines(store, rulesetFor, NOW + DAY);
+    await sweepDeadlines(store, rulesetFor, NOW + DAY, undefined);
     const result = await submit(deps(store), { matchId: "m1", player: "bob", body, now: NOW + DAY + 1 });
     expect(result.ok).toBe(false);
     expect((await store.load("m1"))!.record.seq).toBe(2);
@@ -74,7 +77,9 @@ describe("sweepDeadlines: single matches", () => {
     const store = new MemoryStore();
     insertMatch(store, "m1", "lossOnTime", NOW);
     const seqBefore = store.stored("m1")!.record.seq;
-    expect(await sweepDeadlines(store, rulesetFor, NOW + DAY)).toEqual([{ matchId: "m1", status: "timedOut" }]);
+    expect(await sweepDeadlines(store, rulesetFor, NOW + DAY, undefined)).toEqual([
+      { matchId: "m1", status: "timedOut" },
+    ]);
     const read = (await readMatch(store, "m1", null, -1))!;
     expect(read.match.status).toEqual({ kind: "over", winner: null, reason: "timeout" });
     expect(read.match.seed).toBe(SEED);
@@ -86,19 +91,21 @@ describe("sweepDeadlines: single matches", () => {
     const store = new MemoryStore();
     await insertSaeLate(store, "m1", "defaultAnswer", NOW);
     const seqBefore = store.stored("m1")!.record.seq;
-    expect(await sweepDeadlines(store, rulesetFor, NOW + DAY)).toEqual([{ matchId: "m1", status: "answered" }]);
+    expect(await sweepDeadlines(store, rulesetFor, NOW + DAY, undefined)).toEqual([
+      { matchId: "m1", status: "answered" },
+    ]);
     const after = store.stored("m1")!;
     expect(after.record.status.kind).toBe("active");
     expect(after.record.seq).toBeGreaterThan(seqBefore);
     expect(after.frames.sae.standIn).toBe("sae");
-    expect(await sweepDeadlines(store, rulesetFor, NOW + DAY)).toEqual([]);
+    expect(await sweepDeadlines(store, rulesetFor, NOW + DAY, undefined)).toEqual([]);
   });
 
   it("one millisecond before both deadlines, the both-late match is not due and is left unchanged", async () => {
     const store = new MemoryStore();
     insertMatch(store, "m1", "lossOnTime", NOW);
     const before = store.stored("m1");
-    expect(await sweepDeadlines(store, rulesetFor, NOW + DAY - 1)).toEqual([]);
+    expect(await sweepDeadlines(store, rulesetFor, NOW + DAY - 1, undefined)).toEqual([]);
     expect(store.stored("m1")).toEqual(before);
   });
 });
@@ -116,7 +123,7 @@ describe("sweepDeadlines: batches", () => {
 
   it("a mixed batch is applied in deadline order, one result per due match", async () => {
     const store = await mixed();
-    expect(await sweepDeadlines(store, rulesetFor, NOW + DAY)).toEqual([
+    expect(await sweepDeadlines(store, rulesetFor, NOW + DAY, undefined)).toEqual([
       { matchId: "c-extends", status: "extended" },
       { matchId: "b-times-out", status: "timedOut" },
       { matchId: "a-both-late", status: "timedOut" },
@@ -128,11 +135,11 @@ describe("sweepDeadlines: batches", () => {
   it("running the sweep twice at the same now changes nothing the second time", async () => {
     const store = await mixed();
     const now = NOW + DAY;
-    await sweepDeadlines(store, rulesetFor, now);
+    await sweepDeadlines(store, rulesetFor, now, undefined);
     const ids = ["a-both-late", "b-times-out", "c-extends", "d-not-due"];
     const snapshot = async () => Promise.all(ids.map(async (id) => [store.stored(id), await store.rows(id)]));
     const before = await snapshot();
-    expect(await sweepDeadlines(store, rulesetFor, now)).toEqual([]);
+    expect(await sweepDeadlines(store, rulesetFor, now, undefined)).toEqual([]);
     expect(await snapshot()).toEqual(before);
   });
 });

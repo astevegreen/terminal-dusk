@@ -27,6 +27,7 @@ const deps = (store: MemoryStore) => ({
   store,
   ruleset: (id: RulesetId) => rulesetFor(id) ?? undefined,
   notify: undefined,
+  archives: undefined,
 });
 
 describe("sweepDeadlines: a stand-in step that ends the game (#616)", () => {
@@ -48,7 +49,7 @@ describe("sweepDeadlines: a stand-in step that ends the game (#616)", () => {
         last = null;
       } else {
         now = Math.max(now, saeDue ?? now);
-        last = await sweepDeadlines(store, rulesetFor, now);
+        last = await sweepDeadlines(store, rulesetFor, now, undefined);
         expect(last).toHaveLength(1);
       }
     }
@@ -66,13 +67,13 @@ describe("sweepDeadlines: a stand-in with no legal answer (#616, #629)", () => {
     const before = store.stored("m1")!;
     bug.noAnswer = true; // only possible through a bug: no default answer for SAE's opening pick
     const due = before.record.clock!.deadlines.sae!;
-    expect(await sweepDeadlines(store, rulesetFor, due)).toEqual([{ matchId: "m1", status: "timedOut" }]);
+    expect(await sweepDeadlines(store, rulesetFor, due, undefined)).toEqual([{ matchId: "m1", status: "timedOut" }]);
     const drawn = store.stored("m1")!;
     expect(drawn.record.status).toEqual({ kind: "over", winner: null, reason: "timeout" });
     expect(drawn.record.seq).toBe(before.record.seq + 1);
     expect(drawn.secret.log).toEqual([...before.secret.log, { system: "timeout", side: "both", stuck: "sae" }]);
-    expect(await sweepDeadlines(store, rulesetFor, due)).toEqual([]);
-    expect(await sweepDeadlines(store, rulesetFor, due + DAY)).toEqual([]);
+    expect(await sweepDeadlines(store, rulesetFor, due, undefined)).toEqual([]);
+    expect(await sweepDeadlines(store, rulesetFor, due + DAY, undefined)).toEqual([]);
     expect(store.stored("m1")).toEqual(drawn);
   });
 });

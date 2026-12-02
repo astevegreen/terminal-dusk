@@ -21,7 +21,12 @@ const wrap = (inner: MemoryStore, change: Partial<SweepStore>): SweepStore => ({
 
 /** A store where, right after each load, a player resigns the match, so its seq moves on before the save. */
 function resignAfterLoad(inner: MemoryStore): SweepStore {
-  const deps = { store: inner, ruleset: (id: string) => rulesetFor(id) ?? undefined, notify: undefined };
+  const deps = {
+    store: inner,
+    ruleset: (id: string) => rulesetFor(id) ?? undefined,
+    notify: undefined,
+    archives: undefined,
+  };
   return wrap(inner, {
     async load(id) {
       const loaded = await inner.load(id);
@@ -36,7 +41,7 @@ describe("sweepDeadlines: conflicts", () => {
   it("a conflict: the match changes between due and commit, so the loss on time is not written", async () => {
     const store = new MemoryStore();
     await insertSaeLate(store, "m1", "lossOnTime", NOW);
-    expect(await sweepDeadlines(resignAfterLoad(store), rulesetFor, NOW + DAY)).toEqual([
+    expect(await sweepDeadlines(resignAfterLoad(store), rulesetFor, NOW + DAY, undefined)).toEqual([
       { matchId: "m1", status: "conflict" },
     ]);
     expect(store.stored("m1")?.record.status).toEqual({ kind: "over", winner: "sae", reason: "resigned" });
@@ -45,7 +50,7 @@ describe("sweepDeadlines: conflicts", () => {
   it("a conflict on an extension: the clock is not written over the newer match", async () => {
     const store = new MemoryStore();
     insertMatch(store, "m1", "graceThenLoss", NOW);
-    expect(await sweepDeadlines(resignAfterLoad(store), rulesetFor, NOW + DAY)).toEqual([
+    expect(await sweepDeadlines(resignAfterLoad(store), rulesetFor, NOW + DAY, undefined)).toEqual([
       { matchId: "m1", status: "conflict" },
     ]);
     expect(store.stored("m1")?.record.clock?.graceUsed).toEqual({ lio: false, sae: false });
@@ -65,7 +70,7 @@ describe("sweepDeadlines: one match's failure never stops the sweep, and the swe
   it("a load that rejects gives storageFailed for that match only", async () => {
     const store = await three();
     const broken = wrap(store, { load: (id) => (id === "m2" ? failure() : store.load(id)) });
-    expect(await sweepDeadlines(broken, rulesetFor, NOW + DAY)).toEqual([
+    expect(await sweepDeadlines(broken, rulesetFor, NOW + DAY, undefined)).toEqual([
       { matchId: "m1", status: "extended" },
       { matchId: "m2", status: "skipped", code: "storageFailed" },
       { matchId: "m3", status: "extended" },
@@ -84,7 +89,7 @@ describe("sweepDeadlines: one match's failure never stops the sweep, and the swe
       commit: thrower,
       saveClock: (id, seq, record) => (id === "m2" ? thrower() : store.saveClock(id, seq, record)),
     });
-    expect(await sweepDeadlines(broken, rulesetFor, NOW + DAY)).toEqual([
+    expect(await sweepDeadlines(broken, rulesetFor, NOW + DAY, undefined)).toEqual([
       { matchId: "m1", status: "skipped", code: "storageFailed" },
       { matchId: "m2", status: "skipped", code: "storageFailed" },
       { matchId: "m3", status: "extended" },
@@ -102,14 +107,14 @@ describe("sweepDeadlines: one match's failure never stops the sweep, and the swe
       },
     ];
     for (const lookup of lookups) {
-      const results = await sweepDeadlines(missing, lookup, NOW + DAY);
+      const results = await sweepDeadlines(missing, lookup, NOW + DAY, undefined);
       expect(results).toEqual([
         { matchId: "m1", status: "skipped", code: "notFound" },
         { matchId: "m2", status: "skipped", code: "unknownRuleset" },
         { matchId: "m3", status: "skipped", code: "unknownRuleset" },
       ]);
     }
-    expect(await sweepDeadlines(missing, rulesetFor, NOW + DAY)).toEqual([
+    expect(await sweepDeadlines(missing, rulesetFor, NOW + DAY, undefined)).toEqual([
       { matchId: "m1", status: "skipped", code: "notFound" },
       { matchId: "m2", status: "extended" },
       { matchId: "m3", status: "extended" },
@@ -119,6 +124,6 @@ describe("sweepDeadlines: one match's failure never stops the sweep, and the swe
   it("a due call that rejects gives no results and does not throw", async () => {
     const store = await three();
     const broken = wrap(store, { due: failure });
-    expect(await sweepDeadlines(broken, rulesetFor, NOW + DAY)).toEqual([]);
+    expect(await sweepDeadlines(broken, rulesetFor, NOW + DAY, undefined)).toEqual([]);
   });
 });

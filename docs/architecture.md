@@ -283,6 +283,9 @@ Supabase Pro hosts accounts, data and exactly one write path for games: the `sub
 | `checkout_unmatched` | paid web orders no player was found for: receipt reference, reason, amount, currency and Paddle customer id (#683, #801) | server only |
 | `seek` | matchmaking tickets: rating, deadline preset, side preference | the owner |
 | `notify_queue` | pending notifications | server only |
+| Storage bucket `replays` | one gzipped replay archive per finished match, `<matchId>.json.gz`: one omniscient frame per step, plus the seed, setup and move log (#811). Written by `submit` and the deadline sweep when a step ends the game, or by `replay` on its first request; kept 5 days after the game ends | server only (private bucket, no Storage policy) |
+
+The `replay` edge function (#811) is how clients read a finished game's archive: for 5 days after the game ends it gives its players and anyone with the game's watch link, signed in or not, only the match id, seed hash, final status and frames, never the seed, setup or move log. An active match gets 409 `gameNotOver`, and an expired one 410 `replayExpired`.
 
 `submit` updates `match` only `where seq = expectedSeq`, so two simultaneous answers cannot both succeed.
 

@@ -1,9 +1,18 @@
-// The deps the submit and invite Edge Functions serve with. The Deno entries only call these, so what they wire
-// is checked here: above all that both pass a notify store, or no turn alert is ever queued in production.
+// The deps the Edge Functions serve with. The Deno entries only call these, so what they wire is checked here:
+// above all that submit and invite pass a notify store, or no turn alert is ever queued in production, and that
+// submit, sweep-deadlines and replay pass the archive store, or no replay is ever stored (#811).
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Ruleset } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
-import { inviteFunctionDeps, redeemFunctionDeps, submitFunctionDeps } from "./functionDeps.ts";
+import { mayReadReplay } from "./archive.ts";
+import {
+  inviteFunctionDeps,
+  redeemFunctionDeps,
+  replayFunctionDeps,
+  submitFunctionDeps,
+  sweepDeadlinesFunctionDeps,
+} from "./functionDeps.ts";
+import { SupabaseArchiveStore } from "./supabaseArchiveStore.ts";
 import { SupabaseEntitlementStore } from "./supabaseEntitlementStore.ts";
 import { SupabaseGiftCodeStore } from "./supabaseGiftCodeStore.ts";
 import { SupabaseInviteStore } from "./supabaseInviteStore.ts";
@@ -26,6 +35,44 @@ describe("submitFunctionDeps", () => {
     expect(deps.ruleset("first-deck" as Ruleset["id"])).toBe(ruleset);
     expect(deps.ruleset("unknown" as Ruleset["id"])).toBeUndefined();
     expect(deps.now()).toBe(7);
+  });
+
+  it("stores a finished game's replay: it passes the Supabase archive store (#811, criterion 9)", () => {
+    expect(deps.archives).toBeInstanceOf(SupabaseArchiveStore);
+  });
+});
+
+describe("sweepDeadlinesFunctionDeps", () => {
+  const deps = sweepDeadlinesFunctionDeps(db, { rulesets: [ruleset], serviceKey: "key", now: () => 5 });
+
+  it("stores the replay of a game it ends: it passes the Supabase archive store (#811, criterion 9)", () => {
+    expect(deps.archives).toBeInstanceOf(SupabaseArchiveStore);
+  });
+
+  it("sweeps SupabaseStore with the given key, clock and rulesets", () => {
+    expect(deps.store).toBeInstanceOf(SupabaseStore);
+    expect(deps.serviceKey).toBe("key");
+    expect(deps.now()).toBe(5);
+    expect(deps.rulesetFor("first-deck" as Ruleset["id"])).toBe(ruleset);
+    expect(deps.rulesetFor("unknown" as Ruleset["id"])).toBeNull();
+  });
+});
+
+describe("replayFunctionDeps", () => {
+  const log = () => {};
+  const deps = replayFunctionDeps(db, { rulesets: [ruleset], now: () => 13, log });
+
+  it("reads and rebuilds through the Supabase archive and match stores (#811, criterion 9)", () => {
+    expect(deps.archives).toBeInstanceOf(SupabaseArchiveStore);
+    expect(deps.store).toBeInstanceOf(SupabaseStore);
+  });
+
+  it("lets mayReadReplay decide who may read, with the given rulesets, clock and logger", () => {
+    expect(deps.mayRead).toBe(mayReadReplay);
+    expect(deps.ruleset("first-deck" as Ruleset["id"])).toBe(ruleset);
+    expect(deps.ruleset("unknown" as Ruleset["id"])).toBeUndefined();
+    expect(deps.now()).toBe(13);
+    expect(deps.log).toBe(log);
   });
 });
 
