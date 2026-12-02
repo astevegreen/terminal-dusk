@@ -1,6 +1,6 @@
 // The decision card (#776), at 844x390 and 1280x800 on the card test page (cards/cards.tsx): every yes/no card of the
 // first deck opens its card wholly between the status strip and the hand strip with no scrolling, both answers at least
-// 44 px and each name including its line; the cards on the fallback list show a bare Yes and No; the card that asks
+// 44 px and each name including its line; a card that asks both sides shows its own labels (#821), not a bare Yes and No; the card that asks
 // opens whole when tapped; Pass, Stop realigning and a discard of two from the rival's hand answer from the card.
 import { firstDeckCardRules, firstDeckQuestionCards } from "@terminal-dusk/host/first-deck";
 import { expect, test } from "@playwright/test";
