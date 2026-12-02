@@ -39,8 +39,8 @@ describe("the coaching panel's aside (#832)", () => {
     expect(out.indexOf('role="status"')).toBeLessThan(out.indexOf("An aside."));
   });
 
-  it("shows an aside when no step is active and there is no chapter", () => {
-    const out = html({ text: null, chapter: null, style: null, aside: "An aside." });
+  it("shows an aside between steps, when the coach says nothing", () => {
+    const out = html({ text: null, chapter: "C", style: null, aside: "An aside." });
     expect(out).toContain("An aside.");
     expect(out).not.toContain("coaching-text");
   });

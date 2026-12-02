@@ -30,9 +30,13 @@ export type TutorialCoachProps = {
  * Era 1's scoring, so its last chapter's words arrive with the game's end and show there (#701).
  */
 export function TutorialCoach({ lesson, coaching, map, onSkip }: Readonly<TutorialCoachProps>) {
-  // The step the player folded the panel at.
-  const [foldedAt, setFoldedAt] = useState<string | null>(null);
-  const folded = foldedAt === coaching.step;
+  // The step (and aside) the player folded the panel at. A new aside opens it again, so it is seen and announced; an
+  // aside clearing leaves it folded (the runner clears one only as the step changes, which opens it anyway).
+  const [foldedAt, setFoldedAt] = useState<{ step: string; aside: string | null } | null>(null);
+  const folded =
+    foldedAt !== null &&
+    foldedAt.step === coaching.step &&
+    (coaching.aside === null || coaching.aside === foldedAt.aside);
   const panel = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
   const next = useRef<HTMLButtonElement>(null);
@@ -48,7 +52,7 @@ export function TutorialCoach({ lesson, coaching, map, onSkip }: Readonly<Tutori
     (folded ? tab : next).current?.focus();
   }, [folded]);
 
-  if (!coaching.over && coaching.text === null && coaching.chapter === null && coaching.aside === null) return null;
+  if (!coaching.over && coaching.text === null && coaching.chapter === null) return null;
   const about = coaching.piece === null ? null : pieceName(coaching.piece, map);
   return (
     <>
@@ -87,7 +91,7 @@ export function TutorialCoach({ lesson, coaching, map, onSkip }: Readonly<Tutori
             ref={next}
             onClick={() => {
               pressed.current = true;
-              setFoldedAt(coaching.step);
+              setFoldedAt({ step: coaching.step, aside: coaching.aside });
             }}
           >
             Next

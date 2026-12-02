@@ -240,9 +240,26 @@ describe("Skip and Next (#781; owner's decision)", () => {
     expect(aside()?.textContent).toBe("An aside.");
     await show(step(null, { text: null, aside: "An aside." }));
     expect(aside()?.textContent).toBe("An aside.");
-    await show(step(null, { text: null, chapter: null, aside: "An aside." }));
-    expect(aside()?.textContent).toBe("An aside.");
     await show(step(null, { aside: null }));
     expect(aside()).toBeNull();
+  });
+
+  it("opens a folded panel when an aside arrives, so it is seen and announced (#832)", async () => {
+    await show(step(null));
+    await press("Next");
+    expect(button("Coach")).toBeDefined();
+    await show(step(null, { text: null, aside: "An aside." }));
+    expect(button("Coach")).toBeUndefined();
+    expect(host.querySelector(".tutorial-coach-body")!.hasAttribute("hidden")).toBe(false);
+    expect(host.querySelector(".coaching-aside")?.textContent).toBe("An aside.");
+  });
+
+  it("keeps a panel folded while its aside stays, and when the aside clears at the same step (#832)", async () => {
+    await show(step(null, { aside: "An aside." }));
+    await press("Next");
+    await show(step(null, { aside: "An aside." }));
+    expect(button("Coach")).toBeDefined();
+    await show(step(null, { aside: null }));
+    expect(button("Coach")).toBeDefined();
   });
 });

@@ -10,9 +10,9 @@ export type CoachingPanelProps = Readonly<{
   aside?: string | null;
 }>;
 
-/** Nothing when there is no chapter, words or aside; else a status region the screen reader announces. */
+/** Nothing when there is neither a chapter nor words; else a status region the screen reader announces. */
 export function CoachingPanel({ text, chapter, style, about = null, aside = null }: CoachingPanelProps) {
-  if (text === null && chapter === null && aside === null) return null;
+  if (text === null && chapter === null) return null;
   return (
     <section
       role="status"
