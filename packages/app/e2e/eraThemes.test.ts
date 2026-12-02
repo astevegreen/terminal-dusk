@@ -14,6 +14,7 @@ import {
   gameStylesheets,
   isLook,
   parseColour,
+  screenStylesheets,
   settingsOf,
   withoutComments,
 } from "./cssReader.ts";
@@ -23,7 +24,7 @@ const read = (name: string): string => readFileSync(new URL(`../src/game/${name}
 /** Every setting any stylesheet the game uses gives (the themes' own aside), with its neutral value. #783 reads all of
  *  them, not only the map's and the furniture's four, and counts a backing opacity as a look setting. */
 const base = new Map(
-  gameStylesheets()
+  [...gameStylesheets(), ...screenStylesheets()]
     .filter(({ name }) => !name.startsWith("game/themes/"))
     .flatMap(({ css }) => [...settingsOf(css)]),
 );
@@ -98,9 +99,33 @@ describe("the era themes", () => {
       ).toEqual([]);
   });
 
-  it("each style the game's root, and the replay's, only when that theme is chosen", () => {
-    for (const { name, css } of themes)
-      expect(withoutComments(css), name).toContain(`:is(.game, .replay)[data-theme="${name}"] {`);
+  it("each style only elements that wear their own data-theme value, wherever the app sets it (#784)", () => {
+    for (const { name, css } of themes) {
+      const plain = withoutComments(css);
+      expect(plain, name).toContain(`:root [data-theme="${name}"] {`);
+      expect(plain, name).not.toContain(":is(.game, .replay)");
+      // The text before each "{", after the last "}" before it, is a selector (or an at-rule, or a keyframe step).
+      const selectors = plain
+        .split("{")
+        .slice(0, -1)
+        .map((part) => part.slice(part.lastIndexOf("}") + 1).trim())
+        .filter((sel) => !sel.startsWith("@") && !/^(?:\d+%|from|to)$/.test(sel));
+      expect(selectors.length, name).toBeGreaterThan(2);
+      expect(
+        selectors.filter((sel) => !sel.includes(`[data-theme="${name}"]`)),
+        name,
+      ).toEqual([]);
+    }
+  });
+
+  it("each reach the screens around a game: their buttons and the settings those screens use (#784)", () => {
+    for (const { name, css } of themes) {
+      const plain = withoutComments(css);
+      for (const piece of [".screen", ".home-panel", ".game-page > .full-game-offer"])
+        expect(plain, `${name} ${piece}`).toContain(piece);
+      for (const setting of ["--screen-chosen-bg", "--coach-ring", "--coach-ring-edge"])
+        expect(settingsOf(css).has(setting), `${name} ${setting}`).toBe(true);
+    }
   });
 
   it("add no image: the only picture is the world map", () => {

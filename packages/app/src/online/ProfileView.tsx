@@ -5,6 +5,8 @@ import { SIDE_NAME } from "./lobbyText.ts";
 import type { PlayerRating } from "./playerRating.ts";
 import { RATING_WORDS, provisionalRow, ratingText, recordText } from "./ratingText.ts";
 
+import { SCREEN_THEME } from "../game/themes/eraTheme.ts";
+
 const TAP = { minHeight: 44, minWidth: 44 } as const;
 const PAGE = { maxWidth: "100%", overflowWrap: "anywhere" } as const;
 
@@ -19,7 +21,7 @@ export type ProfileViewProps = {
 export function ProfileView({ name, rating, onBack }: Readonly<ProfileViewProps>) {
   const row = typeof rating === "string" ? null : rating;
   return (
-    <main style={PAGE}>
+    <main className="screen" data-theme={SCREEN_THEME} style={PAGE}>
       <button type="button" style={TAP} onClick={onBack}>
         Back
       </button>

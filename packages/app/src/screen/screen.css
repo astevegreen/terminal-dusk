@@ -1,0 +1,50 @@
+/* The screens outside a game and the page drawn around one (#784; docs/design/screen-layout.md). Each carries the era
+   theme it wears as data-theme, set by the app: Era 1's for every screen outside a game, the game's own for the page
+   around it. The colours, the lettering and the buttons are the furniture's settings (gameScreen.css names them),
+   which the theme gives; the era themes (game/themes/) add each era's own touches in a block marked "screens". Sizes
+   are the same in every era. */
+:where([data-theme]) {
+  /* The backing of a chosen entry (the home panel's entries and difficulty): each theme gives its own. */
+  --screen-chosen-bg: #333;
+  /* The tutorial's ring round the piece a step explains, and the dark edge outside it that shows it on any colours. */
+  --coach-ring: #ffb000;
+  --coach-ring-edge: rgb(0 0 0 / 70%);
+}
+body:has(> #root > .screen) {
+  margin: 0;
+}
+.screen {
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 8px 12px;
+}
+:is(.screen, .game-page)[data-theme] {
+  background: var(--game-bg);
+  color: var(--game-fg);
+  font-family: var(--game-font);
+}
+/* The page's own lines around a game: the loading line and its buttons, Test mode's controls, the Full Game offer. The
+   game itself and the box that wraps it are left alone, so no in-game piece changes. */
+:is(.screen, .game-page > :not(.game):not(:has(> .game)), .game-page > .full-game-offer) :is(button, summary, input) {
+  box-sizing: border-box;
+  border: 1px solid var(--game-edge);
+  background: var(--game-button-bg);
+  color: var(--game-fg);
+  font: inherit;
+}
+:is(.screen, .game-page > :not(.game):not(:has(> .game)), .game-page > .full-game-offer) :is(button, summary) {
+  cursor: pointer;
+}
+:is(.screen, .game-page > :not(.game):not(:has(> .game)), .game-page > .full-game-offer) button:disabled {
+  color: var(--game-disabled-fg);
+  cursor: default;
+}
+:is(.screen, .game-page > :not(.game):not(:has(> .game)), .game-page > .full-game-offer)
+  :is(button, summary, input):focus-visible {
+  outline: 2px solid var(--game-fg);
+  outline-offset: 1px;
+}
+.screen fieldset {
+  border: 1px solid var(--game-edge);
+}

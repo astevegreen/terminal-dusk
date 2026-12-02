@@ -16,6 +16,8 @@ import {
   STARTED_NOTIFICATION_PLACEHOLDER,
 } from "./rankedText.ts";
 
+import { SCREEN_THEME } from "../game/themes/eraTheme.ts";
+
 const TAP = { minHeight: 44, minWidth: 44 } as const;
 
 export type RankedActions = Pick<RankedSession, "choosePreset" | "chooseSide" | "search" | "cancel" | "again">;
@@ -149,7 +151,11 @@ function Started({ snapshot, actions, onOpen }: Readonly<Pick<RankedViewProps, "
 export function RankedView(props: Readonly<RankedViewProps>) {
   const { snapshot, onBack } = props;
   return (
-    <main style={{ maxWidth: "100%", boxSizing: "border-box", overflowWrap: "anywhere" }}>
+    <main
+      className="screen"
+      data-theme={SCREEN_THEME}
+      style={{ maxWidth: "100%", boxSizing: "border-box", overflowWrap: "anywhere" }}
+    >
       <h1 style={{ margin: "4px 0", fontSize: "1.25rem" }}>Find a ranked game</h1>
       {snapshot.phase === "form" && <Form {...props} />}
       {snapshot.phase === "searching" && <Searching {...props} />}

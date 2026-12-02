@@ -3,7 +3,7 @@
    gives the map's and the furniture's settings new values and never a size, so the layout is the same as in every
    era. The world picture takes a faint green cast (the owner's decision on #481: a theme may tint or dim it).
    Evokes the period; copies no real product. */
-:is(.game, .replay)[data-theme="terminal"] {
+:root [data-theme="terminal"] {
   /* The sides stay blue and red, a little deeper, so white numbers stay readable on them. */
   --map-lio: #1f5fae;
   --map-sae: #b3261e;
@@ -105,7 +105,8 @@
 }
 
 /* Buttons on the furniture are green-outlined keys on black. The ticker and the hand's chips have their own look. */
-:is(.game, .replay)[data-theme="terminal"]
+:root
+  [data-theme="terminal"]
   :is(.game-top, .game-prompt, .game-banner, .game-drawer, .game-lifted, .game-menu-body, .dm-tools, .replay-controls)
   button:not(.game-ticker) {
   border: 1px solid var(--game-edge);
@@ -115,7 +116,7 @@
   font: inherit;
 }
 /* A blinking block cursor after the decision's question. It holds still for reduced motion. */
-:is(.game, .replay)[data-theme="terminal"] .decision-question > span:first-child::after {
+:root [data-theme="terminal"] .decision-question > span:first-child::after {
   content: "";
   display: inline-block;
   width: 0.55em;
@@ -131,7 +132,21 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  :is(.game, .replay)[data-theme="terminal"] .decision-question > span:first-child::after {
+  :root [data-theme="terminal"] .decision-question > span:first-child::after {
     animation: none;
   }
+}
+
+/* screens (#784): the home menu, the screens around a game and the pieces drawn beside it wear this theme too. Their
+   settings, and the buttons' corners; the colours and the lettering come from the furniture's settings above. */
+:root [data-theme="terminal"] {
+  --screen-chosen-bg: #14401c;
+  --coach-ring: #ffb000;
+  --coach-ring-edge: rgb(0 0 0 / 0.7);
+}
+:root
+  [data-theme="terminal"]
+  :is(.screen, .home-panel, .game-page > :not(.game):not(:has(> .game)), .game-page > .full-game-offer)
+  :is(button, summary, input) {
+  border-radius: 0;
 }

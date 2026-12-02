@@ -8,6 +8,8 @@ import type { LobbyRefusal } from "./lobbyHttp.ts";
 import type { LobbySession, LobbySnapshot } from "./lobbySession.ts";
 import { LOBBY_REFUSAL, SIDE_NAME, gameLine } from "./lobbyText.ts";
 
+import { SCREEN_THEME } from "../game/themes/eraTheme.ts";
+
 const TAP = { minHeight: 44, minWidth: 44 } as const;
 const PART = { flex: "1 1 240px", minWidth: 0 } as const;
 
@@ -226,7 +228,7 @@ export function LobbyView({
   account,
 }: Readonly<LobbyViewProps>) {
   return (
-    <main style={{ maxWidth: "100%", boxSizing: "border-box" }}>
+    <main className="screen" data-theme={SCREEN_THEME} style={{ maxWidth: "100%", boxSizing: "border-box" }}>
       <h1>Play online</h1>
       {onFindRanked && (
         <button type="button" style={TAP} onClick={onFindRanked}>

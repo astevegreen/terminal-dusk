@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { THEMES } from "../src/game/themes/eraTheme.ts";
 import { chainOf, neutral, OVER_THE_MAP, PAIRS, themeSettings, valueOf, worst } from "./contrastList.ts";
-import { backingColours, declarations, gameStylesheets, parseColour } from "./cssReader.ts";
+import { backingColours, declarations, gameStylesheets, parseColour, screenStylesheets } from "./cssReader.ts";
 
 describe("the contrast list", () => {
   it("is long enough to cover the pieces, and names settings the game has", () => {
@@ -55,7 +55,9 @@ const isColourProp = (prop: string): boolean =>
 /** Each setting a game stylesheet uses in such a property, and the stylesheet. */
 const used = (): Map<string, string> => {
   const found = new Map<string, string>();
-  for (const { name, css } of gameStylesheets().filter((s) => !s.name.startsWith("game/themes/")))
+  for (const { name, css } of [...gameStylesheets(), ...screenStylesheets()].filter(
+    (s) => !s.name.startsWith("game/themes/"),
+  ))
     for (const d of declarations(css))
       if (!d.prop.startsWith("--") && isColourProp(d.prop))
         for (const m of d.value.matchAll(/var\(\s*(--[a-z0-9-]+)/g)) found.set(m[1]!, name);

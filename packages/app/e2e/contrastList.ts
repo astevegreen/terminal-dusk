@@ -5,7 +5,15 @@
 // A backing is a stack, top first: a see-through backing is laid over the one under it, and the last is laid over
 // the game's own background (`--game-bg`). A gradient counts each of its colours laid over its base.
 // What lies over the map picture is part 3's (the browser test over the map's brightest and darkest colour).
-import { backingColours, gameStylesheets, over, parseColour, settingsOf, type Rgba } from "./cssReader.ts";
+import {
+  backingColours,
+  gameStylesheets,
+  over,
+  parseColour,
+  screenStylesheets,
+  settingsOf,
+  type Rgba,
+} from "./cssReader.ts";
 
 export type Pair = {
   /** The text, or the mark. */
@@ -32,7 +40,7 @@ const PLAQUE = ["--map-plaque-fill"];
 const DARK_PANELS = [["--game-bg"], BAR, PANEL, CHIP, PLAQUE, ["--map-details-fill"]];
 const TONES = [0, 1, 2, 3, 4, 5].map((n) => `--map-tone-${n}`);
 
-export const PAIRS: Pair[] = [
+const GAME_PAIRS: Pair[] = [
   // Text, normal.
   ...text("the root and the List", "--game-fg", ["--game-bg"]),
   ...text("status strip, banner, region header, end panels, replay strip", "--game-fg", BAR),
@@ -104,6 +112,22 @@ export const PAIRS: Pair[] = [
   ...mark("a touched country's outline", "--map-touched", PLAQUE),
 ];
 
+/** The screens around a game (#784): the home menu, the plain screens, the tutorial's coach and offer. They wear a
+ *  theme's furniture settings on the game's own background, so each text and mark they add is listed here. */
+const BUTTON_ON_SCREEN = ["--game-button-bg", "--game-bg"];
+const SCREEN_PAIRS: Pair[] = [
+  ...text("the plain screens' lettering, and the page's loading line", "--game-fg", ["--game-bg"]),
+  ...text("a button, an input and a summary on a plain screen", "--game-fg", BUTTON_ON_SCREEN, BUTTON_ON_PANEL),
+  ...text("a disabled button on a plain screen", "--game-disabled-fg", BUTTON_ON_SCREEN, ["--game-bg"]),
+  ...text("the chosen entry on the home panel", "--game-fg", ["--screen-chosen-bg"]),
+  ...text("the picture's credit on its plaque, the home panel's text", "--game-fg", PLAQUE, PANEL),
+  ...text("the tutorial's coach and its buttons", "--game-fg", PANEL, BUTTON_ON_PANEL),
+  ...mark("a plain screen's border and the coach's frame", "--game-edge", ["--game-bg"], PANEL),
+  ...mark("the coach's ring on the panels it points at", "--coach-ring", ["--game-bg"], PANEL, BAR),
+  ...mark("the coach ring's dark edge on the ring", "--coach-ring-edge", ["--coach-ring"]),
+];
+export const PAIRS: Pair[] = [...GAME_PAIRS, ...SCREEN_PAIRS];
+
 /** Settings of the map's own layers: they lie over the world picture, and part 3's browser test checks them against
  *  the brightest and the darkest colour the map can show. Each is named here so nothing else joins them. */
 export const OVER_THE_MAP = [
@@ -135,7 +159,9 @@ export const OVER_THE_MAP = [
 const stylesheets = gameStylesheets();
 /** Every setting the game's own stylesheets give, with its neutral value. */
 export const neutral = new Map(
-  stylesheets.filter(({ name }) => !name.startsWith("game/themes/")).flatMap(({ css }) => [...settingsOf(css)]),
+  [...stylesheets, ...screenStylesheets()]
+    .filter(({ name }) => !name.startsWith("game/themes/"))
+    .flatMap(({ css }) => [...settingsOf(css)]),
 );
 export const themeSettings = (name: string): Map<string, string> =>
   settingsOf(stylesheets.find((s) => s.name === `game/themes/${name}.css`)!.css);
