@@ -2,11 +2,13 @@
 // store for tests. Rows come only from verified sources (a store, a gift code); nothing here decides who may play,
 // which is the host's createOnlineRefusal.
 import type { Entitlement, PlayerId } from "@terminal-dusk/host";
+import { NO_DETAILS } from "./entitlementReceipts.ts";
 import type {
   EntitlementReceipts,
   GrantStatus,
   ReversalStatus,
   RevokeStatus,
+  UnmatchedDetails,
   UnmatchedReason,
 } from "./entitlementReceipts.ts";
 
@@ -40,7 +42,7 @@ export class MemoryEntitlementStore implements EntitlementStore, EntitlementRece
   readonly #rows: StoredRow[];
   readonly #refunded = new Set<string>();
   readonly #disputes = new Map<string, Dispute>();
-  readonly #unmatched = new Map<string, UnmatchedReason>();
+  readonly #unmatched = new Map<string, { reason: UnmatchedReason; details: UnmatchedDetails }>();
 
   constructor(rows: readonly EntitlementRow[] = []) {
     this.#rows = rows.map((row) => ({ player: row.player, ...entitlementOf(row) }));
@@ -100,15 +102,26 @@ export class MemoryEntitlementStore implements EntitlementStore, EntitlementRece
     return "restored";
   }
 
-  async recordUnmatched(source: string, receiptRef: string, reason: UnmatchedReason): Promise<void> {
+  async recordUnmatched(
+    source: string,
+    receiptRef: string,
+    reason: UnmatchedReason,
+    details: UnmatchedDetails = NO_DETAILS,
+  ): Promise<void> {
     const key = keyOf(source, receiptRef);
-    if (!this.#unmatched.has(key)) this.#unmatched.set(key, reason);
+    if (!this.#unmatched.has(key)) this.#unmatched.set(key, { reason, details: { ...details } });
   }
 
   /** The reason recorded for an unmatched receipt, as a list of at most one. */
   unmatchedFor(source: string, receiptRef: string): UnmatchedReason[] {
-    const reason = this.#unmatched.get(keyOf(source, receiptRef));
-    return reason === undefined ? [] : [reason];
+    const record = this.#unmatched.get(keyOf(source, receiptRef));
+    return record === undefined ? [] : [record.reason];
+  }
+
+  /** The details recorded for an unmatched receipt, as a list of at most one. */
+  unmatchedDetailsFor(source: string, receiptRef: string): UnmatchedDetails[] {
+    const record = this.#unmatched.get(keyOf(source, receiptRef));
+    return record === undefined ? [] : [{ ...record.details }];
   }
 
   /** The receipt's chargeback record, made empty the first time. */

@@ -77,5 +77,6 @@ export const game = (over: Partial<MyGame> = {}): MyGame => ({
   mySide: "lio",
   status: { kind: "active" },
   updatedAt: 100,
+  ranked: false,
   ...over,
 });

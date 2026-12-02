@@ -3,11 +3,12 @@
 // draw from the wrong deck.
 import type { CardId, DeckId, GameEvent, Ruleset, Side, Step } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
+import { eventsIn, withSteps } from "./coverage.ts";
+import type { GameStep } from "./coverage.ts";
 import { mapGameCount, playFuzzGame, ruleset } from "./play.ts";
 import type { Played } from "./play.ts";
 import { announcedDraw, checkPlayerDraws, PLAYER_DRAW } from "./playerDraws.ts";
 import { playReactionGame, reactionsRuleset } from "./reactions.ts";
-import { eventsOf } from "./replayEvents.ts";
 
 // tests/ has no Node type definitions; this is the one Node global the suite reads.
 declare const process: { readonly env: Readonly<Record<string, string | undefined>> };
@@ -76,8 +77,11 @@ describe("the fuzz cards", () => {
 
 type Counts = { neutralEvents: number; neutralOpenings: number; eventDraws: number; reactionDraws: number };
 
-/** Adds game `played`'s neutral events, neutral opening picks and announced draws to `counts`. */
-function count(counts: Counts, rules: Ruleset, played: Played): void {
+/**
+ * Adds a game's neutral events, neutral opening picks and announced draws to `counts`, from the game and the steps
+ * kept from the one pass that checked it (coverage.ts).
+ */
+function count(counts: Counts, rules: Ruleset, { played, steps }: { played: Played; steps: readonly GameStep[] }) {
   const neutral = new Set(rules.cards.filter((c) => c.affiliation === "neutral").map((c) => c.id));
   for (const answer of played.record.answers) {
     if (!("value" in answer)) continue;
@@ -88,7 +92,7 @@ function count(counts: Counts, rules: Ruleset, played: Played): void {
     }
     if (value.kind === "playCardAs" && value.as === "event" && neutral.has(value.card)) counts.neutralEvents++;
   }
-  for (const event of eventsOf(rules, played.record)) {
+  for (const event of eventsIn(steps)) {
     const announced = announcedDraw(event);
     if (announced?.inReaction === true) counts.reactionDraws++;
     if (announced?.inReaction === false) counts.eventDraws++;
@@ -102,8 +106,16 @@ describe("neutral events in the fuzz games", () => {
       const counts: Counts = { neutralEvents: 0, neutralOpenings: 0, eventDraws: 0, reactionDraws: 0 };
       for (let game = 1; game <= GAMES; game++) {
         // Each game runs every check, the whose-deck check included, and throws with its record if one fails.
-        count(counts, ruleset, playFuzzGame(game));
-        count(counts, reactionsRuleset, playReactionGame(game));
+        count(
+          counts,
+          ruleset,
+          withSteps((watch) => playFuzzGame(game, ruleset, "playFuzzGame", watch)),
+        );
+        count(
+          counts,
+          reactionsRuleset,
+          withSteps((watch) => playReactionGame(game, watch)),
+        );
       }
       expect(counts.neutralEvents).toBeGreaterThan(0);
       expect(counts.neutralOpenings).toBeGreaterThan(0);

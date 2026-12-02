@@ -23,6 +23,7 @@ export const PURCHASE_REFUSAL: Record<PurchaseRefusal, string> = {
   alreadyOwned: "You already own the Full Game.",
   tooManyGuesses: "Too many tries. Wait a while and try again.",
   checkoutUnavailable: "Buying isn't available right now. Try again later.",
+  tooManyRequests: "That was a lot of tries in a short time. Wait a little, then try again.",
   network: "Couldn't reach the server. Check your connection and try again.",
 };
 

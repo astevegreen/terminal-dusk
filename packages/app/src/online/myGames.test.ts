@@ -12,14 +12,14 @@ const row = (over: Record<string, unknown> = {}): Record<string, unknown> => ({
 });
 
 describe("myGames", () => {
-  it("GETs /rest/v1/match for the player's seats, selecting only the five columns, newest first", async () => {
+  it("GETs /rest/v1/match for the player's seats, selecting only the six columns, newest first", async () => {
     const fake = createFakeLobby();
     fake.answerNext({ status: 200, body: [] });
     expect(await myGames(fake.endpoint, TOKEN, PLAYER)).toEqual({ ok: true, value: [] });
     expect(fake.requests).toEqual([
       {
         url:
-          `${LOBBY_URL}/rest/v1/match?select=match_id,lio_player,sae_player,status,updated_at` +
+          `${LOBBY_URL}/rest/v1/match?select=match_id,lio_player,sae_player,status,updated_at,ranked` +
           `&or=(lio_player.eq.${PLAYER},sae_player.eq.${PLAYER})&order=updated_at.desc`,
         method: "GET",
         headers: { apikey: LOBBY_ANON_KEY, Accept: "application/json", Authorization: `Bearer ${TOKEN}` },
@@ -34,11 +34,11 @@ describe("myGames", () => {
     await myGames(fake.endpoint, TOKEN, PLAYER);
     const select = new URL(fake.requests[0]?.url ?? "").searchParams.get("select");
     expect(select).toBe(MY_GAMES_COLUMNS);
-    expect(select?.split(",")).toEqual(["match_id", "lio_player", "sae_player", "status", "updated_at"]);
+    expect(select?.split(",")).toEqual(["match_id", "lio_player", "sae_player", "status", "updated_at", "ranked"]);
     expect(fake.requests[0]?.url).not.toContain("seed");
   });
 
-  it("returns { matchId, mySide, status, updatedAt } for each row, newest updatedAt first", async () => {
+  it("returns { matchId, mySide, status, updatedAt, ranked } for each row, newest updatedAt first", async () => {
     const fake = createFakeLobby();
     fake.answerNext({
       status: 200,
@@ -51,11 +51,37 @@ describe("myGames", () => {
     expect(await myGames(fake.endpoint, TOKEN, PLAYER)).toEqual({
       ok: true,
       value: [
-        { matchId: "m-new", mySide: "sae", status: { kind: "active" }, updatedAt: 9 },
-        { matchId: "m-over", mySide: "lio", status: { kind: "over", winner: null, reason: "draw" }, updatedAt: 7 },
-        { matchId: "m-old", mySide: "lio", status: { kind: "active" }, updatedAt: 5 },
+        { matchId: "m-new", mySide: "sae", status: { kind: "active" }, updatedAt: 9, ranked: false },
+        {
+          matchId: "m-over",
+          mySide: "lio",
+          status: { kind: "over", winner: null, reason: "draw" },
+          updatedAt: 7,
+          ranked: false,
+        },
+        { matchId: "m-old", mySide: "lio", status: { kind: "active" }, updatedAt: 5, ranked: false },
       ],
     });
+  });
+
+  it("reads the ranked flag: true only when the row's ranked is true", async () => {
+    const fake = createFakeLobby();
+    fake.answerNext({
+      status: 200,
+      body: [
+        row({ match_id: "m-ranked", ranked: true, updated_at: 9 }),
+        row({ match_id: "m-invite", ranked: false, updated_at: 8 }),
+        row({ match_id: "m-unflagged", updated_at: 7 }),
+        row({ match_id: "m-odd", ranked: "true", updated_at: 6 }),
+      ],
+    });
+    const result = await myGames(fake.endpoint, TOKEN, PLAYER);
+    expect(result.ok && result.value.map((g) => [g.matchId, g.ranked])).toEqual([
+      ["m-ranked", true],
+      ["m-invite", false],
+      ["m-unflagged", false],
+      ["m-odd", false],
+    ]);
   });
 
   it("a finished game keeps its winner and reason", async () => {

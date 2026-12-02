@@ -54,6 +54,7 @@ async function show(frame: Frame, log: readonly string[] = []): Promise<void> {
         affiliation={cardAffiliation}
         points={pointsOf(fixtureRuleset)}
         onAnswer={() => {}}
+        endPanels={{ onNewGame: () => {} }}
       />,
     ),
   );
@@ -244,7 +245,13 @@ describe("an era's scoring walks through the regions, then shows its total (#777
       public: { ...over.view.public, status: { kind: "over", winner: "sae", reason: "trackEnd" } },
     };
     await show(over);
+    const gameOver = (): Element | null => page.querySelector('[data-testid="game-over-panel"]');
+    expect(card()).not.toBeNull();
+    expect(gameOver()).toBeNull();
     await click("Show the total");
     expect(total()!.textContent).toContain("The score track moved from");
+    expect(gameOver()).toBeNull();
+    await click("Continue");
+    expect(gameOver()).not.toBeNull();
   });
 });

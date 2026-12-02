@@ -1,10 +1,10 @@
 // The fuzz suite and the revealHand step of R6a (#185): the fuzz cards show hands at the top level, inside an if
 // and in both kinds of reaction, and the fuzz games reach every kind of reveal while every check runs.
-import { apply, createGame } from "@terminal-dusk/engine";
 import type { Answer, CardDef, CardId, GameEvent, GameState, Ruleset, Side, Step } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
+import { answeredSteps, withSteps } from "./coverage.ts";
+import type { GameStep } from "./coverage.ts";
 import { DEFAULT_GAMES, playFuzzGame, ruleset } from "./play.ts";
-import type { GameRecord } from "./play.ts";
 import { playReactionGame, reactionsRuleset } from "./reactions.ts";
 import { announcedReveal } from "./reveals.ts";
 import type { RevealWhere } from "./reveals.ts";
@@ -104,17 +104,10 @@ function countStep(counts: Counts, before: GameState, after: GameState, events: 
   }
 }
 
-/** Replays a played game step by step, counting its reveals into `counts`. */
-function countGame(counts: Counts, rules: Ruleset, record: GameRecord): void {
-  const created = createGame(rules, record.setup, record.seed);
-  if (!created.ok) throw new Error(`createGame failed: ${created.error.code}`);
-  let state = created.value.state;
-  for (const answer of record.answers) {
-    const r = apply(rules, state, answer);
-    if (!r.ok) throw new Error(`apply failed: ${r.error.code}`);
-    countStep(counts, state, r.value.state, r.value.events, answer);
-    state = r.value.state;
-  }
+/** Counts the reveals of a game's answered steps, kept from the one pass that checked them, into `counts`. */
+function countGame(counts: Counts, steps: readonly GameStep[]): void {
+  for (const { before, after, events, answer } of answeredSteps(steps))
+    countStep(counts, before, after, events, answer);
 }
 
 describe("revealHand in the fuzz games", () => {
@@ -122,8 +115,8 @@ describe("revealHand in the fuzz games", () => {
     const counts = zero();
     for (let game = 1; game <= DEFAULT_GAMES; game++) {
       // Each game runs every check, the knowledge check included, and throws with its record if one fails.
-      countGame(counts, ruleset, playFuzzGame(game).record);
-      countGame(counts, reactionsRuleset, playReactionGame(game).record);
+      countGame(counts, withSteps((watch) => playFuzzGame(game, ruleset, "playFuzzGame", watch)).steps);
+      countGame(counts, withSteps((watch) => playReactionGame(game, watch)).steps);
     }
     for (const [what, n] of Object.entries(counts)) expect(n, what).toBeGreaterThan(0);
   }, 120_000);

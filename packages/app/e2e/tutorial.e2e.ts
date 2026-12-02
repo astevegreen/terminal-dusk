@@ -195,7 +195,7 @@ test("a free player's tutorial ends after Era 1 with the result and the Full Gam
   await expect(coach).not.toContainText("normal game");
   await expect(page.getByTestId("status-bar").getByText("Turn 3 of 3")).toBeVisible();
 
-  await expectFullGameOffer(page);
+  await expectFullGameOffer(page, false);
 
   expect(requests.filter((url) => !url.startsWith("blob:") && !url.startsWith("data:"))).toEqual([]);
 });

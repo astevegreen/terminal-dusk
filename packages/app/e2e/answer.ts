@@ -259,6 +259,8 @@ export async function answerTowardPlacing(page: Page): Promise<void> {
  */
 export async function answerOnce(page: Page): Promise<void> {
   await endScoringWalk(page);
+  // The opening picks panel (#779) sits over the map and the hand once both picks are revealed: close it first.
+  if (await page.getByTestId("opening-panel").isVisible()) await page.keyboard.press("Escape");
   if (await tapUntilTaken(page, decisionButtons(page))) return;
   if (await answerOnPlayed(page)) return;
   if (await tapCountriesUntilTaken(page)) return;

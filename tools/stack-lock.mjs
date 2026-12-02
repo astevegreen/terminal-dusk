@@ -63,7 +63,15 @@ function holder() {
   });
 }
 
-const describe = (h) => (h ? `${h.folder} is using for "${h.command}" (since ${h.started})` : "another run is using");
+// What a holder said is another program's text: keep it to one plain line, so control characters in it can't move
+// the cursor, clear the screen or start a line that looks like this tool's own.
+// eslint-disable-next-line no-control-regex -- matching control characters is the point
+const plain = (text) => text.replace(/[\u0000-\u001f\u007f-\u009f]/g, " ").slice(0, 300);
+const describe = (h) => {
+  if (!h || typeof h.folder !== "string" || typeof h.command !== "string") return "another run is using";
+  const since = typeof h.started === "string" ? ` (since ${plain(h.started)})` : "";
+  return `${plain(h.folder)} is using for "${plain(h.command)}"${since}`;
+};
 const fail = (message) => {
   console.error(`stack-lock: ${message}`);
   process.exit(1);

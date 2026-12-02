@@ -65,9 +65,35 @@ describe("SupabaseEntitlementStore receipt writes", () => {
   it("records an unmatched checkout once, keeping the first record", async () => {
     const { store, calls } = fakeStore({ data: null, error: null });
     await store.recordUnmatched("paddle", RECEIPT, "unknownPlayer");
-    const row = { source: "paddle", receipt_ref: RECEIPT, reason: "unknownPlayer", created_at: NOW };
+    const row = {
+      source: "paddle",
+      receipt_ref: RECEIPT,
+      reason: "unknownPlayer",
+      created_at: NOW,
+      amount: null,
+      currency: null,
+      buyer_hint: null,
+    };
     const options = { onConflict: "source,receipt_ref", ignoreDuplicates: true };
     expect(calls).toEqual([{ call: "checkout_unmatched", args: [row, options] }]);
+  });
+
+  it("writes an unmatched checkout's amount, currency and buyer hint into their columns (#801)", async () => {
+    const { store, calls } = fakeStore({ data: null, error: null });
+    await store.recordUnmatched("paddle", RECEIPT, "noPlayerId", {
+      amount: 1999,
+      currency: "USD",
+      buyerHint: "ctm_test0001",
+    });
+    expect(calls).toEqual([
+      {
+        call: "checkout_unmatched",
+        args: [
+          expect.objectContaining({ amount: 1999, currency: "USD", buyer_hint: "ctm_test0001" }),
+          { onConflict: "source,receipt_ref", ignoreDuplicates: true },
+        ],
+      },
+    ]);
   });
 
   const writes = {

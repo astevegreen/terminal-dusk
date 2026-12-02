@@ -43,13 +43,15 @@ const failed = (reason: string): CheckoutAddress => ({ ok: false, reason });
 export function paddleCheckout(settings: PaddleSettings, fetch: CheckoutFetch): CreateCheckout {
   // A price once confirmed stays confirmed for the life of the function instance; a failure is asked again.
   let priceChecked = false;
-  const attempt = async (player: PlayerId, signal: unknown): Promise<CheckoutAddress> => {
+  const attempt = async (player: PlayerId, cancel: { signal: unknown }): Promise<CheckoutAddress> => {
     if (!priceChecked) {
-      const bad = await checkPrice(settings, fetch, signal);
+      const bad = await checkPrice(settings, fetch, cancel.signal);
       if (bad !== null) return failed(bad);
       priceChecked = true;
     }
-    return ask(settings, fetch, player, signal);
+    // A price read that answered only after the time-out: the buyer was already told no, so no transaction is made.
+    if ((cancel.signal as { aborted?: boolean }).aborted === true) return failed("priceTimedOut");
+    return ask(settings, fetch, player, cancel.signal);
   };
   return async (player) => {
     const runtime = globalThis as unknown as Timers;
@@ -63,7 +65,7 @@ export function paddleCheckout(settings: PaddleSettings, fetch: CheckoutFetch): 
       }, PADDLE_TIMEOUT_MS);
     });
     try {
-      return await Promise.race([attempt(player, cancel.signal), tooSlow]);
+      return await Promise.race([attempt(player, cancel), tooSlow]);
     } finally {
       runtime.clearTimeout(timer);
     }

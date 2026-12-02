@@ -29,7 +29,7 @@ type Walk = {
 const WalkContext = createContext<Walk | null>(null);
 
 /** The props the held game screen is drawn with: the frame being walked, and no answers while it is out of date. */
-type Held = { frame: Frame; log: readonly LogLine[]; era: EraId | null; onAnswer?: undefined };
+type Held = { frame: Frame; log: readonly LogLine[]; era: EraId | null; onAnswer?: undefined; endPanels?: undefined };
 
 type HoldProps = { frame: Frame; log: readonly LogLine[]; era: EraId | null; children: ReactElement<Partial<Held>> };
 
@@ -97,6 +97,8 @@ function ScoringHoldInner({ frame, log, era, children }: Readonly<HoldProps>) {
           frame: entry.frame,
           log: entry.log,
           era: entry.era,
+          // The opening picks and game over panels (#779) come after the scoring walk and its total.
+          endPanels: undefined,
           ...(entry.frame === frame ? {} : { onAnswer: undefined }),
         };
   return (

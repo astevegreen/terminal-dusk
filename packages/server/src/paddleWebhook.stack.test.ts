@@ -8,7 +8,7 @@ import { handlePaddleWebhook } from "./paddleWebhookHandler.ts";
 import type { PaddleRequest } from "./paddleWebhookHandler.ts";
 import { SupabaseEntitlementStore } from "./supabaseEntitlementStore.ts";
 import { entitlementStack } from "./test/entitlementStack.ts";
-import { paid, PRODUCT, refund, SECRET, signed } from "./test/paddle.ts";
+import { CURRENCY, CUSTOMER, GRAND_TOTAL, paid, PRODUCT, refund, SECRET, signed } from "./test/paddle.ts";
 import { receiptRows } from "./test/receiptRows.ts";
 import { onLocalStack } from "./test/stack.ts";
 
@@ -80,6 +80,10 @@ await onLocalStack("the Paddle webhook on the local Supabase stack", (keys) => {
       expect(await send(buy)).toEqual([200, "unmatched"]);
       expect(await rows(id)).toEqual([]);
       expect(await receipts.unmatched("paddle", id)).toEqual(["unknownPlayer"]);
+      // With its amount, currency and Paddle customer for the person settling it (#801).
+      expect(await receipts.unmatchedDetails("paddle", id)).toEqual([
+        { amount: Number(GRAND_TOTAL), currency: CURRENCY, buyerHint: CUSTOMER },
+      ]);
     },
     TIMEOUT,
   );

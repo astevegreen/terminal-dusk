@@ -1,9 +1,11 @@
 // The Easy AI inside the fuzz suite (#91): every third game has it on one side, with every invariant checked.
-import { apply, createGame, SIDES } from "@terminal-dusk/engine";
+import { SIDES } from "@terminal-dusk/engine";
 import type { Answer, Side } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
-import { easyChooser, playFuzzGame, playGame, randomGame, ruleset } from "./play.ts";
-import type { GameRecord, Played } from "./play.ts";
+import { answeredSteps, withSteps } from "./coverage.ts";
+import type { GameStep, StepWatcher } from "./coverage.ts";
+import { easyChooser, playGame, randomGame, ruleset } from "./play.ts";
+import type { Played } from "./play.ts";
 import { branchTaken } from "./playedBy.ts";
 import { seededRng } from "./random.ts";
 
@@ -11,41 +13,44 @@ import { seededRng } from "./random.ts";
 const WHOLE_GAMES_MS = 60_000;
 
 type Final = Played["final"];
+type Branches = { then: number; else: number };
+/** An Easy game that passed every check, and the playedBy branches it took, counted from that same pass. */
+type EasyGame = { played: Played; branches: Branches };
 
-const gamesBySide = new Map<Side, Played[]>();
-/** Fuzz games 1-20 with Easy as `easy`, each played with every check; played once per side. */
-function easyGames(easy: Side): Played[] {
-  const known = gamesBySide.get(easy);
-  if (known !== undefined) return known;
-  const games = Array.from({ length: 20 }, (_, i) => {
-    const rng = seededRng(i + 1);
-    const { setup, seed } = randomGame(rng, i + 1);
-    return playGame(ruleset, `Easy as ${easy}, game ${i + 1}`, setup, seed, easyChooser(ruleset, easy, rng));
-  });
-  gamesBySide.set(easy, games);
-  return games;
+/** Fuzz game `game` with Easy as `easy`, played with every check. */
+function playEasyGame(easy: Side, game: number, watch?: StepWatcher): Played {
+  const rng = seededRng(game);
+  const { setup, seed } = randomGame(rng, game);
+  return playGame(ruleset, `Easy as ${easy}, game ${game}`, setup, seed, easyChooser(ruleset, easy, rng), watch);
 }
 
-/** The last states of fuzz games 1-20 with Easy as `easy`. */
-const easyFinals = (easy: Side): Final[] => easyGames(easy).map((game) => game.final);
-
-/** How many playedBy branch markers of R5b's cards a game records, by branch: its answers replayed with apply. */
-function playedByBranches(record: GameRecord): { then: number; else: number } {
-  const created = createGame(ruleset, record.setup, record.seed);
-  if (!created.ok) throw new Error(`createGame failed: ${created.error.code}`);
-  let state = created.value.state;
+/** How many playedBy branch markers of R5b's cards a game's answered steps record, by branch. */
+function playedByBranches(steps: readonly GameStep[]): Branches {
   const counts = { then: 0, else: 0 };
-  for (const answer of record.answers) {
-    const r = apply(ruleset, state, answer);
-    if (!r.ok) throw new Error(`apply failed: ${r.error.code}`);
-    state = r.value.state;
-    for (const event of r.value.events) {
+  for (const { events } of answeredSteps(steps)) {
+    for (const event of events) {
       const branch = branchTaken(event);
       if (branch !== null) counts[branch.branch]++;
     }
   }
   return counts;
 }
+
+const gamesBySide = new Map<Side, EasyGame[]>();
+/** Fuzz games 1-20 with Easy as `easy`, each played once with every check, its branches counted from that pass. */
+function easyGames(easy: Side): EasyGame[] {
+  const known = gamesBySide.get(easy);
+  if (known !== undefined) return known;
+  const games = Array.from({ length: 20 }, (_, i) => {
+    const { played, steps } = withSteps((watch) => playEasyGame(easy, i + 1, watch));
+    return { played, branches: playedByBranches(steps) };
+  });
+  gamesBySide.set(easy, games);
+  return games;
+}
+
+/** The last states of fuzz games 1-20 with Easy as `easy`. */
+const easyFinals = (easy: Side): Final[] => easyGames(easy).map((game) => game.played.final);
 
 describe("Easy in the fuzz games", () => {
   it(
@@ -71,10 +76,9 @@ describe("Easy in the fuzz games", () => {
     for (const easy of SIDES) {
       // playGame runs every check, R5b's check that each playedBy test took the right branch included.
       const totals = { then: 0, else: 0 };
-      for (const game of easyGames(easy)) {
-        const counts = playedByBranches(game.record);
-        totals.then += counts.then;
-        totals.else += counts.else;
+      for (const { branches } of easyGames(easy)) {
+        totals.then += branches.then;
+        totals.else += branches.else;
       }
       expect({ easy, then: totals.then > 0, else: totals.else > 0 }).toEqual({ easy, then: true, else: true });
     }
@@ -84,16 +88,14 @@ describe("Easy in the fuzz games", () => {
     "does not always answer first in the simultaneous opening pick",
     () => {
       const firstSides = new Set<Side | "both">();
-      for (let game = 1; game <= 30; game++) {
-        const rng = seededRng(game);
-        const { setup, seed } = randomGame(rng, game);
-        const answers: Answer[] = playGame(
-          ruleset,
-          `Easy as lio, game ${game}`,
-          setup,
-          seed,
-          easyChooser(ruleset, "lio", rng),
-        ).record.answers;
+      // Games 1-20 with Easy as lio are the ones easyGames already played and checked; only 21-30 are played here.
+      const played = [
+        ...easyGames("lio").map((game) => game.played),
+        ...Array.from({ length: 10 }, (_, i) => playEasyGame("lio", 21 + i)),
+      ];
+      expect(played).toHaveLength(30);
+      for (const game of played) {
+        const answers: Answer[] = game.record.answers;
         firstSides.add(answers[0]!.side);
       }
       expect(firstSides.size).toBe(2);
