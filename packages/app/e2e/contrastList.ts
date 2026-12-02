@@ -98,6 +98,23 @@ export const PAIRS: Pair[] = [
   ...mark("the emblem's sign on its disc", "--emblem-mark", ["--strip-lio"], ["--strip-sae"]),
   ...mark("LIO's home box", "--map-lio", ["--map-home-fill"]),
   ...mark("SAE's home box", "--map-sae", ["--map-home-fill"]),
+  // The four elements that no longer fade by opacity (#783, part 3): a country you can't pick (the List's badge and
+  // box, a map marker), a side chip with nothing in the region, and the unlit emblem each have a dimmed colour.
+  ...text("a country you can't pick, a side chip with nothing there", "--map-dim-text", ["--map-dim-fill"]),
+  ...mark("the dimmed country's and chip's edge", "--map-dim-edge", ["--map-dim-fill"], ["--game-bg"]),
+  ...mark("the unlit emblem's disc", "--emblem-dim-disc", BAR),
+  ...mark("the unlit emblem's sign", "--emblem-dim-mark", ["--emblem-dim-disc"]),
+  // The deadline ring: its fill against its thinner, unfilled track, which itself stands 3:1 off the bar.
+  ...mark("the deadline ring's fill on its track", "--strip-lio", ["--emblem-ring-track", ...BAR]),
+  ...mark("the deadline ring's fill on its track", "--strip-sae", ["--emblem-ring-track", ...BAR]),
+  // The card's placeholder picture: the side's colour at --card-picture-opacity, with the border on it.
+  ...mark(
+    "a card placeholder's frame",
+    "--card-picture-edge",
+    ["--strip-lio/--card-picture-opacity", ...PANEL],
+    ["--strip-sae/--card-picture-opacity", ...PANEL],
+    ["--strip-neutral/--card-picture-opacity", ...PANEL],
+  ),
   ...mark("a plaque's and a badge's neutral edge", "--side-none-text", PLAQUE),
   ...mark("the pick's ring on a List country", "--map-pick-glow", ["--game-bg"]),
   ...mark("the pick's ring on a plaque", "--map-pick", PLAQUE),
@@ -130,6 +147,10 @@ export const OVER_THE_MAP = [
   "--map-details-edge",
   "--map-touched-glow",
   "--map-pulse-glow",
+  // Part 3: the backings and the halo the map's text and marks sit on.
+  "--map-halo",
+  "--map-label-backing",
+  "--map-credit-backing",
 ];
 
 const stylesheets = gameStylesheets();
@@ -173,22 +194,33 @@ export const ratio = (a: Rgba, b: Rgba): number => {
   return (hi! + 0.05) / (lo! + 0.05);
 };
 
-const colourOf = (theme: Map<string, string>, name: string): Rgba => {
+/** The settings a pair names: a stack entry "--a/--b" is the colour --a at the opacity --b. */
+export const namesOf = (pair: Pair): string[] => [pair.fg, ...pair.on].flatMap((n) => n.split("/"));
+
+export const colourOf = (theme: Map<string, string>, name: string): Rgba => {
   const colour = parseColour(valueOf(theme, name));
   if (!colour) throw new Error(`${name} is not one colour: "${valueOf(theme, name)}"`);
   return colour;
 };
 
-/** Every opaque colour a stack can show: the last laid over the game's background, each above it over those. */
-export const stackColours = (theme: Map<string, string>, names: string[]): Rgba[] => {
-  let under = [over(colourOf(theme, "--game-bg"), { r: 0, g: 0, b: 0, a: 1 })];
-  for (const name of [...names].reverse())
-    under = under.flatMap((below) => backingColours(valueOf(theme, name), below));
+/** One layer of a stack laid over `below`: a setting's colours, or "--a/--b", the colour --a at the opacity --b. */
+const layer = (theme: Map<string, string>, name: string, below: Rgba): Rgba[] => {
+  const [colour, opacity] = name.split("/");
+  if (opacity === undefined) return backingColours(valueOf(theme, name), below);
+  const c = colourOf(theme, colour!);
+  return [over({ ...c, a: c.a * Number(valueOf(theme, opacity)) }, below)];
+};
+
+/** Every opaque colour a stack can show: the last laid over `base` (the game's background unless given; the map's
+ *  brightest or darkest colour for what lies over the map), each above it over those. */
+export const stackColours = (theme: Map<string, string>, names: string[], base?: Rgba[]): Rgba[] => {
+  let under = base ?? [over(colourOf(theme, "--game-bg"), { r: 0, g: 0, b: 0, a: 1 })];
+  for (const name of [...names].reverse()) under = under.flatMap((below) => layer(theme, name, below));
   return [...new Map(under.map((c) => [`${c.r},${c.g},${c.b}`, c])).values()];
 };
 
 /** The lowest contrast of a pair in a theme, with the backing colour it came at. */
-export const worst = (theme: Map<string, string>, pair: Pair): number => {
+export const worst = (theme: Map<string, string>, pair: Pair, base?: Rgba[]): number => {
   const fg = colourOf(theme, pair.fg);
-  return Math.min(...stackColours(theme, pair.on).map((bg) => ratio(over(fg, bg), bg)));
+  return Math.min(...stackColours(theme, pair.on, base).map((bg) => ratio(over(fg, bg), bg)));
 };

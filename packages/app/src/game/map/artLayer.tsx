@@ -49,6 +49,7 @@ export function Tints({ art, map, closed }: Readonly<{ art: WorldArt; map: GameM
 export function Leaders({ layout }: Readonly<{ layout: MapLayout }>) {
   return leaderLines(layout).map(({ country, from, to }) => (
     <g key={country}>
+      <line className="dm-leader-halo" data-country={country} x1={from.x} y1={from.y} x2={to.x} y2={to.y} />
       <line className="dm-leader" data-country={country} x1={from.x} y1={from.y} x2={to.x} y2={to.y} />
       <circle className="dm-place" data-country={country} cx={to.x} cy={to.y} r={5} />
     </g>
