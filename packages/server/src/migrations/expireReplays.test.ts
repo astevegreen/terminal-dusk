@@ -5,10 +5,10 @@
 // one test says so and how to start it.
 import { describe, expect, it } from "vitest";
 import MIGRATION from "../../supabase/migrations/20261203000000_expire_replays.sql?raw";
+import { signedOutMayNotRun } from "../test/signedOutCalls.ts";
 import { onLocalStack } from "../test/stack.ts";
 import { client } from "./localStack.ts";
 
-const PERMISSION_DENIED = "42501";
 const DAILY = "30 3 * * *";
 const COMMAND = "select public.call_sweep('expire-replays')";
 /** The migration's lines, trimmed and lower-cased, comments left out. */
@@ -81,16 +81,8 @@ await onLocalStack("replay clean-up migration on the local Supabase stack", (key
     expect(error).not.toBeNull();
   }, 60_000);
 
-  it.each([
+  signedOutMayNotRun(anon, [
     ["call_sweep", { p_function: "expire-replays" }],
     ["expire_replays_job", {}],
-  ] as const)(
-    "a signed-out client may not run %s",
-    async (fn, args) => {
-      const { data, error } = await anon.rpc(fn, args);
-      expect(data).toBeNull();
-      expect(error?.code).toBe(PERMISSION_DENIED);
-    },
-    60_000,
-  );
+  ]);
 });

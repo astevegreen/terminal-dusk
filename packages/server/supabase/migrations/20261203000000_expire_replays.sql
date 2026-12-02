@@ -20,7 +20,7 @@ declare
   v_key text;
 begin
   if p_function is null
-    or p_function not in ('sweep-deadlines', 'sweep-turn-alerts', 'matchmake', 'expire-replays') then
+    or p_function not in ('sweep-deadlines', 'sweep-turn-alerts', 'matchmake', 'expire-replays') then -- NOSONAR: the job's name repeats; plain SQL has no constants
     raise exception 'call_sweep: % is not a sweep function', coalesce(p_function, 'null')
       using errcode = '22023';
   end if;

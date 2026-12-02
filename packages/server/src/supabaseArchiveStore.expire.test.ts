@@ -7,8 +7,15 @@ import { LIST_PAGE, REMOVE_BATCH, REPLAY_BUCKET, SupabaseArchiveStore } from "./
 
 type ListOptions = { limit: number; offset: number; sortBy?: unknown };
 
-/** A fake client whose bucket holds `names`, recording each list and remove call, or failing each with `fail`. */
-function fakeClient(names: string[], fail?: { list?: unknown; remove?: unknown; throws?: boolean }) {
+/**
+ * A fake client whose bucket holds `names`, recording each list and remove call, or failing each with `fail`. It gives
+ * at most `serverCap` names per list call, however many are asked for.
+ */
+function fakeClient(
+  names: string[],
+  fail?: { list?: unknown; remove?: unknown; throws?: boolean },
+  serverCap = Infinity,
+) {
   const files = new Set(names);
   const lists: { bucket: string; path: string; options: ListOptions }[] = [];
   const removes: { bucket: string; paths: string[] }[] = [];
@@ -17,7 +24,7 @@ function fakeClient(names: string[], fail?: { list?: unknown; remove?: unknown; 
       if (fail?.throws) return Promise.reject(new Error("network down"));
       lists.push({ bucket: name, path, options });
       if (fail?.list) return Promise.resolve({ data: null, error: fail.list });
-      const page = [...files].sort().slice(options.offset, options.offset + options.limit);
+      const page = [...files].sort().slice(options.offset, options.offset + Math.min(options.limit, serverCap));
       return Promise.resolve({ data: page.map((n) => ({ name: n, id: `id-${n}` })), error: null });
     },
     remove: (paths: string[]) => {
@@ -33,13 +40,21 @@ function fakeClient(names: string[], fail?: { list?: unknown; remove?: unknown; 
 }
 
 describe("SupabaseArchiveStore.list", () => {
-  it("lists the bucket's top level page by page, by name, until a short page, and gives the match ids", async () => {
+  it("lists every name when Storage gives fewer per call than asked for", async () => {
+    const names = Array.from({ length: 250 }, (_, i) => `m-${String(i).padStart(5, "0")}.json.gz`);
+    const fake = fakeClient(names, undefined, 100);
+    const ids = await new SupabaseArchiveStore(fake.db).list();
+    expect(ids).toEqual(names.map((name) => name.slice(0, -".json.gz".length)));
+    expect(fake.lists.map((l) => l.options.offset)).toEqual([0, 100, 200, 250]);
+  });
+
+  it("lists the bucket's top level page by page, by name, until an empty page, and gives the match ids", async () => {
     const names = Array.from({ length: LIST_PAGE + 5 }, (_, i) => `m-${String(i).padStart(5, "0")}.json.gz`);
     const fake = fakeClient(names);
     const ids = await new SupabaseArchiveStore(fake.db).list();
     expect(ids).toHaveLength(LIST_PAGE + 5);
     expect(ids[0]).toBe("m-00000");
-    expect(fake.lists.map((l) => l.options.offset)).toEqual([0, LIST_PAGE]);
+    expect(fake.lists.map((l) => l.options.offset)).toEqual([0, LIST_PAGE, LIST_PAGE + 5]);
     expect(fake.lists.every((l) => l.bucket === REPLAY_BUCKET && l.path === "" && l.options.limit === LIST_PAGE)).toBe(
       true,
     );

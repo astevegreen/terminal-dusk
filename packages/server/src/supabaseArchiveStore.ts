@@ -107,19 +107,22 @@ export class SupabaseArchiveStore implements ArchiveStore {
   }
 
   /**
-   * Every archive's match id, from the bucket's top level, page by page in name order until a short page. Only names
-   * are read, never a file. A run that deletes while this one lists can shift later pages, so a name may be missed
-   * then: never a wrong one, and that run or the next day's deletes it.
+   * Every archive's match id, from the bucket's top level, page by page in name order until an empty page: Storage may
+   * give fewer names than asked for, so a short page is not the end. Only names are read, never a file. A run that
+   * deletes while this one lists can shift later pages, so a name may be missed then: never a wrong one, and that run
+   * or the next day's deletes it.
    */
   async list(): Promise<string[]> {
     const ids: string[] = [];
-    for (let offset = 0; ; offset += LIST_PAGE) {
+    let offset = 0;
+    for (;;) {
       const page = await this.#page(offset); // NOSONAR: await in a loop, each page starts where the last ended
+      if (page.length === 0) return ids;
+      offset += page.length;
       for (const entry of page) {
         const id = matchIdOf(entry.name);
         if (id !== null) ids.push(id);
       }
-      if (page.length < LIST_PAGE) return ids;
     }
   }
 
