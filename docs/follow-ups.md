@@ -87,6 +87,10 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   (`packages/app/src/online/watch/WatchView.tsx`, `themeOfPage` reads the newest frame), so the newer theme's rules
   reach into the game: have `LiveWatch` report the theme it shows (`packages/app/src/game/pageTheme.ts`). [2 Dec 2026,
   #785 architect decision]
+- In a game against the AI, when the frame that scores an era also carries the player's decision, the keyboard starts on
+  that decision's first choice, not on the scoring walk's button, so Enter could answer it during the walk: the effect
+  in `FocusingGameScreen` (`packages/app/src/game/decisionFocus.tsx:30`) runs after `ScoringHold`'s. Have it wait until
+  the walk closes. [2 Dec 2026, #785 architect; a throwaway DOM test found the focus on "Yes"]
 
 ## Tests and tooling
 
