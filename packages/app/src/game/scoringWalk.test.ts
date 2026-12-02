@@ -2,7 +2,7 @@
 // reads from the frame: levels, countries, battlegrounds and closed.
 import type { GameEvent, GameMap, PublicState } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
-import { regionFacts, scoringBatch } from "./scoringWalk.ts";
+import { LEVEL_WORDS, regionFacts, scoringBatch } from "./scoringWalk.ts";
 import { baseFrame, map, withMap } from "./test/mapFixture.ts";
 
 const scored = (region: string, lio: number, sae: number): GameEvent => ({
@@ -57,6 +57,44 @@ describe("regionFacts", () => {
     expect(facts.sides.lio).toMatchObject({ countries: 1, battlegrounds: 1 });
     expect(facts.sides.sae.countries).toBe(0);
     expect(facts.closed).toBe(false);
+  });
+
+  // West: Alderland (w1) is LIO's, Cedaria (w2) and Elmhaven (w3) are held by nobody; SAE holds nothing there.
+  it("gives each side its own level: ahead with no battlegrounds, none for a side that holds nothing", () => {
+    const facts = regionFacts(pubOf({}), "west");
+    expect(facts.sides.lio.level).toBe("ahead");
+    expect(facts.sides.sae.level).toBe("none");
+  });
+
+  it("gives present to a side that holds a country but trails on battlegrounds", () => {
+    // Cedaria (w2) is the battleground and nobody controls it, so LIO holds a country without leading on grounds.
+    const facts = regionFacts(pubOf({}, { battlegrounds: [{ era: "era-1", countries: ["w2"] }] }), "west");
+    expect(facts.sides.lio.level).toBe("present");
+    expect(facts.sides.sae.level).toBe("none");
+  });
+
+  it("gives all to a side that holds every battleground", () => {
+    const facts = regionFacts(pubOf({}, { battlegrounds: [{ era: "era-1", countries: ["w1"] }] }), "west");
+    expect(facts.sides.lio.level).toBe("all");
+    expect(facts.sides.sae.level).toBe("none");
+  });
+
+  it("gives the levels of the era the public part names", () => {
+    const lists = [
+      { era: "era-1", countries: ["w1"] },
+      { era: "era-2", countries: [] },
+    ];
+    expect(regionFacts(pubOf({ era: "era-1" }, { battlegrounds: lists }), "west").sides.lio.level).toBe("all");
+    expect(regionFacts(pubOf({ era: "era-2" }, { battlegrounds: lists }), "west").sides.lio.level).toBe("ahead");
+  });
+
+  it("says each level in words", () => {
+    expect(LEVEL_WORDS).toEqual({
+      none: "not present",
+      present: "present",
+      ahead: "ahead",
+      all: "holds every battleground",
+    });
   });
 
   it("marks a region Escalation has closed", () => {

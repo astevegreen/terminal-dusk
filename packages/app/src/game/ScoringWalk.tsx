@@ -15,7 +15,7 @@ import { ScoringFocus } from "./scoringFocus.ts";
 import { scoringBatch } from "./scoringWalk.ts";
 import type { ScoringEntry } from "./scoringWalk.ts";
 
-type Heard = { matchId: string; seq: number; era: string | undefined };
+type Heard = { matchId: string; seq: number; era: string | undefined; frame: Frame };
 
 type Walk = {
   entry: ScoringEntry | undefined;
@@ -36,18 +36,21 @@ type HoldProps = { frame: Frame; log: readonly LogLine[]; era: EraId | null; chi
 function ScoringHoldInner({ frame, log, era, children }: Readonly<HoldProps>) {
   const [queue, setQueue] = useState<readonly ScoringEntry[]>([]);
   const [at, setAt] = useState(0);
-  const heard = useRef<Heard | null>(null);
+  const [heard, setHeard] = useState<Heard | null>(null);
   const button = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    const was = heard.current;
-    heard.current = { matchId: frame.matchId, seq: frame.seq, era: frame.view.public.era };
-    if (was === null || was.matchId !== frame.matchId || frame.seq <= was.seq) return;
-    const batch = scoringBatch(frame.events);
-    // The engine has moved on to the next era when the frame is sent, so the era that scored is the one before.
-    const pub = { ...frame.view.public, ...(was.era === undefined ? {} : { era: was.era }) };
-    if (batch !== null) setQueue((q) => [...q, { batch, pub, frame, log, era }]);
-  }, [frame]);
-
+  // A new frame's scoring is taken while this render draws, not in an effect after it: React then draws again before
+  // anything reaches the screen, so the scoring frame's own state (the next era, a game over panel) is never shown.
+  if (heard?.frame !== frame) {
+    setHeard({ matchId: frame.matchId, seq: frame.seq, era: frame.view.public.era, frame });
+    const newer = heard !== null && heard.matchId === frame.matchId && frame.seq > heard.seq;
+    const batch = newer ? scoringBatch(frame.events) : null;
+    if (newer && batch !== null) {
+      // The engine has moved on to the next era when the frame is sent, so the era that scored is the one before.
+      const pub = { ...frame.view.public, ...(heard.era === undefined ? {} : { era: heard.era }) };
+      // A second pass over the same render (Strict Mode) must not queue the frame twice.
+      setQueue((q) => (q.some((e) => e.frame === frame) ? q : [...q, { batch, pub, frame, log, era }]));
+    }
+  }
   const entry = queue[0];
   const count = entry?.batch.regions.length ?? 0;
   const walking = entry !== undefined && at < count;

@@ -138,3 +138,21 @@ test("Escape skips to the total and then closes it, and the walk ends before a g
   await page.keyboard.press("Escape");
   await expect(total(page)).toBeHidden();
 });
+
+test("the keyboard starts on the button that moves on, and Enter and Space press it", async ({ page }) => {
+  await openScoringPage(page);
+  await score(page);
+  const next = card(page).getByRole("button", { name: "Next region" });
+  await expect(next).toBeFocused();
+  await expect(card(page).getByText(/^Region 1 of /)).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(card(page).getByText(/^Region 2 of /)).toBeVisible();
+  await expect(next).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(card(page).getByText(/^Region 3 of /)).toBeVisible();
+  await card(page).getByRole("button", { name: "Skip to the end" }).click();
+  const done = total(page).getByRole("button", { name: "Continue" });
+  await expect(done).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(total(page)).toBeHidden();
+});

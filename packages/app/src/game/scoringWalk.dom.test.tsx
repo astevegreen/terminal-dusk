@@ -6,6 +6,7 @@
 import type { GameEvent } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { act } from "react";
+import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -42,22 +43,21 @@ const after = (frame: Frame, events: GameEvent[]): Frame => ({ ...frame, seq: fr
 let page: HTMLElement;
 let root: Root;
 
+const gameScreen = (frame: Frame, log: readonly string[] = []) => (
+  <GameScreen
+    frame={frame}
+    log={log}
+    era={null}
+    label={cardName}
+    question={cardQuestion}
+    affiliation={cardAffiliation}
+    points={pointsOf(fixtureRuleset)}
+    onAnswer={() => {}}
+    endPanels={{ onNewGame: () => {} }}
+  />
+);
 async function show(frame: Frame, log: readonly string[] = []): Promise<void> {
-  await act(async () =>
-    root.render(
-      <GameScreen
-        frame={frame}
-        log={log}
-        era={null}
-        label={cardName}
-        question={cardQuestion}
-        affiliation={cardAffiliation}
-        points={pointsOf(fixtureRuleset)}
-        onAnswer={() => {}}
-        endPanels={{ onNewGame: () => {} }}
-      />,
-    ),
-  );
+  await act(async () => root.render(gameScreen(frame, log)));
 }
 const card = (): HTMLElement | null => page.querySelector('[data-testid="scoring-card"]');
 const total = (): HTMLElement | null => page.querySelector('[data-testid="scoring-total"]');
@@ -102,6 +102,19 @@ describe("an era's scoring walks through the regions, then shows its total (#777
     expect(card()!.querySelector('[data-side="lio"]')!.textContent).toContain("1 of 3 countries");
     expect(card()!.querySelector('[data-side="sae"]')!.textContent).toContain("2 points");
     expect(text).toContain("moves from");
+  });
+
+  it("shows each side's own level on the card, for each region (the sides differ)", async () => {
+    const start = first();
+    await show(start);
+    await show(after(start, ERA));
+    // West: LIO holds Alderland and leads; SAE holds nothing there.
+    expect(card()!.querySelector('[data-side="lio"] .scoring-holds')!.textContent).toMatch(/^ahead, /);
+    expect(card()!.querySelector('[data-side="sae"] .scoring-holds')!.textContent).toMatch(/^not present, /);
+    await click("Next region");
+    // East: SAE holds Birchmark and leads; LIO holds nothing there.
+    expect(card()!.querySelector('[data-side="sae"] .scoring-holds')!.textContent).toMatch(/^ahead, /);
+    expect(card()!.querySelector('[data-side="lio"] .scoring-holds')!.textContent).toMatch(/^not present, /);
   });
 
   it("goes to the next region by Next region, and to the total after the last", async () => {
@@ -219,6 +232,12 @@ describe("an era's scoring walks through the regions, then shows its total (#777
     const next = { ...scoringFrame, view: { ...scoringFrame.view, public: { ...pub, map: lists, era: "era-2" } } };
     await show(next);
     expect(card()!.querySelector('[data-side="lio"]')!.textContent).toContain("1 of 1 battleground");
+    // Era 1's list makes Alderland the one battleground and LIO holds it: every battleground. Era 2's list is empty,
+    // by which LIO would only be ahead, so the level too comes from the era that scored.
+    expect(card()!.querySelector('[data-side="lio"] .scoring-holds')!.textContent).toMatch(
+      /^holds every battleground, /,
+    );
+    expect(card()!.querySelector('[data-side="sae"] .scoring-holds')!.textContent).toMatch(/^not present, /);
   });
 
   it("walks a second scoring after the first one's total is closed", async () => {
@@ -253,5 +272,57 @@ describe("an era's scoring walks through the regions, then shows its total (#777
     expect(gameOver()).toBeNull();
     await click("Continue");
     expect(gameOver()).not.toBeNull();
+  });
+  it("holds a newer frame that follows the scoring frame within one act: the walk still starts on the scoring", async () => {
+    const start = first();
+    await show(start);
+    const scoringFrame = after(start, ERA);
+    const newer = after(scoringFrame, [{ kind: "playPassed", visibility: "public", side: "sae" }]);
+    await act(async () => {
+      // flushSync draws the scoring frame at once: two plain renders would batch, and the screen would only be given
+      // the newer frame (nothing upstream of the walk keeps a frame that was never drawn).
+      flushSync(() => root.render(gameScreen(scoringFrame)));
+      root.render(gameScreen(newer, ["SAE passed its turn."]));
+    });
+    expect(card()).not.toBeNull();
+    expect(page.textContent).not.toContain("SAE passed its turn.");
+  });
+
+  it("never draws the scoring frame's own end of game before the walk: no game over panel in any commit", async () => {
+    const start = first();
+    await show(start);
+    const over = after(start, [scored("west", 0, 9), moved(0, 9)]);
+    over.view = {
+      ...over.view,
+      public: { ...over.view.public, status: { kind: "over", winner: "sae", reason: "trackEnd" } },
+    };
+    // Every node a commit added, whether or not a later commit removed it again.
+    const added: string[] = [];
+    const note = (records: MutationRecord[]): void => {
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          if (node instanceof Element) added.push(node.outerHTML);
+        }
+      }
+    };
+    const watch = new MutationObserver(note);
+    watch.observe(page, { childList: true, subtree: true });
+    await show(over);
+    note(watch.takeRecords());
+    watch.disconnect();
+    expect(added.length).toBeGreaterThan(0);
+    expect(added.filter((html) => html.includes("game-over-panel"))).toEqual([]);
+    expect(card()).not.toBeNull();
+  });
+
+  it("starts the keyboard on the button that moves on, for each region and for the total", async () => {
+    const start = first();
+    await show(start);
+    await show(after(start, ERA));
+    expect(document.activeElement).toBe(button("Next region"));
+    await click("Next region");
+    expect(document.activeElement).toBe(button("Show the total"));
+    await click("Show the total");
+    expect(document.activeElement).toBe(button("Continue"));
   });
 });
