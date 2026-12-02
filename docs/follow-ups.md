@@ -82,6 +82,11 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   give each refusal code a plain sentence in the banner, such as "That costs 2 points; you have 1". [2 Dec 2026, #785
   refused-action screenshot]
 
+- A watcher stepped back across an era start sees the older era's game screen inside a page in the newest era's theme
+  (`packages/app/src/online/watch/WatchView.tsx`, `themeOfPage` reads the newest frame), so the newer theme's rules
+  reach into the game: have `LiveWatch` report the theme it shows (`packages/app/src/game/pageTheme.ts`). [2 Dec 2026,
+  #785 architect decision]
+
 ## Tests and tooling
 
 - `tools/hooks/hookspath-ask.mjs` carries 7 sonarjs findings (4 regex-complexity, 2 super-linear regexes, 1

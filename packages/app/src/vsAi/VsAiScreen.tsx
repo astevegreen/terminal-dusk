@@ -6,6 +6,7 @@ import type { AnswerValue, CardId, Ruleset, Side } from "@terminal-dusk/engine";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { FocusingGameScreen } from "../game/decisionFocus.tsx";
+import { GamePage } from "../game/GamePage.tsx";
 import { ReplayScreen } from "../replay/ReplayScreen.tsx";
 import type { ReplayRecording } from "../replay/recording.ts";
 import type { CardAffiliation, CardQuestion } from "../decisionPrompts.tsx";
@@ -148,7 +149,7 @@ export function VsAiView({
   // In a game the note, Watch replay and New game wait in the status strip's menu, and the AI's refusal shows in the
   // thin banner, so the map gets the whole screen (L5, #485; #770).
   return (
-    <main className="game-page" data-theme={themeOfPage(frame, snapshot.era)}>
+    <GamePage theme={themeOfPage(frame, snapshot.era)}>
       {frame ? (
         <FocusingGameScreen
           frame={frame}
@@ -192,7 +193,7 @@ export function VsAiView({
       )}
       {frame && coach}
       {over && ending}
-    </main>
+    </GamePage>
   );
 }
 

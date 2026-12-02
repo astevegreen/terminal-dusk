@@ -11,6 +11,7 @@ import { LiveWatch } from "./LiveWatch.tsx";
 import { SIDE_NAME } from "../lobbyText.ts";
 import type { OnlineGameSnapshot } from "../onlineGame.ts";
 
+import { GamePage } from "../../game/GamePage.tsx";
 import { themeOfPage } from "../../game/themes/eraTheme.ts";
 
 const TAP = { minHeight: 44, minWidth: 44 } as const;
@@ -77,7 +78,7 @@ export function WatchView({
   // In a game, Back and the lines wait in the status strip's menu, so the map gets the whole screen (L5, #485; #770).
   // The strip's own status announces the changes.
   return (
-    <main className="game-page" data-theme={themeOfPage(frame, snapshot.era)}>
+    <GamePage theme={themeOfPage(frame, snapshot.era)}>
       {showing ? (
         <LiveWatch
           snapshot={{ ...snapshot, frame }}
@@ -107,6 +108,6 @@ export function WatchView({
           {missing}
         </div>
       )}
-    </main>
+    </GamePage>
   );
 }

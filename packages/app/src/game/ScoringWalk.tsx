@@ -7,14 +7,17 @@
 // GamePanels: the test walkers that call function components step over their hooks and walk on into `children`.
 import type { EraId } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
+import { playsInTurn } from "../displayText.ts";
 import type { LogLine } from "../eventPresentation.ts";
 import { cloneElement, createContext, memo, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactElement, RefObject } from "react";
 import { applyDecisionFocus } from "./decisionFocusRule.ts";
+import { useShownTheme } from "./pageTheme.ts";
 import { ScoringCard, ScoringTotal } from "./scoringCard.tsx";
 import { ScoringFocus } from "./scoringFocus.ts";
 import { scoringBatch } from "./scoringWalk.ts";
 import type { ScoringBatch, ScoringEntry } from "./scoringWalk.ts";
+import { themeFor } from "./themes/eraTheme.ts";
 
 /** The last frame the screen took, with the era and turn it showed then: a scoring frame's walk shows those again. */
 type Heard = { matchId: string; seq: number; pub: Frame["view"]["public"]; era: EraId | null; frame: Frame };
@@ -116,6 +119,9 @@ function ScoringHoldInner({ frame, log, era, children }: Readonly<HoldProps>) {
           endPanels: undefined,
           ...(entry.frame === frame ? {} : { onAnswer: undefined }),
         };
+  // The page around the game wears what the game shows: the same choice as GameScreenView's own root.
+  const shownEra = entry === undefined ? (frame.view.public.era ?? era) : (entry.pub.era ?? entry.era);
+  useShownTheme(themeFor(shownEra));
   return (
     <ScoringFocus.Provider value={walking ? entry.batch.regions[at]!.region : null}>
       <WalkContext.Provider value={walk}>{cloneElement(children, held)}</WalkContext.Provider>
@@ -127,12 +133,20 @@ export const ScoringHold = memo(ScoringHoldInner);
 
 /**
  * The walk of `frame`'s scoring. The engine has moved on to the next era and its first turn when the frame is sent, so
- * the walk shows the era and turn of the frame before (`heard`): the screen wears the era being scored, its theme and
- * its name on the strip, until Continue (owner, 2 Dec, #785). The map's lists and the card's levels read that era too.
+ * the walk shows the era of the frame before (`heard`): the screen wears the era being scored, its theme and its name
+ * on the strip, until Continue (owner, 2 Dec, #785). The map's lists and the card's levels read that era too. When an
+ * era did start after the scoring, the turn is the last one this screen saw, with all its plays made. A watcher whose
+ * tab slept may be shown an earlier turn than the era's last: the exact one would need rules logic here (architect).
  */
 function heldEntry(batch: ScoringBatch, frame: Frame, log: readonly LogLine[], heard: Heard): ScoringEntry {
   const now = frame.view.public;
-  const pub = { ...now, turn: heard.pub.turn, ...(heard.pub.era === undefined ? {} : { era: heard.pub.era }) };
+  const kinds = frame.events.map((event) => event.kind);
+  const movedOn = kinds.lastIndexOf("eraStarted") > kinds.lastIndexOf("regionScored");
+  const pub = {
+    ...now,
+    ...(movedOn ? { turn: heard.pub.turn, playsMade: playsInTurn(now) } : {}),
+    ...(heard.pub.era === undefined ? {} : { era: heard.pub.era }),
+  };
   const shown = { ...frame, view: { ...frame.view, public: pub } };
   return { batch, pub, frame, shown, log, era: heard.era };
 }
