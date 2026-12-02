@@ -12,6 +12,7 @@
 import type { CountryId } from "@terminal-dusk/engine";
 import { memo } from "react";
 import type { FocusEvent, MouseEvent } from "react";
+import { Diamond } from "../icons.tsx";
 import type { Point } from "./layout.ts";
 import { MARKER } from "./layout.ts";
 import type { Beat } from "./pulse.ts";
@@ -141,7 +142,11 @@ function MarkerInner(props: Readonly<MarkerProps>) {
       <span className="dm-plaque" aria-hidden="true">
         <span className="dm-name">
           {short}
-          {battleground && <span className="dm-bg">{"◆"}</span>}
+          {battleground && (
+            <span className="dm-bg">
+              <Diamond />
+            </span>
+          )}
         </span>
         <span className="dm-nums">
           <span className="dm-lio">{lio}</span>

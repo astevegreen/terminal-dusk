@@ -1,0 +1,41 @@
+/* The screen's one type scale (#778; docs/design/screen-layout.md, under the piece-by-piece table). Every text size in
+   the app's stylesheets is one of these seven steps, or a setting that is set to one of them (--map-*-size,
+   --home-*-size, --card-type-*): e2e/typeScale.test.ts reads every stylesheet to check it. The steps are fixed ratios of
+   --type-base, which is the size of the game's own text: 13 px on a phone held sideways, 16 px from 1000 px wide, and
+   growing from 16 px at 1280 px to 20 px at 1920 (largeScreen.ts). An era's theme (#481) restyles the whole scale by
+   giving --type-base, or any step, a new value on :root, and changes no layout. */
+:root {
+  --type-base: 13px;
+  --type-2xs: calc(var(--type-base) * 0.78);
+  --type-xs: calc(var(--type-base) * 0.85);
+  --type-sm: calc(var(--type-base) * 0.92);
+  --type-md: calc(var(--type-base) * 1.15);
+  --type-lg: calc(var(--type-base) * 1.4);
+  --type-xl: calc(var(--type-base) * 1.85);
+}
+/* The map's lettering is drawn in screen pixels at every zoom, in plaques and badges of fixed size (map/mapTheme.css),
+   so its steps are fixed pixel sizes that do not grow with --type-base. */
+:root {
+  --type-map-10: 10px;
+  --type-map-11: 11px;
+  --type-map-12: 12px;
+  --type-map-13: 13px;
+  --type-map-14: 14px;
+  --type-map-15: 15px;
+}
+@media (min-width: 1000px) {
+  :root {
+    --type-base: 16px;
+  }
+}
+@media (min-width: 1200px) {
+  :root {
+    --type-base: clamp(16px, calc(8px + 0.625vw), 20px);
+  }
+}
+/* Numbers that change (the turn, the scores, Escalation, the counts, the points on the map) keep one width per
+   figure, so nothing beside them jumps as they change. */
+.game,
+.home {
+  font-variant-numeric: tabular-nums;
+}

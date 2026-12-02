@@ -2,7 +2,7 @@
    The side colours and the pick's ring are settings in mapTheme.css. */
 .game .map-region h3 {
   margin: 2px 0;
-  font-size: 1em;
+  font-size: var(--type-base);
 }
 /* A region's button wraps a long name instead of pushing the map wider than a phone. */
 .game .map-region h3 button {

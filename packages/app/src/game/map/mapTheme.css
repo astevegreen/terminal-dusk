@@ -89,12 +89,12 @@
 
   /* Region labels (#773; standings chips since L8, #488), in screen px at every zoom: each side's pips and points in
      its colour; a side with nothing there is faded. */
-  --map-label-name-size: 10px;
+  --map-label-name-size: var(--type-map-10);
   --map-chip-text: #ffffff;
   --map-chip-edge: #222222;
   --map-chip-edge-width: 1px;
   --map-chip-radius: 4px;
-  --map-chip-font-size: 10px;
+  --map-chip-font-size: var(--type-map-10);
   --map-chip-line: 13px;
   --map-chip-pad: 2px;
   --map-chip-gap: 3px;
@@ -103,8 +103,8 @@
 
   /* The region header (#773), zoomed in: at most 42 px tall on a phone. */
   --map-header-h: 42px;
-  --map-header-name-size: 13px;
-  --map-header-line-size: 11px;
+  --map-header-name-size: var(--type-map-13);
+  --map-header-line-size: var(--type-map-11);
 
   /* Country plaques and badges (#772), in screen px at every zoom: a plaque wherever plaques fit, otherwise a badge
      with a 44 px tap target. mapControl.ts reads the plaque's size to decide which. */
@@ -113,11 +113,11 @@
   --map-plaque-radius: 5px;
   --map-plaque-bar: 4px;
   --map-plaque-fill: rgba(16, 22, 32, 0.88);
-  --map-plaque-name-size: 11px;
-  --map-plaque-num-size: 12px;
+  --map-plaque-name-size: var(--type-map-11);
+  --map-plaque-num-size: var(--type-map-12);
   --map-badge-w: 26px;
   --map-badge-h: 18px;
-  --map-badge-size: 12px;
+  --map-badge-size: var(--type-map-12);
   --map-badge-edge-width: 2px;
   --map-badge-ring: 2px;
   --map-tap: 44px;
@@ -126,23 +126,24 @@
   --map-details-fill: rgba(16, 22, 32, 0.95);
   --map-details-text: #ffffff;
   --map-details-edge: #ffffff;
-  --map-details-size: 13px;
+  --map-details-size: var(--type-map-13);
+  --map-details-name-size: var(--type-map-15);
 }
 /* A large screen, 1200 px wide and up (largeScreen.ts): plaques a little wider and shorter. */
 @media (min-width: 1200px) {
   :root {
     --map-plaque-w: 62px;
     --map-plaque-h: 36px;
-    --map-plaque-name-size: 11px;
-    --map-plaque-num-size: 11px;
-    --map-label-name-size: 14px;
-    --map-chip-font-size: 12px;
+    --map-plaque-name-size: var(--type-map-11);
+    --map-plaque-num-size: var(--type-map-11);
+    --map-label-name-size: var(--type-map-14);
+    --map-chip-font-size: var(--type-map-12);
     --map-chip-line: 16px;
     --map-chip-pad: 5px;
     --map-chip-gap: 4px;
     --map-pip-size: 7px;
     --map-header-h: 50px;
-    --map-header-name-size: 15px;
-    --map-header-line-size: 13px;
+    --map-header-name-size: var(--type-map-15);
+    --map-header-line-size: var(--type-map-13);
   }
 }

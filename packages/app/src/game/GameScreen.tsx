@@ -18,6 +18,7 @@ import { countryChoices, countryNames } from "../countryChoices.ts";
 import { gameOverText } from "../displayText.ts";
 import { askingCard, decisionPrompts } from "../decisionPrompts.tsx";
 import type { CardAffiliation, CardQuestion } from "../decisionPrompts.tsx";
+import "./typeScale.css";
 import "./map/mapTheme.css";
 import "./gameScreen.css";
 import "./map/mapList.css";
