@@ -23,10 +23,14 @@ export const backgroundAlpha = (locator: Locator): Promise<number> =>
 
 /** The map's countries and region names covered by something outside the map: a country at its marker's centre, a
  *  region at its name's first and last letters. */
-export const coveredOnMap = (page: Page): Promise<string[]> =>
-  page.evaluate(() => {
+export const coveredOnMap = (page: Page, panelTestId?: string): Promise<string[]> =>
+  page.evaluate((panelId) => {
     const view = document.querySelector(".dm-view")!;
+    // Points under a panel that sits over the map on purpose (the game over panel) are excused; every other is checked.
+    const panel =
+      panelId === undefined ? null : document.querySelector(`[data-testid="${panelId}"]`)?.getBoundingClientRect();
     const shown = (x: number, y: number): boolean => {
+      if (panel && x >= panel.left && x <= panel.right && y >= panel.top && y <= panel.bottom) return true;
       const hit = document.elementFromPoint(x, y);
       return hit !== null && view.contains(hit);
     };
@@ -43,7 +47,28 @@ export const coveredOnMap = (page: Page): Promise<string[]> =>
       if (!shown(r.left + 2, y) || !shown(r.right - 2, y)) covered.push(el.textContent ?? "");
     }
     return covered;
-  });
+  }, panelTestId);
+
+/** A panel is whole on the screen, nothing in it scrolls, and each of its buttons is a full 44 px tap. */
+export async function expectFits(page: Page, panel: Locator): Promise<void> {
+  const size = page.viewportSize()!;
+  const box = (await panel.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(size.width);
+  expect(box.y + box.height).toBeLessThanOrEqual(size.height);
+  expect(
+    await panel.evaluate((el) => el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1),
+  ).toBe(true);
+  const heights = await panel
+    .getByRole("button")
+    .evaluateAll((all) => all.map((b) => b.getBoundingClientRect().height));
+  expect(heights.length).toBeGreaterThan(0);
+  expect(
+    heights.filter((h) => h < 44),
+    "buttons shorter than 44 px",
+  ).toEqual([]);
+}
 
 /** Every visible button and menu is at least a tap target (44 px) tall and wide (#495). Names any that is not. */
 export async function expectTapTargets(page: Page): Promise<void> {

@@ -191,9 +191,6 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   (`hostArchive.ts`, Decision 3) is not written or served by `packages/server` yet. Once it is, give
   `OnlineGameScreen` and `WatchScreen` a `loadReplay(matchId)` (`useReplay` in `online/watch/WatchScreen.tsx`) and set
   the panel's `onReplay` from it. See the architect's decision on #779. [30 Nov 2026, #779]
-- A watched game (`packages/app/src/online/watch/WatchView.tsx:77`) renders `GameScreen` without `endPanels`, so the
-  watch link shows neither the opening picks nor the game over panel that #779 added for players. Pass `endPanels`
-  with Home (and See the replay once the archive above exists). [1 Dec 2026, #779 merge check]
 - At 844x390 the region header (`packages/app/src/game/map/RegionHeader.tsx`) sits over the top edge of the game over
   panel (`packages/app/src/game/endPanels.css`, z-index 2), hiding the panel's first line behind its arrows. Keep
   the panel below the header or hide the header while the panel shows. [1 Dec 2026, #779 merge check, shot at 844x390]
