@@ -140,10 +140,11 @@
   text-transform: uppercase;
   font-size: var(--type-2xs);
 }
-/* A lesson aside (#832): a line of its own under the step words, set off by a rule and a smaller size. */
+/* A lesson aside (#832): a line of its own under the step words, set off by a rule and the type scale's next step
+   down (the coach's own words are --type-sm). */
 .tutorial-coach .coaching-aside {
   margin-top: 6px;
   padding-top: 4px;
   border-top: 1px dashed var(--coach-edge);
-  font-size: 0.875em;
+  font-size: var(--type-xs);
 }
