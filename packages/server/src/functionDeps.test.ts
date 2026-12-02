@@ -6,6 +6,7 @@ import type { Ruleset } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { mayReadReplay } from "./archive.ts";
 import {
+  expireReplaysFunctionDeps,
   inviteFunctionDeps,
   redeemFunctionDeps,
   replayFunctionDeps,
@@ -72,6 +73,19 @@ describe("replayFunctionDeps", () => {
     expect(deps.ruleset("first-deck" as Ruleset["id"])).toBe(ruleset);
     expect(deps.ruleset("unknown" as Ruleset["id"])).toBeUndefined();
     expect(deps.now()).toBe(13);
+    expect(deps.log).toBe(log);
+  });
+});
+
+describe("expireReplaysFunctionDeps (#862)", () => {
+  const log = () => {};
+  const deps = expireReplaysFunctionDeps(db, { serviceKey: "key", now: () => 17, log });
+
+  it("deletes from the Supabase archive store, reading game ends from SupabaseStore, with the key, clock and logger", () => {
+    expect(deps.archives).toBeInstanceOf(SupabaseArchiveStore);
+    expect(deps.ends).toBeInstanceOf(SupabaseStore);
+    expect(deps.serviceKey).toBe("key");
+    expect(deps.now()).toBe(17);
     expect(deps.log).toBe(log);
   });
 });

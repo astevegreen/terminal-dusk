@@ -1,4 +1,4 @@
-// The deps the submit, sweep-deadlines, replay, invite and redeem Edge Functions serve with, built from one
+// The deps the submit, sweep-deadlines, expire-replays, replay, invite and redeem Edge Functions serve with, built from one
 // service-role client. Kept here, not in the Deno entries, so what they wire is tested (functionDeps.test.ts): above
 // all the notify store, without which no turn alert is ever queued, and the archive store (#811).
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -18,7 +18,7 @@ import { SupabaseInviteStore } from "./supabaseInviteStore.ts";
 import { SupabaseNotifyStore } from "./supabaseNotifyStore.ts";
 import { SupabaseSeekStore } from "./supabaseSeekStore.ts";
 import { SupabaseStore } from "./supabaseStore.ts";
-import type { SweepDeadlinesDeps } from "./sweepEdge.ts";
+import type { ExpireReplaysDeps, SweepDeadlinesDeps } from "./sweepEdge.ts";
 
 /** The submit function's deps: the rulesets it runs, the clock and its logger (match ids and seqs only). */
 export function submitFunctionDeps(
@@ -47,6 +47,23 @@ export function sweepDeadlinesFunctionDeps(
     rulesetFor: (id) => runtime.rulesets.find((ruleset) => ruleset.id === id) ?? null,
     serviceKey: runtime.serviceKey,
     now: runtime.now,
+  };
+}
+
+/**
+ * The expire-replays function's deps (#862): it deletes from the Supabase archive store, reads game ends from
+ * SupabaseStore, checks the service role key, and logs counts and match ids only.
+ */
+export function expireReplaysFunctionDeps(
+  db: SupabaseClient,
+  runtime: { serviceKey: string; now: () => number; log: (line: string) => void },
+): ExpireReplaysDeps {
+  return {
+    archives: new SupabaseArchiveStore(db),
+    ends: new SupabaseStore(db),
+    serviceKey: runtime.serviceKey,
+    now: runtime.now,
+    log: runtime.log,
   };
 }
 

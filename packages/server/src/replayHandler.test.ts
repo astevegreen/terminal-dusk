@@ -27,6 +27,8 @@ function counted(inner: ArchiveStore): ArchiveStore & { gets: number; puts: numb
       store.puts += 1;
       return inner.put(id, archive);
     },
+    list: () => inner.list(),
+    remove: (ids: readonly string[]) => inner.remove(ids),
   };
   return store;
 }
@@ -176,6 +178,8 @@ describe("criterion 8: a finished match with no stored archive", () => {
         puts += 1;
         return Promise.reject(new Error("bucket down"));
       },
+      list: () => Promise.resolve([]),
+      remove: () => Promise.resolve(),
     };
     const deps = { ...world.deps, archives };
     const reply = await handleReplay(deps, post(null, ASK));
