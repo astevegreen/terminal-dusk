@@ -65,7 +65,9 @@ describe("createGame and apply return their events", () => {
     expect(created.ok && created.value.events).toEqual([]);
     for (const s of [startGame(), playAnswers(startGame(), 1), startAtPlay()]) {
       const applied = apply(ruleset, s, cardAnswer(s, s.public.pending[0]!.side));
-      expect(applied.ok && applied.value.events).toEqual([]);
+      // The second opening pick reveals both cards: that is the one event (#812).
+      const kinds = applied.ok ? applied.value.events.map((e) => e.kind) : null;
+      expect(kinds?.filter((k) => k !== "openingRevealed")).toEqual([]);
     }
   });
 });

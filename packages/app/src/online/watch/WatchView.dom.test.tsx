@@ -106,6 +106,50 @@ describe("WatchView on the six-region map (#768)", () => {
   });
 });
 
+describe("a watcher sees the end panels too (#822)", () => {
+  it("shows the opening picks panel on the frame that reveals both opening cards", async () => {
+    const { live } = await watched(sixRegionMapConfig());
+    const pub = live.view.public;
+    // The panel reads the picks from the reveal's event (#812), as a watcher's frame carries it.
+    const revealed: Frame["events"][number] = {
+      kind: "openingRevealed",
+      visibility: "public",
+      picks: [
+        { card: "t9", by: "sae" },
+        { card: "t3", by: "lio" },
+      ],
+    };
+    const frame: Frame = {
+      ...live,
+      events: [revealed],
+      view: { ...live.view, public: { ...pub, inPlay: ["t9", "t3"], inPlayBy: ["sae", "lio"] } },
+    };
+    await draw(frame, "rival", null);
+    const panel = screen.querySelector('[data-testid="opening-panel"]');
+    expect(panel).not.toBeNull();
+    expect(panel!.textContent).toContain("SAE's card resolves first.");
+    expect(screen.querySelector('[data-testid="game-over-panel"]')).toBeNull();
+  });
+
+  it("shows no opening panel before the reveal", async () => {
+    const { live } = await watched(sixRegionMapConfig());
+    await draw(live, "rival", null);
+    expect(screen.querySelector('[data-testid="opening-panel"]')).toBeNull();
+  });
+
+  it("shows the game over panel with Home only, and Home calls the watch screen's back", async () => {
+    const { over } = await watched(sixRegionMapConfig());
+    const onBack = vi.fn();
+    await render(<WatchView snapshot={snapshot(over, "over")} replay="none" {...base} onBack={onBack} />);
+    const panel = screen.querySelector('[data-testid="game-over-panel"]')!;
+    expect(panel).not.toBeNull();
+    const names = [...panel.querySelectorAll("button")].map((b) => b.textContent);
+    expect(names).toEqual(["Home"]);
+    await act(async () => panel.querySelector("button")!.click());
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("a live watched game steps through the moves it has seen (#780)", () => {
   const move = (): string => screen.querySelector(".replay-move")?.textContent ?? "";
   const names = ["First", "Back", "Play", "Forward", "Last"];

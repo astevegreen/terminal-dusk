@@ -20,15 +20,18 @@ export function pullRequest(gh, n) {
 }
 
 // A branch in another repository than the base's. A deleted fork has no head repository: that fails closed, as a fork.
-function crossRepository(p) {
+export function crossRepository(p) {
   const head = p.head?.repo?.full_name;
   return !head || head !== p.base?.repo?.full_name;
 }
 
 // Every item of a paged list. `tojson` prints each one on its own line even where gh would pretty-print
-// (GH_FORCE_TTY).
-function everyItem(gh, page) {
-  const out = gh(["api", "--paginate", page, "--jq", ".[] | tojson"]);
+// (GH_FORCE_TTY). `pick` keeps only some fields of each item, so a long list of big objects stays small: { name:
+// ".dotted.path" }, read from `list` (".[]" for a plain array, ".items[]" for a search answer).
+export function everyItem(gh, page, { pick, list = ".[]" } = {}) {
+  const fields = Object.entries(pick ?? {}).map(([name, from]) => name + ": " + from);
+  const shape = pick ? ` | {${fields.join(", ")}}` : "";
+  const out = gh(["api", "--paginate", page, "--jq", `${list}${shape} | tojson`]);
   return out
     .split(/\r?\n/)
     .filter((l) => l.trim())
@@ -79,14 +82,20 @@ export function isDecisionComment(body) {
   return DECISION_OPENINGS.some((opening) => opening.test(first));
 }
 
-// An issue's number, title and body (a pull request's too: GitHub serves both as issues), and in `decisions` the text
+// An issue's number, title, body and author (a pull request's too: GitHub serves both as issues), and in `decisions` the text
 // of its Decision comments, oldest first: only the owner's and collaborators', as the repository is public.
 export function issue(gh, n) {
   const i = JSON.parse(gh(["api", `repos/{owner}/{repo}/issues/${n}`]));
   const decisions = comments(gh, n)
     .filter((c) => trustedComment(c) && isDecisionComment(c.body))
     .map((c) => c.body);
-  return { number: i.number, title: i.title ?? "", body: i.body ?? "", decisions };
+  return {
+    number: i.number,
+    title: i.title ?? "",
+    body: i.body ?? "",
+    author: { login: i.user?.login ?? "" },
+    decisions,
+  };
 }
 
 // Posts the text in `file` as a comment on issue or pull request n.
@@ -119,6 +128,7 @@ export const addLabelsArgs = (n, labels) =>
 export const removeLabelArgs = (n, label) => write("DELETE", `issues/${n}/labels/${encodeURIComponent(label)}`);
 export const commentArgs = (n, body) => write("POST", `issues/${n}/comments`, [`body=${body}`]);
 export const titleArgs = (n, title) => write("PATCH", `issues/${n}`, [`title=${title}`]);
+export const bodyArgs = (n, body) => write("PATCH", `issues/${n}`, [`body=${body}`]);
 export const reviewRequestArgs = (n, login) =>
   write("POST", `pulls/${n}/requested_reviewers`, [`reviewers[]=${login}`]);
 

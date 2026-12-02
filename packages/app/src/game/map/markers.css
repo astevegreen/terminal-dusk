@@ -256,7 +256,7 @@
 }
 .dm-details-name {
   margin: 0 0 4px;
-  font-size: calc(var(--map-details-size) + 2px);
+  font-size: var(--map-details-name-size);
 }
 .dm-details-facts {
   display: grid;

@@ -10,8 +10,8 @@ import type { CardPoints, CardRules } from "../displayText.ts";
 import type { CardAffiliation } from "../decisionPrompts.tsx";
 import { CardFace } from "./cardFace.tsx";
 import type { CardArt } from "./cardFace.tsx";
-import { NO_MEMORY, openingPicks, remember } from "./endPanelData.ts";
-import type { ScoringMemory } from "./endPanelData.ts";
+import { NO_MEMORY, NO_OPENING, openingPicks, remember, rememberOpening } from "./endPanelData.ts";
+import type { OpeningMemory, ScoringMemory } from "./endPanelData.ts";
 import { chipsOf } from "./handCards.tsx";
 import type { Label } from "./regions.tsx";
 import "./endPanels.css";
@@ -40,7 +40,11 @@ type CardData = {
 
 function OpeningPanelInner({ frame, label, affiliation, points, rules, art }: Readonly<CardData>) {
   const pub = frame.view.public;
-  const picks = openingPicks(pub);
+  const [memory, setMemory] = useState<OpeningMemory>(NO_OPENING);
+  // Kept as each frame arrives (during the render, as the game over panel does).
+  const known = rememberOpening(memory, frame);
+  if (known !== memory) setMemory(known);
+  const picks = openingPicks(known, pub);
   // Closed for one turn's reveal: the key is the match and the turn, so the next turn's reveal opens it again.
   const key = `${frame.matchId}:${pub.turn}`;
   const [closed, setClosed] = useState<string | null>(null);

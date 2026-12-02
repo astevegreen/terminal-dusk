@@ -147,10 +147,23 @@ const variant = z
   .strictObject({ name: name.exactOptional(), rules: name.exactOptional(), art: name.exactOptional() })
   .refine((v) => Object.keys(v).length > 0, { error: "A variant must change at least one of name, rules or art." });
 
+/** The longest answer label, in characters; the decision card shows it under a Yes or No button. */
+export const ANSWER_LABEL_MAX = 200;
+
+/** One answer's label: short, and only the placeholders {side} (who answers) and {rival} (the other side). */
+const answerLabel = name
+  .max(ANSWER_LABEL_MAX, { error: `An answer label must be at most ${ANSWER_LABEL_MAX} characters.` })
+  .refine((s) => s.replaceAll("{side}", "").replaceAll("{rival}", "").search(/[{}]/) < 0, {
+    error: "An answer label may only use the placeholders {side} and {rival}.",
+  });
+
 /** A card's text: name, rules text, history note and art, with optional changes for each platform. */
 const text = z.strictObject({
   name,
   rules: name,
+  // The decision card's labels under Yes and No for a yes/no card whose rules text has no "If yes, ...; if no, ..."
+  // pair (#821). Each restates what the rules text says happens on that answer. Display data only.
+  answers: z.strictObject({ yes: answerLabel, no: answerLabel }).exactOptional(),
   history: name,
   art: name,
   variants: z.partialRecord(z.enum(["web", "steam", "ios", "android"]), variant).exactOptional(),

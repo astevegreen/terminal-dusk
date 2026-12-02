@@ -11,8 +11,10 @@
   --decision-yes-bg: var(--game-fg);
   --decision-yes-fg: var(--game-bg);
   --decision-no-edge: var(--game-fg);
-  --decision-line-size: 0.85em;
+  --decision-line-size: var(--type-xs);
   --decision-break: var(--game-edge);
+  --decision-disabled-bg: #808080;
+  --decision-disabled-fg: #ffffff;
 }
 @media (min-width: 1000px) {
   .game {
@@ -122,8 +124,13 @@
   color: var(--decision-yes-fg);
 }
 .game[data-theme] > .game-banner .decision-halves > button:disabled {
-  opacity: 0.5;
+  border-color: var(--game-disabled-fg);
+  color: var(--game-disabled-fg);
   cursor: default;
+}
+.game[data-theme] > .game-banner .decision-halves > button[data-half="yes"]:disabled {
+  background: var(--decision-disabled-bg);
+  color: var(--decision-disabled-fg);
 }
 .game .answer-line {
   font-size: var(--decision-line-size);

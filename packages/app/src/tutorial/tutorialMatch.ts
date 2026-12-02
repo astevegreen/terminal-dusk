@@ -34,6 +34,8 @@ export type TutorialCoaching = {
    * at one step opens again when this changes. It stays between steps, and is "" before the first.
    */
   step: string;
+  /** The lesson's aside showing now, or null (#832); the runner decides how long it stays. */
+  aside: string | null;
 };
 
 /** What the coach shows before the lesson's first frame. */
@@ -45,6 +47,7 @@ export const NO_COACHING: TutorialCoaching = {
   over: false,
   piece: null,
   step: "",
+  aside: null,
 };
 
 export type TutorialMatch = LocalMatch & {
@@ -90,6 +93,7 @@ export function createTutorialMatch(
       over: output.coachingOver,
       piece: output.piece,
       step: stepName(output, coaching.step),
+      aside: output.aside,
     };
     // Those listening now: one that subscribes while being told is not told twice.
     const told = Array.from(listeners);

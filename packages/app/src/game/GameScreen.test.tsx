@@ -58,7 +58,15 @@ describe("GameScreen for a side", () => {
     expectAll(out, ["You play LIO", "Turn 1 of 2", "Plays this turn: 0 of 4", "Your decision"]);
   });
   it("shows the hand in the strip by name in the frame's order, and the opponent's count", () => {
-    const names = [...out.matchAll(/<span class="strip-chip-name">([^<]+)<\/span>/g)].map((m) => m[1]);
+    const names = out
+      .split('<span class="strip-chip-name">')
+      .slice(1)
+      .map((part) =>
+        part
+          .slice(0, part.indexOf("</span></span>"))
+          .replaceAll('<span class="strip-chip-word">', "")
+          .replaceAll("</span>", ""),
+      );
     expect(names.slice(0, 3)).toEqual(["Test card 1", "Test card 2", "Test card 3"]);
     expect(out).toContain("SAE holds 7 cards");
   });
@@ -217,10 +225,10 @@ describe("the era line", () => {
   it("shows an era id it has no text for as it is", () => {
     expect(html(frameFor("lio"), { era: "late" })).toContain('<span class="sr-only">late</span>');
   });
-  it("says the era is not shown yet for null when the frame has no era either", () => {
+  it("shows no era line for null when the frame has no era either", () => {
     const noEra = withPublic(frameFor("lio"), {});
     delete noEra.view.public.era;
-    expect(html(noEra, { era: null })).toContain("Era not shown yet");
+    expect(html(noEra, { era: null })).not.toContain("Era not shown yet");
   });
 });
 

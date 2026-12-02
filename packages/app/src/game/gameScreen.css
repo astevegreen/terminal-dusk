@@ -21,7 +21,7 @@ body:has(.game-page) {
 }
 .game-page > h1,
 .game-page > .test-mode-bar > h1 {
-  font-size: 1.25em;
+  font-size: var(--type-md);
 }
 /* Test mode's developer controls in one row that wraps only when it must, so its game keeps the height the decision
    banner (L7, #487) needs beside the map. */
@@ -75,6 +75,14 @@ body:has(.game-page) {
   /* The newest log line in the thin banner (L9, #489; #770), and the log drawer it opens (logDrawer.css). */
   --game-ticker-bg: rgb(0 0 0 / 0.06);
   --game-ticker-fg: var(--game-fg);
+  /* Look settings every era's theme gives its own value (#783): a disabled text's colour, the glow of the lettering
+     and of the bars' edges, a button's backing on the furniture, and the ticker's mark. */
+  --game-disabled-fg: #808080;
+  --game-text-shadow: none;
+  --game-bar-shadow: none;
+  --game-button-bg: rgb(255 255 255 / 0.9);
+  --game-ticker-mark-fg: var(--game-ticker-fg);
+  --game-ticker-mark-bg: rgb(255 255 255 / 0);
   --game-drawer-w: max(50%, min(100%, 300px));
   /* The Details panel, as wide as the log drawer except on a short screen (below). */
   --game-details-w: var(--game-drawer-w);
@@ -105,7 +113,7 @@ body:has(.game-page) {
   background: var(--game-bg);
   color: var(--game-fg);
   font-family: var(--game-font);
-  font-size: 13px;
+  font-size: var(--type-base);
 }
 .game ul,
 .game ol {
@@ -197,12 +205,14 @@ body:has(.game-page) {
   bottom: 2px;
   pointer-events: none;
 }
-/* The List is a page to read: it takes only the row between the bars, on a plain background, and scrolls. */
+/* The List is a page to read: it takes only the row between the bars, on a plain background, and scrolls. The card in
+   play's folded tab lies over the map's bottom left (playedCard.css), so the List ends with room for it: its last
+   countries scroll clear of the tab instead of staying under it. */
 .game > .game-map:has(> .dm[data-mode="list"]) {
   grid-row: map;
   display: block;
   overflow: auto;
-  padding: 4px;
+  padding: 4px 4px calc(4px + var(--played-tab-room));
   background: var(--game-bg);
 }
 .game .dm[data-mode="list"] {
@@ -238,18 +248,12 @@ body:has(.game-page) {
   display: block;
   margin-bottom: 4px;
 }
-@media (min-width: 1000px) {
-  .game {
-    font-size: 16px;
-  }
-}
-/* A large screen (L10, #490; largeScreen.ts): the same layout with larger text, growing with the screen from 16 px
+/* A large screen (L10, #490; largeScreen.ts): the same layout with larger text (typeScale.css), growing with the screen from 16 px
    at 1280 px wide to 20 px at 1920, with a taller status strip (#770). */
 @media (min-width: 1200px) {
   .game {
     --game-top-h: 52px;
     --game-prompt-h: 1.6em;
-    font-size: clamp(16px, calc(8px + 0.625vw), 20px);
   }
 }
 /* On a short screen the Details panel is a little wider, so each Contingency deck and each special ability takes
@@ -258,4 +262,11 @@ body:has(.game-page) {
   .game {
     --game-details-w: max(58%, min(100%, 300px));
   }
+}
+/* The lettering's glow and the bars' edges' glow are the theme's settings (#783); neutral is none. */
+:is(.game, .replay)[data-theme] :is(.game-top, .game-prompt, .game-banner, .game-strip, .game-drawer, .game-lifted) {
+  text-shadow: var(--game-text-shadow);
+}
+:is(.game, .replay)[data-theme] :is(.game-top, .game-strip, .game-banner) {
+  box-shadow: var(--game-bar-shadow);
 }

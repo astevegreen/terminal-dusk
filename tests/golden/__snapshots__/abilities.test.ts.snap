@@ -58,6 +58,20 @@ exports[`golden replay: the special abilities > redraws and pays the bonus exact
       },
       "events": [
         {
+          "kind": "openingRevealed",
+          "picks": [
+            {
+              "by": "lio",
+              "card": "l1",
+            },
+            {
+              "by": "sae",
+              "card": "s1",
+            },
+          ],
+          "visibility": "public",
+        },
+        {
           "deck": "lio",
           "kind": "contingencyDrawn",
           "value": 1,
@@ -247,6 +261,20 @@ exports[`golden replay: the special abilities > redraws and pays the bonus exact
         },
       },
       "events": [
+        {
+          "kind": "openingRevealed",
+          "picks": [
+            {
+              "by": "lio",
+              "card": "s5",
+            },
+            {
+              "by": "sae",
+              "card": "l5",
+            },
+          ],
+          "visibility": "public",
+        },
         {
           "deck": "world",
           "kind": "contingencyDrawn",

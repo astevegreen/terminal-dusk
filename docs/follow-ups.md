@@ -18,16 +18,14 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   against Medium is 47%. Find what Hard does less well as SAE (`packages/ai/src/`), like #628 did for Unified
   command; the run's per-card tables and its tech race attempts (SAE 4, LIO 0 in 100 games) are a start.
   [27 Nov 2026, balance re-measure; owner kept the numbers]
+  Decided, no AI change: #694 closed. Over 100 Hard games, LIO beat SAE 65-31-4. Owner, 1 Dec 2026: "I approve all
+  the recommendations from the decisions for owner." Reopen only if a later measure shows Hard worse as SAE.
 - `docs/design/map-and-points.md` ("Map numbers", Open) still says the scenario data has not been changed to the
   21 Nov rules; the scenario is `packages/content/scenarios/base-game.json` since #575. Fix it at the next Notion
   promotion. [21 Nov 2026, #575]
 
 ## App, host and server
 
-- On a phone (844x390) a country's details box (`packages/app/src/game/map/CountryDetails.tsx` `detailsPlace`, about
-  227 px tall) can run past the map area: it only picks up or down from the country's half. Zoomed into Europe,
-  Belarus's Close button sits under the hand strip, and Ukraine's name under the thin banner since #770 made the map
-  22 px shorter. Keep the box inside what shows of the map. [30 Nov 2026, #770 merge check]
 - The card in play's folded tab (#775, `packages/app/src/game/playedCard.css`) lies over the map's bottom left
   corner, which only today's six-region layout leaves empty at Whole map; a new map (#479) must keep that corner clear
   (`e2e/cardFace.e2e.ts` `expectClearOf` fails if a country lands there). Zoomed views already keep clear of it
@@ -36,12 +34,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   decision banner, where card and country choices have not been since L6 (#486) and L7 (#487), and online games are
   on the map since #768: answer with `e2e/answer.ts`, re-check its 10-minute limit for a whole map game, and run it on
   the local stack (CI does not). [30 Nov 2026, #768]
-- The tutorial's real lesson needs live fill-in first: `docs/design/tutorial.md` ("Coaching words", approved) quotes
-  points and places from the game, with variants (no Taiwan, the Rwandan Genocide sum, chapter 6's can't-pay line),
-  and a step's `say` is fixed text (`packages/content/schema/tutorial.ts`). Add named slots in `say`, optional
-  `variants: [{ if, say }]` from fixed name lists the schema checks, and a pure `packages/host/src/tutorial/fill.ts`
-  reading frames only; then write the seven chapters word for word, `placeholder: false`, deckTop from "Cards dealt
-  first", after #642, with a test comparing each filled line with the doc's. [27 Nov 2026, architect on #640]
 - Test the tutorial's never-stuck rule inside a whole match (`packages/app/src/tutorial/tutorialMatch.ts` `neverStuck`):
   the placeholder lesson can't reach a step that refuses every legal answer. Once the real lesson exists, add a
   lesson fixture whose coach step allows only an unaffordable country or a card used as a type it lacks.
@@ -49,9 +41,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - Events that arrive in one frame start their sounds at the same instant
   (`packages/app/src/audio/useEventSounds.tsx` `playEventSounds`): once sound files exist, listen to a busy move and
   stagger or merge them. [27 Nov 2026, #645]
-- The lesson's asides never show: the runner gives each one (`packages/host/src/tutorial/runner.ts`, `aside`), but
-  `TutorialCoaching` (`packages/app/src/tutorial/tutorialMatch.ts`) drops it, so `first-game.json`'s asides reach no
-  player. Show the aside in the coach panel. [30 Nov 2026, architect on #781]
 - A country or region the tutorial coach explains gets no ring while the map is zoomed or dragged away from it
   (`packages/app/src/tutorial/coachLayout.ts` `targetBox`): once the map offers a way to bring a place into view
   (`packages/app/src/game/map/mapControl.ts`), use it as the step shows. [30 Nov 2026, #781]
@@ -62,9 +51,10 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   2026, reviewer and agy on #633]
 - `docs/design/core-loop.md` has a new "Missed deadlines" section (#611) with no Notion promotion entry in its header:
   record it at the next promotion. [22 Nov 2026, agy on #611]
-- A game with no map has no era in its frame (`packages/engine/src/createGame.ts:84-92` sets it only with a map), so
-  against the AI the free game says "Era not shown yet" for its whole length, and the base game until Era 2 starts.
-  The app already names the frame's era where there is one (#669); the engine side is lane C's. [27 Nov 2026, #669]
+- Decided, no engine change: a game with no map has no era in its frame (`packages/engine/src/createGame.ts:84-92`
+  sets it only with a map), and the app hides the "Era not shown yet" line (status bar and Details panel) instead of
+  showing it; the rules and goldens do not change. Owner, 1 Dec 2026: "I approve all the recommendations from the
+  decisions for owner." Delete this bullet when the engine ever sets an era without a map. [27 Nov 2026, #669]
 - Account deletion isn't built (`docs/architecture.md`, "Accounts and purchases"). When it is, it deletes the
   player's `entitlement` rows and nulls `entitlement_chargeback.player` and `platform`
   (`packages/server/supabase/migrations/20261101000000_paddle_chargebacks.sql`) so a later chargeback reversal
@@ -106,8 +96,6 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - SonarCloud flags three minor things in `tools/hooks/hookspath-ask.mjs`: `String.fromCharCode` twice (line 39,
   wants `fromCodePoint`) and a global regex at line 222 that `replaceAll` can do. Fix them in the root copy with
   the findings above. [30 Nov 2026, SonarCloud on #791]
-- `reusableVerdict` (`tools/gemini/rails.mjs:155`) reuses an earlier audit comment without checking
-  `trustedComment(c)`; require it too. [28 Nov 2026, reviewer on #755]
 - Agents comment as astevegreen while greenbeanbot is suspended, so after the bot returns a `Blocked:` comment an
   agent posted as the owner can read as the owner's answer (`tools/sprint/rules.mjs:207` `ownerAnswer`): check blocked
   issues then, or mark agent comments so the queue stops relying on the author (7 Nov 2026, review of #540).
@@ -137,24 +125,13 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   `pnpm -r run lint` today. Its type-aware rules need TypeScript 7 (`oxlint-tsgolint`). `npx @oxlint/migrate`
   converts `eslint.config.js`; custom rules would need its JS plugins, still alpha; the output formatter
   `tools/eslint-formatter.mjs` and the gate's failure filter would need checking. [6 Nov 2026, owner's research request]
-- Cloud sessions get HTTP 403 from GitHub's GraphQL API, and `tools/sprint/queue.mjs` still reads and writes through
-  it: `loadSnapshot` (`:70`, `gh issue list` and `gh pr list`), so `next`, `status`, `digest` and `move` stop there
-  before `move`'s REST writes; `statusFacts` (`:164`), `status --write` (`:320`) and `digest` (`:329`).
-  `tools/github-rest.mjs` has the REST calls to start from. [27 Nov 2026, #665]
 - With no REST route, `gh pr ready`, `gh pr merge --auto` (`tools/sprint/moves.mjs:174`) and `gh issue pin`
   (`tools/gemini-audit.mjs:152`) stay undone in a cloud session, which is told so; the CCR routes the 403 names could
   do them. [27 Nov 2026, #665]
-- `tools/sprint/queue.mjs` is past 350 lines (358). [27 Nov 2026, #665]
 - In a cloud session the Gemini API fallback (#529) reviews an ordinary `pr <n>`, but three audits still end in
   verdict `retry` there: the rail audit (`tools/gemini-audit.mjs:215-219`), a diff too long to send whole
   (`tools/gemini/gemini-api.mjs:60`), and spec and repo audits (`gemini-api.mjs:66`). Each is a choice the code comments explain;
   a PR touching a rail waits for a local run. [7 Nov 2026, reviewer on #538]
-- `tools/github-rest.mjs` (`isDecisionComment`, `issue`) and `tools/github-trust.mjs` now decide whose comments
-  override the spec agy reviews against, and neither is a rail (`tools/gemini/rails.mjs:11-21`), so loosening them
-  gets no rail audit: add both. [27 Nov 2026, #672]
-- agy's audit sends a linked issue's body as the spec whoever opened the issue (`tools/gemini-audit.mjs`
-  `prMaterial`), unlike the sprint queue, which takes only issues `trustedIssue` passes: say so in the material, or
-  leave a stranger's body out. [27 Nov 2026, #672]
 - A cloud session's GitHub writes go through `gh api` (GraphQL answers 403 there), and `tools/hooks/bash-guard.mjs:267`
   asks the owner about every `gh api` write, so orchestrator C prompts for each PR comment: let a short list of
   writes to this repository through, such as issue and PR comments. This changes a hook, so it needs the owner's yes
@@ -165,20 +142,9 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - `pnpm gate` lints packages only, so `tools/` can collect lint errors unseen (a `no-useless-escape` sat in
   `tools/hooks/handoff-nudge.test.mjs`): decide whether the gate lints changed tool files. [28 Nov 2026, temp-folder
   clean-up]
-- `packages/app/e2e/server.test.ts:27` ("is never a port another run is serving on") starts five Node processes
-  inside vitest's 5 s default and times out when a full `pnpm gate` runs beside other work on this PC (three times on
-  30 Nov; it passes alone, 5 of 5): give it its own time limit, as #804 did for the whole-game tests. [1 Dec 2026,
-  overnight gate runs on #805 and #806]
-- `packages/app/e2e/mapPicking.e2e.ts:253` ("the List offers the same countries as buttons…") hit Playwright's 30 s
-  limit on CI's e2e shard 1 and passed on its retry (run 46567091234 on #806, a change that doesn't touch it); CI
-  fails a run with a flaky test. Find what it waits on. [1 Dec 2026, CI on #806]
 - Past 350 lines on main (15a0de3), outside `tools/sprint`, `tools/hooks` and `tools/gates`: `tools/gemini/agy.mjs`
-  (402), `tools/gemini/agy.test.mjs` (401), `tools/gemini-audit.mjs` (400), and the tests
-  `packages/server/src/migrations/rlsCatalogue.test.ts` (371), `packages/engine/src/views.property.test.ts` (367),
-  `packages/app/src/decisionPrompts.test.tsx` (367), `packages/engine/src/realign.test.ts` (363),
-  `packages/app/src/transport/localMatch.test.ts` (360), `tests/fuzz/harness.test.ts` (356) and
-  `packages/app/src/online/OnlineGameView.test.tsx` (354). Split each by what it covers when next touched.
-  [1 Dec 2026, overnight audit rotation]
+  (402), `tools/gemini/agy.test.mjs` (401) and `tools/gemini-audit.mjs` (400). Split each by what it covers when
+  next touched. [1 Dec 2026, overnight audit rotation]
 
 - CI's `db` job can fail before any test runs with "failed to bind host port 0.0.0.0:44324/tcp: address already in
   use": the local stack's ports (`packages/server/supabase/config.toml`, 443xx since #389) lie inside Linux's
@@ -194,11 +160,13 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   (`hostArchive.ts`, Decision 3) is not written or served by `packages/server` yet. Once it is, give
   `OnlineGameScreen` and `WatchScreen` a `loadReplay(matchId)` (`useReplay` in `online/watch/WatchScreen.tsx`) and set
   the panel's `onReplay` from it. See the architect's decision on #779. [30 Nov 2026, #779]
-- A watched game (`packages/app/src/online/watch/WatchView.tsx:77`) renders `GameScreen` without `endPanels`, so the
-  watch link shows neither the opening picks nor the game over panel that #779 added for players. Pass `endPanels`
-  with Home (and See the replay once the archive above exists). [1 Dec 2026, #779 merge check]
 - At 844x390 the region header (`packages/app/src/game/map/RegionHeader.tsx`) sits over the top edge of the game over
   panel (`packages/app/src/game/endPanels.css`, z-index 2), hiding the panel's first line behind its arrows. Keep
   the panel below the header or hide the header while the panel shows. [1 Dec 2026, #779 merge check, shot at 844x390]
+- `loadSnapshot` (`tools/sprint/snapshot.mjs:69-88` and `:149`) spawns `gh` about 4 times per open non-fork pull
+  request (`pulls/{n}`, check runs, status, comments) and once per open issue (comments), on top of about 6 list calls:
+  around 75 sequential spawns for one `next` with 30 issues and 10 pull requests, where it was 7. The output is right,
+  only slower. Read all comments in one paged `repos/{owner}/{repo}/issues/comments?since=` call and group them by
+  issue. [2 Dec 2026, reviewer on #844]
 
 ## Docs

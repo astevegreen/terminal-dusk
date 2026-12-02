@@ -41,9 +41,6 @@
   "packages/app/e2e/eraThemes.test.ts": {
     "sonarjs/no-nested-conditional": {
       "count": 1
-    },
-    "sonarjs/super-linear-regex": {
-      "count": 1
     }
   },
   "packages/app/e2e/watchStack.e2e.ts": {
@@ -79,7 +76,7 @@
       "count": 4
     }
   },
-  "packages/app/src/online/OnlineGameView.test.tsx": {
+  "packages/app/src/online/OnlineGameView.deadline.test.tsx": {
     "sonarjs/void-use": {
       "count": 1
     }
@@ -157,11 +154,6 @@
   },
   "packages/app/src/transport/emailAuth.ts": {
     "sonarjs/concise-regex": {
-      "count": 1
-    }
-  },
-  "packages/app/src/transport/localMatch.test.ts": {
-    "sonarjs/no-nested-conditional": {
       "count": 1
     }
   },
@@ -334,11 +326,6 @@
   "packages/engine/src/types.ts": {
     "sonarjs/redundant-type-aliases": {
       "count": 5
-    }
-  },
-  "packages/engine/src/views.property.test.ts": {
-    "sonarjs/no-nested-conditional": {
-      "count": 1
     }
   },
   "packages/host/src/glicko2.test.ts": {
@@ -740,14 +727,6 @@
     },
     "sonarjs/no-os-command-from-path": {
       "count": 2
-    },
-    "sonarjs/super-linear-regex": {
-      "count": 1
-    }
-  },
-  "tools/sprint/queue.test.mjs": {
-    "sonarjs/cognitive-complexity": {
-      "count": 1
     }
   },
   "tools/sprint/replay.mjs": {

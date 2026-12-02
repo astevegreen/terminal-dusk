@@ -24,7 +24,9 @@ describe("the Playwright run's port", () => {
     if (server) await close(server);
   });
 
-  it("is never a port another run is serving on", async () => {
+  // Each e2ePort({}) starts a Node process that probes for a free port, so five of them can pass vitest's 5 s default
+  // when a full gate runs beside other work (it timed out three times on 30 Nov, and passes alone): 30 s is roomy.
+  it("is never a port another run is serving on", { timeout: 30_000 }, async () => {
     const other = await listen(0);
     if (!other) throw new Error("could not listen on any port");
     const taken = (other.address() as { port: number }).port;

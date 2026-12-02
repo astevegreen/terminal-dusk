@@ -81,5 +81,7 @@
 }
 .game .game-ticker-mark {
   flex: none;
+  background: var(--game-ticker-mark-bg);
+  color: var(--game-ticker-mark-fg);
   font-weight: bold;
 }

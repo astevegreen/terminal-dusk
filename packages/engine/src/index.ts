@@ -51,6 +51,7 @@ export type {
   EraEntry,
   EraId,
   EraStarted,
+  OpeningRevealed,
   EscalationChanged,
   EscalationCrisis,
   EscalationEvent,

@@ -26,11 +26,12 @@
   font: inherit;
   cursor: pointer;
 }
-.game .replay-controls > button:disabled {
-  opacity: 0.45;
+/* A step that cannot be taken is dimmed by a colour setting, not by opacity, so its contrast can be checked (#783). */
+.game[data-theme] .game-bottom > .replay-controls > button:disabled {
+  color: var(--game-disabled-fg);
   cursor: default;
 }
 .game .replay-move {
   padding: 0 6px;
-  font-size: 0.85em;
+  font-size: var(--type-xs);
 }

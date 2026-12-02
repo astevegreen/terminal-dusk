@@ -1,136 +1,27 @@
-// Tests for `node tools/sprint/queue.mjs`: loading GitHub's state through gh, and the command line's one line
-// of JSON. gh is replaced by a stand-in that records each call. The label moves are in moves.test.mjs.
+// Tests for `node tools/sprint/queue.mjs`: the command line's one line of JSON, with GitHub's state read and written
+// through the REST API. gh is replaced by a stand-in that answers as REST does and records each call
+// (rest.fake.mjs); the loading itself is in snapshot.test.mjs, the label moves in moves.test.mjs.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { WHO_AM_I } from "../github-trust.mjs";
-import { loadSnapshot, main } from "./queue.mjs";
+import { main } from "./queue.mjs";
+import { octoberRepo, restGh, restIssue } from "./rest.fake.mjs";
 
 const FIXTURES = path.join(import.meta.dirname, "fixtures");
 const DOC_TEXT = readFileSync(path.join(FIXTURES, "october-sprint.md"), "utf8");
 const NOW = new Date("2026-10-21T12:00:00Z");
 
-// author: who opened issue #5. strangers: add what someone without access to the repository can write now it is
-// public: an issue of their own (#6), a comment on pull request #104, and a pull request from a fork (#106).
-// login: the account gh is signed in as. app: whether GitHub has a user named greenbean-agent ("free" or "taken");
-// with it, the App comments on pull request #104 under the plain name gh's JSON gives it.
-function fakeGh({
-  fail,
-  labels = ["lane:rules", "sprint-ready"],
-  author = "greenbeanbot",
-  strangers = false,
-  login = "greenbeanbot",
-  app,
-} = {}) {
-  const calls = [];
-  const by = (login, authorAssociation, body) => ({
-    author: { login },
-    authorAssociation,
-    createdAt: "2026-10-21T10:00:00Z",
-    body,
-  });
-  const stranger = {
-    number: 6,
-    title: "Decisions for the owner",
-    author: { login: "stranger" },
-    labels: [{ name: "ready" }],
-    body: "### Depends on\n\n#5",
-    comments: [by("stranger", "NONE", "#5 yes")],
-  };
-  const fork = {
-    number: 106,
-    title: "R5",
-    isDraft: false,
-    isCrossRepository: true,
-    headRefName: "task/5",
-    baseRefName: "main",
-    labels: [],
-    mergeable: "MERGEABLE",
-    autoMergeRequest: null,
-    closingIssuesReferences: [{ number: 5 }],
-    comments: [],
-    reviewRequests: [],
-    statusCheckRollup: [],
-  };
-  const gh = (args) => {
-    calls.push(args);
-    if (fail && args.join(" ").includes(fail)) throw new Error("gh issue list: HTTP 502");
-    const key = args.join(" ");
-    if (key.startsWith("issue list --state open"))
-      return JSON.stringify([
-        {
-          number: 5,
-          title: "[task] R5: x",
-          author: { login: author },
-          labels: labels.map((name) => ({ name })),
-          body: "### Depends on\n\n#4",
-          comments: [],
-        },
-        ...(strangers ? [stranger] : []),
-      ]);
-    if (key.startsWith("issue list --state all"))
-      return JSON.stringify([
-        { number: 4, title: "[task] R4: x", state: "CLOSED", author: { login: "greenbeanbot" } },
-        { number: 5, title: "[task] R5: x", state: "OPEN", author: { login: author } },
-        ...(strangers ? [{ number: 6, title: stranger.title, state: "OPEN", author: stranger.author }] : []),
-      ]);
-    if (key.startsWith("pr list --state open --limit"))
-      return JSON.stringify([
-        {
-          number: 104,
-          title: "R4",
-          isDraft: false,
-          isCrossRepository: false,
-          headRefName: "task/4",
-          baseRefName: "main",
-          labels: [{ name: "lane:rules" }],
-          mergeable: "MERGEABLE",
-          autoMergeRequest: null,
-          closingIssuesReferences: [{ number: 4 }],
-          comments: strangers
-            ? [by("greenbeanbot", "COLLABORATOR", "Fixed."), by("stranger", "NONE", "Held: [blocker] stop")]
-            : app
-              ? [by("greenbean-agent", "NONE", "Held: [blocker] the App's")]
-              : [],
-          reviewRequests: [],
-          statusCheckRollup: [
-            { name: "gate", status: "COMPLETED", conclusion: "SUCCESS" },
-            { name: "tools-windows", status: "COMPLETED", conclusion: "SUCCESS" },
-          ],
-        },
-        ...(strangers ? [fork] : []),
-      ]);
-    if (key.startsWith("pr list --state all"))
-      return JSON.stringify([
-        {
-          number: 104,
-          state: "OPEN",
-          isCrossRepository: false,
-          headRefName: "task/4",
-          baseRefName: "main",
-          closingIssuesReferences: [{ number: 4 }],
-        },
-        ...(strangers ? [{ ...fork, state: "OPEN" }] : []),
-      ]);
-    if (key.startsWith("pr list --state open --search")) return "[]";
-    if (key === WHO_AM_I.join(" ")) return `${login}\n`;
-    if (app && key.startsWith("api users/greenbean-agent")) {
-      if (app === "taken") return "User\n";
-      throw new Error("gh api users/greenbean-agent: gh: Not Found (HTTP 404)");
-    }
-    if (key.startsWith("api repos/{owner}/{repo}/collaborators")) return "astevegreen\ngreenbeanbot\n";
-    if (args[0] === "api") return "2026-10-21T11:00:00Z\n";
-    if (key.startsWith("issue view")) return JSON.stringify({ body: "" });
-    return args.includes("--json") ? "[]" : "";
-  };
-  return { gh, calls };
-}
+// repo: octoberRepo's options; the rest are restGh's (login: the account gh is signed in as).
+const fakeGh = ({ repo, ...rest } = {}) => restGh({ ...octoberRepo(repo), ...rest });
+const run = (argv, { gh, docText = DOC_TEXT, ...more } = {}) =>
+  main(argv, { gh, docText, now: NOW, freeMb: 16000, ...more });
 
-test("next loads GitHub's state through gh and prints the lane's next job as one line of JSON", () => {
-  const { gh } = fakeGh();
-  const r = main(["next", "rules"], { gh, docText: DOC_TEXT, now: NOW, freeMb: 16000 });
+test("next loads GitHub's state through REST and prints the lane's next job as one line of JSON", () => {
+  const { gh, calls } = fakeGh();
+  const r = run(["next", "rules"], { gh });
   assert.equal(r.code, 0);
   assert.deepEqual(JSON.parse(r.out), {
     mode: "merge",
@@ -141,17 +32,28 @@ test("next loads GitHub's state through gh and prints the lane's next job as one
     reason: "checks green, auto-merge not yet on",
   });
   assert.ok(!r.out.includes("\n"));
+  assert.ok(
+    calls.every((c) => c[0] === "api" || c.join(" ") === WHO_AM_I.join(" ")),
+    "no gh issue or gh pr command, which are GraphQL",
+  );
 });
 
-test("move runs the planned gh commands in order; --dry-run only prints them", () => {
+test("move runs the planned commands in order, labels and comments through REST; --dry-run only prints them", () => {
   const { gh, calls } = fakeGh();
-  const r = main(["move", "104", "merging"], { gh, docText: DOC_TEXT, now: NOW, freeMb: 16000 });
+  const r = run(["move", "104", "merging"], { gh });
   assert.equal(r.code, 0, r.out);
   assert.deepEqual(calls.slice(-1), [["pr", "merge", "104", "--auto", "--squash"]]);
+  const issue = fakeGh();
+  const moved = run(["move", "5", "building"], { gh: issue.gh });
+  assert.equal(moved.code, 0, moved.out);
+  assert.deepEqual(issue.writes, [
+    ["api", "--method", "POST", "repos/{owner}/{repo}/issues/5/labels", "-f", "labels[]=in-progress"],
+    ["api", "--method", "DELETE", "repos/{owner}/{repo}/issues/5/labels/sprint-ready"],
+  ]);
   const dry = fakeGh();
-  const d = main(["move", "5", "building", "--dry-run"], { gh: dry.gh, docText: DOC_TEXT, now: NOW, freeMb: 16000 });
+  const d = run(["move", "5", "building", "--dry-run"], { gh: dry.gh });
   assert.equal(JSON.parse(d.out).dryRun, true);
-  assert.ok(!dry.calls.some((c) => c.includes("--method")));
+  assert.deepEqual(dry.writes, []);
 });
 
 test("move exits 1 with error and do when GitHub refuses auto-merge, as it does in a cloud session", () => {
@@ -160,29 +62,24 @@ test("move exits 1 with error and do when GitHub refuses auto-merge, as it does 
     if (args[1] === "merge") throw new Error("gh pr merge 104: HTTP 403: GitHub GraphQL is not available");
     return gh(args);
   };
-  const r = main(["move", "104", "merging"], { gh: cloud, docText: DOC_TEXT, now: NOW, freeMb: 16000 });
+  const r = run(["move", "104", "merging"], { gh: cloud });
   assert.equal(r.code, 1, r.out);
   assert.match(JSON.parse(r.out).error, /not set to auto-merge.*HTTP 403/);
   assert.match(JSON.parse(r.out).do, /move 104 merging/);
 });
 
 test("a refused move exits 1 with error and do; a failure exits 2 and says to stop and report", () => {
-  const refused = main(["move", "5", "merging"], { gh: fakeGh().gh, docText: DOC_TEXT, now: NOW, freeMb: 16000 });
+  const refused = run(["move", "5", "merging"], { gh: fakeGh().gh });
   assert.equal(refused.code, 1);
   assert.match(JSON.parse(refused.out).error, /is an issue/);
-  const broken = main(["next", "rules"], {
-    gh: fakeGh({ fail: "issue list" }).gh,
-    docText: DOC_TEXT,
-    now: NOW,
-    freeMb: 16000,
-  });
+  const broken = run(["next", "rules"], { gh: fakeGh({ fail: "issues?state=open" }).gh });
   assert.equal(broken.code, 2);
   assert.deepEqual(JSON.parse(broken.out), {
-    error: "gh issue list: HTTP 502",
+    error: "gh api issues?state=open: HTTP 502",
     do: "Stop and report this error to the owner; don't fall back to the prose rules.",
   });
-  assert.equal(main(["next", "everything"], { gh: fakeGh().gh, docText: DOC_TEXT, now: NOW }).code, 2);
-  assert.match(JSON.parse(main(["frobnicate"], { gh: fakeGh().gh, docText: DOC_TEXT, now: NOW }).out).error, /^usage:/);
+  assert.equal(run(["next", "everything"], { gh: fakeGh().gh }).code, 2);
+  assert.match(JSON.parse(run(["frobnicate"], { gh: fakeGh().gh }).out).error, /^usage:/);
 });
 
 test("signed in as the owner, every command that reads comments refuses before reading GitHub", () => {
@@ -197,7 +94,7 @@ test("signed in as the owner, every command that reads comments refuses before r
     ["backlog", "rules"],
   ]) {
     const { gh, calls } = fakeGh({ login: "astevegreen" });
-    const r = main(argv, { gh, docText: DOC_TEXT, now: NOW, freeMb: 16000 });
+    const r = run(argv, { gh });
     assert.equal(r.code, 2, argv.join(" "));
     assert.match(
       JSON.parse(r.out).error,
@@ -208,17 +105,13 @@ test("signed in as the owner, every command that reads comments refuses before r
 });
 
 test("identity says whether the queue can run as the account gh is signed in as", () => {
-  const as = (login) => JSON.parse(main(["identity"], { gh: fakeGh({ login }).gh, docText: DOC_TEXT }).out);
+  const as = (login) => JSON.parse(run(["identity"], { gh: fakeGh({ login }).gh }).out);
   assert.deepEqual(as("greenbeanbot"), { login: "greenbeanbot", ok: true });
   assert.deepEqual(as("greenbean-agent[bot]"), { login: "greenbean-agent[bot]", ok: true }, "the agents' App");
   assert.deepEqual(as(""), { login: "", ok: false }, "signed in as nobody");
   assert.deepEqual(as("astevegreen"), { login: "astevegreen", ok: false });
   const { gh, calls } = fakeGh({ login: "astevegreen" });
-  assert.match(
-    JSON.parse(main(["frobnicate"], { gh, docText: DOC_TEXT }).out).error,
-    /^usage:/,
-    "usage, not a refusal",
-  );
+  assert.match(JSON.parse(run(["frobnicate"], { gh }).out).error, /^usage:/, "usage, not a refusal");
   assert.ok(!calls.some((c) => c[0] === "auth"), "a bad command line is not refused for the account");
 });
 
@@ -228,13 +121,13 @@ test("env names the computer from docs/sprint.md without asking GitHub, and stop
     "## Machinery\n",
     "## Machinery\n\n- **Environment:** `env_01Qq41L677xykRpHYXs2FnXL` (the desktop PC)\n",
   );
-  assert.deepEqual(JSON.parse(main(["env"], { gh, docText: named }).out), {
+  assert.deepEqual(JSON.parse(run(["env"], { gh, docText: named }).out), {
     environment_id: "env_01Qq41L677xykRpHYXs2FnXL",
   });
   assert.deepEqual(calls, [], "env reads only the document");
   const placeholder = DOC_TEXT.replace("## Machinery\n", "## Machinery\n\n- **Environment:** `env_…` (at setup)\n");
   for (const docText of [DOC_TEXT, placeholder]) {
-    const r = main(["env"], { gh, docText });
+    const r = run(["env"], { gh, docText });
     assert.equal(r.code, 2);
     assert.match(JSON.parse(r.out).error, /no environment is on record/);
   }
@@ -263,26 +156,44 @@ test("the command line answers from a recorded sprint with --fixture and --at", 
   });
 });
 
-test("status --write puts the status block on the sprint log issue named in docs/sprint.md", () => {
-  const { gh, calls } = fakeGh();
-  const doc = DOC_TEXT.replace("sprint log, issue `#<n>`", "sprint log, issue `#300`");
-  const r = main(["status", "--write", "--need", "TD lane: app is stuck"], {
-    gh,
-    docText: doc,
-    now: NOW,
-    freeMb: 9000,
+test("status prints the block with the merges since the window opened and the last merge to main", () => {
+  const { gh, calls } = fakeGh({
+    mergedSince: [
+      { number: 90, labels: [{ name: "lane:rules" }] },
+      { number: 91, labels: [] },
+    ],
+    lastMerged: { number: 99, title: "R9: y", pull_request: { merged_at: "2026-10-21T08:00:00Z" } },
+    ci: { conclusion: "success", status: "completed" },
   });
+  const r = run(["status"], { gh, freeMb: 9000 });
   assert.equal(r.code, 0, r.out);
-  const edit = calls.find((c) => c[0] === "issue" && c[1] === "edit");
-  assert.deepEqual(edit.slice(0, 4), ["issue", "edit", "300", "--body"]);
-  assert.match(edit[4], /Free memory: 9000 MB/);
+  const { body } = JSON.parse(r.out);
+  assert.match(body, /- rules: 1 ready, 0 building, 0 held, 0 blocked, 1 merged since the window opened/);
+  assert.match(body, /Last merge to main: #99 R9: y \(2026-10-21T08:00:00Z\); CI: success/);
+  assert.ok(calls.some((c) => c.join(" ").includes("merged:%3E%3D2026-10-21T00:00:00Z")));
+  assert.ok(
+    calls.every((c) => c[0] === "api" || c[0] === "run" || c[0] === "auth"),
+    "no gh issue or gh pr command",
+  );
+});
+
+test("status --write puts the status block on the sprint log issue named in docs/sprint.md, through REST", () => {
+  const { gh, writes } = fakeGh({ issues: [...octoberRepo().issues, restIssue({ number: 300, title: "Sprint log" })] });
+  const doc = DOC_TEXT.replace("sprint log, issue `#<n>`", "sprint log, issue `#300`");
+  const r = run(["status", "--write", "--need", "TD lane: app is stuck"], { gh, docText: doc, freeMb: 9000 });
+  assert.equal(r.code, 0, r.out);
+  assert.equal(writes.length, 1);
+  assert.deepEqual(writes[0].slice(0, 4), ["api", "--method", "PATCH", "repos/{owner}/{repo}/issues/300"]);
+  assert.equal(writes[0][4], "-f");
+  assert.equal(writes[0][5], `body=${JSON.parse(r.out).body}`);
+  assert.match(writes[0][5], /Free memory: 9000 MB/);
   assert.deepEqual(JSON.parse(r.out).newNeeds, ["TD lane: app is stuck"]);
-  assert.equal(main(["status", "--write"], { gh, docText: DOC_TEXT, now: NOW }).code, 2, "no log issue named");
+  assert.equal(run(["status", "--write"], { gh }).code, 2, "no log issue named");
 });
 
 test("between sprints, with docs/sprint.md gone, the night shift still gets its next job", () => {
   const night = { docText: "", now: new Date("2026-10-24T07:10:00Z"), freeMb: 16000, localMinutes: 3 * 60 + 10 };
-  const r = main(["next", "night"], { gh: fakeGh({ labels: ["ready"] }).gh, ...night });
+  const r = main(["next", "night"], { gh: fakeGh({ repo: { labels: ["ready"] } }).gh, ...night });
   assert.equal(r.code, 0, r.out);
   assert.deepEqual(JSON.parse(r.out), { mode: "build", issue: 5, reason: "ready, and nothing it depends on is open" });
   assert.equal(
@@ -291,56 +202,32 @@ test("between sprints, with docs/sprint.md gone, the night shift still gets its 
     "sprint-ready is not the night shift's label",
   );
   assert.equal(
-    JSON.parse(main(["next", "night"], { gh: fakeGh({ labels: ["ready"] }).gh, ...night, localMinutes: 10 * 60 }).out),
+    JSON.parse(
+      main(["next", "night"], { gh: fakeGh({ repo: { labels: ["ready"] } }).gh, ...night, localMinutes: 10 * 60 }).out,
+    ),
     null,
     "by day",
   );
 });
 
-test("the repository is public: a stranger's issue, comment or fork's pull request never counts", () => {
-  const S = loadSnapshot({ gh: fakeGh({ strangers: true }).gh, now: NOW, freeMb: 16000, localMinutes: 12 * 60 });
-  // The stranger's issue keeps its number and state, so an issue that names it as a dependency still waits for it,
-  // but nothing they wrote: not a title that takes the Decisions issue's place, a label, or an answer.
-  assert.deepEqual(
-    S.issues.find((i) => i.number === 6),
-    { number: 6, title: "", state: "OPEN", labels: [], deps: null, comments: [] },
-  );
-  assert.deepEqual(
-    S.prs.map((p) => p.number),
-    [104],
-    "a fork's pull request on a task/5 branch, closing #5, is not the task's",
-  );
-  assert.deepEqual(
-    S.prs[0].comments.map((c) => c.author),
-    ["greenbeanbot"],
-    "the stranger's Held: is not a sprint comment",
-  );
-});
-
 test("the night shift never builds an issue a stranger opened, even one labelled ready", () => {
   const night = { docText: "", now: new Date("2026-10-24T07:10:00Z"), freeMb: 16000, localMinutes: 3 * 60 + 10 };
-  const ours = main(["next", "night"], { gh: fakeGh({ labels: ["ready"], strangers: true }).gh, ...night });
+  const ours = main(["next", "night"], { gh: fakeGh({ repo: { labels: ["ready"], strangers: true } }).gh, ...night });
   assert.deepEqual(JSON.parse(ours.out), {
     mode: "build",
     issue: 5,
     reason: "ready, and nothing it depends on is open",
   });
-  const theirs = main(["next", "night"], { gh: fakeGh({ labels: ["ready"], author: "stranger" }).gh, ...night });
+  const theirs = main(["next", "night"], {
+    gh: fakeGh({ repo: { labels: ["ready"], author: "stranger" } }).gh,
+    ...night,
+  });
   assert.equal(JSON.parse(theirs.out), null);
-});
-
-test("the App's comments count while nobody holds its plain name, and a stranger who takes it is not the App", () => {
-  const authors = (app) =>
-    loadSnapshot({ gh: fakeGh({ app }).gh, now: NOW, freeMb: 16000, localMinutes: 12 * 60 }).prs[0].comments.map(
-      (c) => c.author,
-    );
-  assert.deepEqual(authors("free"), ["greenbean-agent"], "the App's Held: holds the work");
-  assert.deepEqual(authors("taken"), [], "a person named greenbean-agent");
 });
 
 test("signed in as nobody, the commands that read comments refuse, and say why", () => {
   const { gh } = fakeGh({ login: "" });
-  const r = main(["next", "rules"], { gh, docText: DOC_TEXT, now: NOW, freeMb: 16000 });
+  const r = run(["next", "rules"], { gh });
   assert.equal(r.code, 2);
   assert.match(JSON.parse(r.out).error, /^gh is signed in as nobody, so the queue can't tell/);
 });

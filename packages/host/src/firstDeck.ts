@@ -68,6 +68,16 @@ const RULES = new Map<CardId, string>(FIRST_DECK_CARDS.map((card) => [card.id, c
 /** A first-deck card's rules text as its card file has it, shown under its name; undefined for an unknown id. */
 export const firstDeckCardRules = (id: CardId): string | undefined => RULES.get(id);
 
+const ANSWERS = new Map<CardId, { yes: string; no: string }>(
+  FIRST_DECK_CARDS.flatMap((card) => (card.text.answers === undefined ? [] : [[card.id, card.text.answers] as const])),
+);
+
+/**
+ * A first-deck card's own Yes and No labels (#821), with {side} (who answers) and {rival} in them for the app to fill;
+ * undefined for a card with none. Display data only.
+ */
+export const firstDeckCardAnswers = (id: CardId): { yes: string; no: string } | undefined => ANSWERS.get(id);
+
 const ART = new Map<CardId, string>(FIRST_DECK_CARDS.map((card) => [card.id, card.text.art]));
 
 /** A first-deck card's art name as its card file has it, such as "art/e1-lio-001"; undefined for an unknown id.
