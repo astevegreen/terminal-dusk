@@ -10,7 +10,7 @@ import type { Frame } from "@terminal-dusk/host";
 import type { LogLine } from "../eventPresentation.ts";
 import { cloneElement, createContext, memo, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactElement, RefObject } from "react";
-import { applyDecisionFocus } from "./decisionFocus.tsx";
+import { applyDecisionFocus } from "./decisionFocusRule.ts";
 import { ScoringCard, ScoringTotal } from "./scoringCard.tsx";
 import { ScoringFocus } from "./scoringFocus.ts";
 import { scoringBatch } from "./scoringWalk.ts";
@@ -69,8 +69,9 @@ function ScoringHoldInner({ frame, log, era, children }: Readonly<HoldProps>) {
       if (walking) skip();
       else done();
     };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    // Capture phase, so the walk's Escape is taken before the card in play's and anything else on `document`.
+    document.addEventListener("keydown", onKey, true);
+    return () => document.removeEventListener("keydown", onKey, true);
     // skip and done only set state from `count`, which `entry` and `walking` stand for.
   }, [entry, walking]);
 

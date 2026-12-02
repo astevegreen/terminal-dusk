@@ -1,13 +1,13 @@
 // @vitest-environment happy-dom
 // Keyboard focus when an era's scoring walk (#777) closes over a frame that already carries the human's decision
-// (#851): focus goes to that decision's first choice, as it does for any new decision (decisionFocus.tsx).
-import type { GameEvent } from "@terminal-dusk/engine";
+// (#851): focus goes to that decision's first choice, as it does for any new decision (decisionFocusRule.ts). And the
+// Escape that skips or closes the walk does not also fold the card in play.
+import type { Decision, GameEvent } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { act } from "react";
-import { createRoot } from "react-dom/client";
-import type { Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { pointsOf } from "../displayText.ts";
+import { testScreen } from "../test/screen.ts";
 import { cardAffiliation, cardName, cardQuestion, fixtureRuleset } from "../testMode/fixture.ts";
 import { FocusingGameScreen } from "./decisionFocus.tsx";
 import { baseFrame, map, withMap } from "./test/mapFixture.ts";
@@ -25,66 +25,57 @@ const ERA: GameEvent[] = [
   { kind: "regionScored", visibility: "public", region: "east", lio: 1, sae: 4 },
   { kind: "scoreChanged", visibility: "public", from: -4, to: -1 },
 ];
+const yesNo: Decision = { id: "d9", side: "lio", kind: "yesNo", options: {} };
+const menu: Decision = {
+  id: "d2",
+  side: "lio",
+  kind: "chooseAction",
+  options: { points: 1, actions: ["place", "pass"], targets: ["e2"] },
+};
 
-const first = (): Frame => {
+/** A frame before the era's scoring, with these cards in play. */
+const first = (inPlay: string[] = []): Frame => {
   const frame = withMap(baseFrame());
-  const pub = { ...frame.view.public, map: { ...map, scoring }, score: 0 };
+  const pub = { ...frame.view.public, map: { ...map, scoring }, score: 0, inPlay };
   return { ...frame, decision: null, events: [], view: { ...frame.view, public: pub } };
 };
-/** The era's scoring frame, with the human's next decision already waiting in it. */
-const scoringAsking = (frame: Frame): Frame => ({
+/** The next frame, with `events` and the human's `decision` waiting in it. */
+const next = (frame: Frame, events: GameEvent[], decision: Decision | null): Frame => ({
   ...frame,
   seq: frame.seq + 1,
-  events: ERA,
-  decision: { id: "d9", side: "lio", kind: "yesNo", options: {} },
+  events,
+  decision,
 });
 
-let page: HTMLElement;
-let root: Root;
-const draw = (frame: Frame) =>
-  act(async () =>
-    root.render(
-      <FocusingGameScreen
-        frame={frame}
-        log={[]}
-        era={null}
-        label={cardName}
-        question={cardQuestion}
-        affiliation={cardAffiliation}
-        points={pointsOf(fixtureRuleset)}
-        onAnswer={() => {}}
-      />,
-    ),
+const { screen: page, render, press } = testScreen();
+const show = (frame: Frame) =>
+  render(
+    <FocusingGameScreen
+      frame={frame}
+      log={[]}
+      era={null}
+      label={cardName}
+      question={cardQuestion}
+      affiliation={cardAffiliation}
+      points={pointsOf(fixtureRuleset)}
+      rules={(card) => `Rules of ${card}.`}
+      onAnswer={() => {}}
+    />,
   );
 const card = (): Element | null => page.querySelector('[data-testid="scoring-card"]');
 const total = (): Element | null => page.querySelector('[data-testid="scoring-total"]');
 const firstChoice = (): HTMLElement | null =>
   page.querySelector<HTMLElement>('[data-testid="decision"] button, .game-banner button');
-const click = async (name: string): Promise<void> => {
-  const target = [...page.querySelectorAll("button")].find((b) => b.textContent === name);
-  if (target === undefined) throw new Error(`no ${name} button`);
-  await act(async () => target.click());
-};
 const key = async (name: string): Promise<void> => {
-  await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true })));
+  const on = document.activeElement ?? document;
+  await act(async () => on.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true })));
 };
-
-beforeEach(() => {
-  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  page = document.body.appendChild(document.createElement("div"));
-  root = createRoot(page);
-});
-afterEach(async () => {
-  await act(async () => root.unmount());
-  page.remove();
-  vi.unstubAllGlobals();
-});
 
 describe("focus when the scoring walk closes over a waiting decision (#851)", () => {
   it("puts focus on the decision's first choice after Escape skips and Escape closes the walk", async () => {
     const start = first();
-    await draw(start);
-    await draw(scoringAsking(start));
+    await show(start);
+    await show(next(start, ERA, yesNo));
     expect(card()).not.toBeNull();
     await key("Escape");
     await key("Escape");
@@ -96,11 +87,44 @@ describe("focus when the scoring walk closes over a waiting decision (#851)", ()
 
   it("puts focus on the decision's first choice after Continue closes the walk", async () => {
     const start = first();
-    await draw(start);
-    await draw(scoringAsking(start));
-    await click("Skip to the end");
-    await click("Continue");
+    await show(start);
+    await show(next(start, ERA, yesNo));
+    await press("Skip to the end");
+    await press("Continue");
     expect(firstChoice()).not.toBeNull();
     expect(document.activeElement).toBe(firstChoice());
+  });
+
+  it("puts focus on the first choice of a decision that became answerable only while the walk was open", async () => {
+    const start = first();
+    await show(start);
+    const scoringFrame = next(start, ERA, null);
+    await show(scoringFrame);
+    // A newer frame brings the decision: the held screen has no answers, so it cannot be focused yet.
+    await show(next(scoringFrame, [{ kind: "playPassed", visibility: "public", side: "sae" }], yesNo));
+    expect(firstChoice()).toBeNull();
+    await press("Skip to the end");
+    await press("Continue");
+    expect(card()).toBeNull();
+    expect(firstChoice()).not.toBeNull();
+    expect(document.activeElement).toBe(firstChoice());
+  });
+});
+
+describe("the Escape that moves the walk on leaves the card in play open (#851)", () => {
+  it("keeps an open card in play open through Escape to skip and Escape to close", async () => {
+    const start = first(["t9"]);
+    await show(start);
+    await show(next(start, ERA, menu));
+    const open = (): Element | null => page.querySelector('[data-testid="played-card"]:not([hidden])');
+    expect(card()).not.toBeNull();
+    expect(open()).not.toBeNull();
+    await key("Escape");
+    expect(total()).not.toBeNull();
+    expect(open()).not.toBeNull();
+    await key("Escape");
+    expect(total()).toBeNull();
+    expect(open()).not.toBeNull();
+    expect(page.querySelector('[data-testid="played-tab"]')).toBeNull();
   });
 });
