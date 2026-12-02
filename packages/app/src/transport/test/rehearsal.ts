@@ -24,6 +24,8 @@ export type GameRig = {
   transport(side: Side, fetch: FetchLike): MatchTransport;
   /** The fetch a client would use. */
   fetch: FetchLike;
+  /** The clock read a client makes on the `match` row outside the transport (onlineGame's readClock), sent through `fetch`. */
+  readClock(side: Side, fetch: FetchLike): Promise<unknown>;
   server(): Promise<ServerSnapshot>;
 };
 
@@ -175,12 +177,11 @@ export async function playRehearsalGame(rig: GameRig, options: GameOptions): Pro
     sae: createEasyPlayer(options.ruleset, "sae", options.aiSeeds.sae),
   };
   const transports = {} as Record<Side, MatchTransport>;
+  const recorded = {} as Record<Side, FetchLike>;
   const stops: (() => void)[] = [];
   for (const side of SIDES) {
-    transports[side] = rig.transport(
-      side,
-      recording(rig.fetch, side, responses, () => seq),
-    );
+    recorded[side] = recording(rig.fetch, side, responses, () => seq);
+    transports[side] = rig.transport(side, recorded[side]);
     stops.push(
       transports[side].subscribe((frame) => {
         latest[side] = frame;
@@ -202,6 +203,8 @@ export async function playRehearsalGame(rig: GameRig, options: GameOptions): Pro
         }
         result.framesChecked++;
         result.desyncs.push(...checkFrame(frame, snap, side, seq));
+        // The online screen reads the match row's clock after each new frame; that reply is checked like the rest.
+        await rig.readClock(side, recorded[side]);
       }
       const status = snap.secret.state.public.status;
       if (status.kind === "over") {

@@ -4,6 +4,7 @@
 import type { Side } from "@terminal-dusk/engine";
 import { firstDeckConfig, firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import { describe, expect, it } from "vitest";
+import { readClock } from "../online/matchClock.ts";
 import type { FetchLike } from "./remoteHttp.ts";
 import { createRemoteMatch } from "./remoteMatch.ts";
 import { ANON_KEY, createFakeSupabase, URL_BASE } from "./test/fakeSupabase.ts";
@@ -38,6 +39,8 @@ function fakeRig(tamper?: (snap: ServerSnapshot) => ServerSnapshot): { fake: Fak
         setTimer: (run, ms) => setTimeout(run, ms),
         clearTimer: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
       }),
+    readClock: (side, fetch) =>
+      readClock({ url: URL_BASE, anonKey: ANON_KEY, matchId: MATCH_ID, fetch }, `token-${PLAYERS[side]}`),
     server: () => {
       const { secret, frames } = fake.current();
       const snap = { secret, frames: { lio: frames.lio, sae: frames.sae } };
@@ -49,11 +52,12 @@ function fakeRig(tamper?: (snap: ServerSnapshot) => ServerSnapshot): { fake: Fak
 
 type Row = Record<string, unknown>;
 
-/** A fetch that changes every match_view row SAE is sent with `change`. */
-function changeSaeFrames(fake: FakeSupabase, change: (row: Row) => Row): FetchLike {
+/** A fetch that changes every row of `table` that SAE is sent with `change`. */
+function changeSaeRows(fake: FakeSupabase, change: (row: Row) => Row, table = "match_view"): FetchLike {
   return async (url, init) => {
     const reply = await fake.fetch(url, init);
-    if (!url.includes("/rest/v1/match_view") || init.headers.Authorization !== "Bearer token-bob") return reply;
+    if (new URL(url).pathname !== `/rest/v1/${table}` || init.headers.Authorization !== "Bearer token-bob")
+      return reply;
     const changed = ((await reply.json()) as Row[]).map(change);
     return { ok: reply.ok, status: reply.status, json: () => Promise.resolve(changed) };
   };
@@ -111,7 +115,7 @@ describe("the phase 4 rehearsal harness on the fake Supabase", () => {
   it("a response carrying the rival's hand is reported as a leak, without naming the card", async () => {
     const { fake, rig } = fakeRig();
     const lioCard = (): unknown => fake.current().secret.state.private.lio.hand[0] ?? null;
-    const leaky: GameRig = { ...rig, fetch: changeSaeFrames(fake, (row) => ({ ...row, extra: lioCard() })) };
+    const leaky: GameRig = { ...rig, fetch: changeSaeRows(fake, (row) => ({ ...row, extra: lioCard() })) };
     const result = await playRehearsalGame(leaky, { ...OPTIONS, maxSteps: 1 });
     expect(result.leaks.length).toBeGreaterThan(0);
     expect(result.leaks[0]).toMatch(/^seq \d+, sae, \/rest\/v1\/match_view: a hidden card$/);
@@ -119,11 +123,32 @@ describe("the phase 4 rehearsal harness on the fake Supabase", () => {
     expect(result.leaks.join("\n")).not.toContain(card);
   }, 60_000);
 
+  it("the clock read on the match row, made outside the transport, is recorded: every step's read is checked for each seat", async () => {
+    const { fake, rig } = fakeRig();
+    const result = await playRehearsalGame(rig, OPTIONS);
+    const clockReads = fake.requests.filter(
+      (r) => r.path === "/rest/v1/match" && r.params.some(([, v]) => v === "clock"),
+    );
+    expect(clockReads).toHaveLength(2 * (result.steps + 1));
+    // Frames' polls and the clock reads are all counted: the reads add two responses per step to the checked ones.
+    expect(result.responsesChecked).toBeGreaterThanOrEqual(clockReads.length + result.steps);
+  }, 60_000);
+
+  it("a clock reply carrying the rival's hand is reported as a leak, without naming the card", async () => {
+    const { fake, rig } = fakeRig();
+    const lioCard = (): unknown => fake.current().secret.state.private.lio.hand[0] ?? null;
+    const leaky: GameRig = { ...rig, fetch: changeSaeRows(fake, (row) => ({ ...row, hint: lioCard() }), "match") };
+    const result = await playRehearsalGame(leaky, { ...OPTIONS, maxSteps: 1 });
+    expect(result.leaks.length).toBeGreaterThan(0);
+    expect(result.leaks[0]).toMatch(/^seq \d+, sae, \/rest\/v1\/match: a hidden card$/);
+    expect(result.leaks.join("\n")).not.toContain(JSON.stringify(fake.current().secret.state.private.lio.hand[0]));
+  }, 60_000);
+
   it("a response carrying the rival's frame is reported as a leak", async () => {
     const { fake, rig } = fakeRig();
     const leaky: GameRig = {
       ...rig,
-      fetch: changeSaeFrames(fake, (row) => ({ ...row, frame: fake.current().frames.lio })),
+      fetch: changeSaeRows(fake, (row) => ({ ...row, frame: fake.current().frames.lio })),
     };
     const result = await playRehearsalGame(leaky, { ...OPTIONS, maxSteps: 1 });
     expect(result.leaks).toContain("seq 0, sae, /rest/v1/match_view: the rival's frame");
