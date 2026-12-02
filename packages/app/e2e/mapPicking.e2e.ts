@@ -264,3 +264,19 @@ test("the List offers the same countries as buttons, by name, and still answers"
   await picks.first().click();
   expect(await answeredOrRefused(page, question)).toBe(true);
 });
+
+test("in the List, with the card in play folded to its tab, the last country scrolls clear of the tab (#824)", async ({
+  page,
+}) => {
+  const map = await startSixRegionGame(page);
+  await playUntil(page, PLACING, (names) => names.find((n) => n === "Place influence"));
+  await map.getByRole("button", { name: "List", exact: true }).click();
+  const tab = playedTab(page).locator(".played-tab-name");
+  await expect(tab).toBeVisible();
+  const last = page.locator(".game-map .map-region").last().locator("li").last();
+  await page.locator(".game-map").evaluate((el) => el.scrollTo(0, el.scrollHeight));
+  await expect(last).toBeInViewport();
+  const lastBox = (await last.boundingBox())!;
+  const tabBox = (await tab.boundingBox())!;
+  expect(lastBox.y + lastBox.height).toBeLessThanOrEqual(tabBox.y + 0.5);
+});
