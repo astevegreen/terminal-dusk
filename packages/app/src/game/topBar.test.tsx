@@ -12,7 +12,7 @@ import { GamePanels } from "./panels.tsx";
 import { ThinBanner } from "./thinBanner.tsx";
 
 const tickerOf = (html: string): string => /<button[^>]*class="game-ticker"[^>]*>.*?<\/button>/.exec(html)?.[0] ?? "";
-const drawerOf = (html: string): string => /<div[^>]*class="game-drawer"[^>]*>/.exec(html)?.[0] ?? "";
+const drawerOf = (html: string): string => /<dialog[^>]*class="game-drawer"[^>]*>/.exec(html)?.[0] ?? "";
 const screen = (log: string[], items?: ReactNode, details: ReactNode = null) => (
   <GamePanels waitingId={null}>
     <GameMenu>{items}</GameMenu>
@@ -54,7 +54,7 @@ describe("the log drawer", () => {
   const out = page(["first", "second"]);
   it("starts closed: hidden, after the thin banner, named Game log", () => {
     const drawer = drawerOf(out);
-    expect(drawer).toContain('role="dialog"');
+    expect(drawer).toMatch(/^<dialog /);
     expect(drawer).toContain('aria-label="Game log"');
     expect(drawer).toMatch(/\shidden=""/);
     expect(out.indexOf("game-ticker")).toBeLessThan(out.indexOf("game-drawer"));
@@ -87,7 +87,8 @@ describe("pinning the log (L10, #490)", () => {
 const detailsButtonOf = (html: string): string =>
   /<button[^>]*class="game-details-button"[^>]*>[^<]*<\/button>/.exec(html)?.[0] ?? "";
 const panelOf = (html: string): string =>
-  /<div[^>]*class="game-drawer game-details"[^>]*>[^]*?(?=<button[^>]*class="game-log-button")/.exec(html)?.[0] ?? "";
+  /<dialog[^>]*class="game-drawer game-details"[^>]*>[^]*?(?=<button[^>]*class="game-log-button")/.exec(html)?.[0] ??
+  "";
 
 describe("the Details panel (L10, #490)", () => {
   const out = page(["first"], <p>A note</p>, <p>The rival holds 7 cards</p>);
@@ -101,9 +102,9 @@ describe("the Details panel (L10, #490)", () => {
     expect(button).toContain('type="button"');
     expect(button).toContain('aria-expanded="false"');
     const controls = /aria-controls="([^"]+)"/.exec(button)?.[1];
-    const panel = /<div[^>]*class="game-drawer game-details"[^>]*>/.exec(out)?.[0] ?? "";
+    const panel = /<dialog[^>]*class="game-drawer game-details"[^>]*>/.exec(out)?.[0] ?? "";
     expect(panel).toContain(`id="${controls}"`);
-    expect(panel).toContain('role="dialog"');
+    expect(panel).toMatch(/^<dialog /);
     expect(panel).toContain('aria-label="Game details"');
     expect(panel).toMatch(/\shidden=""/);
     expect(out.indexOf("game-details-button")).toBeLessThan(out.indexOf('class="game-drawer game-details"'));

@@ -79,9 +79,7 @@ export function StatusBar({ frame, era }: Readonly<{ frame: Frame; era: EraId | 
       )}
       <span className="sr-only">{eraLine(pub, era)}</span>
       {/* Only the state text is a polite live region, so its change is announced and the rest is not. */}
-      <span role="status" className="sr-only">
-        {statusText(frame)}
-      </span>
+      <output className="sr-only">{statusText(frame)}</output>
     </Region>
   );
 }

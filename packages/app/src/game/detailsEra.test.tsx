@@ -33,7 +33,7 @@ const eraLines = (frame: Frame, era: EraId | null): { bar: string | undefined; d
     />,
   );
   const status = /data-testid="status-bar"[^]*?<\/section>/.exec(out)?.[0] ?? "";
-  const panel = /<div[^>]*class="game-drawer game-details"[^]*?(?=<section aria-label="Map")/.exec(out)?.[0] ?? "";
+  const panel = /<dialog[^>]*class="game-drawer game-details"[^]*?(?=<section aria-label="Map")/.exec(out)?.[0] ?? "";
   return {
     // The whole sentences the status keeps for a screen reader: viewer, plays, then the era.
     bar: [...status.matchAll(/<span class="sr-only">([^<]*)<\/span>/g)][2]?.[1],

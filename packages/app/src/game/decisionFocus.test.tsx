@@ -126,7 +126,7 @@ describe("tab order", () => {
       at('data-testid="ticker"'),
       at('<ol aria-label="Log entries" tabindex="0">'),
       at('aria-label="Game details"'),
-      at('<div class="game-details-body" role="group" aria-label="Details" tabindex="0">'),
+      at('<section aria-label="Details" data-testid="details-body" class="game-details-body" tabindex="0">'),
       at('data-testid="map-area"'),
       at('data-testid="decision"'),
       at('data-testid="hand"'),

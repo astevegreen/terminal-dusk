@@ -21,6 +21,21 @@
 .game .game-drawer[hidden] {
   display: none;
 }
+/* The drawers are open <dialog>s that are not modal: the browser's defaults (absolute, centred, sized to fit, a
+   border and padding of its own) are undone, so they sit in the grid as the divs they replaced did. */
+.game dialog.game-drawer {
+  position: static;
+  inset: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border-top: 0;
+  border-right: 0;
+  border-bottom: 0;
+  color: inherit;
+}
 /* The Details panel is only as tall as what it holds, so on a large screen it covers no more of the map than it
    must; it scrolls once that is taller than the room. */
 .game .game-drawer.game-details {

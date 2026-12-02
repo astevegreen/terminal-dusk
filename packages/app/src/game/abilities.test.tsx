@@ -66,7 +66,8 @@ describe("the special abilities panel", () => {
           affiliation={cardAffiliation}
         />,
       );
-      const panel = /<div[^>]*class="game-drawer game-details"[^]*?(?=<section aria-label="Map")/.exec(out)?.[0] ?? "";
+      const panel =
+        /<dialog[^>]*class="game-drawer game-details"[^]*?(?=<section aria-label="Map")/.exec(out)?.[0] ?? "";
       expect(panel).toContain('data-testid="abilities"');
       expect(panel).toContain("ready now");
     }

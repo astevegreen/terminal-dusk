@@ -113,7 +113,7 @@ describe("the turn line", () => {
   it("is in the strip's menu in a game, where the strip's own line is the one that announces changes", async () => {
     const out = page((await started()).game.getSnapshot());
     expect(out).toMatch(/class="game-menu-body"[^>]*>.*?>Back<\/button><p>Your move<\/p>/);
-    expect(out.match(/role="status"/g)).toHaveLength(1);
+    expect(out.match(/role="status"|<output[ >]/g)).toHaveLength(1);
   });
 });
 

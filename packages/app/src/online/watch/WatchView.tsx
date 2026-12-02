@@ -101,7 +101,7 @@ export function WatchView({
         <div style={BAR}>
           {backButton}
           <p>Watching</p>
-          <p role="status">{watchText(snapshot)}</p>
+          <output>{watchText(snapshot)}</output>
           {missing}
         </div>
       )}

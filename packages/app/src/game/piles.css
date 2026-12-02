@@ -63,6 +63,15 @@
 .game .game-pile-sheet[hidden] {
   display: none;
 }
+/* An open <dialog> that is not modal: its browser defaults (centred, sized to fit, padding, colours) undone. */
+.game dialog.game-pile-sheet {
+  width: auto;
+  height: auto;
+  max-width: none;
+  margin: 0 0 6px;
+  padding: 0;
+  color: inherit;
+}
 .game .pile-sheet-head {
   display: flex;
   flex: none;

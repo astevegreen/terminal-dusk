@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { usePanels } from "./panels.tsx";
 import type { LogLine } from "../eventPresentation.ts";
 import { Log } from "./gameLog.tsx";
+import { Region } from "./regions.tsx";
 import "./logDrawer.css";
 
 /** A panel's head: its title, Close, and anything after Close (the log's Pin). */
@@ -38,10 +39,10 @@ function DrawersInner({ log, details }: Readonly<DrawersProps>) {
   const { ids, shown, logOpen, large, pinnedLog, setPanel, closeBack, togglePin } = usePanels();
   return (
     <>
-      <div
+      <dialog
         ref={(el) => setPanel("log", el)}
         id={ids.log}
-        role="dialog"
+        open
         aria-label="Game log"
         className="game-drawer"
         data-pinned={pinnedLog}
@@ -62,11 +63,11 @@ function DrawersInner({ log, details }: Readonly<DrawersProps>) {
           </button>
         </PanelHead>
         <Log log={log} />
-      </div>
-      <div
+      </dialog>
+      <dialog
         ref={(el) => setPanel("details", el)}
         id={ids.details}
-        role="dialog"
+        open
         aria-label="Game details"
         className="game-drawer game-details"
         tabIndex={-1}
@@ -74,10 +75,10 @@ function DrawersInner({ log, details }: Readonly<DrawersProps>) {
       >
         <PanelHead title="Details" onClose={() => closeBack("details")} />
         {/* The scrolling part, which the keyboard can reach, as the log's list can. */}
-        <div className="game-details-body" role="group" aria-label="Details" tabIndex={0}>
+        <Region id="details-body" title="Details" className="game-details-body" scrolls>
           {details}
-        </div>
-      </div>
+        </Region>
+      </dialog>
     </>
   );
 }

@@ -153,7 +153,7 @@ describe("the newest log line and the log drawer (L9, #489; #770)", () => {
 
 describe("the Details panel (L10, #490)", () => {
   const out = html(frameFor("lio"), { log: ["first"] });
-  const panel = /<div[^>]*class="game-drawer game-details"[^]*?(?=<section aria-label="Map")/.exec(out)?.[0] ?? "";
+  const panel = /<dialog[^>]*class="game-drawer game-details"[^]*?(?=<section aria-label="Map")/.exec(out)?.[0] ?? "";
   it("is opened from the Details button in the menu, and the strip shows no log line", () => {
     const top = out.slice(out.indexOf('<div class="game-top"'), out.indexOf('data-testid="prompt"'));
     expect(tagAt(top, "button", { class: "game-details-button" })).toBeGreaterThan(-1);
@@ -286,11 +286,11 @@ describe("a game that is over", () => {
 describe("screen-reader support", () => {
   const out = html(frameFor("lio"), { log: ["first", "second"] });
   it("puts only the state text in a polite live region (role=status)", () => {
-    const status = (text: string) => `<span role="status" class="sr-only">${text}</span>`;
+    const status = (text: string) => `<output class="sr-only">${text}</output>`;
     expect(out).toContain(status("Your decision"));
     expect(html({ ...frameFor("lio"), decision: null })).toContain(status("Waiting for the other side"));
     expect(html(over("sae"))).toContain(status("Game over: SAE, turns ran out"));
-    expect(out.match(/role="status"/g)).toHaveLength(1);
+    expect(out.match(/<output/g)).toHaveLength(1);
     expect(out).toContain('<span class="sr-only">You play LIO (Liberal International Order)</span>');
   });
   it("announces the refusal as an alert, keeping its <output> and its Refused: text", () => {
@@ -332,9 +332,7 @@ describe("screen-reader support", () => {
       hasTag(out, "section", { "aria-label": "Map", "data-testid": "map-area", class: "game-map", tabindex: "0" }),
     ).toBe(true);
     expect(hasTag(out, "ol", { "aria-label": "Log entries", tabindex: "0" })).toBe(true);
-    expect(
-      hasTag(out, "div", { class: "game-details-body", role: "group", "aria-label": "Details", tabindex: "0" }),
-    ).toBe(true);
+    expect(hasTag(out, "section", { class: "game-details-body", "aria-label": "Details", tabindex: "0" })).toBe(true);
   });
   it("names the group of answers above the hand by the question in the thin banner, whose id it alone has", () => {
     const yesNo = { id: "d9", side: "lio" as const, kind: "yesNo" as const, options: {} };

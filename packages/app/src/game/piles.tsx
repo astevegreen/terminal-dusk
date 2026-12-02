@@ -108,10 +108,10 @@ export function PileSheet({ pile, onPick }: Readonly<{ pile: Pile; onPick: (card
   const open = shown === pile.id;
   const words = WORDS[pile.id];
   return (
-    <div
+    <dialog
       ref={(el) => setPanel(pile.id, el)}
       id={ids[pile.id]}
-      role="dialog"
+      open
       aria-label={words.name}
       className="game-pile-sheet"
       data-pile={pile.id}
@@ -140,6 +140,6 @@ export function PileSheet({ pile, onPick }: Readonly<{ pile: Pile; onPick: (card
           )}
         </>
       )}
-    </div>
+    </dialog>
   );
 }
