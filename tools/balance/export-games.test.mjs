@@ -24,7 +24,7 @@ const matchRow = (id, extra = {}) => ({
 const changeRow = (id, player) => ({ match_id: id, player, rating_before: 1500, rating_after: 1510, ranked_games: 1 });
 
 /** A fake PostgREST: records every request and answers from `tables` with the key paging it is asked for. */
-function fakeDb(tables, { failWith = null } = {}) {
+function fakeDb(tables, { failWith = null, maxRows = Infinity } = {}) {
   const requests = [];
   const fetch = async (url, init) => {
     requests.push({ url: new URL(url), init });
@@ -39,7 +39,9 @@ function fakeDb(tables, { failWith = null } = {}) {
       const [, id, player] = /^\(match_id\.gt\."(.*)",and\(match_id\.eq\."\1",player\.gt\."(.*)"\)\)$/.exec(or);
       rows = rows.filter((r) => r.match_id > id || (r.match_id === id && r.player > player));
     }
-    return { ok: true, status: 200, json: async () => rows.slice(0, Number(u.searchParams.get("limit"))) };
+    // A server's max_rows caps a reply below the limit asked for, as PostgREST does.
+    const limit = Math.min(Number(u.searchParams.get("limit")), maxRows);
+    return { ok: true, status: 200, json: async () => rows.slice(0, limit) };
   };
   return { fetch, requests };
 }
@@ -47,8 +49,11 @@ function fakeDb(tables, { failWith = null } = {}) {
 test("selects only the report's columns, never a seed, hand, private or secret column", async () => {
   const db = fakeDb({ match: [matchRow("a")], rating_change: [changeRow("a", "p1")] });
   await exportGames(db.fetch, URL_, KEY);
+  // Every request, the closing empty page included, asks for exactly its table's columns.
+  const wanted = { match: MATCH_COLUMNS.join(","), rating_change: CHANGE_COLUMNS.join(",") };
   const selects = db.requests.map((r) => r.url.searchParams.get("select"));
-  assert.deepEqual(selects, [MATCH_COLUMNS.join(","), CHANGE_COLUMNS.join(",")]);
+  for (const r of db.requests) assert.equal(r.url.searchParams.get("select"), wanted[r.url.pathname.split("/").pop()]);
+  assert.deepEqual([...new Set(selects)], [wanted.match, wanted.rating_change]);
   for (const select of selects) assert.doesNotMatch(select, /seed|hand|private|secret|\*/);
   assert.ok(
     db.requests.every((r) => !r.url.pathname.includes("match_secret") && !r.url.pathname.includes("match_view")),
@@ -86,6 +91,15 @@ test("pages past 1000 rows by key and keeps rating rows of exported games only",
   assert.equal(new Set(data.matches.map((m) => m.match_id)).size, 2100);
   assert.equal(data.ratingChanges.length, 4200);
   assert.ok(db.requests.filter((r) => r.url.pathname.endsWith("/match")).length >= 3);
+});
+
+test("a server that caps each reply below 1000 rows still gives every game", async () => {
+  const ids = Array.from({ length: 1200 }, (_, i) => `m${String(i).padStart(5, "0")}`);
+  const changes = ids.map((id) => changeRow(id, "p1"));
+  const db = fakeDb({ match: ids.map((id) => matchRow(id)), rating_change: changes }, { maxRows: 500 });
+  const data = await exportGames(db.fetch, URL_, KEY);
+  assert.equal(data.matches.length, 1200);
+  assert.equal(data.ratingChanges.length, 1200);
 });
 
 test("writes a file the side-balance report reads", async () => {

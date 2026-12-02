@@ -71,8 +71,9 @@ async function getAll(fetch, base, key, table, { select, filters, order, after }
     params.append("limit", String(PAGE));
     if (last !== null) for (const [name, value] of after(last)) params.append(name, value);
     const page = await getPage(fetch, base, key, table, params.toString());
+    // Ends only on an empty page: a server's max_rows can cap a full page below PAGE.
+    if (page.length === 0) return rows;
     rows.push(...page);
-    if (page.length < PAGE) return rows;
     last = page.at(-1);
   }
 }
