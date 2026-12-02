@@ -12,7 +12,7 @@ import { expectNoPageScroll, expectTapTargets, shoot } from "./measure.ts";
 import { fixRandom } from "./start.ts";
 
 type Piece = string | { country: string } | { region: string };
-type Lesson = { chapters: { title: string; steps: { piece?: Piece }[] }[] };
+type Lesson = { chapters: { title: string; steps: { piece?: Piece }[] }[]; asides?: { say: string }[] };
 
 const lesson = JSON.parse(
   readFileSync(new URL("../../content/tutorial/first-game.json", import.meta.url), "utf8"),
@@ -46,21 +46,26 @@ type Measured = {
 async function measureSteps(page: Page): Promise<void> {
   await page.evaluate((pieces) => {
     const seen: Measured[] = [];
-    Object.assign(window, { coachSteps: seen });
+    const withAside: Measured[] = [];
+    Object.assign(window, { coachSteps: seen, coachAsides: withAside });
     const rect = (el: Element): Rect => el.getBoundingClientRect().toJSON() as Rect;
     const measure = (): void => {
       const panel = document.querySelector(".tutorial-coach");
       const text = panel?.querySelector(".coaching-text")?.textContent;
       const chapter = panel?.querySelector(".coaching-chapter")?.textContent;
-      if (!panel || !text || !chapter) return;
-      if (seen.some((step) => step.chapter === chapter && step.text === text)) return;
+      const aside = panel?.querySelector(".coaching-aside")?.textContent;
+      if (!panel) return;
+      // The panel while an aside shows (#832), with or without a step's words: measured once per aside.
+      const target = aside && !withAside.some((s) => s.text === aside) ? withAside : seen;
+      if (target === seen && (!text || !chapter)) return;
+      if (target === seen && seen.some((step) => step.chapter === chapter && step.text === text)) return;
       const about = panel.querySelector(".coaching .sr-only")?.textContent ?? null;
       const named = Object.values(pieces).find((p) => about === `About: ${p.name}.`);
       const piece = named ? document.querySelector(named.selector) : null;
       const ring = document.querySelector<HTMLElement>(".tutorial-ring")!;
-      seen.push({
-        chapter,
-        text,
+      target.push({
+        chapter: chapter ?? "",
+        text: target === withAside ? aside! : text!,
         about,
         panel: rect(panel),
         ring: ring.hidden ? null : rect(ring),
@@ -84,6 +89,8 @@ async function measureSteps(page: Page): Promise<void> {
 
 const stepsOf = (page: Page): Promise<Measured[]> =>
   page.evaluate(() => (window as unknown as { coachSteps: Measured[] }).coachSteps);
+const asidesOf = (page: Page): Promise<Measured[]> =>
+  page.evaluate(() => (window as unknown as { coachAsides: Measured[] }).coachAsides);
 
 /** Whether two boxes share any area; touching edges do not count. */
 const overlaps = (a: Rect, b: Rect): boolean =>
@@ -188,6 +195,16 @@ test("every step's panel is on screen beside its piece, never over it, with a ri
     const where = `${step.chapter}: ${step.text.slice(0, 40)}`;
     expectPanel(step, page.viewportSize()!, where);
     expectRing(step, page.viewportSize()!, where);
+  }
+
+  // A lesson aside, when the game fires one, shows in the panel as a lesson line, and the panel still fits (#832). Which
+  // asides fire depends on the game played, so none is required here; the unit tests prove they reach the panel.
+  const lines = new Set((lesson.asides ?? []).map((a) => a.say));
+  for (const step of await asidesOf(page)) {
+    const where = `aside: ${step.text.slice(0, 40)}`;
+    expect(lines.has(step.text), `${where}: words from the lesson`).toBe(true);
+    expectPanel(step, page.viewportSize()!, where);
+    if (step.piece) expect(overlaps(step.panel, step.piece), `${where}: over its piece`).toBe(false);
   }
 });
 

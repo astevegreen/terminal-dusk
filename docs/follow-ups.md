@@ -49,9 +49,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - Events that arrive in one frame start their sounds at the same instant
   (`packages/app/src/audio/useEventSounds.tsx` `playEventSounds`): once sound files exist, listen to a busy move and
   stagger or merge them. [27 Nov 2026, #645]
-- The lesson's asides never show: the runner gives each one (`packages/host/src/tutorial/runner.ts`, `aside`), but
-  `TutorialCoaching` (`packages/app/src/tutorial/tutorialMatch.ts`) drops it, so `first-game.json`'s asides reach no
-  player. Show the aside in the coach panel. [30 Nov 2026, architect on #781]
 - A country or region the tutorial coach explains gets no ring while the map is zoomed or dragged away from it
   (`packages/app/src/tutorial/coachLayout.ts` `targetBox`): once the map offers a way to bring a place into view
   (`packages/app/src/game/map/mapControl.ts`), use it as the step shows. [30 Nov 2026, #781]

@@ -140,3 +140,10 @@
   text-transform: uppercase;
   font-size: 0.75em;
 }
+/* A lesson aside (#832): a line of its own under the step words, set off by a rule and a smaller size. */
+.tutorial-coach .coaching-aside {
+  margin-top: 6px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--coach-edge);
+  font-size: 0.875em;
+}

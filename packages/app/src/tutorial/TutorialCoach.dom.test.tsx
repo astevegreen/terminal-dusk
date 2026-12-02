@@ -233,4 +233,16 @@ describe("Skip and Next (#781; owner's decision)", () => {
     await show(NO_COACHING);
     expect(host.querySelector(".tutorial-coach")).toBeNull();
   });
+
+  it("shows the aside in the panel's status region, between steps too, and hides it when the runner clears it (#832)", async () => {
+    await show(step(null, { aside: "An aside." }));
+    const aside = (): Element | null => host.querySelector(".tutorial-coach [role=status] .coaching-aside");
+    expect(aside()?.textContent).toBe("An aside.");
+    await show(step(null, { text: null, aside: "An aside." }));
+    expect(aside()?.textContent).toBe("An aside.");
+    await show(step(null, { text: null, chapter: null, aside: "An aside." }));
+    expect(aside()?.textContent).toBe("An aside.");
+    await show(step(null, { aside: null }));
+    expect(aside()).toBeNull();
+  });
 });

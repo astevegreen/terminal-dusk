@@ -6,11 +6,13 @@ export type CoachingPanelProps = Readonly<{
   style: "coach" | "hint" | null;
   /** The name of the piece of the screen the words explain, said to a screen reader, which cannot see the ring. */
   about?: string | null;
+  /** A lesson aside (#832): its own line after the step's words, in the same status region. */
+  aside?: string | null;
 }>;
 
-/** Nothing when there is neither a chapter nor words; else a status region the screen reader announces. */
-export function CoachingPanel({ text, chapter, style, about = null }: CoachingPanelProps) {
-  if (text === null && chapter === null) return null;
+/** Nothing when there is no chapter, words or aside; else a status region the screen reader announces. */
+export function CoachingPanel({ text, chapter, style, about = null, aside = null }: CoachingPanelProps) {
+  if (text === null && chapter === null && aside === null) return null;
   return (
     <section
       role="status"
@@ -20,6 +22,7 @@ export function CoachingPanel({ text, chapter, style, about = null }: CoachingPa
       {chapter !== null && <h2 className="coaching-chapter">{chapter}</h2>}
       {about !== null && <p className="sr-only">{`About: ${about}.`}</p>}
       {text !== null && <p className="coaching-text">{text}</p>}
+      {aside !== null && <p className="coaching-aside">{aside}</p>}
     </section>
   );
 }

@@ -48,7 +48,7 @@ export function TutorialCoach({ lesson, coaching, map, onSkip }: Readonly<Tutori
     (folded ? tab : next).current?.focus();
   }, [folded]);
 
-  if (!coaching.over && coaching.text === null && coaching.chapter === null) return null;
+  if (!coaching.over && coaching.text === null && coaching.chapter === null && coaching.aside === null) return null;
   const about = coaching.piece === null ? null : pieceName(coaching.piece, map);
   return (
     <>
@@ -60,7 +60,13 @@ export function TutorialCoach({ lesson, coaching, map, onSkip }: Readonly<Tutori
           {coaching.over && coaching.text === null ? (
             <CoachingPanel text={COACHING_OVER} chapter={null} style="hint" />
           ) : (
-            <CoachingPanel text={coaching.text} chapter={coaching.chapter} style={coaching.style} about={about} />
+            <CoachingPanel
+              text={coaching.text}
+              chapter={coaching.chapter}
+              style={coaching.style}
+              about={about}
+              aside={coaching.aside}
+            />
           )}
         </div>
         <div className="tutorial-coach-actions" hidden={folded}>
