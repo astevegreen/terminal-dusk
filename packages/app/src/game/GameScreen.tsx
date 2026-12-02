@@ -8,7 +8,7 @@
 // see it (#493). It renders from its props alone (HandStrip holds the lifted card, GamePanels what is open), so it
 // stays hook-free. The new events of the frame it draws are heard from here (#645), so every screen that shows a game
 // sounds them, and has the Mute button at the hand strip's right end (#646).
-import type { AnswerValue, CardId, Decision, EraId } from "@terminal-dusk/engine";
+import type { AnswerValue, CardId, Decision, EraId, Side } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import type { ReactNode } from "react";
 import { MuteButton } from "../audio/soundControls.tsx";
@@ -26,7 +26,7 @@ import "./decisionBanner.css";
 import { firstDeckArt } from "./cardArt.ts";
 import { CardFace, CloseCard } from "./cardFace.tsx";
 import type { CardArt } from "./cardFace.tsx";
-import { StripCounts, chipsOf, pilesOf } from "./handCards.tsx";
+import { StripCounts, chipsOf, handsPileOf, pilesOf } from "./handCards.tsx";
 import { Abilities } from "./abilities.tsx";
 import { AskingCard } from "./askingCard.tsx";
 import { Drawers } from "./drawers.tsx";
@@ -38,7 +38,7 @@ import { GameMenu } from "./menu.tsx";
 import { GamePanels } from "./panels.tsx";
 import { MapChoices, PlayedCard, PlayedCardState } from "./playedCard.tsx";
 import type { Intervene } from "./playedCard.tsx";
-import { Contingency, Era, MapArea, Opponent, Region, Table, ThisGame } from "./regions.tsx";
+import { Contingency, MapArea, MapKey, Records, Region, ThisGame } from "./regions.tsx";
 import type { Label } from "./regions.tsx";
 import { ScoringHold, ScoringPanels } from "./ScoringWalk.tsx";
 import { StatusStrip } from "./statusStrip.tsx";
@@ -80,13 +80,16 @@ export type GameScreenProps = {
   menu?: ReactNode;
   /** The page's own warning, such as the AI's refused answer, shown in the thin banner. */
   alert?: ReactNode;
-  /** The page's own controls at the bottom edge, before the hand strip: a replay's step controls. */
+  /** The page's own controls at the bottom edge, before the hand strip, in the hand's place: a replay's step
+   *  controls (#780). */
   foot?: ReactNode;
-  /** A short line in the Details panel's head, beside its title, such as the AI's difficulty (#508). In the head, so
-   *  the panel is no taller and still fits a 390 px screen unscrolled. */
+  /** A short line in the Details panel's This game section, such as the AI's difficulty (#508). */
   detailsNote?: string;
-  /** The page's own part of the Details panel, before the rest, such as the replay's two hands (#493). */
+  /** The page's own lines at the end of the Details panel's This game section, such as a replay's seed check. */
   extraDetails?: ReactNode;
+  /** Both sides' hands (a replay, #780): the strip gets a Hands button, before Discard, which opens both in a sheet,
+   *  and shows their counts there instead of beside the strip. Left out, no such button. */
+  hands?: Readonly<Record<Side, readonly CardId[]>>;
   /** Which new frames sound their events: left out, a live game's; the replay viewer's only its next step. */
   soundPace?: Pace;
   /** An online game's deadline rings around the emblems of the sides to move (#771); left out, none. */
@@ -209,6 +212,7 @@ function GameScreenView({
   foot,
   detailsNote,
   extraDetails,
+  hands,
   soundPace,
   deadlines,
   turnCues = true,
@@ -240,20 +244,19 @@ function GameScreenView({
             result={pub.status.kind === "over" ? gameOverText(pub.status) : null}
             waiting={turnCues ? waitingText(frame.viewer, pub) : null}
           />
-          {/* The Details panel holds one line of what a phone's strip cannot show, the rival's hand size, the cards in
-            play, the discard pile, the Contingency decks and the sides' special abilities, with the era in its head. */}
+          {/* The Details panel (#780): This game (the era, the opponent, the difficulty, the deck, the cards in play and
+            what the page adds), the lasting records, the Contingency decks, the abilities and the map's key. */}
           <Drawers
             log={log}
-            detailsEra={<Era pub={pub} era={era} />}
-            detailsNote={detailsNote}
             details={
               <>
-                {extraDetails}
-                <ThisGame frame={frame} />
-                <Opponent frame={frame} />
-                <Table pub={pub} label={label} />
+                <ThisGame frame={frame} era={era} label={label} note={detailsNote}>
+                  {extraDetails}
+                </ThisGame>
+                <Records pub={pub} />
                 <Contingency pub={pub} />
                 <Abilities pub={pub} />
+                <MapKey />
               </>
             }
           />
@@ -276,14 +279,17 @@ function GameScreenView({
             {foot}
             <HandStrip
               chips={chips}
-              piles={pilesOf(pub, label, points, affiliation)}
+              piles={[
+                ...(hands === undefined ? [] : [handsPileOf(hands, label, points, affiliation)]),
+                ...pilesOf(pub, label, points, affiliation),
+              ]}
               chipOf={(card) => chipsOf([card], label, points, affiliation)[0]!}
               renderPileCard={(chip) => (
                 <CardFace chip={chip} rules={rules} art={art}>
                   <CloseCard />
                 </CardFace>
               )}
-              counts={<StripCounts frame={frame} />}
+              counts={hands === undefined ? <StripCounts frame={frame} /> : null}
               end={
                 <>
                   <LogButton />

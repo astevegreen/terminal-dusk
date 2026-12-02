@@ -29,7 +29,7 @@ export type Panels = {
   large: boolean;
   pinnedLog: boolean;
   setOpener: (id: OpenerId, element: HTMLButtonElement | null) => void;
-  setPanel: (panel: PanelId, element: HTMLDivElement | null) => void;
+  setPanel: (panel: PanelId, element: HTMLElement | null) => void;
   /** Opens the menu, closing whatever else is open; closes it on a second tap. */
   toggleMenu: () => void;
   openDetails: () => void;
@@ -52,7 +52,7 @@ export function usePanels(): Panels {
 
 type Elements = {
   openers: Partial<Record<OpenerId, HTMLButtonElement | null>>;
-  panels: Partial<Record<PanelId, HTMLDivElement | null>>;
+  panels: Partial<Record<PanelId, HTMLElement | null>>;
 };
 
 /** What gets the keyboard back when `panel` closes: what opened it, or the Log button once the banner's line is gone. */
@@ -140,6 +140,7 @@ function GamePanelsInner({ waitingId, children }: Readonly<{ waitingId: Decision
         details: `${id}-details`,
         discard: `${id}-discard`,
         removed: `${id}-removed`,
+        hands: `${id}-hands`,
       },
       shown,
       logOpen,

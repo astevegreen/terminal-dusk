@@ -19,6 +19,12 @@ const WORDS = {
     empty: "The Discard pile is empty.",
     icon: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13",
   },
+  hands: {
+    button: "Hands",
+    name: "Both hands",
+    empty: "Both hands are empty.",
+    icon: "M5 18V9l2-1v-3l3 1 3-1v3l2 1v9zM8 12h6",
+  },
   removed: {
     button: "Removed",
     name: "Removed from the game",
@@ -59,8 +65,40 @@ export function PileButton({
         <path d={words.icon} stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
       </svg>
       <span className="strip-pile-word">{words.button}</span>
-      <span className="strip-pile-count">{pile.chips.length}</span>
+      <span className="strip-pile-count">{pile.count ?? pile.chips.length}</span>
     </button>
+  );
+}
+
+/** One list of a sheet's cards, under its title when the sheet has several (both hands, #780). */
+function CardList({
+  title,
+  chips,
+  onPick,
+}: Readonly<{ title: string | null; chips: readonly StripChip[]; onPick: (card: CardId) => void }>) {
+  return (
+    <section aria-label={title ?? undefined} className="pile-sheet-part">
+      {title !== null && <h2 className="pile-sheet-part-title">{title}</h2>}
+      <ul className="pile-sheet-cards">
+        {chips.map((chip: StripChip) => (
+          <li key={chip.card}>
+            <button
+              type="button"
+              className="pile-card"
+              data-side={chip.side}
+              aria-label={chipName(chip)}
+              onClick={() => {
+                // Closes the sheet, which first hands the keyboard to its button, then the card opens.
+                announceOpen(document, "card");
+                onPick(chip.card);
+              }}
+            >
+              <ChipFace chip={chip} />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -70,10 +108,10 @@ export function PileSheet({ pile, onPick }: Readonly<{ pile: Pile; onPick: (card
   const open = shown === pile.id;
   const words = WORDS[pile.id];
   return (
-    <div
+    <dialog
       ref={(el) => setPanel(pile.id, el)}
       id={ids[pile.id]}
-      role="dialog"
+      open
       aria-label={words.name}
       className="game-pile-sheet"
       data-pile={pile.id}
@@ -84,7 +122,9 @@ export function PileSheet({ pile, onPick }: Readonly<{ pile: Pile; onPick: (card
         <>
           <div className="pile-sheet-head">
             <span className="pile-sheet-title">{`${words.name} (${pile.chips.length})`}</span>
-            {pile.chips.length > 1 && <span className="pile-sheet-order">Newest first</span>}
+            {pile.chips.length > 1 && pile.parts === undefined && (
+              <span className="pile-sheet-order">Newest first</span>
+            )}
             <button type="button" onClick={() => closeBack(pile.id)}>
               Close
             </button>
@@ -92,28 +132,14 @@ export function PileSheet({ pile, onPick }: Readonly<{ pile: Pile; onPick: (card
           {pile.chips.length === 0 ? (
             <p className="pile-sheet-empty">{words.empty}</p>
           ) : (
-            <ul className="pile-sheet-cards">
-              {pile.chips.map((chip: StripChip) => (
-                <li key={chip.card}>
-                  <button
-                    type="button"
-                    className="pile-card"
-                    data-side={chip.side}
-                    aria-label={chipName(chip)}
-                    onClick={() => {
-                      // Closes the sheet, which first hands the keyboard to its button, then the card opens.
-                      announceOpen(document, "card");
-                      onPick(chip.card);
-                    }}
-                  >
-                    <ChipFace chip={chip} />
-                  </button>
-                </li>
+            <div className="pile-sheet-body">
+              {(pile.parts ?? [{ title: null, chips: pile.chips }]).map(({ title, chips }) => (
+                <CardList key={title ?? "all"} title={title} chips={chips} onPick={onPick} />
               ))}
-            </ul>
+            </div>
           )}
         </>
       )}
-    </div>
+    </dialog>
   );
 }

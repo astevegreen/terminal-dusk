@@ -98,51 +98,26 @@ describe("the AI's difficulty in the replay (#508)", () => {
   });
 });
 
-describe("card rules text in the replay (#417)", () => {
-  const withRules = (rules?: (card: string) => string | undefined): string =>
-    renderToString(
-      <ReplayView
-        recording={recording}
-        label={cardName}
-        question={cardQuestion}
-        affiliation={cardAffiliation}
-        {...(rules ? { rules } : {})}
-        onClose={() => {}}
-        index={0}
-        onGo={() => {}}
-      />,
-    );
-  it("shows each card's rules text under its name in both hands", () => {
-    const out = withRules((card) => `RULES-OF-${card}`);
-    for (const side of ["lio", "sae"] as const)
-      for (const card of recording.frames[0]!.view.sides[side].hand) expect(out).toContain(`RULES-OF-${card}`);
-    expect(out).toContain('class="hand-card-rules"');
-  });
-  it("shows names only when no rules text is given", () => {
-    expect(withRules()).not.toContain("RULES-OF-");
-  });
-});
-
 describe("the replay viewer on a finished fixture game", () => {
-  it("starts at Step 1 with First and Back disabled and Next and Last enabled", () => {
+  it("starts at Move 1 with First and Back disabled and Play, Forward and Last enabled", () => {
     const out = html(0);
-    expect(out).toContain(`Step 1 of ${recording.frames.length}`);
+    expect(out).toContain(`Move 1 of ${recording.frames.length}`);
     expect(disabled(out, "First")).toBe(true);
     expect(disabled(out, "Back")).toBe(true);
-    expect(disabled(out, "Next")).toBe(false);
+    expect(disabled(out, "Forward")).toBe(false);
     expect(disabled(out, "Last")).toBe(false);
   });
 
-  it("has First, Back, Next, Last and Close buttons of at least 44 px", () => {
+  it("has First, Back, Play, Forward, Last and Close buttons of at least 44 px", () => {
     const out = html(1);
-    for (const name of ["First", "Back", "Next", "Last", "Close"]) {
+    for (const name of ["First", "Back", "Play", "Forward", "Last", "Close"]) {
       expect(out).toMatch(new RegExp(`min-height:44px;min-width:44px"[^>]*>${name}</button>`));
     }
   });
 
-  it("Next, Back, First, Last and Close ask for the right step", () => {
+  it("Forward, Back, First, Last and Close ask for the right step", () => {
     const last = recording.frames.length - 1;
-    expect(press(0, "Next")).toBe(1);
+    expect(press(0, "Forward")).toBe(1);
     expect(press(2, "Back")).toBe(1);
     expect(press(2, "First")).toBe(0);
     expect(press(1, "Last")).toBe(last);
@@ -166,7 +141,7 @@ describe("the replay viewer on a finished fixture game", () => {
       expect(out).toContain(`Turn ${pub.turn} of ${pub.turns}`);
       expect(out).toContain(`Plays this turn: ${pub.playsMade} of ${2 * pub.playsPerTurn}`);
       expect(pub.playsMade).toBeLessThanOrEqual(2 * pub.playsPerTurn);
-      expect(out).toContain(`Step ${i + 1} of ${recording.frames.length}`);
+      expect(out).toContain(`Move ${i + 1} of ${recording.frames.length}`);
     }
     // The step that used to read "Plays made: 2 of 1" (#410): more plays than one side's allowance.
     expect(recording.frames.some((f) => f.view.public.playsMade > f.view.public.playsPerTurn)).toBe(true);
@@ -204,15 +179,32 @@ describe("the replay viewer on a finished fixture game", () => {
     expect(logEntry(discard, namesOf(last)).parts.filter((p) => typeof p !== "string")).toHaveLength(2);
   });
 
-  it("shows both hands by name at every step", () => {
+  it("counts both hands on the Hands button at every step, where the deck count is not", () => {
     for (let i = 0; i < recording.frames.length; i++) {
+      const { lio, sae } = recording.frames[i]!.view.sides;
       const out = html(i);
-      expect(out).toContain("LIO hand");
-      expect(out).toContain("SAE hand");
-      for (const side of ["lio", "sae"] as const) {
-        for (const card of recording.frames[i]!.view.sides[side].hand) expect(out).toContain(cardName(card));
-      }
+      expect(out).toContain(`aria-label="Both hands, ${lio.hand.length + sae.hand.length} cards"`);
+      expect(out).toContain(`<span class="strip-pile-count">${lio.hand.length} · ${sae.hand.length}</span>`);
+      expect(out).not.toContain("strip-counts");
+      expect(out).toContain(`Deck: ${recording.frames[i]!.view.counts.deck} cards`);
     }
+  });
+  it("puts the Hands button before Discard and Removed, after the step controls", () => {
+    const out = html(1);
+    const places = [
+      "Replay controls",
+      'data-pile="hands"',
+      'data-pile="discard"',
+      'data-pile="removed"',
+      'class="game-log-button"',
+    ];
+    const at = places.map((p) => out.indexOf(p));
+    expect(at.every((n) => n >= 0)).toBe(true);
+    expect(at).toEqual(at.toSorted((a, b) => a - b));
+  });
+  it("puts Close in the menu", () => {
+    const menu = /<div[^>]*class="game-menu-body"[^>]*>[^]*?<\/div>/.exec(html(1))?.[0] ?? "";
+    expect(menu).toContain(">Close</button>");
   });
 
   it("follows the era events: not shown yet before the first, then the latest one", () => {
@@ -260,9 +252,12 @@ describe("the replay viewer on a finished fixture game", () => {
     const out = html(last);
     // The fixture game runs to its last turn, and nobody scores yet, so it ends with no winner.
     expect(out).toContain("Game over: no winner, the last turn ended");
-    expect(out).toContain(`Seed checked: ${recording.seedHash}`);
+    // The seed check is in Details; the result is the thin banner's (ReplayScreen.dom.test.tsx).
+    expect(/data-testid="this-game"[^]*?data-testid="records"/.exec(out)?.[0]).toContain(
+      `Seed checked: ${recording.seedHash}`,
+    );
     expect(out).not.toContain("Game active");
-    expect(disabled(out, "Next")).toBe(true);
+    expect(disabled(out, "Forward")).toBe(true);
     expect(disabled(out, "Last")).toBe(true);
     expect(disabled(out, "Back")).toBe(false);
   });

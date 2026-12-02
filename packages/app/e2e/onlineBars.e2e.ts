@@ -56,7 +56,14 @@ for (const [view, state] of Object.entries(STATE)) {
       expect(bar.height, `${size.width}`).toBeLessThanOrEqual(isLarge(size) ? 52 : 44);
       expect(await outsideTheBar(page), `${size.width}`).toEqual([]);
       await expect(page.getByTestId("status-bar").getByRole("status")).toHaveText(state);
-      await expect(page.getByRole("button", { name: "Back", exact: true })).toHaveCount(0);
+      // The page's Back (leave the game) is in the menu, not the strip. A watched game's step control, also named
+      // Back (#780), is in the strip's Replay controls and is the only Back there.
+      const strip = page.getByRole("button", { name: "Back", exact: true });
+      await expect(strip).toHaveCount(view === "watch" ? 1 : 0);
+      if (view === "watch")
+        await expect(
+          page.getByRole("navigation", { name: "Replay controls" }).getByRole("button", { name: "Back", exact: true }),
+        ).toHaveCount(1);
       if (view === "online-mine") await expect(questionOf(page)).toBeInViewport({ ratio: 1 });
       else {
         const line = page.getByTestId("prompt").getByTestId("ticker");

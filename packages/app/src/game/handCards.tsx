@@ -12,7 +12,14 @@ import type { CardPoints, Label } from "../displayText.ts";
 import type { PileId } from "./drawerControl.ts";
 
 /** A pile the strip opens: the Discard or the Removed pile, with its cards newest first. */
-export type Pile = { id: PileId; chips: readonly StripChip[] };
+export type Pile = {
+  id: PileId;
+  chips: readonly StripChip[];
+  /** Given (both hands in a replay, #780): the sheet lists `chips` under these titles, in this order. */
+  parts?: readonly { title: string; chips: readonly StripChip[] }[];
+  /** Given: the button's count in place of the number of chips ("4 · 5"). */
+  count?: string;
+};
 
 /** One card in the strip: what its chip shows. A card whose side is unknown shows as neutral. */
 export type StripChip = { card: CardId; name: string; points: number | undefined; side: Side | "neutral" };
@@ -42,6 +49,25 @@ export function pilesOf(
     id,
     chips: chipsOf([...pub[id]].reverse(), label, points, affiliation),
   }));
+}
+
+/** Both hands of a replay step as one sheet (#780): LIO's cards, then SAE's, each under its side's name. */
+export function handsPileOf(
+  hands: Readonly<Record<Side, readonly CardId[]>>,
+  label: Label,
+  points: CardPoints | undefined,
+  affiliation: CardAffiliation,
+): Pile {
+  const parts = SIDES.map((side) => ({
+    title: `${SIDE_NAME[side]} hand (${hands[side].length})`,
+    chips: chipsOf(hands[side], label, points, affiliation),
+  }));
+  return {
+    id: "hands",
+    chips: parts.flatMap((part) => part.chips),
+    parts,
+    count: SIDES.map((side) => hands[side].length).join(" · "),
+  };
 }
 
 const sideWord = (side: StripChip["side"]): string => (side === "neutral" ? "neutral" : SIDE_NAME[side]);

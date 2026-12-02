@@ -138,7 +138,7 @@ test("keyboard only: start a game against the AI, play it to Game over, then wat
   await page.keyboard.press("Enter");
   await tabTo(page, "Watch replay");
   await page.keyboard.press("Enter");
-  await expect(page.getByText(/^Step 1 of \d+$/)).toBeVisible();
+  await expect(page.getByText(/^Move 1 of \d+$/)).toBeVisible();
   await tabTo(page, "Menu");
   await page.keyboard.press("Enter");
   await tabTo(page, "Close");

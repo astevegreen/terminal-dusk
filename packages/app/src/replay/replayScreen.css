@@ -1,33 +1,36 @@
 /* The replay viewer is the game screen (#493; src/game/), so its look is the game's and the era's theme (#481)
-   restyles it as it does the game. Only its own parts are here: the step controls at the bottom edge, before the
-   hand strip's counts (#770), and both hands, in the Details panel. */
+   restyles it as it does the game. Only its own part is here (#780): the step controls at the bottom edge before the hand strip,
+   where the hand would be. Both hands are the Hands button's sheet (game/piles.tsx). */
 .game .game-bottom > .replay-controls {
   display: flex;
-  flex: 0 1 auto;
+  flex: none;
   align-items: center;
-  gap: 4px;
+  align-self: stretch;
+  gap: 2px;
   min-width: 0;
   padding: 0 4px;
-  overflow: auto hidden;
   background: var(--strip-bg);
   white-space: nowrap;
 }
 .game .replay-controls > * {
   flex: none;
 }
-.game .replay-hands h2 {
-  margin: 0 0 2px;
-  font-size: 1em;
+.game .replay-controls > button {
+  box-sizing: border-box;
+  align-self: stretch;
+  padding: 0 6px;
+  border: 0;
+  border-right: 1px solid var(--game-edge);
+  background: none;
+  color: var(--game-fg);
+  font: inherit;
+  cursor: pointer;
 }
-.game .replay-hands ol {
-  margin: 0 0 4px;
-  padding-left: 18px;
+.game .replay-controls > button:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
-/* A card with rules text: its name in bold, the rules on their own line under it (as on the lifted card). */
-.game .replay-hands .hand-card-name {
-  font-weight: bold;
-}
-.game .replay-hands .hand-card-rules {
-  display: block;
-  margin-bottom: 4px;
+.game .replay-move {
+  padding: 0 6px;
+  font-size: 0.85em;
 }

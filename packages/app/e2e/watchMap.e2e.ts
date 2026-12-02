@@ -56,3 +56,25 @@ test("watching a finished online game still draws its map", async ({ page }, tes
   await expectTheWatchedMap(page);
   await shoot(page, testInfo, "watch", "finished");
 });
+
+test("watching a live game has the replay's step controls, fitting with no scroll, each at least 44 px (#780)", async ({
+  page,
+}, testInfo) => {
+  await page.goto(PAGE);
+  const bottom = page.locator(".game-bottom");
+  for (const name of ["First", "Back", "Play", "Forward", "Last"])
+    await expect(bottom.getByRole("button", { name, exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(page.locator(".replay-move")).toHaveText(/^Move \d+ of \d+$/);
+  await expect(page.locator(".replay-move")).toBeInViewport({ ratio: 1 });
+  // At the newest move (the only one seen) there is nowhere to go on or back.
+  await expect(bottom.getByRole("button", { name: "Last", exact: true })).toBeDisabled();
+  await expect(bottom.getByRole("button", { name: "Back", exact: true })).toBeDisabled();
+  const scrolls = await bottom.evaluate((el) =>
+    [el, ...el.querySelectorAll("*")].some((child) => child.scrollWidth > child.clientWidth + 1),
+  );
+  expect(scrolls).toBe(false);
+  expect((await box(bottom)).right).toBeLessThanOrEqual(page.viewportSize()!.width);
+  await expectNoPageScroll(page);
+  await expectTapTargets(page);
+  await shoot(page, testInfo, "watch", "live-controls");
+});

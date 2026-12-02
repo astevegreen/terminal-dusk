@@ -30,32 +30,38 @@ test("replay: finish a game, watch it back step by step, and close it", async ({
   await finishGame(page);
   await page.getByRole("button", { name: "Watch replay" }).click();
 
-  const step = page.getByText(/^Step \d+ of \d+$/);
-  await expect(step).toHaveText(/^Step 1 of \d+$/);
+  const step = page.locator(".replay-move");
+  await expect(step).toHaveText(/^Move 1 of \d+$/);
   await expect(page.getByRole("button", { name: "Back", exact: true })).toBeDisabled();
-  // Both hands are in the Details panel (#493).
+  // Both hands are in the Hands button's sheet (#780).
+  await page.getByRole("button", { name: /^Both hands, \d+ cards$/ }).click();
+  const hands = page.getByRole("dialog", { name: "Both hands" });
+  await expect(hands.getByText(/^LIO hand \(\d+\)$/)).toBeVisible();
+  await expect(hands.getByText(/^SAE hand \(\d+\)$/)).toBeVisible();
+  await hands.getByRole("button", { name: "Close", exact: true }).click();
   await openDetails(page);
-  await expect(page.getByText("LIO hand")).toBeVisible();
-  await expect(page.getByText("SAE hand")).toBeVisible();
   await page.getByRole("dialog", { name: "Game details" }).getByRole("button", { name: "Close", exact: true }).click();
   await expect(page.getByTestId("status-bar").getByText("Game active")).toBeVisible();
 
-  await page.getByRole("button", { name: "Next", exact: true }).click();
-  await expect(step).toHaveText(/^Step 2 of \d+$/);
+  await page.getByRole("button", { name: "Forward", exact: true }).click();
+  await expect(step).toHaveText(/^Move 2 of \d+$/);
   await page.getByRole("button", { name: "Back", exact: true }).click();
-  await expect(step).toHaveText(/^Step 1 of \d+$/);
+  await expect(step).toHaveText(/^Move 1 of \d+$/);
 
   const noSideScroll = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
   expect(noSideScroll).toBe(true);
   await expectTapTargets(page);
 
   await page.getByRole("button", { name: "Last", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Next", exact: true })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Forward", exact: true })).toBeDisabled();
   await expect(page.getByTestId("status-bar").getByText(/^Game over/)).toBeVisible();
-  await openMenu(page);
-  await expect(menuBody(page).getByText(/^Seed checked: /)).toBeVisible();
+  await openDetails(page);
+  await expect(page.getByRole("dialog", { name: "Game details" }).getByText(/^Seed checked: /)).toBeVisible();
   await expect(page.getByText("test-mode")).toHaveCount(0);
+  await page.getByRole("dialog", { name: "Game details" }).getByRole("button", { name: "Close", exact: true }).click();
 
+  await openMenu(page);
+  await expect(menuBody(page).getByRole("button", { name: "Close", exact: true })).toBeVisible();
   await menuClick(page, "Close");
   await expect(page.getByRole("heading", { name: "Test mode" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Watch replay" })).toBeVisible();

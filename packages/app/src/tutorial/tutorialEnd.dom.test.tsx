@@ -132,17 +132,17 @@ describe("after the tutorial's game ends", () => {
       expectEndView();
 
       await press("Watch replay");
-      expect(replayControls()?.textContent).toMatch(/Step 1 of \d+/);
+      expect(replayControls()?.textContent).toMatch(/Move 1 of \d+/);
       // The replayed game screen has its own "Close" buttons, so these are looked for among the replay's controls.
-      for (const name of ["First", "Back", "Next", "Last"])
+      for (const name of ["First", "Back", "Forward", "Last"])
         expect(buttons(name, replayControls()!), `replay control "${name}"`).toHaveLength(1);
       // Close is in the strip's menu (#770).
       expect(buttons("Close", replayMenu())).toHaveLength(1);
       expect(buttons("Watch replay")).toHaveLength(0);
       expect(buttons("New game")).toHaveLength(0);
       expect(screen.textContent).not.toContain(OFFER_TEXT);
-      await press("Next", replayControls()!);
-      expect(replayControls()?.textContent).toMatch(/Step 2 of \d+/);
+      await press("Forward", replayControls()!);
+      expect(replayControls()?.textContent).toMatch(/Move 2 of \d+/);
 
       await press("Close", replayMenu());
       expectEndView();

@@ -44,7 +44,7 @@ function between(out: string, from: [string, Record<string, string>], to: [strin
 const stripOf = (out: string): string =>
   between(out, ["div", { class: "game-top" }], ["section", { "data-testid": "prompt" }]);
 const promptOf = (out: string): string =>
-  between(out, ["section", { "data-testid": "prompt" }], ["div", { class: "game-drawer" }]);
+  between(out, ["section", { "data-testid": "prompt" }], ["dialog", { class: "game-drawer" }]);
 const answersOf = (out: string): string =>
   between(out, ["section", { "data-testid": "decision" }], ["div", { class: "game-bottom" }]);
 const menuOf = (out: string): string =>
@@ -106,7 +106,7 @@ describe("2. nothing the top bar showed is lost", () => {
       "Turn 1 of 2",
       "Plays this turn: 0 of 4",
       "The Thaw (Era 1, 1991–2001)",
-      '<span role="status"',
+      '<output class="sr-only">',
       "Your decision",
       "LIO wins at -20",
       "SAE wins at +20",
@@ -114,7 +114,7 @@ describe("2. nothing the top bar showed is lost", () => {
       "Escalation 2 of 6: Unstable Peace. Closed: ",
     ])
       expect(strip, text).toContain(text);
-    expect(out.match(/role="status"/g)).toHaveLength(1);
+    expect(out.match(/<output/g)).toHaveLength(1);
   });
   it("puts what a phone's strip cannot show on one line at the top of Details", () => {
     const line = /<p class="game-this-game">([^<]*)<\/p>/.exec(out)?.[1] ?? "";

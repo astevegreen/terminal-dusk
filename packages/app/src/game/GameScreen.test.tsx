@@ -71,8 +71,9 @@ describe("GameScreen for a side", () => {
       '<span class="hand-card-name">Test card 3</span><span class="lifted-side">LIO card</span></p><p class="hand-card-rules">Rules of t3.</p>',
     ]);
   });
-  it("shows the table, with the cards in play and the discard pile", () => {
-    expectAll(out, ["In play: Test card 3", "Discard pile: 2 cards. Last 5, newest first: Test card 2, Test card 1"]);
+  it("shows the cards in play and the deck count in Details, and the discard pile only as the strip's button", () => {
+    expectAll(out, ["In play: Test card 3", "Deck: 2 cards", 'aria-label="Discard pile, 2 cards"']);
+    expect(out).not.toContain("Discard pile: 2 cards");
   });
   it("shows all three Contingency decks, the World deck included, with what is left and the full deck", () => {
     expectAll(out, [
@@ -97,7 +98,7 @@ describe("GameScreen for a side", () => {
     expect(html({ ...lio, decision: null })).toContain("Waiting for the other side");
   });
   it("names every region", () => {
-    for (const id of ["status-bar", "map-area", "hand", "opponent", "table", "contingency", "log", "decision"]) {
+    for (const id of ["status-bar", "map-area", "hand", "opponent", "this-game", "contingency", "log", "decision"]) {
       expect(out).toContain(`data-testid="${id}"`);
     }
     expect(out).toContain('<section aria-label="Your hand"');
@@ -152,17 +153,33 @@ describe("the newest log line and the log drawer (L9, #489; #770)", () => {
 
 describe("the Details panel (L10, #490)", () => {
   const out = html(frameFor("lio"), { log: ["first"] });
-  const panel = /<div[^>]*class="game-drawer game-details"[^]*?(?=<section aria-label="Map")/.exec(out)?.[0] ?? "";
+  const panel = /<dialog[^>]*class="game-drawer game-details"[^]*?(?=<section aria-label="Map")/.exec(out)?.[0] ?? "";
   it("is opened from the Details button in the menu, and the strip shows no log line", () => {
     const top = out.slice(out.indexOf('<div class="game-top"'), out.indexOf('data-testid="prompt"'));
     expect(tagAt(top, "button", { class: "game-details-button" })).toBeGreaterThan(-1);
     expect(top).not.toContain("game-ticker");
   });
-  it("holds what the sheet's Details tab held: the rival's hand size, the table and the Contingency decks", () => {
+  it("holds, in order, This game, Records, the Contingency decks and how to read the map (#780)", () => {
     expect(panel).toContain('aria-label="Game details"');
-    for (const id of ["opponent", "table", "contingency"]) expect(panel).toContain(`data-testid="${id}"`);
+    const ids = ["this-game", "records", "contingency", "map-key"];
+    const places = ids.map((id) => panel.indexOf(`data-testid="${id}"`));
+    expect(places.every((at) => at >= 0)).toBe(true);
+    expect(places).toEqual(places.toSorted((a, b) => a - b));
     expect(panel).toContain("SAE holds 7 cards");
-    expect(panel).toContain("Discard pile: 0 cards.");
+    expect(panel).toContain("Deck: 2 cards");
+    expect(panel).not.toContain("Discard pile");
+  });
+  it("lists the lasting markers' labels in Records, or says none yet", () => {
+    expect(panel).toMatch(/data-testid="records"[^>]*><p>None yet<\/p>/);
+    const marked = html(withPublic(frameFor("lio"), { markers: ["Grain deal", "Open border"] }));
+    expect(marked).toMatch(/data-testid="records"[^>]*><p>Grain deal, Open border<\/p>/);
+  });
+  it("shows the AI's difficulty in This game only when the page gives one", () => {
+    const noted = html(frameFor("lio"), { detailsNote: "AI difficulty: Hard" });
+    const thisGame = (page: string): string =>
+      /data-testid="this-game"[^]*?data-testid="records"/.exec(page)?.[0] ?? "";
+    expect(thisGame(noted)).toContain("AI difficulty: Hard");
+    expect(thisGame(out)).not.toContain("AI difficulty");
   });
   it("shows the rival's hand only as a number: none of the rival's cards", () => {
     const rival = frameFor("sae").view.mine?.hand ?? [];
@@ -183,12 +200,11 @@ describe("the Details panel (L10, #490)", () => {
 });
 
 describe("the discard pile", () => {
-  it("shows the count of 7 and the last 5 names, newest first", () => {
+  it("is the strip's Discard button with its count of 7, and no longer a line in Details (#780)", () => {
     const ids = ["t1", "t2", "t3", "t4", "t5", "t6", "t7"];
     const out = html(withPublic(frameFor("lio"), { discard: ids }));
-    const last5 = "Test card 7, Test card 6, Test card 5, Test card 4, Test card 3<";
-    expect(out).toContain(`Discard pile: 7 cards. Last 5, newest first: ${last5}`);
-    expect(out).not.toContain("Test card 3, Test card 2");
+    expect(out).toContain('aria-label="Discard pile, 7 cards"');
+    expect(out).not.toContain("Discard pile: 7 cards");
   });
 });
 
@@ -270,11 +286,11 @@ describe("a game that is over", () => {
 describe("screen-reader support", () => {
   const out = html(frameFor("lio"), { log: ["first", "second"] });
   it("puts only the state text in a polite live region (role=status)", () => {
-    const status = (text: string) => `<span role="status" class="sr-only">${text}</span>`;
+    const status = (text: string) => `<output class="sr-only">${text}</output>`;
     expect(out).toContain(status("Your decision"));
     expect(html({ ...frameFor("lio"), decision: null })).toContain(status("Waiting for the other side"));
     expect(html(over("sae"))).toContain(status("Game over: SAE, turns ran out"));
-    expect(out.match(/role="status"/g)).toHaveLength(1);
+    expect(out.match(/<output/g)).toHaveLength(1);
     expect(out).toContain('<span class="sr-only">You play LIO (Liberal International Order)</span>');
   });
   it("announces the refusal as an alert, keeping its <output> and its Refused: text", () => {
@@ -316,9 +332,7 @@ describe("screen-reader support", () => {
       hasTag(out, "section", { "aria-label": "Map", "data-testid": "map-area", class: "game-map", tabindex: "0" }),
     ).toBe(true);
     expect(hasTag(out, "ol", { "aria-label": "Log entries", tabindex: "0" })).toBe(true);
-    expect(
-      hasTag(out, "div", { class: "game-details-body", role: "group", "aria-label": "Details", tabindex: "0" }),
-    ).toBe(true);
+    expect(hasTag(out, "section", { class: "game-details-body", "aria-label": "Details", tabindex: "0" })).toBe(true);
   });
   it("names the group of answers above the hand by the question in the thin banner, whose id it alone has", () => {
     const yesNo = { id: "d9", side: "lio" as const, kind: "yesNo" as const, options: {} };

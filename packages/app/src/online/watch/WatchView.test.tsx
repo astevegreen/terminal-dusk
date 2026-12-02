@@ -1,11 +1,9 @@
 // The watch screen drawn from real snapshots of a watched game: read-only board, spectator wording, and a
 // finished game handing over to its replay.
-import { isValidElement } from "react";
-import type { ReactElement, ReactNode } from "react";
+import type { ReactElement } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { GameScreen } from "../../game/GameScreen.tsx";
-import type { GameScreenProps } from "../../game/GameScreen.tsx";
+import { gameScreenIn } from "../../game/test/gameScreenIn.ts";
 import { cardAffiliation, cardName, cardQuestion } from "../../testMode/fixture.ts";
 import { settle } from "../../transport/test/remoteGame.ts";
 import { onlineRig } from "../test/onlineRig.ts";
@@ -16,19 +14,6 @@ import { watchText, WatchView } from "./WatchView.tsx";
 import type { OnlineGameSnapshot } from "../onlineGame.ts";
 
 const base = { label: cardName, question: cardQuestion, affiliation: cardAffiliation, onBack: () => undefined };
-
-function gameScreenIn(node: ReactNode): ReactElement<GameScreenProps> | null {
-  if (Array.isArray(node)) {
-    for (const child of node) {
-      const found = gameScreenIn(child);
-      if (found) return found;
-    }
-    return null;
-  }
-  if (!isValidElement(node)) return null;
-  if (node.type === GameScreen) return node as ReactElement<GameScreenProps>;
-  return gameScreenIn((node.props as { children?: ReactNode }).children);
-}
 
 async function snapshots() {
   const r = onlineRig("carol");

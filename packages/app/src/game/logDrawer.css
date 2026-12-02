@@ -21,6 +21,21 @@
 .game .game-drawer[hidden] {
   display: none;
 }
+/* The drawers are open <dialog>s that are not modal: the browser's defaults (absolute, centred, sized to fit, a
+   border and padding of its own) are undone, so they sit in the grid as the divs they replaced did. */
+.game dialog.game-drawer {
+  position: static;
+  inset: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border-top: 0;
+  border-right: 0;
+  border-bottom: 0;
+  color: inherit;
+}
 /* The Details panel is only as tall as what it holds, so on a large screen it covers no more of the map than it
    must; it scrolls once that is taller than the room. */
 .game .game-drawer.game-details {
@@ -75,19 +90,6 @@
 .game .game-drawer-title {
   flex: 1 1 auto;
   font-weight: bold;
-}
-/* The era in the Details panel's head (#674; regions.tsx). A long one wraps inside the head's height. */
-.game .game-drawer-era {
-  flex: 0 1 auto;
-  min-width: 0;
-}
-.game .game-drawer-era > p {
-  margin: 0;
-}
-/* A page's short line beside the panel's title, such as the AI's difficulty (#508). */
-.game .game-drawer-note {
-  flex: 0 1 auto;
-  min-width: 0;
 }
 .game .game-drawer-head > button {
   min-width: 44px;

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { expectTapTargets } from "./measure.ts";
 import { logButton, openDetails } from "./menu.ts";
 
-const REGIONS = ["status-bar", "map-area", "hand", "opponent", "table", "contingency", "log", "prompt"];
+const REGIONS = ["status-bar", "map-area", "hand", "opponent", "this-game", "contingency", "log", "prompt"];
 
 test("game screen: every region is visible, nothing scrolls sideways, buttons are at least 44 px", async ({ page }) => {
   await page.goto("/");
@@ -12,7 +12,7 @@ test("game screen: every region is visible, nothing scrolls sideways, buttons ar
   // region takes room only when a decision has buttons. The log is in the drawer the Log button opens.
   const shownWith: [(() => Promise<void>) | null, string[]][] = [
     [null, ["status-bar", "map-area", "hand", "prompt"]],
-    [() => openDetails(page), ["opponent", "table", "contingency"]],
+    [() => openDetails(page), ["opponent", "this-game", "contingency"]],
     [() => logButton(page).click(), ["log"]],
   ];
   expect(shownWith.flatMap(([, ids]) => ids).sort()).toEqual([...REGIONS].sort());
