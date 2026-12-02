@@ -5,6 +5,7 @@
 // test's output folder and attached.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
+import { mapForm, tapRegion } from "./mapTaps.ts";
 import { box, shoot } from "./measure.ts";
 import { logButton } from "./menu.ts";
 import type { ScoringPage } from "./scoring/scoring.tsx";
@@ -120,12 +121,21 @@ test("while the card walks the regions, the region header is hidden and the card
     }
     await score(page);
     await expect(card(page)).toBeVisible();
-    await page.evaluate(() => new Promise((done) => setTimeout(done, 250)));
     const where = pinned ? "with the log pinned" : "";
+    // Zoomed in, where the header would otherwise show.
+    await expect.poll(async () => (await mapForm(page)).whole, where).toBe(false);
+    await page.evaluate(() => new Promise((done) => setTimeout(done, 250)));
     await expect(page.locator(".dm-header"), where).toBeHidden();
     await expect(page.getByRole("button", { name: "Next region", exact: true }), where).toHaveCount(1);
     await expect(card(page).getByRole("button", { name: "Next region", exact: true }), where).toBeVisible();
     await shoot(page, testInfo, "785", pinned ? "no-header-beside-the-log" : "no-header-while-scoring");
+    // Once the walk is over, zooming in shows the header again.
+    await card(page).getByRole("button", { name: "Skip to the end" }).click();
+    await total(page).getByRole("button", { name: "Continue" }).click();
+    await expect(total(page)).toBeHidden();
+    await expect.poll(async () => (await mapForm(page)).whole, where).toBe(true);
+    await tapRegion(page, "Europe");
+    await expect(page.locator(".dm-header"), where).toBeVisible();
   }
 });
 
