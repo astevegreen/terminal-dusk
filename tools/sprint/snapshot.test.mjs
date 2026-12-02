@@ -171,6 +171,25 @@ test("an open issue's comments are read across pages, in order, with their time"
   });
 });
 
+test("an open issue or pull request listed with no comments gets no comments call; one with comments still does", () => {
+  const one = [restComment("greenbeanbot", "COLLABORATOR", "first"), restComment("astevegreen", "OWNER", "second")];
+  const { gh, calls } = restGh({
+    issues: [restIssue({ number: 5, title: "quiet" }), restIssue({ number: 7, title: "busy", comments: one })],
+    prs: [restPr({ number: 104, head: "task/5" }), restPr({ number: 105, head: "task/7", comments: one })],
+  });
+  const S = load(gh);
+  const read = calls.map((c) => /\/issues\/(\d+)\/comments/.exec(c[2] ?? "")?.[1]).filter(Boolean);
+  assert.deepEqual(read, ["7", "105"], "only the items with comments");
+  assert.deepEqual(
+    S.issues.map((i) => i.comments.map((c) => c.body)),
+    [[], ["first", "second"]],
+  );
+  assert.deepEqual(
+    S.prs.map((p) => p.comments.map((c) => c.body)),
+    [[], ["first", "second"]],
+  );
+});
+
 test("closesOf reads GitHub's closing keywords for this repository, in order, once each", () => {
   assert.deepEqual(
     closesOf("Closes #5\n\nfixes: o/r#7 and resolved https://github.com/o/r/issues/9, close #5", "o/r"),
