@@ -39,7 +39,7 @@ export function scoringBatch(events: readonly GameEvent[]): ScoringBatch | null 
     } else if (event.kind === "scoreChanged") {
       moves.push(event);
       const last = regions.at(-1);
-      if (last !== undefined && last.move === null && last.lio !== last.sae) {
+      if (last?.move === null && last.lio !== last.sae) {
         last.move = { from: event.from, to: event.to };
       }
     }

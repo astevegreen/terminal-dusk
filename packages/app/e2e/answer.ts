@@ -279,5 +279,7 @@ export const scoringWalk = (page: Page): Locator =>
 
 /** Closes an era's scoring walk when one shows: Escape skips to its total and then closes it. */
 export async function endScoringWalk(page: Page): Promise<void> {
-  while (await scoringWalk(page).isVisible()) await page.keyboard.press("Escape");
+  if (!(await scoringWalk(page).isVisible())) return;
+  await page.keyboard.press("Escape");
+  await endScoringWalk(page);
 }

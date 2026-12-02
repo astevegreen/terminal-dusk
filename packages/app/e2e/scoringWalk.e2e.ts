@@ -24,28 +24,23 @@ const large = (page: Page): boolean => page.viewportSize()!.width >= 1200;
 function shownRegion(page: Page): Promise<{ drawn: number; bad: string[] }> {
   return page.evaluate(() => {
     const name = document.querySelector(".scoring-name")!.firstChild!.textContent!;
-    const covers = [".game-scoring", ".dm-tools", ".dm-header", ".dm-step"]
-      .flatMap((s) => [...document.querySelectorAll(s)])
-      .map((el) => el.getBoundingClientRect());
-    const area = document.querySelector(".dm-view")!.getBoundingClientRect();
-    const mine = [...document.querySelectorAll<HTMLElement>(".dm-marker")]
-      .filter((marker) => marker.querySelector(".dm-sr")!.textContent!.includes(`: ${name}, LIO `))
-      .flatMap((marker) =>
-        [...marker.querySelectorAll(".dm-plaque, .dm-badge")]
-          .map((el) => ({ id: marker.dataset["country"]!, r: el.getBoundingClientRect() }))
-          .filter(({ r }) => r.width > 0),
-      );
-    const meets = (r: DOMRect, p: DOMRect) =>
-      r.left < p.right && p.left < r.right && r.top < p.bottom && p.top < r.bottom;
-    return {
-      drawn: mine.length,
-      bad: mine
-        .filter(
-          ({ r }) =>
-            covers.some((p) => meets(r, p)) || r.left < area.left || r.right > area.right || r.bottom > area.bottom,
-        )
-        .map(({ id }) => id),
-    };
+    const rect = (el: Element): DOMRect => el.getBoundingClientRect();
+    const covers = document.querySelectorAll(".game-scoring, .dm-tools, .dm-header, .dm-step");
+    const area = rect(document.querySelector(".dm-view")!);
+    const drawn: { id: string; r: DOMRect }[] = [];
+    for (const marker of document.querySelectorAll<HTMLElement>(".dm-marker")) {
+      if (!marker.querySelector(".dm-sr")!.textContent!.includes(`: ${name}, LIO `)) continue;
+      for (const form of marker.querySelectorAll(".dm-plaque, .dm-badge")) {
+        if (rect(form).width > 0) drawn.push({ id: marker.dataset["country"]!, r: rect(form) });
+      }
+    }
+    const under = (r: DOMRect): boolean =>
+      [...covers].some((c) => {
+        const p = rect(c);
+        return r.left < p.right && p.left < r.right && r.top < p.bottom && p.top < r.bottom;
+      });
+    const outside = (r: DOMRect): boolean => r.left < area.left || r.right > area.right || r.bottom > area.bottom;
+    return { drawn: drawn.length, bad: drawn.filter(({ r }) => under(r) || outside(r)).map(({ id }) => id) };
   });
 }
 

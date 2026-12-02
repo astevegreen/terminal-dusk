@@ -40,7 +40,7 @@ export function ScoringCard({ entry, at, onNext, onSkip, nextRef }: Readonly<Car
   const facts = regionFacts(pub, scored.region);
   const last = at === batch.regions.length - 1;
   return (
-    <section className="game-scoring" role="region" aria-label="Era scoring" data-testid="scoring-card">
+    <section className="game-scoring" aria-label="Era scoring" data-testid="scoring-card">
       <h2 className="scoring-name">
         {facts.name}
         {facts.closed && <span className="scoring-closed">closed</span>}
@@ -80,7 +80,7 @@ type TotalProps = { entry: ScoringEntry; onDone: () => void; doneRef?: Ref<HTMLB
 export function ScoringTotal({ entry, onDone, doneRef }: Readonly<TotalProps>) {
   const { batch, pub } = entry;
   return (
-    <section className="game-scoring-total" role="dialog" aria-label="Era scoring total" data-testid="scoring-total">
+    <dialog open className="game-scoring-total" aria-label="Era scoring total" data-testid="scoring-total">
       <h2>Era scoring</h2>
       <table>
         <thead>
@@ -114,6 +114,6 @@ export function ScoringTotal({ entry, onDone, doneRef }: Readonly<TotalProps>) {
       <button type="button" ref={doneRef} onClick={onDone}>
         Continue
       </button>
-    </section>
+    </dialog>
   );
 }

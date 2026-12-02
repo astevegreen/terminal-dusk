@@ -8,7 +8,7 @@
 import type { EraId } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import type { LogLine } from "../eventPresentation.ts";
-import { cloneElement, createContext, memo, useContext, useEffect, useRef, useState } from "react";
+import { cloneElement, createContext, memo, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactElement, RefObject } from "react";
 import { ScoringCard, ScoringTotal } from "./scoringCard.tsx";
 import { ScoringFocus } from "./scoringFocus.ts";
@@ -75,7 +75,21 @@ function ScoringHoldInner({ frame, log, era, children }: Readonly<HoldProps>) {
     if (entry !== undefined) button.current?.focus({ preventScroll: true });
   }, [entry, at]);
 
-  const walk: Walk = { entry, at, next: () => setAt(at + 1), skip, done, button };
+  // One object until the walk moves, so the panels it feeds are not redrawn for nothing.
+  const walk = useMemo(
+    (): Walk => ({
+      entry,
+      at,
+      next: () => setAt(at + 1),
+      skip: () => setAt(count),
+      done: () => {
+        setQueue((q) => q.slice(1));
+        setAt(0);
+      },
+      button,
+    }),
+    [entry, at, count],
+  );
   const held: Partial<Held> =
     entry === undefined
       ? {}
