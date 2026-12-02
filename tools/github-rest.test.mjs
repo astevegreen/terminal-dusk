@@ -107,9 +107,9 @@ function issueWith(said, body = null) {
   return { gh, calls };
 }
 
-test("issue reads the number, title and body, and every page of its comments", () => {
+test("issue reads the number, title, body and author, and every page of its comments", () => {
   const { gh, calls } = issueWith([]);
-  assert.deepEqual(issue(gh, 9), { number: 9, title: "T", body: "", decisions: [] });
+  assert.deepEqual(issue(gh, 9), { number: 9, title: "T", body: "", author: { login: "x" }, decisions: [] });
   assert.deepEqual(calls, [
     ["api", "repos/{owner}/{repo}/issues/9"],
     ["api", "--paginate", "repos/{owner}/{repo}/issues/9/comments?per_page=100", "--jq", ".[] | tojson"],

@@ -175,7 +175,11 @@ test("a rail audit doesn't wait on any one model: Flash answers when Opus and Hy
 });
 
 test("only a verdict the audit's own account posted for this commit, and not a retry, is reused", () => {
-  const c = (login, v, sha = "abc") => ({ author: { login }, body: verdictMarker({ sha, ...v }) });
+  const c = (login, v, sha = "abc", authorAssociation = "COLLABORATOR") => ({
+    author: { login },
+    authorAssociation,
+    body: verdictMarker({ sha, ...v }),
+  });
   const merge = { verdict: "merge", why: "x" };
   assert.deepEqual(reusableVerdict([c("greenbeanbot", merge)], "abc", "greenbeanbot"), { sha: "abc", ...merge });
   assert.deepEqual(reusableVerdict([c("AsteveGreen", merge)], "abc", "astevegreen"), { sha: "abc", ...merge });
@@ -185,6 +189,28 @@ test("only a verdict the audit's own account posted for this commit, and not a r
   assert.equal(reusableVerdict([c("greenbeanbot", { verdict: "retry" })], "abc", "greenbeanbot"), null);
   const later = [c("greenbeanbot", merge), c("someone", { verdict: "merge" }), c("greenbeanbot", { verdict: "fix" })];
   assert.equal(reusableVerdict(later, "abc", "greenbeanbot").verdict, "fix", "the newest of its own");
+});
+
+test("a marker in the audit account's comment that is not the owner's, a collaborator's or the App's is not reused", () => {
+  const c = (login, authorAssociation) => ({
+    author: { login },
+    authorAssociation,
+    body: verdictMarker({ sha: "abc", verdict: "merge" }),
+  });
+  assert.equal(reusableVerdict([c("greenbeanbot", "NONE")], "abc", "greenbeanbot"), null, "a stranger on the name");
+  assert.equal(reusableVerdict([c("greenbeanbot", undefined)], "abc", "greenbeanbot"), null, "no association");
+  assert.equal(reusableVerdict([c("greenbeanbot", "OWNER")], "abc", "greenbeanbot")?.verdict, "merge");
+  assert.equal(
+    reusableVerdict([c("greenbean-agent[bot]", "NONE")], "abc", "greenbean-agent[bot]")?.verdict,
+    "merge",
+    "the App",
+  );
+});
+
+test("the audit's GitHub trust files are rails", () => {
+  for (const f of ["tools/github-rest.mjs", "tools/github-trust.mjs"])
+    assert.equal(railHits(diff(f, "+x")).length, 1, f);
+  assert.deepEqual(railHits(diff("tools/github-other.mjs", "+x")), []);
 });
 
 test("the verdict marker round-trips, even with --> inside a finding", () => {
@@ -255,7 +281,11 @@ test("priorVerdict passes over retries and skips, and builds a carried merge on 
 });
 
 test("the agents' App's verdict is its own under its REST and gh spellings, and nobody else's", () => {
-  const c = (login, v, sha = "abc") => ({ author: { login }, body: verdictMarker({ sha, ...v }) });
+  const c = (login, v, sha = "abc", authorAssociation = "COLLABORATOR") => ({
+    author: { login },
+    authorAssociation,
+    body: verdictMarker({ sha, ...v }),
+  });
   const merge = { verdict: "merge", why: "x" };
   // gh auth status and the REST API name the App greenbean-agent[bot].
   for (const login of ["greenbean-agent[bot]", "app/greenbean-agent", "Greenbean-Agent[bot]"])
