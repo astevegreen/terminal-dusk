@@ -205,4 +205,17 @@ The last line says how many games the sample has and the margin of error of a wi
 decides how many games are enough: with `--enough <games>` the line says how many more are needed, and without it
 says that no threshold is set. The report gives no verdict of its own.
 
+To get the file from the database (local stack or live), export it, then report on it:
+
+```
+node tools/balance/export-games.mjs games.json    # needs SUPABASE_URL and SUPABASE_ANON_KEY (or API_URL, ANON_KEY)
+node tools/balance/side-balance.mjs games.json
+```
+
+The export asks for finished ranked games only and names its columns: `match_id`, the two players, `ranked` and
+`status` from `match`; the ids and two ratings from `rating_change`. It never selects a seed, a hand or a private or
+secret column, and cuts every row to those keys again. Both tables are readable by anyone, so it uses the public key
+(no service key), never prints it, and prints only counts and the file path. It pages by id, so it is not capped at
+1000 games.
+
 The phase 6 end-to-end check (buy, play a ranked game, rating moves, refund) is `tests/fuzz/phase6Gate.test.ts`.
