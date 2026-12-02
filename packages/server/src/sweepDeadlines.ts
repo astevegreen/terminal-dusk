@@ -3,6 +3,8 @@
 // as `submit`. Plain TypeScript; the scheduled job that calls it every minute is a later task.
 import type { Ruleset, RulesetId } from "@terminal-dusk/engine";
 import { hostDeadline } from "@terminal-dusk/host";
+import { writeArchive } from "./archive.ts";
+import type { ArchiveStore } from "./archiveStore.ts";
 import type { DeadlineStore } from "./deadlineStore.ts";
 import { commitStep } from "./finalize.ts";
 import type { LoadedMatch, MatchStore, MatchWrite, SaveResult } from "./store.ts";
@@ -22,17 +24,21 @@ export type SweepResult = { matchId: string } & (
 /**
  * Applies the deadline rule to every match `store.due(now)` gives, one at a time in that order, and
  * returns one result per match. One match's refusal or storage failure never stops the sweep, and the
- * sweep never throws. Running it twice at the same `now` changes nothing the second time.
+ * sweep never throws. Running it twice at the same `now` changes nothing the second time. A saved step that
+ * ends the game stores its replay archive in `archives` (#811; `undefined` only in tests that want none); a
+ * failure there changes no result, and the replay function builds the archive on its first request.
  */
 export async function sweepDeadlines(
   store: MatchStore & DeadlineStore,
   rulesetFor: (id: RulesetId) => Ruleset | null,
   now: number,
+  archives: ArchiveStore | undefined,
 ): Promise<SweepResult[]> {
   const due = await attempt(() => store.due(now));
   if (!due.ok) return [];
   const results: SweepResult[] = [];
-  for (const matchId of due.value) results.push(await sweepOne(store, rulesetFor, matchId, now));
+  // One match at a time on purpose: each sweep commits its step before the next match is read.
+  for (const matchId of due.value) results.push(await sweepOne(store, rulesetFor, matchId, now, archives)); // NOSONAR: await in a loop, sequential on purpose
   return results;
 }
 
@@ -41,6 +47,7 @@ async function sweepOne(
   rulesetFor: (id: RulesetId) => Ruleset | null,
   matchId: string,
   now: number,
+  archives: ArchiveStore | undefined,
 ): Promise<SweepResult> {
   const skip = (code: string): SweepResult => ({ matchId, status: "skipped", code });
   const loaded = await attempt<LoadedMatch | null>(() => store.load(matchId));
@@ -60,7 +67,10 @@ async function sweepOne(
   if (!saved.ok) return skip("storageFailed");
   if (saved.value === "conflict") return { matchId, status: "conflict" };
   if (extended) return { matchId, status: "extended" };
-  if (write.record.status.kind === "over") return { matchId, status: "timedOut" };
+  if (write.record.status.kind === "over") {
+    await writeArchive(archives, ruleset, write.record, write.secret);
+    return { matchId, status: "timedOut" };
+  }
   return { matchId, status: write.frames.lio.standIn === undefined ? "timedOut" : "answered" };
 }
 

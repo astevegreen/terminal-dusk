@@ -3,6 +3,7 @@
 // the server may call them, so a call must present the service role key. Kept here, not in the Deno entries,
 // so every decision is tested. The reply holds only counts: never a match id, player id, address or the key.
 import type { Ruleset, RulesetId } from "@terminal-dusk/engine";
+import type { ArchiveStore } from "./archiveStore.ts";
 import type { DeadlineStore } from "./deadlineStore.ts";
 import { serveFetch } from "./edge.ts";
 import type { FetchRequest, MakeResponse } from "./edge.ts";
@@ -18,9 +19,11 @@ import { sameText } from "./webhookSignature.ts";
 
 /** What every sweep handler needs: the service role key a caller must present, and the clock. */
 export type SweepAccess = { serviceKey: string; now: () => number };
+/** `archives` takes the replay archive of a game the sweep ends (#811); `undefined` only in tests that want none. */
 export type SweepDeadlinesDeps = SweepAccess & {
   store: MatchStore & DeadlineStore;
   rulesetFor: (id: RulesetId) => Ruleset | null;
+  archives: ArchiveStore | undefined;
 };
 export type SweepTurnAlertsDeps = SweepAccess & { alerts: TurnAlertDeps };
 
@@ -32,7 +35,7 @@ type Counts<S extends string> = Record<S, number>;
 
 /** The plain-data `sweep-deadlines` handler: 200 with `{ results: <count of each status> }`, or a refusal. */
 export function handleSweepDeadlines(deps: SweepDeadlinesDeps, request: HttpRequest): Promise<HttpReply> {
-  const run = (now: number): Promise<SweepResult[]> => sweepDeadlines(deps.store, deps.rulesetFor, now);
+  const run = (now: number): Promise<SweepResult[]> => sweepDeadlines(deps.store, deps.rulesetFor, now, deps.archives);
   return handleSweep(deps, request, DEADLINE_STATUSES, run);
 }
 

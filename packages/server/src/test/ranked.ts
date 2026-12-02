@@ -38,7 +38,10 @@ export function rankedMatch(options: MatchOptions = {}): HostResult {
 export function rankedWorld(match: HostResult): { store: MemoryStore; deps: SubmitDeps } {
   const store = new MemoryStore();
   store.insert(match.record.matchId, { record: match.record, secret: match.secret, frames: match.frames });
-  return { store, deps: { store, ruleset: (id) => rulesetFor(id) ?? undefined, notify: undefined } };
+  return {
+    store,
+    deps: { store, ruleset: (id) => rulesetFor(id) ?? undefined, notify: undefined, archives: undefined },
+  };
 }
 
 /** The wire body answering `side`'s waiting decision with its first legal answer, in a match on `officialRuleset`. */

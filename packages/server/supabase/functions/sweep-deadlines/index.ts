@@ -7,8 +7,8 @@ import { createClient } from "@supabase/supabase-js";
 import type { Ruleset } from "@terminal-dusk/engine";
 import { firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import type { FetchRequest, MakeResponse } from "../../../src/edge.ts";
+import { sweepDeadlinesFunctionDeps } from "../../../src/functionDeps.ts";
 import { sweepDeadlinesFetchHandler } from "../../../src/sweepEdge.ts";
-import { SupabaseStore } from "../../../src/supabaseStore.ts";
 
 // The server's tsconfig has no Deno or DOM types, so the few runtime globals used are described here.
 type DenoRuntime = {
@@ -34,12 +34,7 @@ const db = createClient(required("SUPABASE_URL"), serviceKey, {
 
 runtime.Deno.serve(
   sweepDeadlinesFetchHandler(
-    {
-      store: new SupabaseStore(db),
-      rulesetFor: (id) => RULESETS.find((ruleset) => ruleset.id === id) ?? null,
-      serviceKey,
-      now: () => Date.now(),
-    },
+    sweepDeadlinesFunctionDeps(db, { rulesets: RULESETS, serviceKey, now: () => Date.now() }),
     (body, init) => new runtime.Response(body, init),
   ),
 );

@@ -56,8 +56,10 @@ async function handle(deps: SubmitHandlerDeps, request: HttpRequest): Promise<Ht
   const outcome = await submit(deps, { matchId, player, body: submission, now: deps.now() });
   if (!outcome.ok)
     return refused(deps, outcome.error.code, outcome.error.message ?? "The answer was refused.", undefined, matchId);
-  const { seq } = outcome.value;
+  const { seq, archive } = outcome.value;
   log(deps, `submit match=${JSON.stringify(matchId)} seq=${seq}`);
+  // The move is saved either way; a replay that could not be stored is logged by its code alone (#811).
+  if (archive !== undefined) log(deps, `submit match=${JSON.stringify(matchId)} archive=${archive}`);
   return reply(200, { ok: true, seq });
 }
 
