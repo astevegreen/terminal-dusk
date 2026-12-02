@@ -121,6 +121,11 @@ describe("the era themes", () => {
       const sae = hue(hex(theme, "--map-sae"));
       expect(lio >= 190 && lio <= 250, `${name} LIO hue ${lio}`).toBe(true);
       expect(sae >= 345 || sae <= 15, `${name} SAE hue ${sae}`).toBe(true);
+      // Their text on the dark panels (#783): own settings, still blue and red.
+      const lioText = hue(hex(theme, "--side-lio-text"));
+      const saeText = hue(hex(theme, "--side-sae-text"));
+      expect(lioText >= 190 && lioText <= 250, `${name} LIO text hue ${lioText}`).toBe(true);
+      expect(saeText >= 345 || saeText <= 15, `${name} SAE text hue ${saeText}`).toBe(true);
     }
   });
 

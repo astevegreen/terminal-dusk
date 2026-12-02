@@ -6,6 +6,10 @@
   --map-lio: #2b6cb0;
   --map-sae: #c53030;
   --map-none: #6b6b6b;
+  /* LIO's and SAE's colour as text, stripes and rings on a dark panel, where the fills above fall short. */
+  --side-lio-text: #7fb2ff;
+  --side-sae-text: #ff8a80;
+  --side-none-text: #a0a0a0;
 
   --map-font: system-ui, sans-serif;
   /* Named fonts of Arial's width, so a country's name fits on every system: Linux's default sans-serif is wider. */

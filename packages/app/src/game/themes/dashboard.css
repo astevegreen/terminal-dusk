@@ -8,6 +8,9 @@
   --map-lio: #2160d8;
   --map-sae: #c9252b;
   --map-none: #4b5563;
+  --side-lio-text: #7aa7ff;
+  --side-sae-text: #ff7f86;
+  --side-none-text: #8b95a3;
 
   --map-font: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --map-name-font: "Segoe UI", Roboto, Arial, "Liberation Sans", "Helvetica Neue", sans-serif;
@@ -41,7 +44,7 @@
   --map-place-edge: #101317;
 
   --map-region-text: #e6edf3;
-  --map-region-text-closed: #8b949e;
+  --map-region-text-closed: #99a2ad;
   --map-region-text-on-picture: #f0fdfa;
   --map-region-text-shadow: 0 0 6px #0f766e, 0 1px 2px #000;
   --map-credit-text: #8b949e;
@@ -79,7 +82,7 @@
   --track-bg: #1f242b;
   --track-middle: #5eead4;
   --track-marker: #f0fdfa;
-  --track-marker-edge: #2dd4bf;
+  --track-marker-edge: #101317;
   --strip-chip-bg: rgb(28 33 40 / 0.92);
   --lifted-shadow: 0 0 0 1px rgb(45 212 191 / 0.6), 0 0 14px rgb(45 212 191 / 0.35);
   --game-disabled-fg: #7e8388;
@@ -91,15 +94,16 @@
   --game-ticker-mark-fg: #5eead4;
   --game-ticker-mark-bg: rgb(0 0 0 / 0);
   /* Backings' opacities and the emblems' colours (#783): each era sets them; today's values are the neutral ones. */
+  --card-picture-opacity: 0.55;
   --map-tint-opacity: 0.38;
   --map-tint-closed-opacity: 0.6;
   --map-border-opacity: 0.8;
   --map-area-edge-on-picture-opacity: 0.35;
   --map-dim-opacity: 0.45;
   --map-chip-none-opacity: 0.6;
-  --emblem-mark: #ffffff;
+  --emblem-mark: #101317;
   --emblem-dim-opacity: 0.35;
-  --emblem-ring-track: rgba(127, 127, 127, 0.35);
+  --emblem-ring-track: rgba(160, 170, 180, 0.6);
 
   /* Numbers line up, as in a table of figures. */
   font-variant-numeric: tabular-nums;

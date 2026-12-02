@@ -25,12 +25,12 @@
   font-weight: bold;
 }
 .game .map-home[data-home="lio"] {
-  border-color: var(--map-lio);
-  color: var(--map-lio);
+  border-color: var(--side-lio-text);
+  color: var(--side-lio-text);
 }
 .game .map-home[data-home="sae"] {
-  border-color: var(--map-sae);
-  color: var(--map-sae);
+  border-color: var(--side-sae-text);
+  color: var(--side-sae-text);
 }
 .game .map-region ul {
   display: flex;

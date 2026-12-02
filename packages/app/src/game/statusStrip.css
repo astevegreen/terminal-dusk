@@ -65,11 +65,11 @@
   gap: 4px;
   padding: 2px 8px;
   border-radius: 4px;
-  background: var(--strip-lio);
+  background: var(--map-lio);
   color: var(--map-marker-text);
 }
 .game .side-chip[data-side="sae"] {
-  background: var(--strip-sae);
+  background: var(--map-sae);
 }
 /* The score track (A15): LIO's colour at its end, SAE's at the other, a line at the middle and the marker. */
 .game .track-bar {
