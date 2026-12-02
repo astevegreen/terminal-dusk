@@ -56,7 +56,9 @@ export function fake({
       if (args[0] === "api" && args[2] === "repos/{owner}/{repo}/issues/7/comments?per_page=100")
         return restComments(comments);
       const issue = /^repos\/\{owner\}\/\{repo\}\/issues\/(\d+)$/.exec(args[1] ?? "")?.[1];
-      if (args[0] === "api" && issues[issue]) return JSON.stringify(issues[issue]);
+      if (args[0] === "api" && issues[issue])
+        return JSON.stringify({ user: { login: "astevegreen" }, ...issues[issue] });
+      if (args[0] === "api" && args[1] === "repos/{owner}/{repo}/collaborators") return "astevegreen\ngreenbeanbot\n";
       const of = /^repos\/\{owner\}\/\{repo\}\/issues\/(\d+)\/comments\?per_page=100$/.exec(args[2] ?? "")?.[1];
       if (args[0] === "api" && issues[of]) return restComments(issues[of].said ?? []);
       if (args[0] === "pr" && args[1] === "diff") return diff;

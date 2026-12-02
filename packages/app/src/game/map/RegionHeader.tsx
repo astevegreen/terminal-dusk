@@ -10,6 +10,7 @@ import type { Ref } from "react";
 import type { MapLayout } from "./layout.ts";
 import { standingWords, standingsOf } from "./RegionLabel.tsx";
 import { regionCycle } from "./regionCycle.ts";
+import { Chevron } from "../icons.tsx";
 import "./regionHeader.css";
 
 /** A region's line in the header: each side's standing where the map scores, and "closed"; none when neither. */
@@ -36,7 +37,7 @@ export function RegionHeader({
   return (
     <nav className="dm-header" aria-label="Region shown" ref={headerRef}>
       <button type="button" className="dm-step" aria-label="Previous region" onClick={() => onStep(-1)}>
-        <span aria-hidden="true">‹</span>
+        <Chevron direction="left" />
       </button>
       <div className="dm-head" aria-live="polite">
         {regionCycle(layout, map).map((id: RegionId) => {
@@ -50,7 +51,7 @@ export function RegionHeader({
         })}
       </div>
       <button type="button" className="dm-step" aria-label="Next region" onClick={() => onStep(1)}>
-        <span aria-hidden="true">›</span>
+        <Chevron direction="right" />
       </button>
     </nav>
   );

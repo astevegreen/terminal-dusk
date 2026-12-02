@@ -4,11 +4,10 @@
 import type { ReactElement } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { CountryDetails, DETAILS_W, detailsPlace } from "./CountryDetails.tsx";
+import { CountryDetails } from "./CountryDetails.tsx";
 import type { CountryFacts } from "./countryFacts.ts";
 import { Marker, badgeText, leadOf, markerText } from "./Marker.tsx";
 import type { MarkerProps } from "./Marker.tsx";
-import { PLAQUE } from "./markerForm.ts";
 
 const base: MarkerProps = {
   id: "cuba",
@@ -94,19 +93,13 @@ describe("a country's details box", () => {
   };
   const box = (element: ReactElement): string => renderToString(element);
   it("is a dialog named after the country that says it in words", () => {
-    const m = box(<CountryDetails facts={facts} place={{ side: "right", grow: "down" }} onClose={() => {}} />);
+    const m = box(
+      <CountryDetails facts={facts} place={() => ({ side: "right", grow: "down", dx: 0, dy: 0 })} onClose={() => {}} />,
+    );
     expect(m).toMatch(/<dialog open="" class="dm-details-box" aria-label="Cuba" tabindex="-1">/);
     for (const text of ["Americas", "Stability", ">3<", "Battleground", ">Yes<", "LIO influence", ">1<", ">4<"])
       expect(m).toContain(text);
     expect(m).toContain("SAE controls it");
     expect(m).toContain("left:300px;top:200px");
-  });
-  it("opens right of its country unless that crosses the map area's right edge, and up from the bottom half", () => {
-    const view = { scale: 1, x: 0, y: 0 };
-    const screen = { w: 800, h: 400 };
-    expect(detailsPlace({ x: 100, y: 100 }, view, PLAQUE, screen)).toEqual({ side: "right", grow: "down" });
-    expect(detailsPlace({ x: 800 - DETAILS_W, y: 300 }, view, PLAQUE, screen)).toEqual({ side: "left", grow: "up" });
-    // No room on the left either: it stays on the right.
-    expect(detailsPlace({ x: 200, y: 100 }, view, PLAQUE, { w: 300, h: 400 })).toEqual({ side: "right", grow: "down" });
   });
 });

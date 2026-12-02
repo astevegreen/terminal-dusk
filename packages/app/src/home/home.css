@@ -18,9 +18,9 @@
   --home-panel-pad: 8px;
   --home-gap: 6px;
   --home-radius: 6px;
-  --home-title-size: 18px;
-  --home-text-size: 12px;
-  --home-small-size: 11px;
+  --home-title-size: var(--type-lg);
+  --home-text-size: var(--type-sm);
+  --home-small-size: var(--type-xs);
 
   position: relative;
   box-sizing: border-box;
@@ -38,9 +38,6 @@
     --home-panel-side: 64px;
     --home-panel-pad: 20px;
     --home-gap: 10px;
-    --home-title-size: 24px;
-    --home-text-size: 15px;
-    --home-small-size: 13px;
   }
 }
 body:has(> #root > .home) {

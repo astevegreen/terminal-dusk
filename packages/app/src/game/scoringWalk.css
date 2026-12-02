@@ -60,13 +60,13 @@
 .game .game-scoring h2,
 .game .game-scoring-total h2 {
   margin: 0;
-  font-size: 1.1em;
+  font-size: var(--type-md);
 }
 .game .scoring-closed {
   margin-left: 6px;
   padding: 0 4px;
   border: 1px solid currentcolor;
-  font-size: 0.8em;
+  font-size: var(--type-2xs);
   font-weight: normal;
   text-transform: uppercase;
 }
@@ -75,7 +75,7 @@
 .game .scoring-move,
 .game .scoring-track {
   margin: 0;
-  font-size: 0.9em;
+  font-size: var(--type-sm);
 }
 .game .scoring-sides {
   display: flex;

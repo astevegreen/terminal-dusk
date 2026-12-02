@@ -51,7 +51,7 @@
   border: 0;
   background: transparent;
   color: inherit;
-  font: bold 24px var(--game-font);
+  font: inherit;
   line-height: 1;
   cursor: pointer;
 }

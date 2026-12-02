@@ -209,7 +209,7 @@ describe("the replay viewer on a finished fixture game", () => {
     expect(menu).toContain(">Close</button>");
   });
 
-  it("follows the era events: not shown yet before the first, then the latest one", () => {
+  it("follows the era events: no era line before the first, then the latest one", () => {
     // The fixture game has no eras, so two eraStarted events are added to copies of its frames (2 and 4).
     const eraEvent = (era: string) => ({ kind: "eraStarted", visibility: "public", era, cardsAdded: 3 }) as const;
     const withEras: ReplayRecording = {
@@ -234,12 +234,12 @@ describe("the replay viewer on a finished fixture game", () => {
           onGo={() => {}}
         />,
       );
-    for (const i of [0, 1]) expect(at(i)).toContain("Era not shown yet");
+    for (const i of [0, 1]) expect(at(i)).not.toMatch(/Era \d|Future cards|Era not shown yet/);
     for (const i of [2, 3]) expect(at(i)).toContain('<span class="sr-only">The Shock (Era 2, 2001–2008)</span>');
     expect(at(4)).toContain('<span class="sr-only">Future cards (2025–2027)</span>');
     expect(at(2)).not.toContain("Era not shown yet");
     expect(at(recording.frames.length - 1)).toContain('<span class="sr-only">Future cards (2025–2027)</span>');
-    // Stepping back before the first era event goes back to "not shown yet".
+    // Stepping back before the first era event goes back to no era line.
     expect(at(1)).not.toContain("The Shock (Era 2, 2001–2008)");
   });
 

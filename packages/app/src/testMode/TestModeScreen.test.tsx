@@ -19,9 +19,14 @@ const html = (session: TestSession): string =>
   renderToString(<TestModeView snapshot={session.getSnapshot()} session={session} />);
 /** The cards in the hand strip (L6, #486), in its order: each chip's points and name. */
 const stripCards = (out: string): string[] =>
-  [...out.matchAll(/<span class="strip-chip-points">(\d+)<\/span><span class="strip-chip-name">([^<]+)</g)].map(
-    (m) => `${m[1]} ${m[2]}`,
-  );
+  out
+    .split('<span class="strip-chip-points">')
+    .slice(1)
+    .filter((part) => /^\d+<\/span><span class="strip-chip-name">/.test(part))
+    .map((part) => {
+      const [points = "", rest = ""] = part.split('</span><span class="strip-chip-name">');
+      return `${points} ${rest.slice(0, rest.indexOf("</span></span>")).replaceAll('<span class="strip-chip-word">', "").replaceAll("</span>", "")}`;
+    });
 
 /** Presses the first prompt button the screen offers (in `order`) that the transport does not refuse. */
 async function answerOnce(session: TestSession, order: "first" | "last", accepted?: AnswerValue[]): Promise<string> {
