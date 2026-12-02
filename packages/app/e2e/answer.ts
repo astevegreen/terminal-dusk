@@ -258,6 +258,7 @@ export async function answerTowardPlacing(page: Page): Promise<void> {
  * again after opening it from its tab, then each card in the strip, lifted in turn, with its buttons in order.
  */
 export async function answerOnce(page: Page): Promise<void> {
+  await endScoringWalk(page);
   // The opening picks panel (#779) sits over the map and the hand once both picks are revealed: close it first.
   if (await page.getByTestId("opening-panel").isVisible()) await page.keyboard.press("Escape");
   if (await tapUntilTaken(page, decisionButtons(page))) return;
@@ -272,4 +273,27 @@ export async function answerOnce(page: Page): Promise<void> {
     if (await tapUntilTaken(page, answerButtons(liftedCard(page)))) return;
   }
   throw new Error("every choice was refused");
+}
+
+/** An era's scoring card or total panel (#777), which holds the newer frames of a game until it is closed. */
+export const scoringWalk = (page: Page): Locator =>
+  page.getByTestId("scoring-card").or(page.getByTestId("scoring-total"));
+
+/** Closes an era's scoring walk when one shows: Escape skips to its total and then closes it. */
+export async function endScoringWalk(page: Page): Promise<void> {
+  if (!(await scoringWalk(page).isVisible())) return;
+  await page.keyboard.press("Escape");
+  await endScoringWalk(page);
+}
+
+/**
+ * After the "Game over: ..." line shows: waits for the last era's scoring walk (or the panel, when there was none) and
+ * closes the walk the way a player does, so the game over panel (#779) is the next thing on screen.
+ */
+export async function walkToGameOverPanel(page: Page): Promise<void> {
+  await scoringWalk(page)
+    .or(page.getByRole("dialog", { name: "Game over" }))
+    .first()
+    .waitFor();
+  await endScoringWalk(page);
 }

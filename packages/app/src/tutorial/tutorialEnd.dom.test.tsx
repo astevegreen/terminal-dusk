@@ -101,7 +101,14 @@ async function finishedGame(edition: TutorialEdition): Promise<TutorialSession> 
   expect(made).toHaveLength(1);
   const started = made[0]!;
   await play(started, (s) => pub(s).status.kind === "over");
+  await walkScoring();
   return started;
+}
+
+/** An era's scoring walks before its frame shows (#777): Escape skips each walk and closes its total. */
+async function walkScoring(): Promise<void> {
+  for (let i = 0; i < 12 && screen.querySelector('[data-testid="scoring-card"], [data-testid="scoring-total"]'); i++)
+    await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
 }
 
 /** The coach's words, without its Skip and Next buttons (#781). */

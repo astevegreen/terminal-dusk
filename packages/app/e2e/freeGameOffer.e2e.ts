@@ -2,7 +2,7 @@
 // with the network off, sees the result and the offer, and no request leaves the page. It runs on the built app, as
 // players get it (builtApp.ts), at phone (844x390) and desktop sizes.
 import { expect, test } from "@playwright/test";
-import { answerOnce, questionOf, yourDecision } from "./answer.ts";
+import { answerOnce, questionOf, walkToGameOverPanel, yourDecision } from "./answer.ts";
 import { serveBuiltApp } from "./builtApp.ts";
 import { expectFullGameOffer } from "./fullGameOffer.ts";
 import { fixRandom } from "./start.ts";
@@ -42,6 +42,7 @@ test("the free game against the AI ends with the result and the Full Game offer,
     await answerOnce(page);
   }
   await expect(gameOver).toBeVisible();
+  await walkToGameOverPanel(page);
 
   await expectFullGameOffer(page);
 

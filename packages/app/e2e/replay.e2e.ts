@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { answerOnce, yourDecision } from "./answer.ts";
+import { answerOnce, endScoringWalk, yourDecision } from "./answer.ts";
 import { expectTapTargets } from "./measure.ts";
 import { menuBody, menuClick, openDetails, openMenu, viewAs } from "./menu.ts";
 
@@ -10,6 +10,7 @@ async function finishGame(page: Page): Promise<void> {
   for (let step = 0; step < 100; step++) {
     for (const side of ["LIO", "SAE"]) {
       await viewAs(page, side);
+      await endScoringWalk(page);
       await expect(status).toContainText(`You play ${side}`);
       if (await status.getByText("Game over").isVisible()) return;
       // A decision waits for this side: its choices are in the decision's region or on the cards (L6, #486).

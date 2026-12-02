@@ -4,7 +4,7 @@
 // out from the home screen; the unit tests (src/game/endPanels.dom.test.tsx) hold the content.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { answerOnce, gameOverLine, questionOf, yourDecision } from "./answer.ts";
+import { answerOnce, gameOverLine, questionOf, walkToGameOverPanel, yourDecision } from "./answer.ts";
 import { menuBody, openMenu } from "./menu.ts";
 import { fixRandom } from "./start.ts";
 
@@ -27,6 +27,7 @@ async function playToTheEnd(page: Page): Promise<void> {
     if (await picks.isVisible()) await page.keyboard.press("Escape");
     await answerOnce(page);
   }
+  await walkToGameOverPanel(page);
 }
 
 /** The panel is whole on the screen, nothing in it scrolls, and each button is a full 44 px tap. */

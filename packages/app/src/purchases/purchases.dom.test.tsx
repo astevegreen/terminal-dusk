@@ -116,6 +116,9 @@ async function reachOffer(): Promise<void> {
   await press("Play as LIO");
   await act(() => playOut(made[0]!, opponent.current!));
   await settle();
+  // The era's scoring walks before the game over panel shows (#777): Escape skips the walk and closes its total.
+  for (let i = 0; i < 12 && screen.querySelector('[data-testid^="scoring-"]') !== null; i++)
+    await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
   expect(screen.textContent).toContain(OFFER_TEXT);
 }
 

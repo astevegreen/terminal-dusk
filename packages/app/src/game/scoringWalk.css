@@ -1,0 +1,137 @@
+/* The scoring card and the era's total panel (#777; scoringCard.tsx; docs/design/screen-layout.md). The card sits on the
+   right over the map, 300 px wide (380 on a large screen), beside the pinned log; the drawing's own box ends where it
+   starts, so the region the map zooms to fits beside it, clear of the map tools (as with the pinned log,
+   logDrawer.css). The panel is 520 px wide in the middle. Colours come from the game's settings, so an era's theme
+   restyles both (#481). */
+.game {
+  --game-scoring-w: 300px;
+  --game-scoring-panel-w: 520px;
+}
+@media (min-width: 1200px) {
+  .game {
+    --game-scoring-w: 380px;
+  }
+}
+.game > .game-scoring,
+.game > .game-scoring-total {
+  grid-column: 1;
+  grid-row: map-start / map-end;
+  z-index: 4;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--game-edge);
+  background: var(--game-panel-bg);
+  color: var(--game-fg);
+  line-height: 1.25;
+}
+.game > .game-scoring {
+  justify-self: end;
+  width: var(--game-scoring-w);
+  border-width: 0 0 0 1px;
+}
+.game:has(> .game-drawer[data-pinned="true"]:not([hidden])) > .game-scoring {
+  margin-right: var(--game-drawer-pinned-w);
+}
+.game > .game-scoring-total {
+  /* A native dialog's own styles reset: it is an ordinary panel in the grid. */
+  position: static;
+  inset: auto;
+  height: auto;
+  margin: 0;
+  justify-self: center;
+  align-self: center;
+  width: min(var(--game-scoring-panel-w), 94%);
+}
+.game:has(> .game-scoring) .dm[data-mode="map"] > .dm-view {
+  margin-right: var(--game-scoring-w);
+}
+.game:has(> .game-scoring):has(> .game-drawer[data-pinned="true"]:not([hidden])) .dm[data-mode="map"] > .dm-view {
+  margin-right: calc(var(--game-scoring-w) + var(--game-drawer-pinned-w));
+}
+/* The region header (#773) centres over what is left of the map, beside the card. */
+.game:has(> .game-scoring) .dm[data-mode="map"] > .dm-header {
+  margin-right: var(--game-scoring-w);
+  max-width: calc(100% - var(--game-tools-block) - var(--game-scoring-w) - 8px);
+}
+.game .game-scoring h2,
+.game .game-scoring-total h2 {
+  margin: 0;
+  font-size: 1.1em;
+}
+.game .scoring-closed {
+  margin-left: 6px;
+  padding: 0 4px;
+  border: 1px solid currentcolor;
+  font-size: 0.8em;
+  font-weight: normal;
+  text-transform: uppercase;
+}
+.game .scoring-step,
+.game .scoring-worth,
+.game .scoring-move,
+.game .scoring-track {
+  margin: 0;
+  font-size: 0.9em;
+}
+.game .scoring-sides {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.game .scoring-sides li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 2px 6px;
+  align-items: baseline;
+  padding-left: 6px;
+  border-left: 5px solid var(--strip-neutral);
+}
+.game .scoring-sides li[data-side="lio"] {
+  border-left-color: var(--strip-lio);
+}
+.game .scoring-sides li[data-side="sae"] {
+  border-left-color: var(--strip-sae);
+}
+.game .scoring-points {
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+.game .scoring-buttons {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+.game .game-scoring button,
+.game .game-scoring-total button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  font: inherit;
+}
+.game .scoring-buttons button {
+  flex: 1 1 0;
+}
+.game .game-scoring-total table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.game .game-scoring-total th,
+.game .game-scoring-total td {
+  padding: 1px 6px;
+  text-align: right;
+  font-weight: normal;
+}
+.game .game-scoring-total th[scope="row"],
+.game .game-scoring-total th:first-child {
+  text-align: left;
+}
+.game .game-scoring-total thead th {
+  font-weight: bold;
+}

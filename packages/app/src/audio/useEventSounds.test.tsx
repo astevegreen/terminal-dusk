@@ -109,6 +109,8 @@ function soundsOf(node: ReactNode): { frame: Frame; pace?: Pace } | null {
   if (!isValidElement(node)) return null;
   const element = node as ReactElement<Props>;
   if (element.type === EventSounds) return element.props as { frame: Frame; pace?: Pace };
+  // The game screen's own function (the scoring hold, #777, wraps it): drawn without hooks, so it is called here.
+  if (typeof element.type === "function") return soundsOf((element.type as (props: Props) => ReactNode)(element.props));
   return soundsOf(element.props.children);
 }
 

@@ -3,7 +3,7 @@
 // same buttons past Era 1 and never sees it. The free game's own button is freeGameOffer.e2e.ts's (#668).
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { answerOnce, gameOverLine, questionOf, yourDecision } from "./answer.ts";
+import { answerOnce, gameOverLine, questionOf, walkToGameOverPanel, yourDecision } from "./answer.ts";
 import { expectFullGameOffer } from "./fullGameOffer.ts";
 import { OWNER_PAGE, fixRandom } from "./start.ts";
 
@@ -50,6 +50,7 @@ for (const game of GAMES) {
     await playUntil(page, async () => false);
     await expect(gameOverLine(page)).toBeVisible();
     await expect(status).toContainText(/Turn [1-3] of 3/);
+    await walkToGameOverPanel(page);
     await expectFullGameOffer(page);
   });
 
