@@ -81,6 +81,11 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   (`packages/app/src/game/thinBanner.tsx:102`, and Test mode's bar at `packages/app/src/testMode/TestModeScreen.tsx:75`):
   give each refusal code a plain sentence in the banner, such as "That costs 2 points; you have 1". [2 Dec 2026, #785
   refused-action screenshot]
+- An era's scoring walk is skipped if its scoring frame and a newer frame reach React in one batched render: the
+  hold (`packages/app/src/game/ScoringWalk.tsx:43`) only ever sees the newer frame, so it never finds that era's
+  scoring events. The fix is upstream: the frame store keeps the events of frames that were never drawn and hands
+  them to the hold. The test the reviewer asked for, two frames rendered in one `act`, isn't written yet.
+  [1 Dec 2026, reviewer on #818]
 
 ## Tests and tooling
 
