@@ -207,7 +207,7 @@ describe("the replay viewer on a finished fixture game", () => {
     expect(menu).toContain(">Close</button>");
   });
 
-  it("follows the era events: not shown yet before the first, then the latest one", () => {
+  it("follows the era events: no era line before the first, then the latest one", () => {
     // The fixture game has no eras, so two eraStarted events are added to copies of its frames (2 and 4).
     const eraEvent = (era: string) => ({ kind: "eraStarted", visibility: "public", era, cardsAdded: 3 }) as const;
     const withEras: ReplayRecording = {

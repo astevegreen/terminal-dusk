@@ -1,5 +1,5 @@
 // The Details panel's era line (#674): a phone's status strip shows the era only in short (#770), so the panel names
-// it in full, with the same words and the same fallback as the strip's whole sentence for a screen reader (#669).
+// it in full, with the same words as the strip's whole sentence for a screen reader (#669).
 import type { EraId } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { renderToString } from "react-dom/server";
