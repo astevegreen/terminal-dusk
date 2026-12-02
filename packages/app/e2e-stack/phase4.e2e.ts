@@ -22,8 +22,12 @@ import { mailpitUrl, waitForCode, whyMailUnavailable } from "./mail.ts";
 import { grantWebByEmail, removeRun } from "./runUsers.ts";
 
 const TITLE = "phase 4 gate: two browsers sign in by email code, create and join a private game and play it to its end";
-/** The whole game must end within this (at most 10 minutes), and within this many answers. */
-const TIME_LIMIT_MS = 10 * 60_000;
+/**
+ * The whole game must end within this, and within this many answers. The other screen learns of a move at its next
+ * 5 s poll (DEFAULT_POLL_MS), so a step takes about 5 s: on 2 Dec 2026, 123 steps took 600 s, and the rehearsal's games
+ * ran to 271 steps. Keep it below the test's own timeout in playwright.stack.config.ts.
+ */
+const TIME_LIMIT_MS = 40 * 60_000;
 const STEP_LIMIT = 1_500;
 const WAIT_MS = 30_000;
 const SIDES: Side[] = ["lio", "sae"];

@@ -18,8 +18,8 @@ const SLOW_MS = 15_000;
 export default defineConfig({
   testDir: "e2e-stack",
   testMatch: "**/*.e2e.ts",
-  // The test sets its own time limit for the whole game.
-  timeout: 15 * 60_000,
+  // The test sets its own, shorter time limit for the whole game (TIME_LIMIT_MS in e2e-stack/phase4.e2e.ts).
+  timeout: 50 * 60_000,
   expect: { timeout: SLOW_MS },
   use: { baseURL, actionTimeout: SLOW_MS, navigationTimeout: SLOW_MS },
   projects: [{ name: "phone 844x390", use: { viewport: { width: 844, height: 390 } } }],

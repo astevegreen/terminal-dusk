@@ -49,14 +49,21 @@ export function leaksIn(text: string, secret: MatchSecret): string[] {
 }
 
 /**
- * `text` with every deck's public `cards` and `left` lists, under the deck's name, emptied. They are public and
- * sorted, so a hidden order that happens to be ascending can equal one of them by chance (#380).
+ * `text` with every deck's public `cards` and `left` lists, under the deck's name, and the public tech race, under
+ * its own name, emptied. The lists and the race's reached steps are public and sorted, so a hidden order that happens
+ * to be ascending can equal one of them by chance (#380, #673).
  */
 function withoutPublicLists(text: string, state: MatchSecret["state"]): string {
-  return DECKS.reduce((rest, deck) => {
+  const decksEmptied = DECKS.reduce((rest, deck) => {
     const { cards, left } = state.public.contingency[deck];
     return rest.replaceAll(`"${deck}":${JSON.stringify({ cards, left })}`, `"${deck}":{"cards":[],"left":[]}`);
   }, text);
+  const { techRace } = state.public;
+  if (techRace === undefined) return decksEmptied;
+  return [JSON.stringify(techRace), canonical(techRace)].reduce(
+    (rest, race) => rest.replaceAll(`"techRace":${race}`, '"techRace":{}'),
+    decksEmptied,
+  );
 }
 
 /** `text` with the viewer's own `knowledge` list emptied: the rival's cards it was legitimately shown (#379). */
