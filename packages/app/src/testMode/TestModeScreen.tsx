@@ -18,6 +18,8 @@ const VIEWERS: readonly { viewer: Viewer; text: string }[] = [
   { viewer: "sae", text: "SAE" },
   { viewer: "spectator", text: "Spectator" },
 ];
+import { themeOfPage } from "../game/themes/eraTheme.ts";
+
 const TAP = { minHeight: 44, minWidth: 44 } as const;
 
 /** The screen's two controls and the frame, drawn from a snapshot. */
@@ -45,7 +47,7 @@ export function TestModeView({ snapshot, session }: Readonly<{ snapshot: Snapsho
     </nav>
   );
   return (
-    <main className="game-page">
+    <main className="game-page" data-theme={themeOfPage(frame, snapshot.era)}>
       {/* One row of developer controls where the screen is wide enough, so the game keeps its height (L7, #487). In a
           game the viewer switcher waits in the status strip's menu (#770). */}
       <div className="test-mode-bar">

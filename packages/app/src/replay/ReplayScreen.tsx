@@ -30,6 +30,8 @@ export type ReplayScreenProps = {
   stepMs?: number;
 };
 
+import { SCREEN_THEME, themeOfPage } from "../game/themes/eraTheme.ts";
+
 const TAP = { minHeight: 44, minWidth: 44 } as const;
 
 /** The era of the latest eraStarted event in the frames up to and including `index`, or null. */
@@ -80,7 +82,12 @@ export function ReplayView({
 >) {
   const { frames } = recording;
   const frame = frames[index];
-  if (!frame) return <p role="alert">This replay has no frames.</p>;
+  if (!frame)
+    return (
+      <main className="screen" data-theme={SCREEN_THEME}>
+        <p role="alert">This replay has no frames.</p>
+      </main>
+    );
   const atLast = index === frames.length - 1;
   const log = frames
     .slice(0, index + 1)
@@ -89,7 +96,7 @@ export function ReplayView({
     );
   const { lio, sae } = frame.view.sides;
   return (
-    <main className="game-page replay">
+    <main className="game-page replay" data-theme={themeOfPage(spectatorFrame(recording, frame), eraAt(frames, index))}>
       <GameScreen
         frame={spectatorFrame(recording, frame)}
         log={log}

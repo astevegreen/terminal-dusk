@@ -3,7 +3,7 @@
 // it. A setting's own definition may hold a colour; a rule may only use the setting. No text is dimmed by an
 // element's opacity either: a disabled text's dimming is a colour setting, so its contrast can be checked.
 import { describe, expect, it } from "vitest";
-import { gameStylesheets, hardCoded } from "./cssReader.ts";
+import { gameStylesheets, hardCoded, screenStylesheets } from "./cssReader.ts";
 
 /** Elements allowed to fade by opacity: none. The four that did (a country you may not pick on the List and on the
  *  map, a side chip with nothing in its region, the unlit emblem) have dimmed colours in the contrast list since part 3
@@ -51,4 +51,18 @@ describe("the game's stylesheets", () => {
     );
     expect(dimming.map((f) => f.selector).sort()).toEqual([...DIMMED_BY_SETTING].sort());
   });
+});
+
+describe("the screens' stylesheets (#784)", () => {
+  it("are read in full: the shared screen look, the home menu and the tutorial's coach", () => {
+    expect(screenStylesheets().map((sheet) => sheet.name)).toEqual([
+      "home/home.css",
+      "screen/screen.css",
+      "tutorial/tutorial.css",
+    ]);
+  });
+  for (const { name, css } of screenStylesheets())
+    it(`${name} hard-codes no colour, backing or opacity, and dims no text by opacity`, () => {
+      expect(hardCoded(css, []).map((f) => `${f.selector} { ${f.prop}: ${f.value} }`)).toEqual([]);
+    });
 });

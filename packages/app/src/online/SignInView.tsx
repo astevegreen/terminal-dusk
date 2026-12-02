@@ -5,6 +5,8 @@ import type { FormEvent } from "react";
 import type { AuthRefusal } from "../transport/emailAuth.ts";
 import type { SignIn, SignInSnapshot } from "./signIn.ts";
 
+import { SCREEN_THEME } from "../game/themes/eraTheme.ts";
+
 const TAP = { minHeight: 44, minWidth: 44 } as const;
 
 export const NOT_SET_UP = "Online play is not set up in this build.";
@@ -115,7 +117,7 @@ export function SignInView({
   onBack,
 }: Readonly<{ snapshot: SignInSnapshot; actions: SignInActions | null; onBack: () => void }>) {
   return (
-    <main>
+    <main className="screen" data-theme={SCREEN_THEME}>
       <h1>Play online</h1>
       <Step snapshot={snapshot} actions={actions} />
       <button type="button" style={TAP} onClick={onBack}>

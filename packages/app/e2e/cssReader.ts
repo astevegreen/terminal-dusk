@@ -12,10 +12,8 @@ export const srcPath = (name: string): string => fileURLToPath(new URL(`../src/$
 
 export const withoutComments = (css: string): string => css.replaceAll(/\/\*[\s\S]*?\*\//g, "");
 
-/** The stylesheets the game uses: every one in the game's and the replay's folders, the themes' own included. The
- *  screens around a game (home, tutorial) are #784's. */
-export const gameStylesheets = (): { name: string; css: string }[] =>
-  ["game", "replay"]
+const stylesheetsIn = (dirs: string[]): { name: string; css: string }[] =>
+  dirs
     .flatMap((dir) =>
       (readdirSync(srcPath(dir), { recursive: true }) as string[])
         .map((file) => file.replaceAll("\\", "/"))
@@ -24,6 +22,13 @@ export const gameStylesheets = (): { name: string; css: string }[] =>
     )
     .sort((a, b) => a.localeCompare(b))
     .map((name) => ({ name, css: readFileSync(srcPath(name), "utf8") }));
+
+/** The stylesheets the game uses: every one in the game's and the replay's folders, the themes' own included. */
+export const gameStylesheets = (): { name: string; css: string }[] => stylesheetsIn(["game", "replay"]);
+
+/** The stylesheets of the screens around a game (#784): the shared screen look, the home menu and the tutorial's coach
+ *  and offer. The era themes, which style them too, are in gameStylesheets. */
+export const screenStylesheets = (): { name: string; css: string }[] => stylesheetsIn(["screen", "home", "tutorial"]);
 
 /** Each setting a stylesheet gives a value, with the first value it gives. */
 export const settingsOf = (css: string): Map<string, string> => {

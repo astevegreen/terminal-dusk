@@ -3,7 +3,11 @@
    figures in even columns, like a live chart's. It gives the map's and the furniture's settings new values and never a
    size, so the layout is the same as in every era. The world picture is dimmed a little so the neon reads over it
    (the owner's decision on #481). Evokes the period; copies no real product. */
-:is(.game, .replay)[data-theme="dashboard"] {
+:root [data-theme="dashboard"] {
+  /* Screens (#784): the chosen entry's fill and the tutorial coach's ring. */
+  --screen-chosen-bg: #1f3d3a;
+  --coach-ring: #ffb000;
+  --coach-ring-edge: rgb(0 0 0 / 0.7);
   /* The sides stay blue and red, as clear chart colours, deep enough for white numbers. */
   --map-lio: #2160d8;
   --map-sae: #c9252b;
@@ -117,7 +121,8 @@
   font-variant-numeric: tabular-nums;
 }
 /* Buttons on the furniture are thin neon outlines. The ticker and the hand's chips have their own look. */
-:is(.game, .replay)[data-theme="dashboard"]
+:root
+  [data-theme="dashboard"]
   :is(.game-top, .game-prompt, .game-banner, .game-drawer, .game-lifted, .game-menu-body, .dm-tools, .replay-controls)
   button:not(.game-ticker) {
   border: 1px solid var(--game-edge);
@@ -125,4 +130,14 @@
   background: var(--game-button-bg);
   color: var(--game-fg);
   font: inherit;
+}
+
+/* screens (#784): the home menu, the screens around a game and the pieces drawn beside it wear this theme too. Their
+   settings sit in the first rule; here, the buttons' corners. The colours and the lettering come from the
+   furniture's settings above. */
+:root
+  [data-theme="dashboard"]
+  :is(.screen, .home-panel, .game-page > :not(.game):not(:has(> .game)), .game-page > .full-game-offer)
+  :is(button, summary, input) {
+  border-radius: 3px;
 }

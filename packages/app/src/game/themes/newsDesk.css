@@ -2,7 +2,11 @@
    shine across their top, bold sans lettering, and a red "breaking" tag on the ticker of the latest moves (the L9
    ticker, #489). It gives the map's and the furniture's settings new values and never a size, so the layout is the
    same as in every era. Evokes the period; copies no real channel's graphics. */
-:is(.game, .replay)[data-theme="newsDesk"] {
+:root [data-theme="newsDesk"] {
+  /* Screens (#784): the chosen entry's fill and the tutorial coach's ring. */
+  --screen-chosen-bg: #1d4ba8;
+  --coach-ring: #ffb000;
+  --coach-ring-edge: rgb(0 0 0 / 0.7);
   /* The sides stay blue and red, bright as studio graphics, deep enough for white numbers. */
   --map-lio: #1d5fd1;
   --map-sae: #c8102e;
@@ -111,11 +115,12 @@
   --emblem-ring-track: #6a7ba2;
 }
 
-:is(.game, .replay)[data-theme="newsDesk"] :is(.game-top, .game-banner) {
+:root [data-theme="newsDesk"] :is(.game-top, .game-banner) {
   font-weight: 600;
 }
 /* Buttons on the furniture are glossy pills. The ticker and the hand's chips have their own look. */
-:is(.game, .replay)[data-theme="newsDesk"]
+:root
+  [data-theme="newsDesk"]
   :is(.game-top, .game-prompt, .game-banner, .game-drawer, .game-lifted, .game-menu-body, .dm-tools, .replay-controls)
   button:not(.game-ticker) {
   border: 1px solid var(--game-edge);
@@ -125,7 +130,17 @@
   font: inherit;
 }
 /* The ticker's mark is a red "breaking" tag: the mark itself, in white on red, with no new words. */
-:is(.game, .replay)[data-theme="newsDesk"] .game-ticker-mark {
+:root [data-theme="newsDesk"] .game-ticker-mark {
   padding: 2px 8px;
   border-radius: 2px;
+}
+
+/* screens (#784): the home menu, the screens around a game and the pieces drawn beside it wear this theme too. Their
+   settings sit in the first rule; here, the buttons' corners. The colours and the lettering come from the
+   furniture's settings above. */
+:root
+  [data-theme="newsDesk"]
+  :is(.screen, .home-panel, .game-page > :not(.game):not(:has(> .game)), .game-page > .full-game-offer)
+  :is(button, summary, input) {
+  border-radius: 4px;
 }

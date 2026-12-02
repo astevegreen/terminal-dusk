@@ -11,6 +11,8 @@ import type { OnlineGame, OnlineGameSnapshot } from "./onlineGame.ts";
 import { RATING_WORDS, ratingChangeText } from "./ratingText.ts";
 import type { RatingChange } from "./ratingText.ts";
 
+import { themeOfPage } from "../game/themes/eraTheme.ts";
+
 const TAP = { minHeight: 44, minWidth: 44 } as const;
 const BAR = { display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 } as const;
 
@@ -84,7 +86,7 @@ export function OnlineGameView({
   // In a game, Back and the lines wait in the status strip's menu and the sign-in warning shows in the thin banner, so
   // the map gets the whole screen (L5, #485; #770). The strip's own status announces the changes.
   return (
-    <main className="game-page">
+    <main className="game-page" data-theme={themeOfPage(frame, snapshot.era)}>
       {showing ? (
         <GameScreen
           frame={frame}
