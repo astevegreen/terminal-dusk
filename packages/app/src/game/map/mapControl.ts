@@ -14,7 +14,6 @@ import {
   below,
   clampView,
   fitTransform,
-  focusTransform,
   frameExtent,
   minScale,
   regionView,
@@ -65,12 +64,6 @@ export type MapControl = {
    * view would still be the whole map, or the map area has no size: there is nothing closer to zoom to.
    */
   frame: (extent: Rect, region?: string) => boolean;
-  /**
-   * Zooms in on `country` in `region` until a marker is drawn at least `pickScale` times its size (L7, #487): the
-   * region fitted, or larger and centred on the country, within the clamps. False when that is the view already
-   * (or the map area has no size), so there is nothing to zoom to.
-   */
-  focus: (region: Rect, country: Point, pickScale: number) => boolean;
   /** Moves the map, without zooming, just enough to show `rect` (a marker the keyboard's focus is on) uncovered. */
   reveal: (rect: Rect) => void;
   /** How large the map is drawn now: 1 is the layout's own size; 0 before the map area has a size. */
@@ -310,15 +303,6 @@ export function controlMap(
       if (next.scale <= header.past) next = framedIn(open(false));
       if (next.scale <= header.past) return false;
       aim = region;
-      showSettled(next);
-      return true;
-    },
-    focus: (region, country, pickScale) => {
-      if (!ready()) return false;
-      const focused = below(focusTransform(region, country, open(), pickScale, largest()), header.room);
-      const next = clampView(focused, bounds());
-      if (saved.current !== null && sameView(next, saved.current)) return false;
-      aim = undefined;
       showSettled(next);
       return true;
     },
