@@ -30,6 +30,20 @@ describe("a watch link's screen (#768)", () => {
     for (const card of firstDeckRuleset.cards) expect(points!(card.id)).toBe(wanted(card.id));
   });
 
+  it("is handed a loadReplay that asks with no sign-in, the anon key as bearer (#811, criterion 13)", async () => {
+    const sent: Record<string, string>[] = [];
+    const fetch = (_url: string, init: { headers?: Record<string, string> }) => {
+      sent.push(init.headers ?? {});
+      return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve({}) });
+    };
+    const withFetch = { auth: { url: "http://x.test", anonKey: "k", fetch } } as never;
+    renderToString(<App {...props} online={withFetch} />);
+    const { loadReplay } = given.at(-1)!;
+    expect(loadReplay).toBeDefined();
+    expect(await loadReplay!("match-1")).toBeNull();
+    expect(sent[0]!.Authorization).toBe("Bearer k");
+  });
+
   it("is handed no points when the app has no game, as the online screen is", () => {
     renderToString(<App {...props} />);
     expect(given.at(-1)!.play.points).toBeUndefined();

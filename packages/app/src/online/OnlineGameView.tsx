@@ -36,6 +36,8 @@ export type OnlineGameViewProps = {
   onBack: () => void;
   /** Home on the game over panel (#779), after the session is closed; left out, the panel has no Home button. */
   onHome?: (() => void) | undefined;
+  /** See the replay on the game over panel (#811): opens the recording; left out, the panel has no such button. */
+  onReplay?: (() => void) | undefined;
 };
 
 /** A leaving button's action: closes the session, then goes where the button goes. */
@@ -59,6 +61,7 @@ export function OnlineGameView({
   ratingChange,
   onBack,
   onHome,
+  onReplay,
 }: Readonly<OnlineGameViewProps>) {
   const { frame, turn, deadline } = snapshot;
   const showing = frame !== null && turn !== "loading";
@@ -108,7 +111,7 @@ export function OnlineGameView({
           }
           alert={signedOut}
           // New game goes back to the lobby, the Play online screen (#779).
-          endPanels={{ onNewGame: back, onHome: home }}
+          endPanels={{ onReplay, onNewGame: back, onHome: home }}
           deadlines={turn === "over" ? undefined : snapshot.rings}
           // Details shows the deadline in full, with whose it is (#504).
           extraDetails={
