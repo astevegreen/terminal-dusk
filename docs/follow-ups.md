@@ -173,12 +173,8 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   limit on CI's e2e shard 1 and passed on its retry (run 46567091234 on #806, a change that doesn't touch it); CI
   fails a run with a flaky test. Find what it waits on. [1 Dec 2026, CI on #806]
 - Past 350 lines on main (15a0de3), outside `tools/sprint`, `tools/hooks` and `tools/gates`: `tools/gemini/agy.mjs`
-  (402), `tools/gemini/agy.test.mjs` (401), `tools/gemini-audit.mjs` (400), and the tests
-  `packages/server/src/migrations/rlsCatalogue.test.ts` (371), `packages/engine/src/views.property.test.ts` (367),
-  `packages/app/src/decisionPrompts.test.tsx` (367), `packages/engine/src/realign.test.ts` (363),
-  `packages/app/src/transport/localMatch.test.ts` (360), `tests/fuzz/harness.test.ts` (356) and
-  `packages/app/src/online/OnlineGameView.test.tsx` (354). Split each by what it covers when next touched.
-  [1 Dec 2026, overnight audit rotation]
+  (402), `tools/gemini/agy.test.mjs` (401) and `tools/gemini-audit.mjs` (400). Split each by what it covers when
+  next touched. [1 Dec 2026, overnight audit rotation]
 
 - CI's `db` job can fail before any test runs with "failed to bind host port 0.0.0.0:44324/tcp: address already in
   use": the local stack's ports (`packages/server/supabase/config.toml`, 443xx since #389) lie inside Linux's

@@ -79,7 +79,7 @@
       "count": 4
     }
   },
-  "packages/app/src/online/OnlineGameView.test.tsx": {
+  "packages/app/src/online/OnlineGameView.deadline.test.tsx": {
     "sonarjs/void-use": {
       "count": 1
     }
@@ -160,7 +160,7 @@
       "count": 1
     }
   },
-  "packages/app/src/transport/localMatch.test.ts": {
+  "packages/app/src/transport/test/localMatchFixture.ts": {
     "sonarjs/no-nested-conditional": {
       "count": 1
     }
@@ -336,7 +336,7 @@
       "count": 5
     }
   },
-  "packages/engine/src/views.property.test.ts": {
+  "packages/engine/src/test/viewsGames.ts": {
     "sonarjs/no-nested-conditional": {
       "count": 1
     }
