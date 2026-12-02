@@ -12,8 +12,8 @@ export const apart = (a: Box, b: Box): boolean =>
 
 const text = (b: Box): string => `${b.x},${b.y} ${b.width}x${b.height}`;
 
-/** Each piece showing in every one of `seen` (but those in `skip`) whose box in one differs from its box in the
- *  first, named. */
+/** Each piece (but those in `skip`) whose box in one of `seen` differs from its box in the first, and each piece
+ *  showing in some of `seen` but not all, named. */
 export function movedBetween(
   seen: Readonly<Record<string, Partial<Record<string, Box>>>>,
   skip: readonly string[] = [],
@@ -21,16 +21,20 @@ export function movedBetween(
   const [first, ...rest] = Object.entries(seen);
   if (first === undefined) return [];
   const skipped = new Set(skip);
-  const moved: string[] = [];
-  for (const [piece, box] of Object.entries(first[1]) as [string, Box][]) {
-    if (skipped.has(piece)) continue;
-    for (const [where, boxes] of rest) {
-      const other = (boxes as Record<string, Box | undefined>)[piece];
-      if (other !== undefined && apart(box, other))
-        moved.push(`${piece}: ${first[0]} ${text(box)}, ${where} ${text(other)}`);
-    }
-  }
-  return moved;
+  const pieces = new Set(Object.values(seen).flatMap((boxes) => Object.keys(boxes)));
+  return [...pieces]
+    .filter((piece) => !skipped.has(piece))
+    .flatMap((piece) =>
+      rest.flatMap(([where, boxes]) => differs(piece, [first[0], first[1][piece]], [where, boxes[piece]])),
+    );
+}
+
+/** How one piece differs between two places, if it does: shown in one only, or more than a pixel apart. */
+function differs(piece: string, [a, boxA]: [string, Box | undefined], [b, boxB]: [string, Box | undefined]): string[] {
+  if (boxA === undefined && boxB === undefined) return [];
+  if (boxA === undefined || boxB === undefined)
+    return [`${piece}: shows in ${boxA === undefined ? b : a} only of ${a}, ${b}`];
+  return apart(boxA, boxB) ? [`${piece}: ${a} ${text(boxA)}, ${b} ${text(boxB)}`] : [];
 }
 
 /** For each of `states`, the pieces (but those in `skip`) that moved between the themes `themes` in `run`, and the
