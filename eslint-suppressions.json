@@ -730,14 +730,6 @@
     },
     "sonarjs/no-os-command-from-path": {
       "count": 2
-    },
-    "sonarjs/super-linear-regex": {
-      "count": 1
-    }
-  },
-  "tools/sprint/queue.test.mjs": {
-    "sonarjs/cognitive-complexity": {
-      "count": 1
     }
   },
   "tools/sprint/replay.mjs": {

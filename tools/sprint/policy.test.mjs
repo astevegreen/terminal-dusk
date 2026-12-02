@@ -11,6 +11,7 @@ import { decide } from "../gemini/rails.mjs";
 import { status } from "./status.mjs";
 import { DIGEST, digest } from "./decisions.mjs";
 import { main } from "./queue.mjs";
+import { restComment, restGh, restIssue } from "./rest.fake.mjs";
 import { readSprintDoc } from "./sprint-doc.mjs";
 
 const DOC_TEXT = readFileSync(path.join(import.meta.dirname, "fixtures", "october-sprint.md"), "utf8");
@@ -299,42 +300,33 @@ test("P5: a digest posted under the owner's account still counts as the last dig
 });
 
 test("queue digest creates the Decisions issue the first time, then comments the digest on it", () => {
-  const calls = [];
-  const bot = { author: { login: BOT }, authorAssociation: "COLLABORATOR" };
-  const issues = [
-    {
-      number: 5,
-      title: "[task] R5: x",
-      author: bot.author,
-      labels: [{ name: "lane:rules" }, { name: "blocked" }],
-      body: "",
-      comments: [{ ...bot, createdAt: "2026-10-21T09:00:00Z", body: ASK }],
-    },
-  ];
-  const gh = (args) => {
-    calls.push(args);
-    const key = args.join(" ");
-    if (key.startsWith("issue list --state open")) return JSON.stringify(issues);
-    if (key.startsWith("issue list --state all")) return JSON.stringify([{ ...issues[0], state: "OPEN" }]);
-    if (key.startsWith("pr list")) return "[]";
-    if (key.startsWith("auth status")) return `${BOT}\n`; // who-am-I: github-trust.mjs, WHO_AM_I
-    if (key.startsWith("api ")) return key.includes("/collaborators") ? `${BOT}\n` : "2026-10-21T11:00:00Z\n";
-    if (key.startsWith("issue create")) return "https://github.com/o/r/issues/401\n";
-    return "";
-  };
+  const { gh, writes } = restGh({
+    issues: [
+      restIssue({
+        number: 5,
+        title: "[task] R5: x",
+        labels: ["lane:rules", "blocked"],
+        comments: [restComment(BOT, "COLLABORATOR", ASK, "2026-10-21T09:00:00Z")],
+      }),
+    ],
+    team: [BOT],
+    login: BOT,
+    nextIssue: 401,
+  });
   const r = main(["digest"], { gh, docText: DOC_TEXT, now: new Date(NOW), freeMb: 16000, localMinutes: 0, dir: null });
   const out = JSON.parse(r.out);
   assert.equal(r.code, 0);
   assert.equal(out.posted, true);
   assert.equal(out.issue, 401);
-  const writes = calls.filter((c) => ["create", "comment"].includes(c[1]));
   assert.deepEqual(
-    writes.map((c) => c.slice(0, 4)),
+    writes.map((c) => c.slice(0, 7)),
     [
-      ["issue", "create", "--title", DECISIONS],
-      ["issue", "comment", "401", "--body"],
+      ["api", "--method", "POST", "repos/{owner}/{repo}/issues", "-f", `title=${DECISIONS}`, "-f"],
+      ["api", "--method", "POST", "repos/{owner}/{repo}/issues/401/comments", "-f", `body=${out.body}`],
     ],
+    "an issue and a comment on it, both through REST",
   );
+  assert.equal(writes.length, 2);
   const dry = JSON.parse(
     main(["digest", "--dry-run"], {
       gh,
