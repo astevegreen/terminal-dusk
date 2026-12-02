@@ -7,10 +7,10 @@
   --card-w: min(560px, calc(100cqw - 16px));
   --card-w-long: min(720px, calc(100cqw - 16px));
   --card-w-longest: min(820px, calc(100cqw - 16px));
-  --card-type: 1em;
-  --card-type-long: 0.95em;
+  --card-type: var(--type-base);
+  --card-type-long: var(--type-sm);
   /* On a phone the longest text (about 1,300 characters) needs denser type, with room to spare for wider fonts. */
-  --card-type-longest: 0.82em;
+  --card-type-longest: var(--type-xs);
   --card-rules-leading: 1.3;
   --card-rules-leading-longest: 1.22;
   --card-picture-w: 96px;
@@ -25,7 +25,6 @@
     --card-w: min(620px, calc(100cqw - 16px));
     --card-w-long: min(760px, calc(100cqw - 16px));
     --card-w-longest: min(900px, calc(100cqw - 16px));
-    --card-type-longest: 0.88em;
     --card-rules-leading-longest: 1.3;
     --card-picture-w: 160px;
     --card-picture-longest-w: 140px;

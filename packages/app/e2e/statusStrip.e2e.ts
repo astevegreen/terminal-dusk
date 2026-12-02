@@ -153,7 +153,8 @@ test("between prompts the newest log line shows for 4 seconds, and a new prompt 
   await expect(line).toHaveCount(0);
 
   await change(page, { log: [FIRST] });
-  await expect(line).toHaveText(`›${FIRST}`);
+  await expect(line).toHaveText(FIRST);
+  await expect(line.locator(".game-ticker-mark svg")).toHaveCount(1);
   await expect(line).toBeInViewport({ ratio: 1 });
   expect((await box(line)).height).toBeGreaterThanOrEqual(44);
   // The line's tall button never covers the menu.
@@ -167,7 +168,7 @@ test("between prompts the newest log line shows for 4 seconds, and a new prompt 
 
   // A newer line starts its own 4 seconds; a prompt takes its place without waiting for them.
   await change(page, { log: [FIRST, SECOND] });
-  await expect(line).toHaveText(`›${SECOND}`);
+  await expect(line).toHaveText(SECOND);
   await change(page, { ask: "yesNo" });
   await expect(line).toHaveCount(0);
   await expect(promptOf(page)).toContainText("LIO: yes or no?");
