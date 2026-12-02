@@ -2,8 +2,10 @@
 // WatchView), drawn from a real frame of the six-region game made on a local match, with a snapshot written here in
 // place of the one the online session would fetch. So their status strips, whose page lines (Back, the turn and
 // deadline lines, "Watching") wait in the strip's menu (#770), are measured in a browser without the online stack. `?view=` picks the screen: `online-mine`, `online-rival` (the default) or `watch`.
+// For #785, `?era=era-2` or `era-3` shows the same frame as if the game were in that era (the frame's era and the
+// session's, which choose the theme in the views themselves), and `?ring` gives each side to move a deadline ring.
 import { createRoot } from "react-dom/client";
-import type { Viewer } from "@terminal-dusk/engine";
+import type { EraId, Viewer } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import {
   firstDeckCardName,
@@ -30,6 +32,13 @@ const DEADLINE = {
   now: NOW,
 } as const;
 const LOG = ["LIO placed 1 influence in Poland for 1 point.", "SAE placed 1 influence in Ukraine for 1 point."];
+const params = new URLSearchParams(location.search);
+const ERA: EraId = params.get("era") ?? "era-1";
+// Two days of three left on each side's clock: drawn only round the side to move (statusStrip.tsx). Without `?ring`
+// the snapshot has no rings, as before.
+const RINGS = params.has("ring")
+  ? { rings: { lio: { at: NOW + 48 * HOUR, days: 3 as const }, sae: { at: NOW + 48 * HOUR, days: 3 as const } } }
+  : {};
 
 function frameFor(viewer: Viewer): Frame {
   const made = createLocalMatch(firstDeckRuleset, sixRegionMapConfig(), "0123456789abcdef", () => NOW);
@@ -39,7 +48,8 @@ function frameFor(viewer: Viewer): Frame {
     frame = f;
   });
   if (frame === null) throw new Error("no frame");
-  return frame;
+  const shown: Frame = frame;
+  return { ...shown, view: { ...shown.view, public: { ...shown.view.public, era: ERA } } };
 }
 
 const display = {
@@ -55,9 +65,10 @@ function screen(view: string) {
     const snapshot: OnlineGameSnapshot = {
       frame: frameFor("spectator"),
       log: LOG,
-      era: "era-1",
+      era: ERA,
       turn: "rival",
       deadline: null,
+      ...RINGS,
       refusal: null,
       signedOut: false,
     };
@@ -71,9 +82,10 @@ function screen(view: string) {
     // On the rival's turn this side has no decision to answer.
     frame: mine ? frame : { ...frame, decision: null },
     log: LOG,
-    era: "era-1",
+    era: ERA,
     turn: mine ? "mine" : "rival",
     deadline,
+    ...RINGS,
     refusal: null,
     signedOut: false,
   };
@@ -83,4 +95,4 @@ function screen(view: string) {
 
 const root = document.getElementById("root");
 if (!root) throw new Error("the test page has no #root element");
-createRoot(root).render(screen(new URLSearchParams(location.search).get("view") ?? "online-rival"));
+createRoot(root).render(screen(params.get("view") ?? "online-rival"));

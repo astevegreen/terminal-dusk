@@ -42,7 +42,7 @@ async function nextUp(page: Page): Promise<"mine" | "held" | "scoring" | "over">
 }
 
 /** Lifts the card named `name` from the hand strip. */
-async function lift(page: Page, name: string): Promise<Locator> {
+export async function lift(page: Page, name: string): Promise<Locator> {
   const chip = stripChips(page).filter({ has: page.locator(".strip-chip-name", { hasText: name }) });
   if ((await chip.getAttribute("aria-expanded")) !== "true") await chip.click();
   await expect(liftedCard(page)).toHaveCount(1);
@@ -50,7 +50,7 @@ async function lift(page: Page, name: string): Promise<Locator> {
 }
 
 /** Taps the lifted card's button whose text starts with `start`; true when the answer was taken. */
-async function useLifted(page: Page, start: string): Promise<boolean> {
+export async function useLifted(page: Page, start: string): Promise<boolean> {
   const button = liftedCard(page)
     .getByRole("button")
     .filter({ hasText: new RegExp(`^${start}`) });
@@ -59,7 +59,8 @@ async function useLifted(page: Page, start: string): Promise<boolean> {
 }
 
 /** The hand's card names, in the strip's order. */
-const handNames = (page: Page): Promise<string[]> => stripChips(page).locator(".strip-chip-name").allInnerTexts();
+export const handNames = (page: Page): Promise<string[]> =>
+  stripChips(page).locator(".strip-chip-name").allInnerTexts();
 
 /**
  * An opening pick. The first time, the AI's pick goes in first: the screen then has SAE's pick and hides it, so the
