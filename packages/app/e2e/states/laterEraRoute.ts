@@ -20,9 +20,11 @@ type Live = { page: Page; testInfo: TestInfo; run: StateRun; theme: string };
 
 /** The states the run takes in `theme`. */
 const statesOf = (theme: string): readonly string[] => (theme === "terminal" ? BASELINE_STATES : LATER_ERA_STATES);
+const BASELINE = new Set(BASELINE_STATES);
+const LATER = new Set<string>(LATER_ERA_STATES);
 
 const wants = (live: Live, state: string): boolean =>
-  statesOf(live.theme).includes(state) && !live.run.seen.includes(inTheme(live.theme, state));
+  (live.theme === "terminal" ? BASELINE : LATER).has(state) && !live.run.seen.includes(inTheme(live.theme, state));
 
 const check = (live: Live, state: string): Promise<void> =>
   checkState(live.page, live.testInfo, live.run, inTheme(live.theme, state));

@@ -27,7 +27,7 @@ type Look = { page: Page; testInfo: TestInfo; run: StateRun; options: LookOption
 
 /** Whether the run takes the look `state` and has not taken it yet. */
 function wants({ run, options }: Look, state: string): boolean {
-  if (options.only !== undefined && !options.only.includes(state)) return false;
+  if (options.only !== undefined && !new Set(options.only).has(state)) return false;
   return !run.seen.includes(named(options, state));
 }
 

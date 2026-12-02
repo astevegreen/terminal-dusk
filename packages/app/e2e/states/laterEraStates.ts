@@ -57,11 +57,16 @@ export const REPLAY_STATES: readonly string[] = ERA_THEMES.flatMap((t) => [
 
 /** The pages around online play (eraPages.e2e.ts), as far as the end-to-end build reaches them without the local
  *  stack: watching from a watch link (its fake server's game is in Era 1); the watch view, and an online game with the
- *  deadline ring round the emblem of the side to move, on the bars test page in each era's theme; and an era's scoring
+ *  deadline ring round the emblem of the side to move and its deadline line in the menu, on the bars test page in
+ *  each era's theme; and an era's scoring
  *  and its total in Era 1's theme, on the scoring test page. */
 export const PAGE_STATES: readonly string[] = [
   inTheme("terminal", "watching from a watch link"),
-  ...ERA_THEMES.flatMap((t) => [inTheme(t, "watching live"), inTheme(t, "deadline ring")]),
+  ...ERA_THEMES.flatMap((t) => [
+    inTheme(t, "watching live"),
+    inTheme(t, "deadline ring"),
+    inTheme(t, "deadline line in the menu"),
+  ]),
   inTheme("terminal", "era scoring"),
   inTheme("terminal", "era scoring total"),
 ];

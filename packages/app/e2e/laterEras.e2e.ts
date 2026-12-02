@@ -39,7 +39,8 @@ test("each Era 2 and Era 3 game screen keeps its text whole and its tap targets 
   // The same state in each theme: the fixed pieces keep their boxes. In those states the banner holds the same
   // question in every era. During a scoring walk it holds that frame's newest move, or nothing, so it is left out.
   expect.soft(movedAcrossThemes(run, BASELINE_STATES, ERA_THEMES)).toEqual([]);
-  const scoring = LATER_ERA_STATES.filter((s) => !BASELINE_STATES.includes(s));
+  const baseline = new Set(BASELINE_STATES);
+  const scoring = LATER_ERA_STATES.filter((s) => !baseline.has(s));
   expect.soft(movedAcrossThemes(run, scoring, ERA_THEMES.slice(1), ["banner"])).toEqual([]);
   await finish(testInfo, run, LIVE_STATES);
 });

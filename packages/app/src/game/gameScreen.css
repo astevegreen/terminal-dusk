@@ -70,10 +70,11 @@ body:has(.game-page) {
   --game-tools-row: 52px;
   --game-tools-block: 100px;
   /* Each map tool's width in the row, the same in every era's theme: room for its word, bold when pressed, in the
-     widest lettering, Era 1's monospace (#785). */
-  --game-tool-map-w: 52px;
-  --game-tool-list-w: 56px;
-  --game-tool-whole-w: 108px;
+     widest lettering of the three themes, with its padding and edges (#785). In em, so it grows with the type on a
+     large screen; never under the 44 px a tap needs (drawnMap.css). */
+  --game-tool-map-w: calc(2.2em + 16px);
+  --game-tool-list-w: calc(2.6em + 16px);
+  --game-tool-whole-w: calc(5.6em + 16px);
   /* The status strip's height and the thin banner's least height (#770; statusStrip.css, thinBanner.css). */
   --game-top-h: 44px;
   --game-prompt-h: 22px;
@@ -185,7 +186,8 @@ body:has(.game-page) {
   justify-self: start;
   margin: 4px;
 }
-/* In the row, each tool keeps one width whatever the era's lettering, so the tools never move (#785). */
+/* In the row, each tool keeps one width whatever the era's lettering, so the tools never move (#785). Box-sizing is the
+   button's own, border-box. */
 .game .dm[data-mode="map"] > .dm-tools > button {
   width: var(--dm-tool-w, auto);
 }

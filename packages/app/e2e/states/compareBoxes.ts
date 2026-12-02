@@ -14,12 +14,16 @@ const text = (b: Box): string => `${b.x},${b.y} ${b.width}x${b.height}`;
 
 /** Each piece showing in every one of `seen` (but those in `skip`) whose box in one differs from its box in the
  *  first, named. */
-export function movedBetween(seen: Readonly<Record<string, FixedBoxes>>, skip: readonly string[] = []): string[] {
+export function movedBetween(
+  seen: Readonly<Record<string, Partial<Record<string, Box>>>>,
+  skip: readonly string[] = [],
+): string[] {
   const [first, ...rest] = Object.entries(seen);
   if (first === undefined) return [];
+  const skipped = new Set(skip);
   const moved: string[] = [];
   for (const [piece, box] of Object.entries(first[1]) as [string, Box][]) {
-    if (skip.includes(piece)) continue;
+    if (skipped.has(piece)) continue;
     for (const [where, boxes] of rest) {
       const other = (boxes as Record<string, Box | undefined>)[piece];
       if (other !== undefined && apart(box, other))
