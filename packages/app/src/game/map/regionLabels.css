@@ -21,6 +21,15 @@
   line-height: var(--map-chip-line);
   white-space: nowrap;
 }
+/* The words over the picture sit on a backing (at the least opacity the era gives it), reaching 2 px past the letters
+   with no change to the label's size: a blurred shadow alone would not keep them readable (#783, part 3). */
+.dm-label-name,
+.dm-label-closed {
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--map-label-backing) calc(var(--map-backing-opacity) * 100%), transparent);
+  box-shadow: 0 0 0 var(--map-halo-width)
+    color-mix(in srgb, var(--map-label-backing) calc(var(--map-backing-opacity) * 100%), transparent);
+}
 .dm-label-standing {
   display: flex;
   gap: var(--map-chip-gap);
@@ -45,9 +54,10 @@
 .dm-chip-side[data-side="sae"] {
   background: var(--map-sae);
 }
-/* A side with nothing in the region: its colour faded, so the sides that stand somewhere catch the eye. */
+/* A side with nothing in the region: its colour dimmed, so the sides that stand somewhere catch the eye. */
 .dm-chip-side[data-level="none"] {
-  opacity: var(--map-chip-none-opacity);
+  background: var(--map-dim-fill);
+  color: var(--map-dim-text);
 }
 .dm-pips {
   display: inline-flex;
@@ -77,4 +87,5 @@
 .dm-region:focus-visible .dm-label {
   outline: 2px solid var(--map-focus);
   outline-offset: 2px;
+  box-shadow: 0 0 0 calc(4px + var(--map-halo-width)) var(--map-halo);
 }
