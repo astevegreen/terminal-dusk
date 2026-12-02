@@ -1,0 +1,192 @@
+// @vitest-environment happy-dom
+// During an era's scoring walk the whole page wears the era being scored, not the game screen alone (#785): the theme
+// files style everything inside an element that wears their theme, so a page in the next era would reach into the held
+// game, and what the page draws beside the game (the tutorial coach, the Test mode bar) would change too soon. Checked
+// in each live view: against the AI, online, watching and Test mode. The strip's words are in
+// scoringWalkEra.dom.test.tsx.
+import type { GameEvent, Viewer } from "@terminal-dusk/engine";
+import type { Frame } from "@terminal-dusk/host";
+import { firstDeckRuleset, sixRegionMapConfig } from "@terminal-dusk/host/first-deck";
+import type { ReactNode } from "react";
+import { describe, expect, it } from "vitest";
+import { pointsOf } from "../displayText.ts";
+import type { OnlineGameSnapshot } from "../online/onlineGame.ts";
+import { OnlineGameView } from "../online/OnlineGameView.tsx";
+import { WatchView } from "../online/watch/WatchView.tsx";
+import { testScreen } from "../test/screen.ts";
+import { cardAffiliation, cardName, cardQuestion } from "../testMode/fixture.ts";
+import type { Snapshot, TestSession } from "../testMode/session.ts";
+import { TestModeView } from "../testMode/TestModeScreen.tsx";
+import { createLocalMatch } from "../transport/localMatch.ts";
+import type { VsAiSession, VsAiSnapshot } from "../vsAi/session.ts";
+import { VsAiView } from "../vsAi/VsAiScreen.tsx";
+
+const { screen, render, press } = testScreen();
+const display = {
+  label: cardName,
+  question: cardQuestion,
+  affiliation: cardAffiliation,
+  points: pointsOf(firstDeckRuleset),
+};
+
+/** The opening frame of a six-region game in Era 1, as `viewer` sees it. */
+function openingFrame(viewer: Viewer): Frame {
+  const made = createLocalMatch(firstDeckRuleset, sixRegionMapConfig(), "walk-page", () => 0);
+  if (!made.ok) throw new Error(made.error.code);
+  let latest: Frame | null = null;
+  made.value.transportFor(viewer).subscribe((frame) => (latest = frame));
+  return latest!;
+}
+
+/** The next frame: Era 1 scores one region, and the engine is already in Era 2. */
+function scoringFrame(before: Frame): Frame {
+  const pub = before.view.public;
+  const events: GameEvent[] = [
+    { kind: "regionScored", visibility: "public", region: pub.map!.regions[0]!.id, lio: 3, sae: 1 },
+    { kind: "scoreChanged", visibility: "public", from: 0, to: -2 },
+    { kind: "eraStarted", visibility: "public", era: "era-2", cardsAdded: 4 },
+  ];
+  return { ...before, seq: before.seq + 1, events, view: { ...before.view, public: { ...pub, era: "era-2" } } };
+}
+const laterFrame = (before: Frame): Frame => ({ ...before, seq: before.seq + 1, events: [] });
+
+const online = (frame: Frame, turn: OnlineGameSnapshot["turn"]): OnlineGameSnapshot => ({
+  frame,
+  log: [],
+  era: frame.view.public.era ?? null,
+  turn,
+  deadline: null,
+  rings: { lio: { at: 48 * 3_600_000, days: 3 }, sae: { at: 48 * 3_600_000, days: 3 } },
+  refusal: null,
+  signedOut: false,
+});
+const onlineGame = { answer: () => Promise.resolve(), close: () => undefined };
+
+/** What the two local sessions' snapshots share; each view reads only these fields here. */
+const local = (frame: Frame) => ({
+  frame,
+  log: [],
+  era: frame.view.public.era ?? null,
+  refusal: null,
+  replayReady: false,
+});
+const vsAi = (frame: Frame) => ({ ...local(frame), aiRefusal: null, tier: "easy" }) as unknown as VsAiSnapshot;
+const testMode = (frame: Frame) => ({ ...local(frame), viewer: "lio", seed: "s" }) as unknown as Snapshot;
+
+const VIEWS: { name: string; viewer: Viewer; draw: (frame: Frame) => ReactNode }[] = [
+  {
+    name: "against the AI, with the tutorial's coach",
+    viewer: "lio",
+    draw: (frame) => (
+      <VsAiView
+        snapshot={vsAi(frame)}
+        session={{} as VsAiSession}
+        onNewGame={() => undefined}
+        coach={<p data-testid="beside">Coach</p>}
+        {...display}
+      />
+    ),
+  },
+  {
+    name: "online",
+    viewer: "lio",
+    draw: (frame) => (
+      <OnlineGameView snapshot={online(frame, "mine")} game={onlineGame} onBack={() => undefined} {...display} />
+    ),
+  },
+  {
+    name: "watching",
+    viewer: "spectator",
+    draw: (frame) => (
+      <WatchView snapshot={online(frame, "rival")} replay={null} onBack={() => undefined} {...display} />
+    ),
+  },
+  {
+    name: "Test mode, with its bar",
+    viewer: "lio",
+    draw: (frame) => <TestModeView snapshot={testMode(frame)} session={{} as TestSession} />,
+  },
+];
+
+const pageRoot = (): Element => screen.querySelector("main.game-page")!;
+const look = () => ({
+  page: pageRoot().getAttribute("data-theme"),
+  game: screen.querySelector(".game")?.getAttribute("data-theme"),
+});
+const ERA_1 = { page: "terminal", game: "terminal" };
+const ERA_2 = { page: "newsDesk", game: "newsDesk" };
+const card = (): Element | null => screen.querySelector('[data-testid="scoring-card"]');
+const total = (): Element | null => screen.querySelector('[data-testid="scoring-total"]');
+
+/** Records the page root's theme before each change of it, from now until `stop`. */
+function pageThemes(): { stop: () => (string | null)[] } {
+  const seen: (string | null)[] = [];
+  const note = (records: MutationRecord[]): void => records.forEach((r) => seen.push(r.oldValue));
+  const watch = new MutationObserver(note);
+  watch.observe(pageRoot(), { attributes: true, attributeFilter: ["data-theme"], attributeOldValue: true });
+  return {
+    stop: () => {
+      note(watch.takeRecords());
+      watch.disconnect();
+      return seen;
+    },
+  };
+}
+
+describe.each(VIEWS)("the page during an era's scoring walk, $name (#785)", ({ viewer, draw }) => {
+  it("wears the scored era with the game until Continue, even when a newer frame arrives", async () => {
+    const before = openingFrame(viewer);
+    await render(draw(before));
+    expect(look()).toEqual(ERA_1);
+    const scored = scoringFrame(before);
+    await render(draw(scored));
+    expect(card()).not.toBeNull();
+    expect(look()).toEqual(ERA_1);
+    const beside = screen.querySelector('[data-testid="beside"], .test-mode-bar');
+    if (beside !== null) expect(beside.closest("[data-theme]")!.getAttribute("data-theme")).toBe("terminal");
+    await render(draw(laterFrame(scored)));
+    expect(look()).toEqual(ERA_1);
+    await press("Show the total");
+    expect(total()).not.toBeNull();
+    expect(look()).toEqual(ERA_1);
+    await press("Continue");
+    expect(total()).toBeNull();
+    expect(look()).toEqual(ERA_2);
+  });
+
+  it("never puts the next era on the page when the walk opens, and changes once on Continue", async () => {
+    const before = openingFrame(viewer);
+    await render(draw(before));
+    const opening = pageThemes();
+    await render(draw(scoringFrame(before)));
+    await press("Show the total");
+    expect(opening.stop()).toEqual([]);
+    const closing = pageThemes();
+    await press("Continue");
+    expect(closing.stop()).toEqual(["terminal"]);
+    expect(look()).toEqual(ERA_2);
+  });
+});
+
+describe("a watcher who steps back during the walk (#785)", () => {
+  it("leaves no held theme behind: the page wears the newest frame's era", async () => {
+    const before = openingFrame("spectator");
+    const scored = scoringFrame(before);
+    const seen = [before, scored].map((frame) => ({ frame, logCount: 0, era: frame.view.public.era ?? null }));
+    const draw = (frame: Frame, count: number) => (
+      <WatchView
+        snapshot={{ ...online(frame, "rival"), seen: seen.slice(0, count) }}
+        replay={null}
+        onBack={() => undefined}
+        {...display}
+      />
+    );
+    await render(draw(before, 1));
+    await render(draw(scored, 2));
+    expect(card()).not.toBeNull();
+    expect(look()).toEqual(ERA_1);
+    await press("First");
+    expect(card()).toBeNull();
+    expect(pageRoot().getAttribute("data-theme")).toBe("newsDesk");
+  });
+});

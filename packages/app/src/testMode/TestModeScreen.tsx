@@ -2,6 +2,7 @@
 // as SAE or as a spectator. A developer tool, not the game's UI: it offers every choice and shows the refusal.
 import type { Viewer } from "@terminal-dusk/engine";
 import { useState, useSyncExternalStore } from "react";
+import { GamePage } from "../game/GamePage.tsx";
 import { GameScreen } from "../game/GameScreen.tsx";
 import { ReplayScreen } from "../replay/ReplayScreen.tsx";
 import type { ReplayRecording } from "../replay/recording.ts";
@@ -47,7 +48,7 @@ export function TestModeView({ snapshot, session }: Readonly<{ snapshot: Snapsho
     </nav>
   );
   return (
-    <main className="game-page" data-theme={themeOfPage(frame, snapshot.era)}>
+    <GamePage theme={themeOfPage(frame, snapshot.era)}>
       {/* One row of developer controls where the screen is wide enough, so the game keeps its height (L7, #487). In a
           game the viewer switcher waits in the status strip's menu (#770). */}
       <div className="test-mode-bar">
@@ -89,7 +90,7 @@ export function TestModeView({ snapshot, session }: Readonly<{ snapshot: Snapsho
           menu={viewers}
         />
       )}
-    </main>
+    </GamePage>
   );
 }
 

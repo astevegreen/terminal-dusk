@@ -14,6 +14,7 @@ import { entitlementReceiptsContract } from "./test/contracts/entitlementReceipt
 import { inviteStoreContract } from "./test/contracts/inviteStore.ts";
 import { matchStoreContract } from "./test/contracts/matchStore.ts";
 import { notifyStoreContract } from "./test/contracts/notifyStore.ts";
+import { replayEndStoreContract } from "./test/contracts/replayEndStore.ts";
 import { createdWithClock } from "./test/deadlines.ts";
 import { created } from "./test/match.ts";
 import { writeOf } from "./test/stack.ts";
@@ -36,6 +37,18 @@ describe("MemoryStore keeps the MatchStore contract", () => {
 
 describe("MemoryArchiveStore keeps the ArchiveStore contract", () => {
   archiveStoreContract(() => ({ store: new MemoryArchiveStore(), freshId: freshMatchId }));
+});
+
+describe("MemoryStore keeps the ReplayEndStore contract", () => {
+  replayEndStoreContract(() => {
+    const store = new MemoryStore();
+    return {
+      store,
+      fresh: () => created(freshMatchId()),
+      unknownId: freshMatchId,
+      putIn: (write) => Promise.resolve(store.insert(write.record.matchId, write)),
+    };
+  });
 });
 
 describe("MemoryInviteStore keeps the InviteStore contract", () => {

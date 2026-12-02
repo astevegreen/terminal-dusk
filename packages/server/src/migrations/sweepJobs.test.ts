@@ -5,10 +5,10 @@
 // Without a running local stack, one test says so and how to start it.
 import { describe, expect, it } from "vitest";
 import SWEEP_MIGRATION from "../../supabase/migrations/20261026000000_sweep_jobs.sql?raw";
+import { signedOutMayNotRun } from "../test/signedOutCalls.ts";
 import { onLocalStack } from "../test/stack.ts";
 import { client } from "./localStack.ts";
 
-const PERMISSION_DENIED = "42501";
 const EVERY_MINUTE = "* * * * *";
 const SWEEPS = ["sweep-deadlines", "sweep-turn-alerts"] as const;
 const commandFor = (name: string) => `select public.call_sweep('${name}')`;
@@ -90,16 +90,8 @@ await onLocalStack("scheduled-job migration on the local Supabase stack", (keys)
     expect(error).not.toBeNull();
   }, 60_000);
 
-  it.each([
+  signedOutMayNotRun(anon, [
     ["call_sweep", { p_function: "sweep-deadlines" }],
     ["sweep_jobs", {}],
-  ] as const)(
-    "a signed-out client may not run %s",
-    async (fn, args) => {
-      const { data, error } = await anon.rpc(fn, args);
-      expect(data).toBeNull();
-      expect(error?.code).toBe(PERMISSION_DENIED);
-    },
-    60_000,
-  );
+  ]);
 });

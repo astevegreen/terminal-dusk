@@ -8,6 +8,7 @@ import { later } from "./later.ts";
 import { matchRowFor } from "./matchRow.ts";
 import type { RatingChange, RatingRow, RatingWrite } from "./ratings.ts";
 import type { ReadStore, StoredRows } from "./read.ts";
+import type { ReplayEnd, ReplayEndStore } from "./replayEndStore.ts";
 import { rowsFor } from "./rows.ts";
 
 /** What `load` gives: the readable record and the server-only secret. */
@@ -57,7 +58,7 @@ const comparePlayers = (a: string, b: string): number => {
   return a < b ? -1 : 1;
 };
 
-export class MemoryStore implements MatchStore, ReadStore, DeadlineStore {
+export class MemoryStore implements MatchStore, ReadStore, DeadlineStore, ReplayEndStore {
   readonly #matches = new Map<string, MatchWrite>();
   readonly #rows = new Map<string, StoredRows>();
   readonly #ratings = new Map<PlayerId, RatingRow>();
@@ -149,6 +150,16 @@ export class MemoryStore implements MatchStore, ReadStore, DeadlineStore {
       this.#rows.set(matchId, { ...rows, match: matchRowFor(record) });
       return "saved";
     });
+  }
+
+  ended(matchIds: readonly string[]): Promise<ReplayEnd[]> {
+    return later(() =>
+      matchIds.flatMap((matchId) => {
+        const found = this.#matches.get(matchId);
+        if (!found) return [];
+        return [{ matchId, over: found.record.status.kind === "over", updatedAt: found.record.updatedAt }];
+      }),
+    );
   }
 
   /** A copy of the match's readable rows, or `null`. It holds nothing from the secret. */

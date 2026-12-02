@@ -283,9 +283,11 @@ Supabase Pro hosts accounts, data and exactly one write path for games: the `sub
 | `checkout_unmatched` | paid web orders no player was found for: receipt reference, reason, amount, currency and Paddle customer id (#683, #801) | server only |
 | `seek` | matchmaking tickets: rating, deadline preset, side preference | the owner |
 | `notify_queue` | pending notifications | server only |
-| Storage bucket `replays` | one gzipped replay archive per finished match, `<matchId>.json.gz`: one omniscient frame per step, plus the seed, setup and move log (#811). Written by `submit` and the deadline sweep when a step ends the game, or by `replay` on its first request; kept 5 days after the game ends | server only (private bucket, no Storage policy) |
+| Storage bucket `replays` | one gzipped replay archive per finished match, `<matchId>.json.gz`: one omniscient frame per step, plus the seed, setup and move log (#811). Written by `submit` and the deadline sweep when a step ends the game, or by `replay` on its first request; kept 5 days after the game ends (from the finishing step's `updated_at` on the `match` row), then deleted by the daily `expire-replays` job | server only (private bucket, no Storage policy) |
 
 The `replay` edge function (#811) is how clients read a finished game's archive: for 5 days after the game ends it gives its players and anyone with the game's watch link, signed in or not, only the match id, seed hash, final status and frames, never the seed, setup or move log. An active match gets 409 `gameNotOver`, and an expired one 410 `replayExpired`.
+
+The `expire-replays` edge function (#862) deletes expired replays. pg_cron calls it once a day at 03:30 UTC with the service role key. It lists the `replays` bucket's file names and reads only each listed match's `status` and `updated_at`. It then deletes every `<matchId>.json.gz` whose game is over and ended more than 5 days ago, by the same rule `replay` refuses with. It never opens a file and deletes no row. It keeps a file whose match is still active or has no row. It is safe to run twice, also at once, and logs only counts and match ids.
 
 `submit` updates `match` only `where seq = expectedSeq`, so two simultaneous answers cannot both succeed.
 
@@ -295,6 +297,7 @@ The `replay` edge function (#811) is how clients read a finished game's archive:
 - **Matchmaking**: pair compatible tickets, widening the rating band the longer a ticket waits. Tickets persist, so players can close the app and get notified when a game starts.
 - **Notifications**: one alert when it becomes a player's turn. Skip push if the player was active in the last 60 seconds. Email only if the turn is still unseen after about 20 minutes. No separate warning near the deadline.
 - **Finalize** (when a game ends): update Glicko-2 ratings and results by side, write the replay archive to storage, then delete the bulky rows.
+- **Replay clean-up** (once a day, not every minute): `expire-replays` deletes the stored replays of games that ended more than 5 days ago (see above).
 
 **Accounts and purchases**
 

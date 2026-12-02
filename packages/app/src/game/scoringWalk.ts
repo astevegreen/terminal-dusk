@@ -15,12 +15,18 @@ export type ScoredRegion = { region: RegionId; lio: number; sae: number; move: {
 /** A frame's scoring: its regions in order, and how the track moved over the whole of it (a tech race bonus too). */
 export type ScoringBatch = { regions: readonly ScoredRegion[]; track: { from: number; to: number } | null };
 
-/** What the walk keeps of one scoring: its events, sorted, and the public part of the frame they came in. */
+/**
+ * What the walk keeps of one scoring: its events, sorted, and the public part of the frame they came in, with the era
+ * and turn put back to the ones that scored (the engine has already moved on to the next era's first turn).
+ */
 export type ScoringEntry = {
   batch: ScoringBatch;
   pub: PublicState;
+  /** The frame the scoring came in, as sent. */
   frame: Frame;
-  /** The log and era the screen had with that frame, held with it. */
+  /** That frame with `pub` for its public part: what the screen shows during the walk. */
+  shown: Frame;
+  /** The log the screen had with that frame, and the era it showed before it: the era that scored. */
   log: readonly LogLine[];
   era: EraId | null;
 };

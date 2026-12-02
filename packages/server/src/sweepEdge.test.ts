@@ -6,8 +6,22 @@ import { createSeek } from "./matchmake.ts";
 import { MemoryNotifyStore } from "./notifyStore.ts";
 import { MemorySeekStore } from "./seekStore.ts";
 import { MemoryStore } from "./store.ts";
-import { handleMatchmake, handleSweepDeadlines, handleSweepTurnAlerts, matchmakeFetchHandler } from "./sweepEdge.ts";
-import { alertSweepWorld, DEADLINE_MATCH, deadlineWorld, SERVICE_KEY, sweepRequest } from "./test/sweeps.ts";
+import {
+  handleExpireReplays,
+  handleMatchmake,
+  handleSweepDeadlines,
+  handleSweepTurnAlerts,
+  matchmakeFetchHandler,
+} from "./sweepEdge.ts";
+import {
+  alertSweepWorld,
+  DEADLINE_MATCH,
+  deadlineWorld,
+  EXPIRED_MATCH,
+  expireReplaysWorld,
+  SERVICE_KEY,
+  sweepRequest,
+} from "./test/sweeps.ts";
 
 /** One sweep handler with a fresh world: how to call it and what it ran. */
 type Subject = {
@@ -80,6 +94,17 @@ const subjects: Subject[] = [
           dueCalls: w.dueCalls,
           changed: async () => JSON.stringify(w.store.stored("match-K7QZ-deadline")) !== before,
         }),
+        setKey: (key) => (w.deps.serviceKey = key),
+      };
+    },
+  },
+  {
+    name: "expire-replays",
+    world: async (now) => {
+      const w = await expireReplaysWorld(now);
+      return {
+        call: (request) => handleExpireReplays(w.deps, request),
+        ran: () => ({ dueCalls: w.dueCalls, changed: () => Promise.resolve(!w.archives.has(EXPIRED_MATCH)) }),
         setKey: (key) => (w.deps.serviceKey = key),
       };
     },

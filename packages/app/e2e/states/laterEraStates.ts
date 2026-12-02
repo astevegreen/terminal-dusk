@@ -27,9 +27,9 @@ export const LATER_ERA_STATES = [
 
 /**
  * The same states in Era 1's theme, taken in the later eras' run too, so each piece's box can be compared with the
- * same state in the later themes within one run. An era's scoring walk is not among them: it shows the frame that
- * starts the next era (ScoringWalk.tsx), so it wears the next era's theme. Era 1's theme is held on the scoring page
- * (eraPages.e2e.ts) instead.
+ * same state in the later themes within one run. An era's scoring walk is not among them: Era 1's own walk, which
+ * wears Era 1's theme until Continue (ScoringWalk.tsx), is checked in era1Game.e2e.ts and on the scoring page
+ * (eraPages.e2e.ts).
  */
 export const BASELINE_STATES: readonly string[] = LATER_ERA_STATES.filter((s) => !s.startsWith("era scoring"));
 

@@ -1,11 +1,15 @@
 // The sweep Edge Functions' handlers (docs/architecture.md, Decision 5, "Scheduled jobs"): `sweep-deadlines`
-// runs `sweepDeadlines` and `sweep-turn-alerts` runs `sweepTurnAlerts` when the scheduled job calls them. Only
+// runs `sweepDeadlines`, `sweep-turn-alerts` runs `sweepTurnAlerts`, `matchmake` runs `matchmake` and
+// `expire-replays` runs `expireReplays` (daily, #862) when the scheduled jobs call them. Only
 // the server may call them, so a call must present the service role key. Kept here, not in the Deno entries,
 // so every decision is tested. The reply holds only counts: never a match id, player id, address or the key.
 import type { Ruleset, RulesetId } from "@terminal-dusk/engine";
 import type { ArchiveStore } from "./archiveStore.ts";
 import type { DeadlineStore } from "./deadlineStore.ts";
 import { serveFetch } from "./edge.ts";
+import { EXPIRE_REPLAY_STATUSES, expireReplays, expireReplaysLine } from "./expireReplays.ts";
+import type { ExpireReplayResult } from "./expireReplays.ts";
+import type { ReplayEndStore } from "./replayEndStore.ts";
 import type { FetchRequest, MakeResponse } from "./edge.ts";
 import type { HttpReply, HttpRequest } from "./http.ts";
 import { MATCHMAKE_STATUSES, matchmake } from "./matchmake.ts";
@@ -43,6 +47,38 @@ export function handleSweepDeadlines(deps: SweepDeadlinesDeps, request: HttpRequ
 export function handleSweepTurnAlerts(deps: SweepTurnAlertsDeps, request: HttpRequest): Promise<HttpReply> {
   const run = (now: number): Promise<TurnAlertResult[]> => sweepTurnAlerts(deps.alerts, now);
   return handleSweep(deps, request, TURN_ALERT_STATUSES, run);
+}
+
+/**
+ * The replay clean-up's deps (#862): the archive store it deletes from, the match store it reads game ends from, and
+ * an optional logger that gets only counts and match ids (`expireReplaysLine`).
+ */
+export type ExpireReplaysDeps = SweepAccess & {
+  archives: ArchiveStore;
+  ends: ReplayEndStore;
+  log?: (line: string) => void;
+};
+
+/** The plain-data `expire-replays` handler: 200 with `{ results: <count of each status> }`, or a refusal. */
+export function handleExpireReplays(deps: ExpireReplaysDeps, request: HttpRequest): Promise<HttpReply> {
+  const run = async (now: number): Promise<ExpireReplayResult[]> => {
+    const results = await expireReplays(deps.archives, deps.ends, now);
+    try {
+      deps.log?.(expireReplaysLine(results));
+    } catch {
+      // Logging never changes the reply.
+    }
+    return results;
+  };
+  return handleSweep(deps, request, EXPIRE_REPLAY_STATUSES, run);
+}
+
+/** A fetch-style handler around `handleExpireReplays`. */
+export function expireReplaysFetchHandler<R>(
+  deps: ExpireReplaysDeps,
+  respond: MakeResponse<R>,
+): (request: FetchRequest) => Promise<R> {
+  return serveFetch((request) => handleExpireReplays(deps, request), respond);
 }
 
 export type MatchmakeEdgeDeps = SweepAccess & { matchmake: MatchmakeDeps };

@@ -84,6 +84,8 @@ const DOORS: Door[] = [
       "supabase/functions/matchmake/index.ts: ranked or matchmaking code (matchmake, matchmakeFetchHandler, seeks)",
       "supabase/migrations/20261104000000_seek.sql: ranked or matchmaking code (matchmake, matchmake_job, ranked, seek, seek_player)",
       "supabase/migrations/20261107000000_seek_platform.sql: ranked or matchmaking code (ranked, seek)",
+      // #862: replaces call_sweep to add expire-replays, so it repeats the seek migration's 'matchmake' name.
+      "supabase/migrations/20261203000000_expire_replays.sql: ranked or matchmaking code (matchmake)",
     ],
     async tryAs(entitlements, platform) {
       const matches = new MemoryStore();

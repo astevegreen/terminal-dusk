@@ -158,7 +158,10 @@ card is played for points, "Event first" and "Points first" choose when its even
 decision the rules ask, in turn, and an answer once given is final (Product calls, Undo: free undo while building an
 answer, none after confirming). So the prototype's "Back" becomes "Cancel", only after "Intervene", before a country
 is picked. Icons are drawn as SVG, and numbers use tabular figures so they don't jump as they change. Motion comes
-from events only (Decision 6).
+from events only (Decision 6). While an era's scoring walks (the scoring card, then its total), the whole page, with
+the tutorial coach, offers and Test mode bar beside the game, keeps that era's theme, and the strip keeps its name,
+though the engine has already started the next era: the next era shows after Continue (owner, 2 Dec, #785). The strip
+also keeps the last turn the screen saw, with all its plays made (Claude's choice, not the owner's words).
 
 ### A phone, your turn, nothing open
 

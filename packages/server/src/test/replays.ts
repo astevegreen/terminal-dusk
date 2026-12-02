@@ -63,6 +63,6 @@ export function brokenArchives(how: "throws" | "rejects"): ArchiveStore & { call
     if (how === "throws") throw new Error("archive store down");
     return Promise.reject(new Error("archive store down"));
   };
-  const store = { calls: 0, put: fail, get: fail };
+  const store = { calls: 0, put: fail, get: fail, list: fail, remove: fail };
   return store;
 }
