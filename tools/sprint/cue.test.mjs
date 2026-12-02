@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { WHO_AM_I } from "../github-trust.mjs";
+import { restGh, restIssue } from "./rest.fake.mjs";
 import { makeTempDir } from "../hooks/test-helpers.mjs";
 import { eastern, newWindow, nightShiftWork } from "./cue.mjs";
 import { main } from "./queue.mjs";
@@ -67,26 +67,12 @@ test("window start opens it on this computer, ids records the scheduled tasks, s
 
 test("the night shift gets nothing while this computer's window is open, and works again after it", () => {
   const dir = fresh();
-  const gh = (args) => {
-    const key = args.join(" ");
-    if (key.startsWith("issue list --state open"))
-      return JSON.stringify([
-        {
-          number: 5,
-          title: "[task] R5: x",
-          author: { login: "greenbeanbot" },
-          labels: [{ name: "ready" }],
-          body: "",
-          comments: [],
-        },
-      ]);
-    if (key.startsWith("issue list --state all"))
-      return JSON.stringify([{ number: 5, title: "[task] R5: x", author: { login: "greenbeanbot" } }]);
-    if (key.startsWith("api repos/{owner}/{repo}/collaborators")) return "greenbeanbot\n";
-    if (key === WHO_AM_I.join(" ")) return "greenbean-agent[bot]\n"; // the agents' account, not the owner's
-    if (args[0] === "api") return "2026-10-27T11:00:00Z\n";
-    return "[]";
-  };
+  const { gh } = restGh({
+    issues: [restIssue({ number: 5, title: "[task] R5: x", labels: ["ready"] })],
+    team: ["greenbeanbot"],
+    login: "greenbean-agent[bot]", // the agents' account, not the owner's
+    mainChangedAt: "2026-10-27T11:00:00Z",
+  });
   const night = (now) => run(["next", "night"], { dir, gh, now, freeMb: 16000, localMinutes: 60 }).json;
   assert.equal(night(CUE).mode, "build", "no window yet");
   run(["window", "start"], { dir });

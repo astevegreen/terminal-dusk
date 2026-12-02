@@ -137,14 +137,9 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   `pnpm -r run lint` today. Its type-aware rules need TypeScript 7 (`oxlint-tsgolint`). `npx @oxlint/migrate`
   converts `eslint.config.js`; custom rules would need its JS plugins, still alpha; the output formatter
   `tools/eslint-formatter.mjs` and the gate's failure filter would need checking. [6 Nov 2026, owner's research request]
-- Cloud sessions get HTTP 403 from GitHub's GraphQL API, and `tools/sprint/queue.mjs` still reads and writes through
-  it: `loadSnapshot` (`:70`, `gh issue list` and `gh pr list`), so `next`, `status`, `digest` and `move` stop there
-  before `move`'s REST writes; `statusFacts` (`:164`), `status --write` (`:320`) and `digest` (`:329`).
-  `tools/github-rest.mjs` has the REST calls to start from. [27 Nov 2026, #665]
 - With no REST route, `gh pr ready`, `gh pr merge --auto` (`tools/sprint/moves.mjs:174`) and `gh issue pin`
   (`tools/gemini-audit.mjs:152`) stay undone in a cloud session, which is told so; the CCR routes the 403 names could
   do them. [27 Nov 2026, #665]
-- `tools/sprint/queue.mjs` is past 350 lines (358). [27 Nov 2026, #665]
 - In a cloud session the Gemini API fallback (#529) reviews an ordinary `pr <n>`, but three audits still end in
   verdict `retry` there: the rail audit (`tools/gemini-audit.mjs:215-219`), a diff too long to send whole
   (`tools/gemini/gemini-api.mjs:60`), and spec and repo audits (`gemini-api.mjs:66`). Each is a choice the code comments explain;
