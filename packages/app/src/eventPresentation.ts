@@ -90,6 +90,12 @@ export const eventPresentation: EventPresentation = {
   eraStarted: {
     log: (event, names) => `${names.era(event.era)} started: ${event.cardsAdded} cards shuffled into the draw pile.`,
   },
+  openingRevealed: {
+    log: (event, names) =>
+      "Opening cards: " +
+      event.picks.map((p) => SIDE_NAME[p.by] + " picked " + names.card(p.card)).join(", then ") +
+      ".",
+  },
   contingencyDrawn: { log: (event) => `A contingency was drawn from ${deckText(event.deck)}: ${event.value}.` },
   abilityRedraw: {
     log: (event) =>

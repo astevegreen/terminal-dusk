@@ -107,11 +107,21 @@ describe("WatchView on the six-region map (#768)", () => {
 });
 
 describe("a watcher sees the end panels too (#822)", () => {
-  it("shows the opening picks panel on a frame with both opening cards in play", async () => {
+  it("shows the opening picks panel on the frame that reveals both opening cards", async () => {
     const { live } = await watched(sixRegionMapConfig());
     const pub = live.view.public;
+    // The panel reads the picks from the reveal's event (#812), as a watcher's frame carries it.
+    const revealed: Frame["events"][number] = {
+      kind: "openingRevealed",
+      visibility: "public",
+      picks: [
+        { card: "t9", by: "sae" },
+        { card: "t3", by: "lio" },
+      ],
+    };
     const frame: Frame = {
       ...live,
+      events: [revealed],
       view: { ...live.view, public: { ...pub, inPlay: ["t9", "t3"], inPlayBy: ["sae", "lio"] } },
     };
     await draw(frame, "rival", null);

@@ -136,6 +136,16 @@ function revealOpening(
   const saeFirst = ops(saePick) > ops(lioPick);
   state.public.inPlay = saeFirst ? [saePick, lioPick] : [lioPick, saePick];
   state.public.inPlayBy = saeFirst ? ["sae", "lio"] : ["lio", "sae"];
+  const [firstCard, secondCard] = state.public.inPlay as [CardId, CardId];
+  const [firstBy, secondBy] = state.public.inPlayBy as [Side, Side];
+  events.push({
+    kind: "openingRevealed",
+    visibility: "public",
+    picks: [
+      { card: firstCard, by: firstBy },
+      { card: secondCard, by: secondBy },
+    ],
+  });
   return startEvent(ruleset, state, events, budget);
 }
 

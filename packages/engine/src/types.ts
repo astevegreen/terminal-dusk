@@ -144,6 +144,15 @@ export type MarkerEvent = { kind: "marker"; visibility: "public"; label: string;
 export type DrawPileReshuffled = { kind: "drawPileReshuffled"; visibility: "public"; cards: number };
 /** `side` had no card left for a play it owed and passed it (turn.ts). Public: every view shows hand sizes. */
 export type PlayPassed = { kind: "playPassed"; visibility: "public"; side: Side };
+/**
+ * The two opening cards were revealed (turn.ts, revealOpening): `picks` in the order they resolve, each with the side that
+ * picked it. Both are face up in `inPlay` from then on, so the event is public.
+ */
+export type OpeningRevealed = {
+  kind: "openingRevealed";
+  visibility: "public";
+  picks: [{ card: CardId; by: Side }, { card: CardId; by: Side }];
+};
 /** A new era started: `cardsAdded` of its cards were shuffled into the draw pile. Never which cards. */
 export type EraStarted = { kind: "eraStarted"; visibility: "public"; era: EraId; cardsAdded: number };
 /**
@@ -166,6 +175,7 @@ export type PublicEvent =
   | Intervened
   | Realigned
   | EraStarted
+  | OpeningRevealed
   | DrawPileReshuffled
   | PlayPassed
   | ContingencyDrawn

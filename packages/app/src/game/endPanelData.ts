@@ -5,20 +5,32 @@ import { regionNamer } from "../displayText.ts";
 
 export type OpeningPick = { card: CardId; by: Side };
 
+/** The opening picks of the newest `openingRevealed` event seen: `turn` is the turn it came in, `seq` the frame's. */
+export type OpeningMemory = { seq: number; turn: number; picks: OpeningPick[] | null };
+
+export const NO_OPENING: OpeningMemory = { seq: -1, turn: -1, picks: null };
+
 /**
- * The two opening picks once revealed, in the order they resolve, as the frame's `inPlay` and `inPlayBy` give them
- * (they are both there only from the reveal: before it `inPlay` is empty and the picks are secret). Null at any other
- * time: a card played in the turn has one card in play, so two cards by two different sides are the opening cards.
+ * What the opening panel knows, kept as frames arrive: the picks of the newest frame whose events hold an
+ * `openingRevealed` (both cards in resolve order, with who picked each), however far the game has moved on by the next
+ * frame. Frames without the event keep what was known. Events only (Decision 6): no pile is compared.
  */
-export function openingPicks(pub: PublicState): OpeningPick[] | null {
-  if (pub.status.kind !== "active" || pub.inPlay.length !== 2) return null;
-  const [first, second] = pub.inPlay;
-  const [by1, by2] = pub.inPlayBy;
-  if (first === undefined || second === undefined || !by1 || !by2 || by1 === by2) return null;
-  return [
-    { card: first, by: by1 },
-    { card: second, by: by2 },
-  ];
+export function rememberOpening(
+  memory: OpeningMemory,
+  frame: { seq: number; events: readonly GameEvent[]; decision: unknown; view: { public: PublicState } },
+): OpeningMemory {
+  if (frame.seq === memory.seq) return memory;
+  const revealed = frame.events.findLast((event) => event.kind === "openingRevealed");
+  if (revealed?.kind !== "openingRevealed") {
+    // The first later frame that asks this viewer something ends the panel: it would cover what that decision taps.
+    return { ...memory, seq: frame.seq, picks: frame.decision == null ? memory.picks : null };
+  }
+  return { seq: frame.seq, turn: frame.view.public.turn, picks: revealed.picks.map((p) => ({ ...p })) };
+}
+
+/** The picks to show on `pub`'s turn: those the memory holds if they were revealed this turn and the game is on. */
+export function openingPicks(memory: OpeningMemory, pub: PublicState): OpeningPick[] | null {
+  return pub.status.kind === "active" && memory.turn === pub.turn ? memory.picks : null;
 }
 
 export type ScoreRow = { region: string; lio: number; sae: number };

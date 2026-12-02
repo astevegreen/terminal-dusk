@@ -52,6 +52,14 @@ const EVERY: { [K in EventKind]: Extract<GameEvent, { kind: K }> } = {
   },
   drawPileReshuffled: { kind: "drawPileReshuffled", visibility: "public", cards: 12 },
   eraStarted: { kind: "eraStarted", visibility: "public", era: "era2", cardsAdded: 20 },
+  openingRevealed: {
+    kind: "openingRevealed",
+    visibility: "public",
+    picks: [
+      { card: "o1", by: "sae" },
+      { card: "o2", by: "lio" },
+    ],
+  },
   contingencyDrawn: { kind: "contingencyDrawn", visibility: "public", deck: "world", value: 2 },
   abilityRedraw: { kind: "abilityRedraw", visibility: "public", side: "lio", deck: "lio", setAside: 1 },
   abilityReady: { kind: "abilityReady", visibility: "public", side: "sae" },
@@ -99,6 +107,7 @@ const EVERY: { [K in EventKind]: Extract<GameEvent, { kind: K }> } = {
 /** The cards each fixture's line names, in the order it names them; every kind not here names none. */
 const NAMED: Partial<Record<EventKind, CardId[]>> = {
   cardDrawn: ["c7"],
+  openingRevealed: ["o1", "o2"],
   modifierStarted: ["m1"],
   modifierEnded: ["m2"],
   triggerSet: ["t1"],

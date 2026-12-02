@@ -75,7 +75,22 @@ exports[`golden replay: refilling hands > deals, refills and reshuffles exactly 
         "l1",
         "s5",
       ],
-      "events": [],
+      "events": [
+        {
+          "kind": "openingRevealed",
+          "picks": [
+            {
+              "by": "lio",
+              "card": "l1",
+            },
+            {
+              "by": "sae",
+              "card": "s5",
+            },
+          ],
+          "visibility": "public",
+        },
+      ],
       "turn": 1,
     },
     {
@@ -187,7 +202,22 @@ exports[`golden replay: refilling hands > deals, refills and reshuffles exactly 
         "s3",
         "s1",
       ],
-      "events": [],
+      "events": [
+        {
+          "kind": "openingRevealed",
+          "picks": [
+            {
+              "by": "lio",
+              "card": "s3",
+            },
+            {
+              "by": "sae",
+              "card": "s1",
+            },
+          ],
+          "visibility": "public",
+        },
+      ],
       "turn": 2,
     },
     {
@@ -298,7 +328,22 @@ exports[`golden replay: refilling hands > deals, refills and reshuffles exactly 
         "l4",
         "l5",
       ],
-      "events": [],
+      "events": [
+        {
+          "kind": "openingRevealed",
+          "picks": [
+            {
+              "by": "lio",
+              "card": "l4",
+            },
+            {
+              "by": "sae",
+              "card": "l5",
+            },
+          ],
+          "visibility": "public",
+        },
+      ],
       "turn": 3,
     },
     {
