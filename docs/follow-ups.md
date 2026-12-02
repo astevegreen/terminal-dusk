@@ -145,13 +145,6 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - `pnpm gate` lints packages only, so `tools/` can collect lint errors unseen (a `no-useless-escape` sat in
   `tools/hooks/handoff-nudge.test.mjs`): decide whether the gate lints changed tool files. [28 Nov 2026, temp-folder
   clean-up]
-- `packages/app/e2e/server.test.ts:27` ("is never a port another run is serving on") starts five Node processes
-  inside vitest's 5 s default and times out when a full `pnpm gate` runs beside other work on this PC (three times on
-  30 Nov; it passes alone, 5 of 5): give it its own time limit, as #804 did for the whole-game tests. [1 Dec 2026,
-  overnight gate runs on #805 and #806]
-- `packages/app/e2e/mapPicking.e2e.ts:253` ("the List offers the same countries as buttons…") hit Playwright's 30 s
-  limit on CI's e2e shard 1 and passed on its retry (run 46567091234 on #806, a change that doesn't touch it); CI
-  fails a run with a flaky test. Find what it waits on. [1 Dec 2026, CI on #806]
 - Past 350 lines on main (15a0de3), outside `tools/sprint`, `tools/hooks` and `tools/gates`: `tools/gemini/agy.mjs`
   (402), `tools/gemini/agy.test.mjs` (401) and `tools/gemini-audit.mjs` (400). Split each by what it covers when
   next touched. [1 Dec 2026, overnight audit rotation]

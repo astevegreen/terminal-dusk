@@ -197,12 +197,14 @@ body:has(.game-page) {
   bottom: 2px;
   pointer-events: none;
 }
-/* The List is a page to read: it takes only the row between the bars, on a plain background, and scrolls. */
+/* The List is a page to read: it takes only the row between the bars, on a plain background, and scrolls. The card in
+   play's folded tab lies over the map's bottom left (playedCard.css), so the List ends with room for it: its last
+   countries scroll clear of the tab instead of staying under it. */
 .game > .game-map:has(> .dm[data-mode="list"]) {
   grid-row: map;
   display: block;
   overflow: auto;
-  padding: 4px;
+  padding: 4px 4px calc(4px + var(--played-tab-room));
   background: var(--game-bg);
 }
 .game .dm[data-mode="list"] {
