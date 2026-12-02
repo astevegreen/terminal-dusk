@@ -74,10 +74,9 @@
 .dm .dm-head > .dm-head-region[data-current] {
   visibility: inherit;
 }
+/* One line each, never cut short with "…" (#785): the header is as wide as the widest region's words. */
 .dm-head-region > strong,
 .dm-head-region > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 .dm-head-region > strong {

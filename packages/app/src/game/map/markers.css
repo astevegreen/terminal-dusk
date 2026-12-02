@@ -37,7 +37,9 @@
   justify-content: space-between;
   width: var(--map-plaque-w);
   height: var(--map-plaque-h);
-  padding: 2px 3px 3px;
+  /* 1 px above and below (2 and 3 before #785), so the name's line can be as tall as its letters on the large
+     screen's 36 px plaque. */
+  padding: 1px 3px;
   border-top: var(--map-plaque-bar) solid var(--side-none-text);
   border-radius: var(--map-plaque-radius);
   background: var(--map-plaque-fill);
@@ -53,6 +55,9 @@
   justify-content: space-between;
   gap: 1px;
   overflow: hidden;
+  /* As tall as its letters: at the marker's line-height of 1 their tops and tails ran 2 px past the line and were cut
+     (#785). The plaque's padding gave the room (above). */
+  line-height: 1.3;
   font-family: var(--map-name-font);
   font-size: var(--map-plaque-name-size);
   font-weight: bold;

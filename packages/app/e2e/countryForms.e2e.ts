@@ -111,6 +111,33 @@ test("every country's tap target is at least 44 px each way, whole map and zoome
   expect(await smallTargets(page)).toEqual([]);
 });
 
+/** Every plaque on screen whose name line or numbers reach past the plaque's own box. */
+const spilledPlaques = (page: Page): Promise<string[]> =>
+  page.locator(".dm-marker .dm-plaque:visible").evaluateAll((plaques) =>
+    plaques.flatMap((plaque) => {
+      const p = plaque.getBoundingClientRect();
+      const out = [...plaque.children].some((row) => {
+        const r = row.getBoundingClientRect();
+        return r.top < p.top - 0.5 || r.bottom > p.bottom + 0.5 || r.left < p.left - 0.5 || r.right > p.right + 0.5;
+      });
+      return out ? [plaque.closest<HTMLElement>(".dm-marker")!.dataset["country"]!] : [];
+    }),
+  );
+
+test("a plaque holds its name, as tall as its letters, and its numbers inside it, whole map and zoomed in (#785)", async ({
+  page,
+}) => {
+  await startWhole(page);
+  if (phone(page)) await tapRegion(page, "Europe");
+  await expect(page.locator(".dm-marker .dm-plaque:visible").first()).toBeVisible();
+  expect(await spilledPlaques(page)).toEqual([]);
+  // The name's letters fit its line: its scroll height is its height (#785, the plaques' text).
+  const tall = await page
+    .locator(".dm-marker .dm-name:visible")
+    .evaluateAll((names) => names.filter((n) => n.scrollHeight > n.clientHeight).map((n) => n.textContent));
+  expect(tall).toEqual([]);
+});
+
 test("outside a decision, a badge on the whole map zooms into its region, and any other country opens its details", async ({
   page,
 }) => {
