@@ -5,6 +5,7 @@
 // test's output folder and attached.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
+import { mapForm, tapRegion } from "./mapTaps.ts";
 import { box, shoot } from "./measure.ts";
 import { logButton } from "./menu.ts";
 import type { ScoringPage } from "./scoring/scoring.tsx";
@@ -103,6 +104,39 @@ test("with the log pinned at the side, the card sits beside the log, not under i
   const shown = await shownRegion(page);
   expect(shown.bad).toEqual([]);
   await shoot(page, testInfo, "777", "beside-the-log");
+});
+
+// The card names the region it scores, so the region header steps aside while it shows: at 1280 the header (606 px,
+// one width in every era since #785) has no room beside the Map tools and the card, and its arrows and its own
+// "Next region" would fight the card's. Decision (architect) on #785.
+test("while the card walks the regions, the region header is hidden and the card's Next region is the only one (#785)", async ({
+  page,
+}, testInfo) => {
+  for (const pinned of [false, true]) {
+    if (pinned) await page.setViewportSize({ width: 1280, height: 800 });
+    await openScoringPage(page);
+    if (pinned) {
+      await logButton(page).click();
+      await page.locator(".game-drawer-pin").click();
+    }
+    await score(page);
+    await expect(card(page)).toBeVisible();
+    const where = pinned ? "with the log pinned" : "";
+    // Zoomed in, where the header would otherwise show.
+    await expect.poll(async () => (await mapForm(page)).whole, where).toBe(false);
+    await page.evaluate(() => new Promise((done) => setTimeout(done, 250)));
+    await expect(page.locator(".dm-header"), where).toBeHidden();
+    await expect(page.getByRole("button", { name: "Next region", exact: true }), where).toHaveCount(1);
+    await expect(card(page).getByRole("button", { name: "Next region", exact: true }), where).toBeVisible();
+    await shoot(page, testInfo, "785", pinned ? "no-header-beside-the-log" : "no-header-while-scoring");
+    // Once the walk is over, zooming in shows the header again.
+    await card(page).getByRole("button", { name: "Skip to the end" }).click();
+    await total(page).getByRole("button", { name: "Continue" }).click();
+    await expect(total(page)).toBeHidden();
+    await expect.poll(async () => (await mapForm(page)).whole, where).toBe(true);
+    await tapRegion(page, "Europe");
+    await expect(page.locator(".dm-header"), where).toBeVisible();
+  }
 });
 
 test("after the last region the total panel shows every region and the track, with no scroll, and Continue closes it", async ({

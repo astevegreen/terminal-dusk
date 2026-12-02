@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { HomeSound } from "../audio/soundControls.tsx";
 import type { AiTier } from "../vsAi/aiOpponent.ts";
 import { DEFAULT_TIER, DifficultyPicker } from "../vsAi/difficulty.tsx";
+import { SCREEN_THEME } from "../game/themes/eraTheme.ts";
 import { HomeMap } from "./HomeMap.tsx";
 import "../game/typeScale.css";
 import "./home.css";
@@ -41,7 +42,7 @@ export function Home({
   onTier?: ((tier: AiTier) => void) | undefined;
 }>) {
   return (
-    <main className="home">
+    <main className="home" data-theme={SCREEN_THEME}>
       <HomeMap />
       <div className="home-panel">
         <h1>Terminal Dusk</h1>

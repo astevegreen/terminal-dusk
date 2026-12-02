@@ -3,11 +3,18 @@
    figures in even columns, like a live chart's. It gives the map's and the furniture's settings new values and never a
    size, so the layout is the same as in every era. The world picture is dimmed a little so the neon reads over it
    (the owner's decision on #481). Evokes the period; copies no real product. */
-:is(.game, .replay)[data-theme="dashboard"] {
+:root [data-theme="dashboard"] {
+  /* Screens (#784): the chosen entry's fill and the tutorial coach's ring. */
+  --screen-chosen-bg: #1f3d3a;
+  --coach-ring: #ffb000;
+  --coach-ring-edge: rgb(0 0 0 / 0.7);
   /* The sides stay blue and red, as clear chart colours, deep enough for white numbers. */
   --map-lio: #2160d8;
   --map-sae: #c9252b;
   --map-none: #4b5563;
+  --side-lio-text: #a8c8ff;
+  --side-sae-text: #ffadb2;
+  --side-none-text: #8b95a3;
 
   --map-font: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --map-name-font: "Segoe UI", Roboto, Arial, "Liberation Sans", "Helvetica Neue", sans-serif;
@@ -41,12 +48,12 @@
   --map-place-edge: #101317;
 
   --map-region-text: #e6edf3;
-  --map-region-text-closed: #8b949e;
+  --map-region-text-closed: #99a2ad;
   --map-region-text-on-picture: #f0fdfa;
   --map-region-text-shadow: 0 0 6px #0f766e, 0 1px 2px #000;
-  --map-credit-text: #8b949e;
+  --map-credit-text: #b4bcc6;
 
-  --map-marker-edge: #5eead4;
+  --map-marker-edge: #101317;
   --map-marker-text: #ffffff;
   --map-home-fill: #f0fdfa;
   --map-badge-fill: #f0fdfa;
@@ -61,7 +68,6 @@
   --map-focus: #5eead4;
   --map-pick: #f0fdfa;
   --map-pick-glow: rgba(45, 212, 191, 0.9);
-  --map-dim-filter: saturate(0.3) brightness(0.75);
 
   --map-chip-text: #ffffff;
   --map-chip-edge: #5eead4;
@@ -79,11 +85,11 @@
   --track-bg: #1f242b;
   --track-middle: #5eead4;
   --track-marker: #f0fdfa;
-  --track-marker-edge: #2dd4bf;
+  --track-marker-edge: #101317;
   --strip-chip-bg: rgb(28 33 40 / 0.92);
   --lifted-shadow: 0 0 0 1px rgb(45 212 191 / 0.6), 0 0 14px rgb(45 212 191 / 0.35);
-  --game-disabled-fg: #7e8388;
-  --decision-disabled-bg: #7e8388;
+  --game-disabled-fg: #a3a9b0;
+  --decision-disabled-bg: #8a9096;
   --decision-disabled-fg: #15181d;
   --game-text-shadow: none;
   --game-bar-shadow: 0 0 10px rgb(45 212 191 / 0.18);
@@ -91,21 +97,32 @@
   --game-ticker-mark-fg: #5eead4;
   --game-ticker-mark-bg: rgb(0 0 0 / 0);
   /* Backings' opacities and the emblems' colours (#783): each era sets them; today's values are the neutral ones. */
+  --card-picture-opacity: 0.55;
+  --card-picture-edge: #e6edf3;
   --map-tint-opacity: 0.38;
   --map-tint-closed-opacity: 0.6;
   --map-border-opacity: 0.8;
   --map-area-edge-on-picture-opacity: 0.35;
-  --map-dim-opacity: 0.45;
-  --map-chip-none-opacity: 0.6;
-  --emblem-mark: #ffffff;
-  --emblem-dim-opacity: 0.35;
-  --emblem-ring-track: rgba(127, 127, 127, 0.35);
+  /* Over the picture (#783, part 3): backings at their least opacity, the halo beside marks, and the dimmed look of
+     what can't be picked or has nothing to show. */
+  --map-backing-opacity: 0.78;
+  --map-label-backing: #101317;
+  --map-credit-backing: #101317;
+  --map-halo: #101317;
+  --map-dim-fill: #343b45;
+  --map-dim-text: #e0e6ed;
+  --map-dim-edge: #a6b0bd;
+  --emblem-mark: #101317;
+  --emblem-dim-disc: #6f7782;
+  --emblem-dim-mark: #101317;
+  --emblem-ring-track: #5e6a76;
 
   /* Numbers line up, as in a table of figures. */
   font-variant-numeric: tabular-nums;
 }
 /* Buttons on the furniture are thin neon outlines. The ticker and the hand's chips have their own look. */
-:is(.game, .replay)[data-theme="dashboard"]
+:root
+  [data-theme="dashboard"]
   :is(.game-top, .game-prompt, .game-banner, .game-drawer, .game-lifted, .game-menu-body, .dm-tools, .replay-controls)
   button:not(.game-ticker) {
   border: 1px solid var(--game-edge);
@@ -113,4 +130,14 @@
   background: var(--game-button-bg);
   color: var(--game-fg);
   font: inherit;
+}
+
+/* screens (#784): the home menu, the screens around a game and the pieces drawn beside it wear this theme too. Their
+   settings sit in the first rule; here, the buttons' corners. The colours and the lettering come from the
+   furniture's settings above. */
+:root
+  [data-theme="dashboard"]
+  :is(.screen, .home-panel, .game-page > :not(.game):not(:has(> .game)), .game-page > .full-game-offer)
+  :is(button, summary, input) {
+  border-radius: 3px;
 }

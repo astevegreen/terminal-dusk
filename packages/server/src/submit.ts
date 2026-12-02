@@ -3,6 +3,9 @@
 import type { Ruleset, RulesetId } from "@terminal-dusk/engine";
 import { hostSubmit } from "@terminal-dusk/host";
 import type { HostEffect, HostError, PlayerId, Submission } from "@terminal-dusk/host";
+import { writeArchive } from "./archive.ts";
+import type { ArchiveFailure } from "./archive.ts";
+import type { ArchiveStore } from "./archiveStore.ts";
 import { commitStep } from "./finalize.ts";
 import type { NotifyStore } from "./notifyStore.ts";
 import { keepWaiting, queueAlerts } from "./queueAlerts.ts";
@@ -11,12 +14,14 @@ import type { LoadedMatch, MatchStore, MatchWrite } from "./store.ts";
 /**
  * What the handler needs: where matches live, and the rulesets this server can run, by id. A saved move queues
  * its turn alerts in `notify`. Every deps names it, `undefined` only where no alert is wanted (tests), so a deps
- * built without it does not type-check and cannot silently stop turn alerts.
+ * built without it does not type-check and cannot silently stop turn alerts. The step that ends the game stores
+ * its replay archive in `archives` (#811), named the same way: `undefined` only in tests that want none.
  */
 export type SubmitDeps = {
   store: MatchStore;
   ruleset: (id: RulesetId) => Ruleset | undefined;
   notify: NotifyStore | undefined;
+  archives: ArchiveStore | undefined;
 };
 
 /**
@@ -27,8 +32,12 @@ export type SubmitRequest = { matchId: string; player: PlayerId; body: unknown; 
 
 export type ServerErrorCode = "matchNotFound" | "unknownRuleset" | "storageFailed";
 export type SubmitError = { code: HostError["code"] | ServerErrorCode; message?: string };
-export type SubmitOutcome =
-  { ok: true; value: { seq: number; effects: HostEffect[] } } | { ok: false; error: SubmitError };
+/**
+ * A saved step's seq and effects. `archive` is present only when the step ended the game and its replay archive
+ * could not be stored: the step stays saved, and the handler logs the code.
+ */
+export type SubmitSaved = { seq: number; effects: HostEffect[]; archive?: ArchiveFailure };
+export type SubmitOutcome = { ok: true; value: SubmitSaved } | { ok: false; error: SubmitError };
 
 /**
  * Takes one answer or resignation for one match. Every refusal comes back as an error and saves nothing.
@@ -51,7 +60,11 @@ export async function submit(deps: SubmitDeps, request: SubmitRequest): Promise<
   if (committed.value === "conflict") return refuse("staleSeq", "The game has moved on since that answer was made.");
   await queueAlerts(deps.notify, matchId, write.record.seq, effects, now);
   await keepWaiting(deps.notify, matchId, write, effects);
-  return { ok: true, value: { seq: write.record.seq, effects } };
+  // The finishing step's replay (#811): built from the record and secret just saved. A failure never undoes the move.
+  const archive =
+    write.record.status.kind === "over" ? await writeArchive(deps.archives, ruleset, write.record, write.secret) : null;
+  const saved: SubmitSaved = { seq: write.record.seq, effects };
+  return { ok: true, value: archive === null ? saved : { ...saved, archive } };
 }
 
 /** The host submission with the caller's id. The host checks the rest of the shape itself. */

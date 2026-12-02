@@ -18,7 +18,9 @@
   --card-picture-min-h: 96px;
   --card-picture-radius: 4px;
   /* The placeholder: the card's side colour, softened, with a faint frame. */
-  --card-picture-tint: 55%;
+  --card-picture-opacity: 0.55;
+  /* Its frame has a colour of its own: the furniture's edge colour falls short on the softened side colours. */
+  --card-picture-edge: #404040;
 }
 @media (min-width: 1000px) {
   .game {
@@ -60,14 +62,14 @@
   width: var(--card-picture-longest-w);
 }
 .game .card-picture-none {
-  border: 1px solid var(--game-edge);
-  background: color-mix(in srgb, var(--strip-neutral) var(--card-picture-tint), transparent);
+  border: 1px solid var(--card-picture-edge);
+  background: color-mix(in srgb, var(--strip-neutral) calc(var(--card-picture-opacity) * 100%), transparent);
 }
 .game .card-picture-none[data-side="lio"] {
-  background: color-mix(in srgb, var(--strip-lio) var(--card-picture-tint), transparent);
+  background: color-mix(in srgb, var(--strip-lio) calc(var(--card-picture-opacity) * 100%), transparent);
 }
 .game .card-picture-none[data-side="sae"] {
-  background: color-mix(in srgb, var(--strip-sae) var(--card-picture-tint), transparent);
+  background: color-mix(in srgb, var(--strip-sae) calc(var(--card-picture-opacity) * 100%), transparent);
 }
 .game .card-body {
   display: flex;

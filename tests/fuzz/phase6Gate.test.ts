@@ -58,6 +58,7 @@ function world() {
         store: matches,
         ruleset: (id) => (id === firstDeckRuleset.id ? firstDeckRuleset : undefined),
         notify: undefined,
+        archives: undefined,
       },
       { matchId, player, body: { resign: true }, now },
     );

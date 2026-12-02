@@ -1,22 +1,13 @@
 /* The home screen (#769): the map's picture covers the screen and one slim see-through panel lies over its left side,
    centred from top to bottom. At 844x390 the panel is under a third of the width and nothing scrolls; a large screen
    gets the same panel, larger. The colours and the lettering are the furniture's settings (as gameScreen.css names
-   them) and every size is a setting, so an era's theme can restyle them (#784). */
+   them), which the era theme the screen wears gives (#784; the root carries data-theme), and every size is a setting. */
 .home {
-  --game-fg: #f2f4f8;
-  --game-panel-bg: rgb(10 15 25 / 0.86);
-  --game-edge: #8b96a9;
-  --game-font: system-ui, sans-serif;
-  --home-button-bg: rgb(255 255 255 / 0.08);
-  --home-button-chosen-bg: rgb(255 255 255 / 0.22);
-  --home-credit-text: rgb(255 255 255 / 0.75);
-  --home-credit-shadow: 0 1px 2px #000;
-
   /* The panel: a third of the screen's width at most, and never so narrow that two entries can't share a row. */
   --home-panel-w: min(max(32vw, 260px), calc(100vw - 16px), 440px);
   --home-panel-side: 12px;
   --home-panel-pad: 8px;
-  --home-gap: 6px;
+  --home-gap: 4px;
   --home-radius: 6px;
   --home-title-size: var(--type-lg);
   --home-text-size: var(--type-sm);
@@ -69,8 +60,10 @@ body:has(> #root > .home) {
   right: 8px;
   bottom: 4px;
   margin: 0;
-  color: var(--home-credit-text);
-  text-shadow: var(--home-credit-shadow);
+  padding: 2px 6px;
+  border-radius: var(--home-radius);
+  background: var(--map-plaque-fill);
+  color: var(--game-fg);
   font-size: var(--home-small-size);
 }
 /* It scrolls only on a screen shorter than the phone it is made for, so every control can still be reached. */
@@ -108,13 +101,13 @@ body:has(> #root > .home) {
   padding: 4px 8px;
   border: 1px solid var(--game-edge);
   border-radius: var(--home-radius);
-  background: var(--home-button-bg);
+  background: var(--game-button-bg);
   color: var(--game-fg);
   font: 600 var(--home-text-size) / 1.2 var(--game-font);
   cursor: pointer;
 }
 .home-panel button:hover {
-  background: var(--home-button-chosen-bg);
+  background: var(--screen-chosen-bg);
 }
 .home-panel :is(button, input):focus-visible {
   outline: 2px solid var(--game-fg);
@@ -169,11 +162,11 @@ body:has(> #root > .home) {
   gap: 2px;
   border: 1px solid var(--game-edge);
   border-radius: var(--home-radius);
-  background: var(--home-button-bg);
+  background: var(--game-button-bg);
   cursor: pointer;
 }
 .difficulty-row label:has(:checked) {
-  background: var(--home-button-chosen-bg);
+  background: var(--screen-chosen-bg);
   font-weight: bold;
 }
 /* Mute and the volume slider (#646) in one row. */

@@ -51,6 +51,7 @@ export function inviteWorld(randomHostSide: Side = "lio"): InviteWorld {
     store: matches,
     ruleset: (id) => (id === firstDeckRuleset.id ? firstDeckRuleset : undefined),
     notify: undefined,
+    archives: undefined,
   };
   return { matches, invites, entitlements, deps, submitDeps };
 }

@@ -19,6 +19,7 @@ import { createVsAiSession } from "./session.ts";
 import type { VsAiOptions } from "./session.ts";
 import type { VsAiSession, VsAiSnapshot } from "./session.ts";
 import { createWorkerAi } from "./workerAi.ts";
+import { SCREEN_THEME, themeOfPage } from "../game/themes/eraTheme.ts";
 
 const TAP = { minHeight: 44, minWidth: 44 } as const;
 export const PRACTICE_NOTE = "Practice game with developer test cards";
@@ -54,7 +55,7 @@ export function SidePicker({
   onBack?: (() => void) | undefined;
 }>) {
   return (
-    <main>
+    <main className="screen" data-theme={SCREEN_THEME}>
       <h1>Play against the AI</h1>
       <p>{note}</p>
       {notice}
@@ -147,7 +148,7 @@ export function VsAiView({
   // In a game the note, Watch replay and New game wait in the status strip's menu, and the AI's refusal shows in the
   // thin banner, so the map gets the whole screen (L5, #485; #770).
   return (
-    <main className="game-page">
+    <main className="game-page" data-theme={themeOfPage(frame, snapshot.era)}>
       {frame ? (
         <FocusingGameScreen
           frame={frame}

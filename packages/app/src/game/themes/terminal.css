@@ -3,11 +3,18 @@
    gives the map's and the furniture's settings new values and never a size, so the layout is the same as in every
    era. The world picture takes a faint green cast (the owner's decision on #481: a theme may tint or dim it).
    Evokes the period; copies no real product. */
-:is(.game, .replay)[data-theme="terminal"] {
+:root [data-theme="terminal"] {
+  /* Screens (#784): the chosen entry's fill and the tutorial coach's ring. */
+  --screen-chosen-bg: #14401c;
+  --coach-ring: #ffb000;
+  --coach-ring-edge: rgb(0 0 0 / 0.7);
   /* The sides stay blue and red, a little deeper, so white numbers stay readable on them. */
   --map-lio: #1f5fae;
   --map-sae: #b3261e;
   --map-none: #46564a;
+  --side-lio-text: #a0c6ff;
+  --side-sae-text: #ffa69e;
+  --side-none-text: #7f9985;
 
   --map-font: "Cascadia Mono", Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
   --map-name-font: "Segoe UI", Roboto, Arial, "Liberation Sans", "Helvetica Neue", sans-serif;
@@ -41,10 +48,10 @@
   --map-place-edge: #020602;
 
   --map-region-text: #9dffa8;
-  --map-region-text-closed: #5f8f66;
+  --map-region-text-closed: #6fa078;
   --map-region-text-on-picture: #c8ffce;
   --map-region-text-shadow: 0 0 4px #0b3d12, 0 1px 2px #000;
-  --map-credit-text: #5f8f66;
+  --map-credit-text: #b8e6bf;
 
   --map-marker-edge: #020602;
   --map-marker-text: #ffffff;
@@ -61,10 +68,9 @@
   --map-focus: #9dffa8;
   --map-pick: #c8ffce;
   --map-pick-glow: rgba(90, 255, 120, 0.85);
-  --map-dim-filter: saturate(0.4) brightness(0.8);
 
   --map-chip-text: #ffffff;
-  --map-chip-edge: #020602;
+  --map-chip-edge: #c8ffce;
 
   /* The furniture: black glass with green lettering, and faint scan lines on the bars. */
   --game-bg: #050a05;
@@ -72,7 +78,7 @@
   --game-font: "Cascadia Mono", Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
   --game-bar-bg: repeating-linear-gradient(rgb(90 255 120 / 0.05) 0 1px, rgb(0 0 0 / 0) 1px 3px), rgb(3 12 4 / 0.84);
   --game-panel-bg: rgb(3 12 4 / 0.95);
-  --game-edge: #2f8f3a;
+  --game-edge: #35a042;
   --game-ticker-bg: rgb(90 255 120 / 0.08);
   --track-bg: #0f2e14;
   --track-middle: #9dffa8;
@@ -80,8 +86,8 @@
   --track-marker-edge: #020602;
   --strip-chip-bg: rgb(6 22 8 / 0.92);
   --lifted-shadow: 0 0 12px rgb(90 255 120 / 0.35);
-  --game-disabled-fg: #518557;
-  --decision-disabled-bg: #518557;
+  --game-disabled-fg: #7ab883;
+  --decision-disabled-bg: #5f9966;
   --decision-disabled-fg: #050a05;
   --game-text-shadow: 0 0 4px rgb(90 255 120 / 0.45);
   --game-bar-shadow: none;
@@ -89,19 +95,30 @@
   --game-ticker-mark-fg: #c8ffce;
   --game-ticker-mark-bg: rgb(0 0 0 / 0);
   /* Backings' opacities and the emblems' colours (#783): each era sets them; today's values are the neutral ones. */
+  --card-picture-opacity: 0.55;
+  --card-picture-edge: #c8ffce;
   --map-tint-opacity: 0.38;
   --map-tint-closed-opacity: 0.6;
   --map-border-opacity: 0.8;
   --map-area-edge-on-picture-opacity: 0.35;
-  --map-dim-opacity: 0.45;
-  --map-chip-none-opacity: 0.6;
-  --emblem-mark: #ffffff;
-  --emblem-dim-opacity: 0.35;
-  --emblem-ring-track: rgba(127, 127, 127, 0.35);
+  /* Over the picture (#783, part 3): backings at their least opacity, the halo beside marks, and the dimmed look of
+     what can't be picked or has nothing to show. */
+  --map-backing-opacity: 0.78;
+  --map-label-backing: #020602;
+  --map-credit-backing: #020602;
+  --map-halo: #020602;
+  --map-dim-fill: #2f3a31;
+  --map-dim-text: #d4e8d7;
+  --map-dim-edge: #9dbca2;
+  --emblem-mark: #020602;
+  --emblem-dim-disc: #6a7d6d;
+  --emblem-dim-mark: #020602;
+  --emblem-ring-track: #4e6e53;
 }
 
 /* Buttons on the furniture are green-outlined keys on black. The ticker and the hand's chips have their own look. */
-:is(.game, .replay)[data-theme="terminal"]
+:root
+  [data-theme="terminal"]
   :is(.game-top, .game-prompt, .game-banner, .game-drawer, .game-lifted, .game-menu-body, .dm-tools, .replay-controls)
   button:not(.game-ticker) {
   border: 1px solid var(--game-edge);
@@ -111,7 +128,7 @@
   font: inherit;
 }
 /* A blinking block cursor after the decision's question. It holds still for reduced motion. */
-:is(.game, .replay)[data-theme="terminal"] .decision-question > span:first-child::after {
+:root [data-theme="terminal"] .decision-question > span:first-child::after {
   content: "";
   display: inline-block;
   width: 0.55em;
@@ -127,7 +144,17 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  :is(.game, .replay)[data-theme="terminal"] .decision-question > span:first-child::after {
+  :root [data-theme="terminal"] .decision-question > span:first-child::after {
     animation: none;
   }
+}
+
+/* screens (#784): the home menu, the screens around a game and the pieces drawn beside it wear this theme too. Their
+   settings sit in the first rule; here, the buttons' corners. The colours and the lettering come from the
+   furniture's settings above. */
+:root
+  [data-theme="terminal"]
+  :is(.screen, .home-panel, .game-page > :not(.game):not(:has(> .game)), .game-page > .full-game-offer)
+  :is(button, summary, input) {
+  border-radius: 0;
 }

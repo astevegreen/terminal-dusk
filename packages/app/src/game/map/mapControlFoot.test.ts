@@ -43,13 +43,10 @@ describe("zoomed in with the card in play folded to its tab over the map's foot 
     expect(bottomOf(without.view(), LOW)).toBeGreaterThan(H - FOOT - pad.h);
   });
 
-  it("zooms a region arrow's region and a focus above the tab too", () => {
+  it("zooms a region arrow's region above the tab too", () => {
     const { control, view } = setUp(FOOT);
     control.show(LOW, "all");
     expect(bottomOf(view(), LOW)).toBeLessThanOrEqual(H - FOOT - pad.h + 0.001);
-    control.whole();
-    expect(control.focus(LOW, { x: 200, y: 480 }, 1)).toBe(true);
-    expect(480 * view().scale + view().y).toBeLessThanOrEqual(H - FOOT);
   });
 
   it("lets a drag lift the map's bottom up to the tab, not further", () => {

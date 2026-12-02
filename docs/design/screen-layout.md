@@ -99,6 +99,12 @@ The owner approved these changes (Decision 6 in `docs/architecture.md` now says 
        SAE to decide…".
 6. **The log button moves to the bottom bar**, so the top bar can be centred and symmetrical. LIO is on one side, SAE
    on the other, and the shared score track and Escalation are in the middle.
+7. **Where a player opens their profile.**
+   - Ratings come only from online ranked games, so the profile opens from the online lobby, not the home menu.
+   - Decided (owner, 2 Dec 2026, #842: option 1, "I approve all your other recommendations"):
+     - a "My profile" button in the online lobby, beside "Find a ranked game";
+     - it opens the player's own profile (rating and record as LIO and as SAE), and Back returns to the lobby;
+     - tapping another player's name to open their profile is not part of this; it can come later.
 
 ## Principles
 
@@ -129,7 +135,7 @@ in brackets.
 | Map             | the whole screen, behind everything         | 844x390 (1280x800)                 | the Blue Marble picture, borders, region labels, country plaques or badges                                                                             |
 | Status strip    | top edge, see-through, centred (note 6)     | 44 px tall (52)                    | menu, each side's emblem at its end, turn, era, score track, Escalation; under its middle, the thin banner with the prompt or the newest move (note 5) |
 | Region labels   | on the map, at "Whole map" only             | small                              | the region's name, each side's level as one to three pips and its points now; "closed" when Escalation shuts it                                        |
-| Region header   | under the strip, zoomed in only             | 42 px tall (50)                    | arrows to the previous and next region, the region's name, both sides' standing, closed or not                                                         |
+| Region header   | under the strip, zoomed in, not scoring     | 42 px tall (50)                    | arrows to the previous and next region, the region's name, both sides' standing, closed or not                                                         |
 | Map tools       | floating, top-left corner of the map        | 44 px buttons                      | Whole map, List                                                                                                                                        |
 | Country plaque  | on the country, wherever plaques fit        | 60x44 (62x36)                      | name, stability, LIO and SAE influence, a battleground mark, the controller's colour along the top                                                     |
 | Country badge   | on the country, where plaques would overlap | 26x18, 44 px to tap                | net influence: filled when controlled, outlined when only ahead, "=" when tied, a dot when empty; a battleground ring                                  |

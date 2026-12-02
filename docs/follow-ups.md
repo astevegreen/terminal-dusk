@@ -34,10 +34,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   decision banner, where card and country choices have not been since L6 (#486) and L7 (#487), and online games are
   on the map since #768: answer with `e2e/answer.ts`, re-check its 10-minute limit for a whole map game, and run it on
   the local stack (CI does not). [30 Nov 2026, #768]
-- Test the tutorial's never-stuck rule inside a whole match (`packages/app/src/tutorial/tutorialMatch.ts` `neverStuck`):
-  the placeholder lesson can't reach a step that refuses every legal answer. Once the real lesson exists, add a
-  lesson fixture whose coach step allows only an unaffordable country or a card used as a type it lacks.
-  [27 Nov 2026, agy on PR #661]
 - Events that arrive in one frame start their sounds at the same instant
   (`packages/app/src/audio/useEventSounds.tsx` `playEventSounds`): once sound files exist, listen to a busy move and
   stagger or merge them. [27 Nov 2026, #645]
@@ -61,8 +57,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   cannot give a deleted account a copy. It also clears a used gift code's `gift_code.redeemed_by` without making
   the code usable again: the table's check ties it to `redeemed_at`, so that check changes in a new migration (#710).
   [27 Nov 2026, #683, architect]
-- ProfileView has no entry point in the app and no Playwright smoke test: link it from a screen and add a smoke test
-  that opens it. [28 Nov 2026, reviewer on #728]
 - The approved home menu (`docs/design/screen-layout.md`, Home menu row) shows Continue game, Replays and Settings,
   but none of those screens exists, so the menu (`packages/app/src/home/HomeScreen.tsx`, #769) holds today's
   entries. Each is a new screen and needs its own task. [29 Nov 2026, reviewer on the Phase 3 issues]
@@ -71,10 +65,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   flipping which words are visible, which a screen reader may not announce although the box is `aria-live`: have
   `showInHeader` also write the shown words into a visually hidden live line, and try it with a screen reader.
   [30 Nov 2026, agy on #797]
-- `MapControl.focus` (`packages/app/src/game/map/mapControl.ts:211`), `focusTransform`
-  (`packages/app/src/game/map/fitTransform.ts:92`) and `PICK_SCALE` (`packages/app/src/game/map/layout.ts:51`) are
-  now used only by their tests: since #772 a tap target is 44 px at every zoom, so nothing zooms a country up to be
-  picked. Remove them, or give the focus zoom #773's header a use. [30 Nov 2026, #772]
 - On the phone's whole map (844x390) the badges in Europe and the Middle East touch or overlap a little
   (`packages/app/src/game/map/markers.css`): a tap goes to the nearer centre, but they are hard to tell apart. Look
   again once #773's region labels and #770's banner settle the map area's size. [30 Nov 2026, #772 screenshots]
@@ -83,6 +73,15 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   `packages/app/src/game/map/sixRegionLayout.ts`, and the clamp that keeps the drawing over the screen
   (`clampView`, `packages/app/src/game/map/fitTransform.ts`) can push Whole map's plaque margin off an edge. Look again
   with #773's region labels. [30 Nov 2026, #772 orchestrator check]
+- A refused answer shows the engine's code to the player, "Refused: illegalAnswer"
+  (`packages/app/src/game/thinBanner.tsx:102`, and Test mode's bar at `packages/app/src/testMode/TestModeScreen.tsx:75`):
+  give each refusal code a plain sentence in the banner, such as "That costs 2 points; you have 1". [2 Dec 2026, #785
+  refused-action screenshot]
+- An era's scoring walk is skipped if its scoring frame and a newer frame reach React in one batched render: the
+  hold (`packages/app/src/game/ScoringWalk.tsx:43`) only ever sees the newer frame, so it never finds that era's
+  scoring events. The fix is upstream: the frame store keeps the events of frames that were never drawn and hands
+  them to the hold. The test the reviewer asked for, two frames rendered in one `act`, isn't written yet.
+  [1 Dec 2026, reviewer on #818]
 
 ## Tests and tooling
 
@@ -142,6 +141,10 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - `pnpm gate` lints packages only, so `tools/` can collect lint errors unseen (a `no-useless-escape` sat in
   `tools/hooks/handoff-nudge.test.mjs`): decide whether the gate lints changed tool files. [28 Nov 2026, temp-folder
   clean-up]
+- `pnpm gate` checks only the changed packages, not the code that imports them, so a change to a server type can
+  pass locally and fail CI's type check in `tests/` (`tests/fuzz/phase6Gate.test.ts` imports
+  `packages/server/src/submit.ts`; #860 added a required `SubmitDeps.archives` and CI's fuzz and golden-suite runs
+  failed). Have the gate also type-check `tests/` when a package it imports changes. [2 Dec 2026, #860]
 - Past 350 lines on main (15a0de3), outside `tools/sprint`, `tools/hooks` and `tools/gates`: `tools/gemini/agy.mjs`
   (402), `tools/gemini/agy.test.mjs` (401) and `tools/gemini-audit.mjs` (400). Split each by what it covers when
   next touched. [1 Dec 2026, overnight audit rotation]
@@ -156,17 +159,12 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   `openingRevealed` (cards in resolve order and who picked, pushed in `revealOpening`, `packages/engine/src/turn.ts`),
   its log line and sound entry, re-recorded goldens, and `openingPicks` reading it from `frame.events`. See the
   architect's decision on #779. [30 Nov 2026, #779]
-- The online game over panel has no See the replay button: a finished online match's omniscient replay archive
-  (`hostArchive.ts`, Decision 3) is not written or served by `packages/server` yet. Once it is, give
-  `OnlineGameScreen` and `WatchScreen` a `loadReplay(matchId)` (`useReplay` in `online/watch/WatchScreen.tsx`) and set
-  the panel's `onReplay` from it. See the architect's decision on #779. [30 Nov 2026, #779]
+- An online replay does not mark the steps the host played for a late side: `ReplayFrame`
+  (`packages/host/src/types.ts:127-128`) has no `standIn`, and `hostArchive` rebuilds frames from the answer log, so
+  a replay's log never shows "Played for LIO (deadline passed):". The stored `match_event.stand_in` rows or the log's
+  answers would have to carry it into the frames. [2 Dec 2026, #811 Part A]
 - At 844x390 the region header (`packages/app/src/game/map/RegionHeader.tsx`) sits over the top edge of the game over
   panel (`packages/app/src/game/endPanels.css`, z-index 2), hiding the panel's first line behind its arrows. Keep
   the panel below the header or hide the header while the panel shows. [1 Dec 2026, #779 merge check, shot at 844x390]
-- `loadSnapshot` (`tools/sprint/snapshot.mjs:69-88` and `:149`) spawns `gh` about 4 times per open non-fork pull
-  request (`pulls/{n}`, check runs, status, comments) and once per open issue (comments), on top of about 6 list calls:
-  around 75 sequential spawns for one `next` with 30 issues and 10 pull requests, where it was 7. The output is right,
-  only slower. Read all comments in one paged `repos/{owner}/{repo}/issues/comments?since=` call and group them by
-  issue. [2 Dec 2026, reviewer on #844]
 
 ## Docs

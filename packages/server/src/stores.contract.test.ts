@@ -1,11 +1,13 @@
 // The store contracts (test/contracts/) run against the in-memory stores; stores.contract.stack.test.ts runs the
 // same contracts against their Supabase twins, so the fakes cannot drift from the real tables unseen.
 import { describe } from "vitest";
+import { MemoryArchiveStore } from "./archiveStore.ts";
 import { MemoryEntitlementStore } from "./entitlementStore.ts";
 import { inviteCode } from "./inviteCode.ts";
 import { MemoryInviteStore } from "./inviteStore.ts";
 import { MemoryNotifyStore } from "./notifyStore.ts";
 import { MemoryStore } from "./store.ts";
+import { archiveStoreContract } from "./test/contracts/archiveStore.ts";
 import { deadlineStoreContract } from "./test/contracts/deadlineStore.ts";
 import { entitlementChargebacksContract } from "./test/contracts/entitlementChargebacks.ts";
 import { entitlementReceiptsContract } from "./test/contracts/entitlementReceipts.ts";
@@ -30,6 +32,10 @@ describe("MemoryStore keeps the MatchStore contract", () => {
       changesOf: (matchId) => Promise.resolve(store.ratingChanges(matchId)),
     };
   });
+});
+
+describe("MemoryArchiveStore keeps the ArchiveStore contract", () => {
+  archiveStoreContract(() => ({ store: new MemoryArchiveStore(), freshId: freshMatchId }));
 });
 
 describe("MemoryInviteStore keeps the InviteStore contract", () => {

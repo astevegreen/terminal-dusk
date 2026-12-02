@@ -25,12 +25,12 @@
   font-weight: bold;
 }
 .game .map-home[data-home="lio"] {
-  border-color: var(--map-lio);
-  color: var(--map-lio);
+  border-color: var(--side-lio-text);
+  color: var(--side-lio-text);
 }
 .game .map-home[data-home="sae"] {
-  border-color: var(--map-sae);
-  color: var(--map-sae);
+  border-color: var(--side-sae-text);
+  color: var(--side-sae-text);
 }
 .game .map-region ul {
   display: flex;
@@ -94,7 +94,9 @@
 }
 .game .map-badge[data-pick="dim"],
 .game .map-box[data-pick="dim"] {
-  opacity: var(--map-dim-opacity);
+  border: 2px solid var(--map-dim-edge);
+  background: var(--map-dim-fill);
+  color: var(--map-dim-text);
 }
 .game .map-pick {
   font-weight: bold;

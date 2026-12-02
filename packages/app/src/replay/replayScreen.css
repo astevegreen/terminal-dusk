@@ -1,12 +1,18 @@
 /* The replay viewer is the game screen (#493; src/game/), so its look is the game's and the era's theme (#481)
    restyles it as it does the game. Only its own part is here (#780): the step controls at the bottom edge before the hand strip,
    where the hand would be. Both hands are the Hands button's sheet (game/piles.tsx). */
+/* The controls keep one width in every era's theme, so the hand strip beside them never moves when the era changes,
+   nor when Play turns to Pause or the move's number grows (#785). It is room for the five buttons' words and the
+   longest "Move 999 of 999" in the widest lettering, Era 1's monospace, with their padding and edges; in em, so it
+   grows with the type on a large screen. "Move k of N" takes what the buttons leave. */
 .game .game-bottom > .replay-controls {
   display: flex;
   flex: none;
   align-items: center;
   align-self: stretch;
   gap: 2px;
+  box-sizing: border-box;
+  width: calc(23.2em + 100px);
   min-width: 0;
   padding: 0 4px;
   background: var(--strip-bg);
@@ -14,6 +20,9 @@
 }
 .game .replay-controls > * {
   flex: none;
+}
+.game .replay-controls > .replay-move {
+  flex: 1 0 auto;
 }
 .game .replay-controls > button {
   box-sizing: border-box;

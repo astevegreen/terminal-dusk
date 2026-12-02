@@ -20,8 +20,11 @@ import type { LobbyOptions, LobbySession } from "./lobbySession.ts";
 import { createRankedSession } from "./rankedSession.ts";
 import type { RankedSession } from "./rankedSession.ts";
 import { RankedScreen } from "./RankedScreen.tsx";
+import { ProfileScreen } from "./ProfileScreen.tsx";
 import { OnlineGameFlow } from "./OnlineGameScreen.tsx";
 import type { PlaySetup } from "./OnlineGameScreen.tsx";
+import { replayLoader } from "./replayHttp.ts";
+import type { LoadReplay } from "./replayHttp.ts";
 import type { Timers } from "./timers.ts";
 import { LobbyView } from "./LobbyView.tsx";
 import type { LobbyActions } from "./LobbyView.tsx";
@@ -81,9 +84,10 @@ type LobbyScreenProps = {
   onBack: () => void;
   onOpen: (matchId: string) => void;
   onFindRanked?: (() => void) | undefined;
+  onOpenProfile?: (() => void) | undefined;
 };
 
-function LobbyScreen({ lobby, signIn, onBack, onOpen, onFindRanked }: Readonly<LobbyScreenProps>) {
+function LobbyScreen({ lobby, signIn, onBack, onOpen, onFindRanked, onOpenProfile }: Readonly<LobbyScreenProps>) {
   const snapshot = useSyncExternalStore(lobby.subscribe, lobby.getSnapshot, lobby.getSnapshot);
   // start() does nothing once it has begun, so React's development double effect reads My games once.
   useEffect(() => void lobby.start(), [lobby]);
@@ -96,6 +100,7 @@ function LobbyScreen({ lobby, signIn, onBack, onOpen, onFindRanked }: Readonly<L
       onBack={onBack}
       onOpen={onOpen}
       {...(onFindRanked ? { onFindRanked } : {})}
+      {...(onOpenProfile ? { onOpenProfile } : {})}
       account={<AccountPurchases />}
     />
   );
@@ -129,6 +134,10 @@ type LobbyStepProps = PlayerProps & {
   show: (matchId: string | null) => void;
   /** Opens "Find a ranked game"; the lobby has no such button when this is left out. */
   onFindRanked?: (() => void) | undefined;
+  /** Opens "My profile"; the lobby has no such button when this is left out. */
+  onOpenProfile?: (() => void) | undefined;
+  /** Loads a finished game's replay for See the replay (#811), made once per screen; left out, there is none. */
+  loadReplay?: LoadReplay | undefined;
 };
 
 /** What a signed-in player sees: the open game, keyed by its match id, or else the lobby. */
@@ -142,6 +151,8 @@ export function lobbyStep({
   open,
   show,
   onFindRanked,
+  onOpenProfile,
+  loadReplay,
 }: LobbyStepProps): ReactElement {
   if (open !== null)
     return (
@@ -152,10 +163,20 @@ export function lobbyStep({
         playerId={playerId}
         matchId={open}
         play={play}
+        loadReplay={loadReplay}
         onBack={() => backToLobby(lobby, show)}
       />
     );
-  return <LobbyScreen lobby={lobby} signIn={signIn} onBack={onBack} onOpen={show} onFindRanked={onFindRanked} />;
+  return (
+    <LobbyScreen
+      lobby={lobby}
+      signIn={signIn}
+      onBack={onBack}
+      onOpen={show}
+      onFindRanked={onFindRanked}
+      onOpenProfile={onOpenProfile}
+    />
+  );
 }
 
 export function LobbyFlow(props: Readonly<PlayerProps>) {
@@ -163,6 +184,10 @@ export function LobbyFlow(props: Readonly<PlayerProps>) {
   const [lobby] = useState(() => createLobbySession(lobbyOptions(online, signIn, playerId)));
   const [open, setOpen] = useState<string | null>(null);
   const [ranked, setRanked] = useState<RankedSession | null>(null);
+  const [profile, setProfile] = useState(false);
+  const [accessToken] = useState(() => () => signIn.accessToken());
+  // Made once per screen, so a redraw does not ask for the replay again (#811).
+  const [loadReplay] = useState(() => replayLoader(online.auth, accessToken));
   const findRanked = (): void => {
     setRanked(
       createRankedSession({
@@ -190,7 +215,25 @@ export function LobbyFlow(props: Readonly<PlayerProps>) {
       />
     );
   }
-  return lobbyStep({ ...props, lobby, open, show: openGame, onFindRanked: findRanked });
+  if (profile && open === null) {
+    return (
+      <ProfileScreen
+        endpoint={online.auth}
+        accessToken={accessToken}
+        playerId={playerId}
+        onBack={() => setProfile(false)}
+      />
+    );
+  }
+  return lobbyStep({
+    ...props,
+    lobby,
+    open,
+    show: openGame,
+    onFindRanked: findRanked,
+    onOpenProfile: () => setProfile(true),
+    loadReplay,
+  });
 }
 
 /** What the online screen draws for one sign-in snapshot: the lobby once signed in, else the sign-in steps. */

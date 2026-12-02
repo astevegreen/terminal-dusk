@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { MemoryArchiveStore } from "./archiveStore.ts";
 import type { HttpReply, HttpRequest } from "./http.ts";
 import { MemoryEntitlementStore } from "./entitlementStore.ts";
 import { createSeek } from "./matchmake.ts";
@@ -6,7 +7,7 @@ import { MemoryNotifyStore } from "./notifyStore.ts";
 import { MemorySeekStore } from "./seekStore.ts";
 import { MemoryStore } from "./store.ts";
 import { handleMatchmake, handleSweepDeadlines, handleSweepTurnAlerts, matchmakeFetchHandler } from "./sweepEdge.ts";
-import { alertSweepWorld, deadlineWorld, SERVICE_KEY, sweepRequest } from "./test/sweeps.ts";
+import { alertSweepWorld, DEADLINE_MATCH, deadlineWorld, SERVICE_KEY, sweepRequest } from "./test/sweeps.ts";
 
 /** One sweep handler with a fresh world: how to call it and what it ran. */
 type Subject = {
@@ -172,6 +173,17 @@ describe.each(subjects)("$name handler: who may run the sweep", (subject) => {
     const w = await subject.world(() => 0);
     expect((await w.call(sweepRequest("POST"))).status).toBe(200);
     expect(w.ran().dueCalls).toEqual([0]);
+  });
+});
+
+describe("sweep-deadlines: the deps' archive store reaches the sweep (#811, criterion 9)", () => {
+  it("a loss on time through the handler stores the game's replay in deps.archives", async () => {
+    const w = deadlineWorld();
+    const archives = new MemoryArchiveStore();
+    const reply = await handleSweepDeadlines({ ...w.deps, archives }, sweepRequest("POST"));
+    expect(reply.status).toBe(200);
+    expect(archives.has(DEADLINE_MATCH)).toBe(true);
+    expect(reply.body).not.toContain(DEADLINE_MATCH);
   });
 });
 

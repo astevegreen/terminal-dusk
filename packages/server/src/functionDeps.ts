@@ -1,20 +1,24 @@
-// The deps the submit, invite and redeem Edge Functions serve with, built from one service-role client. Kept here, not in
-// the Deno entries, so what they wire is tested (functionDeps.test.ts): above all the notify store, without
-// which no turn alert is ever queued.
+// The deps the submit, sweep-deadlines, replay, invite and redeem Edge Functions serve with, built from one
+// service-role client. Kept here, not in the Deno entries, so what they wire is tested (functionDeps.test.ts): above
+// all the notify store, without which no turn alert is ever queued, and the archive store (#811).
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Ruleset } from "@terminal-dusk/engine";
+import { mayReadReplay } from "./archive.ts";
 import { supabaseAuthenticate } from "./edge.ts";
 import type { InviteDeps } from "./invite.ts";
 import type { InviteHandlerDeps } from "./inviteHandler.ts";
 import type { RedeemHandlerDeps } from "./redeemHandler.ts";
+import type { ReplayHandlerDeps } from "./replayHandler.ts";
 import type { SeekHandlerDeps } from "./seekHandler.ts";
 import type { SubmitHandlerDeps } from "./submitHandler.ts";
+import { SupabaseArchiveStore } from "./supabaseArchiveStore.ts";
 import { SupabaseEntitlementStore } from "./supabaseEntitlementStore.ts";
 import { SupabaseGiftCodeStore } from "./supabaseGiftCodeStore.ts";
 import { SupabaseInviteStore } from "./supabaseInviteStore.ts";
 import { SupabaseNotifyStore } from "./supabaseNotifyStore.ts";
 import { SupabaseSeekStore } from "./supabaseSeekStore.ts";
 import { SupabaseStore } from "./supabaseStore.ts";
+import type { SweepDeadlinesDeps } from "./sweepEdge.ts";
 
 /** The submit function's deps: the rulesets it runs, the clock and its logger (match ids and seqs only). */
 export function submitFunctionDeps(
@@ -24,7 +28,38 @@ export function submitFunctionDeps(
   return {
     store: new SupabaseStore(db),
     notify: new SupabaseNotifyStore(db),
+    archives: new SupabaseArchiveStore(db),
     ruleset: (id) => runtime.rulesets.find((ruleset) => ruleset.id === id),
+    authenticate: supabaseAuthenticate(db),
+    now: runtime.now,
+    log: runtime.log,
+  };
+}
+
+/** The sweep-deadlines function's deps: the rulesets it runs, the service role key callers must present, the clock. */
+export function sweepDeadlinesFunctionDeps(
+  db: SupabaseClient,
+  runtime: { rulesets: readonly Ruleset[]; serviceKey: string; now: () => number },
+): SweepDeadlinesDeps {
+  return {
+    store: new SupabaseStore(db),
+    archives: new SupabaseArchiveStore(db),
+    rulesetFor: (id) => runtime.rulesets.find((ruleset) => ruleset.id === id) ?? null,
+    serviceKey: runtime.serviceKey,
+    now: runtime.now,
+  };
+}
+
+/** The replay function's deps (#811): who may read is `mayReadReplay`; the logger gets match ids and codes only. */
+export function replayFunctionDeps(
+  db: SupabaseClient,
+  runtime: { rulesets: readonly Ruleset[]; now: () => number; log: (line: string) => void },
+): ReplayHandlerDeps {
+  return {
+    store: new SupabaseStore(db),
+    archives: new SupabaseArchiveStore(db),
+    ruleset: (id) => runtime.rulesets.find((ruleset) => ruleset.id === id),
+    mayRead: mayReadReplay,
     authenticate: supabaseAuthenticate(db),
     now: runtime.now,
     log: runtime.log,

@@ -2,11 +2,18 @@
    shine across their top, bold sans lettering, and a red "breaking" tag on the ticker of the latest moves (the L9
    ticker, #489). It gives the map's and the furniture's settings new values and never a size, so the layout is the
    same as in every era. Evokes the period; copies no real channel's graphics. */
-:is(.game, .replay)[data-theme="newsDesk"] {
+:root [data-theme="newsDesk"] {
+  /* Screens (#784): the chosen entry's fill and the tutorial coach's ring. */
+  --screen-chosen-bg: #1d4ba8;
+  --coach-ring: #ffb000;
+  --coach-ring-edge: rgb(0 0 0 / 0.7);
   /* The sides stay blue and red, bright as studio graphics, deep enough for white numbers. */
   --map-lio: #1d5fd1;
   --map-sae: #c8102e;
   --map-none: #4f5b70;
+  --side-lio-text: #d2e2ff;
+  --side-sae-text: #ffdade;
+  --side-none-text: #9aa6c0;
 
   --map-font: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --map-name-font: "Segoe UI", Roboto, Arial, "Liberation Sans", "Helvetica Neue", sans-serif;
@@ -40,12 +47,12 @@
   --map-place-edge: #04102a;
 
   --map-region-text: #0b1f4d;
-  --map-region-text-closed: #4f5b70;
+  --map-region-text-closed: #38435a;
   --map-region-text-on-picture: #ffffff;
   --map-region-text-shadow: 0 1px 3px #000, 0 0 2px #04102a;
   --map-credit-text: #b8c6e6;
 
-  --map-marker-edge: #e8eefc;
+  --map-marker-edge: #04102a;
   --map-marker-text: #ffffff;
   --map-home-fill: #ffffff;
   --map-badge-fill: #ffffff;
@@ -60,7 +67,6 @@
   --map-focus: #ffffff;
   --map-pick: #ffffff;
   --map-pick-glow: rgba(120, 190, 255, 0.85);
-  --map-dim-filter: saturate(0.4);
 
   --map-chip-text: #ffffff;
   --map-chip-edge: #e8eefc;
@@ -69,9 +75,9 @@
   --game-bg: #06163a;
   --game-fg: #f2f6ff;
   --game-font: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --game-bar-bg: linear-gradient(rgb(255 255 255 / 0.16), rgb(255 255 255 / 0) 55%), rgb(10 34 92 / 0.86);
+  --game-bar-bg: linear-gradient(rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 55%), rgb(7 24 66 / 0.92);
   --game-panel-bg: linear-gradient(rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 40px), rgb(8 28 74 / 0.96);
-  --game-edge: #4f74c4;
+  --game-edge: #9db8f5;
   --game-ticker-bg: rgb(0 0 0 / 0.28);
   --track-bg: #1a3a7a;
   --track-middle: #ffffff;
@@ -79,31 +85,42 @@
   --track-marker-edge: #04102a;
   --strip-chip-bg: linear-gradient(rgb(255 255 255 / 0.14), rgb(255 255 255 / 0) 60%), rgb(14 40 100 / 0.92);
   --lifted-shadow: 0 4px 16px rgb(0 0 0 / 0.55);
-  --game-disabled-fg: #7c869d;
-  --decision-disabled-bg: #7c869d;
+  --game-disabled-fg: #c4cde2;
+  --decision-disabled-bg: #9aa5bf;
   --decision-disabled-fg: #06163a;
   --game-text-shadow: none;
   --game-bar-shadow: none;
-  --game-button-bg: linear-gradient(rgb(255 255 255 / 0.2), rgb(255 255 255 / 0) 60%), rgb(20 56 140 / 0.95);
+  --game-button-bg: linear-gradient(rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 60%), rgb(12 36 96 / 0.95);
   --game-ticker-mark-fg: #ffffff;
   --game-ticker-mark-bg: #c8102e;
   /* Backings' opacities and the emblems' colours (#783): each era sets them; today's values are the neutral ones. */
+  --card-picture-opacity: 0.55;
+  --card-picture-edge: #04102a;
   --map-tint-opacity: 0.38;
   --map-tint-closed-opacity: 0.6;
   --map-border-opacity: 0.8;
   --map-area-edge-on-picture-opacity: 0.35;
-  --map-dim-opacity: 0.45;
-  --map-chip-none-opacity: 0.6;
-  --emblem-mark: #ffffff;
-  --emblem-dim-opacity: 0.35;
-  --emblem-ring-track: rgba(127, 127, 127, 0.35);
+  /* Over the picture (#783, part 3): backings at their least opacity, the halo beside marks, and the dimmed look of
+     what can't be picked or has nothing to show. */
+  --map-backing-opacity: 0.78;
+  --map-label-backing: #04102a;
+  --map-credit-backing: #04102a;
+  --map-halo: #04102a;
+  --map-dim-fill: #3a4660;
+  --map-dim-text: #e6ecfa;
+  --map-dim-edge: #b4c4e4;
+  --emblem-mark: #04102a;
+  --emblem-dim-disc: #8e9fc4;
+  --emblem-dim-mark: #04102a;
+  --emblem-ring-track: #6a7ba2;
 }
 
-:is(.game, .replay)[data-theme="newsDesk"] :is(.game-top, .game-banner) {
+:root [data-theme="newsDesk"] :is(.game-top, .game-banner) {
   font-weight: 600;
 }
 /* Buttons on the furniture are glossy pills. The ticker and the hand's chips have their own look. */
-:is(.game, .replay)[data-theme="newsDesk"]
+:root
+  [data-theme="newsDesk"]
   :is(.game-top, .game-prompt, .game-banner, .game-drawer, .game-lifted, .game-menu-body, .dm-tools, .replay-controls)
   button:not(.game-ticker) {
   border: 1px solid var(--game-edge);
@@ -113,7 +130,17 @@
   font: inherit;
 }
 /* The ticker's mark is a red "breaking" tag: the mark itself, in white on red, with no new words. */
-:is(.game, .replay)[data-theme="newsDesk"] .game-ticker-mark {
+:root [data-theme="newsDesk"] .game-ticker-mark {
   padding: 2px 8px;
   border-radius: 2px;
+}
+
+/* screens (#784): the home menu, the screens around a game and the pieces drawn beside it wear this theme too. Their
+   settings sit in the first rule; here, the buttons' corners. The colours and the lettering come from the
+   furniture's settings above. */
+:root
+  [data-theme="newsDesk"]
+  :is(.screen, .home-panel, .game-page > :not(.game):not(:has(> .game)), .game-page > .full-game-offer)
+  :is(button, summary, input) {
+  border-radius: 4px;
 }

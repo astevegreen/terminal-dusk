@@ -108,6 +108,22 @@ describe("lobbyStep", () => {
     expect(step.props).toMatchObject({ auth: online.auth, signIn, playerId: "user-1", matchId: "m-7", play: p });
     expect((step.props as { play: PlaySetup }).play.rules).toBe(p.rules);
   });
+  it("hands the game the replay loader it was given (#811, criterion 11)", async () => {
+    const r = await startedRig();
+    const loadReplay = () => Promise.resolve(null);
+    const step = lobbyStep({
+      online: setup(),
+      signIn: (await rigWith(STORED)).signIn,
+      play: play(),
+      onBack: () => {},
+      playerId: "user-1",
+      lobby: r.lobby,
+      open: "m-7",
+      show: () => {},
+      loadReplay,
+    });
+    expect((step.props as { loadReplay: unknown }).loadReplay).toBe(loadReplay);
+  });
   it("Back from the game returns to the lobby, which reads My games again", async () => {
     const r = await startedRig();
     const shown: (string | null)[] = [];

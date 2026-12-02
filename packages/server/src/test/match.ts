@@ -60,7 +60,12 @@ export function setup(): { store: MemoryStore; deps: SubmitDeps; start: HostResu
   const start = created();
   const store = new MemoryStore();
   store.insert(MATCH, { record: start.record, secret: start.secret, frames: start.frames });
-  const deps: SubmitDeps = { store, ruleset: (id) => (id === ruleset.id ? ruleset : undefined), notify: undefined };
+  const deps: SubmitDeps = {
+    store,
+    ruleset: (id) => (id === ruleset.id ? ruleset : undefined),
+    notify: undefined,
+    archives: undefined,
+  };
   return { store, deps, start };
 }
 

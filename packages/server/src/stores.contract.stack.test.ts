@@ -1,8 +1,14 @@
 // The store contracts (test/contracts/) run against the Supabase stores on the local Supabase stack, as
 // stores.contract.test.ts runs them against the in-memory stores. Without a running local stack, one test says
 // so and how to start it.
+import { hostArchive } from "@terminal-dusk/host";
 import type { MatchConfig } from "@terminal-dusk/host";
+import { afterAll, expect, it } from "vitest";
+import { archiveFileName } from "./archiveStore.ts";
 import { freshId } from "./migrations/localStack.ts";
+import { REPLAY_BUCKET, SupabaseArchiveStore } from "./supabaseArchiveStore.ts";
+import { archiveStoreContract } from "./test/contracts/archiveStore.ts";
+import { finishedMatch } from "./test/replays.ts";
 import { onLocalStack, putIn, writeOf } from "./test/stack.ts";
 import { deadlineStoreContract } from "./test/contracts/deadlineStore.ts";
 import { entitlementChargebacksContract } from "./test/contracts/entitlementChargebacks.ts";
@@ -12,7 +18,7 @@ import { matchStoreContract } from "./test/contracts/matchStore.ts";
 import { notifyStoreContract } from "./test/contracts/notifyStore.ts";
 import { createdWithClock } from "./test/deadlines.ts";
 import { inviteStack } from "./test/inviteStack.ts";
-import { created } from "./test/match.ts";
+import { created, ruleset } from "./test/match.ts";
 import { receiptRows } from "./test/receiptRows.ts";
 import { SupabaseEntitlementStore } from "./supabaseEntitlementStore.ts";
 import { SupabaseInviteStore } from "./supabaseInviteStore.ts";
@@ -94,6 +100,34 @@ await onLocalStack("the Supabase stores keep the store contracts on the local Su
   });
   entitlementReceiptsContract(stackReceipts, TIMEOUT);
   entitlementChargebacksContract(stackReceipts, TIMEOUT);
+
+  // The replay archives (#811): files in the private `replays` bucket, removed after the run.
+  const archiveIds: string[] = [];
+  const archiveId = (): string => {
+    const id = `contract-${freshId()}`;
+    archiveIds.push(id);
+    return id;
+  };
+  afterAll(async () => {
+    if (archiveIds.length > 0) await stack.service.storage.from(REPLAY_BUCKET).remove(archiveIds.map(archiveFileName));
+  }, TIMEOUT);
+  archiveStoreContract(() => ({ store: new SupabaseArchiveStore(stack.service), freshId: archiveId }), TIMEOUT);
+
+  it(
+    "the stored archive is one gzip file, <matchId>.json.gz, starting with the gzip bytes 1f 8b",
+    async () => {
+      const id = archiveId();
+      const { record, secret } = await finishedMatch("resign");
+      const built = hostArchive(ruleset, record, secret);
+      if (!built.ok) throw new Error(built.error.code);
+      await new SupabaseArchiveStore(stack.service).put(id, { ...built.value, matchId: id });
+      const { data, error } = await stack.service.storage.from(REPLAY_BUCKET).download(archiveFileName(id));
+      expect(error).toBeNull();
+      const bytes = new Uint8Array(await (data as unknown as { arrayBuffer(): Promise<ArrayBuffer> }).arrayBuffer());
+      expect([bytes[0], bytes[1]]).toEqual([0x1f, 0x8b]);
+    },
+    TIMEOUT,
+  );
 
   deadlineStoreContract(
     () => ({

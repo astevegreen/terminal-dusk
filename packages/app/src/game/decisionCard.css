@@ -29,7 +29,6 @@
   min-width: 44px;
   min-height: 44px;
   max-width: 18em;
-  overflow: hidden;
   padding: 0 12px;
   border: 1px solid var(--game-edge);
   border-left: var(--strip-chip-edge) solid var(--strip-neutral);
@@ -38,8 +37,8 @@
   color: inherit;
   font: inherit;
   font-weight: bold;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* A name too long for one line takes two, never "…" (#785). */
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 .game .asking-card[data-side="lio"],
