@@ -2,6 +2,7 @@
 // ("loading" until the answer, "failed" when it could not be read, null for a player with no ranked game yet).
 // Opened from the online lobby, beside "Find a ranked game".
 import { useEffect, useState } from "react";
+import { DeleteAccount } from "./DeleteAccount.tsx";
 import type { LobbyEndpoint } from "./lobbyHttp.ts";
 import { playerRating } from "./playerRating.ts";
 import type { PlayerRating } from "./playerRating.ts";
@@ -12,11 +13,13 @@ export type ProfileScreenProps = {
   accessToken: () => Promise<string | null>;
   playerId: string;
   onBack: () => void;
+  /** The player deleted their account (#744): sign out here. */
+  onDeleted: () => void;
 };
 
 type Reading = PlayerRating | null | "loading" | "failed";
 
-export function ProfileScreen({ endpoint, accessToken, playerId, onBack }: Readonly<ProfileScreenProps>) {
+export function ProfileScreen({ endpoint, accessToken, playerId, onBack, onDeleted }: Readonly<ProfileScreenProps>) {
   const [rating, setRating] = useState<Reading>("loading");
   useEffect(() => {
     let current = true;
@@ -34,5 +37,12 @@ export function ProfileScreen({ endpoint, accessToken, playerId, onBack }: Reado
       current = false;
     };
   }, [endpoint, accessToken, playerId]);
-  return <ProfileView name="My profile" rating={rating} onBack={onBack} />;
+  return (
+    <ProfileView
+      name="My profile"
+      rating={rating}
+      onBack={onBack}
+      account={<DeleteAccount endpoint={endpoint} accessToken={accessToken} onDeleted={onDeleted} />}
+    />
+  );
 }

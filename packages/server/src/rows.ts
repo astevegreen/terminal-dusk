@@ -10,8 +10,9 @@ export const VIEWERS: readonly Viewer[] = ["lio", "sae", "spectator"];
 /** One row of the `match` table: who plays, the ruleset, the seed's hash and, once the game is over, the seed. */
 export type MatchRow = {
   match_id: string;
-  lio_player: PlayerId;
-  sae_player: PlayerId;
+  /** Null only once the match is over and that player deleted their account (#744). */
+  lio_player: PlayerId | null;
+  sae_player: PlayerId | null;
   ruleset: RulesetId;
   seed_hash: string;
   /** Null while the game is active; the seed once it is over, so anyone can re-check the game. */

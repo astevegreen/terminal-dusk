@@ -175,7 +175,7 @@ function GameList({ games, onOpen }: Readonly<{ games: LobbySnapshot["games"]; o
     <ul>
       {games.list.map((g) => (
         <li key={g.matchId}>
-          <span>{`You play ${SIDE_NAME[g.mySide]}. ${gameLine(g.status, g.mySide)}`}</span>{" "}
+          <span>{`You play ${SIDE_NAME[g.mySide]}. ${gameLine(g.status, g.mySide, g.opponentDeleted)}`}</span>{" "}
           <button type="button" style={TAP} onClick={() => onOpen(g.matchId)}>
             Open
           </button>

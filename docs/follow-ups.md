@@ -47,12 +47,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   sets it only with a map), and the app hides the "Era not shown yet" line (status bar and Details panel) instead of
   showing it; the rules and goldens do not change. Owner, 1 Dec 2026: "I approve all the recommendations from the
   decisions for owner." Delete this bullet when the engine ever sets an era without a map. [27 Nov 2026, #669]
-- Account deletion isn't built (`docs/architecture.md`, "Accounts and purchases"). When it is, it deletes the
-  player's `entitlement` rows and nulls `entitlement_chargeback.player` and `platform`
-  (`packages/server/supabase/migrations/20261101000000_paddle_chargebacks.sql`) so a later chargeback reversal
-  cannot give a deleted account a copy. It also clears a used gift code's `gift_code.redeemed_by` without making
-  the code usable again: the table's check ties it to `redeemed_at`, so that check changes in a new migration (#710).
-  [27 Nov 2026, #683, architect]
 - The approved home menu (`docs/design/screen-layout.md`, Home menu row) shows Continue game, Replays and Settings,
   but none of those screens exists, so the menu (`packages/app/src/home/HomeScreen.tsx`, #769) holds today's
   entries. Each is a new screen and needs its own task. [29 Nov 2026, reviewer on the Phase 3 issues]

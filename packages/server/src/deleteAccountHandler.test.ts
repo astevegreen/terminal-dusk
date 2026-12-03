@@ -1,0 +1,146 @@
+// Deleting an account (#744) over in-memory stores: who may, that every active match ends as that player's
+// resignation before anything is erased, and that a failure never removes the sign-in while a match is still on.
+import { describe, expect, it } from "vitest";
+import { MemoryArchiveStore } from "./archiveStore.ts";
+import { handleDeleteAccount } from "./deleteAccountHandler.ts";
+import type { DeleteAccountDeps } from "./deleteAccountHandler.ts";
+import { MemoryStore } from "./store.ts";
+import { memoryAccounts } from "./test/accounts.ts";
+import { json, post, TOKENS } from "./test/handler.ts";
+import { NOW } from "./test/match.ts";
+import { rankedMatch, rulesetFor } from "./test/ranked.ts";
+
+const YES = { confirm: true };
+
+function world() {
+  const store = new MemoryStore();
+  const ids = ["ranked-1", "ranked-2"];
+  const add = (matchId: string): void => {
+    const { record, secret, frames } = rankedMatch({ matchId });
+    store.insert(matchId, { record, secret, frames });
+  };
+  ids.forEach(add);
+  const archives = new MemoryArchiveStore();
+  const fake = memoryAccounts(store, () => ids);
+  const logged: string[] = [];
+  const deps: DeleteAccountDeps = {
+    store,
+    archives,
+    notify: undefined,
+    ruleset: (id) => rulesetFor(id) ?? undefined,
+    accounts: fake.accounts,
+    authenticate: async (token) => TOKENS[token] ?? null,
+    now: () => NOW + 1,
+    log: (line) => logged.push(line),
+  };
+  return { ...fake, store, archives, deps, logged, ids, add };
+}
+
+describe("who may delete an account", () => {
+  it.each([
+    ["GET", { ...post("token-alice", YES), method: "GET" }, 405, "methodNotAllowed"],
+    ["no sign-in", post(null, YES), 401, "notSignedIn"],
+    ["a bad token", post("nope", YES), 401, "notSignedIn"],
+    ["no confirmation", post("token-alice", {}), 400, "illegalAnswer"],
+    ["a confirmation that is not true", post("token-alice", { confirm: "yes" }), 400, "illegalAnswer"],
+    ["a body that is not JSON", post("token-alice", "{"), 400, "illegalAnswer"],
+  ] as const)("%s is refused and nothing is touched", async (_name, request, status, code) => {
+    const w = world();
+    const reply = await handleDeleteAccount(w.deps, request);
+    expect(reply.status).toBe(status);
+    expect(json(reply)).toMatchObject({ ok: false, error: { code } });
+    expect(w.calls).toEqual([]);
+  });
+
+  it("answers OPTIONS with 204", async () => {
+    expect((await handleDeleteAccount(world().deps, { ...post(null, ""), method: "OPTIONS" })).status).toBe(204);
+  });
+
+  it("deletes the signed-in player, whatever player the body names", async () => {
+    const w = world();
+    await handleDeleteAccount(w.deps, post("token-alice", { confirm: true, player: "bob" }));
+    expect([...w.removed]).toEqual(["alice"]);
+  });
+});
+
+describe("what deleting does", () => {
+  it("ends every active match as the player's resignation, so the opponent wins and is rated", async () => {
+    const w = world();
+    const reply = await handleDeleteAccount(w.deps, post("token-alice", YES));
+    expect(reply.status).toBe(200);
+    expect(json(reply)).toEqual({ ok: true });
+    for (const id of w.ids) {
+      const { record, secret } = w.store.stored(id)!;
+      expect(record.status).toEqual({ kind: "over", winner: "sae", reason: "resigned" });
+      expect(secret.log.at(-1)).toEqual({ system: "resign", side: "lio" });
+      expect(w.store.ratingChanges(id).map((c) => c.player)).toEqual(["alice", "bob"]);
+    }
+  });
+
+  it("withdraws searches, ends matches and erases before removing the sign-in, then clears leftovers", async () => {
+    const w = world();
+    await handleDeleteAccount(w.deps, post("token-alice", YES));
+    const round = ["withdraw", "activeMatches", "erase"];
+    expect(w.calls).toEqual([...round, "removeUser", ...round]);
+  });
+
+  it("drops the stored replays, which hold player ids (they are rebuilt on request)", async () => {
+    const w = world();
+    await handleDeleteAccount(w.deps, post("token-alice", YES));
+    expect(w.archives.puts).toBe(2);
+    expect(await w.archives.list()).toEqual([]);
+  });
+
+  it("ends a match that was made while the sign-in was being removed", async () => {
+    const w = world();
+    const remove = w.deps.accounts.removeUser;
+    w.deps.accounts.removeUser = async (player) => {
+      await remove(player);
+      w.ids.push("late");
+      w.add("late");
+    };
+    expect((await handleDeleteAccount(w.deps, post("token-alice", YES))).status).toBe(200);
+    expect(w.store.stored("late")!.record.status).toMatchObject({ winner: "sae", reason: "resigned" });
+  });
+});
+
+describe("failures", () => {
+  it("a match that cannot be ended (unknown ruleset) keeps the account: 409, sign-in not removed", async () => {
+    const w = world();
+    w.deps.ruleset = () => undefined;
+    const reply = await handleDeleteAccount(w.deps, post("token-alice", YES));
+    expect(reply.status).toBe(409);
+    expect(json(reply)).toMatchObject({ error: { code: "matchesNotEnded" } });
+    expect(w.calls).not.toContain("removeUser");
+  });
+
+  it.each(["withdraw", "activeMatches", "erase", "removeUser"] as const)(
+    "a failing %s gives 500 storageFailed with none of its text, and trying again works",
+    async (call) => {
+      const w = world();
+      w.failing.add(call);
+      const reply = await handleDeleteAccount(w.deps, post("token-alice", YES));
+      expect(reply.status).toBe(500);
+      expect(json(reply)).toMatchObject({ error: { code: "storageFailed" } });
+      expect(reply.body + w.logged.join()).not.toContain("secret");
+      expect([...w.removed]).toEqual([]);
+      w.failing.clear();
+      expect((await handleDeleteAccount(w.deps, post("token-alice", YES))).status).toBe(200);
+      expect([...w.removed]).toEqual(["alice"]);
+    },
+  );
+
+  it("once the sign-in is gone the answer is 200, even if clearing leftovers or replays fails; that is logged", async () => {
+    const w = world();
+    w.archives.remove = () => Promise.reject(new Error("secret"));
+    const remove = w.deps.accounts.removeUser;
+    w.deps.accounts.removeUser = async (player) => {
+      await remove(player);
+      w.failing.add("erase");
+    };
+    expect((await handleDeleteAccount(w.deps, post("token-alice", YES))).status).toBe(200);
+    expect(w.logged).toContain("delete-account leftovers=failed");
+    expect(w.logged).toContain("delete-account replays=failed");
+    expect(w.logged.join()).not.toMatch(/alice|secret/);
+  });
+});

@@ -222,6 +222,7 @@ export function LobbyFlow(props: Readonly<PlayerProps>) {
         accessToken={accessToken}
         playerId={playerId}
         onBack={() => setProfile(false)}
+        onDeleted={() => void signIn.signOut()}
       />
     );
   }

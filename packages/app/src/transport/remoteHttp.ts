@@ -15,7 +15,7 @@ export type FetchLike = (
 /** Where the match lives and who is asking. `token` is the caller's access token, or null when signed out. */
 export type Endpoint = { url: string; anonKey: string; matchId: string; fetch: FetchLike };
 
-/** The two players of the match, from its `match` row. */
+/** The two players of the match, from its `match` row; "" for one who deleted their account. */
 export type Seats = { lio: string; sae: string };
 
 /** The events of one step, as one viewer may see them. */
@@ -61,10 +61,19 @@ export async function readSeats(e: Endpoint, token: string | null): Promise<Seat
   const rows = await select(e, token, "match", ["select=lio_player,sae_player", matchFilter(e)]);
   const row = rows[0];
   if (row === undefined) return null;
-  if (!isObject(row) || typeof row.lio_player !== "string" || typeof row.sae_player !== "string") {
-    throw new Error("read match: bad row");
-  }
-  return { lio: row.lio_player, sae: row.sae_player };
+  const lio = isObject(row) ? seat(row.lio_player) : undefined;
+  const sae = isObject(row) ? seat(row.sae_player) : undefined;
+  if (lio === undefined || sae === undefined) throw new Error("read match: bad row");
+  return { lio, sae };
+}
+
+/**
+ * A player column as a seat: the id, or "" for null (they deleted their account, #744). Never null, which is the id
+ * of a signed-out watcher: the two would match, and the watcher would be taken for that player.
+ */
+function seat(value: unknown): string | undefined {
+  if (value === null) return "";
+  return typeof value === "string" ? value : undefined;
 }
 
 /** The viewer's latest frame, or null when there is none to read. Throws when the read fails. */
