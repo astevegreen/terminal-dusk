@@ -135,7 +135,7 @@ await onLocalStack("delete-account migration on the local Supabase stack", (keys
     const used = { host_id: opponent, joiner_id: player, match_id: matchId, mode: "random", created_at: NOW };
     await put("match_invite", { code: joined, ...used });
     for (const p of [player, opponent]) {
-      await put("notify_queue", { match_id: matchId, player: p, seq: 0, queued_at: NOW });
+      await put("notify_queue", { match_id: matchId, player: p, seq: 0, waiting_seq: 0, queued_at: NOW });
     }
 
     expect(await close(player)).toEqual([matchId]);
