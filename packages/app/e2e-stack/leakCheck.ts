@@ -110,7 +110,7 @@ function leaksInReplayFrame(frame: unknown, secret: MatchSecret): string[] {
 /** The problems in one step of a replay: it must hold its step, the server's own omniscient view, events, and no more. */
 function problemsInFrame(frame: unknown, secret: MatchSecret): string[] {
   const fields = isObject(frame) ? frame : {};
-  const problems = leaksInReplayFrame(frame, secret).map(withoutCards);
+  const problems = leaksInReplayFrame(frame, secret).map((leak) => withoutCards(leak));
   const others = otherFields(fields, ["seq", "view", "events"]);
   if (others !== "") problems.push(`a frame with other fields: ${others}`);
   if (canonical(fields.view ?? null) !== canonical(replayView(secret))) {
@@ -137,7 +137,7 @@ function problemsAroundFrames(
   if (status.kind !== "over") problems.push("a replay that does not end with the game over");
   if (canonical(recording.status ?? null) !== canonical(status)) problems.push("a status that is not the server's own");
   const rest = canonical({ ...body, recording: { ...recording, frames: [] } });
-  return [...problems, ...leaksIn(rest, end).map(withoutCards)];
+  return [...problems, ...leaksIn(rest, end).map((leak) => withoutCards(leak))];
 }
 
 /**
