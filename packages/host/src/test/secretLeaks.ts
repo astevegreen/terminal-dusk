@@ -1,8 +1,8 @@
 // Test helper for leak checks against a whole MatchSecret, shared by the app's and the server's tests through
 // "@terminal-dusk/host/test/secret-leaks" (#396). It reads the game state through MatchSecret["state"], so its
 // callers never name the engine's state type (hard rule 2).
-import { DECKS, SIDES } from "@terminal-dusk/engine";
-import type { Side } from "@terminal-dusk/engine";
+import { DECKS, SIDES, viewFor } from "@terminal-dusk/engine";
+import type { OmniscientView, Side } from "@terminal-dusk/engine";
 import type { MatchSecret } from "../types.ts";
 
 /** Orders an object's entries by key, comparing the keys as plain strings. */
@@ -17,6 +17,9 @@ export function canonical(value: unknown): string {
     typeof v === "object" && v !== null && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(byKey)) : v,
   );
 }
+
+/** The view of one step that a finished game's replay shows (hostArchive): both hands, and no deck or generator. */
+export const replayView = (secret: MatchSecret): OmniscientView => viewFor(secret.state, "omniscient");
 
 /** Whether `text` holds `value` as JSON, with its keys either sorted or in the state's own order. */
 const holds = (text: string, value: unknown): boolean =>
@@ -49,14 +52,21 @@ export function leaksIn(text: string, secret: MatchSecret): string[] {
 }
 
 /**
- * `text` with every deck's public `cards` and `left` lists, under the deck's name, emptied. They are public and
- * sorted, so a hidden order that happens to be ascending can equal one of them by chance (#380).
+ * `text` with every deck's public `cards` and `left` lists, under the deck's name, and the public tech race, under
+ * its own name, emptied. The lists and the race's reached steps are public and sorted, so a hidden order that happens
+ * to be ascending can equal one of them by chance (#380, #673).
  */
 function withoutPublicLists(text: string, state: MatchSecret["state"]): string {
-  return DECKS.reduce((rest, deck) => {
+  const decksEmptied = DECKS.reduce((rest, deck) => {
     const { cards, left } = state.public.contingency[deck];
     return rest.replaceAll(`"${deck}":${JSON.stringify({ cards, left })}`, `"${deck}":{"cards":[],"left":[]}`);
   }, text);
+  const { techRace } = state.public;
+  if (techRace === undefined) return decksEmptied;
+  return [JSON.stringify(techRace), canonical(techRace)].reduce(
+    (rest, race) => rest.replaceAll(`"techRace":${race}`, '"techRace":{}'),
+    decksEmptied,
+  );
 }
 
 /** `text` with the viewer's own `knowledge` list emptied: the rival's cards it was legitimately shown (#379). */

@@ -521,6 +521,9 @@ Guardrails come first and the engine is proven on a 25-card slice before any ser
    - Gate: someone new finishes a 25-card game on a phone-sized screen without help.
 4. **Online async on the web.** Supabase Pro, `submit`, tables and read rules, deadlines, invite codes, email sign-in codes, email turn alerts, replay archive.
    - Gate: 50 online games with no desyncs and no hidden data visible in browser network traffic.
+   - Passed 2 Dec 2026 on the local Supabase stack (#673), at commit `0b5807c` of pull request #847, in two runs:
+     - Node rehearsal (`packages/app/src/transport/rehearsal.stack.test.ts`): 50 of 50 games finished (2 of them draws), 22,050 frames checked against the server with 0 desyncs, 105,448 responses checked for hidden data with 0 leaks.
+     - Two browsers (`packages/app/e2e-stack/phase4.e2e.ts`): sign-in by email code and one private game played to its end, 360 steps, 2,538 responses checked, 0 leaks. Both players' replays, which show both hands once the game is over, were checked step by step.
 5. **Full content and single-player.** All eras, Medium and Hard AI, the arena, tutorial, audio. Consider an early TestFlight submission here to test Apple's reaction to the content.
    - Gate: arena win-rate targets met; the tutorial passes offline.
 6. **Public web beta and sales.** Glicko-2, matchmaking, web checkout, gift codes, results by side.

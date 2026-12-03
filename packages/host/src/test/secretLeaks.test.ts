@@ -122,3 +122,40 @@ describe.each(ENCODINGS)("leaksFor and a rival's private compartment, keys $keys
     expect(leaksFor(encode({ answer: pick?.value }), secret, "lio")).toContain("sae's unrevealed pick");
   });
 });
+
+/** The match with sae's hidden order `order` and the tech race steps `reached` by either side, which are public. */
+function raced(order: number[], reached: number[]): MatchSecret {
+  const secret = ordered(order, {});
+  secret.state.public.techRace = { marker: 1, attempted: ["lio"], reached, bonus: [] };
+  return secret;
+}
+
+describe.each(ENCODINGS)(
+  "leaksFor and a hidden order that equals the tech race's public steps, keys $keys (#673)",
+  ({ encode }) => {
+    it("does not flag an order whose only match is the public tech race's reached steps", () => {
+      const secret = raced([1, 2, 3], [1, 2, 3]);
+      const text = encode({ public: { techRace: secret.state.public.techRace } });
+      for (const viewer of ["lio", "sae", "spectator"] as const) expect(leaksFor(text, secret, viewer)).toEqual([]);
+    });
+
+    it("still flags the same order beside the tech race, and as reached steps anywhere else", () => {
+      const secret = raced([1, 2, 3], [1, 2, 3]);
+      const { techRace } = secret.state.public;
+      for (const text of [
+        encode({ public: { techRace, top: [1, 2, 3] } }),
+        encode({ reached: [1, 2, 3] }),
+        encode({ other: techRace }),
+        encode({ techRace: { ...techRace, order: [1, 2, 3] } }),
+      ]) {
+        expect(leaksFor(text, secret, "lio"), text).toEqual(["sae's Contingency order"]);
+      }
+    });
+
+    it("still flags an order in a tech race whose steps are not the public ones", () => {
+      const secret = raced([1, 2, 3], [1, 2]);
+      const text = encode({ techRace: { ...secret.state.public.techRace, reached: [1, 2, 3] } });
+      expect(leaksFor(text, secret, "lio")).toEqual(["sae's Contingency order"]);
+    });
+  },
+);

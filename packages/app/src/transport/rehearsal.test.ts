@@ -4,6 +4,7 @@
 import type { Side } from "@terminal-dusk/engine";
 import { firstDeckConfig, firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import { describe, expect, it } from "vitest";
+import { readClock } from "../online/matchClock.ts";
 import type { FetchLike } from "./remoteHttp.ts";
 import { createRemoteMatch } from "./remoteMatch.ts";
 import { ANON_KEY, createFakeSupabase, URL_BASE } from "./test/fakeSupabase.ts";
@@ -38,6 +39,8 @@ function fakeRig(tamper?: (snap: ServerSnapshot) => ServerSnapshot): { fake: Fak
         setTimer: (run, ms) => setTimeout(run, ms),
         clearTimer: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
       }),
+    readClock: (side, fetch) =>
+      readClock({ url: URL_BASE, anonKey: ANON_KEY, matchId: MATCH_ID, fetch }, `token-${PLAYERS[side]}`),
     server: () => {
       const { secret, frames } = fake.current();
       const snap = { secret, frames: { lio: frames.lio, sae: frames.sae } };
@@ -49,11 +52,18 @@ function fakeRig(tamper?: (snap: ServerSnapshot) => ServerSnapshot): { fake: Fak
 
 type Row = Record<string, unknown>;
 
-/** A fetch that changes every match_view row SAE is sent with `change`. */
-function changeSaeFrames(fake: FakeSupabase, change: (row: Row) => Row): FetchLike {
+/** A fetch that changes every row of `table` that SAE is sent with `change`, only for the requests `only` accepts. */
+function changeSaeRows(
+  fake: FakeSupabase,
+  change: (row: Row) => Row,
+  table = "match_view",
+  only: (url: URL) => boolean = () => true,
+): FetchLike {
   return async (url, init) => {
     const reply = await fake.fetch(url, init);
-    if (!url.includes("/rest/v1/match_view") || init.headers.Authorization !== "Bearer token-bob") return reply;
+    const where = new URL(url);
+    if (where.pathname !== `/rest/v1/${table}` || init.headers.Authorization !== "Bearer token-bob" || !only(where))
+      return reply;
     const changed = ((await reply.json()) as Row[]).map(change);
     return { ok: reply.ok, status: reply.status, json: () => Promise.resolve(changed) };
   };
@@ -111,7 +121,7 @@ describe("the phase 4 rehearsal harness on the fake Supabase", () => {
   it("a response carrying the rival's hand is reported as a leak, without naming the card", async () => {
     const { fake, rig } = fakeRig();
     const lioCard = (): unknown => fake.current().secret.state.private.lio.hand[0] ?? null;
-    const leaky: GameRig = { ...rig, fetch: changeSaeFrames(fake, (row) => ({ ...row, extra: lioCard() })) };
+    const leaky: GameRig = { ...rig, fetch: changeSaeRows(fake, (row) => ({ ...row, extra: lioCard() })) };
     const result = await playRehearsalGame(leaky, { ...OPTIONS, maxSteps: 1 });
     expect(result.leaks.length).toBeGreaterThan(0);
     expect(result.leaks[0]).toMatch(/^seq \d+, sae, \/rest\/v1\/match_view: a hidden card$/);
@@ -119,11 +129,61 @@ describe("the phase 4 rehearsal harness on the fake Supabase", () => {
     expect(result.leaks.join("\n")).not.toContain(card);
   }, 60_000);
 
+  it("the clock read on the match row, made outside the transport, goes through the recording fetch, not the plain one", async () => {
+    const { fake, rig } = fakeRig();
+    const handed: FetchLike[] = [];
+    const watched: GameRig = {
+      ...rig,
+      readClock: (side, fetch) => {
+        handed.push(fetch);
+        return rig.readClock(side, fetch);
+      },
+    };
+    const result = await playRehearsalGame(watched, OPTIONS);
+    const clockReads = fake.requests.filter(
+      (r) => r.path === "/rest/v1/match" && r.params.some(([k, v]) => k === "select" && v === "clock"),
+    );
+    // One read per seat at seq 0 and after every step, each made with a fetch that is not the rig's own.
+    expect(handed).toHaveLength(2 * (result.steps + 1));
+    expect(clockReads).toHaveLength(handed.length);
+    expect(handed.every((fetch) => fetch !== rig.fetch)).toBe(true);
+  }, 60_000);
+
+  it("a clock read that fails is reported, and one whose row has no clock is not", async () => {
+    const { rig } = fakeRig();
+    const failing: GameRig = { ...rig, readClock: (side) => Promise.resolve(side === "sae" ? undefined : null) };
+    const result = await playRehearsalGame(failing, { ...OPTIONS, maxSteps: 1 });
+    expect(result.refusals.slice(0, 2)).toEqual([
+      "seq 0, sae: the clock could not be read",
+      "seq 1, sae: the clock could not be read",
+    ]);
+    expect(result.refusals.join("\n")).not.toContain("lio: the clock");
+  }, 60_000);
+
+  it("a clock reply carrying the rival's hand is reported as a leak, without naming the card", async () => {
+    const { fake, rig } = fakeRig();
+    const lioCard = (): unknown => fake.current().secret.state.private.lio.hand[0] ?? null;
+    // Only the clock read is changed: the transport's own read of the match row (the seats) is left alone.
+    const leaky: GameRig = {
+      ...rig,
+      fetch: changeSaeRows(
+        fake,
+        (row) => ({ ...row, hint: lioCard() }),
+        "match",
+        (url) => url.searchParams.get("select") === "clock",
+      ),
+    };
+    const result = await playRehearsalGame(leaky, { ...OPTIONS, maxSteps: 1 });
+    expect(result.leaks.length).toBeGreaterThan(0);
+    expect(result.leaks[0]).toMatch(/^seq \d+, sae, \/rest\/v1\/match: a hidden card$/);
+    expect(result.leaks.join("\n")).not.toContain(JSON.stringify(fake.current().secret.state.private.lio.hand[0]));
+  }, 60_000);
+
   it("a response carrying the rival's frame is reported as a leak", async () => {
     const { fake, rig } = fakeRig();
     const leaky: GameRig = {
       ...rig,
-      fetch: changeSaeFrames(fake, (row) => ({ ...row, frame: fake.current().frames.lio })),
+      fetch: changeSaeRows(fake, (row) => ({ ...row, frame: fake.current().frames.lio })),
     };
     const result = await playRehearsalGame(leaky, { ...OPTIONS, maxSteps: 1 });
     expect(result.leaks).toContain("seq 0, sae, /rest/v1/match_view: the rival's frame");

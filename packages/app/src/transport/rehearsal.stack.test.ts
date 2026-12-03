@@ -5,6 +5,7 @@
 // prints a short report. Without a running stack and its functions, one test says so and how to start them.
 import { firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { readClock } from "../online/matchClock.ts";
 import { createRemoteMatch } from "./remoteMatch.ts";
 import {
   cleanUp,
@@ -73,6 +74,8 @@ function defineRun(stack: StackKeys): void {
             setTimer: (run, ms) => setTimeout(run, ms),
             clearTimer: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
           }),
+        readClock: (side, fetchFn) =>
+          readClock({ url: stack.url, anonKey: stack.anonKey, matchId, fetch: fetchFn }, seat[side].token),
         server: () => serverSnapshot(stack, matchId),
       };
     }

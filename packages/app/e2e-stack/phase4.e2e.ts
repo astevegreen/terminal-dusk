@@ -1,6 +1,7 @@
 // The phase 4 gate in a real browser (A10; docs/architecture.md, "Revised build order", phase 4). Two browser contexts
 // sign in by email code on the local Supabase stack, one creates a private game and the other joins it by code, and
-// the two play it through the online game screen to its end, one press at a time. Every response the stack sends
+// the two play it through the online game screen to its end, one answer at a time, tapped as a player does (cards from
+// the hand strip, countries on the map, the buttons above the hand: e2e/answer.ts). Every response the stack sends
 // either browser is checked for hidden data against what the server held at that step.
 //
 // Run from packages/app, through the stack lock (it waits if another folder has the stack):
@@ -14,14 +15,19 @@ import type { Page } from "@playwright/test";
 import type { Side } from "@terminal-dusk/engine";
 import type { MatchSecret } from "@terminal-dusk/host";
 import { HOW_TO_START, serverSnapshot, stackKeys, whyUnavailable } from "../src/transport/test/localStack.ts";
-import { checkResponses, frameSeqOf } from "./leakCheck.ts";
+import { bodyExpected, checkResponses, frameSeqOf, isBroken, REPLAY_PATH, SUBMIT_PATH } from "./leakCheck.ts";
 import type { Recorded } from "./leakCheck.ts";
+import { answerOnce } from "../e2e/answer.ts";
 import { mailpitUrl, waitForCode, whyMailUnavailable } from "./mail.ts";
 import { grantWebByEmail, removeRun } from "./runUsers.ts";
 
 const TITLE = "phase 4 gate: two browsers sign in by email code, create and join a private game and play it to its end";
-/** The whole game must end within this (at most 10 minutes), and within this many presses. */
-const TIME_LIMIT_MS = 10 * 60_000;
+/**
+ * The whole game must end within this, and within this many answers. The other screen learns of a move at its next
+ * 5 s poll (DEFAULT_POLL_MS), so a step takes about 5 s: the game that passed on 2 Dec 2026 took 356 steps and about
+ * 30 minutes. Keep it below the test's own timeout in playwright.stack.config.ts.
+ */
+const TIME_LIMIT_MS = 60 * 60_000;
 const STEP_LIMIT = 1_500;
 const WAIT_MS = 30_000;
 const SIDES: Side[] = ["lio", "sae"];
@@ -52,11 +58,24 @@ test.afterAll(async () => {
   if (keys && unavailable === null) await removeRun(keys, [emails.lio, emails.sae]);
 });
 
+/** The step a submit reply says it moved the server to, or null when the reply is a refusal or not JSON. */
+function acceptedSeq(text: string): number | null {
+  try {
+    const body = JSON.parse(text) as { ok?: unknown; seq?: unknown };
+    return body.ok === true && typeof body.seq === "number" ? body.seq : null;
+  } catch {
+    return null; // not JSON: no accepted answer
+  }
+}
+
+/** The game screen, once it has replaced the loading bar: its menu body holds the turn line. */
+const gameScreen = (page: Page) => page.locator(".game-menu-body");
+
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Polls `read` until it gives a value that is not undefined, or fails with `what` after `waitMs`. */
 async function until<T>(
-  what: string,
+  what: string | (() => string),
   read: () => Promise<T | undefined> | T | undefined,
   waitMs = WAIT_MS,
 ): Promise<T> {
@@ -65,7 +84,7 @@ async function until<T>(
     if (value !== undefined) return value;
     await sleep(100);
   }
-  throw new Error(`timed out after ${waitMs / 1000} s waiting for ${what}`);
+  throw new Error(`timed out after ${waitMs / 1000} s waiting for ${typeof what === "function" ? what() : what}`);
 }
 
 /** No sideways scroll, and every visible button at least 44 px high, on the screen showing now. */
@@ -98,6 +117,14 @@ test(TITLE, async ({ browser }) => {
   const responses: Recorded[] = [];
   const frameSeq: Record<Side, number> = { lio: -1, sae: -1 };
   const matchIds: Record<Side, string | null> = { lio: null, sae: null };
+  // The step each side's accepted answers moved the server to, in the order the submit replies were read.
+  const accepted: Record<Side, number[]> = { lio: [], sae: [] };
+  // The newest submit reply each side was refused, with its status, so a refusal is named when no answer is accepted.
+  const lastRefusal: Record<Side, string | null> = { lio: null, sae: null };
+  // answerOnce passes over a choice the rules refuse, so the refusals are counted and printed. Any other refused reply, a
+  // server error, or a body that can't be read and so was never checked, fails the gate.
+  let refusals = 0;
+  const broken: string[] = [];
   const secrets = new Map<number, MatchSecret>();
   const reading: Promise<void>[] = [];
   for (const side of SIDES) {
@@ -105,15 +132,30 @@ test(TITLE, async ({ browser }) => {
       const url = response.url();
       if (!url.startsWith(stack.url)) return;
       const atSeq = current;
+      const method = response.request().method();
+      const status = response.status();
+      const what = `${side}, ${method} ${new URL(url).pathname} at step ${atSeq}`;
+      if (isBroken(url, status)) broken.push(`${what}: status ${status}`);
       reading.push(
         response.text().then(
           (text) => {
             responses.push({ side, url, text, atSeq });
             const seq = frameSeqOf({ url, text });
             if (seq !== null) frameSeq[side] = Math.max(frameSeq[side], seq);
+            if (url === `${stack.url}${SUBMIT_PATH}` && method === "POST") {
+              const ok = acceptedSeq(text);
+              if (ok !== null) accepted[side].push(ok);
+              else {
+                refusals += 1;
+                lastRefusal[side] = `status ${status}, body ${text.slice(0, 300)}`;
+              }
+            }
             matchIds[side] ??= /\/rest\/v1\/match_view\?.*match_id=eq\.([^&]+)/.exec(url)?.[1] ?? null;
           },
-          () => undefined, // a reply with no body to read (a redirect, a preflight) has nothing to check
+          // A reply with no body to read (a redirect, a preflight) has nothing to check.
+          () => {
+            if (bodyExpected(url, method, status)) broken.push(`${what}: its body could not be read`);
+          },
         ),
       );
     });
@@ -147,14 +189,14 @@ test(TITLE, async ({ browser }) => {
   ).trim();
   await pages.sae.getByLabel("Invite code").fill(inviteCode);
   await pages.sae.getByRole("button", { name: "Join", exact: true }).click();
-  await expect(pages.sae.locator('main p[role="status"]')).toBeVisible();
+  await expect(gameScreen(pages.sae)).toBeAttached();
   // The creator opens the new game from My games.
   await until("the creator's new game in My games", async () => {
     await pages.lio.getByRole("button", { name: "Refresh" }).click();
     return (await pages.lio.getByRole("button", { name: "Open", exact: true }).count()) > 0 ? true : undefined;
   });
   await pages.lio.getByRole("button", { name: "Open", exact: true }).click();
-  for (const side of SIDES) await expect(pages[side].locator('main p[role="status"]')).toBeVisible();
+  for (const side of SIDES) await expect(gameScreen(pages[side])).toBeAttached();
 
   const matchId = await until("both screens to open the same match", () =>
     matchIds.lio !== null && matchIds.lio === matchIds.sae ? matchIds.lio : undefined,
@@ -168,7 +210,12 @@ test(TITLE, async ({ browser }) => {
     frameSeq.lio >= firstSeq && frameSeq.sae >= firstSeq ? true : undefined,
   );
 
-  const turnLine = (side: Side): Promise<string> => pages[side].locator('main p[role="status"]').innerText();
+  const turnLine = (side: Side): Promise<string> =>
+    pages[side]
+      .locator(".game-menu-body > p")
+      .first()
+      .textContent()
+      .then((t) => t ?? "");
   const shown = async (side: Side): Promise<boolean> => frameSeq[side] === current;
   /** Who may press now: a side whose screen says "Your move" on the newest step; null once both show a result. */
   const nextMover = async (): Promise<Side | null> =>
@@ -195,26 +242,19 @@ test(TITLE, async ({ browser }) => {
     await pages[side].evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   };
 
-  /** Presses the first enabled choice of the decision and waits to settle; fails at once if the server refuses it. */
+  /** Answers the waiting decision by tapping the screen, then waits to settle on the step the server accepted it at. */
   const press = async (side: Side): Promise<void> => {
-    const [reply] = await Promise.all([
-      pages[side].waitForResponse(
-        (r) => r.url() === `${stack.url}/functions/v1/submit` && r.request().method() === "POST",
-      ),
-      pages[side].getByTestId("decision").locator("button:enabled").first().click(),
-    ]);
-    const raw = await reply.text();
-    let body: { ok?: unknown; seq?: unknown; error?: { code?: unknown } } = {};
-    try {
-      body = JSON.parse(raw) as typeof body;
-    } catch {
-      // not JSON: reported below with the status and the raw text
-    }
-    if (body.ok === true && typeof body.seq === "number") return settle(side, body.seq);
-    throw new Error(
-      `the server refused the first choice of the ${side} decision at step ${current}: ` +
-        `status ${reply.status()}, code ${String(body.error?.code)}, body ${raw.slice(0, 300)}`,
+    accepted[side].length = 0;
+    lastRefusal[side] = null;
+    await answerOnce(pages[side]);
+    const seq = await until(
+      () =>
+        `the server's accepted reply to the ${side} answer at step ${current} (last refusal: ${lastRefusal[side] ?? "none seen"})`,
+      () => accepted[side].at(-1),
     );
+    expect(seq, `the ${side} answer at step ${current} moves the server by one step`).toBe(current + 1);
+    await settle(side, seq);
+    expect(accepted[side], `one press of ${side} sends one accepted answer`).toEqual([seq]);
   };
 
   // 6 and 7. One press at a time, until both screens show a result.
@@ -243,11 +283,24 @@ test(TITLE, async ({ browser }) => {
     (results.lio === "Draw" && results.sae === "Draw");
   expect(agree, `the two screens disagree on the result after ${steps} steps`).toBe(true);
 
+  // Each screen asks for the replay once its game is over (#811). It holds both hands, so it is checked like the rest.
+  for (const side of SIDES) {
+    await until(
+      () => `the ${side} screen's replay (broken replies: ${broken.join("; ") || "none"})`,
+      () =>
+        responses.some((r) => r.side === side && r.text !== "" && new URL(r.url).pathname === REPLAY_PATH) || undefined,
+    );
+  }
+
   // 8 and 9. Everything the stack sent either browser, each body against its own step's secret.
   await Promise.all(reading);
   const all = responses.map((r) => (r.atSeq < 0 ? { ...r, atSeq: firstSeq } : r));
   const { checked, problems } = checkResponses(all, secrets);
-  console.log(`${TITLE}: ${steps} steps, ${checked} responses checked, ${problems.length} leaks`);
+  console.log(
+    `${TITLE}: ${steps} steps, ${checked} responses checked (both replays too), ${problems.length} leaks, ` +
+      `${refusals} refused answers, ${broken.length} broken replies`,
+  );
   expect(checked).toBeGreaterThan(0);
   expect(problems).toEqual([]);
+  expect(broken).toEqual([]);
 });
