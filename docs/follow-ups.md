@@ -185,5 +185,9 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   UTC, so Dependabot's security update fails with `security_update_not_possible`. From 6 Dec run
   `pnpm update -r --no-save --lockfile-only cross-spawn`, then `pnpm audit`. [3 Dec 2026 UTC, Dependabot run
   47010220286]
+- The gate's test stage fails on the owner's PC on time limits, in different tests from run to run: 5-second time-outs
+  in engine, host and app tests, and the 500 ms limit in `packages/ai/src/medium.test.ts:96` (844 ms on main at
+  cdec8bb). The same tests pass alone, and CI passes. Find what stalls the PC, or whether `tools/gates/gate.mjs`
+  starts too many test workers at once (one Vitest run per package, all together). [3 Dec 2026 UTC, #875]
 
 ## Docs
