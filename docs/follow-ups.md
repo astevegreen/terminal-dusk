@@ -90,7 +90,7 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 
 ## Tests and tooling
 
-- The local Supabase stack no longer starts on Windows from a folder as long as `C:Antigravity	d-673`
+- The local Supabase stack no longer starts on Windows from a folder as long as `C:/Antigravity/td-673`
   (`ENAMETOOLONG`, CLI 3.2.0 and 3.5.0 alike). The likely cause: the CLI mounts each file the functions import one by
   one, about 284 files and 36,300 characters there by estimate, past Windows' 32,767; from `C:/t` (about 26,700) it
   starts. Every new imported file uses up room, so bundle each function into one file before serving, or run the stack

@@ -206,7 +206,11 @@ export async function playRehearsalGame(rig: GameRig, options: GameOptions): Pro
       }
       // The online screen reads the match row's clock after each new frame; that reply is checked like the rest.
       // The seats' reads are independent (each has its own recorder, all at this seq), so they run together.
-      await Promise.all(SIDES.map((side) => rig.readClock(side, recorded[side])));
+      // A failed read gives undefined (a row without a clock gives null): then no clock reply was really checked.
+      const clocks = await Promise.all(SIDES.map((side) => rig.readClock(side, recorded[side])));
+      for (const [i, side] of SIDES.entries()) {
+        if (clocks[i] === undefined) result.refusals.push(`seq ${seq}, ${side}: the clock could not be read`);
+      }
       const status = snap.secret.state.public.status;
       if (status.kind === "over") {
         result.finished = true;

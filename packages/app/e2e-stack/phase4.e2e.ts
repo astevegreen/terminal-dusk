@@ -15,7 +15,7 @@ import type { Page } from "@playwright/test";
 import type { Side } from "@terminal-dusk/engine";
 import type { MatchSecret } from "@terminal-dusk/host";
 import { HOW_TO_START, serverSnapshot, stackKeys, whyUnavailable } from "../src/transport/test/localStack.ts";
-import { checkResponses, frameSeqOf } from "./leakCheck.ts";
+import { bodyExpected, checkResponses, frameSeqOf, REPLAY_PATH } from "./leakCheck.ts";
 import type { Recorded } from "./leakCheck.ts";
 import { answerOnce } from "../e2e/answer.ts";
 import { mailpitUrl, waitForCode, whyMailUnavailable } from "./mail.ts";
@@ -121,6 +121,10 @@ test(TITLE, async ({ browser }) => {
   const accepted: Record<Side, number[]> = { lio: [], sae: [] };
   // The newest submit reply each side was refused, with its status, so a refusal is named when no answer is accepted.
   const lastRefusal: Record<Side, string | null> = { lio: null, sae: null };
+  // answerOnce passes over a choice the rules refuse, so the refusals are counted and printed. A server error (5xx) or
+  // a body that can't be read, and so was never checked, fails the gate.
+  let refusals = 0;
+  const broken: string[] = [];
   const secrets = new Map<number, MatchSecret>();
   const reading: Promise<void>[] = [];
   for (const side of SIDES) {
@@ -128,20 +132,30 @@ test(TITLE, async ({ browser }) => {
       const url = response.url();
       if (!url.startsWith(stack.url)) return;
       const atSeq = current;
+      const method = response.request().method();
+      const status = response.status();
+      const what = `${side}, ${method} ${new URL(url).pathname} at step ${atSeq}`;
+      if (status >= 500) broken.push(`${what}: status ${status}`);
       reading.push(
         response.text().then(
           (text) => {
             responses.push({ side, url, text, atSeq });
             const seq = frameSeqOf({ url, text });
             if (seq !== null) frameSeq[side] = Math.max(frameSeq[side], seq);
-            if (url === `${stack.url}/functions/v1/submit` && response.request().method() === "POST") {
+            if (url === `${stack.url}/functions/v1/submit` && method === "POST") {
               const ok = acceptedSeq(text);
               if (ok !== null) accepted[side].push(ok);
-              else lastRefusal[side] = `status ${response.status()}, body ${text.slice(0, 300)}`;
+              else {
+                refusals += 1;
+                lastRefusal[side] = `status ${status}, body ${text.slice(0, 300)}`;
+              }
             }
             matchIds[side] ??= /\/rest\/v1\/match_view\?.*match_id=eq\.([^&]+)/.exec(url)?.[1] ?? null;
           },
-          () => undefined, // a reply with no body to read (a redirect, a preflight) has nothing to check
+          // A reply with no body to read (a redirect, a preflight) has nothing to check.
+          () => {
+            if (bodyExpected(url, method, status)) broken.push(`${what}: its body could not be read`);
+          },
         ),
       );
     });
@@ -238,7 +252,9 @@ test(TITLE, async ({ browser }) => {
         `the server's accepted reply to the ${side} answer at step ${current} (last refusal: ${lastRefusal[side] ?? "none seen"})`,
       () => accepted[side].at(-1),
     );
-    return settle(side, seq);
+    expect(seq, `the ${side} answer at step ${current} moves the server by one step`).toBe(current + 1);
+    await settle(side, seq);
+    expect(accepted[side], `one press of ${side} sends one accepted answer`).toEqual([seq]);
   };
 
   // 6 and 7. One press at a time, until both screens show a result.
@@ -267,11 +283,24 @@ test(TITLE, async ({ browser }) => {
     (results.lio === "Draw" && results.sae === "Draw");
   expect(agree, `the two screens disagree on the result after ${steps} steps`).toBe(true);
 
+  // Each screen asks for the replay once its game is over (#811). It holds both hands, so it is checked like the rest.
+  for (const side of SIDES) {
+    await until(
+      () => `the ${side} screen's replay (broken replies: ${broken.join("; ") || "none"})`,
+      () =>
+        responses.some((r) => r.side === side && r.text !== "" && new URL(r.url).pathname === REPLAY_PATH) || undefined,
+    );
+  }
+
   // 8 and 9. Everything the stack sent either browser, each body against its own step's secret.
   await Promise.all(reading);
   const all = responses.map((r) => (r.atSeq < 0 ? { ...r, atSeq: firstSeq } : r));
   const { checked, problems } = checkResponses(all, secrets);
-  console.log(`${TITLE}: ${steps} steps, ${checked} responses checked, ${problems.length} leaks`);
+  console.log(
+    `${TITLE}: ${steps} steps, ${checked} responses checked (both replays too), ${problems.length} leaks, ` +
+      `${refusals} refused answers, ${broken.length} broken replies`,
+  );
   expect(checked).toBeGreaterThan(0);
   expect(problems).toEqual([]);
+  expect(broken).toEqual([]);
 });

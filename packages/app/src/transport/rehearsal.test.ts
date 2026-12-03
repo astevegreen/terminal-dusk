@@ -149,6 +149,17 @@ describe("the phase 4 rehearsal harness on the fake Supabase", () => {
     expect(handed.every((fetch) => fetch !== rig.fetch)).toBe(true);
   }, 60_000);
 
+  it("a clock read that fails is reported, and one whose row has no clock is not", async () => {
+    const { rig } = fakeRig();
+    const failing: GameRig = { ...rig, readClock: (side) => Promise.resolve(side === "sae" ? undefined : null) };
+    const result = await playRehearsalGame(failing, { ...OPTIONS, maxSteps: 1 });
+    expect(result.refusals.slice(0, 2)).toEqual([
+      "seq 0, sae: the clock could not be read",
+      "seq 1, sae: the clock could not be read",
+    ]);
+    expect(result.refusals.join("\n")).not.toContain("lio: the clock");
+  }, 60_000);
+
   it("a clock reply carrying the rival's hand is reported as a leak, without naming the card", async () => {
     const { fake, rig } = fakeRig();
     const lioCard = (): unknown => fake.current().secret.state.private.lio.hand[0] ?? null;
