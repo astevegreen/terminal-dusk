@@ -31,7 +31,10 @@ export function memoryAccounts(store: MemoryStore, ids: () => string[]) {
     withdraw: () => run("withdraw", () => undefined),
     activeMatches: (player) => run("activeMatches", () => seated(player, false)),
     erase: (player) => run("erase", () => (seated(player, false).length > 0 ? null : seated(player, true))),
-    removeUser: (player) => run("removeUser", () => void removed.add(player)),
+    removeUser: (player) =>
+      run("removeUser", () => {
+        removed.add(player);
+      }),
   };
   return { accounts, calls, failing, removed };
 }

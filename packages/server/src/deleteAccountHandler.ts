@@ -72,7 +72,7 @@ async function clear(deps: DeleteAccountDeps, player: PlayerId): Promise<boolean
     await deps.accounts.withdraw(player); // NOSONAR: await in a loop, each round follows the last
     for (const matchId of await deps.accounts.activeMatches(player)) {
       // A refusal (a move came first, say) leaves the match active: `erase` then answers null, and the next round retries.
-      const ended = await submit(deps, { matchId, player, body: { resign: true }, now: deps.now() });
+      const ended = await submit(deps, { matchId, player, body: { resign: true }, now: deps.now() }); // NOSONAR: await in a loop, one match at a time
       if (!ended.ok) log(deps, `delete-account match=${matchId} error=${ended.error.code}`);
       else if (ended.value.archive) log(deps, `delete-account match=${matchId} archive=${ended.value.archive}`);
     }
