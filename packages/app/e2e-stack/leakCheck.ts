@@ -3,10 +3,13 @@
 // proves it (helpers.test.ts). Reports name the kind of leak and the step, never a card (`withoutCards`).
 import type { Side } from "@terminal-dusk/engine";
 import type { MatchSecret } from "@terminal-dusk/host";
-import { canonical, leaksFor, leaksIn, withoutCards } from "@terminal-dusk/host/test/secret-leaks";
+import { canonical, leaksFor, leaksIn, replayView, withoutCards } from "@terminal-dusk/host/test/secret-leaks";
 
 /** One response the stack sent a browser: its body, and the server's step when it arrived. */
 export type Recorded = { side: Side; url: string; text: string; atSeq: number };
+
+/** The function a screen sends each answer to. */
+export const SUBMIT_PATH = "/functions/v1/submit";
 
 /** The function a screen asks for a finished game's replay (#811). */
 export const REPLAY_PATH = "/functions/v1/replay";
@@ -73,6 +76,13 @@ const isMatchRelated = (url: string): boolean => /^\/(rest|functions)\/v1\//.tes
 export const bodyExpected = (url: string, method: string, status: number): boolean =>
   isMatchRelated(url) && method !== "OPTIONS" && status !== 204 && (status < 300 || status > 399);
 
+/**
+ * Whether a reply's status fails the gate: any server error, and a refusal of anything match-related but an answer (the
+ * game passes over a choice the rules refuse, and counts it). Its error body was checked, but not the data asked for.
+ */
+export const isBroken = (url: string, status: number): boolean =>
+  status >= 500 || (status >= 400 && isMatchRelated(url) && new URL(url).pathname !== SUBMIT_PATH);
+
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 /** The names of `value`'s fields that are not in `allowed`, in order. */
 const otherFields = (value: object, allowed: string[]): string =>
@@ -97,6 +107,18 @@ function leaksInReplayFrame(frame: unknown, secret: MatchSecret): string[] {
   });
 }
 
+/** The problems in one step of a replay: it must hold its step, the server's own omniscient view, events, and no more. */
+function problemsInFrame(frame: unknown, secret: MatchSecret): string[] {
+  const fields = isObject(frame) ? frame : {};
+  const problems = leaksInReplayFrame(frame, secret).map(withoutCards);
+  const others = otherFields(fields, ["seq", "view", "events"]);
+  if (others !== "") problems.push(`a frame with other fields: ${others}`);
+  if (canonical(fields.view ?? null) !== canonical(replayView(secret))) {
+    problems.push("a view that is not the server's own at this step");
+  }
+  return problems;
+}
+
 const NO_STATE = "no server state was read for this step to check it against";
 
 /** The problems in a replay reply outside its frames, checked against `end`, the secret of its last step. */
@@ -111,15 +133,17 @@ function problemsAroundFrames(
   const besideFour = otherFields(recording, ["matchId", "seedHash", "status", "frames"]);
   if (besideFour !== "") problems.push(`a replay with other fields: ${besideFour}`);
   if (end === undefined) return problems; // the last frame is reported with NO_STATE
-  if (end.state.public.status.kind !== "over") problems.push("a replay that does not end with the game over");
+  const { status } = end.state.public;
+  if (status.kind !== "over") problems.push("a replay that does not end with the game over");
+  if (canonical(recording.status ?? null) !== canonical(status)) problems.push("a status that is not the server's own");
   const rest = canonical({ ...body, recording: { ...recording, frames: [] } });
   return [...problems, ...leaksIn(rest, end).map(withoutCards)];
 }
 
 /**
  * The problems in a reply of the replay function (#811). It serves omniscient frames, so it is right only for a game
- * that is over, with exactly the four fields a client may hold; each frame is checked against its own step's secret. A
- * refusal is a problem too: the screens ask once the game is over, so the gate must see the replay to check it.
+ * that is over, with exactly the four fields a client may hold and every step of the game; each frame is checked against
+ * its own step's secret. A refusal is a problem too: the screens ask once the game is over, so the gate must see the replay to check it.
  */
 function replayProblems(response: Recorded, secrets: ReadonlyMap<number, MatchSecret>): string[] {
   const at = (seq: number, problem: string): string => `seq ${seq}, ${response.side}, ${REPLAY_PATH}: ${problem}`;
@@ -135,10 +159,12 @@ function replayProblems(response: Recorded, secrets: ReadonlyMap<number, MatchSe
   const inFrames = frames.flatMap((frame, i) => {
     const seq = seqs[i] as number;
     const secret = secrets.get(seq);
-    const found = secret === undefined ? [NO_STATE] : leaksInReplayFrame(frame, secret).map(withoutCards);
+    const found = secret === undefined ? [NO_STATE] : problemsInFrame(frame, secret);
     return found.map((problem) => at(seq, problem));
   });
   const around = problemsAroundFrames(body, recording, secrets.get(last));
+  const missing = [...secrets.keys()].filter((seq) => !seqs.includes(seq)).length;
+  if (missing > 0) around.push(`a replay without ${missing} of the game's steps`);
   return [...around.map((problem) => at(last, problem)), ...inFrames];
 }
 

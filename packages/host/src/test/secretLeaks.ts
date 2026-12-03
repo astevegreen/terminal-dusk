@@ -1,8 +1,8 @@
 // Test helper for leak checks against a whole MatchSecret, shared by the app's and the server's tests through
 // "@terminal-dusk/host/test/secret-leaks" (#396). It reads the game state through MatchSecret["state"], so its
 // callers never name the engine's state type (hard rule 2).
-import { DECKS, SIDES } from "@terminal-dusk/engine";
-import type { Side } from "@terminal-dusk/engine";
+import { DECKS, SIDES, viewFor } from "@terminal-dusk/engine";
+import type { OmniscientView, Side } from "@terminal-dusk/engine";
 import type { MatchSecret } from "../types.ts";
 
 /** Orders an object's entries by key, comparing the keys as plain strings. */
@@ -17,6 +17,9 @@ export function canonical(value: unknown): string {
     typeof v === "object" && v !== null && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(byKey)) : v,
   );
 }
+
+/** The view of one step that a finished game's replay shows (hostArchive): both hands, and no deck or generator. */
+export const replayView = (secret: MatchSecret): OmniscientView => viewFor(secret.state, "omniscient");
 
 /** Whether `text` holds `value` as JSON, with its keys either sorted or in the state's own order. */
 const holds = (text: string, value: unknown): boolean =>

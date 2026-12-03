@@ -96,8 +96,9 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   starts. Every new imported file uses up room, so bundle each function into one file before serving, or run the stack
   from WSL. [2 Dec 2026, #673]
 - `supabase functions serve` restarted in the middle of a browser run on Windows: its watcher reported 190 files
-  changed whose contents had not (only their last-access times had). Reading every file first avoided it; have the
-  stack tests do that, or switch off the watcher. [2 Dec 2026, #673]
+  changed whose contents had not (only their last-access times had, when Vite read them). Reading every file just
+  before `functions serve` and the browser game avoided it, reading them 14 minutes before did not; have the browser
+  gate do that, or switch off the watcher. [2 Dec 2026, #673]
 - `tools/hooks/hookspath-ask.mjs` carries 7 sonarjs findings (4 regex-complexity, 2 super-linear regexes, 1
   cognitive-complexity) and its test 1 publicly-writable-directories, baselined in `eslint-suppressions.json`
   because the file is a byte-identical copy from Korean. Fix them in the root copy, port it to every repo, then

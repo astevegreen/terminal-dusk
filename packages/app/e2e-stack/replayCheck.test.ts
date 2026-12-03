@@ -8,7 +8,7 @@ import { firstDeckConfig, firstDeckRuleset } from "@terminal-dusk/host/first-dec
 import { describe, expect, it } from "vitest";
 import { toRecording } from "../src/replay/recording.ts";
 import { URL_BASE } from "../src/transport/test/fakeSupabase.ts";
-import { bodyExpected, checkResponses } from "./leakCheck.ts";
+import { bodyExpected, checkResponses, isBroken } from "./leakCheck.ts";
 import type { Recorded } from "./leakCheck.ts";
 
 const PLAYERS: Record<Side, string> = { lio: "alice", sae: "bob" };
@@ -46,10 +46,12 @@ const LAST = recording.frames.at(-1)!.seq;
 const MIDDLE = Math.floor(recording.frames.length / 2);
 const reply = (body: unknown): Recorded => ({ side: "lio", url: REPLAY, text: JSON.stringify(body), atSeq: LAST });
 const problems = (body: unknown): string[] => checkResponses([reply(body)], secrets).problems;
-/** The served replay with its middle frame's `extra` fields added. */
-const withInMiddle = (extra: object) => ({
-  recording: { ...recording, frames: recording.frames.map((f, i) => (i === MIDDLE ? { ...f, ...extra } : f)) },
+/** The served replay with its middle frame's fields replaced or added to. */
+const withMiddle = (fields: object) => ({
+  recording: { ...recording, frames: recording.frames.map((f, i) => (i === MIDDLE ? { ...f, ...fields } : f)) },
 });
+/** The served replay with one more event in its middle frame. */
+const withEvent = (event: object) => withMiddle({ events: [...recording.frames[MIDDLE]!.events, event] });
 
 describe("the replay reply, checked by the browser gate", () => {
   it("passes a finished game's replay, which shows both hands, and counts it", () => {
@@ -57,9 +59,12 @@ describe("the replay reply, checked by the browser gate", () => {
   });
 
   it("finds a replay of a game that was not over, even when its reply came late", () => {
-    const early = { recording: { ...recording, frames: recording.frames.slice(0, MIDDLE) } };
-    expect(problems(early)).toEqual([
-      `seq ${recording.frames[MIDDLE - 1]!.seq}, lio, /functions/v1/replay: a replay that does not end with the game over`,
+    const seq = recording.frames[MIDDLE - 1]!.seq;
+    const { status } = secrets.get(seq)!.state.public;
+    const where = `seq ${seq}, lio, /functions/v1/replay`;
+    expect(problems({ recording: { ...recording, status, frames: recording.frames.slice(0, MIDDLE) } })).toEqual([
+      `${where}: a replay that does not end with the game over`,
+      `${where}: a replay without ${recording.frames.length - MIDDLE} of the game's steps`,
     ]);
   });
 
@@ -78,12 +83,28 @@ describe("the replay reply, checked by the browser gate", () => {
     const middle = recording.frames[MIDDLE]!.seq;
     const { state } = secrets.get(middle)!;
     const where = `seq ${middle}, lio, /functions/v1/replay`;
-    expect(problems(withInMiddle({ rng: state.secret.rng }))).toEqual([`${where}: the generator state`]);
-    expect(problems(withInMiddle({ order: state.secret.contingency.sae }))).toEqual([
-      `${where}: sae's Contingency order`,
-    ]);
+    expect(problems(withEvent({ rng: state.secret.rng }))).toEqual([`${where}: the generator state`]);
+    expect(problems(withEvent({ order: state.secret.contingency.sae }))).toEqual([`${where}: sae's Contingency order`]);
     const drawn = [...state.secret.deck, ...state.secret.eras.flatMap((era) => era.cards)][0]!;
-    expect(problems(withInMiddle({ top: drawn }))).toEqual([`${where}: a hidden card`]);
+    expect(problems(withEvent({ top: drawn }))).toEqual([`${where}: a hidden card`]);
+  });
+
+  it("finds a frame, a view or a status that holds anything but what the server makes", () => {
+    const where = `seq ${recording.frames[MIDDLE]!.seq}, lio, /functions/v1/replay`;
+    expect(problems(withMiddle({ players: PLAYERS }))).toEqual([`${where}: a frame with other fields: players`]);
+    const { view } = recording.frames[MIDDLE]!;
+    expect(problems(withMiddle({ view: { ...view, players: PLAYERS } }))).toEqual([
+      `${where}: a view that is not the server's own at this step`,
+    ]);
+    expect(problems({ recording: { ...recording, status: { ...recording.status, players: PLAYERS } } })).toEqual([
+      `seq ${LAST}, lio, /functions/v1/replay: a status that is not the server's own`,
+    ]);
+  });
+
+  it("finds a replay that leaves steps out", () => {
+    expect(problems({ recording: { ...recording, frames: recording.frames.slice(-1) } })).toEqual([
+      `seq ${LAST}, lio, /functions/v1/replay: a replay without ${recording.frames.length - 1} of the game's steps`,
+    ]);
   });
 
   it("says when a screen was refused its replay, or got something that is not one", () => {
@@ -99,6 +120,18 @@ describe("the replay reply, checked by the browser gate", () => {
     expect(checkResponses([reply({ recording })], some).problems).toEqual([
       `seq ${recording.frames[MIDDLE]!.seq}, lio, /functions/v1/replay: no server state was read for this step to check it against`,
     ]);
+  });
+});
+
+describe("which replies are broken", () => {
+  it("is any server error, and a refusal of anything match-related but an answer", () => {
+    expect(isBroken(`${URL_BASE}/auth/v1/otp`, 500)).toBe(true);
+    expect(isBroken(`${URL_BASE}/functions/v1/submit`, 503)).toBe(true);
+    expect(isBroken(`${URL_BASE}/rest/v1/match?select=clock`, 401)).toBe(true);
+    expect(isBroken(REPLAY, 404)).toBe(true);
+    expect(isBroken(`${URL_BASE}/functions/v1/submit`, 409)).toBe(false);
+    expect(isBroken(`${URL_BASE}/auth/v1/user`, 401)).toBe(false);
+    expect(isBroken(`${URL_BASE}/rest/v1/match`, 200)).toBe(false);
   });
 });
 

@@ -15,7 +15,7 @@ import type { Page } from "@playwright/test";
 import type { Side } from "@terminal-dusk/engine";
 import type { MatchSecret } from "@terminal-dusk/host";
 import { HOW_TO_START, serverSnapshot, stackKeys, whyUnavailable } from "../src/transport/test/localStack.ts";
-import { bodyExpected, checkResponses, frameSeqOf, REPLAY_PATH } from "./leakCheck.ts";
+import { bodyExpected, checkResponses, frameSeqOf, isBroken, REPLAY_PATH, SUBMIT_PATH } from "./leakCheck.ts";
 import type { Recorded } from "./leakCheck.ts";
 import { answerOnce } from "../e2e/answer.ts";
 import { mailpitUrl, waitForCode, whyMailUnavailable } from "./mail.ts";
@@ -121,8 +121,8 @@ test(TITLE, async ({ browser }) => {
   const accepted: Record<Side, number[]> = { lio: [], sae: [] };
   // The newest submit reply each side was refused, with its status, so a refusal is named when no answer is accepted.
   const lastRefusal: Record<Side, string | null> = { lio: null, sae: null };
-  // answerOnce passes over a choice the rules refuse, so the refusals are counted and printed. A server error (5xx) or
-  // a body that can't be read, and so was never checked, fails the gate.
+  // answerOnce passes over a choice the rules refuse, so the refusals are counted and printed. Any other refused reply, a
+  // server error, or a body that can't be read and so was never checked, fails the gate.
   let refusals = 0;
   const broken: string[] = [];
   const secrets = new Map<number, MatchSecret>();
@@ -135,14 +135,14 @@ test(TITLE, async ({ browser }) => {
       const method = response.request().method();
       const status = response.status();
       const what = `${side}, ${method} ${new URL(url).pathname} at step ${atSeq}`;
-      if (status >= 500) broken.push(`${what}: status ${status}`);
+      if (isBroken(url, status)) broken.push(`${what}: status ${status}`);
       reading.push(
         response.text().then(
           (text) => {
             responses.push({ side, url, text, atSeq });
             const seq = frameSeqOf({ url, text });
             if (seq !== null) frameSeq[side] = Math.max(frameSeq[side], seq);
-            if (url === `${stack.url}/functions/v1/submit` && method === "POST") {
+            if (url === `${stack.url}${SUBMIT_PATH}` && method === "POST") {
               const ok = acceptedSeq(text);
               if (ok !== null) accepted[side].push(ok);
               else {
