@@ -30,10 +30,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   corner, which only today's six-region layout leaves empty at Whole map; a new map (#479) must keep that corner clear
   (`e2e/cardFace.e2e.ts` `expectClearOf` fails if a country lands there). Zoomed views already keep clear of it
   (`mapControl.ts` `footRoom`). [30 Nov 2026, #775 architect decision]
-- The phase 4 browser gate (`packages/app/e2e-stack/phase4.e2e.ts:198-218`) still presses the first button of the
-  decision banner, where card and country choices have not been since L6 (#486) and L7 (#487), and online games are
-  on the map since #768: answer with `e2e/answer.ts`, re-check its 10-minute limit for a whole map game, and run it on
-  the local stack (CI does not). [30 Nov 2026, #768]
 - Events that arrive in one frame start their sounds at the same instant
   (`packages/app/src/audio/useEventSounds.tsx` `playEventSounds`): once sound files exist, listen to a busy move and
   stagger or merge them. [27 Nov 2026, #645]
@@ -90,6 +86,14 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 
 ## Tests and tooling
 
+- The local Supabase stack no longer starts on Windows from a folder as long as `C:Antigravity	d-673`
+  (`ENAMETOOLONG`, CLI 3.2.0 and 3.5.0 alike). The likely cause: the CLI mounts each file the functions import one by
+  one, about 284 files and 36,300 characters there by estimate, past Windows' 32,767; from `C:/t` (about 26,700) it
+  starts. Every new imported file uses up room, so bundle each function into one file before serving, or run the stack
+  from WSL. [2 Dec 2026, #673]
+- `supabase functions serve` restarted in the middle of a browser run on Windows: its watcher reported 190 files
+  changed whose contents had not (only their last-access times had). Reading every file first avoided it; have the
+  stack tests do that, or switch off the watcher. [2 Dec 2026, #673]
 - `tools/hooks/hookspath-ask.mjs` carries 7 sonarjs findings (4 regex-complexity, 2 super-linear regexes, 1
   cognitive-complexity) and its test 1 publicly-writable-directories, baselined in `eslint-suppressions.json`
   because the file is a byte-identical copy from Korean. Fix them in the root copy, port it to every repo, then
