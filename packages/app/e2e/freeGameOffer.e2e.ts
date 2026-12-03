@@ -2,7 +2,7 @@
 // with the network off, sees the result and the offer, and no request leaves the page. It runs on the built app, as
 // players get it (builtApp.ts), at phone (844x390) and desktop sizes.
 import { expect, test } from "@playwright/test";
-import { answerOnce, questionOf, walkToGameOverPanel, yourDecision } from "./answer.ts";
+import { answerOnce, decisionOrGameOver, questionOf, walkToGameOverPanel } from "./answer.ts";
 import { serveBuiltApp } from "./builtApp.ts";
 import { expectFullGameOffer } from "./fullGameOffer.ts";
 import { fixRandom } from "./start.ts";
@@ -37,7 +37,7 @@ test("the free game against the AI ends with the result and the Full Game offer,
 
   const gameOver = page.getByTestId("status-bar").getByText(/^Game over: /);
   for (let step = 0; step < 300 && !(await gameOver.isVisible()); step++) {
-    await yourDecision(page).or(gameOver).first().waitFor();
+    await decisionOrGameOver(page);
     if (await gameOver.isVisible()) break;
     await answerOnce(page);
   }

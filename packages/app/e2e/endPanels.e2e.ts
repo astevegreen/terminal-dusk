@@ -4,7 +4,14 @@
 // out from the home screen; the unit tests (src/game/endPanels.dom.test.tsx) hold the content.
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { answerOnce, gameOverLine, questionOf, walkToGameOverPanel, yourDecision } from "./answer.ts";
+import {
+  answerOnce,
+  decisionOrGameOver,
+  gameOverLine,
+  questionOf,
+  walkToGameOverPanel,
+  yourDecision,
+} from "./answer.ts";
 import { expectFits } from "./measure.ts";
 import { menuBody, openMenu } from "./menu.ts";
 import { fixRandom } from "./start.ts";
@@ -23,7 +30,7 @@ async function playToTheEnd(page: Page): Promise<void> {
   const over = gameOverLine(page);
   const picks = page.getByRole("dialog", { name: "Opening picks" });
   for (let step = 0; step < 300 && !(await over.isVisible()); step++) {
-    await yourDecision(page).or(over).first().waitFor();
+    await decisionOrGameOver(page);
     if (await over.isVisible()) break;
     if (await picks.isVisible()) await page.keyboard.press("Escape");
     await answerOnce(page);

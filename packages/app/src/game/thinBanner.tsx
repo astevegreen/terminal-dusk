@@ -82,7 +82,8 @@ type ThinBannerProps = {
   result: string | null;
   /** Whom the game waits on while the viewer is not to move (turnCues.ts, #771); null or left out, nothing. */
   waiting?: string | null;
-  /** True while an era's scoring walks: the question, the newest line, the result and `waiting` show after it. */
+  /** True while an era's scoring walks: the newest line, the result and `waiting` show after it, as the question does
+   *  (ScoringHold draws the screen with no decision). */
   walking?: boolean;
 };
 
@@ -107,22 +108,17 @@ export function ThinBanner({
   // Its words only: the line is itself the button that opens the log, where its card names open the cards (#775).
   const newest = log.at(-1);
   return (
-    <>
-      {/* The scoring frame's answers stay usable during the walk, and the question is their name (aria-labelledby, which
-        reads a hidden element too). Outside the section, which stays empty. Decision (architect) on #785. */}
-      {walking && question !== null && <div hidden>{question}</div>}
-      <section aria-label="Prompt" data-testid="prompt" className="game-prompt">
-        {alert}
-        {walking ? null : question}
-        {typeof refusal === "string" && <output role="alert">{`Refused: ${refusal}`}</output>}
-        <NewestLine
-          line={newest === undefined ? undefined : lineText(newest)}
-          count={log.length}
-          quiet={question === null && !walking}
-        >
-          {after(result, waiting)}
-        </NewestLine>
-      </section>
-    </>
+    <section aria-label="Prompt" data-testid="prompt" className="game-prompt">
+      {alert}
+      {question}
+      {typeof refusal === "string" && <output role="alert">{`Refused: ${refusal}`}</output>}
+      <NewestLine
+        line={newest === undefined ? undefined : lineText(newest)}
+        count={log.length}
+        quiet={question === null && !walking}
+      >
+        {after(result, waiting)}
+      </NewestLine>
+    </section>
   );
 }

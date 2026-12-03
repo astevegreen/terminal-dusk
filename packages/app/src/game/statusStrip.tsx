@@ -19,6 +19,8 @@ type StripProps = {
   menu: ReactNode;
   /** An online game's deadline rings (#771): one for each side to move with a deadline; left out, none. */
   deadlines?: DeadlineRings | undefined;
+  /** True while an era's scoring walks: the status text says so (#785). */
+  walking?: boolean;
 };
 
 /**
@@ -57,7 +59,7 @@ function SideEnd({
   );
 }
 
-export function StatusStrip({ frame, era, menu, deadlines }: Readonly<StripProps>) {
+export function StatusStrip({ frame, era, menu, deadlines, walking = false }: Readonly<StripProps>) {
   const toMove = sidesToMove(frame.view.public);
   const end = (side: Side) => (
     <SideEnd side={side} viewer={frame.viewer} toMove={toMove.includes(side)} ring={deadlines?.[side]} />
@@ -69,7 +71,7 @@ export function StatusStrip({ frame, era, menu, deadlines }: Readonly<StripProps
         {end("lio")}
       </div>
       <div className="strip-middle">
-        <StatusBar frame={frame} era={era} />
+        <StatusBar frame={frame} era={era} walking={walking} />
         <Tracks pub={frame.view.public} />
       </div>
       <div className="strip-right">{end("sae")}</div>

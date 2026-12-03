@@ -3,7 +3,7 @@
 // same buttons past Era 1 and never sees it. The free game's own button is freeGameOffer.e2e.ts's (#668).
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { answerOnce, gameOverLine, questionOf, walkToGameOverPanel, yourDecision } from "./answer.ts";
+import { answerOnce, decisionOrGameOver, gameOverLine, questionOf, walkToGameOverPanel } from "./answer.ts";
 import { expectFullGameOffer } from "./fullGameOffer.ts";
 import { OWNER_PAGE, fixRandom } from "./start.ts";
 
@@ -31,7 +31,7 @@ async function start(page: Page, url: string, button: string, note: string | Reg
 async function playUntil(page: Page, done: () => Promise<boolean>): Promise<void> {
   const gameOver = gameOverLine(page);
   for (let step = 0; step < 150; step++) {
-    await yourDecision(page).or(gameOver).first().waitFor();
+    await decisionOrGameOver(page);
     if ((await gameOver.isVisible()) || (await done())) return;
     await answerOnce(page);
   }

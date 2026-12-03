@@ -20,6 +20,9 @@ export type { FocusRoot } from "./decisionFocusRule.ts";
 
 type DecisionId = Decision["id"];
 
+/** An era's scoring walk, while it shows: the keyboard is on its button, and the decision waits (#785). */
+const WALK = '[data-testid="scoring-card"], [data-testid="scoring-total"]';
+
 /** The game screen, plus moving focus to each new decision's first choice. A plain div, so no new look. */
 export function FocusingGameScreen(props: Readonly<GameScreenProps>) {
   const root = useRef<HTMLDivElement>(null);
@@ -27,7 +30,11 @@ export function FocusingGameScreen(props: Readonly<GameScreenProps>) {
   const decision = props.frame.decision;
   const canAnswer = props.onAnswer !== undefined;
   useEffect(() => {
-    previousId.current = applyDecisionFocus(previousId.current, decision, canAnswer, root.current);
+    // A decision that comes during the walk gets the focus from ScoringHold, when the walk closes (#851).
+    const walking = root.current?.querySelector(WALK) != null;
+    previousId.current = walking
+      ? (decision?.id ?? null)
+      : applyDecisionFocus(previousId.current, decision, canAnswer, root.current);
   }, [decision, canAnswer]);
   return (
     <div ref={root}>

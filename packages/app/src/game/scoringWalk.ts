@@ -24,7 +24,8 @@ export type ScoringEntry = {
   pub: PublicState;
   /** The frame the scoring came in, as sent. */
   frame: Frame;
-  /** That frame with `pub` for its public part: what the screen shows during the walk. */
+  /** What the screen shows during the walk: that frame with `pub` for its public part, but no decision in it and
+   *  nothing pending (so `shown.view.public` is not `pub` itself). */
   shown: Frame;
   /** The log the screen had with that frame, and the era it showed before it: the era that scored. */
   log: readonly LogLine[];

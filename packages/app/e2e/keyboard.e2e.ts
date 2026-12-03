@@ -4,15 +4,13 @@ import {
   answeredOrRefused,
   choiceButtons,
   countryButtons,
-  endScoringWalk,
+  decisionOrGameOver,
   gameOverLine,
   liftedCard,
   questionIdOf,
   questionOf,
-  scoringWalk,
   stripChips,
   takenOrRefused,
-  yourDecision,
 } from "./answer.ts";
 import { menuBody } from "./menu.ts";
 import { OWNER_PAGE } from "./start.ts";
@@ -129,10 +127,8 @@ test("keyboard only: start a game against the AI, play it to Game over, then wat
   for (let step = 0; step < 300; step++) {
     // Waits for the AI: either the human has a decision to answer or the game has ended. An era's scoring walk (#777)
     // sits over the screen first and moves focus onto its own button, so it is closed with Escape (as a player
-    // would) before the decision is answered; "Your decision" already shows under it.
-    await yourDecision(page).or(gameOver).or(scoringWalk(page)).first().waitFor();
-    await endScoringWalk(page);
-    await yourDecision(page).or(gameOver).first().waitFor();
+    // would): the decision, or the game's end, shows only after it (#785).
+    await decisionOrGameOver(page);
     if (await gameOver.isVisible()) break;
     await answerByKeyboard(page);
   }

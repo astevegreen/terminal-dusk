@@ -138,6 +138,12 @@ describe("the app with real entitlements (#686)", () => {
   });
 });
 
+/** The result shows after the last era's scoring walk (#785): Escape skips the walk, then closes its total. */
+async function walkScoring(): Promise<void> {
+  for (let i = 0; i < 12 && screen.querySelector('[data-testid="scoring-card"], [data-testid="scoring-total"]'); i++)
+    await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+}
+
 describe("an answer that arrives while a game runs (#686)", () => {
   const picker = async (game: VsAiGame, ai = standInAi()) => {
     await render(<VsAiScreen clock={clock} newSeed={newSeed} newAiSeed={newAiSeed} makeAi={ai.makeAi} game={game} />);
@@ -153,6 +159,7 @@ describe("an answer that arrives while a game runs (#686)", () => {
     await picker(full, ai);
     expect(made).toHaveLength(1);
     await act(() => playOut(made[0]!, ai));
+    await walkScoring();
     expect(screen.textContent).toContain("Game over: ");
     expect(screen.textContent).not.toContain(OFFER_TEXT);
     // New game then starts the game this player now has.

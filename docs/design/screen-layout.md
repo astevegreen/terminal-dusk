@@ -164,7 +164,10 @@ though the engine has already started the next era: the next era shows after Con
 also keeps the last turn the screen saw, with all its plays made (Claude's choice, not the owner's words). The thin
 banner waits for Continue too, instead of asking the next decision (owner, 2 Dec, #785). Until then it also shows no
 "SAE is playing…", newest log line or result, only a warning or a refused answer (Claude's choice, not the owner's
-words).
+words). The next decision's card and answers wait too, and so do the status text for screen readers, the side-to-move
+mark and the pulsing home box (owner, 2 Dec, #785): nothing can be answered until Continue. The card in play, the
+glowing countries and the choices on the hand's cards are answers, and the deadline ring goes with the mark; meanwhile
+the status text and the Details panel say "Scoring the era" (Claude's reading and words).
 
 ### A phone, your turn, nothing open
 
