@@ -2,44 +2,14 @@
 // While an era's scoring walks, the thin banner waits for Continue (owner, 2 Dec, #785): the frame that scores an era
 // already asks the next one's first decision, and its newest log line and a game over's result run ahead too. The walk
 // itself is in scoringWalk.dom.test.tsx, the era it wears in scoringWalkEra.dom.test.tsx.
-import type { Decision, GameEvent } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { describe, expect, it } from "vitest";
 import { gameOverText, pointsOf } from "../displayText.ts";
 import { testScreen } from "../test/screen.ts";
 import { cardAffiliation, cardName, cardQuestion, fixtureRuleset } from "../testMode/fixture.ts";
 import { GameScreen } from "./GameScreen.tsx";
-import { baseFrame, map, withMap } from "./test/mapFixture.ts";
-
-const scoring = { track: { end: 20, start: 0 }, regions: [{ region: "west", present: 2, ahead: 3, all: 5 }] };
-const ERA: GameEvent[] = [
-  { kind: "regionScored", visibility: "public", region: "west", lio: 6, sae: 2 },
-  { kind: "scoreChanged", visibility: "public", from: 0, to: -4 },
-  { kind: "eraStarted", visibility: "public", era: "era-2", cardsAdded: 0 },
-];
-const yesNo: Decision = { id: "d", side: "lio", kind: "yesNo", options: {} };
-const menu: Decision = {
-  id: "d2",
-  side: "lio",
-  kind: "chooseAction",
-  options: { points: 1, actions: ["place", "pass"], targets: ["e2"] },
-};
-type Pub = Frame["view"]["public"];
-
-/** The frame before the scoring: nothing waits. */
-const before = (): Frame => {
-  const frame = withMap(baseFrame());
-  const pub = { ...frame.view.public, map: { ...map, scoring }, score: 0, era: "era-1", pending: [] };
-  return { ...frame, decision: null, events: [], view: { ...frame.view, public: pub } };
-};
-/** The frame that scores Era 1, with `pub` and the viewer's `decision` already the next era's. */
-const scored = (from: Frame, decision: Decision | null, pub: Partial<Pub> = {}): Frame => ({
-  ...from,
-  seq: from.seq + 1,
-  events: ERA,
-  decision,
-  view: { ...from.view, public: { ...from.view.public, era: "era-2", ...pub } },
-});
+import { before, isWalking, menu, scored, throughWalk, yesNo } from "./test/scoringFixture.ts";
+import type { Pub } from "./test/scoringFixture.ts";
 
 const { screen: page, render, press } = testScreen();
 const show = (frame: Frame, log: string[] = [], extra: { alert?: string; refusal?: string } = {}) =>
@@ -57,20 +27,9 @@ const show = (frame: Frame, log: string[] = [], extra: { alert?: string; refusal
     />,
   );
 const banner = (): string => page.querySelector('[data-testid="prompt"]')!.textContent;
-const walking = (): boolean =>
-  page.querySelector('[data-testid="scoring-card"], [data-testid="scoring-total"]') !== null;
-
+const walking = (): boolean => isWalking(page);
 /** What the banner says on the card, on the total, and after Continue. */
-async function through(): Promise<{ card: string; total: string; after: string }> {
-  expect(walking()).toBe(true);
-  const card = banner();
-  await press("Show the total");
-  expect(walking()).toBe(true);
-  const total = banner();
-  await press("Continue");
-  expect(walking()).toBe(false);
-  return { card, total, after: banner() };
-}
+const through = () => throughWalk(page, press, banner);
 
 describe("the thin banner waits for Continue while an era's scoring walks (#785)", () => {
   it("asks the next decision only after Continue", async () => {

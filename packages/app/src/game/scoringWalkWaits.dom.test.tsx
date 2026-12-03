@@ -3,7 +3,7 @@
 // #785): its card and answers, the card in play, the glowing countries, the choices on a hand card, the status text for
 // screen readers, the side-to-move mark with its deadline ring, and the pulsing home box. The thin banner's part is in
 // scoringWalkBanner.dom.test.tsx, the keyboard's in scoringWalkFocus.dom.test.tsx.
-import type { AnswerValue, Decision, GameEvent } from "@terminal-dusk/engine";
+import type { AnswerValue, Decision } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { act } from "react";
 import { describe, expect, it } from "vitest";
@@ -11,45 +11,15 @@ import { gameOverText, pointsOf } from "../displayText.ts";
 import { testScreen } from "../test/screen.ts";
 import { cardAffiliation, cardName, cardQuestion, fixtureRuleset } from "../testMode/fixture.ts";
 import { GameScreen } from "./GameScreen.tsx";
-import { baseFrame, map, withMap } from "./test/mapFixture.ts";
+import { baseFrame, withMap } from "./test/mapFixture.ts";
+import { before, isWalking, menu, scored, throughWalk, yesNo } from "./test/scoringFixture.ts";
 
-const scoring = { track: { end: 20, start: 0 }, regions: [{ region: "west", present: 2, ahead: 3, all: 5 }] };
-const ERA: GameEvent[] = [
-  { kind: "regionScored", visibility: "public", region: "west", lio: 6, sae: 2 },
-  { kind: "scoreChanged", visibility: "public", from: 0, to: -4 },
-  { kind: "eraStarted", visibility: "public", era: "era-2", cardsAdded: 0 },
-];
-const yesNo: Decision = { id: "d", side: "lio", kind: "yesNo", options: {} };
-const menu: Decision = {
-  id: "d2",
-  side: "lio",
-  kind: "chooseAction",
-  options: { points: 1, actions: ["place", "pass"], targets: ["e2"] },
-};
 const placing: Decision = {
   id: "d3",
   side: "lio",
   kind: "placeInfluence",
   options: { remaining: 1, countries: ["e2"] },
 } as unknown as Decision;
-type Pub = Frame["view"]["public"];
-
-const before = (): Frame => {
-  const frame = withMap(baseFrame());
-  const pub = { ...frame.view.public, map: { ...map, scoring }, score: 0, era: "era-1", pending: [] };
-  return { ...frame, decision: null, events: [], view: { ...frame.view, public: pub } };
-};
-/** The frame that scores Era 1, with the next era's `decision` for this viewer already waiting in it. */
-const scored = (from: Frame, decision: Decision | null, pub: Partial<Pub> = {}): Frame => ({
-  ...from,
-  seq: from.seq + 1,
-  events: ERA,
-  decision,
-  view: {
-    ...from.view,
-    public: { ...from.view.public, era: "era-2", pending: decision === null ? [] : [decision], ...pub },
-  },
-});
 
 const { screen: page, render, press } = testScreen();
 const show = (frame: Frame, onAnswer: (value: AnswerValue) => void = () => {}) =>
@@ -67,19 +37,8 @@ const show = (frame: Frame, onAnswer: (value: AnswerValue) => void = () => {}) =
     />,
   );
 const count = (selector: string): number => page.querySelectorAll(selector).length;
-const walking = (): boolean => count('[data-testid="scoring-card"], [data-testid="scoring-total"]') > 0;
-
-/** What `read` gives on the scoring card, on the total, and after Continue. */
-async function through<T>(read: () => T): Promise<{ card: T; total: T; after: T }> {
-  expect(walking()).toBe(true);
-  const card = read();
-  await press("Show the total");
-  expect(walking()).toBe(true);
-  const total = read();
-  await press("Continue");
-  expect(walking()).toBe(false);
-  return { card, total, after: read() };
-}
+const walking = (): boolean => isWalking(page);
+const through = <T,>(read: () => T) => throughWalk(page, press, read);
 
 describe("the next decision waits for Continue while an era's scoring walks (#785)", () => {
   it("shows the decision card and its answers only after Continue, and they answer then", async () => {
