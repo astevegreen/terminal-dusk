@@ -178,5 +178,14 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - At 844x390 the region header (`packages/app/src/game/map/RegionHeader.tsx`) sits over the top edge of the game over
   panel (`packages/app/src/game/endPanels.css`, z-index 2), hiding the panel's first line behind its arrows. Keep
   the panel below the header or hide the header while the panel shows. [1 Dec 2026, #779 merge check, shot at 844x390]
+- `cross-spawn` 7.0.6 (dev only, through eslint) has a critical advisory, GHSA-ghv9-86vm-4v8m, fixed in 7.1.0.
+  `minimumReleaseAge` (`pnpm-workspace.yaml`) refuses 7.1.0 until 5 Dec 2026 18:49 UTC and 7.1.2 until 6 Dec 03:57
+  UTC, so Dependabot's security update fails with `security_update_not_possible`. From 6 Dec run
+  `pnpm update -r --no-save --lockfile-only cross-spawn`, then `pnpm audit`. [3 Dec 2026 UTC, Dependabot run
+  47010220286]
+- The gate's test stage fails on the owner's PC on time limits, in different tests from run to run: 5-second time-outs
+  in engine, host and app tests, and the 500 ms limit in `packages/ai/src/medium.test.ts:96` (844 ms on main at
+  cdec8bb). The same tests pass alone, and CI passes. Find what stalls the PC, or whether `tools/gates/gate.mjs`
+  starts too many test workers at once (one Vitest run per package, all together). [3 Dec 2026 UTC, #875]
 
 ## Docs
