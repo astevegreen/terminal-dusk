@@ -145,6 +145,12 @@ const RANKED_RESULTS: { marker: string; reason: string }[] = [
     marker: "supabase/migrations/20261105000000_rating_change.sql: ranked or matchmaking code (ranked_games)",
     reason: `the rating_change table and commit_match's change writes; ${RATES_A_FINISH}`,
   },
+  // Deleting an account (#744) withdraws the player's searches; the owner agreed to these two entries, 3 Dec 2026.
+  { marker: "src/supabaseAccountStore.ts: ranked or matchmaking code (seek)", reason: "only deletes searches" },
+  {
+    marker: "supabase/migrations/20261204000000_delete_account.sql: ranked or matchmaking code (seek)",
+    reason: "only deletes searches",
+  },
 ];
 const fileOf = (marker: string): string => marker.slice(0, marker.indexOf(": "));
 

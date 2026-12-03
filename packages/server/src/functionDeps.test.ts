@@ -6,6 +6,7 @@ import type { Ruleset } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { mayReadReplay } from "./archive.ts";
 import {
+  deleteAccountFunctionDeps,
   expireReplaysFunctionDeps,
   inviteFunctionDeps,
   redeemFunctionDeps,
@@ -13,6 +14,7 @@ import {
   submitFunctionDeps,
   sweepDeadlinesFunctionDeps,
 } from "./functionDeps.ts";
+import { SupabaseAccountStore } from "./supabaseAccountStore.ts";
 import { SupabaseArchiveStore } from "./supabaseArchiveStore.ts";
 import { SupabaseEntitlementStore } from "./supabaseEntitlementStore.ts";
 import { SupabaseGiftCodeStore } from "./supabaseGiftCodeStore.ts";
@@ -87,6 +89,19 @@ describe("expireReplaysFunctionDeps (#862)", () => {
     expect(deps.serviceKey).toBe("key");
     expect(deps.now()).toBe(17);
     expect(deps.log).toBe(log);
+  });
+});
+
+describe("deleteAccountFunctionDeps (#744)", () => {
+  const deps = deleteAccountFunctionDeps(db, { rulesets: [ruleset], now: () => 19, log: () => {} });
+
+  it("erases through the Supabase account store and resigns matches with all that submit passes", () => {
+    expect(deps.accounts).toBeInstanceOf(SupabaseAccountStore);
+    expect(deps.store).toBeInstanceOf(SupabaseStore);
+    expect(deps.notify).toBeInstanceOf(SupabaseNotifyStore);
+    expect(deps.archives).toBeInstanceOf(SupabaseArchiveStore);
+    expect(deps.ruleset("first-deck" as Ruleset["id"])).toBe(ruleset);
+    expect(deps.now()).toBe(19);
   });
 });
 

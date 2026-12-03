@@ -9,8 +9,16 @@ import type { LobbyEndpoint, LobbyResult } from "./lobbyHttp.ts";
  * One of the player's games. `updatedAt` is the row's own time number. `ranked` is the row's ranked flag (#679),
  * true only for a game the matchmaker made; an invite game, or a row without the flag, is not ranked. myGames
  * always sets it; it is optional so a hand-built game (a test or a preview page) may leave it out, meaning not ranked.
+ * `opponentDeleted` is there, and true, only when the other player deleted their account (#744): their id is null.
  */
-export type MyGame = { matchId: string; mySide: Side; status: GameStatus; updatedAt: number; ranked?: boolean };
+export type MyGame = {
+  matchId: string;
+  mySide: Side;
+  status: GameStatus;
+  updatedAt: number;
+  ranked?: boolean;
+  opponentDeleted?: true;
+};
 
 /** The only columns read: never `seed`. */
 export const MY_GAMES_COLUMNS = "match_id,lio_player,sae_player,status,updated_at,ranked";
@@ -26,19 +34,26 @@ function gameStatus(v: unknown): GameStatus | null {
   return { kind: "over", winner: v.winner, reason: v.reason };
 }
 
+/** A player column's value: an id, or null for a player who deleted their account. */
+const isSeat = (v: unknown): v is string | null => v === null || typeof v === "string";
+
 function myGame(row: unknown, playerId: string): MyGame | null {
   if (!isObject(row)) return null;
   const { match_id, lio_player, sae_player, updated_at } = row;
   if (typeof match_id !== "string" || match_id === "") return null;
-  if (typeof lio_player !== "string" || typeof sae_player !== "string") return null;
+  if (!isSeat(lio_player) || !isSeat(sae_player)) return null;
   if (typeof updated_at !== "number" || !Number.isSafeInteger(updated_at)) return null;
   const status = gameStatus(row.status);
   if (status === null) return null;
+  // Only a finished game may lack a player (the match_players_until_over check); an active one without is malformed.
+  if (status.kind === "active" && (lio_player === null || sae_player === null)) return null;
   let mySide: Side;
   if (lio_player === playerId) mySide = "lio";
   else if (sae_player === playerId) mySide = "sae";
   else return null;
-  return { matchId: match_id, mySide, status, updatedAt: updated_at, ranked: row.ranked === true };
+  const game: MyGame = { matchId: match_id, mySide, status, updatedAt: updated_at, ranked: row.ranked === true };
+  const opponent = mySide === "lio" ? sae_player : lio_player;
+  return opponent === null ? { ...game, opponentDeleted: true } : game;
 }
 
 function games(body: unknown, playerId: string): MyGame[] | null {

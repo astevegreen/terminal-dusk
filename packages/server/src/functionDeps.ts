@@ -1,9 +1,10 @@
-// The deps the submit, sweep-deadlines, expire-replays, replay, invite and redeem Edge Functions serve with, built from one
-// service-role client. Kept here, not in the Deno entries, so what they wire is tested (functionDeps.test.ts): above
+// The deps the submit, sweep-deadlines, expire-replays, replay, invite, redeem and delete-account Edge Functions serve
+// with, built from one service-role client. Kept here, not in the Deno entries, so what they wire is tested (functionDeps.test.ts): above
 // all the notify store, without which no turn alert is ever queued, and the archive store (#811).
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Ruleset } from "@terminal-dusk/engine";
 import { mayReadReplay } from "./archive.ts";
+import type { DeleteAccountDeps } from "./deleteAccountHandler.ts";
 import { supabaseAuthenticate } from "./edge.ts";
 import type { InviteDeps } from "./invite.ts";
 import type { InviteHandlerDeps } from "./inviteHandler.ts";
@@ -11,6 +12,7 @@ import type { RedeemHandlerDeps } from "./redeemHandler.ts";
 import type { ReplayHandlerDeps } from "./replayHandler.ts";
 import type { SeekHandlerDeps } from "./seekHandler.ts";
 import type { SubmitHandlerDeps } from "./submitHandler.ts";
+import { SupabaseAccountStore } from "./supabaseAccountStore.ts";
 import { SupabaseArchiveStore } from "./supabaseArchiveStore.ts";
 import { SupabaseEntitlementStore } from "./supabaseEntitlementStore.ts";
 import { SupabaseGiftCodeStore } from "./supabaseGiftCodeStore.ts";
@@ -34,6 +36,14 @@ export function submitFunctionDeps(
     now: runtime.now,
     log: runtime.log,
   };
+}
+
+/** The delete-account function's deps (#744): submit's own, to resign the player's matches, and the account store. */
+export function deleteAccountFunctionDeps(
+  db: SupabaseClient,
+  runtime: { rulesets: readonly Ruleset[]; now: () => number; log: (line: string) => void },
+): DeleteAccountDeps {
+  return { ...submitFunctionDeps(db, runtime), accounts: new SupabaseAccountStore(db) };
 }
 
 /** The sweep-deadlines function's deps: the rulesets it runs, the service role key callers must present, the clock. */

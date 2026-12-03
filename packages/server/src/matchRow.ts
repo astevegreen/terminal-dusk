@@ -1,8 +1,14 @@
 // The mapping between a `match` row (rows.ts, the SQL column names) and the host's `MatchRecord`.
 // Pure, and it never sees the secret: the seed is in the row only once the game is over.
-import type { MatchRecord } from "@terminal-dusk/host";
+import type { MatchRecord, PlayerId } from "@terminal-dusk/host";
 import { earliestDeadline } from "./deadlineStore.ts";
 import type { MatchRow } from "./rows.ts";
+
+/**
+ * The record's player for a null player column: they deleted their account (#744), which only a finished match can
+ * show. No signed-in caller has an empty id (`signedIn` in http.ts), so nobody can act or read as a deleted player.
+ */
+export const DELETED_PLAYER: PlayerId = "";
 
 const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
@@ -13,8 +19,8 @@ const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 export function matchRowFor(record: MatchRecord): MatchRow {
   return {
     match_id: record.matchId,
-    lio_player: record.players.lio,
-    sae_player: record.players.sae,
+    lio_player: record.players.lio === DELETED_PLAYER ? null : record.players.lio,
+    sae_player: record.players.sae === DELETED_PLAYER ? null : record.players.sae,
     ruleset: record.ruleset,
     seed_hash: record.seedHash,
     seed: record.seed ?? null,
@@ -36,7 +42,7 @@ export function matchRowFor(record: MatchRecord): MatchRow {
 export function recordFromRow(row: MatchRow): MatchRecord {
   const record: MatchRecord = {
     matchId: row.match_id,
-    players: { lio: row.lio_player, sae: row.sae_player },
+    players: { lio: row.lio_player ?? DELETED_PLAYER, sae: row.sae_player ?? DELETED_PLAYER },
     ruleset: row.ruleset,
     seedHash: row.seed_hash,
     seq: row.seq,

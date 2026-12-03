@@ -271,7 +271,7 @@ Supabase Pro hosts accounts, data and exactly one write path for games: the `sub
 
 | Table | Holds | Who can read it |
 |---|---|---|
-| `match` | players, status, ruleset, clock, deadline, seed hash, `seq` | players and spectators |
+| `match` | players (null for one who deleted their account, only once the match is over, #744), status, ruleset, clock, deadline, seed hash, `seq` | players and spectators |
 | `match_secret` | full game state, seed, move log | nobody (server only; no read rules at all) |
 | `match_view` | latest frame per viewer: side A, side B, spectator | that player; the spectator row is public |
 | `match_event` | visible events per step, tagged by viewer, and `stand_in`: the side the host played for in that step, or null (#605) | the matching viewer |
@@ -302,7 +302,7 @@ The `expire-replays` edge function (#862) deletes expired replays. pg_cron calls
 **Accounts and purchases**
 
 - Sign-in methods: 6-digit email codes (not magic links, which open in the system browser instead of the app), Sign in with Apple, Google, and Steam. For Steam, an edge function checks the Steam session ticket and issues a Supabase session.
-- Account deletion inside the app.
+- Account deletion inside the app (#744; owner's decision, 2 Dec 2026): "Delete my account" on the profile screen asks once more, then calls the `delete-account` edge function, which takes the player only from their sign-in. It withdraws their searches and invites, ends each active match as their resignation through `submit`, then calls the server-only `close_account`, then removes the auth user. `close_account` changes nothing while a match is active. Otherwise, in one transaction, it deletes the player's rating, entitlement and other rows, clears the buyer a chargeback holds (so a later reversal gives nobody a copy), and clears `gift_code.redeemed_by`; `redeemed_at` stays, so the code stays used. Finished matches stay with that player's id null, shown as "Deleted player", and their stored replays are deleted (`replay` rebuilds one without the id). Opponents keep their rating changes. If a match cannot be ended, the account is kept and the player is told.
 - Login and notification emails go through a paid email provider (Resend Pro or similar). Resend's free tier stops at 100 emails a day, which would lock players out on a busy day.
 - `entitlement` rows come only from verified sources: Steam ownership checks, App Store and Google Play receipts, web merchant-of-record webhooks, and gift codes. Creating an online match, or joining a ranked one, requires an entitlement for the platform being played on. A player without one may join a private game they were invited to by a player who has one.
 - The web merchant of record is Paddle, and its messages arrive at the `paddle-webhook` edge function, which checks Paddle's signature. A paid order for the full game gives the signed-in buyer named in the order (`player_id` in its custom data) one `web` entitlement, an approved full refund removes it for good, and an approved full chargeback removes it until the chargeback is reversed. An order that names no known player is recorded and ignored, never guessed. The webhook secret and the product id are function secrets, never in the repository.

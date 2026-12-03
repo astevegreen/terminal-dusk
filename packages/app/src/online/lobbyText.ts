@@ -21,9 +21,20 @@ export const LOBBY_REFUSAL: Record<LobbyRefusal, string> = {
 
 export { SIDE_NAME } from "../displayText.ts";
 
-/** "Your game is on", or "Game over" with a win, loss or draw for `mySide`. */
-export function gameLine(status: GameStatus, mySide: Side): string {
+/** What stands for a player who deleted their account (#744; owner's decision, 2 Dec 2026). */
+export const DELETED_PLAYER_NAME = "Deleted player";
+
+function resultLine(status: GameStatus, mySide: Side): string {
   if (status.kind === "active") return "Your game is on";
   if (status.winner === null) return "Game over: a draw";
   return status.winner === mySide ? "Game over: you won" : "Game over: you lost";
+}
+
+/**
+ * "Your game is on", or "Game over" with a win, loss or draw for `mySide`; then "Deleted player" as the opponent when
+ * `opponentDeleted`.
+ */
+export function gameLine(status: GameStatus, mySide: Side, opponentDeleted = false): string {
+  const line = resultLine(status, mySide);
+  return opponentDeleted ? `${line}. Opponent: ${DELETED_PLAYER_NAME}` : line;
 }

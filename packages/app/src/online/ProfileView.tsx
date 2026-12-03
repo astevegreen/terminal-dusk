@@ -1,6 +1,7 @@
 // A player's profile, drawn from a rating row (or none): the rating, "Unrated" before a first ranked game,
 // "Provisional" for the first 10, and the record as LIO and as SAE. Words are placeholders until the owner writes
 // them. It uses no hooks, so tests can render it without a browser. Rows only, no game state (hard rule 2).
+import type { ReactNode } from "react";
 import { SIDE_NAME } from "./lobbyText.ts";
 import type { PlayerRating } from "./playerRating.ts";
 import { RATING_WORDS, provisionalRow, ratingText, recordText } from "./ratingText.ts";
@@ -16,9 +17,11 @@ export type ProfileViewProps = {
   /** The row, null for an unrated player, or "failed" when it could not be read, or "loading". */
   rating: PlayerRating | null | "loading" | "failed";
   onBack: () => void;
+  /** The account's own part, below the record: deleting it (#744). Left out, there is none. */
+  account?: ReactNode;
 };
 
-export function ProfileView({ name, rating, onBack }: Readonly<ProfileViewProps>) {
+export function ProfileView({ name, rating, onBack, account }: Readonly<ProfileViewProps>) {
   const row = typeof rating === "string" ? null : rating;
   return (
     <main className="screen" data-theme={SCREEN_THEME} style={PAGE}>
@@ -41,6 +44,7 @@ export function ProfileView({ name, rating, onBack }: Readonly<ProfileViewProps>
           </p>
         </>
       )}
+      {account}
     </main>
   );
 }
