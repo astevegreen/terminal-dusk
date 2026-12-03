@@ -84,26 +84,24 @@ describe("the thin banner waits for Continue while an era's scoring walks (#785)
   it.each([
     { what: "the decision card", decision: yesNo, inPlay: [], group: '[data-testid="decision"] [role="group"]' },
     { what: "the card in play", decision: menu, inPlay: ["t9"], group: ".lifted-choices" },
-  ])("keeps the question as the name of $what's answers, which stay usable", async ({ decision, inPlay, group }) => {
-    const start = before();
-    await show(start);
-    await show(scored(start, decision, { inPlay }));
-    const named = (): Element[] => {
+  ])(
+    "has $what's answers, named by the question in the banner, only after Continue",
+    async ({ decision, inPlay, group }) => {
+      const start = before();
+      await show(start);
+      await show(scored(start, decision, { inPlay }));
+      expect(banner()).toBe("");
+      expect(page.querySelector(group)).toBeNull();
+      await press("Show the total");
+      expect(page.querySelector(group)).toBeNull();
+      await press("Continue");
       const by = page.querySelector(group)!.getAttribute("aria-labelledby")!;
-      return [...page.querySelectorAll("[id]")].filter((el) => el.id === by);
-    };
-    expect(banner()).toBe("");
-    expect(named()).toHaveLength(1);
-    expect(named()[0]!.textContent).not.toBe("");
-    expect(named()[0]!.closest("[hidden]")).not.toBeNull();
-    const question = named()[0]!.textContent;
-    await press("Show the total");
-    await press("Continue");
-    expect(named()).toHaveLength(1);
-    expect(named()[0]!.textContent).toBe(question);
-    expect(named()[0]!.closest("[hidden]")).toBeNull();
-    expect(named()[0]!.closest('[data-testid="prompt"]')).not.toBeNull();
-  });
+      const named = [...page.querySelectorAll("[id]")].filter((el) => el.id === by);
+      expect(named).toHaveLength(1);
+      expect(named[0]!.textContent).not.toBe("");
+      expect(named[0]!.closest('[data-testid="prompt"]')).not.toBeNull();
+    },
+  );
 
   it("names the side to wait on only after Continue", async () => {
     const start = before();

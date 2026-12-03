@@ -7,7 +7,7 @@
 // each theme at each size is saved in the test's output folder and attached.
 import { expect, test } from "@playwright/test";
 import type { Page, TestInfo } from "@playwright/test";
-import { answerOnce, gameOverLine, questionOf, yourDecision } from "./answer.ts";
+import { answerOnce, decisionOrGameOver, gameOverLine, questionOf } from "./answer.ts";
 import { fixRandom, openOwnerGame } from "./start.ts";
 
 /**
@@ -55,7 +55,7 @@ test("each era wears its own theme: the terminal, then the news desk, then the d
   const order: Seen[] = [];
   const gameOver = gameOverLine(page);
   for (let step = 0; step < 300; step++) {
-    await yourDecision(page).or(gameOver).first().waitFor();
+    await decisionOrGameOver(page);
     if (await gameOver.isVisible()) break;
     const seen = await look(page);
     if (order.at(-1)?.theme !== seen.theme) {

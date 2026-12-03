@@ -39,8 +39,10 @@ function viewerText(frame: Frame): string {
   return frame.viewer === "spectator" ? "Spectating" : `You play ${sideFullName(frame.viewer)}`;
 }
 
-function statusText(frame: Frame): string {
+/** `walking`: an era's scoring walks, and the decision or the result it runs ahead to waits for Continue (#785). */
+function statusText(frame: Frame, walking: boolean): string {
   const { status } = frame.view.public;
+  if (walking) return "Scoring the era";
   if (status.kind === "over") return gameOverText(status);
   if (frame.viewer === "spectator") return "Game active";
   return frame.decision ? "Your decision" : "Waiting for the other side";
@@ -60,7 +62,11 @@ const eraLine = (pub: PublicState, era: EraId | null): string | null => {
  * The status strip's turn over its era (#770). The strip shows short words on a phone and long ones on a large
  * screen (statusStrip.css); what it does not show, and the whole sentences, are kept for a screen reader.
  */
-export function StatusBar({ frame, era }: Readonly<{ frame: Frame; era: EraId | null }>) {
+export function StatusBar({
+  frame,
+  era,
+  walking = false,
+}: Readonly<{ frame: Frame; era: EraId | null; walking?: boolean }>) {
   const pub = frame.view.public;
   const shown = era ?? pub.era;
   const clock = shown === undefined ? null : eraClock(shown);
@@ -81,7 +87,7 @@ export function StatusBar({ frame, era }: Readonly<{ frame: Frame; era: EraId | 
       )}
       {line !== null && <span className="sr-only">{line}</span>}
       {/* Only the state text is a polite live region, so its change is announced and the rest is not. */}
-      <output className="sr-only">{statusText(frame)}</output>
+      <output className="sr-only">{statusText(frame, walking)}</output>
     </Region>
   );
 }
@@ -96,12 +102,20 @@ export function ThisGame({
   era,
   label,
   note,
+  walking = false,
   children,
-}: Readonly<{ frame: Frame; era: EraId | null; label: Label; note?: string | undefined; children?: ReactNode }>) {
+}: Readonly<{
+  frame: Frame;
+  era: EraId | null;
+  label: Label;
+  note?: string | undefined;
+  walking?: boolean;
+  children?: ReactNode;
+}>) {
   const pub = frame.view.public;
   const end = pub.map?.scoring?.track.end;
   const line = eraLine(pub, era);
-  const parts = [viewerText(frame), statusText(frame), playsText(pub)];
+  const parts = [viewerText(frame), statusText(frame, walking), playsText(pub)];
   if (end !== undefined) parts.push(`${end} at either end wins`);
   if (end !== undefined && pub.escalation !== undefined)
     parts.push(`Escalation: ${ESCALATION_NAME[pub.escalation] ?? ""}`, closedText(pub));

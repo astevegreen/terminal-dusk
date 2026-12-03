@@ -186,7 +186,8 @@ describe("an era's scoring walks through the regions, then shows its total (#777
     expect(page.textContent).toContain("SAE passed its turn.");
   });
 
-  it("answers nothing from a frame the walk holds once a newer one has come", async () => {
+  // The scoring frame's own decision was answerable here until #785 (owner, 2 Dec): it waits for Continue too.
+  it("answers nothing until the walk ends, neither from the scoring frame nor from a newer one", async () => {
     const start = first();
     await show(start);
     const asking: Frame = {
@@ -212,9 +213,14 @@ describe("an era's scoring walks through the regions, then shows its total (#777
     await draw(asking);
     const hasAnswers = (): boolean =>
       page.querySelector('[data-testid="decision"] button, .game-banner button') !== null;
-    expect(hasAnswers()).toBe(true);
-    await draw({ ...after(asking, []), decision: null });
     expect(hasAnswers()).toBe(false);
+    await draw(after(asking, []));
+    expect(hasAnswers()).toBe(false);
+    await click("Skip to the end");
+    expect(hasAnswers()).toBe(false);
+    await click("Continue");
+    expect(hasAnswers()).toBe(true);
+    expect(answers).toEqual([]);
   });
 
   it("reads the levels and battlegrounds of the era that scored, though the frame already shows the next era", async () => {

@@ -297,6 +297,17 @@ export async function endScoringWalk(page: Page): Promise<void> {
 }
 
 /**
+ * Waits until a decision waits for this screen or the game is over. An era's scoring walk holds both back until it is
+ * closed (owner, 2 Dec, #785), so one that shows is closed the way a player does.
+ */
+export async function decisionOrGameOver(page: Page): Promise<void> {
+  const next = yourDecision(page).or(gameOverLine(page));
+  await next.or(scoringWalk(page)).first().waitFor();
+  await endScoringWalk(page);
+  await next.first().waitFor();
+}
+
+/**
  * After the "Game over: ..." line shows: waits for the last era's scoring walk (or the panel, when there was none) and
  * closes the walk the way a player does, so the game over panel (#779) is the next thing on screen.
  */

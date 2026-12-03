@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import type { Page, TestInfo } from "@playwright/test";
-import { answerOnce, gameOverLine, liftedCard, stripChips, yourDecision } from "./answer.ts";
+import { answerOnce, decisionOrGameOver, gameOverLine, liftedCard, stripChips, yourDecision } from "./answer.ts";
 import { serveBuiltApp } from "./builtApp.ts";
 import { expectNoPageScroll, expectTapTargets, shoot } from "./measure.ts";
 import { fixRandom } from "./start.ts";
@@ -129,7 +129,7 @@ async function playLesson(page: Page, testInfo: TestInfo): Promise<string[]> {
     (await coach.locator(".coaching-text").count()) > 0 && (await ring.isHidden());
   const over = gameOverLine(page);
   for (let step = 0; step < 200 && !(await over.isVisible()); step++) {
-    await yourDecision(page).or(over).first().waitFor();
+    await decisionOrGameOver(page);
     if (await over.isVisible()) break;
     if (await shows("About: your hand.")) await shootOnce("ringed");
     else if (await noRing()) await shootOnce("no-ring");

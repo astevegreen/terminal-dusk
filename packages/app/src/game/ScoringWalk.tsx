@@ -2,8 +2,8 @@
 // a new frame brings `regionScored` events it keeps that frame on screen while the scoring card shows each region in
 // the events' order (the map zooms to it: ScoringFocus), then the total panel shows the era. Next region, Skip to the
 // end and Continue (Escape skips, then closes) move on. A newer frame (an AI move, an online update) does not cut the
-// walk short: the screen shows it, and can answer its decision, once the walk ends or is skipped; a second scoring
-// waits its turn. The first frame a screen sees, and a frame already seen, never walk. Both are wrapped in `memo`, like
+// walk short: the screen shows it once the walk ends or is skipped; a second scoring waits its turn. No decision shows
+// or can be answered during the walk, the scoring frame's own included (owner, 2 Dec, #785). The first frame a screen sees, and a frame already seen, never walk. Both are wrapped in `memo`, like
 // GamePanels: the test walkers that call function components step over their hooks and walk on into `children`.
 import type { EraId } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
@@ -34,14 +34,16 @@ type Walk = {
 const WalkContext = createContext<Walk | null>(null);
 
 /**
- * The props the held game screen is drawn with: the frame being walked, and no answers while it is out of date.
- * `walking` keeps the thin banner back until Continue (owner, 2 Dec, #785).
+ * The props the held game screen is drawn with: the frame being walked, with no decision in it (heldEntry), and no
+ * answers. `walking` keeps the thin banner and the status text back until Continue (owner, 2 Dec, #785). `panelsFor`
+ * is the scoring frame's own decision: it still closes a menu or drawer left open, which would cover the scoring card.
  */
 type Held = {
   frame: Frame;
   log: readonly LogLine[];
   era: EraId | null;
   walking: true;
+  panelsFor: string | null;
   onAnswer?: undefined;
   endPanels?: undefined;
 };
@@ -126,9 +128,10 @@ function ScoringHoldInner({ frame, log, era, children }: Readonly<HoldProps>) {
           log: entry.log,
           era: entry.era,
           walking: true,
+          panelsFor: entry.frame.decision?.id ?? null,
           // The opening picks and game over panels (#779) come after the scoring walk and its total.
           endPanels: undefined,
-          ...(entry.frame === frame ? {} : { onAnswer: undefined }),
+          onAnswer: undefined,
         };
   // The page around the game wears what the game shows: the same choice as GameScreenView's own root.
   const shownEra = entry === undefined ? (frame.view.public.era ?? era) : (entry.pub.era ?? entry.era);
@@ -148,6 +151,8 @@ export const ScoringHold = memo(ScoringHoldInner);
  * on the strip, until Continue (owner, 2 Dec, #785). The map's lists and the card's levels read that era too. When an
  * era did start after the scoring, the turn is the last one this screen saw, with all its plays made. A watcher whose
  * tab slept may be shown an earlier turn than the era's last: the exact one would need rules logic here (architect).
+ * The frame's decision, and the sides it waits on, are left out: the next decision and every cue that points at it
+ * (the side-to-move marks, the home box's pulse) show after Continue (owner, 2 Dec, #785).
  */
 function heldEntry(batch: ScoringBatch, frame: Frame, log: readonly LogLine[], heard: Heard): ScoringEntry {
   const now = frame.view.public;
@@ -158,7 +163,7 @@ function heldEntry(batch: ScoringBatch, frame: Frame, log: readonly LogLine[], h
     ...(movedOn ? { turn: heard.pub.turn, playsMade: playsInTurn(now) } : {}),
     ...(heard.pub.era === undefined ? {} : { era: heard.pub.era }),
   };
-  const shown = { ...frame, view: { ...frame.view, public: pub } };
+  const shown = { ...frame, decision: null, view: { ...frame.view, public: { ...pub, pending: [] } } };
   return { batch, pub, frame, shown, log, era: heard.era };
 }
 

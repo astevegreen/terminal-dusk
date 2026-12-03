@@ -6,7 +6,7 @@
 // beside each step's piece is tutorialCoach.e2e.ts (#781). All run on the built app, as players get it (builtApp.ts).
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { answerOnce, decisionButtons, liftedCard, stripChips, yourDecision } from "./answer.ts";
+import { answerOnce, decisionButtons, decisionOrGameOver, liftedCard, stripChips, yourDecision } from "./answer.ts";
 import { serveBuiltApp } from "./builtApp.ts";
 import { box, expectNoPageScroll, expectTapTargets } from "./measure.ts";
 import { fixRandom } from "./start.ts";
@@ -183,7 +183,7 @@ test("a free player's tutorial ends after Era 1 with the result and the Full Gam
   const coach = page.getByRole("status", { name: "Coach" });
   let hinted = false;
   for (let step = 0; step < 200 && !(await gameOver.isVisible()); step++) {
-    await yourDecision(page).or(gameOver).first().waitFor();
+    await decisionOrGameOver(page);
     hinted ||= await coach.getByText(HINT, { exact: true }).isVisible();
     if (await gameOver.isVisible()) break;
     await answerOnce(page);

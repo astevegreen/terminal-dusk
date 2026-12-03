@@ -195,7 +195,7 @@ export function GameScreen(props: Readonly<GameScreenProps>) {
   );
 }
 
-/** `walking` comes from ScoringHold: the thin banner waits until the walk is over (owner, 2 Dec, #785). */
+/** `walking` and `panelsFor` come from ScoringHold (its Held type says what they do; #785). */
 function GameScreenView({
   frame,
   log,
@@ -220,7 +220,8 @@ function GameScreenView({
   turnCues = true,
   endPanels,
   walking = false,
-}: Readonly<GameScreenProps & { walking?: boolean }>) {
+  panelsFor = null,
+}: Readonly<GameScreenProps & { walking?: boolean; panelsFor?: string | null }>) {
   const pub = frame.view.public;
   const chips = chipsOf(frame.view.mine?.hand ?? [], label, points, affiliation);
   // The countries the waiting decision lets this screen pick, which glow on the map (L7, #487).
@@ -236,9 +237,15 @@ function GameScreenView({
       {/* Shown only on a screen taller than it is wide (gameScreen.css): the same layout, held the wrong way. */}
       <p className="game-rotate-hint">Turn your phone sideways to play.</p>
       <EventSounds frame={frame} pace={soundPace} />
-      <GamePanels waitingId={frame.decision?.id ?? null}>
+      <GamePanels waitingId={frame.decision?.id ?? panelsFor}>
         <PlayedCardState waitingId={waiting?.id ?? null}>
-          <StatusStrip frame={frame} era={era} menu={<GameMenu>{menu}</GameMenu>} deadlines={deadlines} />
+          <StatusStrip
+            frame={frame}
+            era={era}
+            menu={<GameMenu>{menu}</GameMenu>}
+            deadlines={deadlines}
+            walking={walking}
+          />
           <ThinBanner
             log={log}
             question={waitingPrompt(data, onAnswer, "thin")}
@@ -254,7 +261,7 @@ function GameScreenView({
             log={log}
             details={
               <>
-                <ThisGame frame={frame} era={era} label={label} note={detailsNote}>
+                <ThisGame frame={frame} era={era} label={label} note={detailsNote} walking={walking}>
                   {extraDetails}
                 </ThisGame>
                 <Records pub={pub} />

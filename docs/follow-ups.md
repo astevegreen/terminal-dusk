@@ -87,10 +87,10 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   (`packages/app/src/online/watch/WatchView.tsx`, `themeOfPage` reads the newest frame), so the newer theme's rules
   reach into the game: have `LiveWatch` report the theme it shows (`packages/app/src/game/pageTheme.ts`). [2 Dec 2026,
   #785 architect decision]
-- In a game against the AI, when the frame that scores an era also carries the player's decision, the keyboard starts on
-  that decision's first choice, not on the scoring walk's button, so Enter could answer it during the walk: the effect
-  in `FocusingGameScreen` (`packages/app/src/game/decisionFocus.tsx:30`) runs after `ScoringHold`'s. Have it wait until
-  the walk closes. [2 Dec 2026, #785 architect; a throwaway DOM test found the focus on "Yes"]
+- While an era's scoring walks, text the pages build outside the held game screen still follows the next decision: the
+  online menu's turn and deadline lines and the Details deadline (`packages/app/src/online/OnlineGameView.tsx:109`), the
+  watch menu's "Waiting for …" (`packages/app/src/online/watch/WatchView.tsx:104`) and the tutorial's coach and ring
+  (`packages/app/src/vsAi/VsAiScreen.tsx:194`). None can answer it. [2 Dec 2026, reviewer on #785's held answers]
 
 ## Tests and tooling
 

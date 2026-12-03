@@ -111,17 +111,43 @@ describe("focus when the scoring walk closes over a waiting decision (#851)", ()
   });
 });
 
-describe("the Escape that moves the walk on leaves the card in play open (#851)", () => {
-  it("keeps an open card in play open through Escape to skip and Escape to close", async () => {
+describe("the keyboard stays on the walk's button while a decision waits under it (#785)", () => {
+  const onWalk = (): string | null | undefined => {
+    const at = document.activeElement;
+    return at?.closest('[data-testid="scoring-card"], [data-testid="scoring-total"]') ? at.textContent : undefined;
+  };
+
+  it("starts on the walk's button when the scoring frame carries the human's decision", async () => {
+    const start = first();
+    await show(start);
+    await show(next(start, ERA, yesNo));
+    expect(onWalk()).toBe("Next region");
+    await press("Skip to the end");
+    expect(onWalk()).toBe("Continue");
+  });
+
+  it("stays there when a newer frame brings the decision", async () => {
+    const start = first();
+    await show(start);
+    const scoringFrame = next(start, ERA, null);
+    await show(scoringFrame);
+    await show(next(scoringFrame, [{ kind: "playPassed", visibility: "public", side: "sae" }], yesNo));
+    expect(onWalk()).toBe("Next region");
+  });
+});
+
+// The card in play was open under the walk until #785 (owner, 2 Dec): it waits for Continue too.
+describe("the Escape that closes the walk leaves the card in play open (#851)", () => {
+  it("opens the card in play once Escape closes the walk, and that Escape does not fold it", async () => {
     const start = first(["t9"]);
     await show(start);
     await show(next(start, ERA, menu));
     const open = (): Element | null => page.querySelector('[data-testid="played-card"]:not([hidden])');
     expect(card()).not.toBeNull();
-    expect(open()).not.toBeNull();
+    expect(open()).toBeNull();
     await key("Escape");
     expect(total()).not.toBeNull();
-    expect(open()).not.toBeNull();
+    expect(open()).toBeNull();
     await key("Escape");
     expect(total()).toBeNull();
     expect(open()).not.toBeNull();

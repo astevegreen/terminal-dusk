@@ -5,7 +5,7 @@
 // so only a browser sees any of this. Screenshots go to SHOTS_DIR when it is set.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { answerOnce, questionOf, walkToGameOverPanel, yourDecision } from "./answer.ts";
+import { answerOnce, decisionOrGameOver, questionOf, walkToGameOverPanel } from "./answer.ts";
 import { valueOf, themeSettings } from "./contrastList.ts";
 import { parseColour } from "./cssReader.ts";
 import { fixRandom } from "./start.ts";
@@ -120,7 +120,7 @@ test("the Full Game offer at the end of the free game wears the game's theme", a
   await expect(questionOf(page)).toBeVisible();
   const gameOver = page.getByTestId("status-bar").getByText(/^Game over: /);
   for (let step = 0; step < 300 && !(await gameOver.isVisible()); step++) {
-    await yourDecision(page).or(gameOver).first().waitFor();
+    await decisionOrGameOver(page);
     if (await gameOver.isVisible()) break;
     await answerOnce(page);
   }
