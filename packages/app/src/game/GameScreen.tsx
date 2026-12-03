@@ -195,6 +195,7 @@ export function GameScreen(props: Readonly<GameScreenProps>) {
   );
 }
 
+/** `walking` comes from ScoringHold: the thin banner waits until the walk is over (owner, 2 Dec, #785). */
 function GameScreenView({
   frame,
   log,
@@ -218,7 +219,8 @@ function GameScreenView({
   deadlines,
   turnCues = true,
   endPanels,
-}: Readonly<GameScreenProps>) {
+  walking = false,
+}: Readonly<GameScreenProps & { walking?: boolean }>) {
   const pub = frame.view.public;
   const chips = chipsOf(frame.view.mine?.hand ?? [], label, points, affiliation);
   // The countries the waiting decision lets this screen pick, which glow on the map (L7, #487).
@@ -244,6 +246,7 @@ function GameScreenView({
             alert={alert}
             result={pub.status.kind === "over" ? gameOverText(pub.status) : null}
             waiting={turnCues ? waitingText(frame.viewer, pub) : null}
+            walking={walking}
           />
           {/* The Details panel (#780): This game (the era, the opponent, the difficulty, the deck, the cards in play and
             what the page adds), the lasting records, the Contingency decks, the abilities and the map's key. */}
