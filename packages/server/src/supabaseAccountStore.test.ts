@@ -19,6 +19,10 @@ describe("erase", () => {
     await expect(erasing({ data: [7], error: null })).rejects.toThrow(AccountStorageError);
   });
 
+  it("takes a match that began meanwhile (the check refused the update) as still active", async () => {
+    expect(await erasing({ data: null, error: { code: "23514" } })).toBeNull();
+  });
+
   it("names only the step and the code when the database refuses", async () => {
     const error = { code: "42501", message: `denied for ${PLAYER}` };
     await expect(erasing({ data: null, error })).rejects.toThrow("Account erase failed: database error 42501.");

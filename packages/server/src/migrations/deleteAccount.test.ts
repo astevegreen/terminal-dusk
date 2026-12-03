@@ -3,11 +3,10 @@
 // matches without their id, and leaves a used gift code used. Every player here is made up for the run. Without a
 // running local stack, one test says so and how to start it.
 import { afterAll, expect, it } from "vitest";
-import { onLocalStack } from "../test/stack.ts";
+import { rowsFor } from "../rows.ts";
+import { onLocalStack, writeOf } from "../test/stack.ts";
 import { answered, stackGame } from "../test/stackGame.ts";
 import { client, freshId } from "./localStack.ts";
-import { rowsFor } from "../rows.ts";
-import { writeOf } from "../test/stack.ts";
 
 const NOW = 1_700_000_000_000;
 const PERMISSION_DENIED = "42501";
@@ -49,7 +48,10 @@ await onLocalStack("delete-account migration on the local Supabase stack", (keys
     if (error) throw new Error(`close_account failed: ${error.code}`);
     return data;
   };
-  /** One row in every table keyed to a player, for `player`; the used code's hash and the chargeback's receipt. */
+  /**
+   * One row for `player` in every table keyed to a player that needs no match (a joined invite and an alert do); the
+   * used code's hash and the chargeback's receipt.
+   */
   const fill = async (player: string): Promise<{ hash: string; receipt: string }> => {
     const [hash, receipt] = [freshHash(), `test-${freshId()}`];
     players.push(player);
@@ -128,8 +130,19 @@ await onLocalStack("delete-account migration on the local Supabase stack", (keys
     const matchId = await finished(player);
     const mine = await fill(player);
     await fill(opponent);
+    // An invite the player joined, and an alert queued for each of them. Both need a match of their own to point at.
+    const joined = `test-${freshId()}`;
+    const used = { host_id: opponent, joiner_id: player, match_id: matchId, mode: "random", created_at: NOW };
+    await put("match_invite", { code: joined, ...used });
+    for (const p of [player, opponent]) {
+      await put("notify_queue", { match_id: matchId, player: p, seq: 0, queued_at: NOW });
+    }
 
     expect(await close(player)).toEqual([matchId]);
+
+    expect((await game.service.from("match_invite").select("code").eq("code", joined)).data).toEqual([]);
+    const alerts = await game.service.from("notify_queue").select("player").eq("match_id", matchId);
+    expect(alerts.data).toEqual([{ player: opponent }]);
 
     expect(await rowsOf(player)).toEqual(each(0));
     expect(await rowsOf(opponent)).toEqual(each(1));

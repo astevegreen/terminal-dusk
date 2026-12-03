@@ -12,8 +12,8 @@ export const REPLAY_KEEP_MS = 5 * 24 * 60 * 60 * 1000;
 
 /**
  * Whether a finished match's replay has expired at `now`. The game's end is the record's `updatedAt` (the match row's
- * `updated_at`): the finishing step sets it, and nothing writes the match row after the game is over. Exactly 5 days
- * is still kept. The `replay` function and the daily clean-up (expireReplays.ts) both ask this, so they agree.
+ * `updated_at`): the finishing step sets it, and nothing changes it after the game is over (deleting an account
+ * nulls only a player column, #744). Exactly 5 days is still kept. The `replay` function and the daily clean-up (expireReplays.ts) both ask this, so they agree.
  */
 export function replayExpired(ended: Pick<MatchRecord, "updatedAt">, now: number): boolean {
   return now - ended.updatedAt > REPLAY_KEEP_MS;

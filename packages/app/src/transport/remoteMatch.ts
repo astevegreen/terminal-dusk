@@ -55,7 +55,8 @@ export function createRemoteMatch(options: RemoteMatchOptions): MatchTransport {
   let timer: unknown = null;
   let polling = false;
   let pollAgain = false;
-  // The match's players never change, so the first successful read is kept. A failed read is tried again later.
+  // The match's players never change, except that a deleted account's goes once the game is over (#744), so the first
+  // successful read is kept. A failed read is tried again later.
   let seats: Promise<Seats | null> | null = null;
   let queue: Promise<unknown> = Promise.resolve();
   // The last seq this transport told the seen function about; null before the first.

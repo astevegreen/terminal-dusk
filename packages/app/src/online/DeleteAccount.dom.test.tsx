@@ -57,15 +57,17 @@ describe("Delete my account", () => {
   });
 
   it.each([
-    ["a refusal", { status: 500, body: refusalBody("storageFailed") }],
-    ["a match that could not be ended", { status: 409, body: refusalBody("matchesNotEnded") }],
-    ["a lost connection", "throw"],
-  ] as const)("%s says it did not work, keeps the player signed in, and lets them try again", async (_name, answer) => {
+    ["a refusal", { status: 500, body: refusalBody("storageFailed") }, "was not deleted"],
+    ["a match that could not be ended", { status: 409, body: refusalBody("matchesNotEnded") }, "A game could not be"],
+    ["a lost connection", "throw", "could not confirm"],
+    ["a reply that can't be read", { status: 502, unreadable: true }, "could not confirm"],
+    ["a sign-in the server no longer knows", { status: 401, body: refusalBody("notSignedIn") }, "no longer signed in"],
+  ] as const)("%s says what is known, and lets the player try again", async (_name, answer, words) => {
     const { fake, onDeleted } = await open();
     fake.answerNext(answer);
     await press("Delete my account");
     await press("Yes, delete it for good");
-    expect(screen.querySelector("[role=alert]")?.textContent).toContain("not deleted");
+    expect(screen.querySelector("[role=alert]")?.textContent).toContain(words);
     expect(screen.textContent).not.toContain(TOKEN);
     expect(onDeleted).not.toHaveBeenCalled();
     expect(button("Yes, delete it for good")!.disabled).toBe(false);

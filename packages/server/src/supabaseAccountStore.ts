@@ -18,6 +18,7 @@ export class AccountStorageError extends Error {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const NOT_FOUND = 404;
+const CHECK_VIOLATION = "23514";
 
 /** Runs one call; a throw or a rejection becomes an `AccountStorageError`. */
 async function answerOf(step: Step, run: () => PromiseLike<unknown>): Promise<Answer> {
@@ -66,7 +67,11 @@ export class SupabaseAccountStore implements AccountStore {
   }
 
   async erase(player: PlayerId): Promise<string[] | null> {
-    const data = await dataOf("erase", () => this.#db.rpc("close_account", { p_player: player }));
+    const answer = await answerOf("erase", () => this.#db.rpc("close_account", { p_player: player }));
+    // A match that began between close_account's check and its update trips match_players_until_over, and the whole
+    // call rolls back: the same as finding it active.
+    if (answer.error?.code === CHECK_VIOLATION) return null;
+    const data = await dataOf("erase", () => Promise.resolve(answer));
     if (data === null || isTextList(data)) return data;
     throw new AccountStorageError("erase", "the database gave an unexpected answer");
   }

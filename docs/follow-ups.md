@@ -47,6 +47,10 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   sets it only with a map), and the app hides the "Era not shown yet" line (status bar and Details panel) instead of
   showing it; the rules and goldens do not change. Owner, 1 Dec 2026: "I approve all the recommendations from the
   decisions for owner." Delete this bullet when the engine ever sets an era without a map. [27 Nov 2026, #669]
+- A player with an active match the server can't end (a ruleset it no longer has, or a resignation that fails its
+  re-check after a card change) can't delete their account: every try gives 409 `matchesNotEnded`
+  (`packages/server/src/deleteAccountHandler.ts` `clear`), after their other games were already resigned. Nothing but a
+  person can clear such a match. [2 Dec 2026, reviewer on #744]
 - The approved home menu (`docs/design/screen-layout.md`, Home menu row) shows Continue game, Replays and Settings,
   but none of those screens exists, so the menu (`packages/app/src/home/HomeScreen.tsx`, #769) holds today's
   entries. Each is a new screen and needs its own task. [29 Nov 2026, reviewer on the Phase 3 issues]
