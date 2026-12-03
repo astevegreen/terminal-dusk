@@ -61,11 +61,20 @@ await onLocalStack("gift code migration on the local Supabase stack", (keys) => 
     ["a plain code instead of a hash", { code_hash: "ABCDEFGHJKMNPQRSTUVW" }],
     ["an unknown platform", { platform: "switch" }],
     ["a redeemer without a time", { redeemed_by: "00000000-0000-4000-8000-000000000001" }],
-    ["a redeem time without a redeemer", { redeemed_at: NOW }],
   ] as const)("rejects a code row with %s", async (_name, change) => {
     const row = { code_hash: freshHash(), platform: "web", created_at: NOW, ...change };
     hashes.push(row.code_hash);
     expect((await stack.service.from("gift_code").insert(row)).error?.code).toBe(CHECK_VIOLATION);
+  });
+
+  it("accepts a redeem time without a redeemer (a deleted account's code, #744), which still counts as used", async () => {
+    await clearPlayer(stack.other.id);
+    const row = { code_hash: freshHash(), platform: "web", created_at: NOW, redeemed_at: NOW };
+    hashes.push(row.code_hash);
+    expect((await stack.service.from("gift_code").insert(row)).error).toBeNull();
+    expect(await redeem(row.code_hash, stack.other.id)).toBe("used");
+    expect(await entitlements(stack.other.id)).toEqual([]);
+    expect(await codeRow(row.code_hash)).toMatchObject({ redeemed_by: null, redeemed_at: NOW });
   });
 
   it.each(["signed-out client", "signed-in user"] as const)(
