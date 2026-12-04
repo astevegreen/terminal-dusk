@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { memoryStore } from "../../platform/storage.ts";
-import { BEAT_MS, DEFAULT_SPEED, MOVE_SPEEDS, SPEED_KEY, beatMs, parseSpeed, speedSettings } from "./moveSpeed.ts";
+import {
+  BEAT_MS,
+  DEFAULT_SPEED,
+  MOVE_SPEEDS,
+  SPEED_KEY,
+  beatMs,
+  ownBeatMs,
+  parseSpeed,
+  speedSettings,
+} from "./moveSpeed.ts";
 
 describe("the move speed setting", () => {
   it("offers Slow, Normal, Fast and Instant, and a new player starts at Normal", () => {
@@ -16,11 +25,11 @@ describe("the move speed setting", () => {
   });
 
   it("plays the viewer's own events at Fast, or faster when the chosen speed is faster", () => {
-    expect(beatMs("slow", true)).toBe(BEAT_MS.fast);
-    expect(beatMs("normal", true)).toBe(BEAT_MS.fast);
-    expect(beatMs("fast", true)).toBe(BEAT_MS.fast);
-    expect(beatMs("instant", true)).toBe(0);
-    expect(beatMs("slow", false)).toBe(BEAT_MS.slow);
+    expect(ownBeatMs("slow")).toBe(BEAT_MS.fast);
+    expect(ownBeatMs("normal")).toBe(BEAT_MS.fast);
+    expect(ownBeatMs("fast")).toBe(BEAT_MS.fast);
+    expect(ownBeatMs("instant")).toBe(0);
+    expect(beatMs("slow")).toBe(BEAT_MS.slow);
   });
 
   it("reads a saved speed, and the default for anything else", () => {

@@ -26,16 +26,24 @@ export const DEFAULT_SPEED: MoveSpeed = "normal";
 
 export const SPEED_KEY = "move.speed";
 
-const isSpeed = (text: string | null): text is MoveSpeed => MOVE_SPEEDS.some((speed) => speed === text);
+/** The speeds as saved text, to check a saved value against. */
+const SPEED_TEXTS: readonly (string | null)[] = MOVE_SPEEDS;
+
+const isSpeed = (text: string | null): text is MoveSpeed => SPEED_TEXTS.includes(text);
 
 /** The saved speed; the default when nothing is saved or the saved text is not a speed. */
 export function parseSpeed(text: string | null): MoveSpeed {
   return isSpeed(text) ? text : DEFAULT_SPEED;
 }
 
-/** How long one beat lasts at `speed`. The viewer's own events play at Fast, or faster when `speed` is (#883). */
-export function beatMs(speed: MoveSpeed, own: boolean): number {
-  return own ? Math.min(BEAT_MS[speed], BEAT_MS.fast) : BEAT_MS[speed];
+/** How long one beat of another side's event lasts at `speed`. */
+export function beatMs(speed: MoveSpeed): number {
+  return BEAT_MS[speed];
+}
+
+/** How long one beat of the viewer's own event lasts: Fast, or faster when `speed` is (#883). */
+export function ownBeatMs(speed: MoveSpeed): number {
+  return Math.min(BEAT_MS[speed], BEAT_MS.fast);
 }
 
 export type SpeedSettings = {

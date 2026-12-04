@@ -31,7 +31,7 @@ import type { Timers } from "../../online/timers.ts";
 import { applyDecisionFocus } from "../decisionFocusRule.ts";
 import { advance, beatNow, held, playing, receive, skip, start, walkClosed } from "./moveQueue.ts";
 import type { MoveOptions, MoveState } from "./moveQueue.ts";
-import { beatMs } from "./moveSpeed.ts";
+import { beatMs, ownBeatMs } from "./moveSpeed.ts";
 import { MoveBeat, useReportShowing, WalkReport } from "./movePlaying.ts";
 import type { MoveBeatValue } from "./movePlaying.ts";
 import { useMoveSpeed } from "./SpeedControl.tsx";
@@ -89,7 +89,7 @@ function MovePlayerInner({
   const beat = beatNow(state);
   useEffect(() => {
     if (beat === undefined) return;
-    const ms = beatMs(speed, beat.own);
+    const ms = beat.own ? ownBeatMs(speed) : beatMs(speed);
     if (ms === 0) {
       toEnd();
       return;

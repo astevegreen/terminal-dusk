@@ -74,18 +74,26 @@ export const screenAt = (
 );
 
 /** Moves the fake clock on by `ms`, and waits for what React then draws. */
-export const wait = (ms: number): Promise<void> => act(async () => void vi.advanceTimersByTime(ms));
+export const wait = async (ms: number): Promise<void> => {
+  await act(() => {
+    vi.advanceTimersByTime(ms);
+  });
+};
 
 /** Clicks `element` as a tap would, and waits for what React then draws. */
-export const tap = (element: Element | null): Promise<void> =>
-  act(async () => void element?.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })));
+export const tap = async (element: Element | null): Promise<void> => {
+  await act(() => {
+    element?.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+  });
+};
 
 /** Presses `key` on the focused element (or the page), and waits for what React then draws. */
-export const press = (key: string): Promise<void> =>
-  act(async () => {
+export const press = async (key: string): Promise<void> => {
+  await act(() => {
     const on = document.activeElement ?? document;
     on.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
   });
+};
 
 /** The device asks for less motion (or not), for the rest of the test. */
 export function reducedMotion(on: boolean): void {
@@ -108,10 +116,10 @@ export function readers(page: HTMLElement) {
     skip: (): HTMLElement | null => page.querySelector('[data-testid="move-skip"]'),
     /** The countries the map highlights. */
     lit: (): string[] =>
-      [...page.querySelectorAll('[data-touched="true"]')].map((marker) => marker.getAttribute("data-country") ?? ""),
+      [...page.querySelectorAll<HTMLElement>('[data-touched="true"]')].map((marker) => marker.dataset.country ?? ""),
     /** Who leads in `country` on the map: empty, tie, lio or sae. */
     lead: (country: CountryId): string | null =>
-      page.querySelector(`[data-country="${country}"]`)?.getAttribute("data-lead") ?? null,
+      page.querySelector<HTMLElement>(`[data-country="${country}"]`)?.dataset.lead ?? null,
     /** The decision's choice buttons on the screen. */
     choices: (): number => page.querySelectorAll('[data-testid="decision"] button').length,
   };
