@@ -150,7 +150,7 @@ function ZoomableMapInner({
                 { x: how.at.x - area.left, y: how.at.y - area.top },
                 view,
                 now.layout.countries,
-                targetOf(ctl.form(), ctl.plaque()),
+                targetOf(ctl.form(), ctl.plaque(), ctl.badge()),
               );
         const context = {
           pick: pickState(now.picks, country),

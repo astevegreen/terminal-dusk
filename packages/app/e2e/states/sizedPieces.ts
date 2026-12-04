@@ -10,7 +10,9 @@ export const SIZED_PIECES = {
   scoringTotal: '[data-testid="scoring-total"]',
   panel: ".end-panel",
   detailsBox: ".dm-details-box",
-  plaque: ".dm-marker",
+  // The drawn plaque or badge, not its marker: the marker is the tap target, at least 44 px whatever is drawn.
+  plaque: ".dm-plaque",
+  badge: ".dm-badge",
 } as const;
 
 export type SizedBox = { x: number; y: number; width: number; height: number };

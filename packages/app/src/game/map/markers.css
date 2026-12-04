@@ -2,15 +2,16 @@
    sits on its country's centre and undoes the wrapper's zoom (`--dm-scale`, written by mapControl.ts with every
    move), so it is drawn at the same size on screen at every zoom. It holds both forms; the wrapper's `data-form`,
    written when the view settles, shows one. Every size and colour is a map setting (mapTheme.css), so an era's
-   theme restyles them. The marker is its own tap target: the plaque's size, at least 44 px each way, or a 44 px
-   square round a badge, each 1 px over so that undoing the zoom never rounds it under 44 px on screen. */
+   theme restyles them. The marker is its own tap target: the drawn plaque's or badge's size, at least 44 px each way
+   (a 44 px square round a badge until a big screen draws the badge larger, #879), each 1 px over so that undoing the
+   zoom never rounds it under 44 px on screen. */
 .dm-world {
   --dm-w: calc(max(var(--map-plaque-w), var(--map-tap)) + 1px);
   --dm-h: calc(max(var(--map-plaque-h), var(--map-tap)) + 1px);
 }
 .dm-world[data-form="badge"] {
-  --dm-w: calc(var(--map-tap) + 1px);
-  --dm-h: calc(var(--map-tap) + 1px);
+  --dm-w: calc(max(var(--map-badge-w), var(--map-tap)) + 1px);
+  --dm-h: calc(max(var(--map-badge-h), var(--map-tap)) + 1px);
 }
 .dm-marker {
   position: absolute;

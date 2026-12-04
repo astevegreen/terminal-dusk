@@ -23,10 +23,10 @@ const SEED = 6;
  * How each size of a piece is checked against its 1280x800 size: "scale" is that size times the screen's scale;
  * "share" is the same share of the screen's width (a drawer is half the screen by design, the pinned log a quarter);
  * "grows" is between half the scale's growth and all of it (the lifted card and the era total are as wide as the screen allows, so their words
- * wrap in less lines than at 1280x800); "form" is a plaque (36 px times the scale) or a badge (its 44 px tap target),
- * whichever form the fit rule gives the country. A piece that spans the screen follows the scale in height only.
+ * wrap in less lines than at 1280x800). The drawn plaque and badge follow the scale; a state compares whichever form
+ * the fit rule shows in both runs. A piece that spans the screen follows the scale in height only.
  */
-type Rule = "scale" | "share" | "grows" | "form";
+type Rule = "scale" | "share" | "grows";
 const COMPARED: Record<string, Partial<Record<"width" | "height", Rule>>> = {
   statusStrip: { height: "scale" },
   banner: { height: "scale" },
@@ -43,11 +43,9 @@ const COMPARED: Record<string, Partial<Record<"width" | "height", Rule>>> = {
   scoringTotal: { height: "grows" },
   panel: { width: "scale" },
   detailsBox: { width: "scale" },
-  plaque: { height: "form" },
+  plaque: { width: "scale", height: "scale" },
+  badge: { width: "scale", height: "scale" },
 };
-/** The plaque's height at 1280x800 (mapTheme.css) and the badge's tap size. */
-const PLAQUE_H = 36;
-const TAP = 44;
 /** Pieces that open over the map: whole on the screen, and not over the status strip or the hand strip. */
 const OVERLAYS = ["liftedCard", "decisionCard", "scoringCard", "scoringTotal", "panel", "detailsBox"];
 
@@ -60,14 +58,7 @@ type Size = { width: number; height: number };
 const near = (value: number, wanted: number): boolean => Math.abs(value - wanted) <= Math.max(2, wanted * 0.03);
 
 /** Whether `now` (a size of a piece) is right for `rule`, given its 1280x800 size `was`; a sentence when it is not. */
-function wrong(
-  rule: Rule,
-  now: number,
-  was: number,
-  scale: number,
-  size: Size,
-  dim: "width" | "height",
-): string | null {
+function wrong(rule: Rule, now: number, was: number, scale: number, size: Size): string | null {
   switch (rule) {
     case "scale":
       return near(now, was * scale) ? null : `${now}, wanted ${(was * scale).toFixed(1)} (${was} x ${scale})`;
@@ -81,10 +72,6 @@ function wrong(
         ? null
         : `${now}, wanted ${low.toFixed(1)} to ${(was * scale).toFixed(1)}`;
     }
-    case "form":
-      return near(now, PLAQUE_H * scale) || (dim === "height" && now >= TAP - 0.5)
-        ? null
-        : `${now}, wanted a plaque of ${PLAQUE_H * scale} or a badge of at least ${TAP}`;
   }
 }
 
@@ -97,7 +84,7 @@ function outOfProportion(state: string, now: Boxes, was: Boxes, size: Size): str
     const b = was[name];
     if (!a || !b || (state === "the log pinned" && name === "logDrawer")) continue;
     for (const [dim, rule] of Object.entries(dims) as ["width" | "height", Rule][]) {
-      const bad = wrong(rule, a[dim], b[dim], scale, size, dim);
+      const bad = wrong(rule, a[dim], b[dim], scale, size);
       if (bad) problems.push(`${state}: ${name} ${dim} ${bad}`);
     }
   }
