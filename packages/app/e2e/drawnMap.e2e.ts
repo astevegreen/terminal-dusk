@@ -65,7 +65,7 @@ test("the whole map: 42 markers and both home boxes drawn inside the map area, p
   const area = await startDrawnMap(page);
   const markers = area.locator(".dm-marker");
   await expect(markers).toHaveCount(42);
-  await expect(area.locator(".dm-home")).toHaveText(["LIO home", "SAE home"]);
+  await expect(area.locator(".dm-home .dm-sr")).toHaveText(["LIO home", "SAE home"]);
 
   // What is drawn: each country's plaque or badge (its tap target may reach further), and the home boxes.
   await expect(drawnForms(area)).toHaveCount(42);

@@ -74,6 +74,8 @@
 }
 /* On the picture: each region's countries tinted in its tone, grey when closed, and the borders over them. */
 .dm-tint {
+  /* The filter (artLayer.tsx) turns the flat shape into a wash with a stronger edge; the opacity is its strongest. */
+  filter: url("#dm-wash-edge");
   fill-opacity: var(--map-tint-opacity);
 }
 .dm-tint[data-tone="0"] {
@@ -101,23 +103,21 @@
 .dm-borders {
   fill: none;
   stroke: var(--map-border);
-  stroke-width: var(--map-border-width);
+  stroke-width: calc(var(--map-border-width) * 1px / var(--dm-scale, 1));
   stroke-opacity: var(--map-border-opacity);
   stroke-linejoin: round;
 }
+/* Every line is a hairline in screen px: its width is divided by the zoom (--dm-scale, mapControl.ts) (#880). */
 .dm-leader {
   stroke: var(--map-leader);
-  stroke-width: var(--map-leader-width);
-}
-/* A dark line under the leader, 2 px wider on each side, so it shows over bright places too (artLayer.tsx). */
-.dm-leader-halo {
-  stroke: var(--map-halo);
-  stroke-width: calc(var(--map-leader-width) + 2 * var(--map-halo-width));
+  stroke-opacity: var(--map-leader-opacity);
+  stroke-width: calc(var(--map-leader-width) * 1px / var(--dm-scale, 1));
 }
 .dm-place {
+  r: calc(var(--map-place-r) * 1px / var(--dm-scale, 1));
   fill: var(--map-place);
   stroke: var(--map-place-edge);
-  stroke-width: var(--map-place-edge-width);
+  stroke-width: calc(var(--map-place-edge-width) * 1px / var(--dm-scale, 1));
 }
 /* Region shades, flat and pale, in the map's region order; a closed region is grey. On the picture, only a faint
    edge: the tints show the regions. */
@@ -147,24 +147,30 @@
   fill: var(--map-closed);
   stroke-dasharray: 8 6;
 }
-.dm-world[data-art="true"] .dm-area {
-  fill: none;
-  stroke: var(--map-area-edge-on-picture);
-  stroke-opacity: var(--map-area-edge-on-picture-opacity);
-}
+/* Neighbour lines: thin and quiet, brighter only for the country pointed at, tapped, touched or offered (#880):
+   DrawnMap marks those lines data-lit, and linkLight.ts marks the ones under the pointer data-point. */
 .dm-link {
   stroke: var(--map-link);
-  stroke-width: var(--map-link-width);
+  stroke-opacity: var(--map-link-opacity);
+  stroke-width: calc(var(--map-link-width) * 1px / var(--dm-scale, 1));
 }
+.dm-link[data-lit],
+.dm-link[data-point] {
+  stroke: var(--map-link-lit);
+  stroke-opacity: var(--map-link-lit-opacity);
+  stroke-width: calc(var(--map-link-lit-width) * 1px / var(--dm-scale, 1));
+}
+/* A home box's links: thin, quiet dashes in its side's light colour. */
 .dm-home-link {
-  stroke-width: var(--map-home-link-width);
-  stroke-dasharray: 6 5;
+  stroke-opacity: var(--map-home-link-opacity);
+  stroke-width: calc(var(--map-home-link-width) * 1px / var(--dm-scale, 1));
+  stroke-dasharray: calc(3px / var(--dm-scale, 1)) calc(4px / var(--dm-scale, 1));
 }
 .dm-home-link[data-home="lio"] {
-  stroke: var(--map-lio);
+  stroke: var(--side-lio-text);
 }
 .dm-home-link[data-home="sae"] {
-  stroke: var(--map-sae);
+  stroke: var(--side-sae-text);
 }
 /* A region's button covers its shade and is see-through; its label sits at its place inside it (regionLabels.css). */
 .dm-region {
@@ -203,64 +209,6 @@
   margin: 0;
   padding: 0;
   pointer-events: none;
-}
-/* The home boxes are drawn at the layout's size and zoom with the map. The countries' markers keep their screen
-   size at every zoom: markers.css (#772). */
-.dm-home {
-  position: absolute;
-  box-sizing: border-box;
-  width: 92px;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 4px solid var(--map-marker-edge);
-  border-radius: 6px;
-  background: var(--map-home-fill);
-  color: var(--map-marker-text);
-  font: bold var(--type-map-17) var(--map-font);
-  line-height: 1;
-  /* Over the regions' labels (regionLabels.css, #773). */
-  z-index: 1;
-}
-.dm-home[data-home="lio"] {
-  border-color: var(--map-lio);
-  color: var(--map-lio);
-}
-.dm-home[data-home="sae"] {
-  border-color: var(--map-sae);
-  color: var(--map-sae);
-}
-/* The side to move's home box pulses gently in its colour (#771, note 5); with reduced motion it holds a steady
-   glow instead. The countries next to it never pulse. */
-.dm-home[data-to-move] {
-  /* The side's light colour, with a dark halo inside it: the fills (--map-lio, --map-sae) fall short on a dark sea. */
-  --dm-home-glow: var(--side-lio-text);
-  box-shadow:
-    0 0 0 var(--map-halo-width) var(--map-halo),
-    0 0 0 var(--map-home-glow-ring) var(--dm-home-glow);
-  animation: dm-home-pulse var(--map-home-pulse-time) ease-in-out infinite;
-}
-.dm-home[data-to-move][data-home="sae"] {
-  --dm-home-glow: var(--side-sae-text);
-}
-@keyframes dm-home-pulse {
-  0%,
-  100% {
-    box-shadow:
-      0 0 0 0 var(--map-halo),
-      0 0 0 0 var(--dm-home-glow);
-  }
-  50% {
-    box-shadow:
-      0 0 0 var(--map-halo-width) var(--map-halo),
-      0 0 0 var(--map-home-glow-ring) var(--dm-home-glow);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .dm-home[data-to-move] {
-    animation: none;
-  }
 }
 /* Read aloud, not shown. */
 .dm-sr {

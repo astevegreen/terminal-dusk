@@ -17,7 +17,7 @@ function selectors(piece: TutorialPiece): readonly string[] {
   }
   if ("region" in piece) {
     const id = JSON.stringify(piece.region);
-    return [`.dm-area[data-region=${id}]`, `.map-region[data-region=${id}]`];
+    return [`.dm-region[data-region=${id}]`, `.dm-area[data-region=${id}]`, `.map-region[data-region=${id}]`];
   }
   const id = JSON.stringify(piece.country);
   return [`.dm-marker[data-country=${id}]`, `.map-region [data-country=${id}]`];

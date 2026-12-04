@@ -31,43 +31,69 @@
   --map-area-edge: #8a8f96;
   --map-area-width: 2;
 
-  /* On the world picture: each region's countries tinted, see-through, and the land borders over them. */
-  --map-tint-0: #7fc77a;
-  --map-tint-1: #f2c46b;
-  --map-tint-2: #7fb2e5;
-  --map-tint-3: #e88f7a;
-  --map-tint-4: #b79be6;
-  --map-tint-5: #6fd1c4;
-  --map-tint-opacity: 0.38;
-  --map-tint-closed: #9a9a9a;
+  /* On the world picture (#880): each region is a soft wash of its tone over its countries, a little stronger along
+     the region's outer edge (artLayer.tsx's filter: about a quarter of the tone inside, the full tone at the edge).
+     The tones are our own: ochre, dusty violet, clay rose, slate teal, apricot and sand, in the map's region order, so
+     that no two touching regions share a family and none reads as LIO blue or SAE red. An era's theme may give them
+     new values. --map-tint-opacity is the tone's strength at the edge, its strongest: the contrast checks lay it over
+     the picture at that strength. Line widths are in screen px, whatever the zoom (drawnMap.css divides by
+     --dm-scale). */
+  --map-tint-0: #d6a85c;
+  --map-tint-1: #a996d0;
+  --map-tint-2: #d8a3b2;
+  --map-tint-3: #84b9b4;
+  --map-tint-4: #e3b48f;
+  --map-tint-5: #e2d3a8;
+  --map-tint-opacity: 1;
+  --map-tint-closed: #8b9094;
   --map-tint-closed-opacity: 0.6;
-  --map-border: #f4f1e8;
-  --map-border-width: 1.5;
-  --map-border-opacity: 0.8;
-  --map-area-edge-on-picture: #ffffff;
-  --map-area-edge-on-picture-opacity: 0.35;
+  --map-border: #e9eef0;
+  --map-border-width: 0.6;
+  --map-border-opacity: 0.2;
 
   /* Lines: between neighbours, from home boxes, and from an offset marker to its country's place. */
-  --map-link: #5b6470;
-  --map-link-width: 2;
-  --map-home-link-width: 3;
-  --map-leader: #ffffff;
-  --map-leader-width: 2;
-  --map-place: #ffffff;
+  --map-link: #dfe5e8;
+  --map-link-width: 1;
+  --map-link-opacity: 0.28;
+  /* A neighbour line brightens for the country pointed at, tapped, touched or offered. */
+  --map-link-lit: #ffffff;
+  --map-link-lit-width: 1.5;
+  --map-link-lit-opacity: 0.85;
+  --map-home-link-width: 1;
+  --map-home-link-opacity: 0.45;
+  --map-leader: #eef2f4;
+  --map-leader-width: 0.75;
+  --map-leader-opacity: 0.55;
+  --map-place: #eef2f4;
+  --map-place-r: 1.75;
   --map-place-edge: #222222;
-  --map-place-edge-width: 2;
+  --map-place-edge-width: 0.75;
 
   /* Region names, and the picture's credit. */
   --map-region-text: #333333;
   --map-region-text-closed: #555555;
   --map-region-text-on-picture: #ffffff;
   --map-region-text-shadow: 0 1px calc(3 * var(--ui-px)) #000, 0 0 calc(2 * var(--ui-px)) #000;
+  /* A region's name on the map (#881): its tone lightened, so it shows over its own wash, with a dark outline and a
+     soft shadow. Wide-spaced capitals. */
+  --map-region-name-0: #e6c99a;
+  --map-region-name-1: #cabee2;
+  --map-region-name-2: #e7c6cf;
+  --map-region-name-3: #b3d4d1;
+  --map-region-name-4: #eed1ba;
+  --map-region-name-5: #ede4c9;
+  --map-region-name-closed: #cfd2d5;
+  --map-region-name-size: var(--type-map-12);
+  --map-region-name-spacing: 0.14em;
+  --map-region-name-shadow:
+    0 0 calc(2 * var(--ui-px)) #000, 0 0 calc(6 * var(--ui-px)) rgb(0 0 0 / 0.8), 0 1px 1px #000;
+  /* A side with nothing in a region: its light colour, fainter (a colour, so its contrast is checked). */
+  --map-standing-none-lio: #5f86bf;
+  --map-standing-none-sae: #bf6860;
   --map-credit-text: #555555;
 
   /* Markers and home boxes. */
-  --map-marker-edge: #222222;
   --map-marker-text: #ffffff;
-  --map-home-fill: #ffffff;
   --map-badge-fill: #ffffff;
   --map-battleground: #ffd400;
   --map-touched: #ffd400;
@@ -104,10 +130,7 @@
 
   /* Region labels (#773; standings chips since L8, #488), in screen px at every zoom: each side's pips and points in
      its colour; a side with nothing there is faded. */
-  --map-label-name-size: var(--type-map-10);
   --map-chip-text: #ffffff;
-  --map-chip-edge: #222222;
-  --map-chip-edge-width: 1px;
   --map-chip-radius: calc(4 * var(--ui-px));
   --map-chip-font-size: var(--type-map-10);
   --map-label-closed-size: var(--type-map-9);
@@ -175,7 +198,7 @@
     --map-plaque-h: calc(36 * var(--ui-px));
     --map-plaque-name-size: var(--type-map-11);
     --map-plaque-num-size: var(--type-map-11);
-    --map-label-name-size: var(--type-map-14);
+    --map-region-name-size: var(--type-map-14);
     --map-chip-font-size: var(--type-map-12);
     --map-label-closed-size: var(--type-map-11);
     --map-chip-line: calc(16 * var(--ui-px));

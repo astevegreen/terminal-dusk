@@ -27,8 +27,8 @@ export const LAYERS = [
   "--map-tint-closed",
   "--map-border",
   "--map-area-edge",
-  "--map-area-edge-on-picture",
   "--map-link",
+  "--map-link-lit",
   "--map-leader",
   "--map-place",
   "--map-place-edge",
@@ -40,7 +40,9 @@ export const DECORATION = ["--map-touched-glow"] as const;
 /** The opacity each layer is drawn at over what is under it (a setting), where it has one. */
 export const LAYER_OPACITY: Readonly<Record<string, string>> = {
   "--map-border": "--map-border-opacity",
-  "--map-area-edge-on-picture": "--map-area-edge-on-picture-opacity",
+  "--map-link": "--map-link-opacity",
+  "--map-link-lit": "--map-link-lit-opacity",
+  "--map-leader": "--map-leader-opacity",
 };
 
 const text = (use: string, fg: string, ...stacks: string[][]): Pair[] =>
@@ -49,6 +51,7 @@ const mark = (use: string, fg: string, ...stacks: string[][]): Pair[] =>
   stacks.map((on) => ({ fg, on, kind: "mark", use }));
 
 const BAR = ["--game-bar-bg"];
+const REGION_NAMES = [0, 1, 2, 3, 4, 5].map((n) => `--map-region-name-${n}`).concat("--map-region-name-closed");
 const PANEL = ["--game-panel-bg"];
 const CHIP_ON_BAR = ["--strip-chip-bg", "--game-bar-bg"];
 const BUTTON_ON_BAR = ["--game-button-bg", "--game-bar-bg"];
@@ -61,7 +64,14 @@ const TICKER = ["--game-ticker-bg", ...BAR];
 
 /** Texts and marks on a backing that lies over the map: the stack's last layer is laid over the map's colour. */
 export const MAP_PAIRS: Pair[] = [
-  ...text("a region's label", "--map-region-text-on-picture", LABEL),
+  ...text("the word closed on a region's label", "--map-region-text-on-picture", LABEL),
+  // A region's name is lettering with a dark outline, not a box (#881); the standing line beside it is the same.
+  ...REGION_NAMES.flatMap((name) => text("a region's name on the map", name, ["--map-halo"])),
+  ...REGION_NAMES.flatMap((name) => text("a region's name in the header", name, BAR)),
+  ...text("LIO's standing on a region label", "--side-lio-text", ["--map-halo"]),
+  ...text("SAE's standing on a region label", "--side-sae-text", ["--map-halo"]),
+  ...text("LIO's standing where it has nothing", "--map-standing-none-lio", ["--map-halo"]),
+  ...text("SAE's standing where it has nothing", "--map-standing-none-sae", ["--map-halo"]),
   ...text("the picture's credit", "--map-credit-text", CREDIT),
   ...text("a plaque's and a badge's text", "--map-marker-text", PLAQUE),
   ...text("the battleground mark on a plaque", "--map-battleground", PLAQUE),
@@ -80,6 +90,8 @@ export const MAP_PAIRS: Pair[] = [
   ...text("SAE's text on the bars", "--side-sae-text", BAR, PANEL, CHIP_ON_BAR),
   ...mark("a side's stripe on a plaque", "--side-lio-text", PLAQUE),
   ...mark("a side's stripe on a plaque", "--side-sae-text", PLAQUE),
+  ...mark("a home box's frame", "--side-lio-text", PLAQUE),
+  ...mark("a home box's frame", "--side-sae-text", PLAQUE),
   ...mark("a border of the bars", "--game-edge", BAR, PANEL),
   ...mark("the focus ring on a button over the map", "--game-fg", BAR, BUTTON),
 ];
@@ -98,10 +110,7 @@ export const TONES: Tone[] = [
   ...tone("the ring on a battleground's badge", "--map-battleground", HALO),
   ...tone("LIO's home box pulse", "--side-lio-text", HALO),
   ...tone("SAE's home box pulse", "--side-sae-text", HALO),
-  ...tone("the leader line", "--map-leader", HALO),
   ...tone("the place dot", "--map-place", ["--map-place-edge"]),
-  ...tone("a region chip's edge", "--map-chip-edge", ["--map-lio"], ["--map-sae"], ["--map-dim-fill"]),
-  ...tone("a home box's edge", "--map-marker-edge", ["--map-home-fill"]),
   ...tone("the details box's edge", "--map-details-edge", DETAILS),
   ...tone("a dimmed country's edge", "--map-dim-edge", ["--map-dim-fill"]),
 ];
