@@ -124,12 +124,17 @@ describe("the score track during an era's scoring", () => {
     await render(screenAt(null, scored(start, null, { score: -4 })));
     expect(page.querySelector('[data-testid="scoring-card"]')).not.toBeNull();
     expect(swing()).toBe("+4 LIO");
+    // The region header steps aside during the walk (#785), so the card says the swing too, after its sentence.
+    const onCard = page.querySelector('[data-testid="scoring-swing"]');
+    expect(onCard?.textContent).toBe("+4 LIO");
+    expect(page.querySelector(".scoring-move")?.textContent).toContain("The score track moves from even to LIO 4.");
     expect(marker()?.dataset["slide"]).toBeDefined();
     expect(marker()?.style.getPropertyValue("--from")).toBe("50%");
     expect(left()).toBeCloseTo(40, 3);
     const next = [...page.querySelectorAll("button")].find((b) => b.textContent === "Show the total");
     await tap(next ?? null);
     expect(swing()).toBeNull();
+    expect(page.querySelector('[data-testid="scoring-swing"]')).toBeNull();
     expect(marker()?.dataset["slide"]).toBeUndefined();
     expect(left()).toBeCloseTo(40, 3);
   });

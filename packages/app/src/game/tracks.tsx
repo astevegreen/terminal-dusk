@@ -14,7 +14,7 @@ import type { CSSProperties } from "react";
 import { TechTrack } from "./techTrack.tsx";
 import { ESCALATION_NAME, regionNamer, scoreShort, scoreText } from "../displayText.ts";
 import { useBeatEvent } from "./movePlayer/beatEvent.ts";
-import { ScoringSwing } from "./scoringSwing.ts";
+import { ScoringSwing, swingText } from "./scoringSwing.ts";
 import "./trackMoves.css";
 
 /** Escalation's top level: the crisis. */
@@ -25,10 +25,6 @@ type Events = readonly GameEvent[] | undefined;
 /** True when the frame on screen carries an event of `kind`: the reduced-motion highlight's cue (an event, not a comparison). */
 const brought = (events: Events, kind: GameEvent["kind"]): "true" | undefined =>
   events?.some((event) => event.kind === kind) ? "true" : undefined;
-
-/** "+2 LIO": a move of the score track by `from` to `to`, as the side it favours (LIO's end is at the left). */
-const swingText = (move: { from: number; to: number }): string =>
-  `+${Math.abs(move.to - move.from)} ${move.to < move.from ? "LIO" : "SAE"}`;
 
 function ScoreTrackInner({
   pub,

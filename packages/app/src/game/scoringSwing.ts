@@ -13,3 +13,7 @@ export type Swing = {
 };
 
 export const ScoringSwing = createContext<Swing | null>(null);
+
+/** "+2 LIO": a move of the score track from `from` to `to`, as the side it favours (LIO's end is at the left). */
+export const swingText = (move: { from: number; to: number }): string =>
+  `+${Math.abs(move.to - move.from)} ${move.to < move.from ? "LIO" : "SAE"}`;

@@ -5,6 +5,7 @@
 import type { Side } from "@terminal-dusk/engine";
 import type { Ref } from "react";
 import { SIDE_NAME, scoreText } from "../displayText.ts";
+import { swingText } from "./scoringSwing.ts";
 import { LEVEL_WORDS, regionFacts } from "./scoringWalk.ts";
 import type { RegionFacts, ScoredRegion, ScoringEntry } from "./scoringWalk.ts";
 import "./scoringWalk.css";
@@ -60,7 +61,15 @@ export function ScoringCard({ entry, at, onNext, onSkip, nextRef }: Readonly<Car
           </li>
         ))}
       </ul>
-      <p className="scoring-move">{moveText(scored.move)}</p>
+      <p className="scoring-move">
+        {moveText(scored.move)}
+        {/* The region's own swing, in the score track's words (#889): the region header steps aside during the walk (#785). */}
+        {scored.move !== null && (
+          <strong className="scoring-swing" data-testid="scoring-swing">
+            {swingText(scored.move)}
+          </strong>
+        )}
+      </p>
       <div className="scoring-buttons">
         <button type="button" ref={nextRef} onClick={onNext}>
           {last ? "Show the total" : "Next region"}

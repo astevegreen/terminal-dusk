@@ -78,6 +78,11 @@
   margin: 0;
   font-size: var(--type-sm);
 }
+/* The region's swing of the score track, after the sentence that says the move (#889). */
+.game .scoring-swing {
+  margin-left: calc(6 * var(--ui-px));
+  white-space: nowrap;
+}
 .game .scoring-sides {
   display: flex;
   flex-direction: column;
