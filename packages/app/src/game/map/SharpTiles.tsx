@@ -40,7 +40,7 @@ export const SharpTiles = memo(function SharpTiles({
     const show = (): void => {
       for (const i of held.current) {
         const img = refs.current[i];
-        if (img && img.getAttribute("src") === null) img.src = tiles[i]!;
+        if (img?.getAttribute("src") === null) img.src = tiles[i]!;
       }
     };
     const update = (): void => {
