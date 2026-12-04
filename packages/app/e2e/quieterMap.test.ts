@@ -72,6 +72,34 @@ describe("the region tones (#880)", () => {
   });
 });
 
+describe("a region's tint is a soft wash, not a solid colour (#880)", () => {
+  // The tint's opacity setting is 1: the softness is the filter's alone, so reverting it paints every region solid.
+  const art = read("../src/game/map/artLayer.tsx");
+
+  it("runs through the #dm-wash-edge filter, which keeps the fill at a quarter and the edge band strong", () => {
+    expect(rule(drawn, ".dm-tint")).toContain('filter: url("#dm-wash-edge")');
+    expect(art).toContain('id="dm-wash-edge"');
+    const wash =
+      /<feComponentTransfer in="SourceGraphic" result="wash">\s*<feFuncA type="linear" slope="([\d.]+)"/.exec(art);
+    expect(wash, "the wash's alpha slope").not.toBeNull();
+    expect(Number(wash![1])).toBeLessThanOrEqual(0.3);
+    const edge = /<feComponentTransfer in="ring" result="edge">\s*<feFuncA type="linear" slope="([\d.]+)"/.exec(art);
+    expect(Number(edge![1])).toBeGreaterThan(1);
+  });
+});
+
+describe("a closed region's name in the header (#881)", () => {
+  it("takes the closed colour, after the tone rules so it wins over them", () => {
+    const header = read("../src/game/map/regionHeader.css");
+    expect(rule(header, '.dm-head-region[data-closed="true"] > strong')).toContain(
+      "color: var(--map-region-name-closed)",
+    );
+    expect(header.indexOf('.dm-head-region[data-closed="true"]')).toBeGreaterThan(
+      header.indexOf('.dm-head-region[data-tone="5"]'),
+    );
+  });
+});
+
 describe("the quiet lines (#880)", () => {
   it("draw borders as hairlines, faint, in screen px at every zoom", () => {
     for (const theme of THEMES) {

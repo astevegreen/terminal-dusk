@@ -106,3 +106,7 @@
 .dm-head-region[data-tone="5"] > strong {
   color: var(--map-region-name-5);
 }
+/* A closed region's name is grey, as it is on the map. After the tones, so it wins over them. */
+.dm-head-region[data-closed="true"] > strong {
+  color: var(--map-region-name-closed);
+}

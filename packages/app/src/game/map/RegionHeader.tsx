@@ -43,9 +43,16 @@ export function RegionHeader({
       <div className="dm-head" aria-live="polite">
         {regionCycle(layout, map).map((id: RegionId) => {
           const tone = map.regions.findIndex((r) => r.id === id) % TONES;
-          const line = headLine(standings.get(id), shut.includes(id));
+          const closed = shut.includes(id);
+          const line = headLine(standings.get(id), closed);
           return (
-            <p key={id} className="dm-head-region" data-region={id} data-tone={tone}>
+            <p
+              key={id}
+              className="dm-head-region"
+              data-region={id}
+              data-tone={tone}
+              data-closed={closed ? "true" : undefined}
+            >
               <strong>{map.regions.find((r) => r.id === id)!.name}</strong>
               {line !== "" && <span>{line}</span>}
             </p>

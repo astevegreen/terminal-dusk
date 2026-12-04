@@ -30,7 +30,7 @@ const header = (pub: PublicState, onStep: (by: 1 | -1) => void = () => {}) => (
 function wordsOf(pub: PublicState, region: string): { name: string; standing: string } {
   const html = renderToString(header(pub));
   const found = new RegExp(
-    `<p class="dm-head-region" data-region="${region}" data-tone="\\d"><strong>([^<]*)</strong>(?:<span>([^<]*)</span>)?</p>`,
+    `<p class="dm-head-region" data-region="${region}" data-tone="\\d"(?: data-closed="true")?><strong>([^<]*)</strong>(?:<span>([^<]*)</span>)?</p>`,
   ).exec(html)!;
   return { name: found[1]!, standing: found[2] ?? "" };
 }
@@ -63,6 +63,14 @@ describe("the header names a region, both sides' standing in words, and whether 
     expect(wordsOf(pub, first).standing).toBe("LIO not present, 0 · SAE not present, 0 · closed");
     expect(renderToString(header(pub)).match(/ · closed</g)).toHaveLength(1);
     expect(renderToString(header(pubWith([], 2)))).not.toContain("closed");
+  });
+
+  it("marks a closed region's line data-closed, so its name takes the closed colour, and no other region's", () => {
+    const first = sixMap.closingOrder[0]!;
+    const html = renderToString(header(pubWith([], 3)));
+    const marked = [...html.matchAll(/<p class="dm-head-region" data-region="([^"]+)"[^>]*data-closed="true"/g)];
+    expect(marked.map((m) => m[1])).toEqual([first]);
+    expect(renderToString(header(pubWith([], 2)))).not.toContain("data-closed");
   });
 
   it("names the region alone on a map without scoring, with closed once Escalation closes it", () => {

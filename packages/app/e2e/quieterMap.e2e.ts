@@ -94,6 +94,27 @@ test("the whole map has no region rectangle, a wash per region, hairline borders
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/880-whole-${page.viewportSize()!.width}.png` });
 });
 
+test("a region's tint is a wash, not a solid colour: every tint runs through the soft filter, whose fill is a fraction", async ({
+  page,
+}) => {
+  const area = await startOnWholeMap(page);
+  // The tint's own opacity is 1 (the era themes), so the softness is the filter's alone.
+  const looks = await area
+    .locator(".dm-tint")
+    .evaluateAll((all) =>
+      all.map((el) => ({ filter: getComputedStyle(el).filter, fillOpacity: getComputedStyle(el).fillOpacity })),
+    );
+  expect(looks).toHaveLength(6);
+  for (const look of looks) expect(look.filter).toContain("#dm-wash-edge");
+  const slopes = await area
+    .locator("#dm-wash-edge feComponentTransfer feFuncA")
+    .evaluateAll((all) => all.map((f) => Number(f.getAttribute("slope"))));
+  expect(slopes).toHaveLength(2);
+  expect(Math.min(...slopes)).toBeLessThanOrEqual(0.3);
+  expect(Math.max(...slopes)).toBeGreaterThan(1);
+  expect(await area.locator("#dm-wash-edge").count()).toBe(1);
+});
+
 test("a region's name is lettering of its own: capitals, wide-spaced, larger than a country's name, with no box or fill shared with a plaque", async ({
   page,
 }) => {
