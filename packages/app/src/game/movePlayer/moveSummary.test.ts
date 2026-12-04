@@ -60,6 +60,11 @@ describe("the summary of the rival's move", () => {
     );
   });
 
+  it("is nothing for a move that began with the viewer's own event, even when it ends on the rival's", () => {
+    const own: GameEvent = { kind: "pointsSpent", visibility: "public", side: "lio", amount: 2 };
+    expect(moveSummary([own, placed("pl")], "lio", country)).toBeNull();
+  });
+
   it("is nothing for the viewer's own move, a spectator, a draw only, or no events", () => {
     expect(moveSummary([spent(2), placed("pl")], "sae", country)).toBeNull();
     expect(moveSummary([spent(2), placed("pl")], "spectator", country)).toBeNull();

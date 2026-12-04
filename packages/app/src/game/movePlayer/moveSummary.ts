@@ -62,6 +62,9 @@ export function moveSummary(
 ): string | null {
   const side = actor(trail);
   if (side === undefined || viewer === "spectator" || side === viewer) return null;
+  // A move that began with the viewer's own event (a card of theirs whose event then touches the rival) is theirs.
+  const first = trail.find((event) => "side" in event && MOVE_KINDS.has(event.kind));
+  if (first !== undefined && "side" in first && first.side !== side) return null;
   const mine = trail.filter((event) => "side" in event && event.side === side);
   if (!mine.some((event) => MOVE_KINDS.has(event.kind))) return null;
   const name = SIDE_NAME[side];

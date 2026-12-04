@@ -44,6 +44,19 @@ describe("showing the move again", () => {
     expect(again.move?.frames).toEqual(frames);
   });
 
+  it("shows the move again each time, never adding its frames twice, when the screen opened part way through it", () => {
+    const opened = { ...first, decision: null };
+    const frames = [at(1, [placed("e1")]), at(2, [placed("w2")])];
+    let state = frames.reduce((s, f) => receive(s, f, LIVE), start(opened));
+    while (playing(state)) state = advance(state, LIVE);
+    for (let tap = 0; tap < 2; tap++) {
+      state = replayMove(state, LIVE);
+      expect(state.queue).toHaveLength(2);
+      while (playing(state)) state = advance(state, LIVE);
+      expect(state.move?.frames).toEqual(frames);
+    }
+  });
+
   it("does nothing at Instant, while a move plays, or where the move's start was never seen", () => {
     const { state } = afterMove();
     expect(replayMove(state, { ...LIVE, instant: true })).toBe(state);

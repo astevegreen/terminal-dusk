@@ -271,6 +271,8 @@ export function replayMove(state: MoveState, options: MoveOptions): MoveState {
     queue: plays,
     at: 0,
     spend: move.spend,
+    // The record is made again as the frames are handed on, so they are never added to it twice.
+    move: null,
     trail: move.before.events,
     cues: NO_CUES,
   };

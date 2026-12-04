@@ -40,6 +40,8 @@ describe("the chips for what lasts", () => {
       { card: "b", beat: "pulse" },
     ]);
     expect(chipsOf(pub, modEnded("a"))[0]).toEqual({ card: "a", beat: "fade" });
+    const ended: GameEvent = { kind: "triggerEnded", visibility: "public", source: "b", hook: "cardPlayed" };
+    expect(chipsOf(pub, ended)[1]).toEqual({ card: "b", beat: "fade" });
   });
 
   it("gives a change the frame never listed a chip for its beat alone, and other events no motion", () => {
