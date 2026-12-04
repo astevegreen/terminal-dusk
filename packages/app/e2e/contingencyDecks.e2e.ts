@@ -105,7 +105,9 @@ test("a draw flies its card to the middle with its number and what it decided, t
 });
 
 test("a reshuffle shows on its stack and resets its count", async ({ page }) => {
-  await openMoves(page, "normal");
+  // Slow: the shuffle exists only for its beat, and at Normal (0.7 s) it can fall between two of the assertion's
+  // checks, which come up to a second apart.
+  await openMoves(page, "slow");
   await call(page, { setLeft: ["sae", [1, 2, 3]] });
   await expect(count(page, "sae")).toHaveText("3");
   await call(page, { draw: ["sae", 3] });

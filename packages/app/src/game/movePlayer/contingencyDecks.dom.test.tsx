@@ -101,6 +101,20 @@ describe("the stacks on the hand strip", () => {
     await open();
     expect(page.querySelector('[data-testid="deck-list"]')).toBeNull();
   });
+
+  it("puts the keyboard back on the stack's button when the list closes by Escape or by Close", async () => {
+    await render(screenAt(speedAt("instant"), quiet()));
+    const stack = page.querySelector<HTMLElement>('[data-testid="deck-world"]');
+    await tap(stack);
+    await press("Escape");
+    expect(document.activeElement).toBe(stack);
+    await tap(stack);
+    const close = page.querySelector<HTMLElement>(".deck-close");
+    close?.focus();
+    await tap(close);
+    expect(page.querySelector('[data-testid="deck-list"]')).toBeNull();
+    expect(document.activeElement).toBe(stack);
+  });
 });
 
 describe("a draw's beat", () => {

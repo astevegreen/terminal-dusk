@@ -91,7 +91,17 @@ function ContingencyStacksInner({ pub }: Readonly<{ pub: PublicState }>) {
           </button>
         );
       })}
-      {open !== null && <DeckList id={open} deck={decks[open]} panelId={panelId} close={() => setOpen(null)} />}
+      {open !== null && (
+        <DeckList
+          id={open}
+          deck={decks[open]}
+          panelId={panelId}
+          close={() => {
+            setOpen(null);
+            buttons.current[open]?.focus();
+          }}
+        />
+      )}
       {beat?.reshuffled != null && (
         <span className="sr-only">{`${DECK_WORDS[beat.reshuffled]} was shuffled back together.`}</span>
       )}
