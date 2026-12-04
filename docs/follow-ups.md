@@ -191,6 +191,14 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - At 844x390 the region header (`packages/app/src/game/map/RegionHeader.tsx`) sits over the top edge of the game over
   panel (`packages/app/src/game/endPanels.css`, z-index 2), hiding the panel's first line behind its arrows. Keep
   the panel below the header or hide the header while the panel shows. [1 Dec 2026, #779 merge check, shot at 844x390]
+- The big-screen scale (`--ui-px`, `--type-base`) is set on `:root` (`packages/app/src/game/typeScale.css`), but only
+  the game's and the replay's stylesheets scale their lengths with it (`e2e/uiScale.test.ts`). The home menu
+  (`src/home/home.css`) and the tutorial (`src/tutorial/tutorial.css`) read `--type-*` too, so above 1280x800 their
+  text grows (to 2.7 times at 3840x2160) inside boxes that do not. Look at both at 2560x1440 and 3840x2160 and scale
+  them, or keep their text unscaled. [4 Dec 2026, agy's note on #893]
+- Zoomed in, the room the map keeps above the card in play's folded tab is a plain 8 px (`packages/app/src/game/
+playedCard.tsx` `ABOVE_TAB`), while the details box's gap is scaled by `--ui-px` (`detailsPlace.ts`): on a big
+  screen the tab's clearance does not grow with the furniture. [4 Dec 2026, agy's note on #893]
 - `cross-spawn` 7.0.6 (dev only, through eslint) has a critical advisory, GHSA-ghv9-86vm-4v8m, fixed in 7.1.0.
   `minimumReleaseAge` (`pnpm-workspace.yaml`) refuses 7.1.0 until 5 Dec 2026 18:49 UTC and 7.1.2 until 6 Dec 03:57
   UTC, so Dependabot's security update fails with `security_update_not_possible`. From 6 Dec run

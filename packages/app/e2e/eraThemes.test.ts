@@ -31,7 +31,7 @@ const base = new Map(
 
 /** A setting of the layout: a size, which a theme must leave alone. */
 const isSize = (name: string, value: string): boolean =>
-  !isLook(name, value) && /\d(?:px|r?em|%|vw|vh|dvh)\b|clamp\(|min\(|max\(/.test(value);
+  !isLook(name, value) && /\d(?:px|r?em|%|vw|vh|dvh)\b|clamp\(|min\(|max\(|var\(--ui-px\)/.test(value);
 
 const look = [...base].filter(([name, value]) => isLook(name, value)).map(([name]) => name);
 const sizes = [...base].filter(([name, value]) => isSize(name, value)).map(([name]) => name);

@@ -6,7 +6,7 @@
    (Decision (architect) on #775: any height taken from a phone's map clashes with the region labels and zoom, #797).
    Zoomed in, the map fits what it shows above the tab and may be dragged up clear of it (playedTabRoom, mapControl). */
 .game {
-  --played-tab-h: 48px;
+  --played-tab-h: calc(48 * var(--ui-px));
   /* How far above the hand strip the tab sits: over the thin banner while it holds a decision's answers, so they stay
      free to tap; the map's drawing ends above that banner too, so the tab is still at the map's bottom left. */
   --played-tab-lift: 0px;
@@ -22,26 +22,26 @@
 .game .game-played-tab {
   position: absolute;
   bottom: calc(100% + var(--played-tab-lift));
-  left: 8px;
+  left: calc(8 * var(--ui-px));
   z-index: 1;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: calc(4 * var(--ui-px));
   width: fit-content;
   /* It stays in the empty left half of the map's foot: South Africa sits at the middle. Like the lifted card, it is
      drawn over the tutorial's coach box (.game-bottom's layer). */
-  max-width: min(400px, calc(50% - 16px));
+  max-width: min(calc(400 * var(--ui-px)), calc(50% - calc(16 * var(--ui-px))));
   height: var(--played-tab-h);
   margin: 0;
 }
 .game .game-played-tab > button {
   box-sizing: border-box;
-  min-width: 44px;
-  min-height: 44px;
+  min-width: calc(44 * var(--ui-px));
+  min-height: calc(44 * var(--ui-px));
   margin: 0;
-  padding: 0 12px;
+  padding: 0 calc(12 * var(--ui-px));
   border: 1px solid var(--game-edge);
-  border-radius: 6px;
+  border-radius: calc(6 * var(--ui-px));
   background: var(--lifted-bg);
   box-shadow: var(--lifted-shadow);
   color: inherit;
@@ -67,8 +67,8 @@
   border-left-color: var(--strip-sae);
 }
 .game .game-played-tab > button:focus-visible {
-  outline: 3px solid var(--game-fg);
-  outline-offset: -3px;
+  outline: calc(3 * var(--ui-px)) solid var(--game-fg);
+  outline-offset: calc(-3 * var(--ui-px));
 }
 /* No map: the bottom edge spans the empty rows above the strip (gameScreen.css), so the tab rises from the strip; the
    card and its tab keep their own heights, not the strip's that the bottom edge gives its other parts. */

@@ -8,6 +8,8 @@ import { expect } from "@playwright/test";
 import type { Page, TestInfo } from "@playwright/test";
 import { cutText, shortenedChips } from "./cutText.ts";
 import type { CutOptions } from "./cutText.ts";
+import { sizedBoxes } from "./sizedPieces.ts";
+import type { SizedBox } from "./sizedPieces.ts";
 
 /** The pieces whose position and size do not depend on the game's content (#785, "Changing era moves nothing"). */
 export const FIXED_PIECES = {
@@ -63,9 +65,11 @@ export type StateRun = {
   seen: string[];
   problems: string[];
   boxes: Record<string, FixedBoxes>;
+  /** Each state's sized pieces (sizedPieces.ts), for the big-screen run. */
+  sized: Record<string, Record<string, SizedBox>>;
 };
 
-export const newRun = (prefix: string): StateRun => ({ prefix, seen: [], problems: [], boxes: {} });
+export const newRun = (prefix: string): StateRun => ({ prefix, seen: [], problems: [], boxes: {}, sized: {} });
 
 const fileName = (state: string): string =>
   state
@@ -117,6 +121,7 @@ export async function checkState(
   for (const problem of await cutText(page, excused)) run.problems.push(`${state}: ${problem}`);
   for (const problem of await smallTargets(page)) run.problems.push(`${state}: tap target ${problem}`);
   run.boxes[state] = await fixedBoxes(page);
+  run.sized[state] = await sizedBoxes(page);
   await shootState(page, testInfo, run.prefix, state);
   if (!run.seen.includes(state)) run.seen.push(state);
 }

@@ -51,7 +51,7 @@
   margin-right: var(--game-drawer-pinned-w);
 }
 .game:has(> .game-drawer[data-pinned="true"]:not([hidden])) > .game-map:has(> .dm[data-mode="list"]) {
-  padding-right: calc(var(--game-drawer-pinned-w) + 4px);
+  padding-right: calc(var(--game-drawer-pinned-w) + calc(4 * var(--ui-px)));
 }
 @starting-style {
   .game .game-drawer {
@@ -82,16 +82,16 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 8px;
-  padding: 0 0 0 8px;
+  gap: calc(8 * var(--ui-px));
+  padding: 0 0 0 calc(8 * var(--ui-px));
 }
 .game .game-drawer-title {
   flex: 1 1 auto;
   font-weight: bold;
 }
 .game .game-drawer-head > button {
-  min-width: 44px;
-  min-height: 44px;
+  min-width: calc(44 * var(--ui-px));
+  min-height: calc(44 * var(--ui-px));
 }
 .game .game-drawer-head > button[hidden] {
   display: none;
@@ -100,7 +100,7 @@
 .game .game-details-body {
   flex: 1 1 0;
   min-height: 0;
-  padding: 0 4px 4px;
+  padding: 0 calc(4 * var(--ui-px)) calc(4 * var(--ui-px));
   overflow: auto;
 }
 /* Room for the log's line numbers up to three digits, which the scrolling box would otherwise cut off at the left. */
@@ -112,13 +112,13 @@
   flex: 0 1 auto;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: calc(4 * var(--ui-px));
 }
 .game .game-details-body > section {
   box-sizing: border-box;
   flex: none;
   min-width: 0;
-  padding: 4px;
+  padding: calc(4 * var(--ui-px));
   border: 1px solid var(--game-edge);
 }
 .game .game-details-body p {

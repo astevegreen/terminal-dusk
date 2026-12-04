@@ -17,7 +17,7 @@ body:has(.game-page) {
   flex: none;
 }
 .game-page > :not(.game):not(:has(> .game)) {
-  margin: 4px 4px 0;
+  margin: calc(4 * var(--ui-px)) calc(4 * var(--ui-px)) 0;
 }
 .game-page > h1,
 .game-page > .test-mode-bar > h1 {
@@ -31,7 +31,7 @@ body:has(.game-page) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 8px;
+  gap: calc(4 * var(--ui-px)) calc(8 * var(--ui-px));
 }
 .test-mode-bar > * {
   margin: 0;
@@ -67,17 +67,17 @@ body:has(.game-page) {
   --game-font: system-ui, sans-serif;
   /* The room kept clear for the map tools (Map, List, Whole map): a row of tap targets above the world, or a block
      two of them wide and two tall beside it. */
-  --game-tools-row: 52px;
-  --game-tools-block: 100px;
+  --game-tools-row: calc(52 * var(--ui-px));
+  --game-tools-block: calc(100 * var(--ui-px));
   /* Each map tool's width in the row, the same in every era's theme: room for its word, bold when pressed, in the
      widest lettering of the three themes, with its padding and edges (#785). In em, so it grows with the type on a
      large screen; never under the 44 px a tap needs (drawnMap.css). */
-  --game-tool-map-w: calc(2.2em + 16px);
-  --game-tool-list-w: calc(2.6em + 16px);
-  --game-tool-whole-w: calc(5.6em + 16px);
+  --game-tool-map-w: calc(2.2em + calc(16 * var(--ui-px)));
+  --game-tool-list-w: calc(2.6em + calc(16 * var(--ui-px)));
+  --game-tool-whole-w: calc(5.6em + calc(16 * var(--ui-px)));
   /* The status strip's height and the thin banner's least height (#770; statusStrip.css, thinBanner.css). */
-  --game-top-h: 44px;
-  --game-prompt-h: 22px;
+  --game-top-h: calc(44 * var(--ui-px));
+  --game-prompt-h: calc(22 * var(--ui-px));
   /* The newest log line in the thin banner (L9, #489; #770), and the log drawer it opens (logDrawer.css). */
   --game-ticker-bg: rgb(0 0 0 / 0.06);
   --game-ticker-fg: var(--game-fg);
@@ -89,12 +89,12 @@ body:has(.game-page) {
   --game-button-bg: rgb(255 255 255 / 0.9);
   --game-ticker-mark-fg: var(--game-ticker-fg);
   --game-ticker-mark-bg: rgb(255 255 255 / 0);
-  --game-drawer-w: max(50%, min(100%, 300px));
+  --game-drawer-w: max(50%, min(100%, calc(300 * var(--ui-px))));
   /* The Details panel, as wide as the log drawer except on a short screen (below). */
   --game-details-w: var(--game-drawer-w);
   /* The log pinned open at the side of a large screen (L10, #490; logDrawer.css): about a quarter of the width, so
      the map, which fits itself beside it, keeps its middle in sight. */
-  --game-drawer-pinned-w: clamp(280px, 26%, 480px);
+  --game-drawer-pinned-w: clamp(calc(280 * var(--ui-px)), 26%, calc(480 * var(--ui-px)));
   /* The score track (A15, statusStrip.css): its bar, the line at its middle, and the marker with its edge. */
   --track-bg: #ddd;
   --track-middle: #000;
@@ -124,17 +124,17 @@ body:has(.game-page) {
 .game ul,
 .game ol {
   margin: 0;
-  padding-left: 18px;
+  padding-left: calc(18 * var(--ui-px));
 }
 .game p {
-  margin: 0 0 2px;
+  margin: 0 0 calc(2 * var(--ui-px));
 }
 /* An upright screen gets one short line asking to turn the phone, above the same layout. */
 .game .game-rotate-hint {
   grid-area: hint;
   display: none;
   margin: 0;
-  padding: 2px 4px;
+  padding: calc(2 * var(--ui-px)) calc(4 * var(--ui-px));
   background: var(--game-bar-bg);
   font-weight: bold;
 }
@@ -184,7 +184,7 @@ body:has(.game-page) {
   z-index: 1;
   align-self: start;
   justify-self: start;
-  margin: 4px;
+  margin: calc(4 * var(--ui-px));
 }
 /* In the row, each tool keeps one width whatever the era's lettering, so the tools never move (#785). Box-sizing is the
    button's own, border-box. */
@@ -209,7 +209,7 @@ body:has(.game-page) {
   .game .dm[data-mode="map"] > .dm-tools {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: calc(var(--game-tools-block) - 8px);
+    width: calc(var(--game-tools-block) - calc(8 * var(--ui-px)));
   }
   /* The block's two columns give the tools their widths. */
   .game .dm[data-mode="map"] > .dm-tools > button {
@@ -225,8 +225,8 @@ body:has(.game-page) {
 }
 .game .dm[data-mode="map"] .dm-credit {
   position: absolute;
-  right: 4px;
-  bottom: 2px;
+  right: calc(4 * var(--ui-px));
+  bottom: calc(2 * var(--ui-px));
   pointer-events: none;
 }
 /* The List is a page to read: it takes only the row between the bars, on a plain background, and scrolls. The card in
@@ -236,7 +236,7 @@ body:has(.game-page) {
   grid-row: map;
   display: block;
   overflow: auto;
-  padding: 4px 4px calc(4px + var(--played-tab-room));
+  padding: calc(4 * var(--ui-px)) calc(4 * var(--ui-px)) calc(calc(4 * var(--ui-px)) + var(--played-tab-room));
   background: var(--game-bg);
 }
 .game .dm[data-mode="list"] {
@@ -252,7 +252,7 @@ body:has(.game-page) {
 .game.game-no-map > .game-map {
   grid-row: map;
   display: block;
-  padding: 4px;
+  padding: calc(4 * var(--ui-px));
   background: none;
 }
 .game.game-no-map > .game-bottom {
@@ -270,13 +270,13 @@ body:has(.game-page) {
 }
 .game .hand-card-rules {
   display: block;
-  margin-bottom: 4px;
+  margin-bottom: calc(4 * var(--ui-px));
 }
-/* A large screen (L10, #490; largeScreen.ts): the same layout with larger text (typeScale.css), growing with the screen from 16 px
-   at 1280 px wide to 20 px at 1920, with a taller status strip (#770). */
+/* A large screen (L10, #490; largeScreen.ts): the same layout with larger text (typeScale.css) and a taller status strip
+   (#770); every size also grows with the screen (--ui-px, #879). */
 @media (min-width: 1200px) {
   .game {
-    --game-top-h: 52px;
+    --game-top-h: calc(52 * var(--ui-px));
     --game-prompt-h: 1.6em;
   }
 }
@@ -284,7 +284,7 @@ body:has(.game-page) {
    one line and the panel holds everything with nothing to scroll (#602). */
 @media (max-height: 500px) {
   .game {
-    --game-details-w: max(58%, min(100%, 300px));
+    --game-details-w: max(58%, min(100%, calc(300 * var(--ui-px))));
   }
 }
 /* The lettering's glow and the bars' edges' glow are the theme's settings (#783); neutral is none. */

@@ -1,6 +1,6 @@
 // Where a country's details box opens (#772, #839): inside the visible part of the map area, whatever the zoom.
 import { describe, expect, it } from "vitest";
-import { DETAILS_W, detailsPlace } from "./detailsPlace.ts";
+import { DETAILS_GAP, DETAILS_W, detailsPlace } from "./detailsPlace.ts";
 import type { DetailsPlace } from "./detailsPlace.ts";
 import type { Rect, Size } from "./layout.ts";
 import { PLAQUE } from "./markerForm.ts";
@@ -103,5 +103,15 @@ describe("detailsPlace", () => {
     const p = detailsPlace(at(150, 100), view, PLAQUE, WIDE, BOX);
     // On screen the country is at (200, 150): the same answer as that screen point.
     expect(p).toEqual(place(at(200, 150), WIDE));
+  });
+  it("uses the gap it is given, scaled on a big screen: the right side stops fitting where the scaled gap no longer leaves room", () => {
+    const area: Rect = { x: 0, y: 0, w: 1280, h: 600 };
+    // A country whose box just fits to the right with the 1280x800 gap of 8 px: PLAQUE.w / 2 + 8 + DETAILS_W.
+    const x = 1280 - PLAQUE.w / 2 - 8 - DETAILS_W;
+    expect(detailsPlace(at(x, 100), IDENTITY, PLAQUE, area, BOX)).toMatchObject({ side: "right" });
+    // With the gap of 2.7 x 8 = 21.6 px (3840x2160) the same country has no room on the right, so the box opens left.
+    expect(detailsPlace(at(x, 100), IDENTITY, PLAQUE, area, BOX, undefined, DETAILS_GAP * 2.7)).toMatchObject({
+      side: "left",
+    });
   });
 });

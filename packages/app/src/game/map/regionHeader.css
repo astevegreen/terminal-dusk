@@ -14,13 +14,13 @@
   /* Hidden, not removed, on the whole map, so the map's controller can measure the room it will cover. */
   visibility: hidden;
   align-items: center;
-  gap: 4px;
+  gap: calc(4 * var(--ui-px));
   height: var(--map-header-h);
-  max-width: max(300px, calc(100% - 440px));
+  max-width: max(calc(300 * var(--ui-px)), calc(100% - calc(440 * var(--ui-px))));
   margin-top: 1px;
-  padding: 0 4px;
+  padding: 0 calc(4 * var(--ui-px));
   border: 1px solid var(--game-edge);
-  border-radius: 6px;
+  border-radius: calc(6 * var(--ui-px));
   background: var(--game-bar-bg);
   color: var(--game-fg);
   font-family: var(--game-font);
@@ -31,21 +31,21 @@
 /* A narrow screen held upright: the map tools' row spans it, so the header sits under them. */
 @container dm-map (max-width: 699px) and (max-aspect-ratio: 1960 / 826) {
   .game .dm[data-mode="map"] > .dm-header {
-    max-width: calc(100% - 8px);
+    max-width: calc(100% - calc(8 * var(--ui-px)));
     margin-top: var(--game-tools-row);
   }
 }
 /* A phone held sideways: the map tools stand in a block at the left, so the header centres over the map beside it. */
 @container dm-map (min-aspect-ratio: 1960 / 826) {
   .game .dm[data-mode="map"] > .dm-header {
-    max-width: calc(100% - var(--game-tools-block) - 8px);
+    max-width: calc(100% - var(--game-tools-block) - calc(8 * var(--ui-px)));
     margin-left: var(--game-tools-block);
   }
 }
 .dm-step {
   flex: none;
-  width: 44px;
-  height: 44px;
+  width: calc(44 * var(--ui-px));
+  height: calc(44 * var(--ui-px));
   margin: 0;
   padding: 0;
   border: 0;
