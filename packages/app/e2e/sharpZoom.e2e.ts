@@ -1,0 +1,83 @@
+// Zoomed in, the map picture stays sharp on every screen (#878). The owner, 3 Dec 2026: "Zooming creates a resolution
+// nightmare ... Zooming will be an important feature on the mobile version of the app". At the deepest zoom, over
+// Europe and over East Asia, at 844x390 with a screen of device scale 2 and 3, 1280x800 and 1920x1080: the sharper
+// picture's tiles load for what is on the screen and show each pixel no larger than deepZoom.ts allows; on the whole
+// map none loads. With SHARP_SHOTS set to a folder it saves the screenshots (the PR shows them).
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { loadedSharpness, MAX_MAGNIFICATION, MIN_GAIN, sharpness, wheelToDeepest } from "./deepZoom.ts";
+import { startSixRegionGame } from "./start.ts";
+import { CROP } from "../src/game/map/world/projection.ts";
+
+const SHOTS = process.env["SHARP_SHOTS"];
+
+/** A place's screen point at the whole map: its longitude and latitude through the crop and the wrapper's box. */
+async function screenPoint(page: Page, lon: number, lat: number): Promise<{ x: number; y: number }> {
+  const box = (await page.getByTestId("map-area").locator(".dm-world").boundingBox())!;
+  const scale = box.width / ((CROP.east - CROP.west) * CROP.unitsPerDegree);
+  return {
+    x: box.x + (lon - CROP.west) * CROP.unitsPerDegree * scale,
+    y: box.y + (CROP.north - lat) * CROP.unitsPerDegree * scale,
+  };
+}
+
+const SCREENS = [
+  { name: "844x390 at device scale 2", width: 844, height: 390, scale: 2 },
+  { name: "844x390 at device scale 3", width: 844, height: 390, scale: 3 },
+  { name: "1280x800", width: 1280, height: 800, scale: 1 },
+  { name: "1920x1080", width: 1920, height: 1080, scale: 1 },
+];
+const PLACES = [
+  { name: "Europe", lon: 10, lat: 50 },
+  { name: "East Asia", lon: 120, lat: 35 },
+];
+
+for (const screen of SCREENS) {
+  test.describe(screen.name, () => {
+    test.use({ deviceScaleFactor: screen.scale, viewport: { width: screen.width, height: screen.height } });
+
+    for (const place of PLACES) {
+      test(`zoomed all the way in over ${place.name}, the picture is shown at most ${MAX_MAGNIFICATION} times its own pixels`, async ({
+        page,
+      }, testInfo) => {
+        const area = await startSixRegionGame(page);
+        await expect(area.locator(".dm-world")).toHaveAttribute("style", /transform/);
+        // The whole map holds the first picture alone: no tile has asked for its file.
+        await expect(area.locator("img.dm-sharp:not([src])")).toHaveCount(8);
+        await wheelToDeepest(page, area, await screenPoint(page, place.lon, place.lat));
+        const s = await loadedSharpness(area);
+        testInfo.annotations.push({ type: "sharpness", description: JSON.stringify(s) });
+        expect(s.worst).toBeLessThanOrEqual(MAX_MAGNIFICATION);
+        // Sharper than the first picture would have been, which loses at the deepest zoom on every screen but a small one,
+        // by all the tiles' pixels.
+        expect(s.worst).toBeLessThan(s.first);
+        expect(s.first / s.worst).toBeGreaterThanOrEqual(MIN_GAIN);
+        // A tile off the screen has not been fetched.
+        expect(s.onScreen).toBeLessThan(8);
+        const png = await page.screenshot(
+          SHOTS
+            ? {
+                path: `${SHOTS}/${screen.name}-${place.name}.png`.replaceAll(" ", "-"),
+              }
+            : {},
+        );
+        await testInfo.attach(`${place.name} at ${screen.name}`, { body: png, contentType: "image/png" });
+      });
+    }
+  });
+}
+
+test.describe("on a screen of device scale 3", () => {
+  test.use({ deviceScaleFactor: 3 });
+  test("zoomed back out, what loaded stays and nothing more is asked for", async ({ page }) => {
+    const area = await startSixRegionGame(page);
+    await expect(area.locator(".dm-world")).toHaveAttribute("style", /transform/);
+    await wheelToDeepest(page, area, await screenPoint(page, 10, 50));
+    const deep = await loadedSharpness(area);
+    const held = await area.locator("img.dm-sharp[src]").count();
+    expect(held).toBeGreaterThanOrEqual(deep.onScreen);
+    await page.getByTestId("map-area").getByRole("button", { name: "Whole map", exact: true }).click();
+    await expect.poll(async () => (await sharpness(area)).onScreen).toBeGreaterThan(0);
+    expect(await area.locator("img.dm-sharp[src]").count()).toBe(held);
+  });
+});

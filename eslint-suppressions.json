@@ -63,14 +63,6 @@
       "count": 1
     }
   },
-  "packages/app/src/game/map/world/worldArt.test.ts": {
-    "sonarjs/regex-complexity": {
-      "count": 2
-    },
-    "sonarjs/super-linear-regex": {
-      "count": 1
-    }
-  },
   "packages/app/src/game/openOne.test.ts": {
     "sonarjs/void-use": {
       "count": 4

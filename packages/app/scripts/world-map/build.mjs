@@ -4,10 +4,11 @@
 //   src/game/map/world/worldArt.json   - each game country's shape and the land borders, in the map's units
 // The picture is cut, scaled and saved as WebP by the Chromium that Playwright already brings, so the build needs no
 // image library. Run it again only when a source or crop.json changes; both outputs are committed.
-import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
+import { buildTiles } from "./sharpTiles.mjs";
 import { bordersPath, countriesOf, crimeaOf, gameShapes, projectorOf } from "./geometry.mjs";
 
 const app = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -83,5 +84,9 @@ const dir = sourcesFolder();
 console.log(`Building the world map from ${dir}`);
 buildArt(dir, crop);
 await buildPicture(dir, crop);
+const sharp = await buildTiles(dir, crop, world);
+console.log(`Sharp tiles from ${sharp.source}: ${sharp.sizes[0]} px each`);
 for (const name of ["blueMarble.webp", "worldArt.json"])
   console.log(`${name}: ${Math.round(statSync(join(world, name)).size / 1024)} KB`);
+for (const name of readdirSync(join(world, "sharp")))
+  console.log(`sharp/${name}: ${Math.round(statSync(join(world, "sharp", name)).size / 1024)} KB`);

@@ -4,22 +4,33 @@
 // art, such as autoLayout's test maps.
 import type { GameMap, RegionId } from "@terminal-dusk/engine";
 import { leaderLines } from "./layout.ts";
+import { SharpTiles } from "./SharpTiles.tsx";
 import type { MapLayout, WorldArt } from "./layout.ts";
 
 /** How many region tints mapTheme.css has; regions take them in the map's order, as the region areas do. */
 export const TONES = 6;
 
-/** The picture, at the drawing's size: hidden from readers, and never dragged as an image. */
-export function WorldPicture({ art, layout }: Readonly<{ art: WorldArt; layout: MapLayout }>) {
+/**
+ * The picture, at the drawing's size: hidden from readers, and never dragged as an image. `sharp`: the zoomable map's,
+ * which adds the sharper tiles (#878); the home screen's backdrop has no zoom and sizes the picture by CSS, so none.
+ */
+export function WorldPicture({
+  art,
+  layout,
+  sharp = false,
+}: Readonly<{ art: WorldArt; layout: MapLayout; sharp?: boolean }>) {
   return (
-    <img
-      className="dm-picture"
-      src={art.picture}
-      alt=""
-      draggable={false}
-      width={layout.size.w}
-      height={layout.size.h}
-    />
+    <>
+      <img
+        className="dm-picture"
+        src={art.picture}
+        alt=""
+        draggable={false}
+        width={layout.size.w}
+        height={layout.size.h}
+      />
+      {sharp && art.tiles !== undefined && <SharpTiles tiles={art.tiles} size={layout.size} />}
+    </>
   );
 }
 
