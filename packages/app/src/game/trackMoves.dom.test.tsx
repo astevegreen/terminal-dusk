@@ -215,6 +215,35 @@ describe("the Escalation crisis banner", () => {
     expect(beatLine()).toBeNull();
   });
 
+  it("does not fight a revealed hand's panel (#886): a tap, Skip and Escape each pass one held beat and stop at the next", async () => {
+    const shown: GameEvent = {
+      kind: "handRevealed",
+      visibility: "lio",
+      side: "sae",
+      cards: ["t7"],
+      publicForm: { kind: "handRevealedHidden", visibility: "public", side: "sae", cards: 1 },
+    };
+    const panel = (): HTMLElement | null => page.querySelector('[data-testid="reveal-panel"]');
+    // A tap on the banner goes on to the hand's panel, which holds in its turn.
+    await plays(at(0, 6), [crisis, shown], at(0, 6));
+    expect(banner()).not.toBeNull();
+    expect(panel()).toBeNull();
+    await tap(banner());
+    await wait(10);
+    expect(banner()).toBeNull();
+    expect(panel()).not.toBeNull();
+    // Escape on the banner jumps to the end of the move, which stops at the hand shown to the player (once).
+    await render(screenAt(null, quiet()));
+    await plays(at(0, 6), [crisis, shown], at(0, 6));
+    await press("Escape");
+    expect(banner()).toBeNull();
+    expect(panel()).not.toBeNull();
+    // Escape in the panel closes it, and nothing is left to hold.
+    await press("Escape");
+    expect(panel()).toBeNull();
+    expect(beatLine()).toBeNull();
+  });
+
   it("does not show at Instant", async () => {
     const settings = speedAt("instant");
     const start = at(0, 6);

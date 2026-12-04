@@ -65,7 +65,12 @@ const draw = (edition: TutorialEdition) =>
 const finish = (started: TutorialSession) => act(() => playUntil(started, (s) => pub(s).status.kind === "over"));
 /** The result shows after the last era's scoring walk (#785): Escape skips the walk, then closes its total. */
 async function walkScoring(): Promise<void> {
-  for (let i = 0; i < 12 && screen.querySelector('[data-testid="scoring-card"], [data-testid="scoring-total"]'); i++)
+  for (
+    let i = 0;
+    i < 12 &&
+    screen.querySelector('[data-testid="scoring-card"], [data-testid="scoring-total"], [data-testid="reveal-panel"]');
+    i++
+  )
     await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
 }
 const newGame = () =>

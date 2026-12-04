@@ -4,6 +4,8 @@
 // drawn on its own, in three countries of three regions; the last frame carries LIO's next decision.
 import type { Decision, GameEvent, InfluenceEntry } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
+import type { VsAiSnapshot } from "../../src/vsAi/session.ts";
+import { firstDeckCardName, firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import { speedSettings } from "../../src/game/movePlayer/moveSpeed.ts";
 import { MoveSpeedContext } from "../../src/game/movePlayer/SpeedControl.tsx";
 import { webStore } from "../../src/platform/storage.ts";
@@ -19,7 +21,18 @@ export type MovesPage = {
   after: Record<string, number>;
   /** Brings SAE's move. */
   aiMove: () => void;
+  /** SAE's cards a card shows LIO (#886), in hand order, with the names the screen shows. */
+  revealed: { id: string; name: string }[];
+  /** A card shows LIO SAE's hand: one frame with the event, and LIO's next decision. */
+  showHand: () => void;
+  /** A card shows SAE LIO's hand: one frame with the notice, then SAE's placement. */
+  handSeen: () => void;
 };
+
+const revealed = firstDeckRuleset.cards
+  .filter((card) => card.affiliation === "sae")
+  .slice(0, 3)
+  .map((card) => ({ id: card.id, name: firstDeckCardName(card.id) }));
 
 const speed = speedSettings(webStore(localStorage));
 const view = mountVsAiPage((game) => <MoveSpeedContext.Provider value={speed}>{game}</MoveSpeedContext.Provider>);
@@ -47,9 +60,50 @@ for (const { country } of placements) {
   after[country] = (startInfluence.find((entry) => entry.country === country)?.sae ?? 0) + 1;
 }
 
+/** The next frame, with `events`, as the page draws it. */
+function bring(events: GameEvent[], withNext: boolean, extra: Partial<VsAiSnapshot> = {}): void {
+  const from: Frame = view.snapshot().frame ?? view.start;
+  const pub = from.view.public;
+  const frame: Frame = {
+    ...from,
+    seq: from.seq + 1,
+    events,
+    decision: withNext ? next : null,
+    view: { ...from.view, public: { ...pub, pending: withNext ? [next] : [] } },
+  };
+  view.set({ ...view.snapshot(), frame, ...extra }, true);
+}
+
 const page: MovesPage = {
   placements,
   after,
+  revealed,
+  showHand: () => {
+    const cards = revealed.map((card) => card.id);
+    const event: GameEvent = {
+      kind: "handRevealed",
+      visibility: "lio",
+      side: "sae",
+      cards,
+      publicForm: { kind: "handRevealedHidden", visibility: "public", side: "sae", cards: cards.length },
+    };
+    const from = view.snapshot().frame ?? view.start;
+    const seen = [
+      { seq: from.seq + 1, side: "sae" as const, cards, era: "era-1" as const, turn: from.view.public.turn },
+    ];
+    bring([event], true, { seenHands: [...view.snapshot().seenHands, ...seen] });
+  },
+  handSeen: () => {
+    const hidden: GameEvent = { kind: "handRevealedHidden", visibility: "public", side: "lio", cards: 3 };
+    const placed: GameEvent = {
+      kind: "influencePlaced",
+      visibility: "public",
+      side: "sae",
+      country: placements[0]!.country,
+      cost: 1,
+    };
+    bring([hidden, placed], true);
+  },
   aiMove: () => {
     let frame: Frame = view.snapshot().frame ?? view.start;
     placements.forEach(({ country }, i) => {

@@ -285,14 +285,27 @@ export async function answerOnce(page: Page): Promise<void> {
   throw new Error("every choice was refused");
 }
 
-/** An era's scoring card or total panel (#777), which holds the newer frames of a game until it is closed. */
+/**
+ * What holds the newer frames of a game until it is closed: an era's scoring card or total panel (#777) and the panel
+ * of a hand shown to the player (#886).
+ */
 export const scoringWalk = (page: Page): Locator =>
-  page.getByTestId("scoring-card").or(page.getByTestId("scoring-total"));
+  page.getByTestId("scoring-card").or(page.getByTestId("scoring-total")).or(page.getByTestId("reveal-panel"));
 
-/** Closes an era's scoring walk when one shows: Escape skips to its total and then closes it. */
+/** Closes the panel of a hand shown to the player (#886) with its Close button, when it shows. */
+export async function closeReveal(page: Page): Promise<void> {
+  const close = page.getByTestId("reveal-close");
+  if (await close.isVisible()) await close.click();
+}
+
+/**
+ * Closes what holds the move when something does: a shown hand's panel with its Close button, an era's scoring walk
+ * with Escape (it skips to its total and then closes it).
+ */
 export async function endScoringWalk(page: Page): Promise<void> {
   if (!(await scoringWalk(page).isVisible())) return;
-  await page.keyboard.press("Escape");
+  if (await page.getByTestId("reveal-close").isVisible()) await closeReveal(page);
+  else await page.keyboard.press("Escape");
   await endScoringWalk(page);
 }
 
