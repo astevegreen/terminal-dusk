@@ -32,7 +32,9 @@
   font-size: var(--map-region-name-size);
   font-weight: 700;
   letter-spacing: var(--map-region-name-spacing);
-  line-height: 1;
+  /* Tall enough for the ink of every font in --map-name-font: at 1, Windows's Segoe UI pokes 2 px out of the line's
+     box (replayEras, 844x390), as the larger letters did on a large screen. */
+  line-height: 1.25;
   text-align: center;
   text-shadow: var(--map-region-name-shadow);
   text-transform: uppercase;
@@ -134,9 +136,6 @@
 }
 /* A large screen's bigger letters need a taller line, or their ink pokes out of the line's box (bigScreenStates). */
 @media (min-width: 1200px) {
-  .dm-label-name {
-    line-height: 1.25;
-  }
   .dm-chip-side {
     line-height: 1.3;
   }
