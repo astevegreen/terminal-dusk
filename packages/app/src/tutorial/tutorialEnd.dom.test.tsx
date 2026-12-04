@@ -107,7 +107,12 @@ async function finishedGame(edition: TutorialEdition): Promise<TutorialSession> 
 
 /** An era's scoring walks before its frame shows (#777): Escape skips each walk and closes its total. */
 async function walkScoring(): Promise<void> {
-  for (let i = 0; i < 12 && screen.querySelector('[data-testid="scoring-card"], [data-testid="scoring-total"]'); i++)
+  for (
+    let i = 0;
+    i < 12 &&
+    screen.querySelector('[data-testid="scoring-card"], [data-testid="scoring-total"], [data-testid="reveal-panel"]');
+    i++
+  )
     await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
 }
 
