@@ -26,6 +26,43 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 
 ## App, host and server
 
+- Neighbour lines stay bright for every country the latest move touched (`packages/app/src/game/map/DrawnMap.tsx:160`
+  lights `touched`), not only for one pointed at, tapped or offered in a decision as #880 asks. [4 Dec 2026, agy's
+  note on #899]
+- The home box centres itself by `calc(46 * var(--ui-px))` and `calc(24 * var(--ui-px))`
+  (`packages/app/src/game/map/homeBoxes.css:18`), while `placeOf` (`Marker.tsx:71`) subtracts the unscaled layout
+  pixels (`MARKER.w / 2`, `MARKER.h / 2`): where `--ui-px` is not 1px (a big screen) the box may sit off its link's
+  end. [4 Dec 2026, agy's note on #899]
+- `packages/app/src/game/map/linkLight.ts:16-24` clears a country's lit neighbour lines only on `pointerout`: a
+  `pointercancel`, or pointer capture during a drag, can leave them lit until hovered and left again. [4 Dec 2026,
+  agy's note on #899]
+- A sharp-map tile that fails while `navigator.onLine` is still true is never tried again: `tilesToHold` keeps it held
+  and `show()` sets a tile's `src` only once (`packages/app/src/game/map/SharpTiles.tsx`), and the `online` listener
+  runs only after the browser went offline. The tile stays soft until a reload. [4 Dec 2026, agy's note on #900]
+- The points countdown's `spendAfter` (`packages/app/src/game/movePlayer/countryBeat.ts:149`) does not check the
+  event's side, and `moveQueue.ts` does not clear the spend when a move ends or the side changes, as it does the trail.
+  No card does it today; a future card step that places influence without a `pointsSpent` first would resume the
+  previous move's countdown. [4 Dec 2026, agy's note on #903]
+- After the Escalation crisis banner's button is tapped (`packages/app/src/game/movePlayer/crisisBanner.tsx:17` gives
+  it the focus), the button goes and the keyboard's place falls to the page; a closed scoring walk hands the focus on
+  (`movePlayer/MovePlayer.tsx:168`), the banner does not. [4 Dec 2026, builder's note on #904]
+- A forced discard credits the wrong side in the move player: `cardsDiscarded` names the hand's owner
+  (`packages/engine/src/discard.ts:31`), which on a random or player-chosen discard is the victim, but `actedBy`
+  (`packages/app/src/game/movePlayer/moveActor.ts`, not in `NOT_THE_ACTOR` at :11) reads it as the actor. A move that
+  ends on one hides its summary from the victim and starts a log group under the victim's side; the event alone cannot
+  tell an owner's own discard from a forced one. (The online log's `isMoveOf` has the same blind spot, below.)
+  [4 Dec 2026, agy's note on #906]
+- `packages/app/src/game/movePlayer/moveNotes.ts:28`: `useLogOutline`'s comment says "`reset` lists what ends it", but
+  there is no `reset`; it counts the outline only while `shown` and `beat` match. [4 Dec 2026, #906]
+- On an intervention the Contingency draw card (`packages/app/src/game/contingencyDraw.tsx`, #907) and the country's
+  "Draw N" chip (`countryFx`, #903) show the same draw one after the other; one presentation could serve both.
+  [4 Dec 2026, builder's note on #907]
+- In a game without a map (`.game.game-no-map`, `packages/app/src/game/gameScreen.css:249-266`) the Contingency draw
+  card spans `grid-row: map-start / map-end` (`contingencyDraw.css:7`), which there is the one-line `map` row, not the
+  open area above the strip. [4 Dec 2026, agy's note on #907]
+- The hand strip at 1280x800 has about 6 px to spare in a wide fallback font since the Contingency stacks (#907; the
+  names check at `packages/app/e2e/largeScreen.e2e.ts:148`): the next strip item needs its width from somewhere, or
+  the strip a second row. [4 Dec 2026, CI on Linux on #907]
 - Name the played card in the rival's move summary and as the head of each log group, once #890 adds the engine's
   played-card event: one more case in `moveSummary` (`packages/app/src/game/movePlayer/moveSummary.ts`), and that
   event starting a new group in `groupHeads` (`packages/app/src/game/gameLog.tsx`; until then a group is a run of
@@ -121,6 +158,33 @@ onTap, true)`), before `mapControl.ts` can swallow the click that ends a map dra
 
 ## Tests and tooling
 
+- `packages/app/src/game/popoverDismiss.ts`: no test closes the Contingency deck list (`"decks"`) by a tap outside it,
+  by opening something else (`onOtherOpen`), or switches stacks while it is open; only Escape, Close and its own
+  button are tested (`movePlayer/contingencyDecks.dom.test.tsx`, `e2e/contingencyDecks.e2e.ts`). [4 Dec 2026, agy's
+  note on #907]
+- `packages/app/e2e/contrastList.ts:109-110`: the two home-box `mark()` calls pass no backing stacks, so they check
+  nothing (the home box frame's contrast is checked in `overTheMap.ts:93-94`). Give them their stacks or remove
+  them. [4 Dec 2026, agy's note on #899]
+- `packages/app/src/tutorial/coachTarget.ts:20`: the coach's `.dm-region` selector has no test on a map with a
+  picture (`layout.art`); reverting it fails nothing. [4 Dec 2026, agy's note on #899]
+- `packages/app/e2e/sharpZoom.e2e.ts:55-56` counts tiles whose boxes cross the view (`sharpness` in `deepZoom.ts`), not
+  `img.dm-sharp[src]`, and `:80-82` reads `[src]` as soon as "Whole map" leaves a tile on screen, without waiting for
+  the observers: a regression that fetched all 8 tiles would pass in a real browser (`SharpTiles.dom.test.tsx` covers
+  it with stubbed observers). [4 Dec 2026, agy's note on #900]
+- `packages/app/e2e/techTrack.e2e.ts:60-76`: the longest-wording test checks width and page scroll, not that the
+  track's bottom stays inside the 52 px large-screen strip (as `:39-43` does). [4 Dec 2026, agy's note on #902]
+- `packages/app/src/game/map/Marker.tsx:134`: no DOM or browser test checks `data-sweep` / `data-from` on a rendered
+  marker, nor a `realigned` beat through `MovePlayer` to `Marker`. [4 Dec 2026, agy's note on #903]
+- `packages/app/src/game/map/countryFx.css:90-109`: no test renders a badge-form marker (`data-form="badge"`)
+  mid-beat. [4 Dec 2026, agy's note on #903]
+- `packages/app/src/game/movePlayer/countryBeatGame.test.ts:53`: the whole-game fold test checks only that some
+  influence was placed, not that an intervention or a realignment happened. [4 Dec 2026, agy's note on #903]
+- `packages/app/e2e/bigScreenStates.e2e.ts:30-48`: `COMPARED` checks only the height of the lifted card, the decision
+  card, the scoring card and the scoring total; an unscaled width that wraps text taller can pass the height range
+  (`uiScale.test.ts` guards their stylesheets' px values). [4 Dec 2026, agy's note on #893]
+- CI: an e2e shard is cancelled when its "Install Chromium" step is slow and the job reaches its 15-minute limit; a
+  rerun passes. Cache the browser, or give the step its own limit (`.github/workflows/`, by day only). [4 Dec 2026,
+  CI on #901]
 - The local Supabase stack no longer starts on Windows from a folder as long as `C:/Antigravity/td-673`
   (`ENAMETOOLONG`, CLI 3.2.0 and 3.5.0 alike). The likely cause: the CLI mounts each file the functions import one by
   one, about 284 files and 36,300 characters there by estimate, past Windows' 32,767; from `C:/t` (about 26,700) it
