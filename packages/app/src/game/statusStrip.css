@@ -151,10 +151,14 @@
   }
   .game .strip-middle,
   .game .game-tracks {
-    gap: calc(8 * var(--ui-px));
+    gap: calc(2 * var(--ui-px));
   }
+  /* The tech race track (#882) takes a tap's width here too, so the score bar and Escalation's segments are slimmer. */
   .game .track-bar {
-    width: calc(40 * var(--ui-px));
+    width: calc(24 * var(--ui-px));
+  }
+  .game .esc-segment {
+    width: calc(3 * var(--ui-px));
   }
 }
 /* A large screen (L10, #490; largeScreen.ts) has room for the long words and a longer score track. */

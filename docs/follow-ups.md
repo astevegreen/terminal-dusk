@@ -26,6 +26,10 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 
 ## App, host and server
 
+- Tech race step powers: the engine exports a pure helper giving each track step's power (networks = 1, ai = 2,
+  extraPlay = escalateAt, quantum = last), and `packages/app/src/game/techRace.ts` looks up `STEP_POWER` by that
+  power, not by the step's name, as a type-checked complete table, so a renamed step still shows the power the
+  engine applies (from #902/#882). [3 Dec 2026, #882]
 - The card in play's folded tab (#775, `packages/app/src/game/playedCard.css`) lies over the map's bottom left
   corner, which only today's six-region layout leaves empty at Whole map; a new map (#479) must keep that corner clear
   (`e2e/cardFace.e2e.ts` `expectClearOf` fails if a country lands there). Zoomed views already keep clear of it

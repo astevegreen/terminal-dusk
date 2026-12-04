@@ -6,7 +6,7 @@
 // move player plays its beat (Decision 6): it slides to the event's new place, or shakes and shows the draw when the
 // attempt failed. With reduced motion, or at Instant, no beat moves anything and the new place shows at once.
 import { memo, useContext, useEffect, useId, useRef, useState } from "react";
-import type { RefObject } from "react";
+import type { CSSProperties, RefObject } from "react";
 import type { PublicState, TechRaceAttempted } from "@terminal-dusk/engine";
 import { SIDE_NAME } from "../displayText.ts";
 import { MoveBeat } from "./movePlayer/movePlaying.ts";
@@ -88,6 +88,8 @@ function TechTrackInner({ pub }: Readonly<{ pub: PublicState }>) {
   const cells = 2 * view.steps.length + 1;
   const at = view.marker + view.steps.length;
   const failed = attempt !== undefined && attempt.to === attempt.from;
+  // Only the attempt's own beat slides the marker, from the event's old place; a jump of the replay has no such beat.
+  const slid = attempt !== undefined && !failed;
   const side = favoured(view.marker);
   const drew = attempt === undefined ? null : drawText(attempt);
   return (
@@ -110,7 +112,14 @@ function TechTrackInner({ pub }: Readonly<{ pub: PublicState }>) {
             className="tech-marker"
             data-side={side ?? "even"}
             data-failed={failed ? shake.beat : undefined}
-            style={{ left: `${(at / cells) * 100}%`, width: `${100 / cells}%` }}
+            data-slide={slid ? shake.beat : undefined}
+            style={
+              {
+                left: `${(at / cells) * 100}%`,
+                width: `${100 / cells}%`,
+                "--from": `${(((attempt?.from ?? 0) + view.steps.length) / cells) * 100}%`,
+              } as CSSProperties
+            }
           />
         </span>
         <span className="tech-label" aria-hidden="true">
@@ -125,13 +134,20 @@ function TechTrackInner({ pub }: Readonly<{ pub: PublicState }>) {
         </span>
       </button>
       {open && (
-        <div id={panelId} role="dialog" aria-label="Tech race" className="tech-panel">
+        <dialog open id={panelId} aria-label="Tech race" className="tech-panel">
           <p className="tech-panel-lead">{`${techLong(view)}. A draw of ${view.success} or more moves the marker one step.`}</p>
           <TechSteps view={view} />
-          <button type="button" className="tech-close" onClick={() => (setOpen(false), button.current?.focus())}>
+          <button
+            type="button"
+            className="tech-close"
+            onClick={() => {
+              setOpen(false);
+              button.current?.focus();
+            }}
+          >
             Close
           </button>
-        </div>
+        </dialog>
       )}
       {drew !== null && <span className="sr-only">{`${SIDE_NAME[attempt!.side]} ${drew}`}</span>}
     </div>

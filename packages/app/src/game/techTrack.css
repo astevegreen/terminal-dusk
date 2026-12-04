@@ -72,17 +72,30 @@
 .game .tech-draw {
   font-weight: bold;
 }
-/* The marker slides to its new place when an attempt succeeds, and a failed one shakes it; with reduced motion nothing
+/* The marker slides from the attempt event's old place to its new one when an attempt succeeds, and a failed one shakes it; with reduced motion nothing
    moves (the place shows at once). */
 @media (prefers-reduced-motion: no-preference) {
-  .game .tech-marker {
-    transition: left 0.6s ease-in-out;
+  .game .tech-marker[data-slide="0"] {
+    animation: tech-slide-0 0.6s ease-in-out;
+  }
+  .game .tech-marker[data-slide="1"] {
+    animation: tech-slide-1 0.6s ease-in-out;
   }
   .game .tech-marker[data-failed="0"] {
     animation: tech-shake-0 0.5s ease-in-out;
   }
   .game .tech-marker[data-failed="1"] {
     animation: tech-shake-1 0.5s ease-in-out;
+  }
+}
+@keyframes tech-slide-0 {
+  from {
+    left: var(--from);
+  }
+}
+@keyframes tech-slide-1 {
+  from {
+    left: var(--from);
   }
 }
 @keyframes tech-shake-0 {
@@ -112,7 +125,10 @@
 .game .tech-panel {
   position: fixed;
   top: var(--game-top-h);
+  right: auto;
   left: 50%;
+  margin: 0;
+  max-width: none;
   z-index: 4;
   box-sizing: border-box;
   display: flex;
@@ -161,6 +177,10 @@
   }
   .game .tech-button {
     padding: 0 calc(2 * var(--ui-px));
+  }
+  /* No room for words beside the other tracks: the bar and its marker show, and the button's name says the rest. */
+  .game .tech-label {
+    display: none;
   }
 }
 @media (min-width: 1200px) {

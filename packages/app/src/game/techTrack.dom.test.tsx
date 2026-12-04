@@ -150,8 +150,19 @@ describe("the marker while an attempt's event plays", () => {
     expect(marker()?.dataset["side"]).toBe("sae");
     expect(Number.parseFloat(marker()!.style.left)).toBeCloseTo((5 / 9) * 100, 3);
     expect(marker()?.dataset["failed"]).toBeUndefined();
+    // The slide starts from the event's old place (parity, the fifth of nine) and only while this beat plays.
+    expect(marker()?.dataset["slide"]).toBeDefined();
+    expect(marker()?.style.getPropertyValue("--from")).toBe(`${(4 / 9) * 100}%`);
     await wait(2000);
+    expect(marker()?.dataset["slide"]).toBeUndefined();
     expect(Number.parseFloat(marker()!.style.left)).toBeCloseTo((5 / 9) * 100, 3);
+  });
+
+  it("starts no slide when a frame simply shows a new place, as a replay's jump does", async () => {
+    await render(screenAt(null, raceAt(0)));
+    await render(screenAt(null, raceAt(3)));
+    expect(marker()?.dataset["slide"]).toBeUndefined();
+    expect(marker()?.dataset["failed"]).toBeUndefined();
   });
 
   it("keeps the marker at its new place through the beats that follow the attempt in the same move", async () => {
