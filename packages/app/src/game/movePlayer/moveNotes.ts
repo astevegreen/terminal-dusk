@@ -27,22 +27,30 @@ export function useMoveSummary(state: MoveState, replay: (() => void) | null): M
  * ends with Escape (unless something else took the key), when a beat starts, or when the shown frame changes (the player
  * answered). Closing the log does not end it: a phone's log covers the map. `reset` lists what ends it.
  */
-export function useLogOutline(reset: readonly unknown[]): {
+export function useLogOutline(
+  shown: unknown,
+  beat: unknown,
+): {
   value: LogOutlineValue;
   countries: readonly CountryId[] | null;
 } {
-  const [outlined, setOutlined] = useState<{ line: number; countries: readonly CountryId[] } | null>(null);
+  // The outline remembers the frame and beat it was set in and counts only while they are still current: nothing is
+  // set from an effect, so a frame that changes at once, many times over, never queues an update of its own.
+  type Set = { line: number; countries: readonly CountryId[]; shown: unknown; beat: unknown };
+  const [was, setWas] = useState<Set | null>(null);
+  const outlined = was !== null && was.shown === shown && was.beat === beat ? was : null;
   const toggle = useCallback(
     (line: number, countries: readonly CountryId[]) =>
-      setOutlined((was) => (was?.line === line ? null : { line, countries })),
-    [],
+      setWas((prev) =>
+        prev?.line === line && prev.shown === shown && prev.beat === beat ? null : { line, countries, shown, beat },
+      ),
+    [shown, beat],
   );
-  useEffect(() => setOutlined(null), reset);
   const open = outlined !== null;
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent): void => {
-      if (event.key === "Escape" && !event.defaultPrevented) setOutlined(null);
+      if (event.key === "Escape" && !event.defaultPrevented) setWas(null);
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);

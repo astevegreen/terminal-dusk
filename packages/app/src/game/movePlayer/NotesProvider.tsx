@@ -19,7 +19,7 @@ type Props = {
 function NotesProviderInner({ state, options, setState, beat, children }: Readonly<Props>) {
   const replay = useCallback(() => setState((s) => replayMove(s, options)), [setState, options]);
   const summary = useMoveSummary(state, options.instant ? null : replay);
-  const outline = useLogOutline([state.shown, beat]);
+  const outline = useLogOutline(state.shown, beat);
   return (
     <MoveSummary.Provider value={summary}>
       <LogOutline.Provider value={outline.value}>
