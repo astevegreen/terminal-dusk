@@ -14,6 +14,8 @@ export type MoveBeatValue = {
   events: readonly GameEvent[];
   region: RegionId | null;
   skip: () => void;
+  /** Goes on to the next beat: for a beat that waits for a tap instead of the clock (the Escalation crisis banner). */
+  next: () => void;
 };
 
 export const MoveBeat = createContext<MoveBeatValue | null>(null);

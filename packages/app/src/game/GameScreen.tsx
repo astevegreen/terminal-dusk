@@ -38,6 +38,7 @@ import type { EndPanelProps } from "./endPanels.tsx";
 import { HandStrip } from "./handStrip.tsx";
 import { LogButton } from "./logButton.tsx";
 import { GameMenu } from "./menu.tsx";
+import { CrisisBanner } from "./movePlayer/crisisBanner.tsx";
 import { MovePlayer } from "./movePlayer/MovePlayer.tsx";
 import { GamePanels } from "./panels.tsx";
 import { MapChoices, PlayedCard, PlayedCardState } from "./playedCard.tsx";
@@ -244,6 +245,7 @@ function GameScreenView({
             deadlines={deadlines}
             walking={walking}
           />
+          <CrisisBanner />
           <ThinBanner
             log={log}
             question={waitingPrompt(data, onAnswer, "thin")}

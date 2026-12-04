@@ -57,6 +57,15 @@ export function scoringBatch(events: readonly GameEvent[]): ScoringBatch | null 
   return { regions, track: first === undefined || end === undefined ? null : { from: first.from, to: end.to } };
 }
 
+/**
+ * Where the track stands once region number `at` has scored: after the last move among the regions up to it, or where
+ * the whole scoring began when none of them moved it (`final` when the scoring never moved it at all).
+ */
+export function placeAt(batch: ScoringBatch, at: number, final: number): number {
+  const moves = batch.regions.slice(0, at + 1).flatMap((r) => (r.move === null ? [] : [r.move]));
+  return moves.at(-1)?.to ?? batch.track?.from ?? final;
+}
+
 /** One side's standing in a region: its level, and how many countries and battlegrounds it controls there. */
 export type SideFacts = { level: RegionLevel; countries: number; battlegrounds: number };
 

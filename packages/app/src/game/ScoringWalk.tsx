@@ -26,7 +26,9 @@ import { WalkReport } from "./movePlayer/movePlaying.ts";
 import { useShownTheme } from "./pageTheme.ts";
 import { ScoringCard, ScoringTotal } from "./scoringCard.tsx";
 import { ScoringFocus } from "./scoringFocus.ts";
-import { scoringBatch } from "./scoringWalk.ts";
+import { ScoringSwing } from "./scoringSwing.ts";
+import type { Swing } from "./scoringSwing.ts";
+import { placeAt, scoringBatch } from "./scoringWalk.ts";
 import type { ScoringBatch, ScoringEntry } from "./scoringWalk.ts";
 import { themeFor } from "./themes/eraTheme.ts";
 
@@ -153,9 +155,18 @@ function ScoringHoldInner({ frame, log, era, children }: Readonly<HoldProps>) {
   // The page around the game wears what the game shows: the same choice as GameScreenView's own root.
   const shownEra = entry === undefined ? (frame.view.public.era ?? era) : (entry.pub.era ?? entry.era);
   useShownTheme(themeFor(shownEra));
+  // The score track stands where the region on the card left it, with that region's swing beside it (#889).
+  const finalScore = entry?.pub.score ?? 0;
+  const swing = useMemo(
+    (): Swing | null =>
+      walking ? { place: placeAt(entry.batch, at, finalScore), move: entry.batch.regions[at]!.move, step: at } : null,
+    [walking, entry, at, finalScore],
+  );
   return (
     <ScoringFocus.Provider value={walking ? entry.batch.regions[at]!.region : null}>
-      <WalkContext.Provider value={walk}>{cloneElement(children, held)}</WalkContext.Provider>
+      <ScoringSwing.Provider value={swing}>
+        <WalkContext.Provider value={walk}>{cloneElement(children, held)}</WalkContext.Provider>
+      </ScoringSwing.Provider>
     </ScoringFocus.Provider>
   );
 }

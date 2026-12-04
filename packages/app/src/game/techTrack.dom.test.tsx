@@ -153,7 +153,10 @@ describe("the marker while an attempt's event plays", () => {
     // The slide starts from the event's old place (parity, the fifth of nine) and only while this beat plays.
     expect(marker()?.dataset["slide"]).toBeDefined();
     expect(marker()?.style.getPropertyValue("--from")).toBe(`${(4 / 9) * 100}%`);
+    // The number drawn shows over the label too, taking no more room than the label's own words.
+    expect(text(".tech-draw")).toBe("Drew 5");
     await wait(2000);
+    expect(page.querySelector(".tech-draw")).toBeNull();
     expect(marker()?.dataset["slide"]).toBeUndefined();
     expect(Number.parseFloat(marker()!.style.left)).toBeCloseTo((5 / 9) * 100, 3);
   });
@@ -200,12 +203,13 @@ describe("the marker while an attempt's event plays", () => {
     expect(page.querySelector('[data-testid="beat-line"]')).toBeNull();
   });
 
-  it("shows the new place at once with reduced motion", async () => {
+  it("shows the new place at once with reduced motion, the marker kept highlighted", async () => {
     reducedMotion(true);
     const settings = speedAt("normal");
     const start = raceAt(0);
     await render(screenAt(settings, start));
     await render(screenAt(settings, raceAt(1, moved(start, [attempt(0, 1, 5)]))));
+    expect(marker()?.dataset["changed"]).toBe("true");
     expect(page.querySelector('[data-testid="beat-line"]')).toBeNull();
     expect(Number.parseFloat(marker()!.style.left)).toBeCloseTo((5 / 9) * 100, 3);
   });
