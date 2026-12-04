@@ -50,6 +50,8 @@ type HandStripProps = Readonly<{
    *  items the arrow keys move along. */
   sheets?: readonly Pile[] | undefined;
   end?: ReactNode;
+  /** The Contingency decks' stacks (#888), at the strip's left end before the cards; not among the arrow keys' items. */
+  stacks?: ReactNode;
   /** Draws a card tapped in a pile's sheet or named in the log, lifted: it has no choices. */
   renderPileCard: (chip: StripChip) => ReactNode;
   /** A card's chip, for a card named in the log (#775); left out, the log's card names open nothing here. */
@@ -57,7 +59,17 @@ type HandStripProps = Readonly<{
   children: readonly ReactNode[];
 }>;
 
-function HandStripInner({ chips, piles, counts, sheets = [], end, renderPileCard, chipOf, children }: HandStripProps) {
+function HandStripInner({
+  chips,
+  piles,
+  counts,
+  sheets = [],
+  end,
+  stacks,
+  renderPileCard,
+  chipOf,
+  children,
+}: HandStripProps) {
   const [picked, setPicked] = useState<Lifted | null>(null);
   // For a beat while the other side sees the hand: the strip glows (#886).
   const glow = useContext(MoveBeat)?.seenHand === true;
@@ -162,6 +174,7 @@ function HandStripInner({ chips, piles, counts, sheets = [], end, renderPileCard
   return (
     <CloseCardContext.Provider value={close}>
       <section aria-label="Your hand" data-testid="hand" className="game-strip" data-seen={glow ? "true" : undefined}>
+        {stacks}
         <div ref={strip} role="toolbar" aria-label="Your cards" className="strip-items" onKeyDown={onKeyDown}>
           <div className="strip-cards">
             {chips.map((chip, i) => (

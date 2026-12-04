@@ -8,7 +8,7 @@
 
 /** What opens: the menu or a drawer, a lifted card, a country's details box on the map, or the card in play opening
  *  again from its tab (#775), or the card that asks, opened whole from the decision card (#776), or the tech race's panel (#882). */
-export type Opener = "panel" | "card" | "country" | "played" | "asking" | "tech";
+export type Opener = "panel" | "card" | "country" | "played" | "asking" | "tech" | "decks";
 
 const OPENED = "td:open";
 

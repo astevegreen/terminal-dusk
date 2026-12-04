@@ -1,0 +1,69 @@
+/* The card a Contingency draw turns over (#888; contingencyDraw.tsx): in the middle of the map area, over the held screen,
+   like the revealed hand's panel (revealPanel.css). One animation for the whole beat, --draw-ms long (the move player
+   sets it): it flies in from its stack (--dx, --dy are the stack's offset from the card's place), turns over, holds, then
+   lands on the stack again. The card exists only while its beat plays, so a jump or a skip starts nothing. */
+.game > .deck-draw {
+  grid-column: 1;
+  grid-row: map-start / map-end;
+  z-index: 4;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(2 * var(--ui-px));
+  justify-self: center;
+  align-self: center;
+  min-width: calc(120 * var(--ui-px));
+  max-width: 90%;
+  padding: calc(8 * var(--ui-px)) calc(14 * var(--ui-px));
+  border: 1px solid var(--game-edge);
+  border-radius: calc(8 * var(--ui-px));
+  background: var(--game-panel-bg);
+  box-shadow: var(--lifted-shadow);
+  color: var(--game-fg);
+  text-align: center;
+  pointer-events: none;
+  --draw-ms: 1750ms;
+  animation: deck-draw-fly var(--draw-ms) ease-in-out both;
+}
+.game > .deck-draw[data-deck="lio"] {
+  border-top: calc(6 * var(--ui-px)) solid var(--strip-lio);
+}
+.game > .deck-draw[data-deck="sae"] {
+  border-top: calc(6 * var(--ui-px)) solid var(--strip-sae);
+}
+.game > .deck-draw[data-deck="world"] {
+  border-top: calc(6 * var(--ui-px)) solid var(--strip-neutral);
+}
+.game .deck-draw-deck {
+  font-size: var(--type-xs);
+}
+.game .deck-draw-number {
+  font-size: var(--type-xl);
+  font-weight: bold;
+  line-height: 1;
+}
+.game .deck-draw-decided {
+  font-size: var(--type-md);
+}
+@keyframes deck-draw-fly {
+  0% {
+    opacity: 0;
+    transform: translate(var(--dx, 0), var(--dy, 0)) scale(0.3) rotateY(180deg);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1) rotateY(90deg);
+  }
+  30% {
+    transform: translate(0, 0) scale(1) rotateY(0);
+  }
+  78% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1) rotateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx, 0), var(--dy, 0)) scale(0.3) rotateY(0);
+  }
+}

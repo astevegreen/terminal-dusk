@@ -142,7 +142,23 @@ describe("the viewer switch", () => {
     );
     const piles = ["Discard pile, 0 cards", "Removed from the game, 0 cards"];
     const drawers = ["Close", "Pin", "Close"];
-    expect(buttons).toEqual(["Restart", "Menu", "Details", "LIO", "SAE", "Spectator", ...drawers, ...piles, "Log"]);
+    // The three Contingency stacks (#888), before the cards and the piles: each a name and its count, 6 cards at the start.
+    const stacks = ["lio", "sae", "world"].map(
+      (id) =>
+        `<span class="strip-deck-name">${id === "world" ? "World" : id.toUpperCase()}</span><span class="strip-deck-count" data-testid="deck-count-${id}">6</span>`,
+    );
+    expect(buttons).toEqual([
+      "Restart",
+      "Menu",
+      "Details",
+      "LIO",
+      "SAE",
+      "Spectator",
+      ...drawers,
+      ...stacks,
+      ...piles,
+      "Log",
+    ]);
   });
   it("marks the chosen viewer", () => {
     const session = fresh();

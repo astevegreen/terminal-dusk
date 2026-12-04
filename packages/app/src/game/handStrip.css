@@ -34,7 +34,8 @@
   }
   .game .game-strip .strip-chip {
     justify-content: flex-start;
-    padding: calc(4 * var(--ui-px)) calc(3 * var(--ui-px)) calc(4 * var(--ui-px)) calc(5 * var(--ui-px));
+    padding: calc(4 * var(--ui-px)) calc(1 * var(--ui-px)) calc(4 * var(--ui-px)) calc(1 * var(--ui-px));
+    border-left-width: calc(3 * var(--ui-px));
   }
 }
 /* The bottom edge holds the strip, the whole width of the screen since the sheet left it (L10, #490); the lifted
@@ -221,4 +222,21 @@
 .game.game-no-map .game-lifted {
   bottom: var(--game-strip-h);
   max-height: calc(100% - var(--game-strip-h) - calc(4 * var(--ui-px)));
+}
+/* A large screen: the three Contingency stacks take the strip's left end (#888), so the strip's other parts keep only
+   the room they need and the cards keep the width their longest card names need (largeScreen.e2e.ts). */
+@media (min-width: 1200px) {
+  .game .game-strip {
+    gap: 0;
+  }
+  .game .strip-items {
+    gap: calc(2 * var(--ui-px));
+  }
+  .game .strip-cards {
+    gap: calc(2 * var(--ui-px));
+  }
+  .game .game-strip > .game-log-button,
+  .game .game-strip > .game-mute-button {
+    padding: 0;
+  }
 }

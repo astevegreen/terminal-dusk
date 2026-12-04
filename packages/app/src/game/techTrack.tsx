@@ -5,12 +5,12 @@
 // it and the keyboard goes back to the track. The marker's movement comes from the tech race attempt's event while the
 // move player plays its beat (Decision 6): it slides to the event's new place, or shakes and shows the draw when the
 // attempt failed. With reduced motion, or at Instant, no beat moves anything and the new place shows at once.
-import { memo, useEffect, useId, useRef, useState } from "react";
-import type { CSSProperties, RefObject } from "react";
+import { memo, useId, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import type { PublicState, TechRaceAttempted } from "@terminal-dusk/engine";
 import { SIDE_NAME } from "../displayText.ts";
 import { useBeatEvent } from "./movePlayer/beatEvent.ts";
-import { announceOpen, onOtherOpen } from "./openOne.ts";
+import { useDismiss } from "./popoverDismiss.ts";
 import { favoured, techLong, techSentence, techShort, techViewOf } from "./techRace.ts";
 import { TechSteps } from "./techSteps.tsx";
 import "./techTrack.css";
@@ -20,38 +20,6 @@ const drawText = ({ draw, bonus }: TechRaceAttempted): string => {
   const extra = bonus > 0 ? " +" + bonus : "";
   return `Drew ${draw}${extra}`;
 };
-
-/** Open while `open`: closes on Escape (the keyboard goes back to `button`), on a tap outside and when anything else on
- *  the screen opens (openOne.ts). */
-function useDismiss(
-  open: boolean,
-  close: () => void,
-  button: RefObject<HTMLButtonElement | null>,
-  wrap: RefObject<HTMLDivElement | null>,
-): void {
-  useEffect(() => {
-    if (!open) return;
-    announceOpen(document, "tech");
-    const onKey = (event: KeyboardEvent): void => {
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      close();
-      button.current?.focus();
-    };
-    const onTap = (event: Event): void => {
-      if (!(event.target instanceof Node) || wrap.current?.contains(event.target)) return;
-      close();
-    };
-    const stopHearing = onOtherOpen(document, "tech", close);
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onTap);
-    return () => {
-      stopHearing();
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("pointerdown", onTap);
-    };
-  }, [open]);
-}
 
 /** Which end of the track the cell at `index` belongs to: LIO's (the first `steps` cells), parity or SAE's. */
 function endOf(index: number, steps: number): "lio" | "parity" | "sae" {
@@ -73,7 +41,13 @@ function TechTrackInner({
   const { event: attempt, beat, held } = useBeatEvent("techRaceAttempted", pub);
   const shake = { beat };
   const placed = held?.to;
-  useDismiss(open, () => setOpen(false), button, wrap);
+  useDismiss(
+    "tech",
+    open,
+    () => setOpen(false),
+    () => button.current?.focus(),
+    wrap,
+  );
   const view = techViewOf(pub, attempt?.to ?? placed);
   if (view === null) return null;
   const cells = 2 * view.steps.length + 1;
