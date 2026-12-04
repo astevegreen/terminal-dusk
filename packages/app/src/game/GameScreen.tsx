@@ -35,6 +35,8 @@ import { AskingCard } from "./askingCard.tsx";
 import { Drawers } from "./drawers.tsx";
 import { GameOverPanel, OpeningPanel } from "./endPanels.tsx";
 import type { EndPanelProps } from "./endPanels.tsx";
+import { ContingencyDraw } from "./contingencyDraw.tsx";
+import { ContingencyStacks } from "./contingencyStacks.tsx";
 import { HandStrip } from "./handStrip.tsx";
 import { LogButton } from "./logButton.tsx";
 import { GameMenu } from "./menu.tsx";
@@ -289,6 +291,8 @@ function GameScreenView({
           <ScoringPanels />
           {/* A hand shown to this player holds the move and opens here until it is closed (#886). */}
           <RevealPanel label={label} points={points} affiliation={affiliation} rules={rules} art={art} />
+          {/* The card a Contingency draw turns over, in the middle, while its beat plays (#888). */}
+          <ContingencyDraw />
           {/* Takes no room when it is empty (decisionBanner.css). */}
           <Region id="decision" title="Decision" className="game-banner">
             {waitingPrompt(data, onAnswer, "banner")}
@@ -309,6 +313,7 @@ function GameScreenView({
                   <CloseCard />
                 </CardFace>
               )}
+              stacks={<ContingencyStacks pub={pub} />}
               sheets={seen === null ? undefined : [seen]}
               counts={hands === undefined ? <StripCounts frame={frame} eye={seen && <SeenEye pile={seen} />} /> : null}
               end={

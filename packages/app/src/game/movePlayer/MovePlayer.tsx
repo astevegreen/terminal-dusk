@@ -29,6 +29,7 @@ import { logEntry } from "../../eventPresentation.ts";
 import { realTimers } from "../../online/timers.ts";
 import type { Timers } from "../../online/timers.ts";
 import { applyDecisionFocus } from "../decisionFocusRule.ts";
+import { contingencyBeat, drawLength } from "./contingencyDraw.ts";
 import { countdownAt, countdownText, countryFx, overlayOf, resultAfterMs } from "./countryBeat.ts";
 import { advance, beatNow, held, playing, receive, skip, start, walkClosed } from "./moveQueue.ts";
 import type { MoveOptions, MoveState } from "./moveQueue.ts";
@@ -93,7 +94,8 @@ function MovePlayerInner({
   useEffect(() => {
     // A hand shown to the viewer waits for its panel's Close, however long.
     if (beat === undefined || beat.holds) return;
-    const ms = beat.own ? ownBeatMs(speed) : beatMs(speed);
+    // A draw's beat is longer: its card turns, shows its number, holds and lands (#888).
+    const ms = drawLength(beat.event, beat.own ? ownBeatMs(speed) : beatMs(speed));
     if (ms === 0) {
       toEnd();
       return;
@@ -185,6 +187,8 @@ function MovePlayerInner({
     const { event } = beat;
     const events = play.frame.events;
     const count = countdownAt(state.spend, events, beat.index);
+    const decks = contingencyBeat(state.shown.view.public.contingency, events, beat.index);
+    const ms = drawLength(event, beat.own ? ownBeatMs(speed) : beatMs(speed));
     const names = { card: label, era: eraText, viewer: play.frame.viewer, ...mapNames(play.frame.view.public) };
     return {
       line: logEntry(event, names),
@@ -199,8 +203,9 @@ function MovePlayerInner({
           ? { key: `${play.frame.seq}:${beat.index}`, side: event.side, cards: event.cards, close: closeReveal }
           : null,
       seenHand: event.kind === "handRevealedHidden" && event.side === play.frame.viewer,
+      contingency: { ...decks, id: fxId, ms },
     };
-  }, [beat, play, label, toEnd, closeReveal, resolved, fxId, state.spend, state.shown]);
+  }, [beat, play, label, toEnd, closeReveal, resolved, fxId, state.spend, state.shown, speed]);
   const shownHeld = useMemo(() => held(state.shown), [state.shown]);
   return (
     <SoundedFrom.Provider value={soundedFrom}>

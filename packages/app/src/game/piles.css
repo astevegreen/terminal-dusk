@@ -35,7 +35,7 @@
 @media (min-width: 1200px) {
   .game .strip-pile {
     flex-direction: column;
-    padding: 0 calc(8 * var(--ui-px));
+    padding: 0 calc(2 * var(--ui-px));
   }
   .game .strip-pile-word {
     display: inline;
