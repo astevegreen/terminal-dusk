@@ -84,6 +84,7 @@ function MovePlayerInner({
   const received = receive(state, frame, options);
   if (received !== state) setState(received);
   const toEnd = useCallback(() => setState((s) => skip(s, options)), [options]);
+  const toNext = useCallback(() => setState((s) => advance(s, options)), [options]);
 
   // Each beat lasts as long as the speed says, the viewer's own at Fast or faster; a speed of Instant ends the move.
   const play = state.queue[0];
@@ -98,6 +99,8 @@ function MovePlayerInner({
       toEnd();
       return;
     }
+    // An Escalation crisis waits for a tap on its banner, like a decision (crisisBanner.tsx); Skip and Escape pass it.
+    if (beat.event.kind === "escalationCrisis") return;
     const handle = timers.setTimer(() => setState((s) => advance(s, options)), ms);
     const lands = resultAfterMs(beat.event, ms);
     const result = lands === 0 ? null : timers.setTimer(() => setLanded(beat), lands);
@@ -140,7 +143,9 @@ function MovePlayerInner({
   useEffect(() => {
     if (!live) return;
     let tapped: unknown = null;
-    const onTap = (): void => {
+    const onTap = (event: Event): void => {
+      // A tap on the crisis banner only goes on to the next beat (the banner's own button does that).
+      if (event.target instanceof Element && event.target.closest("[data-crisis-banner]") !== null) return;
       tapped ??= timers.setTimer(toEnd, 0);
     };
     const onKey = (event: KeyboardEvent): void => {
@@ -194,13 +199,14 @@ function MovePlayerInner({
       fx: countryFx(fxId, state.shown.view.public, events, beat.index, resolved),
       points: count === null ? null : countdownText(count),
       skip: toEnd,
+      next: toNext,
       reveal:
         beat.holds && event.kind === "handRevealed"
           ? { key: `${play.frame.seq}:${beat.index}`, side: event.side, cards: event.cards, close: closeReveal }
           : null,
       seenHand: event.kind === "handRevealedHidden" && event.side === play.frame.viewer,
     };
-  }, [beat, play, label, toEnd, closeReveal, resolved, fxId, state.spend, state.shown]);
+  }, [beat, play, label, toEnd, toNext, closeReveal, resolved, fxId, state.spend, state.shown]);
   const shownHeld = useMemo(() => held(state.shown), [state.shown]);
   return (
     <SoundedFrom.Provider value={soundedFrom}>

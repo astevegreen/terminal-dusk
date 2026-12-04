@@ -1,0 +1,53 @@
+/* The Escalation crisis banner (#889; crisisBanner.tsx): a card in the middle of the game screen, over the map, that waits
+   for a tap. The wrapper takes no taps itself, so the banner's own button is the only thing it catches (a tap anywhere
+   else still jumps to the end of the move, as for any beat). */
+.game .game-crisis {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.game .game-crisis-banner {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(4 * var(--ui-px));
+  min-width: calc(220 * var(--ui-px));
+  max-width: min(90%, calc(420 * var(--ui-px)));
+  min-height: calc(88 * var(--ui-px));
+  padding: calc(12 * var(--ui-px)) calc(20 * var(--ui-px));
+  border: calc(3 * var(--ui-px)) solid var(--game-fg);
+  background: var(--game-panel-bg);
+  color: var(--game-fg);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  pointer-events: auto;
+  animation: crisis-in 0.25s ease-out;
+}
+.game .game-crisis-title {
+  font-size: var(--type-lg);
+  text-transform: uppercase;
+}
+.game .game-crisis-draw {
+  font-size: var(--type-md);
+  font-weight: bold;
+}
+.game .game-crisis-hint {
+  font-size: var(--type-xs);
+}
+@keyframes crisis-in {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game .game-crisis-banner {
+    animation: none;
+  }
+}

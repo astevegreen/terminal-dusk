@@ -69,6 +69,29 @@ test("the card is 300 px wide (380 on a large screen), and each region it walks 
   expect(new Set(names).size).toBe(6);
 });
 
+// #889: the region header steps aside during the walk (#785), so each region's swing shows on its card, after the sentence
+// that says the move, and on the score track's label. The test page's regions swing 5, 3 and 1 to SAE, then 1, 3 and 5 to
+// LIO. The card still needs no scroll with it, and the track's label does not move the strip.
+test("each region's swing shows on its card and on the score track, and the card still fits", async ({ page }) => {
+  await openScoringPage(page);
+  const stripWidth = await box(page.locator(".game-top")).then((b) => b.width);
+  await score(page);
+  await expect(card(page)).toBeVisible();
+  const swings = ["+5 SAE", "+3 SAE", "+1 SAE", "+1 LIO", "+3 LIO", "+5 LIO"];
+  for (const [i, swing] of swings.entries()) {
+    await expect(card(page).getByText(`Region ${i + 1} of 6`)).toBeVisible();
+    await expect(card(page).getByTestId("scoring-swing")).toHaveText(swing);
+    await expect(card(page).locator(".scoring-move")).toContainText("The score track moves from");
+    await expect(page.locator(".track-swing")).toHaveText(swing);
+    expect(await card(page).evaluate((el) => el.scrollHeight <= el.clientHeight + 1)).toBe(true);
+    expect((await box(page.locator(".game-top"))).width).toBeCloseTo(stripWidth, 0);
+    if (i < swings.length - 1) await card(page).getByRole("button", { name: "Next region" }).click();
+  }
+  await card(page).getByRole("button", { name: "Show the total" }).click();
+  await expect(page.getByTestId("scoring-swing")).toHaveCount(0);
+  await expect(page.locator(".track-swing")).toHaveCount(0);
+});
+
 test("the card's buttons are at least 44 px, and the card needs no scroll", async ({ page }) => {
   await openScoringPage(page);
   await score(page);
