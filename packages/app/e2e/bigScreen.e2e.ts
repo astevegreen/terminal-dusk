@@ -11,12 +11,13 @@ import { box, coveredOnMap, expectNoPageScroll, expectTapTargets, shoot } from "
 import { BIG_SIZES, uiScale } from "./sizes.ts";
 import { startSixRegionGame } from "./start.ts";
 
-type Drawn = { w: number; h: number; targetW: number; targetH: number };
+type Drawn = { w: number; h: number; targetW: number; targetH: number; readW: number; readH: number };
 
 /**
  * A country's drawn plaque or badge and its marker (the tap target) on screen, in px, with the map showing `form`.
  * Which form a country shows is the fit rule's, so the test sets the form for one measure and puts it back: both
- * forms are measured at every size.
+ * forms are measured at every size. readW and readH are the form's size settings as mapControl.ts reads them for taps
+ * (getComputedStyle, then parseFloat): a setting that is not a registered length reads as a calc() string, NaN.
  */
 const drawnIn = (page: Page, form: "plaque" | "badge"): Promise<Drawn> =>
   page.locator(".dm-world").evaluate((world: HTMLElement, shown) => {
@@ -25,9 +26,17 @@ const drawnIn = (page: Page, form: "plaque" | "badge"): Promise<Drawn> =>
     const marker = world.querySelector(".dm-marker")!;
     const drawn = marker.querySelector(shown === "plaque" ? ".dm-plaque" : ".dm-badge")!.getBoundingClientRect();
     const target = marker.getBoundingClientRect();
+    const read = (name: string): number => Number.parseFloat(getComputedStyle(world).getPropertyValue(name));
     if (was === undefined) delete world.dataset["form"];
     else world.dataset["form"] = was;
-    return { w: drawn.width, h: drawn.height, targetW: target.width, targetH: target.height };
+    return {
+      w: drawn.width,
+      h: drawn.height,
+      targetW: target.width,
+      targetH: target.height,
+      readW: read(`--map-${shown}-w`),
+      readH: read(`--map-${shown}-h`),
+    };
   }, form);
 
 /** The sizes of the pieces, in px, as they are on this page now. */
@@ -52,13 +61,18 @@ async function pieces(page: Page): Promise<Record<string, number>> {
   };
 }
 
-/** Each form's tap target holds all of what is drawn and is at least 44 px each way (#879: a badge grows past 44). */
+/**
+ * Each form's tap target holds all of what is drawn and is at least 44 px each way (#879: a badge grows past 44), and
+ * the size the tap code reads is the size drawn, so a tap on the drawn piece lands on its country.
+ */
 async function expectTargetsHoldDrawn(page: Page, size: string): Promise<void> {
   for (const form of ["plaque", "badge"] as const) {
     const d = await drawnIn(page, form);
     const wanted = { w: Math.max(44, d.w), h: Math.max(44, d.h) };
     expect(d.targetW, `the ${form}'s tap target width at ${size}`).toBeGreaterThanOrEqual(wanted.w - 0.5);
     expect(d.targetH, `the ${form}'s tap target height at ${size}`).toBeGreaterThanOrEqual(wanted.h - 0.5);
+    expect(d.readW, `the ${form} width the tap code reads at ${size}`).toBeCloseTo(d.w, 0);
+    expect(d.readH, `the ${form} height the tap code reads at ${size}`).toBeCloseTo(d.h, 0);
   }
 }
 

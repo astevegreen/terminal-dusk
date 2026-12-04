@@ -53,6 +53,17 @@ describe("the screen's one scale", () => {
     expect(theme).toMatch(/@property --map-plaque-h \{[^}]*syntax: "<length>"/);
   });
 
+  it("is registered for every size the map's tap code reads, the badge's too (#879)", () => {
+    const control = readFileSync(path.join(GAME, "map/mapControl.ts"), "utf8");
+    const read = [...control.matchAll(/cssPx\(\w+, "(--[\w-]+)"\)/g)].map((m) => m[1]!);
+    expect(read).toEqual(
+      expect.arrayContaining(["--map-plaque-w", "--map-plaque-h", "--map-badge-w", "--map-badge-h"]),
+    );
+    const theme = readFileSync(path.join(GAME, "map/mapTheme.css"), "utf8");
+    const unregistered = read.filter((name) => !new RegExp(`@property ${name} \\{[^}]*syntax: "<length>"`).test(theme));
+    expect(unregistered).toEqual([]);
+  });
+
   it("is 1 on a phone and at 1280x800, and at most 3", () => {
     const type = readFileSync(path.join(GAME, "typeScale.css"), "utf8");
     expect(type).toContain("--ui-px: 1px;");
