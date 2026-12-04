@@ -112,7 +112,8 @@ test("the world picture loads under the markers, with the regions tinted and its
   page,
 }) => {
   const area = await startDrawnMap(page);
-  const picture = area.locator("img.dm-picture");
+  // The first picture; the sharper tiles over it (SharpTiles.tsx, #878) are pictures too, with no src until zoomed in.
+  const picture = area.locator("img.dm-picture:not(.dm-sharp)");
   await expect
     .poll(() => picture.evaluate((img) => (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth))
     .toBe(2800);

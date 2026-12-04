@@ -1,5 +1,5 @@
 // What `pnpm map:build` does to Natural Earth's countries (L3, #479), shown on small made-up ones: the UN-recognised
-// borders, Crimea, the crop, and whole-number paths without specks.
+// borders, Crimea, the crop, and paths to a tenth of a unit without specks.
 import { describe, expect, it } from "vitest";
 import {
   GAME_COUNTRIES,
@@ -42,7 +42,18 @@ describe("the projection", () => {
       [-98.6, 39.9],
       [138.5, 36.5],
     ])
-      expect(built(lon, lat)).toEqual(project(lon, lat));
+      expect({ x: Math.round(built(lon, lat).x), y: Math.round(built(lon, lat).y) }).toEqual(project(lon, lat));
+  });
+
+  it("keeps tenths of a unit, so a border draws as a smooth line at the deepest zoom (#878)", () => {
+    const built = projectorOf(CROP);
+    const p = built(34.2, 45.3);
+    expect(p.x).toBeCloseTo((34.2 - CROP.west) * CROP.unitsPerDegree, 1);
+    expect(p.y).toBeCloseTo((CROP.north - 45.3) * CROP.unitsPerDegree, 1);
+    expect(Number.isInteger(p.x) && Number.isInteger(p.y)).toBe(false);
+    expect(Math.abs(p.x * 10 - Math.round(p.x * 10))).toBeLessThan(1e-9);
+    // A step of 0.3 units on the ground is not lost to rounding.
+    expect(built(10, 10).x).not.toBe(built(10 + 0.3 / CROP.unitsPerDegree, 10).x);
   });
 });
 
@@ -131,7 +142,7 @@ describe("the shapes", () => {
     ]);
   });
 
-  it("is whole-number lines, with no point repeated and no speck", () => {
+  it("is lines to a tenth of a unit, with no point repeated and no speck", () => {
     const d = shapePath(
       [
         [square(0, 0, 4)],
@@ -179,7 +190,7 @@ describe("the shapes", () => {
     features.push(feature("UKR", square(30, 43, 8)), feature("FRA", square(-5, 42, 8), square(-53, 2, 3)));
     const shapes = gameShapes(countriesOf(features), flat, everywhere);
     expect(Object.keys(shapes).sort()).toEqual(Object.keys(GAME_COUNTRIES).sort());
-    for (const d of Object.values(shapes)) expect(d).toMatch(/^(M-?\d+ -?\d+(L-?\d+ -?\d+)+Z)+$/);
+    for (const d of Object.values(shapes)) expect(d).toMatch(/^(M-?[\d.]+ -?[\d.]+(L-?[\d.]+ -?[\d.]+)+Z)+$/);
     expect(shapes["crimea"]).toBe("M32 -46L32 -44L37 -44L37 -46Z");
     expect(shapes["france"]).not.toContain("M-53");
     expect(shapes["france"]).toContain("M-5 -42");

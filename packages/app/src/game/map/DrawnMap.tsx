@@ -164,7 +164,7 @@ export function DrawnMap({
         style={{ width: layout.size.w, height: layout.size.h }}
         ref={wrapperRef}
       >
-        {layout.art !== undefined && <WorldPicture art={layout.art} layout={layout} />}
+        {layout.art !== undefined && <WorldPicture art={layout.art} layout={layout} sharp />}
         <Picture pub={pub} layout={layout} lit={lit} />
         <RegionButtons pub={pub} layout={layout} onRegion={onRegion} />
         <ul className="dm-homes" aria-label="Home boxes">
