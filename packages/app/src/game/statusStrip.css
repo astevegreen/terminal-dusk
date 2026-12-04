@@ -136,8 +136,27 @@
    middle takes the rest, and the gaps and the score track shrink. */
 @media (orientation: portrait) and (max-width: 600px) {
   .game .game-top {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: calc(4 * var(--ui-px));
+    grid-template-columns: auto minmax(min-content, 1fr) auto;
+    gap: calc(2 * var(--ui-px));
+    padding: 0 calc(3 * var(--ui-px));
+  }
+  /* Each part keeps the room its content needs, so no part can lie over another whatever the font's metrics. What
+     is left is slack. The tech race track (#882) takes a tap's width, so what can go gives way: "You" stays for a
+     screen reader only, and Escalation shows its level in words without the segments. */
+  .game .strip-left,
+  .game .strip-right {
+    min-width: min-content;
+  }
+  .game .side-chip-you {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .game .esc-segments {
+    display: none;
   }
   .game .strip-left,
   .game .side-chip {
@@ -151,10 +170,14 @@
   }
   .game .strip-middle,
   .game .game-tracks {
-    gap: calc(8 * var(--ui-px));
+    gap: calc(2 * var(--ui-px));
   }
+  /* The tech race track (#882) takes a tap's width here too, so the score bar and Escalation's segments are slimmer. */
   .game .track-bar {
-    width: calc(40 * var(--ui-px));
+    width: calc(24 * var(--ui-px));
+  }
+  .game .esc-segment {
+    width: calc(3 * var(--ui-px));
   }
 }
 /* A large screen (L10, #490; largeScreen.ts) has room for the long words and a longer score track. */

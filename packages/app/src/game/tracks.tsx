@@ -1,8 +1,10 @@
 // The score track and the Escalation track in the status strip, drawn from the frame's public state alone
 // (docs/architecture.md, Decision 6; A15, issue #448; #770). Both are hidden on a map without scoring. The strip
-// shows a short label; the whole sentences are kept for a screen reader (statusStrip.css). Nothing here is tappable.
+// shows a short label; the whole sentences are kept for a screen reader (statusStrip.css). The tech race track
+// (techTrack.tsx, #882) sits between them and is the one tappable piece.
 import { closedRegions } from "@terminal-dusk/host/first-deck";
 import type { PublicState } from "@terminal-dusk/engine";
+import { TechTrack } from "./techTrack.tsx";
 import { ESCALATION_NAME, regionNamer, scoreShort, scoreText } from "../displayText.ts";
 
 /** Escalation's top level: the crisis. */
@@ -68,8 +70,9 @@ export function Tracks({ pub }: Readonly<{ pub: PublicState }>) {
   const scoring = pub.map?.scoring;
   if (scoring === undefined) return null;
   return (
-    <section aria-label="Score and Escalation" data-testid="tracks" className="game-tracks">
+    <section aria-label="Score, tech race and Escalation" data-testid="tracks" className="game-tracks">
       {pub.score !== undefined && <ScoreTrack score={pub.score} end={scoring.track.end} />}
+      <TechTrack pub={pub} />
       {pub.escalation !== undefined && <EscalationTrack pub={pub} escalation={pub.escalation} />}
     </section>
   );

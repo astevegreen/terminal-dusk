@@ -66,7 +66,7 @@ test.describe("on a phone held upright", () => {
     for (const id of ["status-bar", "map-area", "prompt"]) await expect(page.getByTestId(id)).toBeInViewport();
     // The strip's parts all show in full, left to right, none over another.
     let right = 0;
-    const strip = [".game-menu-button", '.side-chip[data-side="lio"]', ".game-status", ".track-score"];
+    const strip = [".game-menu-button", '.side-chip[data-side="lio"]', ".game-status", ".track-score", ".track-tech"];
     for (const selector of [...strip, ".track-escalation", '.side-chip[data-side="sae"]']) {
       const part = page.locator(`.game-top ${selector}`);
       if ((await part.count()) === 0) continue;

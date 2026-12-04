@@ -92,6 +92,8 @@ const GAME_PAIRS: Pair[] = [
   ...mark("the divider between the halves, a half's outline", "--decision-no-edge", BUTTON_ON_BAR, PANEL),
   ...mark("the score track's middle and marker", "--track-middle", ["--track-bg"]),
   ...mark("the score marker on the track", "--track-marker", ["--track-bg"]),
+  ...mark("the tech race marker on its track, LIO's", "--strip-lio", ["--track-bg"]),
+  ...mark("the tech race marker on its track, SAE's", "--strip-sae", ["--track-bg"]),
   ...mark(
     "the score marker's edge, on the marker and at the track's two ends",
     "--track-marker-edge",

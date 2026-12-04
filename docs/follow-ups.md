@@ -26,6 +26,10 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 
 ## App, host and server
 
+- Tech race step powers: the engine exports a pure helper giving each track step's power (networks = 1, ai = 2,
+  extraPlay = escalateAt, quantum = last), and `packages/app/src/game/techRace.ts` looks up `STEP_POWER` by that
+  power, not by the step's name, as a type-checked complete table, so a renamed step still shows the power the
+  engine applies (from #902/#882). [3 Dec 2026, #882]
 - The map picture at the deepest zoom is shown about 2.1 times its pixels on a phone at device scale 3, not the 1.5 of
   #878: the sharp tiles are built from the 5400 pixel Blue Marble on disk. Save NASA's
   `world.topo.bathy.200407.3x21600x10800.jpg` in `map-sources/` (a download, needs the owner's yes), run
