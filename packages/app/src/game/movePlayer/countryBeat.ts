@@ -157,7 +157,7 @@ export function spendAfter(spend: Spend | null, event: GameEvent): Spend | null 
 
 /** The spend after all of `events`. */
 export const foldSpend = (spend: Spend | null, events: readonly GameEvent[]): Spend | null =>
-  events.reduce(spendAfter, spend);
+  events.reduce((left: Spend | null, event) => spendAfter(left, event), spend);
 
 /** The count for the banner at the beat on `events[index]`, `before` being the spend before that frame; null when the
  *  event is no part of spending points, or the points were all spent already. */
