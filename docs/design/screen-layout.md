@@ -118,7 +118,7 @@ The owner approved these changes (Decision 6 in `docs/architecture.md` now says 
    Plaques show wherever they fit.
 5. **One thing open at a time.** A lifted card, the log drawer and the details panel each close when another opens.
 6. **One layout for every screen.** A large screen gets bigger cards, bigger text and room to pin the log open; it
-   never gets a different board.
+   never gets a different board. From 1280x800 up to 3840x2160 the whole furniture grows by one scale (below).
 7. **One layout for every era.** The era themes (#481) restyle the furniture; they never move it.
 8. **Whose turn it is shows at a glance**, without reading: the emblem, the deadline ring online, the home box
    pulsing, and the thin banner (note 5).
@@ -202,6 +202,16 @@ the status text and the Details panel say "Scoring the era" (Claude's reading an
 On a large screen the same pieces get more room. The hand shows bigger cards with their names in full, the text is
 larger, and the log can be pinned open on the right, where it takes a quarter of the width and the map fits beside
 it.
+
+**How the furniture grows above 1280x800 (#879).** One scale drives every piece: the screen's size over 1280x800 (its
+width or its height, whichever gives the smaller number), never below 1 and at most 3. It is 1 on a phone and at
+1280x800 (so those look as they always did), 1.35 at 1920x1080, 1.8 at 2560x1440 and 2.7 at 3840x2160. The status
+strip, thin banner, hand strip and its cards, the lifted card, the decision card, the scoring card, the panels, the
+drawers, the map tools, the region header, the country plaques and badges, the country details box and the text are all
+their 1280x800 size times that scale, so a big screen looks like the 1280x800 one, only larger. Nothing grows on its own.
+In the stylesheets the scale is the length `--ui-px` (typeScale.css): every size is `calc(N * var(--ui-px))`, N being
+its size at 1280x800. The map drawing itself is not scaled by it: it zooms to fill the map area, and "Whole map" keeps
+every country clear of the furniture and shows plaques wherever they fit, as at any size.
 
 ## A turn, start to finish
 

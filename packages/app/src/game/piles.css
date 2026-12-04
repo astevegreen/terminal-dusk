@@ -8,10 +8,10 @@
   align-items: center;
   align-self: stretch;
   justify-content: center;
-  gap: 2px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 4px;
+  gap: calc(2 * var(--ui-px));
+  min-width: calc(44 * var(--ui-px));
+  min-height: calc(44 * var(--ui-px));
+  padding: 0 calc(4 * var(--ui-px));
   border: 0;
   border-left: 1px solid var(--game-edge);
   background: none;
@@ -30,12 +30,12 @@
   display: none;
 }
 .game .strip-pile[aria-expanded="true"] {
-  box-shadow: inset 0 -3px 0 var(--game-fg);
+  box-shadow: inset 0 calc(-3 * var(--ui-px)) 0 var(--game-fg);
 }
 @media (min-width: 1200px) {
   .game .strip-pile {
     flex-direction: column;
-    padding: 0 8px;
+    padding: 0 calc(8 * var(--ui-px));
   }
   .game .strip-pile-word {
     display: inline;
@@ -46,17 +46,17 @@
    scroll if they need more. */
 .game .game-pile-sheet {
   position: absolute;
-  right: 8px;
+  right: calc(8 * var(--ui-px));
   bottom: 100%;
-  left: 8px;
+  left: calc(8 * var(--ui-px));
   z-index: 1;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  max-height: calc(100cqh - var(--game-strip-h) - var(--game-top-h) - var(--game-prompt-h) - 12px);
-  margin-bottom: 6px;
+  max-height: calc(100cqh - var(--game-strip-h) - var(--game-top-h) - var(--game-prompt-h) - calc(12 * var(--ui-px)));
+  margin-bottom: calc(6 * var(--ui-px));
   border: 1px solid var(--game-edge);
-  border-radius: 6px;
+  border-radius: calc(6 * var(--ui-px));
   background: var(--game-panel-bg);
   box-shadow: var(--lifted-shadow);
 }
@@ -68,7 +68,7 @@
   width: auto;
   height: auto;
   max-width: none;
-  margin: 0 0 6px;
+  margin: 0 0 calc(6 * var(--ui-px));
   padding: 0;
   color: inherit;
 }
@@ -76,8 +76,8 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 8px;
-  padding-left: 8px;
+  gap: calc(8 * var(--ui-px));
+  padding-left: calc(8 * var(--ui-px));
   border-bottom: 1px solid var(--game-edge);
 }
 .game .pile-sheet-title {
@@ -87,13 +87,13 @@
   font-size: var(--type-xs);
 }
 .game .pile-sheet-head > button {
-  min-width: 44px;
-  min-height: 44px;
+  min-width: calc(44 * var(--ui-px));
+  min-height: calc(44 * var(--ui-px));
   margin: 0 0 0 auto;
-  padding: 0 12px;
+  padding: 0 calc(12 * var(--ui-px));
   border: 0;
   border-left: 1px solid var(--game-edge);
-  border-radius: 0 6px 0 0;
+  border-radius: 0 calc(6 * var(--ui-px)) 0 0;
   background: none;
   color: var(--game-fg);
   font: inherit;
@@ -101,7 +101,7 @@
 }
 .game .pile-sheet-empty {
   margin: 0;
-  padding: 12px 8px;
+  padding: calc(12 * var(--ui-px)) calc(8 * var(--ui-px));
 }
 /* The lists scroll together, so both hands of a replay (#780) share one scroll. */
 .game .pile-sheet-body {
@@ -109,15 +109,15 @@
   overflow: auto;
 }
 .game .pile-sheet-part-title {
-  margin: 4px 8px 0;
+  margin: calc(4 * var(--ui-px)) calc(8 * var(--ui-px)) 0;
   font-size: var(--type-sm);
 }
 .game .pile-sheet-cards {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: calc(4 * var(--ui-px));
   margin: 0;
-  padding: 6px;
+  padding: calc(6 * var(--ui-px));
   list-style: none;
 }
 .game .pile-sheet-cards > li {
@@ -127,13 +127,13 @@
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 6px;
-  width: 170px;
-  min-height: 44px;
-  padding: 4px 6px;
+  gap: calc(6 * var(--ui-px));
+  width: calc(170 * var(--ui-px));
+  min-height: calc(44 * var(--ui-px));
+  padding: calc(4 * var(--ui-px)) calc(6 * var(--ui-px));
   border: 1px solid var(--game-edge);
   border-left: var(--strip-chip-edge) solid var(--strip-neutral);
-  border-radius: 4px;
+  border-radius: calc(4 * var(--ui-px));
   background: var(--strip-chip-bg);
   color: var(--game-fg);
   font: inherit;
@@ -148,16 +148,16 @@
 }
 @media (min-width: 1200px) {
   .game .pile-card {
-    width: 200px;
-    min-height: 56px;
+    width: calc(200 * var(--ui-px));
+    min-height: calc(56 * var(--ui-px));
   }
 }
 /* With the log pinned at the side of a large screen, the sheet stops short of it. */
 .game:has(> .game-drawer[data-pinned="true"]:not([hidden])) .game-pile-sheet {
-  right: calc(var(--game-drawer-pinned-w) + 8px);
+  right: calc(var(--game-drawer-pinned-w) + calc(8 * var(--ui-px)));
 }
 /* No map: the bottom edge spans the empty rows above the strip, so the sheet rises from the strip itself. */
 .game.game-no-map .game-pile-sheet {
   bottom: var(--game-strip-h);
-  max-height: calc(100% - var(--game-strip-h) - 12px);
+  max-height: calc(100% - var(--game-strip-h) - calc(12 * var(--ui-px)));
 }

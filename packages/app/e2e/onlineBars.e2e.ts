@@ -8,7 +8,7 @@ import type { Locator, Page } from "@playwright/test";
 import { questionOf } from "./answer.ts";
 import { box, expectNoPageScroll, expectTapTargets } from "./measure.ts";
 import { detailsItem, menuBody, openDetails, openMenu } from "./menu.ts";
-import { isLarge, sizesFor } from "./sizes.ts";
+import { isLarge, sizesFor, uiScale } from "./sizes.ts";
 
 /** Whether an element's text shows in full: not cut short itself, nor by the menu it sits in, and wholly on screen. */
 const whole = (line: Locator): Promise<boolean> =>
@@ -53,7 +53,7 @@ for (const [view, state] of Object.entries(STATE)) {
       await expectNoPageScroll(page);
 
       const bar = await box(top);
-      expect(bar.height, `${size.width}`).toBeLessThanOrEqual(isLarge(size) ? 52 : 44);
+      expect(bar.height, `${size.width}`).toBeLessThanOrEqual(isLarge(size) ? 52 * uiScale(size) + 0.5 : 44);
       expect(await outsideTheBar(page), `${size.width}`).toEqual([]);
       await expect(page.getByTestId("status-bar").getByRole("status")).toHaveText(state);
       // The page's Back (leave the game) is in the menu, not the strip. A watched game's step control, also named

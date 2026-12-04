@@ -2,9 +2,16 @@
    the app's stylesheets is one of these seven steps, or a setting that is set to one of them (--map-*-size,
    --home-*-size, --card-type-*): e2e/typeScale.test.ts reads every stylesheet to check it. The steps are fixed ratios of
    --type-base, which is the size of the game's own text: 13 px on a phone held sideways, 16 px from 1000 px wide, and
-   growing from 16 px at 1280 px to 20 px at 1920 (largeScreen.ts). An era's theme (#481) restyles the whole scale by
+   growing with the screen above 1280x800 (--ui-px, below). An era's theme (#481) restyles the whole scale by
    giving --type-base, or any step, a new value on :root, and changes no layout. */
+/* Registered as a length so a custom property built from it (the map's plaque size) reads as plain px. */
+@property --ui-px {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 1px;
+}
 :root {
+  --ui-px: 1px;
   --type-base: 13px;
   --type-2xs: calc(var(--type-base) * 0.78);
   --type-xs: calc(var(--type-base) * 0.85);
@@ -30,7 +37,19 @@
 }
 @media (min-width: 1200px) {
   :root {
-    --type-base: clamp(16px, calc(8px + 0.625vw), 20px);
+    /* One scale for the whole screen (#879): the screen's size over 1280x800 (width or height, whichever is smaller),
+       never below 1 and at most 3, so 1280x800 is exactly 1, 1920x1080 is 1.35, 2560x1440 is 1.8 and 3840x2160 is 2.7.
+       Every length of the game's stylesheets is calc(N * var(--ui-px)), N being its size at 1280x800, so a big screen
+       looks like the 1280x800 one, only larger, and nothing grows on its own. */
+    --ui-px: clamp(1px, min(0.078125vw, 0.125vh), 3px);
+    --type-base: calc(16 * var(--ui-px));
+    --type-map-9: calc(9 * var(--ui-px));
+    --type-map-10: calc(10 * var(--ui-px));
+    --type-map-11: calc(11 * var(--ui-px));
+    --type-map-12: calc(12 * var(--ui-px));
+    --type-map-13: calc(13 * var(--ui-px));
+    --type-map-14: calc(14 * var(--ui-px));
+    --type-map-15: calc(15 * var(--ui-px));
   }
 }
 /* Numbers that change (the turn, the scores, Escalation, the counts, the points on the map) keep one width per

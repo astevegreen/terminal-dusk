@@ -12,36 +12,36 @@
   max-width: none;
   transform: translate(-50%, -50%);
   box-sizing: border-box;
-  width: min(520px, calc(100cqw - 16px));
-  max-height: calc(100% - var(--game-strip-h, 44px) - 64px);
-  padding: 8px 12px;
+  width: min(calc(520 * var(--ui-px)), calc(100cqw - calc(16 * var(--ui-px))));
+  max-height: calc(100% - var(--game-strip-h, calc(44 * var(--ui-px))) - calc(64 * var(--ui-px)));
+  padding: calc(8 * var(--ui-px)) calc(12 * var(--ui-px));
   border: 1px solid var(--game-edge, currentcolor);
-  border-radius: 6px;
+  border-radius: calc(6 * var(--ui-px));
   background: var(--game-bar-bg);
   color: var(--game-fg);
   overflow: hidden;
 }
 .game .end-panel h2 {
-  margin: 0 0 4px;
+  margin: 0 0 calc(4 * var(--ui-px));
   font-size: var(--type-md);
 }
 .game .end-panel p {
-  margin: 2px 0;
+  margin: calc(2 * var(--ui-px)) 0;
 }
 .game .end-panel .end-headline {
   font-weight: bold;
 }
 .game .end-panel button {
-  min-height: 44px;
-  min-width: 44px;
-  padding: 0 12px;
+  min-height: calc(44 * var(--ui-px));
+  min-width: calc(44 * var(--ui-px));
+  padding: 0 calc(12 * var(--ui-px));
 }
 .game .end-picks {
   list-style: none;
-  margin: 4px 0;
+  margin: calc(4 * var(--ui-px)) 0;
   padding: 0;
   display: grid;
-  gap: 4px;
+  gap: calc(4 * var(--ui-px));
 }
 .game .end-picks button {
   width: 100%;
@@ -50,19 +50,19 @@
 .game .end-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 6px;
+  gap: calc(8 * var(--ui-px));
+  margin-top: calc(6 * var(--ui-px));
 }
 .game .end-over {
-  width: min(640px, calc(100cqw - 16px));
+  width: min(calc(640 * var(--ui-px)), calc(100cqw - calc(16 * var(--ui-px))));
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 4px 16px;
+  gap: calc(4 * var(--ui-px)) calc(16 * var(--ui-px));
 }
 .game .end-scoring {
   border-collapse: collapse;
   font-size: var(--type-sm);
-  margin-top: 4px;
+  margin-top: calc(4 * var(--ui-px));
 }
 .game .end-scoring caption {
   text-align: left;
@@ -70,7 +70,7 @@
 }
 .game .end-scoring th,
 .game .end-scoring td {
-  padding: 0 8px 0 0;
+  padding: 0 calc(8 * var(--ui-px)) 0 0;
   text-align: left;
   line-height: 1.25;
 }
@@ -79,7 +79,7 @@
   font-size: var(--type-xs);
 }
 .game .end-over-side .full-game-offer > * {
-  margin: 0 0 2px;
+  margin: 0 0 calc(2 * var(--ui-px));
 }
 @media (max-width: 480px) {
   .game .end-over {
