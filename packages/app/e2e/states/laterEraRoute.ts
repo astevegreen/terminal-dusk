@@ -5,7 +5,15 @@
 // quickly. The AI answers at once: no screen here waits on it.
 import { expect } from "@playwright/test";
 import type { Locator, Page, TestInfo } from "@playwright/test";
-import { answerOnce, closeOpeningPanel, endScoringWalk, playedCard, questionOf, tapAnswer } from "../answer.ts";
+import {
+  answerOnce,
+  closeReveal,
+  closeOpeningPanel,
+  endScoringWalk,
+  playedCard,
+  questionOf,
+  tapAnswer,
+} from "../answer.ts";
 import { handNames, lift, useLifted } from "./era1Route.ts";
 import { lookAround } from "./era1Views.ts";
 import { themeNow } from "./eraSwitch.ts";
@@ -36,6 +44,7 @@ const done = (live: Live): boolean => statesOf(live.theme).every((s) => live.run
 async function nextUp(page: Page): Promise<"mine" | "scoring" | "over"> {
   const handle = await page.waitForFunction(
     () => {
+      if (document.querySelector('[data-testid="reveal-panel"]')) return "reveal";
       if (document.querySelector('[data-testid="scoring-card"], [data-testid="scoring-total"]')) return "scoring";
       const status = document.querySelector('[data-testid="status-bar"]')?.textContent ?? "";
       if (status.includes("Game over: ")) return "over";
@@ -44,7 +53,11 @@ async function nextUp(page: Page): Promise<"mine" | "scoring" | "over"> {
     undefined,
     { polling: 100 },
   );
-  return (await handle.jsonValue()) as "mine" | "scoring" | "over";
+  const next = (await handle.jsonValue()) as "reveal" | "mine" | "scoring" | "over";
+  // A hand shown to the player (#886) holds the move until its panel is closed.
+  if (next !== "reveal") return next;
+  await closeReveal(page);
+  return nextUp(page);
 }
 
 /** An era's scoring walk: its card, then its total, the first time the theme shows one; else skipped. */

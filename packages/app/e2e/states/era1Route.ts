@@ -6,7 +6,16 @@
 import { expect } from "@playwright/test";
 import type { Locator, Page, TestInfo } from "@playwright/test";
 import { firstDeckCardName, firstDeckCardQuestion, firstDeckRuleset } from "@terminal-dusk/host/first-deck";
-import { answerOnce, closeOpeningPanel, liftedCard, playedCard, questionOf, stripChips, tapAnswer } from "../answer.ts";
+import {
+  answerOnce,
+  closeReveal,
+  closeOpeningPanel,
+  liftedCard,
+  playedCard,
+  questionOf,
+  stripChips,
+  tapAnswer,
+} from "../answer.ts";
 import { releaseOne } from "./holdAi.ts";
 import { lookAround } from "./era1Views.ts";
 import { checkState } from "./stateChecks.ts";
@@ -29,6 +38,7 @@ const check = (walk: Walk, state: string): Promise<void> => checkState(walk.page
 async function nextUp(page: Page): Promise<"mine" | "held" | "scoring" | "over"> {
   const handle = await page.waitForFunction(
     () => {
+      if (document.querySelector('[data-testid="reveal-panel"]')) return "reveal";
       if (document.querySelector('[data-testid="scoring-card"], [data-testid="scoring-total"]')) return "scoring";
       const status = document.querySelector('[data-testid="status-bar"]')?.textContent ?? "";
       if (status.includes("Game over: ")) return "over";
@@ -38,7 +48,11 @@ async function nextUp(page: Page): Promise<"mine" | "held" | "scoring" | "over">
     undefined,
     { polling: 100 },
   );
-  return (await handle.jsonValue()) as "mine" | "held" | "scoring" | "over";
+  const next = (await handle.jsonValue()) as "reveal" | "mine" | "held" | "scoring" | "over";
+  // A hand shown to the player (#886) holds the move until its panel is closed.
+  if (next !== "reveal") return next;
+  await closeReveal(page);
+  return nextUp(page);
 }
 
 /** Lifts the card named `name` from the hand strip. */
