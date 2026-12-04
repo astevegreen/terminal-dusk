@@ -10,6 +10,7 @@ import type { PublicState, RegionId, RegionLevel, RegionStanding, Side } from "@
 import { closedRegions, regionStanding } from "@terminal-dusk/host/first-deck";
 import { SIDE_NAME } from "../../displayText.ts";
 import { labelAt } from "./layout.ts";
+import { byMouse } from "./mapTaps.ts";
 import type { MapLayout } from "./layout.ts";
 import "./regionLabels.css";
 
@@ -84,7 +85,10 @@ export function RegionButtons({
         style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h }}
         aria-label={closed ? `${region.name} (closed)` : region.name}
         aria-describedby={describedBy}
-        onClick={() => onRegion(region.id)}
+        onClick={(event) => {
+          // A mouse has its wheel to zoom with, so its click never zooms (#877); a finger or the keyboard does.
+          if (!byMouse(event)) onRegion(region.id);
+        }}
       >
         <span className="dm-label" style={{ left: at.x - rect.x, top: at.y - rect.y }}>
           <span className="dm-label-name">{layout.regionShort?.[region.id] ?? region.name}</span>

@@ -159,6 +159,7 @@ function ZoomableMapInner({
           form: ctl?.form() ?? "plaque",
           whole: ctl?.isWhole() ?? true,
           keyboard: how.keyboard,
+          mouse: !how.keyboard && how.mouse === true,
         };
         const action = resolveTap(context, () => {
           const region = regionOf(now.layout, now.pub, country);

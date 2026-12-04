@@ -62,7 +62,7 @@ async function watchTheAi(page: Page): Promise<void> {
       });
       if (!ticker.startsWith("SAE ") || touched.length === 0) return;
       const log = document.querySelector('[data-testid="log"]');
-      const newest = log?.querySelector("li")?.textContent ?? "";
+      const newest = log?.querySelector("li:last-child")?.textContent ?? "";
       seen.push({ ticker, newest, log: log?.textContent ?? "", touched });
     };
     new MutationObserver(look).observe(document.body, {

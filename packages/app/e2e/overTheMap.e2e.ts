@@ -10,6 +10,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { THEMES, type ThemeName } from "../src/game/themes/eraTheme.ts";
 import { themeSettings, valueOf } from "./contrastList.ts";
+import { tapMiddle } from "./mapTaps.ts";
 import { mapExtremes, MAP_PAIRS, TONES, worstOverMap, worstTone, type Extremes } from "./overTheMap.ts";
 import { change, openStripPage } from "./stripPage.ts";
 
@@ -176,7 +177,7 @@ for (const theme of THEMES)
     const width = page.viewportSize()!.width;
     if (shots) await page.screenshot({ path: `${shots}/${theme}-${width}-whole.png` });
     // Zoomed to a region: the region header (a see-through bar) shows over the map.
-    await page.locator(".dm-region").first().click();
+    await tapMiddle(page, page.locator(".dm-region").first());
     await expect(page.locator(".dm-header")).toBeVisible();
     const zoomed = await backing(page);
     expect(zoomed.filter((b) => b.unbacked > 0).map((b) => `${b.selector}: ${b.unbacked} of ${b.count}`)).toEqual([]);

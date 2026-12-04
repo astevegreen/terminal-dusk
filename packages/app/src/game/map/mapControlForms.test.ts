@@ -11,6 +11,40 @@ const content = { w: 1000, h: 560 };
 const setUp = (saved: SavedView = { current: null }, size?: [number, number], frame?: MapFrame) =>
   mapOn(content, saved, size, frame);
 
+describe("will-change only while the map moves (#877)", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+  const saved = () => ({ current: { scale: 0.5, x: 0, y: 0 } });
+
+  it("is off once the map is placed, on during a wheel run and off again when it pauses", () => {
+    vi.useFakeTimers();
+    const { wrapper, viewport } = setUp(saved());
+    expect(wrapper.style.willChange).toBe("");
+    viewport.fire("wheel", { deltaY: -100, deltaMode: 0, clientX: 110, clientY: 120 });
+    expect(wrapper.style.willChange).toBe("transform");
+    vi.advanceTimersByTime(WHEEL_SETTLE_MS);
+    expect(wrapper.style.willChange).toBe("");
+  });
+
+  it("is on during a drag or pinch and off when the last finger comes up", () => {
+    const { wrapper, pointer } = setUp(saved());
+    pointer("pointerdown", 1, 200, 200);
+    pointer("pointerdown", 2, 220, 200);
+    pointer("pointermove", 2, 260, 200);
+    expect(wrapper.style.willChange).toBe("transform");
+    pointer("pointerup", 2, 260, 200);
+    pointer("pointerup", 1, 200, 200);
+    expect(wrapper.style.willChange).toBe("");
+  });
+
+  it("is off after Whole map, which moves and settles at once", () => {
+    const { wrapper, control } = setUp(saved());
+    control.whole();
+    expect(wrapper.style.willChange).toBe("");
+  });
+});
+
 describe("plaques or badges, only when the view settles (#772)", () => {
   afterEach(() => {
     vi.useRealTimers();

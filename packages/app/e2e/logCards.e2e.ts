@@ -47,11 +47,11 @@ test("a card name in the log is a 44 px button that opens the card whole, by key
   await logDrawer(page).evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
   const drawer = (await logDrawer(page).boundingBox())!;
 
-  // Newest first: LIO's discard naming both cards, then SAE's hidden draw, which names none.
+  // Oldest first, the newest last (#877): SAE's hidden draw, which names no card, then LIO's discard naming both.
   const lines = logDrawer(page).locator("li");
   await expect(lines).toHaveCount(2);
-  await expect(lines.nth(1)).toHaveText("SAE drew a card.");
-  await expect(lines.nth(1).getByRole("button")).toHaveCount(0);
+  await expect(lines.nth(0)).toHaveText("SAE drew a card.");
+  await expect(lines.nth(0).getByRole("button")).toHaveCount(0);
   await expect(logCards(page)).toHaveCount(2);
   const names = await logCards(page).allInnerTexts();
   for (const [i, name] of names.entries()) {
