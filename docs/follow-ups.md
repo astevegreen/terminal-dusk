@@ -30,6 +30,12 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   extraPlay = escalateAt, quantum = last), and `packages/app/src/game/techRace.ts` looks up `STEP_POWER` by that
   power, not by the step's name, as a type-checked complete table, so a renamed step still shows the power the
   engine applies (from #902/#882). [3 Dec 2026, #882]
+- The map picture at the deepest zoom is shown about 2.1 times its pixels on a phone at device scale 3, not the 1.5 of
+  #878: the sharp tiles are built from the 5400 pixel Blue Marble on disk. Save NASA's
+  `world.topo.bathy.200407.3x21600x10800.jpg` in `map-sources/` (a download, needs the owner's yes), run
+  `pnpm map:build`, lower `MAX_MAGNIFICATION` in `packages/app/e2e/deepZoom.ts` to 1.6 and raise `MIN_GAIN` there to 2.1
+  (large screens zoom deeper, so their deepest zoom shows the 5400 pixel tiles over 2.3 times their pixels). Also, `worldArt.json` is
+  546 KB since tenths of a unit; relative path commands would shrink it. [3 Dec 2026, #878]
 - The card in play's folded tab (#775, `packages/app/src/game/playedCard.css`) lies over the map's bottom left
   corner, which only today's six-region layout leaves empty at Whole map; a new map (#479) must keep that corner clear
   (`e2e/cardFace.e2e.ts` `expectClearOf` fails if a country lands there). Zoomed views already keep clear of it
