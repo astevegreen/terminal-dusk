@@ -27,18 +27,17 @@ function useFlightFrom(deck: string | undefined, id: number | undefined, card: {
 function ContingencyDrawInner() {
   const shown = useContext(MoveBeat)?.contingency;
   const draw = shown?.draw ?? null;
-  const card = useRef<HTMLDivElement | null>(null);
+  const card = useRef<HTMLOutputElement | null>(null);
   useFlightFrom(draw?.deck, shown?.id, card);
   if (shown === undefined || shown === null || draw === null) return null;
   return (
-    <div
+    <output
       // One card for each beat, so two draws in a row each fly.
       key={shown.id}
       ref={card}
       className="deck-draw"
       data-testid="deck-draw"
       data-deck={draw.deck}
-      role="status"
       style={{ "--draw-ms": `${shown.ms}ms` } as CSSProperties}
     >
       <span className="deck-draw-deck">{DECK_WORDS[draw.deck]}</span>
@@ -50,7 +49,7 @@ function ContingencyDrawInner() {
           {draw.decided}
         </span>
       )}
-    </div>
+    </output>
   );
 }
 

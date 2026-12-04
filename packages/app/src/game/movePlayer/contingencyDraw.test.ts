@@ -1,33 +1,9 @@
 // What a beat shows of the Contingency decks (#888, step 4 of #883): the decks' cards left once a frame's events have
 // played up to a beat, which draw turns over on that beat, and what the draw decided. All of it comes from the events.
-import type { ContingencyDeck, DeckId, GameEvent } from "@terminal-dusk/engine";
+import type { GameEvent } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { contingencyBeat, drawLength, drawnPile, foldDecks } from "./contingencyDraw.ts";
-
-const decks = (): Record<DeckId, ContingencyDeck> => ({
-  lio: { cards: [1, 2, 3, 4, 5, 6], left: [1, 2, 3, 4, 5, 6] },
-  sae: { cards: [1, 2, 3, 4, 5, 6], left: [1, 2, 3, 4, 5, 6] },
-  world: { cards: [1, 2, 3, 4, 5, 6], left: [2, 3, 4] },
-});
-const drawn = (deck: DeckId, value: number): GameEvent => ({
-  kind: "contingencyDrawn",
-  visibility: "public",
-  deck,
-  value,
-});
-const reshuffled = (deck: DeckId): GameEvent => ({ kind: "contingencyDeckReshuffled", visibility: "public", deck });
-const tech = (draw: number, from: number, to: number): GameEvent => ({
-  kind: "techRaceAttempted",
-  visibility: "public",
-  side: "lio",
-  draw,
-  points: 1,
-  cost: 1,
-  bonus: 0,
-  from,
-  to,
-  first: false,
-});
+import { decks, drawn, reshuffled, tech } from "./test/deckFixture.ts";
 
 describe("foldDecks", () => {
   it("takes one card of the drawn number off the deck's cards left, up to the beat", () => {

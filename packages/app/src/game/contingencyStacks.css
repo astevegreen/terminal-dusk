@@ -8,6 +8,11 @@
   align-items: center;
   align-self: stretch;
   gap: calc(1 * var(--ui-px));
+  /* It is a fieldset, so a screen reader hears the group's name; here it is only a row. */
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 .game .strip-deck {
   position: relative;

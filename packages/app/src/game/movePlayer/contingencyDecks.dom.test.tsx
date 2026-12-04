@@ -7,6 +7,7 @@ import type { ContingencyDeck, DeckId, GameEvent } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { testScreen } from "../../test/screen.ts";
+import { drawn, reshuffled, tech as techAttempt } from "./test/deckFixture.ts";
 import { receive, start, beatNow } from "./moveQueue.ts";
 import {
   moved,
@@ -33,25 +34,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const drawn = (deck: DeckId, value: number): GameEvent => ({
-  kind: "contingencyDrawn",
-  visibility: "public",
-  deck,
-  value,
-});
-const reshuffled = (deck: DeckId): GameEvent => ({ kind: "contingencyDeckReshuffled", visibility: "public", deck });
-const tech = (draw: number, from: number, to: number): GameEvent => ({
-  kind: "techRaceAttempted",
-  visibility: "public",
-  side: "sae",
-  draw,
-  points: 1,
-  cost: 1,
-  bonus: 0,
-  from,
-  to,
-  first: false,
-});
+const tech = (draw: number, from: number, to: number): GameEvent => techAttempt(draw, from, to, "sae");
 
 /** `frame` with `deck` holding the cards `left`. */
 function withLeft(frame: Frame, deck: DeckId, left: number[]): Frame {

@@ -7,10 +7,10 @@
 // screen opens (openOne.ts).
 import { DECKS } from "@terminal-dusk/engine";
 import type { ContingencyDeck, DeckId, PublicState } from "@terminal-dusk/engine";
-import { memo, useContext, useEffect, useId, useRef, useState } from "react";
+import { memo, useContext, useId, useRef, useState } from "react";
 import { drawnPile } from "./movePlayer/contingencyDraw.ts";
 import { MoveBeat } from "./movePlayer/movePlaying.ts";
-import { announceOpen, onOtherOpen } from "./openOne.ts";
+import { useDismiss } from "./popoverDismiss.ts";
 import "./contingencyStacks.css";
 
 /** A deck's short name on its stack. */
@@ -24,33 +24,6 @@ export const DECK_WORDS: Readonly<Record<DeckId, string>> = {
 
 const cardsText = (count: number): string => `${count} card${count === 1 ? "" : "s"}`;
 const list = (numbers: readonly number[]): string => (numbers.length === 0 ? "none" : numbers.join(", "));
-
-/** Open while `open`: closes on Escape that nothing took first (the keyboard goes back to the stack), on a tap outside
- *  and when anything else on the screen opens. */
-function useDismiss(open: boolean, close: () => void, back: () => void, wrap: { current: HTMLElement | null }): void {
-  useEffect(() => {
-    if (!open) return;
-    announceOpen(document, "decks");
-    const onKey = (event: KeyboardEvent): void => {
-      if (event.key !== "Escape" || event.defaultPrevented) return;
-      event.preventDefault();
-      close();
-      back();
-    };
-    const onTap = (event: Event): void => {
-      if (!(event.target instanceof Node) || wrap.current?.contains(event.target)) return;
-      close();
-    };
-    const stopHearing = onOtherOpen(document, "decks", close);
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onTap);
-    return () => {
-      stopHearing();
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("pointerdown", onTap);
-    };
-  }, [open]);
-}
 
 function DeckList({
   id,
@@ -74,13 +47,14 @@ function ContingencyStacksInner({ pub }: Readonly<{ pub: PublicState }>) {
   const beat = useContext(MoveBeat)?.contingency ?? null;
   const decks = beat?.decks ?? pub.contingency;
   const [open, setOpen] = useState<DeckId | null>(null);
-  const wrap = useRef<HTMLDivElement | null>(null);
+  const wrap = useRef<HTMLFieldSetElement | null>(null);
   const buttons = useRef<Partial<Record<DeckId, HTMLButtonElement | null>>>({});
   const panelId = useId();
   // The deck open now, for the keyboard's way back: the list may switch from one stack to another while open.
   const openNow = useRef(open);
   openNow.current = open;
   useDismiss(
+    "decks",
     open !== null,
     () => setOpen(null),
     () => {
@@ -89,7 +63,8 @@ function ContingencyStacksInner({ pub }: Readonly<{ pub: PublicState }>) {
     wrap,
   );
   return (
-    <div ref={wrap} className="strip-decks" role="group" aria-label="Contingency decks">
+    <fieldset ref={wrap} className="strip-decks">
+      <legend className="sr-only">Contingency decks</legend>
       {DECKS.map((id) => {
         const deck = decks[id];
         return (
@@ -121,7 +96,7 @@ function ContingencyStacksInner({ pub }: Readonly<{ pub: PublicState }>) {
       {beat?.reshuffled != null && (
         <span className="sr-only">{`${DECK_WORDS[beat.reshuffled]} was shuffled back together.`}</span>
       )}
-    </div>
+    </fieldset>
   );
 }
 
