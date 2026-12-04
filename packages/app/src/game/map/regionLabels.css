@@ -32,9 +32,12 @@
   font-size: var(--map-region-name-size);
   font-weight: 700;
   letter-spacing: var(--map-region-name-spacing);
-  /* Tall enough for the ink of every font in --map-name-font: at 1, Windows's Segoe UI pokes 2 px out of the line's
-     box (replayEras, 844x390), as the larger letters did on a large screen. */
-  line-height: 1.25;
+  line-height: 1;
+  /* Windows's Segoe UI, first in --map-name-font, has a letter box a third taller than its size, so at a line height
+     of 1 its letters run 2 px out of the name's box (replayEras, 844x390). The padding makes the box hold them, and
+     the equal negative margin keeps the label the size it was, so it still clears the countries (labelPlaces.test.ts). */
+  padding-block: 0.17em;
+  margin-block: -0.17em;
   text-align: center;
   text-shadow: var(--map-region-name-shadow);
   text-transform: uppercase;
@@ -136,6 +139,9 @@
 }
 /* A large screen's bigger letters need a taller line, or their ink pokes out of the line's box (bigScreenStates). */
 @media (min-width: 1200px) {
+  .dm-label-name {
+    line-height: 1.25;
+  }
   .dm-chip-side {
     line-height: 1.3;
   }
