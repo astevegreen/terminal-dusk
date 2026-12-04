@@ -178,7 +178,7 @@ function MovePlayerInner({
       skip: toEnd,
       reveal:
         beat.holds && event.kind === "handRevealed"
-          ? { side: event.side, cards: event.cards, close: closeReveal }
+          ? { key: `${play.frame.seq}:${beat.index}`, side: event.side, cards: event.cards, close: closeReveal }
           : null,
       seenHand: event.kind === "handRevealedHidden" && event.side === play.frame.viewer,
     };

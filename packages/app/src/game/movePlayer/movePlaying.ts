@@ -9,7 +9,7 @@ import type { LogLine } from "../../eventPresentation.ts";
 
 /** A hand shown to the viewer, held open until it closes (#886): whose hand, its cards in hand order, and Close, which
  *  lets the move go on. */
-export type Reveal = { side: Side; cards: readonly CardId[]; close: () => void };
+export type Reveal = { key: string; side: Side; cards: readonly CardId[]; close: () => void };
 
 /** The beat playing now: its event's own log line, the event (the map highlights what it touches), the region the map
  *  moves to, and Skip; `reveal` is the hand panel this beat holds open, and `seenHand` is true while the viewer's own

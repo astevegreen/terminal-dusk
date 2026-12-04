@@ -18,7 +18,7 @@ export type Pile = {
   id: PileId;
   chips: readonly StripChip[];
   /** Given (both hands in a replay, #780): the sheet lists `chips` under these titles, in this order. */
-  parts?: readonly { title: string; chips: readonly StripChip[] }[];
+  parts?: readonly { key: string; title: string; chips: readonly StripChip[] }[];
   /** Given: the button's count in place of the number of chips ("4 · 5"). */
   count?: string;
   /** Given: the sheet's title in place of the pile's name and count. */
@@ -63,6 +63,7 @@ export function handsPileOf(
   affiliation: CardAffiliation,
 ): Pile {
   const parts = SIDES.map((side) => ({
+    key: side,
     title: `${SIDE_NAME[side]} hand (${hands[side].length})`,
     chips: chipsOf(hands[side], label, points, affiliation),
   }));

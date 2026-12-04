@@ -123,7 +123,8 @@ export async function walkLaterEras(page: Page, testInfo: TestInfo, run: StateRu
     const next = await nextUp(page);
     const live: Live = { page, testInfo, run, theme: await themeNow(page) };
     if (next === "over") return gameOver(live);
-    if (next === "scoring") await scoring(live);
-    else await decide(live);
+    if (next === "scoring")
+      await scoring(live); // NOSONAR: await in a loop, one step after another
+    else await decide(live); // NOSONAR: await in a loop, one step after another
   }
 }

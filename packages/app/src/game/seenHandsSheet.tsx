@@ -31,7 +31,8 @@ export function seenPile(
   const hands = seen.filter((hand) => hand.side !== viewer && hand.seq <= upTo).reverse();
   const first = hands[0];
   if (first === undefined) return null;
-  const parts = hands.map((hand) => ({
+  const parts = hands.map((hand, at) => ({
+    key: `${hand.seq}:${at}`,
     title: seenWhen(hand) || "Earlier",
     chips: chipsOf(hand.cards, label, points, affiliation),
   }));

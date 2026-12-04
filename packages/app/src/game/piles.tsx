@@ -85,6 +85,7 @@ function CardList({
   return (
     <section aria-label={title ?? undefined} className="pile-sheet-part">
       {title !== null && <h2 className="pile-sheet-part-title">{title}</h2>}
+      {chips.length === 0 && <p className="pile-sheet-empty">No cards</p>}
       <ul className="pile-sheet-cards">
         {chips.map((chip: StripChip) => (
           <li key={chip.card}>
@@ -135,17 +136,12 @@ export function PileSheet({ pile, onPick }: Readonly<{ pile: Pile; onPick: (card
               Close
             </button>
           </div>
-          {pile.chips.length === 0 ? (
+          {pile.chips.length === 0 && pile.parts === undefined ? (
             <p className="pile-sheet-empty">{words.empty}</p>
           ) : (
             <div className="pile-sheet-body">
-              {(pile.parts ?? [{ title: null, chips: pile.chips }]).map(({ title, chips }) => (
-                <CardList
-                  key={`${title ?? "all"}@${chips[0]?.card ?? ""}`}
-                  title={title}
-                  chips={chips}
-                  onPick={onPick}
-                />
+              {(pile.parts ?? [{ key: "all", title: null, chips: pile.chips }]).map(({ key, title, chips }) => (
+                <CardList key={key} title={title} chips={chips} onPick={onPick} />
               ))}
             </div>
           )}

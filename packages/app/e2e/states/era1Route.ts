@@ -226,9 +226,10 @@ export async function walkEra1(page: Page, testInfo: TestInfo, run: StateRun): P
   for (;;) {
     const next = await nextUp(page);
     if (next === "scoring") return eraScoring(walk);
-    await closedRegion(walk);
+    await closedRegion(walk); // NOSONAR: await in a loop, one step after another
     if (next === "over") throw new Error("the game ended before Era 1 scored");
-    if (next === "mine") await decide(walk);
-    else await aiHeld(walk);
+    if (next === "mine")
+      await decide(walk); // NOSONAR: await in a loop, one step after another
+    else await aiHeld(walk); // NOSONAR: await in a loop, one step after another
   }
 }

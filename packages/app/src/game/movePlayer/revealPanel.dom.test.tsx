@@ -100,4 +100,26 @@ describe("a hand shown to the viewer (#886)", () => {
     expect(line()).toBe("SAE placed 1 influence in Dunmoor for 1 point.");
     expect(page.querySelector('[data-testid="hand"]')?.getAttribute("data-seen")).toBeNull();
   });
+
+  it("leaves the panel open when Escape closes the menu opened over it, and closes it on the next Escape", async () => {
+    await played([shownToMe(["t7"])]);
+    await tap(page.querySelector(".game-menu-button"));
+    expect(page.querySelector<HTMLElement>(".game-menu-body")?.hidden).toBe(false);
+    await press("Escape");
+    expect(page.querySelector<HTMLElement>(".game-menu-body")?.hidden).toBe(true);
+    expect(panel()).not.toBeNull();
+    await press("Escape");
+    expect(panel()).toBeNull();
+  });
+
+  it("lists a hand seen with no cards as an empty hand under its heading, not as no hands seen", async () => {
+    await played([shownToMe([])], [{ seq: 1, side: "sae", cards: [], era: "era-1", turn: 3 }]);
+    await tap(page.querySelector('[data-testid="reveal-close"]'));
+    await wait(5000);
+    await tap(page.querySelector('[data-testid="seen-eye"]'));
+    const sheet = page.querySelector<HTMLElement>('[data-pile="rivalHand"]');
+    expect(sheet?.textContent).toContain("Era 1, turn 3");
+    expect(sheet?.textContent).toContain("No cards");
+    expect(sheet?.textContent).not.toContain("seen no cards");
+  });
 });

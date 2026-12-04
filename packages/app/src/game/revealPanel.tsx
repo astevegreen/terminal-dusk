@@ -13,7 +13,9 @@ import type { CardArt } from "./cardFace.tsx";
 import { ChipFace, chipName, chipsOf } from "./handCards.tsx";
 import { MoveBeat } from "./movePlayer/movePlaying.ts";
 import type { Reveal } from "./movePlayer/movePlaying.ts";
+import { dismissable } from "./drawerControl.ts";
 import { announceOpen } from "./openOne.ts";
+import { usePanels } from "./panels.tsx";
 import "./revealPanel.css";
 
 type Look = {
@@ -27,6 +29,10 @@ type Look = {
 function RevealBody({ reveal, look }: Readonly<{ reveal: Reveal; look: Look }>) {
   const [open, setOpen] = useState<CardId | null>(null);
   const panel = useRef<HTMLDialogElement>(null);
+  const { shown, pinnedLog } = usePanels();
+  // What is open over the panel (the menu, the log drawer, a pile's sheet), read when the key is pressed.
+  const over = useRef(false);
+  over.current = dismissable(shown, pinnedLog) !== null;
   const chips = chipsOf(reveal.cards, look.label, look.points, look.affiliation);
   const openChip = chips.find((chip) => chip.card === open);
   // The chip the keyboard goes back to when its card closes.
@@ -53,10 +59,12 @@ function RevealBody({ reveal, look }: Readonly<{ reveal: Reveal; look: Look }>) 
     back.current = open;
     setOpen(null);
   };
-  // Escape closes the open card, then the panel. Capture phase: it is taken before the screen's other Escape listeners.
+  // Escape closes the open card, then the panel, but only when nothing is open over it: a menu, a drawer, a sheet or a
+  // lifted card gets the key first. Capture phase, so it is taken before the screen's other Escape listeners.
   const onKey = useRef<(event: KeyboardEvent) => void>(() => {});
   onKey.current = (event) => {
     if (event.key !== "Escape" || event.defaultPrevented) return;
+    if (over.current || document.querySelector(".game-lifted:not([hidden])") !== null) return;
     event.preventDefault();
     event.stopPropagation();
     if (open === null) reveal.close();
@@ -114,7 +122,7 @@ function RevealBody({ reveal, look }: Readonly<{ reveal: Reveal; look: Look }>) 
 function RevealPanelInner(look: Readonly<Look>) {
   const reveal = useContext(MoveBeat)?.reveal ?? null;
   if (reveal === null) return null;
-  return <RevealBody key={`${reveal.side}:${reveal.cards.join(",")}`} reveal={reveal} look={look} />;
+  return <RevealBody key={reveal.key} reveal={reveal} look={look} />;
 }
 
 /** The panel, drawn inside the game screen's grid; nothing when no hand is being shown. */

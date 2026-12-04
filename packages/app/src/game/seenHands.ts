@@ -24,7 +24,7 @@ export function withSeenHands(
   before: Frame | null,
   era: EraId | null,
 ): readonly SeenHand[] {
-  if (seen.length > 0 && frame.seq <= seen[seen.length - 1]!.seq) return seen;
+  if (seen.length > 0 && frame.seq <= seen.at(-1)!.seq) return seen;
   const turn = before !== null && frame.seq === before.seq + 1 ? before.view.public.turn : null;
   const added: SeenHand[] = [];
   let now = era;
