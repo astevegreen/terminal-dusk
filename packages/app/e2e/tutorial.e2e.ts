@@ -151,6 +151,11 @@ for (const size of [
     await answerUntil(page, page.getByRole("status", { name: "Coach" }).getByText(FIRST_PLAY));
     await yourDecision(page).waitFor();
     await page.setViewportSize(size);
+    // The coach box is placed again for the new size a moment after the resize: measure once it has been, or the
+    // checks read its old 844 px layout (CI, #895). Every check below still runs on the settled screen.
+    await expect(async () => {
+      expect((await box(page.locator(".tutorial-coach"))).right).toBeLessThanOrEqual(size.width);
+    }).toPass({ timeout: 5_000 });
 
     await expectCoachClear(page);
     await expectTapTargets(page);
