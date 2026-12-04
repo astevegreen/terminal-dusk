@@ -48,7 +48,8 @@
   --map-region-name-4: #eed1ba;
   --map-region-name-5: #ede4c9;
   --map-region-name-closed: #cfd2d5;
-  --map-region-name-shadow: 0 0 2px #000, 0 0 6px rgb(0 0 0 / 0.8), 0 1px 1px #000;
+  --map-region-name-shadow:
+    0 0 calc(2 * var(--ui-px)) #000, 0 0 calc(6 * var(--ui-px)) rgb(0 0 0 / 0.8), 0 1px 1px #000;
   --map-link: #dfe5e8;
   --map-link-lit: #ffffff;
   --map-standing-none-lio: #7e96bf;
@@ -61,7 +62,7 @@
   --map-region-text: #e6edf3;
   --map-region-text-closed: #99a2ad;
   --map-region-text-on-picture: #f0fdfa;
-  --map-region-text-shadow: 0 0 6px #0f766e, 0 1px 2px #000;
+  --map-region-text-shadow: 0 0 calc(6 * var(--ui-px)) #0f766e, 0 1px calc(2 * var(--ui-px)) #000;
   --map-credit-text: #b4bcc6;
 
   --map-marker-text: #ffffff;
@@ -86,8 +87,9 @@
   --game-font: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --game-bar-bg: rgb(21 24 29 / 0.84);
   --game-panel-bg:
-    repeating-linear-gradient(90deg, rgb(94 234 212 / 0.05) 0 1px, rgb(0 0 0 / 0) 1px 24px),
-    repeating-linear-gradient(rgb(94 234 212 / 0.05) 0 1px, rgb(0 0 0 / 0) 1px 24px), rgb(21 24 29 / 0.96);
+    repeating-linear-gradient(90deg, rgb(94 234 212 / 0.05) 0 1px, rgb(0 0 0 / 0) 1px calc(24 * var(--ui-px))),
+    repeating-linear-gradient(rgb(94 234 212 / 0.05) 0 1px, rgb(0 0 0 / 0) 1px calc(24 * var(--ui-px))),
+    rgb(21 24 29 / 0.96);
   --game-edge: #2dd4bf;
   --game-ticker-bg: rgb(45 212 191 / 0.08);
   --track-bg: #1f242b;
@@ -95,12 +97,12 @@
   --track-marker: #f0fdfa;
   --track-marker-edge: #101317;
   --strip-chip-bg: rgb(28 33 40 / 0.92);
-  --lifted-shadow: 0 0 0 1px rgb(45 212 191 / 0.6), 0 0 14px rgb(45 212 191 / 0.35);
+  --lifted-shadow: 0 0 0 1px rgb(45 212 191 / 0.6), 0 0 calc(14 * var(--ui-px)) rgb(45 212 191 / 0.35);
   --game-disabled-fg: #a3a9b0;
   --decision-disabled-bg: #8a9096;
   --decision-disabled-fg: #15181d;
   --game-text-shadow: none;
-  --game-bar-shadow: 0 0 10px rgb(45 212 191 / 0.18);
+  --game-bar-shadow: 0 0 calc(10 * var(--ui-px)) rgb(45 212 191 / 0.18);
   --game-button-bg: rgb(21 24 29 / 0.9);
   --game-ticker-mark-fg: #5eead4;
   --game-ticker-mark-bg: rgb(0 0 0 / 0);
@@ -131,13 +133,15 @@
   /* Numbers line up, as in a table of figures. */
   font-variant-numeric: tabular-nums;
 }
-/* Buttons on the furniture are thin neon outlines. The ticker and the hand's chips have their own look. */
+/* Buttons on the furniture are thin neon outlines. The ticker and the hand's chips have their own look. A move's Skip
+   (#885) wears the look on its face only: the rest of its tap target is unseen. */
 :root
   [data-theme="dashboard"]
   :is(.game-top, .game-prompt, .game-banner, .game-drawer, .game-lifted, .game-menu-body, .dm-tools, .replay-controls)
-  button:not(.game-ticker) {
+  button:not(.game-ticker, .game-beat-skip),
+:root [data-theme="dashboard"] .game-beat-skip-face {
   border: 1px solid var(--game-edge);
-  border-radius: 3px;
+  border-radius: calc(3 * var(--ui-px));
   background: var(--game-button-bg);
   color: var(--game-fg);
   font: inherit;
@@ -150,5 +154,5 @@
   [data-theme="dashboard"]
   :is(.screen, .home-panel, .game-page > :not(.game):not(:has(> .game)), .game-page > .full-game-offer)
   :is(button, summary, input) {
-  border-radius: 3px;
+  border-radius: calc(3 * var(--ui-px));
 }

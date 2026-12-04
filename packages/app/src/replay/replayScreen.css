@@ -10,11 +10,11 @@
   flex: none;
   align-items: center;
   align-self: stretch;
-  gap: 2px;
+  gap: calc(2 * var(--ui-px));
   box-sizing: border-box;
-  width: calc(23.2em + 100px);
+  width: calc(23.2em + calc(100 * var(--ui-px)));
   min-width: 0;
-  padding: 0 4px;
+  padding: 0 calc(4 * var(--ui-px));
   background: var(--strip-bg);
   white-space: nowrap;
 }
@@ -27,7 +27,7 @@
 .game .replay-controls > button {
   box-sizing: border-box;
   align-self: stretch;
-  padding: 0 6px;
+  padding: 0 calc(6 * var(--ui-px));
   border: 0;
   border-right: 1px solid var(--game-edge);
   background: none;
@@ -41,6 +41,6 @@
   cursor: default;
 }
 .game .replay-move {
-  padding: 0 6px;
+  padding: 0 calc(6 * var(--ui-px));
   font-size: var(--type-xs);
 }

@@ -23,7 +23,7 @@
    lines, as on a printed atlas. */
 .dm-label-name,
 .dm-chip-side {
-  -webkit-text-stroke: 2px var(--map-halo);
+  -webkit-text-stroke: calc(2 * var(--ui-px)) var(--map-halo);
   paint-order: stroke fill;
 }
 .dm-label-name {
@@ -61,13 +61,13 @@
    the picture (#783, part 3). */
 .dm-label-closed {
   font-size: var(--map-label-closed-size);
-  line-height: calc(var(--map-chip-line) - 3px);
+  line-height: calc(var(--map-chip-line) - calc(3 * var(--ui-px)));
   position: absolute;
   top: 0;
-  left: calc(100% + 4px);
+  left: calc(100% + calc(4 * var(--ui-px)));
   white-space: nowrap;
   text-transform: uppercase;
-  border-radius: 3px;
+  border-radius: calc(3 * var(--ui-px));
   background: color-mix(in srgb, var(--map-label-backing) calc(var(--map-backing-opacity) * 100%), transparent);
   box-shadow: 0 0 0 var(--map-halo-width)
     color-mix(in srgb, var(--map-label-backing) calc(var(--map-backing-opacity) * 100%), transparent);
@@ -80,18 +80,18 @@
 .dm-chip-side {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: calc(3 * var(--ui-px));
   font-family: var(--map-name-font);
   font-size: var(--map-chip-font-size);
   font-weight: 600;
   letter-spacing: 0.04em;
-  line-height: 11px;
+  line-height: calc(11 * var(--ui-px));
   text-shadow: var(--map-region-name-shadow);
   white-space: nowrap;
 }
 .dm-chip-side + .dm-chip-side::before {
   content: "\00b7";
-  margin: 0 5px 0 2px;
+  margin: 0 calc(5 * var(--ui-px)) 0 calc(2 * var(--ui-px));
 }
 .dm-chip-side[data-side="lio"] {
   color: var(--side-lio-text);
@@ -108,7 +108,7 @@
 }
 .dm-pips {
   display: inline-flex;
-  gap: 2px;
+  gap: calc(2 * var(--ui-px));
 }
 .dm-pip {
   width: var(--map-pip-size);
@@ -128,7 +128,16 @@
 }
 /* The keyboard's focus rings the label as well as the region's edge. */
 .dm-region:focus-visible .dm-label {
-  outline: 2px solid var(--map-focus);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 calc(4px + var(--map-halo-width)) var(--map-halo);
+  outline: calc(2 * var(--ui-px)) solid var(--map-focus);
+  outline-offset: calc(2 * var(--ui-px));
+  box-shadow: 0 0 0 calc(calc(4 * var(--ui-px)) + var(--map-halo-width)) var(--map-halo);
+}
+/* A large screen's bigger letters need a taller line, or their ink pokes out of the line's box (bigScreenStates). */
+@media (min-width: 1200px) {
+  .dm-label-name {
+    line-height: 1.25;
+  }
+  .dm-chip-side {
+    line-height: 1.3;
+  }
 }

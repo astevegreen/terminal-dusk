@@ -64,6 +64,11 @@ describe("tap targets", () => {
     expect(targetOf("plaque", PLAQUE_LARGE)).toEqual({ w: 62, h: 44 });
   });
 
+  it("hold a badge drawn larger than 44 px on a big screen (#879): 26x18 times 2.7 at 3840x2160", () => {
+    expect(targetOf("badge", PLAQUE, { w: 70.2, h: 48.6 })).toEqual({ w: 70.2, h: 48.6 });
+    expect(targetOf("badge", PLAQUE, { w: 46.8, h: 32.4 })).toEqual({ w: 46.8, h: 44 });
+  });
+
   const view = { scale: 1, x: 0, y: 0 };
   const countries = { cuba: { x: 100, y: 100 }, mexico: { x: 130, y: 100 } };
   it("where two badges' targets overlap, a tap goes to the badge whose centre is nearer", () => {

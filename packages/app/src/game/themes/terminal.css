@@ -48,7 +48,8 @@
   --map-region-name-4: #eed1ba;
   --map-region-name-5: #ede4c9;
   --map-region-name-closed: #cfd2d5;
-  --map-region-name-shadow: 0 0 2px #000, 0 0 6px rgb(0 0 0 / 0.8), 0 1px 1px #000;
+  --map-region-name-shadow:
+    0 0 calc(2 * var(--ui-px)) #000, 0 0 calc(6 * var(--ui-px)) rgb(0 0 0 / 0.8), 0 1px 1px #000;
   --map-link: #dfe5e8;
   --map-link-lit: #ffffff;
   --map-standing-none-lio: #7894bf;
@@ -61,7 +62,7 @@
   --map-region-text: #9dffa8;
   --map-region-text-closed: #6fa078;
   --map-region-text-on-picture: #c8ffce;
-  --map-region-text-shadow: 0 0 4px #0b3d12, 0 1px 2px #000;
+  --map-region-text-shadow: 0 0 calc(4 * var(--ui-px)) #0b3d12, 0 1px calc(2 * var(--ui-px)) #000;
   --map-credit-text: #b8e6bf;
 
   --map-marker-text: #ffffff;
@@ -84,7 +85,9 @@
   --game-bg: #050a05;
   --game-fg: #9dffa8;
   --game-font: "Cascadia Mono", Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
-  --game-bar-bg: repeating-linear-gradient(rgb(90 255 120 / 0.05) 0 1px, rgb(0 0 0 / 0) 1px 3px), rgb(3 12 4 / 0.84);
+  --game-bar-bg:
+    repeating-linear-gradient(rgb(90 255 120 / 0.05) 0 1px, rgb(0 0 0 / 0) 1px calc(3 * var(--ui-px))),
+    rgb(3 12 4 / 0.84);
   --game-panel-bg: rgb(3 12 4 / 0.95);
   --game-edge: #35a042;
   --game-ticker-bg: rgb(90 255 120 / 0.08);
@@ -93,11 +96,11 @@
   --track-marker: #c8ffce;
   --track-marker-edge: #020602;
   --strip-chip-bg: rgb(6 22 8 / 0.92);
-  --lifted-shadow: 0 0 12px rgb(90 255 120 / 0.35);
+  --lifted-shadow: 0 0 calc(12 * var(--ui-px)) rgb(90 255 120 / 0.35);
   --game-disabled-fg: #7ab883;
   --decision-disabled-bg: #5f9966;
   --decision-disabled-fg: #050a05;
-  --game-text-shadow: 0 0 4px rgb(90 255 120 / 0.45);
+  --game-text-shadow: 0 0 calc(4 * var(--ui-px)) rgb(90 255 120 / 0.45);
   --game-bar-shadow: none;
   --game-button-bg: rgb(3 12 4 / 0.9);
   --game-ticker-mark-fg: #c8ffce;
@@ -127,11 +130,13 @@
   --emblem-ring-track: #4e6e53;
 }
 
-/* Buttons on the furniture are green-outlined keys on black. The ticker and the hand's chips have their own look. */
+/* Buttons on the furniture are green-outlined keys on black. The ticker and the hand's chips have their own look. A
+   move's Skip (#885) wears the look on its face only: the rest of its tap target is unseen. */
 :root
   [data-theme="terminal"]
   :is(.game-top, .game-prompt, .game-banner, .game-drawer, .game-lifted, .game-menu-body, .dm-tools, .replay-controls)
-  button:not(.game-ticker) {
+  button:not(.game-ticker, .game-beat-skip),
+:root [data-theme="terminal"] .game-beat-skip-face {
   border: 1px solid var(--game-edge);
   border-radius: 0;
   background: var(--game-button-bg);

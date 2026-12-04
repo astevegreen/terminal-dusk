@@ -151,7 +151,7 @@ different platforms."
    Plaques show wherever they fit.
 5. **One thing open at a time.** A lifted card, the log drawer and the details panel each close when another opens.
 6. **One layout for every screen.** A large screen gets bigger cards, bigger text and room to pin the log open; it
-   never gets a different board.
+   never gets a different board. From 1280x800 up to 3840x2160 the whole furniture grows by one scale (below).
 7. **One layout for every era.** The era themes (#481) restyle the furniture; they never move it.
 8. **Whose turn it is shows at a glance**, without reading: the emblem, the deadline ring online, the home box
    pulsing, and the thin banner (note 5).
@@ -236,11 +236,22 @@ On a large screen the same pieces get more room. The hand shows bigger cards wit
 larger, and the log can be pinned open on the right, where it takes a quarter of the width and the map fits beside
 it.
 
+**How the furniture grows above 1280x800 (#879).** One scale drives every piece: the screen's size over 1280x800 (its
+width or its height, whichever gives the smaller number), never below 1 and at most 3. It is 1 on a phone and at
+1280x800 (so those look as they always did), 1.35 at 1920x1080, 1.8 at 2560x1440 and 2.7 at 3840x2160. The status
+strip, thin banner, hand strip and its cards, the lifted card, the decision card, the scoring card, the panels, the
+drawers, the map tools, the region header, the country plaques and badges, the country details box and the text are all
+their 1280x800 size times that scale, so a big screen looks like the 1280x800 one, only larger. Nothing grows on its own.
+In the stylesheets the scale is the length `--ui-px` (typeScale.css): every size is `calc(N * var(--ui-px))`, N being
+its size at 1280x800. The map drawing itself is not scaled by it: it zooms to fill the map area, and "Whole map" keeps
+every country clear of the furniture and shows plaques wherever they fit, as at any size.
+
 ## A turn, start to finish
 
 1. **The rival moves.**
    - The banner says "SAE is playing…", and the map moves to the region where it plays.
-   - The countries it touched pulse, the newest move shows, and the map returns to the whole view.
+   - Its move plays one event at a time (The move player, below): the countries it touched pulse, the newest move
+     shows, and the map returns to the whole view.
 2. **Your turn.** The banner says "Your move: play a card" and your home box pulses. Online, your emblem's ring starts
    to run down (note 5). The hand strip comes alive.
 3. **You tap a card.** It lifts, whole, with "Play the event" and "Spend 3 points".
@@ -255,6 +266,34 @@ it.
      country's details, or picks a glowing one, and the wheel and a trackpad pinch zoom. The map tells a mouse from a
      finger by the pointer event's type, not by the platform, so a touch laptop's finger taps zoom as a phone's do.
 6. **The turn passes.** The card goes to the Discard, the newest move shows, and the rival's turn begins.
+
+## The move player
+
+The owner chose this on 3 Dec 2026 (#883, step 1: "All recommended"; `docs/proposals/visible-events.md`, piece 1),
+built in #885:
+
+- When a frame arrives with several events, the screen plays them one at a time. Each event gets a beat, about 0.7 s at
+  Normal. The thin banner says what is happening now, with Skip beside it, and the map lights the country the event
+  acts on and moves to that country's region, then back to the whole map at the end.
+- Your own events play at Fast. Skip, a tap anywhere or Escape jumps to the end. The next decision waits until the move
+  has played or been skipped.
+- The menu has a Move speed setting: Slow, Normal, Fast or Instant, kept between games. A device that asks for less
+  motion gets Instant, and its lit countries hold still instead of pulsing.
+- It works in every mode: against the AI, online, watching, Test mode, the replay and the tutorial, where the coach
+  keeps the step's words until the move has finished.
+
+Claude's choices, not the owner's words (Decision (architect) on #885):
+
+- Slow is 1.2 s a beat and Fast 0.35 s, for the owner to tune. Instant shows each frame at once, as before.
+- Drawing a card, a hidden draw, the opening picks revealed, a region scored and a marker get no beat of their own:
+  each sounds with the next event that has one. A region scored goes to the scoring walk, after the events before it.
+- The banner's line is the event's own log line ("SAE placed 1 influence in Poland for 1 point."), so the banner never
+  says more than the log. Until the move ends, the screen keeps the numbers from before it.
+- A tap skips once it has done its own work on the screen (a menu opens, a card opens to read), so it never lands on a
+  choice that the end of the move brings. Skip is a 44 px tap target, but only its face in the banner's row is drawn.
+- A replay plays only its next step, and nobody's events are hurried there; a jump of several steps shows at once.
+- With more than 12 beats waiting (a watcher whose tab slept), the oldest frames show at once, with no sound.
+- When the device asks for less motion, the menu says so and keeps the chosen speed for later.
 
 ## What stays the same
 

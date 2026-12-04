@@ -7,15 +7,15 @@
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 5px;
-  padding: 2px 7px 3px 4px;
+  gap: calc(5 * var(--ui-px));
+  padding: calc(2 * var(--ui-px)) calc(7 * var(--ui-px)) calc(3 * var(--ui-px)) calc(4 * var(--ui-px));
   border: 1px solid var(--dm-home-edge);
   border-radius: var(--map-plaque-radius);
   background: var(--map-plaque-fill);
-  box-shadow: 0 1px 4px color-mix(in srgb, var(--map-halo) 60%, transparent);
+  box-shadow: 0 1px calc(4 * var(--ui-px)) color-mix(in srgb, var(--map-halo) 60%, transparent);
   color: var(--map-marker-text);
   font: 600 var(--type-map-10) / 1.1 var(--map-name-font);
-  translate: calc(46px - 50%) calc(24px - 50%);
+  translate: calc(calc(46 * var(--ui-px)) - 50%) calc(calc(24 * var(--ui-px)) - 50%);
   scale: calc(1 / var(--dm-scale, 1));
   /* Over the regions' labels (regionLabels.css, #773). */
   z-index: 1;
@@ -35,8 +35,8 @@
 }
 .dm-home-emblem {
   flex: none;
-  width: 14px;
-  height: 14px;
+  width: calc(14 * var(--ui-px));
+  height: calc(14 * var(--ui-px));
 }
 .dm-home-words {
   display: flex;
@@ -60,8 +60,8 @@
   --dm-home-glow: var(--dm-home-edge);
   box-shadow:
     0 0 0 1px var(--dm-home-edge),
-    0 0 10px 1px color-mix(in srgb, var(--dm-home-glow) 60%, transparent),
-    0 1px 4px color-mix(in srgb, var(--map-halo) 60%, transparent);
+    0 0 calc(10 * var(--ui-px)) 1px color-mix(in srgb, var(--dm-home-glow) 60%, transparent),
+    0 1px calc(4 * var(--ui-px)) color-mix(in srgb, var(--map-halo) 60%, transparent);
   animation: dm-home-pulse var(--map-home-pulse-time) ease-in-out infinite;
 }
 @keyframes dm-home-pulse {
@@ -69,14 +69,14 @@
   100% {
     box-shadow:
       0 0 0 1px var(--dm-home-edge),
-      0 0 4px 0 color-mix(in srgb, var(--dm-home-glow) 30%, transparent),
-      0 1px 4px color-mix(in srgb, var(--map-halo) 60%, transparent);
+      0 0 calc(4 * var(--ui-px)) 0 color-mix(in srgb, var(--dm-home-glow) 30%, transparent),
+      0 1px calc(4 * var(--ui-px)) color-mix(in srgb, var(--map-halo) 60%, transparent);
   }
   50% {
     box-shadow:
       0 0 0 1px var(--dm-home-edge),
-      0 0 var(--map-home-glow-ring) 2px color-mix(in srgb, var(--dm-home-glow) 70%, transparent),
-      0 1px 4px color-mix(in srgb, var(--map-halo) 60%, transparent);
+      0 0 var(--map-home-glow-ring) calc(2 * var(--ui-px)) color-mix(in srgb, var(--dm-home-glow) 70%, transparent),
+      0 1px calc(4 * var(--ui-px)) color-mix(in srgb, var(--map-halo) 60%, transparent);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -86,12 +86,12 @@
 }
 @media (min-width: 1200px) {
   .dm-home {
-    padding: 4px 10px 5px 6px;
+    padding: calc(4 * var(--ui-px)) calc(10 * var(--ui-px)) calc(5 * var(--ui-px)) calc(6 * var(--ui-px));
     font-size: var(--type-map-12);
   }
   .dm-home-emblem {
-    width: 22px;
-    height: 22px;
+    width: calc(22 * var(--ui-px));
+    height: calc(22 * var(--ui-px));
   }
   .dm-home-tag {
     font-size: var(--type-map-10);

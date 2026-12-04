@@ -24,7 +24,7 @@ import {
 import type { Bounds, View } from "./fitTransform.ts";
 import { NO_GESTURE, pointerDown, pointerMove, pointerUp, wheelFactor } from "./gestures.ts";
 import type { Point, Rect, Size } from "./layout.ts";
-import { PLAQUE, framePad, markerForm, onScreen, regionsTappable } from "./markerForm.ts";
+import { BADGE, PLAQUE, framePad, markerForm, onScreen, regionsTappable } from "./markerForm.ts";
 import type { MarkerForm } from "./markerForm.ts";
 import { nearestRegion } from "./regionCycle.ts";
 
@@ -80,6 +80,8 @@ export type MapControl = {
   top: () => number;
   /** A plaque's size on screen now, in CSS px, from the stylesheet (it is larger on a large screen). */
   plaque: () => Size;
+  /** A badge's size on screen now, in CSS px, from the stylesheet (it grows on a big screen, #879). */
+  badge: () => Size;
   /** Fits the view to the map area's new size: still the whole map if it was, otherwise within the clamps. */
   resize: () => void;
   dispose: () => void;
@@ -130,6 +132,10 @@ export function controlMap(
   const plaque = (): Size => ({
     w: cssPx(wrapper, "--map-plaque-w") ?? PLAQUE.w,
     h: cssPx(wrapper, "--map-plaque-h") ?? PLAQUE.h,
+  });
+  const badge = (): Size => ({
+    w: cssPx(wrapper, "--map-badge-w") ?? BADGE.w,
+    h: cssPx(wrapper, "--map-badge-h") ?? BADGE.h,
   });
   const wholeOn = (size: Size): View =>
     frame === undefined
@@ -323,6 +329,7 @@ export function controlMap(
     region: () => named,
     top,
     plaque,
+    badge,
     resize,
     dispose: () => {
       clearTimeout(wheelTimer);

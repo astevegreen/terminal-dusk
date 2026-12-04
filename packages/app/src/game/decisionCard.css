@@ -5,9 +5,9 @@
    the countries it asks for. The big card lies over the map's foot, as the lifted card does, wholly between the status
    strip and the hand strip, never scrolling inside. Sizes and colours are variables on .game for the era themes. */
 .game {
-  --decision-w: 820px;
-  --decision-pad: 8px;
-  --decision-gap: 14px;
+  --decision-w: calc(820 * var(--ui-px));
+  --decision-pad: calc(8 * var(--ui-px));
+  --decision-gap: calc(14 * var(--ui-px));
   --decision-yes-bg: var(--game-fg);
   --decision-yes-fg: var(--game-bg);
   --decision-no-edge: var(--game-fg);
@@ -18,21 +18,21 @@
 }
 @media (min-width: 1000px) {
   .game {
-    --decision-w: 900px;
-    --decision-pad: 12px;
+    --decision-w: calc(900 * var(--ui-px));
+    --decision-pad: calc(12 * var(--ui-px));
   }
 }
 .game .asking-card {
   order: -1;
   box-sizing: border-box;
   flex: none;
-  min-width: 44px;
-  min-height: 44px;
+  min-width: calc(44 * var(--ui-px));
+  min-height: calc(44 * var(--ui-px));
   max-width: 18em;
-  padding: 0 12px;
+  padding: 0 calc(12 * var(--ui-px));
   border: 1px solid var(--game-edge);
   border-left: var(--strip-chip-edge) solid var(--strip-neutral);
-  border-radius: 6px;
+  border-radius: calc(6 * var(--ui-px));
   background: var(--lifted-bg);
   color: inherit;
   font: inherit;
@@ -51,8 +51,8 @@
 }
 .game .asking-card:focus-visible,
 .game .decision-card button:focus-visible {
-  outline: 3px solid var(--game-fg);
-  outline-offset: -3px;
+  outline: calc(3 * var(--ui-px)) solid var(--game-fg);
+  outline-offset: calc(-3 * var(--ui-px));
 }
 /* The big card takes no height in the banner row: it rises from the row's foot over the map. */
 .game > .game-banner:has(> .decision-card[data-size="big"]) {
@@ -66,19 +66,19 @@
 .game .decision-card[data-size="big"] {
   position: absolute;
   right: 0;
-  bottom: 4px;
+  bottom: calc(4 * var(--ui-px));
   left: 0;
   z-index: 2;
   box-sizing: border-box;
   display: grid;
-  gap: 6px;
-  width: min(var(--decision-w), calc(100cqw - 16px));
+  gap: calc(6 * var(--ui-px));
+  width: min(var(--decision-w), calc(100cqw - calc(16 * var(--ui-px))));
   margin: 0 auto;
-  max-height: calc(100cqh - var(--game-strip-h) - var(--game-top-h) - var(--game-prompt-h) - 12px);
+  max-height: calc(100cqh - var(--game-strip-h) - var(--game-top-h) - var(--game-prompt-h) - calc(12 * var(--ui-px)));
   padding: var(--decision-pad);
   overflow: hidden;
   border: 1px solid var(--game-edge);
-  border-radius: 6px;
+  border-radius: calc(6 * var(--ui-px));
   background: var(--lifted-bg);
   box-shadow: var(--lifted-shadow);
   white-space: normal;
@@ -97,19 +97,20 @@
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   gap: var(--decision-gap);
-  background: linear-gradient(var(--decision-break), var(--decision-break)) center / 2px 90% no-repeat;
+  background: linear-gradient(var(--decision-break), var(--decision-break)) center / calc(2 * var(--ui-px)) 90%
+    no-repeat;
 }
 .game[data-theme] > .game-banner .decision-halves > button {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 6px 10px;
-  border: 2px solid var(--decision-no-edge);
-  border-radius: 6px;
+  gap: calc(2 * var(--ui-px));
+  min-width: calc(44 * var(--ui-px));
+  min-height: calc(44 * var(--ui-px));
+  padding: calc(6 * var(--ui-px)) calc(10 * var(--ui-px));
+  border: calc(2 * var(--ui-px)) solid var(--decision-no-edge);
+  border-radius: calc(6 * var(--ui-px));
   background: transparent;
   color: var(--game-fg);
   font: inherit;
@@ -140,15 +141,15 @@
 .game[data-theme] > .game-banner .decision-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: calc(6 * var(--ui-px));
 }
 .game[data-theme] > .game-banner .decision-chip {
   box-sizing: border-box;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 10px;
-  border: 2px solid var(--decision-no-edge);
-  border-radius: 6px;
+  min-width: calc(44 * var(--ui-px));
+  min-height: calc(44 * var(--ui-px));
+  padding: 0 calc(10 * var(--ui-px));
+  border: calc(2 * var(--ui-px)) solid var(--decision-no-edge);
+  border-radius: calc(6 * var(--ui-px));
   background: transparent;
   color: var(--game-fg);
   font: inherit;
@@ -168,20 +169,20 @@
 /* The card that asks, open whole over the decision card, with Close: the lifted card's room and box. */
 .game .game-asking {
   position: fixed;
-  right: 8px;
-  bottom: calc(var(--game-strip-h) + 4px);
-  left: 8px;
+  right: calc(8 * var(--ui-px));
+  bottom: calc(var(--game-strip-h) + calc(4 * var(--ui-px)));
+  left: calc(8 * var(--ui-px));
   z-index: 4;
   box-sizing: border-box;
   width: fit-content;
-  max-width: calc(100% - 16px);
-  max-height: calc(100cqh - var(--game-strip-h) - var(--game-top-h) - var(--game-prompt-h) - 12px);
+  max-width: calc(100% - calc(16 * var(--ui-px)));
+  max-height: calc(100cqh - var(--game-strip-h) - var(--game-top-h) - var(--game-prompt-h) - calc(12 * var(--ui-px)));
   margin: 0 auto;
-  padding: 6px 8px;
+  padding: calc(6 * var(--ui-px)) calc(8 * var(--ui-px));
   overflow: auto;
   border: 1px solid var(--game-edge);
   border-left: var(--strip-chip-edge) solid var(--strip-neutral);
-  border-radius: 6px;
+  border-radius: calc(6 * var(--ui-px));
   background: var(--lifted-bg);
   box-shadow: var(--lifted-shadow);
   white-space: normal;
