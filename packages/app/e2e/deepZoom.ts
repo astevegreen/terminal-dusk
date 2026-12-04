@@ -17,7 +17,7 @@ const world = (area: Locator): Locator => area.locator(".dm-world");
 /** Wheels in at the screen point (x, y), then waits for the view to settle (no will-change on the wrapper). */
 export async function wheelToDeepest(page: Page, area: Locator, at: { x: number; y: number }): Promise<void> {
   await page.mouse.move(at.x, at.y);
-  for (let i = 0; i < 40; i++) await page.mouse.wheel(0, -400);
+  for (let i = 0; i < 40; i++) await page.mouse.wheel(0, -400); // NOSONAR: await in a loop, one wheel step after another
   await expect.poll(() => world(area).evaluate((el) => (el as HTMLElement).dataset["whole"])).not.toBe("true");
   await expect.poll(() => world(area).evaluate((el) => (el as HTMLElement).style.willChange)).toBe("");
 }
