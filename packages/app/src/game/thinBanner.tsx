@@ -4,7 +4,8 @@
 // seconds; it stays while it has the focus or while the log it opened is open, so there is always a control to give
 // the focus back to. A new prompt replaces it at once. Decision (architect) on #770. Once the line has gone, the
 // banner says whom the game waits on while the viewer is not to move ("SAE is playing…", #771), or the result. While an
-// era's scoring walks, all of these wait for Continue (#785): only the page's warning and a refused answer show.
+// era's scoring walks, all of these wait for Continue (#785): only the page's warning and a refused answer show. While a
+// move plays (#885), the event playing now shows in the newest line's place, with Skip (movePlayer/beatLine.tsx).
 import { memo, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { lineText } from "../eventPresentation.ts";
@@ -12,6 +13,7 @@ import type { LogLine } from "../eventPresentation.ts";
 import { realTimers } from "../online/timers.ts";
 import type { Timers } from "../online/timers.ts";
 import { Chevron } from "./icons.tsx";
+import { BeatLine } from "./movePlayer/beatLine.tsx";
 import { usePanels } from "./panels.tsx";
 import "./thinBanner.css";
 
@@ -112,13 +114,16 @@ export function ThinBanner({
       {alert}
       {question}
       {typeof refusal === "string" && <output role="alert">{`Refused: ${refusal}`}</output>}
-      <NewestLine
-        line={newest === undefined ? undefined : lineText(newest)}
-        count={log.length}
-        quiet={question === null && !walking}
-      >
-        {after(result, waiting)}
-      </NewestLine>
+      {/* While a move plays, the event playing now and Skip take the newest line's place (#885). */}
+      <BeatLine>
+        <NewestLine
+          line={newest === undefined ? undefined : lineText(newest)}
+          count={log.length}
+          quiet={question === null && !walking}
+        >
+          {after(result, waiting)}
+        </NewestLine>
+      </BeatLine>
     </section>
   );
 }

@@ -26,6 +26,7 @@ import { headerRoom, showInHeader } from "./map/RegionHeader.tsx";
 import { controlMap } from "./map/mapControl.ts";
 import { playedTabRoom } from "./playedCard.tsx";
 import { ScoringFocus } from "./scoringFocus.ts";
+import { MoveBeat } from "./movePlayer/movePlaying.ts";
 import type { MapControl } from "./map/mapControl.ts";
 import { pickState, tappable, type MapPicks } from "./map/mapPicks.ts";
 import { MapPanel } from "./map/MapPanel.tsx";
@@ -99,10 +100,13 @@ function ZoomableMapInner({
   const control = useRef<MapControl | null>(null);
   const layout = useMemo(() => (pub.map === undefined ? undefined : layoutFor(pub.map)), [pub.map]);
   // The highlight: the countries this frame's events touched, until the next frame. Each new batch of events flips
-  // the pulse's beat, so they pulse again even when the last batch touched them too (pulse.ts; L9, #489).
-  const touched = useMemo(() => new Set<CountryId>(touchedCountries(events)), [events]);
-  const [pulse, setPulse] = useState<Pulse>({ events, beat: 0 });
-  const next = nextPulse(pulse, events);
+  // the pulse's beat, so they pulse again even when the last batch touched them too (pulse.ts; L9, #489). While a move
+  // plays (#885), the batch is the event playing now.
+  const move = useContext(MoveBeat);
+  const lit = move?.events ?? events;
+  const touched = useMemo(() => new Set<CountryId>(touchedCountries(lit)), [lit]);
+  const [pulse, setPulse] = useState<Pulse>({ events: lit, beat: 0 });
+  const next = nextPulse(pulse, lit);
   if (next !== pulse) setPulse(next);
   const byCountry = useMemo(() => picksByCountry(choices), [choices]);
   const picks = useMemo<MapPicks | undefined>(
@@ -241,6 +245,20 @@ function ZoomableMapInner({
     }
     // The region it shows is what makes it zoom; the layout is the same object for a map of the same size.
   }, [scoring, mode, w, h]);
+  // A move playing (#885) moves the map to the region of each event as the region changes, and back to the whole map
+  // when the move ends, unless a scoring walk takes over from it.
+  const moveRegion = move?.region ?? null;
+  const moved = useRef(false);
+  useEffect(() => {
+    if (moveRegion !== null) {
+      moved.current = true;
+      showRegion(moveRegion);
+    } else if (move === null && moved.current) {
+      moved.current = false;
+      if (scoring === null) control.current?.whole();
+    }
+    // Only a change of region moves the map; the layout is the same object for a map of the same size.
+  }, [moveRegion, move === null, mode, w, h]);
   const stepBy = (by: 1 | -1): void => {
     if (layout === undefined || pub.map === undefined) return;
     const id = stepRegion(regionCycle(layout, pub.map), control.current?.region(), by);

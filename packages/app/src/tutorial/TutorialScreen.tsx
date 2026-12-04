@@ -69,6 +69,7 @@ export function TutorialGame({
         <TutorialCoach
           lesson={lesson}
           coaching={coaching}
+          seq={snapshot.frame?.seq}
           map={snapshot.frame?.view.public.map}
           onSkip={() => started.match?.skip()}
         />
