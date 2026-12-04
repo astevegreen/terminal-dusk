@@ -15,3 +15,42 @@
   vertical-align: middle;
   cursor: pointer;
 }
+/* A move's lines sit together under the side that made them (#892): the move's first line has the side's name over it,
+   drawn from its data-head, so each line stays one list item with its number. */
+.game .game-log li[data-head] {
+  position: relative;
+  margin-top: calc(6 * var(--ui-px));
+  padding-top: 1.4em;
+}
+.game .game-log li[data-head]::before {
+  content: attr(data-head);
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0 calc(6 * var(--ui-px));
+  border-left: calc(3 * var(--ui-px)) solid var(--map-lio);
+  font-weight: bold;
+}
+.game .game-log li[data-head][data-side="sae"]::before {
+  border-left-color: var(--map-sae);
+}
+/* The button after a line that touched countries: a ring that outlines them on the map, 44 px each way, lit while on. */
+.game .log-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: calc(44 * var(--ui-px));
+  min-height: calc(44 * var(--ui-px));
+  margin: calc(2 * var(--ui-px)) 0 calc(2 * var(--ui-px)) calc(4 * var(--ui-px));
+  padding: 0;
+  vertical-align: middle;
+  cursor: pointer;
+}
+.game .log-outline[aria-pressed="true"] {
+  outline: calc(2 * var(--ui-px)) solid currentcolor;
+}
+.game .log-outline svg {
+  width: calc(16 * var(--ui-px));
+  height: calc(16 * var(--ui-px));
+}

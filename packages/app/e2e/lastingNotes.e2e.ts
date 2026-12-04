@@ -1,0 +1,145 @@
+// The lasting changes' chips, the rival's move summary and the log's outline (#892), at 844x390 and 1280x800, on the
+// real game view (e2e/notes/): a change in force shows as a chip under the status strip, a reaction firing pulses its
+// chip and a change ending fades it, both only for their beat; the summary of SAE's move stays until the player acts and
+// tapping it plays the move again; a log line outlines its countries on the map, which stays after the log closes.
+import { expect, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+import { box, shoot } from "./measure.ts";
+import { logButton } from "./menu.ts";
+import type { NotesPage } from "./notes/notes.tsx";
+
+async function openNotes(page: Page, speed: "normal" | "instant"): Promise<NotesPage> {
+  await page.addInitScript((s) => localStorage.setItem("move.speed", s), speed);
+  await page.goto("/e2e/notes/index.html");
+  await expect(page.getByTestId("map-area")).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  return page.evaluate(() => (window as unknown as { notesPage: NotesPage }).notesPage);
+}
+
+const bring = (page: Page, what: "aiMove" | "fire" | "endModifier"): Promise<void> =>
+  page.evaluate((w) => (window as unknown as { notesPage: NotesPage }).notesPage[w](), what);
+
+const chip = (page: Page, card: string): Locator => page.locator(`.lasting-chip[data-card="${card}"]`);
+const summary = (page: Page): Locator => page.getByTestId("move-summary");
+const lit = (page: Page): Promise<string[]> =>
+  page
+    .locator('[data-touched="true"]')
+    .evaluateAll((markers) => markers.map((m) => (m as HTMLElement).dataset["country"] ?? "").sort());
+
+/** Notes each value `data-beat` takes on any chip, on every frame the browser draws. */
+async function noteBeats(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const beats = new Set<string>();
+    const tick = (): void => {
+      for (const el of document.querySelectorAll<HTMLElement>(".lasting-chip[data-beat]")) {
+        beats.add(el.dataset["beat"] ?? "");
+      }
+      requestAnimationFrame(tick);
+    };
+    tick();
+    Object.assign(window, { beats });
+  });
+}
+const beats = (page: Page): Promise<string[]> =>
+  page.evaluate(() => [...(window as unknown as { beats: Set<string> }).beats]);
+
+test("a change in force stands as a chip under the strip, a tap opens its card, and it fits the screen", async ({
+  page,
+}, testInfo) => {
+  const { modifier, reaction } = await openNotes(page, "normal");
+  // From the frame alone, as after a reload.
+  await expect(page.locator(".lasting-chip")).toHaveCount(2);
+  const strip = await box(page.locator(".game-top"));
+  const viewport = page.viewportSize()!;
+  for (const card of [modifier, reaction]) {
+    const b = await box(chip(page, card));
+    expect(b.height).toBeGreaterThanOrEqual(44);
+    expect(b.width).toBeGreaterThanOrEqual(44);
+    expect(b.top).toBeGreaterThanOrEqual(strip.bottom - 1);
+    expect(b.right).toBeLessThanOrEqual(viewport.width);
+  }
+  // The strip itself holds its place: its parts keep their sides.
+  expect((await box(page.locator(".strip-middle"))).right).toBeLessThanOrEqual(viewport.width);
+  await shoot(page, testInfo, "892", "chips");
+  const name = (await chip(page, modifier).innerText()).trim();
+  await chip(page, modifier).click();
+  await expect(page.getByRole("dialog", { name })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name })).toBeHidden();
+});
+
+test("a reaction firing pulses its chip and a change ending fades it, each for its beat, and never at Instant", async ({
+  page,
+}) => {
+  const { modifier, reaction } = await openNotes(page, "normal");
+  await noteBeats(page);
+  await bring(page, "fire");
+  await expect.poll(() => beats(page)).toContain("pulse");
+  await expect(chip(page, reaction)).not.toHaveAttribute("data-beat", /.+/);
+  await bring(page, "endModifier");
+  await expect.poll(() => beats(page)).toContain("fade");
+  await expect(chip(page, modifier)).toHaveCount(0);
+  await expect(chip(page, reaction)).toHaveCount(1);
+});
+
+test("with the speed at Instant the chips follow the frame and nothing moves", async ({ page }) => {
+  const { modifier, reaction } = await openNotes(page, "instant");
+  await noteBeats(page);
+  await bring(page, "fire");
+  await bring(page, "endModifier");
+  await expect(chip(page, modifier)).toHaveCount(0);
+  await expect(chip(page, reaction)).toHaveCount(1);
+  expect(await beats(page)).toEqual([]);
+});
+
+test("the summary of SAE's move stays under the strip until the player acts, and a tap shows the move again", async ({
+  page,
+}, testInfo) => {
+  const { countries } = await openNotes(page, "normal");
+  await bring(page, "aiMove");
+  await expect(summary(page)).toHaveCount(0);
+  const text = `SAE played for 3 points: ${countries[0]!.name} +1, ${countries[1]!.name} +1.`;
+  await expect(summary(page)).toHaveText(text);
+  const b = await box(summary(page));
+  const strip = await box(page.locator(".game-top"));
+  expect(b.top).toBeGreaterThanOrEqual(strip.bottom - 1);
+  expect(b.right).toBeLessThanOrEqual(page.viewportSize()!.width);
+  expect(b.height).toBeGreaterThanOrEqual(44);
+  await shoot(page, testInfo, "892", "summary");
+
+  await summary(page).click();
+  await expect(page.getByTestId("beat-line")).toBeVisible();
+  await expect(summary(page)).toHaveCount(0);
+  await expect(summary(page)).toHaveText(text);
+  await expect(page.getByTestId("beat-line")).toHaveCount(0);
+});
+
+test("a log line outlines its countries on the map, which stay outlined after the log closes, until Escape", async ({
+  page,
+}, testInfo) => {
+  const { countries } = await openNotes(page, "instant");
+  await bring(page, "aiMove");
+  await expect(summary(page)).toBeVisible();
+  const ids = countries.map((c) => c.id).sort();
+  expect(await lit(page)).toEqual(ids);
+
+  await logButton(page).click();
+  const log = page.getByRole("dialog", { name: "Game log" });
+  await expect(log).toBeVisible();
+  // The move's lines sit together under SAE.
+  await expect(log.locator("li[data-head]")).toHaveCount(1);
+  await expect(log.locator("li[data-head]")).toHaveAttribute("data-head", "SAE");
+  const outlines = log.getByRole("button", { name: "Outline this line's countries on the map" });
+  await expect(outlines).toHaveCount(2);
+  const b = await box(outlines.first());
+  expect(b.width).toBeGreaterThanOrEqual(44);
+  expect(b.height).toBeGreaterThanOrEqual(44);
+  await outlines.last().click();
+  await expect(outlines.last()).toHaveAttribute("aria-pressed", "true");
+  await log.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(log).toBeHidden();
+  expect(await lit(page)).toEqual([countries[1]!.id]);
+  await shoot(page, testInfo, "892", "outline");
+  await page.keyboard.press("Escape");
+  await expect.poll(() => lit(page)).toEqual(ids);
+});

@@ -3,7 +3,7 @@
 // step the screen shows while a move plays, for what it draws beside the game (the tutorial coach waits for the move).
 // Decision (architect) on #885: the page's report is a second report-up context on the page theme's pattern
 // (pageTheme.ts).
-import type { CardId, GameEvent, RegionId, Side } from "@terminal-dusk/engine";
+import type { CardId, CountryId, GameEvent, RegionId, Side } from "@terminal-dusk/engine";
 import { createContext, useContext, useLayoutEffect } from "react";
 import type { LogLine } from "../../eventPresentation.ts";
 import type { ContingencyBeat } from "./contingencyDraw.ts";
@@ -41,6 +41,23 @@ export type MoveBeatValue = {
 export const MoveTrail = createContext<readonly GameEvent[] | null>(null);
 
 export const MoveBeat = createContext<MoveBeatValue | null>(null);
+
+/** The line under the banner after the rival's move (#892): its words, and what tapping it does (show the move again),
+ *  or null when that cannot be done (Instant, or a move whose start was not seen). Null context: no line. */
+export type MoveSummaryValue = { text: string; replay: (() => void) | null };
+export const MoveSummary = createContext<MoveSummaryValue | null>(null);
+
+/** The log line whose countries the map outlines (#892): tapping a line sets it, tapping it again clears it. Null where
+ *  no move player wraps the screen: the log then has no such buttons. */
+export type LogOutlineValue = {
+  /** The line that is outlined now, by its place in the log. */
+  line: number | null;
+  toggle: (line: number, countries: readonly CountryId[]) => void;
+};
+export const LogOutline = createContext<LogOutlineValue | null>(null);
+
+/** The countries the log outlines on the map, or null. Read by the map (ZoomableMap). */
+export const OutlinedCountries = createContext<readonly CountryId[] | null>(null);
 
 /** ScoringHold tells the move player whether its walk is open; the frames after the scoring wait until it closes. */
 export const WalkReport = createContext<((open: boolean) => void) | null>(null);

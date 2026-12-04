@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { answerOnce, gameOverLine, liftedCard, questionOf, stripChips, yourDecision } from "./answer.ts";
+import { answerOnce, gameOverLine, liftedCard, nextDecision, questionOf, stripChips } from "./answer.ts";
 import { answerToTheEnd } from "./finishGame.ts";
 import { menuClick, openDetails } from "./menu.ts";
 import { openOwnerGame } from "./start.ts";
@@ -62,11 +62,11 @@ for (const tier of ["Easy", "Medium", "Hard"]) {
     // log has a line of the AI's own (it plays LIO), which proves the worker AI made at this tier answers.
     const aiPlayed = page.getByTestId("log").getByText(/^LIO /);
     for (let step = 0; step < 20 && (await aiPlayed.count()) === 0; step++) {
-      await yourDecision(page).waitFor();
+      await nextDecision(page);
       await answerOnce(page);
     }
     await expect(aiPlayed.first()).toBeAttached();
-    await yourDecision(page).waitFor();
+    await nextDecision(page);
     await openDetails(page);
     await expect(
       page.getByRole("dialog", { name: "Game details" }).getByText(`AI difficulty: ${tier}`, { exact: true }),

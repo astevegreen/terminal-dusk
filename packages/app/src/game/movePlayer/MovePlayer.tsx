@@ -36,6 +36,7 @@ import type { MoveOptions, MoveState } from "./moveQueue.ts";
 import { beatMs, ownBeatMs } from "./moveSpeed.ts";
 import { MoveBeat, MoveTrail, useReportShowing, WalkReport } from "./movePlaying.ts";
 import type { MoveBeatValue } from "./movePlaying.ts";
+import { NotesProvider } from "./NotesProvider.tsx";
 import { useMoveSpeed } from "./SpeedControl.tsx";
 
 type Screen = ReactElement<{ frame?: Frame; children?: ReactNode }>;
@@ -217,7 +218,11 @@ function MovePlayerInner({
     <SoundedFrom.Provider value={soundedFrom}>
       <WalkReport.Provider value={report}>
         <MoveTrail.Provider value={state.trail}>
-          <MoveBeat.Provider value={beatValue}>{holding ? withHeld(children, shownHeld) : children}</MoveBeat.Provider>
+          <MoveBeat.Provider value={beatValue}>
+            <NotesProvider state={state} options={options} setState={setState} beat={beat}>
+              {holding ? withHeld(children, shownHeld) : children}
+            </NotesProvider>
+          </MoveBeat.Provider>
         </MoveTrail.Provider>
       </WalkReport.Provider>
     </SoundedFrom.Provider>

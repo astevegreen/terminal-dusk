@@ -6,7 +6,7 @@
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import { LABEL } from "../src/game/map/layout.ts";
-import { answerTowardPlacing, closeOpeningPanel, countryButtons, tapCountry, yourDecision } from "./answer.ts";
+import { answerTowardPlacing, closeOpeningPanel, countryButtons, nextDecision, tapCountry } from "./answer.ts";
 import { mapForm, tapRegion } from "./mapTaps.ts";
 import { shoot } from "./measure.ts";
 import { startSixRegionGame } from "./start.ts";
@@ -148,7 +148,7 @@ test("a label changes after influence is placed", async ({ page }, testInfo) => 
   let target: string | undefined;
   for (let step = 0; step < 80; step++) {
     if ((await labelStandings(map)).join() !== before.join()) break;
-    await expect(yourDecision(page)).toBeVisible();
+    await nextDecision(page);
     await closeOpeningPanel(page);
     if (/: place 1 influence/.test((await prompt.textContent()) ?? "")) {
       const glowing = await countryButtons(page)

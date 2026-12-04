@@ -15,7 +15,7 @@ import {
   playFromStrip,
   questionIdOf,
   tapCountry,
-  yourDecision,
+  nextDecision,
   playedTab,
 } from "./answer.ts";
 import { mapForm, nextFrames, tapMiddle } from "./mapTaps.ts";
@@ -42,7 +42,7 @@ async function shoot(page: Page, testInfo: TestInfo, name: string): Promise<void
 /** Answers LIO's decisions, playing cards for their points, until the banner asks `asked`. */
 async function playUntil(page: Page, asked: RegExp, choose?: (names: string[]) => string | undefined): Promise<void> {
   for (let step = 0; step < 80; step++) {
-    await expect(yourDecision(page)).toBeVisible();
+    await nextDecision(page);
     const text = await bannerText(page);
     if (asked.test(text)) return;
     const names = await choiceButtons(page).allTextContents();
