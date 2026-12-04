@@ -4,26 +4,12 @@
 // that share no box or fill with a country's plaque. Zoomed in deep: the lines are still hairlines on screen, the home
 // box keeps its size, a country's lines brighten under the mouse. With SHOTS_DIR set it saves a screenshot of each.
 import { expect, test } from "@playwright/test";
-import type { Locator, Page } from "@playwright/test";
-import { mapForm } from "./mapTaps.ts";
-import { startSixRegionGame } from "./start.ts";
+import type { Page } from "@playwright/test";
+import { centre, startOnWholeMap, zoomDeep } from "./deepZoom.ts";
 
 test.use({ deviceScaleFactor: 3 });
 
 const SHOTS = process.env["SHOTS_DIR"];
-
-const centre = async (locator: Locator): Promise<{ x: number; y: number }> => {
-  const b = (await locator.boundingBox())!;
-  return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
-};
-
-async function zoomDeep(page: Page, area: Locator): Promise<void> {
-  const at = await centre(area.locator(".dm-view"));
-  await page.mouse.move(at.x, at.y);
-  for (let i = 0; i < 40; i++) await page.mouse.wheel(0, -400);
-  await expect.poll(async () => (await mapForm(page)).whole).toBe(false);
-  await expect.poll(() => area.locator(".dm-world").evaluate((el) => (el as HTMLElement).style.willChange)).toBe("");
-}
 
 /** What the page computes for the lettering and a plaque: whether each has a fill, a border or a shadow box. */
 const styles = (page: Page) =>
@@ -51,9 +37,7 @@ const styles = (page: Page) =>
 test("the whole map has no region rectangle, a wash per region, hairline borders and home boxes in the game's style", async ({
   page,
 }) => {
-  const area = await startSixRegionGame(page, 1);
-  await area.getByRole("button", { name: "Whole map", exact: true }).click();
-  await expect.poll(async () => (await mapForm(page)).whole).toBe(true);
+  const area = await startOnWholeMap(page);
   await expect(area.locator("rect.dm-area")).toHaveCount(0);
   await expect(area.locator(".dm-tint")).toHaveCount(6);
   // Six different tones, none of them LIO's blue or SAE's red as the game paints them.
@@ -81,9 +65,7 @@ test("the whole map has no region rectangle, a wash per region, hairline borders
 test("a region's name is lettering of its own: capitals, wide-spaced, larger than a country's name, with no box or fill shared with a plaque", async ({
   page,
 }) => {
-  const area = await startSixRegionGame(page, 1);
-  await area.getByRole("button", { name: "Whole map", exact: true }).click();
-  await expect.poll(async () => (await mapForm(page)).whole).toBe(true);
+  const area = await startOnWholeMap(page);
   const { name, plaqueName, marker } = await styles(page);
   expect(name).toHaveLength(6);
   for (const n of name) {
@@ -118,9 +100,7 @@ test("a region's name is lettering of its own: capitals, wide-spaced, larger tha
 test("zoomed in deep, the lines stay hairlines on screen, the home box keeps its size, and the mouse brightens a country's lines", async ({
   page,
 }) => {
-  const area = await startSixRegionGame(page, 1);
-  await area.getByRole("button", { name: "Whole map", exact: true }).click();
-  await expect.poll(async () => (await mapForm(page)).whole).toBe(true);
+  const area = await startOnWholeMap(page);
   const homeBefore = (await area.locator(".dm-home").first().boundingBox())!;
   await zoomDeep(page, area);
   const lines = await area.locator(".dm-world").evaluate((world) => {

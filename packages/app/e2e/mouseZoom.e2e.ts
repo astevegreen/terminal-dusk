@@ -4,7 +4,8 @@
 // Run at 844x390 and 1280x800 with a screen of device scale 3. Here the browser's mouse clicks; a finger's tap is
 // mapTaps.ts's fingerTap, which still zooms. With ZOOM_SHOTS set to a folder it saves screenshots of the zoomed plaques.
 import { expect, test } from "@playwright/test";
-import type { Locator, Page } from "@playwright/test";
+import type { Locator } from "@playwright/test";
+import { centre, zoomDeep } from "./deepZoom.ts";
 import { fingerTap, mapForm, nextFrames } from "./mapTaps.ts";
 import { startSixRegionGame } from "./start.ts";
 
@@ -15,20 +16,6 @@ const SHOTS = process.env["ZOOM_SHOTS"];
 /** The map's own words for its view, as the wrapper holds them. */
 const viewOf = (area: Locator): Promise<string> =>
   area.locator(".dm-world").evaluate((el) => (el as HTMLElement).style.transform);
-
-const centre = async (locator: Locator): Promise<{ x: number; y: number }> => {
-  const b = (await locator.boundingBox())!;
-  return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
-};
-
-/** Wheels in over the middle of the map until it is as close as it goes, and waits for the view to settle. */
-async function zoomDeep(page: Page, area: Locator): Promise<void> {
-  const at = await centre(area.locator(".dm-view"));
-  await page.mouse.move(at.x, at.y);
-  for (let i = 0; i < 40; i++) await page.mouse.wheel(0, -400);
-  await expect.poll(async () => (await mapForm(page)).whole).toBe(false);
-  await expect.poll(() => area.locator(".dm-world").evaluate((el) => (el as HTMLElement).style.willChange)).toBe("");
-}
 
 test("a mouse click on a region's area leaves the zoom as it was, and a finger's tap there still zooms", async ({
   page,

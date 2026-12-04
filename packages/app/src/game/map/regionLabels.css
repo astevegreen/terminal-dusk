@@ -56,8 +56,17 @@
 .dm-region[data-closed="true"] .dm-label-name {
   color: var(--map-region-name-closed);
 }
-/* "closed" keeps a small backing: it is a state, and it must read on any part of the picture (#783, part 3). */
+/* The word "closed" stands to the right of the label, beside the name, not under it, so a closed label grows sideways
+   and stays as tall as an open one (#881). It keeps a small backing: it is a state, and it must read on any part of
+   the picture (#783, part 3). */
 .dm-label-closed {
+  font-size: var(--map-label-closed-size);
+  line-height: calc(var(--map-chip-line) - 3px);
+  position: absolute;
+  top: 0;
+  left: calc(100% + 4px);
+  white-space: nowrap;
+  text-transform: uppercase;
   border-radius: 3px;
   background: color-mix(in srgb, var(--map-label-backing) calc(var(--map-backing-opacity) * 100%), transparent);
   box-shadow: 0 0 0 var(--map-halo-width)
@@ -111,17 +120,6 @@
 .dm-points {
   margin-left: 1px;
   font-variant-numeric: tabular-nums;
-}
-/* The word "closed" stands to the right of the label. */
-.dm-label-closed {
-  font-size: var(--map-label-closed-size);
-  line-height: calc(var(--map-chip-line) - 3px);
-  /* Beside the name, not under it, so a closed label grows sideways: it stays as tall as an open one (#881). */
-  position: absolute;
-  top: 0;
-  left: calc(100% + 4px);
-  white-space: nowrap;
-  text-transform: uppercase;
 }
 /* Zoomed in past the whole map the labels give way to the header (screen-layout.md). Only "hidden" is ever set
    here, so a region too small to tap (drawnMap.css, data-regions) still hides its label with it. */

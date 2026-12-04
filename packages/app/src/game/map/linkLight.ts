@@ -5,7 +5,7 @@ import type { PointerEvent } from "react";
 
 const linesOf = (world: Element, country: string): Element[] =>
   [...world.querySelectorAll(".dm-link")].filter(
-    (line) => line.getAttribute("data-a") === country || line.getAttribute("data-b") === country,
+    (line) => (line as SVGElement).dataset["a"] === country || (line as SVGElement).dataset["b"] === country,
   );
 
 /** Marks (or clears) the lines of the country whose marker the pointer entered or left. */

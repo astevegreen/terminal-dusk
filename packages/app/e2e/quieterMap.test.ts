@@ -18,9 +18,10 @@ const withoutComments = (css: string): string => css.replaceAll(/\/\*[\s\S]*?\*\
 
 /** The declarations of the first rule whose selector is exactly `selector`. */
 function rule(css: string, selector: string): string {
-  const found = new RegExp(`(?:^|})\\s*${selector.replaceAll(/[.[\]"=()*]/g, "\\$&")}\\s*\\{([^}]*)\\}`, "m").exec(
-    withoutComments(css),
-  );
+  const found = new RegExp(
+    `(?:^|})\\s*${selector.replaceAll(/[\\^$.*+?()[\]{}|]/g, "\\$&")}\\s*\\{([^}]*)\\}`,
+    "m",
+  ).exec(withoutComments(css));
   if (found === null) throw new Error(`no rule for ${selector}`);
   return found[1]!;
 }
