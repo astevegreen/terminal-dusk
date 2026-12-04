@@ -26,7 +26,7 @@ const base: MarkerProps = {
 };
 const html = (over: Partial<MarkerProps>): string => renderToString(<Marker {...base} {...over} />);
 const badgeOf = (markup: string): string =>
-  /<span class="dm-badge" aria-hidden="true">([^<]*)<\/span>/.exec(markup)![1]!;
+  /<span class="dm-badge" aria-hidden="true"><span class="dm-badge-n">([^<]*)<\/span><\/span>/.exec(markup)![1]!;
 
 describe("a badge's five looks", () => {
   it("filled in the controller's colour when controlled: its lead and its controller are the same side", () => {

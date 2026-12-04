@@ -57,6 +57,9 @@ export const pointsOf =
 
 export const SIDE_NAME: Record<Side, string> = { lio: "LIO", sae: "SAE" };
 
+/** The real names a home box shows: where each side stands on the map (#880). */
+export const SIDE_HOME_NAME: Record<Side, string> = { lio: "United States", sae: "Russia · China" };
+
 /** Each side spelled out and who it is, in the words of docs/design/sides.md. */
 const SIDE_SPELLED: Record<Side, string> = {
   lio: "Liberal International Order",

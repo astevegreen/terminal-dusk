@@ -1,8 +1,11 @@
 // Zooming the drawn map to its deepest and reading how sharp the picture is there (#878; not a test file). A wheel is
 // how a mouse zooms (a click never does, #877); once the view settles the sharper picture's tiles load for what is on
-// the screen (SharpTiles.tsx), and `sharpness` reads how many screen pixels each picture pixel covers.
+// the screen (SharpTiles.tsx), and `sharpness` reads how many screen pixels each picture pixel covers. Also shared by
+// the map's tests that zoom with the wheel from the whole map (mouseZoom.e2e.ts, quieterMap.e2e.ts).
 import { expect } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
+import { mapForm } from "./mapTaps.ts";
+import { startSixRegionGame } from "./start.ts";
 
 /**
  * The most screen pixels a tile's pixel may cover at the deepest zoom. The goal is 1.5 (#878), which the tiles reach
@@ -31,6 +34,25 @@ export async function wheelToDeepest(page: Page, area: Locator, at: { x: number;
   for (let i = 0; i < 40; i++) await page.mouse.wheel(0, -400); // NOSONAR: await in a loop, one wheel step after another
   await expect.poll(() => world(area).evaluate((el) => (el as HTMLElement).dataset["whole"])).not.toBe("true");
   await expect.poll(() => world(area).evaluate((el) => (el as HTMLElement).style.willChange)).toBe("");
+}
+
+/** The middle of an element on screen. */
+export const centre = async (locator: Locator): Promise<{ x: number; y: number }> => {
+  const b = (await locator.boundingBox())!;
+  return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+};
+
+/** Wheels in over the middle of the map until it is as close as it goes, and waits for the view to settle. */
+export async function zoomDeep(page: Page, area: Locator): Promise<void> {
+  await wheelToDeepest(page, area, await centre(area.locator(".dm-view")));
+}
+
+/** The six-region game on its whole map, once the view has settled there. */
+export async function startOnWholeMap(page: Page): Promise<Locator> {
+  const area = await startSixRegionGame(page, 1);
+  await area.getByRole("button", { name: "Whole map", exact: true }).click();
+  await expect.poll(async () => (await mapForm(page)).whole).toBe(true);
+  return area;
 }
 
 export type Sharpness = {

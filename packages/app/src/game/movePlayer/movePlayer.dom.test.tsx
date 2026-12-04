@@ -54,8 +54,8 @@ describe("the rival's move plays one event at a time (#885)", () => {
     await rivalMoves(speedAt("normal"));
     expect(line()).toBe(DUNMOOR);
     expect(lit()).toEqual(["e2"]);
-    // The screen still shows the numbers from before the move.
-    expect(lead("e2")).toBe("empty");
+    // The placement's number lands on its country as its beat starts (#887); the real frame shows it again at the end.
+    expect(lead("e2")).toBe("sae");
     await wait(699);
     expect(line()).toBe(DUNMOOR);
     await wait(1);

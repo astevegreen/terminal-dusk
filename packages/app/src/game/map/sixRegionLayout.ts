@@ -123,7 +123,7 @@ export const SIX_REGION_LAYOUT: MapLayout = {
   homes: {
     // LIO's home over North America, SAE's over Siberia: neither is a country of the game.
     lio: project(-98, 40),
-    sae: project(110, 60),
+    sae: project(130, 60),
   },
   short: {
     "united-kingdom": "UK",

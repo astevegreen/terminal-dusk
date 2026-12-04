@@ -13,7 +13,7 @@ import "./sideEmblem.css";
 export const RING_REDRAW_MS = 1000;
 
 /** The mark inside each side's disc: LIO's a rising chevron, SAE's a ring of six points. Plain shapes, no symbol. */
-const MARK: Record<Side, string> = {
+export const MARK: Record<Side, string> = {
   lio: "M9 19 L16 11 L23 19 L20 21 L16 16.5 L12 21 Z",
   sae: "M16 8.5 L22.5 12.25 L22.5 19.75 L16 23.5 L9.5 19.75 L9.5 12.25 Z M16 12 L12.9 13.8 L12.9 18.2 L16 20 L19.1 18.2 L19.1 13.8 Z",
 };

@@ -32,17 +32,29 @@
   --map-closed: #262b26;
   --map-area-edge: #2f8f3a;
 
-  --map-tint-0: #5fd36a;
-  --map-tint-1: #c9d65a;
-  --map-tint-2: #5fc7b8;
-  --map-tint-3: #d6a85a;
-  --map-tint-4: #8fa8d6;
-  --map-tint-5: #8fe39a;
   --map-tint-closed: #3a3f3a;
   --map-border: #8dff9a;
-  --map-area-edge-on-picture: #b8ffc0;
+  /* The region tones (#880): the neutral theme's own six; an era may tune them to its picture. */
+  --map-tint-0: #d6a85c;
+  --map-tint-1: #a996d0;
+  --map-tint-2: #d8a3b2;
+  --map-tint-3: #84b9b4;
+  --map-tint-4: #e3b48f;
+  --map-tint-5: #e2d3a8;
+  --map-region-name-0: #e6c99a;
+  --map-region-name-1: #cabee2;
+  --map-region-name-2: #e7c6cf;
+  --map-region-name-3: #b3d4d1;
+  --map-region-name-4: #eed1ba;
+  --map-region-name-5: #ede4c9;
+  --map-region-name-closed: #cfd2d5;
+  --map-region-name-shadow:
+    0 0 calc(2 * var(--ui-px)) #000, 0 0 calc(6 * var(--ui-px)) rgb(0 0 0 / 0.8), 0 1px 1px #000;
+  --map-link: #dfe5e8;
+  --map-link-lit: #ffffff;
+  --map-standing-none-lio: #7894bf;
+  --map-standing-none-sae: #bf7d76;
 
-  --map-link: #2f8f3a;
   --map-leader: #b8ffc0;
   --map-place: #b8ffc0;
   --map-place-edge: #020602;
@@ -53,9 +65,7 @@
   --map-region-text-shadow: 0 0 calc(4 * var(--ui-px)) #0b3d12, 0 1px calc(2 * var(--ui-px)) #000;
   --map-credit-text: #b8e6bf;
 
-  --map-marker-edge: #020602;
   --map-marker-text: #ffffff;
-  --map-home-fill: #e9ffec;
   --map-badge-fill: #e9ffec;
   --map-plaque-fill: rgba(2, 6, 2, 0.9);
   --map-details-fill: rgba(2, 6, 2, 0.96);
@@ -70,7 +80,6 @@
   --map-pick-glow: rgba(90, 255, 120, 0.85);
 
   --map-chip-text: #ffffff;
-  --map-chip-edge: #c8ffce;
 
   /* The furniture: black glass with green lettering, and faint scan lines on the bars. */
   --game-bg: #050a05;
@@ -99,10 +108,13 @@
   /* Backings' opacities and the emblems' colours (#783): each era sets them; today's values are the neutral ones. */
   --card-picture-opacity: 0.55;
   --card-picture-edge: #c8ffce;
-  --map-tint-opacity: 0.38;
+  --map-tint-opacity: 1;
   --map-tint-closed-opacity: 0.6;
-  --map-border-opacity: 0.8;
-  --map-area-edge-on-picture-opacity: 0.35;
+  --map-border-opacity: 0.2;
+  --map-link-opacity: 0.28;
+  --map-link-lit-opacity: 0.85;
+  --map-home-link-opacity: 0.45;
+  --map-leader-opacity: 0.55;
   /* Over the picture (#783, part 3): backings at their least opacity, the halo beside marks, and the dimmed look of
      what can't be picked or has nothing to show. */
   --map-backing-opacity: 0.78;

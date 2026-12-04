@@ -1,0 +1,130 @@
+// @vitest-environment happy-dom
+// The rival's move on its countries (#887) on the game screen: each placement shows its "+1" on its country in turn,
+// the plaque ticks, the banner counts the points down, an intervention shows its draw before its result, and the
+// countries the move touched stay outlined once it ends. The beats' timing is the move player's (movePlayer.dom.test).
+import type { GameEvent } from "@terminal-dusk/engine";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { testScreen } from "../../test/screen.ts";
+import { moved, placed, quiet, readers, screenAt, speedAt, tap, wait, yesNo } from "./test/moveFixture.tsx";
+
+const { screen: page, render } = testScreen();
+const { lit } = readers(page);
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+const spent: GameEvent = { kind: "pointsSpent", visibility: "public", side: "sae", amount: 3 };
+const after = [
+  { country: "e2", lio: 0, sae: 1 },
+  { country: "e1", lio: 1, sae: 3 },
+];
+const rises = (): string[] =>
+  [...page.querySelectorAll<HTMLElement>(".dm-rise")].map((r) => {
+    const country = r.closest<HTMLElement>(".dm-marker")?.dataset.country;
+    return `${country}:${r.dataset.side}:${r.textContent}`;
+  });
+const numbers = (country: string): string[] => [
+  page.querySelector(`[data-country="${country}"] .dm-lio`)?.textContent ?? "",
+  page.querySelector(`[data-country="${country}"] .dm-sae`)?.textContent ?? "",
+];
+const countdown = (): string | null => page.querySelector('[data-testid="beat-points"]')?.textContent ?? null;
+
+async function rivalMoves(events: GameEvent[], influence = after) {
+  const start = quiet();
+  const speed = speedAt("normal");
+  await render(screenAt(speed, start));
+  await render(screenAt(speed, moved(start, events, yesNo, influence)));
+}
+
+describe("a rival placement shows on its country (#887)", () => {
+  it("raises a +1 in SAE's colour on each country in turn, and the plaque's number ticks", async () => {
+    await rivalMoves([placed("sae", "e2"), placed("sae", "e1")]);
+    expect(rises()).toEqual(["e2:sae:+1"]);
+    expect(numbers("e2")).toEqual(["0", "1"]);
+    expect(page.querySelector('[data-country="e2"]')?.getAttribute("data-ticked")).toBe("sae");
+    // A country whose beat has not come keeps the numbers of the frame before the move.
+    expect(numbers("e1")).toEqual(["1", "2"]);
+    await wait(700);
+    expect(rises()).toEqual(["e1:sae:+1"]);
+    expect(numbers("e1")[1]).toBe("3");
+  });
+
+  it("two placements in one country, one frame each, tick its plaque again: the animation's copy changes", async () => {
+    const start = quiet();
+    const speed = speedAt("normal");
+    await render(screenAt(speed, start));
+    const one = moved(start, [placed("sae", "e2")], null, [{ country: "e2", lio: 0, sae: 1 }]);
+    await render(screenAt(speed, one));
+    const copy = (): string | null => page.querySelector('[data-country="e2"]')?.getAttribute("data-fx") ?? null;
+    const firstCopy = copy();
+    const two = moved(one, [placed("sae", "e2")], yesNo, [{ country: "e2", lio: 0, sae: 2 }]);
+    await render(screenAt(speed, two));
+    await wait(700);
+    expect(numbers("e2")).toEqual(["0", "2"]);
+    expect(copy()).not.toBe(firstCopy);
+    expect(page.querySelector('[data-country="e2"]')?.getAttribute("data-ticked")).toBe("sae");
+  });
+
+  it("the countries it touched stay outlined when the move ends, until the player acts", async () => {
+    await rivalMoves([placed("sae", "e2"), placed("sae", "e1")]);
+    await wait(700);
+    await wait(700);
+    expect(page.querySelector('[data-testid="move-beat"]')).toBeNull();
+    expect(rises()).toEqual([]);
+    expect(lit().sort()).toEqual(["e1", "e2"]);
+    await wait(5000);
+    expect(lit().sort()).toEqual(["e1", "e2"]);
+  });
+
+  it("Skip shows the new numbers and the outlines with nothing rising", async () => {
+    await rivalMoves([placed("sae", "e2"), placed("sae", "e1")]);
+    await tap(page.querySelector('[data-testid="move-skip"]'));
+    await wait(1);
+    expect(rises()).toEqual([]);
+    expect(numbers("e2")).toEqual(["0", "1"]);
+    expect(lit().sort()).toEqual(["e1", "e2"]);
+  });
+});
+
+describe("the banner counts the points down (#887)", () => {
+  it("shows SAE's points and how many are left, beside the event's line", async () => {
+    await rivalMoves([spent, placed("sae", "e2"), placed("sae", "e1")]);
+    expect(countdown()).toBe("SAE: 3 points, 3 left");
+    await wait(700);
+    expect(countdown()).toBe("SAE: 3 points, 2 left");
+    await wait(700);
+    expect(countdown()).toBe("SAE: 3 points, 1 left");
+    await wait(700);
+    expect(countdown()).toBeNull();
+  });
+});
+
+describe("an intervention shows its draw, then its result (#887)", () => {
+  const intervened: GameEvent = {
+    kind: "intervened",
+    visibility: "public",
+    side: "sae",
+    country: "e2",
+    stability: 2,
+    points: 3,
+    draw: 4,
+    result: 3,
+    removed: 0,
+    added: 3,
+  };
+
+  it("shows the draw beside the country with the old numbers, and 280 ms later the new numbers rise", async () => {
+    await rivalMoves([intervened], [{ country: "e2", lio: 0, sae: 3 }, after[1]!]);
+    expect(page.querySelector('[data-country="e2"] .dm-draw')?.textContent).toBe("Draw 4");
+    expect(rises()).toEqual([]);
+    expect(numbers("e2")).toEqual(["0", "0"]);
+    await wait(280);
+    expect(rises()).toEqual(["e2:sae:+3"]);
+    expect(numbers("e2")).toEqual(["0", "3"]);
+  });
+});
