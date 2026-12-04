@@ -21,6 +21,7 @@ import type { VsAiOptions } from "./session.ts";
 import type { VsAiSession, VsAiSnapshot } from "./session.ts";
 import { createWorkerAi } from "./workerAi.ts";
 import { SCREEN_THEME, themeOfPage } from "../game/themes/eraTheme.ts";
+import { SharpTilesWanted } from "../game/map/SharpTiles.tsx";
 
 const TAP = { minHeight: 44, minWidth: 44 } as const;
 export const PRACTICE_NOTE = "Practice game with developer test cards";
@@ -221,20 +222,24 @@ export function Game({
   game?: VsAiGame | undefined;
 }>) {
   const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
+  // The free game, the one that ends with the Full Game offer, plays with the network off and asks for nothing (#668;
+  // freeGameOffer.e2e.ts counts every request), so its map keeps the first picture, as the tutorial's does (#878).
   return (
-    <VsAiView
-      snapshot={snapshot}
-      session={session}
-      onNewGame={onNewGame}
-      note={game?.note}
-      label={game?.cardName}
-      question={game?.cardQuestion}
-      affiliation={game?.cardAffiliation}
-      rules={game?.cardRules}
-      points={game ? pointsOf(game.ruleset) : undefined}
-      offer={game?.offerFullGame ? <FullGameOffer /> : undefined}
-      onHome={onHome}
-    />
+    <SharpTilesWanted value={!game?.offerFullGame}>
+      <VsAiView
+        snapshot={snapshot}
+        session={session}
+        onNewGame={onNewGame}
+        note={game?.note}
+        label={game?.cardName}
+        question={game?.cardQuestion}
+        affiliation={game?.cardAffiliation}
+        rules={game?.cardRules}
+        points={game ? pointsOf(game.ruleset) : undefined}
+        offer={game?.offerFullGame ? <FullGameOffer /> : undefined}
+        onHome={onHome}
+      />
+    </SharpTilesWanted>
   );
 }
 

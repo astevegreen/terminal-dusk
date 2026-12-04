@@ -32,6 +32,8 @@ export type MapLayout = {
 export type WorldArt = {
   /** The bundled picture's URL, drawn at the layout's size. */
   picture: string;
+  /** The sharper picture for a zoomed-in map (#878): URLs of a 4 by 2 grid of tiles, row by row; loaded on demand. */
+  tiles?: readonly string[];
   /** The credit the picture's source asks for, shown with the map. */
   credit: string;
   /** One SVG path per country of the map, which its region's tint fills. */

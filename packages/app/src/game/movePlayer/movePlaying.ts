@@ -6,6 +6,7 @@
 import type { CardId, GameEvent, RegionId, Side } from "@terminal-dusk/engine";
 import { createContext, useContext, useLayoutEffect } from "react";
 import type { LogLine } from "../../eventPresentation.ts";
+import type { CountryFx, Overlay } from "./countryBeat.ts";
 
 /** A hand shown to the viewer, held open until it closes (#886): whose hand, its cards in hand order, and Close, which
  *  lets the move go on. */
@@ -18,10 +19,20 @@ export type MoveBeatValue = {
   line: LogLine;
   events: readonly GameEvent[];
   region: RegionId | null;
+  /** The influence the move has changed so far, to add to the held frame's numbers (#887). */
+  overlay: Overlay;
+  /** What the map draws on the beat's country, when it is an influence event. */
+  fx: CountryFx | null;
+  /** The banner's count of points while they are spent ("SAE: 3 points, 1 left"), or null. */
+  points: string | null;
   skip: () => void;
   reveal: Reveal | null;
   seenHand: boolean;
 };
+
+/** The events of the move so far, whose countries stay outlined when it ends (#887); null where no move player
+ *  wraps the screen, and the map then outlines the frame's own events. */
+export const MoveTrail = createContext<readonly GameEvent[] | null>(null);
 
 export const MoveBeat = createContext<MoveBeatValue | null>(null);
 

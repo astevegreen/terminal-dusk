@@ -7,8 +7,8 @@
 // is a fourth: it folds to its tab when another opens, and the others close when it opens again.
 
 /** What opens: the menu or a drawer, a lifted card, a country's details box on the map, or the card in play opening
- *  again from its tab (#775), or the card that asks, opened whole from the decision card (#776). */
-export type Opener = "panel" | "card" | "country" | "played" | "asking";
+ *  again from its tab (#775), or the card that asks, opened whole from the decision card (#776), or the tech race's panel (#882). */
+export type Opener = "panel" | "card" | "country" | "played" | "asking" | "tech";
 
 const OPENED = "td:open";
 

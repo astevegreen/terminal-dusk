@@ -1,0 +1,190 @@
+/* The tech race track in the status strip (#882, option F3; techTrack.tsx): a column beside the score track, bar over
+   label, built like it. LIO's end is at the left and SAE's at the right, with parity marked in the middle. The marker is
+   a block in the colour of the side it favours. The whole column is one button, at least 44 px, which opens the small
+   panel of steps. */
+.game .track-tech {
+  position: relative;
+  display: flex;
+}
+.game .tech-button {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(3 * var(--ui-px));
+  min-width: calc(44 * var(--ui-px));
+  min-height: calc(44 * var(--ui-px));
+  margin: 0;
+  padding: 0 calc(4 * var(--ui-px));
+  border: 0;
+  background: none;
+  color: var(--game-fg);
+  font: inherit;
+  cursor: pointer;
+}
+.game .tech-button[aria-expanded="true"] {
+  box-shadow: inset 0 calc(-3 * var(--ui-px)) 0 var(--game-fg);
+}
+.game .tech-bar {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  gap: 1px;
+  width: calc(72 * var(--ui-px));
+  height: calc(8 * var(--ui-px));
+}
+.game .tech-cell {
+  box-sizing: border-box;
+  background: var(--track-bg);
+}
+.game .tech-cell[data-end="lio"] {
+  border-bottom: calc(2 * var(--ui-px)) solid var(--strip-lio);
+}
+.game .tech-cell[data-end="sae"] {
+  border-bottom: calc(2 * var(--ui-px)) solid var(--strip-sae);
+}
+.game .tech-cell[data-end="parity"] {
+  background: var(--track-middle);
+}
+.game .tech-marker {
+  position: absolute;
+  top: calc(-4 * var(--ui-px));
+  box-sizing: border-box;
+  height: calc(16 * var(--ui-px));
+  background: var(--track-marker);
+  border: 1px solid var(--track-marker-edge);
+}
+.game .tech-marker[data-side="lio"] {
+  background: var(--strip-lio);
+}
+.game .tech-marker[data-side="sae"] {
+  background: var(--strip-sae);
+}
+/* Long wording (four steps held) wraps to a second line inside the strip's height, and is never cut. */
+.game .tech-label {
+  max-width: calc(220 * var(--ui-px));
+  font-size: var(--type-xs);
+  line-height: 1.1;
+  text-align: center;
+  white-space: normal;
+}
+.game .tech-draw {
+  font-weight: bold;
+}
+/* The marker slides from the attempt event's old place to its new one when an attempt succeeds, and a failed one shakes it; with reduced motion nothing
+   moves (the place shows at once). */
+@media (prefers-reduced-motion: no-preference) {
+  .game .tech-marker[data-slide="0"] {
+    animation: tech-slide-0 0.6s ease-in-out;
+  }
+  .game .tech-marker[data-slide="1"] {
+    animation: tech-slide-1 0.6s ease-in-out;
+  }
+  .game .tech-marker[data-failed="0"] {
+    animation: tech-shake-0 0.5s ease-in-out;
+  }
+  .game .tech-marker[data-failed="1"] {
+    animation: tech-shake-1 0.5s ease-in-out;
+  }
+}
+@keyframes tech-slide-0 {
+  from {
+    left: var(--from);
+  }
+}
+@keyframes tech-slide-1 {
+  from {
+    left: var(--from);
+  }
+}
+@keyframes tech-shake-0 {
+  20%,
+  60% {
+    translate: calc(-3 * var(--ui-px)) 0;
+  }
+  40%,
+  80% {
+    translate: calc(3 * var(--ui-px)) 0;
+  }
+}
+@keyframes tech-shake-1 {
+  20%,
+  60% {
+    translate: calc(-3 * var(--ui-px)) 0;
+  }
+  40%,
+  80% {
+    translate: calc(3 * var(--ui-px)) 0;
+  }
+}
+/* The open panel lies over the thin banner and the map, centred under the strip like the menu's block. */
+.game .game-top:has(.tech-panel) {
+  z-index: 5;
+}
+.game .tech-panel {
+  position: fixed;
+  top: var(--game-top-h);
+  right: auto;
+  left: 50%;
+  margin: 0;
+  max-width: none;
+  z-index: 4;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: calc(6 * var(--ui-px));
+  width: min(90vw, calc(340 * var(--ui-px)));
+  max-height: calc(100cqh - var(--game-top-h) - calc(8 * var(--ui-px)));
+  overflow: auto;
+  translate: -50% 0;
+  padding: calc(8 * var(--ui-px));
+  border: 1px solid var(--game-edge);
+  background: var(--game-panel-bg);
+  color: var(--game-fg);
+  font-size: var(--type-xs);
+  line-height: 1.3;
+  text-align: left;
+  white-space: normal;
+}
+.game .tech-panel p {
+  margin: 0;
+}
+.game .tech-steps {
+  display: flex;
+  flex-direction: column;
+  gap: calc(4 * var(--ui-px));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.game .tech-step {
+  display: flex;
+  flex-direction: column;
+}
+.game .tech-step-head {
+  font-weight: bold;
+}
+.game .tech-close {
+  align-self: flex-end;
+  min-width: calc(44 * var(--ui-px));
+  min-height: calc(44 * var(--ui-px));
+}
+/* A phone held upright: the bar shortens, as the score track's does. */
+@media (orientation: portrait) and (max-width: 600px) {
+  .game .tech-bar {
+    width: calc(40 * var(--ui-px));
+  }
+  .game .tech-button {
+    padding: 0 calc(2 * var(--ui-px));
+  }
+  /* No room for words beside the other tracks: the bar and its marker show, and the button's name says the rest. */
+  .game .tech-label {
+    display: none;
+  }
+}
+@media (min-width: 1200px) {
+  .game .tech-bar {
+    width: calc(120 * var(--ui-px));
+  }
+}

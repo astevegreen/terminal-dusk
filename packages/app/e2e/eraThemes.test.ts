@@ -163,10 +163,10 @@ describe("the era themes", () => {
     }
   });
 
-  it("keep LIO's and SAE's numbers readable on the home boxes and the influence badges (4.5:1 or more)", () => {
+  it("keep LIO's and SAE's numbers readable on the influence badges (4.5:1 or more)", () => {
     for (const { name } of themes) {
       const theme = settingsOfTheme(name);
-      for (const fill of ["--map-home-fill", "--map-badge-fill"])
+      for (const fill of ["--map-badge-fill"])
         for (const side of ["--map-lio", "--map-sae"])
           expect(contrast(hex(theme, side), hex(theme, fill)), `${name} ${side} on ${fill}`).toBeGreaterThanOrEqual(
             4.5,

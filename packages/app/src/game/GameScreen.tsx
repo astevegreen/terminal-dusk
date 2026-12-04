@@ -29,6 +29,7 @@ import { CardFace, CloseCard } from "./cardFace.tsx";
 import type { CardArt } from "./cardFace.tsx";
 import { StripCounts, chipsOf, handsPileOf, pilesOf } from "./handCards.tsx";
 import { Abilities } from "./abilities.tsx";
+import { TechRaceDetails } from "./techSteps.tsx";
 import { ASKS_COUNTRIES, asksForHandCards, playedCardOf } from "./choicePlaces.ts";
 import { AskingCard } from "./askingCard.tsx";
 import { Drawers } from "./drawers.tsx";
@@ -271,6 +272,7 @@ function GameScreenView({
                 </ThisGame>
                 <Records pub={pub} />
                 <Contingency pub={pub} />
+                <TechRaceDetails pub={pub} />
                 <Abilities pub={pub} />
                 <MapKey />
               </>

@@ -1,5 +1,5 @@
 // The status strip and the thin banner (#770; docs/design/screen-layout.md), at 844x390 and 1280x800 (and 1920x1080
-// with the desktop size). The strip reads from the left: menu, LIO, turn and era, score track, Escalation, SAE, with
+// with the desktop size). The strip reads from the left: menu, LIO, turn and era, score track, tech race, Escalation, SAE, with
 // the middle group centred on the screen. Every decision's question reads in the banner under it; between prompts the
 // newest log line shows there for 4 seconds. The menu, the log (from the Log button on the hand strip or from that
 // line) and Details open one at a time and give the keyboard back to what opened them. A screenshot of each state is
@@ -33,6 +33,7 @@ const STRIP_ORDER = [
   '.side-chip[data-side="lio"]',
   ".game-status",
   ".track-score",
+  ".track-tech",
   ".track-escalation",
   '.side-chip[data-side="sae"]',
 ];
@@ -58,8 +59,9 @@ test("the strip is slim, reads menu, LIO, turn and era, score, Escalation, SAE, 
     const middle = await box(strip.locator(".strip-middle"));
     expect(Math.abs((middle.left + middle.right) / 2 - size.width / 2)).toBeLessThanOrEqual(2);
     await expect(strip.getByText(isLarge(size) ? "Turn 1 of 10" : "Turn 1/10", { exact: true })).toBeInViewport();
-    // The strip's only button is the menu's: the ticker and the page's own items have left it.
-    await expect(strip.locator("button:visible")).toHaveCount(1);
+    // The strip's buttons are the menu's and the tech race track's (#882): the ticker and the page's own items have left it.
+    await expect(strip.locator("button:visible")).toHaveCount(2);
+    await expect(strip.locator(".track-tech button:visible")).toHaveCount(1);
     await expectNoPageScroll(page);
     await expectTapTargets(page);
     await shoot(page, testInfo, "770", "strip");

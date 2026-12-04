@@ -1,6 +1,6 @@
 // The geometry behind `pnpm map:build` (L3, #479), kept pure so geometry.test.mjs can prove it on small shapes.
 // Natural Earth's countries go in as polygons of [longitude, latitude] points. Out come the game countries' shapes
-// and one path of land borders, in the map's whole-number units (src/game/map/world/crop.json).
+// and one path of land borders, in the map's units, to a tenth (src/game/map/world/crop.json).
 //
 // Borders follow the UN-recognised lines, as the owner decided: Kosovo is drawn inside Serbia, Somaliland inside
 // Somalia, Northern Cyprus inside Cyprus, and Crimea inside Ukraine. Crimea keeps its own tint shape for its game
@@ -68,10 +68,14 @@ export const GAME_COUNTRIES = Object.freeze({
 /** Only these parts of a country count as the game country: France's overseas land is not France on this map. */
 export const KEEP_ONLY = Object.freeze({ france: { west: -6, east: 10, south: 41, north: 52 } });
 
-/** Longitude and latitude to the map's whole-number units, as src/game/map/world/projection.ts does. */
+/**
+ * Longitude and latitude to the map's units, kept to a tenth of a unit (#878): the same place as
+ * src/game/map/world/projection.ts, which rounds to whole units for markers. A border zoomed in 4 times on a phone
+ * with 3 screen pixels to the CSS pixel would stair-step at whole units.
+ */
 export const projectorOf = (crop) => (lon, lat) => ({
-  x: Math.round((lon - crop.west) * crop.unitsPerDegree),
-  y: Math.round((crop.north - lat) * crop.unitsPerDegree),
+  x: Math.round((lon - crop.west) * crop.unitsPerDegree * 10) / 10,
+  y: Math.round((crop.north - lat) * crop.unitsPerDegree * 10) / 10,
 });
 
 const inBox = (box, [lon, lat]) => lon >= box.west && lon <= box.east && lat >= box.south && lat <= box.north;
@@ -155,7 +159,7 @@ export function areaOf(ring) {
   return Math.abs(twice) / 2;
 }
 
-/** Points to whole numbers, without a point that repeats the one before it (or the first, at the end). */
+/** Points as projected (tenths of a unit), without a point that repeats the one before it (or the first, at the end). */
 export function rounded(points, project) {
   const out = [];
   for (const p of points) {
