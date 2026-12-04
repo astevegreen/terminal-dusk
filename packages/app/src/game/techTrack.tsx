@@ -5,20 +5,15 @@
 // it and the keyboard goes back to the track. The marker's movement comes from the tech race attempt's event while the
 // move player plays its beat (Decision 6): it slides to the event's new place, or shakes and shows the draw when the
 // attempt failed. With reduced motion, or at Instant, no beat moves anything and the new place shows at once.
-import { memo, useContext, useEffect, useId, useRef, useState } from "react";
+import { memo, useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties, RefObject } from "react";
 import type { PublicState, TechRaceAttempted } from "@terminal-dusk/engine";
 import { SIDE_NAME } from "../displayText.ts";
-import { MoveBeat } from "./movePlayer/movePlaying.ts";
+import { useBeatEvent } from "./movePlayer/beatEvent.ts";
 import { announceOpen, onOtherOpen } from "./openOne.ts";
 import { favoured, techLong, techSentence, techShort, techViewOf } from "./techRace.ts";
 import { TechSteps } from "./techSteps.tsx";
 import "./techTrack.css";
-
-/** The tech race attempt among the events of the beat playing now, if there is one. */
-function attemptOf(events: readonly { kind: string }[] | undefined): TechRaceAttempted | undefined {
-  return events?.find((event): event is TechRaceAttempted => event.kind === "techRaceAttempted");
-}
 
 /** "Drew 3", or "Drew 3 +1" with the first-there bonus. */
 const drawText = ({ draw, bonus }: TechRaceAttempted): string => {
@@ -64,24 +59,20 @@ function endOf(index: number, steps: number): "lio" | "parity" | "sae" {
   return index < steps ? "lio" : "sae";
 }
 
-function TechTrackInner({ pub }: Readonly<{ pub: PublicState }>) {
+function TechTrackInner({
+  pub,
+  events,
+}: Readonly<{ pub: PublicState; events?: readonly { kind: string }[] | undefined }>) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement | null>(null);
   const wrap = useRef<HTMLDivElement | null>(null);
   const panelId = useId();
   // While the attempt's beat plays, the screen still holds the frame before it: the event says where the marker goes.
-  const attempt = attemptOf(useContext(MoveBeat)?.events);
-  // Each new attempt flips the shake's beat, so two failures in a row each shake (the pulse's way, pulse.ts). It also
-  // remembers the event with the held frame it played over: the frame stays held through the beats that follow in the
-  // same move (Escalation's rise, the rival's events), and the marker stays at the event's new place through them.
-  const [seen, setSeen] = useState<{ event: TechRaceAttempted | null; beat: 0 | 1; pub: PublicState | null }>({
-    event: null,
-    beat: 0,
-    pub: null,
-  });
-  if (attempt !== undefined && seen.event !== attempt) setSeen({ event: attempt, beat: seen.beat === 0 ? 1 : 0, pub });
-  const shake = seen;
-  const placed = seen.event !== null && seen.pub === pub ? seen.event.to : undefined;
+  // Each new attempt flips the shake's beat, so two failures in a row each shake, and the marker stays at the event's
+  // new place through the beats that follow in the same move (beatEvent.ts).
+  const { event: attempt, beat, held } = useBeatEvent("techRaceAttempted", pub);
+  const shake = { beat };
+  const placed = held?.to;
   useDismiss(open, () => setOpen(false), button, wrap);
   const view = techViewOf(pub, attempt?.to ?? placed);
   if (view === null) return null;
@@ -113,6 +104,7 @@ function TechTrackInner({ pub }: Readonly<{ pub: PublicState }>) {
             data-side={side ?? "even"}
             data-failed={failed ? shake.beat : undefined}
             data-slide={slid ? shake.beat : undefined}
+            data-changed={events?.some((e) => e.kind === "techRaceAttempted") ? "true" : undefined}
             style={
               {
                 left: `${(at / cells) * 100}%`,
@@ -123,7 +115,7 @@ function TechTrackInner({ pub }: Readonly<{ pub: PublicState }>) {
           />
         </span>
         <span className="tech-label" aria-hidden="true">
-          {drew !== null && failed ? (
+          {drew !== null ? (
             <span className="tech-draw">{drew}</span>
           ) : (
             <>

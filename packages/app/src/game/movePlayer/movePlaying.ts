@@ -27,6 +27,8 @@ export type MoveBeatValue = {
   /** The banner's count of points while they are spent ("SAE: 3 points, 1 left"), or null. */
   points: string | null;
   skip: () => void;
+  /** Goes on to the next beat: for a beat that waits for a tap instead of the clock (the Escalation crisis banner). */
+  next: () => void;
   reveal: Reveal | null;
   seenHand: boolean;
   /** The Contingency decks on this beat (#888): their cards left, the draw turning over, a reshuffle. `id` is one number

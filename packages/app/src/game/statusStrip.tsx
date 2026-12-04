@@ -72,7 +72,7 @@ export function StatusStrip({ frame, era, menu, deadlines, walking = false }: Re
       </div>
       <div className="strip-middle">
         <StatusBar frame={frame} era={era} walking={walking} />
-        <Tracks pub={frame.view.public} />
+        <Tracks pub={frame.view.public} events={frame.events} />
       </div>
       <div className="strip-right">{end("sae")}</div>
     </div>
