@@ -5,7 +5,7 @@
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { settle, testScreen } from "../../test/screen.ts";
-import { SharpTiles } from "./SharpTiles.tsx";
+import { SharpTiles, SharpTilesWanted } from "./SharpTiles.tsx";
 
 const tiles = Array.from({ length: 8 }, (_, i) => `tile-${i}.webp`);
 const size = { w: 1960, h: 826 };
@@ -82,6 +82,19 @@ describe("the sharp picture's tiles", () => {
       <div id="world">
         <SharpTiles tiles={tiles} size={size} />
       </div>,
+    );
+    await settle();
+    await look([0, 1], 3200);
+    expect(srcs()).toEqual(Array(8).fill(null));
+  });
+
+  it("loads nothing in the tutorial, which plays with no network request at all (#647)", async () => {
+    await render(
+      <SharpTilesWanted value={false}>
+        <div id="world">
+          <SharpTiles tiles={tiles} size={size} />
+        </div>
+      </SharpTilesWanted>,
     );
     await settle();
     await look([0, 1], 3200);

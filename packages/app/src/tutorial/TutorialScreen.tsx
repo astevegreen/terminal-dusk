@@ -14,6 +14,7 @@ import {
 import type { CardId } from "@terminal-dusk/engine";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { pointsOf } from "../displayText.ts";
+import { SharpTilesWanted } from "../game/map/SharpTiles.tsx";
 import type { MakeAi } from "../vsAi/aiOpponent.ts";
 import { openSession, VsAiView } from "../vsAi/VsAiScreen.tsx";
 import type { VsAiSession } from "../vsAi/session.ts";
@@ -125,13 +126,15 @@ export function TutorialScreen({
     [lesson, run.edition, clock, newSeed, newAiSeed, makeAi],
   );
   return (
-    <Playing
-      key={run.number}
-      start={start}
-      lesson={lesson}
-      edition={run.edition}
-      owner={edition === "full"}
-      onNewGame={() => setRun(({ number }) => ({ number: number + 1, edition }))}
-    />
+    <SharpTilesWanted value={false}>
+      <Playing
+        key={run.number}
+        start={start}
+        lesson={lesson}
+        edition={run.edition}
+        owner={edition === "full"}
+        onNewGame={() => setRun(({ number }) => ({ number: number + 1, edition }))}
+      />
+    </SharpTilesWanted>
   );
 }

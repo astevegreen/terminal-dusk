@@ -4,11 +4,17 @@
 // touches the zoom: it reads the transform mapControl.ts already writes on the world's wrapper (a MutationObserver
 // on its `style`, once per frame), and which tiles are on the screen from an IntersectionObserver, so panning and
 // zooming never render React; a render happens only when a tile turns wanted (8 at most).
-import { memo, useEffect, useRef, useState } from "react";
+import { createContext, memo, useContext, useEffect, useRef, useState } from "react";
 import type { Size } from "./layout.ts";
 import { densityOf, needsSharp, tileRects, tilesToHold } from "./sharpTiles.ts";
 
 const NONE: ReadonlySet<number> = new Set();
+
+/**
+ * False inside the tutorial: it plays with no network at all (#642, #647; tutorial.e2e.ts counts every request), and a
+ * browser's idea of being offline is not reliable enough to trust, so its map keeps the first picture.
+ */
+export const SharpTilesWanted = createContext(true);
 
 /**
  * The tiles, in the order of `tileRects`; `size` is the drawing's size in layout units. It has hooks, and DrawnMap's tests
@@ -21,10 +27,11 @@ export const SharpTiles = memo(function SharpTiles({
   const rects = tileRects(size);
   const refs = useRef<(HTMLImageElement | null)[]>([]);
   const [held, setHeld] = useState<ReadonlySet<number>>(NONE);
+  const wanted = useContext(SharpTilesWanted);
 
   useEffect(() => {
     const world = refs.current[0]?.parentElement;
-    if (!world) return;
+    if (!world || !wanted) return;
     const visible = new Set<number>();
     let zoomedIn = false;
     let frame = 0;
@@ -61,7 +68,7 @@ export const SharpTiles = memo(function SharpTiles({
       watch.disconnect();
       window.removeEventListener("online", update);
     };
-  }, [size.w]);
+  }, [size.w, wanted]);
 
   // Each tile is a `dm-picture` too, so it gets the picture's filter and no pointer events (drawnMap.css); only its
   // place and size are its own.
