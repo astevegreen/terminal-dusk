@@ -3,10 +3,11 @@
 The real-geography map is made from two free sources. `pnpm --filter @terminal-dusk/app map:build` turns them into
 the two files committed here.
 
-| File here         | Made from                                                                                              | Licence                                                    |
-| ----------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
-| `blueMarble.webp` | NASA Blue Marble Next Generation, July 2004, with sea floor: `world.topo.bathy.200407.3x5400x2700.jpg` | Public domain (NASA). Credit asked: NASA Earth Observatory |
-| `worldArt.json`   | Natural Earth 1:50m Admin 0 countries: `ne_50m_admin_0_countries.geojson`                              | Public domain (Natural Earth)                              |
+| File here                           | Made from                                                                                                                                                                                                                                                                                                                                                                      | Licence                                                    |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| `blueMarble.webp`                   | NASA Blue Marble Next Generation, July 2004, with sea floor: `world.topo.bathy.200407.3x5400x2700.jpg`                                                                                                                                                                                                                                                                         | Public domain (NASA). Credit asked: NASA Earth Observatory |
+| `sharp/blueMarble-<col>-<row>.webp` | The same picture, cut to the same box into a 4 by 2 grid of tiles, at up to 3 pixels to the map unit (#878). From NASA's `world.topo.bathy.200407.3x21600x10800.jpg` when it is saved in `map-sources/` (8.6 pixels to the unit: the 1.5 times limit holds at the deepest zoom on every screen); otherwise from the 5400 wide picture above, at its own 2.1 pixels to the unit | Public domain (NASA)                                       |
+| `worldArt.json`                     | Natural Earth 1:50m Admin 0 countries: `ne_50m_admin_0_countries.geojson`                                                                                                                                                                                                                                                                                                      | Public domain (Natural Earth)                              |
 
 Downloads:
 
@@ -29,7 +30,7 @@ the credit. Its logo is not used: NASA does not allow the logo to suggest it end
   drawn over the picture.
 - **Shapes**: one per game country, for its region's tint. Natural Earth's default file draws Crimea as a piece of
   Russia; the build gives that piece to Ukraine (so no border cuts it off) and uses its outline as the game's Crimea.
-  (A file that draws Crimea inside Ukraine gets Ukraine's land between 32°E and 37°E, south of 46.15°N, instead.) France's is only its European land. Points are rounded to whole map units, and specks under 2 square
+  (A file that draws Crimea inside Ukraine gets Ukraine's land between 32°E and 37°E, south of 46.15°N, instead.) France's is only its European land. Points are kept to a tenth of a map unit (#878: whole units stair-stepped at the deepest zoom), and specks under 2 square
   units are dropped.
 
 ## Rebuilding

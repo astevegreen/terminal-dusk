@@ -7,6 +7,7 @@
 import { expect } from "@playwright/test";
 import type { Locator, Page, TestInfo } from "@playwright/test";
 import { liftedCard, pileButton, pileSheet } from "../answer.ts";
+import { loadedSharpness, MAX_MAGNIFICATION, sharpness, wheelToDeepest } from "../deepZoom.ts";
 import { mapForm, tapMiddle, tapRegion } from "../mapTaps.ts";
 import { logButton, openDetails } from "../menu.ts";
 import { checkState } from "./stateChecks.ts";
@@ -141,6 +142,24 @@ async function lookAtRegion(look: Look): Promise<void> {
   await expect(details).toBeHidden();
 }
 
+/**
+ * The map zoomed all the way in over the middle of the screen, from the region just looked at (#878): the picture
+ * must be sharp there, so every later screen change is checked zoomed in too (the owner, 3 Dec 2026). Where the
+ * screen shows the first picture larger than its own pixels, the sharper tiles for what is on screen must have loaded.
+ */
+async function lookAtDeepZoom(look: Look): Promise<void> {
+  const { page } = look;
+  if (!wants(look, "zoomed all the way in")) return;
+  const area = mapArea(page);
+  const box = (await area.locator(".dm-view").boundingBox())!;
+  await wheelToDeepest(page, area, { x: box.x + box.width / 2, y: box.y + box.height / 2 });
+  if ((await sharpness(area)).first > 1.05) {
+    const sharp = await loadedSharpness(area);
+    expect(sharp.worst, "the picture's sharpness at the deepest zoom").toBeLessThanOrEqual(MAX_MAGNIFICATION);
+  }
+  await check(look, "zoomed all the way in");
+}
+
 /** A card opened from a pile's sheet, when the pile has one. */
 async function lookAtPile(look: Look, pile: "discard" | "removed"): Promise<void> {
   const { page } = look;
@@ -172,5 +191,6 @@ export async function lookAround(
   await lookAtPile(look, "removed");
   await lookAtWholeMap(look);
   await lookAtRegion(look);
+  await lookAtDeepZoom(look);
   await tool(page, "Whole map").click();
 }

@@ -1,0 +1,66 @@
+// Zooming the drawn map to its deepest and reading how sharp the picture is there (#878; not a test file). A wheel is
+// how a mouse zooms (a click never does, #877); once the view settles the sharper picture's tiles load for what is on
+// the screen (SharpTiles.tsx), and `sharpness` reads how many screen pixels each picture pixel covers.
+import { expect } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+
+/**
+ * The most screen pixels a tile's pixel may cover at the deepest zoom. The goal is 1.5 (#878), which the tiles reach
+ * built from NASA's 21600 pixel picture; built from the 5400 pixel one on disk (2.1 pixels to a map unit) the deepest
+ * zoom on a phone with 3 pixels to the CSS pixel shows each pixel about 2.1 times larger, against 4.3 for the first
+ * picture. Tighten this to 1.6 when the tiles are rebuilt from the larger source.
+ */
+export const MAX_MAGNIFICATION = 2.3;
+
+const world = (area: Locator): Locator => area.locator(".dm-world");
+
+/** Wheels in at the screen point (x, y), then waits for the view to settle (no will-change on the wrapper). */
+export async function wheelToDeepest(page: Page, area: Locator, at: { x: number; y: number }): Promise<void> {
+  await page.mouse.move(at.x, at.y);
+  for (let i = 0; i < 40; i++) await page.mouse.wheel(0, -400);
+  await expect.poll(() => world(area).evaluate((el) => (el as HTMLElement).dataset["whole"])).not.toBe("true");
+  await expect.poll(() => world(area).evaluate((el) => (el as HTMLElement).style.willChange)).toBe("");
+}
+
+export type Sharpness = {
+  /** Tiles whose cell is on the screen, and how many of them have loaded. */
+  onScreen: number;
+  loaded: number;
+  /** Screen pixels to one pixel of the first picture and of the least sharp loaded tile on the screen. */
+  first: number;
+  worst: number;
+};
+
+/** What the picture shows on the screen now: the tiles on it and the most its pixels are magnified. */
+export const sharpness = (area: Locator): Promise<Sharpness> =>
+  area.evaluate((el) => {
+    const view = el.querySelector(".dm-view")!.getBoundingClientRect();
+    const wrapper = el.querySelector<HTMLElement>(".dm-world")!;
+    const scale = (wrapper.getBoundingClientRect().width / wrapper.offsetWidth) * window.devicePixelRatio;
+    const first = el.querySelector<HTMLImageElement>("img.dm-picture:not(.dm-sharp)")!;
+    const on = [...el.querySelectorAll<HTMLImageElement>("img.dm-sharp")].filter((t) => {
+      const r = t.getBoundingClientRect();
+      return r.right > view.left && r.left < view.right && r.bottom > view.top && r.top < view.bottom;
+    });
+    const loaded = on.filter((t) => t.complete && t.naturalWidth > 0);
+    // Layout units to picture pixels: a tile's own pixels over its width in units.
+    const magnified = (t: HTMLImageElement): number => scale / (t.naturalWidth / t.offsetWidth);
+    return {
+      onScreen: on.length,
+      loaded: loaded.length,
+      first: scale / (first.naturalWidth / first.offsetWidth),
+      worst: Math.max(0, ...loaded.map(magnified)),
+    };
+  });
+
+/** Waits for every tile on the screen to load, then returns how sharp the picture is. */
+export async function loadedSharpness(area: Locator): Promise<Sharpness> {
+  await expect.poll(async () => (await sharpness(area)).onScreen).toBeGreaterThan(0);
+  await expect
+    .poll(async () => {
+      const s = await sharpness(area);
+      return s.loaded === s.onScreen;
+    })
+    .toBe(true);
+  return sharpness(area);
+}
