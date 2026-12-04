@@ -11,6 +11,7 @@ import type { MapLayout } from "./layout.ts";
 import { layoutFor } from "./layoutFor.ts";
 import type { MapPicks } from "./mapPicks.ts";
 import type { MarkerHandlers } from "./Marker.tsx";
+import type { CountryFx } from "../movePlayer/countryBeat.ts";
 import type { Beat } from "./pulse.ts";
 import { RegionHeader } from "./RegionHeader.tsx";
 
@@ -34,6 +35,8 @@ export type PanelProps = {
   touched: ReadonlySet<CountryId>;
   /** The pulse's beat for the touched countries (pulse.ts); 0 when not given. */
   beat?: Beat | undefined;
+  /** What the move playing now shows on its country (#887). */
+  fx?: CountryFx | undefined;
   /** False: no home box pulses (DrawnMap). */
   homePulse?: boolean | undefined;
   mode: MapMode;
@@ -78,6 +81,7 @@ export function MapPanel({
   pub,
   touched,
   beat,
+  fx,
   homePulse,
   mode,
   zoom,
@@ -104,6 +108,7 @@ export function MapPanel({
           layout={drawing}
           touched={touched}
           beat={beat}
+          fx={fx}
           homePulse={homePulse}
           onRegion={on.region}
           picks={picks}

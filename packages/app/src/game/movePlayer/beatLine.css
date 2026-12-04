@@ -62,3 +62,9 @@
   border: 1px solid var(--game-edge);
   background: var(--game-button-bg);
 }
+/* The points left while a side spends them (#887): a chip of its own before the event's line, so the line stays whole. */
+.game .game-beat-points {
+  flex: none;
+  font-weight: bold;
+  white-space: nowrap;
+}
