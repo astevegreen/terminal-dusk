@@ -5,7 +5,7 @@
 // it opens as a hand card does. Screenshots of each size are saved in the test's output folder and attached.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { answerOnce, liftedCard, pileButton, pileSheet, stripChips, yourDecision } from "./answer.ts";
+import { answerOnce, liftedCard, nextDecision, pileButton, pileSheet, stripChips } from "./answer.ts";
 import { box, expectNoPageScroll, expectTapTargets, shoot } from "./measure.ts";
 import { startSixRegionGame } from "./start.ts";
 
@@ -136,7 +136,7 @@ test("an empty pile shows 0 and says so; its sheet closes on Escape, a tap outsi
 async function untilPiled(page: Page): Promise<void> {
   const count = pileButton(page, "discard").locator(".strip-pile-count");
   for (let step = 0; step < 40; step++) {
-    await yourDecision(page).waitFor();
+    await nextDecision(page);
     if ((await count.innerText()) !== "0") return;
     await answerOnce(page);
   }

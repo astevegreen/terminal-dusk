@@ -5,7 +5,7 @@
 // lifted, is saved in the test's output folder and attached.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page, TestInfo } from "@playwright/test";
-import { answerOnce, decisionButtons, liftedCard, pileButton, questionOf, stripChips, yourDecision } from "./answer.ts";
+import { answerOnce, decisionButtons, liftedCard, nextDecision, pileButton, questionOf, stripChips } from "./answer.ts";
 import { pageSize, startSixRegionGame } from "./start.ts";
 
 const box = (locator: Locator): Promise<DOMRect> => locator.evaluate((el) => el.getBoundingClientRect().toJSON());
@@ -125,7 +125,7 @@ test("tapping a card opens it whole and centred with its text; a tap elsewhere, 
 async function untilPlay(page: Page): Promise<void> {
   const play = questionOf(page).getByText(/: play a card for its event or its points$/);
   for (let step = 0; step < 30; step++) {
-    await yourDecision(page).waitFor();
+    await nextDecision(page);
     if (await play.isVisible()) return;
     await answerOnce(page);
   }

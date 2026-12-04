@@ -13,7 +13,7 @@ import {
   countryButtons,
   playFromStrip,
   questionIdOf,
-  yourDecision,
+  nextDecision,
 } from "./answer.ts";
 import { mapForm, tapMiddle, tapRegion } from "./mapTaps.ts";
 import { shoot } from "./measure.ts";
@@ -165,7 +165,7 @@ test("a glowing badge tapped during a decision zooms in with the header, its reg
   const map = await startSixRegionGame(page);
   const prompt = page.getByTestId("prompt");
   for (let step = 0; step < 80; step++) {
-    await expect(yourDecision(page)).toBeVisible();
+    await nextDecision(page);
     await closeOpeningPanel(page);
     if (/: place 1 influence/.test((await prompt.textContent()) ?? "")) break;
     // "Place influence" is above the hand, or on the card in play after a play (#775).

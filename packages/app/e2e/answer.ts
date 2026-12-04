@@ -310,14 +310,29 @@ export async function endScoringWalk(page: Page): Promise<void> {
 }
 
 /**
- * Waits until a decision waits for this screen or the game is over. An era's scoring walk holds both back until it is
- * closed (owner, 2 Dec, #785), so one that shows is closed the way a player does.
+ * Waits until `next` shows, closing on the way each thing that holds the move back, as a player does: a shown hand's
+ * panel (#886) and an era's scoring walk (owner, 2 Dec, #785). One can follow another (a hand shown, then an era
+ * scored), so it closes them until `next` is on screen.
  */
+async function pastHolds(page: Page, next: Locator): Promise<void> {
+  do {
+    await next.or(scoringWalk(page)).first().waitFor();
+    await endScoringWalk(page);
+  } while (!(await next.first().isVisible()));
+}
+
+/** Waits until a decision waits for this screen or the game is over (pastHolds). */
 export async function decisionOrGameOver(page: Page): Promise<void> {
-  const next = yourDecision(page).or(gameOverLine(page));
-  await next.or(scoringWalk(page)).first().waitFor();
-  await endScoringWalk(page);
-  await next.first().waitFor();
+  await pastHolds(page, yourDecision(page).or(gameOverLine(page)));
+}
+
+/**
+ * Waits until a decision waits for this screen (pastHolds). A game whose seed is not fixed may show a hand or score an
+ * era on the way, so a loop that answers one waits with this, never with `yourDecision` alone, which times out behind
+ * either.
+ */
+export async function nextDecision(page: Page): Promise<void> {
+  await pastHolds(page, yourDecision(page));
 }
 
 /**

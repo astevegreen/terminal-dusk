@@ -3,7 +3,7 @@
 // is taller than what shows of the map it scrolls inside itself, and its Close button can still be reached and tapped.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { answerOnce, playedCard, yourDecision } from "./answer.ts";
+import { answerOnce, nextDecision, playedCard } from "./answer.ts";
 import { mapForm, tapMiddle, tapRegion } from "./mapTaps.ts";
 import { box } from "./measure.ts";
 import { startSixRegionGame } from "./start.ts";
@@ -23,7 +23,7 @@ const onTop = (locator: Locator): Promise<boolean> =>
 async function reachCardInPlay(page: Page): Promise<void> {
   for (let step = 0; step < 40; step++) {
     if (await playedCard(page).isVisible()) return;
-    await expect(yourDecision(page)).toBeVisible();
+    await nextDecision(page);
     await answerOnce(page);
   }
   throw new Error("no card came into play");
