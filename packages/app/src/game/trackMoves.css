@@ -1,0 +1,74 @@
+/* The tracks move with their events (#889; tracks.tsx). Each piece is driven by a data attribute that only the beat of its
+   own event (or the region on the scoring card) sets, so a jump of the replay, Skip and Instant start nothing. */
+.game .track-score {
+  position: relative;
+}
+/* "+2 LIO" lies over the label, in its place, and takes no room of its own. */
+.game .track-swing {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: var(--game-bar-bg);
+  font-size: var(--type-xs);
+  font-weight: bold;
+  text-align: center;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .game .track-marker[data-slide] {
+    animation: track-slide 0.6s ease-in-out;
+  }
+  .game .track-swing {
+    animation: track-swing-in 0.3s ease-out;
+  }
+  /* Escalation's pulse grows the row (a transform, so nothing round it moves). */
+  .game .esc-segments[data-pulse] {
+    animation: esc-pulse 0.6s ease-in-out;
+  }
+  /* The segments change one at a time: each waits for its turn (an inline delay, tracks.tsx), showing how it looked
+     before. */
+  .game .esc-segment[data-move] {
+    animation: esc-step-up 0.2s ease-out backwards;
+  }
+  .game .esc-segment[data-move="down"] {
+    animation-name: esc-step-down;
+  }
+}
+@keyframes track-slide {
+  from {
+    left: var(--from);
+  }
+}
+@keyframes track-swing-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes esc-pulse {
+  50% {
+    scale: 1.25;
+  }
+}
+@keyframes esc-step-up {
+  from {
+    background: var(--track-bg);
+  }
+}
+@keyframes esc-step-down {
+  from {
+    background: var(--game-fg);
+  }
+}
+/* With reduced motion the new value shows at once and the piece keeps a steady highlight while its frame is the one on
+   screen: the frame's events say it moved. */
+@media (prefers-reduced-motion: reduce) {
+  .game .track-marker[data-changed],
+  .game .tech-marker[data-changed] {
+    outline: calc(2 * var(--ui-px)) solid var(--game-fg);
+  }
+  .game .esc-segments[data-changed] {
+    outline: calc(2 * var(--ui-px)) solid var(--game-fg);
+    outline-offset: calc(1 * var(--ui-px));
+  }
+}
