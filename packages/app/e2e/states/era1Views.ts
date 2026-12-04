@@ -7,7 +7,7 @@
 import { expect } from "@playwright/test";
 import type { Locator, Page, TestInfo } from "@playwright/test";
 import { liftedCard, pileButton, pileSheet } from "../answer.ts";
-import { loadedSharpness, MAX_MAGNIFICATION, sharpness, wheelToDeepest } from "../deepZoom.ts";
+import { loadedSharpness, MIN_GAIN, sharpness, wheelToDeepest } from "../deepZoom.ts";
 import { mapForm, tapMiddle, tapRegion } from "../mapTaps.ts";
 import { logButton, openDetails } from "../menu.ts";
 import { checkState } from "./stateChecks.ts";
@@ -145,7 +145,9 @@ async function lookAtRegion(look: Look): Promise<void> {
 /**
  * The map zoomed all the way in over the middle of the screen, from the region just looked at (#878): the picture
  * must be sharp there, so every later screen change is checked zoomed in too (the owner, 3 Dec 2026). Where the
- * screen shows the first picture larger than its own pixels, the sharper tiles for what is on screen must have loaded.
+ * screen shows the first picture larger than its own pixels, the sharper tiles for what is on screen must have loaded,
+ * and show the world MIN_GAIN times sharper. This walk also runs on large screens (bigScreenStates.e2e.ts), which zoom
+ * deeper than the phone and 1280x800 sizes MAX_MAGNIFICATION is measured at (sharpZoom.e2e.ts).
  */
 async function lookAtDeepZoom(look: Look): Promise<void> {
   const { page } = look;
@@ -155,7 +157,9 @@ async function lookAtDeepZoom(look: Look): Promise<void> {
   await wheelToDeepest(page, area, { x: box.x + box.width / 2, y: box.y + box.height / 2 });
   if ((await sharpness(area)).first > 1.05) {
     const sharp = await loadedSharpness(area);
-    expect(sharp.worst, "the picture's sharpness at the deepest zoom").toBeLessThanOrEqual(MAX_MAGNIFICATION);
+    expect(sharp.first / sharp.worst, "how much sharper the tiles are at the deepest zoom").toBeGreaterThanOrEqual(
+      MIN_GAIN,
+    );
   }
   await check(look, "zoomed all the way in");
 }

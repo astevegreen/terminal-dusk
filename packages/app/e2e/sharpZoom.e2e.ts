@@ -5,7 +5,7 @@
 // map none loads. With SHARP_SHOTS set to a folder it saves the screenshots (the PR shows them).
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { loadedSharpness, MAX_MAGNIFICATION, sharpness, wheelToDeepest } from "./deepZoom.ts";
+import { loadedSharpness, MAX_MAGNIFICATION, MIN_GAIN, sharpness, wheelToDeepest } from "./deepZoom.ts";
 import { startSixRegionGame } from "./start.ts";
 import { CROP } from "../src/game/map/world/projection.ts";
 
@@ -48,8 +48,10 @@ for (const screen of SCREENS) {
         const s = await loadedSharpness(area);
         testInfo.annotations.push({ type: "sharpness", description: JSON.stringify(s) });
         expect(s.worst).toBeLessThanOrEqual(MAX_MAGNIFICATION);
-        // Sharper than the first picture would have been, which loses at the deepest zoom on every screen but a small one.
+        // Sharper than the first picture would have been, which loses at the deepest zoom on every screen but a small one,
+        // by all the tiles' pixels.
         expect(s.worst).toBeLessThan(s.first);
+        expect(s.first / s.worst).toBeGreaterThanOrEqual(MIN_GAIN);
         // A tile off the screen has not been fetched.
         expect(s.onScreen).toBeLessThan(8);
         const png = await page.screenshot(
