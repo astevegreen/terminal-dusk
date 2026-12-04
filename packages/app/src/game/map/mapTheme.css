@@ -92,9 +92,7 @@
   --map-credit-text: #555555;
 
   /* Markers and home boxes. */
-  --map-marker-edge: #222222;
   --map-marker-text: #ffffff;
-  --map-home-fill: #ffffff;
   --map-badge-fill: #ffffff;
   --map-battleground: #ffd400;
   --map-touched: #ffd400;
@@ -131,10 +129,7 @@
 
   /* Region labels (#773; standings chips since L8, #488), in screen px at every zoom: each side's pips and points in
      its colour; a side with nothing there is faded. */
-  --map-label-name-size: var(--type-map-10);
   --map-chip-text: #ffffff;
-  --map-chip-edge: #222222;
-  --map-chip-edge-width: 1px;
   --map-chip-radius: 4px;
   --map-chip-font-size: var(--type-map-10);
   --map-label-closed-size: var(--type-map-9);
@@ -181,7 +176,7 @@
     --map-plaque-h: 36px;
     --map-plaque-name-size: var(--type-map-11);
     --map-plaque-num-size: var(--type-map-11);
-    --map-label-name-size: var(--type-map-14);
+    --map-region-name-size: var(--type-map-14);
     --map-chip-font-size: var(--type-map-12);
     --map-label-closed-size: var(--type-map-11);
     --map-chip-line: 16px;

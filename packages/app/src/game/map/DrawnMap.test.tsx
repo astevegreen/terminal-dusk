@@ -8,6 +8,7 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { button, treeOf } from "../../online/test/screenTree.ts";
 import { baseFrame, map as fixtureMap, withMap } from "../test/mapFixture.ts";
+import type { Choice } from "../../promptChoices.tsx";
 import { DrawnMap } from "./DrawnMap.tsx";
 import { labelAt, leaderLines, markerExtent, neighbourPairs } from "./layout.ts";
 import type { MapLayout } from "./layout.ts";
@@ -117,6 +118,31 @@ describe("the six-region map drawn", () => {
       <DrawnMap pub={sixPub} layout={layoutFor(sixMap)} touched={new Set()} onRegion={() => {}} pointed="iran" />,
     );
     expect(lit(tapped)).toBe(at);
+  });
+
+  it("lights the neighbour lines of a country the waiting decision offers (glow), and of no other", () => {
+    const lit = (page: string) => (page.match(/<line class="dm-link"[^>]*data-lit="true"/g) ?? []).length;
+    const offering = (countries: CountryId[]) => {
+      const choices = new Map(
+        countries.map((c): [CountryId, Choice] => [c, { label: c, value: c, hint: "" } as unknown as Choice]),
+      );
+      return renderToString(
+        <DrawnMap
+          pub={sixPub}
+          layout={layoutFor(sixMap)}
+          touched={new Set()}
+          onRegion={() => {}}
+          picks={{ choices, answer: () => {} }}
+        />,
+      );
+    };
+    const pairsOf = (...ids: string[]) =>
+      neighbourPairs(sixMap).filter(([a, b]) => ids.includes(a) || ids.includes(b)).length;
+    expect(pairsOf("iran")).toBeGreaterThan(0);
+    expect(lit(offering(["iran"]))).toBe(pairsOf("iran"));
+    expect(lit(offering(["iran", "cuba"]))).toBe(pairsOf("iran", "cuba"));
+    // A decision that offers nothing on the map lights nothing: the dim countries do not light their lines.
+    expect(lit(offering([]))).toBe(0);
   });
 
   it("tags each region's button with its tone, the number its tint takes, so its name takes the tone too", () => {

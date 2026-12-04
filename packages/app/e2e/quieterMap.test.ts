@@ -119,8 +119,9 @@ describe("a region's name on the map is lettering, not a plaque (#881)", () => {
 
   it("is larger than a country's name, and each side's standing is a slim line with no chip", () => {
     /** The px of the `--type-map-N` step that a setting of mapTheme.css names. */
-    const sizeOf = (setting: string): number => {
-      const theme = read("../src/game/map/mapTheme.css");
+    const sizeOf = (setting: string, after = ""): number => {
+      const whole = read("../src/game/map/mapTheme.css");
+      const theme = whole.slice(whole.indexOf(after));
       const step = theme
         .slice(theme.indexOf(`${setting}:`))
         .split(";")[0]!
@@ -130,6 +131,11 @@ describe("a region's name on the map is lettering, not a plaque (#881)", () => {
       return Number.parseFloat(scale.slice(scale.indexOf(`${step}:`) + step.length + 1));
     };
     expect(sizeOf("--map-region-name-size")).toBeGreaterThan(sizeOf("--map-plaque-name-size"));
+    // On a large screen too (the 1200 px block), and larger than the standing line under it, which is its own step.
+    const large = "@media (min-width: 1200px)";
+    expect(sizeOf("--map-region-name-size", large)).toBeGreaterThan(sizeOf("--map-plaque-name-size", large));
+    expect(sizeOf("--map-region-name-size", large)).toBeGreaterThan(sizeOf("--map-chip-font-size", large));
+    expect(sizeOf("--map-region-name-size")).toBeGreaterThan(sizeOf("--map-chip-font-size"));
     const chip = rule(labels, ".dm-chip-side");
     expect(chip).not.toMatch(/background|border|padding/);
   });

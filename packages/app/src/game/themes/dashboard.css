@@ -64,9 +64,7 @@
   --map-region-text-shadow: 0 0 6px #0f766e, 0 1px 2px #000;
   --map-credit-text: #b4bcc6;
 
-  --map-marker-edge: #101317;
   --map-marker-text: #ffffff;
-  --map-home-fill: #f0fdfa;
   --map-badge-fill: #f0fdfa;
   --map-plaque-fill: rgba(4, 30, 32, 0.9);
   --map-details-fill: rgba(4, 30, 32, 0.96);
@@ -81,7 +79,6 @@
   --map-pick-glow: rgba(45, 212, 191, 0.9);
 
   --map-chip-text: #ffffff;
-  --map-chip-edge: #5eead4;
 
   /* The furniture: charcoal glass with a faint grid, neon edges, light lettering. */
   --game-bg: #15181d;

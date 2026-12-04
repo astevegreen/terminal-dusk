@@ -14,7 +14,7 @@ export const centre = async (locator: Locator): Promise<{ x: number; y: number }
 export async function zoomDeep(page: Page, area: Locator): Promise<void> {
   const at = await centre(area.locator(".dm-view"));
   await page.mouse.move(at.x, at.y);
-  for (let i = 0; i < 40; i++) await page.mouse.wheel(0, -400);
+  for (let i = 0; i < 40; i++) await page.mouse.wheel(0, -400); // NOSONAR: await in a loop, one wheel step after another
   await expect.poll(async () => (await mapForm(page)).whole).toBe(false);
   await expect.poll(() => area.locator(".dm-world").evaluate((el) => (el as HTMLElement).style.willChange)).toBe("");
 }

@@ -4,12 +4,44 @@
 // that share no box or fill with a country's plaque. Zoomed in deep: the lines are still hairlines on screen, the home
 // box keeps its size, a country's lines brighten under the mouse. With SHOTS_DIR set it saves a screenshot of each.
 import { expect, test } from "@playwright/test";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { centre, startOnWholeMap, zoomDeep } from "./deepZoom.ts";
 
 test.use({ deviceScaleFactor: 3 });
 
 const SHOTS = process.env["SHOTS_DIR"];
+
+/** Each line's two ends, as "a-b", in drawing order. */
+const ends = (links: Locator): Promise<string[]> =>
+  links.evaluateAll((all) => all.map((l) => `${l.getAttribute("data-a")}-${l.getAttribute("data-b")}`));
+
+/** The lines that join `country` to a neighbour. */
+const linksOf = (area: Locator, country: string): Locator =>
+  area.locator(`.dm-link[data-a="${country}"], .dm-link[data-b="${country}"]`);
+
+/**
+ * A country with neighbours whose marker lies wholly inside the map's clipped view, and is the topmost thing at its
+ * middle: the pointer there is really over it (a marker beyond the view's edge is not, whatever `:visible` says).
+ */
+const countryInView = (area: Locator): Promise<string> =>
+  area.evaluate((root) => {
+    const view = root.querySelector(".dm-view")!.getBoundingClientRect();
+    for (const marker of root.querySelectorAll<HTMLElement>(".dm-marker")) {
+      const id = marker.dataset["country"]!;
+      const tap = marker.querySelector(".dm-tap")?.getBoundingClientRect();
+      if (tap === undefined || root.querySelector(`.dm-link[data-a="${id}"], .dm-link[data-b="${id}"]`) === null)
+        continue;
+      const x = tap.left + tap.width / 2;
+      const y = tap.top + tap.height / 2;
+      const inside =
+        tap.left > view.left + 8 &&
+        tap.right < view.right - 8 &&
+        tap.top > view.top + 8 &&
+        tap.bottom < view.bottom - 8;
+      if (inside && marker.contains(document.elementFromPoint(x, y))) return id;
+    }
+    throw new Error("no country with neighbours is in view");
+  });
 
 /** What the page computes for the lettering and a plaque: whether each has a fill, a border or a shadow box. */
 const styles = (page: Page) =>
@@ -117,26 +149,33 @@ test("zoomed in deep, the lines stay hairlines on screen, the home box keeps its
   const homeAfter = (await area.locator(".dm-home").first().boundingBox())!;
   expect(Math.abs(homeAfter.width - homeBefore.width)).toBeLessThan(1);
   expect(Math.abs(homeAfter.height - homeBefore.height)).toBeLessThan(1);
-  // A mouse over a country brightens the lines to its neighbours, and only those.
-  const shown = area.locator(".dm-marker:has(.dm-tap)").filter({ has: page.locator(":visible") });
-  const target = shown.first();
-  const country = (await target.getAttribute("data-country"))!;
+  // A mouse over a country that is in view brightens the lines to its neighbours, and only those.
+  const country = await countryInView(area);
+  const target = area.locator(`.dm-marker[data-country="${country}"]`);
   const at = await centre(target.locator(".dm-tap"));
   await page.mouse.move(at.x, at.y);
-  const lit = await area
-    .locator(".dm-link[data-point]")
-    .evaluateAll((all, c) => all.map((l) => [l.getAttribute("data-a"), l.getAttribute("data-b"), c]), country);
-  for (const [a, b, c] of lit) expect(a === c || b === c).toBe(true);
-  expect(
-    await area
-      .locator(".dm-link:not([data-point])")
-      .first()
-      .evaluate((l) => getComputedStyle(l).strokeOpacity),
-  ).toBe(
-    await area
-      .locator(".dm-link:not([data-point])")
-      .last()
-      .evaluate((l) => getComputedStyle(l).strokeOpacity),
-  );
+  const lit = area.locator(".dm-link[data-point]");
+  await expect(lit).not.toHaveCount(0);
+  expect(await ends(lit)).toEqual(await ends(linksOf(area, country)));
+  const strokeOpacity = (links: Locator) => links.first().evaluate((l) => Number(getComputedStyle(l).strokeOpacity));
+  expect(await strokeOpacity(lit)).toBeGreaterThan(await strokeOpacity(area.locator(".dm-link:not([data-point])")));
+  // Moving off the country puts them out again.
+  await page.mouse.move(at.x, 0);
+  await expect(area.locator(".dm-link[data-point]")).toHaveCount(0);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/880-deep-${page.viewportSize()!.width}.png` });
+});
+
+test("a tapped country's own lines are lit, and only its own (its details box is open)", async ({ page }) => {
+  // Only a phone's whole map draws badges whose tap opens the details box without zooming (see mouseZoom.e2e.ts).
+  await page.setViewportSize({ width: 844, height: 390 });
+  const area = await startOnWholeMap(page);
+  const country = await countryInView(area);
+  const marker = area.locator(`.dm-marker[data-country="${country}"]`);
+  const name = (await marker.getAttribute("title"))!;
+  const at = await centre(marker.locator(".dm-tap"));
+  await page.mouse.click(at.x, at.y);
+  await expect(area.getByRole("dialog", { name })).toBeVisible();
+  const lit = area.locator(".dm-link[data-lit]");
+  await expect(lit).not.toHaveCount(0);
+  expect(await ends(lit)).toEqual(await ends(linksOf(area, country)));
 });

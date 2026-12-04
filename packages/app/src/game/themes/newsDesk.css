@@ -63,9 +63,7 @@
   --map-region-text-shadow: 0 1px 3px #000, 0 0 2px #04102a;
   --map-credit-text: #b8c6e6;
 
-  --map-marker-edge: #04102a;
   --map-marker-text: #ffffff;
-  --map-home-fill: #ffffff;
   --map-badge-fill: #ffffff;
   --map-plaque-fill: rgba(14, 22, 44, 0.9);
   --map-details-fill: rgba(14, 22, 44, 0.96);
@@ -80,7 +78,6 @@
   --map-pick-glow: rgba(120, 190, 255, 0.85);
 
   --map-chip-text: #ffffff;
-  --map-chip-edge: #e8eefc;
 
   /* The furniture: deep blue glass with a shine across the top, white lettering. */
   --game-bg: #06163a;

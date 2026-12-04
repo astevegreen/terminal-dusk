@@ -64,9 +64,7 @@
   --map-region-text-shadow: 0 0 4px #0b3d12, 0 1px 2px #000;
   --map-credit-text: #b8e6bf;
 
-  --map-marker-edge: #020602;
   --map-marker-text: #ffffff;
-  --map-home-fill: #e9ffec;
   --map-badge-fill: #e9ffec;
   --map-plaque-fill: rgba(2, 6, 2, 0.9);
   --map-details-fill: rgba(2, 6, 2, 0.96);
@@ -81,7 +79,6 @@
   --map-pick-glow: rgba(90, 255, 120, 0.85);
 
   --map-chip-text: #ffffff;
-  --map-chip-edge: #c8ffce;
 
   /* The furniture: black glass with green lettering, and faint scan lines on the bars. */
   --game-bg: #050a05;
