@@ -2,6 +2,7 @@
 // Shared by every state's checks (stateChecks.ts). The functions below run in the page: `cutText` sends their source
 // there together, so each stays small and they can call each other by name.
 import type { Page } from "@playwright/test";
+import { uiScale } from "../sizes.ts";
 
 /**
  * What a state excuses. `mayBeCut`: text that may be cut short. #785 names one, the online deadline line in the menu
@@ -26,6 +27,8 @@ type Edges = { left: number; top: number; right: number; bottom: number };
 
 /** A pixel for rounding, on every size compared. */
 const SLACK = 1;
+/** On a big screen the rounding grows with the scale (sizes.ts): the box of a font's letters is a share of its size, so a pixel at 1280x800 is about 1.5 px a step of scale at 3840x2160, rounded; 1 at scale 1. */
+const slackAt = (scale: number): number => Math.max(1, Math.round(1.5 * scale - 0.5));
 
 function describe(el: Element): string {
   const classes = [...el.classList].map((c) => `.${c}`).join("");
@@ -174,6 +177,6 @@ const IN_PAGE = [
  */
 export function cutText(page: Page, { mayBeCut, mayShorten }: CutOptions = {}): Promise<string[]> {
   const functions = IN_PAGE.map((f) => f.toString()).join("\n");
-  const source = `(() => {\nconst SLACK = ${SLACK};\n${functions}\nreturn scanText(${JSON.stringify(mayBeCut ?? null)}, ${JSON.stringify(mayShorten ?? null)});\n})()`;
+  const source = `(() => {\nconst SLACK = ${slackAt(uiScale(page.viewportSize()!))};\n${functions}\nreturn scanText(${JSON.stringify(mayBeCut ?? null)}, ${JSON.stringify(mayShorten ?? null)});\n})()`;
   return page.evaluate(source) as Promise<string[]>;
 }

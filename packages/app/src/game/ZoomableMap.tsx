@@ -14,7 +14,7 @@ import { touchedCountries } from "../eventPresentation.ts";
 import type { Choice } from "../promptChoices.tsx";
 import type { Zoom } from "./MapView.tsx";
 import { CountryDetails } from "./map/CountryDetails.tsx";
-import { detailsPlace } from "./map/detailsPlace.ts";
+import { DETAILS_GAP, detailsPlace } from "./map/detailsPlace.ts";
 import type { DetailsPlace } from "./map/detailsPlace.ts";
 import { countryFacts } from "./map/countryFacts.ts";
 import type { View } from "./map/fitTransform.ts";
@@ -33,6 +33,7 @@ import type { MapMode } from "./map/MapPanel.tsx";
 import { resolveTap, tappedCountry, targetOf } from "./map/mapTaps.ts";
 import type { MarkerHandlers, TapHow } from "./map/Marker.tsx";
 import { nextPulse } from "./map/pulse.ts";
+import { cssLength } from "./map/uiScale.ts";
 import type { Pulse } from "./map/pulse.ts";
 import "./map/mapTheme.css";
 import "./map/drawnMap.css";
@@ -129,7 +130,8 @@ function ZoomableMapInner({
     const plaque = ctl.plaque();
     // Up or down is chosen from the map area without the tab, as it was before the tab was counted.
     const split = top + (map.clientHeight - top) / 2;
-    setOpen({ country, place: (box) => detailsPlace(at, view, plaque, area, box, split) });
+    const gap = DETAILS_GAP * (cssLength(map, "--ui-px") ?? 1);
+    setOpen({ country, place: (box) => detailsPlace(at, view, plaque, area, box, split, gap) });
   }, []);
 
   const markers = useMemo<MarkerHandlers>(

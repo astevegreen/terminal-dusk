@@ -50,6 +50,8 @@
     --type-map-13: calc(13 * var(--ui-px));
     --type-map-14: calc(14 * var(--ui-px));
     --type-map-15: calc(15 * var(--ui-px));
+    /* --type-map-17 stays 17 px on purpose: only the drawing uses it (the home boxes and the region buttons), and
+       the drawing zooms with the map, so scaling its lettering as well would count the growth twice. */
   }
 }
 /* Numbers that change (the turn, the scores, Escalation, the counts, the points on the map) keep one width per

@@ -303,8 +303,8 @@
   font-weight: bold;
 }
 .dm-details-close {
-  min-width: var(--map-tap);
-  min-height: var(--map-tap);
+  min-width: max(var(--map-tap), calc(44 * var(--ui-px)));
+  min-height: max(var(--map-tap), calc(44 * var(--ui-px)));
   padding: 0 calc(12 * var(--ui-px));
   font: inherit;
 }

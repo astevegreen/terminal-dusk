@@ -6,6 +6,8 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 const GAME = fileURLToPath(new URL("../src/game", import.meta.url));
+/** The replay screen styles pieces inside .game (its controls beside the hand strip), so it scales too. */
+const REPLAY = fileURLToPath(new URL("../src/replay", import.meta.url));
 
 function sheets(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -34,7 +36,7 @@ const furniturePart = (file: string, css: string): string =>
 describe("the screen's one scale", () => {
   it("is used by every length of the game's stylesheets, 1 px lines aside", () => {
     const raw: string[] = [];
-    for (const file of sheets(GAME)) {
+    for (const file of [...sheets(GAME), ...sheets(REPLAY)]) {
       const css = withoutNonLengths(furniturePart(file, readFileSync(file, "utf8")));
       for (const m of css.matchAll(/(?<![\w.#*-])-?\d+(?:\.\d+)?px\b/g)) {
         if (m[0] !== "0px" && m[0] !== "1px" && m[0] !== "-1px") raw.push(`${path.basename(file)}: ${m[0]}`);
