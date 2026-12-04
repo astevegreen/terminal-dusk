@@ -1,9 +1,12 @@
-// The game log (the log drawer's list; drawers.tsx). It arrives oldest first and is shown newest first. Each card a
+// The game log (the log drawer's list; drawers.tsx). It arrives oldest first and is shown that way, top to bottom,
+// with the newest line at the bottom (#877), where logScroll.ts keeps the box. Each card a
 // line names is a button that opens the card, with the same face as the hand and the piles (#775): it asks the hand
-// strip, which shows every open card (openCard.ts). A hidden draw names no card, so it has no button. Hook-free.
+// strip, which shows every open card (openCard.ts). A hidden draw names no card, so it has no button.
+import { useRef } from "react";
 import type { CardId } from "@terminal-dusk/engine";
 import type { LogLine, LogPart } from "../eventPresentation.ts";
 import { askOpenCard } from "./openCard.ts";
+import { useStickToBottom } from "./logScroll.ts";
 import { Region } from "./regions.tsx";
 import "./gameLog.css";
 
@@ -42,11 +45,14 @@ function LineParts({ parts }: Readonly<{ parts: readonly LogPart[] }>) {
 
 /** Its list can take the keyboard; the log drawer scrolls it. */
 export function Log({ log }: Readonly<{ log: readonly LogLine[] }>) {
+  const list = useRef<HTMLOListElement>(null);
+  useStickToBottom(list, log.length);
   return (
     <Region id="log" title="Log" className="game-log" role="log">
-      <ol aria-label="Log entries" tabIndex={0}>
-        {[...log].reverse().map((line, i) => (
-          <li key={log.length - i}>{typeof line === "string" ? line : <LineParts parts={line.parts} />}</li>
+      <ol ref={list} aria-label="Log entries" tabIndex={0}>
+        {log.map((line, i) => (
+          // A line is written once and lines only join the end, so its place is its key.
+          <li key={i}>{typeof line === "string" ? line : <LineParts parts={line.parts} />}</li>
         ))}
       </ol>
     </Region>

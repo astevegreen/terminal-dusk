@@ -20,12 +20,27 @@ export const mapForm = (page: Page): Promise<MapForm> =>
 export const drawnForms = (area: Locator): Locator =>
   area.locator(".dm-marker .dm-plaque:visible, .dm-marker .dm-badge:visible");
 
-/** Taps the middle of `target` with the mouse, as a finger would: where two countries' targets overlap there, the
- *  app sends the tap to the nearer centre, which is this one. */
+/**
+ * Taps the page at (x, y) with a finger: a touch pointer, which the map still zooms on, where a mouse click never does
+ * (#877). Playwright's own tap needs a touch browser context, so the touch goes through the browser's input
+ * protocol, which any context takes.
+ */
+export async function fingerTap(page: Page, x: number, y: number): Promise<void> {
+  const session = await page.context().newCDPSession(page);
+  try {
+    for (const type of ["touchStart", "touchEnd"] as const)
+      await session.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+  } finally {
+    await session.detach();
+  }
+}
+
+/** Taps the middle of `target` with a finger: where two countries' targets overlap there, the app sends the tap to the
+ *  nearer centre, which is this one. */
 export async function tapMiddle(page: Page, target: Locator): Promise<void> {
   const box = await target.boundingBox();
   if (box === null) throw new Error("nothing to tap");
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await fingerTap(page, box.x + box.width / 2, box.y + box.height / 2);
 }
 
 /**
@@ -39,12 +54,18 @@ export async function tapRegion(page: Page, name: string): Promise<void> {
     const r = el.getBoundingClientRect();
     const [left, right] = [Math.max(r.left, view.left) + 2, Math.min(r.right, view.right) - 2];
     const [top, bottom] = [Math.max(r.top, view.top) + 2, Math.min(r.bottom, view.bottom) - 2];
+    // The spot nearest the middle of what shows of it: a finger lands with some slack, and near an edge the browser
+    // takes it for the thin banner or the hand strip beside it.
+    const middle = { x: (left + right) / 2, y: (top + bottom) / 2 };
+    const away = (p: { x: number; y: number }): number => Math.hypot(p.x - middle.x, p.y - middle.y);
+    let best: { x: number; y: number } | null = null;
     for (let y = top; y <= bottom; y += 6)
-      for (let x = left; x <= right; x += 6) if (document.elementFromPoint(x, y) === el) return { x, y };
-    return null;
+      for (let x = left; x <= right; x += 6)
+        if (document.elementFromPoint(x, y) === el && (best === null || away({ x, y }) < away(best))) best = { x, y };
+    return best;
   });
   if (spot === null) throw new Error(`every spot of ${name} in view is covered`);
-  await page.mouse.click(spot.x, spot.y);
+  await fingerTap(page, spot.x, spot.y);
 }
 
 /** Waits until the page has drawn two more frames: anything a tap, a click or a drag's end set off has run by then. */

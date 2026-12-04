@@ -57,7 +57,8 @@
   top: 0;
   left: 0;
   transform-origin: 0 0;
-  will-change: transform;
+  /* No standing will-change: the browser would keep stretching the bitmap it drew at the first size. mapControl.ts
+     sets it while the map moves and clears it when the view settles, so it is drawn again at the new size (#877). */
   font-family: var(--map-font);
 }
 .dm-picture,
@@ -176,7 +177,6 @@
   background: transparent;
   color: var(--map-region-text);
   font: bold var(--type-map-17) var(--map-font);
-  cursor: zoom-in;
 }
 .dm-region:focus-visible {
   outline: 4px solid var(--map-focus);

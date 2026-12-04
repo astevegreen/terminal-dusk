@@ -15,10 +15,12 @@ import type { FocusEvent, MouseEvent } from "react";
 import { Diamond } from "../icons.tsx";
 import type { Point } from "./layout.ts";
 import { MARKER } from "./layout.ts";
+import { byMouse } from "./mapTaps.ts";
 import type { Beat } from "./pulse.ts";
 
 /** How a click on a marker came: by the keyboard or a screen reader (no place), or a pointer at a screen point. */
-export type TapHow = { keyboard: true } | { keyboard: false; at: Point };
+/** How a tap came: from the keyboard, or from a pointer at a place, `mouse` when the pointer is a mouse (#877). */
+export type TapHow = { keyboard: true } | { keyboard: false; at: Point; mouse?: boolean };
 
 /** What the map does with a marker. Kept the same from frame to frame (ZoomableMap), so `memo` still holds. */
 export type MarkerHandlers = {
@@ -104,7 +106,9 @@ function byKeyboard(target: Element): boolean {
 
 /** How the click came: detail 0 is the keyboard's or a screen reader's. */
 const howOf = (event: MouseEvent<HTMLButtonElement>): TapHow =>
-  event.detail === 0 ? { keyboard: true } : { keyboard: false, at: { x: event.clientX, y: event.clientY } };
+  event.detail === 0
+    ? { keyboard: true }
+    : { keyboard: false, at: { x: event.clientX, y: event.clientY }, mouse: byMouse(event) };
 
 function MarkerInner(props: Readonly<MarkerProps>) {
   const { id, name, short, x, y, lio, sae, stability, control, battleground, touched, pulse, pick, choice, on } = props;
