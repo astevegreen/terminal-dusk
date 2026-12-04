@@ -53,8 +53,10 @@ export const MARKER: Size = { w: 92, h: 48 };
 /** The band at the top of each region rectangle that holds the region's name; no marker sits in it. */
 export const LABEL_BAND = 26;
 /**
- * The most a region's label covers on screen, in CSS px (#773): it keeps this size at every zoom (regionLabels.css),
- * so labelPlaces.test.ts places it where it is largest in layout units, on the phone's whole map.
+ * The size labelPlaces.test.ts plans a region's label at, in CSS px (#773): it keeps its size at every zoom
+ * (regionLabels.css), so the test places it where it is largest in layout units, on the phone's whole map. It is a
+ * planning size, not a measure: at 844x390 a label is 37.4 px tall with its name on two lines and 23 px with one
+ * (#905), and regionLabels.e2e.ts checks the real boxes. A size per region is on docs/follow-ups.md.
  */
 export const LABEL: Size = { w: 108, h: 34 };
 /** The room autoLayout leaves under each region's name band for its label, in layout units (L8, #488). */
