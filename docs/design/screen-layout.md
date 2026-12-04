@@ -106,6 +106,37 @@ The owner approved these changes (Decision 6 in `docs/architecture.md` now says 
      - it opens the player's own profile (rating and record as LIO and as SAE), and Back returns to the lobby;
      - tapping another player's name to open their profile is not part of this; it can come later.
 
+### 3 Dec 2026: the owner's playtest notes
+
+The owner played a game and sent seven notes in chat. Owner, on the mockups and recommendations below: "All
+recommended". Owner: "Generally speaking I think we need to take more notes from how [the reference game] manages a
+variety of different elements and still maintains a clean, organized, simple, and user-friendly interface across
+different platforms."
+
+1. **The log reads top to bottom.** Owner: "Log should go from top to bottom, not bottom to top." Oldest line at the
+   top, newest at the bottom, opened scrolled to the newest (#877; Claude's reading of the note).
+2. **Events a player can't miss.** All eight pieces of `docs/proposals/visible-events.md`, in its build order (#883):
+   - the rival's move plays one event at a time, about 0.7 s each at Normal, with a speed setting (Slow, Normal,
+     Fast, Instant) and a tap to skip; your own moves play at Fast;
+   - a revealed hand opens a panel in the middle that stays until closed, and the rival's hand count then carries an
+     eye that shows those cards again;
+   - the three Contingency decks show as small stacks at the left end of the hand strip, each with its cards left,
+     and a draw turns its card over in the middle;
+   - the move player is built first, since every other piece uses it.
+3. **Zoom stays sharp, and the wheel zooms.** Owner: "zooming in causes the country chits to become unreadable and
+   fuzzy. Zooming will be an important feature on the mobile version." With a mouse, a click never zooms; the wheel
+   and a trackpad pinch do. Owner: "eliminate the click to zoom functionality because it is clunky." Touch keeps its
+   taps (#877, #878).
+4. **Large screens use their room.** Above 1280x800 the furniture grows in step with the screen (#879).
+5. **Region labels look nothing like country plaques.** A region's name is map lettering in wide-spaced capitals in
+   its region's colour, with no box, and its standing a slim line of pips and points under it (#881).
+6. **A quieter map.** Regions are told apart by a soft wash of colour with a slightly stronger tone along their edge
+   (option C of the mockups), not by bright borders; the lines are faint; the home boxes are drawn like the other
+   pieces. The look is recorded in `art-direction.md`, "Regions on the map" (#880).
+7. **The tech race track shows.** Its own column beside the score track in the status strip (option F3), the same way
+   round as the score track (LIO's end on the left), reading "Tech LIO +1" on a phone and "LIO holds Networks and
+   Orbit" on a large screen (#882).
+
 ## Principles
 
 1. **The map is the board.** It fills the whole screen, edge to edge. Everything else floats on top of it.

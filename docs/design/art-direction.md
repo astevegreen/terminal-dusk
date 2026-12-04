@@ -26,6 +26,27 @@ audio is in `docs/workflow.md`, "Art and audio pipeline".
 - The source, version and licence of the picture and the border data are recorded in the repo next to the files made
   from them, with how to make them again.
 
+## Regions on the map: soft colour, not lines
+
+Decided by the owner in chat on 2026-12-03, from mockups of three options (#880). Owner: "the borders for the regions
+make the map look cluttered and confusing rather than effectively distinguishing the regions. ... I would rather use a
+gentle and understated color scheme to differentiate regions than simple border lines that clutter the map." The
+owner chose the recommended option, "All recommended":
+
+- **Each region is a soft wash of colour** over its countries, a little stronger along the region's outer edge, so a
+  region reads as one area and neighbours part where they meet. The picture stays clear under it.
+- **The tones are our own:** ochre, dusty violet, clay rose, slate teal, apricot and sand, placed so no two touching
+  regions share a family. None may read as LIO blue or SAE red, and none copies the reference game's colours. Each era
+  theme may adjust them through its CSS variables.
+- **Lines are faint.** Country borders are hairlines; the region rectangles go; the lines between neighbouring
+  countries are thin and quiet, and brighten only for the country being pointed at or offered; leader lines are
+  hairlines; a home box's links are thin, quiet dashes in its side's colour.
+- **The home boxes match the other pieces:** a thin frame in the side's colour, the side's emblem, "HOME" in small
+  capitals and the home's real names, "United States" and "Russia · China". Owner: "the "LIO Home" and "SAE Home"
+  look out of character and childish compared to the theme of the rest of the game."
+- **Region names are map lettering** (#881): wide-spaced capitals in the region's tone, with no box, so a region never
+  looks like a country's plaque.
+
 ## Era themes: a mood for each era, on the game's furniture
 
 Each era has its own theme, in the style of its time. Owner: "The different era styles will accent the game items
