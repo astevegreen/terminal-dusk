@@ -28,8 +28,8 @@ export const drawnForms = (area: Locator): Locator =>
 export async function fingerTap(page: Page, x: number, y: number): Promise<void> {
   const session = await page.context().newCDPSession(page);
   try {
-    for (const type of ["touchStart", "touchEnd"] as const)
-      await session.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+    await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   } finally {
     await session.detach();
   }

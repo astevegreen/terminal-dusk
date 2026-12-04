@@ -52,7 +52,7 @@ export function Log({ log }: Readonly<{ log: readonly LogLine[] }>) {
       <ol ref={list} aria-label="Log entries" tabIndex={0}>
         {log.map((line, i) => (
           // A line is written once and lines only join the end, so its place is its key.
-          <li key={i}>{typeof line === "string" ? line : <LineParts parts={line.parts} />}</li>
+          <li key={i + 1}>{typeof line === "string" ? line : <LineParts parts={line.parts} />}</li>
         ))}
       </ol>
     </Region>
