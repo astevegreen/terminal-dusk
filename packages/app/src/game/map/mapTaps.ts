@@ -3,7 +3,7 @@
 // country's details. While a decision asks for a country, a glowing plaque picks it; a glowing badge on the whole
 // map first zooms into its region (docs/design/screen-layout.md, A turn, step 5), where a tap picks it; a dimmed
 // country opens its details and picks nothing. A click from the keyboard or a screen reader picks a glowing country
-// at once and opens any other's details: zooming helps only a finger.
+// at once and opens any other's details, and so does a mouse's (it zooms with its wheel, #877): zooming helps only a finger.
 import type { CountryId } from "@terminal-dusk/engine";
 import type { View } from "./fitTransform.ts";
 import type { Point, Size } from "./layout.ts";
@@ -22,11 +22,17 @@ export type TapContext = {
   whole: boolean;
   /** A click from the keyboard or a screen reader. */
   keyboard: boolean;
+  /** A click from a mouse, which zooms with its wheel instead (#877). */
+  mouse?: boolean;
 };
 
+/** Whether a click came from a mouse, by the pointer event's own type, never by the platform. A touch laptop's finger says "touch". */
+export const byMouse = (event?: { nativeEvent?: object }): boolean =>
+  (event?.nativeEvent as { pointerType?: string } | undefined)?.pointerType === "mouse";
+
 /** What a tap on a country does. */
-export function tapAction({ pick, form, whole, keyboard }: TapContext): TapAction {
-  const zooms = !keyboard && form === "badge" && whole;
+export function tapAction({ pick, form, whole, keyboard, mouse = false }: TapContext): TapAction {
+  const zooms = !keyboard && !mouse && form === "badge" && whole;
   if (pick === "glow") return zooms ? "zoom" : "pick";
   if (pick === "dim") return "details";
   return zooms ? "zoom" : "details";

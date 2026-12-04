@@ -98,9 +98,9 @@ describe("GameScreen for a side", () => {
     });
     expectAll(html(used), ["SAE: 2 left: 2, 3. Deck: 1, 2, 3", "World: 2 left: 1, 4. Deck: 1, 2, 3, 4"]);
   });
-  it("shows the log newest first from an oldest-first prop", () => {
-    expect(out.indexOf("<li>second</li>")).toBeGreaterThan(-1);
-    expect(out.indexOf("<li>second</li>")).toBeLessThan(out.indexOf("<li>first</li>"));
+  it("shows the log in the order it arrives, the newest line last (#877)", () => {
+    expect(out.indexOf("<li>first</li>")).toBeGreaterThan(-1);
+    expect(out.indexOf("<li>first</li>")).toBeLessThan(out.indexOf("<li>second</li>"));
   });
   it("says it waits for the other side when no decision is waiting", () => {
     expect(html({ ...lio, decision: null })).toContain("Waiting for the other side");
@@ -307,13 +307,13 @@ describe("screen-reader support", () => {
     expect(at).toBeGreaterThanOrEqual(0);
     expect(refused.slice(at)).toMatch(/^<output[^>]*>Refused: stale_seq<\/output>/);
   });
-  it("gives the log section role=log and name Log, and keeps its <ol> a list, newest first", () => {
+  it("gives the log section role=log and name Log, and keeps its <ol> a list, the newest last", () => {
     expect(hasTag(out, "section", { "aria-label": "Log", "data-testid": "log", class: "game-log", role: "log" })).toBe(
       true,
     );
     const list = tagAt(out, "ol", { "aria-label": "Log entries", tabindex: "0" });
     expect(list).toBeGreaterThanOrEqual(0);
-    expect(out.slice(list)).toMatch(/^<ol[^>]*><li>second<\/li><li>first<\/li><\/ol>/);
+    expect(out.slice(list)).toMatch(/^<ol[^>]*><li>first<\/li><li>second<\/li><\/ol>/);
   });
   it("marks a game with no map, so its empty map box takes only a line, and leaves a map game unmarked", () => {
     const lio = frameFor("lio");

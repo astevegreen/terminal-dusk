@@ -45,7 +45,7 @@ const namesOf = (f: (typeof recording.frames)[number]) => ({
 });
 const lines = (upTo: number): string[] =>
   recording.frames.slice(0, upTo + 1).flatMap((f) => f.events.map((e) => logLine(e, namesOf(f))));
-/** The log's lines as drawn in `out`, newest first, as their words: a card's name in a line is a button (#775). */
+/** The log's lines as drawn in `out`, oldest first (the newest last), as their words: a card's name in a line is a button (#775). */
 const logItems = (out: string): string[] => {
   const from = out.indexOf('<ol aria-label="Log entries"');
   const list = from < 0 ? "" : out.slice(from, out.indexOf("</ol>", from));
@@ -149,9 +149,8 @@ describe("the replay viewer on a finished fixture game", () => {
     expect(grows).toBeGreaterThan(0);
     const newLine = logLine(recording.frames[grows]!.events[0]!, namesOf(recording.frames[grows]!));
     expect(logItems(html(grows))).toContain(newLine);
-    // Each step shows exactly the lines of the steps so far, newest first.
-    for (const at of [grows - 1, grows, recording.frames.length - 1])
-      expect(logItems(html(at))).toEqual(lines(at).reverse());
+    // Each step shows exactly the lines of the steps so far, the newest last.
+    for (const at of [grows - 1, grows, recording.frames.length - 1]) expect(logItems(html(at))).toEqual(lines(at));
     expect(logItems(html(grows - 1))).toHaveLength(lines(grows).length - recording.frames[grows]!.events.length);
   });
 
@@ -173,7 +172,7 @@ describe("the replay viewer on a finished fixture game", () => {
         onGo={() => {}}
       />,
     );
-    expect(logItems(out)[0]).toBe(logLine(discard, namesOf(last)));
+    expect(logItems(out).at(-1)).toBe(logLine(discard, namesOf(last)));
     for (const card of cards) expect(out).toContain(`aria-label="${cardName(card)}: open the card"`);
     // The opening cards' line (#812) names two cards too: two of the buttons are its own.
     const opening = recording.frames.flatMap((f) => f.events).filter((e) => e.kind === "openingRevealed").length;

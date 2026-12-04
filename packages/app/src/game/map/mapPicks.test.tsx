@@ -123,9 +123,14 @@ describe("a glowing country's button", () => {
   it("tells the map whether a tap (detail 1, with where it was) or the keyboard (detail 0) clicked it", () => {
     button.props.onClick({ detail: 1, clientX: 30, clientY: 40 });
     button.props.onClick({ detail: 0 });
+    // A mouse says so by its pointer type (#877); a finger says touch.
+    button.props.onClick({ detail: 1, clientX: 5, clientY: 6, nativeEvent: { pointerType: "mouse" } });
+    button.props.onClick({ detail: 1, clientX: 7, clientY: 8, nativeEvent: { pointerType: "touch" } });
     expect(tapped).toEqual([
-      ["w2", { keyboard: false, at: { x: 30, y: 40 } }],
+      ["w2", { keyboard: false, at: { x: 30, y: 40 }, mouse: false }],
       ["w2", { keyboard: true }],
+      ["w2", { keyboard: false, at: { x: 5, y: 6 }, mouse: true }],
+      ["w2", { keyboard: false, at: { x: 7, y: 8 }, mouse: false }],
     ]);
   });
   it("asks the map to move to it when the keyboard's focus arrives, not a pointer's", () => {

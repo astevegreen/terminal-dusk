@@ -23,6 +23,8 @@ or graphics. Even when quoting the owner, this file says "the reference game" in
 - **Phones stay sideways only.** An upright phone keeps showing "Turn your phone sideways to play."
 - **What just happened shows as a ticker line** at the right end of the top bar, with the full log in a drawer, and
   the countries a move touched pulse on the map. On 29 Nov the owner moved the log button to the bottom bar (note 6).
+  On 3 Dec 2026 the owner turned the drawer's order round: "Log should go from top to bottom, not bottom to top." Its
+  oldest line is at the top and its newest at the bottom, where it opens; the ticker still shows the newest line.
 
 ### 29 Nov 2026: the screen overhaul
 
@@ -106,6 +108,37 @@ The owner approved these changes (Decision 6 in `docs/architecture.md` now says 
      - it opens the player's own profile (rating and record as LIO and as SAE), and Back returns to the lobby;
      - tapping another player's name to open their profile is not part of this; it can come later.
 
+### 3 Dec 2026: the owner's playtest notes
+
+The owner played a game and sent seven notes in chat. Owner, on the mockups and recommendations below: "All
+recommended". Owner: "Generally speaking I think we need to take more notes from how [the reference game] manages a
+variety of different elements and still maintains a clean, organized, simple, and user-friendly interface across
+different platforms."
+
+1. **The log reads top to bottom.** Owner: "Log should go from top to bottom, not bottom to top." Oldest line at the
+   top, newest at the bottom, opened scrolled to the newest (#877; Claude's reading of the note).
+2. **Events a player can't miss.** All eight pieces of `docs/proposals/visible-events.md`, in its build order (#883):
+   - the rival's move plays one event at a time, about 0.7 s each at Normal, with a speed setting (Slow, Normal,
+     Fast, Instant) and a tap to skip; your own moves play at Fast;
+   - a revealed hand opens a panel in the middle that stays until closed, and the rival's hand count then carries an
+     eye that shows those cards again;
+   - the three Contingency decks show as small stacks at the left end of the hand strip, each with its cards left,
+     and a draw turns its card over in the middle;
+   - the move player is built first, since every other piece uses it.
+3. **Zoom stays sharp, and the wheel zooms.** Owner: "zooming in causes the country chits to become unreadable and
+   fuzzy. Zooming will be an important feature on the mobile version." With a mouse, a click never zooms; the wheel
+   and a trackpad pinch do. Owner: "eliminate the click to zoom functionality because it is clunky." Touch keeps its
+   taps (#877, #878).
+4. **Large screens use their room.** Above 1280x800 the furniture grows in step with the screen (#879).
+5. **Region labels look nothing like country plaques.** A region's name is map lettering in wide-spaced capitals in
+   its region's colour, with no box, and its standing a slim line of pips and points under it (#881).
+6. **A quieter map.** Regions are told apart by a soft wash of colour with a slightly stronger tone along their edge
+   (option C of the mockups), not by bright borders; the lines are faint; the home boxes are drawn like the other
+   pieces. The look is recorded in `art-direction.md`, "Regions on the map" (#880).
+7. **The tech race track shows.** Its own column beside the score track in the status strip (option F3), the same way
+   round as the score track (LIO's end on the left), reading "Tech LIO +1" on a phone and "LIO holds Networks and
+   Orbit" on a large screen (#882).
+
 ## Principles
 
 1. **The map is the board.** It fills the whole screen, edge to edge. Everything else floats on top of it.
@@ -145,7 +178,7 @@ in brackets.
 | Decision card   | above the strip, middle                     | the whole card                     | the card that asks, the question, and its two answers in two halves styled differently, each saying what it does (note 3)                              |
 | Scoring card    | right side, while an era scores             | 300 px wide (380)                  | each region in scoring order: both levels, points and the net; Next region, Skip to the end                                                            |
 | Panels          | middle of the screen                        | 520 px wide                        | opening picks revealed, an era's scoring total, game over                                                                                              |
-| Log drawer      | slides in from the right                    | half the width (pinned: a quarter) | the full log, newest first                                                                                                                             |
+| Log drawer      | slides in from the right                    | half the width (pinned: a quarter) | the full log, top to bottom: oldest first, newest last                                                                                                 |
 | Details drawer  | slides in from the left                     | half the width                     | this game, records, the three Contingency decks, both abilities, how to read the map                                                                   |
 | Replay controls | in place of the hand                        | the strip                          | first, back, play or pause, forward, last; "Move 3 of 6"                                                                                               |
 | Tutorial coach  | beside the piece it explains                | 300 px wide                        | a ring around the piece, the step's text, Skip and Next                                                                                                |
@@ -227,7 +260,10 @@ every country clear of the furniture and shows plaques wherever they fit, as at 
    - The banner asks "LIO: place 1 influence (3 points left) — tap a glowing country".
    - The countries you may place in glow, and the rest dim. Each tap places one.
    - On a phone at "Whole map", tapping a small country first zooms into its region, so every target is at least
-     44 px.
+     44 px. A mouse click never zooms (3 Dec 2026, the owner: "on the desktop version players can zoom in and out with
+     the mouse wheel, so we should eliminate the click to zoom functionality because it is clunky"): it opens a
+     country's details, or picks a glowing one, and the wheel and a trackpad pinch zoom. The map tells a mouse from a
+     finger by the pointer event's type, not by the platform, so a touch laptop's finger taps zoom as a phone's do.
 6. **The turn passes.** The card goes to the Discard, the newest move shows, and the rival's turn begins.
 
 ## What stays the same
@@ -238,7 +274,9 @@ every country clear of the furniture and shows plaques wherever they fit, as at 
   - Designed for 844x390 landscape first.
   - One prompt component per decision kind.
   - Animation from events, never from comparing states.
-  - Pan and zoom move one wrapper with CSS transforms, outside React renders.
+  - Pan and zoom move one wrapper with CSS transforms, outside React renders. The wrapper asks for `will-change` only
+    while the view moves and drops it when the view settles, so the browser draws plaques and labels again at the new
+    size and they stay sharp (#877).
   - The List view stays as an alternative to the map.
   - The hand strip is Decision 6's bottom sheet in its folded form: it never covers a country at "Whole map", and a
     lifted card drops back when you tap elsewhere.
