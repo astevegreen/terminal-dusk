@@ -1,0 +1,43 @@
+/* The eye on the rival's hand count, and the glow of the hand strip while the rival sees the player's hand (#886;
+   seenHandsSheet.tsx, handStrip.tsx). */
+.game .strip-counts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.game .strip-eye {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -12px 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--game-fg);
+  cursor: pointer;
+}
+.game .strip-eye[aria-expanded="true"] {
+  box-shadow: inset 0 -3px 0 var(--game-fg);
+}
+/* A beat of glow around the strip while the other side has the player's hand open: a ring that fades out. With reduced
+   motion it is a steady ring for as long as the beat lasts. */
+.game .game-strip[data-seen="true"] {
+  animation: strip-seen 700ms ease-in-out infinite alternate;
+}
+@keyframes strip-seen {
+  from {
+    box-shadow: inset 0 0 0 2px var(--game-fg);
+  }
+  to {
+    box-shadow: inset 0 0 14px 4px var(--game-fg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game .game-strip[data-seen="true"] {
+    animation: none;
+    box-shadow: inset 0 0 0 3px var(--game-fg);
+  }
+}

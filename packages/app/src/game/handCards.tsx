@@ -7,6 +7,7 @@ import { SIDES } from "@terminal-dusk/engine";
 import type { CardId, PublicState, Side } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { Fragment } from "react";
+import type { ReactNode } from "react";
 import type { CardAffiliation } from "../decisionPrompts.tsx";
 import { SIDE_NAME } from "../displayText.ts";
 import type { CardPoints, Label } from "../displayText.ts";
@@ -20,6 +21,8 @@ export type Pile = {
   parts?: readonly { title: string; chips: readonly StripChip[] }[];
   /** Given: the button's count in place of the number of chips ("4 · 5"). */
   count?: string;
+  /** Given: the sheet's title in place of the pile's name and count. */
+  title?: string;
 };
 
 /** One card in the strip: what its chip shows. A card whose side is unknown shows as neutral. */
@@ -102,7 +105,7 @@ export function ChipFace({ chip }: Readonly<{ chip: StripChip }>) {
 }
 
 /** The counts beside the strip: the rival's hand size (both sides' for a spectator) and the deck. */
-export function StripCounts({ frame }: Readonly<{ frame: Frame }>) {
+export function StripCounts({ frame, eye }: Readonly<{ frame: Frame; eye?: ReactNode }>) {
   const { counts } = frame.view;
   const hands =
     frame.viewer === "spectator"
@@ -116,6 +119,7 @@ export function StripCounts({ frame }: Readonly<{ frame: Frame }>) {
       {hands.map(({ side, text }) => (
         <span key={side} data-side={side}>
           {text}
+          {frame.viewer === "spectator" ? null : eye}
         </span>
       ))}
       <span>{`Deck ${counts.deck}`}</span>

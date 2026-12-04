@@ -1,0 +1,96 @@
+/* The panel that shows a hand revealed to the player (#886; revealPanel.tsx; docs/design/screen-layout.md, 3 Dec 2026,
+   item 2). It sits in the middle of the map area, over the held screen, like the scoring total (scoringWalk.css): the
+   cards face up in a row, each a chip that opens whole (cardFace.css) in the panel's place when tapped. Colours come
+   from the game's settings, so an era's theme restyles it. */
+.game > .game-reveal {
+  grid-column: 1;
+  grid-row: map-start / map-end;
+  z-index: 4;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  /* A native dialog's own styles reset: it is an ordinary panel in the grid. */
+  position: static;
+  inset: auto;
+  height: auto;
+  max-height: 100%;
+  margin: 0;
+  justify-self: center;
+  align-self: center;
+  width: min(640px, 94%);
+  padding: 6px 8px;
+  overflow: auto;
+  border: 1px solid var(--game-edge);
+  border-radius: 6px;
+  background: var(--game-panel-bg);
+  box-shadow: var(--lifted-shadow);
+  color: var(--game-fg);
+  line-height: 1.25;
+}
+.game .reveal-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+.game .reveal-title {
+  flex: 1;
+  margin: 0;
+  font-size: var(--type-md);
+}
+.game .reveal-close,
+.game .reveal-card {
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  font: inherit;
+  cursor: pointer;
+}
+.game .reveal-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.game .reveal-cards > li {
+  display: flex;
+}
+.game .reveal-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  width: 96px;
+  height: 56px;
+  overflow: hidden;
+  padding: 0 2px 0 4px;
+  border: 1px solid var(--game-edge);
+  border-left: var(--strip-chip-edge) solid var(--strip-neutral);
+  border-radius: 4px;
+  background: var(--strip-chip-bg);
+  color: var(--game-fg);
+  text-align: left;
+}
+.game .reveal-card[data-side="lio"] {
+  border-left-color: var(--strip-lio);
+}
+.game .reveal-card[data-side="sae"] {
+  border-left-color: var(--strip-sae);
+}
+.game .reveal-empty {
+  margin: 0;
+}
+.game .reveal-open {
+  display: flex;
+  min-height: 0;
+  overflow: auto;
+}
+@media (min-width: 1200px) {
+  .game .reveal-card {
+    width: 150px;
+    height: 80px;
+  }
+}

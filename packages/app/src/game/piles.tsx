@@ -25,6 +25,12 @@ const WORDS = {
     empty: "Both hands are empty.",
     icon: "M5 18V9l2-1v-3l3 1 3-1v3l2 1v9zM8 12h6",
   },
+  rivalHand: {
+    button: "Seen",
+    name: "Cards you saw in the rival's hand",
+    empty: "You have seen no cards in the rival's hand.",
+    icon: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z",
+  },
   removed: {
     button: "Removed",
     name: "Removed from the game",
@@ -112,7 +118,7 @@ export function PileSheet({ pile, onPick }: Readonly<{ pile: Pile; onPick: (card
       ref={(el) => setPanel(pile.id, el)}
       id={ids[pile.id]}
       open
-      aria-label={words.name}
+      aria-label={pile.title ?? words.name}
       className="game-pile-sheet"
       data-pile={pile.id}
       tabIndex={-1}
@@ -121,7 +127,7 @@ export function PileSheet({ pile, onPick }: Readonly<{ pile: Pile; onPick: (card
       {open && (
         <>
           <div className="pile-sheet-head">
-            <span className="pile-sheet-title">{`${words.name} (${pile.chips.length})`}</span>
+            <span className="pile-sheet-title">{pile.title ?? `${words.name} (${pile.chips.length})`}</span>
             {pile.chips.length > 1 && pile.parts === undefined && (
               <span className="pile-sheet-order">Newest first</span>
             )}
@@ -134,7 +140,12 @@ export function PileSheet({ pile, onPick }: Readonly<{ pile: Pile; onPick: (card
           ) : (
             <div className="pile-sheet-body">
               {(pile.parts ?? [{ title: null, chips: pile.chips }]).map(({ title, chips }) => (
-                <CardList key={title ?? "all"} title={title} chips={chips} onPick={onPick} />
+                <CardList
+                  key={`${title ?? "all"}@${chips[0]?.card ?? ""}`}
+                  title={title}
+                  chips={chips}
+                  onPick={onPick}
+                />
               ))}
             </div>
           )}

@@ -44,6 +44,9 @@ import type { Intervene } from "./playedCard.tsx";
 import { Contingency, MapArea, MapKey, Records, Region, ThisGame } from "./regions.tsx";
 import type { Label } from "./regions.tsx";
 import { ScoringHold, ScoringPanels } from "./ScoringWalk.tsx";
+import { RevealPanel } from "./revealPanel.tsx";
+import type { SeenHand } from "./seenHands.ts";
+import { SeenEye, seenPile } from "./seenHandsSheet.tsx";
 import { StatusStrip } from "./statusStrip.tsx";
 import { themeFor } from "./themes/eraTheme.ts";
 import { ThinBanner } from "./thinBanner.tsx";
@@ -102,6 +105,9 @@ export type GameScreenProps = {
   /** Present: the opening picks and the game's end show as panels over the map (#779), with these buttons and offer.
    *  Left out (a replay), neither shows. */
   endPanels?: EndPanelProps | undefined;
+  /** The hands this player was shown (#886), from the events it received: the rival's hand count gets an eye that lists
+   *  the cards seen. Left out (a replay, a spectator), no eye. */
+  seenHands?: readonly SeenHand[] | undefined;
 };
 
 type PromptData = Pick<
@@ -216,6 +222,7 @@ function GameScreenView({
   deadlines,
   turnCues = true,
   endPanels,
+  seenHands,
   walking = false,
   panelsFor = null,
 }: Readonly<GameScreenProps & { walking?: boolean; panelsFor?: string | null }>) {
@@ -228,6 +235,7 @@ function GameScreenView({
   const data = { frame, label, question, affiliation, allows, points, played, rules, art };
   const choices = withAllows(waiting ? countryChoices(waiting, countryNames(pub.map)) : NO_CHOICES, allows);
   const handChoices = asksForHandCards(waiting);
+  const seen = seenPile(seenHands ?? [], frame.viewer, frame.seq, label, points, affiliation);
   return (
     // A game with no map gives its map box only its one line (gameScreen.css).
     <div className={pub.map === undefined ? "game game-no-map" : "game"} data-theme={themeFor(pub.era ?? era)}>
@@ -277,6 +285,8 @@ function GameScreenView({
           />
           {/* An era's scoring walks region by region over the map (#777; ScoringHold holds the frame). */}
           <ScoringPanels />
+          {/* A hand shown to this player holds the move and opens here until it is closed (#886). */}
+          <RevealPanel label={label} points={points} affiliation={affiliation} rules={rules} art={art} />
           {/* Takes no room when it is empty (decisionBanner.css). */}
           <Region id="decision" title="Decision" className="game-banner">
             {waitingPrompt(data, onAnswer, "banner")}
@@ -297,7 +307,8 @@ function GameScreenView({
                   <CloseCard />
                 </CardFace>
               )}
-              counts={hands === undefined ? <StripCounts frame={frame} /> : null}
+              sheets={seen === null ? undefined : [seen]}
+              counts={hands === undefined ? <StripCounts frame={frame} eye={seen && <SeenEye pile={seen} />} /> : null}
               end={
                 <>
                   <LogButton />

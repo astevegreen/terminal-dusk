@@ -88,7 +88,8 @@ function MovePlayerInner({
   const play = state.queue[0];
   const beat = beatNow(state);
   useEffect(() => {
-    if (beat === undefined) return;
+    // A hand shown to the viewer waits for its panel's Close, however long.
+    if (beat === undefined || beat.holds) return;
     const ms = beat.own ? ownBeatMs(speed) : beatMs(speed);
     if (ms === 0) {
       toEnd();
@@ -127,7 +128,7 @@ function MovePlayerInner({
 
   // Skip, a tap anywhere or Escape jumps to the end. The tap is taken after it has done what it does on the screen
   // it hit (a menu opens, a card opens to read), so it can never land on a choice that the end of the move brings.
-  const live = playing(state);
+  const live = playing(state) && beat?.holds !== true;
   useEffect(() => {
     if (!live) return;
     let tapped: unknown = null;
@@ -165,18 +166,23 @@ function MovePlayerInner({
   }, [holding, state.walk]);
   useReportShowing(holding ? state.shown.seq : null);
 
-  const beatValue = useMemo(
-    (): MoveBeatValue | null =>
-      beat === undefined || play === undefined
-        ? null
-        : {
-            line: logEntry(beat.event, { card: label, era: eraText, ...mapNames(play.frame.view.public) }),
-            events: beat.events,
-            region: beat.region,
-            skip: toEnd,
-          },
-    [beat, play, label, toEnd],
-  );
+  const closeReveal = useCallback(() => setState((s) => advance(s, optionsNow.current)), []);
+  const beatValue = useMemo((): MoveBeatValue | null => {
+    if (beat === undefined || play === undefined) return null;
+    const { event } = beat;
+    const names = { card: label, era: eraText, viewer: play.frame.viewer, ...mapNames(play.frame.view.public) };
+    return {
+      line: logEntry(event, names),
+      events: beat.events,
+      region: beat.region,
+      skip: toEnd,
+      reveal:
+        beat.holds && event.kind === "handRevealed"
+          ? { side: event.side, cards: event.cards, close: closeReveal }
+          : null,
+      seenHand: event.kind === "handRevealedHidden" && event.side === play.frame.viewer,
+    };
+  }, [beat, play, label, toEnd, closeReveal]);
   const shownHeld = useMemo(() => held(state.shown), [state.shown]);
   return (
     <SoundedFrom.Provider value={soundedFrom}>

@@ -6,6 +6,8 @@ import type { Frame, HostError } from "@terminal-dusk/host";
 import { eraText, mapNames } from "../displayText.ts";
 import type { GameNames, MapNames } from "../displayText.ts";
 import { logEntry } from "../eventPresentation.ts";
+import { withSeenHands } from "../game/seenHands.ts";
+import type { SeenHand } from "../game/seenHands.ts";
 import type { LogLine } from "../eventPresentation.ts";
 import { cardName, fixtureConfig, fixtureRuleset } from "../testMode/fixture.ts";
 import { toRecording } from "../replay/recording.ts";
@@ -23,6 +25,8 @@ export type VsAiSnapshot = {
   frame: Frame | null;
   /** The game's events as log lines for the human, oldest first, naming their cards (#775). */
   log: LogLine[];
+  /** The hands the human was shown, oldest first (#886): from the events it received only. */
+  seenHands: readonly SeenHand[];
   /** The era of the latest eraStarted event in the human's log, or null if none yet. */
   era: EraId | null;
   /** The error code of the human's last refused answer or of a failed start, or null. */
@@ -75,6 +79,7 @@ export function createVsAiSession(options: VsAiOptions): VsAiSession {
     tier,
     frame: null,
     log: [],
+    seenHands: [],
     era: null,
     refusal: null,
     aiRefusal: null,
@@ -117,13 +122,15 @@ export function createVsAiSession(options: VsAiOptions): VsAiSession {
 
   const onHumanFrame = (frame: Frame): void => {
     // A frame with the seq already logged (the one a subscription starts with) adds no lines.
-    let { log, era } = snapshot;
+    let { log, era, seenHands } = snapshot;
     if (frame.seq > lastSeq) {
-      log = [...log, ...frame.events.map((event) => logEntry(event, { ...names, ...mapNames(frame.view.public) }))];
+      seenHands = withSeenHands(seenHands, frame, snapshot.frame, era);
+      const context = { ...names, viewer: frame.viewer, ...mapNames(frame.view.public) };
+      log = [...log, ...frame.events.map((event) => logEntry(event, context))];
       lastSeq = frame.seq;
       for (const event of frame.events) if (event.kind === "eraStarted") era = event.era;
     }
-    publish({ frame, log, era, refusal: null, replayReady: made.value.archive() !== null });
+    publish({ frame, log, era, seenHands, refusal: null, replayReady: made.value.archive() !== null });
   };
 
   // Sends the AI's answer to `decisionId` if the AI's latest frame still waits on it. A stale seq means a newer

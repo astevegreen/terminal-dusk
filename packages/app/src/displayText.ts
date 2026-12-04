@@ -1,6 +1,16 @@
 // The words the game screens share: side names and who each side is, era names, why a game ended, and what the log calls cards and
 // eras. Display data only; era names come from the first deck through the host (the app may not import content).
-import type { CardId, CountryId, EraId, GameStatus, PublicState, RegionId, Ruleset, Side } from "@terminal-dusk/engine";
+import type {
+  CardId,
+  CountryId,
+  EraId,
+  GameStatus,
+  PublicState,
+  RegionId,
+  Ruleset,
+  Side,
+  Viewer,
+} from "@terminal-dusk/engine";
 import { firstDeckEraName, firstDeckEraTitle } from "@terminal-dusk/host/first-deck";
 import { countryNames } from "./countryChoices.ts";
 
@@ -14,6 +24,8 @@ export type GameNames = {
   region: (region: RegionId) => string;
   /** A country's shown name from the frame's map (countryChoices.ts), so a log line never shows its id (L7, #487). */
   country: (country: CountryId) => string;
+  /** Who reads the log, when it is one player's: a line may then speak to them ("SAE has seen your hand", #886). */
+  viewer?: Viewer;
 };
 
 /** A region's shown name from the frame's map; an id the map lacks (or a game with no map) shows as it is. */

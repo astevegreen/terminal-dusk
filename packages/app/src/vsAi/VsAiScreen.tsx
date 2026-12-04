@@ -154,6 +154,7 @@ export function VsAiView({
         <FocusingGameScreen
           frame={frame}
           log={snapshot.log}
+          seenHands={snapshot.seenHands}
           era={snapshot.era}
           label={label}
           question={question}

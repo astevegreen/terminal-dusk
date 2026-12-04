@@ -7,13 +7,14 @@
 // End) move along the cards and the two buttons, Enter lifts a card or opens a pile, Escape drops it. A card name in
 // the log opens its card here too, with Close (openCard.ts, #775). Which card is lifted is local UI state; GameScreen
 // stays hook-free.
-import { memo, useCallback, useEffect, useId, useRef, useState } from "react";
+import { memo, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 import type { CardId } from "@terminal-dusk/engine";
 import type { PileId } from "./drawerControl.ts";
 import { CloseCardContext } from "./cardFace.tsx";
 import { ChipFace, chipName } from "./handCards.tsx";
 import type { Pile, StripChip } from "./handCards.tsx";
+import { MoveBeat } from "./movePlayer/movePlaying.ts";
 import { onOpenCardAsked } from "./openCard.ts";
 import { announceOpen, onOtherOpen } from "./openOne.ts";
 import { PileButton, PileSheet } from "./piles.tsx";
@@ -45,6 +46,9 @@ type HandStripProps = Readonly<{
   chips: readonly StripChip[];
   piles: readonly Pile[];
   counts: ReactNode;
+  /** Sheets with no button of the strip (the rival's cards seen, #886: their eye is in the counts); not among the
+   *  items the arrow keys move along. */
+  sheets?: readonly Pile[] | undefined;
   end?: ReactNode;
   /** Draws a card tapped in a pile's sheet or named in the log, lifted: it has no choices. */
   renderPileCard: (chip: StripChip) => ReactNode;
@@ -53,12 +57,15 @@ type HandStripProps = Readonly<{
   children: readonly ReactNode[];
 }>;
 
-function HandStripInner({ chips, piles, counts, end, renderPileCard, chipOf, children }: HandStripProps) {
+function HandStripInner({ chips, piles, counts, sheets = [], end, renderPileCard, chipOf, children }: HandStripProps) {
   const [picked, setPicked] = useState<Lifted | null>(null);
+  // For a beat while the other side sees the hand: the strip glows (#886).
+  const glow = useContext(MoveBeat)?.seenHand === true;
   // The keyboard's place: a card's position in the hand, or a pile's button.
   const [place, setPlace] = useState<number | PileId>(0);
   const handCard = picked?.from === "hand" ? liftedIn(chips, picked.card) : null;
-  const fromPile = piles.find((pile) => pile.id === picked?.from);
+  const everyPile = [...piles, ...sheets];
+  const fromPile = everyPile.find((pile) => pile.id === picked?.from);
   const fromLog = picked?.from === "log" ? chipOf?.(picked.card) : undefined;
   // A card lifted from a pile's sheet or from the log: drawn in one place, with Close only.
   const pileChip = fromPile?.chips.find((chip) => chip.card === picked?.card) ?? fromLog;
@@ -83,10 +90,12 @@ function HandStripInner({ chips, piles, counts, end, renderPileCard, chipOf, chi
   const liftedElement = (): HTMLDivElement | null | undefined =>
     liftedAt >= 0 ? cardRefs.current[liftedAt] : pileCardRef.current;
   /** Where the keyboard goes back to when the lifted card drops: its chip, or its pile's button. */
-  const liftedFrom = liftedAt >= 0 || !fromPile ? liftedAt : pileAt(fromPile.id);
+  const liftedFrom = liftedAt >= 0 || !fromPile || !piles.includes(fromPile) ? liftedAt : pileAt(fromPile.id);
   /** Puts the keyboard back where the lifted card came from: its chip, its pile's button, or the log. */
   const giveBack = (): void => {
     if (fromLog) logBack.current?.();
+    else if (fromPile?.id === "rivalHand")
+      strip.current?.ownerDocument.querySelector<HTMLElement>("[data-testid='seen-eye']")?.focus();
     else itemRefs.current[liftedFrom]?.focus();
   };
 
@@ -152,7 +161,7 @@ function HandStripInner({ chips, piles, counts, end, renderPileCard, chipOf, chi
 
   return (
     <CloseCardContext.Provider value={close}>
-      <section aria-label="Your hand" data-testid="hand" className="game-strip">
+      <section aria-label="Your hand" data-testid="hand" className="game-strip" data-seen={glow ? "true" : undefined}>
         <div ref={strip} role="toolbar" aria-label="Your cards" className="strip-items" onKeyDown={onKeyDown}>
           <div className="strip-cards">
             {chips.map((chip, i) => (
@@ -211,7 +220,7 @@ function HandStripInner({ chips, piles, counts, end, renderPileCard, chipOf, chi
             {children[i]}
           </div>
         ))}
-        {piles.map((pile) => (
+        {everyPile.map((pile) => (
           <PileSheet
             key={pile.id}
             pile={pile}
