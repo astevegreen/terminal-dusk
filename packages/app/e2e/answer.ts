@@ -312,13 +312,12 @@ export async function endScoringWalk(page: Page): Promise<void> {
 /**
  * Waits until `next` shows, closing on the way each thing that holds the move back, as a player does: a shown hand's
  * panel (#886) and an era's scoring walk (owner, 2 Dec, #785). One can follow another (a hand shown, then an era
- * scored), so it closes them until `next` is on screen.
+ * scored), so it closes them, one step after another as endScoringWalk does, until `next` is on screen.
  */
 async function pastHolds(page: Page, next: Locator): Promise<void> {
-  do {
-    await next.or(scoringWalk(page)).first().waitFor();
-    await endScoringWalk(page);
-  } while (!(await next.first().isVisible()));
+  await next.or(scoringWalk(page)).first().waitFor();
+  await endScoringWalk(page);
+  if (!(await next.first().isVisible())) await pastHolds(page, next);
 }
 
 /** Waits until a decision waits for this screen or the game is over (pastHolds). */
