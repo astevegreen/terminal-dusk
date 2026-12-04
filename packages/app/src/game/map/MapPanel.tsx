@@ -47,6 +47,8 @@ export type PanelProps = {
   markers?: MarkerHandlers | undefined;
   /** A tapped country's details box, drawn on the map. */
   details?: ReactNode;
+  /** The country whose details box is open (DrawnMap draws its neighbour lines brighter). */
+  pointed?: CountryId | undefined;
   viewportRef?: Ref<HTMLDivElement> | undefined;
   wrapperRef?: Ref<HTMLDivElement> | undefined;
   /** The region header, which ZoomableMap measures and tells which region to show (#773). */
@@ -84,6 +86,7 @@ export function MapPanel({
   picks,
   markers,
   details,
+  pointed,
   viewportRef,
   wrapperRef,
   headerRef,
@@ -106,6 +109,7 @@ export function MapPanel({
           picks={picks}
           markers={markers}
           details={details}
+          pointed={pointed}
           viewportRef={viewportRef}
           wrapperRef={wrapperRef}
         />

@@ -9,6 +9,7 @@ import { SIDES } from "@terminal-dusk/engine";
 import type { PublicState, RegionId, RegionLevel, RegionStanding, Side } from "@terminal-dusk/engine";
 import { closedRegions, regionStanding } from "@terminal-dusk/host/first-deck";
 import { SIDE_NAME } from "../../displayText.ts";
+import { TONES } from "./artLayer.tsx";
 import { labelAt } from "./layout.ts";
 import { byMouse } from "./mapTaps.ts";
 import type { MapLayout } from "./layout.ts";
@@ -69,7 +70,7 @@ export function RegionButtons({
 }: Readonly<{ pub: PublicState; layout: MapLayout; onRegion: (region: RegionId) => void }>) {
   const shut = closedRegions(pub);
   const standings = standingsOf(pub);
-  return pub.map!.regions.map((region) => {
+  return pub.map!.regions.map((region, i) => {
     const rect = layout.regions[region.id]!;
     const at = labelAt(layout, region.id);
     const closed = shut.includes(region.id);
@@ -81,6 +82,7 @@ export function RegionButtons({
         type="button"
         className="dm-region"
         data-region={region.id}
+        data-tone={i % TONES}
         data-closed={closed ? "true" : undefined}
         style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h }}
         aria-label={closed ? `${region.name} (closed)` : region.name}

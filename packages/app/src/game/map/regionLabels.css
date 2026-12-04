@@ -8,7 +8,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1px;
+  gap: 0;
   width: max-content;
   translate: -50% -50%;
   scale: calc(1 / var(--dm-scale, 1));
@@ -16,66 +16,111 @@
      would make the label outgrow its place and cover a country. */
   font-family: var(--map-name-font);
 }
-.dm-label-name {
-  font-size: var(--map-label-name-size);
-  line-height: var(--map-chip-line);
-  white-space: nowrap;
-}
-/* The words over the picture sit on a backing (at the least opacity the era gives it), reaching 2 px past the letters
-   with no change to the label's size: a blurred shadow alone would not keep them readable (#783, part 3). */
+/* A region's name is map lettering, not a plaque (#881; docs/design/screen-layout.md, 3 Dec notes, item 5): wide-spaced
+   capitals in the region's own tone (--map-region-name-N, a lighter cousin of its tint), larger than any country's name,
+   with no box and no fill. Over the picture it holds by a dark outline 2 px wide (1 px of it outside the letters) and a
+   soft shadow; the contrast checks read the lettering against that outline (overTheMap.ts). A long name wraps onto two
+   lines, as on a printed atlas. */
 .dm-label-name,
+.dm-chip-side {
+  -webkit-text-stroke: 2px var(--map-halo);
+  paint-order: stroke fill;
+}
+.dm-label-name {
+  max-width: 9em;
+  color: var(--map-region-name-0);
+  font-size: var(--map-region-name-size);
+  font-weight: 700;
+  letter-spacing: var(--map-region-name-spacing);
+  line-height: 1;
+  text-align: center;
+  text-shadow: var(--map-region-name-shadow);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.dm-region[data-tone="1"] .dm-label-name {
+  color: var(--map-region-name-1);
+}
+.dm-region[data-tone="2"] .dm-label-name {
+  color: var(--map-region-name-2);
+}
+.dm-region[data-tone="3"] .dm-label-name {
+  color: var(--map-region-name-3);
+}
+.dm-region[data-tone="4"] .dm-label-name {
+  color: var(--map-region-name-4);
+}
+.dm-region[data-tone="5"] .dm-label-name {
+  color: var(--map-region-name-5);
+}
+.dm-region[data-closed="true"] .dm-label-name {
+  color: var(--map-region-name-closed);
+}
+/* "closed" keeps a small backing: it is a state, and it must read on any part of the picture (#783, part 3). */
 .dm-label-closed {
   border-radius: 3px;
   background: color-mix(in srgb, var(--map-label-backing) calc(var(--map-backing-opacity) * 100%), transparent);
   box-shadow: 0 0 0 var(--map-halo-width)
     color-mix(in srgb, var(--map-label-backing) calc(var(--map-backing-opacity) * 100%), transparent);
 }
+/* Each side's standing is a slim line under the name: its name, pips and points in the side's light colour, no chip. */
 .dm-label-standing {
   display: flex;
-  gap: var(--map-chip-gap);
+  align-items: center;
 }
 .dm-chip-side {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  padding: 0 var(--map-chip-pad);
-  border: var(--map-chip-edge-width) solid var(--map-chip-edge);
-  border-radius: var(--map-chip-radius);
-  color: var(--map-chip-text);
+  gap: 3px;
   font-family: var(--map-name-font);
   font-size: var(--map-chip-font-size);
-  line-height: var(--map-chip-line);
-  text-shadow: none;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 11px;
+  text-shadow: var(--map-region-name-shadow);
   white-space: nowrap;
 }
+.dm-chip-side + .dm-chip-side::before {
+  content: "\00b7";
+  margin: 0 5px 0 2px;
+}
 .dm-chip-side[data-side="lio"] {
-  background: var(--map-lio);
+  color: var(--side-lio-text);
 }
 .dm-chip-side[data-side="sae"] {
-  background: var(--map-sae);
+  color: var(--side-sae-text);
 }
-/* A side with nothing in the region: its colour dimmed, so the sides that stand somewhere catch the eye. */
-.dm-chip-side[data-level="none"] {
-  background: var(--map-dim-fill);
-  color: var(--map-dim-text);
+/* A side with nothing in the region: the same colour, fainter (a colour setting, so its contrast is checked). */
+.dm-chip-side[data-level="none"][data-side="lio"] {
+  color: var(--map-standing-none-lio);
+}
+.dm-chip-side[data-level="none"][data-side="sae"] {
+  color: var(--map-standing-none-sae);
 }
 .dm-pips {
   display: inline-flex;
-  gap: 1px;
+  gap: 2px;
 }
 .dm-pip {
   width: var(--map-pip-size);
   height: var(--map-pip-size);
   border-radius: 50%;
   background: currentcolor;
+  box-shadow: 0 0 0 1px var(--map-halo);
 }
 .dm-points {
+  margin-left: 1px;
   font-variant-numeric: tabular-nums;
 }
-/* A third, tighter line, so a closed region's label stays about as small as an open one's. */
+/* The word "closed" stands to the right of the label. */
 .dm-label-closed {
   font-size: var(--map-label-closed-size);
   line-height: calc(var(--map-chip-line) - 3px);
+  /* Beside the name, not under it, so a closed label grows sideways: it stays as tall as an open one (#881). */
+  position: absolute;
+  top: 0;
+  left: calc(100% + 4px);
+  white-space: nowrap;
   text-transform: uppercase;
 }
 /* Zoomed in past the whole map the labels give way to the header (screen-layout.md). Only "hidden" is ever set

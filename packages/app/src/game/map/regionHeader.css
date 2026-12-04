@@ -87,3 +87,24 @@
 .dm-head-region > span {
   font-size: var(--map-header-line-size);
 }
+/* The header's region name takes the map's lettering (#881): wide-spaced capitals in the region's own tone. */
+.dm-head-region > strong {
+  color: var(--map-region-name-0);
+  letter-spacing: var(--map-region-name-spacing);
+  text-transform: uppercase;
+}
+.dm-head-region[data-tone="1"] > strong {
+  color: var(--map-region-name-1);
+}
+.dm-head-region[data-tone="2"] > strong {
+  color: var(--map-region-name-2);
+}
+.dm-head-region[data-tone="3"] > strong {
+  color: var(--map-region-name-3);
+}
+.dm-head-region[data-tone="4"] > strong {
+  color: var(--map-region-name-4);
+}
+.dm-head-region[data-tone="5"] > strong {
+  color: var(--map-region-name-5);
+}

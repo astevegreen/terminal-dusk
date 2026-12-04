@@ -56,10 +56,12 @@ describe("the six-region map drawn", () => {
     expect(markerOf(html, "cuba")).toContain(`left:${p.x}px;top:${p.y}px`);
   });
 
-  it("shades one area per region and puts a button named after the region over each, which zooms to it", () => {
-    expect([...html.matchAll(/<rect class="dm-area" data-region="([^"]+)"/g)].map((m) => m[1])).toEqual(
+  it("tints one wash per region, draws no region rectangle, and puts a button named after the region over each, which zooms to it", () => {
+    expect([...html.matchAll(/<path class="dm-tint" data-region="([^"]+)"/g)].map((m) => m[1])).toEqual(
       sixMap.regions.map((r) => r.id),
     );
+    // A map with a picture is told apart by colour, not by region rectangles (#880).
+    expect(html).not.toContain("dm-area");
     // The button's name is the region's, whatever its label shows (#773).
     expect(tree.buttons.map((b) => b.label)).toEqual(sixMap.regions.map((r) => r.name));
     const { tree: pressed, regions } = drawn(sixPub);
@@ -91,10 +93,35 @@ describe("the six-region map drawn", () => {
     expect(html).toMatch(/<svg class="dm-lines" aria-hidden="true"/);
   });
 
-  it("shows both home boxes", () => {
-    expect(
-      [...html.matchAll(/<li class="dm-home" data-home="(lio|sae)"[^>]*>([^<]+)<\/li>/g)].map((m) => m[2]),
-    ).toEqual(["LIO home", "SAE home"]);
+  it("shows both home boxes with an emblem, HOME and the side's real name, and says LIO home and SAE home aloud", () => {
+    const boxes = [...html.matchAll(/<li class="dm-home" data-home="(lio|sae)"[^>]*>(.*?)<\/li>/g)];
+    expect(boxes.map((m) => m[2]!.match(/<span class="dm-sr">([^<]+)<\/span>/)![1])).toEqual(["LIO home", "SAE home"]);
+    expect(boxes.map((m) => m[2]!.match(/<span class="dm-home-name">([^<]+)<\/span>/)![1])).toEqual([
+      "United States",
+      "Russia · China",
+    ]);
+    for (const [, , inside] of boxes) {
+      expect(inside).toContain('<svg class="dm-home-emblem"');
+      expect(inside).toContain('<span class="dm-home-tag">Home</span>');
+    }
+  });
+
+  it("lights a neighbour line only for a country touched, offered or tapped", () => {
+    const lit = (page: string) => (page.match(/<line class="dm-link"[^>]*data-lit="true"/g) ?? []).length;
+    expect(lit(html)).toBe(0);
+    const touched = drawn(sixPub, ["iran"]).html;
+    const at = neighbourPairs(sixMap).filter(([a, b]) => a === "iran" || b === "iran").length;
+    expect(at).toBeGreaterThan(0);
+    expect(lit(touched)).toBe(at);
+    const tapped = renderToString(
+      <DrawnMap pub={sixPub} layout={layoutFor(sixMap)} touched={new Set()} onRegion={() => {}} pointed="iran" />,
+    );
+    expect(lit(tapped)).toBe(at);
+  });
+
+  it("tags each region's button with its tone, the number its tint takes, so its name takes the tone too", () => {
+    const tones = [...html.matchAll(/<button type="button" class="dm-region" data-region="[^"]+" data-tone="(\d)"/g)];
+    expect(tones.map((m) => m[1])).toEqual(["0", "1", "2", "3", "4", "5"]);
   });
 
   it("shows each country's short name, both sides' influence and stability, with the full name for a reader", () => {
@@ -157,10 +184,10 @@ describe("the highlight on the countries the latest frame touched", () => {
 });
 
 describe("closed regions", () => {
-  it("are greyed, area and button, from the engine's closed regions; open ones are not", () => {
+  it("are greyed, wash and button, from the engine's closed regions; open ones are not", () => {
     const first = sixMap.closingOrder[0]!;
     const { html, tree } = drawn({ ...sixPub, escalation: 3 });
-    const closed = [...html.matchAll(/<rect class="dm-area" data-region="([^"]+)" data-closed="true"/g)].map(
+    const closed = [...html.matchAll(/<path class="dm-tint" data-region="([^"]+)" data-closed="true"/g)].map(
       (m) => m[1],
     );
     expect(closed).toEqual([first]);

@@ -10,6 +10,7 @@ import type { Ref } from "react";
 import type { MapLayout } from "./layout.ts";
 import { standingWords, standingsOf } from "./RegionLabel.tsx";
 import { regionCycle } from "./regionCycle.ts";
+import { TONES } from "./artLayer.tsx";
 import { Chevron } from "../icons.tsx";
 import "./regionHeader.css";
 
@@ -41,9 +42,10 @@ export function RegionHeader({
       </button>
       <div className="dm-head" aria-live="polite">
         {regionCycle(layout, map).map((id: RegionId) => {
+          const tone = map.regions.findIndex((r) => r.id === id) % TONES;
           const line = headLine(standings.get(id), shut.includes(id));
           return (
-            <p key={id} className="dm-head-region" data-region={id}>
+            <p key={id} className="dm-head-region" data-region={id} data-tone={tone}>
               <strong>{map.regions.find((r) => r.id === id)!.name}</strong>
               {line !== "" && <span>{line}</span>}
             </p>

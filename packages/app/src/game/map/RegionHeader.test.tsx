@@ -30,7 +30,7 @@ const header = (pub: PublicState, onStep: (by: 1 | -1) => void = () => {}) => (
 function wordsOf(pub: PublicState, region: string): { name: string; standing: string } {
   const html = renderToString(header(pub));
   const found = new RegExp(
-    `<p class="dm-head-region" data-region="${region}"><strong>([^<]*)</strong>(?:<span>([^<]*)</span>)?</p>`,
+    `<p class="dm-head-region" data-region="${region}" data-tone="\\d"><strong>([^<]*)</strong>(?:<span>([^<]*)</span>)?</p>`,
   ).exec(html)!;
   return { name: found[1]!, standing: found[2] ?? "" };
 }

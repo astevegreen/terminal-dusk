@@ -9,6 +9,9 @@ import type { MapLayout, WorldArt } from "./layout.ts";
 /** How many region tints mapTheme.css has; regions take them in the map's order, as the region areas do. */
 export const TONES = 6;
 
+/** How far the stronger edge of a region's wash reaches inside it, in layout units (about 3 px on a phone's whole map). */
+const EDGE = 7;
+
 /** The picture, at the drawing's size: hidden from readers, and never dragged as an image. */
 export function WorldPicture({ art, layout }: Readonly<{ art: WorldArt; layout: MapLayout }>) {
   return (
@@ -27,6 +30,24 @@ export function WorldPicture({ art, layout }: Readonly<{ art: WorldArt; layout: 
 export function Tints({ art, map, closed }: Readonly<{ art: WorldArt; map: GameMap; closed: readonly RegionId[] }>) {
   return (
     <>
+      {/* One filter for every region (#880): its fill kept at about a quarter, merged with the band just inside its
+          outline at full strength, so a region reads as a soft wash that is stronger along its outer edge. */}
+      <defs>
+        <filter id="dm-wash-edge" colorInterpolationFilters="sRGB">
+          <feGaussianBlur in="SourceAlpha" stdDeviation={EDGE} result="blur" />
+          <feComposite in="SourceGraphic" in2="blur" operator="out" result="ring" />
+          <feComponentTransfer in="ring" result="edge">
+            <feFuncA type="linear" slope="2.4" />
+          </feComponentTransfer>
+          <feComponentTransfer in="SourceGraphic" result="wash">
+            <feFuncA type="linear" slope="0.24" />
+          </feComponentTransfer>
+          <feMerge>
+            <feMergeNode in="wash" />
+            <feMergeNode in="edge" />
+          </feMerge>
+        </filter>
+      </defs>
       {map.regions.map((region, i) => (
         <path
           key={region.id}
@@ -49,7 +70,6 @@ export function Tints({ art, map, closed }: Readonly<{ art: WorldArt; map: GameM
 export function Leaders({ layout }: Readonly<{ layout: MapLayout }>) {
   return leaderLines(layout).map(({ country, from, to }) => (
     <g key={country}>
-      <line className="dm-leader-halo" data-country={country} x1={from.x} y1={from.y} x2={to.x} y2={to.y} />
       <line className="dm-leader" data-country={country} x1={from.x} y1={from.y} x2={to.x} y2={to.y} />
       <circle className="dm-place" data-country={country} cx={to.x} cy={to.y} r={5} />
     </g>

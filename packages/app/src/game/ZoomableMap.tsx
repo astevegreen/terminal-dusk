@@ -263,6 +263,7 @@ function ZoomableMapInner({
       picks={picks}
       markers={markers}
       details={details}
+      pointed={open?.country}
       viewportRef={viewport}
       wrapperRef={wrapper}
       headerRef={header}

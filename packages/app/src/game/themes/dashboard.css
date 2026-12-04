@@ -32,17 +32,28 @@
   --map-closed: #2a2e33;
   --map-area-edge: #2dd4bf;
 
-  --map-tint-0: #34d399;
-  --map-tint-1: #fbbf24;
-  --map-tint-2: #60a5fa;
-  --map-tint-3: #fb7185;
-  --map-tint-4: #a78bfa;
-  --map-tint-5: #22d3ee;
   --map-tint-closed: #4b5563;
   --map-border: #5eead4;
-  --map-area-edge-on-picture: #99f6e4;
+  /* The region tones (#880): the neutral theme's own six; an era may tune them to its picture. */
+  --map-tint-0: #d6a85c;
+  --map-tint-1: #a996d0;
+  --map-tint-2: #d8a3b2;
+  --map-tint-3: #84b9b4;
+  --map-tint-4: #e3b48f;
+  --map-tint-5: #e2d3a8;
+  --map-region-name-0: #e6c99a;
+  --map-region-name-1: #cabee2;
+  --map-region-name-2: #e7c6cf;
+  --map-region-name-3: #b3d4d1;
+  --map-region-name-4: #eed1ba;
+  --map-region-name-5: #ede4c9;
+  --map-region-name-closed: #cfd2d5;
+  --map-region-name-shadow: 0 0 2px #000, 0 0 6px rgb(0 0 0 / 0.8), 0 1px 1px #000;
+  --map-link: #dfe5e8;
+  --map-link-lit: #ffffff;
+  --map-standing-none-lio: #7e96bf;
+  --map-standing-none-sae: #bf8285;
 
-  --map-link: #2dd4bf;
   --map-leader: #99f6e4;
   --map-place: #e6edf3;
   --map-place-edge: #101317;
@@ -99,10 +110,13 @@
   /* Backings' opacities and the emblems' colours (#783): each era sets them; today's values are the neutral ones. */
   --card-picture-opacity: 0.55;
   --card-picture-edge: #e6edf3;
-  --map-tint-opacity: 0.38;
+  --map-tint-opacity: 1;
   --map-tint-closed-opacity: 0.6;
-  --map-border-opacity: 0.8;
-  --map-area-edge-on-picture-opacity: 0.35;
+  --map-border-opacity: 0.2;
+  --map-link-opacity: 0.28;
+  --map-link-lit-opacity: 0.85;
+  --map-home-link-opacity: 0.45;
+  --map-leader-opacity: 0.55;
   /* Over the picture (#783, part 3): backings at their least opacity, the halo beside marks, and the dimmed look of
      what can't be picked or has nothing to show. */
   --map-backing-opacity: 0.78;
