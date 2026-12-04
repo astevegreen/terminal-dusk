@@ -8,6 +8,8 @@ import { SoundSettingsContext } from "./audio/soundControls.tsx";
 import { soundSettings } from "./audio/soundSettings.ts";
 import { AudioPlayerContext } from "./audio/useEventSounds.tsx";
 import { EntitledApp } from "./entitlements/EntitledApp.tsx";
+import { speedSettings } from "./game/movePlayer/moveSpeed.ts";
+import { MoveSpeedContext } from "./game/movePlayer/SpeedControl.tsx";
 import type { OnlineSetup } from "./online/OnlineScreen.tsx";
 import { realTimers } from "./online/timers.ts";
 import { matchIdFromSearch } from "./online/watch/watchLink.ts";
@@ -26,6 +28,8 @@ export function mountApp(sounds: SoundFiles, online: OnlineSetup | undefined): v
   const audio = webAudio(sounds, () => new AudioContext());
   unlockOnGesture(window, audio);
   const sound = soundSettings(webStore(localStorage), audio);
+  // How fast a move plays (#885), kept between games like the sound.
+  const speed = speedSettings(webStore(localStorage));
   const watchId = matchIdFromSearch(location.search);
   const root = document.getElementById("root");
   if (!root) throw new Error("the page has no #root element");
@@ -33,16 +37,18 @@ export function mountApp(sounds: SoundFiles, online: OnlineSetup | undefined): v
     <StrictMode>
       <AudioPlayerContext.Provider value={audio}>
         <SoundSettingsContext.Provider value={sound}>
-          <EntitledApp
-            clock={() => Date.now()}
-            newSeed={newSeed}
-            newAiSeed={newAiSeed}
-            {...appGames}
-            store={webStore(localStorage)}
-            timers={realTimers}
-            {...(watchId === null ? {} : { watch: watchId })}
-            {...(online ? { online } : {})}
-          />
+          <MoveSpeedContext.Provider value={speed}>
+            <EntitledApp
+              clock={() => Date.now()}
+              newSeed={newSeed}
+              newAiSeed={newAiSeed}
+              {...appGames}
+              store={webStore(localStorage)}
+              timers={realTimers}
+              {...(watchId === null ? {} : { watch: watchId })}
+              {...(online ? { online } : {})}
+            />
+          </MoveSpeedContext.Provider>
         </SoundSettingsContext.Provider>
       </AudioPlayerContext.Provider>
     </StrictMode>,

@@ -1,7 +1,7 @@
 /* The map's List: its regions, home boxes, badges and country boxes, and the countries you may pick (L7, #487).
    The side colours and the pick's ring are settings in mapTheme.css. */
 .game .map-region h3 {
-  margin: 2px 0;
+  margin: calc(2 * var(--ui-px)) 0;
   font-size: var(--type-base);
 }
 /* A region's button wraps a long name instead of pushing the map wider than a phone. */
@@ -13,15 +13,15 @@
 .game .map-homes {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  margin: 0 0 4px;
+  gap: calc(4 * var(--ui-px));
+  margin: 0 0 calc(4 * var(--ui-px));
   padding: 0;
   list-style: none;
 }
 .game .map-home {
-  padding: 2px 6px;
-  border: 2px solid;
-  border-radius: 4px;
+  padding: calc(2 * var(--ui-px)) calc(6 * var(--ui-px));
+  border: calc(2 * var(--ui-px)) solid;
+  border-radius: calc(4 * var(--ui-px));
   font-weight: bold;
 }
 .game .map-home[data-home="lio"] {
@@ -35,8 +35,8 @@
 .game .map-region ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  margin: 0 0 4px;
+  gap: calc(4 * var(--ui-px));
+  margin: 0 0 calc(4 * var(--ui-px));
   padding: 0;
   list-style: none;
 }
@@ -44,12 +44,12 @@
 .game .map-badge {
   box-sizing: border-box;
   display: flex;
-  gap: 4px;
+  gap: calc(4 * var(--ui-px));
   align-items: center;
   max-width: 100%;
-  min-height: 44px;
-  padding: 2px 6px;
-  border-radius: 4px;
+  min-height: calc(44 * var(--ui-px));
+  padding: calc(2 * var(--ui-px)) calc(6 * var(--ui-px));
+  border-radius: calc(4 * var(--ui-px));
   color: var(--map-marker-text);
 }
 .game .map-badge-name {
@@ -63,9 +63,9 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 4px 8px;
-  border-radius: 4px;
+  gap: calc(2 * var(--ui-px));
+  padding: calc(4 * var(--ui-px)) calc(8 * var(--ui-px));
+  border-radius: calc(4 * var(--ui-px));
   color: var(--map-marker-text);
 }
 .game .map-box-name {
@@ -94,7 +94,7 @@
 }
 .game .map-badge[data-pick="dim"],
 .game .map-box[data-pick="dim"] {
-  border: 2px solid var(--map-dim-edge);
+  border: calc(2 * var(--ui-px)) solid var(--map-dim-edge);
   background: var(--map-dim-fill);
   color: var(--map-dim-text);
 }

@@ -8,7 +8,7 @@ import type { CountryId } from "@terminal-dusk/engine";
 import type { View } from "./fitTransform.ts";
 import type { Point, Size } from "./layout.ts";
 import type { MarkerForm } from "./markerForm.ts";
-import { TAP, nearestTarget, onScreen } from "./markerForm.ts";
+import { BADGE, TAP, nearestTarget, onScreen } from "./markerForm.ts";
 import type { PickState } from "./Marker.tsx";
 
 export type TapAction = "pick" | "zoom" | "details";
@@ -48,9 +48,14 @@ export function resolveTap(context: TapContext, zoom: () => boolean): TapAction 
   return action === "zoom" && !zoom() ? tapAction({ ...context, whole: false }) : action;
 }
 
-/** A marker's tap target on screen: its drawn size, at least 44 px each way (a badge is a 44 px square). */
-export const targetOf = (form: MarkerForm, plaque: Size): Size =>
-  form === "badge" ? { w: TAP, h: TAP } : { w: Math.max(TAP, plaque.w), h: Math.max(TAP, plaque.h) };
+/**
+ * A marker's tap target on screen: its drawn plaque or badge, at least 44 px each way (a badge's is a 44 px square
+ * until a big screen draws the badge larger, #879), as markers.css sizes the marker.
+ */
+export const targetOf = (form: MarkerForm, plaque: Size, badge: Size = BADGE): Size => {
+  const drawn = form === "badge" ? badge : plaque;
+  return { w: Math.max(TAP, drawn.w), h: Math.max(TAP, drawn.h) };
+};
 
 /**
  * The country a pointer's tap at `at` (screen px in the map area) goes to: where two targets overlap, the one whose

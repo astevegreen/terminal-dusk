@@ -49,7 +49,7 @@
   --map-region-text: #0b1f4d;
   --map-region-text-closed: #38435a;
   --map-region-text-on-picture: #ffffff;
-  --map-region-text-shadow: 0 1px 3px #000, 0 0 2px #04102a;
+  --map-region-text-shadow: 0 1px calc(3 * var(--ui-px)) #000, 0 0 calc(2 * var(--ui-px)) #04102a;
   --map-credit-text: #b8c6e6;
 
   --map-marker-edge: #04102a;
@@ -76,7 +76,8 @@
   --game-fg: #f2f6ff;
   --game-font: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --game-bar-bg: linear-gradient(rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 55%), rgb(7 24 66 / 0.92);
-  --game-panel-bg: linear-gradient(rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 40px), rgb(8 28 74 / 0.96);
+  --game-panel-bg:
+    linear-gradient(rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) calc(40 * var(--ui-px))), rgb(8 28 74 / 0.96);
   --game-edge: #9db8f5;
   --game-ticker-bg: rgb(0 0 0 / 0.28);
   --track-bg: #1a3a7a;
@@ -84,7 +85,7 @@
   --track-marker: #ffc629;
   --track-marker-edge: #04102a;
   --strip-chip-bg: linear-gradient(rgb(255 255 255 / 0.14), rgb(255 255 255 / 0) 60%), rgb(14 40 100 / 0.92);
-  --lifted-shadow: 0 4px 16px rgb(0 0 0 / 0.55);
+  --lifted-shadow: 0 calc(4 * var(--ui-px)) calc(16 * var(--ui-px)) rgb(0 0 0 / 0.55);
   --game-disabled-fg: #c4cde2;
   --decision-disabled-bg: #9aa5bf;
   --decision-disabled-fg: #06163a;
@@ -118,21 +119,23 @@
 :root [data-theme="newsDesk"] :is(.game-top, .game-banner) {
   font-weight: 600;
 }
-/* Buttons on the furniture are glossy pills. The ticker and the hand's chips have their own look. */
+/* Buttons on the furniture are glossy pills. The ticker and the hand's chips have their own look. A move's Skip (#885)
+   wears the look on its face only: the rest of its tap target is unseen. */
 :root
   [data-theme="newsDesk"]
   :is(.game-top, .game-prompt, .game-banner, .game-drawer, .game-lifted, .game-menu-body, .dm-tools, .replay-controls)
-  button:not(.game-ticker) {
+  button:not(.game-ticker, .game-beat-skip),
+:root [data-theme="newsDesk"] .game-beat-skip-face {
   border: 1px solid var(--game-edge);
-  border-radius: 4px;
+  border-radius: calc(4 * var(--ui-px));
   background: var(--game-button-bg);
   color: var(--game-fg);
   font: inherit;
 }
 /* The ticker's mark is a red "breaking" tag: the mark itself, in white on red, with no new words. */
 :root [data-theme="newsDesk"] .game-ticker-mark {
-  padding: 2px 8px;
-  border-radius: 2px;
+  padding: calc(2 * var(--ui-px)) calc(8 * var(--ui-px));
+  border-radius: calc(2 * var(--ui-px));
 }
 
 /* screens (#784): the home menu, the screens around a game and the pieces drawn beside it wear this theme too. Their
@@ -142,5 +145,5 @@
   [data-theme="newsDesk"]
   :is(.screen, .home-panel, .game-page > :not(.game):not(:has(> .game)), .game-page > .full-game-offer)
   :is(button, summary, input) {
-  border-radius: 4px;
+  border-radius: calc(4 * var(--ui-px));
 }

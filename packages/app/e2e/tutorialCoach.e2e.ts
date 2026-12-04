@@ -9,7 +9,7 @@ import type { Page, TestInfo } from "@playwright/test";
 import { answerOnce, decisionOrGameOver, gameOverLine, liftedCard, stripChips, yourDecision } from "./answer.ts";
 import { serveBuiltApp } from "./builtApp.ts";
 import { expectNoPageScroll, expectTapTargets, shoot } from "./measure.ts";
-import { fixRandom } from "./start.ts";
+import { fixRandom, instantMoves } from "./start.ts";
 
 type Piece = string | { country: string } | { region: string };
 type Lesson = {
@@ -106,6 +106,7 @@ test.beforeAll(async () => {
 test.afterAll(async () => {
   await app.stop();
 });
+test.beforeEach(({ page }) => instantMoves(page));
 
 async function openTutorial(page: Page): Promise<void> {
   await fixRandom(page, 647);

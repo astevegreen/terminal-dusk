@@ -61,7 +61,7 @@
   --map-region-text: #333333;
   --map-region-text-closed: #555555;
   --map-region-text-on-picture: #ffffff;
-  --map-region-text-shadow: 0 1px 3px #000, 0 0 2px #000;
+  --map-region-text-shadow: 0 1px calc(3 * var(--ui-px)) #000, 0 0 calc(2 * var(--ui-px)) #000;
   --map-credit-text: #555555;
 
   /* Markers and home boxes. */
@@ -75,7 +75,7 @@
   /* The pulse on a touched country (L9, #489): a ring of glow that swells and settles, a few times, then stays as
      the steady highlight above. With reduced motion there is no pulse, only that highlight. */
   --map-pulse-glow: rgba(255, 212, 0, 0.85);
-  --map-pulse-ring: 18px;
+  --map-pulse-ring: calc(18 * var(--ui-px));
   --map-pulse-time: 0.8s;
   --map-pulse-count: 3;
   /* The side to move's home box (#771): a ring of its side's colour that swells and settles while it is to move. */
@@ -84,10 +84,10 @@
   --map-focus: #000000;
   /* Picking a country (L7, #487): a glowing ring round the countries you may pick; the rest faded. */
   --map-pick: #ffffff;
-  --map-pick-ring: 6px;
+  --map-pick-ring: calc(6 * var(--ui-px));
   --map-pick-glow: rgba(120, 220, 255, 0.85);
-  --map-pick-blur: 20px;
-  --map-pick-spread: 8px;
+  --map-pick-blur: calc(20 * var(--ui-px));
+  --map-pick-spread: calc(8 * var(--ui-px));
   /* What is not to be picked, or has nothing to show, is dimmed by its own colours, never by fading the element (so
      its contrast can be checked): a country you can't pick on the List and the map, and a side chip with nothing
      in its region. */
@@ -108,62 +108,83 @@
   --map-chip-text: #ffffff;
   --map-chip-edge: #222222;
   --map-chip-edge-width: 1px;
-  --map-chip-radius: 4px;
+  --map-chip-radius: calc(4 * var(--ui-px));
   --map-chip-font-size: var(--type-map-10);
   --map-label-closed-size: var(--type-map-9);
-  --map-chip-line: 13px;
-  --map-chip-pad: 2px;
-  --map-chip-gap: 3px;
-  --map-pip-size: 4px;
+  --map-chip-line: calc(13 * var(--ui-px));
+  --map-chip-pad: calc(2 * var(--ui-px));
+  --map-chip-gap: calc(3 * var(--ui-px));
+  --map-pip-size: calc(4 * var(--ui-px));
 
   /* The region header (#773), zoomed in: at most 42 px tall on a phone. */
-  --map-header-h: 42px;
+  --map-header-h: calc(42 * var(--ui-px));
   --map-header-name-size: var(--type-map-13);
   --map-header-line-size: var(--type-map-11);
   /* The header's words are one width in every era's theme (#785): room for its longest standing line in Era 1's
      monospace lettering, the widest ("LIO holds every battleground, 00 · SAE not present, 00 · closed"). */
-  --map-header-words-w: 424px;
+  --map-header-words-w: calc(424 * var(--ui-px));
 
   /* Country plaques and badges (#772), in screen px at every zoom: a plaque wherever plaques fit, otherwise a badge
      with a 44 px tap target. mapControl.ts reads the plaque's size to decide which. */
-  --map-plaque-w: 60px;
-  --map-plaque-h: 44px;
-  --map-plaque-radius: 5px;
-  --map-plaque-bar: 4px;
+  --map-plaque-w: calc(60 * var(--ui-px));
+  --map-plaque-h: calc(44 * var(--ui-px));
+  --map-plaque-radius: calc(5 * var(--ui-px));
+  --map-plaque-bar: calc(4 * var(--ui-px));
   --map-plaque-fill: rgba(16, 22, 32, 0.88);
   --map-plaque-name-size: var(--type-map-11);
   --map-plaque-num-size: var(--type-map-12);
-  --map-badge-w: 26px;
-  --map-badge-h: 18px;
+  --map-badge-w: calc(26 * var(--ui-px));
+  --map-badge-h: calc(18 * var(--ui-px));
   --map-badge-size: var(--type-map-12);
-  --map-badge-edge-width: 2px;
-  --map-badge-ring: 2px;
+  --map-badge-edge-width: calc(2 * var(--ui-px));
+  --map-badge-ring: calc(2 * var(--ui-px));
   --map-tap: 44px;
   /* A country's details box, beside it. */
-  --map-details-w: 230px;
+  --map-details-w: calc(230 * var(--ui-px));
   --map-details-fill: rgba(16, 22, 32, 0.95);
   --map-details-text: #ffffff;
   --map-details-edge: #ffffff;
   --map-details-size: var(--type-map-13);
   --map-details-name-size: var(--type-map-15);
 }
+/* Registered as lengths so mapControl.ts reads them as plain px even when they are scaled (#879). */
+@property --map-plaque-w {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 60px;
+}
+@property --map-plaque-h {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 44px;
+}
+@property --map-badge-w {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 26px;
+}
+@property --map-badge-h {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 18px;
+}
 /* A large screen, 1200 px wide and up (largeScreen.ts): plaques a little wider and shorter. */
 @media (min-width: 1200px) {
   :root {
-    --map-plaque-w: 62px;
-    --map-plaque-h: 36px;
+    --map-plaque-w: calc(62 * var(--ui-px));
+    --map-plaque-h: calc(36 * var(--ui-px));
     --map-plaque-name-size: var(--type-map-11);
     --map-plaque-num-size: var(--type-map-11);
     --map-label-name-size: var(--type-map-14);
     --map-chip-font-size: var(--type-map-12);
     --map-label-closed-size: var(--type-map-11);
-    --map-chip-line: 16px;
-    --map-chip-pad: 5px;
-    --map-chip-gap: 4px;
-    --map-pip-size: 7px;
-    --map-header-h: 50px;
+    --map-chip-line: calc(16 * var(--ui-px));
+    --map-chip-pad: calc(5 * var(--ui-px));
+    --map-chip-gap: calc(4 * var(--ui-px));
+    --map-pip-size: calc(7 * var(--ui-px));
+    --map-header-h: calc(50 * var(--ui-px));
     --map-header-name-size: var(--type-map-15);
     --map-header-line-size: var(--type-map-13);
-    --map-header-words-w: 500px;
+    --map-header-words-w: calc(500 * var(--ui-px));
   }
 }

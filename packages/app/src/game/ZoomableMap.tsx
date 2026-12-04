@@ -14,7 +14,7 @@ import { touchedCountries } from "../eventPresentation.ts";
 import type { Choice } from "../promptChoices.tsx";
 import type { Zoom } from "./MapView.tsx";
 import { CountryDetails } from "./map/CountryDetails.tsx";
-import { detailsPlace } from "./map/detailsPlace.ts";
+import { DETAILS_GAP, detailsPlace } from "./map/detailsPlace.ts";
 import type { DetailsPlace } from "./map/detailsPlace.ts";
 import { countryFacts } from "./map/countryFacts.ts";
 import type { View } from "./map/fitTransform.ts";
@@ -26,6 +26,7 @@ import { headerRoom, showInHeader } from "./map/RegionHeader.tsx";
 import { controlMap } from "./map/mapControl.ts";
 import { playedTabRoom } from "./playedCard.tsx";
 import { ScoringFocus } from "./scoringFocus.ts";
+import { MoveBeat } from "./movePlayer/movePlaying.ts";
 import type { MapControl } from "./map/mapControl.ts";
 import { pickState, tappable, type MapPicks } from "./map/mapPicks.ts";
 import { MapPanel } from "./map/MapPanel.tsx";
@@ -33,6 +34,7 @@ import type { MapMode } from "./map/MapPanel.tsx";
 import { resolveTap, tappedCountry, targetOf } from "./map/mapTaps.ts";
 import type { MarkerHandlers, TapHow } from "./map/Marker.tsx";
 import { nextPulse } from "./map/pulse.ts";
+import { cssLength } from "./map/uiScale.ts";
 import type { Pulse } from "./map/pulse.ts";
 import "./map/mapTheme.css";
 import "./map/drawnMap.css";
@@ -98,10 +100,13 @@ function ZoomableMapInner({
   const control = useRef<MapControl | null>(null);
   const layout = useMemo(() => (pub.map === undefined ? undefined : layoutFor(pub.map)), [pub.map]);
   // The highlight: the countries this frame's events touched, until the next frame. Each new batch of events flips
-  // the pulse's beat, so they pulse again even when the last batch touched them too (pulse.ts; L9, #489).
-  const touched = useMemo(() => new Set<CountryId>(touchedCountries(events)), [events]);
-  const [pulse, setPulse] = useState<Pulse>({ events, beat: 0 });
-  const next = nextPulse(pulse, events);
+  // the pulse's beat, so they pulse again even when the last batch touched them too (pulse.ts; L9, #489). While a move
+  // plays (#885), the batch is the event playing now.
+  const move = useContext(MoveBeat);
+  const lit = move?.events ?? events;
+  const touched = useMemo(() => new Set<CountryId>(touchedCountries(lit)), [lit]);
+  const [pulse, setPulse] = useState<Pulse>({ events: lit, beat: 0 });
+  const next = nextPulse(pulse, lit);
   if (next !== pulse) setPulse(next);
   const byCountry = useMemo(() => picksByCountry(choices), [choices]);
   const picks = useMemo<MapPicks | undefined>(
@@ -129,7 +134,8 @@ function ZoomableMapInner({
     const plaque = ctl.plaque();
     // Up or down is chosen from the map area without the tab, as it was before the tab was counted.
     const split = top + (map.clientHeight - top) / 2;
-    setOpen({ country, place: (box) => detailsPlace(at, view, plaque, area, box, split) });
+    const gap = DETAILS_GAP * (cssLength(map, "--ui-px") ?? 1);
+    setOpen({ country, place: (box) => detailsPlace(at, view, plaque, area, box, split, gap) });
   }, []);
 
   const markers = useMemo<MarkerHandlers>(
@@ -148,7 +154,7 @@ function ZoomableMapInner({
                 { x: how.at.x - area.left, y: how.at.y - area.top },
                 view,
                 now.layout.countries,
-                targetOf(ctl.form(), ctl.plaque()),
+                targetOf(ctl.form(), ctl.plaque(), ctl.badge()),
               );
         const context = {
           pick: pickState(now.picks, country),
@@ -239,6 +245,20 @@ function ZoomableMapInner({
     }
     // The region it shows is what makes it zoom; the layout is the same object for a map of the same size.
   }, [scoring, mode, w, h]);
+  // A move playing (#885) moves the map to the region of each event as the region changes, and back to the whole map
+  // when the move ends, unless a scoring walk takes over from it.
+  const moveRegion = move?.region ?? null;
+  const moved = useRef(false);
+  useEffect(() => {
+    if (moveRegion !== null) {
+      moved.current = true;
+      showRegion(moveRegion);
+    } else if (move === null && moved.current) {
+      moved.current = false;
+      if (scoring === null) control.current?.whole();
+    }
+    // Only a change of region moves the map; the layout is the same object for a map of the same size.
+  }, [moveRegion, move === null, mode, w, h]);
   const stepBy = (by: 1 | -1): void => {
     if (layout === undefined || pub.map === undefined) return;
     const id = stepRegion(regionCycle(layout, pub.map), control.current?.region(), by);

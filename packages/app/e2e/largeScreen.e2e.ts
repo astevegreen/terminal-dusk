@@ -11,7 +11,7 @@ import type { Locator, Page } from "@playwright/test";
 import { playFromStrip, questionOf, stripChips } from "./answer.ts";
 import { box, coveredOnMap, expectNoPageScroll, expectTapTargets, shoot } from "./measure.ts";
 import { logButton, openDetails } from "./menu.ts";
-import { isLarge, sizesFor } from "./sizes.ts";
+import { isLarge, sizesFor, uiScale } from "./sizes.ts";
 import { startSixRegionGame } from "./start.ts";
 
 const CARDS = fileURLToPath(new URL("../../content/cards", import.meta.url));
@@ -118,11 +118,11 @@ test("on a large screen the strip shows bigger cards with their full names, and 
       expect(strip.height).toBeLessThanOrEqual(52);
       continue;
     }
-    // Larger text, growing with the screen: at least 16 px at 1280 wide, 20 px at 1920.
-    expect(font).toBeGreaterThanOrEqual(size.width >= 1920 ? 20 : 16);
-    // The strip grows to the layout's 104 px (#774); each chip is bigger, and shows its card's whole name, cut short
-    // nowhere.
-    expect(strip.height).toBeLessThanOrEqual(104);
+    // Larger text, growing with the screen (#879): 16 px at 1280x800, times the screen's scale above it.
+    expect(font).toBeCloseTo(16 * uiScale(size), 1);
+    // The strip grows to the layout's 104 px (#774), times the scale; each chip is bigger, and shows its card's whole
+    // name, cut short nowhere.
+    expect(strip.height).toBeLessThanOrEqual(104 * uiScale(size) + 0.5);
     expect(whole).toBe(await chips.count());
     const count = await chips.count();
     expect(count).toBeGreaterThanOrEqual(7);

@@ -20,8 +20,9 @@ export type { FocusRoot } from "./decisionFocusRule.ts";
 
 type DecisionId = Decision["id"];
 
-/** An era's scoring walk, while it shows: the keyboard is on its button, and the decision waits (#785). */
-const WALK = '[data-testid="scoring-card"], [data-testid="scoring-total"]';
+/** An era's scoring walk, while it shows: the keyboard is on its button, and the decision waits (#785). A move playing
+ *  (its Skip shows, #885) holds the decision back too, and the move player gives the focus when the move ends. */
+const WALK = '[data-testid="scoring-card"], [data-testid="scoring-total"], [data-testid="move-skip"]';
 
 /** The game screen, plus moving focus to each new decision's first choice. A plain div, so no new look. */
 export function FocusingGameScreen(props: Readonly<GameScreenProps>) {

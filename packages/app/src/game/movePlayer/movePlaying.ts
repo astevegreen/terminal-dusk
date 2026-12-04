@@ -1,0 +1,41 @@
+// What the move player (MovePlayer.tsx, #885) shares with the rest of the screen. The beat playing now goes to the thin
+// banner and the map; the scoring walk tells it when its walk is open; and the game page around the screen learns which
+// step the screen shows while a move plays, for what it draws beside the game (the tutorial coach waits for the move).
+// Decision (architect) on #885: the page's report is a second report-up context on the page theme's pattern
+// (pageTheme.ts).
+import type { GameEvent, RegionId } from "@terminal-dusk/engine";
+import { createContext, useContext, useLayoutEffect } from "react";
+import type { LogLine } from "../../eventPresentation.ts";
+
+/** The beat playing now: its event's own log line, the event (the map highlights what it touches), the region the map
+ *  moves to, and Skip. Null while no move plays. */
+export type MoveBeatValue = {
+  line: LogLine;
+  events: readonly GameEvent[];
+  region: RegionId | null;
+  skip: () => void;
+};
+
+export const MoveBeat = createContext<MoveBeatValue | null>(null);
+
+/** ScoringHold tells the move player whether its walk is open; the frames after the scoring wait until it closes. */
+export const WalkReport = createContext<((open: boolean) => void) | null>(null);
+
+/** The game page's setter for the step the screen shows while a move plays (null when none plays). It never changes,
+ *  so a report redraws the page and nothing else. */
+export const MovePlaying = createContext<((seq: number | null) => void) | null>(null);
+
+/** The step the screen shows while a move plays, or null: read by what the page draws beside the game. */
+export const MoveShowing = createContext<number | null>(null);
+
+/**
+ * Tells the page the step the screen shows while a move plays. A layout effect, so the page is drawn again before
+ * anything reaches the screen; when the screen goes, the page hears that nothing plays.
+ */
+export function useReportShowing(seq: number | null): void {
+  const report = useContext(MovePlaying);
+  useLayoutEffect(() => {
+    report?.(seq);
+  }, [report, seq]);
+  useLayoutEffect(() => () => report?.(null), [report]);
+}
