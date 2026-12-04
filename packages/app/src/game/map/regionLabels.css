@@ -32,7 +32,12 @@
   font-size: var(--map-region-name-size);
   font-weight: 700;
   letter-spacing: var(--map-region-name-spacing);
-  line-height: 1;
+  /* Windows's Segoe UI, first in --map-name-font, has a letter box a third taller than its size: at a line height of 1
+     its letters ran 2 px past the name's box (replayEras, 844x390). At 1.2 they stay within a pixel of it, and the
+     negative margin keeps a one-line name the room it took at 1, so only a name on two lines grows, by a fifth of its
+     size (LABEL in layout.ts). Decision (architect), #905. */
+  line-height: 1.2;
+  margin-block: -0.1em;
   text-align: center;
   text-shadow: var(--map-region-name-shadow);
   text-transform: uppercase;
@@ -136,6 +141,7 @@
 @media (min-width: 1200px) {
   .dm-label-name {
     line-height: 1.25;
+    margin-block: 0;
   }
   .dm-chip-side {
     line-height: 1.3;
