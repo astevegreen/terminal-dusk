@@ -21,6 +21,7 @@ import type { MapLayout, Point } from "./layout.ts";
 import { Marker, placeOf } from "./Marker.tsx";
 import type { MarkerHandlers } from "./Marker.tsx";
 import { Leaders, TONES, Tints, WorldPicture } from "./artLayer.tsx";
+import type { CountryFx } from "../movePlayer/countryBeat.ts";
 import type { Beat } from "./pulse.ts";
 import { RegionButtons } from "./RegionLabel.tsx";
 import { pickState } from "./mapPicks.ts";
@@ -33,6 +34,8 @@ export type DrawnMapProps = {
   touched: ReadonlySet<CountryId>;
   /** The pulse's beat for the touched countries (pulse.ts); 0 when not given. */
   beat?: Beat | undefined;
+  /** What the move playing now shows on its country (#887). */
+  fx?: CountryFx | undefined;
   /** False: no home box pulses (a replay, #771). Left out, the side to move's does. */
   homePulse?: boolean | undefined;
   onRegion: (region: RegionId) => void;
@@ -101,6 +104,7 @@ export function DrawnMap({
   layout,
   touched,
   beat = 0,
+  fx,
   homePulse = true,
   onRegion,
   picks,
@@ -143,6 +147,7 @@ export function DrawnMap({
               {...countryFacts(pub, layout, c)}
               touched={touched.has(c.id)}
               pulse={touched.has(c.id) ? beat : undefined}
+              fx={fx?.country === c.id ? fx : undefined}
               pick={pickState(picks, c.id)}
               choice={picks?.choices.get(c.id)?.text}
               on={markers}

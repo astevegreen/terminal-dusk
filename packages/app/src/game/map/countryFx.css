@@ -1,0 +1,147 @@
+/* What a move playing shows on its country (#887, piece 3 of docs/proposals/visible-events.md): the plaque's number
+   ticks, a "+1" or "-1" rises in the side's colour, the colour bar sweeps when control changes, and an intervention's
+   or a realignment's draw shows beside the country first. The ring is the pulse (markers.css). The beat's data
+   (ZoomableMap writes it; the marker's `data-fx` alternates between 0 and 1 so a country hit twice running starts
+   again) is set by the move player's beat, never by the map moving. With reduced motion the moves show at once, and
+   nothing here moves either. Each marker is drawn at one size at every zoom, so these are too. */
+/* The badge's number is a box of its own to tick; as tall as its letters, as the plaque's name is (markers.css). */
+.dm-badge-n {
+  line-height: 1.3;
+}
+.dm-marker[data-ticked~="lio"][data-fx="0"] .dm-lio,
+.dm-marker[data-ticked~="sae"][data-fx="0"] .dm-sae,
+.dm-marker[data-ticked][data-fx="0"] .dm-badge-n {
+  animation: dm-tick-0 0.45s ease-out;
+}
+.dm-marker[data-ticked~="lio"][data-fx="1"] .dm-lio,
+.dm-marker[data-ticked~="sae"][data-fx="1"] .dm-sae,
+.dm-marker[data-ticked][data-fx="1"] .dm-badge-n {
+  animation: dm-tick-1 0.45s ease-out;
+}
+@keyframes dm-tick-0 {
+  40% {
+    scale: 1.6;
+  }
+}
+@keyframes dm-tick-1 {
+  40% {
+    scale: 1.6;
+  }
+}
+
+/* The "+1" or "-1", a small light box in the side's colour (the contrast the plaque's numbers have), rising from the
+   top of the country and fading. A second one (an intervention that removes and adds) stands to the right. */
+.dm-rise {
+  position: absolute;
+  left: calc(50% + var(--rise-shift, calc(0 * var(--ui-px))));
+  top: 0;
+  z-index: 2;
+  padding: 1px calc(4 * var(--ui-px));
+  border-radius: calc(3 * var(--ui-px));
+  background: var(--map-badge-fill);
+  font-size: var(--map-plaque-num-size);
+  font-weight: bold;
+  line-height: 1.2;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+  animation: dm-rise 1.1s ease-out forwards;
+}
+.dm-rise[data-slot="1"] {
+  --rise-shift: calc(26 * var(--ui-px));
+}
+.dm-rise[data-side="lio"] {
+  color: var(--map-lio);
+}
+.dm-rise[data-side="sae"] {
+  color: var(--map-sae);
+}
+@keyframes dm-rise {
+  from {
+    opacity: 0;
+    translate: 0 calc(10 * var(--ui-px));
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    translate: 0 calc(-22 * var(--ui-px));
+  }
+}
+
+/* The draw beside the country, on the same kind of box. */
+.dm-draw {
+  position: absolute;
+  left: calc(50% + var(--map-plaque-w) / 2 + calc(6 * var(--ui-px)));
+  top: 50%;
+  z-index: 2;
+  padding: calc(2 * var(--ui-px)) calc(5 * var(--ui-px));
+  border: 1px solid var(--map-marker-text);
+  border-radius: calc(3 * var(--ui-px));
+  background: var(--map-badge-fill);
+  color: var(--map-marker-text);
+  font-size: var(--map-plaque-num-size);
+  font-weight: bold;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+.dm-world[data-form="badge"] .dm-draw {
+  left: calc(50% + var(--map-badge-w) / 2 + calc(6 * var(--ui-px)));
+}
+
+/* A change of control: the bar along the plaque's top keeps the colour from before and the new colour sweeps across it
+   (a badge's bar sits along its top inside). */
+.dm-marker[data-sweep] .dm-plaque {
+  position: relative;
+}
+.dm-marker[data-sweep][data-from="lio"] .dm-plaque {
+  border-top-color: var(--side-lio-text);
+}
+.dm-marker[data-sweep][data-from="sae"] .dm-plaque {
+  border-top-color: var(--side-sae-text);
+}
+.dm-marker[data-sweep][data-from="none"] .dm-plaque {
+  border-top-color: var(--side-none-text);
+}
+.dm-marker[data-sweep] .dm-plaque::before,
+.dm-marker[data-sweep] .dm-badge::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(-1 * var(--map-plaque-bar));
+  width: 100%;
+  height: var(--map-plaque-bar);
+  border-radius: var(--map-plaque-radius) var(--map-plaque-radius) 0 0;
+  background: var(--side-none-text);
+  transform-origin: left;
+  animation: dm-sweep 0.5s ease-out both;
+}
+.dm-marker[data-sweep] .dm-badge::before {
+  top: 0;
+  border-radius: calc(var(--map-badge-h) / 2) calc(var(--map-badge-h) / 2) 0 0;
+}
+.dm-marker[data-sweep][data-control="lio"] .dm-plaque::before,
+.dm-marker[data-sweep][data-control="lio"] .dm-badge::before {
+  background: var(--side-lio-text);
+}
+.dm-marker[data-sweep][data-control="sae"] .dm-plaque::before,
+.dm-marker[data-sweep][data-control="sae"] .dm-badge::before {
+  background: var(--side-sae-text);
+}
+@keyframes dm-sweep {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-marker[data-fx] .dm-lio,
+  .dm-marker[data-fx] .dm-sae,
+  .dm-marker[data-fx] .dm-badge-n,
+  .dm-marker[data-fx] .dm-rise,
+  .dm-marker[data-fx] .dm-plaque::before,
+  .dm-marker[data-fx] .dm-badge::before {
+    animation: none;
+  }
+}

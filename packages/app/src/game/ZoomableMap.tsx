@@ -26,7 +26,8 @@ import { headerRoom, showInHeader } from "./map/RegionHeader.tsx";
 import { controlMap } from "./map/mapControl.ts";
 import { playedTabRoom } from "./playedCard.tsx";
 import { ScoringFocus } from "./scoringFocus.ts";
-import { MoveBeat } from "./movePlayer/movePlaying.ts";
+import { NO_OVERLAY, withInfluence } from "./movePlayer/countryBeat.ts";
+import { MoveBeat, MoveTrail } from "./movePlayer/movePlaying.ts";
 import type { MapControl } from "./map/mapControl.ts";
 import { pickState, tappable, type MapPicks } from "./map/mapPicks.ts";
 import { MapPanel } from "./map/MapPanel.tsx";
@@ -83,7 +84,7 @@ function plaqueRect(layout: MapLayout | undefined, ctl: MapControl | null, count
 }
 
 function ZoomableMapInner({
-  pub,
+  pub: held,
   events = NO_EVENTS,
   startMode = "map",
   choices = NO_CHOICES,
@@ -98,12 +99,15 @@ function ZoomableMapInner({
   const header = useRef<HTMLElement>(null);
   const saved = useRef<View | null>(null);
   const control = useRef<MapControl | null>(null);
+  // While a move plays (#885) the held frame's numbers take each influence event as its beat comes (#887).
+  const move = useContext(MoveBeat);
+  const pub = useMemo(() => withInfluence(held, move?.overlay ?? NO_OVERLAY), [held, move?.overlay]);
   const layout = useMemo(() => (pub.map === undefined ? undefined : layoutFor(pub.map)), [pub.map]);
   // The highlight: the countries this frame's events touched, until the next frame. Each new batch of events flips
   // the pulse's beat, so they pulse again even when the last batch touched them too (pulse.ts; L9, #489). While a move
   // plays (#885), the batch is the event playing now.
-  const move = useContext(MoveBeat);
-  const lit = move?.events ?? events;
+  const trail = useContext(MoveTrail);
+  const lit = move?.events ?? trail ?? events;
   const touched = useMemo(() => new Set<CountryId>(touchedCountries(lit)), [lit]);
   const [pulse, setPulse] = useState<Pulse>({ events: lit, beat: 0 });
   const next = nextPulse(pulse, lit);
@@ -276,6 +280,7 @@ function ZoomableMapInner({
       pub={pub}
       touched={touched}
       beat={next.beat}
+      fx={move?.fx ?? undefined}
       homePulse={homePulse}
       mode={mode}
       zoom={zoom}

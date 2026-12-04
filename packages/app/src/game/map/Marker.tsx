@@ -16,7 +16,9 @@ import { Diamond } from "../icons.tsx";
 import type { Point } from "./layout.ts";
 import { MARKER } from "./layout.ts";
 import { byMouse } from "./mapTaps.ts";
+import type { CountryFx } from "../movePlayer/countryBeat.ts";
 import type { Beat } from "./pulse.ts";
+import "./countryFx.css";
 
 /** How a click on a marker came: by the keyboard or a screen reader (no place), or a pointer at a screen point. */
 /** How a tap came: from the keyboard, or from a pointer at a place, `mouse` when the pointer is a mouse (#877). */
@@ -55,6 +57,8 @@ export type MarkerProps = {
   touched: boolean;
   /** On a touched country, the pulse's beat (pulse.ts): its change starts the pulse again. */
   pulse?: Beat | undefined;
+  /** The beat of a move playing on this country (#887): its draw, the numbers that rise, the control that sweeps. */
+  fx?: CountryFx | undefined;
   /** Whether you may pick it now (L7, #487). */
   pick?: PickState | undefined;
   /** The choice's text when it glows, such as "Place in Ukraine": its button's name starts with it. */
@@ -111,7 +115,8 @@ const howOf = (event: MouseEvent<HTMLButtonElement>): TapHow =>
     : { keyboard: false, at: { x: event.clientX, y: event.clientY }, mouse: byMouse(event) };
 
 function MarkerInner(props: Readonly<MarkerProps>) {
-  const { id, name, short, x, y, lio, sae, stability, control, battleground, touched, pulse, pick, choice, on } = props;
+  const { id, name, short, x, y, lio, sae, stability, control, battleground, touched, pulse, fx, pick, choice, on } =
+    props;
   const glows = pick === "glow" && choice !== undefined;
   const text = glows ? pickText(props) : markerText(props);
   return (
@@ -124,6 +129,10 @@ function MarkerInner(props: Readonly<MarkerProps>) {
       data-touched={touched ? "true" : undefined}
       data-pulse={touched ? pulse : undefined}
       data-pick={pick ?? undefined}
+      data-fx={fx === undefined ? undefined : fx.id % 2}
+      data-ticked={fx === undefined || fx.ticked.length === 0 ? undefined : fx.ticked.join(" ")}
+      data-sweep={fx?.sweepFrom == null ? undefined : "true"}
+      data-from={fx?.sweepFrom ?? undefined}
       title={name}
       style={{ left: x, top: y }}
     >
@@ -159,8 +168,18 @@ function MarkerInner(props: Readonly<MarkerProps>) {
         </span>
       </span>
       <span className="dm-badge" aria-hidden="true">
-        {badgeText(lio, sae)}
+        <span className="dm-badge-n">{badgeText(lio, sae)}</span>
       </span>
+      {fx?.chip != null && (
+        <span className="dm-draw" aria-hidden="true">
+          {fx.chip}
+        </span>
+      )}
+      {fx?.rises.map((rise, i) => (
+        <span key={`${fx.id}-${rise.side}`} className="dm-rise" data-side={rise.side} data-slot={i} aria-hidden="true">
+          {rise.text}
+        </span>
+      ))}
     </li>
   );
 }

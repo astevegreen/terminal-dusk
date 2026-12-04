@@ -1,11 +1,15 @@
 // The move player's queue (#885; Decision (architect) on #885): the frames a screen has received but not yet shown,
 // which beat of the oldest one plays now, and the frame the screen shows meanwhile (the last one handed on). Every beat
 // comes from the waiting frame's own events, one event each, and nothing compares two states (Decision 6). Pure:
-// MovePlayer.tsx keeps a MoveState, runs the beats' timers and draws the screen from it.
+// MovePlayer.tsx keeps a MoveState, runs the beats' timers and draws the screen from it. What a beat shows on its
+// country (countryBeat.ts, #887) asks the engine's `controller` about the one country an event names, before and after
+// that event's own change, and never about two frames (Decision (architect) on #887).
 import type { GameEvent, RegionId } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import type { Pace } from "../../audio/useEventSounds.tsx";
 import { eventPresentation, touchedCountries } from "../../eventPresentation.ts";
+import { foldSpend } from "./countryBeat.ts";
+import type { Spend } from "./countryBeat.ts";
 
 /** One event's turn on the screen. */
 export type Beat = {
@@ -37,6 +41,12 @@ export type MoveState = {
   at: number;
   /** A frame that scores an era has gone to the scoring walk: nothing plays until the walk has closed. */
   walk: boolean;
+  /** The points the shown frame's events left being spent (the banner counts them down, #887): what the frame at
+   *  the head of the queue starts from. Folded from events as frames are handed on or skipped. */
+  spend: Spend | null;
+  /** The events of the move so far: those of every frame shown since the viewer last had a decision of their own. Their
+   *  countries stay outlined when the move ends, until the player acts (#887). */
+  trail: readonly GameEvent[];
   /** The sounds of frames handed on in one go before the shown one, played once as they go by (MovePlayer). */
   cues: readonly GameEvent[];
 };
@@ -52,6 +62,21 @@ export const MAX_WAITING_BEATS = 12;
 
 const NO_CUES: readonly GameEvent[] = [];
 
+/** The side that acted in `events`: that of the last event that has one. */
+const actor = (events: readonly GameEvent[]): string | undefined =>
+  events.findLast((event): event is GameEvent & { side: string } => "side" in event)?.side;
+
+/**
+ * The move's events once `frame` is shown after `shown`: those of the frames of one side's move. A frame after one that
+ * asked the viewer something (their action) starts them again, and so does a frame whose side is not the side before
+ * it (a spectator's or a replay's next move, where nobody is asked).
+ */
+function trailAfter(shown: Frame, trail: readonly GameEvent[], frame: Frame): readonly GameEvent[] {
+  const [before, now] = [actor(trail), actor(frame.events)];
+  const same = shown.decision === null && (before === undefined || now === undefined || before === now);
+  return same ? [...trail, ...frame.events] : frame.events;
+}
+
 /** A screen's first frame: it shows at once and never plays. */
 export const start = (frame: Frame): MoveState => ({
   shown: frame,
@@ -59,6 +84,8 @@ export const start = (frame: Frame): MoveState => ({
   queue: [],
   at: 0,
   walk: false,
+  spend: null,
+  trail: frame.events,
   cues: NO_CUES,
 });
 
@@ -104,18 +131,20 @@ export function beatsOf(frame: Frame, ownFast: boolean): Beat[] {
 /** Hands on the first waiting frame (its beats have played), then each one after it with nothing to play, stopping at
  *  one that goes to the scoring walk. The sounds of those it passes are kept in `cues`. */
 function handOn(state: MoveState, options: MoveOptions): MoveState {
-  let { queue, shown, shownFrom } = state;
+  let { queue, shown, shownFrom, spend, trail } = state;
   const cues: GameEvent[] = [];
   let walk = false;
   for (let first = true; queue.length > 0 && !walk && (first || queue[0]!.beats.length === 0); first = false) {
     const play = queue[0]!;
     if (!first) cues.push(...shown.events.slice(shownFrom));
+    trail = trailAfter(shown, trail, play.frame);
     shown = play.frame;
+    spend = foldSpend(spend, play.frame.events);
     shownFrom = (play.beats.at(-1)?.index ?? -1) + 1;
     queue = queue.slice(1);
     walk = options.walks && play.scores;
   }
-  return { ...state, shown, shownFrom, queue, at: 0, walk, cues: cues.length === 0 ? NO_CUES : cues };
+  return { ...state, shown, shownFrom, queue, spend, trail, at: 0, walk, cues: cues.length === 0 ? NO_CUES : cues };
 }
 
 /** The next beat, or, after the last, the frame handed on. Nothing while a scoring walk is open. */
@@ -131,16 +160,18 @@ export function advance(state: MoveState, options: MoveOptions): MoveState {
  */
 export function skip(state: MoveState, options: MoveOptions): MoveState {
   if (!playing(state)) return state;
-  let { queue, shown, shownFrom } = state;
+  let { queue, shown, shownFrom, spend, trail } = state;
   let walk = false;
   while (queue.length > 0 && !walk) {
     const play = queue[0]!;
+    trail = trailAfter(shown, trail, play.frame);
     shown = play.frame;
+    spend = foldSpend(spend, play.frame.events);
     walk = options.walks && play.scores;
     shownFrom = walk ? scoresAt(play.frame) : Infinity;
     queue = queue.slice(1);
   }
-  return { ...state, shown, shownFrom, queue, at: 0, walk, cues: NO_CUES };
+  return { ...state, shown, shownFrom, queue, spend, trail, at: 0, walk, cues: NO_CUES };
 }
 
 /** The scoring walk has closed: the frames that waited for it play on. */
@@ -158,7 +189,15 @@ function trimmed(state: MoveState, options: MoveOptions): MoveState {
   let next = state;
   while (!next.walk && next.queue.length > 1 && !next.queue[0]!.scores && waitingBeats(next) > MAX_WAITING_BEATS) {
     const [dropped, ...rest] = next.queue;
-    next = { ...next, shown: dropped!.frame, shownFrom: Infinity, queue: rest, at: 0 };
+    next = {
+      ...next,
+      shown: dropped!.frame,
+      shownFrom: Infinity,
+      queue: rest,
+      spend: foldSpend(next.spend, dropped!.frame.events),
+      trail: trailAfter(next.shown, next.trail, dropped!.frame),
+      at: 0,
+    };
     if (rest[0]!.beats.length === 0) next = handOn(next, options);
   }
   return next;

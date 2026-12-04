@@ -12,6 +12,11 @@ function BeatLineInner({ children }: Readonly<{ children?: ReactNode }>) {
   if (beat === null) return children;
   return (
     <div className="game-beat" data-testid="move-beat">
+      {beat.points !== null && (
+        <p className="game-beat-line game-beat-points" data-testid="beat-points">
+          <span className="game-beat-text">{beat.points}</span>
+        </p>
+      )}
       <p className="game-beat-line" data-testid="beat-line">
         <span className="game-beat-text">{lineText(beat.line)}</span>
       </p>

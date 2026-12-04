@@ -29,10 +29,11 @@ import { logEntry } from "../../eventPresentation.ts";
 import { realTimers } from "../../online/timers.ts";
 import type { Timers } from "../../online/timers.ts";
 import { applyDecisionFocus } from "../decisionFocusRule.ts";
+import { countdownAt, countdownText, countryFx, overlayOf, resultAfterMs } from "./countryBeat.ts";
 import { advance, beatNow, held, playing, receive, skip, start, walkClosed } from "./moveQueue.ts";
 import type { MoveOptions, MoveState } from "./moveQueue.ts";
 import { beatMs, ownBeatMs } from "./moveSpeed.ts";
-import { MoveBeat, useReportShowing, WalkReport } from "./movePlaying.ts";
+import { MoveBeat, MoveTrail, useReportShowing, WalkReport } from "./movePlaying.ts";
 import type { MoveBeatValue } from "./movePlaying.ts";
 import { useMoveSpeed } from "./SpeedControl.tsx";
 
@@ -87,6 +88,8 @@ function MovePlayerInner({
   // Each beat lasts as long as the speed says, the viewer's own at Fast or faster; a speed of Instant ends the move.
   const play = state.queue[0];
   const beat = beatNow(state);
+  // An intervention or a realignment shows its draw first; its result lands a little into the beat (#887).
+  const [landed, setLanded] = useState<unknown>(null);
   useEffect(() => {
     if (beat === undefined) return;
     const ms = beat.own ? ownBeatMs(speed) : beatMs(speed);
@@ -95,7 +98,12 @@ function MovePlayerInner({
       return;
     }
     const handle = timers.setTimer(() => setState((s) => advance(s, options)), ms);
-    return () => timers.clearTimer(handle);
+    const lands = resultAfterMs(beat.event, ms);
+    const result = lands === 0 ? null : timers.setTimer(() => setLanded(beat), lands);
+    return () => {
+      timers.clearTimer(handle);
+      if (result !== null) timers.clearTimer(result);
+    };
   }, [beat, speed, options, timers, toEnd]);
 
   // Each event sounds as its beat starts, with the events before it that have no beat; the frames handed on in one go
@@ -165,23 +173,32 @@ function MovePlayerInner({
   }, [holding, state.walk]);
   useReportShowing(holding ? state.shown.seq : null);
 
-  const beatValue = useMemo(
-    (): MoveBeatValue | null =>
-      beat === undefined || play === undefined
-        ? null
-        : {
-            line: logEntry(beat.event, { card: label, era: eraText, ...mapNames(play.frame.view.public) }),
-            events: beat.events,
-            region: beat.region,
-            skip: toEnd,
-          },
-    [beat, play, label, toEnd],
-  );
+  const resolved = beat !== undefined && (resultAfterMs(beat.event, 1) === 0 || landed === beat);
+  // One number for each beat played, going up by one, so two beats on one country in a row start the animation again.
+  const counted = useRef<{ beat: unknown; id: number }>({ beat: null, id: 0 });
+  if (beat !== undefined && counted.current.beat !== beat) counted.current = { beat, id: counted.current.id + 1 };
+  const fxId = counted.current.id;
+  const beatValue = useMemo((): MoveBeatValue | null => {
+    if (beat === undefined || play === undefined) return null;
+    const events = play.frame.events;
+    const count = countdownAt(state.spend, events, beat.index);
+    return {
+      line: logEntry(beat.event, { card: label, era: eraText, ...mapNames(play.frame.view.public) }),
+      events: beat.events,
+      region: beat.region,
+      overlay: overlayOf(events, resolved ? beat.index : beat.index - 1),
+      fx: countryFx(fxId, state.shown.view.public, events, beat.index, resolved),
+      points: count === null ? null : countdownText(count),
+      skip: toEnd,
+    };
+  }, [beat, play, label, toEnd, resolved, fxId, state.spend, state.shown]);
   const shownHeld = useMemo(() => held(state.shown), [state.shown]);
   return (
     <SoundedFrom.Provider value={soundedFrom}>
       <WalkReport.Provider value={report}>
-        <MoveBeat.Provider value={beatValue}>{holding ? withHeld(children, shownHeld) : children}</MoveBeat.Provider>
+        <MoveTrail.Provider value={state.trail}>
+          <MoveBeat.Provider value={beatValue}>{holding ? withHeld(children, shownHeld) : children}</MoveBeat.Provider>
+        </MoveTrail.Provider>
       </WalkReport.Provider>
     </SoundedFrom.Provider>
   );
