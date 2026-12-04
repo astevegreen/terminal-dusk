@@ -2,11 +2,26 @@
 // and which country a tap goes to where two tap targets overlap.
 import { describe, expect, it } from "vitest";
 import { PLAQUE, PLAQUE_LARGE } from "./markerForm.ts";
-import { tapAction, tappedCountry, targetOf } from "./mapTaps.ts";
+import { byMouse, tapAction, tappedCountry, targetOf } from "./mapTaps.ts";
 import type { TapContext } from "./mapTaps.ts";
 
 const tap = (over: Partial<TapContext>): string =>
   tapAction({ pick: null, form: "plaque", whole: true, keyboard: false, ...over });
+
+describe("a mouse click never zooms (#877)", () => {
+  it("opens a badge's details on the whole map, and picks a glowing one, where a finger zooms", () => {
+    expect(tap({ form: "badge", whole: true, mouse: true })).toBe("details");
+    expect(tap({ pick: "glow", form: "badge", whole: true, mouse: true })).toBe("pick");
+    expect(tap({ form: "badge", whole: true, mouse: false })).toBe("zoom");
+  });
+  it("tells a mouse by its pointer event's type, not by the platform", () => {
+    expect(byMouse({ nativeEvent: { pointerType: "mouse" } })).toBe(true);
+    expect(byMouse({ nativeEvent: { pointerType: "touch" } })).toBe(false);
+    expect(byMouse({ nativeEvent: { pointerType: "" } })).toBe(false);
+    expect(byMouse({ nativeEvent: {} })).toBe(false);
+    expect(byMouse()).toBe(false);
+  });
+});
 
 describe("a tap outside a decision", () => {
   it("on a badge on the whole map zooms into its region", () => {

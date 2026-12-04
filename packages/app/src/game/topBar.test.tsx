@@ -59,9 +59,9 @@ describe("the log drawer", () => {
     expect(drawer).toMatch(/\shidden=""/);
     expect(out.indexOf("game-ticker")).toBeLessThan(out.indexOf("game-drawer"));
   });
-  it("holds the whole log as role=log, newest first, and a Close button", () => {
+  it("holds the whole log as role=log, oldest first with the newest last, and a Close button", () => {
     expect(out).toContain('<section aria-label="Log" data-testid="log" class="game-log" role="log">');
-    expect(out).toContain('<ol aria-label="Log entries" tabindex="0"><li>second</li><li>first</li></ol>');
+    expect(out).toContain('<ol aria-label="Log entries" tabindex="0"><li>first</li><li>second</li></ol>');
     expect(out).toMatch(/<button type="button"[^>]*>Close<\/button>/);
   });
   it("is also opened by the Log button, which says it is closed and names it (#770)", () => {

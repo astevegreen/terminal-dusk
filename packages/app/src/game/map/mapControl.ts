@@ -139,6 +139,8 @@ export function controlMap(
   const show = (view: View): void => {
     saved.current = view;
     shownOn = screen();
+    // A gesture or a zoom is moving it: its own layer keeps that smooth. `settle` takes this off again.
+    wrapper.style.willChange = "transform";
     wrapper.style.transform = transformCss(view);
     wrapper.style.setProperty("--dm-scale", String(view.scale));
   };
@@ -165,6 +167,8 @@ export function controlMap(
       plaque(),
       screen(),
     );
+    // Settled: without will-change the browser draws the map again at this size, so text and lines are sharp (#877).
+    wrapper.style.willChange = "";
     settledView = view;
     settledWhole = isWhole();
     wrapper.dataset["form"] = form;

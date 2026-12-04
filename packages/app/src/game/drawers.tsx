@@ -1,4 +1,4 @@
-// The two drawers from the right (L9, #489; L10, #490; docs/design/screen-layout.md): the full log, newest first,
+// The two drawers from the right (L9, #489; L10, #490; docs/design/screen-layout.md): the full log, top to bottom with the newest line at the bottom,
 // opened by the Log button or the thin banner's newest line, and the Details panel (This game, Records, the
 // Contingency decks, the abilities and how to read the map, #780), opened from the menu. On a large screen the log can be pinned
 // open at the side: it then stays, and the map fits itself beside it (logDrawer.css). What is open or pinned is

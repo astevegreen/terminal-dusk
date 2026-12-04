@@ -110,15 +110,15 @@ describe("a card name in the log opens the card (#775)", () => {
 
   it("names each card a line names as a button, named for the screen reader; a hidden draw has none", async () => {
     const { inHand, discarded } = await setUp();
-    // Newest first.
-    const [discardLine, drawLine, hiddenLine] = logLines();
+    // Oldest first, the newest last (#877).
+    const [hiddenLine, drawLine, discardLine] = logLines();
     expect(hiddenLine!.textContent).toBe("SAE drew a card.");
     expect(hiddenLine!.querySelector(".log-card")).toBeNull();
     expect(drawLine!.textContent).toBe(`LIO drew ${cardName(inHand)}.`);
     expect(discardLine!.textContent).toBe(`LIO discarded ${cardName(discarded)}.`);
     expect(logCards().map((b) => b.getAttribute("aria-label"))).toEqual([
-      `${cardName(discarded)}: open the card`,
       `${cardName(inHand)}: open the card`,
+      `${cardName(discarded)}: open the card`,
     ]);
     expect(logCards().every((b) => b.type === "button" && b.getAttribute("aria-haspopup") === "dialog")).toBe(true);
   });
@@ -136,7 +136,7 @@ describe("a card name in the log opens the card (#775)", () => {
 
     await click(logButton());
     expect(logDrawer().hidden).toBe(false);
-    const [discardName, handName] = logCards();
+    const [handName, discardName] = logCards();
     await click(handName!);
     expect(logDrawer().hidden).toBe(true);
     expect(lifted()).toHaveLength(1);

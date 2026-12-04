@@ -14,6 +14,7 @@ export class FakeElement {
   readonly vars = new Map<string, string>();
   readonly style = {
     transform: "",
+    willChange: "",
     setProperty: (name: string, value: string) => {
       this.vars.set(name, value);
     },

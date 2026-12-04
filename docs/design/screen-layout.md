@@ -23,6 +23,8 @@ or graphics. Even when quoting the owner, this file says "the reference game" in
 - **Phones stay sideways only.** An upright phone keeps showing "Turn your phone sideways to play."
 - **What just happened shows as a ticker line** at the right end of the top bar, with the full log in a drawer, and
   the countries a move touched pulse on the map. On 29 Nov the owner moved the log button to the bottom bar (note 6).
+  On 3 Dec 2026 the owner turned the drawer's order round: "Log should go from top to bottom, not bottom to top." Its
+  oldest line is at the top and its newest at the bottom, where it opens; the ticker still shows the newest line.
 
 ### 29 Nov 2026: the screen overhaul
 
@@ -176,7 +178,7 @@ in brackets.
 | Decision card   | above the strip, middle                     | the whole card                     | the card that asks, the question, and its two answers in two halves styled differently, each saying what it does (note 3)                              |
 | Scoring card    | right side, while an era scores             | 300 px wide (380)                  | each region in scoring order: both levels, points and the net; Next region, Skip to the end                                                            |
 | Panels          | middle of the screen                        | 520 px wide                        | opening picks revealed, an era's scoring total, game over                                                                                              |
-| Log drawer      | slides in from the right                    | half the width (pinned: a quarter) | the full log, newest first                                                                                                                             |
+| Log drawer      | slides in from the right                    | half the width (pinned: a quarter) | the full log, top to bottom: oldest first, newest last                                                                                                 |
 | Details drawer  | slides in from the left                     | half the width                     | this game, records, the three Contingency decks, both abilities, how to read the map                                                                   |
 | Replay controls | in place of the hand                        | the strip                          | first, back, play or pause, forward, last; "Move 3 of 6"                                                                                               |
 | Tutorial coach  | beside the piece it explains                | 300 px wide                        | a ring around the piece, the step's text, Skip and Next                                                                                                |
@@ -248,7 +250,10 @@ it.
    - The banner asks "LIO: place 1 influence (3 points left) — tap a glowing country".
    - The countries you may place in glow, and the rest dim. Each tap places one.
    - On a phone at "Whole map", tapping a small country first zooms into its region, so every target is at least
-     44 px.
+     44 px. A mouse click never zooms (3 Dec 2026, the owner: "on the desktop version players can zoom in and out with
+     the mouse wheel, so we should eliminate the click to zoom functionality because it is clunky"): it opens a
+     country's details, or picks a glowing one, and the wheel and a trackpad pinch zoom. The map tells a mouse from a
+     finger by the pointer event's type, not by the platform, so a touch laptop's finger taps zoom as a phone's do.
 6. **The turn passes.** The card goes to the Discard, the newest move shows, and the rival's turn begins.
 
 ## What stays the same
@@ -259,7 +264,9 @@ it.
   - Designed for 844x390 landscape first.
   - One prompt component per decision kind.
   - Animation from events, never from comparing states.
-  - Pan and zoom move one wrapper with CSS transforms, outside React renders.
+  - Pan and zoom move one wrapper with CSS transforms, outside React renders. The wrapper asks for `will-change` only
+    while the view moves and drops it when the view settles, so the browser draws plaques and labels again at the new
+    size and they stay sharp (#877).
   - The List view stays as an alternative to the map.
   - The hand strip is Decision 6's bottom sheet in its folded form: it never covers a country at "Whole map", and a
     lifted card drops back when you tap elsewhere.
