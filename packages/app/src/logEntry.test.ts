@@ -135,7 +135,11 @@ describe("logEntry: a log line in parts, naming its cards", () => {
   }
 
   it("a hidden draw, and a hand shown to the other side, name no card", () => {
-    expect(logEntry(EVERY.cardDrawnHidden, NAMES)).toEqual({ text: "SAE drew a card.", parts: ["SAE drew a card."] });
+    expect(logEntry(EVERY.cardDrawnHidden, NAMES)).toEqual({
+      text: "SAE drew a card.",
+      parts: ["SAE drew a card."],
+      side: "sae",
+    });
     expect(cardsOf(logEntry(EVERY.handRevealedHidden, NAMES))).toEqual([]);
   });
 

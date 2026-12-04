@@ -27,7 +27,7 @@ import { controlMap } from "./map/mapControl.ts";
 import { playedTabRoom } from "./playedCard.tsx";
 import { ScoringFocus } from "./scoringFocus.ts";
 import { NO_OVERLAY, withInfluence } from "./movePlayer/countryBeat.ts";
-import { MoveBeat, MoveTrail } from "./movePlayer/movePlaying.ts";
+import { MoveBeat, MoveTrail, OutlinedCountries } from "./movePlayer/movePlaying.ts";
 import type { MapControl } from "./map/mapControl.ts";
 import { pickState, tappable, type MapPicks } from "./map/mapPicks.ts";
 import { MapPanel } from "./map/MapPanel.tsx";
@@ -108,7 +108,12 @@ function ZoomableMapInner({
   // plays (#885), the batch is the event playing now.
   const trail = useContext(MoveTrail);
   const lit = move?.events ?? trail ?? events;
-  const touched = useMemo(() => new Set<CountryId>(touchedCountries(lit)), [lit]);
+  // A log line the player tapped (#892) outlines its own countries in their place, steadily, with no beat playing.
+  const outlined = useContext(OutlinedCountries);
+  const touched = useMemo(
+    () => new Set<CountryId>(move === null && outlined !== null ? outlined : touchedCountries(lit)),
+    [lit, move, outlined],
+  );
   const [pulse, setPulse] = useState<Pulse>({ events: lit, beat: 0 });
   const next = nextPulse(pulse, lit);
   if (next !== pulse) setPulse(next);

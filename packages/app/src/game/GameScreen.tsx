@@ -48,6 +48,7 @@ import { ScoringHold, ScoringPanels } from "./ScoringWalk.tsx";
 import { StatusStrip } from "./statusStrip.tsx";
 import { themeFor } from "./themes/eraTheme.ts";
 import { ThinBanner } from "./thinBanner.tsx";
+import { MoveNotes } from "./lastingChips.tsx";
 import { waitingText } from "./turnCues.ts";
 import type { DeadlineRings } from "../online/matchClock.ts";
 import type { CardPoints, CardRules } from "../displayText.ts";
@@ -253,6 +254,7 @@ function GameScreenView({
             waiting={turnCues ? waitingText(frame.viewer, pub) : null}
             walking={walking}
           />
+          <MoveNotes frame={frame} label={label} />
           {/* The Details panel (#780): This game (the era, the opponent, the difficulty, the deck, the cards in play and
             what the page adds), the lasting records, the Contingency decks, the abilities and the map's key. */}
           <Drawers

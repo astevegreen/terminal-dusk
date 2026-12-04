@@ -2,9 +2,11 @@
 // with the newest line at the bottom (#877), where logScroll.ts keeps the box. Each card a
 // line names is a button that opens the card, with the same face as the hand and the piles (#775): it asks the hand
 // strip, which shows every open card (openCard.ts). A hidden draw names no card, so it has no button.
-import { useRef } from "react";
-import type { CardId } from "@terminal-dusk/engine";
+import { memo, useContext, useRef } from "react";
+import type { CardId, CountryId, Side } from "@terminal-dusk/engine";
+import { SIDE_NAME } from "../displayText.ts";
 import type { LogLine, LogPart } from "../eventPresentation.ts";
+import { LogOutline } from "./movePlayer/movePlaying.ts";
 import { askOpenCard } from "./openCard.ts";
 import { useStickToBottom } from "./logScroll.ts";
 import { Region } from "./regions.tsx";
@@ -43,16 +45,66 @@ function LineParts({ parts }: Readonly<{ parts: readonly LogPart[] }>) {
   );
 }
 
+/**
+ * The button after a line that touched countries (#892): it outlines them on the map, and again clears them. Only where
+ * a move player wraps the screen (its context); the outline stays when the log closes, so a phone shows the map.
+ */
+const OutlineButton = memo(function OutlineButton({
+  line,
+  countries,
+}: Readonly<{ line: number; countries: readonly CountryId[] }>) {
+  const outline = useContext(LogOutline);
+  if (outline === null) return null;
+  const on = outline.line === line;
+  return (
+    <button
+      type="button"
+      className="log-outline"
+      aria-label="Outline this line's countries on the map"
+      aria-pressed={on}
+      onClick={() => outline.toggle(line, countries)}
+    >
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+        <circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        <circle cx="8" cy="8" r="1.8" fill="currentColor" />
+      </svg>
+    </button>
+  );
+});
+
+/** One side's run of lines, a move's, under its head (#892); a line that names no side joins the run before it. */
+function groupHeads(log: readonly LogLine[]): (Side | null)[] {
+  let side: Side | undefined;
+  return log.map((line) => {
+    const now = typeof line === "string" ? undefined : line.side;
+    if (now === undefined || now === side) return null;
+    side = now;
+    return now;
+  });
+}
+
 /** Its list can take the keyboard; the log drawer scrolls it. */
 export function Log({ log }: Readonly<{ log: readonly LogLine[] }>) {
   const list = useRef<HTMLOListElement>(null);
   useStickToBottom(list, log.length);
+  const heads = groupHeads(log);
   return (
     <Region id="log" title="Log" className="game-log" role="log">
       <ol ref={list} aria-label="Log entries" tabIndex={0}>
         {log.map((line, i) => (
           // A line is written once and lines only join the end, so its place is its key.
-          <li key={i + 1}>{typeof line === "string" ? line : <LineParts parts={line.parts} />}</li>
+          // A move's first line carries its head as an attribute that the style draws above it (gameLog.css), so the
+          // list keeps one item for each line, numbered as before.
+          <li
+            key={i + 1}
+            data-head={heads[i] == null ? undefined : SIDE_NAME[heads[i]!]}
+            data-side={heads[i] ?? undefined}
+          >
+            {typeof line === "string" ? line : <LineParts parts={line.parts} />}
+            {typeof line !== "string" && line.countries !== undefined && (
+              <OutlineButton line={i + 1} countries={line.countries} />
+            )}
+          </li>
         ))}
       </ol>
     </Region>

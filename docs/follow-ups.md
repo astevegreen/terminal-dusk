@@ -26,6 +26,10 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 
 ## App, host and server
 
+- Name the played card in the rival's move summary and as the head of each log group, once #890 adds the engine's
+  played-card event: one more case in `moveSummary` (`packages/app/src/game/movePlayer/moveSummary.ts`), and that
+  event starting a new group in `groupHeads` (`packages/app/src/game/gameLog.tsx`; until then a group is a run of
+  lines by one side, headed by its name). [4 Dec 2026, #892, Decision (architect)]
 - Tech race step powers: the engine exports a pure helper giving each track step's power (networks = 1, ai = 2,
   extraPlay = escalateAt, quantum = last), and `packages/app/src/game/techRace.ts` looks up `STEP_POWER` by that
   power, not by the step's name, as a type-checked complete table, so a renamed step still shows the power the
