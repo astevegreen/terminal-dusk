@@ -6,6 +6,7 @@ import type { GameEvent } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { lineText } from "../eventPresentation.ts";
 import { cardName } from "../testMode/fixture.ts";
+import { page } from "./test/onlineGameViewKit.tsx";
 import type { FetchLike } from "../transport/remoteHttp.ts";
 import { ANON_KEY, URL_BASE } from "../transport/test/fakeSupabase.ts";
 import { config, nextMove, POLL_MS, rig, settle } from "../transport/test/remoteGame.ts";
@@ -41,6 +42,23 @@ async function playedWith(events: GameEvent[]) {
 }
 
 describe("an online game and the hands it was shown (#886)", () => {
+  it("draws the eye on the rival's hand count from the game's seen hands, on the real screen", async () => {
+    const game = await playedWith([
+      {
+        kind: "handRevealed",
+        visibility: "lio",
+        side: "sae",
+        cards: ["s2", "s1"],
+        publicForm: { kind: "handRevealedHidden", visibility: "public", side: "sae", cards: 2 },
+      },
+    ]);
+    expect(page(game.getSnapshot())).toContain('data-testid="seen-eye"');
+    const without = await playedWith([{ kind: "handRevealedHidden", visibility: "public", side: "sae", cards: 2 }]);
+    expect(page(without.getSnapshot())).not.toContain('data-testid="seen-eye"');
+    game.close();
+    without.close();
+  });
+
   it("keeps the hand a handRevealed event showed this player, with its cards in order", async () => {
     const game = await playedWith([
       {

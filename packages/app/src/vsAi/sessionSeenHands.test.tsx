@@ -3,6 +3,7 @@
 // session's real subscription (onHumanFrame); only the frame's events are made by the test.
 import type { GameEvent, Side } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
+import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { lineText } from "../eventPresentation.ts";
 import { fixtureConfig, fixtureRuleset } from "../testMode/fixture.ts";
@@ -11,6 +12,7 @@ import type { LocalMatch } from "../transport/localMatch.ts";
 import { createVsAiSession } from "./session.ts";
 import type { VsAiSession } from "./session.ts";
 import { standInAi } from "./test/standInAi.ts";
+import { VsAiView } from "./VsAiScreen.tsx";
 
 let tick = 0;
 const clock = (): number => 1_700_000_000_000 + tick++;
@@ -56,6 +58,24 @@ function started(human: Side): { session: VsAiSession; deliver: (events: GameEve
 }
 
 describe("a vs-AI session and the hands it was shown (#886)", () => {
+  it("draws the eye on the rival's hand count from the session's seen hands, on the real screen", () => {
+    const { session, deliver } = started("lio");
+    const screen = (): string =>
+      renderToString(<VsAiView snapshot={session.getSnapshot()} session={session} onNewGame={() => {}} />);
+    expect(screen()).not.toContain('data-testid="seen-eye"');
+    deliver([
+      {
+        kind: "handRevealed",
+        visibility: "lio",
+        side: "sae",
+        cards: ["s2", "s1"],
+        publicForm: { kind: "handRevealedHidden", visibility: "public", side: "sae", cards: 2 },
+      },
+    ]);
+    expect(screen()).toContain('data-testid="seen-eye"');
+    session.stop();
+  });
+
   it("keeps the hand a handRevealed event showed the human, with its cards in order", () => {
     const { session, deliver } = started("lio");
     expect(session.getSnapshot().seenHands).toEqual([]);
