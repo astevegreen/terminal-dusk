@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 import { answerOnce, decisionOrGameOver, questionOf, walkToGameOverPanel } from "./answer.ts";
 import { serveBuiltApp } from "./builtApp.ts";
 import { expectFullGameOffer } from "./fullGameOffer.ts";
-import { fixRandom } from "./start.ts";
+import { fixRandom, instantMoves } from "./start.ts";
 
 let app: Awaited<ReturnType<typeof serveBuiltApp>>;
 test.beforeAll(async () => {
@@ -14,6 +14,7 @@ test.beforeAll(async () => {
 test.afterAll(async () => {
   await app.stop();
 });
+test.beforeEach(({ page }) => instantMoves(page));
 
 test("the free game against the AI ends with the result and the Full Game offer, offline (#668)", async ({
   page,

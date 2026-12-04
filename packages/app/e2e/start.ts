@@ -4,6 +4,15 @@ import type { Locator, Page } from "@playwright/test";
 import { questionOf } from "./answer.ts";
 
 /**
+ * Opens every page of `page` with the move speed at Instant (#885), as playwright.config.ts opens the dev server's
+ * pages, so each move shows at once. For pages on another address (the built app, builtApp.ts) or in a browser context
+ * a test makes itself (e2e-stack/), which the config's saved storage does not reach.
+ */
+export async function instantMoves(page: Page): Promise<void> {
+  await page.addInitScript(() => localStorage.setItem("move.speed", "instant"));
+}
+
+/**
  * Makes the page's random numbers a fixed sequence from `seed`, before the app loads. The app takes its game seed
  * and the AI's seed only from crypto.getRandomValues (appRoot.tsx), and the Easy AI is deterministic from its seed, so
  * the same seed plays the same game every run: a test that needs a decision the game reaches only sometimes is seeded

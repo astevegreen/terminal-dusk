@@ -9,6 +9,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { useCoachLayout } from "./coachLayout.ts";
 import { pieceName } from "./coachTarget.ts";
 import { CoachingPanel } from "./CoachingPanel.tsx";
+import { useHeldCoaching } from "./heldCoaching.ts";
 import type { TutorialCoaching } from "./tutorialMatch.ts";
 import "./tutorial.css";
 
@@ -20,6 +21,9 @@ export const COACHING_OVER = "Placeholder: coaching is over; the game goes on.";
 export type TutorialCoachProps = {
   lesson: Lesson;
   coaching: TutorialCoaching;
+  /** The step of the newest frame, which `coaching` came with: while a move plays, the coach keeps an earlier step's
+   *  coaching (heldCoaching.ts, #885). Left out, it always shows `coaching`. */
+  seq?: number | undefined;
   /** The frame's public map, for the name of a region or country the step explains. */
   map?: PublicState["map"];
   onSkip?: (() => void) | undefined;
@@ -29,7 +33,8 @@ export type TutorialCoachProps = {
  * The placeholder label while the lesson is one, then the chapter and words, or the end line. A free game ends at
  * Era 1's scoring, so its last chapter's words arrive with the game's end and show there (#701).
  */
-export function TutorialCoach({ lesson, coaching, map, onSkip }: Readonly<TutorialCoachProps>) {
+export function TutorialCoach({ lesson, coaching: newest, seq, map, onSkip }: Readonly<TutorialCoachProps>) {
+  const coaching = useHeldCoaching(newest, seq);
   // The step (and aside) the player folded the panel at. A new aside opens it again, so it is seen and announced; an
   // aside clearing leaves it folded (the runner clears one only as the step changes, which opens it anyway).
   const [foldedAt, setFoldedAt] = useState<{ step: string; aside: string | null } | null>(null);

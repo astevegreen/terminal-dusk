@@ -1,0 +1,190 @@
+// The move player (#885, piece 1 of docs/proposals/visible-events.md; docs/design/screen-layout.md, "The move player").
+// It wraps the whole game screen, outside the scoring walk: when a newer frame arrives with events to watch, the screen
+// keeps the frame it showed before, with no decision, nothing pending and no answers, while the new frame's events play
+// one beat each. The thin banner says what happens now, with Skip beside it (beatLine.tsx), the map highlights the
+// event's countries and moves to their region, and each event sounds as its beat starts. Then the frame shows and the
+// next one waiting plays. A frame that scores an era plays the events before the scoring and then goes to the scoring
+// walk; the frames after it wait until the walk closes. Skip, a tap anywhere or Escape jumps to the end. At Instant
+// (and with reduced motion) every frame shows at once, as before. Decision (architect) on #885. Wrapped in `memo`, like
+// ScoringHold: the test walkers that call function components step over its hooks and walk on into `children`.
+import type { Frame } from "@terminal-dusk/host";
+import {
+  cloneElement,
+  isValidElement,
+  memo,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import type { ReactElement, ReactNode } from "react";
+import { AudioPlayerContext, playSounds, SoundedFrom } from "../../audio/useEventSounds.tsx";
+import type { Pace } from "../../audio/useEventSounds.tsx";
+import { eraText, mapNames } from "../../displayText.ts";
+import type { Label } from "../../displayText.ts";
+import { logEntry } from "../../eventPresentation.ts";
+import { realTimers } from "../../online/timers.ts";
+import type { Timers } from "../../online/timers.ts";
+import { applyDecisionFocus } from "../decisionFocusRule.ts";
+import { advance, beatNow, held, playing, receive, skip, start, walkClosed } from "./moveQueue.ts";
+import type { MoveOptions, MoveState } from "./moveQueue.ts";
+import { beatMs } from "./moveSpeed.ts";
+import { MoveBeat, useReportShowing, WalkReport } from "./movePlaying.ts";
+import type { MoveBeatValue } from "./movePlaying.ts";
+import { useMoveSpeed } from "./SpeedControl.tsx";
+
+type Screen = ReactElement<{ frame?: Frame; children?: ReactNode }>;
+
+type MovePlayerProps = {
+  /** The newest frame the screen was given. */
+  frame: Frame;
+  /** How the beat's line names cards. */
+  label: Label;
+  /** A live game plays every newer frame; a replay (`step`) only its next step. */
+  pace: Pace;
+  /** The screen walks an era's scoring (ScoringHold sits inside): a scoring frame waits for its walk. */
+  walks: boolean;
+  /** The screen can answer its decision: when the move ends, the keyboard goes to the decision (#851). */
+  answers: boolean;
+  /** The clock; a test may give its own. */
+  timers?: Timers;
+  /** The screen, or the scoring hold with the screen inside it. */
+  children: Screen;
+};
+
+/**
+ * The screen while frames wait: `frame` (held: no decision, nobody pending) on it and on the scoring hold around it,
+ * and no answers or end panels on the screen itself.
+ */
+function withHeld(element: Screen, frame: Frame): ReactElement {
+  const inner = element.props.children;
+  if (isValidElement(inner)) return cloneElement(element, { frame }, withHeld(inner as Screen, frame));
+  const props: Record<string, unknown> = { frame, onAnswer: undefined, endPanels: undefined };
+  return cloneElement(element, props);
+}
+
+function MovePlayerInner({
+  frame,
+  label,
+  pace,
+  walks,
+  answers,
+  timers = realTimers,
+  children,
+}: Readonly<MovePlayerProps>) {
+  const speed = useMoveSpeed();
+  const options = useMemo((): MoveOptions => ({ pace, walks, instant: speed === "instant" }), [pace, walks, speed]);
+  const [state, setState] = useState<MoveState>(() => start(frame));
+  // A new frame is taken while this render draws, not in an effect after it: React then draws again before anything
+  // reaches the screen, so a frame with events to play is never shown before them (as in ScoringHold).
+  const received = receive(state, frame, options);
+  if (received !== state) setState(received);
+  const toEnd = useCallback(() => setState((s) => skip(s, options)), [options]);
+
+  // Each beat lasts as long as the speed says, the viewer's own at Fast or faster; a speed of Instant ends the move.
+  const play = state.queue[0];
+  const beat = beatNow(state);
+  useEffect(() => {
+    if (beat === undefined) return;
+    const ms = beatMs(speed, beat.own);
+    if (ms === 0) {
+      toEnd();
+      return;
+    }
+    const handle = timers.setTimer(() => setState((s) => advance(s, options)), ms);
+    return () => timers.clearTimer(handle);
+  }, [beat, speed, options, timers, toEnd]);
+
+  // Each event sounds as its beat starts, with the events before it that have no beat; the frames handed on in one go
+  // sound as they pass. The shown frame's own sounds are EventSounds' (from `shownFrom`).
+  const audio = useContext(AudioPlayerContext);
+  useEffect(() => {
+    if (beat !== undefined && play !== undefined)
+      playSounds(play.frame.events.slice(beat.cueFrom, beat.index + 1), audio);
+    // Only a new beat sounds.
+  }, [beat]);
+  useEffect(() => playSounds(state.cues, audio), [state.cues]);
+  const soundedFrom = useCallback(
+    (f: Frame): number => (f.matchId === state.shown.matchId && f.seq === state.shown.seq ? state.shownFrom : 0),
+    [state.shown, state.shownFrom],
+  );
+
+  // The scoring walk says when it is open and when it closes. A frame handed to it that it does not walk (it has seen
+  // it already) leaves nothing to wait for: the scoring hold's layout effect runs before this one.
+  const walkOpen = useRef(false);
+  const optionsNow = useRef(options);
+  optionsNow.current = options;
+  const report = useCallback((open: boolean): void => {
+    walkOpen.current = open;
+    if (!open) setState((s) => walkClosed(s, optionsNow.current));
+  }, []);
+  useLayoutEffect(() => {
+    if (state.walk && !walkOpen.current) setState((s) => walkClosed(s, options));
+  }, [state.walk, state.shown]);
+
+  // Skip, a tap anywhere or Escape jumps to the end. The tap is taken after it has done what it does on the screen
+  // it hit (a menu opens, a card opens to read), so it can never land on a choice that the end of the move brings.
+  const live = playing(state);
+  useEffect(() => {
+    if (!live) return;
+    let tapped: unknown = null;
+    const onTap = (): void => {
+      tapped ??= timers.setTimer(toEnd, 0);
+    };
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      event.preventDefault();
+      toEnd();
+    };
+    // Capture phase, so it is taken before anything on the page can stop it.
+    document.addEventListener("click", onTap, true);
+    document.addEventListener("keydown", onKey, true);
+    return () => {
+      document.removeEventListener("click", onTap, true);
+      document.removeEventListener("keydown", onKey, true);
+      if (tapped !== null) timers.clearTimer(tapped);
+    };
+  }, [live, timers, toEnd]);
+
+  // When the move ends with a decision the player can answer, the keyboard goes to its first choice, as for a new
+  // decision (FocusingGameScreen waits while a move plays). Frames that waited behind a scoring walk count too: the walk
+  // closed over the held screen, which had no decision. A walk with nothing waiting behind it gives the focus itself.
+  const holding = state.queue.length > 0;
+  const heldBack = useRef(false);
+  useEffect(() => {
+    if (holding) heldBack.current = true;
+    else if (state.walk) heldBack.current = false;
+    else if (heldBack.current) {
+      heldBack.current = false;
+      applyDecisionFocus(null, frame.decision, answers, document);
+    }
+    // The decision and answers are read only at the moment the move ends.
+  }, [holding, state.walk]);
+  useReportShowing(holding ? state.shown.seq : null);
+
+  const beatValue = useMemo(
+    (): MoveBeatValue | null =>
+      beat === undefined || play === undefined
+        ? null
+        : {
+            line: logEntry(beat.event, { card: label, era: eraText, ...mapNames(play.frame.view.public) }),
+            events: beat.events,
+            region: beat.region,
+            skip: toEnd,
+          },
+    [beat, play, label, toEnd],
+  );
+  const shownHeld = useMemo(() => held(state.shown), [state.shown]);
+  return (
+    <SoundedFrom.Provider value={soundedFrom}>
+      <WalkReport.Provider value={report}>
+        <MoveBeat.Provider value={beatValue}>{holding ? withHeld(children, shownHeld) : children}</MoveBeat.Provider>
+      </WalkReport.Provider>
+    </SoundedFrom.Provider>
+  );
+}
+
+export const MovePlayer = memo(MovePlayerInner);

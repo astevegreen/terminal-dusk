@@ -16,9 +16,13 @@ import type { GameNames } from "./displayText.ts";
 /**
  * One game-log line per event, naming cards and eras by `names` and sides as LIO and SAE. `countries`, on the
  * kinds that act on the map, names the countries the event touched, which the drawn map highlights (L2, #465).
+ * `beat` is how many beats the event gets when a move plays (#885; game/movePlayer/): 1 for each kind the player
+ * watches happen, 0 for the card draws, a marker, the opening picks (their panel shows them) and the regions scored
+ * (the scoring walk shows them). A beat lasts as long as the move speed says (moveSpeed.ts).
  */
 export type EventPresentation = {
   [K in EventKind]: {
+    beat: 0 | 1;
     log: (event: Extract<GameEvent, { kind: K }>, names: GameNames) => string;
     countries?: (event: Extract<GameEvent, { kind: K }>) => CountryId[];
   };
@@ -51,19 +55,22 @@ const ownedDeckText = (deck: DeckId): string =>
 const cardList = (cards: string[], names: GameNames): string => cards.map(names.card).join(", ") || "no cards";
 
 export const eventPresentation: EventPresentation = {
-  cardDrawn: { log: (event, names) => `${SIDE_NAME[event.side]} drew ${names.card(event.card)}.` },
-  cardDrawnHidden: { log: (event) => `${SIDE_NAME[event.side]} drew a card.` },
+  cardDrawn: { beat: 0, log: (event, names) => `${SIDE_NAME[event.side]} drew ${names.card(event.card)}.` },
+  cardDrawnHidden: { beat: 0, log: (event) => `${SIDE_NAME[event.side]} drew a card.` },
   marker: {
+    beat: 0,
     log: (event) =>
       event.value === undefined ? `Marker ${event.label}.` : `Marker ${event.label}: ${shown(event.value)}.`,
   },
-  pointsSpent: { log: (event) => `${SIDE_NAME[event.side]} spent ${event.amount} points.` },
+  pointsSpent: { beat: 1, log: (event) => `${SIDE_NAME[event.side]} spent ${event.amount} points.` },
   influencePlaced: {
+    beat: 1,
     countries: itsCountry,
     log: (event, names) =>
       `${SIDE_NAME[event.side]} placed 1 influence in ${names.country(event.country)} for ${event.cost} point${event.cost === 1 ? "" : "s"}.`,
   },
   realigned: {
+    beat: 1,
     countries: itsCountry,
     log: (event, names) => {
       const total = (side: "lio" | "sae") =>
@@ -78,6 +85,7 @@ export const eventPresentation: EventPresentation = {
     },
   },
   intervened: {
+    beat: 1,
     countries: itsCountry,
     log: (event, names) =>
       `${SIDE_NAME[event.side]} intervened in ${names.country(event.country)}: draw ${event.draw} + ${event.points} point${event.points === 1 ? "" : "s"} - 2 x stability ` +
@@ -85,59 +93,93 @@ export const eventPresentation: EventPresentation = {
       (event.result > 0 ? `; removed ${event.removed} rival influence, added ${event.added} own.` : "; no change."),
   },
   drawPileReshuffled: {
+    beat: 1,
     log: (event) => `The draw pile ran out: ${event.cards} discarded cards were shuffled into a new one.`,
   },
   eraStarted: {
+    beat: 1,
     log: (event, names) => `${names.era(event.era)} started: ${event.cardsAdded} cards shuffled into the draw pile.`,
   },
   openingRevealed: {
+    beat: 0,
     log: (event, names) =>
       "Opening cards: " +
       event.picks.map((p) => SIDE_NAME[p.by] + " picked " + names.card(p.card)).join(", then ") +
       ".",
   },
-  contingencyDrawn: { log: (event) => `A contingency was drawn from ${deckText(event.deck)}: ${event.value}.` },
+  contingencyDrawn: {
+    beat: 1,
+    log: (event) => `A contingency was drawn from ${deckText(event.deck)}: ${event.value}.`,
+  },
   abilityRedraw: {
+    beat: 1,
     log: (event) =>
       `${SIDE_NAME[event.side]}'s Resilient institutions set the ${event.setAside} aside and drew again from ${deckText(event.deck)}.`,
   },
   abilityReady: {
+    beat: 1,
     log: (event) =>
       `${SIDE_NAME[event.side]}'s Unified command is ready: its next card played for points this turn counts more.`,
   },
   abilityBonus: {
+    beat: 1,
     log: (event) =>
       `${SIDE_NAME[event.side]}'s Unified command adds ${event.amount} point${event.amount === 1 ? "" : "s"}.`,
   },
-  contingencyDeckReshuffled: { log: (event) => `${ownedDeckText(event.deck)} was shuffled back together.` },
+  contingencyDeckReshuffled: { beat: 1, log: (event) => `${ownedDeckText(event.deck)} was shuffled back together.` },
   modifierStarted: {
+    beat: 1,
     log: (event, names) => `${names.card(event.source)}: ${modifierText(event.mod)}, until the end of the turn.`,
   },
-  modifierEnded: { log: (event, names) => `${names.card(event.source)}'s change ended: ${modifierText(event.mod)}.` },
-  triggerSet: { log: (event, names) => `${names.card(event.source)} set a reaction ${HOOK_TEXT[event.hook]}.` },
-  triggerFired: { log: (event, names) => `${names.card(event.source)}'s reaction ran (${HOOK_TEXT[event.hook]}).` },
-  triggerEnded: { log: (event, names) => `${names.card(event.source)}'s reaction ended (${HOOK_TEXT[event.hook]}).` },
+  modifierEnded: {
+    beat: 1,
+    log: (event, names) => `${names.card(event.source)}'s change ended: ${modifierText(event.mod)}.`,
+  },
+  triggerSet: {
+    beat: 1,
+    log: (event, names) => `${names.card(event.source)} set a reaction ${HOOK_TEXT[event.hook]}.`,
+  },
+  triggerFired: {
+    beat: 1,
+    log: (event, names) => `${names.card(event.source)}'s reaction ran (${HOOK_TEXT[event.hook]}).`,
+  },
+  triggerEnded: {
+    beat: 1,
+    log: (event, names) => `${names.card(event.source)}'s reaction ended (${HOOK_TEXT[event.hook]}).`,
+  },
   handRevealed: {
+    beat: 1,
     log: (event, names) => `${SIDE_NAME[event.side]}'s hand was shown to you: ${cardList(event.cards, names)}.`,
   },
   handRevealedHidden: {
+    beat: 1,
     log: (event) => `${SIDE_NAME[event.side]}'s hand of ${event.cards} cards was shown to the other side.`,
   },
-  cardsDiscarded: { log: (event, names) => `${SIDE_NAME[event.side]} discarded ${cardList(event.cards, names)}.` },
-  playPassed: { log: (event) => `${SIDE_NAME[event.side]} has no card left and passes.` },
+  cardsDiscarded: {
+    beat: 1,
+    log: (event, names) => `${SIDE_NAME[event.side]} discarded ${cardList(event.cards, names)}.`,
+  },
+  playPassed: { beat: 1, log: (event) => `${SIDE_NAME[event.side]} has no card left and passes.` },
   escalationChanged: {
+    beat: 1,
     log: (event) => `Escalation ${event.to > event.from ? "rises" : "falls"} to ${event.to}.`,
   },
   escalationCrisis: {
+    beat: 1,
     // Escalation drops to 3, or the game ends with it still at 6, depending on the score track: the lines after this one say which.
     log: (event) => `Crisis: ${SIDE_NAME[event.side]} draws ${event.value}. The lines that follow show the result.`,
   },
   regionScored: {
+    beat: 0,
     log: (event, names) => `Era scoring, ${names.region(event.region)}: LIO ${event.lio}, SAE ${event.sae}.`,
   },
-  scoreChanged: { log: (event) => `The score track moves from ${scoreText(event.from)} to ${scoreText(event.to)}.` },
+  scoreChanged: {
+    beat: 1,
+    log: (event) => `The score track moves from ${scoreText(event.from)} to ${scoreText(event.to)}.`,
+  },
   // The minimal line hard rule 9 needs; the tech race's full log and screen are R26.
   techRaceAttempted: {
+    beat: 1,
     log: (event) => {
       const bonus = event.bonus > 0 ? " +" + event.bonus : "";
       const result = event.to === event.from ? "no move." : `the marker moves from ${event.from} to ${event.to}.`;
