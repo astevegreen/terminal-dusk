@@ -24,6 +24,9 @@ export type Beat = {
   own: boolean;
   /** The region of the country it acts on, which the map moves to; null when it acts on none. */
   region: RegionId | null;
+  /** A hand shown to the viewer (#886): its panel stays until the viewer closes it, at every speed, and the move
+   *  waits. Never in a replay, which steps through the moves itself. */
+  holds: boolean;
 };
 
 /** A frame waiting to be shown, with its beats, and whether it scores an era (it goes to the scoring walk). */
@@ -118,11 +121,14 @@ export function beatsOf(frame: Frame, ownFast: boolean): Beat[] {
   let cueFrom = 0;
   for (const [index, event] of frame.events.entries()) {
     if (event.kind === "regionScored") break;
-    if ("side" in event) own = ownFast && event.side === frame.viewer;
+    // A shown hand's `side` is whose hand it was, not who acted: it leaves the viewer's own run of events alone.
+    if ("side" in event && event.kind !== "handRevealed" && event.kind !== "handRevealedHidden")
+      own = ownFast && event.side === frame.viewer;
     if (eventPresentation[event.kind].beat === 0) continue;
     const country = touchedCountries([event])[0];
     const region = countries.find((c) => c.id === country)?.region ?? null;
-    beats.push({ event, events: [event], index, cueFrom, own, region });
+    const holds = ownFast && event.kind === "handRevealed" && event.visibility === frame.viewer;
+    beats.push({ event, events: [event], index, cueFrom, own, region, holds });
     cueFrom = index + 1;
   }
   return beats;
@@ -156,20 +162,25 @@ export function advance(state: MoveState, options: MoveOptions): MoveState {
 
 /**
  * Skip (or a tap, or Escape): every waiting frame shows at once and the beats left stay silent. It stops at a frame
- * that scores an era, so its walk still shows, with the walk's own sounds.
+ * that scores an era, so its walk still shows, with the walk's own sounds, and at a hand shown to the viewer that is
+ * still to come (#886), whose panel must be seen; a hold being skipped itself is passed.
  */
 export function skip(state: MoveState, options: MoveOptions): MoveState {
   if (!playing(state)) return state;
   let { queue, shown, shownFrom, spend, trail } = state;
+  let from = state.at + 1;
   let walk = false;
   while (queue.length > 0 && !walk) {
     const play = queue[0]!;
+    const hold = play.beats.findIndex((beat, i) => i >= from && beat.holds);
+    if (hold >= 0) return { ...state, shown, shownFrom, queue, spend, trail, at: hold, walk: false, cues: NO_CUES };
     trail = trailAfter(shown, trail, play.frame);
     shown = play.frame;
     spend = foldSpend(spend, play.frame.events);
     walk = options.walks && play.scores;
     shownFrom = walk ? scoresAt(play.frame) : Infinity;
     queue = queue.slice(1);
+    from = 0;
   }
   return { ...state, shown, shownFrom, queue, spend, trail, at: 0, walk, cues: NO_CUES };
 }
@@ -187,7 +198,13 @@ const waitingBeats = (state: MoveState): number =>
 /** With more than MAX_WAITING_BEATS waiting, the oldest frames show at once, silent, until few enough are left. */
 function trimmed(state: MoveState, options: MoveOptions): MoveState {
   let next = state;
-  while (!next.walk && next.queue.length > 1 && !next.queue[0]!.scores && waitingBeats(next) > MAX_WAITING_BEATS) {
+  while (
+    !next.walk &&
+    next.queue.length > 1 &&
+    !next.queue[0]!.scores &&
+    !next.queue[0]!.beats.some((beat) => beat.holds) &&
+    waitingBeats(next) > MAX_WAITING_BEATS
+  ) {
     const [dropped, ...rest] = next.queue;
     next = {
       ...next,
@@ -224,7 +241,9 @@ export function receive(state: MoveState, frame: Frame, options: MoveOptions): M
   if (!forward) return start(frame);
   // A replay plays one step at a time: the next one ends the one playing.
   const before = options.pace === "step" ? skip(state, options) : state;
-  const beats = options.instant ? [] : beatsOf(frame, options.pace === "live");
+  // At Instant nothing plays, but a hand shown to the viewer still opens its panel (#886).
+  const all = beatsOf(frame, options.pace === "live");
+  const beats = options.instant ? all.filter((beat) => beat.holds) : all;
   const play: Play = { frame, beats, scores: scoresAt(frame) >= 0 };
   const next = { ...before, queue: [...before.queue, play] };
   if (before.queue.length === 0 && !before.walk && beats.length === 0) return handOn(next, options);

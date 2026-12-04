@@ -7,6 +7,8 @@ import type { Frame, MatchClock } from "@terminal-dusk/host";
 import { eraText, mapNames } from "../displayText.ts";
 import type { GameNames, MapNames } from "../displayText.ts";
 import { logEntry } from "../eventPresentation.ts";
+import { withSeenHands } from "../game/seenHands.ts";
+import type { SeenHand } from "../game/seenHands.ts";
 import type { LogLine } from "../eventPresentation.ts";
 import { logLines } from "./gameText.ts";
 import type { TransportError } from "../transport/matchTransport.ts";
@@ -35,6 +37,8 @@ export type OnlineGameSnapshot = {
   seen?: readonly SeenFrame[];
   /** The era of the latest eraStarted event, or null if none yet. */
   era: EraId | null;
+  /** The hands this player was shown, oldest first (#886): from the events it received only. */
+  seenHands?: readonly SeenHand[];
   turn: OnlineTurn;
   deadline: OnlineDeadline | null;
   /** The deadline ring of each side to move, from the same clock read (#771); left out before the first read. */
@@ -137,17 +141,27 @@ export function createOnlineGame(options: OnlineGameOptions): OnlineGame {
   const onFrame = (frame: Frame): void => {
     if (closed) return;
     let { log, era } = snapshot;
+    let seenHands = snapshot.seenHands ?? [];
     let seen = snapshot.seen;
     const isNew = frame.seq > lastSeq;
     if (isNew) {
-      const context = { ...names, ...mapNames(frame.view.public) };
+      seenHands = withSeenHands(seenHands, frame, snapshot.frame, era);
+      const context = { ...names, viewer: frame.viewer, ...mapNames(frame.view.public) };
       const lines = logLines(frame.events, frame.standInRuns, (event) => logEntry(event, context));
       log = [...log, ...lines];
       lastSeq = frame.seq;
       for (const event of frame.events) if (event.kind === "eraStarted") era = event.era;
       if (seen) seen = [...seen, { frame, logCount: log.length, era }];
     }
-    publish({ frame, log, era, ...(seen ? { seen } : {}), turn: turnOf(frame), refusal: null });
+    publish({
+      frame,
+      log,
+      era,
+      ...(seenHands.length > 0 ? { seenHands } : {}),
+      ...(seen ? { seen } : {}),
+      turn: turnOf(frame),
+      refusal: null,
+    });
     if (isNew) void refreshDeadline();
   };
 

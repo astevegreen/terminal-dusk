@@ -153,7 +153,11 @@ export const eventPresentation: EventPresentation = {
   },
   handRevealedHidden: {
     beat: 1,
-    log: (event) => `${SIDE_NAME[event.side]}'s hand of ${event.cards} cards was shown to the other side.`,
+    // To the side whose hand it was, the line speaks to them (the banner shows it, #886); to everyone else it is as before.
+    log: (event, names) =>
+      names.viewer === event.side
+        ? `${SIDE_NAME[SIDES.find((side) => side !== event.side) ?? event.side]} has seen your hand.`
+        : `${SIDE_NAME[event.side]}'s hand of ${event.cards} cards was shown to the other side.`,
   },
   cardsDiscarded: {
     beat: 1,
