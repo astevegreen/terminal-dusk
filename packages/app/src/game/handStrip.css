@@ -4,23 +4,23 @@
 .game {
   /* The strip's height: 52 px on a phone held sideways (docs/design/screen-layout.md; Decision 6 allows 56), more
      on a larger screen. */
-  --game-strip-h: 52px;
+  --game-strip-h: calc(52 * var(--ui-px));
   --strip-bg: var(--game-bar-bg);
   --strip-chip-bg: rgb(255 255 255 / 0.9);
-  --strip-chip-edge: 5px;
+  --strip-chip-edge: calc(5 * var(--ui-px));
   /* A chip's width at most, and the lines its card's name takes before it is cut short with "…". */
-  --strip-chip-max: 150px;
+  --strip-chip-max: calc(150 * var(--ui-px));
   --strip-chip-lines: 2;
   /* A side's stripe, emblem and ring sit on dark panels: they take the sides' text colours, not the map's fills. */
   --strip-lio: var(--side-lio-text);
   --strip-sae: var(--side-sae-text);
   --strip-neutral: var(--side-none-text);
   --lifted-bg: var(--game-panel-bg);
-  --lifted-shadow: 0 2px 10px rgb(0 0 0 / 0.35);
+  --lifted-shadow: 0 calc(2 * var(--ui-px)) calc(10 * var(--ui-px)) rgb(0 0 0 / 0.35);
 }
 @media (min-width: 1000px) {
   .game {
-    --game-strip-h: 68px;
+    --game-strip-h: calc(68 * var(--ui-px));
     --strip-chip-lines: 3;
   }
 }
@@ -28,13 +28,13 @@
    (piles.css). The text grows with the game's (gameScreen.css). */
 @media (min-width: 1200px) {
   .game {
-    --game-strip-h: 104px;
+    --game-strip-h: calc(104 * var(--ui-px));
     --strip-chip-max: 11em;
     --strip-chip-lines: 4;
   }
   .game .game-strip .strip-chip {
     justify-content: flex-start;
-    padding: 4px 3px 4px 5px;
+    padding: calc(4 * var(--ui-px)) calc(3 * var(--ui-px)) calc(4 * var(--ui-px)) calc(5 * var(--ui-px));
   }
 }
 /* The bottom edge holds the strip, the whole width of the screen since the sheet left it (L10, #490); the lifted
@@ -52,9 +52,9 @@
   display: flex;
   flex: 1 1 auto;
   align-items: center;
-  gap: 6px;
+  gap: calc(6 * var(--ui-px));
   min-width: 0;
-  padding: 0 4px;
+  padding: 0 calc(4 * var(--ui-px));
   background: var(--strip-bg);
 }
 /* The Log button (#770) and the Mute button (#646), at the strip's right end: tap targets the strip's height, Mute
@@ -64,10 +64,10 @@
   box-sizing: border-box;
   flex: none;
   align-self: stretch;
-  min-width: 44px;
-  min-height: 44px;
+  min-width: calc(44 * var(--ui-px));
+  min-height: calc(44 * var(--ui-px));
   margin: 0;
-  padding: 0 8px;
+  padding: 0 calc(8 * var(--ui-px));
   border: 0;
   border-left: 1px solid var(--game-edge);
   border-radius: 0;
@@ -77,19 +77,19 @@
   cursor: pointer;
 }
 .game .game-strip > .game-mute-button {
-  margin-right: -4px;
+  margin-right: calc(-4 * var(--ui-px));
 }
 .game .game-strip > .game-log-button[aria-expanded="true"],
 .game .game-strip > .game-mute-button[aria-pressed="true"] {
   font-weight: bold;
-  box-shadow: inset 0 -3px 0 var(--game-fg);
+  box-shadow: inset 0 calc(-3 * var(--ui-px)) 0 var(--game-fg);
 }
 /* What the arrow keys move along: the cards, then the Discard and Removed buttons (piles.css). */
 .game .strip-items {
   display: flex;
   flex: 1 1 auto;
   align-self: stretch;
-  gap: 6px;
+  gap: calc(6 * var(--ui-px));
   min-width: 0;
 }
 /* The cards share the strip's width, so the whole hand shows. Only a screen too narrow to give each card its 44 px
@@ -98,7 +98,7 @@
   display: flex;
   flex: 1 1 0;
   align-items: center;
-  gap: 4px;
+  gap: calc(4 * var(--ui-px));
   min-width: 0;
   height: 100%;
   overflow: auto hidden;
@@ -110,15 +110,15 @@
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  min-width: 44px;
+  min-width: calc(44 * var(--ui-px));
   max-width: var(--strip-chip-max);
-  height: calc(var(--game-strip-h) - 8px);
-  min-height: 44px;
+  height: calc(var(--game-strip-h) - calc(8 * var(--ui-px)));
+  min-height: calc(44 * var(--ui-px));
   overflow: hidden;
-  padding: 0 1px 0 3px;
+  padding: 0 1px 0 calc(3 * var(--ui-px));
   border: 1px solid var(--game-edge);
   border-left: var(--strip-chip-edge) solid var(--strip-neutral);
-  border-radius: 4px;
+  border-radius: calc(4 * var(--ui-px));
   background: var(--strip-chip-bg);
   color: var(--game-fg);
   font: inherit;
@@ -134,8 +134,8 @@
   border-left-color: var(--strip-sae);
 }
 .game .strip-chip[aria-expanded="true"] {
-  outline: 3px solid var(--game-fg);
-  outline-offset: -3px;
+  outline: calc(3 * var(--ui-px)) solid var(--game-fg);
+  outline-offset: calc(-3 * var(--ui-px));
 }
 .game .strip-chip-points {
   flex: none;
@@ -180,22 +180,23 @@
    text needs, up to the room under the status strip; its face is sized never to need a scroll (#775). */
 .game .game-lifted {
   position: absolute;
-  right: 8px;
+  right: calc(8 * var(--ui-px));
   bottom: 100%;
-  left: 8px;
+  left: calc(8 * var(--ui-px));
   z-index: 1;
   box-sizing: border-box;
   width: fit-content;
-  max-width: calc(100% - 16px);
+  max-width: calc(100% - calc(16 * var(--ui-px)));
   max-height: calc(
-    100cqh - var(--game-strip-h) - var(--played-tab-room, 0px) - var(--game-top-h) - var(--game-prompt-h) - 8px
+    100cqh - var(--game-strip-h) - var(--played-tab-room, 0px) - var(--game-top-h) - var(--game-prompt-h) -
+      calc(8 * var(--ui-px))
   );
-  margin: 0 auto 4px;
-  padding: 6px 8px;
+  margin: 0 auto calc(4 * var(--ui-px));
+  padding: calc(6 * var(--ui-px)) calc(8 * var(--ui-px));
   overflow: auto;
   border: 1px solid var(--game-edge);
   border-left: var(--strip-chip-edge) solid var(--strip-neutral);
-  border-radius: 6px;
+  border-radius: calc(6 * var(--ui-px));
   background: var(--lifted-bg);
   box-shadow: var(--lifted-shadow);
 }
@@ -205,7 +206,7 @@
 .game .lifted-head {
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  gap: calc(6 * var(--ui-px));
 }
 .game .lifted-side {
   margin-left: auto;
@@ -214,10 +215,10 @@
 .game .game-lifted .lifted-choices > div {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: calc(4 * var(--ui-px));
 }
 /* No map: the bottom edge spans the empty rows above the strip, so the lifted card rises from the strip itself. */
 .game.game-no-map .game-lifted {
   bottom: var(--game-strip-h);
-  max-height: calc(100% - var(--game-strip-h) - 4px);
+  max-height: calc(100% - var(--game-strip-h) - calc(4 * var(--ui-px)));
 }

@@ -2,8 +2,8 @@
    move's emblem is lit; the other's is dimmed. Sizes and colours are settings on .game, so an era's theme restyles
    them. With reduced motion the ring is redrawn in steps, with no transition. */
 .game {
-  --emblem-size: 28px;
-  --emblem-ring-size: 38px;
+  --emblem-size: calc(28 * var(--ui-px));
+  --emblem-ring-size: calc(38 * var(--ui-px));
   --emblem-mark: #ffffff;
   /* The unlit emblem: its own disc and sign, not the lit ones faded. */
   --emblem-dim-disc: #8a8a8a;
@@ -14,15 +14,15 @@
 /* A phone held upright (under the turn-your-phone hint) has no room to spare in the strip (statusStrip.css). */
 @media (orientation: portrait) and (max-width: 600px) {
   .game {
-    --emblem-size: 14px;
-    --emblem-ring-size: 18px;
+    --emblem-size: calc(14 * var(--ui-px));
+    --emblem-ring-size: calc(18 * var(--ui-px));
     --emblem-ring-width: 4;
   }
 }
 @media (min-width: 1200px) {
   .game {
-    --emblem-size: 34px;
-    --emblem-ring-size: 46px;
+    --emblem-size: calc(34 * var(--ui-px));
+    --emblem-ring-size: calc(46 * var(--ui-px));
   }
 }
 .game .side-mark {
@@ -55,10 +55,10 @@
   fill: var(--emblem-dim-mark);
 }
 .game .side-emblem[data-lit="true"] {
-  filter: drop-shadow(0 0 3px var(--strip-lio));
+  filter: drop-shadow(0 0 calc(3 * var(--ui-px)) var(--strip-lio));
 }
 .game .side-emblem[data-lit="true"][data-side="sae"] {
-  filter: drop-shadow(0 0 3px var(--strip-sae));
+  filter: drop-shadow(0 0 calc(3 * var(--ui-px)) var(--strip-sae));
 }
 .game .side-ring {
   position: absolute;

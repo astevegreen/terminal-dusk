@@ -4,7 +4,7 @@
    so "Whole map" and a zoomed-in country are never under it; with nothing to answer it takes no room. Buttons that
    do not fit scroll sideways. Placeholder look; the sizes and colours are variables for the era themes (#481). */
 .game {
-  --game-banner-h: 50px;
+  --game-banner-h: calc(50 * var(--ui-px));
   --game-banner-bg: var(--game-bar-bg);
 }
 .game > .game-banner {
@@ -13,10 +13,10 @@
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: calc(8 * var(--ui-px));
   min-width: 0;
   height: var(--game-banner-h);
-  padding: 0 4px;
+  padding: 0 calc(4 * var(--ui-px));
   overflow: auto hidden;
   background: var(--game-banner-bg);
   white-space: nowrap;
@@ -29,7 +29,7 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 4px 8px;
+  gap: calc(4 * var(--ui-px)) calc(8 * var(--ui-px));
 }
 /* A game with no map: the bottom edge spans the banner's row too, so the lifted card can take it. The bottom row
    keeps the strip's height, the banner sits at the foot of its own row just above it, and the bottom edge's empty

@@ -4,29 +4,29 @@
 .dm {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: calc(4 * var(--ui-px));
   height: 100%;
-  min-height: 290px;
+  min-height: calc(290 * var(--ui-px));
 }
 .dm-tools {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: calc(4 * var(--ui-px));
 }
 .dm-tools button {
-  min-width: 44px;
-  min-height: 44px;
+  min-width: calc(44 * var(--ui-px));
+  min-height: calc(44 * var(--ui-px));
 }
 .dm-tools button[aria-pressed="true"] {
   font-weight: bold;
-  outline: 2px solid var(--map-focus);
-  box-shadow: 0 0 0 calc(2px + var(--map-halo-width)) var(--map-halo);
+  outline: calc(2 * var(--ui-px)) solid var(--map-focus);
+  box-shadow: 0 0 0 calc(calc(2 * var(--ui-px)) + var(--map-halo-width)) var(--map-halo);
 }
 /* The picture's credit, at the end of the toolbar: on a backing that reaches 2 px past its letters. */
 .dm-credit {
   align-self: center;
   margin-left: auto;
-  border-radius: 2px;
+  border-radius: calc(2 * var(--ui-px));
   background: color-mix(in srgb, var(--map-credit-backing) calc(var(--map-backing-opacity) * 100%), transparent);
   box-shadow: 0 0 0 var(--map-halo-width)
     color-mix(in srgb, var(--map-credit-backing) calc(var(--map-backing-opacity) * 100%), transparent);
@@ -37,7 +37,7 @@
 .dm-view {
   position: relative;
   flex: 1 1 auto;
-  min-height: 240px;
+  min-height: calc(240 * var(--ui-px));
   overflow: hidden;
   touch-action: none;
   user-select: none;

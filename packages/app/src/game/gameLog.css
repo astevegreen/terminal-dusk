@@ -6,12 +6,12 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  min-width: 44px;
-  min-height: 44px;
-  margin: 2px 0;
-  padding: 0 6px;
+  min-width: calc(44 * var(--ui-px));
+  min-height: calc(44 * var(--ui-px));
+  margin: calc(2 * var(--ui-px)) 0;
+  padding: 0 calc(6 * var(--ui-px));
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-underline-offset: calc(2 * var(--ui-px));
   vertical-align: middle;
   cursor: pointer;
 }

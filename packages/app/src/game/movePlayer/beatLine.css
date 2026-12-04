@@ -3,7 +3,7 @@
    over the middle of the status strip, where nothing is tappable; the banner is narrow enough then to keep clear of the
    menu. The line's look is the ticker's settings. */
 .game > .game-prompt:has(> .game-beat) {
-  width: calc(100% - 280px);
+  width: calc(100% - 280 * var(--ui-px));
   background: none;
   pointer-events: none;
 }
@@ -12,10 +12,10 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 4px;
+  gap: calc(4 * var(--ui-px));
   max-width: 100%;
-  min-height: 44px;
-  margin: calc(var(--game-prompt-h) - 44px) 0 0;
+  min-height: calc(44 * var(--ui-px));
+  margin: calc(var(--game-prompt-h) - 44 * var(--ui-px)) 0 0;
   pointer-events: none;
 }
 .game .game-beat-line {
@@ -24,7 +24,7 @@
   align-items: center;
   min-width: 0;
   min-height: var(--game-prompt-h);
-  padding: 0 8px;
+  padding: 0 calc(8 * var(--ui-px));
   background: var(--game-bar-bg);
   color: var(--game-ticker-fg);
   font-weight: normal;
@@ -41,8 +41,8 @@
   display: flex;
   flex: none;
   align-items: flex-end;
-  min-width: 44px;
-  min-height: 44px;
+  min-width: calc(44 * var(--ui-px));
+  min-height: calc(44 * var(--ui-px));
   padding: 0;
   border: 0;
   background: none;
@@ -58,7 +58,7 @@
   justify-content: center;
   width: 100%;
   min-height: var(--game-prompt-h);
-  padding: 0 10px;
+  padding: 0 calc(10 * var(--ui-px));
   border: 1px solid var(--game-edge);
   background: var(--game-button-bg);
 }

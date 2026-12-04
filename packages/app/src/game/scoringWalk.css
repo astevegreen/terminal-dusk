@@ -4,12 +4,12 @@
    logDrawer.css). The panel is 520 px wide in the middle. Colours come from the game's settings, so an era's theme
    restyles both (#481). */
 .game {
-  --game-scoring-w: 300px;
-  --game-scoring-panel-w: 520px;
+  --game-scoring-w: calc(300 * var(--ui-px));
+  --game-scoring-panel-w: calc(520 * var(--ui-px));
 }
 @media (min-width: 1200px) {
   .game {
-    --game-scoring-w: 380px;
+    --game-scoring-w: calc(380 * var(--ui-px));
   }
 }
 .game > .game-scoring,
@@ -20,9 +20,9 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: calc(2 * var(--ui-px));
   max-height: 100%;
-  padding: 6px 8px;
+  padding: calc(6 * var(--ui-px)) calc(8 * var(--ui-px));
   border: 1px solid var(--game-edge);
   background: var(--game-panel-bg);
   color: var(--game-fg);
@@ -64,8 +64,8 @@
   font-size: var(--type-md);
 }
 .game .scoring-closed {
-  margin-left: 6px;
-  padding: 0 4px;
+  margin-left: calc(6 * var(--ui-px));
+  padding: 0 calc(4 * var(--ui-px));
   border: 1px solid currentcolor;
   font-size: var(--type-2xs);
   font-weight: normal;
@@ -81,7 +81,7 @@
 .game .scoring-sides {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: calc(2 * var(--ui-px));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -89,10 +89,10 @@
 .game .scoring-sides li {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 2px 6px;
+  gap: calc(2 * var(--ui-px)) calc(6 * var(--ui-px));
   align-items: baseline;
-  padding-left: 6px;
-  border-left: 5px solid var(--strip-neutral);
+  padding-left: calc(6 * var(--ui-px));
+  border-left: calc(5 * var(--ui-px)) solid var(--strip-neutral);
 }
 .game .scoring-sides li[data-side="lio"] {
   border-left-color: var(--strip-lio);
@@ -106,14 +106,14 @@
 }
 .game .scoring-buttons {
   display: flex;
-  gap: 6px;
-  margin-top: 4px;
+  gap: calc(6 * var(--ui-px));
+  margin-top: calc(4 * var(--ui-px));
 }
 .game .game-scoring button,
 .game .game-scoring-total button {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 10px;
+  min-width: calc(44 * var(--ui-px));
+  min-height: calc(44 * var(--ui-px));
+  padding: 0 calc(10 * var(--ui-px));
   font: inherit;
 }
 .game .scoring-buttons button {
@@ -125,7 +125,7 @@
 }
 .game .game-scoring-total th,
 .game .game-scoring-total td {
-  padding: 1px 6px;
+  padding: 1px calc(6 * var(--ui-px));
   text-align: right;
   font-weight: normal;
 }

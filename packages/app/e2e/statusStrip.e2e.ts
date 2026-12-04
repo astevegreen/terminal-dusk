@@ -9,7 +9,7 @@ import type { Locator, Page } from "@playwright/test";
 import { answerOnce, countryButtons, yourDecision } from "./answer.ts";
 import { box, coveredOnMap, expectNoPageScroll, expectTapTargets, shoot } from "./measure.ts";
 import { logButton, menuBody, menuButton } from "./menu.ts";
-import { isLarge, sizesFor } from "./sizes.ts";
+import { isLarge, sizesFor, uiScale } from "./sizes.ts";
 import { startSixRegionGame } from "./start.ts";
 import { change, FIRST, openStripPage, SECOND, sent } from "./stripPage.ts";
 
@@ -44,7 +44,7 @@ test("the strip is slim, reads menu, LIO, turn and era, score, Escalation, SAE, 
     await page.setViewportSize(size);
     await startSixRegionGame(page);
     const strip = page.locator(".game-top");
-    expect((await box(strip)).height).toBeLessThanOrEqual(isLarge(size) ? 52 : 44);
+    expect((await box(strip)).height).toBeLessThanOrEqual(isLarge(size) ? 52 * uiScale(size) + 0.5 : 44);
     let right = 0;
     for (const selector of STRIP_ORDER) {
       const part = strip.locator(selector);

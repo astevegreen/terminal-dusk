@@ -25,7 +25,7 @@
    with no change to the label's size: a blurred shadow alone would not keep them readable (#783, part 3). */
 .dm-label-name,
 .dm-label-closed {
-  border-radius: 3px;
+  border-radius: calc(3 * var(--ui-px));
   background: color-mix(in srgb, var(--map-label-backing) calc(var(--map-backing-opacity) * 100%), transparent);
   box-shadow: 0 0 0 var(--map-halo-width)
     color-mix(in srgb, var(--map-label-backing) calc(var(--map-backing-opacity) * 100%), transparent);
@@ -37,7 +37,7 @@
 .dm-chip-side {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: calc(2 * var(--ui-px));
   padding: 0 var(--map-chip-pad);
   border: var(--map-chip-edge-width) solid var(--map-chip-edge);
   border-radius: var(--map-chip-radius);
@@ -75,7 +75,7 @@
 /* A third, tighter line, so a closed region's label stays about as small as an open one's. */
 .dm-label-closed {
   font-size: var(--map-label-closed-size);
-  line-height: calc(var(--map-chip-line) - 3px);
+  line-height: calc(var(--map-chip-line) - calc(3 * var(--ui-px)));
   text-transform: uppercase;
 }
 /* Zoomed in past the whole map the labels give way to the header (screen-layout.md). Only "hidden" is ever set
@@ -85,7 +85,7 @@
 }
 /* The keyboard's focus rings the label as well as the region's edge. */
 .dm-region:focus-visible .dm-label {
-  outline: 2px solid var(--map-focus);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 calc(4px + var(--map-halo-width)) var(--map-halo);
+  outline: calc(2 * var(--ui-px)) solid var(--map-focus);
+  outline-offset: calc(2 * var(--ui-px));
+  box-shadow: 0 0 0 calc(calc(4 * var(--ui-px)) + var(--map-halo-width)) var(--map-halo);
 }
