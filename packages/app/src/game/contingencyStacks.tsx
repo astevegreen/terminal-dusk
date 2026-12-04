@@ -63,8 +63,7 @@ function ContingencyStacksInner({ pub }: Readonly<{ pub: PublicState }>) {
     wrap,
   );
   return (
-    <fieldset ref={wrap} className="strip-decks">
-      <legend className="sr-only">Contingency decks</legend>
+    <fieldset ref={wrap} className="strip-decks" aria-label="Contingency decks">
       {DECKS.map((id) => {
         const deck = decks[id];
         return (
