@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
 // The sharper picture's tiles (#878), mounted in a stand-in page (happy-dom) with stand-ins for the browser's
 // observers: no tile asks for its file on the whole map, or off the screen, or without a network; once the map is
-// shown larger than the first picture's pixels, the tiles on the screen do, and keep it when the map zooms out.
-import { act } from "react";
+// shown larger than the first picture's pixels, the tiles on the screen do, and keep it when the map zooms out; never
+// while the map moves, and never by a React render.
+import { act, Profiler } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { settle, testScreen } from "../../test/screen.ts";
 import { SharpTiles, SharpTilesWanted } from "./SharpTiles.tsx";
@@ -41,12 +42,16 @@ describe("the sharp picture's tiles", () => {
 
   const srcs = (): (string | null)[] =>
     [...document.querySelectorAll("img.dm-sharp")].map((img) => img.getAttribute("src"));
-  /** The browser tells which tiles are on the screen, and the map's wrapper changes its style. */
-  const look = async (onScreen: number[], width: number): Promise<void> => {
+  /**
+   * The browser tells which tiles are on the screen, and the map's wrapper changes its style; `moving`: mid-gesture,
+   * when mapControl.ts gives the wrapper will-change until the view settles.
+   */
+  const look = async (onScreen: number[], width: number, moving = false): Promise<void> => {
     drawnWidth = width;
     await act(async () => {
       seen(onScreen.map((i) => ({ target: imgs[i], isIntersecting: true })));
-      document.getElementById("world")?.setAttribute("style", `transform: scale(${width})`);
+      const style = `${moving ? "will-change: transform; " : ""}transform: scale(${width})`;
+      document.getElementById("world")?.setAttribute("style", style);
       await new Promise((resolve) => setTimeout(resolve, 50));
     });
   };
@@ -74,6 +79,24 @@ describe("the sharp picture's tiles", () => {
     expect(srcs()).toEqual([null, "tile-1.webp", "tile-2.webp", null, null, null, null, null]);
     await look([], 800);
     expect(srcs()).toEqual([null, "tile-1.webp", "tile-2.webp", null, null, null, null, null]);
+  });
+
+  it("asks for nothing while the map moves, then sets the files once it settles, with no React render (#878)", async () => {
+    let commits = 0;
+    await render(
+      <Profiler id="tiles" onRender={() => commits++}>
+        <div id="world">
+          <SharpTiles tiles={tiles} size={size} />
+        </div>
+      </Profiler>,
+    );
+    await settle();
+    const before = commits;
+    await look([1, 2], 3200, true);
+    expect(srcs()).toEqual(Array(8).fill(null));
+    await look([1, 2], 3200);
+    expect(srcs()).toEqual([null, "tile-1.webp", "tile-2.webp", null, null, null, null, null]);
+    expect(commits).toBe(before);
   });
 
   it("loads nothing without a network", async () => {

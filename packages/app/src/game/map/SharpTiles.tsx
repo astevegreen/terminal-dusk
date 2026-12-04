@@ -2,9 +2,11 @@
 // its cell of the first picture, which stays under them. A tile gets its `src` only when it is on the screen, the map
 // is shown larger than the first picture's own pixels, and there is a network; a tile once loaded stays. Nothing here
 // touches the zoom: it reads the transform mapControl.ts already writes on the world's wrapper (a MutationObserver
-// on its `style`, once per frame), and which tiles are on the screen from an IntersectionObserver, so panning and
-// zooming never render React; a render happens only when a tile turns wanted (8 at most).
-import { createContext, memo, useContext, useEffect, useRef, useState } from "react";
+// on its `style`, once per frame), and which tiles are on the screen from an IntersectionObserver. A tile's file is
+// set on its element, never through React state, so panning and zooming never render React (countryForms.e2e.ts counts
+// every commit); and only once the view has settled (mapControl.ts takes will-change off), so no file starts loading
+// in the middle of a pinch or a wheel.
+import { createContext, memo, useContext, useEffect, useRef } from "react";
 import type { Size } from "./layout.ts";
 import { densityOf, needsSharp, tileRects, tilesToHold } from "./sharpTiles.ts";
 
@@ -26,7 +28,7 @@ export const SharpTiles = memo(function SharpTiles({
 }: Readonly<{ tiles: readonly string[]; size: Size }>) {
   const rects = tileRects(size);
   const refs = useRef<(HTMLImageElement | null)[]>([]);
-  const [held, setHeld] = useState<ReadonlySet<number>>(NONE);
+  const held = useRef<ReadonlySet<number>>(NONE);
   const wanted = useContext(SharpTilesWanted);
 
   useEffect(() => {
@@ -35,8 +37,16 @@ export const SharpTiles = memo(function SharpTiles({
     const visible = new Set<number>();
     let zoomedIn = false;
     let frame = 0;
+    const show = (): void => {
+      for (const i of held.current) {
+        const img = refs.current[i];
+        if (img && img.getAttribute("src") === null) img.src = tiles[i]!;
+      }
+    };
     const update = (): void => {
-      setHeld((now) => tilesToHold(now, visible, zoomedIn, navigator.onLine));
+      if (world.style.getPropertyValue("will-change") !== "") return;
+      held.current = tilesToHold(held.current, visible, zoomedIn, navigator.onLine);
+      show();
     };
     const measure = (): void => {
       frame = 0;
@@ -61,6 +71,7 @@ export const SharpTiles = memo(function SharpTiles({
     const watch = new MutationObserver(soon);
     watch.observe(world, { attributes: true, attributeFilter: ["style"] });
     window.addEventListener("online", update);
+    show();
     soon();
     return () => {
       cancelAnimationFrame(frame);
@@ -68,7 +79,7 @@ export const SharpTiles = memo(function SharpTiles({
       watch.disconnect();
       window.removeEventListener("online", update);
     };
-  }, [size.w, wanted]);
+  }, [size.w, wanted, tiles]);
 
   // Each tile is a `dm-picture` too, so it gets the picture's filter and no pointer events (drawnMap.css); only its
   // place and size are its own.
@@ -79,7 +90,6 @@ export const SharpTiles = memo(function SharpTiles({
         refs.current[r.index] = el;
       }}
       className="dm-picture dm-sharp"
-      src={held.has(r.index) ? tiles[r.index] : undefined}
       alt=""
       draggable={false}
       decoding="async"
