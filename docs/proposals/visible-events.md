@@ -10,8 +10,12 @@ The same applies to contingency decks-- players should see cards being drawn fro
 way of tracking them from the main view. ... We need to do a deep dive on this concept of making game events and
 actions conspicuous and obvious to players to reduce mental complexity."
 
-This file is that deep dive. It decides nothing: each part becomes a rule only when the owner picks it and it is
-written into `docs/design/screen-layout.md`. As there, "the reference game" means the original game's digital edition;
+This file is that deep dive. It decided nothing by itself: each part became a rule when the owner picked it and it
+was written into `docs/design/screen-layout.md`.
+
+**Decided** (owner, 3 Dec 2026, in chat: "All recommended"): every recommendation in "Questions for the owner"
+below, so all eight pieces are to be built, in the build order given. Recorded in `docs/design/screen-layout.md`,
+"3 Dec 2026: the owner's playtest notes"; the build tasks are listed on #883. As there, "the reference game" means the original game's digital edition;
 we take presentation ideas from it, never its names, art, text or colours.
 
 ## What a player sees today
