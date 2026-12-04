@@ -30,6 +30,12 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   played-card event: one more case in `moveSummary` (`packages/app/src/game/movePlayer/moveSummary.ts`), and that
   event starting a new group in `groupHeads` (`packages/app/src/game/gameLog.tsx`; until then a group is a run of
   lines by one side, headed by its name). [4 Dec 2026, #892, Decision (architect)]
+- `LABEL` (`packages/app/src/game/map/layout.ts`, 108x34) plans every region label at one size, under the real
+  labels at 844x390 (two-line names 108x37.4, one-line about 74x23). At the real two-line height,
+  `labelPlaces.test.ts` finds labels over countries (Kazakhstan, Rwanda, Taiwan, the UK) and no nearby place clears
+  them. Give each region its own size (one line or two), then re-check the places. If none clears at the real
+  size, countries would have to move: a layout question for the owner. `regionLabels.e2e.ts` checks the real boxes
+  and passes. [4 Dec 2026, #905, Decision (architect)]
 - Tech race step powers: the engine exports a pure helper giving each track step's power (networks = 1, ai = 2,
   extraPlay = escalateAt, quantum = last), and `packages/app/src/game/techRace.ts` looks up `STEP_POWER` by that
   power, not by the step's name, as a type-checked complete table, so a renamed step still shows the power the
