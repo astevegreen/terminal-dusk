@@ -236,6 +236,20 @@ describe("the log's grouping and outline (#892)", () => {
     expect(lines).toEqual(["SAE", "", "", "LIO"]);
   });
 
+  it("starts no group at a draw's line or a shown hand's line in the middle of a move", async () => {
+    const start = quiet();
+    const events: GameEvent[] = [
+      spent,
+      placed("sae", "e2"),
+      { kind: "cardDrawnHidden", visibility: "public", side: "lio" },
+      { kind: "handRevealedHidden", visibility: "public", side: "lio", cards: 2 },
+      placed("sae", "e1"),
+    ];
+    const frame = moved(start, events);
+    await render(screenAt(speedAt("instant"), frame, { log: logOf(frame, events) }));
+    expect(heads()).toEqual(["SAE"]);
+  });
+
   it("outlines a line's countries on the map when tapped, and clears them when tapped again", async () => {
     await withLog();
     // The lines with a button: Dunmoor (e2), Birchmark (e1) and LIO's in w1; the points line has none.

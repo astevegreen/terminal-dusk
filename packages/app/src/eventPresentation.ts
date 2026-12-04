@@ -12,6 +12,7 @@ import type {
   VarValue,
 } from "@terminal-dusk/engine";
 import { SIDE_NAME, scoreText } from "./displayText.ts";
+import { actedBy } from "./game/movePlayer/moveActor.ts";
 import type { GameNames } from "./displayText.ts";
 
 /**
@@ -243,10 +244,11 @@ export function logEntry(event: GameEvent, names: GameNames): LogEntry {
     if (end < piece.length - 1) parts.push(piece.slice(end + 1));
   }
   const countries = touchedCountries([event]);
+  const by = actedBy(event);
   return {
     text: logLine(event, names),
     parts,
-    ...("side" in event ? { side: event.side } : {}),
+    ...(by === undefined ? {} : { side: by }),
     ...(countries.length > 0 ? { countries } : {}),
   };
 }

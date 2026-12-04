@@ -4,7 +4,7 @@
 // was played yet (#890), so the line leaves the card out until it does; that is the one place to add it.
 import type { CountryId, GameEvent, Side, Viewer } from "@terminal-dusk/engine";
 import { SIDE_NAME } from "../../displayText.ts";
-import { actor } from "./moveActor.ts";
+import { actedBy, actor } from "./moveActor.ts";
 
 /** The kinds that make a side's move, as against the draws and markers around it. */
 const MOVE_KINDS: ReadonlySet<GameEvent["kind"]> = new Set([
@@ -15,7 +15,6 @@ const MOVE_KINDS: ReadonlySet<GameEvent["kind"]> = new Set([
   "playPassed",
   "cardsDiscarded",
   "techRaceAttempted",
-  "handRevealedHidden",
 ]);
 
 /** One country's change to a side's influence: `+2`, or `-1` for the side's own loss. */
@@ -33,7 +32,7 @@ function changesOf(events: readonly GameEvent[], side: Side): Change[] {
     sums.set(key, { country, side: of, amount: (have?.amount ?? 0) + amount });
   };
   for (const event of events) {
-    if (!("side" in event) || event.side !== side) continue;
+    if (actedBy(event) !== side) continue;
     if (event.kind === "influencePlaced") add(event.country, side, 1);
     else if (event.kind === "intervened") {
       add(event.country, side, event.added);
@@ -63,15 +62,15 @@ export function moveSummary(
   const side = actor(trail);
   if (side === undefined || viewer === "spectator" || side === viewer) return null;
   // A move that began with the viewer's own event (a card of theirs whose event then touches the rival) is theirs.
-  const first = trail.find((event) => "side" in event && MOVE_KINDS.has(event.kind));
-  if (first !== undefined && "side" in first && first.side !== side) return null;
-  const mine = trail.filter((event) => "side" in event && event.side === side);
+  const first = trail.find((event) => actedBy(event) !== undefined && MOVE_KINDS.has(event.kind));
+  if (first !== undefined && actedBy(first) !== side) return null;
+  const mine = trail.filter((event) => actedBy(event) === side);
   if (!mine.some((event) => MOVE_KINDS.has(event.kind))) return null;
   const name = SIDE_NAME[side];
   if (mine.some((event) => event.kind === "playPassed")) return `${name} passed.`;
-  const spent = mine.find(
-    (event): event is Extract<GameEvent, { kind: "pointsSpent" }> => event.kind === "pointsSpent",
-  );
+  // A move can spend points more than once (a card, then an ability's bonus): they add up.
+  const spends = mine.filter((event) => event.kind === "pointsSpent");
+  const spent = spends.length === 0 ? undefined : { amount: spends.reduce((sum, e) => sum + e.amount, 0) };
   const changes = changesOf(trail, side).map((change) => changeText(change, side, country));
   const where = changes.length === 0 ? "" : `${changes.join(", ")}.`;
   if (spent === undefined) return changes.length === 0 ? `${name}'s move.` : `${name}'s move: ${where}`;

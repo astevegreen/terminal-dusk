@@ -65,6 +65,20 @@ describe("the summary of the rival's move", () => {
     expect(moveSummary([own, placed("pl")], "lio", country)).toBeNull();
   });
 
+  it("still says SAE's move, to LIO, when it ends by showing LIO's hand (that side is whose hand, not who acted)", () => {
+    const shown: GameEvent = { kind: "handRevealedHidden", visibility: "public", side: "lio", cards: 3 };
+    expect(moveSummary([spent(2), placed("pl"), shown], "lio", country)).toBe("SAE played for 2 points: Poland +1.");
+  });
+
+  it("still says SAE's move, to LIO, when the turn-end refill that ends it is LIO's draw", () => {
+    const refill: GameEvent = { kind: "cardDrawnHidden", visibility: "public", side: "lio" };
+    expect(moveSummary([spent(2), placed("pl"), refill], "lio", country)).toBe("SAE played for 2 points: Poland +1.");
+  });
+
+  it("adds up the points of a move that spends them twice", () => {
+    expect(moveSummary([spent(2), placed("pl"), spent(1)], "lio", country)).toBe("SAE played for 3 points: Poland +1.");
+  });
+
   it("is nothing for the viewer's own move, a spectator, a draw only, or no events", () => {
     expect(moveSummary([spent(2), placed("pl")], "sae", country)).toBeNull();
     expect(moveSummary([spent(2), placed("pl")], "spectator", country)).toBeNull();

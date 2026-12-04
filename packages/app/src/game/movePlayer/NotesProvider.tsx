@@ -1,7 +1,7 @@
 // Gives the screen the move's summary and the log's outline (#892; moveNotes.ts). One small component between the move
 // player's state and the screen, so MovePlayer.tsx only has to mount it.
 import type { Dispatch, ReactNode, SetStateAction } from "react";
-import { memo, useCallback } from "react";
+import { memo, useCallback, useMemo } from "react";
 import { useLogOutline, useMoveSummary } from "./moveNotes.ts";
 import { replayMove } from "./moveQueue.ts";
 import type { Beat, MoveOptions, MoveState } from "./moveQueue.ts";
@@ -18,7 +18,10 @@ type Props = {
 
 function NotesProviderInner({ state, options, setState, beat, children }: Readonly<Props>) {
   const replay = useCallback(() => setState((s) => replayMove(s, options)), [setState, options]);
-  const summary = useMoveSummary(state, options.instant ? null : replay);
+  // Tapping the summary is offered only when the move can be shown again (replayMove leaves the state as it is for a move
+  // that scores an era, or that has nothing to watch): otherwise the line is plain words, not a button that does nothing.
+  const canReplay = useMemo(() => replayMove(state, options) !== state, [state, options]);
+  const summary = useMoveSummary(state, canReplay ? replay : null);
   const outline = useLogOutline(state.shown, beat);
   return (
     <MoveSummary.Provider value={summary}>

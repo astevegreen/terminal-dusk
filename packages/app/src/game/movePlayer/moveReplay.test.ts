@@ -57,6 +57,15 @@ describe("showing the move again", () => {
     }
   });
 
+  it("keeps SAE's move as one move when a frame of it ends with LIO's refill draw or LIO's hand shown", () => {
+    const refill: GameEvent = { kind: "cardDrawnHidden", visibility: "public", side: "lio" };
+    const shown: GameEvent = { kind: "handRevealedHidden", visibility: "public", side: "lio", cards: 2 };
+    const frames = [at(1, [placed("e1"), shown]), at(2, [placed("w2"), refill])];
+    let state = frames.reduce((s, f) => receive(s, f, LIVE), start(first));
+    while (playing(state)) state = advance(state, LIVE);
+    expect(state.move?.frames).toEqual(frames);
+  });
+
   it("does nothing at Instant, while a move plays, or where the move's start was never seen", () => {
     const { state } = afterMove();
     expect(replayMove(state, { ...LIVE, instant: true })).toBe(state);

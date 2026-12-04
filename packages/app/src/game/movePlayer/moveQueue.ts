@@ -9,7 +9,7 @@ import type { Frame } from "@terminal-dusk/host";
 import type { Pace } from "../../audio/useEventSounds.tsx";
 import { eventPresentation, touchedCountries } from "../../eventPresentation.ts";
 import { foldSpend } from "./countryBeat.ts";
-import { actor } from "./moveActor.ts";
+import { actedBy, actor } from "./moveActor.ts";
 import type { Spend } from "./countryBeat.ts";
 
 /** One event's turn on the screen. */
@@ -129,9 +129,9 @@ export function beatsOf(frame: Frame, ownFast: boolean): Beat[] {
   let cueFrom = 0;
   for (const [index, event] of frame.events.entries()) {
     if (event.kind === "regionScored") break;
-    // A shown hand's `side` is whose hand it was, not who acted: it leaves the viewer's own run of events alone.
-    if ("side" in event && event.kind !== "handRevealed" && event.kind !== "handRevealedHidden")
-      own = ownFast && event.side === frame.viewer;
+    // `side` is not always who acted (a shown hand's is whose hand it was, a draw's who drew): actedBy tells.
+    const by = actedBy(event);
+    if (by !== undefined) own = ownFast && by === frame.viewer;
     if (eventPresentation[event.kind].beat === 0) continue;
     const country = touchedCountries([event])[0];
     const region = countries.find((c) => c.id === country)?.region ?? null;

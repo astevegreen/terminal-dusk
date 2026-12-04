@@ -138,8 +138,10 @@ describe("logEntry: a log line in parts, naming its cards", () => {
     expect(logEntry(EVERY.cardDrawnHidden, NAMES)).toEqual({
       text: "SAE drew a card.",
       parts: ["SAE drew a card."],
-      side: "sae",
     });
+    // A draw's side is who drew, not who acted: the line names no actor, so it never starts a group in the log.
+    expect(logEntry(EVERY.handRevealedHidden, NAMES)).not.toHaveProperty("side");
+    expect(logEntry(EVERY.pointsSpent, NAMES)).toHaveProperty("side", "sae");
     expect(cardsOf(logEntry(EVERY.handRevealedHidden, NAMES))).toEqual([]);
   });
 
