@@ -61,6 +61,16 @@ describe("the score track's marker", () => {
     expect(left()).toBeCloseTo(45, 3);
   });
 
+  it("draws a new marker for each slide in a row, so each one's animation starts again", async () => {
+    await plays(at(0, 2), [score(0, -2), score(-2, -5)], at(-5, 2));
+    const first = marker();
+    expect(swing()).toBe("+2 LIO");
+    await wait(800);
+    expect(swing()).toBe("+3 LIO");
+    expect(marker()).not.toBe(first);
+    expect(marker()?.style.getPropertyValue("--from")).toBe("45%");
+  });
+
   it("names SAE when the score moves its way", async () => {
     await plays(at(0, 2), [score(0, 3)], at(3, 2));
     expect(swing()).toBe("+3 SAE");

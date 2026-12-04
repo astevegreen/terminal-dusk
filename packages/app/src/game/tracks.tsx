@@ -57,6 +57,8 @@ function ScoreTrackInner({
         aria-valuetext={scoreText(shown)}
       >
         <span
+          // A new key for each slide restarts its animation, so each region or event in a row slides.
+          key={moved ? `slide-${slide}` : "rest"}
           className="track-marker"
           data-slide={moved ? slide : undefined}
           data-changed={brought(events, "scoreChanged")}
@@ -72,7 +74,7 @@ function ScoreTrackInner({
         <span className="strip-long">{`${end} at either end wins`}</span>
       </span>
       {move !== null && moved && (
-        <span className="track-swing" aria-hidden="true">
+        <span key={slide} className="track-swing" aria-hidden="true">
           {swingText(move)}
         </span>
       )}
