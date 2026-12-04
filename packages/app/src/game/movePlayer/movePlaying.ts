@@ -3,13 +3,18 @@
 // step the screen shows while a move plays, for what it draws beside the game (the tutorial coach waits for the move).
 // Decision (architect) on #885: the page's report is a second report-up context on the page theme's pattern
 // (pageTheme.ts).
-import type { CountryId, GameEvent, RegionId } from "@terminal-dusk/engine";
+import type { CardId, CountryId, GameEvent, RegionId, Side } from "@terminal-dusk/engine";
 import { createContext, useContext, useLayoutEffect } from "react";
 import type { LogLine } from "../../eventPresentation.ts";
 import type { CountryFx, Overlay } from "./countryBeat.ts";
 
+/** A hand shown to the viewer, held open until it closes (#886): whose hand, its cards in hand order, and Close, which
+ *  lets the move go on. */
+export type Reveal = { key: string; side: Side; cards: readonly CardId[]; close: () => void };
+
 /** The beat playing now: its event's own log line, the event (the map highlights what it touches), the region the map
- *  moves to, and Skip. Null while no move plays. */
+ *  moves to, and Skip; `reveal` is the hand panel this beat holds open, and `seenHand` is true while the viewer's own
+ *  hand is being shown to the rival (the hand strip glows). Null while no move plays. */
 export type MoveBeatValue = {
   line: LogLine;
   events: readonly GameEvent[];
@@ -21,6 +26,8 @@ export type MoveBeatValue = {
   /** The banner's count of points while they are spent ("SAE: 3 points, 1 left"), or null. */
   points: string | null;
   skip: () => void;
+  reveal: Reveal | null;
+  seenHand: boolean;
 };
 
 /** The events of the move so far, whose countries stay outlined when it ends (#887); null where no move player
