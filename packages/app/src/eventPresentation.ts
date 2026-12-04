@@ -8,9 +8,11 @@ import type {
   GameEvent,
   HookId,
   ModifierSpec,
+  Side,
   VarValue,
 } from "@terminal-dusk/engine";
 import { SIDE_NAME, scoreText } from "./displayText.ts";
+import { actedBy } from "./game/movePlayer/moveActor.ts";
 import type { GameNames } from "./displayText.ts";
 
 /**
@@ -208,7 +210,14 @@ export function logLine(event: GameEvent, names: GameNames): string {
 /** A piece of a log line: plain words, or a card's name, which the log draws as a button that opens the card. */
 export type LogPart = string | { card: CardId; name: string };
 /** A log line in parts (#775): `text` is the whole line, as logLine reads it; `parts` read the same, in order. */
-export type LogEntry = { text: string; parts: readonly LogPart[] };
+export type LogEntry = {
+  text: string;
+  parts: readonly LogPart[];
+  /** The side the event names (#892): the log groups a move's lines by it (gameLog.tsx). Left out when it names none. */
+  side?: Side;
+  /** The countries the event touched, which tapping the line outlines on the map (#892). Left out when it has none. */
+  countries?: readonly CountryId[];
+};
 /** A line of the game log: plain words naming no card, or an entry whose card names open the card. */
 export type LogLine = string | LogEntry;
 
@@ -234,7 +243,14 @@ export function logEntry(event: GameEvent, names: GameNames): LogEntry {
     parts.push({ card, name: names.card(card) });
     if (end < piece.length - 1) parts.push(piece.slice(end + 1));
   }
-  return { text: logLine(event, names), parts };
+  const countries = touchedCountries([event]);
+  const by = actedBy(event);
+  return {
+    text: logLine(event, names),
+    parts,
+    ...(by === undefined ? {} : { side: by }),
+    ...(countries.length > 0 ? { countries } : {}),
+  };
 }
 
 /**

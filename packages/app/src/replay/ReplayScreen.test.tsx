@@ -54,17 +54,20 @@ const logItems = (out: string): string[] => {
       .split("<")
       .map((piece, i) => (i === 0 ? piece : piece.slice(piece.indexOf(">") + 1)))
       .join("");
-  return list
-    .split("<li>")
-    .slice(1)
-    .map((item) =>
-      words(item.slice(0, item.indexOf("</li>")))
-        .replaceAll("&#x27;", "'")
-        .replaceAll("&quot;", '"')
-        .replaceAll("&lt;", "<")
-        .replaceAll("&gt;", ">")
-        .replaceAll("&amp;", "&"),
-    );
+  return (
+    list
+      // A move's first line has its side's head as an attribute (#892).
+      .split(/<li(?: [^>]*)?>/)
+      .slice(1)
+      .map((item) =>
+        words(item.slice(0, item.indexOf("</li>")))
+          .replaceAll("&#x27;", "'")
+          .replaceAll("&quot;", '"')
+          .replaceAll("&lt;", "<")
+          .replaceAll("&gt;", ">")
+          .replaceAll("&amp;", "&"),
+      )
+  );
 };
 /** Presses the named button of the viewer at `index` and returns the step it asked to go to (or null). */
 function press(index: number, name: string): number | null {

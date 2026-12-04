@@ -26,6 +26,10 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 
 ## App, host and server
 
+- Name the played card in the rival's move summary and as the head of each log group, once #890 adds the engine's
+  played-card event: one more case in `moveSummary` (`packages/app/src/game/movePlayer/moveSummary.ts`), and that
+  event starting a new group in `groupHeads` (`packages/app/src/game/gameLog.tsx`; until then a group is a run of
+  lines by one side, headed by its name). [4 Dec 2026, #892, Decision (architect)]
 - `LABEL` (`packages/app/src/game/map/layout.ts`, 108x34) plans every region label at one size, under the real
   labels at 844x390 (two-line names 108x37.4, one-line about 74x23). At the real two-line height,
   `labelPlaces.test.ts` finds labels over countries (Kazakhstan, Rwanda, Taiwan, the UK) and no nearby place clears
