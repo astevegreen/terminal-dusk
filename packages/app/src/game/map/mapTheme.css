@@ -97,7 +97,7 @@
   /* Over the picture (#783, part 3): text sits on a backing (its colour at the least opacity the era gives it) and a
      mark carries a halo of 2 px, so both show on the brightest place of the picture and on the darkest. */
   --map-halo: #000000;
-  --map-halo-width: calc(2 * var(--ui-px));
+  --map-halo-width: 2px;
   --map-backing-opacity: 0.72;
   --map-label-backing: #000000;
   --map-credit-backing: #000000;

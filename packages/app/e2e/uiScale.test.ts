@@ -17,23 +17,25 @@ function sheets(dir: string): string[] {
 
 /**
  * Comments, media conditions, registered-property blocks, the map's tap size (always at least 44 px) and the home
- * boxes' glow are not lengths to scale. The drawing itself (drawnMap.css) is in layout units and zooms with the map,
- * which fits the bigger screen already, so scaling it as well would count the growth twice.
+ * boxes' glow and halo are not lengths to scale. The drawing itself (drawnMap.css from .dm-world on) is in layout units
+ * and zooms with the map, which fits the bigger screen already, so scaling it as well would count the growth twice.
  */
 const NOT_LENGTHS = [
   /\/\*[\s\S]*?\*\//g,
   /@(?:media|container)[^{]*\{/g,
   /@property[^{]*\{[^}]*\}/g,
-  /--map-(?:tap|home-glow-ring):[^;]*;/g,
+  /--map-(?:tap|home-glow-ring|halo-width):[^;]*;/g,
 ];
 const withoutNonLengths = (css: string): string => NOT_LENGTHS.reduce((text, re) => text.replace(re, ""), css);
-const ZOOMED_WITH_THE_MAP = ["drawnMap.css"];
+/** drawnMap.css up to the drawing: the map area and its tools are furniture, the rest zooms with the map. */
+const furniturePart = (file: string, css: string): string =>
+  path.basename(file) === "drawnMap.css" ? css.slice(0, css.indexOf(".dm-world {")) : css;
 
 describe("the screen's one scale", () => {
   it("is used by every length of the game's stylesheets, 1 px lines aside", () => {
     const raw: string[] = [];
-    for (const file of sheets(GAME).filter((f) => !ZOOMED_WITH_THE_MAP.includes(path.basename(f)))) {
-      const css = withoutNonLengths(readFileSync(file, "utf8"));
+    for (const file of sheets(GAME)) {
+      const css = withoutNonLengths(furniturePart(file, readFileSync(file, "utf8")));
       for (const m of css.matchAll(/(?<![\w.#*-])-?\d+(?:\.\d+)?px\b/g)) {
         if (m[0] !== "0px" && m[0] !== "1px" && m[0] !== "-1px") raw.push(`${path.basename(file)}: ${m[0]}`);
       }

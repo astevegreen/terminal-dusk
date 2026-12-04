@@ -20,6 +20,7 @@ async function pieces(page: Page): Promise<Record<string, number>> {
   const plaque = await page
     .locator(".game")
     .evaluate((el) => Number.parseFloat(getComputedStyle(el).getPropertyValue("--map-plaque-h")));
+  const tool = await box(page.locator(".dm-tools button").first());
   const font = await page.locator(".game").evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize));
   return {
     font,
@@ -27,6 +28,7 @@ async function pieces(page: Page): Promise<Record<string, number>> {
     "status strip height": status.height,
     "first chip height": chip.height,
     "plaque height": plaque,
+    "map tool height": tool.height,
   };
 }
 
