@@ -1,6 +1,7 @@
 // What the e2e test pages share (strip/strip.tsx, #770; cards/cards.tsx, #775): the real game-against-the-AI view
 // (VsAiView), drawn from a real first frame of the six-region game, LIO's, with a snapshot the page changes as its
 // test asks. Answers are recorded, never played, so the screen shows exactly what the test set.
+import type { ReactElement, ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import type { AnswerValue } from "@terminal-dusk/engine";
@@ -26,8 +27,11 @@ export type VsAiPage = {
   set: (next: VsAiSnapshot, now?: boolean) => void;
 };
 
-/** Mounts the view in the page's #root with no decision waiting, era 1, and returns its handle. */
-export function mountVsAiPage(): VsAiPage {
+/**
+ * Mounts the view in the page's #root with no decision waiting, era 1, and returns its handle. `around` adds what the
+ * app puts around the view (moves/moves.tsx: the move speed setting); nothing when left out.
+ */
+export function mountVsAiPage(around: (view: ReactElement) => ReactNode = (view) => view): VsAiPage {
   const start = firstFrame();
   const answers: AnswerValue[] = [];
   let snapshot: VsAiSnapshot = {
@@ -55,16 +59,18 @@ export function mountVsAiPage(): VsAiPage {
   const root = createRoot(element);
   const draw = (): void =>
     root.render(
-      <VsAiView
-        snapshot={snapshot}
-        session={session}
-        onNewGame={() => undefined}
-        label={firstDeckCardName}
-        question={firstDeckCardQuestion}
-        rules={firstDeckCardRules}
-        affiliation={(id) => firstDeckRuleset.cards.find((card) => card.id === id)?.affiliation}
-        points={pointsOf(firstDeckRuleset)}
-      />,
+      around(
+        <VsAiView
+          snapshot={snapshot}
+          session={session}
+          onNewGame={() => undefined}
+          label={firstDeckCardName}
+          question={firstDeckCardQuestion}
+          rules={firstDeckCardRules}
+          affiliation={(id) => firstDeckRuleset.cards.find((card) => card.id === id)?.affiliation}
+          points={pointsOf(firstDeckRuleset)}
+        />,
+      ),
     );
   draw();
   return {

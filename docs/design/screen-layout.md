@@ -240,7 +240,8 @@ it.
 
 1. **The rival moves.**
    - The banner says "SAE is playing…", and the map moves to the region where it plays.
-   - The countries it touched pulse, the newest move shows, and the map returns to the whole view.
+   - Its move plays one event at a time (The move player, below): the countries it touched pulse, the newest move
+     shows, and the map returns to the whole view.
 2. **Your turn.** The banner says "Your move: play a card" and your home box pulses. Online, your emblem's ring starts
    to run down (note 5). The hand strip comes alive.
 3. **You tap a card.** It lifts, whole, with "Play the event" and "Spend 3 points".
@@ -255,6 +256,34 @@ it.
      country's details, or picks a glowing one, and the wheel and a trackpad pinch zoom. The map tells a mouse from a
      finger by the pointer event's type, not by the platform, so a touch laptop's finger taps zoom as a phone's do.
 6. **The turn passes.** The card goes to the Discard, the newest move shows, and the rival's turn begins.
+
+## The move player
+
+The owner chose this on 3 Dec 2026 (#883, step 1: "All recommended"; `docs/proposals/visible-events.md`, piece 1),
+built in #885:
+
+- When a frame arrives with several events, the screen plays them one at a time. Each event gets a beat, about 0.7 s at
+  Normal. The thin banner says what is happening now, with Skip beside it, and the map lights the country the event
+  acts on and moves to that country's region, then back to the whole map at the end.
+- Your own events play at Fast. Skip, a tap anywhere or Escape jumps to the end. The next decision waits until the move
+  has played or been skipped.
+- The menu has a Move speed setting: Slow, Normal, Fast or Instant, kept between games. A device that asks for less
+  motion gets Instant, and its lit countries hold still instead of pulsing.
+- It works in every mode: against the AI, online, watching, Test mode, the replay and the tutorial, where the coach
+  keeps the step's words until the move has finished.
+
+Claude's choices, not the owner's words (Decision (architect) on #885):
+
+- Slow is 1.2 s a beat and Fast 0.35 s, for the owner to tune. Instant shows each frame at once, as before.
+- Drawing a card, a hidden draw, the opening picks revealed, a region scored and a marker get no beat of their own:
+  each sounds with the next event that has one. A region scored goes to the scoring walk, after the events before it.
+- The banner's line is the event's own log line ("SAE placed 1 influence in Poland for 1 point."), so the banner never
+  says more than the log. Until the move ends, the screen keeps the numbers from before it.
+- A tap skips once it has done its own work on the screen (a menu opens, a card opens to read), so it never lands on a
+  choice that the end of the move brings. Skip is a 44 px tap target, but only its face in the banner's row is drawn.
+- A replay plays only its next step, and nobody's events are hurried there; a jump of several steps shows at once.
+- With more than 12 beats waiting (a watcher whose tab slept), the oldest frames show at once, with no sound.
+- When the device asks for less motion, the menu says so and keeps the chosen speed for later.
 
 ## What stays the same
 

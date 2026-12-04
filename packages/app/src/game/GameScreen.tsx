@@ -29,6 +29,7 @@ import { CardFace, CloseCard } from "./cardFace.tsx";
 import type { CardArt } from "./cardFace.tsx";
 import { StripCounts, chipsOf, handsPileOf, pilesOf } from "./handCards.tsx";
 import { Abilities } from "./abilities.tsx";
+import { ASKS_COUNTRIES, asksForHandCards, playedCardOf } from "./choicePlaces.ts";
 import { AskingCard } from "./askingCard.tsx";
 import { Drawers } from "./drawers.tsx";
 import { GameOverPanel, OpeningPanel } from "./endPanels.tsx";
@@ -36,6 +37,7 @@ import type { EndPanelProps } from "./endPanels.tsx";
 import { HandStrip } from "./handStrip.tsx";
 import { LogButton } from "./logButton.tsx";
 import { GameMenu } from "./menu.tsx";
+import { MovePlayer } from "./movePlayer/MovePlayer.tsx";
 import { GamePanels } from "./panels.tsx";
 import { MapChoices, PlayedCard, PlayedCardState } from "./playedCard.tsx";
 import type { Intervene } from "./playedCard.tsx";
@@ -141,25 +143,6 @@ function shared(data: Readonly<PromptData>) {
   return { hand, known, label, country, stack, question, affiliation, allows, points, played, rules, asking };
 }
 
-/** The decisions that follow a card's play and go on it while it is in play (#775), and those that ask for
- *  countries, for which it folds to its tab so the map is clear. */
-const ABOUT_THE_PLAY: ReadonlySet<Decision["kind"]> = new Set(["rivalEventOrder", "chooseAction"]);
-const ASKS_COUNTRIES: ReadonlySet<Decision["kind"]> = new Set(["placeInfluence", "realign"]);
-
-/** The card in play this screen shows open: the front of the public inPlay list (the card resolving), while a
- *  decision about its play, or a placing or realignment that follows, waits for this screen. */
-function playedCardOf(frame: Frame, waiting: Decision | null): CardId | undefined {
-  if (waiting === null || !(ABOUT_THE_PLAY.has(waiting.kind) || ASKS_COUNTRIES.has(waiting.kind))) return undefined;
-  return frame.view.public.inPlay[0];
-}
-
-/** The decisions whose choices go on cards lifted from the hand; a card opened at any other time shows Close. */
-function asksForHandCards(waiting: Decision | null): boolean {
-  if (waiting === null) return false;
-  if (waiting.kind === "discardCards") return !("from" in waiting.options) || waiting.options.from === "hand";
-  return waiting.kind === "playCardAs" || waiting.kind === "extraPlay" || waiting.kind === "chooseCard";
-}
-
 /**
  * The waiting decision drawn in one of its places: its question for the thin banner, or the choices above the hand
  * strip that use no card in the hand and name no country (#770); nothing when this screen has none to answer.
@@ -184,14 +167,28 @@ function CardChoices({
   return <Prompt decision={waiting} {...shared(data)} place={{ card }} onAnswer={onAnswer} intervene={intervene} />;
 }
 
-/** The game screen, with an era's scoring walked before a newer frame shows (ScoringHold, #777). */
+/** The game screen, with each newer frame's events played one at a time first (MovePlayer, #885) and an era's scoring
+ *  walked before a newer frame shows (ScoringHold, #777). */
 export function GameScreen(props: Readonly<GameScreenProps>) {
-  // A replay (the step pace) steps through the recorded moves itself, so it does not walk the scoring.
-  if (props.soundPace === "step") return <GameScreenView {...props} />;
+  const { frame, log, era, label, soundPace = "live" } = props;
+  const view = <GameScreenView {...props} />;
   return (
-    <ScoringHold frame={props.frame} log={props.log} era={props.era}>
-      <GameScreenView {...props} />
-    </ScoringHold>
+    <MovePlayer
+      frame={frame}
+      label={label}
+      pace={soundPace}
+      walks={soundPace === "live"}
+      answers={props.onAnswer !== undefined}
+    >
+      {/* A replay (the step pace) steps through the recorded moves itself, so it does not walk the scoring. */}
+      {soundPace === "step" ? (
+        view
+      ) : (
+        <ScoringHold frame={frame} log={log} era={era}>
+          {view}
+        </ScoringHold>
+      )}
+    </MovePlayer>
   );
 }
 

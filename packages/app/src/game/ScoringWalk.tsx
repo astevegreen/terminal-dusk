@@ -9,9 +9,20 @@ import type { EraId } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { playsInTurn } from "../displayText.ts";
 import type { LogLine } from "../eventPresentation.ts";
-import { cloneElement, createContext, memo, useContext, useEffect, useMemo, useRef, useState } from "react";
+import {
+  cloneElement,
+  createContext,
+  memo,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { ReactElement, RefObject } from "react";
 import { applyDecisionFocus } from "./decisionFocusRule.ts";
+import { WalkReport } from "./movePlayer/movePlaying.ts";
 import { useShownTheme } from "./pageTheme.ts";
 import { ScoringCard, ScoringTotal } from "./scoringCard.tsx";
 import { ScoringFocus } from "./scoringFocus.ts";
@@ -69,6 +80,12 @@ function ScoringHoldInner({ frame, log, era, children }: Readonly<HoldProps>) {
   const entry = queue[0];
   const count = entry?.batch.regions.length ?? 0;
   const walking = entry !== undefined && at < count;
+  // The move player around the screen (#885) waits while a walk is open: the frames after the scoring play after it.
+  const reportWalk = useContext(WalkReport);
+  const open = entry !== undefined;
+  useLayoutEffect(() => {
+    reportWalk?.(open);
+  }, [reportWalk, open]);
   const skip = (): void => setAt(count);
   const done = (): void => {
     setQueue((q) => q.slice(1));

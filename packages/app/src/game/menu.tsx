@@ -1,7 +1,9 @@
 // The status strip's menu (#770): a button, and the block it opens, which holds Details and the page's own items
-// (Back, New game, a replay's Close, Test mode's viewer switcher; docs/design/screen-layout.md).
+// (Back, New game, a replay's Close, Test mode's viewer switcher; docs/design/screen-layout.md), then the move speed
+// (#885), in an app that has the setting.
 import { memo } from "react";
 import type { ReactNode } from "react";
+import { SpeedControl } from "./movePlayer/SpeedControl.tsx";
 import { usePanels } from "./panels.tsx";
 
 function GameMenuInner({ children }: Readonly<{ children?: ReactNode }>) {
@@ -33,6 +35,7 @@ function GameMenuInner({ children }: Readonly<{ children?: ReactNode }>) {
           Details
         </button>
         {children}
+        <SpeedControl />
       </div>
     </div>
   );

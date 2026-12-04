@@ -116,11 +116,13 @@
   --emblem-ring-track: #4e6e53;
 }
 
-/* Buttons on the furniture are green-outlined keys on black. The ticker and the hand's chips have their own look. */
+/* Buttons on the furniture are green-outlined keys on black. The ticker and the hand's chips have their own look. A
+   move's Skip (#885) wears the look on its face only: the rest of its tap target is unseen. */
 :root
   [data-theme="terminal"]
   :is(.game-top, .game-prompt, .game-banner, .game-drawer, .game-lifted, .game-menu-body, .dm-tools, .replay-controls)
-  button:not(.game-ticker) {
+  button:not(.game-ticker, .game-beat-skip),
+:root [data-theme="terminal"] .game-beat-skip-face {
   border: 1px solid var(--game-edge);
   border-radius: 0;
   background: var(--game-button-bg);
