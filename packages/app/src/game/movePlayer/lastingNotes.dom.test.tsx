@@ -4,6 +4,8 @@
 // under the banner until the player acts, and tapping it plays the move again; a log line outlines its countries.
 import type { ActiveModifier, ActiveTrigger, GameEvent } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
+import { flushSync } from "react-dom";
+import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { eraText, mapNames } from "../../displayText.ts";
 import { logEntry } from "../../eventPresentation.ts";
@@ -255,6 +257,18 @@ describe("the log's grouping and outline (#892)", () => {
     await press("Escape");
     expect(outlines()[0]!.getAttribute("aria-pressed")).toBe("false");
     expect(lit()).toEqual(["e1", "e2", "w1"]);
+  });
+
+  it("lets many frames arrive in one go without queueing an update of its own for each (no render loop)", async () => {
+    const speed = speedAt("instant");
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    flushSync(() => root.render(screenAt(speed, quiet())));
+    for (let seq = 1; seq <= 400; seq++) flushSync(() => root.render(screenAt(speed, { ...quiet(), seq })));
+    expect(host.querySelector(".game")).not.toBeNull();
+    root.unmount();
+    host.remove();
   });
 
   it("gives a line that touched no country no button", async () => {
