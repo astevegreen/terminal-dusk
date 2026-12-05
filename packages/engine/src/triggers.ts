@@ -130,6 +130,13 @@ export function endTurnTriggers(state: GameState, events: GameEvent[]): void {
   for (const { source, hook } of ending) events.push({ kind: "triggerEnded", visibility: "public", source, hook });
 }
 
+/** The game has ended: every trigger still waiting is removed, in the order set, each with triggerEnded. */
+export function endAllTriggers(state: GameState, events: GameEvent[]): void {
+  const ending = state.public.triggers;
+  state.public.triggers = [];
+  for (const { source, hook } of ending) events.push({ kind: "triggerEnded", visibility: "public", source, hook });
+}
+
 /**
  * Why a trigger step's values are unusable, or null: a hook and duration the engine knows, a reaction, and
  * when given, a filter it can test at that hook and a `once` of true on a cardPlayed trigger.

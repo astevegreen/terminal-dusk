@@ -5,6 +5,8 @@
 // era, the side the track leans towards wins. The amounts and the track's size are scenario data (MapScoring).
 import { isBattleground } from "./battlegrounds.ts";
 import { controller } from "./influence.ts";
+import { endAllModifiers } from "./modifiers.ts";
+import { endAllTriggers } from "./triggers.ts";
 import { otherSide, SIDES } from "./types.ts";
 import type { GameEvent, GameMap, GameState, PublicState, RegionAmounts, Side } from "./types.ts";
 
@@ -70,7 +72,7 @@ export function eraEnds(state: GameState): boolean {
 /**
  * Moves the score track by `delta` (towards SAE when positive), stopping at its ends, with a scoreChanged event when
  * it moves. Reaching a side's end wins the game for that side at once (reason "trackEnd"): nothing is left pending,
- * no program runs on and no simultaneous pick waits. Returns true when the game ended. Does nothing on a map without
+ * no program runs on, no simultaneous pick waits, and no modifier or trigger stays in force. Returns true when the game ended. Does nothing on a map without
  * scoring. Edits `state`, apply's working copy, in place.
  */
 export function moveScore(state: GameState, delta: number, events: GameEvent[]): boolean {
@@ -88,6 +90,9 @@ export function moveScore(state: GameState, delta: number, events: GameEvent[]):
   pub.pending = [];
   pub.stack.length = 0; // In place: runStack's loop holds this same array, so it stops after the current step.
   for (const side of SIDES) state.private[side].picks = [];
+  // Nothing lasts past the game's end, as nothing lasts past its turn's end (#89, #90).
+  endAllModifiers(state, events);
+  endAllTriggers(state, events);
   pub.status = { kind: "over", winner, reason: "trackEnd" };
   return true;
 }

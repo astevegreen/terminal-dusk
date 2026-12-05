@@ -59,6 +59,13 @@ export function endTurnModifiers(state: GameState, events: GameEvent[]): void {
   for (const { source, mod } of ending) events.push({ kind: "modifierEnded", visibility: "public", source, mod });
 }
 
+/** The game has ended: every modifier still in force is removed, in the order made, each with modifierEnded. */
+export function endAllModifiers(state: GameState, events: GameEvent[]): void {
+  const ending = state.public.modifiers;
+  state.public.modifiers = [];
+  for (const { source, mod } of ending) events.push({ kind: "modifierEnded", visibility: "public", source, mod });
+}
+
 /** Why a modifier's values are unusable, or null: the hook, side, add, min and duration the engine knows. */
 export function badModifier(mod: ModifierSpec, duration: { kind: string }): string | null {
   if (mod?.hook !== "opsValue") return "makes a modifier for a hook the engine doesn't have.";
