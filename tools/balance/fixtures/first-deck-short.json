@@ -1672,5 +1672,47 @@
       "era": "era-3",
       "leftOut": true
     }
-  ]
+  ],
+  "turns": {
+    "games": 2,
+    "endings": [
+      {
+        "reason": "turnLimitReached",
+        "games": 2,
+        "averageTurn": 3,
+        "turns": {
+          "3": 2
+        }
+      }
+    ],
+    "rivalCards": {
+      "lio": {
+        "points": 1.5,
+        "picks": 1.5
+      },
+      "sae": {
+        "points": 1,
+        "picks": 1
+      }
+    },
+    "handsAtEraEnd": [
+      {
+        "era": "era-1",
+        "games": 2,
+        "lio": 5,
+        "sae": 5
+      },
+      {
+        "era": "era-2",
+        "games": 2,
+        "lio": 5,
+        "sae": 5
+      }
+    ],
+    "drawPile": {
+      "reshuffles": 0,
+      "shortRefills": 0,
+      "gamesShort": 0
+    }
+  }
 }

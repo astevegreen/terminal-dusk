@@ -106,3 +106,20 @@ era    cards  used per game  share used  uses per game
 era-1  29     25             0.862       25
 era-2  30     18.67          0.622       18.67
 era-3  31     16.33          0.527       16.33
+
+Game ends (3 games: how each ended, its average end turn and the games ended on each turn)
+end reason        games  average turn  ended on
+turnLimitReached  3      10            turn 10: 3
+
+Rival cards, per side (averages per game: the rival's cards it played for points, each giving the rival its event, and the rival's cards it chose as its opening card)
+side  played for points  opening picks
+LIO   7.33               5.67
+SAE   6                  5
+
+Cards left in hand at each era's end (averages over the games that reached it)
+era    games  LIO  SAE
+era-1  3      5    5
+era-2  3      5    5
+era-3  3      5    5
+
+Draw pile: 0 reshuffles of the discards per game; a hand started a turn short 0 times, in 0 games.

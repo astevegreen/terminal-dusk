@@ -115,6 +115,20 @@ Every pick and play counts, so a card played twice in one game counts twice (but
     the track over its end, or moved it most towards the winner) and their share.
     A crisis does not move the score in these runs. The tool reads only public frames, as the app does.
 
+- **Turns** (every run; the JSON's `turns`, from turn-stats.mjs; #922), read from the spectator's frames and the
+  answer logs:
+  - **Game ends**: for each end reason (for example `trackEnd`, a side reached 20 on the track, or
+    `turnLimitReached`), the games, the average turn they ended on and how many ended on each turn;
+  - **Rival cards, per side**: averages per game of the rival's cards it played for points (each one gave the rival
+    its event) and the rival's cards it chose as its opening card. Neutral cards and its own cards do not count;
+  - **Cards left in hand at each era's end**: the cards each hand held when the era's last turn ended (before the
+    next era's refill), or when the game ended, averaged over the games that reached it;
+  - **Draw pile**: how often per game the discards were shuffled into a new draw pile, and how often a hand started
+    a turn below the hand size because even the discards were empty (with the games that happened in). The deck is
+    never changed to avoid it.
+
+  The plays-per-turn measure (`docs/proposals/plays-per-turn.md`) compares these at `--plays 2` and `--plays 3`.
+
 Averages are rounded to 2 decimal places and shares to 3. These numbers come from Easy AI games of a TEST
 scenario with no victory rule, so they show how the cards flow through a game, not whether the design is good.
 

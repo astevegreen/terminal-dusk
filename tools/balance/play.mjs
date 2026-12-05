@@ -9,6 +9,7 @@ import { ownBlunder } from "./blunder.mjs";
 import { mapSummary } from "./map-stats.mjs";
 import { regionLevels } from "./region-stats.mjs";
 import { scoreSummary } from "./score-stats.mjs";
+import { turnTracker } from "./turn-stats.mjs";
 
 export const SIDES = ["lio", "sae"];
 /** The AI tiers a side can play as, by name. */
@@ -30,7 +31,8 @@ export const matchSeed = (base, i) => `${base}-${i}`;
  * `createPlayer(ruleset, side, seed)` makes each side's player; by default the Easy AI. `tiers` (optional,
  * { lio, sae } of TIERS names) picks each side's tier instead; `createPlayer` wins over it. The summary's `crises`
  * counts the escalation crises each side caused, `techRaces` the tech race attempts each side made, and `blunder`
- * the side that lost to its own crisis (blunder.mjs), or null.
+ * the side that lost to its own crisis (blunder.mjs), or null. `endTurn`, `handsAtEraEnd` and `drawPile` are
+ * turn-stats.mjs's.
  */
 export function playBalanceGame(base, i, config = firstDeckConfig(), { createPlayer, tiers = {} } = {}) {
   const seed = matchSeed(base, i);
@@ -41,6 +43,7 @@ export function playBalanceGame(base, i, config = firstDeckConfig(), { createPla
   const publicEvents = [...frames.spectator.events];
   const eras = eraEndTracker(frames.spectator.view.public);
   const scores = scoreTracker(frames.spectator.view.public);
+  const turns = turnTracker(frames.spectator);
   const players = {
     lio: (createPlayer ?? TIERS[tiers.lio ?? "easy"])(firstDeckRuleset, "lio", 2 * i),
     sae: (createPlayer ?? TIERS[tiers.sae ?? "easy"])(firstDeckRuleset, "sae", 2 * i + 1),
@@ -63,6 +66,7 @@ export function playBalanceGame(base, i, config = firstDeckConfig(), { createPla
       publicEvents.push(...frames.spectator.events);
       scores.observe(frames.spectator);
       eras.observe(frames.spectator);
+      turns.observe(frames.spectator);
       submissions += 1;
       answered = true;
     }
@@ -90,6 +94,7 @@ export function playBalanceGame(base, i, config = firstDeckConfig(), { createPla
     crises,
     techRaces,
     blunder,
+    ...turns.finish(frames.spectator),
   };
 }
 

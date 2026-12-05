@@ -60,6 +60,7 @@ export function formatText(stats, title = "Balance report") {
   if (stats.map !== undefined) lines.push("", ...mapLines(stats.map));
   if (stats.eraEnds !== undefined) lines.push("", ...eraEndLines(stats.eraEnds));
   if (stats.score !== undefined) lines.push("", ...scoreLines(stats.score));
+  if (stats.turns !== undefined) lines.push("", ...turnLines(stats.turns));
   return `${lines.join("\n")}\n`;
 }
 
@@ -147,5 +148,34 @@ function eraLines(byEra) {
     "By era (used per game: distinct cards of the era picked or played by either side, per game; " +
       "share used: that out of the era's cards; uses per game: picks plus plays of its cards)",
     ...table([header, ...rows]),
+  ];
+}
+
+/** The "Turns" section: how and when games ended, rival cards, hands left at each era's end, the draw pile. */
+function turnLines(turns) {
+  const { endings, rivalCards, handsAtEraEnd, drawPile } = turns;
+  const onTurns = (t) =>
+    Object.entries(t)
+      .map(([turn, n]) => `turn ${turn}: ${n}`)
+      .join(", ");
+  return [
+    `Game ends (${turns.games} games: how each ended, its average end turn and the games ended on each turn)`,
+    ...table([
+      ["end reason", "games", "average turn", "ended on"],
+      ...endings.map((e) => [e.reason, e.games, e.averageTurn, onTurns(e.turns)]),
+    ]),
+    "",
+    "Rival cards, per side (averages per game: the rival's cards it played for points, each giving the rival its " +
+      "event, and the rival's cards it chose as its opening card)",
+    ...table([
+      ["side", "played for points", "opening picks"],
+      ...SIDES.map((s) => [LABEL[s], rivalCards[s].points, rivalCards[s].picks]),
+    ]),
+    "",
+    "Cards left in hand at each era's end (averages over the games that reached it)",
+    ...table([["era", "games", "LIO", "SAE"], ...handsAtEraEnd.map((e) => [e.era, e.games, e.lio, e.sae])]),
+    "",
+    `Draw pile: ${drawPile.reshuffles} reshuffles of the discards per game; a hand started a turn short ` +
+      `${drawPile.shortRefills} times, in ${drawPile.gamesShort} games.`,
   ];
 }

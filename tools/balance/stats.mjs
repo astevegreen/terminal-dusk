@@ -4,9 +4,12 @@
 // A summary may also carry `map` (map-stats.mjs): when any game does, the report adds the map numbers under `map`.
 // And `eraEnds` (region-stats.mjs): when any game has one, the report adds the region levels under `eraEnds`.
 // And `score` (score-stats.mjs): when any game has a score track, the report adds the score numbers under `score`.
+// And `endTurn` with `handsAtEraEnd` and `drawPile` (turn-stats.mjs): the report adds game length, rival cards
+// (`affiliationOf(card)` gives each card's side), hands left at each era's end and the draw pile under `turns`.
 import { mapNumbers } from "./map-stats.mjs";
 import { eraEndNumbers } from "./region-stats.mjs";
 import { scoreNumbers } from "./score-stats.mjs";
+import { turnNumbers } from "./turn-stats.mjs";
 
 export const SIDES = ["lio", "sae"];
 export const NO_WINNER_LINE =
@@ -20,7 +23,7 @@ const emptySide = () => ({ picks: 0, event: 0, points: 0, gamesPlayedIn: 0, wins
  * is reported too, in the order first met. `nameOf(id)` gives a card's name. `eras` (optional, see eraNumbers)
  * adds the "By era" numbers under `byEra`; without it the report has no such key.
  */
-export function balanceStats(summaries, { cards = [], nameOf = (id) => id, eras } = {}) {
+export function balanceStats(summaries, { cards = [], nameOf = (id) => id, eras, affiliationOf } = {}) {
   const sides = Object.fromEntries(SIDES.map((s) => [s, { wins: 0, losses: 0, draws: 0, reasons: {} }]));
   const perCard = new Map(cards.map((id) => [id, { lio: emptySide(), sae: emptySide() }]));
   const cardFor = (id) => {
@@ -58,6 +61,7 @@ export function balanceStats(summaries, { cards = [], nameOf = (id) => id, eras 
   const map = mapNumbers(summaries);
   const eraEnds = eraEndNumbers(summaries);
   const score = scoreNumbers(summaries);
+  const turns = turnNumbers(summaries, affiliationOf);
   return {
     games,
     averageAnswers: games === 0 ? 0 : round(answers / games, 2),
@@ -72,6 +76,7 @@ export function balanceStats(summaries, { cards = [], nameOf = (id) => id, eras 
     ...(map === undefined ? {} : { map }),
     ...(eraEnds === undefined ? {} : { eraEnds }),
     ...(score === undefined ? {} : { score }),
+    ...(turns === undefined ? {} : { turns }),
   };
 }
 
