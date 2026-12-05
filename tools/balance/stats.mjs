@@ -32,36 +32,11 @@ export function balanceStats(summaries, { cards = [], nameOf = (id) => id, eras,
   };
   let answers = 0;
   for (const game of summaries) {
-    const { winner, reason } = game.status;
     answers += game.answers;
-    for (const side of SIDES) {
-      const result = sides[side];
-      if (winner === null) result.draws += 1;
-      else if (winner === side) result.wins += 1;
-      else result.losses += 1;
-      result.reasons[reason] = (result.reasons[reason] ?? 0) + 1;
-    }
-    const touched = new Set();
-    for (const answer of game.log) {
-      const value = answer.value;
-      if (value?.kind !== "chooseCard" && value?.kind !== "playCardAs") continue;
-      const counts = cardFor(value.card)[answer.side];
-      if (value.kind === "chooseCard") counts.picks += 1;
-      else counts[value.as] += 1;
-      touched.add(`${answer.side} ${value.card}`);
-    }
-    for (const key of touched) {
-      const [side, card] = key.split(" ");
-      const counts = cardFor(card)[side];
-      counts.gamesPlayedIn += 1;
-      if (winner === side) counts.wins += 1;
-    }
+    countResult(sides, game.status);
+    countCards(game, cardFor);
   }
   const games = summaries.length;
-  const map = mapNumbers(summaries);
-  const eraEnds = eraEndNumbers(summaries);
-  const score = scoreNumbers(summaries);
-  const turns = turnNumbers(summaries, affiliationOf);
   return {
     games,
     averageAnswers: games === 0 ? 0 : round(answers / games, 2),
@@ -72,12 +47,47 @@ export function balanceStats(summaries, { cards = [], nameOf = (id) => id, eras,
       name: nameOf(id),
       ...Object.fromEntries(SIDES.map((s) => [s, sideNumbers(bySide[s])])),
     })),
-    ...(eras === undefined ? {} : { byEra: eraNumbers(summaries, eras) }),
-    ...(map === undefined ? {} : { map }),
-    ...(eraEnds === undefined ? {} : { eraEnds }),
-    ...(score === undefined ? {} : { score }),
-    ...(turns === undefined ? {} : { turns }),
+    ...definedOnly({
+      byEra: eras === undefined ? undefined : eraNumbers(summaries, eras),
+      map: mapNumbers(summaries),
+      eraEnds: eraEndNumbers(summaries),
+      score: scoreNumbers(summaries),
+      turns: turnNumbers(summaries, affiliationOf),
+    }),
   };
+}
+
+/** `sections` without its undefined entries: a report section a run has no numbers for has no key. */
+const definedOnly = (sections) => Object.fromEntries(Object.entries(sections).filter(([, v]) => v !== undefined));
+
+/** Adds one game's result and end reason to each side's record. */
+function countResult(sides, { winner, reason }) {
+  for (const side of SIDES) {
+    const result = sides[side];
+    if (winner === null) result.draws += 1;
+    else if (winner === side) result.wins += 1;
+    else result.losses += 1;
+    result.reasons[reason] = (result.reasons[reason] ?? 0) + 1;
+  }
+}
+
+/** Adds one game's picks and plays to each card's counts, and the game once to each card a side used in it. */
+function countCards(game, cardFor) {
+  const touched = new Set();
+  for (const answer of game.log) {
+    const value = answer.value;
+    if (value?.kind !== "chooseCard" && value?.kind !== "playCardAs") continue;
+    const counts = cardFor(value.card)[answer.side];
+    if (value.kind === "chooseCard") counts.picks += 1;
+    else counts[value.as] += 1;
+    touched.add(`${answer.side} ${value.card}`);
+  }
+  for (const key of touched) {
+    const [side, card] = key.split(" ");
+    const counts = cardFor(card)[side];
+    counts.gamesPlayedIn += 1;
+    if (game.status.winner === side) counts.wins += 1;
+  }
 }
 
 /**
