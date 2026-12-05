@@ -72,6 +72,11 @@
   filter: var(--map-picture-filter);
   pointer-events: none;
 }
+/* A sharp tile is drawn only once its file has loaded (SharpTiles.tsx): empty, some screens outline it, lines across
+   the map. Hidden, it still has its box, so the browser still tells when it comes on the screen. */
+.dm-sharp:not([data-shown]) {
+  visibility: hidden;
+}
 /* On the picture: each region's countries tinted in its tone, grey when closed, and the borders over them. */
 .dm-tint {
   /* The filter (artLayer.tsx) turns the flat shape into a wash with a stronger edge; the opacity is its strongest. */
