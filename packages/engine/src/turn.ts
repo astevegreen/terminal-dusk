@@ -294,6 +294,7 @@ function play(
   budget: Budget,
 ): EngineError | null {
   removeFromHand(state, side, value.card);
+  events.push({ kind: "cardPlayed", visibility: "public", side, card: value.card, as: value.as });
   const card = cardOf(ruleset, value.card);
   const rival = whoseCard(card, side) === "rival";
   const player = rival || value.as === "event" ? side : null;

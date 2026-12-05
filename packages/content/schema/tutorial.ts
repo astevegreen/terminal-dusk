@@ -29,6 +29,7 @@ export const EVENT_KINDS = [
   "abilityRedraw",
   "cardDrawn",
   "cardDrawnHidden",
+  "cardPlayed",
   "cardsDiscarded",
   "contingencyDeckReshuffled",
   "contingencyDrawn",

@@ -18,13 +18,25 @@ const say = (event: GameEvent): string => logLine(event, NAMES);
 
 describe("eventPresentation", () => {
   it("logs a tech race attempt's draw, bonus and move, or that the marker stayed", () => {
-    const attempt = { kind: "techRaceAttempted", visibility: "public", side: "lio", points: 4, cost: 1 } as const;
+    const attempt = {
+      kind: "techRaceAttempted",
+      visibility: "public",
+      side: "lio",
+      card: "l2",
+      points: 4,
+      cost: 1,
+    } as const;
     expect(say({ ...attempt, draw: 3, bonus: 1, from: 0, to: -1, first: true })).toBe(
-      "LIO's tech race attempt draws 3 +1: the marker moves from 0 to -1.",
+      "LIO's tech race attempt with Card L2 draws 3 +1: the marker moves from 0 to -1.",
     );
     expect(say({ ...attempt, draw: 2, bonus: 0, from: 0, to: 0, first: false })).toBe(
-      "LIO's tech race attempt draws 2: no move.",
+      "LIO's tech race attempt with Card L2 draws 2: no move.",
     );
+  });
+  it("logs a played card by name, by who played it and how (#890): its event or its points", () => {
+    const play = { kind: "cardPlayed", visibility: "public", side: "sae", card: "s4" } as const;
+    expect(say({ ...play, as: "event" })).toBe("SAE played Card S4 for its event.");
+    expect(say({ ...play, as: "points" })).toBe("SAE played Card S4 for its points.");
   });
   it("logs a drawn card by its name for the side that drew it", () => {
     const line = say({

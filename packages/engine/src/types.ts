@@ -51,7 +51,7 @@ export type {
 } from "./placingTypes.ts";
 import type { Realigned } from "./realignTypes.ts";
 export type { Realigned, RealignOptions } from "./realignTypes.ts";
-import type { AnswerValue, Decision } from "./decisionTypes.ts";
+import type { AnswerValue, Decision, PlayUse } from "./decisionTypes.ts";
 export type {
   Answer,
   AnswerValue,
@@ -153,6 +153,13 @@ export type OpeningRevealed = {
   visibility: "public";
   picks: [{ card: CardId; by: Side }, { card: CardId; by: Side }];
 };
+/**
+ * `side` played `card` from its hand (turn.ts, play), for its event or its points: a normal play or Hypersonics' extra
+ * play. A rival's card is always played for its points, and its event still runs. Opening picks are told by
+ * openingRevealed instead. This event marks the start of a play; the trigger hook of the same name (HookId) runs once
+ * the play has fully resolved. Public: a played card is face up.
+ */
+export type CardPlayed = { kind: "cardPlayed"; visibility: "public"; side: Side; card: CardId; as: PlayUse };
 /** A new era started: `cardsAdded` of its cards were shuffled into the draw pile. Never which cards. */
 export type EraStarted = { kind: "eraStarted"; visibility: "public"; era: EraId; cardsAdded: number };
 /**
@@ -176,6 +183,7 @@ export type PublicEvent =
   | Realigned
   | EraStarted
   | OpeningRevealed
+  | CardPlayed
   | DrawPileReshuffled
   | PlayPassed
   | ContingencyDrawn

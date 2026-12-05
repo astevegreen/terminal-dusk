@@ -109,6 +109,13 @@ exports[`golden replay: the special abilities > redraws and pays the bonus exact
       },
       "events": [
         {
+          "as": "event",
+          "card": "l2",
+          "kind": "cardPlayed",
+          "side": "lio",
+          "visibility": "public",
+        },
+        {
           "deck": "lio",
           "kind": "contingencyDrawn",
           "value": 1,
@@ -133,6 +140,13 @@ exports[`golden replay: the special abilities > redraws and pays the bonus exact
       },
       "events": [
         {
+          "as": "event",
+          "card": "s2",
+          "kind": "cardPlayed",
+          "side": "sae",
+          "visibility": "public",
+        },
+        {
           "kind": "abilityReady",
           "side": "sae",
           "visibility": "public",
@@ -155,6 +169,13 @@ exports[`golden replay: the special abilities > redraws and pays the bonus exact
         },
       },
       "events": [
+        {
+          "as": "event",
+          "card": "l3",
+          "kind": "cardPlayed",
+          "side": "lio",
+          "visibility": "public",
+        },
         {
           "deck": "lio",
           "kind": "contingencyDrawn",
@@ -184,6 +205,13 @@ exports[`golden replay: the special abilities > redraws and pays the bonus exact
         },
       },
       "events": [
+        {
+          "as": "points",
+          "card": "s3",
+          "kind": "cardPlayed",
+          "side": "sae",
+          "visibility": "public",
+        },
         {
           "amount": 1,
           "kind": "abilityBonus",
@@ -300,6 +328,13 @@ exports[`golden replay: the special abilities > redraws and pays the bonus exact
       },
       "events": [
         {
+          "as": "event",
+          "card": "l4",
+          "kind": "cardPlayed",
+          "side": "lio",
+          "visibility": "public",
+        },
+        {
           "deck": "lio",
           "kind": "contingencyDrawn",
           "value": 1,
@@ -337,6 +372,13 @@ exports[`golden replay: the special abilities > redraws and pays the bonus exact
       },
       "events": [
         {
+          "as": "event",
+          "card": "s4",
+          "kind": "cardPlayed",
+          "side": "sae",
+          "visibility": "public",
+        },
+        {
           "kind": "abilityReady",
           "side": "sae",
           "visibility": "public",
@@ -358,7 +400,15 @@ exports[`golden replay: the special abilities > redraws and pays the bonus exact
           "used": 0,
         },
       },
-      "events": [],
+      "events": [
+        {
+          "as": "points",
+          "card": "s6",
+          "kind": "cardPlayed",
+          "side": "lio",
+          "visibility": "public",
+        },
+      ],
       "turn": 2,
     },
     {
@@ -399,7 +449,15 @@ exports[`golden replay: the special abilities > redraws and pays the bonus exact
           "used": 0,
         },
       },
-      "events": [],
+      "events": [
+        {
+          "as": "points",
+          "card": "l6",
+          "kind": "cardPlayed",
+          "side": "sae",
+          "visibility": "public",
+        },
+      ],
       "turn": 2,
     },
     {

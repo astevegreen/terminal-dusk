@@ -3,10 +3,11 @@
 // event gives those without an answer.
 import type { Answer, GameEvent } from "@terminal-dusk/engine";
 
-/** Throws when a step of `answer` has a placement, intervention, realignment or tech race try that is not its own. */
+/** Throws when a step of `answer` has a played card, placement, intervention, realignment or tech race try that is not its own. */
 export function checkOwnMoves(answer: Answer, events: readonly GameEvent[]): void {
   for (const event of events) {
     switch (event.kind) {
+      case "cardPlayed":
       case "influencePlaced":
       case "intervened":
       case "realigned":

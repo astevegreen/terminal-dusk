@@ -23,6 +23,7 @@ export const tech = (draw: number, from: number, to: number, side: Side = "lio")
   kind: "techRaceAttempted",
   visibility: "public",
   side,
+  card: "c1",
   draw,
   points: 1,
   cost: 1,
