@@ -80,6 +80,11 @@ A card's text names the side that spends; that side spends, whoever played the c
 - **Reading B (only cards played for points):** **Q28-B**: _Until the end of this turn, cards LIO plays for points
   give 1 more point._ / _... give 1 point fewer, never below 1._ / _cards either side plays for points ..._. Reading
   B needs an engine change (the `opsValue` hook would have to tell the two kinds of spend apart).
+- **In the cards today (owner, 4 Dec 2026, #921):** Q28-A-clear read backwards in play ("spends 1 fewer" sounded
+  like a discount, though the side's moves get weaker), so every swing now reads _For the rest of this turn, each
+  spend by SAE is worth 1 less (never below 1)._ / _... is worth 1 more._, with _each spend by either side_ for
+  `side both`. Answer labels say _each of its spends is worth 1 less for the rest of the turn (never below 1)_. The
+  effects are unchanged: the engine still adds the swing to each spend.
 
 ## Open points and their alternative wordings
 

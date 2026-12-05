@@ -142,7 +142,7 @@ Rules-text templates (the rules text says exactly what the JSON does; one senten
 - `draw lio -> d`: _Draw from LIO's Contingency deck._ then _If the result is 4 or more, ...; otherwise ..._
 - `add d +1`: _Add 1 to the result._
 - `ask lio "Q?"`: _LIO chooses: Q If yes, ... If no, ..._ / `ask both`: _Each side chooses: Q LIO, yes: ...; no: ... SAE, yes: ...; no: ..._
-- `mod lio +1 (turn)`: _LIO's plays for points are worth 1 more until the end of the turn._ / `-1 min 1`: _... 1 less, never below 1, ..._
+- `mod lio +1 (turn)`: _For the rest of this turn, each spend by LIO is worth 1 more._ / `-1 min 1`: _... is worth 1 less (never below 1)._ / `side both`: _each spend by either side_ (owner, 4 Dec 2026, #921)
 - `on turnEnd`: _At the end of this turn, ..._ / `on cardPlayed (turn)`: _After every card played this turn, by either side, ..._
 - `flags.removeAfterEvent`: _If this card's event happens, remove it from the game afterwards._
 - `if played sae`: _If SAE played this card, ...; otherwise, ..._ ("played" covers both a play for points and the
