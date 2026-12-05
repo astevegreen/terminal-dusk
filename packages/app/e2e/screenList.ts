@@ -34,7 +34,8 @@ const at =
 export const SCREEN_ROWS: Record<Screen, Row> = {
   vsAi: {
     name: "side picker (Play against the AI)",
-    open: fromHome("Play against the AI"),
+    // The home page's player is free, so the Full Game's entries carry its tag (#913).
+    open: fromHome("Play against the AI Full Game"),
     root: "main.screen",
     button: "main.screen button",
   },
@@ -46,7 +47,7 @@ export const SCREEN_ROWS: Record<Screen, Row> = {
   },
   vsAiFuture: {
     name: "side picker (the 2025-2027 game)",
-    open: fromHome("Play the 2025-2027 game"),
+    open: fromHome("Play the 2025-2027 game Full Game"),
     root: "main.screen",
     button: "main.screen button",
   },

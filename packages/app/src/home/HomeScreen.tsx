@@ -2,7 +2,8 @@
 // slim panel over it holding the game's name, the games against the AI (#767), the tutorial (#642), Play online,
 // developer test mode, the AI's difficulty (#508) and the sound controls (#646). The AI games, the tutorial and test
 // mode need no account; only Play online asks to sign in. Test mode shows only where the app turns it on: the dev
-// server, never a release build (#911). No hooks, so tests can walk it without a browser.
+// server, never a release build (#911). For a free player, the entries that belong to the Full Game carry a "Full Game"
+// tag; tapping one still opens the free game (#686, #913). No hooks, so tests can walk it without a browser.
 import { ERA_1_FREE_BUTTON } from "@terminal-dusk/host/first-deck";
 import type { ReactNode } from "react";
 import { HomeSound } from "../audio/soundControls.tsx";
@@ -28,6 +29,11 @@ const ENTRIES: readonly (readonly [Screen, string])[] = [
   ["testMode", "Test mode"],
 ];
 
+/** The entries that belong to the Full Game: a free player sees them tagged, and they open the free game (#913). */
+const FULL_GAME: ReadonlySet<Screen> = new Set<Screen>(["vsAi", "vsAiFuture"]);
+/** The tag on a Full Game entry for a free player; it is read with the entry's words (#913). */
+export const FULL_GAME_TAG = "Full Game";
+
 /** The home screen; `onPick` opens the chosen screen. */
 export function Home({
   onPick,
@@ -35,6 +41,7 @@ export function Home({
   tier = DEFAULT_TIER,
   onTier = () => {},
   testMode = false,
+  owns = true,
 }: Readonly<{
   onPick: (screen: Screen) => void;
   /** Whether the developer's Test mode entry is on the panel: only in the dev server's build, never in a release. */
@@ -44,6 +51,8 @@ export function Home({
   /** The AI's difficulty the next game against the AI starts with (#508). */
   tier?: AiTier | undefined;
   onTier?: ((tier: AiTier) => void) | undefined;
+  /** Whether the player owns the Full Game; left out, they do, and no entry is tagged (#913). */
+  owns?: boolean | undefined;
 }>) {
   return (
     <main className="home" data-theme={SCREEN_THEME}>
@@ -55,6 +64,7 @@ export function Home({
           {ENTRIES.filter(([screen]) => testMode || screen !== "testMode").map(([screen, text]) => (
             <button key={screen} type="button" style={TAP} onClick={() => onPick(screen)}>
               {text}
+              {!owns && FULL_GAME.has(screen) && <span className="home-tag">{` ${FULL_GAME_TAG}`}</span>}
             </button>
           ))}
         </div>

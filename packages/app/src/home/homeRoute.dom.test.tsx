@@ -5,7 +5,7 @@
 import { ERA_1_FREE_BUTTON } from "@terminal-dusk/host/first-deck";
 import { act } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { App } from "../App.tsx";
+import { App, playerGames } from "../App.tsx";
 import { appGames } from "../appGames.ts";
 import type { OnlineSetup } from "../online/OnlineScreen.tsx";
 import type { SignIn, SignInSnapshot } from "../online/signIn.ts";
@@ -17,6 +17,7 @@ import { settle, testScreen } from "../test/screen.ts";
 import { fakeTimers } from "../transport/test/remoteGame.ts";
 import type { OwnedEntitlements } from "../tutorial/edition.ts";
 import { TIER_KEY } from "../vsAi/difficulty.tsx";
+import { FULL_GAME_TAG } from "./HomeScreen.tsx";
 import type { VsAiOptions } from "../vsAi/session.ts";
 import { standInAi } from "../vsAi/test/standInAi.ts";
 
@@ -60,13 +61,25 @@ const chosenTier = (): string | undefined =>
 const choose = (name: string): Promise<void> => act(async () => radio(name).click());
 
 const ENTRIES = ["Play against the AI", "Play the 2025-2027 game", ERA_1_FREE_BUTTON] as const;
+/** The same entries as a free player reads them: the Full Game's two carry its tag (#913). */
+const FREE_AI = `${ENTRIES[0]} ${FULL_GAME_TAG}`;
+const FREE_FUTURE = `${ENTRIES[1]} ${FULL_GAME_TAG}`;
+const FREE_ENTRIES = [FREE_AI, FREE_FUTURE, ENTRIES[2]] as const;
+const freeGame = playerGames(appGames, false);
 
 describe("each entry opens what its old button opened (#769)", () => {
   it.each([
-    ["an owner", OWNER, [appGames.mapGame.note, appGames.futureGame.note, appGames.freeMapGame.note], "full"],
-    ["a free player", undefined, Array<string>(3).fill(appGames.freeMapGame.note), "free"],
-  ] as const)("for %s", async (_who, entitlements, notes, edition) => {
-    for (const [i, entry] of ENTRIES.entries()) {
+    ["an owner", OWNER, ENTRIES, [appGames.mapGame.note, appGames.futureGame.note, appGames.freeMapGame.note], "full"],
+    // The free game on every entry (#686), its note saying which Full Game entry it stands in for (#913).
+    [
+      "a free player",
+      undefined,
+      FREE_ENTRIES,
+      [freeGame.vsAi!.note, freeGame.vsAiFuture!.note, appGames.freeMapGame.note],
+      "free",
+    ],
+  ] as const)("for %s", async (_who, entitlements, entries, notes, edition) => {
+    for (const [i, entry] of entries.entries()) {
       await mount(entitlements ? { entitlements } : {});
       await press(entry);
       expect(screen.querySelector("h1")!.textContent, entry).toBe("Play against the AI");
@@ -102,7 +115,7 @@ describe("the AI difficulty chosen on the home panel (#508, #769)", () => {
   it("is Medium for a new player, and Medium reaches the game and the Details drawer", async () => {
     await mount({ store: memoryStore() });
     expect(chosenTier()).toBe("medium");
-    await press("Play against the AI");
+    await press(FREE_AI);
     expect(screen.querySelectorAll('input[name="ai-difficulty"]')).toHaveLength(0);
     expect(button("Play as SAE")).toBeDefined();
     await press("Play as LIO");
@@ -115,7 +128,7 @@ describe("the AI difficulty chosen on the home panel (#508, #769)", () => {
     await mount({ store });
     await choose("Hard");
     expect(await store.get(TIER_KEY)).toBe("hard");
-    await press("Play against the AI");
+    await press(FREE_AI);
     await press("Play as SAE");
     expect(made.map((o) => o.tier)).toEqual(["hard"]);
     expect(screen.textContent).toContain("AI difficulty: Hard");
@@ -126,10 +139,10 @@ describe("the AI difficulty chosen on the home panel (#508, #769)", () => {
     await store.set(TIER_KEY, "easy");
     await mount({ store });
     expect(chosenTier()).toBe("easy");
-    await press("Play against the AI");
+    await press(FREE_AI);
     await press("Back");
     expect(chosenTier()).toBe("easy");
-    await press("Play the 2025-2027 game");
+    await press(FREE_FUTURE);
     await press("Play as LIO");
     expect(made.map((o) => o.tier)).toEqual(["easy"]);
   });
@@ -137,7 +150,7 @@ describe("the AI difficulty chosen on the home panel (#508, #769)", () => {
   it("reaches the game with no store at all", async () => {
     await mount();
     await choose("Easy");
-    await press("Play against the AI");
+    await press(FREE_AI);
     await press("Play as LIO");
     expect(made.map((o) => o.tier)).toEqual(["easy"]);
   });
@@ -146,7 +159,7 @@ describe("the AI difficulty chosen on the home panel (#508, #769)", () => {
     let answer: (saved: string) => void = () => {};
     const slow: KeyValueStore = { ...memoryStore(), get: () => new Promise((resolve) => (answer = resolve)) };
     await mount({ store: slow });
-    await press("Play against the AI");
+    await press(FREE_AI);
     await press("Play as LIO");
     await act(async () => answer("hard"));
     await settle();
