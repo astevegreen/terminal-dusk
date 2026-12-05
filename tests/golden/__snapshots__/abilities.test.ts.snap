@@ -305,6 +305,7 @@ exports[`golden replay: the special abilities > redraws and pays the bonus exact
         },
         {
           "deck": "world",
+          "insteadOf": "lio",
           "kind": "contingencyDrawn",
           "value": 4,
           "visibility": "public",
@@ -477,6 +478,7 @@ exports[`golden replay: the special abilities > redraws and pays the bonus exact
       "events": [
         {
           "deck": "world",
+          "insteadOf": "lio",
           "kind": "contingencyDrawn",
           "value": 6,
           "visibility": "public",
