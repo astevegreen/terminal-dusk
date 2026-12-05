@@ -1,5 +1,6 @@
 // Test helpers for spending points on the test map (R16a placing, R16b intervening): a game at LIO's first play,
 // with the influence a test needs, and what one side has in one country.
+import type { AnswerValue } from "../decisionTypes.ts";
 import type { CountryId, GameState, Side, Step } from "../types.ts";
 import { playAnswers, ruleset, startGame } from "./game.ts";
 import { mapSetup } from "./map.ts";
@@ -22,3 +23,13 @@ export function mapGame(counts?: Record<CountryId, { lio?: number; sae?: number 
 /** `side`'s influence in `country`. */
 export const countOf = (state: GameState, country: CountryId, side: Side): number =>
   state.public.influence!.find((e) => e.country === country)![side];
+
+// The next draw and the action choice, shared with the tech race helpers.
+export { choose, nextDraw } from "./techRace.ts";
+
+/** The action-menu answer that intervenes in `country`. */
+export const interveneIn = (country: CountryId): AnswerValue => ({
+  kind: "chooseAction",
+  action: "intervene",
+  country,
+});

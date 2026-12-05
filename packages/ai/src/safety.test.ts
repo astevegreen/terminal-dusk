@@ -1,7 +1,7 @@
 import { viewFor } from "@terminal-dusk/engine";
 import type { AnswerValue, PlayerView } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
-import { crisisShare, expectedCrisisCost, safetyScore } from "./safety.ts";
+import { crisisShare, expectedCrisisCost, forcedCrisis, safetyScore } from "./safety.ts";
 import { escalationRuleset, newMapGame } from "./test/mapGames.ts";
 import { MEDIUM_WEIGHTS } from "./weights/medium.ts";
 
@@ -89,5 +89,65 @@ describe("safetyScore", () => {
 
   it("gives that reward up when one of its own other cards would then cause a crisis", () => {
     expect(score(viewAt(3, ["x2"]), "x1", pick("x1"))).toBe(0);
+  });
+});
+
+describe("an opening pick when the rival's opening card may intervene first (#910)", () => {
+  const crisis = -MEDIUM_WEIGHTS.crisis;
+  // x1 prints 0 ops and raises Escalation by 1; x25 prints 4 ops (the most any card prints) and raises it by 1.
+  const saeView = (level: number): PlayerView => {
+    const view = viewFor(newMapGame(2), "sae");
+    return { ...view, public: { ...view.public, escalation: level } } as PlayerView;
+  };
+  const saeScore = (view: PlayerView, id: string, answer: AnswerValue) =>
+    safetyScore(escalationRuleset, view, "sae", card(id), answer, MEDIUM_WEIGHTS);
+
+  it("as SAE at 4, a pick that raises by 1 is charged a crisis: LIO's card resolves first on a tie and may raise to 5", () => {
+    const view = saeView(4);
+    expect(saeScore(view, "x1", pick("x1"))).toBeCloseTo(crisis * expectedCrisisCost(view, "sae"));
+  });
+
+  it("as SAE at 3, the same pick is not charged: 3 + 1 + 1 stays below 6", () => {
+    expect(saeScore(saeView(3), "x1", pick("x1"))).toBeGreaterThanOrEqual(0);
+  });
+
+  it("as LIO, a pick that no rival card can out-op resolves first, so at 4 it is not charged", () => {
+    expect(card("x25").ops).toBe(4);
+    expect(score(viewAt(4), "x25", pick("x25"))).toBeGreaterThanOrEqual(0);
+    expect(score(viewAt(4), "x1", pick("x1"))).toBeCloseTo(crisis * expectedCrisisCost(viewAt(4), "lio"));
+  });
+
+  it("playing the same card as an event at 4 is not charged: Medium sees the board when it plays", () => {
+    expect(saeScore(saeView(4), "x1", play("x1", "event"))).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe("forcedCrisis: a hand that must cause a crisis this turn (#910)", () => {
+  // x1 is LIO's card and raises Escalation by 1; x3 is neutral and lowers it. SAE plays at odd play counts.
+  const pubAt = (level: number, playsMade: number) => {
+    const pub = viewAt(level).public;
+    return { ...pub, playsPerTurn: 2, playsMade };
+  };
+  const forced = (level: number, playsMade: number, hand: string[], side: "lio" | "sae" = "sae") =>
+    forcedCrisis(escalationRuleset, pubAt(level, playsMade), hand, side);
+
+  it("at Escalation 5, with only the rival's raising card in hand and one play left, the crisis is forced", () => {
+    expect(forced(5, 3, ["x1"])).toBe(true);
+  });
+
+  it("the same card as its own is not forced: it can go for points, and its event never runs", () => {
+    expect(forced(5, 2, ["x1"], "lio")).toBe(false);
+  });
+
+  it("with no play left this turn, nothing is forced", () => {
+    expect(forced(5, 4, ["x1"])).toBe(false);
+  });
+
+  it("a safe card beside it, with one play left, is not forced", () => {
+    expect(forced(5, 3, ["x1", "x3"])).toBe(false);
+  });
+
+  it("at Escalation 4 the rival's +1 card is safe, so nothing is forced", () => {
+    expect(forced(4, 3, ["x1"])).toBe(false);
   });
 });

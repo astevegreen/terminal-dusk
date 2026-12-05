@@ -1,7 +1,7 @@
 // The Escalation track (docs/design/map-and-points.md, "Escalation"): one shared public number from 0 to 6, in a
 // game with a map only. It starts at 2, falls by 1 at the end of each turn (turn.ts), and reaching 6 is a crisis:
 // the side that caused it draws one card from its own Contingency deck and loses that many points of score (on a map
-// with scoring), and Escalation drops to 3. Interventions (R16b) and cards (R18) will call the raise and lower below.
+// with scoring), and Escalation drops to 3. Interventions in a battleground (#910) and cards (R18) call the raise and lower below.
 import { drawPlain } from "./contingency.ts";
 import { moveScore } from "./scoring.ts";
 import type { GameEvent, GameState, Side } from "./types.ts";

@@ -72,7 +72,13 @@ export function playBalanceGame(base, i, config = firstDeckConfig(), { createPla
   const eraEnds = eras.finish(frames.spectator.view.public);
   const crises = countBySide(publicEvents, "escalationCrisis");
   const techRaces = countBySide(publicEvents, "techRaceAttempted");
-  const score = scoreSummary(scores.start, frames.spectator.view.public.score, record.status, scores.rows);
+  const score = scoreSummary(
+    scores.start,
+    frames.spectator.view.public.score,
+    record.status,
+    scores.rows,
+    crisisMoves(publicEvents),
+  );
   const blunder = ownBlunder(record.status, publicEvents, frames.spectator.view.public.score ?? 0);
   return {
     status: record.status,
@@ -85,6 +91,14 @@ export function playBalanceGame(base, i, config = firstDeckConfig(), { createPla
     techRaces,
     blunder,
   };
+}
+
+/** How far `events`' escalation crises moved the score track, towards SAE positive: each moves it towards the rival. */
+export function crisisMoves(events) {
+  let moved = 0;
+  for (const event of events)
+    if (event.kind === "escalationCrisis") moved += event.side === "lio" ? event.value : -event.value;
+  return moved;
 }
 
 /** How many of `events` are of `kind`, by the side each names. */

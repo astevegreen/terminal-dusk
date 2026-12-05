@@ -1,11 +1,16 @@
 // The Medium tier's Escalation safety (docs/design/map-and-points.md, "Escalation"): a raise to 6 is a crisis that
 // costs the side that caused it the number it draws from its own Contingency deck, so Medium never makes one itself.
 // Uses the cards it has not seen to tell whether a high Escalation is a danger to the rival (unseen.ts).
-import type { AnswerValue, CardDef, PlayerView, PublicState, Ruleset, Side } from "@terminal-dusk/engine";
+import type { AnswerValue, CardDef, CardId, PlayerView, PublicState, Ruleset, Side } from "@terminal-dusk/engine";
 import { escalationEffect, unseenCards } from "./unseen.ts";
 import type { MediumWeights } from "./types.ts";
 
 const ESCALATION_MAX = 6;
+/**
+ * How far the rival's opening card can raise Escalation before Medium's own opening event runs: one intervention in a
+ * battleground (#910), when the rival plays it for points.
+ */
+const RIVAL_OPENING_RAISE = 1;
 /** The draw a deck with nothing left to go on would give, on average (draws run 1 to 6). */
 const DEFAULT_DRAW = 3.5;
 
@@ -14,6 +19,15 @@ function eventRuns(card: CardDef, answer: AnswerValue, side: Side): boolean {
   if (answer.kind === "chooseCard") return true;
   if (answer.kind !== "playCardAs") return false;
   return answer.as === "event" || (card.affiliation !== "neutral" && card.affiliation !== side);
+}
+
+/**
+ * Whether the rival's opening card may resolve before `card`, Medium's opening pick: the engine resolves more ops first,
+ * LIO's card on a tie. The rival's pick is secret, so any card `side` has not seen may be it.
+ */
+function rivalMayOpenFirst(ruleset: Ruleset, view: PlayerView, side: Side, card: CardDef): boolean {
+  const most = Math.max(-1, ...unseenCards(ruleset, view).map((c) => c.ops));
+  return side === "sae" ? most >= card.ops : most > card.ops;
 }
 
 /** What a crisis `side` caused is expected to cost: the mean of the numbers left in its Contingency deck. */
@@ -54,11 +68,38 @@ export function safetyScore(
   if (level === undefined || !eventRuns(card, answer, side)) return 0;
   const { up, down } = escalationEffect(card);
   if (up === 0) return 0;
-  if (level + up >= ESCALATION_MAX) return -weights.crisis * expectedCrisisCost(view, side);
+  // An opening pick is secret, so the rival's opening card may raise Escalation first; a played card sees the board.
+  const raisedFirst =
+    answer.kind === "chooseCard" && rivalMayOpenFirst(ruleset, view, side, card) ? RIVAL_OPENING_RAISE : 0;
+  if (level + raisedFirst + up >= ESCALATION_MAX) return -weights.crisis * expectedCrisisCost(view, side);
   const after = Math.max(0, level + up - down);
   const ownTrap = (view.mine?.hand ?? []).some((id) => {
     const other = ruleset.cards.find((c) => c.id === id);
     return id !== card.id && other !== undefined && after + escalationEffect(other).up >= ESCALATION_MAX;
   });
   return ownTrap ? 0 : weights.trap * crisisShare(ruleset, view, side, after);
+}
+
+/** The card plays `side` still owes this turn: plays alternate, LIO's at an even count; Hypersonics' extra one is not counted. */
+function playsLeft(pub: PublicState, side: Side): number {
+  let left = 0;
+  for (let made = pub.playsMade; made < 2 * pub.playsPerTurn; made++) if (made % 2 === (side === "lio" ? 0 : 1)) left++;
+  return left;
+}
+
+/**
+ * Whether `hand` leaves `side` no way out of a crisis this turn (#910): it owes more plays than it holds safe cards,
+ * and still holds a card. A card is safe when it is its own or neutral (played for points, its event never runs), or
+ * when its event would not raise Escalation from `pub`'s level to 6. A rival's card whose event would is never safe:
+ * its event runs either way.
+ */
+export function forcedCrisis(ruleset: Ruleset, pub: PublicState, hand: readonly CardId[], side: Side): boolean {
+  const level = pub.escalation;
+  if (level === undefined || hand.length === 0) return false;
+  const safe = hand.filter((id) => {
+    const card = ruleset.cards.find((c) => c.id === id);
+    if (card === undefined || card.affiliation === side || card.affiliation === "neutral") return true;
+    return level + escalationEffect(card).up < ESCALATION_MAX;
+  }).length;
+  return safe < Math.min(playsLeft(pub, side), hand.length);
 }

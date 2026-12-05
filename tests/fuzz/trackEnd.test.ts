@@ -54,4 +54,13 @@ describe("random games on the test map with a short score track", () => {
     },
     Math.max(120_000, GAMES * 300),
   );
+
+  it("game 667: an intervention's crisis ends the game at the track's end before the play's cardPlayed hook (#910)", () => {
+    // Found by the 10,000-game run: LIO's battleground intervention raised Escalation to 6, LIO's crisis moved the
+    // track to SAE's end, and the game ended with SAE's c24 cardPlayed trigger still waiting for that play.
+    const { final } = playShortTrackGame(667);
+    expect(final.public.status).toEqual({ kind: "over", winner: "sae", reason: "trackEnd" });
+    expect(final.public.escalation).toBe(6);
+    expect(final.public.triggers).toEqual([]);
+  });
 });

@@ -124,9 +124,11 @@ describe("the AI and the tech race step powers", () => {
         for (const marker of [-3, 3]) {
           const seen = play(seed, marker, "medium");
           expect(seen.over).toBe(true);
-          for (const state of seen.extraPlays) {
-            // Below Escalation 3 no first-deck card can raise it to 6, so every card in hand is safe.
-            if ((state.public.escalation ?? 0) > 2) continue;
+          for (const offer of seen.extraPlays) {
+            // At Escalation 2 no play can reach 6, so every card in hand is safe: a first-deck card's event raises
+            // it by 1 at most, and an intervention in a battleground by 1 more (#910). Since #910 these games reach
+            // their extra plays at Escalation 3 or above, so the test sets it to 2, as the crisis test sets it to 5.
+            const state = { ...offer, public: { ...offer.public, escalation: 2 } };
             offered++;
             const side = state.public.pending[0]!.side;
             const answer: AnswerValue | null = mediumAnswer(

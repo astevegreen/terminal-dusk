@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { balanceConfig } from "./config.mjs";
 import { numbersError, applyNumbers } from "./numbers.mjs";
 import { scenarioConfig } from "./config.mjs";
-import { playBalanceGame } from "./play.mjs";
+import { crisisMoves, playBalanceGame } from "./play.mjs";
 import { howEnded, scoreNumbers, scoreSummary } from "./score-stats.mjs";
 import { runBalance } from "./run.mjs";
 import { formatText } from "./report.mjs";
@@ -87,6 +87,17 @@ test("numbers can give the map scoring, and refuse scoring that does not fit", (
   for (const [numbers, reason] of cases) assert.match(numbersError(numbers, map) ?? "fits", reason);
 });
 
+test("each escalation crisis moves the track towards the rival of the side that caused it (#910)", () => {
+  const events = [
+    { kind: "escalationCrisis", side: "lio", value: 3 },
+    { kind: "regionScored", region: "x", lio: 2, sae: 0 },
+    { kind: "escalationCrisis", side: "sae", value: 5 },
+  ];
+  assert.equal(crisisMoves(events), -2, "LIO's crisis +3 towards SAE, SAE's crisis -5 towards LIO");
+  assert.equal(crisisMoves([]), 0);
+  assert.equal(scoreSummary(0, 1, { winner: "sae", reason: "turnLimitReached" }, [], 1).crisisMoves, 1);
+});
+
 test("a real scored game ends with a track position, and its regions' points add up to the track's moves", () => {
   const config = balanceConfig({ ...RUN, numbers: { scoring: scoring(20, 0, FLAT) } });
   const game = playBalanceGame("x13", 0, config);
@@ -102,7 +113,8 @@ test("a real scored game ends with a track position, and its regions' points add
   const order = [...new Set(eras)];
   assert.deepEqual(order, ["era-1", "era-2", "era-3"].slice(0, order.length), "eras come in order, none skipped");
   for (const era of order) assert.ok(eras.filter((e) => e === era).length <= 6, `${era} scores each region once`);
-  const moved = game.score.rows.reduce((n, r) => n + r.sae - r.lio, 0);
+  // Region scoring and escalation crises are the only things that move the track (#910 made crises common).
+  const moved = game.score.rows.reduce((n, r) => n + r.sae - r.lio, 0) + game.score.crisisMoves;
   if (game.score.how !== "trackEnd") assert.equal(game.score.final, moved, "no clamping, so the points add up");
   assert.equal(
     playBalanceGame("x13", 0, unscored(scenarioConfig("six-region"))).score,

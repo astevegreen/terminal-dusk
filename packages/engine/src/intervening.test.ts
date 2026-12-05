@@ -19,26 +19,10 @@ import {
   withCards,
 } from "./test/game.ts";
 import { mapSetup } from "./test/map.ts";
-import { countOf, mapGame, spend } from "./test/mapGame.ts";
+import { choose, countOf, interveneIn, mapGame, nextDraw, spend } from "./test/mapGame.ts";
 
-/** `state` with `side`'s next Contingency draw set to `value` (the deck keeps the same cards). */
-function nextDraw(state: GameState, side: Side, value: number): GameState {
-  const order = state.secret.contingency[side];
-  const at = order.indexOf(value);
-  if (at < 0) throw new Error(`${side}'s deck has no ${value} left`);
-  const reordered = [value, ...order.slice(0, at), ...order.slice(at + 1)];
-  return { ...state, secret: { ...state.secret, contingency: { ...state.secret.contingency, [side]: reordered } } };
-}
-
-/** The answer to the action choice `state` has open. */
-function choose(state: GameState, value: AnswerValue) {
-  const d = state.public.pending[0];
-  if (d?.kind !== "chooseAction") throw new Error(`no action choice pending: ${JSON.stringify(state.public.pending)}`);
-  return { decisionId: d.id, side: d.side, value };
-}
 const placeAction: AnswerValue = { kind: "chooseAction", action: "place" };
 const realignAction: AnswerValue = { kind: "chooseAction", action: "realign" };
-const interveneIn = (country: CountryId): AnswerValue => ({ kind: "chooseAction", action: "intervene", country });
 
 const intervened = (events: readonly GameEvent[]) => events.filter((e) => e.kind === "intervened");
 

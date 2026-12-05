@@ -7,7 +7,7 @@ import { primeBonus } from "./command.ts";
 import { answerOps, namedCard } from "./easy.ts";
 import { boardValue } from "./evaluate.ts";
 import { guessHidden } from "./guess.ts";
-import { crisisCost, safetyScore } from "./safety.ts";
+import { crisisCost, forcedCrisis, safetyScore } from "./safety.ts";
 import { drawVariants } from "./techRace.ts";
 import type { MediumWeights } from "./types.ts";
 
@@ -16,6 +16,12 @@ type Guessed = ReturnType<typeof reconstruct>;
 
 /** The value of winning or losing the game outright: past anything the board can be worth. */
 export const GAME_END = 1000;
+
+/**
+ * What a crisis `side` causes costs on the board's scale, before its draw: half a game, more than any board swing, less
+ * than a won or lost game (#910: interventions in battlegrounds make crises reachable by board-scale answers).
+ */
+export const CRISIS_ON_BOARD = GAME_END / 2;
 
 /** What a finished game is worth to `side`: nothing for a draw, GAME_END for a win, -GAME_END for a loss. */
 function endValue(winner: Side | null, side: Side): number {
@@ -49,7 +55,13 @@ function afterValue(
   }
   // An answer that makes Escalation reach 6 (an intervention in a battleground) is a crisis for the side that gave it.
   const crises = applied.value.events.filter((e) => e.kind === "escalationCrisis" && e.side === side).length;
-  return boardValue(next.public, side, weights) - crises * weights.crisis * crisisCost(state.public, side);
+  // A state that leaves it only cards that must cause a crisis this turn costs one more (#910's rise can do that).
+  const forced = forcedCrisis(ruleset, next.public, next.private[side].hand, side) ? 1 : 0;
+  return (
+    boardValue(next.public, side, weights) -
+    crises * (CRISIS_ON_BOARD + weights.crisis * crisisCost(state.public, side)) -
+    forced * (CRISIS_ON_BOARD + weights.crisis * crisisCost(next.public, side))
+  );
 }
 
 const ATTEMPT: AnswerValue = { kind: "chooseAction", action: "techRace" };

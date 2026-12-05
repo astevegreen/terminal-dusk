@@ -102,6 +102,17 @@ describe("a crisis on a map with scoring", () => {
     expect(after.state.public.stack).toEqual([]);
   });
 
+  it("a game ended at the track's end leaves no modifier or trigger in force, each with its ended event (#910)", () => {
+    const modifier = { op: "modifier", mod: { hook: "opsValue", side: "lio", add: 1 }, duration: { kind: "turnEnd" } };
+    const trigger = { op: "trigger", hook: "turnEnd", do: [lower], duration: { kind: "turnEnd" } };
+    const { after } = crisisBy("lio", [modifier as Step, trigger as Step, raise], 9);
+    expect(after.state.public.status).toMatchObject({ kind: "over", reason: "trackEnd" });
+    expect(after.state.public.modifiers).toEqual([]);
+    expect(after.state.public.triggers).toEqual([]);
+    expect(after.events.filter((e) => e.kind === "modifierEnded")).toHaveLength(1);
+    expect(after.events.filter((e) => e.kind === "triggerEnded")).toHaveLength(1);
+  });
+
   it("a crisis that ends the game leaves Escalation at 6: the track move is its last event", () => {
     const { after } = crisisBy("sae", [raise], -9);
     expect(order(after.events)).toEqual(["escalationChanged", "escalationCrisis", "scoreChanged"]);

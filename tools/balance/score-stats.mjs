@@ -19,9 +19,10 @@ export function howEnded(status) {
  * One game's score numbers, or null when the game has no score track (`start` undefined). `rows` are the game's
  * regionScored events in order, each { era, region, lio, sae }; `status` is the final status. The deciding region is
  * the one that pushed the track over its end (trackEnd), else the one that moved the track most towards the winner
- * over the whole game (the earliest, on a tie); an even game has none.
+ * over the whole game (the earliest, on a tie); an even game has none. `crisisMoves` is how far the game's escalation
+ * crises moved the track, towards SAE positive (#910: interventions make crises common, and each moves the score).
  */
-export function scoreSummary(start, final, status, rows) {
+export function scoreSummary(start, final, status, rows, crisisMoves = 0) {
   if (start === undefined || final === undefined) return null;
   const how = howEnded(status);
   let decider = null;
@@ -38,7 +39,7 @@ export function scoreSummary(start, final, status, rows) {
       }
     }
   }
-  return { start, final, winner: status.winner, how, decider, rows };
+  return { start, final, winner: status.winner, how, decider, rows, crisisMoves };
 }
 
 /** Rows for one group key: games that scored it, average points each side got and the net swing (SAE minus LIO). */

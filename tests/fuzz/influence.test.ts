@@ -2,10 +2,12 @@
 // and random games started with the content test map (TEST_MAP_SCENARIO) run it, with every other check, on
 // every step.
 import { scenarioSetup, TEST_MAP_SCENARIO } from "@terminal-dusk/content";
-import { createGame } from "@terminal-dusk/engine";
+import { createGame, isBattleground } from "@terminal-dusk/engine";
 import type { GameState, PublicState, Setup } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { checkInfluence } from "./checks.ts";
+import { withSteps } from "./coverage.ts";
+import type { GameStep, StepWatcher } from "./coverage.ts";
 import { mapGameCount, playGame, randomChooser, randomGame, ruleset } from "./play.ts";
 import type { Played } from "./play.ts";
 import { seededRng } from "./random.ts";
@@ -21,11 +23,35 @@ const GAMES = mapGameCount(process.env["FUZZ_GAMES"]);
 const testMap = (): NonNullable<Setup["map"]> => scenarioSetup(TEST_MAP_SCENARIO).map!;
 
 /** Map game `game`: fuzz game `game`'s random setup with the content test map, played by the random chooser. */
-function playMapGame(game: number): Played {
+function playMapGame(game: number, watch?: StepWatcher): Played {
   const rng = seededRng(game);
   const { setup, seed } = randomGame(rng, game);
   const label = `Map game ${game} (playMapGame(${game}) plays it again)`;
-  return playGame(ruleset, label, onTestMap(setup), seed, randomChooser(ruleset, rng));
+  return playGame(ruleset, label, onTestMap(setup), seed, randomChooser(ruleset, rng), watch);
+}
+
+/**
+ * Follows Escalation through a game's steps: it starts at 2, each escalationChanged moves it from where it is, and
+ * on the test map (no card or tech step raises it) every rise comes from an intervention in a battleground (#910):
+ * one rise for each. Returns where it ends.
+ */
+function followEscalation(steps: readonly GameStep[]): number {
+  let at = 2;
+  let rises = 0;
+  let battlegroundInterventions = 0;
+  for (const { before, events } of steps) {
+    for (const e of events) {
+      if (e.kind === "intervened" && before !== null && isBattleground(before.public, e.country)) {
+        battlegroundInterventions++;
+      }
+      if (e.kind !== "escalationChanged") continue;
+      expect(e.from).toBe(at);
+      if (e.to > e.from) rises++;
+      at = e.to;
+    }
+  }
+  expect(rises).toBe(battlegroundInterventions);
+  return at;
 }
 
 /** The state createGame makes from fuzz game 1's setup, with the test map unless `withMap` is false. */
@@ -114,17 +140,25 @@ describe("random games with the content test map", () => {
     () => {
       let finished = 0;
       let laterEra = 0;
+      let battlegroundRises = 0;
       for (let game = 1; game <= GAMES; game++) {
-        const { final, record } = playMapGame(game);
+        const { played, steps } = withSteps((watch) => playMapGame(game, watch));
+        const { final, record } = played;
         if (final.public.era !== record.setup.firstEra) laterEra++;
         expect(final.public.influence!.map((e) => e.country)).toEqual(testMap().countries.map((c) => c.id));
-        // Escalation starts at 2 and falls by 1 at the end of every turn, the last included (R17a).
-        expect(final.public.escalation).toBe(Math.max(0, 2 - record.setup.turns));
+        // Escalation starts at 2, falls by 1 at the end of every turn (R17a) and rises by 1 for each intervention in
+        // a battleground (#910): the events account for every move, and for where it ends.
+        expect(final.public.escalation).toBe(followEscalation(steps));
+        if (steps.some((s) => s.events.some((e) => e.kind === "escalationChanged" && e.to > e.from))) {
+          battlegroundRises++;
+        }
         if (final.public.status.kind === "over") finished++;
       }
       expect(finished).toBe(GAMES);
       // Some games end in a later era, so the era check also runs after an era has entered.
       expect(laterEra).toBeGreaterThan(0);
+      // Some games raise Escalation, so the rise is followed too.
+      expect(battlegroundRises).toBeGreaterThan(0);
     },
     Math.max(120_000, GAMES * 300),
   );

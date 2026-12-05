@@ -3,9 +3,13 @@
 // rival has influence (no adjacency needed), draws one card from its own Contingency deck (a side's own action,
 // contingency-deck.md), and the result is draw + points - 2 x stability. Above 0, that much rival influence comes
 // off (stopping at 0) and the rest goes on as the side's own. A region Escalation has closed takes no
-// interventions ("Thresholds close regions"). Escalation rising for a battleground is R17, not here.
+// interventions ("Thresholds close regions"). An intervention in a country that is a battleground in the current era
+// raises Escalation by 1 whatever its result, caused by the intervening side, so a raise to 6 is its crisis
+// ("Escalation": Rises, Who caused it; #910).
+import { isBattleground } from "./battlegrounds.ts";
 import { isRegionClosed } from "./closedRegions.ts";
 import { drawContingency } from "./contingency.ts";
+import { raiseEscalation } from "./escalation.ts";
 import { addInfluence, removeInfluence } from "./influence.ts";
 import { AI_STEP, techHolds } from "./techRace.ts";
 import { otherSide } from "./types.ts";
@@ -23,7 +27,7 @@ export function interveneTargets(state: PublicState, side: Side): CountryId[] {
 
 /**
  * Runs one intervention by `side` in `country` with `points`: draws from `side`'s Contingency deck, then removes
- * and adds influence by the result, and tells everyone (intervened). Edits `state`, apply's working copy, in
+ * and adds influence by the result, and tells everyone (intervened). In a battleground Escalation then rises by 1. Edits `state`, apply's working copy, in
  * place. The caller has checked `country` against interveneTargets.
  */
 export function intervene(state: GameState, side: Side, country: CountryId, points: number, events: GameEvent[]): void {
@@ -52,4 +56,5 @@ export function intervene(state: GameState, side: Side, country: CountryId, poin
     added,
   };
   events.push(tech === 1 ? { ...event, tech } : event);
+  if (isBattleground(state.public, country)) raiseEscalation(state, 1, side, events);
 }

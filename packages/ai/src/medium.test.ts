@@ -5,6 +5,7 @@ import type { AnswerValue, Ruleset } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { mediumAnswer } from "./medium.ts";
 import { seededRandom } from "./random.ts";
+import { forcedCrisis } from "./safety.ts";
 import { escalationRuleset, newFirstDeckMapGame, newMapGame, newSixRegionMapGame } from "./test/mapGames.ts";
 import { playEasy } from "./test/playEasy.ts";
 import { applyAnswer, applyTo, newGame, ruleset } from "./test/testGames.ts";
@@ -142,6 +143,46 @@ describe("the Medium tier", () => {
           seededRandom(seed),
         )!;
         expect(causes(answer)).toBe(false);
+      }
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+
+  it("at Escalation 4, holding only LIO's +1 card with a play left, SAE picks no action that forces it a crisis (#910)", () => {
+    // x1 is LIO's card and raises Escalation by 1. An intervention in a battleground takes Escalation to 5, and then
+    // SAE's last card must be x1, whose event runs even for points: a crisis it cannot avoid. Medium prices that at
+    // half a game (CRISIS_ON_BOARD), more than any board swing, so it places, realigns or intervenes elsewhere. The
+    // play count is set back to the turn's start, so SAE still owes a play after this one.
+    let checked = 0;
+    for (let seed = 1; seed <= 6; seed++) {
+      const menus: TestState[] = [];
+      playEasy(escalationRuleset, newMapGame(seed), MEDIUM_WEIGHTS, seededRandom(seed), {
+        applied: (before) => {
+          if (before.public.pending.some((d) => d.kind === "chooseAction" && d.side === "sae")) menus.push(before);
+        },
+      });
+      for (const menu of menus) {
+        const decision = menu.public.pending.find((d) => d.kind === "chooseAction")!;
+        const state: TestState = {
+          ...menu,
+          public: { ...menu.public, escalation: 4, playsMade: 0 },
+          private: { ...menu.private, sae: { ...menu.private.sae, hand: ["x1"] } },
+        };
+        const forces = (value: AnswerValue): boolean => {
+          const after = applyTo(escalationRuleset, state, { decisionId: decision.id, side: "sae", value }).state;
+          return forcedCrisis(escalationRuleset, after.public, after.private.sae.hand, "sae");
+        };
+        const legal = legalAnswers(escalationRuleset, state, "sae");
+        if (!legal.some(forces) || legal.every(forces)) continue;
+        checked++;
+        const answer = mediumAnswer(
+          escalationRuleset,
+          viewFor(state, "sae"),
+          "sae",
+          MEDIUM_WEIGHTS,
+          seededRandom(seed),
+        )!;
+        expect(forces(answer)).toBe(false);
       }
     }
     expect(checked).toBeGreaterThan(0);
