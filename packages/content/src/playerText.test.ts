@@ -1,12 +1,21 @@
 // #917: every card's short player text (text.playerText) says what its effect does and nothing it does not: the same
 // sides, amounts, branches and Escalation moves, in deck-plan.md's "Player-text guidelines". The rules text stays the
-// authority. The eras done so far are listed here; the list grows by one era per pull request.
+// authority. It covers every card in packages/content/cards: Era 1, 2, 3 and the future cards.
+import { readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ERA_1_CARDS } from "./era1.ts";
 import type { Card } from "./era1.ts";
-import { ERA_2_CARDS } from "./era2Files.ts";
+import { FIRST_DECK_CARDS } from "./firstDeckRules.ts";
 
-const DONE: readonly Card[] = [...ERA_1_CARDS, ...ERA_2_CARDS];
+const DONE: readonly Card[] = FIRST_DECK_CARDS;
+
+/** How many card files packages/content/cards holds, in all its era folders. */
+const cardFiles = (): number => {
+  const root = new URL("../cards/", import.meta.url);
+  return readdirSync(root).reduce(
+    (n, era) => n + readdirSync(new URL(`${era}/`, root)).filter((file) => file.endsWith(".json")).length,
+    0,
+  );
+};
 
 const SIDE = { lio: "LIO", sae: "SAE" } as const;
 const RIVAL = { lio: "SAE", sae: "LIO" } as const;
@@ -33,7 +42,7 @@ const sorted = (values: Iterable<number>) => [...new Set(values)].sort((a, b) =>
 
 describe("the cards' player text (#917)", () => {
   it("every card of the eras done so far has one", () => {
-    expect(DONE).toHaveLength(29 + 30);
+    expect(DONE).toHaveLength(cardFiles());
     for (const card of DONE) expect(card.text.playerText, card.id).toBeTruthy();
   });
 
@@ -147,7 +156,7 @@ describe("the cards' player text (#917)", () => {
   // A step after a draw's or a one-side choice's branches happens whatever the result, so it must not read as part of
   // the last branch (the reviewer, #932 and era 2): "Whatever the draw, ..." / "Either way, ...".
   it("says 'Whatever the draw,' or 'Either way,' for a step that follows a draw's or a choice's branches", () => {
-    const DOES = new Set(["spendPoints", "escalate", "modifier", "trigger", "marker"]);
+    const DOES = new Set(["spendPoints", "escalate", "modifier", "trigger", "marker", "discardFromHand", "revealHand"]);
     for (const card of DONE) {
       for (const list of stepListsIn(card.effect)) {
         list.forEach((step, i) => {
@@ -157,6 +166,10 @@ describe("the cards' player text (#917)", () => {
           if (cond.op === "atLeast" || cond.op === "atMost")
             expect(text(card), card.id).toMatch(/[Ww]hatever the draw,/);
           if (cond.op === "yes" && cond.side === undefined) expect(text(card), card.id).toContain("Either way,");
+          // agy on #934: after "When SAE plays this: ...", a step for either player says "Whoever plays this, ...".
+          if (cond.op === "playedBy" && step.else === undefined) {
+            expect(text(card), card.id).toContain("Whoever plays this,");
+          }
         });
       }
     }

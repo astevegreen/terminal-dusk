@@ -65,6 +65,7 @@
   "text": {
     "name": "Hong Kong Security Law",
     "rules": "If One country, two systems is lasting, SAE spends 3 points on one action; otherwise, SAE spends 2 points on one action. LIO chooses: Impose sanctions? If yes, LIO spends 1 point on actions, then at the end of this turn, SAE spends 1 point placing influence; if no, nothing happens.",
+    "playerText": "SAE spends 2 points on one action (3 points if One country, two systems is lasting). LIO chooses whether to impose sanctions. Yes: LIO spends 1 point, and SAE spends 1 point placing influence at the end of the turn. No: nothing more happens.",
     "history": "China's national security law for Hong Kong was passed and took effect on 30 June 2020, criminalising secession, subversion, terrorism and collusion with foreign forces.",
     "art": "art/e3-sae-011"
   }

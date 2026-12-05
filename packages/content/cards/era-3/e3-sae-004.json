@@ -52,6 +52,7 @@
   "text": {
     "name": "Full-Scale Invasion",
     "rules": "SAE spends 3 points on one action. If SAE played this card, for the rest of this turn, each spend by LIO is worth 1 less (never below 1). At the end of this turn, LIO spends 1 point placing influence. Raise Escalation by 1. If this card's event happens, remove it from the game afterwards.",
+    "playerText": "SAE spends 3 points on one action. When SAE plays this: each spend by LIO is worth 1 less this turn (never below 1). Whoever plays this, LIO spends 1 point placing influence at the end of the turn, and Escalation rises by 1. The card leaves the game after its event.",
     "history": "Russia launched a full-scale invasion of Ukraine on 24 February 2022, twenty days after Russia and China declared a partnership with \"no limits\" in Beijing on 4 February 2022.",
     "art": "art/e3-sae-004"
   },

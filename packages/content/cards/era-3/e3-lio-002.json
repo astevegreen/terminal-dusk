@@ -35,6 +35,7 @@
   "text": {
     "name": "Neptune Spear",
     "rules": "Draw from LIO's Contingency deck. If the result is 2 or more, LIO spends 2 points on one action; otherwise, SAE spends 1 point on actions.",
+    "playerText": "Draw from LIO's deck (the World deck when SAE plays this). 2 or more: LIO spends 2 points on one action. Otherwise: SAE spends 1 point.",
     "history": "On 2 May 2011 US special forces raided a compound in Abbottabad, Pakistan and killed Osama bin Laden, the leader of al-Qaeda.",
     "art": "art/e3-lio-002"
   }

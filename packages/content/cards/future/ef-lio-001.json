@@ -27,6 +27,7 @@
   "text": {
     "name": "Allied Drone Wall",
     "rules": "LIO spends 1 point on actions. At the end of this turn, LIO spends 1 point placing influence.",
+    "playerText": "LIO spends 1 point now, and 1 point placing influence at the end of the turn.",
     "history": "From 2024 NATO's eastern members announced joint plans for drone and sensor defences along the alliance's eastern frontier.",
     "art": "art/ef-lio-001"
   }

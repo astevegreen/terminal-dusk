@@ -41,6 +41,7 @@
   "text": {
     "name": "Fall of the Assad Regime",
     "rules": "If Proxy war is lasting, LIO spends 3 points on one action; otherwise, LIO spends 2 points on one action. For the rest of this turn, each spend by SAE is worth 1 less (never below 1).",
+    "playerText": "LIO spends 2 points on one action (3 points if Proxy war is lasting). Then each spend by SAE is worth 1 less for the rest of the turn (never below 1).",
     "history": "Syrian rebel forces took Damascus on 8 December 2024 and President Bashar al-Assad fled to Russia, ending more than fifty years of his family's rule; the future of Russia's air and naval bases in Syria became uncertain.",
     "art": "art/e3-lio-013"
   }

@@ -27,6 +27,7 @@
   "text": {
     "name": "Fall of the Caliphate",
     "rules": "LIO spends 2 points on one action. If Proxy war is lasting, SAE spends 1 point on actions.",
+    "playerText": "LIO spends 2 points on one action. If Proxy war is lasting, SAE spends 1 point.",
     "history": "The Islamic State group took Mosul in June 2014 and declared a caliphate. A US-led coalition formed that September backed the forces that retook Mosul in July 2017 and Raqqa in October 2017; its last territory, Baghuz in Syria, fell on 23 March 2019.",
     "art": "art/e3-lio-016"
   }

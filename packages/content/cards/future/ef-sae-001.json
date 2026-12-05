@@ -35,6 +35,7 @@
   "text": {
     "name": "Shadow Fleet",
     "rules": "Draw from SAE's Contingency deck. If the result is 3 or more, SAE spends 2 points on one action; otherwise, LIO spends 1 point on actions.",
+    "playerText": "Draw from SAE's deck (the World deck when LIO plays this). 3 or more: SAE spends 2 points on one action. Otherwise: LIO spends 1 point.",
     "history": "From 2022 a growing fleet of ageing, obscurely owned tankers carried Russian oil outside Western insurance and price-cap rules.",
     "art": "art/ef-sae-001"
   }

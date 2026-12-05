@@ -25,6 +25,7 @@
   "text": {
     "name": "Fall of Kabul",
     "rules": "SAE spends 1 point on actions. For the rest of this turn, each spend by LIO is worth 1 less (never below 1).",
+    "playerText": "SAE spends 1 point, then each spend by LIO is worth 1 less for the rest of the turn (never below 1).",
     "history": "Taliban forces entered Kabul on 15 August 2021 as the Afghan government collapsed during the withdrawal of US and allied forces.",
     "art": "art/e3-sae-010"
   }

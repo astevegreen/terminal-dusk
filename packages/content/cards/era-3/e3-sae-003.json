@@ -111,6 +111,7 @@
   "text": {
     "name": "Annexation of Crimea",
     "rules": "If Hollow assurance or Precedent set (or both) is lasting, SAE spends 4 points on one action, or 3 if LIO played this card; otherwise, SAE spends 3 points on one action, or 2 if LIO played this card. At the end of this turn, LIO spends 1 point placing influence. Raise Escalation by 1.",
+    "playerText": "SAE spends 3 points on one action (2 when LIO plays this); if Hollow assurance or Precedent set is lasting, 4 points (3 when LIO plays this). At the end of the turn, LIO spends 1 point placing influence. Escalation rises by 1.",
     "history": "Russian forces took control of Crimea in late February 2014; after a referendum on 16 March 2014 Russia annexed the peninsula on 18 March, and the UN General Assembly declared the referendum invalid on 27 March 2014.",
     "art": "art/e3-sae-003"
   }
