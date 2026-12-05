@@ -51,7 +51,7 @@ const CHECKS: { name: string; text: (rules: string) => number[]; effect: (card: 
   },
   {
     name: "Ops swings",
-    text: (r) => said(r, /spends (\d+) (?:more|fewer)/g, (m) => (m.endsWith("fewer") ? -1 : 1)),
+    text: (r) => said(r, /is worth (\d+) (?:more|less)/g, (m) => (m.endsWith("less") ? -1 : 1)),
     effect: (card) => data(card, (s) => (isSwing(s) ? s.add : undefined)),
   },
   {
