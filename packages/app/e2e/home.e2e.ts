@@ -8,7 +8,12 @@ import { stripChips } from "./answer.ts";
 import { box, expectNoPageScroll, shoot } from "./measure.ts";
 import { OWNER_PAGE } from "./start.ts";
 
-const AI_ENTRIES = ["Play against the AI", "Play the 2025-2027 game", "Play the free game: The Thaw (Era 1)"];
+// The home page's player is free, so the Full Game's two entries carry its tag (#913, fullGameButtons.e2e.ts).
+const AI_ENTRIES = [
+  "Play against the AI Full Game",
+  "Play the 2025-2027 game Full Game",
+  "Play the free game: The Thaw (Era 1)",
+];
 const ENTRIES = [...AI_ENTRIES, "Tutorial", "Play online", "Test mode"];
 const TIERS = ["Easy", "Medium", "Hard"];
 

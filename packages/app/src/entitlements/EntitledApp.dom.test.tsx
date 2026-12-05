@@ -6,6 +6,7 @@ import { act } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { appGames } from "../appGames.ts";
 import { playerGames } from "../App.tsx";
+import { FULL_GAME_TAG } from "../home/HomeScreen.tsx";
 import { SESSION_KEY } from "../online/signIn.ts";
 import type { OnlineSetup } from "../online/OnlineScreen.tsx";
 import { STORED } from "../online/test/signInRig.ts";
@@ -60,19 +61,22 @@ async function mount(signedIn: boolean, fake = fakeEntitlements({ [STORED.refres
 }
 
 const FREE_NOTE = "only, 3 turns";
+/** The Full Game's entries as a free player reads them: with its tag (#913). */
+const FREE_AI = `Play against the AI ${FULL_GAME_TAG}`;
+const FREE_FUTURE = `Play the 2025-2027 game ${FULL_GAME_TAG}`;
 
 describe("the app with real entitlements (#686)", () => {
   it("makes no network request for a signed-out player, who is free", async () => {
     const fake = await mount(false);
     expect(screen.textContent).not.toContain(CHECKING);
-    await press("Play against the AI");
+    await press(FREE_AI);
     expect(screen.textContent).toContain(FREE_NOTE);
     expect(fake.requests).toEqual([]);
   });
 
   it("with no online setup, the player is free", async () => {
     await render(<EntitledApp clock={clock} newSeed={newSeed} newAiSeed={newAiSeed} {...appGames} />);
-    await press("Play the 2025-2027 game");
+    await press(FREE_FUTURE);
     expect(screen.textContent).toContain(FREE_NOTE);
   });
 
@@ -89,7 +93,7 @@ describe("the app with real entitlements (#686)", () => {
     const fake = fakeEntitlements();
     fake.answerNext({ status: 200, body: [{ platform: "steam", source: "steam" }] });
     await mount(true, fake);
-    await press("Play against the AI");
+    await press(FREE_AI);
     expect(screen.textContent).toContain(FREE_NOTE);
   });
 
@@ -105,7 +109,7 @@ describe("the app with real entitlements (#686)", () => {
     fake.answerNext("throw");
     await mount(true, fake);
     expect(screen.textContent).toContain(CHECK_FAILED);
-    await press("Play against the AI");
+    await press(FREE_AI);
     expect(screen.textContent).toContain(CHECK_FAILED);
     fake.answerNext({ status: 200, body: [WEB_ROW] });
     await press(RETRY);

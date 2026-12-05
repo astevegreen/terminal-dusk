@@ -1,6 +1,7 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { App } from "../App.tsx";
+import { FULL_GAME_TAG } from "../home/HomeScreen.tsx";
 import type { AuthRefusal } from "../transport/emailAuth.ts";
 import { AUTH_ANON_KEY, AUTH_URL } from "../transport/test/fakeAuth.ts";
 import { fakeTimers } from "../transport/test/remoteGame.ts";
@@ -33,7 +34,9 @@ const onEmail = async (): Promise<Rig> => {
 describe("the way in from the home screen", () => {
   it("has a 44 px Play online button next to Play against the AI and Test mode", () => {
     const out = renderToString(<App clock={() => 0} newSeed={() => "s"} newAiSeed={() => 1} testMode />);
-    for (const text of ["Play against the AI", "Play online", "Test mode"]) tapSized(out, text);
+    // A free player's "Play against the AI" carries the Full Game's tag (#913).
+    const ai = `Play against the AI<span class="home-tag"> ${FULL_GAME_TAG}</span>`;
+    for (const text of [ai, "Play online", "Test mode"]) tapSized(out, text);
   });
 });
 

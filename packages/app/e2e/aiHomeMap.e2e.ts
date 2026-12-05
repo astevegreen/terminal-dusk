@@ -19,10 +19,14 @@ const GAMES = [
   { button: FREE_BUTTON, name: "free", owner: FREE_NOTE },
 ] as const;
 
+/** Each player, and the tag their Full Game buttons carry: a free player's say "Full Game" (#913). */
 const PLAYERS = [
-  { who: "an owner", name: "owner", url: OWNER_PAGE },
-  { who: "a free player", name: "free-player", url: "/" },
+  { who: "an owner", name: "owner", url: OWNER_PAGE, tag: "" },
+  { who: "a free player", name: "free-player", url: "/", tag: " Full Game" },
 ] as const;
+/** The button's name as `player` reads it; the free game's own button has no tag. */
+const named = (player: (typeof PLAYERS)[number], button: string): string =>
+  button === FREE_BUTTON ? button : `${button}${player.tag}`;
 
 for (const player of PLAYERS) {
   for (const game of GAMES) {
@@ -32,7 +36,7 @@ for (const player of PLAYERS) {
       }, testInfo) => {
         await page.goto(player.url);
         await page.getByRole("radio", { name: tier }).check();
-        await page.getByRole("button", { name: game.button, exact: true }).click();
+        await page.getByRole("button", { name: named(player, game.button), exact: true }).click();
         await expect(page.getByText(player.name === "owner" ? game.owner : FREE_NOTE)).toBeVisible();
         await expect(page.getByText(CHECKING)).toHaveCount(0);
         await page.getByRole("button", { name: "Play as LIO" }).click();
@@ -56,7 +60,7 @@ for (const player of PLAYERS) {
     page,
   }, testInfo) => {
     await page.goto(player.url);
-    const button = page.getByRole("button", { name: "Play against the AI", exact: true });
+    const button = page.getByRole("button", { name: named(player, "Play against the AI"), exact: true });
     await expect(button).toHaveCount(1);
     await expect(page.getByRole("button", { name: "Play the six-region map" })).toHaveCount(0);
     const size = (await button.boundingBox())!;
