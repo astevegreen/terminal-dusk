@@ -9,7 +9,7 @@ end. Era string in JSON: `"era-3"` (future cards: `"future"`). Events from 2025 
 ### e3-lio-001 · Stuxnet · LIO · Ops 2 · Gamble
 
 - **Event:** A worm wrecks Iranian centrifuges; nobody admits writing it.
-- **Design:** The sabotage works (LIO 2) or the weapon escapes and everyone learns from it (SAE 1, a "cyberweapon loose" tag W3). Reads the "programme revealed" tag (Natanz Revealed, W3): if it is recorded, the sabotage works on 2 or more instead of 3 or more, as the target is known (owner, 21 Oct).
+- **Design:** The sabotage works (LIO 2) or the weapon escapes and everyone learns from it (SAE 1). Reads the "programme revealed" tag (Natanz Revealed, W3): if it is recorded, the sabotage works on 2 or more instead of 3 or more, as the target is known (owner, 21 Oct).
 - **Playable:** `draw lio -> d; if has "programme revealed" { if d >= 2 { spend lio 2 } else { spend sae 1 } } else { if d >= 3 { spend lio 2 } else { spend sae 1 } }`
 - **History:** The Stuxnet worm, discovered in June 2010, damaged uranium-enrichment centrifuges at Iran's Natanz plant; no government has officially acknowledged creating it.
 - **Theme:** cyber · **Notion:** update `3fceb012942f8102880ce90256a71ff3`

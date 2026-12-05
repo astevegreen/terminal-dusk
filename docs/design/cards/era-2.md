@@ -72,7 +72,7 @@ defined there. Every card: LIO 11, SAE 11, neutral 8 (the plan had 13, 13 and 8;
 ### e2-lio-012 · Euro Cash · LIO · Ops 1 · Hold
 
 - **Event:** Twelve countries swap their notes and coins for the euro overnight.
-- **Design:** LIO 1 now (2 if "union founded" has been recorded) and 1 at turn end; a "single currency" tag.
+- **Design:** LIO 1 now (2 if "union founded" has been recorded) and 1 at turn end.
 - **Playable:** `if has "union founded" { spend lio 2 } else { spend lio 1 }; on turnEnd { spend lio 1 }`
 - **History:** Euro notes and coins entered circulation on 1 January 2002 in twelve EU countries with around 300 million people.
 - **Theme:** sanctions and finance · **Notion:** create
