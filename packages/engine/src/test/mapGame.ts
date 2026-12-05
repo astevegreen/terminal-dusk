@@ -1,6 +1,6 @@
 // Test helpers for spending points on the test map (R16a placing, R16b intervening): a game at LIO's first play,
 // with the influence a test needs, and what one side has in one country.
-import type { Answer, AnswerValue } from "../decisionTypes.ts";
+import type { AnswerValue } from "../decisionTypes.ts";
 import type { CountryId, GameState, Side, Step } from "../types.ts";
 import { playAnswers, ruleset, startGame } from "./game.ts";
 import { mapSetup } from "./map.ts";
@@ -24,21 +24,8 @@ export function mapGame(counts?: Record<CountryId, { lio?: number; sae?: number 
 export const countOf = (state: GameState, country: CountryId, side: Side): number =>
   state.public.influence!.find((e) => e.country === country)![side];
 
-/** `state` with `side`'s next Contingency draw set to `value` (the deck keeps the same cards). */
-export function nextDraw(state: GameState, side: Side, value: number): GameState {
-  const order = state.secret.contingency[side];
-  const at = order.indexOf(value);
-  if (at < 0) throw new Error(`${side}'s deck has no ${value} left`);
-  const reordered = [value, ...order.slice(0, at), ...order.slice(at + 1)];
-  return { ...state, secret: { ...state.secret, contingency: { ...state.secret.contingency, [side]: reordered } } };
-}
-
-/** The answer to the action choice `state` has open. */
-export function choose(state: GameState, value: AnswerValue): Answer {
-  const d = state.public.pending[0];
-  if (d?.kind !== "chooseAction") throw new Error(`no action choice pending: ${JSON.stringify(state.public.pending)}`);
-  return { decisionId: d.id, side: d.side, value };
-}
+// The next draw and the action choice, shared with the tech race helpers.
+export { choose, nextDraw } from "./techRace.ts";
 
 /** The action-menu answer that intervenes in `country`. */
 export const interveneIn = (country: CountryId): AnswerValue => ({
