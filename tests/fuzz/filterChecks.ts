@@ -269,7 +269,10 @@ export function checkTriggerFilters(
       } else endOne(list, event, i, counts);
     }
   }
-  if (play !== null && !cardPlayedDone) noneFired(waitingCp, play, before, after, counts);
+  // A crisis that reaches the track's end ends the game at once, leaving Escalation at 6 (#910): when that comes
+  // before the play's cardPlayed hook, the hook never runs, and the game's end ends every trigger.
+  const endedAtCrisis = status.kind === "over" && after.public.escalation === 6;
+  if (play !== null && !cardPlayedDone && !endedAtCrisis) noneFired(waitingCp, play, before, after, counts);
   const left = after.public.triggers.map((t) => `${t.source}:${t.hook}`);
   const expected = list.map((e) => `${e.source}:${e.hook}`);
   if (JSON.stringify(left) !== JSON.stringify(expected)) {
