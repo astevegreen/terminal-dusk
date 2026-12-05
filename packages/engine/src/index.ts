@@ -8,6 +8,8 @@ export { legalAnswers, pendingFor } from "./decisions.ts";
 export { eventsFor } from "./events.ts";
 export { controller, placementCost } from "./influence.ts";
 export { modifiedOps } from "./modifiers.ts";
+export { pointsParts } from "./pointsParts.ts";
+export type { PointsPart, PointsParts } from "./pointsParts.ts";
 export { regionStanding } from "./scoring.ts";
 export type { RegionLevel, RegionStanding } from "./scoring.ts";
 export { seedHash } from "./sha256.ts";

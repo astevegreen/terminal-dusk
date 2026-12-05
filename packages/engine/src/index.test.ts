@@ -20,6 +20,7 @@ describe("@terminal-dusk/engine entry point", () => {
       "pendingFor",
       "placementCost",
       "pointsBonus",
+      "pointsParts",
       "reconstruct",
       "regionStanding",
       "seedHash",
