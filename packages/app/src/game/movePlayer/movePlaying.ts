@@ -14,7 +14,7 @@ import type { CountryFx, Overlay } from "./countryBeat.ts";
 export type Reveal = { key: string; side: Side; cards: readonly CardId[]; close: () => void };
 
 /** The beat playing now: its event's own log line, the event (the map highlights what it touches), the region the map
- *  moves to, and Skip; `reveal` is the hand panel this beat holds open, and `seenHand` is true while the viewer's own
+ *  moves to (null for the viewer's own events, #915), and Skip; `reveal` is the hand panel this beat holds open, and `seenHand` is true while the viewer's own
  *  hand is being shown to the rival (the hand strip glows). Null while no move plays. */
 export type MoveBeatValue = {
   line: LogLine;
