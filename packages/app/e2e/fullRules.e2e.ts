@@ -4,28 +4,9 @@
 // the longest rules text still lies wholly between the status strip and the hand strip, with no scrolling inside;
 // the same control is on the card lifted from the hand.
 import { expect, test } from "@playwright/test";
-import type { Locator, Page, TestInfo } from "@playwright/test";
-import type { CardsChange, CardsPage } from "./cards/cards.tsx";
+import type { Locator, Page } from "@playwright/test";
+import { longestCard, openCardsPage, shoot, show } from "./cardsPage.ts";
 import { liftedCard, playedCard, stripChips } from "./answer.ts";
-
-async function openCardsPage(page: Page): Promise<void> {
-  await page.goto("/e2e/cards/index.html");
-  await expect(page.getByTestId("hand")).toBeVisible();
-  await page.evaluate(() => document.fonts.ready);
-}
-
-const show = (page: Page, change: CardsChange): Promise<void> =>
-  page.evaluate((c) => (window as unknown as { cardsPage: CardsPage }).cardsPage.show(c), change);
-
-const longestCard = (page: Page): Promise<string> =>
-  page.evaluate(() => (window as unknown as { cardsPage: CardsPage }).cardsPage.longest);
-
-async function shoot(page: Page, testInfo: TestInfo, name: string): Promise<void> {
-  const viewport = page.viewportSize()!;
-  const path = testInfo.outputPath(`918-${name}-${viewport.width}.png`);
-  await page.screenshot({ path });
-  await testInfo.attach(`${name} ${viewport.width}x${viewport.height}`, { path, contentType: "image/png" });
-}
 
 /** The card lies wholly between the status strip and the hand strip, and does not scroll inside. */
 async function expectWhole(page: Page, card: Locator): Promise<void> {
@@ -53,13 +34,13 @@ test("a card shows its player text, and Full rules shows and hides its exact rul
   const s = (await full.boundingBox())!;
   expect(s.height).toBeGreaterThanOrEqual(44);
   expect(s.width).toBeGreaterThanOrEqual(44);
-  await shoot(page, testInfo, "player-text");
+  await shoot(page, testInfo, 918, "player-text");
 
   await full.click();
   await expect(exact).toBeVisible();
   await expect(player).toBeHidden();
   await expectWhole(page, card);
-  await shoot(page, testInfo, "full-rules");
+  await shoot(page, testInfo, 918, "full-rules");
 
   await full.click();
   await expect(exact).toBeHidden();
