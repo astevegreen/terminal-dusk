@@ -199,7 +199,8 @@ function MovePlayerInner({
     return {
       line: logEntry(event, names),
       events: beat.events,
-      region: beat.region,
+      // The viewer's own move leaves the map where they left it, so it never moves between their clicks (#915).
+      region: beat.own ? null : beat.region,
       overlay: overlayOf(events, resolved ? beat.index : beat.index - 1),
       fx: countryFx(fxId, state.shown.view.public, events, beat.index, resolved),
       points: count === null ? null : countdownText(count),
