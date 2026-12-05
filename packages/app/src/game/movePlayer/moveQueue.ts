@@ -7,7 +7,7 @@
 import type { GameEvent, RegionId } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import type { Pace } from "../../audio/useEventSounds.tsx";
-import { eventPresentation, touchedCountries } from "../../eventPresentation.ts";
+import { beatOf, touchedCountries } from "../../eventPresentation.ts";
 import { foldSpend } from "./countryBeat.ts";
 import { actedBy, actor } from "./moveActor.ts";
 import type { Spend } from "./countryBeat.ts";
@@ -132,7 +132,7 @@ export function beatsOf(frame: Frame, ownFast: boolean): Beat[] {
     // `side` is not always who acted (a shown hand's is whose hand it was, a draw's who drew): actedBy tells.
     const by = actedBy(event);
     if (by !== undefined) own = ownFast && by === frame.viewer;
-    if (eventPresentation[event.kind].beat === 0) continue;
+    if (beatOf(event) === 0) continue;
     const country = touchedCountries([event])[0];
     const region = countries.find((c) => c.id === country)?.region ?? null;
     const holds = ownFast && event.kind === "handRevealed" && event.visibility === frame.viewer;

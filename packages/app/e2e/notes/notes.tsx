@@ -1,7 +1,8 @@
 // The test page behind lastingNotes.e2e.ts (#892): the real game-against-the-AI view on a real frame of the six-region
 // game, from the first frame with one change in force (a modifier of the hand's first card) and one reaction waiting (of
 // its second), inside the app's move speed setting. `window.notesPage` brings, each as a frame of its own with its log
-// lines: SAE's move (3 points, two placements), the reaction firing, and the modifier ending.
+// lines: SAE's move (3 points, two placements), the reaction firing, the modifier ending, and a card setting a lasting
+// marker (#920).
 import type { Decision, GameEvent, InfluenceEntry } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { firstDeckCardName } from "@terminal-dusk/host/first-deck";
@@ -22,6 +23,7 @@ export type NotesPage = {
   aiMove: () => void;
   fire: () => void;
   endModifier: () => void;
+  setMarker: () => void;
 };
 
 const speed = speedSettings(webStore(localStorage));
@@ -108,6 +110,12 @@ const page: NotesPage = {
     bring(
       [{ kind: "modifierEnded", visibility: "public", source: modifier, mod }],
       (pub) => ({ ...pub, modifiers: [] }),
+      false,
+    ),
+  setMarker: () =>
+    bring(
+      [{ kind: "marker", visibility: "public", label: "union founded", lasting: true }],
+      (pub) => ({ ...pub, markers: [...pub.markers, "union founded"] }),
       false,
     ),
 };

@@ -84,6 +84,26 @@ const ART = new Map<CardId, string>(FIRST_DECK_CARDS.map((card) => [card.id, car
  *  Display data only: the app shows the picture when a file of that name exists (#775). */
 export const firstDeckCardArt = (id: CardId): string | undefined => ART.get(id);
 
+/** Every object inside `value` (a card's effect as plain JSON), at any depth, triggers and branches included. */
+const objectsIn = (value: unknown): Record<string, unknown>[] => {
+  if (Array.isArray(value)) return value.flatMap(objectsIn);
+  if (value === null || typeof value !== "object") return [];
+  const object = value as Record<string, unknown>;
+  return [object, ...Object.values(object).flatMap(objectsIn)];
+};
+
+const MARKER_CARDS = new Map<string, CardId>(
+  FIRST_DECK_CARDS.flatMap((card) =>
+    objectsIn(card.effect)
+      .filter((step) => step.op === "marker" && step.lasting === true && typeof step.label === "string")
+      .map((step) => [step.label as string, card.id] as const),
+  ),
+);
+
+/** The first-deck card whose effect sets the lasting marker `label` (each is set by one card, #920); undefined for
+ *  a label no card sets. Display data only: a lasting marker's chip opens this card. */
+export const firstDeckMarkerCard = (label: string): CardId | undefined => MARKER_CARDS.get(label);
+
 /** A fresh copy of a scenario's map, starting influence included, through content's scenarioSetup. */
 function mapOf(scenario: typeof TEST_MAP_SCENARIO): NonNullable<Setup["map"]> {
   const { map } = scenarioSetup(scenario);
