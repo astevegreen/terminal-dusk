@@ -4,8 +4,9 @@
 import { describe, expect, it } from "vitest";
 import { ERA_1_CARDS } from "./era1.ts";
 import type { Card } from "./era1.ts";
+import { ERA_2_CARDS } from "./era2Files.ts";
 
-const DONE: readonly Card[] = [...ERA_1_CARDS];
+const DONE: readonly Card[] = [...ERA_1_CARDS, ...ERA_2_CARDS];
 
 const SIDE = { lio: "LIO", sae: "SAE" } as const;
 const RIVAL = { lio: "SAE", sae: "LIO" } as const;
@@ -25,7 +26,7 @@ const sorted = (values: Iterable<number>) => [...new Set(values)].sort((a, b) =>
 
 describe("the cards' player text (#917)", () => {
   it("every card of the eras done so far has one", () => {
-    expect(DONE).toHaveLength(29);
+    expect(DONE).toHaveLength(29 + 30);
     for (const card of DONE) expect(card.text.playerText, card.id).toBeTruthy();
   });
 
@@ -77,8 +78,10 @@ describe("the cards' player text (#917)", () => {
         expect(step.lasting, `${card.id}: only lasting tags are recorded`).toBe(true);
         expect(text(card), card.id).toContain(`Lasting: ${capitalised(String(step.label))}`);
       }
+      // "If Union founded is lasting", "if Hollow assurance or Precedent set is lasting", "Unless Proxy war is lasting".
       for (const cond of objectsIn(card.effect).filter((step) => step.op === "has")) {
-        expect(text(card), card.id).toContain(`If ${capitalised(String(cond.marker))} is lasting`);
+        expect(text(card), card.id).toContain(capitalised(String(cond.marker)));
+        expect(text(card), card.id).toContain(" is lasting");
       }
     }
   });
@@ -87,8 +90,8 @@ describe("the cards' player text (#917)", () => {
     for (const card of DONE) {
       const draws = stepsOf(card, "drawContingency").map((step) => step.side as "lio" | "sae" | "player");
       for (const side of draws) {
-        const deck = side === "player" ? "Draw from the playing side's deck." : `draw from ${SIDE[side]}'s deck`;
-        expect(text(card).toLowerCase(), card.id).toContain(deck.toLowerCase());
+        const deck = side === "player" ? "the playing side's deck" : `${SIDE[side]}'s deck`;
+        expect(text(card), card.id).toMatch(new RegExp(`[Dd]raws? from ${deck}`));
       }
       const owner = card.affiliation === "neutral" ? undefined : card.affiliation;
       const world = owner !== undefined && draws.includes(owner);
@@ -115,12 +118,44 @@ describe("the cards' player text (#917)", () => {
       const played = stepsOf(card, "if")
         .map((step) => step.cond as Record<string, unknown>)
         .filter((cond) => cond.op === "playedBy");
-      for (const cond of played) {
-        expect(text(card).toLowerCase(), card.id).toContain(
-          `when ${SIDE[cond.side as "lio" | "sae"]} plays this`.toLowerCase(),
-        );
-      }
+      // Either side may be named: "(2 when LIO plays this)" or, for the other branch, "when SAE plays this".
+      if (played.length > 0) expect(text(card), card.id).toMatch(/[Ww]hen (LIO|SAE) plays this/);
       expect(text(card), card.id).not.toMatch(/played this card/);
+    }
+  });
+
+  it("states exactly the draw thresholds its effect checks: 'N or more' for atLeast, 'N or less' for atMost", () => {
+    for (const card of DONE) {
+      const conds = objectsIn(card.effect).filter((step) => step.op === "atLeast" || step.op === "atMost");
+      const checked = conds.map((cond) => `${String(cond.value)} or ${cond.op === "atLeast" ? "more" : "less"}`);
+      const said = [...text(card).matchAll(/\b\d+ or (?:more|less)/g)].map((match) => match[0]);
+      expect([...new Set(said)].sort(), card.id).toEqual([...new Set(checked)].sort());
+    }
+  });
+
+  it("says who discards and how many, and 'at random' for a random discard", () => {
+    for (const card of DONE) {
+      const discards = stepsOf(card, "discardFromHand").map((step) => {
+        const count = Number(step.count);
+        const random = step.chosenBy === undefined ? " at random" : "";
+        return `${SIDE[step.side as "lio" | "sae"]} discards ${count} card${count === 1 ? "" : "s"}${random}`;
+      });
+      const said = [...text(card).matchAll(/(?:LIO|SAE) discards \d+ cards?(?: at random)?/g)].map((m) => m[0]);
+      expect(said, card.id).toEqual(discards);
+    }
+  });
+
+  // A card that asks both sides names the spender as "that side", "its rival" or "each side", so it is left out.
+  it("names as spenders exactly the sides its effect makes spend", () => {
+    for (const card of DONE.filter((c) => !stepsOf(c, "choose").some((step) => step.who === "both"))) {
+      const spenders = new Set(stepsOf(card, "spendPoints").map((step) => SIDE[step.side as "lio" | "sae"]));
+      // "LIO spends", "SAE 2 points" ("LIO spends 1 point and SAE 2 points"), "LIO, then SAE, spends", "each side spends".
+      const named = new Set(
+        [...text(card).matchAll(/\b(LIO|SAE)(?: spends|, then (?:LIO|SAE), spends| \d+ points?\b)/g)].map((m) => m[1]),
+      );
+      for (const m of text(card).matchAll(/, then (LIO|SAE), spends/g)) named.add(m[1]!);
+      if (/each side spends/.test(text(card))) ["LIO", "SAE"].forEach((side) => named.add(side));
+      expect([...named].sort(), card.id).toEqual([...spenders].sort());
     }
   });
 

@@ -174,7 +174,8 @@ and Escalation moves (`packages/content/src/playerText.test.ts` checks them). It
 - Only the eight lasting tags other cards check, as _Lasting: <Name>_ and _If <Name> is lasting_ (#919).
 - An Ops swing: _each spend by SAE is worth 1 less for the rest of the turn (never below 1)_ (#921).
 - Escalation: _Escalation rises by 1._ / _Escalation drops by 1._
-- A shown hand: _LIO sees SAE's hand._ A once-only card: _The card leaves the game after its event._
+- A shown hand: _LIO sees SAE's hand._ A discard: _SAE discards 1 card at random._ A once-only card: _The card leaves
+  the game after its event._
 - Leave out only bookkeeping a player never sees. No history or flavour: the history note has its place.
 
 Facts every builder must know (engine, not design):

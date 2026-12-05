@@ -77,6 +77,7 @@
   "text": {
     "name": "Big Bang Enlargement 2004",
     "rules": "LIO spends 3 points on one action. At the end of this turn, if Union founded is lasting, LIO spends 2 points placing influence, or 1 point placing influence if SAE played this card; otherwise, LIO spends 1 point placing influence if LIO played this card. If this card's event happens, remove it from the game afterwards.",
+    "playerText": "LIO spends 3 points on one action. If Union founded is lasting: LIO spends 2 points placing influence at the end of the turn (1 point when SAE plays this). If not: 1 point placing influence (none when SAE plays this). The card leaves the game after its event.",
     "history": "Seven countries, including the three Baltic states, joined NATO on 29 March 2004, and ten countries joined the European Union on 1 May 2004.",
     "art": "art/e2-lio-007"
   },

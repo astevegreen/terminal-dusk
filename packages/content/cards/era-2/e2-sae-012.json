@@ -41,6 +41,7 @@
   "text": {
     "name": "Abu Ghraib",
     "rules": "If Coalition fractures is lasting, SAE spends 2 points on one action; otherwise, SAE spends 1 point on actions. For the rest of this turn, each spend by LIO is worth 1 less (never below 1).",
+    "playerText": "SAE spends 1 point (2 points on one action if Coalition fractures is lasting). Then each spend by LIO is worth 1 less for the rest of the turn (never below 1).",
     "history": "Photographs of US soldiers abusing detainees at Iraq's Abu Ghraib prison were broadcast on 28 April 2004, damaging the standing of the United States.",
     "art": "art/e2-sae-012"
   }

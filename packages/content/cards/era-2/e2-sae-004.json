@@ -35,6 +35,7 @@
   "text": {
     "name": "Estonian Cyberattacks 2007",
     "rules": "Draw from SAE's Contingency deck. If the result is 3 or more, SAE spends 2 points on one action; otherwise, LIO spends 1 point on actions.",
+    "playerText": "Draw from SAE's deck (the World deck when LIO plays this). 3 or more: SAE spends 2 points on one action. Otherwise: LIO spends 1 point.",
     "history": "From 27 April 2007 Estonian government, bank and media websites were hit by weeks of denial-of-service attacks after a dispute over moving a Soviet war memorial in Tallinn.",
     "art": "art/e2-sae-004"
   }

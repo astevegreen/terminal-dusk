@@ -46,6 +46,7 @@
   "text": {
     "name": "ABM Treaty Withdrawal",
     "rules": "LIO chooses: Leave the treaty? If yes, LIO spends 2 points on one action, then SAE spends 1 point on actions, then raise Escalation by 1; if no, LIO spends 1 point on actions.",
+    "playerText": "LIO chooses whether to leave the treaty. Yes: LIO spends 2 points on one action, then SAE spends 1 point, then Escalation rises by 1. No: LIO spends 1 point.",
     "history": "The United States gave notice of withdrawal from the 1972 Anti-Ballistic Missile Treaty on 13 December 2001; the withdrawal took effect on 13 June 2002.",
     "art": "art/e2-lio-004"
   }

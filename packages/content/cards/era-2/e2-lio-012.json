@@ -43,6 +43,7 @@
   "text": {
     "name": "Euro Cash",
     "rules": "If Union founded is lasting, LIO spends 2 points on one action; otherwise, LIO spends 1 point on actions. At the end of this turn, LIO spends 1 point placing influence.",
+    "playerText": "LIO spends 1 point now (2 points on one action if Union founded is lasting), and 1 point placing influence at the end of the turn.",
     "history": "Euro notes and coins entered circulation on 1 January 2002 in twelve EU countries with around 300 million people.",
     "art": "art/e2-lio-012"
   }

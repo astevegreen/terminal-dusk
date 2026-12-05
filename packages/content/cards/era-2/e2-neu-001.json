@@ -68,6 +68,7 @@
   "text": {
     "name": "China Joins the WTO",
     "rules": "LIO spends 1 point on actions. SAE spends 2 points on one action. LIO chooses: Grant permanent normal trade? If yes, draw from the Contingency deck of the side that played this card, then if the result is 3 or more, LIO spends 1 point on actions, then SAE spends 1 point on actions; otherwise, SAE spends 1 point on actions.",
+    "playerText": "LIO spends 1 point and SAE 2 points on one action. LIO chooses whether to grant permanent normal trade. Yes: draw from the playing side's deck. 3 or more: each side spends 1 point. Otherwise: SAE spends 1 point. No: nothing more happens.",
     "answers": {
       "yes": "Draw from the Contingency deck: on 3 or more, {side} spends 1 point on actions, then {rival} spends 1 point on actions; otherwise {rival} spends 1 point on actions.",
       "no": "Nothing happens."

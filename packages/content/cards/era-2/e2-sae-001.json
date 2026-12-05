@@ -43,6 +43,7 @@
   "text": {
     "name": "Invasion of Iraq",
     "rules": "Lasting: Coalition fractures. SAE spends 2 points on one action. If SAE played this card, for the rest of this turn, each spend by LIO is worth 1 less (never below 1). Raise Escalation by 1.",
+    "playerText": "Lasting: Coalition fractures. SAE spends 2 points on one action. When SAE plays this: each spend by LIO is worth 1 less for the rest of the turn (never below 1). Escalation rises by 1.",
     "history": "A US-led coalition invaded Iraq on 20 March 2003 and took Baghdad on 9 April 2003. The stated justification, Iraqi weapons of mass destruction, was not borne out.",
     "art": "art/e2-sae-001"
   }

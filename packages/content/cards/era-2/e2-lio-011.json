@@ -59,6 +59,7 @@
   "text": {
     "name": "Cedar Revolution",
     "rules": "SAE chooses: Back the old order? If yes, (draw from SAE's Contingency deck, then if the result is 4 or more, SAE spends 2 points on one action; otherwise, LIO spends 2 points on one action); if no, LIO spends 1 point on actions.",
+    "playerText": "SAE chooses whether to back the old order. No: LIO spends 1 point. Yes: draw from SAE's deck. 4 or more: SAE spends 2 points on one action. Otherwise: LIO spends 2 points on one action.",
     "history": "Mass protests in Lebanon after the assassination of former prime minister Rafik Hariri on 14 February 2005 led to the withdrawal of Syrian troops by the end of April 2005.",
     "art": "art/e2-lio-011"
   }
