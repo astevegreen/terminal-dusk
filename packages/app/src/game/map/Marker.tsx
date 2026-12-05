@@ -63,6 +63,8 @@ export type MarkerProps = {
   pick?: PickState | undefined;
   /** The choice's text when it glows, such as "Place in Ukraine": its button's name starts with it. */
   choice?: string | undefined;
+  /** Why its choice cannot be taken now (#916), such as a closed region: read with it, and shown on hover. */
+  why?: string | undefined;
   /** What a click does; left out, the marker is drawn with no button (a test, or a map nobody plays on). */
   on?: MarkerHandlers | undefined;
 };
@@ -99,6 +101,9 @@ export const markerText = (p: Readonly<MarkerProps>): string => `${p.name}: ${nu
 /** A glowing country's button name: "Place in Ukraine: Eastern Europe, LIO 1, SAE 0, stability 2, …". */
 export const pickText = (p: Readonly<MarkerProps>): string => `${p.choice ?? p.name}: ${numbersText(p)}`;
 
+/** `text`, then why the country's choice cannot be taken, when there is a reason (#916). */
+const withWhy = (text: string, why: string | undefined): string => (why === undefined ? text : `${text}. ${why}`);
+
 /** Whether the keyboard (not a pointer) brought the focus here; a browser without `:focus-visible` counts it so. */
 function byKeyboard(target: Element): boolean {
   try {
@@ -117,8 +122,9 @@ const howOf = (event: MouseEvent<HTMLButtonElement>): TapHow =>
 function MarkerInner(props: Readonly<MarkerProps>) {
   const { id, name, short, x, y, lio, sae, stability, control, battleground, touched, pulse, fx, pick, choice, on } =
     props;
+  const why = pick === "dim" ? props.why : undefined;
   const glows = pick === "glow" && choice !== undefined;
-  const text = glows ? pickText(props) : markerText(props);
+  const text = glows ? pickText(props) : withWhy(markerText(props), why);
   return (
     <li
       className="dm-marker"
@@ -134,6 +140,7 @@ function MarkerInner(props: Readonly<MarkerProps>) {
       data-sweep={fx?.sweepFrom == null ? undefined : "true"}
       data-from={fx?.sweepFrom ?? undefined}
       title={name}
+      data-why={why === undefined ? undefined : "true"}
       style={{ left: x, top: y }}
     >
       {on === undefined ? (
@@ -144,6 +151,7 @@ function MarkerInner(props: Readonly<MarkerProps>) {
           className={glows ? "dm-pick" : "dm-tap"}
           data-choice={glows ? choice : undefined}
           tabIndex={glows ? undefined : -1}
+          title={why === undefined ? undefined : withWhy(name, why)}
           onClick={(event: MouseEvent<HTMLButtonElement>) => on.tap(id, howOf(event))}
           onFocus={(event: FocusEvent<HTMLButtonElement>) => {
             if (glows && byKeyboard(event.currentTarget)) on.reveal(id);

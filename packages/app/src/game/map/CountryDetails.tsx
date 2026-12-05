@@ -35,6 +35,8 @@ const CONTROL: Readonly<Record<string, string>> = { lio: "LIO controls it", sae:
 
 type DetailsProps = {
   facts: CountryFacts;
+  /** Why the waiting decision's choice of this country cannot be taken (#916), such as a closed region; or none. */
+  why?: string | undefined;
   /** Where it opens, for a box of the given size: asked with a guess at first, then with the box as drawn (#839). */
   place: (box: Size) => DetailsPlace;
   /** Closes the box; ZoomableMap then returns focus to the country. */
@@ -42,7 +44,7 @@ type DetailsProps = {
   onClose: (how: { refocus: boolean }) => void;
 };
 
-function CountryDetailsInner({ facts, place, onClose }: Readonly<DetailsProps>) {
+function CountryDetailsInner({ facts, why, place, onClose }: Readonly<DetailsProps>) {
   const box = useRef<HTMLDialogElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
@@ -86,6 +88,7 @@ function CountryDetailsInner({ facts, place, onClose }: Readonly<DetailsProps>) 
       {/* The anchor above is a point at the country; the box beside it is the dialog. */}
       <dialog ref={box} open className="dm-details-box" aria-label={facts.name} tabIndex={-1} style={boxStyle(at)}>
         <h3 className="dm-details-name">{facts.name}</h3>
+        {why !== undefined && <p className="dm-details-why">{why}</p>}
         <dl className="dm-details-facts">
           <dt>Region</dt>
           <dd>{facts.region}</dd>

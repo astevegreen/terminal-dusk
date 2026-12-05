@@ -6,7 +6,15 @@
 // beside each step's piece is tutorialCoach.e2e.ts (#781). All run on the built app, as players get it (builtApp.ts).
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { answerOnce, decisionButtons, decisionOrGameOver, liftedCard, stripChips, yourDecision } from "./answer.ts";
+import {
+  answerOnce,
+  decisionButtons,
+  decisionOrGameOver,
+  liftedCard,
+  questionIdOf,
+  stripChips,
+  yourDecision,
+} from "./answer.ts";
 import { serveBuiltApp } from "./builtApp.ts";
 import { box, expectNoPageScroll, expectTapTargets } from "./measure.ts";
 import { fixRandom, instantMoves } from "./start.ts";
@@ -82,6 +90,29 @@ test("a guest plays the tutorial offline: the first lesson coaches the first car
       else tappable++;
   }
   expect({ tappable, greyedSome: greyed > 0 }).toEqual({ tappable: 1, greyedSome: true });
+
+  // A greyed choice looks unavailable without colour alone (a dashed edge), stays a focusable button read as
+  // disabled, and says what the coach asks for instead in one line on the screen; tapping it answers nothing (#916).
+  const greyedButton = liftedCard(page).locator("button[aria-disabled='true']").first();
+  if ((await greyedButton.count()) === 0) {
+    for (let i = 0; i < cards; i++) {
+      await chips.nth(i).click();
+      if ((await greyedButton.count()) > 0) break;
+    }
+  }
+  await expect(greyedButton).toBeVisible();
+  await expect(greyedButton).toBeDisabled();
+  expect(await greyedButton.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe("dashed");
+  const why = page.locator(`[id="${await greyedButton.getAttribute("aria-describedby")}"]`);
+  await expect(why).toHaveText(/^The coach asks for \S.*/);
+  await expect(greyedButton).toHaveAttribute("title", (await why.textContent())!);
+  const line = (await why.boundingBox())!;
+  const viewport = page.viewportSize()!;
+  expect(line.y >= 0 && line.y + line.height <= viewport.height && line.x + line.width <= viewport.width).toBe(true);
+  const question = await questionIdOf(page);
+  await greyedButton.click({ force: true });
+  await expect(page.getByText(/Refused:/)).toHaveCount(0);
+  expect(await questionIdOf(page)).toBe(question);
   await expect(decisionButtons(page).and(page.locator(":disabled"))).toHaveCount(0);
 
   // Pick it: the coach moves on to the next step.

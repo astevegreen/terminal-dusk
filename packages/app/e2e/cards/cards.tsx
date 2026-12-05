@@ -13,9 +13,11 @@ import { mountVsAiPage } from "../vsAiPage.tsx";
 /**
  * The waiting decision the test may set: the action menu with every action, a placing in every country, the order of
  * the rival's event, a realignment in every country (its "Stop realigning" in the banner above the hand), a yes/no, a
- * discard of two from the rival's shown hand, Hypersonics' extra play (#776), or none.
+ * discard of two from the rival's shown hand, Hypersonics' extra play (#776), a placing in every country with 1 point
+ * left (#916), or none.
  */
-export type CardsAsk = "menu" | "place" | "order" | "realign" | "yesNo" | "rivalDiscard" | "extraPlay" | null;
+export type CardsAsk =
+  "menu" | "place" | "placeOne" | "order" | "realign" | "yesNo" | "rivalDiscard" | "extraPlay" | null;
 
 /** What the test may change: the hand, the card in play, the piles, the waiting decision and the era (its theme). */
 export type CardsChange = {
@@ -33,6 +35,10 @@ export type CardsChange = {
   noMap?: boolean;
   /** The log: SAE's hidden draw, then LIO discarding these cards, each a card name that opens the card (#775). */
   logCards?: CardId[];
+  /** The Escalation level, which closes regions from 3 (#916). */
+  escalation?: number;
+  /** A country SAE controls, with 9 influence there (#916). */
+  saeHolds?: string;
 };
 
 export type CardsPage = {
@@ -57,6 +63,7 @@ const DECISIONS: Record<NonNullable<CardsAsk>, Decision> = {
     options: { points: 3, actions: ["place", "intervene", "realign", "techRace", "pass"], targets: countries },
   },
   place: { id: "ask-place", side: "lio", kind: "placeInfluence", options: { points: 3, countries } },
+  placeOne: { id: "ask-place-one", side: "lio", kind: "placeInfluence", options: { points: 1, countries } },
   order: { id: "ask-order", side: "lio", kind: "rivalEventOrder", options: {} },
   realign: { id: "ask-realign", side: "lio", kind: "realign", options: { attempts: 3, targets: countries } },
   yesNo: { id: "ask-yesno", side: "lio", kind: "yesNo", options: {} },
@@ -95,13 +102,19 @@ function stackFor(asking: CardId | null | undefined, was: Frame["view"]["public"
   return asking === null ? [] : [{ kind: "program" as const, steps: [], next: 0, vars: [], source: asking }];
 }
 
+/** `influence` with SAE holding 9 and LIO none in `country`. */
+const held = (influence: Frame["view"]["public"]["influence"], country: string) => [
+  ...(influence ?? []).filter((e) => e.country !== country),
+  { country, lio: 0, sae: 9 },
+];
+
 const page: CardsPage = {
   cards: firstDeckRuleset.cards.map(({ id, era }) => ({ id, era })),
   longest: firstDeckRuleset.cards
     .map(({ id }) => ({ id, length: firstDeckCardRules(id)?.length ?? 0 }))
     .reduce((a, b) => (b.length > a.length ? b : a)).id,
   answers: view.answers,
-  show: ({ ask, asking, shown, era, hand, inPlay, discard, removed, noMap, logCards }) => {
+  show: ({ ask, asking, shown, era, hand, inPlay, discard, removed, noMap, logCards, escalation, saeHolds }) => {
     const snapshot = view.snapshot();
     const frame: Frame = snapshot.frame ?? start;
     let decision = frame.decision;
@@ -113,6 +126,8 @@ const page: CardsPage = {
       discard: discard ?? was.discard,
       removed: removed ?? was.removed,
       stack: stackFor(asking, was.stack),
+      ...(escalation === undefined ? {} : { escalation }),
+      ...(saeHolds === undefined ? {} : { influence: held(was.influence, saeHolds) }),
     };
     view.set(
       {

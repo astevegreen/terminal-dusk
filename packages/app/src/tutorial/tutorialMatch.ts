@@ -13,6 +13,7 @@ import {
   type TutorialEdition,
   type TutorialOutput,
   type TutorialPiece,
+  type Unavailable,
 } from "@terminal-dusk/host";
 import { firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import { createLocalMatch, type ArchiveWith, type LocalMatch } from "../transport/localMatch.ts";
@@ -27,6 +28,8 @@ export type TutorialCoaching = {
   chapter: string | null;
   style: "coach" | "hint" | null;
   allows: (answer: AnswerValue) => boolean;
+  /** Why the coach refuses an answer, in one short line, or null (#916). */
+  unavailable: Unavailable;
   over: boolean;
   piece: TutorialPiece | null;
   /**
@@ -44,6 +47,7 @@ export const NO_COACHING: TutorialCoaching = {
   chapter: null,
   style: null,
   allows: () => true,
+  unavailable: () => null,
   over: false,
   piece: null,
   step: "",
@@ -90,6 +94,7 @@ export function createTutorialMatch(
       chapter: output.chapter?.title ?? null,
       style: output.style,
       allows: output.allows,
+      unavailable: output.unavailable,
       over: output.coachingOver,
       piece: output.piece,
       step: stepName(output, coaching.step),

@@ -1,6 +1,7 @@
-// The tutorial's limits on a prompt (#641): with `allows`, a choice whose answer it refuses is drawn disabled, the
+// The tutorial's limits on a prompt (#641): with `unavailable`, a choice it gives a reason for is drawn disabled, the
 // same size as the rest; without it (every vs-AI and online game), a prompt draws exactly as before.
 import type { AnswerValue, Decision } from "@terminal-dusk/engine";
+import type { Unavailable } from "@terminal-dusk/host";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { decisionPrompts } from "./decisionPrompts.tsx";
@@ -39,23 +40,28 @@ const isCard =
   (card: string) =>
   (v: AnswerValue): boolean =>
     "card" in v && v.card === card;
+/** The coach's reason for every answer `allows` refuses. */
+const refusing =
+  (allows: (v: AnswerValue) => boolean): Unavailable =>
+  (v) =>
+    allows(v) ? null : "The coach asks for something else";
 
-describe("prompts with the tutorial's allows (#641)", () => {
+describe("prompts with the tutorial's reasons (#641)", () => {
   it("draw a refused choice disabled and the allowed ones tappable", () => {
-    expect(buttons(html(play, { allows: isCard("c1") }))).toEqual([
+    expect(buttons(html(play, { unavailable: refusing(isCard("c1")) }))).toEqual([
       ["Card c1: event", false],
       ["Card c1: points", false],
       ["Card c2: event", true],
       ["Card c2: points", true],
     ]);
-    expect(buttons(html(yesNo, { allows: (v) => v.kind === "yesNo" && v.yes }))).toEqual([
+    expect(buttons(html(yesNo, { unavailable: refusing((v) => v.kind === "yesNo" && v.yes) }))).toEqual([
       ["Yes", false],
       ["No", true],
     ]);
   });
 
   it("keep a disabled button at the 44 px tap size", () => {
-    const out = html(yesNo, { allows: () => false });
+    const out = html(yesNo, { unavailable: () => "The coach asks for something else" });
     for (const m of out.matchAll(/<button[^>]*>/g)) {
       expect(m[0]).toContain("disabled");
       expect(m[0]).toContain("min-height:44px");
@@ -63,15 +69,15 @@ describe("prompts with the tutorial's allows (#641)", () => {
     }
   });
 
-  it("draw exactly as without allows when allows refuses nothing, and never disable a button without it", () => {
+  it("draw exactly as without reasons when none is given, and never disable a button without them", () => {
     for (const d of [play, yesNo]) {
-      expect(html(d, { allows: () => true })).toBe(html(d));
+      expect(html(d, { unavailable: () => null })).toBe(html(d));
       expect(html(d)).not.toContain("disabled");
     }
   });
 
   it("disable a refused choice on the lifted card too", () => {
-    const out = html(play, { place: { card: "c2" }, allows: isCard("c1") });
+    const out = html(play, { place: { card: "c2" }, unavailable: refusing(isCard("c1")) });
     expect(buttons(out)).toEqual([
       ["Play the event", true],
       ["Spend the points", true],

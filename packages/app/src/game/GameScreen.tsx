@@ -9,12 +9,12 @@
 // stays hook-free. The new events of the frame it draws are heard from here (#645), so every screen that shows a game
 // sounds them, and has the Mute button at the hand strip's right end (#646).
 import type { AnswerValue, CardId, Decision, EraId, Side } from "@terminal-dusk/engine";
-import type { Frame } from "@terminal-dusk/host";
+import type { Frame, Unavailable } from "@terminal-dusk/host";
 import type { ReactNode } from "react";
 import { MuteButton } from "../audio/soundControls.tsx";
 import { EventSounds } from "../audio/useEventSounds.tsx";
 import type { Pace } from "../audio/useEventSounds.tsx";
-import { countryChoices, countryNames } from "../countryChoices.ts";
+import { countryNames } from "../countryChoices.ts";
 import { gameOverText } from "../displayText.ts";
 import { askingCard, decisionPrompts } from "../decisionPrompts.tsx";
 import type { CardAffiliation, CardQuestion } from "../decisionPrompts.tsx";
@@ -25,6 +25,7 @@ import "./map/mapList.css";
 import "./handStrip.css";
 import "./decisionBanner.css";
 import { firstDeckArt } from "./cardArt.ts";
+import { mapChoices, reasonsFor } from "./choiceReasons.ts";
 import { CardFace, CloseCard } from "./cardFace.tsx";
 import type { CardArt } from "./cardFace.tsx";
 import { StripCounts, chipsOf, handsPileOf, pilesOf } from "./handCards.tsx";
@@ -82,10 +83,11 @@ export type GameScreenProps = {
   /** Present: the waiting decision can be answered. Absent: this screen does not ask it. */
   onAnswer?: ((value: AnswerValue) => void) | undefined;
   /**
-   * Left out: every choice can be tapped. Given (the tutorial, #641): a choice whose answer it refuses is shown
-   * disabled, above the hand, on a lifted card and on the map.
+   * The tutorial coach's reasons (#641, #916): a choice it gives a reason for is shown unavailable, with that reason,
+   * above the hand, on a lifted card and on the map. The rules' own reasons (not enough points, a closed region) come
+   * from the host on every screen (choiceReasons.ts).
    */
-  allows?: ((value: AnswerValue) => boolean) | undefined;
+  unavailable?: Unavailable | undefined;
   refusal?: string | null | undefined;
   /** The page's own items, such as Back, New game or a note: the status strip's menu holds them, after Details. */
   menu?: ReactNode;
@@ -117,7 +119,7 @@ export type GameScreenProps = {
 
 type PromptData = Pick<
   GameScreenProps,
-  "frame" | "label" | "question" | "affiliation" | "allows" | "points" | "rules" | "art"
+  "frame" | "label" | "question" | "affiliation" | "unavailable" | "points" | "rules" | "art"
 > & {
   /** The card in play, when it is shown open with the waiting decision's buttons (#775). */
   played: CardId | undefined;
@@ -125,12 +127,6 @@ type PromptData = Pick<
 
 /** No country to pick: one shared empty list, so the map's `memo` sees the same value from frame to frame. */
 const NO_CHOICES: readonly Choice[] = [];
-
-/** The choices, with each one `allows` refuses marked disabled; the same list when there is no `allows`. */
-function withAllows(choices: readonly Choice[], allows: GameScreenProps["allows"]): readonly Choice[] {
-  if (allows === undefined || choices.length === 0) return choices;
-  return choices.map((c): Choice => (allows(c.value) ? c : { ...c, disabled: true }));
-}
 
 /** The decisions whose answers sit on the decision card with the card that asks (#776). */
 const ON_DECISION_CARD: ReadonlySet<Decision["kind"]> = new Set(["yesNo", "extraPlay", "realign", "discardCards"]);
@@ -145,13 +141,14 @@ function askingButton({ frame, label, affiliation, points, rules, art }: Readonl
 
 /** The props every prompt on the screen shares, from the frame and the display data. */
 function shared(data: Readonly<PromptData>) {
-  const { frame, label, question, affiliation, allows, points, played, rules } = data;
+  const { frame, label, question, affiliation, points, played, rules } = data;
+  const unavailable = reasonsFor(frame, data.unavailable);
   const hand = frame.view.mine?.hand ?? [];
   const known = frame.view.mine?.knowledge ?? [];
   const country = countryNames(frame.view.public.map);
   const stack = frame.view.public.stack;
   const asking = askingButton(data);
-  return { hand, known, label, country, stack, question, affiliation, allows, points, played, rules, asking };
+  return { hand, known, label, country, stack, question, affiliation, unavailable, points, played, rules, asking };
 }
 
 /**
@@ -215,7 +212,7 @@ function GameScreenView({
   points,
   art = firstDeckArt,
   onAnswer,
-  allows,
+  unavailable,
   refusal,
   menu,
   alert,
@@ -237,8 +234,10 @@ function GameScreenView({
   const waiting = onAnswer === undefined ? null : frame.decision;
   const played = playedCardOf(frame, waiting);
   const playedChip = played === undefined ? undefined : chipsOf([played], label, points, affiliation)[0];
-  const data = { frame, label, question, affiliation, allows, points, played, rules, art };
-  const choices = withAllows(waiting ? countryChoices(waiting, countryNames(pub.map)) : NO_CHOICES, allows);
+  const data = { frame, label, question, affiliation, unavailable, points, played, rules, art };
+  const choices = waiting
+    ? mapChoices(frame, waiting, countryNames(pub.map), reasonsFor(frame, unavailable))
+    : NO_CHOICES;
   const handChoices = asksForHandCards(waiting);
   const seen = seenPile(seenHands ?? [], frame.viewer, frame.seq, label, points, affiliation);
   return (

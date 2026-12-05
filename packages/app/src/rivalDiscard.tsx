@@ -4,6 +4,7 @@
 // memo-wrapped like the other stateful parts of the game screen: the hook-free test walkers step over it. Marks start
 // again with each decision, as the prompt is keyed by the decision's id on the game screen.
 import type { AnswerValue, CardId, Decision } from "@terminal-dusk/engine";
+import type { Unavailable } from "@terminal-dusk/host";
 import { memo, useState } from "react";
 import type { ReactNode } from "react";
 import { BUTTON_STYLE, DecisionCard, questionIdOf } from "./promptChoices.tsx";
@@ -16,11 +17,11 @@ type Props = Readonly<{
   cards: readonly CardId[];
   label: (card: CardId) => string;
   onAnswer: (value: AnswerValue) => void;
-  allows?: ((value: AnswerValue) => boolean) | undefined;
+  unavailable?: Unavailable | undefined;
   asking?: ReactNode;
 }>;
 
-function RivalDiscardInner({ decision, question, count, cards, label, onAnswer, allows, asking }: Props) {
+function RivalDiscardInner({ decision, question, count, cards, label, onAnswer, unavailable, asking }: Props) {
   const [marked, setMarked] = useState<readonly number[]>([]);
   const toggle = (i: number): void =>
     setMarked((now) => {
@@ -29,7 +30,7 @@ function RivalDiscardInner({ decision, question, count, cards, label, onAnswer, 
     });
   const chosen = cards.filter((_, i) => marked.includes(i));
   const answer: AnswerValue = { kind: "discardCards", cards: chosen };
-  const ready = chosen.length === count && allows?.(answer) !== false;
+  const ready = chosen.length === count && (unavailable?.(answer) ?? null) === null;
   return (
     <DecisionCard questionId={questionIdOf(decision)} question={question} asking={asking} big>
       <div className="decision-chips">

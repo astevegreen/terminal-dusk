@@ -1,7 +1,7 @@
-// The tutorial's limits on the game screen (#641): with `allows`, a refused country dims on the map with nothing to
+// The tutorial's limits on the game screen (#641): with `unavailable`, a refused country dims on the map with nothing to
 // tap, and its List button is disabled; a refused banner choice is disabled. Without it, nothing changes.
 import type { AnswerValue, Decision } from "@terminal-dusk/engine";
-import type { Frame } from "@terminal-dusk/host";
+import type { Frame, Unavailable } from "@terminal-dusk/host";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { countryChoices, countryNames, picksByCountry } from "../countryChoices.ts";
@@ -42,10 +42,15 @@ const onlyIn =
   (country: string) =>
   (v: AnswerValue): boolean =>
     "country" in v && v.country === country;
+/** The coach's reason for every answer `allows` refuses. */
+const refusing =
+  (allows: (v: AnswerValue) => boolean): Unavailable =>
+  (v) =>
+    allows(v) ? null : "The coach asks for something else";
 
-describe("the game screen with the tutorial's allows (#641)", () => {
+describe("the game screen with the tutorial's reasons (#641)", () => {
   it("glows only the allowed country and dims the refused one, with no button on it", () => {
-    const out = html(asking(placing), { allows: onlyIn("w2") });
+    const out = html(asking(placing), { unavailable: refusing(onlyIn("w2")) });
     expect(picked(out, "glow")).toEqual(["w2"]);
     expect(picked(out, "dim")).toContain("e1");
     expect(out).toContain(`data-choice="Place in ${countryNames(map)("w2")}"`);
@@ -53,13 +58,13 @@ describe("the game screen with the tutorial's allows (#641)", () => {
   });
 
   it("disables a refused banner choice", () => {
-    const out = html(asking(realign), { allows: (v) => v.kind !== "realign" || v.country !== null });
+    const out = html(asking(realign), { unavailable: refusing((v) => v.kind !== "realign" || v.country !== null) });
     expect(out).toMatch(/<button[^>]*disabled[^>]*>Stop realigning<\/button>/);
   });
 
-  it("draws exactly as before without allows, or with one that refuses nothing", () => {
+  it("draws exactly as before without reasons, or with none given", () => {
     for (const d of [placing, realign]) {
-      expect(html(asking(d), { allows: () => true })).toBe(html(asking(d)));
+      expect(html(asking(d), { unavailable: () => null })).toBe(html(asking(d)));
       expect(html(asking(d))).not.toContain("disabled");
     }
   });
