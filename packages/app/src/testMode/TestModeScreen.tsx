@@ -86,6 +86,7 @@ export function TestModeView({ snapshot, session }: Readonly<{ snapshot: Snapsho
           affiliation={cardAffiliation}
           points={cardPoints}
           onAnswer={(value) => void session.answer(value)}
+          everyChoice
           refusal={snapshot.refusal}
           menu={viewers}
         />

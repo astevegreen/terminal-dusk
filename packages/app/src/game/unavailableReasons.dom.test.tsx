@@ -115,6 +115,28 @@ describe("a placing the points left do not pay for", () => {
   });
 });
 
+describe("Test mode, which offers every choice so the rules refuse it (everyChoice)", () => {
+  const placing: Decision = {
+    id: "d3",
+    side: "lio",
+    kind: "placeInfluence",
+    options: { points: 1, countries: ["e1"] },
+  };
+
+  it("keeps a placing the points do not pay for a live pick, and sends it for the rules to refuse", async () => {
+    await draw(asking(placing), { everyChoice: true });
+    expect(marker("e1").dataset.pick).toBe("glow");
+    expect(marker("e1").querySelector("button")!.title).toBe("");
+    await act(async () => marker("e1").querySelector("button")!.click());
+    expect(sent).toEqual([{ kind: "placeInfluence", country: "e1" }]);
+  });
+
+  it("adds no closed region's countries", async () => {
+    await draw(asking(realign, 3), { everyChoice: true });
+    expect(page.querySelector("[data-why]")).toBeNull();
+  });
+});
+
 describe("a choice above the hand the coach refuses", () => {
   const coach: Unavailable = (v) => (v.kind === "realign" && v.country === null ? "The coach asks for Elmhaven" : null);
 

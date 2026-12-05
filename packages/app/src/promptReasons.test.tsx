@@ -9,24 +9,12 @@ import { decisionPrompts } from "./decisionPrompts.tsx";
 import type { PromptProps } from "./decisionPrompts.tsx";
 import { MapView } from "./game/MapView.tsx";
 import { baseFrame, map, withMap } from "./game/test/mapFixture.ts";
-import { testCountryName } from "./test/promptProps.ts";
+import { promptProps } from "./test/promptProps.ts";
 
 function html(decision: Decision, extra: Partial<PromptProps> = {}): string {
   const Prompt = decisionPrompts[decision.kind];
-  return renderToString(
-    <Prompt
-      decision={decision}
-      hand={["c1", "c2"]}
-      known={[]}
-      label={(card) => `Card ${card}`}
-      country={testCountryName}
-      affiliation={() => "lio"}
-      stack={[]}
-      question={() => undefined}
-      onAnswer={() => {}}
-      {...extra}
-    />,
-  );
+  const props = { ...promptProps(decision, () => {}), hand: ["c1", "c2"], affiliation: () => "lio" as const };
+  return renderToString(<Prompt {...props} {...extra} />);
 }
 const lines = (out: string): string[] =>
   [...out.matchAll(/<p id="[^"]+" class="choice-why">([^<]*)<\/p>/g)].map((m) => m[1]!);

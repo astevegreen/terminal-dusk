@@ -8,9 +8,12 @@ import type { CountryName } from "../countryChoices.ts";
 import { countryChoices } from "../countryChoices.ts";
 import type { Choice } from "../promptChoices.tsx";
 
-/** Why an answer cannot be sent now: the coach's reason (`coach`, the tutorial), else the rules' from the host. */
-export function reasonsFor(frame: Frame, coach?: Unavailable): Unavailable {
-  const rules = unavailableIn(frame);
+/**
+ * Why an answer cannot be sent now: the coach's reason (`coach`, the tutorial), else the rules' from the host; with
+ * `everyChoice` (Test mode, which offers every choice so the rules refuse it), the coach's alone.
+ */
+export function reasonsFor(frame: Frame, coach?: Unavailable, everyChoice = false): Unavailable {
+  const rules: Unavailable = everyChoice ? () => null : unavailableIn(frame);
   return (answer) => coach?.(answer) ?? rules(answer);
 }
 
@@ -24,13 +27,21 @@ function closedChoice(decision: Decision, country: string, why: string, name: Co
 
 /**
  * The waiting decision's country choices for the map: each one `unavailable` gives a reason for drawn unavailable with
- * it, then the countries Escalation closed, unavailable with theirs (#916). Empty for a decision that names none.
+ * it, then the countries Escalation closed, unavailable with theirs (#916), except with `everyChoice` (Test mode). Empty for
+ * a decision that names none.
  */
-export function mapChoices(frame: Frame, decision: Decision, name: CountryName, unavailable: Unavailable): Choice[] {
+export function mapChoices(
+  frame: Frame,
+  decision: Decision,
+  name: CountryName,
+  unavailable: Unavailable,
+  everyChoice = false,
+): Choice[] {
   const listed = countryChoices(decision, name).map((c): Choice => {
     const why = unavailable(c.value);
     return why === null ? c : { ...c, disabled: true, why };
   });
+  if (everyChoice) return listed;
   const closed = closedChoices(frame).map((c) => closedChoice(decision, c.country, c.why, name));
   return [...listed, ...closed];
 }

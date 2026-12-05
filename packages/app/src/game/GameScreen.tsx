@@ -88,6 +88,8 @@ export type GameScreenProps = {
    * from the host on every screen (choiceReasons.ts).
    */
   unavailable?: Unavailable | undefined;
+  /** Test mode's: offer every choice, so the rules refuse it (the coach's reasons still show; Decision (architect), #916). */
+  everyChoice?: boolean;
   refusal?: string | null | undefined;
   /** The page's own items, such as Back, New game or a note: the status strip's menu holds them, after Details. */
   menu?: ReactNode;
@@ -119,7 +121,7 @@ export type GameScreenProps = {
 
 type PromptData = Pick<
   GameScreenProps,
-  "frame" | "label" | "question" | "affiliation" | "unavailable" | "points" | "rules" | "art"
+  "frame" | "label" | "question" | "affiliation" | "unavailable" | "everyChoice" | "points" | "rules" | "art"
 > & {
   /** The card in play, when it is shown open with the waiting decision's buttons (#775). */
   played: CardId | undefined;
@@ -142,7 +144,7 @@ function askingButton({ frame, label, affiliation, points, rules, art }: Readonl
 /** The props every prompt on the screen shares, from the frame and the display data. */
 function shared(data: Readonly<PromptData>) {
   const { frame, label, question, affiliation, points, played, rules } = data;
-  const unavailable = reasonsFor(frame, data.unavailable);
+  const unavailable = reasonsFor(frame, data.unavailable, data.everyChoice);
   const hand = frame.view.mine?.hand ?? [];
   const known = frame.view.mine?.knowledge ?? [];
   const country = countryNames(frame.view.public.map);
@@ -213,6 +215,7 @@ function GameScreenView({
   art = firstDeckArt,
   onAnswer,
   unavailable,
+  everyChoice = false,
   refusal,
   menu,
   alert,
@@ -234,9 +237,9 @@ function GameScreenView({
   const waiting = onAnswer === undefined ? null : frame.decision;
   const played = playedCardOf(frame, waiting);
   const playedChip = played === undefined ? undefined : chipsOf([played], label, points, affiliation)[0];
-  const data = { frame, label, question, affiliation, unavailable, points, played, rules, art };
+  const data = { frame, label, question, affiliation, unavailable, everyChoice, points, played, rules, art };
   const choices = waiting
-    ? mapChoices(frame, waiting, countryNames(pub.map), reasonsFor(frame, unavailable))
+    ? mapChoices(frame, waiting, countryNames(pub.map), reasonsFor(frame, unavailable, everyChoice), everyChoice)
     : NO_CHOICES;
   const handChoices = asksForHandCards(waiting);
   const seen = seenPile(seenHands ?? [], frame.viewer, frame.seq, label, points, affiliation);
