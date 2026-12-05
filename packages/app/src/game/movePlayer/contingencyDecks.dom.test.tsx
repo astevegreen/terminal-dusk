@@ -138,7 +138,7 @@ describe("a draw's beat", () => {
     expect(card()).not.toBeNull();
     await wait(2);
     expect(card()).toBeNull();
-    expect(line()).toContain("tech race attempt draws 4");
+    expect(line()).toMatch(/tech race attempt with .+ draws 4/);
     expect(count("lio")).toBe("5");
   });
 

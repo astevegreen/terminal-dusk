@@ -76,10 +76,8 @@ describe("apply: accepted answers", () => {
   });
   it("returns only the play's cardPlayed event for a card with no effect (#890)", () => {
     const s = startAtPlay();
-    const answer = cardAnswer(s, "lio");
-    const r = apply(ruleset, s, answer);
-    expect(answer.value).toMatchObject({ kind: "playCardAs", as: "event" });
-    const card = answer.value.kind === "playCardAs" ? answer.value.card : "";
+    const card = s.private.lio.hand[0]!;
+    const r = apply(ruleset, s, playAnswer(s, "lio", card, "event"));
     expect(r.ok && r.value.events).toEqual([
       { kind: "cardPlayed", visibility: "public", side: "lio", card, as: "event" },
     ]);
