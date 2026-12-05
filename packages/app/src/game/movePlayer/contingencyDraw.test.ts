@@ -3,7 +3,7 @@
 import type { GameEvent } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { contingencyBeat, drawLength, drawnPile, foldDecks } from "./contingencyDraw.ts";
-import { decks, drawn, reshuffled, tech } from "./test/deckFixture.ts";
+import { decks, drawn, drawnInstead, reshuffled, tech } from "./test/deckFixture.ts";
 
 describe("foldDecks", () => {
   it("takes one card of the drawn number off the deck's cards left, up to the beat", () => {
@@ -34,9 +34,18 @@ describe("contingencyBeat", () => {
   it("names the draw of a contingencyDrawn beat, with what the next event decided", () => {
     const events = [drawn("lio", 4), tech(4, 0, 1)];
     const beat = contingencyBeat(decks(), events, 0);
-    expect(beat.draw).toEqual({ deck: "lio", value: 4, decided: "the attempt succeeds" });
+    expect(beat.draw).toEqual({ deck: "lio", value: 4, decided: "the attempt succeeds", why: null });
     expect(beat.decks.lio.left).toEqual([1, 2, 3, 5, 6]);
     expect(contingencyBeat(decks(), [drawn("lio", 2), tech(2, 0, 0)], 0).draw?.decided).toBe("the attempt fails");
+  });
+  it("says why a World deck draw took the place of a side's deck, and nothing for any other draw (#923)", () => {
+    expect(contingencyBeat(decks(), [drawnInstead(3, "sae")], 0).draw).toEqual({
+      deck: "world",
+      value: 3,
+      decided: null,
+      why: "because LIO played SAE's card",
+    });
+    expect(contingencyBeat(decks(), [drawn("world", 3)], 0).draw?.why).toBeNull();
   });
   it("gives no decision when the next event is not this draw's own", () => {
     expect(contingencyBeat(decks(), [drawn("lio", 4), tech(5, 0, 1)], 0).draw?.decided).toBeNull();

@@ -203,6 +203,16 @@ describe("eventPresentation", () => {
     });
     expect(line).toBe("A contingency was drawn from the World deck: 2.");
   });
+  it("logs a World deck draw that replaced a side's deck with why: the other side played that side's card (#923)", () => {
+    const line = say({
+      kind: "contingencyDrawn",
+      visibility: "public",
+      deck: "world",
+      value: 2,
+      insteadOf: "sae",
+    });
+    expect(line).toBe("A contingency was drawn from the World deck, because LIO played SAE's card: 2.");
+  });
   it("logs a reshuffle with the deck that was shuffled back together", () => {
     const line = say({
       kind: "contingencyDeckReshuffled",

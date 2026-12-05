@@ -49,6 +49,17 @@ const shown = (value: VarValue): string =>
 const deckText = (deck: DeckId): string =>
   deck === "world" ? "the World deck" : `the ${SIDE_NAME[deck]} Contingency deck`;
 
+/**
+ * Why a draw came from the World deck when its card named a side's deck, or null for any other draw: the other side
+ * played that side's card, and a rival's card's draws from its owner's deck use the World deck (#923).
+ */
+export function worldDrawReason(event: Extract<GameEvent, { kind: "contingencyDrawn" }>): string | null {
+  const owner = event.insteadOf;
+  if (owner === undefined) return null;
+  const player = SIDES.find((side) => side !== owner)!;
+  return `because ${SIDE_NAME[player]} played ${SIDE_NAME[owner]}'s card`;
+}
+
 /** A deck at the start of a sentence, a side's deck by its owner: "SAE's Contingency deck". */
 const ownedDeckText = (deck: DeckId): string =>
   deck === "world" ? "The World deck" : SIDE_NAME[deck] + "'s Contingency deck";
@@ -118,7 +129,10 @@ export const eventPresentation: EventPresentation = {
   },
   contingencyDrawn: {
     beat: 1,
-    log: (event) => `A contingency was drawn from ${deckText(event.deck)}: ${event.value}.`,
+    log: (event) => {
+      const why = worldDrawReason(event);
+      return `A contingency was drawn from ${deckText(event.deck)}${why === null ? "" : `, ${why}`}: ${event.value}.`;
+    },
   },
   abilityRedraw: {
     beat: 1,

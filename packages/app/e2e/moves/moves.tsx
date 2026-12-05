@@ -2,7 +2,7 @@
 // game (../vsAiPage.tsx), inside the app's move speed setting, kept in the page's localStorage as appRoot.tsx keeps it.
 // `window.movesPage.aiMove()` brings SAE's move as a game against the AI brings it: one frame for each placement, each
 // drawn on its own, in three countries of three regions; the last frame carries LIO's next decision.
-import type { ContingencyDeck, Decision, DeckId, GameEvent, InfluenceEntry } from "@terminal-dusk/engine";
+import type { ContingencyDeck, Decision, DeckId, GameEvent, InfluenceEntry, Side } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import type { VsAiSnapshot } from "../../src/vsAi/session.ts";
 import { firstDeckCardName, firstDeckRuleset } from "@terminal-dusk/host/first-deck";
@@ -30,8 +30,9 @@ export type MovesPage = {
   /** The cards left in `deck` on the frame the page shows, set at once (#888: a deck near its reshuffle). */
   setLeft: (deck: DeckId, left: number[]) => void;
   /** `deck` gives its card `value`, as a draw for SAE's tech race attempt (it succeeds): one frame, the deck one card
-   *  down, or back to all its cards with a reshuffle when two would be left, and LIO's next decision. */
-  draw: (deck: DeckId, value: number) => void;
+   *  down, or back to all its cards with a reshuffle when two would be left, and LIO's next decision. `insteadOf`: a
+   *  World deck draw in place of that side's deck, the other side having played its card (#923). */
+  draw: (deck: DeckId, value: number, insteadOf?: Side) => void;
 };
 
 const revealed = firstDeckRuleset.cards
@@ -93,13 +94,17 @@ const page: MovesPage = {
     const from: Frame = view.snapshot().frame ?? view.start;
     view.set({ ...view.snapshot(), frame: withDeck(from, deck, left) }, true);
   },
-  draw: (deck, value) => {
+  draw: (deck, value, insteadOf) => {
     const from: Frame = view.snapshot().frame ?? view.start;
     const was = from.view.public.contingency[deck];
     const at = was.left.indexOf(value);
     const rest = was.left.filter((_, i) => i !== at);
     const reshuffle = rest.length === 2;
-    const events: GameEvent[] = [{ kind: "contingencyDrawn", visibility: "public", deck, value }];
+    const events: GameEvent[] = [
+      insteadOf === undefined
+        ? { kind: "contingencyDrawn", visibility: "public", deck, value }
+        : { kind: "contingencyDrawn", visibility: "public", deck, value, insteadOf },
+    ];
     if (reshuffle) events.push({ kind: "contingencyDeckReshuffled", visibility: "public", deck });
     events.push({
       kind: "techRaceAttempted",
