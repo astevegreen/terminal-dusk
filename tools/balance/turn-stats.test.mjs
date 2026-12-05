@@ -68,6 +68,7 @@ test("rival cards: a rival's card played for points or picked to open counts; ow
     play("sae", "l2", "points"),
     play("sae", "l1", "event"),
     { side: "sae", value: { kind: "yesNo", yes: true } },
+    { side: "both" }, // an entry with no answer (a timeout) is skipped, not a crash
   ];
   assert.deepEqual(rivalCards(log, affiliationOf), { lio: { points: 1, picks: 1 }, sae: { points: 1, picks: 1 } });
 });

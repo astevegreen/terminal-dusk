@@ -58,7 +58,8 @@ const handsOf = (view, drawn) => Object.fromEntries(SIDES.map((s) => [s, view.co
 export function rivalCards(log, affiliationOf) {
   const counts = Object.fromEntries(SIDES.map((s) => [s, { points: 0, picks: 0 }]));
   for (const { side, value } of log) {
-    if (affiliationOf(value?.card) !== RIVAL[side]) continue;
+    if (value?.kind !== "chooseCard" && value?.kind !== "playCardAs") continue;
+    if (affiliationOf(value.card) !== RIVAL[side]) continue;
     if (value.kind === "chooseCard") counts[side].picks += 1;
     else if (value.kind === "playCardAs" && value.as === "points") counts[side].points += 1;
   }
