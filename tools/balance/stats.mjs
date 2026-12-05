@@ -4,9 +4,12 @@
 // A summary may also carry `map` (map-stats.mjs): when any game does, the report adds the map numbers under `map`.
 // And `eraEnds` (region-stats.mjs): when any game has one, the report adds the region levels under `eraEnds`.
 // And `score` (score-stats.mjs): when any game has a score track, the report adds the score numbers under `score`.
+// And `endTurn` with `handsAtEraEnd` and `drawPile` (turn-stats.mjs): the report adds game length, rival cards
+// (`affiliationOf(card)` gives each card's side), hands left at each era's end and the draw pile under `turns`.
 import { mapNumbers } from "./map-stats.mjs";
 import { eraEndNumbers } from "./region-stats.mjs";
 import { scoreNumbers } from "./score-stats.mjs";
+import { turnNumbers } from "./turn-stats.mjs";
 
 export const SIDES = ["lio", "sae"];
 export const NO_WINNER_LINE =
@@ -20,7 +23,7 @@ const emptySide = () => ({ picks: 0, event: 0, points: 0, gamesPlayedIn: 0, wins
  * is reported too, in the order first met. `nameOf(id)` gives a card's name. `eras` (optional, see eraNumbers)
  * adds the "By era" numbers under `byEra`; without it the report has no such key.
  */
-export function balanceStats(summaries, { cards = [], nameOf = (id) => id, eras } = {}) {
+export function balanceStats(summaries, { cards = [], nameOf = (id) => id, eras, affiliationOf } = {}) {
   const sides = Object.fromEntries(SIDES.map((s) => [s, { wins: 0, losses: 0, draws: 0, reasons: {} }]));
   const perCard = new Map(cards.map((id) => [id, { lio: emptySide(), sae: emptySide() }]));
   const cardFor = (id) => {
@@ -29,35 +32,11 @@ export function balanceStats(summaries, { cards = [], nameOf = (id) => id, eras 
   };
   let answers = 0;
   for (const game of summaries) {
-    const { winner, reason } = game.status;
     answers += game.answers;
-    for (const side of SIDES) {
-      const result = sides[side];
-      if (winner === null) result.draws += 1;
-      else if (winner === side) result.wins += 1;
-      else result.losses += 1;
-      result.reasons[reason] = (result.reasons[reason] ?? 0) + 1;
-    }
-    const touched = new Set();
-    for (const answer of game.log) {
-      const value = answer.value;
-      if (value?.kind !== "chooseCard" && value?.kind !== "playCardAs") continue;
-      const counts = cardFor(value.card)[answer.side];
-      if (value.kind === "chooseCard") counts.picks += 1;
-      else counts[value.as] += 1;
-      touched.add(`${answer.side} ${value.card}`);
-    }
-    for (const key of touched) {
-      const [side, card] = key.split(" ");
-      const counts = cardFor(card)[side];
-      counts.gamesPlayedIn += 1;
-      if (winner === side) counts.wins += 1;
-    }
+    countResult(sides, game.status);
+    countCards(game, cardFor);
   }
   const games = summaries.length;
-  const map = mapNumbers(summaries);
-  const eraEnds = eraEndNumbers(summaries);
-  const score = scoreNumbers(summaries);
   return {
     games,
     averageAnswers: games === 0 ? 0 : round(answers / games, 2),
@@ -68,11 +47,47 @@ export function balanceStats(summaries, { cards = [], nameOf = (id) => id, eras 
       name: nameOf(id),
       ...Object.fromEntries(SIDES.map((s) => [s, sideNumbers(bySide[s])])),
     })),
-    ...(eras === undefined ? {} : { byEra: eraNumbers(summaries, eras) }),
-    ...(map === undefined ? {} : { map }),
-    ...(eraEnds === undefined ? {} : { eraEnds }),
-    ...(score === undefined ? {} : { score }),
+    ...definedOnly({
+      byEra: eras === undefined ? undefined : eraNumbers(summaries, eras),
+      map: mapNumbers(summaries),
+      eraEnds: eraEndNumbers(summaries),
+      score: scoreNumbers(summaries),
+      turns: turnNumbers(summaries, affiliationOf),
+    }),
   };
+}
+
+/** `sections` without its undefined entries: a report section a run has no numbers for has no key. */
+const definedOnly = (sections) => Object.fromEntries(Object.entries(sections).filter(([, v]) => v !== undefined));
+
+/** Adds one game's result and end reason to each side's record. */
+function countResult(sides, { winner, reason }) {
+  for (const side of SIDES) {
+    const result = sides[side];
+    if (winner === null) result.draws += 1;
+    else if (winner === side) result.wins += 1;
+    else result.losses += 1;
+    result.reasons[reason] = (result.reasons[reason] ?? 0) + 1;
+  }
+}
+
+/** Adds one game's picks and plays to each card's counts, and the game once to each card a side used in it. */
+function countCards(game, cardFor) {
+  const touched = new Set();
+  for (const answer of game.log) {
+    const value = answer.value;
+    if (value?.kind !== "chooseCard" && value?.kind !== "playCardAs") continue;
+    const counts = cardFor(value.card)[answer.side];
+    if (value.kind === "chooseCard") counts.picks += 1;
+    else counts[value.as] += 1;
+    touched.add(`${answer.side} ${value.card}`);
+  }
+  for (const key of touched) {
+    const [side, card] = key.split(" ");
+    const counts = cardFor(card)[side];
+    counts.gamesPlayedIn += 1;
+    if (game.status.winner === side) counts.wins += 1;
+  }
 }
 
 /**

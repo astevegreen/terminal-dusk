@@ -28,6 +28,7 @@ const VALUED = new Set([
   "--sae-tier",
 ]);
 const WHOLE = /^[1-9]\d*$/;
+const AFFILIATION = new Map(firstDeckRuleset.cards.map((card) => [card.id, card.affiliation]));
 const refuse = (message) => new Error(`${message}\n${USAGE}`);
 
 /** The new arrival turn for one `--era` value, as [era id, turn or null for "off"], on `scenario`. */
@@ -100,6 +101,7 @@ export function runBalance(options, { createPlayer } = {}) {
     cards: firstDeckRuleset.cards.filter((c) => ofScenario.has(c.era)).map((c) => c.id),
     nameOf: firstDeckCardName,
     eras: eraCards(setup),
+    affiliationOf: (id) => AFFILIATION.get(id),
   });
   if (tiers === undefined) return { setup, ...stats };
   const crises = sumBySide(summaries, "crises");
