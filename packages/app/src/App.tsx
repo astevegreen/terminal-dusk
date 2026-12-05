@@ -59,6 +59,9 @@ export type AppProps = {
   timers?: Timers;
   /** The match id from a watch link (`?watch=<id>`): opens that game as a spectator instead of the home screen. */
   watch?: string;
+  /** Whether the developer's Test mode is on the home panel and can be opened: appRoot.tsx turns it on in the dev
+   *  server only, so a release build (web, desktop, phone) never has it (#911). Left out, it is off. */
+  testMode?: boolean;
 };
 
 export function App({
@@ -78,6 +81,7 @@ export function App({
   purchases,
   timers = realTimers,
   watch,
+  testMode = false,
 }: Readonly<AppProps>) {
   const [screen, setScreen] = useState<"home" | Screen>("home");
   const [watching, setWatching] = useState(watch ?? null);
@@ -133,7 +137,7 @@ export function App({
         />
       );
     }
-    if (screen === "testMode") return <TestModeScreen clock={clock} />;
+    if (screen === "testMode" && testMode) return <TestModeScreen clock={clock} />;
     // The tutorial needs no account or entitlement: a guest plays it (#642), and an owner plays on past Era 1 (#647).
     if (screen === "tutorial") return tutorialRoute({ clock, newSeed, newAiSeed, entitlements });
     if (screen === "vsAi" || screen === "vsAiFree" || screen === "vsAiFuture") {
@@ -159,7 +163,7 @@ export function App({
         () => setScreen("vsAi"),
       );
     }
-    return <Home onPick={setScreen} notice={notice} tier={tier} onTier={chooseTier} />;
+    return <Home onPick={setScreen} notice={notice} tier={tier} onTier={chooseTier} testMode={testMode} />;
   };
   return <PurchaseDeskContext.Provider value={desk}>{page()}</PurchaseDeskContext.Provider>;
 }

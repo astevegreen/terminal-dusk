@@ -1,0 +1,24 @@
+// A release build's home panel has no Test mode (#911): the developer's fixture shows only on the dev server, which the
+// other smoke tests use (home.e2e.ts opens it there). This one runs on the built app, as players get it (builtApp.ts),
+// at phone (844x390) and desktop sizes.
+import { expect, test } from "@playwright/test";
+import { serveBuiltApp } from "./builtApp.ts";
+
+let app: Awaited<ReturnType<typeof serveBuiltApp>>;
+test.beforeAll(async () => {
+  app = await serveBuiltApp();
+});
+test.afterAll(async () => {
+  await app.stop();
+});
+
+test("the built app's home panel has every entry but Test mode (#911)", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto(app.url);
+  const panel = page.locator(".home-panel");
+  await expect(panel.getByRole("button", { name: "Play online" })).toBeVisible();
+  for (const name of ["Play against the AI", "Tutorial"])
+    await expect(panel.getByRole("button", { name })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Test mode" })).toHaveCount(0);
+  await expect(page.getByText("Test mode")).toHaveCount(0);
+});

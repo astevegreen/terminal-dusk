@@ -44,7 +44,9 @@ beforeEach(() => {
   made.length = 0;
 });
 
-async function mount(extra: { entitlements?: OwnedEntitlements; store?: KeyValueStore; online?: OnlineSetup } = {}) {
+async function mount(
+  extra: { entitlements?: OwnedEntitlements; store?: KeyValueStore; online?: OnlineSetup; testMode?: boolean } = {},
+) {
   await render(<App {...props} {...appGames} {...extra} />);
   await settle();
 }
@@ -70,19 +72,29 @@ describe("each entry opens what its old button opened (#769)", () => {
       expect(screen.querySelector("h1")!.textContent, entry).toBe("Play against the AI");
       expect(screen.querySelector("p")!.textContent, entry).toBe(notes[i]);
       await press("Back");
-      expect(button("Test mode"), "Back returns to the home panel").toBeDefined();
+      expect(button("Play online"), "Back returns to the home panel").toBeDefined();
     }
     await press("Tutorial");
     expect(screen.textContent).toContain(`The tutorial, ${edition} edition`);
   });
 
-  it("opens Play online and Test mode", async () => {
-    await mount();
+  it("opens Play online and, in the dev server's build, Test mode", async () => {
+    await mount({ testMode: true });
     await press("Play online");
     expect(screen.querySelector("h1")!.textContent).toBe("Play online");
     await press("Back");
     await press("Test mode");
     expect(screen.querySelector("h1")!.textContent).toBe("Test mode");
+  });
+});
+
+describe("a release build (#911)", () => {
+  it("has no Test mode on the home panel when the app is not told to show it", async () => {
+    await mount();
+    expect(button("Play online")).toBeDefined();
+    const texts = [...screen.querySelectorAll("button")].map((b) => b.textContent);
+    expect(texts).not.toContain("Test mode");
+    expect(screen.textContent).not.toContain("Test mode");
   });
 });
 

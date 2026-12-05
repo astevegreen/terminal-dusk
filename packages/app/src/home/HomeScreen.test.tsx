@@ -50,14 +50,21 @@ describe("the menu panel (#769)", () => {
   it("names the game and holds today's entries in order", () => {
     const out = html();
     expect(out).toMatch(/<h1[^>]*>Terminal Dusk<\/h1>/);
-    expect(treeOf(home()).buttons.map((b) => b.text)).toEqual(ENTRIES.map(([text]) => text));
+    expect(treeOf(home({ testMode: true })).buttons.map((b) => b.text)).toEqual(ENTRIES.map(([text]) => text));
   });
 
   it("calls onPick with today's screen for each entry", () => {
     const picked: Screen[] = [];
-    const tree = treeOf(<Home onPick={(screen) => picked.push(screen)} />);
+    const tree = treeOf(<Home onPick={(screen) => picked.push(screen)} testMode />);
     for (const [text] of ENTRIES) button(tree, text).press();
     expect(picked).toEqual(ENTRIES.map(([, screen]) => screen));
+  });
+
+  it("has no Test mode entry in a release build, where the app leaves testMode out (#911)", () => {
+    const texts = treeOf(home()).buttons.map((b) => b.text);
+    expect(texts).not.toContain("Test mode");
+    expect(texts).toEqual(ENTRIES.filter(([, screen]) => screen !== "testMode").map(([text]) => text));
+    expect(treeOf(home({ testMode: false })).buttons.map((b) => b.text)).not.toContain("Test mode");
   });
 
   it("shows the app's notice, such as the check of what the player owns", () => {
@@ -88,7 +95,7 @@ describe("the menu panel (#769)", () => {
     const settings = soundSettings(memoryStore(), silentAudio());
     await settings.loaded;
     const out = renderToString(
-      <SoundSettingsContext.Provider value={settings}>{home()}</SoundSettingsContext.Provider>,
+      <SoundSettingsContext.Provider value={settings}>{home({ testMode: true })}</SoundSettingsContext.Provider>,
     );
     const marks = [
       ...ENTRIES.map(([text]) => `>${text}</button>`),
