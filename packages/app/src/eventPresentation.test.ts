@@ -1,7 +1,7 @@
 import type { GameEvent } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import type { GameNames } from "./displayText.ts";
-import { logLine } from "./eventPresentation.ts";
+import { beatOf, logLine } from "./eventPresentation.ts";
 import { testCountryName } from "./test/promptProps.ts";
 
 /**
@@ -105,6 +105,16 @@ describe("eventPresentation", () => {
   it("logs a marker with its label, and its value when it has one", () => {
     expect(say({ kind: "marker", visibility: "public", label: "item", value: "a" })).toBe("Marker item: a.");
     expect(say({ kind: "marker", visibility: "public", label: "done" })).toBe("Marker done.");
+  });
+  it("logs a lasting marker by its name, as its card's 'Lasting: <Name>' writes it (#920)", () => {
+    const set: GameEvent = { kind: "marker", visibility: "public", label: "one country, two systems", lasting: true };
+    expect(say(set)).toBe("Lasting: One country, two systems.");
+  });
+  it("gives a lasting marker a beat of its own, and a plain marker none (#920)", () => {
+    expect(beatOf({ kind: "marker", visibility: "public", label: "proxy war", lasting: true })).toBe(1);
+    expect(beatOf({ kind: "marker", visibility: "public", label: "done" })).toBe(0);
+    expect(beatOf({ kind: "playPassed", visibility: "public", side: "lio" })).toBe(1);
+    expect(beatOf({ kind: "cardDrawnHidden", visibility: "public", side: "lio" })).toBe(0);
   });
   it("logs spent points with the side that played the card and the amount", () => {
     const line = say({

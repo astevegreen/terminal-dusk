@@ -60,6 +60,12 @@ button.move-summary {
   cursor: pointer;
   pointer-events: auto;
 }
+/* A lasting marker that no known card sets has no card to open: its name only, centred as a button's is (#920). */
+.game span.lasting-chip {
+  display: flex;
+  align-items: center;
+  cursor: default;
+}
 /* The chip is drawn small, in the middle of its 44 px tap target, so it covers little of the map. */
 .game .lasting-chip-face {
   display: block;

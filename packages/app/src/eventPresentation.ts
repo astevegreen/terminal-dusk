@@ -11,7 +11,7 @@ import type {
   Side,
   VarValue,
 } from "@terminal-dusk/engine";
-import { SIDE_NAME, scoreText } from "./displayText.ts";
+import { SIDE_NAME, markerName, scoreText } from "./displayText.ts";
 import { actedBy } from "./game/movePlayer/moveActor.ts";
 import type { GameNames } from "./displayText.ts";
 
@@ -19,12 +19,13 @@ import type { GameNames } from "./displayText.ts";
  * One game-log line per event, naming cards and eras by `names` and sides as LIO and SAE. `countries`, on the
  * kinds that act on the map, names the countries the event touched, which the drawn map highlights (L2, #465).
  * `beat` is how many beats the event gets when a move plays (#885; game/movePlayer/): 1 for each kind the player
- * watches happen, 0 for the card draws, a marker, the opening picks (their panel shows them) and the regions scored
- * (the scoring walk shows them). A beat lasts as long as the move speed says (moveSpeed.ts).
+ * watches happen, 0 for the card draws, a plain marker, the opening picks (their panel shows them) and the regions scored
+ * (the scoring walk shows them); a kind whose events differ gives it per event (a lasting marker gets 1: its chip comes
+ * in on it, #920). A beat lasts as long as the move speed says (moveSpeed.ts).
  */
 export type EventPresentation = {
   [K in EventKind]: {
-    beat: 0 | 1;
+    beat: 0 | 1 | ((event: Extract<GameEvent, { kind: K }>) => 0 | 1);
     log: (event: Extract<GameEvent, { kind: K }>, names: GameNames) => string;
     countries?: (event: Extract<GameEvent, { kind: K }>) => CountryId[];
   };
@@ -60,9 +61,12 @@ export const eventPresentation: EventPresentation = {
   cardDrawn: { beat: 0, log: (event, names) => `${SIDE_NAME[event.side]} drew ${names.card(event.card)}.` },
   cardDrawnHidden: { beat: 0, log: (event) => `${SIDE_NAME[event.side]} drew a card.` },
   marker: {
-    beat: 0,
-    log: (event) =>
-      event.value === undefined ? `Marker ${event.label}.` : `Marker ${event.label}: ${shown(event.value)}.`,
+    beat: (event) => (event.lasting === true ? 1 : 0),
+    // A lasting marker by its name, as its card's "Lasting: <Name>" (#919, #920); a plain one by its label.
+    log: (event) => {
+      const head = event.lasting === true ? `Lasting: ${markerName(event.label)}` : `Marker ${event.label}`;
+      return event.value === undefined ? `${head}.` : `${head}: ${shown(event.value)}.`;
+    },
   },
   pointsSpent: { beat: 1, log: (event) => `${SIDE_NAME[event.side]} spent ${event.amount} points.` },
   influencePlaced: {
@@ -212,6 +216,12 @@ function modifierText(mod: ModifierSpec): string {
 /** One log line for an event, naming cards and eras by `names`. */
 export function logLine(event: GameEvent, names: GameNames): string {
   return (eventPresentation[event.kind].log as (e: GameEvent, n: GameNames) => string)(event, names);
+}
+
+/** How many beats `event` gets when a move plays (the `beat` of its kind's entry). */
+export function beatOf(event: GameEvent): 0 | 1 {
+  const beat = eventPresentation[event.kind].beat as 0 | 1 | ((e: GameEvent) => 0 | 1);
+  return typeof beat === "function" ? beat(event) : beat;
 }
 
 /** A piece of a log line: plain words, or a card's name, which the log draws as a button that opens the card. */

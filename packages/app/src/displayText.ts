@@ -128,3 +128,6 @@ export const reasonText = (reason: string): string =>
 /** "Game over: LIO, the other side resigned", or "Game over: no winner, …". */
 export const gameOverText = (status: Extract<GameStatus, { kind: "over" }>): string =>
   `Game over: ${status.winner === null ? "no winner" : SIDE_NAME[status.winner]}, ${reasonText(status.reason)}`;
+
+/** A lasting marker's shown name: its label with a capital first letter, as "Lasting: <Name>" on its card (#919, #920). */
+export const markerName = (label: string): string => label.charAt(0).toUpperCase() + label.slice(1);

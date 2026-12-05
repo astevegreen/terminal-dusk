@@ -1,17 +1,26 @@
 // Each EventKind's presentation entry says how long its beat is (#885): the type check keeps the map exhaustive (hard
-// rule 9), and this test pins which kinds play no beat of their own.
+// rule 9), and this test pins which kinds play no beat of their own. A marker's beat depends on the marker: a lasting one
+// plays a beat, on which its chip comes in (#920); a plain one plays none.
 import type { EventKind } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
-import { eventPresentation } from "./eventPresentation.ts";
+import { beatOf, eventPresentation } from "./eventPresentation.ts";
 
-const NO_BEAT: EventKind[] = ["cardDrawn", "cardDrawnHidden", "regionScored", "openingRevealed", "marker"];
+const NO_BEAT: EventKind[] = ["cardDrawn", "cardDrawnHidden", "regionScored", "openingRevealed"];
 
 describe("the beat of each event kind", () => {
-  it("gives every kind a beat of 0 or 1", () => {
-    for (const entry of Object.values(eventPresentation)) expect([0, 1]).toContain(entry.beat);
+  it("gives every kind but the marker a beat of 0 or 1", () => {
+    for (const [kind, entry] of Object.entries(eventPresentation)) {
+      if (kind !== "marker") expect([0, 1], kind).toContain(entry.beat);
+    }
   });
 
-  it("plays no beat for the card draws, the scoring (the walk shows it), the opening picks (their panel shows them) or a marker", () => {
+  it("gives a lasting marker a beat and a plain marker none (#920)", () => {
+    expect(beatOf({ kind: "marker", visibility: "public", label: "proxy war", lasting: true })).toBe(1);
+    expect(beatOf({ kind: "marker", visibility: "public", label: "proxy war" })).toBe(0);
+    expect(beatOf({ kind: "marker", visibility: "public", label: "drew", value: 5 })).toBe(0);
+  });
+
+  it("plays no beat for the card draws, the scoring (the walk shows it) or the opening picks (their panel shows them)", () => {
     const silent = Object.entries(eventPresentation)
       .filter(([, entry]) => entry.beat === 0)
       .map(([kind]) => kind)

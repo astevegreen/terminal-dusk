@@ -1,9 +1,11 @@
 // The lasting changes' chips, the rival's move summary and the log's outline (#892), at 844x390 and 1280x800, on the
 // real game view (e2e/notes/): a change in force shows as a chip under the status strip, a reaction firing pulses its
 // chip and a change ending fades it, both only for their beat; the summary of SAE's move stays until the player acts and
-// tapping it plays the move again; a log line outlines its countries on the map, which stays after the log closes.
+// tapping it plays the move again; a log line outlines its countries on the map, which stays after the log closes. A
+// lasting marker's chip (#920) comes in on the beat that sets it, names it, stays, and opens the card that set it.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
+import { firstDeckCardName } from "@terminal-dusk/host/first-deck";
 import { box, shoot } from "./measure.ts";
 import { logButton } from "./menu.ts";
 import type { NotesPage } from "./notes/notes.tsx";
@@ -16,7 +18,7 @@ async function openNotes(page: Page, speed: "normal" | "instant"): Promise<Notes
   return page.evaluate(() => (window as unknown as { notesPage: NotesPage }).notesPage);
 }
 
-const bring = (page: Page, what: "aiMove" | "fire" | "endModifier"): Promise<void> =>
+const bring = (page: Page, what: "aiMove" | "fire" | "endModifier" | "setMarker"): Promise<void> =>
   page.evaluate((w) => (window as unknown as { notesPage: NotesPage }).notesPage[w](), what);
 
 const chip = (page: Page, card: string): Locator => page.locator(`.lasting-chip[data-card="${card}"]`);
@@ -80,6 +82,30 @@ test("a reaction firing pulses its chip and a change ending fades it, each for i
   await expect.poll(() => beats(page)).toContain("fade");
   await expect(chip(page, modifier)).toHaveCount(0);
   await expect(chip(page, reaction)).toHaveCount(1);
+});
+
+test("a lasting marker's chip comes in pulsing on its beat, names it, stays, and opens the card that set it", async ({
+  page,
+}, testInfo) => {
+  await openNotes(page, "normal");
+  await noteBeats(page);
+  const marker = page.locator('.lasting-chip[data-marker="union founded"]');
+  await expect(marker).toHaveCount(0);
+  await bring(page, "setMarker");
+  await expect.poll(() => beats(page)).toContain("pulse");
+  await expect(marker).toHaveText("Union founded");
+  await expect(marker).not.toHaveAttribute("data-beat", /.+/);
+  await expect(page.locator(".lasting-chip")).toHaveCount(3);
+  const b = await box(marker);
+  const strip = await box(page.locator(".game-top"));
+  expect(b.height).toBeGreaterThanOrEqual(44);
+  expect(b.width).toBeGreaterThanOrEqual(44);
+  expect(b.top).toBeGreaterThanOrEqual(strip.bottom - 1);
+  expect(b.right).toBeLessThanOrEqual(page.viewportSize()!.width);
+  await shoot(page, testInfo, "920", "marker-chip");
+  await expect(marker).toHaveAttribute("data-card", "e1-lio-001");
+  await marker.click();
+  await expect(page.getByRole("dialog", { name: firstDeckCardName("e1-lio-001") })).toBeVisible();
 });
 
 test("with the speed at Instant the chips follow the frame and nothing moves", async ({ page }) => {
