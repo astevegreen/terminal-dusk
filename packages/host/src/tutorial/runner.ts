@@ -71,6 +71,23 @@ function endShowing(r: TutorialRunner, frame: Frame): TutorialRunner {
   return until === undefined || triggerMatches(until, frame) ? advance(r) : r;
 }
 
+/**
+ * "Never stuck" for a whole chapter (#910; Decision (architect), #910): the game can make a step's `until` or the
+ * next step's `when` impossible (Escalation closing every country the learner could intervene in, say), and the
+ * coach would wait for the rest of the game. So when the step in `r` neither ended in this frame (`r` is still
+ * `before`) nor starts in it, and the next chapter's first step's `when` is in `frame`, the lesson moves on to that
+ * chapter, whose first step then shows in the same frame. Only one chapter on, and not on the final frame (final
+ * keeps #701's rule: a step still showing there shows nothing more).
+ */
+function skipStuck(before: TutorialRunner, r: TutorialRunner, frame: Frame): TutorialRunner {
+  if (r !== before) return r;
+  const step = r.lesson.chapters[r.chapter]!.steps[r.step]!;
+  if (!r.active && triggerMatches(step.when, frame)) return r;
+  const next = r.lesson.chapters[r.chapter + 1];
+  if (next === undefined || !triggerMatches(next.steps[0]!.when, frame)) return r;
+  return { ...r, chapter: r.chapter + 1, step: 0, active: false, filled: null };
+}
+
 const over = (r: TutorialRunner): TutorialOutput => ({
   runner: r.coachingOver ? r : { ...r, active: false, filled: null, aside: null, coachingOver: true },
   coaching: null,
@@ -130,7 +147,7 @@ export function stepTutorial(runner: TutorialRunner, frame: Frame): TutorialOutp
   let r = runner;
   if (r.coachingOver) return over(r);
   if (frame.view.public.status.kind !== "active") return final(r, frame);
-  r = endShowing(r, frame);
+  r = skipStuck(runner, endShowing(r, frame), frame);
   if (r.coachingOver) return over(r);
   const chapter = r.lesson.chapters[r.chapter]!;
   const step = chapter.steps[r.step]!;
