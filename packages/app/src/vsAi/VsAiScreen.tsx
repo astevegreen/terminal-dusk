@@ -2,7 +2,8 @@
 // home panel (#769). The AI runs in a Web Worker (createWorkerAi) unless a test passes another opponent. Seeds and
 // the clock come from appRoot.tsx.
 import { SIDES } from "@terminal-dusk/engine";
-import type { AnswerValue, CardId, Ruleset, Side } from "@terminal-dusk/engine";
+import type { CardId, Ruleset, Side } from "@terminal-dusk/engine";
+import type { Unavailable } from "@terminal-dusk/host";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { FocusingGameScreen } from "../game/decisionFocus.tsx";
@@ -89,7 +90,7 @@ export function VsAiView({
   affiliation = fixtureAffiliation,
   rules,
   points = fixturePoints,
-  allows,
+  unavailable,
   coach,
   ending,
   offer,
@@ -110,8 +111,8 @@ export function VsAiView({
   rules?: CardRules | undefined;
   /** A card's points for its chip in the hand strip; the developer fixture's when left out. */
   points?: CardPoints | undefined;
-  /** The answers the tutorial's coach allows (#641); left out, every choice can be tapped. */
-  allows?: ((value: AnswerValue) => boolean) | undefined;
+  /** Why the tutorial's coach refuses an answer (#641, #916); left out, the coach refuses none. */
+  unavailable?: Unavailable | undefined;
   /** The tutorial's coaching, drawn over the game (#642); left out in every other game. */
   coach?: ReactNode;
   /** Drawn under the game once it is over: a free game's Full Game offer (#647, #668). */
@@ -163,7 +164,7 @@ export function VsAiView({
           rules={rules}
           points={points}
           onAnswer={(value) => void session.answer(value)}
-          allows={allows}
+          unavailable={unavailable}
           refusal={snapshot.refusal}
           menu={
             <>

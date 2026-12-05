@@ -101,3 +101,9 @@
 .game .map-pick {
   font-weight: bold;
 }
+/* Why the choice cannot be taken (#916), under its name in the button. */
+.game .map-pick-why {
+  display: block;
+  font-size: var(--type-xs);
+  font-weight: normal;
+}

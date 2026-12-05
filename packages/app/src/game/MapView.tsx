@@ -37,20 +37,31 @@ export function shownZoom(map: GameMap | undefined, zoom: Zoom): Zoom {
 const controlOf = (pub: PublicState, country: Country): string => controller(pub, country.id) ?? "none";
 const countriesIn = (map: GameMap, region: Region): Country[] => map.countries.filter((c) => c.region === region.id);
 
-/** A country you may pick now (L7, #487): a button named after the choice, which answers at once. */
+/**
+ * A country you may pick now (L7, #487): a button named after the choice, which answers at once. One that cannot be
+ * taken stays focusable, marked `aria-disabled`, sends nothing, and says why under its name when there is a reason
+ * (#916).
+ */
 function PickButton({ picks, country }: Readonly<{ picks: MapPicks | undefined; country: Country }>) {
   const choice = picks?.choices.get(country.id);
   if (picks === undefined || choice === undefined) return null;
+  const why = choice.why;
+  const off = choice.disabled === true;
   return (
     <button
       type="button"
       className="map-pick"
       style={TAP}
       data-choice={choice.text}
-      disabled={choice.disabled === true}
-      onClick={() => picks.answer(choice)}
+      disabled={off && why === undefined}
+      aria-disabled={off && why !== undefined ? true : undefined}
+      title={why}
+      onClick={() => {
+        if (!off) picks.answer(choice);
+      }}
     >
       {choice.text}
+      {why !== undefined && <span className="map-pick-why">{why}</span>}
     </button>
   );
 }

@@ -75,3 +75,20 @@ describe("the details box's measured size", () => {
     expect(naturalSize(el(0, 0, 0))).toEqual({ w: 230, h: DETAILS_H_GUESS });
   });
 });
+
+describe("a country's details box with a reason (#916)", () => {
+  const { render } = testScreen();
+  const place = () => ({ side: "right" as const, grow: "down" as const, dx: 0, dy: 0 });
+
+  it("says why the waiting decision's choice of it cannot be taken", async () => {
+    await render(
+      <CountryDetails facts={facts} why="Closed while Escalation is 3 or more" place={place} onClose={() => {}} />,
+    );
+    expect(document.querySelector(".dm-details-why")?.textContent).toBe("Closed while Escalation is 3 or more");
+  });
+
+  it("has no such line without a reason", async () => {
+    await render(<CountryDetails facts={facts} place={place} onClose={() => {}} />);
+    expect(document.querySelector(".dm-details-why")).toBeNull();
+  });
+});

@@ -5,6 +5,7 @@
 // that names a country (L7, #487) is tapped on the map. The rest are buttons above the hand strip. The prompt is
 // drawn once per place, and each place shows only its own part; left out, everything is drawn in one place.
 import type { AnswerValue, CardId, CountryId, Decision } from "@terminal-dusk/engine";
+import type { Unavailable } from "@terminal-dusk/host";
 import type { ReactNode } from "react";
 
 /**
@@ -17,7 +18,7 @@ export type PromptPlace = "thin" | "banner" | { readonly card: CardId };
 /**
  * A choice's button text and the answer it sends; `cards` are the cards in the hand it uses, if any, and `country`
  * the country it names, if any (countryChoices.ts). `disabled`: shown but not tappable, because the tutorial's step
- * does not allow that answer (#641).
+ * does not allow that answer (#641) or the rules refuse it now; `why` says why in one short line, from the host (#916).
  */
 export type Choice = {
   text: string;
@@ -29,6 +30,8 @@ export type Choice = {
   inPlay?: true;
   country?: CountryId;
   disabled?: true;
+  /** Why the choice cannot be sent, from the host (#916): shown beside it, and read with it. */
+  why?: string;
   /** A yes/no answer drawn as one half of the decision card, with the line under it (#776); the half styles it. */
   half?: "yes" | "no";
   /** The card's own rules text for this answer, under its name inside the button (#776); left out, none. */
@@ -38,9 +41,18 @@ export type Choice = {
   step?: () => void;
 };
 
-/** Whether `choice` can be tapped: not marked disabled, and its answer not refused by `allows` when one is given. */
-export const canTap = (choice: Choice, allows?: (value: AnswerValue) => boolean): boolean =>
-  choice.disabled !== true && (choice.step !== undefined || allows?.(choice.value) !== false);
+/**
+ * Why `choice` cannot be tapped (#916): its own `why`, or what `unavailable` says of its answer (a step such as
+ * "Intervene" sends nothing, so only its own); null when it can be tapped.
+ */
+export function whyNot(choice: Choice, unavailable?: Unavailable): string | null {
+  if (choice.why !== undefined) return choice.why;
+  return choice.step === undefined ? (unavailable?.(choice.value) ?? null) : null;
+}
+
+/** Whether `choice` can be tapped: not marked disabled, and nothing says why it cannot (whyNot). */
+export const canTap = (choice: Choice, unavailable?: Unavailable): boolean =>
+  choice.disabled !== true && whyNot(choice, unavailable) === null;
 
 /** The smallest tap target (.claude/rules/app.md). */
 export const BUTTON_STYLE = { minHeight: 44, minWidth: 44 } as const;
@@ -54,30 +66,66 @@ export const TAP_A_COUNTRY = "Tap a glowing country on the map.";
 /** The question's id, from the decision's id (no useId: tests call prompts as plain functions). */
 export const questionIdOf = (decision: Decision): string => `decision-${decision.id}-question`;
 
-type Allows = ((value: AnswerValue) => boolean) | undefined;
+type MaybeUnavailable = Unavailable | undefined;
 
+/**
+ * The choices as buttons. One that cannot be sent stays focusable and is marked `aria-disabled` (a natively disabled
+ * button takes no tap, hover or focus, so it could not say why); a tap on it sends nothing. Its reason shows once
+ * under the buttons, named by the button's description and title (#916).
+ */
 function ChoiceButtons({
   choices,
   onAnswer,
-  allows,
+  unavailable,
   onCard = false,
-}: Readonly<{ choices: Choice[]; onAnswer: (value: AnswerValue) => void; allows?: Allows; onCard?: boolean }>) {
+  whyId,
+}: Readonly<{
+  choices: Choice[];
+  onAnswer: (value: AnswerValue) => void;
+  unavailable?: MaybeUnavailable;
+  onCard?: boolean;
+  /** The id the reasons' lines start with, unique on the screen. */
+  whyId: string;
+}>) {
+  const whys = choices.map((choice) =>
+    choice.disabled === true && choice.why === undefined ? null : whyNot(choice, unavailable),
+  );
+  const lines = [...new Set(whys.filter((why): why is string => why !== null))];
+  const idOf = (why: string): string => `${whyId}-${lines.indexOf(why)}`;
   return (
-    <div className={choices.some((choice) => choice.half !== undefined) ? "decision-halves" : undefined}>
-      {choices.map((choice) => (
-        <button
-          key={choice.text}
-          type="button"
-          style={BUTTON_STYLE}
-          data-half={choice.half}
-          disabled={!canTap(choice, allows)}
-          onClick={() => (choice.step ? choice.step() : onAnswer(choice.value))}
-        >
-          {onCard ? (choice.onCard ?? choice.text) : choice.text}
-          {choice.line !== undefined && <span className="answer-line">{choice.line}</span>}
-        </button>
+    <>
+      <div className={choices.some((choice) => choice.half !== undefined) ? "decision-halves" : undefined}>
+        {choices.map((choice, i) => {
+          const why = whys[i] ?? null;
+          const off = why !== null;
+          return (
+            <button
+              key={choice.text}
+              type="button"
+              style={BUTTON_STYLE}
+              data-half={choice.half}
+              disabled={choice.disabled === true && !off}
+              aria-disabled={off ? true : undefined}
+              aria-describedby={off ? idOf(why) : undefined}
+              title={why ?? undefined}
+              onClick={() => {
+                if (off) return;
+                if (choice.step) choice.step();
+                else onAnswer(choice.value);
+              }}
+            >
+              {onCard ? (choice.onCard ?? choice.text) : choice.text}
+              {choice.line !== undefined && <span className="answer-line">{choice.line}</span>}
+            </button>
+          );
+        })}
+      </div>
+      {lines.map((why) => (
+        <p key={why} id={idOf(why)} className="choice-why">
+          {why}
+        </p>
       ))}
-    </div>
+    </>
   );
 }
 
@@ -122,7 +170,7 @@ export function Choices({
   choices,
   onAnswer,
   place,
-  allows,
+  unavailable,
   asking,
 }: Readonly<{
   decision: Decision;
@@ -132,8 +180,8 @@ export function Choices({
   place?: PromptPlace | undefined;
   /** The card that asks, as a button that opens it whole (game/askingCard.tsx, #776); drawn on the decision card. */
   asking?: ReactNode;
-  /** Given: a choice whose answer it refuses is drawn disabled (the tutorial, #641). */
-  allows?: Allows;
+  /** Given: a choice it gives a reason for is drawn unavailable, with the reason (the tutorial, #641; #916). */
+  unavailable?: MaybeUnavailable;
 }>) {
   const questionId = questionIdOf(decision);
   if (onAnswer && typeof place === "object") {
@@ -142,7 +190,13 @@ export function Choices({
     // Named by the question in the thin banner, so the question's words are on the screen once.
     return (
       <section role="group" aria-labelledby={questionId} className="lifted-choices">
-        <ChoiceButtons choices={own} onAnswer={onAnswer} allows={allows} onCard />
+        <ChoiceButtons
+          choices={own}
+          onAnswer={onAnswer}
+          unavailable={unavailable}
+          onCard
+          whyId={`${questionId}-why-${place.card}`}
+        />
       </section>
     );
   }
@@ -165,7 +219,7 @@ export function Choices({
     if (own.length === 0) return null;
     return (
       <DecisionCard questionId={questionId} question={question} asking={asking} big={own.some((c) => c.half)}>
-        <ChoiceButtons choices={own} onAnswer={onAnswer} allows={allows} />
+        <ChoiceButtons choices={own} onAnswer={onAnswer} unavailable={unavailable} whyId={`${questionId}-why-banner`} />
       </DecisionCard>
     );
   }
@@ -173,7 +227,7 @@ export function Choices({
     <section role="group" aria-labelledby={questionId}>
       <p id={questionId}>{question}</p>
       {onAnswer ? (
-        <ChoiceButtons choices={choices} onAnswer={onAnswer} allows={allows} />
+        <ChoiceButtons choices={choices} onAnswer={onAnswer} unavailable={unavailable} whyId={`${questionId}-why`} />
       ) : (
         <ul>
           {choices.map((choice) => (

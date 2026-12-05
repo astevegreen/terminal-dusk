@@ -123,14 +123,32 @@
   background: var(--decision-yes-bg);
   color: var(--decision-yes-fg);
 }
-.game[data-theme] > .game-banner .decision-halves > button:disabled {
+.game[data-theme] > .game-banner .decision-halves > button:is(:disabled, [aria-disabled="true"]) {
   border-color: var(--game-disabled-fg);
   color: var(--game-disabled-fg);
   cursor: default;
 }
-.game[data-theme] > .game-banner .decision-halves > button[data-half="yes"]:disabled {
+.game[data-theme] > .game-banner .decision-halves > button[aria-disabled="true"] {
+  border-style: dashed;
+  cursor: not-allowed;
+}
+.game[data-theme] > .game-banner .decision-halves > button[data-half="yes"]:is(:disabled, [aria-disabled="true"]) {
   background: var(--decision-disabled-bg);
   color: var(--decision-disabled-fg);
+}
+/* A choice that cannot be sent now (#916): it stays focusable, so a tap or a hover can say why, and wears the disabled
+   colour and a dashed edge, a difference that is not colour alone. Its reason is the line under the choices. The
+   selector outranks each era theme's rule for the furniture's buttons (themes/*.css), which sets their edge and colour. A map marker's button (.dm-tap) shows it by its dim marker instead. */
+:root .game[data-theme] button[aria-disabled="true"]:not(.game-ticker, .dm-tap) {
+  border: calc(2 * var(--ui-px)) dashed var(--game-disabled-fg);
+  color: var(--game-disabled-fg);
+  cursor: not-allowed;
+}
+.game .choice-why {
+  margin: calc(2 * var(--ui-px)) 0 0;
+  font-size: var(--decision-line-size);
+  font-weight: normal;
+  line-height: 1.25;
 }
 .game .answer-line {
   font-size: var(--decision-line-size);

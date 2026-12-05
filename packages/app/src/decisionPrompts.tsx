@@ -12,6 +12,7 @@ import type {
   Frame as StackFrame,
   Side,
 } from "@terminal-dusk/engine";
+import type { Unavailable } from "@terminal-dusk/host";
 import type { ComponentType, ReactNode } from "react";
 import { countryChoices } from "./countryChoices.ts";
 import type { CountryName } from "./countryChoices.ts";
@@ -20,7 +21,7 @@ import type { CardPoints, CardRules } from "./displayText.ts";
 import { playChoices } from "./playChoices.ts";
 import { RivalDiscard } from "./rivalDiscard.tsx";
 import { answerLines } from "./answerLines.ts";
-import { Choices, canTap } from "./promptChoices.tsx";
+import { Choices, canTap, whyNot } from "./promptChoices.tsx";
 import type { Choice, PromptPlace } from "./promptChoices.tsx";
 
 export type { PromptPlace } from "./promptChoices.tsx";
@@ -68,10 +69,10 @@ export type PromptProps = {
   /** Where this drawing of the prompt is (promptChoices.tsx); left out, every choice is drawn here. */
   place?: PromptPlace | undefined;
   /**
-   * Left out: every choice can be tapped. Given (the tutorial, #641): a choice whose answer it refuses is drawn
-   * disabled, so the learner sees it but cannot send it.
+   * Left out: every choice can be tapped. Given: a choice whose answer it gives a reason for is drawn unavailable, with
+   * that reason, so the player sees it and why but cannot send it: the tutorial's coach (#641) or the rules (#916).
    */
-  allows?: ((value: AnswerValue) => boolean) | undefined;
+  unavailable?: Unavailable | undefined;
 };
 export type PromptComponent = ComponentType<PromptProps>;
 
@@ -105,14 +106,14 @@ function YesNoPrompt(props: Readonly<PromptProps>) {
       choices={choices}
       onAnswer={props.onAnswer}
       place={props.place}
-      allows={props.allows}
+      unavailable={props.unavailable}
       asking={props.asking}
     />
   );
 }
 
 /** The secret opening card pick: every card in the hand. */
-function ChooseCardPrompt({ decision, hand, label, onAnswer, place, allows, asking }: Readonly<PromptProps>) {
+function ChooseCardPrompt({ decision, hand, label, onAnswer, place, unavailable, asking }: Readonly<PromptProps>) {
   const choices: Choice[] = hand.map((card) => ({
     text: label(card),
     onCard: "Choose this card",
@@ -126,7 +127,7 @@ function ChooseCardPrompt({ decision, hand, label, onAnswer, place, allows, aski
       choices={choices}
       onAnswer={onAnswer}
       place={place}
-      allows={allows}
+      unavailable={unavailable}
       asking={asking}
     />
   );
@@ -141,7 +142,7 @@ function PlayCardAsPrompt(props: Readonly<PromptProps>) {
       choices={playChoices(props)}
       onAnswer={props.onAnswer}
       place={props.place}
-      allows={props.allows}
+      unavailable={props.unavailable}
       asking={props.asking}
     />
   );
@@ -157,7 +158,7 @@ function ExtraPlayPrompt(props: Readonly<PromptProps>) {
       choices={choices}
       onAnswer={props.onAnswer}
       place={props.place}
-      allows={props.allows}
+      unavailable={props.unavailable}
       asking={props.asking}
     />
   );
@@ -168,7 +169,7 @@ const onPlayed = (played: CardId | undefined): Pick<Choice, "cards" | "inPlay"> 
   played === undefined ? {} : { cards: [played], inPlay: true };
 
 /** When a rival card's event happens, chosen on the card in play: "Event first" or "Points first" (#775). */
-function RivalEventOrderPrompt({ decision, played, onAnswer, place, allows, asking }: Readonly<PromptProps>) {
+function RivalEventOrderPrompt({ decision, played, onAnswer, place, unavailable, asking }: Readonly<PromptProps>) {
   const choices: Choice[] = [
     { text: "Event first", value: { kind: "rivalEventOrder", event: "before" }, ...onPlayed(played) },
     { text: "Points first", value: { kind: "rivalEventOrder", event: "after" }, ...onPlayed(played) },
@@ -180,7 +181,7 @@ function RivalEventOrderPrompt({ decision, played, onAnswer, place, allows, aski
       choices={choices}
       onAnswer={onAnswer}
       place={place}
-      allows={allows}
+      unavailable={unavailable}
       asking={asking}
     />
   );
@@ -200,7 +201,16 @@ function setsOf(cards: readonly CardId[], count: number): CardId[][] {
  * A discard pick: one choice per set of `count` cards, from the viewer's hand ("hand") or the rival's cards it
  * has been shown ("rivalHand"), labelled with the card names.
  */
-function DiscardCardsPrompt({ decision, hand, known, label, onAnswer, place, allows, asking }: Readonly<PromptProps>) {
+function DiscardCardsPrompt({
+  decision,
+  hand,
+  known,
+  label,
+  onAnswer,
+  place,
+  unavailable,
+  asking,
+}: Readonly<PromptProps>) {
   const options = decision.options;
   const from = "from" in options ? options.from : "hand";
   const count = "count" in options ? options.count : 0;
@@ -224,7 +234,7 @@ function DiscardCardsPrompt({ decision, hand, known, label, onAnswer, place, all
         cards={known}
         label={label}
         onAnswer={onAnswer}
-        allows={allows}
+        unavailable={unavailable}
         asking={asking}
       />
     );
@@ -236,7 +246,7 @@ function DiscardCardsPrompt({ decision, hand, known, label, onAnswer, place, all
       choices={choices}
       onAnswer={onAnswer}
       place={place}
-      allows={allows}
+      unavailable={unavailable}
       asking={asking}
     />
   );
@@ -246,7 +256,7 @@ function DiscardCardsPrompt({ decision, hand, known, label, onAnswer, place, all
  * A placing (R16a): one choice per country the decision lists, in its order, with the points left in the
  * question. A country the side cannot afford now is refused by the transport, like any illegal pick.
  */
-function PlaceInfluencePrompt({ decision, country, onAnswer, place, allows, asking }: Readonly<PromptProps>) {
+function PlaceInfluencePrompt({ decision, country, onAnswer, place, unavailable, asking }: Readonly<PromptProps>) {
   const options = decision.options;
   const points = "points" in options ? options.points : 0;
   return (
@@ -256,7 +266,7 @@ function PlaceInfluencePrompt({ decision, country, onAnswer, place, allows, aski
       choices={countryChoices(decision, country)}
       onAnswer={onAnswer}
       place={place}
-      allows={allows}
+      unavailable={unavailable}
       asking={asking}
     />
   );
@@ -269,13 +279,17 @@ const ACTION_TEXT: Record<Exclude<PointsAction, "intervene">, string> = {
   pass: "Leave the points unspent",
 };
 
+/** A button that cannot be tapped, with its reason when there is one. */
+const unavailableButton = (why: string | null): Pick<Choice, "disabled" | "why"> =>
+  why === null ? { disabled: true } : { disabled: true, why };
+
 /**
  * An intervention on the action menu. With no card in play shown, one choice per country the decision lists for it,
  * tapped on the map. With the card in play (#775), one "Intervene" button on it that sends nothing: the countries
  * count as choices, and glow, only once it is tapped, and the one answer goes with the country tapped then. It is
- * greyed out only when the tutorial refuses every one of those countries.
+ * greyed out only when every one of those countries is refused, with the first one's reason (#916).
  */
-function interveneChoices({ decision, country, played, intervene, allows }: Readonly<PromptProps>): Choice[] {
+function interveneChoices({ decision, country, played, intervene, unavailable }: Readonly<PromptProps>): Choice[] {
   const countries = countryChoices(decision, country);
   const sample = countries[0];
   if (played === undefined || sample === undefined) return countries;
@@ -284,7 +298,7 @@ function interveneChoices({ decision, country, played, intervene, allows }: Read
     value: sample.value,
     ...onPlayed(played),
     step: () => intervene?.set(true),
-    ...(countries.some((c) => canTap(c, allows)) ? {} : { disabled: true }),
+    ...(countries.some((c) => canTap(c, unavailable)) ? {} : unavailableButton(whyNot(sample, unavailable))),
   };
   return intervene?.on === true ? [button, ...countries] : [button];
 }
@@ -294,7 +308,7 @@ function interveneChoices({ decision, country, played, intervene, allows }: Read
  * order, named for what it does (#775), on the card in play when it is shown; an intervention as above.
  */
 function ChooseActionPrompt(props: Readonly<PromptProps>) {
-  const { decision, played, onAnswer, place, allows, asking } = props;
+  const { decision, played, onAnswer, place, unavailable, asking } = props;
   const options = decision.options;
   const points = "actions" in options ? options.points : 0;
   const actions = "actions" in options ? options.actions : [];
@@ -310,7 +324,7 @@ function ChooseActionPrompt(props: Readonly<PromptProps>) {
       choices={choices}
       onAnswer={onAnswer}
       place={place}
-      allows={allows}
+      unavailable={unavailable}
       asking={asking}
     />
   );
@@ -320,7 +334,7 @@ function ChooseActionPrompt(props: Readonly<PromptProps>) {
  * A realignment attempt (R16c): one choice per country the decision lists, then a choice to stop (the attempts
  * left unmade), with the attempts left in the question.
  */
-function RealignPrompt({ decision, country, onAnswer, place, allows, asking }: Readonly<PromptProps>) {
+function RealignPrompt({ decision, country, onAnswer, place, unavailable, asking }: Readonly<PromptProps>) {
   const options = decision.options;
   const attempts = "attempts" in options ? options.attempts : 0;
   const choices: Choice[] = [
@@ -334,7 +348,7 @@ function RealignPrompt({ decision, country, onAnswer, place, allows, asking }: R
       choices={choices}
       onAnswer={onAnswer}
       place={place}
-      allows={allows}
+      unavailable={unavailable}
       asking={asking}
     />
   );

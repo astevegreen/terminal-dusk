@@ -277,7 +277,12 @@ function ZoomableMapInner({
   const country = open === null ? undefined : pub.map?.countries.find((c) => c.id === open.country);
   const details =
     open === null || country === undefined || layout === undefined ? undefined : (
-      <CountryDetails facts={countryFacts(pub, layout, country)} place={open.place} onClose={closeDetails} />
+      <CountryDetails
+        facts={countryFacts(pub, layout, country)}
+        why={picks?.choices.get(country.id)?.why}
+        place={open.place}
+        onClose={closeDetails}
+      />
     );
 
   return (

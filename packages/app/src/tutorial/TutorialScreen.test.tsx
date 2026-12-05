@@ -102,7 +102,7 @@ describe("the tutorial session", () => {
         snapshot={snapshot}
         session={session}
         onNewGame={() => {}}
-        allows={() => false}
+        unavailable={() => "The coach asks for something else"}
         coach={<p className="tutorial-coach">coach here</p>}
       />,
     );

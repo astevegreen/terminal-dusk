@@ -1,0 +1,64 @@
+// A choice you can't take looks unavailable and says why (#916), at 844x390 and 1280x800 on the card test page
+// (cards/cards.tsx, the real game view on the six-region map): at Escalation 3 a realignment's countries in the first
+// closed region dim, say "Closed while Escalation is 3 or more" on a hover, and in the details box a tap opens, which
+// lies wholly on the screen; with 1 point left, a placing in a country SAE controls says "Not enough points" the same
+// way; neither tap answers. (The tutorial coach's reason above the hand: tutorial.e2e.ts.)
+import { expect, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+import type { CardsChange, CardsPage } from "./cards/cards.tsx";
+import { tapMiddle } from "./mapTaps.ts";
+
+async function openCardsPage(page: Page): Promise<void> {
+  await page.goto("/e2e/cards/index.html");
+  await expect(page.getByTestId("hand")).toBeVisible();
+}
+const show = (page: Page, change: CardsChange): Promise<void> =>
+  page.evaluate((c) => (window as unknown as { cardsPage: CardsPage }).cardsPage.show(c), change);
+const answers = (page: Page): Promise<number> =>
+  page.evaluate(() => (window as unknown as { cardsPage: CardsPage }).cardsPage.answers.length);
+const map = (page: Page): Locator => page.getByTestId("map-area");
+
+/** Taps `country`'s marker from the whole map and returns its details box, after checking it says `why` on screen. */
+async function expectTapSays(page: Page, country: string, why: string): Promise<void> {
+  await map(page).getByRole("button", { name: "Whole map", exact: true }).click();
+  const marker = map(page).locator(`.dm-marker[data-country="${country}"]`);
+  await expect(marker).toHaveAttribute("data-pick", "dim");
+  const name = (await marker.getAttribute("title"))!;
+  // A hover says why: the marker's button carries the reason as its title, and a screen reader reads it in its name.
+  await expect(marker.locator("button")).toHaveAttribute("title", `${name}. ${why}`);
+  await expect(marker.locator("button")).toHaveAttribute("aria-disabled", "true");
+  await expect(marker.locator(".dm-sr")).toHaveText(new RegExp(`\\. ${why}$`));
+  const before = await answers(page);
+  await tapMiddle(page, marker);
+  const details = map(page).getByRole("dialog", { name });
+  await expect(details).toBeVisible();
+  const line = details.locator(".dm-details-why");
+  await expect(line).toHaveText(why);
+  const box = (await line.boundingBox())!;
+  const viewport = page.viewportSize()!;
+  expect(box.x >= 0 && box.y >= 0 && box.x + box.width <= viewport.width && box.y + box.height <= viewport.height).toBe(
+    true,
+  );
+  expect(await answers(page)).toBe(before);
+  await page.keyboard.press("Escape");
+  await expect(details).toBeHidden();
+}
+
+test("a country in a closed region dims and says why on a hover and a tap, and answers nothing", async ({ page }) => {
+  await openCardsPage(page);
+  await show(page, { ask: "realign", escalation: 3 });
+  const closed = map(page).locator(".dm-marker[data-why]");
+  await expect(closed.first()).toBeAttached();
+  const country = (await closed.first().getAttribute("data-country"))!;
+  await expectTapSays(page, country, "Closed while Escalation is 3 or more");
+  // An open region's countries still glow.
+  await expect(map(page).locator('.dm-marker[data-pick="glow"]').first()).toBeAttached();
+});
+
+test("a placing the point left does not pay for dims and says Not enough points", async ({ page }) => {
+  await openCardsPage(page);
+  const country = (await map(page).locator(".dm-marker").first().getAttribute("data-country"))!;
+  await show(page, { ask: "placeOne", escalation: 0, saeHolds: country });
+  await expectTapSays(page, country, "Not enough points");
+  await expect(map(page).locator(".dm-marker[data-why]")).toHaveCount(1);
+});

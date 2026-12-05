@@ -297,7 +297,8 @@ test("Next folds the coach to a tab until the next step; Skip ends the coaching 
   await named("Next").click();
   const refused = stripChips(page).nth(1);
   await refused.click();
-  await expect(liftedCard(page).locator("button:disabled").first()).toBeVisible();
+  // A refused choice is greyed and read as disabled, but stays tappable so it can say why (#916).
+  await expect(liftedCard(page).locator("button:is(:disabled, [aria-disabled='true'])").first()).toBeVisible();
   await expect(named("Coach")).toBeVisible();
   await refused.click();
   // The next step opens the panel by itself.
@@ -313,11 +314,11 @@ test("Next folds the coach to a tab until the next step; Skip ends the coaching 
   await expect(ring).toBeHidden();
   await expect(panel).toContainText("coaching is over");
   await yourDecision(page).waitFor();
-  await expect(page.locator('[data-testid="decision"] button:disabled')).toHaveCount(0);
+  await expect(page.locator(`[data-testid="decision"] button:is(:disabled, [aria-disabled='true'])`)).toHaveCount(0);
   for (let i = 0; i < (await stripChips(page).count()); i++) {
     const chip = stripChips(page).nth(i);
     if ((await chip.getAttribute("aria-expanded")) !== "true") await chip.click();
-    await expect(liftedCard(page).locator("button:disabled")).toHaveCount(0);
+    await expect(liftedCard(page).locator("button:is(:disabled, [aria-disabled='true'])")).toHaveCount(0);
   }
   await answerOnce(page);
   await expect(page.getByText(/^AI refused:/)).toHaveCount(0);

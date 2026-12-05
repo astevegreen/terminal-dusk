@@ -65,7 +65,7 @@ export function TutorialGame({
       affiliation={affiliation}
       rules={firstDeckCardRules}
       points={points}
-      allows={coaching.allows}
+      unavailable={coaching.unavailable}
       coach={
         <TutorialCoach
           lesson={lesson}

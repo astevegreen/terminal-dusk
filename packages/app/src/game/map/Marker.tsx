@@ -63,6 +63,8 @@ export type MarkerProps = {
   pick?: PickState | undefined;
   /** The choice's text when it glows, such as "Place in Ukraine": its button's name starts with it. */
   choice?: string | undefined;
+  /** Why its choice cannot be taken now (#916), such as a closed region: read with it, and shown on hover. */
+  why?: string | undefined;
   /** What a click does; left out, the marker is drawn with no button (a test, or a map nobody plays on). */
   on?: MarkerHandlers | undefined;
 };
@@ -99,6 +101,9 @@ export const markerText = (p: Readonly<MarkerProps>): string => `${p.name}: ${nu
 /** A glowing country's button name: "Place in Ukraine: Eastern Europe, LIO 1, SAE 0, stability 2, …". */
 export const pickText = (p: Readonly<MarkerProps>): string => `${p.choice ?? p.name}: ${numbersText(p)}`;
 
+/** `text`, then why the country's choice cannot be taken, when there is a reason (#916). */
+const withWhy = (text: string, why: string | undefined): string => (why === undefined ? text : `${text}. ${why}`);
+
 /** Whether the keyboard (not a pointer) brought the focus here; a browser without `:focus-visible` counts it so. */
 function byKeyboard(target: Element): boolean {
   try {
@@ -114,11 +119,48 @@ const howOf = (event: MouseEvent<HTMLButtonElement>): TapHow =>
     ? { keyboard: true }
     : { keyboard: false, at: { x: event.clientX, y: event.clientY }, mouse: byMouse(event) };
 
+/**
+ * The marker's button: a glowing country's names its choice and takes the keyboard; any other's opens its details from a
+ * pointer only. `hover` is why its choice cannot be taken, when there is a reason: then it is read as disabled (#916).
+ */
+function MarkerButton({
+  id,
+  text,
+  on,
+  choice,
+  hover,
+}: Readonly<{
+  id: CountryId;
+  text: string;
+  on: MarkerHandlers;
+  choice: string | undefined;
+  hover: string | undefined;
+}>) {
+  const glows = choice !== undefined;
+  return (
+    <button
+      type="button"
+      className={glows ? "dm-pick" : "dm-tap"}
+      data-choice={choice}
+      tabIndex={glows ? undefined : -1}
+      title={hover}
+      aria-disabled={hover === undefined ? undefined : true}
+      onClick={(event: MouseEvent<HTMLButtonElement>) => on.tap(id, howOf(event))}
+      onFocus={(event: FocusEvent<HTMLButtonElement>) => {
+        if (glows && byKeyboard(event.currentTarget)) on.reveal(id);
+      }}
+    >
+      <span className="dm-sr">{text}</span>
+    </button>
+  );
+}
+
 function MarkerInner(props: Readonly<MarkerProps>) {
   const { id, name, short, x, y, lio, sae, stability, control, battleground, touched, pulse, fx, pick, choice, on } =
     props;
+  const why = pick === "dim" ? props.why : undefined;
   const glows = pick === "glow" && choice !== undefined;
-  const text = glows ? pickText(props) : markerText(props);
+  const text = glows ? pickText(props) : withWhy(markerText(props), why);
   return (
     <li
       className="dm-marker"
@@ -134,23 +176,19 @@ function MarkerInner(props: Readonly<MarkerProps>) {
       data-sweep={fx?.sweepFrom == null ? undefined : "true"}
       data-from={fx?.sweepFrom ?? undefined}
       title={name}
+      data-why={why === undefined ? undefined : "true"}
       style={{ left: x, top: y }}
     >
       {on === undefined ? (
         <span className="dm-sr">{text}</span>
       ) : (
-        <button
-          type="button"
-          className={glows ? "dm-pick" : "dm-tap"}
-          data-choice={glows ? choice : undefined}
-          tabIndex={glows ? undefined : -1}
-          onClick={(event: MouseEvent<HTMLButtonElement>) => on.tap(id, howOf(event))}
-          onFocus={(event: FocusEvent<HTMLButtonElement>) => {
-            if (glows && byKeyboard(event.currentTarget)) on.reveal(id);
-          }}
-        >
-          <span className="dm-sr">{text}</span>
-        </button>
+        <MarkerButton
+          id={id}
+          text={text}
+          on={on}
+          choice={glows ? choice : undefined}
+          hover={why === undefined ? undefined : withWhy(name, why)}
+        />
       )}
       <span className="dm-plaque" aria-hidden="true">
         <span className="dm-name">

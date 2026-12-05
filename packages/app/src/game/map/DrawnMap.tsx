@@ -208,6 +208,7 @@ export function DrawnMap({
               fx={fx?.country === c.id ? fx : undefined}
               pick={pickState(picks, c.id)}
               choice={picks?.choices.get(c.id)?.text}
+              why={picks?.choices.get(c.id)?.why}
               on={markers}
             />
           ))}

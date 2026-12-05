@@ -299,6 +299,11 @@
   margin: 0;
   font-variant-numeric: tabular-nums;
 }
+/* Why the waiting decision's choice of this country cannot be taken (#916), such as a closed region. */
+.dm-details-why {
+  margin: calc(4 * var(--ui-px)) 0;
+  font-weight: bold;
+}
 .dm-details-control {
   margin: calc(4 * var(--ui-px)) 0;
   font-weight: bold;
