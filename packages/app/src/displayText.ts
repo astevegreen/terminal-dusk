@@ -5,6 +5,7 @@ import type {
   CountryId,
   EraId,
   GameStatus,
+  PointsPart,
   PublicState,
   RegionId,
   Ruleset,
@@ -66,6 +67,23 @@ export const pointsOf =
   (ruleset: Pick<Ruleset, "cards">): CardPoints =>
   (card) =>
     ruleset.cards.find((c) => c.id === card)?.ops;
+
+/** Why a card in the hand gives other points than printed, e.g. "2, +1 Unified command"; undefined when it doesn't. */
+export type PointsWhy = (card: CardId) => string | undefined;
+
+/**
+ * What changed a card's `printed` points, in the engine's order (#914): "2, +1 Unified command", "2, -1 Desert Storm
+ * Coalition", "1, -2 Some card, not below 0". A modifier is named by its card's `label`. Display words only: the
+ * parts and their sum come from the engine through the host (handPointsIn).
+ */
+export function pointsReason(printed: number, parts: readonly PointsPart[], label: Label): string {
+  const words = parts.map((part) => {
+    if (part.kind === "floor") return "not below 0";
+    const signed = part.add > 0 ? `+${part.add}` : `${part.add}`;
+    return `${signed} ${part.kind === "unifiedCommand" ? "Unified command" : label(part.card)}`;
+  });
+  return [String(printed), ...words].join(", ");
+}
 
 export const SIDE_NAME: Record<Side, string> = { lio: "LIO", sae: "SAE" };
 

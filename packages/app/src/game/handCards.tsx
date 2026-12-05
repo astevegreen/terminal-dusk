@@ -10,7 +10,7 @@ import { Fragment } from "react";
 import type { ReactNode } from "react";
 import type { CardAffiliation } from "../decisionPrompts.tsx";
 import { SIDE_NAME } from "../displayText.ts";
-import type { CardPoints, Label } from "../displayText.ts";
+import type { CardPoints, Label, PointsWhy } from "../displayText.ts";
 import type { PileId } from "./drawerControl.ts";
 
 /** A pile the strip opens: the Discard or the Removed pile, with its cards newest first. */
@@ -25,21 +25,36 @@ export type Pile = {
   title?: string;
 };
 
-/** One card in the strip: what its chip shows. A card whose side is unknown shows as neutral. */
-export type StripChip = { card: CardId; name: string; points: number | undefined; side: Side | "neutral" };
+/**
+ * One card in the strip: what its chip shows. A card whose side is unknown shows as neutral. `why`, given only for a
+ * card in the viewer's hand whose points now are not its printed ones (#914), says what changed them.
+ */
+export type StripChip = {
+  card: CardId;
+  name: string;
+  points: number | undefined;
+  side: Side | "neutral";
+  why?: string;
+};
 
+/** The chips for `hand`; with `why` (the viewer's own hand, #914), each card whose points changed says why. */
 export function chipsOf(
   hand: readonly CardId[],
   label: Label,
   points: CardPoints | undefined,
   affiliation: CardAffiliation,
+  why?: PointsWhy,
 ): StripChip[] {
-  return hand.map((card) => ({
-    card,
-    name: label(card),
-    points: points?.(card),
-    side: affiliation(card) ?? "neutral",
-  }));
+  return hand.map((card) => {
+    const reason = why?.(card);
+    return {
+      card,
+      name: label(card),
+      points: points?.(card),
+      side: affiliation(card) ?? "neutral",
+      ...(reason === undefined ? {} : { why: reason }),
+    };
+  });
 }
 
 /** The Discard pile, then the Removed pile (the cards removed from the game), each newest first. */
@@ -78,10 +93,29 @@ export function handsPileOf(
 const sideWord = (side: StripChip["side"]): string => (side === "neutral" ? "neutral" : SIDE_NAME[side]);
 const pointsWord = (points: number): string => `${points} point${points === 1 ? "" : "s"}`;
 
-/** A chip's name for a screen reader: "Test card 1, 2 points, LIO card". Never just the card's name, which is the
- *  opening pick's button text on the lifted card. */
-export const chipName = ({ name, points, side }: StripChip): string =>
-  [name, ...(points === undefined ? [] : [pointsWord(points)]), `${sideWord(side)} card`].join(", ");
+/** "3 points", with why they are not the printed value when they aren't: "3 points (2, +1 Unified command)" (#914). */
+const pointsSaid = (points: number, why: string | undefined): string =>
+  why === undefined ? pointsWord(points) : `${pointsWord(points)} (${why})`;
+
+/** A chip's name for a screen reader: "Test card 1, 2 points, LIO card", with why its points changed (#914). Never
+ *  just the card's name, which is the opening pick's button text on the lifted card. */
+export const chipName = ({ name, points, side, why }: StripChip): string =>
+  [name, ...(points === undefined ? [] : [pointsSaid(points, why)]), `${sideWord(side)} card`].join(", ");
+
+/**
+ * A card's points on its chip or face: the number, marked (an underline, handStrip.css) with why as its tooltip when
+ * the points now are not the printed ones (#914).
+ */
+export function ChipPoints({ chip }: Readonly<{ chip: StripChip }>) {
+  if (chip.points === undefined) return null;
+  return chip.why === undefined ? (
+    <span className="strip-chip-points">{chip.points}</span>
+  ) : (
+    <span className="strip-chip-points" data-changed="true" title={`${chip.points}: ${chip.why}`}>
+      {chip.points}
+    </span>
+  );
+}
 
 /**
  * What a chip shows: its points and its name, cut short with "…" by the strip's style when it must be. Each word of
@@ -92,7 +126,7 @@ export function ChipFace({ chip }: Readonly<{ chip: StripChip }>) {
   const words = chip.name.split(" ");
   return (
     <>
-      {chip.points !== undefined && <span className="strip-chip-points">{chip.points}</span>}
+      <ChipPoints chip={chip} />
       <span className="strip-chip-name">
         {words.map((word, i) => (
           <Fragment key={`${word}@${i}`}>

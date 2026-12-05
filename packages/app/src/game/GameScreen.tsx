@@ -29,6 +29,7 @@ import { mapChoices, reasonsFor } from "./choiceReasons.ts";
 import { CardFace, CloseCard } from "./cardFace.tsx";
 import type { CardArt } from "./cardFace.tsx";
 import { StripCounts, chipsOf, handsPileOf, pilesOf } from "./handCards.tsx";
+import { handPointsOf } from "./handPoints.ts";
 import { Abilities } from "./abilities.tsx";
 import { TechRaceDetails } from "./techSteps.tsx";
 import { ASKS_COUNTRIES, asksForHandCards, playedCardOf } from "./choicePlaces.ts";
@@ -125,6 +126,8 @@ type PromptData = Pick<
 > & {
   /** The card in play, when it is shown open with the waiting decision's buttons (#775). */
   played: CardId | undefined;
+  /** The points a card in the viewer's hand gives now (#914), for "Spend 3 points"; `points` is the printed value. */
+  handPoints: CardPoints | undefined;
 };
 
 /** No country to pick: one shared empty list, so the map's `memo` sees the same value from frame to frame. */
@@ -143,13 +146,14 @@ function askingButton({ frame, label, affiliation, points, rules, art }: Readonl
 
 /** The props every prompt on the screen shares, from the frame and the display data. */
 function shared(data: Readonly<PromptData>) {
-  const { frame, label, question, affiliation, points, played, rules } = data;
+  const { frame, label, question, affiliation, played, rules } = data;
   const unavailable = reasonsFor(frame, data.unavailable, data.everyChoice);
   const hand = frame.view.mine?.hand ?? [];
   const known = frame.view.mine?.knowledge ?? [];
   const country = countryNames(frame.view.public.map);
   const stack = frame.view.public.stack;
   const asking = askingButton(data);
+  const points = data.handPoints;
   return { hand, known, label, country, stack, question, affiliation, unavailable, points, played, rules, asking };
 }
 
@@ -232,12 +236,27 @@ function GameScreenView({
   panelsFor = null,
 }: Readonly<GameScreenProps & { walking?: boolean; panelsFor?: string | null }>) {
   const pub = frame.view.public;
-  const chips = chipsOf(frame.view.mine?.hand ?? [], label, points, affiliation);
+  // The viewer's own cards show the points they give now, and why when not printed (#914); every other card, printed.
+  const own = handPointsOf(frame, points, label);
+  const chips = chipsOf(frame.view.mine?.hand ?? [], label, own.points, affiliation, own.why);
   // The countries the waiting decision lets this screen pick, which glow on the map (L7, #487).
   const waiting = onAnswer === undefined ? null : frame.decision;
   const played = playedCardOf(frame, waiting);
   const playedChip = played === undefined ? undefined : chipsOf([played], label, points, affiliation)[0];
-  const data = { frame, label, question, affiliation, unavailable, everyChoice, points, played, rules, art };
+  const handPoints = own.points;
+  const data = {
+    frame,
+    label,
+    question,
+    affiliation,
+    unavailable,
+    everyChoice,
+    points,
+    played,
+    handPoints,
+    rules,
+    art,
+  };
   const choices = waiting
     ? mapChoices(frame, waiting, countryNames(pub.map), reasonsFor(frame, unavailable, everyChoice), everyChoice)
     : NO_CHOICES;

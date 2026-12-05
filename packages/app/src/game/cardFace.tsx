@@ -11,6 +11,7 @@ import { createContext, memo, useContext } from "react";
 import type { ReactNode } from "react";
 import { SIDE_NAME } from "../displayText.ts";
 import type { CardRules } from "../displayText.ts";
+import { ChipPoints } from "./handCards.tsx";
 import type { StripChip } from "./handCards.tsx";
 import "./cardFace.css";
 
@@ -43,7 +44,8 @@ function CardPicture({ chip, art }: Readonly<{ chip: StripChip; art: CardArt | u
 }
 
 /**
- * A card's whole face: its picture, its points, name and side, its rules text in full when the game has it, and
+ * A card's whole face: its picture, its points, name and side, why its points now are not the printed ones (#914),
+ * its rules text in full when the game has it, and
  * `children` under the text, the buttons for this card (none, or Close, when no decision waits on it).
  */
 export function CardFace({
@@ -58,10 +60,13 @@ export function CardFace({
       <CardPicture chip={chip} art={art} />
       <div className="card-body">
         <p className="lifted-head">
-          {chip.points !== undefined && <span className="strip-chip-points">{chip.points}</span>}
+          <ChipPoints chip={chip} />
           <span className="hand-card-name">{chip.name}</span>
           <span className="lifted-side">{`${sideWord(chip.side)} card`}</span>
         </p>
+        {chip.why !== undefined && (
+          <p className="card-points-why" data-testid="points-why">{`Points now ${chip.points}: ${chip.why}`}</p>
+        )}
         {text !== undefined && <p className="hand-card-rules">{text}</p>}
         {children}
       </div>
