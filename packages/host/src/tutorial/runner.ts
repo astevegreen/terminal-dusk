@@ -5,6 +5,8 @@ import type { AnswerValue, Ruleset } from "@terminal-dusk/engine";
 import { firstDeckRuleset } from "../firstDeck.ts";
 import type { Frame } from "../types.ts";
 import { fillLine, fillText, type Filled } from "./fill.ts";
+import type { Unavailable } from "../unavailable.ts";
+import { askLine } from "./ask.ts";
 import { allowed, triggerMatches, type Step } from "./matching.ts";
 
 /**
@@ -45,6 +47,8 @@ export type TutorialOutput = {
   piece: TutorialPiece | null;
   /** Whether the learner may send `answer` to this frame's decision. */
   allows: (answer: AnswerValue) => boolean;
+  /** Why the learner may not send `answer` (#916): what the coach asks for instead, or null when it is allowed. */
+  unavailable: Unavailable;
   /** True once the coaching has ended (its last step, a Skip or the game's end); the match goes on without it. */
   coachingOver: boolean;
 };
@@ -96,6 +100,7 @@ const over = (r: TutorialRunner): TutorialOutput => ({
   style: null,
   piece: null,
   allows: () => true,
+  unavailable: () => null,
   coachingOver: true,
 });
 
@@ -166,6 +171,10 @@ export function stepTutorial(runner: TutorialRunner, frame: Frame): TutorialOutp
     style: showing?.style ?? null,
     piece: showing?.piece ?? null,
     allows: (answer) => allow === undefined || allowed(allow, answer, decision, frame),
+    unavailable: (answer) =>
+      allow === undefined || decision === null || allowed(allow, answer, decision, frame)
+        ? null
+        : askLine(allow, answer, decision, frame),
     coachingOver: false,
   };
 }

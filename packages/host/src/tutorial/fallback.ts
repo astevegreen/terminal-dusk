@@ -3,8 +3,11 @@
 import type { AnswerValue } from "@terminal-dusk/engine";
 import type { TutorialOutput } from "./runner.ts";
 
-/** `output`, with `allows` opened to every answer when none of `legal` passes it; otherwise `output` unchanged. */
+/**
+ * `output`, with `allows` opened to every answer (and `unavailable` giving no reason) when none of `legal` passes it;
+ * otherwise `output` unchanged.
+ */
 export function neverStuck(output: TutorialOutput, legal: readonly AnswerValue[]): TutorialOutput {
   if (legal.length === 0 || legal.some((answer) => output.allows(answer))) return output;
-  return { ...output, allows: () => true };
+  return { ...output, allows: () => true, unavailable: () => null };
 }

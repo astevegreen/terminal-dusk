@@ -37,7 +37,7 @@ function offeredCountries(m: Matcher, decision: Decision): readonly string[] {
 }
 
 /** Whether `decision`, with the learner's `hand`, offers an answer `m` would accept. */
-function offered(m: Matcher, decision: Decision, hand: readonly string[]): boolean {
+export function offered(m: Matcher, decision: Decision, hand: readonly string[]): boolean {
   if (m.card !== undefined && !hand.includes(m.card)) return false;
   const o = decision.options as { uses?: Record<string, string[]>; actions?: string[] };
   if (m.as !== undefined && !Object.values(o.uses ?? {}).some((uses) => uses.includes(m.as!))) return false;
