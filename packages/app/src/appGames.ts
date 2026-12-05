@@ -13,6 +13,7 @@ import {
   firstDeckConfig,
   firstDeckRuleset,
   sixRegionMapConfig,
+  sixRegionMapPlaysConfig,
 } from "@terminal-dusk/host/first-deck";
 import { createLocalMatch } from "./transport/localMatch.ts";
 import type { VsAiGame } from "./vsAi/VsAiScreen.tsx";
@@ -60,4 +61,6 @@ export const appGames = {
   freeMapGame: withConfig(era1FreeMapConfig, ERA_1_FREE_NOTE),
   /** The optional 2025-2027 game (#601): the whole first deck plus the future cards on turn 11, on the six-region map. */
   futureGame: withConfig(scenario2025To2027Config, SCENARIO_2025_2027_NOTE),
+  /** The owner's playtest (#940): the base game on the six-region map at 3 plays a turn. Only Test mode opens it. */
+  testPlaysGame: withConfig(() => sixRegionMapPlaysConfig(3), `Playtest, 3 plays a turn. ${SIX_REGION_MAP_NOTE}`),
 };

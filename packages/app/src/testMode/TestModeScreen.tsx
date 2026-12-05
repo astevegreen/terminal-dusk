@@ -24,7 +24,11 @@ import { themeOfPage } from "../game/themes/eraTheme.ts";
 const TAP = { minHeight: 44, minWidth: 44 } as const;
 
 /** The screen's two controls and the frame, drawn from a snapshot. */
-export function TestModeView({ snapshot, session }: Readonly<{ snapshot: Snapshot; session: TestSession }>) {
+export function TestModeView({
+  snapshot,
+  session,
+  onPlayThreePlays,
+}: Readonly<{ snapshot: Snapshot; session: TestSession; onPlayThreePlays?: (() => void) | undefined }>) {
   const [seedText, setSeedText] = useState(snapshot.seed);
   const [watching, setWatching] = useState<ReplayRecording | null>(null);
   const { frame, viewer } = snapshot;
@@ -67,6 +71,11 @@ export function TestModeView({ snapshot, session }: Readonly<{ snapshot: Snapsho
             Restart
           </button>
         </form>
+        {onPlayThreePlays && (
+          <button type="button" style={TAP} onClick={onPlayThreePlays}>
+            Real game vs Medium AI, 3 plays
+          </button>
+        )}
         {snapshot.replayReady && (
           <button type="button" style={TAP} onClick={() => setWatching(session.replay())}>
             Watch replay
@@ -95,9 +104,15 @@ export function TestModeView({ snapshot, session }: Readonly<{ snapshot: Snapsho
   );
 }
 
-/** Starts a local match on mount and shows it. `clock` comes from appRoot.tsx (hard rule 8). */
-export function TestModeScreen({ clock }: Readonly<{ clock: () => number }>) {
+/**
+ * Starts a local match on mount and shows it. `clock` comes from appRoot.tsx (hard rule 8). `onPlayThreePlays` opens the
+ * owner's playtest of 3 plays a turn against the Medium AI (#940); left out, there is no such button.
+ */
+export function TestModeScreen({
+  clock,
+  onPlayThreePlays,
+}: Readonly<{ clock: () => number; onPlayThreePlays?: (() => void) | undefined }>) {
   const [session] = useState(() => createTestSession(clock));
   const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
-  return <TestModeView snapshot={snapshot} session={session} />;
+  return <TestModeView snapshot={snapshot} session={session} onPlayThreePlays={onPlayThreePlays} />;
 }
