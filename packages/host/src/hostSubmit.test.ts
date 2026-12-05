@@ -70,10 +70,20 @@ describe("hostSubmit: a short game played to its end", () => {
     steps.forEach((step, i) => {
       for (const viewer of ["lio", "sae", "spectator"] as const) expect(step.frames[viewer].seq).toBe(i);
     });
-    // Only the answers that reveal the opening cards (#812) or end the turn into a new era have events; later frames
-    // do not repeat them.
+    // Only the answers that reveal the opening cards (#812), play a card (#890) or end the turn into a new era have
+    // events; later frames do not repeat them.
     const counts = steps.map((s) => s.frames.spectator.events.map((e) => e.kind));
-    expect(counts).toEqual([[], [], ["openingRevealed"], [], ["eraStarted"], [], ["openingRevealed"], [], []]);
+    expect(counts).toEqual([
+      [],
+      [],
+      ["openingRevealed"],
+      ["cardPlayed"],
+      ["cardPlayed", "eraStarted"],
+      [],
+      ["openingRevealed"],
+      ["cardPlayed"],
+      ["cardPlayed"],
+    ]);
     expect(steps[4]!.frames.lio.events).toEqual(steps[4]!.frames.spectator.events);
   });
 });

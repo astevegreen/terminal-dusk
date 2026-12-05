@@ -38,6 +38,7 @@ const attempt = (from: number, to: number, draw: number): GameEvent => ({
   kind: "techRaceAttempted",
   visibility: "public",
   side: "sae",
+  card: "s2",
   points: 1,
   cost: 1,
   draw,

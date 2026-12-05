@@ -90,10 +90,12 @@ const EVERY: { [K in EventKind]: Extract<GameEvent, { kind: K }> } = {
   escalationCrisis: { kind: "escalationCrisis", visibility: "public", side: "sae", value: 4 },
   regionScored: { kind: "regionScored", visibility: "public", region: "europe", lio: 4, sae: 1 },
   scoreChanged: { kind: "scoreChanged", visibility: "public", from: 0, to: -3 },
+  cardPlayed: { kind: "cardPlayed", visibility: "public", side: "sae", card: "p1", as: "points" },
   techRaceAttempted: {
     kind: "techRaceAttempted",
     visibility: "public",
     side: "lio",
+    card: "r1",
     points: 4,
     cost: 1,
     draw: 3,
@@ -107,6 +109,8 @@ const EVERY: { [K in EventKind]: Extract<GameEvent, { kind: K }> } = {
 /** The cards each fixture's line names, in the order it names them; every kind not here names none. */
 const NAMED: Partial<Record<EventKind, CardId[]>> = {
   cardDrawn: ["c7"],
+  cardPlayed: ["p1"],
+  techRaceAttempted: ["r1"],
   openingRevealed: ["o1", "o2"],
   modifierStarted: ["m1"],
   modifierEnded: ["m2"],

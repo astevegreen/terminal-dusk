@@ -60,14 +60,16 @@ describe("eventsFor", () => {
 });
 
 describe("createGame and apply return their events", () => {
-  it("createGame, the opening picks of cards with no effect, and a play of one for its event emit no events, as an empty list", () => {
+  it("createGame emits no events, as an empty list; the opening picks of cards with no effect only openingRevealed, and a play of one for its event only cardPlayed", () => {
     const created = createGame(ruleset, makeSetup(), "seed-1");
     expect(created.ok && created.value.events).toEqual([]);
     for (const s of [startGame(), playAnswers(startGame(), 1), startAtPlay()]) {
       const applied = apply(ruleset, s, cardAnswer(s, s.public.pending[0]!.side));
-      // The second opening pick reveals both cards: that is the one event (#812).
+      // The second opening pick reveals both cards: that is the one event (#812). A play tells cardPlayed (#890).
       const kinds = applied.ok ? applied.value.events.map((e) => e.kind) : null;
-      expect(kinds?.filter((k) => k !== "openingRevealed")).toEqual([]);
+      expect(kinds?.filter((k) => k !== "openingRevealed" && k !== "cardPlayed")).toEqual([]);
+      const told = kinds?.filter((k) => k === "cardPlayed").length;
+      expect(told).toBe(s.public.pending[0]!.kind === "playCardAs" ? 1 : 0);
     }
   });
 });

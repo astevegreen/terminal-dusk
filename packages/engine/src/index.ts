@@ -52,6 +52,7 @@ export type {
   EraId,
   EraStarted,
   OpeningRevealed,
+  CardPlayed,
   EscalationChanged,
   EscalationCrisis,
   EscalationEvent,

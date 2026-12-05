@@ -105,6 +105,7 @@ const page: MovesPage = {
       kind: "techRaceAttempted",
       visibility: "public",
       side: "sae",
+      card: "s2",
       points: 1,
       cost: 1,
       draw: value,

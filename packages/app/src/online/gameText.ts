@@ -57,6 +57,7 @@ export function standInEntry(side: Side, line: LogLine): LogLine {
 
 /** The event kinds that are a side's own move, so a stand-in step marks them when they are the covered side's. */
 const MOVE_KINDS: ReadonlySet<GameEvent["kind"]> = new Set<GameEvent["kind"]>([
+  "cardPlayed",
   "pointsSpent",
   "influencePlaced",
   "intervened",

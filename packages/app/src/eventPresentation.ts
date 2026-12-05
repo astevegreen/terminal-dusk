@@ -109,6 +109,13 @@ export const eventPresentation: EventPresentation = {
       event.picks.map((p) => SIDE_NAME[p.by] + " picked " + names.card(p.card)).join(", then ") +
       ".",
   },
+  // A card played from a hand (#890): the rival's card is named, for its event or its points; the points themselves are
+  // the pointsSpent line's, since a modifier may change them.
+  cardPlayed: {
+    beat: 1,
+    log: (event, names) =>
+      `${SIDE_NAME[event.side]} played ${names.card(event.card)} for its ${event.as === "event" ? "event" : "points"}.`,
+  },
   contingencyDrawn: {
     beat: 1,
     log: (event) => `A contingency was drawn from ${deckText(event.deck)}: ${event.value}.`,
@@ -186,10 +193,10 @@ export const eventPresentation: EventPresentation = {
   // The minimal line hard rule 9 needs; the tech race's full log and screen are R26.
   techRaceAttempted: {
     beat: 1,
-    log: (event) => {
+    log: (event, names) => {
       const bonus = event.bonus > 0 ? " +" + event.bonus : "";
       const result = event.to === event.from ? "no move." : `the marker moves from ${event.from} to ${event.to}.`;
-      return `${SIDE_NAME[event.side]}'s tech race attempt draws ${event.draw}${bonus}: ${result}`;
+      return `${SIDE_NAME[event.side]}'s tech race attempt with ${names.card(event.card)} draws ${event.draw}${bonus}: ${result}`;
     },
   },
 };

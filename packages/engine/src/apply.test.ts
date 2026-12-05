@@ -74,10 +74,13 @@ describe("apply: accepted answers", () => {
     }
     expect(s.meta.seq).toBe(6);
   });
-  it("returns no events", () => {
+  it("returns only the play's cardPlayed event for a card with no effect (#890)", () => {
     const s = startAtPlay();
-    const r = apply(ruleset, s, cardAnswer(s, "lio"));
-    expect(r.ok && r.value.events).toEqual([]);
+    const card = s.private.lio.hand[0]!;
+    const r = apply(ruleset, s, playAnswer(s, "lio", card, "event"));
+    expect(r.ok && r.value.events).toEqual([
+      { kind: "cardPlayed", visibility: "public", side: "lio", card, as: "event" },
+    ]);
   });
   it("never changes deep-frozen inputs", () => {
     const frozenRuleset = deepFreeze({ ...ruleset, cards: ruleset.cards.map((c) => ({ ...c })) });

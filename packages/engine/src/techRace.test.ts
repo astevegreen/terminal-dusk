@@ -81,6 +81,7 @@ describe("making an attempt", () => {
         kind: "techRaceAttempted",
         visibility: "public",
         side: "lio",
+        card: "l2",
         points: 4,
         cost: 1,
         draw: 4,

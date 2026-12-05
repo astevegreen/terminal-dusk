@@ -91,7 +91,20 @@ export function attemptTechRace(state: GameState, side: Side, points: number, ev
     race.reached = [...race.reached, Math.abs(to)].sort((a, b) => a - b);
     race.bonus = added(race.bonus, side, SIDES);
   }
-  events.push({ kind: "techRaceAttempted", visibility: "public", side, points, cost, draw, bonus, from, to, first });
+  const card = pub.inPlay[0]!;
+  events.push({
+    kind: "techRaceAttempted",
+    visibility: "public",
+    side,
+    card,
+    points,
+    cost,
+    draw,
+    bonus,
+    from,
+    to,
+    first,
+  });
   if (away && Math.abs(to) === track.escalateAt) raiseEscalation(state, 1, side, events);
 }
 

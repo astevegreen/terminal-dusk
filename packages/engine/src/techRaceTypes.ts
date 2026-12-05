@@ -1,5 +1,5 @@
 // The tech race's types (docs/design/tech-race.md). types.ts re-exports them, so index.ts exports the same names.
-import type { Side } from "./types.ts";
+import type { CardId, Side } from "./types.ts";
 
 /** One step of the tech race track: its name, the same for both sides, and what moving onto it costs (1 or more). */
 export type TechStep = { name: string; cost: number };
@@ -30,6 +30,8 @@ export type TechRaceAttempted = {
   kind: "techRaceAttempted";
   visibility: "public";
   side: Side;
+  /** The card in play whose points made the attempt (#890). */
+  card: CardId;
   points: number;
   cost: number;
   draw: number;

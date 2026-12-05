@@ -76,6 +76,15 @@ describe("logLines: inside a stand-in run only the late side's own moves are mar
     ]);
     expect(logLines(two, undefined, lineOf)).toEqual(["pointsSpent lio", "influencePlaced lio"]);
   });
+
+  it("marks the card the host played for the late side (#890), so a run of only a play needs no default-answer line", () => {
+    const played = { kind: "cardPlayed", visibility: pub, side: "lio", card: "l2", as: "event" } as GameEvent;
+    const rival = { kind: "cardPlayed", visibility: pub, side: "sae", card: "s2", as: "event" } as GameEvent;
+    expect(logLines([rival, played], [{ side: "lio", start: 0, count: 2 }], lineOf)).toEqual([
+      "cardPlayed sae",
+      mark("cardPlayed lio"),
+    ]);
+  });
 });
 
 const MINUTE = 60_000;

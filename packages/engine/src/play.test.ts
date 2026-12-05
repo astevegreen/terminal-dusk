@@ -112,7 +112,7 @@ describe("your own card", () => {
     const rs = withCards(sideCard("l2", 2, asks("lio", "event")));
     const s = atLioPlay(rs);
     const paused = applied(s, playAnswer(s, "lio", "l2", "event"), rs);
-    expect(paused.events).toEqual([]);
+    expect(paused.events).toEqual([{ kind: "cardPlayed", visibility: "public", side: "lio", card: "l2", as: "event" }]);
     expect(paused.state.public.pending).toMatchObject([{ side: "lio", kind: "yesNo" }]);
     const done = applied(paused.state, yesNoAnswer(paused.state, false), rs);
     expect(story(done.events)).toEqual(["event:false"]);
@@ -123,7 +123,10 @@ describe("your own card", () => {
     const rs = withCards(sideCard("l2", 2, [marker("never")]));
     const s = atLioPlay(rs);
     const r = applied(s, playAnswer(s, "lio", "l2", "points"), rs);
-    expect(r.events).toEqual([{ kind: "pointsSpent", visibility: "public", side: "lio", amount: 2 }]);
+    expect(r.events).toEqual([
+      { kind: "cardPlayed", visibility: "public", side: "lio", card: "l2", as: "points" },
+      { kind: "pointsSpent", visibility: "public", side: "lio", amount: 2 },
+    ]);
     expect(r.state.public.discard.at(-1)).toBe("l2");
     expect(r.state.public.inPlay).toEqual([]);
     expect(r.state.public.pending).toMatchObject([{ side: "sae", kind: "playCardAs" }]);
@@ -135,7 +138,7 @@ describe("a rival's card, for its points", () => {
     const rs = withCards(sideCard("l9", 3, [marker("event")]));
     const s = atSaePlay(rs, { sae: ["l9"] });
     const r = applied(s, playAnswer(s, "sae", "l9", "points"), rs);
-    expect(r.events).toEqual([]);
+    expect(r.events).toEqual([{ kind: "cardPlayed", visibility: "public", side: "sae", card: "l9", as: "points" }]);
     expect(r.state.public.pending).toEqual([
       { id: expect.any(String), side: "sae", kind: "rivalEventOrder", options: {} },
     ]);
@@ -200,7 +203,10 @@ describe("a neutral card, for its points", () => {
     const rs = withCards(sideCard("n1", 3, [marker("never")]));
     const s = atLioPlay(rs);
     const r = applied(s, playAnswer(s, "lio", "n1", "points"), rs);
-    expect(r.events).toEqual([{ kind: "pointsSpent", visibility: "public", side: "lio", amount: 3 }]);
+    expect(r.events).toEqual([
+      { kind: "cardPlayed", visibility: "public", side: "lio", card: "n1", as: "points" },
+      { kind: "pointsSpent", visibility: "public", side: "lio", amount: 3 },
+    ]);
     expect(r.state.public.discard.at(-1)).toBe("n1");
     expect(r.state.public.pending).toMatchObject([{ side: "sae", kind: "playCardAs" }]);
   });

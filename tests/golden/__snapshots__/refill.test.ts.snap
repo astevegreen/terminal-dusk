@@ -106,7 +106,15 @@ exports[`golden replay: refilling hands > deals, refills and reshuffles exactly 
         "s5",
         "l2",
       ],
-      "events": [],
+      "events": [
+        {
+          "as": "event",
+          "card": "l2",
+          "kind": "cardPlayed",
+          "side": "lio",
+          "visibility": "public",
+        },
+      ],
       "turn": 1,
     },
     {
@@ -122,7 +130,15 @@ exports[`golden replay: refilling hands > deals, refills and reshuffles exactly 
         "s5",
         "l2",
       ],
-      "events": [],
+      "events": [
+        {
+          "as": "points",
+          "card": "l3",
+          "kind": "cardPlayed",
+          "side": "sae",
+          "visibility": "public",
+        },
+      ],
       "turn": 1,
     },
     {
@@ -236,7 +252,15 @@ exports[`golden replay: refilling hands > deals, refills and reshuffles exactly 
         "s3",
         "s1",
       ],
-      "events": [],
+      "events": [
+        {
+          "as": "points",
+          "card": "s2",
+          "kind": "cardPlayed",
+          "side": "lio",
+          "visibility": "public",
+        },
+      ],
       "turn": 2,
     },
     {
@@ -276,6 +300,13 @@ exports[`golden replay: refilling hands > deals, refills and reshuffles exactly 
       },
       "discard": [],
       "events": [
+        {
+          "as": "event",
+          "card": "s4",
+          "kind": "cardPlayed",
+          "side": "sae",
+          "visibility": "public",
+        },
         {
           "cards": 8,
           "kind": "drawPileReshuffled",
@@ -359,7 +390,15 @@ exports[`golden replay: refilling hands > deals, refills and reshuffles exactly 
         "l5",
         "l1",
       ],
-      "events": [],
+      "events": [
+        {
+          "as": "event",
+          "card": "l1",
+          "kind": "cardPlayed",
+          "side": "lio",
+          "visibility": "public",
+        },
+      ],
       "turn": 3,
     },
     {
@@ -375,7 +414,15 @@ exports[`golden replay: refilling hands > deals, refills and reshuffles exactly 
         "l5",
         "l1",
       ],
-      "events": [],
+      "events": [
+        {
+          "as": "points",
+          "card": "l3",
+          "kind": "cardPlayed",
+          "side": "sae",
+          "visibility": "public",
+        },
+      ],
       "turn": 3,
     },
     {

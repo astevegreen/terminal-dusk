@@ -55,6 +55,7 @@ describe("a modifier step in a card's event", () => {
     const rs = withCards(sideCard("l2", 1, [opsMod("both", -1, 1)]), sideCard("s2", 3), sideCard("s3", 2));
     const made = play(atPlay(rs), "lio", "l2", "event", rs);
     expect(made.events).toEqual([
+      { kind: "cardPlayed", visibility: "public", side: "lio", card: "l2", as: "event" },
       {
         kind: "modifierStarted",
         visibility: "public",
