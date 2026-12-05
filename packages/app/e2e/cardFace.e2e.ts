@@ -43,6 +43,14 @@ test("every card of every era opens whole on screen, with no scrolling inside an
         found.push(`${id}: not open`);
         continue;
       }
+      // With the exact rules text open (#918): the face at its biggest.
+      const full = card.querySelector<HTMLDetailsElement>(".card-rules-full");
+      if (full === null) found.push(`${id}: no Full rules control`);
+      else {
+        full.open = true;
+        const s = full.querySelector("summary")!.getBoundingClientRect();
+        if (s.height < 44 || s.width < 44) found.push(`${id}: Full rules is ${s.width}x${s.height}`);
+      }
       const r = card.getBoundingClientRect();
       const top = Math.max(
         document.querySelector(".game-top")!.getBoundingClientRect().bottom,
@@ -213,6 +221,7 @@ test("in a game with no map, the card in play still opens whole and folds to a f
   await show(page, { noMap: true, inPlay: [await longestCard(page)], ask: "menu" });
   await expect(page.locator(".game.game-no-map")).toHaveCount(1);
   const card = playedCard(page);
+  await card.locator(".card-rules-full > summary").click();
   await expect(card.locator(".hand-card-rules")).toBeVisible();
   expect(await card.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
   await expectTapTargets(card);
