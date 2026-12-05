@@ -93,7 +93,8 @@ if (import.meta.main) {
     writeFileSync(DURATIONS, `${JSON.stringify(durations, null, 2)}\n`);
     process.stdout.write(`Recorded ${Object.keys(durations).length} files.\n`);
   } else {
-    const m = /^(\d+)\/(\d+)$/.exec(argv[argv.indexOf("--shard") + 1] ?? "");
+    const at = argv.indexOf("--shard");
+    const m = at < 0 ? null : /^(\d+)\/(\d+)$/.exec(argv[at + 1] ?? "");
     const [current, count] = m ? [Number(m[1]), Number(m[2])] : [0, 0];
     if (!m || current < 1 || current > count) {
       process.stderr.write("usage: e2e-shards.mjs --shard <n>/<count>\n");

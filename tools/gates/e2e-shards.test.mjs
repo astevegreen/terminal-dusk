@@ -60,5 +60,6 @@ test("the command prints one shard's files, and refuses a shard out of range or 
   assert.deepEqual(files, shardFiles(e2eFiles(), DURATIONS, 5)[1].files);
   assert.equal(run("--shard", "6/5").status, 2);
   assert.equal(run("--shard", "x").status, 2);
+  assert.equal(run("2/5").status, 2, "a shard without --shard");
   assert.equal(run("--shard", "500/500").status, 1, "an empty shard would make playwright run every file");
 });

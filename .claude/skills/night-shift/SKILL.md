@@ -74,7 +74,7 @@ Run `Q next night --fixes-done <held pull requests fixed so far tonight>`, act o
    - a reviewer [blocker] or verdict `fix`, before this task's fix pass: step 3.4, then 3.1 again.
    - verdict `hold` (the rail audit says it loosens a check, guard, gate, hook or required review):
      `Q move <pr> held --rail --note "<its why>"`. It waits for the owner.
-   - verdict `retry` on a pull request that touches a rail path (CLAUDE.md, Finishing, step 2): leave it as it is
+   - verdict `retry` on a pull request whose audit lists `rails` (CLAUDE.md, Finishing, step 5): leave it as it is
      and stop (step 4); tomorrow's night shift adopts it. A machine failure never waits for the owner. Off the rail
      paths, `retry` doesn't wait: go on as below with `--note "agy audit owed: <its why>"`, and list the number in
      step 4's log as "agy audit owed"; the next day session adds it to that list in `docs/follow-ups.md`.

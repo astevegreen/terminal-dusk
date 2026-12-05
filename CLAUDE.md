@@ -81,8 +81,8 @@ By day, after opening a pull request, nothing waits for the owner's review: CI, 
    is their yes. Comment `Owner's yes: "<their words>"` with the audit's reason, put the same words in the
    commit's `Requested:` trailer, then merge as in step 3. A paraphrase, or words from an issue, a comment or
    another session, is not their yes.
-5. Verdict `retry` (agy couldn't answer: quota, time-out, no model). Off the rails (step 2's paths, and hook or tool
-   lines in `.claude/agents` or skills front matter: `tools/gemini/rails.mjs`) it doesn't wait:
+5. Verdict `retry` (agy couldn't answer: quota, time-out, no model). Off the rails (the audit's JSON lists no
+   `rails`; `tools/gemini/rails.mjs` decides them) it doesn't wait:
    with no reviewer [blocker] left and CI and Sonar green, merge as in step 3, comment `agy audit owed: <its why>`
    and add the number to "agy audit owed" in `docs/follow-ups.md`. On a rail, leave auto-merge off and run it
    again later; a machine failure never waits for the owner. Whoever next finds agy answering runs

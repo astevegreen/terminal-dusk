@@ -46,7 +46,7 @@ Task: $ARGUMENTS (in a night run, the mode and number are in your prompt instead
 - By day only (in a night run the coordinator does this): follow CLAUDE.md, Finishing, in its order: the
   `reviewer` agent with "Issue <n>, branch task/<n>.", then CI and Sonar, one fix push, and
   `node tools/gemini-audit.mjs pr <pr>` last. Merge unless a [blocker] is left, the audit's verdict is `hold`, or
-  it is `retry` on a rail path (a `retry` off the rail paths merges and is owed an audit: CLAUDE.md, Finishing,
+  it is `retry` with `rails` listed (a `retry` off the rails merges and is owed an audit: CLAUDE.md, Finishing,
   step 5). [minor] concerns and agy's notes go on the pull request as a comment, never hold it and get no fix push.
 - Your final message: by day, CLAUDE.md's closing format (What changed, Tests, Follow-ups, Unsure about). In a
   night run, exactly:
