@@ -34,6 +34,7 @@
   "text": {
     "name": "Handover of Hong Kong",
     "rules": "Lasting: One country, two systems. If LIO played this card, SAE spends 2 points on one action; otherwise, SAE spends 3 points on one action. If this card's event happens, remove it from the game afterwards.",
+    "playerText": "Lasting: One country, two systems. SAE spends 3 points on one action (2 when LIO plays this). The card leaves the game after its event.",
     "history": "Britain returned Hong Kong to China on 1 July 1997; under the 1990 Basic Law the territory was promised a high degree of autonomy for fifty years, to 2047.",
     "art": "art/e1-sae-002"
   },

@@ -57,6 +57,7 @@
   "text": {
     "name": "Pristina Airport Dash",
     "rules": "SAE spends 1 point on actions. LIO chooses: Confront them? If yes, (draw from LIO's Contingency deck, then if the result is 4 or more, LIO spends 2 points on one action; otherwise, SAE spends 2 points on one action); if no, nothing happens.",
+    "playerText": "SAE spends 1 point. LIO chooses whether to confront them. Yes: draw from LIO's deck. 4 or more: LIO spends 2 points on one action. Otherwise: SAE spends 2 points on one action. No: nothing more happens.",
     "history": "On 12 June 1999 around 200 Russian paratroopers drove from Bosnia to occupy Pristina airport in Kosovo ahead of NATO forces; NATO's commander refused an order to block them and the stand-off was resolved by negotiation.",
     "art": "art/e1-sae-011"
   }

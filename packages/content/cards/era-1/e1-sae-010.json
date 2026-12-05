@@ -53,6 +53,7 @@
   "text": {
     "name": "Hainan Island Incident",
     "rules": "SAE spends 1 point on actions. LIO chooses: Say sorry? If yes, LIO spends 1 point on actions; if no, for the rest of this turn, each spend by LIO is worth 1 more, then SAE spends 1 point on actions.",
+    "playerText": "SAE spends 1 point. LIO chooses whether to say sorry. Yes: LIO spends 1 point. No: each spend by LIO is worth 1 more for the rest of the turn, then SAE spends 1 point.",
     "history": "On 1 April 2001 a US Navy EP-3 reconnaissance aircraft collided with a Chinese fighter near Hainan Island; the Chinese pilot died and the 24 US crew were held for eleven days until a carefully worded US letter was accepted.",
     "art": "art/e1-sae-010"
   }

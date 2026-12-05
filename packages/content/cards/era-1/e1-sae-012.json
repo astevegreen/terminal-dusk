@@ -49,6 +49,7 @@
   "text": {
     "name": "Shock Therapy Backlash",
     "rules": "SAE spends 2 points on one action. LIO chooses: Fund the reformers? If yes, LIO spends 1 point on actions, then at the end of this turn, SAE spends 1 point placing influence; if no, nothing happens.",
+    "playerText": "SAE spends 2 points on one action. LIO chooses whether to fund the reformers. Yes: LIO spends 1 point, and SAE spends 1 point placing influence at the end of the turn. No: nothing more happens.",
     "history": "Russia freed most prices in January 1992 and inflation wiped out savings; the confrontation between president and parliament ended when tanks shelled the parliament building on 4 October 1993.",
     "art": "art/e1-sae-012"
   }

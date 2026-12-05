@@ -86,6 +86,7 @@
   "text": {
     "name": "Test Ban Treaty",
     "rules": "Each side chooses: Ratify? If LIO says yes, (if SAE says yes, LIO spends 2 points on one action, then SAE spends 2 points on one action, then lower Escalation by 1; otherwise, SAE spends 1 point on actions); otherwise, (if SAE says yes, LIO spends 1 point on actions; otherwise, LIO spends 1 point on actions, then SAE spends 1 point on actions).",
+    "playerText": "Both sides secretly choose whether to ratify. Both ratify: each side spends 2 points on one action, then Escalation drops by 1. Only one ratifies: the side that refused spends 1 point. Neither ratifies: each side spends 1 point.",
     "answers": {
       "yes": "If {rival} says yes too: treaty in force, each side spends 2 points on one action, then Escalation drops by 1. If not, {rival} spends 1 point on actions.",
       "no": "If {rival} says yes, {side} spends 1 point on actions. If not, treaty stalled and each side spends 1 point on actions."
