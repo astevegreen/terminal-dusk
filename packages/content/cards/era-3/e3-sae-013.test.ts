@@ -7,8 +7,6 @@ describeCard("e3-sae-013", "Eurozone Crisis", [
     yes: { lio: false },
     story: `
       points:lio:2
-      troika
-      port sold
       points:sae:2
       points:lio:2
       points:sae:2
@@ -19,7 +17,6 @@ describeCard("e3-sae-013", "Eurozone Crisis", [
     yes: { lio: true },
     story: `
       points:lio:2
-      troika
       points:lio:1
       mod:lio:-1:min1
       points:lio:1

@@ -5,10 +5,6 @@
   "affiliation": "sae",
   "effect": [
     {
-      "op": "marker",
-      "label": "walled network"
-    },
-    {
       "op": "spendPoints",
       "side": "sae",
       "amount": 1
@@ -34,7 +30,7 @@
   ],
   "text": {
     "name": "Golden Shield",
-    "rules": "Record \"walled network\". SAE spends 1 point on actions. After each later card LIO plays this turn, SAE spends 1 point on actions.",
+    "rules": "SAE spends 1 point on actions. After each later card LIO plays this turn, SAE spends 1 point on actions.",
     "history": "China's Ministry of Public Security launched the Golden Shield project in 1998; the filtering and surveillance system, widely known as the Great Firewall, was operational by 2003.",
     "art": "art/e1-sae-003"
   }

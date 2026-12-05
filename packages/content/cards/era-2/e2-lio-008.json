@@ -5,10 +5,6 @@
   "affiliation": "lio",
   "effect": [
     {
-      "op": "marker",
-      "label": "everyone is connected"
-    },
-    {
       "op": "spendPoints",
       "side": "lio",
       "amount": 1
@@ -27,7 +23,7 @@
   ],
   "text": {
     "name": "Smartphones and Social Networks",
-    "rules": "Record \"everyone is connected\". LIO spends 1 point on actions. For the rest of this turn, each spend by either side is worth 1 more.",
+    "rules": "LIO spends 1 point on actions. For the rest of this turn, each spend by either side is worth 1 more.",
     "history": "Apple's first iPhone went on sale on 29 June 2007, and social networks grew rapidly in the same years, putting always-on communication into ordinary hands.",
     "art": "art/e2-lio-008"
   }

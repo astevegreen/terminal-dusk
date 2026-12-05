@@ -7,7 +7,6 @@ describeCard("e2-sae-007", "North Korean Nuclear Test", [
     draw: 2,
     story: `
       points:lio:2
-      first test
       draw:sae:2
       points:lio:1
       points:lio:2
@@ -19,7 +18,6 @@ describeCard("e2-sae-007", "North Korean Nuclear Test", [
     draw: 3,
     story: `
       points:lio:2
-      first test
       draw:sae:3
       points:sae:1
       points:lio:2
@@ -31,7 +29,6 @@ describeCard("e2-sae-007", "North Korean Nuclear Test", [
     draw: 4,
     story: `
       points:lio:2
-      first test
       draw:sae:4
       points:sae:2
       points:lio:2
@@ -44,7 +41,6 @@ describeCard("e2-sae-007", "North Korean Nuclear Test", [
     draw: 2,
     story: `
       points:lio:2
-      first test
       draw:sae:2
       points:lio:1
       escalation:2:3
@@ -59,7 +55,6 @@ describeCard("e2-sae-007", "North Korean Nuclear Test", [
     draw: 3,
     story: `
       points:lio:2
-      first test
       draw:sae:3
       points:sae:1
       escalation:2:3
@@ -74,7 +69,6 @@ describeCard("e2-sae-007", "North Korean Nuclear Test", [
     draw: 4,
     story: `
       points:lio:2
-      first test
       draw:sae:4
       points:sae:2
       escalation:2:3

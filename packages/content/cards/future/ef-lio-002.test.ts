@@ -5,7 +5,6 @@ describeCard("ef-lio-002", "Undersea Cable Patrols", [
   {
     it: "plays out as its text says",
     story: `
-      cables watched
       mod:sae:-1:min1
       points:sae:1
       points:lio:2

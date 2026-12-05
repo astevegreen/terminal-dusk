@@ -10,8 +10,7 @@ describe("playCard with cards played before the card under test", () => {
   });
 
   it("lets the card under test read a lasting tag the earlier card recorded", () => {
-    expect(playCard("e1-neu-001", { before: ["e1-sae-001"] }).slice(0, 3)).toEqual([
-      "the world looks away",
+    expect(playCard("e1-neu-001", { before: ["e1-sae-001"] }).slice(0, 2)).toEqual([
       "mod:lio:-2:min1",
       "mod:sae:-1:min1",
     ]);
@@ -21,7 +20,7 @@ describe("playCard with cards played before the card under test", () => {
     const story = playCard("e1-neu-001", {
       before: [{ card: "e1-lio-002", yes: { sae: false } }, "e1-sae-001"],
     });
-    expect(story.slice(0, 3)).toEqual(["the world looks away", "mod:lio:-2:min1", "mod:sae:-1:min1"]);
+    expect(story.slice(0, 2)).toEqual(["mod:lio:-2:min1", "mod:sae:-1:min1"]);
     expect(story).not.toContain("lasting:hollow assurance");
   });
 
@@ -30,6 +29,6 @@ describe("playCard with cards played before the card under test", () => {
   });
 
   it("without earlier cards, a card that reads a tag plays as if the tag was never recorded", () => {
-    expect(playCard("e1-neu-001").slice(0, 2)).toEqual(["the world looks away", "mod:both:-1:min1"]);
+    expect(playCard("e1-neu-001").slice(0, 1)).toEqual(["mod:both:-1:min1"]);
   });
 });

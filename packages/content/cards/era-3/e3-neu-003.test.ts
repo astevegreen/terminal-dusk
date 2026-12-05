@@ -6,7 +6,6 @@ describeCard("e3-neu-003", "Paris Agreement", [
     it: "when LIO says no",
     yes: { lio: false },
     story: `
-      pledges
       points:sae:1
       points:sae:2
       points:lio:2
@@ -17,7 +16,6 @@ describeCard("e3-neu-003", "Paris Agreement", [
     it: "when LIO says yes",
     yes: { lio: true },
     story: `
-      pledges
       points:lio:1
       mod:lio:-1:min1
       points:sae:2

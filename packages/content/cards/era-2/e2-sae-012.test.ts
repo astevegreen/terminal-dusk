@@ -6,7 +6,6 @@ describeCard("e2-sae-012", "Abu Ghraib", [
     it: "plays out as its text says",
     story: `
       points:lio:2
-      credibility hit
       points:sae:1
       mod:lio:-1:min1
       points:lio:1
@@ -18,7 +17,6 @@ describeCard("e2-sae-012", "Abu Ghraib", [
     before: ["e2-sae-001"],
     story: `
       points:lio:2
-      credibility hit
       points:sae:2
       mod:lio:-1:min1
       points:lio:1

@@ -7,7 +7,6 @@ describeCard("e1-sae-010", "Hainan Island Incident", [
     yes: { lio: true },
     story: `
       points:lio:2
-      collision
       points:sae:1
       points:lio:1
       points:lio:2
@@ -19,7 +18,6 @@ describeCard("e1-sae-010", "Hainan Island Incident", [
     yes: { lio: false },
     story: `
       points:lio:2
-      collision
       points:sae:1
       mod:lio:+1
       points:sae:1

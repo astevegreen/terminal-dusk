@@ -5,7 +5,6 @@ describeCard("e2-lio-002", "Article 5 Invoked", [
   {
     it: "plays out as its text says",
     story: `
-      allies rally
       points:lio:1
       mod:lio:+1
       points:sae:2

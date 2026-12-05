@@ -5,10 +5,6 @@
   "affiliation": "neutral",
   "effect": [
     {
-      "op": "marker",
-      "label": "contagion"
-    },
-    {
       "op": "choose",
       "who": "both",
       "decision": {
@@ -130,7 +126,7 @@
   ],
   "text": {
     "name": "Asian Financial Crisis",
-    "rules": "Record \"contagion\". Each side chooses: Bail out your partners? Then draw from the Contingency deck of the side that played this card. If LIO says yes, LIO spends 2 points on one action, then for the rest of this turn, each spend by LIO is worth 1 less (never below 1); otherwise, if the result is 3 or more, at the end of this turn, SAE spends 1 point placing influence. If SAE says yes, SAE spends 2 points on one action, then for the rest of this turn, each spend by SAE is worth 1 less (never below 1); otherwise, if the result is 3 or more, at the end of this turn, LIO spends 1 point placing influence.",
+    "rules": "Each side chooses: Bail out your partners? Then draw from the Contingency deck of the side that played this card. If LIO says yes, LIO spends 2 points on one action, then for the rest of this turn, each spend by LIO is worth 1 less (never below 1); otherwise, if the result is 3 or more, at the end of this turn, SAE spends 1 point placing influence. If SAE says yes, SAE spends 2 points on one action, then for the rest of this turn, each spend by SAE is worth 1 less (never below 1); otherwise, if the result is 3 or more, at the end of this turn, LIO spends 1 point placing influence.",
     "answers": {
       "yes": "{side} spends 2 points on one action, then each of its spends is worth 1 less for the rest of the turn (never below 1).",
       "no": "On a Contingency draw of 3 or more, {rival} spends 1 point placing influence at the end of the turn."

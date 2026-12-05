@@ -9,7 +9,6 @@ describeCard("e3-neu-008", "Tariff Shock", [
     yes: { sae: false },
     draw: 3,
     story: `
-      tariff wall
       draw:lio:3
       mod:lio:-1:min1
       triggerSet:turnEnd
@@ -25,7 +24,6 @@ describeCard("e3-neu-008", "Tariff Shock", [
     yes: { sae: true },
     draw: 3,
     story: `
-      tariff wall
       draw:lio:3
       mod:lio:-1:min1
       points:sae:1
@@ -40,7 +38,6 @@ describeCard("e3-neu-008", "Tariff Shock", [
     yes: { sae: false },
     draw: 2,
     story: `
-      tariff wall
       draw:lio:2
       triggerSet:turnEnd
       points:sae:2
@@ -55,7 +52,6 @@ describeCard("e3-neu-008", "Tariff Shock", [
     yes: { sae: true },
     draw: 2,
     story: `
-      tariff wall
       draw:lio:2
       points:sae:1
       mod:sae:-1:min1
@@ -71,7 +67,6 @@ describeCard("e3-neu-008", "Tariff Shock", [
     draw: 6,
     story: `
       points:lio:2
-      tariff wall
       draw:sae:6
       mod:lio:-1:min1
       points:sae:1

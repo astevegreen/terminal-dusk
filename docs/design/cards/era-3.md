@@ -9,8 +9,8 @@ end. Era string in JSON: `"era-3"` (future cards: `"future"`). Events from 2025 
 ### e3-lio-001 · Stuxnet · LIO · Ops 2 · Gamble
 
 - **Event:** A worm wrecks Iranian centrifuges; nobody admits writing it.
-- **Design:** The sabotage works (LIO 2) or the weapon escapes and everyone learns from it (SAE 1, a "cyberweapon loose" tag W3). Reads the "programme revealed" tag (Natanz Revealed, W3): if it is recorded, the sabotage works on 2 or more instead of 3 or more, as the target is known (owner, 21 Oct).
-- **Playable:** `draw lio -> d; if has "programme revealed" { if d >= 2 { marker "centrifuges spin apart"; spend lio 2 } else { marker "cyberweapon loose"; spend sae 1 } } else { if d >= 3 { marker "centrifuges spin apart"; spend lio 2 } else { marker "cyberweapon loose"; spend sae 1 } }`
+- **Design:** The sabotage works (LIO 2) or the weapon escapes and everyone learns from it (SAE 1). Reads the "programme revealed" tag (Natanz Revealed, W3): if it is recorded, the sabotage works on 2 or more instead of 3 or more, as the target is known (owner, 21 Oct).
+- **Playable:** `draw lio -> d; if has "programme revealed" { if d >= 2 { spend lio 2 } else { spend sae 1 } } else { if d >= 3 { spend lio 2 } else { spend sae 1 } }`
 - **History:** The Stuxnet worm, discovered in June 2010, damaged uranium-enrichment centrifuges at Iran's Natanz plant; no government has officially acknowledged creating it.
 - **Theme:** cyber · **Notion:** update `3fceb012942f8102880ce90256a71ff3`
 
@@ -18,7 +18,7 @@ end. Era string in JSON: `"era-3"` (future cards: `"future"`). Events from 2025 
 
 - **Event:** Helicopters cross into Pakistan at night on a 50-50 call.
 - **Design:** A real gamble: the raid succeeds (LIO 2) or fails in public (SAE 1).
-- **Playable:** `draw lio -> d; if d >= 2 { marker "raid succeeds"; spend lio 2 } else { marker "raid fails"; spend sae 1 }`
+- **Playable:** `draw lio -> d; if d >= 2 { spend lio 2 } else { spend sae 1 }`
 - **History:** On 2 May 2011 US special forces raided a compound in Abbottabad, Pakistan and killed Osama bin Laden, the leader of al-Qaeda.
 - **Theme:** proxy wars, intelligence · **Notion:** update `3fceb012942f81cda0dcd8e4014b8076`
 
@@ -26,7 +26,7 @@ end. Era string in JSON: `"era-3"` (future cards: `"future"`). Events from 2025 
 
 - **Event:** Ten Russian sleeper agents are arrested in American suburbs.
 - **Design:** LIO 2; LIO may trade them for its own people on a Vienna runway (LIO sees SAE's hand, and each side 1 at turn end) or jail them (SAE discards 1 card at random).
-- **Playable:** `marker "sleepers exposed"; spend lio 2; ask lio "Trade them?" -> v; if yes v { show sae; on turnEnd { spend lio 1; spend sae 1 } } else { marker "no exchange"; discard sae 1 }`
+- **Playable:** `spend lio 2; ask lio "Trade them?" -> v; if yes v { show sae; on turnEnd { spend lio 1; spend sae 1 } } else { discard sae 1 }`
 - **History:** On 27 June 2010 the FBI arrested ten Russian agents who had lived under false identities in the United States; on 9 July 2010 they were exchanged in Vienna for four people held in Russia.
 - **Theme:** gray-zone, intelligence · **Notion:** update `3fceb012942f81a58fe9f2ed14425fa7`
 
@@ -34,7 +34,7 @@ end. Era string in JSON: `"era-3"` (future cards: `"future"`). Events from 2025 
 
 - **Event:** Export rules cut China off from the most advanced chips and the machines that make them.
 - **Design:** LIO may bring the allies in: a gamble between a sealed chokepoint (LIO 3) and leaky controls (LIO 1); or go alone for a sure 2.
-- **Playable:** `ask lio "Bring the allies in?" -> v; if yes v { draw lio -> d; if d >= 3 { marker "chokepoint sealed"; spend lio 3 } else { marker "controls leak"; spend lio 1 } } else { spend lio 2 }`
+- **Playable:** `ask lio "Bring the allies in?" -> v; if yes v { draw lio -> d; if d >= 3 { spend lio 3 } else { spend lio 1 } } else { spend lio 2 }`
 - **History:** The United States added Huawei to its export-control Entity List on 16 May 2019 and on 7 October 2022 imposed sweeping controls on advanced chips and chip-making tools bound for China, tightened again in October 2023.
 - **Theme:** AI and technology, supply chains · **Notion:** update `3fceb012942f8124ba44eea677565da7` (5G/Huawei row folded in)
 
@@ -42,7 +42,7 @@ end. Era string in JSON: `"era-3"` (future cards: `"future"`). Events from 2025 
 
 - **Event:** Finland and Sweden end two centuries of non-alignment.
 - **Design:** LIO 2; an "enlargement" tag extended (W1).
-- **Playable:** `marker "Baltic lake"; spend lio 2`
+- **Playable:** `spend lio 2`
 - **History:** Finland and Sweden applied to join NATO in May 2022; Finland joined on 4 April 2023 and Sweden on 7 March 2024.
 - **Theme:** alliances · **Notion:** update `3fceb012942f819d8ccbf17370554616`
 
@@ -50,7 +50,7 @@ end. Era string in JSON: `"era-3"` (future cards: `"future"`). Events from 2025 
 
 - **Event:** Australia, the UK and the US agree on nuclear submarines that arrive decades later.
 - **Design:** LIO 1 now and 1 at turn end: a pact that pays slowly (W1).
-- **Playable:** `marker "pact"; spend lio 1; on turnEnd { spend lio 1 }`
+- **Playable:** `spend lio 1; on turnEnd { spend lio 1 }`
 - **History:** Australia, the United Kingdom and the United States announced the AUKUS security partnership on 15 September 2021, including a plan for Australian nuclear-powered submarines; Australia cancelled a French submarine contract the same day.
 - **Theme:** alliances · **Notion:** update `3fceb012942f81939790c9643c53ad35`
 
@@ -58,7 +58,7 @@ end. Era string in JSON: `"era-3"` (future cards: `"future"`). Events from 2025 
 
 - **Event:** A private company's satellites keep a country online in wartime.
 - **Design:** LIO 1 now and 1 at turn end; a "private space" tag (W3). The dependence on one company is the design-layer sting (owner question on company names).
-- **Playable:** `marker "constellation"; spend lio 1; on turnEnd { spend lio 1 }`
+- **Playable:** `spend lio 1; on turnEnd { spend lio 1 }`
 - **History:** SpaceX launched the first 60 Starlink satellites on 23 May 2019; within days of Russia's February 2022 invasion the service was activated in Ukraine and became an important part of its communications.
 - **Theme:** space, technology · **Notion:** update `3fceb012942f8141aae4f4a79d9efbf8`
 
@@ -66,7 +66,7 @@ end. Era string in JSON: `"era-3"` (future cards: `"future"`). Events from 2025 
 
 - **Event:** Damascus falls in eleven days and Russia's Mediterranean bases hang by a thread.
 - **Design:** LIO 2 and SAE -1 Ops this turn: a client lost. Reads the "proxy war" tag (Syrian Intervention, W3): if it is recorded, LIO 3 instead of 2, as SAE had a client to lose. The card only reads the tag; it does not remove it (owner, 21 Oct).
-- **Playable:** `marker "foothold lost"; if has "proxy war" { spend lio 3 } else { spend lio 2 }; mod sae -1 min 1 (turn)`
+- **Playable:** `if has "proxy war" { spend lio 3 } else { spend lio 2 }; mod sae -1 min 1 (turn)`
 - **History:** Syrian rebel forces took Damascus on 8 December 2024 and President Bashar al-Assad fled to Russia, ending more than fifty years of his family's rule; the future of Russia's air and naval bases in Syria became uncertain.
 - **Theme:** proxy wars · **Notion:** update `3fceb012942f81af9c28e803d68d0ffa`
 
@@ -74,7 +74,7 @@ end. Era string in JSON: `"era-3"` (future cards: `"future"`). Events from 2025 
 
 - **Event:** The armoured columns stall outside the capital, and the invaders pull back from the north.
 - **Design:** LIO 2 now and 1 at turn end, and SAE -1 Ops this turn: the quick war fails. Hot: an SAE holder wants the 4 Ops but hands LIO the event. If SAE plays it: no SAE -1 Ops (LIO 2 and 1 at turn end). The mirror of Full-Scale Invasion (SAE 3, LIO -1 Ops, LIO 1 at turn end). Added by the owner as Era 3's LIO Ops 4 card (Owner questions 51 and 52; drafted in [new-lio-cards.md](../../proposals/new-lio-cards.md)).
-- **Playable:** `marker "the capital holds"; spend lio 2; if played lio { mod sae -1 min 1 (turn) }; on turnEnd { spend lio 1 }; once-only`
+- **Playable:** `spend lio 2; if played lio { mod sae -1 min 1 (turn) }; on turnEnd { spend lio 1 }; once-only`
 - **History:** Russian forces advancing from the north in the first days of the invasion of 24 February 2022 were stopped short of Kyiv, where a military convoy about 60 kilometres long stalled; by early April 2022 Russia had withdrawn from the whole Kyiv region.
 - **Theme:** proxy wars, alliances · **Notion:** create
 
@@ -82,7 +82,7 @@ end. Era string in JSON: `"era-3"` (future cards: `"future"`). Events from 2025 
 
 - **Event:** Months of protest on Kyiv's Maidan end with the president fleeing to Russia.
 - **Design:** LIO 2: Ukraine turns west. SAE may stir unrest in the east, a gamble on SAE's own deck: on 4 or more, SAE 1 as the east breaks away; otherwise LIO 1 as the country unites against it. Annexation of Crimea (e3-sae-003) is SAE's answer and stays unchanged. Added by the owner (Owner question 52; drafted in [new-lio-cards.md](../../proposals/new-lio-cards.md)).
-- **Playable:** `marker "turned west"; spend lio 2; ask sae "Stir unrest in the east?" -> v; if yes v { draw sae -> d; if d >= 4 { spend sae 1 } else { spend lio 1 } }`
+- **Playable:** `spend lio 2; ask sae "Stir unrest in the east?" -> v; if yes v { draw sae -> d; if d >= 4 { spend sae 1 } else { spend lio 1 } }`
 - **History:** Protests began on Kyiv's Maidan square on 21 November 2013, after Ukraine's government dropped plans to sign an association agreement with the European Union. After more than 100 people were killed in February 2014, the president fled to Russia and parliament removed him on 22 February; Ukraine signed the agreement that year.
 - **Theme:** populism, alliances · **Notion:** create
 
@@ -90,7 +90,7 @@ end. Era string in JSON: `"era-3"` (future cards: `"future"`). Events from 2025 
 
 - **Event:** The last village of the self-declared caliphate falls, nearly five years after it took Mosul.
 - **Design:** LIO 2. Both sides fought the caliphate, so the card reads the lasting "proxy war" tag (Syrian Intervention, W3): if it is recorded, SAE 1 as Moscow claims a share of the victory. Added by the owner (Owner question 52; drafted in [new-lio-cards.md](../../proposals/new-lio-cards.md)).
-- **Playable:** `marker "caliphate falls"; spend lio 2; if has "proxy war" { spend sae 1 }`
+- **Playable:** `spend lio 2; if has "proxy war" { spend sae 1 }`
 - **History:** The Islamic State group took Mosul in June 2014 and declared a caliphate. A US-led coalition formed that September backed the forces that retook Mosul in July 2017 and Raqqa in October 2017; its last territory, Baghuz in Syria, fell on 23 March 2019.
 - **Theme:** proxy wars, alliances · **Notion:** create
 
@@ -100,7 +100,7 @@ end. Era string in JSON: `"era-3"` (future cards: `"future"`). Events from 2025 
 
 - **Event:** Lehman fails and the Western model loses its shine.
 - **Design:** Both sides -1 Ops this turn and SAE 1: the crisis is everyone's, the credibility loss is LIO's. Era 3's natural opening card (see Owner questions).
-- **Playable:** `marker "credit crunch"; mod both -1 min 1 (turn); spend sae 1`
+- **Playable:** `mod both -1 min 1 (turn); spend sae 1`
 - **History:** Lehman Brothers filed for bankruptcy on 15 September 2008, the largest in US history, and the first G20 leaders' summit met in Washington in November 2008 to coordinate the response.
 - **Theme:** finance · **Notion:** update `3fceb012942f81828b7bf865e8620d00`
 
@@ -108,7 +108,7 @@ end. Era string in JSON: `"era-3"` (future cards: `"future"`). Events from 2025 
 
 - **Event:** China lends the world its roads, ports and railways.
 - **Design:** SAE 3; LIO may challenge the loan terms: LIO 1 at turn end, but -1 Ops this turn spent on the campaign. If LIO plays it: SAE 2 instead of 3.
-- **Playable:** `marker "corridors"; if played lio { spend sae 2 } else { spend sae 3 }; ask lio "Challenge the loan terms?" -> v; if yes v { mod lio -1 min 1 (turn); on turnEnd { spend lio 1 } } else { marker "unanswered" }`
+- **Playable:** `if played lio { spend sae 2 } else { spend sae 3 }; ask lio "Challenge the loan terms?" -> v; if yes v { mod lio -1 min 1 (turn); on turnEnd { spend lio 1 } }`
 - **History:** China's leader announced the "Silk Road Economic Belt" in Astana on 7 September 2013 and a maritime counterpart in Jakarta that October; in December 2017 Sri Lanka handed the Chinese-financed port of Hambantota to a Chinese company on a 99-year lease.
 - **Theme:** supply chains, finance · **Notion:** update `3fceb012942f81478758f96150bc0d64` (Sri Lanka/Zambia row folded in)
 
@@ -116,7 +116,7 @@ end. Era string in JSON: `"era-3"` (future cards: `"future"`). Events from 2025 
 
 - **Event:** Unmarked soldiers, a two-week referendum and a redrawn border.
 - **Design:** SAE 3; LIO 1 at turn end as sanctions begin. Reads the "hollow assurance" (Budapest Memorandum) and "precedent set" (Kosovo Declares Independence) tags (W3): if either or both is recorded, SAE 4 instead of 3, once (owner, 21 Oct). If LIO plays it: SAE 1 less in each case (2, or 3 with a tag).
-- **Playable:** `marker "borders redrawn"; if has "hollow assurance" { if played lio { spend sae 3 } else { spend sae 4 } } else { if has "precedent set" { if played lio { spend sae 3 } else { spend sae 4 } } else { if played lio { spend sae 2 } else { spend sae 3 } } }; on turnEnd { spend lio 1 }`
+- **Playable:** `if has "hollow assurance" { if played lio { spend sae 3 } else { spend sae 4 } } else { if has "precedent set" { if played lio { spend sae 3 } else { spend sae 4 } } else { if played lio { spend sae 2 } else { spend sae 3 } } }; on turnEnd { spend lio 1 }`
 - **History:** Russian forces took control of Crimea in late February 2014; after a referendum on 16 March 2014 Russia annexed the peninsula on 18 March, and the UN General Assembly declared the referendum invalid on 27 March 2014.
 - **Theme:** gray-zone, proxy wars · **Notion:** update `3fceb012942f8126818be1c71b7818e1`
 
@@ -124,7 +124,7 @@ end. Era string in JSON: `"era-3"` (future cards: `"future"`). Events from 2025 
 
 - **Event:** The largest war in Europe since 1945 begins.
 - **Design:** SAE 3 and LIO -1 Ops this turn; LIO 1 at turn end as the West rallies. Hot: 4 Ops for LIO holders who can stomach the event. If LIO plays it: SAE 3 and LIO 1 at turn end, no LIO -1 Ops.
-- **Playable:** `marker "full-scale war"; spend sae 3; if played sae { mod lio -1 min 1 (turn) }; on turnEnd { spend lio 1 }; once-only`
+- **Playable:** `spend sae 3; if played sae { mod lio -1 min 1 (turn) }; on turnEnd { spend lio 1 }; once-only`
 - **History:** Russia launched a full-scale invasion of Ukraine on 24 February 2022, twenty days after Russia and China declared a partnership with "no limits" in Beijing on 4 February 2022.
 - **Theme:** proxy wars, alliances · **Notion:** update `3fceb012942f8135ba48ebf191eafbef`
 
@@ -132,7 +132,7 @@ end. Era string in JSON: `"era-3"` (future cards: `"future"`). Events from 2025 
 
 - **Event:** Diplomatic cables, then surveillance programmes, spill onto the internet.
 - **Design:** SAE sees LIO's hand, then SAE 1 after every later card LIO plays this turn (W2): each new story lands on the last.
-- **Playable:** `marker "surveillance exposed"; show lio; on cardPlayed by lio (turn) { spend sae 1 }`
+- **Playable:** `show lio; on cardPlayed by lio (turn) { spend sae 1 }`
 - **History:** WikiLeaks began publishing some 250,000 US diplomatic cables on 28 November 2010; in June 2013 documents leaked by Edward Snowden revealed large-scale US surveillance programmes.
 - **Theme:** information warfare · **Notion:** update `3fceb012942f81ad9174c281c38c34e4` (WikiLeaks row folded in)
 
@@ -140,7 +140,7 @@ end. Era string in JSON: `"era-3"` (future cards: `"future"`). Events from 2025 
 
 - **Event:** A fishing-boat collision and the magnets stop shipping.
 - **Design:** LIO gives way (SAE 2) or holds firm and goes short (LIO -1 Ops this turn, but SAE only 1).
-- **Playable:** `marker "supply squeezed"; ask lio "Give way?" -> v; if yes v { spend sae 2 } else { mod lio -1 min 1 (turn); spend sae 1 }`
+- **Playable:** `ask lio "Give way?" -> v; if yes v { spend sae 2 } else { mod lio -1 min 1 (turn); spend sae 1 }`
 - **History:** After a Chinese trawler collided with Japanese coastguard vessels near disputed islands on 7 September 2010, Japanese importers reported a halt in Chinese rare-earth shipments that lasted into late September; China denied an embargo, and later analysts have disputed how complete the halt was.
 - **Theme:** supply chains · **Notion:** update `3fceb012942f81f8ad01f236094047b5`
 
@@ -156,7 +156,7 @@ end. Era string in JSON: `"era-3"` (future cards: `"future"`). Events from 2025 
 
 - **Event:** The BRICS build their own bank and payment rails.
 - **Design:** SAE 2; LIO may join the bank (LIO 1 and SAE 1 more: legitimacy for both) or stay out.
-- **Playable:** `marker "parallel plumbing"; spend sae 2; ask lio "Join the bank?" -> v; if yes v { spend lio 1; spend sae 1 } else { marker "stayed out" }`
+- **Playable:** `spend sae 2; ask lio "Join the bank?" -> v; if yes v { spend lio 1; spend sae 1 }`
 - **History:** Brazil, Russia, India and China held their first BRIC summit in Yekaterinburg on 16 June 2009; the China-led Asian Infrastructure Investment Bank opened on 16 January 2016 with 57 founding members, and China has built its own cross-border payment system.
 - **Theme:** finance · **Notion:** update `3fceb012942f817ca834c5f2284e39bb` (First BRIC Summit row folded in)
 
@@ -164,7 +164,7 @@ end. Era string in JSON: `"era-3"` (future cards: `"future"`). Events from 2025 
 
 - **Event:** The Taliban retake the capital before the last Western plane leaves.
 - **Design:** SAE 1 and LIO -1 Ops this turn: resolve questioned.
-- **Playable:** `marker "resolve questioned"; spend sae 1; mod lio -1 min 1 (turn)`
+- **Playable:** `spend sae 1; mod lio -1 min 1 (turn)`
 - **History:** Taliban forces entered Kabul on 15 August 2021 as the Afghan government collapsed during the withdrawal of US and allied forces.
 - **Theme:** proxy wars, alliances · **Notion:** update `3fceb012942f81c9981bdfaca18f95dd`
 
@@ -172,7 +172,7 @@ end. Era string in JSON: `"era-3"` (future cards: `"future"`). Events from 2025 
 
 - **Event:** The 50-year promise ends after 23.
 - **Design:** SAE 2; LIO may sanction (LIO 1 now, SAE 1 at turn end as it shrugs them off) or not. Reads the "one country, two systems" tag (Handover of Hong Kong, W3): if it is recorded, SAE 3 instead of 2. The card only reads the tag; it does not close it (owner, 21 Oct).
-- **Playable:** `marker "promise ended"; if has "one country, two systems" { spend sae 3 } else { spend sae 2 }; ask lio "Impose sanctions?" -> v; if yes v { spend lio 1; on turnEnd { spend sae 1 } } else { marker "no sanctions" }`
+- **Playable:** `if has "one country, two systems" { spend sae 3 } else { spend sae 2 }; ask lio "Impose sanctions?" -> v; if yes v { spend lio 1; on turnEnd { spend sae 1 } }`
 - **History:** China's national security law for Hong Kong was passed and took effect on 30 June 2020, criminalising secession, subversion, terrorism and collusion with foreign forces.
 - **Theme:** gray-zone · **Notion:** create
 
@@ -180,7 +180,7 @@ end. Era string in JSON: `"era-3"` (future cards: `"future"`). Events from 2025 
 
 - **Event:** New missiles roll through Tiananmen Square.
 - **Design:** A three-way draw: the display awes (SAE 2), it is ordinary (SAE 1) or it spurs an answering build-up (LIO 1).
-- **Playable:** `marker "new missiles"; draw sae -> d; if d >= 4 { spend sae 2 } else { if d <= 2 { spend lio 1 } else { spend sae 1 } }`
+- **Playable:** `draw sae -> d; if d >= 4 { spend sae 2 } else { if d <= 2 { spend lio 1 } else { spend sae 1 } }`
 - **History:** China displayed the DF-17 hypersonic glide-vehicle missile for the first time at its 1 October 2019 National Day parade in Beijing.
 - **Theme:** arms, technology · **Notion:** update `3fceb012942f81ce8319e9ae416bb1e0`
 
@@ -188,7 +188,7 @@ end. Era string in JSON: `"era-3"` (future cards: `"future"`). Events from 2025 
 
 - **Event:** Greece needs €110 billion and sells its biggest port to China.
 - **Design:** LIO bails out (LIO 1 but -1 Ops this turn) or lets the strategic assets go (SAE 2).
-- **Playable:** `marker "troika"; ask lio "Bail out Greece?" -> v; if yes v { spend lio 1; mod lio -1 min 1 (turn) } else { marker "port sold"; spend sae 2 }`
+- **Playable:** `ask lio "Bail out Greece?" -> v; if yes v { spend lio 1; mod lio -1 min 1 (turn) } else { spend sae 2 }`
 - **History:** Greece agreed its first €110 billion bailout from eurozone countries and the IMF on 3 May 2010; in 2016 China's COSCO bought a 67 per cent stake in the Piraeus Port Authority.
 - **Theme:** finance, supply chains · **Notion:** update `3fceb012942f8127a8c5c220856f4724`
 
@@ -202,7 +202,7 @@ AI Compute Race and Tariff Shock. The other three do not draw.
 
 - **Event:** A protest in a Tunisian town topples four governments.
 - **Design:** Each side chooses whether to back the protesters; standing by scores nothing. Then one draw for each side that backs them, LIO's first, each from the deck of the side that played the card (owner, 21 Oct, R9 option B): on 3 or more, that side scores 1 but -1 Ops this turn; otherwise the uprising stalls: that side -1 Ops this turn only. If exactly one side backs them, the other scores 1 at turn end as the old order regroups, whatever the draws give (nested ifs).
-- **Playable:** `marker "the square"; ask both "Back the protesters?" -> v; if yes v[lio] { draw player -> dLio; if dLio >= 3 { spend lio 1; mod lio -1 min 1 (turn) } else { mod lio -1 min 1 (turn) }; if yes v[sae] { draw player -> dSae; if dSae >= 3 { spend sae 1; mod sae -1 min 1 (turn) } else { mod sae -1 min 1 (turn) } } else { on turnEnd { spend sae 1 } } } else { if yes v[sae] { draw player -> dSae; if dSae >= 3 { spend sae 1; mod sae -1 min 1 (turn) } else { mod sae -1 min 1 (turn) }; on turnEnd { spend lio 1 } } }`
+- **Playable:** `ask both "Back the protesters?" -> v; if yes v[lio] { draw player -> dLio; if dLio >= 3 { spend lio 1; mod lio -1 min 1 (turn) } else { mod lio -1 min 1 (turn) }; if yes v[sae] { draw player -> dSae; if dSae >= 3 { spend sae 1; mod sae -1 min 1 (turn) } else { mod sae -1 min 1 (turn) } } else { on turnEnd { spend sae 1 } } } else { if yes v[sae] { draw player -> dSae; if dSae >= 3 { spend sae 1; mod sae -1 min 1 (turn) } else { mod sae -1 min 1 (turn) }; on turnEnd { spend lio 1 } } }`
 - **History:** Protests that began in Sidi Bouzid, Tunisia in December 2010 spread across the Arab world; Tunisia's president fled on 14 January 2011, Egypt's resigned on 11 February 2011, and Libya's was killed in October 2011.
 - **Theme:** populism, information · **Notion:** update `3fceb012942f816ca3d2cbd72a486695`
 
@@ -210,7 +210,7 @@ AI Compute Race and Tariff Shock. The other three do not draw.
 
 - **Event:** A virus closes the world.
 - **Design:** Each side chooses: close the borders (that side 1 and -1 Ops this turn) or keep them open. Keeping them open makes a draw for that side, LIO's first, each from the deck of the side that played the card (owner, 21 Oct, R9 option B): on 3 or more, that side 2 but the rival 1 as the outbreak spreads; otherwise the outbreak hits home: the rival 1 only. Big Ops because the whole world stopped.
-- **Playable:** `marker "pandemic"; ask both "Close the borders?" -> v; if yes v[lio] { spend lio 1; mod lio -1 min 1 (turn) } else { draw player -> dLio; if dLio >= 3 { spend lio 2; spend sae 1 } else { spend sae 1 } }; if yes v[sae] { spend sae 1; mod sae -1 min 1 (turn) } else { draw player -> dSae; if dSae >= 3 { spend sae 2; spend lio 1 } else { spend lio 1 } }`
+- **Playable:** `ask both "Close the borders?" -> v; if yes v[lio] { spend lio 1; mod lio -1 min 1 (turn) } else { draw player -> dLio; if dLio >= 3 { spend lio 2; spend sae 1 } else { spend sae 1 } }; if yes v[sae] { spend sae 1; mod sae -1 min 1 (turn) } else { draw player -> dSae; if dSae >= 3 { spend sae 2; spend lio 1 } else { spend lio 1 } }`
 - **History:** The World Health Organization declared COVID-19 a pandemic on 11 March 2020, when about 118,000 cases had been reported in 114 countries; millions of deaths followed worldwide.
 - **Theme:** pandemics · **Notion:** update `3fceb012942f8110aa71d0baf95b9275`
 
@@ -218,7 +218,7 @@ AI Compute Race and Tariff Shock. The other three do not draw.
 
 - **Event:** Every country pledges to limit warming; the biggest economy leaves, returns and leaves again.
 - **Design:** LIO decides: stay in (LIO 1 but -1 Ops this turn) or walk out (SAE 1 as the leadership passes).
-- **Playable:** `marker "pledges"; ask lio "Stay in the agreement?" -> v; if yes v { spend lio 1; mod lio -1 min 1 (turn) } else { spend sae 1 }`
+- **Playable:** `ask lio "Stay in the agreement?" -> v; if yes v { spend lio 1; mod lio -1 min 1 (turn) } else { spend sae 1 }`
 - **History:** The Paris Agreement on climate change was adopted on 12 December 2015 and entered into force in November 2016; the United States announced its withdrawal in June 2017, rejoined in February 2021 and announced a second withdrawal in 2025.
 - **Theme:** climate · **Notion:** create
 
@@ -226,7 +226,7 @@ AI Compute Race and Tariff Shock. The other three do not draw.
 
 - **Event:** A million people cross the Mediterranean in one year, and millions more leave Venezuela.
 - **Design:** LIO -1 Ops this turn under the strain; LIO 1 at turn end as the arrivals are absorbed. Reads the "proxy war" tag (Syrian Intervention, W3): if it is recorded, no LIO 1 at turn end, as the arrivals are not absorbed in time (owner, 21 Oct).
-- **Playable:** `marker "a million arrivals"; mod lio -1 min 1 (turn); if has "proxy war" { } else { on turnEnd { spend lio 1 } }`
+- **Playable:** `mod lio -1 min 1 (turn); if has "proxy war" { } else { on turnEnd { spend lio 1 } }`
 - **History:** In 2015 just over one million refugees and migrants reached Europe by sea, more than 800,000 of them via Greece, and about half of them from Syria; at least 3,700 died or went missing at sea. By 2024 more than 7 million people had left Venezuela since its economic collapse began in 2014, most of them for other Latin American countries.
 - **Theme:** migration · **Notion:** update `3fceb012942f815a99d4d82893c377f3` (side changed from SAE to neutral; renamed from "Migration Crisis 2015" and Venezuela added by the owner, Owner question 21)
 
@@ -234,7 +234,7 @@ AI Compute Race and Tariff Shock. The other three do not draw.
 
 - **Event:** From the Brexit vote and Italy's populist coalition to the storming of the Capitol and of Brasília's seat of power, voters upend the establishment.
 - **Design:** SAE may amplify the turmoil online or stand back (LIO 1 as institutions hold). Amplifying draws from the deck of the side that played the card (owner, 21 Oct, R9 option B): on 3 or more, SAE 1 and LIO -1 Ops this turn; otherwise the campaign is exposed: LIO 1. The card judges no voter; see Owner questions.
-- **Playable:** `marker "ballot shock"; ask sae "Amplify it online?" -> v; if yes v { draw player -> d; if d >= 3 { spend sae 1; mod lio -1 min 1 (turn) } else { spend lio 1 } } else { spend lio 1 }`
+- **Playable:** `ask sae "Amplify it online?" -> v; if yes v { draw player -> d; if d >= 3 { spend sae 1; mod lio -1 min 1 (turn) } else { spend lio 1 } } else { spend lio 1 }`
 - **History:** The United Kingdom voted to leave the European Union on 23 June 2016 by 51.9 per cent to 48.1, and on 1 June 2018 a coalition of the Five Star Movement and the League took office in Italy. On 6 January 2021 a crowd stormed the US Capitol during the certification of the presidential election; on 8 January 2023 supporters of Brazil's defeated former president stormed the country's Congress, Supreme Court and presidential palace.
 - **Theme:** populism and elections · **Notion:** update `3fceb012942f81b79b47c9c908c0c373` (was "Brexit", SAE; Jan 6 and 2000 election rows folded in; Italy 2018 and Brasília 2023 added by the owner, Owner question 15)
 
@@ -242,7 +242,7 @@ AI Compute Race and Tariff Shock. The other three do not draw.
 
 - **Event:** A chatbot reaches 100 million users; a cheap rival model wipes $600 billion off the leader.
 - **Design:** LIO 1, SAE 1, then a draw from the deck of the side that played the card: on 4 or more, the controls bite: LIO 1 more; otherwise nothing more. The choice was removed (owner, 21 Oct, R9 option B).
-- **Playable:** `marker "compute race"; spend lio 1; spend sae 1; draw player -> d; if d >= 4 { spend lio 1 }`
+- **Playable:** `spend lio 1; spend sae 1; draw player -> d; if d >= 4 { spend lio 1 }`
 - **History:** ChatGPT launched on 30 November 2022 and was estimated to have reached 100 million monthly users by January 2023; on 27 January 2025, after the Chinese company DeepSeek released a low-cost model, Nvidia's shares fell about 17 per cent, losing nearly $600 billion in value.
 - **Theme:** AI and technology · **Notion:** update `3fceb012942f819ea8cbc7011590fa3d`
 
@@ -250,7 +250,7 @@ AI Compute Race and Tariff Shock. The other three do not draw.
 
 - **Event:** The U.S. President declares "Liberation Day" and taxes imports from everywhere.
 - **Design:** First a draw from the deck of the side that played the card (owner, 21 Oct, R9 option B): on 3 or more, LIO -1 Ops this turn; otherwise the tariffs are paused: no LIO penalty. Then SAE may retaliate (SAE 1 but -1 Ops too) or hold fire and court the rest of the world (SAE 1 at turn end). Roles only: names no person.
-- **Playable:** `marker "tariff wall"; draw player -> d; if d >= 3 { mod lio -1 min 1 (turn) }; ask sae "Retaliate?" -> v; if yes v { spend sae 1; mod sae -1 min 1 (turn) } else { on turnEnd { spend sae 1 } }`
+- **Playable:** `draw player -> d; if d >= 3 { mod lio -1 min 1 (turn) }; ask sae "Retaliate?" -> v; if yes v { spend sae 1; mod sae -1 min 1 (turn) } else { on turnEnd { spend sae 1 } }`
 - **History:** On 2 April 2025 the U.S. President announced a 10 per cent tariff on imports from almost all countries, effective 5 April, with higher rates for many trading partners announced for 9 April; the rates changed repeatedly in the following months.
 - **Theme:** supply chains, finance · **Notion:** update `3fceb012942f816887d1e8e9b0bc1aee` (TPP and "Return of Trump" rows folded in)
 
@@ -258,7 +258,7 @@ AI Compute Race and Tariff Shock. The other three do not draw.
 
 - **Event:** Hamas-led attacks on Israel are followed by a war in Gaza.
 - **Design:** Each side chooses whether to press for a ceasefire: pressing scores 1 but costs 1 Ops this turn; holding back gives the rival 1. Approved by the owner (Owner question 14), who chose this over a version with no choice.
-- **Playable:** `marker "the region on edge"; ask both "Press for a ceasefire?" -> v; if yes v[lio] { spend lio 1; mod lio -1 min 1 (turn) } else { spend sae 1 }; if yes v[sae] { spend sae 1; mod sae -1 min 1 (turn) } else { spend lio 1 }`
+- **Playable:** `ask both "Press for a ceasefire?" -> v; if yes v[lio] { spend lio 1; mod lio -1 min 1 (turn) } else { spend sae 1 }; if yes v[sae] { spend sae 1; mod sae -1 min 1 (turn) } else { spend lio 1 }`
 - **History:** On 7 October 2023 Hamas-led attacks on Israel killed about 1,200 people and took 251 hostages. The war in Gaza that followed killed tens of thousands of people, according to Gaza's health ministry, and displaced most of its 2.1 million people.
 - **Theme:** alliances · **Notion:** `3feeb012942f817ca0a0e37c453e86e2`
 
@@ -269,32 +269,32 @@ describe the trend, not a dated event. Ops: 2, 1 per side; neutral 2, 1.
 
 ### ef-lio-001 · Allied Drone Wall · LIO · Ops 2 · Hold
 
-- **Design/Playable:** `marker "sensors along the frontier"; spend lio 1; on turnEnd { spend lio 1 }`
+- **Design/Playable:** `spend lio 1; on turnEnd { spend lio 1 }`
 - **History:** From 2024 NATO's eastern members announced joint plans for drone and sensor defences along the alliance's eastern frontier.
 
 ### ef-lio-002 · Undersea Cable Patrols · LIO · Ops 1 · Opener
 
-- **Design/Playable:** `marker "cables watched"; mod sae -1 min 1 (turn)`
+- **Design/Playable:** `mod sae -1 min 1 (turn)`
 - **History:** After a series of damaged cables in the Baltic Sea in late 2024, NATO states increased naval patrols of undersea infrastructure.
 
 ### ef-sae-001 · Shadow Fleet · SAE · Ops 2 · Gamble
 
-- **Design/Playable:** `draw sae -> d; if d >= 3 { marker "sanctions evaded"; spend sae 2 } else { marker "tanker seized"; spend lio 1 }`
+- **Design/Playable:** `draw sae -> d; if d >= 3 { spend sae 2 } else { spend lio 1 }`
 - **History:** From 2022 a growing fleet of ageing, obscurely owned tankers carried Russian oil outside Western insurance and price-cap rules.
 
 ### ef-sae-002 · Cable Cut in the Baltic · SAE · Ops 1 · Opener
 
-- **Design/Playable:** `marker "anchor dragged"; mod lio -1 min 1 (turn)`
+- **Design/Playable:** `mod lio -1 min 1 (turn)`
 - **History:** On 25 December 2024 the Estlink 2 power cable and several data cables between Finland and Estonia were damaged; Finland boarded a tanker suspected of dragging its anchor across them.
 
 ### ef-neu-001 · Open-Weight Model Leak · neutral · Ops 2 · Swing (both)
 
-- **Design/Playable:** `marker "weights everywhere"; mod both +1 (turn)`
+- **Design/Playable:** `mod both +1 (turn)`
 - **History:** From 2023 several leading AI developers released model weights openly, and leaked or open models spread capability far beyond their makers.
 
 ### ef-neu-002 · Heat Dome Summer · neutral · Ops 1 · Swing (both)
 
-- **Design/Playable:** `marker "record heat"; mod both -1 min 1 (turn)`
+- **Design/Playable:** `mod both -1 min 1 (turn)`
 - **History:** The years 2023 and 2024 were the warmest in the instrumental record, with prolonged heat waves across several continents.
 
 ## Stage 4 build notes

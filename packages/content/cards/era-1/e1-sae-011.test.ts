@@ -8,7 +8,6 @@ describeCard("e1-sae-011", "Pristina Airport Dash", [
     draw: 3,
     story: `
       points:lio:2
-      airport seized
       points:sae:1
       draw:lio:3
       points:sae:2
@@ -22,7 +21,6 @@ describeCard("e1-sae-011", "Pristina Airport Dash", [
     draw: 4,
     story: `
       points:lio:2
-      airport seized
       points:sae:1
       draw:lio:4
       points:lio:2
@@ -35,9 +33,7 @@ describeCard("e1-sae-011", "Pristina Airport Dash", [
     yes: { lio: false },
     story: `
       points:lio:2
-      airport seized
       points:sae:1
-      stand-off avoided
       points:lio:2
       points:sae:2
     `,

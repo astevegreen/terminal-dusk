@@ -5,10 +5,6 @@
   "affiliation": "sae",
   "effect": [
     {
-      "op": "marker",
-      "label": "designs copied"
-    },
-    {
       "op": "drawContingency",
       "side": "sae",
       "bind": "d"
@@ -29,10 +25,6 @@
       ],
       "else": [
         {
-          "op": "marker",
-          "label": "ring exposed"
-        },
-        {
           "op": "spendPoints",
           "side": "lio",
           "amount": 1
@@ -42,7 +34,7 @@
   ],
   "text": {
     "name": "Cox Report",
-    "rules": "Record \"designs copied\". Draw from SAE's Contingency deck. If the result is 3 or more, SAE spends 2 points on one action; otherwise, record \"ring exposed\", then LIO spends 1 point on actions.",
+    "rules": "Draw from SAE's Contingency deck. If the result is 3 or more, SAE spends 2 points on one action; otherwise, LIO spends 1 point on actions.",
     "history": "The US congressional Cox Report, released on 25 May 1999, alleged that China had obtained design information on US nuclear warheads through espionage over two decades.",
     "art": "art/e1-sae-013"
   }

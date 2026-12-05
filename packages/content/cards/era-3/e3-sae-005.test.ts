@@ -8,7 +8,6 @@ describeCard("e3-sae-005", "The Leaks", [
     it: "plays out as its text says: LIO's hand is shown, a later LIO play scores and a later SAE play does not",
     story: `
       points:lio:2
-      surveillance exposed
       reveal:lio
       triggerSet:cardPlayed
       points:lio:2

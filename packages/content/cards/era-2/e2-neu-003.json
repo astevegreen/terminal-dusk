@@ -5,10 +5,6 @@
   "affiliation": "neutral",
   "effect": [
     {
-      "op": "marker",
-      "label": "outbreak"
-    },
-    {
       "op": "choose",
       "who": "both",
       "decision": {
@@ -135,7 +131,7 @@
   ],
   "text": {
     "name": "SARS",
-    "rules": "Record \"outbreak\". Each side chooses: Report cases openly? If LIO says yes, LIO spends 1 point on actions; otherwise, for the rest of this turn, each spend by LIO is worth 1 more, then draw from the Contingency deck of the side that played this card, then if the result is 3 or more, at the end of this turn, SAE spends 1 point placing influence. If SAE says yes, SAE spends 1 point on actions; otherwise, for the rest of this turn, each spend by SAE is worth 1 more, then draw from the Contingency deck of the side that played this card, then if the result is 3 or more, at the end of this turn, LIO spends 1 point placing influence. If both say no, each of these end-of-turn spends that happens is for 2 points, because the spender's own \"worth 1 more\" is still in force.",
+    "rules": "Each side chooses: Report cases openly? If LIO says yes, LIO spends 1 point on actions; otherwise, for the rest of this turn, each spend by LIO is worth 1 more, then draw from the Contingency deck of the side that played this card, then if the result is 3 or more, at the end of this turn, SAE spends 1 point placing influence. If SAE says yes, SAE spends 1 point on actions; otherwise, for the rest of this turn, each spend by SAE is worth 1 more, then draw from the Contingency deck of the side that played this card, then if the result is 3 or more, at the end of this turn, LIO spends 1 point placing influence. If both say no, each of these end-of-turn spends that happens is for 2 points, because the spender's own \"worth 1 more\" is still in force.",
     "answers": {
       "yes": "{side} spends 1 point on actions.",
       "no": "Each of its spends is worth 1 more for the rest of the turn. On a Contingency draw of 3 or more, {rival} spends 1 point placing influence at the end of the turn (2 points if {rival} says no too)."

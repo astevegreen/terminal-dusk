@@ -9,7 +9,6 @@ describeCard("e3-neu-002", "COVID-19", [
     it: "when LIO says yes and SAE says yes, there is no draw",
     yes: { lio: true, sae: true },
     story: `
-      pandemic
       points:lio:1
       mod:lio:-1:min1
       points:sae:1
@@ -24,7 +23,6 @@ describeCard("e3-neu-002", "COVID-19", [
     yes: { lio: true, sae: false },
     draws: [3],
     story: `
-      pandemic
       points:lio:1
       mod:lio:-1:min1
       draw:lio:3
@@ -40,7 +38,6 @@ describeCard("e3-neu-002", "COVID-19", [
     yes: { lio: true, sae: false },
     draws: [2],
     story: `
-      pandemic
       points:lio:1
       mod:lio:-1:min1
       draw:lio:2
@@ -55,7 +52,6 @@ describeCard("e3-neu-002", "COVID-19", [
     yes: { lio: false, sae: true },
     draws: [3],
     story: `
-      pandemic
       draw:lio:3
       points:lio:2
       points:sae:1
@@ -71,7 +67,6 @@ describeCard("e3-neu-002", "COVID-19", [
     yes: { lio: false, sae: true },
     draws: [2],
     story: `
-      pandemic
       draw:lio:2
       points:sae:1
       points:sae:1
@@ -86,7 +81,6 @@ describeCard("e3-neu-002", "COVID-19", [
     yes: { lio: false, sae: false },
     draws: [3, 3],
     story: `
-      pandemic
       draw:lio:3
       points:lio:2
       points:sae:1
@@ -103,7 +97,6 @@ describeCard("e3-neu-002", "COVID-19", [
     yes: { lio: false, sae: false },
     draws: [2, 2],
     story: `
-      pandemic
       draw:lio:2
       points:sae:1
       draw:lio:2
@@ -118,7 +111,6 @@ describeCard("e3-neu-002", "COVID-19", [
     yes: { lio: false, sae: false },
     draws: [5, 2],
     story: `
-      pandemic
       draw:lio:5
       points:lio:2
       points:sae:1
@@ -134,7 +126,6 @@ describeCard("e3-neu-002", "COVID-19", [
     yes: { lio: false, sae: false },
     draws: [1, 4],
     story: `
-      pandemic
       draw:lio:1
       points:sae:1
       draw:lio:4
@@ -152,7 +143,6 @@ describeCard("e3-neu-002", "COVID-19", [
     draws: [4],
     story: `
       points:lio:2
-      pandemic
       draw:sae:4
       points:lio:2
       points:sae:1
@@ -170,7 +160,6 @@ describeCard("e3-neu-002", "COVID-19", [
     yes: { lio: true, sae: false },
     draws: [1, 3],
     story: `
-      pandemic
       points:lio:1
       mod:lio:-1:min1
       draw:lio:1
@@ -190,7 +179,6 @@ describeCard("e3-neu-002", "COVID-19", [
     draws: [1, 3],
     story: `
       points:lio:2
-      pandemic
       draw:sae:1
       points:sae:1
       points:sae:1

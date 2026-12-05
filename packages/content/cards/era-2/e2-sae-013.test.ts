@@ -7,7 +7,6 @@ describeCard("e2-sae-013", "Chinese Anti-Satellite Test", [
     draw: 2,
     story: `
       points:lio:2
-      debris field
       draw:sae:2
       points:sae:1
       points:lio:1
@@ -20,7 +19,6 @@ describeCard("e2-sae-013", "Chinese Anti-Satellite Test", [
     draw: 3,
     story: `
       points:lio:2
-      debris field
       draw:sae:3
       points:sae:2
       points:lio:2
@@ -33,7 +31,6 @@ describeCard("e2-sae-013", "Chinese Anti-Satellite Test", [
     draw: 2,
     story: `
       points:lio:2
-      debris field
       draw:sae:2
       points:sae:1
       points:lio:1
@@ -49,7 +46,6 @@ describeCard("e2-sae-013", "Chinese Anti-Satellite Test", [
     draw: 3,
     story: `
       points:lio:2
-      debris field
       draw:sae:3
       points:sae:2
       escalation:2:3

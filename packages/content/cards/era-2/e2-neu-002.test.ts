@@ -5,7 +5,6 @@ describeCard("e2-neu-002", "September 11", [
   {
     it: "plays out as its text says",
     story: `
-      shock
       points:lio:1
       points:sae:1
       points:sae:2

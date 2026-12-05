@@ -5,7 +5,6 @@ describeCard("ef-lio-001", "Allied Drone Wall", [
   {
     it: "plays out as its text says",
     story: `
-      sensors along the frontier
       points:lio:1
       triggerSet:turnEnd
       points:sae:2

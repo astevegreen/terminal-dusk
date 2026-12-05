@@ -6,7 +6,6 @@ describeCard("e1-lio-006", "Desert Storm Coalition", [
   {
     it: "plays out as its text says",
     story: `
-      coalition victory
       points:lio:3
       mod:sae:-1:min1
       points:sae:1
@@ -18,7 +17,6 @@ describeCard("e1-lio-006", "Desert Storm Coalition", [
     it: "when SAE plays it for points: LIO 3 only, no SAE -1 Ops",
     rival: "points",
     story: `
-      coalition victory
       points:lio:3
       points:sae:4
       points:lio:2
@@ -29,7 +27,6 @@ describeCard("e1-lio-006", "Desert Storm Coalition", [
     it: "when SAE picks it as its opening card: LIO 3 only, no SAE -1 Ops",
     rival: "opening",
     story: `
-      coalition victory
       points:lio:3
       points:lio:2
       points:sae:2
@@ -41,7 +38,6 @@ describeCard("e1-lio-006", "Desert Storm Coalition", [
     it: "on the map: Escalation rises 2 to 3 as the event's last step, then falls to 2 at turn end",
     map: true,
     story: `
-      coalition victory
       points:lio:3
       mod:sae:-1:min1
       escalation:2:3
@@ -56,7 +52,6 @@ describeCard("e1-lio-006", "Desert Storm Coalition", [
     map: true,
     rival: "points",
     story: `
-      coalition victory
       points:lio:3
       escalation:2:3
       points:sae:4

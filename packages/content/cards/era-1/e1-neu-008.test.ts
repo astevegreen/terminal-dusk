@@ -8,7 +8,6 @@ describeCard("e1-neu-008", "Kyoto Protocol", [
   ...bothSidesAsked(
     {
       yesYes: `
-        targets set
         draw:lio:3
         points:lio:1
         mod:lio:-1:min1
@@ -19,7 +18,6 @@ describeCard("e1-neu-008", "Kyoto Protocol", [
         points:sae:1
       `,
       yesNo: `
-        targets set
         draw:lio:3
         points:lio:1
         mod:lio:-1:min1
@@ -28,7 +26,6 @@ describeCard("e1-neu-008", "Kyoto Protocol", [
         points:sae:2
       `,
       noYes: `
-        targets set
         draw:lio:3
         points:sae:1
         mod:sae:-1:min1
@@ -37,7 +34,6 @@ describeCard("e1-neu-008", "Kyoto Protocol", [
         points:sae:1
       `,
       noNo: `
-        targets set
         draw:lio:3
         points:sae:2
         points:lio:2
@@ -50,7 +46,6 @@ describeCard("e1-neu-008", "Kyoto Protocol", [
   ...bothSidesAsked(
     {
       yesYes: `
-        targets set
         draw:lio:2
         mod:lio:-1:min1
         mod:sae:-1:min1
@@ -59,7 +54,6 @@ describeCard("e1-neu-008", "Kyoto Protocol", [
         points:sae:1
       `,
       yesNo: `
-        targets set
         draw:lio:2
         mod:lio:-1:min1
         points:sae:2
@@ -67,7 +61,6 @@ describeCard("e1-neu-008", "Kyoto Protocol", [
         points:sae:2
       `,
       noYes: `
-        targets set
         draw:lio:2
         mod:sae:-1:min1
         points:sae:1
@@ -75,7 +68,6 @@ describeCard("e1-neu-008", "Kyoto Protocol", [
         points:sae:1
       `,
       noNo: `
-        targets set
         draw:lio:2
         points:sae:2
         points:lio:2
@@ -91,7 +83,6 @@ describeCard("e1-neu-008", "Kyoto Protocol", [
     draw: 3,
     story: `
       points:lio:2
-      targets set
       draw:sae:3
       points:lio:1
       mod:lio:-1:min1

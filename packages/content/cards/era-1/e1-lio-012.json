@@ -5,10 +5,6 @@
   "affiliation": "lio",
   "effect": [
     {
-      "op": "marker",
-      "label": "partners, not members"
-    },
-    {
       "op": "spendPoints",
       "side": "lio",
       "amount": 1
@@ -56,7 +52,7 @@
   ],
   "text": {
     "name": "Partnership for Peace",
-    "rules": "Record \"partners, not members\". LIO spends 1 point on actions. SAE chooses: Join the partnership? If yes, SAE spends 1 point on actions; if no, for the rest of this turn, each spend by SAE is worth 1 less (never below 1). Lower Escalation by 1.",
+    "rules": "LIO spends 1 point on actions. SAE chooses: Join the partnership? If yes, SAE spends 1 point on actions; if no, for the rest of this turn, each spend by SAE is worth 1 less (never below 1). Lower Escalation by 1.",
     "history": "NATO launched the Partnership for Peace at its Brussels summit on 10-11 January 1994, open to former Warsaw Pact states and Soviet republics; Russia signed the framework document on 22 June 1994.",
     "art": "art/e1-lio-012"
   }

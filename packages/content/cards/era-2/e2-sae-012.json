@@ -5,10 +5,6 @@
   "affiliation": "sae",
   "effect": [
     {
-      "op": "marker",
-      "label": "credibility hit"
-    },
-    {
       "op": "if",
       "cond": {
         "op": "has",
@@ -44,7 +40,7 @@
   ],
   "text": {
     "name": "Abu Ghraib",
-    "rules": "Record \"credibility hit\". If \"coalition fractures\" has been recorded this game, SAE spends 2 points on one action; otherwise, SAE spends 1 point on actions. For the rest of this turn, each spend by LIO is worth 1 less (never below 1).",
+    "rules": "If Coalition fractures is lasting, SAE spends 2 points on one action; otherwise, SAE spends 1 point on actions. For the rest of this turn, each spend by LIO is worth 1 less (never below 1).",
     "history": "Photographs of US soldiers abusing detainees at Iraq's Abu Ghraib prison were broadcast on 28 April 2004, damaging the standing of the United States.",
     "art": "art/e2-sae-012"
   }

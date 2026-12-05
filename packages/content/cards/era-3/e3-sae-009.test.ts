@@ -7,9 +7,7 @@ describeCard("e3-sae-009", "Parallel Plumbing", [
     yes: { lio: false },
     story: `
       points:lio:2
-      parallel plumbing
       points:sae:2
-      stayed out
       points:lio:2
       points:sae:2
     `,
@@ -19,7 +17,6 @@ describeCard("e3-sae-009", "Parallel Plumbing", [
     yes: { lio: true },
     story: `
       points:lio:2
-      parallel plumbing
       points:sae:2
       points:lio:1
       points:sae:1

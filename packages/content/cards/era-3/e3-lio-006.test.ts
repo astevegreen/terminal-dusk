@@ -18,7 +18,6 @@ describeCard("e3-lio-006", "Chip Chokepoint", [
     draw: 1,
     story: `
       draw:lio:1
-      controls leak
       points:lio:1
       points:sae:2
       points:lio:2
@@ -31,7 +30,6 @@ describeCard("e3-lio-006", "Chip Chokepoint", [
     draw: 3,
     story: `
       draw:lio:3
-      chokepoint sealed
       points:lio:3
       points:sae:2
       points:lio:2

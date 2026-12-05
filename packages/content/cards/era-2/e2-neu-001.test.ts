@@ -8,7 +8,6 @@ describeCard("e2-neu-001", "China Joins the WTO", [
     it: "when LIO says no",
     yes: { lio: false },
     story: `
-      open trade
       points:lio:1
       points:sae:2
       points:sae:2
@@ -21,7 +20,6 @@ describeCard("e2-neu-001", "China Joins the WTO", [
     yes: { lio: true },
     draw: 3,
     story: `
-      open trade
       points:lio:1
       points:sae:2
       draw:lio:3
@@ -37,7 +35,6 @@ describeCard("e2-neu-001", "China Joins the WTO", [
     yes: { lio: true },
     draw: 2,
     story: `
-      open trade
       points:lio:1
       points:sae:2
       draw:lio:2
@@ -54,7 +51,6 @@ describeCard("e2-neu-001", "China Joins the WTO", [
     draw: 3,
     story: `
       points:lio:2
-      open trade
       points:lio:1
       points:sae:2
       draw:sae:3

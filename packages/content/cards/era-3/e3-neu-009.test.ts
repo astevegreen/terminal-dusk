@@ -6,7 +6,6 @@ describeCard(
   "October 7 and Gaza",
   bothSidesAsked({
     yesYes: `
-      the region on edge
       points:lio:1
       mod:lio:-1:min1
       points:sae:1
@@ -16,7 +15,6 @@ describeCard(
       points:sae:1
     `,
     yesNo: `
-      the region on edge
       points:lio:1
       mod:lio:-1:min1
       points:lio:1
@@ -25,7 +23,6 @@ describeCard(
       points:sae:2
     `,
     noYes: `
-      the region on edge
       points:sae:1
       points:sae:1
       mod:sae:-1:min1
@@ -34,7 +31,6 @@ describeCard(
       points:sae:1
     `,
     noNo: `
-      the region on edge
       points:sae:1
       points:lio:1
       points:sae:2

@@ -16,7 +16,6 @@ describeCard("e2-lio-004", "ABM Treaty Withdrawal", [
     it: "when LIO says yes",
     yes: { lio: true },
     story: `
-      treaty gone
       points:lio:2
       points:sae:1
       points:sae:2
@@ -41,7 +40,6 @@ describeCard("e2-lio-004", "ABM Treaty Withdrawal", [
     map: true,
     yes: { lio: true },
     story: `
-      treaty gone
       points:lio:2
       points:sae:1
       escalation:2:3

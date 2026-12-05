@@ -7,7 +7,6 @@ describeCard("e3-lio-002", "Neptune Spear", [
     draw: 1,
     story: `
       draw:lio:1
-      raid fails
       points:sae:1
       points:sae:2
       points:lio:2
@@ -19,7 +18,6 @@ describeCard("e3-lio-002", "Neptune Spear", [
     draw: 2,
     story: `
       draw:lio:2
-      raid succeeds
       points:lio:2
       points:sae:2
       points:lio:2

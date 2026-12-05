@@ -7,7 +7,6 @@ describeCard("e3-sae-007", "Rare Earth Squeeze", [
     yes: { lio: false },
     story: `
       points:lio:2
-      supply squeezed
       mod:lio:-1:min1
       points:sae:1
       points:lio:1
@@ -19,7 +18,6 @@ describeCard("e3-sae-007", "Rare Earth Squeeze", [
     yes: { lio: true },
     story: `
       points:lio:2
-      supply squeezed
       points:sae:2
       points:lio:2
       points:sae:2

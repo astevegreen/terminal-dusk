@@ -5,7 +5,6 @@ describeCard("e2-lio-007", "Big Bang Enlargement 2004", [
   {
     it: "plays out as its text says",
     story: `
-      eastward
       points:lio:3
       triggerSet:turnEnd
       points:sae:2
@@ -19,7 +18,6 @@ describeCard("e2-lio-007", "Big Bang Enlargement 2004", [
     it: "after Maastricht Treaty recorded union founded, LIO spends 2 at turn end",
     before: ["e1-lio-001"],
     story: `
-      eastward
       points:lio:3
       triggerSet:turnEnd
       points:sae:2
@@ -33,7 +31,6 @@ describeCard("e2-lio-007", "Big Bang Enlargement 2004", [
     it: "when SAE plays it for points with no union founded: LIO 3 and nothing at turn end",
     rival: "points",
     story: `
-      eastward
       points:lio:3
       triggerSet:turnEnd
       points:sae:4
@@ -47,7 +44,6 @@ describeCard("e2-lio-007", "Big Bang Enlargement 2004", [
     rival: "points",
     before: ["e1-lio-001"],
     story: `
-      eastward
       points:lio:3
       triggerSet:turnEnd
       points:sae:4
@@ -61,7 +57,6 @@ describeCard("e2-lio-007", "Big Bang Enlargement 2004", [
     it: "when SAE picks it as its opening card with no union founded: LIO 3 and nothing at turn end",
     rival: "opening",
     story: `
-      eastward
       points:lio:3
       triggerSet:turnEnd
       points:lio:2

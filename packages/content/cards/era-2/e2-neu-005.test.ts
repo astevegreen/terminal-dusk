@@ -9,7 +9,6 @@ describeCard("e2-neu-005", "Oil at $147", [
     yes: { sae: false },
     draw: 3,
     story: `
-      oil spike
       draw:lio:3
       points:sae:2
       mod:sae:-1:min1
@@ -23,7 +22,6 @@ describeCard("e2-neu-005", "Oil at $147", [
     yes: { sae: false },
     draw: 2,
     story: `
-      oil spike
       draw:lio:2
       mod:sae:-1:min1
       points:sae:1
@@ -35,7 +33,6 @@ describeCard("e2-neu-005", "Oil at $147", [
     it: "when SAE says yes",
     yes: { sae: true },
     story: `
-      oil spike
       points:sae:1
       points:lio:1
       points:sae:2
@@ -50,7 +47,6 @@ describeCard("e2-neu-005", "Oil at $147", [
     draw: 3,
     story: `
       points:lio:2
-      oil spike
       draw:sae:3
       points:sae:2
       mod:sae:-1:min1
@@ -66,7 +62,6 @@ describeCard("e2-neu-005", "Oil at $147", [
     yes: { sae: false },
     draws: [1, 3],
     story: `
-      oil spike
       draw:lio:1
       mod:sae:-1:min1
       points:sae:1

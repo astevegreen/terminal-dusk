@@ -7,7 +7,6 @@ describeCard("e1-lio-004", "NATO Enlargement 1999", [
     yes: { sae: true },
     draw: 3,
     story: `
-      enlargement
       points:lio:2
       draw:sae:3
       points:lio:1
@@ -21,7 +20,6 @@ describeCard("e1-lio-004", "NATO Enlargement 1999", [
     yes: { sae: true },
     draw: 4,
     story: `
-      enlargement
       points:lio:2
       draw:sae:4
       points:sae:2
@@ -34,7 +32,6 @@ describeCard("e1-lio-004", "NATO Enlargement 1999", [
     it: "when SAE says no",
     yes: { sae: false },
     story: `
-      enlargement
       points:lio:2
       points:lio:1
       points:sae:2

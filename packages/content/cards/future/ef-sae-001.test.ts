@@ -8,7 +8,6 @@ describeCard("ef-sae-001", "Shadow Fleet", [
     story: `
       points:lio:2
       draw:sae:1
-      tanker seized
       points:lio:1
       points:lio:2
       points:sae:2
@@ -20,7 +19,6 @@ describeCard("ef-sae-001", "Shadow Fleet", [
     story: `
       points:lio:2
       draw:sae:3
-      sanctions evaded
       points:sae:2
       points:lio:2
       points:sae:2

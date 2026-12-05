@@ -5,7 +5,6 @@ describeCard("e2-neu-004", "IPCC Report and Nobel 2007", [
   {
     it: "plays out as its text says",
     story: `
-      climate consensus
       triggerSet:turnEnd
       points:sae:2
       points:lio:2

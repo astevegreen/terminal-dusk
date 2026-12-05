@@ -29,10 +29,6 @@
           },
           "then": [
             {
-              "op": "marker",
-              "label": "treaty in force"
-            },
-            {
               "op": "spendPoints",
               "side": "lio",
               "amount": 2
@@ -73,10 +69,6 @@
           ],
           "else": [
             {
-              "op": "marker",
-              "label": "treaty stalled"
-            },
-            {
               "op": "spendPoints",
               "side": "lio",
               "amount": 1
@@ -93,7 +85,7 @@
   ],
   "text": {
     "name": "Test Ban Treaty",
-    "rules": "Each side chooses: Ratify? If LIO says yes, (if SAE says yes, record \"treaty in force\", then LIO spends 2 points on one action, then SAE spends 2 points on one action, then lower Escalation by 1; otherwise, SAE spends 1 point on actions); otherwise, (if SAE says yes, LIO spends 1 point on actions; otherwise, record \"treaty stalled\", then LIO spends 1 point on actions, then SAE spends 1 point on actions).",
+    "rules": "Each side chooses: Ratify? If LIO says yes, (if SAE says yes, LIO spends 2 points on one action, then SAE spends 2 points on one action, then lower Escalation by 1; otherwise, SAE spends 1 point on actions); otherwise, (if SAE says yes, LIO spends 1 point on actions; otherwise, LIO spends 1 point on actions, then SAE spends 1 point on actions).",
     "answers": {
       "yes": "If {rival} says yes too: treaty in force, each side spends 2 points on one action, then Escalation drops by 1. If not, {rival} spends 1 point on actions.",
       "no": "If {rival} says yes, {side} spends 1 point on actions. If not, treaty stalled and each side spends 1 point on actions."

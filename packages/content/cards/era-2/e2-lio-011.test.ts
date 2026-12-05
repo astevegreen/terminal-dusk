@@ -6,7 +6,6 @@ describeCard("e2-lio-011", "Cedar Revolution", [
     it: "when SAE says no",
     yes: { sae: false },
     story: `
-      troops out
       points:lio:1
       points:sae:2
       points:lio:2
@@ -18,7 +17,6 @@ describeCard("e2-lio-011", "Cedar Revolution", [
     yes: { sae: true },
     draw: 3,
     story: `
-      troops out
       draw:sae:3
       points:lio:2
       points:sae:2
@@ -31,7 +29,6 @@ describeCard("e2-lio-011", "Cedar Revolution", [
     yes: { sae: true },
     draw: 4,
     story: `
-      troops out
       draw:sae:4
       points:sae:2
       points:sae:2

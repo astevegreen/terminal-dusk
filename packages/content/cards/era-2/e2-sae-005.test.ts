@@ -7,9 +7,7 @@ describeCard("e2-sae-005", "Litvinenko Poisoning", [
     yes: { lio: false },
     story: `
       points:lio:2
-      polonium
       points:sae:1
-      unanswered
       points:lio:2
       points:sae:2
     `,
@@ -19,7 +17,6 @@ describeCard("e2-sae-005", "Litvinenko Poisoning", [
     yes: { lio: true },
     story: `
       points:lio:2
-      polonium
       points:sae:1
       points:lio:1
       triggerSet:turnEnd

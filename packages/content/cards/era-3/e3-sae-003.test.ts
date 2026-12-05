@@ -5,7 +5,6 @@ import type { EarlierCard } from "../../src/test/playCard.ts";
 /** The story when SAE spends `n` points from the card: LIO spends 1 at turn end either way. */
 const crimea = (n: number) => `
   points:lio:2
-  borders redrawn
   points:sae:${n}
   triggerSet:turnEnd
   points:lio:2
@@ -19,7 +18,6 @@ const lioFirst = { points: 3, opening: 2 } as const;
 
 /** The story when LIO plays the card and SAE spends `n` points from it: LIO still spends 1 at turn end. */
 const crimeaByLio = (rival: "points" | "opening", n: number) => `
-  borders redrawn
   points:sae:${n}
   triggerSet:turnEnd
   points:lio:${lioFirst[rival]}
@@ -80,7 +78,6 @@ describeCard("e3-sae-003", "Annexation of Crimea", [
     map: true,
     story: `
       points:lio:2
-      borders redrawn
       points:sae:3
       triggerSet:turnEnd
       escalation:2:3
@@ -96,7 +93,6 @@ describeCard("e3-sae-003", "Annexation of Crimea", [
     map: true,
     rival: "points",
     story: `
-      borders redrawn
       points:sae:2
       triggerSet:turnEnd
       escalation:2:3

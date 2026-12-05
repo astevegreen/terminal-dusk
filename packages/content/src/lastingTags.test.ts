@@ -32,12 +32,57 @@ describe("the first deck's lasting tags", () => {
     ]);
   });
 
-  it("say so in their setting card's rules text", () => {
+  // Owner, 4 Dec 2026 (#919, "Take all five"): the rules text names only these eight, as "Lasting: <Name>".
+  it("read 'Lasting: <Name>' in their setting card's rules text", () => {
     for (const line of lastingTags()) {
       const [id] = line.split(" ");
       const label = line.slice(id!.length + 1);
       const card = FIRST_DECK_CARDS.find((c) => c.id === id)!;
-      expect(card.text.rules.toLowerCase()).toContain(`record "${label}" for the rest of the game`);
+      expect(card.text.rules, id).toContain(`Lasting: ${named(label)}`);
+    }
+  });
+
+  it("read '<Name> is lasting' in every card that checks one", () => {
+    let checks = 0;
+    for (const card of FIRST_DECK_CARDS) {
+      const tested = objectsIn(card.effect)
+        .filter((step) => step.op === "has")
+        .map((step) => named(String(step.marker)));
+      // "If A is lasting" or "If A or B (or both) is lasting": the names the text says it checks.
+      const said = [...card.text.rules.matchAll(/[Ii]f ([^;]+?) is lasting/g)].flatMap((m) =>
+        m[1]!.replace(" (or both)", "").split(" or "),
+      );
+      expect([...new Set(said)].sort(), card.id).toEqual([...new Set(tested)].sort());
+      checks += tested.length;
+    }
+    expect(checks).toBe(13); // e3-sae-003 checks two
+  });
+
+  // Decision (architect), #919: a plain marker would log a label the card no longer names, so no card has one.
+  it("are the only markers in any card's effect: no card has a plain (one-turn) marker", () => {
+    for (const card of FIRST_DECK_CARDS) {
+      const plain = objectsIn(card.effect).filter((step) => step.op === "marker" && step.lasting !== true);
+      expect(plain, card.id).toEqual([]);
+    }
+  });
+
+  it("are the only labels any card's rules text names: no card records anything else", () => {
+    const names = lastingTags().map((line) => named(line.split(" ").slice(1).join(" ")));
+    for (const card of FIRST_DECK_CARDS) {
+      expect(card.text.rules, card.id).not.toMatch(/\brecord(ed)?\b/i);
+      expect(card.text.rules, card.id).not.toMatch(/for the rest of the game/);
+      const sets = card.text.rules.match(/Lasting: /g)?.length ?? 0;
+      const own = lastingTags()
+        .filter((line) => line.startsWith(`${card.id} `))
+        .map((line) => named(line.slice(card.id.length + 1)));
+      expect(sets, card.id).toBe(own.length);
+      expect(
+        names.filter((name) => card.text.rules.includes(`Lasting: ${name}`)),
+        card.id,
+      ).toEqual(own);
     }
   });
 });
+
+/** How the rules text names a label: its first letter capitalised ("one country, two systems" -> "One country, ..."). */
+const named = (label: string): string => label.charAt(0).toUpperCase() + label.slice(1);
