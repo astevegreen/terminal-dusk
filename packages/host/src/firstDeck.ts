@@ -155,6 +155,16 @@ export function sixRegionMapConfig(): MatchConfig {
   return { ...config, matchId: "six-region-map", setup: { ...config.setup, map: mapOf(SIX_REGION_MAP_SCENARIO) } };
 }
 
+/**
+ * The six-region game with another number of plays a turn and nothing else changed, as the balance tool's `--plays`
+ * does: the owner's Test mode playtest of 3 plays (#940, docs/proposals/plays-per-turn.md). The engine's setup check
+ * still refuses a hand too small for an opening card and that many plays. Every scenario keeps its own number.
+ */
+export function sixRegionMapPlaysConfig(playsPerTurn: number): MatchConfig {
+  const config = sixRegionMapConfig();
+  return { ...config, matchId: `six-region-map-${playsPerTurn}-plays`, setup: { ...config.setup, playsPerTurn } };
+}
+
 /** Whether the map's "future" battleground list is Era 3's, in any order; false when either list is missing. */
 export function futureBattlegroundsMatchEra3(map: NonNullable<Setup["map"]>): boolean {
   const list = (era: string) => map.battlegrounds.find((b) => b.era === era)?.countries;

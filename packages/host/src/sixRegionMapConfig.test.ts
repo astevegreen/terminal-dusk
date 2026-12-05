@@ -2,7 +2,13 @@
 // six-region scenario's map, and nothing else of that scenario.
 import { SIX_REGION_MAP_SCENARIO } from "@terminal-dusk/content";
 import { describe, expect, it } from "vitest";
-import { FIRST_DECK_NOTE, SIX_REGION_MAP_NOTE, firstDeckConfig, sixRegionMapConfig } from "./firstDeck.ts";
+import {
+  FIRST_DECK_NOTE,
+  SIX_REGION_MAP_NOTE,
+  firstDeckConfig,
+  sixRegionMapConfig,
+  sixRegionMapPlaysConfig,
+} from "./firstDeck.ts";
 
 describe("sixRegionMapConfig", () => {
   it("carries the six-region map, starting influence and home boxes included, equal to the scenario's map", () => {
@@ -27,5 +33,21 @@ describe("sixRegionMapConfig", () => {
   it("has the base game's note, in a player's words, with no placeholder wording (#912)", () => {
     expect(SIX_REGION_MAP_NOTE).toBe(FIRST_DECK_NOTE);
     expect(SIX_REGION_MAP_NOTE).not.toMatch(/placeholder|six-region/i);
+  });
+});
+
+// The owner's playtest of 3 plays a turn (#940, docs/proposals/plays-per-turn.md): Test mode starts this config.
+describe("sixRegionMapPlaysConfig", () => {
+  it("is the six-region game with only the plays a turn changed, here to 3", () => {
+    const config = sixRegionMapPlaysConfig(3);
+    expect(config.setup).toEqual({ ...sixRegionMapConfig().setup, playsPerTurn: 3 });
+    expect(config.players).toEqual(sixRegionMapConfig().players);
+    expect(config.matchId).toBe("six-region-map-3-plays");
+  });
+  it("leaves the base game at 2 plays a turn, with a hand of 8", () => {
+    sixRegionMapPlaysConfig(3);
+    expect(sixRegionMapConfig().setup.playsPerTurn).toBe(2);
+    expect(firstDeckConfig().setup.playsPerTurn).toBe(2);
+    expect(sixRegionMapPlaysConfig(3).setup.handSize).toBe(8);
   });
 });

@@ -20,7 +20,7 @@ import { TestModeScreen } from "./testMode/TestModeScreen.tsx";
 import { tutorialEdition } from "./tutorial/edition.ts";
 import type { OwnedEntitlements } from "./tutorial/edition.ts";
 import { TutorialScreen } from "./tutorial/TutorialScreen.tsx";
-import { useAiTier } from "./vsAi/difficulty.tsx";
+import { DEFAULT_TIER, useAiTier } from "./vsAi/difficulty.tsx";
 import { VsAiScreen } from "./vsAi/VsAiScreen.tsx";
 import type { VsAiGame } from "./vsAi/VsAiScreen.tsx";
 
@@ -62,6 +62,9 @@ export type AppProps = {
   /** Whether the developer's Test mode is on the home panel and can be opened: appRoot.tsx turns it on in the dev
    *  server only, so a release build (web, desktop, phone) never has it (#911). Left out, it is off. */
   testMode?: boolean;
+  /** The game Test mode's playtest button opens against the Medium AI: the base game at 3 plays a turn (#940). Only
+   *  reachable with `testMode` on; left out, Test mode has no such button. */
+  testPlaysGame?: VsAiGame;
 };
 
 export function App({
@@ -82,8 +85,10 @@ export function App({
   timers = realTimers,
   watch,
   testMode = false,
+  testPlaysGame,
 }: Readonly<AppProps>) {
-  const [screen, setScreen] = useState<"home" | Screen>("home");
+  // "testPlays" is Test mode's own route (#940), never an entry on the home panel.
+  const [screen, setScreen] = useState<"home" | Screen | "testPlays">("home");
   const [watching, setWatching] = useState(watch ?? null);
   // Held here, above the screens, so the panel and every game against the AI share one difficulty (#508).
   const [tier, chooseTier] = useAiTier(store);
@@ -137,7 +142,25 @@ export function App({
         />
       );
     }
-    if (screen === "testMode" && testMode) return <TestModeScreen clock={clock} />;
+    if (screen === "testMode" && testMode)
+      return (
+        <TestModeScreen clock={clock} {...(testPlaysGame ? { onPlayThreePlays: () => setScreen("testPlays") } : {})} />
+      );
+    if (screen === "testPlays" && testMode && testPlaysGame) {
+      // The owner's playtest is against Medium (#940), whatever difficulty the home panel holds.
+      return (
+        <VsAiScreen
+          key={screen}
+          clock={clock}
+          newSeed={newSeed}
+          newAiSeed={newAiSeed}
+          game={testPlaysGame}
+          tier={DEFAULT_TIER}
+          onBack={() => setScreen("testMode")}
+          onHome={() => setScreen("testMode")}
+        />
+      );
+    }
     // The tutorial needs no account or entitlement: a guest plays it (#642), and an owner plays on past Era 1 (#647).
     if (screen === "tutorial") return tutorialRoute({ clock, newSeed, newAiSeed, entitlements });
     if (screen === "vsAi" || screen === "vsAiFree" || screen === "vsAiFuture") {
