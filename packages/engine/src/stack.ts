@@ -199,7 +199,9 @@ function runStep(state: GameState, frame: Frame, step: Step, events: GameEvent[]
       const deck = deckFor(step.side, program);
       if (deck === undefined)
         return problem("invalidProgram", "A draw from the player's deck needs the side that played the card.");
-      const value = drawWithBonus(state, deck, bonusSide(step.side, program, step.madeFor), events);
+      // The step names a side's deck, never the World deck: a World draw here is one deckFor put in that deck's place.
+      const insteadOf = deck === "world" ? program?.worldFor : undefined;
+      const value = drawWithBonus(state, deck, bonusSide(step.side, program, step.madeFor), events, insteadOf);
       if (step.bind !== undefined) bind(frame, step.bind, value);
       frame.next += 1;
       return "ran";

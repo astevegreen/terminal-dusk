@@ -82,16 +82,21 @@ export function deckFor(
  * Draws a contingency from `deck` and returns its number: the top card of that deck's secret order comes
  * off, and one instance of its number leaves the numbers left (a deck may repeat a number). If that
  * leaves two cards, the deck is rebuilt straight away as a shuffle, with the game's generator, of its full
- * contents sorted ascending. Edits `state`, apply's working copy, in place, like enterEra. No ability applies: the
+ * contents sorted ascending. `insteadOf`: the side whose deck a card named when this World deck draw took its place
+ * (deckFor); its event says so. Edits `state`, apply's working copy, in place, like enterEra. No ability applies: the
  * crisis draw uses this (escalation.ts).
  */
-export function drawPlain(state: GameState, deck: DeckId, events: GameEvent[]): number {
+export function drawPlain(state: GameState, deck: DeckId, events: GameEvent[], insteadOf?: Side): number {
   const open = state.public.contingency[deck];
   // A deck always holds 3 or more cards: createGame checks the setup, and a reshuffle refills it.
   const [top, ...rest] = state.secret.contingency[deck] as [number, ...number[]];
   state.secret.contingency[deck] = rest;
   open.left.splice(open.left.indexOf(top), 1);
-  events.push({ kind: "contingencyDrawn", visibility: "public", deck, value: top });
+  events.push(
+    insteadOf === undefined
+      ? { kind: "contingencyDrawn", visibility: "public", deck, value: top }
+      : { kind: "contingencyDrawn", visibility: "public", deck, value: top, insteadOf },
+  );
   if (rest.length === RESHUFFLE_AT) {
     const shuffled = shuffle(state.secret.rng, ascending(open.cards));
     state.secret.rng = shuffled.state;
@@ -128,9 +133,15 @@ export function bonusSide(
  * apply (none: no one's); a card's step passes bonusSide's. The second draw stands even if it is a 1 (#602);
  * perTurn counts such draws in a turn, never redraws within one.
  */
-export function drawWithBonus(state: GameState, deck: DeckId, side: Side | undefined, events: GameEvent[]): number {
-  const value = drawPlain(state, deck, events);
-  return takeRedraw(state, side, deck, value, events) ? drawPlain(state, deck, events) : value;
+export function drawWithBonus(
+  state: GameState,
+  deck: DeckId,
+  side: Side | undefined,
+  events: GameEvent[],
+  insteadOf?: Side,
+): number {
+  const value = drawPlain(state, deck, events, insteadOf);
+  return takeRedraw(state, side, deck, value, events) ? drawPlain(state, deck, events, insteadOf) : value;
 }
 
 /**

@@ -80,10 +80,29 @@ describe("the drawContingency step", () => {
     const waiting = applied(s, playAnswer(s, "lio", "s9", "points"), rs).state;
     const r = applied(waiting, orderAnswer(waiting, "lio", "before"), rs);
     expect(drawnEvents(r.events)).toEqual([
-      { kind: "contingencyDrawn", visibility: "public", deck: "world", value: s.secret.contingency.world[0] },
+      {
+        kind: "contingencyDrawn",
+        visibility: "public",
+        deck: "world",
+        value: s.secret.contingency.world[0],
+        insteadOf: "sae",
+      },
     ]);
     expect(r.state.secret.contingency.lio).toEqual(s.secret.contingency.lio);
     expect(r.state.secret.contingency.sae).toEqual(s.secret.contingency.sae);
+  });
+
+  it("a draw from the deck its card names says nothing of another deck (#923)", () => {
+    const own = withCards(sideCard("l9", 2, [draws("lio", "n"), marker("drew", "n")]));
+    const t = atLioPlay(own, { lio: ["l9"] });
+    const drawn = drawnEvents(applied(t, playAnswer(t, "lio", "l9", "event"), own).events);
+    expect(drawn).toHaveLength(1);
+    expect(drawn[0]).toStrictEqual({
+      kind: "contingencyDrawn",
+      visibility: "public",
+      deck: "lio",
+      value: t.secret.contingency.lio[0],
+    });
   });
 
   it("apply never changes deep-frozen inputs when a played event draws and reshuffles", () => {
