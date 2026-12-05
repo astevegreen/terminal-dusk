@@ -131,7 +131,8 @@ export const eventPresentation: EventPresentation = {
     beat: 1,
     log: (event) => {
       const why = worldDrawReason(event);
-      return `A contingency was drawn from ${deckText(event.deck)}${why === null ? "" : `, ${why}`}: ${event.value}.`;
+      const from = why === null ? deckText(event.deck) : deckText(event.deck) + ", " + why;
+      return `A contingency was drawn from ${from}: ${event.value}.`;
     },
   },
   abilityRedraw: {
