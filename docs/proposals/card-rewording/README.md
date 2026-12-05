@@ -25,6 +25,10 @@ points go (the action menu) and the Escalation moves. Every other step, number a
 The rules text still says exactly what the card's JSON does, one sentence per step, in step order, using
 deck-plan.md's "Rules-text templates". Only the templates below change or are new.
 
+Since 4 Dec 2026 (#919; the owner, in chat: "Take all five"), a card no longer says _Record "x"._ Only the eight
+lasting tags another card checks are named, as _Lasting: X._ and _If X is lasting, ..._; every other recorded label is
+gone from the text and the cards (deck-plan.md's templates). The worked examples below predate that change.
+
 ### 1. A `spend` step
 
 - **Today:** `spend lio 2` reads _LIO spends 2 points._

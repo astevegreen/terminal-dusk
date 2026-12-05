@@ -5,7 +5,6 @@ describeCard("e3-lio-010", "AUKUS", [
   {
     it: "plays out as its text says",
     story: `
-      pact
       points:lio:1
       triggerSet:turnEnd
       points:sae:2

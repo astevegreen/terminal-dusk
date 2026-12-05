@@ -5,10 +5,6 @@
   "affiliation": "lio",
   "effect": [
     {
-      "op": "marker",
-      "label": "cables watched"
-    },
-    {
       "op": "modifier",
       "mod": {
         "hook": "opsValue",
@@ -23,7 +19,7 @@
   ],
   "text": {
     "name": "Undersea Cable Patrols",
-    "rules": "Record \"cables watched\". For the rest of this turn, each spend by SAE is worth 1 less (never below 1).",
+    "rules": "For the rest of this turn, each spend by SAE is worth 1 less (never below 1).",
     "history": "After a series of damaged cables in the Baltic Sea in late 2024, NATO states increased naval patrols of undersea infrastructure.",
     "art": "art/ef-lio-002"
   }

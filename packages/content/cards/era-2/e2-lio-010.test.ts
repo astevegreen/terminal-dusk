@@ -6,7 +6,6 @@ describeCard("e2-lio-010", "PEPFAR", [
     it: "when SAE says no",
     yes: { sae: false },
     story: `
-      clinics open
       points:lio:1
       points:lio:1
       points:sae:2
@@ -18,7 +17,6 @@ describeCard("e2-lio-010", "PEPFAR", [
     it: "when SAE says yes",
     yes: { sae: true },
     story: `
-      clinics open
       points:lio:1
       points:sae:1
       mod:sae:-1:min1

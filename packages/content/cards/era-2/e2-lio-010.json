@@ -5,10 +5,6 @@
   "affiliation": "lio",
   "effect": [
     {
-      "op": "marker",
-      "label": "clinics open"
-    },
-    {
       "op": "spendPoints",
       "side": "lio",
       "amount": 1
@@ -57,7 +53,7 @@
   ],
   "text": {
     "name": "PEPFAR",
-    "rules": "Record \"clinics open\". LIO spends 1 point on actions. SAE chooses: Match it with your own aid? If yes, SAE spends 1 point on actions, then for the rest of this turn, each spend by SAE is worth 1 less (never below 1); if no, LIO spends 1 point on actions.",
+    "rules": "LIO spends 1 point on actions. SAE chooses: Match it with your own aid? If yes, SAE spends 1 point on actions, then for the rest of this turn, each spend by SAE is worth 1 less (never below 1); if no, LIO spends 1 point on actions.",
     "history": "The US President's Emergency Plan for AIDS Relief was announced on 28 January 2003 with $15 billion over five years for treatment and prevention, mainly in Africa.",
     "art": "art/e2-lio-010"
   }

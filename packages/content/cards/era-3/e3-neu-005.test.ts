@@ -8,7 +8,6 @@ describeCard("e3-neu-005", "Populist Wave", [
     it: "when SAE says no",
     yes: { sae: false },
     story: `
-      ballot shock
       points:lio:1
       points:sae:2
       points:lio:2
@@ -20,7 +19,6 @@ describeCard("e3-neu-005", "Populist Wave", [
     yes: { sae: true },
     draw: 3,
     story: `
-      ballot shock
       draw:lio:3
       points:sae:1
       mod:lio:-1:min1
@@ -34,7 +32,6 @@ describeCard("e3-neu-005", "Populist Wave", [
     yes: { sae: true },
     draw: 2,
     story: `
-      ballot shock
       draw:lio:2
       points:lio:1
       points:sae:2
@@ -49,7 +46,6 @@ describeCard("e3-neu-005", "Populist Wave", [
     draw: 5,
     story: `
       points:lio:2
-      ballot shock
       draw:sae:5
       points:sae:1
       mod:lio:-1:min1
@@ -65,7 +61,6 @@ describeCard("e3-neu-005", "Populist Wave", [
     yes: { sae: true },
     draws: [1, 4],
     story: `
-      ballot shock
       draw:lio:1
       points:lio:1
       points:sae:2
@@ -81,7 +76,6 @@ describeCard("e3-neu-005", "Populist Wave", [
     draws: [1, 4],
     story: `
       points:lio:2
-      ballot shock
       draw:sae:1
       redraw:sae
       draw:sae:4

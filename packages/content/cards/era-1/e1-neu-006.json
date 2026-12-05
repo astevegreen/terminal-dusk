@@ -5,10 +5,6 @@
   "affiliation": "neutral",
   "effect": [
     {
-      "op": "marker",
-      "label": "new voice"
-    },
-    {
       "op": "modifier",
       "mod": {
         "hook": "opsValue",
@@ -23,7 +19,7 @@
   ],
   "text": {
     "name": "Al Jazeera Launches",
-    "rules": "Record \"new voice\". For the rest of this turn, each spend by LIO is worth 1 less (never below 1).",
+    "rules": "For the rest of this turn, each spend by LIO is worth 1 less (never below 1).",
     "history": "Al Jazeera began broadcasting from Doha, Qatar on 1 November 1996 as the first independent Arabic-language satellite news channel.",
     "art": "art/e1-neu-006"
   }

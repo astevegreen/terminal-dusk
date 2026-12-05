@@ -8,7 +8,6 @@ describeCard("e2-neu-008", "Sovereign Wealth Funds", [
     it: "when LIO says no",
     yes: { lio: false },
     story: `
-      petro-dollars
       points:lio:1
       points:sae:2
       points:lio:2
@@ -20,7 +19,6 @@ describeCard("e2-neu-008", "Sovereign Wealth Funds", [
     yes: { lio: true },
     draw: 3,
     story: `
-      petro-dollars
       draw:lio:3
       points:lio:2
       triggerSet:turnEnd
@@ -36,7 +34,6 @@ describeCard("e2-neu-008", "Sovereign Wealth Funds", [
     yes: { lio: true },
     draw: 2,
     story: `
-      petro-dollars
       draw:lio:2
       points:lio:1
       triggerSet:turnEnd
@@ -54,7 +51,6 @@ describeCard("e2-neu-008", "Sovereign Wealth Funds", [
     draw: 3,
     story: `
       points:lio:2
-      petro-dollars
       draw:sae:3
       points:lio:2
       triggerSet:turnEnd

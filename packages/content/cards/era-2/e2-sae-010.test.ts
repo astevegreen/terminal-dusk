@@ -6,7 +6,6 @@ describeCard("e2-sae-010", "Peace Mission 2005", [
     it: "plays out as its text says",
     story: `
       points:lio:2
-      joint exercise
       points:sae:2
       mod:sae:+1
       points:lio:2

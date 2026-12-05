@@ -9,7 +9,6 @@ describeCard("e3-neu-001", "Arab Spring", [
     it: "when LIO says no and SAE says no, there is no draw",
     yes: { lio: false, sae: false },
     story: `
-      the square
       points:sae:2
       points:lio:2
       points:sae:2
@@ -20,7 +19,6 @@ describeCard("e3-neu-001", "Arab Spring", [
     yes: { lio: false, sae: true },
     draws: [3],
     story: `
-      the square
       draw:lio:3
       points:sae:1
       mod:sae:-1:min1
@@ -37,7 +35,6 @@ describeCard("e3-neu-001", "Arab Spring", [
     yes: { lio: false, sae: true },
     draws: [2],
     story: `
-      the square
       draw:lio:2
       mod:sae:-1:min1
       triggerSet:turnEnd
@@ -53,7 +50,6 @@ describeCard("e3-neu-001", "Arab Spring", [
     yes: { lio: true, sae: false },
     draws: [3],
     story: `
-      the square
       draw:lio:3
       points:lio:1
       mod:lio:-1:min1
@@ -70,7 +66,6 @@ describeCard("e3-neu-001", "Arab Spring", [
     yes: { lio: true, sae: false },
     draws: [2],
     story: `
-      the square
       draw:lio:2
       mod:lio:-1:min1
       triggerSet:turnEnd
@@ -86,7 +81,6 @@ describeCard("e3-neu-001", "Arab Spring", [
     yes: { lio: true, sae: true },
     draws: [3, 3],
     story: `
-      the square
       draw:lio:3
       points:lio:1
       mod:lio:-1:min1
@@ -103,7 +97,6 @@ describeCard("e3-neu-001", "Arab Spring", [
     yes: { lio: true, sae: true },
     draws: [2, 2],
     story: `
-      the square
       draw:lio:2
       mod:lio:-1:min1
       draw:lio:2
@@ -118,7 +111,6 @@ describeCard("e3-neu-001", "Arab Spring", [
     yes: { lio: true, sae: true },
     draws: [5, 2],
     story: `
-      the square
       draw:lio:5
       points:lio:1
       mod:lio:-1:min1
@@ -134,7 +126,6 @@ describeCard("e3-neu-001", "Arab Spring", [
     yes: { lio: true, sae: true },
     draws: [1, 4],
     story: `
-      the square
       draw:lio:1
       mod:lio:-1:min1
       draw:lio:4
@@ -152,7 +143,6 @@ describeCard("e3-neu-001", "Arab Spring", [
     draws: [4],
     story: `
       points:lio:2
-      the square
       draw:sae:4
       points:lio:1
       mod:lio:-1:min1
@@ -171,7 +161,6 @@ describeCard("e3-neu-001", "Arab Spring", [
     yes: { lio: false, sae: true },
     draws: [1, 3],
     story: `
-      the square
       draw:lio:1
       mod:sae:-1:min1
       triggerSet:turnEnd
@@ -189,7 +178,6 @@ describeCard("e3-neu-001", "Arab Spring", [
     yes: { lio: true, sae: true },
     draws: [2, 1, 3],
     story: `
-      the square
       draw:lio:2
       mod:lio:-1:min1
       draw:lio:1
@@ -209,7 +197,6 @@ describeCard("e3-neu-001", "Arab Spring", [
     draws: [1, 3],
     story: `
       points:lio:2
-      the square
       draw:sae:1
       mod:lio:-1:min1
       triggerSet:turnEnd

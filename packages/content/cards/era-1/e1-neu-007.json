@@ -5,10 +5,6 @@
   "affiliation": "neutral",
   "effect": [
     {
-      "op": "marker",
-      "label": "crew aboard"
-    },
-    {
       "op": "modifier",
       "mod": {
         "hook": "opsValue",
@@ -22,7 +18,7 @@
   ],
   "text": {
     "name": "First Crew on the ISS",
-    "rules": "Record \"crew aboard\". For the rest of this turn, each spend by either side is worth 1 more.",
+    "rules": "For the rest of this turn, each spend by either side is worth 1 more.",
     "history": "Expedition 1, one American and two Russian crew members, arrived at the International Space Station in November 2000 and began continuous human occupation of the station.",
     "art": "art/e1-neu-007"
   }

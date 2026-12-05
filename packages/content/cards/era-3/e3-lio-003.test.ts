@@ -6,9 +6,7 @@ describeCard("e3-lio-003", "Ghost Stories", [
     it: "when LIO says no",
     yes: { lio: false },
     story: `
-      sleepers exposed
       points:lio:2
-      no exchange
       discard:sae:1
       points:sae:2
       points:lio:2
@@ -19,7 +17,6 @@ describeCard("e3-lio-003", "Ghost Stories", [
     it: "when LIO says yes",
     yes: { lio: true },
     story: `
-      sleepers exposed
       points:lio:2
       reveal:sae
       triggerSet:turnEnd

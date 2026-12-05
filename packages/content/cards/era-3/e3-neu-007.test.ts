@@ -8,7 +8,6 @@ describeCard("e3-neu-007", "AI Compute Race", [
     it: "when the draw is 4, the controls bite",
     draw: 4,
     story: `
-      compute race
       points:lio:1
       points:sae:1
       draw:lio:4
@@ -22,7 +21,6 @@ describeCard("e3-neu-007", "AI Compute Race", [
     it: "when the draw is 3, nothing more",
     draw: 3,
     story: `
-      compute race
       points:lio:1
       points:sae:1
       draw:lio:3
@@ -37,7 +35,6 @@ describeCard("e3-neu-007", "AI Compute Race", [
     draw: 4,
     story: `
       points:lio:2
-      compute race
       points:lio:1
       points:sae:1
       draw:sae:4

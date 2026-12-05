@@ -7,7 +7,6 @@ describeCard("e1-sae-003", "Golden Shield", [
     it: "plays out as its text says: a later LIO play scores and a later SAE play does not",
     story: `
       points:lio:2
-      walled network
       points:sae:1
       triggerSet:cardPlayed
       points:lio:2

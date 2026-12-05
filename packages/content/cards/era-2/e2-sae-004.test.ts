@@ -8,7 +8,6 @@ describeCard("e2-sae-004", "Estonian Cyberattacks 2007", [
     story: `
       points:lio:2
       draw:sae:2
-      cyber defence doctrine
       points:lio:1
       points:lio:2
       points:sae:2
@@ -20,7 +19,6 @@ describeCard("e2-sae-004", "Estonian Cyberattacks 2007", [
     story: `
       points:lio:2
       draw:sae:3
-      sites down
       points:sae:2
       points:lio:2
       points:sae:2

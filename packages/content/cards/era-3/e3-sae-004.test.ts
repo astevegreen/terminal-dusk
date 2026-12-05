@@ -6,7 +6,6 @@ const lioFirst = { points: 4, opening: 2 } as const;
 
 /** The story when LIO plays the card: SAE 3 and LIO 1 at turn end, with no -1 on LIO's points. */
 const invasionByLio = (rival: "points" | "opening") => `
-  full-scale war
   points:sae:3
   triggerSet:turnEnd
   points:lio:${lioFirst[rival]}
@@ -22,7 +21,6 @@ describeCard("e3-sae-004", "Full-Scale Invasion", [
     it: "plays out as its text says",
     story: `
       points:lio:2
-      full-scale war
       points:sae:3
       mod:lio:-1:min1
       triggerSet:turnEnd
@@ -47,7 +45,6 @@ describeCard("e3-sae-004", "Full-Scale Invasion", [
     map: true,
     story: `
       points:lio:2
-      full-scale war
       points:sae:3
       mod:lio:-1:min1
       triggerSet:turnEnd
@@ -64,7 +61,6 @@ describeCard("e3-sae-004", "Full-Scale Invasion", [
     map: true,
     rival: "points",
     story: `
-      full-scale war
       points:sae:3
       triggerSet:turnEnd
       escalation:2:3

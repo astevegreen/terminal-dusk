@@ -9,7 +9,6 @@ describeCard("e2-neu-003", "SARS", [
     yes: { lio: false, sae: false },
     draws: [3, 3],
     story: `
-      outbreak
       mod:lio:+1
       draw:lio:3
       triggerSet:turnEnd
@@ -30,7 +29,6 @@ describeCard("e2-neu-003", "SARS", [
     yes: { lio: false, sae: false },
     draws: [3, 2],
     story: `
-      outbreak
       mod:lio:+1
       draw:lio:3
       triggerSet:turnEnd
@@ -48,7 +46,6 @@ describeCard("e2-neu-003", "SARS", [
     yes: { lio: false, sae: false },
     draws: [2, 3],
     story: `
-      outbreak
       mod:lio:+1
       draw:lio:2
       mod:sae:+1
@@ -66,7 +63,6 @@ describeCard("e2-neu-003", "SARS", [
     yes: { lio: false, sae: false },
     draws: [2, 2],
     story: `
-      outbreak
       mod:lio:+1
       draw:lio:2
       mod:sae:+1
@@ -81,7 +77,6 @@ describeCard("e2-neu-003", "SARS", [
     yes: { lio: false, sae: true },
     draw: 3,
     story: `
-      outbreak
       mod:lio:+1
       draw:lio:3
       triggerSet:turnEnd
@@ -98,7 +93,6 @@ describeCard("e2-neu-003", "SARS", [
     yes: { lio: false, sae: true },
     draw: 2,
     story: `
-      outbreak
       mod:lio:+1
       draw:lio:2
       points:sae:1
@@ -112,7 +106,6 @@ describeCard("e2-neu-003", "SARS", [
     yes: { lio: true, sae: false },
     draw: 3,
     story: `
-      outbreak
       points:lio:1
       mod:sae:+1
       draw:lio:3
@@ -129,7 +122,6 @@ describeCard("e2-neu-003", "SARS", [
     yes: { lio: true, sae: false },
     draw: 2,
     story: `
-      outbreak
       points:lio:1
       mod:sae:+1
       draw:lio:2
@@ -142,7 +134,6 @@ describeCard("e2-neu-003", "SARS", [
     it: "when LIO says yes and SAE says yes",
     yes: { lio: true, sae: true },
     story: `
-      outbreak
       points:lio:1
       points:sae:1
       points:sae:2
@@ -157,7 +148,6 @@ describeCard("e2-neu-003", "SARS", [
     draws: [3, 3],
     story: `
       points:lio:2
-      outbreak
       mod:lio:+1
       draw:sae:3
       triggerSet:turnEnd
@@ -178,7 +168,6 @@ describeCard("e2-neu-003", "SARS", [
     yes: { lio: false, sae: false },
     draws: [1, 2, 2],
     story: `
-      outbreak
       mod:lio:+1
       draw:lio:1
       redraw:lio
@@ -198,7 +187,6 @@ describeCard("e2-neu-003", "SARS", [
     yes: { lio: false, sae: false },
     draws: [2, 1],
     story: `
-      outbreak
       mod:lio:+1
       draw:lio:2
       mod:sae:+1
@@ -218,7 +206,6 @@ describeCard("e2-neu-003", "SARS", [
     draws: [1, 3],
     story: `
       points:lio:2
-      outbreak
       mod:lio:+1
       draw:sae:1
       points:sae:1

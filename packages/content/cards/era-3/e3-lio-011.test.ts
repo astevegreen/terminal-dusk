@@ -5,7 +5,6 @@ describeCard("e3-lio-011", "Private Constellation", [
   {
     it: "plays out as its text says",
     story: `
-      constellation
       points:lio:1
       triggerSet:turnEnd
       points:sae:2

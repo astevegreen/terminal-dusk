@@ -6,9 +6,7 @@ const lioFirst = { points: 3, opening: 2 } as const;
 
 /** The story when LIO plays the card and says no: SAE spends 2, not 3. */
 const rivalNo = (rival: "points" | "opening") => `
-  corridors
   points:sae:2
-  unanswered
   points:lio:${lioFirst[rival]}
   points:sae:2
   points:lio:2
@@ -21,9 +19,7 @@ describeCard("e3-sae-002", "Belt and Road", [
     yes: { lio: false },
     story: `
       points:lio:2
-      corridors
       points:sae:3
-      unanswered
       points:lio:2
       points:sae:2
     `,
@@ -33,7 +29,6 @@ describeCard("e3-sae-002", "Belt and Road", [
     yes: { lio: true },
     story: `
       points:lio:2
-      corridors
       points:sae:3
       mod:lio:-1:min1
       triggerSet:turnEnd
@@ -60,7 +55,6 @@ describeCard("e3-sae-002", "Belt and Road", [
     rival: "points",
     yes: { lio: true },
     story: `
-      corridors
       points:sae:2
       mod:lio:-1:min1
       triggerSet:turnEnd

@@ -7,11 +7,9 @@ describeCard("e1-sae-005", "The Hanssen Leak", [
     draw: 2,
     story: `
       points:lio:2
-      mole inside
       points:sae:2
       reveal:lio
       draw:sae:2
-      mole caught
       points:lio:1
       points:lio:2
       points:sae:2
@@ -22,7 +20,6 @@ describeCard("e1-sae-005", "The Hanssen Leak", [
     draw: 3,
     story: `
       points:lio:2
-      mole inside
       points:sae:2
       reveal:lio
       draw:sae:3

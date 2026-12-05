@@ -6,7 +6,6 @@ describeCard(
   "Test Ban Treaty",
   bothSidesAsked({
     yesYes: `
-      treaty in force
       points:lio:2
       points:sae:2
       points:sae:2
@@ -26,7 +25,6 @@ describeCard(
       points:sae:2
     `,
     noNo: `
-      treaty stalled
       points:lio:1
       points:sae:1
       points:sae:2
@@ -42,7 +40,6 @@ describeCard("e1-neu-004", "Test Ban Treaty on the map", [
     map: true,
     yes: { lio: true, sae: true },
     story: `
-      treaty in force
       points:lio:2
       points:sae:2
       escalation:2:1
@@ -81,7 +78,6 @@ describeCard("e1-neu-004", "Test Ban Treaty on the map", [
     map: true,
     yes: { lio: false, sae: false },
     story: `
-      treaty stalled
       points:lio:1
       points:sae:1
       points:sae:2

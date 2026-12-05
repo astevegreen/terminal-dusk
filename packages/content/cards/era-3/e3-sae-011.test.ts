@@ -4,9 +4,7 @@ import { describeCard } from "../../src/test/describeCard.ts";
 /** The story when SAE spends `n` points from the card and LIO says no. */
 const lioSaysNo = (n: number) => `
   points:lio:2
-  promise ended
   points:sae:${n}
-  no sanctions
   points:lio:2
   points:sae:2
 `;
@@ -14,7 +12,6 @@ const lioSaysNo = (n: number) => `
 /** The story when SAE spends `n` points from the card and LIO says yes. */
 const lioSaysYes = (n: number) => `
   points:lio:2
-  promise ended
   points:sae:${n}
   points:lio:1
   triggerSet:turnEnd

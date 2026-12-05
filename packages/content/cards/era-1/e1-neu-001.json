@@ -5,10 +5,6 @@
   "affiliation": "neutral",
   "effect": [
     {
-      "op": "marker",
-      "label": "the world looks away"
-    },
-    {
       "op": "if",
       "cond": {
         "op": "has",
@@ -58,7 +54,7 @@
   ],
   "text": {
     "name": "Rwandan Genocide",
-    "rules": "Record \"the world looks away\". If \"intervention fatigue\" has been recorded this game, for the rest of this turn, each spend by LIO is worth 2 less and each spend by SAE is worth 1 less (never below 1); otherwise, for the rest of this turn, each spend by either side is worth 1 less (never below 1).",
+    "rules": "If Intervention fatigue is lasting, for the rest of this turn, each spend by LIO is worth 2 less and each spend by SAE is worth 1 less (never below 1); otherwise, for the rest of this turn, each spend by either side is worth 1 less (never below 1).",
     "history": "Between April and July 1994 an estimated 500,000 to 800,000 people, mostly Tutsi, were killed in Rwanda; the radio station RTLM, broadcasting from July 1993, incited the killings.",
     "art": "art/e1-neu-001"
   }

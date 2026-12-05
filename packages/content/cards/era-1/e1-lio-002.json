@@ -5,10 +5,6 @@
   "affiliation": "lio",
   "effect": [
     {
-      "op": "marker",
-      "label": "assurances given"
-    },
-    {
       "op": "spendPoints",
       "side": "lio",
       "amount": 2
@@ -28,10 +24,6 @@
         "var": "v"
       },
       "then": [
-        {
-          "op": "marker",
-          "label": "promise kept"
-        },
         {
           "op": "spendPoints",
           "side": "sae",
@@ -58,7 +50,7 @@
   ],
   "text": {
     "name": "Budapest Memorandum",
-    "rules": "Record \"assurances given\". LIO spends 2 points on one action. SAE chooses: Honour the assurances? If yes, record \"promise kept\", then SAE spends 1 point on actions; if no, record \"hollow assurance\" for the rest of the game, then LIO spends 1 point on actions. Lower Escalation by 1.",
+    "rules": "LIO spends 2 points on one action. SAE chooses: Honour the assurances? If yes, SAE spends 1 point on actions; if no, add Lasting: Hollow assurance, then LIO spends 1 point on actions. Lower Escalation by 1.",
     "history": "On 5 December 1994 Ukraine, Kazakhstan and Belarus received security assurances from the United States, the United Kingdom and Russia in the Budapest Memorandum, in return for giving up Soviet nuclear weapons left on their territory. US Nunn-Lugar funding paid for much of the dismantling.",
     "art": "art/e1-lio-002"
   }

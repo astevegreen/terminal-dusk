@@ -5,10 +5,6 @@
   "affiliation": "sae",
   "effect": [
     {
-      "op": "marker",
-      "label": "troika"
-    },
-    {
       "op": "choose",
       "who": "lio",
       "decision": {
@@ -43,10 +39,6 @@
       ],
       "else": [
         {
-          "op": "marker",
-          "label": "port sold"
-        },
-        {
           "op": "spendPoints",
           "side": "sae",
           "amount": 2
@@ -56,7 +48,7 @@
   ],
   "text": {
     "name": "Eurozone Crisis",
-    "rules": "Record \"troika\". LIO chooses: Bail out Greece? If yes, LIO spends 1 point on actions, then for the rest of this turn, each spend by LIO is worth 1 less (never below 1); if no, record \"port sold\", then SAE spends 2 points on one action.",
+    "rules": "LIO chooses: Bail out Greece? If yes, LIO spends 1 point on actions, then for the rest of this turn, each spend by LIO is worth 1 less (never below 1); if no, SAE spends 2 points on one action.",
     "history": "Greece agreed its first €110 billion bailout from eurozone countries and the IMF on 3 May 2010; in 2016 China's COSCO bought a 67 per cent stake in the Piraeus Port Authority.",
     "art": "art/e3-sae-013"
   }

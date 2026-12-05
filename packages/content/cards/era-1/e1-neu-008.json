@@ -5,10 +5,6 @@
   "affiliation": "neutral",
   "effect": [
     {
-      "op": "marker",
-      "label": "targets set"
-    },
-    {
       "op": "choose",
       "who": "both",
       "decision": {
@@ -98,7 +94,7 @@
   ],
   "text": {
     "name": "Kyoto Protocol",
-    "rules": "Record \"targets set\". Each side chooses: Commit to the targets? Then draw from the Contingency deck of the side that played this card. If LIO says yes, (if the result is 3 or more, LIO spends 1 point on actions), then for the rest of this turn, each spend by LIO is worth 1 less (never below 1). If SAE says yes, (if the result is 3 or more, SAE spends 1 point on actions), then for the rest of this turn, each spend by SAE is worth 1 less (never below 1).",
+    "rules": "Each side chooses: Commit to the targets? Then draw from the Contingency deck of the side that played this card. If LIO says yes, (if the result is 3 or more, LIO spends 1 point on actions), then for the rest of this turn, each spend by LIO is worth 1 less (never below 1). If SAE says yes, (if the result is 3 or more, SAE spends 1 point on actions), then for the rest of this turn, each spend by SAE is worth 1 less (never below 1).",
     "answers": {
       "yes": "On a Contingency draw of 3 or more, {side} spends 1 point on actions; then each of its spends is worth 1 less for the rest of the turn (never below 1).",
       "no": "Nothing happens to {side}."

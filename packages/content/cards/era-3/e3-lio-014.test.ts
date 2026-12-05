@@ -5,7 +5,6 @@ describeCard("e3-lio-014", "Defence of Kyiv", [
   {
     it: "plays out as its text says",
     story: `
-      the capital holds
       points:lio:2
       mod:sae:-1:min1
       triggerSet:turnEnd
@@ -20,7 +19,6 @@ describeCard("e3-lio-014", "Defence of Kyiv", [
     it: "when SAE plays it for points, SAE's points do not count 1 less",
     rival: "points",
     story: `
-      the capital holds
       points:lio:2
       triggerSet:turnEnd
       points:sae:4
@@ -34,7 +32,6 @@ describeCard("e3-lio-014", "Defence of Kyiv", [
     it: "when SAE picks it as its opening card, SAE's points do not count 1 less",
     rival: "opening",
     story: `
-      the capital holds
       points:lio:2
       triggerSet:turnEnd
       points:lio:2

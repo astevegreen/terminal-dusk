@@ -5,10 +5,6 @@
   "affiliation": "neutral",
   "effect": [
     {
-      "op": "marker",
-      "label": "pandemic"
-    },
-    {
       "op": "choose",
       "who": "both",
       "decision": {
@@ -143,7 +139,7 @@
   ],
   "text": {
     "name": "COVID-19",
-    "rules": "Record \"pandemic\". Each side chooses: Close the borders? If LIO says yes, LIO spends 1 point on actions, then for the rest of this turn, each spend by LIO is worth 1 less (never below 1); otherwise, (draw from the Contingency deck of the side that played this card, then if the result is 3 or more, LIO spends 2 points on one action, then SAE spends 1 point on actions; otherwise, SAE spends 1 point on actions). If SAE says yes, SAE spends 1 point on actions, then for the rest of this turn, each spend by SAE is worth 1 less (never below 1); otherwise, (draw from the Contingency deck of the side that played this card, then if the result is 3 or more, SAE spends 2 points on one action, then LIO spends 1 point on actions; otherwise, LIO spends 1 point on actions).",
+    "rules": "Each side chooses: Close the borders? If LIO says yes, LIO spends 1 point on actions, then for the rest of this turn, each spend by LIO is worth 1 less (never below 1); otherwise, (draw from the Contingency deck of the side that played this card, then if the result is 3 or more, LIO spends 2 points on one action, then SAE spends 1 point on actions; otherwise, SAE spends 1 point on actions). If SAE says yes, SAE spends 1 point on actions, then for the rest of this turn, each spend by SAE is worth 1 less (never below 1); otherwise, (draw from the Contingency deck of the side that played this card, then if the result is 3 or more, SAE spends 2 points on one action, then LIO spends 1 point on actions; otherwise, LIO spends 1 point on actions).",
     "answers": {
       "yes": "{side} spends 1 point on actions, then each of its spends is worth 1 less for the rest of the turn (never below 1).",
       "no": "Draw from the Contingency deck: on 3 or more, {side} spends 2 points on one action first. Then {rival} spends 1 point on actions."

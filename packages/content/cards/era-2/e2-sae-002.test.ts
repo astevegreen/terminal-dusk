@@ -31,7 +31,6 @@ describeCard("e2-sae-002", "Curveball", [
     story: `
       points:lio:2
       draw:lio:4
-      intelligence discredited
       points:sae:1
       mod:lio:-1:min1
       points:lio:1
@@ -46,7 +45,6 @@ describeCard("e2-sae-002", "Curveball", [
     story: `
       points:lio:2
       draw:lio:4
-      intelligence discredited
       points:sae:2
       mod:lio:-1:min1
       points:lio:1

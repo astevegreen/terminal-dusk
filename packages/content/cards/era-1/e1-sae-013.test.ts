@@ -7,9 +7,7 @@ describeCard("e1-sae-013", "Cox Report", [
     draw: 2,
     story: `
       points:lio:2
-      designs copied
       draw:sae:2
-      ring exposed
       points:lio:1
       points:lio:2
       points:sae:2
@@ -20,7 +18,6 @@ describeCard("e1-sae-013", "Cox Report", [
     draw: 3,
     story: `
       points:lio:2
-      designs copied
       draw:sae:3
       points:sae:2
       points:lio:2

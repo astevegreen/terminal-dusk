@@ -5,10 +5,6 @@
   "affiliation": "lio",
   "effect": [
     {
-      "op": "marker",
-      "label": "mole exposed"
-    },
-    {
       "op": "spendPoints",
       "side": "lio",
       "amount": 1
@@ -47,7 +43,7 @@
   ],
   "text": {
     "name": "Arrest of Aldrich Ames",
-    "rules": "Record \"mole exposed\". LIO spends 1 point on actions. SAE's hand is shown to LIO. Draw from LIO's Contingency deck. If the result is 4 or more, LIO spends 1 point on actions; otherwise, SAE spends 1 point on actions.",
+    "rules": "LIO spends 1 point on actions. SAE's hand is shown to LIO. Draw from LIO's Contingency deck. If the result is 4 or more, LIO spends 1 point on actions; otherwise, SAE spends 1 point on actions.",
     "history": "Aldrich Ames, a CIA counter-intelligence officer, was arrested on 21 February 1994 after nine years of spying for the Soviet Union and Russia; his betrayal exposed many Western agents.",
     "art": "art/e1-lio-010"
   }

@@ -7,7 +7,6 @@ describeCard("e1-sae-012", "Shock Therapy Backlash", [
     yes: { lio: true },
     story: `
       points:lio:2
-      reform backlash
       points:sae:2
       points:lio:1
       triggerSet:turnEnd
@@ -22,9 +21,7 @@ describeCard("e1-sae-012", "Shock Therapy Backlash", [
     yes: { lio: false },
     story: `
       points:lio:2
-      reform backlash
       points:sae:2
-      left to themselves
       points:lio:2
       points:sae:2
     `,

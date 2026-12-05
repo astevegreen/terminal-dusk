@@ -6,7 +6,6 @@ describeCard("e1-lio-010", "Arrest of Aldrich Ames", [
     it: "when LIO draws 3",
     draw: 3,
     story: `
-      mole exposed
       points:lio:1
       reveal:sae
       draw:lio:3
@@ -20,7 +19,6 @@ describeCard("e1-lio-010", "Arrest of Aldrich Ames", [
     it: "when LIO draws 4",
     draw: 4,
     story: `
-      mole exposed
       points:lio:1
       reveal:sae
       draw:lio:4

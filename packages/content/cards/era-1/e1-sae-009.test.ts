@@ -7,7 +7,6 @@ describeCard("e1-sae-009", "Belgrade Embassy Bombing", [
     draw: 2,
     story: `
       points:lio:2
-      embassy hit
       draw:sae:2
       points:lio:1
       points:lio:2
@@ -19,7 +18,6 @@ describeCard("e1-sae-009", "Belgrade Embassy Bombing", [
     draw: 3,
     story: `
       points:lio:2
-      embassy hit
       draw:sae:3
       points:sae:3
       points:lio:2

@@ -8,7 +8,6 @@ describeCard("e1-neu-002", "Asian Financial Crisis", [
   ...bothSidesAsked(
     {
       yesYes: `
-        contagion
         draw:lio:3
         points:lio:2
         mod:lio:-1:min1
@@ -19,7 +18,6 @@ describeCard("e1-neu-002", "Asian Financial Crisis", [
         points:sae:1
       `,
       yesNo: `
-        contagion
         draw:lio:3
         points:lio:2
         mod:lio:-1:min1
@@ -31,7 +29,6 @@ describeCard("e1-neu-002", "Asian Financial Crisis", [
         points:lio:1
       `,
       noYes: `
-        contagion
         draw:lio:3
         triggerSet:turnEnd
         points:sae:2
@@ -43,7 +40,6 @@ describeCard("e1-neu-002", "Asian Financial Crisis", [
         points:sae:1
       `,
       noNo: `
-        contagion
         draw:lio:3
         triggerSet:turnEnd
         triggerSet:turnEnd
@@ -62,7 +58,6 @@ describeCard("e1-neu-002", "Asian Financial Crisis", [
   ...bothSidesAsked(
     {
       yesYes: `
-        contagion
         draw:lio:2
         points:lio:2
         mod:lio:-1:min1
@@ -73,7 +68,6 @@ describeCard("e1-neu-002", "Asian Financial Crisis", [
         points:sae:1
       `,
       yesNo: `
-        contagion
         draw:lio:2
         points:lio:2
         mod:lio:-1:min1
@@ -82,7 +76,6 @@ describeCard("e1-neu-002", "Asian Financial Crisis", [
         points:sae:2
       `,
       noYes: `
-        contagion
         draw:lio:2
         points:sae:2
         mod:sae:-1:min1
@@ -91,7 +84,6 @@ describeCard("e1-neu-002", "Asian Financial Crisis", [
         points:sae:1
       `,
       noNo: `
-        contagion
         draw:lio:2
         points:sae:2
         points:lio:2
@@ -107,7 +99,6 @@ describeCard("e1-neu-002", "Asian Financial Crisis", [
     draw: 4,
     story: `
       points:lio:2
-      contagion
       draw:sae:4
       triggerSet:turnEnd
       triggerSet:turnEnd

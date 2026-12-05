@@ -5,10 +5,6 @@
   "affiliation": "neutral",
   "effect": [
     {
-      "op": "marker",
-      "label": "record heat"
-    },
-    {
       "op": "modifier",
       "mod": {
         "hook": "opsValue",
@@ -23,7 +19,7 @@
   ],
   "text": {
     "name": "Heat Dome Summer",
-    "rules": "Record \"record heat\". For the rest of this turn, each spend by either side is worth 1 less (never below 1).",
+    "rules": "For the rest of this turn, each spend by either side is worth 1 less (never below 1).",
     "history": "The years 2023 and 2024 were the warmest in the instrumental record, with prolonged heat waves across several continents.",
     "art": "art/ef-neu-002"
   }

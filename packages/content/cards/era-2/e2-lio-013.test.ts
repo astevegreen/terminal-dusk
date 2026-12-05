@@ -6,7 +6,6 @@ describeCard("e2-lio-013", "India-US Nuclear Deal", [
     it: "when SAE says no",
     yes: { sae: false },
     story: `
-      new partner
       points:lio:2
       points:lio:1
       points:sae:2
@@ -18,7 +17,6 @@ describeCard("e2-lio-013", "India-US Nuclear Deal", [
     it: "when SAE says yes",
     yes: { sae: true },
     story: `
-      new partner
       points:lio:2
       points:sae:1
       mod:sae:-1:min1
@@ -32,7 +30,6 @@ describeCard("e2-lio-013", "India-US Nuclear Deal", [
     map: true,
     yes: { sae: false },
     story: `
-      new partner
       points:lio:2
       points:lio:1
       escalation:2:1
@@ -47,7 +44,6 @@ describeCard("e2-lio-013", "India-US Nuclear Deal", [
     map: true,
     yes: { sae: true },
     story: `
-      new partner
       points:lio:2
       points:sae:1
       mod:sae:-1:min1

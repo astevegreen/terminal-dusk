@@ -5,7 +5,6 @@ describeCard("e1-lio-011", "Dot-com Boom", [
   {
     it: "plays out as its text says",
     story: `
-      network effect
       points:lio:1
       triggerSet:cardPlayed
       points:sae:2

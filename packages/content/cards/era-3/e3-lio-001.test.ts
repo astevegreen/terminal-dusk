@@ -7,7 +7,6 @@ describeCard("e3-lio-001", "Stuxnet", [
     draw: 1,
     story: `
       draw:lio:1
-      cyberweapon loose
       points:sae:1
       points:sae:2
       points:lio:2
@@ -19,7 +18,6 @@ describeCard("e3-lio-001", "Stuxnet", [
     draw: 2,
     story: `
       draw:lio:2
-      cyberweapon loose
       points:sae:1
       points:sae:2
       points:lio:2
@@ -31,7 +29,6 @@ describeCard("e3-lio-001", "Stuxnet", [
     draw: 3,
     story: `
       draw:lio:3
-      centrifuges spin apart
       points:lio:2
       points:sae:2
       points:lio:2
@@ -44,7 +41,6 @@ describeCard("e3-lio-001", "Stuxnet", [
     draw: 1,
     story: `
       draw:lio:1
-      cyberweapon loose
       points:sae:1
       points:sae:2
       points:lio:2
@@ -57,7 +53,6 @@ describeCard("e3-lio-001", "Stuxnet", [
     draw: 2,
     story: `
       draw:lio:2
-      centrifuges spin apart
       points:lio:2
       points:sae:2
       points:lio:2
