@@ -280,6 +280,8 @@ When `agy` reports a model out of usage, the script writes down when it resets (
 
 **Expect Gemini to be unavailable sometimes.** Google cut AI Pro quotas four times between December 2025 and March 2026, with week-long lockouts reported. The spec, weekly and narrative audits are optional: if one fails, the pipeline continues and the comment says it was skipped. The pull request audit is a merge gate, but when it can't run (verdict `retry`) a pull request off the rail paths merges on the reviewer, CI and Sonar and is listed under "agy audit owed" in `docs/follow-ups.md`, to be audited when agy answers again (your yes, 4 Dec 2026). A pull request on a rail path still waits and the audit runs again by itself; it never waits for you.
 
+**Docs-only changes get a quick CI.** A pull request that changes only Markdown or text under `docs/` (or the root README or SECURITY notes) skips the heavy CI jobs, and the required checks still pass in about a minute (your yes, 4 Dec 2026). CLAUDE.md, `.claude/`, workflows, code, `docs/architecture.md` and `docs/design/tutorial.md` always get the full run.
+
 ## Quality gates
 
 Five layers check every change, cheapest first, so most problems are caught before they cost review time. You are the last layer, and you judge behaviour, not code.
