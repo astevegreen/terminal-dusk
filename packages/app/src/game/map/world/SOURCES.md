@@ -11,7 +11,11 @@ the two files committed here.
 
 Downloads:
 
-- Picture: https://visibleearth.nasa.gov/images/73909, the 5400 by 2700 JPEG.
+- Pictures: NASA's July 2004 Blue Marble with topography and bathymetry, image record 73751. Visible Earth's pages
+  now send you to NASA's Earth Observatory homepage, but the files still download from NASA's image server:
+  https://eoimages.gsfc.nasa.gov/images/imagerecords/73000/73751/world.topo.bathy.200407.3x5400x2700.jpg and
+  https://eoimages.gsfc.nasa.gov/images/imagerecords/73000/73751/world.topo.bathy.200407.3x21600x10800.jpg (27 MB;
+  the committed sharp tiles were built from it on 5 Dec 2026).
 - Countries: https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson
   (the newest file, not a numbered release: the committed `worldArt.json` was built from the copy downloaded on 29 Oct 2026)
 
@@ -35,7 +39,8 @@ the credit. Its logo is not used: NASA does not allow the logo to suggest it end
 
 ## Rebuilding
 
-1. Save both downloads in `packages/app/map-sources/` (git ignores that folder; `map-sources/` at the top of the
+1. Save the downloads in `packages/app/map-sources/` (the 21600 pixel picture too, or the sharp tiles come out blurrier
+   and `sharpZoom.e2e.ts` fails) (git ignores that folder; `map-sources/` at the top of the
    repository works too).
 2. Run `pnpm --filter @terminal-dusk/app map:build`.
 3. Run the app's tests: `worldArt.test.ts` checks every game country has a shape around its place, and that both

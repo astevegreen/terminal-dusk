@@ -9,22 +9,21 @@ import { startSixRegionGame } from "./start.ts";
 
 /**
  * The most screen pixels a tile's pixel may cover at the deepest zoom. The goal is 1.5 (#878), which the tiles reach
- * built from NASA's 21600 pixel picture; built from the 5400 pixel one on disk (2.1 pixels to a map unit) the deepest
- * zoom on a phone with 3 pixels to the CSS pixel shows each pixel about 2.1 times larger, against about 1.5 times
- * that for the first picture. Tighten this to 1.6 when the tiles are rebuilt from the larger source. It holds at the
- * phone and 1280x800 sizes (sharpZoom.e2e.ts); a large screen zooms deeper (the deepest zoom is MAX_ZOOM times the
- * whole map, which is drawn larger there), so there the check is MIN_GAIN.
+ * built from NASA's 21600 pixel picture (3 pixels to a map unit, sharpTiles.mjs); 1.6 leaves a little for rounding.
+ * Built from the 5400 pixel picture instead, a phone with 3 pixels to the CSS pixel showed each pixel about 2.1 times
+ * larger, which fails this. It holds at the phone and 1280x800 sizes (sharpZoom.e2e.ts); a large screen zooms deeper
+ * (the deepest zoom is MAX_ZOOM times the whole map, which is drawn larger there), so there the check is MIN_GAIN.
  */
-export const MAX_MAGNIFICATION = 2.3;
+export const MAX_MAGNIFICATION = 1.6;
 
 /**
  * How many times sharper than the first picture the tiles must show the world at the deepest zoom, on any screen: the
  * two pictures are drawn at the same zoom, so this is the tiles' pixels to a map unit over the first picture's. Built
- * from the 5400 pixel source the tiles keep its 2.1 pixels to the unit, while the first picture shrinks the crop's 4200
- * source pixels across to 2800 (1.4 to the unit): 1.5, less a little for rounding. Raise it to 2.1 with the 21600
- * pixel source (3 pixels to the unit, sharpTiles.mjs).
+ * from NASA's 21600 pixel source the tiles have 3 pixels to the unit (sharpTiles.mjs), while the first picture shrinks
+ * the crop's 1960 units to 2800 pixels across (1.43 to the unit): 2.1, less a little for rounding. Tiles built from the
+ * 5400 pixel source would reach only about 1.5 and fail this.
  */
-export const MIN_GAIN = 1.45;
+export const MIN_GAIN = 2.05;
 
 const world = (area: Locator): Locator => area.locator(".dm-world");
 
