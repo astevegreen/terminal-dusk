@@ -24,6 +24,7 @@
   "text": {
     "name": "Peace Mission 2005",
     "rules": "SAE spends 2 points on one action. For the rest of this turn, each spend by SAE is worth 1 more.",
+    "playerText": "SAE spends 2 points on one action, then each spend by SAE is worth 1 more for the rest of the turn.",
     "history": "In August 2005 Russia and China held Peace Mission 2005, their first joint military exercise, with around 10,000 troops in Russia's Far East and on China's Shandong peninsula.",
     "art": "art/e2-sae-010"
   }

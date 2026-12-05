@@ -58,6 +58,7 @@
   "text": {
     "name": "India-US Nuclear Deal",
     "rules": "LIO spends 2 points on one action. SAE chooses: Court India too? If yes, SAE spends 1 point on actions, then for the rest of this turn, each spend by SAE is worth 1 less (never below 1); if no, LIO spends 1 point on actions. Lower Escalation by 1.",
+    "playerText": "LIO spends 2 points on one action. SAE chooses whether to court India too. Yes: SAE spends 1 point, then each spend by SAE is worth 1 less for the rest of the turn (never below 1). No: LIO spends 1 point. Either way, Escalation drops by 1.",
     "history": "The United States and India announced a civil nuclear cooperation initiative on 18 July 2005; the Nuclear Suppliers Group granted India a waiver on 6 September 2008 and the bilateral \"123 Agreement\" was signed on 10 October 2008.",
     "art": "art/e2-lio-013"
   }

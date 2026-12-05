@@ -44,6 +44,7 @@
   "text": {
     "name": "Chinese Anti-Satellite Test",
     "rules": "Draw from SAE's Contingency deck. If the result is 3 or more, SAE spends 2 points on one action; otherwise, SAE spends 1 point on actions, then LIO spends 1 point on actions. Raise Escalation by 1.",
+    "playerText": "Draw from SAE's deck (the World deck when LIO plays this). 3 or more: SAE spends 2 points on one action. Otherwise: SAE spends 1 point, then LIO spends 1 point. Whatever the draw, Escalation rises by 1.",
     "history": "On 11 January 2007 China destroyed one of its own defunct weather satellites with a ground-launched missile, creating more than 3,000 pieces of trackable debris; it acknowledged the test on 23 January.",
     "art": "art/e2-sae-013"
   }
