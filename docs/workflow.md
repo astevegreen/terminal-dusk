@@ -278,7 +278,7 @@ When `agy` reports a model out of usage, the script writes down when it resets (
 
 **How Claude uses the findings.** The night shift's `implement-issue` skill reads any Gemini comment on its issue or pull request, checks each point against the code and the spec, applies the valid ones, and replies with what it rejected and why. A Gemini "blocker" on a pull request keeps it `held` until Claude has answered it.
 
-**Expect Gemini to be unavailable sometimes.** Google cut AI Pro quotas four times between December 2025 and March 2026, with week-long lockouts reported. The spec, weekly and narrative audits are optional: if one fails, the pipeline continues and the comment says it was skipped. The pull request audit is a merge gate: if it can't run, the pull request waits and the audit runs again by itself (verdict `retry`); it never merges unaudited and never waits for you.
+**Expect Gemini to be unavailable sometimes.** Google cut AI Pro quotas four times between December 2025 and March 2026, with week-long lockouts reported. The spec, weekly and narrative audits are optional: if one fails, the pipeline continues and the comment says it was skipped. The pull request audit is a merge gate, but when it can't run (verdict `retry`) a pull request off the rail paths merges on the reviewer, CI and Sonar and is listed under "agy audit owed" in `docs/follow-ups.md`, to be audited when agy answers again (your yes, 4 Dec 2026). A pull request on a rail path still waits and the audit runs again by itself; it never waits for you.
 
 ## Quality gates
 

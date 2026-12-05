@@ -32,6 +32,38 @@ test("the required gate job needs every other job but the Windows one, and fails
   assert.match(gate, /if: \$\{\{ !cancelled\(\) \}\}/, "without it a failed need skips gate, and a skipped check passes");
   assert.match(gate, /select\(\.value\.result != "success"\)/);
   assert.match(gate, /exit 1/);
+  // A skipped job passes only when the changes job itself passed and said docs-only, and never the changes job.
+  assert.match(
+    gate,
+    /if \.changes\.result == "success" and \.changes\.outputs\["docs-only"\] == "true" then "true" else "false" end/,
+  );
+  assert.match(gate, /select\(\(\$docs == "true" and \.key != "changes" and \.value\.result == "skipped"\) \| not\)/);
+});
+
+// The only job-level `if:` a heavy job may have: the docs-only skip, which "gate" accepts only on a docs-only change.
+const DOCS_SKIP = /^ {4}needs: changes\n {4}if: needs\.changes\.outputs\.docs-only != 'true'\n/m;
+const jobIfs = (job) => job.match(/^ {4}if:.*$/gm) ?? [];
+
+test("on a docs-only pull request the heavy jobs skip, and every other change runs them all", () => {
+  const ci = jobs(read("ci.yml"));
+  for (const id of ["checks", "test-count", "fuzz", "e2e", "db", "deps"]) {
+    assert.match(ci.get(id), DOCS_SKIP, `${id} doesn't skip on docs-only`);
+    assert.equal(jobIfs(ci.get(id)).length, 1, `${id} has another job-level if:`);
+  }
+  // tools-windows is a required check of its own: it skips on docs-only (a skipped job passes), but runs when the
+  // changes job failed, so a broken changes job can't skip it.
+  assert.match(
+    ci.get("tools-windows"),
+    /^ {4}needs: changes\n {4}if: \$\{\{ !cancelled\(\) && needs\.changes\.outputs\.docs-only != 'true' \}\}\n/m,
+  );
+  const changes = ci.get("changes");
+  assert.equal(jobIfs(changes).length, 0, "the changes job itself is conditional");
+  assert.match(changes, /docs-only: \$\{\{ steps\.docs\.outputs\.docs-only \}\}/);
+  // A push to main is never docs-only; a pull request asks the script, unless it changes the script or what it reads.
+  assert.match(changes, /docs=false\n\s+if \[ "\$GITHUB_EVENT_NAME" = "pull_request" \]; then\n\s+docs=\$\(node tools\/gates\/docs-only\.mjs --base "\$BASE_SHA"\)\n/);
+  assert.match(changes, /\n {12}changed=\$\(git diff --no-renames --name-only "\$BASE_SHA" HEAD\)\n/);
+  assert.match(changes, /if grep -qx 'tools\/gates\/docs-only\\\.mjs' <<< "\$changed"; then docs=false; fi/);
+  assert.match(changes, /echo "docs-only=\$docs" >> "\$GITHUB_OUTPUT"/);
 });
 
 // A job's steps, each as its text from its `      - ` line to the next.
@@ -48,7 +80,8 @@ test("the gate, the test count and the full fuzz run in parallel, each its own j
 
 test("the fuzz plays 10,000 games on main and sizes a pull request's run by what it changed", () => {
   const [id, job] = [...jobs(read("ci.yml"))].find(([, text]) => /suites\.mjs fuzz --games/.test(text));
-  assert.doesNotMatch(job, /^ {4}if:/m, `${id} has a job-level if:`);
+  assert.equal(jobIfs(job).length, 1, `${id} has a job-level if: besides the docs-only skip`);
+  assert.match(job, DOCS_SKIP);
   assert.match(steps(job)[0], /fetch-depth: 0/, `${id}: the base commit is not checked out`);
   const run = steps(job).find((s) => /suites\.mjs fuzz --games/.test(s));
   assert.match(
@@ -65,8 +98,9 @@ test("the fuzz plays 10,000 games on main and sizes a pull request's run by what
 test("the test count fails closed: its job runs on every event, and the compare runs on every pull request", () => {
   const ci = jobs(read("ci.yml"));
   const [id, job] = [...ci].find(([, text]) => /test-count\.mjs --compare/.test(text));
-  // A job skipped by a job-level `if:` counts as passing, so the job itself is never conditional.
-  assert.doesNotMatch(job, /^ {4}if:/m, `${id} has a job-level if:`);
+  // A job skipped by a job-level `if:` counts as passing, so its only one is the docs-only skip that "gate" checks.
+  assert.equal(jobIfs(job).length, 1, `${id} has a job-level if: besides the docs-only skip`);
+  assert.match(job, DOCS_SKIP);
   const count = steps(job).find((s) => /test-count\.mjs --compare/.test(s));
   assert.match(count, /if: github\.event_name == 'pull_request'\n/, "the compare is skipped on no pull request");
   // The compare's last line runs whether or not the base counts came from the cache.
@@ -99,7 +133,7 @@ test("base counts come from main's own push run, never a cache a pull request co
   const count = all.find((s) => /test-count\.mjs --compare/.test(s));
   assert.match(count, /main="\$RUNNER_TEMP\/main-counts\/test-counts\.json"/);
   // The diff is its own command, so a failed diff stops the step instead of reading as "unchanged".
-  assert.match(count, /\n\s+changed=\$\(git diff --name-only "\$BASE_SHA" HEAD\)\n/);
+  assert.match(count, /\n {10}changed=\$\(git diff --name-only "\$BASE_SHA" HEAD\)\n/);
   assert.match(
     count,
     /if \[ -s "\$main" \] && ! grep -qE '\^tools\/gates\/\(test-count\|count-reporter\)\\.mjs\$' <<< "\$changed"; then\n/,
@@ -183,7 +217,9 @@ test("the e2e suite runs as shards that together cover every test file, each rep
   assert.deepEqual(list, Array.from({ length: list.length }, (_, i) => i + 1));
   assert.match(job, /\n {6}fail-fast: false\n/);
   const run = steps(job).find((s) => /test:e2e/.test(s));
-  assert.match(run, new RegExp(String.raw`--shard="\$SHARD/${list.length}"`));
+  // Each shard's files come from the time-balanced split (e2e-shards.mjs), for as many shards as the matrix lists.
+  assert.match(run, new RegExp(String.raw`files=\$\(node tools/gates/e2e-shards\.mjs --shard "\$SHARD/${list.length}"\)\n`));
+  assert.match(run, /pnpm --filter @terminal-dusk\/app test:e2e \$files\n/);
   assert.match(run, /SHARD: \$\{\{ matrix\.shard \}\}/);
   const upload = steps(job).find((s) => /uses: actions\/upload-artifact@/.test(s));
   // Shards uploading under one name would collide and lose a report.
