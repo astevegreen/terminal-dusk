@@ -35,6 +35,7 @@
   "text": {
     "name": "Cox Report",
     "rules": "Draw from SAE's Contingency deck. If the result is 3 or more, SAE spends 2 points on one action; otherwise, LIO spends 1 point on actions.",
+    "playerText": "Draw from SAE's deck (the World deck when LIO plays this). 3 or more: SAE spends 2 points on one action. Otherwise: LIO spends 1 point.",
     "history": "The US congressional Cox Report, released on 25 May 1999, alleged that China had obtained design information on US nuclear warheads through espionage over two decades.",
     "art": "art/e1-sae-013"
   }

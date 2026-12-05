@@ -31,6 +31,7 @@
   "text": {
     "name": "Golden Shield",
     "rules": "SAE spends 1 point on actions. After each later card LIO plays this turn, SAE spends 1 point on actions.",
+    "playerText": "SAE spends 1 point now, and 1 more after each later card LIO plays this turn.",
     "history": "China's Ministry of Public Security launched the Golden Shield project in 1998; the filtering and surveillance system, widely known as the Great Firewall, was operational by 2003.",
     "art": "art/e1-sae-003"
   }

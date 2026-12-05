@@ -53,6 +53,7 @@
   "text": {
     "name": "Taiwan Strait Crisis",
     "rules": "LIO chooses: Send the carriers? If yes, LIO spends 2 points on one action, then for the rest of this turn, each spend by LIO is worth 1 less (never below 1); if no, SAE spends 3 points on one action. Raise Escalation by 1.",
+    "playerText": "LIO chooses whether to send the carriers. Yes: LIO spends 2 points on one action, then each spend by LIO is worth 1 less for the rest of the turn (never below 1). No: SAE spends 3 points on one action. Either way, Escalation rises by 1.",
     "history": "China fired missiles into waters near Taiwan and held exercises from July 1995 to March 1996, ahead of Taiwan's first direct presidential election on 23 March 1996; the United States sent two aircraft-carrier groups to the area in March 1996.",
     "art": "art/e1-sae-007"
   }
