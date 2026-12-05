@@ -4,10 +4,10 @@ import { answerToTheEnd } from "./finishGame.ts";
 import { menuClick, openDetails } from "./menu.ts";
 import { openOwnerGame } from "./start.ts";
 
+// The side picker's notes, in a player's words (#912).
 const SIX_REGION_MAP_NOTE =
-  "First deck on the six-region map (placeholder stabilities, battlegrounds and starting influence)";
-const FREE_MAP_NOTE =
-  "The free game: The Thaw (Era 1, 1991–2001) only, 3 turns, on the six-region map (placeholder stabilities, battlegrounds and starting influence)";
+  "First deck, the base game: 10 turns. The Thaw (Era 1) starts, The Shock (Era 2) joins on turn 4, The Fracture (Era 3) on turn 6";
+const FREE_MAP_NOTE = "The free game: The Thaw (Era 1, 1991–2001) only, 3 turns";
 
 test("play against the AI: pick LIO and tap through a whole game against the worker AI", async ({ page }) => {
   test.setTimeout(180_000);

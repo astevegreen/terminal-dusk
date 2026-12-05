@@ -8,18 +8,17 @@ import { expectFullGameOffer } from "./fullGameOffer.ts";
 import { OWNER_PAGE, fixRandom } from "./start.ts";
 
 const FREE_NOTE = "The free game: The Thaw (Era 1, 1991–2001) only, 3 turns";
-const FREE_MAP_NOTE = `${FREE_NOTE}, on the six-region map (placeholder stabilities, battlegrounds and starting influence)`;
 const GAMES = [
   {
     button: "Play against the AI",
     game: "The base game, all three eras,",
-    full: /^First deck on the six-region map/,
+    full: /^First deck, the base game: 10 turns/,
     turns: 10,
   },
   { button: "Play the 2025-2027 game", game: "The 2025-2027 game", full: /^The 2025-2027 game: 11 turns/, turns: 11 },
 ] as const;
 /** A free player's side picker note on a Full Game entry: whose game it is, then the free game's own note (#913). */
-const freeNote = (game: string): string => `${game} is part of the Full Game. This is t${FREE_MAP_NOTE.slice(1)}`;
+const freeNote = (game: string): string => `${game} is part of the Full Game. This is t${FREE_NOTE.slice(1)}`;
 
 /** A seed whose games against the Easy AI go on past Era 1: on the map the score track can end one before. */
 const PAST_ERA_1_SEED = 6;

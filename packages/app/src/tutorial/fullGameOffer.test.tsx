@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { flush } from "../vsAi/test/scriptedHuman.ts";
 import { standInAi } from "../vsAi/test/standInAi.ts";
 import { tutorialEdition } from "./edition.ts";
-import { FullGameOffer, OFFER_BUY, OFFER_PLACEHOLDER_LABEL, OFFER_TEXT } from "./FullGameOffer.tsx";
+import { FullGameOffer, OFFER_BUY, OFFER_TEXT, OFFER_TITLE } from "./FullGameOffer.tsx";
 import { playUntil, pub } from "./test/playTutorial.ts";
 import { createTutorialSession } from "./tutorialSession.ts";
 import type { TutorialSession } from "./tutorialSession.ts";
@@ -50,7 +50,7 @@ describe("the end of the tutorial's game", () => {
     const out = draw(started, "free");
     expect(out).toContain("Game over: ");
     expect(out).toContain(OFFER_TEXT);
-    expect(out).toContain(OFFER_PLACEHOLDER_LABEL);
+    expect(out).not.toMatch(/placeholder/i);
     expect(out).toMatch(new RegExp(`<button[^>]*disabled[^>]*>${OFFER_BUY}</button>`));
     // The offer is on the page under the game; New game waits in the strip's closed menu (#770).
     expect(out).toMatch(/<div[^>]*class="game-menu-body" hidden="">[^]*?>New game<\/button>[^]*?<\/div>/);
@@ -76,9 +76,10 @@ describe("the end of the tutorial's game", () => {
 });
 
 describe("the Full Game offer", () => {
-  it("labels its placeholder words and shows a 44 px buy button that cannot be tapped yet", () => {
+  it("has its title, no placeholder label (#912), and a 44 px buy button that cannot be tapped yet", () => {
     const out = renderToString(<FullGameOffer />);
-    expect(out).toContain(OFFER_PLACEHOLDER_LABEL);
+    expect(out).toContain(`<h2>${OFFER_TITLE}</h2>`);
+    expect(out).not.toMatch(/placeholder/i);
     expect(out).toMatch(/<button[^>]*disabled/);
     expect(out).toContain("min-height:44px");
   });

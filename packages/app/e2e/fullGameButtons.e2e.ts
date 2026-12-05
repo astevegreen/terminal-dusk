@@ -6,8 +6,7 @@ import { box, expectNoPageScroll, shoot } from "./measure.ts";
 import { OWNER_PAGE } from "./start.ts";
 
 const FREE_BUTTON = "Play the free game: The Thaw (Era 1)";
-const FREE_NOTE =
-  "the free game: The Thaw (Era 1, 1991–2001) only, 3 turns, on the six-region map (placeholder stabilities, battlegrounds and starting influence)";
+const FREE_NOTE = "the free game: The Thaw (Era 1, 1991–2001) only, 3 turns";
 const FULL_GAME = [
   {
     button: "Play against the AI",

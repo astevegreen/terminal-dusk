@@ -32,8 +32,8 @@ async function platform(href: string) {
 }
 
 describe("the web Platform's purchases (#685)", () => {
-  it("says, labelled as a placeholder, that a web purchase does not unlock other platforms", () => {
-    expect(WEB_PURCHASE_NOTE).toMatch(/^Placeholder: .*does not unlock other platforms/);
+  it("says, in a player's words with no placeholder label (#912), that a web purchase does not unlock other platforms", () => {
+    expect(WEB_PURCHASE_NOTE).toBe("A purchase on the web does not unlock other platforms.");
   });
 
   it("offers unlock, restore and redeemCode, and opens the pay page in this tab", async () => {

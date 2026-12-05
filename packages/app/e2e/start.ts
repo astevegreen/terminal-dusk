@@ -56,7 +56,7 @@ export const NO_MAP_PAGE = "/e2e/nomap/index.html";
 
 /** Each full game's home button, and how its side picker's note starts. */
 const OWNER_NOTES = {
-  "Play against the AI": /^First deck on the six-region map/,
+  "Play against the AI": /^First deck, the base game: 10 turns/,
   "Play the 2025-2027 game": /^The 2025-2027 game: 11 turns/,
 } as const;
 

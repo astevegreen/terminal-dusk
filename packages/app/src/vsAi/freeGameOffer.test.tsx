@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { vsAiGames } from "../App.tsx";
 import { cardAffiliation, cardQuestion } from "../testMode/fixture.ts";
 import { createLocalMatch } from "../transport/localMatch.ts";
-import { OFFER_BUY, OFFER_PLACEHOLDER_LABEL, OFFER_TEXT } from "../tutorial/FullGameOffer.tsx";
+import { OFFER_BUY, OFFER_TEXT } from "../tutorial/FullGameOffer.tsx";
 import { createVsAiSession } from "./session.ts";
 import type { VsAiSession } from "./session.ts";
 import { flush, playOut } from "./test/scriptedHuman.ts";
@@ -44,7 +44,7 @@ describe("the end of a game against the AI (#668)", () => {
   it("a finished free game shows the result and the offer, with a 44 px buy button that is disabled", () => {
     const out = draw(finished, { ...plain, offerFullGame: true });
     expect(out).toContain("Game over: ");
-    expect(out).toContain(OFFER_PLACEHOLDER_LABEL);
+    expect(out).not.toMatch(/placeholder/i);
     expect(out).toContain(OFFER_TEXT);
     const buy = new RegExp(`<button[^>]*>${OFFER_BUY}</button>`).exec(out)?.[0];
     expect(buy).toContain("disabled");
