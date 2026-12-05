@@ -59,14 +59,14 @@ const cardOf = (frame: Frame): string => frame.view.mine!.hand.find((c) => (prin
 
 describe("pointsReason", () => {
   it("names each change after the printed value: Unified command, a modifier's card, the floor", () => {
-    expect(pointsReason(2, [{ source: "unifiedCommand", add: 1 }], cardName)).toBe("2, +1 Unified command");
-    expect(pointsReason(2, [{ source: "t9", add: -1 }], cardName)).toBe("2, -1 Test card 9");
+    expect(pointsReason(2, [{ kind: "unifiedCommand", add: 1 }], cardName)).toBe("2, +1 Unified command");
+    expect(pointsReason(2, [{ kind: "modifier", card: "t9", add: -1 }], cardName)).toBe("2, -1 Test card 9");
     expect(
       pointsReason(
         1,
         [
-          { source: "t9", add: -3 },
-          { source: "floor", add: 2 },
+          { kind: "modifier", card: "t9", add: -3 },
+          { kind: "floor", add: 2 },
         ],
         cardName,
       ),

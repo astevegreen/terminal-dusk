@@ -4,8 +4,11 @@
 import { pointsBonus } from "./abilities.ts";
 import type { CardId, PublicState, Side } from "./types.ts";
 
-/** One change to the printed value: a modifier's card, the "never below 0" floor, or Unified command's bonus. */
-export type PointsPart = { source: CardId | "floor" | "unifiedCommand"; add: number };
+/** One change to the printed value: a modifier (named by its card), the "never below 0" floor, or Unified command. */
+export type PointsPart =
+  | { kind: "modifier"; card: CardId; add: number }
+  | { kind: "floor"; add: number }
+  | { kind: "unifiedCommand"; add: number };
 
 /** The points a card played for its points would give `side` now, and the changes that make them, in order. */
 export type PointsParts = { total: number; parts: PointsPart[] };
@@ -23,14 +26,14 @@ export function pointsParts(pub: Pick<PublicState, "modifiers" | "abilities">, o
     if (mod.hook !== "opsValue" || (mod.side !== side && mod.side !== "both")) continue;
     let next = value + mod.add;
     if (mod.min !== undefined) next = Math.max(next, mod.min);
-    if (next !== value) parts.push({ source, add: next - value });
+    if (next !== value) parts.push({ kind: "modifier", card: source, add: next - value });
     value = next;
   }
   if (value < 0) {
-    parts.push({ source: "floor", add: -value });
+    parts.push({ kind: "floor", add: -value });
     value = 0;
   }
   const bonus = pointsBonus(pub, side);
-  if (bonus !== 0) parts.push({ source: "unifiedCommand", add: bonus });
+  if (bonus !== 0) parts.push({ kind: "unifiedCommand", add: bonus });
   return { total: value + bonus, parts };
 }

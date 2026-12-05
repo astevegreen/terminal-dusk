@@ -77,10 +77,10 @@ export type PointsWhy = (card: CardId) => string | undefined;
  * parts and their sum come from the engine through the host (handPointsIn).
  */
 export function pointsReason(printed: number, parts: readonly PointsPart[], label: Label): string {
-  const words = parts.map(({ source, add }) => {
-    if (source === "floor") return "not below 0";
-    const signed = add > 0 ? `+${add}` : `${add}`;
-    return `${signed} ${source === "unifiedCommand" ? "Unified command" : label(source)}`;
+  const words = parts.map((part) => {
+    if (part.kind === "floor") return "not below 0";
+    const signed = part.add > 0 ? `+${part.add}` : `${part.add}`;
+    return `${signed} ${part.kind === "unifiedCommand" ? "Unified command" : label(part.card)}`;
   });
   return [String(printed), ...words].join(", ");
 }

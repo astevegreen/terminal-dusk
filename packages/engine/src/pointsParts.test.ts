@@ -26,13 +26,16 @@ describe("pointsParts", () => {
 
   it("names Unified command's ready bonus last: 2, +1 Unified command makes 3", () => {
     const pub: Pub = { modifiers: [], abilities: command(true) };
-    expect(pointsParts(pub, 2, "sae")).toEqual({ total: 3, parts: [{ source: "unifiedCommand", add: 1 }] });
+    expect(pointsParts(pub, 2, "sae")).toEqual({ total: 3, parts: [{ kind: "unifiedCommand", add: 1 }] });
     expect(pointsParts({ ...pub, abilities: command(false) }, 2, "sae")).toEqual({ total: 2, parts: [] });
   });
 
   it("names the card whose modifier changed the value: 2, -1 Desert Storm Coalition makes 1", () => {
     const pub: Pub = { modifiers: [mod("e1-lio-006", "sae", -1)] };
-    expect(pointsParts(pub, 2, "sae")).toEqual({ total: 1, parts: [{ source: "e1-lio-006", add: -1 }] });
+    expect(pointsParts(pub, 2, "sae")).toEqual({
+      total: 1,
+      parts: [{ kind: "modifier", card: "e1-lio-006", add: -1 }],
+    });
   });
 
   it("leaves out modifiers for the other side and those that changed nothing", () => {
@@ -42,7 +45,7 @@ describe("pointsParts", () => {
 
   it("gives the change a modifier really made after its own min", () => {
     const pub: Pub = { modifiers: [mod("a", "both", -2, 1)] };
-    expect(pointsParts(pub, 2, "lio")).toEqual({ total: 1, parts: [{ source: "a", add: -1 }] });
+    expect(pointsParts(pub, 2, "lio")).toEqual({ total: 1, parts: [{ kind: "modifier", card: "a", add: -1 }] });
   });
 
   it("adds a floor part when the value would fall below 0", () => {
@@ -50,8 +53,8 @@ describe("pointsParts", () => {
     expect(pointsParts(pub, 1, "lio")).toEqual({
       total: 0,
       parts: [
-        { source: "a", add: -3 },
-        { source: "floor", add: 2 },
+        { kind: "modifier", card: "a", add: -3 },
+        { kind: "floor", add: 2 },
       ],
     });
   });

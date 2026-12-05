@@ -30,7 +30,7 @@ describe("handPointsIn", () => {
     const pub = { modifiers: [minusOneForSae] };
     expect(handPointsIn(withPublic(frames.sae, pub))("any", 2)).toEqual({
       total: 1,
-      parts: [{ source: "e1-lio-006", add: -1 }],
+      parts: [{ kind: "modifier", card: "e1-lio-006", add: -1 }],
     });
     expect(handPointsIn(withPublic(frames.lio, pub))("any", 2)).toEqual({ total: 2, parts: [] });
   });
@@ -42,7 +42,7 @@ describe("handPointsIn", () => {
     };
     expect(handPointsIn(withPublic(frames.sae, { abilities }))("any", 2)).toEqual({
       total: 3,
-      parts: [{ source: "unifiedCommand", add: 1 }],
+      parts: [{ kind: "unifiedCommand", add: 1 }],
     });
   });
 

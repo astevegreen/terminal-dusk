@@ -45,7 +45,7 @@ describe("the points shown are the points spent", () => {
     s = accepted(s, playAnswer(s, "sae", "s2", "event"));
     s = accepted(s, playAnswer(s, "lio", "l3", "points"));
     const parts = pointsParts(viewFor(s, "sae").public, opsOf(ruleset, "s3"), "sae");
-    expect(parts.parts).toEqual([{ source: "unifiedCommand", add: 1 }]);
+    expect(parts.parts).toEqual([{ kind: "unifiedCommand", add: 1 }]);
     const { shown, spent: paid } = shownAndSpent(s, "sae", "s3", ruleset);
     expect(paid).toEqual([shown]);
     expect(shown).toBe(opsOf(ruleset, "s3") + 1);
@@ -60,7 +60,7 @@ describe("the points shown are the points spent", () => {
     const rs = withCards(sideCard("l2", 1, [minusOne]), sideCard("s2", 3));
     let s = openWith(startGame(2, 2, rs, setupPlus({}, 2, 2)), "l1", "s1", rs).state;
     s = applied(s, playAnswer(s, "lio", "l2", "event"), rs).state;
-    expect(pointsParts(viewFor(s, "sae").public, 3, "sae").parts).toEqual([{ source: "l2", add: -1 }]);
+    expect(pointsParts(viewFor(s, "sae").public, 3, "sae").parts).toEqual([{ kind: "modifier", card: "l2", add: -1 }]);
     const { shown, spent: paid } = shownAndSpent(s, "sae", "s2", rs);
     expect(shown).toBe(2);
     expect(paid).toEqual([2]);
