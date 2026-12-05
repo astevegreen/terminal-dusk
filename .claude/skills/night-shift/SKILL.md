@@ -74,8 +74,10 @@ Run `Q next night --fixes-done <held pull requests fixed so far tonight>`, act o
    - a reviewer [blocker] or verdict `fix`, before this task's fix pass: step 3.4, then 3.1 again.
    - verdict `hold` (the rail audit says it loosens a check, guard, gate, hook or required review):
      `Q move <pr> held --rail --note "<its why>"`. It waits for the owner.
-   - verdict `retry` (agy's review or the rail audit couldn't run): leave the pull request as it is and stop (step
-     4); tomorrow's night shift adopts it. A machine failure never waits for the owner.
+   - verdict `retry` on a pull request that touches a rail path (CLAUDE.md, Finishing, step 2): leave it as it is
+     and stop (step 4); tomorrow's night shift adopts it. A machine failure never waits for the owner. Off the rail
+     paths, `retry` doesn't wait: go on as below with `--note "agy audit owed: <its why>"`, and list the number in
+     step 4's log as "agy audit owed"; the next day session adds it to that list in `docs/follow-ups.md`.
    - a [blocker] still left after the fix pass: `Q move <pr> held --blocker --note "<the blockers>"` (agy's verdict
      lists its blockers without the tag). A refused hold never means merge: do what its `do` says.
    - otherwise: `Q move <pr> merging`, adding `--note "<the [minor] concerns and agy's notes>"` when there are any:
@@ -94,4 +96,5 @@ pinned issue "Night shift log":
 - for each held item, the blocker or the rail audit's reason; design questions reach the owner only through the
   digest
 - anything skipped, and why
+- "agy audit owed:" and the pull requests that merged on a `retry` (step 3.3), when there are any
 Keep it under 25 lines: the owner reads it on their phone in the morning, so those items and nothing else. Then run `git worktree prune`.

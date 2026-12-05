@@ -15,9 +15,49 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Whether this pull request changes only documentation (tools/gates/docs-only.mjs: Markdown or text under docs/, or
+  # the root README or SECURITY notes; never CLAUDE.md, .claude/, .github/ or any code). When it does, the heavy jobs
+  # below skip and "gate" passes on this job alone (owner's yes, 4 Dec 2026, item H of the merge-latency review). A push
+  # to main is never docs-only, so main's run stays full. When this job fails, the jobs that need it skip and "gate"
+  # fails.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      docs-only: ${{ steps.docs.outputs.docs-only }}
+    steps:
+      - uses: actions/checkout@v7
+        if: github.event_name == 'pull_request'
+        with:
+          # The base commit, to see what the pull request changed.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        if: github.event_name == 'pull_request'
+        with:
+          node-version: 24
+      - name: Docs only?
+        id: docs
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          docs=false
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            docs=$(node tools/gates/docs-only.mjs --base "$BASE_SHA")
+            # The pull request's own copy of the script can't skip its own checks. The diff is its own command, so a
+            # failed diff stops the step; --no-renames, so a file moved away still shows; a here-string, not a pipe, so
+            # grep -q quitting early can't fail the writer under pipefail and read as no match.
+            changed=$(git diff --no-renames --name-only "$BASE_SHA" HEAD)
+            if grep -qx 'tools/gates/docs-only\.mjs' <<< "$changed"; then docs=false; fi
+          fi
+          echo "Docs only: $docs"
+          echo "docs-only=$docs" >> "$GITHUB_OUTPUT"
+
   # The full gate, the test count and the full fuzz run as three jobs side by side, so CI takes as long as the slowest
   # of them, not their sum. Each one's result reaches main through the "gate" job at the end.
   checks:
+    needs: changes
+    if: needs.changes.outputs.docs-only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -40,9 +80,11 @@ jobs:
   # base commit uploaded, so a pull request no longer installs and runs the base's whole suite. Not the Actions cache:
   # a pull request's run reads its own cache scope before main's, so one commit could save counts that a later commit
   # compares with. Only a push to main makes a run that the artifact is read from. With no such artifact, or when the
-  # pull request changes how tests are counted, it counts the base itself as before. The job has no job-level `if:`:
-  # a skipped job counts as passing.
+  # pull request changes how tests are counted, it counts the base itself as before. Its only job-level `if:` is the
+  # docs-only skip: "gate" accepts a skipped job only when the changes job said docs-only.
   test-count:
+    needs: changes
+    if: needs.changes.outputs.docs-only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -120,6 +162,8 @@ jobs:
   # The fuzz: 10,000 random games on main, and on a pull request that changes the engine, content, host, AI, tests/
   # or the root install; 2,000 on any other pull request (tools/gates/fuzz-games.mjs). Nightly plays 10,000 on main.
   fuzz:
+    needs: changes
+    if: needs.changes.outputs.docs-only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -151,16 +195,18 @@ jobs:
   # The app's Playwright smoke tests (packages/app/e2e) at both sizes in playwright.config.ts, phone and desktop, so a
   # layout break (sideways scroll, buttons under 44 px) fails the pull request. Runs on every pull request, not only
   # ones that touch packages/app: the app renders what the engine and host produce. It gates merges through "gate".
-  # Three shards run side by side, each a third of the test files (Playwright's --shard), so the suite stays under the
-  # time limit as the screen overhaul adds tests at both sizes. Every shard runs every project; "gate" fails if any
-  # shard fails, and fail-fast is off so each shard reports its own failures.
+  # Five shards run side by side, each a fifth of the test files by measured time (tools/gates/e2e-shards.mjs and its
+  # e2e-durations.json), so no one shard draws the slow files and decides the round. Every shard runs every project;
+  # "gate" fails if any shard fails, and fail-fast is off so each shard reports its own failures.
   e2e:
+    needs: changes
+    if: needs.changes.outputs.docs-only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -174,10 +220,15 @@ jobs:
       # The Chromium build that matches the @playwright/test version packages/app already has, plus its system libraries.
       - name: Install Chromium
         run: pnpm --filter @terminal-dusk/app exec playwright install --with-deps chromium
-      - name: Playwright smoke tests, shard ${{ matrix.shard }} of 3
+      - name: Playwright smoke tests, shard ${{ matrix.shard }} of 5
         env:
           SHARD: ${{ matrix.shard }}
-        run: pnpm --filter @terminal-dusk/app test:e2e --shard="$SHARD/3"
+        run: |
+          # The shard's own file list (it fails rather than print none, which would run every file).
+          files=$(node tools/gates/e2e-shards.mjs --shard "$SHARD/5")
+          # Word-split on purpose: one argument per file (file names hold no spaces).
+          # shellcheck disable=SC2086
+          pnpm --filter @terminal-dusk/app test:e2e $files
       # The report holds each failed test's retry trace (playwright.config.ts): what the test's browser showed, logged
       # and fetched from the local e2e server while it played a throwaway local game. No real match or secret is in it.
       - name: Upload the Playwright report
@@ -192,6 +243,8 @@ jobs:
   # row-level security checks) and the other stack tests. There is no hosted project, so this replaced the owner's
   # review of migrations (owner's policy, 28 Oct 2026). The hook secret is a fresh random test value, never a real one.
   db:
+    needs: changes
+    if: needs.changes.outputs.docs-only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -231,6 +284,8 @@ jobs:
   # removed or changed (in the job summary), and `pnpm audit`, failing on a high or critical advisory the base
   # didn't have, or when it gives no answer on a change that touches dependencies (tools/gates/deps-report.mjs).
   deps:
+    needs: changes
+    if: needs.changes.outputs.docs-only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -251,7 +306,11 @@ jobs:
           node tools/gates/deps-report.mjs --base "$RUNNER_TEMP/base"
 
   # The hooks, the git hooks and the local gate run on the owner's Windows PC, so the tool tests run on Windows too.
+  # A required check of its own: on a docs-only pull request it skips, and GitHub counts a skipped job as passing. It
+  # runs when the changes job failed (the output is then empty), so a broken changes job never skips it.
   tools-windows:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.docs-only != 'true' }}
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
@@ -268,9 +327,9 @@ jobs:
   # Required status check for main (the ruleset): keep the job name "gate". It passes only when every job it needs
   # passed, so the test count, the fuzz, e2e, the database and the dependency check gate merges without a ruleset
   # change. `!cancelled()` makes it run, and fail, when one of them failed: a skipped required job would count as
-  # passing.
+  # passing. A skipped job passes here only when the changes job itself passed and said docs-only.
   gate:
-    needs: [checks, test-count, fuzz, e2e, db, deps]
+    needs: [changes, checks, test-count, fuzz, e2e, db, deps]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -279,10 +338,12 @@ jobs:
         env:
           RESULTS: ${{ toJSON(needs) }}
         run: |
-          failed=$(echo "$RESULTS" | jq -r 'to_entries[] | select(.value.result != "success") | "\(.key): \(.value.result)"')
+          docs=$(echo "$RESULTS" | jq -r 'if .changes.result == "success" and .changes.outputs["docs-only"] == "true" then "true" else "false" end')
+          failed=$(echo "$RESULTS" | jq -r --arg docs "$docs" 'to_entries[] | select(.value.result != "success") | select(($docs == "true" and .key != "changes" and .value.result == "skipped") | not) | "\(.key): \(.value.result)"')
           if [ -n "$failed" ]; then
             echo "Not every check passed; the failed job's own log says why:"
             echo "$failed"
             exit 1
           fi
-          echo "checks, test-count, fuzz, e2e, db and deps all passed."
+          if [ "$docs" = "true" ]; then echo "Docs only: the heavy checks skipped."; else
+            echo "checks, test-count, fuzz, e2e, db and deps all passed."; fi

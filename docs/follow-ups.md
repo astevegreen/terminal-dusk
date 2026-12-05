@@ -11,6 +11,15 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - Finish an item: delete its bullet in the same commit.
 - A design question goes to the owner as a question, not here.
 
+## agy audit owed
+
+Pull requests that merged on the reviewer, CI and Sonar while agy couldn't answer (verdict `retry`, off the rail
+paths: CLAUDE.md, Finishing, step 5; a night run lists them in the "Night shift log" for the day session to copy
+here). Whoever next finds agy answering runs `node tools/gemini-audit.mjs pr <n>` for each, opens one fix pull
+request for any blockers, and deletes the numbers here.
+
+- (none)
+
 ## Rules engine and content
 
 - The Hard AI wins 60% as LIO against Hard as SAE on the six-region map (60-38, 2 draws; `node tools/balance/run.mjs
@@ -157,6 +166,17 @@ onTap, true)`), before `mapControl.ts` can swallow the click that ends a map dra
   (`packages/app/src/vsAi/VsAiScreen.tsx:194`). None can answer it. [2 Dec 2026, reviewer on #785's held answers]
 
 ## Tests and tooling
+
+- `.github/workflows/ci.yml`, fuzz job: `git diff ... | grep -qx 'tools/gates/fuzz-games\.mjs'` is a pipe under
+  pipefail, so grep quitting early can fail the writer and read as "the sizing script is unchanged" (2,000 games).
+  Use the here-string form the test-count and changes jobs use. `changedSince` (`tools/gates/fuzz-games.mjs:30`) also
+  lists a renamed file only under its new name, so moving a core file out of the core plays 2,000 games; use
+  `--no-renames` as `tools/gates/docs-only.mjs` does. [4 Dec 2026, pipeline speedups review]
+- `tools/gemini-audit.mjs` has no mode to audit several merged pull requests in one agy call, so the "agy audit owed"
+  list is worked through with one `pr <n>` call each. An `owed <n...>` mode would spend one call. [4 Dec 2026,
+  pipeline speedups item E]
+- `tools/gates/e2e-durations.json` is recorded by hand (`node tools/gates/e2e-shards.mjs --record <dir>...` from CI
+  job logs); re-record when a shard drifts past a minute from the others. [4 Dec 2026, pipeline speedups item B]
 
 - `packages/app/src/game/popoverDismiss.ts`: no test closes the Contingency deck list (`"decks"`) by a tap outside it,
   by opening something else (`onOtherOpen`), or switches stacks while it is open; only Escape, Close and its own
