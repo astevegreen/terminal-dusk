@@ -164,7 +164,8 @@ and Escalation moves (`packages/content/src/playerText.test.ts` checks them). It
   _SAE spends 1 point._ A spend at the end of the turn keeps _placing influence_.
 - A choice: _SAE chooses whether to protest._ then _Yes: ... No: ..._; a choice for both sides: _Both sides secretly
   choose whether to ratify._ A step after the answers that happens whatever the answer starts _Either way,_ (or
-  _Whatever the draw,_ after a draw), so it never reads as part of the last answer.
+  _Whatever the draw,_ after a draw, _Whoever plays this,_ after a _When LIO plays this:_ step), so it never reads as
+  part of the last answer.
 - A draw and its branches: _Draw from SAE's deck._ then _3 or more: ... Otherwise: ..._; a neutral card draws
   _from the playing side's deck_.
 - A card whose draw comes from its own side's deck names the World deck, since the rival's play draws from it

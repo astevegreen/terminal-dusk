@@ -30,6 +30,7 @@
   "text": {
     "name": "The Leaks",
     "rules": "LIO's hand is shown to SAE. After each later card LIO plays this turn, SAE spends 1 point on actions.",
+    "playerText": "SAE sees LIO's hand. SAE spends 1 point after each later card LIO plays this turn.",
     "history": "WikiLeaks began publishing some 250,000 US diplomatic cables on 28 November 2010; in June 2013 documents leaked by Edward Snowden revealed large-scale US surveillance programmes.",
     "art": "art/e3-sae-005"
   }

@@ -57,6 +57,7 @@
   "text": {
     "name": "Revolution of Dignity",
     "rules": "LIO spends 2 points on one action. SAE chooses: Stir unrest in the east? If yes, draw from SAE's Contingency deck, then if the result is 4 or more, SAE spends 1 point on actions; otherwise, LIO spends 1 point on actions.",
+    "playerText": "LIO spends 2 points on one action. SAE chooses whether to stir unrest in the east. Yes: draw from SAE's deck. 4 or more: SAE spends 1 point. Otherwise: LIO spends 1 point. No: nothing more happens.",
     "answers": {
       "yes": "Draw from {side}'s Contingency deck: on 4 or more, {side} spends 1 point on actions; otherwise {rival} spends 1 point on actions.",
       "no": "Nothing happens."

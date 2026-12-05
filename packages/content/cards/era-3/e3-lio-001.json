@@ -68,6 +68,7 @@
   "text": {
     "name": "Stuxnet",
     "rules": "Draw from LIO's Contingency deck. If Programme revealed is lasting, the result needs to be 2 or more; otherwise, 3 or more. If it is, LIO spends 2 points on one action; otherwise, SAE spends 1 point on actions.",
+    "playerText": "Draw from LIO's deck (the World deck when SAE plays this). 3 or more (2 or more if Programme revealed is lasting): LIO spends 2 points on one action. Otherwise: SAE spends 1 point.",
     "history": "The Stuxnet worm, discovered in June 2010, damaged uranium-enrichment centrifuges at Iran's Natanz plant; no government has officially acknowledged creating it.",
     "art": "art/e3-lio-001"
   }

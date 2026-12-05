@@ -84,6 +84,7 @@
   "text": {
     "name": "October 7 and Gaza",
     "rules": "Each side chooses: Press for a ceasefire? If LIO says yes, LIO spends 1 point on actions, then for the rest of this turn, each spend by LIO is worth 1 less (never below 1); otherwise, SAE spends 1 point on actions. If SAE says yes, SAE spends 1 point on actions, then for the rest of this turn, each spend by SAE is worth 1 less (never below 1); otherwise, LIO spends 1 point on actions.",
+    "playerText": "Both sides secretly choose whether to press for a ceasefire. Press: that side spends 1 point, then each of its spends is worth 1 less this turn (never below 1). Refuse: its rival spends 1 point.",
     "answers": {
       "yes": "{side} spends 1 point on actions, then each of its spends is worth 1 less for the rest of the turn (never below 1).",
       "no": "{rival} spends 1 point on actions."

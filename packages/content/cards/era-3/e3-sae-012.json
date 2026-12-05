@@ -56,6 +56,7 @@
   "text": {
     "name": "Hypersonics on Parade",
     "rules": "Draw from SAE's Contingency deck. If the result is 4 or more, SAE spends 2 points on one action; otherwise, (if the result is 2 or less, LIO spends 1 point on actions; otherwise, SAE spends 1 point on actions). Raise Escalation by 1.",
+    "playerText": "Draw from SAE's deck (the World deck when LIO plays this). 4 or more: SAE spends 2 points on one action. 3: SAE spends 1 point. 2 or less: LIO spends 1 point. Whatever the draw, Escalation rises by 1.",
     "history": "China displayed the DF-17 hypersonic glide-vehicle missile for the first time at its 1 October 2019 National Day parade in Beijing.",
     "art": "art/e3-sae-012"
   }
