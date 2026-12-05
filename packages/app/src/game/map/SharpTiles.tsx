@@ -82,7 +82,9 @@ export const SharpTiles = memo(function SharpTiles({
   }, [size.w, wanted, tiles]);
 
   // Each tile is a `dm-picture` too, so it gets the picture's filter and no pointer events (drawnMap.css); only its
-  // place and size are its own.
+  // place and size are its own. It is drawn only once its file has loaded (`data-shown`, set on the element, not by a
+  // render): an empty tile, or one whose file failed, is a missing picture's outline on some screens, which drew lines
+  // across the map at the tiles' edges (the owner's PC, 5 Dec 2026).
   return rects.map((r) => (
     <img
       key={r.index}
@@ -93,6 +95,7 @@ export const SharpTiles = memo(function SharpTiles({
       alt=""
       draggable={false}
       decoding="async"
+      onLoad={(e) => e.currentTarget.setAttribute("data-shown", "")}
       style={{ left: r.x, top: r.y, width: r.w, height: r.h }}
     />
   ));

@@ -111,6 +111,27 @@ describe("the sharp picture's tiles", () => {
     expect(srcs()).toEqual(Array(8).fill(null));
   });
 
+  // An empty tile, or one whose file failed, is drawn by some browsers as a missing picture's outline: lines across the
+  // map at the tiles' edges (the owner's PC, 5 Dec 2026). So a tile is marked shown only once its file has loaded.
+  it("marks a tile shown only once its file has loaded, never while empty or after a failed load", async () => {
+    await render(
+      <div id="world">
+        <SharpTiles tiles={tiles} size={size} />
+      </div>,
+    );
+    await settle();
+    const shown = (): boolean[] =>
+      [...document.querySelectorAll("img.dm-sharp")].map((img) => img.hasAttribute("data-shown"));
+    expect(shown()).toEqual(Array(8).fill(false));
+    await look([1, 2], 3200);
+    expect(shown()).toEqual(Array(8).fill(false));
+    act(() => {
+      imgs[1]!.dispatchEvent(new Event("load"));
+      imgs[2]!.dispatchEvent(new Event("error"));
+    });
+    expect(shown()).toEqual([false, true, false, false, false, false, false, false]);
+  });
+
   it("loads nothing in the tutorial, which plays with no network request at all (#647)", async () => {
     await render(
       <SharpTilesWanted value={false}>

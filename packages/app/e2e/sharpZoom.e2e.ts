@@ -21,6 +21,18 @@ async function screenPoint(page: Page, lon: number, lat: number): Promise<{ x: n
   };
 }
 
+/**
+ * How many tiles are drawn, and how many of those have their file loaded. An empty tile drawn shows as a missing
+ * picture's outline across the map on some screens (the owner's PC, 5 Dec 2026), so only loaded tiles may be drawn.
+ */
+const drawnTiles = (page: Page): Promise<{ drawn: number; drawnLoaded: number }> =>
+  page.getByTestId("map-area").evaluate((el) => {
+    const drawn = [...el.querySelectorAll<HTMLImageElement>("img.dm-sharp")].filter(
+      (t) => getComputedStyle(t).visibility === "visible",
+    );
+    return { drawn: drawn.length, drawnLoaded: drawn.filter((t) => t.complete && t.naturalWidth > 0).length };
+  });
+
 const SCREENS = [
   { name: "844x390 at device scale 2", width: 844, height: 390, scale: 2 },
   { name: "844x390 at device scale 3", width: 844, height: 390, scale: 3 },
@@ -44,8 +56,13 @@ for (const screen of SCREENS) {
         await expect(area.locator(".dm-world")).toHaveAttribute("style", /transform/);
         // The whole map holds the first picture alone: no tile has asked for its file.
         await expect(area.locator("img.dm-sharp:not([src])")).toHaveCount(8);
+        expect(await drawnTiles(page)).toEqual({ drawn: 0, drawnLoaded: 0 });
         await wheelToDeepest(page, area, await screenPoint(page, place.lon, place.lat));
         const s = await loadedSharpness(area);
+        // The tiles on the screen are drawn once loaded (and any loaded just off it); the empty ones still are not.
+        await expect.poll(async () => (await drawnTiles(page)).drawnLoaded).toBeGreaterThanOrEqual(s.onScreen);
+        const d = await drawnTiles(page);
+        expect(d.drawn).toBe(d.drawnLoaded);
         testInfo.annotations.push({ type: "sharpness", description: JSON.stringify(s) });
         expect(s.worst).toBeLessThanOrEqual(MAX_MAGNIFICATION);
         // Sharper than the first picture would have been, which loses at the deepest zoom on every screen but a small one,
