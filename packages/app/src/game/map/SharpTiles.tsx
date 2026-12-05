@@ -95,7 +95,9 @@ export const SharpTiles = memo(function SharpTiles({
       alt=""
       draggable={false}
       decoding="async"
-      onLoad={(e) => e.currentTarget.setAttribute("data-shown", "")}
+      onLoad={(e) => {
+        e.currentTarget.dataset["shown"] = "";
+      }}
       style={{ left: r.x, top: r.y, width: r.w, height: r.h }}
     />
   ));
