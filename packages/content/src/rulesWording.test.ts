@@ -59,12 +59,35 @@ describe("the cards' rules text after the rewording", () => {
     }
   });
 
-  it("an Ops swing reads 'each time X spends points, it spends N more/fewer', never 'points spent by X count'", () => {
+  // Owner's decision, 4 Dec 2026 (#921): "spends 1 fewer" read as "pays less", so a swing now says what a spend is worth.
+  it("an Ops swing reads 'for the rest of this turn, each spend by X is worth N less/more', never 'spends N fewer'", () => {
     for (const card of FIRST_DECK_CARDS) {
       expect(rules(card), card.id).not.toMatch(/points spent by/);
       expect(rules(card), card.id).not.toMatch(/count \d+ (more|less)/);
+      expect(rules(card), card.id).not.toMatch(/spends \d+ (fewer|more)\b/);
+      expect(rules(card), card.id).not.toMatch(/cost \d+ (fewer|more)/);
       const swing = effectJson(card).includes('"hook":"opsValue"');
-      expect(/each time .+ spends points, it spends \d+ (more|fewer)/.test(rules(card)), card.id).toBe(swing);
+      const says = /for the rest of this turn, each spend by (LIO|SAE|either side) is worth \d+ (more|less)/i;
+      expect(says.test(rules(card)), card.id).toBe(swing);
     }
+  });
+
+  it("an Ops swing's floor reads '(never below N)' right after its swing", () => {
+    for (const card of FIRST_DECK_CARDS) {
+      const floors = rules(card).match(/never below \d+/g) ?? [];
+      const bracketed = rules(card).match(/is worth \d+ less \(never below \d+\)/g) ?? [];
+      expect(bracketed.length, card.id).toBe(floors.length);
+    }
+  });
+
+  it("the answer labels of Ops-swing answers say 'each of its spends is worth N less/more', never 'cost N fewer'", () => {
+    let swings = 0;
+    for (const card of FIRST_DECK_CARDS) {
+      for (const label of Object.values(card.text.answers ?? {})) {
+        expect(label, card.id).not.toMatch(/cost \d+ (fewer|more)|spends \d+ (fewer|more)\b/);
+        if (/each of its spends is worth \d+ (less|more)/i.test(label)) swings += 1;
+      }
+    }
+    expect(swings).toBe(6);
   });
 });

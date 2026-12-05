@@ -1,5 +1,5 @@
 // #584 follow-up (#606, then the numbers' follow-up): rulesNumbers.test.ts compares the distinct numbers of each
-// kind, so text that gave LIO's "2 fewer" to SAE, moved a discard to the other side, or swapped what happens under
+// kind, so text that gave LIO's "2 less" to SAE, moved a discard to the other side, or swapped what happens under
 // "if" and "otherwise" would pass there. This check reads the text's numbers with their sides, in the order the text
 // says them, and compares that list with the effect's own, so each number is tied to its side and its branch:
 // points spent, Ops swings with their floors, Contingency draws and their thresholds, Escalation moves and discards.
@@ -14,7 +14,7 @@ const DECK: Record<string, string> = { "LIO's": "lio", "SAE's": "sae", "the side
 
 const PATTERN = new RegExp(
   [
-    /each time (LIO|SAE|either side) spends points, it spends (\d+) (more|fewer)/,
+    /each spend by (LIO|SAE|either side) is worth (\d+) (more|less)/,
     /(LIO|SAE) spends (\d+) points?/,
     /, or (\d+) (?:points? [a-z ]*?)?if (LIO|SAE) played this card/,
     /never below (\d+)/,
@@ -41,7 +41,7 @@ function textSays(rules: string): string[] {
   for (const m of rules.matchAll(PATTERN)) {
     const g = m.slice(1);
     if (g[0] !== undefined) {
-      const swing = { said: `${SIDE[g[0]]} swing ${g[2] === "fewer" ? -Number(g[1]) : Number(g[1])}` };
+      const swing = { said: `${SIDE[g[0]]} swing ${g[2] === "less" ? -Number(g[1]) : Number(g[1])}` };
       out.push(swing);
       unfloored.push(swing);
     } else if (g[3] !== undefined) {
@@ -169,7 +169,7 @@ describe("each card's rules text gives each number to the right side, in the rig
   });
 
   it("fails a card whose text gives LIO's swing to SAE and SAE's to LIO", () => {
-    // e1-neu-001: "LIO … spends 2 fewer and … SAE … spends 1 fewer"; the distinct-number check passes the swap.
+    // e1-neu-001: "LIO is worth 2 less and … SAE is worth 1 less"; the distinct-number check passes the swap.
     expect(agrees(card("e1-neu-001"), swapSides(card("e1-neu-001").text.rules))).toBe(false);
   });
 
@@ -216,7 +216,7 @@ describe("each card's rules text gives each number to the right side, in the rig
 
   it("fails a card whose text leaves the floor off one of two swings in different clauses", () => {
     // e3-neu-008: LIO's swing and SAE's each say "never below 1"; the later floor does not cover the first swing.
-    const rules = edited("e3-neu-008", "it spends 1 fewer, never below 1. SAE", "it spends 1 fewer. SAE");
+    const rules = edited("e3-neu-008", "is worth 1 less (never below 1). SAE", "is worth 1 less. SAE");
     expect(agrees(card("e3-neu-008"), rules)).toBe(false);
   });
 

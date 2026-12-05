@@ -4,7 +4,7 @@ import type { Side } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { answerLines } from "./answerLines.ts";
 
-const FEWER = "its points cost 1 fewer for the rest of the turn (never below 1)";
+const FEWER = "each of its spends is worth 1 less for the rest of the turn (never below 1)";
 
 /** [card, answering side, the Yes label, the No label] */
 const ROWS: readonly (readonly [string, Side, string, string])[] = [
@@ -36,7 +36,7 @@ const ROWS: readonly (readonly [string, Side, string, string])[] = [
     "e2-neu-003",
     "lio",
     "LIO spends 1 point on actions.",
-    "Its points cost 1 more for the rest of the turn. On a Contingency draw of 3 or more, SAE spends 1 point placing influence at the end of the turn (2 points if SAE says no too).",
+    "Each of its spends is worth 1 more for the rest of the turn. On a Contingency draw of 3 or more, SAE spends 1 point placing influence at the end of the turn (2 points if SAE says no too).",
   ],
   [
     "e3-neu-001",
