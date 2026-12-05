@@ -14,7 +14,11 @@ test("every e2e test file runs in exactly one shard, whatever the shard count", 
   assert.ok(files.length > 50, `only ${files.length} e2e files found`);
   for (const count of [1, 3, 5, 8]) {
     const all = shardFiles(files, DURATIONS, count).flatMap((s) => s.files);
-    assert.deepEqual([...all].sort(), files, `${count} shards`);
+    assert.deepEqual(
+      all.toSorted((a, b) => a.localeCompare(b)),
+      files,
+      `${count} shards`,
+    );
   }
 });
 
