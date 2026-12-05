@@ -55,6 +55,7 @@
   "text": {
     "name": "Rwandan Genocide",
     "rules": "If Intervention fatigue is lasting, for the rest of this turn, each spend by LIO is worth 2 less and each spend by SAE is worth 1 less (never below 1); otherwise, for the rest of this turn, each spend by either side is worth 1 less (never below 1).",
+    "playerText": "For the rest of the turn, each spend by either side is worth 1 less (never below 1). If Intervention fatigue is lasting, each spend by LIO is worth 2 less instead.",
     "history": "Between April and July 1994 an estimated 500,000 to 800,000 people, mostly Tutsi, were killed in Rwanda; the radio station RTLM, broadcasting from July 1993, incited the killings.",
     "art": "art/e1-neu-001"
   }

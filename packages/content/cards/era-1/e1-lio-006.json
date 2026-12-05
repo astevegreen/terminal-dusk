@@ -38,6 +38,7 @@
   "text": {
     "name": "Desert Storm Coalition",
     "rules": "LIO spends 3 points on one action. If LIO played this card, for the rest of this turn, each spend by SAE is worth 1 less (never below 1). Raise Escalation by 1. If this card's event happens, remove it from the game afterwards.",
+    "playerText": "LIO spends 3 points on one action. When LIO plays this: each spend by SAE is worth 1 less for the rest of the turn (never below 1). Escalation rises by 1. The card leaves the game after its event.",
     "history": "Operation Desert Storm began on 17 January 1991 and ended with a ceasefire on 28 February 1991; a coalition of some 34 nations under a UN mandate expelled Iraqi forces from Kuwait.",
     "art": "art/e1-lio-006"
   },

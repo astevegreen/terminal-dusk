@@ -155,6 +155,28 @@ Rules-text templates (the rules text says exactly what the JSON does; one senten
 - `discard sae 1`: _SAE discards 1 card at random._
 - `on cardPlayed by lio (turn)`: _After each later card LIO plays this turn, ..._
 
+Player-text guidelines (owner, 4 Dec 2026, #917, "Take all five"). Every card's `text.playerText` is a short text for
+the card face, at most 280 characters, beside the exact rules text, which stays the authority one click away. It is
+display data, like `answers`. It says what the effect does and nothing it does not: the same sides, amounts, branches
+and Escalation moves (`packages/content/src/playerText.test.ts` checks them). It reads for the player, not the program:
+
+- Say what happens first, in play order: _LIO spends 2 points on one action._ A spend of 1 may drop "on actions":
+  _SAE spends 1 point._ A spend at the end of the turn keeps _placing influence_.
+- A choice: _SAE chooses whether to protest._ then _Yes: ... No: ..._; a choice for both sides: _Both sides secretly
+  choose whether to ratify._ A step after the answers that happens whatever the answer starts _Either way,_ (or
+  _Whatever the draw,_ after a draw), so it never reads as part of the last answer.
+- A draw and its branches: _Draw from SAE's deck._ then _3 or more: ... Otherwise: ..._; a neutral card draws
+  _from the playing side's deck_.
+- A card whose draw comes from its own side's deck names the World deck, since the rival's play draws from it
+  (contingency-deck.md, "The World deck"): _Draw from SAE's deck (the World deck when LIO plays this)._
+- _When LIO plays this:_ in place of _If LIO played this card_; a plain swap of amounts reads _SAE spends 3 points on
+  one action (2 when LIO plays this)._
+- Only the eight lasting tags other cards check, as _Lasting: <Name>_ and _If <Name> is lasting_ (#919).
+- An Ops swing: _each spend by SAE is worth 1 less for the rest of the turn (never below 1)_ (#921).
+- Escalation: _Escalation rises by 1._ / _Escalation drops by 1._
+- A shown hand: _LIO sees SAE's hand._ A once-only card: _The card leaves the game after its event._
+- Leave out only bookkeeping a player never sees. No history or flavour: the history note has its place.
+
 Facts every builder must know (engine, not design):
 
 - A `spendPoints` amount is changed by the `opsValue` modifiers in force when the step runs (stack.ts). Every card

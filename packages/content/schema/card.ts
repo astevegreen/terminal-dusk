@@ -157,10 +157,18 @@ const answerLabel = name
     error: "An answer label may only use the placeholders {side} and {rival}.",
   });
 
+/** The longest player text, in characters: it must fit CardFace's short layout (LONG_TEXT = 320) at 844x390. */
+export const PLAYER_TEXT_MAX = 280;
+
 /** A card's text: name, rules text, history note and art, with optional changes for each platform. */
 const text = z.strictObject({
   name,
   rules: name,
+  // The card face's short text for players (#917): what the effect does, in plain words, beside the exact rules
+  // text, which stays the authority. Display data only, like `answers`; deck-plan.md's "Player-text guidelines".
+  playerText: name
+    .max(PLAYER_TEXT_MAX, { error: `A player text must be at most ${PLAYER_TEXT_MAX} characters.` })
+    .exactOptional(),
   // The decision card's labels under Yes and No for a yes/no card whose rules text has no "If yes, ...; if no, ..."
   // pair (#821). Each restates what the rules text says happens on that answer. Display data only.
   answers: z.strictObject({ yes: answerLabel, no: answerLabel }).exactOptional(),

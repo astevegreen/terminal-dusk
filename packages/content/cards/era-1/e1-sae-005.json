@@ -37,6 +37,7 @@
   "text": {
     "name": "The Hanssen Leak",
     "rules": "SAE spends 2 points on one action. LIO's hand is shown to SAE. Draw from SAE's Contingency deck. If the result is 2 or less, LIO spends 1 point on actions.",
+    "playerText": "SAE spends 2 points on one action and sees LIO's hand. Draw from SAE's deck (the World deck when LIO plays this). 2 or less: LIO spends 1 point.",
     "history": "FBI agent Robert Hanssen was arrested on 18 February 2001 after spying for the Soviet Union and Russia on and off since 1979; he was sentenced to life imprisonment.",
     "art": "art/e1-sae-005"
   }
