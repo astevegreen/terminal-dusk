@@ -103,12 +103,6 @@
   text-decoration: underline;
   cursor: pointer;
 }
-.game .card-rules-full > summary::before {
-  content: "▸" / "";
-}
-.game .card-rules-full[open] > summary::before {
-  content: "▾" / "";
-}
 .game .card-rules-full > summary:focus-visible {
   outline: calc(2 * var(--ui-px)) solid var(--game-fg);
   outline-offset: calc(-2 * var(--ui-px));

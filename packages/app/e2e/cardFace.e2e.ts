@@ -1,6 +1,6 @@
 // A card always opens whole (#775), at 844x390 and at 1280x800, on the card face test page (cards/cards.tsx): every
 // card of every era, open as the card in play with the action menu (its most buttons), lies wholly between the status
-// strip and the hand strip, with no scrolling inside and every button at least 44 px; the same face opens from the
+// strip and the hand strip, with no scrolling inside and every button (and Full rules, open, #918) at least 44 px; the same face opens from the
 // hand, the Discard and Removed sheets, a log line (#775, part 2) and in play; the card in play stays open on a tap elsewhere, folds on Escape
 // to a tab that opens it again, by keyboard too; it folds by itself for a placing and after "Intervene", and then no
 // glowing country lies under it or its tab; for a realignment, the tab sits above the banner's "Stop realigning".
@@ -43,14 +43,8 @@ test("every card of every era opens whole on screen, with no scrolling inside an
         found.push(`${id}: not open`);
         continue;
       }
-      // With the exact rules text open (#918): the face at its biggest.
-      const full = card.querySelector<HTMLDetailsElement>(".card-rules-full");
-      if (full === null) found.push(`${id}: no Full rules control`);
-      else {
-        full.open = true;
-        const s = full.querySelector("summary")!.getBoundingClientRect();
-        if (s.height < 44 || s.width < 44) found.push(`${id}: Full rules is ${s.width}x${s.height}`);
-      }
+      // With the exact rules text open (#918): the face at its biggest. Every card has a player text (#917).
+      card.querySelector<HTMLDetailsElement>(".card-rules-full")!.open = true;
       const r = card.getBoundingClientRect();
       const top = Math.max(
         document.querySelector(".game-top")!.getBoundingClientRect().bottom,
@@ -63,7 +57,7 @@ test("every card of every era opens whole on screen, with no scrolling inside an
         );
       if (card.scrollHeight > card.clientHeight + 1 || card.scrollWidth > card.clientWidth + 1)
         found.push(`${id} (${era}): scrolls inside, ${card.scrollHeight} > ${card.clientHeight}`);
-      for (const button of card.querySelectorAll("button")) {
+      for (const button of card.querySelectorAll("button, summary")) {
         const b = button.getBoundingClientRect();
         if (b.height < 44 || b.width < 44) found.push(`${id}: "${button.textContent}" is ${b.width}x${b.height}`);
       }
