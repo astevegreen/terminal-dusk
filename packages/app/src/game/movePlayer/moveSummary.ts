@@ -1,7 +1,7 @@
 // "What just happened" (#892; docs/proposals/visible-events.md, piece 8): the one line that stays under the banner after
 // the rival's move, built from the move's own events and nothing else (Decision (architect) on #892). It names the side,
-// the points spent and each country's change in the side's influence, in the log's wording. No event says which card
-// was played yet (#890), so the line leaves the card out until it does; that is the one place to add it.
+// the points spent and each country's change in the side's influence, in the log's wording. The cardPlayed event (#890)
+// says which card was played, but this line does not name it yet; this is the one place to add it.
 import type { CountryId, GameEvent, Side, Viewer } from "@terminal-dusk/engine";
 import { SIDE_NAME } from "../../displayText.ts";
 import { actedBy, actor } from "./moveActor.ts";
