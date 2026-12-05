@@ -73,7 +73,9 @@ describe("a country in a region Escalation closed", () => {
         `${map.countries.find((c) => c.id === country)!.name}. Closed while Escalation is 3 or more`,
       );
       expect(marker(country).querySelector(".dm-sr")!.textContent).toMatch(/\. Closed while Escalation is 3 or more$/);
+      expect(marker(country).querySelector("button")!.getAttribute("aria-disabled")).toBe("true");
     }
+    expect(marker("w3").querySelector("button")!.hasAttribute("aria-disabled")).toBe(false);
     expect(marker("w3").dataset.pick).toBe("glow");
     expect(marker("w1").querySelector("button")!.title).toBe("");
   });
@@ -104,6 +106,7 @@ describe("a placing the points left do not pay for", () => {
     await draw(asking(placing));
     expect(marker("e1").dataset.pick).toBe("dim");
     expect(marker("e1").querySelector("button")!.title).toBe("Birchmark. Not enough points");
+    expect(marker("e1").querySelector("button")!.getAttribute("aria-disabled")).toBe("true");
     expect(marker("w2").dataset.pick).toBe("glow");
     await act(async () => marker("e1").querySelector("button")!.click());
     expect(sent).toEqual([]);

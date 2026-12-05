@@ -26,6 +26,7 @@ async function expectTapSays(page: Page, country: string, why: string): Promise<
   const name = (await marker.getAttribute("title"))!;
   // A hover says why: the marker's button carries the reason as its title, and a screen reader reads it in its name.
   await expect(marker.locator("button")).toHaveAttribute("title", `${name}. ${why}`);
+  await expect(marker.locator("button")).toHaveAttribute("aria-disabled", "true");
   await expect(marker.locator(".dm-sr")).toHaveText(new RegExp(`\\. ${why}$`));
   const before = await answers(page);
   await tapMiddle(page, marker);

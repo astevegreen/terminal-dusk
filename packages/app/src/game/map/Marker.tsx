@@ -121,7 +121,7 @@ const howOf = (event: MouseEvent<HTMLButtonElement>): TapHow =>
 
 /**
  * The marker's button: a glowing country's names its choice and takes the keyboard; any other's opens its details from a
- * pointer only. `hover` is why its choice cannot be taken, when there is a reason (#916).
+ * pointer only. `hover` is why its choice cannot be taken, when there is a reason: then it is read as disabled (#916).
  */
 function MarkerButton({
   id,
@@ -144,6 +144,7 @@ function MarkerButton({
       data-choice={choice}
       tabIndex={glows ? undefined : -1}
       title={hover}
+      aria-disabled={hover === undefined ? undefined : true}
       onClick={(event: MouseEvent<HTMLButtonElement>) => on.tap(id, howOf(event))}
       onFocus={(event: FocusEvent<HTMLButtonElement>) => {
         if (glows && byKeyboard(event.currentTarget)) on.reveal(id);

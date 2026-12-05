@@ -138,8 +138,8 @@
 }
 /* A choice that cannot be sent now (#916): it stays focusable, so a tap or a hover can say why, and wears the disabled
    colour and a dashed edge, a difference that is not colour alone. Its reason is the line under the choices. The
-   selector outranks each era theme's rule for the furniture's buttons (themes/*.css), which sets their edge and colour. */
-:root .game[data-theme] button[aria-disabled="true"]:not(.game-ticker) {
+   selector outranks each era theme's rule for the furniture's buttons (themes/*.css), which sets their edge and colour. A map marker's button (.dm-tap) shows it by its dim marker instead. */
+:root .game[data-theme] button[aria-disabled="true"]:not(.game-ticker, .dm-tap) {
   border: calc(2 * var(--ui-px)) dashed var(--game-disabled-fg);
   color: var(--game-disabled-fg);
   cursor: not-allowed;
