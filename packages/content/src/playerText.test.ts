@@ -19,6 +19,13 @@ const objectsIn = (value: unknown): Record<string, unknown>[] => {
   return [object, ...Object.values(object).flatMap(objectsIn)];
 };
 
+/** Every list of steps inside `value` (a card's effect), at any depth: the effect, each branch and each trigger's do. */
+const stepListsIn = (value: unknown): Record<string, unknown>[][] => {
+  if (value === null || typeof value !== "object") return [];
+  const inner = Object.values(value).flatMap(stepListsIn);
+  return Array.isArray(value) ? [value as Record<string, unknown>[], ...inner] : inner;
+};
+
 const stepsOf = (card: Card, op: string) => objectsIn(card.effect).filter((step) => step.op === op);
 const text = (card: Card): string => card.text.playerText ?? "";
 const capitalised = (label: string) => label.charAt(0).toUpperCase() + label.slice(1);
@@ -80,8 +87,12 @@ describe("the cards' player text (#917)", () => {
       }
       // "If Union founded is lasting", "if Hollow assurance or Precedent set is lasting", "Unless Proxy war is lasting".
       for (const cond of objectsIn(card.effect).filter((step) => step.op === "has")) {
-        expect(text(card), card.id).toContain(capitalised(String(cond.marker)));
-        expect(text(card), card.id).toContain(" is lasting");
+        const tag = capitalised(String(cond.marker));
+        const checks = [`f ${tag} is lasting`, `f ${tag} or `, ` or ${tag} is lasting`, `nless ${tag} is lasting`];
+        expect(
+          checks.some((check) => text(card).includes(check)),
+          card.id,
+        ).toBe(true);
       }
     }
   });
@@ -130,6 +141,24 @@ describe("the cards' player text (#917)", () => {
       const checked = conds.map((cond) => `${String(cond.value)} or ${cond.op === "atLeast" ? "more" : "less"}`);
       const said = [...text(card).matchAll(/\b\d+ or (?:more|less)/g)].map((match) => match[0]);
       expect([...new Set(said)].sort(), card.id).toEqual([...new Set(checked)].sort());
+    }
+  });
+
+  // A step after a draw's or a one-side choice's branches happens whatever the result, so it must not read as part of
+  // the last branch (the reviewer, #932 and era 2): "Whatever the draw, ..." / "Either way, ...".
+  it("says 'Whatever the draw,' or 'Either way,' for a step that follows a draw's or a choice's branches", () => {
+    const DOES = new Set(["spendPoints", "escalate", "modifier", "trigger", "marker"]);
+    for (const card of DONE) {
+      for (const list of stepListsIn(card.effect)) {
+        list.forEach((step, i) => {
+          const next = list[i + 1];
+          if (step.op !== "if" || next === undefined || !DOES.has(String(next.op))) return;
+          const cond = step.cond as Record<string, unknown>;
+          if (cond.op === "atLeast" || cond.op === "atMost")
+            expect(text(card), card.id).toMatch(/[Ww]hatever the draw,/);
+          if (cond.op === "yes" && cond.side === undefined) expect(text(card), card.id).toContain("Either way,");
+        });
+      }
     }
   });
 
