@@ -1,7 +1,8 @@
 // The home screen (#769; docs/design/screen-layout.md, Home menu): the six-region map's picture edge to edge, with one
 // slim panel over it holding the game's name, the games against the AI (#767), the tutorial (#642), Play online,
 // developer test mode, the AI's difficulty (#508) and the sound controls (#646). The AI games, the tutorial and test
-// mode need no account; only Play online asks to sign in. No hooks, so tests can walk it without a browser.
+// mode need no account; only Play online asks to sign in. Test mode shows only where the app turns it on: the dev
+// server, never a release build (#911). No hooks, so tests can walk it without a browser.
 import { ERA_1_FREE_BUTTON } from "@terminal-dusk/host/first-deck";
 import type { ReactNode } from "react";
 import { HomeSound } from "../audio/soundControls.tsx";
@@ -33,8 +34,11 @@ export function Home({
   notice,
   tier = DEFAULT_TIER,
   onTier = () => {},
+  testMode = false,
 }: Readonly<{
   onPick: (screen: Screen) => void;
+  /** Whether the developer's Test mode entry is on the panel: only in the dev server's build, never in a release. */
+  testMode?: boolean | undefined;
   /** Anything the app has to say, such as the check of what the player owns (#686). */
   notice?: ReactNode;
   /** The AI's difficulty the next game against the AI starts with (#508). */
@@ -48,7 +52,7 @@ export function Home({
         <h1>Terminal Dusk</h1>
         {notice && <div className="home-notice">{notice}</div>}
         <div className="home-entries">
-          {ENTRIES.map(([screen, text]) => (
+          {ENTRIES.filter(([screen]) => testMode || screen !== "testMode").map(([screen, text]) => (
             <button key={screen} type="button" style={TAP} onClick={() => onPick(screen)}>
               {text}
             </button>

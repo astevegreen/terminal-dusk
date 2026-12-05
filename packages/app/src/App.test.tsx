@@ -24,7 +24,7 @@ describe("App placeholder screen", () => {
 describe("the home screen", () => {
   it('offers one button against the AI, first, which opens the "vsAi" screen (#439, #767)', () => {
     const picked: string[] = [];
-    const tree = treeOf(<Home onPick={(screen) => picked.push(screen)} />);
+    const tree = treeOf(<Home onPick={(screen) => picked.push(screen)} testMode />);
     // The base game comes first. It has the map (#767), so there is no second button for the map.
     expect(tree.buttons.map((b) => b.text)).toEqual([
       "Play against the AI",

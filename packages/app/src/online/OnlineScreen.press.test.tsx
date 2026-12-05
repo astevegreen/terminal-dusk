@@ -118,7 +118,7 @@ describe("Back", () => {
 describe("the home screen", () => {
   it("Play online opens the online screen; the other two still open theirs", () => {
     const picked: string[] = [];
-    const t = treeOf(<Home onPick={(screen) => picked.push(screen)} />);
+    const t = treeOf(<Home onPick={(screen) => picked.push(screen)} testMode />);
     for (const text of ["Play against the AI", "Play online", "Test mode"]) button(t, text).press();
     expect(picked).toEqual(["vsAi", "online", "testMode"]);
   });

@@ -46,6 +46,8 @@ export function mountApp(sounds: SoundFiles, online: OnlineSetup | undefined): v
               store={webStore(localStorage)}
               timers={realTimers}
               {...(watchId === null ? {} : { watch: watchId })}
+              // Test mode, the developer's fixture, only on the dev server: every `vite build` is a release (#911).
+              testMode={import.meta.env.DEV}
               {...(online ? { online } : {})}
             />
           </MoveSpeedContext.Provider>

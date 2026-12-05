@@ -32,7 +32,7 @@ const onEmail = async (): Promise<Rig> => {
 
 describe("the way in from the home screen", () => {
   it("has a 44 px Play online button next to Play against the AI and Test mode", () => {
-    const out = renderToString(<App clock={() => 0} newSeed={() => "s"} newAiSeed={() => 1} />);
+    const out = renderToString(<App clock={() => 0} newSeed={() => "s"} newAiSeed={() => 1} testMode />);
     for (const text of ["Play against the AI", "Play online", "Test mode"]) tapSized(out, text);
   });
 });
