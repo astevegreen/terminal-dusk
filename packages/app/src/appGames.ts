@@ -49,8 +49,6 @@ function era1FreeMapConfig(): ReturnType<typeof era1FreeConfig> {
   return { ...free, setup: { ...free.setup, map } };
 }
 
-const sixRegionNote = "on the six-region map (placeholder stabilities, battlegrounds and starting influence)";
-
 export const appGames = {
   /** The first deck with no map: the names and rules text watching and online play show, and the tests. An online
    *  game's setup, the six-region map with it, comes from the server (#768). */
@@ -59,7 +57,7 @@ export const appGames = {
   mapGame: withConfig(sixRegionMapConfig, SIX_REGION_MAP_NOTE),
   /** The free game with no map (L12, #575): Era 1's cards only, 3 turns. No button opens it (#767). */
   freeGame: withConfig(era1FreeConfig, ERA_1_FREE_NOTE),
-  freeMapGame: withConfig(era1FreeMapConfig, `${ERA_1_FREE_NOTE}, ${sixRegionNote}`),
+  freeMapGame: withConfig(era1FreeMapConfig, ERA_1_FREE_NOTE),
   /** The optional 2025-2027 game (#601): the whole first deck plus the future cards on turn 11, on the six-region map. */
   futureGame: withConfig(scenario2025To2027Config, SCENARIO_2025_2027_NOTE),
 };

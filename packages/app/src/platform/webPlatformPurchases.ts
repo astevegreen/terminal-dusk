@@ -6,8 +6,8 @@ import type { PurchasesFactory } from "./purchases.ts";
 import { createPurchaseReturn, purchaseReturned, withoutPurchaseReturn } from "./webPurchaseReturn.ts";
 import { createWebPurchases } from "./webPurchases.ts";
 
-/** Said wherever the Full Game is sold on the web. The owner has not written the words yet. */
-export const WEB_PURCHASE_NOTE = "Placeholder: a purchase on the web does not unlock other platforms.";
+/** Said wherever the Full Game is sold on the web, the Full Game offer included, so in a player's words (#912). */
+export const WEB_PURCHASE_NOTE = "A purchase on the web does not unlock other platforms.";
 
 /** The parts of the browser window the web purchases use. */
 export type PurchaseWindow = {

@@ -35,8 +35,8 @@ export const ERA_1_FREE_BUTTON = `Play the free game: ${ERA_1}`;
 export const FIRST_DECK_NOTE = `First deck, the base game: 10 turns. ${ERA_1} starts, ${ERA_2} joins on turn 4, ${ERA_3} on turn 6`;
 export const ERA_1_FREE_NOTE = `The free game: ${firstDeckEraName("era-1")} only, 3 turns`;
 export const SCENARIO_2025_2027_NOTE = `The 2025-2027 game: 11 turns, the future cards join on turn 11, ${ERA_3} scores once at the end of 2027`;
-export const SIX_REGION_MAP_NOTE =
-  "First deck on the six-region map (placeholder stabilities, battlegrounds and starting influence)";
+/** "Play against the AI" (the first deck on the six-region map) is the base game to a player: the same note (#912). */
+export const SIX_REGION_MAP_NOTE = FIRST_DECK_NOTE;
 export const firstDeckRuleset: Ruleset = FIRST_DECK_RULESET;
 export { cardName as firstDeckCardName };
 

@@ -128,5 +128,17 @@ test("the Full Game offer at the end of the free game wears the game's theme", a
   const offer = page.getByRole("dialog", { name: "Game over" }).getByRole("region", { name: "The Full Game" });
   await expect(offer).toBeVisible();
   await expectLettering(offer, "terminal", "the offer");
+  // Readable whether or not it can be tapped (#912): the era's panel under the offer and its button colours, which
+  // the contrast list (#783) checks at 4.5:1, not the browser's grey.
+  await expectColour(offer, "background-color", colourSetting("terminal", "--game-panel-bg"), "the offer's backing");
+  const buy = offer.getByRole("button", { name: "Get the Full Game" });
+  await expectColour(buy, "background-color", colourSetting("terminal", "--game-button-bg"), "the buy button backing");
+  await expectColour(buy, "border-top-color", colourSetting("terminal", "--game-edge"), "the buy button border");
+  await expectColour(buy, "color", colourSetting("terminal", "--game-disabled-fg"), "the disabled buy button text");
+  await expectButton(
+    page.getByRole("dialog", { name: "Game over" }).getByRole("button", { name: "New game" }),
+    "terminal",
+    "the panel's New game",
+  );
   await shoot(page, "full-game-offer");
 });

@@ -10,7 +10,7 @@ import { fixRandom, pageSize } from "./start.ts";
 
 const BUYER_PAGE = "/e2e/buyer/index.html";
 const UPRIGHT = { width: 375, height: 667 };
-const NOTE = /^Placeholder: a purchase on the web does not unlock other platforms\./;
+const NOTE = /^A purchase on the web does not unlock other platforms\./;
 
 /** The buy button, the sentence, Restore and the gift code field are shown, can be used and are 44 px to tap. */
 async function expectPurchaseControls(page: Page, area: Locator): Promise<void> {

@@ -8,13 +8,12 @@ import { questionOf } from "./answer.ts";
 import { expectNoPageScroll, shoot } from "./measure.ts";
 import { OWNER_PAGE } from "./start.ts";
 
-const FREE_NOTE =
-  "The free game: The Thaw (Era 1, 1991–2001) only, 3 turns, on the six-region map (placeholder stabilities, battlegrounds and starting influence)";
+const FREE_NOTE = "The free game: The Thaw (Era 1, 1991–2001) only, 3 turns";
 const FREE_BUTTON = "Play the free game: The Thaw (Era 1)";
 
 /** Each home button against the AI, its short name, and how the owner's side picker's note starts. */
 const GAMES = [
-  { button: "Play against the AI", name: "base", owner: /^First deck on the six-region map/ },
+  { button: "Play against the AI", name: "base", owner: /^First deck, the base game: 10 turns/ },
   { button: "Play the 2025-2027 game", name: "2025-2027", owner: /^The 2025-2027 game: 11 turns/ },
   { button: FREE_BUTTON, name: "free", owner: FREE_NOTE },
 ] as const;

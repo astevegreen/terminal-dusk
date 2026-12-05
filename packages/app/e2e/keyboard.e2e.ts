@@ -120,7 +120,7 @@ test("keyboard only: start a game against the AI, play it to Game over, then wat
   await expect(page.locator(".home-tag")).toHaveCount(0);
   await tabTo(page, "Play against the AI");
   await page.keyboard.press("Enter");
-  await expect(page.getByText(/^First deck on the six-region map/)).toBeVisible();
+  await expect(page.getByText(/^First deck, the base game: 10 turns/)).toBeVisible();
   await tabTo(page, "Play as LIO");
   await page.keyboard.press("Space");
   await expect(questionOf(page)).toBeVisible();
