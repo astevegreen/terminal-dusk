@@ -102,10 +102,10 @@ function stackFor(asking: CardId | null | undefined, was: Frame["view"]["public"
   return asking === null ? [] : [{ kind: "program" as const, steps: [], next: 0, vars: [], source: asking }];
 }
 
-/** `influence` with SAE holding 9 and LIO none in `country`. */
+/** `influence` with SAE holding 9 and LIO 1 in `country`: SAE controls it, and LIO may still place there. */
 const held = (influence: Frame["view"]["public"]["influence"], country: string) => [
   ...(influence ?? []).filter((e) => e.country !== country),
-  { country, lio: 0, sae: 9 },
+  { country, lio: 1, sae: 9 },
 ];
 
 const page: CardsPage = {

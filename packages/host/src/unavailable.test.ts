@@ -30,7 +30,8 @@ const decide = (kind: Decision["kind"], options: Decision["options"]): Decision 
 
 describe("a placing the points left do not pay for", () => {
   const country = inRegion(openRegion);
-  const rivalHolds = { influence: [{ country, lio: 0, sae: 9 }] } as Partial<PublicState>;
+  // LIO has 1 there, so it can place there at all (a placing lists only such countries); SAE controls it.
+  const rivalHolds = { influence: [{ country, lio: 1, sae: 9 }] } as Partial<PublicState>;
   const placing = (points: number) => decide("placeInfluence", { points, countries: [country] });
 
   it("says Not enough points when the rival controls it and 1 point is left", () => {
