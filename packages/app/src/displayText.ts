@@ -59,6 +59,9 @@ export const ESCALATION_NAME: readonly string[] = [
 /** A card's rules text, shown under its name in the hand; undefined when the game has none for it. */
 export type CardRules = (card: CardId) => string | undefined;
 
+/** A card's short player text (#917), shown on its face in place of the rules text (#918); undefined when none. */
+export type CardPlayerText = (card: CardId) => string | undefined;
+
 /** A card's points value, shown on it in the hand strip; undefined when the game has none for it. */
 export type CardPoints = (card: CardId) => number | undefined;
 

@@ -68,6 +68,18 @@ const RULES = new Map<CardId, string>(FIRST_DECK_CARDS.map((card) => [card.id, c
 /** A first-deck card's rules text as its card file has it, shown under its name; undefined for an unknown id. */
 export const firstDeckCardRules = (id: CardId): string | undefined => RULES.get(id);
 
+const PLAYER_TEXTS = new Map<CardId, string>(
+  FIRST_DECK_CARDS.flatMap((card) =>
+    card.text.playerText === undefined ? [] : [[card.id, card.text.playerText] as const],
+  ),
+);
+
+/**
+ * A first-deck card's short player text (#917), shown on its face in place of the rules text, which stays one tap
+ * away (#918); undefined for a card with none or an unknown id. Display data only.
+ */
+export const firstDeckCardPlayerText = (id: CardId): string | undefined => PLAYER_TEXTS.get(id);
+
 const ANSWERS = new Map<CardId, { yes: string; no: string }>(
   FIRST_DECK_CARDS.flatMap((card) => (card.text.answers === undefined ? [] : [[card.id, card.text.answers] as const])),
 );

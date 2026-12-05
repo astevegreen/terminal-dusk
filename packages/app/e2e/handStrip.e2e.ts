@@ -78,7 +78,9 @@ test("tapping a card opens it whole and centred with its text; a tap elsewhere, 
   await expect(lifted.locator(".hand-card-name")).toHaveText(
     await chips.first().locator(".strip-chip-name").innerText(),
   );
-  await expect(lifted.locator(".hand-card-rules")).toBeVisible();
+  // Its player text, with the exact rules text one tap away (#918).
+  await expect(lifted.locator(".card-player-text")).toBeVisible();
+  await expect(lifted.locator(".card-rules-full > summary")).toBeVisible();
   // Centred, wholly on screen (#775: as wide as its text needs), above the hand strip and below the status strip.
   const card = await box(lifted);
   expect(card.left).toBeGreaterThanOrEqual(0);

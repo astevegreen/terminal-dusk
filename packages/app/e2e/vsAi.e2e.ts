@@ -89,13 +89,14 @@ test("against the AI, the side picker says who each side is and each card shows 
   const chips = stripChips(page);
   await expect(chips.first()).toBeVisible();
   const count = await chips.count();
-  // Every card, lifted from the hand strip (L6, #486), shows its rules text from its card file under its name, so
-  // no card shows a name alone.
+  // Every card, lifted from the hand strip (L6, #486), shows its player text from its card file under its name, with
+  // its exact rules text one tap away (#918), so no card shows a name alone.
   for (let i = 0; i < count; i++) {
     await chips.nth(i).click();
-    const rules = liftedCard(page).locator(".hand-card-rules");
-    await expect(rules).toBeVisible();
-    expect((await rules.innerText()).trim().length).toBeGreaterThan(10);
+    const text = liftedCard(page).locator(".card-player-text");
+    await expect(text).toBeVisible();
+    expect((await text.innerText()).trim().length).toBeGreaterThan(10);
+    await expect(liftedCard(page).locator(".card-rules-full .hand-card-rules")).toHaveCount(1);
   }
 });
 

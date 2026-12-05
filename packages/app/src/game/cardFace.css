@@ -80,18 +80,60 @@
 }
 .game .card-body .lifted-head,
 .game .card-body .card-points-why,
+.game .card-body .card-player-text,
 .game .card-body .hand-card-rules {
   margin: 0;
 }
+.game .card-body .card-player-text,
 .game .card-body .hand-card-rules {
   line-height: var(--card-rules-leading);
+}
+/* The exact rules text behind a card's player text (#918): one "Full rules" control, at least 44 px each way, by tap,
+   click or keyboard. Open, it hides the player text and the face takes the rules text's width and type size
+   (`data-rules-length`), so an open face is the rules-text face of before plus this one row. */
+.game .card-rules-full > summary {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--ui-px));
+  width: fit-content;
+  min-width: calc(44 * var(--ui-px));
+  min-height: calc(44 * var(--ui-px));
+  font-weight: bold;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.game .card-rules-full > summary:focus-visible {
+  outline: calc(2 * var(--ui-px)) solid var(--game-fg);
+  outline-offset: calc(-2 * var(--ui-px));
+}
+/* Open, the control sits at the right of the rules text's first lines, which wrap round it: it costs the face no row
+   of its own, so the longest text of every era still fits whole at 844x390. */
+.game .card-rules-full[open] > summary {
+  float: right;
+  margin-left: calc(8 * var(--ui-px));
+}
+.game .card-face:has(.card-rules-full[open]) .card-player-text {
+  display: none;
+}
+.game .card-face:has(.card-rules-full[open])[data-rules-length="long"] {
+  width: var(--card-w-long);
+  font-size: var(--card-type-long);
+}
+.game .card-face:has(.card-rules-full[open])[data-rules-length="longest"] {
+  width: var(--card-w-longest);
+  font-size: var(--card-type-longest);
+}
+.game .card-face:has(.card-rules-full[open])[data-rules-length="longest"] .card-picture {
+  width: var(--card-picture-longest-w);
 }
 /* Why a card in the hand gives other points now than printed (#914): one line, in bold, under the card's name. */
 .game .card-body .card-points-why {
   font-weight: bold;
   line-height: var(--card-rules-leading);
 }
-.game .card-face[data-length="longest"] .hand-card-rules {
+.game .card-face[data-length="longest"] .hand-card-rules,
+.game .card-face:has(.card-rules-full[open])[data-rules-length="longest"] .hand-card-rules {
   line-height: var(--card-rules-leading-longest);
 }
 .game .card-close {

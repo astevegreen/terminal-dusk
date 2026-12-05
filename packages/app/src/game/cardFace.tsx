@@ -5,12 +5,14 @@
 // buttons that answer the waiting decision about it, or Close when none waits. The face is as tall as its text needs,
 // up to the room between the status strip and the hand strip, and never scrolls inside: a longer text gets a wider
 // card and smaller type (cardFace.css, by `data-length`). The face has no hooks, so the hook-free test walkers reach
-// its buttons.
+// its buttons. A card with a short player text (#917) shows it in place of the rules text, which stays one tap away
+// behind a native "Full rules" control (#918): the same everywhere a face appears.
 import type { CardId } from "@terminal-dusk/engine";
 import { createContext, memo, useContext } from "react";
 import type { ReactNode } from "react";
+import { firstDeckCardPlayerText } from "@terminal-dusk/host/first-deck";
 import { SIDE_NAME } from "../displayText.ts";
-import type { CardRules } from "../displayText.ts";
+import type { CardPlayerText, CardRules } from "../displayText.ts";
 import { ChipPoints } from "./handCards.tsx";
 import type { StripChip } from "./handCards.tsx";
 import "./cardFace.css";
@@ -44,19 +46,50 @@ function CardPicture({ chip, art }: Readonly<{ chip: StripChip; art: CardArt | u
 }
 
 /**
+ * The face's text (#918): the card's player text, with the exact rules text behind one "Full rules" control, when it
+ * has both; else its rules text in full, as before; nothing when the game gives no rules text.
+ */
+function FaceText({ rules, player }: Readonly<{ rules: string | undefined; player: string | undefined }>) {
+  if (rules === undefined) return null;
+  if (player === undefined) return <p className="hand-card-rules">{rules}</p>;
+  return (
+    <>
+      <p className="card-player-text">{player}</p>
+      <details className="card-rules-full">
+        <summary>Full rules</summary>
+        <p className="hand-card-rules">{rules}</p>
+      </details>
+    </>
+  );
+}
+
+/**
  * A card's whole face: its picture, its points, name and side, why its points now are not the printed ones (#914),
- * its rules text in full when the game has it, and
- * `children` under the text, the buttons for this card (none, or Close, when no decision waits on it).
+ * its player text with its exact rules text one tap away, or its rules text in full, when the game has it (#918), and
+ * `children` under the text, the buttons for this card (none, or Close, when no decision waits on it). The player
+ * text comes from the first deck unless `playerText` says otherwise; it shows only beside a rules text.
  */
 export function CardFace({
   chip,
   rules,
+  playerText = firstDeckCardPlayerText,
   art,
   children,
-}: Readonly<{ chip: StripChip; rules: CardRules | undefined; art?: CardArt | undefined; children?: ReactNode }>) {
+}: Readonly<{
+  chip: StripChip;
+  rules: CardRules | undefined;
+  playerText?: CardPlayerText;
+  art?: CardArt | undefined;
+  children?: ReactNode;
+}>) {
   const text = rules?.(chip.card);
+  const player = text === undefined ? undefined : playerText(chip.card);
   return (
-    <div className="card-face" data-length={textLength(text)}>
+    <div
+      className="card-face"
+      data-length={textLength(player ?? text)}
+      {...(player === undefined ? {} : { "data-rules-length": textLength(text) })}
+    >
       <CardPicture chip={chip} art={art} />
       <div className="card-body">
         <p className="lifted-head">
@@ -67,7 +100,7 @@ export function CardFace({
         {chip.why !== undefined && (
           <p className="card-points-why" data-testid="points-why">{`Points now ${chip.points}: ${chip.why}`}</p>
         )}
-        {text !== undefined && <p className="hand-card-rules">{text}</p>}
+        <FaceText rules={text} player={player} />
         {children}
       </div>
     </div>
