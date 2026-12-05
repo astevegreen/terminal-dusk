@@ -86,7 +86,7 @@
   "text": {
     "name": "Tariff Shock",
     "rules": "Draw from the Contingency deck of the side that played this card. If the result is 3 or more, for the rest of this turn, each spend by LIO is worth 1 less (never below 1). SAE chooses: Retaliate? If yes, SAE spends 1 point on actions, then for the rest of this turn, each spend by SAE is worth 1 less (never below 1); if no, at the end of this turn, SAE spends 1 point placing influence.",
-    "playerText": "Draw from the playing side's deck. 3 or more: each spend by LIO is worth 1 less this turn (never below 1). SAE chooses whether to retaliate. Yes: SAE spends 1 point, then its spends are worth 1 less this turn (never below 1). No: SAE spends 1 point placing influence at turn end.",
+    "playerText": "Draw from the playing side's deck. 3 or more: LIO's spends are worth 1 less this turn (never below 1). Whatever the draw, SAE chooses whether to retaliate. Yes: SAE spends 1 point, and the same swing hits SAE's spends. No: SAE spends 1 point placing influence at turn end.",
     "history": "On 2 April 2025 the U.S. President announced a 10 per cent tariff on imports from almost all countries, effective 5 April, with higher rates for many trading partners announced for 9 April; the rates changed repeatedly in the following months.",
     "art": "art/e3-neu-008"
   }

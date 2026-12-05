@@ -156,7 +156,16 @@ describe("the cards' player text (#917)", () => {
   // A step after a draw's or a one-side choice's branches happens whatever the result, so it must not read as part of
   // the last branch (the reviewer, #932 and era 2): "Whatever the draw, ..." / "Either way, ...".
   it("says 'Whatever the draw,' or 'Either way,' for a step that follows a draw's or a choice's branches", () => {
-    const DOES = new Set(["spendPoints", "escalate", "modifier", "trigger", "marker", "discardFromHand", "revealHand"]);
+    const DOES = new Set([
+      "spendPoints",
+      "escalate",
+      "modifier",
+      "trigger",
+      "marker",
+      "discardFromHand",
+      "revealHand",
+      "choose",
+    ]);
     for (const card of DONE) {
       for (const list of stepListsIn(card.effect)) {
         list.forEach((step, i) => {
