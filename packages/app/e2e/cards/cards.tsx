@@ -3,7 +3,7 @@
 // with the waiting decision it names, in that card's era's theme, and a log naming cards, through `window.cardsPage`. So every card of every
 // era is opened whole at both sizes without playing a game to reach it. Each change draws at once (flushSync), so the
 // test measures the screen straight after.
-import type { AnswerValue, CardId, Decision, EraId } from "@terminal-dusk/engine";
+import type { AbilityState, ActiveModifier, AnswerValue, CardId, Decision, EraId, Side } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { firstDeckCardName, firstDeckCardRules, firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import { eraText, mapNames } from "../../src/displayText.ts";
@@ -14,10 +14,10 @@ import { mountVsAiPage } from "../vsAiPage.tsx";
  * The waiting decision the test may set: the action menu with every action, a placing in every country, the order of
  * the rival's event, a realignment in every country (its "Stop realigning" in the banner above the hand), a yes/no, a
  * discard of two from the rival's shown hand, Hypersonics' extra play (#776), a placing in every country with 1 point
- * left (#916), or none.
+ * left (#916), a play of a card from the hand (#914), or none.
  */
 export type CardsAsk =
-  "menu" | "place" | "placeOne" | "order" | "realign" | "yesNo" | "rivalDiscard" | "extraPlay" | null;
+  "menu" | "place" | "placeOne" | "order" | "realign" | "yesNo" | "rivalDiscard" | "extraPlay" | "play" | null;
 
 /** What the test may change: the hand, the card in play, the piles, the waiting decision and the era (its theme). */
 export type CardsChange = {
@@ -39,6 +39,10 @@ export type CardsChange = {
   escalation?: number;
   /** A country SAE controls, with 9 influence there (#916). */
   saeHolds?: string;
+  /** The modifiers in force (#914). */
+  modifiers?: ActiveModifier[];
+  /** Each side's ability as it stands (#914): a ready Unified command adds to LIO's next card played for points. */
+  abilities?: Record<Side, AbilityState>;
 };
 
 export type CardsPage = {
@@ -69,6 +73,12 @@ const DECISIONS: Record<NonNullable<CardsAsk>, Decision> = {
   yesNo: { id: "ask-yesno", side: "lio", kind: "yesNo", options: {} },
   rivalDiscard: { id: "ask-discard", side: "lio", kind: "discardCards", options: { from: "rivalHand", count: 2 } },
   extraPlay: { id: "ask-extra", side: "lio", kind: "extraPlay", options: {} },
+  play: {
+    id: "ask-play",
+    side: "lio",
+    kind: "playCardAs",
+    options: { from: "hand", uses: { own: ["event", "points"], rival: ["points"], neutral: ["event", "points"] } },
+  },
 };
 
 /** LIO's own state with `hand` as its hand and `shown` as the rival's cards it knows, or as they were. */
@@ -114,7 +124,8 @@ const page: CardsPage = {
     .map(({ id }) => ({ id, length: firstDeckCardRules(id)?.length ?? 0 }))
     .reduce((a, b) => (b.length > a.length ? b : a)).id,
   answers: view.answers,
-  show: ({ ask, asking, shown, era, hand, inPlay, discard, removed, noMap, logCards, escalation, saeHolds }) => {
+  show: (change) => {
+    const { ask, asking, shown, era, hand, inPlay, discard, removed, noMap, logCards, escalation, saeHolds } = change;
     const snapshot = view.snapshot();
     const frame: Frame = snapshot.frame ?? start;
     let decision = frame.decision;
@@ -128,6 +139,8 @@ const page: CardsPage = {
       stack: stackFor(asking, was.stack),
       ...(escalation === undefined ? {} : { escalation }),
       ...(saeHolds === undefined ? {} : { influence: held(was.influence, saeHolds) }),
+      ...(change.modifiers === undefined ? {} : { modifiers: change.modifiers }),
+      ...(change.abilities === undefined ? {} : { abilities: change.abilities }),
     };
     view.set(
       {

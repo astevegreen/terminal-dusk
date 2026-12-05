@@ -1,0 +1,169 @@
+// @vitest-environment happy-dom
+// Card buttons and the points prompt show the points a play will really give (#914): a card in the viewer's hand shows
+// the points it would give if played for its points now (a modifier in force, a ready Unified command), underlined,
+// with why on a hover, to a screen reader and on the open card ("Points now 1: 2, -1 Test card 9"), and its
+// "Spend 1 point" button says the same number. The numbers come from the host (handPointsIn); every other card shown
+// keeps its printed points.
+import type { ActiveModifier, Decision } from "@terminal-dusk/engine";
+import type { Frame } from "@terminal-dusk/host";
+import { act } from "react";
+import { createRoot } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { pointsOf, pointsReason } from "../displayText.ts";
+import { cardAffiliation, cardName, cardQuestion, fixtureRuleset } from "../testMode/fixture.ts";
+import { GameScreen } from "./GameScreen.tsx";
+import { handPointsOf } from "./handPoints.ts";
+import { baseFrame } from "./test/mapFixture.ts";
+
+let page: HTMLElement;
+let root: Root;
+
+beforeEach(() => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  page = document.body.appendChild(document.createElement("div"));
+  root = createRoot(page);
+});
+
+afterEach(async () => {
+  await act(async () => root.unmount());
+  page.remove();
+  vi.unstubAllGlobals();
+});
+
+const printed = pointsOf(fixtureRuleset);
+const lioMinusOne = (source: string): ActiveModifier => ({
+  source,
+  mod: { hook: "opsValue", side: "lio", add: -1 },
+  expires: { kind: "turnEnd", turn: 1 },
+});
+const play: Decision = {
+  id: "d-play",
+  side: "lio",
+  kind: "playCardAs",
+  options: { from: "hand", uses: { own: ["event", "points"], rival: ["points"], neutral: ["event", "points"] } },
+};
+
+/** The fixture's LIO frame with `modifiers` in force, `discard` as the Discard pile and the play waiting. */
+function frameWith(modifiers: ActiveModifier[], discard: string[] = []): Frame {
+  const frame = baseFrame();
+  return {
+    ...frame,
+    decision: play,
+    view: { ...frame.view, public: { ...frame.view.public, modifiers, discard } },
+  };
+}
+
+/** The first card in the hand printed with 2 points or more, so a -1 leaves it above the floor. */
+const cardOf = (frame: Frame): string => frame.view.mine!.hand.find((c) => (printed(c) ?? 0) >= 2)!;
+
+describe("pointsReason", () => {
+  it("names each change after the printed value: Unified command, a modifier's card, the floor", () => {
+    expect(pointsReason(2, [{ source: "unifiedCommand", add: 1 }], cardName)).toBe("2, +1 Unified command");
+    expect(pointsReason(2, [{ source: "t9", add: -1 }], cardName)).toBe("2, -1 Test card 9");
+    expect(
+      pointsReason(
+        1,
+        [
+          { source: "t9", add: -3 },
+          { source: "floor", add: 2 },
+        ],
+        cardName,
+      ),
+    ).toBe("1, -3 Test card 9, not below 0");
+  });
+});
+
+describe("handPointsOf", () => {
+  it("gives the points now and why for the viewer's hand, and the printed points with no why otherwise", () => {
+    const frame = frameWith([lioMinusOne("t9")]);
+    const card = cardOf(frame);
+    const shown = handPointsOf(frame, printed, cardName);
+    expect(shown.points?.(card)).toBe(printed(card)! - 1);
+    expect(shown.why?.(card)).toBe(`${printed(card)}, -1 Test card 9`);
+    const plain = handPointsOf(frameWith([]), printed, cardName);
+    expect(plain.points?.(card)).toBe(printed(card));
+    expect(plain.why?.(card)).toBeUndefined();
+    expect(handPointsOf(frame, undefined, cardName)).toEqual({ points: undefined, why: undefined });
+  });
+
+  it("gives a spectator the printed points", () => {
+    const frame = { ...frameWith([{ ...lioMinusOne("t9"), mod: { ...lioMinusOne("t9").mod, side: "both" } }]) };
+    const spectator: Frame = { ...frame, viewer: "spectator" };
+    const card = cardOf(frame);
+    expect(handPointsOf(spectator, printed, cardName).points?.(card)).toBe(printed(card));
+    expect(handPointsOf(spectator, printed, cardName).why?.(card)).toBeUndefined();
+  });
+});
+
+async function draw(frame: Frame): Promise<void> {
+  await act(async () =>
+    root.render(
+      <GameScreen
+        frame={frame}
+        log={[]}
+        era={null}
+        label={cardName}
+        question={cardQuestion}
+        affiliation={cardAffiliation}
+        points={printed}
+        onAnswer={() => {}}
+      />,
+    ),
+  );
+}
+
+const chipOf = (card: string): HTMLButtonElement =>
+  [...page.querySelectorAll<HTMLButtonElement>(".strip-chip")].find((b) =>
+    b.getAttribute("aria-label")?.startsWith(`${cardName(card)},`),
+  )!;
+
+describe("a card in the hand whose points a modifier changed", () => {
+  it("shows the points now on its chip, underlined, with why on a hover and to a screen reader", async () => {
+    const frame = frameWith([lioMinusOne("t9")]);
+    const card = cardOf(frame);
+    const now = printed(card)! - 1;
+    await draw(frame);
+    const points = chipOf(card).querySelector<HTMLElement>(".strip-chip-points")!;
+    expect(points.textContent).toBe(String(now));
+    expect(points.dataset.changed).toBe("true");
+    expect(points.title).toBe(`${now}: ${printed(card)}, -1 Test card 9`);
+    expect(chipOf(card).getAttribute("aria-label")).toContain(`(${printed(card)}, -1 Test card 9)`);
+  });
+
+  it("says why on the open card, and its Spend button gives the same number", async () => {
+    const frame = frameWith([lioMinusOne("t9")]);
+    const card = cardOf(frame);
+    const now = printed(card)! - 1;
+    await draw(frame);
+    await act(async () => chipOf(card).click());
+    const open = page.querySelector<HTMLElement>(".game-lifted:not([hidden])")!;
+    expect(open.querySelector("[data-testid='points-why']")!.textContent).toBe(
+      `Points now ${now}: ${printed(card)}, -1 Test card 9`,
+    );
+    expect(open.querySelector(".lifted-head .strip-chip-points")!.textContent).toBe(String(now));
+    const buttons = [...open.querySelectorAll("button")].map((b) => b.textContent);
+    expect(buttons).toContain(`Spend ${now} point${now === 1 ? "" : "s"}`);
+  });
+
+  it("leaves the Discard pile's cards at their printed points", async () => {
+    const card = cardOf(frameWith([]));
+    await draw(frameWith([lioMinusOne("t9")], [card]));
+    await act(async () => page.querySelector<HTMLButtonElement>(".strip-pile")!.click());
+    const inPile = page.querySelector<HTMLButtonElement>(".pile-card")!;
+    expect(inPile.getAttribute("aria-label")).toBe(
+      `${cardName(card)}, ${printed(card)} points, ${cardAffiliation(card) === "lio" ? "LIO" : "SAE"} card`,
+    );
+    expect(inPile.querySelector("[data-changed]")).toBeNull();
+  });
+
+  it("shows nothing changed when no modifier is in force", async () => {
+    const frame = frameWith([]);
+    const card = cardOf(frame);
+    await draw(frame);
+    const points = chipOf(card).querySelector<HTMLElement>(".strip-chip-points")!;
+    expect(points.textContent).toBe(String(printed(card)));
+    expect(points.dataset.changed).toBeUndefined();
+    expect(page.querySelector("[data-testid='points-why']")).toBeNull();
+  });
+});

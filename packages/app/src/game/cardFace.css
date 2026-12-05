@@ -79,10 +79,16 @@
   min-width: 0;
 }
 .game .card-body .lifted-head,
+.game .card-body .card-points-why,
 .game .card-body .hand-card-rules {
   margin: 0;
 }
 .game .card-body .hand-card-rules {
+  line-height: var(--card-rules-leading);
+}
+/* Why a card in the hand gives other points now than printed (#914): one line, in bold, under the card's name. */
+.game .card-body .card-points-why {
+  font-weight: bold;
   line-height: var(--card-rules-leading);
 }
 .game .card-face[data-length="longest"] .hand-card-rules {

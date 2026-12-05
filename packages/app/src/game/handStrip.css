@@ -144,6 +144,12 @@
   font-weight: bold;
   line-height: 1.15;
 }
+/* Points that are not the printed value now (#914): underlined, the reason in the tooltip and on the open card. */
+.game .strip-chip-points[data-changed="true"] {
+  text-decoration: underline;
+  text-decoration-thickness: calc(2 * var(--ui-px));
+  text-underline-offset: calc(2 * var(--ui-px));
+}
 /* A card's name, under its points, takes the lines its chip has room for, then ends with "…". A line breaks only
    between words (each is a .strip-chip-word, handCards.tsx); a word wider than the chip ends with "…" rather than
    breaking in the middle (#778). */
