@@ -84,7 +84,7 @@ describe("the drawn map while a decision asks for a country", () => {
   });
 });
 
-/** The glowing marker's button element, drawn by Marker's own function (it is a memo element). */
+/** The glowing marker's button element, drawn by Marker's own function (it is a memo element) through MarkerButton. */
 function pickButtonOf(
   props: MarkerProps,
 ): ReactElement<{ onClick: (e: unknown) => void; onFocus: (e: unknown) => void }> {
@@ -93,6 +93,8 @@ function pickButtonOf(
     if (Array.isArray(node)) return node.map(find).find((n) => n !== undefined);
     if (!isValidElement(node)) return undefined;
     if (node.type === "button") return node;
+    // A plain function component (MarkerButton) draws the button: look inside what it draws.
+    if (typeof node.type === "function") return find((node.type as (p: unknown) => ReactNode)(node.props));
     return find((node.props as { children?: ReactNode }).children);
   };
   const found = find(inner);

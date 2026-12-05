@@ -5,7 +5,7 @@ export { hostTimeout } from "./hostTimeout.ts";
 export { hostDeadline } from "./hostDeadline.ts";
 export { hostArchive } from "./hostArchive.ts";
 export { hostLegalAnswers } from "./hostLegal.ts";
-export { closedChoices, closedLine, NOT_ENOUGH_POINTS, unavailableIn } from "./unavailable.ts";
+export { closedChoices, unavailableIn } from "./unavailable.ts";
 export type { ClosedChoice, Unavailable } from "./unavailable.ts";
 export {
   createOnlineRefusal,

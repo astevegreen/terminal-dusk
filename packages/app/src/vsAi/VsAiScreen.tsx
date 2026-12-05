@@ -2,7 +2,7 @@
 // home panel (#769). The AI runs in a Web Worker (createWorkerAi) unless a test passes another opponent. Seeds and
 // the clock come from appRoot.tsx.
 import { SIDES } from "@terminal-dusk/engine";
-import type { AnswerValue, CardId, Ruleset, Side } from "@terminal-dusk/engine";
+import type { CardId, Ruleset, Side } from "@terminal-dusk/engine";
 import type { Unavailable } from "@terminal-dusk/host";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";

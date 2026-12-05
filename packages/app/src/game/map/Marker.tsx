@@ -119,6 +119,41 @@ const howOf = (event: MouseEvent<HTMLButtonElement>): TapHow =>
     ? { keyboard: true }
     : { keyboard: false, at: { x: event.clientX, y: event.clientY }, mouse: byMouse(event) };
 
+/**
+ * The marker's button: a glowing country's names its choice and takes the keyboard; any other's opens its details from a
+ * pointer only. `hover` is why its choice cannot be taken, when there is a reason (#916).
+ */
+function MarkerButton({
+  id,
+  text,
+  on,
+  choice,
+  hover,
+}: Readonly<{
+  id: CountryId;
+  text: string;
+  on: MarkerHandlers;
+  choice: string | undefined;
+  hover: string | undefined;
+}>) {
+  const glows = choice !== undefined;
+  return (
+    <button
+      type="button"
+      className={glows ? "dm-pick" : "dm-tap"}
+      data-choice={choice}
+      tabIndex={glows ? undefined : -1}
+      title={hover}
+      onClick={(event: MouseEvent<HTMLButtonElement>) => on.tap(id, howOf(event))}
+      onFocus={(event: FocusEvent<HTMLButtonElement>) => {
+        if (glows && byKeyboard(event.currentTarget)) on.reveal(id);
+      }}
+    >
+      <span className="dm-sr">{text}</span>
+    </button>
+  );
+}
+
 function MarkerInner(props: Readonly<MarkerProps>) {
   const { id, name, short, x, y, lio, sae, stability, control, battleground, touched, pulse, fx, pick, choice, on } =
     props;
@@ -146,19 +181,13 @@ function MarkerInner(props: Readonly<MarkerProps>) {
       {on === undefined ? (
         <span className="dm-sr">{text}</span>
       ) : (
-        <button
-          type="button"
-          className={glows ? "dm-pick" : "dm-tap"}
-          data-choice={glows ? choice : undefined}
-          tabIndex={glows ? undefined : -1}
-          title={why === undefined ? undefined : withWhy(name, why)}
-          onClick={(event: MouseEvent<HTMLButtonElement>) => on.tap(id, howOf(event))}
-          onFocus={(event: FocusEvent<HTMLButtonElement>) => {
-            if (glows && byKeyboard(event.currentTarget)) on.reveal(id);
-          }}
-        >
-          <span className="dm-sr">{text}</span>
-        </button>
+        <MarkerButton
+          id={id}
+          text={text}
+          on={on}
+          choice={glows ? choice : undefined}
+          hover={why === undefined ? undefined : withWhy(name, why)}
+        />
       )}
       <span className="dm-plaque" aria-hidden="true">
         <span className="dm-name">

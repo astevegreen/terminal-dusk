@@ -53,6 +53,34 @@ async function answerUntil(page: Page, line: Locator): Promise<void> {
   await expect(line).toBeVisible();
 }
 
+/**
+ * A greyed choice looks unavailable without colour alone (a dashed edge), stays a focusable button read as disabled,
+ * and says what the coach asks for instead in one line on the screen; tapping it answers nothing (#916).
+ */
+async function expectGreyedSaysWhy(page: Page, chips: Locator, cards: number): Promise<void> {
+  const greyedButton = liftedCard(page).locator("button[aria-disabled='true']").first();
+  if ((await greyedButton.count()) === 0) {
+    for (let i = 0; i < cards; i++) {
+      await chips.nth(i).click();
+      if ((await greyedButton.count()) > 0) break;
+    }
+  }
+  await expect(greyedButton).toBeVisible();
+  await expect(greyedButton).toBeDisabled();
+  expect(await greyedButton.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe("dashed");
+  const why = page.locator(`[id="${await greyedButton.getAttribute("aria-describedby")}"]`);
+  await expect(why).toHaveText(/^The coach asks for \S.*/);
+  await expect(greyedButton).toHaveAttribute("title", (await why.textContent())!);
+  const line = (await why.boundingBox())!;
+  const viewport = page.viewportSize()!;
+  expect(line.y >= 0 && line.y + line.height <= viewport.height && line.x + line.width <= viewport.width).toBe(true);
+  const question = await questionIdOf(page);
+  await greyedButton.click({ force: true });
+  await expect(page.getByText(/Refused:/)).toHaveCount(0);
+  expect(await questionIdOf(page)).toBe(question);
+  await expect(decisionButtons(page).and(page.locator(":disabled"))).toHaveCount(0);
+}
+
 test("a guest plays the tutorial offline: the first lesson coaches the first card and greys the others", async ({
   page,
   context,
@@ -91,29 +119,7 @@ test("a guest plays the tutorial offline: the first lesson coaches the first car
   }
   expect({ tappable, greyedSome: greyed > 0 }).toEqual({ tappable: 1, greyedSome: true });
 
-  // A greyed choice looks unavailable without colour alone (a dashed edge), stays a focusable button read as
-  // disabled, and says what the coach asks for instead in one line on the screen; tapping it answers nothing (#916).
-  const greyedButton = liftedCard(page).locator("button[aria-disabled='true']").first();
-  if ((await greyedButton.count()) === 0) {
-    for (let i = 0; i < cards; i++) {
-      await chips.nth(i).click();
-      if ((await greyedButton.count()) > 0) break;
-    }
-  }
-  await expect(greyedButton).toBeVisible();
-  await expect(greyedButton).toBeDisabled();
-  expect(await greyedButton.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe("dashed");
-  const why = page.locator(`[id="${await greyedButton.getAttribute("aria-describedby")}"]`);
-  await expect(why).toHaveText(/^The coach asks for \S.*/);
-  await expect(greyedButton).toHaveAttribute("title", (await why.textContent())!);
-  const line = (await why.boundingBox())!;
-  const viewport = page.viewportSize()!;
-  expect(line.y >= 0 && line.y + line.height <= viewport.height && line.x + line.width <= viewport.width).toBe(true);
-  const question = await questionIdOf(page);
-  await greyedButton.click({ force: true });
-  await expect(page.getByText(/Refused:/)).toHaveCount(0);
-  expect(await questionIdOf(page)).toBe(question);
-  await expect(decisionButtons(page).and(page.locator(":disabled"))).toHaveCount(0);
+  await expectGreyedSaysWhy(page, chips, cards);
 
   // Pick it: the coach moves on to the next step.
   await answerOnce(page);
