@@ -13,6 +13,14 @@ export const drawn = (deck: DeckId, value: number): GameEvent => ({
   deck,
   value,
 });
+/** A World deck draw in place of `insteadOf`'s deck: the other side played `insteadOf`'s card (#923). */
+export const drawnInstead = (value: number, insteadOf: Side): GameEvent => ({
+  kind: "contingencyDrawn",
+  visibility: "public",
+  deck: "world",
+  value,
+  insteadOf,
+});
 export const reshuffled = (deck: DeckId): GameEvent => ({
   kind: "contingencyDeckReshuffled",
   visibility: "public",

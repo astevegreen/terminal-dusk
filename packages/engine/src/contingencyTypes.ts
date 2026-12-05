@@ -13,7 +13,17 @@ export const DECKS: readonly DeckId[] = ["lio", "sae", "world"];
  */
 export type ContingencyDeck = { cards: number[]; left: number[] };
 
-/** A contingency was drawn: the top card of `deck`, numbered `value`. */
-export type ContingencyDrawn = { kind: "contingencyDrawn"; visibility: "public"; deck: DeckId; value: number };
+/**
+ * A contingency was drawn: the top card of `deck`, numbered `value`. `insteadOf`, only on a World deck draw that took
+ * the place of a side's deck: the side whose deck the card named, because the other side played that side's card
+ * (contingency-deck.md, "The World deck"; #923). Every other draw leaves it out.
+ */
+export type ContingencyDrawn = {
+  kind: "contingencyDrawn";
+  visibility: "public";
+  deck: DeckId;
+  value: number;
+  insteadOf?: Side;
+};
 /** A draw left two cards in `deck`, so all its cards were shuffled back together. */
 export type ContingencyDeckReshuffled = { kind: "contingencyDeckReshuffled"; visibility: "public"; deck: DeckId };

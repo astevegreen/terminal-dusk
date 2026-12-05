@@ -35,7 +35,7 @@
 .game > .deck-draw[data-deck="world"] {
   border-top: calc(6 * var(--ui-px)) solid var(--strip-neutral);
 }
-.game .deck-draw-deck {
+.game .deck-draw-from {
   font-size: var(--type-xs);
 }
 .game .deck-draw-number {

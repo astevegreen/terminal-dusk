@@ -7,7 +7,7 @@ import type { ContingencyDeck, DeckId, GameEvent } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { testScreen } from "../../test/screen.ts";
-import { drawn, reshuffled, tech as techAttempt } from "./test/deckFixture.ts";
+import { drawn, drawnInstead, reshuffled, tech as techAttempt } from "./test/deckFixture.ts";
 import { receive, start, beatNow } from "./moveQueue.ts";
 import {
   moved,
@@ -147,6 +147,21 @@ describe("a draw's beat", () => {
     expect(text("deck-draw-number")).toBe("2");
     expect(page.querySelector('[data-testid="deck-draw-decided"]')).toBeNull();
     expect(count("world")).toBe("5");
+  });
+
+  it("names the World deck and why when a draw from a rival's card took the place of its owner's deck (#923)", async () => {
+    await played([drawnInstead(2, "lio"), placed("sae", "e2")], (f) => withLeft(f, "world", [1, 3, 4, 5, 6]));
+    expect(card()?.getAttribute("data-deck")).toBe("world");
+    expect(text("deck-draw-deck")).toBe("World deck");
+    expect(text("deck-draw-why")).toBe("because SAE played LIO's card");
+    expect(text("deck-draw-number")).toBe("2");
+    expect(line()).toBe("A contingency was drawn from the World deck, because SAE played LIO's card: 2.");
+  });
+
+  it("shows a draw from the deck its card names as before: its deck, no reason (#923)", async () => {
+    await played([drawn("lio", 4), tech(4, 0, 1)], afterDraw);
+    expect(text("deck-draw-deck")).toBe("LIO Contingency deck");
+    expect(page.querySelector('[data-testid="deck-draw-why"]')).toBeNull();
   });
 
   it("keeps the dropped count through the beats after the draw, and leaves the frame's own count at the end", async () => {

@@ -15,11 +15,11 @@ async function openMoves(page: Page, speed: string | null): Promise<void> {
   await page.evaluate(() => document.fonts.ready);
 }
 
-type Call = { draw: [string, number] } | { setLeft: [string, number[]] };
+type Call = { draw: [string, number] | [string, number, string] } | { setLeft: [string, number[]] };
 const call = (page: Page, what: Call): Promise<void> =>
   page.evaluate((c) => {
     const moves = (window as unknown as { movesPage: MovesPage }).movesPage;
-    if ("draw" in c) moves.draw(c.draw[0] as never, c.draw[1]);
+    if ("draw" in c) moves.draw(c.draw[0] as never, c.draw[1], c.draw[2] as never);
     else moves.setLeft(c.setLeft[0] as never, c.setLeft[1]);
   }, what);
 
@@ -102,6 +102,44 @@ test("a draw flies its card to the middle with its number and what it decided, t
   await expect(card).toHaveCount(0, { timeout: 6000 });
   await expect(count(page, "lio")).toHaveText("5");
   await expectStripFits(page);
+});
+
+test("a World deck draw from a rival's card names the World deck and why, on the card and in its log line (#923)", async ({
+  page,
+}, testInfo) => {
+  await openMoves(page, "normal");
+  await call(page, { draw: ["world", 4, "lio"] });
+  const card = drawCard(page);
+  await expect(card).toBeVisible();
+  await expect(page.getByTestId("deck-draw-deck")).toHaveText("World deck");
+  await expect(page.getByTestId("deck-draw-why")).toHaveText("because SAE played LIO's card");
+  await expect(page.getByTestId("deck-draw-number")).toHaveText("4");
+  // The reason fits on the card, and the card on the screen, clear of the hand strip.
+  await expect(async () => {
+    const viewport = page.viewportSize()!;
+    const shown = await box(card);
+    const why = await box(page.getByTestId("deck-draw-why"));
+    const strip = await box(page.getByTestId("hand"));
+    expect(shown.left).toBeGreaterThanOrEqual(0);
+    expect(shown.right).toBeLessThanOrEqual(viewport.width);
+    expect(shown.bottom).toBeLessThanOrEqual(strip.top + 1);
+    expect(why.left).toBeGreaterThanOrEqual(shown.left - 0.5);
+    expect(why.right).toBeLessThanOrEqual(shown.right + 0.5);
+  }).toPass({ timeout: 4000 });
+  // The draw's log line, shown on the screen while its beat plays (this page keeps no log of its own; logEntry.test.ts
+  // and eventPresentation.test.ts prove the drawer's line is the same).
+  await expect(page.getByTestId("beat-line")).toHaveText(
+    "A contingency was drawn from the World deck, because SAE played LIO's card: 4.",
+  );
+  await picture(page, testInfo, "923-world-draw");
+});
+
+test("a draw from the deck its card names shows no reason, on the card or in its log line (#923)", async ({ page }) => {
+  await openMoves(page, "normal");
+  await call(page, { draw: ["lio", 4] });
+  await expect(page.getByTestId("deck-draw-deck")).toHaveText("LIO Contingency deck");
+  await expect(page.getByTestId("deck-draw-why")).toHaveCount(0);
+  await expect(page.getByTestId("beat-line")).toHaveText("A contingency was drawn from the LIO Contingency deck: 4.");
 });
 
 test("a reshuffle shows on its stack and resets its count", async ({ page }) => {

@@ -5,11 +5,15 @@
 // 6); the public `contingency` of the held frame is folded with the events of the frame being played, as countryBeat.ts
 // does for influence. What the draw decided is read from the event right after it (the event the draw was for).
 import type { ContingencyDeck, DeckId, GameEvent } from "@terminal-dusk/engine";
+import { worldDrawReason } from "../../eventPresentation.ts";
 
 export type Decks = Record<DeckId, ContingencyDeck>;
 
-/** The draw turned over on a beat: its deck, its number and what it decided, in words, or null when no event says. */
-export type DrawShown = { deck: DeckId; value: number; decided: string | null };
+/**
+ * The draw turned over on a beat: its deck, its number and what it decided, in words, or null when no event says.
+ * `why`: why it came from the World deck when its card named a side's deck (#923), or null for any other draw.
+ */
+export type DrawShown = { deck: DeckId; value: number; decided: string | null; why: string | null };
 
 /** What the decks show on one beat. `reshuffled` is the deck a reshuffle beat shows on. */
 export type ContingencyBeat = { decks: Decks; draw: DrawShown | null; reshuffled: DeckId | null };
@@ -68,7 +72,8 @@ export function contingencyBeat(held: Decks, events: readonly GameEvent[], index
   const event = events[index];
   if (event?.kind === "contingencyDrawn") {
     const decided = decidedBy(usedBy(events, index), event.value);
-    return { decks, draw: { deck: event.deck, value: event.value, decided }, reshuffled: null };
+    const why = worldDrawReason(event);
+    return { decks, draw: { deck: event.deck, value: event.value, decided, why }, reshuffled: null };
   }
   return { decks, draw: null, reshuffled: event?.kind === "contingencyDeckReshuffled" ? event.deck : null };
 }

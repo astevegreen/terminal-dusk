@@ -194,16 +194,8 @@ function runStep(state: GameState, frame: Frame, step: Step, events: GameEvent[]
     }
     case "addToNumber":
       return runAddToNumber(state.public.stack, frame, step);
-    case "drawContingency": {
-      const program = programFrame(state.public.stack);
-      const deck = deckFor(step.side, program);
-      if (deck === undefined)
-        return problem("invalidProgram", "A draw from the player's deck needs the side that played the card.");
-      const value = drawWithBonus(state, deck, bonusSide(step.side, program, step.madeFor), events);
-      if (step.bind !== undefined) bind(frame, step.bind, value);
-      frame.next += 1;
-      return "ran";
-    }
+    case "drawContingency":
+      return runDraw(state, frame, step, events);
     case "revealHand":
       revealHand(state, step.side, events);
       frame.next += 1;
@@ -251,6 +243,20 @@ function runIf(state: GameState, frame: Frame, step: StepOf<"if">): StepOutcome 
 }
 
 /** Adds the step's amount to the number bound to its variable, in the frame that holds the binding. */
+/** A drawContingency step: the deck deckFor gives, with the step's bonuses, and the number bound when it names one. */
+function runDraw(state: GameState, frame: Frame, step: StepOf<"drawContingency">, events: GameEvent[]): StepOutcome {
+  const program = programFrame(state.public.stack);
+  const deck = deckFor(step.side, program);
+  if (deck === undefined)
+    return problem("invalidProgram", "A draw from the player's deck needs the side that played the card.");
+  // The step names a side's deck, never the World deck: a World draw here is one deckFor put in that deck's place.
+  const insteadOf = deck === "world" ? program?.worldFor : undefined;
+  const value = drawWithBonus(state, deck, bonusSide(step.side, program, step.madeFor), events, insteadOf);
+  if (step.bind !== undefined) bind(frame, step.bind, value);
+  frame.next += 1;
+  return "ran";
+}
+
 function runAddToNumber(stack: Frame[], frame: Frame, step: StepOf<"addToNumber">): StepOutcome {
   const found = findBinding(stack, step.var);
   if (found === undefined) return unbound(step.var);

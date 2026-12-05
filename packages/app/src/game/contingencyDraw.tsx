@@ -40,7 +40,17 @@ function ContingencyDrawInner() {
       data-deck={draw.deck}
       style={{ "--draw-ms": `${shown.ms}ms` } as CSSProperties}
     >
-      <span className="deck-draw-deck">{DECK_WORDS[draw.deck]}</span>
+      {/* One line: the deck, then why it is the World deck when the card named a side's (#923), so the card stays
+          clear of the hand strip at 844x390. */}
+      <span className="deck-draw-from">
+        <span data-testid="deck-draw-deck">{DECK_WORDS[draw.deck]}</span>
+        {draw.why !== null && (
+          <>
+            {", "}
+            <span data-testid="deck-draw-why">{draw.why}</span>
+          </>
+        )}
+      </span>
       <span className="deck-draw-number" data-testid="deck-draw-number">
         {draw.value}
       </span>
