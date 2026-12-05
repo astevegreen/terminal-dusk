@@ -32,6 +32,22 @@ request for any blockers, and deletes the numbers here.
 - `docs/design/map-and-points.md` ("Map numbers", Open) still says the scenario data has not been changed to the
   21 Nov rules; the scenario is `packages/content/scenarios/base-game.json` since #575. Fix it at the next Notion
   promotion. [21 Nov 2026, #575]
+- Resigning or timing out leaves card effects in force in the final state; since #910 a win at the end of the score
+  track ends them, so the end states differ (`packages/engine`). [5 Dec 2026, builder's note on #926]
+- The Medium AI can still be forced into a crisis: two rival +1 cards held with two plays left each look safe alone
+  but together force one, and a forced crisis is counted when Medium picks an action, not when it plays a card
+  (`packages/ai/src/`). [5 Dec 2026, agy's note on #926]
+- When a crisis ends the game at the end of the score track, the balance tool still names the last region scored as
+  the deciding one (`tools/balance/`). [5 Dec 2026, builder's note on #926]
+- `packages/content/src/playerText.test.ts` compares a card's point amounts as a set, so a second spend of the same
+  size isn't checked, and its spender check skips cards where both sides choose. [5 Dec 2026, reviewer on #932]
+- SARS (`packages/content/cards/era-2/e2-neu-003.json`) labels its secret answers "Report:" / "Hide:", where a choice
+  for both sides names each side's answer as Test Ban Treaty does ("Both ratify:"). [5 Dec 2026, reviewer on #934]
+- e1-neu-004's yes/no answer blurbs (`packages/content/cards/era-1/e1-neu-004.json`) still say "treaty in force" /
+  "treaty stalled", though no label records them since #919. [5 Dec 2026, reviewer on #930]
+- The game log (`packages/app/src/eventPresentation.ts`) words an Ops swing its own way ("ops values for both sides
+  -1, minimum 1"), not the cards' "worth 1
+  less / 1 more" (#921). [5 Dec 2026, builder's note on #925]
 
 ## App, host and server
 
@@ -164,6 +180,24 @@ onTap, true)`), before `mapControl.ts` can swallow the click that ends a map dra
   online menu's turn and deadline lines and the Details deadline (`packages/app/src/online/OnlineGameView.tsx:109`), the
   watch menu's "Waiting for …" (`packages/app/src/online/watch/WatchView.tsx:104`) and the tutorial's coach and ring
   (`packages/app/src/vsAi/VsAiScreen.tsx:194`). None can answer it. [2 Dec 2026, reviewer on #785's held answers]
+- The app's own "card played" sound cue (`packages/app/src/audio/cues.ts`) is unused since #890: remove or reuse it.
+  [5 Dec 2026, builder's note on #937]
+- On a phone, opening "Restore or redeem a gift code" in the game-over Full Game offer makes the panel taller than the
+  screen, and its top and the result scroll out of view (`packages/app/src/tutorial/FullGameOffer.tsx`).
+  [5 Dec 2026, agy's note on #929]
+- Until the ownership check returns, an owner briefly sees the free player's two "Full Game" tags on the home screen
+  (`packages/app/src/home/HomeScreen.tsx`; as they briefly get the free game, #686). [5 Dec 2026, reviewer on #928]
+- A click on a country while your own move's events play can still do nothing: no decision is on screen during those
+  beats (`packages/app/src/game/movePlayer/MovePlayer.tsx`). [5 Dec 2026, builder's note on #927]
+- On the drawn map a dimmed country's button keeps `tabIndex=-1`, so a keyboard-only player reaches its reason
+  through the List view, not by tabbing; `RivalDiscard` uses native `disabled` with no reason line (no rule refuses a
+  discard yet). [5 Dec 2026, agy's notes on #931]
+- A lasting chip set during a move drops out until the move ends when a later beat follows (Maastricht Treaty, then a
+  LIO spend): hold it as `useBeatEvent`'s `held` does (`packages/app/src/game/lastingChips.tsx`). [5 Dec 2026,
+  agy's note on #939]
+- Full rules can stay open on the next card: a second card that replaces an open one without the face closing first
+  (from the log, say) can open already showing its full rules (`packages/app/src/game/cardFace.tsx`); tie the
+  control to the card, with a test. [5 Dec 2026, agy's note on #944]
 
 ## Tests and tooling
 
@@ -312,5 +346,16 @@ playedCard.tsx` `ABOVE_TAB`), while the details box's gap is scaled by `--ui-px`
   in engine, host and app tests, and the 500 ms limit in `packages/ai/src/medium.test.ts:96` (844 ms on main at
   cdec8bb). The same tests pass alone, and CI passes. Find what stalls the PC, or whether `tools/gates/gate.mjs`
   starts too many test workers at once (one Vitest run per package, all together). [3 Dec 2026 UTC, #875]
+- The card-face fit test (`packages/app/e2e/cardFace.e2e.ts`) measures every card with Full rules open but only the
+  longest and the first in hand closed: measure every card closed too. [5 Dec 2026, agy's note on #944]
+- The decision card, reveal panel and end panels share the card-face code (`packages/app/src/game/cardFace.tsx`),
+  but no test shows the player text there. [5 Dec 2026, reviewer on #944]
+- `packages/app/e2e/detailsPlaceTab.e2e.ts` timed out once in CI on #937, then passed on retry and rerun (locally,
+  `lastingNotes.dom.test.tsx` joined the PC time-outs above on #944). [5 Dec 2026, CI on #937]
+- A new worktree's first `pnpm gate` can fail on a package missing from its install until `pnpm install
+--frozen-lockfile`. [5 Dec 2026, builder's note on #939]
 
 ## Docs
+
+- `tools/balance/README.md` still says there is no victory rule (lines 8, 24 and 133); map games end at 20 points.
+  [5 Dec 2026, builder's note on #938]
