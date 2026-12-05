@@ -19,7 +19,7 @@ import {
   startWith,
   withCards,
 } from "./test/game.ts";
-import { mapSetup } from "./test/map.ts";
+import { mapSetup, testMap } from "./test/map.ts";
 import { choose, interveneIn, mapGame, nextDraw, spend } from "./test/mapGame.ts";
 
 const escalationEvents = (events: readonly GameEvent[]) =>
@@ -88,6 +88,25 @@ describe("an intervention in a battleground raises Escalation by 1 (#910)", () =
       events.filter((e) => e.kind === "contingencyDrawn").map((e) => e.kind === "contingencyDrawn" && e.deck),
     ).toEqual(["sae", "sae"]);
     expect(state.public.escalation).toBe(3);
+  });
+
+  it("an intervention's crisis that reaches the track's end wins the game for the rival at once", () => {
+    // The test map with a score track, at SAE's last point before LIO's end: SAE's crisis draw takes it there.
+    const scoring = {
+      track: { end: 10, start: 0 },
+      regions: testMap().regions.map((r) => ({ region: r.id, present: 1, ahead: 2, all: 3 })),
+    };
+    const start = playAnswers(startGame(2, 1, ruleset, mapSetup({ ...testMap(), scoring })), 2);
+    const state = copyOf(nextDraw(start, "sae", 4));
+    state.public.escalation = 5;
+    state.public.score = -9;
+    const events: GameEvent[] = [];
+    intervene(state, "sae", "charlie", 2, events);
+    expect(events.find((e) => e.kind === "escalationCrisis")).toMatchObject({ side: "sae" });
+    expect(state.public.score).toBe(-10);
+    expect(state.public.status).toEqual({ kind: "over", winner: "lio", reason: "trackEnd" });
+    expect(state.public.escalation).toBe(6);
+    expect(state.public.pending).toEqual([]);
   });
 
   it("never changes the state it is given (frozen input)", () => {
