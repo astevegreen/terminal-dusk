@@ -294,3 +294,15 @@ playedCard.tsx` `ABOVE_TAB`), while the details box's gap is scaled by `--ui-px`
   `lastingNotes.dom.test.tsx` joined the PC time-outs above on #944). [5 Dec 2026, CI on #937]
 - A new worktree's first `pnpm gate` can fail on a package missing from its install until `pnpm install
 --frozen-lockfile`. [5 Dec 2026, builder's note on #939]
+- The `test-count` job in `.github/workflows/ci.yml` (#956): the held-events fingerprint stops a PATH trick, but an
+  install script with passwordless sudo could still replace `/usr/bin/sha256sum` or rewrite
+  `tools/gates/test-count.mjs` on disk before the compare step runs; the comment at ci.yml lines ~136-139 claims a bit
+  more than that. Run the compare from a checkout the install can't write, or verify the script's hash too.
+  [9 Dec 2026, agy on #956]
+- The fingerprint test in `tools/gates/workflows.test.mjs` (#956) does not check that `EVENTS_SHA256` comes from
+  `steps.held.outputs`, nor that the compare uses `/usr/bin/sha256sum`. [9 Dec 2026, agy on #956]
+- The `db` job's port reservation (#956) only keeps new temporary ports out of 44320-44329; a port a runner already
+  holds can still collide, so the flake may be rarer, not gone. Add one retry of `supabase start` if it recurs.
+  [9 Dec 2026, agy on #956]
+- The `e2e` job's Actions cache (#956) is the first in this repo, and a pull request can write a cache for its own
+  scope. Add a comment in ci.yml against caching any gate input that way. [9 Dec 2026, agy on #956]
