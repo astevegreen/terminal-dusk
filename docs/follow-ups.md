@@ -187,9 +187,6 @@ onTap, true)`), before `mapControl.ts` can swallow the click that ends a map dra
 - A lasting chip set during a move drops out until the move ends when a later beat follows (Maastricht Treaty, then a
   LIO spend): hold it as `useBeatEvent`'s `held` does (`packages/app/src/game/lastingChips.tsx`). [5 Dec 2026,
   agy's note on #939]
-- Full rules can stay open on the next card: a second card that replaces an open one without the face closing first
-  (from the log, say) can open already showing its full rules (`packages/app/src/game/cardFace.tsx`); tie the
-  control to the card, with a test. [5 Dec 2026, agy's note on #944]
 
 ## Tests and tooling
 
