@@ -4,6 +4,7 @@
 // (The deadline line, Back, secrets, the signed-out alert and the rating line are in OnlineGameView.deadline.test.tsx;
 // the shared helpers are test/onlineGameViewKit.tsx.)
 import { describe, expect, it } from "vitest";
+import { refusalLine } from "../refusalText.ts";
 import { cardAffiliation, cardName, cardQuestion } from "../testMode/fixture.ts";
 import { nextMove } from "../transport/test/remoteGame.ts";
 import { LOADING_SNAPSHOT } from "./OnlineGameScreen.tsx";
@@ -126,7 +127,7 @@ describe("the board", () => {
     const s = r.game.getSnapshot();
     expect(s.refusal).not.toBeNull();
     expect(shown(s, r.game)!.props.refusal).toBe(s.refusal!.code);
-    expect(page(s)).toContain(`<output role="alert">Refused: ${s.refusal!.code}</output>`);
+    expect(page(s)).toContain(`<output role="alert">${refusalLine(s.refusal!.code)}</output>`);
   });
   it("changes when the session delivers the rival's move", async () => {
     const r = await started();

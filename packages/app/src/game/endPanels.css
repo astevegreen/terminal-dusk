@@ -1,5 +1,5 @@
 /* The opening-picks and game-over panels (#779): in the middle of the screen over the map, 520 px wide on a phone,
-   never scrolling. Every colour and size comes from the era theme's variables on .game. */
+   scrolling only if the gift code area is opened on a phone. Every colour and size comes from the era theme's variables on .game. */
 .game .end-panel {
   position: absolute;
   z-index: 2; /* under the open menu and the drawers (3 to 5), so they stay reachable */
@@ -19,7 +19,11 @@
   border-radius: calc(6 * var(--ui-px));
   background: var(--game-bar-bg);
   color: var(--game-fg);
-  overflow: hidden;
+  /* It fits at rest; the Full Game offer's gift code area (#929) can make it taller than a phone's screen, and then
+     the panel scrolls inside itself with its top first, rather than cutting its top and its result off. */
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .game .end-panel h2 {
   margin: 0 0 calc(4 * var(--ui-px));
@@ -114,4 +118,10 @@
   .game .end-over {
     grid-template-columns: 1fr;
   }
+}
+/* The region header sits over the top of the map and would cover the top of a panel that fills the map's height on a
+   phone (844x390); while an opening-picks or game over panel shows, the header is hidden, not removed, so the map
+   keeps the room it measured. */
+.game:has(.end-panel) .dm[data-mode="map"]:has(.dm-world[data-whole]) > .dm-header {
+  visibility: hidden;
 }

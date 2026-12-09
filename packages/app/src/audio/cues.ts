@@ -21,7 +21,7 @@ export const SOUND_IDS = [
 export type SoundId = (typeof SOUND_IDS)[number];
 
 /** Moments the app marks with a sound that no single game event stands for. */
-export const UI_CUES = ["tap", "cardPlayed", "turnStart", "victory", "defeat"] as const;
+export const UI_CUES = ["tap", "turnStart", "victory", "defeat"] as const;
 export type UiCue = (typeof UI_CUES)[number];
 
 /**
@@ -65,7 +65,6 @@ export const eventSounds: Record<EventKind, SoundId | null> = {
 /** The sound of each UI cue, or null for silence. */
 export const uiSounds: Record<UiCue, SoundId | null> = {
   tap: "uiTap",
-  cardPlayed: "cardPlayed",
   turnStart: "turnStart",
   victory: "victory",
   defeat: "defeat",

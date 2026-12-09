@@ -82,6 +82,8 @@ function scoreLines(score) {
         results[h].sae ?? "-",
       ]),
     ]),
+    `Track ends by: a region's scoring ${results.trackEnd.region}, an escalation crisis ${results.trackEnd.crisis}, ` +
+      `something else ${results.trackEnd.other}`,
     "",
     "Score per era (averages over the games that scored it: points each side got, net swing = SAE minus LIO)",
     ...table([
