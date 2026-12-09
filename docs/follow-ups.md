@@ -342,6 +342,8 @@ playedCard.tsx` `ABOVE_TAB`), while the details box's gap is scaled by `--ui-px`
   in engine, host and app tests, and the 500 ms limit in `packages/ai/src/medium.test.ts:96` (844 ms on main at
   cdec8bb). The same tests pass alone, and CI passes. Find what stalls the PC, or whether `tools/gates/gate.mjs`
   starts too many test workers at once (one Vitest run per package, all together). [3 Dec 2026 UTC, #875]
+  On 8 Dec the "finishes fast" heredoc tests of `tools/hooks/bash-guard.test.mjs` failed the same way, and
+  `pnpm verify` took 16.5 minutes, so the pre-push check runs only what changed (`tools/gates/push-check.mjs`).
 - The card-face fit test (`packages/app/e2e/cardFace.e2e.ts`) measures every card with Full rules open but only the
   longest and the first in hand closed: measure every card closed too. [5 Dec 2026, agy's note on #944]
 - The decision card, reveal panel and end panels share the card-face code (`packages/app/src/game/cardFace.tsx`),

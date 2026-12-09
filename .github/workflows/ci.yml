@@ -53,7 +53,7 @@ jobs:
           echo "Docs only: $docs"
           echo "docs-only=$docs" >> "$GITHUB_OUTPUT"
 
-  # The full gate, the test count and the full fuzz run as three jobs side by side, so CI takes as long as the slowest
+  # The full check (pnpm verify), the test count and the full fuzz run as three jobs side by side, so CI takes as long as the slowest
   # of them, not their sum. Each one's result reaches main through the "gate" job at the end.
   checks:
     needs: changes
@@ -71,8 +71,8 @@ jobs:
           node-version: 24
       - name: Install
         run: pnpm install --frozen-lockfile
-      - name: Gate (all packages)
-        run: pnpm gate --all
+      - name: Verify (every check on every package)
+        run: pnpm verify
 
   # Pull requests: counts the tests on the base branch and here. Fails if this branch has fewer, unless the repository
   # owner labelled the pull request held (a held label the night shift added doesn't count), and fails if any test

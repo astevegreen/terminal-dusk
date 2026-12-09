@@ -1,0 +1,35 @@
+#!/bin/sh
+# Git pre-push hook: fast checks on what the branch changed since it left origin/main (tools/gates/push-check.mjs).
+# CI runs the whole of `pnpm verify` and e2e on the pull request, so this only catches the common failures early.
+# `pnpm install` turns it on (the root "prepare" script sets git's core.hooksPath to this folder).
+zero=0000000000000000000000000000000000000000
+pushed=
+while read -r _ local_sha _ _; do
+  # The commit being pushed (a branch deletion pushes none).
+  [ "$local_sha" != "$zero" ] && pushed=$local_sha
+done
+[ -z "$pushed" ] && exit 0
+
+root=$(git rev-parse --show-toplevel) || exit 0
+# git hands its hooks GIT_DIR and the like (an absolute one in a worktree). The tool tests run git in throwaway
+# repositories, so with these inherited they would commit into this one.
+unset $(git rev-parse --local-env-vars)
+cd "$root" || exit 1
+# core.hooksPath may point at another checkout than the one pushing, which can be on a branch without the check.
+if [ ! -f tools/gates/push-check.mjs ]; then
+  echo "pre-push: no tools/gates/push-check.mjs in this checkout, so nothing was checked." >&2
+  exit 0
+fi
+if [ ! -d node_modules ]; then
+  echo "pre-push: no node_modules in this checkout, so nothing was checked (run: pnpm install --frozen-lockfile)." >&2
+  exit 0
+fi
+if ! base=$(git merge-base "$pushed" origin/main 2>/dev/null); then
+  echo "pre-push: no origin/main to compare with, so nothing was checked; CI checks the pull request." >&2
+  exit 0
+fi
+# --no-renames: a moved file shows as deleted too, so the package it left is still checked.
+git diff --no-renames --name-only -z "$base" "$pushed" | node tools/gates/push-check.mjs || {
+  echo "pre-push: the checks above failed; fix them before pushing." >&2
+  exit 1
+}

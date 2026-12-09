@@ -5,6 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { selectStages } from "./gate.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
 const read = (file) => readFileSync(path.join(ROOT, ".github", "workflows", file), "utf8");
@@ -73,7 +74,7 @@ const name = (step) => /name: (.*)/.exec(step)?.[1].trim() ?? step.split("\n")[0
 test("the gate, the test count and the full fuzz run in parallel, each its own job", () => {
   const ci = jobs(read("ci.yml"));
   const where = (pattern) => [...ci].filter(([, text]) => pattern.test(text)).map(([id]) => id);
-  const homes = [/pnpm gate --all/, /tools\/gates\/test-count\.mjs --compare/, /node tools\/gates\/suites\.mjs fuzz --games/].map(where);
+  const homes = [/run: pnpm verify\r?\n/, /tools\/gates\/test-count\.mjs --compare/, /node tools\/gates\/suites\.mjs fuzz --games/].map(where);
   for (const home of homes) assert.equal(home.length, 1, `in ${home.length} jobs`);
   assert.equal(new Set(homes.flat()).size, 3, `one job holds two of them: ${homes.flat().join(", ")}`);
 });
@@ -224,4 +225,18 @@ test("the e2e suite runs as shards that together cover every test file, each rep
   const upload = steps(job).find((s) => /uses: actions\/upload-artifact@/.test(s));
   // Shards uploading under one name would collide and lose a report.
   assert.match(upload, /name: playwright-report-shard-\$\{\{ matrix\.shard \}\}\n/);
+});
+
+test("CI's checks job runs pnpm verify, which is the gate over every package with every stage", () => {
+  const { scripts } = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8"));
+  assert.equal(scripts.verify, "node tools/gates/gate.mjs --all");
+  // gate stays the fast set: only what changed (the night lanes' Stop hook and people by hand call it).
+  assert.equal(scripts.gate, "node tools/gates/gate.mjs");
+  assert.match(jobs(read("ci.yml")).get("checks"), /run: pnpm verify\r?\n/);
+  const stages = selectStages(ROOT, null);
+  assert.deepEqual(
+    stages.map(([stage]) => stage),
+    ["type check", "lint", "boundary check", "skipped tests", "unit and card tests", "tool tests", "content check", "quick fuzz", "golden replays"],
+  );
+  assert.deepEqual(stages.filter(([, command]) => !command), [], "verify skips a stage");
 });
