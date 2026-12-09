@@ -25,7 +25,8 @@ export function useMoveSummary(state: MoveState, replay: (() => void) | null): M
 /**
  * The log line outlined on the map: tapping a line outlines its countries and tapping it again clears them. It also
  * ends with Escape (unless something else took the key), when a beat starts, or when the shown frame changes (the player
- * answered). Closing the log does not end it: a phone's log covers the map. `reset` lists what ends it.
+ * answered). Closing the log does not end it: a phone's log covers the map. The outline remembers the frame and beat it
+ * was set in and counts only while both are still current.
  */
 export function useLogOutline(
   shown: unknown,
