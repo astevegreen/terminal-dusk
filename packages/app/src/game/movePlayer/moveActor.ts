@@ -6,7 +6,7 @@ import type { GameEvent, Side } from "@terminal-dusk/engine";
 /**
  * The event kinds whose `side` is not who acted: a shown hand's `side` is whose hand it was, and a draw's is who drew,
  * which at turn end is the refill and no part of the move. Every other kind that has a side (points spent, influence,
- * realign, intervene, pass, discard, tech race, an ability's redraw, ready or bonus, a crisis) names the acting side.
+ * realign, intervene, pass, tech race, an ability's redraw, ready or bonus, a crisis) names the acting side.
  */
 const NOT_THE_ACTOR: ReadonlySet<GameEvent["kind"]> = new Set([
   "handRevealed",
@@ -15,9 +15,14 @@ const NOT_THE_ACTOR: ReadonlySet<GameEvent["kind"]> = new Set([
   "cardDrawnHidden",
 ]);
 
-/** The side that acted in `event`, or undefined when it names none or names someone else (see NOT_THE_ACTOR). */
-export const actedBy = (event: GameEvent): Side | undefined =>
-  "side" in event && !NOT_THE_ACTOR.has(event.kind) ? event.side : undefined;
+/**
+ * The side that acted in `event`, or undefined when it names none or names someone else (see NOT_THE_ACTOR). A discard's
+ * `side` is the hand's owner, the victim of a random or rival-chosen one: its `by` is who acted.
+ */
+export const actedBy = (event: GameEvent): Side | undefined => {
+  if (event.kind === "cardsDiscarded") return event.by;
+  return "side" in event && !NOT_THE_ACTOR.has(event.kind) ? event.side : undefined;
+};
 
 export const actor = (events: readonly GameEvent[]): Side | undefined => {
   for (let i = events.length - 1; i >= 0; i--) {

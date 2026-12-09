@@ -39,6 +39,19 @@ describe("the own-moves check", () => {
     expect(() => checkOwnMoves(answerBy("sae"), events)).not.toThrow();
   });
 
+  it("fails a discard a picking answer made that is not the answering side's, and passes one that is", () => {
+    const picked = (side: Side): Answer =>
+      ({ decisionId: "d1", side, value: { kind: "discardCards", cards: ["c1"] } }) as unknown as Answer;
+    const discard = (by: Side): GameEvent =>
+      ({ kind: "cardsDiscarded", visibility: "public", side: "lio", by, cards: ["c1"] }) as unknown as GameEvent;
+    expect(() => checkOwnMoves(picked("sae"), [discard("lio")])).toThrow(
+      "cardsDiscarded is lio's discard, but the picking answer was sae's",
+    );
+    expect(() => checkOwnMoves(picked("sae"), [discard("sae")])).not.toThrow();
+    // The program running on may discard again, at random, for the side that played the card.
+    expect(() => checkOwnMoves(picked("sae"), [discard("sae"), discard("lio")])).not.toThrow();
+  });
+
   it("fails a move made by a system answer's step", () => {
     const timeout: Answer = { system: "timeout", side: "lio" };
     expect(() => checkOwnMoves(timeout, [eventBy("influencePlaced", "lio")])).toThrow(

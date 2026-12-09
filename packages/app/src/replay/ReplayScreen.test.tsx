@@ -162,7 +162,7 @@ describe("the replay viewer on a finished fixture game", () => {
     const cards = recording.frames[0]!.view.sides.lio.hand.slice(0, 2);
     expect(cards).toHaveLength(2);
     const last = recording.frames.at(-1)!;
-    const discard = { kind: "cardsDiscarded", visibility: "public", side: "lio", cards } as const;
+    const discard = { kind: "cardsDiscarded", visibility: "public", side: "lio", by: "lio", cards } as const;
     const withDiscard = { ...recording, frames: [...recording.frames.slice(0, -1), { ...last, events: [discard] }] };
     const out = renderToString(
       <ReplayView
