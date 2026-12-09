@@ -31,5 +31,6 @@ export function pointAt(event: PointerEvent<HTMLElement>, on: boolean): void {
 export function clearPoint(event: PointerEvent<HTMLElement>): void {
   const here = event.currentTarget;
   const world = here.closest(".dm-world") ?? here.querySelector(".dm-world");
-  for (const line of world?.querySelectorAll(".dm-link[data-point]") ?? []) line.removeAttribute("data-point");
+  for (const line of world?.querySelectorAll(".dm-link[data-point]") ?? [])
+    delete (line as SVGElement).dataset["point"];
 }

@@ -44,7 +44,7 @@ export const SharpTiles = memo(function SharpTiles({
     const spent = new Set<number>();
     const retry = (i: number): void => {
       const img = refs.current[i];
-      if (!img || img.hasAttribute("data-shown") || timers.has(i)) return;
+      if (!img || "shown" in img.dataset || timers.has(i)) return;
       const n = tries.get(i) ?? 0;
       const wait = RETRY_DELAYS_MS[n];
       if (wait === undefined) {
