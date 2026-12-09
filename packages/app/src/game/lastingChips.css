@@ -103,14 +103,3 @@ button.move-summary {
     animation: none;
   }
 }
-/* A note that has just come in takes no tap for its first moments (#972): the map is framed again clear of it a frame
-   after it lands, and a finger already on its way to a country under it must reach the country, not the note. */
-.game .move-summary,
-.game .lasting-chip {
-  animation: note-arriving 0.15s step-end;
-}
-@keyframes note-arriving {
-  from {
-    pointer-events: none;
-  }
-}

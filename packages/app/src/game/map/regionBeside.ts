@@ -36,3 +36,9 @@ export function regionBeside(
   const beside = { w: size.w - rooms.notes, h: size.h };
   return clamp(regionView(extent, beside, rooms.bare, pad, zoom.least, zoom.largest));
 }
+
+/** The first of `views` that zooms in past `past` and is `clear` of the notes, else the first that zooms in. */
+export function bestView(views: readonly View[], past: number, clear: (view: View) => boolean): View | undefined {
+  const zooms = views.filter((view) => view.scale > past);
+  return zooms.find(clear) ?? zooms[0];
+}

@@ -125,8 +125,8 @@ request for any blockers, and deletes the numbers here.
 - The move's notes below the region header (`ZoomableMap.tsx`'s notes `ResizeObserver`, `mapControl.ts`'s `notesBelow` /
   `data-notes-up`) have gaps: (1) no test shows the observer frames the region again when a longer summary grows over
   a country (an e2e needs a region where it is avoidable; the phone's deep zoom leaves none); (2) a wheel, drag or
-  reveal does not clear `data-notes-up` once the region has moved from under the notes; (3) the 0.15 s
-  `note-arriving` tap guard runs only when a note is inserted, not when React reuses it with new text; (4) the
+  reveal does not clear `data-notes-up` once the region has moved from under the notes; (3) a note that lands under a finger already on its way to a country takes that tap
+  (a tap guard by CSS animation was tried and dropped: replayEras forbids any animation starting); (4) the
   observer's `showRegion` is the one from the render the layout effect ran in (read it through a ref); (5)
   `ZoomableMap.tsx` and `mapControl.ts` stand at the 350-line limit: split before the next change. [9 Dec 2026,
   reviewer on the notes-below-header change]
