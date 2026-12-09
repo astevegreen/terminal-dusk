@@ -183,9 +183,6 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - Past 350 lines on main (15a0de3), outside `tools/sprint`, `tools/hooks` and `tools/gates`: `tools/gemini/agy.mjs`
   (402), `tools/gemini/agy.test.mjs` (401) and `tools/gemini-audit.mjs` (400). Split each by what it covers when
   next touched. [1 Dec 2026, overnight audit rotation]
-- `packages/app/src/game/scoringWalkPage.dom.test.tsx` is 382 lines: move its describe of what the online and watch
-  menus and rings show during a hold into its own file, with the page helpers (`openingFrame`, `scoringFrame`,
-  `online`, `display`) in a shared test file. [9 Dec 2026, reviewer on the held-rings PR]
 
 - The gate's test stage fails on the owner's PC on time limits, in different tests from run to run: 5-second time-outs
   in engine, host and app tests, and the 500 ms limit in `packages/ai/src/medium.test.ts:96` (844 ms on main at
