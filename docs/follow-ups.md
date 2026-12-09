@@ -221,11 +221,6 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - At 844x390 the region header (`packages/app/src/game/map/RegionHeader.tsx`) sits over the top edge of the game over
   panel (`packages/app/src/game/endPanels.css`, z-index 2), hiding the panel's first line behind its arrows. Keep
   the panel below the header or hide the header while the panel shows. [1 Dec 2026, #779 merge check, shot at 844x390]
-- The big-screen scale (`--ui-px`, `--type-base`) is set on `:root` (`packages/app/src/game/typeScale.css`), but only
-  the game's and the replay's stylesheets scale their lengths with it (`e2e/uiScale.test.ts`). The home menu
-  (`src/home/home.css`) and the tutorial (`src/tutorial/tutorial.css`) read `--type-*` too, so above 1280x800 their
-  text grows (to 2.7 times at 3840x2160) inside boxes that do not. Look at both at 2560x1440 and 3840x2160 and scale
-  them, or keep their text unscaled. [4 Dec 2026, agy's note on #893]
 - The gate's test stage fails on the owner's PC on time limits, in different tests from run to run: 5-second time-outs
   in engine, host and app tests, and the 500 ms limit in `packages/ai/src/medium.test.ts:96` (844 ms on main at
   cdec8bb). The same tests pass alone, and CI passes. Find what stalls the PC, or whether `tools/gates/gate.mjs`
