@@ -122,10 +122,6 @@ request for any blockers, and deletes the numbers here.
   them to the hold. The test the reviewer asked for, two frames rendered in one `act`, isn't written yet.
   [1 Dec 2026, reviewer on #818]
 
-- A watcher stepped back across an era start sees the older era's game screen inside a page in the newest era's theme
-  (`packages/app/src/online/watch/WatchView.tsx`, `themeOfPage` reads the newest frame), so the newer theme's rules
-  reach into the game: have `LiveWatch` report the theme it shows (`packages/app/src/game/pageTheme.ts`). [2 Dec 2026,
-  #785 architect decision]
 - While an era's scoring walks, text the pages build outside the held game screen still follows the next decision: the
   online menu's turn and deadline lines and the Details deadline (`packages/app/src/online/OnlineGameView.tsx:109`), the
   watch menu's "Waiting for …" (`packages/app/src/online/watch/WatchView.tsx:104`) and the tutorial's coach and ring

@@ -169,7 +169,7 @@ describe.each(VIEWS)("the page during an era's scoring walk, $name (#785)", ({ v
 });
 
 describe("a watcher who steps back during the walk (#785)", () => {
-  it("leaves no held theme behind: the page wears the newest frame's era", async () => {
+  it("leaves no held theme behind: the page wears the era of the move shown, and the newest frame's at Last", async () => {
     const before = openingFrame("spectator");
     const scored = scoringFrame(before);
     const seen = [before, scored].map((frame) => ({ frame, logCount: 0, era: frame.view.public.era ?? null }));
@@ -187,6 +187,11 @@ describe("a watcher who steps back during the walk (#785)", () => {
     expect(look()).toEqual(ERA_1);
     await press("First");
     expect(card()).toBeNull();
-    expect(pageRoot().getAttribute("data-theme")).toBe("newsDesk");
+    // Stepped back to the move before the era start, page and game alike wear that move's era (LiveWatch reports it).
+    expect(look()).toEqual(ERA_1);
+    // At Last the walk does not start again (a frame already seen never walks), and nothing held is left on the page.
+    await press("Last");
+    expect(card()).toBeNull();
+    expect(look()).toEqual(ERA_2);
   });
 });
