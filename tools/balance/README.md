@@ -114,10 +114,13 @@ Every pick and play counts, so a card played twice in one game counts twice (but
   - **Score track**: the start, and where the track ended (average, lowest, highest; positive favours SAE);
   - **how the game ended**: a side reached its track end, the side ahead after the last era won, or an even track
     (counted as a draw here: the tech-race tie-break cannot be measured yet), with each side's wins;
+  - **Track ends by**: what moved the track over its end in those games: a region's scoring, an escalation crisis,
+    or something else (a card, or the tech race's era bonus);
   - **Score per era** and **Score per region**: the points each side got on average and the net swing (SAE minus
     LIO), over the games that scored it; the region table also counts the games the region **decided** (it pushed
-    the track over its end, or moved it most towards the winner) and their share.
-    A crisis does not move the score in these runs. The tool reads only public frames, as the app does.
+    the track over its end, or moved it most towards the winner) and their share. A game whose track end came from a
+    crisis or something else has no deciding region.
+    The tool reads only public frames, as the app does.
 
 - **Turns** (every run; the JSON's `turns`, from turn-stats.mjs; #922), read from the spectator's frames and the
   answer logs:
