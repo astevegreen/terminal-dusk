@@ -116,10 +116,6 @@ request for any blockers, and deletes the numbers here.
 shownHeld)`), so a menu or drawer open then is not closed as the scoring card appears (`ScoringWalk.tsx`,
   `panelsFor`). Check with a test that queues a frame behind a scoring frame; if it holds, pass the scoring frame's
   decision through. [3 Dec 2026, agy's note on #895, not reproduced]
-- The move player takes any click on the page as "skip" (`MovePlayer.tsx`, `document.addEventListener("click",
-onTap, true)`), before `mapControl.ts` can swallow the click that ends a map drag or pinch, so dragging the map while
-  a move plays may skip the move instead of only moving the map. Check in a test; if it holds, ignore the click that
-  ends a gesture. [3 Dec 2026, agy's note on #895, not reproduced]
 - A country or region the tutorial coach explains gets no ring while the map is zoomed or dragged away from it
   (`packages/app/src/tutorial/coachLayout.ts` `targetBox`): once the map offers a way to bring a place into view
   (`packages/app/src/game/map/mapControl.ts`), use it as the step shows. [30 Nov 2026, #781]

@@ -142,6 +142,8 @@ function MovePlayerInner({
 
   // Skip, a tap anywhere or Escape jumps to the end. The tap is taken after it has done what it does on the screen
   // it hit (a menu opens, a card opens to read), so it can never land on a choice that the end of the move brings.
+  // A click the page cancelled is no tap: the map cancels the click that ends a drag or pinch (mapControl.ts), which
+  // only moves the map.
   const live = playing(state) && beat?.holds !== true;
   useEffect(() => {
     if (!live) return;
@@ -149,7 +151,10 @@ function MovePlayerInner({
     const onTap = (event: Event): void => {
       // A tap on the crisis banner only goes on to the next beat (the banner's own button does that).
       if (event.target instanceof Element && event.target.closest("[data-crisis-banner]") !== null) return;
-      tapped ??= timers.setTimer(toEnd, 0);
+      tapped ??= timers.setTimer(() => {
+        tapped = null;
+        if (!event.defaultPrevented) toEnd();
+      }, 0);
     };
     const onKey = (event: KeyboardEvent): void => {
       if (event.key !== "Escape" || event.defaultPrevented) return;
