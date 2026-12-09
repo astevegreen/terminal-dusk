@@ -88,7 +88,9 @@ describe("safetyScore", () => {
   });
 
   it("gives that reward up when one of its own other cards would then cause a crisis", () => {
-    expect(score(viewAt(3, ["x2"]), "x1", pick("x1"))).toBe(0);
+    // x3 (neutral) is kept for the play, so nothing is forced; x2 alone would force one, which is charged as a crisis
+    // ("a card answer that leaves a crisis it cannot avoid later this turn", below).
+    expect(score(viewAt(3, ["x2", "x3"]), "x1", pick("x1"))).toBe(0);
   });
 });
 
@@ -149,5 +151,72 @@ describe("forcedCrisis: a hand that must cause a crisis this turn (#910)", () =>
 
   it("at Escalation 4 the rival's +1 card is safe, so nothing is forced", () => {
     expect(forced(4, 3, ["x1"])).toBe(false);
+  });
+
+  // x7 is LIO's card and raises Escalation by 1, as x1 does.
+  it("at Escalation 4, two of the rival's +1 cards with two plays left force one: the first takes it to 5", () => {
+    expect(forced(4, 1, ["x1", "x7"])).toBe(true);
+  });
+
+  it("the same two cards with one play left are not forced: only one of them must be played", () => {
+    expect(forced(4, 3, ["x1", "x7"])).toBe(false);
+  });
+
+  it("at Escalation 3 the same two cards are not forced: 3 + 1 + 1 stays below 6", () => {
+    expect(forced(3, 1, ["x1", "x7"])).toBe(false);
+  });
+
+  it("a card of its own beside them is played for points, so only one rival card must go: not forced", () => {
+    expect(forced(4, 1, ["x1", "x7", "x5"])).toBe(false);
+  });
+
+  it("at Escalation 5, a neutral card that lowers it, played for its event first, makes room for the rival's +1", () => {
+    expect(forced(5, 1, ["x1", "x3"])).toBe(false);
+  });
+});
+
+describe("a card answer that leaves a crisis it cannot avoid later this turn", () => {
+  const crisis = -MEDIUM_WEIGHTS.crisis;
+  /** LIO's view at `level`, holding `hand`, with two plays a turn and `playsMade` made. */
+  const lioAt = (level: number, hand: string[], playsMade: number): PlayerView => {
+    const view = viewAt(level, hand);
+    return { ...view, public: { ...view.public, playsPerTurn: 2, playsMade } } as PlayerView;
+  };
+
+  // x1 is LIO's own +1 card; x2 is SAE's +2 card, whose event runs whenever LIO plays it.
+  it("charges a crisis for its own +1 card played for its event when the rival's +2 card must follow", () => {
+    const view = lioAt(3, ["x1", "x2"], 0);
+    expect(score(view, "x1", play("x1", "event"))).toBeCloseTo(crisis * expectedCrisisCost(view, "lio"));
+  });
+
+  it("does not charge the same card played for its points: Escalation stays at 3 and the +2 card is safe", () => {
+    expect(score(lioAt(3, ["x1", "x2"], 0), "x1", play("x1", "points"))).toBeGreaterThanOrEqual(0);
+  });
+
+  it("does not charge it when no play is left after this one", () => {
+    expect(score(lioAt(3, ["x1", "x2"], 2), "x1", play("x1", "event"))).toBeGreaterThanOrEqual(0);
+  });
+
+  it("charges an opening pick of its own +1 card when the rival's +2 card is all it keeps for its play", () => {
+    const view = lioAt(3, ["x1", "x2"], 0);
+    expect(score(view, "x1", pick("x1"))).toBeCloseTo(crisis * expectedCrisisCost(view, "lio"));
+  });
+
+  it("charges an opening pick that keeps only two of the rival's +1 cards for its two plays at 4", () => {
+    // SAE's view: x1 and x7 are LIO's +1 cards; x5 and x11 are SAE's own cards with no event. Its plays are 1 and 3.
+    const saeAt = (hand: string[]): PlayerView => {
+      const base = viewFor(newMapGame(2), "sae");
+      return {
+        ...base,
+        public: { ...base.public, escalation: 4, playsPerTurn: 2, playsMade: 0 },
+        mine: { ...base.mine!, hand },
+      } as PlayerView;
+    };
+    const saeScore = (view: PlayerView) =>
+      safetyScore(escalationRuleset, view, "sae", card("x5"), pick("x5"), MEDIUM_WEIGHTS);
+    const tight = saeAt(["x5", "x1", "x7"]);
+    expect(saeScore(tight)).toBeCloseTo(crisis * expectedCrisisCost(tight, "sae"));
+    // With x11 kept back as well, one play goes to its own card and only one rival card must be played.
+    expect(saeScore(saeAt(["x5", "x1", "x7", "x11"]))).toBeGreaterThanOrEqual(0);
   });
 });

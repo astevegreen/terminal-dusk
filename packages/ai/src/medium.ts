@@ -48,18 +48,20 @@ function afterValue(
   const next = applied.value.state;
   const { status } = next.public;
   if (status.kind === "over") return endValue(status.winner, side);
-  const following = pendingFor(next, side);
-  if (depth > 0 && following !== null && (following.kind === "placeInfluence" || following.kind === "realign")) {
-    const values = legalAnswers(ruleset, next, side).map((a) => afterValue(ruleset, next, side, a, weights, depth - 1));
-    return Math.max(...values);
-  }
   // An answer that makes Escalation reach 6 (an intervention in a battleground) is a crisis for the side that gave it.
   const crises = applied.value.events.filter((e) => e.kind === "escalationCrisis" && e.side === side).length;
+  const crisisLoss = crises * (CRISIS_ON_BOARD + weights.crisis * crisisCost(state.public, side));
+  const following = pendingFor(next, side);
+  if (depth > 0 && following !== null && (following.kind === "placeInfluence" || following.kind === "realign")) {
+    // The placement or realignment that follows (a turn-end trigger's, say) does not undo the crisis this answer caused.
+    const values = legalAnswers(ruleset, next, side).map((a) => afterValue(ruleset, next, side, a, weights, depth - 1));
+    return Math.max(...values) - crisisLoss;
+  }
   // A state that leaves it only cards that must cause a crisis this turn costs one more (#910's rise can do that).
   const forced = forcedCrisis(ruleset, next.public, next.private[side].hand, side) ? 1 : 0;
   return (
     boardValue(next.public, side, weights) -
-    crises * (CRISIS_ON_BOARD + weights.crisis * crisisCost(state.public, side)) -
+    crisisLoss -
     forced * (CRISIS_ON_BOARD + weights.crisis * crisisCost(next.public, side))
   );
 }
