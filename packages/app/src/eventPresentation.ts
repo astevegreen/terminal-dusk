@@ -220,12 +220,12 @@ export const eventPresentation: EventPresentation = {
   },
 };
 
-/** A modifier in words, such as "ops values for both sides -1, minimum 1". */
+/** A modifier in the cards' own words (#921), such as "each spend by either side is worth 1 less (never below 1)". */
 function modifierText(mod: ModifierSpec): string {
-  const who = mod.side === "both" ? "both sides" : SIDE_NAME[mod.side];
-  const change = mod.add > 0 ? `+${mod.add}` : String(mod.add);
-  const floor = mod.min === undefined ? "" : `, minimum ${mod.min}`;
-  return `ops values for ${who} ${change}${floor}`;
+  const who = mod.side === "both" ? "either side" : SIDE_NAME[mod.side];
+  const change = `${Math.abs(mod.add)} ${mod.add > 0 ? "more" : "less"}`;
+  const floor = mod.min === undefined ? "" : ` (never below ${mod.min})`;
+  return `each spend by ${who} is worth ${change}${floor}`;
 }
 
 /** One log line for an event, naming cards and eras by `names`. */

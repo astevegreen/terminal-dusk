@@ -1,20 +1,25 @@
 // The replay archive: a finished game re-run step by step, one omniscient frame per step (architecture.md, section 3).
 import { apply, createGame, eventsFor, viewFor } from "@terminal-dusk/engine";
-import type { GameEvent, GameState, Ruleset } from "@terminal-dusk/engine";
+import type { GameEvent, GameState, Ruleset, Side } from "@terminal-dusk/engine";
 import { copyJson } from "./frames.ts";
 import { canonical } from "./hostFinish.ts";
-import type { HostError, MatchRecord, MatchSecret, ReplayArchive, ReplayFrame } from "./types.ts";
+import type { HostError, MatchRecord, MatchSecret, ReplayArchive, ReplayFrame, StandInRun } from "./types.ts";
 
 const failed = (message: string): { ok: false; error: HostError } => ({
   ok: false,
   error: { code: "verifyFailed", message },
 });
 
-const frameOf = (state: GameState, events: readonly GameEvent[]): ReplayFrame => ({
+const frameOf = (state: GameState, events: readonly GameEvent[], standIn?: Side): ReplayFrame => ({
   seq: state.meta.seq,
   view: copyJson(viewFor(state, "omniscient")),
   events: copyJson(eventsFor(events, "omniscient")),
+  ...(standIn ? { standIn } : {}),
 });
+
+/** The side the host answered for at log index `i`, from the secret's stand-in runs; undefined for a player's own. */
+const standInAt = (runs: readonly StandInRun[], i: number): Side | undefined =>
+  runs.find((run) => i >= run.start && i < run.start + run.count)?.side;
 
 /**
  * Builds the replay archive of a finished match by re-running it from the secret's seed, setup and log.
@@ -40,7 +45,7 @@ export function hostArchive(
       return failed(`Answer ${i + 1} of ${secret.log.length} was refused (${step.error.code}).`);
     }
     state = step.value.state;
-    frames.push(frameOf(state, step.value.events));
+    frames.push(frameOf(state, step.value.events, standInAt(secret.standIns ?? [], i)));
   }
   if (state.public.status.kind === "active") return failed("The answer log ends before the game does.");
   if (canonical(state) !== canonical(secret.state)) return failed("The finished game does not match its move log.");

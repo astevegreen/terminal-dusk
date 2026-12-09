@@ -149,6 +149,8 @@ const POINT_EVENTS = new Set<string>([
 export function spendAfter(spend: Spend | null, event: GameEvent): Spend | null {
   if (event.kind === "pointsSpent") return { side: event.side, amount: event.amount, left: event.amount };
   if (spend === null || spend.left === 0 || !POINT_EVENTS.has(event.kind)) return spend;
+  // Another side's placement is no part of this side's points (a stale spend from an earlier move).
+  if ("side" in event && event.side !== spend.side) return spend;
   let used = spend.left;
   if (event.kind === "influencePlaced") used = event.cost;
   else if (event.kind === "realigned") used = 1;
@@ -166,6 +168,7 @@ export function countdownAt(before: Spend | null, events: readonly GameEvent[], 
   if (event === undefined || !POINT_EVENTS.has(event.kind)) return null;
   const was = foldSpend(before, events.slice(0, index));
   if (event.kind !== "pointsSpent" && (was === null || was.left === 0)) return null;
+  if (event.kind !== "pointsSpent" && "side" in event && event.side !== was?.side) return null;
   return spendAfter(was, event);
 }
 

@@ -249,6 +249,18 @@ describe("the replay's steps", () => {
   });
 });
 
+describe("the points being spent", () => {
+  it("go on while one side moves, and are not the next side's when the side changes", () => {
+    const mine = at(1, [spent("sae"), placed("sae", "e1")]);
+    const theirs = at(2, [placed("lio", "w3")]);
+    expect(playedOut(fed([mine], STEP)).spend).toEqual({ side: "sae", amount: 2, left: 1 });
+    const after = playedOut(fed([mine, theirs], LIVE));
+    expect(after.shown).toBe(theirs);
+    expect(after.spend).toBeNull();
+    expect(after.move?.spend).toBeNull();
+  });
+});
+
 describe("the held frame", () => {
   it("is the shown frame with no decision and nobody pending, so no answer or side-to-move cue shows", () => {
     const decision = { id: "d", side: "lio" as const, kind: "yesNo" as const, options: {} };
