@@ -11,7 +11,8 @@ import { onlineRig } from "../test/onlineRig.ts";
 import { ReplayScreen } from "../../replay/ReplayScreen.tsx";
 import type { ReplayRecording } from "../../replay/recording.ts";
 import { replayFor } from "./WatchScreen.tsx";
-import { watchText, WatchView } from "./WatchView.tsx";
+import { WatchView } from "./WatchView.tsx";
+import { watchText } from "./watchText.ts";
 import type { OnlineGameSnapshot } from "../onlineGame.ts";
 
 const base = { label: cardName, question: cardQuestion, affiliation: cardAffiliation, onBack: () => undefined };

@@ -7,10 +7,9 @@ import type { CardAffiliation, CardQuestion } from "../decisionPrompts.tsx";
 import type { CardPoints, CardRules } from "../displayText.ts";
 import { GamePage } from "../game/GamePage.tsx";
 import { GameScreen } from "../game/GameScreen.tsx";
-import { HeldAt } from "../game/movePlayer/heldAt.tsx";
-import { deadlineDetail, deadlineText, turnText } from "./gameText.ts";
+import { deadlineText, turnText } from "./gameText.ts";
+import { HeldDeadline, HeldTurnLine } from "./heldLines.tsx";
 import { LOBBY_REFUSAL } from "./lobbyText.ts";
-import type { OnlineDeadline } from "./matchClock.ts";
 import type { OnlineGame, OnlineGameSnapshot } from "./onlineGame.ts";
 import { RATING_WORDS, ratingChangeText } from "./ratingText.ts";
 import type { RatingChange } from "./ratingText.ts";
@@ -73,17 +72,6 @@ export function OnlineGameView({
   // While a move plays or an era's scoring walks, the screen shows an earlier step: the menu's turn and deadline lines
   // and the Details deadline keep that step's, and the time left keeps counting from the newest read (heldAt.tsx).
   const seq = frame?.seq;
-  const counting = (held: OnlineDeadline): OnlineDeadline => (timed === null ? held : { ...held, now: timed.now });
-  const heldDeadline = (draw: (held: OnlineDeadline) => ReactNode) => (
-    <HeldAt value={timed} seq={seq}>
-      {(held) => (held === null ? null : draw(counting(held)))}
-    </HeldAt>
-  );
-  const turnLine = (
-    <HeldAt value={{ turn, frame }} seq={seq}>
-      {(held) => <p>{turnText(held)}</p>}
-    </HeldAt>
-  );
   const back = closingFirst(game, onBack);
   const home = homeAction(game, onHome);
   const backButton = (
@@ -124,8 +112,8 @@ export function OnlineGameView({
           menu={
             <>
               {backButton}
-              {turnLine}
-              {lines(heldDeadline((held) => <p>{deadlineText(held)}</p>))}
+              <HeldTurnLine turn={turn} frame={frame} />
+              {lines(<HeldDeadline deadline={timed} seq={seq} />)}
             </>
           }
           alert={signedOut}
@@ -134,9 +122,7 @@ export function OnlineGameView({
           deadlines={turn === "over" ? undefined : snapshot.rings}
           // Details shows the deadline in full, with whose it is (#504).
           // Held like the menu's line: while the last walk shows a step that had a deadline, both still show it.
-          extraDetails={heldDeadline((held) => (
-            <p data-testid="deadline-detail">{deadlineDetail(held, frame.viewer)}</p>
-          ))}
+          extraDetails={<HeldDeadline deadline={timed} seq={seq} viewer={frame.viewer} />}
         />
       ) : (
         <div style={BAR}>

@@ -3,8 +3,7 @@
 // it (the tutorial coach, the online menu's turn and deadline lines) keep that step's, and take the newest once the
 // screen catches up. A page's store moves on as each frame arrives, before any screen sees it, so each value is
 // remembered by the step it came with, and the game page says which step the screen shows (movePlaying.ts).
-import { memo, useContext, useRef } from "react";
-import type { ReactNode } from "react";
+import { useContext, useRef } from "react";
 import { MoveShowing } from "./movePlaying.ts";
 
 /** How many steps back a value is remembered: more than any move the screen can still be playing. */
@@ -33,17 +32,3 @@ export function useHeldAt<T>(value: T, seq: number | undefined): T {
   const held = valueAt(kept.current, showing);
   return held === undefined ? value : held;
 }
-
-function HeldAtInner<T>({
-  value,
-  seq,
-  children,
-}: Readonly<{ value: T; seq: number | undefined; children: (held: T) => ReactNode }>) {
-  return children(useHeldAt(value, seq));
-}
-
-/**
- * Draws `children` with the value for the step the screen shows, inside the GamePage that says it. Wrapped in `memo`,
- * like ScoringHold: the test walkers that call function components step over its hook.
- */
-export const HeldAt = memo(HeldAtInner) as typeof HeldAtInner;

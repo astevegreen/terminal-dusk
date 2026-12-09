@@ -122,12 +122,13 @@ request for any blockers, and deletes the numbers here.
   screen from `packages/app/src/online/OnlineGameView.tsx`) already show the next decision's deadline; the menu's turn
   and deadline lines and the Details deadline now keep the step the screen shows (`game/movePlayer/heldAt.tsx`). Hold
   the rings the same way, through the held screen. [9 Dec 2026, architect on the #785 follow-up]
-- Zoomed in, the move's summary and lasting chips stand below the region header (`packages/app/src/game/lastingChips.css`),
-  but the header drops under the map tools' row by a container query on the map (`game/map/regionHeader.css`), which
-  the notes are outside. They follow it by a media query for a screen held upright; a window under 700 px wide held
-  sideways whose map is not wide enough for the tools' block still has the summary over the header. Put the notes
-  inside the map's container, or give the header an anchor the notes can follow. [9 Dec 2026, reviewer on the
-  move-summary-header fix]
+- Zoomed in, the move's notes (the summary line after a move, "SAE played … for 3 points: Estonia +1.", and the lasting
+  chips, `packages/app/src/game/lastingChips.css`) lie over the right end of the region header, hiding part of its name
+  and numbers at 844x390. Fix it in the map's code: the room the zoom keeps clear at the top (`headerRoom`,
+  `packages/app/src/game/map/mapControl.ts`) should reach the bottom of `.move-notes`, measured again whenever the notes
+  change size; then the notes can stand below the header. #972 tried the CSS alone (a margin-top below the header) and
+  it put the chips over countries the zoom had left clear to tap (Japan, e2e/mapPicking.e2e.ts). [9 Dec 2026,
+  architect on #972]
 - Design question: a click on a country while your own move's events play (each own beat is 0.35 s at Normal and
   faster, `movePlayer/moveSpeed.ts` `ownBeatMs`) only skips to the end of them: the held screen has no decision or
   answers (`packages/app/src/game/movePlayer/MovePlayer.tsx` `withHeld`), and by design (#885) the skip comes after
