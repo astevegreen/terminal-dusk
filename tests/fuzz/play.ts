@@ -34,6 +34,7 @@ import { checkRefilled, checkRemoved } from "./removedChecks.ts";
 
 // The fuzz cards live in cards.ts; the tests import them from here, as before the split.
 export { baseEffectOf, FUZZ_CARDS, ruleset } from "./cards.ts";
+export { DEFAULT_GAMES, gameCount, MAP_GAMES_FLOOR, mapGameCount } from "./gameCount.ts";
 
 /** Fewest and most cards in a random Contingency deck, and the highest number on one. */
 const MIN_DECK = 3;
@@ -44,8 +45,6 @@ const MAX_HAND_EXTRA = 4;
 /** The default Contingency deck (docs/design/contingency-deck.md), which about one random deck in four is. */
 const DEFAULT_DECK: readonly number[] = [1, 2, 3, 4, 5, 6];
 const neutral = new Set(ruleset.cards.filter((card) => card.affiliation === "neutral").map((card) => card.id));
-/** Games played when FUZZ_GAMES is unset, as in `pnpm test`-style runs of this folder. */
-export const DEFAULT_GAMES = 100;
 /** A game still going after this many answers fails, so a rules loop can't hang the suite. */
 export const MAX_ANSWERS = 10_000;
 
@@ -56,37 +55,22 @@ export type Chooser = (state: GameState) => Answer | null;
 export type Played = { record: GameRecord; final: GameState };
 type Step = { state: GameState; events: GameEvent[] };
 
-/** How many games to play, from the FUZZ_GAMES environment variable. */
-export function gameCount(raw: string | undefined): number {
-  if (raw === undefined || raw === "") return DEFAULT_GAMES;
-  const n = Number(raw);
-  if (!Number.isInteger(n) || n < 1) throw new Error(`FUZZ_GAMES must be a whole number of games, not "${raw}"`);
-  return n;
-}
-
-/** The fewest games a slower suite (map games, neutral and reaction games) plays, when FUZZ_GAMES is at least this. */
-export const MAP_GAMES_FLOOR = 200;
-
-/**
- * How many of the slower games to play: a fifth of FUZZ_GAMES, but at least min(FUZZ_GAMES, 200). A map game takes
- * about three times as long as an engine.test.ts game, so at a fifth the four slower suites together cost about as
- * much as the engine suite, and CI's 10,000-game run plays 2,000 of each instead of stopping at 200.
- */
-export function mapGameCount(raw: string | undefined): number {
-  const games = gameCount(raw);
-  return Math.max(Math.min(games, MAP_GAMES_FLOOR), Math.floor(games / 5));
-}
-
 /**
  * Fuzz game `game`, played from its own seed. Every third game has the Easy AI on one side (LIO when
  * game % 6 is 0, SAE when it is 3) and the random chooser on the other; the rest are random on both. `watch` gets
- * each checked step (coverage.ts).
+ * each checked step (coverage.ts). `wrap` may change the chooser (endings.ts ends some games early).
  */
-export function playFuzzGame(game: number, rules = ruleset, again = "playFuzzGame", watch?: StepWatcher): Played {
+export function playFuzzGame(
+  game: number,
+  rules = ruleset,
+  again = "playFuzzGame",
+  watch?: StepWatcher,
+  wrap = (choose: Chooser): Chooser => choose,
+): Played {
   const rng = seededRng(game);
   const { setup, seed } = randomGame(rng, game);
   const easy: Side | null = game % 6 === 0 ? "lio" : game % 6 === 3 ? "sae" : null;
-  const choose = easy === null ? randomChooser(rules, rng) : easyChooser(rules, easy, rng);
+  const choose = wrap(easy === null ? randomChooser(rules, rng) : easyChooser(rules, easy, rng));
   return playGame(rules, `Fuzz game ${game} (${again}(${game}) plays it again)`, setup, seed, choose, watch);
 }
 

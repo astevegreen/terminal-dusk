@@ -115,10 +115,6 @@ request for any blockers, and deletes the numbers here.
   pipeline speedups item E]
 - `tools/gates/e2e-durations.json` is recorded by hand (`node tools/gates/e2e-shards.mjs --record <dir>...` from CI
   job logs); re-record when a shard drifts past a minute from the others. [4 Dec 2026, pipeline speedups item B]
-- The random-games fuzz (`tests/fuzz/`) never resigns or times out, so its check that nothing stays in force once a
-  game is over (`tests/fuzz/expiryChecks.ts`) never sees those endings; `packages/engine/src/apply.gameEnd.test.ts`
-  covers them by hand. [9 Dec 2026, architect on the resign/time-out end state]
-
 - The local Supabase stack no longer starts on Windows from a folder as long as `C:/Antigravity/td-673`
   (`ENAMETOOLONG`, CLI 3.2.0 and 3.5.0 alike). The likely cause: the CLI mounts each file the functions import one by
   one, about 284 files and 36,300 characters there by estimate, past Windows' 32,767; from `C:/t` (about 26,700) it
