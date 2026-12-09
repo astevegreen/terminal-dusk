@@ -191,6 +191,8 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - Past 350 lines on main (15a0de3), outside `tools/sprint`, `tools/hooks` and `tools/gates`: `tools/gemini/agy.mjs`
   (402), `tools/gemini/agy.test.mjs` (401) and `tools/gemini-audit.mjs` (400). Split each by what it covers when
   next touched. [1 Dec 2026, overnight audit rotation]
+- `packages/app/src/game/GameScreen.tsx` is 402 lines: split the screen's prompt helpers (`askingButton`, the shared
+  prompt props) from the screen itself. [9 Dec 2026, reviewer on the frame-batching PR]
 
 - At 844x390 the region header (`packages/app/src/game/map/RegionHeader.tsx`) sits over the top edge of the game over
   panel (`packages/app/src/game/endPanels.css`, z-index 2), hiding the panel's first line behind its arrows. Keep

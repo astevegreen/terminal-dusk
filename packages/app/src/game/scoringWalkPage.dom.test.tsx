@@ -194,6 +194,33 @@ describe.each(VIEWS)("the page during an era's scoring walk, $name (#785)", ({ v
   });
 });
 
+describe("a watcher who steps back and then presses Last", () => {
+  it("sees the newest frame at once, with no move stepped over played again", async () => {
+    const before = openingFrame("spectator");
+    const country = before.view.public.map!.countries[0]!.id;
+    const placing: GameEvent = { kind: "influencePlaced", visibility: "public", side: "sae", country, cost: 1 };
+    const moved = { ...laterFrame(before), events: [placing] };
+    const later = laterFrame(moved);
+    const frames = [before, moved, later];
+    const seen = frames.map((frame) => ({ frame, logCount: 0, era: frame.view.public.era ?? null }));
+    await render(
+      <MoveSpeedContext.Provider value={speedAt("normal")}>
+        <WatchView
+          snapshot={{ ...online(later, "rival", frames), seen }}
+          replay={null}
+          onBack={() => undefined}
+          {...display}
+        />
+      </MoveSpeedContext.Provider>,
+    );
+    const line = (): Element | null => screen.querySelector('[data-testid="beat-line"]');
+    await press("First");
+    await press("Last");
+    expect(line()).toBeNull();
+    expect(card()).toBeNull();
+  });
+});
+
 describe("a watcher who steps back during the walk (#785)", () => {
   it("leaves no held theme behind: the page wears the era of the move shown, and the newest frame's at Last", async () => {
     const before = openingFrame("spectator");
