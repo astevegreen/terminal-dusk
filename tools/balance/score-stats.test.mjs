@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { balanceConfig } from "./config.mjs";
 import { numbersError, applyNumbers } from "./numbers.mjs";
 import { scenarioConfig } from "./config.mjs";
-import { crisisMoves, playBalanceGame } from "./play.mjs";
+import { crisisMoves, playBalanceGame, trackEndCause } from "./play.mjs";
 import { howEnded, scoreNumbers, scoreSummary } from "./score-stats.mjs";
 import { runBalance } from "./run.mjs";
 import { formatText } from "./report.mjs";
@@ -30,6 +30,39 @@ test("the deciding region: the one that crossed the end, else the largest swing 
   assert.equal(scoreSummary(0, 2, over("sae", "turnLimitReached"), rows).decider, "x", "x gave SAE +5, y -3");
   assert.equal(scoreSummary(0, -2, over("lio", "turnLimitReached"), rows).decider, "y", "y gave LIO the most");
   assert.equal(scoreSummary(0, 0, over(null, "turnLimitReached"), rows).decider, null, "an even game has none");
+});
+
+test("a track end by a crisis or another cause has no deciding region (the last region scored did not decide it)", () => {
+  const rows = [row("e1", "x", 0, 3), row("e1", "y", 4, 0)];
+  const end = over("sae", "trackEnd");
+  assert.equal(scoreSummary(0, 20, end, rows, 5, "crisis").decider, null);
+  assert.equal(scoreSummary(0, 20, end, rows, 5, "crisis").endCause, "crisis");
+  assert.equal(scoreSummary(0, 20, end, rows, 0, "other").decider, null);
+  assert.equal(scoreSummary(0, 20, end, rows, 0, "region").decider, "y");
+  assert.equal(scoreSummary(0, 2, over("sae", "turnLimitReached"), rows).endCause, null, "only track ends have one");
+  const games = [
+    { score: scoreSummary(0, 20, end, rows, 0, "region") },
+    { score: scoreSummary(0, 20, end, rows, 5, "crisis") },
+    { score: scoreSummary(0, 20, end, rows, 5, "crisis") },
+  ];
+  const n = scoreNumbers(games);
+  assert.deepEqual(
+    [n.results.trackEnd.region, n.results.trackEnd.crisis, n.results.trackEnd.other],
+    [1, 2, 0],
+    "how many track ends each cause had",
+  );
+  assert.equal(n.perRegion.find((r) => r.region === "y").decided, 1, "the two crisis ends decided no region");
+});
+
+test("trackEndCause names what moved the track last: a region's scoring, a crisis, or something else", () => {
+  const moved = { kind: "scoreChanged" };
+  const scored = { kind: "regionScored", lio: 0, sae: 2 };
+  assert.equal(trackEndCause([scored, moved]), "region");
+  assert.equal(trackEndCause([scored, moved, { kind: "escalationCrisis" }, moved]), "crisis");
+  assert.equal(trackEndCause([{ kind: "escalationCrisis" }, moved, scored, moved]), "region");
+  assert.equal(trackEndCause([{ ...scored, sae: 0 }, moved]), "other", "the region gave nothing: the tech race did");
+  assert.equal(trackEndCause([{ kind: "cardPlayed" }, moved]), "other");
+  assert.equal(trackEndCause([]), "other");
 });
 
 test("the report's score numbers: where the track ended, how games ended, swings per era and region", () => {
@@ -131,6 +164,18 @@ test("a run with scoring reports the score section, the text and the JSON from t
   const text = formatText(stats, "T");
   assert.match(text, /Score track \(positive favours SAE; starts at 0\)/);
   assert.match(text, /Score per era/);
+  const causes = [trackEnd.region, trackEnd.crisis, trackEnd.other];
+  assert.equal(
+    causes.reduce((a, b) => a + b, 0),
+    trackEnd.games,
+    "every track end has one cause",
+  );
+  assert.match(
+    text,
+    new RegExp(
+      `Track ends by: a region's scoring ${causes[0]}, an escalation crisis ${causes[1]}, something else ${causes[2]}`,
+    ),
+  );
   assert.match(text, /Score per region[\s\S]*decided share/);
   const plain = runBalance({ ...RUN, scenario: "first-deck", games: 2, seed: "x13" });
   assert.equal(plain.score, undefined);

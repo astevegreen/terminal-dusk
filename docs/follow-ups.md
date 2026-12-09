@@ -37,8 +37,6 @@ request for any blockers, and deletes the numbers here.
 - The Medium AI can still be forced into a crisis: two rival +1 cards held with two plays left each look safe alone
   but together force one, and a forced crisis is counted when Medium picks an action, not when it plays a card
   (`packages/ai/src/`). [5 Dec 2026, agy's note on #926]
-- When a crisis ends the game at the end of the score track, the balance tool still names the last region scored as
-  the deciding one (`tools/balance/`). [5 Dec 2026, builder's note on #926]
 - `packages/content/src/playerText.test.ts` compares a card's point amounts as a set, so a second spend of the same
   size isn't checked, and its spender check skips cards where both sides choose. [5 Dec 2026, reviewer on #932]
 - SARS (`packages/content/cards/era-2/e2-neu-003.json`) labels its secret answers "Report:" / "Hide:", where a choice

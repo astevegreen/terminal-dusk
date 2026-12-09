@@ -82,6 +82,7 @@ export function playBalanceGame(base, i, config = firstDeckConfig(), { createPla
     record.status,
     scores.rows,
     crisisMoves(publicEvents),
+    trackEndCause(publicEvents),
   );
   const blunder = ownBlunder(record.status, publicEvents, frames.spectator.view.public.score ?? 0);
   return {
@@ -104,6 +105,19 @@ export function crisisMoves(events) {
   for (const event of events)
     if (event.kind === "escalationCrisis") moved += event.side === "lio" ? event.value : -event.value;
   return moved;
+}
+
+/**
+ * What moved the score track the last time it moved, which is what ended a game that ended on a track end: the event
+ * just before the last scoreChanged names it ("region" after a regionScored, "crisis" after an escalationCrisis,
+ * else "other": a card, or the tech race's era bonus).
+ */
+export function trackEndCause(events) {
+  const at = events.findLastIndex((event) => event.kind === "scoreChanged");
+  const prior = at > 0 ? events[at - 1] : null;
+  // A region that gave nothing moved no track: the tech race's bonus after it is what moved it.
+  if (prior?.kind === "regionScored") return prior.sae - prior.lio === 0 ? "other" : "region";
+  return prior?.kind === "escalationCrisis" ? "crisis" : "other";
 }
 
 /** How many of `events` are of `kind`, by the side each names. */
