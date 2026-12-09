@@ -4,6 +4,8 @@
 // deadline lines, "Watching") wait in the strip's menu (#770), are measured in a browser without the online stack. `?view=` picks the screen: `online-mine`, `online-rival` (the default) or `watch`.
 // For #785, `?era=era-2` or `era-3` shows the same frame as if the game were in that era (the frame's era and the
 // session's, which choose the theme in the views themselves), and `?ring` gives each side to move a deadline ring.
+// With `?view=watch&seen`, the watcher has seen two moves: the same frame in Era 1, then in `?era=` with its eraStarted
+// event, the newest, so a step Back crosses the era start.
 import { createRoot } from "react-dom/client";
 import type { EraId, Viewer } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
@@ -15,7 +17,7 @@ import {
   sixRegionMapConfig,
 } from "@terminal-dusk/host/first-deck";
 import { pointsOf } from "../../src/displayText.ts";
-import type { OnlineGameSnapshot } from "../../src/online/onlineGame.ts";
+import type { OnlineGameSnapshot, SeenFrame } from "../../src/online/onlineGame.ts";
 import { OnlineGameView } from "../../src/online/OnlineGameView.tsx";
 import { WatchView } from "../../src/online/watch/WatchView.tsx";
 import { createLocalMatch } from "../../src/transport/localMatch.ts";
@@ -40,7 +42,7 @@ const RINGS = params.has("ring")
   ? { rings: { lio: { at: NOW + 48 * HOUR, days: 3 as const }, sae: { at: NOW + 48 * HOUR, days: 3 as const } } }
   : {};
 
-function frameFor(viewer: Viewer): Frame {
+function frameFor(viewer: Viewer, era: EraId = ERA): Frame {
   const made = createLocalMatch(firstDeckRuleset, sixRegionMapConfig(), "0123456789abcdef", () => NOW);
   if (!made.ok) throw new Error(made.error.code);
   let frame: Frame | null = null;
@@ -49,7 +51,21 @@ function frameFor(viewer: Viewer): Frame {
   });
   if (frame === null) throw new Error("no frame");
   const shown: Frame = frame;
-  return { ...shown, view: { ...shown.view, public: { ...shown.view.public, era: ERA } } };
+  return { ...shown, view: { ...shown.view, public: { ...shown.view.public, era } } };
+}
+
+/** Two moves seen by a watcher: the frame as it was in Era 1, then the same board starting `?era=` one move on. */
+function seenAcross(): SeenFrame[] {
+  const before = frameFor("spectator", "era-1");
+  const after: Frame = {
+    ...frameFor("spectator"),
+    seq: before.seq + 1,
+    events: [{ kind: "eraStarted", visibility: "public", era: ERA, cardsAdded: 4 }],
+  };
+  return [
+    { frame: before, logCount: 1, era: null },
+    { frame: after, logCount: LOG.length, era: ERA },
+  ];
 }
 
 const display = {
@@ -62,8 +78,10 @@ const display = {
 
 function screen(view: string) {
   if (view === "watch") {
+    const seen = params.has("seen") ? seenAcross() : undefined;
     const snapshot: OnlineGameSnapshot = {
-      frame: frameFor("spectator"),
+      frame: seen?.at(-1)?.frame ?? frameFor("spectator"),
+      ...(seen === undefined ? {} : { seen }),
       log: LOG,
       era: ERA,
       turn: "rival",
