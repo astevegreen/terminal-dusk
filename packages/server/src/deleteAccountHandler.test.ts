@@ -1,5 +1,6 @@
 // Deleting an account (#744) over in-memory stores: who may, that every active match ends as that player's
 // resignation before anything is erased, and that a failure never removes the sign-in while a match is still on.
+import { VOID_REASON } from "@terminal-dusk/host";
 import { describe, expect, it } from "vitest";
 import { MemoryArchiveStore } from "./archiveStore.ts";
 import { handleDeleteAccount } from "./deleteAccountHandler.ts";
@@ -8,7 +9,7 @@ import { MemoryStore } from "./store.ts";
 import { memoryAccounts } from "./test/accounts.ts";
 import { json, post, TOKENS } from "./test/handler.ts";
 import { NOW } from "./test/match.ts";
-import { rankedMatch, rulesetFor } from "./test/ranked.ts";
+import { officialRuleset, rankedMatch, rulesetFor } from "./test/ranked.ts";
 
 const YES = { confirm: true };
 
@@ -104,10 +105,90 @@ describe("what deleting does", () => {
   });
 });
 
-describe("failures", () => {
-  it("a match that cannot be ended (unknown ruleset) keeps the account: 409, sign-in not removed", async () => {
+describe("a match that can't be resigned is voided (the owner's decision, 9 Dec 2026)", () => {
+  const VOIDED = { kind: "over", winner: null, reason: VOID_REASON };
+
+  /** Checks each match ended voided: no winner, no seed, nobody rated, and bob's frame shows it. */
+  function expectVoided(w: ReturnType<typeof world>): void {
+    for (const id of w.ids) {
+      const { record, frames } = w.store.stored(id)!;
+      expect(record.status).toEqual(VOIDED);
+      expect(record.seed).toBeUndefined();
+      expect(frames.sae.view.public.status).toEqual(VOIDED);
+      expect(frames.sae.decision).toBeNull();
+      expect(w.store.ratingChanges(id)).toEqual([]);
+    }
+  }
+
+  it("a match on a ruleset the server no longer has: deleted (200), the match voided, nobody rated", async () => {
     const w = world();
     w.deps.ruleset = () => undefined;
+    const reply = await handleDeleteAccount(w.deps, post("token-alice", YES));
+    expect(reply.status).toBe(200);
+    expect([...w.removed]).toEqual(["alice"]);
+    expectVoided(w);
+    expect(w.logged).toContain("delete-account match=ranked-1 error=unknownRuleset");
+    expect(w.logged).toContain("delete-account match=ranked-1 voided");
+    expect(await w.archives.list()).toEqual([]);
+  });
+
+  it("a resignation the host refuses (a clock behind the match's last update): deleted, the match voided", async () => {
+    const w = world();
+    w.deps.now = () => NOW - 1_000;
+    const reply = await handleDeleteAccount(w.deps, post("token-alice", YES));
+    expect(reply.status).toBe(200);
+    expect([...w.removed]).toEqual(["alice"]);
+    expectVoided(w);
+    expect(w.logged).toContain("delete-account match=ranked-1 error=invalidTime");
+  });
+
+  it("a repeat call is safe: the voided matches stay voided and nobody is rated", async () => {
+    const w = world();
+    w.deps.ruleset = () => undefined;
+    await handleDeleteAccount(w.deps, post("token-alice", YES));
+    const before = w.ids.map((id) => w.store.stored(id));
+    expect((await handleDeleteAccount(w.deps, post("token-alice", YES))).status).toBe(200);
+    expect(w.ids.map((id) => w.store.stored(id))).toEqual(before);
+    expectVoided(w);
+  });
+
+  it("a resignation beaten by the opponent's move is tried again, not voided: the opponent still wins", async () => {
+    const w = world();
+    const load = w.store.load.bind(w.store);
+    let raced = false;
+    w.store.load = async (id) => {
+      const loaded = await load(id);
+      if (!raced && loaded !== null) {
+        raced = true; // the opponent's move lands between the resignation's read and its save
+        const { record, secret, frames } = w.store.stored(id)!;
+        await w.store.commit(id, record.seq, { record: { ...record, seq: record.seq + 1 }, secret, frames });
+      }
+      return loaded;
+    };
+    expect((await handleDeleteAccount(w.deps, post("token-alice", YES))).status).toBe(200);
+    expect(w.logged).toContain("delete-account match=ranked-1 error=staleSeq");
+    expect(w.logged.join()).not.toContain("voided");
+    for (const id of w.ids) {
+      expect(w.store.stored(id)!.record.status).toEqual({ kind: "over", winner: "sae", reason: "resigned" });
+    }
+  });
+
+  it("a match that resigns normally still ends as a resignation, beside one that is voided", async () => {
+    const w = world();
+    w.deps.ruleset = (id) => (id === officialRuleset.id ? undefined : (rulesetFor(id) ?? undefined));
+    const { record, secret, frames } = rankedMatch({ matchId: "modded", official: false });
+    w.store.insert("modded", { record, secret, frames });
+    w.ids.push("modded");
+    expect((await handleDeleteAccount(w.deps, post("token-alice", YES))).status).toBe(200);
+    expect(w.store.stored("ranked-1")!.record.status).toEqual(VOIDED);
+    expect(w.store.stored("modded")!.record.status).toEqual({ kind: "over", winner: "sae", reason: "resigned" });
+  });
+});
+
+describe("failures", () => {
+  it("a match the store can't read keeps the account: 409 matchesNotEnded, sign-in not removed", async () => {
+    const w = world();
+    w.store.load = () => Promise.reject(new Error("secret database text"));
     const reply = await handleDeleteAccount(w.deps, post("token-alice", YES));
     expect(reply.status).toBe(409);
     expect(json(reply)).toMatchObject({ error: { code: "matchesNotEnded" } });

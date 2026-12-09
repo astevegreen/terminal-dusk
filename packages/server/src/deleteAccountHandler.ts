@@ -1,14 +1,15 @@
 // The HTTP side of the delete-account Edge Function (docs/architecture.md, "Accounts and purchases"; #744), as plain
 // data in and out so it runs under vitest. A signed-in player deletes their own account, never anyone else's: the
 // player comes from sign-in, and the body only confirms. Each active match first ends as their resignation through
-// `submit`, the one write path for games, so ratings, replays and the move log follow as for any resignation.
+// `submit`, the one write path for games, so ratings, replays and the move log follow as for any resignation. A match
+// that can't be resigned is voided through the same write path (`voidMatch`): no winner, nobody rated.
 // The sign-in goes last: until then a failure leaves the player able to try again, and every step is safe to repeat.
 import type { PlayerId } from "@terminal-dusk/host";
 import type { AccountStore } from "./accountStore.ts";
 import { jsonObject, preflight, refusal as refusalReply, reply, signedIn } from "./http.ts";
 import type { Authenticate, HttpReply, HttpRequest } from "./http.ts";
-import { submit } from "./submit.ts";
-import type { SubmitDeps } from "./submit.ts";
+import { submit, voidMatch } from "./submit.ts";
+import type { SubmitDeps, SubmitError } from "./submit.ts";
 
 /** What the handler needs: `submit`'s deps, the account store, sign-in, the clock and a logger (never given an id). */
 export type DeleteAccountDeps = SubmitDeps & {
@@ -64,17 +65,14 @@ async function handle(deps: DeleteAccountDeps, request: HttpRequest): Promise<Ht
 }
 
 /**
- * Withdraws the player's searches and invites, resigns their active matches and erases their rows. False when a match
- * was still active after `CLEAR_ROUNDS` rounds (one on a ruleset this server lacks, say). Throws when storage fails.
+ * Withdraws the player's searches and invites, resigns or voids their active matches and erases their rows. False when
+ * a match was still active after `CLEAR_ROUNDS` rounds (its storage kept failing, say). Throws when storage fails.
  */
 async function clear(deps: DeleteAccountDeps, player: PlayerId): Promise<boolean> {
   for (let round = 0; round < CLEAR_ROUNDS; round++) {
     await deps.accounts.withdraw(player); // NOSONAR: await in a loop, each round follows the last
     for (const matchId of await deps.accounts.activeMatches(player)) {
-      // A refusal (a move came first, say) leaves the match active: `erase` then answers null, and the next round retries.
-      const ended = await submit(deps, { matchId, player, body: { resign: true }, now: deps.now() }); // NOSONAR: await in a loop, one match at a time
-      if (!ended.ok) log(deps, `delete-account match=${matchId} error=${ended.error.code}`);
-      else if (ended.value.archive) log(deps, `delete-account match=${matchId} archive=${ended.value.archive}`);
+      await endMatch(deps, player, matchId); // NOSONAR: await in a loop, one match at a time
     }
     const finished = await deps.accounts.erase(player);
     if (finished === null) continue;
@@ -82,6 +80,36 @@ async function clear(deps: DeleteAccountDeps, player: PlayerId): Promise<boolean
     return true;
   }
   return false;
+}
+
+/**
+ * Refusals that may clear by themselves, so the match is tried again next round rather than voided: a storage failure,
+ * a move saved first, or a match that is gone or already over.
+ */
+const PASSING: ReadonlySet<SubmitError["code"]> = new Set([
+  "storageFailed",
+  "staleSeq",
+  "matchNotFound",
+  "gameOver",
+  "notPlayer",
+]);
+
+/**
+ * Ends one match as the player's resignation. When it can't be resigned (its ruleset is one this server no longer has,
+ * or the host refuses the resignation), it is voided instead: no winner and nobody rated (the owner's decision of
+ * 9 Dec 2026). Any refusal leaves the match active: `erase` then answers null, and the next round retries.
+ */
+async function endMatch(deps: DeleteAccountDeps, player: PlayerId, matchId: string): Promise<void> {
+  const ended = await submit(deps, { matchId, player, body: { resign: true }, now: deps.now() });
+  if (ended.ok) {
+    if (ended.value.archive) log(deps, `delete-account match=${matchId} archive=${ended.value.archive}`);
+    return;
+  }
+  log(deps, `delete-account match=${matchId} error=${ended.error.code}`);
+  if (PASSING.has(ended.error.code)) return;
+  const voided = await voidMatch(deps, { matchId, now: deps.now() });
+  const outcome = voided.ok ? "voided" : `void=${voided.error.code}`;
+  log(deps, `delete-account match=${matchId} ${outcome}`);
 }
 
 /**

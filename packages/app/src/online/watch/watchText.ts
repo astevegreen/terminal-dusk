@@ -7,7 +7,7 @@ import type { OnlineGameSnapshot } from "../onlineGame.ts";
 export function watchText({ turn, frame }: Pick<OnlineGameSnapshot, "turn" | "frame">): string {
   if (frame === null || turn === "loading" || turn === "mine") return "Loading the game";
   const pub = frame.view.public;
-  if (pub.status.kind === "over") return gameOverText(pub.status);
+  if (pub.status.kind === "over") return gameOverText(pub.status, "spectator");
   const waiting = pub.pending[0]?.side;
   return waiting === undefined ? "Loading the game" : `Waiting for ${SIDE_NAME[waiting]}`;
 }

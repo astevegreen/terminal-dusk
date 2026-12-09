@@ -3,6 +3,7 @@
 // the session when the screen goes. Drawing and pressing are tested on OnlineGameView; this only connects them.
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { CardId } from "@terminal-dusk/engine";
+import { isVoided } from "@terminal-dusk/host";
 import type { CardAffiliation, CardQuestion } from "../decisionPrompts.tsx";
 import type { CardPoints, CardRules } from "../displayText.ts";
 import { createOnlineGame } from "./onlineGame.ts";
@@ -92,7 +93,9 @@ export function Shown({
 >) {
   const snapshot = useSyncExternalStore(game.subscribe, game.getSnapshot, game.getSnapshot);
   const over = snapshot.turn === "over";
-  const ratingChange = useRatingChange(ratings, over);
+  // A game voided by account deletion rates nobody (the owner's decision, 9 Dec 2026), so there is no change to wait for.
+  const voided = snapshot.frame !== null && isVoided(snapshot.frame.view.public.status);
+  const ratingChange = useRatingChange(voided ? null : ratings, over);
   // Asked once, when the game is over (#811); only a recording gives See the replay (none and expired give nothing).
   const found = useReplay(over, matchId, loadReplay);
   const recording = found === null || found === "none" || found === "expired" ? null : found;

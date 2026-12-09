@@ -12,6 +12,7 @@ import type {
   Side,
   Viewer,
 } from "@terminal-dusk/engine";
+import { isVoided, VOID_REASON } from "@terminal-dusk/host";
 import { firstDeckEraName, firstDeckEraTitle } from "@terminal-dusk/host/first-deck";
 import { countryNames } from "./countryChoices.ts";
 
@@ -140,15 +141,28 @@ const REASON_TEXT: Record<string, string> = {
   trackEnd: "the score track reached its end",
   resigned: "the other side resigned",
   timeout: "time ran out",
+  [VOID_REASON]: "a player's account was deleted",
 };
+
+/**
+ * Why a voided game ended, for whoever reads it (the owner's decision, 9 Dec 2026). Only the opponent of the player who
+ * deleted their account still has the game, so a player hears it about their opponent; a watcher, about a player.
+ */
+export const voidedText = (viewer?: Viewer): string =>
+  viewer === "lio" || viewer === "sae" ? "your opponent's account was deleted" : REASON_TEXT[VOID_REASON]!;
 
 /** A game-over reason in words; a reason with no words shows as it is. */
 export const reasonText = (reason: string): string =>
   Object.hasOwn(REASON_TEXT, reason) ? (REASON_TEXT[reason] ?? reason) : reason;
 
-/** "Game over: LIO, the other side resigned", or "Game over: no winner, …". */
-export const gameOverText = (status: Extract<GameStatus, { kind: "over" }>): string =>
-  `Game over: ${status.winner === null ? "no winner" : SIDE_NAME[status.winner]}, ${reasonText(status.reason)}`;
+/**
+ * "Game over: LIO, the other side resigned", or "Game over: no winner, …"; for a voided game, "Game voided: your
+ * opponent's account was deleted" to a player, or "… a player's account was deleted" to a watcher.
+ */
+export const gameOverText = (status: Extract<GameStatus, { kind: "over" }>, viewer?: Viewer): string => {
+  if (isVoided(status)) return `Game voided: ${voidedText(viewer)}`;
+  return `Game over: ${status.winner === null ? "no winner" : SIDE_NAME[status.winner]}, ${reasonText(status.reason)}`;
+};
 
 /** A lasting marker's shown name: its label with a capital first letter, as "Lasting: <Name>" on its card (#919, #920). */
 export const markerName = (label: string): string => label.charAt(0).toUpperCase() + label.slice(1);
