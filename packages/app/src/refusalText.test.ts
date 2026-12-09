@@ -11,7 +11,7 @@ describe("refusal words", () => {
     }
   });
   it("says an illegal answer in words", () => {
-    expect(refusalLine("illegalAnswer")).toBe("Refused: That is not one of the answers the game allows.");
+    expect(refusalLine("illegalAnswer")).toBe("Refused: That is not a legal answer.");
   });
   it("shows a code it has no words for as given, so nothing is hidden", () => {
     expect(refusalLine("something_new")).toBe("Refused: something_new");

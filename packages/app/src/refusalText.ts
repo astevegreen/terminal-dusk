@@ -13,7 +13,7 @@ export const REFUSAL_TEXT: Readonly<Record<EngineErrorCode | HostErrorCode, stri
   rulesetMismatch: "Those are not the rules this game started with.",
   unknownDecision: "That is not a question the game is asking.",
   wrongSide: "That question belongs to the other side.",
-  illegalAnswer: "That is not one of the answers the game allows.",
+  illegalAnswer: "That is not a legal answer.",
   gameOver: "The game is already over.",
   notSupported: "The game cannot take that kind of answer yet.",
   stepBudgetExceeded: "That would take more steps than the game allows in one go.",
