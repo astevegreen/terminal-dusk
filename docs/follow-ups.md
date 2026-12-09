@@ -123,9 +123,10 @@ request for any blockers, and deletes the numbers here.
   the click, so it never lands on the choice the move's end brings. A quick second click while placing influence
   point by point is lost. Options: keep it; or let the viewer's own beats show the next decision at once and play
   beside it. Checked 9 Dec 2026, not a pure bug. [5 Dec 2026, builder's note on #927]
-- On the drawn map a dimmed country's button keeps `tabIndex=-1`, so a keyboard-only player reaches its reason
-  through the List view, not by tabbing; `RivalDiscard` uses native `disabled` with no reason line (no rule refuses a
-  discard yet). [5 Dec 2026, agy's notes on #931]
+- Every dimmed country with a reason is now a Tab stop on the drawn map (`packages/app/src/game/map/Marker.tsx`), in
+  DOM order among the glowing ones: a closed region or a "Not enough points" placing adds a dozen or so stops between
+  real picks. Arrow-key walking inside the map, or the dimmed ones after the picks, would shorten it. [9 Dec 2026,
+  reviewer on the dimmed-country keyboard change]
 - At 844x390 zoomed in, the move's summary line after the rival's move ("SAE played … for 3 points: Estonia +1.",
   `packages/app/src/game/movePlayer/moveSummary.ts`) lies over the right half of the region header, hiding part of
   its name and numbers (seen on the e2e/moves page, 9 Dec 2026). [9 Dec 2026, screen check on the #891 fixes]
