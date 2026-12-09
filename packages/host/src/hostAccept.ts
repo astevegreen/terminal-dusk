@@ -20,6 +20,8 @@ export function acceptAnswer(
   now: number,
   usedGrace: Side | null = null,
 ): HostOutcome {
+  // A match can be over while its game is not: account deletion voids it (hostVoid.ts). Nothing more is taken.
+  if (record.status.kind !== "active") return { ok: false, error: { code: "gameOver", message: "The game is over." } };
   const result = apply(ruleset, secret.state, answer);
   if (!result.ok) return { ok: false, error: result.error };
   const { state, events } = result.value;

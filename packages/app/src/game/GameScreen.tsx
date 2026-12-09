@@ -227,7 +227,7 @@ function GameScreenView({
             question={waitingPrompt(data, onAnswer, "thin")}
             refusal={refusal}
             alert={alert}
-            result={pub.status.kind === "over" ? gameOverText(pub.status) : null}
+            result={pub.status.kind === "over" ? gameOverText(pub.status, frame.viewer) : null}
             waiting={turnCues ? waitingText(frame.viewer, pub) : null}
             walking={walking}
           />

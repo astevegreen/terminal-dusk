@@ -1,5 +1,7 @@
 // The lobby's words: one plain message per refusal code, and how a game's side and result read on screen.
 import type { GameStatus, Side } from "@terminal-dusk/engine";
+import { isVoided } from "@terminal-dusk/host";
+import { gameOverText } from "../displayText.ts";
 import type { LobbyRefusal } from "./lobbyHttp.ts";
 
 export const LOBBY_REFUSAL: Record<LobbyRefusal, string> = {
@@ -32,9 +34,10 @@ function resultLine(status: GameStatus, mySide: Side): string {
 
 /**
  * "Your game is on", or "Game over" with a win, loss or draw for `mySide`; then "Deleted player" as the opponent when
- * `opponentDeleted`.
+ * `opponentDeleted`. A game voided by account deletion reads as that alone, never as a result.
  */
 export function gameLine(status: GameStatus, mySide: Side, opponentDeleted = false): string {
+  if (status.kind === "over" && isVoided(status)) return gameOverText(status, mySide);
   const line = resultLine(status, mySide);
   return opponentDeleted ? `${line}. Opponent: ${DELETED_PLAYER_NAME}` : line;
 }

@@ -3,6 +3,7 @@
 // hands at every step), and never the seed, setup, move log or players. It reads the match row and the archive
 // only; a missing archive within the 5 days is built from the saved match and stored, as at the game's end.
 import type { Ruleset, RulesetId } from "@terminal-dusk/engine";
+import { isVoided } from "@terminal-dusk/host";
 import type { MatchRecord, PlayerId, ReplayArchive } from "@terminal-dusk/host";
 import { buildAndStore, replayExpired, servedReplay } from "./archive.ts";
 import type { ArchiveStore } from "./archiveStore.ts";
@@ -31,6 +32,7 @@ export type ReplayErrorCode =
   | "methodNotAllowed"
   | "gameNotOver"
   | "replayExpired"
+  | "noReplay"
   | "storageFailed"
   | "internalError";
 
@@ -40,6 +42,7 @@ const STATUS: Record<ReplayErrorCode, number> = {
   methodNotAllowed: 405,
   gameNotOver: 409,
   replayExpired: 410,
+  noReplay: 410,
   storageFailed: 500,
   internalError: 500,
 };
@@ -72,6 +75,10 @@ async function handle(deps: ReplayHandlerDeps, request: HttpRequest): Promise<Ht
   const { record } = loaded.value;
   if (record.status.kind === "active") {
     return refused(deps, "gameNotOver", "The game is still being played. Its replay opens when it ends.", matchId);
+  }
+  // A match voided by account deletion (host isVoided) was never finished, so it has no replay to build.
+  if (isVoided(record.status)) {
+    return refused(deps, "noReplay", "This game was voided, so it has no replay.", matchId);
   }
   if (replayExpired(record, deps.now())) {
     return refused(

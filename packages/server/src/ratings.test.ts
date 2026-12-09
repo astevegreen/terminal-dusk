@@ -1,5 +1,5 @@
 // Which steps are rated, and the rows a rated finish gives (#679).
-import { hostSubmit, START_RATING, updateRating } from "@terminal-dusk/host";
+import { hostSubmit, hostVoid, START_RATING, updateRating } from "@terminal-dusk/host";
 import type { MatchRecord } from "@terminal-dusk/host";
 import { firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import { describe, expect, it } from "vitest";
@@ -44,6 +44,13 @@ describe("isRatedFinish: only the finish of a ranked game on an official ruleset
     const { before, after } = finished();
     expect(isRatedFinish(before, before)).toBe(false);
     expect(isRatedFinish(after, after)).toBe(false);
+  });
+
+  it("a match voided by account deletion is not, though it goes from active to over", () => {
+    const match = rankedMatch();
+    const voided = hostVoid(match.record, match.secret, NOW + 1);
+    if (!voided.ok) throw new Error(voided.error.code);
+    expect(isRatedFinish(match.record, voided.value.record)).toBe(false);
   });
 });
 

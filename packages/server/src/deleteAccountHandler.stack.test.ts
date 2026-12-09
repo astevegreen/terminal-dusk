@@ -1,7 +1,8 @@
 // The delete-account Edge Function served by the local Supabase stack, with users made up for the run: a signed-in
-// player's account goes, their active match ends as their resignation, and the opponent keeps the match. A signed-out
+// player's account goes, their active match ends as their resignation (or is voided, when it can't be resigned), and
+// the opponent keeps the match. A signed-out
 // or unconfirmed call changes nothing. Without a running stack and `supabase functions serve`, one test says so.
-import { hostCreate } from "@terminal-dusk/host";
+import { hostCreate, VOID_REASON } from "@terminal-dusk/host";
 import { firstDeckConfig, firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import { expect, it } from "vitest";
 import { freshId, type StackKeys } from "./migrations/localStack.ts";
@@ -11,13 +12,19 @@ import { accessToken, freshMatchId, makeUser, onLocalStack, putIn, storedRows, w
 import type { TestUser } from "./test/stack.ts";
 import { stackGame } from "./test/stackGame.ts";
 
+/** A ruleset id no server has: a match on it can't be resigned, only voided. */
+const RETIRED = "retired-ruleset";
+
 await onLocalStack(
   "the delete-account Edge Function on the local Supabase stack",
   (keys: StackKeys) => {
     const game = stackGame(keys);
 
-    /** A fresh user with an open search and an active first-deck match against the second test user. */
-    async function leaver(): Promise<{ user: TestUser; matchId: string }> {
+    /**
+     * A fresh user with an open search and an active first-deck match against the second test user. With `retired`,
+     * the match names a ruleset the server no longer has, so it can't be resigned.
+     */
+    async function leaver(retired = false): Promise<{ user: TestUser; matchId: string }> {
       const user = await makeUser(keys, game.service, "leaver");
       game.users.push(user);
       const matchId = freshMatchId();
@@ -25,7 +32,9 @@ await onLocalStack(
       const made = hostCreate(firstDeckRuleset, { ...firstDeckConfig(), matchId, players }, `seed-${matchId}`, NOW);
       if (!made.ok) throw new Error(`hostCreate failed: ${made.error.code}`);
       game.matchIds.push(matchId);
-      await putIn(game.service, writeOf(made.value));
+      const write = writeOf(made.value);
+      if (retired) write.record = { ...write.record, ruleset: RETIRED, ranked: true };
+      await putIn(game.service, write);
       const seek = { id: freshId(), player: user.id, rating: 1500, preset: "normal", platform: "web", created_at: NOW };
       const { error } = await game.service.from("seek").insert(seek);
       if (error) throw new Error(`could not put in the seek test row: ${error.code}`);
@@ -53,6 +62,31 @@ await onLocalStack(
 
       const again = await callFunction(keys, "delete-account", { method: "POST", token, body: { confirm: true } });
       expect(again.status, "the old token no longer signs in").toBe(401);
+    }, 60_000);
+
+    it("a match on a ruleset the server no longer has is voided: the user goes, nobody is rated, the seed stays hidden", async () => {
+      const { user, matchId } = await leaver(true);
+      const token = await accessToken(user);
+      const reply = await callFunction(keys, "delete-account", { method: "POST", token, body: { confirm: true } });
+      expect(reply).toEqual({ status: 200, json: { ok: true } });
+
+      const voided = { kind: "over", winner: null, reason: VOID_REASON };
+      const { match, views } = await storedRows(game.service, matchId);
+      expect(match).toEqual([
+        expect.objectContaining({
+          lio_player: null,
+          sae_player: game.users[1]!.id,
+          status: voided,
+          seed: null,
+          seq: 1,
+        }),
+      ]);
+      const opponent = views.find((view) => view.viewer === "sae")!;
+      expect(opponent.frame.view.public.status).toEqual(voided);
+      expect(opponent.frame.decision).toBeNull();
+      const changes = await game.service.from("rating_change").select("player").eq("match_id", matchId);
+      expect(changes.data).toEqual([]);
+      expect((await game.service.auth.admin.getUserById(user.id)).data.user).toBeNull();
     }, 60_000);
 
     it("a signed-out or unconfirmed call changes nothing", async () => {

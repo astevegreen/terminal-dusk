@@ -7,7 +7,8 @@ import { CORS_HEADERS } from "./http.ts";
 import { handleReplay } from "./replayHandler.ts";
 import type { MatchStore } from "./store.ts";
 import { json, post } from "./test/handler.ts";
-import { MATCH, setup } from "./test/match.ts";
+import { voidMatch } from "./submit.ts";
+import { MATCH, NOW, setup } from "./test/match.ts";
 import { brokenArchives } from "./test/replays.ts";
 import { replayHandlerWorld } from "./test/replayHandler.ts";
 
@@ -70,6 +71,17 @@ describe("criterion 7: refusals", () => {
     const reply = await handleReplay({ ...world.deps, store, archives }, post("token-alice", ASK));
     expect(reply.status).toBe(409);
     expect(json(reply)).toEqual(refusalOf("gameNotOver"));
+    expect(archives.gets + archives.puts).toBe(0);
+  });
+
+  it("a match voided by account deletion gives 410 noReplay with no frames, before Storage is read", async () => {
+    const { store, deps } = setup();
+    expect((await voidMatch(deps, { matchId: MATCH, now: NOW + 1 })).ok).toBe(true);
+    const world = await replayHandlerWorld();
+    const archives = counted(world.archives);
+    const reply = await handleReplay({ ...world.deps, store, archives }, post("token-alice", ASK));
+    expect(reply.status).toBe(410);
+    expect(json(reply)).toEqual(refusalOf("noReplay"));
     expect(archives.gets + archives.puts).toBe(0);
   });
 

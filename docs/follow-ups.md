@@ -65,16 +65,6 @@ request for any blockers, and deletes the numbers here.
   sets it only with a map), and the app hides the "Era not shown yet" line (status bar and Details panel) instead of
   showing it; the rules and goldens do not change. Owner, 1 Dec 2026: "I approve all the recommendations from the
   decisions for owner." Delete this bullet when the engine ever sets an era without a map. [27 Nov 2026, #669]
-- A player with an active match the server can't end can't delete their account. Checked 9 Dec 2026: the server answers
-  409 `matchesNotEnded` (`packages/server/src/deleteAccountHandler.ts` `clear`, tested in `deleteAccountHandler.test.ts`
-  "a match that cannot be ended") when, after 5 rounds, a match is still active: its ruleset is one this server no longer
-  has (`submit` answers `unknownRuleset`), or the host refuses the resignation (`acceptAnswer` or `invalidTime`).
-  The status is right and the app already shows it ("gameNotEnded" in `DeleteAccount.tsx`), but the player stays
-  stuck, after their other games were already resigned. Nothing but a person can clear such a match, and what the
-  opponent is told, rated and given is a policy choice, so nothing was built. Design question: when a match can't be
-  resigned, may account deletion end it anyway as voided (no winner, no rating change, the opponent told "your
-  opponent's account was deleted"), or should it keep refusing? Recommendation: void it, so a player can always leave;
-  an unratable match should not rate anyone. [2 Dec 2026, reviewer on #744]
 - The approved home menu (`docs/design/screen-layout.md`, Home menu row) shows Continue game, Replays and Settings,
   but none of those screens exists, so the menu (`packages/app/src/home/HomeScreen.tsx`, #769) holds today's
   entries. Each is a new screen and needs its own task. [29 Nov 2026, reviewer on the Phase 3 issues]
