@@ -55,7 +55,7 @@
   --map-link: #dfe5e8;
   --map-link-width: 1;
   --map-link-opacity: 0.28;
-  /* A neighbour line brightens for the country pointed at, tapped, touched or offered. */
+  /* A neighbour line brightens for the country pointed at, tapped or offered. */
   --map-link-lit: #ffffff;
   --map-link-lit-width: 1.5;
   --map-link-lit-opacity: 0.85;

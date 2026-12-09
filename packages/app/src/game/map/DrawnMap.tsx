@@ -16,7 +16,7 @@ import { closedRegions } from "@terminal-dusk/host/first-deck";
 import type { ReactNode, Ref } from "react";
 import { SIDE_HOME_NAME, SIDE_NAME } from "../../displayText.ts";
 import { MARK } from "../sideEmblem.tsx";
-import { pointAt } from "./linkLight.ts";
+import { clearPoint, pointAt } from "./linkLight.ts";
 import "./homeBoxes.css";
 import { countryFacts } from "./countryFacts.ts";
 import { neighbourPairs } from "./layout.ts";
@@ -156,12 +156,13 @@ export function DrawnMap({
   const { map } = pub;
   if (map === undefined) return null;
   const toMove = homePulse ? sidesToMove(pub) : [];
-  // The countries whose neighbour lines brighten: the one tapped, the touched ones and the ones offered.
-  const lit = new Set<CountryId>(touched);
+  // The countries whose neighbour lines brighten: the one tapped and the ones offered in a decision (#880); the
+  // mouse's own are marked on the drawing (linkLight.ts). A country the latest move touched is not lit for that.
+  const lit = new Set<CountryId>();
   if (pointed !== undefined) lit.add(pointed);
   for (const c of map.countries) if (pickState(picks, c.id) === "glow") lit.add(c.id);
   return (
-    <div className="dm-view" ref={viewportRef}>
+    <div className="dm-view" ref={viewportRef} onPointerCancel={clearPoint} onLostPointerCapture={clearPoint}>
       <div
         className="dm-world"
         data-art={layout.art === undefined ? undefined : "true"}
