@@ -100,8 +100,9 @@ body:has(> #root > .home) {
 }
 .home-panel button {
   box-sizing: border-box;
-  min-width: calc(44 * var(--ui-px));
-  min-height: calc(44 * var(--ui-px));
+  /* !important: the components give each button an inline 44 px minimum, which would otherwise win (see below). */
+  min-width: calc(44 * var(--ui-px)) !important;
+  min-height: calc(44 * var(--ui-px)) !important;
   padding: calc(4 * var(--ui-px)) calc(8 * var(--ui-px));
   border: 1px solid var(--game-edge);
   border-radius: var(--home-radius);
@@ -115,10 +116,7 @@ body:has(> #root > .home) {
 }
 /* The screens' components give every tap target an inline 44 px minimum (the same one the phone has), which a stylesheet
    only beats with !important: here it is the minimum times the screen's scale, so a bigger screen has bigger targets. */
-.home-panel button {
-  min-width: calc(44 * var(--ui-px)) !important;
-}
-.home-panel :is(button, label, input[type="range"]) {
+.home-panel :is(label, input[type="range"]) {
   min-height: calc(44 * var(--ui-px)) !important;
 }
 .home-panel :is(button, input):focus-visible {
