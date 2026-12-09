@@ -94,10 +94,10 @@ describe("the header's arrows (#773)", () => {
     expect(steps).toEqual([-1, 1]);
   });
 
-  it("is a landmark that reads out the region it changes to", () => {
+  it("is a landmark with a live line that reads out the region it changes to", () => {
     const html = renderToString(header(pubWith([])));
     expect(html).toMatch(/^<nav class="dm-header" aria-label="Region shown">/);
-    expect(html).toContain('<div class="dm-head" aria-live="polite">');
+    expect(html).toContain('<p class="dm-head-live" aria-live="polite"></p>');
   });
 });
 
@@ -108,10 +108,11 @@ describe("showing one region in the header", () => {
       return {
         set,
         dataset: { region },
+        children: [],
         toggleAttribute: (name: string, on: boolean) => (on ? set.add(name) : set.delete(name)),
       };
     });
-    const nav = { querySelectorAll: () => entries } as unknown as HTMLElement;
+    const nav = { querySelectorAll: () => entries, querySelector: () => null } as unknown as HTMLElement;
     showInHeader(nav, "europe");
     expect(entries.map((e) => [...e.set])).toEqual([[], ["data-current"]]);
   });

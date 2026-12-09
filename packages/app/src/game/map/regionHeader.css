@@ -76,6 +76,16 @@
 .dm .dm-head > .dm-head-region[data-current] {
   visibility: inherit;
 }
+/* The live line a screen reader reads when the region changes (showInHeader): in the page, not on the screen. */
+.dm-header > .dm-head-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 /* One line each, never cut short with "…" (#785): the header is as wide as the widest region's words. */
 .dm-head-region > strong,
 .dm-head-region > span {

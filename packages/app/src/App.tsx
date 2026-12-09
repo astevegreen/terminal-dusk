@@ -53,6 +53,9 @@ export type AppProps = {
   signIn?: SignIn;
   /** What the home screen and the side picker say about the check of `entitlements`. */
   notice?: ReactNode;
+  /** True until the check of what the player owns has first answered: the home screen shows no "Full Game" tags
+   *  yet, so an owner is not shown the free player's. Left out, no check is running. */
+  checking?: boolean;
   /** The Platform's purchases (#685); left out, nothing is sold and the offer's buy button is off. */
   purchases?: PlatformPurchases;
   /** The timers an online game polls with; appRoot.tsx passes the real ones, which are also the default. */
@@ -81,6 +84,7 @@ export function App({
   entitlements,
   signIn,
   notice,
+  checking = false,
   purchases,
   timers = realTimers,
   watch,
@@ -186,7 +190,17 @@ export function App({
         () => setScreen("vsAi"),
       );
     }
-    return <Home onPick={setScreen} notice={notice} tier={tier} onTier={chooseTier} testMode={testMode} owns={owns} />;
+    return (
+      <Home
+        onPick={setScreen}
+        notice={notice}
+        tier={tier}
+        onTier={chooseTier}
+        testMode={testMode}
+        owns={owns}
+        checking={checking}
+      />
+    );
   };
   return <PurchaseDeskContext.Provider value={desk}>{page()}</PurchaseDeskContext.Provider>;
 }

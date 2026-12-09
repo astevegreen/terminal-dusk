@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { countryNames } from "../countryChoices.ts";
 import { decisionPrompts } from "../decisionPrompts.tsx";
 import { lineText } from "../eventPresentation.ts";
+import { refusalLine } from "../refusalText.ts";
 import { byCodeUnit } from "../test/order.ts";
 import { TestModeView } from "./TestModeScreen.tsx";
 import { buttonsOf } from "./promptTree.ts";
@@ -168,7 +169,7 @@ describe("the viewer switch", () => {
 });
 
 describe("a refused answer", () => {
-  it("shows the error code in the status line and leaves the frame as it was", async () => {
+  it("shows the refusal in plain words in the status line and leaves the frame as it was", async () => {
     const session = fresh();
     const before = session.getSnapshot();
     await session.answer({ kind: "chooseCard", card: "t14" });
@@ -176,7 +177,7 @@ describe("a refused answer", () => {
     expect(after.refusal).not.toBeNull();
     expect(after.frame).toBe(before.frame);
     expect(after.log).toEqual(before.log);
-    expect(html(session)).toContain(`Refused: ${after.refusal}`);
+    expect(html(session)).toContain(refusalLine(after.refusal!));
   });
   it("clears the refusal once the next frame arrives", async () => {
     const session = fresh();
