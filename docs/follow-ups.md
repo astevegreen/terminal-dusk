@@ -29,8 +29,6 @@ request for any blockers, and deletes the numbers here.
   [27 Nov 2026, balance re-measure; owner kept the numbers]
   Decided, no AI change: #694 closed. Over 100 Hard games, LIO beat SAE 65-31-4. Owner, 1 Dec 2026: "I approve all
   the recommendations from the decisions for owner." Reopen only if a later measure shows Hard worse as SAE.
-- Resigning or timing out leaves card effects in force in the final state; since #910 a win at the end of the score
-  track ends them, so the end states differ (`packages/engine`). [5 Dec 2026, builder's note on #926]
 - The Medium AI plays a card at Escalation 4 whose event lets the rival spend points before the card's own +1; the
   rival's battleground intervention in between takes it to 5, so the +1 is Medium's crisis. Its safety check sees
   only 4 + 1 (`packages/ai/src/safety.ts`, safetyScore). About 30 of 52 crises in 100 Medium-vs-Medium six-region
@@ -53,10 +51,9 @@ request for any blockers, and deletes the numbers here.
   them. Give each region its own size (one line or two), then re-check the places. If none clears at the real
   size, countries would have to move: a layout question for the owner. `regionLabels.e2e.ts` checks the real boxes
   and passes. [4 Dec 2026, #905, Decision (architect)]
-- Tech race step powers: the engine exports a pure helper giving each track step's power (networks = 1, ai = 2,
-  extraPlay = escalateAt, quantum = last), and `packages/app/src/game/techRace.ts` looks up `STEP_POWER` by that
-  power, not by the step's name, as a type-checked complete table, so a renamed step still shows the power the
-  engine applies (from #902/#882). [3 Dec 2026, #882]
+- The extra play's prompt names its step in fixed words ("Hypersonics extra play, or pass",
+  `packages/app/src/decisionPrompts.tsx` `ExtraPlayPrompt`): on a map that renames the track's `escalateAt` step it
+  would show the old name; take it from the frame's track. [9 Dec 2026, reviewer on the tech step powers PR]
 - The card in play's folded tab (#775, `packages/app/src/game/playedCard.css`) lies over the map's bottom left
   corner, which only today's six-region layout leaves empty at Whole map; a new map (#479) must keep that corner clear
   (`e2e/cardFace.e2e.ts` `expectClearOf` fails if a country lands there). Zoomed views already keep clear of it
@@ -114,10 +111,6 @@ request for any blockers, and deletes the numbers here.
   receives, in order, each one newer than its queue's latest before `frame`. Not merging events into the newer frame
   (a store can't tell whether a frame was drawn), and not the move player reading the stores itself.
 
-- A watcher stepped back across an era start sees the older era's game screen inside a page in the newest era's theme
-  (`packages/app/src/online/watch/WatchView.tsx`, `themeOfPage` reads the newest frame), so the newer theme's rules
-  reach into the game: have `LiveWatch` report the theme it shows (`packages/app/src/game/pageTheme.ts`). [2 Dec 2026,
-  #785 architect decision]
 - While a move plays or an era's scoring walks, the online game's deadline rings (`deadlines`, drawn inside the game
   screen from `packages/app/src/online/OnlineGameView.tsx`) already show the next decision's deadline; the menu's turn
   and deadline lines and the Details deadline now keep the step the screen shows (`game/movePlayer/heldAt.tsx`). Hold
@@ -146,14 +139,10 @@ request for any blockers, and deletes the numbers here.
   pipeline speedups item E]
 - `tools/gates/e2e-durations.json` is recorded by hand (`node tools/gates/e2e-shards.mjs --record <dir>...` from CI
   job logs); re-record when a shard drifts past a minute from the others. [4 Dec 2026, pipeline speedups item B]
+- The random-games fuzz (`tests/fuzz/`) never resigns or times out, so its check that nothing stays in force once a
+  game is over (`tests/fuzz/expiryChecks.ts`) never sees those endings; `packages/engine/src/apply.gameEnd.test.ts`
+  covers them by hand. [9 Dec 2026, architect on the resign/time-out end state]
 
-- `packages/app/src/game/map/countryFx.css:90-109`: the badge form's mid-beat rules (`.dm-world[data-form="badge"] .dm-draw`,
-  the sweep bar inside `.dm-badge`) have no browser check: `countryBeat.dom.test.tsx` covers the markup they read, but
-  happy-dom applies no CSS. Add a Playwright check of the draw chip and sweep bar on a badge at a deep-out zoom. [9 Dec 2026,
-  reviewer on the tests-gaps PR]
-- `packages/app/e2e/bigScreenStates.e2e.ts:30-48`: `COMPARED` checks only the height of the lifted card, the decision
-  card, the scoring card and the scoring total; an unscaled width that wraps text taller can pass the height range
-  (`uiScale.test.ts` guards their stylesheets' px values). [4 Dec 2026, agy's note on #893]
 - The local Supabase stack no longer starts on Windows from a folder as long as `C:/Antigravity/td-673`
   (`ENAMETOOLONG`, CLI 3.2.0 and 3.5.0 alike). The likely cause: the CLI mounts each file the functions import one by
   one, about 284 files and 36,300 characters there by estimate, past Windows' 32,767; from `C:/t` (about 26,700) it
@@ -223,18 +212,9 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   (402), `tools/gemini/agy.test.mjs` (401) and `tools/gemini-audit.mjs` (400). Split each by what it covers when
   next touched. [1 Dec 2026, overnight audit rotation]
 
-- The opening-reveal property test (`packages/engine/src/openingRevealed.property.test.ts`) never reaches Quantum
-  Computing's one-by-one picks (`pickOpening` calling `revealOpening` with `shown`, `packages/engine/src/turn.ts`),
-  where the first card goes face up a step before the reveal; only unit tests in `openingRevealed.test.ts` cover it.
-  A second property over `raceGame` would. [9 Dec 2026, agy's note on #954]
 - At 844x390 the region header (`packages/app/src/game/map/RegionHeader.tsx`) sits over the top edge of the game over
   panel (`packages/app/src/game/endPanels.css`, z-index 2), hiding the panel's first line behind its arrows. Keep
   the panel below the header or hide the header while the panel shows. [1 Dec 2026, #779 merge check, shot at 844x390]
-- The big-screen scale (`--ui-px`, `--type-base`) is set on `:root` (`packages/app/src/game/typeScale.css`), but only
-  the game's and the replay's stylesheets scale their lengths with it (`e2e/uiScale.test.ts`). The home menu
-  (`src/home/home.css`) and the tutorial (`src/tutorial/tutorial.css`) read `--type-*` too, so above 1280x800 their
-  text grows (to 2.7 times at 3840x2160) inside boxes that do not. Look at both at 2560x1440 and 3840x2160 and scale
-  them, or keep their text unscaled. [4 Dec 2026, agy's note on #893]
 - The gate's test stage fails on the owner's PC on time limits, in different tests from run to run: 5-second time-outs
   in engine, host and app tests, and the 500 ms limit in `packages/ai/src/medium.test.ts:96` (844 ms on main at
   cdec8bb). The same tests pass alone, and CI passes. Find what stalls the PC, or whether `tools/gates/gate.mjs`
@@ -244,12 +224,8 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - The pre-push check (`tools/gates/push-check.mjs`) starts every check at once, so time-limited tests may fail a push
   on a busy PC; a branch of several hundred changed files would pass Windows' command-line limit; and with several
   refs in one push only the last is checked (`tools/git-hooks/pre-push`). [8 Dec 2026, reviewer on system review #4]
-- The card-face fit test (`packages/app/e2e/cardFace.e2e.ts`) measures every card with Full rules open but only the
-  longest and the first in hand closed: measure every card closed too. [5 Dec 2026, agy's note on #944]
 - The decision card, reveal panel and end panels share the card-face code (`packages/app/src/game/cardFace.tsx`),
   but no test shows the player text there. [5 Dec 2026, reviewer on #944]
-- `packages/app/e2e/detailsPlaceTab.e2e.ts` timed out once in CI on #937, then passed on retry and rerun (locally,
-  `lastingNotes.dom.test.tsx` joined the PC time-outs above on #944). [5 Dec 2026, CI on #937]
 - A new worktree's first `pnpm gate` can fail on a package missing from its install until `pnpm install
 --frozen-lockfile`. [5 Dec 2026, builder's note on #939]
 - The `test-count` job in `.github/workflows/ci.yml` (#956): the held-events fingerprint stops a PATH trick, but an

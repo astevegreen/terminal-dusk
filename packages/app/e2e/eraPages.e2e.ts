@@ -6,6 +6,7 @@
 // link (the watching/ test page, whose fake server's game is in Era 1) and an era's scoring and its total in Era 1's
 // theme (the scoring/ test page) are checked too. No page sets `data-theme`: each view chooses it from the frame's era.
 // What these pages can't reach, a live era start while watching or playing online, is in eraSwitchOnline.test.tsx.
+// A watcher stepped back across an era start (the bars page's `?seen`) wears the older era's theme, page and game alike.
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { menuButton, menuBody, openMenu } from "./menu.ts";
@@ -82,4 +83,28 @@ test("watching, the deadline ring and an era's scoring keep their text whole in 
   await expect(page.getByTestId("scoring-total")).toBeVisible();
   await checkState(page, testInfo, run, inTheme("terminal", "era scoring total"));
   await finish(testInfo, run, PAGE_STATES);
+});
+
+test("a watcher stepped back across an era start sees the older era's theme on the page as well as the game (#785)", async ({
+  page,
+}) => {
+  /** The page's theme and the game screen's. */
+  const themes = async () => ({
+    page: await page.locator("main.game-page").getAttribute("data-theme"),
+    game: await themeNow(page),
+  });
+  const bottom = page.locator(".game-bottom");
+  for (const [i, era] of ERAS.entries()) {
+    if (i === 0) continue;
+    const theme = ERA_THEMES[i]!;
+    await page.goto(`/e2e/bars/index.html?view=watch&era=${era}&seen`);
+    await expect(page.getByTestId("map-area")).toBeVisible();
+    expect(await themes(), `following, in ${era}`).toEqual({ page: theme, game: theme });
+    await bottom.getByRole("button", { name: "Back", exact: true }).click();
+    await expect(page.locator("main.game-page")).toHaveAttribute("data-theme", ERA_THEMES[0]!);
+    expect(await themes(), `stepped back from ${era}`).toEqual({ page: ERA_THEMES[0], game: ERA_THEMES[0] });
+    await bottom.getByRole("button", { name: "Last", exact: true }).click();
+    await expect(page.locator("main.game-page")).toHaveAttribute("data-theme", theme);
+    expect(await themes(), `back at the newest, in ${era}`).toEqual({ page: theme, game: theme });
+  }
 });

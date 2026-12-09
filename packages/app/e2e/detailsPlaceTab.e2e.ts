@@ -4,7 +4,7 @@
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import { answerOnce, nextDecision, playedCard } from "./answer.ts";
-import { mapForm, tapMiddle, tapRegion } from "./mapTaps.ts";
+import { mapForm, nextFrames, tapMiddle, tapRegion } from "./mapTaps.ts";
 import { box } from "./measure.ts";
 import { startSixRegionGame } from "./start.ts";
 
@@ -18,6 +18,18 @@ const onTop = (locator: Locator): Promise<boolean> =>
     const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     return hit !== null && el.contains(hit);
   });
+
+/**
+ * Folds the open card to its tab and waits until the fold has finished: the card gone, the tab drawn, and two frames
+ * after, so the map has measured the room the tab leaves it. A zoom made before that fits the map without the tab, and
+ * a country can land under it (#937: the box was then checked against a tab it had not been placed for).
+ */
+async function foldToTab(page: Page): Promise<void> {
+  await page.keyboard.press("Escape");
+  await expect(playedCard(page)).toHaveCount(0);
+  await expect(page.getByTestId("played-tab")).toBeVisible();
+  await nextFrames(page);
+}
 
 /** Plays on until a card is in play, open over the map: a tap on the map then folds it to the tab. */
 async function reachCardInPlay(page: Page): Promise<void> {
@@ -37,7 +49,7 @@ for (const tall of [false, true]) {
       await startSixRegionGame(page);
       await reachCardInPlay(page);
       // Escape folds the open card to its tab at the map's foot.
-      await page.keyboard.press("Escape");
+      await foldToTab(page);
       // The box made taller than any map area: it can only scroll inside itself.
       if (tall)
         await page.addStyleTag({ content: ".dm-details-box .dm-details-control { margin: 300px 0 !important; }" });
@@ -89,7 +101,7 @@ test("with a card in play, a country between the two middles still opens its box
   test.skip(page.viewportSize()!.width < 1000, "a phone's whole map shows badges");
   await startSixRegionGame(page);
   await reachCardInPlay(page);
-  await page.keyboard.press("Escape");
+  await foldToTab(page);
   const tab = page.getByTestId("played-tab");
   await expect(tab).toBeVisible();
   await expect.poll(async () => (await mapForm(page)).whole).toBe(true);

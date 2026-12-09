@@ -9,6 +9,7 @@ export { closedChoices, unavailableIn } from "./unavailable.ts";
 export type { ClosedChoice, Unavailable } from "./unavailable.ts";
 export { handPointsIn } from "./handPoints.ts";
 export type { HandPoints } from "./handPoints.ts";
+export { techStepPowersIn } from "./techPowers.ts";
 export {
   createOnlineRefusal,
   isEntitlement,

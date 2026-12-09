@@ -21,6 +21,30 @@ export const NETWORKS = 1;
 export const AI_STEP = 2;
 
 /**
+ * The tech race's powers, named by what they do: +1 in realignments, +1 to interventions, Hypersonics' extra play
+ * (whose entry also raises Escalation), and Quantum Computing's opening pick and era score.
+ */
+export type TechPower = "realign" | "intervene" | "extraPlay" | "quantum";
+const TECH_POWERS: readonly TechPower[] = ["realign", "intervene", "extraPlay", "quantum"];
+
+/** The step of `track` (1 = the first from parity) whose holder has `power`: the same steps the rules check. */
+function powerStep(track: MapTechRace, power: TechPower): number {
+  if (power === "realign") return NETWORKS;
+  if (power === "intervene") return AI_STEP;
+  return power === "extraPlay" ? track.escalateAt : track.steps.length;
+}
+
+/**
+ * The powers step `step` of `track` (1 = the first from parity) gives its holder, in TECH_POWERS order, found by the
+ * step's place on the track and never by its name; none for a step the track doesn't have. A step may give more than
+ * one on a short track. For a screen to say what each step does.
+ */
+export function techStepPowers(track: MapTechRace, step: number): TechPower[] {
+  if (step < 1 || step > track.steps.length) return [];
+  return TECH_POWERS.filter((power) => powerStep(track, power) === step);
+}
+
+/**
  * Whether `side` holds tech race step `step` (1 = the first from parity): the side the marker favours holds its step
  * and every step below it, so its powers add up; the other side holds none. False in a game without a tech race.
  */
