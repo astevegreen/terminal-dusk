@@ -29,8 +29,6 @@ request for any blockers, and deletes the numbers here.
   [27 Nov 2026, balance re-measure; owner kept the numbers]
   Decided, no AI change: #694 closed. Over 100 Hard games, LIO beat SAE 65-31-4. Owner, 1 Dec 2026: "I approve all
   the recommendations from the decisions for owner." Reopen only if a later measure shows Hard worse as SAE.
-- Resigning or timing out leaves card effects in force in the final state; since #910 a win at the end of the score
-  track ends them, so the end states differ (`packages/engine`). [5 Dec 2026, builder's note on #926]
 - The Medium AI plays a card at Escalation 4 whose event lets the rival spend points before the card's own +1; the
   rival's battleground intervention in between takes it to 5, so the +1 is Medium's crisis. Its safety check sees
   only 4 + 1 (`packages/ai/src/safety.ts`, safetyScore). About 30 of 52 crises in 100 Medium-vs-Medium six-region
@@ -137,6 +135,9 @@ request for any blockers, and deletes the numbers here.
   pipeline speedups item E]
 - `tools/gates/e2e-durations.json` is recorded by hand (`node tools/gates/e2e-shards.mjs --record <dir>...` from CI
   job logs); re-record when a shard drifts past a minute from the others. [4 Dec 2026, pipeline speedups item B]
+- The random-games fuzz (`tests/fuzz/`) never resigns or times out, so its check that nothing stays in force once a
+  game is over (`tests/fuzz/expiryChecks.ts`) never sees those endings; `packages/engine/src/apply.gameEnd.test.ts`
+  covers them by hand. [9 Dec 2026, architect on the resign/time-out end state]
 
 - `packages/app/src/game/map/countryFx.css:90-109`: the badge form's mid-beat rules (`.dm-world[data-form="badge"] .dm-draw`,
   the sweep bar inside `.dm-badge`) have no browser check: `countryBeat.dom.test.tsx` covers the markup they read, but
@@ -214,11 +215,6 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - At 844x390 the region header (`packages/app/src/game/map/RegionHeader.tsx`) sits over the top edge of the game over
   panel (`packages/app/src/game/endPanels.css`, z-index 2), hiding the panel's first line behind its arrows. Keep
   the panel below the header or hide the header while the panel shows. [1 Dec 2026, #779 merge check, shot at 844x390]
-- The big-screen scale (`--ui-px`, `--type-base`) is set on `:root` (`packages/app/src/game/typeScale.css`), but only
-  the game's and the replay's stylesheets scale their lengths with it (`e2e/uiScale.test.ts`). The home menu
-  (`src/home/home.css`) and the tutorial (`src/tutorial/tutorial.css`) read `--type-*` too, so above 1280x800 their
-  text grows (to 2.7 times at 3840x2160) inside boxes that do not. Look at both at 2560x1440 and 3840x2160 and scale
-  them, or keep their text unscaled. [4 Dec 2026, agy's note on #893]
 - The pre-push check (`tools/gates/push-check.mjs`) starts every check at once (one Vitest run per changed package; `pnpm gate` runs them one at a time since measuring
   that faster: 90-146 s against 143-188 s), so time-limited tests may fail a push on a busy PC; a branch of several hundred changed files would pass Windows' command-line limit; and with several
   refs in one push only the last is checked (`tools/git-hooks/pre-push`). [8 Dec 2026, reviewer on system review #4]
