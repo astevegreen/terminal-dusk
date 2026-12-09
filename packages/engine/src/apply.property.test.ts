@@ -151,7 +151,13 @@ function step(s: GameState, m: Move): GameState {
     expect(next.public.pending).toEqual([]);
     expect(next.public.stack).toEqual([]);
     for (const side of SIDES) expect(next.private[side].picks).toEqual([]);
-    expect(r.value.events).toEqual([]);
+    // Nothing a card left behind lasts past the game's end; each ends with its event, modifiers first (gameEnd.ts).
+    expect(next.public.modifiers).toEqual([]);
+    expect(next.public.triggers).toEqual([]);
+    expect(r.value.events).toEqual([
+      ...s.public.modifiers.map(({ source, mod }) => ({ kind: "modifierEnded", visibility: "public", source, mod })),
+      ...s.public.triggers.map(({ source, hook }) => ({ kind: "triggerEnded", visibility: "public", source, hook })),
+    ]);
   }
   expect(next.meta.seq).toBe(s.meta.seq + 1);
   expect(JSON.parse(JSON.stringify(next))).toEqual(next);

@@ -17,6 +17,15 @@ describe("actor", () => {
     expect(actedBy(refill)).toBeUndefined();
   });
 
+  it("is the side that made a discard (`by`), not the owner of the hand it came from", () => {
+    const forced: GameEvent = { kind: "cardsDiscarded", visibility: "public", side: "lio", by: "sae", cards: ["a1"] };
+    const own: GameEvent = { ...forced, side: "sae" };
+    expect(actedBy(forced)).toBe("sae");
+    expect(actor([spent, forced])).toBe("sae");
+    expect(actor([forced])).toBe("sae");
+    expect(actedBy(own)).toBe("sae");
+  });
+
   it("is nothing when only draws and hands name a side", () => {
     expect(actor([{ kind: "cardDrawnHidden", visibility: "public", side: "sae" }])).toBeUndefined();
   });
