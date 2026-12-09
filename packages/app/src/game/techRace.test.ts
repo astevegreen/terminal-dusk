@@ -7,6 +7,7 @@ import {
   joinNames,
   STEP_POWER,
   stepHolderText,
+  stepPowers,
   techLong,
   techSentence,
   techShort,
@@ -19,7 +20,8 @@ const STEPS = [
   { name: "Hypersonics", cost: 3 },
   { name: "Quantum Computing", cost: 4 },
 ];
-const at = (marker: number): TechView => ({ marker, steps: STEPS, success: 4 });
+const POWERS = [["realign"], ["intervene"], ["extraPlay"], ["quantum"]] as const;
+const at = (marker: number): TechView => ({ marker, steps: STEPS, success: 4, powers: POWERS });
 
 describe("who holds a step", () => {
   it("is the side the marker favours, for its step and every step below it", () => {
@@ -66,6 +68,27 @@ describe("the large screen's label", () => {
 
 describe("what each step gives", () => {
   it("has the design file's power for each of the four named steps", () => {
-    expect(STEPS.map((step) => STEP_POWER[step.name] !== undefined)).toEqual([true, true, true, true]);
+    expect([1, 2, 3, 4].map((step) => stepPowers(at(0), step))).toEqual([
+      [STEP_POWER.realign],
+      [STEP_POWER.intervene],
+      [STEP_POWER.extraPlay],
+      [STEP_POWER.quantum],
+    ]);
+    expect(STEP_POWER.realign).toBe("+1 to the side's total in each realignment it starts");
+  });
+  it("reads the step's powers from the frame's track, so a renamed step keeps its power", () => {
+    const renamed: TechView = { ...at(0), steps: STEPS.map((step, i) => ({ ...step, name: `Renamed ${i + 1}` })) };
+    expect([1, 2, 3, 4].map((step) => stepPowers(renamed, step))).toEqual(
+      [1, 2, 3, 4].map((step) => stepPowers(at(0), step)),
+    );
+  });
+  it("lists every power of a step that gives several, and none for a step past the track's end", () => {
+    const short: TechView = {
+      ...at(0),
+      steps: STEPS.slice(0, 2),
+      powers: [["realign"], ["intervene", "extraPlay", "quantum"]],
+    };
+    expect(stepPowers(short, 2)).toEqual([STEP_POWER.intervene, STEP_POWER.extraPlay, STEP_POWER.quantum]);
+    expect(stepPowers(short, 3)).toEqual([]);
   });
 });

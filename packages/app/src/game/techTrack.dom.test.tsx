@@ -26,10 +26,10 @@ const STEPS = [
   { name: "Quantum Computing", cost: 4 },
 ];
 
-/** The quiet frame with a tech race, the marker at `marker`. */
-function raceAt(marker: number, base: Frame = quiet()): Frame {
+/** The quiet frame with a tech race of `steps`, the marker at `marker`. */
+function raceAt(marker: number, base: Frame = quiet(), steps = STEPS): Frame {
   const pub = base.view.public;
-  const map = { ...pub.map!, techRace: { steps: STEPS, success: 4, escalateAt: 3 } };
+  const map = { ...pub.map!, techRace: { steps, success: 4, escalateAt: 3 } };
   const techRace = { marker, attempted: [], reached: [], bonus: [] };
   return { ...base, view: { ...base.view, public: { ...pub, map, techRace } } };
 }
@@ -104,6 +104,19 @@ describe("the panel of steps", () => {
     await press("Escape");
     expect(panel()).toBeNull();
     expect(document.activeElement).toBe(trackButton());
+  });
+
+  it("shows each step's power by its place on the track, so a renamed step keeps the power the engine applies", async () => {
+    const renamed = STEPS.map((step, i) => ({ ...step, name: `Track step ${i + 1}` }));
+    await render(screenAt(null, raceAt(0, quiet(), renamed)));
+    await tap(trackButton());
+    const powers = [...panel()!.querySelectorAll(".tech-step")].map(
+      (li) => li.querySelector(".tech-step-power")?.textContent,
+    );
+    expect(powers[0]).toBe("+1 to the side's total in each realignment it starts");
+    expect(powers[1]).toBe("+1 to the result of each of the side's interventions");
+    expect(powers[2]).toContain("One extra card play at the end of each turn");
+    expect(powers[3]).toContain("The rival picks its opening card first");
   });
 
   it("closes on a tap outside it, and with its own Close button", async () => {
