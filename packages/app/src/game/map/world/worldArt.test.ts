@@ -26,7 +26,7 @@ function ringsOf(d: string): Ring[] {
     const n = [...rest!.matchAll(/-?\d*\.?\d+/g)].map((m) => Number(m[0]));
     for (let i = 0; i < n.length; i += 2) {
       at = [Math.round((at[0] + n[i]!) * 10) / 10, Math.round((at[1] + n[i + 1]!) * 10) / 10];
-      if (command.toLowerCase() === "m" && i === 0) {
+      if (command!.toLowerCase() === "m" && i === 0) {
         start = at;
         rings.push([]);
       }
