@@ -18,6 +18,11 @@
   margin: calc(4 * var(--ui-px));
   pointer-events: none;
 }
+/* Zoomed in, the region header (map/regionHeader.css) spans the top of the map: the notes stand below it, so both read
+   whole. Its height and its 1 px margin come from the same settings (mapTheme.css --map-header-h). */
+.game:has(.dm[data-mode="map"] .dm-world[data-whole="false"]) > .move-notes {
+  margin-top: calc(var(--map-header-h) + 1px + 4 * var(--ui-px));
+}
 .game > .move-notes:empty {
   display: none;
 }
