@@ -84,7 +84,7 @@ const EVERY: { [K in EventKind]: Extract<GameEvent, { kind: K }> } = {
     publicForm: { kind: "handRevealedHidden", visibility: "public", side: "sae", cards: 2 },
   },
   handRevealedHidden: { kind: "handRevealedHidden", visibility: "public", side: "sae", cards: 2 },
-  cardsDiscarded: { kind: "cardsDiscarded", visibility: "public", side: "lio", cards: ["a1", "b2", "a1"] },
+  cardsDiscarded: { kind: "cardsDiscarded", visibility: "public", side: "lio", by: "lio", cards: ["a1", "b2", "a1"] },
   playPassed: { kind: "playPassed", visibility: "public", side: "lio" },
   escalationChanged: { kind: "escalationChanged", visibility: "public", from: 2, to: 3 },
   escalationCrisis: { kind: "escalationCrisis", visibility: "public", side: "sae", value: 4 },

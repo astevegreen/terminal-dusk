@@ -40,22 +40,58 @@ const text = (card: Card): string => card.text.playerText ?? "";
 const capitalised = (label: string) => label.charAt(0).toUpperCase() + label.slice(1);
 const sorted = (values: Iterable<number>) => [...new Set(values)].sort((a, b) => a - b);
 
+/** How many times each value occurs, as sorted "value x count" pairs: a multiset, so a second spend of one size counts. */
+const counted = (values: readonly number[]): string[] => {
+  const counts = new Map<number, number>();
+  for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
+  return [...counts].sort((a, b) => a[0] - b[0]).map(([value, count]) => `${value} x${count}`);
+};
+
 describe("the cards' player text (#917)", () => {
   it("every card of the eras done so far has one", () => {
     expect(DONE).toHaveLength(cardFiles());
     for (const card of DONE) expect(card.text.playerText, card.id).toBeTruthy();
   });
 
-  it("names exactly the amounts of points its effect can spend, as 'N point(s)'", () => {
+  // The text says one spend once, so the spends of an effect are counted, not just their sizes (a second spend of the
+  // same size is one more mention). A phrase that covers several spends at once counts for each: "each side spends 2
+  // points", "LIO, then SAE, spends 1 point". Where a card's two sides or its draw variants run the same spend down
+  // different branches, the text says it once for all of them; those repeats are listed here per card, so that a card
+  // whose text or effect changes is looked at again.
+  const SAID_ONCE_FOR_MORE: Readonly<Record<string, readonly number[]>> = {
+    "e1-neu-002": [1, 2], // both sides choose the same way: the same two spends, one per side
+    "e1-neu-004": [1], // "Only one ratifies: the side that refused spends 1 point" and "Neither ratifies: each side ..." (2)
+    "e1-neu-008": [1], // the same committed spend for either side
+    "e2-neu-003": [1, 1], // "that side spends 1 point" and "its rival spends 1 point", for each of the two sides
+    "e3-lio-001": [1, 2], // the same two spends for the two draw thresholds (3 or more, 2 or more)
+    "e3-sae-003": [3, 4], // the same spend for each play-by branch
+    "e3-neu-001": [1, 1, 1], // a backer's spend and the other side's end-of-turn spend, for each side and each outcome
+    "e3-neu-002": [1, 1, 1, 1, 2], // each side's closing, opening and rival spends
+    "e3-neu-009": [1, 1], // "that side spends 1 point" and "its rival spends 1 point", for each of the two sides
+  };
+
+  it("names exactly the amounts of points its effect can spend, spend by spend, as 'N point(s)'", () => {
     for (const card of DONE) {
       const spent = stepsOf(card, "spendPoints").map((step) => Number(step.amount));
-      // "(2 when LIO plays this)" states an amount too: the other branch of a card that depends on who played it.
+      const t = text(card);
+      // "(2 when LIO plays this)" and "(2 if X is lasting)" state an amount too: the other branch of the spend before.
+      // "and 1 more" is a second spend. "each side spends 2 points" and "LIO, then SAE, spends 1 point" are two spends.
       const said = [
-        ...text(card).matchAll(/\b(\d+) point/g),
-        ...text(card).matchAll(/\((\d+) when (?:LIO|SAE) plays this\)/g),
+        ...t.matchAll(/\b(\d+) point/g),
+        ...t.matchAll(/\((\d+) when (?:LIO|SAE) plays this\)/g),
+        ...t.matchAll(/\((\d+) if [^)]* is lasting\)/g),
+        ...t.matchAll(/\band (\d+) more (?!spend)/g),
+        ...t.matchAll(/each side spends (\d+) point/g),
+        ...t.matchAll(/(?:LIO|SAE), then (?:LIO|SAE), spends (\d+) point/g),
       ].map((match) => Number(match[1]));
-      expect(sorted(said), card.id).toEqual(sorted(spent));
+      const allSaid = [...said, ...(SAID_ONCE_FOR_MORE[card.id] ?? [])];
+      expect(counted(allSaid), card.id).toEqual(counted(spent));
     }
+  });
+
+  it("lists a repeat only for a card that has one: every SAID_ONCE_FOR_MORE card is a card of the game", () => {
+    const ids = new Set(DONE.map((card) => card.id));
+    for (const id of Object.keys(SAID_ONCE_FOR_MORE)) expect(ids.has(id), id).toBe(true);
   });
 
   it("says 'placing influence' exactly when a spend waits for the end of the turn", () => {
@@ -196,7 +232,18 @@ describe("the cards' player text (#917)", () => {
     }
   });
 
-  // A card that asks both sides names the spender as "that side", "its rival" or "each side", so it is left out.
+  // A card that asks both sides names its spender by role ("that side", "its rival", "each side", "the side that
+  // refused"), never as LIO or SAE: its effect must spend for both sides, and its text must not name one side a spender.
+  it("names the spenders of a card that asks both sides by role, and its effect makes both sides spend", () => {
+    const ROLE = /that side|its rival|each side|the other|the side that|\ba backer\b|\bit spends|\bits spends/;
+    for (const card of DONE.filter((c) => stepsOf(c, "choose").some((step) => step.who === "both"))) {
+      const spenders = new Set(stepsOf(card, "spendPoints").map((step) => step.side));
+      expect([...spenders].sort(), card.id).toEqual(["lio", "sae"]);
+      expect(text(card), card.id).toMatch(ROLE);
+      expect(text(card), card.id).not.toMatch(/\b(?:LIO|SAE)(?: spends|, then (?:LIO|SAE), spends| \d+ points?\b)/);
+    }
+  });
+
   it("names as spenders exactly the sides its effect makes spend", () => {
     for (const card of DONE.filter((c) => !stepsOf(c, "choose").some((step) => step.who === "both"))) {
       const spenders = new Set(stepsOf(card, "spendPoints").map((step) => SIDE[step.side as "lio" | "sae"]));

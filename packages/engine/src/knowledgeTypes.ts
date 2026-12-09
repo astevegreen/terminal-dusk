@@ -18,6 +18,8 @@ export type HandRevealed = {
 /**
  * `side` discarded `cards` from its hand to the discard pile, in hand order, without their events. Public,
  * because the discard pile is in the public compartment (docs/architecture.md, Decision 2): every viewer
- * sees these cards there anyway. Empty when the hand was empty.
+ * sees these cards there anyway. Empty when the hand was empty. `by` is the side the discard belongs to: whose
+ * answer picked the cards, or, with no answer (a random discard, or a hand too small to pick from), the side that
+ * played the card; `side` stays the hand's owner, so a forced discard has `by` the rival. Who acted is `by`.
  */
-export type CardsDiscarded = { kind: "cardsDiscarded"; visibility: "public"; side: Side; cards: CardId[] };
+export type CardsDiscarded = { kind: "cardsDiscarded"; visibility: "public"; side: Side; by: Side; cards: CardId[] };
