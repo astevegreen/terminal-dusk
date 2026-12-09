@@ -88,8 +88,8 @@
     "rules": "Each side chooses: Ratify? If LIO says yes, (if SAE says yes, LIO spends 2 points on one action, then SAE spends 2 points on one action, then lower Escalation by 1; otherwise, SAE spends 1 point on actions); otherwise, (if SAE says yes, LIO spends 1 point on actions; otherwise, LIO spends 1 point on actions, then SAE spends 1 point on actions).",
     "playerText": "Both sides secretly choose whether to ratify. Both ratify: each side spends 2 points on one action, then Escalation drops by 1. Only one ratifies: the side that refused spends 1 point. Neither ratifies: each side spends 1 point.",
     "answers": {
-      "yes": "If {rival} says yes too: treaty in force, each side spends 2 points on one action, then Escalation drops by 1. If not, {rival} spends 1 point on actions.",
-      "no": "If {rival} says yes, {side} spends 1 point on actions. If not, treaty stalled and each side spends 1 point on actions."
+      "yes": "If {rival} says yes too, each side spends 2 points on one action, then Escalation drops by 1. If not, {rival} spends 1 point on actions.",
+      "no": "If {rival} says yes, {side} spends 1 point on actions. If not, each side spends 1 point on actions."
     },
     "history": "The Comprehensive Nuclear-Test-Ban Treaty opened for signature on 24 September 1996; the US Senate rejected ratification on 13 October 1999 and the treaty has never entered into force.",
     "art": "art/e1-neu-004"

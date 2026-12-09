@@ -24,14 +24,16 @@ export type Lasting = Pick<PublicState, "modifiers" | "triggers"> & Partial<Pick
 
 /**
  * The chips of `pub`: each card once, in the order its change was made, then each lasting marker in the order set;
- * `beat` is the event playing now, if any. `setBy` finds the card that sets a marker.
+ * `beat` is the event playing now, if any. `setBy` finds the card that sets a marker. `held` are the markers set by
+ * earlier beats of this move, which the frame on screen (the one before the move) does not list yet: their chips stay.
  */
 export function chipsOf(
   pub: Lasting,
   beat: GameEvent | undefined,
   setBy: (label: string) => CardId | undefined = firstDeckMarkerCard,
+  held: readonly string[] = [],
 ): Chip[] {
-  return [...cardChips(pub, beat), ...markerChips(pub.markers ?? [], beat, setBy)];
+  return [...cardChips(pub, beat), ...markerChips([...(pub.markers ?? []), ...held], beat, setBy)];
 }
 
 function cardChips(pub: Lasting, beat: GameEvent | undefined): Chip[] {
@@ -48,6 +50,7 @@ function markerChips(
   setBy: (label: string) => CardId | undefined,
 ): Chip[] {
   const setting = beat?.kind === "marker" && beat.lasting === true ? beat.label : undefined;
-  const labels = setting === undefined || markers.includes(setting) ? markers : [...markers, setting];
+  const listed = [...new Set(markers)];
+  const labels = setting === undefined || listed.includes(setting) ? listed : [...listed, setting];
   return labels.map((marker) => ({ card: setBy(marker), marker, beat: marker === setting ? "pulse" : null }));
 }

@@ -17,14 +17,14 @@ const ROWS: readonly (readonly [string, Side, string, string])[] = [
   [
     "e1-neu-004",
     "lio",
-    "If SAE says yes too: treaty in force, each side spends 2 points on one action, then Escalation drops by 1. If not, SAE spends 1 point on actions.",
-    "If SAE says yes, LIO spends 1 point on actions. If not, treaty stalled and each side spends 1 point on actions.",
+    "If SAE says yes too, each side spends 2 points on one action, then Escalation drops by 1. If not, SAE spends 1 point on actions.",
+    "If SAE says yes, LIO spends 1 point on actions. If not, each side spends 1 point on actions.",
   ],
   [
     "e1-neu-004",
     "sae",
-    "If LIO says yes too: treaty in force, each side spends 2 points on one action, then Escalation drops by 1. If not, LIO spends 1 point on actions.",
-    "If LIO says yes, SAE spends 1 point on actions. If not, treaty stalled and each side spends 1 point on actions.",
+    "If LIO says yes too, each side spends 2 points on one action, then Escalation drops by 1. If not, LIO spends 1 point on actions.",
+    "If LIO says yes, SAE spends 1 point on actions. If not, each side spends 1 point on actions.",
   ],
   [
     "e1-neu-008",

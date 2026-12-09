@@ -85,6 +85,7 @@ describe("eventPresentation", () => {
       kind: "cardsDiscarded",
       visibility: "public",
       side: "lio",
+      by: "lio",
       cards: ["l2", "n1"],
     });
     expect(line).toBe("LIO discarded Card L2, Card N1.");
@@ -94,6 +95,7 @@ describe("eventPresentation", () => {
       kind: "cardsDiscarded",
       visibility: "public",
       side: "sae",
+      by: "sae",
       cards: [],
     });
     expect(line).toBe("SAE discarded no cards.");
@@ -254,7 +256,7 @@ describe("eventPresentation", () => {
       mod: { hook: "opsValue", side: "both", add: -1, min: 1 },
       expires: { kind: "turnEnd", turn: 2 },
     });
-    expect(line).toBe("Card C4: ops values for both sides -1, minimum 1, until the end of the turn.");
+    expect(line).toBe("Card C4: each spend by either side is worth 1 less (never below 1), until the end of the turn.");
   });
   it("logs a modifier's end with the card that made it and its change", () => {
     const line = say({
@@ -263,7 +265,7 @@ describe("eventPresentation", () => {
       source: "c4",
       mod: { hook: "opsValue", side: "sae", add: 2 },
     });
-    expect(line).toBe("Card C4's change ended: ops values for SAE +2.");
+    expect(line).toBe("Card C4's change ended: each spend by SAE is worth 2 more.");
   });
   it("logs a modifier without a minimum with just its change", () => {
     const line = say({
@@ -272,7 +274,7 @@ describe("eventPresentation", () => {
       source: "c4",
       mod: { hook: "opsValue", side: "lio", add: -2 },
     });
-    expect(line).toBe("Card C4's change ended: ops values for LIO -2.");
+    expect(line).toBe("Card C4's change ended: each spend by LIO is worth 2 less.");
   });
   it("logs a rising escalationChanged as a rise to its new value", () => {
     const line = say({

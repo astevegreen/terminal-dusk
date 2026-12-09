@@ -38,28 +38,9 @@ request for any blockers, and deletes the numbers here.
 - Medium's forced-crisis check after an opening pick leaves out the rival's opening intervention that may resolve
   first (+1), which safetyScore counts for the pick's own event: at 3, keeping two rival +1 cards can still force one
   (`packages/ai/src/safety.ts`, forcedAfter). [9 Dec 2026, reviewer on E3]
-- `packages/content/src/playerText.test.ts` compares a card's point amounts as a set, so a second spend of the same
-  size isn't checked, and its spender check skips cards where both sides choose. [5 Dec 2026, reviewer on #932]
-- SARS (`packages/content/cards/era-2/e2-neu-003.json`) labels its secret answers "Report:" / "Hide:", where a choice
-  for both sides names each side's answer as Test Ban Treaty does ("Both ratify:"). [5 Dec 2026, reviewer on #934]
-- e1-neu-004's yes/no answer blurbs (`packages/content/cards/era-1/e1-neu-004.json`) still say "treaty in force" /
-  "treaty stalled", though no label records them since #919. [5 Dec 2026, reviewer on #930]
-- The game log (`packages/app/src/eventPresentation.ts`) words an Ops swing its own way ("ops values for both sides
-  -1, minimum 1"), not the cards' "worth 1
-  less / 1 more" (#921). [5 Dec 2026, builder's note on #925]
 
 ## App, host and server
 
-- The points countdown's `spendAfter` (`packages/app/src/game/movePlayer/countryBeat.ts:149`) does not check the
-  event's side, and `moveQueue.ts` does not clear the spend when a move ends or the side changes, as it does the trail.
-  No card does it today; a future card step that places influence without a `pointsSpent` first would resume the
-  previous move's countdown. [4 Dec 2026, agy's note on #903]
-- A forced discard credits the wrong side in the move player: `cardsDiscarded` names the hand's owner
-  (`packages/engine/src/discard.ts:31`), which on a random or player-chosen discard is the victim, but `actedBy`
-  (`packages/app/src/game/movePlayer/moveActor.ts`, not in `NOT_THE_ACTOR` at :11) reads it as the actor. A move that
-  ends on one hides its summary from the victim and starts a log group under the victim's side; the event alone cannot
-  tell an owner's own discard from a forced one. (The online log's `isMoveOf` has the same blind spot, below.)
-  [4 Dec 2026, agy's note on #906]
 - On an intervention the Contingency draw card (`packages/app/src/game/contingencyDraw.tsx`, #907) and the country's
   "Draw N" chip (`countryFx`, #903) show the same draw one after the other; one presentation could serve both.
   [4 Dec 2026, builder's note on #907]
@@ -92,21 +73,26 @@ request for any blockers, and deletes the numbers here.
 - A country or region the tutorial coach explains gets no ring while the map is zoomed or dragged away from it
   (`packages/app/src/tutorial/coachLayout.ts` `targetBox`): once the map offers a way to bring a place into view
   (`packages/app/src/game/map/mapControl.ts`), use it as the step shows. [30 Nov 2026, #781]
-- The online log marks a late side's `pointsSpent` and `cardsDiscarded` by the event's side alone
-  (`packages/app/src/online/gameText.ts` `isMoveOf`), and a card's event can give both without an answer. If a card
-  ever gives them inside that side's own stand-in run (rival-granted points, a random discard), the line reads
-  "Played for X" although the stand-in chose nothing; no content card is known to discard that way today. [26 Nov
-  2026, reviewer and agy on #633]
+- The online log marks a late side's `pointsSpent` by the event's side alone (`packages/app/src/online/gameText.ts`
+  `isMoveOf`), and a card's event can give points without an answer. If a card ever gives rival-granted points inside
+  that side's own stand-in run, the line reads "Played for X" although the stand-in chose nothing; no content card is
+  known to do that today. (A discard is told by its `by` now.) [26 Nov 2026, reviewer and agy on #633]
 - `docs/design/core-loop.md` has a new "Missed deadlines" section (#611) with no Notion promotion entry in its header:
   record it at the next promotion. [22 Nov 2026, agy on #611]
 - Decided, no engine change: a game with no map has no era in its frame (`packages/engine/src/createGame.ts:84-92`
   sets it only with a map), and the app hides the "Era not shown yet" line (status bar and Details panel) instead of
   showing it; the rules and goldens do not change. Owner, 1 Dec 2026: "I approve all the recommendations from the
   decisions for owner." Delete this bullet when the engine ever sets an era without a map. [27 Nov 2026, #669]
-- A player with an active match the server can't end (a ruleset it no longer has, or a resignation that fails its
-  re-check after a card change) can't delete their account: every try gives 409 `matchesNotEnded`
-  (`packages/server/src/deleteAccountHandler.ts` `clear`), after their other games were already resigned. Nothing but a
-  person can clear such a match. [2 Dec 2026, reviewer on #744]
+- A player with an active match the server can't end can't delete their account. Checked 9 Dec 2026: the server answers
+  409 `matchesNotEnded` (`packages/server/src/deleteAccountHandler.ts` `clear`, tested in `deleteAccountHandler.test.ts`
+  "a match that cannot be ended") when, after 5 rounds, a match is still active: its ruleset is one this server no longer
+  has (`submit` answers `unknownRuleset`), or the host refuses the resignation (`acceptAnswer` or `invalidTime`).
+  The status is right and the app already shows it ("gameNotEnded" in `DeleteAccount.tsx`), but the player stays
+  stuck, after their other games were already resigned. Nothing but a person can clear such a match, and what the
+  opponent is told, rated and given is a policy choice, so nothing was built. Design question: when a match can't be
+  resigned, may account deletion end it anyway as voided (no winner, no rating change, the opponent told "your
+  opponent's account was deleted"), or should it keep refusing? Recommendation: void it, so a player can always leave;
+  an unratable match should not rate anyone. [2 Dec 2026, reviewer on #744]
 - The approved home menu (`docs/design/screen-layout.md`, Home menu row) shows Continue game, Replays and Settings,
   but none of those screens exists, so the menu (`packages/app/src/home/HomeScreen.tsx`, #769) holds today's
   entries. Each is a new screen and needs its own task. [29 Nov 2026, reviewer on the Phase 3 issues]
@@ -153,9 +139,6 @@ request for any blockers, and deletes the numbers here.
 - On the drawn map a dimmed country's button keeps `tabIndex=-1`, so a keyboard-only player reaches its reason
   through the List view, not by tabbing; `RivalDiscard` uses native `disabled` with no reason line (no rule refuses a
   discard yet). [5 Dec 2026, agy's notes on #931]
-- A lasting chip set during a move drops out until the move ends when a later beat follows (Maastricht Treaty, then a
-  LIO spend): hold it as `useBeatEvent`'s `held` does (`packages/app/src/game/lastingChips.tsx`). [5 Dec 2026,
-  agy's note on #939]
 
 ## Tests and tooling
 
@@ -245,10 +228,6 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   Computing's one-by-one picks (`pickOpening` calling `revealOpening` with `shown`, `packages/engine/src/turn.ts`),
   where the first card goes face up a step before the reveal; only unit tests in `openingRevealed.test.ts` cover it.
   A second property over `raceGame` would. [9 Dec 2026, agy's note on #954]
-- An online replay does not mark the steps the host played for a late side: `ReplayFrame`
-  (`packages/host/src/types.ts:127-128`) has no `standIn`, and `hostArchive` rebuilds frames from the answer log, so
-  a replay's log never shows "Played for LIO (deadline passed):". The stored `match_event.stand_in` rows or the log's
-  answers would have to carry it into the frames. [2 Dec 2026, #811 Part A]
 - At 844x390 the region header (`packages/app/src/game/map/RegionHeader.tsx`) sits over the top edge of the game over
   panel (`packages/app/src/game/endPanels.css`, z-index 2), hiding the panel's first line behind its arrows. Keep
   the panel below the header or hide the header while the panel shows. [1 Dec 2026, #779 merge check, shot at 844x390]
@@ -274,3 +253,15 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   `lastingNotes.dom.test.tsx` joined the PC time-outs above on #944). [5 Dec 2026, CI on #937]
 - A new worktree's first `pnpm gate` can fail on a package missing from its install until `pnpm install
 --frozen-lockfile`. [5 Dec 2026, builder's note on #939]
+- The `test-count` job in `.github/workflows/ci.yml` (#956): the held-events fingerprint stops a PATH trick, but an
+  install script with passwordless sudo could still replace `/usr/bin/sha256sum` or rewrite
+  `tools/gates/test-count.mjs` on disk before the compare step runs; the comment at ci.yml lines ~136-139 claims a bit
+  more than that. Run the compare from a checkout the install can't write, or verify the script's hash too.
+  [9 Dec 2026, agy on #956]
+- The fingerprint test in `tools/gates/workflows.test.mjs` (#956) does not check that `EVENTS_SHA256` comes from
+  `steps.held.outputs`, nor that the compare uses `/usr/bin/sha256sum`. [9 Dec 2026, agy on #956]
+- The `db` job's port reservation (#956) only keeps new temporary ports out of 44320-44329; a port a runner already
+  holds can still collide, so the flake may be rarer, not gone. Add one retry of `supabase start` if it recurs.
+  [9 Dec 2026, agy on #956]
+- The `e2e` job's Actions cache (#956) is the first in this repo, and a pull request can write a cache for its own
+  scope. Add a comment in ci.yml against caching any gate input that way. [9 Dec 2026, agy on #956]

@@ -67,8 +67,12 @@ export type MatchRecord = {
   ranked?: true;
 };
 
-/** What only the host may read (the `match_secret` table). `log` holds the answers, oldest first. */
-export type MatchSecret = { seed: Seed; setup: Setup; state: GameState; log: Answer[] };
+/**
+ * What only the host may read (the `match_secret` table). `log` holds the answers, oldest first. `standIns`, when
+ * present, lists the runs of `log` answers the host made for a late side (hostStandIn.ts): here a run's `start` and
+ * `count` index `log`, not events. A secret stored without it had no stand-in marked.
+ */
+export type MatchSecret = { seed: Seed; setup: Setup; state: GameState; log: Answer[]; standIns?: StandInRun[] };
 
 /**
  * Everything one viewer needs at one moment: its view, the events it may see and its waiting decision.
@@ -124,8 +128,11 @@ export type HostErrorCode =
 export type HostError = { code: EngineErrorCode | HostErrorCode; message?: string };
 export type HostOutcome = { ok: true; value: HostResult } | { ok: false; error: HostError };
 
-/** One step of a replay: its seq, the omniscient view after it, and the events it produced (as that viewer sees them). */
-export type ReplayFrame = { seq: number; view: OmniscientView; events: GameEvent[] };
+/**
+ * One step of a replay: its seq, the omniscient view after it, and the events it produced (as that viewer sees them).
+ * `standIn` is present when the host made this step's answer for that side because its deadline passed.
+ */
+export type ReplayFrame = { seq: number; view: OmniscientView; events: GameEvent[]; standIn?: Side };
 
 /** A finished game as plain data: one frame per step, plus the seed and move log so anyone can verify it. */
 export type ReplayArchive = {
