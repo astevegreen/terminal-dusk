@@ -22,7 +22,7 @@ import { markerExtent, regionExtent } from "./map/layout.ts";
 import type { MapLayout, Rect, Size } from "./map/layout.ts";
 import { layoutFor } from "./map/layoutFor.ts";
 import { regionCycle, stepRegion } from "./map/regionCycle.ts";
-import { headerRoom, showInHeader } from "./map/RegionHeader.tsx";
+import { headerRoom, notesWidth, showInHeader } from "./map/RegionHeader.tsx";
 import { controlMap } from "./map/mapControl.ts";
 import { playedTabRoom } from "./playedCard.tsx";
 import { ScoringFocus } from "./scoringFocus.ts";
@@ -222,13 +222,42 @@ function ZoomableMapInner({
       extent: markerExtent(layout),
       countries: Object.values(layout.countries),
       regions: Object.entries(layout.regions).map(([id, rect]) => ({ id, ...rect })),
-      headerRoom: () => headerRoom(header.current, area),
+      headerRoom: (withNotes?: boolean) => headerRoom(header.current, area, withNotes),
+      notesWidth: () => notesWidth(area),
+      notesBelow: (below: boolean) => area.closest<HTMLElement>(".game")?.toggleAttribute("data-notes-up", !below),
       footRoom: () => playedTabRoom(area),
       onRegion: (id: RegionId) => showInHeader(header.current, id),
     };
     const made = controlMap(area, wrapper.current, { w, h }, saved, frame);
     control.current = made;
+    // The move's notes stand below the header when zoomed in, and the zoom keeps that room clear (headerRoom): a note
+    // that grows, shrinks or appears (a longer summary, more chips) measures it again and frames the region anew.
+    const notes = area.closest(".game")?.querySelector(":scope > .move-notes") ?? null;
+    const overCountry = (within: HTMLElement, over: Element): boolean => {
+      const n = over.getBoundingClientRect();
+      return [...within.querySelectorAll(".dm-marker")].some((m) => {
+        const r = m.getBoundingClientRect();
+        return r.width > 0 && r.right > n.left && r.left < n.right && r.bottom > n.top && r.top < n.bottom;
+      });
+    };
+    // The first report only says how large they are at the start; the map is already measured then.
+    let noted: number | undefined;
+    const watch =
+      notes === null || typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver((entries) => {
+            const height = entries[0]?.contentRect.height;
+            const changed = noted !== undefined && height !== noted;
+            noted = height;
+            if (!changed) return;
+            made.resize();
+            // A region the zoom was aimed at is framed again when the notes' new size lies over a country.
+            const aimed = made.aimed();
+            if (aimed !== undefined && !made.isWhole() && overCountry(area, notes)) showRegion(aimed);
+          });
+    if (notes !== null) watch?.observe(notes);
     return () => {
+      watch?.disconnect();
       made.dispose();
       control.current = null;
     };
