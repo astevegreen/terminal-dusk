@@ -39,7 +39,7 @@ import type { MoveBeatValue } from "./movePlaying.ts";
 import { NotesProvider } from "./NotesProvider.tsx";
 import { useMoveSpeed } from "./SpeedControl.tsx";
 
-type Screen = ReactElement<{ frame?: Frame; children?: ReactNode }>;
+type Screen = ReactElement<{ frame?: Frame; heldFor?: string | null; children?: ReactNode }>;
 
 type MovePlayerProps = {
   /** The newest frame the screen was given. */
@@ -60,11 +60,12 @@ type MovePlayerProps = {
 
 /**
  * The screen while frames wait: `frame` (held: no decision, nobody pending) on it and on the scoring hold around it,
- * and no answers or end panels on the screen itself.
+ * and no answers or end panels on the screen itself. The scoring hold is also told the decision held back from the
+ * frame (`heldFor`): a scoring frame's walk still closes a menu or drawer left open with it, as when nothing waits.
  */
-function withHeld(element: Screen, frame: Frame): ReactElement {
+function withHeld(element: Screen, frame: Frame, heldFor: string | null): ReactElement {
   const inner = element.props.children;
-  if (isValidElement(inner)) return cloneElement(element, { frame }, withHeld(inner as Screen, frame));
+  if (isValidElement(inner)) return cloneElement(element, { frame, heldFor }, withHeld(inner as Screen, frame, null));
   const props: Record<string, unknown> = { frame, onAnswer: undefined, endPanels: undefined };
   return cloneElement(element, props);
 }
@@ -142,6 +143,8 @@ function MovePlayerInner({
 
   // Skip, a tap anywhere or Escape jumps to the end. The tap is taken after it has done what it does on the screen
   // it hit (a menu opens, a card opens to read), so it can never land on a choice that the end of the move brings.
+  // A click the page cancelled is no tap: the map cancels the click that ends a drag or pinch (mapControl.ts), which
+  // only moves the map.
   const live = playing(state) && beat?.holds !== true;
   useEffect(() => {
     if (!live) return;
@@ -149,7 +152,10 @@ function MovePlayerInner({
     const onTap = (event: Event): void => {
       // A tap on the crisis banner only goes on to the next beat (the banner's own button does that).
       if (event.target instanceof Element && event.target.closest("[data-crisis-banner]") !== null) return;
-      tapped ??= timers.setTimer(toEnd, 0);
+      tapped ??= timers.setTimer(() => {
+        tapped = null;
+        if (!event.defaultPrevented) toEnd();
+      }, 0);
     };
     const onKey = (event: KeyboardEvent): void => {
       if (event.key !== "Escape" || event.defaultPrevented) return;
@@ -223,7 +229,7 @@ function MovePlayerInner({
         <MoveTrail.Provider value={state.trail}>
           <MoveBeat.Provider value={beatValue}>
             <NotesProvider state={state} options={options} setState={setState} label={label} beat={beat}>
-              {holding ? withHeld(children, shownHeld) : children}
+              {holding ? withHeld(children, shownHeld, state.shown.decision?.id ?? null) : children}
             </NotesProvider>
           </MoveBeat.Provider>
         </MoveTrail.Provider>

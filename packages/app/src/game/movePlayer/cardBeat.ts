@@ -11,8 +11,9 @@ import type { MoveSpeed } from "./moveSpeed.ts";
 /** A shown card's beat lasts this many times another event's: it comes up, holds to be read, and folds away. */
 export const CARD_BEATS = 3;
 
-/** The card a beat shows large: whose play, which card, its use, and the points it spent, when its frame says. */
-export type CardShown = { side: Side; card: CardId; as: PlayUse; points: number | null };
+/** The card a beat shows large: whose play, which card, its use, the points it spent when its frame says, and whether
+ *  it is the viewer's own play (its face then shows the points the hand showed, modifiers and all, #914). */
+export type CardShown = { side: Side; card: CardId; as: PlayUse; points: number | null; own: boolean };
 
 type BeatLike = { event: GameEvent; own: boolean };
 
@@ -51,14 +52,36 @@ export function cardShown(
   const { event } = beat;
   if (event.kind !== "cardPlayed" || !showsCard(beat, speed)) return null;
   const points = event.as === "points" ? pointsAfter(events, beat.index, event.side) : null;
-  return { side: event.side, card: event.card, as: event.as, points };
+  return { side: event.side, card: event.card, as: event.as, points, own: beat.own };
 }
 
-/** How the card is used, in words: "for its event", "for 3 points", "for 1 point", or "for its points" when the
- *  frame does not say how many. */
-export function usedFor(shown: Pick<CardShown, "as" | "points">, printed: number | undefined): string {
+/**
+ * How the card is used, in words: "for its event", "for 3 points", "for 1 point", or "for its points" when the frame
+ * does not say how many, as the log's line says (a modifier may change the printed number, so it is never guessed).
+ */
+export function usedFor(shown: Pick<CardShown, "as" | "points">): string {
   if (shown.as === "event") return "for its event";
-  const points = shown.points ?? printed;
-  if (points === undefined) return "for its points";
-  return `for ${points} point${points === 1 ? "" : "s"}`;
+  if (shown.points === null) return "for its points";
+  return `for ${shown.points} point${shown.points === 1 ? "" : "s"}`;
+}
+
+/** The card in play's tab's height and the space the map keeps at its left, in CSS px at 1280x800 (playedCard.css);
+ *  both grow with the furniture (--ui-px). */
+const TAB = { left: 8, height: 48 };
+
+type Box = { left: number; top: number; width: number; height: number };
+
+/**
+ * The point a large card folds to: the middle of the card in play's tab `tab` when one shows, or else the place the
+ * tab takes, at the left end of the bottom bar `bottom`, just above it, scaled by `px` (the screen's --ui-px); none
+ * without either.
+ */
+export function foldPoint(
+  tab: Box | undefined,
+  bottom: Box | undefined,
+  px: number,
+): { x: number; y: number } | undefined {
+  if (tab !== undefined) return { x: tab.left + tab.width / 2, y: tab.top + tab.height / 2 };
+  if (bottom === undefined) return undefined;
+  return { x: bottom.left + (TAB.left + TAB.height) * px, y: bottom.top - (TAB.height / 2) * px };
 }

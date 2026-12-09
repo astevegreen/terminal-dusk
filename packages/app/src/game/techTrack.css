@@ -187,4 +187,9 @@
   .game .tech-bar {
     width: calc(120 * var(--ui-px));
   }
+  /* The longest wording (SAE holding all four steps) takes two lines here, not three, so the column stays inside the
+     52 px strip (techTrack.e2e.ts, the longest-wording test). */
+  .game .tech-label {
+    max-width: calc(340 * var(--ui-px));
+  }
 }

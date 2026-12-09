@@ -8,7 +8,17 @@ import type { GameEvent } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { testScreen } from "../test/screen.ts";
-import { moved, press, quiet, reducedMotion, screenAt, speedAt, tap, wait } from "./movePlayer/test/moveFixture.tsx";
+import {
+  moved,
+  press,
+  quiet,
+  reducedMotion,
+  screenAt,
+  speedAt,
+  tap,
+  wait,
+  yesNo,
+} from "./movePlayer/test/moveFixture.tsx";
 import { scored } from "./test/scoringFixture.ts";
 
 const { screen: page, render } = testScreen();
@@ -206,6 +216,23 @@ describe("the Escalation crisis banner", () => {
     expect(banner()).toBeNull();
     expect(beatLine()).toContain("Escalation falls to 3");
     expect(lit()).toBe(4);
+  });
+
+  it("hands the keyboard back when tapped: to where it was while the move plays on, to the decision as it ends", async () => {
+    const start = at(0, 6);
+    const settings = speedAt("normal");
+    await render(screenAt(settings, start));
+    const menu = page.querySelector<HTMLElement>(".game-menu-button")!;
+    menu.focus();
+    await render(screenAt(settings, { ...moved(start, [crisis, esc(6, 3)], yesNo), view: at(0, 3).view }));
+    expect(document.activeElement).toBe(banner());
+    await tap(banner());
+    await wait(10);
+    expect(banner()).toBeNull();
+    expect(document.activeElement).toBe(menu);
+    await wait(1000);
+    expect(beatLine()).toBeNull();
+    expect(document.activeElement?.closest('[data-testid="decision"]')).not.toBeNull();
   });
 
   it("is passed by Skip and by Escape, which jump to the end of the move", async () => {
