@@ -38,6 +38,7 @@ export function mountVsAiPage(around: (view: ReactElement) => ReactNode = (view)
     human: "lio",
     tier: "medium",
     frame: { ...start, decision: null },
+    recent: [],
     log: [],
     seenHands: [],
     era: "era-1",
