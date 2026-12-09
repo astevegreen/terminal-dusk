@@ -27,6 +27,9 @@ const SEED = 6;
  * "grows" is between half the scale's growth and all of it (the lifted card and the era total are as wide as the screen allows, so their words
  * wrap in less lines than at 1280x800). The drawn plaque and badge follow the scale; a state compares whichever form
  * the fit rule shows in both runs. A piece that spans the screen follows the scale in height only.
+ * The lifted card, scoring card and era total have widths in px of the scale, so their width follows it exactly: an
+ * unscaled width wraps the text taller and could still pass the height range. The decision card's width is its
+ * text's, up to 18em, so it only has to grow.
  */
 type Rule = "scale" | "share" | "grows";
 const COMPARED: Record<string, Partial<Record<"width" | "height", Rule>>> = {
@@ -39,10 +42,10 @@ const COMPARED: Record<string, Partial<Record<"width" | "height", Rule>>> = {
   detailsDrawer: { width: "share" },
   lioEmblem: { width: "scale", height: "scale" },
   saeEmblem: { width: "scale", height: "scale" },
-  liftedCard: { height: "grows" },
-  decisionCard: { height: "scale" },
-  scoringCard: { height: "scale" },
-  scoringTotal: { height: "grows" },
+  liftedCard: { width: "scale", height: "grows" },
+  decisionCard: { width: "grows", height: "scale" },
+  scoringCard: { width: "scale", height: "scale" },
+  scoringTotal: { width: "scale", height: "grows" },
   panel: { width: "scale" },
   detailsBox: { width: "scale" },
   plaque: { width: "scale", height: "scale" },

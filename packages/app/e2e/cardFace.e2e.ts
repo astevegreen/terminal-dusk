@@ -24,23 +24,29 @@ test("every card of every era opens whole on screen, with no scrolling inside an
         found.push(`${id}: not open`);
         continue;
       }
-      // With the exact rules text open (#918): the face at its biggest. Every card has a player text (#917).
-      card.querySelector<HTMLDetailsElement>(".card-rules-full")!.open = true;
-      const r = card.getBoundingClientRect();
       const top = Math.max(
         document.querySelector(".game-top")!.getBoundingClientRect().bottom,
         document.querySelector('[data-testid="prompt"]')?.getBoundingClientRect().bottom ?? 0,
       );
       const hand = document.querySelector('[data-testid="hand"]')!.getBoundingClientRect();
-      if (r.top < top - 0.5 || r.bottom > hand.top + 0.5 || r.left < -0.5 || r.right > window.innerWidth + 0.5)
-        found.push(
-          `${id} (${era}): off the room, ${JSON.stringify({ top: r.top, bottom: r.bottom, room: [top, hand.top] })}`,
-        );
-      if (card.scrollHeight > card.clientHeight + 1 || card.scrollWidth > card.clientWidth + 1)
-        found.push(`${id} (${era}): scrolls inside, ${card.scrollHeight} > ${card.clientHeight}`);
-      for (const button of card.querySelectorAll("button, summary")) {
-        const b = button.getBoundingClientRect();
-        if (b.height < 44 || b.width < 44) found.push(`${id}: "${button.textContent}" is ${b.width}x${b.height}`);
+      // Closed (the face as it first opens), then with the exact rules text open (#918: the face at its biggest).
+      // Every card has a player text (#917).
+      const full = card.querySelector<HTMLDetailsElement>(".card-rules-full")!;
+      for (const open of [false, true]) {
+        full.open = open;
+        const how = open ? "Full rules open" : "Full rules closed";
+        const r = card.getBoundingClientRect();
+        if (r.top < top - 0.5 || r.bottom > hand.top + 0.5 || r.left < -0.5 || r.right > window.innerWidth + 0.5)
+          found.push(
+            `${id} (${era}, ${how}): off the room, ${JSON.stringify({ top: r.top, bottom: r.bottom, room: [top, hand.top] })}`,
+          );
+        if (card.scrollHeight > card.clientHeight + 1 || card.scrollWidth > card.clientWidth + 1)
+          found.push(`${id} (${era}, ${how}): scrolls inside, ${card.scrollHeight} > ${card.clientHeight}`);
+        for (const button of card.querySelectorAll("button, summary")) {
+          const b = button.getBoundingClientRect();
+          if (b.height < 44 || b.width < 44)
+            found.push(`${id} (${how}): "${button.textContent}" is ${b.width}x${b.height}`);
+        }
       }
     }
     return { found, count: cardsPage.cards.length };

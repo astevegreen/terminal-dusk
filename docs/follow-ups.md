@@ -154,13 +154,6 @@ request for any blockers, and deletes the numbers here.
 - `tools/gates/e2e-durations.json` is recorded by hand (`node tools/gates/e2e-shards.mjs --record <dir>...` from CI
   job logs); re-record when a shard drifts past a minute from the others. [4 Dec 2026, pipeline speedups item B]
 
-- `packages/app/src/game/map/countryFx.css:90-109`: the badge form's mid-beat rules (`.dm-world[data-form="badge"] .dm-draw`,
-  the sweep bar inside `.dm-badge`) have no browser check: `countryBeat.dom.test.tsx` covers the markup they read, but
-  happy-dom applies no CSS. Add a Playwright check of the draw chip and sweep bar on a badge at a deep-out zoom. [9 Dec 2026,
-  reviewer on the tests-gaps PR]
-- `packages/app/e2e/bigScreenStates.e2e.ts:30-48`: `COMPARED` checks only the height of the lifted card, the decision
-  card, the scoring card and the scoring total; an unscaled width that wraps text taller can pass the height range
-  (`uiScale.test.ts` guards their stylesheets' px values). [4 Dec 2026, agy's note on #893]
 - The local Supabase stack no longer starts on Windows from a folder as long as `C:/Antigravity/td-673`
   (`ENAMETOOLONG`, CLI 3.2.0 and 3.5.0 alike). The likely cause: the CLI mounts each file the functions import one by
   one, about 284 files and 36,300 characters there by estimate, past Windows' 32,767; from `C:/t` (about 26,700) it
@@ -230,10 +223,6 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   (402), `tools/gemini/agy.test.mjs` (401) and `tools/gemini-audit.mjs` (400). Split each by what it covers when
   next touched. [1 Dec 2026, overnight audit rotation]
 
-- The opening-reveal property test (`packages/engine/src/openingRevealed.property.test.ts`) never reaches Quantum
-  Computing's one-by-one picks (`pickOpening` calling `revealOpening` with `shown`, `packages/engine/src/turn.ts`),
-  where the first card goes face up a step before the reveal; only unit tests in `openingRevealed.test.ts` cover it.
-  A second property over `raceGame` would. [9 Dec 2026, agy's note on #954]
 - An online replay does not mark the steps the host played for a late side: `ReplayFrame`
   (`packages/host/src/types.ts:127-128`) has no `standIn`, and `hostArchive` rebuilds frames from the answer log, so
   a replay's log never shows "Played for LIO (deadline passed):". The stored `match_event.stand_in` rows or the log's
@@ -255,11 +244,7 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - The pre-push check (`tools/gates/push-check.mjs`) starts every check at once, so time-limited tests may fail a push
   on a busy PC; a branch of several hundred changed files would pass Windows' command-line limit; and with several
   refs in one push only the last is checked (`tools/git-hooks/pre-push`). [8 Dec 2026, reviewer on system review #4]
-- The card-face fit test (`packages/app/e2e/cardFace.e2e.ts`) measures every card with Full rules open but only the
-  longest and the first in hand closed: measure every card closed too. [5 Dec 2026, agy's note on #944]
 - The decision card, reveal panel and end panels share the card-face code (`packages/app/src/game/cardFace.tsx`),
   but no test shows the player text there. [5 Dec 2026, reviewer on #944]
-- `packages/app/e2e/detailsPlaceTab.e2e.ts` timed out once in CI on #937, then passed on retry and rerun (locally,
-  `lastingNotes.dom.test.tsx` joined the PC time-outs above on #944). [5 Dec 2026, CI on #937]
 - A new worktree's first `pnpm gate` can fail on a package missing from its install until `pnpm install
 --frozen-lockfile`. [5 Dec 2026, builder's note on #939]
