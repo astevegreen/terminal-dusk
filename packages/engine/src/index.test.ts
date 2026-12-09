@@ -25,6 +25,7 @@ describe("@terminal-dusk/engine entry point", () => {
       "regionStanding",
       "seedHash",
       "techRaceCost",
+      "techStepPowers",
       "verifyGame",
       "viewFor",
     ]);

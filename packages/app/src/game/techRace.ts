@@ -2,28 +2,42 @@
 // public state alone: the one shared marker (`pub.techRace.marker`, -steps at LIO's end through 0 at parity to +steps at
 // SAE's end) and the map's named steps with their costs (`pub.map.techRace.steps`). Nothing here decides a rule: the
 // side the marker favours holds its step and every step below it, as the design file says.
-import type { PublicState, Side, TechStep } from "@terminal-dusk/engine";
+import type { PublicState, Side, TechPower, TechStep } from "@terminal-dusk/engine";
+import { techStepPowersIn } from "@terminal-dusk/host";
 import { SIDE_NAME } from "../displayText.ts";
 
-/** What a step gives its holder, in the design file's words (tech-race.md, "What each step gives"), by the step's name.
- *  A step with another name has no line here: the screen leaves a power out rather than make one up. */
-export const STEP_POWER: Readonly<Record<string, string>> = {
-  "Networks and Orbit": "+1 to the side's total in each realignment it starts",
-  AI: "+1 to the result of each of the side's interventions",
-  Hypersonics: "One extra card play at the end of each turn; entering it raises Escalation by 1",
-  "Quantum Computing":
+/** What each tech race power gives its holder, in the design file's words (tech-race.md, "What each step gives"). Keyed
+ *  by the power the engine applies, not by a step's name, and complete: a new power fails the type check until it has
+ *  its line here. */
+export const STEP_POWER: Readonly<Record<TechPower, string>> = {
+  realign: "+1 to the side's total in each realignment it starts",
+  intervene: "+1 to the result of each of the side's interventions",
+  extraPlay: "One extra card play at the end of each turn; entering it raises Escalation by 1",
+  quantum:
     "The rival picks its opening card first and this side sees it; at each era's end the score track moves 1 its way",
 };
 
-/** The tech race as the screen draws it: the marker, the steps from parity outwards and the draw that moves it. */
-export type TechView = { marker: number; steps: readonly TechStep[]; success: number };
+/** The tech race as the screen draws it: the marker, the steps from parity outwards, the draw that moves it, and each
+ *  step's powers (the host's techStepPowersIn: by the step's place on the track, as the engine applies them). */
+export type TechView = {
+  marker: number;
+  steps: readonly TechStep[];
+  success: number;
+  powers: readonly (readonly TechPower[])[];
+};
 
 /** The tech race of a frame's public state, with the marker at `marker` when given; null on a map without one. */
 export function techViewOf(pub: PublicState, marker?: number): TechView | null {
   const track = pub.map?.techRace;
   if (track === undefined || pub.techRace === undefined) return null;
-  return { marker: marker ?? pub.techRace.marker, steps: track.steps, success: track.success };
+  const powers = techStepPowersIn(pub);
+  return { marker: marker ?? pub.techRace.marker, steps: track.steps, success: track.success, powers };
 }
+
+/** What step number `step` (1 = the first from parity) gives its holder, one line a power: found by the step's place
+ *  on the track, so a renamed step keeps its power. */
+export const stepPowers = (view: TechView, step: number): string[] =>
+  (view.powers[step - 1] ?? []).map((power) => STEP_POWER[power]);
 
 /** The side the marker favours; null at parity. */
 export const favoured = (marker: number): Side | null => {
