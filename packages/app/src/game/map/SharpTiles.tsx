@@ -56,7 +56,11 @@ export const SharpTiles = memo(function SharpTiles({
         i,
         setTimeout(() => {
           timers.delete(i);
-          if (!navigator.onLine) return;
+          if (!navigator.onLine) {
+            // Gone offline while it waited: rests like a tile out of tries, and starts over when the network is back.
+            spent.add(i);
+            return;
+          }
           img.removeAttribute("src");
           img.src = tiles[i]!;
         }, wait),
@@ -73,7 +77,7 @@ export const SharpTiles = memo(function SharpTiles({
       if (world.style.getPropertyValue("will-change") !== "") return;
       held.current = tilesToHold(held.current, visible, zoomedIn, navigator.onLine);
       for (const i of spent) {
-        if (!visible.has(i)) continue;
+        if (!visible.has(i) || !zoomedIn || !navigator.onLine) continue;
         spent.delete(i);
         tries.delete(i);
         refs.current[i]?.removeAttribute("src");

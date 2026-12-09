@@ -191,6 +191,47 @@ describe("the sharp picture's tiles", () => {
     }
   });
 
+  it("a retry that falls due while offline waits for the network, and never loads on a zoomed-out map", async () => {
+    await render(
+      <div id="world">
+        <SharpTiles tiles={tiles} size={size} />
+      </div>,
+    );
+    await settle();
+    await look([1], 3200);
+    const img = imgs[1] as HTMLImageElement;
+    let sets = 0;
+    Object.defineProperty(img, "src", {
+      configurable: true,
+      get: () => img.getAttribute("src"),
+      set: (v: string) => {
+        sets++;
+        img.setAttribute("src", v);
+      },
+    });
+    const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      act(() => {
+        img.dispatchEvent(new Event("error"));
+      });
+      vi.advanceTimersByTime(RETRY_DELAYS_MS[0]!);
+      expect(sets).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+    // Zoomed out while still offline, then back online: still nothing.
+    await look([1], 800);
+    online.mockReturnValue(true);
+    act(() => {
+      window.dispatchEvent(new Event("online"));
+    });
+    expect(sets).toBe(0);
+    // Back online and zoomed in: the tile starts over.
+    await look([1], 3200);
+    expect(sets).toBe(1);
+  });
+
   it("does not try a tile again once its file has loaded", async () => {
     await render(
       <div id="world">
