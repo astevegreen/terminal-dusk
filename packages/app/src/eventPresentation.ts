@@ -249,6 +249,9 @@ export type LogEntry = {
   side?: Side;
   /** The countries the event touched, which tapping the line outlines on the map (#892). Left out when it has none. */
   countries?: readonly CountryId[];
+  /** The card a card's play put in play, by its name (#891): the log starts a new group there, headed by it. Left out
+   *  for every other event. */
+  played?: string;
 };
 /** A line of the game log: plain words naming no card, or an entry whose card names open the card. */
 export type LogLine = string | LogEntry;
@@ -282,6 +285,7 @@ export function logEntry(event: GameEvent, names: GameNames): LogEntry {
     parts,
     ...(by === undefined ? {} : { side: by }),
     ...(countries.length > 0 ? { countries } : {}),
+    ...(event.kind === "cardPlayed" ? { played: names.card(event.card) } : {}),
   };
 }
 
