@@ -47,15 +47,20 @@ function CardPicture({ chip, art }: Readonly<{ chip: StripChip; art: CardArt | u
 
 /**
  * The face's text (#918): the card's player text, with the exact rules text behind one "Full rules" control, when it
- * has both; else its rules text in full, as before; nothing when the game gives no rules text.
+ * has both; else its rules text in full, as before; nothing when the game gives no rules text. The control belongs
+ * to `card`: another card on the same face starts with it closed.
  */
-function FaceText({ rules, player }: Readonly<{ rules: string | undefined; player: string | undefined }>) {
+function FaceText({
+  card,
+  rules,
+  player,
+}: Readonly<{ card: string; rules: string | undefined; player: string | undefined }>) {
   if (rules === undefined) return null;
   if (player === undefined) return <p className="hand-card-rules">{rules}</p>;
   return (
     <>
       <p className="card-player-text">{player}</p>
-      <details className="card-rules-full">
+      <details key={card} className="card-rules-full">
         <summary>Full rules</summary>
         <p className="hand-card-rules">{rules}</p>
       </details>
@@ -100,7 +105,7 @@ export function CardFace({
         {chip.why !== undefined && (
           <p className="card-points-why" data-testid="points-why">{`Points now ${chip.points}: ${chip.why}`}</p>
         )}
-        <FaceText rules={text} player={player} />
+        <FaceText card={chip.card} rules={text} player={player} />
         {children}
       </div>
     </div>

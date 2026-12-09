@@ -8,12 +8,13 @@
 import { memo, useContext, useLayoutEffect, useRef } from "react";
 import type { CSSProperties } from "react";
 import { SIDE_NAME } from "../displayText.ts";
-import type { CardPoints, CardRules, Label } from "../displayText.ts";
+import type { CardPoints, CardRules, Label, PointsWhy } from "../displayText.ts";
 import type { CardAffiliation } from "../decisionPrompts.tsx";
 import { CardFace } from "./cardFace.tsx";
 import type { CardArt } from "./cardFace.tsx";
 import { chipsOf } from "./handCards.tsx";
-import { usedFor } from "./movePlayer/cardBeat.ts";
+import { cssLength } from "./map/uiScale.ts";
+import { foldPoint, usedFor } from "./movePlayer/cardBeat.ts";
 import { MoveBeat } from "./movePlayer/movePlaying.ts";
 import { askOpenCard } from "./openCard.ts";
 import "./playedCardLarge.css";
@@ -21,13 +22,13 @@ import "./playedCardLarge.css";
 type Look = {
   label: Label;
   points: CardPoints | undefined;
+  /** The viewer's own hand's points and why (#914): the face of their own card shows what the hand showed. */
+  handPoints: CardPoints | undefined;
+  handWhy: PointsWhy | undefined;
   affiliation: CardAffiliation;
   rules: CardRules | undefined;
   art: CardArt | undefined;
 };
-
-/** The card in play's tab's height and the space the map keeps at its left, in CSS px at 1x (playedCard.css). */
-const TAB = { left: 8, height: 48 };
 
 /**
  * Where the card folds to, as an offset from its own middle, set on it before it first shows: the card in play's tab
@@ -42,9 +43,9 @@ function useFoldTo(id: number | undefined, card: { current: HTMLElement | null }
     if (at.width === 0) return;
     const tab = doc.querySelector(".game-played-tab")?.getBoundingClientRect();
     const bottom = doc.querySelector(".game-bottom")?.getBoundingClientRect();
-    if (tab === undefined && bottom === undefined) return;
-    const x = tab === undefined ? bottom!.left + TAB.left + TAB.height : tab.left + tab.width / 2;
-    const y = tab === undefined ? bottom!.top - TAB.height / 2 : tab.top + tab.height / 2;
+    const to = foldPoint(tab, bottom, cssLength(el, "--ui-px") ?? 1);
+    if (to === undefined) return;
+    const { x, y } = to;
     el.style.setProperty("--fold-dx", `${x - (at.left + at.width / 2)}px`);
     el.style.setProperty("--fold-dy", `${y - (at.top + at.height / 2)}px`);
     // Only a new card: while it folds its own rectangle moves.
@@ -56,8 +57,10 @@ function PlayedCardLargeInner(look: Readonly<Look>) {
   const box = useRef<HTMLDivElement | null>(null);
   useFoldTo(shown?.id, box);
   if (shown === null) return null;
-  const chip = chipsOf([shown.card], look.label, look.points, look.affiliation)[0]!;
-  const use = `${SIDE_NAME[shown.side]} played it ${usedFor(shown, chip.points)}`;
+  const chip = shown.own
+    ? chipsOf([shown.card], look.label, look.handPoints, look.affiliation, look.handWhy)[0]!
+    : chipsOf([shown.card], look.label, look.points, look.affiliation)[0]!;
+  const use = `${SIDE_NAME[shown.side]} played it ${usedFor(shown)}`;
   return (
     <div
       // One card for each beat, so two cards in a row each show.

@@ -5,6 +5,8 @@
 export const SIDES = ["lio", "sae"];
 /** How a game with a map and scoring ended: the track end, the side ahead after the last era, or an even track. */
 export const HOWS = ["trackEnd", "ahead", "even"];
+/** What moved the track over its end: a region's scoring, an escalation crisis, or anything else (a card, a tech race). */
+export const END_CAUSES = ["region", "crisis", "other"];
 
 const round = (n, places) => Math.round(n * 10 ** places) / 10 ** places;
 const average = (values) => (values.length === 0 ? 0 : values.reduce((a, b) => a + b, 0) / values.length);
@@ -19,14 +21,16 @@ export function howEnded(status) {
  * One game's score numbers, or null when the game has no score track (`start` undefined). `rows` are the game's
  * regionScored events in order, each { era, region, lio, sae }; `status` is the final status. The deciding region is
  * the one that pushed the track over its end (trackEnd), else the one that moved the track most towards the winner
- * over the whole game (the earliest, on a tie); an even game has none. `crisisMoves` is how far the game's escalation
+ * over the whole game (the earliest, on a tie); an even game has none. `endCause` is what moved the track over its
+ * end (trackEndCause in play.mjs): only "region" names a deciding region; after a crisis or any other end the last
+ * region scored did not decide the game, so there is none. `crisisMoves` is how far the game's escalation
  * crises moved the track, towards SAE positive (#910: interventions make crises common, and each moves the score).
  */
-export function scoreSummary(start, final, status, rows, crisisMoves = 0) {
+export function scoreSummary(start, final, status, rows, crisisMoves = 0, endCause = "region") {
   if (start === undefined || final === undefined) return null;
   const how = howEnded(status);
   let decider = null;
-  if (how === "trackEnd") decider = rows.at(-1)?.region ?? null;
+  if (how === "trackEnd") decider = endCause === "region" ? (rows.at(-1)?.region ?? null) : null;
   else if (how === "ahead") {
     const towards = new Map();
     for (const row of rows) towards.set(row.region, (towards.get(row.region) ?? 0) + (row.sae - row.lio));
@@ -39,7 +43,16 @@ export function scoreSummary(start, final, status, rows, crisisMoves = 0) {
       }
     }
   }
-  return { start, final, winner: status.winner, how, decider, rows, crisisMoves };
+  return {
+    start,
+    final,
+    winner: status.winner,
+    how,
+    decider,
+    rows,
+    crisisMoves,
+    endCause: how === "trackEnd" ? endCause : null,
+  };
 }
 
 /** Rows for one group key: games that scored it, average points each side got and the net swing (SAE minus LIO). */
@@ -74,6 +87,9 @@ function resultsByHow(games, share) {
   for (const how of HOWS) {
     const ofHow = games.filter((g) => g.score.how === how);
     results[how] = { games: ofHow.length, share: share(ofHow.length) };
+    if (how === "trackEnd") {
+      for (const cause of END_CAUSES) results[how][cause] = ofHow.filter((g) => g.score.endCause === cause).length;
+    }
     if (how === "even") continue;
     for (const side of SIDES) results[how][side] = ofHow.filter((g) => g.score.winner === side).length;
   }

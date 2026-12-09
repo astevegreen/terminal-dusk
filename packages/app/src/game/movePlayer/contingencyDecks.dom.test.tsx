@@ -5,7 +5,9 @@
 // replay's jump, which start nothing.
 import type { ContingencyDeck, DeckId, GameEvent } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
+import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { announceOpen } from "../openOne.ts";
 import { testScreen } from "../../test/screen.ts";
 import { drawn, drawnInstead, reshuffled, tech as techAttempt } from "./test/deckFixture.ts";
 import { receive, start, beatNow } from "./moveQueue.ts";
@@ -100,6 +102,51 @@ describe("the stacks on the hand strip", () => {
     await open();
     await open();
     expect(page.querySelector('[data-testid="deck-list"]')).toBeNull();
+  });
+
+  it("closes the list on a tap outside it, but not on a tap on the stacks or the list itself", async () => {
+    await render(screenAt(speedAt("instant"), quiet()));
+    const list = (): Element | null => page.querySelector('[data-testid="deck-list"]');
+    const pointerdown = async (on: Element | null): Promise<void> => {
+      await act(() => {
+        on?.dispatchEvent(new Event("pointerdown", { bubbles: true, cancelable: true }));
+      });
+    };
+    await tap(page.querySelector('[data-testid="deck-lio"]'));
+    await pointerdown(page.querySelector('[data-testid="deck-sae"]'));
+    await pointerdown(list());
+    expect(list()).not.toBeNull();
+    await pointerdown(document.body);
+    expect(list()).toBeNull();
+  });
+
+  it("closes the list when anything else on the screen opens, but not when it hears its own kind", async () => {
+    await render(screenAt(speedAt("instant"), quiet()));
+    const list = (): Element | null => page.querySelector('[data-testid="deck-list"]');
+    await tap(page.querySelector('[data-testid="deck-lio"]'));
+    await act(() => announceOpen(document, "decks"));
+    expect(list()).not.toBeNull();
+    await act(() => announceOpen(document, "panel"));
+    expect(list()).toBeNull();
+    await tap(page.querySelector('[data-testid="deck-lio"]'));
+    await act(() => announceOpen(document, "card"));
+    expect(list()).toBeNull();
+  });
+
+  it("switches the open list from one stack to another and keeps the keyboard's way back to the new stack", async () => {
+    await render(screenAt(speedAt("instant"), quiet()));
+    const title = (): string | null | undefined => page.querySelector(".deck-sheet-title")?.textContent;
+    await tap(page.querySelector('[data-testid="deck-lio"]'));
+    expect(title()).toBe("LIO Contingency deck");
+    const world = page.querySelector<HTMLElement>('[data-testid="deck-world"]');
+    await tap(world);
+    expect(title()).toBe("World deck");
+    expect(page.querySelectorAll('[data-testid="deck-list"]')).toHaveLength(1);
+    expect(world?.getAttribute("aria-expanded")).toBe("true");
+    expect(page.querySelector('[data-testid="deck-lio"]')?.getAttribute("aria-expanded")).toBe("false");
+    await press("Escape");
+    expect(page.querySelector('[data-testid="deck-list"]')).toBeNull();
+    expect(document.activeElement).toBe(world);
   });
 
   it("puts the keyboard back on the stack's button when the list closes by Escape or by Close", async () => {

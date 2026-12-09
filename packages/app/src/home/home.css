@@ -139,6 +139,11 @@ body:has(> #root > .home) {
   line-height: 1;
   white-space: nowrap;
 }
+/* While the check of what the player owns has not answered, the tag keeps its place and size but cannot be seen or
+   read, so nothing moves when the answer comes. */
+.home-tag-pending {
+  visibility: hidden;
+}
 /* What the app has to say (#686): the words, and beside them the button they come with, such as Try again. */
 .home-notice {
   font-size: var(--home-small-size);

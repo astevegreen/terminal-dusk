@@ -1,6 +1,6 @@
 // Buying, restoring and redeeming (#685), drawn on the Full Game offer and in the account area. They only ask the
 // Platform's purchases and say the answer in words; a signed-out player is taken to sign-in.
-import { useContext, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { PurchaseError } from "../platform/purchases.ts";
 import type { PurchaseArrival, PurchaseRefusal } from "../platform/purchases.ts";
@@ -35,11 +35,21 @@ function useRequest(desk: PurchaseDesk | null) {
 
 /** An answer in words. "Restored" says what is owned now, which may be nothing. */
 function Said({ answer, owned }: Readonly<{ answer: Answer; owned: boolean }>) {
+  const line = useRef<HTMLParagraphElement>(null);
+  // Where the offer sits in a panel that scrolls (a phone), the answer is brought into view and not left below the edge.
+  useEffect(() => {
+    if (answer !== null) line.current?.scrollIntoView?.({ block: "nearest" });
+  }, [answer]);
   if (answer === null) return null;
-  if (typeof answer === "object") return <p role="alert">{text.PURCHASE_REFUSAL[answer.refused]}</p>;
+  if (typeof answer === "object")
+    return (
+      <p role="alert" ref={line}>
+        {text.PURCHASE_REFUSAL[answer.refused]}
+      </p>
+    );
   const restored = owned ? text.RESTORED : text.NOTHING_TO_RESTORE;
   return (
-    <p>
+    <p ref={line}>
       <output>{answer === "restored" ? restored : text.REDEEMED}</output>
     </p>
   );

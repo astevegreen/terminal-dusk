@@ -61,9 +61,16 @@ type Held = {
   endPanels?: undefined;
 };
 
-type HoldProps = { frame: Frame; log: readonly LogLine[]; era: EraId | null; children: ReactElement<Partial<Held>> };
+/** `heldFor`: the decision the move player (#885) held back from `frame` while a newer frame waits behind it. */
+type HoldProps = {
+  frame: Frame;
+  log: readonly LogLine[];
+  era: EraId | null;
+  heldFor?: string | null;
+  children: ReactElement<Partial<Held>>;
+};
 
-function ScoringHoldInner({ frame, log, era, children }: Readonly<HoldProps>) {
+function ScoringHoldInner({ frame, log, era, heldFor = null, children }: Readonly<HoldProps>) {
   const [queue, setQueue] = useState<readonly ScoringEntry[]>([]);
   const [at, setAt] = useState(0);
   const [heard, setHeard] = useState<Heard | null>(null);
@@ -147,7 +154,7 @@ function ScoringHoldInner({ frame, log, era, children }: Readonly<HoldProps>) {
           log: entry.log,
           era: entry.era,
           walking: true,
-          panelsFor: entry.frame.decision?.id ?? null,
+          panelsFor: entry.frame.decision?.id ?? (entry.frame.seq === frame.seq ? heldFor : null),
           // The opening picks and game over panels (#779) come after the scoring walk and its total.
           endPanels: undefined,
           onAnswer: undefined,

@@ -12,9 +12,21 @@ function CrisisBannerInner() {
   const beat = useContext(MoveBeat);
   const button = useRef<HTMLButtonElement>(null);
   const crisis = beat?.events.find((event) => event.kind === "escalationCrisis");
-  // The keyboard goes to the banner, as to a decision, so Enter or Space taps it.
+  // The keyboard goes to the banner, as to a decision, so Enter or Space taps it. When the banner goes, the keyboard
+  // goes back to where it was, as a closed scoring walk hands it on (MovePlayer.tsx gives it to the decision when the
+  // move ends), not to the page.
   useEffect(() => {
-    if (crisis !== undefined) button.current?.focus({ preventScroll: true });
+    const el = button.current;
+    if (crisis === undefined || el === null) return;
+    const doc = el.ownerDocument;
+    const before = doc.activeElement;
+    el.focus({ preventScroll: true });
+    return () => {
+      const now = doc.activeElement;
+      const lost = now === null || now === doc.body || now === el;
+      if (lost && before instanceof HTMLElement && before !== doc.body && before.isConnected)
+        before.focus({ preventScroll: true });
+    };
   }, [crisis]);
   if (beat === null || crisis === undefined) return null;
   return (

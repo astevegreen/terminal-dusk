@@ -320,7 +320,15 @@ function GameScreenView({
           {/* The card a Contingency draw turns over, in the middle, while its beat plays (#888). */}
           <ContingencyDraw />
           {/* The card being played, large, while its beat plays; it then folds into the card in play's tab (#891). */}
-          <PlayedCardLarge label={label} points={points} affiliation={affiliation} rules={rules} art={art} />
+          <PlayedCardLarge
+            label={label}
+            points={points}
+            handPoints={own.points}
+            handWhy={own.why}
+            affiliation={affiliation}
+            rules={rules}
+            art={art}
+          />
           {/* Takes no room when it is empty (decisionBanner.css). */}
           <Region id="decision" title="Decision" className="game-banner">
             {waitingPrompt(data, onAnswer, "banner")}
