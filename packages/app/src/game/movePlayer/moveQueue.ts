@@ -78,13 +78,18 @@ type Following = Pick<MoveState, "shown" | "trail" | "spend" | "move">;
  * asked the viewer something (their action) starts them again, and so does a frame whose side is not the side before
  * it (a spectator's or a replay's next move, where nobody is asked).
  */
-function follow({ shown, trail, spend, move }: Following, frame: Frame): Pick<MoveState, "trail" | "move"> {
+function follow(
+  { shown, trail, spend: spent, move }: Following,
+  frame: Frame,
+): Pick<MoveState, "trail" | "move" | "spend"> {
   const [before, now] = [actor(trail), actor(frame.events)];
   const same = shown.decision === null && (before === undefined || now === undefined || before === now);
-  if (!same) return { trail: frame.events, move: { before: shown, spend, frames: [frame] } };
+  // The points a side was spending are not the next side's (a side's own placements, each after its answer, go on).
+  const spend = before !== undefined && now !== undefined && before !== now ? null : spent;
+  if (!same) return { trail: frame.events, spend, move: { before: shown, spend, frames: [frame] } };
   // A move whose start was not seen (the screen opened on the frame before it) is recorded from the frame before.
   const record = move ?? { before: shown, spend, frames: [] };
-  return { trail: [...trail, ...frame.events], move: { ...record, frames: [...record.frames, frame] } };
+  return { trail: [...trail, ...frame.events], spend, move: { ...record, frames: [...record.frames, frame] } };
 }
 
 /** A screen's first frame: it shows at once and never plays. */
@@ -151,7 +156,7 @@ function handOn(state: MoveState, options: MoveOptions): MoveState {
   for (let first = true; queue.length > 0 && !walk && (first || queue[0]!.beats.length === 0); first = false) {
     const play = queue[0]!;
     if (!first) cues.push(...shown.events.slice(shownFrom));
-    ({ trail, move } = follow({ shown, trail, spend, move }, play.frame));
+    ({ trail, move, spend } = follow({ shown, trail, spend, move }, play.frame));
     shown = play.frame;
     spend = foldSpend(spend, play.frame.events);
     shownFrom = (play.beats.at(-1)?.index ?? -1) + 1;
@@ -195,7 +200,7 @@ export function skip(state: MoveState, options: MoveOptions): MoveState {
     if (hold >= 0) {
       return { ...state, shown, shownFrom, queue, spend, trail, move, at: hold, walk: false, cues: NO_CUES };
     }
-    ({ trail, move } = follow({ shown, trail, spend, move }, play.frame));
+    ({ trail, move, spend } = follow({ shown, trail, spend, move }, play.frame));
     shown = play.frame;
     spend = foldSpend(spend, play.frame.events);
     walk = options.walks && play.scores;
@@ -227,13 +232,14 @@ function trimmed(state: MoveState, options: MoveOptions): MoveState {
     waitingBeats(next) > MAX_WAITING_BEATS
   ) {
     const [dropped, ...rest] = next.queue;
+    const followed = follow(next, dropped!.frame);
     next = {
       ...next,
       shown: dropped!.frame,
       shownFrom: Infinity,
       queue: rest,
-      spend: foldSpend(next.spend, dropped!.frame.events),
-      ...follow(next, dropped!.frame),
+      ...followed,
+      spend: foldSpend(followed.spend, dropped!.frame.events),
       at: 0,
     };
     if (rest[0]!.beats.length === 0) next = handOn(next, options);

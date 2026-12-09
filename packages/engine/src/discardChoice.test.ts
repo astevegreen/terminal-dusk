@@ -95,7 +95,9 @@ describe("discardFromHand with chosenBy pauses on a discardCards decision", () =
     expect(state.secret.rng).toEqual(before.secret.rng);
     expect(state.public.pending.some((d) => d.kind === "discardCards")).toBe(false);
     expect(revealEvents(events)).toEqual([]);
-    expect(discardEvents(events)).toEqual([{ kind: "cardsDiscarded", visibility: "public", side: "sae", cards: hand }]);
+    expect(discardEvents(events)).toEqual([
+      { kind: "cardsDiscarded", visibility: "public", side: "sae", by: "lio", cards: hand },
+    ]);
   });
 
   it.each<ChosenBy>(["owner", "player"])(
@@ -106,7 +108,9 @@ describe("discardFromHand with chosenBy pauses on a discardCards decision", () =
       const { state, events } = started([discardBy("sae", 1, by)], "lio", base);
       expect(state.public.discard).toEqual(base.public.discard);
       expect(state.secret.rng).toEqual(base.secret.rng);
-      expect(discardEvents(events)).toEqual([{ kind: "cardsDiscarded", visibility: "public", side: "sae", cards: [] }]);
+      expect(discardEvents(events)).toEqual([
+        { kind: "cardsDiscarded", visibility: "public", side: "sae", by: "lio", cards: [] },
+      ]);
     },
   );
 });
@@ -177,7 +181,7 @@ describe("the answer resumes the paused discardFromHand step", () => {
       expect(state.private.sae.hand).toEqual([a, c]);
       expect(state.public.discard).toEqual([...paused.public.discard, b, d]);
       expect(discardEvents(events)).toEqual([
-        { kind: "cardsDiscarded", visibility: "public", side: "sae", cards: [b, d] },
+        { kind: "cardsDiscarded", visibility: "public", side: "sae", by: picker, cards: [b, d] },
       ]);
       expect(events.filter((e) => e.kind === "marker").map((e) => (e.kind === "marker" ? e.label : ""))).toEqual([
         "after",
@@ -186,6 +190,17 @@ describe("the answer resumes the paused discardFromHand step", () => {
       expect(state.secret.rng).toEqual(before.secret.rng);
     },
   );
+
+  it("a forced discard names the side that played the card in `by`, and an owner's own pick names the owner", () => {
+    const random = started([{ op: "discardFromHand", side: "sae", count: 2 }], "lio");
+    expect(discardEvents(random.events)).toEqual([expect.objectContaining({ side: "sae", by: "lio" })]);
+    const rival = started([discardBy("sae", 2, "player")], "lio").state;
+    const pickedByRival = applied(rival, discardAnswer(rival, "lio", rival.private.sae.hand.slice(0, 2)));
+    expect(discardEvents(pickedByRival.events)).toEqual([expect.objectContaining({ side: "sae", by: "lio" })]);
+    const own = started([discardBy("sae", 2, "owner")], "lio").state;
+    const pickedByOwner = applied(own, discardAnswer(own, "sae", own.private.sae.hand.slice(0, 2)));
+    expect(discardEvents(pickedByOwner.events)).toEqual([expect.objectContaining({ side: "sae", by: "sae" })]);
+  });
 
   it("the discarded cards leave the picker's knowledge; the cards kept stay known", () => {
     const paused = started([discardBy("sae", 2, "player")], "lio").state;
