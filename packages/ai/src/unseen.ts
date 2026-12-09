@@ -14,12 +14,7 @@ function escalationOfSteps(steps: readonly Step[]): { up: number; down: number }
   let up = 0;
   let down = 0;
   for (const step of steps) {
-    const inner =
-      step.op === "if"
-        ? bigger(escalationOfSteps(step.then), escalationOfSteps(step.else ?? []))
-        : step.op === "forEach" || step.op === "trigger"
-          ? escalationOfSteps(step.do)
-          : { up: 0, down: 0 };
+    const inner = innerEscalation(step);
     if (step.op === "escalate") {
       if (step.by > 0) up += step.by;
       else down -= step.by;
@@ -28,6 +23,13 @@ function escalationOfSteps(steps: readonly Step[]): { up: number; down: number }
     down += inner.down;
   }
   return { up, down };
+}
+
+/** How far the steps nested in `step` (an if's branches, a forEach's or a trigger's steps) move Escalation. */
+function innerEscalation(step: Step): { up: number; down: number } {
+  if (step.op === "if") return bigger(escalationOfSteps(step.then), escalationOfSteps(step.else ?? []));
+  if (step.op === "forEach" || step.op === "trigger") return escalationOfSteps(step.do);
+  return { up: 0, down: 0 };
 }
 
 const bigger = (a: { up: number; down: number }, b: { up: number; down: number }) => ({
