@@ -3,8 +3,9 @@
 // Its pulse and fade run from the beat playing now (lastingChips.ts); with Skip, Instant or reduced motion no beat
 // plays and the chips only follow the frame. The summary stays until the player acts, and tapping it shows the move
 // again (MoveSummary, movePlaying.ts).
+import type { GameEvent } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
-import { memo, useContext } from "react";
+import { memo, useContext, useState } from "react";
 import { markerName } from "../displayText.ts";
 import type { Label } from "../displayText.ts";
 import { askOpenCard } from "./openCard.ts";
@@ -26,9 +27,26 @@ function beatId(events: object): number {
   return id;
 }
 
+/**
+ * The lasting markers the move's beats set so far, kept for as long as the same frame stays on screen (the way
+ * useBeatEvent's `held` is): the frame before the move does not list them, so a later beat (a spend) would drop their
+ * chips until the move ends.
+ */
+function useSetMarkers(frame: Frame, beat: GameEvent | undefined): readonly string[] {
+  const pub = frame.view.public;
+  const [seen, setSeen] = useState<{ pub: typeof pub; labels: readonly string[] }>({ pub, labels: [] });
+  const labels = seen.pub === pub ? seen.labels : [];
+  const setting = beat?.kind === "marker" && beat.lasting === true ? beat.label : undefined;
+  if (setting !== undefined && !labels.includes(setting)) setSeen({ pub, labels: [...labels, setting] });
+  else if (seen.pub !== pub) setSeen({ pub, labels });
+  return labels;
+}
+
 function Chips({ frame, label }: Readonly<{ frame: Frame; label: Label }>) {
   const move = useContext(MoveBeat);
-  const chips = chipsOf(frame.view.public, move?.events[0]);
+  const beat = move?.events[0];
+  const held = useSetMarkers(frame, beat);
+  const chips = chipsOf(frame.view.public, beat, undefined, held);
   const id = move === null ? 0 : beatId(move.events);
   if (chips.length === 0) return null;
   return (

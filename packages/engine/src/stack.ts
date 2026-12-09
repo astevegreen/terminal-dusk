@@ -116,7 +116,7 @@ export function resumeStack(
   budget: Budget,
 ): EngineError | null {
   if (closing.who !== "both" && closing.value.kind === "discardCards") {
-    return resumeDiscard(state, closing.value.cards, events) ?? runStack(state, events, budget);
+    return resumeDiscard(state, closing.value.cards, events, closing.who) ?? runStack(state, events, budget);
   }
   if (closing.who !== "both" && ["placeInfluence", "chooseAction", "realign"].includes(closing.value.kind)) {
     const error = resumePoints(state, closing.value, events);

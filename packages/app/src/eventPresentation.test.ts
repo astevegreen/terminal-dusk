@@ -85,6 +85,7 @@ describe("eventPresentation", () => {
       kind: "cardsDiscarded",
       visibility: "public",
       side: "lio",
+      by: "lio",
       cards: ["l2", "n1"],
     });
     expect(line).toBe("LIO discarded Card L2, Card N1.");
@@ -94,6 +95,7 @@ describe("eventPresentation", () => {
       kind: "cardsDiscarded",
       visibility: "public",
       side: "sae",
+      by: "sae",
       cards: [],
     });
     expect(line).toBe("SAE discarded no cards.");
