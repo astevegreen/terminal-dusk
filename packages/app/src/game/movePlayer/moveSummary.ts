@@ -1,13 +1,14 @@
 // "What just happened" (#892; docs/proposals/visible-events.md, piece 8): the one line that stays under the banner after
 // the rival's move, built from the move's own events and nothing else (Decision (architect) on #892). It names the side,
-// the points spent and each country's change in the side's influence, in the log's wording. The cardPlayed event (#890)
-// says which card was played, but this line does not name it yet; this is the one place to add it.
-import type { CountryId, GameEvent, Side, Viewer } from "@terminal-dusk/engine";
+// the card played (the engine's cardPlayed, #890; named here since #891), the points spent and each country's change in
+// the side's influence, in the log's wording.
+import type { CardId, CountryId, GameEvent, PlayUse, Side, Viewer } from "@terminal-dusk/engine";
 import { SIDE_NAME } from "../../displayText.ts";
 import { actedBy, actor } from "./moveActor.ts";
 
 /** The kinds that make a side's move, as against the draws and markers around it. */
 const MOVE_KINDS: ReadonlySet<GameEvent["kind"]> = new Set([
+  "cardPlayed",
   "pointsSpent",
   "influencePlaced",
   "realigned",
@@ -49,16 +50,25 @@ function changeText(change: Change, side: Side, country: (id: CountryId) => stri
   return `${country(change.country)} (${SIDE_NAME[change.side]} ${amount})`;
 }
 
+/** Names for the summary: each country's, and each card's. */
+export type SummaryNames = { country: (id: CountryId) => string; card: (id: CardId) => string };
+
+/** "played Marshall Plan for its event", "played Marshall Plan for 3 points", or "played for 3 points" with no card. */
+function playedText(card: string | null, as: PlayUse, points: number | undefined): string {
+  const named = card === null ? "played" : `played ${card}`;
+  if (as === "event") return `${named} for its event`;
+  if (points === undefined) return `${named} for its points`;
+  return `${named} for ${points} point${points === 1 ? "" : "s"}`;
+}
+
 /**
  * The summary of the move whose events are `trail`, for `viewer`, or null when it is not the rival's: the viewer's own
- * move, a spectator's view, or no move at all. "SAE played for 3 points: Poland +1, Ukraine +2."; "SAE's move: Poland
- * +1." with no points spent; "SAE's move." with no country changed; "SAE passed." when it had no card.
+ * move, a spectator's view, or no move at all. "SAE played Marshall Plan for 3 points: Poland +1, Ukraine +2."; "SAE
+ * played Marshall Plan for its event: Poland +1."; "SAE played for 3 points." when the trail does not say which card;
+ * "SAE's move: Poland +1." with no card and no points; "SAE's move." with no country changed either; "SAE passed." when
+ * it had no card. A move that plays two cards names the first.
  */
-export function moveSummary(
-  trail: readonly GameEvent[],
-  viewer: Viewer,
-  country: (id: CountryId) => string,
-): string | null {
+export function moveSummary(trail: readonly GameEvent[], viewer: Viewer, names: SummaryNames): string | null {
   const side = actor(trail);
   if (side === undefined || viewer === "spectator" || side === viewer) return null;
   // A move that began with the viewer's own event (a card of theirs whose event then touches the rival) is theirs.
@@ -68,12 +78,14 @@ export function moveSummary(
   if (!mine.some((event) => MOVE_KINDS.has(event.kind))) return null;
   const name = SIDE_NAME[side];
   if (mine.some((event) => event.kind === "playPassed")) return `${name} passed.`;
+  const card = mine.find((event) => event.kind === "cardPlayed");
   // A move can spend points more than once (a card, then an ability's bonus): they add up.
   const spends = mine.filter((event) => event.kind === "pointsSpent");
-  const spent = spends.length === 0 ? undefined : { amount: spends.reduce((sum, e) => sum + e.amount, 0) };
-  const changes = changesOf(trail, side).map((change) => changeText(change, side, country));
-  const where = changes.length === 0 ? "" : `${changes.join(", ")}.`;
-  if (spent === undefined) return changes.length === 0 ? `${name}'s move.` : `${name}'s move: ${where}`;
-  const points = `${spent.amount} point${spent.amount === 1 ? "" : "s"}`;
-  return changes.length === 0 ? `${name} played for ${points}.` : `${name} played for ${points}: ${where}`;
+  const spent = spends.length === 0 ? undefined : spends.reduce((sum, e) => sum + e.amount, 0);
+  const changes = changesOf(trail, side).map((change) => changeText(change, side, names.country));
+  const where = changes.length === 0 ? "." : `: ${changes.join(", ")}.`;
+  if (card === undefined && spent === undefined) return `${name}'s move${where}`;
+  const played =
+    card === undefined ? playedText(null, "points", spent) : playedText(names.card(card.card), card.as, spent);
+  return `${name} ${played}${where}`;
 }

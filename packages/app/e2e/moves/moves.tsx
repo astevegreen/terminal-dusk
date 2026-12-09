@@ -5,7 +5,12 @@
 import type { ContingencyDeck, Decision, DeckId, GameEvent, InfluenceEntry, Side } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import type { VsAiSnapshot } from "../../src/vsAi/session.ts";
-import { firstDeckCardName, firstDeckRuleset } from "@terminal-dusk/host/first-deck";
+import {
+  firstDeckCardName,
+  firstDeckCardPlayerText,
+  firstDeckCardRules,
+  firstDeckRuleset,
+} from "@terminal-dusk/host/first-deck";
 import { speedSettings } from "../../src/game/movePlayer/moveSpeed.ts";
 import { MoveSpeedContext } from "../../src/game/movePlayer/SpeedControl.tsx";
 import { webStore } from "../../src/platform/storage.ts";
@@ -33,12 +38,21 @@ export type MovesPage = {
    *  down, or back to all its cards with a reshuffle when two would be left, and LIO's next decision. `insteadOf`: a
    *  World deck draw in place of that side's deck, the other side having played its card (#923). */
   draw: (deck: DeckId, value: number, insteadOf?: Side) => void;
+  /** The card with the longest text a face shows (its player text, else its rules text), which SAE plays (#891). */
+  longest: { id: string; name: string };
+  /** SAE plays `longest` for its event, or for 3 points, then places in the first country: one frame, and LIO's next
+   *  decision. */
+  playCard: (as: "event" | "points") => void;
 };
 
 const revealed = firstDeckRuleset.cards
   .filter((card) => card.affiliation === "sae")
   .slice(0, 3)
   .map((card) => ({ id: card.id, name: firstDeckCardName(card.id) }));
+
+const shownText = (id: string): number => (firstDeckCardPlayerText(id) ?? firstDeckCardRules(id) ?? "").length;
+const longestCard = firstDeckRuleset.cards.reduce((a, b) => (shownText(b.id) > shownText(a.id) ? b : a));
+const longest = { id: longestCard.id, name: firstDeckCardName(longestCard.id) };
 
 const speed = speedSettings(webStore(localStorage));
 const view = mountVsAiPage((game) => <MoveSpeedContext.Provider value={speed}>{game}</MoveSpeedContext.Provider>);
@@ -135,6 +149,19 @@ const page: MovesPage = {
   },
   after,
   revealed,
+  longest,
+  playCard: (as) => {
+    const events: GameEvent[] = [{ kind: "cardPlayed", visibility: "public", side: "sae", card: longest.id, as }];
+    if (as === "points") events.push({ kind: "pointsSpent", visibility: "public", side: "sae", amount: 3 });
+    events.push({
+      kind: "influencePlaced",
+      visibility: "public",
+      side: "sae",
+      country: placements[0]!.country,
+      cost: 1,
+    });
+    bring(events, true);
+  },
   showHand: () => {
     const cards = revealed.map((card) => card.id);
     const event: GameEvent = {
