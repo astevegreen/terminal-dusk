@@ -3,7 +3,7 @@
 // is used, for a longer beat, and goes when the beat ends; a tap opens it whole and skips the move; the viewer's own
 // card shows only at Slow; Skip, Instant and reduced motion never draw it. Sizes, the fold and the fit in a real
 // browser are in e2e/playedCardLarge.e2e.ts.
-import type { GameEvent } from "@terminal-dusk/engine";
+import type { ActiveModifier, GameEvent } from "@terminal-dusk/engine";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { pointsOf } from "../../displayText.ts";
 import { fixtureRuleset } from "../../testMode/fixture.ts";
@@ -122,6 +122,35 @@ describe("the viewer's own card (#891)", () => {
       await played([cardPlayed("lio", "event"), placed("lio", "e2")], speed);
       expect(shown()).toBeNull();
       expect(line()).toBe("LIO played Test card 7 for its event.");
+    }
+  });
+
+  it("shows the hand's points now, and why, as the hand does; the rival's card keeps its printed points", async () => {
+    const printed = pointsOf(fixtureRuleset);
+    const card = ["t1", "t2", "t3", "t4", "t5", "t13"].find((c) => (printed(c) ?? 0) >= 2)!;
+    const minusOne: ActiveModifier = {
+      source: "t9",
+      mod: { hook: "opsValue", side: "lio", add: -1 },
+      expires: { kind: "turnEnd", turn: 1 },
+    };
+    const base = quiet();
+    const start = { ...base, view: { ...base.view, public: { ...base.view.public, modifiers: [minusOne] } } };
+    const pointsShown = (): string | null =>
+      shown()?.querySelector(".lifted-head .strip-chip-points")?.textContent ?? null;
+    const why = (): string | null => shown()?.querySelector('[data-testid="points-why"]')?.textContent ?? null;
+    for (const side of ["lio", "sae"] as const) {
+      const settings = speedAt("slow");
+      await render(screenAt(settings, start));
+      await render(screenAt(settings, moved(start, [cardPlayed(side, "points", card)], yesNo)));
+      expect(shown()).not.toBeNull();
+      if (side === "lio") {
+        expect(pointsShown()).toBe(String(printed(card)! - 1));
+        expect(why()).toBe(`Points now ${printed(card)! - 1}: ${printed(card)}, -1 Test card 9`);
+      } else {
+        expect(pointsShown()).toBe(String(printed(card)));
+        expect(why()).toBeNull();
+      }
+      await render(screenAt(null, quiet()));
     }
   });
 
