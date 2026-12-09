@@ -41,16 +41,6 @@ request for any blockers, and deletes the numbers here.
 
 ## App, host and server
 
-- The points countdown's `spendAfter` (`packages/app/src/game/movePlayer/countryBeat.ts:149`) does not check the
-  event's side, and `moveQueue.ts` does not clear the spend when a move ends or the side changes, as it does the trail.
-  No card does it today; a future card step that places influence without a `pointsSpent` first would resume the
-  previous move's countdown. [4 Dec 2026, agy's note on #903]
-- A forced discard credits the wrong side in the move player: `cardsDiscarded` names the hand's owner
-  (`packages/engine/src/discard.ts:31`), which on a random or player-chosen discard is the victim, but `actedBy`
-  (`packages/app/src/game/movePlayer/moveActor.ts`, not in `NOT_THE_ACTOR` at :11) reads it as the actor. A move that
-  ends on one hides its summary from the victim and starts a log group under the victim's side; the event alone cannot
-  tell an owner's own discard from a forced one. (The online log's `isMoveOf` has the same blind spot, below.)
-  [4 Dec 2026, agy's note on #906]
 - On an intervention the Contingency draw card (`packages/app/src/game/contingencyDraw.tsx`, #907) and the country's
   "Draw N" chip (`countryFx`, #903) show the same draw one after the other; one presentation could serve both.
   [4 Dec 2026, builder's note on #907]
@@ -67,8 +57,6 @@ request for any blockers, and deletes the numbers here.
   extraPlay = escalateAt, quantum = last), and `packages/app/src/game/techRace.ts` looks up `STEP_POWER` by that
   power, not by the step's name, as a type-checked complete table, so a renamed step still shows the power the
   engine applies (from #902/#882). [3 Dec 2026, #882]
-- `packages/app/src/game/map/world/worldArt.json` is 546 KB since its points are kept to tenths of a unit; relative
-  path commands would shrink it. [3 Dec 2026, #878]
 - The card in play's folded tab (#775, `packages/app/src/game/playedCard.css`) lies over the map's bottom left
   corner, which only today's six-region layout leaves empty at Whole map; a new map (#479) must keep that corner clear
   (`e2e/cardFace.e2e.ts` `expectClearOf` fails if a country lands there). Zoomed views already keep clear of it
@@ -83,11 +71,10 @@ request for any blockers, and deletes the numbers here.
 - A country or region the tutorial coach explains gets no ring while the map is zoomed or dragged away from it
   (`packages/app/src/tutorial/coachLayout.ts` `targetBox`): once the map offers a way to bring a place into view
   (`packages/app/src/game/map/mapControl.ts`), use it as the step shows. [30 Nov 2026, #781]
-- The online log marks a late side's `pointsSpent` and `cardsDiscarded` by the event's side alone
-  (`packages/app/src/online/gameText.ts` `isMoveOf`), and a card's event can give both without an answer. If a card
-  ever gives them inside that side's own stand-in run (rival-granted points, a random discard), the line reads
-  "Played for X" although the stand-in chose nothing; no content card is known to discard that way today. [26 Nov
-  2026, reviewer and agy on #633]
+- The online log marks a late side's `pointsSpent` by the event's side alone (`packages/app/src/online/gameText.ts`
+  `isMoveOf`), and a card's event can give points without an answer. If a card ever gives rival-granted points inside
+  that side's own stand-in run, the line reads "Played for X" although the stand-in chose nothing; no content card is
+  known to do that today. (A discard is told by its `by` now.) [26 Nov 2026, reviewer and agy on #633]
 - `docs/design/core-loop.md` has a new "Missed deadlines" section (#611) with no Notion promotion entry in its header:
   record it at the next promotion. [22 Nov 2026, agy on #611]
 - Decided, no engine change: a game with no map has no era in its frame (`packages/engine/src/createGame.ts:84-92`
@@ -139,9 +126,6 @@ request for any blockers, and deletes the numbers here.
 - On the drawn map a dimmed country's button keeps `tabIndex=-1`, so a keyboard-only player reaches its reason
   through the List view, not by tabbing; `RivalDiscard` uses native `disabled` with no reason line (no rule refuses a
   discard yet). [5 Dec 2026, agy's notes on #931]
-- A lasting chip set during a move drops out until the move ends when a later beat follows (Maastricht Treaty, then a
-  LIO spend): hold it as `useBeatEvent`'s `held` does (`packages/app/src/game/lastingChips.tsx`). [5 Dec 2026,
-  agy's note on #939]
 - At 844x390 zoomed in, the move's summary line after the rival's move ("SAE played … for 3 points: Estonia +1.",
   `packages/app/src/game/movePlayer/moveSummary.ts`) lies over the right half of the region header, hiding part of
   its name and numbers (seen on the e2e/moves page, 9 Dec 2026). [9 Dec 2026, screen check on the #891 fixes]
