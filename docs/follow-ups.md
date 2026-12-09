@@ -38,15 +38,6 @@ request for any blockers, and deletes the numbers here.
 - Medium's forced-crisis check after an opening pick leaves out the rival's opening intervention that may resolve
   first (+1), which safetyScore counts for the pick's own event: at 3, keeping two rival +1 cards can still force one
   (`packages/ai/src/safety.ts`, forcedAfter). [9 Dec 2026, reviewer on E3]
-- `packages/content/src/playerText.test.ts` compares a card's point amounts as a set, so a second spend of the same
-  size isn't checked, and its spender check skips cards where both sides choose. [5 Dec 2026, reviewer on #932]
-- SARS (`packages/content/cards/era-2/e2-neu-003.json`) labels its secret answers "Report:" / "Hide:", where a choice
-  for both sides names each side's answer as Test Ban Treaty does ("Both ratify:"). [5 Dec 2026, reviewer on #934]
-- e1-neu-004's yes/no answer blurbs (`packages/content/cards/era-1/e1-neu-004.json`) still say "treaty in force" /
-  "treaty stalled", though no label records them since #919. [5 Dec 2026, reviewer on #930]
-- The game log (`packages/app/src/eventPresentation.ts`) words an Ops swing its own way ("ops values for both sides
-  -1, minimum 1"), not the cards' "worth 1
-  less / 1 more" (#921). [5 Dec 2026, builder's note on #925]
 
 ## App, host and server
 
@@ -103,10 +94,16 @@ request for any blockers, and deletes the numbers here.
   sets it only with a map), and the app hides the "Era not shown yet" line (status bar and Details panel) instead of
   showing it; the rules and goldens do not change. Owner, 1 Dec 2026: "I approve all the recommendations from the
   decisions for owner." Delete this bullet when the engine ever sets an era without a map. [27 Nov 2026, #669]
-- A player with an active match the server can't end (a ruleset it no longer has, or a resignation that fails its
-  re-check after a card change) can't delete their account: every try gives 409 `matchesNotEnded`
-  (`packages/server/src/deleteAccountHandler.ts` `clear`), after their other games were already resigned. Nothing but a
-  person can clear such a match. [2 Dec 2026, reviewer on #744]
+- A player with an active match the server can't end can't delete their account. Checked 9 Dec 2026: the server answers
+  409 `matchesNotEnded` (`packages/server/src/deleteAccountHandler.ts` `clear`, tested in `deleteAccountHandler.test.ts`
+  "a match that cannot be ended") when, after 5 rounds, a match is still active: its ruleset is one this server no longer
+  has (`submit` answers `unknownRuleset`), or the host refuses the resignation (`acceptAnswer` or `invalidTime`).
+  The status is right and the app already shows it ("gameNotEnded" in `DeleteAccount.tsx`), but the player stays
+  stuck, after their other games were already resigned. Nothing but a person can clear such a match, and what the
+  opponent is told, rated and given is a policy choice, so nothing was built. Design question: when a match can't be
+  resigned, may account deletion end it anyway as voided (no winner, no rating change, the opponent told "your
+  opponent's account was deleted"), or should it keep refusing? Recommendation: void it, so a player can always leave;
+  an unratable match should not rate anyone. [2 Dec 2026, reviewer on #744]
 - The approved home menu (`docs/design/screen-layout.md`, Home menu row) shows Continue game, Replays and Settings,
   but none of those screens exists, so the menu (`packages/app/src/home/HomeScreen.tsx`, #769) holds today's
   entries. Each is a new screen and needs its own task. [29 Nov 2026, reviewer on the Phase 3 issues]
@@ -230,10 +227,6 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   Computing's one-by-one picks (`pickOpening` calling `revealOpening` with `shown`, `packages/engine/src/turn.ts`),
   where the first card goes face up a step before the reveal; only unit tests in `openingRevealed.test.ts` cover it.
   A second property over `raceGame` would. [9 Dec 2026, agy's note on #954]
-- An online replay does not mark the steps the host played for a late side: `ReplayFrame`
-  (`packages/host/src/types.ts:127-128`) has no `standIn`, and `hostArchive` rebuilds frames from the answer log, so
-  a replay's log never shows "Played for LIO (deadline passed):". The stored `match_event.stand_in` rows or the log's
-  answers would have to carry it into the frames. [2 Dec 2026, #811 Part A]
 - At 844x390 the region header (`packages/app/src/game/map/RegionHeader.tsx`) sits over the top edge of the game over
   panel (`packages/app/src/game/endPanels.css`, z-index 2), hiding the panel's first line behind its arrows. Keep
   the panel below the header or hide the header while the panel shows. [1 Dec 2026, #779 merge check, shot at 844x390]
@@ -255,3 +248,15 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   carry older findings (`tools/gemini/rails.test.mjs`, `tools/hooks/bash-guard.mjs` (7), `tools/hooks/gate.mjs`,
   `tools/unmatched-receipts.test.mjs`). Fix them (hooks are owner-asked edits), then lint all of `tools/` under
   `--all`. [9 Dec 2026, gate improvements]
+- The `test-count` job in `.github/workflows/ci.yml` (#956): the held-events fingerprint stops a PATH trick, but an
+  install script with passwordless sudo could still replace `/usr/bin/sha256sum` or rewrite
+  `tools/gates/test-count.mjs` on disk before the compare step runs; the comment at ci.yml lines ~136-139 claims a bit
+  more than that. Run the compare from a checkout the install can't write, or verify the script's hash too.
+  [9 Dec 2026, agy on #956]
+- The fingerprint test in `tools/gates/workflows.test.mjs` (#956) does not check that `EVENTS_SHA256` comes from
+  `steps.held.outputs`, nor that the compare uses `/usr/bin/sha256sum`. [9 Dec 2026, agy on #956]
+- The `db` job's port reservation (#956) only keeps new temporary ports out of 44320-44329; a port a runner already
+  holds can still collide, so the flake may be rarer, not gone. Add one retry of `supabase start` if it recurs.
+  [9 Dec 2026, agy on #956]
+- The `e2e` job's Actions cache (#956) is the first in this repo, and a pull request can write a cache for its own
+  scope. Add a comment in ci.yml against caching any gate input that way. [9 Dec 2026, agy on #956]
