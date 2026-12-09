@@ -152,7 +152,7 @@
   fill: var(--map-closed);
   stroke-dasharray: 8 6;
 }
-/* Neighbour lines: thin and quiet, brighter only for the country pointed at, tapped, touched or offered (#880):
+/* Neighbour lines: thin and quiet, brighter only for the country pointed at, tapped or offered (#880):
    DrawnMap marks those lines data-lit, and linkLight.ts marks the ones under the pointer data-point. */
 .dm-link {
   stroke: var(--map-link);

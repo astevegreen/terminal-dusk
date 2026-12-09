@@ -29,14 +29,15 @@ request for any blockers, and deletes the numbers here.
   [27 Nov 2026, balance re-measure; owner kept the numbers]
   Decided, no AI change: #694 closed. Over 100 Hard games, LIO beat SAE 65-31-4. Owner, 1 Dec 2026: "I approve all
   the recommendations from the decisions for owner." Reopen only if a later measure shows Hard worse as SAE.
-- `docs/design/map-and-points.md` ("Map numbers", Open) still says the scenario data has not been changed to the
-  21 Nov rules; the scenario is `packages/content/scenarios/base-game.json` since #575. Fix it at the next Notion
-  promotion. [21 Nov 2026, #575]
 - Resigning or timing out leaves card effects in force in the final state; since #910 a win at the end of the score
   track ends them, so the end states differ (`packages/engine`). [5 Dec 2026, builder's note on #926]
-- The Medium AI can still be forced into a crisis: two rival +1 cards held with two plays left each look safe alone
-  but together force one, and a forced crisis is counted when Medium picks an action, not when it plays a card
-  (`packages/ai/src/`). [5 Dec 2026, agy's note on #926]
+- The Medium AI plays a card at Escalation 4 whose event lets the rival spend points before the card's own +1; the
+  rival's battleground intervention in between takes it to 5, so the +1 is Medium's crisis. Its safety check sees
+  only 4 + 1 (`packages/ai/src/safety.ts`, safetyScore). About 30 of 52 crises in 100 Medium-vs-Medium six-region
+  games (seed `e3`) after the E3 fix. [9 Dec 2026, E3 measurement]
+- Medium's forced-crisis check after an opening pick leaves out the rival's opening intervention that may resolve
+  first (+1), which safetyScore counts for the pick's own event: at 3, keeping two rival +1 cards can still force one
+  (`packages/ai/src/safety.ts`, forcedAfter). [9 Dec 2026, reviewer on E3]
 - When a crisis ends the game at the end of the score track, the balance tool still names the last region scored as
   the deciding one (`tools/balance/`). [5 Dec 2026, builder's note on #926]
 - `packages/content/src/playerText.test.ts` compares a card's point amounts as a set, so a second spend of the same
@@ -51,19 +52,6 @@ request for any blockers, and deletes the numbers here.
 
 ## App, host and server
 
-- Neighbour lines stay bright for every country the latest move touched (`packages/app/src/game/map/DrawnMap.tsx:160`
-  lights `touched`), not only for one pointed at, tapped or offered in a decision as #880 asks. [4 Dec 2026, agy's
-  note on #899]
-- The home box centres itself by `calc(46 * var(--ui-px))` and `calc(24 * var(--ui-px))`
-  (`packages/app/src/game/map/homeBoxes.css:18`), while `placeOf` (`Marker.tsx:71`) subtracts the unscaled layout
-  pixels (`MARKER.w / 2`, `MARKER.h / 2`): where `--ui-px` is not 1px (a big screen) the box may sit off its link's
-  end. [4 Dec 2026, agy's note on #899]
-- `packages/app/src/game/map/linkLight.ts:16-24` clears a country's lit neighbour lines only on `pointerout`: a
-  `pointercancel`, or pointer capture during a drag, can leave them lit until hovered and left again. [4 Dec 2026,
-  agy's note on #899]
-- A sharp-map tile that fails while `navigator.onLine` is still true is never tried again: `tilesToHold` keeps it held
-  and `show()` sets a tile's `src` only once (`packages/app/src/game/map/SharpTiles.tsx`), and the `online` listener
-  runs only after the browser went offline. The tile stays soft until a reload. [4 Dec 2026, agy's note on #900]
 - The points countdown's `spendAfter` (`packages/app/src/game/movePlayer/countryBeat.ts:149`) does not check the
   event's side, and `moveQueue.ts` does not clear the spend when a move ends or the side changes, as it does the trail.
   No card does it today; a future card step that places influence without a `pointsSpent` first would resume the
@@ -74,8 +62,6 @@ request for any blockers, and deletes the numbers here.
   ends on one hides its summary from the victim and starts a log group under the victim's side; the event alone cannot
   tell an owner's own discard from a forced one. (The online log's `isMoveOf` has the same blind spot, below.)
   [4 Dec 2026, agy's note on #906]
-- `packages/app/src/game/movePlayer/moveNotes.ts:28`: `useLogOutline`'s comment says "`reset` lists what ends it", but
-  there is no `reset`; it counts the outline only while `shown` and `beat` match. [4 Dec 2026, #906]
 - On an intervention the Contingency draw card (`packages/app/src/game/contingencyDraw.tsx`, #907) and the country's
   "Draw N" chip (`countryFx`, #903) show the same draw one after the other; one presentation could serve both.
   [4 Dec 2026, builder's note on #907]
@@ -284,11 +270,6 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   (402), `tools/gemini/agy.test.mjs` (401) and `tools/gemini-audit.mjs` (400). Split each by what it covers when
   next touched. [1 Dec 2026, overnight audit rotation]
 
-- The opening-picks panel (#779) shows only when a frame has both opening cards in `inPlay`; when the rival's card
-  resolves first with no human decision no frame does, so it is skipped that turn. Fix: a public engine event
-  `openingRevealed` (cards in resolve order and who picked, pushed in `revealOpening`, `packages/engine/src/turn.ts`),
-  its log line and sound entry, re-recorded goldens, and `openingPicks` reading it from `frame.events`. See the
-  architect's decision on #779. [30 Nov 2026, #779]
 - An online replay does not mark the steps the host played for a late side: `ReplayFrame`
   (`packages/host/src/types.ts:127-128`) has no `standIn`, and `hostArchive` rebuilds frames from the answer log, so
   a replay's log never shows "Played for LIO (deadline passed):". The stored `match_event.stand_in` rows or the log's
@@ -301,11 +282,6 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   (`src/home/home.css`) and the tutorial (`src/tutorial/tutorial.css`) read `--type-*` too, so above 1280x800 their
   text grows (to 2.7 times at 3840x2160) inside boxes that do not. Look at both at 2560x1440 and 3840x2160 and scale
   them, or keep their text unscaled. [4 Dec 2026, agy's note on #893]
-- `cross-spawn` 7.0.6 (dev only, through eslint) has a critical advisory, GHSA-ghv9-86vm-4v8m, fixed in 7.1.0.
-  `minimumReleaseAge` (`pnpm-workspace.yaml`) refuses 7.1.0 until 5 Dec 2026 18:49 UTC and 7.1.2 until 6 Dec 03:57
-  UTC, so Dependabot's security update fails with `security_update_not_possible`. From 6 Dec run
-  `pnpm update -r --no-save --lockfile-only cross-spawn`, then `pnpm audit`. [3 Dec 2026 UTC, Dependabot run
-  47010220286]
 - The gate's test stage fails on the owner's PC on time limits, in different tests from run to run: 5-second time-outs
   in engine, host and app tests, and the 500 ms limit in `packages/ai/src/medium.test.ts:96` (844 ms on main at
   cdec8bb). The same tests pass alone, and CI passes. Find what stalls the PC, or whether `tools/gates/gate.mjs`
@@ -323,8 +299,3 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   `lastingNotes.dom.test.tsx` joined the PC time-outs above on #944). [5 Dec 2026, CI on #937]
 - A new worktree's first `pnpm gate` can fail on a package missing from its install until `pnpm install
 --frozen-lockfile`. [5 Dec 2026, builder's note on #939]
-
-## Docs
-
-- `tools/balance/README.md` still says there is no victory rule (lines 8, 24 and 133); map games end at 20 points.
-  [5 Dec 2026, builder's note on #938]
