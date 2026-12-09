@@ -32,18 +32,23 @@ import { applyDecisionFocus } from "../decisionFocusRule.ts";
 import { beatLength, cardShown } from "./cardBeat.ts";
 import { contingencyBeat } from "./contingencyDraw.ts";
 import { countdownAt, countdownText, countryFx, overlayOf, resultAfterMs } from "./countryBeat.ts";
-import { advance, beatNow, held, playing, receive, skip, start, walkClosed } from "./moveQueue.ts";
+import { advance, beatNow, held, playing, skip, start, walkClosed } from "./moveQueue.ts";
 import type { MoveOptions, MoveState } from "./moveQueue.ts";
 import { MoveBeat, MoveTrail, useReportShowing, WalkReport } from "./movePlaying.ts";
 import type { MoveBeatValue } from "./movePlaying.ts";
 import { NotesProvider } from "./NotesProvider.tsx";
+import { receiveRecent } from "./recentFrames.ts";
 import { useMoveSpeed } from "./SpeedControl.tsx";
+
+const NO_FRAMES: readonly Frame[] = [];
 
 type Screen = ReactElement<{ frame?: Frame; heldFor?: string | null; children?: ReactNode }>;
 
 type MovePlayerProps = {
   /** The newest frame the screen was given. */
   frame: Frame;
+  /** The session's latest frames, oldest first (recentFrames.ts): those skipped before `frame` play first. */
+  recent?: readonly Frame[] | undefined;
   /** How the beat's line names cards. */
   label: Label;
   /** A live game plays every newer frame; a replay (`step`) only its next step. */
@@ -72,6 +77,7 @@ function withHeld(element: Screen, frame: Frame, heldFor: string | null): ReactE
 
 function MovePlayerInner({
   frame,
+  recent = NO_FRAMES,
   label,
   pace,
   walks,
@@ -83,8 +89,9 @@ function MovePlayerInner({
   const options = useMemo((): MoveOptions => ({ pace, walks, instant: speed === "instant" }), [pace, walks, speed]);
   const [state, setState] = useState<MoveState>(() => start(frame));
   // A new frame is taken while this render draws, not in an effect after it: React then draws again before anything
-  // reaches the screen, so a frame with events to play is never shown before them (as in ScoringHold).
-  const received = receive(state, frame, options);
+  // reaches the screen, so a frame with events to play is never shown before them (as in ScoringHold). Frames the page
+  // skipped (two reached it in one render) are taken first, in order.
+  const received = receiveRecent(state, recent, frame, options);
   if (received !== state) setState(received);
   const toEnd = useCallback(() => setState((s) => skip(s, options)), [options]);
   const toNext = useCallback(() => setState((s) => advance(s, options)), [options]);

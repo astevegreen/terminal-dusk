@@ -99,6 +99,7 @@ export function OnlineGameView({
       {showing ? (
         <GameScreen
           frame={frame}
+          recent={snapshot.recent}
           log={snapshot.log}
           seenHands={snapshot.seenHands}
           era={snapshot.era}
