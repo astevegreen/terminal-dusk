@@ -25,11 +25,6 @@
       "count": 1
     }
   },
-  "packages/ai/src/unseen.ts": {
-    "sonarjs/no-nested-conditional": {
-      "count": 1
-    }
-  },
   "packages/app/e2e-stack/phase4.e2e.ts": {
     "sonarjs/cognitive-complexity": {
       "count": 1

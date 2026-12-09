@@ -5,9 +5,8 @@
 // era, the side the track leans towards wins. The amounts and the track's size are scenario data (MapScoring).
 import { isBattleground } from "./battlegrounds.ts";
 import { controller } from "./influence.ts";
-import { endAllModifiers } from "./modifiers.ts";
-import { endAllTriggers } from "./triggers.ts";
-import { otherSide, SIDES } from "./types.ts";
+import { endGame } from "./gameEnd.ts";
+import { otherSide } from "./types.ts";
 import type { GameEvent, GameMap, GameState, PublicState, RegionAmounts, Side } from "./types.ts";
 
 /** What each controlled battleground in a scoring region adds, beyond its level (owner: "yes, +1 each"). */
@@ -87,13 +86,7 @@ export function moveScore(state: GameState, delta: number, events: GameEvent[]):
   events.push({ kind: "scoreChanged", visibility: "public", from, to });
   const winner = atEnd(to, end);
   if (winner === null) return false;
-  pub.pending = [];
-  pub.stack.length = 0; // In place: runStack's loop holds this same array, so it stops after the current step.
-  for (const side of SIDES) state.private[side].picks = [];
-  // Nothing lasts past the game's end, as nothing lasts past its turn's end (#89, #90).
-  endAllModifiers(state, events);
-  endAllTriggers(state, events);
-  pub.status = { kind: "over", winner, reason: "trackEnd" };
+  endGame(state, winner, "trackEnd", events);
   return true;
 }
 

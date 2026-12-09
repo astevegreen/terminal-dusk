@@ -3,12 +3,11 @@
 // replay when there is one. Its live board is LiveWatch, which steps through the moves seen (#780).
 import type { CardId } from "@terminal-dusk/engine";
 import type { CardAffiliation, CardQuestion } from "../../decisionPrompts.tsx";
-import { gameOverText } from "../../displayText.ts";
 import type { CardPoints, CardRules } from "../../displayText.ts";
 import { ReplayScreen } from "../../replay/ReplayScreen.tsx";
 import type { ReplayRecording } from "../../replay/recording.ts";
+import { HeldWatchLine } from "../heldLines.tsx";
 import { LiveWatch } from "./LiveWatch.tsx";
-import { SIDE_NAME } from "../lobbyText.ts";
 import type { OnlineGameSnapshot } from "../onlineGame.ts";
 
 import { GamePage } from "../../game/GamePage.tsx";
@@ -39,14 +38,7 @@ export type WatchViewProps = {
   onBack: () => void;
 };
 
-/** The status line for a watcher: never "your move" or "you won", since a watcher plays neither side. */
-export function watchText({ turn, frame }: Pick<OnlineGameSnapshot, "turn" | "frame">): string {
-  if (frame === null || turn === "loading" || turn === "mine") return "Loading the game";
-  const pub = frame.view.public;
-  if (pub.status.kind === "over") return gameOverText(pub.status);
-  const waiting = pub.pending[0]?.side;
-  return waiting === undefined ? "Loading the game" : `Waiting for ${SIDE_NAME[waiting]}`;
-}
+import { watchText } from "./watchText.ts";
 
 export function WatchView({
   snapshot,
@@ -101,7 +93,8 @@ export function WatchView({
             <>
               {backButton}
               <p>Watching</p>
-              <p>{watchText(snapshot)}</p>
+              {/* While a move plays or an era's scoring walks, the line keeps the step the screen shows. */}
+              <HeldWatchLine turn={turn} frame={frame} />
               {missing}
             </>
           }

@@ -29,7 +29,7 @@ export function runDiscard(
     return invalidProgram("A discard picked by the player needs the side that played the card.");
   const hand = state.private[owner].hand;
   if (step.chosenBy === undefined || hand.length <= step.count) {
-    discardFromHand(state, owner, step.count, events);
+    discardFromHand(state, owner, step.count, events, player ?? owner);
     frame.next += 1;
     return "ran";
   }
@@ -41,10 +41,15 @@ export function runDiscard(
 
 /**
  * Resumes the top frame, paused at a discardFromHand step with `chosenBy`, with the picked `cards` (apply has
- * checked them against legalAnswers): they leave the hand for the discard pile, and the frame moves on. Any
+ * checked them against legalAnswers) by `picker`, the side that answered: they leave the hand for the discard pile, and the frame moves on. Any
  * other top frame, or a card not in the hand, is a broken program.
  */
-export function resumeDiscard(state: GameState, cards: readonly CardId[], events: GameEvent[]): EngineError | null {
+export function resumeDiscard(
+  state: GameState,
+  cards: readonly CardId[],
+  events: GameEvent[],
+  picker: Side,
+): EngineError | null {
   const frame = state.public.stack.at(-1);
   const step = frame?.steps[frame.next];
   if (!frame || step?.op !== "discardFromHand" || step.chosenBy === undefined) {
@@ -52,7 +57,7 @@ export function resumeDiscard(state: GameState, cards: readonly CardId[], events
   }
   const hand = state.private[step.side].hand;
   if (cards.some((card) => !hand.includes(card))) return invalidProgram("A picked card is not in the hand.");
-  discardChosen(state, step.side, cards, events);
+  discardChosen(state, step.side, cards, events, picker);
   frame.next += 1;
   state.public.pending = [];
   return null;

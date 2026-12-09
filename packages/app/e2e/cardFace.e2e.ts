@@ -10,41 +10,51 @@ import type { CardsPage } from "./cards/cards.tsx";
 import { longestCard, openCardsPage, shoot, show } from "./cardsPage.ts";
 import { countryButtons, liftedCard, pileButton, pileSheet, playedCard, playedTab, stripChips } from "./answer.ts";
 
+/**
+ * Opens `card` as the card in play and measures its face with Full rules closed (as it first opens) and then open
+ * (#918: the face at its biggest): whole between the status strip and the hand strip, nothing scrolling inside, every
+ * button and summary at least 44 px. Every card has a player text (#917). Runs in the page, so it uses nothing outside.
+ */
+function measureCard({ id, era }: { id: string; era: string }): string[] {
+  const cardsPage = (window as unknown as { cardsPage: CardsPage }).cardsPage;
+  const found: string[] = [];
+  cardsPage.show({ inPlay: [id], ask: "menu", era });
+  const card = document.querySelector<HTMLElement>('[data-testid="played-card"]:not([hidden])');
+  if (card === null) return [`${id}: not open`];
+  const top = Math.max(
+    document.querySelector(".game-top")!.getBoundingClientRect().bottom,
+    document.querySelector('[data-testid="prompt"]')?.getBoundingClientRect().bottom ?? 0,
+  );
+  const hand = document.querySelector('[data-testid="hand"]')!.getBoundingClientRect();
+  const full = card.querySelector<HTMLDetailsElement>(".card-rules-full")!;
+  const taps = (how: string): string[] =>
+    [...card.querySelectorAll("button, summary")]
+      .map((button) => ({ text: button.textContent, b: button.getBoundingClientRect() }))
+      .filter(({ b }) => b.height < 44 || b.width < 44)
+      .map(({ text, b }) => `${id} (${how}): "${text}" is ${b.width}x${b.height}`);
+  for (const open of [false, true]) {
+    full.open = open;
+    const how = open ? "Full rules open" : "Full rules closed";
+    const r = card.getBoundingClientRect();
+    if (r.top < top - 0.5 || r.bottom > hand.top + 0.5 || r.left < -0.5 || r.right > window.innerWidth + 0.5)
+      found.push(
+        `${id} (${era}, ${how}): off the room, ${JSON.stringify({ top: r.top, bottom: r.bottom, room: [top, hand.top] })}`,
+      );
+    if (card.scrollHeight > card.clientHeight + 1 || card.scrollWidth > card.clientWidth + 1)
+      found.push(`${id} (${era}, ${how}): scrolls inside, ${card.scrollHeight} > ${card.clientHeight}`);
+    found.push(...taps(how));
+  }
+  return found;
+}
+
 test("every card of every era opens whole on screen, with no scrolling inside and buttons of at least 44 px", async ({
   page,
 }) => {
   await openCardsPage(page);
-  const problems = await page.evaluate(() => {
-    const cardsPage = (window as unknown as { cardsPage: CardsPage }).cardsPage;
-    const found: string[] = [];
-    for (const { id, era } of cardsPage.cards) {
-      cardsPage.show({ inPlay: [id], ask: "menu", era });
-      const card = document.querySelector<HTMLElement>('[data-testid="played-card"]:not([hidden])');
-      if (card === null) {
-        found.push(`${id}: not open`);
-        continue;
-      }
-      // With the exact rules text open (#918): the face at its biggest. Every card has a player text (#917).
-      card.querySelector<HTMLDetailsElement>(".card-rules-full")!.open = true;
-      const r = card.getBoundingClientRect();
-      const top = Math.max(
-        document.querySelector(".game-top")!.getBoundingClientRect().bottom,
-        document.querySelector('[data-testid="prompt"]')?.getBoundingClientRect().bottom ?? 0,
-      );
-      const hand = document.querySelector('[data-testid="hand"]')!.getBoundingClientRect();
-      if (r.top < top - 0.5 || r.bottom > hand.top + 0.5 || r.left < -0.5 || r.right > window.innerWidth + 0.5)
-        found.push(
-          `${id} (${era}): off the room, ${JSON.stringify({ top: r.top, bottom: r.bottom, room: [top, hand.top] })}`,
-        );
-      if (card.scrollHeight > card.clientHeight + 1 || card.scrollWidth > card.clientWidth + 1)
-        found.push(`${id} (${era}): scrolls inside, ${card.scrollHeight} > ${card.clientHeight}`);
-      for (const button of card.querySelectorAll("button, summary")) {
-        const b = button.getBoundingClientRect();
-        if (b.height < 44 || b.width < 44) found.push(`${id}: "${button.textContent}" is ${b.width}x${b.height}`);
-      }
-    }
-    return { found, count: cardsPage.cards.length };
-  });
+  const cards = await page.evaluate(() => (window as unknown as { cardsPage: CardsPage }).cardsPage.cards);
+  const found: string[] = [];
+  for (const { id, era } of cards) found.push(...(await page.evaluate(measureCard, { id, era })));
+  const problems = { found, count: cards.length };
   expect(problems.count, "the first deck's cards").toBeGreaterThan(50);
   expect(problems.found).toEqual([]);
 });

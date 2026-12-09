@@ -1,8 +1,9 @@
 // The Medium tier's Escalation safety (docs/design/map-and-points.md, "Escalation"): a raise to 6 is a crisis that
 // costs the side that caused it the number it draws from its own Contingency deck, so Medium never makes one itself.
 // Uses the cards it has not seen to tell whether a high Escalation is a danger to the rival (unseen.ts).
+import { isBattleground, isRegionClosed } from "@terminal-dusk/engine";
 import type { AnswerValue, CardDef, CardId, PlayerView, PublicState, Ruleset, Side } from "@terminal-dusk/engine";
-import { escalationEffect, unseenCards } from "./unseen.ts";
+import { escalationEffect, rivalSpendsBeforeRaise, unseenCards } from "./unseen.ts";
 import type { MediumWeights } from "./types.ts";
 
 const ESCALATION_MAX = 6;
@@ -30,6 +31,28 @@ function rivalMayOpenFirst(ruleset: Ruleset, view: PlayerView, side: Side, card:
   return side === "sae" ? most >= card.ops : most > card.ops;
 }
 
+/**
+ * Whether the rival of `side` may raise Escalation by intervening now (#910): a battleground of the current era where
+ * `side` has influence, in a region Escalation has not closed. Reads only the public state.
+ */
+export function rivalCanRaise(pub: PublicState, side: Side): boolean {
+  const has = (id: string): boolean => (pub.influence?.find((e) => e.country === id)?.[side] ?? 0) > 0;
+  return (pub.map?.countries ?? []).some(
+    (c) => has(c.id) && isBattleground(pub, c.id) && !isRegionClosed(pub, c.region),
+  );
+}
+
+/**
+ * Escalation just before the first raise of `card`'s event, when `answer` runs it, at worst: the rival may intervene
+ * in a battleground in each of its spends that come first (rivalSpendsBeforeRaise), and before that, on an opening
+ * pick, its opening card may have raised it (`raisedFirst`). The rival stops short of 6, which would be its own crisis.
+ */
+function levelBeforeRaise(pub: PublicState, side: Side, card: CardDef, raisedFirst: number): number {
+  const spends = rivalCanRaise(pub, side) ? rivalSpendsBeforeRaise(card, side) : 0;
+  const level = pub.escalation ?? 0;
+  return spends === 0 ? level + raisedFirst : Math.min(ESCALATION_MAX - 1, level + raisedFirst + spends);
+}
+
 /** What a crisis `side` caused is expected to cost: the mean of the numbers left in its Contingency deck. */
 export function expectedCrisisCost(view: PlayerView, side: Side): number {
   return crisisCost(view.public, side);
@@ -53,7 +76,7 @@ export function crisisShare(ruleset: Ruleset, view: PlayerView, side: Side, leve
 
 /**
  * The safety score of an answer that names `card`: a large loss when its event would raise Escalation to 6 and so
- * give `side` a crisis, or when it leaves `side` only plays that must cause one later this turn (forcedAfter);
+ * give `side` a crisis (counting the rival's raises that may come before it, levelBeforeRaise), or when it leaves `side` only plays that must cause one later this turn (forcedAfter);
  * otherwise a small gain when it leaves Escalation where much of what the rival has not played would make a crisis
  * for the rival, and none of `side`'s own other cards would for `side`.
  */
@@ -72,7 +95,7 @@ export function safetyScore(
   // An opening pick is secret, so the rival's opening card may raise Escalation first; a played card sees the board.
   const raisedFirst =
     answer.kind === "chooseCard" && rivalMayOpenFirst(ruleset, view, side, card) ? RIVAL_OPENING_RAISE : 0;
-  if (up > 0 && level + raisedFirst + up >= ESCALATION_MAX) return crisis;
+  if (up > 0 && levelBeforeRaise(view.public, side, card, raisedFirst) + up >= ESCALATION_MAX) return crisis;
   if (forcedAfter(ruleset, view, side, card, answer)) return crisis;
   if (up === 0) return 0;
   const after = Math.max(0, level + up - down);
@@ -132,7 +155,9 @@ export function forcedCrisis(ruleset: Ruleset, pub: PublicState, hand: readonly 
 /**
  * Whether `answer`, an opening pick or a play of `card`, leaves `side` a crisis it cannot avoid later this turn
  * (forcedCrisis): the card leaves the hand, its event, when it runs, moves Escalation, and a normal play is one
- * fewer owed. So a forced crisis counts when the card is played, not only when an action is picked.
+ * fewer owed. So a forced crisis counts when the card is played, not only when an action is picked. The rival's
+ * raises that may come first stay on the track: its interventions in the event's spends (levelBeforeRaise) and, after
+ * an opening pick, its opening card's intervention (RIVAL_OPENING_RAISE), when it has a battleground to intervene in.
  */
 export function forcedAfter(
   ruleset: Ruleset,
@@ -147,6 +172,12 @@ export function forcedAfter(
   const { up, down } = eventRuns(card, answer, side) ? escalationEffect(card) : { up: 0, down: 0 };
   const played = answer.kind === "playCardAs" && pub.playsMade < 2 * pub.playsPerTurn ? 1 : 0;
   const hand = (view.mine?.hand ?? []).filter((id) => id !== card.id);
-  const after = { ...pub, escalation: Math.max(0, level + up - down), playsMade: pub.playsMade + played };
+  // The rival's interventions in its spends before the raise stay on the track (levelBeforeRaise).
+  let escalation = Math.max(0, (up > 0 ? levelBeforeRaise(pub, side, card, 0) : level) + up - down);
+  // Both opening cards resolve before the turn's plays, so the rival's opening intervention comes first either way.
+  if (answer.kind === "chooseCard" && rivalCanRaise(pub, side)) {
+    escalation = Math.min(ESCALATION_MAX - 1, escalation + RIVAL_OPENING_RAISE);
+  }
+  const after = { ...pub, escalation, playsMade: pub.playsMade + played };
   return forcedCrisis(ruleset, after, hand, side);
 }

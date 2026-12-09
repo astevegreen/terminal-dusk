@@ -102,7 +102,7 @@ const logOf = (pub: Frame["view"]["public"], cards: CardId[]) =>
   (
     [
       { kind: "cardDrawnHidden", visibility: "public", side: "sae" },
-      { kind: "cardsDiscarded", visibility: "public", side: "lio", cards },
+      { kind: "cardsDiscarded", visibility: "public", side: "lio", by: "lio", cards },
     ] as const
   ).map((event) => logEntry(event, { card: firstDeckCardName, era: eraText, ...mapNames(pub) }));
 

@@ -8,6 +8,9 @@ import { describe, expect, it } from "vitest";
 const GAME = fileURLToPath(new URL("../src/game", import.meta.url));
 /** The replay screen styles pieces inside .game (its controls beside the hand strip), so it scales too. */
 const REPLAY = fileURLToPath(new URL("../src/replay", import.meta.url));
+/** The home menu and the tutorial's coach read --type-* too, so their lengths grow with the same scale. */
+const HOME = fileURLToPath(new URL("../src/home", import.meta.url));
+const TUTORIAL = fileURLToPath(new URL("../src/tutorial", import.meta.url));
 
 function sheets(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -34,9 +37,9 @@ const furniturePart = (file: string, css: string): string =>
   path.basename(file) === "drawnMap.css" ? css.slice(0, css.indexOf(".dm-world {")) : css;
 
 describe("the screen's one scale", () => {
-  it("is used by every length of the game's stylesheets, 1 px lines aside", () => {
+  it("is used by every length of the game's, replay's, home menu's and tutorial's stylesheets, 1 px lines aside", () => {
     const raw: string[] = [];
-    for (const file of [...sheets(GAME), ...sheets(REPLAY)]) {
+    for (const file of [...sheets(GAME), ...sheets(REPLAY), ...sheets(HOME), ...sheets(TUTORIAL)]) {
       const css = withoutNonLengths(furniturePart(file, readFileSync(file, "utf8")));
       for (const m of css.matchAll(/(?<![\w.#*-])-?\d+(?:\.\d+)?px\b/g)) {
         if (m[0] !== "0px" && m[0] !== "1px" && m[0] !== "-1px") raw.push(`${path.basename(file)}: ${m[0]}`);

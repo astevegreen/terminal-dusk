@@ -10,6 +10,7 @@ import {
   crimeaOf,
   gameShapes,
   projectorOf,
+  relativePath,
   rounded,
   shapePath,
 } from "./geometry.mjs";
@@ -194,5 +195,36 @@ describe("the shapes", () => {
     expect(shapes["crimea"]).toBe("M32 -46L32 -44L37 -44L37 -46Z");
     expect(shapes["france"]).not.toContain("M-53");
     expect(shapes["france"]).toContain("M-5 -42");
+  });
+});
+
+describe("relative paths (smaller worldArt.json)", () => {
+  it("writes each point as its step from the one before, a shape's z returning to its start", () => {
+    expect(relativePath("M10 20L12 19L12.5 21.5Z")).toBe("M10 20l2-1 .5 2.5z");
+    expect(relativePath("M0 -2L0 0M10 0L12 0")).toBe("M0-2l0 2m10 0l2 0");
+  });
+
+  it("starts the next piece from where the last one ended, or from a shape's start after its z", () => {
+    // After the z the pen is back at 5 5, so the next shape's m is a step from there, not from its last point.
+    expect(relativePath("M5 5L7 5L7 7ZM9 9L10 9L10 10Z")).toBe("M5 5l2 0 0 2zm4 4l1 0 0 1z");
+  });
+
+  it("keeps steps exact in tenths, so no point drifts however long the path", () => {
+    const points = Array.from({ length: 500 }, (_, i) => [Math.round(i * 7.3) / 10, Math.round(i * 3.7 * 10) / 100]);
+    const d = "M" + points.map((point) => point.join(" ")).join("L");
+    let x = 0;
+    let y = 0;
+    const back = [...relativePath(d).matchAll(/-?\d*\.?\d+/g)].map((m) => Math.round(Number(m[0]) * 10));
+    const walked = [];
+    for (let i = 0; i < back.length; i += 2) {
+      x += back[i];
+      y += back[i + 1];
+      walked.push([x / 10, y / 10]);
+    }
+    expect(walked).toEqual(points.map(([px, py]) => [Math.round(px * 10) / 10, Math.round(py * 10) / 10]));
+  });
+
+  it("is empty for no path", () => {
+    expect(relativePath("")).toBe("");
   });
 });

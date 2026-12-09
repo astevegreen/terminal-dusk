@@ -5,6 +5,8 @@
 import type { ComponentProps, ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { GameScreen } from "../../game/GameScreen.tsx";
+import { useShownTheme } from "../../game/pageTheme.ts";
+import { themeOfPage } from "../../game/themes/eraTheme.ts";
 import { ReplayControls, moveText } from "../../replay/ReplayControls.tsx";
 import type { OnlineGameSnapshot, SeenFrame } from "../onlineGame.ts";
 import type { Frame } from "@terminal-dusk/host";
@@ -23,6 +25,16 @@ function framesOf(snapshot: LiveWatchProps["snapshot"]): readonly SeenFrame[] {
   const seen = snapshot.seen ?? [];
   if (seen.at(-1)?.frame.seq === snapshot.frame.seq) return seen;
   return [...seen, { frame: snapshot.frame, logCount: snapshot.log.length, era: snapshot.era }];
+}
+
+/**
+ * Tells the page the theme of the move stepped back to (#785): the screen, stepping, draws no scoring hold, the part
+ * that reports the theme while following the newest move, so without this the page would wear the newest era's theme
+ * round an older era's game. The same choice as the game screen's own root.
+ */
+function SteppedTheme({ seen }: Readonly<{ seen: SeenFrame }>) {
+  useShownTheme(themeOfPage(seen.frame, seen.era));
+  return null;
 }
 
 export function LiveWatch({ snapshot, menu, deadlines, stepMs = 1500, ...screen }: Readonly<LiveWatchProps>) {
@@ -52,27 +64,30 @@ export function LiveWatch({ snapshot, menu, deadlines, stepMs = 1500, ...screen 
   const here = seen[index]!;
   const following = index === last;
   return (
-    <GameScreen
-      {...screen}
-      frame={here.frame}
-      log={snapshot.log.slice(0, here.logCount)}
-      era={here.era}
-      deadlines={following ? deadlines : undefined}
-      menu={menu}
-      {...(following ? {} : { soundPace: "step" as const, turnCues: false })}
-      foot={
-        <ReplayControls
-          index={index}
-          count={seen.length}
-          playing={playing}
-          moveLabel={moveText(here.frame.seq, snapshot.frame.seq + 1)}
-          onGo={(to) => {
-            setPlaying(false);
-            goTo(to);
-          }}
-          onPlay={setPlaying}
-        />
-      }
-    />
+    <>
+      {following ? null : <SteppedTheme seen={here} />}
+      <GameScreen
+        {...screen}
+        frame={here.frame}
+        log={snapshot.log.slice(0, here.logCount)}
+        era={here.era}
+        deadlines={following ? deadlines : undefined}
+        menu={menu}
+        {...(following ? {} : { soundPace: "step" as const, turnCues: false })}
+        foot={
+          <ReplayControls
+            index={index}
+            count={seen.length}
+            playing={playing}
+            moveLabel={moveText(here.frame.seq, snapshot.frame.seq + 1)}
+            onGo={(to) => {
+              setPlaying(false);
+              goTo(to);
+            }}
+            onPlay={setPlaying}
+          />
+        }
+      />
+    </>
   );
 }
