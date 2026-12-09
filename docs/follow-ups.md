@@ -197,11 +197,6 @@ onTap, true)`), before `mapControl.ts` can swallow the click that ends a map dra
 
 ## Tests and tooling
 
-- `.github/workflows/ci.yml`, fuzz job: `git diff ... | grep -qx 'tools/gates/fuzz-games\.mjs'` is a pipe under
-  pipefail, so grep quitting early can fail the writer and read as "the sizing script is unchanged" (2,000 games).
-  Use the here-string form the test-count and changes jobs use. `changedSince` (`tools/gates/fuzz-games.mjs:30`) also
-  lists a renamed file only under its new name, so moving a core file out of the core plays 2,000 games; use
-  `--no-renames` as `tools/gates/docs-only.mjs` does. [4 Dec 2026, pipeline speedups review]
 - `tools/gemini-audit.mjs` has no mode to audit several merged pull requests in one agy call, so the "agy audit owed"
   list is worked through with one `pr <n>` call each. An `owed <n...>` mode would spend one call. [4 Dec 2026,
   pipeline speedups item E]
@@ -232,9 +227,6 @@ onTap, true)`), before `mapControl.ts` can swallow the click that ends a map dra
 - `packages/app/e2e/bigScreenStates.e2e.ts:30-48`: `COMPARED` checks only the height of the lifted card, the decision
   card, the scoring card and the scoring total; an unscaled width that wraps text taller can pass the height range
   (`uiScale.test.ts` guards their stylesheets' px values). [4 Dec 2026, agy's note on #893]
-- CI: an e2e shard is cancelled when its "Install Chromium" step is slow and the job reaches its 15-minute limit; a
-  rerun passes. Cache the browser, or give the step its own limit (`.github/workflows/`, by day only). [4 Dec 2026,
-  CI on #901]
 - The local Supabase stack no longer starts on Windows from a folder as long as `C:/Antigravity/td-673`
   (`ENAMETOOLONG`, CLI 3.2.0 and 3.5.0 alike). The likely cause: the CLI mounts each file the functions import one by
   one, about 284 files and 36,300 characters there by estimate, past Windows' 32,767; from `C:/t` (about 26,700) it
@@ -259,10 +251,6 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   issues then, or mark agent comments so the queue stops relying on the author (7 Nov 2026, review of #540).
 - `tools/gates/test-count.mjs:153-159` `heldByOwner` trusts a `held` label added by astevegreen, which agents now add
   too while gh is signed in as the owner, so a PR an agent held may drop tests (7 Nov 2026, review of #540).
-- ci.yml's test-count job writes `$RUNNER_TEMP/pr-events.ndjson` (the `held` label history) before the pull
-  request's own `pnpm install` runs, so an install script from the pull request could rewrite it before
-  `tools/gates/test-count.mjs` reads it (#587 only covers the tests the script runs). Fetch the events after the
-  install, or keep them where the pull request's code can't write. [21 Nov 2026, agy on #589]
 - The two sister repos' copies of `tools/gemini/gemini-api.mjs` still lack the TLS handshake limit this repo's
   `postApi` gained in #608 (a tunnel that opens but carries nothing waits the full 10 minutes there); copy it, with
   its test in `gemini-proxy.test.mjs`, and the `PASS_ON` line in `tools/gemini/agy.mjs` that moves that reason on to
@@ -307,11 +295,6 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - Past 350 lines on main (15a0de3), outside `tools/sprint`, `tools/hooks` and `tools/gates`: `tools/gemini/agy.mjs`
   (402), `tools/gemini/agy.test.mjs` (401) and `tools/gemini-audit.mjs` (400). Split each by what it covers when
   next touched. [1 Dec 2026, overnight audit rotation]
-
-- CI's `db` job can fail before any test runs with "failed to bind host port 0.0.0.0:44324/tcp: address already in
-  use": the local stack's ports (`packages/server/supabase/config.toml`, 443xx since #389) lie inside Linux's
-  temporary port range, so a runner may already hold one. Reserve them in the job (`.github/workflows/ci.yml`) or
-  retry the start; a workflow change needs a day session. [30 Nov 2026, run 46473848866 on #794]
 
 - The opening-picks panel (#779) shows only when a frame has both opening cards in `inPlay`; when the rival's card
   resolves first with no human decision no frame does, so it is skipped that turn. Fix: a public engine event
