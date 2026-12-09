@@ -152,6 +152,27 @@ describe("a match that can't be resigned is voided (the owner's decision, 9 Dec 
     expectVoided(w);
   });
 
+  it("a resignation beaten by the opponent's move is tried again, not voided: the opponent still wins", async () => {
+    const w = world();
+    const load = w.store.load.bind(w.store);
+    let raced = false;
+    w.store.load = async (id) => {
+      const loaded = await load(id);
+      if (!raced && loaded !== null) {
+        raced = true; // the opponent's move lands between the resignation's read and its save
+        const { record, secret, frames } = w.store.stored(id)!;
+        await w.store.commit(id, record.seq, { record: { ...record, seq: record.seq + 1 }, secret, frames });
+      }
+      return loaded;
+    };
+    expect((await handleDeleteAccount(w.deps, post("token-alice", YES))).status).toBe(200);
+    expect(w.logged).toContain("delete-account match=ranked-1 error=staleSeq");
+    expect(w.logged.join()).not.toContain("voided");
+    for (const id of w.ids) {
+      expect(w.store.stored(id)!.record.status).toEqual({ kind: "over", winner: "sae", reason: "resigned" });
+    }
+  });
+
   it("a match that resigns normally still ends as a resignation, beside one that is voided", async () => {
     const w = world();
     w.deps.ruleset = (id) => (id === officialRuleset.id ? undefined : (rulesetFor(id) ?? undefined));

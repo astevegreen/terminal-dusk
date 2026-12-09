@@ -2,7 +2,10 @@
 // The result screen's rating change, through the hook and the screen that wires it (#680, #734): the change comes
 // from the match's own `rating_change` row, so it is right when the game was already over at open, it waits and asks
 // again while the row is not there, and an unranked game shows nothing.
+import { VOID_REASON } from "@terminal-dusk/host";
+import type { Frame } from "@terminal-dusk/host";
 import { act } from "react";
+import { baseFrame, withMap } from "../game/test/mapFixture.ts";
 import { describe, expect, it } from "vitest";
 import { settle, testScreen } from "../test/screen.ts";
 import { PLAYER, TOKEN, createFakeLobby } from "./test/fakeLobby.ts";
@@ -117,6 +120,31 @@ describe("the online game screen wires the rating change into the result screen"
     await render(<Shown game={gameOver()} play={play} onBack={() => {}} ratings={source} />);
     await settleAll();
     expect(screen.querySelector('[data-testid="rating-change"]')?.textContent).toBe("Rating: 1512, up 12");
+  });
+
+  it("a ranked game voided by account deletion rates nobody: no rating line and no rating_change read", async () => {
+    const { fake, source } = setup();
+    fake.answerNext({ status: 200, body: [{ ranked: true }] });
+    fake.answerNext({ status: 200, body: [] });
+    const frame = withMap(baseFrame());
+    const voided = {
+      ...frame,
+      view: {
+        ...frame.view,
+        public: { ...frame.view.public, status: { kind: "over", winner: null, reason: VOID_REASON } },
+      },
+    } as Frame;
+    const snapshot = { ...LOADING_SNAPSHOT, turn: "over" as const, frame: voided };
+    const game: OnlineGame = {
+      subscribe: () => () => {},
+      getSnapshot: () => snapshot,
+      answer: () => Promise.resolve(),
+      close: () => {},
+    };
+    await render(<Shown game={game} play={play} onBack={() => {}} ratings={{ ...source, tries: 1 }} />);
+    await settleAll();
+    expect(screen.querySelector('[data-testid="rating-change"]')).toBeNull();
+    expect(urls(fake).filter((url) => url.includes("rating_change"))).toEqual([]);
   });
 
   it("says the rating has not updated yet when the row is not there, and shows no line without a source", async () => {
