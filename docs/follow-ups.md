@@ -138,6 +138,12 @@ request for any blockers, and deletes the numbers here.
   screen from `packages/app/src/online/OnlineGameView.tsx`) already show the next decision's deadline; the menu's turn
   and deadline lines and the Details deadline now keep the step the screen shows (`game/movePlayer/heldAt.tsx`). Hold
   the rings the same way, through the held screen. [9 Dec 2026, architect on the #785 follow-up]
+- Zoomed in, the move's summary and lasting chips stand below the region header (`packages/app/src/game/lastingChips.css`),
+  but the header drops under the map tools' row by a container query on the map (`game/map/regionHeader.css`), which
+  the notes are outside. They follow it by a media query for a screen held upright; a window under 700 px wide held
+  sideways whose map is not wide enough for the tools' block still has the summary over the header. Put the notes
+  inside the map's container, or give the header an anchor the notes can follow. [9 Dec 2026, reviewer on the
+  move-summary-header fix]
 - Design question: a click on a country while your own move's events play (each own beat is 0.35 s at Normal and
   faster, `movePlayer/moveSpeed.ts` `ownBeatMs`) only skips to the end of them: the held screen has no decision or
   answers (`packages/app/src/game/movePlayer/MovePlayer.tsx` `withHeld`), and by design (#885) the skip comes after

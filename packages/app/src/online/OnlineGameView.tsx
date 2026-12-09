@@ -133,11 +133,10 @@ export function OnlineGameView({
           endPanels={{ onReplay, onNewGame: back, onHome: home }}
           deadlines={turn === "over" ? undefined : snapshot.rings}
           // Details shows the deadline in full, with whose it is (#504).
-          extraDetails={
-            timed === null
-              ? undefined
-              : heldDeadline((held) => <p data-testid="deadline-detail">{deadlineDetail(held, frame.viewer)}</p>)
-          }
+          // Held like the menu's line: while the last walk shows a step that had a deadline, both still show it.
+          extraDetails={heldDeadline((held) => (
+            <p data-testid="deadline-detail">{deadlineDetail(held, frame.viewer)}</p>
+          ))}
         />
       ) : (
         <div style={BAR}>

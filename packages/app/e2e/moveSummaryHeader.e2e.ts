@@ -1,6 +1,7 @@
 // The rival's move summary and the region header together (#892, #773): zoomed in, the header spans the top of the map,
 // and the summary line and the lasting chips under it stand below the header, so both read whole. On the whole map
-// (no header) the summary stays at the top of the map. At 844x390 (at density 2 and 3), 1280x800 and 2560x1440,
+// (no header) the summary stays at the top of the map. At 844x390 (at density 2 and 3), 1280x800, 2560x1440 and
+// held upright at 390x844,
 // zoomed as deep as the map goes, on the real game view (e2e/notes/).
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
@@ -57,6 +58,16 @@ test.describe("at 2560x1440", () => {
     await zoomDeep(page, page.getByTestId("map-area"));
     await expectBelowHeader(page);
     await shoot(page, testInfo, "summary-header", "deep-2560");
+  });
+});
+
+test.describe("on a phone held upright, 390x844 at density 3", () => {
+  test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 });
+  test("zoomed in, the summary stands below the region header under the map tools", async ({ page }, testInfo) => {
+    await summaryShown(page);
+    await zoomDeep(page, page.getByTestId("map-area"));
+    await expectBelowHeader(page);
+    await shoot(page, testInfo, "summary-header", "deep-upright");
   });
 });
 

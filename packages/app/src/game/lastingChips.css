@@ -23,6 +23,14 @@
 .game:has(.dm[data-mode="map"] .dm-world[data-whole="false"]) > .move-notes {
   margin-top: calc(var(--map-header-h) + 1px + 4 * var(--ui-px));
 }
+/* A narrow screen held upright: the header sits under the map tools' row (regionHeader.css), so the notes do too. The
+   header's rule is a container query on the map, which the notes are not inside; held upright, a screen under 700 px
+   is always in that case. */
+@media (max-width: 699px) and (orientation: portrait) {
+  .game:has(.dm[data-mode="map"] .dm-world[data-whole="false"]) > .move-notes {
+    margin-top: calc(var(--game-tools-row) + var(--map-header-h) + 1px + 4 * var(--ui-px));
+  }
+}
 .game > .move-notes:empty {
   display: none;
 }

@@ -7,12 +7,15 @@
 import type { GameEvent, Viewer } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { firstDeckRuleset, sixRegionMapConfig } from "@terminal-dusk/host/first-deck";
+import { act } from "react";
 import type { ReactNode } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { pointsOf } from "../displayText.ts";
 import type { OnlineGameSnapshot } from "../online/onlineGame.ts";
 import { OnlineGameView } from "../online/OnlineGameView.tsx";
 import { WatchView } from "../online/watch/WatchView.tsx";
+import { MoveSpeedContext } from "./movePlayer/SpeedControl.tsx";
+import { speedAt } from "./movePlayer/test/moveFixture.tsx";
 import { testScreen } from "../test/screen.ts";
 import { cardAffiliation, cardName, cardQuestion } from "../testMode/fixture.ts";
 import type { Snapshot, TestSession } from "../testMode/session.ts";
@@ -225,6 +228,37 @@ describe("what the online and watch menus say during an era's scoring walk (#785
     expect(menuText()).toContain("Waiting for SAE");
     expect(menuText()).toContain("8 hours left");
     expect(detail()).toContain("SAE's deadline");
+  });
+
+  it("online: while SAE's move plays the menu keeps the step before it, then catches up", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const before = openingFrame("lio");
+      const settings = speedAt("normal");
+      const draw = (snapshot: OnlineGameSnapshot) => (
+        <MoveSpeedContext.Provider value={settings}>
+          <OnlineGameView snapshot={snapshot} game={onlineGame} onBack={() => undefined} {...display} />
+        </MoveSpeedContext.Provider>
+      );
+      await render(draw({ ...online(before, "rival"), deadline: deadline("sae", 5) }));
+      const country = before.view.public.map!.countries[0]!.id;
+      const moved: Frame = {
+        ...laterFrame(before),
+        events: [{ kind: "influencePlaced", visibility: "public", side: "sae", country, cost: 1 }],
+      };
+      await render(draw({ ...online(moved, "mine"), deadline: deadline("lio", 9) }));
+      expect(screen.querySelector('[data-testid="beat-line"]')).not.toBeNull();
+      expect(menuText()).not.toContain("Your move");
+      expect(detail()).toContain("SAE's deadline");
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(5_000);
+      });
+      expect(screen.querySelector('[data-testid="beat-line"]')).toBeNull();
+      expect(menuText()).toContain("Your move");
+      expect(detail()).toContain("Your deadline");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("watching: the waiting line keeps the step before the scoring until Continue", async () => {
