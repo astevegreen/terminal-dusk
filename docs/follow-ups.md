@@ -179,6 +179,9 @@ request for any blockers, and deletes the numbers here.
 - A lasting chip set during a move drops out until the move ends when a later beat follows (Maastricht Treaty, then a
   LIO spend): hold it as `useBeatEvent`'s `held` does (`packages/app/src/game/lastingChips.tsx`). [5 Dec 2026,
   agy's note on #939]
+- At 844x390 zoomed in, the move's summary line after the rival's move ("SAE played … for 3 points: Estonia +1.",
+  `packages/app/src/game/movePlayer/moveSummary.ts`) lies over the right half of the region header, hiding part of
+  its name and numbers (seen on the e2e/moves page, 9 Dec 2026). [9 Dec 2026, screen check on the #891 fixes]
 
 ## Tests and tooling
 
