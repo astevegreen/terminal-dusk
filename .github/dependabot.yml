@@ -17,6 +17,9 @@ updates:
     ignore:
       # TypeScript moves by the TypeScript 7 plan in docs/follow-ups.md, not by Dependabot.
       - dependency-name: typescript
+      # @types/node's major follows the Node version CI and `engines` run (24), so it moves when Node does.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /

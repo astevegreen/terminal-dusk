@@ -9,26 +9,33 @@ import type { CardId, GameEvent, GameState, Side } from "./types.ts";
  * `side` discards `count` cards from its hand. Each one is picked with one nextInt over the cards still in
  * the hand, from `secret.rng`, which gets the generator's new state. A hand of `count` cards or fewer goes
  * whole, with no draw from the generator. The cards left keep their order; the discarded ones go to the end
- * of the discard pile in hand order, and leave the rival's knowledge. Emits cardsDiscarded, even for none.
+ * of the discard pile in hand order, and leave the rival's knowledge. Emits cardsDiscarded, even for none; `by` is the
+ * side that played the card.
  */
-export function discardFromHand(state: GameState, side: Side, count: number, events: GameEvent[]): void {
+export function discardFromHand(state: GameState, side: Side, count: number, events: GameEvent[], by: Side): void {
   const hand = state.private[side].hand;
-  discardChosen(state, side, hand.length <= count ? hand : pickAtRandom(state, hand, count), events);
+  discardChosen(state, side, hand.length <= count ? hand : pickAtRandom(state, hand, count), events, by);
 }
 
 /**
  * `side` discards the cards of its hand that are in `chosen`: the cards left keep their order; the discarded
  * ones go to the end of the discard pile in hand order, without their events, and leave the rival's
- * knowledge. Emits cardsDiscarded, even for none.
+ * knowledge. Emits cardsDiscarded (its `by` is the side the discard belongs to), even for none.
  */
-export function discardChosen(state: GameState, side: Side, picked: readonly CardId[], events: GameEvent[]): void {
+export function discardChosen(
+  state: GameState,
+  side: Side,
+  picked: readonly CardId[],
+  events: GameEvent[],
+  by: Side,
+): void {
   const hand = state.private[side].hand;
   const chosen = new Set(picked);
   const discarded = hand.filter((card) => chosen.has(card));
   state.private[side].hand = hand.filter((card) => !chosen.has(card));
   for (const card of discarded) forgetCard(state, side, card);
   state.public.discard.push(...discarded);
-  events.push({ kind: "cardsDiscarded", visibility: "public", side, cards: discarded });
+  events.push({ kind: "cardsDiscarded", visibility: "public", side, by, cards: discarded });
 }
 
 /** `count` cards of `hand`, which holds more: one nextInt each over the cards not yet picked. */

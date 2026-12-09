@@ -13,6 +13,7 @@ import {
   overlayOf,
   resultAfterMs,
   risesOf,
+  spendAfter,
   withInfluence,
 } from "./countryBeat.ts";
 
@@ -171,6 +172,13 @@ describe("the points count down on the banner", () => {
     expect(countdownAt(foldSpend(null, move), [placed("e2")], 0)).toBeNull();
     expect(countdownAt(null, [placed("e2")], 0)).toBeNull();
     expect(countdownAt(null, [{ kind: "playPassed", visibility: "public", side: "sae" }], 0)).toBeNull();
+  });
+
+  it("another side's placement is no part of the points a side is spending", () => {
+    const lio = { ...placed("e2"), side: "lio" } as GameEvent;
+    expect(foldSpend(foldSpend(null, [spent(3)]), [lio])?.left).toBe(3);
+    expect(countdownAt(foldSpend(null, [spent(3)]), [lio], 0)).toBeNull();
+    expect(spendAfter({ side: "sae", amount: 3, left: 3 }, lio)).toEqual({ side: "sae", amount: 3, left: 3 });
   });
 
   it("says 1 point for one", () => {
