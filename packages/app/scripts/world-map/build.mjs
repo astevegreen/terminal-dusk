@@ -9,7 +9,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 import { buildTiles } from "./sharpTiles.mjs";
-import { bordersPath, countriesOf, crimeaOf, gameShapes, projectorOf } from "./geometry.mjs";
+import { bordersPath, countriesOf, crimeaOf, gameShapes, projectorOf, relativePath } from "./geometry.mjs";
 
 const app = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const world = join(app, "src/game/map/world");
@@ -30,9 +30,11 @@ function buildArt(dir, crop) {
   const features = JSON.parse(readFileSync(join(dir, COUNTRIES), "utf8")).features;
   const countries = countriesOf(features);
   const project = projectorOf(crop);
+  // Written in relative commands (relativePath): the same points, about half the bytes.
+  const shapes = gameShapes(countries, project, crop, crimeaOf(features));
   const art = {
-    shapes: gameShapes(countries, project, crop, crimeaOf(features)),
-    borders: bordersPath(countries, project, crop),
+    shapes: Object.fromEntries(Object.entries(shapes).map(([id, d]) => [id, relativePath(d)])),
+    borders: relativePath(bordersPath(countries, project, crop)),
   };
   const empty = Object.entries(art.shapes).filter(([, d]) => d === "");
   if (empty.length > 0) throw new Error(`No shape for ${empty.map(([id]) => id).join(", ")}`);

@@ -9,17 +9,31 @@ import { WORLD_ART } from "./worldArt.ts";
 
 type Ring = readonly (readonly [number, number])[];
 
-/** A shape path's rings: it is only M, L and Z with numbers to a tenth (the build makes nothing else). */
+/**
+ * A path's pieces as absolute points: the build writes only relative `m`, `l` and `z` (each point a step from the one
+ * before, to a tenth of a unit), and a `z` puts the pen back at its piece's start.
+ */
 function ringsOf(d: string): Ring[] {
-  return d
-    .split("M")
-    .filter((part) => part !== "")
-    .map((part) =>
-      part
-        .replace(/Z$/, "")
-        .split("L")
-        .map((pair) => pair.split(" ").map(Number) as unknown as readonly [number, number]),
-    );
+  const rings: [number, number][][] = [];
+  let at: [number, number] = [0, 0];
+  let start = at;
+  for (const [, command, rest] of d.matchAll(/([mMlz])([^mMlz]*)/g)) {
+    if (command === "z") {
+      at = start;
+      continue;
+    }
+    if (command === "M") at = [0, 0];
+    const n = [...rest!.matchAll(/-?\d*\.?\d+/g)].map((m) => Number(m[0]));
+    for (let i = 0; i < n.length; i += 2) {
+      at = [Math.round((at[0] + n[i]!) * 10) / 10, Math.round((at[1] + n[i + 1]!) * 10) / 10];
+      if (command.toLowerCase() === "m" && i === 0) {
+        start = at;
+        rings.push([]);
+      }
+      rings.at(-1)!.push(at);
+    }
+  }
+  return rings;
 }
 
 /** Whether a point is inside a shape, by the even-odd rule over all its rings. */
@@ -33,9 +47,11 @@ function inside(rings: Ring[], x: number, y: number): boolean {
   return hits % 2 === 1;
 }
 
-/** A point of a path: x and y, each to a tenth of a unit. */
-const NUM = "-?\\d+(?:\\.\\d)?";
-const XY = `${NUM} ${NUM}`;
+/** A relative path's numbers, each a step to a tenth of a unit (as short as SVG allows: "3", "1.2", ".5", "-.5"). */
+const NUM = /-?(?:\d+(?:\.\d)?|\.\d)/g;
+/** A relative path: a first absolute `M` (so shapes can be joined end to end), then `m`, `l` and `z` with only those numbers and spaces between them. */
+const SHAPE = /^M[-\d. ]+l[-\d. ]+z(m[-\d. ]+l[-\d. ]+z)*$/;
+const BORDER = /^M[-\d. ]+(l[-\d. ]+)?(m[-\d. ]+(l[-\d. ]+)?)*$/;
 
 const map = sixRegionMapConfig().setup.map!;
 
@@ -45,12 +61,18 @@ describe("the world artwork", () => {
     expect(WORLD_ART.credit).toBe("Blue Marble imagery: NASA Earth Observatory");
   });
 
-  it("has a shape of lines to a tenth of a unit for every country of the game", () => {
-    for (const c of map.countries) expect(WORLD_ART.shapes[c.id], c.id).toMatch(new RegExp(`^(M${XY}(L${XY})+Z)+$`));
+  it("has a shape of lines to a tenth of a unit for every country of the game, in relative commands", () => {
+    for (const c of map.countries) expect(WORLD_ART.shapes[c.id], c.id).toMatch(SHAPE);
+  });
+
+  it("draws shapes joined into one path (a region's tint) where each draws alone, so every shape starts with an absolute move", () => {
+    const ids = map.countries.map((c) => c.id);
+    const alone = ids.flatMap((id) => ringsOf(WORLD_ART.shapes[id]!));
+    expect(ringsOf(ids.map((id) => WORLD_ART.shapes[id]!).join(""))).toEqual(alone);
   });
 
   it("keeps tenths: most points are not whole numbers, so lines draw smooth at the deepest zoom (#878)", () => {
-    const numbers = [...WORLD_ART.borders.matchAll(/-?\d+(\.\d)?/g)].map((m) => m[0]);
+    const numbers = [...WORLD_ART.borders.matchAll(NUM)].map((m) => m[0]);
     expect(numbers.filter((n) => n.includes(".")).length / numbers.length).toBeGreaterThan(0.7);
   });
 
@@ -63,17 +85,14 @@ describe("the world artwork", () => {
   });
 
   it("draws the borders as one path of lines to a tenth of a unit, mostly inside the map", () => {
-    expect(WORLD_ART.borders).toMatch(new RegExp(`^(M${XY}(L${XY})+)+$`));
-    const points = [...WORLD_ART.borders.matchAll(new RegExp(`(${NUM}) (${NUM})`, "g"))].map((m) => [
-      Number(m[1]),
-      Number(m[2]),
-    ]);
-    const within = points.filter(([x, y]) => x! >= 0 && x! <= WORLD_SIZE.w && y! >= 0 && y! <= WORLD_SIZE.h);
+    expect(WORLD_ART.borders).toMatch(BORDER);
+    const points = ringsOf(WORLD_ART.borders).flat();
+    const within = points.filter(([x, y]) => x >= 0 && x <= WORLD_SIZE.w && y >= 0 && y <= WORLD_SIZE.h);
     expect(within.length / points.length).toBeGreaterThan(0.95);
   });
 
-  it("keeps the shapes and borders under 600 KB (about 150 KB zipped), so the map loads quickly on a phone", () => {
-    // Was 300 KB for whole units; tenths of a unit (#878) double it, and zipping brings it far below that.
-    expect(JSON.stringify({ shapes: WORLD_ART.shapes, borders: WORLD_ART.borders }).length).toBeLessThan(600 * 1024);
+  it("keeps the shapes and borders under 300 KB (about 150 KB zipped), so the map loads quickly on a phone", () => {
+    // Was 300 KB for whole units and 546 KB for tenths of a unit (#878) in absolute commands; relative ones halve that.
+    expect(JSON.stringify({ shapes: WORLD_ART.shapes, borders: WORLD_ART.borders }).length).toBeLessThan(300 * 1024);
   });
 });
