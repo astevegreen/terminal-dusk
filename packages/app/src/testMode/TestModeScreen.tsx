@@ -7,6 +7,7 @@ import { GameScreen } from "../game/GameScreen.tsx";
 import { ReplayScreen } from "../replay/ReplayScreen.tsx";
 import type { ReplayRecording } from "../replay/recording.ts";
 import { pointsOf } from "../displayText.ts";
+import { refusalLine } from "../refusalText.ts";
 import { cardAffiliation, cardName, cardQuestion, fixtureRuleset } from "./fixture.ts";
 import { createTestSession } from "./session.ts";
 import type { Snapshot, TestSession } from "./session.ts";
@@ -82,7 +83,7 @@ export function TestModeView({
           </button>
         )}
         <p data-testid="refusal" role="status">
-          {snapshot.refusal ? `Refused: ${snapshot.refusal}` : "No refusal"}
+          {snapshot.refusal ? refusalLine(snapshot.refusal) : "No refusal"}
         </p>
       </div>
       {frame && (

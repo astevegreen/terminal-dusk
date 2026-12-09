@@ -104,6 +104,35 @@ describe("the app with real entitlements (#686)", () => {
     expect(screen.textContent).toContain(CHECKING);
   });
 
+  it("shows no readable Full Game tag until the check answers, so an owner never sees the free player's", async () => {
+    const fake = fakeEntitlements();
+    fake.answerNext({ status: 200, body: [WEB_ROW] });
+    const release = fake.hold();
+    await mount(true, fake);
+    // The tags keep their place, hidden and unread, so nothing moves when the answer comes.
+    const tags = (): HTMLElement[] => [...screen.querySelectorAll<HTMLElement>(".home-tag")];
+    expect(tags()).toHaveLength(2);
+    for (const tag of tags()) {
+      expect(tag.className).toContain("home-tag-pending");
+      expect(tag.getAttribute("aria-hidden")).toBe("true");
+    }
+    release();
+    await settle();
+    expect(tags()).toHaveLength(0);
+  });
+
+  it("shows the tags plainly once the check says the player is free", async () => {
+    const fake = fakeEntitlements();
+    const release = fake.hold();
+    await mount(true, fake);
+    expect(screen.querySelector(".home-tag-pending")).not.toBeNull();
+    release();
+    await settle();
+    const tags = [...screen.querySelectorAll<HTMLElement>(".home-tag")];
+    expect(tags).toHaveLength(2);
+    expect(tags.some((tag) => tag.className.includes("pending") || tag.hasAttribute("aria-hidden"))).toBe(false);
+  });
+
   it("shows a failed check in words, on the home screen and the side picker, and Try again reads again", async () => {
     const fake = fakeEntitlements();
     fake.answerNext("throw");
