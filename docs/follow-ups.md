@@ -68,10 +68,6 @@ request for any blockers, and deletes the numbers here.
 - A country or region the tutorial coach explains gets no ring while the map is zoomed or dragged away from it
   (`packages/app/src/tutorial/coachLayout.ts` `targetBox`): once the map offers a way to bring a place into view
   (`packages/app/src/game/map/mapControl.ts`), use it as the step shows. [30 Nov 2026, #781]
-- The online log marks a late side's `pointsSpent` by the event's side alone (`packages/app/src/online/gameText.ts`
-  `isMoveOf`), and a card's event can give points without an answer. If a card ever gives rival-granted points inside
-  that side's own stand-in run, the line reads "Played for X" although the stand-in chose nothing; no content card is
-  known to do that today. (A discard is told by its `by` now.) [26 Nov 2026, reviewer and agy on #633]
 - `docs/design/core-loop.md` has a new "Missed deadlines" section (#611) with no Notion promotion entry in its header:
   record it at the next promotion. [22 Nov 2026, agy on #611]
 - Decided, no engine change: a game with no map has no era in its frame (`packages/engine/src/createGame.ts:84-92`

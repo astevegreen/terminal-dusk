@@ -55,10 +55,14 @@ export function standInEntry(side: Side, line: LogLine): LogLine {
   return { text: standInLine(side, line.text), parts: [standInLine(side, ""), ...line.parts] };
 }
 
-/** The event kinds that are a side's own move, so a stand-in step marks them when they are the covered side's. */
+/**
+ * The event kinds that are a side's own move, so a stand-in step marks them when they are the covered side's. A spend
+ * (pointsSpent) is not one: a card's event can give a side points it never chose. The choice behind a spend is marked
+ * through the card played for its points (cardPlayed) and what the points went to (Decision (architect), online-log
+ * stand-in follow-up).
+ */
 const MOVE_KINDS: ReadonlySet<GameEvent["kind"]> = new Set<GameEvent["kind"]>([
   "cardPlayed",
-  "pointsSpent",
   "influencePlaced",
   "intervened",
   "realigned",
