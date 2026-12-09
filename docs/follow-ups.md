@@ -313,11 +313,6 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   temporary port range, so a runner may already hold one. Reserve them in the job (`.github/workflows/ci.yml`) or
   retry the start; a workflow change needs a day session. [30 Nov 2026, run 46473848866 on #794]
 
-- The opening-picks panel (#779) shows only when a frame has both opening cards in `inPlay`; when the rival's card
-  resolves first with no human decision no frame does, so it is skipped that turn. Fix: a public engine event
-  `openingRevealed` (cards in resolve order and who picked, pushed in `revealOpening`, `packages/engine/src/turn.ts`),
-  its log line and sound entry, re-recorded goldens, and `openingPicks` reading it from `frame.events`. See the
-  architect's decision on #779. [30 Nov 2026, #779]
 - An online replay does not mark the steps the host played for a late side: `ReplayFrame`
   (`packages/host/src/types.ts:127-128`) has no `standIn`, and `hostArchive` rebuilds frames from the answer log, so
   a replay's log never shows "Played for LIO (deadline passed):". The stored `match_event.stand_in` rows or the log's
