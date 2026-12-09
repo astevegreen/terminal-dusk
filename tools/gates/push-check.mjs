@@ -33,7 +33,7 @@ function toolTests(files, exists) {
       if (m) tests.add(typeof test === "string" ? test : test(m));
     }
   }
-  return [...tests].filter(exists).sort(byName);
+  return [...tests].filter((test) => exists(test)).sort(byName);
 }
 
 // One `vitest related` run per package with changed code, from that package's folder.
