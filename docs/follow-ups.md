@@ -51,19 +51,6 @@ request for any blockers, and deletes the numbers here.
 
 ## App, host and server
 
-- Neighbour lines stay bright for every country the latest move touched (`packages/app/src/game/map/DrawnMap.tsx:160`
-  lights `touched`), not only for one pointed at, tapped or offered in a decision as #880 asks. [4 Dec 2026, agy's
-  note on #899]
-- The home box centres itself by `calc(46 * var(--ui-px))` and `calc(24 * var(--ui-px))`
-  (`packages/app/src/game/map/homeBoxes.css:18`), while `placeOf` (`Marker.tsx:71`) subtracts the unscaled layout
-  pixels (`MARKER.w / 2`, `MARKER.h / 2`): where `--ui-px` is not 1px (a big screen) the box may sit off its link's
-  end. [4 Dec 2026, agy's note on #899]
-- `packages/app/src/game/map/linkLight.ts:16-24` clears a country's lit neighbour lines only on `pointerout`: a
-  `pointercancel`, or pointer capture during a drag, can leave them lit until hovered and left again. [4 Dec 2026,
-  agy's note on #899]
-- A sharp-map tile that fails while `navigator.onLine` is still true is never tried again: `tilesToHold` keeps it held
-  and `show()` sets a tile's `src` only once (`packages/app/src/game/map/SharpTiles.tsx`), and the `online` listener
-  runs only after the browser went offline. The tile stays soft until a reload. [4 Dec 2026, agy's note on #900]
 - The points countdown's `spendAfter` (`packages/app/src/game/movePlayer/countryBeat.ts:149`) does not check the
   event's side, and `moveQueue.ts` does not clear the spend when a move ends or the side changes, as it does the trail.
   No card does it today; a future card step that places influence without a `pointsSpent` first would resume the

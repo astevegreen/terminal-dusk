@@ -1,6 +1,6 @@
 // The neighbour line a mouse points at (#880): lines are quiet until the country under the pointer is one end of them.
 // The pointer's lines are marked data-point straight on the drawing, outside React renders (as the map's zoom is,
-// Decision 6); the lines of a country that is tapped, touched or offered are marked data-lit by DrawnMap.
+// Decision 6); the lines of a country that is tapped or offered are marked data-lit by DrawnMap.
 import type { PointerEvent } from "react";
 
 const linesOf = (world: Element, country: string): Element[] =>
@@ -21,4 +21,15 @@ export function pointAt(event: PointerEvent<HTMLElement>, on: boolean): void {
   if (country === undefined || world === null) return;
   if (!on && event.relatedTarget instanceof Node && marker?.contains(event.relatedTarget) === true) return;
   for (const line of linesOf(world, country)) line.toggleAttribute("data-point", on);
+}
+
+/**
+ * Puts out every pointed-at line (it listens on the map's viewport, where the drag's capture goes): a `pointercancel`, or a drag that takes the pointer's capture (`lostpointercapture`),
+ * can end a mouse's stay over a marker with no `pointerout`, which would leave the lines marked until the mouse
+ * entered and left again.
+ */
+export function clearPoint(event: PointerEvent<HTMLElement>): void {
+  const here = event.currentTarget;
+  const world = here.closest(".dm-world") ?? here.querySelector(".dm-world");
+  for (const line of world?.querySelectorAll(".dm-link[data-point]") ?? []) line.removeAttribute("data-point");
 }

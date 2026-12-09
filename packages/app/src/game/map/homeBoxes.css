@@ -1,7 +1,7 @@
 /* The home boxes (#880), drawn like the game's other pieces: a thin frame in the side's light colour, the side's emblem,
    "HOME" in small capitals and the home's real name ("United States", "Russia · China"), on the same dark see-through
    backing as a country's plaque. The box keeps its screen size at every zoom (it undoes --dm-scale, as a plaque does),
-   centred where the layout's 92 by 48 box stood. Colours and sizes come from mapTheme.css and the side settings. */
+   centred on the point its links end at (left and top are that point). Colours and sizes come from mapTheme.css and the side settings. */
 .dm-home {
   position: absolute;
   box-sizing: border-box;
@@ -15,7 +15,7 @@
   box-shadow: 0 1px calc(4 * var(--ui-px)) color-mix(in srgb, var(--map-halo) 60%, transparent);
   color: var(--map-marker-text);
   font: 600 var(--type-map-10) / 1.1 var(--map-name-font);
-  translate: calc(calc(46 * var(--ui-px)) - 50%) calc(calc(24 * var(--ui-px)) - 50%);
+  translate: -50% -50%;
   scale: calc(1 / var(--dm-scale, 1));
   /* Over the regions' labels (regionLabels.css, #773). */
   z-index: 1;

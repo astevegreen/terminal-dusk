@@ -3,7 +3,7 @@
 // and not put out by moving between the marker's own parts.
 import type { PointerEvent } from "react";
 import { beforeEach, describe, expect, it } from "vitest";
-import { pointAt } from "./linkLight.ts";
+import { clearPoint, pointAt } from "./linkLight.ts";
 
 let world: HTMLElement;
 let markers: HTMLElement;
@@ -46,6 +46,23 @@ describe("pointing at a country's marker", () => {
     pointAt(event(plaque, "mouse", badge), false);
     expect(marked()).toEqual(["cuba"]);
     pointAt(event(plaque, "mouse", world), false);
+    expect(marked()).toEqual([]);
+  });
+
+  it("puts the lines out from the map's viewport (an ancestor of the world), where a drag's pointer capture goes", () => {
+    const view = document.createElement("div");
+    view.className = "dm-view";
+    world.before(view);
+    view.append(world);
+    pointAt(event(plaque, "mouse"), true);
+    expect(marked()).toEqual(["cuba"]);
+    clearPoint({ currentTarget: view } as unknown as PointerEvent<HTMLElement>);
+    expect(marked()).toEqual([]);
+  });
+
+  it("puts the lines out when called from inside the world too", () => {
+    pointAt(event(plaque, "mouse"), true);
+    clearPoint(event(plaque, "mouse"));
     expect(marked()).toEqual([]);
   });
 });

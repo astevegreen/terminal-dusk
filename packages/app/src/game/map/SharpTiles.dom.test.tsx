@@ -7,6 +7,7 @@ import { act, Profiler } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { settle, testScreen } from "../../test/screen.ts";
 import { SharpTiles, SharpTilesWanted } from "./SharpTiles.tsx";
+import { RETRY_DELAYS_MS } from "./sharpTiles.ts";
 
 const tiles = Array.from({ length: 8 }, (_, i) => `tile-${i}.webp`);
 const size = { w: 1960, h: 826 };
@@ -130,6 +131,85 @@ describe("the sharp picture's tiles", () => {
       imgs[2]!.dispatchEvent(new Event("error"));
     });
     expect(shown()).toEqual([false, true, false, false, false, false, false, false]);
+  });
+
+  // A file that fails while the browser still says it is online used to leave its tile soft until a reload.
+  it("tries a failed tile again after a growing wait, a few times, then once more on the next change of the view", async () => {
+    await render(
+      <div id="world">
+        <SharpTiles tiles={tiles} size={size} />
+      </div>,
+    );
+    await settle();
+    await look([1], 3200);
+    const img = imgs[1] as HTMLImageElement;
+    expect(img.getAttribute("src")).toBe("tile-1.webp");
+    // Count each time the tile is given its file.
+    let sets = 0;
+    Object.defineProperty(img, "src", {
+      configurable: true,
+      get: () => img.getAttribute("src"),
+      set: (v: string) => {
+        sets++;
+        img.setAttribute("src", v);
+      },
+    });
+    const fail = (): void => {
+      act(() => {
+        img.dispatchEvent(new Event("error"));
+      });
+    };
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      for (const wait of RETRY_DELAYS_MS) {
+        const before = sets;
+        fail();
+        vi.advanceTimersByTime(wait - 1);
+        expect(sets, `not yet, ${wait}`).toBe(before);
+        vi.advanceTimersByTime(1);
+        expect(sets, `after ${wait}`).toBe(before + 1);
+      }
+      // Out of tries: another failure sets nothing, however long it waits.
+      const spent = sets;
+      fail();
+      vi.advanceTimersByTime(60_000);
+      expect(sets).toBe(spent);
+    } finally {
+      vi.useRealTimers();
+    }
+    // The next change of the view gives it a fresh set of tries.
+    const spent = sets;
+    await look([1], 3300);
+    expect(sets).toBe(spent + 1);
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      fail();
+      vi.advanceTimersByTime(RETRY_DELAYS_MS[0]!);
+      expect(sets).toBe(spent + 2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("does not try a tile again once its file has loaded", async () => {
+    await render(
+      <div id="world">
+        <SharpTiles tiles={tiles} size={size} />
+      </div>,
+    );
+    await settle();
+    await look([1], 3200);
+    const img = imgs[1] as HTMLImageElement;
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      act(() => {
+        img.dispatchEvent(new Event("load"));
+        img.dispatchEvent(new Event("error"));
+      });
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("loads nothing in the tutorial, which plays with no network request at all (#647)", async () => {
