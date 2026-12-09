@@ -41,7 +41,7 @@ describe("the discardFromHand step", () => {
       expect(state.public.discard).toEqual([...before.public.discard, ...want.discarded]);
       expect(state.secret.rng).toEqual(want.rng);
       expect(discardEvents(events)).toEqual([
-        { kind: "cardsDiscarded", visibility: "public", side, cards: want.discarded },
+        { kind: "cardsDiscarded", visibility: "public", side, by: side, cards: want.discarded },
       ]);
     },
   );
@@ -65,7 +65,7 @@ describe("the discardFromHand step", () => {
       expect(state.public.discard).toEqual([...before.public.discard, ...hand]);
       expect(state.secret.rng).toEqual(before.secret.rng);
       expect(discardEvents(events)).toEqual([
-        { kind: "cardsDiscarded", visibility: "public", side: "sae", cards: hand },
+        { kind: "cardsDiscarded", visibility: "public", side: "sae", by: "sae", cards: hand },
       ]);
     },
   );
@@ -76,7 +76,9 @@ describe("the discardFromHand step", () => {
     const { state, events } = startWith([discard("sae", 1)], ruleset, base);
     expect(state.public.discard).toEqual(base.public.discard);
     expect(state.secret.rng).toEqual(base.secret.rng);
-    expect(discardEvents(events)).toEqual([{ kind: "cardsDiscarded", visibility: "public", side: "sae", cards: [] }]);
+    expect(discardEvents(events)).toEqual([
+      { kind: "cardsDiscarded", visibility: "public", side: "sae", by: "sae", cards: [] },
+    ]);
   });
 
   it("eventsFor gives every viewer the same public event", () => {

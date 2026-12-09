@@ -52,6 +52,17 @@ describe("logLines: inside a stand-in run only the late side's own moves are mar
     ]);
   });
 
+  it("marks a discard by who made it: a forced one from the late side's hand is the rival's move, not the late side's", () => {
+    const forced = { kind: "cardsDiscarded", visibility: pub, side: "lio", by: "sae", cards: ["a1"] } as GameEvent;
+    const own = { kind: "cardsDiscarded", visibility: pub, side: "lio", by: "lio", cards: ["a1"] } as GameEvent;
+    const line = (e: GameEvent): string => `discard ${"by" in e ? e.by : ""}`;
+    expect(logLines([forced], [{ side: "lio", start: 0, count: 1 }], line)).toEqual([
+      "discard sae",
+      mark("the default answer"),
+    ]);
+    expect(logLines([own], [{ side: "lio", start: 0, count: 1 }], line)).toEqual([mark("discard lio")]);
+  });
+
   it("a run with none of its events marked gets one line after it, naming no card", () => {
     const head = events.slice(0, 2);
     expect(logLines([...head, events[4]!], [{ side: "lio", start: 0, count: 2 }], lineOf)).toEqual([

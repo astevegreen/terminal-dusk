@@ -41,16 +41,6 @@ request for any blockers, and deletes the numbers here.
 
 ## App, host and server
 
-- The points countdown's `spendAfter` (`packages/app/src/game/movePlayer/countryBeat.ts:149`) does not check the
-  event's side, and `moveQueue.ts` does not clear the spend when a move ends or the side changes, as it does the trail.
-  No card does it today; a future card step that places influence without a `pointsSpent` first would resume the
-  previous move's countdown. [4 Dec 2026, agy's note on #903]
-- A forced discard credits the wrong side in the move player: `cardsDiscarded` names the hand's owner
-  (`packages/engine/src/discard.ts:31`), which on a random or player-chosen discard is the victim, but `actedBy`
-  (`packages/app/src/game/movePlayer/moveActor.ts`, not in `NOT_THE_ACTOR` at :11) reads it as the actor. A move that
-  ends on one hides its summary from the victim and starts a log group under the victim's side; the event alone cannot
-  tell an owner's own discard from a forced one. (The online log's `isMoveOf` has the same blind spot, below.)
-  [4 Dec 2026, agy's note on #906]
 - On an intervention the Contingency draw card (`packages/app/src/game/contingencyDraw.tsx`, #907) and the country's
   "Draw N" chip (`countryFx`, #903) show the same draw one after the other; one presentation could serve both.
   [4 Dec 2026, builder's note on #907]
@@ -134,9 +124,6 @@ request for any blockers, and deletes the numbers here.
 - On the drawn map a dimmed country's button keeps `tabIndex=-1`, so a keyboard-only player reaches its reason
   through the List view, not by tabbing; `RivalDiscard` uses native `disabled` with no reason line (no rule refuses a
   discard yet). [5 Dec 2026, agy's notes on #931]
-- A lasting chip set during a move drops out until the move ends when a later beat follows (Maastricht Treaty, then a
-  LIO spend): hold it as `useBeatEvent`'s `held` does (`packages/app/src/game/lastingChips.tsx`). [5 Dec 2026,
-  agy's note on #939]
 - At 844x390 zoomed in, the move's summary line after the rival's move ("SAE played … for 3 points: Estonia +1.",
   `packages/app/src/game/movePlayer/moveSummary.ts`) lies over the right half of the region header, hiding part of
   its name and numbers (seen on the e2e/moves page, 9 Dec 2026). [9 Dec 2026, screen check on the #891 fixes]

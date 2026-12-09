@@ -73,10 +73,12 @@ const MOVE_KINDS: ReadonlySet<GameEvent["kind"]> = new Set<GameEvent["kind"]>([
 /**
  * True when `event` is `side`'s own move (Decision (architect), #616). The event's side is enough to tell: influence
  * moves, and the tech race is tried, only by that side's own answer, even with points a rival's card gave
- * (tests/fuzz/moveChecks.ts checks it).
+ * (tests/fuzz/moveChecks.ts checks it). A discard's side is the hand's owner, so its `by` tells instead.
  */
-const isMoveOf = (event: GameEvent, side: Side): boolean =>
-  MOVE_KINDS.has(event.kind) && "side" in event && event.side === side;
+const isMoveOf = (event: GameEvent, side: Side): boolean => {
+  if (event.kind === "cardsDiscarded") return event.by === side;
+  return MOVE_KINDS.has(event.kind) && "side" in event && event.side === side;
+};
 
 /**
  * The log lines for `events`, where `runs` says which of them the host played for a late side (#605). Inside a run
