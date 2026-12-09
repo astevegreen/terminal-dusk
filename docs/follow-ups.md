@@ -29,9 +29,6 @@ request for any blockers, and deletes the numbers here.
   [27 Nov 2026, balance re-measure; owner kept the numbers]
   Decided, no AI change: #694 closed. Over 100 Hard games, LIO beat SAE 65-31-4. Owner, 1 Dec 2026: "I approve all
   the recommendations from the decisions for owner." Reopen only if a later measure shows Hard worse as SAE.
-- `docs/design/map-and-points.md` ("Map numbers", Open) still says the scenario data has not been changed to the
-  21 Nov rules; the scenario is `packages/content/scenarios/base-game.json` since #575. Fix it at the next Notion
-  promotion. [21 Nov 2026, #575]
 - Resigning or timing out leaves card effects in force in the final state; since #910 a win at the end of the score
   track ends them, so the end states differ (`packages/engine`). [5 Dec 2026, builder's note on #926]
 - The Medium AI can still be forced into a crisis: two rival +1 cards held with two plays left each look safe alone
@@ -77,8 +74,6 @@ request for any blockers, and deletes the numbers here.
   ends on one hides its summary from the victim and starts a log group under the victim's side; the event alone cannot
   tell an owner's own discard from a forced one. (The online log's `isMoveOf` has the same blind spot, below.)
   [4 Dec 2026, agy's note on #906]
-- `packages/app/src/game/movePlayer/moveNotes.ts:28`: `useLogOutline`'s comment says "`reset` lists what ends it", but
-  there is no `reset`; it counts the outline only while `shown` and `beat` match. [4 Dec 2026, #906]
 - On an intervention the Contingency draw card (`packages/app/src/game/contingencyDraw.tsx`, #907) and the country's
   "Draw N" chip (`countryFx`, #903) show the same draw one after the other; one presentation could serve both.
   [4 Dec 2026, builder's note on #907]
@@ -292,11 +287,6 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   (402), `tools/gemini/agy.test.mjs` (401) and `tools/gemini-audit.mjs` (400). Split each by what it covers when
   next touched. [1 Dec 2026, overnight audit rotation]
 
-- The opening-picks panel (#779) shows only when a frame has both opening cards in `inPlay`; when the rival's card
-  resolves first with no human decision no frame does, so it is skipped that turn. Fix: a public engine event
-  `openingRevealed` (cards in resolve order and who picked, pushed in `revealOpening`, `packages/engine/src/turn.ts`),
-  its log line and sound entry, re-recorded goldens, and `openingPicks` reading it from `frame.events`. See the
-  architect's decision on #779. [30 Nov 2026, #779]
 - An online replay does not mark the steps the host played for a late side: `ReplayFrame`
   (`packages/host/src/types.ts:127-128`) has no `standIn`, and `hostArchive` rebuilds frames from the answer log, so
   a replay's log never shows "Played for LIO (deadline passed):". The stored `match_event.stand_in` rows or the log's
@@ -312,11 +302,6 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - Zoomed in, the room the map keeps above the card in play's folded tab is a plain 8 px (`packages/app/src/game/
 playedCard.tsx` `ABOVE_TAB`), while the details box's gap is scaled by `--ui-px` (`detailsPlace.ts`): on a big
   screen the tab's clearance does not grow with the furniture. [4 Dec 2026, agy's note on #893]
-- `cross-spawn` 7.0.6 (dev only, through eslint) has a critical advisory, GHSA-ghv9-86vm-4v8m, fixed in 7.1.0.
-  `minimumReleaseAge` (`pnpm-workspace.yaml`) refuses 7.1.0 until 5 Dec 2026 18:49 UTC and 7.1.2 until 6 Dec 03:57
-  UTC, so Dependabot's security update fails with `security_update_not_possible`. From 6 Dec run
-  `pnpm update -r --no-save --lockfile-only cross-spawn`, then `pnpm audit`. [3 Dec 2026 UTC, Dependabot run
-  47010220286]
 - The gate's test stage fails on the owner's PC on time limits, in different tests from run to run: 5-second time-outs
   in engine, host and app tests, and the 500 ms limit in `packages/ai/src/medium.test.ts:96` (844 ms on main at
   cdec8bb). The same tests pass alone, and CI passes. Find what stalls the PC, or whether `tools/gates/gate.mjs`
@@ -334,8 +319,3 @@ playedCard.tsx` `ABOVE_TAB`), while the details box's gap is scaled by `--ui-px`
   `lastingNotes.dom.test.tsx` joined the PC time-outs above on #944). [5 Dec 2026, CI on #937]
 - A new worktree's first `pnpm gate` can fail on a package missing from its install until `pnpm install
 --frozen-lockfile`. [5 Dec 2026, builder's note on #939]
-
-## Docs
-
-- `tools/balance/README.md` still says there is no victory rule (lines 8, 24 and 133); map games end at 20 points.
-  [5 Dec 2026, builder's note on #938]

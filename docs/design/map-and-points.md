@@ -71,9 +71,10 @@ Decided by the owner on 28 October 2026, in chat, answering the questions of `do
 - **Taiwan and Crimea at the start** (owner: "LIO 3 / SAE 1", then Taiwan lowered by the X15 balance pass). Taiwan
   LIO 2, aligned but short of control at stability 3 (owner, 29 Oct: option 1 of `docs/proposals/map-balance.md`,
   #472; LIO 3 won about 63% of Medium-vs-Medium games, LIO 2 about 54%); Crimea SAE 1, a foothold without control at stability 2. Every other country starts empty.
-- Open: the balance pass on the stabilities (above). Turns, plays per turn and hand size in the scenario are still the first deck's placeholders. The
-  rules are now decided (owner, 21 Nov 2026): 2 plays per turn (`docs/design/core-loop.md`) and 3 / 2 / 5 turns per
-  era (`docs/design/eras.md`); the scenario data has not been changed to them yet.
+- Open: the balance pass on the stabilities (above). The rules decided on 21 Nov 2026 (owner) are in the scenario
+  data since #575: `packages/content/scenarios/base-game.json` has 10 turns, 2 plays per turn
+  (`docs/design/core-loop.md`), and Era 2 entering on turn 4 and Era 3 on turn 6, so 3 / 2 / 5 turns per era
+  (`docs/design/eras.md`). Its hand size, 8, is the first deck's number and has no decision of its own.
 
 ## Influence (proposal topic 2, option A)
 
