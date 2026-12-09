@@ -6,7 +6,7 @@ import { defaultAnswer } from "./defaultAnswer.ts";
 import { copyJson } from "./frames.ts";
 import { commitSteps } from "./hostAccept.ts";
 import { hostTimeout } from "./hostTimeout.ts";
-import type { Frame, HostOutcome, MatchClock, MatchRecord, MatchSecret } from "./types.ts";
+import type { Frame, HostOutcome, MatchClock, MatchRecord, MatchSecret, StandInRun } from "./types.ts";
 
 /**
  * The most answers one stand-in call makes. Reaching it saves the answers made so far; the side stays covered and
@@ -50,7 +50,11 @@ export function standIn(
     log.push(answer);
   }
   const covered: MatchRecord = { ...record, clock: { ...copyJson(clock), covering } };
-  const outcome = commitSteps(ruleset, covered, secret, { state, events, log }, now);
+  // The secret remembers which log answers the host made, so the replay can mark them as the live frames are.
+  const count = log.length - secret.log.length;
+  const run: StandInRun = { side, start: secret.log.length, count };
+  const standIns = count > 0 ? [...copyJson(secret.standIns ?? []), run] : secret.standIns;
+  const outcome = commitSteps(ruleset, covered, secret, { state, events, log, ...(standIns ? { standIns } : {}) }, now);
   if (!outcome.ok) return outcome;
   const marked = (frame: Frame): Frame => ({ ...frame, standIn: side });
   const { frames } = outcome.value;
