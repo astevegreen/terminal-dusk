@@ -73,9 +73,10 @@ export function OnlineGameView({
   // While a move plays or an era's scoring walks, the screen shows an earlier step: the menu's turn and deadline lines
   // and the Details deadline keep that step's, and the time left keeps counting from the newest read (heldAt.tsx).
   const seq = frame?.seq;
+  const counting = (held: OnlineDeadline): OnlineDeadline => (timed === null ? held : { ...held, now: timed.now });
   const heldDeadline = (draw: (held: OnlineDeadline) => ReactNode) => (
     <HeldAt value={timed} seq={seq}>
-      {(held) => (held === null ? null : draw(timed === null ? held : { ...held, now: timed.now }))}
+      {(held) => (held === null ? null : draw(counting(held)))}
     </HeldAt>
   );
   const turnLine = (
