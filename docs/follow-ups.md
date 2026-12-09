@@ -45,9 +45,6 @@ request for any blockers, and deletes the numbers here.
   them. Give each region its own size (one line or two), then re-check the places. If none clears at the real
   size, countries would have to move: a layout question for the owner. `regionLabels.e2e.ts` checks the real boxes
   and passes. [4 Dec 2026, #905, Decision (architect)]
-- The extra play's prompt names its step in fixed words ("Hypersonics extra play, or pass",
-  `packages/app/src/decisionPrompts.tsx` `ExtraPlayPrompt`): on a map that renames the track's `escalateAt` step it
-  would show the old name; take it from the frame's track. [9 Dec 2026, reviewer on the tech step powers PR]
 - The card in play's folded tab (#775, `packages/app/src/game/playedCard.css`) lies over the map's bottom left
   corner, which only today's six-region layout leaves empty at Whole map; a new map (#479) must keep that corner clear
   (`e2e/cardFace.e2e.ts` `expectClearOf` fails if a country lands there). Zoomed views already keep clear of it
@@ -231,3 +228,6 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   [9 Dec 2026, agy on #956]
 - The `e2e` job's Actions cache (#956) is the first in this repo, and a pull request can write a cache for its own
   scope. Add a comment in ci.yml against caching any gate input that way. [9 Dec 2026, agy on #956]
+- Past 350 lines on main: `packages/app/src/game/GameScreen.tsx` (403) and
+  `packages/app/src/decisionPrompts.tsx` (370). Split each by what it covers when next touched (the prompt props
+  and the shared-props builder in `GameScreen` are separate jobs). [9 Dec 2026, extra play step name]

@@ -15,6 +15,7 @@ import { MuteButton } from "../audio/soundControls.tsx";
 import { EventSounds } from "../audio/useEventSounds.tsx";
 import type { Pace } from "../audio/useEventSounds.tsx";
 import { countryNames } from "../countryChoices.ts";
+import { extraPlayStep as extraPlayStepOf, techViewOf } from "./techRace.ts";
 import { gameOverText } from "../displayText.ts";
 import { askingCard, decisionPrompts } from "../decisionPrompts.tsx";
 import type { CardAffiliation, CardQuestion } from "../decisionPrompts.tsx";
@@ -155,7 +156,23 @@ function shared(data: Readonly<PromptData>) {
   const stack = frame.view.public.stack;
   const asking = askingButton(data);
   const points = data.handPoints;
-  return { hand, known, label, country, stack, question, affiliation, unavailable, points, played, rules, asking };
+  const tech = techViewOf(frame.view.public);
+  const extraPlayStep = tech ? extraPlayStepOf(tech) : undefined;
+  return {
+    hand,
+    known,
+    label,
+    country,
+    stack,
+    question,
+    affiliation,
+    unavailable,
+    points,
+    played,
+    rules,
+    asking,
+    extraPlayStep,
+  };
 }
 
 /**

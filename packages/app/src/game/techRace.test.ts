@@ -2,6 +2,7 @@
 // screen's labels, from the marker and the map's named steps.
 import { describe, expect, it } from "vitest";
 import {
+  extraPlayStep,
   heldNames,
   holder,
   joinNames,
@@ -90,5 +91,21 @@ describe("what each step gives", () => {
     };
     expect(stepPowers(short, 2)).toEqual([STEP_POWER.intervene, STEP_POWER.extraPlay, STEP_POWER.quantum]);
     expect(stepPowers(short, 3)).toEqual([]);
+  });
+});
+
+describe("the step that gives the extra play", () => {
+  it("is named from the frame's track: Hypersonics today", () => {
+    expect(extraPlayStep(at(0))).toBe("Hypersonics");
+  });
+  it("shows a renamed step's new name, and follows the power to another step", () => {
+    const steps = STEPS.map((step, i) => ({ ...step, name: `Renamed ${i + 1}` }));
+    expect(extraPlayStep({ ...at(0), steps })).toBe("Renamed 3");
+    expect(extraPlayStep({ ...at(0), steps, powers: [["realign"], ["extraPlay"], ["intervene"], ["quantum"]] })).toBe(
+      "Renamed 2",
+    );
+  });
+  it("is nothing when no step gives it", () => {
+    expect(extraPlayStep({ ...at(0), powers: [["realign"], ["intervene"], [], ["quantum"]] })).toBeUndefined();
   });
 });
