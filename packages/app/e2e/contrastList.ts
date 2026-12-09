@@ -106,8 +106,6 @@ const GAME_PAIRS: Pair[] = [
   ...mark("a side's stripe, emblem and deadline ring", "--strip-sae", BAR, CHIP, PANEL),
   ...mark("the neutral stripe", "--strip-neutral", BAR, CHIP, PANEL),
   ...mark("the emblem's sign on its disc", "--emblem-mark", ["--strip-lio"], ["--strip-sae"]),
-  ...mark("LIO's home box", "--map-lio"),
-  ...mark("SAE's home box", "--map-sae"),
   // The four elements that no longer fade by opacity (#783, part 3): a country you can't pick (the List's badge and
   // box, a map marker), a side chip with nothing in the region, and the unlit emblem each have a dimmed colour.
   ...text("a country you can't pick, a side chip with nothing there", "--map-dim-text", ["--map-dim-fill"]),

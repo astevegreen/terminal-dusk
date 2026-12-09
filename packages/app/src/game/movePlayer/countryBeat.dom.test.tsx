@@ -128,3 +128,41 @@ describe("an intervention shows its draw, then its result (#887)", () => {
     expect(numbers("e2")).toEqual(["0", "3"]);
   });
 });
+
+describe("a realignment shows both totals, then the loser's loss and the control's sweep (#887)", () => {
+  const realigned: GameEvent = {
+    kind: "realigned",
+    visibility: "public",
+    side: "lio",
+    country: "e1",
+    totals: { lio: 5, sae: 3 },
+    loser: "sae",
+    removed: 2,
+  };
+  const outcome = [{ country: "e1", lio: 1, sae: 0 }];
+  const marker = (): Element | null => page.querySelector('[data-country="e1"]');
+
+  it("puts the totals beside the country at once, and on landing the marker carries the sweep from the old controller", async () => {
+    await rivalMoves([realigned], outcome);
+    expect(marker()?.querySelector(".dm-draw")?.textContent).toBe("LIO 5 v SAE 3");
+    expect(marker()?.hasAttribute("data-sweep")).toBe(false);
+    await wait(280);
+    expect(marker()?.getAttribute("data-sweep")).toBe("true");
+    expect(marker()?.getAttribute("data-from")).toBe("sae");
+    expect(numbers("e1")).toEqual(["1", "0"]);
+  });
+
+  it("holds the same markup in the badge form, which the stylesheet's badge rules read, and drops it when the beat ends", async () => {
+    await rivalMoves([realigned], outcome);
+    page.querySelector(".dm-world")?.setAttribute("data-form", "badge");
+    await wait(280);
+    expect(page.querySelector('.dm-world[data-form="badge"]')).not.toBeNull();
+    expect(marker()?.getAttribute("data-sweep")).toBe("true");
+    expect(marker()?.querySelector(".dm-badge .dm-badge-n")).not.toBeNull();
+    expect(marker()?.querySelector(".dm-draw")).not.toBeNull();
+    await wait(700);
+    expect(marker()?.hasAttribute("data-sweep")).toBe(false);
+    expect(marker()?.hasAttribute("data-from")).toBe(false);
+    expect(marker()?.querySelector(".dm-draw")).toBeNull();
+  });
+});
