@@ -68,9 +68,6 @@ request for any blockers, and deletes the numbers here.
   event's side, and `moveQueue.ts` does not clear the spend when a move ends or the side changes, as it does the trail.
   No card does it today; a future card step that places influence without a `pointsSpent` first would resume the
   previous move's countdown. [4 Dec 2026, agy's note on #903]
-- After the Escalation crisis banner's button is tapped (`packages/app/src/game/movePlayer/crisisBanner.tsx:17` gives
-  it the focus), the button goes and the keyboard's place falls to the page; a closed scoring walk hands the focus on
-  (`movePlayer/MovePlayer.tsx:168`), the banner does not. [4 Dec 2026, builder's note on #904]
 - A forced discard credits the wrong side in the move player: `cardsDiscarded` names the hand's owner
   (`packages/engine/src/discard.ts:31`), which on a random or player-chosen discard is the victim, but `actedBy`
   (`packages/app/src/game/movePlayer/moveActor.ts`, not in `NOT_THE_ACTOR` at :11) reads it as the actor. A move that
@@ -170,8 +167,12 @@ request for any blockers, and deletes the numbers here.
   [5 Dec 2026, agy's note on #929]
 - Until the ownership check returns, an owner briefly sees the free player's two "Full Game" tags on the home screen
   (`packages/app/src/home/HomeScreen.tsx`; as they briefly get the free game, #686). [5 Dec 2026, reviewer on #928]
-- A click on a country while your own move's events play can still do nothing: no decision is on screen during those
-  beats (`packages/app/src/game/movePlayer/MovePlayer.tsx`). [5 Dec 2026, builder's note on #927]
+- Design question: a click on a country while your own move's events play (each own beat is 0.35 s at Normal and
+  faster, `movePlayer/moveSpeed.ts` `ownBeatMs`) only skips to the end of them: the held screen has no decision or
+  answers (`packages/app/src/game/movePlayer/MovePlayer.tsx` `withHeld`), and by design (#885) the skip comes after
+  the click, so it never lands on the choice the move's end brings. A quick second click while placing influence
+  point by point is lost. Options: keep it; or let the viewer's own beats show the next decision at once and play
+  beside it. Checked 9 Dec 2026, not a pure bug. [5 Dec 2026, builder's note on #927]
 - On the drawn map a dimmed country's button keeps `tabIndex=-1`, so a keyboard-only player reaches its reason
   through the List view, not by tabbing; `RivalDiscard` uses native `disabled` with no reason line (no rule refuses a
   discard yet). [5 Dec 2026, agy's notes on #931]
