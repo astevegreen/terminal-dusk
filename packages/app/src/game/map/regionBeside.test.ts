@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { regionBeside, underNotes } from "./regionBeside.ts";
+import { regionBeside, underNotes, bestView } from "./regionBeside.ts";
 
 const rooms = { room: 100, bare: 46, notes: 200 };
 const size = { w: 800, h: 300 };
@@ -29,5 +29,20 @@ describe("a region zoomed to with the move's notes at the top right (#972)", () 
     const extent = { x: 100, y: 0, w: 60, h: 60 };
     const view = regionBeside(extent, size, rooms, pad, { least: 1, largest: 4 }, same);
     expect(view.y).toBeGreaterThanOrEqual(rooms.room);
+  });
+});
+
+describe("bestView", () => {
+  const view = (scale: number): { scale: number; x: number; y: number } => ({ scale, x: 0, y: 0 });
+  it("takes the first view past the whole map that is clear of the notes", () => {
+    const views = [view(1), view(2), view(3)];
+    expect(bestView(views, 1, (v) => v.scale >= 3)).toBe(views[2]);
+  });
+  it("skips views that do not zoom in, and falls back to the first that does when none is clear", () => {
+    const views = [view(1), view(2), view(3)];
+    expect(bestView(views, 1, () => false)).toBe(views[1]);
+  });
+  it("is undefined when no view zooms in", () => {
+    expect(bestView([view(1)], 1, () => true)).toBeUndefined();
   });
 });

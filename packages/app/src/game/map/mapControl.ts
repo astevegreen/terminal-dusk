@@ -4,8 +4,7 @@
 // Plaques or badges (#772): every move also writes the zoom as `--dm-scale`, which keeps the markers at their screen
 // size, and once the view settles (start, Whole map, a region, a focus, a reveal, a resize, a drag or pinch's end, or
 // a pause after the wheel) it asks markerForm.ts and writes the answer as the wrapper's `data-form`, and
-// whether the region names are large enough to tap as `data-regions`. During a pan or zoom both stay as they were;
-// React never renders (#772).
+// whether the region names are large enough to tap as `data-regions`; during a pan or zoom both stay as they were.
 // The region header (#773) covers the top of the map area while zoomed in past the whole map: the view is clamped and
 // zoomed below it, and each settle says which region the view is on (`onRegion`): the one last zoomed to, or, once
 // the player has moved the map, the one at the middle of the room below it.
@@ -304,13 +303,18 @@ export function controlMap(
     },
     frame: (extent, region) => {
       if (!ready()) return false;
-      // Above the folded tab (`foot`), and under `room`: each as large as it zooms.
-      const framed = (foot: boolean, room: number): View => {
-        const size = { w: screen().w, h: screen().h - room - (foot ? header.foot : 0) };
+      // Above the folded tab (`foot`), under `room`, and `aside` px clear at the right: each as large as it zooms.
+      const framed = (foot: boolean, room: number, aside = 0): View => {
+        const size = { w: screen().w - aside, h: screen().h - room - (foot ? header.foot : 0) };
         return clampView(below(frameExtent(extent, size, framePad(plaque()), largest()), room), bounds());
       };
       const next = bestView(
-        [framed(true, header.room), framed(false, header.room), framed(false, header.bare)],
+        [
+          framed(true, header.room),
+          framed(false, header.room),
+          framed(false, header.bare, header.notes),
+          framed(false, header.bare),
+        ],
         header.past,
         (view) => !underNotes(extent, view, screen(), header),
       );
