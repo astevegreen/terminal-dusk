@@ -14,6 +14,7 @@ import {
 } from "./answer.ts";
 import { expectFits } from "./measure.ts";
 import { menuBody, openMenu } from "./menu.ts";
+import { mapForm, tapRegion } from "./mapTaps.ts";
 import { fixRandom } from "./start.ts";
 
 async function startFreeGame(page: Page): Promise<void> {
@@ -96,4 +97,18 @@ test("Home on the game over panel returns to the home menu", async ({ page }) =>
   await playToTheEnd(page);
   await page.getByRole("dialog", { name: "Game over" }).getByRole("button", { name: "Home" }).click();
   await expect(page.getByRole("button", { name: "Play the free game: The Thaw (Era 1)" })).toBeVisible();
+});
+
+test("the region header does not cover the game over panel's top when the map is zoomed in", async ({ page }) => {
+  test.setTimeout(180_000);
+  await startFreeGame(page);
+  await playToTheEnd(page);
+  const panel = page.getByRole("dialog", { name: "Game over" });
+  await expect(panel).toBeVisible();
+  const header = page.getByRole("navigation", { name: "Region shown" });
+  await tapRegion(page, "Europe");
+  await expect.poll(async () => (await mapForm(page)).whole).toBe(false);
+  // Hidden while the panel shows (its room is kept), so it cannot lie over the panel's top at 844x390.
+  await expect(header).toBeHidden();
+  await expect(panel.getByRole("heading", { name: "Game over" })).toBeInViewport({ ratio: 1 });
 });

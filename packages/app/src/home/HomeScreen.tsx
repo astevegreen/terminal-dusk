@@ -42,6 +42,7 @@ export function Home({
   onTier = () => {},
   testMode = false,
   owns = true,
+  checking = false,
 }: Readonly<{
   onPick: (screen: Screen) => void;
   /** Whether the developer's Test mode entry is on the panel: only in the dev server's build, never in a release. */
@@ -53,6 +54,9 @@ export function Home({
   onTier?: ((tier: AiTier) => void) | undefined;
   /** Whether the player owns the Full Game; left out, they do, and no entry is tagged (#913). */
   owns?: boolean | undefined;
+  /** True until the check of what the player owns has answered: the tags are drawn but hidden, at the same size, so
+   *  neither the free player's tags nor their absence shows before the answer, and nothing moves when it comes. */
+  checking?: boolean | undefined;
 }>) {
   return (
     <main className="home" data-theme={SCREEN_THEME}>
@@ -64,7 +68,14 @@ export function Home({
           {ENTRIES.filter(([screen]) => testMode || screen !== "testMode").map(([screen, text]) => (
             <button key={screen} type="button" style={TAP} onClick={() => onPick(screen)}>
               {text}
-              {!owns && FULL_GAME.has(screen) && <span className="home-tag">{` ${FULL_GAME_TAG}`}</span>}
+              {FULL_GAME.has(screen) && (checking || !owns) && (
+                <span
+                  className={checking ? "home-tag home-tag-pending" : "home-tag"}
+                  aria-hidden={checking ? true : undefined}
+                >
+                  {` ${FULL_GAME_TAG}`}
+                </span>
+              )}
             </button>
           ))}
         </div>

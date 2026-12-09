@@ -26,6 +26,14 @@
   --draw-ms: 1750ms;
   animation: deck-draw-fly var(--draw-ms) ease-in-out both;
 }
+/* A game with no map: its map row is one line (gameScreen.css), so the card takes the open area above the strip too,
+   down to the answers above the hand, as the panels do (logDrawer.css). */
+.game.game-no-map > .deck-draw {
+  grid-row: map-start / banner-end;
+}
+.game.game-no-map:has(> .game-banner:not(:empty)) > .deck-draw {
+  margin-bottom: var(--game-banner-h);
+}
 .game > .deck-draw[data-deck="lio"] {
   border-top: calc(6 * var(--ui-px)) solid var(--strip-lio);
 }

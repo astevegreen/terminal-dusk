@@ -40,7 +40,7 @@ export function RegionHeader({
       <button type="button" className="dm-step" aria-label="Previous region" onClick={() => onStep(-1)}>
         <Chevron direction="left" />
       </button>
-      <div className="dm-head" aria-live="polite">
+      <div className="dm-head">
         {regionCycle(layout, map).map((id: RegionId) => {
           const tone = map.regions.findIndex((r) => r.id === id) % TONES;
           const closed = shut.includes(id);
@@ -59,6 +59,9 @@ export function RegionHeader({
           );
         })}
       </div>
+      {/* What a screen reader reads when the region changes: showInHeader writes the shown words here, because
+          flipping which words are visible is not announced. */}
+      <p className="dm-head-live" aria-live="polite" />
       <button type="button" className="dm-step" aria-label="Next region" onClick={() => onStep(1)}>
         <Chevron direction="right" />
       </button>
@@ -80,9 +83,20 @@ export function headerRoom(header: HTMLElement | null, area: HTMLElement): numbe
   return cover > 0 ? cover + UNDER : 0;
 }
 
-/** Marks `region`'s words as the ones the header shows, and no other's; nothing before the header is on screen. */
+/** Marks `region`'s words as the ones the header shows, and no other's, and says them in the header's hidden live line
+ *  so a screen reader reads them out; nothing before the header is on screen. */
 export function showInHeader(header: HTMLElement | null, region: RegionId): void {
-  header?.querySelectorAll<HTMLElement>("[data-region]").forEach((el) => {
-    el.toggleAttribute("data-current", el.dataset["region"] === region);
+  if (header === null) return;
+  let words = "";
+  header.querySelectorAll<HTMLElement>("[data-region]").forEach((el) => {
+    const current = el.dataset["region"] === region;
+    el.toggleAttribute("data-current", current);
+    if (current)
+      words = [...el.children]
+        .map((part) => part.textContent ?? "")
+        .filter((t) => t !== "")
+        .join(". ");
   });
+  const live = header.querySelector(".dm-head-live");
+  if (live !== null && live.textContent !== words) live.textContent = words;
 }

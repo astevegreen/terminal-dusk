@@ -11,7 +11,7 @@ import { PurchaseNotice } from "../purchases/PurchaseControls.tsx";
 import { EntitlementNotice } from "./EntitlementNotice.tsx";
 import { createEntitlementSession } from "./session.ts";
 
-export type EntitledAppProps = Omit<AppProps, "entitlements" | "signIn" | "notice" | "purchases">;
+export type EntitledAppProps = Omit<AppProps, "entitlements" | "signIn" | "notice" | "checking" | "purchases">;
 
 const noChanges: PlatformPurchases["subscribe"] = () => () => {};
 const noArrival = (): PurchaseArrival => "none";
@@ -31,6 +31,9 @@ function SignedApp({ online, ...props }: Readonly<EntitledAppProps & { online: O
     entitlements.getSnapshot,
     entitlements.getSnapshot,
   );
+  const signedIn = useSyncExternalStore(signIn.subscribe, signIn.getSnapshot, signIn.getSnapshot);
+  // Nothing is known until the stored sign-in has been read and, for a signed-in player, their rows first came back.
+  const checking = signedIn.kind === "loading" || (state === "loading" && !known);
   useEffect(() => entitlements.start(), [entitlements]);
   // After the entitlements have started, so a return from the payment page reads them for the signed-in player.
   useEffect(() => bought?.start(), [bought]);
@@ -40,6 +43,7 @@ function SignedApp({ online, ...props }: Readonly<EntitledAppProps & { online: O
       {...props}
       online={online}
       signIn={signIn}
+      checking={checking}
       entitlements={{ owned, platform: online.platform }}
       {...(bought ? { purchases: bought } : {})}
       notice={
