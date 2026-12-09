@@ -5,6 +5,7 @@
 // turn structure moves the game on (turn.ts).
 import { copyJson } from "./copy.ts";
 import { legalAnswers, pendingFor } from "./decisions.ts";
+import { endGame } from "./gameEnd.ts";
 import { recordPick } from "./simultaneous.ts";
 import { newBudget, resumeStack } from "./stack.ts";
 import type { Closing } from "./stack.ts";
@@ -68,7 +69,8 @@ export function apply(ruleset: Ruleset, state: GameState, answer: Answer): Appli
 const namesSide = (answer: Answer): boolean =>
   SIDES.includes(answer.side as Side) || ("system" in answer && answer.system === "timeout" && answer.side === "both");
 
-// Resign and timeout both end the game at once: the other side wins, and nothing is left open.
+// Resign and timeout both end the game at once: the other side wins, nothing is left open, and nothing a card left
+// behind stays in force, as at the score track's end (gameEnd.ts).
 // A timeout is the host's deadline job saying `side` was late, so `side` must be the one being waited for.
 // A timeout for "both" is a draw: both sides have a decision waiting (one simultaneous pick neither has made, or two
 // waits at once, #616), or the host names in `covered` a side it played for this turn that has nothing waiting
@@ -83,12 +85,9 @@ function applySystem(state: GameState, answer: Extract<Answer, { system: string 
   } else return fail("notSupported", `The ${String(answer.system)} answer is not supported yet.`);
   const next = copyJson(state);
   next.meta.seq += 1;
-  next.public.pending = [];
-  next.public.stack = [];
-  for (const side of SIDES) next.private[side].picks = [];
-  const winner = answer.side === "both" ? null : otherSide(answer.side);
-  next.public.status = { kind: "over", winner, reason };
-  return { ok: true, value: { state: next, events: [] } };
+  const events: GameEvent[] = [];
+  endGame(next, answer.side === "both" ? null : otherSide(answer.side), reason, events);
+  return { ok: true, value: { state: next, events } };
 }
 
 /** True when the game waits for the side a timeout names (for "both": see applySystem). */
