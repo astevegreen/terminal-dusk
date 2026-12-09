@@ -37,6 +37,23 @@ const drawnTiles = (page: Page): Promise<{ drawn: number; drawnLoaded: number }>
 const settle = (page: Page): Promise<void> =>
   page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
 
+/** The indexes of held tiles (with a `src`) whose box lies wholly beyond the observer's reach, 25% past the screen. */
+const heldBeyondMargin = (page: Page): Promise<number[]> =>
+  page.getByTestId("map-area").evaluate((el) => {
+    const reach = { x: window.innerWidth * 0.25, y: window.innerHeight * 0.25 };
+    const tiles = [...el.querySelectorAll<HTMLImageElement>("img.dm-sharp")];
+    return tiles.flatMap((tile, i) => {
+      if (!tile.hasAttribute("src")) return [];
+      const r = tile.getBoundingClientRect();
+      const inside =
+        r.right > -reach.x &&
+        r.left < window.innerWidth + reach.x &&
+        r.bottom > -reach.y &&
+        r.top < window.innerHeight + reach.y;
+      return inside ? [] : [i];
+    });
+  });
+
 const SCREENS = [
   { name: "844x390 at device scale 2", width: 844, height: 390, scale: 2 },
   { name: "844x390 at device scale 3", width: 844, height: 390, scale: 3 },
@@ -74,12 +91,13 @@ for (const screen of SCREENS) {
         expect(s.worst).toBeLessThan(s.first);
         expect(s.first / s.worst).toBeGreaterThanOrEqual(MIN_GAIN);
         // A tile off the screen has not been fetched: the observers have run by now (the tiles on the screen loaded), so
-        // the tiles holding a file are counted by `img.dm-sharp[src]`, not by their boxes, and a regression that asked for
-        // all 8 would show here.
+        // the tiles holding a file are counted by `img.dm-sharp[src]`, not by their boxes. The observer looks 25% past the
+        // screen's edges (SharpTiles.tsx `rootMargin`), so a tile may be held there; one beyond it may not, and a
+        // regression that asked for every tile would show here.
         expect(s.onScreen).toBeLessThan(8);
         await settle(page);
         expect(await area.locator("img.dm-sharp[src]").count()).toBeGreaterThanOrEqual(s.onScreen);
-        expect(await area.locator("img.dm-sharp[src]").count()).toBeLessThan(8);
+        expect(await heldBeyondMargin(page)).toEqual([]);
         const png = await page.screenshot(
           SHOTS
             ? {
