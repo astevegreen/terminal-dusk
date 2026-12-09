@@ -84,7 +84,7 @@ export function headerRoom(header: HTMLElement | null, area: HTMLElement, withNo
   const cover = bottom - areaTop > 0 ? bottom - areaTop + UNDER : 0;
   const game = area.closest<HTMLElement>(".game");
   const notes = game?.querySelector<HTMLElement>(":scope > .move-notes") ?? null;
-  if (!withNotes || game === null || notes === null || notes.offsetParent === null) return cover;
+  if (!withNotes || game === null || notes?.offsetParent == null) return cover;
   // The move's notes (#972) stand below the header when zoomed in: the stylesheet moves them down by `--map-view-head`,
   // from the top of their own row, and the room the zoom keeps clear reaches their bottom, so no country is drawn
   // under them.
@@ -102,7 +102,7 @@ export function headerRoom(header: HTMLElement | null, area: HTMLElement, withNo
  */
 export function notesWidth(area: HTMLElement): number {
   const notes = area.closest(".game")?.querySelector<HTMLElement>(":scope > .move-notes") ?? null;
-  if (notes === null || notes.offsetParent === null) return 0;
+  if (notes?.offsetParent == null) return 0;
   return Math.max(0, area.getBoundingClientRect().right - notes.getBoundingClientRect().left);
 }
 
