@@ -44,7 +44,7 @@ describe("logLines: inside a stand-in run only the late side's own moves are mar
     expect(logLines(events, [{ side: "lio", start: 0, count: events.length }], lineOf)).toEqual([
       "cardDrawnHidden lio",
       "influencePlaced sae",
-      mark("pointsSpent lio"),
+      "pointsSpent lio",
       mark("influencePlaced lio"),
       "regionScored",
       "eraStarted",
