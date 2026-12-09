@@ -40,11 +40,23 @@ test("the night shift can't open web pages", () => {
   assert.match(front, /- matcher: "WebFetch"\s+hooks:\s+- type: command\s+command: node "\$CLAUDE_PROJECT_DIR\/tools\/hooks\/no-web\.mjs"/);
 });
 
-test("bash-guard decides gh api and gh repo; gh auth and gh secret always ask", () => {
+test("bash-guard decides gh api and gh repo; mutating gh auth and gh secret ask while reads don't", () => {
   const { ask } = permissions();
   // An ask rule beats a hook's allow, so these must be off the list for bash-guard to let reads through.
-  for (const rule of ["Bash(gh api *)", "Bash(gh repo *)"]) assert.ok(!ask.includes(rule), `${rule} is still on the ask list`);
-  for (const rule of ["Bash(gh auth *)", "Bash(gh secret *)"]) assert.ok(ask.includes(rule), `${rule} is missing from the ask list`);
+  for (const rule of ["Bash(gh api *)", "Bash(gh repo *)", "Bash(gh auth *)", "Bash(gh secret *)"])
+    assert.ok(!ask.includes(rule), `${rule} is still on the ask list`);
+  for (const rule of [
+    "Bash(gh secret set *)",
+    "Bash(gh secret delete *)",
+    "Bash(gh secret remove *)",
+    "Bash(gh auth login *)",
+    "Bash(gh auth logout *)",
+    "Bash(gh auth refresh *)",
+    "Bash(gh auth token *)",
+    "Bash(gh auth switch *)",
+    "Bash(gh auth setup-git *)",
+  ])
+    assert.ok(ask.includes(rule), `${rule} is missing from the ask list`);
 });
 
 test("skipping git hooks always asks the owner, in Bash and in PowerShell", () => {
