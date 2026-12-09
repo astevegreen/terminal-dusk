@@ -8,7 +8,7 @@
 // see it (#493). It renders from its props alone (HandStrip holds the lifted card, GamePanels what is open), so it
 // stays hook-free. The new events of the frame it draws are heard from here (#645), so every screen that shows a game
 // sounds them, and has the Mute button at the hand strip's right end (#646).
-import type { AnswerValue, CardId, Decision, EraId, Side } from "@terminal-dusk/engine";
+import type { AnswerValue, CardId, EraId, Side } from "@terminal-dusk/engine";
 import type { Frame, Unavailable } from "@terminal-dusk/host";
 import type { ReactNode } from "react";
 import { MuteButton } from "../audio/soundControls.tsx";
@@ -16,7 +16,6 @@ import { EventSounds } from "../audio/useEventSounds.tsx";
 import type { Pace } from "../audio/useEventSounds.tsx";
 import { countryNames } from "../countryChoices.ts";
 import { gameOverText } from "../displayText.ts";
-import { askingCard, decisionPrompts } from "../decisionPrompts.tsx";
 import type { CardAffiliation, CardQuestion } from "../decisionPrompts.tsx";
 import "./typeScale.css";
 import "./map/mapTheme.css";
@@ -33,7 +32,6 @@ import { handPointsOf } from "./handPoints.ts";
 import { Abilities } from "./abilities.tsx";
 import { TechRaceDetails } from "./techSteps.tsx";
 import { ASKS_COUNTRIES, asksForHandCards, playedCardOf } from "./choicePlaces.ts";
-import { AskingCard } from "./askingCard.tsx";
 import { Drawers } from "./drawers.tsx";
 import { GameOverPanel, OpeningPanel } from "./endPanels.tsx";
 import type { EndPanelProps } from "./endPanels.tsx";
@@ -46,10 +44,10 @@ import { CrisisBanner } from "./movePlayer/crisisBanner.tsx";
 import { MovePlayer } from "./movePlayer/MovePlayer.tsx";
 import { GamePanels } from "./panels.tsx";
 import { MapChoices, PlayedCard, PlayedCardState } from "./playedCard.tsx";
-import type { Intervene } from "./playedCard.tsx";
 import { Contingency, MapArea, MapKey, Records, Region, ThisGame } from "./regions.tsx";
 import type { Label } from "./regions.tsx";
 import { ScoringHold, ScoringPanels } from "./ScoringWalk.tsx";
+import { CardChoices, waitingPrompt } from "./screenPrompts.tsx";
 import { PlayedCardLarge } from "./playedCardLarge.tsx";
 import { RevealPanel } from "./revealPanel.tsx";
 import type { SeenHand } from "./seenHands.ts";
@@ -123,66 +121,8 @@ export type GameScreenProps = {
   seenHands?: readonly SeenHand[] | undefined;
 };
 
-type PromptData = Pick<
-  GameScreenProps,
-  "frame" | "label" | "question" | "affiliation" | "unavailable" | "everyChoice" | "points" | "rules" | "art"
-> & {
-  /** The card in play, when it is shown open with the waiting decision's buttons (#775). */
-  played: CardId | undefined;
-  /** The points a card in the viewer's hand gives now (#914), for "Spend 3 points"; `points` is the printed value. */
-  handPoints: CardPoints | undefined;
-};
-
 /** No country to pick: one shared empty list, so the map's `memo` sees the same value from frame to frame. */
 const NO_CHOICES: readonly Choice[] = [];
-
-/** The decisions whose answers sit on the decision card with the card that asks (#776). */
-const ON_DECISION_CARD: ReadonlySet<Decision["kind"]> = new Set(["yesNo", "extraPlay", "realign", "discardCards"]);
-
-/** The card that asks, as the button on the decision card that opens it whole; none when no card's effect asks. */
-function askingButton({ frame, label, affiliation, points, rules, art }: Readonly<PromptData>): ReactNode {
-  const waiting = frame.decision;
-  const card = waiting && ON_DECISION_CARD.has(waiting.kind) ? askingCard(frame.view.public.stack) : undefined;
-  const chip = card === undefined ? undefined : chipsOf([card], label, points, affiliation)[0];
-  return chip && <AskingCard key={chip.card} chip={chip} rules={rules} art={art} />;
-}
-
-/** The props every prompt on the screen shares, from the frame and the display data. */
-function shared(data: Readonly<PromptData>) {
-  const { frame, label, question, affiliation, played, rules } = data;
-  const unavailable = reasonsFor(frame, data.unavailable, data.everyChoice);
-  const hand = frame.view.mine?.hand ?? [];
-  const known = frame.view.mine?.knowledge ?? [];
-  const country = countryNames(frame.view.public.map);
-  const stack = frame.view.public.stack;
-  const asking = askingButton(data);
-  const points = data.handPoints;
-  return { hand, known, label, country, stack, question, affiliation, unavailable, points, played, rules, asking };
-}
-
-/**
- * The waiting decision drawn in one of its places: its question for the thin banner, or the choices above the hand
- * strip that use no card in the hand and name no country (#770); nothing when this screen has none to answer.
- */
-function waitingPrompt(data: PromptData, onAnswer: GameScreenProps["onAnswer"], place: "thin" | "banner"): ReactNode {
-  const waiting = data.frame.decision;
-  if (!waiting || !onAnswer) return null;
-  const Prompt = decisionPrompts[waiting.kind];
-  return <Prompt key={waiting.id} decision={waiting} {...shared(data)} place={place} onAnswer={onAnswer} />;
-}
-
-/** The waiting decision's choices for one card, drawn on that card when it is open; nothing when none waits. */
-function CardChoices({
-  card,
-  onAnswer,
-  intervene,
-  ...data
-}: Readonly<PromptData & { card: CardId; onAnswer: GameScreenProps["onAnswer"]; intervene?: Intervene }>) {
-  const waiting = data.frame.decision;
-  if (!waiting || !onAnswer) return null;
-  const Prompt = decisionPrompts[waiting.kind];
-  return <Prompt decision={waiting} {...shared(data)} place={{ card }} onAnswer={onAnswer} intervene={intervene} />;
-}
 
 /** The game screen, with each newer frame's events played one at a time first (MovePlayer, #885) and an era's scoring
  *  walked before a newer frame shows (ScoringHold, #777). */
