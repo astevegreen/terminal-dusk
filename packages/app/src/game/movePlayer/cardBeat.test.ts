@@ -1,0 +1,84 @@
+// The card being played (#891): which beats show their card large, for how long, and how the card is used in words.
+import type { GameEvent } from "@terminal-dusk/engine";
+import { describe, expect, it } from "vitest";
+import { beatLength, CARD_BEATS, cardShown, showsCard, usedFor } from "./cardBeat.ts";
+import { BEAT_MS, MOVE_SPEEDS } from "./moveSpeed.ts";
+
+const played = (as: "event" | "points", side: "lio" | "sae" = "sae"): GameEvent => ({
+  kind: "cardPlayed",
+  visibility: "public",
+  side,
+  card: "s3",
+  as,
+});
+const spent = (amount: number, side: "lio" | "sae" = "sae"): GameEvent => ({
+  kind: "pointsSpent",
+  visibility: "public",
+  side,
+  amount,
+});
+const placed: GameEvent = { kind: "influencePlaced", visibility: "public", side: "sae", country: "pl", cost: 1 };
+
+describe("which card shows large", () => {
+  it("shows the rival's card at every speed that plays, and the viewer's own only at Slow", () => {
+    for (const speed of MOVE_SPEEDS) expect(showsCard({ event: played("event"), own: false }, speed)).toBe(true);
+    expect(showsCard({ event: played("event"), own: true }, "slow")).toBe(true);
+    for (const speed of ["normal", "fast", "instant"] as const)
+      expect(showsCard({ event: played("event"), own: true }, speed)).toBe(false);
+  });
+
+  it("shows nothing for an event that plays no card", () => {
+    expect(showsCard({ event: placed, own: false }, "normal")).toBe(false);
+    expect(cardShown({ event: placed, own: false, index: 0 }, [placed], "normal")).toBeNull();
+  });
+});
+
+describe("how long the beat lasts", () => {
+  it("holds a shown card for CARD_BEATS of a rival's beat, the viewer's own at Slow too", () => {
+    expect(beatLength({ event: played("event"), own: false }, "normal")).toBe(BEAT_MS.normal * CARD_BEATS);
+    expect(beatLength({ event: played("event"), own: true }, "slow")).toBe(BEAT_MS.slow * CARD_BEATS);
+  });
+
+  it("gives the viewer's own card, not shown, an ordinary own beat, and nothing at Instant", () => {
+    expect(beatLength({ event: played("event"), own: true }, "normal")).toBe(BEAT_MS.fast);
+    expect(beatLength({ event: played("event"), own: false }, "instant")).toBe(0);
+  });
+
+  it("keeps a draw's longer beat and every other event's own", () => {
+    const draw: GameEvent = { kind: "contingencyDrawn", visibility: "public", deck: "lio", value: 3 };
+    expect(beatLength({ event: draw, own: false }, "normal")).toBe(BEAT_MS.normal * 2.5);
+    expect(beatLength({ event: placed, own: false }, "normal")).toBe(BEAT_MS.normal);
+  });
+});
+
+describe("what the shown card says", () => {
+  it("adds up the points the side spent after the card, up to the next card played", () => {
+    const events = [played("points"), spent(2), placed, spent(1), spent(5, "lio"), played("points"), spent(4)];
+    expect(cardShown({ event: events[0]!, own: false, index: 0 }, events, "normal")).toEqual({
+      side: "sae",
+      card: "s3",
+      as: "points",
+      points: 3,
+    });
+  });
+
+  it("says no points for an event, nor for points its frame does not spend yet", () => {
+    expect(cardShown({ event: played("event"), own: false, index: 0 }, [played("event"), spent(2)], "normal")).toEqual({
+      side: "sae",
+      card: "s3",
+      as: "event",
+      points: null,
+    });
+    expect(
+      cardShown({ event: played("points"), own: false, index: 0 }, [played("points")], "normal")?.points,
+    ).toBeNull();
+  });
+
+  it("puts the use in words, falling back to the printed points", () => {
+    expect(usedFor({ as: "event", points: null }, 3)).toBe("for its event");
+    expect(usedFor({ as: "points", points: 3 }, 2)).toBe("for 3 points");
+    expect(usedFor({ as: "points", points: 1 }, 2)).toBe("for 1 point");
+    expect(usedFor({ as: "points", points: null }, 2)).toBe("for 2 points");
+    expect(usedFor({ as: "points", points: null }, undefined)).toBe("for its points");
+  });
+});
