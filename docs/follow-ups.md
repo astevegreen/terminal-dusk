@@ -31,13 +31,6 @@ request for any blockers, and deletes the numbers here.
   the recommendations from the decisions for owner." Reopen only if a later measure shows Hard worse as SAE.
 - Resigning or timing out leaves card effects in force in the final state; since #910 a win at the end of the score
   track ends them, so the end states differ (`packages/engine`). [5 Dec 2026, builder's note on #926]
-- The Medium AI plays a card at Escalation 4 whose event lets the rival spend points before the card's own +1; the
-  rival's battleground intervention in between takes it to 5, so the +1 is Medium's crisis. Its safety check sees
-  only 4 + 1 (`packages/ai/src/safety.ts`, safetyScore). About 30 of 52 crises in 100 Medium-vs-Medium six-region
-  games (seed `e3`) after the E3 fix. [9 Dec 2026, E3 measurement]
-- Medium's forced-crisis check after an opening pick leaves out the rival's opening intervention that may resolve
-  first (+1), which safetyScore counts for the pick's own event: at 3, keeping two rival +1 cards can still force one
-  (`packages/ai/src/safety.ts`, forcedAfter). [9 Dec 2026, reviewer on E3]
 
 ## App, host and server
 
