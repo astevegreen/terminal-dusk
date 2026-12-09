@@ -8,7 +8,7 @@
 // in the middle of a pinch or a wheel.
 import { createContext, memo, useContext, useEffect, useRef } from "react";
 import type { Size } from "./layout.ts";
-import { densityOf, needsSharp, tileRects, tilesToHold } from "./sharpTiles.ts";
+import { densityOf, needsSharp, RETRY_DELAYS_MS, tileRects, tilesToHold } from "./sharpTiles.ts";
 
 const NONE: ReadonlySet<number> = new Set();
 
@@ -37,6 +37,36 @@ export const SharpTiles = memo(function SharpTiles({
     const visible = new Set<number>();
     let zoomedIn = false;
     let frame = 0;
+    // A tile whose file failed is tried again after a growing wait, a few times; one that still fails rests (`spent`)
+    // until the next change of the view (`update`), which gives it a fresh set of tries.
+    const tries = new Map<number, number>();
+    const timers = new Map<number, ReturnType<typeof setTimeout>>();
+    const spent = new Set<number>();
+    const retry = (i: number): void => {
+      const img = refs.current[i];
+      if (!img || "shown" in img.dataset || timers.has(i)) return;
+      const n = tries.get(i) ?? 0;
+      const wait = RETRY_DELAYS_MS[n];
+      if (wait === undefined) {
+        spent.add(i);
+        return;
+      }
+      tries.set(i, n + 1);
+      timers.set(
+        i,
+        setTimeout(() => {
+          timers.delete(i);
+          if (!navigator.onLine) {
+            // Gone offline while it waited: rests like a tile out of tries, and starts over when the network is back.
+            spent.add(i);
+            return;
+          }
+          img.removeAttribute("src");
+          img.src = tiles[i]!;
+        }, wait),
+      );
+    };
+    const failed = (e: Event): void => retry(refs.current.indexOf(e.target as HTMLImageElement));
     const show = (): void => {
       for (const i of held.current) {
         const img = refs.current[i];
@@ -46,6 +76,12 @@ export const SharpTiles = memo(function SharpTiles({
     const update = (): void => {
       if (world.style.getPropertyValue("will-change") !== "") return;
       held.current = tilesToHold(held.current, visible, zoomedIn, navigator.onLine);
+      for (const i of spent) {
+        if (!visible.has(i) || !zoomedIn || !navigator.onLine) continue;
+        spent.delete(i);
+        tries.delete(i);
+        refs.current[i]?.removeAttribute("src");
+      }
       show();
     };
     const measure = (): void => {
@@ -67,7 +103,11 @@ export const SharpTiles = memo(function SharpTiles({
       },
       { rootMargin: "25%" },
     );
-    for (const img of refs.current) if (img) look.observe(img);
+    for (const img of refs.current) {
+      if (!img) continue;
+      look.observe(img);
+      img.addEventListener("error", failed);
+    }
     const watch = new MutationObserver(soon);
     watch.observe(world, { attributes: true, attributeFilter: ["style"] });
     window.addEventListener("online", update);
@@ -78,6 +118,8 @@ export const SharpTiles = memo(function SharpTiles({
       look.disconnect();
       watch.disconnect();
       window.removeEventListener("online", update);
+      for (const timer of timers.values()) clearTimeout(timer);
+      for (const img of refs.current) img?.removeEventListener("error", failed);
     };
   }, [size.w, wanted, tiles]);
 

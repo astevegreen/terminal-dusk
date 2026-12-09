@@ -200,3 +200,20 @@ test("a tapped country's own lines are lit, and only its own (its details box is
   await expect(lit).not.toHaveCount(0);
   expect(await ends(lit)).toEqual(await ends(linksOf(area, country)));
 });
+
+test("a pointer cancel or a lost pointer capture puts out the lines a mouse had lit", async ({ page }) => {
+  const area = await startOnWholeMap(page);
+  await zoomDeep(page, area);
+  const country = await countryInView(area);
+  const at = await centre(area.locator(`.dm-marker[data-country="${country}"] .dm-tap`));
+  for (const kind of ["pointercancel", "lostpointercapture"]) {
+    await page.mouse.move(at.x, at.y - 1);
+    await page.mouse.move(at.x, at.y);
+    await expect(area.locator(".dm-link[data-point]"), kind).not.toHaveCount(0);
+    // The event comes with no pointerout, as when a drag takes the pointer's capture.
+    await area.locator(".dm-view").dispatchEvent(kind);
+    await expect(area.locator(".dm-link[data-point]"), kind).toHaveCount(0);
+    // Off the marker and back on, so the next round's pointerover is a new one.
+    await page.mouse.move(at.x, 0);
+  }
+});

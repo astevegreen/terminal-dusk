@@ -53,8 +53,9 @@ export function crisisShare(ruleset: Ruleset, view: PlayerView, side: Side, leve
 
 /**
  * The safety score of an answer that names `card`: a large loss when its event would raise Escalation to 6 and so
- * give `side` a crisis; otherwise a small gain when it leaves Escalation where much of what the rival has not
- * played would make a crisis for the rival, and none of `side`'s own other cards would for `side`.
+ * give `side` a crisis, or when it leaves `side` only plays that must cause one later this turn (forcedAfter);
+ * otherwise a small gain when it leaves Escalation where much of what the rival has not played would make a crisis
+ * for the rival, and none of `side`'s own other cards would for `side`.
  */
 export function safetyScore(
   ruleset: Ruleset,
@@ -65,13 +66,15 @@ export function safetyScore(
   weights: MediumWeights,
 ): number {
   const level = view.public.escalation;
-  if (level === undefined || !eventRuns(card, answer, side)) return 0;
-  const { up, down } = escalationEffect(card);
-  if (up === 0) return 0;
+  if (level === undefined) return 0;
+  const crisis = -weights.crisis * expectedCrisisCost(view, side);
+  const { up, down } = eventRuns(card, answer, side) ? escalationEffect(card) : { up: 0, down: 0 };
   // An opening pick is secret, so the rival's opening card may raise Escalation first; a played card sees the board.
   const raisedFirst =
     answer.kind === "chooseCard" && rivalMayOpenFirst(ruleset, view, side, card) ? RIVAL_OPENING_RAISE : 0;
-  if (level + raisedFirst + up >= ESCALATION_MAX) return -weights.crisis * expectedCrisisCost(view, side);
+  if (up > 0 && level + raisedFirst + up >= ESCALATION_MAX) return crisis;
+  if (forcedAfter(ruleset, view, side, card, answer)) return crisis;
+  if (up === 0) return 0;
   const after = Math.max(0, level + up - down);
   const ownTrap = (view.mine?.hand ?? []).some((id) => {
     const other = ruleset.cards.find((c) => c.id === id);
@@ -88,18 +91,62 @@ function playsLeft(pub: PublicState, side: Side): number {
 }
 
 /**
- * Whether `hand` leaves `side` no way out of a crisis this turn (#910): it owes more plays than it holds safe cards,
- * and still holds a card. A card is safe when it is its own or neutral (played for points, its event never runs), or
- * when its event would not raise Escalation from `pub`'s level to 6. A rival's card whose event would is never safe:
- * its event runs either way.
+ * A card in hand as forcedCrisis sees it: `free` when it is the side's own or neutral, so it can go for its points
+ * and its event never runs; `up` and `down` are its event's moves of Escalation (unseen.ts, escalationEffect).
+ */
+type HandCard = { free: boolean; up: number; down: number };
+
+function handCard(ruleset: Ruleset, id: CardId, side: Side): HandCard {
+  const card = ruleset.cards.find((c) => c.id === id);
+  if (card === undefined) return { free: true, up: 0, down: 0 };
+  return { free: card.affiliation === side || card.affiliation === "neutral", ...escalationEffect(card) };
+}
+
+/**
+ * Whether `plays` of `cards` can be played one after another from Escalation `level` with no raise to 6. A free card
+ * goes for its points (no change) or, when it lowers Escalation, for its event; a rival's card always runs its event,
+ * so each one played moves Escalation on for the next.
+ */
+function canAvoid(level: number, cards: readonly HandCard[], plays: number): boolean {
+  if (plays <= 0 || cards.filter((c) => c.free).length >= plays) return true;
+  return cards.some((card, i) => {
+    const rest = cards.filter((_, j) => j !== i);
+    if (card.free && canAvoid(level, rest, plays - 1)) return true;
+    if ((card.free && card.down === 0) || level + card.up >= ESCALATION_MAX) return false;
+    return canAvoid(Math.max(0, level + card.up - card.down), rest, plays - 1);
+  });
+}
+
+/**
+ * Whether `hand` leaves `side` no way out of a crisis this turn (#910): every way of making the plays it still owes
+ * raises Escalation from `pub`'s level to 6. Its own and neutral cards can go for points, whose event never runs; a
+ * rival's card runs its event either way, and the rival's cards it must play add up: at 4, two +1 cards force one.
  */
 export function forcedCrisis(ruleset: Ruleset, pub: PublicState, hand: readonly CardId[], side: Side): boolean {
   const level = pub.escalation;
   if (level === undefined || hand.length === 0) return false;
-  const safe = hand.filter((id) => {
-    const card = ruleset.cards.find((c) => c.id === id);
-    if (card === undefined || card.affiliation === side || card.affiliation === "neutral") return true;
-    return level + escalationEffect(card).up < ESCALATION_MAX;
-  }).length;
-  return safe < Math.min(playsLeft(pub, side), hand.length);
+  const cards = hand.map((id) => handCard(ruleset, id, side));
+  return !canAvoid(level, cards, Math.min(playsLeft(pub, side), hand.length));
+}
+
+/**
+ * Whether `answer`, an opening pick or a play of `card`, leaves `side` a crisis it cannot avoid later this turn
+ * (forcedCrisis): the card leaves the hand, its event, when it runs, moves Escalation, and a normal play is one
+ * fewer owed. So a forced crisis counts when the card is played, not only when an action is picked.
+ */
+export function forcedAfter(
+  ruleset: Ruleset,
+  view: PlayerView,
+  side: Side,
+  card: CardDef,
+  answer: AnswerValue,
+): boolean {
+  const pub = view.public;
+  const level = pub.escalation;
+  if (level === undefined || (answer.kind !== "chooseCard" && answer.kind !== "playCardAs")) return false;
+  const { up, down } = eventRuns(card, answer, side) ? escalationEffect(card) : { up: 0, down: 0 };
+  const played = answer.kind === "playCardAs" && pub.playsMade < 2 * pub.playsPerTurn ? 1 : 0;
+  const hand = (view.mine?.hand ?? []).filter((id) => id !== card.id);
+  const after = { ...pub, escalation: Math.max(0, level + up - down), playsMade: pub.playsMade + played };
+  return forcedCrisis(ruleset, after, hand, side);
 }

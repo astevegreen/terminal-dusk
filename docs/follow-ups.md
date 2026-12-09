@@ -29,14 +29,15 @@ request for any blockers, and deletes the numbers here.
   [27 Nov 2026, balance re-measure; owner kept the numbers]
   Decided, no AI change: #694 closed. Over 100 Hard games, LIO beat SAE 65-31-4. Owner, 1 Dec 2026: "I approve all
   the recommendations from the decisions for owner." Reopen only if a later measure shows Hard worse as SAE.
-- `docs/design/map-and-points.md` ("Map numbers", Open) still says the scenario data has not been changed to the
-  21 Nov rules; the scenario is `packages/content/scenarios/base-game.json` since #575. Fix it at the next Notion
-  promotion. [21 Nov 2026, #575]
 - Resigning or timing out leaves card effects in force in the final state; since #910 a win at the end of the score
   track ends them, so the end states differ (`packages/engine`). [5 Dec 2026, builder's note on #926]
-- The Medium AI can still be forced into a crisis: two rival +1 cards held with two plays left each look safe alone
-  but together force one, and a forced crisis is counted when Medium picks an action, not when it plays a card
-  (`packages/ai/src/`). [5 Dec 2026, agy's note on #926]
+- The Medium AI plays a card at Escalation 4 whose event lets the rival spend points before the card's own +1; the
+  rival's battleground intervention in between takes it to 5, so the +1 is Medium's crisis. Its safety check sees
+  only 4 + 1 (`packages/ai/src/safety.ts`, safetyScore). About 30 of 52 crises in 100 Medium-vs-Medium six-region
+  games (seed `e3`) after the E3 fix. [9 Dec 2026, E3 measurement]
+- Medium's forced-crisis check after an opening pick leaves out the rival's opening intervention that may resolve
+  first (+1), which safetyScore counts for the pick's own event: at 3, keeping two rival +1 cards can still force one
+  (`packages/ai/src/safety.ts`, forcedAfter). [9 Dec 2026, reviewer on E3]
 - When a crisis ends the game at the end of the score track, the balance tool still names the last region scored as
   the deciding one (`tools/balance/`). [5 Dec 2026, builder's note on #926]
 - `packages/content/src/playerText.test.ts` compares a card's point amounts as a set, so a second spend of the same
@@ -51,19 +52,6 @@ request for any blockers, and deletes the numbers here.
 
 ## App, host and server
 
-- Neighbour lines stay bright for every country the latest move touched (`packages/app/src/game/map/DrawnMap.tsx:160`
-  lights `touched`), not only for one pointed at, tapped or offered in a decision as #880 asks. [4 Dec 2026, agy's
-  note on #899]
-- The home box centres itself by `calc(46 * var(--ui-px))` and `calc(24 * var(--ui-px))`
-  (`packages/app/src/game/map/homeBoxes.css:18`), while `placeOf` (`Marker.tsx:71`) subtracts the unscaled layout
-  pixels (`MARKER.w / 2`, `MARKER.h / 2`): where `--ui-px` is not 1px (a big screen) the box may sit off its link's
-  end. [4 Dec 2026, agy's note on #899]
-- `packages/app/src/game/map/linkLight.ts:16-24` clears a country's lit neighbour lines only on `pointerout`: a
-  `pointercancel`, or pointer capture during a drag, can leave them lit until hovered and left again. [4 Dec 2026,
-  agy's note on #899]
-- A sharp-map tile that fails while `navigator.onLine` is still true is never tried again: `tilesToHold` keeps it held
-  and `show()` sets a tile's `src` only once (`packages/app/src/game/map/SharpTiles.tsx`), and the `online` listener
-  runs only after the browser went offline. The tile stays soft until a reload. [4 Dec 2026, agy's note on #900]
 - The points countdown's `spendAfter` (`packages/app/src/game/movePlayer/countryBeat.ts:149`) does not check the
   event's side, and `moveQueue.ts` does not clear the spend when a move ends or the side changes, as it does the trail.
   No card does it today; a future card step that places influence without a `pointsSpent` first would resume the
@@ -77,14 +65,9 @@ request for any blockers, and deletes the numbers here.
   ends on one hides its summary from the victim and starts a log group under the victim's side; the event alone cannot
   tell an owner's own discard from a forced one. (The online log's `isMoveOf` has the same blind spot, below.)
   [4 Dec 2026, agy's note on #906]
-- `packages/app/src/game/movePlayer/moveNotes.ts:28`: `useLogOutline`'s comment says "`reset` lists what ends it", but
-  there is no `reset`; it counts the outline only while `shown` and `beat` match. [4 Dec 2026, #906]
 - On an intervention the Contingency draw card (`packages/app/src/game/contingencyDraw.tsx`, #907) and the country's
   "Draw N" chip (`countryFx`, #903) show the same draw one after the other; one presentation could serve both.
   [4 Dec 2026, builder's note on #907]
-- In a game without a map (`.game.game-no-map`, `packages/app/src/game/gameScreen.css:249-266`) the Contingency draw
-  card spans `grid-row: map-start / map-end` (`contingencyDraw.css:7`), which there is the one-line `map` row, not the
-  open area above the strip. [4 Dec 2026, agy's note on #907]
 - The hand strip at 1280x800 has about 6 px to spare in a wide fallback font since the Contingency stacks (#907; the
   names check at `packages/app/e2e/largeScreen.e2e.ts:148`): the next strip item needs its width from somewhere, or
   the strip a second row. [4 Dec 2026, CI on Linux on #907]
@@ -142,10 +125,6 @@ onTap, true)`), before `mapControl.ts` can swallow the click that ends a map dra
   but none of those screens exists, so the menu (`packages/app/src/home/HomeScreen.tsx`, #769) holds today's
   entries. Each is a new screen and needs its own task. [29 Nov 2026, reviewer on the Phase 3 issues]
 
-- The region header (`packages/app/src/game/map/RegionHeader.tsx`, `regionHeader.css`) changes the region it shows by
-  flipping which words are visible, which a screen reader may not announce although the box is `aria-live`: have
-  `showInHeader` also write the shown words into a visually hidden live line, and try it with a screen reader.
-  [30 Nov 2026, agy on #797]
 - On the phone's whole map (844x390) the badges in Europe and the Middle East touch or overlap a little
   (`packages/app/src/game/map/markers.css`): a tap goes to the nearer centre, but they are hard to tell apart. Look
   again once #773's region labels and #770's banner settle the map area's size. [30 Nov 2026, #772 screenshots]
@@ -154,10 +133,6 @@ onTap, true)`), before `mapControl.ts` can swallow the click that ends a map dra
   `packages/app/src/game/map/sixRegionLayout.ts`, and the clamp that keeps the drawing over the screen
   (`clampView`, `packages/app/src/game/map/fitTransform.ts`) can push Whole map's plaque margin off an edge. Look again
   with #773's region labels. [30 Nov 2026, #772 orchestrator check]
-- A refused answer shows the engine's code to the player, "Refused: illegalAnswer"
-  (`packages/app/src/game/thinBanner.tsx:102`, and Test mode's bar at `packages/app/src/testMode/TestModeScreen.tsx:75`):
-  give each refusal code a plain sentence in the banner, such as "That costs 2 points; you have 1". [2 Dec 2026, #785
-  refused-action screenshot]
 - An era's scoring walk is skipped if its scoring frame and a newer frame reach React in one batched render: the
   hold (`packages/app/src/game/ScoringWalk.tsx:43`) only ever sees the newer frame, so it never finds that era's
   scoring events. The fix is upstream: the frame store keeps the events of frames that were never drawn and hands
@@ -172,13 +147,6 @@ onTap, true)`), before `mapControl.ts` can swallow the click that ends a map dra
   online menu's turn and deadline lines and the Details deadline (`packages/app/src/online/OnlineGameView.tsx:109`), the
   watch menu's "Waiting for …" (`packages/app/src/online/watch/WatchView.tsx:104`) and the tutorial's coach and ring
   (`packages/app/src/vsAi/VsAiScreen.tsx:194`). None can answer it. [2 Dec 2026, reviewer on #785's held answers]
-- The app's own "card played" sound cue (`packages/app/src/audio/cues.ts`) is unused since #890: remove or reuse it.
-  [5 Dec 2026, builder's note on #937]
-- On a phone, opening "Restore or redeem a gift code" in the game-over Full Game offer makes the panel taller than the
-  screen, and its top and the result scroll out of view (`packages/app/src/tutorial/FullGameOffer.tsx`).
-  [5 Dec 2026, agy's note on #929]
-- Until the ownership check returns, an owner briefly sees the free player's two "Full Game" tags on the home screen
-  (`packages/app/src/home/HomeScreen.tsx`; as they briefly get the free game, #686). [5 Dec 2026, reviewer on #928]
 - A click on a country while your own move's events play can still do nothing: no decision is on screen during those
   beats (`packages/app/src/game/movePlayer/MovePlayer.tsx`). [5 Dec 2026, builder's note on #927]
 - On the drawn map a dimmed country's button keeps `tabIndex=-1`, so a keyboard-only player reaches its reason
@@ -292,11 +260,10 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   (402), `tools/gemini/agy.test.mjs` (401) and `tools/gemini-audit.mjs` (400). Split each by what it covers when
   next touched. [1 Dec 2026, overnight audit rotation]
 
-- The opening-picks panel (#779) shows only when a frame has both opening cards in `inPlay`; when the rival's card
-  resolves first with no human decision no frame does, so it is skipped that turn. Fix: a public engine event
-  `openingRevealed` (cards in resolve order and who picked, pushed in `revealOpening`, `packages/engine/src/turn.ts`),
-  its log line and sound entry, re-recorded goldens, and `openingPicks` reading it from `frame.events`. See the
-  architect's decision on #779. [30 Nov 2026, #779]
+- The opening-reveal property test (`packages/engine/src/openingRevealed.property.test.ts`) never reaches Quantum
+  Computing's one-by-one picks (`pickOpening` calling `revealOpening` with `shown`, `packages/engine/src/turn.ts`),
+  where the first card goes face up a step before the reveal; only unit tests in `openingRevealed.test.ts` cover it.
+  A second property over `raceGame` would. [9 Dec 2026, agy's note on #954]
 - At 844x390 the region header (`packages/app/src/game/map/RegionHeader.tsx`) sits over the top edge of the game over
   panel (`packages/app/src/game/endPanels.css`, z-index 2), hiding the panel's first line behind its arrows. Keep
   the panel below the header or hide the header while the panel shows. [1 Dec 2026, #779 merge check, shot at 844x390]
@@ -308,11 +275,6 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - Zoomed in, the room the map keeps above the card in play's folded tab is a plain 8 px (`packages/app/src/game/
 playedCard.tsx` `ABOVE_TAB`), while the details box's gap is scaled by `--ui-px` (`detailsPlace.ts`): on a big
   screen the tab's clearance does not grow with the furniture. [4 Dec 2026, agy's note on #893]
-- `cross-spawn` 7.0.6 (dev only, through eslint) has a critical advisory, GHSA-ghv9-86vm-4v8m, fixed in 7.1.0.
-  `minimumReleaseAge` (`pnpm-workspace.yaml`) refuses 7.1.0 until 5 Dec 2026 18:49 UTC and 7.1.2 until 6 Dec 03:57
-  UTC, so Dependabot's security update fails with `security_update_not_possible`. From 6 Dec run
-  `pnpm update -r --no-save --lockfile-only cross-spawn`, then `pnpm audit`. [3 Dec 2026 UTC, Dependabot run
-  47010220286]
 - The gate's test stage fails on the owner's PC on time limits, in different tests from run to run: 5-second time-outs
   in engine, host and app tests, and the 500 ms limit in `packages/ai/src/medium.test.ts:96` (844 ms on main at
   cdec8bb). The same tests pass alone, and CI passes. Find what stalls the PC, or whether `tools/gates/gate.mjs`
@@ -330,8 +292,3 @@ playedCard.tsx` `ABOVE_TAB`), while the details box's gap is scaled by `--ui-px`
   `lastingNotes.dom.test.tsx` joined the PC time-outs above on #944). [5 Dec 2026, CI on #937]
 - A new worktree's first `pnpm gate` can fail on a package missing from its install until `pnpm install
 --frozen-lockfile`. [5 Dec 2026, builder's note on #939]
-
-## Docs
-
-- `tools/balance/README.md` still says there is no victory rule (lines 8, 24 and 133); map games end at 20 points.
-  [5 Dec 2026, builder's note on #938]

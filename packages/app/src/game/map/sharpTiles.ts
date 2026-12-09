@@ -55,3 +55,9 @@ export function tilesToHold(
   for (const i of visible) next.add(i);
   return next.size === held.size ? held : next;
 }
+
+/**
+ * How long to wait before each new try of a tile whose file failed while the browser still said it was online (a
+ * dropped connection, a server hiccup). After the last one the tile rests until the view changes again.
+ */
+export const RETRY_DELAYS_MS: readonly number[] = [1000, 3000, 9000];

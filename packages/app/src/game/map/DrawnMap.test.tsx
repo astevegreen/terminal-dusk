@@ -107,13 +107,14 @@ describe("the six-region map drawn", () => {
     }
   });
 
-  it("lights a neighbour line only for a country touched, offered or tapped", () => {
+  it("lights a neighbour line only for a country offered or tapped, never for one a move only touched (#880)", () => {
     const lit = (page: string) => (page.match(/<line class="dm-link"[^>]*data-lit="true"/g) ?? []).length;
     expect(lit(html)).toBe(0);
     const touched = drawn(sixPub, ["iran"]).html;
     const at = neighbourPairs(sixMap).filter(([a, b]) => a === "iran" || b === "iran").length;
     expect(at).toBeGreaterThan(0);
-    expect(lit(touched)).toBe(at);
+    expect(touchedIn(touched)).toEqual(["iran"]);
+    expect(lit(touched)).toBe(0);
     const tapped = renderToString(
       <DrawnMap pub={sixPub} layout={layoutFor(sixMap)} touched={new Set()} onRegion={() => {}} pointed="iran" />,
     );
