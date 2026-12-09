@@ -6,6 +6,7 @@
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import type { CardsChange, CardsPage } from "./cards/cards.tsx";
+import { zoomDeep } from "./deepZoom.ts";
 import { tapMiddle } from "./mapTaps.ts";
 
 async function openCardsPage(page: Page): Promise<void> {
@@ -62,3 +63,46 @@ test("a placing the point left does not pay for dims and says Not enough points"
   await expectTapSays(page, country, "Not enough points");
   await expect(map(page).locator(".dm-marker[data-why]")).toHaveCount(1);
 });
+
+// A keyboard-only player reaches a dimmed country's reason by Tab (#916 follow-up): the country takes focus, its name
+// says why, the map moves to show it (also zoomed in deep), Enter answers nothing and opens its details, Escape closes
+// them and gives the focus back.
+for (const deep of [false, true]) {
+  test(`Tab reaches a dimmed country and says why, Enter answers nothing${deep ? ", zoomed in deep" : ""}`, async ({
+    page,
+  }) => {
+    await openCardsPage(page);
+    await show(page, { ask: "realign", escalation: 3 });
+    const area = map(page);
+    if (deep) await zoomDeep(page, area);
+    const why = "Closed while Escalation is 3 or more";
+    const dimmed = area.locator(".dm-marker[data-why] button");
+    await expect(dimmed.first()).toBeAttached();
+    const focusedWhy = (): Promise<boolean> =>
+      page.evaluate(() => document.activeElement?.closest(".dm-marker")?.hasAttribute("data-why") === true);
+    // Tab from the top of the page until the focus lands on a dimmed country (a glowing one comes first or later).
+    await page.locator("body").press("Tab");
+    for (let i = 0; i < 80 && !(await focusedWhy()); i++) await page.keyboard.press("Tab"); // NOSONAR: one Tab at a time
+    expect(await focusedWhy()).toBe(true);
+    const marker = page.locator(".dm-marker:has(button:focus)");
+    await expect(marker.locator("button")).toHaveAttribute("aria-disabled", "true");
+    await expect(marker.locator(".dm-sr")).toHaveText(new RegExp(`\\. ${why}$`));
+    // The map moved to show it: its plaque lies inside the map area.
+    const at = (await marker.locator(".dm-plaque:visible, .dm-badge:visible").first().boundingBox())!;
+    const box = (await area.locator(".dm-view").boundingBox())!;
+    expect(at.x + at.width).toBeGreaterThan(box.x);
+    expect(at.x).toBeLessThan(box.x + box.width);
+    expect(at.y + at.height).toBeGreaterThan(box.y);
+    expect(at.y).toBeLessThan(box.y + box.height);
+    const name = (await marker.getAttribute("title"))!;
+    const before = await answers(page);
+    await page.keyboard.press("Enter");
+    const details = area.getByRole("dialog", { name });
+    await expect(details).toBeVisible();
+    await expect(details.locator(".dm-details-why")).toHaveText(why);
+    expect(await answers(page)).toBe(before);
+    await page.keyboard.press("Escape");
+    await expect(details).toBeHidden();
+    await expect(marker.locator("button")).toBeFocused();
+  });
+}

@@ -142,6 +142,37 @@ describe("a glowing country's button", () => {
   });
 });
 
+describe("a dimmed country's button with a reason (#916)", () => {
+  const { on, revealed } = picksFor(placing);
+  const props: MarkerProps = {
+    id: "e1",
+    name: "Birchmark",
+    short: "Birchmark",
+    region: "Eastern Shore",
+    x: 100,
+    y: 100,
+    lio: 1,
+    sae: 2,
+    stability: 1,
+    control: "sae",
+    battleground: false,
+    touched: false,
+    pick: "dim",
+    why: "Not enough points",
+    on,
+  };
+  const button = pickButtonOf(props);
+  it("asks the map to move to it when the keyboard's focus arrives, not a pointer's", () => {
+    button.props.onFocus({ currentTarget: { matches: () => true } });
+    button.props.onFocus({ currentTarget: { matches: () => false } });
+    expect(revealed).toEqual(["e1"]);
+  });
+  it("is left out of the tab order when it has no reason", () => {
+    expect(pickButtonOf({ ...props, why: undefined }).props).toMatchObject({ tabIndex: -1 });
+    expect(button.props).not.toMatchObject({ tabIndex: -1 });
+  });
+});
+
 describe("the List while a decision asks for a country", () => {
   it("gives each listed country a button that answers at once, by name, and dims the rest", () => {
     const { picks, answered } = picksFor(placing);
