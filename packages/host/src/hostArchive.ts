@@ -3,8 +3,7 @@ import { apply, createGame, eventsFor, viewFor } from "@terminal-dusk/engine";
 import type { GameEvent, GameState, Ruleset, Side } from "@terminal-dusk/engine";
 import { copyJson } from "./frames.ts";
 import { canonical } from "./hostFinish.ts";
-import type { StandInRun } from "./types.ts";
-import type { HostError, MatchRecord, MatchSecret, ReplayArchive, ReplayFrame } from "./types.ts";
+import type { HostError, MatchRecord, MatchSecret, ReplayArchive, ReplayFrame, StandInRun } from "./types.ts";
 
 const failed = (message: string): { ok: false; error: HostError } => ({
   ok: false,
