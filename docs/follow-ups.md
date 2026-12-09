@@ -18,8 +18,8 @@ paths: CLAUDE.md, Finishing, step 5; a night run lists them in the "Night shift 
 here). Whoever next finds agy answering runs `node tools/gemini-audit.mjs pr <n>` for each, opens one fix pull
 request for any blockers, and deletes the numbers here.
 
-- 962, 966, 968, 969, 970, 972, 973, 974, 976, 977, 979, 980 (9 Dec: Gemini out of usage until 12 Dec, Claude
-  models until 15 Dec)
+- 962, 966, 968, 969, 970, 972, 973, 974, 976, 977, 979, 980, 982, 984, 985 (9 Dec: Gemini out of usage until
+  12 Dec, Claude models until 15 Dec)
 
 ## Rules engine and content
 
@@ -202,6 +202,14 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - The `db` job's port reservation (#956) only keeps new temporary ports out of 44320-44329; a port a runner already
   holds can still collide, so the flake may be rarer, not gone. Add one retry of `supabase start` if it recurs.
   [9 Dec 2026, agy on #956]
+- The `e2e` job's "Install Chromium" step (`.github/workflows/ci.yml`, 6-minute limit from #956) timed out on
+  #980, #982, #983 and #988 on 9 Dec 2026 and failed a shard each time; a rerun passed. The browser is cached, so
+  the time likely goes to `--with-deps` installing system libraries from apt. Retry the step once on time-out, or
+  install the libraries in a step that does not share the limit. [9 Dec 2026, orchestrator day run]
+- When the gate's unit stage fails (`tools/gates/gate.mjs`), its report starts with the server's ~50 "checks did not
+  run: no local Supabase keys" notices and cuts off at "... (N more)", so the failing test's name never shows (CI
+  `checks` on #988, 9 Dec 2026). List failures before notices, or leave the notices out of the failure report.
+  [9 Dec 2026, orchestrator day run]
 - The `e2e` job's Actions cache (#956) is the first in this repo, and a pull request can write a cache for its own
   scope. Add a comment in ci.yml against caching any gate input that way. [9 Dec 2026, agy on #956]
 - Past 350 lines on main: `packages/app/src/decisionPrompts.tsx` (369). Split it by what it covers when next
