@@ -216,6 +216,5 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   [9 Dec 2026, agy on #956]
 - The `e2e` job's Actions cache (#956) is the first in this repo, and a pull request can write a cache for its own
   scope. Add a comment in ci.yml against caching any gate input that way. [9 Dec 2026, agy on #956]
-- Past 350 lines on main: `packages/app/src/game/GameScreen.tsx` (403) and
-  `packages/app/src/decisionPrompts.tsx` (370). Split each by what it covers when next touched (the prompt props
-  and the shared-props builder in `GameScreen` are separate jobs). [9 Dec 2026, extra play step name]
+- Past 350 lines on main: `packages/app/src/decisionPrompts.tsx` (369). Split it by what it covers when next
+  touched (the prompt props type and the prompt components are separate jobs). [9 Dec 2026, extra play step name]
