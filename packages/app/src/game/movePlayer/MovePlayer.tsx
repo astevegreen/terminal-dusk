@@ -39,7 +39,7 @@ import type { MoveBeatValue } from "./movePlaying.ts";
 import { NotesProvider } from "./NotesProvider.tsx";
 import { useMoveSpeed } from "./SpeedControl.tsx";
 
-type Screen = ReactElement<{ frame?: Frame; children?: ReactNode }>;
+type Screen = ReactElement<{ frame?: Frame; heldFor?: string | null; children?: ReactNode }>;
 
 type MovePlayerProps = {
   /** The newest frame the screen was given. */
@@ -60,11 +60,12 @@ type MovePlayerProps = {
 
 /**
  * The screen while frames wait: `frame` (held: no decision, nobody pending) on it and on the scoring hold around it,
- * and no answers or end panels on the screen itself.
+ * and no answers or end panels on the screen itself. The scoring hold is also told the decision held back from the
+ * frame (`heldFor`): a scoring frame's walk still closes a menu or drawer left open with it, as when nothing waits.
  */
-function withHeld(element: Screen, frame: Frame): ReactElement {
+function withHeld(element: Screen, frame: Frame, heldFor: string | null): ReactElement {
   const inner = element.props.children;
-  if (isValidElement(inner)) return cloneElement(element, { frame }, withHeld(inner as Screen, frame));
+  if (isValidElement(inner)) return cloneElement(element, { frame, heldFor }, withHeld(inner as Screen, frame, null));
   const props: Record<string, unknown> = { frame, onAnswer: undefined, endPanels: undefined };
   return cloneElement(element, props);
 }
@@ -228,7 +229,7 @@ function MovePlayerInner({
         <MoveTrail.Provider value={state.trail}>
           <MoveBeat.Provider value={beatValue}>
             <NotesProvider state={state} options={options} setState={setState} label={label} beat={beat}>
-              {holding ? withHeld(children, shownHeld) : children}
+              {holding ? withHeld(children, shownHeld, state.shown.decision?.id ?? null) : children}
             </NotesProvider>
           </MoveBeat.Provider>
         </MoveTrail.Provider>
