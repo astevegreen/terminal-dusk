@@ -3,7 +3,7 @@
 // move it follows: a move that arrives moves the view and the counter. Stepped back, it keeps the viewed move and
 // only N grows. A watcher holds no hand, so no hidden card is ever in a frame it steps through.
 import type { ComponentProps, ReactNode } from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { GameScreen } from "../../game/GameScreen.tsx";
 import { useShownTheme } from "../../game/pageTheme.ts";
 import { themeOfPage } from "../../game/themes/eraTheme.ts";
@@ -37,6 +37,9 @@ function SteppedTheme({ seen }: Readonly<{ seen: SeenFrame }>) {
   return null;
 }
 
+/** `since` while the watcher looks at an older move. */
+const STEPPED = Number.POSITIVE_INFINITY;
+
 export function LiveWatch({ snapshot, menu, deadlines, stepMs = 1500, ...screen }: Readonly<LiveWatchProps>) {
   // The seq being viewed, or null while following the newest move.
   const [viewed, setViewed] = useState<number | null>(null);
@@ -63,12 +66,20 @@ export function LiveWatch({ snapshot, menu, deadlines, stepMs = 1500, ...screen 
   if (playing && index >= last) setPlaying(false);
   const here = seen[index]!;
   const following = index === last;
+  // Frames that reached the page together play in order (game/movePlayer/recentFrames.ts), but none from before the
+  // watcher came back to the newest: Last after a step back shows the newest at once, with no move between replayed.
+  const [since, setSince] = useState(0);
+  if (!following && since !== STEPPED) setSince(STEPPED);
+  if (following && since === STEPPED) setSince(here.frame.seq);
+  const all = snapshot.recent;
+  const recent = useMemo(() => (following ? all?.filter((f) => f.seq >= since) : undefined), [following, all, since]);
   return (
     <>
       {following ? null : <SteppedTheme seen={here} />}
       <GameScreen
         {...screen}
         frame={here.frame}
+        recent={recent}
         log={snapshot.log.slice(0, here.logCount)}
         era={here.era}
         deadlines={following ? deadlines : undefined}

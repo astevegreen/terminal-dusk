@@ -53,8 +53,9 @@ function scoringFrame(before: Frame): Frame {
 }
 const laterFrame = (before: Frame): Frame => ({ ...before, seq: before.seq + 1, events: [] });
 
-const online = (frame: Frame, turn: OnlineGameSnapshot["turn"]): OnlineGameSnapshot => ({
+const online = (frame: Frame, turn: OnlineGameSnapshot["turn"], recent?: readonly Frame[]): OnlineGameSnapshot => ({
   frame,
+  ...(recent === undefined ? {} : { recent }),
   log: [],
   era: frame.view.public.era ?? null,
   turn,
@@ -66,23 +67,26 @@ const online = (frame: Frame, turn: OnlineGameSnapshot["turn"]): OnlineGameSnaps
 const onlineGame = { answer: () => Promise.resolve(), close: () => undefined };
 
 /** What the two local sessions' snapshots share; each view reads only these fields here. */
-const local = (frame: Frame) => ({
+const local = (frame: Frame, recent: readonly Frame[] = [frame]) => ({
   frame,
+  recent,
   log: [],
   era: frame.view.public.era ?? null,
   refusal: null,
   replayReady: false,
 });
-const vsAi = (frame: Frame) => ({ ...local(frame), aiRefusal: null, tier: "easy" }) as unknown as VsAiSnapshot;
-const testMode = (frame: Frame) => ({ ...local(frame), viewer: "lio", seed: "s" }) as unknown as Snapshot;
+const vsAi = (frame: Frame, recent?: readonly Frame[]) =>
+  ({ ...local(frame, recent), aiRefusal: null, tier: "easy" }) as unknown as VsAiSnapshot;
+const testMode = (frame: Frame, recent?: readonly Frame[]) =>
+  ({ ...local(frame, recent), viewer: "lio", seed: "s" }) as unknown as Snapshot;
 
-const VIEWS: { name: string; viewer: Viewer; draw: (frame: Frame) => ReactNode }[] = [
+const VIEWS: { name: string; viewer: Viewer; draw: (frame: Frame, recent?: readonly Frame[]) => ReactNode }[] = [
   {
     name: "against the AI, with the tutorial's coach",
     viewer: "lio",
-    draw: (frame) => (
+    draw: (frame, recent) => (
       <VsAiView
-        snapshot={vsAi(frame)}
+        snapshot={vsAi(frame, recent)}
         session={{} as VsAiSession}
         onNewGame={() => undefined}
         coach={<p data-testid="beside">Coach</p>}
@@ -93,21 +97,26 @@ const VIEWS: { name: string; viewer: Viewer; draw: (frame: Frame) => ReactNode }
   {
     name: "online",
     viewer: "lio",
-    draw: (frame) => (
-      <OnlineGameView snapshot={online(frame, "mine")} game={onlineGame} onBack={() => undefined} {...display} />
+    draw: (frame, recent) => (
+      <OnlineGameView
+        snapshot={online(frame, "mine", recent)}
+        game={onlineGame}
+        onBack={() => undefined}
+        {...display}
+      />
     ),
   },
   {
     name: "watching",
     viewer: "spectator",
-    draw: (frame) => (
-      <WatchView snapshot={online(frame, "rival")} replay={null} onBack={() => undefined} {...display} />
+    draw: (frame, recent) => (
+      <WatchView snapshot={online(frame, "rival", recent)} replay={null} onBack={() => undefined} {...display} />
     ),
   },
   {
     name: "Test mode, with its bar",
     viewer: "lio",
-    draw: (frame) => <TestModeView snapshot={testMode(frame)} session={{} as TestSession} />,
+    draw: (frame, recent) => <TestModeView snapshot={testMode(frame, recent)} session={{} as TestSession} />,
   },
 ];
 
@@ -157,6 +166,20 @@ describe.each(VIEWS)("the page during an era's scoring walk, $name (#785)", ({ v
     expect(look()).toEqual(ERA_2);
   });
 
+  it("still walks the scoring when its frame and a newer one reach the page in one render", async () => {
+    const before = openingFrame(viewer);
+    await render(draw(before, [before]));
+    const scored = scoringFrame(before);
+    const later = laterFrame(scored);
+    await render(draw(later, [before, scored, later]));
+    expect(card()).not.toBeNull();
+    expect(look()).toEqual(ERA_1);
+    await press("Show the total");
+    await press("Continue");
+    expect(card()).toBeNull();
+    expect(look()).toEqual(ERA_2);
+  });
+
   it("never puts the next era on the page when the walk opens, and changes once on Continue", async () => {
     const before = openingFrame(viewer);
     await render(draw(before));
@@ -168,6 +191,33 @@ describe.each(VIEWS)("the page during an era's scoring walk, $name (#785)", ({ v
     await press("Continue");
     expect(closing.stop()).toEqual(["terminal"]);
     expect(look()).toEqual(ERA_2);
+  });
+});
+
+describe("a watcher who steps back and then presses Last", () => {
+  it("sees the newest frame at once, with no move stepped over played again", async () => {
+    const before = openingFrame("spectator");
+    const country = before.view.public.map!.countries[0]!.id;
+    const placing: GameEvent = { kind: "influencePlaced", visibility: "public", side: "sae", country, cost: 1 };
+    const moved = { ...laterFrame(before), events: [placing] };
+    const later = laterFrame(moved);
+    const frames = [before, moved, later];
+    const seen = frames.map((frame) => ({ frame, logCount: 0, era: frame.view.public.era ?? null }));
+    await render(
+      <MoveSpeedContext.Provider value={speedAt("normal")}>
+        <WatchView
+          snapshot={{ ...online(later, "rival", frames), seen }}
+          replay={null}
+          onBack={() => undefined}
+          {...display}
+        />
+      </MoveSpeedContext.Provider>,
+    );
+    const line = (): Element | null => screen.querySelector('[data-testid="beat-line"]');
+    await press("First");
+    await press("Last");
+    expect(line()).toBeNull();
+    expect(card()).toBeNull();
   });
 });
 

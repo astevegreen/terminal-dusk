@@ -33,6 +33,17 @@ describe("a whole game against the AI", () => {
       expect(standIn.answers.length).toBeGreaterThan(0);
     });
   }
+
+  it("keeps the human's latest frames for the game screen, oldest first, the frame last", async () => {
+    const { session, standIn } = start("lio");
+    await playOut(session, standIn);
+    const { recent, frame } = session.getSnapshot();
+    expect(recent.at(-1)).toBe(frame);
+    expect(recent.length).toBeGreaterThan(1);
+    const seqs = recent.map((f) => f.seq);
+    expect(seqs).toEqual([...seqs].sort((a, b) => a - b));
+    expect(new Set(seqs).size).toBe(seqs.length);
+  });
 });
 
 describe("the AI's difficulty (#508)", () => {

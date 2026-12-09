@@ -66,6 +66,8 @@ import type { Choice } from "../promptChoices.tsx";
 
 export type GameScreenProps = {
   frame: Frame;
+  /** The session's latest frames, oldest first (game/movePlayer/recentFrames.ts): any skipped before `frame` play. */
+  recent?: readonly Frame[] | undefined;
   /** Log lines, oldest first; an entry's card names open the card (#775). */
   log: readonly LogLine[];
   /** The era of the latest eraStarted event the caller has seen, or null. */
@@ -190,6 +192,7 @@ export function GameScreen(props: Readonly<GameScreenProps>) {
   return (
     <MovePlayer
       frame={frame}
+      recent={props.recent}
       label={label}
       pace={soundPace}
       walks={soundPace === "live"}
