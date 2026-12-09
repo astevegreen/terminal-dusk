@@ -1,8 +1,9 @@
 // The page around a live game (#785): against the AI, online, watching and Test mode. It wears the theme the game inside
 // it reports (pageTheme.ts), so the page and what it draws beside the game keep the scored era during a scoring walk;
-// with no report (no game yet, or a step through past moves) it wears `theme`, the view's own themeOfPage choice. The
-// game also reports the step its screen shows while a move plays (movePlayer/movePlaying.ts, #885), for what the page
-// draws beside it: the tutorial coach keeps that step's coaching until the move ends.
+// a watcher stepped back reports the move it shows (LiveWatch); with no report (no game yet) it wears `theme`, the
+// view's own themeOfPage choice. The game also reports the step its screen shows while a move plays
+// (movePlayer/movePlaying.ts, #885), for what the page draws beside it: the tutorial coach keeps that step's coaching
+// until the move ends.
 // Wrapped in `memo`, like ScoringHold: the test walkers that call function components step over it into `children`.
 import { memo, useState } from "react";
 import type { ReactNode } from "react";

@@ -3,16 +3,18 @@
 // stack. When the next frame brings the eraStarted event, the page and the game screen switch to the new era's theme
 // together, in the same render, and keep the same elements: the map, the status strip and the deadline ring are not
 // drawn afresh, so nothing on screen jumps or restarts. The theme follows the frame's era (eraTheme.ts), never a
-// comparison of two frames.
+// comparison of two frames. A watcher stepped back across an era start sees the older era's theme on the page too
+// (LiveWatch reports it, pageTheme.ts), so the newer theme's rules never reach into the older game.
 import type { Frame } from "@terminal-dusk/host";
 import { firstDeckRuleset, sixRegionMapConfig } from "@terminal-dusk/host/first-deck";
 import type { Viewer } from "@terminal-dusk/engine";
+import { act } from "react";
 import { describe, expect, it } from "vitest";
 import { pointsOf } from "../displayText.ts";
 import { testScreen } from "../test/screen.ts";
 import { cardAffiliation, cardName, cardQuestion } from "../testMode/fixture.ts";
 import { createLocalMatch } from "../transport/localMatch.ts";
-import type { OnlineGameSnapshot } from "./onlineGame.ts";
+import type { OnlineGameSnapshot, SeenFrame } from "./onlineGame.ts";
 import { OnlineGameView } from "./OnlineGameView.tsx";
 import { WatchView } from "./watch/WatchView.tsx";
 
@@ -83,6 +85,50 @@ describe("a live era start while watching (#785)", () => {
     expect(kept().strip).toBe(before.strip);
     expect(kept().map).toBe(before.map);
     expect(kept().game).toBe(before.game);
+  });
+});
+
+describe("a watcher stepping back across an era start (#785)", () => {
+  /** The watch screen having seen the opening frame in Era 1 and then the start of `era`, the newest. */
+  function acrossAnEra(era: string) {
+    const live = openingFrame("spectator");
+    const next = started(live, era);
+    const seen: SeenFrame[] = [
+      { frame: live, logCount: 0, era: null },
+      { frame: next, logCount: 0, era },
+    ];
+    return <WatchView snapshot={{ ...snapshotOf(next, "rival"), seen }} replay={null} {...display} />;
+  }
+  const step = async (name: string): Promise<void> => {
+    const control = [...screen.querySelectorAll<HTMLButtonElement>('nav[aria-label="Replay controls"] button')].find(
+      (b) => b.textContent === name,
+    );
+    expect(control, `a control named "${name}"`).toBeDefined();
+    await act(async () => control!.click());
+  };
+
+  it("wears the older era's theme on the page as well as the game while stepped back, and the newest's again at Last", async () => {
+    await render(acrossAnEra("era-2"));
+    expect(look()).toEqual({ page: "newsDesk", game: "newsDesk" });
+    await step("Back");
+    expect(look()).toEqual({ page: "terminal", game: "terminal" });
+    await step("Last");
+    expect(look()).toEqual({ page: "newsDesk", game: "newsDesk" });
+  });
+
+  it("keeps the stepped-back move's theme when a newer move arrives", async () => {
+    await render(acrossAnEra("era-3"));
+    await step("First");
+    expect(look()).toEqual({ page: "terminal", game: "terminal" });
+    const live = openingFrame("spectator");
+    const third = started(started(live, "era-3"), "era-3");
+    const seen: SeenFrame[] = [
+      { frame: live, logCount: 0, era: null },
+      { frame: started(live, "era-3"), logCount: 0, era: "era-3" },
+      { frame: third, logCount: 0, era: "era-3" },
+    ];
+    await render(<WatchView snapshot={{ ...snapshotOf(third, "rival"), seen }} replay={null} {...display} />);
+    expect(look()).toEqual({ page: "terminal", game: "terminal" });
   });
 });
 
