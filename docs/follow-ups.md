@@ -40,15 +40,6 @@ request for any blockers, and deletes the numbers here.
   (`packages/ai/src/safety.ts`, forcedAfter). [9 Dec 2026, reviewer on E3]
 - When a crisis ends the game at the end of the score track, the balance tool still names the last region scored as
   the deciding one (`tools/balance/`). [5 Dec 2026, builder's note on #926]
-- `packages/content/src/playerText.test.ts` compares a card's point amounts as a set, so a second spend of the same
-  size isn't checked, and its spender check skips cards where both sides choose. [5 Dec 2026, reviewer on #932]
-- SARS (`packages/content/cards/era-2/e2-neu-003.json`) labels its secret answers "Report:" / "Hide:", where a choice
-  for both sides names each side's answer as Test Ban Treaty does ("Both ratify:"). [5 Dec 2026, reviewer on #934]
-- e1-neu-004's yes/no answer blurbs (`packages/content/cards/era-1/e1-neu-004.json`) still say "treaty in force" /
-  "treaty stalled", though no label records them since #919. [5 Dec 2026, reviewer on #930]
-- The game log (`packages/app/src/eventPresentation.ts`) words an Ops swing its own way ("ops values for both sides
-  -1, minimum 1"), not the cards' "worth 1
-  less / 1 more" (#921). [5 Dec 2026, builder's note on #925]
 
 ## App, host and server
 
