@@ -105,13 +105,6 @@ request for any blockers, and deletes the numbers here.
   screen from `packages/app/src/online/OnlineGameView.tsx`) already show the next decision's deadline; the menu's turn
   and deadline lines and the Details deadline now keep the step the screen shows (`game/movePlayer/heldAt.tsx`). Hold
   the rings the same way, through the held screen. [9 Dec 2026, architect on the #785 follow-up]
-- Zoomed in, the move's notes (the summary line after a move, "SAE played … for 3 points: Estonia +1.", and the lasting
-  chips, `packages/app/src/game/lastingChips.css`) lie over the right end of the region header, hiding part of its name
-  and numbers at 844x390. Fix it in the map's code: the room the zoom keeps clear at the top (`headerRoom`,
-  `packages/app/src/game/map/mapControl.ts`) should reach the bottom of `.move-notes`, measured again whenever the notes
-  change size; then the notes can stand below the header. #972 tried the CSS alone (a margin-top below the header) and
-  it put the chips over countries the zoom had left clear to tap (Japan, e2e/mapPicking.e2e.ts). [9 Dec 2026,
-  architect on #972]
 - Design question: a click on a country while your own move's events play (each own beat is 0.35 s at Normal and
   faster, `movePlayer/moveSpeed.ts` `ownBeatMs`) only skips to the end of them: the held screen has no decision or
   answers (`packages/app/src/game/movePlayer/MovePlayer.tsx` `withHeld`), and by design (#885) the skip comes after
@@ -122,6 +115,14 @@ request for any blockers, and deletes the numbers here.
   DOM order among the glowing ones: a closed region or a "Not enough points" placing adds a dozen or so stops between
   real picks. Arrow-key walking inside the map, or the dimmed ones after the picks, would shorten it. [9 Dec 2026,
   reviewer on the dimmed-country keyboard change]
+- The move's notes below the region header (`ZoomableMap.tsx`'s notes `ResizeObserver`, `mapControl.ts`'s `notesBelow` /
+  `data-notes-up`) have gaps: (1) no test shows the observer frames the region again when a longer summary grows over
+  a country (an e2e needs a region where it is avoidable; the phone's deep zoom leaves none); (2) a wheel, drag or
+  reveal does not clear `data-notes-up` once the region has moved from under the notes; (3) the 0.15 s
+  `note-arriving` tap guard runs only when a note is inserted, not when React reuses it with new text; (4) the
+  observer's `showRegion` is the one from the render the layout effect ran in (read it through a ref); (5)
+  `ZoomableMap.tsx` and `mapControl.ts` stand at the 350-line limit: split before the next change. [9 Dec 2026,
+  reviewer on the notes-below-header change]
 
 ## Tests and tooling
 

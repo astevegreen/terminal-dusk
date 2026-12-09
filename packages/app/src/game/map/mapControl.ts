@@ -16,7 +16,6 @@ import {
   fitTransform,
   frameExtent,
   minScale,
-  regionView,
   revealView,
   transformCss,
   zoomAt,
@@ -26,6 +25,8 @@ import { NO_GESTURE, pointerDown, pointerMove, pointerUp, wheelFactor } from "./
 import type { Point, Rect, Size } from "./layout.ts";
 import { BADGE, PLAQUE, framePad, markerForm, onScreen, regionsTappable } from "./markerForm.ts";
 import type { MarkerForm } from "./markerForm.ts";
+import { cssPx } from "./cssPx.ts";
+import { regionBeside, underNotes } from "./regionBeside.ts";
 import { nearestRegion } from "./regionCycle.ts";
 
 /** The view, kept by ZoomableMap in a ref, so it lasts while the map is redrawn or the List is shown. */
@@ -41,7 +42,10 @@ export type MapFrame = {
   extent: Rect;
   countries: readonly Point[];
   regions?: readonly (Rect & { id?: string })[];
-  headerRoom?: () => number;
+  /** `withNotes` false: only the header and its arrows; otherwise down to the bottom of the move's notes (#972). */
+  headerRoom?: (withNotes?: boolean) => number;
+  notesWidth?: () => number;
+  notesBelow?: (below: boolean) => void;
   footRoom?: () => number;
   onRegion?: (region: string) => void;
 };
@@ -76,6 +80,8 @@ export type MapControl = {
   isWhole: () => boolean;
   /** The region the view last settled on (#773), or undefined before that or on a map with no named regions. */
   region: () => string | undefined;
+  /** The region the view was last zoomed to and the player has not moved away from since, if any. */
+  aimed: () => string | undefined;
   /** How much of the map area's top the header covers now, in CSS px: 0 on the whole map. */
   top: () => number;
   /** A plaque's size on screen now, in CSS px, from the stylesheet (it is larger on a large screen). */
@@ -90,16 +96,6 @@ export type MapControl = {
 const sameView = (a: View, b: View): boolean => a.scale === b.scale && a.x === b.x && a.y === b.y;
 const NOT_PASSIVE: AddEventListenerOptions = { passive: false };
 const CAPTURE: AddEventListenerOptions = { capture: true };
-
-/** A CSS length variable of `element` in px, or undefined where there is no stylesheet (a test). */
-function cssPx(element: HTMLElement, name: string): number | undefined {
-  try {
-    const value = Number.parseFloat(getComputedStyle(element).getPropertyValue(name));
-    return Number.isFinite(value) && value > 0 ? value : undefined;
-  } catch {
-    return undefined;
-  }
-}
 
 /**
  * Starts listening on `viewport` (the map area) and moving `wrapper` (the drawing of size `content`) inside it.
@@ -122,7 +118,7 @@ export function controlMap(
   let wheelTimer: ReturnType<typeof setTimeout> | undefined;
   /** The header's room, the zoom past which it shows and the folded tab's room at the foot (#775), measured as the
    *  view is zoomed or resized, not on a drag. */
-  let header = { room: 0, past: 0, foot: 0 };
+  let header = { room: 0, bare: 0, notes: 0, past: 0, foot: 0 };
   /** The region the view was last zoomed to, until the player moves it; and the region it last settled on. */
   let aim: string | undefined;
   let named: string | undefined;
@@ -155,6 +151,8 @@ export function controlMap(
     if (!hasSize(now)) return;
     header = {
       room: frame?.headerRoom?.() ?? 0,
+      bare: frame?.headerRoom?.(false) ?? 0,
+      notes: frame?.notesWidth?.() ?? 0,
       past: wholeOn(now).scale + WHOLE_SLACK,
       foot: frame?.footRoom?.() ?? 0,
     };
@@ -287,7 +285,10 @@ export function controlMap(
     return true;
   };
   /** The map area below the header, and above the folded tab unless `foot` is false, where a zoom fits what it shows. */
-  const open = (foot = true): Size => ({ w: screen().w, h: screen().h - header.room - (foot ? header.foot : 0) });
+  const open = (foot = true, room = header.room): Size => ({
+    w: screen().w,
+    h: screen().h - room - (foot ? header.foot : 0),
+  });
   const largest = (): number => minScale(bounds()) * MAX_ZOOM;
 
   return {
@@ -296,23 +297,31 @@ export function controlMap(
       aim = region;
       const least = wholeOn(screen()).scale * PAST_WHOLE;
       const size = { w: screen().w, h: screen().h - header.foot };
-      const next = regionView(extent, size, header.room, framePad(plaque()), least, largest());
-      showSettled(clampView(next, bounds()));
+      const clamp = (view: View): View => clampView(view, bounds());
+      const next = regionBeside(extent, size, header, framePad(plaque()), { least, largest: largest() }, clamp);
+      frame?.notesBelow?.(!underNotes(extent, next, screen(), header));
+      showSettled(next);
     },
     whole: () => {
       if (!ready()) return;
       aim = undefined;
+      frame?.notesBelow?.(true);
       showSettled(wholeOn(screen()));
     },
     frame: (extent, region) => {
       if (!ready()) return false;
-      const framedIn = (size: Size): View =>
-        clampView(below(frameExtent(extent, size, framePad(plaque()), largest()), header.room), bounds());
-      // Above the folded tab when that still zooms in; otherwise as large as the room under the header allows.
-      let next = framedIn(open());
-      if (next.scale <= header.past) next = framedIn(open(false));
+      const framedIn = (size: Size, room: number): View =>
+        clampView(below(frameExtent(extent, size, framePad(plaque()), largest()), room), bounds());
+      // Above the folded tab when that still zooms in; else as large as the room allows; else, with the move's notes
+      // (#972) in the way, below the header alone and left of them.
+      let next = framedIn(open(), header.room);
+      if (next.scale <= header.past) next = framedIn(open(false), header.room);
+      const beside = (): View => framedIn({ ...open(false, header.bare), w: open().w - header.notes }, header.bare);
+      const alone = next.scale <= header.past || underNotes(extent, next, screen(), header) ? beside() : next;
+      if (alone.scale > header.past) next = alone;
       if (next.scale <= header.past) return false;
       aim = region;
+      frame?.notesBelow?.(!underNotes(extent, next, screen(), header));
       showSettled(next);
       return true;
     },
@@ -327,6 +336,7 @@ export function controlMap(
     form: () => form,
     isWhole,
     region: () => named,
+    aimed: () => aim,
     top,
     plaque,
     badge,

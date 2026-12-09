@@ -76,11 +76,34 @@ const UNDER = 2;
  * How much of the top of the map area `area` the header and its arrows cover, with a little space, in CSS px: 0 where
  * they sit above it, as beside the map tools' row on a large screen.
  */
-export function headerRoom(header: HTMLElement | null, area: HTMLElement): number {
+export function headerRoom(header: HTMLElement | null, area: HTMLElement, withNotes = true): number {
   if (header === null) return 0;
   const parts = [header, ...header.querySelectorAll("button")];
-  const cover = Math.max(...parts.map((p) => p.getBoundingClientRect().bottom)) - area.getBoundingClientRect().top;
-  return cover > 0 ? cover + UNDER : 0;
+  const bottom = Math.max(...parts.map((p) => p.getBoundingClientRect().bottom));
+  const areaTop = area.getBoundingClientRect().top;
+  const cover = bottom - areaTop > 0 ? bottom - areaTop + UNDER : 0;
+  const game = area.closest<HTMLElement>(".game");
+  const notes = game?.querySelector<HTMLElement>(":scope > .move-notes") ?? null;
+  if (!withNotes || game === null || notes === null || notes.offsetParent === null) return cover;
+  // The move's notes (#972) stand below the header when zoomed in: the stylesheet moves them down by `--map-view-head`,
+  // from the top of their own row, and the room the zoom keeps clear reaches their bottom, so no country is drawn
+  // under them.
+  const style = getComputedStyle(notes);
+  const margin = Number.parseFloat(style.marginBottom) || 0;
+  const rowTop = notes.getBoundingClientRect().top - (Number.parseFloat(style.marginTop) || 0);
+  const down = Math.max(0, bottom - rowTop);
+  game.style.setProperty("--map-view-head", `${down}px`);
+  return Math.max(cover, rowTop + down + 2 * margin + notes.offsetHeight - areaTop);
+}
+
+/**
+ * How much of the map area `area`'s width, from its right edge, the move's notes stand over, in CSS px (0 with none
+ * shown). Where the room under them is too little to zoom in, a zoom keeps what it shows to the left of them (#972).
+ */
+export function notesWidth(area: HTMLElement): number {
+  const notes = area.closest(".game")?.querySelector<HTMLElement>(":scope > .move-notes") ?? null;
+  if (notes === null || notes.offsetParent === null) return 0;
+  return Math.max(0, area.getBoundingClientRect().right - notes.getBoundingClientRect().left);
 }
 
 /** Marks `region`'s words as the ones the header shows, and no other's, and says them in the header's hidden live line
