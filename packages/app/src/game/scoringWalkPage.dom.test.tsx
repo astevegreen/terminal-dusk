@@ -285,16 +285,41 @@ describe("what the online and watch menus say during an era's scoring walk (#785
     expect(detail()).toContain("SAE's deadline");
   });
 
+  /** The online page inside the app's speed setting, so moves play. */
+  const playing = (settings: ReturnType<typeof speedAt>) => (snapshot: OnlineGameSnapshot) => (
+    <MoveSpeedContext.Provider value={settings}>
+      <OnlineGameView snapshot={snapshot} game={onlineGame} onBack={() => undefined} {...display} />
+    </MoveSpeedContext.Provider>
+  );
+  /** The sides whose emblem wears a deadline ring. */
+  const ringed = (): string[] =>
+    [...screen.querySelectorAll(".side-mark")]
+      .filter((mark) => mark.querySelector(".side-ring") !== null)
+      .map((mark) => mark.getAttribute("data-side") ?? "");
+
+  it("online: no deadline ring shows the next decision's side until Continue", async () => {
+    const before = waitingOn(openingFrame("lio"), "lio");
+    const draw = (snapshot: OnlineGameSnapshot) => (
+      <OnlineGameView snapshot={snapshot} game={onlineGame} onBack={() => undefined} {...display} />
+    );
+    await render(draw(online(before, "mine")));
+    expect(ringed()).toEqual(["lio"]);
+    const scored = waitingOn(scoringFrame(before), "sae");
+    await render(draw(online(scored, "rival")));
+    expect(card()).not.toBeNull();
+    expect(ringed()).not.toContain("sae");
+    await press("Show the total");
+    expect(ringed()).not.toContain("sae");
+    await press("Continue");
+    expect(ringed()).toEqual(["sae"]);
+  });
+
   it("online: while SAE's move plays the menu keeps the step before it, then catches up", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     try {
       const before = openingFrame("lio");
       const settings = speedAt("normal");
-      const draw = (snapshot: OnlineGameSnapshot) => (
-        <MoveSpeedContext.Provider value={settings}>
-          <OnlineGameView snapshot={snapshot} game={onlineGame} onBack={() => undefined} {...display} />
-        </MoveSpeedContext.Provider>
-      );
+      const draw = playing(settings);
       await render(draw({ ...online(before, "rival"), deadline: deadline("sae", 5) }));
       const country = before.view.public.map!.countries[0]!.id;
       const moved: Frame = {
@@ -311,6 +336,30 @@ describe("what the online and watch menus say during an era's scoring walk (#785
       expect(screen.querySelector('[data-testid="beat-line"]')).toBeNull();
       expect(menuText()).toContain("Your move");
       expect(detail()).toContain("Your deadline");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("online: while SAE's move plays no deadline ring shows the next decision's side, then it does", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const settings = speedAt("normal");
+      const draw = playing(settings);
+      const before = waitingOn(openingFrame("lio"), "sae");
+      await render(draw(online(before, "rival")));
+      expect(ringed()).toEqual(["sae"]);
+      const country = before.view.public.map!.countries[0]!.id;
+      const placing: GameEvent = { kind: "influencePlaced", visibility: "public", side: "sae", country, cost: 1 };
+      const moved = waitingOn({ ...laterFrame(before), events: [placing] }, "lio");
+      await render(draw(online(moved, "mine")));
+      expect(screen.querySelector('[data-testid="beat-line"]')).not.toBeNull();
+      expect(ringed()).not.toContain("lio");
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(5_000);
+      });
+      expect(screen.querySelector('[data-testid="beat-line"]')).toBeNull();
+      expect(ringed()).toEqual(["lio"]);
     } finally {
       vi.useRealTimers();
     }

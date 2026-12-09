@@ -90,10 +90,6 @@ request for any blockers, and deletes the numbers here.
   `packages/app/src/game/map/sixRegionLayout.ts`, and the clamp that keeps the drawing over the screen
   (`clampView`, `packages/app/src/game/map/fitTransform.ts`) can push Whole map's plaque margin off an edge. Look again
   with #773's region labels. [30 Nov 2026, #772 orchestrator check]
-- While a move plays or an era's scoring walks, the online game's deadline rings (`deadlines`, drawn inside the game
-  screen from `packages/app/src/online/OnlineGameView.tsx`) already show the next decision's deadline; the menu's turn
-  and deadline lines and the Details deadline now keep the step the screen shows (`game/movePlayer/heldAt.tsx`). Hold
-  the rings the same way, through the held screen. [9 Dec 2026, architect on the #785 follow-up]
 - Zoomed in, the move's notes (the summary line after a move, "SAE played … for 3 points: Estonia +1.", and the lasting
   chips, `packages/app/src/game/lastingChips.css`) lie over the right end of the region header, hiding part of its name
   and numbers at 844x390. Fix it in the map's code: the room the zoom keeps clear at the top (`headerRoom`,
@@ -191,8 +187,9 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - Past 350 lines on main (15a0de3), outside `tools/sprint`, `tools/hooks` and `tools/gates`: `tools/gemini/agy.mjs`
   (402), `tools/gemini/agy.test.mjs` (401) and `tools/gemini-audit.mjs` (400). Split each by what it covers when
   next touched. [1 Dec 2026, overnight audit rotation]
-- `packages/app/src/game/GameScreen.tsx` is 402 lines: split the screen's prompt helpers (`askingButton`, the shared
-  prompt props) from the screen itself. [9 Dec 2026, reviewer on the frame-batching PR]
+- `packages/app/src/game/scoringWalkPage.dom.test.tsx` is 382 lines: move its describe of what the online and watch
+  menus and rings show during a hold into its own file, with the page helpers (`openingFrame`, `scoringFrame`,
+  `online`, `display`) in a shared test file. [9 Dec 2026, reviewer on the held-rings PR]
 
 - At 844x390 the region header (`packages/app/src/game/map/RegionHeader.tsx`) sits over the top edge of the game over
   panel (`packages/app/src/game/endPanels.css`, z-index 2), hiding the panel's first line behind its arrows. Keep
