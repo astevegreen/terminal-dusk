@@ -102,6 +102,7 @@ jobs:
       # The token is used here and nowhere else, before any package is installed: the steps after it install packages
       # and run test code, so they get no token.
       - name: Who labelled held
+        id: held
         if: github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -109,6 +110,9 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/events" --jq '.[] | tojson' > "$RUNNER_TEMP/pr-events.ndjson"
+          # A fingerprint in a step output, which no later step (an install script included) can change: the compare
+          # step below fails if the file no longer matches it.
+          echo "events-sha256=$(sha256sum "$RUNNER_TEMP/pr-events.ndjson" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           # main's counts for the base commit, from a run that a push to main made: no pull request can upload to one.
           run=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --branch main --event push --commit "$BASE_SHA" \
             --json databaseId,headSha,event --jq "[.[] | select(.headSha == \"$BASE_SHA\" and .event == \"push\")][0].databaseId // empty")
@@ -127,7 +131,12 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           OWNER: ${{ github.repository_owner }}
+          EVENTS_SHA256: ${{ steps.held.outputs.events-sha256 }}
         run: |
+          # The held-label history was fetched before the pull request's install ran; it must be byte for byte what was
+          # fetched. A missing fingerprint fails too (sha256sum -c rejects a malformed line).
+          # The full path, so a folder an install script added to the PATH can't supply a fake sha256sum.
+          echo "$EVENTS_SHA256  $RUNNER_TEMP/pr-events.ndjson" | /usr/bin/sha256sum -c -
           main="$RUNNER_TEMP/main-counts/test-counts.json"
           counts="$RUNNER_TEMP/base-counts.json"
           # A failed diff stops the step here (bash -e), rather than reading as "the counting code is unchanged".
@@ -184,8 +193,11 @@ jobs:
         run: |
           if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
             games=$(node tools/gates/fuzz-games.mjs --base "$BASE_SHA")
-            # The pull request's own copy of the sizing script can't shorten its own run.
-            if git diff --name-only "$BASE_SHA" HEAD | grep -qx 'tools/gates/fuzz-games\.mjs'; then games=10000; fi
+            # The pull request's own copy of the sizing script can't shorten its own run. The diff is its own command, so a
+            # failed diff stops the step; --no-renames, so a file moved away still shows; a here-string, not a pipe, so
+            # grep -q quitting early can't fail the writer under pipefail and read as "unchanged".
+            changed=$(git diff --no-renames --name-only "$BASE_SHA" HEAD)
+            if grep -qx 'tools/gates/fuzz-games\.mjs' <<< "$changed"; then games=10000; fi
           else
             games=$(node tools/gates/fuzz-games.mjs --all)
           fi
@@ -218,7 +230,18 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
       # The Chromium build that matches the @playwright/test version packages/app already has, plus its system libraries.
+      # The browser download is cached by Playwright version, so a slow download no longer eats the job's 15 minutes;
+      # the install step below still runs (it adds the system libraries and skips a browser it already has).
+      - name: Playwright version
+        id: playwright
+        run: echo "version=$(pnpm --filter @terminal-dusk/app exec playwright --version | awk '{print $NF}')" >> "$GITHUB_OUTPUT"
+      - name: Cache the Playwright browser
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
       - name: Install Chromium
+        timeout-minutes: 6
         run: pnpm --filter @terminal-dusk/app exec playwright install --with-deps chromium
       - name: Playwright smoke tests, shard ${{ matrix.shard }} of 5
         env:
@@ -264,6 +287,9 @@ jobs:
           # The served Edge Functions read only this git-ignored file, not the shell (src/migrations/localStack.ts).
           printf 'LOCAL_MAIL_URL=http://host.docker.internal:44324\nSEND_EMAIL_HOOK_SECRET=%s\n' "$SEND_EMAIL_HOOK_SECRET" \
             > supabase/functions/.env
+          # The stack's ports (443xx, supabase/config.toml) lie inside Linux's temporary port range, so a runner can
+          # already hold one ("failed to bind host port 0.0.0.0:44324"). Reserve them before the stack starts.
+          sudo sysctl -w net.ipv4.ip_local_reserved_ports=44320-44329
           pnpm exec supabase start
           set -a
           eval "$(pnpm exec supabase status -o env)"

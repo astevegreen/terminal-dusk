@@ -1,0 +1,80 @@
+/* The card being played, large (#891; playedCardLarge.tsx): in the middle of the map area, over the held screen, like a
+   Contingency draw (contingencyDraw.css) and the revealed hand (revealPanel.css). Who played it and how it is used on a
+   line above the whole face, in the lifted card's box (handStrip.css), with its side's colour down the left. One
+   animation for the whole beat, --card-shown-ms long (the move player sets it): it comes up, holds to be read, then
+   folds down into the card in play's tab at the map's bottom left (--fold-dx, --fold-dy are the tab's offset from the
+   card's middle). The card exists only while its beat plays, so a jump, a skip, Instant or reduced motion start
+   nothing. It fits whole between the status strip and the banner, and never scrolls inside (cardFace.css). */
+.game > .game-card-shown {
+  grid-column: 1;
+  grid-row: map-start / map-end;
+  z-index: 4;
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: calc(4 * var(--ui-px));
+  justify-self: center;
+  align-self: center;
+  width: fit-content;
+  max-width: calc(100% - calc(16 * var(--ui-px)));
+  max-height: 100%;
+  padding: calc(6 * var(--ui-px)) calc(8 * var(--ui-px));
+  overflow: auto;
+  border: 1px solid var(--game-edge);
+  border-left: var(--strip-chip-edge) solid var(--strip-neutral);
+  border-radius: calc(6 * var(--ui-px));
+  background: var(--lifted-bg);
+  box-shadow: var(--lifted-shadow);
+  color: var(--game-fg);
+  --card-shown-ms: 2100ms;
+  transform-origin: center;
+  animation: card-shown-fold var(--card-shown-ms) ease-in-out both;
+}
+.game > .game-card-shown[data-side="lio"] {
+  border-left-color: var(--strip-lio);
+}
+.game > .game-card-shown[data-side="sae"] {
+  border-left-color: var(--strip-sae);
+}
+.game .card-shown-use {
+  flex: none;
+  margin: 0;
+  font-size: var(--type-sm);
+  font-weight: bold;
+}
+.game .card-shown-face {
+  min-height: 0;
+}
+/* The whole card is one tap target: the button lies over it, see-through. */
+.game .card-shown-open {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.game .card-shown-open:focus-visible {
+  outline: calc(3 * var(--ui-px)) solid var(--game-fg);
+  outline-offset: calc(-3 * var(--ui-px));
+}
+@keyframes card-shown-fold {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.85);
+  }
+  12% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  78% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    opacity: 0.2;
+    transform: translate(var(--fold-dx, 0), var(--fold-dy, 0)) scale(0.12);
+  }
+}

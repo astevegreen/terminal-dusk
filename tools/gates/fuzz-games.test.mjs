@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
+import { sh, tempRepo } from "../hooks/test-helpers.mjs";
 import { changedSince, fuzzGames, FULL_GAMES, PR_GAMES } from "./fuzz-games.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
@@ -39,6 +40,17 @@ test("when the change can't be read, it plays the full games", () => {
   assert.equal(changedSince(ROOT, "not a sha; rm -rf"), null);
   assert.equal(changedSince(ROOT, undefined), null);
   assert.equal(changedSince(ROOT, "0000000000000000000000000000000000000000"), null);
+});
+
+test("a core file moved out of the core still counts as changed, under its old path", () => {
+  const body = "the same words on every line\n".repeat(20);
+  const repo = tempRepo({ "packages/engine/src/apply.ts": body, "docs/other.md": "other\n" });
+  const base = sh("git", ["rev-parse", "HEAD"], repo);
+  sh("git", ["mv", "packages/engine/src/apply.ts", "docs/apply.md"], repo);
+  sh("git", ["commit", "-q", "-m", "move"], repo);
+  const files = changedSince(repo, base);
+  assert.deepEqual([...files].sort(), ["docs/apply.md", "packages/engine/src/apply.ts"]);
+  assert.equal(fuzzGames(files), FULL_GAMES);
 });
 
 test("the command line prints 10000 for --all, and for a base it cannot read", () => {
