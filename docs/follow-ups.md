@@ -191,9 +191,6 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   menus and rings show during a hold into its own file, with the page helpers (`openingFrame`, `scoringFrame`,
   `online`, `display`) in a shared test file. [9 Dec 2026, reviewer on the held-rings PR]
 
-- At 844x390 the region header (`packages/app/src/game/map/RegionHeader.tsx`) sits over the top edge of the game over
-  panel (`packages/app/src/game/endPanels.css`, z-index 2), hiding the panel's first line behind its arrows. Keep
-  the panel below the header or hide the header while the panel shows. [1 Dec 2026, #779 merge check, shot at 844x390]
 - The gate's test stage fails on the owner's PC on time limits, in different tests from run to run: 5-second time-outs
   in engine, host and app tests, and the 500 ms limit in `packages/ai/src/medium.test.ts:96` (844 ms on main at
   cdec8bb). The same tests pass alone, and CI passes. Find what stalls the PC, or whether `tools/gates/gate.mjs`
@@ -203,8 +200,6 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - The pre-push check (`tools/gates/push-check.mjs`) starts every check at once, so time-limited tests may fail a push
   on a busy PC; a branch of several hundred changed files would pass Windows' command-line limit; and with several
   refs in one push only the last is checked (`tools/git-hooks/pre-push`). [8 Dec 2026, reviewer on system review #4]
-- The decision card, reveal panel and end panels share the card-face code (`packages/app/src/game/cardFace.tsx`),
-  but no test shows the player text there. [5 Dec 2026, reviewer on #944]
 - A new worktree's first `pnpm gate` can fail on a package missing from its install until `pnpm install
 --frozen-lockfile`. [5 Dec 2026, builder's note on #939]
 - The `test-count` job in `.github/workflows/ci.yml` (#956): the held-events fingerprint stops a PATH trick, but an
