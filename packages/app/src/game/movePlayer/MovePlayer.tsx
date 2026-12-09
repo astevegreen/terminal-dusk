@@ -133,9 +133,11 @@ function MovePlayerInner({
   const walkOpen = useRef(false);
   const optionsNow = useRef(options);
   optionsNow.current = options;
-  const report = useCallback((open: boolean): void => {
-    walkOpen.current = open;
-    if (!open) setState((s) => walkClosed(s, optionsNow.current));
+  const [walkShows, setWalkShows] = useState<number | null>(null);
+  const report = useCallback((showing: number | null): void => {
+    walkOpen.current = showing !== null;
+    setWalkShows(showing);
+    if (showing === null) setState((s) => walkClosed(s, optionsNow.current));
   }, []);
   useLayoutEffect(() => {
     if (state.walk && !walkOpen.current) setState((s) => walkClosed(s, options));
@@ -186,7 +188,9 @@ function MovePlayerInner({
     }
     // The decision and answers are read only at the moment the move ends.
   }, [holding, state.walk]);
-  useReportShowing(holding ? state.shown.seq : null);
+  // While a walk is open the page keeps the step before the scoring, as the walk's screen does, even with nothing
+  // waiting behind it.
+  useReportShowing(walkShows ?? (holding ? state.shown.seq : null));
 
   const closeReveal = useCallback(() => setState((s) => advance(s, optionsNow.current)), []);
   const resolved = beat !== undefined && (resultAfterMs(beat.event, 1) === 0 || landed === beat);

@@ -100,12 +100,24 @@ request for any blockers, and deletes the numbers here.
   hold (`packages/app/src/game/ScoringWalk.tsx:43`) only ever sees the newer frame, so it never finds that era's
   scoring events. The fix is upstream: the frame store keeps the events of frames that were never drawn and hands
   them to the hold. The test the reviewer asked for, two frames rendered in one `act`, isn't written yet.
-  [1 Dec 2026, reviewer on #818]
+  [1 Dec 2026, reviewer on #818] The move player (#885) loses such a frame too: its moves and sounds never play
+  (`packages/app/src/game/movePlayer/MovePlayer.tsx`, `receive` takes the one `frame` prop). Decision (architect, 9 Dec
+  2026), its own pull request: each session snapshot (`vsAi/session.ts`, `online/onlineGame.ts`, the tutorial's and
+  Test mode's) keeps `recent`, its last ~16 frames by seq; the pages pass it beside `frame`, and the move player
+  receives, in order, each one newer than its queue's latest before `frame`. Not merging events into the newer frame
+  (a store can't tell whether a frame was drawn), and not the move player reading the stores itself.
 
-- While an era's scoring walks, text the pages build outside the held game screen still follows the next decision: the
-  online menu's turn and deadline lines and the Details deadline (`packages/app/src/online/OnlineGameView.tsx:109`), the
-  watch menu's "Waiting for …" (`packages/app/src/online/watch/WatchView.tsx:104`) and the tutorial's coach and ring
-  (`packages/app/src/vsAi/VsAiScreen.tsx:194`). None can answer it. [2 Dec 2026, reviewer on #785's held answers]
+- While a move plays or an era's scoring walks, the online game's deadline rings (`deadlines`, drawn inside the game
+  screen from `packages/app/src/online/OnlineGameView.tsx`) already show the next decision's deadline; the menu's turn
+  and deadline lines and the Details deadline now keep the step the screen shows (`game/movePlayer/heldAt.tsx`). Hold
+  the rings the same way, through the held screen. [9 Dec 2026, architect on the #785 follow-up]
+- Zoomed in, the move's notes (the summary line after a move, "SAE played … for 3 points: Estonia +1.", and the lasting
+  chips, `packages/app/src/game/lastingChips.css`) lie over the right end of the region header, hiding part of its name
+  and numbers at 844x390. Fix it in the map's code: the room the zoom keeps clear at the top (`headerRoom`,
+  `packages/app/src/game/map/mapControl.ts`) should reach the bottom of `.move-notes`, measured again whenever the notes
+  change size; then the notes can stand below the header. #972 tried the CSS alone (a margin-top below the header) and
+  it put the chips over countries the zoom had left clear to tap (Japan, e2e/mapPicking.e2e.ts). [9 Dec 2026,
+  architect on #972]
 - Design question: a click on a country while your own move's events play (each own beat is 0.35 s at Normal and
   faster, `movePlayer/moveSpeed.ts` `ownBeatMs`) only skips to the end of them: the held screen has no decision or
   answers (`packages/app/src/game/movePlayer/MovePlayer.tsx` `withHeld`), and by design (#885) the skip comes after
@@ -115,9 +127,6 @@ request for any blockers, and deletes the numbers here.
 - On the drawn map a dimmed country's button keeps `tabIndex=-1`, so a keyboard-only player reaches its reason
   through the List view, not by tabbing; `RivalDiscard` uses native `disabled` with no reason line (no rule refuses a
   discard yet). [5 Dec 2026, agy's notes on #931]
-- At 844x390 zoomed in, the move's summary line after the rival's move ("SAE played … for 3 points: Estonia +1.",
-  `packages/app/src/game/movePlayer/moveSummary.ts`) lies over the right half of the region header, hiding part of
-  its name and numbers (seen on the e2e/moves page, 9 Dec 2026). [9 Dec 2026, screen check on the #891 fixes]
 
 ## Tests and tooling
 

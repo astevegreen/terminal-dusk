@@ -91,10 +91,11 @@ function ScoringHoldInner({ frame, log, era, heldFor = null, children }: Readonl
   const walking = entry !== undefined && at < count;
   // The move player around the screen (#885) waits while a walk is open: the frames after the scoring play after it.
   const reportWalk = useContext(WalkReport);
-  const open = entry !== undefined;
+  // It also says which step the walk stands for, so the page keeps that step's words while it walks (#785 follow-up).
+  const showing = entry === undefined ? null : entry.before;
   useLayoutEffect(() => {
-    reportWalk?.(open);
-  }, [reportWalk, open]);
+    reportWalk?.(showing);
+  }, [reportWalk, showing]);
   const skip = (): void => setAt(count);
   const done = (): void => {
     setQueue((q) => q.slice(1));
@@ -199,7 +200,7 @@ function heldEntry(batch: ScoringBatch, frame: Frame, log: readonly LogLine[], h
     ...(heard.pub.era === undefined ? {} : { era: heard.pub.era }),
   };
   const shown = { ...frame, decision: null, view: { ...frame.view, public: { ...pub, pending: [] } } };
-  return { batch, pub, frame, shown, log, era: heard.era };
+  return { batch, pub, frame, shown, log, era: heard.era, before: heard.seq };
 }
 
 /** The scoring card or the total panel, drawn inside the game screen's grid; nothing when no scoring walks. */
