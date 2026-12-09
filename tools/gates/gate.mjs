@@ -57,30 +57,59 @@ function withDependants(all, changed) {
   return all.map((w) => w.rel).filter((rel) => picked.has(rel));
 }
 
+// A change to any of these files checks every package. eslint-suppressions.json counts: lint fails on a suppression
+// that no longer matches, in any package.
+const rootWideFile = (f) => /^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|tsconfig[^/]*\.json|eslint\.config\.[^/]+|eslint-suppressions\.json)$/.test(f);
+
+// The workspace folders the gate checks for `files` changed (null: all): the changed ones and their dependants.
+export function affectedWorkspaces(root, files) {
+  const all = files === null;
+  const rootWide = all || files.some(rootWideFile);
+  const packages = workspaces(root);
+  return withDependants(packages, packages.map((w) => w.rel).filter((rel) => rootWide || all || files.some((f) => f.startsWith(`${rel}/`))));
+}
+
+// Packages and folders whose code tests/ imports (the cross-package fuzz and golden suites): a change to one of them
+// can break tests/'s own type check, as #860's new SubmitDeps field did.
+const TESTS_IMPORT = ["packages/ai/", "packages/content/", "packages/engine/", "packages/host/", "packages/server/", "tests/"];
+
+// The changed files lint can read: tools/ scripts (the packages' own lint scripts never reach tools/). Only the changed
+// ones: tools/ still holds findings from before this check, so linting all of it would fail on main.
+export const lintableTools = (root, files) =>
+  (files ?? []).filter((f) => /^tools\/.+\.(mjs|cjs|js)$/.test(f) && existsSync(path.join(root, f)));
+
 // The stages to run, as [name, command or null], for `files` changed (null: everything).
 export function selectStages(root, files) {
   const all = files === null;
   const touched = (prefix) => all || files.some((f) => f.startsWith(prefix));
-  // eslint-suppressions.json counts: lint fails on a suppression that no longer matches, in any package.
-  const rootWide = all || files.some((f) => /^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|tsconfig[^/]*\.json|eslint\.config\.[^/]+|eslint-suppressions\.json)$/.test(f));
-  const packages = workspaces(root);
-  const affected = withDependants(packages, packages.map((w) => w.rel).filter((rel) => rootWide || touched(`${rel}/`)));
+  const rootWide = all || files.some(rootWideFile);
+  const affected = affectedWorkspaces(root, files);
   const rootScripts = readJson(path.join(root, "package.json"))?.scripts ?? {};
   const isWorkspace = existsSync(path.join(root, "pnpm-workspace.yaml"));
   // tests/ holds the fuzz and golden suites, so a change there runs them.
   const core = ["packages/engine/", "packages/content/", "packages/host/", "tests/"].some(touched);
 
   const filters = affected.map((w) => `--filter "./${w}"`).join(" ");
-  const perPackage = (script) => (isWorkspace && affected.length ? `pnpm ${filters} run --if-present ${script}` : null);
+  const perPackage = (script, flags = "") => (isWorkspace && affected.length ? `pnpm ${filters}${flags} run --if-present ${script}` : null);
+  // One package's Vitest at a time: each run already starts a worker per core, and pnpm's default of four packages at
+  // once put up to four times that on the PC, so tests timed out. Measured on the owner's PC (16 cores, all six
+  // packages): 143-188 s at four at once, 90-146 s one at a time, the same tests passing.
+  const oneAtATime = " --workspace-concurrency=1";
   const rootScript = (script) => (rootScripts[script] ? `pnpm run ${script}` : null);
+
+  const tools = lintableTools(root, files).map((f) => `"${f}"`);
+  const testsTypes = rootWide || TESTS_IMPORT.some(touched);
 
   return [
     ["type check", perPackage("typecheck")],
+    // The same tsc run suites.mjs starts before the suites, so a change that breaks tests/ fails here, in seconds.
+    ["tests type check", testsTypes && existsSync(path.join(root, "tests/tsconfig.json")) ? "pnpm exec tsc -p tests/tsconfig.json" : null],
     ["lint", perPackage("lint")],
+    ["tools lint", tools.length && existsSync(path.join(root, "eslint.config.js")) ? `pnpm exec eslint --format tools/eslint-formatter.mjs ${tools.join(" ")}` : null],
     ["boundary check", rootScript("boundaries")],
     // Every change: a skipped, todo or focused test anywhere fails, and the held label never allows one.
     ["skipped tests", existsSync(path.join(root, "tools/gates/skipped-tests.mjs")) ? "node tools/gates/skipped-tests.mjs" : null],
-    ["unit and card tests", perPackage("test")],
+    ["unit and card tests", perPackage("test", oneAtATime)],
     // Quoted so Node expands the pattern itself. A .claude/ change counts too: the hook tests check its settings.
     ["tool tests", touched("tools/") || touched(".claude/") ? 'node --test "tools/**/*.test.mjs"' : null],
     // The sound manifest is content that lives in the app (content-check.mjs, EXTRA_CONTENT).
@@ -88,6 +117,22 @@ export function selectStages(root, files) {
     ["quick fuzz", core ? rootScript("fuzz:quick") : null],
     ["golden replays", core ? rootScript("golden:check") : null],
   ];
+}
+
+// The dependencies the root and the `rels` workspaces name that their node_modules lacks, as "folder: name". A new
+// worktree has no install until `pnpm install --frozen-lockfile`, and the stages then fail with errors about missing
+// modules instead of the cause.
+export function missingInstall(root, rels) {
+  const missing = [];
+  for (const rel of ["", ...rels]) {
+    const pkg = readJson(path.join(root, rel, "package.json"));
+    if (!pkg) continue;
+    const names = [pkg.dependencies, pkg.devDependencies].flatMap((deps) => Object.keys(deps ?? {}));
+    for (const name of names) {
+      if (!existsSync(path.join(root, rel, "node_modules", name))) missing.push(`${rel || "(root)"}: ${name}`);
+    }
+  }
+  return missing;
 }
 
 // Prefer lines that point at a place in the code; fall back to the end of the output.
@@ -104,6 +149,13 @@ if (import.meta.main) {
   const ROOT = path.resolve(import.meta.dirname, "..", "..");
   const files = process.argv.includes("--all") ? null : changedFiles(ROOT);
   if (files && files.length === 0) process.exit(0);
+
+  const missing = existsSync(path.join(ROOT, "pnpm-workspace.yaml")) ? missingInstall(ROOT, affectedWorkspaces(ROOT, files)) : [];
+  if (missing.length) {
+    const shown = missing.length > 20 ? [...missing.slice(0, 19), `... (${missing.length - 19} more)`] : missing;
+    process.stdout.write(["GATE FAILED at: install check", "Not installed in node_modules:", ...shown, "Reproduce: pnpm install --frozen-lockfile"].join("\n") + "\n");
+    process.exit(1);
+  }
 
   for (const [stage, command] of selectStages(ROOT, files)) {
     if (!command) continue;

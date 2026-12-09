@@ -222,13 +222,6 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - `checkGit` in `tools/hooks/bash-guard.mjs:139-147` never looks at `--delete`, `-d` or a `:branch` refspec, so the
   `git push … task/*`, `design/*` and `claude/*` allow rules in `.claude/settings.json` also let a session delete
   another remote branch unasked: have bash-guard ask about push deletions. [27 Nov 2026, reviewer on #720]
-- `pnpm gate` lints packages only, so `tools/` can collect lint errors unseen (a `no-useless-escape` sat in
-  `tools/hooks/handoff-nudge.test.mjs`): decide whether the gate lints changed tool files. [28 Nov 2026, temp-folder
-  clean-up]
-- `pnpm gate` checks only the changed packages, not the code that imports them, so a change to a server type can
-  pass locally and fail CI's type check in `tests/` (`tests/fuzz/phase6Gate.test.ts` imports
-  `packages/server/src/submit.ts`; #860 added a required `SubmitDeps.archives` and CI's fuzz and golden-suite runs
-  failed). Have the gate also type-check `tests/` when a package it imports changes. [2 Dec 2026, #860]
 - Past 350 lines on main (15a0de3), outside `tools/sprint`, `tools/hooks` and `tools/gates`: `tools/gemini/agy.mjs`
   (402), `tools/gemini/agy.test.mjs` (401) and `tools/gemini-audit.mjs` (400). Split each by what it covers when
   next touched. [1 Dec 2026, overnight audit rotation]
@@ -249,14 +242,8 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   (`src/home/home.css`) and the tutorial (`src/tutorial/tutorial.css`) read `--type-*` too, so above 1280x800 their
   text grows (to 2.7 times at 3840x2160) inside boxes that do not. Look at both at 2560x1440 and 3840x2160 and scale
   them, or keep their text unscaled. [4 Dec 2026, agy's note on #893]
-- The gate's test stage fails on the owner's PC on time limits, in different tests from run to run: 5-second time-outs
-  in engine, host and app tests, and the 500 ms limit in `packages/ai/src/medium.test.ts:96` (844 ms on main at
-  cdec8bb). The same tests pass alone, and CI passes. Find what stalls the PC, or whether `tools/gates/gate.mjs`
-  starts too many test workers at once (one Vitest run per package, all together). [3 Dec 2026 UTC, #875]
-  On 8 Dec the "finishes fast" heredoc tests of `tools/hooks/bash-guard.test.mjs` failed the same way, and
-  `pnpm verify` took 16.5 minutes, so the pre-push check runs only what changed (`tools/gates/push-check.mjs`).
-- The pre-push check (`tools/gates/push-check.mjs`) starts every check at once, so time-limited tests may fail a push
-  on a busy PC; a branch of several hundred changed files would pass Windows' command-line limit; and with several
+- The pre-push check (`tools/gates/push-check.mjs`) starts every check at once (one Vitest run per changed package; `pnpm gate` runs them one at a time since measuring
+  that faster: 90-146 s against 143-188 s), so time-limited tests may fail a push on a busy PC; a branch of several hundred changed files would pass Windows' command-line limit; and with several
   refs in one push only the last is checked (`tools/git-hooks/pre-push`). [8 Dec 2026, reviewer on system review #4]
 - The card-face fit test (`packages/app/e2e/cardFace.e2e.ts`) measures every card with Full rules open but only the
   longest and the first in hand closed: measure every card closed too. [5 Dec 2026, agy's note on #944]
@@ -264,5 +251,7 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   but no test shows the player text there. [5 Dec 2026, reviewer on #944]
 - `packages/app/e2e/detailsPlaceTab.e2e.ts` timed out once in CI on #937, then passed on retry and rerun (locally,
   `lastingNotes.dom.test.tsx` joined the PC time-outs above on #944). [5 Dec 2026, CI on #937]
-- A new worktree's first `pnpm gate` can fail on a package missing from its install until `pnpm install
---frozen-lockfile`. [5 Dec 2026, builder's note on #939]
+- `pnpm gate` lints changed `tools/` scripts, but `pnpm verify` (CI, nightly) still does not lint `tools/`: four files
+  carry older findings (`tools/gemini/rails.test.mjs`, `tools/hooks/bash-guard.mjs` (7), `tools/hooks/gate.mjs`,
+  `tools/unmatched-receipts.test.mjs`). Fix them (hooks are owner-asked edits), then lint all of `tools/` under
+  `--all`. [9 Dec 2026, gate improvements]
