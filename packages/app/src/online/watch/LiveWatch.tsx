@@ -69,6 +69,7 @@ export function LiveWatch({ snapshot, menu, deadlines, stepMs = 1500, ...screen 
       <GameScreen
         {...screen}
         frame={here.frame}
+        recent={following ? snapshot.recent : undefined}
         log={snapshot.log.slice(0, here.logCount)}
         era={here.era}
         deadlines={following ? deadlines : undefined}

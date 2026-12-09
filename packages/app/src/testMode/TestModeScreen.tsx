@@ -89,6 +89,7 @@ export function TestModeView({
       {frame && (
         <GameScreen
           frame={frame}
+          recent={snapshot.recent}
           log={snapshot.log}
           era={snapshot.era}
           label={cardName}
