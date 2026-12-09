@@ -6,18 +6,18 @@
    (#784), and the width is --coach-width below. Placeholder look
    only. */
 .game-page > .tutorial-coach {
-  --coach-width: 300px;
+  --coach-width: calc(300 * var(--ui-px));
   position: fixed;
-  top: 70px;
-  left: 4px;
+  top: calc(70 * var(--ui-px));
+  left: calc(4 * var(--ui-px));
   z-index: 1;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
   width: var(--coach-width);
-  max-width: calc(100vw - 8px);
+  max-width: calc(100vw - calc(8 * var(--ui-px)));
   border: 1px solid var(--game-edge);
-  border-radius: 6px;
+  border-radius: calc(6 * var(--ui-px));
   background: var(--game-panel-bg);
   color: var(--game-fg);
   font-size: var(--type-sm);
@@ -35,21 +35,21 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 4px 8px;
+  padding: calc(4 * var(--ui-px)) calc(8 * var(--ui-px));
 }
 .tutorial-coach-actions {
   flex: none;
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
-  padding: 4px 8px;
+  gap: calc(8 * var(--ui-px));
+  padding: calc(4 * var(--ui-px)) calc(8 * var(--ui-px));
   border-top: 1px solid var(--game-edge);
 }
 .tutorial-coach button {
-  min-width: 72px;
-  min-height: 44px;
+  min-width: calc(72 * var(--ui-px));
+  min-height: calc(44 * var(--ui-px));
   border: 1px solid var(--game-edge);
-  border-radius: 6px;
+  border-radius: calc(6 * var(--ui-px));
   background: var(--game-button-bg);
   color: var(--game-fg);
   font: inherit;
@@ -58,7 +58,7 @@
 }
 .tutorial-coach p,
 .tutorial-coach h2 {
-  margin: 2px 0;
+  margin: calc(2 * var(--ui-px)) 0;
 }
 .tutorial-coach h2 {
   font-size: var(--type-base);
@@ -89,9 +89,9 @@
   position: fixed;
   z-index: 3;
   box-sizing: border-box;
-  border: 3px solid var(--coach-ring);
-  border-radius: 8px;
-  box-shadow: 0 0 0 2px var(--coach-ring-edge);
+  border: calc(3 * var(--ui-px)) solid var(--coach-ring);
+  border-radius: calc(8 * var(--ui-px));
+  box-shadow: 0 0 0 calc(2 * var(--ui-px)) var(--coach-ring-edge);
   pointer-events: none;
 }
 .game-page > .tutorial-ring[hidden] {
@@ -103,10 +103,22 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 8px;
+  gap: calc(4 * var(--ui-px)) calc(8 * var(--ui-px));
 }
 .full-game-offer > * {
   margin: 0;
+}
+/* The offer's buttons and its summary carry an inline 44 px minimum (and the summary's line); a stylesheet beats an inline
+   style only with !important: the minimum times the screen's scale, so they grow with the offer's words. */
+.full-game-offer :is(button, summary) {
+  min-width: calc(44 * var(--ui-px)) !important;
+  min-height: calc(44 * var(--ui-px)) !important;
+}
+.full-game-offer input {
+  min-height: calc(44 * var(--ui-px)) !important;
+}
+.full-game-offer summary {
+  line-height: calc(44 * var(--ui-px)) !important;
 }
 .full-game-offer h2 {
   font-size: var(--type-base);
@@ -119,8 +131,8 @@
 /* A lesson aside (#832): a line of its own under the step words, set off by a rule and the type scale's next step
    down (the coach's own words are --type-sm). */
 .tutorial-coach .coaching-aside {
-  margin-top: 6px;
-  padding-top: 4px;
+  margin-top: calc(6 * var(--ui-px));
+  padding-top: calc(4 * var(--ui-px));
   border-top: 1px dashed var(--game-edge);
   font-size: var(--type-xs);
 }
