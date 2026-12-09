@@ -32,8 +32,8 @@ function repoWithHook({ check = true, installed = true } = {}) {
   sh("git", ["switch", "-q", "-c", "work"], repo);
   return repo;
 }
-// eslint-disable-next-line sonarjs/no-os-command-from-path -- the real git runs the real hook
 const push = (repo, ...args) =>
+  // eslint-disable-next-line sonarjs/no-os-command-from-path -- the real git runs the real hook
   spawnSync("git", ["push", "origin", ...(args.length ? args : ["work"])], {
     cwd: repo,
     encoding: "utf8",
