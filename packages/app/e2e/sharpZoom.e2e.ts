@@ -33,6 +33,10 @@ const drawnTiles = (page: Page): Promise<{ drawn: number; drawnLoaded: number }>
     return { drawn: drawn.length, drawnLoaded: drawn.filter((t) => t.complete && t.naturalWidth > 0).length };
   });
 
+/** Two animation frames, so the intersection observers have reported what the last zoom or scroll changed. */
+const settle = (page: Page): Promise<void> =>
+  page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+
 const SCREENS = [
   { name: "844x390 at device scale 2", width: 844, height: 390, scale: 2 },
   { name: "844x390 at device scale 3", width: 844, height: 390, scale: 3 },
@@ -69,8 +73,13 @@ for (const screen of SCREENS) {
         // by all the tiles' pixels.
         expect(s.worst).toBeLessThan(s.first);
         expect(s.first / s.worst).toBeGreaterThanOrEqual(MIN_GAIN);
-        // A tile off the screen has not been fetched.
+        // A tile off the screen has not been fetched: the observers have run by now (the tiles on the screen loaded), so
+        // the tiles holding a file are counted by `img.dm-sharp[src]`, not by their boxes, and a regression that asked for
+        // all 8 would show here.
         expect(s.onScreen).toBeLessThan(8);
+        await settle(page);
+        expect(await area.locator("img.dm-sharp[src]").count()).toBeGreaterThanOrEqual(s.onScreen);
+        expect(await area.locator("img.dm-sharp[src]").count()).toBeLessThan(8);
         const png = await page.screenshot(
           SHOTS
             ? {
@@ -95,6 +104,8 @@ test.describe("on a screen of device scale 3", () => {
     expect(held).toBeGreaterThanOrEqual(deep.onScreen);
     await page.getByTestId("map-area").getByRole("button", { name: "Whole map", exact: true }).click();
     await expect.poll(async () => (await sharpness(area)).onScreen).toBeGreaterThan(0);
+    // The observers see the tile that is on screen again only after a frame or two: wait for them before counting.
+    await settle(page);
     expect(await area.locator("img.dm-sharp[src]").count()).toBe(held);
   });
 });

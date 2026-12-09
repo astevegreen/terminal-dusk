@@ -194,27 +194,10 @@ onTap, true)`), before `mapControl.ts` can swallow the click that ends a map dra
 - `tools/gates/e2e-durations.json` is recorded by hand (`node tools/gates/e2e-shards.mjs --record <dir>...` from CI
   job logs); re-record when a shard drifts past a minute from the others. [4 Dec 2026, pipeline speedups item B]
 
-- `packages/app/src/game/popoverDismiss.ts`: no test closes the Contingency deck list (`"decks"`) by a tap outside it,
-  by opening something else (`onOtherOpen`), or switches stacks while it is open; only Escape, Close and its own
-  button are tested (`movePlayer/contingencyDecks.dom.test.tsx`, `e2e/contingencyDecks.e2e.ts`). [4 Dec 2026, agy's
-  note on #907]
-- `packages/app/e2e/contrastList.ts:109-110`: the two home-box `mark()` calls pass no backing stacks, so they check
-  nothing (the home box frame's contrast is checked in `overTheMap.ts:93-94`). Give them their stacks or remove
-  them. [4 Dec 2026, agy's note on #899]
-- `packages/app/src/tutorial/coachTarget.ts:20`: the coach's `.dm-region` selector has no test on a map with a
-  picture (`layout.art`); reverting it fails nothing. [4 Dec 2026, agy's note on #899]
-- `packages/app/e2e/sharpZoom.e2e.ts:55-56` counts tiles whose boxes cross the view (`sharpness` in `deepZoom.ts`), not
-  `img.dm-sharp[src]`, and `:80-82` reads `[src]` as soon as "Whole map" leaves a tile on screen, without waiting for
-  the observers: a regression that fetched all 8 tiles would pass in a real browser (`SharpTiles.dom.test.tsx` covers
-  it with stubbed observers). [4 Dec 2026, agy's note on #900]
-- `packages/app/e2e/techTrack.e2e.ts:60-76`: the longest-wording test checks width and page scroll, not that the
-  track's bottom stays inside the 52 px large-screen strip (as `:39-43` does). [4 Dec 2026, agy's note on #902]
-- `packages/app/src/game/map/Marker.tsx:134`: no DOM or browser test checks `data-sweep` / `data-from` on a rendered
-  marker, nor a `realigned` beat through `MovePlayer` to `Marker`. [4 Dec 2026, agy's note on #903]
-- `packages/app/src/game/map/countryFx.css:90-109`: no test renders a badge-form marker (`data-form="badge"`)
-  mid-beat. [4 Dec 2026, agy's note on #903]
-- `packages/app/src/game/movePlayer/countryBeatGame.test.ts:53`: the whole-game fold test checks only that some
-  influence was placed, not that an intervention or a realignment happened. [4 Dec 2026, agy's note on #903]
+- `packages/app/src/game/map/countryFx.css:90-109`: the badge form's mid-beat rules (`.dm-world[data-form="badge"] .dm-draw`,
+  the sweep bar inside `.dm-badge`) have no browser check: `countryBeat.dom.test.tsx` covers the markup they read, but
+  happy-dom applies no CSS. Add a Playwright check of the draw chip and sweep bar on a badge at a deep-out zoom. [9 Dec 2026,
+  reviewer on the tests-gaps PR]
 - `packages/app/e2e/bigScreenStates.e2e.ts:30-48`: `COMPARED` checks only the height of the lifted card, the decision
   card, the scoring card and the scoring total; an unscaled width that wraps text taller can pass the height range
   (`uiScale.test.ts` guards their stylesheets' px values). [4 Dec 2026, agy's note on #893]
