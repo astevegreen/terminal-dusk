@@ -270,3 +270,45 @@ export function bordersPath(countries, project, crop) {
   }
   return d;
 }
+
+/** A number kept in tenths (an integer) as the shortest SVG number: 12 -> "1.2", -5 -> "-.5", 30 -> "3". */
+function tenths(t) {
+  const n = Math.abs(t);
+  const whole = Math.trunc(n / 10);
+  const tenth = n % 10;
+  const sign = t < 0 ? "-" : "";
+  const intPart = whole === 0 && tenth !== 0 ? "" : String(whole);
+  const decimal = tenth === 0 ? "" : "." + tenth;
+  return sign + intPart + decimal;
+}
+
+/**
+ * The same path in relative commands: a path of absolute M, L and Z (the points are tenths of a unit) becomes `m`, `l`
+ * and `z`, each point as its step from the one before it, which is shorter than a point kept to tenths, and the shapes
+ * and borders are the bulk of worldArt.json. Steps are worked out in whole tenths, so the points come back exactly (a
+ * step never picks up the rounding of a sum). The pairs of one `l` follow each other with no command letter, and a
+ * minus sign is the only separator a negative number needs.
+ */
+export function relativePath(d) {
+  let out = "";
+  let at = [0, 0];
+  for (const [, body, closed] of d.matchAll(/M([^MZ]*)(Z?)/g)) {
+    const points = body.split("L").map((pair) =>
+      pair
+        .trim()
+        .split(/\s+/)
+        .map((n) => Math.round(Number(n) * 10)),
+    );
+    const start = points[0];
+    const steps = points.map((p) => {
+      const [x, y] = [tenths(p[0] - at[0]), tenths(p[1] - at[1])];
+      at = p;
+      return x + (y.startsWith("-") ? "" : " ") + y;
+    });
+    const list = (pairs) => pairs.reduce((text, pair) => text + (pair.startsWith("-") ? "" : " ") + pair);
+    const lines = steps.length > 1 ? "l" + list(steps.slice(1)) : "";
+    out += (out === "" ? "M" : "m") + steps[0] + lines + (closed === "Z" ? "z" : "");
+    if (closed === "Z") at = start;
+  }
+  return out;
+}
