@@ -223,10 +223,6 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   (402), `tools/gemini/agy.test.mjs` (401) and `tools/gemini-audit.mjs` (400). Split each by what it covers when
   next touched. [1 Dec 2026, overnight audit rotation]
 
-- An online replay does not mark the steps the host played for a late side: `ReplayFrame`
-  (`packages/host/src/types.ts:127-128`) has no `standIn`, and `hostArchive` rebuilds frames from the answer log, so
-  a replay's log never shows "Played for LIO (deadline passed):". The stored `match_event.stand_in` rows or the log's
-  answers would have to carry it into the frames. [2 Dec 2026, #811 Part A]
 - At 844x390 the region header (`packages/app/src/game/map/RegionHeader.tsx`) sits over the top edge of the game over
   panel (`packages/app/src/game/endPanels.css`, z-index 2), hiding the panel's first line behind its arrows. Keep
   the panel below the header or hide the header while the panel shows. [1 Dec 2026, #779 merge check, shot at 844x390]
@@ -248,3 +244,15 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   but no test shows the player text there. [5 Dec 2026, reviewer on #944]
 - A new worktree's first `pnpm gate` can fail on a package missing from its install until `pnpm install
 --frozen-lockfile`. [5 Dec 2026, builder's note on #939]
+- The `test-count` job in `.github/workflows/ci.yml` (#956): the held-events fingerprint stops a PATH trick, but an
+  install script with passwordless sudo could still replace `/usr/bin/sha256sum` or rewrite
+  `tools/gates/test-count.mjs` on disk before the compare step runs; the comment at ci.yml lines ~136-139 claims a bit
+  more than that. Run the compare from a checkout the install can't write, or verify the script's hash too.
+  [9 Dec 2026, agy on #956]
+- The fingerprint test in `tools/gates/workflows.test.mjs` (#956) does not check that `EVENTS_SHA256` comes from
+  `steps.held.outputs`, nor that the compare uses `/usr/bin/sha256sum`. [9 Dec 2026, agy on #956]
+- The `db` job's port reservation (#956) only keeps new temporary ports out of 44320-44329; a port a runner already
+  holds can still collide, so the flake may be rarer, not gone. Add one retry of `supabase start` if it recurs.
+  [9 Dec 2026, agy on #956]
+- The `e2e` job's Actions cache (#956) is the first in this repo, and a pull request can write a cache for its own
+  scope. Add a comment in ci.yml against caching any gate input that way. [9 Dec 2026, agy on #956]
