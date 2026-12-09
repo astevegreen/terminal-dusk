@@ -55,6 +55,18 @@ describe("the session's era", () => {
     session.setViewer("sae");
     expect(session.getSnapshot().era).toBe("late");
   });
+  it("keeps the viewer's latest frames for the game screen, and starts them again for another viewer", () => {
+    const session = createTestSession(() => 0);
+    sends("lio", 1, []);
+    session.setViewer("sae");
+    session.setViewer("lio");
+    const { recent, frame } = session.getSnapshot();
+    expect(recent.at(-1)).toBe(frame);
+    expect(recent.every((f) => f.viewer === "lio")).toBe(true);
+    session.setViewer("sae");
+    expect(session.getSnapshot().recent.every((f) => f.viewer === "sae")).toBe(true);
+    replacement.lio = null;
+  });
   it("keeps the latest of several eraStarted events", () => {
     expect(eraAfterRoundTrip([eraEvent("middle"), eraEvent("late")]).era).toBe("late");
   });

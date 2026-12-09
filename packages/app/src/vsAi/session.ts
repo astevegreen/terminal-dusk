@@ -2,6 +2,7 @@
 // and log, and the AI side's frames, which the session answers through the AI opponent. It holds display data
 // only; the rules stay in the host, and the AI sees only its own side's view.
 import type { AnswerValue, CardId, EraId, Ruleset, Seed, Side } from "@terminal-dusk/engine";
+import { withRecent } from "../game/movePlayer/recentFrames.ts";
 import type { Frame, HostError } from "@terminal-dusk/host";
 import { eraText, mapNames } from "../displayText.ts";
 import type { GameNames, MapNames } from "../displayText.ts";
@@ -23,6 +24,9 @@ export type VsAiSnapshot = {
   tier: AiTier;
   /** The human's latest frame, or null when the match could not be made. */
   frame: Frame | null;
+  /** The latest frames, oldest first, `frame` last (game/movePlayer/recentFrames.ts): the game screen plays any that
+   *  reached it in one render with a newer one. */
+  recent: readonly Frame[];
   /** The game's events as log lines for the human, oldest first, naming their cards (#775). */
   log: LogLine[];
   /** The hands the human was shown, oldest first (#886): from the events it received only. */
@@ -78,6 +82,7 @@ export function createVsAiSession(options: VsAiOptions): VsAiSession {
     human,
     tier,
     frame: null,
+    recent: [],
     log: [],
     seenHands: [],
     era: null,
@@ -130,7 +135,8 @@ export function createVsAiSession(options: VsAiOptions): VsAiSession {
       lastSeq = frame.seq;
       for (const event of frame.events) if (event.kind === "eraStarted") era = event.era;
     }
-    publish({ frame, log, era, seenHands, refusal: null, replayReady: made.value.archive() !== null });
+    const recent = withRecent(snapshot.recent, frame);
+    publish({ frame, recent, log, era, seenHands, refusal: null, replayReady: made.value.archive() !== null });
   };
 
   // Sends the AI's answer to `decisionId` if the AI's latest frame still waits on it. A stale seq means a newer

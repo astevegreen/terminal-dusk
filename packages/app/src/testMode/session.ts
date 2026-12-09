@@ -3,6 +3,7 @@
 import type { AnswerValue, EraId, GameEvent, Viewer } from "@terminal-dusk/engine";
 import { eraText, mapNames } from "../displayText.ts";
 import type { GameNames, MapNames } from "../displayText.ts";
+import { withRecent } from "../game/movePlayer/recentFrames.ts";
 import type { Frame } from "@terminal-dusk/host";
 import { logEntry } from "../eventPresentation.ts";
 import type { LogLine } from "../eventPresentation.ts";
@@ -17,6 +18,9 @@ export type Snapshot = {
   seed: string;
   /** The viewer's latest frame, or null when the match could not be made. */
   frame: Frame | null;
+  /** The latest frames, oldest first, `frame` last (game/movePlayer/recentFrames.ts): the game screen plays any that
+   *  reached it in one render with a newer one. */
+  recent: readonly Frame[];
   /** The game's events as log lines for this viewer, oldest first, naming their cards (#775). */
   log: LogLine[];
   /** The era of the latest eraStarted event in this viewer's log, or null if none yet. */
@@ -57,6 +61,7 @@ export function createTestSession(clock: () => number, startSeed: string = DEFAU
     viewer: "lio",
     seed: startSeed,
     frame: null,
+    recent: [],
     log: [],
     era: null,
     refusal: null,
@@ -75,7 +80,14 @@ export function createTestSession(clock: () => number, startSeed: string = DEFAU
       lastSeq[viewer] = frame.seq;
       for (const event of frame.events) if (event.kind === "eraStarted") eras[viewer] = event.era;
     }
-    publish({ frame, log: logs[viewer], era: eras[viewer], refusal: null, replayReady: match?.archive() != null });
+    publish({
+      frame,
+      recent: withRecent(snapshot.recent, frame),
+      log: logs[viewer],
+      era: eras[viewer],
+      refusal: null,
+      replayReady: match?.archive() != null,
+    });
   };
 
   const watch = (viewer: Viewer): void => {
@@ -94,6 +106,7 @@ export function createTestSession(clock: () => number, startSeed: string = DEFAU
       viewer,
       seed,
       frame: null,
+      recent: [],
       log: [],
       era: null,
       refusal: made.ok ? null : made.error.code,
@@ -113,7 +126,7 @@ export function createTestSession(clock: () => number, startSeed: string = DEFAU
       };
     },
     setViewer(viewer) {
-      snapshot = { ...snapshot, viewer, frame: null, log: logs[viewer], era: eras[viewer] };
+      snapshot = { ...snapshot, viewer, frame: null, recent: [], log: logs[viewer], era: eras[viewer] };
       watch(viewer);
     },
     replay() {
