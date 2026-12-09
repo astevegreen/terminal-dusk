@@ -156,7 +156,7 @@ export function controlMap(
       foot: frame?.footRoom?.() ?? 0,
     };
   };
-  const top = (): number => (saved.current !== null && saved.current.scale > header.past ? header.bare : 0);
+  const top = (): number => (saved.current !== null && saved.current.scale > header.past ? header.room : 0);
   const isWhole = (): boolean => {
     const now = screen();
     return saved.current === null || !hasSize(now) || saved.current.scale <= wholeOn(now).scale + WHOLE_SLACK;
