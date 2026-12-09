@@ -35,7 +35,8 @@ Task: $ARGUMENTS (in a night run, the mode and number are in your prompt instead
 - Bug issues: first run `pnpm replay <matchId>` and add that game as a failing test.
 - Write a failing test for each acceptance criterion, named after it. Then implement.
 - Commit in small steps with clear messages.
-- You are done only when `pnpm gate` passes; the Stop hook enforces this. When it fails only for a machine reason
+- You are done only when `pnpm gate` passes; the implementer agent's Stop hook enforces this (in any other session
+  nothing does, so run it). When it fails only for a machine reason
   (a time-out, out of memory, host load, an Actions or billing outage), not your change, hand back STATUS: RETRY
   with what failed: it retries by itself and never waits for the owner.
 

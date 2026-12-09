@@ -208,7 +208,7 @@ Day sessions follow the same pipeline as the night shift, so you only step in fo
 
 - **Few prompts.** Routine work runs without asking: tests, the gate, git, pull requests, web searches and web pages, and read-only `gh api` and `gh repo view` calls. You still get a prompt for edits to Locked files, `gh auth`, `gh secret`, and any `gh api` or `gh repo` call that could change GitHub (bash-guard decides which those are).
 - **Pull requests finish themselves.** The session runs the reviewer agent first, waits for CI and Sonar and fixes their findings in one push, then runs `node tools/gemini-audit.mjs pr <n>` last and fixes its [blocker]s once. Then it turns on auto-merge, and GitHub merges when CI is green. Only a [blocker] still left, or a rail the change loosens, is labelled `held` with the reason in a comment.
-- **One worktree per parallel session.** Two sessions in the same folder test each other's half-finished work, and the Stop hook's gate fails for both. When you run more than one at a time, start each in its own worktree: the **worktree** option when you start a session in the desktop app, or `claude --worktree <name>` on the CLI. A single session can stay in the main folder.
+- **One worktree per parallel session.** Two sessions in the same folder test each other's half-finished work, and `pnpm gate` fails for both. When you run more than one at a time, start each in its own worktree: the **worktree** option when you start a session in the desktop app, or `claude --worktree <name>` on the CLI. A single session can stay in the main folder.
 
 **From your phone.** In the desktop app, turn on **Connect new sessions to Remote Control**. Your sessions then appear in the Claude mobile app, where you can steer them, and Dispatch (included with Max) starts new ones from your phone. CLI alternative: `claude remote-control --spawn worktree` gives each phone-started session its own worktree.
 
@@ -286,15 +286,17 @@ When `agy` reports a model out of usage, the script writes down when it resets (
 
 Five layers check every change, cheapest first, so most problems are caught before they cost review time. You are the last layer, and you judge behaviour, not code.
 
-| Layer                | When                                  | Checks                                                                                                                                                                                               | Cost                          |
-| -------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| 1. Editor feedback   | After every edit                      | TypeScript language server shows type errors immediately                                                                                                                                             | Free                          |
-| 2. Session hooks     | During the session                    | After edits: lint and type check of the changed package. Before finishing: the full local gate (type check, lint, boundary check, unit tests, per-card tests, a 1,000-game fuzz run, golden replays) | Local CPU only                |
-| 3. Reviewer subagent | End of each task                      | Diff against the spec's acceptance criteria and the architecture rules                                                                                                                               | Opus usage, kept small        |
-| 4. GitHub Actions    | Every pull request; nightly on `main` | Everything above, plus a 10,000-game fuzz, Playwright at phone and desktop sizes (Chromium and WebKit, which stands in for iPhone Safari), then a preview deploy                                     | Free minutes                  |
-| 5. Gemini and you    | Morning                               | Gemini audits the diff; you play the preview and read held pull requests                                                                                                                             | Gemini quota; your 15 minutes |
+| Layer                | When                                  | Checks                                                                                                                                                                    | Cost                          |
+| -------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| 1. Editor feedback   | After every edit                      | TypeScript language server shows type errors immediately                                                                                                                  | Free                          |
+| 2. Session hooks     | During the session                    | After edits: lint of the changed file. On `git push`: type check, lint and the tests that cover what changed. Night workers also run the full local gate before finishing | Local CPU only                |
+| 3. Reviewer subagent | End of each task                      | Diff against the spec's acceptance criteria and the architecture rules                                                                                                    | Opus usage, kept small        |
+| 4. GitHub Actions    | Every pull request; nightly on `main` | Everything above, plus a 10,000-game fuzz, Playwright at phone and desktop sizes (Chromium and WebKit, which stands in for iPhone Safari), then a preview deploy          | Free minutes                  |
+| 5. Gemini and you    | Morning                               | Gemini audits the diff; you play the preview and read held pull requests                                                                                                  | Gemini quota; your 15 minutes |
 
-**How the Stop hook works.** When Claude tries to finish, the hook runs the full local gate. If anything fails, it returns the trimmed failure output and Claude must keep working. Claude Code lets a session through after eight blocks in a row, so a truly stuck task still ends, and the night-shift coordinator then marks it `blocked`.
+**One full check, and a fast one before each push.** `pnpm verify` runs every check on every package, and CI runs it on each pull request. It takes about 16 minutes on your PC, so `git push` runs only the checks on what the branch changed (`tools/gates/push-check.mjs`).
+
+**How the night workers' Stop hook works.** When a night worker (the implementer agent) tries to finish, the hook runs the full local gate. If anything fails, it returns the trimmed failure output and the worker must keep working. The hook lets it through after five blocks in a row, so a truly stuck task still ends, and the night-shift coordinator then marks it `blocked`. Day sessions have no such hook, so a turn never waits for the gate.
 
 **Tests can't be weakened quietly.** A CI check fails if the number of tests drops or any test is marked skip, unless the pull request is labelled `held` with a reason. Golden replays change only when a rules change is intended; the reviewer checks the change says so.
 
@@ -403,7 +405,7 @@ The desktop app keeps scheduled tasks outside the repo, in `~/.claude/scheduled-
 
 - Default model `sonnet`. Switch to Opus with the model picker (or `/model` on the CLI) for design and spec sessions.
 - `permissions.deny` holds the night-shift fences listed above. Deny rules win even over auto mode, in the desktop app and the CLI alike.
-- Hooks: an after-edit hook for fast checks, and the full gate as a Stop hook, both in project settings and in the implementer's agent file. All of them print failures only.
+- Hooks: an after-edit hook for fast checks in project settings, and the full gate as a Stop hook in the implementer's agent file only. All of them print failures only.
 - `.claude/settings.local.json` (not committed) holds anything specific to your PC.
 
 **One-time setup**: on your PC, Git for Windows, Node and pnpm, the GitHub CLI (`gh`) and the `agy` CLI; Claude can run most of these installs for you inside a desktop session. In the desktop app, add the TypeScript language-server plugin (**+ > Plugins**) and the Context7 connector. On GitHub, upgrade to Pro, create a bot machine account for the agents, and sign Git and `gh` on your PC in as the bot. The Claude Code CLI is only needed for option B, and you already have it.

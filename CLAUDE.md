@@ -4,7 +4,10 @@ Two-player, card-driven strategy game (1991-2025) in a TypeScript monorepo.
 The owner is not a programmer: explain every change in plain English, and prove it with tests.
 
 ## Commands
-- `pnpm gate` - full local check of changed packages; prints failures only; must pass before you finish
+- `pnpm gate` - full local check of changed packages; prints failures only; must pass before you finish. No hook runs
+  it when a day session ends a turn, so run it yourself
+- `pnpm verify` - every check on every package, as CI's `checks` job runs it; about 16 minutes on this PC, so CI runs
+  it. `git push` runs fast checks on what the branch changed (`tools/gates/push-check.mjs`)
 - `pnpm test --filter <package>` - unit tests for one package
 - `pnpm fuzz:quick` - 1,000 random games (CI runs 10,000 with `pnpm fuzz` on main and on pull requests that touch the core (engine, content, host, AI, tests or the install); 2,000 on other pull requests)
 - `pnpm content:check` - validate all cards and scenarios against the schemas

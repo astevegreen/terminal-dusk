@@ -577,9 +577,6 @@
   "tools/gates/workflows.test.mjs": {
     "sonarjs/no-nested-assignment": {
       "count": 1
-    },
-    "sonarjs/super-linear-regex": {
-      "count": 1
     }
   },
   "tools/gemini/gemini-api.mjs": {

@@ -8,6 +8,7 @@
   },
   "scripts": {
     "gate": "node tools/gates/gate.mjs",
+    "verify": "node tools/gates/gate.mjs --all",
     "test": "node tools/test.mjs",
     "test:hooks": "node --test tools/hooks/*.test.mjs",
     "test:tools": "node --test \"tools/**/*.test.mjs\"",
