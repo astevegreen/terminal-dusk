@@ -297,10 +297,6 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   `openingRevealed` (cards in resolve order and who picked, pushed in `revealOpening`, `packages/engine/src/turn.ts`),
   its log line and sound entry, re-recorded goldens, and `openingPicks` reading it from `frame.events`. See the
   architect's decision on #779. [30 Nov 2026, #779]
-- An online replay does not mark the steps the host played for a late side: `ReplayFrame`
-  (`packages/host/src/types.ts:127-128`) has no `standIn`, and `hostArchive` rebuilds frames from the answer log, so
-  a replay's log never shows "Played for LIO (deadline passed):". The stored `match_event.stand_in` rows or the log's
-  answers would have to carry it into the frames. [2 Dec 2026, #811 Part A]
 - At 844x390 the region header (`packages/app/src/game/map/RegionHeader.tsx`) sits over the top edge of the game over
   panel (`packages/app/src/game/endPanels.css`, z-index 2), hiding the panel's first line behind its arrows. Keep
   the panel below the header or hide the header while the panel shows. [1 Dec 2026, #779 merge check, shot at 844x390]
