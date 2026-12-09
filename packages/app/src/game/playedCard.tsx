@@ -15,6 +15,7 @@ import { CardFace } from "./cardFace.tsx";
 import type { CardArt } from "./cardFace.tsx";
 import type { CardRules } from "../displayText.ts";
 import type { StripChip } from "./handCards.tsx";
+import { cssLength } from "./map/uiScale.ts";
 import { announceOpen, onOtherOpen } from "./openOne.ts";
 import "./playedCard.css";
 
@@ -188,7 +189,7 @@ function PlayedCardInner({ chip, rules, art, folds, children }: PlayedCardProps)
 /** Memo-wrapped: the test walkers step over it, and its function child is not walked. */
 export const PlayedCard = memo(PlayedCardInner);
 
-/** The space zoomed views keep above the folded tab, in CSS px. */
+/** The space zoomed views keep above the folded tab, in CSS px at 1280x800; it grows with the furniture (--ui-px). */
 const ABOVE_TAB = 8;
 
 /**
@@ -199,5 +200,5 @@ export function playedTabRoom(area: HTMLElement): number {
   const tab = area.closest(".game")?.querySelector(".game-played-tab");
   if (!tab) return 0;
   const cover = area.getBoundingClientRect().bottom - tab.getBoundingClientRect().top;
-  return cover > 0 ? cover + ABOVE_TAB : 0;
+  return cover > 0 ? cover + ABOVE_TAB * (cssLength(area, "--ui-px") ?? 1) : 0;
 }

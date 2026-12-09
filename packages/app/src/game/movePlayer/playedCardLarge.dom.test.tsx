@@ -42,7 +42,12 @@ const cardPlayed = (side: "lio" | "sae", as: "event" | "points", card = "t7"): G
   card,
   as,
 });
-const spent = (amount: number): GameEvent => ({ kind: "pointsSpent", visibility: "public", side: "sae", amount });
+const spent = (amount: number, side: "sae" | "lio" = "sae"): GameEvent => ({
+  kind: "pointsSpent",
+  visibility: "public",
+  side,
+  amount,
+});
 const shown = (): HTMLElement | null => page.querySelector('[data-testid="card-shown"]');
 const use = (): string | null => page.querySelector('[data-testid="card-shown-use"]')?.textContent ?? null;
 const lifted = (): string | null =>
@@ -66,12 +71,13 @@ describe("the rival's card, shown large (#891)", () => {
     expect(line()).toBe("SAE played Test card 7 for its event.");
   });
 
-  it("says the points the move spends with it, or else the card's printed points", async () => {
+  it("says the points the move spends with it, or else just 'for its points', as the log does", async () => {
     await played([cardPlayed("sae", "points"), spent(3)]);
     expect(use()).toBe("SAE played it for 3 points");
     await played([cardPlayed("sae", "points")]);
     expect(pointsOf(fixtureRuleset)("t7")).toBe(1);
-    expect(use()).toBe("SAE played it for 1 point");
+    expect(use()).toBe("SAE played it for its points");
+    expect(line()).toBe("SAE played Test card 7 for its points.");
   });
 
   it("holds for CARD_BEATS beats, then goes and the move plays on", async () => {
@@ -122,8 +128,10 @@ describe("the viewer's own card (#891)", () => {
   it("shows large at Slow", async () => {
     await played([cardPlayed("lio", "points"), placed("lio", "e2")], "slow");
     expect(shown()).not.toBeNull();
-    expect(use()).toMatch(/^LIO played it for \d+ points?$/);
+    expect(use()).toBe("LIO played it for its points");
     await wait(BEAT_MS.slow * CARD_BEATS);
     expect(shown()).toBeNull();
+    await played([cardPlayed("lio", "points"), spent(3, "lio")], "slow");
+    expect(use()).toBe("LIO played it for 3 points");
   });
 });
