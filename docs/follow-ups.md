@@ -278,6 +278,10 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   (402), `tools/gemini/agy.test.mjs` (401) and `tools/gemini-audit.mjs` (400). Split each by what it covers when
   next touched. [1 Dec 2026, overnight audit rotation]
 
+- The opening-reveal property test (`packages/engine/src/openingRevealed.property.test.ts`) never reaches Quantum
+  Computing's one-by-one picks (`pickOpening` calling `revealOpening` with `shown`, `packages/engine/src/turn.ts`),
+  where the first card goes face up a step before the reveal; only unit tests in `openingRevealed.test.ts` cover it.
+  A second property over `raceGame` would. [9 Dec 2026, agy's note on #954]
 - An online replay does not mark the steps the host played for a late side: `ReplayFrame`
   (`packages/host/src/types.ts:127-128`) has no `standIn`, and `hostArchive` rebuilds frames from the answer log, so
   a replay's log never shows "Played for LIO (deadline passed):". The stored `match_event.stand_in` rows or the log's
