@@ -285,6 +285,12 @@ describe("what the online and watch menus say during an era's scoring walk (#785
     expect(detail()).toContain("SAE's deadline");
   });
 
+  /** The online page inside the app's speed setting, so moves play. */
+  const playing = (settings: ReturnType<typeof speedAt>) => (snapshot: OnlineGameSnapshot) => (
+    <MoveSpeedContext.Provider value={settings}>
+      <OnlineGameView snapshot={snapshot} game={onlineGame} onBack={() => undefined} {...display} />
+    </MoveSpeedContext.Provider>
+  );
   /** The sides whose emblem wears a deadline ring. */
   const ringed = (): string[] =>
     [...screen.querySelectorAll(".side-mark")]
@@ -313,11 +319,7 @@ describe("what the online and watch menus say during an era's scoring walk (#785
     try {
       const before = openingFrame("lio");
       const settings = speedAt("normal");
-      const draw = (snapshot: OnlineGameSnapshot) => (
-        <MoveSpeedContext.Provider value={settings}>
-          <OnlineGameView snapshot={snapshot} game={onlineGame} onBack={() => undefined} {...display} />
-        </MoveSpeedContext.Provider>
-      );
+      const draw = playing(settings);
       await render(draw({ ...online(before, "rival"), deadline: deadline("sae", 5) }));
       const country = before.view.public.map!.countries[0]!.id;
       const moved: Frame = {
@@ -343,11 +345,7 @@ describe("what the online and watch menus say during an era's scoring walk (#785
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     try {
       const settings = speedAt("normal");
-      const draw = (snapshot: OnlineGameSnapshot) => (
-        <MoveSpeedContext.Provider value={settings}>
-          <OnlineGameView snapshot={snapshot} game={onlineGame} onBack={() => undefined} {...display} />
-        </MoveSpeedContext.Provider>
-      );
+      const draw = playing(settings);
       const before = waitingOn(openingFrame("lio"), "sae");
       await render(draw(online(before, "rival")));
       expect(ringed()).toEqual(["sae"]);
