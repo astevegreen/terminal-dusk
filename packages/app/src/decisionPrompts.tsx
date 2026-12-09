@@ -60,6 +60,8 @@ export type PromptProps = {
    * menu draws the button with no step behind it (its question in the thin banner), so no country glows yet.
    */
   intervene?: { on: boolean; set: (on: boolean) => void } | undefined;
+  /** The name of the tech race step that gives the extra play, from the frame's track (game/techRace.ts). Display data. */
+  extraPlayStep?: string | undefined;
   /** A card's rules text, to take a yes/no card's "If yes" and "if no" lines from (yesNoLines.ts, #776). Display data. */
   rules?: CardRules | undefined;
   /** The card that asks, as a button that opens it whole, drawn on the decision card (game/askingCard.tsx, #776). */
@@ -154,7 +156,7 @@ function ExtraPlayPrompt(props: Readonly<PromptProps>) {
   return (
     <Choices
       decision={props.decision}
-      question={`${SIDE_NAME[props.decision.side]}: Hypersonics extra play, or pass`}
+      question={`${SIDE_NAME[props.decision.side]}: ${props.extraPlayStep ?? "Hypersonics"} extra play, or pass`}
       choices={choices}
       onAnswer={props.onAnswer}
       place={props.place}

@@ -39,6 +39,11 @@ export function techViewOf(pub: PublicState, marker?: number): TechView | null {
 export const stepPowers = (view: TechView, step: number): string[] =>
   (view.powers[step - 1] ?? []).map((power) => STEP_POWER[power]);
 
+/** The name of the step that gives the extra play, taken from the frame's track so a map that renames it shows the new
+ *  name; undefined when no step gives it. */
+export const extraPlayStep = (view: TechView): string | undefined =>
+  view.steps[view.powers.findIndex((powers) => powers.includes("extraPlay"))]?.name;
+
 /** The side the marker favours; null at parity. */
 export const favoured = (marker: number): Side | null => {
   if (marker === 0) return null;

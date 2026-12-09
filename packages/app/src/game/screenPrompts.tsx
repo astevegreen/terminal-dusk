@@ -10,6 +10,7 @@ import { reasonsFor } from "./choiceReasons.ts";
 import type { GameScreenProps } from "./GameScreen.tsx";
 import { chipsOf } from "./handCards.tsx";
 import type { Intervene } from "./playedCard.tsx";
+import { extraPlayStep as extraPlayStepOf, techViewOf } from "./techRace.ts";
 
 export type PromptData = Pick<
   GameScreenProps,
@@ -42,7 +43,23 @@ function shared(data: Readonly<PromptData>) {
   const stack = frame.view.public.stack;
   const asking = askingButton(data);
   const points = data.handPoints;
-  return { hand, known, label, country, stack, question, affiliation, unavailable, points, played, rules, asking };
+  const tech = techViewOf(frame.view.public);
+  const extraPlayStep = tech ? extraPlayStepOf(tech) : undefined;
+  return {
+    hand,
+    known,
+    label,
+    country,
+    stack,
+    question,
+    affiliation,
+    unavailable,
+    points,
+    played,
+    rules,
+    asking,
+    extraPlayStep,
+  };
 }
 
 /**
