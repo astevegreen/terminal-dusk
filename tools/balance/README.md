@@ -4,9 +4,12 @@ Plays many games of the first deck between two Easy AI players and counts what h
 one side or one card does better than the others.
 
 By default the scenario is the first deck's base game (`packages/content/scenarios/base-game.json`): 10 turns, 2
-plays each per turn, hands of 8, Era 2 entering on turn 4 and Era 3 on turn 6 (owner, 21 Nov 2026). There is no
-victory rule yet, so today every game ends at the turn limit with no winner. The report is a tool for later, not a
-verdict on the design.
+plays each per turn, hands of 8, Era 2 entering on turn 4 and Era 3 on turn 6 (owner, 21 Nov 2026). The
+victory rule applies only on a map with scoring: such a game ends the moment a side pushes the score track to its end
+(20 steps from the middle; reason `trackEnd`), and otherwise at the turn limit, where the side ahead on the track wins.
+An even track goes to the side the tech race marker favours, and is a draw only when that is even too or the map has
+no tech race (`packages/engine/src/scoring.ts` `leader`, `turn.ts`). The default scenario has no map, so there
+every game ends at the turn limit with no winner. The report is a tool for later, not a verdict on the design.
 
 ## Choosing the scenario
 
@@ -20,13 +23,14 @@ node tools/balance/run.mjs --scenario 2025-2027    # the optional 2025-2027 game
 - `first-deck` (the default) prints the same report as no `--scenario`.
 - `test-map` plays the first deck's Era 1 cards on the test map scenario, with that scenario's own numbers
   (4 turns, 1 play per turn, hands of 2), map and starting influence. The scenario has no later eras, so only Era 1
-  cards play and only their rows are listed. The test map is test data, not the game's map, and there is still no
-  victory rule: its report is a smoke check that the action menu works across whole games, not a verdict on balance,
-  and its first line says so.
+  cards play and only their rows are listed. The test map is test data, not the game's map, and its
+  victory rule is the map's (a score track of 20 from 0, and region amounts). Its report
+  is a smoke check that the action menu works across whole games, not a verdict on balance, and its first line says so.
 - `six-region` plays the whole first deck on the six-region map scenario, with that scenario's own numbers, map,
   battleground lists and starting influence, and the first deck's eras (the map scenario has a battleground list for
-  each era but no cards of its own). The scenario itself has no scoring, so by default its report is a smoke check
-  of influence and control; a `--numbers` file with a `scoring` block adds the score track and the Score section.
+  each era but no cards of its own). The scenario's map has scoring (a track of 20 from 7 towards SAE, and region
+  amounts), so games end at the track's end or the turn limit; a `--numbers` file with a `scoring` block replaces
+  those numbers for a run.
   Either way it is not a verdict on balance, and its first line says so.
 - `2025-2027` plays the optional 2025-2027 game (#601) as the host starts it: the six-region map, 11 turns, and
   the future cards entering on turn 11. Like `six-region` its report is a smoke check, not a verdict on balance.
@@ -110,10 +114,13 @@ Every pick and play counts, so a card played twice in one game counts twice (but
   - **Score track**: the start, and where the track ended (average, lowest, highest; positive favours SAE);
   - **how the game ended**: a side reached its track end, the side ahead after the last era won, or an even track
     (counted as a draw here: the tech-race tie-break cannot be measured yet), with each side's wins;
+  - **Track ends by**: what moved the track over its end in those games: a region's scoring, an escalation crisis,
+    or something else (a card, or the tech race's era bonus);
   - **Score per era** and **Score per region**: the points each side got on average and the net swing (SAE minus
     LIO), over the games that scored it; the region table also counts the games the region **decided** (it pushed
-    the track over its end, or moved it most towards the winner) and their share.
-    A crisis does not move the score in these runs. The tool reads only public frames, as the app does.
+    the track over its end, or moved it most towards the winner) and their share. A game whose track end came from a
+    crisis or something else has no deciding region.
+    The tool reads only public frames, as the app does.
 
 - **Turns** (every run; the JSON's `turns`, from turn-stats.mjs; #922), read from the spectator's frames and the
   answer logs:
@@ -130,7 +137,8 @@ Every pick and play counts, so a card played twice in one game counts twice (but
   The plays-per-turn measure (`docs/proposals/plays-per-turn.md`) compares these at `--plays 2` and `--plays 3`.
 
 Averages are rounded to 2 decimal places and shares to 3. These numbers come from Easy AI games of a TEST
-scenario with no victory rule, so they show how the cards flow through a game, not whether the design is good.
+scenario (a game on a map with scoring ends at the track's end or the turn limit; the default has no map, so no
+winner), so they show how the cards flow through a game, not whether the design is good.
 
 ## Other turn counts, plays per turn and era arrival turns
 

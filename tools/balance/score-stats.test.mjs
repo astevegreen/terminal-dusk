@@ -156,6 +156,15 @@ test("a real scored game ends with a track position, and its regions' points add
   );
 });
 
+test("a real game that a crisis ends at the track's end has the crisis as its cause and no deciding region", () => {
+  const config = balanceConfig({ ...RUN, numbers: { scoring: scoring(20, 0, FLAT) } });
+  const game = playBalanceGame("x13", 6, config); // seed x13, game 6: found by playing games 0-11 (a crisis ends it)
+  assert.equal(game.score.how, "trackEnd");
+  assert.equal(game.score.endCause, "crisis");
+  assert.equal(game.score.decider, null);
+  assert.ok(game.score.rows.length > 0, "regions had scored before it, and none of them is named");
+});
+
 test("a run with scoring reports the score section, the text and the JSON from the same numbers", () => {
   const stats = runBalance({ ...RUN, games: 6, seed: "x13", numbers: { scoring: scoring(20, 0, FLAT) } });
   assert.equal(stats.score.games, 6);

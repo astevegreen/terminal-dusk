@@ -6,6 +6,7 @@
 import type { CardId, CountryId, GameEvent, RegionId, Side } from "@terminal-dusk/engine";
 import { createContext, useContext, useLayoutEffect } from "react";
 import type { LogLine } from "../../eventPresentation.ts";
+import type { CardShown } from "./cardBeat.ts";
 import type { ContingencyBeat } from "./contingencyDraw.ts";
 import type { CountryFx, Overlay } from "./countryBeat.ts";
 
@@ -34,6 +35,9 @@ export type MoveBeatValue = {
   /** The Contingency decks on this beat (#888): their cards left, the draw turning over, a reshuffle. `id` is one number
    *  for each beat played, and `ms` how long the beat lasts, for the draw's flight. */
   contingency: (ContingencyBeat & { id: number; ms: number }) | null;
+  /** The card played on this beat, shown large in the middle and folding into the card in play's tab (#891), or null.
+   *  `id` is the beat's number and `ms` how long the beat lasts, for the fold. */
+  card: (CardShown & { id: number; ms: number }) | null;
 };
 
 /** The events of the move so far, whose countries stay outlined when it ends (#887); null where no move player

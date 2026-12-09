@@ -25,9 +25,10 @@ export function fuzzGames(files) {
   return files.some((f) => CORE.some((re) => re.test(f))) ? FULL_GAMES : PR_GAMES;
 }
 
+// --no-renames: a file moved out of the core lists under its old path too, as docs-only.mjs does.
 export function changedSince(root, base) {
   if (!/^[0-9a-f]{7,40}$/i.test(base ?? "")) return null;
-  const r = spawnSync("git", ["diff", "--name-only", base, "HEAD"], { cwd: root, encoding: "utf8", windowsHide: true }); // NOSONAR (javascript:S4036)
+  const r = spawnSync("git", ["diff", "--no-renames", "--name-only", base, "HEAD"], { cwd: root, encoding: "utf8", windowsHide: true }); // NOSONAR (javascript:S4036)
   return r.status === 0 ? r.stdout.split(/\r?\n/).filter(Boolean) : null;
 }
 

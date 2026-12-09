@@ -72,14 +72,22 @@ const OutlineButton = memo(function OutlineButton({
   );
 });
 
-/** One side's run of lines, a move's, under its head (#892); a line that names no side joins the run before it. */
-function groupHeads(log: readonly LogLine[]): (Side | null)[] {
+/** A group's head: the side whose move it is, and the words drawn above its first line. */
+type Head = { side: Side; text: string };
+
+/**
+ * One side's run of lines, a move's, under its head (#892); a line that names no side joins the run before it. A card
+ * played starts a group of its own, headed by its side and its name ("SAE: Marshall Plan", #891), even after a line of
+ * the same side's.
+ */
+export function groupHeads(log: readonly LogLine[]): (Head | null)[] {
   let side: Side | undefined;
   return log.map((line) => {
     const now = typeof line === "string" ? undefined : line.side;
-    if (now === undefined || now === side) return null;
+    const played = typeof line === "string" ? undefined : line.played;
+    if (now === undefined || (now === side && played === undefined)) return null;
     side = now;
-    return now;
+    return { side: now, text: played === undefined ? SIDE_NAME[now] : `${SIDE_NAME[now]}: ${played}` };
   });
 }
 
@@ -95,11 +103,7 @@ export function Log({ log }: Readonly<{ log: readonly LogLine[] }>) {
           // A line is written once and lines only join the end, so its place is its key.
           // A move's first line carries its head as an attribute that the style draws above it (gameLog.css), so the
           // list keeps one item for each line, numbered as before.
-          <li
-            key={i + 1}
-            data-head={heads[i] == null ? undefined : SIDE_NAME[heads[i]!]}
-            data-side={heads[i] ?? undefined}
-          >
+          <li key={i + 1} data-head={heads[i]?.text} data-side={heads[i]?.side}>
             {typeof line === "string" ? line : <LineParts parts={line.parts} />}
             {typeof line !== "string" && line.countries !== undefined && (
               <OutlineButton line={i + 1} countries={line.countries} />

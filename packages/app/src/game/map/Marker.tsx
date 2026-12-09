@@ -14,7 +14,6 @@ import { memo } from "react";
 import type { FocusEvent, MouseEvent } from "react";
 import { Diamond } from "../icons.tsx";
 import type { Point } from "./layout.ts";
-import { MARKER } from "./layout.ts";
 import { byMouse } from "./mapTaps.ts";
 import type { CountryFx } from "../movePlayer/countryBeat.ts";
 import type { Beat } from "./pulse.ts";
@@ -69,8 +68,8 @@ export type MarkerProps = {
   on?: MarkerHandlers | undefined;
 };
 
-/** Where a box of the layout's marker size centred on `at` starts, as CSS (the home boxes). */
-export const placeOf = (at: Point) => ({ left: at.x - MARKER.w / 2, top: at.y - MARKER.h / 2 });
+/** Where a home box's centre goes, as CSS: on `at`, the end of its links (homeBoxes.css centres the box on it). */
+export const placeOf = (at: Point) => ({ left: at.x, top: at.y });
 
 const SIDE_TEXT: Readonly<Record<string, string>> = { lio: "LIO controls it", sae: "SAE controls it" };
 

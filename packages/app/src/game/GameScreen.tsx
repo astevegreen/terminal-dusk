@@ -50,6 +50,7 @@ import type { Intervene } from "./playedCard.tsx";
 import { Contingency, MapArea, MapKey, Records, Region, ThisGame } from "./regions.tsx";
 import type { Label } from "./regions.tsx";
 import { ScoringHold, ScoringPanels } from "./ScoringWalk.tsx";
+import { PlayedCardLarge } from "./playedCardLarge.tsx";
 import { RevealPanel } from "./revealPanel.tsx";
 import type { SeenHand } from "./seenHands.ts";
 import { SeenEye, seenPile } from "./seenHandsSheet.tsx";
@@ -318,6 +319,8 @@ function GameScreenView({
           <RevealPanel label={label} points={points} affiliation={affiliation} rules={rules} art={art} />
           {/* The card a Contingency draw turns over, in the middle, while its beat plays (#888). */}
           <ContingencyDraw />
+          {/* The card being played, large, while its beat plays; it then folds into the card in play's tab (#891). */}
+          <PlayedCardLarge label={label} points={points} affiliation={affiliation} rules={rules} art={art} />
           {/* Takes no room when it is empty (decisionBanner.css). */}
           <Region id="decision" title="Decision" className="game-banner">
             {waitingPrompt(data, onAnswer, "banner")}
