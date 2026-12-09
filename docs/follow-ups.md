@@ -123,16 +123,21 @@ request for any blockers, and deletes the numbers here.
   hold (`packages/app/src/game/ScoringWalk.tsx:43`) only ever sees the newer frame, so it never finds that era's
   scoring events. The fix is upstream: the frame store keeps the events of frames that were never drawn and hands
   them to the hold. The test the reviewer asked for, two frames rendered in one `act`, isn't written yet.
-  [1 Dec 2026, reviewer on #818]
+  [1 Dec 2026, reviewer on #818] The move player (#885) loses such a frame too: its moves and sounds never play
+  (`packages/app/src/game/movePlayer/MovePlayer.tsx`, `receive` takes the one `frame` prop). Decision (architect, 9 Dec
+  2026), its own pull request: each session snapshot (`vsAi/session.ts`, `online/onlineGame.ts`, the tutorial's and
+  Test mode's) keeps `recent`, its last ~16 frames by seq; the pages pass it beside `frame`, and the move player
+  receives, in order, each one newer than its queue's latest before `frame`. Not merging events into the newer frame
+  (a store can't tell whether a frame was drawn), and not the move player reading the stores itself.
 
 - A watcher stepped back across an era start sees the older era's game screen inside a page in the newest era's theme
   (`packages/app/src/online/watch/WatchView.tsx`, `themeOfPage` reads the newest frame), so the newer theme's rules
   reach into the game: have `LiveWatch` report the theme it shows (`packages/app/src/game/pageTheme.ts`). [2 Dec 2026,
   #785 architect decision]
-- While an era's scoring walks, text the pages build outside the held game screen still follows the next decision: the
-  online menu's turn and deadline lines and the Details deadline (`packages/app/src/online/OnlineGameView.tsx:109`), the
-  watch menu's "Waiting for …" (`packages/app/src/online/watch/WatchView.tsx:104`) and the tutorial's coach and ring
-  (`packages/app/src/vsAi/VsAiScreen.tsx:194`). None can answer it. [2 Dec 2026, reviewer on #785's held answers]
+- While a move plays or an era's scoring walks, the online game's deadline rings (`deadlines`, drawn inside the game
+  screen from `packages/app/src/online/OnlineGameView.tsx`) already show the next decision's deadline; the menu's turn
+  and deadline lines and the Details deadline now keep the step the screen shows (`game/movePlayer/heldAt.tsx`). Hold
+  the rings the same way, through the held screen. [9 Dec 2026, architect on the #785 follow-up]
 - Design question: a click on a country while your own move's events play (each own beat is 0.35 s at Normal and
   faster, `movePlayer/moveSpeed.ts` `ownBeatMs`) only skips to the end of them: the held screen has no decision or
   answers (`packages/app/src/game/movePlayer/MovePlayer.tsx` `withHeld`), and by design (#885) the skip comes after

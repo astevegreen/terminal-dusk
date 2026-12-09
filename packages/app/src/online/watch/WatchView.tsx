@@ -12,6 +12,7 @@ import { SIDE_NAME } from "../lobbyText.ts";
 import type { OnlineGameSnapshot } from "../onlineGame.ts";
 
 import { GamePage } from "../../game/GamePage.tsx";
+import { HeldAt } from "../../game/movePlayer/heldAt.tsx";
 import { themeOfPage } from "../../game/themes/eraTheme.ts";
 
 const TAP = { minHeight: 44, minWidth: 44 } as const;
@@ -101,7 +102,10 @@ export function WatchView({
             <>
               {backButton}
               <p>Watching</p>
-              <p>{watchText(snapshot)}</p>
+              {/* While a move plays or an era's scoring walks, the line keeps the step the screen shows (heldAt.tsx). */}
+              <HeldAt value={{ turn, frame }} seq={frame?.seq}>
+                {(held) => <p>{watchText(held)}</p>}
+              </HeldAt>
               {missing}
             </>
           }

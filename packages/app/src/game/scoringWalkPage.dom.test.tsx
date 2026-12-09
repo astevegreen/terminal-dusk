@@ -190,3 +190,55 @@ describe("a watcher who steps back during the walk (#785)", () => {
     expect(pageRoot().getAttribute("data-theme")).toBe("newsDesk");
   });
 });
+
+describe("what the online and watch menus say during an era's scoring walk (#785 follow-up)", () => {
+  const HOUR = 3_600_000;
+  /** `frame` with `side`'s decision the only one pending. */
+  const waitingOn = (frame: Frame, side: "lio" | "sae"): Frame => {
+    const pub = frame.view.public;
+    const decision = { ...(pub.pending[0] ?? frame.decision!), side };
+    return { ...frame, view: { ...frame.view, public: { ...pub, pending: [decision] } } };
+  };
+  const deadline = (side: "lio" | "sae", hours: number) =>
+    ({ side, at: hours * HOUR, rule: "graceThenLoss", days: 3, graceLeft: true, now: 0 }) as const;
+  const menuText = (): string => screen.querySelector(".game-menu-body")?.textContent ?? "";
+  const detail = (): string | null => screen.querySelector('[data-testid="deadline-detail"]')?.textContent ?? null;
+
+  it("online: the turn, the deadline and the Details deadline keep the step before the scoring until Continue", async () => {
+    const before = openingFrame("lio");
+    const draw = (snapshot: OnlineGameSnapshot) => (
+      <OnlineGameView snapshot={snapshot} game={onlineGame} onBack={() => undefined} {...display} />
+    );
+    await render(draw({ ...online(before, "mine"), deadline: deadline("lio", 5) }));
+    expect(menuText()).toContain("Your move");
+    expect(menuText()).toContain("5 hours left");
+    const scored = waitingOn(scoringFrame(before), "sae");
+    await render(draw({ ...online(scored, "rival"), deadline: { ...deadline("sae", 9), now: HOUR } }));
+    expect(card()).not.toBeNull();
+    expect(menuText()).toContain("Your move");
+    expect(menuText()).not.toContain("Waiting for SAE");
+    // The time left still counts from the newest read.
+    expect(menuText()).toContain("4 hours left");
+    expect(detail()).toContain("Your deadline");
+    await press("Show the total");
+    await press("Continue");
+    expect(menuText()).toContain("Waiting for SAE");
+    expect(menuText()).toContain("8 hours left");
+    expect(detail()).toContain("SAE's deadline");
+  });
+
+  it("watching: the waiting line keeps the step before the scoring until Continue", async () => {
+    const before = waitingOn(openingFrame("spectator"), "lio");
+    const draw = (frame: Frame) => (
+      <WatchView snapshot={online(frame, "rival")} replay={null} onBack={() => undefined} {...display} />
+    );
+    await render(draw(before));
+    expect(menuText()).toContain("Waiting for LIO");
+    await render(draw(waitingOn(scoringFrame(before), "sae")));
+    expect(card()).not.toBeNull();
+    expect(menuText()).toContain("Waiting for LIO");
+    await press("Show the total");
+    await press("Continue");
+    expect(menuText()).toContain("Waiting for SAE");
+  });
+});

@@ -2,12 +2,15 @@
 // Back, and the board through the same GameScreen the game against the AI uses. It uses no hooks, so tests can
 // walk and press it without a browser. While the game is loading only the turn line and Back show.
 import type { CardId } from "@terminal-dusk/engine";
+import type { ReactNode } from "react";
 import type { CardAffiliation, CardQuestion } from "../decisionPrompts.tsx";
 import type { CardPoints, CardRules } from "../displayText.ts";
 import { GamePage } from "../game/GamePage.tsx";
 import { GameScreen } from "../game/GameScreen.tsx";
+import { HeldAt } from "../game/movePlayer/heldAt.tsx";
 import { deadlineDetail, deadlineText, turnText } from "./gameText.ts";
 import { LOBBY_REFUSAL } from "./lobbyText.ts";
+import type { OnlineDeadline } from "./matchClock.ts";
 import type { OnlineGame, OnlineGameSnapshot } from "./onlineGame.ts";
 import { RATING_WORDS, ratingChangeText } from "./ratingText.ts";
 import type { RatingChange } from "./ratingText.ts";
@@ -67,7 +70,19 @@ export function OnlineGameView({
   const { frame, turn, deadline } = snapshot;
   const showing = frame !== null && turn !== "loading";
   const timed = showing && turn !== "over" && deadline !== null ? deadline : null;
-  const deadlineLine = timed === null ? null : deadlineText(timed);
+  // While a move plays or an era's scoring walks, the screen shows an earlier step: the menu's turn and deadline lines
+  // and the Details deadline keep that step's, and the time left keeps counting from the newest read (heldAt.tsx).
+  const seq = frame?.seq;
+  const heldDeadline = (draw: (held: OnlineDeadline) => ReactNode) => (
+    <HeldAt value={timed} seq={seq}>
+      {(held) => (held === null ? null : draw(timed === null ? held : { ...held, now: timed.now }))}
+    </HeldAt>
+  );
+  const turnLine = (
+    <HeldAt value={{ turn, frame }} seq={seq}>
+      {(held) => <p>{turnText(held)}</p>}
+    </HeldAt>
+  );
   const back = closingFirst(game, onBack);
   const home = homeAction(game, onHome);
   const backButton = (
@@ -75,9 +90,10 @@ export function OnlineGameView({
       Back
     </button>
   );
-  const lines = (
+  // While loading there is no game screen, so nothing plays and the lines are the newest.
+  const lines = (deadlineLine: ReactNode) => (
     <>
-      {deadlineLine !== null && <p>{deadlineLine}</p>}
+      {deadlineLine}
       {turn === "over" && ratingChange?.kind === "changed" && (
         <p data-testid="rating-change">Rating: {ratingChangeText(ratingChange)}</p>
       )}
@@ -107,8 +123,8 @@ export function OnlineGameView({
           menu={
             <>
               {backButton}
-              <p>{turnText(snapshot)}</p>
-              {lines}
+              {turnLine}
+              {lines(heldDeadline((held) => <p>{deadlineText(held)}</p>))}
             </>
           }
           alert={signedOut}
@@ -117,14 +133,16 @@ export function OnlineGameView({
           deadlines={turn === "over" ? undefined : snapshot.rings}
           // Details shows the deadline in full, with whose it is (#504).
           extraDetails={
-            timed === null ? undefined : <p data-testid="deadline-detail">{deadlineDetail(timed, frame.viewer)}</p>
+            timed === null
+              ? undefined
+              : heldDeadline((held) => <p data-testid="deadline-detail">{deadlineDetail(held, frame.viewer)}</p>)
           }
         />
       ) : (
         <div style={BAR}>
           {backButton}
           <p role="status">{turnText(snapshot)}</p>
-          {lines}
+          {lines(timed === null ? null : <p>{deadlineText(timed)}</p>)}
           {signedOut}
         </div>
       )}
