@@ -65,9 +65,6 @@ request for any blockers, and deletes the numbers here.
 - On an intervention the Contingency draw card (`packages/app/src/game/contingencyDraw.tsx`, #907) and the country's
   "Draw N" chip (`countryFx`, #903) show the same draw one after the other; one presentation could serve both.
   [4 Dec 2026, builder's note on #907]
-- In a game without a map (`.game.game-no-map`, `packages/app/src/game/gameScreen.css:249-266`) the Contingency draw
-  card spans `grid-row: map-start / map-end` (`contingencyDraw.css:7`), which there is the one-line `map` row, not the
-  open area above the strip. [4 Dec 2026, agy's note on #907]
 - The hand strip at 1280x800 has about 6 px to spare in a wide fallback font since the Contingency stacks (#907; the
   names check at `packages/app/e2e/largeScreen.e2e.ts:148`): the next strip item needs its width from somewhere, or
   the strip a second row. [4 Dec 2026, CI on Linux on #907]
@@ -116,10 +113,6 @@ request for any blockers, and deletes the numbers here.
   but none of those screens exists, so the menu (`packages/app/src/home/HomeScreen.tsx`, #769) holds today's
   entries. Each is a new screen and needs its own task. [29 Nov 2026, reviewer on the Phase 3 issues]
 
-- The region header (`packages/app/src/game/map/RegionHeader.tsx`, `regionHeader.css`) changes the region it shows by
-  flipping which words are visible, which a screen reader may not announce although the box is `aria-live`: have
-  `showInHeader` also write the shown words into a visually hidden live line, and try it with a screen reader.
-  [30 Nov 2026, agy on #797]
 - On the phone's whole map (844x390) the badges in Europe and the Middle East touch or overlap a little
   (`packages/app/src/game/map/markers.css`): a tap goes to the nearer centre, but they are hard to tell apart. Look
   again once #773's region labels and #770's banner settle the map area's size. [30 Nov 2026, #772 screenshots]
@@ -128,10 +121,6 @@ request for any blockers, and deletes the numbers here.
   `packages/app/src/game/map/sixRegionLayout.ts`, and the clamp that keeps the drawing over the screen
   (`clampView`, `packages/app/src/game/map/fitTransform.ts`) can push Whole map's plaque margin off an edge. Look again
   with #773's region labels. [30 Nov 2026, #772 orchestrator check]
-- A refused answer shows the engine's code to the player, "Refused: illegalAnswer"
-  (`packages/app/src/game/thinBanner.tsx:102`, and Test mode's bar at `packages/app/src/testMode/TestModeScreen.tsx:75`):
-  give each refusal code a plain sentence in the banner, such as "That costs 2 points; you have 1". [2 Dec 2026, #785
-  refused-action screenshot]
 - An era's scoring walk is skipped if its scoring frame and a newer frame reach React in one batched render: the
   hold (`packages/app/src/game/ScoringWalk.tsx:43`) only ever sees the newer frame, so it never finds that era's
   scoring events. The fix is upstream: the frame store keeps the events of frames that were never drawn and hands
@@ -146,13 +135,6 @@ request for any blockers, and deletes the numbers here.
   online menu's turn and deadline lines and the Details deadline (`packages/app/src/online/OnlineGameView.tsx:109`), the
   watch menu's "Waiting for …" (`packages/app/src/online/watch/WatchView.tsx:104`) and the tutorial's coach and ring
   (`packages/app/src/vsAi/VsAiScreen.tsx:194`). None can answer it. [2 Dec 2026, reviewer on #785's held answers]
-- The app's own "card played" sound cue (`packages/app/src/audio/cues.ts`) is unused since #890: remove or reuse it.
-  [5 Dec 2026, builder's note on #937]
-- On a phone, opening "Restore or redeem a gift code" in the game-over Full Game offer makes the panel taller than the
-  screen, and its top and the result scroll out of view (`packages/app/src/tutorial/FullGameOffer.tsx`).
-  [5 Dec 2026, agy's note on #929]
-- Until the ownership check returns, an owner briefly sees the free player's two "Full Game" tags on the home screen
-  (`packages/app/src/home/HomeScreen.tsx`; as they briefly get the free game, #686). [5 Dec 2026, reviewer on #928]
 - Design question: a click on a country while your own move's events play (each own beat is 0.35 s at Normal and
   faster, `movePlayer/moveSpeed.ts` `ownBeatMs`) only skips to the end of them: the held screen has no decision or
   answers (`packages/app/src/game/movePlayer/MovePlayer.tsx` `withHeld`), and by design (#885) the skip comes after
@@ -270,6 +252,10 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   (402), `tools/gemini/agy.test.mjs` (401) and `tools/gemini-audit.mjs` (400). Split each by what it covers when
   next touched. [1 Dec 2026, overnight audit rotation]
 
+- The opening-reveal property test (`packages/engine/src/openingRevealed.property.test.ts`) never reaches Quantum
+  Computing's one-by-one picks (`pickOpening` calling `revealOpening` with `shown`, `packages/engine/src/turn.ts`),
+  where the first card goes face up a step before the reveal; only unit tests in `openingRevealed.test.ts` cover it.
+  A second property over `raceGame` would. [9 Dec 2026, agy's note on #954]
 - An online replay does not mark the steps the host played for a late side: `ReplayFrame`
   (`packages/host/src/types.ts:127-128`) has no `standIn`, and `hostArchive` rebuilds frames from the answer log, so
   a replay's log never shows "Played for LIO (deadline passed):". The stored `match_event.stand_in` rows or the log's

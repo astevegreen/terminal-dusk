@@ -9,6 +9,7 @@
 import { memo, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { lineText } from "../eventPresentation.ts";
+import { refusalLine } from "../refusalText.ts";
 import type { LogLine } from "../eventPresentation.ts";
 import { realTimers } from "../online/timers.ts";
 import type { Timers } from "../online/timers.ts";
@@ -113,7 +114,7 @@ export function ThinBanner({
     <section aria-label="Prompt" data-testid="prompt" className="game-prompt">
       {alert}
       {question}
-      {typeof refusal === "string" && <output role="alert">{`Refused: ${refusal}`}</output>}
+      {typeof refusal === "string" && <output role="alert">{refusalLine(refusal)}</output>}
       {/* While a move plays, the event playing now and Skip take the newest line's place (#885). */}
       <BeatLine>
         <NewestLine

@@ -3,10 +3,10 @@
 // game's end, each at least 44 px to tap at phone and desktop sizes and on a phone held upright (375x667).
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { answerOnce, decisionOrGameOver, walkToGameOverPanel } from "./answer.ts";
+import { playBuyerFreeGameToPanel } from "./finishGame.ts";
 import { box, expectTapTargets, shoot } from "./measure.ts";
 import { menuBody, menuButton, openMenu } from "./menu.ts";
-import { fixRandom, pageSize } from "./start.ts";
+import { pageSize } from "./start.ts";
 
 const BUYER_PAGE = "/e2e/buyer/index.html";
 const UPRIGHT = { width: 375, height: 667 };
@@ -54,19 +54,7 @@ test("the offer at a free game's end sells the Full Game, with Restore and a gif
   page,
 }, testInfo) => {
   test.setTimeout(120_000);
-  await fixRandom(page, 668);
-  await page.goto(BUYER_PAGE);
-  await page.getByRole("radio", { name: "Easy" }).check();
-  await page.getByRole("button", { name: "Play the free game: The Thaw (Era 1)" }).click();
-  await page.getByRole("button", { name: "Play as LIO" }).click();
-  const gameOver = page.getByTestId("status-bar").getByText(/^Game over: /);
-  for (let step = 0; step < 100 && !(await gameOver.isVisible()); step++) {
-    await decisionOrGameOver(page);
-    if (await gameOver.isVisible()) break;
-    await answerOnce(page);
-  }
-  await expect(gameOver).toBeVisible();
-  await walkToGameOverPanel(page);
+  await playBuyerFreeGameToPanel(page);
 
   const offer = page.getByRole("region", { name: "The Full Game" });
   const buy = offer.getByRole("button", { name: "Get the Full Game" });
