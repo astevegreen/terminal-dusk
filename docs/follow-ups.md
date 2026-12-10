@@ -30,7 +30,7 @@ request for any blockers, and deletes the numbers here.
   command; the run's per-card tables and its tech race attempts (SAE 4, LIO 0 in 100 games) are a start.
   [27 Nov 2026, balance re-measure; owner kept the numbers]
   Decided, no AI change: #694 closed. Over 100 Hard games, LIO beat SAE 65-31-4. Owner, 1 Dec 2026: "I approve all
-  the recommendations from the decisions for owner." Reopen only if a later measure shows Hard worse as SAE.
+  the recommendations from the decisions for owner." Reopen only if a later measure shows Hard worse as SAE. Re-measured 10 Dec at e7c49a09: LIO 51-46-3 over 100 games, no runaway; see docs/proposals/hard-ai-sae.md.
 
 ## App, host and server
 
@@ -156,13 +156,14 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   [9 Dec 2026, orchestrator day run] Again on 10 Dec (main run 48521868809, #1007, #1008, #1010): the 16 hidden
   lines held a time-out in `packages/app/e2e/typeScale.test.ts`, found only by rerunning the tests under load.
   #1011 fixed that test and gave five slow tests longer limits; whether `checks` still fails at random is unproven.
-- On a phone, a chip for a lasting effect (`.lasting-chip`) can be drawn over a country's tap target, so a player's tap
-  there opens the chip's box and not the country's (found fixing the map-picking flake, #1016: the e2e test now picks
-  a dim country with nothing over its middle). Decide whether the chips should keep clear of the countries.
-  [10 Dec 2026, #1016]
 - The `e2e` job's Actions cache (#956) is the first in this repo, and a pull request can write a cache for its own
   scope. Add a comment in ci.yml against caching any gate input that way. [9 Dec 2026, agy on #956]
-- When a decision with dimmed-country reasons starts or ends, the map's markers change order (`markerOrder.ts`, #1021)
-  and React moves their nodes; Chrome may drop keyboard focus from a moved node to the page. No e2e presses Enter on a
-  pick in a closed-region decision and checks focus is still inside `.dm-markers` (or on the next decision's first pick).
-  [10 Dec 2026, reviewer on #1021]
+- Keyboard-only play drops focus on the page for more than half a second after some answers, so the next Tab starts at the
+  top of the screen and a screen reader goes quiet until the next decision lands (#1041, measured over a whole game with a
+  focus watcher: 'Place influence', a country pick, a lifted card's 'Yes', the scoring walk's 'Next region' and 'Continue',
+  the reveal panel's 'Close'). A hook that moved focus to the prompt, the status strip or the map after such a loss
+  worked for the plain answers but not the walk, the reveal or a move playing (each rebuilds or hides what it focuses), so
+  it was dropped. A fix has to keep focus on one place that survives the move player, the walk and the reveal; then add
+  the watcher to `keyboard.e2e.ts` (ring and name on every focused control; focus never left on the page for 500 ms).
+  Also: the game screen has no heading at all (no h1), which a screen reader's heading list shows empty; a hidden title
+  would be new text for the owner to word. [10 Dec 2026, #1041]
