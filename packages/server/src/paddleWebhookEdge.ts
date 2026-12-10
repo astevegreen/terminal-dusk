@@ -2,24 +2,31 @@
 // header, so the webhook has its own glue that reads `Paddle-Signature`. Also its settings from the environment and
 // the account check. Kept here, not in the Deno entry, so it is tested.
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { readBody, tooLarge } from "./edge.ts";
 import type { FetchRequest, MakeResponse } from "./edge.ts";
 import { handlePaddleWebhook } from "./paddleWebhookHandler.ts";
 import type { PaddleWebhookDeps } from "./paddleWebhookHandler.ts";
 import { SupabaseEntitlementStore } from "./supabaseEntitlementStore.ts";
 
-/** A fetch-style handler around `handlePaddleWebhook`. An unreadable body counts as an empty one (a 401). */
+/** The most body the webhook reads, in bytes: Paddle's largest order messages are well under it. */
+export const MAX_WEBHOOK_BYTES = 1024 * 1024;
+
+/**
+ * A fetch-style handler around `handlePaddleWebhook`. An unreadable body counts as an empty one (a 401); one over
+ * MAX_WEBHOOK_BYTES gets a 413 before its signature is checked.
+ */
 export function paddleWebhookFetchHandler<R>(
   deps: PaddleWebhookDeps,
   respond: MakeResponse<R>,
 ): (request: FetchRequest) => Promise<R> {
   return async (request) => {
-    let body = "";
     let signature: string | null = null;
     try {
       signature = request.headers.get("paddle-signature");
-      body = await request.text();
     } catch {}
-    const reply = await handlePaddleWebhook(deps, { method: request.method, body, signature });
+    const body = await readBody(request, MAX_WEBHOOK_BYTES);
+    const reply =
+      body === null ? tooLarge() : await handlePaddleWebhook(deps, { method: request.method, body, signature });
     return respond(reply.body, { status: reply.status, headers: reply.headers });
   };
 }
@@ -49,6 +56,7 @@ export function paddleWebhookDeps(
     productId: env.PADDLE_PRODUCT_ID || undefined,
     receipts: new SupabaseEntitlementStore(db),
     playerExists: supabasePlayerExists(db),
+    now: () => Date.now(),
     log,
   };
 }

@@ -9,6 +9,8 @@ export const PRODUCT = "pro_test_full_game";
 export const TXN = "txn_test_0001";
 export const PLAYER = "00000000-0000-4000-8000-0000000000a1";
 const TS = "1671552777";
+/** The time the test messages are signed at, in ms: the handler's clock in tests that don't move it. */
+export const SIGNED_AT_MS = Number(TS) * 1000;
 
 type Paid = {
   type?: "transaction.paid" | "transaction.completed";
@@ -84,6 +86,6 @@ export function refund({
 }
 
 /** The POST Paddle would send for `body`, signed with `secret`. */
-export async function signed(body: string, secret: string = SECRET): Promise<PaddleRequest> {
-  return { method: "POST", body, signature: `ts=${TS};h1=${await paddleSignature(secret, TS, body)}` };
+export async function signed(body: string, secret: string = SECRET, at: string = TS): Promise<PaddleRequest> {
+  return { method: "POST", body, signature: `ts=${at};h1=${await paddleSignature(secret, at, body)}` };
 }

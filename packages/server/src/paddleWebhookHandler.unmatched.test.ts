@@ -5,7 +5,18 @@ import { describe, expect, it } from "vitest";
 import { NO_DETAILS } from "./entitlementReceipts.ts";
 import { MemoryEntitlementStore } from "./entitlementStore.ts";
 import { handlePaddleWebhook } from "./paddleWebhookHandler.ts";
-import { CURRENCY, CUSTOMER, GRAND_TOTAL, paid, PLAYER, PRODUCT, SECRET, signed, TXN } from "./test/paddle.ts";
+import {
+  CURRENCY,
+  CUSTOMER,
+  GRAND_TOTAL,
+  paid,
+  PLAYER,
+  PRODUCT,
+  SECRET,
+  SIGNED_AT_MS,
+  signed,
+  TXN,
+} from "./test/paddle.ts";
 
 const STRANGER = "00000000-0000-4000-8000-0000000000ff";
 
@@ -15,6 +26,7 @@ function setup() {
   const deps = {
     secret: SECRET,
     productId: PRODUCT,
+    now: () => SIGNED_AT_MS,
     receipts: store,
     playerExists: async (id: string) => id === PLAYER,
     log: (line: string) => log.push(line),

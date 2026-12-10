@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { paddleSignatureMatches } from "./paddleSignature.ts";
+import { PADDLE_TIMESTAMP_TOLERANCE_MS, paddleSignatureFresh, paddleSignatureMatches } from "./paddleSignature.ts";
 
 // Computed with Node's createHmac, apart from the code under test: HMAC-SHA256 over `<ts>:<raw body>`, in hex, with
 // the secret's text as the key. The body carries non-ASCII text, so the bytes signed must be its UTF-8 bytes.
@@ -44,5 +44,29 @@ describe("Paddle webhook signature", () => {
 
   it("refuses everything while no secret is configured", async () => {
     expect(await paddleSignatureMatches("", HEADER, BODY)).toBe(false);
+  });
+});
+
+describe("Paddle webhook signature time", () => {
+  const signedAt = Number(TS) * 1000;
+  it.each([
+    ["at the moment it was signed", signedAt, true],
+    ["5 minutes later", signedAt + PADDLE_TIMESTAMP_TOLERANCE_MS, true],
+    ["5 minutes and 1 second later", signedAt + PADDLE_TIMESTAMP_TOLERANCE_MS + 1000, false],
+    ["5 minutes before it was signed", signedAt - PADDLE_TIMESTAMP_TOLERANCE_MS, true],
+    ["5 minutes and 1 second before it was signed", signedAt - PADDLE_TIMESTAMP_TOLERANCE_MS - 1000, false],
+    ["a day later", signedAt + 24 * 60 * 60 * 1000, false],
+  ])("counts a signature checked %s as fresh: %s", (_name, now, fresh) => {
+    expect(paddleSignatureFresh(HEADER, now)).toBe(fresh);
+  });
+
+  it.each([
+    ["no header", null],
+    ["no time", `h1=${MAC}`],
+    ["two times", `ts=${TS};ts=${TS};h1=${MAC}`],
+    ["a time that is not a number", `ts=soon;h1=${MAC}`],
+    ["a 15-digit time", `ts=999999999999999;h1=${MAC}`],
+  ])("refuses %s without throwing", (_name, header) => {
+    expect(paddleSignatureFresh(header, signedAt)).toBe(false);
   });
 });
