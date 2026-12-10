@@ -112,7 +112,9 @@ describe("resuming a saved game", () => {
     again.session.stop();
   });
 
-  it("plays on as the uninterrupted game does, to the same end", async () => {
+  // With an AI that answers from the view alone. The real AI resumes fresh from the saved AI seed, so its later picks
+  // may differ from an uninterrupted game's; the position resumed into, and the host's own randomness, are the same.
+  it("plays on as the uninterrupted game does, to the same end, with an AI that answers from the view", async () => {
     const first = start();
     await play(first.session, 3);
     const again = start(lastSave(first.saves)!);
