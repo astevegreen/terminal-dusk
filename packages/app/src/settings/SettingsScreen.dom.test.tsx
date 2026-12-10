@@ -3,7 +3,8 @@
 // move speed, sound volume and the AI's default difficulty, kept between games, and the account items (sign out,
 // delete account) only while signed in.
 import { act } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { preloadScreens } from "../lazyScreen.tsx";
 import { App } from "../App.tsx";
 import { appGames } from "../appGames.ts";
 import { SoundSettingsContext } from "../audio/soundControls.tsx";
@@ -58,6 +59,9 @@ const radio = (name: string): HTMLInputElement => {
   expect(label, `a "${name}" radio`).toBeDefined();
   return label!.querySelector("input")!;
 };
+
+// The screens off the first load (#1031) are fetched once, so each test below finds them at once.
+beforeAll(preloadScreens);
 
 describe("opening Settings", () => {
   it("is an entry on the home menu, opens the screen, and Back returns home", async () => {

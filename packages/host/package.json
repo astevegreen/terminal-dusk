@@ -7,6 +7,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./first-deck": "./src/firstDeck.ts",
+    "./home": "./src/homeData.ts",
+    "./entitlement": "./src/entitlement.ts",
     "./test/secret-leaks": "./src/test/secretLeaks.ts"
   },
   "scripts": {

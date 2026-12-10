@@ -3,7 +3,8 @@
 // opens the list, Watch replay opens the replay viewer exactly as a watch link does (the same WatchScreen, with the
 // anon-key replay loader), and Back from the viewer comes back to the list; with no online play in the build, the
 // screen says so. The watch screen is stood in for, so the test reads exactly what the App gives it.
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { preloadScreens } from "./lazyScreen.tsx";
 import { App } from "./App.tsx";
 import type { OnlineSetup } from "./online/OnlineScreen.tsx";
 import type { SignIn } from "./online/signIn.ts";
@@ -51,6 +52,9 @@ const ROW = {
 const app = (online?: OnlineSetup) => (
   <App clock={() => NOW} newSeed={() => "s"} newAiSeed={() => 1} {...(online ? { online } : {})} signIn={signIn} />
 );
+
+// The screens off the first load (#1031) are fetched once, so each test below finds them at once.
+beforeAll(preloadScreens);
 
 describe("the home menu's Replays", () => {
   it("lists the finished game, opens it in the watch link's viewer, and Back returns to the list", async () => {

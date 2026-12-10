@@ -8,13 +8,13 @@ import type {
   PointsPart,
   PublicState,
   RegionId,
-  Ruleset,
   Side,
   Viewer,
 } from "@terminal-dusk/engine";
 import { isVoided, VOID_REASON } from "@terminal-dusk/host";
-import { firstDeckEraName, firstDeckEraTitle } from "@terminal-dusk/host/first-deck";
+import { firstDeckEraName, firstDeckEraTitle } from "@terminal-dusk/host/home";
 import { countryNames } from "./countryChoices.ts";
+import { SIDE_NAME } from "./sideName.ts";
 
 /** A card's shown name. */
 export type Label = (card: CardId) => string;
@@ -66,11 +66,7 @@ export type CardPlayerText = (card: CardId) => string | undefined;
 /** A card's points value, shown on it in the hand strip; undefined when the game has none for it. */
 export type CardPoints = (card: CardId) => number | undefined;
 
-/** A ruleset's card points (each card's `ops`), for the hand strip. Display data only. */
-export const pointsOf =
-  (ruleset: Pick<Ruleset, "cards">): CardPoints =>
-  (card) =>
-    ruleset.cards.find((c) => c.id === card)?.ops;
+export { pointsOf } from "./pointsOf.ts";
 
 /** Why a card in the hand gives other points than printed, e.g. "2, +1 Unified command"; undefined when it doesn't. */
 export type PointsWhy = (card: CardId) => string | undefined;
@@ -89,7 +85,7 @@ export function pointsReason(printed: number, parts: readonly PointsPart[], labe
   return [String(printed), ...words].join(", ");
 }
 
-export const SIDE_NAME: Record<Side, string> = { lio: "LIO", sae: "SAE" };
+export { SIDE_NAME };
 
 /** The real names a home box shows: where each side stands on the map (#880). */
 export const SIDE_HOME_NAME: Record<Side, string> = { lio: "United States", sae: "Russia · China" };
