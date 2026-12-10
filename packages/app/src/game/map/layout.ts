@@ -60,8 +60,11 @@ export const LABEL_BAND = 26;
  * a region its own.
  */
 export const LABEL: Size = { w: 108, h: 37.4 };
-/** A label whose name fits one line, about, at 844x390. */
-export const LABEL_ONE_LINE: Size = { w: 74, h: 23 };
+/**
+ * A label whose name fits one line, at 844x390: 74 px wide in this PC's fonts, 79.3 on CI's Linux ones, planned at 84
+ * (about 6% over the widest) so it holds in every font regionLabels.e2e.ts runs with.
+ */
+export const LABEL_ONE_LINE: Size = { w: 84, h: 23 };
 /** The longest name that stays on one line at the 9em width of regionLabels.css. */
 export const ONE_LINE_MAX = 10;
 
