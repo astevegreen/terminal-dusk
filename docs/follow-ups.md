@@ -56,9 +56,6 @@ request for any blockers, and deletes the numbers here.
   it (`packages/app/src/game/movePlayer/MovePlayer.tsx`, its Escape handler, beside `drawerControl.ts`
   `dismissPanel`), as Escape already does during a scoring walk (`ScoringHold`): if players find it surprising, let
   the first Escape close the panel and the next skip the move. [3 Dec 2026, #885 review]
-- A country or region the tutorial coach explains gets no ring while the map is zoomed or dragged away from it
-  (`packages/app/src/tutorial/coachLayout.ts` `targetBox`): once the map offers a way to bring a place into view
-  (`packages/app/src/game/map/mapControl.ts`), use it as the step shows. [30 Nov 2026, #781]
 - `docs/design/core-loop.md` has a new "Missed deadlines" section (#611) with no Notion promotion entry in its header:
   record it at the next promotion. [22 Nov 2026, agy on #611]
 - Decided, no engine change: a game with no map has no era in its frame (`packages/engine/src/createGame.ts:84-92`

@@ -12,8 +12,9 @@ import {
   firstDeckRuleset,
 } from "@terminal-dusk/host/first-deck";
 import type { CardId } from "@terminal-dusk/engine";
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { pointsOf } from "../displayText.ts";
+import { CoachFocus } from "../game/coachFocus.ts";
 import { SharpTilesWanted } from "../game/map/SharpTiles.tsx";
 import type { MakeAi } from "../vsAi/aiOpponent.ts";
 import { openSession, VsAiView } from "../vsAi/VsAiScreen.tsx";
@@ -54,29 +55,36 @@ export function TutorialGame({
   const match: Pick<TutorialMatch, "coaching" | "subscribeCoaching"> = started.match ?? noMatch;
   const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
   const coaching = useSyncExternalStore(match.subscribeCoaching, match.coaching, match.coaching);
+  const { piece, step } = coaching;
+  const focus = useMemo<CoachFocus>(
+    () => (piece === null || typeof piece === "string" ? null : { step, place: piece }),
+    [piece, step],
+  );
   return (
-    <VsAiView
-      snapshot={snapshot}
-      session={session}
-      onNewGame={onNewGame}
-      note={lesson.title}
-      label={firstDeckCardName}
-      question={firstDeckCardQuestion}
-      affiliation={affiliation}
-      rules={firstDeckCardRules}
-      points={points}
-      unavailable={coaching.unavailable}
-      coach={
-        <TutorialCoach
-          lesson={lesson}
-          coaching={coaching}
-          seq={snapshot.frame?.seq}
-          map={snapshot.frame?.view.public.map}
-          onSkip={() => started.match?.skip()}
-        />
-      }
-      ending={edition === "free" && !owner ? <FullGameOffer /> : undefined}
-    />
+    <CoachFocus.Provider value={focus}>
+      <VsAiView
+        snapshot={snapshot}
+        session={session}
+        onNewGame={onNewGame}
+        note={lesson.title}
+        label={firstDeckCardName}
+        question={firstDeckCardQuestion}
+        affiliation={affiliation}
+        rules={firstDeckCardRules}
+        points={points}
+        unavailable={coaching.unavailable}
+        coach={
+          <TutorialCoach
+            lesson={lesson}
+            coaching={coaching}
+            seq={snapshot.frame?.seq}
+            map={snapshot.frame?.view.public.map}
+            onSkip={() => started.match?.skip()}
+          />
+        }
+        ending={edition === "free" && !owner ? <FullGameOffer /> : undefined}
+      />
+    </CoachFocus.Provider>
   );
 }
 

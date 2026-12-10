@@ -27,6 +27,7 @@ import { regionCycle, stepRegion } from "./map/regionCycle.ts";
 import { headerRoom, notesWidth, showInHeader } from "./map/RegionHeader.tsx";
 import { controlMap } from "./map/mapControl.ts";
 import { playedTabRoom } from "./playedCard.tsx";
+import { CoachFocus } from "./coachFocus.ts";
 import { ScoringFocus } from "./scoringFocus.ts";
 import { NO_OVERLAY, withInfluence } from "./movePlayer/countryBeat.ts";
 import { MoveBeat, MoveTrail, OutlinedCountries } from "./movePlayer/movePlaying.ts";
@@ -256,6 +257,19 @@ function ZoomableMapInner({
     }
     // Only a change of region moves the map; the layout is the same object for a map of the same size.
   }, [moveRegion, move === null, mode, w, h]);
+  // The tutorial coach's step about a place (#781) brings it into view once: a country is revealed (the map pans, never
+  // zooms), a region is zoomed to unless the whole map shows it. Not while a scoring walk or a move plays, and not again
+  // for new frames or the player's dragging within the step.
+  const coach = useContext(CoachFocus);
+  const brought = useRef<string | null>(null);
+  useEffect(() => {
+    if (coach === null || control.current === null || scoring !== null || move !== null) return;
+    if (brought.current === coach.step) return;
+    brought.current = coach.step;
+    if ("country" in coach.place) markers.reveal(coach.place.country);
+    else if (!control.current.isWhole()) showRegion(coach.place.region);
+    // The step names what to bring into view; the layout is the same object for a map of the same size.
+  }, [coach?.step, scoring !== null, move === null, mode, w, h]);
   const stepBy = (by: 1 | -1): void => {
     if (layout === undefined || pub.map === undefined) return;
     const id = stepRegion(regionCycle(layout, pub.map), control.current?.region(), by);
