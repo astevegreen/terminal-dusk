@@ -2,7 +2,6 @@
 // slots for the live numbers and places a line quotes, and the conditions that choose a line's variant. The host
 // (#699) picks a step's variant and fills its slots once, when the step starts showing, and keeps them for the rest of
 // that step. Both this schema's check and the host's filler read a line with splitLine, so they agree on its slots.
-import "./zodSetup.ts";
 import * as z from "zod";
 import { ERA_1_CARDS } from "../src/era1Files.ts";
 
