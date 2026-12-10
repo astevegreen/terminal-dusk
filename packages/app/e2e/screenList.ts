@@ -96,7 +96,7 @@ export const OTHER_ROWS: Row[] = [
     open: at("/"),
     root: "main.home",
     panel: ".home-panel",
-    button: ".home-panel .home-entries button",
+    button: ".home-panel .home-entries button, .home-dev",
   },
   {
     name: "Play online: the lobby",
