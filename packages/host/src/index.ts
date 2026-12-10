@@ -5,6 +5,7 @@ export { hostTimeout } from "./hostTimeout.ts";
 export { hostDeadline } from "./hostDeadline.ts";
 export { hostArchive } from "./hostArchive.ts";
 export { hostVoid, isVoided, VOID_REASON } from "./hostVoid.ts";
+export { REPLAY_KEEP_MS } from "./replayKeep.ts";
 export { hostLegalAnswers } from "./hostLegal.ts";
 export { closedChoices, unavailableIn } from "./unavailable.ts";
 export type { ClosedChoice, Unavailable } from "./unavailable.ts";
