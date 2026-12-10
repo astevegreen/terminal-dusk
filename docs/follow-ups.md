@@ -75,13 +75,6 @@ request for any blockers, and deletes the numbers here.
   (`clampView`, `packages/app/src/game/map/fitTransform.ts`) can push Whole map's plaque margin off an edge. Look again
   with #773's region labels. [30 Nov 2026, #772 orchestrator check]
 
-- Zoomed in, the move's notes (the summary line after a move, "SAE played … for 3 points: Estonia +1.", and the lasting
-  chips, `packages/app/src/game/lastingChips.css`) lie over the right end of the region header, hiding part of its name
-  and numbers at 844x390. Fix it in the map's code: the room the zoom keeps clear at the top (`headerRoom`,
-  `packages/app/src/game/map/mapControl.ts`) should reach the bottom of `.move-notes`, measured again whenever the notes
-  change size; then the notes can stand below the header. #972 tried the CSS alone (a margin-top below the header) and
-  it put the chips over countries the zoom had left clear to tap (Japan, e2e/mapPicking.e2e.ts). [9 Dec 2026,
-  architect on #972]
 - Every dimmed country with a reason is now a Tab stop on the drawn map (`packages/app/src/game/map/Marker.tsx`), in
   DOM order among the glowing ones: a closed region or a "Not enough points" placing adds a dozen or so stops between
   real picks. Arrow-key walking inside the map, or the dimmed ones after the picks, would shorten it. [9 Dec 2026,
@@ -119,9 +112,9 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   wants `fromCodePoint`) and a global regex at line 222 that `replaceAll` can do. Fix them in the root copy with
   the findings above. [30 Nov 2026, SonarCloud on #791]
 - Agents comment as astevegreen while greenbeanbot is suspended, so after the bot returns a `Blocked:` comment an
-  agent posted as the owner can read as the owner's answer (`tools/sprint/rules.mjs:207` `ownerAnswer`): check blocked
+  agent posted as the owner can read as the owner's answer (`tools/sprint/rules.mjs:205` `ownerAnswer`): check blocked
   issues then, or mark agent comments so the queue stops relying on the author (7 Nov 2026, review of #540).
-- `tools/gates/test-count.mjs:153-159` `heldByOwner` trusts a `held` label added by astevegreen, which agents now add
+- `tools/gates/test-count.mjs:155-160` `heldByOwner` trusts a `held` label added by astevegreen, which agents now add
   too while gh is signed in as the owner, so a PR an agent held may drop tests (7 Nov 2026, review of #540).
 - The two sister repos' copies of `tools/gemini/gemini-api.mjs` still lack the TLS handshake limit this repo's
   `postApi` gained in #608 (a tunnel that opens but carries nothing waits the full 10 minutes there); copy it, with
@@ -143,29 +136,22 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   `pnpm -r run lint` today. Its type-aware rules need TypeScript 7 (`oxlint-tsgolint`). `npx @oxlint/migrate`
   converts `eslint.config.js`; custom rules would need its JS plugins, still alpha; the output formatter
   `tools/eslint-formatter.mjs` and the gate's failure filter would need checking. [6 Nov 2026, owner's research request]
-- With no REST route, `gh pr ready`, `gh pr merge --auto` (`tools/sprint/moves.mjs:174`) and `gh issue pin`
-  (`tools/gemini-audit.mjs:152`) stay undone in a cloud session, which is told so; the CCR routes the 403 names could
+- With no REST route, `gh pr ready` (`tools/sprint/moves.mjs:100`), `gh pr merge --auto` (`tools/sprint/moves.mjs:106`) and `gh issue pin`
+  (`tools/gemini-audit.mjs:171`) stay undone in a cloud session, which is told so; the CCR routes the 403 names could
   do them. [27 Nov 2026, #665]
 - In a cloud session the Gemini API fallback (#529) reviews an ordinary `pr <n>`, but three audits still end in
-  verdict `retry` there: the rail audit (`tools/gemini-audit.mjs:215-219`), a diff too long to send whole
+  verdict `retry` there: the rail audit (`tools/gemini-audit.mjs:260`), a diff too long to send whole
   (`tools/gemini/gemini-api.mjs:60`), and spec and repo audits (`gemini-api.mjs:66`). Each is a choice the code comments explain;
   a PR touching a rail waits for a local run. [7 Nov 2026, reviewer on #538]
-- A cloud session's GitHub writes go through `gh api` (GraphQL answers 403 there), and `tools/hooks/bash-guard.mjs:267`
-  asks the owner about every `gh api` write, so orchestrator C prompts for each PR comment: let a short list of
-  writes to this repository through, such as issue and PR comments. This changes a hook, so it needs the owner's yes
-  and a rail audit. [27 Nov 2026, owner asked why C prompts so often]
-- `checkGit` in `tools/hooks/bash-guard.mjs:139-147` never looks at `--delete`, `-d` or a `:branch` refspec, so the
+- `checkGit` in `tools/hooks/bash-guard.mjs:186-199` never looks at `--delete`, `-d` or a `:branch` refspec, so the
   `git push … task/*`, `design/*` and `claude/*` allow rules in `.claude/settings.json` also let a session delete
   another remote branch unasked: have bash-guard ask about push deletions. [27 Nov 2026, reviewer on #720]
-- `pnpm gate` lints packages only, so `tools/` can collect lint errors unseen (a `no-useless-escape` sat in
-  `tools/hooks/handoff-nudge.test.mjs`): decide whether the gate lints changed tool files. [28 Nov 2026, temp-folder
-  clean-up]
-- `pnpm gate` checks only the changed packages, not the code that imports them, so a change to a server type can
-  pass locally and fail CI's type check in `tests/` (`tests/fuzz/phase6Gate.test.ts` imports
+- `pnpm gate` type-checks the changed packages and the packages that depend on them, but `tests/` is no workspace
+  package, so a change to a server type can pass locally and fail CI's type check in `tests/` (`tests/fuzz/phase6Gate.test.ts` imports
   `packages/server/src/submit.ts`; #860 added a required `SubmitDeps.archives` and CI's fuzz and golden-suite runs
   failed). Have the gate also type-check `tests/` when a package it imports changes. [2 Dec 2026, #860]
 - Past 350 lines on main (15a0de3), outside `tools/sprint`, `tools/hooks` and `tools/gates`: `tools/gemini/agy.mjs`
-  (402), `tools/gemini/agy.test.mjs` (401) and `tools/gemini-audit.mjs` (400). Split each by what it covers when
+  (402), `tools/gemini/agy.test.mjs` (401) and `tools/gemini-audit.mjs` (390). Split each by what it covers when
   next touched. [1 Dec 2026, overnight audit rotation]
 
 - The gate's test stage fails on the owner's PC on time limits, in different tests from run to run: 5-second time-outs
