@@ -1,5 +1,6 @@
 // The eras' display data (packages/content/eras/): each era's number, its name when it has one, and its years
 // (docs/design/eras.md). Shown to players only; the rules know an era by its id.
+import "./zodSetup.ts";
 import { z } from "zod";
 
 const text = z.string().min(1);

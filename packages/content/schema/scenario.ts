@@ -3,6 +3,7 @@
 // and Contingency decks. Part 2 adds the map (map.ts).
 // It refuses what the engine's createGame would refuse in those fields; scenario.types.test.ts checks it
 // against the engine's Setup.
+import "./zodSetup.ts";
 import * as z from "zod";
 import { mapSchema } from "./map.ts";
 

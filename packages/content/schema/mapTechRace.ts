@@ -2,6 +2,7 @@
 // costs, the draw that moves the marker, and the step whose entry raises Escalation. It has the shape of the engine's
 // MapTechRace and refuses what the engine's techRaceError refuses, each problem at its path. The numbers are the
 // scenario's own: the schema checks their kind, not their size.
+import "./zodSetup.ts";
 import * as z from "zod";
 
 const techStep = z.strictObject({ name: z.string().min(1), cost: z.int().min(1) });
