@@ -11,6 +11,8 @@ import { archiveStoreContract } from "./test/contracts/archiveStore.ts";
 import { deadlineStoreContract } from "./test/contracts/deadlineStore.ts";
 import { entitlementChargebacksContract } from "./test/contracts/entitlementChargebacks.ts";
 import { entitlementReceiptsContract } from "./test/contracts/entitlementReceipts.ts";
+import { MemoryGiftCodeStore } from "./giftCodeStore.ts";
+import { giftCodeStoreContract } from "./test/contracts/giftCodeStore.ts";
 import { inviteStoreContract } from "./test/contracts/inviteStore.ts";
 import { matchStoreContract } from "./test/contracts/matchStore.ts";
 import { notifyStoreContract } from "./test/contracts/notifyStore.ts";
@@ -20,7 +22,12 @@ import { created } from "./test/match.ts";
 import { writeOf } from "./test/stack.ts";
 
 let ids = 0;
-const freshMatchId = (): string => `contract-${(ids += 1)}`;
+/** The next number no test has used. */
+const next = (): number => {
+  ids += 1;
+  return ids;
+};
+const freshMatchId = (): string => `contract-${next()}`;
 
 describe("MemoryStore keeps the MatchStore contract", () => {
   matchStoreContract(() => {
@@ -92,8 +99,8 @@ const memoryReceipts = () => {
   const store = new MemoryEntitlementStore();
   return {
     store,
-    player: () => `player-${(ids += 1)}`,
-    receipt: () => `receipt-${(ids += 1)}`,
+    player: () => `player-${next()}`,
+    receipt: () => `receipt-${next()}`,
     unmatched: (source: string, receiptRef: string) => Promise.resolve(store.unmatchedFor(source, receiptRef)),
     unmatchedDetails: (source: string, receiptRef: string) =>
       Promise.resolve(store.unmatchedDetailsFor(source, receiptRef)),
@@ -103,4 +110,25 @@ const memoryReceipts = () => {
 describe("MemoryEntitlementStore keeps the EntitlementReceipts contract", () => {
   entitlementReceiptsContract(memoryReceipts);
   entitlementChargebacksContract(memoryReceipts);
+});
+
+/** A 64-character hex hash no other test has used, as the gift code table keeps. */
+const hashOf = (): string => next().toString(16).padStart(64, "0");
+
+describe("MemoryGiftCodeStore keeps the GiftCodeStore contract", () => {
+  giftCodeStoreContract((platforms) => {
+    const entitlements = new MemoryEntitlementStore();
+    const hashes = platforms.map(() => hashOf());
+    const store = new MemoryGiftCodeStore(
+      entitlements,
+      platforms.map((platform, i) => ({ hash: hashes[i]!, platform })),
+    );
+    return Promise.resolve({
+      store,
+      hashes,
+      player: () => `player-${next()}`,
+      unknownHash: hashOf,
+      owned: (player) => entitlements.forPlayer(player),
+    });
+  });
 });

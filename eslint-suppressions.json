@@ -386,11 +386,6 @@
       "count": 1
     }
   },
-  "packages/server/src/stores.contract.test.ts": {
-    "sonarjs/no-nested-assignment": {
-      "count": 3
-    }
-  },
   "packages/server/src/submitHandler.leaks.test.ts": {
     "sonarjs/prefer-specific-assertions": {
       "count": 1
