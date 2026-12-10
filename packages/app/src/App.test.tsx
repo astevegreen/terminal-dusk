@@ -31,6 +31,7 @@ describe("the home screen", () => {
       "Play the 2025-2027 game",
       "Play the free game: The Thaw (Era 1)",
       "Tutorial",
+      "Continue game",
       "Play online",
       "Replays",
       "Settings",

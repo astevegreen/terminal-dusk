@@ -124,6 +124,8 @@ type FlowProps = {
   onBack: () => void;
   /** Goes to the game against the AI, for "Play the AI while you wait" (#682). */
   onPlayAi?: (() => void) | undefined;
+  /** The match id of a game to open at once, in place of the lobby (Continue game); leaving it goes to the lobby. */
+  openMatch?: string | undefined;
 };
 type PlayerProps = FlowProps & { playerId: string };
 
@@ -182,7 +184,7 @@ export function lobbyStep({
 export function LobbyFlow(props: Readonly<PlayerProps>) {
   const { online, signIn, playerId, play, onPlayAi } = props;
   const [lobby] = useState(() => createLobbySession(lobbyOptions(online, signIn, playerId)));
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(props.openMatch ?? null);
   const [ranked, setRanked] = useState<RankedSession | null>(null);
   const [profile, setProfile] = useState(false);
   const [accessToken] = useState(() => () => signIn.accessToken());
@@ -239,7 +241,7 @@ export function LobbyFlow(props: Readonly<PlayerProps>) {
 
 /** What the online screen draws for one sign-in snapshot: the lobby once signed in, else the sign-in steps. */
 export function onlineStep(snapshot: SignInSnapshot, props: Readonly<FlowProps>): ReactElement {
-  const { online, signIn, play, onBack, onPlayAi } = props;
+  const { online, signIn, play, onBack, onPlayAi, openMatch } = props;
   if (snapshot.kind === "signedIn")
     // Keyed by the player, so a different player signing in gets a fresh lobby.
     return (
@@ -251,6 +253,7 @@ export function onlineStep(snapshot: SignInSnapshot, props: Readonly<FlowProps>)
         playerId={snapshot.userId}
         onBack={onBack}
         onPlayAi={onPlayAi}
+        openMatch={openMatch}
       />
     );
   return <SignInView snapshot={snapshot} actions={signIn} onBack={onBack} />;
@@ -269,13 +272,16 @@ type SetUpProps = PlaySetup & {
   signIn?: SignIn | undefined;
   onBack: () => void;
   onPlayAi?: (() => void) | undefined;
+  openMatch?: string | undefined;
 };
 
-function SetUpFlow({ online, signIn: given, onBack, onPlayAi, ...setup }: Readonly<SetUpProps>) {
+function SetUpFlow({ online, signIn: given, onBack, onPlayAi, openMatch, ...setup }: Readonly<SetUpProps>) {
   // Made once, so the sign-in, the lobby and each game below keep the same setup across renders.
   const [play] = useState<PlaySetup>(() => setup);
   const [signIn] = useState(() => given ?? createSignIn({ auth: online.auth, store: online.store, now: play.clock }));
-  return <SignInFlow online={online} signIn={signIn} play={play} onBack={onBack} onPlayAi={onPlayAi} />;
+  return (
+    <SignInFlow online={online} signIn={signIn} play={play} onBack={onBack} onPlayAi={onPlayAi} openMatch={openMatch} />
+  );
 }
 
 export type OnlineScreenProps = {
@@ -298,6 +304,8 @@ export type OnlineScreenProps = {
   onBack: () => void;
   /** Opens the game against the AI, for "Play the AI while you wait" on the ranked screen; left out, that link returns to the lobby. */
   onPlayAi?: (() => void) | undefined;
+  /** A game to open at once, from Continue game; left out, the lobby opens. */
+  openMatch?: string | undefined;
 };
 
 export function OnlineScreen({
@@ -312,6 +320,7 @@ export function OnlineScreen({
   affiliation = fixtureAffiliation,
   onBack,
   onPlayAi,
+  openMatch,
 }: Readonly<OnlineScreenProps>) {
   if (!online) return <SignInView snapshot={NOT_SET_UP_SNAPSHOT} actions={null} onBack={onBack} />;
   return (
@@ -328,6 +337,7 @@ export function OnlineScreen({
       onBack={onBack}
       onHome={onBack}
       onPlayAi={onPlayAi}
+      openMatch={openMatch}
     />
   );
 }

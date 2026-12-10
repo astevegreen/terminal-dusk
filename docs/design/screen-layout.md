@@ -182,7 +182,7 @@ in brackets.
 | Details drawer  | slides in from the left                     | half the width                     | this game, records, the three Contingency decks, both abilities, how to read the map                                                                   |
 | Replay controls | in place of the hand                        | the strip                          | first, back, play or pause, forward, last; "Move 3 of 6"                                                                                               |
 | Tutorial coach  | beside the piece it explains                | 300 px wide                        | a ring around the piece, the step's text, Skip and Next                                                                                                |
-| Home menu       | a slim panel on the live map                |                                    | today's entries (the games against the AI, Tutorial, Play online, Test mode) and the AI difficulty                                                     |
+| Home menu       | a slim panel on the live map                |                                    | the games against the AI, Tutorial, Continue game, Play online, Replays, Settings; the AI difficulty and Mute; Test mode (dev only) in the map corner  |
 | Credit          | bottom-right corner, small                  |                                    | "Blue Marble imagery: NASA Earth Observatory"                                                                                                          |
 
 Card buttons say what they do: "Play the event" and "Spend 3 points" (or "Spend 3 points (SAE's event happens)" for a

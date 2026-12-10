@@ -2,15 +2,14 @@
 // game against the AI a player gets (#686), the AI's difficulty those games start with (#508), and watch links.
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
+import { onlineRoute, tutorialRoute, watchPlay } from "./appRoutes.tsx";
+import { ContinueScreen } from "./home/ContinueScreen.tsx";
 import { Home } from "./home/HomeScreen.tsx";
 import type { Screen } from "./home/HomeScreen.tsx";
-import { OnlineScreen } from "./online/OnlineScreen.tsx";
 import { replayLoader } from "./online/replayHttp.ts";
 import { ReplaysScreen } from "./online/replays/ReplaysScreen.tsx";
 import { WatchScreen } from "./online/watch/WatchScreen.tsx";
-import { cardAffiliation as fixtureAffiliation, cardName, cardQuestion } from "./testMode/fixture.ts";
 import type { OnlineSetup } from "./online/OnlineScreen.tsx";
-import { pointsOf } from "./displayText.ts";
 import type { SignIn } from "./online/signIn.ts";
 import { realTimers } from "./online/timers.ts";
 import type { Timers } from "./online/timers.ts";
@@ -21,8 +20,8 @@ import { SettingsScreen } from "./settings/SettingsScreen.tsx";
 import { TestModeScreen } from "./testMode/TestModeScreen.tsx";
 import { tutorialEdition } from "./tutorial/edition.ts";
 import type { OwnedEntitlements } from "./tutorial/edition.ts";
-import { TutorialScreen } from "./tutorial/TutorialScreen.tsx";
 import { DEFAULT_TIER, useAiTier } from "./vsAi/difficulty.tsx";
+import type { SavedAiGame } from "./vsAi/savedGame.ts";
 import { VsAiScreen } from "./vsAi/VsAiScreen.tsx";
 import type { VsAiGame } from "./vsAi/VsAiScreen.tsx";
 
@@ -95,6 +94,14 @@ export function App({
 }: Readonly<AppProps>) {
   // "testPlays" is Test mode's own route (#940), never an entry on the home panel.
   const [screen, setScreen] = useState<"home" | Screen | "testPlays">("home");
+  // What Continue game opened: an online game's match id, or a saved game against the AI on its entry's screen.
+  const [openMatch, setOpenMatch] = useState<string | null>(null);
+  const [resumed, setResumed] = useState<{ saved: SavedAiGame; entry: AiEntry } | null>(null);
+  const goHome = (): void => {
+    setOpenMatch(null);
+    setResumed(null);
+    setScreen("home");
+  };
   const [watching, setWatching] = useState(watch ?? null);
   // Held here, above the screens, so the panel and every game against the AI share one difficulty (#508).
   const [tier, chooseTier] = useAiTier(store);
@@ -126,6 +133,43 @@ export function App({
     () => (online ? replayLoader(online.auth, () => Promise.resolve(null)) : undefined),
     [online],
   );
+  // Continue game, and the screens it opens: an online game, or the saved game against the AI on its own entry.
+  const continuePage = (): ReactNode => (
+    <ContinueScreen
+      store={store}
+      online={online}
+      signIn={signIn}
+      games={aiGames}
+      onOpenOnline={(matchId) => {
+        setOpenMatch(matchId);
+        setScreen("online");
+      }}
+      onContinueAi={(saved, entry) => {
+        setResumed({ saved, entry });
+        setScreen(entry);
+      }}
+      onBack={goHome}
+    />
+  );
+  const aiPage = (entry: AiEntry): ReactNode => {
+    const played = aiGames[entry];
+    const resume = resumed?.entry === entry ? resumed.saved : undefined;
+    return (
+      <VsAiScreen
+        key={resume ? "continue" : entry}
+        clock={clock}
+        newSeed={newSeed}
+        newAiSeed={newAiSeed}
+        {...(played ? { game: played } : {})}
+        tier={tier}
+        notice={notice}
+        {...(store ? { store } : {})}
+        {...(resume ? { resume } : {})}
+        onBack={goHome}
+        onHome={goHome}
+      />
+    );
+  };
   const page = (): ReactNode => {
     if (watching !== null && online) {
       const play = watchPlay(game, clock, timers);
@@ -161,22 +205,8 @@ export function App({
     }
     // The tutorial needs no account or entitlement: a guest plays it (#642), and an owner plays on past Era 1 (#647).
     if (screen === "tutorial") return tutorialRoute({ clock, newSeed, newAiSeed, entitlements });
-    if (screen === "vsAi" || screen === "vsAiFree" || screen === "vsAiFuture") {
-      const played = aiGames[screen];
-      return (
-        <VsAiScreen
-          key={screen}
-          clock={clock}
-          newSeed={newSeed}
-          newAiSeed={newAiSeed}
-          {...(played ? { game: played } : {})}
-          tier={tier}
-          notice={notice}
-          onBack={() => setScreen("home")}
-          onHome={() => setScreen("home")}
-        />
-      );
-    }
+    if (screen === "continue") return continuePage();
+    if (screen === "vsAi" || screen === "vsAiFree" || screen === "vsAiFuture") return aiPage(screen);
     // The home menu's Replays (docs/design/screen-layout.md): a game picked there opens as its watch link would, and
     // Back from the viewer comes back to the list.
     if (screen === "replays") {
@@ -202,11 +232,10 @@ export function App({
       );
     }
     if (screen === "online") {
-      return onlineRoute(
-        { clock, game, online, signIn, timers },
-        () => setScreen("home"),
-        () => setScreen("vsAi"),
-      );
+      return onlineRoute({ clock, game, online, signIn, timers, openMatch }, goHome, () => {
+        setOpenMatch(null);
+        setScreen("vsAi");
+      });
     }
     return (
       <Home
@@ -223,18 +252,8 @@ export function App({
   return <PurchaseDeskContext.Provider value={desk}>{page()}</PurchaseDeskContext.Provider>;
 }
 
-/** How a watched game's cards are named and asked about: the app's game's, or the developer fixture's. */
-function watchPlay(game: VsAiGame | undefined, clock: () => number, timers: Timers) {
-  return {
-    clock,
-    timers,
-    label: game?.cardName ?? cardName,
-    question: game?.cardQuestion ?? cardQuestion,
-    rules: game?.cardRules,
-    points: game ? pointsOf(game.ruleset) : undefined,
-    affiliation: game?.cardAffiliation ?? fixtureAffiliation,
-  };
-}
+/** The home entries that open a game against the AI. */
+type AiEntry = "vsAi" | "vsAiFree" | "vsAiFuture";
 
 /** The games the app is given, any of them possibly left out. */
 type GivenGames = Readonly<{
@@ -285,54 +304,4 @@ export function vsAiGames({ game, mapGame, freeGame, futureGame, freeMapGame }: 
   };
 }
 
-/** The tutorial as the app opens it: the Full Game's edition for an owner on this platform, otherwise the free one. */
-export function tutorialRoute({
-  clock,
-  newSeed,
-  newAiSeed,
-  entitlements,
-}: Readonly<{
-  clock: () => number;
-  newSeed: () => string;
-  newAiSeed: () => number;
-  entitlements?: OwnedEntitlements | undefined;
-}>) {
-  return (
-    <TutorialScreen clock={clock} newSeed={newSeed} newAiSeed={newAiSeed} edition={tutorialEdition(entitlements)} />
-  );
-}
-
-/** The online screen as the app opens it: with the game's card names, questions and rules text and the app's timers. */
-export function onlineRoute(
-  {
-    clock,
-    game,
-    online,
-    signIn,
-    timers,
-  }: Readonly<{
-    clock: () => number;
-    game?: VsAiGame | undefined;
-    online?: OnlineSetup | undefined;
-    signIn?: SignIn | undefined;
-    timers: Timers;
-  }>,
-  onBack: () => void,
-  onPlayAi?: () => void,
-) {
-  return (
-    <OnlineScreen
-      onPlayAi={onPlayAi}
-      online={online}
-      signIn={signIn}
-      clock={clock}
-      timers={timers}
-      label={game?.cardName}
-      question={game?.cardQuestion}
-      rules={game?.cardRules}
-      points={game ? pointsOf(game.ruleset) : undefined}
-      affiliation={game?.cardAffiliation}
-      onBack={onBack}
-    />
-  );
-}
+export { onlineRoute, tutorialRoute } from "./appRoutes.tsx";
