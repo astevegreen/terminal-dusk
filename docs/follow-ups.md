@@ -167,3 +167,6 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   the watcher to `keyboard.e2e.ts` (ring and name on every focused control; focus never left on the page for 500 ms).
   Also: the game screen has no heading at all (no h1), which a screen reader's heading list shows empty; a hidden title
   would be new text for the owner to word. [10 Dec 2026, #1041]
+- `tools/gates/e2e-durations.json` still lists `replayMap.e2e.ts` (86 s), which #1043 merged into `replayScreen.e2e.ts` (one finished
+  game now serves both, saving about 160 s of CI e2e time); re-record it with the gate's `--record` so the shards balance.
+  Not done in #1043: gate files are off limits there. [10 Dec 2026, #1043]
