@@ -1,6 +1,7 @@
 // The glue between the runtime's fetch-style requests and `handleAuthEmail`. The shared `serveFetch` keeps only
 // the Authorization header, so the hook has its own glue that reads the three Standard Webhooks headers. Also the
 // mailer the function uses when no provider is configured. Kept here, not in the Deno entry, so it is tested.
+import { readBody, tooLarge } from "./edge.ts";
 import type { FetchRequest, MakeResponse } from "./edge.ts";
 import { handleAuthEmail } from "./authEmailHandler.ts";
 import type { AuthEmailDeps } from "./authEmailHandler.ts";
@@ -15,7 +16,6 @@ export function authEmailFetchHandler<R>(
   respond: MakeResponse<R>,
 ): (request: FetchRequest) => Promise<R> {
   return async (request) => {
-    let body = "";
     let webhookId: string | null = null;
     let webhookTimestamp: string | null = null;
     let webhookSignature: string | null = null;
@@ -23,15 +23,12 @@ export function authEmailFetchHandler<R>(
       webhookId = request.headers.get("webhook-id");
       webhookTimestamp = request.headers.get("webhook-timestamp");
       webhookSignature = request.headers.get("webhook-signature");
-      body = await request.text();
     } catch {}
-    const reply = await handleAuthEmail(deps, {
-      method: request.method,
-      body,
-      webhookId,
-      webhookTimestamp,
-      webhookSignature,
-    });
+    const body = await readBody(request);
+    const reply =
+      body === null
+        ? tooLarge()
+        : await handleAuthEmail(deps, { method: request.method, body, webhookId, webhookTimestamp, webhookSignature });
     return respond(reply.status === 204 ? null : reply.body, { status: reply.status, headers: reply.headers });
   };
 }

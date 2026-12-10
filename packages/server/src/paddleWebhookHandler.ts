@@ -11,18 +11,22 @@
 import type { EntitlementReceipts, UnmatchedDetails, UnmatchedReason } from "./entitlementReceipts.ts";
 import { isPlainObject, jsonObject, refusal, reply } from "./http.ts";
 import type { HttpReply } from "./http.ts";
-import { paddleSignatureMatches } from "./paddleSignature.ts";
+import { paddleSignatureFresh, paddleSignatureMatches } from "./paddleSignature.ts";
 
 /** One webhook call: the method, the raw body and the `Paddle-Signature` header (null when missing). */
 export type PaddleRequest = { method: string; body: string; signature: string | null };
 
-/** What the handler needs. An unset `secret` refuses every call; `productId` is the full game's Paddle product. */
+/**
+ * What the handler needs. An unset `secret` refuses every call; `productId` is the full game's Paddle product; `now`
+ * is the clock in ms, against which the signature's time is checked.
+ */
 export type PaddleWebhookDeps = {
   secret: string | undefined;
   productId: string | undefined;
   receipts: EntitlementReceipts;
   /** Whether an account with this id exists. It throws when that can't be found out. */
   playerExists: (id: string) => Promise<boolean>;
+  now: () => number;
   log: (line: string) => void;
 };
 
@@ -55,6 +59,9 @@ async function handle(deps: PaddleWebhookDeps, request: PaddleRequest): Promise<
   if (request.method !== "POST") return refused(deps, 405, "methodNotAllowed", "Send Paddle messages with POST.");
   if (!(await paddleSignatureMatches(deps.secret ?? "", request.signature, request.body))) {
     return refused(deps, 401, "badSignature", "The Paddle signature is missing or wrong.");
+  }
+  if (!paddleSignatureFresh(request.signature, deps.now())) {
+    return refused(deps, 401, "staleSignature", "The Paddle signature is missing or wrong.");
   }
   const message = jsonObject(request.body);
   const type = message?.event_type;
