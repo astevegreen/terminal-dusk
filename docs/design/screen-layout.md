@@ -353,6 +353,19 @@ the one the app already shows before a game's era is known.
 - **Staged answers with undo.** Decision 6 lets a player place all their influence with free undo and confirm once.
   Today each placement is its own decision. Building that changes how answers are sent, so it needs the `architect`
   agent first, and its own task.
-- **Continue game, Replays and Settings on the home menu.** The prototype's menu shows them, but no such screens
-  exist yet, so step 3 builds the menu with today's entries. Each is a new screen and needs its own task. Watching
-  keeps opening from a watch link, as today.
+
+## Home menu screens
+
+The owner settled these on 10 Dec 2026 ("Approve your recommendations for 1-4. For 5:3."), from the night run's design
+questions. Each is its own task; the home menu gains the entry when its screen exists. Watching keeps opening from a
+watch link, as today.
+
+- **Continue game** lists your online games waiting on your move, newest first, and your last unfinished game against
+  the AI. Choosing one opens that game where it stands. Unfinished AI games are saved on the device so there is one to
+  continue.
+- **Replays** lists your finished online games, newest first. Replays past their 5 days (Decision in
+  `docs/architecture.md`) are left out. Choosing one opens the replay viewer, as a watch link does today.
+- **Settings** holds Move speed, sound volume and the default AI difficulty, and, when you are signed in, the account
+  items: sign out and delete account. The home panel keeps its mute toggle.
+- **Map labels:** a region label too long to clear its countries gets a shorter name on the map; countries do not move
+  for a label. The plaques that touch a region's edge by a pixel or two stay as they are.

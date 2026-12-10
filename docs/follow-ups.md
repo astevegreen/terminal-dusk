@@ -40,12 +40,11 @@ request for any blockers, and deletes the numbers here.
 - The hand strip at 1280x800 has about 6 px to spare in a wide fallback font since the Contingency stacks (#907; the
   names check at `packages/app/e2e/largeScreen.e2e.ts:148`): the next strip item needs its width from somewhere, or
   the strip a second row. [4 Dec 2026, CI on Linux on #907]
-- Design question: the Eastern Europe and Central Asia label (`labelSize` in `packages/app/src/game/map/layout.ts`,
-  108x37.4 at 844x390, planned two-line) lies over Kazakhstan at every place inside its region's rectangle on the
-  six-region layout (`sixRegionLayout.ts`); Kazakhstan, Georgia, Azerbaijan, Tajikistan and Kyrgyzstan crowd the
-  rectangle's lower part and the top edge is the frame. Every other label now clears at its own size (Rwanda and Taiwan
-  moved 6 units; `labelPlaces.test.ts` lists this one overlap as known). Recommendation: shorten the name on the map
-  (for example "Central Asia", one line, 74x23) rather than move countries. [4 Dec 2026, #905, Decision (architect)]
+- Decided (owner, 10 Dec 2026: "Approve your recommendations"): the Eastern Europe and Central Asia label, which
+  lies over Kazakhstan at every place in its region at its real two-line size (`labelSize`,
+  `packages/app/src/game/map/layout.ts`; `labelPlaces.test.ts` lists the overlap as known), gets a shorter name on the
+  map instead of countries moving. The short name itself is still the owner's: "Central Asia" would leave out Estonia,
+  Belarus, Ukraine and Crimea. [4 Dec 2026, #905; decided 10 Dec 2026]
 - The card in play's folded tab (#775, `packages/app/src/game/playedCard.css`) lies over the map's bottom left
   corner, which only today's six-region layout leaves empty at Whole map; a new map (#479) must keep that corner clear
   (`e2e/cardFace.e2e.ts` `expectClearOf` fails if a country lands there). Zoomed views already keep clear of it
@@ -63,28 +62,9 @@ request for any blockers, and deletes the numbers here.
   sets it only with a map), and the app hides the "Era not shown yet" line (status bar and Details panel) instead of
   showing it; the rules and goldens do not change. Owner, 1 Dec 2026: "I approve all the recommendations from the
   decisions for owner." Delete this bullet when the engine ever sets an era without a map. [27 Nov 2026, #669]
-- Design question: Continue game. The approved home menu (`docs/design/screen-layout.md`, Home menu row) shows it, but
-  the screen does not exist (`packages/app/src/home/HomeScreen.tsx`, #769, holds today's entries). Open: what it
-  resumes (a local AI game, online games waiting on your turn, or both), a list or the last game, the empty state, and
-  an online game past its deadline. Today unfinished AI games are not saved at all (`vsAi/session.ts` stores only the
-  finished replay). Recommendation: online games waiting on your move, newest first, plus the last unfinished AI game;
-  saving AI games is then an engineering task. [10 Dec 2026, night run scout]
-- Design question: Replays list. The home menu shows it, but there is no list screen; the viewer exists
-  (`ReplayScreen.tsx`, `watch/WatchScreen.tsx`). Open: which games (yours online only, or AI games too), order, what a
-  row shows, and expired replays (kept 5 days, `docs/architecture.md`). There is no server read that lists a player's
-  replays. Recommendation: your finished online games, newest first, expired ones hidden; it needs a new server list
-  read. [10 Dec 2026, night run scout]
-- Design question: Settings screen. The home menu shows it, but only move speed is designed
-  (`docs/design/screen-layout.md`, "Move speed setting ... kept between games"); sound sits on the home panel. Open: the
-  full list, whether speed and sound move off home, and account items (sign out, delete account). Recommendation:
-  Settings holds move speed, sound volume and default difficulty; home keeps the mute toggle; account items wait for
-  their own design. [10 Dec 2026, night run scout]
-
-- Design question: on the desktop's whole map (1280x800) the Italy, Greece and Crimea plaques (36 px tall, y 260 to 296) reach 1.2 px past the line between Europe and the Middle East (y 294.8), measured in the real app on 10 Dec
-  2026; Japan's plaque is 8 px from the right edge, so that part is fine. Clear of the line needs those three countries
-  about 1.5 layout units higher in `packages/app/src/game/map/sixRegionLayout.ts`, a move of countries, so it is the
-  owner's call. Recommendation: move them up, or leave it, as the plaques are readable and the line is only the edge of
-  a tap area. [30 Nov 2026, #772 orchestrator check; rechecked 10 Dec 2026]
+- Decided (owner, 10 Dec 2026), to build: the home menu's Continue game, Replays and Settings screens, as
+  `docs/design/screen-layout.md` "Home menu screens" now settles them. Each screen's pull request deletes its part of
+  this bullet. [10 Dec 2026, night run scout; owner's answers]
 
 - Every dimmed country with a reason is now a Tab stop on the drawn map (`packages/app/src/game/map/Marker.tsx`), in
   DOM order among the glowing ones: a closed region or a "Not enough points" placing adds a dozen or so stops between
