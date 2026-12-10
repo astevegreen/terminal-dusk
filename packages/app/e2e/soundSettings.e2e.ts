@@ -18,26 +18,33 @@ async function expectReachable(control: Locator, name: string): Promise<void> {
   expect(size.height, `${name} height`).toBeGreaterThanOrEqual(44);
 }
 
-test("Home: the mute toggle and the volume slider are reachable, and their state survives a reload", async ({
+const openSettings = (page: Page): Promise<void> => page.getByRole("button", { name: "Settings", exact: true }).click();
+
+test("Home has the mute toggle and Settings the volume slider: both reachable, and their state survives a reload", async ({
   page,
 }) => {
   await page.goto("/");
   await expectReachable(homeMute(page), "Mute");
+  await expect(page.getByRole("slider", { name: "Volume" })).toHaveCount(0);
+  await expect(homeMute(page)).toHaveAttribute("aria-pressed", "false");
+  await openSettings(page);
   await expectReachable(volume(page), "Volume");
-  await expect(homeMute(page)).toHaveAttribute("aria-pressed", "false");
   await expect(volume(page)).toHaveValue("80");
-
-  await homeMute(page).click();
   await volume(page).fill("35");
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await homeMute(page).click();
   await expect(homeMute(page)).toHaveAttribute("aria-pressed", "true");
 
   await page.reload();
   await expect(homeMute(page)).toHaveAttribute("aria-pressed", "true");
+  await openSettings(page);
   await expect(volume(page)).toHaveValue("35");
+  await page.getByRole("button", { name: "Back", exact: true }).click();
 
   await homeMute(page).click();
   await page.reload();
   await expect(homeMute(page)).toHaveAttribute("aria-pressed", "false");
+  await openSettings(page);
   await expect(volume(page)).toHaveValue("35");
 });
 

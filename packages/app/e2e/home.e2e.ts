@@ -14,7 +14,7 @@ const AI_ENTRIES = [
   "Play the 2025-2027 game Full Game",
   "Play the free game: The Thaw (Era 1)",
 ];
-const ENTRIES = [...AI_ENTRIES, "Tutorial", "Play online", "Test mode"];
+const ENTRIES = [...AI_ENTRIES, "Tutorial", "Play online", "Settings", "Test mode"];
 const TIERS = ["Easy", "Medium", "Hard"];
 
 const panel = (page: Page): Locator => page.locator(".home-panel");
@@ -38,12 +38,12 @@ async function expectSlimPanel(page: Page): Promise<void> {
   await expectNoPageScroll(page);
 }
 
-/** Every button, difficulty and the slider is at least 44 px both ways, on screen, with its words inside it. */
+/** Every button and difficulty is at least 44 px both ways, on screen, with its words inside it. */
 async function expectControls(page: Page, buttons: number): Promise<void> {
-  const controls = panel(page).locator("button, .difficulty label, input[type=range]");
-  await expect(controls).toHaveCount(buttons + TIERS.length + 1);
+  const controls = panel(page).locator("button, .difficulty label");
+  await expect(controls).toHaveCount(buttons + TIERS.length);
   for (const control of await controls.all()) {
-    const name = (await control.textContent()) || "the volume slider";
+    const name = (await control.textContent()) ?? "a control";
     await expect(control, name).toBeInViewport({ ratio: 1 });
     const size = await box(control);
     expect(size.height, `${name} height`).toBeGreaterThanOrEqual(44);
@@ -79,7 +79,7 @@ test("one slim panel holds every entry, the difficulty and the sound, with nothi
   await expect(page.getByRole("heading", { name: "Terminal Dusk" })).toBeInViewport({ ratio: 1 });
   await expect(panel(page)).toHaveCount(1);
   await expectSlimPanel(page);
-  // Six entries and Mute.
+  // Seven entries and Mute.
   await expectControls(page, ENTRIES.length + 1);
   // The three difficulties are one row.
   const rows = await Promise.all(TIERS.map(async (tier) => (await box(radio(page, tier))).top));
@@ -159,8 +159,6 @@ test("the keyboard goes through the entries, the difficulty and the sound in ord
   await expect(radio(page, "Hard")).toBeChecked();
   await page.keyboard.press("Tab");
   await expect(entry(page, "Mute")).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(page.getByRole("slider", { name: "Volume" })).toBeFocused();
   // Back to the first entry, which Enter opens.
   await page.goto("/");
   await expect(panel(page)).toBeVisible();

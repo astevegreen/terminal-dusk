@@ -15,7 +15,7 @@ import "../game/typeScale.css";
 import "./home.css";
 
 /** What an entry on the home panel opens. */
-export type Screen = "vsAi" | "vsAiFree" | "vsAiFuture" | "tutorial" | "online" | "testMode";
+export type Screen = "vsAi" | "vsAiFree" | "vsAiFuture" | "tutorial" | "online" | "settings" | "testMode";
 
 const TAP = { minHeight: 44, minWidth: 44 } as const;
 
@@ -26,6 +26,7 @@ const ENTRIES: readonly (readonly [Screen, string])[] = [
   ["vsAiFree", ERA_1_FREE_BUTTON],
   ["tutorial", "Tutorial"],
   ["online", "Play online"],
+  ["settings", "Settings"],
   ["testMode", "Test mode"],
 ];
 
@@ -79,8 +80,10 @@ export function Home({
             </button>
           ))}
         </div>
-        <DifficultyPicker tier={tier} onTier={onTier} />
-        <HomeSound />
+        <div className="home-controls">
+          <DifficultyPicker tier={tier} onTier={onTier} />
+          <HomeSound />
+        </div>
       </div>
     </main>
   );
