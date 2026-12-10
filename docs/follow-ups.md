@@ -69,14 +69,11 @@ request for any blockers, and deletes the numbers here.
   but none of those screens exists, so the menu (`packages/app/src/home/HomeScreen.tsx`, #769) holds today's
   entries. Each is a new screen and needs its own task. [29 Nov 2026, reviewer on the Phase 3 issues]
 
-- On the phone's whole map (844x390) the badges in Europe and the Middle East touch or overlap a little
-  (`packages/app/src/game/map/markers.css`): a tap goes to the nearer centre, but they are hard to tell apart. Look
-  again once #773's region labels and #770's banner settle the map area's size. [30 Nov 2026, #772 screenshots]
-- On the desktop's whole map (1280x800) the Italy, Greece and Crimea plaques sit on the line between Europe and the
-  Middle East, and Japan's plaque touches the screen's right edge. The countries' places are in
-  `packages/app/src/game/map/sixRegionLayout.ts`, and the clamp that keeps the drawing over the screen
-  (`clampView`, `packages/app/src/game/map/fitTransform.ts`) can push Whole map's plaque margin off an edge. Look again
-  with #773's region labels. [30 Nov 2026, #772 orchestrator check]
+- Design question: on the desktop's whole map (1280x800) the Italy, Greece and Crimea plaques (36 px tall, y 260 to 296) reach 1.2 px past the line between Europe and the Middle East (y 294.8), measured in the real app on 10 Dec
+  2026; Japan's plaque is 8 px from the right edge, so that part is fine. Clear of the line needs those three countries
+  about 1.5 layout units higher in `packages/app/src/game/map/sixRegionLayout.ts`, a move of countries, so it is the
+  owner's call. Recommendation: move them up, or leave it, as the plaques are readable and the line is only the edge of
+  a tap area. [30 Nov 2026, #772 orchestrator check; rechecked 10 Dec 2026]
 
 - Zoomed in, the move's notes (the summary line after a move, "SAE played … for 3 points: Estonia +1.", and the lasting
   chips, `packages/app/src/game/lastingChips.css`) lie over the right end of the region header, hiding part of its name

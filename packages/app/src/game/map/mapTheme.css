@@ -157,7 +157,8 @@
   --map-plaque-name-size: var(--type-map-11);
   --map-plaque-num-size: var(--type-map-12);
   --map-badge-w: calc(26 * var(--ui-px));
-  --map-badge-h: calc(18 * var(--ui-px));
+  /* 17, not 18: the badges stacked in Europe and the Middle East sit 17.8 px apart on a phone's whole map. */
+  --map-badge-h: calc(17 * var(--ui-px));
   --map-badge-size: var(--type-map-12);
   --map-badge-edge-width: calc(2 * var(--ui-px));
   --map-badge-ring: calc(2 * var(--ui-px));
@@ -189,7 +190,7 @@
 @property --map-badge-h {
   syntax: "<length>";
   inherits: true;
-  initial-value: 18px;
+  initial-value: 17px;
 }
 /* A large screen, 1200 px wide and up (largeScreen.ts): plaques a little wider and shorter. */
 @media (min-width: 1200px) {
