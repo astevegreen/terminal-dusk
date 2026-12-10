@@ -1,4 +1,4 @@
-// The sound controls (#646): a Mute toggle and a volume slider on Home, and a Mute button at the right end of the
+// The sound controls (#646): a Mute toggle on Home (the volume slider is in Settings), and a Mute button at the right end of the
 // game's hand strip. All read and change the one sound setting (soundSettings.ts); without one, nothing is drawn.
 import { createContext, memo, useContext, useSyncExternalStore } from "react";
 import type { CSSProperties } from "react";
@@ -45,18 +45,16 @@ function useSetting(settings: SoundSettings) {
   return useSyncExternalStore(settings.subscribe, settings.get, settings.get);
 }
 
-// One row on the home panel; its layout and pressed look are the panel's (home/home.css).
+// The home panel's Mute toggle; its look and place are the panel's (home/home.css). The volume is in Settings.
 function HomeControls({ settings }: Readonly<{ settings: SoundSettings }>) {
-  const { muted, volume } = useSetting(settings);
+  const { muted } = useSetting(settings);
   return (
-    <div className="home-sound">
-      <MuteToggle
-        muted={muted}
-        onChange={(next) => settings.set({ muted: next })}
-        style={{ minHeight: 44, minWidth: 44 }}
-      />
-      <VolumeSlider volume={volume} onChange={(next) => settings.set({ volume: next })} />
-    </div>
+    <MuteToggle
+      muted={muted}
+      onChange={(next) => settings.set({ muted: next })}
+      className="home-mute"
+      style={{ minHeight: 44, minWidth: 44 }}
+    />
   );
 }
 

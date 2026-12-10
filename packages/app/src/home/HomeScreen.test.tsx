@@ -104,13 +104,12 @@ describe("the menu panel (#769)", () => {
       ">Medium</label>",
       ">Hard</label>",
       ">Mute</button>",
-      ">Volume",
     ].map((mark) => out.indexOf(mark));
     for (const mark of marks) expect(mark).toBeGreaterThan(-1);
     expect([...marks].sort((a, b) => a - b)).toEqual(marks);
-    // Nothing else takes the focus: six entries, three radios, Mute and the slider.
+    // Nothing else takes the focus: the entries, three radios and Mute.
     expect(out.match(/<button/g)).toHaveLength(ENTRIES.length + 1);
-    expect(out.match(/<input/g)).toHaveLength(4);
+    expect(out.match(/<input/g)).toHaveLength(3);
     expect(out).not.toMatch(/tabindex/i);
   });
 });

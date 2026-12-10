@@ -18,7 +18,7 @@ const TAP = { minHeight: 44, minWidth: 44 } as const;
  *  home panel (home.css). */
 export function DifficultyPicker({ tier, onTier }: Readonly<{ tier: AiTier; onTier: (tier: AiTier) => void }>) {
   return (
-    <fieldset className="difficulty">
+    <fieldset className="difficulty" aria-label="AI difficulty">
       <legend>AI difficulty</legend>
       <div className="difficulty-row">
         {AI_TIERS.map((t) => (

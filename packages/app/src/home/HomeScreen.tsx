@@ -80,8 +80,10 @@ export function Home({
             </button>
           ))}
         </div>
-        <DifficultyPicker tier={tier} onTier={onTier} />
-        <HomeSound />
+        <div className="home-controls">
+          <DifficultyPicker tier={tier} onTier={onTier} />
+          <HomeSound />
+        </div>
       </div>
     </main>
   );
