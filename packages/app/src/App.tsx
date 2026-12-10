@@ -134,6 +134,43 @@ export function App({
     () => (online ? replayLoader(online.auth, () => Promise.resolve(null)) : undefined),
     [online],
   );
+  // Continue game, and the screens it opens: an online game, or the saved game against the AI on its own entry.
+  const continuePage = (): ReactNode => (
+    <ContinueScreen
+      store={store}
+      online={online}
+      signIn={signIn}
+      games={aiGames}
+      onOpenOnline={(matchId) => {
+        setOpenMatch(matchId);
+        setScreen("online");
+      }}
+      onContinueAi={(saved, entry) => {
+        setResumed({ saved, entry });
+        setScreen(entry);
+      }}
+      onBack={goHome}
+    />
+  );
+  const aiPage = (entry: AiEntry): ReactNode => {
+    const played = aiGames[entry];
+    const resume = resumed?.entry === entry ? resumed.saved : undefined;
+    return (
+      <VsAiScreen
+        key={resume ? "continue" : entry}
+        clock={clock}
+        newSeed={newSeed}
+        newAiSeed={newAiSeed}
+        {...(played ? { game: played } : {})}
+        tier={tier}
+        notice={notice}
+        {...(store ? { store } : {})}
+        {...(resume ? { resume } : {})}
+        onBack={goHome}
+        onHome={goHome}
+      />
+    );
+  };
   const page = (): ReactNode => {
     if (watching !== null && online) {
       const play = {
@@ -177,43 +214,8 @@ export function App({
     }
     // The tutorial needs no account or entitlement: a guest plays it (#642), and an owner plays on past Era 1 (#647).
     if (screen === "tutorial") return tutorialRoute({ clock, newSeed, newAiSeed, entitlements });
-    if (screen === "continue")
-      return (
-        <ContinueScreen
-          store={store}
-          online={online}
-          signIn={signIn}
-          games={aiGames}
-          onOpenOnline={(matchId) => {
-            setOpenMatch(matchId);
-            setScreen("online");
-          }}
-          onContinueAi={(saved, entry) => {
-            setResumed({ saved, entry });
-            setScreen(entry);
-          }}
-          onBack={goHome}
-        />
-      );
-    if (screen === "vsAi" || screen === "vsAiFree" || screen === "vsAiFuture") {
-      const played = aiGames[screen];
-      const resume = resumed?.entry === screen ? resumed.saved : undefined;
-      return (
-        <VsAiScreen
-          key={resume ? "continue" : screen}
-          clock={clock}
-          newSeed={newSeed}
-          newAiSeed={newAiSeed}
-          {...(played ? { game: played } : {})}
-          tier={tier}
-          notice={notice}
-          {...(store ? { store } : {})}
-          {...(resume ? { resume } : {})}
-          onBack={goHome}
-          onHome={goHome}
-        />
-      );
-    }
+    if (screen === "continue") return continuePage();
+    if (screen === "vsAi" || screen === "vsAiFree" || screen === "vsAiFuture") return aiPage(screen);
     if (screen === "online") {
       return onlineRoute({ clock, game, online, signIn, timers, openMatch }, goHome, () => {
         setOpenMatch(null);

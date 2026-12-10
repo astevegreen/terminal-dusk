@@ -62,7 +62,7 @@ request for any blockers, and deletes the numbers here.
   sets it only with a map), and the app hides the "Era not shown yet" line (status bar and Details panel) instead of
   showing it; the rules and goldens do not change. Owner, 1 Dec 2026: "I approve all the recommendations from the
   decisions for owner." Delete this bullet when the engine ever sets an era without a map. [27 Nov 2026, #669]
-- Decided (owner, 10 Dec 2026), to build: the home menu's Continue game, Replays and Settings screens, as
+- Decided (owner, 10 Dec 2026), to build: the home menu's Replays and Settings screens, as
   `docs/design/screen-layout.md` "Home menu screens" now settles them. Each screen's pull request deletes its part of
   this bullet. [10 Dec 2026, night run scout; owner's answers]
 
