@@ -14,7 +14,7 @@ const AI_ENTRIES = [
   "Play the 2025-2027 game Full Game",
   "Play the free game: The Thaw (Era 1)",
 ];
-const ENTRIES = [...AI_ENTRIES, "Tutorial", "Continue game", "Play online", "Replays", "Settings", "Test mode"];
+const ENTRIES = [...AI_ENTRIES, "Tutorial", "Continue game", "Play online", "Replays", "Settings"];
 const TIERS = ["Easy", "Medium", "Hard"];
 
 const panel = (page: Page): Locator => page.locator(".home-panel");
@@ -79,7 +79,7 @@ test("one slim panel holds every entry, the difficulty and the sound, with nothi
   await expect(page.getByRole("heading", { name: "Terminal Dusk" })).toBeInViewport({ ratio: 1 });
   await expect(panel(page)).toHaveCount(1);
   await expectSlimPanel(page);
-  // Nine entries and Mute.
+  // Eight entries and Mute; Test mode is off the panel.
   await expectControls(page, ENTRIES.length + 1);
   // The three difficulties are one row.
   const rows = await Promise.all(TIERS.map(async (tier) => (await box(radio(page, tier))).top));
@@ -137,6 +137,20 @@ test('"Play online" opens online play', async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Play online" })).toBeVisible();
 });
 
+test("the dev server's Test mode is a whole tap target in the map's corner, off the panel (#911)", async ({ page }) => {
+  await page.goto("/");
+  const button = entry(page, "Test mode");
+  await expect(button).toBeInViewport({ ratio: 1 });
+  await expect(panel(page).getByRole("button", { name: "Test mode" })).toHaveCount(0);
+  const at = await box(button);
+  expect(at.height).toBeGreaterThanOrEqual(44);
+  expect(at.width).toBeGreaterThanOrEqual(44);
+  const beside = await box(panel(page));
+  expect(at.left >= beside.right || at.top >= beside.bottom || at.bottom <= beside.top, "overlaps the panel").toBe(
+    true,
+  );
+});
+
 test('"Test mode" opens test mode', async ({ page }) => {
   await page.goto("/");
   await entry(page, "Test mode").click();
@@ -159,6 +173,8 @@ test("the keyboard goes through the entries, the difficulty and the sound in ord
   await expect(radio(page, "Hard")).toBeChecked();
   await page.keyboard.press("Tab");
   await expect(entry(page, "Mute")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(entry(page, "Test mode")).toBeFocused();
   // Back to the first entry, which Enter opens.
   await page.goto("/");
   await expect(panel(page)).toBeVisible();

@@ -1,8 +1,9 @@
 // The home screen (#769; docs/design/screen-layout.md, Home menu): the six-region map's picture edge to edge, with one
-// slim panel over it holding the game's name, the games against the AI (#767), the tutorial (#642), Play online,
-// developer test mode, the AI's difficulty (#508) and the sound controls (#646). The AI games, the tutorial and test
-// mode need no account; only Play online asks to sign in. Test mode shows only where the app turns it on: the dev
-// server, never a release build (#911). For a free player, the entries that belong to the Full Game carry a "Full Game"
+// slim panel over it holding the game's name, the games against the AI (#767), the tutorial (#642), Continue game,
+// Play online, Replays, Settings, the AI's difficulty (#508) and the sound controls (#646). The AI games, the tutorial
+// and test mode need no account; only Play online asks to sign in. Developer test mode is a button of its own in the
+// map's top-right corner, off the panel, and shows only where the app turns it on: the dev server, never a release
+// build (#911). For a free player, the entries that belong to the Full Game carry a "Full Game"
 // tag; tapping one still opens the free game (#686, #913). No hooks, so tests can walk it without a browser.
 import { ERA_1_FREE_BUTTON } from "@terminal-dusk/host/first-deck";
 import type { ReactNode } from "react";
@@ -30,7 +31,6 @@ const ENTRIES: readonly (readonly [Screen, string])[] = [
   ["online", "Play online"],
   ["replays", "Replays"],
   ["settings", "Settings"],
-  ["testMode", "Test mode"],
 ];
 
 /** The entries that belong to the Full Game: a free player sees them tagged, and they open the free game (#913). */
@@ -49,7 +49,7 @@ export function Home({
   checking = false,
 }: Readonly<{
   onPick: (screen: Screen) => void;
-  /** Whether the developer's Test mode entry is on the panel: only in the dev server's build, never in a release. */
+  /** Whether the developer's Test mode button is drawn, in the corner off the panel: only in the dev server's build, never in a release. */
   testMode?: boolean | undefined;
   /** Anything the app has to say, such as the check of what the player owns (#686). */
   notice?: ReactNode;
@@ -69,7 +69,7 @@ export function Home({
         <h1>Terminal Dusk</h1>
         {notice && <div className="home-notice">{notice}</div>}
         <div className="home-entries">
-          {ENTRIES.filter(([screen]) => testMode || screen !== "testMode").map(([screen, text]) => (
+          {ENTRIES.map(([screen, text]) => (
             <button key={screen} type="button" style={TAP} onClick={() => onPick(screen)}>
               {text}
               {FULL_GAME.has(screen) && (checking || !owns) && (
@@ -88,6 +88,12 @@ export function Home({
           <HomeSound />
         </div>
       </div>
+      {/* Off the panel, so the panel keeps its height on a phone with every player's entry (#911). */}
+      {testMode && (
+        <button type="button" className="home-dev" style={TAP} onClick={() => onPick("testMode")}>
+          Test mode
+        </button>
+      )}
     </main>
   );
 }
