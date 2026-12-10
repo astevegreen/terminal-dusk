@@ -1,0 +1,160 @@
+// Saving an unfinished game against the AI as its moves, and resuming it (Continue game,
+// docs/design/screen-layout.md "Home menu screens"): the resumed game is the same game, where it stood.
+import { createEasyPlayer } from "@terminal-dusk/ai";
+import type { AnswerValue, PlayerView, Side } from "@terminal-dusk/engine";
+import { describe, expect, it } from "vitest";
+import { fixtureRuleset } from "../testMode/fixture.ts";
+import type { LocalMove } from "../transport/localMatch.ts";
+import { createVsAiSession } from "./session.ts";
+import type { VsAiSession } from "./session.ts";
+import { flush, pressFirst } from "./test/scriptedHuman.ts";
+import { standInAi } from "./test/standInAi.ts";
+
+const GAME_SEED = "game-seed-never-shown-7f3a";
+let tick = 0;
+const clock = (): number => 1_700_000_000_000 + tick++;
+
+/** An AI whose answer depends only on the view, so two sessions in the same position answer alike. */
+const viewOnly =
+  (side: Side) =>
+  (view: PlayerView): AnswerValue | null =>
+    createEasyPlayer(fixtureRuleset, side, 5)(view);
+
+type Saves = (readonly LocalMove[] | null)[];
+
+function start(resume?: readonly LocalMove[]): { session: VsAiSession; saves: Saves; asked: string[] } {
+  const saves: Saves = [];
+  const standIn = standInAi({ override: viewOnly("sae") });
+  const session = createVsAiSession({
+    human: "lio",
+    gameSeed: GAME_SEED,
+    aiSeed: 11,
+    clock,
+    makeAi: standIn.makeAi,
+    onSave: (moves) => saves.push(moves),
+    ...(resume ? { resume } : {}),
+  });
+  return { session, saves, asked: standIn.asked };
+}
+
+/** Lets the AI answer and the human press the first accepted button, `presses` times or until the game is over. */
+async function play(session: VsAiSession, presses: number): Promise<void> {
+  for (let n = 0; n < presses;) {
+    await flush();
+    const frame = session.getSnapshot().frame;
+    if (frame?.view.public.status.kind !== "active") return;
+    if (frame.decision) {
+      await pressFirst(session);
+      n++;
+    }
+  }
+  await flush();
+}
+
+const lastSave = (saves: Saves): readonly LocalMove[] | null | undefined => saves.at(-1);
+
+describe("saving the game as it is played", () => {
+  it("saves the accepted moves after each one, the newest list last", async () => {
+    const { session, saves } = start();
+    await play(session, 3);
+    const moves = lastSave(saves);
+    expect(Array.isArray(moves)).toBe(true);
+    expect(moves!.length).toBeGreaterThanOrEqual(3);
+    expect(moves!.filter((m) => m.side === "lio")).toHaveLength(3);
+    session.stop();
+  });
+
+  it("saves no seed: the saved moves never hold the game seed", async () => {
+    const { session, saves } = start();
+    await play(session, 3);
+    expect(JSON.stringify(saves)).not.toContain(GAME_SEED);
+    session.stop();
+  });
+
+  it("clears the save once the game is over", async () => {
+    const { session, saves } = start();
+    await play(session, 500);
+    expect(session.getSnapshot().frame?.view.public.status.kind).toBe("over");
+    expect(lastSave(saves)).toBeNull();
+    session.stop();
+  });
+});
+
+describe("resuming a saved game", () => {
+  it("opens where it stood: the same frame, log, hands seen and era as the game it was saved from", async () => {
+    const first = start();
+    await play(first.session, 4);
+    const moves = lastSave(first.saves);
+    if (!moves) throw new Error("nothing saved");
+    const again = start(moves);
+    await flush();
+    const was = first.session.getSnapshot();
+    const now = again.session.getSnapshot();
+    expect(now.frame?.seq).toBe(was.frame?.seq);
+    expect(now.frame?.view).toEqual(was.frame?.view);
+    expect(now.frame?.decision).toEqual(was.frame?.decision);
+    expect(now.frame?.events).toEqual(was.frame?.events);
+    expect(now.log).toEqual(was.log);
+    expect(now.seenHands).toEqual(was.seenHands);
+    expect(now.era).toBe(was.era);
+    expect(now.refusal).toBeNull();
+    first.session.stop();
+    again.session.stop();
+  });
+
+  it("does not play the old moves again on screen: the latest frames are the current one alone", async () => {
+    const first = start();
+    await play(first.session, 3);
+    const again = start(lastSave(first.saves)!);
+    const { recent, frame } = again.session.getSnapshot();
+    expect(recent).toEqual([frame]);
+    first.session.stop();
+    again.session.stop();
+  });
+
+  it("plays on as the uninterrupted game does, to the same end", async () => {
+    const first = start();
+    await play(first.session, 3);
+    const again = start(lastSave(first.saves)!);
+    await play(first.session, 500);
+    await play(again.session, 500);
+    const was = first.session.getSnapshot();
+    const now = again.session.getSnapshot();
+    expect(now.frame?.view.public.status).toEqual(was.frame?.view.public.status);
+    expect(now.frame?.view).toEqual(was.frame?.view);
+    expect(now.log).toEqual(was.log);
+    expect(again.session.replay()).not.toBeNull();
+  });
+
+  it("asks the AI no old decision again, only the one waiting now", async () => {
+    const first = start();
+    await play(first.session, 3);
+    const again = start(lastSave(first.saves)!);
+    await flush();
+    expect(again.asked.length).toBeLessThanOrEqual(1);
+    first.session.stop();
+    again.session.stop();
+  });
+
+  it("saves the same moves again once resumed, and nothing while replaying them", async () => {
+    const first = start();
+    await play(first.session, 3);
+    const moves = lastSave(first.saves)!;
+    const again = start(moves);
+    expect(again.saves[0]).toEqual(moves);
+    first.session.stop();
+    again.session.stop();
+  });
+
+  it("a save the rules refuse opens no game: the refusal shows and the save is cleared", async () => {
+    const bad: LocalMove[] = [{ side: "lio", decisionId: "nope", expectedSeq: 0, value: { kind: "yesNo", yes: true } }];
+    const { session, saves, asked } = start(bad);
+    await flush();
+    const snapshot = session.getSnapshot();
+    expect(snapshot.frame).toBeNull();
+    expect(snapshot.refusal).not.toBeNull();
+    expect(saves).toEqual([null]);
+    expect(asked).toEqual([]);
+    session.stop();
+  });
+});
