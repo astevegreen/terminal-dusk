@@ -39,12 +39,12 @@ request for any blockers, and deletes the numbers here.
 - The hand strip at 1280x800 has about 6 px to spare in a wide fallback font since the Contingency stacks (#907; the
   names check at `packages/app/e2e/largeScreen.e2e.ts:148`): the next strip item needs its width from somewhere, or
   the strip a second row. [4 Dec 2026, CI on Linux on #907]
-- `LABEL` (`packages/app/src/game/map/layout.ts`, 108x34) plans every region label at one size, under the real
-  labels at 844x390 (two-line names 108x37.4, one-line about 74x23). At the real two-line height,
-  `labelPlaces.test.ts` finds labels over countries (Kazakhstan, Rwanda, Taiwan, the UK) and no nearby place clears
-  them. Give each region its own size (one line or two), then re-check the places. If none clears at the real
-  size, countries would have to move: a layout question for the owner. `regionLabels.e2e.ts` checks the real boxes
-  and passes. [4 Dec 2026, #905, Decision (architect)]
+- Design question: the Eastern Europe and Central Asia label (`labelSize` in `packages/app/src/game/map/layout.ts`,
+  108x37.4 at 844x390, planned two-line) lies over Kazakhstan at every place inside its region's rectangle on the
+  six-region layout (`sixRegionLayout.ts`); Kazakhstan, Georgia, Azerbaijan, Tajikistan and Kyrgyzstan crowd the
+  rectangle's lower part and the top edge is the frame. Every other label now clears at its own size (Rwanda and Taiwan
+  moved 6 units; `labelPlaces.test.ts` lists this one overlap as known). Recommendation: shorten the name on the map
+  (for example "Central Asia", one line, 74x23) rather than move countries. [4 Dec 2026, #905, Decision (architect)]
 - The card in play's folded tab (#775, `packages/app/src/game/playedCard.css`) lies over the map's bottom left
   corner, which only today's six-region layout leaves empty at Whole map; a new map (#479) must keep that corner clear
   (`e2e/cardFace.e2e.ts` `expectClearOf` fails if a country lands there). Zoomed views already keep clear of it
