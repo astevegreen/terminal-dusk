@@ -37,9 +37,6 @@ request for any blockers, and deletes the numbers here.
 - On an intervention the Contingency draw card (`packages/app/src/game/contingencyDraw.tsx`, #907) and the country's
   "Draw N" chip (`countryFx`, #903) show the same draw one after the other; one presentation could serve both.
   [4 Dec 2026, builder's note on #907]
-- The hand strip at 1280x800 has about 6 px to spare in a wide fallback font since the Contingency stacks (#907; the
-  names check at `packages/app/e2e/largeScreen.e2e.ts:148`): the next strip item needs its width from somewhere, or
-  the strip a second row. [4 Dec 2026, CI on Linux on #907]
 - The card in play's folded tab (#775, `packages/app/src/game/playedCard.css`) lies over the map's bottom left
   corner, which only today's six-region layout leaves empty at Whole map; a new map (#479) must keep that corner clear
   (`e2e/cardFace.e2e.ts` `expectClearOf` fails if a country lands there). Zoomed views already keep clear of it

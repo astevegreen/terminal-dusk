@@ -146,6 +146,10 @@ test("on a large screen the strip shows bigger cards with their full names, and 
     expect(CARD_NAMES.length).toBeGreaterThan(40);
     for (const name of CARD_NAMES) expect(name).toMatch(/\S/);
     expect(await namesThatDoNotFit(page, CARD_NAMES), `${size.width}`).toEqual([]);
+    // Room to spare (#1022): the longest names still fit a chip made SPARE_PX narrower, so the strip has that much
+    // width to give the next item. Measured at 1280x800 before the strip's gaps were tightened: about 6 px in CI's
+    // wide fallback font, 9.9 in this PC's; after: 9.5 and 13.4.
+    expect(await namesThatDoNotFit(page, CARD_NAMES, SPARE_PX), `${size.width} with ${SPARE_PX} px less`).toEqual([]);
   }
 });
 
@@ -155,20 +159,33 @@ const CARD_NAMES: string[] = readdirSync(CARDS, { recursive: true, encoding: "ut
   .map((file) => (JSON.parse(readFileSync(path.join(CARDS, file), "utf8")) as { text?: { name?: string } }).text?.name)
   .map((name) => name ?? "");
 
-/** The names that, written on the strip's first chip, would run past it or be cut short. */
-const namesThatDoNotFit = (page: Page, names: string[]): Promise<string[]> =>
+/** The width, in px, a chip must be able to lose and still show every card name whole. It is a floor, not headroom: CI's wide fallback font has about 9.5 px to spare since #1022 (about 6 before), so 8 leaves about 1.5. */
+const SPARE_PX = 8;
+
+/** The names that, written on the strip's first chip (made `narrower` px narrower), would run past it or be cut short. */
+const namesThatDoNotFit = (page: Page, names: string[], narrower = 0): Promise<string[]> =>
   stripChips(page)
     .first()
-    .evaluate((chip, all) => {
-      const name = chip.querySelector<HTMLElement>(".strip-chip-name")!;
-      const was = name.textContent;
-      const bad = all.filter((text) => {
-        name.textContent = text;
-        const c = chip.getBoundingClientRect();
-        const n = name.getBoundingClientRect();
-        const cut = name.scrollWidth > name.clientWidth + 1 || name.scrollHeight > name.clientHeight + 1;
-        return cut || n.top < c.top || n.bottom > c.bottom || n.right > c.right;
-      });
-      name.textContent = was;
-      return bad;
-    }, names);
+    .evaluate(
+      (chip, [all, less]) => {
+        const name = chip.querySelector<HTMLElement>(".strip-chip-name")!;
+        const was = name.textContent;
+        const natural = chip.getBoundingClientRect().width;
+        if (less > 0) {
+          (chip as HTMLElement).style.flex = "none";
+          (chip as HTMLElement).style.width = `${natural - less}px`;
+        }
+        const bad = all.filter((text) => {
+          name.textContent = text;
+          const c = chip.getBoundingClientRect();
+          const n = name.getBoundingClientRect();
+          const cut = name.scrollWidth > name.clientWidth + 1 || name.scrollHeight > name.clientHeight + 1;
+          return cut || n.top < c.top || n.bottom > c.bottom || n.right > c.right;
+        });
+        name.textContent = was;
+        (chip as HTMLElement).style.flex = "";
+        (chip as HTMLElement).style.width = "";
+        return bad;
+      },
+      [names, narrower] as const,
+    );

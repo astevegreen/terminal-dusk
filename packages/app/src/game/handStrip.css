@@ -34,7 +34,7 @@
   }
   .game .game-strip .strip-chip {
     justify-content: flex-start;
-    padding: calc(4 * var(--ui-px)) calc(1 * var(--ui-px)) calc(4 * var(--ui-px)) calc(1 * var(--ui-px));
+    padding: calc(4 * var(--ui-px)) 0;
     border-left-width: calc(3 * var(--ui-px));
   }
 }
@@ -234,12 +234,14 @@
 @media (min-width: 1200px) {
   .game .game-strip {
     gap: 0;
+    /* The strip's left edge is the stacks' own edge; the right end is Mute's, which reaches the screen's edge. */
+    padding-left: calc(1 * var(--ui-px));
   }
   .game .strip-items {
-    gap: calc(2 * var(--ui-px));
+    gap: calc(1 * var(--ui-px));
   }
   .game .strip-cards {
-    gap: calc(2 * var(--ui-px));
+    gap: calc(1 * var(--ui-px));
   }
   .game .game-strip > .game-log-button,
   .game .game-strip > .game-mute-button {
