@@ -78,10 +78,6 @@ request for any blockers, and deletes the numbers here.
   (`clampView`, `packages/app/src/game/map/fitTransform.ts`) can push Whole map's plaque margin off an edge. Look again
   with #773's region labels. [30 Nov 2026, #772 orchestrator check]
 
-- While a move plays or an era's scoring walks, the online game's deadline rings (`deadlines`, drawn inside the game
-  screen from `packages/app/src/online/OnlineGameView.tsx`) already show the next decision's deadline; the menu's turn
-  and deadline lines and the Details deadline now keep the step the screen shows (`game/movePlayer/heldAt.tsx`). Hold
-  the rings the same way, through the held screen. [9 Dec 2026, architect on the #785 follow-up]
 - Zoomed in, the move's notes (the summary line after a move, "SAE played … for 3 points: Estonia +1.", and the lasting
   chips, `packages/app/src/game/lastingChips.css`) lie over the right end of the region header, hiding part of its name
   and numbers at 844x390. Fix it in the map's code: the room the zoom keeps clear at the top (`headerRoom`,
