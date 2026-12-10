@@ -59,7 +59,7 @@ describe("each region label's place on the six-region map (#773)", () => {
   });
 
   it("plans a name on one line smaller than a name on two (#905)", () => {
-    expect(labelSize("Europe")).toEqual({ w: 74, h: 23 });
+    expect(labelSize("Europe")).toEqual({ w: 84, h: 23 });
     expect(labelSize("Sub-Saharan Africa")).toEqual(LABEL);
     expect(LABEL).toEqual({ w: 108, h: 37.4 });
   });
