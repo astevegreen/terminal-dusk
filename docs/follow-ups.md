@@ -43,6 +43,13 @@ request for any blockers, and deletes the numbers here.
 - The app's fake server (`packages/app/src/transport/test/fakeSupabase.ts:25`) still answers `notPlayer` with 403;
   the real submit function now answers a caller outside the match with the unknown match's 404. Make the fake
   match it (10 Dec, reviewer on the server-fn-hardening branch).
+- The Electron and Capacitor shells, once built, need their own content security policy (a meta tag, or Electron's
+  session headers): they never read the web build's `_headers` (`packages/app/securityHeaders.ts`). [10 Dec 2026,
+  client and shells review]
+- The pay page's policy (`payPolicy` in `packages/app/securityHeaders.ts`) is checked only with Paddle's script stood
+  in for; run one sandbox checkout on the preview once Paddle's sandbox is set up (#717) and widen it only by what
+  the browser reports refused. [10 Dec 2026, client and shells review]
+
 - On an intervention the Contingency draw card (`packages/app/src/game/contingencyDraw.tsx`, #907) and the country's
   "Draw N" chip (`countryFx`, #903) show the same draw one after the other; one presentation could serve both.
   [4 Dec 2026, builder's note on #907]
@@ -64,6 +71,10 @@ request for any blockers, and deletes the numbers here.
   showing it; the rules and goldens do not change. Owner, 1 Dec 2026: "I approve all the recommendations from the
   decisions for owner." Delete this bullet when the engine ever sets an era without a map. [27 Nov 2026, #669]
 - `docs/architecture.md` Decision 6's "Rules out: UI code reading anything other than frames" has the same literal reading as Decision 3 had (the app also reads `match` rows for My games and Replays); reword it the same way. [10 Dec 2026, architect on #1014]
+- The Edge Functions' import maps (`packages/server/supabase/functions/*/deno.json`) pin
+  `@supabase/supabase-js@2.117.3` while the server package installs 2.120.0. No advisory covers 2.117.3; align them
+  in one minor bump and extend the zod check in `tools/edge-import-maps.test.mjs` to it. [10 Dec 2026, dependencies
+  review]
 - No stack test calls `/graphql/v1` directly. It follows the same table grants, row-level security and function
   privileges that `migrations/rlsCatalogue*.test.ts` and `migrations/rlsFunctions.test.ts` prove, so one signed-out
   query and one mutation proving the same through GraphQL would close the gap. [10 Dec 2026, reviewer on the

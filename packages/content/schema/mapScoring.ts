@@ -1,6 +1,7 @@
 // A map's scoring (docs/design/map-and-points.md, "Scoring"): the score track's end and start, and what each region is
 // worth at an era's end. It has the shape of the engine's MapScoring and refuses what the engine's scoringError
 // refuses, each problem at its path. The numbers are the scenario's own: the schema checks their kind, not their size.
+import "./zodSetup.ts";
 import * as z from "zod";
 
 /** What one region is worth to a side by its highest level. The order of the three amounts is not checked. */

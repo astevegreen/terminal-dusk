@@ -1,5 +1,6 @@
 // The sound manifest (packages/app/public/sounds/manifest.json): every sound file the app ships, where it came from,
 // and the owner's approval of it (docs/workflow.md, assets). An id with no entry is silent.
+import "./zodSetup.ts";
 import { z } from "zod";
 
 const text = z.string().min(1);

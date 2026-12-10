@@ -1,7 +1,7 @@
 {
   "imports": {
     "@supabase/supabase-js": "npm:@supabase/supabase-js@2.117.3",
-    "zod": "npm:zod@4.6.5",
+    "zod": "npm:zod@4.6.7",
     "@terminal-dusk/engine": "../../../../engine/src/index.ts",
     "@terminal-dusk/content": "../../../../content/src/index.ts",
     "@terminal-dusk/content/first-deck": "../../../../content/src/firstDeck.ts",
