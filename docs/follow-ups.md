@@ -18,8 +18,9 @@ paths: CLAUDE.md, Finishing, step 5; a night run lists them in the "Night shift 
 here). Whoever next finds agy answering runs `node tools/gemini-audit.mjs pr <n>` for each, opens one fix pull
 request for any blockers, and deletes the numbers here.
 
-- 962, 966, 968, 969, 970, 972, 973, 974, 976, 977, 979, 980, 982, 984, 985, 988, 991 (9 Dec: Gemini out of usage until
-  12 Dec, Claude models until 15 Dec)
+- 962, 966, 968, 969, 970, 972, 973, 974, 976, 977, 979, 980, 982, 984, 985, 988, 991, 995, 996, 998, 999, 1000, 1002 (9 Dec: Gemini out of
+  usage until 12 Dec, Claude models until 15 Dec) (10 Dec night run: still out, Gemini until 12 Dec, Claude models
+  until 15 Dec)
 
 ## Rules engine and content
 
@@ -62,9 +63,22 @@ request for any blockers, and deletes the numbers here.
   sets it only with a map), and the app hides the "Era not shown yet" line (status bar and Details panel) instead of
   showing it; the rules and goldens do not change. Owner, 1 Dec 2026: "I approve all the recommendations from the
   decisions for owner." Delete this bullet when the engine ever sets an era without a map. [27 Nov 2026, #669]
-- The approved home menu (`docs/design/screen-layout.md`, Home menu row) shows Continue game, Replays and Settings,
-  but none of those screens exists, so the menu (`packages/app/src/home/HomeScreen.tsx`, #769) holds today's
-  entries. Each is a new screen and needs its own task. [29 Nov 2026, reviewer on the Phase 3 issues]
+- Design question: Continue game. The approved home menu (`docs/design/screen-layout.md`, Home menu row) shows it, but
+  the screen does not exist (`packages/app/src/home/HomeScreen.tsx`, #769, holds today's entries). Open: what it
+  resumes (a local AI game, online games waiting on your turn, or both), a list or the last game, the empty state, and
+  an online game past its deadline. Today unfinished AI games are not saved at all (`vsAi/session.ts` stores only the
+  finished replay). Recommendation: online games waiting on your move, newest first, plus the last unfinished AI game;
+  saving AI games is then an engineering task. [10 Dec 2026, night run scout]
+- Design question: Replays list. The home menu shows it, but there is no list screen; the viewer exists
+  (`ReplayScreen.tsx`, `watch/WatchScreen.tsx`). Open: which games (yours online only, or AI games too), order, what a
+  row shows, and expired replays (kept 5 days, `docs/architecture.md`). There is no server read that lists a player's
+  replays. Recommendation: your finished online games, newest first, expired ones hidden; it needs a new server list
+  read. [10 Dec 2026, night run scout]
+- Design question: Settings screen. The home menu shows it, but only move speed is designed
+  (`docs/design/screen-layout.md`, "Move speed setting ... kept between games"); sound sits on the home panel. Open: the
+  full list, whether speed and sound move off home, and account items (sign out, delete account). Recommendation:
+  Settings holds move speed, sound volume and default difficulty; home keeps the mute toggle; account items wait for
+  their own design. [10 Dec 2026, night run scout]
 
 - Design question: on the desktop's whole map (1280x800) the Italy, Greece and Crimea plaques (36 px tall, y 260 to 296) reach 1.2 px past the line between Europe and the Middle East (y 294.8), measured in the real app on 10 Dec
   2026; Japan's plaque is 8 px from the right edge, so that part is fine. Clear of the line needs those three countries
