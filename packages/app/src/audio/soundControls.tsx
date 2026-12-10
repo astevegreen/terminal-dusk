@@ -75,6 +75,18 @@ function MuteButtonInner() {
   return settings === null ? null : <GameButton settings={settings} />;
 }
 
+function VolumeSetting({ settings }: Readonly<{ settings: SoundSettings }>) {
+  const { volume } = useSetting(settings);
+  return <VolumeSlider volume={volume} onChange={(next) => settings.set({ volume: next })} />;
+}
+
+function VolumeInner() {
+  const settings = useContext(SoundSettingsContext);
+  return settings === null ? null : <VolumeSetting settings={settings} />;
+}
+
 // Wrapped in `memo`, like GamePanels: the test walkers that call function components directly step over their hooks.
 export const HomeSound = memo(HomeSoundInner);
 export const MuteButton = memo(MuteButtonInner);
+/** Just the volume slider, for the Settings screen; the home panel keeps the mute toggle. */
+export const VolumeControl = memo(VolumeInner);

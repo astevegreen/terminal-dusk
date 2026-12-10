@@ -1,0 +1,55 @@
+/* The Settings screen (settings/SettingsScreen.tsx): its groups in one column on a phone, more when the screen is wide. */
+.settings h1 {
+  margin: 4px 0;
+  font-size: var(--type-lg);
+}
+.settings-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.settings .settings-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.settings-group legend {
+  padding: 0;
+}
+.settings-row,
+.settings .difficulty-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.settings-row label,
+.settings .difficulty-row label {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid var(--game-edge);
+  background: var(--game-button-bg);
+  cursor: pointer;
+}
+.settings-row label:has(:checked),
+.settings .difficulty-row label:has(:checked) {
+  background: var(--screen-chosen-bg);
+  font-weight: bold;
+}
+.settings .difficulty {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.settings .difficulty legend {
+  padding: 0;
+}

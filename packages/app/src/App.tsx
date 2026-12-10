@@ -16,6 +16,7 @@ import type { Timers } from "./online/timers.ts";
 import type { PlatformPurchases } from "./platform/purchases.ts";
 import type { KeyValueStore } from "./platform/storage.ts";
 import { PurchaseDeskContext } from "./purchases/desk.ts";
+import { SettingsScreen } from "./settings/SettingsScreen.tsx";
 import { TestModeScreen } from "./testMode/TestModeScreen.tsx";
 import { tutorialEdition } from "./tutorial/edition.ts";
 import type { OwnedEntitlements } from "./tutorial/edition.ts";
@@ -126,15 +127,7 @@ export function App({
   );
   const page = (): ReactNode => {
     if (watching !== null && online) {
-      const play = {
-        clock,
-        timers,
-        label: game?.cardName ?? cardName,
-        question: game?.cardQuestion ?? cardQuestion,
-        rules: game?.cardRules,
-        points: game ? pointsOf(game.ruleset) : undefined,
-        affiliation: game?.cardAffiliation ?? fixtureAffiliation,
-      };
+      const play = watchPlay(game, clock, timers);
       return (
         <WatchScreen
           key={watching}
@@ -183,6 +176,17 @@ export function App({
         />
       );
     }
+    if (screen === "settings") {
+      return (
+        <SettingsScreen
+          tier={tier}
+          onTier={chooseTier}
+          online={online}
+          signIn={signIn}
+          onBack={() => setScreen("home")}
+        />
+      );
+    }
     if (screen === "online") {
       return onlineRoute(
         { clock, game, online, signIn, timers },
@@ -203,6 +207,19 @@ export function App({
     );
   };
   return <PurchaseDeskContext.Provider value={desk}>{page()}</PurchaseDeskContext.Provider>;
+}
+
+/** How a watched game's cards are named and asked about: the app's game's, or the developer fixture's. */
+function watchPlay(game: VsAiGame | undefined, clock: () => number, timers: Timers) {
+  return {
+    clock,
+    timers,
+    label: game?.cardName ?? cardName,
+    question: game?.cardQuestion ?? cardQuestion,
+    rules: game?.cardRules,
+    points: game ? pointsOf(game.ruleset) : undefined,
+    affiliation: game?.cardAffiliation ?? fixtureAffiliation,
+  };
 }
 
 /** The games the app is given, any of them possibly left out. */
