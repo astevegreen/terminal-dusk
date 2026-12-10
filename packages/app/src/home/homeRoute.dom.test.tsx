@@ -4,7 +4,8 @@
 // (#508), also when the game is started from Play online's "Play the AI while you wait".
 import { ERA_1_FREE_BUTTON } from "@terminal-dusk/host/first-deck";
 import { act } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { preloadScreens } from "../lazyScreen.tsx";
 import { App, playerGames } from "../App.tsx";
 import { appGames } from "../appGames.ts";
 import type { OnlineSetup } from "../online/OnlineScreen.tsx";
@@ -66,6 +67,9 @@ const FREE_AI = `${ENTRIES[0]} ${FULL_GAME_TAG}`;
 const FREE_FUTURE = `${ENTRIES[1]} ${FULL_GAME_TAG}`;
 const FREE_ENTRIES = [FREE_AI, FREE_FUTURE, ENTRIES[2]] as const;
 const freeGame = playerGames(appGames, false);
+
+// The screens off the first load (#1031) are fetched once, so each test below finds them at once.
+beforeAll(preloadScreens);
 
 describe("each entry opens what its old button opened (#769)", () => {
   it.each([

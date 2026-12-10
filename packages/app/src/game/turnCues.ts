@@ -3,7 +3,7 @@
 // frame's public part and the clock, so they are tested as tables; the strip, the map and the banner draw them.
 import { SIDES } from "@terminal-dusk/engine";
 import type { DecisionKind, PublicState, Side, Viewer } from "@terminal-dusk/engine";
-import { SIDE_NAME } from "../displayText.ts";
+import { SIDE_NAME } from "../sideName.ts";
 
 type Turn = Pick<PublicState, "pending" | "status">;
 

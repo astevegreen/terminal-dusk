@@ -5,6 +5,7 @@
     "@terminal-dusk/engine": "../../../../engine/src/index.ts",
     "@terminal-dusk/content": "../../../../content/src/index.ts",
     "@terminal-dusk/content/first-deck": "../../../../content/src/firstDeck.ts",
+    "@terminal-dusk/content/home": "../../../../content/src/homeEntry.ts",
     "@terminal-dusk/host": "../../../../host/src/index.ts",
     "@terminal-dusk/host/first-deck": "../../../../host/src/firstDeck.ts"
   }

@@ -1,7 +1,7 @@
 // The home menu's Continue game screen (docs/design/screen-layout.md, "Home menu screens"): the online games waiting
 // on your move, newest first, and your last unfinished game against the AI. Choosing one opens it where it stands.
 // Drawn from plain data with no hooks, so tests can walk it without a browser; ContinueScreen.tsx reads the data.
-import { SIDE_NAME } from "../displayText.ts";
+import { SIDE_NAME } from "../sideName.ts";
 import type { Side } from "@terminal-dusk/engine";
 import type { MyGame } from "../online/myGames.ts";
 import { SCREEN_THEME } from "../game/themes/eraTheme.ts";
