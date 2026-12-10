@@ -40,6 +40,9 @@ request for any blockers, and deletes the numbers here.
 
 ## App, host and server
 
+- The app's fake server (`packages/app/src/transport/test/fakeSupabase.ts:25`) still answers `notPlayer` with 403;
+  the real submit function now answers a caller outside the match with the unknown match's 404. Make the fake
+  match it (10 Dec, reviewer on the server-fn-hardening branch).
 - On an intervention the Contingency draw card (`packages/app/src/game/contingencyDraw.tsx`, #907) and the country's
   "Draw N" chip (`countryFx`, #903) show the same draw one after the other; one presentation could serve both.
   [4 Dec 2026, builder's note on #907]

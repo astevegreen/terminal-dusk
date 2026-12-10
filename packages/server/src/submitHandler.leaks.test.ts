@@ -53,7 +53,7 @@ describe("submit handler: no reply or log line gives away the secret", () => {
     const world = handlerWorld();
     const { replies } = await everyRefusal(world);
     const statuses = new Set(replies.map((r) => r.status));
-    expect(statuses).toEqual(new Set([400, 401, 403, 404, 405, 409, 422, 500]));
+    expect(statuses).toEqual(new Set([400, 401, 404, 405, 409, 422, 500]));
     for (const reply of replies) expect(leaksIn(JSON.stringify(reply), world.start.secret), reply.body).toEqual([]);
   });
 

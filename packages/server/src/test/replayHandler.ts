@@ -5,6 +5,7 @@ import { MemoryArchiveStore } from "../archiveStore.ts";
 import type { ArchiveStore } from "../archiveStore.ts";
 import { later } from "../later.ts";
 import type { ReplayHandlerDeps } from "../replayHandler.ts";
+import { createReplayRebuilds } from "../replayRebuilds.ts";
 import { TOKENS } from "./handler.ts";
 import { ruleset } from "./match.ts";
 import { finishedMatch } from "./replays.ts";
@@ -35,6 +36,7 @@ export async function replayHandlerWorld(
     archives,
     ruleset: (id) => (id === ruleset.id ? ruleset : undefined),
     mayRead: mayReadReplay,
+    rebuilds: createReplayRebuilds({ now: () => now }),
     now: () => now,
     log: (line) => logged.push(line),
   };
