@@ -13,6 +13,7 @@ import { onLocalStack, putIn, writeOf } from "./test/stack.ts";
 import { deadlineStoreContract } from "./test/contracts/deadlineStore.ts";
 import { entitlementChargebacksContract } from "./test/contracts/entitlementChargebacks.ts";
 import { entitlementReceiptsContract } from "./test/contracts/entitlementReceipts.ts";
+import { giftCodeStoreContract } from "./test/contracts/giftCodeStore.ts";
 import { inviteStoreContract } from "./test/contracts/inviteStore.ts";
 import { matchStoreContract } from "./test/contracts/matchStore.ts";
 import { notifyStoreContract } from "./test/contracts/notifyStore.ts";
@@ -22,6 +23,7 @@ import { inviteStack } from "./test/inviteStack.ts";
 import { created, ruleset } from "./test/match.ts";
 import { receiptRows } from "./test/receiptRows.ts";
 import { SupabaseEntitlementStore } from "./supabaseEntitlementStore.ts";
+import { SupabaseGiftCodeStore } from "./supabaseGiftCodeStore.ts";
 import { SupabaseInviteStore } from "./supabaseInviteStore.ts";
 import { SupabaseNotifyStore } from "./supabaseNotifyStore.ts";
 import { SupabaseStore } from "./supabaseStore.ts";
@@ -101,6 +103,42 @@ await onLocalStack("the Supabase stores keep the store contracts on the local Su
   });
   entitlementReceiptsContract(stackReceipts, TIMEOUT);
   entitlementChargebacksContract(stackReceipts, TIMEOUT);
+
+  // Gift codes: the redeem_gift_code SQL function under racing calls. Codes and players are new to each test, and every
+  // row they leave (codes, the entitlements they gave, wrong guesses) is removed after the run.
+  const giftHashes: string[] = [];
+  const giftPlayers: string[] = [];
+  const giftHash = (): string => {
+    const id = freshId().replaceAll("-", "");
+    const hash = `${id}${id}`;
+    giftHashes.push(hash);
+    return hash;
+  };
+  afterAll(async () => {
+    if (giftPlayers.length > 0) {
+      await stack.service.from("entitlement").delete().in("player", giftPlayers);
+      await stack.service.from("gift_code_attempt").delete().in("player", giftPlayers);
+    }
+    if (giftHashes.length > 0) await stack.service.from("gift_code").delete().in("code_hash", giftHashes);
+  }, TIMEOUT);
+  giftCodeStoreContract(async (platforms) => {
+    const hashes = platforms.map(() => giftHash());
+    const rows = platforms.map((platform, i) => ({ code_hash: hashes[i], platform, created_at: 0 }));
+    const made = await stack.service.from("gift_code").insert(rows);
+    if (made.error) throw new Error(`making the test gift codes failed: ${made.error.code}`);
+    const entitlements = new SupabaseEntitlementStore(stack.service);
+    return {
+      store: new SupabaseGiftCodeStore(stack.service),
+      hashes,
+      player: () => {
+        const id = freshId();
+        giftPlayers.push(id);
+        return id;
+      },
+      unknownHash: giftHash,
+      owned: (player) => entitlements.forPlayer(player),
+    };
+  }, TIMEOUT);
 
   // The replay archives (#811): files in the private `replays` bucket, removed after the run.
   const archiveIds: string[] = [];
