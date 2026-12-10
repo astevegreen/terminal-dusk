@@ -8,7 +8,8 @@ import { hiddenPart, reconstruct, SIDES, viewFor } from "./index.ts";
 import type { PlayerView, Viewer } from "./index.ts";
 import { gameArb, halfAnswered, leaks, play } from "./test/viewsGames.ts";
 
-describe("views over random games", () => {
+// Each property builds hundreds of random games; the slowest took 2 s beside the other packages, 40% of the 5-second default.
+describe("views over random games", { timeout: 30_000 }, () => {
   it("reconstruct(viewFor(s, x), hiddenPart(s, x)) deep-equals s after every step, for both sides", () => {
     fc.assert(
       fc.property(gameArb, (game) => {

@@ -35,8 +35,8 @@ const chapterOne = lesson.chapters[0]!;
 const firstWords = chapterOne.steps[0]!.say;
 /** The lesson's last chapter, which a free game shows at its end, Era 1's scoring (owner, #701: "Show it at game end"). */
 const lastChapter = lesson.chapters.at(-1)!;
-/** A whole game takes seconds, and several times as long on a loaded machine. */
-const GAME_LIMIT = 60_000;
+/** A whole game takes seconds, and several times as long on a loaded machine: the longest took 9 s alone and 26 s beside the other packages. */
+const GAME_LIMIT = 120_000;
 
 /** Every way the page could reach the network; each call is recorded and none gets through. */
 const network = vi.fn();
