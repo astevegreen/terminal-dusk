@@ -105,12 +105,8 @@ test("a lasting marker's chip comes in pulsing on its beat, names it, stays, and
   expect(b.right).toBeLessThanOrEqual(page.viewportSize()!.width);
   await shoot(page, testInfo, "920", "marker-chip");
   await expect(marker).toHaveAttribute("data-card", "e1-lio-001");
-  // A tap on the notes right after their content changed is ignored for a moment (#1028), so the chip that just came in
-  // is tapped again until the card opens, as a player whose first tap did nothing would.
-  await expect(async () => {
-    await marker.click();
-    await expect(page.getByRole("dialog", { name: firstDeckCardName("e1-lio-001") })).toBeVisible({ timeout: 400 });
-  }).toPass();
+  await marker.click();
+  await expect(page.getByRole("dialog", { name: firstDeckCardName("e1-lio-001") })).toBeVisible();
 });
 
 test("with the speed at Instant the chips follow the frame and nothing moves", async ({ page }) => {
