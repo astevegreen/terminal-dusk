@@ -110,15 +110,27 @@ function Step({ snapshot, actions }: Readonly<{ snapshot: SignInSnapshot; action
   }
 }
 
-/** The online screen for one snapshot. `actions` is null when this build has no online play set up. */
+/**
+ * The online screen for one snapshot. `actions` is null when this build has no online play set up. Another screen
+ * that needs a sign-in (the home menu's Replays) gives its own `title` and a `note` on why to sign in.
+ */
 export function SignInView({
   snapshot,
   actions,
   onBack,
-}: Readonly<{ snapshot: SignInSnapshot; actions: SignInActions | null; onBack: () => void }>) {
+  title = "Play online",
+  note,
+}: Readonly<{
+  snapshot: SignInSnapshot;
+  actions: SignInActions | null;
+  onBack: () => void;
+  title?: string | undefined;
+  note?: string | undefined;
+}>) {
   return (
     <main className="screen" data-theme={SCREEN_THEME}>
-      <h1>Play online</h1>
+      <h1>{title}</h1>
+      {note !== undefined && <p>{note}</p>}
       <Step snapshot={snapshot} actions={actions} />
       <button type="button" style={TAP} onClick={onBack}>
         Back
