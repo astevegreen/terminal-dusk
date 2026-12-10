@@ -2,25 +2,23 @@
 // game against the AI a player gets (#686), the AI's difficulty those games start with (#508), and watch links.
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
+import { onlineRoute, tutorialRoute, watchPlay } from "./appRoutes.tsx";
 import { ContinueScreen } from "./home/ContinueScreen.tsx";
 import { Home } from "./home/HomeScreen.tsx";
 import type { Screen } from "./home/HomeScreen.tsx";
-import { OnlineScreen } from "./online/OnlineScreen.tsx";
 import { replayLoader } from "./online/replayHttp.ts";
 import { WatchScreen } from "./online/watch/WatchScreen.tsx";
-import { cardAffiliation as fixtureAffiliation, cardName, cardQuestion } from "./testMode/fixture.ts";
 import type { OnlineSetup } from "./online/OnlineScreen.tsx";
-import { pointsOf } from "./displayText.ts";
 import type { SignIn } from "./online/signIn.ts";
 import { realTimers } from "./online/timers.ts";
 import type { Timers } from "./online/timers.ts";
 import type { PlatformPurchases } from "./platform/purchases.ts";
 import type { KeyValueStore } from "./platform/storage.ts";
 import { PurchaseDeskContext } from "./purchases/desk.ts";
+import { SettingsScreen } from "./settings/SettingsScreen.tsx";
 import { TestModeScreen } from "./testMode/TestModeScreen.tsx";
 import { tutorialEdition } from "./tutorial/edition.ts";
 import type { OwnedEntitlements } from "./tutorial/edition.ts";
-import { TutorialScreen } from "./tutorial/TutorialScreen.tsx";
 import { DEFAULT_TIER, useAiTier } from "./vsAi/difficulty.tsx";
 import type { SavedAiGame } from "./vsAi/savedGame.ts";
 import { VsAiScreen } from "./vsAi/VsAiScreen.tsx";
@@ -173,15 +171,7 @@ export function App({
   };
   const page = (): ReactNode => {
     if (watching !== null && online) {
-      const play = {
-        clock,
-        timers,
-        label: game?.cardName ?? cardName,
-        question: game?.cardQuestion ?? cardQuestion,
-        rules: game?.cardRules,
-        points: game ? pointsOf(game.ruleset) : undefined,
-        affiliation: game?.cardAffiliation ?? fixtureAffiliation,
-      };
+      const play = watchPlay(game, clock, timers);
       return (
         <WatchScreen
           key={watching}
@@ -216,6 +206,17 @@ export function App({
     if (screen === "tutorial") return tutorialRoute({ clock, newSeed, newAiSeed, entitlements });
     if (screen === "continue") return continuePage();
     if (screen === "vsAi" || screen === "vsAiFree" || screen === "vsAiFuture") return aiPage(screen);
+    if (screen === "settings") {
+      return (
+        <SettingsScreen
+          tier={tier}
+          onTier={chooseTier}
+          online={online}
+          signIn={signIn}
+          onBack={() => setScreen("home")}
+        />
+      );
+    }
     if (screen === "online") {
       return onlineRoute({ clock, game, online, signIn, timers, openMatch }, goHome, () => {
         setOpenMatch(null);
@@ -289,58 +290,4 @@ export function vsAiGames({ game, mapGame, freeGame, futureGame, freeMapGame }: 
   };
 }
 
-/** The tutorial as the app opens it: the Full Game's edition for an owner on this platform, otherwise the free one. */
-export function tutorialRoute({
-  clock,
-  newSeed,
-  newAiSeed,
-  entitlements,
-}: Readonly<{
-  clock: () => number;
-  newSeed: () => string;
-  newAiSeed: () => number;
-  entitlements?: OwnedEntitlements | undefined;
-}>) {
-  return (
-    <TutorialScreen clock={clock} newSeed={newSeed} newAiSeed={newAiSeed} edition={tutorialEdition(entitlements)} />
-  );
-}
-
-/** The online screen as the app opens it: with the game's card names, questions and rules text and the app's timers. */
-export function onlineRoute(
-  {
-    clock,
-    game,
-    online,
-    signIn,
-    timers,
-    openMatch,
-  }: Readonly<{
-    clock: () => number;
-    game?: VsAiGame | undefined;
-    online?: OnlineSetup | undefined;
-    signIn?: SignIn | undefined;
-    timers: Timers;
-    /** A game to open at once (Continue game), or null for the lobby. */
-    openMatch?: string | null | undefined;
-  }>,
-  onBack: () => void,
-  onPlayAi?: () => void,
-) {
-  return (
-    <OnlineScreen
-      onPlayAi={onPlayAi}
-      online={online}
-      signIn={signIn}
-      clock={clock}
-      timers={timers}
-      label={game?.cardName}
-      question={game?.cardQuestion}
-      rules={game?.cardRules}
-      points={game ? pointsOf(game.ruleset) : undefined}
-      affiliation={game?.cardAffiliation}
-      onBack={onBack}
-      openMatch={openMatch ?? undefined}
-    />
-  );
-}
+export { onlineRoute, tutorialRoute } from "./appRoutes.tsx";

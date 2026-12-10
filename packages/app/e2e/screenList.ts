@@ -63,6 +63,12 @@ export const SCREEN_ROWS: Record<Screen, Row> = {
     root: "main.screen",
     button: "main.screen button:enabled",
   },
+  settings: {
+    name: "Settings",
+    open: fromHome("Settings"),
+    root: "main.screen",
+    button: "main.screen button",
+  },
   testMode: {
     name: "Test mode",
     open: fromHome("Test mode"),
