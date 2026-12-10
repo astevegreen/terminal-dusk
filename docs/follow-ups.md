@@ -167,3 +167,8 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   the watcher to `keyboard.e2e.ts` (ring and name on every focused control; focus never left on the page for 500 ms).
   Also: the game screen has no heading at all (no h1), which a screen reader's heading list shows empty; a hidden title
   would be new text for the owner to word. [10 Dec 2026, #1041]
+- Leak tests not yet written (Tier 4 hidden information, 10 Dec 2026): hostSubmit's `pastDeadline` refusals (needs a match
+  with a clock) and the engine's `alreadyAnswered` (a second answer to a simultaneous pick) in
+  `packages/host/src/hostRefusals.leaks.test.ts`; and the seed's path past the AI session (`vsAi/session.ts` passes it
+  as `seed` to `transport/localMatch.ts`), which `packages/app/e2e/savedGameStays.test.ts` only follows by the name
+  `gameSeed`. [10 Dec 2026, hidden-info review]
