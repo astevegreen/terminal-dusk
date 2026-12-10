@@ -51,7 +51,7 @@ export async function tapRegion(page: Page, name: string): Promise<void> {
   // A region Escalation has closed is named "<name> (closed)", and a tap on it zooms just the same: which regions are
   // closed depends on how far the game went, so either name is the region.
   // (The region names are plain words, so they need no escaping in the pattern.)
-  const closedName = new RegExp(`^${name}( \\(closed\\))?$`);
+  const closedName = new RegExp(String.raw`^${name}( \(closed\))?$`);
   const region = page.getByTestId("map-area").getByRole("button", { name: closedName });
   const spot = await region.evaluate((el) => {
     const view = el.closest(".dm-view")!.getBoundingClientRect();
