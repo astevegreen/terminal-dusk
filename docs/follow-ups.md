@@ -59,10 +59,6 @@ request for any blockers, and deletes the numbers here.
   decisions for owner." Delete this bullet when the engine ever sets an era without a map. [27 Nov 2026, #669]
 - `docs/architecture.md` Decision 6's "Rules out: UI code reading anything other than frames" has the same literal reading as Decision 3 had (the app also reads `match` rows for My games and Replays); reword it the same way. [10 Dec 2026, architect on #1014]
 
-- Every dimmed country with a reason is now a Tab stop on the drawn map (`packages/app/src/game/map/Marker.tsx`), in
-  DOM order among the glowing ones: a closed region or a "Not enough points" placing adds a dozen or so stops between
-  real picks. Arrow-key walking inside the map, or the dimmed ones after the picks, would shorten it. [9 Dec 2026,
-  reviewer on the dimmed-country keyboard change]
 - The move's notes below the region header (`notesWatch.ts`'s observer, `mapControl.ts`'s `notesBelow` /
   `data-notes-up`) have two gaps: (1) no test shows the observer frames the region again when a longer summary grows
   over a country (an e2e needs a region where it is avoidable; the phone's deep zoom leaves none); (3) a note that
@@ -175,3 +171,7 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   [10 Dec 2026, #1016]
 - The `e2e` job's Actions cache (#956) is the first in this repo, and a pull request can write a cache for its own
   scope. Add a comment in ci.yml against caching any gate input that way. [9 Dec 2026, agy on #956]
+- When a decision with dimmed-country reasons starts or ends, the map's markers change order (`markerOrder.ts`, #1021)
+  and React moves their nodes; Chrome may drop keyboard focus from a moved node to the page. No e2e presses Enter on a
+  pick in a closed-region decision and checks focus is still inside `.dm-markers` (or on the next decision's first pick).
+  [10 Dec 2026, reviewer on #1021]

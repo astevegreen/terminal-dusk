@@ -80,10 +80,23 @@ for (const deep of [false, true]) {
     await expect(dimmed.first()).toBeAttached();
     const focusedWhy = (): Promise<boolean> =>
       page.evaluate(() => document.activeElement?.closest(".dm-marker")?.hasAttribute("data-why") === true);
-    // Tab from the top of the page until the focus lands on a dimmed country (a glowing one comes first or later).
+    // Tab from the top of the page until the focus lands on a dimmed country: every glowing country is visited first,
+    // so the dimmed ones with a reason do not crowd the way between two picks.
+    const focusedGlow = (): Promise<boolean> =>
+      page.evaluate(() => document.activeElement?.closest(".dm-marker")?.getAttribute("data-pick") === "glow");
+    const glowing = await area.locator('.dm-marker[data-pick="glow"]').count();
+    expect(glowing).toBeGreaterThan(0);
+    const visited = new Set<string | null>();
     await page.locator("body").press("Tab");
-    for (let i = 0; i < 80 && !(await focusedWhy()); i++) await page.keyboard.press("Tab"); // NOSONAR: one Tab at a time
+    for (let i = 0; i < 80 && !(await focusedWhy()); i++) {
+      if (await focusedGlow())
+        visited.add(
+          await page.evaluate(() => document.activeElement!.closest(".dm-marker")!.getAttribute("data-country")),
+        );
+      await page.keyboard.press("Tab"); // NOSONAR: one Tab at a time
+    }
     expect(await focusedWhy()).toBe(true);
+    expect(visited.size).toBe(glowing);
     const marker = page.locator(".dm-marker:has(button:focus)");
     await expect(marker.locator("button")).toHaveAttribute("aria-disabled", "true");
     await expect(marker.locator(".dm-sr")).toHaveText(new RegExp(`\\. ${why}$`));
