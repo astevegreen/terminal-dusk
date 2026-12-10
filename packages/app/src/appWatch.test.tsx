@@ -2,7 +2,8 @@
 // points among it. The watch screen is stood in for, so the test reads exactly what the App gives it.
 import { firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import { renderToString } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { preloadScreens } from "./lazyScreen.tsx";
 import { App } from "./App.tsx";
 import { appGames } from "./appGames.ts";
 import { pointsOf } from "./displayText.ts";
@@ -20,6 +21,9 @@ const online = {
   auth: { url: "http://x.test", anonKey: "k", fetch: () => Promise.reject(new Error("offline")) },
 } as never;
 const props = { clock: () => 0, newSeed: () => "s", newAiSeed: () => 1, online, watch: "match-1" };
+
+// The screens off the first load (#1031) are fetched once, so each test below finds them at once.
+beforeAll(preloadScreens);
 
 describe("a watch link's screen (#768)", () => {
   it("is handed the game's points, as the online screen is", () => {

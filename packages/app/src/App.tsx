@@ -1,14 +1,13 @@
 // The app's screens: the home panel on the map (home/HomeScreen.tsx, #769) and what each of its entries opens, which
 // game against the AI a player gets (#686), the AI's difficulty those games start with (#508), and watch links.
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { onlineRoute, tutorialRoute, watchPlay } from "./appRoutes.tsx";
+import { onlineRoute, tutorialRoute } from "./appRoutes.tsx";
+import { ReplaysScreen, SettingsScreen, TestModeScreen, VsAiScreen, WatchRoute } from "./lazyScreens.tsx";
 import { ContinueScreen } from "./home/ContinueScreen.tsx";
 import { Home } from "./home/HomeScreen.tsx";
 import type { Screen } from "./home/HomeScreen.tsx";
 import { replayLoader } from "./online/replayHttp.ts";
-import { ReplaysScreen } from "./online/replays/ReplaysScreen.tsx";
-import { WatchScreen } from "./online/watch/WatchScreen.tsx";
 import type { OnlineSetup } from "./online/OnlineScreen.tsx";
 import type { SignIn } from "./online/signIn.ts";
 import { realTimers } from "./online/timers.ts";
@@ -16,13 +15,10 @@ import type { Timers } from "./online/timers.ts";
 import type { PlatformPurchases } from "./platform/purchases.ts";
 import type { KeyValueStore } from "./platform/storage.ts";
 import { PurchaseDeskContext } from "./purchases/desk.ts";
-import { SettingsScreen } from "./settings/SettingsScreen.tsx";
-import { TestModeScreen } from "./testMode/TestModeScreen.tsx";
 import { tutorialEdition } from "./tutorial/edition.ts";
 import type { OwnedEntitlements } from "./tutorial/edition.ts";
 import { DEFAULT_TIER, useAiTier } from "./vsAi/difficulty.tsx";
 import type { SavedAiGame } from "./vsAi/savedGame.ts";
-import { VsAiScreen } from "./vsAi/VsAiScreen.tsx";
 import type { VsAiGame } from "./vsAi/VsAiScreen.tsx";
 
 export type AppProps = {
@@ -69,6 +65,9 @@ export type AppProps = {
   /** The game Test mode's playtest button opens against the Medium AI: the base game at 3 plays a turn (#940). Only
    *  reachable with `testMode` on; left out, Test mode has no such button. */
   testPlaysGame?: VsAiGame;
+  /** True while the games above are still being fetched (#1031): the home screen shows, and anything that needs a
+   *  game stays blank until they arrive. Left out, they are all here. */
+  gamesPending?: boolean;
 };
 
 export function App({
@@ -91,6 +90,7 @@ export function App({
   watch,
   testMode = false,
   testPlaysGame,
+  gamesPending = false,
 }: Readonly<AppProps>) {
   // "testPlays" is Test mode's own route (#940), never an entry on the home panel.
   const [screen, setScreen] = useState<"home" | Screen | "testPlays">("home");
@@ -170,15 +170,18 @@ export function App({
       />
     );
   };
+  const waitingForGames = gamesPending && (screen !== "home" || watching !== null);
   const page = (): ReactNode => {
+    if (waitingForGames) return null;
     if (watching !== null && online) {
-      const play = watchPlay(game, clock, timers);
       return (
-        <WatchScreen
+        <WatchRoute
           key={watching}
+          game={game}
+          clock={clock}
+          timers={timers}
           auth={online.auth}
           matchId={watching}
-          play={play}
           loadReplay={watchReplay}
           onBack={() => setWatching(null)}
         />
@@ -249,7 +252,12 @@ export function App({
       />
     );
   };
-  return <PurchaseDeskContext.Provider value={desk}>{page()}</PurchaseDeskContext.Provider>;
+  return (
+    <PurchaseDeskContext.Provider value={desk}>
+      {/* A screen off the first path is fetched when opened: a blank frame, no words (#1031). */}
+      <Suspense fallback={null}>{page()}</Suspense>
+    </PurchaseDeskContext.Provider>
+  );
 }
 
 /** The home entries that open a game against the AI. */

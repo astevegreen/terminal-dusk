@@ -5,7 +5,7 @@
 // map's top-right corner, off the panel, and shows only where the app turns it on: the dev server, never a release
 // build (#911). For a free player, the entries that belong to the Full Game carry a "Full Game"
 // tag; tapping one still opens the free game (#686, #913). No hooks, so tests can walk it without a browser.
-import { ERA_1_FREE_BUTTON } from "@terminal-dusk/host/first-deck";
+import { ERA_1_FREE_BUTTON } from "@terminal-dusk/host/home";
 import type { ReactNode } from "react";
 import { HomeSound } from "../audio/soundControls.tsx";
 import type { AiTier } from "../vsAi/aiOpponent.ts";
