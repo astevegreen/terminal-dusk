@@ -4,7 +4,7 @@
 import type { RegionId } from "@terminal-dusk/engine";
 import type { MapControl } from "./mapControlTypes.ts";
 
-/** How long after the notes' content changes a tap on them is ignored, in ms (#1028). */
+/** How long after a note is added a tap on it is ignored, in ms (#1028). */
 export const NOTES_TAP_GUARD_MS = 300;
 
 /** Whether any country marker of `within` is drawn under `over`. */
@@ -40,17 +40,36 @@ export function watchNotes(
   });
   watch.observe(notes);
   if (typeof MutationObserver === "undefined") return () => watch.disconnect();
-  // A note that lands under a finger already on its way to a country would take that tap. Taps on the notes are
-  // ignored for a moment after their content changes: only the time of the change, no animation (replayEras).
-  let changedAt = Number.NEGATIVE_INFINITY;
-  const changes = new MutationObserver(() => {
-    changedAt = performance.now();
+  // A note that lands under a finger already on its way to a country would take that tap. A tap on a note that was
+  // added a moment ago is ignored: only the time it appeared, no animation (replayEras). A control that was already
+  // there is tapped as usual, whatever else changes around it.
+  const addedAt = new WeakMap<Node, number>();
+  // What a node reads and looks like, to tell a note put back in place of itself (a chip that React mounts again when
+  // its beat ends) from one that is new.
+  const looks = (node: Node): string => `${(node as Element).className ?? ""}|${node.textContent ?? ""}`;
+  const changes = new MutationObserver((records) => {
+    const now = performance.now();
+    const gone = new Map<string, number | undefined>();
+    for (const record of records) for (const node of record.removedNodes) gone.set(looks(node), addedAt.get(node));
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        const same = looks(node);
+        if (gone.has(same)) {
+          const since = gone.get(same);
+          if (since !== undefined) addedAt.set(node, since);
+        } else addedAt.set(node, now);
+      }
+    }
   });
-  changes.observe(notes, { childList: true, subtree: true, characterData: true });
+  changes.observe(notes, { childList: true, subtree: true });
   const guard = (event: Event): void => {
-    if (performance.now() - changedAt >= NOTES_TAP_GUARD_MS) return;
-    event.preventDefault();
-    event.stopPropagation();
+    const now = performance.now();
+    for (let node = event.target as Node | null; node && node !== notes; node = node.parentNode) {
+      if (now - (addedAt.get(node) ?? Number.NEGATIVE_INFINITY) >= NOTES_TAP_GUARD_MS) continue;
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
   };
   const taps = ["pointerdown", "click"] as const;
   for (const type of taps) notes.addEventListener(type, guard, true);
