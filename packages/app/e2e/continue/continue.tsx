@@ -6,15 +6,11 @@ import { createRoot } from "react-dom/client";
 import { playerGames } from "../../src/App.tsx";
 import { appGames } from "../../src/appGames.ts";
 import { ContinueScreen } from "../../src/home/ContinueScreen.tsx";
-import type { OnlineSetup } from "../../src/online/OnlineScreen.tsx";
-import type { SignIn, SignInSnapshot } from "../../src/online/signIn.ts";
 import { memoryStore } from "../../src/platform/storage.ts";
 import { saveAiGame } from "../../src/vsAi/savedGame.ts";
+import { OTHER, PLAYER, fakeOnline, fakeSignIn, opened, pageState } from "../fakeOnline.ts";
 
-const PLAYER = "11111111-2222-4333-8444-555555555555";
-const OTHER = "99999999-8888-4777-8666-555555555555";
-
-const state = new URLSearchParams(window.location.search).get("state") ?? "list";
+const state = pageState();
 
 /** Game `n`, waiting on the player: LIO in the even ones, SAE in the odd; the first is ranked. */
 const row = (n: number) => {
@@ -36,39 +32,8 @@ const row = (n: number) => {
 };
 
 const body = state === "list" ? [0, 1, 2].map(row) : [];
-const online: OnlineSetup = {
-  auth: {
-    url: "https://fake.supabase.test",
-    anonKey: "fake-anon-key",
-    fetch: () =>
-      state === "failed"
-        ? Promise.reject(new Error("offline"))
-        : Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(body) }),
-  },
-  store: memoryStore(),
-  platform: "web",
-  copy: () => undefined,
-};
-
-const snapshot: SignInSnapshot =
-  state === "signedOut"
-    ? { kind: "email", busy: false, refusal: null }
-    : { kind: "signedIn", userId: PLAYER, busy: false, refusal: null };
-const signIn = {
-  getSnapshot: () => snapshot,
-  subscribe: () => () => undefined,
-  start: () => Promise.resolve(),
-  sendCode: () => Promise.resolve(),
-  enterCode: () => Promise.resolve(),
-  resendCode: () => Promise.resolve(),
-  useOtherEmail: () => undefined,
-  signOut: () => Promise.resolve(),
-  accessToken: () => Promise.resolve("token"),
-} satisfies SignIn;
-
-const opened = (what: string): void => {
-  document.body.dataset.opened = what;
-};
+const online = fakeOnline(state, body);
+const signIn = fakeSignIn(state);
 
 const store = memoryStore();
 if (state === "list") {

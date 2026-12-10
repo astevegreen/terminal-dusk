@@ -183,9 +183,9 @@ body:has(> #root > .home) {
   padding: 0;
   border: 0;
 }
+/* The group is named by its aria-label; its legend is never drawn. */
 .home-panel .difficulty legend {
-  padding: 0;
-  font-size: var(--home-small-size);
+  display: none;
 }
 .difficulty-row {
   display: grid;
@@ -215,9 +215,6 @@ body:has(> #root > .home) {
 .home-controls .difficulty {
   flex: 1;
   min-width: 0;
-}
-.home-panel .difficulty legend {
-  display: none;
 }
 .home-controls .difficulty-row label {
   position: relative;
