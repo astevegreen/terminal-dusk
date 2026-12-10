@@ -2,6 +2,7 @@
 // game against the AI a player gets (#686), the AI's difficulty those games start with (#508), and watch links.
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
+import { ContinueScreen } from "./home/ContinueScreen.tsx";
 import { Home } from "./home/HomeScreen.tsx";
 import type { Screen } from "./home/HomeScreen.tsx";
 import { OnlineScreen } from "./online/OnlineScreen.tsx";
@@ -21,6 +22,7 @@ import { tutorialEdition } from "./tutorial/edition.ts";
 import type { OwnedEntitlements } from "./tutorial/edition.ts";
 import { TutorialScreen } from "./tutorial/TutorialScreen.tsx";
 import { DEFAULT_TIER, useAiTier } from "./vsAi/difficulty.tsx";
+import type { SavedAiGame } from "./vsAi/savedGame.ts";
 import { VsAiScreen } from "./vsAi/VsAiScreen.tsx";
 import type { VsAiGame } from "./vsAi/VsAiScreen.tsx";
 
@@ -91,8 +93,16 @@ export function App({
   testMode = false,
   testPlaysGame,
 }: Readonly<AppProps>) {
-  // "testPlays" is Test mode's own route (#940), never an entry on the home panel.
-  const [screen, setScreen] = useState<"home" | Screen | "testPlays">("home");
+  // "testPlays" is Test mode's own route (#940), never an entry on the home panel. "continue" is Continue game.
+  const [screen, setScreen] = useState<"home" | Screen | "testPlays" | "continue">("home");
+  // What Continue game opened: an online game's match id, or a saved game against the AI on its entry's screen.
+  const [openMatch, setOpenMatch] = useState<string | null>(null);
+  const [resumed, setResumed] = useState<{ saved: SavedAiGame; entry: AiEntry } | null>(null);
+  const goHome = (): void => {
+    setOpenMatch(null);
+    setResumed(null);
+    setScreen("home");
+  };
   const [watching, setWatching] = useState(watch ?? null);
   // Held here, above the screens, so the panel and every game against the AI share one difficulty (#508).
   const [tier, chooseTier] = useAiTier(store);
@@ -167,11 +177,30 @@ export function App({
     }
     // The tutorial needs no account or entitlement: a guest plays it (#642), and an owner plays on past Era 1 (#647).
     if (screen === "tutorial") return tutorialRoute({ clock, newSeed, newAiSeed, entitlements });
+    if (screen === "continue")
+      return (
+        <ContinueScreen
+          store={store}
+          online={online}
+          signIn={signIn}
+          games={aiGames}
+          onOpenOnline={(matchId) => {
+            setOpenMatch(matchId);
+            setScreen("online");
+          }}
+          onContinueAi={(saved, entry) => {
+            setResumed({ saved, entry });
+            setScreen(entry);
+          }}
+          onBack={goHome}
+        />
+      );
     if (screen === "vsAi" || screen === "vsAiFree" || screen === "vsAiFuture") {
       const played = aiGames[screen];
+      const resume = resumed?.entry === screen ? resumed.saved : undefined;
       return (
         <VsAiScreen
-          key={screen}
+          key={resume ? "continue" : screen}
           clock={clock}
           newSeed={newSeed}
           newAiSeed={newAiSeed}
@@ -179,17 +208,17 @@ export function App({
           tier={tier}
           notice={notice}
           {...(store ? { store } : {})}
-          onBack={() => setScreen("home")}
-          onHome={() => setScreen("home")}
+          {...(resume ? { resume } : {})}
+          onBack={goHome}
+          onHome={goHome}
         />
       );
     }
     if (screen === "online") {
-      return onlineRoute(
-        { clock, game, online, signIn, timers },
-        () => setScreen("home"),
-        () => setScreen("vsAi"),
-      );
+      return onlineRoute({ clock, game, online, signIn, timers, openMatch }, goHome, () => {
+        setOpenMatch(null);
+        setScreen("vsAi");
+      });
     }
     return (
       <Home
@@ -205,6 +234,9 @@ export function App({
   };
   return <PurchaseDeskContext.Provider value={desk}>{page()}</PurchaseDeskContext.Provider>;
 }
+
+/** The home entries that open a game against the AI. */
+type AiEntry = "vsAi" | "vsAiFree" | "vsAiFuture";
 
 /** The games the app is given, any of them possibly left out. */
 type GivenGames = Readonly<{
@@ -280,12 +312,15 @@ export function onlineRoute(
     online,
     signIn,
     timers,
+    openMatch,
   }: Readonly<{
     clock: () => number;
     game?: VsAiGame | undefined;
     online?: OnlineSetup | undefined;
     signIn?: SignIn | undefined;
     timers: Timers;
+    /** A game to open at once (Continue game), or null for the lobby. */
+    openMatch?: string | null | undefined;
   }>,
   onBack: () => void,
   onPlayAi?: () => void,
@@ -303,6 +338,7 @@ export function onlineRoute(
       points={game ? pointsOf(game.ruleset) : undefined}
       affiliation={game?.cardAffiliation}
       onBack={onBack}
+      openMatch={openMatch ?? undefined}
     />
   );
 }
