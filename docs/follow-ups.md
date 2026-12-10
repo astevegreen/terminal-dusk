@@ -173,5 +173,10 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   `checks` on #988, 9 Dec 2026). List failures before notices, or leave the notices out of the failure report.
   [9 Dec 2026, orchestrator day run] Again on 10 Dec (main run 48521868809, #1007, #1008, #1010): the 16 hidden
   lines held a time-out in `packages/app/e2e/typeScale.test.ts`, found only by rerunning the tests under load.
+  #1011 fixed that test and gave five slow tests longer limits; whether `checks` still fails at random is unproven.
+- `packages/app/e2e/mapPicking.e2e.ts` fails at random on CI at phone size, at line 93 (`expectDimTapIgnored`: tapping
+  a dim country's marker does not open its details box) and at line 145; a rerun passes, and 24 local runs at 844x390
+  all passed. Find what the tap hits on CI (the failed job's Playwright trace) and fix the race. [10 Dec 2026, CI on
+  #1007 `e2e (5)` and three times on #1010 `e2e (1)`/`e2e (5)`]
 - The `e2e` job's Actions cache (#956) is the first in this repo, and a pull request can write a cache for its own
   scope. Add a comment in ci.yml against caching any gate input that way. [9 Dec 2026, agy on #956]
