@@ -203,7 +203,7 @@ type HostEffect = { notify: PlayerId } | { deadlineAt: number } | { finalize: tr
 - The clock lives here, never in the engine; `now` is always passed in.
 - A replay archive is one gzipped JSON file.
 
-**Rules out:** UI code that reads game tables in Supabase directly; separate rules paths for local and online games; replays that re-simulate with whatever engine is current.
+**Rules out:** UI code that reads game state from Supabase in any form other than frames (the match details Decision 5 lets players read, such as `match` rows for My games and Replays, are not game state); separate rules paths for local and online games; replays that re-simulate with whatever engine is current.
 
 ## 4. Everything game-specific is data in one schema
 
