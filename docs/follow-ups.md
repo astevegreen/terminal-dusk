@@ -18,7 +18,7 @@ paths: CLAUDE.md, Finishing, step 5; a night run lists them in the "Night shift 
 here). Whoever next finds agy answering runs `node tools/gemini-audit.mjs pr <n>` for each, opens one fix pull
 request for any blockers, and deletes the numbers here.
 
-- 962, 966, 968, 969, 970, 972, 973, 974, 976, 977, 979, 980, 982, 984, 985, 988, 991, 995, 996, 998, 999, 1000, 1002 (9 Dec: Gemini out of
+- 962, 966, 968, 969, 970, 972, 973, 974, 976, 977, 979, 980, 982, 984, 985, 988, 991, 995, 996, 998, 999, 1000, 1002, 1007 (9 Dec: Gemini out of
   usage until 12 Dec, Claude models until 15 Dec) (10 Dec night run: still out, Gemini until 12 Dec, Claude models
   until 15 Dec)
 
