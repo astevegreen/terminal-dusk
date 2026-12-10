@@ -61,6 +61,10 @@ request for any blockers, and deletes the numbers here.
   showing it; the rules and goldens do not change. Owner, 1 Dec 2026: "I approve all the recommendations from the
   decisions for owner." Delete this bullet when the engine ever sets an era without a map. [27 Nov 2026, #669]
 - `docs/architecture.md` Decision 6's "Rules out: UI code reading anything other than frames" has the same literal reading as Decision 3 had (the app also reads `match` rows for My games and Replays); reword it the same way. [10 Dec 2026, architect on #1014]
+- The Edge Functions' import maps (`packages/server/supabase/functions/*/deno.json`) pin
+  `@supabase/supabase-js@2.117.3` while the server package installs 2.120.0. No advisory covers 2.117.3; align them
+  in one minor bump and extend the zod check in `tools/edge-import-maps.test.mjs` to it. [10 Dec 2026, dependencies
+  review]
 
 ## Tests and tooling
 
