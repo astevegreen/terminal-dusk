@@ -3,6 +3,7 @@
 // six-region map, the learner as LIO against the Easy AI, so it names no scenario, side or opponent: only the first
 // cards drawn (`deckTop`, the engine's Setup.deckTop) and chapters of steps. The runner (host, #639) reads it.
 // tutorial.types.test.ts checks the kind lists below against the engine's unions.
+import "./zodSetup.ts";
 import * as z from "zod";
 import { condition, era1Card, lineText, side } from "./tutorialLines.ts";
 

@@ -40,6 +40,13 @@ request for any blockers, and deletes the numbers here.
 
 ## App, host and server
 
+- The Electron and Capacitor shells, once built, need their own content security policy (a meta tag, or Electron's
+  session headers): they never read the web build's `_headers` (`packages/app/securityHeaders.ts`). [10 Dec 2026,
+  client and shells review]
+- The pay page's policy (`payPolicy` in `packages/app/securityHeaders.ts`) is checked only with Paddle's script stood
+  in for; run one sandbox checkout on the preview once Paddle's sandbox is set up (#717) and widen it only by what
+  the browser reports refused. [10 Dec 2026, client and shells review]
+
 - On an intervention the Contingency draw card (`packages/app/src/game/contingencyDraw.tsx`, #907) and the country's
   "Draw N" chip (`countryFx`, #903) show the same draw one after the other; one presentation could serve both.
   [4 Dec 2026, builder's note on #907]

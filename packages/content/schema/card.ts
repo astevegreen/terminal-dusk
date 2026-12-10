@@ -1,6 +1,7 @@
 // The card schema: what one card file in packages/content/cards/ must hold (docs/architecture.md, section 4).
 // It accepts only what the engine can run; card.types.test.ts checks it against the engine's types.
 import type { Step } from "@terminal-dusk/engine";
+import "./zodSetup.ts";
 import * as z from "zod";
 
 /**
