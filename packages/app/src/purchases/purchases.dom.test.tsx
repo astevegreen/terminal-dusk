@@ -3,7 +3,8 @@
 // the offer and in the account area. The whole app, mounted in a stand-in page (happy-dom) against a fake server.
 // Nothing leaves the test, and the payment page is never opened: the address the app would open is recorded.
 import { act } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { preloadScreens } from "../lazyScreen.tsx";
 import { appGames } from "../appGames.ts";
 import { EntitledApp } from "../entitlements/EntitledApp.tsx";
 import { WEB_ROW, fakeEntitlements } from "../entitlements/test/fakeEntitlements.ts";
@@ -128,6 +129,9 @@ async function reachOffer(): Promise<void> {
     await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
   expect(screen.textContent).toContain(OFFER_TEXT);
 }
+
+// The screens off the first load (#1031) are fetched once, so each test below finds them at once.
+beforeAll(preloadScreens);
 
 describe("the Full Game offer on the web (#685)", () => {
   it("has an enabled buy button that, tapped signed out, opens sign-in and not the payment page", async () => {
