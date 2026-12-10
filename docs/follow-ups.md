@@ -21,6 +21,8 @@ request for any blockers, and deletes the numbers here.
 - 962, 966, 968, 969, 970, 972, 973, 974, 976, 977, 979, 980, 982, 984, 985, 988, 991, 995, 996, 998, 999, 1000, 1002, 1007, 1008, 1009, 1010, 1011 (9 Dec: Gemini out of
   usage until 12 Dec, Claude models until 15 Dec) (10 Dec night run: still out, Gemini until 12 Dec, Claude models
   until 15 Dec)
+- 1017, 1018, 1023, 1024, 1026, 1029, 1036, 1037, 1044, 1045, 1046, 1047, 1048, 1049, 1050, 1051 (10 Dec day run:
+  agy did not answer)
 
 ## Rules engine and content
 
@@ -170,7 +172,12 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - The `e2e` job's "Install Chromium" step (`.github/workflows/ci.yml`, 6-minute limit from #956) timed out on
   #980, #982, #983 and #988 on 9 Dec 2026 and failed a shard each time; a rerun passed. The browser is cached, so
   the time likely goes to `--with-deps` installing system libraries from apt. Retry the step once on time-out, or
-  install the libraries in a step that does not share the limit. [9 Dec 2026, orchestrator day run]
+  install the libraries in a step that does not share the limit. [9 Dec 2026, orchestrator day run] It recurred on
+  10 Dec 2026 in e2e (4) on #1026, #1037, #1047 and #1049, this time as apt's "no installation candidate" for a font
+  package; a rerun passed. A retry in that step needs the owner, because it is a workflow file. [10 Dec 2026,
+  orchestrator day run]
+- main's `db` job (run 48559802496, 10 Dec 2026) failed on a Docker registry "Rate exceeded" error and a port binding:
+  an infrastructure fault that passed on the next run. [10 Dec 2026, orchestrator day run]
 - When the gate's unit stage fails (`tools/gates/gate.mjs`), its report starts with the server's ~50 "checks did not
   run: no local Supabase keys" notices and cuts off at "... (N more)", so the failing test's name never shows (CI
   `checks` on #988, 9 Dec 2026). List failures before notices, or leave the notices out of the failure report.
