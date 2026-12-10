@@ -368,4 +368,7 @@ watch link, as today.
 - **Settings** holds Move speed, sound volume and the default AI difficulty, and, when you are signed in, the account
   items: sign out and delete account. The home panel keeps its mute toggle.
 - **Map labels:** a region label too long to clear its countries gets a shorter name on the map; countries do not move
-  for a label. The plaques that touch a region's edge by a pixel or two stay as they are.
+  for a label. The plaques that touch a region's edge by a pixel or two stay as they are. The owner chose the short
+  name **Eurasia** for Eastern Europe and Central Asia (10 Dec 2026, over "E. Europe & C. Asia"); it is the map label
+  only (`regionShort` in `sixRegionLayout.ts`), planned on one line, and the region's full name stays in the Details
+  panel, the rules text and for a screen reader.

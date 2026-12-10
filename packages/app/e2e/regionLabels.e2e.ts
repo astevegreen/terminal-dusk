@@ -5,7 +5,6 @@
 // folder and attached.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { sixRegionMapConfig } from "@terminal-dusk/host/first-deck";
 import { LABEL, labelSize } from "../src/game/map/layout.ts";
 import { answerTowardPlacing, closeOpeningPanel, countryButtons, nextDecision, tapCountry } from "./answer.ts";
 import { mapForm, tapRegion } from "./mapTaps.ts";
@@ -112,9 +111,10 @@ test("six region labels sit on the whole map, each with both sides' points, over
     for (const label of await labels.all())
       expect((await label.boundingBox())!.width, (await label.textContent())!).toBeLessThanOrEqual(LABEL.w);
     // Each real box fits inside the size its region's label is planned at (labelSize in layout.ts, #905).
-    const names = new Map(sixRegionMapConfig().setup.map!.regions.map((r) => [r.id, r.name]));
     for (const { name, box } of (await boxesOnMap(page)).labels) {
-      const planned = labelSize(names.get(name)!);
+      // Planned at the name the label shows (the layout's short one: "Eurasia" is one line), read from the page.
+      const shown = await map.locator(`.dm-region[data-region="${name}"] .dm-label-name`).textContent();
+      const planned = labelSize(shown!);
       expect(box.right - box.left, `${name} width`).toBeLessThanOrEqual(planned.w + 0.5);
       expect(box.bottom - box.top, `${name} height`).toBeLessThanOrEqual(planned.h + 0.5);
     }
