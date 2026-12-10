@@ -162,7 +162,3 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   [10 Dec 2026, #1016]
 - The `e2e` job's Actions cache (#956) is the first in this repo, and a pull request can write a cache for its own
   scope. Add a comment in ci.yml against caching any gate input that way. [9 Dec 2026, agy on #956]
-- When a decision with dimmed-country reasons starts or ends, the map's markers change order (`markerOrder.ts`, #1021)
-  and React moves their nodes; Chrome may drop keyboard focus from a moved node to the page. No e2e presses Enter on a
-  pick in a closed-region decision and checks focus is still inside `.dm-markers` (or on the next decision's first pick).
-  [10 Dec 2026, reviewer on #1021]
