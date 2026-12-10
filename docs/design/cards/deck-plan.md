@@ -1,6 +1,6 @@
 # First deck: plan
 
-Status: stage 1 design, awaiting the owner's review. Nothing here is a rule of the game; it is cards only.
+Status: stage 1 design, built as cards in stages 2-5 (docs/design/cards/progress.md). The owner has answered the owner questions below that are marked Answered; the others stay open. Nothing here is a rule of the game; it is cards only.
 Later stages build the JSON from the per-era files. The Notion "Card concepts" database was the starting point;
 every card here is also a Notion row with Status "Draft".
 

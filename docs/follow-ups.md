@@ -57,10 +57,7 @@ request for any blockers, and deletes the numbers here.
   sets it only with a map), and the app hides the "Era not shown yet" line (status bar and Details panel) instead of
   showing it; the rules and goldens do not change. Owner, 1 Dec 2026: "I approve all the recommendations from the
   decisions for owner." Delete this bullet when the engine ever sets an era without a map. [27 Nov 2026, #669]
-- `docs/architecture.md` Decision 3's "Rules out: UI code that reads game tables in Supabase directly" reads, taken
-  word for word, against the app's `match` reads (My games, `online/myGames.ts`; the home menu's Replays,
-  `online/myReplays.ts`), which Decision 5's table allows. A wording change saying it means game state (frames only)
-  would settle it; it changes no Decision's substance. [10 Dec 2026, architect on the Replays screen]
+- `docs/architecture.md` Decision 6's "Rules out: UI code reading anything other than frames" has the same literal reading as Decision 3 had (the app also reads `match` rows for My games and Replays); reword it the same way. [10 Dec 2026, architect on #1014]
 
 - Every dimmed country with a reason is now a Tab stop on the drawn map (`packages/app/src/game/map/Marker.tsx`), in
   DOM order among the glowing ones: a closed region or a "Not enough points" placing adds a dozen or so stops between
