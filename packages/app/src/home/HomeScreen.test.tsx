@@ -19,6 +19,7 @@ const ENTRIES: readonly (readonly [string, Screen])[] = [
   [ERA_1_FREE_BUTTON, "vsAiFree"],
   ["Tutorial", "tutorial"],
   ["Play online", "online"],
+  ["Replays", "replays"],
   ["Settings", "settings"],
   ["Test mode", "testMode"],
 ];

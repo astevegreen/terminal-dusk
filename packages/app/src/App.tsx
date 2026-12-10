@@ -94,7 +94,7 @@ export function App({
   testPlaysGame,
 }: Readonly<AppProps>) {
   // "testPlays" is Test mode's own route (#940), never an entry on the home panel.
-  const [screen, setScreen] = useState<"home" | Screen | "testPlays" | "replays">("home");
+  const [screen, setScreen] = useState<"home" | Screen | "testPlays">("home");
   const [watching, setWatching] = useState(watch ?? null);
   // Held here, above the screens, so the panel and every game against the AI share one difficulty (#508).
   const [tier, chooseTier] = useAiTier(store);
@@ -179,7 +179,7 @@ export function App({
     }
     // The home menu's Replays (docs/design/screen-layout.md): a game picked there opens as its watch link would, and
     // Back from the viewer comes back to the list.
-    if (screen === "replays" && online) {
+    if (screen === "replays") {
       return (
         <ReplaysScreen
           online={online}

@@ -15,7 +15,8 @@ import { ReplaysView } from "./ReplaysView.tsx";
 export const SIGN_IN_NOTE = "Sign in to see the replays of your online games.";
 
 export type ReplaysScreenProps = {
-  online: OnlineSetup;
+  /** Supabase and the stored session; left out when this build has no online play, and the screen says so. */
+  online?: OnlineSetup | undefined;
   /** The app's sign-in session; left out, the screen makes its own from `online`. */
   signIn?: SignIn | undefined;
   clock: () => number;
@@ -32,7 +33,9 @@ function SignedIn({
   clock,
   onOpen,
   onBack,
-}: Readonly<Omit<ReplaysScreenProps, "signIn"> & { signIn: SignIn; playerId: string }>) {
+}: Readonly<
+  Omit<ReplaysScreenProps, "signIn" | "online"> & { online: OnlineSetup; signIn: SignIn; playerId: string }
+>) {
   const [replays, setReplays] = useState<LobbyResult<MyGame[]> | null>(null);
   const [now, setNow] = useState(clock);
   const [asks, setAsks] = useState(0);
@@ -57,8 +60,18 @@ function SignedIn({
   return <ReplaysView replays={replays} now={now} onOpen={onOpen} onRetry={retry} onBack={onBack} />;
 }
 
-/** The Replays screen. */
+/** The Replays screen. With no online play in this build, the email step with Send code off, as Play online shows. */
 export function ReplaysScreen(props: Readonly<ReplaysScreenProps>) {
+  const { online, onBack } = props;
+  if (online === undefined) {
+    const snapshot = { kind: "email", busy: false, refusal: null } as const;
+    return <SignInView snapshot={snapshot} actions={null} onBack={onBack} title="Replays" note={SIGN_IN_NOTE} />;
+  }
+  return <ReplaysFlow {...props} online={online} />;
+}
+
+/** The screen with online play set up: the sign-in steps until signed in, then the list. */
+function ReplaysFlow(props: Readonly<ReplaysScreenProps & { online: OnlineSetup }>) {
   const { online, signIn: given, clock, onBack } = props;
   const [signIn] = useState(() => given ?? createSignIn({ auth: online.auth, store: online.store, now: clock }));
   const snapshot = useSyncExternalStore(signIn.subscribe, signIn.getSnapshot, signIn.getSnapshot);
