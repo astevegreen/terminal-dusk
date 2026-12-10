@@ -42,6 +42,11 @@ describe("copyJson", () => {
     expect(original).toEqual({ a: [1, { b: [2, 3] }], c: { d: { e: 4 } } });
   });
 
+  it("keeps a key named __proto__ as an ordinary key, as JSON.parse does", () => {
+    const value = JSON.parse('{"__proto__":{"a":1},"b":2}') as unknown;
+    expect(JSON.stringify(copyJson(value))).toBe('{"__proto__":{"a":1},"b":2}');
+  });
+
   it("turns -0 into 0 and NaN into null, as JSON does", () => {
     expect(Object.is(copyJson({ n: -0 }).n, 0)).toBe(true);
     expect(copyJson([Number.NaN, undefined])).toEqual([null, null]);
