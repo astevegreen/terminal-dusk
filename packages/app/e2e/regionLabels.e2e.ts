@@ -5,7 +5,8 @@
 // folder and attached.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { LABEL } from "../src/game/map/layout.ts";
+import { sixRegionMapConfig } from "@terminal-dusk/host/first-deck";
+import { LABEL, labelSize } from "../src/game/map/layout.ts";
 import { answerTowardPlacing, closeOpeningPanel, countryButtons, nextDecision, tapCountry } from "./answer.ts";
 import { mapForm, tapRegion } from "./mapTaps.ts";
 import { shoot } from "./measure.ts";
@@ -107,9 +108,18 @@ test("six region labels sit on the whole map, each with both sides' points, over
   await expect.poll(() => labelsInTheWay(page)).toEqual([]);
   // On a phone no label is wider than the room the layout keeps for it (LABEL in layout.ts), whatever fonts the
   // system has.
-  if (page.viewportSize()!.width < 1000)
+  if (page.viewportSize()!.width < 1000) {
     for (const label of await labels.all())
       expect((await label.boundingBox())!.width, (await label.textContent())!).toBeLessThanOrEqual(LABEL.w);
+    // Each real box fits inside the size its region's label is planned at (labelSize in layout.ts, #905).
+    const names = new Map(sixRegionMapConfig().setup.map!.regions.map((r) => [r.id, r.name]));
+    for (const { name, box } of (await boxesOnMap(page)).labels) {
+      const planned = labelSize(names.get(name)!);
+      // Only the height is held to the planned size: a one-line name measured 79 px wide on CI's fonts against the
+      // planned 74, so the width stays held to LABEL.w above until the plan's width is settled.
+      expect(box.bottom - box.top, `${name} height`).toBeLessThanOrEqual(planned.h + 0.5);
+    }
+  }
   // Every side names itself and ends with the region's points now, as the engine works them out.
   for (const text of await labelStandings(map))
     expect(text).toMatch(/: lio (none|present|ahead|all) \d+ \| sae (none|present|ahead|all) \d+$/);
