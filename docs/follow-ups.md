@@ -30,7 +30,7 @@ request for any blockers, and deletes the numbers here.
   command; the run's per-card tables and its tech race attempts (SAE 4, LIO 0 in 100 games) are a start.
   [27 Nov 2026, balance re-measure; owner kept the numbers]
   Decided, no AI change: #694 closed. Over 100 Hard games, LIO beat SAE 65-31-4. Owner, 1 Dec 2026: "I approve all
-  the recommendations from the decisions for owner." Reopen only if a later measure shows Hard worse as SAE.
+  the recommendations from the decisions for owner." Reopen only if a later measure shows Hard worse as SAE. Re-measured 10 Dec at e7c49a09: LIO 51-46-3 over 100 games, no runaway; see docs/proposals/hard-ai-sae.md.
 
 ## App, host and server
 
