@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 // The move's notes' observer on a real `.game > .dm-area + .move-notes` tree (#1028): it finds the notes by the real
-// selector, and it ignores a tap on the notes for a moment after their content changed, so a note that lands under a
-// finger already on its way to a country does not take that tap. No animation: only the time of the last change.
+// selector, and it ignores a tap on a note for a moment after that note was added, so a note that lands under a finger already
+// on its way to a country does not take that tap, and leaves a control that was already there alone. No animation: only
+// the time a note appeared.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MapControl } from "./mapControlTypes.ts";
 import { NOTES_TAP_GUARD_MS, watchNotes } from "./notesWatch.ts";
@@ -48,11 +49,25 @@ function build() {
   return { area, notes, chip, made, shown, stop, taps };
 }
 
-/** Lets the notes' content change and the observer see it. */
-async function changeNotes(notes: HTMLElement): Promise<void> {
-  notes.append(document.createTextNode(" more"));
+/** Puts a new note into the notes, counting the taps it gets, and lets the observer see it. */
+async function addNote(notes: HTMLElement, taps: () => void, wrap = false): Promise<HTMLElement> {
+  const note = document.createElement("button");
+  note.textContent = "new note";
+  note.addEventListener("click", taps);
+  note.addEventListener("pointerdown", taps);
+  if (wrap) {
+    const box = document.createElement("div");
+    box.append(note);
+    notes.append(box);
+  } else notes.append(note);
   await Promise.resolve();
+  return note;
 }
+
+const tap = (el: Element): void => {
+  el.dispatchEvent(new Event("pointerdown", { bubbles: true, cancelable: true }));
+  el.dispatchEvent(new Event("click", { bubbles: true, cancelable: true }));
+};
 
 describe("watching the move's notes in a real tree", () => {
   it("finds the notes beside the map by the real selector and frames the aimed region when they grow over a country", () => {
@@ -63,34 +78,65 @@ describe("watching the move's notes in a real tree", () => {
     expect(shown).toHaveBeenCalledWith("east");
   });
 
-  it("a tap on the notes right after their content changed does nothing", async () => {
-    const { notes, chip, taps } = build();
-    await changeNotes(notes);
+  it("a tap on a note that was added a moment ago does nothing", async () => {
+    const { notes, taps } = build();
+    const note = await addNote(notes, taps);
     now += NOTES_TAP_GUARD_MS - 1;
-    chip.dispatchEvent(new Event("pointerdown", { bubbles: true, cancelable: true }));
-    chip.dispatchEvent(new Event("click", { bubbles: true, cancelable: true }));
+    tap(note);
     expect(taps).not.toHaveBeenCalled();
   });
 
-  it("a tap on the notes after the guard time counts", async () => {
-    const { notes, chip, taps } = build();
-    await changeNotes(notes);
+  it("a tap on something inside a note that was added a moment ago does nothing", async () => {
+    const { notes, taps } = build();
+    const note = await addNote(notes, taps, true);
+    tap(note);
+    expect(taps).not.toHaveBeenCalled();
+  });
+
+  it("a tap on a note counts once the guard time has passed", async () => {
+    const { notes, taps } = build();
+    const note = await addNote(notes, taps);
     now += NOTES_TAP_GUARD_MS + 1;
-    chip.dispatchEvent(new Event("click", { bubbles: true, cancelable: true }));
+    tap(note);
+    expect(taps).toHaveBeenCalledTimes(2);
+  });
+
+  it("a chip that was already there is tapped at once, whatever else changes in the notes", async () => {
+    const { notes, chip, taps } = build();
+    await addNote(notes, () => {});
+    notes.append(document.createTextNode(" more"));
+    await Promise.resolve();
+    tap(chip);
+    expect(taps).toHaveBeenCalledTimes(2);
+  });
+
+  it("a chip put back in place of itself keeps its age, so a tap on it right then counts", async () => {
+    const { chip, taps } = build();
+    const again = chip.cloneNode(true) as HTMLElement;
+    again.addEventListener("click", taps);
+    chip.replaceWith(again);
+    await Promise.resolve();
+    tap(again);
     expect(taps).toHaveBeenCalledOnce();
   });
 
-  it("a tap on the notes that were there from the start counts", () => {
-    const { chip, taps } = build();
-    chip.dispatchEvent(new Event("click", { bubbles: true, cancelable: true }));
-    expect(taps).toHaveBeenCalledOnce();
+  it("a note replaced by one that reads differently is new, so a tap on it right then does nothing", async () => {
+    const { notes, chip, taps } = build();
+    const other = document.createElement("button");
+    other.textContent = "another chip";
+    other.addEventListener("click", taps);
+    chip.replaceWith(other);
+    await Promise.resolve();
+    tap(other);
+    expect(taps).not.toHaveBeenCalled();
+    expect(notes.contains(other)).toBe(true);
   });
 
   it("the guard goes when watching stops", async () => {
-    const { notes, chip, stop, taps } = build();
-    await changeNotes(notes);
+    const { notes, stop, taps } = build();
+    const note = await addNote(notes, taps);
     stop();
-    chip.dispatchEvent(new Event("click", { bubbles: true, cancelable: true }));
-    expect(taps).toHaveBeenCalledOnce();
+    tap(note);
+    expect(taps).toHaveBeenCalledTimes(2);
   });
 });
