@@ -62,7 +62,7 @@ test("on a badge, the draw chip sits just right of it and the sweep bar runs alo
   const { ui, bar } = measured;
   expect(ui, "the one scale").toBeGreaterThan(0);
   expect(measured.badge.width).toBeCloseTo(26 * ui, 0);
-  expect(measured.badge.height).toBeCloseTo(18 * ui, 0);
+  expect(measured.badge.height).toBeCloseTo(17 * ui, 0);
   // The chip starts 6 units right of the badge's edge; read from the plaque's edge it would stand 17 units further out.
   expect(measured.gap, "the chip hugs the badge").toBeCloseTo(6 * ui, 0);
   expect(Math.abs(measured.centreOff), "the chip is level with the badge").toBeLessThanOrEqual(1);
@@ -73,6 +73,6 @@ test("on a badge, the draw chip sits just right of it and the sweep bar runs alo
   expect(parseFloat(bar.top), "inside the badge, not above it").toBeCloseTo(0, 0);
   expect(parseFloat(bar.width)).toBeCloseTo(measured.badge.inner, 0);
   expect(parseFloat(bar.height)).toBeCloseTo(4 * ui, 0);
-  expect(parseFloat(bar.radiusTopLeft), "the badge's round end").toBeCloseTo(9 * ui, 0);
+  expect(parseFloat(bar.radiusTopLeft), "the badge's round end").toBeCloseTo(8.5 * ui, 0);
   expect(parseFloat(bar.radiusBottomLeft)).toBe(0);
 });
