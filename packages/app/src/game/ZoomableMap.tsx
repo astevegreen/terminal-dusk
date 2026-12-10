@@ -19,7 +19,9 @@ import type { DetailsPlace } from "./map/detailsPlace.ts";
 import { countryFacts } from "./map/countryFacts.ts";
 import type { View } from "./map/fitTransform.ts";
 import { markerExtent, regionExtent } from "./map/layout.ts";
-import type { MapLayout, Rect, Size } from "./map/layout.ts";
+import type { Size } from "./map/layout.ts";
+import { plaqueRect, regionOf } from "./map/mapRegions.ts";
+import { watchNotes } from "./map/notesWatch.ts";
 import { layoutFor } from "./map/layoutFor.ts";
 import { regionCycle, stepRegion } from "./map/regionCycle.ts";
 import { headerRoom, notesWidth, showInHeader } from "./map/RegionHeader.tsx";
@@ -60,28 +62,6 @@ type ZoomableMapProps = {
 
 /** The open details box: which country, and which way it opens. */
 type Open = { country: CountryId; place: (box: Size) => DetailsPlace };
-
-/** `country`'s region and the box around its countries, which a badge's tap frames to zoom into it (#772). */
-function regionOf(
-  layout: MapLayout | undefined,
-  pub: PublicState,
-  country: CountryId,
-): { id: RegionId; rect: Rect } | undefined {
-  const countries = pub.map?.countries ?? [];
-  const id = countries.find((c) => c.id === country)?.region;
-  if (id === undefined || layout === undefined) return undefined;
-  const rect = regionExtent(layout, countries, id);
-  return rect === undefined ? undefined : { id, rect };
-}
-
-/** A rectangle the size of a plaque on screen, in layout units at `scale`, centred on the country (to reveal it). */
-function plaqueRect(layout: MapLayout | undefined, ctl: MapControl | null, country: CountryId): Rect | undefined {
-  const at = layout?.countries[country];
-  const scale = ctl?.scale() ?? 0;
-  if (at === undefined || ctl === null || scale <= 0) return undefined;
-  const { w, h } = ctl.plaque();
-  return { x: at.x - w / scale / 2, y: at.y - h / scale / 2, w: w / scale, h: h / scale };
-}
 
 function ZoomableMapInner({
   pub: held,
@@ -214,6 +194,16 @@ function ZoomableMapInner({
   const w = layout?.size.w ?? 0;
   const h = layout?.size.h ?? 0;
 
+  /** Zooms the drawn map to a region: its countries, or its rectangle when none of them is drawn. */
+  const showRegion = (id: RegionId): void => {
+    if (layout === undefined) return;
+    const rect = regionExtent(layout, pub.map?.countries ?? [], id) ?? layout.regions[id];
+    if (rect !== undefined) control.current?.show(rect, id);
+  };
+  // The notes' observer outlives the render its effect ran in: it reads the latest render's showRegion through this.
+  const regionShower = useRef(showRegion);
+  regionShower.current = showRegion;
+
   // Re-run only when the drawing's size changes or the drawn map is shown, so new frames keep the view.
   useLayoutEffect(() => {
     if (mode !== "map" || viewport.current === null || wrapper.current === null || layout === undefined) return;
@@ -230,46 +220,15 @@ function ZoomableMapInner({
     };
     const made = controlMap(area, wrapper.current, { w, h }, saved, frame);
     control.current = made;
-    // The move's notes stand below the header when zoomed in, and the zoom keeps that room clear (headerRoom): a note
-    // that grows, shrinks or appears (a longer summary, more chips) measures it again and frames the region anew.
-    const notes = area.closest(".game")?.querySelector(":scope > .move-notes") ?? null;
-    const overCountry = (within: HTMLElement, over: Element): boolean => {
-      const n = over.getBoundingClientRect();
-      return [...within.querySelectorAll(".dm-marker")].some((m) => {
-        const r = m.getBoundingClientRect();
-        return r.width > 0 && r.right > n.left && r.left < n.right && r.bottom > n.top && r.top < n.bottom;
-      });
-    };
-    // The first report only says how large they are at the start; the map is already measured then.
-    let noted: number | undefined;
-    const watch =
-      notes === null || typeof ResizeObserver === "undefined"
-        ? null
-        : new ResizeObserver((entries) => {
-            const height = entries[0]?.contentRect.height;
-            const changed = noted !== undefined && height !== noted;
-            noted = height;
-            if (!changed) return;
-            made.resize();
-            // A region the zoom was aimed at is framed again when the notes' new size lies over a country.
-            const aimed = made.aimed();
-            if (aimed !== undefined && !made.isWhole() && overCountry(area, notes)) showRegion(aimed);
-          });
-    if (notes !== null) watch?.observe(notes);
+    const unwatch = watchNotes(area, made, regionShower);
     return () => {
-      watch?.disconnect();
+      unwatch();
       made.dispose();
       control.current = null;
     };
     // The layout is the same object for a map of the same size (layoutFor), so the size stands for it.
   }, [mode, w, h]);
 
-  /** Zooms the drawn map to a region: its countries, or its rectangle when none of them is drawn. */
-  const showRegion = (id: RegionId): void => {
-    if (layout === undefined) return;
-    const rect = regionExtent(layout, pub.map?.countries ?? [], id) ?? layout.regions[id];
-    if (rect !== undefined) control.current?.show(rect, id);
-  };
   // The scoring walk (#777) zooms to each region it shows, and back to the whole map when it ends.
   const scoring = useContext(ScoringFocus);
   const walked = useRef(false);
