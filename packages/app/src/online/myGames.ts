@@ -23,7 +23,8 @@ export type MyGame = {
 /** The only columns read: never `seed`. */
 export const MY_GAMES_COLUMNS = "match_id,lio_player,sae_player,status,updated_at,ranked";
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** A player id the read may put into its filter. */
+export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** A fresh copy of a complete `GameStatus`, or null. */
 function gameStatus(v: unknown): GameStatus | null {
@@ -37,7 +38,8 @@ function gameStatus(v: unknown): GameStatus | null {
 /** A player column's value: an id, or null for a player who deleted their account. */
 const isSeat = (v: unknown): v is string | null => v === null || typeof v === "string";
 
-function myGame(row: unknown, playerId: string): MyGame | null {
+/** One `match` row read as `playerId`'s game, or null when it is malformed or not theirs. Shared with myReplays.ts. */
+export function myGame(row: unknown, playerId: string): MyGame | null {
   if (!isObject(row)) return null;
   const { match_id, lio_player, sae_player, updated_at } = row;
   if (typeof match_id !== "string" || match_id === "") return null;

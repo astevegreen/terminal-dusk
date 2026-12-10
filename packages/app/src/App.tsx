@@ -6,6 +6,7 @@ import { Home } from "./home/HomeScreen.tsx";
 import type { Screen } from "./home/HomeScreen.tsx";
 import { OnlineScreen } from "./online/OnlineScreen.tsx";
 import { replayLoader } from "./online/replayHttp.ts";
+import { ReplaysScreen } from "./online/replays/ReplaysScreen.tsx";
 import { WatchScreen } from "./online/watch/WatchScreen.tsx";
 import { cardAffiliation as fixtureAffiliation, cardName, cardQuestion } from "./testMode/fixture.ts";
 import type { OnlineSetup } from "./online/OnlineScreen.tsx";
@@ -92,7 +93,7 @@ export function App({
   testPlaysGame,
 }: Readonly<AppProps>) {
   // "testPlays" is Test mode's own route (#940), never an entry on the home panel.
-  const [screen, setScreen] = useState<"home" | Screen | "testPlays">("home");
+  const [screen, setScreen] = useState<"home" | Screen | "testPlays" | "replays">("home");
   const [watching, setWatching] = useState(watch ?? null);
   // Held here, above the screens, so the panel and every game against the AI share one difficulty (#508).
   const [tier, chooseTier] = useAiTier(store);
@@ -126,21 +127,12 @@ export function App({
   );
   const page = (): ReactNode => {
     if (watching !== null && online) {
-      const play = {
-        clock,
-        timers,
-        label: game?.cardName ?? cardName,
-        question: game?.cardQuestion ?? cardQuestion,
-        rules: game?.cardRules,
-        points: game ? pointsOf(game.ruleset) : undefined,
-        affiliation: game?.cardAffiliation ?? fixtureAffiliation,
-      };
       return (
         <WatchScreen
           key={watching}
           auth={online.auth}
           matchId={watching}
-          play={play}
+          play={watchPlay(game, clock, timers)}
           loadReplay={watchReplay}
           onBack={() => setWatching(null)}
         />
@@ -183,6 +175,19 @@ export function App({
         />
       );
     }
+    // The home menu's Replays (docs/design/screen-layout.md): a game picked there opens as its watch link would, and
+    // Back from the viewer comes back to the list.
+    if (screen === "replays" && online) {
+      return (
+        <ReplaysScreen
+          online={online}
+          signIn={signIn}
+          clock={clock}
+          onOpen={setWatching}
+          onBack={() => setScreen("home")}
+        />
+      );
+    }
     if (screen === "online") {
       return onlineRoute(
         { clock, game, online, signIn, timers },
@@ -203,6 +208,19 @@ export function App({
     );
   };
   return <PurchaseDeskContext.Provider value={desk}>{page()}</PurchaseDeskContext.Provider>;
+}
+
+/** What watching a game draws with: the game's card names, questions and rules, or the developer fixture's. */
+function watchPlay(game: VsAiGame | undefined, clock: () => number, timers: Timers) {
+  return {
+    clock,
+    timers,
+    label: game?.cardName ?? cardName,
+    question: game?.cardQuestion ?? cardQuestion,
+    rules: game?.cardRules,
+    points: game ? pointsOf(game.ruleset) : undefined,
+    affiliation: game?.cardAffiliation ?? fixtureAffiliation,
+  };
 }
 
 /** The games the app is given, any of them possibly left out. */

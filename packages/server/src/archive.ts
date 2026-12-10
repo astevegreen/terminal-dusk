@@ -3,12 +3,12 @@
 // Clients get only `servedReplay`'s four fields, never the seed, setup, move log or players. Replays are kept for
 // 5 days after the game ends (owner's decision, 2 Dec 2026); past that they are never rebuilt.
 import type { Ruleset } from "@terminal-dusk/engine";
-import { hostArchive } from "@terminal-dusk/host";
+import { hostArchive, REPLAY_KEEP_MS } from "@terminal-dusk/host";
 import type { MatchRecord, MatchSecret, PlayerId, ReplayArchive } from "@terminal-dusk/host";
 import type { ArchiveStore } from "./archiveStore.ts";
 
-/** How long a finished game's replay is kept and served: 5 days after the finishing step was saved. */
-export const REPLAY_KEEP_MS = 5 * 24 * 60 * 60 * 1000;
+/** How long a finished game's replay is kept and served (host replayKeep.ts, shared with the app's Replays list). */
+export { REPLAY_KEEP_MS };
 
 /**
  * Whether a finished match's replay has expired at `now`. The game's end is the record's `updatedAt` (the match row's
