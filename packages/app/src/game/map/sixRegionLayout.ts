@@ -141,7 +141,7 @@ export const SIX_REGION_LAYOUT: MapLayout = {
   regionShort: {
     americas: "Americas",
     "middle-east-north-africa": "Mid. East & N. Africa",
-    "eastern-europe-central-asia": "E. Europe & C. Asia",
+    "eastern-europe-central-asia": "Eurasia",
     "east-south-asia": "East & South Asia",
   },
   // Each label's centre (#773): in open water or open land inside its region's rectangle, clear of every country as

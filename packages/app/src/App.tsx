@@ -6,6 +6,7 @@ import { Home } from "./home/HomeScreen.tsx";
 import type { Screen } from "./home/HomeScreen.tsx";
 import { OnlineScreen } from "./online/OnlineScreen.tsx";
 import { replayLoader } from "./online/replayHttp.ts";
+import { ReplaysScreen } from "./online/replays/ReplaysScreen.tsx";
 import { WatchScreen } from "./online/watch/WatchScreen.tsx";
 import { cardAffiliation as fixtureAffiliation, cardName, cardQuestion } from "./testMode/fixture.ts";
 import type { OnlineSetup } from "./online/OnlineScreen.tsx";
@@ -173,6 +174,19 @@ export function App({
           notice={notice}
           onBack={() => setScreen("home")}
           onHome={() => setScreen("home")}
+        />
+      );
+    }
+    // The home menu's Replays (docs/design/screen-layout.md): a game picked there opens as its watch link would, and
+    // Back from the viewer comes back to the list.
+    if (screen === "replays") {
+      return (
+        <ReplaysScreen
+          online={online}
+          signIn={signIn}
+          clock={clock}
+          onOpen={setWatching}
+          onBack={() => setScreen("home")}
         />
       );
     }

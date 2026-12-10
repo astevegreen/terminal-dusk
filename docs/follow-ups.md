@@ -18,7 +18,7 @@ paths: CLAUDE.md, Finishing, step 5; a night run lists them in the "Night shift 
 here). Whoever next finds agy answering runs `node tools/gemini-audit.mjs pr <n>` for each, opens one fix pull
 request for any blockers, and deletes the numbers here.
 
-- 962, 966, 968, 969, 970, 972, 973, 974, 976, 977, 979, 980, 982, 984, 985, 988, 991, 995, 996, 998, 999, 1000, 1002, 1007 (9 Dec: Gemini out of
+- 962, 966, 968, 969, 970, 972, 973, 974, 976, 977, 979, 980, 982, 984, 985, 988, 991, 995, 996, 998, 999, 1000, 1002, 1007, 1008, 1010 (9 Dec: Gemini out of
   usage until 12 Dec, Claude models until 15 Dec) (10 Dec night run: still out, Gemini until 12 Dec, Claude models
   until 15 Dec)
 
@@ -40,11 +40,6 @@ request for any blockers, and deletes the numbers here.
 - The hand strip at 1280x800 has about 6 px to spare in a wide fallback font since the Contingency stacks (#907; the
   names check at `packages/app/e2e/largeScreen.e2e.ts:148`): the next strip item needs its width from somewhere, or
   the strip a second row. [4 Dec 2026, CI on Linux on #907]
-- Decided (owner, 10 Dec 2026: "Approve your recommendations"): the Eastern Europe and Central Asia label, which
-  lies over Kazakhstan at every place in its region at its real two-line size (`labelSize`,
-  `packages/app/src/game/map/layout.ts`; `labelPlaces.test.ts` lists the overlap as known), gets a shorter name on the
-  map instead of countries moving. The short name itself is still the owner's: "Central Asia" would leave out Estonia,
-  Belarus, Ukraine and Crimea. [4 Dec 2026, #905; decided 10 Dec 2026]
 - The card in play's folded tab (#775, `packages/app/src/game/playedCard.css`) lies over the map's bottom left
   corner, which only today's six-region layout leaves empty at Whole map; a new map (#479) must keep that corner clear
   (`e2e/cardFace.e2e.ts` `expectClearOf` fails if a country lands there). Zoomed views already keep clear of it
@@ -62,9 +57,12 @@ request for any blockers, and deletes the numbers here.
   sets it only with a map), and the app hides the "Era not shown yet" line (status bar and Details panel) instead of
   showing it; the rules and goldens do not change. Owner, 1 Dec 2026: "I approve all the recommendations from the
   decisions for owner." Delete this bullet when the engine ever sets an era without a map. [27 Nov 2026, #669]
-- Decided (owner, 10 Dec 2026), to build: the home menu's Continue game and Replays screens, as
-  `docs/design/screen-layout.md` "Home menu screens" now settles them. Each screen's pull request deletes its part of
-  this bullet. [10 Dec 2026, night run scout; owner's answers]
+- Decided (owner, 10 Dec 2026), to build: the home menu's Continue game screen, as
+  `docs/design/screen-layout.md` "Home menu screens" now settles it. Its pull request deletes this bullet. [10 Dec 2026, night run scout; owner's answers]
+- `docs/architecture.md` Decision 3's "Rules out: UI code that reads game tables in Supabase directly" reads, taken
+  word for word, against the app's `match` reads (My games, `online/myGames.ts`; the home menu's Replays,
+  `online/myReplays.ts`), which Decision 5's table allows. A wording change saying it means game state (frames only)
+  would settle it; it changes no Decision's substance. [10 Dec 2026, architect on the Replays screen]
 
 - Every dimmed country with a reason is now a Tab stop on the drawn map (`packages/app/src/game/map/Marker.tsx`), in
   DOM order among the glowing ones: a closed region or a "Not enough points" placing adds a dozen or so stops between

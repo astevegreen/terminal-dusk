@@ -63,6 +63,12 @@ export const SCREEN_ROWS: Record<Screen, Row> = {
     root: "main.screen",
     button: "main.screen button:enabled",
   },
+  replays: {
+    name: "Replays (sign-in, online play not set up)",
+    open: fromHome("Replays"),
+    root: "main.screen",
+    button: "main.screen button:enabled",
+  },
   settings: {
     name: "Settings",
     open: fromHome("Settings"),
