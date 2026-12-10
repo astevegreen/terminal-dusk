@@ -18,6 +18,7 @@ const ENTRIES: readonly (readonly [string, Screen])[] = [
   ["Play the 2025-2027 game", "vsAiFuture"],
   [ERA_1_FREE_BUTTON, "vsAiFree"],
   ["Tutorial", "tutorial"],
+  ["Continue game", "continue"],
   ["Play online", "online"],
   ["Replays", "replays"],
   ["Settings", "settings"],

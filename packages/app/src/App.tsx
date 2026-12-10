@@ -92,8 +92,8 @@ export function App({
   testMode = false,
   testPlaysGame,
 }: Readonly<AppProps>) {
-  // "testPlays" is Test mode's own route (#940), never an entry on the home panel. "continue" is Continue game.
-  const [screen, setScreen] = useState<"home" | Screen | "testPlays" | "continue">("home");
+  // "testPlays" is Test mode's own route (#940), never an entry on the home panel.
+  const [screen, setScreen] = useState<"home" | Screen | "testPlays">("home");
   // What Continue game opened: an online game's match id, or a saved game against the AI on its entry's screen.
   const [openMatch, setOpenMatch] = useState<string | null>(null);
   const [resumed, setResumed] = useState<{ saved: SavedAiGame; entry: AiEntry } | null>(null);

@@ -15,7 +15,8 @@ import "../game/typeScale.css";
 import "./home.css";
 
 /** What an entry on the home panel opens. */
-export type Screen = "vsAi" | "vsAiFree" | "vsAiFuture" | "tutorial" | "online" | "replays" | "settings" | "testMode";
+export type Screen =
+  "continue" | "vsAi" | "vsAiFree" | "vsAiFuture" | "tutorial" | "online" | "replays" | "settings" | "testMode";
 
 const TAP = { minHeight: 44, minWidth: 44 } as const;
 
@@ -25,6 +26,7 @@ const ENTRIES: readonly (readonly [Screen, string])[] = [
   ["vsAiFuture", "Play the 2025-2027 game"],
   ["vsAiFree", ERA_1_FREE_BUTTON],
   ["tutorial", "Tutorial"],
+  ["continue", "Continue game"],
   ["online", "Play online"],
   ["replays", "Replays"],
   ["settings", "Settings"],
