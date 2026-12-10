@@ -99,12 +99,6 @@ request for any blockers, and deletes the numbers here.
   change size; then the notes can stand below the header. #972 tried the CSS alone (a margin-top below the header) and
   it put the chips over countries the zoom had left clear to tap (Japan, e2e/mapPicking.e2e.ts). [9 Dec 2026,
   architect on #972]
-- Design question: a click on a country while your own move's events play (each own beat is 0.35 s at Normal and
-  faster, `movePlayer/moveSpeed.ts` `ownBeatMs`) only skips to the end of them: the held screen has no decision or
-  answers (`packages/app/src/game/movePlayer/MovePlayer.tsx` `withHeld`), and by design (#885) the skip comes after
-  the click, so it never lands on the choice the move's end brings. A quick second click while placing influence
-  point by point is lost. Options: keep it; or let the viewer's own beats show the next decision at once and play
-  beside it. Checked 9 Dec 2026, not a pure bug. [5 Dec 2026, builder's note on #927]
 - Every dimmed country with a reason is now a Tab stop on the drawn map (`packages/app/src/game/map/Marker.tsx`), in
   DOM order among the glowing ones: a closed region or a "Not enough points" placing adds a dozen or so stops between
   real picks. Arrow-key walking inside the map, or the dimmed ones after the picks, would shorten it. [9 Dec 2026,
