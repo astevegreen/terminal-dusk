@@ -31,6 +31,11 @@ request for any blockers, and deletes the numbers here.
   [27 Nov 2026, balance re-measure; owner kept the numbers]
   Decided, no AI change: #694 closed. Over 100 Hard games, LIO beat SAE 65-31-4. Owner, 1 Dec 2026: "I approve all
   the recommendations from the decisions for owner." Reopen only if a later measure shows Hard worse as SAE. Re-measured 10 Dec at e7c49a09: LIO 51-46-3 over 100 games, no runaway; see docs/proposals/hard-ai-sae.md.
+- No engine speed floor exists, though `docs/architecture.md` (Decision 8 and the CI section) and `.claude/rules/engine.md`
+  say a benchmark guards `apply`: add a test that fails when fixed-seed Easy games fall below a set rate. Next AI
+  speed wins after #1035, from a Hard profile: Medium's `afterValue` applies every legal answer (`packages/ai/src/medium.ts`,
+  about 80% of Hard's time), `apply` compares every legal answer's canonical JSON (`packages/engine/src/apply.ts`),
+  and `lookup` in `packages/engine/src/influence.ts`. [10 Dec 2026, #1035 profile]
 
 ## App, host and server
 
