@@ -156,9 +156,5 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   [9 Dec 2026, orchestrator day run] Again on 10 Dec (main run 48521868809, #1007, #1008, #1010): the 16 hidden
   lines held a time-out in `packages/app/e2e/typeScale.test.ts`, found only by rerunning the tests under load.
   #1011 fixed that test and gave five slow tests longer limits; whether `checks` still fails at random is unproven.
-- On a phone, a chip for a lasting effect (`.lasting-chip`) can be drawn over a country's tap target, so a player's tap
-  there opens the chip's box and not the country's (found fixing the map-picking flake, #1016: the e2e test now picks
-  a dim country with nothing over its middle). Decide whether the chips should keep clear of the countries.
-  [10 Dec 2026, #1016]
 - The `e2e` job's Actions cache (#956) is the first in this repo, and a pull request can write a cache for its own
   scope. Add a comment in ci.yml against caching any gate input that way. [9 Dec 2026, agy on #956]
