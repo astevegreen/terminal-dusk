@@ -65,6 +65,10 @@ request for any blockers, and deletes the numbers here.
   `@supabase/supabase-js@2.117.3` while the server package installs 2.120.0. No advisory covers 2.117.3; align them
   in one minor bump and extend the zod check in `tools/edge-import-maps.test.mjs` to it. [10 Dec 2026, dependencies
   review]
+- No stack test calls `/graphql/v1` directly. It follows the same table grants, row-level security and function
+  privileges that `migrations/rlsCatalogue*.test.ts` and `migrations/rlsFunctions.test.ts` prove, so one signed-out
+  query and one mutation proving the same through GraphQL would close the gap. [10 Dec 2026, reviewer on the
+  row-level security review]
 
 ## Tests and tooling
 
