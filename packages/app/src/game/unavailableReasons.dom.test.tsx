@@ -101,6 +101,17 @@ describe("a country in a region Escalation closed", () => {
     }
   });
 
+  it("comes after every pick in the tab order, so Tab walks the picks first and the reasons after", async () => {
+    await draw(asking(realign, 3));
+    const buttons = [...page.querySelectorAll<HTMLButtonElement>(".dm-markers button")].filter(
+      (b) => b.getAttribute("tabindex") !== "-1",
+    );
+    const states = buttons.map((b) => (b.closest(".dm-marker")!.hasAttribute("data-why") ? "why" : "pick"));
+    expect(states).toContain("pick");
+    expect(states).toContain("why");
+    expect(states.lastIndexOf("pick")).toBeLessThan(states.indexOf("why"));
+  });
+
   it("answers nothing when the keyboard presses it (its details open on a real map: unavailableChoices.e2e.ts)", async () => {
     await draw(asking(realign, 3));
     const button = marker("e1").querySelector("button")!;
