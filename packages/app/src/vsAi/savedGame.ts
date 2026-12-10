@@ -51,7 +51,9 @@ export function parseSavedGame(text: string | null): SavedAiGame | null {
   }
   if (!isObject(saved) || saved.v !== 1) return null;
   const { game, human, tier, gameSeed, aiSeed, moves } = saved;
-  if (!SAVED_GAMES.some((g) => g === game) || !isSide(human) || !AI_TIERS.some((t) => t === tier)) return null;
+  const games: readonly unknown[] = SAVED_GAMES;
+  const tiers: readonly unknown[] = AI_TIERS;
+  if (!games.includes(game) || !isSide(human) || !tiers.includes(tier)) return null;
   if (typeof gameSeed !== "string" || !isWhole(aiSeed)) return null;
   if (!Array.isArray(moves) || !moves.every(isMove)) return null;
   return { v: 1, game: game as SavedGameKey, human, tier: tier as AiTier, gameSeed, aiSeed, moves };

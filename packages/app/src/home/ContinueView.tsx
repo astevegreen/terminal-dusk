@@ -32,7 +32,7 @@ export function waitingOnMe(list: readonly MyGame[]): MyGame[] {
 
 function OnlineNote({ online }: Readonly<{ online: ContinueOnline }>) {
   if (online.kind === "signedOut") return <p>{ONLINE_SIGNED_OUT}</p>;
-  if (online.kind === "loading") return <p role="status">Loading your online games…</p>;
+  if (online.kind === "loading") return <output>Loading your online games…</output>;
   if (online.kind === "failed") return <p role="alert">{ONLINE_FAILED}</p>;
   return null;
 }
