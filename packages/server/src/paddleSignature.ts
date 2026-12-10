@@ -9,7 +9,7 @@
 // new time.
 import { hmacSha256, sameText, utf8 } from "./webhookSignature.ts";
 
-const TIMESTAMP = /^ts=([0-9]{1,15})$/;
+const TIMESTAMP = /^ts=(\d{1,15})$/;
 const SIGNATURE = /^h1=([0-9a-f]{64})$/;
 
 /** How far the signature's time may be from now, either way: 5 minutes, in milliseconds. */

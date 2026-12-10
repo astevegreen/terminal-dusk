@@ -376,11 +376,6 @@
       "count": 1
     }
   },
-  "packages/server/src/paddleSignature.ts": {
-    "sonarjs/concise-regex": {
-      "count": 1
-    }
-  },
   "packages/server/src/paddleWebhookHandler.chargeback.test.ts": {
     "sonarjs/void-use": {
       "count": 1
