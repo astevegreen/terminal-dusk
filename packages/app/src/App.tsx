@@ -178,6 +178,7 @@ export function App({
           {...(played ? { game: played } : {})}
           tier={tier}
           notice={notice}
+          {...(store ? { store } : {})}
           onBack={() => setScreen("home")}
           onHome={() => setScreen("home")}
         />
