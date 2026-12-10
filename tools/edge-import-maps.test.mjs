@@ -3,6 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -15,6 +16,14 @@ const importMap = (folder) => JSON.parse(readFileSync(join(FUNCTIONS, folder, "d
 test("finds the Edge Functions, redeem among them", () => {
   assert.ok(folders.includes("redeem"));
   assert.ok(folders.includes("invite"));
+});
+
+// The functions run the content package's card schemas with the zod their import map names, not the one pnpm
+// installs, so the two must not drift apart: a fix that reaches the workspace by an install must reach the functions too.
+test("the functions' zod is the version the content package installs", () => {
+  const require = createRequire(new URL("../packages/content/package.json", import.meta.url));
+  const installed = JSON.parse(readFileSync(require.resolve("zod/package.json"), "utf8")).version;
+  assert.equal(importMap("invite").imports.zod, `npm:zod@${installed}`);
 });
 
 for (const folder of folders) {
