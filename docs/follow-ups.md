@@ -77,16 +77,6 @@ request for any blockers, and deletes the numbers here.
   `packages/app/src/game/map/sixRegionLayout.ts`, and the clamp that keeps the drawing over the screen
   (`clampView`, `packages/app/src/game/map/fitTransform.ts`) can push Whole map's plaque margin off an edge. Look again
   with #773's region labels. [30 Nov 2026, #772 orchestrator check]
-- An era's scoring walk is skipped if its scoring frame and a newer frame reach React in one batched render: the
-  hold (`packages/app/src/game/ScoringWalk.tsx:43`) only ever sees the newer frame, so it never finds that era's
-  scoring events. The fix is upstream: the frame store keeps the events of frames that were never drawn and hands
-  them to the hold. The test the reviewer asked for, two frames rendered in one `act`, isn't written yet.
-  [1 Dec 2026, reviewer on #818] The move player (#885) loses such a frame too: its moves and sounds never play
-  (`packages/app/src/game/movePlayer/MovePlayer.tsx`, `receive` takes the one `frame` prop). Decision (architect, 9 Dec
-  2026), its own pull request: each session snapshot (`vsAi/session.ts`, `online/onlineGame.ts`, the tutorial's and
-  Test mode's) keeps `recent`, its last ~16 frames by seq; the pages pass it beside `frame`, and the move player
-  receives, in order, each one newer than its queue's latest before `frame`. Not merging events into the newer frame
-  (a store can't tell whether a frame was drawn), and not the move player reading the stores itself.
 
 - While a move plays or an era's scoring walks, the online game's deadline rings (`deadlines`, drawn inside the game
   screen from `packages/app/src/online/OnlineGameView.tsx`) already show the next decision's deadline; the menu's turn
