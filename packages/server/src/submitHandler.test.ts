@@ -152,7 +152,12 @@ describe("submit handler: each outcome's status and JSON", () => {
     change?: (d: SubmitHandlerDeps) => SubmitHandlerDeps;
     body?: (good: Record<string, unknown>) => unknown;
   }[] = [
-    { name: "a stranger", status: 403, code: "notPlayer", token: "token-mallory" },
+    {
+      name: "a stranger, answered as for an unknown match",
+      status: 404,
+      code: "matchNotFound",
+      token: "token-mallory",
+    },
     {
       name: "an unknown match",
       status: 404,
@@ -202,6 +207,27 @@ describe("submit handler: each outcome's status and JSON", () => {
       change: (d) => ({ ...d, now: () => NOW - 1 }),
     },
   ];
+  it("a stranger's reply for a real match is the very reply for an unknown one, and the log keeps notPlayer", async () => {
+    const world = handlerWorld();
+    const lines: string[] = [];
+    const deps = { ...world.deps, log: (line: string) => lines.push(line) };
+    const good = bodyFor(0, world.start.secret, "lio");
+    const stranger = await handleSubmit(deps, post("token-mallory", { matchId: MATCH, submission: good }));
+    const unknown = await handleSubmit(deps, post("token-alice", { matchId: "no-such-match", submission: good }));
+    expect(stranger).toEqual(unknown);
+    expect(lines).toContain(`submit match=${JSON.stringify(MATCH)} error=notPlayer`);
+    expect(world.memory.stored(MATCH)!.record.seq).toBe(0);
+  });
+
+  it("a stranger gets the unknown match's reply even for a match whose ruleset the server lacks", async () => {
+    const world = handlerWorld();
+    const deps = { ...world.deps, ruleset: () => undefined };
+    const good = bodyFor(0, world.start.secret, "lio");
+    const stranger = await handleSubmit(deps, post("token-mallory", { matchId: MATCH, submission: good }));
+    const unknown = await handleSubmit(deps, post("token-alice", { matchId: "no-such-match", submission: good }));
+    expect(stranger).toEqual(unknown);
+  });
+
   for (const c of cases) {
     it(`${c.status} ${c.code}: ${c.name}`, async () => {
       const world = handlerWorld();

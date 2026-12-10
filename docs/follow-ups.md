@@ -42,6 +42,9 @@ request for any blockers, and deletes the numbers here.
 
 ## App, host and server
 
+- The app's fake server (`packages/app/src/transport/test/fakeSupabase.ts:25`) still answers `notPlayer` with 403;
+  the real submit function now answers a caller outside the match with the unknown match's 404. Make the fake
+  match it (10 Dec, reviewer on the server-fn-hardening branch).
 - The Electron and Capacitor shells, once built, need their own content security policy (a meta tag, or Electron's
   session headers): they never read the web build's `_headers` (`packages/app/securityHeaders.ts`). [10 Dec 2026,
   client and shells review]

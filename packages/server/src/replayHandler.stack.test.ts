@@ -8,6 +8,7 @@ import type { HostResult } from "@terminal-dusk/host";
 import { firstDeckConfig, firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import { afterAll, expect, it } from "vitest";
 import { mayReadReplay, REPLAY_KEEP_MS } from "./archive.ts";
+import { createReplayRebuilds } from "./replayRebuilds.ts";
 import { archiveFileName } from "./archiveStore.ts";
 import type { StackKeys } from "./migrations/localStack.ts";
 import { handleReplay } from "./replayHandler.ts";
@@ -137,6 +138,7 @@ await onLocalStack("the replay handler's 5-day limit on the local Supabase stack
           archives: new SupabaseArchiveStore(game.service),
           ruleset: (id: string) => (id === firstDeckRuleset.id ? firstDeckRuleset : undefined),
           mayRead: mayReadReplay,
+          rebuilds: createReplayRebuilds({ now: () => endedAt + offset }),
           now: () => endedAt + offset,
         };
         const reply = await handleReplay(deps, post(null, { matchId: start.record.matchId }));

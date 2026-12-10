@@ -50,6 +50,9 @@ export async function submit(deps: SubmitDeps, request: SubmitRequest): Promise<
   if (!loaded.ok) return loaded;
   if (loaded.value === null) return refuse("matchNotFound", "There is no match with that id.");
   const { record, secret }: LoadedMatch = loaded.value;
+  // Who may answer is settled before anything else about the match, so a stranger's refusal says nothing about it.
+  if (record.players.lio !== player && record.players.sae !== player)
+    return refuse("notPlayer", "That player is not in this match.");
   const ruleset = findRuleset(deps, record.ruleset);
   if (ruleset === undefined) return refuse("unknownRuleset", "This match needs a ruleset the server does not have.");
   const result = hostSubmit(ruleset, record, secret, submissionFrom(body, player), now);
