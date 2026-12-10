@@ -1,27 +1,16 @@
 // Core engine types: sides, results and the three-compartment game state.
-import type { ContingencyDeck, ContingencyDeckReshuffled, ContingencyDrawn, DeckId } from "./contingencyTypes.ts";
-import type { AbilityEvent, AbilityState } from "./abilityTypes.ts";
+import type { ContingencyDeck, DeckId } from "./contingencyTypes.ts";
+import type { AbilityState } from "./abilityTypes.ts";
 export type { AbilityBonus, AbilityEvent, AbilityId, AbilityReady, AbilityRedraw } from "./abilityTypes.ts";
 export type { AbilityState, SideAbility } from "./abilityTypes.ts";
 import type { RngState } from "./rng.ts";
 export { DECKS } from "./contingencyTypes.ts";
 export type { ContingencyDeck, ContingencyDeckReshuffled, ContingencyDrawn, DeckId } from "./contingencyTypes.ts";
-import type { EscalationEvent } from "./escalationTypes.ts";
 export type { EscalationChanged, EscalationCrisis, EscalationEvent } from "./escalationTypes.ts";
-import type { ScoreEvent } from "./scoringTypes.ts";
 export type { MapScoring, RegionAmounts, RegionScored, ScoreChanged, ScoreEvent } from "./scoringTypes.ts";
-import type { TechRaceAttempted, TechRaceState } from "./techRaceTypes.ts";
+import type { TechRaceState } from "./techRaceTypes.ts";
 export type { MapTechRace, TechRaceAttempted, TechRaceState, TechStep } from "./techRaceTypes.ts";
-import type {
-  ActiveModifier,
-  ActiveTrigger,
-  Duration,
-  HookId,
-  ModifierEnded,
-  ModifierSpec,
-  ModifierStarted,
-  TriggerFilter,
-} from "./lastingTypes.ts";
+import type { ActiveModifier, ActiveTrigger, Duration, HookId, ModifierSpec, TriggerFilter } from "./lastingTypes.ts";
 export type {
   ActiveModifier,
   ActiveTrigger,
@@ -33,13 +22,11 @@ export type {
   ModifierStarted,
   TriggerFilter,
 } from "./lastingTypes.ts";
-import type { CardsDiscarded, HandRevealed, HandRevealedHidden } from "./knowledgeTypes.ts";
 export type { CardsDiscarded, HandRevealed, HandRevealedHidden } from "./knowledgeTypes.ts";
 import type { EraEntry } from "./setupTypes.ts";
 export type { EraEntry, Setup } from "./setupTypes.ts";
 import type { GameMap, InfluenceEntry } from "./mapTypes.ts";
 export type { Country, CountryId, GameMap, InfluenceEntry, Region, RegionId, SetupMap } from "./mapTypes.ts";
-import type { InfluencePlaced, Intervened, PointsSpent } from "./placingTypes.ts";
 export type {
   ActionAnswer,
   ActionOptions,
@@ -49,9 +36,25 @@ export type {
   PointsAction,
   PointsSpent,
 } from "./placingTypes.ts";
-import type { Realigned } from "./realignTypes.ts";
 export type { Realigned, RealignOptions } from "./realignTypes.ts";
-import type { AnswerValue, Decision, PlayUse } from "./decisionTypes.ts";
+import type { AnswerValue, Decision } from "./decisionTypes.ts";
+export type {
+  CardDrawn,
+  CardDrawnHidden,
+  CardPlayed,
+  DrawPileReshuffled,
+  EraStarted,
+  EventKind,
+  GameEvent,
+  MarkerEvent,
+  OpeningRevealed,
+  PlayPassed,
+  PublicEvent,
+  TriggerEnded,
+  TriggerEvent,
+  TriggerFired,
+  TriggerSet,
+} from "./eventTypes.ts";
 export type {
   Answer,
   AnswerValue,
@@ -125,85 +128,6 @@ export type Viewer = Side | "spectator";
 /** Every viewer: the live ones, plus `omniscient` (everything but the secret compartment), only for replays. */
 export type ReplayViewer = Viewer | "omniscient";
 
-/** Everyone else's version of a drawn card: who drew, never which card. */
-export type CardDrawnHidden = { kind: "cardDrawnHidden"; visibility: "public"; side: Side };
-/** A side drew `card`. Only that side sees it; everyone else gets `publicForm`. */
-export type CardDrawn = {
-  kind: "cardDrawn";
-  visibility: Side;
-  side: Side;
-  card: CardId;
-  publicForm: CardDrawnHidden;
-};
-/**
- * A `marker` step ran: its label, and the value of the variable it names, if any. `lasting` is there
- * only for a lasting marker, whose label is kept in `markers` (PublicState) until the game ends.
- */
-export type MarkerEvent = { kind: "marker"; visibility: "public"; label: string; value?: VarValue; lasting?: true };
-/** The draw pile ran out while a hand was refilling, so the discard pile's `cards` were shuffled into a new one. */
-export type DrawPileReshuffled = { kind: "drawPileReshuffled"; visibility: "public"; cards: number };
-/** `side` had no card left for a play it owed and passed it (turn.ts). Public: every view shows hand sizes. */
-export type PlayPassed = { kind: "playPassed"; visibility: "public"; side: Side };
-/**
- * The two opening cards were revealed (turn.ts, revealOpening): `picks` in the order they resolve, each with the side that
- * picked it. Both are face up in `inPlay` from then on, so the event is public.
- */
-export type OpeningRevealed = {
-  kind: "openingRevealed";
-  visibility: "public";
-  picks: [{ card: CardId; by: Side }, { card: CardId; by: Side }];
-};
-/**
- * `side` played `card` from its hand (turn.ts, play), for its event or its points: a normal play or Hypersonics' extra
- * play. A rival's card is always played for its points, and its event still runs. Opening picks are told by
- * openingRevealed instead. This event marks the start of a play; the trigger hook of the same name (HookId) runs once
- * the play has fully resolved. Public: a played card is face up.
- */
-export type CardPlayed = { kind: "cardPlayed"; visibility: "public"; side: Side; card: CardId; as: PlayUse };
-/** A new era started: `cardsAdded` of its cards were shuffled into the draw pile. Never which cards. */
-export type EraStarted = { kind: "eraStarted"; visibility: "public"; era: EraId; cardsAdded: number };
-/**
- * A trigger's life, each told to everyone with the card that set it and its hook: `triggerSet` when a
- * `trigger` step runs, `triggerFired` each time its hook runs its reaction, `triggerEnded` when it
- * expires at the end of its turn. A turnEnd trigger, and a `once` trigger, ends by firing, without
- * `triggerEnded`; a turnEnd trigger whose filter fails at its hook does not fire and is `triggerEnded` then.
- */
-type TriggerEventOf<K extends string> = { kind: K; visibility: "public"; source: CardId; hook: HookId };
-export type TriggerSet = TriggerEventOf<"triggerSet">;
-export type TriggerFired = TriggerEventOf<"triggerFired">;
-export type TriggerEnded = TriggerEventOf<"triggerEnded">;
-export type TriggerEvent = TriggerSet | TriggerFired | TriggerEnded;
-/** An event anyone may see. It never carries a card ID that is hidden from someone, or a deck's order. */
-export type PublicEvent =
-  | CardDrawnHidden
-  | MarkerEvent
-  | PointsSpent
-  | InfluencePlaced
-  | Intervened
-  | Realigned
-  | EraStarted
-  | OpeningRevealed
-  | CardPlayed
-  | DrawPileReshuffled
-  | PlayPassed
-  | ContingencyDrawn
-  | ContingencyDeckReshuffled
-  | ModifierStarted
-  | ModifierEnded
-  | TriggerEvent
-  | HandRevealedHidden
-  | CardsDiscarded
-  | EscalationEvent
-  | ScoreEvent
-  | TechRaceAttempted
-  | AbilityEvent;
-/**
- * What happened, for animation, the game log, sounds and the tutorial. An event visible to one side
- * may carry a `publicForm`: the public event everyone else gets instead (see eventsFor).
- */
-export type GameEvent = CardDrawn | HandRevealed | PublicEvent;
-export type EventKind = GameEvent["kind"];
-
 export type VarName = string;
 /** Both sides' yes/no answers to a simultaneous choice, keyed by side in SIDES order. */
 export type BothAnswers = Record<Side, boolean>;
@@ -231,7 +155,7 @@ export type Condition =
  * A card choice is only ever both sides at once: the turn's opening pick (turn.ts). Card effects may
  * not hold one (cardChecks.ts): a `choose` in an effect asks yes/no only, and the one other way an effect
  * asks a side to pick cards is a `discardFromHand` with `chosenBy`, to discard them. `spendPoints` is how a play
- * for points spends them (turn.ts): `side` spends them all on one action of the menu (actionMenu.ts), placing influence one
+ * for points spends them (play.ts): `side` spends them all on one action of the menu (actionMenu.ts), placing influence one
  * placeInfluence decision a time (placing.ts) or realigning one realign decision a time (realign.ts). `drawContingency`
  * draws from `side`'s Contingency deck (an LIO or SAE card may name either deck) and
  * binds the number to `bind`, if given. `side` "player" is the side that played the card: a neutral
@@ -249,7 +173,7 @@ export type Condition =
  * `discardFromHand` makes `side` discard `count` (1 or more) cards from its hand, at random (discard.ts), or
  * picked by `chosenBy`: the hand's "owner" or the card's "player", after seeing the hand (discardChoice.ts).
  * `escalate` moves Escalation by the non-zero whole `by`: up, caused by the card's player, or down (escalateStep.ts).
- * A `spendPoints` with `play` is a card played for its points (turn.ts), which may make a tech race attempt
+ * A `spendPoints` with `play` is a card played for its points (play.ts), which may make a tech race attempt
  * (techRace.ts); only the engine sets it, never card data (cardChecks.ts). `cardPoints`, also engine-only, marks
  * every play for points, a rival card's event first or not: the one a ready Unified command adds to (abilities.ts).
  */
