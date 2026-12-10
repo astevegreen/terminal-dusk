@@ -56,12 +56,6 @@ request for any blockers, and deletes the numbers here.
   decisions for owner." Delete this bullet when the engine ever sets an era without a map. [27 Nov 2026, #669]
 - `docs/architecture.md` Decision 6's "Rules out: UI code reading anything other than frames" has the same literal reading as Decision 3 had (the app also reads `match` rows for My games and Replays); reword it the same way. [10 Dec 2026, architect on #1014]
 
-- The move's notes below the region header (`notesWatch.ts`'s observer, `mapControl.ts`'s `notesBelow` /
-  `data-notes-up`) have two gaps: (1) no test shows the observer frames the region again when a longer summary grows
-  over a country (an e2e needs a region where it is avoidable; the phone's deep zoom leaves none); (3) a note that
-  lands under a finger already on its way to a country takes that tap (a tap guard by CSS animation was tried and
-  dropped: replayEras forbids any animation starting). [9 Dec 2026, reviewer on the notes-below-header change]
-
 ## Tests and tooling
 
 - `tools/gemini-audit.mjs` has no mode to audit several merged pull requests in one agy call, so the "agy audit owed"

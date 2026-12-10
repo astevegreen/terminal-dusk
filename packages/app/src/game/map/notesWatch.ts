@@ -4,6 +4,9 @@
 import type { RegionId } from "@terminal-dusk/engine";
 import type { MapControl } from "./mapControlTypes.ts";
 
+/** How long after the notes' content changes a tap on them is ignored, in ms (#1028). */
+export const NOTES_TAP_GUARD_MS = 300;
+
 /** Whether any country marker of `within` is drawn under `over`. */
 function overCountry(within: Element, over: Element): boolean {
   const n = over.getBoundingClientRect();
@@ -36,5 +39,24 @@ export function watchNotes(
     if (aimed !== undefined && !made.isWhole() && overCountry(area, notes)) showRegion.current(aimed);
   });
   watch.observe(notes);
-  return () => watch.disconnect();
+  if (typeof MutationObserver === "undefined") return () => watch.disconnect();
+  // A note that lands under a finger already on its way to a country would take that tap. Taps on the notes are
+  // ignored for a moment after their content changes: only the time of the change, no animation (replayEras).
+  let changedAt = Number.NEGATIVE_INFINITY;
+  const changes = new MutationObserver(() => {
+    changedAt = performance.now();
+  });
+  changes.observe(notes, { childList: true, subtree: true, characterData: true });
+  const guard = (event: Event): void => {
+    if (performance.now() - changedAt >= NOTES_TAP_GUARD_MS) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+  const taps = ["pointerdown", "click"] as const;
+  for (const type of taps) notes.addEventListener(type, guard, true);
+  return () => {
+    watch.disconnect();
+    changes.disconnect();
+    for (const type of taps) notes.removeEventListener(type, guard, true);
+  };
 }

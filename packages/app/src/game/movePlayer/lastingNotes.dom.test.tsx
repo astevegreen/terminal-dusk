@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { eraText, mapNames } from "../../displayText.ts";
 import { logEntry } from "../../eventPresentation.ts";
 import { cardName } from "../../testMode/fixture.ts";
+import { NOTES_TAP_GUARD_MS } from "../map/notesWatch.ts";
 import { onOpenCardAsked } from "../openCard.ts";
 import { testScreen } from "../../test/screen.ts";
 import {
@@ -178,6 +179,10 @@ describe("the summary of the rival's move (#892)", () => {
     const move = await rivalMoves();
     await tap(page.querySelector('[data-testid="move-skip"]'));
     expect(lineNow()).toBeNull();
+    // A tap on the notes right after they appeared is ignored (#1028), so let the guard time pass first (only the
+    // timers are faked here, so the clock the guard reads moves by hand).
+    const later = performance.now() + NOTES_TAP_GUARD_MS + 1;
+    vi.spyOn(performance, "now").mockReturnValue(later);
     await tap(summary());
     expect(summary()).toBeNull();
     expect(lineNow()).toBe("SAE spent 2 points.");
