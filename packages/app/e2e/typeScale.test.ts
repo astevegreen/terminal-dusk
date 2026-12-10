@@ -60,11 +60,14 @@ describe("the type scale", () => {
     );
     const own = [...read].filter((name) => !name.startsWith("--type-"));
     expect(own.length).toBeGreaterThan(5);
-    const loose = declarations(/^--/).filter((d) => own.includes(d.name) && !/^var\(--type-[\w-]+\)$/.test(d.value));
+    // Read and parse the stylesheets once: doing it again for every name made this test take 20 times longer on a
+    // busy machine and pass its 5-second limit (a CI run failed on it).
+    const settings = declarations(/^--/);
+    const loose = settings.filter((d) => own.includes(d.name) && !/^var\(--type-[\w-]+\)$/.test(d.value));
     expect(loose).toEqual([]);
     for (const name of own)
       expect(
-        declarations(/^--/).some((d) => d.name === name),
+        settings.some((d) => d.name === name),
         name,
       ).toBe(true);
   });

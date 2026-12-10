@@ -35,6 +35,9 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+/** 400 whole-screen renders took 2 s alone and 3.8 s beside the other packages: too near the 5-second default for a slower CI runner. */
+const MANY_FRAMES_MS = 30_000;
+
 const mod: ActiveModifier = {
   source: "c1",
   mod: { hook: "opsValue", side: "both", add: -1 },
@@ -273,17 +276,21 @@ describe("the log's grouping and outline (#892)", () => {
     expect(lit()).toEqual(["e1", "e2", "w1"]);
   });
 
-  it("lets many frames arrive in one go without queueing an update of its own for each (no render loop)", async () => {
-    const speed = speedAt("instant");
-    const host = document.createElement("div");
-    document.body.appendChild(host);
-    const root = createRoot(host);
-    flushSync(() => root.render(screenAt(speed, quiet())));
-    for (let seq = 1; seq <= 400; seq++) flushSync(() => root.render(screenAt(speed, { ...quiet(), seq })));
-    expect(host.querySelector(".game")).not.toBeNull();
-    root.unmount();
-    host.remove();
-  });
+  it(
+    "lets many frames arrive in one go without queueing an update of its own for each (no render loop)",
+    async () => {
+      const speed = speedAt("instant");
+      const host = document.createElement("div");
+      document.body.appendChild(host);
+      const root = createRoot(host);
+      flushSync(() => root.render(screenAt(speed, quiet())));
+      for (let seq = 1; seq <= 400; seq++) flushSync(() => root.render(screenAt(speed, { ...quiet(), seq })));
+      expect(host.querySelector(".game")).not.toBeNull();
+      root.unmount();
+      host.remove();
+    },
+    MANY_FRAMES_MS,
+  );
 
   it("gives a line that touched no country no button", async () => {
     await withLog();
