@@ -7,7 +7,8 @@ import { DECKS, SIDES, viewFor } from "./index.ts";
 import { byCodeUnit } from "./test/sort.ts";
 import { gameArb, leaks, play } from "./test/viewsGames.ts";
 
-describe("views over random games", () => {
+// Each property builds hundreds of random games; the slowest took 1.5 s beside the other packages, 30% of the 5-second default.
+describe("views over random games", { timeout: 30_000 }, () => {
   it("each Contingency deck's full contents are the setup's sorted, its numbers left are its secret order sorted, and views show both but never the order", () => {
     const ascending = (xs: readonly number[]) => [...xs].sort((a, b) => a - b);
     fc.assert(

@@ -18,7 +18,7 @@ paths: CLAUDE.md, Finishing, step 5; a night run lists them in the "Night shift 
 here). Whoever next finds agy answering runs `node tools/gemini-audit.mjs pr <n>` for each, opens one fix pull
 request for any blockers, and deletes the numbers here.
 
-- 962, 966, 968, 969, 970, 972, 973, 974, 976, 977, 979, 980, 982, 984, 985, 988, 991, 995, 996, 998, 999, 1000, 1002, 1007, 1008, 1009, 1010 (9 Dec: Gemini out of
+- 962, 966, 968, 969, 970, 972, 973, 974, 976, 977, 979, 980, 982, 984, 985, 988, 991, 995, 996, 998, 999, 1000, 1002, 1007, 1008, 1009, 1010, 1011 (9 Dec: Gemini out of
   usage until 12 Dec, Claude models until 15 Dec) (10 Dec night run: still out, Gemini until 12 Dec, Claude models
   until 15 Dec)
 
@@ -169,6 +169,7 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - When the gate's unit stage fails (`tools/gates/gate.mjs`), its report starts with the server's ~50 "checks did not
   run: no local Supabase keys" notices and cuts off at "... (N more)", so the failing test's name never shows (CI
   `checks` on #988, 9 Dec 2026). List failures before notices, or leave the notices out of the failure report.
-  [9 Dec 2026, orchestrator day run]
+  [9 Dec 2026, orchestrator day run] Again on 10 Dec (main run 48521868809, #1007, #1008, #1010): the 16 hidden
+  lines held a time-out in `packages/app/e2e/typeScale.test.ts`, found only by rerunning the tests under load.
 - The `e2e` job's Actions cache (#956) is the first in this repo, and a pull request can write a cache for its own
   scope. Add a comment in ci.yml against caching any gate input that way. [9 Dec 2026, agy on #956]
