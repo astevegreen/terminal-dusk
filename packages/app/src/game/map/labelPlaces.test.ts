@@ -40,10 +40,13 @@ const boxAt = (at: Point, size: Size): Rect => ({
   h: size.h / PHONE_SCALE,
 });
 
+/** The name a region's label shows on the map: its short name where the layout gives one. */
+const shownName = (id: string, name: string): string => SIX_REGION_LAYOUT.regionShort?.[id] ?? name;
+
 describe("each region label's place on the six-region map (#773)", () => {
   const labels = sixMap.regions.map((r): [string, Rect] => [
     r.id,
-    boxAt(labelAt(SIX_REGION_LAYOUT, r.id), labelSize(r.name)),
+    boxAt(labelAt(SIX_REGION_LAYOUT, r.id), labelSize(shownName(r.id, r.name))),
   ]);
 
   it("is centred inside its own region's rectangle, the region's tap zone", () => {
@@ -64,17 +67,20 @@ describe("each region label's place on the six-region map (#773)", () => {
     expect(LABEL).toEqual({ w: 108, h: 37.4 });
   });
 
-  // KNOWN FAILURE (docs/follow-ups.md, design question): at its real two-line size the Eastern Europe and Central Asia
-  // label has no place in its rectangle clear of Kazakhstan; countries would have to move. Exactly this overlap is
-  // allowed, so the test fails when it is fixed, to take this line out.
-  const KNOWN_OVER: Record<string, string[]> = { "eastern-europe-central-asia": ["kazakhstan"] };
+  it("shows Eurasia, on one line, for Eastern Europe and Central Asia (the owner's choice, 10 Dec 2026)", () => {
+    const id = "eastern-europe-central-asia";
+    const name = sixMap.regions.find((r) => r.id === id)!.name;
+    expect(name).toBe("Eastern Europe and Central Asia");
+    expect(shownName(id, name)).toBe("Eurasia");
+    expect(labelSize("Eurasia")).toEqual({ w: 84, h: 23 });
+  });
 
   it("keeps every label clear of every country as drawn on the phone's whole map, at its real size", () => {
     for (const [region, box] of labels) {
       const over = Object.entries(SIX_REGION_LAYOUT.countries)
         .filter(([, p]) => overlaps(box, boxAt(p, BADGE)))
         .map(([country]) => country);
-      expect(over, region).toEqual(KNOWN_OVER[region] ?? []);
+      expect(over, region).toEqual([]);
     }
   });
 
