@@ -5,7 +5,7 @@ Proposal, not a rule
 **Question.** In the optional 2025-2027 game, does either side run away with the tech race, so that the costs or the
 success number need a balance pass (`docs/design/tech-race.md`, "Open")?
 
-**Recommendation (first): option 1, change nothing now.** The measured games show no runaway side, and the Easy and Hard AI barely use the action.
+**Recommendation (first): option 1, change nothing now.** The measured games show no runaway side, and the Hard AI barely uses the action.
 The tool cannot yet show the marker's steps, so the measure is weak; ask for a counter before any change (option 3).
 
 ## The numbers
@@ -25,14 +25,14 @@ pattern on `--scenario six-region` (no future cards, `--seed dp-six-region-1` an
 Hard (`--seed dp-hh-1`, `dp-hh-2`) gave LIO 51-46-3. So the 2025-2027 game leans to LIO about as much as the
 base game; the future cards and the tech race add no extra lean.
 
-Read: the only side that attempts the race is SAE (12 attempts against 1 in 100 Hard games), yet SAE still trails by
+Read: almost only SAE attempts the race (12 attempts against 1 in 100 Hard games), yet SAE still trails by
 about 17 wins in 100. If the race gave a runaway it would show in SAE's results, and it does not.
 
 ## What the run cannot show
 
 - The report has no line for the marker's position or who holds each step; the attempts line exists only when a tier
   option is given. A run therefore shows the race's effect on wins, not on the steps themselves.
-- Easy and Hard AI choose the action rarely (about 0.1 attempts per game for Hard), so a human's use is unmeasured.
+- Hard AI chooses the action rarely (about 0.1 attempts per game; Easy prints no attempts line), so a human's use is unmeasured.
 
 ## Options
 

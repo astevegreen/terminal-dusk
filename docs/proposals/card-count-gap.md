@@ -22,7 +22,7 @@ below are the old ones. Counted from `packages/content/cards/` at `main` commit 
 | 2   | 11 / 23 | 11 / 23 | 8 / 14  |
 | 3   | 11 / 23 | 12 / 26 | 8 / 15  |
 
-Eras 1-3: LIO 31, SAE 36, neutral 23. The gap fell from 10 cards and 25 Ops to 5 cards and 12 Ops. Era 3 LIO's Ops
+Eras 1-3: LIO 31, SAE 36, neutral 23. The gap fell from 10 cards and 25 Ops to 5 cards and 11 Ops. Era 3 LIO's Ops
 spread is 2/7/1/1.
 
 What the balance tool shows now (`node tools/balance/run.mjs --scenario 2025-2027 --games 50 --seed dp-2025-2027-1`
@@ -33,7 +33,7 @@ plays per game, but the two sides are no longer far apart (the old 200-game test
 dilemma the card was meant to create); Full-Scale Invasion was picked 15 times by each side.
 
 **Recommendation (first): option C3 plus F1 as built; no more cards.** Question 1 below is the only one left: the
-remaining 5-card, 12-Ops gap is small and the measure shows no harm. One line from the owner closes it: "gap is
+remaining 5-card, 11-Ops gap is small and the measure shows no harm. One line from the owner closes it: "gap is
 intended" (C3), or "add N Era 1 LIO cards" (C1; the Era 1 gap of 4 cards is the largest).
 Repeat: the two commands above at `e7c49a09`.
 

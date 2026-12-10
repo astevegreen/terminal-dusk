@@ -20,7 +20,7 @@ Tech race attempts do not count. Open: the numbers, when the gap is counted, whe
 Credibility is not in the engine (nothing in `packages/engine/src` mentions it), so the tool cannot play it. It can show
 how many intervention points a side spends, which bounds a requirement that most games would meet. From
 `node tools/balance/run.mjs --scenario 2025-2027 --games 50 --seed dp-2025-2027-1` and `-2`, `main` `e7c49a09`
-(intervene points per game, 11 turns; per turn in brackets):
+(intervene points per game; in brackets, divided by 11 turns, which understates the per-turn figure by about 10 to 15% because about half the games end early on the track):
 
 | AI                       | LIO per game | SAE per game |
 | ------------------------ | ------------ | ------------ |
@@ -40,7 +40,7 @@ Escalation does reach 6 and rise and fall, but the tool prints no per-turn Escal
    shape in one line; a task builds it and a balance pass sets the numbers with the new tool line.
 2. **Leave Credibility out of the first release** and say so in the tutorial's "Not decided yet". No build; the
    tutorial stays silent on it.
-3. **Count card events too.** Fairer to a hand without intervention cards, but it takes the pressure off the map.
+3. **Count card events too.** Lets a hand spend its cards on events instead of interventions, but it takes pressure off the map.
 
 ## Repeat
 
