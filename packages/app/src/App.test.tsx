@@ -32,6 +32,7 @@ describe("the home screen", () => {
       "Play the free game: The Thaw (Era 1)",
       "Tutorial",
       "Play online",
+      "Settings",
       "Test mode",
     ]);
     button(tree, "Play against the AI").press();

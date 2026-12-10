@@ -17,6 +17,7 @@ import type { Timers } from "./online/timers.ts";
 import type { PlatformPurchases } from "./platform/purchases.ts";
 import type { KeyValueStore } from "./platform/storage.ts";
 import { PurchaseDeskContext } from "./purchases/desk.ts";
+import { SettingsScreen } from "./settings/SettingsScreen.tsx";
 import { TestModeScreen } from "./testMode/TestModeScreen.tsx";
 import { tutorialEdition } from "./tutorial/edition.ts";
 import type { OwnedEntitlements } from "./tutorial/edition.ts";
@@ -127,12 +128,13 @@ export function App({
   );
   const page = (): ReactNode => {
     if (watching !== null && online) {
+      const play = watchPlay(game, clock, timers);
       return (
         <WatchScreen
           key={watching}
           auth={online.auth}
           matchId={watching}
-          play={watchPlay(game, clock, timers)}
+          play={play}
           loadReplay={watchReplay}
           onBack={() => setWatching(null)}
         />
@@ -188,6 +190,17 @@ export function App({
         />
       );
     }
+    if (screen === "settings") {
+      return (
+        <SettingsScreen
+          tier={tier}
+          onTier={chooseTier}
+          online={online}
+          signIn={signIn}
+          onBack={() => setScreen("home")}
+        />
+      );
+    }
     if (screen === "online") {
       return onlineRoute(
         { clock, game, online, signIn, timers },
@@ -210,7 +223,7 @@ export function App({
   return <PurchaseDeskContext.Provider value={desk}>{page()}</PurchaseDeskContext.Provider>;
 }
 
-/** What watching a game draws with: the game's card names, questions and rules, or the developer fixture's. */
+/** How a watched game's cards are named and asked about: the app's game's, or the developer fixture's. */
 function watchPlay(game: VsAiGame | undefined, clock: () => number, timers: Timers) {
   return {
     clock,
