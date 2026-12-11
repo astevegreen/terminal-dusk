@@ -53,6 +53,8 @@ test("the opening picks panel appears once both picks are revealed, fits, and cl
   await expect(panel).toBeVisible();
   await expect(panel).toContainText("card resolves first.");
   await expectFits(page, panel);
+  // Never both at once (#1091): the card being resolved shows only after the picks are closed.
+  await expect(page.getByTestId("played-card")).toBeHidden();
   await page.screenshot({ path: info.outputPath("opening-picks.png") });
   await panel.getByRole("button").first().click();
   await expect(panel.getByRole("button", { name: "Back to the picks" })).toBeVisible();

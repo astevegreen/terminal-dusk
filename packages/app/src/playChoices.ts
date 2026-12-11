@@ -27,14 +27,15 @@ function spendText(points: number | undefined): string {
 
 /**
  * What a use's button says on its card (#775): "Play the event", or "Spend 3 points", with "(SAE's event happens)"
- * after it for a rival's card, whose event happens anyway.
+ * after it for a rival's card, whose event happens unless its points go to the tech race, which cancels it
+ * (docs/design/core-loop.md; the rule is the engine's, and the order question that follows says when the tech race is open).
  */
 function playText(as: PlayUse, card: CardId, side: Side, { affiliation, points }: Readonly<PromptProps>): string {
   if (as === "event") return "Play the event";
   const owner = affiliation(card);
   const rival = owner !== undefined && owner !== "neutral" && owner !== side ? owner : undefined;
   const spend = spendText(points?.(card));
-  return rival === undefined ? spend : `${spend} (${SIDE_NAME[rival]}'s event happens)`;
+  return rival === undefined ? spend : `${spend} (${SIDE_NAME[rival]}'s event happens unless you tech race)`;
 }
 
 /** Every card in the hand, with the uses the decision allows for that card's kind. */

@@ -1,7 +1,7 @@
 // The card being played (#891): which beats show their card large, for how long, and how the card is used in words.
 import type { GameEvent } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
-import { beatLength, CARD_BEATS, cardShown, foldPoint, showsCard, usedFor } from "./cardBeat.ts";
+import { beatLength, CARD_BEATS, cardShown, OPENING_BID_BEATS, foldPoint, showsCard, usedFor } from "./cardBeat.ts";
 import { BEAT_MS, MOVE_SPEEDS } from "./moveSpeed.ts";
 
 const played = (as: "event" | "points", side: "lio" | "sae" = "sae"): GameEvent => ({
@@ -42,6 +42,14 @@ describe("how long the beat lasts", () => {
   it("gives the viewer's own card, not shown, an ordinary own beat, and nothing at Instant", () => {
     expect(beatLength({ event: played("event"), own: true }, "normal")).toBe(BEAT_MS.fast);
     expect(beatLength({ event: played("event"), own: false }, "instant")).toBe(0);
+  });
+
+  it("holds the opening bid's reveal for OPENING_BID_BEATS, the viewer's own bid too, so it can be read (#1086)", () => {
+    const bid: GameEvent = { kind: "openingBid", visibility: "public", lio: 5, sae: 1, winner: "lio" };
+    expect(beatLength({ event: bid, own: false }, "normal")).toBe(BEAT_MS.normal * OPENING_BID_BEATS);
+    expect(beatLength({ event: bid, own: true }, "normal")).toBeGreaterThanOrEqual(2000);
+    expect(beatLength({ event: bid, own: true }, "instant")).toBe(0);
+    expect(beatLength({ event: bid, own: true }, "fast")).toBe(BEAT_MS.fast);
   });
 
   it("keeps a draw's longer beat and every other event's own", () => {
