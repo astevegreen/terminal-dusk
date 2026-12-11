@@ -24,6 +24,7 @@ request for any blockers, and deletes the numbers here.
 - 1017, 1018, 1023, 1024, 1026, 1029, 1036, 1037, 1044, 1045, 1046, 1047, 1048, 1049, 1050, 1051 (10 Dec day run:
   agy did not answer)
 - 1052, 1061, 1063, 1069, 1070, 1072, 1074, 1075 (11 Dec day run: agy did not answer; Gemini out until 12 Dec, Claude models until 15 Dec)
+- 1113 (11 Dec, Notion inbox: agy did not answer; Gemini out until 12 Dec, Claude models until 15 Dec)
 
 ## Rules engine and content
 
@@ -79,8 +80,24 @@ request for any blockers, and deletes the numbers here.
   showing it; the rules and goldens do not change. Owner, 1 Dec 2026: "I approve all the recommendations from the
   decisions for owner." Delete this bullet when the engine ever sets an era without a map. [27 Nov 2026, #669]
 - `migrations/graphql.test.ts` only proves "no data" while the pg_graphql extension is off (as on the stack today); if the extension is ever enabled, add a function (RPC) field to its query and mutation and make it fail while the extension is unexpectedly on. [11 Dec 2026, #1057]
+- The tutorial coach's `placeClear` (`packages/app/src/tutorial/coachAvoid.ts`) rescans an 8 px grid whenever a pan or zoom
+  moves a glowing box; on a QHD screen with many glowing countries it may stutter while zooming. Measure, and if so
+  search coarser or only when the view settles. [11 Dec 2026, #1081]
+- Chapter 4's "such as {interveneExample:lio}" keeps "Crimea" when no stability-2 country is open to intervene in
+  (`livePoints.ts`); a rare case that still names a country the learner cannot pick. [11 Dec 2026, #1080]
+- `VsAiScreen`'s `ending` prop is used only by `screenTheme.test.tsx` since the tutorial's offer moved into the Game over
+  panel (#1084); drop it with that test's use. `withoutOpeningPanel` has no test that the tutorial draws no Opening picks
+  panel. [11 Dec 2026]
+- `src/vsAi/workerAi.test.ts` has a lint error (`sonarjs/public-static-readonly`) on main. [11 Dec 2026]
 
 ## Tests and tooling
+
+- `tools/hooks/hookspath-ask.test.mjs:513`: the "finishes fast: heredocs" tests allow 1000 ms, and took 1.4-2.6 s in
+  two local `pnpm gate` runs on a docs-only branch while passing alone (562/562). Measure the hook's own work, not
+  wall time under the gate's parallel load. [11 Dec 2026, notion-inbox PR's gate]
+- `docs/design/contingency-deck.md:7`, `core-loop.md:8`, `eras.md:7`, `sides.md:4`, `tutorial.md:4` still say
+  "change it in Notion and promote again"; Notion's design databases and the `promote` skill are retired, so they
+  should say the file itself is edited. [11 Dec 2026, notion-inbox PR]
 
 - `packages/app/src/testMode/testPlays.dom.test.tsx:65`: the two tests that look for the "Real game vs Medium AI, 3
   plays" button wait a single tick for the lazily loaded Test mode screen, which took about 490 ms on this PC. They
@@ -196,3 +213,9 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   Not done in #1043: gate files are off limits there. [10 Dec 2026, #1043]
 - No leak test plays a game resumed with Continue game (#1009): `packages/app/src/vsAi/session.seedPath.leaks.test.ts`
   follows the seed through a new AI game only; add a resumed game to it. [11 Dec 2026, reviewer on #1060]
+- The "event first or points first" question is asked even when the tech race is closed to the side (it already tried this turn,
+  or holds Quantum Computing), where the order changes nothing; the UI cannot tell (hard rule 2), so the engine would have
+  to skip the question. `packages/engine/src/play.ts:69`. [11 Dec 2026, #1083]
+- With the card in play open and "Intervene" tapped, the thin banner still says only "spend all N points on one action": no hint
+  tells where the countries are, on the map or in the List (the hint shows only when no card in play is shown).
+  `packages/app/src/promptChoices.tsx` (CountryHint). [11 Dec 2026, #1093]

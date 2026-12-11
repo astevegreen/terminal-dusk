@@ -30,6 +30,8 @@ export const side = z.enum(["lio", "sae"]);
  *   points now: 4 minus those points (chapter 4's "a result 1 below your draw"; owner, 27 Nov 2026: "Approve both").
  * - aboveDraw: how far above the draw that result falls: those points minus 4 (chapter 4's "a result 1 above your
  *   draw" at 5 points; owner, 27 Nov 2026, #701).
+ * - interveneExample: a stability-2 country the side may intervene in at this chooseAction, Crimea whenever it is open
+ *   (#1080: Escalation can close Crimea's region, so a fixed "Crimea" could name a country no one can pick).
  * A number slot followed by " point" or " points" is filled as "1 point" or "N points" (owner, 27 Nov 2026, #701).
  */
 export const SLOTS = {
@@ -43,6 +45,7 @@ export const SLOTS = {
   homeNeighbours: "side",
   belowDraw: "card",
   aboveDraw: "card",
+  interveneExample: "side",
 } as const satisfies Record<string, "card" | "side">;
 
 export type SlotName = keyof typeof SLOTS;

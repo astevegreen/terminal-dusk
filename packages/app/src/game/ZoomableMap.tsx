@@ -21,12 +21,14 @@ import type { View } from "./map/fitTransform.ts";
 import { markerExtent, regionExtent } from "./map/layout.ts";
 import type { Size } from "./map/layout.ts";
 import { plaqueRect, regionOf } from "./map/mapRegions.ts";
+import { watchCovers } from "./map/coverPlaques.ts";
 import { watchNotes } from "./map/notesWatch.ts";
 import { layoutFor } from "./map/layoutFor.ts";
 import { regionCycle, stepRegion } from "./map/regionCycle.ts";
 import { headerRoom, notesWidth, showInHeader } from "./map/RegionHeader.tsx";
 import { controlMap } from "./map/mapControl.ts";
 import { playedTabRoom } from "./playedCard.tsx";
+import { useReportFlag } from "../screenFlags.tsx";
 import { CoachFocus } from "./coachFocus.ts";
 import { ScoringFocus } from "./scoringFocus.ts";
 import { NO_OVERLAY, withInfluence } from "./movePlayer/countryBeat.ts";
@@ -73,6 +75,8 @@ function ZoomableMapInner({
   homePulse = true,
 }: Readonly<ZoomableMapProps>) {
   const [mode, setMode] = useState<MapMode>(startMode);
+  // The prompt's hint names the list's buttons while the List shows (#1093).
+  useReportFlag("list", mode === "list");
   const [zoom, setZoom] = useState<Zoom>(null);
   const [open, setOpen] = useState<Open | null>(null);
   const viewport = useRef<HTMLDivElement>(null);
@@ -222,8 +226,10 @@ function ZoomableMapInner({
     const made = controlMap(area, wrapper.current, { w, h }, saved, frame);
     control.current = made;
     const unwatch = watchNotes(area, made, regionShower);
+    const unwatchCovers = watchCovers(area, wrapper.current);
     return () => {
       unwatch();
+      unwatchCovers();
       made.dispose();
       control.current = null;
     };

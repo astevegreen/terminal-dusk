@@ -192,6 +192,12 @@
   }
 }
 
+/* Zoomed in, a plaque under the region header, the move's notes or the picture's credit is put aside until the view
+   moves it clear (#1087; coverPlaques.ts): its name and numbers would be cut across by them. The marker's button stays. */
+.dm-marker[data-covered="true"] .dm-plaque {
+  visibility: hidden;
+}
+
 /* A decision asks for a country (L7, #487): the ones you may pick glow, the rest dim, in both forms. */
 .dm-marker[data-pick="glow"] {
   z-index: 3;

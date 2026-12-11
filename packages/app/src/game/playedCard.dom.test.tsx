@@ -139,7 +139,7 @@ describe("the card in play answers the engine's decisions one at a time, from th
     const spend = [...page.querySelectorAll<HTMLButtonElement>(".game-lifted button")].find((b) =>
       b.textContent?.startsWith("Spend"),
     )!;
-    expect(spend.textContent).toBe("Spend 3 points (SAE's event happens)");
+    expect(spend.textContent).toBe("Spend 3 points (SAE's event happens unless you tech race)");
     await click(spend);
     expect(sent).toEqual([{ kind: "playCardAs", card: PLAYED, as: "points" }]);
     // The engine moves the card from the hand to play and asks the next question about it.

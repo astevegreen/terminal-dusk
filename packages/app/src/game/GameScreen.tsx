@@ -53,6 +53,7 @@ import { RevealPanel } from "./revealPanel.tsx";
 import type { SeenHand } from "./seenHands.ts";
 import { SeenEye, seenPile } from "./seenHandsSheet.tsx";
 import { StatusStrip } from "./statusStrip.tsx";
+import { ScreenFlags } from "../screenFlags.tsx";
 import { themeFor } from "./themes/eraTheme.ts";
 import { ThinBanner } from "./thinBanner.tsx";
 import { MoveNotes } from "./lastingChips.tsx";
@@ -213,129 +214,135 @@ function GameScreenView({
       <p className="game-rotate-hint">Turn your phone sideways to play.</p>
       <EventSounds frame={frame} pace={soundPace} />
       <GamePanels waitingId={frame.decision?.id ?? panelsFor}>
-        <PlayedCardState waitingId={waiting?.id ?? null}>
-          <StatusStrip
-            frame={frame}
-            era={era}
-            menu={<GameMenu>{menu}</GameMenu>}
-            deadlines={deadlines}
-            walking={walking}
-          />
-          <CrisisBanner />
-          <ThinBanner
-            log={log}
-            question={waitingPrompt(data, onAnswer, "thin")}
-            refusal={refusal}
-            alert={alert}
-            result={pub.status.kind === "over" ? gameOverText(pub.status, frame.viewer) : null}
-            waiting={turnCues ? waitingText(frame.viewer, pub) : null}
-            walking={walking}
-          />
-          <MoveNotes frame={frame} label={label} />
-          {/* The Details panel (#780): This game (the era, the opponent, the difficulty, the deck, the cards in play and
+        <ScreenFlags>
+          <PlayedCardState waitingId={waiting?.id ?? null}>
+            <StatusStrip
+              frame={frame}
+              era={era}
+              menu={<GameMenu>{menu}</GameMenu>}
+              deadlines={deadlines}
+              walking={walking}
+            />
+            <CrisisBanner />
+            <ThinBanner
+              log={log}
+              question={waitingPrompt(data, onAnswer, "thin")}
+              refusal={refusal}
+              alert={alert}
+              result={pub.status.kind === "over" ? gameOverText(pub.status, frame.viewer) : null}
+              waiting={turnCues ? waitingText(frame.viewer, pub) : null}
+              walking={walking}
+            />
+            <MoveNotes frame={frame} label={label} />
+            {/* The Details panel (#780): This game (the era, the opponent, the difficulty, the deck, the cards in play and
             what the page adds), the lasting records, the Contingency decks, the abilities and the map's key. */}
-          <Drawers
-            log={log}
-            details={
-              <>
-                <ThisGame frame={frame} era={era} label={label} note={detailsNote} walking={walking}>
-                  {extraDetails}
-                </ThisGame>
-                <Records pub={pub} />
-                <Contingency pub={pub} />
-                <TechRaceDetails pub={pub} />
-                <Abilities pub={pub} />
-                <MapKey />
-              </>
-            }
-          />
-          {/* With the card in play open, the action menu's countries glow only after its "Intervene" (#775). */}
-          <MapChoices
-            choices={choices}
-            none={NO_CHOICES}
-            hideUntilIntervene={played !== undefined && waiting?.kind === "chooseAction"}
-            render={(shown) => <MapArea frame={frame} choices={shown} onAnswer={onAnswer} homePulse={turnCues} />}
-          />
-          {/* An era's scoring walks region by region over the map (#777; ScoringHold holds the frame). */}
-          <ScoringPanels />
-          {/* A hand shown to this player holds the move and opens here until it is closed (#886). */}
-          <RevealPanel label={label} points={points} affiliation={affiliation} rules={rules} art={art} />
-          {/* The card a Contingency draw turns over, in the middle, while its beat plays (#888). */}
-          <ContingencyDraw />
-          {/* The card being played, large, while its beat plays; it then folds into the card in play's tab (#891). */}
-          <PlayedCardLarge
-            label={label}
-            points={points}
-            handPoints={own.points}
-            handWhy={own.why}
-            affiliation={affiliation}
-            rules={rules}
-            art={art}
-          />
-          {/* Takes no room when it is empty (decisionBanner.css). */}
-          <Region id="decision" title="Decision" className="game-banner">
-            {waitingPrompt(data, onAnswer, "banner")}
-          </Region>
-          {/* The bottom edge, the whole width of the screen: the page's own controls, then the hand strip, with the
-            Discard and Removed buttons after the cards and the Log and Mute buttons at its right end. */}
-          <div className="game-bottom">
-            {foot}
-            <HandStrip
-              chips={chips}
-              piles={[
-                ...(hands === undefined ? [] : [handsPileOf(hands, label, points, affiliation)]),
-                ...pilesOf(pub, label, points, affiliation),
-              ]}
-              chipOf={(card) => chipsOf([card], label, points, affiliation)[0]!}
-              renderPileCard={(chip) => (
-                <CardFace chip={chip} rules={rules} art={art}>
-                  <CloseCard />
-                </CardFace>
-              )}
-              stacks={<ContingencyStacks pub={pub} />}
-              sheets={seen === null ? undefined : [seen]}
-              counts={hands === undefined ? <StripCounts frame={frame} eye={seen && <SeenEye pile={seen} />} /> : null}
-              end={
+            <Drawers
+              log={log}
+              details={
                 <>
-                  <LogButton />
-                  <MuteButton />
+                  <ThisGame frame={frame} era={era} label={label} note={detailsNote} walking={walking}>
+                    {extraDetails}
+                  </ThisGame>
+                  <Records pub={pub} />
+                  <Contingency pub={pub} />
+                  <TechRaceDetails pub={pub} />
+                  <Abilities pub={pub} />
+                  <MapKey />
                 </>
               }
-            >
-              {chips.map((chip) => (
-                <CardFace key={chip.card} chip={chip} rules={rules} art={art}>
-                  {handChoices ? <CardChoices card={chip.card} onAnswer={onAnswer} {...data} /> : <CloseCard />}
-                </CardFace>
-              ))}
-            </HandStrip>
-            {playedChip && (
-              <PlayedCard
-                key={playedChip.card}
-                chip={playedChip}
-                rules={rules}
-                art={art}
-                folds={waiting !== null && ASKS_COUNTRIES.has(waiting.kind)}
-              >
-                {(intervene) => (
-                  <CardChoices card={playedChip.card} onAnswer={onAnswer} intervene={intervene} {...data} />
+            />
+            {/* With the card in play open, the action menu's countries glow only after its "Intervene" (#775). */}
+            <MapChoices
+              choices={choices}
+              none={NO_CHOICES}
+              hideUntilIntervene={played !== undefined && waiting?.kind === "chooseAction"}
+              render={(shown) => <MapArea frame={frame} choices={shown} onAnswer={onAnswer} homePulse={turnCues} />}
+            />
+            {/* An era's scoring walks region by region over the map (#777; ScoringHold holds the frame). */}
+            <ScoringPanels />
+            {/* A hand shown to this player holds the move and opens here until it is closed (#886). */}
+            <RevealPanel label={label} points={points} affiliation={affiliation} rules={rules} art={art} />
+            {/* The card a Contingency draw turns over, in the middle, while its beat plays (#888). */}
+            <ContingencyDraw />
+            {/* The card being played, large, while its beat plays; it then folds into the card in play's tab (#891). */}
+            <PlayedCardLarge
+              label={label}
+              points={points}
+              handPoints={own.points}
+              handWhy={own.why}
+              affiliation={affiliation}
+              rules={rules}
+              art={art}
+            />
+            {/* Takes no room when it is empty (decisionBanner.css). */}
+            <Region id="decision" title="Decision" className="game-banner">
+              {waitingPrompt(data, onAnswer, "banner")}
+            </Region>
+            {/* The bottom edge, the whole width of the screen: the page's own controls, then the hand strip, with the
+            Discard and Removed buttons after the cards and the Log and Mute buttons at its right end. */}
+            <div className="game-bottom">
+              {foot}
+              <HandStrip
+                chips={chips}
+                piles={[
+                  ...(hands === undefined ? [] : [handsPileOf(hands, label, points, affiliation)]),
+                  ...pilesOf(pub, label, points, affiliation),
+                ]}
+                chipOf={(card) => chipsOf([card], label, points, affiliation)[0]!}
+                renderPileCard={(chip) => (
+                  <CardFace chip={chip} rules={rules} art={art}>
+                    <CloseCard />
+                  </CardFace>
                 )}
-              </PlayedCard>
+                stacks={<ContingencyStacks pub={pub} />}
+                sheets={seen === null ? undefined : [seen]}
+                counts={
+                  hands === undefined ? <StripCounts frame={frame} eye={seen && <SeenEye pile={seen} />} /> : null
+                }
+                end={
+                  <>
+                    <LogButton />
+                    <MuteButton />
+                  </>
+                }
+              >
+                {chips.map((chip) => (
+                  <CardFace key={chip.card} chip={chip} rules={rules} art={art}>
+                    {handChoices ? <CardChoices card={chip.card} onAnswer={onAnswer} {...data} /> : <CloseCard />}
+                  </CardFace>
+                ))}
+              </HandStrip>
+              {playedChip && (
+                <PlayedCard
+                  key={playedChip.card}
+                  chip={playedChip}
+                  rules={rules}
+                  art={art}
+                  folds={waiting !== null && ASKS_COUNTRIES.has(waiting.kind)}
+                >
+                  {(intervene) => (
+                    <CardChoices card={playedChip.card} onAnswer={onAnswer} intervene={intervene} {...data} />
+                  )}
+                </PlayedCard>
+              )}
+            </div>
+            {endPanels && (
+              <>
+                {!endPanels.withoutOpeningPanel && (
+                  <OpeningPanel
+                    frame={frame}
+                    label={label}
+                    affiliation={affiliation}
+                    points={points}
+                    rules={rules}
+                    art={art}
+                  />
+                )}
+                <GameOverPanel frame={frame} {...endPanels} />
+              </>
             )}
-          </div>
-          {endPanels && (
-            <>
-              <OpeningPanel
-                frame={frame}
-                label={label}
-                affiliation={affiliation}
-                points={points}
-                rules={rules}
-                art={art}
-              />
-              <GameOverPanel frame={frame} {...endPanels} />
-            </>
-          )}
-        </PlayedCardState>
+          </PlayedCardState>
+        </ScreenFlags>
       </GamePanels>
     </div>
   );

@@ -177,6 +177,9 @@ describe("the Full Game offer at the tutorial's end, on the web (#685)", () => {
     await press("Tutorial");
     await act(() => playUntil(lessons[0]!, (s) => pub(s).status.kind === "over"));
     await settle();
+    // The offer is in the Game over panel (#1084), which comes once the last era's scoring has walked: Escape skips it.
+    for (let i = 0; i < 12 && !screen.textContent?.includes(OFFER_TEXT); i++)
+      await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
     expect(screen.textContent).toContain(OFFER_TEXT);
   }
 

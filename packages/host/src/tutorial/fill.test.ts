@@ -110,6 +110,38 @@ describe("each slot, filled from a real game frame", () => {
   });
 });
 
+describe("interveneExample: a stability-2 country the learner can pick (#1080)", () => {
+  const menu = deepFreeze(
+    learnerFrameWhere(
+      (f) => f.decision?.kind === "chooseAction" && f.view.public.turn === 2 && f.decision.side === "lio",
+    ),
+  );
+  const withTargets = (targets: string[]): Frame => ({
+    ...menu,
+    decision: { ...menu.decision!, options: { ...(menu.decision!.options as object), targets } } as Frame["decision"],
+  });
+  const targetsOf = (f: Frame) => (f.decision!.options as { targets: string[] }).targets;
+
+  it("names Crimea while the intervention offers it", () => {
+    expect(targetsOf(menu)).toContain("crimea");
+    expect(fill("such as {interveneExample:lio}", menu)).toBe("such as Crimea");
+  });
+
+  it("names another stability-2 country the intervention offers once Crimea is closed", () => {
+    const countries = menu.view.public.map!.countries;
+    const others = countries.filter((c) => c.stability === 2 && c.id !== "crimea").map((c) => c.id);
+    const frame = withTargets(others);
+    const name = fill("{interveneExample:lio}", frame);
+    expect(name).not.toBe("Crimea");
+    expect(countries.find((c) => c.name === name)).toMatchObject({ stability: 2 });
+    expect(others).toContain(countries.find((c) => c.name === name)!.id);
+  });
+
+  it("keeps Crimea when no stability-2 country is open, since no other country fits the line's numbers", () => {
+    expect(fill("{interveneExample:lio}", withTargets([]))).toBe("Crimea");
+  });
+});
+
 describe("each condition, picking its variant from a real game frame", () => {
   const chapter1 = {
     say:
