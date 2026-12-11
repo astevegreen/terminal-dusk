@@ -6,7 +6,9 @@
 // drawn once per place, and each place shows only its own part; left out, everything is drawn in one place.
 import type { AnswerValue, CardId, CountryId, Decision } from "@terminal-dusk/engine";
 import type { Unavailable } from "@terminal-dusk/host";
+import { memo } from "react";
 import type { ReactNode } from "react";
+import { useScreenFlags } from "./screenFlags.tsx";
 
 /**
  * Where a prompt is drawn: "thin" is the thin banner (the question, and where to answer it), "banner" is the
@@ -66,6 +68,25 @@ export const TAP_A_CARD = "Tap a card to see what you can do with it.";
 
 /** The hint after the question when the choices are countries, which glow on the map (L7, #487). */
 export const TAP_A_COUNTRY = "Tap a glowing country on the map.";
+
+/** The hint in List view, where no country glows: the list's own buttons, named by what they do (#1093). */
+const LIST_BUTTON: Readonly<Partial<Record<AnswerValue["kind"], string>>> = {
+  placeInfluence: "Tap a Place button in the list.",
+  chooseAction: "Tap an Intervene button in the list.",
+  realign: "Tap a Realign button in the list.",
+};
+
+/** The hint for country choices in List view (#1093). */
+export const listHint = (kind: AnswerValue["kind"]): string => LIST_BUTTON[kind] ?? "Tap a button in the list.";
+
+function CountryHintInner({ kind }: Readonly<{ kind: AnswerValue["kind"] }>) {
+  const { list } = useScreenFlags();
+  return <span className="decision-hint">{` — ${list ? listHint(kind) : TAP_A_COUNTRY}`}</span>;
+}
+
+/** The hint for country choices: the map's, or in List view the list's buttons. Memo-wrapped as it holds a hook, so
+ *  the prompt walkers in tests (promptTree.ts) step over it. */
+const CountryHint = memo(CountryHintInner);
 
 /** The question's id, from the decision's id (no useId: tests call prompts as plain functions). */
 export const questionIdOf = (decision: Decision): string => `decision-${decision.id}-question`;
@@ -206,15 +227,14 @@ export function Choices({
   }
   if (typeof place === "object") return null;
   if (onAnswer && place === "thin") {
+    const countryKind = choices.find((choice) => choice.country !== undefined)?.value.kind;
     return (
       <p className="decision-question">
         <span id={questionId}>{question}</span>
         {choices.some((choice) => choice.cards !== undefined && choice.inPlay !== true) && (
           <span className="decision-hint">{` — ${TAP_A_CARD}`}</span>
         )}
-        {choices.some((choice) => choice.country !== undefined) && (
-          <span className="decision-hint">{` — ${TAP_A_COUNTRY}`}</span>
-        )}
+        {countryKind !== undefined && <CountryHint kind={countryKind} />}
       </p>
     );
   }

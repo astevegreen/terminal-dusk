@@ -46,6 +46,8 @@ export type PromptProps = {
   extraPlayStep?: string | undefined;
   /** The Contingency decks as the frame's public state shows them: the opening's bid lists its own deck's numbers (#1073). */
   contingency?: PublicState["contingency"] | undefined;
+  /** The opening while it runs, from the frame's public state: its placing prompt says who placed first (#1086). */
+  opening?: PublicState["opening"] | undefined;
   /** A card's rules text, to take a yes/no card's "If yes" and "if no" lines from (yesNoLines.ts, #776). Display data. */
   rules?: CardRules | undefined;
   /** The card that asks, as a button that opens it whole, drawn on the decision card (game/askingCard.tsx, #776). */

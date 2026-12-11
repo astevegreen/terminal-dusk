@@ -52,8 +52,9 @@ describe("a play (playCardAs)", () => {
         { kind: "playCardAs", card: "a", as: "points" },
       ],
     });
-    // Card b is SAE's, so LIO plays it for the points only, and its event happens anyway.
-    expect(drawn(d, { card: "b" }).texts).toEqual(["Spend the points (SAE's event happens)"]);
+    // Card b is SAE's, so LIO plays it for the points only; its event happens unless the points go to the tech race
+    // (#1083: the engine drops the event only then, and only after Points first).
+    expect(drawn(d, { card: "b" }).texts).toEqual(["Spend the points (SAE's event happens unless you tech race)"]);
   });
   it("says each card's points as its label gives them: own, rival and neutral cards (#775)", () => {
     const uses = decision("playCardAs", {
@@ -69,7 +70,7 @@ describe("a play (playCardAs)", () => {
     const texts = (card: string) =>
       buttonsOf(createElement(decisionPrompts.playCardAs, props(card))).map((b) => b.text);
     expect(texts("own")).toEqual(["Play the event", "Spend 3 points"]);
-    expect(texts("rival")).toEqual(["Spend 1 point (SAE's event happens)"]);
+    expect(texts("rival")).toEqual(["Spend 1 point (SAE's event happens unless you tech race)"]);
     expect(texts("neutral")).toEqual(["Play the event", "Spend 2 points"]);
   });
   it("puts the question in the thin banner with a hint to tap a card, and no card buttons anywhere else", () => {
