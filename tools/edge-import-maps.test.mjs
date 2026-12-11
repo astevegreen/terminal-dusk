@@ -26,6 +26,14 @@ test("the functions' zod is the version the content package installs", () => {
   assert.equal(importMap("invite").imports.zod, `npm:zod@${installed}`);
 });
 
+// Same for supabase-js: the functions run the version their import map names, the server package tests against the one
+// pnpm installs, so a bump of one must reach the other in the same pull request.
+test("the functions' supabase-js is the version the server package installs", () => {
+  const require = createRequire(new URL("../packages/server/package.json", import.meta.url));
+  const installed = JSON.parse(readFileSync(require.resolve("@supabase/supabase-js/package.json"), "utf8")).version;
+  assert.equal(importMap("invite").imports["@supabase/supabase-js"], `npm:@supabase/supabase-js@${installed}`);
+});
+
 for (const folder of folders) {
   test(`${folder} has a deno.json import map, the same as every other function's`, () => {
     assert.deepEqual(importMap(folder), importMap("invite"));
