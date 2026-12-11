@@ -11,6 +11,7 @@ test("the opening bid's result is still on screen 2 s after the bid", async ({ p
   await page.getByRole("button", { name: "Play as LIO" }).click();
   await expect(questionOf(page)).toContainText("bid a Contingency card in secret");
   await decisionButtons(page).first().click();
-  await page.waitForTimeout(2000);
+  const bidAt = Date.now();
+  await expect.poll(() => Date.now() - bidAt, { timeout: 5000 }).toBeGreaterThanOrEqual(2000);
   await expect(page.getByTestId("beat-line")).toContainText(/Opening bid: LIO \d+, SAE \d+\./);
 });
