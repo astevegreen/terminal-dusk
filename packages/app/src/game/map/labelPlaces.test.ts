@@ -61,8 +61,8 @@ describe("each region label's place on the six-region map (#773)", () => {
     expect(Object.keys(SIX_REGION_LAYOUT.labels!).toSorted()).toEqual(sixMap.regions.map((r) => r.id).toSorted());
   });
 
-  it("plans a name on one line smaller than a name on two (#905)", () => {
-    expect(labelSize("Europe")).toEqual({ w: 84, h: 23 });
+  it("plans a name on one line shorter than a name on two (#905), the one-line one as wide as the fullest standing (#1073)", () => {
+    expect(labelSize("Europe")).toEqual({ w: 106, h: 23 });
     expect(labelSize("Sub-Saharan Africa")).toEqual(LABEL);
     expect(LABEL).toEqual({ w: 108, h: 37.4 });
   });
@@ -72,7 +72,7 @@ describe("each region label's place on the six-region map (#773)", () => {
     const name = sixMap.regions.find((r) => r.id === id)!.name;
     expect(name).toBe("Eastern Europe and Central Asia");
     expect(shownName(id, name)).toBe("Eurasia");
-    expect(labelSize("Eurasia")).toEqual({ w: 84, h: 23 });
+    expect(labelSize("Eurasia")).toEqual({ w: 106, h: 23 });
   });
 
   it("keeps every label clear of every country as drawn on the phone's whole map, at its real size", () => {

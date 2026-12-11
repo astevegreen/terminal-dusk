@@ -61,10 +61,13 @@ export const LABEL_BAND = 26;
  */
 export const LABEL: Size = { w: 108, h: 37.4 };
 /**
- * A label whose name fits one line, at 844x390: 74 px wide in this PC's fonts, 79.3 on CI's Linux ones, planned at 84
- * (about 6% over the widest) so it holds in every font regionLabels.e2e.ts runs with.
+ * A label whose name fits one line, at 844x390, as wide as its standing's line can be in a game: one side holding
+ * every battleground (three pips) and the other present (one), each with one-digit points (a six-region region scores
+ * at most 8). That is 93.8 px wide in this PC's fonts and about 100 on CI's Linux ones (1.066 times as wide), planned
+ * at 106 (about 6% over the widest) so it holds in every font regionLabels.e2e.ts runs with. The name alone was 74 and
+ * 79.3, planned at 84, until turn 1 started with standings to show (#1073).
  */
-export const LABEL_ONE_LINE: Size = { w: 84, h: 23 };
+export const LABEL_ONE_LINE: Size = { w: 106, h: 23 };
 /** The longest name that stays on one line at the 9em width of regionLabels.css. */
 export const ONE_LINE_MAX = 10;
 

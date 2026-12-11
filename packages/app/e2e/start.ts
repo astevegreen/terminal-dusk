@@ -2,6 +2,7 @@
 import { expect } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import { answerOnce, questionOf } from "./answer.ts";
+import { mapForm } from "./mapTaps.ts";
 
 /**
  * Opens every page of `page` with the move speed at Instant (#885), as playwright.config.ts opens the dev server's
@@ -93,16 +94,25 @@ const OPENING_QUESTION = /bid a Contingency card in secret|: place 1 influence \
 
 /**
  * Plays the opening before turn 1 (#1073) as a player does, the first choice each time: the bid's first number, then
- * the first glowing country for each opening influence. Returns at turn 1's first question, once the hands are dealt.
+ * the first glowing country for each opening influence. Returns at turn 1's first question, once the hands are dealt,
+ * with the whole map showing again, as a game with no opening starts (a tap on a badge zooms into its region first).
  * A game with no opening (no map, or a map without one) returns at once.
  */
 export async function playOpening(page: Page): Promise<void> {
   for (let n = 0; n < 40; n++) {
     await expect(questionOf(page)).toBeVisible();
-    if (!OPENING_QUESTION.test((await questionOf(page).textContent()) ?? "")) return;
+    if (!OPENING_QUESTION.test((await questionOf(page).textContent()) ?? "")) return backToWholeMap(page);
     await answerOnce(page);
   }
   throw new Error("the opening never ended");
+}
+
+/** Shows the whole map again when a drawn map is zoomed in, and waits until it has settled there. */
+async function backToWholeMap(page: Page): Promise<void> {
+  const area = page.getByTestId("map-area");
+  if ((await area.locator(".dm-world").count()) === 0 || (await mapForm(page)).whole) return;
+  await area.getByRole("button", { name: "Whole map", exact: true }).click();
+  await expect.poll(async () => (await mapForm(page)).whole).toBe(true);
 }
 
 /** The page's whole size, so a test can check it is no taller or wider than the screen. */
