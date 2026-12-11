@@ -16,12 +16,19 @@ const [first, second, third] = map.closingOrder;
 const inRegion = (region: string | undefined): CountryId => map.countries.find((c) => c.region === region)!.id;
 const openRegion = map.regions.find((r) => !map.closingOrder.includes(r.id))!.id;
 
+/** The start frame's public state with the opening before turn 1 (#1073) over, so a placing is a turn's placing. */
+const turnPublic: PublicState = (() => {
+  const pub = { ...start.view.public };
+  delete pub.opening;
+  return pub;
+})();
+
 /** The learner's start frame with `decision` waiting, Escalation at `escalation`, and `pub` changed as given. */
 function frameWith(decision: Decision, escalation: number, pub: Partial<PublicState> = {}): Frame {
   return deepFreeze({
     ...start,
     decision,
-    view: { ...start.view, public: { ...start.view.public, escalation, ...pub } },
+    view: { ...start.view, public: { ...turnPublic, escalation, ...pub } },
   });
 }
 

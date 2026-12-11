@@ -46,10 +46,12 @@ await onLocalStack(
       expect(data).toHaveLength(1);
       const frame = (data![0] as { frame: Frame }).frame;
       const decision = frame.decision!;
-      const card = frame.view.mine!.hand[0]!;
+      // The first decision is the opening's secret bid (#1073): the lowest number left in SAE's own Contingency deck.
+      const value = Math.min(...frame.view.public.contingency.sae.left);
       expect(decision.side).toBe("sae");
+      expect(decision.kind).toBe("bidContingency");
 
-      const submission = { decisionId: decision.id, expectedSeq: 0, value: { kind: "chooseCard", card } };
+      const submission = { decisionId: decision.id, expectedSeq: 0, value: { kind: "bidContingency", value } };
       const answered = await callFunction(keys, "submit", {
         method: "POST",
         token: joinerToken,

@@ -10,6 +10,7 @@ import type { HookId, ModifierEnded, ModifierStarted } from "./lastingTypes.ts";
 import type { CardsDiscarded, HandRevealed, HandRevealedHidden } from "./knowledgeTypes.ts";
 import type { InfluencePlaced, Intervened, PointsSpent } from "./placingTypes.ts";
 import type { Realigned } from "./realignTypes.ts";
+import type { OpeningBid } from "./openingTypes.ts";
 import type { PlayUse } from "./decisionTypes.ts";
 import type { CardId, EraId, Side, VarValue } from "./types.ts";
 
@@ -85,7 +86,8 @@ export type PublicEvent =
   | ScoreEvent
   | TechRaceAttempted
   | CredibilityGap
-  | AbilityEvent;
+  | AbilityEvent
+  | OpeningBid;
 /**
  * What happened, for animation, the game log, sounds and the tutorial. An event visible to one side
  * may carry a `publicForm`: the public event everyone else gets instead (see eventsFor).

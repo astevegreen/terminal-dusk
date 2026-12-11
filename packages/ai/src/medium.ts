@@ -3,6 +3,7 @@
 // as easyAnswer; the tier is the weights. Sees only its own view and guesses the rest.
 import { apply, legalAnswers, pendingFor, reconstruct } from "@terminal-dusk/engine";
 import type { AnswerValue, HiddenPart, PlayerView, Ruleset, Side } from "@terminal-dusk/engine";
+import { bidAnswer } from "./bid.ts";
 import { primeBonus } from "./command.ts";
 import { answerOps, namedCard } from "./easy.ts";
 import { boardValue } from "./evaluate.ts";
@@ -128,7 +129,10 @@ export function bestScored(scored: readonly Scored[]): AnswerValue | null {
   return top?.answer ?? null;
 }
 
-/** The best-scoring legal answer for `side` (scoredAnswers), or null when nothing is pending for it. */
+/**
+ * The best-scoring legal answer for `side` (scoredAnswers), or null when nothing is pending for it. The opening's bid
+ * is a random one (bid.ts).
+ */
 export function mediumAnswer(
   ruleset: Ruleset,
   view: PlayerView,
@@ -136,6 +140,8 @@ export function mediumAnswer(
   weights: MediumWeights,
   random: () => number,
 ): AnswerValue | null {
+  const bid = bidAnswer(ruleset, view, side, random);
+  if (bid !== null) return bid;
   const scored = scoredAnswers(ruleset, view, side, weights, random);
   return scored === null ? null : bestScored(scored);
 }

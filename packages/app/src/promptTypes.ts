@@ -1,5 +1,5 @@
 // The shared types of the decision prompts (decisionPrompts.tsx), and the one helper that reads the stack.
-import type { AnswerValue, CardId, Decision, Frame as StackFrame, Side } from "@terminal-dusk/engine";
+import type { AnswerValue, CardId, Decision, PublicState, Frame as StackFrame, Side } from "@terminal-dusk/engine";
 import type { Unavailable } from "@terminal-dusk/host";
 import type { ComponentType, ReactNode } from "react";
 import type { CountryName } from "./countryChoices.ts";
@@ -44,6 +44,8 @@ export type PromptProps = {
   intervene?: { on: boolean; set: (on: boolean) => void } | undefined;
   /** The name of the tech race step that gives the extra play, from the frame's track (game/techRace.ts). Display data. */
   extraPlayStep?: string | undefined;
+  /** The Contingency decks as the frame's public state shows them: the opening's bid lists its own deck's numbers (#1073). */
+  contingency?: PublicState["contingency"] | undefined;
   /** A card's rules text, to take a yes/no card's "If yes" and "if no" lines from (yesNoLines.ts, #776). Display data. */
   rules?: CardRules | undefined;
   /** The card that asks, as a button that opens it whole, drawn on the decision card (game/askingCard.tsx, #776). */

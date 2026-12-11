@@ -108,7 +108,7 @@ describe("its coaching lines", () => {
     const lines = quotes(
       section("**1. Opening cards and events**", "The hint stays until the first step of the next chapter shows"),
     );
-    expect(lines).toHaveLength(26);
+    expect(lines).toHaveLength(27);
     const asides = (lesson.asides ?? []).map((a) => a.say);
     expect([...steps.flatMap((s) => said(s.say)), ...asides].map((l) => fill(l))).toEqual(lines);
   });

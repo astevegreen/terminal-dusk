@@ -67,6 +67,24 @@ const labelStandings = (map: Locator): Promise<string[]> =>
   );
 
 /**
+ * On a phone, checks that no label is wider than the room the layout keeps for it (LABEL in layout.ts), and that
+ * each real box fits inside the size its region's label is planned at (labelSize in layout.ts, #905), whatever fonts
+ * the system has.
+ */
+async function expectPlannedSizes(page: Page, map: Locator): Promise<void> {
+  if (page.viewportSize()!.width >= 1000) return;
+  for (const label of await map.locator(".dm-label").all())
+    expect((await label.boundingBox())!.width, (await label.textContent())!).toBeLessThanOrEqual(LABEL.w);
+  for (const { name, box } of (await boxesOnMap(page)).labels) {
+    // Planned at the name the label shows (the layout's short one: "Eurasia" is one line), read from the page.
+    const shown = await map.locator(`.dm-region[data-region="${name}"] .dm-label-name`).textContent();
+    const planned = labelSize(shown!);
+    expect(box.right - box.left, `${name} width`).toBeLessThanOrEqual(planned.w + 0.5);
+    expect(box.bottom - box.top, `${name} height`).toBeLessThanOrEqual(planned.h + 0.5);
+  }
+}
+
+/**
  * Writes the most a label can say into every label: one side holding every battleground (three pips) and the other
  * present (one), two-digit points, and "closed" on the three regions Escalation can close.
  */
@@ -105,20 +123,7 @@ test("six region labels sit on the whole map, each with both sides' points, over
   await expect(labels).toHaveCount(6);
   for (const label of await labels.all()) await expect(label).toBeVisible();
   await expect.poll(() => labelsInTheWay(page)).toEqual([]);
-  // On a phone no label is wider than the room the layout keeps for it (LABEL in layout.ts), whatever fonts the
-  // system has.
-  if (page.viewportSize()!.width < 1000) {
-    for (const label of await labels.all())
-      expect((await label.boundingBox())!.width, (await label.textContent())!).toBeLessThanOrEqual(LABEL.w);
-    // Each real box fits inside the size its region's label is planned at (labelSize in layout.ts, #905).
-    for (const { name, box } of (await boxesOnMap(page)).labels) {
-      // Planned at the name the label shows (the layout's short one: "Eurasia" is one line), read from the page.
-      const shown = await map.locator(`.dm-region[data-region="${name}"] .dm-label-name`).textContent();
-      const planned = labelSize(shown!);
-      expect(box.right - box.left, `${name} width`).toBeLessThanOrEqual(planned.w + 0.5);
-      expect(box.bottom - box.top, `${name} height`).toBeLessThanOrEqual(planned.h + 0.5);
-    }
-  }
+  await expectPlannedSizes(page, map);
   // Every side names itself and ends with the region's points now, as the engine works them out.
   for (const text of await labelStandings(map))
     expect(text).toMatch(/: lio (none|present|ahead|all) \d+ \| sae (none|present|ahead|all) \d+$/);
@@ -138,6 +143,12 @@ test("six region labels sit on the whole map, each with both sides' points, over
 
   await fillEveryLabel(page);
   expect(await labelsInTheWay(page)).toEqual([]);
+  // The fullest standing a game shows (three pips against one, one-digit points: a six-region region scores at most
+  // 8) still fits the sizes the labels are planned at (#1073: turn 1 now starts with standings to show).
+  await page.evaluate(() => {
+    for (const points of document.querySelectorAll(".dm-points")) points.textContent = "8";
+  });
+  await expectPlannedSizes(page, map);
 
   // Zoomed in, the labels give way to the header.
   await tapRegion(page, "Europe");

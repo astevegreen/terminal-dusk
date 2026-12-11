@@ -9,6 +9,7 @@ import { describe, expect, it, vi } from "vitest";
 import { pointsOf } from "../../displayText.ts";
 import { toRecording } from "../../replay/recording.ts";
 import type { ReplayRecording } from "../../replay/recording.ts";
+import { playPastOpening } from "../../test/openingBid.ts";
 import { testScreen } from "../../test/screen.ts";
 import { cardAffiliation, cardName, cardQuestion } from "../../testMode/fixture.ts";
 import { createLocalMatch } from "../../transport/localMatch.ts";
@@ -25,10 +26,14 @@ const base = {
   onBack: () => undefined,
 };
 
-/** A watched game as the spectator sees it: live, then finished by LIO resigning, with its replay recording. */
-async function watched(config: MatchConfig) {
+/**
+ * A watched game as the spectator sees it: live, then finished by LIO resigning, with its replay recording. With
+ * `dealt`, live is turn 1's first frame, after the opening (#1073), once the hands hold cards.
+ */
+async function watched(config: MatchConfig, dealt = false) {
   const made = createLocalMatch(firstDeckRuleset, config, "watch-seed", () => 0);
   if (!made.ok) throw new Error(made.error.code);
+  if (dealt) await playPastOpening(made.value);
   let latest: Frame | null = null;
   made.value.transportFor("spectator").subscribe((frame) => (latest = frame));
   const live: Frame = latest!;
@@ -85,11 +90,11 @@ describe("WatchView on the six-region map (#768)", () => {
   });
 
   it("shows no hidden card in a live watched game: no Hands button, no hand, none of the hands' cards (#780)", async () => {
-    const { live, recording } = await watched(sixRegionMapConfig());
+    const { live, recording } = await watched(sixRegionMapConfig(), true);
     await draw(live, "rival", null);
     expect(screen.querySelector('[data-pile="hands"]')).toBeNull();
     expect(screen.querySelector(".strip-chip")).toBeNull();
-    const hidden = (["lio", "sae"] as const).flatMap((side) => recording.frames[0]!.view.sides[side].hand);
+    const hidden = (["lio", "sae"] as const).flatMap((side) => recording.frames.at(-1)!.view.sides[side].hand);
     expect(hidden.length).toBeGreaterThan(0);
     const html = screen.innerHTML;
     for (const card of hidden) {

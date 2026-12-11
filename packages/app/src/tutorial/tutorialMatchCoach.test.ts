@@ -20,10 +20,16 @@ const start = (): TutorialSession =>
     makeAi: standInAi().makeAi,
   });
 
+/** A started session played through the opening before turn 1 (#1073), at the lesson's first step. */
+async function atFirstStep(): Promise<TutorialSession> {
+  const started = start();
+  await playUntil(started, (s) => s.match!.coaching().text !== null);
+  return started;
+}
+
 describe("the tutorial match tells the coach panel (#781)", () => {
   it("the showing step's piece, and a new name for each step", async () => {
-    const started = start();
-    await flush();
+    const started = await atFirstStep();
     const first = started.match!.coaching();
     expect(first.piece).toBe("hand");
     await playUntil(started, (s) => s.match!.coaching().step !== first.step);
@@ -48,8 +54,7 @@ describe("the tutorial match tells the coach panel (#781)", () => {
   });
 
   it("Skip ends the coaching, lifts the limits, tells its listeners, and the game goes on", async () => {
-    const started = start();
-    await flush();
+    const started = await atFirstStep();
     const match = started.match!;
     const refused = match.legalAnswers("lio").filter((a) => !match.coaching().allows(a));
     expect(refused.length, "the first step limits the learner's answers").toBeGreaterThan(0);

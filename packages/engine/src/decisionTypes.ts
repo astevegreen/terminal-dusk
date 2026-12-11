@@ -2,6 +2,7 @@
 // of types.ts, which re-exports them, so index.ts exports the same names.
 import type { CountryId } from "./mapTypes.ts";
 import type { ActionAnswer, ActionOptions, PlaceOptions } from "./placingTypes.ts";
+import type { BidOptions } from "./openingTypes.ts";
 import type { RealignOptions } from "./realignTypes.ts";
 import type { CardId, Side } from "./types.ts";
 
@@ -15,6 +16,8 @@ import type { CardId, Side } from "./types.ts";
  * side spending points picks the one action they all go to: placing, an intervention (intervening.ts) or
  * realigning (actionMenu.ts). `realign`: a side picks the country of its next realignment attempt (realign.ts).
  * `extraPlay`: the side holding Hypersonics makes one more play at the end of the turn, or passes (turn.ts).
+ * `bidContingency`: before turn 1, both sides secretly bid a number from their own Contingency deck (opening.ts); the
+ * opening's placements that follow are placeInfluence decisions.
  */
 export type DecisionKind =
   | "yesNo"
@@ -25,7 +28,8 @@ export type DecisionKind =
   | "placeInfluence"
   | "chooseAction"
   | "realign"
-  | "extraPlay";
+  | "extraPlay"
+  | "bidContingency";
 /** What a played card is used for: its event, or its action points. */
 export type PlayUse = "event" | "points";
 /** The uses a play allows, by whose card it is: the player's own, the rival's, or neutral. */
@@ -45,7 +49,8 @@ export type DecisionOptions =
   | { from: "hand" | "rivalHand"; count: number }
   | PlaceOptions
   | ActionOptions
-  | RealignOptions;
+  | RealignOptions
+  | BidOptions;
 export type Decision = {
   /** Unique within the game; answers quote it. */
   id: string;
@@ -71,7 +76,9 @@ export type AnswerValue =
   /** `country` null: stop realigning, leaving the attempts left unmade. */
   | { kind: "realign"; country: CountryId | null }
   /** Hypersonics' extra play not made. */
-  | { kind: "pass" };
+  | { kind: "pass" }
+  /** The opening's bid: one number left in the side's own Contingency deck. */
+  | { kind: "bidContingency"; value: number };
 /**
  * A timeout naming "both" is a draw: a simultaneous pick missed by both sides, or, with `covered`, the host's word
  * that it played for that side this turn (deadline rule "defaultAnswer") and the other side is now late too, or,

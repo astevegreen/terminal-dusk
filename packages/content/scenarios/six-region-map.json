@@ -466,6 +466,13 @@
         "sae": 1
       }
     ],
+    "opening": {
+      "influence": 7,
+      "countries": {
+        "lio": ["canada", "mexico", "united-kingdom", "france", "germany", "italy", "japan", "israel"],
+        "sae": ["belarus", "kazakhstan", "kyrgyzstan", "tajikistan", "serbia", "north-korea", "cuba", "syria"]
+      }
+    },
     "scoring": {
       "track": {
         "end": 20,

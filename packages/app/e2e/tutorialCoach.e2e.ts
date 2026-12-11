@@ -9,7 +9,7 @@ import type { Page, TestInfo } from "@playwright/test";
 import { answerOnce, decisionOrGameOver, gameOverLine, liftedCard, stripChips, yourDecision } from "./answer.ts";
 import { serveBuiltApp } from "./builtApp.ts";
 import { expectNoPageScroll, expectTapTargets, shoot } from "./measure.ts";
-import { fixRandom, instantMoves } from "./start.ts";
+import { fixRandom, instantMoves, playOpening } from "./start.ts";
 
 type Piece = string | { country: string } | { region: string };
 type Lesson = {
@@ -215,6 +215,7 @@ test("the panel with the longest lesson aside under the longest step still fits 
   page,
 }) => {
   await openTutorial(page);
+  await playOpening(page); // the lesson's first step shows at turn 1, after the opening (#1073)
   await yourDecision(page).waitFor();
   const longest = (lines: string[]): string => lines.reduce((a, b) => (b.length > a.length ? b : a), "");
   const say = longest(lesson.chapters.flatMap((c) => c.steps.map((s) => [s.say].flat().join("\n\n"))));
@@ -263,6 +264,7 @@ test("the panel with the longest lesson aside under the longest step still fits 
 
 test("Next folds the coach to a tab until the next step; Skip ends the coaching (#781)", async ({ page }) => {
   await openTutorial(page);
+  await playOpening(page); // the lesson's first step shows at turn 1, after the opening (#1073)
   const panel = page.locator(".tutorial-coach");
   const ring = page.locator(".tutorial-ring");
   const named = (name: string) => panel.getByRole("button", { name, exact: true });

@@ -91,8 +91,9 @@ test("the header sits under the strip and banner, low enough, and says the regio
 }, testInfo) => {
   await zoomInto(page, "Europe");
   await expect(shownName(page)).toHaveText("Europe");
-  // The game's first decision: nobody controls a country in Europe yet.
-  await expect(shownLine(page)).toHaveText("LIO not present, 0 · SAE not present, 0");
+  // Turn 1's first decision, after seed 1's opening (#1073): SAE's opening influence puts it ahead in Europe, and LIO
+  // placed none of its own there.
+  await expect(shownLine(page)).toHaveText("LIO not present, 0 · SAE ahead, 6");
   const box = await boxOf(header(page));
   expect(box.height).toBeLessThanOrEqual(phone(page) ? 42 : 50);
   for (const above of [page.getByTestId("status-bar"), page.getByTestId("prompt")]) {

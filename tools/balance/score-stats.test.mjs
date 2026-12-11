@@ -132,8 +132,19 @@ test("each escalation crisis moves the track towards the rival of the side that 
   assert.equal(scoreSummary(0, 1, { winner: "sae", reason: "turnLimitReached" }, [], 1).crisisMoves, 1);
 });
 
-test("a real scored game ends with a track position, and its regions' points add up to the track's moves", () => {
+/**
+ * The scored six-region config with Credibility off. A Credibility gap (#1071) moves the track too, and the score
+ * summary does not count those moves, so the real-game sums below hold only without it (docs/follow-ups.md).
+ */
+function scoredNoCredibility() {
   const config = balanceConfig({ ...RUN, numbers: { scoring: scoring(20, 0, FLAT) } });
+  const map = { ...config.setup.map };
+  delete map.credibility;
+  return { ...config, setup: { ...config.setup, map } };
+}
+
+test("a real scored game ends with a track position, and its regions' points add up to the track's moves", () => {
+  const config = scoredNoCredibility();
   const game = playBalanceGame("x13", 0, config);
   assert.notEqual(game.score, null);
   assert.equal(game.score.start, 0);
@@ -159,7 +170,8 @@ test("a real scored game ends with a track position, and its regions' points add
 
 test("a real game that a crisis ends at the track's end has the crisis as its cause and no deciding region", () => {
   const config = balanceConfig({ ...RUN, numbers: { scoring: scoring(20, 0, FLAT) } });
-  const game = playBalanceGame("x13", 6, config); // seed x13, game 6: found by playing games 0-11 (a crisis ends it)
+  // Seed x13, game 13: found by playing games 0-59 (a crisis ends it); game 6 until the opening before turn 1 (#1073).
+  const game = playBalanceGame("x13", 13, config);
   assert.equal(game.score.how, "trackEnd");
   assert.equal(game.score.endCause, "crisis");
   assert.equal(game.score.decider, null);

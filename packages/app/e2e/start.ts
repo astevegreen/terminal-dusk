@@ -1,7 +1,8 @@
 // Shared starts for the Playwright smoke tests (not a test file: only *.e2e.ts files are tests).
 import { expect } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { questionOf } from "./answer.ts";
+import { answerOnce, questionOf } from "./answer.ts";
+import { mapForm } from "./mapTaps.ts";
 
 /**
  * Opens every page of `page` with the move speed at Instant (#885), as playwright.config.ts opens the dev server's
@@ -84,8 +85,37 @@ export async function startSixRegionGame(page: Page, seed?: number): Promise<Loc
   if (seed !== undefined) await fixRandom(page, seed);
   await openOwnerGame(page, "Play against the AI");
   await page.getByRole("button", { name: "Play as LIO" }).click();
-  await expect(questionOf(page)).toBeVisible();
+  await playOpening(page);
   return page.getByTestId("map-area");
+}
+
+/** The opening's questions before turn 1 (#1073): the secret bid, and the placings that come before any card. */
+const OPENING_QUESTION = /bid a Contingency card in secret|: place 1 influence \(/;
+
+/**
+ * Plays the opening before turn 1 (#1073) as a player does, the first choice each time: the bid's first number, then
+ * the first glowing country for each opening influence. Returns at turn 1's first question, once the hands are dealt,
+ * with the whole map showing again, as a game with no opening starts (a tap on a badge zooms into its region first).
+ * A game with no opening (no map, or a map without one) returns at once.
+ */
+export async function playOpening(page: Page): Promise<void> {
+  // Each answer waits for the one before it, so the opening is played one recursive step at a time.
+  const step = async (n: number): Promise<void> => {
+    if (n === 40) throw new Error("the opening never ended");
+    await expect(questionOf(page)).toBeVisible();
+    if (!OPENING_QUESTION.test((await questionOf(page).textContent()) ?? "")) return backToWholeMap(page);
+    await answerOnce(page);
+    return step(n + 1);
+  };
+  await step(0);
+}
+
+/** Shows the whole map again when a drawn map is zoomed in, and waits until it has settled there. */
+async function backToWholeMap(page: Page): Promise<void> {
+  const area = page.getByTestId("map-area");
+  if ((await area.locator(".dm-world").count()) === 0 || (await mapForm(page)).whole) return;
+  await area.getByRole("button", { name: "Whole map", exact: true }).click();
+  await expect.poll(async () => (await mapForm(page)).whole).toBe(true);
 }
 
 /** The page's whole size, so a test can check it is no taller or wider than the screen. */

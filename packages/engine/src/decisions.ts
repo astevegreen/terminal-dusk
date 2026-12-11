@@ -39,7 +39,7 @@ type PlainKind = Exclude<DecisionKind, "discardCards" | "placeInfluence" | "choo
 /**
  * What a decision of `kind` allows, said without card IDs: a yes/no or a rivalEventOrder has no
  * options; the opening pick is any card in your hand, neutral ones too; a play, the extra play too, is any card in
- * your hand, used as its kind of card allows.
+ * your hand, used as its kind of card allows; the opening's bid is any number left in your own Contingency deck.
  */
 function optionsFor(kind: PlainKind): DecisionOptions {
   switch (kind) {
@@ -51,6 +51,8 @@ function optionsFor(kind: PlainKind): DecisionOptions {
     case "playCardAs":
     case "extraPlay":
       return { from: "hand", uses: playUses() };
+    case "bidContingency":
+      return { from: "contingency" };
   }
 }
 
@@ -142,9 +144,12 @@ export function legalAnswers(ruleset: Ruleset, state: GameState, side: Side): An
       const hand = state.private[options.from === "hand" ? side : otherSide(side)].hand;
       return setsOf(hand, options.count).map((cards) => ({ kind: "discardCards", cards }));
     }
+    case "bidContingency":
+      return legalBids(state, side);
     case "placeInfluence": {
       const { options } = decision;
       if (!("countries" in options)) return [];
+      if (state.public.opening !== undefined) return legalOpeningPlacements(decision);
       const countries = affordable(state.public, side, options.countries, options.points);
       return countries.map((country) => ({ kind: "placeInfluence", country }));
     }
@@ -168,6 +173,21 @@ export function legalAnswers(ruleset: Ruleset, state: GameState, side: Side): An
     }
   }
 }
+
+/** The opening's legal bids for `side` (opening.ts): each number left in its own Contingency deck, once, lowest first. */
+const legalBids = (state: GameState, side: Side): AnswerValue[] =>
+  [...new Set(state.public.contingency[side].left)]
+    .sort((a, b) => a - b)
+    .map((value) => ({ kind: "bidContingency", value }));
+
+/**
+ * The legal answers to one of the opening's placings (opening.ts): every country in its list while a point is left.
+ * In the opening an influence always costs 1, wherever on the list, so every point is spent.
+ */
+const legalOpeningPlacements = (decision: Decision): AnswerValue[] =>
+  "countries" in decision.options && decision.options.points >= 1
+    ? decision.options.countries.map((country) => ({ kind: "placeInfluence", country }))
+    : [];
 
 /** Every play `side` may make: each card in its hand, for each use its kind of card allows. */
 function plays(ruleset: Ruleset, state: GameState, side: Side): AnswerValue[] {

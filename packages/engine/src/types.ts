@@ -11,6 +11,8 @@ export type { MapScoring, RegionAmounts, RegionScored, ScoreChanged, ScoreEvent 
 import type { TechRaceState } from "./techRaceTypes.ts";
 export type { MapTechRace, TechRaceAttempted, TechRaceState, TechStep } from "./techRaceTypes.ts";
 import type { CredibilityState } from "./credibilityTypes.ts";
+import type { OpeningState } from "./openingTypes.ts";
+export type { BidOptions, MapOpening, OpeningBid, OpeningState } from "./openingTypes.ts";
 export type { CredibilityBand, CredibilityGap, CredibilityState, MapCredibility } from "./credibilityTypes.ts";
 import type { ActiveModifier, ActiveTrigger, Duration, HookId, ModifierSpec, TriggerFilter } from "./lastingTypes.ts";
 export type {
@@ -268,6 +270,8 @@ export type PublicState = {
   credibility?: CredibilityState;
   /** Each side's special ability and its use this turn (abilities.ts); present exactly when the setup names them. */
   abilities?: Record<Side, AbilityState>;
+  /** The opening before turn 1 (opening.ts): present from the start of a game whose map has one until turn 1 starts. */
+  opening?: OpeningState;
 };
 /** A side's answer to its decision in a simultaneous group, kept secret until the other side's is in. */
 export type UnrevealedPick = { group: string; decisionId: string; value: AnswerValue };

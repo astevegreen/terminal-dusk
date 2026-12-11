@@ -23,7 +23,7 @@ request for any blockers, and deletes the numbers here.
   until 15 Dec)
 - 1017, 1018, 1023, 1024, 1026, 1029, 1036, 1037, 1044, 1045, 1046, 1047, 1048, 1049, 1050, 1051 (10 Dec day run:
   agy did not answer)
-- 1052, 1061, 1063, 1069, 1070 (11 Dec day run: agy did not answer; Gemini out until 12 Dec, Claude models until 15 Dec)
+- 1052, 1061, 1063, 1069, 1070, 1072, 1074 (11 Dec day run: agy did not answer; Gemini out until 12 Dec, Claude models until 15 Dec)
 
 ## Rules engine and content
 
@@ -72,6 +72,8 @@ request for any blockers, and deletes the numbers here.
   the first Escape close the panel and the next skip the move. [3 Dec 2026, #885 review]
 - `docs/design/core-loop.md` has a new "Missed deadlines" section (#611) with no Notion promotion entry in its header:
   record it at the next promotion. [22 Nov 2026, agy on #611]
+- A tutorial player can hit a Credibility gap at the end of turn 1, before chapter 5 explains it
+  (`packages/content/tutorial/first-game.json`): the tutorial may need a hint there. [11 Dec 2026, #1074]
 - Decided, no engine change: a game with no map has no era in its frame (`packages/engine/src/createGame.ts:84-92`
   sets it only with a map), and the app hides the "Era not shown yet" line (status bar and Details panel) instead of
   showing it; the rules and goldens do not change. Owner, 1 Dec 2026: "I approve all the recommendations from the
@@ -85,6 +87,12 @@ request for any blockers, and deletes the numbers here.
   pipeline speedups item E]
 - `tools/gates/e2e-durations.json` is recorded by hand (`node tools/gates/e2e-shards.mjs --record <dir>...` from CI
   job logs); re-record when a shard drifts past a minute from the others. [4 Dec 2026, pipeline speedups item B]
+- The e2e tests on seed 6 (`bigScreenCompare`, `era1Game`, `eraStop` in `packages/app/e2e/`) pass, but with
+  Credibility on and the opening before turn 1 their games may end earlier than their comments say: check each one's
+  reach (`eraThemes` moved to seed 8 in #1073). [11 Dec 2026, #1074]
+- The balance tool's score summary (`tools/balance/score-stats.mjs`) counts the track's moves from regions and
+  crises but not from Credibility gaps, so its "points add up" test runs with Credibility off; count the gaps' moves
+  and test it with the shipped map. [11 Dec 2026, #1073]
 - `tools/hooks/hookspath-ask.mjs` carries 7 sonarjs findings (4 regex-complexity, 2 super-linear regexes, 1
   cognitive-complexity) and its test 1 publicly-writable-directories, baselined in `eslint-suppressions.json`
   because the file is a byte-identical copy from Korean. Fix them in the root copy, port it to every repo, then

@@ -88,7 +88,8 @@ export function deckFor(
  */
 export function drawPlain(state: GameState, deck: DeckId, events: GameEvent[], insteadOf?: Side): number {
   const open = state.public.contingency[deck];
-  // A deck always holds 3 or more cards: createGame checks the setup, and a reshuffle refills it.
+  // A deck always holds 3 or more cards: createGame checks the setup, and a reshuffle refills it (the opening's bid
+  // too: a deck of 3 bid down to 2 reshuffles at once).
   const [top, ...rest] = state.secret.contingency[deck] as [number, ...number[]];
   state.secret.contingency[deck] = rest;
   open.left.splice(open.left.indexOf(top), 1);
@@ -97,14 +98,34 @@ export function drawPlain(state: GameState, deck: DeckId, events: GameEvent[], i
       ? { kind: "contingencyDrawn", visibility: "public", deck, value: top }
       : { kind: "contingencyDrawn", visibility: "public", deck, value: top, insteadOf },
   );
-  if (rest.length === RESHUFFLE_AT) {
-    const shuffled = shuffle(state.secret.rng, ascending(open.cards));
-    state.secret.rng = shuffled.state;
-    state.secret.contingency[deck] = shuffled.items;
-    open.left = ascending(open.cards);
-    events.push({ kind: "contingencyDeckReshuffled", visibility: "public", deck });
-  }
+  reshuffleIfLow(state, deck, events);
   return top;
+}
+
+/**
+ * Sets one card numbered `value` aside from `deck`, as a drawn card is, but picked rather than drawn (the opening's
+ * bid, opening.ts): one instance leaves the numbers left and the secret order. The caller has checked that the deck
+ * holds it, and calls reshuffleIfLow after its own event. Edits `state` in place.
+ */
+export function setAside(state: GameState, deck: DeckId, value: number): void {
+  const open = state.public.contingency[deck];
+  const order = state.secret.contingency[deck];
+  open.left.splice(open.left.indexOf(value), 1);
+  order.splice(order.indexOf(value), 1);
+}
+
+/**
+ * Rebuilds `deck` straight away when it holds two cards (contingency-deck.md, "Reshuffle"): a shuffle, with the game's
+ * generator, of its full contents sorted ascending. Edits `state` in place.
+ */
+export function reshuffleIfLow(state: GameState, deck: DeckId, events: GameEvent[]): void {
+  if (state.secret.contingency[deck].length !== RESHUFFLE_AT) return;
+  const open = state.public.contingency[deck];
+  const shuffled = shuffle(state.secret.rng, ascending(open.cards));
+  state.secret.rng = shuffled.state;
+  state.secret.contingency[deck] = shuffled.items;
+  open.left = ascending(open.cards);
+  events.push({ kind: "contingencyDeckReshuffled", visibility: "public", deck });
 }
 
 /**

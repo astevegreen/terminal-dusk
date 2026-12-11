@@ -5,20 +5,25 @@ import { firstDeckRuleset } from "../firstDeck.ts";
 import { hostCreate } from "../hostCreate.ts";
 import { hostSubmit } from "../hostSubmit.ts";
 import { tutorialConfig } from "../tutorial/config.ts";
-import type { Frame } from "../types.ts";
+import type { Frame, HostResult } from "../types.ts";
 
 const PLACEHOLDER_LESSON = TUTORIAL_LESSONS.find((l) => l.id === "placeholder")!;
 
 /** Picks one of a decision's legal answers. */
 export type Picker = (side: Side, decision: Decision, answers: AnswerValue[]) => AnswerValue;
 
-/** Plays each card for its event when it can, else the first legal answer. */
-export const eventsFirst: Picker = (_side, _decision, answers) =>
-  answers.find((a) => a.kind === "playCardAs" && a.as === "event") ?? answers[0]!;
+/**
+ * Plays each card for its event when it can, else the first legal answer. In the opening's bid before turn 1 (#1073)
+ * LIO bids its highest number and SAE its lowest, so the bid never ties for ever.
+ */
+export const eventsFirst: Picker = (side, decision, answers) => {
+  if (decision.kind === "bidContingency") return (side === "lio" ? answers.at(-1) : answers[0])!;
+  return answers.find((a) => a.kind === "playCardAs" && a.as === "event") ?? answers[0]!;
+};
 
 /** LIO plays cards for their points and tries the tech race whenever it may; otherwise as eventsFirst. */
 export const racingLio: Picker = (side, decision, answers) => {
-  if (side !== "lio") return eventsFirst(side, decision, answers);
+  if (side !== "lio" || decision.kind === "bidContingency") return eventsFirst(side, decision, answers);
   const race = answers.find((a) => a.kind === "chooseAction" && a.action === "techRace");
   const points = answers.find((a) => a.kind === "playCardAs" && a.as === "points");
   return race ?? points ?? answers[0]!;
@@ -54,6 +59,26 @@ export function* learnerFrames(
     if (!next.ok) throw new Error(next.error.code);
     host = next.value;
   }
+}
+
+/** `host` past the opening before turn 1 (#1073), each side answering as eventsFirst does: turn 1 then waits. */
+export function pastOpening(host: HostResult): HostResult {
+  let now = host;
+  while (now.secret.state.public.opening !== undefined) {
+    const side = SIDES.find((s) => pendingFor(now.secret.state, s) !== null)!;
+    const decision = pendingFor(now.secret.state, side)!;
+    const value = eventsFirst(side, decision, legalAnswers(firstDeckRuleset, now.secret.state, side));
+    const submission = {
+      player: now.record.players[side],
+      expectedSeq: now.record.seq,
+      decisionId: decision.id,
+      value,
+    };
+    const next = hostSubmit(firstDeckRuleset, now.record, now.secret, submission, 0);
+    if (!next.ok) throw new Error(next.error.code);
+    now = next.value;
+  }
+  return now;
 }
 
 /** The first learner frame for which `found` holds, or a throw. */

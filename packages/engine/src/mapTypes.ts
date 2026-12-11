@@ -4,6 +4,7 @@ import type { EraId, Side } from "./types.ts";
 import type { MapScoring } from "./scoringTypes.ts";
 import type { MapTechRace } from "./techRaceTypes.ts";
 import type { MapCredibility } from "./credibilityTypes.ts";
+import type { MapOpening } from "./openingTypes.ts";
 
 export type RegionId = string;
 export type CountryId = string;
@@ -55,6 +56,7 @@ export type InfluenceEntry = { country: CountryId; lio: number; sae: number };
 
 /**
  * The map a setup gives: the fixed map plus each side's starting influence, each country at most once.
- * A country left out starts with no influence.
+ * A country left out starts with no influence. `opening`, when the scenario has one, is the influence each side
+ * places before turn 1 and where (opening.ts); left out, the game has no opening.
  */
-export type SetupMap = GameMap & { startingInfluence: InfluenceEntry[] };
+export type SetupMap = GameMap & { startingInfluence: InfluenceEntry[]; opening?: MapOpening };

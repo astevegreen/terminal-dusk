@@ -208,4 +208,12 @@ points from the game, which keeps chapter 3's promise true (owner, 27 Nov 2026, 
 - "Resilient institutions set your 1 aside, and you drew again. Chapter 7 explains."
 - "Unified command: SAE's card played for points counted 1 more. Chapter 7 explains."
 
+**The opening before turn 1** (docs/design/core-loop.md, its section on the opening; #1073 asked for one line on
+it). When the two bids are revealed, a hint shows until chapter 1's first step, through both sides' placings. Its
+words are proposed and wait for the owner's approval:
+
+- "Before turn 1, you and SAE each bid one card from your own Contingency deck in secret, and the higher number wins;
+  a tie bids again. The loser places its opening influence first, then the winner, having seen it. Each influence
+  costs 1 point, goes only in your own opening countries, and may take control."
+
 The hint stays until the first step of the next chapter shows (owner, 27 Nov 2026, in chat).

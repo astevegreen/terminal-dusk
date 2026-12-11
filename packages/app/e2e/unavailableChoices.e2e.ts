@@ -61,7 +61,13 @@ test("a placing the point left does not pay for dims and says Not enough points"
   const country = (await map(page).locator(".dm-marker").first().getAttribute("data-country"))!;
   await show(page, { ask: "placeOne", escalation: 0, saeHolds: country });
   await expectTapSays(page, country, "Not enough points");
-  await expect(map(page).locator(".dm-marker[data-why]")).toHaveCount(1);
+  // Only the countries SAE controls dim, each saying the point does not pay for it: the one given to SAE here and the
+  // one it took in its opening before turn 1 (#1073).
+  const dimmed = map(page).locator(".dm-marker[data-why]");
+  await expect(dimmed).toHaveCount(2);
+  for (const button of await dimmed.locator("button").all()) {
+    await expect(button).toHaveAttribute("title", /\. Not enough points$/);
+  }
 });
 
 // A keyboard-only player reaches a dimmed country's reason by Tab (#916 follow-up): the country takes focus, its name

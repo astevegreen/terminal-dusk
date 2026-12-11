@@ -48,6 +48,10 @@ function copyMap(map: ScenarioMap): NonNullable<Setup["map"]> {
     const { bands, gap } = map.credibility;
     copy.credibility = { bands: bands.map(({ from, required }) => ({ from, required })), gap };
   }
+  if (map.opening !== undefined) {
+    const { influence, countries } = map.opening;
+    copy.opening = { influence, countries: { lio: [...countries.lio], sae: [...countries.sae] } };
+  }
   return copy;
 }
 

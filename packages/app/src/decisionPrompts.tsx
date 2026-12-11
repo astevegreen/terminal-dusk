@@ -13,6 +13,7 @@ import {
   RivalEventOrderPrompt,
   YesNoPrompt,
 } from "./cardPrompts.tsx";
+import { BidContingencyPrompt } from "./openingPrompts.tsx";
 import type { PromptComponent } from "./promptTypes.ts";
 
 export { askingCard } from "./promptTypes.ts";
@@ -28,4 +29,5 @@ export const decisionPrompts: Record<DecisionKind, PromptComponent> = {
   chooseAction: ChooseActionPrompt,
   realign: RealignPrompt,
   extraPlay: ExtraPlayPrompt,
+  bidContingency: BidContingencyPrompt,
 };
