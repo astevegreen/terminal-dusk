@@ -99,12 +99,15 @@ const OPENING_QUESTION = /bid a Contingency card in secret|: place 1 influence \
  * A game with no opening (no map, or a map without one) returns at once.
  */
 export async function playOpening(page: Page): Promise<void> {
-  for (let n = 0; n < 40; n++) {
+  // Each answer waits for the one before it, so the opening is played one recursive step at a time.
+  const step = async (n: number): Promise<void> => {
+    if (n === 40) throw new Error("the opening never ended");
     await expect(questionOf(page)).toBeVisible();
     if (!OPENING_QUESTION.test((await questionOf(page).textContent()) ?? "")) return backToWholeMap(page);
     await answerOnce(page);
-  }
-  throw new Error("the opening never ended");
+    return step(n + 1);
+  };
+  await step(0);
 }
 
 /** Shows the whole map again when a drawn map is zoomed in, and waits until it has settled there. */

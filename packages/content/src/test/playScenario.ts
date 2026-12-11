@@ -3,11 +3,14 @@
 // from another scenario as sixRegionMapConfig does. It records the turns on which the eras scored, so a test can
 // check the scenario's era ends from what the engine did, not from the file.
 import { apply, createGame, legalAnswers, seedHash } from "@terminal-dusk/engine";
-import type { Setup } from "@terminal-dusk/engine";
+import type { GameEvent, Setup } from "@terminal-dusk/engine";
 import type { Scenario } from "../../schema/scenario.ts";
 import { ERA_1_CARDS } from "../era1.ts";
 import { FIRST_DECK_RULESET } from "../firstDeckRules.ts";
 import { scenarioSetup } from "../scenario.ts";
+
+/** The state createGame returns, named from it as this helper only hands it on. */
+type State = Extract<ReturnType<typeof createGame>, { ok: true }>["value"]["state"];
 
 /** More answers than any real game needs; past it the game is taken not to end. */
 const MOST_ANSWERS = 5000;
@@ -32,29 +35,48 @@ export function playScenario(scenario: Scenario, seed: string, map?: Setup["map"
   const eraTurns: Record<string, number> = {};
   const isWatched = new Set(watched);
   let watchedFirstSeen: number | null = null;
-  for (let answers = 0; state.public.status.kind === "active"; answers++) {
-    if (answers === MOST_ANSWERS) throw new Error(`the ${scenario.id} game did not end`);
-    const decision = state.public.pending[0]!;
-    const legal = legalAnswers(FIRST_DECK_RULESET, state, decision.side);
-    // The opening's bid (#1073): the same first answer on both sides would tie for ever, so SAE bids its highest.
-    const value = (decision.kind === "bidContingency" && decision.side === "sae" ? legal.at(-1) : legal[0])!;
+  let answers = 0;
+  while (state.public.status.kind === "active") {
+    if (answers++ === MOST_ANSWERS) throw new Error(`the ${scenario.id} game did not end`);
     const ending = state.public.turn;
-    const applied = apply(FIRST_DECK_RULESET, state, { decisionId: decision.id, side: decision.side, value });
-    if (!applied.ok) throw new Error(`apply refused: ${applied.error.code}`);
-    state = applied.value.state;
-    for (const event of applied.value.events) {
-      // Regions score at the end of the turn that was in play when the answer came in.
-      if (event.kind === "regionScored") scored.add(ending);
-      // An era starts as its turn begins, so the turn has moved on by the time the answer that ended the last returns.
-      if (event.kind === "eraStarted") eraTurns[event.era] = Math.max(ending, state.public.turn);
-    }
-    const inPlay = [
-      ...state.private.lio.hand,
-      ...state.private.sae.hand,
-      ...state.secret.deck,
-      ...state.public.discard,
-    ];
-    if (watchedFirstSeen === null && inPlay.some((id) => isWatched.has(id))) watchedFirstSeen = state.public.turn;
+    const step = answerFirst(state);
+    state = step.state;
+    noteEvents(step.events, ending, state.public.turn, scored, eraTurns);
+    if (watchedFirstSeen === null && anyInPlay(state, isWatched)) watchedFirstSeen = state.public.turn;
   }
   return { scoredTurns: [...scored].sort((a, b) => a - b), eraTurns, watchedFirstSeen, last: state };
+}
+
+/** Answers the first pending decision with its first legal answer, and returns the new state with its events. */
+function answerFirst(state: State): { state: State; events: readonly GameEvent[] } {
+  const decision = state.public.pending[0]!;
+  const legal = legalAnswers(FIRST_DECK_RULESET, state, decision.side);
+  // The opening's bid (#1073): the same first answer on both sides would tie for ever, so SAE bids its highest.
+  const value = (decision.kind === "bidContingency" && decision.side === "sae" ? legal.at(-1) : legal[0])!;
+  const applied = apply(FIRST_DECK_RULESET, state, { decisionId: decision.id, side: decision.side, value });
+  if (!applied.ok) throw new Error(`apply refused: ${applied.error.code}`);
+  return { state: applied.value.state, events: applied.value.events };
+}
+
+/** True when one of the watched cards is in a hand, the draw pile or the discard pile. */
+function anyInPlay(state: State, watched: ReadonlySet<string>): boolean {
+  return [...state.private.lio.hand, ...state.private.sae.hand, ...state.secret.deck, ...state.public.discard].some(
+    (id) => watched.has(id),
+  );
+}
+
+/** Records the turns on which regions scored and eras started, from the events one answer produced. */
+function noteEvents(
+  events: readonly GameEvent[],
+  ending: number,
+  turnNow: number,
+  scored: Set<number>,
+  eraTurns: Record<string, number>,
+): void {
+  for (const event of events) {
+    // Regions score at the end of the turn that was in play when the answer came in.
+    if (event.kind === "regionScored") scored.add(ending);
+    // An era starts as its turn begins, so the turn has moved on by the time the answer that ended the last returns.
+    if (event.kind === "eraStarted") eraTurns[event.era] = Math.max(ending, turnNow);
+  }
 }

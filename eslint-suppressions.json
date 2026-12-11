@@ -1,9 +1,4 @@
 {
-  "packages/ai/src/hard.ts": {
-    "sonarjs/cognitive-complexity": {
-      "count": 1
-    }
-  },
   "packages/ai/src/lookahead.test.ts": {
     "sonarjs/misplaced-loop-counter": {
       "count": 1
@@ -236,14 +231,6 @@
       "count": 1
     },
     "sonarjs/no-nested-template-literals": {
-      "count": 1
-    }
-  },
-  "packages/content/src/test/playScenario.ts": {
-    "sonarjs/cognitive-complexity": {
-      "count": 1
-    },
-    "sonarjs/misplaced-loop-counter": {
       "count": 1
     }
   },

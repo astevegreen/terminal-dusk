@@ -50,24 +50,41 @@ export function hardAnswer(
   if (!scored.every((entry) => searched(entry.answer))) return bestScored(scored);
   const candidates = byScore(scored).slice(0, weights.candidates);
   if (candidates.length <= 1) return candidates[0] ?? null;
+  const { totals, finished } = playOutGuesses(ruleset, view, side, weights, random, candidates, now);
+  if (finished === 0) return candidates[0]!;
+  let top = 0;
+  for (let i = 1; i < candidates.length; i++) if (totals[i]! > totals[top]!) top = i;
+  return candidates[top]!;
+}
+
+/**
+ * Plays every candidate out on each guessed hidden part, one guess at a time, until the guesses or the time run out.
+ * Returns each candidate's summed value over the finished guesses, and how many guesses finished; a guess cut short
+ * by the clock counts for none of them.
+ */
+function playOutGuesses(
+  ruleset: Ruleset,
+  view: PlayerView,
+  side: Side,
+  weights: HardWeights,
+  random: () => number,
+  candidates: readonly AnswerValue[],
+  now?: Clock,
+): { totals: number[]; finished: number } {
   const started = now?.() ?? 0;
   const outOfTime = (): boolean => now !== undefined && now() - started >= weights.timeMs;
   const totals = candidates.map(() => 0);
   let finished = 0;
-  search: for (let g = 0; g < weights.guesses; g++) {
-    if (outOfTime()) break;
-    const luck = Math.floor(random() * 0x1_0000_0000);
+  for (let g = 0; g < weights.guesses && !outOfTime(); g++) {
+    const luck = Math.floor(random() * 2 ** 32);
     const state = reconstruct(view, withRivalPick(guessHidden(ruleset, view, side, random), view, side, random));
     const values: number[] = [];
     for (const candidate of candidates) {
-      if (outOfTime()) break search;
+      if (outOfTime()) return { totals, finished };
       values.push(rollout(ruleset, state, side, candidate, weights, weights.rounds, seededRandom(luck)).value);
     }
     values.forEach((value, i) => (totals[i] = totals[i]! + value));
     finished++;
   }
-  if (finished === 0) return candidates[0]!;
-  let top = 0;
-  for (let i = 1; i < candidates.length; i++) if (totals[i]! > totals[top]!) top = i;
-  return candidates[top]!;
+  return { totals, finished };
 }

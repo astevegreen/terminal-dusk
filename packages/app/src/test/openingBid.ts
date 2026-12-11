@@ -44,19 +44,22 @@ export function openingMoves(make: () => LocalMatch): LocalMove[] {
 export async function playPastOpening(match: Pick<LocalMatch, "transportFor" | "legalAnswers">): Promise<void> {
   const latest = {} as Record<Side, Frame>;
   const stops = (["lio", "sae"] as const).map((side) => match.transportFor(side).subscribe((f) => (latest[side] = f)));
+  // Each answer waits for the one before it, so the opening is played one recursive step at a time.
+  const step = async (n: number): Promise<void> => {
+    if (latest.lio.view.public.opening === undefined) return;
+    if (n === 100) throw new Error("the opening never ended");
+    const side: Side = latest.lio.decision === null ? "sae" : "lio";
+    const frame = latest[side];
+    const sent = await match.transportFor(side).submit({
+      decisionId: frame.decision!.id,
+      expectedSeq: frame.seq,
+      value: firstOrBid(side, match.legalAnswers(side))!,
+    });
+    if (!sent.ok) throw new Error(sent.error.code);
+    return step(n + 1);
+  };
   try {
-    for (let n = 0; n < 100; n++) {
-      if (latest.lio.view.public.opening === undefined) return;
-      const side: Side = latest.lio.decision === null ? "sae" : "lio";
-      const frame = latest[side];
-      const sent = await match.transportFor(side).submit({
-        decisionId: frame.decision!.id,
-        expectedSeq: frame.seq,
-        value: firstOrBid(side, match.legalAnswers(side))!,
-      });
-      if (!sent.ok) throw new Error(sent.error.code);
-    }
-    throw new Error("the opening never ended");
+    await step(0);
   } finally {
     for (const stop of stops) stop();
   }
