@@ -30,7 +30,8 @@ export const matchSeed = (base, i) => `${base}-${i}`;
  * answer. `config` is the run's match config (see config.mjs); by default the first deck's base game as it is.
  * `createPlayer(ruleset, side, seed)` makes each side's player; by default the Easy AI. `tiers` (optional,
  * { lio, sae } of TIERS names) picks each side's tier instead; `createPlayer` wins over it. The summary's `crises`
- * counts the escalation crises each side caused, `techRaces` the tech race attempts each side made, and `blunder`
+ * counts the escalation crises each side caused, `techRaces` the tech race attempts each side made, `credibilityGaps`
+ * the credibility gaps each side had (none unless the map has Credibility, #1068), and `blunder`
  * the side that lost to its own crisis (blunder.mjs), or null. `endTurn`, `handsAtEraEnd` and `drawPile` are
  * turn-stats.mjs's.
  */
@@ -76,6 +77,7 @@ export function playBalanceGame(base, i, config = firstDeckConfig(), { createPla
   const eraEnds = eras.finish(frames.spectator.view.public);
   const crises = countBySide(publicEvents, "escalationCrisis");
   const techRaces = countBySide(publicEvents, "techRaceAttempted");
+  const credibilityGaps = countBySide(publicEvents, "credibilityGap");
   const score = scoreSummary(
     scores.start,
     frames.spectator.view.public.score,
@@ -94,6 +96,7 @@ export function playBalanceGame(base, i, config = firstDeckConfig(), { createPla
     score,
     crises,
     techRaces,
+    credibilityGaps,
     blunder,
     ...turns.finish(frames.spectator),
   };
@@ -110,13 +113,14 @@ export function crisisMoves(events) {
 /**
  * What moved the score track the last time it moved, which is what ended a game that ended on a track end: the event
  * just before the last scoreChanged names it ("region" after a regionScored, "crisis" after an escalationCrisis,
- * else "other": a card, or the tech race's era bonus).
+ * "credibility" after a credibilityGap, else "other": a card, or the tech race's era bonus).
  */
 export function trackEndCause(events) {
   const at = events.findLastIndex((event) => event.kind === "scoreChanged");
   const prior = at > 0 ? events[at - 1] : null;
   // A region that gave nothing moved no track: the tech race's bonus after it is what moved it.
   if (prior?.kind === "regionScored") return prior.sae - prior.lio === 0 ? "other" : "region";
+  if (prior?.kind === "credibilityGap") return "credibility";
   return prior?.kind === "escalationCrisis" ? "crisis" : "other";
 }
 

@@ -103,10 +103,14 @@ export function runBalance(options, { createPlayer } = {}) {
     eras: eraCards(setup),
     affiliationOf: (id) => AFFILIATION.get(id),
   });
-  if (tiers === undefined) return { setup, ...stats };
+  // A run with Credibility on (a numbers file's credibility table, #1068) counts each side's gaps.
+  const credibility =
+    config.setup.map?.credibility === undefined ? {} : { credibilityGaps: sumBySide(summaries, "credibilityGaps") };
+  if (tiers === undefined) return { setup, ...stats, ...credibility };
   const crises = sumBySide(summaries, "crises");
   const techRaces = sumBySide(summaries, "techRaces");
-  return { setup, ...stats, tiers: { lio: tiers.lio ?? "easy", sae: tiers.sae ?? "easy" }, crises, techRaces };
+  const tiersUsed = { lio: tiers.lio ?? "easy", sae: tiers.sae ?? "easy" };
+  return { setup, ...stats, ...credibility, tiers: tiersUsed, crises, techRaces };
 }
 
 /** The games' per-side counts under `key` (each a { lio, sae } of whole numbers), added up by side. */

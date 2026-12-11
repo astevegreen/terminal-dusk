@@ -183,8 +183,21 @@ on scoring's numbers and the map; its tech race links are below.
   **Credibility**. The requirement is highest when Escalation is low and falls as it rises: a calm world expects
   a great power to act, and a world at the brink excuses restraint. A side that falls short has a **credibility
   gap**, and the rival scores. The name comes from the deterrence literature (Schelling on commitment and
-  credibility; the debate on a "reputation for resolve"). Open: the numbers, which waited for plays per turn
-  (decided 21 Nov 2026: 2) and scoring's numbers; when the gap is counted; whether card events count toward it.
+  credibility; the debate on a "reputation for resolve").
+  - **The shape** (owner, 11 Dec 2026, in chat: "1", option 1 of `docs/proposals/credibility.md`; #1068). The
+    requirement is a table by Escalation band: each band starts at an Escalation level and sets the intervention
+    points each side must spend that turn, highest in the lowest band and no higher in each band above it. It is
+    counted at the end of each turn. Only the points spent on interventions count: a card played for its event,
+    placing influence, realigning and tech race attempts add nothing. A side short of the requirement has a
+    credibility gap, and the score track moves a fixed amount towards its rival. The log shows each gap.
+  - **Built this way, for the owner to confirm with the numbers** (#1068; not the owner's words): the count reads
+    Escalation as it stands at the turn's end, before it falls by 1; when both sides are short, the track moves by
+    the difference, as a region's score does; and an intervention paid for by a card event's points still counts,
+    since it is an intervention.
+  - **Open: the numbers** (owner, 11 Dec 2026: "settle credibility numbers later"): the band edges, the requirement
+    in each band and how far a gap moves the track. They are scenario data (`map.credibility`), and every shipped
+    scenario leaves Credibility off until the owner picks them; candidate tables and their runs are in
+    `docs/proposals/credibility.md`, "Numbers".
 - **Cards that move it** (owner, 22 Oct). Sixteen cards move Escalation by 1, on top of what each already does.
   Their design lines are rewritten in the card rewording pass (question 7).
   - **Raise:** Desert Storm Coalition, Second Chechen War, Taiwan Strait Crisis (Era 1); ABM Treaty Withdrawal,
@@ -254,4 +267,5 @@ Decided by the owner on 28 October 2026, choosing between the options in `docs/p
 4. Answered 26 Oct: the intervention and realign formulas stand as written (#316, #317).
 5. Credibility's numbers, once scoring's numbers are known. Plays per turn is known since 21 Nov 2026 (2 per
    side, `docs/design/core-loop.md`). Owner, 11 Dec 2026, in chat: the numbers come later, from a balance pass once
-   the engine has Credibility (`docs/proposals/credibility.md`, option 1).
+   the engine has Credibility (`docs/proposals/credibility.md`, option 1). The shape is decided and built (#1068;
+   "Escalation", Credibility); the numbers wait on the owner's pick from that proposal's "Numbers" section.

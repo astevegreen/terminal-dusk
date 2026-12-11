@@ -104,6 +104,7 @@ const EVERY: { [K in EventKind]: Extract<GameEvent, { kind: K }> } = {
     to: -1,
     first: true,
   },
+  credibilityGap: { kind: "credibilityGap", visibility: "public", side: "sae", spent: 1, required: 3 },
 };
 
 /** The cards each fixture's line names, in the order it names them; every kind not here names none. */

@@ -2,8 +2,9 @@ Proposal, not a rule
 
 **Decided 11 Dec 2026 (owner, in chat: "Agree with your recommendation to settle credibility numbers later"):
 option 1, the numbers come later, from a balance pass once the engine has Credibility.** The shape (the example in
-option 1: a requirement by Escalation band, counted at turn end, interventions only) waits on the owner's one-line
-pick.
+option 1: a requirement by Escalation band, counted at turn end, interventions only) was picked the same day (owner,
+in chat: "1") and is built (#1068; `docs/design/map-and-points.md`, "Escalation"), switched off in every shipped
+scenario. The numbers wait on the owner's one-line pick in "Numbers" below.
 
 # Credibility's missing numbers
 
@@ -56,3 +57,64 @@ node tools/balance/run.mjs --scenario 2025-2027 --lio-tier hard --sae-tier hard 
 ```
 
 Read the Map table's "intervene points" column. Commit `e7c49a09` (10 Dec 2026).
+
+## Numbers
+
+**Pick one line:** **B** (recommended), A, C, or "none yet". The pick also confirms three details the build chose
+(`docs/design/map-and-points.md`, "Built this way"): Escalation is read before its end-of-turn fall, both sides short
+moves the track by the difference, and an intervention paid for by a card event's points counts; say so if any
+should change. Each table is a file in
+`docs/proposals/credibility-numbers/`; once picked, a task copies it into the shipped scenarios' map data, which turns
+Credibility on, and the tutorial's "Not decided yet" line goes.
+
+| Table                  | Escalation 0-2 | Escalation 3-4 | Escalation 5-6 | Gap moves the track |
+| ---------------------- | -------------- | -------------- | -------------- | ------------------- |
+| A, light (`a-light`)   | 2              | 1              | 0              | 1                   |
+| B, middle (`b-middle`) | 3              | 2              | 0              | 1                   |
+| C, heavy (`c-heavy`)   | 4              | 2              | 1              | 2                   |
+
+The band edges sit on Escalation's thresholds (3 closes the first region, 5 the third), so a calm world asks the
+most and the brink excuses restraint. Without Credibility a side spends about 1.5 to 1.8 points a turn on
+interventions (13 to 16 a game over about 9 turns, Medium and Hard alike), so every table is near what sides already
+spend.
+
+**Runs** on the 2025-2027 scenario at `main` `518a6252`, Medium v Medium 200 games for each of seeds `cred-mm-1` and
+`cred-mm-2` (400 games a row), Hard v Hard 20 games for each of seeds `cred-hh-1` and `cred-hh-2` (40 games a row).
+Gaps are per game, a game lasting about 9 turns. "Decided" is the games a credibility gap pushed over the track's end.
+
+| Medium v Medium (400) | LIO wins | SAE wins | draws | LIO gaps a game | SAE gaps a game | track ends | decided by a gap |
+| --------------------- | -------- | -------- | ----- | --------------- | --------------- | ---------- | ---------------- |
+| off (today)           | 148      | 242      | 10    | -               | -               | 195        | -                |
+| A, light              | 157      | 235      | 8     | 1.2             | 1.8             | 197        | 3                |
+| B, middle             | 155      | 238      | 7     | 1.8             | 2.2             | 196        | 0                |
+| C, heavy              | 160      | 235      | 5     | 3.8             | 4.4             | 226        | 26               |
+
+| Hard v Hard (40) | LIO wins | SAE wins | draws | LIO gaps a game | SAE gaps a game | track ends | decided by a gap |
+| ---------------- | -------- | -------- | ----- | --------------- | --------------- | ---------- | ---------------- |
+| off (today)      | 17       | 22       | 1     | -               | -               | 19         | -                |
+| A, light         | 18       | 21       | 1     | 1.2             | 1.9             | 23         | 0                |
+| B, middle        | 17       | 23       | 0     | 2.0             | 2.3             | 22         | 0                |
+| C, heavy         | 18       | 21       | 1     | 3.6             | 3.8             | 21         | 1                |
+
+**What the runs show.** The AI does not know Credibility exists yet, so these games show how often a side falls short
+when it plays as it does today, not how play would change. None of the tables moves the win rates beyond the
+noise of these samples; SAE falls short a little more often than LIO, which nudges the track LIO's way. A and B
+leave the end of the game to the regions: A gives each side a gap in about one turn in six, B in about one in four.
+C gives a gap in nearly every other turn and, with its gap of 2, decides about one Medium game in sixteen on its own
+and ends more games early at the track's end (226 of 400, against 195 without it).
+
+**Recommendation: B.** It is the strongest table that leaves the regions to decide the game: a side that neglects
+interventions pays about twice a game, which makes the rule felt, while no game in these runs ended on a gap. A is
+so light that a single 2-point intervention in a calm turn meets it. C would let Credibility decide games before the
+AI has learnt to answer it. Once the AI plans for Credibility (follow-up), rerun B and C: a side that meets its
+requirement more often will gap less, and C may then be the better fit.
+
+**Repeat** (about a minute for each Medium line, about 6 minutes for each Hard line on this PC):
+
+```
+node tools/balance/run.mjs --scenario 2025-2027 --lio-tier medium --sae-tier medium --games 200 --seed cred-mm-1 --numbers docs/proposals/credibility-numbers/b-middle.json
+node tools/balance/run.mjs --scenario 2025-2027 --lio-tier hard --sae-tier hard --games 20 --seed cred-hh-1 --numbers docs/proposals/credibility-numbers/b-middle.json
+```
+
+Use `-2` seeds for the second sample, the other files for A and C, and leave out `--numbers` for the "off" rows.
+Read "Credibility gaps", "how the game ended" and "Track ends by".

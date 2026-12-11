@@ -5,6 +5,7 @@ import type { AbilityEvent } from "./abilityTypes.ts";
 import type { EscalationEvent } from "./escalationTypes.ts";
 import type { ScoreEvent } from "./scoringTypes.ts";
 import type { TechRaceAttempted } from "./techRaceTypes.ts";
+import type { CredibilityGap } from "./credibilityTypes.ts";
 import type { HookId, ModifierEnded, ModifierStarted } from "./lastingTypes.ts";
 import type { CardsDiscarded, HandRevealed, HandRevealedHidden } from "./knowledgeTypes.ts";
 import type { InfluencePlaced, Intervened, PointsSpent } from "./placingTypes.ts";
@@ -83,6 +84,7 @@ export type PublicEvent =
   | EscalationEvent
   | ScoreEvent
   | TechRaceAttempted
+  | CredibilityGap
   | AbilityEvent;
 /**
  * What happened, for animation, the game log, sounds and the tutorial. An event visible to one side

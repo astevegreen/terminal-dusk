@@ -1,0 +1,11 @@
+{
+  "name": "Credibility C, heavy: 4 / 2 / 1, gap 2",
+  "credibility": {
+    "bands": [
+      { "from": 0, "required": 4 },
+      { "from": 3, "required": 2 },
+      { "from": 5, "required": 1 }
+    ],
+    "gap": 2
+  }
+}

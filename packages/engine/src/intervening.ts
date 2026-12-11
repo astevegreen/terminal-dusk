@@ -9,6 +9,7 @@
 import { isBattleground } from "./battlegrounds.ts";
 import { isRegionClosed } from "./closedRegions.ts";
 import { drawContingency } from "./contingency.ts";
+import { countIntervention } from "./credibility.ts";
 import { raiseEscalation } from "./escalation.ts";
 import { addInfluence, removeInfluence } from "./influence.ts";
 import { AI_STEP, techHolds } from "./techRace.ts";
@@ -56,5 +57,6 @@ export function intervene(state: GameState, side: Side, country: CountryId, poin
     added,
   };
   events.push(tech === 1 ? { ...event, tech } : event);
+  countIntervention(state, side, points);
   if (isBattleground(state.public, country)) raiseEscalation(state, 1, side, events);
 }

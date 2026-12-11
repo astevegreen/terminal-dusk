@@ -115,7 +115,7 @@ Every pick and play counts, so a card played twice in one game counts twice (but
   - **how the game ended**: a side reached its track end, the side ahead after the last era won, or an even track
     (counted as a draw here: the tech-race tie-break cannot be measured yet), with each side's wins;
   - **Track ends by**: what moved the track over its end in those games: a region's scoring, an escalation crisis,
-    or something else (a card, or the tech race's era bonus);
+    or something else (a card, or the tech race's era bonus), and with Credibility on, a credibility gap;
   - **Score per era** and **Score per region**: the points each side got on average and the net swing (SAE minus
     LIO), over the games that scored it; the region table also counts the games the region **decided** (it pushed
     the track over its end, or moved it most towards the winner) and their share. A game whose track end came from a
@@ -200,6 +200,12 @@ optional:
   (a whole number inside the track; negative leans to LIO, whose end is `-end`) and one entry for every region of
   the map, once each, with `present`, `ahead` and `all` amounts (whole numbers, 0 or more). Regions score in the
   map's own order. The report then gains the Score section.
+- `credibility`: turns Credibility on for the run (#1068; no shipped scenario has it until the owner picks the
+  numbers): `{ "bands": [{ "from": 0, "required": 3 }, { "from": 3, "required": 1 }], "gap": 1 }`. Each band starts at an
+  Escalation level, the first at 0, each later one higher and requiring no more points; `gap` (1 or more) is how far
+  a side's credibility gap moves the track towards its rival. The map needs scoring. The report then gains a
+  "Credibility gaps" line (each side's gaps over the run), and "Track ends by" counts the games a gap ended.
+  Candidate tables are in `docs/proposals/credibility-numbers/`.
 - A file that cannot be read, is not JSON, has another key or names an unknown country is refused with the reason,
   and no game is played.
 

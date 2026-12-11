@@ -5,6 +5,7 @@ import { battlegroundsError } from "./battlegrounds.ts";
 import { CLOSING_THRESHOLDS } from "./closedRegions.ts";
 import { scoringError } from "./scoring.ts";
 import { copyTechRace, techRaceError } from "./techRace.ts";
+import { copyCredibility, credibilityError } from "./credibility.ts";
 import { SIDES } from "./types.ts";
 
 const invalidSetup = (message: string): EngineError => ({ code: "invalidSetup", message });
@@ -27,7 +28,8 @@ export function mapError(setup: Setup): EngineError | null {
     influenceError(m) ??
     battlegroundsError(setup, m) ??
     scoringError(m) ??
-    techRaceError(m);
+    techRaceError(m) ??
+    credibilityError(m);
   return message ? invalidSetup(message) : null;
 }
 
@@ -182,6 +184,7 @@ export function mapState(map: SetupMap): { map: GameMap; influence: InfluenceEnt
       homeBox: { lio: [...map.homeBox.lio], sae: [...map.homeBox.sae] },
       ...(map.scoring === undefined ? {} : { scoring: copyScoring(map.scoring) }),
       ...(map.techRace === undefined ? {} : { techRace: copyTechRace(map.techRace) }),
+      ...(map.credibility === undefined ? {} : { credibility: copyCredibility(map.credibility) }),
     },
     influence: map.countries.map(({ id }) => ({
       country: id,
