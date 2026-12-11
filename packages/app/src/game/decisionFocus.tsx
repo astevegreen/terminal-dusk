@@ -5,6 +5,7 @@
 import type { Decision } from "@terminal-dusk/engine";
 import { useEffect, useRef } from "react";
 import { applyDecisionFocus } from "./decisionFocusRule.ts";
+import { keepFocus } from "./focusKeeper.ts";
 import { GameScreen } from "./GameScreen.tsx";
 import type { GameScreenProps } from "./GameScreen.tsx";
 
@@ -37,6 +38,13 @@ export function FocusingGameScreen(props: Readonly<GameScreenProps>) {
       ? (decision?.id ?? null)
       : applyDecisionFocus(previousId.current, decision, canAnswer, root.current);
   }, [decision, canAnswer]);
+  // When the focused control goes away, focus never waits on the page (#1041).
+  const waits = useRef(false);
+  waits.current = canAnswer && decision !== null;
+  useEffect(() => {
+    const el = root.current;
+    return el === null ? undefined : keepFocus(el, () => waits.current);
+  }, []);
   return (
     <div ref={root}>
       <GameScreen {...props} />

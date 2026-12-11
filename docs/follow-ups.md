@@ -181,15 +181,16 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   #1011 fixed that test and gave five slow tests longer limits; whether `checks` still fails at random is unproven.
 - The `e2e` job's Actions cache (#956) is the first in this repo, and a pull request can write a cache for its own
   scope. Add a comment in ci.yml against caching any gate input that way. [9 Dec 2026, agy on #956]
-- Keyboard-only play drops focus on the page for more than half a second after some answers, so the next Tab starts at the
-  top of the screen and a screen reader goes quiet until the next decision lands (#1041, measured over a whole game with a
-  focus watcher: 'Place influence', a country pick, a lifted card's 'Yes', the scoring walk's 'Next region' and 'Continue',
-  the reveal panel's 'Close'). A hook that moved focus to the prompt, the status strip or the map after such a loss
-  worked for the plain answers but not the walk, the reveal or a move playing (each rebuilds or hides what it focuses), so
-  it was dropped. A fix has to keep focus on one place that survives the move player, the walk and the reveal; then add
-  the watcher to `keyboard.e2e.ts` (ring and name on every focused control; focus never left on the page for 500 ms).
-  Also: the game screen has no heading at all (no h1), which a screen reader's heading list shows empty; a hidden title
+- The game screen has no heading at all (no h1), which a screen reader's heading list shows empty; a hidden title
   would be new text for the owner to word. [10 Dec 2026, #1041]
+- `packages/app/e2e/focusWatch.ts` proves focus never waits on the page, but not that each focused control shows its
+  focus ring and has a name; extend the watcher to record both and assert them in `keyboard.e2e.ts`. [10 Dec 2026, #1041]
+- `keyboard.e2e.ts` gained a whole game at Fast moves (about 80 s a size), so its time in `tools/gates/e2e-durations.json`
+  is stale; re-record it with the gate's `--record` so the e2e shards balance. [10 Dec 2026, reviewer on #1041]
+- No unit test pins that the home menu, and focus on the pressed entry, stay up while a screen not yet fetched loads
+  (`startTransition` in `packages/app/src/App.tsx`, Home's `onPick`); every App test preloads the screens first. Render
+  App before `preloadScreens`, press an entry, check the menu, then load and check the screen. [10 Dec 2026, reviewer
+  on #1041]
 - `tools/gates/e2e-durations.json` still lists `replayMap.e2e.ts` (86 s), which #1043 merged into `replayScreen.e2e.ts` (one finished
   game now serves both, saving about 160 s of CI e2e time); re-record it with the gate's `--record` so the shards balance.
   Not done in #1043: gate files are off limits there. [10 Dec 2026, #1043]
