@@ -12,9 +12,10 @@ export type RegionAmounts = { region: RegionId; present: number; ahead: number; 
 /**
  * A map's scoring. `track.end` is each side's end of the shared score track: LIO wins at -end, SAE at +end. The track
  * starts at `track.start`, a whole number strictly between them. `regions` names every region of the map once, in the
- * order they score.
+ * order they score. `maxMove`, when given, is the most one era scoring moves the track, either way, from where it
+ * stood when that scoring began (#1096); without it there is no cap.
  */
-export type MapScoring = { track: { end: number; start: number }; regions: RegionAmounts[] };
+export type MapScoring = { track: { end: number; start: number }; maxMove?: number; regions: RegionAmounts[] };
 
 /** `region` scored at an era's end: `lio` and `sae` are each side's points. One event per region that scores. */
 export type RegionScored = { kind: "regionScored"; visibility: "public"; region: RegionId; lio: number; sae: number };

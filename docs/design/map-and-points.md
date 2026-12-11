@@ -238,6 +238,13 @@ Decided by the owner on 28 October 2026, choosing between the options in `docs/p
   crisis moves it against the side that caused the crisis, and a credibility gap moves it towards the rival.
 - **Each region moves the track once** (owner: "net, check per region"). Both sides score a region together, and
   the track moves by the difference towards the side that scored more.
+- **One era scoring moves the track at most 10 steps** (owner, 11 Dec 2026: "Approve", #1096; playtest (c),
+  `docs/playtests/2026-12-11-fun.md`). The cap is on the scoring's net worth: the regions and the tech race's
+  Quantum Computing step add up as they score, and the track stands at most 10 steps either way from where it stood
+  when that era's scoring began. A region that would carry it past 10 moves it only to 10; a later region that pulls
+  the other way moves it back from there (worth -8, then +6, leaves the track 2 towards LIO). Every region still
+  scores, and reaching a side's end still wins at once. Crises and credibility gaps are not era scoring and are not
+  capped. The cap is scenario data (`scoring.maxMove`); a scenario without it has no cap. The six-region map's is 10.
 - **How the game is won** (owner: "track end, or ahead in 2025"). A side that reaches its end of the track wins
   at once; during era scoring this is checked after each region, so the game stops before the next region scores. Otherwise, after the final era scores at the end of 2025, the side the track leans towards wins.
 - **An even track at the end** (owner: "tie-break based on whoever is further ahead on the technology track …

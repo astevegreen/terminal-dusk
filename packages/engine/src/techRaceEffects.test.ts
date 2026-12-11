@@ -56,8 +56,9 @@ describe("entering Hypersonics", () => {
 });
 
 /** Made-up scoring: the track's ends at -`end` and `end`; only east scores, 1 for being present. */
-const scoring = (end: number): MapScoring => ({
+const scoring = (end: number, maxMove?: number): MapScoring => ({
   track: { end, start: 0 },
+  ...(maxMove === undefined ? {} : { maxMove }),
   regions: [
     { region: "north", present: 0, ahead: 0, all: 0 },
     { region: "south", present: 0, ahead: 0, all: 0 },
@@ -66,9 +67,14 @@ const scoring = (end: number): MapScoring => ({
 });
 
 /** A one-turn tech race game with scoring, no influence but `foxtrot`'s, and the marker at `marker`, at its last play. */
-function lastPlay(marker: number, end = 5, foxtrot: { lio: number; sae: number } = { lio: 0, sae: 0 }): GameState {
+function lastPlay(
+  marker: number,
+  end = 5,
+  foxtrot: { lio: number; sae: number } = { lio: 0, sae: 0 },
+  maxMove?: number,
+): GameState {
   const setup = raceSetup(1, 1);
-  const map = { ...testMap(), techRace: TECH_RACE, scoring: scoring(end), startingInfluence: [] };
+  const map = { ...testMap(), techRace: TECH_RACE, scoring: scoring(end, maxMove), startingInfluence: [] };
   const state = playAnswers(startGame(1, 1, raceRules, { ...setup, map }), 3, raceRules);
   const influence = state.public.influence!.map((e) =>
     e.country === "foxtrot" ? { country: e.country, ...foxtrot } : e,
@@ -109,6 +115,12 @@ describe("Quantum Computing's era score", () => {
     const end = finish(lastPlay(-4, 1, { lio: 0, sae: 1 }));
     expect(end.public.score).toBe(1);
     expect(end.public.status).toEqual({ kind: "over", winner: "sae", reason: "trackEnd" });
+  });
+
+  it("is part of the era scoring, so the cap on one era scoring's move counts it (#1096)", () => {
+    // LIO is present in east (1 step) and holds Quantum Computing (1 more): worth 2, capped at 1.
+    expect(finish(lastPlay(-4, 5, { lio: 1, sae: 0 })).public.score).toBe(-2);
+    expect(finish(lastPlay(-4, 5, { lio: 1, sae: 0 }, 1)).public.score).toBe(-1);
   });
 });
 

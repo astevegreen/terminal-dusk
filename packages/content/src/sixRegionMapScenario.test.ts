@@ -202,8 +202,9 @@ describe("the six-region map scenario (#422)", () => {
 
   // R24 (owner, 28 Oct: "Weighted, 20"): option A's amounts, 20 steps each way. The start moved from the middle to 7
   // towards SAE (owner, 21 Nov: "Shift track start", #515): LIO won about 71% of Hard games from the middle, 49.6% from 7.
-  it("scores with option A's weighted amounts on a 20-step track that starts 7 steps towards SAE", () => {
-    expect(map.scoring).toEqual({ track: { end: 20, start: 7 }, regions: AMOUNTS });
+  // #1096 (owner, 11 Dec 2026: "Approve"): one era scoring moves the track at most 10 steps.
+  it("scores with option A's weighted amounts on a 20-step track that starts 7 steps towards SAE, 10 steps at most", () => {
+    expect(map.scoring).toEqual({ track: { end: 20, start: 7 }, maxMove: 10, regions: AMOUNTS });
     expect(map.scoring!.regions.map((r) => r.region)).toEqual(map.regions.map((r) => r.id));
   });
 

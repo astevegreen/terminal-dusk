@@ -44,6 +44,11 @@ request for any blockers, and deletes the numbers here.
   unaware play. Once the owner picks the numbers, teach both tiers to meet the requirement when it is cheap, then
   rerun the Numbers lines. The game screen also has no Credibility display yet beyond the log line (the requirement
   this turn and each side's count, from `credibility` in the public view). [11 Dec 2026, #1068 runs]
+- The era scoring cap (#1096, `scoring.maxMove`) has no screen or log line of its own: a region that scores while
+  the cap holds shows its points but no track move, and the scoring walk (`packages/app/src/game/scoringWalk.ts`,
+  `scoringBatch`) can give Quantum Computing's move to the last region when that region's own move was capped away.
+  Say "capped at 10" in the walk and the log. The balance tool's `--numbers` file can't set the cap either
+  (`tools/balance/numbers.mjs`, `scoringProblem`). [11 Dec 2026, #1096]
 
 ## App, host and server
 

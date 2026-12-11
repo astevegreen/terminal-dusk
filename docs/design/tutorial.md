@@ -194,7 +194,9 @@ points from the game, which keeps chapter 3's promise true (owner, 27 Nov 2026, 
 
 - "Era 1 is over, and every region scores in turn. In each region a side scores only its highest level: present (it
   controls at least one country), ahead (more countries and more battlegrounds than its rival), or every
-  battleground. Each battleground controlled adds 1. The score track moves by the difference."
+  battleground. Each battleground controlled adds 1. The score track moves by the difference, but one era's scoring
+  moves it at most 10 steps." (The last clause added for #1096's cap, 11 Dec 2026; awaiting the owner's word-for-word
+  approval.)
 - "You win at once by reaching your end of the track. Otherwise, after 2025 scores, the side the track leans towards
   wins. If it's even, the side ahead on the tech race wins, and if that's even too, it's a draw. The track started 7
   steps towards SAE."

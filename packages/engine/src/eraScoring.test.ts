@@ -184,3 +184,87 @@ describe("winning on the track", () => {
     expect(after.public.status).toEqual({ kind: "over", winner: null, reason: "turnLimitReached" });
   });
 });
+
+describe("the cap on how far one era scoring moves the track (#1096)", () => {
+  /** SCORING on a track 30 steps to each end, starting at `from`, moving at most `maxMove` steps per era scoring. */
+  const capped = (maxMove: number, from = 0): SetupMap =>
+    scoringMap({ ...SCORING, track: { end: 30, start: from }, maxMove });
+  /** `side` holds delta (south, every battleground: 4 + 1), foxtrot (east, ahead on countries: 3), charlie (north, 5 + 1). */
+  const sweep = (side: "lio" | "sae"): Counts => ({
+    delta: { [side]: 2 },
+    foxtrot: { [side]: 1 },
+    charlie: { [side]: 3 },
+  });
+  const endEra1 = (map: SetupMap, counts: Counts) => step(withBoard(beforeEndOf(1, start(setupOf(map))), counts));
+
+  it("a scoring worth 14 steps moves the track exactly 10, and every region still scores", () => {
+    const { state, events } = endEra1(capped(10), sweep("lio"));
+    expect(scoreEvents(events)).toEqual([
+      scored("south", 5, 0),
+      moved(0, -5),
+      scored("east", 3, 0),
+      moved(-5, -8),
+      scored("north", 6, 0),
+      moved(-8, -10),
+    ]);
+    expect(state.public.score).toBe(-10);
+  });
+
+  it("keeps the sign for either side: SAE's 14 steps move the track 10 its way", () => {
+    expect(endEra1(capped(10), sweep("sae")).state.public.score).toBe(10);
+  });
+
+  it("a scoring worth 6 steps moves the track 6", () => {
+    // Only north scores: LIO holds charlie, its only era-1 battleground, 5 + 1.
+    expect(endEra1(capped(10), { charlie: { lio: 3 } }).state.public.score).toBe(-6);
+    expect(endEra1(capped(10), { charlie: { sae: 3 } }).state.public.score).toBe(6);
+  });
+
+  it("a scoring worth exactly the cap moves the track the full amount", () => {
+    // LIO: south 5 and east 3, 8 steps, under a cap of 8.
+    expect(endEra1(capped(8), { delta: { lio: 2 }, foxtrot: { lio: 1 } }).state.public.score).toBe(-8);
+  });
+
+  it("caps the scoring's net worth, not each step: a later region can pull the track back from the cap", () => {
+    // Cap 6. South LIO 5 (worth -5), east LIO 3 (worth -8: the track stops at -6), north SAE 6 (worth -2).
+    const { state, events } = endEra1(capped(6), { delta: { lio: 2 }, foxtrot: { lio: 1 }, charlie: { sae: 3 } });
+    expect(scoreEvents(events)).toEqual([
+      scored("south", 5, 0),
+      moved(0, -5),
+      scored("east", 3, 0),
+      moved(-5, -6),
+      scored("north", 0, 6),
+      moved(-6, -2),
+    ]);
+    expect(state.public.score).toBe(-2);
+  });
+
+  it("counts from where the track stood when the scoring began", () => {
+    expect(endEra1(capped(10, 4), sweep("lio")).state.public.score).toBe(4 - 10);
+  });
+
+  it("keeps a side from its end when the capped move falls short of it", () => {
+    // From 18, SAE's 14 steps would reach 30 and win; capped at 10 the track stops at 28 and play goes on.
+    const { state } = endEra1(capped(10, 18), sweep("sae"));
+    expect(state.public.score).toBe(28);
+    expect(state.public.status.kind).toBe("active");
+  });
+
+  it("still lets a side win when its end is within the cap", () => {
+    const { state } = endEra1(capped(10, 22), sweep("sae"));
+    expect(state.public.score).toBe(30);
+    expect(state.public.status).toEqual({ kind: "over", winner: "sae", reason: "trackEnd" });
+  });
+
+  it("a scenario without the cap moves the track the full worth", () => {
+    const { state } = endEra1(scoringMap({ ...SCORING, track: { end: 30, start: 0 } }), sweep("lio"));
+    expect(state.public.score).toBe(-14);
+  });
+
+  it("never mutates the state it is given", () => {
+    const before = withBoard(beforeEndOf(1, start(setupOf(capped(10)))), sweep("lio"));
+    const copy = JSON.parse(JSON.stringify(before)) as GameState;
+    step(before);
+    expect(before).toStrictEqual(copy);
+  });
+});
