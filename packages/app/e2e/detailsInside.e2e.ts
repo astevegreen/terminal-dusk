@@ -3,29 +3,14 @@
 import { expect, test } from "@playwright/test";
 import { openMenu, detailsItem } from "./menu.ts";
 import { playOpening } from "./start.ts";
+import { SWEEP_SIZES, sizedPage } from "./sweepSizes.ts";
 
-const SIZES = [
-  { name: "844x390 density 2", width: 844, height: 390, scale: 2 },
-  { name: "844x390 density 3", width: 844, height: 390, scale: 3 },
-  { name: "1280x800", width: 1280, height: 800, scale: 1 },
-  { name: "2560x1440", width: 2560, height: 1440, scale: 1 },
-];
-
-for (const size of SIZES) {
+for (const size of SWEEP_SIZES) {
   test(`the Details panel is inside the window as it opens and when open, at ${size.name}`, async ({
     browser,
     baseURL,
   }) => {
-    const context = await browser.newContext({
-      baseURL: baseURL!,
-      viewport: { width: size.width, height: size.height },
-      deviceScaleFactor: size.scale,
-      storageState: {
-        cookies: [],
-        origins: [{ origin: baseURL!, localStorage: [{ name: "move.speed", value: "instant" }] }],
-      },
-    });
-    const page = await context.newPage();
+    const page = await sizedPage(browser, baseURL!, size);
     await page.goto("/");
     await page.getByRole("button", { name: "Play against the AI" }).click();
     await page.getByRole("button", { name: "Play as LIO" }).click();
@@ -55,6 +40,6 @@ for (const size of SIZES) {
     expect(Math.max(...rights)).toBeLessThanOrEqual(0.5);
     const body = (await page.locator(".game-details-body").boundingBox())!;
     expect(body.x + body.width).toBeLessThanOrEqual(size.width + 0.5);
-    await context.close();
+    await page.context().close();
   });
 }

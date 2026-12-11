@@ -7,15 +7,9 @@ import type { Page } from "@playwright/test";
 import { answeredOrRefused, decisionButtons, questionIdOf, questionOf } from "./answer.ts";
 import { mapForm } from "./mapTaps.ts";
 import { openOwnerGame } from "./start.ts";
+import { SWEEP_SIZES, sizedPage } from "./sweepSizes.ts";
 
 const BID = /bid a Contingency card in secret/;
-
-const SIZES = [
-  { name: "844x390 density 2", width: 844, height: 390, scale: 2 },
-  { name: "844x390 density 3", width: 844, height: 390, scale: 3 },
-  { name: "1280x800", width: 1280, height: 800, scale: 1 },
-  { name: "2560x1440", width: 2560, height: 1440, scale: 1 },
-];
 
 /** Every plaque on show whose box meets the header, the notes or the credit, as "country under what". */
 const covered = (page: Page): Promise<string[]> =>
@@ -44,21 +38,12 @@ const covered = (page: Page): Promise<string[]> =>
     });
   });
 
-for (const size of SIZES) {
+for (const size of SWEEP_SIZES) {
   test(`zoomed into the Middle East, no plaque is under the header, the move's notes or the credit, at ${size.name}`, async ({
     browser,
     baseURL,
   }) => {
-    const context = await browser.newContext({
-      baseURL: baseURL!,
-      viewport: { width: size.width, height: size.height },
-      deviceScaleFactor: size.scale,
-      storageState: {
-        cookies: [],
-        origins: [{ origin: baseURL!, localStorage: [{ name: "move.speed", value: "instant" }] }],
-      },
-    });
-    const page = await context.newPage();
+    const page = await sizedPage(browser, baseURL!, size);
     await openOwnerGame(page, "Play against the AI", "Easy");
     await page.getByRole("button", { name: "Play as LIO" }).click();
     await expect(questionOf(page)).toContainText("bid a Contingency card in secret");
@@ -86,6 +71,6 @@ for (const size of SIZES) {
     // Putting plaques aside is for the few under the edges: the others, Syria under the wheel among them, still show.
     const shownCount = await area.locator(".dm-marker:not([data-covered]) .dm-plaque:visible").count();
     expect(shownCount).toBeGreaterThanOrEqual(3);
-    await context.close();
+    await page.context().close();
   });
 }
