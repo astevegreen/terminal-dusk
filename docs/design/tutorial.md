@@ -212,7 +212,7 @@ points from the game, which keeps chapter 3's promise true (owner, 27 Nov 2026, 
 - "Unified command: SAE's card played for points counted 1 more. Chapter 7 explains."
 
 **The opening before turn 1** (docs/design/core-loop.md, its section on the opening; #1073 asked for one line on
-it). When the two bids are revealed, a hint shows until chapter 1's first step, through both sides' placings. Its
+it). From LIO's first bid prompt (#1080; before, from the reveal of the two bids), a hint shows until chapter 1's first step, through both sides' placings. Its
 words are proposed and wait for the owner's approval:
 
 - "Before turn 1, you and SAE each bid one card from your own Contingency deck in secret, and the higher number wins;
