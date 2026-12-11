@@ -1,0 +1,15 @@
+{
+  "name": "Opening placement: 4 each, spread for presence",
+  "startingInfluence": [
+    { "country": "taiwan", "lio": 2, "sae": 0 },
+    { "country": "crimea", "lio": 0, "sae": 1 },
+    { "country": "germany", "lio": 1, "sae": 0 },
+    { "country": "poland", "lio": 1, "sae": 0 },
+    { "country": "japan", "lio": 1, "sae": 0 },
+    { "country": "israel", "lio": 1, "sae": 0 },
+    { "country": "ukraine", "lio": 0, "sae": 1 },
+    { "country": "kazakhstan", "lio": 0, "sae": 1 },
+    { "country": "north-korea", "lio": 0, "sae": 1 },
+    { "country": "iran", "lio": 0, "sae": 1 }
+  ]
+}

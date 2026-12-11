@@ -1,0 +1,13 @@
+{
+  "name": "Opening placement: 4 each, cheap battlegrounds controlled",
+  "startingInfluence": [
+    { "country": "taiwan", "lio": 2, "sae": 0 },
+    { "country": "crimea", "lio": 0, "sae": 1 },
+    { "country": "mexico", "lio": 2, "sae": 0 },
+    { "country": "nigeria", "lio": 1, "sae": 0 },
+    { "country": "rwanda", "lio": 1, "sae": 0 },
+    { "country": "ukraine", "lio": 0, "sae": 2 },
+    { "country": "georgia", "lio": 0, "sae": 1 },
+    { "country": "iraq", "lio": 0, "sae": 1 }
+  ]
+}

@@ -3,8 +3,28 @@
 Promoted on 2026-10-16 from the Decided section of the Notion page "Core loop", plus seven answers the owner
 gave that day. Promoted again the same day with four calls from the engine spec review, and on 2026-10-19 with
 the refill rule (owner, deck plan Owner questions 5 and 27), and on 2026-11-07 with the "No card left" rule
-(owner, in chat), and on 2026-11-21 with plays per turn (owner, in chat: "Take all recommendations"). From now
-on this file is the source of truth; change it in Notion and promote again.
+(owner, in chat), and on 2026-11-21 with plays per turn (owner, in chat: "Take all recommendations"), and on
+2026-12-11 with the opening before turn 1 (owner, in chat: docs/proposals/opening-placement.md). From now on this
+file is the source of truth; change it in Notion and promote again.
+
+## Before turn 1: the opening
+
+Owner, 11 Dec 2026, in chat (docs/proposals/opening-placement.md quotes each answer).
+
+1. **The bid.** Each side secretly picks one card from its own Contingency deck (docs/design/contingency-deck.md).
+   The two are revealed together and the higher number wins. Both cards are set aside, as drawn cards are, and come
+   back when their deck next reshuffles.
+2. **Ties bid again.** On a tie, both sides pick another card, and so on until one is higher. The ordinary
+   reshuffle applies during the bid: a pick that leaves two cards in a deck reshuffles it at once.
+3. **Placing.** The loser of the bid places its opening influence first, in the open; then the winner, having seen
+   it, places its own. Each side places **7 influence**, 1 point per influence, only in its own opening countries:
+   - LIO: Canada, Mexico, United Kingdom, France, Germany, Italy, Japan, Israel;
+   - SAE: Belarus, Kazakhstan, Kyrgyzstan, Tajikistan, Serbia, North Korea, Cuba, Syria.
+
+   Opening influence may take control of a country. It goes on top of the scenario's fixed start (Taiwan LIO 2,
+   Crimea SAE 1: docs/design/map-and-points.md).
+
+4. Then turn 1 begins with the refill below.
 
 ## A turn
 
