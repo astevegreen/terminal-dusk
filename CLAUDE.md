@@ -1,3 +1,5 @@
+@AGENTS.md
+
 # Terminal Dusk
 
 Two-player, card-driven strategy game (1991-2025) in a TypeScript monorepo.
