@@ -1,16 +1,19 @@
 // Keyboard play's focus keeper (#1041): when the control the keyboard is on goes away (an answered decision's button, a
-// card in the hand once played, the move player's Skip between beats, the shown hand's panel once closed), focus would
-// fall to the page: the next Tab starts again from the top and a screen reader goes quiet. The keeper puts it at once
+// card in the hand once played, the move player's Skip between beats, the shown hand's panel once closed, the card in
+// play hidden under the opening picks), focus would fall to the page: the next Tab starts again from the top and a
+// screen reader goes quiet. The keeper puts it at once
 // on the control that matters most of those still on the screen. The screens' own focus moves (a new decision, the
 // scoring walk, the crisis banner) still run after it and win. Hook-free, so FocusingGameScreen owns the one effect.
 import { FIRST_CHOICE, MAP_CHOICE, STRIP_CHIP, ANY_CHIP } from "./decisionFocusRule.ts";
 
-/** What holds the move, in the order it goes over the screen: the crisis banner, the shown hand's Close, the walk. */
+/** What holds the move, in the order it goes over the screen: the crisis banner, the shown hand's Close, the walk; and
+ *  the opening picks' Continue, which covers the card in play while the picks show (#1091). */
 const HOLDS = [
   '[data-testid="crisis-banner"]',
   '[data-testid="reveal-close"]',
   '[data-testid="scoring-card"] .scoring-buttons button',
   '[data-testid="scoring-total"] button',
+  '[data-testid="opening-panel"] .end-actions button',
 ];
 /** While a move plays: its Skip. Then the hand strip's chip, and last the status strip's Menu, which is always there. */
 const AFTER = ['[data-testid="move-skip"]', STRIP_CHIP, ANY_CHIP, ".game-menu-button"];
@@ -43,23 +46,36 @@ export function keeperTarget(root: ParentNode, decisionWaits: boolean): HTMLElem
  */
 export function keepFocus(root: HTMLElement, decisionWaits: () => boolean): () => void {
   const doc = root.ownerDocument;
-  let last: Element | null = null;
+  // A focus given before the watch began counts: the game's first decision takes it in the same commit (#1041).
+  const given = doc.activeElement;
+  let last: Element | null = given !== null && given !== root && root.contains(given) ? given : null;
   const onFocus = (event: FocusEvent): void => {
     if (event.target instanceof Element) last = event.target;
   };
   const check = (): void => {
     const at = doc.activeElement;
-    if (at !== null && at !== doc.body && at !== doc.documentElement) return;
+    const onPage = at === null || at === doc.body || at === doc.documentElement;
+    // A focused control put under `hidden`, not taken off (the card in play under the opening picks, #1091), keeps the
+    // focus until the browser's next paint, which then drops it to the page with no change here to watch: it counts as
+    // lost now. Only the attribute is read here, so a change never makes the browser lay out the page early.
+    const hiddenNow = at !== null && at === last && at.closest("[hidden]") !== null;
+    if (!onPage && !hiddenNow) return;
     if (last === null || isShown(last)) return;
     last = null;
     // The map is moved only by its one CSS transform (Decision 6), so nothing focused here scrolls.
     keeperTarget(root, decisionWaits())?.focus({ preventScroll: true });
   };
+  // The browser's own drop to the page, for a control hidden in a way the watcher does not see (a style).
+  const onBlur = (event: FocusEvent): void => {
+    if (event.relatedTarget === null) check();
+  };
   const watcher = new MutationObserver(check);
   root.addEventListener("focusin", onFocus);
+  root.addEventListener("focusout", onBlur);
   watcher.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "class"] });
   return () => {
     watcher.disconnect();
     root.removeEventListener("focusin", onFocus);
+    root.removeEventListener("focusout", onBlur);
   };
 }

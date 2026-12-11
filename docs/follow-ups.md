@@ -96,6 +96,9 @@ request for any blockers, and deletes the numbers here.
   panel (#1084); drop it with that test's use. `withoutOpeningPanel` has no test that the tutorial draws no Opening picks
   panel. [11 Dec 2026]
 - `src/vsAi/workerAi.test.ts` has a lint error (`sonarjs/public-static-readonly`) on main. [11 Dec 2026]
+- After "Play as LIO/SAE" (`src/vsAi/VsAiScreen.tsx` SidePicker), focus waits on the page until the first frame
+  draws the game screen: 967 ms with the CPU slowed 4x and four games at once, over focusWatch's 500 ms (never seen on
+  CI). Give the keyboard a place while the game starts. [11 Dec 2026, throttled runs of `keyboard.e2e.ts:173`]
 
 ## Tests and tooling
 
@@ -106,9 +109,6 @@ request for any blockers, and deletes the numbers here.
   with Medium's scoring (`safety.ts`, `medium.ts`). [11 Dec 2026, reviewer on #1117]
 - The whole-game e2e specs (`laterEras`, `replayEras`, `eraStop`, `keyboard`, `mapPicking`, `regionHeader`) are
   pinned to seeds that any AI change reshuffles; #1117 re-picked six. [11 Dec 2026, #1117]
-- `packages/app/e2e/keyboard.e2e.ts:173` (Fast moves, desktop): focus stayed on the page 571 ms after "Place
-  influence" before reaching "Place in Japan", over focusWatch's 500 ms; the retry passed ("1 flaky"). The country
-  choices take focus too late at Fast speed on a slow runner. [11 Dec 2026, CI e2e (4) on #1117]
 
 - `AGENTS.md` "Archiving": the archiver must check a bullet has no comments, but no doc names the tool. Since #1115
   only `notion-search`, `notion-fetch` and `notion-update-page` are allowed, so `notion-get-comments` would prompt in
