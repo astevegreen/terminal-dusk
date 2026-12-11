@@ -42,6 +42,7 @@ export function BidContingencyPrompt({
       decision={decision}
       question={`${SIDE_NAME[decision.side]}: bid in secret. Higher picks first or second; the card sits out until a reshuffle`}
       choices={choices}
+      note={trackStartNote(score)}
       onAnswer={onAnswer}
       place={place}
       unavailable={unavailable}
@@ -60,7 +61,6 @@ export function OpeningOrderPrompt({ decision, onAnswer, place, unavailable }: R
       decision={decision}
       question={`${SIDE_NAME[decision.side]} won the bid: place your opening influence first or second?`}
       choices={choices}
-      note={trackStartNote(score)}
       onAnswer={onAnswer}
       place={place}
       unavailable={unavailable}
