@@ -33,10 +33,9 @@
   box-shadow: inset 0 calc(-3 * var(--ui-px)) 0 var(--game-fg);
 }
 @media (min-width: 1200px) {
-  /* The word stands clear of the button's edges: at no padding "Discard" and "Removed" ran into each other (#1034). */
   .game .strip-pile {
     flex-direction: column;
-    padding: 0 calc(4 * var(--ui-px));
+    padding: 0;
   }
   .game .strip-pile-word {
     display: inline;

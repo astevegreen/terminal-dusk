@@ -79,6 +79,7 @@ for (const size of SWEEP_SIZES) {
     browser,
     baseURL,
   }) => {
+    test.setTimeout(120_000); // the Middle East wheel steps plus three deep passes: too long for 30 s on CI at 2560x1440
     const page = await sizedPage(browser, baseURL!, size);
     await openOwnerGame(page, "Play against the AI", "Easy");
     await page.getByRole("button", { name: "Play as LIO" }).click();
