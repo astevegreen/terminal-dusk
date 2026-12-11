@@ -1,8 +1,8 @@
 /* The two drawers (L9, #489; L10, #490; #770; docs/design/screen-layout.md; drawers.tsx): the log drawer and the
    Details panel. Their widths and colours are settings on .game (gameScreen.css), so an era's theme (#481) can
    restyle them. Each runs from under the thin banner to the answers above the hand, on the right, about half the
-   width, over the map. (The menu is not open with them: one thing is open at a time.) Each scrolls its own body. They slide in where the
-   browser can. On a large screen the log can be pinned open instead: narrower, about a quarter of the width, and
+   width, over the map. (The menu is not open with them: one thing is open at a time.) Each scrolls its own body. They are wiped in from the right edge where the
+   browser can (a slide in from the right edge put the panel's box outside the window while it moved, #1082). On a large screen the log can be pinned open instead: narrower, about a quarter of the width, and
    the map fits itself beside it (gameScreen.css). */
 .game .game-drawer {
   grid-column: 1;
@@ -16,7 +16,7 @@
   min-height: 0;
   border-left: 1px solid var(--game-edge);
   background: var(--game-panel-bg);
-  transition: translate 0.2s ease-out;
+  transition: clip-path 0.2s ease-out;
 }
 .game .game-drawer[hidden] {
   display: none;
@@ -55,7 +55,7 @@
 }
 @starting-style {
   .game .game-drawer {
-    translate: 100% 0;
+    clip-path: inset(0 0 0 100%);
   }
 }
 @media (prefers-reduced-motion: reduce) {
