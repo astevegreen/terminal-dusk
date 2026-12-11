@@ -23,7 +23,7 @@ import { expectFullGameOffer } from "./fullGameOffer.ts";
 // The first lesson's words (packages/content/tutorial/first-game.json).
 const CHAPTER_1 = "Lead cards and events";
 const COACH =
-  "Each turn starts with a lead card. You and SAE each pick one in secret, then both are shown together. An " +
+  "Each turn starts with a lead card. You and SAE each pick one in secret, then both are shown together. A " +
   "lead card is used only for its event: its action points are not spent. Pick Maastricht Treaty.";
 /** The line once both opening events have happened, which starts like this; its slots are filled from the game. It
  *  shows together with the line on SAE's event, which stays until LIO's next play (owner, 28 Nov 2026, in chat). */
