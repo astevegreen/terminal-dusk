@@ -61,6 +61,8 @@ function shared(data: Readonly<PromptData>) {
     extraPlayStep,
     contingency: frame.view.public.contingency,
     opening: frame.view.public.opening,
+    // The tutorial's coach (it alone passes `unavailable`, #641) says why the track starts at SAE +7 in its own words.
+    score: data.unavailable === undefined ? frame.view.public.score : undefined,
   };
 }
 

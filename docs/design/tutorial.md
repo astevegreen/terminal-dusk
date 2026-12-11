@@ -21,6 +21,9 @@ already decided in the other files in `docs/design/`; the tutorial adds no rule 
 
 ## Chapters in game order
 
+Before chapter 1 a hint on the two tracks shows from the lesson's first frame (#1100, #1102; "Before turn 1: the
+two tracks" below). It is not a numbered chapter, so the chapter numbers the coaching quotes stay as they are.
+
 1. **Lead cards and events** (turn 1, the lead card). Both sides pick in secret, and the picks are revealed
    together. The card with more action points goes first; on a tie, LIO's pick goes first, whichever side's card it
    is. A lead card is used only for its event. SAE's event line stays until LIO's next play: it shows together
@@ -37,15 +40,16 @@ already decided in the other files in `docs/design/`; the tutorial adds no rule 
    numbered 1 to 6 instead. Result = draw + points spent - 2 x the country's stability. Every draw is shown to both
    sides, and a used card stays out until that deck is reshuffled. An intervention in a battleground raises
    Escalation.
-5. **Escalation and realigning** (turn 2, the second play). Escalation closes one region at 3, a second at 4 and
-   a third at 5, falls by 1 at each turn's end, and at 6 causes a crisis that costs score. Realign a country in a
-   region that is still open.
+5. **Escalation and realigning** (turn 2, the second play). Escalation, taught before turn 1 (#1100), closes one
+   region at 3, a second at 4 and a third at 5, falls by 1 at each turn's end, and at 6 causes a crisis that costs
+   score. This chapter adds Credibility. Realign a country in a region that is still open.
 6. **The tech race** (turn 3, LIO's first play, a card played for points; owner, 27 Nov 2026, in chat: "Yes",
    to LIO's first play of turn 3). The learner makes the attempt themselves (when the points pay the cost). Pay the step's cost, then
    draw: on 4 or more the marker moves one step. Each side may try once per turn. A rival card spent on the tech
    race has no event. The chapter explains what each step gives.
-7. **Scoring, winning and the two abilities** (end of turn 3, when Era 1 scores). Each region scores for present,
-   ahead or every battleground, plus 1 for each battleground controlled, and the score track moves. The chapter
+7. **Scoring, winning and the two abilities** (end of turn 3, when Era 1 scores). How each region scores (for
+   present, ahead or every battleground, plus 1 for each battleground controlled, and the score track moves) is
+   taught in chapter 4's first step, with turn 2's lead card (#1100), a turn before the first scoring. This chapter
    explains how a game is won, LIO's Resilient institutions and SAE's Unified command. After it the coaching stops.
    A free game ends at Era 1's scoring, so there chapter 7 shows at the game's end, beside the result (owner, 27 Nov
    2026, #701: "Show it at game end"). There the game is already over, so the last line reads "That's the
@@ -117,6 +121,20 @@ cancel a rival card's event." becomes "Played this way, its
 event gives SAE 2 points and raises Escalation. Points spent on the tech race would have cancelled it.", with the
 points from the game, which keeps chapter 3's promise true (owner, 27 Nov 2026, in chat: "Approve").
 
+**Before turn 1: the two tracks** (a hint from the lesson's first frame, on the status strip, until the first lead card
+is asked; #1100, #1102). The first line is the explanation of the +7 start that #1102 asks for: it is the reason
+`docs/design/map-and-points.md` (its Score track bullet) gives, that the start was moved 7 steps towards SAE (owner, 21 Nov,
+#515) because played from the middle LIO won about 71% of games and from 7 about half. The second line, Escalation,
+is moved here from chapter 5, so it is taught before SAE's or LIO's first intervention. Both wait for the owner's
+word-for-word approval.
+
+- "The score track starts 7 steps towards SAE, at SAE +7, to even the game: played from the middle, LIO won far more
+  games than SAE." (From the last sentence of chapter 7's second line, which read: The track started 7 steps towards SAE.)
+- "Escalation runs from 0 to 6. At 3, Eastern Europe and Central Asia closes to interventions and realignments. At
+  4, East and South Asia closes as well, and at 5, Europe. Placing is never blocked. Escalation falls by 1 at each
+  turn's end. At 6 there is a crisis: whoever caused it draws from their deck, loses that much score, and Escalation
+  drops back to 3." (Moved word for word from chapter 5's first line.)
+
 **1. Lead cards and events** (turn 1 lead card; play Maastricht Treaty)
 
 - "Each turn starts with a lead card. You and SAE each pick one in secret, then both are shown together. A
@@ -148,6 +166,13 @@ points from the game, which keeps chapter 3's promise true (owner, 27 Nov 2026, 
 
 - Lead card (play Partnership for Peace): "Turn 2: both hands fill back up to 8. Pick Partnership for Peace, and keep
   Desert Storm Coalition, Budapest Memorandum and Second Chechen War for the next chapters."
+- Shown together with it, so era scoring is taught before turn 3, where Era 1 first scores (#1100; moved from chapter
+  7's first line, which now starts with At the end of turn 3, awaiting the owner's word-for-word approval): "At the end
+  of turn 3, Era 1 is over, and every region scores in turn. In each region a side scores only its highest level:
+  present (it controls at least one country), ahead (more countries and more battlegrounds than its rival), or every
+  battleground. Each battleground controlled adds 1. The score track moves by the difference, but one era's scoring
+  moves it at most 10 steps." (The last clause added for #1096's cap, 11 Dec 2026; awaiting the owner's
+  word-for-word approval.)
 - "Play Desert Storm Coalition for its 4 points and intervene in any country where SAE has influence. It doesn't
   need to be next to yours."
 - "There are no dice: you draw a card numbered 1 to 6 from your Contingency deck. Result = draw + points spent - 2 x
@@ -159,10 +184,8 @@ points from the game, which keeps chapter 3's promise true (owner, 27 Nov 2026, 
 
 **5. Escalation and realigning** (turn 2, LIO's second play; Budapest Memorandum, realign)
 
-- "Escalation runs from 0 to 6. At 3, Eastern Europe and Central Asia closes to interventions and realignments. At
-  4, East and South Asia closes as well, and at 5, Europe. Placing is never blocked. Escalation falls by 1 at each
-  turn's end. At 6 there is a crisis: whoever caused it draws from their deck, loses that much score, and Escalation
-  drops back to 3."
+- (Chapter 5's first line, the one that begins Escalation runs from 0 to 6, is taught before turn 1 now; see
+  Before turn 1: the two tracks.)
 - "Credibility: at each turn's end, each side must have spent intervention points that turn: 2 while Escalation is
   0 to 4, and none at 5 or 6. A side that falls short gives its rival 1 step on the score track. Placing influence,
   realigning, playing a card for its event and the tech race do not count."
@@ -192,14 +215,9 @@ points from the game, which keeps chapter 3's promise true (owner, 27 Nov 2026, 
 
 **7. Scoring, winning and the abilities** (end of turn 3)
 
-- "Era 1 is over, and every region scores in turn. In each region a side scores only its highest level: present (it
-  controls at least one country), ahead (more countries and more battlegrounds than its rival), or every
-  battleground. Each battleground controlled adds 1. The score track moves by the difference, but one era's scoring
-  moves it at most 10 steps." (The last clause added for #1096's cap, 11 Dec 2026; awaiting the owner's word-for-word
-  approval.)
+- (Chapter 7's first line, the one that begins Era 1 is over, is taught in turn 2 now, with chapter 4's lead card.)
 - "You win at once by reaching your end of the track. Otherwise, after 2025 scores, the side the track leans towards
-  wins. If it's even, the side ahead on the tech race wins, and if that's even too, it's a draw. The track started 7
-  steps towards SAE."
+  wins. If it's even, the side ahead on the tech race wins, and if that's even too, it's a draw."
 - "LIO's ability, Resilient institutions: the first time each turn a draw from your own deck shows a 1, it is set
   aside and you draw again. SAE's ability, Unified command: after SAE plays its own card for its event, its next card
   played for points that turn counts 1 more."
