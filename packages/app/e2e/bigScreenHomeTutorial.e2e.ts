@@ -47,7 +47,7 @@ test("the home panel grows with the screen and its words stay inside their boxes
       .evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize));
     const now = {
       "title size": title,
-      "Mute button height": (await box(page.locator(".home-sound button"))).height,
+      "Mute button height": (await box(page.locator(".home-mute"))).height,
     };
     baseline ??= now;
     const label = `${size.width}x${size.height}`;

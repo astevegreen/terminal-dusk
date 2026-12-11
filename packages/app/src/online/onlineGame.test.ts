@@ -156,6 +156,18 @@ describe("createOnlineGame: frames seen (#780)", () => {
     expect(seen![1]!.logCount).toBeGreaterThanOrEqual(seen![0]!.logCount);
   });
 
+  it("every session keeps its latest frames for the game screen, the frame last", async () => {
+    const r = onlineRig("alice");
+    expect(r.game.getSnapshot().recent).toBeUndefined();
+    await settle();
+    r.fake.commit({ player: "bob", resign: true });
+    r.timers.fire();
+    await settle();
+    const { recent, frame } = r.game.getSnapshot();
+    expect(recent!.map((f) => f.seq)).toEqual([0, frame!.seq]);
+    expect(recent!.at(-1)).toBe(frame);
+  });
+
   it("a player's own game keeps none", async () => {
     const r = onlineRig("alice");
     await settle();

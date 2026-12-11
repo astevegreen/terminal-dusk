@@ -18,6 +18,12 @@
   margin: calc(4 * var(--ui-px));
   pointer-events: none;
 }
+/* Zoomed in, the region header lies along the top of the map: the notes stand below it (mapControl's headerRoom sets
+   --map-view-head, and keeps the zoom's room clear down to the notes' bottom, so no country is drawn under them), unless the region still lies under them: then they stay up, over the header's
+   right end (data-notes-up, mapControl's notesBelow). */
+.game:not([data-notes-up]):has(.dm[data-mode="map"] .dm-world[data-whole="false"]) > .move-notes {
+  margin-top: calc(var(--map-view-head, 0px) + 4 * var(--ui-px));
+}
 .game > .move-notes:empty {
   display: none;
 }

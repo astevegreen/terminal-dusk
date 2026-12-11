@@ -8,12 +8,13 @@ import type {
   PointsPart,
   PublicState,
   RegionId,
-  Ruleset,
   Side,
   Viewer,
 } from "@terminal-dusk/engine";
-import { firstDeckEraName, firstDeckEraTitle } from "@terminal-dusk/host/first-deck";
+import { isVoided, VOID_REASON } from "@terminal-dusk/host";
+import { firstDeckEraName, firstDeckEraTitle } from "@terminal-dusk/host/home";
 import { countryNames } from "./countryChoices.ts";
+import { SIDE_NAME } from "./sideName.ts";
 
 /** A card's shown name. */
 export type Label = (card: CardId) => string;
@@ -65,11 +66,7 @@ export type CardPlayerText = (card: CardId) => string | undefined;
 /** A card's points value, shown on it in the hand strip; undefined when the game has none for it. */
 export type CardPoints = (card: CardId) => number | undefined;
 
-/** A ruleset's card points (each card's `ops`), for the hand strip. Display data only. */
-export const pointsOf =
-  (ruleset: Pick<Ruleset, "cards">): CardPoints =>
-  (card) =>
-    ruleset.cards.find((c) => c.id === card)?.ops;
+export { pointsOf } from "./pointsOf.ts";
 
 /** Why a card in the hand gives other points than printed, e.g. "2, +1 Unified command"; undefined when it doesn't. */
 export type PointsWhy = (card: CardId) => string | undefined;
@@ -88,7 +85,7 @@ export function pointsReason(printed: number, parts: readonly PointsPart[], labe
   return [String(printed), ...words].join(", ");
 }
 
-export const SIDE_NAME: Record<Side, string> = { lio: "LIO", sae: "SAE" };
+export { SIDE_NAME };
 
 /** The real names a home box shows: where each side stands on the map (#880). */
 export const SIDE_HOME_NAME: Record<Side, string> = { lio: "United States", sae: "Russia · China" };
@@ -140,15 +137,28 @@ const REASON_TEXT: Record<string, string> = {
   trackEnd: "the score track reached its end",
   resigned: "the other side resigned",
   timeout: "time ran out",
+  [VOID_REASON]: "a player's account was deleted",
 };
+
+/**
+ * Why a voided game ended, for whoever reads it (the owner's decision, 9 Dec 2026). Only the opponent of the player who
+ * deleted their account still has the game, so a player hears it about their opponent; a watcher, about a player.
+ */
+export const voidedText = (viewer?: Viewer): string =>
+  viewer === "lio" || viewer === "sae" ? "your opponent's account was deleted" : REASON_TEXT[VOID_REASON]!;
 
 /** A game-over reason in words; a reason with no words shows as it is. */
 export const reasonText = (reason: string): string =>
   Object.hasOwn(REASON_TEXT, reason) ? (REASON_TEXT[reason] ?? reason) : reason;
 
-/** "Game over: LIO, the other side resigned", or "Game over: no winner, …". */
-export const gameOverText = (status: Extract<GameStatus, { kind: "over" }>): string =>
-  `Game over: ${status.winner === null ? "no winner" : SIDE_NAME[status.winner]}, ${reasonText(status.reason)}`;
+/**
+ * "Game over: LIO, the other side resigned", or "Game over: no winner, …"; for a voided game, "Game voided: your
+ * opponent's account was deleted" to a player, or "… a player's account was deleted" to a watcher.
+ */
+export const gameOverText = (status: Extract<GameStatus, { kind: "over" }>, viewer?: Viewer): string => {
+  if (isVoided(status)) return `Game voided: ${voidedText(viewer)}`;
+  return `Game over: ${status.winner === null ? "no winner" : SIDE_NAME[status.winner]}, ${reasonText(status.reason)}`;
+};
 
 /** A lasting marker's shown name: its label with a capital first letter, as "Lasting: <Name>" on its card (#919, #920). */
 export const markerName = (label: string): string => label.charAt(0).toUpperCase() + label.slice(1);

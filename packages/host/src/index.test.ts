@@ -3,15 +3,17 @@ import * as entry from "./index.ts";
 import { byCodeUnit } from "./test/order.ts";
 
 describe("@terminal-dusk/host entry point", () => {
-  it("exports the five host calls, the legal answers for one side (hostLegalAnswers), the online-create rule (createOnlineRefusal, isEntitlement, isPlatform, PLATFORMS), the ranked-join rule (joinRankedRefusal), whether a player owns the Full Game (ownsFullGame), the Glicko-2 calculator and its constants (updateRating, displayRating, isGlicko2Rating, isProvisional, START_RATING, DEVIATION_FLOOR, DEVIATION_CEILING, TAU, PROVISIONAL_GAMES), the tutorial runner and its game (startTutorial, stepTutorial, skipTutorial, tutorialConfig) with its never-stuck rule (neverStuck), the bundled lessons for the app (TUTORIAL_LESSONS), why a choice cannot be sent (unavailableIn, closedChoices, #916), the points a card in the hand gives now (handPointsIn, #914), and nothing else at run time (everything else it exports is a type)", () => {
+  it("exports the five host calls, voiding a match for account deletion (hostVoid, isVoided, VOID_REASON), how long a replay is kept (REPLAY_KEEP_MS), the legal answers for one side (hostLegalAnswers), the online-create rule (createOnlineRefusal, isEntitlement, isPlatform, PLATFORMS), the ranked-join rule (joinRankedRefusal), whether a player owns the Full Game (ownsFullGame), the Glicko-2 calculator and its constants (updateRating, displayRating, isGlicko2Rating, isProvisional, START_RATING, DEVIATION_FLOOR, DEVIATION_CEILING, TAU, PROVISIONAL_GAMES), the tutorial runner and its game (startTutorial, stepTutorial, skipTutorial, tutorialConfig) with its never-stuck rule (neverStuck), the bundled lessons for the app (TUTORIAL_LESSONS), why a choice cannot be sent (unavailableIn, closedChoices, #916), the points a card in the hand gives now (handPointsIn, #914), what each tech race step gives (techStepPowersIn), and nothing else at run time (everything else it exports is a type)", () => {
     expect(Object.keys(entry).sort(byCodeUnit)).toEqual([
       "DEVIATION_CEILING",
       "DEVIATION_FLOOR",
       "PLATFORMS",
       "PROVISIONAL_GAMES",
+      "REPLAY_KEEP_MS",
       "START_RATING",
       "TAU",
       "TUTORIAL_LESSONS",
+      "VOID_REASON",
       "closedChoices",
       "createOnlineRefusal",
       "displayRating",
@@ -22,16 +24,19 @@ describe("@terminal-dusk/host entry point", () => {
       "hostLegalAnswers",
       "hostSubmit",
       "hostTimeout",
+      "hostVoid",
       "isEntitlement",
       "isGlicko2Rating",
       "isPlatform",
       "isProvisional",
+      "isVoided",
       "joinRankedRefusal",
       "neverStuck",
       "ownsFullGame",
       "skipTutorial",
       "startTutorial",
       "stepTutorial",
+      "techStepPowersIn",
       "tutorialConfig",
       "unavailableIn",
       "updateRating",

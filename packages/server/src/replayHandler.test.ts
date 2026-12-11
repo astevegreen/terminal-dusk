@@ -5,9 +5,11 @@ import { REPLAY_KEEP_MS } from "./archive.ts";
 import type { ArchiveStore } from "./archiveStore.ts";
 import { CORS_HEADERS } from "./http.ts";
 import { handleReplay } from "./replayHandler.ts";
+import { REBUILD_RETRY_MS } from "./replayRebuilds.ts";
 import type { MatchStore } from "./store.ts";
 import { json, post } from "./test/handler.ts";
-import { MATCH, setup } from "./test/match.ts";
+import { voidMatch } from "./submit.ts";
+import { MATCH, NOW, ruleset, setup } from "./test/match.ts";
 import { brokenArchives } from "./test/replays.ts";
 import { replayHandlerWorld } from "./test/replayHandler.ts";
 
@@ -70,6 +72,17 @@ describe("criterion 7: refusals", () => {
     const reply = await handleReplay({ ...world.deps, store, archives }, post("token-alice", ASK));
     expect(reply.status).toBe(409);
     expect(json(reply)).toEqual(refusalOf("gameNotOver"));
+    expect(archives.gets + archives.puts).toBe(0);
+  });
+
+  it("a match voided by account deletion gives 410 noReplay with no frames, before Storage is read", async () => {
+    const { store, deps } = setup();
+    expect((await voidMatch(deps, { matchId: MATCH, now: NOW + 1 })).ok).toBe(true);
+    const world = await replayHandlerWorld();
+    const archives = counted(world.archives);
+    const reply = await handleReplay({ ...world.deps, store, archives }, post("token-alice", ASK));
+    expect(reply.status).toBe(410);
+    expect(json(reply)).toEqual(refusalOf("noReplay"));
     expect(archives.gets + archives.puts).toBe(0);
   });
 
@@ -169,7 +182,7 @@ describe("criterion 8: a finished match with no stored archive", () => {
     expect(json(second)).toEqual(json(first));
   });
 
-  it("when only storing the rebuilt archive fails, it is still served, logged once, and the next request stores it again", async () => {
+  it("when only storing the rebuilt archive fails, it is still served and logged once; it is stored again after 5 minutes", async () => {
     const world = await replayHandlerWorld("play", { keep: false });
     let puts = 0;
     const archives: ArchiveStore = {
@@ -190,8 +203,39 @@ describe("criterion 8: a finished match with no stored archive", () => {
       `replay match="${MATCH}" archive=storageFailed`,
     ]);
     expect(puts).toBe(1);
-    await handleReplay(deps, post(null, ASK));
+    const soon = await handleReplay(deps, post(null, ASK));
+    expect(soon.status).toBe(200);
+    expect(json(soon)).toEqual(json(reply));
+    expect(puts).toBe(1);
+    world.setNow(world.deps.now() + REBUILD_RETRY_MS + 1);
+    expect((await handleReplay(deps, post(null, ASK))).status).toBe(200);
     expect(puts).toBe(2);
+  });
+
+  it("requests for one match while its archive is rebuilt share one build and one store", async () => {
+    const world = await replayHandlerWorld("play", { keep: false });
+    const archives = counted(world.deps.archives);
+    const deps = { ...world.deps, archives };
+    const replies = await Promise.all([1, 2, 3].map(() => handleReplay(deps, post(null, ASK))));
+    expect(replies.map((r) => r.status)).toEqual([200, 200, 200]);
+    expect(archives.puts).toBe(1);
+    expect(json(replies[1]!)).toEqual(json(replies[0]!));
+    expect(json(replies[2]!)).toEqual(json(replies[0]!));
+  });
+
+  it("a match whose archive cannot be built is not built again for 5 minutes", async () => {
+    const world = await replayHandlerWorld("play", { keep: false });
+    let looked = 0;
+    // A ruleset with no cards cannot replay the saved game, so the check of the rebuilt archive fails.
+    const broken = { ...ruleset, cards: [] };
+    const deps = { ...world.deps, ruleset: () => (looked++, broken) };
+    expect((await handleReplay(deps, post(null, ASK))).status).toBe(500);
+    expect((await handleReplay(deps, post(null, ASK))).status).toBe(500);
+    expect(world.logged.filter((line) => line.includes("archive="))).toHaveLength(1);
+    world.setNow(world.deps.now() + REBUILD_RETRY_MS + 1);
+    expect((await handleReplay(deps, post(null, ASK))).status).toBe(500);
+    expect(world.logged.filter((line) => line.includes("archive="))).toHaveLength(2);
+    expect(looked).toBe(3);
   });
 
   it("a refused caller builds nothing", async () => {

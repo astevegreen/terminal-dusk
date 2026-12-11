@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { eraText, mapNames } from "../../displayText.ts";
 import { logEntry } from "../../eventPresentation.ts";
 import { cardName } from "../../testMode/fixture.ts";
+import { NOTES_TAP_GUARD_MS } from "../map/notesWatch.ts";
 import { onOpenCardAsked } from "../openCard.ts";
 import { testScreen } from "../../test/screen.ts";
 import {
@@ -34,6 +35,9 @@ afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
+
+/** 400 whole-screen renders took 2 s alone and 3.8 s beside the other packages: too near the 5-second default for a slower CI runner. */
+const MANY_FRAMES_MS = 30_000;
 
 const mod: ActiveModifier = {
   source: "c1",
@@ -175,6 +179,10 @@ describe("the summary of the rival's move (#892)", () => {
     const move = await rivalMoves();
     await tap(page.querySelector('[data-testid="move-skip"]'));
     expect(lineNow()).toBeNull();
+    // A tap on the notes right after they appeared is ignored (#1028), so let the guard time pass first (only the
+    // timers are faked here, so the clock the guard reads moves by hand).
+    const later = performance.now() + NOTES_TAP_GUARD_MS + 1;
+    vi.spyOn(performance, "now").mockReturnValue(later);
     await tap(summary());
     expect(summary()).toBeNull();
     expect(lineNow()).toBe("SAE spent 2 points.");
@@ -273,17 +281,21 @@ describe("the log's grouping and outline (#892)", () => {
     expect(lit()).toEqual(["e1", "e2", "w1"]);
   });
 
-  it("lets many frames arrive in one go without queueing an update of its own for each (no render loop)", async () => {
-    const speed = speedAt("instant");
-    const host = document.createElement("div");
-    document.body.appendChild(host);
-    const root = createRoot(host);
-    flushSync(() => root.render(screenAt(speed, quiet())));
-    for (let seq = 1; seq <= 400; seq++) flushSync(() => root.render(screenAt(speed, { ...quiet(), seq })));
-    expect(host.querySelector(".game")).not.toBeNull();
-    root.unmount();
-    host.remove();
-  });
+  it(
+    "lets many frames arrive in one go without queueing an update of its own for each (no render loop)",
+    async () => {
+      const speed = speedAt("instant");
+      const host = document.createElement("div");
+      document.body.appendChild(host);
+      const root = createRoot(host);
+      flushSync(() => root.render(screenAt(speed, quiet())));
+      for (let seq = 1; seq <= 400; seq++) flushSync(() => root.render(screenAt(speed, { ...quiet(), seq })));
+      expect(host.querySelector(".game")).not.toBeNull();
+      root.unmount();
+      host.remove();
+    },
+    MANY_FRAMES_MS,
+  );
 
   it("gives a line that touched no country no button", async () => {
     await withLog();

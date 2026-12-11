@@ -8,7 +8,7 @@ import { handlePaddleWebhook } from "./paddleWebhookHandler.ts";
 import type { PaddleRequest } from "./paddleWebhookHandler.ts";
 import { SupabaseEntitlementStore } from "./supabaseEntitlementStore.ts";
 import { entitlementStack } from "./test/entitlementStack.ts";
-import { CURRENCY, CUSTOMER, GRAND_TOTAL, paid, PRODUCT, refund, SECRET, signed } from "./test/paddle.ts";
+import { CURRENCY, CUSTOMER, GRAND_TOTAL, paid, PRODUCT, refund, SECRET, SIGNED_AT_MS, signed } from "./test/paddle.ts";
 import { receiptRows } from "./test/receiptRows.ts";
 import { onLocalStack } from "./test/stack.ts";
 
@@ -24,6 +24,7 @@ await onLocalStack("the Paddle webhook on the local Supabase stack", (keys) => {
       {
         secret: SECRET,
         productId: PRODUCT,
+        now: () => SIGNED_AT_MS,
         receipts: store(),
         playerExists: supabasePlayerExists(stack.service),
         log: () => {},

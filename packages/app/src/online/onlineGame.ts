@@ -3,6 +3,7 @@
 // the deadline from the match row's clock, and sends answers. It holds display data only: no rules, and the
 // access token is only passed through, never kept in the snapshot.
 import type { AnswerValue, CardId, EraId } from "@terminal-dusk/engine";
+import { withRecent } from "../game/movePlayer/recentFrames.ts";
 import type { Frame, MatchClock } from "@terminal-dusk/host";
 import { eraText, mapNames } from "../displayText.ts";
 import type { GameNames, MapNames } from "../displayText.ts";
@@ -28,6 +29,9 @@ export type SeenFrame = { frame: Frame; logCount: number; era: EraId | null };
 export type OnlineGameSnapshot = {
   /** The latest frame, or null before the first. */
   frame: Frame | null;
+  /** The latest frames, oldest first, `frame` last (game/movePlayer/recentFrames.ts): the game screen plays any that
+   *  reached it in one render with a newer one. */
+  recent?: readonly Frame[];
   /** Every delivered event as a log line, oldest first, naming its cards (#775). */
   log: LogLine[];
   /**
@@ -155,6 +159,7 @@ export function createOnlineGame(options: OnlineGameOptions): OnlineGame {
     }
     publish({
       frame,
+      recent: withRecent(snapshot.recent ?? [], frame),
       log,
       era,
       ...(seenHands.length > 0 ? { seenHands } : {}),

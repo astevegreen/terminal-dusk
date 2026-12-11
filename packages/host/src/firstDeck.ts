@@ -5,8 +5,6 @@
 // "Refilling hands").
 import {
   ERA_1_CARDS,
-  ERA_NAMES,
-  ERA_TITLES,
   FIRST_DECK_CARDS,
   FIRST_DECK_RULESET,
   ERA_1_FREE_SCENARIO,
@@ -16,22 +14,17 @@ import {
   scenarioSetup,
 } from "@terminal-dusk/content/first-deck";
 import { SIX_REGION_MAP_SCENARIO, TEST_MAP_SCENARIO } from "@terminal-dusk/content";
-import type { CardId, EraId, Ruleset, Setup } from "@terminal-dusk/engine";
+import type { CardId, Ruleset, Setup } from "@terminal-dusk/engine";
+import { firstDeckEraName, firstDeckEraTitle, sixRegionMap } from "./homeData.ts";
 import type { MatchConfig } from "./types.ts";
 
-const lookUp = (names: Readonly<Record<EraId, string>>, era: EraId): string =>
-  Object.hasOwn(names, era) ? (names[era] ?? era) : era;
-/** An era's shown name, such as "The Shock (Era 2, 2001–2008)"; an id with no name comes back as it is. */
-export const firstDeckEraName = (era: EraId): string => lookUp(ERA_NAMES, era);
-/** The same without the years, such as "The Shock (Era 2)", for where there is no room for them. */
-export const firstDeckEraTitle = (era: EraId): string => lookUp(ERA_TITLES, era);
+export { firstDeckEraName, firstDeckEraTitle };
 
 const ERA_1 = firstDeckEraTitle("era-1");
 const ERA_2 = firstDeckEraTitle("era-2");
 const ERA_3 = firstDeckEraTitle("era-3");
 
-/** The home screen's button for the free game (L12). */
-export const ERA_1_FREE_BUTTON = `Play the free game: ${ERA_1}`;
+export { ERA_1_FREE_BUTTON } from "./homeData.ts";
 export const FIRST_DECK_NOTE = `First deck, the base game: 10 turns. ${ERA_1} starts, ${ERA_2} joins on turn 4, ${ERA_3} on turn 6`;
 export const ERA_1_FREE_NOTE = `The free game: ${firstDeckEraName("era-1")} only, 3 turns`;
 export const SCENARIO_2025_2027_NOTE = `The 2025-2027 game: 11 turns, the future cards join on turn 11, ${ERA_3} scores once at the end of 2027`;
@@ -164,7 +157,7 @@ export function era1FreeConfig(): MatchConfig {
  */
 export function sixRegionMapConfig(): MatchConfig {
   const config = firstDeckConfig();
-  return { ...config, matchId: "six-region-map", setup: { ...config.setup, map: mapOf(SIX_REGION_MAP_SCENARIO) } };
+  return { ...config, matchId: "six-region-map", setup: { ...config.setup, map: sixRegionMap() } };
 }
 
 /**

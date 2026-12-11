@@ -91,6 +91,40 @@ describe("a country in a region Escalation closed", () => {
     expect(marker("e1").querySelector("button")!.title).toBe("");
     expect(page.querySelector("[data-why]")).toBeNull();
   });
+
+  it("can be reached with Tab, as a glowing one can, and its name says why", async () => {
+    await draw(asking(realign, 3));
+    for (const country of ["e1", "e2"]) {
+      const button = marker(country).querySelector("button")!;
+      expect(button.hasAttribute("tabindex"), country).toBe(false);
+      expect(button.querySelector(".dm-sr")!.textContent).toMatch(/\. Closed while Escalation is 3 or more$/);
+    }
+  });
+
+  it("comes after every pick in the tab order, so Tab walks the picks first and the reasons after", async () => {
+    await draw(asking(realign, 3));
+    const buttons = [...page.querySelectorAll<HTMLButtonElement>(".dm-markers button")].filter(
+      (b) => b.getAttribute("tabindex") !== "-1",
+    );
+    const states = buttons.map((b) => (b.closest(".dm-marker")!.hasAttribute("data-why") ? "why" : "pick"));
+    expect(states).toContain("pick");
+    expect(states).toContain("why");
+    expect(states.lastIndexOf("pick")).toBeLessThan(states.indexOf("why"));
+  });
+
+  it("answers nothing when the keyboard presses it (its details open on a real map: unavailableChoices.e2e.ts)", async () => {
+    await draw(asking(realign, 3));
+    const button = marker("e1").querySelector("button")!;
+    await act(async () => button.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 0 })));
+    expect(sent).toEqual([]);
+  });
+
+  it("keeps a dimmed country with no reason out of the tab order", async () => {
+    // Below Escalation 3 nothing is closed, and a realign target list leaves e1 dim with no reason to give.
+    await draw(asking(realign, 2));
+    expect(marker("e1").dataset.pick).toBe("dim");
+    expect(marker("e1").querySelector("button")!.getAttribute("tabindex")).toBe("-1");
+  });
 });
 
 describe("a placing the points left do not pay for", () => {

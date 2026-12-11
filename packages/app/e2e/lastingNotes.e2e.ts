@@ -6,6 +6,7 @@
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import { firstDeckCardName } from "@terminal-dusk/host/first-deck";
+import { zoomDeep } from "./deepZoom.ts";
 import { box, shoot } from "./measure.ts";
 import { logButton } from "./menu.ts";
 import type { NotesPage } from "./notes/notes.tsx";
@@ -168,4 +169,28 @@ test("a log line outlines its countries on the map, which stay outlined after th
   await shoot(page, testInfo, "892", "outline");
   await page.keyboard.press("Escape");
   await expect.poll(() => lit(page)).toEqual(ids);
+});
+
+test("zoomed in, the move's notes stand below the region header and its arrows, and stay below it when a line grows", async ({
+  page,
+}, testInfo) => {
+  await openNotes(page, "normal");
+  await bring(page, "aiMove");
+  await expect(summary(page)).toBeVisible();
+  await zoomDeep(page, page.getByTestId("map-area"));
+  const lowest = async (): Promise<number> =>
+    Math.max(
+      ...(await page
+        .locator(".dm-header, .dm-header button")
+        .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().bottom))),
+    );
+  const notes = await box(page.locator(".move-notes"));
+  expect(notes.top).toBeGreaterThanOrEqual((await lowest()) - 1);
+  // A longer summary grows the notes, which still stand below the header.
+  await summary(page).evaluate((el) => {
+    el.textContent =
+      (el.textContent ?? "") + " And a good deal more besides, so that the line wraps onto a second line.";
+  });
+  expect((await box(page.locator(".move-notes"))).top).toBeGreaterThanOrEqual((await lowest()) - 1);
+  await shoot(page, testInfo, "972", "notes-below-header");
 });

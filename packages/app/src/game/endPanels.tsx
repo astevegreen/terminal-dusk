@@ -2,10 +2,11 @@
 // revealed, and the end of the game. Both read the frame and its events only. Memo-wrapped, as they hold hooks: the
 // hook-free test walkers step over them (see panels.tsx).
 import type { CardId } from "@terminal-dusk/engine";
+import { isVoided } from "@terminal-dusk/host";
 import type { Frame } from "@terminal-dusk/host";
 import { memo, useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { SIDE_NAME, reasonText, scoreShort } from "../displayText.ts";
+import { SIDE_NAME, reasonText, scoreShort, voidedText } from "../displayText.ts";
 import type { CardPoints, CardRules } from "../displayText.ts";
 import type { CardAffiliation } from "../decisionPrompts.tsx";
 import { CardFace } from "./cardFace.tsx";
@@ -107,13 +108,17 @@ function GameOverPanelInner({ frame, onReplay, onNewGame, onHome, offer }: Reado
   const pub = frame.view.public;
   const status = pub.status;
   if (status.kind !== "over") return null;
-  const headline = status.winner === null ? "It is a draw" : `${SIDE_NAME[status.winner]} wins`;
+  // A game voided by account deletion (the owner's decision, 9 Dec 2026) has no result: never "a draw".
+  const voided = isVoided(status);
+  let headline = status.winner === null ? "It is a draw" : `${SIDE_NAME[status.winner]} wins`;
+  if (voided) headline = "No winner";
+  const why = voided ? voidedText(frame.viewer) : reasonText(status.reason);
   return (
     <dialog open className="end-panel end-over" aria-label="Game over" data-testid="game-over-panel">
       <div className="end-over-main">
-        <h2>Game over</h2>
+        <h2>{voided ? "Game voided" : "Game over"}</h2>
         <p className="end-headline">{headline}</p>
-        <p>{`Why: ${reasonText(status.reason)}.`}</p>
+        <p>{`Why: ${why}.`}</p>
         {pub.score !== undefined && <p>{`Final track: ${scoreShort(pub.score)}`}</p>}
         {known.rows.length > 0 && (
           <table className="end-scoring">

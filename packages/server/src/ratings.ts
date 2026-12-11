@@ -3,7 +3,7 @@
 // calculator (#678); this file only decides whether a step is rated and maps the result to win, draw or loss.
 // The rows hold ratings and counts of results only: nothing from the game, so nothing hidden.
 import type { RulesetId, Side } from "@terminal-dusk/engine";
-import { START_RATING, updateRating } from "@terminal-dusk/host";
+import { isVoided, START_RATING, updateRating } from "@terminal-dusk/host";
 import type { Glicko2Rating, MatchRecord, PlayerId, RatedGame } from "@terminal-dusk/host";
 import { firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 
@@ -61,7 +61,8 @@ export function isRatedFinish(before: MatchRecord, after: MatchRecord): boolean 
     RANKED_RULESETS.includes(after.ruleset) &&
     after.players.lio !== after.players.sae &&
     before.status.kind === "active" &&
-    after.status.kind === "over"
+    after.status.kind === "over" &&
+    !isVoided(after.status) // a match voided by account deletion rates nobody (the owner's decision, 9 Dec 2026)
   );
 }
 

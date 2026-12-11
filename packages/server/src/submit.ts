@@ -1,7 +1,7 @@
 // The server's single write path (docs/architecture.md, Decision 5): load the match, run the host, and
 // save the result only if nobody moved the match on first. Plain TypeScript; the Edge Function wraps it.
 import type { Ruleset, RulesetId } from "@terminal-dusk/engine";
-import { hostSubmit } from "@terminal-dusk/host";
+import { hostSubmit, hostVoid } from "@terminal-dusk/host";
 import type { HostEffect, HostError, PlayerId, Submission } from "@terminal-dusk/host";
 import { writeArchive } from "./archive.ts";
 import type { ArchiveFailure } from "./archive.ts";
@@ -50,6 +50,9 @@ export async function submit(deps: SubmitDeps, request: SubmitRequest): Promise<
   if (!loaded.ok) return loaded;
   if (loaded.value === null) return refuse("matchNotFound", "There is no match with that id.");
   const { record, secret }: LoadedMatch = loaded.value;
+  // Who may answer is settled before anything else about the match, so a stranger's refusal says nothing about it.
+  if (record.players.lio !== player && record.players.sae !== player)
+    return refuse("notPlayer", "That player is not in this match.");
   const ruleset = findRuleset(deps, record.ruleset);
   if (ruleset === undefined) return refuse("unknownRuleset", "This match needs a ruleset the server does not have.");
   const result = hostSubmit(ruleset, record, secret, submissionFrom(body, player), now);
@@ -65,6 +68,30 @@ export async function submit(deps: SubmitDeps, request: SubmitRequest): Promise<
     write.record.status.kind === "over" ? await writeArchive(deps.archives, ruleset, write.record, write.secret) : null;
   const saved: SubmitSaved = { seq: write.record.seq, effects };
   return { ok: true, value: archive === null ? saved : { ...saved, archive } };
+}
+
+/** A void request: server code only (account deletion), never from the wire. */
+export type VoidRequest = { matchId: string; now: number };
+
+/**
+ * Ends an active match as voided (the owner's decision of 9 Dec 2026), for account deletion when a match could not be
+ * resigned: no winner, and nobody is rated, since it goes around `commitStep`. It needs no ruleset (host `hostVoid`),
+ * and is saved with the same seq-guarded commit as every move: a move saved first gives `staleSeq`. A match already
+ * over gives `gameOver`, so it is safe to repeat. A voided game gets no replay archive. It never throws.
+ */
+export async function voidMatch(deps: SubmitDeps, request: VoidRequest): Promise<SubmitOutcome> {
+  const { matchId, now } = request;
+  const loaded = await attempt(() => deps.store.load(matchId));
+  if (!loaded.ok) return loaded;
+  if (loaded.value === null) return refuse("matchNotFound", "There is no match with that id.");
+  const { record, secret }: LoadedMatch = loaded.value;
+  const result = hostVoid(record, secret, now);
+  if (!result.ok) return { ok: false, error: result.error };
+  const { effects, ...write } = result.value;
+  const committed = await attempt(() => deps.store.commit(matchId, record.seq, write satisfies MatchWrite));
+  if (!committed.ok) return committed;
+  if (committed.value !== "saved") return refuse("staleSeq", "The game has moved on since the match was loaded.");
+  return { ok: true, value: { seq: write.record.seq, effects } };
 }
 
 /** The host submission with the caller's id. The host checks the rest of the shape itself. */

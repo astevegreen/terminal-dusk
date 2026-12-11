@@ -141,7 +141,7 @@ export const SIX_REGION_LAYOUT: MapLayout = {
   regionShort: {
     americas: "Americas",
     "middle-east-north-africa": "Mid. East & N. Africa",
-    "eastern-europe-central-asia": "E. Europe & C. Asia",
+    "eastern-europe-central-asia": "Eurasia",
     "east-south-asia": "East & South Asia",
   },
   // Each label's centre (#773): in open water or open land inside its region's rectangle, clear of every country as
@@ -150,9 +150,9 @@ export const SIX_REGION_LAYOUT: MapLayout = {
     americas: { x: 409, y: 106 },
     europe: { x: 667, y: 226 },
     "middle-east-north-africa": { x: 741, y: 350 },
-    "sub-saharan-africa": { x: 1049, y: 610 },
+    "sub-saharan-africa": { x: 1049, y: 616 },
     "eastern-europe-central-asia": { x: 1323, y: 66 },
-    "east-south-asia": { x: 1549, y: 486 },
+    "east-south-asia": { x: 1549, y: 492 },
   },
   places,
   art: WORLD_ART,

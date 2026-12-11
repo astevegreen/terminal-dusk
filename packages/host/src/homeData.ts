@@ -1,0 +1,21 @@
+// What the home screen needs from the game before any game starts: the six-region map and the free game's button. It
+// imports no cards, so the first page load does not carry them (#1031); firstDeck.ts re-exports both for the rest.
+import { ERA_NAMES, ERA_TITLES, SIX_REGION_MAP_SCENARIO, scenarioSetup } from "@terminal-dusk/content/home";
+import type { EraId, Setup } from "@terminal-dusk/engine";
+
+const lookUp = (names: Readonly<Record<EraId, string>>, era: EraId): string =>
+  Object.hasOwn(names, era) ? (names[era] ?? era) : era;
+/** An era's shown name, such as "The Shock (Era 2, 2001–2008)"; an id with no name comes back as it is. */
+export const firstDeckEraName = (era: EraId): string => lookUp(ERA_NAMES, era);
+/** The same without the years, such as "The Shock (Era 2)", for where there is no room for them. */
+export const firstDeckEraTitle = (era: EraId): string => lookUp(ERA_TITLES, era);
+
+/** The home screen's button for the free game (L12). */
+export const ERA_1_FREE_BUTTON = `Play the free game: ${firstDeckEraTitle("era-1")}`;
+
+/** A fresh copy of the six-region map the scenario sets up, starting influence included. */
+export function sixRegionMap(): NonNullable<Setup["map"]> {
+  const { map } = scenarioSetup(SIX_REGION_MAP_SCENARIO);
+  if (map === undefined) throw new Error(`the ${SIX_REGION_MAP_SCENARIO.id} scenario has no map`);
+  return map;
+}

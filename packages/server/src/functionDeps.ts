@@ -10,6 +10,7 @@ import type { InviteDeps } from "./invite.ts";
 import type { InviteHandlerDeps } from "./inviteHandler.ts";
 import type { RedeemHandlerDeps } from "./redeemHandler.ts";
 import type { ReplayHandlerDeps } from "./replayHandler.ts";
+import { createReplayRebuilds } from "./replayRebuilds.ts";
 import type { SeekHandlerDeps } from "./seekHandler.ts";
 import type { SubmitHandlerDeps } from "./submitHandler.ts";
 import { SupabaseAccountStore } from "./supabaseAccountStore.ts";
@@ -87,6 +88,7 @@ export function replayFunctionDeps(
     archives: new SupabaseArchiveStore(db),
     ruleset: (id) => runtime.rulesets.find((ruleset) => ruleset.id === id),
     mayRead: mayReadReplay,
+    rebuilds: createReplayRebuilds({ now: runtime.now }),
     authenticate: supabaseAuthenticate(db),
     now: runtime.now,
     log: runtime.log,

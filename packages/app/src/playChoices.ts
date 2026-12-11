@@ -1,9 +1,9 @@
 // The play prompts' choices (#775): every card in the hand with the uses the decision allows for its kind (own, rival
 // or neutral, sorted as whoseCard in the engine's decisions.ts), each named for what it does on the card: "Play the
 // event", or "Spend 3 points" with "(SAE's event happens)" for a rival's card. The points are the card's label's;
-// the UI works nothing out (hard rule 2). Split from decisionPrompts.tsx, which draws them.
+// the UI works nothing out (hard rule 2). Split from cardPrompts.tsx, which draws them.
 import type { CardId, PlayUse, Side } from "@terminal-dusk/engine";
-import type { CardAffiliation, PromptProps } from "./decisionPrompts.tsx";
+import type { CardAffiliation, PromptProps } from "./promptTypes.ts";
 import { SIDE_NAME } from "./displayText.ts";
 import type { Choice } from "./promptChoices.tsx";
 

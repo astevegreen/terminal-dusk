@@ -25,11 +25,6 @@
       "count": 1
     }
   },
-  "packages/ai/src/unseen.ts": {
-    "sonarjs/no-nested-conditional": {
-      "count": 1
-    }
-  },
   "packages/app/e2e-stack/phase4.e2e.ts": {
     "sonarjs/cognitive-complexity": {
       "count": 1
@@ -381,19 +376,9 @@
       "count": 1
     }
   },
-  "packages/server/src/paddleSignature.ts": {
-    "sonarjs/concise-regex": {
-      "count": 1
-    }
-  },
   "packages/server/src/paddleWebhookHandler.chargeback.test.ts": {
     "sonarjs/void-use": {
       "count": 1
-    }
-  },
-  "packages/server/src/stores.contract.test.ts": {
-    "sonarjs/no-nested-assignment": {
-      "count": 3
     }
   },
   "packages/server/src/submitHandler.leaks.test.ts": {

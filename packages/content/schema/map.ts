@@ -3,6 +3,7 @@
 // scoring. It has the shape of the engine's SetupMap and refuses
 // what the engine's createGame refuses in a map (mapChecks.ts), each problem at its path.
 // scenario.types.test.ts checks it against the engine's type.
+import "./zodSetup.ts";
 import * as z from "zod";
 import { checkScoring, scoringSchema } from "./mapScoring.ts";
 import { checkTechRace, techRaceSchema } from "./mapTechRace.ts";

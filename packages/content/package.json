@@ -7,7 +7,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./schema": "./schema/index.ts",
-    "./first-deck": "./src/firstDeck.ts"
+    "./first-deck": "./src/firstDeck.ts",
+    "./home": "./src/homeEntry.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

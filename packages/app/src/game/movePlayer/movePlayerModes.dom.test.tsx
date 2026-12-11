@@ -203,6 +203,21 @@ describe("the tutorial's coach waits for the move to finish (#885)", () => {
     expect(words()).toContain("Your turn now.");
   });
 
+  it("keeps the words of the step before an era's scoring while its walk is open, then shows the newest", async () => {
+    const settings = speedAt("normal");
+    const start = quiet();
+    await render(coached(settings, start, said("Before the move.")));
+    await act(async () => {});
+    await render(coached(settings, placeThenScore(start), said("Your turn now.")));
+    await wait(700);
+    expect(isWalking(page)).toBe(true);
+    expect(words()).toContain("Before the move.");
+    await tap(button("Show the total") ?? null);
+    expect(words()).toContain("Before the move.");
+    await tap(button("Continue") ?? null);
+    expect(words()).toContain("Your turn now.");
+  });
+
   it("shows the newest words at once at Instant", async () => {
     const settings = speedAt("instant");
     const start = quiet();

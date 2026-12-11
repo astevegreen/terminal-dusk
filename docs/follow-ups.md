@@ -18,7 +18,11 @@ paths: CLAUDE.md, Finishing, step 5; a night run lists them in the "Night shift 
 here). Whoever next finds agy answering runs `node tools/gemini-audit.mjs pr <n>` for each, opens one fix pull
 request for any blockers, and deletes the numbers here.
 
-- (none)
+- 962, 966, 968, 969, 970, 972, 973, 974, 976, 977, 979, 980, 982, 984, 985, 988, 991, 995, 996, 998, 999, 1000, 1002, 1007, 1008, 1009, 1010, 1011 (9 Dec: Gemini out of
+  usage until 12 Dec, Claude models until 15 Dec) (10 Dec night run: still out, Gemini until 12 Dec, Claude models
+  until 15 Dec)
+- 1017, 1018, 1023, 1024, 1026, 1029, 1036, 1037, 1044, 1045, 1046, 1047, 1048, 1049, 1050, 1051 (10 Dec day run:
+  agy did not answer)
 
 ## Rules engine and content
 
@@ -28,33 +32,29 @@ request for any blockers, and deletes the numbers here.
   command; the run's per-card tables and its tech race attempts (SAE 4, LIO 0 in 100 games) are a start.
   [27 Nov 2026, balance re-measure; owner kept the numbers]
   Decided, no AI change: #694 closed. Over 100 Hard games, LIO beat SAE 65-31-4. Owner, 1 Dec 2026: "I approve all
-  the recommendations from the decisions for owner." Reopen only if a later measure shows Hard worse as SAE.
-- The Medium AI plays a card at Escalation 4 whose event lets the rival spend points before the card's own +1; the
-  rival's battleground intervention in between takes it to 5, so the +1 is Medium's crisis. Its safety check sees
-  only 4 + 1 (`packages/ai/src/safety.ts`, safetyScore). About 30 of 52 crises in 100 Medium-vs-Medium six-region
-  games (seed `e3`) after the E3 fix. [9 Dec 2026, E3 measurement]
-- Medium's forced-crisis check after an opening pick leaves out the rival's opening intervention that may resolve
-  first (+1), which safetyScore counts for the pick's own event: at 3, keeping two rival +1 cards can still force one
-  (`packages/ai/src/safety.ts`, forcedAfter). [9 Dec 2026, reviewer on E3]
+  the recommendations from the decisions for owner." Reopen only if a later measure shows Hard worse as SAE. Re-measured 10 Dec at e7c49a09: LIO 51-46-3 over 100 games, no runaway; see docs/proposals/hard-ai-sae.md.
+- No engine speed floor exists, though `docs/architecture.md` (Decision 8 and the CI section) and `.claude/rules/engine.md`
+  say a benchmark guards `apply`: add a test that fails when fixed-seed Easy games fall below a set rate.
+  [10 Dec 2026, #1035]
+- Next AI speed wins after #1035, from a Hard profile: Medium's `afterValue` applies every legal answer (`packages/ai/src/medium.ts`,
+  about 80% of Hard's time), `apply` compares every legal answer's canonical JSON (`packages/engine/src/apply.ts`),
+  and `lookup` in `packages/engine/src/influence.ts`. [10 Dec 2026, #1035 profile]
 
 ## App, host and server
+
+- The app's fake server (`packages/app/src/transport/test/fakeSupabase.ts:25`) still answers `notPlayer` with 403;
+  the real submit function now answers a caller outside the match with the unknown match's 404. Make the fake
+  match it (10 Dec, reviewer on the server-fn-hardening branch).
+- The Electron and Capacitor shells, once built, need their own content security policy (a meta tag, or Electron's
+  session headers): they never read the web build's `_headers` (`packages/app/securityHeaders.ts`). [10 Dec 2026,
+  client and shells review]
+- The pay page's policy (`payPolicy` in `packages/app/securityHeaders.ts`) is checked only with Paddle's script stood
+  in for; run one sandbox checkout on the preview once Paddle's sandbox is set up (#717) and widen it only by what
+  the browser reports refused. [10 Dec 2026, client and shells review]
 
 - On an intervention the Contingency draw card (`packages/app/src/game/contingencyDraw.tsx`, #907) and the country's
   "Draw N" chip (`countryFx`, #903) show the same draw one after the other; one presentation could serve both.
   [4 Dec 2026, builder's note on #907]
-- The hand strip at 1280x800 has about 6 px to spare in a wide fallback font since the Contingency stacks (#907; the
-  names check at `packages/app/e2e/largeScreen.e2e.ts:148`): the next strip item needs its width from somewhere, or
-  the strip a second row. [4 Dec 2026, CI on Linux on #907]
-- `LABEL` (`packages/app/src/game/map/layout.ts`, 108x34) plans every region label at one size, under the real
-  labels at 844x390 (two-line names 108x37.4, one-line about 74x23). At the real two-line height,
-  `labelPlaces.test.ts` finds labels over countries (Kazakhstan, Rwanda, Taiwan, the UK) and no nearby place clears
-  them. Give each region its own size (one line or two), then re-check the places. If none clears at the real
-  size, countries would have to move: a layout question for the owner. `regionLabels.e2e.ts` checks the real boxes
-  and passes. [4 Dec 2026, #905, Decision (architect)]
-- Tech race step powers: the engine exports a pure helper giving each track step's power (networks = 1, ai = 2,
-  extraPlay = escalateAt, quantum = last), and `packages/app/src/game/techRace.ts` looks up `STEP_POWER` by that
-  power, not by the step's name, as a type-checked complete table, so a renamed step still shows the power the
-  engine applies (from #902/#882). [3 Dec 2026, #882]
 - The card in play's folded tab (#775, `packages/app/src/game/playedCard.css`) lies over the map's bottom left
   corner, which only today's six-region layout leaves empty at Whole map; a new map (#479) must keep that corner clear
   (`e2e/cardFace.e2e.ts` `expectClearOf` fails if a country lands there). Zoomed views already keep clear of it
@@ -66,63 +66,21 @@ request for any blockers, and deletes the numbers here.
   it (`packages/app/src/game/movePlayer/MovePlayer.tsx`, its Escape handler, beside `drawerControl.ts`
   `dismissPanel`), as Escape already does during a scoring walk (`ScoringHold`): if players find it surprising, let
   the first Escape close the panel and the next skip the move. [3 Dec 2026, #885 review]
-- A country or region the tutorial coach explains gets no ring while the map is zoomed or dragged away from it
-  (`packages/app/src/tutorial/coachLayout.ts` `targetBox`): once the map offers a way to bring a place into view
-  (`packages/app/src/game/map/mapControl.ts`), use it as the step shows. [30 Nov 2026, #781]
-- The online log marks a late side's `pointsSpent` by the event's side alone (`packages/app/src/online/gameText.ts`
-  `isMoveOf`), and a card's event can give points without an answer. If a card ever gives rival-granted points inside
-  that side's own stand-in run, the line reads "Played for X" although the stand-in chose nothing; no content card is
-  known to do that today. (A discard is told by its `by` now.) [26 Nov 2026, reviewer and agy on #633]
 - `docs/design/core-loop.md` has a new "Missed deadlines" section (#611) with no Notion promotion entry in its header:
   record it at the next promotion. [22 Nov 2026, agy on #611]
 - Decided, no engine change: a game with no map has no era in its frame (`packages/engine/src/createGame.ts:84-92`
   sets it only with a map), and the app hides the "Era not shown yet" line (status bar and Details panel) instead of
   showing it; the rules and goldens do not change. Owner, 1 Dec 2026: "I approve all the recommendations from the
   decisions for owner." Delete this bullet when the engine ever sets an era without a map. [27 Nov 2026, #669]
-- A player with an active match the server can't end can't delete their account. Checked 9 Dec 2026: the server answers
-  409 `matchesNotEnded` (`packages/server/src/deleteAccountHandler.ts` `clear`, tested in `deleteAccountHandler.test.ts`
-  "a match that cannot be ended") when, after 5 rounds, a match is still active: its ruleset is one this server no longer
-  has (`submit` answers `unknownRuleset`), or the host refuses the resignation (`acceptAnswer` or `invalidTime`).
-  The status is right and the app already shows it ("gameNotEnded" in `DeleteAccount.tsx`), but the player stays
-  stuck, after their other games were already resigned. Nothing but a person can clear such a match, and what the
-  opponent is told, rated and given is a policy choice, so nothing was built. Design question: when a match can't be
-  resigned, may account deletion end it anyway as voided (no winner, no rating change, the opponent told "your
-  opponent's account was deleted"), or should it keep refusing? Recommendation: void it, so a player can always leave;
-  an unratable match should not rate anyone. [2 Dec 2026, reviewer on #744]
-- The approved home menu (`docs/design/screen-layout.md`, Home menu row) shows Continue game, Replays and Settings,
-  but none of those screens exists, so the menu (`packages/app/src/home/HomeScreen.tsx`, #769) holds today's
-  entries. Each is a new screen and needs its own task. [29 Nov 2026, reviewer on the Phase 3 issues]
-
-- On the phone's whole map (844x390) the badges in Europe and the Middle East touch or overlap a little
-  (`packages/app/src/game/map/markers.css`): a tap goes to the nearer centre, but they are hard to tell apart. Look
-  again once #773's region labels and #770's banner settle the map area's size. [30 Nov 2026, #772 screenshots]
-- On the desktop's whole map (1280x800) the Italy, Greece and Crimea plaques sit on the line between Europe and the
-  Middle East, and Japan's plaque touches the screen's right edge. The countries' places are in
-  `packages/app/src/game/map/sixRegionLayout.ts`, and the clamp that keeps the drawing over the screen
-  (`clampView`, `packages/app/src/game/map/fitTransform.ts`) can push Whole map's plaque margin off an edge. Look again
-  with #773's region labels. [30 Nov 2026, #772 orchestrator check]
-- An era's scoring walk is skipped if its scoring frame and a newer frame reach React in one batched render: the
-  hold (`packages/app/src/game/ScoringWalk.tsx:43`) only ever sees the newer frame, so it never finds that era's
-  scoring events. The fix is upstream: the frame store keeps the events of frames that were never drawn and hands
-  them to the hold. The test the reviewer asked for, two frames rendered in one `act`, isn't written yet.
-  [1 Dec 2026, reviewer on #818]
-
-- While an era's scoring walks, text the pages build outside the held game screen still follows the next decision: the
-  online menu's turn and deadline lines and the Details deadline (`packages/app/src/online/OnlineGameView.tsx:109`), the
-  watch menu's "Waiting for …" (`packages/app/src/online/watch/WatchView.tsx:104`) and the tutorial's coach and ring
-  (`packages/app/src/vsAi/VsAiScreen.tsx:194`). None can answer it. [2 Dec 2026, reviewer on #785's held answers]
-- Design question: a click on a country while your own move's events play (each own beat is 0.35 s at Normal and
-  faster, `movePlayer/moveSpeed.ts` `ownBeatMs`) only skips to the end of them: the held screen has no decision or
-  answers (`packages/app/src/game/movePlayer/MovePlayer.tsx` `withHeld`), and by design (#885) the skip comes after
-  the click, so it never lands on the choice the move's end brings. A quick second click while placing influence
-  point by point is lost. Options: keep it; or let the viewer's own beats show the next decision at once and play
-  beside it. Checked 9 Dec 2026, not a pure bug. [5 Dec 2026, builder's note on #927]
-- On the drawn map a dimmed country's button keeps `tabIndex=-1`, so a keyboard-only player reaches its reason
-  through the List view, not by tabbing; `RivalDiscard` uses native `disabled` with no reason line (no rule refuses a
-  discard yet). [5 Dec 2026, agy's notes on #931]
-- At 844x390 zoomed in, the move's summary line after the rival's move ("SAE played … for 3 points: Estonia +1.",
-  `packages/app/src/game/movePlayer/moveSummary.ts`) lies over the right half of the region header, hiding part of
-  its name and numbers (seen on the e2e/moves page, 9 Dec 2026). [9 Dec 2026, screen check on the #891 fixes]
+- `docs/architecture.md` Decision 6's "Rules out: UI code reading anything other than frames" has the same literal reading as Decision 3 had (the app also reads `match` rows for My games and Replays); reword it the same way. [10 Dec 2026, architect on #1014]
+- The Edge Functions' import maps (`packages/server/supabase/functions/*/deno.json`) pin
+  `@supabase/supabase-js@2.117.3` while the server package installs 2.120.0. No advisory covers 2.117.3; align them
+  in one minor bump and extend the zod check in `tools/edge-import-maps.test.mjs` to it. [10 Dec 2026, dependencies
+  review]
+- No stack test calls `/graphql/v1` directly. It follows the same table grants, row-level security and function
+  privileges that `migrations/rlsCatalogue*.test.ts` and `migrations/rlsFunctions.test.ts` prove, so one signed-out
+  query and one mutation proving the same through GraphQL would close the gap. [10 Dec 2026, reviewer on the
+  row-level security review]
 
 ## Tests and tooling
 
@@ -131,10 +89,6 @@ request for any blockers, and deletes the numbers here.
   pipeline speedups item E]
 - `tools/gates/e2e-durations.json` is recorded by hand (`node tools/gates/e2e-shards.mjs --record <dir>...` from CI
   job logs); re-record when a shard drifts past a minute from the others. [4 Dec 2026, pipeline speedups item B]
-- The random-games fuzz (`tests/fuzz/`) never resigns or times out, so its check that nothing stays in force once a
-  game is over (`tests/fuzz/expiryChecks.ts`) never sees those endings; `packages/engine/src/apply.gameEnd.test.ts`
-  covers them by hand. [9 Dec 2026, architect on the resign/time-out end state]
-
 - The local Supabase stack no longer starts on Windows from a folder as long as `C:/Antigravity/td-673`
   (`ENAMETOOLONG`, CLI 3.2.0 and 3.5.0 alike). The likely cause: the CLI mounts each file the functions import one by
   one, about 284 files and 36,300 characters there by estimate, past Windows' 32,767; from `C:/t` (about 26,700) it
@@ -155,9 +109,9 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   wants `fromCodePoint`) and a global regex at line 222 that `replaceAll` can do. Fix them in the root copy with
   the findings above. [30 Nov 2026, SonarCloud on #791]
 - Agents comment as astevegreen while greenbeanbot is suspended, so after the bot returns a `Blocked:` comment an
-  agent posted as the owner can read as the owner's answer (`tools/sprint/rules.mjs:207` `ownerAnswer`): check blocked
+  agent posted as the owner can read as the owner's answer (`tools/sprint/rules.mjs:205` `ownerAnswer`): check blocked
   issues then, or mark agent comments so the queue stops relying on the author (7 Nov 2026, review of #540).
-- `tools/gates/test-count.mjs:153-159` `heldByOwner` trusts a `held` label added by astevegreen, which agents now add
+- `tools/gates/test-count.mjs:155-160` `heldByOwner` trusts a `held` label added by astevegreen, which agents now add
   too while gh is signed in as the owner, so a PR an agent held may drop tests (7 Nov 2026, review of #540).
 - The two sister repos' copies of `tools/gemini/gemini-api.mjs` still lack the TLS handshake limit this repo's
   `postApi` gained in #608 (a tunnel that opens but carries nothing waits the full 10 minutes there); copy it, with
@@ -179,32 +133,23 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   `pnpm -r run lint` today. Its type-aware rules need TypeScript 7 (`oxlint-tsgolint`). `npx @oxlint/migrate`
   converts `eslint.config.js`; custom rules would need its JS plugins, still alpha; the output formatter
   `tools/eslint-formatter.mjs` and the gate's failure filter would need checking. [6 Nov 2026, owner's research request]
-- With no REST route, `gh pr ready`, `gh pr merge --auto` (`tools/sprint/moves.mjs:174`) and `gh issue pin`
-  (`tools/gemini-audit.mjs:152`) stay undone in a cloud session, which is told so; the CCR routes the 403 names could
+- With no REST route, `gh pr ready` (`tools/sprint/moves.mjs:100`), `gh pr merge --auto` (`tools/sprint/moves.mjs:106`) and `gh issue pin`
+  (`tools/gemini-audit.mjs:171`) stay undone in a cloud session, which is told so; the CCR routes the 403 names could
   do them. [27 Nov 2026, #665]
 - In a cloud session the Gemini API fallback (#529) reviews an ordinary `pr <n>`, but three audits still end in
-  verdict `retry` there: the rail audit (`tools/gemini-audit.mjs:215-219`), a diff too long to send whole
+  verdict `retry` there: the rail audit (`tools/gemini-audit.mjs:260`), a diff too long to send whole
   (`tools/gemini/gemini-api.mjs:60`), and spec and repo audits (`gemini-api.mjs:66`). Each is a choice the code comments explain;
   a PR touching a rail waits for a local run. [7 Nov 2026, reviewer on #538]
-- A cloud session's GitHub writes go through `gh api` (GraphQL answers 403 there), and `tools/hooks/bash-guard.mjs:267`
-  asks the owner about every `gh api` write, so orchestrator C prompts for each PR comment: let a short list of
-  writes to this repository through, such as issue and PR comments. This changes a hook, so it needs the owner's yes
-  and a rail audit. [27 Nov 2026, owner asked why C prompts so often]
-- `checkGit` in `tools/hooks/bash-guard.mjs:139-147` never looks at `--delete`, `-d` or a `:branch` refspec, so the
+- `checkGit` in `tools/hooks/bash-guard.mjs:186-199` never looks at `--delete`, `-d` or a `:branch` refspec, so the
   `git push … task/*`, `design/*` and `claude/*` allow rules in `.claude/settings.json` also let a session delete
   another remote branch unasked: have bash-guard ask about push deletions. [27 Nov 2026, reviewer on #720]
 - Past 350 lines on main (15a0de3), outside `tools/sprint`, `tools/hooks` and `tools/gates`: `tools/gemini/agy.mjs`
-  (402), `tools/gemini/agy.test.mjs` (401) and `tools/gemini-audit.mjs` (400). Split each by what it covers when
+  (402), `tools/gemini/agy.test.mjs` (401) and `tools/gemini-audit.mjs` (390). Split each by what it covers when
   next touched. [1 Dec 2026, overnight audit rotation]
 
-- At 844x390 the region header (`packages/app/src/game/map/RegionHeader.tsx`) sits over the top edge of the game over
-  panel (`packages/app/src/game/endPanels.css`, z-index 2), hiding the panel's first line behind its arrows. Keep
-  the panel below the header or hide the header while the panel shows. [1 Dec 2026, #779 merge check, shot at 844x390]
 - The pre-push check (`tools/gates/push-check.mjs`) starts every check at once (one Vitest run per changed package; `pnpm gate` runs them one at a time since measuring
   that faster: 90-146 s against 143-188 s), so time-limited tests may fail a push on a busy PC; a branch of several hundred changed files would pass Windows' command-line limit; and with several
   refs in one push only the last is checked (`tools/git-hooks/pre-push`). [8 Dec 2026, reviewer on system review #4]
-- The decision card, reveal panel and end panels share the card-face code (`packages/app/src/game/cardFace.tsx`),
-  but no test shows the player text there. [5 Dec 2026, reviewer on #944]
 - `pnpm gate` lints changed `tools/` scripts, but `pnpm verify` (CI, nightly) still does not lint `tools/`: four files
   carry older findings (`tools/gemini/rails.test.mjs`, `tools/hooks/bash-guard.mjs` (7), `tools/hooks/gate.mjs`,
   `tools/unmatched-receipts.test.mjs`). Fix them (hooks are owner-asked edits), then lint all of `tools/` under
@@ -219,5 +164,37 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - The `db` job's port reservation (#956) only keeps new temporary ports out of 44320-44329; a port a runner already
   holds can still collide, so the flake may be rarer, not gone. Add one retry of `supabase start` if it recurs.
   [9 Dec 2026, agy on #956]
+- The `e2e` job's "Install Chromium" step (`.github/workflows/ci.yml`, 6-minute limit from #956) timed out on
+  #980, #982, #983 and #988 on 9 Dec 2026 and failed a shard each time; a rerun passed. The browser is cached, so
+  the time likely goes to `--with-deps` installing system libraries from apt. Retry the step once on time-out, or
+  install the libraries in a step that does not share the limit. [9 Dec 2026, orchestrator day run] It recurred on
+  10 Dec 2026 in e2e (4) on #1026, #1037, #1047 and #1049, this time as apt's "no installation candidate" for a font
+  package; a rerun passed. A retry in that step needs the owner, because it is a workflow file. [10 Dec 2026,
+  orchestrator day run]
+- main's `db` job (run 48559802496, 10 Dec 2026) failed on a Docker registry "Rate exceeded" error and a port binding:
+  an infrastructure fault that passed on the next run. [10 Dec 2026, orchestrator day run]
+- When the gate's unit stage fails (`tools/gates/gate.mjs`), its report starts with the server's ~50 "checks did not
+  run: no local Supabase keys" notices and cuts off at "... (N more)", so the failing test's name never shows (CI
+  `checks` on #988, 9 Dec 2026). List failures before notices, or leave the notices out of the failure report.
+  [9 Dec 2026, orchestrator day run] Again on 10 Dec (main run 48521868809, #1007, #1008, #1010): the 16 hidden
+  lines held a time-out in `packages/app/e2e/typeScale.test.ts`, found only by rerunning the tests under load.
+  #1011 fixed that test and gave five slow tests longer limits; whether `checks` still fails at random is unproven.
 - The `e2e` job's Actions cache (#956) is the first in this repo, and a pull request can write a cache for its own
   scope. Add a comment in ci.yml against caching any gate input that way. [9 Dec 2026, agy on #956]
+- Keyboard-only play drops focus on the page for more than half a second after some answers, so the next Tab starts at the
+  top of the screen and a screen reader goes quiet until the next decision lands (#1041, measured over a whole game with a
+  focus watcher: 'Place influence', a country pick, a lifted card's 'Yes', the scoring walk's 'Next region' and 'Continue',
+  the reveal panel's 'Close'). A hook that moved focus to the prompt, the status strip or the map after such a loss
+  worked for the plain answers but not the walk, the reveal or a move playing (each rebuilds or hides what it focuses), so
+  it was dropped. A fix has to keep focus on one place that survives the move player, the walk and the reveal; then add
+  the watcher to `keyboard.e2e.ts` (ring and name on every focused control; focus never left on the page for 500 ms).
+  Also: the game screen has no heading at all (no h1), which a screen reader's heading list shows empty; a hidden title
+  would be new text for the owner to word. [10 Dec 2026, #1041]
+- `tools/gates/e2e-durations.json` still lists `replayMap.e2e.ts` (86 s), which #1043 merged into `replayScreen.e2e.ts` (one finished
+  game now serves both, saving about 160 s of CI e2e time); re-record it with the gate's `--record` so the shards balance.
+  Not done in #1043: gate files are off limits there. [10 Dec 2026, #1043]
+- Leak tests not yet written (Tier 4 hidden information, 10 Dec 2026): hostSubmit's `pastDeadline` refusals (needs a match
+  with a clock) and the engine's `alreadyAnswered` (a second answer to a simultaneous pick) in
+  `packages/host/src/hostRefusals.leaks.test.ts`; and the seed's path past the AI session (`vsAi/session.ts` passes it
+  as `seed` to `transport/localMatch.ts`), which `packages/app/e2e/savedGameStays.test.ts` only follows by the name
+  `gameSeed`. [10 Dec 2026, hidden-info review]

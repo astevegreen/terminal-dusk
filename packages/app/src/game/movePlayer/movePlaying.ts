@@ -63,8 +63,9 @@ export const LogOutline = createContext<LogOutlineValue | null>(null);
 /** The countries the log outlines on the map, or null. Read by the map (ZoomableMap). */
 export const OutlinedCountries = createContext<readonly CountryId[] | null>(null);
 
-/** ScoringHold tells the move player whether its walk is open; the frames after the scoring wait until it closes. */
-export const WalkReport = createContext<((open: boolean) => void) | null>(null);
+/** ScoringHold tells the move player the step its open walk stands for (the one before the scoring frame), or null once
+ *  it closes; the frames after the scoring wait until it closes. */
+export const WalkReport = createContext<((showing: number | null) => void) | null>(null);
 
 /** The game page's setter for the step the screen shows while a move plays (null when none plays). It never changes,
  *  so a report redraws the page and nothing else. */

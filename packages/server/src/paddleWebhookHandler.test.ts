@@ -2,9 +2,10 @@
 // is named after what the issue asks. paddleWebhook.stack.test.ts runs the same flow on the real tables.
 import { describe, expect, it } from "vitest";
 import { MemoryEntitlementStore } from "./entitlementStore.ts";
+import { PADDLE_TIMESTAMP_TOLERANCE_MS } from "./paddleSignature.ts";
 import { handlePaddleWebhook } from "./paddleWebhookHandler.ts";
 import type { PaddleWebhookDeps } from "./paddleWebhookHandler.ts";
-import { paid, PLAYER, PRODUCT, refund, SECRET, signed, TXN } from "./test/paddle.ts";
+import { paid, PLAYER, PRODUCT, refund, SECRET, SIGNED_AT_MS, signed, TXN } from "./test/paddle.ts";
 
 const COPY = { platform: "web", source: "paddle" };
 const STRANGER = "00000000-0000-4000-8000-0000000000ff";
@@ -16,6 +17,7 @@ function setup(change: Partial<PaddleWebhookDeps> = {}) {
   const deps: PaddleWebhookDeps = {
     secret: SECRET,
     productId: PRODUCT,
+    now: () => SIGNED_AT_MS,
     receipts: store,
     playerExists: async (id) => (asked.push(id), id === PLAYER),
     log: (line) => log.push(line),
@@ -64,6 +66,13 @@ describe("a paid message", () => {
     expect(await t.send(paid({ product: "pro_test_something_else" }))).toEqual(done("ignored"));
     expect(await t.owned()).toEqual([]);
     expect(t.store.unmatchedFor("paddle", TXN)).toEqual([]);
+  });
+
+  it("for the full game at a price other than the checkout's still adds the row", async () => {
+    const t = setup();
+    const items = [{ quantity: 1, price: { id: "pri_test_another_price", product_id: PRODUCT } }];
+    expect(await t.send(paid({ data: { items } }))).toEqual(done("granted"));
+    expect(await t.owned()).toEqual([COPY]);
   });
 
   it("answers 500 and writes nothing while no product is configured, so Paddle sends it again", async () => {
@@ -120,6 +129,26 @@ describe("a missing or wrong signature adds nothing and answers 401", () => {
     expect(reply.status).toBe(401);
     expect(await t.owned()).toEqual([]);
     expect(t.asked).toEqual([]);
+  });
+
+  it("when it was signed more than 5 minutes ago, and takes the same message signed afresh", async () => {
+    const later = SIGNED_AT_MS + PADDLE_TIMESTAMP_TOLERANCE_MS + 1000;
+    const t = setup({ now: () => later });
+    const stale = await handlePaddleWebhook(t.deps, await signed(paid()));
+    expect(stale.status).toBe(401);
+    expect(await t.owned()).toEqual([]);
+    expect(t.asked).toEqual([]);
+    expect(t.store.unmatchedFor("paddle", TXN)).toEqual([]);
+    expect(t.log.some((line) => line.includes("staleSignature"))).toBe(true);
+    const fresh = await handlePaddleWebhook(t.deps, await signed(paid(), SECRET, String(later / 1000)));
+    expect(fresh.status).toBe(200);
+    expect(await t.owned()).toEqual([COPY]);
+  });
+
+  it("when it says it was signed more than 5 minutes from now", async () => {
+    const t = setup({ now: () => SIGNED_AT_MS - PADDLE_TIMESTAMP_TOLERANCE_MS - 1000 });
+    expect((await t.send(paid())).status).toBe(401);
+    expect(await t.owned()).toEqual([]);
   });
 
   it("with another secret", async () => {

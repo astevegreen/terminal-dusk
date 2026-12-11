@@ -204,11 +204,14 @@ describe("a card answer that leaves a crisis it cannot avoid later this turn", (
 
   it("charges an opening pick that keeps only two of the rival's +1 cards for its two plays at 4", () => {
     // SAE's view: x1 and x7 are LIO's +1 cards; x5 and x11 are SAE's own cards with no event. Its plays are 1 and 3.
-    const saeAt = (hand: string[]): PlayerView => {
+    // `open`: whether SAE keeps its influence in test-e1, the one battleground LIO may intervene in at 4 (Escalation 4
+    // closes test-c and test-f, where SAE's other battlegrounds are).
+    const saeAt = (hand: string[], open = true): PlayerView => {
       const base = viewFor(newMapGame(2), "sae");
+      const influence = base.public.influence!.map((e) => (!open && e.country === "test-e1" ? { ...e, sae: 0 } : e));
       return {
         ...base,
-        public: { ...base.public, escalation: 4, playsPerTurn: 2, playsMade: 0 },
+        public: { ...base.public, escalation: 4, playsPerTurn: 2, playsMade: 0, influence },
         mine: { ...base.mine!, hand },
       } as PlayerView;
     };
@@ -216,7 +219,11 @@ describe("a card answer that leaves a crisis it cannot avoid later this turn", (
       safetyScore(escalationRuleset, view, "sae", card("x5"), pick("x5"), MEDIUM_WEIGHTS);
     const tight = saeAt(["x5", "x1", "x7"]);
     expect(saeScore(tight)).toBeCloseTo(crisis * expectedCrisisCost(tight, "sae"));
-    // With x11 kept back as well, one play goes to its own card and only one rival card must be played.
-    expect(saeScore(saeAt(["x5", "x1", "x7", "x11"]))).toBeGreaterThanOrEqual(0);
+    // With x11 kept back as well, one play goes to its own card and only one rival card must be played: safe when
+    // LIO's opening card cannot intervene in a battleground first.
+    expect(saeScore(saeAt(["x5", "x1", "x7", "x11"], false))).toBeGreaterThanOrEqual(0);
+    // When it can, it takes Escalation to 5 before the plays, and that one rival card makes the crisis (#958's follow-up).
+    const raised = saeAt(["x5", "x1", "x7", "x11"]);
+    expect(saeScore(raised)).toBeCloseTo(crisis * expectedCrisisCost(raised, "sae"));
   });
 });

@@ -91,7 +91,7 @@ await onLocalStack(
       throw new Error("no move in the first 12 notified the other player");
     }, 120_000);
 
-    it("a signed-in stranger gets 403 notPlayer, and no stored row changes", async () => {
+    it("a signed-in stranger gets the unknown match's 404, and no stored row changes", async () => {
       const start = await firstDeckMatch();
       const matchId = start.record.matchId;
       const before = await storedRows(game.service, matchId);
@@ -101,8 +101,8 @@ await onLocalStack(
         body: { matchId, submission: lioAnswer(start) },
       });
       expect(reply).toEqual({
-        status: 403,
-        json: { ok: false, error: { code: "notPlayer", message: expect.any(String) } },
+        status: 404,
+        json: { ok: false, error: { code: "matchNotFound", message: "There is no match with that id." } },
       });
       expect(await storedRows(game.service, matchId)).toEqual(before);
     }, 60_000);

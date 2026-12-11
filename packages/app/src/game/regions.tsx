@@ -43,7 +43,7 @@ function viewerText(frame: Frame): string {
 function statusText(frame: Frame, walking: boolean): string {
   const { status } = frame.view.public;
   if (walking) return "Scoring the era";
-  if (status.kind === "over") return gameOverText(status);
+  if (status.kind === "over") return gameOverText(status, frame.viewer);
   if (frame.viewer === "spectator") return "Game active";
   return frame.decision ? "Your decision" : "Waiting for the other side";
 }

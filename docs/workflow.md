@@ -205,6 +205,7 @@ CLI-only traps:
 ## Daytime sessions
 
 Day sessions follow the same pipeline as the night shift, so you only step in for the decisions that are yours.
+For a whole day away, one orchestrator session runs the day shift: `docs/day-shift.md` is its playbook.
 
 - **Few prompts.** Routine work runs without asking: tests, the gate, git, pull requests, web searches and web pages, and read-only `gh api` and `gh repo view` calls. You still get a prompt for edits to Locked files, `gh auth`, `gh secret`, and any `gh api` or `gh repo` call that could change GitHub (bash-guard decides which those are).
 - **Pull requests finish themselves.** The session runs the reviewer agent first, waits for CI and Sonar and fixes their findings in one push, then runs `node tools/gemini-audit.mjs pr <n>` last and fixes its [blocker]s once. Then it turns on auto-merge, and GitHub merges when CI is green. Only a [blocker] still left, or a rail the change loosens, is labelled `held` with the reason in a comment.

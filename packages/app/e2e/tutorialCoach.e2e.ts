@@ -134,9 +134,8 @@ async function playLesson(page: Page, testInfo: TestInfo): Promise<string[]> {
     if (await over.isVisible()) break;
     if (await shows("About: your hand.")) await shootOnce("ringed");
     else if (await noRing()) await shootOnce("no-ring");
-    // The map may have been left zoomed elsewhere: shown whole, the country the step names is ringed.
+    // The map may have been left zoomed elsewhere: the step brings the country it names into view, and rings it.
     if (!shot.has("country") && (await shows("About: Mexico."))) {
-      await page.getByRole("toolbar", { name: "Map view" }).getByRole("button", { name: "Whole map" }).click();
       await expect(ring).toBeVisible();
       await shootOnce("country");
     }

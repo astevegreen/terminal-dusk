@@ -3,17 +3,20 @@
 // hands at every step), and never the seed, setup, move log or players. It reads the match row and the archive
 // only; a missing archive within the 5 days is built from the saved match and stored, as at the game's end.
 import type { Ruleset, RulesetId } from "@terminal-dusk/engine";
+import { isVoided } from "@terminal-dusk/host";
 import type { MatchRecord, PlayerId, ReplayArchive } from "@terminal-dusk/host";
 import { buildAndStore, replayExpired, servedReplay } from "./archive.ts";
 import type { ArchiveStore } from "./archiveStore.ts";
 import { jsonObject, preflight, refusal, reply, signedIn } from "./http.ts";
+import type { ReplayRebuilds } from "./replayRebuilds.ts";
 import type { Authenticate, HttpReply, HttpRequest } from "./http.ts";
 import type { LoadedMatch, MatchStore } from "./store.ts";
 
 /**
  * What the handler needs: `authenticate` (the caller's player id for a token, or null), the match store (only
  * read), the archive store, the rulesets it can rebuild with, who may read (`mayReadReplay` when deployed), the
- * clock, and an optional logger that only ever gets match ids and codes.
+ * rebuilds of missing archives (one per function instance, createReplayRebuilds), the clock, and an optional logger
+ * that only ever gets match ids and codes.
  */
 export type ReplayHandlerDeps = {
   authenticate: Authenticate;
@@ -21,6 +24,7 @@ export type ReplayHandlerDeps = {
   archives: ArchiveStore;
   ruleset: (id: RulesetId) => Ruleset | undefined;
   mayRead: (caller: PlayerId | null, record: MatchRecord) => boolean;
+  rebuilds: ReplayRebuilds;
   now: () => number;
   log?: (line: string) => void;
 };
@@ -31,6 +35,7 @@ export type ReplayErrorCode =
   | "methodNotAllowed"
   | "gameNotOver"
   | "replayExpired"
+  | "noReplay"
   | "storageFailed"
   | "internalError";
 
@@ -40,6 +45,7 @@ const STATUS: Record<ReplayErrorCode, number> = {
   methodNotAllowed: 405,
   gameNotOver: 409,
   replayExpired: 410,
+  noReplay: 410,
   storageFailed: 500,
   internalError: 500,
 };
@@ -73,6 +79,10 @@ async function handle(deps: ReplayHandlerDeps, request: HttpRequest): Promise<Ht
   if (record.status.kind === "active") {
     return refused(deps, "gameNotOver", "The game is still being played. Its replay opens when it ends.", matchId);
   }
+  // A match voided by account deletion (host isVoided) was never finished, so it has no replay to build.
+  if (isVoided(record.status)) {
+    return refused(deps, "noReplay", "This game was voided, so it has no replay.", matchId);
+  }
   if (replayExpired(record, deps.now())) {
     return refused(
       deps,
@@ -95,14 +105,17 @@ async function handle(deps: ReplayHandlerDeps, request: HttpRequest): Promise<Ht
 /**
  * A finished match with no stored archive (its write failed, or it ended before archives existed): built and
  * stored through the same function as at the game's end. Null when it cannot be built. When only the store
- * fails, the archive is still served, and the next request tries to store it again.
+ * fails, the archive is still served. Requests for one match share its rebuild, and a failed one is kept for a few
+ * minutes before it is tried again (ReplayRebuilds).
  */
 async function rebuilt(deps: ReplayHandlerDeps, { record, secret }: LoadedMatch): Promise<ReplayArchive | null> {
   const ruleset = findRuleset(deps, record.ruleset);
   if (ruleset === undefined) return null;
-  const { archive, failure } = await buildAndStore(deps.archives, ruleset, record, secret);
-  if (failure !== null) log(deps, `replay match=${JSON.stringify(record.matchId)} archive=${failure}`);
-  return archive;
+  return deps.rebuilds.run(record.matchId, async () => {
+    const built = await buildAndStore(deps.archives, ruleset, record, secret);
+    if (built.failure !== null) log(deps, `replay match=${JSON.stringify(record.matchId)} archive=${built.failure}`);
+    return built;
+  });
 }
 
 /** The body's match id, or null when it is not a JSON object with a non-empty string `matchId`. */

@@ -3,9 +3,14 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 import { MemoryEntitlementStore } from "./entitlementStore.ts";
-import { paddleWebhookDeps, paddleWebhookFetchHandler, supabasePlayerExists } from "./paddleWebhookEdge.ts";
+import {
+  MAX_WEBHOOK_BYTES,
+  paddleWebhookDeps,
+  paddleWebhookFetchHandler,
+  supabasePlayerExists,
+} from "./paddleWebhookEdge.ts";
 import { SupabaseEntitlementStore } from "./supabaseEntitlementStore.ts";
-import { paid, PLAYER, PRODUCT, SECRET, signed } from "./test/paddle.ts";
+import { paid, PLAYER, PRODUCT, SECRET, SIGNED_AT_MS, signed } from "./test/paddle.ts";
 
 const respond = (body: string | null, init: { status: number; headers: Record<string, string> }) => ({ body, ...init });
 const db = {} as unknown as SupabaseClient;
@@ -13,7 +18,14 @@ const db = {} as unknown as SupabaseClient;
 describe("paddleWebhookFetchHandler", () => {
   const store = new MemoryEntitlementStore();
   const handle = paddleWebhookFetchHandler(
-    { secret: SECRET, productId: PRODUCT, receipts: store, playerExists: async () => true, log: () => {} },
+    {
+      secret: SECRET,
+      productId: PRODUCT,
+      receipts: store,
+      playerExists: async () => true,
+      now: () => SIGNED_AT_MS,
+      log: () => {},
+    },
     respond,
   );
 
@@ -26,6 +38,17 @@ describe("paddleWebhookFetchHandler", () => {
     });
     expect(reply.status).toBe(200);
     expect(await store.forPlayer(PLAYER)).toEqual([{ platform: "web", source: "paddle" }]);
+  });
+
+  it("answers 413 to a signed body over the limit, with nothing of the body in the reply", async () => {
+    const request = await signed(paid({ data: { note: "x".repeat(MAX_WEBHOOK_BYTES) } }));
+    const reply = await handle({
+      method: "POST",
+      headers: { get: (name) => (name === "paddle-signature" ? request.signature : null) },
+      text: async () => request.body,
+    });
+    expect(reply.status).toBe(413);
+    expect(reply.body).not.toContain("x".repeat(100));
   });
 
   it("answers 401 to a request whose body can't be read", async () => {
@@ -43,6 +66,14 @@ describe("paddleWebhookDeps", () => {
     const deps = paddleWebhookDeps({ PADDLE_WEBHOOK_SECRET: SECRET, PADDLE_PRODUCT_ID: PRODUCT }, db, () => {});
     expect([deps.secret, deps.productId]).toEqual([SECRET, PRODUCT]);
     expect(deps.receipts).toBeInstanceOf(SupabaseEntitlementStore);
+  });
+
+  it("gives the handler the real clock, against which the signature's time is checked", () => {
+    const deps = paddleWebhookDeps({ PADDLE_WEBHOOK_SECRET: SECRET, PADDLE_PRODUCT_ID: PRODUCT }, db, () => {});
+    const before = Date.now();
+    const now = deps.now();
+    expect(now).toBeGreaterThanOrEqual(before);
+    expect(now).toBeLessThanOrEqual(Date.now());
   });
 
   it("counts a missing or empty setting as unset", () => {

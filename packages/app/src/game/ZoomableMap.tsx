@@ -19,12 +19,15 @@ import type { DetailsPlace } from "./map/detailsPlace.ts";
 import { countryFacts } from "./map/countryFacts.ts";
 import type { View } from "./map/fitTransform.ts";
 import { markerExtent, regionExtent } from "./map/layout.ts";
-import type { MapLayout, Rect, Size } from "./map/layout.ts";
+import type { Size } from "./map/layout.ts";
+import { plaqueRect, regionOf } from "./map/mapRegions.ts";
+import { watchNotes } from "./map/notesWatch.ts";
 import { layoutFor } from "./map/layoutFor.ts";
 import { regionCycle, stepRegion } from "./map/regionCycle.ts";
-import { headerRoom, showInHeader } from "./map/RegionHeader.tsx";
+import { headerRoom, notesWidth, showInHeader } from "./map/RegionHeader.tsx";
 import { controlMap } from "./map/mapControl.ts";
 import { playedTabRoom } from "./playedCard.tsx";
+import { CoachFocus } from "./coachFocus.ts";
 import { ScoringFocus } from "./scoringFocus.ts";
 import { NO_OVERLAY, withInfluence } from "./movePlayer/countryBeat.ts";
 import { MoveBeat, MoveTrail, OutlinedCountries } from "./movePlayer/movePlaying.ts";
@@ -60,28 +63,6 @@ type ZoomableMapProps = {
 
 /** The open details box: which country, and which way it opens. */
 type Open = { country: CountryId; place: (box: Size) => DetailsPlace };
-
-/** `country`'s region and the box around its countries, which a badge's tap frames to zoom into it (#772). */
-function regionOf(
-  layout: MapLayout | undefined,
-  pub: PublicState,
-  country: CountryId,
-): { id: RegionId; rect: Rect } | undefined {
-  const countries = pub.map?.countries ?? [];
-  const id = countries.find((c) => c.id === country)?.region;
-  if (id === undefined || layout === undefined) return undefined;
-  const rect = regionExtent(layout, countries, id);
-  return rect === undefined ? undefined : { id, rect };
-}
-
-/** A rectangle the size of a plaque on screen, in layout units at `scale`, centred on the country (to reveal it). */
-function plaqueRect(layout: MapLayout | undefined, ctl: MapControl | null, country: CountryId): Rect | undefined {
-  const at = layout?.countries[country];
-  const scale = ctl?.scale() ?? 0;
-  if (at === undefined || ctl === null || scale <= 0) return undefined;
-  const { w, h } = ctl.plaque();
-  return { x: at.x - w / scale / 2, y: at.y - h / scale / 2, w: w / scale, h: h / scale };
-}
 
 function ZoomableMapInner({
   pub: held,
@@ -214,6 +195,16 @@ function ZoomableMapInner({
   const w = layout?.size.w ?? 0;
   const h = layout?.size.h ?? 0;
 
+  /** Zooms the drawn map to a region: its countries, or its rectangle when none of them is drawn. */
+  const showRegion = (id: RegionId): void => {
+    if (layout === undefined) return;
+    const rect = regionExtent(layout, pub.map?.countries ?? [], id) ?? layout.regions[id];
+    if (rect !== undefined) control.current?.show(rect, id);
+  };
+  // The notes' observer outlives the render its effect ran in: it reads the latest render's showRegion through this.
+  const regionShower = useRef(showRegion);
+  regionShower.current = showRegion;
+
   // Re-run only when the drawing's size changes or the drawn map is shown, so new frames keep the view.
   useLayoutEffect(() => {
     if (mode !== "map" || viewport.current === null || wrapper.current === null || layout === undefined) return;
@@ -222,25 +213,23 @@ function ZoomableMapInner({
       extent: markerExtent(layout),
       countries: Object.values(layout.countries),
       regions: Object.entries(layout.regions).map(([id, rect]) => ({ id, ...rect })),
-      headerRoom: () => headerRoom(header.current, area),
+      headerRoom: (withNotes?: boolean) => headerRoom(header.current, area, withNotes),
+      notesWidth: () => notesWidth(area),
+      notesBelow: (below: boolean) => area.closest<HTMLElement>(".game")?.toggleAttribute("data-notes-up", !below),
       footRoom: () => playedTabRoom(area),
       onRegion: (id: RegionId) => showInHeader(header.current, id),
     };
     const made = controlMap(area, wrapper.current, { w, h }, saved, frame);
     control.current = made;
+    const unwatch = watchNotes(area, made, regionShower);
     return () => {
+      unwatch();
       made.dispose();
       control.current = null;
     };
     // The layout is the same object for a map of the same size (layoutFor), so the size stands for it.
   }, [mode, w, h]);
 
-  /** Zooms the drawn map to a region: its countries, or its rectangle when none of them is drawn. */
-  const showRegion = (id: RegionId): void => {
-    if (layout === undefined) return;
-    const rect = regionExtent(layout, pub.map?.countries ?? [], id) ?? layout.regions[id];
-    if (rect !== undefined) control.current?.show(rect, id);
-  };
   // The scoring walk (#777) zooms to each region it shows, and back to the whole map when it ends.
   const scoring = useContext(ScoringFocus);
   const walked = useRef(false);
@@ -268,6 +257,19 @@ function ZoomableMapInner({
     }
     // Only a change of region moves the map; the layout is the same object for a map of the same size.
   }, [moveRegion, move === null, mode, w, h]);
+  // The tutorial coach's step about a place (#781) brings it into view once: a country is revealed (the map pans, never
+  // zooms), a region is zoomed to unless the whole map shows it. Not while a scoring walk or a move plays, and not again
+  // for new frames or the player's dragging within the step.
+  const coach = useContext(CoachFocus);
+  const brought = useRef<string | null>(null);
+  useEffect(() => {
+    if (coach === null || control.current === null || scoring !== null || move !== null) return;
+    if (brought.current === coach.step) return;
+    brought.current = coach.step;
+    if ("country" in coach.place) markers.reveal(coach.place.country);
+    else if (!control.current.isWhole()) showRegion(coach.place.region);
+    // The step names what to bring into view; the layout is the same object for a map of the same size.
+  }, [coach?.step, scoring !== null, move === null, mode, w, h]);
   const stepBy = (by: 1 | -1): void => {
     if (layout === undefined || pub.map === undefined) return;
     const id = stepRegion(regionCycle(layout, pub.map), control.current?.region(), by);

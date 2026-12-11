@@ -13,6 +13,7 @@ import {
   LABEL,
   LABEL_BAND,
   LABEL_ROOM,
+  labelSize,
   MARKER,
   contains,
   grow,
@@ -39,8 +40,14 @@ const boxAt = (at: Point, size: Size): Rect => ({
   h: size.h / PHONE_SCALE,
 });
 
+/** The name a region's label shows on the map: its short name where the layout gives one. */
+const shownName = (id: string, name: string): string => SIX_REGION_LAYOUT.regionShort?.[id] ?? name;
+
 describe("each region label's place on the six-region map (#773)", () => {
-  const labels = sixMap.regions.map((r): [string, Rect] => [r.id, boxAt(labelAt(SIX_REGION_LAYOUT, r.id), LABEL)]);
+  const labels = sixMap.regions.map((r): [string, Rect] => [
+    r.id,
+    boxAt(labelAt(SIX_REGION_LAYOUT, r.id), labelSize(shownName(r.id, r.name))),
+  ]);
 
   it("is centred inside its own region's rectangle, the region's tap zone", () => {
     for (const { id } of sixMap.regions) {
@@ -54,10 +61,27 @@ describe("each region label's place on the six-region map (#773)", () => {
     expect(Object.keys(SIX_REGION_LAYOUT.labels!).toSorted()).toEqual(sixMap.regions.map((r) => r.id).toSorted());
   });
 
-  it("keeps every label clear of every country as drawn on the phone's whole map", () => {
-    for (const [region, box] of labels)
-      for (const [country, p] of Object.entries(SIX_REGION_LAYOUT.countries))
-        expect(overlaps(box, boxAt(p, BADGE)), `${region} over ${country}`).toBe(false);
+  it("plans a name on one line smaller than a name on two (#905)", () => {
+    expect(labelSize("Europe")).toEqual({ w: 84, h: 23 });
+    expect(labelSize("Sub-Saharan Africa")).toEqual(LABEL);
+    expect(LABEL).toEqual({ w: 108, h: 37.4 });
+  });
+
+  it("shows Eurasia, on one line, for Eastern Europe and Central Asia (the owner's choice, 10 Dec 2026)", () => {
+    const id = "eastern-europe-central-asia";
+    const name = sixMap.regions.find((r) => r.id === id)!.name;
+    expect(name).toBe("Eastern Europe and Central Asia");
+    expect(shownName(id, name)).toBe("Eurasia");
+    expect(labelSize("Eurasia")).toEqual({ w: 84, h: 23 });
+  });
+
+  it("keeps every label clear of every country as drawn on the phone's whole map, at its real size", () => {
+    for (const [region, box] of labels) {
+      const over = Object.entries(SIX_REGION_LAYOUT.countries)
+        .filter(([, p]) => overlaps(box, boxAt(p, BADGE)))
+        .map(([country]) => country);
+      expect(over, region).toEqual([]);
+    }
   });
 
   it("keeps every label clear of both home boxes and of the other labels", () => {

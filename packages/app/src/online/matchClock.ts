@@ -28,7 +28,7 @@ const isDeadline = (x: unknown): x is number | null => x === null || (typeof x =
 const isBool = (x: unknown): x is boolean => typeof x === "boolean";
 
 /** The clock when `v` is a well-formed one, else undefined. */
-function parseClock(v: unknown): MatchClock | undefined {
+export function parseClock(v: unknown): MatchClock | undefined {
   if (!isObject(v)) return undefined;
   const { rule, days, deadlines, graceUsed } = v;
   if (rule !== "lossOnTime" && rule !== "graceThenLoss" && rule !== "defaultAnswer") return undefined;
