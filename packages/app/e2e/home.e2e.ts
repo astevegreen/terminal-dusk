@@ -108,7 +108,8 @@ test("a new player meets Medium (#508)", async ({ page }) => {
   await expect(radio(page, "Hard")).not.toBeChecked();
 });
 
-for (const name of AI_ENTRIES) {
+// The free player's two Full Game entries open the offer instead (fullGameButtons.e2e.ts, #1103).
+for (const name of AI_ENTRIES.slice(2)) {
   test(`"${name}" opens the side picker, whose Back returns to the panel`, async ({ page }, testInfo) => {
     await page.goto("/");
     await entry(page, name).click();
@@ -119,7 +120,7 @@ for (const name of AI_ENTRIES) {
     const back = await box(entry(page, "Back"));
     expect(back.height).toBeGreaterThanOrEqual(44);
     expect(back.width).toBeGreaterThanOrEqual(44);
-    if (name === AI_ENTRIES[0]) await shoot(page, testInfo, "769", "side-picker");
+    await shoot(page, testInfo, "769", "side-picker");
     await entry(page, "Back").click();
     await expect(panel(page)).toBeVisible();
   });
@@ -180,5 +181,6 @@ test("the keyboard goes through the entries, the difficulty and the sound in ord
   await expect(panel(page)).toBeVisible();
   await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
-  await expect(entry(page, "Play as LIO")).toBeVisible();
+  // A free player's first entry belongs to the Full Game, so Enter opens its offer (#1103).
+  await expect(page.getByRole("region", { name: "The Full Game" })).toBeVisible();
 });

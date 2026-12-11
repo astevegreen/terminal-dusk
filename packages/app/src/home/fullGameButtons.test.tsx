@@ -67,11 +67,18 @@ describe("the home panel's Full Game tags (#913)", () => {
     expect(texts.filter((text) => text.includes(FULL_GAME_TAG))).toHaveLength(2);
     const out = renderToString(<Home onPick={() => {}} owns={false} />);
     expect(out.match(/class="home-tag"/g)).toHaveLength(2);
-    // Tapping one still opens its own screen, which plays the free game (#686).
+    // Both are drawn locked, the free game's button is not (#1103); the app opens the offer on a tap (homeRoute test).
+    expect(out.match(/class="home-locked"/g)).toHaveLength(2);
+    expect(out).not.toMatch(/home-locked"[^>]*>Play the free game/);
     const picked: string[] = [];
     const tree = treeOf(<Home onPick={(screen) => picked.push(screen)} owns={false} />);
     for (const name of FULL_GAME_BUTTONS) tree.buttons.find((b) => b.text === name)!.press();
     expect(picked).toEqual(["vsAi", "vsAiFuture"]);
+  });
+
+  it("an owner sees no locked entry, and neither does a free player while the check is running", () => {
+    expect(renderToString(<Home onPick={() => {}} owns />)).not.toContain("home-locked");
+    expect(renderToString(<Home onPick={() => {}} owns={false} checking />)).not.toContain("home-locked");
   });
 
   it("an owner, and a caller that does not say, sees no tag", () => {

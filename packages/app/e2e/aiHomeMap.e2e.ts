@@ -29,6 +29,8 @@ const named = (player: (typeof PLAYERS)[number], button: string): string =>
 
 for (const player of PLAYERS) {
   for (const game of GAMES) {
+    // A free player's two Full Game buttons open the Full Game offer (#1103, fullGameButtons.e2e.ts), not a game.
+    if (player.name !== "owner" && game.button !== FREE_BUTTON) continue;
     for (const tier of ["Easy", "Medium", "Hard"]) {
       test(`${player.who}: "${game.button}" against the ${tier} AI draws the six-region map`, async ({
         page,
