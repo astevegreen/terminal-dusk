@@ -24,6 +24,7 @@ request for any blockers, and deletes the numbers here.
 - 1017, 1018, 1023, 1024, 1026, 1029, 1036, 1037, 1044, 1045, 1046, 1047, 1048, 1049, 1050, 1051 (10 Dec day run:
   agy did not answer)
 - 1052, 1061, 1063, 1069, 1070, 1072, 1074, 1075 (11 Dec day run: agy did not answer; Gemini out until 12 Dec, Claude models until 15 Dec)
+- 1113 (11 Dec, Notion inbox: agy did not answer; Gemini out until 12 Dec, Claude models until 15 Dec)
 
 ## Rules engine and content
 
