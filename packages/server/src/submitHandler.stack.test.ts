@@ -1,6 +1,6 @@
 // The submit Edge Function served by the local Supabase stack: a signed-in LIO player's legal answer is saved,
 // and a stranger or a signed-out call is refused with every stored row unchanged. Without a running stack and
-// `supabase functions serve`, one test says so and how to start them.
+// the stack's served functions (`pnpm stack:start`), one test says so and how to start them.
 import { legalAnswers, pendingFor } from "@terminal-dusk/engine";
 import { hostCreate, hostSubmit } from "@terminal-dusk/host";
 import type { HostResult } from "@terminal-dusk/host";

@@ -1,12 +1,6 @@
 {
   "imports": {
     "@supabase/supabase-js": "npm:@supabase/supabase-js@2.120.0",
-    "zod": "npm:zod@4.6.7",
-    "@terminal-dusk/engine": "../../../../engine/src/index.ts",
-    "@terminal-dusk/content": "../../../../content/src/index.ts",
-    "@terminal-dusk/content/first-deck": "../../../../content/src/firstDeck.ts",
-    "@terminal-dusk/content/home": "../../../../content/src/homeEntry.ts",
-    "@terminal-dusk/host": "../../../../host/src/index.ts",
-    "@terminal-dusk/host/first-deck": "../../../../host/src/firstDeck.ts"
+    "zod": "npm:zod@4.6.7"
   }
 }

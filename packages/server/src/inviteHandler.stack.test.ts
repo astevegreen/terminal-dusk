@@ -1,6 +1,6 @@
 // The invite Edge Function served by the local Supabase stack: two signed-in users create, preview and join an
 // invite, the joiner reads their own frame (as themselves, so the read rules are exercised) and their first
-// answer goes through the submit function and is saved. Without a running stack and `supabase functions serve`
+// answer goes through the submit function and is saved. Without a running stack and the stack's served functions (`pnpm stack:start`)
 // for both functions, one test says so and how to start them.
 import type { Frame } from "@terminal-dusk/host";
 import { expect, it } from "vitest";

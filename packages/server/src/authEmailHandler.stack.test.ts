@@ -1,5 +1,5 @@
 // The auth-email Edge Function served by the local Supabase stack: an unsigned call is refused with 401. Without
-// a running stack and `supabase functions serve`, one test says so and how to start them.
+// a running stack and the stack's served functions (`pnpm stack:start`), one test says so and how to start them.
 import { expect, it } from "vitest";
 import type { StackKeys } from "./migrations/localStack.ts";
 import { payload } from "./test/authEmail.ts";

@@ -1,7 +1,7 @@
 // The redeem Edge Function served by the local Supabase stack: no sign-in gives 401, a valid unused gift code grants
 // the full game (the entitlement row exists afterwards), and the same code a second time, or an unknown code, is
 // refused with the handler's status and code. Codes are made as tools/gift-codes.mjs makes them: the table keeps
-// only the hash. Without a running stack and `supabase functions serve` for the function, one test says so.
+// only the hash. Without a running stack and the stack's served functions (`pnpm stack:start`) for the function, one test says so.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { giftCode, hashGiftCode, normalizeGiftCode } from "./giftCode.ts";

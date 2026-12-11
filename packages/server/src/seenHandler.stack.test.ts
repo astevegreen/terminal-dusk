@@ -1,5 +1,5 @@
 // The seen Edge Function served by the local Supabase stack: a player's seen call marks their queued turn alert
-// seen, so the sweep no longer finds it. Without a running stack and `supabase functions serve`, one test says
+// seen, so the sweep no longer finds it. Without a running stack and the stack's served functions (`pnpm stack:start`), one test says
 // so and how to start them.
 import { expect, it } from "vitest";
 import { TURN_ALERT_DELAY_MS } from "./notifyStore.ts";

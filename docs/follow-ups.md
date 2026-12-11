@@ -80,15 +80,6 @@ request for any blockers, and deletes the numbers here.
   pipeline speedups item E]
 - `tools/gates/e2e-durations.json` is recorded by hand (`node tools/gates/e2e-shards.mjs --record <dir>...` from CI
   job logs); re-record when a shard drifts past a minute from the others. [4 Dec 2026, pipeline speedups item B]
-- The local Supabase stack no longer starts on Windows from a folder as long as `C:/Antigravity/td-673`
-  (`ENAMETOOLONG`, CLI 3.2.0 and 3.5.0 alike). The likely cause: the CLI mounts each file the functions import one by
-  one, about 284 files and 36,300 characters there by estimate, past Windows' 32,767; from `C:/t` (about 26,700) it
-  starts. Every new imported file uses up room, so bundle each function into one file before serving, or run the stack
-  from WSL. [2 Dec 2026, #673]
-- `supabase functions serve` restarted in the middle of a browser run on Windows: its watcher reported 190 files
-  changed whose contents had not (only their last-access times had, when Vite read them). Reading every file just
-  before `functions serve` and the browser game avoided it, reading them 14 minutes before did not; have the browser
-  gate do that, or switch off the watcher. [2 Dec 2026, #673]
 - `tools/hooks/hookspath-ask.mjs` carries 7 sonarjs findings (4 regex-complexity, 2 super-linear regexes, 1
   cognitive-complexity) and its test 1 publicly-writable-directories, baselined in `eslint-suppressions.json`
   because the file is a byte-identical copy from Korean. Fix them in the root copy, port it to every repo, then

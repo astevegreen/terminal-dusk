@@ -8,11 +8,14 @@
     ".": "./src/index.ts"
   },
   "scripts": {
+    "postinstall": "node scripts/bundle-functions.mjs",
+    "bundle": "node scripts/bundle-functions.mjs",
+    "stack:start": "node scripts/bundle-functions.mjs && supabase start",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "cd ../.. && eslint packages/server --format tools/eslint-formatter.mjs",
     "test": "vitest run",
     "test:migrations": "node ../../tools/stack-lock.mjs \"supabase db reset && vitest run src/migrations\"",
-    "test:stack": "node ../../tools/stack-lock.mjs vitest run"
+    "test:stack": "node scripts/bundle-functions.mjs && node ../../tools/stack-lock.mjs vitest run"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
@@ -21,6 +24,7 @@
     "@terminal-dusk/host": "workspace:*"
   },
   "devDependencies": {
+    "rolldown": "^1.4.0",
     "supabase": "^3.5.0",
     "typescript": "catalog:",
     "vitest": "catalog:"

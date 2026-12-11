@@ -39,29 +39,57 @@ secrets = "env(SEND_EMAIL_HOOK_SECRET)"
 
 # Auth calls the hook with a webhook signature, not a user token; the signature check in the function guards it.
 [functions.auth-email]
+entrypoint = "./functions/auth-email/bundle.js"
 verify_jwt = false
 
 # The scheduled job calls the sweeps with the service role key, which each handler checks itself (src/sweepEdge.ts).
 [functions.sweep-deadlines]
+entrypoint = "./functions/sweep-deadlines/bundle.js"
 verify_jwt = false
 
 [functions.sweep-turn-alerts]
+entrypoint = "./functions/sweep-turn-alerts/bundle.js"
 verify_jwt = false
 
 # The ranked matchmaking sweep (#681): same service role check as the other sweeps.
 [functions.matchmake]
+entrypoint = "./functions/matchmake/bundle.js"
 verify_jwt = false
 
 # The daily replay clean-up (#862): same service role check as the sweeps (src/sweepEdge.ts).
 [functions.expire-replays]
+entrypoint = "./functions/expire-replays/bundle.js"
 verify_jwt = false
 
 # A finished game's replay is open to anyone with its watch link, signed in or not (#811, owner's decision 1):
 # signed-out watchers call it with the anon key, and the handler signs callers in itself (src/replayHandler.ts).
 [functions.replay]
+entrypoint = "./functions/replay/bundle.js"
 verify_jwt = false
 
 # Paddle calls the checkout webhook with its own signature, not a user token; the function checks it
 # (src/paddleWebhookHandler.ts). Its settings come from the function's environment, never this file.
 [functions.paddle-webhook]
+entrypoint = "./functions/paddle-webhook/bundle.js"
 verify_jwt = false
+
+[functions.checkout]
+entrypoint = "./functions/checkout/bundle.js"
+
+[functions.delete-account]
+entrypoint = "./functions/delete-account/bundle.js"
+
+[functions.invite]
+entrypoint = "./functions/invite/bundle.js"
+
+[functions.redeem]
+entrypoint = "./functions/redeem/bundle.js"
+
+[functions.seek]
+entrypoint = "./functions/seek/bundle.js"
+
+[functions.seen]
+entrypoint = "./functions/seen/bundle.js"
+
+[functions.submit]
+entrypoint = "./functions/submit/bundle.js"
