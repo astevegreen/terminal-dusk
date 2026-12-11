@@ -24,6 +24,7 @@ request for any blockers, and deletes the numbers here.
 - 1017, 1018, 1023, 1024, 1026, 1029, 1036, 1037, 1044, 1045, 1046, 1047, 1048, 1049, 1050, 1051 (10 Dec day run:
   agy did not answer)
 - 1052, 1061, 1063, 1069, 1070, 1072, 1074, 1075 (11 Dec day run: agy did not answer; Gemini out until 12 Dec, Claude models until 15 Dec)
+- 1113 (11 Dec, Notion inbox: agy did not answer; Gemini out until 12 Dec, Claude models until 15 Dec)
 
 ## Rules engine and content
 
@@ -90,6 +91,13 @@ request for any blockers, and deletes the numbers here.
 - `src/vsAi/workerAi.test.ts` has a lint error (`sonarjs/public-static-readonly`) on main. [11 Dec 2026]
 
 ## Tests and tooling
+
+- `tools/hooks/hookspath-ask.test.mjs:513`: the "finishes fast: heredocs" tests allow 1000 ms, and took 1.4-2.6 s in
+  two local `pnpm gate` runs on a docs-only branch while passing alone (562/562). Measure the hook's own work, not
+  wall time under the gate's parallel load. [11 Dec 2026, notion-inbox PR's gate]
+- `docs/design/contingency-deck.md:7`, `core-loop.md:8`, `eras.md:7`, `sides.md:4`, `tutorial.md:4` still say
+  "change it in Notion and promote again"; Notion's design databases and the `promote` skill are retired, so they
+  should say the file itself is edited. [11 Dec 2026, notion-inbox PR]
 
 - `packages/app/src/testMode/testPlays.dom.test.tsx:65`: the two tests that look for the "Real game vs Medium AI, 3
   plays" button wait a single tick for the lazily loaded Test mode screen, which took about 490 ms on this PC. They
