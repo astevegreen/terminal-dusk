@@ -5,10 +5,44 @@ import { isRegionClosed } from "./closedRegions.ts";
 import { otherSide, SIDES } from "./types.ts";
 import type { Country, CountryId, GameState, InfluenceEntry, PublicState, Side } from "./types.ts";
 
+/**
+ * Where each country ID last stood in a country list. The AI looks up every country many times in each state (#1055),
+ * and every answer copies the state, so the index is kept across copies of the same map. It is only a guess: every
+ * use checks the ID at the position, and makes a new index from the list when it is wrong. A map never names a
+ * country twice (mapChecks.ts), so a checked position is the one a search would find.
+ */
+let lastIndex = new Map<CountryId, number>();
+
+function positionIn(countries: readonly Country[], country: CountryId): number | undefined {
+  const guess = lastIndex.get(country);
+  if (guess !== undefined && countries[guess]?.id === country) return guess;
+  const index = new Map<CountryId, number>();
+  countries.forEach((c, i) => {
+    if (!index.has(c.id)) index.set(c.id, i); // the first, as a search finds it
+  });
+  lastIndex = index;
+  const at = index.get(country);
+  return at !== undefined && countries[at]?.id === country ? at : undefined;
+}
+
+/** `country`'s entry in `influence`: the one at `at` (influence is kept in the map's order), else the first found. */
+function entryOf(
+  influence: readonly InfluenceEntry[],
+  country: CountryId,
+  at: number | undefined,
+): InfluenceEntry | undefined {
+  const there = at === undefined ? undefined : influence[at];
+  return there?.country === country ? there : influence.find((e) => e.country === country);
+}
+
 /** The country and its influence entry, or null when the game has no map or does not know `country`. */
 function lookup(state: PublicState, country: CountryId): { def: Country; entry: InfluenceEntry } | null {
-  const def = state.map?.countries.find((c) => c.id === country);
-  const entry = state.influence?.find((e) => e.country === country);
+  const countries = state.map?.countries;
+  if (countries === undefined || state.influence === undefined) return null;
+  const at = positionIn(countries, country);
+  const found = at === undefined ? undefined : countries[at];
+  const def = found?.id === country ? found : countries.find((c) => c.id === country);
+  const entry = entryOf(state.influence, country, at);
   return def === undefined || entry === undefined ? null : { def, entry };
 }
 
@@ -39,7 +73,9 @@ export function placementCost(state: PublicState, side: Side, country: CountryId
   const found = lookup(state, country);
   if (found === null || state.map === undefined) return null;
   const { def, entry } = found;
-  const hasIn = (id: CountryId): boolean => (state.influence?.find((e) => e.country === id)?.[side] ?? 0) > 0;
+  const influence = state.influence ?? [];
+  const hasIn = (id: CountryId): boolean =>
+    (entryOf(influence, id, positionIn(state.map!.countries, id))?.[side] ?? 0) > 0;
   const reachable = hasIn(country) || def.neighbours.some(hasIn) || state.map.homeBox[side].includes(country);
   if (!reachable) return null;
   return controlOf(entry, def.stability) === otherSide(side) ? 2 : 1;
