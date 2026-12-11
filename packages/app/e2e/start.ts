@@ -105,12 +105,15 @@ export async function startSixRegionGame(page: Page, seed?: number): Promise<Loc
   return page.getByTestId("map-area");
 }
 
-/** The opening's questions before turn 1 (#1073): the secret bid, and the placings that come before any card. */
-const OPENING_QUESTION = /bid a Contingency card in secret|: place 1 influence \(/;
+/**
+ * The opening's questions before turn 1 (#1073): the secret bid, the winner's choice of order (#1097), and the placings
+ * that come before any card.
+ */
+const OPENING_QUESTION = /bid a Contingency card in secret| won the bid: place |: place 1 influence \(/;
 
 /**
- * Plays the opening before turn 1 (#1073) as a player does, the first choice each time: the bid's first number, then
- * the first glowing country for each opening influence. Returns at turn 1's first question, once the hands are dealt,
+ * Plays the opening before turn 1 (#1073) as a player does, the first choice each time: the bid's first number, on
+ * winning it "Place first" (#1097), then the first glowing country for each opening influence. Returns at turn 1's first question, once the hands are dealt,
  * with the whole map showing again, as a game with no opening starts (a tap on a badge zooms into its region first).
  * A game with no opening (no map, or a map without one) returns at once.
  */

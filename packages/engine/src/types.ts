@@ -12,7 +12,7 @@ import type { TechRaceState } from "./techRaceTypes.ts";
 export type { MapTechRace, TechRaceAttempted, TechRaceState, TechStep } from "./techRaceTypes.ts";
 import type { CredibilityState } from "./credibilityTypes.ts";
 import type { OpeningState } from "./openingTypes.ts";
-export type { BidOptions, MapOpening, OpeningBid, OpeningState } from "./openingTypes.ts";
+export type { BidOptions, MapOpening, OpeningBid, OpeningOrderChosen, OpeningState } from "./openingTypes.ts";
 export type { CredibilityBand, CredibilityGap, CredibilityState, MapCredibility } from "./credibilityTypes.ts";
 import type { ActiveModifier, ActiveTrigger, Duration, HookId, ModifierSpec, TriggerFilter } from "./lastingTypes.ts";
 export type {

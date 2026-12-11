@@ -39,6 +39,8 @@ export const eventSounds: Record<EventKind, SoundId | null> = {
   drawPileReshuffled: "shuffle",
   eraStarted: "eraStart",
   openingBid: "reveal",
+  // The bid winner's choice of order (#1097): a choice made in the open, like a marker's answer.
+  openingOrderChosen: "notice",
   // Silent: the opening picks panel and the turn's start cue already mark the reveal.
   openingRevealed: null,
   cardPlayed: "cardPlayed",

@@ -65,9 +65,10 @@ export function worldDrawReason(event: Extract<GameEvent, { kind: "contingencyDr
 const ownedDeckText = (deck: DeckId): string =>
   deck === "world" ? "The World deck" : SIDE_NAME[deck] + "'s Contingency deck";
 
-/** Who places when after the opening's bid (#1073): the winner second, having seen the loser's placing. */
-const placingOrder = (winner: Side): string =>
-  `${SIDE_NAME[winner]} wins and places second; ${SIDE_NAME[SIDES.find((s) => s !== winner)!]} places first.`;
+/** The bid winner's choice of order (#1097), in words: "LIO chose to place second: SAE places first." */
+const chosenOrder = (event: { side: Side; first: Side }): string =>
+  `${SIDE_NAME[event.side]} chose to place ${event.first === event.side ? "first" : "second"}: ` +
+  `${SIDE_NAME[event.first]} places first.`;
 
 /** Cards by name, in order, or "no cards". */
 const cardList = (cards: string[], names: GameNames): string => cards.map(names.card).join(", ") || "no cards";
@@ -124,13 +125,14 @@ export const eventPresentation: EventPresentation = {
     beat: 1,
     log: (event, names) => `${names.era(event.era)} started: ${event.cardsAdded} cards shuffled into the draw pile.`,
   },
-  // The opening's bid before turn 1 (#1073): both numbers at once; the winner places second, having seen the loser's.
+  // The opening's bid before turn 1 (#1073): both numbers at once; the winner then chooses its place (#1097).
   openingBid: {
     beat: 1,
     log: (event) =>
       `Opening bid: ${SIDE_NAME.lio} ${event.lio}, ${SIDE_NAME.sae} ${event.sae}. ` +
-      (event.winner === null ? "A tie: both bid again." : placingOrder(event.winner)),
+      (event.winner === null ? "A tie: both bid again." : `${SIDE_NAME[event.winner]} wins and chooses when to place.`),
   },
+  openingOrderChosen: { beat: 1, log: chosenOrder },
   openingRevealed: {
     beat: 0,
     log: (event, names) =>

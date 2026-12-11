@@ -46,8 +46,9 @@ export function playLesson(
   const played: Played = { lines: [], asked: [], asides: [], over: false };
   const pick: Picker = (side, decision, answers) => {
     if (side !== "lio") return sae(side, decision, answers);
-    // The opening's bid (#1073) as eventsFirst bids, so the two sides never tie for ever.
-    if (out === null || decision.kind === "bidContingency") return eventsFirst(side, decision, answers);
+    // The opening's bid (#1073) as eventsFirst bids, so the two sides never tie for ever, and its order (#1097) too.
+    if (out === null || decision.kind === "bidContingency" || decision.kind === "openingOrder")
+      return eventsFirst(side, decision, answers);
     const allowed = answers.filter(out.allows);
     if (out.style !== null && out.chapter !== null) {
       const step = `${out.chapter.id}/${out.runner.step}`;

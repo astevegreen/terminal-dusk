@@ -43,8 +43,8 @@ export function answerOps(ruleset: Ruleset, view: PlayerView, side: Side, answer
  * An intervention adds `odds * (its chance of a result of 1 or more - EVEN_CHANCE)` (interventionOdds.ts); with `odds`
  * set, one with no chance at all, or that would be the side's own crisis, is skipped while any other answer is legal
  * (#1090). A placement adds `place * the board value it adds` (placementGain), and an opening placement keeps to
- * openingPlace.ts's focus (#1104). Other answers that name no card depend on the noise alone. The opening's bid is a
- * random one (bid.ts).
+ * openingPlace.ts's focus (#1104). Other answers that name no card depend on the noise alone, the opening's order
+ * (#1097) among them, so Easy places first or second at random. The opening's bid is a random one (bid.ts).
  */
 export function easyAnswer(
   ruleset: Ruleset,
@@ -83,9 +83,9 @@ export function easyAnswer(
 
 /**
  * For a placement answer, how much better the board is for `side` after it (evaluate.ts's boardValue, read with
- * Medium's board weights); 0 for any other answer.
+ * Medium's board weights); 0 for any other answer. Medium and Hard also play the opening out with it (openingOrder.ts).
  */
-function placementGain(ruleset: Ruleset, state: Guessed, side: Side): (answer: AnswerValue) => number {
+export function placementGain(ruleset: Ruleset, state: Guessed, side: Side): (answer: AnswerValue) => number {
   const pending = pendingFor(state, side);
   if (pending?.kind !== "placeInfluence") return () => 0;
   const before = boardValue(state.public, side, MEDIUM_WEIGHTS);

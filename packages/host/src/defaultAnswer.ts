@@ -28,8 +28,9 @@ export function defaultAnswer(ruleset: Ruleset, state: GameState, side: Side): A
  * - chooseCard: the card with the fewest printed points. playCardAs: that card, played for its points (when no play
  *   for points is offered, the cheapest legal play).
  * - discardCards: the cards with the fewest printed points, from whichever hand the discard takes.
- * - bidContingency (the opening's bid, #1073): the lowest number. The opening's placings are placeInfluence: the first
- *   country on the side's list, each costing 1.
+ * - bidContingency (the opening's bid, #1073): the lowest number. openingOrder (the bid winner's choice, #1097):
+ *   second, so the side sees the rival's placing first. The opening's placings are placeInfluence: the first country
+ *   on the side's list, each costing 1.
  * Null only when `legal` is empty.
  */
 export function chooseDefault(kind: DecisionKind, legal: readonly AnswerValue[], costs: Costs): AnswerValue | null {
@@ -58,6 +59,8 @@ export function chooseDefault(kind: DecisionKind, legal: readonly AnswerValue[],
       return cheapest(legal, (a) => (a.kind === "discardCards" ? sum(a.cards.map(costs.opsOf)) : Infinity));
     case "bidContingency":
       return cheapest(legal, (a) => (a.kind === "bidContingency" ? a.value : Infinity));
+    case "openingOrder":
+      return find((a) => a.kind === "openingOrder" && a.place === "second") ?? legal[0] ?? null;
   }
 }
 

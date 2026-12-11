@@ -50,7 +50,10 @@ function techMenus(seeds: number[]): TestState[] {
   return menus;
 }
 
-const MENUS = techMenus([1, 2, 3, 4]);
+// Seed 12 replaced seed 4 when the bid's winner began to choose its order (#1097): that changes every opening, and so
+// every game, and seeds 1-4 then held no menu where Medium takes a hopeless attempt that cancels a rival's event.
+// The menus are still all of Easy's tech race menus in these games.
+const MENUS = techMenus([1, 2, 3, 12]);
 
 /** `state` with `side`'s own Contingency deck holding just `numbers`, in that order, and its bonus `bonus`. */
 function withDeck(state: TestState, side: Side, numbers: number[], bonus = false): TestState {

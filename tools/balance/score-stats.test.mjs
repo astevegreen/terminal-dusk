@@ -170,9 +170,9 @@ test("a real scored game ends with a track position, and its regions' points add
 
 test("a real game that a crisis ends at the track's end has the crisis as its cause and no deciding region", () => {
   const config = balanceConfig({ ...RUN, numbers: { scoring: scoring(20, 0, FLAT) } });
-  // Seed x13, game 0: found by playing games 0-59 (a crisis ends it); game 6 until the opening before turn 1 (#1073),
-  // game 13 until Easy weighed its intervention odds (#1090).
-  const game = playBalanceGame("x13", 0, config);
+  // Seed x13, game 25: found by playing games 0-59 (a crisis ends it); game 6 until the opening before turn 1 (#1073),
+  // game 13 until Easy weighed its intervention odds (#1090), game 0 until the bid's winner chose its order (#1097).
+  const game = playBalanceGame("x13", 25, config);
   assert.equal(game.score.how, "trackEnd");
   assert.equal(game.score.endCause, "crisis");
   assert.equal(game.score.decider, null);

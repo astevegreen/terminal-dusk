@@ -1,8 +1,8 @@
 // #1073: the opening before turn 1 (docs/design/core-loop.md, "Before turn 1: the opening"; owner, 11 Dec 2026). Each
 // side secretly bids a card from its own Contingency deck; the higher number wins and both cards are set aside as
-// drawn cards are; a tie bids again, the ordinary reshuffle applying. The loser places its opening influence first,
-// in the open, then the winner: 1 point per influence, only in the side's own list, control allowed. Then turn 1
-// starts with the refill. The lists and the amount are the map's data (made up here, on the test map); a map without
+// drawn cards are; a tie bids again, the ordinary reshuffle applying. The winner chooses whether it places first or
+// second (#1097); each side places its opening influence in the open: 1 point per influence, only in the side's own
+// list, control allowed. Then turn 1 starts with the refill. The lists and the amount are the map's data (made up here, on the test map); a map without
 // them has no opening.
 import { describe, expect, it } from "vitest";
 import { apply, createGame, legalAnswers, pendingFor, viewFor } from "./index.ts";
@@ -26,11 +26,20 @@ function answer(state: GameState, side: Side, value: AnswerValue): Answer {
 const bid = (state: GameState, side: Side, value: number) => answer(state, side, { kind: "bidContingency", value });
 const place = (state: GameState, side: Side, country: string) =>
   answer(state, side, { kind: "placeInfluence", country });
+const order = (state: GameState, side: Side, at: "first" | "second") =>
+  answer(state, side, { kind: "openingOrder", place: at });
 
 /** Both sides bid, LIO first; the events of the reveal. */
 function bids(state: GameState, lio: number, sae: number): { state: GameState; events: GameEvent[] } {
   const half = accepted(state, bid(state, "lio", lio));
   return applied(half, bid(half, "sae", sae));
+}
+
+/** Both sides bid, then the winner places second (#1097), so the loser places first: the state after. */
+function bidsLoserFirst(state: GameState, lio: number, sae: number): { state: GameState } {
+  const revealed = bids(state, lio, sae).state;
+  const winner: Side = lio > sae ? "lio" : "sae";
+  return { state: accepted(revealed, order(revealed, winner, "second")) };
 }
 const influenceIn = (state: GameState, country: string) => state.public.influence?.find((e) => e.country === country);
 
@@ -122,9 +131,9 @@ describe("the reveal", () => {
   });
 });
 
-describe("placing: the loser first, then the winner", () => {
+describe("placing, the winner having chosen to place second", () => {
   it("the loser places first, one influence a decision, with the amount and its own list", () => {
-    const { state } = bids(start(), 6, 1);
+    const { state } = bidsLoserFirst(start(), 6, 1);
     expect(state.public.pending).toEqual([
       expect.objectContaining({
         side: "sae",
@@ -139,30 +148,30 @@ describe("placing: the loser first, then the winner", () => {
     expect(pendingFor(state, "lio")).toBeNull();
   });
   it("a country off the side's list is refused, even one it could reach in play", () => {
-    const { state } = bids(start(), 6, 1);
+    const { state } = bidsLoserFirst(start(), 6, 1);
     const r = apply(ruleset, state, place(state, "sae", "charlie"));
     expect(r.ok ? "ok" : r.error.code).toBe("illegalAnswer");
   });
   it("each influence costs 1 and goes on top of the fixed start, in the open", () => {
-    const { state } = bids(start(), 6, 1);
+    const { state } = bidsLoserFirst(start(), 6, 1);
     const { state: next, events } = applied(state, place(state, "sae", "echo"));
     expect(events).toEqual([{ kind: "influencePlaced", visibility: "public", side: "sae", country: "echo", cost: 1 }]);
     expect(influenceIn(next, "echo")).toEqual({ country: "echo", lio: 0, sae: 4 });
     expect(next.public.pending[0]?.options).toEqual({ points: 2, countries: ["delta", "echo"] });
   });
   it("every point must be spent: there is no other answer while a point is left", () => {
-    const { state } = bids(start(), 6, 1);
+    const { state } = bidsLoserFirst(start(), 6, 1);
     const r = apply(ruleset, state, answer(state, "sae", { kind: "pass" }));
     expect(r.ok ? "ok" : r.error.code).toBe("illegalAnswer");
   });
   it("control is allowed, and costs no more than 1 in a country the side already controls", () => {
-    let { state } = bids(start(), 1, 6);
+    let { state } = bidsLoserFirst(start(), 1, 6);
     for (let i = 0; i < 3; i++) state = accepted(state, place(state, "lio", "bravo"));
     expect(influenceIn(state, "bravo")).toEqual({ country: "bravo", lio: 3, sae: 0 });
     expect(state.public.pending[0]).toMatchObject({ side: "sae", kind: "placeInfluence" });
   });
   it("then the winner places, having seen the loser's placements, and then turn 1 starts with the refill", () => {
-    let { state } = bids(start(), 6, 1);
+    let { state } = bidsLoserFirst(start(), 6, 1);
     for (const c of ["delta", "delta", "echo"]) state = accepted(state, place(state, "sae", c));
     expect(state.public.pending[0]).toMatchObject({ side: "lio", options: { points: 3 } });
     let last: GameEvent[] = [];

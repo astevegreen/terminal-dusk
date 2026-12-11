@@ -16,7 +16,8 @@ import type { CardId, Side } from "./types.ts";
  * side spending points picks the one action they all go to: placing, an intervention (intervening.ts) or
  * realigning (actionMenu.ts). `realign`: a side picks the country of its next realignment attempt (realign.ts).
  * `extraPlay`: the side holding Hypersonics makes one more play at the end of the turn, or passes (turn.ts).
- * `bidContingency`: before turn 1, both sides secretly bid a number from their own Contingency deck (opening.ts); the
+ * `bidContingency`: before turn 1, both sides secretly bid a number from their own Contingency deck (opening.ts).
+ * `openingOrder`: the bid's winner chooses whether it places its opening influence first or second (#1097); the
  * opening's placements that follow are placeInfluence decisions.
  */
 export type DecisionKind =
@@ -29,14 +30,15 @@ export type DecisionKind =
   | "chooseAction"
   | "realign"
   | "extraPlay"
-  | "bidContingency";
+  | "bidContingency"
+  | "openingOrder";
 /** What a played card is used for: its event, or its action points. */
 export type PlayUse = "event" | "points";
 /** The uses a play allows, by whose card it is: the player's own, the rival's, or neutral. */
 export type PlayUses = { own: PlayUse[]; rival: PlayUse[]; neutral: PlayUse[] };
 /**
  * Declarative description of what is legal. Never lists hidden data such as card IDs from a hand. A
- * yes/no or a rivalEventOrder has none; the opening pick says "any card from your hand", neutral ones
+ * yes/no, a rivalEventOrder or an openingOrder has none; the opening pick says "any card from your hand", neutral ones
  * too; a play says "a card from your hand" and the uses each kind of card allows; a discard pick says whose
  * hand, the picker's own or the rival's, and how many cards; a placing says the points left and the countries;
  * an action choice says the points, the actions and the countries open to an intervention; a realignment the
@@ -78,7 +80,9 @@ export type AnswerValue =
   /** Hypersonics' extra play not made. */
   | { kind: "pass" }
   /** The opening's bid: one number left in the side's own Contingency deck. */
-  | { kind: "bidContingency"; value: number };
+  | { kind: "bidContingency"; value: number }
+  /** The opening's order (#1097): the bid's winner places its opening influence first or second. */
+  | { kind: "openingOrder"; place: "first" | "second" };
 /**
  * A timeout naming "both" is a draw: a simultaneous pick missed by both sides, or, with `covered`, the host's word
  * that it played for that side this turn (deadline rule "defaultAnswer") and the other side is now late too, or,

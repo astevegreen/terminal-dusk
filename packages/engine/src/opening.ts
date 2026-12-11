@@ -1,12 +1,13 @@
 // The opening before turn 1 (docs/design/core-loop.md, "Before turn 1: the opening"; owner, 11 Dec 2026; #1073).
 // Both sides secretly bid one card from their own Contingency deck (a simultaneous group: each bid waits in its
 // side's private compartment until both are in). The higher number wins; both cards are set aside as drawn cards
-// are, and a deck left with two cards reshuffles at once. A tie bids again. The loser then places its opening
-// influence first, in the open, one placeInfluence decision per influence, then the winner places its own: 1 point
-// per influence, only in the side's own list, control allowed, every point spent. Then turn 1 starts with the refill.
+// are, and a deck left with two cards reshuffles at once. A tie bids again. The winner then chooses whether it places
+// first or second (one openingOrder decision, #1097). The side placing first places its opening influence in the open,
+// one placeInfluence decision per influence, then the other places its own: 1 point per influence, only in the side's
+// own list, control allowed, every point spent. Then turn 1 starts with the refill.
 // The lists and the amount are the map's data (MapOpening); a map without them has no opening.
 import { reshuffleIfLow, setAside } from "./contingency.ts";
-import { newGroup, newPlaceDecision } from "./decisions.ts";
+import { newDecision, newGroup, newPlaceDecision } from "./decisions.ts";
 import { addInfluence } from "./influence.ts";
 import type { Budget, Closing } from "./stack.ts";
 import { startTurn } from "./turn.ts";
@@ -67,8 +68,9 @@ export function openBid(state: GameState): void {
 }
 
 /**
- * Moves the opening on after the answer `closing`: the two bids revealed, or one influence placed. Edits `state` in
- * place. Once the winner has placed its last influence, the opening ends and turn 1 starts.
+ * Moves the opening on after the answer `closing`: the two bids revealed, the winner's order chosen, or one influence
+ * placed. Edits `state` in place. Once the side placing second has placed its last influence, the opening ends and
+ * turn 1 starts.
  */
 export function openingAnswer(
   state: GameState,
@@ -83,6 +85,10 @@ export function openingAnswer(
     return null;
   }
   const { who, value } = closing;
+  if (value.kind === "openingOrder") {
+    chooseOrder(state, who, value.place, events);
+    return null;
+  }
   if (value.kind !== "placeInfluence") return invalid("The opening waits on a placement.");
   return placeOne(state, who, value.country, events, budget);
 }
@@ -91,7 +97,7 @@ const invalid = (message: string): EngineError => ({ code: "invalidProgram", mes
 
 /**
  * Both bids leave their decks, LIO's first, and are told together; then any deck left with two cards reshuffles,
- * LIO's first. A tie opens a new bid; otherwise the loser is asked for its first placement.
+ * LIO's first. A tie opens a new bid; otherwise the winner is asked whether it places first or second (#1097).
  */
 function revealBids(state: GameState, lio: number, sae: number, events: GameEvent[]): void {
   setAside(state, "lio", lio);
@@ -107,7 +113,16 @@ function revealBids(state: GameState, lio: number, sae: number, events: GameEven
     return;
   }
   opening.winner = winner;
-  askPlacement(state, otherSide(winner), opening.influence);
+  state.public.pending = [newDecision(state.meta.seq, winner, "openingOrder")];
+}
+
+/** The winner `side` places `place`: told to everyone, then the side placing first is asked for its first placement. */
+function chooseOrder(state: GameState, side: Side, place: "first" | "second", events: GameEvent[]): void {
+  const opening = state.public.opening!;
+  const first = place === "first" ? side : otherSide(side);
+  opening.first = first;
+  events.push({ kind: "openingOrderChosen", visibility: "public", side, first });
+  askPlacement(state, first, opening.influence);
 }
 
 /** Asks `side` to place one opening influence, with `points` left, in its own list. */
@@ -117,8 +132,8 @@ function askPlacement(state: GameState, side: Side, points: number): void {
 }
 
 /**
- * One opening influence goes to `country` for 1 point. With points left the same side places again; after the loser's
- * last, the winner places; after the winner's last, the opening ends and turn 1 starts (turn.ts, startTurn).
+ * One opening influence goes to `country` for 1 point. With points left the same side places again; after the first
+ * placer's last, the other side places; after its last, the opening ends and turn 1 starts (turn.ts, startTurn).
  */
 function placeOne(
   state: GameState,
@@ -138,7 +153,7 @@ function placeOne(
     askPlacement(state, side, points - 1);
     return null;
   }
-  if (side !== opening.winner) {
+  if (side === opening.first) {
     askPlacement(state, otherSide(side), opening.influence);
     return null;
   }

@@ -37,7 +37,8 @@ test("a numbers file's credibility table must be { bands, gap }", () => {
 
 test("a game with Credibility on counts each side's gaps; with it off there are none", () => {
   const on = balanceConfig({ scenario: "2025-2027", numbers: { credibility: CREDIBILITY } });
-  const game = playBalanceGame("cred", 0, on);
+  // Game 1: game 0 until the bid's winner chose its order (#1097), which changes every opening; game 0 now has no gap.
+  const game = playBalanceGame("cred", 1, on);
   assert.equal(game.status.kind, "over");
   assert.ok(
     game.credibilityGaps.lio + game.credibilityGaps.sae > 0,
@@ -47,7 +48,7 @@ test("a game with Credibility on counts each side's gaps; with it off there are 
   const base = balanceConfig({ scenario: "2025-2027" });
   const map = { ...base.setup.map };
   delete map.credibility;
-  const off = playBalanceGame("cred", 0, { ...base, setup: { ...base.setup, map } });
+  const off = playBalanceGame("cred", 1, { ...base, setup: { ...base.setup, map } });
   assert.deepEqual(off.credibilityGaps, { lio: 0, sae: 0 });
 });
 

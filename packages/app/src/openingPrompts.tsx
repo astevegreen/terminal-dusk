@@ -1,5 +1,6 @@
-// The opening's bid before turn 1 (#1073; docs/design/core-loop.md, "Before turn 1: the opening"). The opening's
-// placings are ordinary placeInfluence decisions, drawn by PlaceInfluencePrompt. Like every prompt it only lists what
+// The opening's bid before turn 1 (#1073; docs/design/core-loop.md, "Before turn 1: the opening"), and the winner's
+// choice to place first or second (#1097). The opening's placings are ordinary placeInfluence decisions, drawn by
+// PlaceInfluencePrompt. Like every prompt it only lists what
 // the decision asks; an illegal pick is refused by the transport (.claude/rules/app.md, no rules logic).
 import { SIDE_NAME } from "./displayText.ts";
 import { Choices } from "./promptChoices.tsx";
@@ -9,6 +10,8 @@ import type { PromptProps } from "./promptTypes.ts";
 /**
  * The secret bid: one choice per different number left in the side's own Contingency deck, lowest first. The
  * numbers are public (the deck's cards left), so offering them gives nothing away; the pick itself stays the side's.
+ * The question says what the higher bid wins (#1097) and that the card bid is set aside, as a drawn card is, until its
+ * deck next reshuffles (playtest (a), question 3).
  */
 export function BidContingencyPrompt({ decision, contingency, onAnswer, place, unavailable }: Readonly<PromptProps>) {
   const left = contingency?.[decision.side].left ?? [];
@@ -20,7 +23,28 @@ export function BidContingencyPrompt({ decision, contingency, onAnswer, place, u
   return (
     <Choices
       decision={decision}
-      question={`${SIDE_NAME[decision.side]}: bid a Contingency card in secret. The higher number places second`}
+      question={
+        `${SIDE_NAME[decision.side]}: bid a Contingency card in secret. The higher bid chooses to place first or ` +
+        "second; your card is set aside until your deck reshuffles"
+      }
+      choices={choices}
+      onAnswer={onAnswer}
+      place={place}
+      unavailable={unavailable}
+    />
+  );
+}
+
+/** The bid's winner chooses its place in the opening (#1097): two choices, first then second. */
+export function OpeningOrderPrompt({ decision, onAnswer, place, unavailable }: Readonly<PromptProps>) {
+  const choices: Choice[] = [
+    { text: "Place first", value: { kind: "openingOrder", place: "first" } },
+    { text: "Place second", value: { kind: "openingOrder", place: "second" } },
+  ];
+  return (
+    <Choices
+      decision={decision}
+      question={`${SIDE_NAME[decision.side]} won the bid: place your opening influence first or second?`}
       choices={choices}
       onAnswer={onAnswer}
       place={place}

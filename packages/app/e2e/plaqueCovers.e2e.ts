@@ -47,11 +47,15 @@ for (const size of SWEEP_SIZES) {
     await openOwnerGame(page, "Play against the AI", "Easy");
     await page.getByRole("button", { name: "Play as LIO" }).click();
     await expect(questionOf(page)).toContainText("bid a Contingency card in secret");
-    // The highest bid places second, so SAE's placings show in the notes at LIO's first one (a tie bids again).
+    // The highest bid wins (a tie bids again) and chooses to place second (#1097), so SAE's placings show in the notes
+    // at LIO's first one.
     for (let n = 0; n < 20 && BID.test((await questionOf(page).textContent()) ?? ""); n++) {
       const asked = await questionIdOf(page); // NOSONAR: awaits in a loop, one bid after another
       await decisionButtons(page).last().click(); // NOSONAR
       await answeredOrRefused(page, asked); // NOSONAR
+    }
+    if (/won the bid/.test((await questionOf(page).textContent()) ?? "")) {
+      await page.getByRole("button", { name: "Place second" }).click();
     }
     await expect(questionOf(page)).toContainText(/place 1 influence/);
     await expect(page.locator(".move-notes")).toContainText("move:");

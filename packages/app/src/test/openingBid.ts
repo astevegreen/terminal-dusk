@@ -5,9 +5,12 @@ import type { LocalMatch, LocalMove } from "../transport/localMatch.ts";
 
 /**
  * The first of `answers`, except in the opening's bid before turn 1, where LIO takes its highest number and SAE its
- * lowest: two players taking the first answer would bid the same number, and tie, every time.
+ * lowest: two players taking the first answer would bid the same number, and tie, every time. The bid's winner places
+ * second (#1097), so the loser places first, as before the winner chose.
  */
 export function firstOrBid(side: Side, answers: readonly AnswerValue[]): AnswerValue | undefined {
+  if (answers[0]?.kind === "openingOrder")
+    return answers.find((a) => a.kind === "openingOrder" && a.place === "second");
   if (answers[0]?.kind !== "bidContingency") return answers[0];
   return side === "lio" ? answers.at(-1) : answers[0];
 }

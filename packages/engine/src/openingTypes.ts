@@ -10,10 +10,11 @@ import type { Side } from "./types.ts";
 export type MapOpening = { influence: number; countries: Record<Side, CountryId[]> };
 
 /**
- * The opening while it runs (opening.ts): the map's numbers, and the side that won the bid once it is decided.
- * No `winner`: the bid is still running. Gone once turn 1 starts. All of it is public.
+ * The opening while it runs (opening.ts): the map's numbers, the side that won the bid once it is decided, and the side
+ * that places first once the winner has chosen (#1097). No `winner`: the bid is still running. No `first`: the winner
+ * has not chosen yet. Gone once turn 1 starts. All of it is public.
  */
-export type OpeningState = MapOpening & { winner?: Side };
+export type OpeningState = MapOpening & { winner?: Side; first?: Side };
 
 /** What a bidContingency decision allows: any number left in the side's own Contingency deck (public already). */
 export type BidOptions = { from: "contingency" };
@@ -23,3 +24,6 @@ export type BidOptions = { from: "contingency" };
  * and the side that bid higher; null on a tie, when both bid again.
  */
 export type OpeningBid = { kind: "openingBid"; visibility: "public"; lio: number; sae: number; winner: Side | null };
+
+/** The bid's winner (`side`) chose its place in the opening (#1097): `first` is the side that places first. */
+export type OpeningOrderChosen = { kind: "openingOrderChosen"; visibility: "public"; side: Side; first: Side };
