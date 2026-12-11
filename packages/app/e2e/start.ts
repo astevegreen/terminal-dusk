@@ -109,7 +109,7 @@ export async function startSixRegionGame(page: Page, seed?: number): Promise<Loc
  * The opening's questions before turn 1 (#1073): the secret bid, the winner's choice of order (#1097), and the placings
  * that come before any card.
  */
-const OPENING_QUESTION = /bid a Contingency card in secret| won the bid: place |: place 1 influence \(/;
+const OPENING_QUESTION = /bid in secret| won the bid: place |: place 1 influence \(/;
 
 /**
  * Plays the opening before turn 1 (#1073) as a player does, the first choice each time: the bid's first number, on

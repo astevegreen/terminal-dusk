@@ -9,7 +9,7 @@ import { mapForm } from "./mapTaps.ts";
 import { openOwnerGame } from "./start.ts";
 import { SWEEP_SIZES, sizedPage } from "./sweepSizes.ts";
 
-const BID = /bid a Contingency card in secret/;
+const BID = /bid in secret/;
 
 /** Every plaque on show whose box meets the header, the notes or the credit, as "country under what". */
 const covered = (page: Page): Promise<string[]> =>
@@ -46,7 +46,7 @@ for (const size of SWEEP_SIZES) {
     const page = await sizedPage(browser, baseURL!, size);
     await openOwnerGame(page, "Play against the AI", "Easy");
     await page.getByRole("button", { name: "Play as LIO" }).click();
-    await expect(questionOf(page)).toContainText("bid a Contingency card in secret");
+    await expect(questionOf(page)).toContainText("bid in secret");
     // The highest bid wins (a tie bids again) and chooses to place second (#1097), so SAE's placings show in the notes
     // at LIO's first one.
     for (let n = 0; n < 20 && BID.test((await questionOf(page).textContent()) ?? ""); n++) {

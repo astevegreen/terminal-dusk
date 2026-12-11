@@ -10,7 +10,7 @@ import { openOwnerGame, pageSize, playOpening } from "./start.ts";
 
 /** LIO's opening countries in the six-region scenario (List B, #1072), by the names the map shows. */
 const LIO_LIST = ["Canada", "Mexico", "United Kingdom", "France", "Germany", "Italy", "Japan", "Israel"];
-const BID = /bid a Contingency card in secret/;
+const BID = /bid in secret/;
 const ORDER = /LIO won the bid: place your opening influence first or second\?/;
 
 test("the opening: a secret bid, its reveal in the log, 7 placings in the side's own countries, then turn 1", async ({
@@ -18,7 +18,7 @@ test("the opening: a secret bid, its reveal in the log, 7 placings in the side's
 }) => {
   await openOwnerGame(page, "Play against the AI");
   await page.getByRole("button", { name: "Play as LIO" }).click();
-  await expect(questionOf(page)).toContainText("LIO: bid a Contingency card in secret");
+  await expect(questionOf(page)).toContainText("LIO: bid in secret");
   const bids = decisionButtons(page);
   const names = await bids.allTextContents();
   expect(names.length).toBeGreaterThan(1);
