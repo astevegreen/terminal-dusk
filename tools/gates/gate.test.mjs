@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { tempRepo, writeFiles } from "../hooks/test-helpers.mjs";
-import { lintableTools, missingInstall, selectStages } from "./gate.mjs";
+import { firstErrors, lintableTools, missingInstall, selectStages } from "./gate.mjs";
 
 // A throwaway repository with a copy of the gate and two tool tests that always fail: one outside
 // tools/hooks/ and one at the top of tools/. If the "tool tests" stage runs, the gate fails and names both.
@@ -219,4 +219,18 @@ test("an uninstalled workspace fails the gate at the install check, naming the f
   assert.match(r.stdout, /^GATE FAILED at: install check$/m);
   assert.match(r.stdout, /^packages\/app: react$/m);
   assert.match(r.stdout, /^Reproduce: pnpm install --frozen-lockfile$/m);
+});
+
+test("a failing test's name shows even after 50 'checks did not run' notices", () => {
+  const notices = Array.from({ length: 55 }, (_, i) =>
+    `stderr | src/migrations/check${i}.test.ts:12:5\nthe check ${i}: checks did not run: no local Supabase keys. Start the stack.`).join("\n");
+  const out = `${notices}\n FAIL  src/submit.test.ts > submit > rejects a late answer\nAssertionError: expected 1 to be 2\n`;
+  const shown = firstErrors(out);
+  assert.ok(shown.some((l) => l.includes("rejects a late answer")), shown.join("\n"));
+  assert.ok(shown.every((l) => !/did not run/.test(l)));
+  assert.ok(shown.length <= 40);
+});
+
+test("when notices are all the output has, the report still shows them", () => {
+  assert.deepEqual(firstErrors("the check: checks did not run: no local Supabase keys.\n"), ["the check: checks did not run: no local Supabase keys."]);
 });

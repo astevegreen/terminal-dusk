@@ -135,13 +135,20 @@ export function missingInstall(root, rels) {
   return missing;
 }
 
-// Prefer lines that point at a place in the code; fall back to the end of the output.
-function firstErrors(output) {
-  const all = lines(output);
+// A line that only says some checks did not run (the server's "no local Supabase keys" notices, about 50 of them).
+// They are not failures and would fill the report before the failing test's name.
+const notice = (l) => /checks? did not run/.test(l);
+
+// Prefer lines that point at a place in the code; fall back to the end of the output. Notices are left out unless
+// they are all there is.
+export function firstErrors(output) {
+  const everything = lines(output);
+  const all = everything.some((l) => !notice(l)) ? everything.filter((l) => !notice(l)) : everything;
+  const failure = (l) => /^\s*(✖|not ok\b|FAIL\b|[\w.]*Error\b|error\b)/.test(l);
   const located = [...new Set(all.filter((l) =>
-    (/[\w./\\-]+\.\w+[:(]\d+/.test(l) && !/^\s*at .*(node:internal|node_modules|file:\/\/)/.test(l)) ||
-    /^\s*(✖|not ok\b|FAIL\b|[\w.]*Error\b|error\b)/.test(l)))];
-  const pick = located.length ? located : all.slice(-40);
+    (/[\w./\\-]+\.\w+[:(]\d+/.test(l) && !/^\s*at .*(node:internal|node_modules|file:\/\/)/.test(l)) || failure(l)))];
+  // Failures first: a log's stderr headers ("stderr | file.ts:12:5", one per notice) must not push the failing test off the end.
+  const pick = located.length ? [...located.filter(failure), ...located.filter((l) => !failure(l))] : all.slice(-40);
   return pick.length > 40 ? [...pick.slice(0, 39), `... (${pick.length - 39} more)`] : pick;
 }
 
