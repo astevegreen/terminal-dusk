@@ -61,7 +61,7 @@ function checkEras(
 }
 
 /**
- * Checks the hand size against plays per turn: a side needs an opening card and all its plays each turn
+ * Checks the hand size against plays per turn: a side needs a lead card and all its plays each turn
  * (docs/design/core-loop.md, "For the engine"). That the first era holds two hands is checked by createGame.
  */
 function checkHandSize(scenario: { playsPerTurn: number; handSize: number }, ctx: z.RefinementCtx): void {

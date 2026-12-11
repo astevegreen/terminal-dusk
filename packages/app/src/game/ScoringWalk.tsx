@@ -156,7 +156,7 @@ function ScoringHoldInner({ frame, log, era, heldFor = null, children }: Readonl
           era: entry.era,
           walking: true,
           panelsFor: entry.frame.decision?.id ?? (entry.frame.seq === frame.seq ? heldFor : null),
-          // The opening picks and game over panels (#779) come after the scoring walk and its total.
+          // The lead cards and game over panels (#779) come after the scoring walk and its total.
           endPanels: undefined,
           onAnswer: undefined,
         };

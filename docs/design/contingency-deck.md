@@ -34,10 +34,10 @@ decks. From now on this file is the source of truth; change it in Notion and pro
   - when both sides draw at once (the Notion page gives a realignment as an example), each side draws one card
     from its own deck. In a realignment this includes the defender (owner, 19 Oct; see "Realignments" below);
   - an event draws from the deck of the side the event belongs to, unless its text names the rival's deck
-    (below). A rival's card played by a side, as its opening pick or for its action points, runs as the
+    (below). A rival's card played by a side, as its lead card or for its action points, runs as the
     rival's event (docs/design/core-loop.md), but its draws from the rival's own deck come from the World
     deck (below).
-  - a neutral event draws from the deck of the side that played the card (for an opening pick, the side
+  - a neutral event draws from the deck of the side that played the card (for a lead card, the side
     that picked it). This holds for every draw in the event, whichever side answers its choices. Example:
     LIO plays a neutral card whose event says "SAE chooses, then draw a contingency"; the draw comes from
     LIO's deck (owner, 18 Oct, decision 17 option c).
@@ -80,7 +80,7 @@ Owner, 26 Nov 2026, in chat (the question was left for later on 19 Oct).
 
 Owner, 19 Oct.
 
-- **When it is used:** whenever a side plays the rival's card, either as its opening pick or for its action
+- **When it is used:** whenever a side plays the rival's card, either as its lead card or for its action
   points. The rival's event still runs, but every draw it would take from the rival's own deck comes from the
   World deck instead.
 - **Draws the card sends to the player's deck stay there.** If the event's text draws from the deck of the side

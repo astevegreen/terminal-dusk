@@ -48,7 +48,7 @@ test("watching, the deadline ring and an era's scoring keep their text whole in 
     await openBars(page, "watch", era, theme);
     await checkState(page, testInfo, run, inTheme(theme, "watching live"));
     await openBars(page, "online-mine", era, theme, true);
-    // The frame is the opening pick, which both sides make at once, so both are to move and both have a ring.
+    // The frame is the lead card, which both sides make at once, so both are to move and both have a ring.
     await expect(page.locator(".game-top .side-ring")).toHaveCount(2);
     await checkState(page, testInfo, run, inTheme(theme, "deadline ring"));
     // The deadline line, the longest the views write, shows whole: no "…" is cut into it (#785, onlineBars.e2e.ts).

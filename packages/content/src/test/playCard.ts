@@ -1,6 +1,6 @@
 // Test helper: plays one real card through the real engine and tells what happened, in a short story.
 // The game has one turn with two plays each. The card's owner (for a neutral card LIO, or playedBy) plays it for its
-// event as the first of its plays (or, with `rival`, the rival plays it for points or picks it as its opening card);
+// event as the first of its plays (or, with `rival`, the rival plays it for points or picks it as its lead card);
 // every other play is a plain filler card of ops 2 played for points, so the story
 // also shows what the card leaves behind: modifiers, then triggers that fire after later plays and at the end of the turn.
 // A test can also play other real cards first (`before`), one per earlier turn of the same game, so the card under
@@ -33,7 +33,7 @@ export type PlayOptions = {
   /**
    * How the rival of the card's side (SAE for a neutral card, or LIO when `playedBy` says SAE) uses the card, instead of its own side playing it
    * for its event: "points" plays it for its points (the rival answers that the event goes first), "opening"
-   * picks it as the rival's opening card. Either way the card's event happens, and the story starts with it.
+   * picks it as the rival's lead card. Either way the card's event happens, and the story starts with it.
    * Default: none, the card's own side plays it for its event.
    */
   rival?: "points" | "opening";
@@ -64,7 +64,7 @@ const filler = (affiliation: Side, n: number): CardDef => ({
   affiliation,
   effect: [],
 });
-/** Each turn uses three cards of each hand (an opening pick and two plays); four are left for the last turn. */
+/** Each turn uses three cards of each hand (a lead card and two plays); four are left for the last turn. */
 const fillers = (side: Side, earlierTurns: number): CardDef[] =>
   Array.from({ length: 4 + 3 * earlierTurns }, (_, i) => filler(side, i + 1));
 
@@ -192,7 +192,7 @@ function startCardGameDef(def: CardDef, options: PlayOptions, holder: "owner" | 
 
 /**
  * Plays first-deck card `id` (Era 1, 2, 3 or future) (the real file) in the card-test game, after any `before`
- * cards, and returns the story from the moment the last turn's opening picks are in.
+ * cards, and returns the story from the moment the last turn's lead cards are in.
  */
 export function playCard(id: CardId, options: PlayOptions = {}): string[] {
   return playCardDef(cardDef(firstDeckCard(id)), options);
@@ -227,7 +227,7 @@ export function playCardDef(def: CardDef, options: PlayOptions = {}): string[] {
     if (fill === undefined) throw new Error(`${side} has no filler card left`);
     return fill;
   };
-  let playedIn = 0; // The latest turn whose event card has been played (or picked as an opening card).
+  let playedIn = 0; // The latest turn whose event card has been played (or picked as a lead card).
   for (let guard = 0; guard < 40 * lastTurn && state.public.status.kind !== "over"; guard++) {
     const d = state.public.pending[0];
     if (!d) throw new Error("the game is waiting for nobody");
@@ -236,11 +236,11 @@ export function playCardDef(def: CardDef, options: PlayOptions = {}): string[] {
     if (d.kind === "chooseCard") {
       const opening = rival === "opening" && turn === lastTurn;
       const pickIt = opening && d.side === now.by;
-      // A rival's opening card runs its event once both picks are in, so the story starts with the last pick.
+      // A rival's lead card runs its event once both picks are in, so the story starts with the last pick.
       if (opening && state.public.pending.length === 1) events.length = 0;
       if (pickIt) playedIn = turn;
       step({ decisionId: d.id, side: d.side, value: { kind: "chooseCard", card: pickIt ? id : takeFiller(d.side) } });
-      if (!opening && d.side === "sae") events.length = 0; // Both opening picks are in; this turn's story starts here.
+      if (!opening && d.side === "sae") events.length = 0; // Both lead cards are in; this turn's story starts here.
     } else if (d.kind === "playCardAs") {
       if (d.side === now.by && playedIn !== turn) {
         playedIn = turn;

@@ -83,7 +83,7 @@ type PlayedCardProps = Readonly<{
 function PlayedCardInner({ chip, rules, art, folds, children }: PlayedCardProps) {
   const { folded, setFolded, intervene } = usePlayed();
   const shut = intervene.on || (folded ?? folds);
-  // The opening picks panel shows over it: never both at once (#1091); after Continue the card shows as it was.
+  // The lead cards panel shows over it: never both at once (#1091); after Continue the card shows as it was.
   const covered = useScreenFlags().opening;
   const card = useRef<HTMLDivElement>(null);
   const tab = useRef<HTMLButtonElement>(null);

@@ -4,9 +4,9 @@
 
 /** Reached in one seeded game against the AI, played on through Era 1's scoring (era1Game.e2e.ts). */
 export const ERA1_GAME_STATES = [
-  "opening pick, the AI's pick in and yours open",
-  "opening pick, yours in and waiting for the AI",
-  "opening picks panel",
+  "lead card, the AI's pick in and yours open",
+  "lead card, yours in and waiting for the AI",
+  "lead cards panel",
   "lifted card",
   "your turn",
   "opponent's turn",
@@ -48,8 +48,8 @@ export const ERA1_SCREEN_STATES = [
 export const ERA1_STATES: readonly string[] = [
   "your turn",
   "opponent's turn",
-  "opening pick, the AI's pick in and yours open",
-  "opening pick, yours in and waiting for the AI",
+  "lead card, the AI's pick in and yours open",
+  "lead card, yours in and waiting for the AI",
   "waiting for the AI to decide",
   "lifted card",
   "decision card, yes or no",
@@ -72,7 +72,7 @@ export const ERA1_STATES: readonly string[] = [
   "card opened from the log",
   "empty hand",
   "empty deck",
-  "opening picks panel",
+  "lead cards panel",
   "home menu",
   "tutorial",
 ];

@@ -154,7 +154,7 @@ describe("decisionPrompts without an onAnswer", () => {
   it("shows what is asked and lists the choices as text, with no buttons", () => {
     const cases: [Decision, string[], string[]][] = [
       [decision("yesNo", {}), [], ["SAE: yes or no?", "Yes", "No"]],
-      [decision("chooseCard", { from: "hand" }, "lio"), ["a"], ["LIO: pick an opening card", "Card a"]],
+      [decision("chooseCard", { from: "hand" }, "lio"), ["a"], ["LIO: pick a lead card", "Card a"]],
       [decision("playCardAs", play), ["a"], ["SAE: play a card for its event or its points", "Card a: event"]],
       [
         decision("rivalEventOrder", {}, "lio"),

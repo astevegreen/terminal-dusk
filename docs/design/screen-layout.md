@@ -81,7 +81,7 @@ The owner approved these changes (Decision 6 in `docs/architecture.md` now says 
 4. **Any card, any time.**
    - Owner: "Clicking on a card at any time (including viewing it in the discard or removed pile) should show the
      whole card so that players can remember what happened in the game when that card was played."
-   - That means a card in the hand, the Discard, the Removed pile, the opening picks or the scoring panel, or named in
+   - That means a card in the hand, the Discard, the Removed pile, the lead cards or the scoring panel, or named in
      the log. Tapping it shows the whole card: its picture and its full text.
    - It does not show a history of that card in this game. Owner, 29 Nov: "I just meant it should show the full card
      when you click on it (picture and text) not that it should show a full log of what happened when the card was
@@ -177,7 +177,7 @@ in brackets.
 | Lifted card     | above the strip, middle                                                                | the whole card, no scroll (note 2) | picture, name, points, side, full text; buttons named for what they do                                                                                 |
 | Decision card   | above the strip, middle                                                                | the whole card                     | the card that asks, the question, and its two answers in two halves styled differently, each saying what it does (note 3)                              |
 | Scoring card    | right side, while an era scores                                                        | 300 px wide (380)                  | each region in scoring order: both levels, points and the net; Next region, Skip to the end                                                            |
-| Panels          | middle of the screen                                                                   | 520 px wide                        | opening picks revealed, an era's scoring total, game over                                                                                              |
+| Panels          | middle of the screen                                                                   | 520 px wide                        | lead cards revealed, an era's scoring total, game over                                                                                                 |
 | Log drawer      | slides in from the right                                                               | half the width (pinned: a quarter) | the full log, top to bottom: oldest first, newest last                                                                                                 |
 | Details drawer  | slides in from the left                                                                | half the width                     | this game, records, the three Contingency decks, both abilities, how to read the map                                                                   |
 | Replay controls | in place of the hand                                                                   | the strip                          | first, back, play or pause, forward, last; "Move 3 of 6"                                                                                               |
@@ -285,7 +285,7 @@ built in #885:
 Claude's choices, not the owner's words (Decision (architect) on #885):
 
 - Slow is 1.2 s a beat and Fast 0.35 s, for the owner to tune. Instant shows each frame at once, as before.
-- Drawing a card, a hidden draw, the opening picks revealed, a region scored and a marker get no beat of their own:
+- Drawing a card, a hidden draw, the lead cards revealed, a region scored and a marker get no beat of their own:
   each sounds with the next event that has one. A region scored goes to the scoring walk, after the events before it.
 - The banner's line is the event's own log line ("SAE placed 1 influence in Poland for 1 point."), so the banner never
   says more than the log. Until the move ends, the screen keeps the numbers from before it.
@@ -336,7 +336,7 @@ the hand strip.
 | 9    | #775  | A card always opens whole, with room for its picture, from anywhere                       | #774                 |
 | 10   | #776  | The decision card, whose two answers read at a glance                                     | #770, #775           |
 | 11   | #777  | An era's scoring, region by region, then its total                                        | #775                 |
-| 12   | #779  | The opening picks and the end of the game as panels                                       | #775                 |
+| 12   | #779  | The lead cards and the end of the game as panels                                          | #775                 |
 | 13   | #780  | Replays and watching on the new screen; the Details drawer's contents                     | #770, #774           |
 | 14   | #781  | The tutorial coach beside the piece it explains                                           | #770, #772 to #774   |
 | 15   | #778  | One type scale, tabular numbers and SVG icons across the new screen                       | all of steps 3 to 14 |

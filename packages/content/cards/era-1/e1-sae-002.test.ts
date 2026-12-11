@@ -25,7 +25,7 @@ describeCard("e1-sae-002", "Handover of Hong Kong", [
     `,
   },
   {
-    it: "when LIO picks it as its opening card: the tag is still recorded and SAE spends 2 instead of 3",
+    it: "when LIO picks it as its lead card: the tag is still recorded and SAE spends 2 instead of 3",
     rival: "opening",
     story: `
       lasting:one country, two systems

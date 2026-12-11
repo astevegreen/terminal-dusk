@@ -18,7 +18,7 @@ const MOST_ANSWERS = 5000;
 
 /**
  * Plays the scenario from `seed`, started as packages/host/src/firstDeck.ts starts a game, to its end. Returns, per
- * turn, the side of each card play after the opening cards (`plays`), the turn each era started on (`eraTurns`)
+ * turn, the side of each card play after the lead cards (`plays`), the turn each era started on (`eraTurns`)
  * and the last state (`last`).
  */
 function playThrough(scenario: typeof FIRST_DECK_SCENARIO, seed: string) {

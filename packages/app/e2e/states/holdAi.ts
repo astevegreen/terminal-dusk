@@ -1,6 +1,6 @@
 // Holding back the AI's answers in a real game against the AI (#785; not a test file: only *.e2e.ts files are tests).
 // The AI answers from a Web Worker (src/vsAi/workerAi.ts) the moment a decision opens, so a screen that waits on it
-// ("SAE is playing…", "Waiting for SAE to decide…", the opening pick with only the player's pick in) is gone before a
+// ("SAE is playing…", "Waiting for SAE to decide…", the lead card with only the player's pick in) is gone before a
 // test can read it. This init script, like fixRandom, wraps the page's Worker before the app loads: while the hold is
 // on, each reply from a worker is queued instead of delivered, and the test lets them through one at a time. Nothing
 // in the app changes, and the session has no time-out, so a held game simply waits.

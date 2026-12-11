@@ -106,7 +106,7 @@ describe("the AI's answers depend only on the seeds and the human's answers", ()
     await playOut(quick.session, quick.standIn);
 
     const slow = start("lio", { hold: true });
-    // The human answers the opening pick while the AI's reply is still held.
+    // The human answers the lead card while the AI's reply is still held.
     await playOut(slow.session, slow.standIn, async () => {
       expect(slow.standIn.asked).toHaveLength(1);
       await pressFirst(slow.session);
@@ -126,7 +126,7 @@ describe("the AI's answers depend only on the seeds and the human's answers", ()
   });
 });
 
-describe("the opening picks", () => {
+describe("the lead cards", () => {
   it("the AI picks without waiting, and the human's frame never holds the AI's pick before the reveal", async () => {
     const { session, standIn } = start("lio");
     await flush();

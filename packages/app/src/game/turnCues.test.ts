@@ -14,7 +14,7 @@ const decision = (side: Side, kind: DecisionKind, group?: string): Decision => (
   ...(group === undefined ? {} : { simultaneousGroup: group }),
 });
 const pub = (pending: Decision[], status: GameStatus = ACTIVE) => ({ pending, status });
-/** The turn's opening pick, both sides at once. */
+/** The turn's lead card, both sides at once. */
 const opening = [decision("lio", "chooseCard", "g1"), decision("sae", "chooseCard", "g1")];
 
 describe("who is to move", () => {
@@ -34,7 +34,7 @@ describe("who is to move", () => {
 });
 
 describe("the thin banner names the rival when the viewer is not to move", () => {
-  it("says the rival is playing during its play, extra play or opening pick", () => {
+  it("says the rival is playing during its play, extra play or lead card", () => {
     expect(waitingText("lio", pub([decision("sae", "playCardAs")]))).toBe("SAE is playing…");
     expect(waitingText("lio", pub([decision("sae", "extraPlay")]))).toBe("SAE is playing…");
     expect(waitingText("sae", pub([decision("lio", "playCardAs")]))).toBe("LIO is playing…");

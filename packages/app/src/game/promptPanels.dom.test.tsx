@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // Prompts and panels on the game screen, mounted in a stand-in page: the List view's hint names the list's buttons
-// (#1093), the opening picks and the card in play are never open together (#1091), and a spend a trigger gives is
+// (#1093), the lead cards and the card in play are never open together (#1091), and a spend a trigger gives is
 // titled with the card that set the trigger up (#1094). Sizes in a real browser are in e2e/endPanels.e2e.ts.
 import type { CardId, Decision, GameEvent } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
@@ -75,7 +75,7 @@ describe("the hint for countries in List view (#1093)", () => {
   });
 });
 
-describe("the opening picks and the card in play are never open together (#1091)", () => {
+describe("the lead cards and the card in play are never open together (#1091)", () => {
   const revealed: GameEvent = {
     kind: "openingRevealed",
     visibility: "public",

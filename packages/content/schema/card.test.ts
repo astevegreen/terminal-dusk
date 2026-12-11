@@ -277,7 +277,7 @@ describe("card schema: steps at any depth", () => {
 describe("card schema and the engine", () => {
   it("gives a card the engine accepts: a game using it starts without an invalidRuleset error", () => {
     const parsed = cardSchema.parse({ ...validCard(), effect: [yesNo] });
-    // One turn of an opening card and one play needs two non-neutral cards in each hand.
+    // One turn of a lead card and one play needs two non-neutral cards in each hand.
     const sideCard = (id: string, affiliation: "lio" | "sae"): CardDef => ({
       id,
       era: "early",

@@ -74,7 +74,7 @@ const press = async (root: Element | null, text: string): Promise<void> => {
   await act(async () => found!.click());
 };
 
-describe("the opening picks panel", () => {
+describe("the lead cards panel", () => {
   it("shows nothing before the reveal, not even a pick's name", async () => {
     await show(frameWith(1, { inPlay: [], inPlayBy: [], playsMade: 0 }));
     expect(opening()).toBeNull();

@@ -23,7 +23,7 @@
   "chapters": [
     {
       "id": "opening",
-      "title": "Opening cards and events",
+      "title": "Lead cards and events",
       "steps": [
         {
           "piece": "hand",
@@ -32,7 +32,7 @@
             "side": "lio",
             "turn": 1
           },
-          "say": "Each turn starts with an opening card. You and SAE each pick one in secret, then both are shown together. An opening card is used only for its event: its action points are not spent. Pick Maastricht Treaty.",
+          "say": "Each turn starts with a lead card. You and SAE each pick one in secret, then both are shown together. A lead card is used only for its event: its action points are not spent. Pick Maastricht Treaty.",
           "allow": [
             {
               "kind": "chooseCard",
@@ -470,7 +470,7 @@
             "side": "lio",
             "turn": 3
           },
-          "say": "While the marker is on your side, you hold its step and every step below it. Networks and Orbit gives +1 in your realignments, and AI gives +1 on your interventions. Hypersonics gives an extra card play at the end of each turn, and reaching it raises Escalation. Quantum Computing makes SAE pick its opening card first, where you can see it, and moves the score 1 your way at each era's end. The first side to reach each step gets +1 on its next tech race draw.",
+          "say": "While the marker is on your side, you hold its step and every step below it. Networks and Orbit gives +1 in your realignments, and AI gives +1 on your interventions. Hypersonics gives an extra card play at the end of each turn, and reaching it raises Escalation. Quantum Computing makes SAE pick its lead card first, where you can see it, and moves the score 1 your way at each era's end. The first side to reach each step gets +1 on its next tech race draw.",
           "allow": [
             {
               "kind": "chooseAction",
@@ -486,7 +486,7 @@
                   "side": "lio"
                 }
               ],
-              "say": "While the marker is on your side, you hold its step and every step below it. Networks and Orbit gives +1 in your realignments, and AI gives +1 on your interventions. Hypersonics gives an extra card play at the end of each turn, and reaching it raises Escalation. Quantum Computing makes SAE pick its opening card first, where you can see it, and moves the score 1 your way at each era's end. The first side to reach each step gets +1 on its next tech race draw.",
+              "say": "While the marker is on your side, you hold its step and every step below it. Networks and Orbit gives +1 in your realignments, and AI gives +1 on your interventions. Hypersonics gives an extra card play at the end of each turn, and reaching it raises Escalation. Quantum Computing makes SAE pick its lead card first, where you can see it, and moves the score 1 your way at each era's end. The first side to reach each step gets +1 on its next tech race draw.",
               "allow": [
                 {
                   "kind": "chooseAction",

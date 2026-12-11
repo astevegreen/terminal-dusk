@@ -119,7 +119,7 @@ describe("tab order", () => {
     // Details is in the strip's menu and the newest line in the thin banner under the strip (#770), and the two panels
     // they open come right after, so the keyboard reaches an open panel next (opening one also moves the keyboard into
     // it). The map's region buttons (issue #366) come next, as the map does on screen; the decision's region for
-    // answers sits between the map and the hand strip (L7, #487; L6, #486). The opening pick's choices are on the
+    // answers sits between the map and the hand strip (L7, #487; L6, #486). The lead card's choices are on the
     // lifted cards, so that region is empty.
     const marks = [
       at('class="game-details-button"'),

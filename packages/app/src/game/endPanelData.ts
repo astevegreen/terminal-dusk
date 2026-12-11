@@ -1,11 +1,11 @@
-// What the opening-picks panel and the game-over panel read from a frame (#779). Pure functions of the frame's public
+// What the lead-cards panel and the game-over panel read from a frame (#779). Pure functions of the frame's public
 // part and its events: the UI works out nothing about the rules (Hard rule 2), it only picks the fields to show.
 import type { CardId, GameEvent, PublicState, Side } from "@terminal-dusk/engine";
 import { regionNamer } from "../displayText.ts";
 
 export type OpeningPick = { card: CardId; by: Side };
 
-/** The opening picks of the newest `openingRevealed` event seen: `turn` is the turn it came in, `seq` the frame's. */
+/** The lead cards of the newest `openingRevealed` event seen: `turn` is the turn it came in, `seq` the frame's. */
 export type OpeningMemory = { seq: number; turn: number; picks: OpeningPick[] | null };
 
 export const NO_OPENING: OpeningMemory = { seq: -1, turn: -1, picks: null };
