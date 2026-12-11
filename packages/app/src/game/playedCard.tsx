@@ -99,6 +99,14 @@ function PlayedCardInner({ chip, rules, art, folds, children }: PlayedCardProps)
     if (next === "cancel") cancel.current?.focus();
   }, [shut, intervene.on]);
 
+  // When the picks panel closes and the card shows again, the keyboard goes onto its first button (the panel's
+  // Continue, which had it, is gone).
+  const wasCovered = useRef(false);
+  useEffect(() => {
+    if (wasCovered.current && !covered && !shut) card.current?.querySelector<HTMLElement>("button")?.focus();
+    wasCovered.current = covered;
+  }, [covered, shut]);
+
   // Open: Escape folds it to its tab, as does anything else opening; a tap elsewhere leaves it open, unless the
   // decision asks for countries, when a tap on the map folds it again.
   useEffect(() => {

@@ -31,8 +31,9 @@ export const showsCard = (beat: BeatLike, speed: MoveSpeed): boolean =>
 export function beatLength(beat: BeatLike, speed: MoveSpeed): number {
   if (showsCard(beat, speed)) return beatMs(speed) * CARD_BEATS;
   // The opening's bid is the payoff of the player's first choice: it stays long enough to read (#1086), for the viewer's
-  // own bid too. Tapping or Skip still moves on.
-  if (beat.event.kind === "openingBid") return beatMs(speed) * OPENING_BID_BEATS;
+  // own bid too. Tapping or Skip still moves on. Fast keeps its one quick beat: a player who chose it wants no hold,
+  // and a long hold would leave keyboard focus off the page for over half a second (keyboard.e2e).
+  if (beat.event.kind === "openingBid" && speed !== "fast") return beatMs(speed) * OPENING_BID_BEATS;
   return drawLength(beat.event, beat.own ? ownBeatMs(speed) : beatMs(speed));
 }
 

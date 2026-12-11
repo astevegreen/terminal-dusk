@@ -49,6 +49,7 @@ describe("how long the beat lasts", () => {
     expect(beatLength({ event: bid, own: false }, "normal")).toBe(BEAT_MS.normal * OPENING_BID_BEATS);
     expect(beatLength({ event: bid, own: true }, "normal")).toBeGreaterThanOrEqual(2000);
     expect(beatLength({ event: bid, own: true }, "instant")).toBe(0);
+    expect(beatLength({ event: bid, own: true }, "fast")).toBe(BEAT_MS.fast);
   });
 
   it("keeps a draw's longer beat and every other event's own", () => {

@@ -18,8 +18,8 @@ export const ASKS_COUNTRIES: ReadonlySet<Decision["kind"]> = new Set(["placeInfl
 export function playedCardOf(frame: Frame, waiting: Decision | null): CardId | undefined {
   if (waiting === null || !(ABOUT_THE_PLAY.has(waiting.kind) || ASKS_COUNTRIES.has(waiting.kind))) return undefined;
   const pub = frame.view.public;
-  const inPlay = pub.inPlay[0];
-  return inPlay === undefined ? undefined : (askingCard(pub.stack) ?? inPlay);
+  // A trigger's spend can wait with nothing in play (the rival's card already gone): its setup card still holds it.
+  return askingCard(pub.stack) ?? pub.inPlay[0];
 }
 
 /** The decisions whose choices go on cards lifted from the hand; a card opened at any other time shows Close. */
