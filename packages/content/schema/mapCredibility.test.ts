@@ -1,6 +1,6 @@
 // A scenario map's Credibility (#1068): the requirement per Escalation band, the band edges and the gap's move are
-// scenario data, refused at their path when the engine's createGame would refuse them. Every shipped scenario leaves
-// Credibility off until the owner picks the numbers (docs/proposals/credibility.md, "Numbers").
+// scenario data, refused at their path when the engine's createGame would refuse them. The owner picked table B on
+// 11 Dec 2026 (docs/proposals/credibility.md, "Numbers"): the six-region scenario carries it.
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import raw from "../scenarios/six-region-map.json" with { type: "json" };
@@ -69,12 +69,38 @@ describe("a scenario map's Credibility", () => {
   });
 });
 
-describe("Credibility is off in every shipped scenario until the owner picks the numbers", () => {
+describe("Credibility is on, with table B, in every shipped scenario on the six-region map", () => {
   const dir = new URL("../scenarios/", import.meta.url);
   const files = readdirSync(dir).filter((f) => f.endsWith(".json"));
+  const read = (file: string): Data => JSON.parse(readFileSync(new URL(file, dir), "utf8")) as Data;
+  const tableB = (
+    JSON.parse(
+      readFileSync(new URL("../../../docs/proposals/credibility-numbers/b-middle.json", import.meta.url), "utf8"),
+    ) as { credibility: Credibility }
+  ).credibility;
 
-  it.each(files)("%s has no Credibility", (file) => {
-    const scenario = JSON.parse(readFileSync(new URL(file, dir), "utf8")) as Data;
-    expect(scenario.map?.credibility).toBeUndefined();
+  it('table B is 3 / 2 / 0 by Escalation band, and a gap moves the track 1 (owner, 11 Dec 2026: "Table B")', () => {
+    expect(tableB).toEqual({
+      bands: [
+        { from: 0, required: 3 },
+        { from: 3, required: 2 },
+        { from: 5, required: 0 },
+      ],
+      gap: 1,
+    });
+  });
+
+  const sixRegion = files.filter((f) => read(f).id === "six-region-map");
+
+  it("finds the six-region scenario", () => {
+    expect(sixRegion).toEqual(["six-region-map.json"]);
+  });
+
+  it.each(sixRegion)("%s has exactly table B", (file) => {
+    expect(read(file).map?.credibility).toEqual(tableB);
+  });
+
+  it.each(files.filter((f) => !sixRegion.includes(f)))("%s has no table: it is not on the six-region map", (file) => {
+    expect(read(file).map?.credibility).toBeUndefined();
   });
 });

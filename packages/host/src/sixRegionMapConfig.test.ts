@@ -6,6 +6,7 @@ import {
   FIRST_DECK_NOTE,
   SIX_REGION_MAP_NOTE,
   firstDeckConfig,
+  scenario2025To2027Config,
   sixRegionMapConfig,
   sixRegionMapPlaysConfig,
 } from "./firstDeck.ts";
@@ -16,6 +17,18 @@ describe("sixRegionMapConfig", () => {
     expect(map).toEqual(SIX_REGION_MAP_SCENARIO.map);
     expect(map?.regions).toHaveLength(6);
     expect(map?.countries).toHaveLength(42);
+  });
+  it('plays with Credibility on, table B (owner, 11 Dec 2026: "Table B"), in the base game and 2025-2027 alike', () => {
+    const tableB = {
+      bands: [
+        { from: 0, required: 3 },
+        { from: 3, required: 2 },
+        { from: 5, required: 0 },
+      ],
+      gap: 1,
+    };
+    expect(sixRegionMapConfig().setup.map?.credibility).toEqual(tableB);
+    expect(scenario2025To2027Config().setup.map?.credibility).toEqual(tableB);
   });
   it("is otherwise the first-deck config: the same hands, draw pile, turns, plays, hand size and eras", () => {
     expect(sixRegionMapConfig().setup).toEqual({ ...firstDeckConfig().setup, map: SIX_REGION_MAP_SCENARIO.map });
