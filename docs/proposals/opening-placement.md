@@ -156,6 +156,9 @@ points of noise either way, so the brackets overstate how much one choice matter
 than real players, who would pick well. List A drifts SAE's way as the amount grows (SAE's seven battlegrounds); List
 B drifts LIO's way. Without the no-control limit, List B gives SAE about 5 points more.
 
+**The decided setting, List B at 7 each with no limit** (one more sweep, 2,000 games): LIO wins 44% (32-54), close
+to List B's no-control line and 9 points better for LIO than today's 35%.
+
 **Repeat** (about 10 minutes a sweep line on this PC; the eight run side by side in about 15):
 
 ```
@@ -163,6 +166,7 @@ node tools/balance/run.mjs --scenario six-region --games 1000 --seed op1 --lio-t
 node tools/balance/run.mjs --scenario six-region --games 1000 --seed op1 --lio-tier medium --sae-tier medium --numbers docs/proposals/opening-placement/spread-4.json
 node docs/proposals/opening-placement/sweep.mjs . B 6 nocontrol 20 100 <a folder outside the repo>/sweep-B6.json
 node docs/proposals/opening-placement/sweep.mjs . B 6 free 20 100 <a folder outside the repo>/sweep-B6-free.json   # the "none" rows
+node docs/proposals/opening-placement/sweep.mjs . B 7 free 20 100 <a folder outside the repo>/sweep-B7-free.json   # the decided setting
 ```
 
 ## Still to build (after the owner's answers)
