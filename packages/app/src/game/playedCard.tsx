@@ -17,6 +17,7 @@ import type { CardRules } from "../displayText.ts";
 import type { StripChip } from "./handCards.tsx";
 import { cssLength } from "./map/uiScale.ts";
 import { announceOpen, onOtherOpen } from "./openOne.ts";
+import { useScreenFlags } from "../screenFlags.tsx";
 import "./playedCard.css";
 
 /** The card in play's "Intervene" step, as the action menu's prompt takes it (decisionPrompts.tsx). */
@@ -82,6 +83,8 @@ type PlayedCardProps = Readonly<{
 function PlayedCardInner({ chip, rules, art, folds, children }: PlayedCardProps) {
   const { folded, setFolded, intervene } = usePlayed();
   const shut = intervene.on || (folded ?? folds);
+  // The opening picks panel shows over it: never both at once (#1091); after Continue the card shows as it was.
+  const covered = useScreenFlags().opening;
   const card = useRef<HTMLDivElement>(null);
   const tab = useRef<HTMLButtonElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);
@@ -148,13 +151,13 @@ function PlayedCardInner({ chip, rules, art, folds, children }: PlayedCardProps)
         data-side={chip.side}
         data-testid="played-card"
         tabIndex={-1}
-        hidden={shut}
+        hidden={shut || covered}
       >
         <CardFace chip={chip} rules={rules} art={art}>
           {children(step)}
         </CardFace>
       </div>
-      {shut && (
+      {shut && !covered && (
         <div className="game-played-tab" data-side={chip.side} data-testid="played-tab">
           <button
             ref={tab}

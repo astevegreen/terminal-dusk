@@ -11,6 +11,9 @@ import type { MoveSpeed } from "./moveSpeed.ts";
 /** A shown card's beat lasts this many times another event's: it comes up, holds to be read, and folds away. */
 export const CARD_BEATS = 3;
 
+/** The opening bid's reveal lasts this many beats (3.5 s at Normal), so it is still there 2 s after the bid (#1086). */
+export const OPENING_BID_BEATS = 5;
+
 /** The card a beat shows large: whose play, which card, its use, the points it spent when its frame says, and whether
  *  it is the viewer's own play (its face then shows the points the hand showed, modifiers and all, #914). */
 export type CardShown = { side: Side; card: CardId; as: PlayUse; points: number | null; own: boolean };
@@ -27,6 +30,9 @@ export const showsCard = (beat: BeatLike, speed: MoveSpeed): boolean =>
  */
 export function beatLength(beat: BeatLike, speed: MoveSpeed): number {
   if (showsCard(beat, speed)) return beatMs(speed) * CARD_BEATS;
+  // The opening's bid is the payoff of the player's first choice: it stays long enough to read (#1086), for the viewer's
+  // own bid too. Tapping or Skip still moves on.
+  if (beat.event.kind === "openingBid") return beatMs(speed) * OPENING_BID_BEATS;
   return drawLength(beat.event, beat.own ? ownBeatMs(speed) : beatMs(speed));
 }
 

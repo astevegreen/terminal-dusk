@@ -196,3 +196,9 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   Not done in #1043: gate files are off limits there. [10 Dec 2026, #1043]
 - No leak test plays a game resumed with Continue game (#1009): `packages/app/src/vsAi/session.seedPath.leaks.test.ts`
   follows the seed through a new AI game only; add a resumed game to it. [11 Dec 2026, reviewer on #1060]
+- The "event first or points first" question is asked even when the tech race is closed to the side (it already tried this turn,
+  or holds Quantum Computing), where the order changes nothing; the UI cannot tell (hard rule 2), so the engine would have
+  to skip the question. `packages/engine/src/play.ts:69`. [11 Dec 2026, #1083]
+- With the card in play open and "Intervene" tapped, the thin banner still says only "spend all N points on one action": no hint
+  tells where the countries are, on the map or in the List (the hint shows only when no card in play is shown).
+  `packages/app/src/promptChoices.tsx` (CountryHint). [11 Dec 2026, #1093]
