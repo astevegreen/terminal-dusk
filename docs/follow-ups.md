@@ -23,6 +23,7 @@ request for any blockers, and deletes the numbers here.
   until 15 Dec)
 - 1017, 1018, 1023, 1024, 1026, 1029, 1036, 1037, 1044, 1045, 1046, 1047, 1048, 1049, 1050, 1051 (10 Dec day run:
   agy did not answer)
+- 1052, 1061, 1063 (11 Dec day run: agy did not answer; Gemini out until 12 Dec, Claude models until 15 Dec)
 
 ## Rules engine and content
 
@@ -70,7 +71,6 @@ request for any blockers, and deletes the numbers here.
   sets it only with a map), and the app hides the "Era not shown yet" line (status bar and Details panel) instead of
   showing it; the rules and goldens do not change. Owner, 1 Dec 2026: "I approve all the recommendations from the
   decisions for owner." Delete this bullet when the engine ever sets an era without a map. [27 Nov 2026, #669]
-- `docs/architecture.md` Decision 6's "Rules out: UI code reading anything other than frames" has the same literal reading as Decision 3 had (the app also reads `match` rows for My games and Replays); reword it the same way. [10 Dec 2026, architect on #1014]
 - `migrations/graphql.test.ts` only proves "no data" while the pg_graphql extension is off (as on the stack today); if the extension is ever enabled, add a function (RPC) field to its query and mutation and make it fail while the extension is unexpectedly on. [11 Dec 2026, #1057]
 
 ## Tests and tooling
@@ -185,3 +185,5 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - `tools/gates/e2e-durations.json` still lists `replayMap.e2e.ts` (86 s), which #1043 merged into `replayScreen.e2e.ts` (one finished
   game now serves both, saving about 160 s of CI e2e time); re-record it with the gate's `--record` so the shards balance.
   Not done in #1043: gate files are off limits there. [10 Dec 2026, #1043]
+- No leak test plays a game resumed with Continue game (#1009): `packages/app/src/vsAi/session.seedPath.leaks.test.ts`
+  follows the seed through a new AI game only; add a resumed game to it. [11 Dec 2026, reviewer on #1060]
