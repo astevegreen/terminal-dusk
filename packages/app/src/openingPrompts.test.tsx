@@ -50,6 +50,35 @@ describe("the bidContingency prompt", () => {
     expect(html).toContain("<li>Bid 1</li><li>Bid 9</li>");
   });
 
+  it("says in one line, under the numbers, why the track starts at SAE +7 (#1102)", () => {
+    const html = renderToString(
+      createElement(decisionPrompts.bidContingency, {
+        ...promptProps(bid("lio"), () => {}),
+        contingency: DECKS,
+        score: 7,
+        place: "banner",
+      }),
+    );
+    expect(html).toContain(
+      "The score track starts at SAE +7, to even the game: played from the middle, LIO won far more games than SAE.",
+    );
+    expect(html.indexOf("Bid 9")).toBeLessThan(html.indexOf("The score track starts"));
+  });
+
+  it("says nothing of the start when the track is even or leans to LIO, or the frame gives no score", () => {
+    for (const score of [undefined, 0, -3]) {
+      const html = renderToString(
+        createElement(decisionPrompts.bidContingency, {
+          ...promptProps(bid("lio"), () => {}),
+          contingency: DECKS,
+          score,
+          place: "banner",
+        }),
+      );
+      expect(html, String(score)).not.toContain("The score track starts");
+    }
+  });
+
   it("offers no number when the frame gives no decks", () => {
     const props = promptProps(bid("lio"), () => {});
     expect(buttonsOf(createElement(decisionPrompts.bidContingency, props))).toEqual([]);
@@ -76,6 +105,26 @@ describe("the bid on the game screen", () => {
     const numbers = [...new Set(start.view.public.contingency!.lio.left)].sort((a, b) => a - b);
     expect(numbers.length).toBeGreaterThan(1);
     expect(buttons.map((b) => b.text)).toEqual(numbers.map((n) => `Bid ${n}`));
+  });
+
+  it("shows the reason for the +7 start at turn 1's first prompt of a normal game, but not in the tutorial, whose coach says it (#1102)", () => {
+    const made = createLocalMatch(firstDeckRuleset, sixRegionMapConfig(), "opening-start", () => 0);
+    if (!made.ok) throw new Error(made.error.code);
+    let frame: Frame | null = null;
+    made.value.transportFor("lio").subscribe((f) => (frame = f))();
+    const data = {
+      frame: frame!,
+      label: (card: string) => card,
+      question: () => undefined,
+      affiliation: () => "neutral",
+      played: undefined,
+      handPoints: undefined,
+    } as unknown as PromptData;
+    expect(frame!.view.public.score).toBe(7);
+    const line = "The score track starts at SAE +7, to even the game";
+    expect(renderToString(<>{waitingPrompt(data, () => {}, "banner")}</>)).toContain(line);
+    const coached = { ...data, unavailable: () => null } as unknown as PromptData;
+    expect(renderToString(<>{waitingPrompt(coached, () => {}, "banner")}</>)).not.toContain(line);
   });
 });
 

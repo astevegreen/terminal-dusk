@@ -22,6 +22,28 @@
   ],
   "chapters": [
     {
+      "id": "tracks",
+      "title": "The two tracks",
+      "steps": [
+        {
+          "piece": "status",
+          "when": {
+            "start": true
+          },
+          "say": [
+            "The score track starts 7 steps towards SAE, at SAE +7, to even the game: played from the middle, LIO won far more games than SAE.",
+            "Escalation runs from 0 to 6. At 3, Eastern Europe and Central Asia closes to interventions and realignments. At 4, East and South Asia closes as well, and at 5, Europe. Placing is never blocked. Escalation falls by 1 at each turn's end. At 6 there is a crisis: whoever caused it draws from their deck, loses that much score, and Escalation drops back to 3."
+          ],
+          "style": "hint",
+          "until": {
+            "decision": "chooseCard",
+            "side": "lio",
+            "turn": 1
+          }
+        }
+      ]
+    },
+    {
       "id": "opening",
       "title": "Lead cards and events",
       "steps": [
@@ -112,7 +134,9 @@
           }
         },
         {
-          "piece": { "country": "mexico" },
+          "piece": {
+            "country": "mexico"
+          },
           "when": {
             "decision": "placeInfluence",
             "side": "lio"
@@ -225,7 +249,10 @@
             "side": "lio",
             "turn": 2
           },
-          "say": "Turn 2: both hands fill back up to 8. Pick Partnership for Peace, and keep Desert Storm Coalition, Budapest Memorandum and Second Chechen War for the next chapters.",
+          "say": [
+            "Turn 2: both hands fill back up to 8. Pick Partnership for Peace, and keep Desert Storm Coalition, Budapest Memorandum and Second Chechen War for the next chapters.",
+            "At the end of turn 3, Era 1 is over, and every region scores in turn. In each region a side scores only its highest level: present (it controls at least one country), ahead (more countries and more battlegrounds than its rival), or every battleground. Each battleground controlled adds 1. The score track moves by the difference, but one era's scoring moves it at most 10 steps."
+          ],
           "allow": [
             {
               "kind": "chooseCard",
@@ -315,7 +342,7 @@
     },
     {
       "id": "escalation-realign",
-      "title": "Escalation and realigning",
+      "title": "Credibility and realigning",
       "steps": [
         {
           "piece": "status",
@@ -325,7 +352,6 @@
             "turn": 2
           },
           "say": [
-            "Escalation runs from 0 to 6. At 3, Eastern Europe and Central Asia closes to interventions and realignments. At 4, East and South Asia closes as well, and at 5, Europe. Placing is never blocked. Escalation falls by 1 at each turn's end. At 6 there is a crisis: whoever caused it draws from their deck, loses that much score, and Escalation drops back to 3.",
             "Credibility: at each turn's end, each side must have spent intervention points that turn: 2 while Escalation is 0 to 4, and none at 5 or 6. A side that falls short gives its rival 1 step on the score track. Placing influence, realigning, playing a card for its event and the tech race do not count.",
             "Play Budapest Memorandum for its {cardPoints:e1-lio-002} points and realign: each point is one attempt, on a country where SAE has influence, in a region that is still open."
           ],
@@ -525,8 +551,7 @@
             "event": "regionScored"
           },
           "say": [
-            "Era 1 is over, and every region scores in turn. In each region a side scores only its highest level: present (it controls at least one country), ahead (more countries and more battlegrounds than its rival), or every battleground. Each battleground controlled adds 1. The score track moves by the difference, but one era's scoring moves it at most 10 steps.",
-            "You win at once by reaching your end of the track. Otherwise, after 2025 scores, the side the track leans towards wins. If it's even, the side ahead on the tech race wins, and if that's even too, it's a draw. The track started 7 steps towards SAE.",
+            "You win at once by reaching your end of the track. Otherwise, after 2025 scores, the side the track leans towards wins. If it's even, the side ahead on the tech race wins, and if that's even too, it's a draw.",
             "LIO's ability, Resilient institutions: the first time each turn a draw from your own deck shows a 1, it is set aside and you draw again. SAE's ability, Unified command: after SAE plays its own card for its event, its next card played for points that turn counts 1 more.",
             "That's the coaching. From here it's a normal game."
           ],
@@ -538,8 +563,7 @@
                 }
               ],
               "say": [
-                "Era 1 is over, and every region scores in turn. In each region a side scores only its highest level: present (it controls at least one country), ahead (more countries and more battlegrounds than its rival), or every battleground. Each battleground controlled adds 1. The score track moves by the difference, but one era's scoring moves it at most 10 steps.",
-                "You win at once by reaching your end of the track. Otherwise, after 2025 scores, the side the track leans towards wins. If it's even, the side ahead on the tech race wins, and if that's even too, it's a draw. The track started 7 steps towards SAE.",
+                "You win at once by reaching your end of the track. Otherwise, after 2025 scores, the side the track leans towards wins. If it's even, the side ahead on the tech race wins, and if that's even too, it's a draw.",
                 "LIO's ability, Resilient institutions: the first time each turn a draw from your own deck shows a 1, it is set aside and you draw again. SAE's ability, Unified command: after SAE plays its own card for its event, its next card played for points that turn counts 1 more.",
                 "That's the coaching."
               ]

@@ -68,6 +68,8 @@ Decided by the owner on 28 October 2026, in chat, answering the questions of `do
   1,000 games; `docs/proposals/map-balance.md`). The start is the number to retune when cards or the AI change.
   Kept at 7 after the abilities and the AI's Unified command play (owner, 27 Nov 2026, in chat: "Keep both"):
   Medium against Medium, LIO 47% (94-102, 4 draws, 200 games); Hard against Hard, LIO 60% (60-38, 2 draws).
+  The player is told why (owner, 11 Dec 2026, #1102): one line under the opening's bid in a normal game, and the
+  tutorial's first hint (`docs/design/tutorial.md`, "Before turn 1: the two tracks"). Both give this balance reason only.
 - **Taiwan and Crimea at the start** (owner: "LIO 3 / SAE 1", then Taiwan lowered by the X15 balance pass). Taiwan
   LIO 2, aligned but short of control at stability 3 (owner, 29 Oct: option 1 of `docs/proposals/map-balance.md`,
   #472; LIO 3 won about 63% of Medium-vs-Medium games, LIO 2 about 54%); Crimea SAE 1, a foothold without control at stability 2. Every other country starts empty until the opening:

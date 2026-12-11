@@ -1,9 +1,10 @@
-// Zoomed in, a country's plaque never lies under the region header, the move's notes or the picture's credit (#1087).
-// Those three are drawn over the map's edges, and the map goes on under them where it is panned or zoomed, so a plaque
-// that meets one has its name and numbers cut across or hidden by it. Once the view settles, such a plaque is put
-// aside: its marker gets `data-covered`, which hides the plaque (markers.css) until the view moves it clear. The
-// country's button is untouched, so the map reads out and answers as before. Only on a zoomed view: the whole map frames
-// its plaques clear of the edges already.
+// Zoomed in, a country's plaque never lies under what the screen draws over the map's edges: the region header, the
+// move's notes, the picture's credit (#1087), and the status strip, the thin banner under it, the map's view buttons
+// and the hand strip (#1034). The map goes on under them where it is panned or zoomed, so a plaque that meets one has
+// its name and numbers cut across or hidden by it. Once the view settles, such a plaque is put aside: its marker gets
+// `data-covered`, which hides the plaque (markers.css) until the view moves it clear. The country's button is
+// untouched, so the map reads out and answers as before. Only on a zoomed view: the whole map frames its plaques clear
+// of the edges already.
 
 export type Box = { left: number; top: number; right: number; bottom: number };
 
@@ -21,12 +22,18 @@ export const COVER_SETTLE_MS = 100;
 
 const boxOf = (el: Element): Box => el.getBoundingClientRect();
 
-/** What lies over the map's edges now: the header and its arrows, each of the move's notes, and the credit. */
+/** The pieces of the screen drawn over the map's edges, outside the map's own box: the status strip, the thin banner
+ *  and the hand strip. */
+const SCREEN_COVERS = ".game-top, .game-prompt, .game-strip";
+
+/** What lies over the map's edges now: the header and its arrows, the view buttons, each of the move's notes, the
+ *  credit, and the strips of the screen. */
 function coversOf(area: HTMLElement): Box[] {
-  const game = area.closest(".game");
+  const game = area.closest(".game, .replay");
   const found = [
-    ...(area.closest(".dm")?.querySelectorAll(".dm-header, .dm-credit") ?? []),
+    ...(area.closest(".dm")?.querySelectorAll(".dm-header, .dm-credit, .dm-tools") ?? []),
     ...(game?.querySelectorAll(":scope > .move-notes > *") ?? []),
+    ...(game?.querySelectorAll(SCREEN_COVERS) ?? []),
   ];
   return found.map(boxOf).filter((b) => b.right > b.left && b.bottom > b.top);
 }
@@ -62,7 +69,9 @@ export function watchCovers(area: HTMLElement, wrapper: HTMLElement): () => void
   mutations?.observe(wrapper, { attributes: true, attributeFilter: ["style", "data-form", "data-whole"] });
   const sizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(later);
   sizes?.observe(area);
-  const others = area.closest(".game")?.querySelectorAll(":scope > .move-notes, .dm-header");
+  const others = area
+    .closest(".game, .replay")
+    ?.querySelectorAll(`:scope > .move-notes, .dm-header, .dm-tools, ${SCREEN_COVERS}`);
   others?.forEach((el) => sizes?.observe(el));
   later();
   return () => {

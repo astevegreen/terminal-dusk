@@ -164,8 +164,16 @@ export function DecisionCard({
   question,
   asking,
   big,
+  note,
   children,
-}: Readonly<{ questionId: string; question: string; asking?: ReactNode; big: boolean; children: ReactNode }>) {
+}: Readonly<{
+  questionId: string;
+  question: string;
+  asking?: ReactNode;
+  big: boolean;
+  note?: string | undefined;
+  children: ReactNode;
+}>) {
   return (
     <section
       role="group"
@@ -179,6 +187,7 @@ export function DecisionCard({
         </p>
       )}
       {children}
+      {note !== undefined && <p className="decision-note">{note}</p>}
       {/* Last in the page order, so the keyboard lands on the first answer, not here; first on the screen (order). */}
       {asking}
     </section>
@@ -197,10 +206,13 @@ export function Choices({
   place,
   unavailable,
   asking,
+  note,
 }: Readonly<{
   decision: Decision;
   question: string;
   choices: Choice[];
+  /** One line of background under the choices, such as why the score track starts where it does (#1102); left out, none. */
+  note?: string | undefined;
   onAnswer?: ((value: AnswerValue) => void) | undefined;
   place?: PromptPlace | undefined;
   /** The card that asks, as a button that opens it whole (game/askingCard.tsx, #776); drawn on the decision card. */
@@ -242,7 +254,13 @@ export function Choices({
     const own = choices.filter((choice) => choice.cards === undefined && choice.country === undefined);
     if (own.length === 0) return null;
     return (
-      <DecisionCard questionId={questionId} question={question} asking={asking} big={own.some((c) => c.half)}>
+      <DecisionCard
+        questionId={questionId}
+        question={question}
+        asking={asking}
+        big={own.some((c) => c.half)}
+        note={note}
+      >
         <ChoiceButtons choices={own} onAnswer={onAnswer} unavailable={unavailable} whyId={`${questionId}-why-banner`} />
       </DecisionCard>
     );
@@ -259,6 +277,7 @@ export function Choices({
           ))}
         </ul>
       )}
+      {note !== undefined && <p className="decision-note">{note}</p>}
     </section>
   );
 }

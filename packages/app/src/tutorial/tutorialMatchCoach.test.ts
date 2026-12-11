@@ -20,10 +20,13 @@ const start = (): TutorialSession =>
     makeAi: standInAi().makeAi,
   });
 
-/** A started session played through the opening before turn 1 (#1073), at the lesson's first step. */
+/**
+ * A started session played through the opening before turn 1 (#1073), at the lesson's first coach step: the tracks hint
+ * (#1100) shows before it, from the first frame, and limits nothing.
+ */
 async function atFirstStep(): Promise<TutorialSession> {
   const started = start();
-  await playUntil(started, (s) => s.match!.coaching().text !== null);
+  await playUntil(started, (s) => s.match!.coaching().style === "coach");
   return started;
 }
 

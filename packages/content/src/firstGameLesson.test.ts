@@ -93,13 +93,14 @@ describe("its first cards", () => {
 });
 
 describe("its coaching lines", () => {
-  it("are chapters 1-7, with the design doc's titles", () => {
+  it("are the two tracks before turn 1, then chapters 1-7, with the design doc's titles", () => {
     expect(lesson.chapters.map((c) => c.title)).toEqual([
+      "The two tracks",
       "Lead cards and events",
       "Influence and control",
       "Rival cards",
       "Intervene and the Contingency deck",
-      "Escalation and realigning",
+      "Credibility and realigning",
       "The tech race",
       "Scoring, winning and the abilities",
     ]);
@@ -107,9 +108,9 @@ describe("its coaching lines", () => {
 
   it("are every quoted line of chapters 1-7 and the asides, in order, word for word with the doc's example numbers", () => {
     const lines = quotes(
-      section("**1. Lead cards and events**", "The hint stays until the first step of the next chapter shows"),
+      section("**Before turn 1: the two tracks**", "The hint stays until the first step of the next chapter shows"),
     );
-    expect(lines).toHaveLength(27);
+    expect(lines).toHaveLength(28);
     const asides = (lesson.asides ?? []).map((a) => a.say);
     expect([...steps.flatMap((s) => said(s.say)), ...asides].map((l) => fill(l))).toEqual(lines);
   });
@@ -126,7 +127,7 @@ describe("its coaching lines", () => {
 
   it("chapter 1 shows SAE's event line together with Maastricht's, so it stays until LIO's next play (owner)", () => {
     approved("SAE's event line stays until LIO's next play");
-    expect(lesson.chapters[0]!.steps).toHaveLength(2);
+    expect(lesson.chapters.find((c) => c.id === "opening")!.steps).toHaveLength(2);
     const says = [step("opening", 1).say, ...variantSays("opening", 1)];
     for (const say of says) expect(fill(say).split("\n\n")[0]).toMatch(/^SAE picked Handover of Hong Kong\./);
     expect(step("opening", 1)).toMatchObject({ until: { decision: "playCardAs", side: "lio", turn: 1 } });
@@ -134,11 +135,11 @@ describe("its coaching lines", () => {
 
   it('chapter 7 ends a free game, which is over by then, with "That\'s the coaching." (owner)', () => {
     const own = fill(step("scoring", 0).say).split("\n\n");
-    expect(own[3]).toBe("That's the coaching. From here it's a normal game.");
+    expect(own[2]).toBe("That's the coaching. From here it's a normal game.");
     const variants = step("scoring", 0).variants ?? [];
     expect(variants.map((v) => v.if)).toEqual([[{ kind: "gameOver" }]]);
     const free = fill(variants[0]!.say).split("\n\n");
-    expect(free).toEqual([...own.slice(0, 3), approved("That's the coaching.")]);
+    expect(free).toEqual([...own.slice(0, 2), approved("That's the coaching.")]);
   });
 
   it("chapter 3, with Rwandan Genocide, with before and after equal, and with both, reads as approved", () => {
@@ -197,6 +198,62 @@ describe("its coaching lines", () => {
     slotted("escalation-realign", 0, ["cardPoints:e1-lio-002"]);
     slotted("tech-race", 1, ["cardPoints:e1-sae-004", "eventPoints:e1-sae-004", "techRaceCost:lio"]);
     slotted("tech-race", 2, ["cardPoints:e1-sae-004"]);
+  });
+});
+
+describe("the order of the lessons (#1100, #1102)", () => {
+  /** The chapter and step index of the one step whose lines include `fragment`. */
+  const where = (fragment: string): { chapter: string; index: number; step: ReturnType<typeof step> } => {
+    const found = lesson.chapters.flatMap((c) =>
+      c.steps
+        .map((s, index) => ({ chapter: c.id, index, step: s }))
+        .filter((x) => said(x.step.say).some((l) => l.includes(fragment))),
+    );
+    expect(found, fragment).toHaveLength(1);
+    return found[0]!;
+  };
+  const chapterIndex = (id: string): number => lesson.chapters.findIndex((c) => c.id === id);
+
+  it("starts with a hint on the status strip, shown from the lesson's start until the first lead card is asked", () => {
+    expect(lesson.chapters[0]!.id).toBe("tracks");
+    expect(lesson.chapters[0]!.steps).toHaveLength(1);
+    expect(step("tracks", 0)).toMatchObject({
+      when: { start: true },
+      style: "hint",
+      piece: "status",
+      until: { decision: "chooseCard", side: "lio", turn: 1 },
+    });
+  });
+
+  it("explains why the track starts at SAE +7 at the start, in the words the doc quotes, and no longer at the end", () => {
+    const start = where("The score track starts 7 steps towards SAE");
+    expect(start).toMatchObject({ chapter: "tracks", index: 0 });
+    expect(said(start.step.say)[0]).toBe(
+      approved(
+        "The score track starts 7 steps towards SAE, at SAE +7, to even the game: played from the middle, LIO won far more games than SAE.",
+      ),
+    );
+    for (const s of lesson.chapters.find((c) => c.id === "scoring")!.steps) {
+      expect(said(s.say).join(" ")).not.toContain("The track started 7 steps towards SAE");
+    }
+  });
+
+  it("teaches Escalation at the start, before anyone can intervene in turn 1 and before the learner's own intervention", () => {
+    const escalation = where("Escalation runs from 0 to 6");
+    expect(escalation).toMatchObject({ chapter: "tracks", index: 0 });
+    expect(chapterIndex(escalation.chapter)).toBeLessThan(chapterIndex("opening"));
+    expect(chapterIndex(escalation.chapter)).toBeLessThan(chapterIndex("intervene"));
+    expect(said(escalation.step.say)[1]).toMatch(/^Escalation runs from 0 to 6\./);
+  });
+
+  it("teaches era scoring in turn 2, before the turn that Era 1 scores in (turn 3), and not in the scoring chapter", () => {
+    const scoring = where("every region scores in turn");
+    expect(scoring).toMatchObject({ chapter: "intervene", index: 0 });
+    expect(scoring.step.when).toMatchObject({ decision: "chooseCard", side: "lio", turn: 2 });
+    expect(chapterIndex(scoring.chapter)).toBeLessThan(chapterIndex("tech-race"));
+    expect(fill(scoring.step.say)).toContain(
+      approved("At the end of turn 3, Era 1 is over, and every region scores in turn."),
+    );
   });
 });
 
