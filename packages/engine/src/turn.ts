@@ -14,6 +14,7 @@ import { enterEra } from "./eras.ts";
 import { lowerEscalation } from "./escalation.ts";
 import { refillHands } from "./refill.ts";
 import { endTurnModifiers } from "./modifiers.ts";
+import { openingAnswer } from "./opening.ts";
 import { cardOf, play, playRival, removeFromHand, startEvent } from "./play.ts";
 import { leader, scoreEra } from "./scoring.ts";
 import { runProgram, runStack } from "./stack.ts";
@@ -80,6 +81,8 @@ export function afterAnswer(
   events: GameEvent[],
   budget: Budget,
 ): EngineError | null {
+  // Before turn 1 the opening's bid and placements move the game on (opening.ts), up to turn 1's opening picks.
+  if (state.public.opening !== undefined) return openingAnswer(state, closing, events, budget);
   const error = applyAnswer(ruleset, state, closing, events, budget);
   if (error || waitsAfter(state, closing)) return error;
   return settle(ruleset, state, events, budget);

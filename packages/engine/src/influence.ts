@@ -67,11 +67,13 @@ export function controller(state: PublicState, country: CountryId): Side | null 
 /**
  * What one influence costs `side` in `country`, as the state is now: null (not allowed) unless the side has
  * influence there or in a neighbour, or the country is next to the side's home box; then 2 if the rival
- * controls the country, otherwise 1. Null too when the game has no map or the country is unknown.
+ * controls the country, otherwise 1. Null too when the game has no map or the country is unknown. In the opening
+ * before turn 1 (opening.ts) it is 1 in the side's own opening list and null anywhere else.
  */
 export function placementCost(state: PublicState, side: Side, country: CountryId): 1 | 2 | null {
   const found = lookup(state, country);
   if (found === null || state.map === undefined) return null;
+  if (state.opening !== undefined) return state.opening.countries[side].includes(country) ? 1 : null;
   const { def, entry } = found;
   const influence = state.influence ?? [];
   const hasIn = (id: CountryId): boolean =>

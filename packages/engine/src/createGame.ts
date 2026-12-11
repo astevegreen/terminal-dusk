@@ -10,11 +10,15 @@ import { credibilityState } from "./credibility.ts";
 import { deckTopError, stackedDrawPile } from "./deckTop.ts";
 import { seedRng } from "./rng.ts";
 import { seedHash } from "./sha256.ts";
+import { openBid, openingState } from "./opening.ts";
 import { newBudget } from "./stack.ts";
 import { startTurn } from "./turn.ts";
 import type { EraEntry, GameEvent, GameState, Result, Ruleset, Seed, Setup } from "./types.ts";
 
-/** Builds a starting game, open at the first turn's opening pick. Bad input returns an error; it never throws. */
+/**
+ * Builds a starting game, open at the first turn's opening pick, or at the opening's bid when the map has an opening.
+ * Bad input returns an error; it never throws.
+ */
 export function createGame(
   ruleset: Ruleset,
   setup: Setup,
@@ -91,6 +95,7 @@ export function createGame(
             era: setup.firstEra!,
             ...techRaceState(setup.map),
             ...credibilityState(setup.map),
+            ...openingState(setup.map),
           }),
       ...abilityState(setup),
     },
@@ -106,8 +111,13 @@ export function createGame(
     },
     meta: { ruleset: ruleset.id, seedHash: setup.seedHash, seq: 0 },
   };
-  // The first turn opens through the stack, so the step budget covers createGame too.
+  // A map with an opening starts on its bid, before turn 1 (opening.ts). Otherwise the first turn opens through the
+  // stack, so the step budget covers createGame too.
   const events: GameEvent[] = [];
+  if (state.public.opening !== undefined) {
+    openBid(state);
+    return { ok: true, value: { state, events } };
+  }
   const error = startTurn(state, events, newBudget(ruleset));
   return error ? { ok: false, error } : { ok: true, value: { state, events } };
 }

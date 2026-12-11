@@ -6,6 +6,7 @@ import { CLOSING_THRESHOLDS } from "./closedRegions.ts";
 import { scoringError } from "./scoring.ts";
 import { copyTechRace, techRaceError } from "./techRace.ts";
 import { copyCredibility, credibilityError } from "./credibility.ts";
+import { openingError } from "./opening.ts";
 import { SIDES } from "./types.ts";
 
 const invalidSetup = (message: string): EngineError => ({ code: "invalidSetup", message });
@@ -29,7 +30,8 @@ export function mapError(setup: Setup): EngineError | null {
     battlegroundsError(setup, m) ??
     scoringError(m) ??
     techRaceError(m) ??
-    credibilityError(m);
+    credibilityError(m) ??
+    openingError(m);
   return message ? invalidSetup(message) : null;
 }
 
