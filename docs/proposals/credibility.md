@@ -121,3 +121,34 @@ node tools/balance/run.mjs --scenario 2025-2027 --lio-tier hard --sae-tier hard 
 
 Use `-2` seeds for the second sample, the other files for A and C, and leave out `--numbers` for the "off" rows.
 Read "Credibility gaps", "how the game ended" and "Track ends by".
+
+### After playtest (c): 2 at Escalation 0-4, none at 5-6
+
+**Changed** (owner, 11 Dec 2026, in chat: "Approve"; #1099). In playtest (c) (`docs/playtests/2026-12-11-fun.md`)
+the 3 points asked at Escalation 0-2 felt like a chore and pushed the player into interventions they knew would fail.
+The six-region map scenario now asks 2 intervention points a turn at Escalation 0-4 and none at 5-6; a gap still
+moves the track 1. Table B stays in `credibility-numbers/b-middle.json` as the record of the first pick.
+
+**Runs** on the six-region scenario at `main` `f8dc441b` (with the AI of #1117 and the era scoring cap of #1112),
+100 games a row, the default seed. Gaps are each side's total over the 100 games; "turn 3 ends" is the games the
+first era's scoring pushed over the track's end.
+
+| Six-region, 100 games  | LIO wins | SAE wins | draws | LIO gaps | SAE gaps | track ends | turn 3 ends | crises (LIO / SAE) |
+| ---------------------- | -------- | -------- | ----- | -------- | -------- | ---------- | ----------- | ------------------ |
+| Medium v Medium, B     | 38       | 62       | 0     | 66       | 72       | 74         | 29          | 8 / 7              |
+| Medium v Medium, 2 / 0 | 39       | 60       | 1     | 69       | 87       | 48         | 0           | 10 / 2             |
+| Hard v Hard, B         | 43       | 54       | 3     | 82       | 79       | 67         | 22          | 20 / 6             |
+| Hard v Hard, 2 / 0     | 41       | 58       | 1     | 99       | 118      | 46         | 1           | 20 / 5             |
+
+**What the runs show.** The win split stays within these samples' noise. Under table B about a quarter of the games
+ended at the first era's scoring on turn 3; with 2 / 0 almost none do, so more games run all 10 turns (track ends 74
+to 48 Medium, 67 to 46 Hard). The gap totals rise a little because the games last longer (about 8.3 to 8.5 turns
+against 6.7 to 7.2); a gap a turn is about as likely as before, since the AI still does not plan for Credibility. One
+Hard game ended on a gap. Re-test once the AI weighs Credibility (`docs/follow-ups.md`).
+
+**Repeat** (seconds for the Medium line, about 25 minutes for the Hard line on this PC):
+
+```
+node tools/balance/run.mjs --scenario six-region --games 100 --lio-tier medium --sae-tier medium
+node tools/balance/run.mjs --scenario six-region --games 100 --lio-tier hard --sae-tier hard
+```
