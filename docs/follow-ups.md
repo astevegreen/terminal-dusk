@@ -27,7 +27,8 @@ request for any blockers, and deletes the numbers here.
 - 1113 (11 Dec, Notion inbox: agy did not answer; Gemini out until 12 Dec, Claude models until 15 Dec)
 - 1108, 1109, 1110, 1111, 1112, 1114, 1117, 1119 (11 Dec playtest fixes: agy did not answer; Gemini out until 12 Dec,
   Claude models until 15 Dec)
-- 1126 (11 Dec screen-size sweep: agy did not answer; Gemini out until 12 Dec, Claude models until 15 Dec)
+- 1118, 1121, 1122, 1123, 1124, 1125, 1126 (11 Dec afternoon playtest fixes: agy did not answer; Gemini out until
+  12 Dec, Claude models until 15 Dec)
 
 ## Rules engine and content
 
@@ -103,6 +104,9 @@ request for any blockers, and deletes the numbers here.
 
 ## Tests and tooling
 
+- Two unit tests replay the same games: `packages/app/src/transport/rehearsal.test.ts` plays one seeded game three
+  times (~2.6 s) and `packages/ai/src/techPowers.test.ts` plays 21 games of which only 16 differ (~1.3 s). Share
+  each game once; about 4 s of CPU, off the critical path. [11 Dec 2026, #1043]
 - `tools/balance/tiers.test.mjs` "Medium as SAE causes no crisis": it counts forced crises too (a hand where every
   pick scores as a crisis, e.g. the rival's Desert Storm card at Escalation 4), so it only holds on lucky seeds;
   count only the crises Medium could have avoided. [11 Dec 2026, CI on #1117]
