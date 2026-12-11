@@ -21,8 +21,7 @@ export async function bundleFunctions({ outDir = FUNCTIONS } = {}) {
   const names = readdirSync(FUNCTIONS, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name);
-  const out = {};
-  for (const name of names) {
+  const bundleOne = async (name) => {
     const build = await rolldown({
       input: join(FUNCTIONS, name, "index.ts"),
       external: EXTERNAL,
@@ -34,8 +33,9 @@ export async function bundleFunctions({ outDir = FUNCTIONS } = {}) {
     const code = output.map((chunk) => chunk.code).join("\n");
     mkdirSync(join(outDir, name), { recursive: true });
     writeFileSync(join(outDir, name, "bundle.js"), code);
-    out[name] = code;
-  }
+    return [name, code];
+  };
+  const out = Object.fromEntries(await Promise.all(names.map(bundleOne)));
   return out;
 }
 
