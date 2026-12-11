@@ -44,8 +44,8 @@ import { CrisisBanner } from "./movePlayer/crisisBanner.tsx";
 import { MovePlayer } from "./movePlayer/MovePlayer.tsx";
 import { GamePanels } from "./panels.tsx";
 import { MapChoices, PlayedCard, PlayedCardState } from "./playedCard.tsx";
-import { Contingency, MapArea, MapKey, Records, Region, ThisGame } from "./regions.tsx";
-import type { Label } from "./regions.tsx";
+import { ScoringNow } from "./ScoringNow.tsx";
+import { Contingency, MapArea, MapKey, Records, Region, ThisGame, type Label } from "./regions.tsx";
 import { ScoringHold, ScoringPanels } from "./ScoringWalk.tsx";
 import { CardChoices, waitingPrompt } from "./screenPrompts.tsx";
 import { PlayedCardLarge } from "./playedCardLarge.tsx";
@@ -234,8 +234,8 @@ function GameScreenView({
               walking={walking}
             />
             <MoveNotes frame={frame} label={label} />
-            {/* The Details panel (#780): This game (the era, the opponent, the difficulty, the deck, the cards in play and
-            what the page adds), the lasting records, the Contingency decks, the abilities and the map's key. */}
+            {/* The Details panel (#780): This game, the scoring now (#1101), the records, the Contingency decks, the
+            abilities and the map's key. */}
             <Drawers
               log={log}
               details={
@@ -243,6 +243,7 @@ function GameScreenView({
                   <ThisGame frame={frame} era={era} label={label} note={detailsNote} walking={walking}>
                     {extraDetails}
                   </ThisGame>
+                  <ScoringNow pub={pub} />
                   <Records pub={pub} />
                   <Contingency pub={pub} />
                   <TechRaceDetails pub={pub} />
