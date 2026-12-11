@@ -96,6 +96,9 @@ request for any blockers, and deletes the numbers here.
   panel (#1084); drop it with that test's use. `withoutOpeningPanel` has no test that the tutorial draws no Opening picks
   panel. [11 Dec 2026]
 - `src/vsAi/workerAi.test.ts` has a lint error (`sonarjs/public-static-readonly`) on main. [11 Dec 2026]
+- After "Play as LIO/SAE" (`src/vsAi/VsAiScreen.tsx` SidePicker), focus waits on the page until the first frame
+  draws the game screen: 967 ms with the CPU slowed 4x and four games at once, over focusWatch's 500 ms (never seen on
+  CI). Give the keyboard a place while the game starts. [11 Dec 2026, throttled runs of `keyboard.e2e.ts:173`]
 
 ## Tests and tooling
 
