@@ -1,6 +1,7 @@
 import { TUTORIAL_LESSONS, type Frame, type Lesson } from "@terminal-dusk/host";
 import type { AnswerValue, Side } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
+import { firstOrBid } from "../test/openingBid.ts";
 import { createTutorialMatch, type TutorialMatch } from "./tutorialMatch.ts";
 
 const SEED = "tutorial-match-1";
@@ -30,7 +31,10 @@ async function untilLioPlays(match: TutorialMatch, frames: Record<Side, () => Fr
     const side: Side = frames.lio().decision !== null ? "lio" : "sae";
     const frame = frames[side]();
     if (frame.decision === null) throw new Error("nothing waits while the game is active");
-    const value = match.legalAnswers(side).find((a) => match.coaching().allows(a) || side === "sae")!;
+    const value = firstOrBid(
+      side,
+      match.legalAnswers(side).filter((a) => match.coaching().allows(a) || side === "sae"),
+    )!;
     const sent = await match
       .transportFor(side)
       .submit({ decisionId: frame.decision.id, expectedSeq: frame.seq, value });

@@ -40,8 +40,9 @@ describe("the first-game lesson, played through", () => {
     // SAE's event line shows together with Maastricht's, until LIO's next play (owner, 28 Nov 2026, in chat).
     const [hongKong, maastricht] = text("opening/1").split("\n\n");
     expect(hongKong).toMatch(/^SAE picked Handover of Hong Kong\. The card with more action points goes first/);
+    // The scripted learner put all its opening influence in Canada, the first of its list (#1073).
     expect(maastricht).toMatch(
-      /^Maastricht gives you 1 point now\. You can place where you already have influence \(Taiwan\), next to it, or next to the United States \(Mexico, Cuba, Canada\)\./,
+      /^Maastricht gives you 1 point now\. You can place where you already have influence \(Taiwan, Canada\), next to it, or next to the United States \(Mexico, Cuba, Canada\)\./,
     );
     expect(text("influence/0")).toContain("so 4 to spend.");
     expect(text("rival-cards/1")).toContain("gives 1 point. After: you spend 2, and the penalty");

@@ -196,4 +196,12 @@ describe("the map's opening is checked", () => {
   it("accepts a good one", () => {
     expect(refused(OPENING)).toBe("ok");
   });
+  it("refuses LIO and SAE decks with only one number between them, where every bid would tie for ever", () => {
+    const one = openingSetup();
+    const sameNumber = { ...one, contingency: { ...one.contingency, lio: [3, 3, 3, 3], sae: [3, 3, 3, 3] } };
+    const made = createGame(ruleset, sameNumber, "seed-1");
+    expect(made.ok ? "ok" : made.error.code).toBe("invalidSetup");
+    const withoutOpening = { ...sameNumber, map: testMap() };
+    expect(createGame(ruleset, withoutOpening, "seed-1").ok).toBe(true);
+  });
 });

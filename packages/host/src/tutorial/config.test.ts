@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { era1FreeConfig, firstDeckRuleset, sixRegionMapConfig } from "../firstDeck.ts";
 import { hostCreate } from "../hostCreate.ts";
 import { deepFreeze } from "../test/deepFreeze.ts";
+import { pastOpening } from "../test/tutorialGame.ts";
 import { tutorialConfig } from "./config.ts";
 
 const lesson = TUTORIAL_LESSONS[0]!;
@@ -28,12 +29,15 @@ describe("tutorialConfig (#640)", () => {
     expect(setup.deckTop).toEqual(lesson.deckTop);
   });
 
-  it("deals the learner the lesson's first cards, whatever the seed", () => {
+  it("deals the learner the lesson's first cards at turn 1, after the opening, whatever the seed", () => {
     for (const edition of ["full", "free"] as const) {
       for (const seed of ["a", "b"]) {
         const r = hostCreate(firstDeckRuleset, tutorialConfig(lesson, edition), seed, 0);
         if (!r.ok) throw new Error(`hostCreate failed: ${r.error.code}`);
-        const dealt = [...r.value.secret.state.private.lio.hand, ...r.value.secret.state.private.sae.hand];
+        // The opening before turn 1 (#1073) deals nothing: the hands fill at turn 1's refill.
+        expect(r.value.secret.state.private.lio.hand).toEqual([]);
+        const { state } = pastOpening(r.value).secret;
+        const dealt = [...state.private.lio.hand, ...state.private.sae.hand];
         expect(dealt.toSorted()).toEqual(lesson.deckTop.toSorted());
       }
     }

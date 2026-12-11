@@ -99,7 +99,8 @@ describe("each slot, filled from a real game frame", () => {
   it("influenceIn: the countries where LIO has influence, in map order", () => {
     expect(fill("({influenceIn:lio})", start)).toBe("(Taiwan)");
     const later = [...learnerFrames()].find((f) => f.view.public.turn === 2)!;
-    expect(fill("({influenceIn:lio})", later)).toBe("(Japan, Taiwan)");
+    // The test game's LIO places all its opening influence in Canada, the first of its list (#1073).
+    expect(fill("({influenceIn:lio})", later)).toBe("(Japan, Taiwan, Canada)");
   });
 
   it("homeNeighbours: the countries next to LIO's home box", () => {
@@ -246,7 +247,7 @@ describe("hidden cards", () => {
       "{techRaceCost:lio} ({influenceIn:lio}) ({homeNeighbours:lio})";
     const publicOnly = deepFreeze({ ...maastricht, view: { public: maastricht.view.public } } as unknown as Frame);
     const text = fill(line, maastricht);
-    expect(text).toBe("3 1 2 1 1 (Japan, Taiwan) (Mexico, Cuba, Canada)");
+    expect(text).toBe("3 1 2 1 1 (Japan, Taiwan, Canada) (Mexico, Cuba, Canada)");
     expect(fill(line, publicOnly)).toBe(text);
     for (const id of hidden) expect(text).not.toContain(id);
   });

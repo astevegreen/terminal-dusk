@@ -101,6 +101,11 @@ describe('chooseDefault: one answer per Decision kind (owner, 21 Nov 2026: "Take
     expect(chooseDefault("discardCards", legal, costs)).toEqual({ kind: "discardCards", cards: ["b", "d"] });
   });
 
+  it("bidContingency (the opening's bid, #1073): the lowest number", () => {
+    const legal: AnswerValue[] = [4, 2, 6].map((value) => ({ kind: "bidContingency", value }));
+    expect(chooseDefault("bidContingency", legal, costs)).toEqual({ kind: "bidContingency", value: 2 });
+  });
+
   it("null only when there is no legal answer", () => {
     expect(chooseDefault("yesNo", [], costs)).toBeNull();
     expect(chooseDefault("playCardAs", [], costs)).toBeNull();

@@ -11,7 +11,7 @@ import { addInfluence } from "./influence.ts";
 import type { Budget, Closing } from "./stack.ts";
 import { startTurn } from "./turn.ts";
 import { otherSide, SIDES } from "./types.ts";
-import type { CountryId, EngineError, GameEvent, GameState, SetupMap, Side } from "./types.ts";
+import type { CountryId, EngineError, GameEvent, GameState, Setup, SetupMap, Side } from "./types.ts";
 
 const isWhole = (v: unknown, min: number): boolean => Number.isInteger(v) && (v as number) >= min;
 
@@ -40,6 +40,17 @@ export function openingError(map: SetupMap): string | null {
     }
   }
   return null;
+}
+
+/**
+ * Why the setup's Contingency decks (already checked) cannot hold the opening's bid, or null: with every LIO and SAE
+ * card bearing one same number, every bid would tie for ever. A setup without an opening is fine.
+ */
+export function openingDecksError(setup: Setup): EngineError | null {
+  if (setup.map?.opening === undefined) return null;
+  if (new Set([...setup.contingency.lio, ...setup.contingency.sae]).size > 1) return null;
+  const message = "With an opening, the LIO and SAE Contingency decks need two different numbers between them.";
+  return { code: "invalidSetup", message };
 }
 
 /** The public state of a map's opening, copied fresh, or nothing when the map has none. */

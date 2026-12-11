@@ -7,6 +7,7 @@
 import { TUTORIAL_LESSONS, type Frame, type Lesson } from "@terminal-dusk/host";
 import type { AnswerValue, Side } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
+import { firstOrBid } from "../test/openingBid.ts";
 import { createTutorialMatch, type TutorialMatch } from "./tutorialMatch.ts";
 
 const clock = (): number => 1_700_000_000_000;
@@ -33,7 +34,7 @@ async function untilLioHasMenu(match: TutorialMatch): Promise<Run> {
     const side: Side = latest.lio?.decision != null ? "lio" : "sae";
     const frame = latest[side]!;
     const legal = match.legalAnswers(side).filter((a) => side === "sae" || match.coaching().allows(a));
-    const value = legal.find((a) => a.kind === "playCardAs" && a.as === "points") ?? legal[0]!;
+    const value = legal.find((a) => a.kind === "playCardAs" && a.as === "points") ?? firstOrBid(side, legal)!;
     const sent = await match
       .transportFor(side)
       .submit({ decisionId: frame.decision!.id, expectedSeq: frame.seq, value });

@@ -9,6 +9,7 @@ import { playerGames, vsAiGames } from "./App.tsx";
 import { appGames } from "./appGames.ts";
 import { Home } from "./home/HomeScreen.tsx";
 import { button, treeOf } from "./online/test/screenTree.ts";
+import { playPastOpening } from "./test/openingBid.ts";
 import type { VsAiGame } from "./vsAi/VsAiScreen.tsx";
 
 const SCREENS = ["vsAi", "vsAiFree", "vsAiFuture"] as const;
@@ -21,6 +22,16 @@ function startOf(game: VsAiGame | undefined): Frame["view"] {
   const frames: Frame[] = [];
   made.value.transportFor("lio").subscribe((frame) => frames.push(frame))();
   return frames[0]!.view;
+}
+
+/** LIO's frame at turn 1's first decision, after the opening before turn 1 (#1073), from the same seed. */
+async function dealtOf(game: VsAiGame): Promise<Frame["view"]> {
+  const made = game.makeMatch("home-games-seed", () => 0);
+  if (!made.ok) throw new Error("the game could not start");
+  await playPastOpening(made.value);
+  let latest: Frame | null = null;
+  made.value.transportFor("lio").subscribe((frame) => (latest = frame))();
+  return latest!.view;
 }
 
 function expectSixRegionMap(game: VsAiGame | undefined): void {
@@ -52,13 +63,14 @@ describe("the games behind the home screen's AI buttons (#767)", () => {
     expect(games.vsAiFuture?.note).toBe(appGames.futureGame.note);
   });
 
-  it("the free game keeps Era 1's cards, its 3 turns and its offer, and gains the map", () => {
+  it("the free game keeps Era 1's cards, its 3 turns and its offer, and gains the map", async () => {
     const free = playerGames(appGames, false).vsAiFree!;
     expect(free.offerFullGame).toBe(true);
-    const onMap = startOf(free);
+    const onMap = await dealtOf(free);
     const plain = startOf(appGames.freeGame);
     expect(onMap.public.turns).toBe(3);
-    // The same seed deals the same hand: the same cards, shuffled and dealt the same way, with only the map added.
+    // The same seed deals the same hand: the same cards, shuffled and dealt the same way, with only the map added
+    // (the map game deals at turn 1, after its opening, #1073).
     expect(onMap.mine?.hand.length).toBeGreaterThan(0);
     expect(onMap.mine?.hand).toEqual(plain.mine?.hand);
     for (const card of onMap.mine?.hand ?? []) expect(era1FreeConfig().setup.deck).toContain(card);

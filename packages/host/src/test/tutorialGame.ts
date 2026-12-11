@@ -5,7 +5,7 @@ import { firstDeckRuleset } from "../firstDeck.ts";
 import { hostCreate } from "../hostCreate.ts";
 import { hostSubmit } from "../hostSubmit.ts";
 import { tutorialConfig } from "../tutorial/config.ts";
-import type { Frame } from "../types.ts";
+import type { Frame, HostResult } from "../types.ts";
 
 const PLACEHOLDER_LESSON = TUTORIAL_LESSONS.find((l) => l.id === "placeholder")!;
 
@@ -59,6 +59,26 @@ export function* learnerFrames(
     if (!next.ok) throw new Error(next.error.code);
     host = next.value;
   }
+}
+
+/** `host` past the opening before turn 1 (#1073), each side answering as eventsFirst does: turn 1 then waits. */
+export function pastOpening(host: HostResult): HostResult {
+  let now = host;
+  while (now.secret.state.public.opening !== undefined) {
+    const side = SIDES.find((s) => pendingFor(now.secret.state, s) !== null)!;
+    const decision = pendingFor(now.secret.state, side)!;
+    const value = eventsFirst(side, decision, legalAnswers(firstDeckRuleset, now.secret.state, side));
+    const submission = {
+      player: now.record.players[side],
+      expectedSeq: now.record.seq,
+      decisionId: decision.id,
+      value,
+    };
+    const next = hostSubmit(firstDeckRuleset, now.record, now.secret, submission, 0);
+    if (!next.ok) throw new Error(next.error.code);
+    now = next.value;
+  }
+  return now;
 }
 
 /** The first learner frame for which `found` holds, or a throw. */

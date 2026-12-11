@@ -99,7 +99,8 @@ describe("chapter 6 in a real game where Second Chechen War can't pay the step (
   /**
    * SAE plays Battle of Mogadishu for its event on turn 2 ("intervention fatigue"), tries the tech race whenever it
    * may, and opens turn 3 with Rwandan Genocide. From this seed both tries succeed: SAE holds AI, so pulling it back
-   * costs 2, and Rwandan Genocide leaves Second Chechen War 1 point.
+   * costs 2, and Rwandan Genocide leaves Second Chechen War 1 point. (The seed moved from seed-0 to seed-2 with the
+   * opening before turn 1, #1073, whose bid sets Contingency cards aside and so changes the later draws.)
    */
   const saeAheadOnAi = (): Picker => {
     let openings = 0;
@@ -130,7 +131,7 @@ describe("chapter 6 in a real game where Second Chechen War can't pay the step (
       }
       return f;
     },
-    "seed-0",
+    "seed-2",
   );
 
   it("reaches the step: SAE holds AI, so the try costs 2, more than the card's 1 point", () => {
@@ -170,6 +171,24 @@ describe("chapter 7, scoring, winning and the abilities", () => {
   });
 });
 
+/** The opening's aside (#1073), which every game shows before turn 1; the ability tests look past it. */
+const OPENING_ASIDE = lesson.asides!.find((a) => a.when.event === "openingBid")!.say;
+const abilityAside = (a: { aside: string | null }): boolean => a.aside !== null && a.aside !== OPENING_ASIDE;
+
+describe("the opening's aside (#1073)", () => {
+  it("shows from the bid's reveal through both sides' placings, and goes when chapter 1's first step shows", () => {
+    const from = game.asides.findIndex((a) => a.aside === OPENING_ASIDE);
+    const until = game.asides.findIndex((a) => a.step === "opening/0");
+    expect(from).toBeGreaterThan(0);
+    expect(game.asides.slice(0, from).every((a) => a.aside === null)).toBe(true);
+    // At least one frame per opening placing, 7 a side; no chapter step shows, so nothing limits the answers.
+    expect(until - from).toBeGreaterThanOrEqual(14);
+    expect(game.asides.slice(from, until).every((a) => a.aside === OPENING_ASIDE && a.step === null)).toBe(true);
+    expect(game.asides.slice(until).some((a) => a.aside === OPENING_ASIDE)).toBe(false);
+    expect(game.asked.some((a) => a.decision === "bidContingency")).toBe(false);
+  });
+});
+
 describe("the ability asides", () => {
   const bonus: GameEvent = { kind: "abilityBonus", visibility: "public", side: "sae", amount: 1 };
   const redraw: GameEvent = { kind: "abilityRedraw", visibility: "public", side: "lio", deck: "lio", setAside: 1 };
@@ -189,11 +208,11 @@ describe("the ability asides", () => {
       undefined,
       withEvent(bonus, (f) => f.decision?.kind === "chooseCard" && f.view.public.turn === 3),
     );
-    const from = g.asides.findIndex((a) => a.aside !== null);
+    const from = g.asides.findIndex(abilityAside);
     expect(g.asides[from]!.aside).toBe(
       "Unified command: SAE's card played for points counted 1 more. Chapter 7 explains.",
     );
-    const shown = g.asides.slice(from).filter((a) => a.aside !== null);
+    const shown = g.asides.slice(from).filter(abilityAside);
     expect(shown.every((a) => a.step?.startsWith("tech-race/") ?? true)).toBe(true);
     expect(g.asides.find((a) => a.step === "scoring/0")!.aside).toBeNull();
   });
@@ -204,7 +223,7 @@ describe("the ability asides", () => {
       undefined,
       withEvent(redraw, (f) => f.decision?.kind === "chooseCard" && f.view.public.turn === 3),
     );
-    expect(g.asides.find((a) => a.aside !== null)!.aside).toBe(
+    expect(g.asides.find(abilityAside)!.aside).toBe(
       "Resilient institutions set your 1 aside, and you drew again. Chapter 7 explains.",
     );
   });
@@ -216,10 +235,7 @@ describe("the ability asides", () => {
         undefined,
         withEvent(event, (f) => f.view.public.turn === 4),
       );
-      expect(
-        g.asides.every((a) => a.aside === null),
-        event.kind,
-      ).toBe(true);
+      expect(!g.asides.some(abilityAside), event.kind).toBe(true);
     }
   });
 
@@ -229,6 +245,6 @@ describe("the ability asides", () => {
       undefined,
       withEvent(redraw, (f) => f.view.public.turn === 4),
     );
-    expect(g.asides.every((a) => a.aside === null)).toBe(true);
+    expect(!g.asides.some(abilityAside)).toBe(true);
   });
 });
