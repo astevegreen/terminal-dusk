@@ -1,6 +1,6 @@
 // O9c on the local Supabase stack: the served invite Edge Function refuses a create from a user with no
 // entitlement row (403 notEntitled), and accepts it once the service role adds a row for the stated platform.
-// Without a running stack and `supabase functions serve` for the invite function, one test says so and how to
+// Without a running stack and the stack's served functions (`pnpm stack:start`) for the invite function, one test says so and how to
 // start them.
 import { expect, it } from "vitest";
 import type { StackKeys } from "./migrations/localStack.ts";

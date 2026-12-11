@@ -1,5 +1,5 @@
-// Every Edge Function folder needs a deno.json import map, or Deno cannot resolve @supabase/supabase-js and the
-// @terminal-dusk packages when the function is served or deployed. All functions share one map.
+// Every Edge Function folder needs a deno.json import map, or Deno cannot resolve @supabase/supabase-js and zod
+// when the function is served or deployed (the local @terminal-dusk packages are inside its bundle). All functions share one map.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";

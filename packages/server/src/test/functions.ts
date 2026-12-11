@@ -1,4 +1,4 @@
-// Test helpers for calling an Edge Function served by the local Supabase stack (`supabase functions serve`).
+// Test helpers for calling an Edge Function served by the local Supabase stack (`pnpm stack:start`).
 // The server's tsconfig has no DOM types, so fetch is reached through a typed globalThis.
 import type { StackKeys } from "../migrations/localStack.ts";
 
@@ -10,7 +10,7 @@ type Fetch = (
 const fetchFn: Fetch = (globalThis as unknown as { fetch: Fetch }).fetch;
 
 export const SERVE_HINT =
-  "Serve the functions too: in packages/server run `pnpm exec supabase functions serve` in a second terminal.";
+  "Start the stack with its functions: in packages/server run `pnpm stack:start` (it bundles them first); after a code change run `pnpm bundle` and restart the stack.";
 
 /** One call to the function `name`: its status and its body parsed as JSON (null when empty or not JSON). */
 export async function callFunction(

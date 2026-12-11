@@ -9,7 +9,7 @@ import tseslint from "typescript-eslint";
 import { ENGINE_FORBIDDEN_GLOBALS, ENGINE_FORBIDDEN_PROPERTIES, TOOLING_GLOBS } from "./tools/gates/boundary-rules.mjs";
 
 export default defineConfig(
-  globalIgnores(["**/node_modules/", "**/dist/", "**/coverage/"]),
+  globalIgnores(["**/node_modules/", "**/dist/", "**/coverage/", "packages/server/supabase/functions/*/bundle.js"]),
   js.configs.recommended,
   tseslint.configs.recommended,
   // SonarCloud's rules, run locally. Findings that already existed on 28 Nov 2026 are recorded in the root

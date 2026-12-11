@@ -8,6 +8,9 @@ coverage/
 .env.*
 !.env.example
 
+# Each Edge Function bundled into one file for the local stack (packages/server/scripts/bundle-functions.mjs)
+packages/server/supabase/functions/*/bundle.js
+
 # Generated locally by tools/repo-map.mjs: on checkout, merge and install
 docs/repo-map.md
 

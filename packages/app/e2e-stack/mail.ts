@@ -61,7 +61,7 @@ export async function whyMailUnavailable(keys: StackKeys, mail: string, howToSta
       return `the auth-email Edge Function did not answer OPTIONS with 204 (status ${reply.status}). ${howToStart}`;
     }
   } catch {
-    return `the auth-email Edge Function did not answer (is \`supabase functions serve\` running?). ${howToStart}`;
+    return `the auth-email Edge Function did not answer (is the stack started with \`pnpm stack:start\` in packages/server?). ${howToStart}`;
   }
   try {
     const reply = await fetch(`${mail}/api/v1/info`);

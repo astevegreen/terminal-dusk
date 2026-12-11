@@ -2,7 +2,7 @@
 // `submit` with the Supabase stores leaves its file in the bucket; the served replay function gives it to each
 // player, a stranger and a signed-out caller, and refuses an active match; on a test clock the handler serves it
 // 5 days less a minute after the end and refuses it 5 days plus a minute after. Without a running stack (and
-// `supabase functions serve` for the served checks), one test per block says so and how to start them.
+// the stack's served functions (`pnpm stack:start`) for the served checks), one test per block says so and how to start them.
 import { hostCreate } from "@terminal-dusk/host";
 import type { HostResult } from "@terminal-dusk/host";
 import { firstDeckConfig, firstDeckRuleset } from "@terminal-dusk/host/first-deck";

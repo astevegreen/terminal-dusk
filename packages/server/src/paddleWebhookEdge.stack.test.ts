@@ -1,6 +1,6 @@
 // The paddle-webhook Edge Function served by the local Supabase stack: Paddle calls it with no signed-in caller,
 // so a request must reach the function itself, which refuses it for want of a signature. No webhook secret needs
-// to be configured for this. Without a running stack and `supabase functions serve`, one test says so and how to
+// to be configured for this. Without a running stack and the stack's served functions (`pnpm stack:start`), one test says so and how to
 // start them.
 import { expect, it } from "vitest";
 import { callFunction, whyFunctionUnavailable } from "./test/functions.ts";

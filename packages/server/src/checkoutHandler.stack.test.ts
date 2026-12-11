@@ -1,7 +1,7 @@
 // The checkout Edge Function served by the local Supabase stack: no or a bad sign-in gives 401, a player who owns the
 // full game gives 409, and with the Paddle secrets unset (as on the CI stack) a player without it gives 503, with no
 // secret in the body. It needs no Paddle account: with the secrets unset the function never calls Paddle. Without a
-// running stack and `supabase functions serve` for the function, one test says so and how to start them.
+// running stack and the stack's served functions (`pnpm stack:start`) for the function, one test says so and how to start them.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { client, type StackKeys } from "./migrations/localStack.ts";

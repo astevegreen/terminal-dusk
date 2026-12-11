@@ -9,7 +9,7 @@ import type { ServerSnapshot } from "./rehearsal.ts";
 
 export const HOW_TO_START =
   "Start the local Supabase stack and serve its functions as packages/server's stack tests explain " +
-  "(`pnpm exec supabase start`, then `pnpm exec supabase functions serve` in a second terminal, then " +
+  "(in packages/server `pnpm stack:start`, which bundles the Edge Functions and starts the stack with them, then " +
   '`eval "$(pnpm exec supabase status -o env)"`), then run `pnpm test:stack` in packages/app, which waits its ' +
   "turn for the stack (tools/stack-lock.mjs).";
 
@@ -86,7 +86,7 @@ export async function whyUnavailable(keys: StackKeys | null): Promise<string | n
     return `the local Supabase stack at ${keys.url} did not answer`;
   }
   for (const name of FUNCTIONS) {
-    const down = `the ${name} Edge Function did not answer OPTIONS with 204 (is \`supabase functions serve\` running?)`;
+    const down = `the ${name} Edge Function did not answer OPTIONS with 204 (is the stack started with \`pnpm stack:start\` in packages/server?)`;
     try {
       const { status } = await call(keys, `/functions/v1/${name}`, { method: "OPTIONS", key: keys.anonKey });
       if (status !== 204) return `${down}, status ${status}`;

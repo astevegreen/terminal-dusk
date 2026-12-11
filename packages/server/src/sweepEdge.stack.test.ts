@@ -1,6 +1,6 @@
 // The sweep-deadlines Edge Function served by the local Supabase stack: called with the service role key, it
 // finishes a first-deck match whose deadline has passed; called with the anon key, it is refused and runs
-// nothing. Without a running stack and `supabase functions serve`, one test says so and how to start them.
+// nothing. Without a running stack and the stack's served functions (`pnpm stack:start`), one test says so and how to start them.
 import { hostCreate } from "@terminal-dusk/host";
 import type { MatchDeadline } from "@terminal-dusk/host";
 import { firstDeckConfig, firstDeckRuleset } from "@terminal-dusk/host/first-deck";

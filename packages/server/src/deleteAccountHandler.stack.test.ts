@@ -1,7 +1,7 @@
 // The delete-account Edge Function served by the local Supabase stack, with users made up for the run: a signed-in
 // player's account goes, their active match ends as their resignation (or is voided, when it can't be resigned), and
 // the opponent keeps the match. A signed-out
-// or unconfirmed call changes nothing. Without a running stack and `supabase functions serve`, one test says so.
+// or unconfirmed call changes nothing. Without a running stack and the stack's served functions (`pnpm stack:start`), one test says so.
 import { hostCreate, VOID_REASON } from "@terminal-dusk/host";
 import { firstDeckConfig, firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import { expect, it } from "vitest";
