@@ -28,6 +28,10 @@ const CHOICE = '<div data-testid="decision"><button>Place influence</button></di
 const WALK =
   '<section data-testid="scoring-card"><div class="scoring-buttons"><button>Next region</button></div></section>';
 const REVEAL = '<dialog open data-testid="reveal-panel"><button data-testid="reveal-close">Close</button></dialog>';
+const OPENING =
+  '<dialog open data-testid="opening-panel"><ol class="end-picks"><li><button>SAE picked a card</button></li></ol>' +
+  '<div class="end-actions"><button>Continue</button></div></dialog>';
+const PLAYED = '<div data-testid="played-card"><button>Play the event</button></div>';
 
 afterEach(() => {
   document.body.innerHTML = "";
@@ -41,6 +45,9 @@ describe("keeperTarget", () => {
   it("goes to the decision's first choice only when the screen can answer it", () => {
     expect(keeperTarget(screen(MENU + CHIP + SKIP + CHOICE), true)?.textContent).toBe("Place influence");
     expect(keeperTarget(screen(MENU + CHIP + SKIP + CHOICE), false)?.textContent).toBe("Skip");
+  });
+  it("puts the opening picks' Continue over the decision it covers (#1091)", () => {
+    expect(keeperTarget(screen(MENU + CHIP + CHOICE + OPENING), true)?.textContent).toBe("Continue");
   });
   it("then the move's Skip, the hand strip's chip, and last Menu", () => {
     expect(keeperTarget(screen(MENU + CHIP + SKIP), false)?.textContent).toBe("Skip");
@@ -69,6 +76,48 @@ describe("keepFocus", () => {
     const chip = named(root, "Card A");
     chip.focus();
     chip.parentElement!.hidden = true;
+    chip.blur();
+    await settle();
+    expect(focusedName()).toBe("Menu");
+    stop();
+  });
+  // Chromium lets go of a control hidden under `hidden` only at its next paint, with no change to the page after it:
+  // the keeper must not wait for the page to get the focus first (main's red e2e, 11 Dec).
+  it("moves focus on at once when the focused control is hidden, before the browser lets go of it", async () => {
+    const root = screen(MENU + CHIP);
+    const stop = keepFocus(root, () => false);
+    const chip = named(root, "Card A");
+    chip.focus();
+    chip.parentElement!.hidden = true;
+    await settle();
+    expect(focusedName()).toBe("Menu");
+    stop();
+  });
+  it("moves focus to the opening picks' Continue when they cover the focused card in play", async () => {
+    const root = screen(MENU + CHIP + PLAYED);
+    const stop = keepFocus(root, () => true);
+    named(root, "Play the event").focus();
+    root.insertAdjacentHTML("beforeend", OPENING);
+    root.querySelector<HTMLElement>('[data-testid="played-card"]')!.hidden = true;
+    await settle();
+    expect(focusedName()).toBe("Continue");
+    stop();
+  });
+  it("keeps a focus given before it started watching: the game's first decision", async () => {
+    const root = screen(MENU + CHIP + CHOICE);
+    named(root, "Place influence").focus();
+    const stop = keepFocus(root, () => false);
+    named(root, "Place influence").remove();
+    await settle();
+    expect(focusedName()).toBe("Card A");
+    stop();
+  });
+  it("moves focus on when the browser lets go of a control hidden with no change it can watch", async () => {
+    const root = screen(MENU + CHIP);
+    const stop = keepFocus(root, () => false);
+    const chip = named(root, "Card A");
+    chip.focus();
+    chip.style.display = "none";
     chip.blur();
     await settle();
     expect(focusedName()).toBe("Menu");

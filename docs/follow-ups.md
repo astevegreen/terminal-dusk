@@ -106,9 +106,6 @@ request for any blockers, and deletes the numbers here.
   with Medium's scoring (`safety.ts`, `medium.ts`). [11 Dec 2026, reviewer on #1117]
 - The whole-game e2e specs (`laterEras`, `replayEras`, `eraStop`, `keyboard`, `mapPicking`, `regionHeader`) are
   pinned to seeds that any AI change reshuffles; #1117 re-picked six. [11 Dec 2026, #1117]
-- `packages/app/e2e/keyboard.e2e.ts:173` (Fast moves, desktop): focus stayed on the page 571 ms after "Place
-  influence" before reaching "Place in Japan", over focusWatch's 500 ms; the retry passed ("1 flaky"). The country
-  choices take focus too late at Fast speed on a slow runner. [11 Dec 2026, CI e2e (4) on #1117]
 
 - `AGENTS.md` "Archiving": the archiver must check a bullet has no comments, but no doc names the tool. Since #1115
   only `notion-search`, `notion-fetch` and `notion-update-page` are allowed, so `notion-get-comments` would prompt in
