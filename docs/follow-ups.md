@@ -107,6 +107,9 @@ request for any blockers, and deletes the numbers here.
 
 ## Tests and tooling
 
+- `packages/app/e2e/lastingNotes.e2e.ts:138` waits for the replayed move's `beat-line` to be visible, but at normal
+  speed the beat can come and go between two polls, so it flakes on a busy CI machine (phone size, passed on retry);
+  note the beat as `noteBeats` does for chips, or read it at Slow speed. [11 Dec 2026, CI e2e (3) on #1123]
 - `tools/balance/tiers.test.mjs` "Medium as SAE causes no crisis": it counts forced crises too (a hand where every
   pick scores as a crisis, e.g. the rival's Desert Storm card at Escalation 4), so it only holds on lucky seeds;
   count only the crises Medium could have avoided. [11 Dec 2026, CI on #1117]
