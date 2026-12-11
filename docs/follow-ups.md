@@ -143,25 +143,17 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - `checkGit` in `tools/hooks/bash-guard.mjs:186-199` never looks at `--delete`, `-d` or a `:branch` refspec, so the
   `git push … task/*`, `design/*` and `claude/*` allow rules in `.claude/settings.json` also let a session delete
   another remote branch unasked: have bash-guard ask about push deletions. [27 Nov 2026, reviewer on #720]
-- `pnpm gate` type-checks the changed packages and the packages that depend on them, but `tests/` is no workspace
-  package, so a change to a server type can pass locally and fail CI's type check in `tests/` (`tests/fuzz/phase6Gate.test.ts` imports
-  `packages/server/src/submit.ts`; #860 added a required `SubmitDeps.archives` and CI's fuzz and golden-suite runs
-  failed). Have the gate also type-check `tests/` when a package it imports changes. [2 Dec 2026, #860]
 - Past 350 lines on main (15a0de3), outside `tools/sprint`, `tools/hooks` and `tools/gates`: `tools/gemini/agy.mjs`
   (402), `tools/gemini/agy.test.mjs` (401) and `tools/gemini-audit.mjs` (390). Split each by what it covers when
   next touched. [1 Dec 2026, overnight audit rotation]
 
-- The gate's test stage fails on the owner's PC on time limits, in different tests from run to run: 5-second time-outs
-  in engine, host and app tests, and the 500 ms limit in `packages/ai/src/medium.test.ts:96` (844 ms on main at
-  cdec8bb). The same tests pass alone, and CI passes. Find what stalls the PC, or whether `tools/gates/gate.mjs`
-  starts too many test workers at once (one Vitest run per package, all together). [3 Dec 2026 UTC, #875]
-  On 8 Dec the "finishes fast" heredoc tests of `tools/hooks/bash-guard.test.mjs` failed the same way, and
-  `pnpm verify` took 16.5 minutes, so the pre-push check runs only what changed (`tools/gates/push-check.mjs`).
-- The pre-push check (`tools/gates/push-check.mjs`) starts every check at once, so time-limited tests may fail a push
-  on a busy PC; a branch of several hundred changed files would pass Windows' command-line limit; and with several
+- The pre-push check (`tools/gates/push-check.mjs`) starts every check at once (one Vitest run per changed package; `pnpm gate` runs them one at a time since measuring
+  that faster: 90-146 s against 143-188 s), so time-limited tests may fail a push on a busy PC; a branch of several hundred changed files would pass Windows' command-line limit; and with several
   refs in one push only the last is checked (`tools/git-hooks/pre-push`). [8 Dec 2026, reviewer on system review #4]
-- A new worktree's first `pnpm gate` can fail on a package missing from its install until `pnpm install
---frozen-lockfile`. [5 Dec 2026, builder's note on #939]
+- `pnpm gate` lints changed `tools/` scripts, but `pnpm verify` (CI, nightly) still does not lint `tools/`: four files
+  carry older findings (`tools/gemini/rails.test.mjs`, `tools/hooks/bash-guard.mjs` (7), `tools/hooks/gate.mjs`,
+  `tools/unmatched-receipts.test.mjs`). Fix them (hooks are owner-asked edits), then lint all of `tools/` under
+  `--all`. [9 Dec 2026, gate improvements]
 - The `test-count` job in `.github/workflows/ci.yml` (#956): the held-events fingerprint stops a PATH trick, but an
   install script with passwordless sudo could still replace `/usr/bin/sha256sum` or rewrite
   `tools/gates/test-count.mjs` on disk before the compare step runs; the comment at ci.yml lines ~136-139 claims a bit
