@@ -42,7 +42,7 @@ function ScoreTrackInner({
   const moved = move !== null && move.to !== move.from;
   return (
     <div className="track-score">
-      <span className="sr-only">{`LIO wins at -${end}`}</span>
+      <span className="sr-only">{`LIO wins at LIO ${end}`}</span>
       <div
         className="track-bar"
         role="meter"
@@ -63,7 +63,7 @@ function ScoreTrackInner({
           }
         />
       </div>
-      <span className="sr-only">{`SAE wins at +${end}`}</span>
+      <span className="sr-only">{`SAE wins at SAE ${end}`}</span>
       <span className="sr-only">{`Score: ${scoreText(shown)}`}</span>
       <span className="track-label" aria-hidden="true">
         <span className="track-value">{scoreShort(shown)}</span>
