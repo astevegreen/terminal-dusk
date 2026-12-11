@@ -15,7 +15,7 @@ export const PLAQUE: Size = { w: 60, h: 44 };
 /** A plaque on a large screen, 1200 px wide and up (largeScreen.ts). */
 export const PLAQUE_LARGE: Size = { w: 62, h: 36 };
 /** A country's badge, in CSS px, at scale 1 (mapTheme.css `--map-badge-w`, `--map-badge-h`). */
-export const BADGE: Size = { w: 26, h: 18 };
+export const BADGE: Size = { w: 26, h: 17 };
 /** The space "Whole map" leaves round its countries, past half a plaque, in screen px. */
 export const FRAME_MARGIN = 8;
 

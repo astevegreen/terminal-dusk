@@ -18,7 +18,7 @@ import {
   nextDecision,
   playedTab,
 } from "./answer.ts";
-import { mapForm, nextFrames, tapMiddle } from "./mapTaps.ts";
+import { mapForm, nextFrames, tapMiddle, watchViewMoves } from "./mapTaps.ts";
 import { startSixRegionGame } from "./start.ts";
 
 /** The thin banner, where the question and its hint read (#770); its answers stay in the decision's region. */
@@ -78,9 +78,21 @@ async function expectDimTapIgnored(page: Page): Promise<void> {
   await map.getByRole("button", { name: "Whole map", exact: true }).click();
   const { dim } = await pickStates(page);
   expect(dim.length).toBeGreaterThan(0);
+  // A dim country whose middle is not under something else: a chip for a lasting effect, say, can be drawn over one,
+  // and a tap there is the chip's (which countries it covers depends on the cards in force in that game).
+  const open = await page.evaluate(
+    (ids) =>
+      ids.filter((id) => {
+        const r = document.querySelector(`.dm-marker[data-country="${id}"]`)!.getBoundingClientRect();
+        const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return top?.closest(".dm-marker") != null;
+      }),
+    dim,
+  );
+  expect(open.length, "a dim country with nothing drawn over its middle").toBeGreaterThan(0);
   const question = await questionIdOf(page);
   const before = await scaleOf(page);
-  const marker = map.locator(`.dm-marker[data-country="${dim[0]}"]`);
+  const marker = map.locator(`.dm-marker[data-country="${open[0]}"]`);
   await tapMiddle(page, marker);
   const details = map.getByRole("dialog", { name: (await marker.getAttribute("title"))! });
   await expect(details).toBeVisible();
@@ -161,11 +173,12 @@ test("in a placing, a glowing plaque picks at once, and a glowing badge on the w
     expect(await questionIdOf(page)).toBe(question);
     await expect(page.locator(`.dm-marker[data-country="${id}"]`)).toBeInViewport();
   }
-  const scale = await scaleOf(page);
+  const viewMoves = await watchViewMoves(page);
   await tapMiddle(page, page.locator(`.dm-marker[data-country="${id}"] .dm-pick`));
   expect(await answeredOrRefused(page, question)).toBe(true);
-  // The picking tap moved nothing: on the desktop the map is still whole.
-  expect(await scaleOf(page)).toBe(scale);
+  // The picking tap moved nothing. The map may move afterwards, on its own, to the rival's reply (#885), at a time that
+  // depends on the machine: only a move made while the question was still asked is the tap's.
+  expect((await viewMoves()).whileAsked).toEqual([]);
 });
 
 test("an intervention and a realignment are each answered by tapping a glowing country, never a dim one", async ({

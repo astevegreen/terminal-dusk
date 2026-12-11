@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { authEmailFetchHandler, unconfiguredMailer } from "./authEmailEdge.ts";
+import { MAX_BODY_BYTES } from "./edge.ts";
 import type { FetchRequest } from "./edge.ts";
 import { authEmailWorld, payload, signedRequest } from "./test/authEmail.ts";
 
@@ -25,6 +26,14 @@ describe("auth-email Edge Function glue: fetch requests to the hook handler and 
     expect(made.init.status).toBe(200);
     expect(made.body).toBe("{}");
     expect(w.mailer.sent).toHaveLength(1);
+  });
+
+  it("a body over the limit answers 413 and sends nothing", async () => {
+    const w = authEmailWorld();
+    const big = "x".repeat(MAX_BODY_BYTES + 1);
+    const made = await authEmailFetchHandler(w.deps, make)(request("POST", {}, async () => big));
+    expect(made.init.status).toBe(413);
+    expect(w.mailer.sent).toEqual([]);
   });
 
   it("an unsigned call answers 401 and sends nothing", async () => {

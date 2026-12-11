@@ -171,7 +171,7 @@ in brackets.
 | Region header   | under the strip, zoomed in, not scoring     | 42 px tall (50)                    | arrows to the previous and next region, the region's name, both sides' standing, closed or not                                                         |
 | Map tools       | floating, top-left corner of the map        | 44 px buttons                      | Whole map, List                                                                                                                                        |
 | Country plaque  | on the country, wherever plaques fit        | 60x44 (62x36)                      | name, stability, LIO and SAE influence, a battleground mark, the controller's colour along the top                                                     |
-| Country badge   | on the country, where plaques would overlap | 26x18, 44 px to tap                | net influence: filled when controlled, outlined when only ahead, "=" when tied, a dot when empty; a battleground ring                                  |
+| Country badge   | on the country, where plaques would overlap | 26x17, 44 px to tap                | net influence: filled when controlled, outlined when only ahead, "=" when tied, a dot when empty; a battleground ring                                  |
 | Country details | beside a tapped country                     | 230 px wide                        | the country in words: region, stability, battleground, both influences, who controls it                                                                |
 | Hand strip      | bottom edge                                 | 52 px tall (104)                   | every card in the hand, never a sideways scroll; rival's hand size, deck, Discard, Removed, Mute, Log (note 6)                                         |
 | Lifted card     | above the strip, middle                     | the whole card, no scroll (note 2) | picture, name, points, side, full text; buttons named for what they do                                                                                 |
@@ -182,7 +182,7 @@ in brackets.
 | Details drawer  | slides in from the left                     | half the width                     | this game, records, the three Contingency decks, both abilities, how to read the map                                                                   |
 | Replay controls | in place of the hand                        | the strip                          | first, back, play or pause, forward, last; "Move 3 of 6"                                                                                               |
 | Tutorial coach  | beside the piece it explains                | 300 px wide                        | a ring around the piece, the step's text, Skip and Next                                                                                                |
-| Home menu       | a slim panel on the live map                |                                    | today's entries (the games against the AI, Tutorial, Play online, Test mode) and the AI difficulty                                                     |
+| Home menu       | a slim panel on the live map                |                                    | the games against the AI, Tutorial, Continue game, Play online, Replays, Settings; the AI difficulty and Mute; Test mode (dev only) in the map corner  |
 | Credit          | bottom-right corner, small                  |                                    | "Blue Marble imagery: NASA Earth Observatory"                                                                                                          |
 
 Card buttons say what they do: "Play the event" and "Spend 3 points" (or "Spend 3 points (SAE's event happens)" for a
@@ -353,6 +353,22 @@ the one the app already shows before a game's era is known.
 - **Staged answers with undo.** Decision 6 lets a player place all their influence with free undo and confirm once.
   Today each placement is its own decision. Building that changes how answers are sent, so it needs the `architect`
   agent first, and its own task.
-- **Continue game, Replays and Settings on the home menu.** The prototype's menu shows them, but no such screens
-  exist yet, so step 3 builds the menu with today's entries. Each is a new screen and needs its own task. Watching
-  keeps opening from a watch link, as today.
+
+## Home menu screens
+
+The owner settled these on 10 Dec 2026 ("Approve your recommendations for 1-4. For 5:3."), from the night run's design
+questions. Each is its own task; the home menu gains the entry when its screen exists. Watching keeps opening from a
+watch link, as today.
+
+- **Continue game** lists your online games waiting on your move, newest first, and your last unfinished game against
+  the AI. Choosing one opens that game where it stands. Unfinished AI games are saved on the device so there is one to
+  continue.
+- **Replays** lists your finished online games, newest first. Replays past their 5 days (Decision in
+  `docs/architecture.md`) are left out. Choosing one opens the replay viewer, as a watch link does today.
+- **Settings** holds Move speed, sound volume and the default AI difficulty, and, when you are signed in, the account
+  items: sign out and delete account. The home panel keeps its mute toggle.
+- **Map labels:** a region label too long to clear its countries gets a shorter name on the map; countries do not move
+  for a label. The plaques that touch a region's edge by a pixel or two stay as they are. The owner chose the short
+  name **Eurasia** for Eastern Europe and Central Asia (10 Dec 2026, over "E. Europe & C. Asia"); it is the map label
+  only (`regionShort` in `sixRegionLayout.ts`), planned on one line, and the region's full name stays in the Details
+  panel, the rules text and for a screen reader.

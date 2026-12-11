@@ -12,6 +12,8 @@ import { standInAi } from "./test/standInAi.ts";
 import type { StandIn, StandInOptions } from "./test/standInAi.ts";
 
 const GAME_SEED = "game-seed-never-shown-7f3a";
+// A whole game took 1 s alone and 2.5 s beside the other packages: too near the 5-second default for a slower CI runner.
+const WHOLE_GAMES_MS = 60_000;
 let tick = 0;
 const clock = (): number => 1_700_000_000_000 + tick++;
 
@@ -33,6 +35,17 @@ describe("a whole game against the AI", () => {
       expect(standIn.answers.length).toBeGreaterThan(0);
     });
   }
+
+  it("keeps the human's latest frames for the game screen, oldest first, the frame last", async () => {
+    const { session, standIn } = start("lio");
+    await playOut(session, standIn);
+    const { recent, frame } = session.getSnapshot();
+    expect(recent.at(-1)).toBe(frame);
+    expect(recent.length).toBeGreaterThan(1);
+    const seqs = recent.map((f) => f.seq);
+    expect(seqs).toEqual([...seqs].sort((a, b) => a - b));
+    expect(new Set(seqs).size).toBe(seqs.length);
+  });
 });
 
 describe("the AI's difficulty (#508)", () => {
@@ -62,25 +75,29 @@ describe("the AI's difficulty (#508)", () => {
 });
 
 describe("the log", () => {
-  it("names cards by the game's card names and sides as LIO and SAE", async () => {
-    // The first deck, because the fixture game deals full hands and so draws no card.
-    const standIn = standInAi();
-    const session = createVsAiSession({
-      human: "lio",
-      gameSeed: GAME_SEED,
-      aiSeed: 11,
-      clock,
-      makeAi: standIn.makeAi,
-      ruleset: firstDeckRuleset,
-      makeMatch: (seed, now) => createLocalMatch(firstDeckRuleset, firstDeckConfig(), seed, now),
-      label: (id) => `Named ${id}`,
-    });
-    await playOut(session, standIn);
-    const log = session.getSnapshot().log.map(lineText).join("\n");
-    expect(log).toMatch(/^LIO drew Named e1-[a-z]+-\d+\.$/m);
-    expect(log).toMatch(/^SAE /m);
-    expect(log).not.toMatch(/^(lio|sae) /m);
-  });
+  it(
+    "names cards by the game's card names and sides as LIO and SAE",
+    async () => {
+      // The first deck, because the fixture game deals full hands and so draws no card.
+      const standIn = standInAi();
+      const session = createVsAiSession({
+        human: "lio",
+        gameSeed: GAME_SEED,
+        aiSeed: 11,
+        clock,
+        makeAi: standIn.makeAi,
+        ruleset: firstDeckRuleset,
+        makeMatch: (seed, now) => createLocalMatch(firstDeckRuleset, firstDeckConfig(), seed, now),
+        label: (id) => `Named ${id}`,
+      });
+      await playOut(session, standIn);
+      const log = session.getSnapshot().log.map(lineText).join("\n");
+      expect(log).toMatch(/^LIO drew Named e1-[a-z]+-\d+\.$/m);
+      expect(log).toMatch(/^SAE /m);
+      expect(log).not.toMatch(/^(lio|sae) /m);
+    },
+    WHOLE_GAMES_MS,
+  );
 });
 
 describe("the AI's answers depend only on the seeds and the human's answers", () => {

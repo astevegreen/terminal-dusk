@@ -63,6 +63,24 @@ export const SCREEN_ROWS: Record<Screen, Row> = {
     root: "main.screen",
     button: "main.screen button:enabled",
   },
+  continue: {
+    name: "Continue game (nothing to continue)",
+    open: fromHome("Continue game"),
+    root: "main.screen",
+    button: "main.screen button",
+  },
+  replays: {
+    name: "Replays (sign-in, online play not set up)",
+    open: fromHome("Replays"),
+    root: "main.screen",
+    button: "main.screen button:enabled",
+  },
+  settings: {
+    name: "Settings",
+    open: fromHome("Settings"),
+    root: "main.screen",
+    button: "main.screen button",
+  },
   testMode: {
     name: "Test mode",
     open: fromHome("Test mode"),
@@ -78,7 +96,7 @@ export const OTHER_ROWS: Row[] = [
     open: at("/"),
     root: "main.home",
     panel: ".home-panel",
-    button: ".home-panel .home-entries button",
+    button: ".home-panel .home-entries button, .home-dev",
   },
   {
     name: "Play online: the lobby",

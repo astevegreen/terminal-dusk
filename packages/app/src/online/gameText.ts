@@ -55,10 +55,14 @@ export function standInEntry(side: Side, line: LogLine): LogLine {
   return { text: standInLine(side, line.text), parts: [standInLine(side, ""), ...line.parts] };
 }
 
-/** The event kinds that are a side's own move, so a stand-in step marks them when they are the covered side's. */
+/**
+ * The event kinds that are a side's own move, so a stand-in step marks them when they are the covered side's. A spend
+ * (pointsSpent) is not one: a card's event can give a side points it never chose. The choice behind a spend is marked
+ * through the card played for its points (cardPlayed) and what the points went to (Decision (architect), online-log
+ * stand-in follow-up).
+ */
 const MOVE_KINDS: ReadonlySet<GameEvent["kind"]> = new Set<GameEvent["kind"]>([
   "cardPlayed",
-  "pointsSpent",
   "influencePlaced",
   "intervened",
   "realigned",
@@ -69,10 +73,12 @@ const MOVE_KINDS: ReadonlySet<GameEvent["kind"]> = new Set<GameEvent["kind"]>([
 /**
  * True when `event` is `side`'s own move (Decision (architect), #616). The event's side is enough to tell: influence
  * moves, and the tech race is tried, only by that side's own answer, even with points a rival's card gave
- * (tests/fuzz/moveChecks.ts checks it).
+ * (tests/fuzz/moveChecks.ts checks it). A discard's side is the hand's owner, so its `by` tells instead.
  */
-const isMoveOf = (event: GameEvent, side: Side): boolean =>
-  MOVE_KINDS.has(event.kind) && "side" in event && event.side === side;
+const isMoveOf = (event: GameEvent, side: Side): boolean => {
+  if (event.kind === "cardsDiscarded") return event.by === side;
+  return MOVE_KINDS.has(event.kind) && "side" in event && event.side === side;
+};
 
 /**
  * The log lines for `events`, where `runs` says which of them the host played for a late side (#605). Inside a run

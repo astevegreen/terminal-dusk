@@ -5,7 +5,7 @@
 //   21 Nov 2026: "Take all"), which uses drawPlain and so neither triggers it nor uses it up. Never the World deck.
 //   In a card's event it covers only a draw from the side's own deck in a card that side played (contingency.ts,
 //   bonusSide; contingency-deck.md).
-// - Unified command: after the side plays its own card for its event (turn.ts, play), the next card it plays for its
+// - Unified command: after the side plays its own card for its event (play.ts, play), the next card it plays for its
 //   points in the same turn counts `bonus` more (actionMenu.ts); then it is used for the turn, and a later event
 //   that turn does not set it up again. Opening cards never set it up.
 // What each side has, and its use this turn, is public; it resets at turn end.

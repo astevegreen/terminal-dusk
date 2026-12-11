@@ -5,7 +5,7 @@ import type { Answer, GameEvent, GameState, Ruleset, Side } from "@terminal-dusk
 import { deadlineEffects, isCovered, nextClock } from "./clock.ts";
 import { copyJson, framesFor } from "./frames.ts";
 import { checkFinished } from "./hostFinish.ts";
-import type { HostEffect, HostError, HostOutcome, MatchRecord, MatchSecret } from "./types.ts";
+import type { HostEffect, HostError, HostOutcome, MatchRecord, MatchSecret, StandInRun } from "./types.ts";
 
 /**
  * Applies `answer`, already checked by the caller, at time `now`. An engine refusal passes through with
@@ -20,6 +20,8 @@ export function acceptAnswer(
   now: number,
   usedGrace: Side | null = null,
 ): HostOutcome {
+  // A match can be over while its game is not: account deletion voids it (hostVoid.ts). Nothing more is taken.
+  if (record.status.kind !== "active") return { ok: false, error: { code: "gameOver", message: "The game is over." } };
   const result = apply(ruleset, secret.state, answer);
   if (!result.ok) return { ok: false, error: result.error };
   const { state, events } = result.value;
@@ -33,8 +35,17 @@ export function acceptAnswer(
   );
 }
 
-/** Where one or more accepted answers led: the new state, every event they produced in order, and the whole log. */
-export type Steps = { state: GameState; events: GameEvent[]; log: Answer[] };
+/**
+ * Where one or more accepted answers led: the new state, every event they produced in order, and the whole log.
+ * `standIns` replaces the secret's stand-in runs when given (the stand-in adds one); otherwise they carry over.
+ */
+export type Steps = { state: GameState; events: GameEvent[]; log: Answer[]; standIns?: StandInRun[] };
+
+/** The stand-in runs the new secret keeps: the steps' own, else the old secret's; none when neither has any. */
+function runsOf(steps: Steps, secret: MatchSecret): { standIns?: StandInRun[] } {
+  const runs = steps.standIns ?? secret.standIns;
+  return runs ? { standIns: copyJson(runs) } : {};
+}
 
 /**
  * Builds the new record, secret, frames and effects from `steps`, already applied from `secret.state` at `now`.
@@ -72,7 +83,7 @@ export function commitSteps(
     ok: true,
     value: {
       record: next,
-      secret: { seed: secret.seed, setup: copyJson(secret.setup), state, log },
+      secret: { seed: secret.seed, setup: copyJson(secret.setup), state, log, ...runsOf(steps, secret) },
       frames: framesFor(record.matchId, state, events),
       effects: [...effects, ...deadlineEffects(next)],
     },

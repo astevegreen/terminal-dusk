@@ -125,6 +125,35 @@ test("a tap on the map jumps to the end of the move", async ({ page }) => {
   await expectEnd(page);
 });
 
+test("a drag of the map only moves the map: the click that ends it does not skip the move (agy on #895)", async ({
+  page,
+}) => {
+  await openMoves(page, "slow");
+  const { placements } = await movesPage(page);
+  await aiMove(page);
+  await expect(beatLine(page)).toHaveText(lineOf(placements[0]!.name));
+  const view = await box(page.locator(".dm-view"));
+  const [x, y] = [view.left + view.width / 2, view.top + view.height / 2];
+  const before = await page.locator(".dm-world").evaluate((el) => getComputedStyle(el).transform);
+  await page.evaluate(() => {
+    const clicks = { n: 0 };
+    document.addEventListener("click", () => (clicks.n += 1), true);
+    Object.assign(window, { clicks });
+  });
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  for (let step = 1; step <= 8; step++) await page.mouse.move(x - step * 10, y - step * 5);
+  await page.mouse.up();
+  // The browser sent the click that ends the drag, and the map moved.
+  expect(await page.evaluate(() => (window as unknown as { clicks: { n: number } }).clicks.n)).toBe(1);
+  expect(await page.locator(".dm-world").evaluate((el) => getComputedStyle(el).transform)).not.toBe(before);
+  // A tap's skip comes on the next turn of the browser's loop; two drawn frames later the move plays on: the same
+  // beat, and the decision still waits.
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  await expect(beatLine(page)).toHaveText(lineOf(placements[0]!.name));
+  await expect(decisionButtons(page)).toHaveCount(0);
+});
+
 test("at Instant the move shows at once, with no line and the map never moving", async ({ page }) => {
   await openMoves(page, null);
   await aiMove(page);

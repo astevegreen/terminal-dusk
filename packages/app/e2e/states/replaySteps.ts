@@ -119,9 +119,12 @@ const roundBox = (b: Box): Box => ({
 export const liftedBox = async (page: Page): Promise<Box> => roundBox((await liftedCard(page).boundingBox())!);
 
 /** Zooms into `REGION`, opens the first country of it in view and returns that country's name and its details' box,
- *  then closes the details and goes back to the whole map. */
+ *  then closes the details and goes back to the whole map. The move's notes are hidden meanwhile: with none, the
+ *  region is framed the same way in every era, so only the theme can move the box (#972, Decision (architect)). */
 export async function countryDetailsBox(page: Page): Promise<{ country: string; box: Box }> {
   const map = page.getByTestId("map-area");
+  const hide = await page.addStyleTag({ content: ".game > .move-notes { display: none !important; }" });
+  await expect(page.locator(".game > .move-notes")).toBeHidden();
   await tapRegion(page, REGION);
   await expect(page.getByRole("navigation", { name: "Region shown" })).toBeVisible();
   const index = await countryInView(page, REGION);
@@ -136,5 +139,6 @@ export async function countryDetailsBox(page: Page): Promise<{ country: string; 
   await details.locator(".dm-details-close").click();
   await expect(details).toBeHidden();
   await map.getByRole("button", { name: "Whole map", exact: true }).click();
+  await hide.evaluate((el) => (el as Element).remove());
   return { country, box };
 }

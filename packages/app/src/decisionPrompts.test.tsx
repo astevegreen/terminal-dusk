@@ -105,6 +105,24 @@ describe("decisionPrompts with an onAnswer", () => {
       ],
     });
   });
+  it("extraPlay names the step the map calls its extra play, not a fixed one", () => {
+    const html = (step: string | undefined) =>
+      renderToString(
+        <decisionPrompts.extraPlay
+          decision={decision("extraPlay", play, "lio")}
+          hand={["a"]}
+          known={[]}
+          label={label}
+          country={testCountryName}
+          stack={[]}
+          affiliation={() => "lio"}
+          question={noQuestion}
+          extraPlayStep={step}
+        />,
+      );
+    expect(html("Orbital Strike")).toContain("LIO: Orbital Strike extra play, or pass");
+    expect(html("Orbital Strike")).not.toContain("Hypersonics");
+  });
   it("rivalEventOrder has a before and an after button", () => {
     expect(pressAll(decision("rivalEventOrder", {}, "lio"), [])).toEqual({
       texts: ["Event first", "Points first"],

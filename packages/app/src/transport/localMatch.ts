@@ -22,6 +22,16 @@ export type ArchiveWith = (
   secret: MatchSecret,
 ) => { ok: true; value: ReplayArchive } | { ok: false; error: HostError };
 
+/**
+ * One move the host accepted, in the order it accepted them: an answer or a resignation. A game against the AI is saved
+ * on the device as this list (Continue game), and `restore` replays it through the host; the app never reads GameState.
+ */
+export type LocalMove =
+  { side: Side; decisionId: string; expectedSeq: number; value: AnswerValue } | { side: Side; resign: true };
+
+/** Why `restore` refused: a code from the host, or `alreadyStarted` once a move has been made. */
+export type RestoreResult = { ok: true } | { ok: false; error: { code: HostError["code"] | "alreadyStarted" } };
+
 /** Told when a subscriber throws while a frame is delivered: the error and whose subscriber it was. */
 export type OnSubscriberError = (error: unknown, viewer: Viewer) => void;
 
@@ -33,6 +43,14 @@ export type LocalMatch = {
   archiveError(): string | null;
   /** The answers the rules accept from `side` right now (the host reads them; the app never reads the secret). */
   legalAnswers(side: Side): AnswerValue[];
+  /** The moves the host has accepted, oldest first (a copy). */
+  moves(): LocalMove[];
+  /**
+   * Replays `moves` through the host, at once, delivering each move's frames to the subscribers already there, so a
+   * screen subscribed first rebuilds its log as in play. It stops at the first move the host refuses, keeping the ones
+   * before it. Only before any move: afterwards it refuses with `alreadyStarted`.
+   */
+  restore(moves: readonly LocalMove[]): RestoreResult;
 };
 
 const VIEWERS: readonly Viewer[] = ["lio", "sae", "spectator"];
@@ -59,6 +77,9 @@ export function createLocalMatch(
   let queue: Promise<unknown> = Promise.resolve();
   let archive: ReplayArchive | null = null;
   let archiveError: string | null = null;
+  const accepted: LocalMove[] = [];
+  // Set by the first submission, even one still queued, so a restore never runs among live moves.
+  let started = false;
 
   // Each subscriber is called on its own: one that throws neither refuses the move (it is already made) nor keeps
   // the frame from the subscribers after it.
@@ -87,18 +108,28 @@ export function createLocalMatch(
     else archiveError = built.error.code;
   };
 
-  const send = (side: Side, build: (player: string) => Submission): Promise<SubmitResult> => {
-    const run = queue.then((): SubmitResult => {
-      const submission = build(current.record.players[side]);
-      const outcome = hostSubmit(ruleset, current.record, current.secret, submission, clock());
-      if (!outcome.ok) return { ok: false, error: outcome.error };
-      current = outcome.value;
-      // The archive is made before any frame goes out, so a subscriber handling the game-over frame can read it.
-      if (outcome.value.effects.some((effect) => "finalize" in effect)) finalizeGame();
-      // Other host effects (notify) are ignored for now. The AI turn hooks in here.
-      deliver();
-      return { ok: true };
-    });
+  // Makes one move: the host's answer, and on success the new state, the move kept, the archive if it ended, and the
+  // frames delivered.
+  const apply = (move: LocalMove): { ok: true } | { ok: false; error: HostError } => {
+    const player = current.record.players[move.side];
+    const submission: Submission =
+      "resign" in move
+        ? { player, resign: true }
+        : { player, expectedSeq: move.expectedSeq, decisionId: move.decisionId, value: move.value };
+    const outcome = hostSubmit(ruleset, current.record, current.secret, submission, clock());
+    if (!outcome.ok) return { ok: false, error: outcome.error };
+    current = outcome.value;
+    accepted.push(move);
+    // The archive is made before any frame goes out, so a subscriber handling the game-over frame can read it.
+    if (outcome.value.effects.some((effect) => "finalize" in effect)) finalizeGame();
+    // Other host effects (notify) are ignored for now. The AI turn hooks in here.
+    deliver();
+    return { ok: true };
+  };
+
+  const send = (move: LocalMove): Promise<SubmitResult> => {
+    started = true;
+    const run = queue.then(() => apply(move));
     queue = run.catch(() => undefined);
     return run;
   };
@@ -113,16 +144,11 @@ export function createLocalMatch(
     },
     submit(s) {
       if (viewer === "spectator") return Promise.resolve(notPlayer);
-      return send(viewer, (player) => ({
-        player,
-        expectedSeq: s.expectedSeq,
-        decisionId: s.decisionId,
-        value: s.value,
-      }));
+      return send({ side: viewer, decisionId: s.decisionId, expectedSeq: s.expectedSeq, value: s.value });
     },
     resign() {
       if (viewer === "spectator") return Promise.resolve(notPlayer);
-      return send(viewer, (player) => ({ player, resign: true }));
+      return send({ side: viewer, resign: true });
     },
   });
 
@@ -133,6 +159,15 @@ export function createLocalMatch(
       archive: () => archive,
       archiveError: () => archiveError,
       legalAnswers: (side) => hostLegalAnswers(ruleset, current.secret, side),
+      moves: () => accepted.map((move) => ({ ...move })),
+      restore(moves) {
+        if (started || accepted.length > 0) return { ok: false, error: { code: "alreadyStarted" } };
+        for (const move of moves) {
+          const result = apply(move);
+          if (!result.ok) return result;
+        }
+        return { ok: true };
+      },
     },
   };
 }

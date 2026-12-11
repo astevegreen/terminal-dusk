@@ -16,7 +16,7 @@ import type { PaddleWebhookDeps } from "../../packages/server/src/paddleWebhookH
 import { MemorySeekStore } from "../../packages/server/src/seekStore.ts";
 import { MemoryStore } from "../../packages/server/src/store.ts";
 import { submit } from "../../packages/server/src/submit.ts";
-import { paid, refund, SECRET, PRODUCT, signed } from "../../packages/server/src/test/paddle.ts";
+import { paid, refund, SECRET, SIGNED_AT_MS, PRODUCT, signed } from "../../packages/server/src/test/paddle.ts";
 
 const BUYER = "00000000-0000-4000-8000-0000000000b1";
 const OPPONENT = "00000000-0000-4000-8000-0000000000b2";
@@ -35,6 +35,7 @@ function world() {
   const paddle: PaddleWebhookDeps = {
     secret: SECRET,
     productId: PRODUCT,
+    now: () => SIGNED_AT_MS,
     receipts: entitlements,
     playerExists: async (id) => known.has(id),
     log: () => undefined,

@@ -21,10 +21,12 @@ export type SubmitHandlerDeps = SubmitDeps & {
 
 export type HandlerErrorCode = SubmitError["code"] | "notSignedIn" | "methodNotAllowed" | "internalError";
 
+/** The reply to an unknown match, word for word as submit gives it. */
+const NO_MATCH = "There is no match with that id.";
+
 /** The status for each refusal that is not 422 (every other refusal from the host or engine). */
 const STATUS: Partial<Record<HandlerErrorCode, number>> = {
   notSignedIn: 401,
-  notPlayer: 403,
   matchNotFound: 404,
   methodNotAllowed: 405,
   staleSeq: 409,
@@ -54,6 +56,12 @@ async function handle(deps: SubmitHandlerDeps, request: HttpRequest): Promise<Ht
   }
   const { matchId, submission } = parsed;
   const outcome = await submit(deps, { matchId, player, body: submission, now: deps.now() });
+  if (!outcome.ok && outcome.error.code === "notPlayer") {
+    // A caller who is not in the match gets the same reply as for an unknown one, as seen and replay give, so a
+    // stranger learns nothing about which matches exist. The log keeps the real code.
+    log(deps, `submit match=${JSON.stringify(matchId)} error=notPlayer`);
+    return refusal("matchNotFound", NO_MATCH);
+  }
   if (!outcome.ok)
     return refused(deps, outcome.error.code, outcome.error.message ?? "The answer was refused.", undefined, matchId);
   const { seq, archive } = outcome.value;

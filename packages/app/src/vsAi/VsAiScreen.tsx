@@ -17,10 +17,12 @@ import { cardAffiliation as fixtureAffiliation, cardName, cardQuestion, fixtureR
 import { FullGameOffer } from "../tutorial/FullGameOffer.tsx";
 import type { AiTier, MakeAi } from "./aiOpponent.ts";
 import { DEFAULT_TIER, difficultyText } from "./difficulty.tsx";
+import type { KeyValueStore } from "../platform/storage.ts";
+import type { SavedAiGame, SavedGameKey } from "./savedGame.ts";
+import { vsAiOptions } from "./sessionOptions.ts";
 import { createVsAiSession } from "./session.ts";
 import type { VsAiOptions } from "./session.ts";
 import type { VsAiSession, VsAiSnapshot } from "./session.ts";
-import { createWorkerAi } from "./workerAi.ts";
 import { SCREEN_THEME, themeOfPage } from "../game/themes/eraTheme.ts";
 import { SharpTilesWanted } from "../game/map/SharpTiles.tsx";
 
@@ -42,6 +44,9 @@ export type VsAiGame = {
   note: string;
   /** A free player's game: its end shows the Full Game offer (#668, #686). App sets it, never for an owner. */
   offerFullGame?: boolean | undefined;
+  /** Which of the home menu's games this is: set, an unfinished game is kept on the device for Continue game. The
+   *  tutorial and Test mode's games have none, so they are never saved. */
+  saveKey?: SavedGameKey | undefined;
 };
 
 export function SidePicker({
@@ -155,6 +160,7 @@ export function VsAiView({
       {frame ? (
         <FocusingGameScreen
           frame={frame}
+          recent={snapshot.recent}
           log={snapshot.log}
           seenHands={snapshot.seenHands}
           era={snapshot.era}
@@ -276,44 +282,33 @@ export type VsAiScreenProps = {
   onBack?: () => void;
   /** Home on the game over panel (#779); left out, the panel has no Home button. */
   onHome?: () => void;
+  /** Where an unfinished game is kept (Platform.storage) when the game has a `saveKey`; left out, nothing is kept. */
+  store?: KeyValueStore;
+  /** A saved game to open where it stands, in place of the side picker (Continue game). `game` must be its game. */
+  resume?: SavedAiGame;
 };
 
-type SessionInputs = Readonly<
-  Pick<VsAiScreenProps, "clock" | "newSeed" | "newAiSeed"> & {
-    makeAi?: MakeAi | undefined;
-    game?: VsAiGame | undefined;
-    tier?: AiTier | undefined;
-  }
->;
-
-/** The session for one game on this screen: the chosen game's rules, match and card names, or the fixture's. */
-export function vsAiOptions(
-  side: Side,
-  { clock, newSeed, newAiSeed, makeAi = createWorkerAi, game, tier = DEFAULT_TIER }: SessionInputs,
-): VsAiOptions {
-  return {
-    human: side,
-    gameSeed: newSeed(),
-    aiSeed: newAiSeed(),
-    clock,
-    makeAi,
-    tier,
-    ...(game ? { ruleset: game.ruleset, makeMatch: game.makeMatch, label: game.cardName } : {}),
-  };
-}
+export { vsAiOptions } from "./sessionOptions.ts";
 
 export function VsAiScreen(props: Readonly<VsAiScreenProps>) {
-  const { clock, newSeed, newAiSeed, makeAi, game, tier = DEFAULT_TIER, notice, onBack, onHome } = props;
+  const { clock, newSeed, newAiSeed, makeAi, game, tier = DEFAULT_TIER, notice, onBack, onHome, store } = props;
+  // The saved game opens first; New game afterwards goes to the side picker as ever.
+  const [resume, setResume] = useState(props.resume);
   // The side, the game and the difficulty as they were when the side was picked: a running game is never swapped or
   // restarted when what the player owns changes (#686), or when the saved difficulty is read late (#508); the next
   // game is the new one.
-  const [chosen, setChosen] = useState<{ side: Side; game: VsAiGame | undefined; tier: AiTier } | null>(null);
+  const [chosen, setChosen] = useState<{ side: Side; game: VsAiGame | undefined; tier: AiTier } | null>(
+    resume ? { side: resume.human, game, tier: resume.tier } : null,
+  );
   const side = chosen?.side ?? "lio";
   const played = chosen?.game;
   const level = chosen?.tier;
   const start = useCallback(
-    () => createVsAiSession(vsAiOptions(side, { clock, newSeed, newAiSeed, makeAi, game: played, tier: level })),
-    [side, newSeed, newAiSeed, clock, makeAi, played, level],
+    () =>
+      createVsAiSession(
+        vsAiOptions(side, { clock, newSeed, newAiSeed, makeAi, game: played, tier: level, store }, resume),
+      ),
+    [side, newSeed, newAiSeed, clock, makeAi, played, level, store, resume],
   );
   if (!chosen) {
     const pickSide = (next: Side): void => setChosen({ side: next, game, tier });
@@ -321,5 +316,9 @@ export function VsAiScreen(props: Readonly<VsAiScreenProps>) {
   }
   // The offer is for a free player's game, and goes as soon as the player is an owner.
   const shown = played && { ...played, offerFullGame: played.offerFullGame && game?.offerFullGame };
-  return <Playing start={start} onNewGame={() => setChosen(null)} onHome={onHome} game={shown} />;
+  const newGame = (): void => {
+    setResume(undefined);
+    setChosen(null);
+  };
+  return <Playing start={start} onNewGame={newGame} onHome={onHome} game={shown} />;
 }

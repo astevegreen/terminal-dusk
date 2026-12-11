@@ -1,7 +1,7 @@
 // Reads what the signed-in player owns (#686): their own rows of the `entitlement` table, over the lobby's one
 // request-and-result rule. The server's row security lets a player read only their own rows; the filter here asks
 // for them by name. A reply that is not a list of entitlements is a refusal, never "owns nothing".
-import { isEntitlement } from "@terminal-dusk/host";
+import { isEntitlement } from "@terminal-dusk/host/entitlement";
 import type { Entitlement } from "@terminal-dusk/host";
 import { getTable, outcome } from "../online/lobbyHttp.ts";
 import type { LobbyEndpoint, LobbyResult } from "../online/lobbyHttp.ts";

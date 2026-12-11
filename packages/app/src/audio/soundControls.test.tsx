@@ -47,29 +47,22 @@ const game = (
 const bottomOf = (html: string): string => /<div class="game-bottom">[^]*$/.exec(html)?.[0] ?? "";
 
 describe("the sound controls on Home (#646)", () => {
-  it("are a Mute toggle, not pressed, and a volume slider from 0 to 100 at 80", async () => {
+  it("are a Mute toggle, not pressed, and no volume slider: that is in Settings", async () => {
     const out = await withSound(home);
     expect(muteOf(out)).toContain('type="button"');
     expect(muteOf(out)).toContain('aria-pressed="false"');
-    const slider = sliderOf(out);
-    expect(slider).toContain('min="0"');
-    expect(slider).toContain('max="100"');
-    expect(slider).toContain('step="1"');
-    expect(slider).toContain('value="80"');
-    expect(out).toMatch(/<label[^>]*>Volume/);
+    expect(sliderOf(out)).toBe("");
   });
 
   it("show the player's own setting", async () => {
     const out = await withSound(home, { muted: true, volume: 15 });
     expect(muteOf(out)).toContain('aria-pressed="true"');
-    expect(sliderOf(out)).toContain('value="15"');
   });
 
-  it("are both at least 44 px tall, and the toggle 44 px wide", async () => {
+  it("the toggle is at least 44 px tall and wide", async () => {
     const out = await withSound(home);
     expect(muteOf(out)).toContain("min-height:44px");
     expect(muteOf(out)).toContain("min-width:44px");
-    expect(sliderOf(out)).toContain("min-height:44px");
   });
 
   it("are left out when the app has no sound setting", () => {

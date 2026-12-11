@@ -3,7 +3,8 @@
 // fake Supabase. No request for a signed-out player, a failed check said in words, a sign-in followed by a read, and
 // a running game that an answer arriving late never restarts.
 import { act } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { preloadScreens } from "../lazyScreen.tsx";
 import { appGames } from "../appGames.ts";
 import { playerGames } from "../App.tsx";
 import { FULL_GAME_TAG } from "../home/HomeScreen.tsx";
@@ -64,6 +65,9 @@ const FREE_NOTE = "only, 3 turns";
 /** The Full Game's entries as a free player reads them: with its tag (#913). */
 const FREE_AI = `Play against the AI ${FULL_GAME_TAG}`;
 const FREE_FUTURE = `Play the 2025-2027 game ${FULL_GAME_TAG}`;
+
+// The screens off the first load (#1031) are fetched once, so each test below finds them at once.
+beforeAll(preloadScreens);
 
 describe("the app with real entitlements (#686)", () => {
   it("makes no network request for a signed-out player, who is free", async () => {

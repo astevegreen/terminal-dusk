@@ -61,9 +61,16 @@ type Held = {
   endPanels?: undefined;
 };
 
-type HoldProps = { frame: Frame; log: readonly LogLine[]; era: EraId | null; children: ReactElement<Partial<Held>> };
+/** `heldFor`: the decision the move player (#885) held back from `frame` while a newer frame waits behind it. */
+type HoldProps = {
+  frame: Frame;
+  log: readonly LogLine[];
+  era: EraId | null;
+  heldFor?: string | null;
+  children: ReactElement<Partial<Held>>;
+};
 
-function ScoringHoldInner({ frame, log, era, children }: Readonly<HoldProps>) {
+function ScoringHoldInner({ frame, log, era, heldFor = null, children }: Readonly<HoldProps>) {
   const [queue, setQueue] = useState<readonly ScoringEntry[]>([]);
   const [at, setAt] = useState(0);
   const [heard, setHeard] = useState<Heard | null>(null);
@@ -84,10 +91,11 @@ function ScoringHoldInner({ frame, log, era, children }: Readonly<HoldProps>) {
   const walking = entry !== undefined && at < count;
   // The move player around the screen (#885) waits while a walk is open: the frames after the scoring play after it.
   const reportWalk = useContext(WalkReport);
-  const open = entry !== undefined;
+  // It also says which step the walk stands for, so the page keeps that step's words while it walks (#785 follow-up).
+  const showing = entry === undefined ? null : entry.before;
   useLayoutEffect(() => {
-    reportWalk?.(open);
-  }, [reportWalk, open]);
+    reportWalk?.(showing);
+  }, [reportWalk, showing]);
   const skip = (): void => setAt(count);
   const done = (): void => {
     setQueue((q) => q.slice(1));
@@ -147,7 +155,7 @@ function ScoringHoldInner({ frame, log, era, children }: Readonly<HoldProps>) {
           log: entry.log,
           era: entry.era,
           walking: true,
-          panelsFor: entry.frame.decision?.id ?? null,
+          panelsFor: entry.frame.decision?.id ?? (entry.frame.seq === frame.seq ? heldFor : null),
           // The opening picks and game over panels (#779) come after the scoring walk and its total.
           endPanels: undefined,
           onAnswer: undefined,
@@ -192,7 +200,7 @@ function heldEntry(batch: ScoringBatch, frame: Frame, log: readonly LogLine[], h
     ...(heard.pub.era === undefined ? {} : { era: heard.pub.era }),
   };
   const shown = { ...frame, decision: null, view: { ...frame.view, public: { ...pub, pending: [] } } };
-  return { batch, pub, frame, shown, log, era: heard.era };
+  return { batch, pub, frame, shown, log, era: heard.era, before: heard.seq };
 }
 
 /** The scoring card or the total panel, drawn inside the game screen's grid; nothing when no scoring walks. */

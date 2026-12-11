@@ -12,6 +12,7 @@ import { logEntry } from "../eventPresentation.ts";
 import type { CardAffiliation, CardQuestion } from "../decisionPrompts.tsx";
 import type { CardRules } from "../displayText.ts";
 import { GameScreen } from "../game/GameScreen.tsx";
+import { logLines } from "../online/gameText.ts";
 import type { ReplayRecording } from "./recording.ts";
 import { ReplayControls } from "./ReplayControls.tsx";
 import { difficultyText } from "../vsAi/difficulty.tsx";
@@ -89,10 +90,13 @@ export function ReplayView({
       </main>
     );
   const atLast = index === frames.length - 1;
+  // A step the host played for a late side reads as the live online log does: one stand-in run over its events.
   const log = frames
     .slice(0, index + 1)
     .flatMap((f) =>
-      f.events.map((event) => logEntry(event, { card: label, era: eraText, ...mapNames(f.view.public) })),
+      logLines(f.events, f.standIn ? [{ side: f.standIn, start: 0, count: f.events.length }] : undefined, (event) =>
+        logEntry(event, { card: label, era: eraText, ...mapNames(f.view.public) }),
+      ),
     );
   const { lio, sae } = frame.view.sides;
   return (

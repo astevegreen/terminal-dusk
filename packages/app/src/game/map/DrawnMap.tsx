@@ -27,6 +27,7 @@ import { Leaders, TONES, Tints, WorldPicture } from "./artLayer.tsx";
 import type { CountryFx } from "../movePlayer/countryBeat.ts";
 import type { Beat } from "./pulse.ts";
 import { RegionButtons } from "./RegionLabel.tsx";
+import { inTabOrder } from "./markerOrder.ts";
 import { pickState } from "./mapPicks.ts";
 import { sidesToMove } from "../turnCues.ts";
 import type { MapPicks } from "./mapPicks.ts";
@@ -200,7 +201,7 @@ export function DrawnMap({
           onPointerOver={(e) => pointAt(e, true)}
           onPointerOut={(e) => pointAt(e, false)}
         >
-          {map.countries.map((c) => (
+          {inTabOrder(map.countries, picks).map((c) => (
             <Marker
               key={c.id}
               {...countryFacts(pub, layout, c)}

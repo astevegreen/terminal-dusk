@@ -3,7 +3,8 @@
 import { describe, expect, it } from "vitest";
 import { extraStepsRuleset, firstExtraStepsRuleset } from "./extraSteps.ts";
 import { FIXED_GAMES } from "./fixedGames.ts";
-import { gameCount, playFuzzGame, playRecorded, ruleset } from "./play.ts";
+import { playEndingGame } from "./endings.ts";
+import { gameCount, playRecorded, ruleset } from "./play.ts";
 
 // tests/ has no Node type definitions; this is the one Node global the suite reads.
 declare const process: { readonly env: Readonly<Record<string, string | undefined>> };
@@ -16,10 +17,11 @@ describe("engine fuzz suite", () => {
   it(
     `plays ${GAMES} random games to the end, each with its own seed, and every invariant holds at every step`,
     () => {
-      // playFuzzGame throws, with the game's record, when an invariant fails.
+      // playEndingGame throws, with the game's record, when an invariant fails. One game in ten ends early by a
+      // resignation or a time-out (endings.ts).
       let finished = 0;
       for (let game = 1; game <= GAMES; game++) {
-        if (playFuzzGame(game).final.public.status.kind === "over") finished++;
+        if (playEndingGame(game).final.public.status.kind === "over") finished++;
       }
       expect(finished).toBe(GAMES);
     },

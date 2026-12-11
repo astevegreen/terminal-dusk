@@ -18,7 +18,10 @@ const ENTRIES: readonly (readonly [string, Screen])[] = [
   ["Play the 2025-2027 game", "vsAiFuture"],
   [ERA_1_FREE_BUTTON, "vsAiFree"],
   ["Tutorial", "tutorial"],
+  ["Continue game", "continue"],
   ["Play online", "online"],
+  ["Replays", "replays"],
+  ["Settings", "settings"],
   ["Test mode", "testMode"],
 ];
 
@@ -91,25 +94,25 @@ describe("the menu panel (#769)", () => {
     expect(asked).toEqual(["easy", "medium", "hard"]);
   });
 
-  it("is read and tabbed through in order: entries, difficulty, sound, each with a name, no positive tabIndex", async () => {
+  it("is read and tabbed through in order: entries, difficulty, sound, then Test mode off the panel, each with a name, no positive tabIndex", async () => {
     const settings = soundSettings(memoryStore(), silentAudio());
     await settings.loaded;
     const out = renderToString(
       <SoundSettingsContext.Provider value={settings}>{home({ testMode: true })}</SoundSettingsContext.Provider>,
     );
     const marks = [
-      ...ENTRIES.map(([text]) => `>${text}</button>`),
+      ...ENTRIES.filter(([, screen]) => screen !== "testMode").map(([text]) => `>${text}</button>`),
       ">Easy</label>",
       ">Medium</label>",
       ">Hard</label>",
       ">Mute</button>",
-      ">Volume",
+      ">Test mode</button>",
     ].map((mark) => out.indexOf(mark));
     for (const mark of marks) expect(mark).toBeGreaterThan(-1);
     expect([...marks].sort((a, b) => a - b)).toEqual(marks);
-    // Nothing else takes the focus: six entries, three radios, Mute and the slider.
+    // Nothing else takes the focus: the entries, three radios, Mute and Test mode.
     expect(out.match(/<button/g)).toHaveLength(ENTRIES.length + 1);
-    expect(out.match(/<input/g)).toHaveLength(4);
+    expect(out.match(/<input/g)).toHaveLength(3);
     expect(out).not.toMatch(/tabindex/i);
   });
 });

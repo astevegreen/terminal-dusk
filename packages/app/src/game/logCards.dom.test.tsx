@@ -102,7 +102,7 @@ describe("a card name in the log opens the card (#775)", () => {
           card: inHand,
           publicForm: { kind: "cardDrawnHidden", visibility: "public", side: "lio" },
         },
-        { kind: "cardsDiscarded", visibility: "public", side: "lio", cards: [discarded] },
+        { kind: "cardsDiscarded", visibility: "public", side: "lio", by: "lio", cards: [discarded] },
       ]),
     );
     return { frame, inHand, discarded };

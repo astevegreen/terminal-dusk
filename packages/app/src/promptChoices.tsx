@@ -41,6 +41,10 @@ export type Choice = {
   step?: () => void;
 };
 
+/** The choices about the card in play go on it, when it is shown (#775); otherwise above the hand. */
+export const onPlayed = (played: CardId | undefined): Pick<Choice, "cards" | "inPlay"> =>
+  played === undefined ? {} : { cards: [played], inPlay: true };
+
 /**
  * Why `choice` cannot be tapped (#916): its own `why`, or what `unavailable` says of its answer (a step such as
  * "Intervene" sends nothing, so only its own); null when it can be tapped.

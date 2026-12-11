@@ -1,0 +1,85 @@
+// Which games against the AI are kept on the device, and how a saved one starts again (Continue game).
+import { describe, expect, it } from "vitest";
+import { appGames } from "../appGames.ts";
+import { memoryStore } from "../platform/storage.ts";
+import type { LocalMove } from "../transport/localMatch.ts";
+import { readAiGame } from "./savedGame.ts";
+import type { SavedAiGame } from "./savedGame.ts";
+import { vsAiOptions } from "./sessionOptions.ts";
+import { standInAi } from "./test/standInAi.ts";
+
+const setup = {
+  clock: () => 1_700_000_000_000,
+  newSeed: () => "fresh-seed",
+  newAiSeed: () => 9,
+  makeAi: standInAi().makeAi,
+};
+const MOVES: LocalMove[] = [{ side: "lio", decisionId: "d1", expectedSeq: 0, value: { kind: "yesNo", yes: true } }];
+
+describe("saving a game against the AI", () => {
+  it("keeps a home menu game's moves with its seeds, side, difficulty and game", async () => {
+    const store = memoryStore();
+    const options = vsAiOptions("sae", { ...setup, game: appGames.futureGame, tier: "hard", store });
+    options.onSave?.(MOVES);
+    const saved = await readAiGame(store);
+    expect(saved).toEqual({
+      v: 1,
+      game: "futureGame",
+      human: "sae",
+      tier: "hard",
+      gameSeed: "fresh-seed",
+      aiSeed: 9,
+      moves: MOVES,
+    });
+  });
+
+  it("clears the save when the game is over", async () => {
+    const store = memoryStore();
+    const options = vsAiOptions("lio", { ...setup, game: appGames.mapGame, store });
+    options.onSave?.(MOVES);
+    options.onSave?.(null);
+    expect(await readAiGame(store)).toBeNull();
+  });
+
+  it.each([
+    ["the map-less game", appGames.game],
+    ["Test mode's playtest", appGames.testPlaysGame],
+    ["the developer fixture", undefined],
+  ])("never saves %s, which no home menu entry opens", (_what, game) => {
+    const options = vsAiOptions("lio", { ...setup, game, store: memoryStore() });
+    expect(options.onSave).toBeUndefined();
+  });
+
+  it("saves nothing without a store", () => {
+    expect(vsAiOptions("lio", { ...setup, game: appGames.mapGame }).onSave).toBeUndefined();
+  });
+
+  it("the home menu's three games each have their own save key", () => {
+    expect([appGames.mapGame.saveKey, appGames.freeMapGame.saveKey, appGames.futureGame.saveKey]).toEqual([
+      "mapGame",
+      "freeMapGame",
+      "futureGame",
+    ]);
+  });
+});
+
+describe("resuming a saved game against the AI", () => {
+  it("starts from the saved seeds and moves, not fresh ones, and saves under the same seeds", async () => {
+    const store = memoryStore();
+    const saved: SavedAiGame = {
+      v: 1,
+      game: "mapGame",
+      human: "lio",
+      tier: "easy",
+      gameSeed: "saved-seed",
+      aiSeed: 77,
+      moves: MOVES,
+    };
+    const options = vsAiOptions("lio", { ...setup, game: appGames.mapGame, tier: "easy", store }, saved);
+    expect(options.gameSeed).toBe("saved-seed");
+    expect(options.aiSeed).toBe(77);
+    expect(options.resume).toEqual(MOVES);
+    options.onSave?.(MOVES);
+    expect((await readAiGame(store))?.gameSeed).toBe("saved-seed");
+  });
+});

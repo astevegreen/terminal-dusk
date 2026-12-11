@@ -138,6 +138,21 @@ describe("Skip, a tap anywhere or Escape jumps to the end of the move (#885)", (
     expect(lead("e2")).toBe("sae");
   });
 
+  it("a click the page cancelled, as the map cancels the one that ends a drag, is no tap: the move plays on", async () => {
+    await rivalMoves(speedAt("normal"));
+    const map = page.querySelector('[data-testid="map-area"]')!;
+    const cancel = (event: Event): void => event.preventDefault();
+    map.addEventListener("click", cancel, true);
+    await tap(page.querySelector('[data-country="w1"]'));
+    await wait(0);
+    expect(line()).toBe(DUNMOOR);
+    map.removeEventListener("click", cancel, true);
+    // The next real tap still skips.
+    await tap(page.querySelector('[data-country="w1"]'));
+    await wait(0);
+    expect(line()).toBeNull();
+  });
+
   it("Escape jumps to the end", async () => {
     await rivalMoves(speedAt("normal"));
     await press("Escape");

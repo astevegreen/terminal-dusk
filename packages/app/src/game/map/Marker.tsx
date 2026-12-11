@@ -8,7 +8,8 @@
 // only the markers whose numbers changed.
 // Every marker is one button the size of its tap target. When a decision asks for a country (L7, #487), the
 // countries you may pick glow and their button is named after the choice, which the keyboard reaches with Tab; the
-// rest dim. What a tap does is the map's call (ZoomableMap.tsx): pick, zoom into the region, or open the details.
+// rest dim, and one with a reason (#916) is reached with Tab too, reads it in its name and sends nothing.
+// What a tap does is the map's call (ZoomableMap.tsx): pick, zoom into the region, or open the details.
 import type { CountryId } from "@terminal-dusk/engine";
 import { memo } from "react";
 import type { FocusEvent, MouseEvent } from "react";
@@ -27,7 +28,7 @@ export type TapHow = { keyboard: true } | { keyboard: false; at: Point; mouse?: 
 export type MarkerHandlers = {
   /** A click on the marker's button. */
   tap: (country: CountryId, how: TapHow) => void;
-  /** The keyboard's focus came to a glowing country's button: the map moves to show it. */
+  /** The keyboard's focus came to a glowing country's button, or a dimmed one's with a reason: the map moves to show it. */
   reveal: (country: CountryId) => void;
 };
 
@@ -119,8 +120,9 @@ const howOf = (event: MouseEvent<HTMLButtonElement>): TapHow =>
     : { keyboard: false, at: { x: event.clientX, y: event.clientY }, mouse: byMouse(event) };
 
 /**
- * The marker's button: a glowing country's names its choice and takes the keyboard; any other's opens its details from a
- * pointer only. `hover` is why its choice cannot be taken, when there is a reason: then it is read as disabled (#916).
+ * The marker's button: a glowing country's names its choice and takes the keyboard; a dimmed one with a reason (`hover`,
+ * why its choice cannot be taken) takes it too, read as disabled, and a keyboard press opens its details (#916); any
+ * other's opens its details from a pointer only.
  */
 function MarkerButton({
   id,
@@ -141,12 +143,12 @@ function MarkerButton({
       type="button"
       className={glows ? "dm-pick" : "dm-tap"}
       data-choice={choice}
-      tabIndex={glows ? undefined : -1}
+      tabIndex={glows || hover !== undefined ? undefined : -1}
       title={hover}
       aria-disabled={hover === undefined ? undefined : true}
       onClick={(event: MouseEvent<HTMLButtonElement>) => on.tap(id, howOf(event))}
       onFocus={(event: FocusEvent<HTMLButtonElement>) => {
-        if (glows && byKeyboard(event.currentTarget)) on.reveal(id);
+        if ((glows || hover !== undefined) && byKeyboard(event.currentTarget)) on.reveal(id);
       }}
     >
       <span className="dm-sr">{text}</span>

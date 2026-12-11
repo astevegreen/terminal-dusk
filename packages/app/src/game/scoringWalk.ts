@@ -30,6 +30,9 @@ export type ScoringEntry = {
   /** The log the screen had with that frame, and the era it showed before it: the era that scored. */
   log: readonly LogLine[];
   era: EraId | null;
+  /** The step the screen showed before the scoring frame: the walk stands for it, so the page beside the game keeps
+   *  that step's words (the tutorial coach) until Continue. */
+  before: number;
 };
 
 /**

@@ -48,7 +48,11 @@ export async function tapMiddle(page: Page, target: Locator): Promise<void> {
  * country there does the country's own thing). Throws when every spot of it in view is covered.
  */
 export async function tapRegion(page: Page, name: string): Promise<void> {
-  const region = page.getByTestId("map-area").getByRole("button", { name, exact: true });
+  // A region Escalation has closed is named "<name> (closed)", and a tap on it zooms just the same: which regions are
+  // closed depends on how far the game went, so either name is the region.
+  // (The region names are plain words, so they need no escaping in the pattern.)
+  const closedName = new RegExp(String.raw`^${name}( \(closed\))?$`);
+  const region = page.getByTestId("map-area").getByRole("button", { name: closedName });
   const spot = await region.evaluate((el) => {
     const view = el.closest(".dm-view")!.getBoundingClientRect();
     const r = el.getBoundingClientRect();
@@ -66,6 +70,38 @@ export async function tapRegion(page: Page, name: string): Promise<void> {
   });
   if (spot === null) throw new Error(`every spot of ${name} in view is covered`);
   await fingerTap(page, spot.x, spot.y);
+}
+
+/**
+ * Starts recording the view's scale each time it changes, and returns what to ask afterwards: the scales set while the
+ * question asked at the start was still on the banner, and those set once it was gone. A tap that picks answers, and
+ * the map moves for the rival's reply only once the answer is taken, at a time that depends on the machine (#885: it
+ * goes to the reply's region and back to the whole map when the reply ends); a tap that zooms or pans leaves the
+ * question where it is. So the first list is what the tap itself did, and the second is the app's own moves.
+ */
+export async function watchViewMoves(
+  page: Page,
+): Promise<() => Promise<{ whileAsked: number[]; afterwards: number[] }>> {
+  await page.evaluate(() => {
+    const world = document.querySelector<HTMLElement>(".dm-world")!;
+    const prompt = document.querySelector('[data-testid="prompt"]')!;
+    const question = (): string | null => prompt.querySelector(".decision-question > span[id]")?.id ?? null;
+    const asked = question();
+    const scaleNow = (): number => Number(/scale\(([\d.e-]+)\)/.exec(world.style.transform)?.[1]);
+    const seen = { whileAsked: [] as number[], afterwards: [] as number[] };
+    // The map writes its style again for a view it already shows (a settle, will-change): only a new scale is a move.
+    let last = scaleNow();
+    new MutationObserver(() => {
+      const scale = scaleNow();
+      if (scale === last) return;
+      last = scale;
+      // A change that came with the answer counts as after it: the tap's own moves come with the question still there.
+      (question() === asked ? seen.whileAsked : seen.afterwards).push(scale);
+    }).observe(world, { attributes: true, attributeFilter: ["style"] });
+    (window as unknown as { viewMoves: typeof seen }).viewMoves = seen;
+  });
+  return () =>
+    page.evaluate(() => (window as unknown as { viewMoves: { whileAsked: number[]; afterwards: number[] } }).viewMoves);
 }
 
 /** Waits until the page has drawn two more frames: anything a tap, a click or a drag's end set off has run by then. */

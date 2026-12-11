@@ -72,6 +72,10 @@ test("the longest wording, four steps held, still fits the strip with nothing ov
   expect(tech.left).toBeGreaterThanOrEqual(score.right - 0.5);
   expect(tech.right).toBeLessThanOrEqual(escalation.left + 0.5);
   expect(tech.right).toBeLessThanOrEqual(strip.right);
+  // Wrapping the long words onto more lines must not push the track's bottom out of the strip, nor the strip taller.
+  expect(tech.bottom).toBeLessThanOrEqual(strip.bottom + 0.5);
+  expect(tech.top).toBeGreaterThanOrEqual(strip.top - 0.5);
+  expect(strip.height).toBeLessThanOrEqual(isLarge(page.viewportSize()!) ? 52 + 0.5 : 44);
   await expectNoPageScroll(page);
 });
 

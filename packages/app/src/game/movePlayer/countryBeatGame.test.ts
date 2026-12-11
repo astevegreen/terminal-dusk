@@ -41,16 +41,21 @@ describe("folding a frame's events onto the frame before it", () => {
       await playOut(session, standIn);
       let checked = 0;
       let placements = 0;
+      let swings = 0;
       for (let i = 1; i < frames.length; i++) {
         const [before, after] = [frames[i - 1]!, frames[i]!];
         if (after.seq !== before.seq + 1) continue;
         placements += after.events.filter((e) => e.kind === "influencePlaced").length;
+        swings += after.events.filter((e) => e.kind === "intervened" || e.kind === "realigned").length;
         const folded = withInfluence(before.view.public, overlayOf(after.events, after.events.length - 1));
         expect(numbers(folded.influence), `step ${after.seq}`).toEqual(numbers(after.view.public.influence));
         checked++;
       }
       expect(checked).toBeGreaterThan(5);
       expect(placements).toBeGreaterThan(0);
+      // The fold also removes influence (an intervention takes the rival's, a realignment the loser's), so the game must
+      // contain at least one of them for the check above to cover those cases.
+      expect(swings).toBeGreaterThan(0);
     },
     WHOLE_GAMES_MS,
   );

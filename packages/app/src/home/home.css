@@ -4,11 +4,15 @@
    them), which the era theme the screen wears gives (#784; the root carries data-theme), and every size is a setting. */
 .home {
   /* The panel: a third of the screen's width at most, and never so narrow that two entries can't share a row. */
-  --home-panel-w: min(max(32vw, 260px), calc(100vw - 16px), 440px);
-  --home-panel-side: 12px;
-  --home-panel-pad: 8px;
-  --home-gap: 4px;
-  --home-radius: 6px;
+  --home-panel-w: min(
+    max(32vw, calc(260 * var(--ui-px))),
+    calc(100vw - calc(16 * var(--ui-px))),
+    calc(440 * var(--ui-px))
+  );
+  --home-panel-side: calc(12 * var(--ui-px));
+  --home-panel-pad: calc(8 * var(--ui-px));
+  --home-gap: calc(4 * var(--ui-px));
+  --home-radius: calc(6 * var(--ui-px));
   --home-title-size: var(--type-lg);
   --home-text-size: var(--type-sm);
   --home-small-size: var(--type-xs);
@@ -26,9 +30,9 @@
 }
 @media (min-width: 1200px) {
   .home {
-    --home-panel-side: 64px;
-    --home-panel-pad: 20px;
-    --home-gap: 10px;
+    --home-panel-side: calc(64 * var(--ui-px));
+    --home-panel-pad: calc(20 * var(--ui-px));
+    --home-gap: calc(10 * var(--ui-px));
   }
 }
 body:has(> #root > .home) {
@@ -57,10 +61,10 @@ body:has(> #root > .home) {
 }
 .home-credit {
   position: absolute;
-  right: 8px;
-  bottom: 4px;
+  right: calc(8 * var(--ui-px));
+  bottom: calc(4 * var(--ui-px));
   margin: 0;
-  padding: 2px 6px;
+  padding: calc(2 * var(--ui-px)) calc(6 * var(--ui-px));
   border-radius: var(--home-radius);
   background: var(--map-plaque-fill);
   color: var(--game-fg);
@@ -74,14 +78,14 @@ body:has(> #root > .home) {
   flex-direction: column;
   gap: var(--home-gap);
   width: var(--home-panel-w);
-  max-height: calc(100% - 8px);
+  max-height: calc(100% - calc(8 * var(--ui-px)));
   overflow-y: auto;
   margin-left: max(var(--home-panel-side), env(safe-area-inset-left));
   padding: var(--home-panel-pad);
   border: 1px solid var(--game-edge);
   border-radius: var(--home-radius);
   background: var(--game-panel-bg);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(calc(12 * var(--ui-px)));
   font-size: var(--home-text-size);
 }
 .home-panel > * {
@@ -94,11 +98,13 @@ body:has(> #root > .home) {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-.home-panel button {
+.home-panel button,
+.home-dev {
   box-sizing: border-box;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 4px 8px;
+  /* !important: the components give each button an inline 44 px minimum, which would otherwise win (see below). */
+  min-width: calc(44 * var(--ui-px)) !important;
+  min-height: calc(44 * var(--ui-px)) !important;
+  padding: calc(4 * var(--ui-px)) calc(8 * var(--ui-px));
   border: 1px solid var(--game-edge);
   border-radius: var(--home-radius);
   background: var(--game-button-bg);
@@ -106,11 +112,18 @@ body:has(> #root > .home) {
   font: 600 var(--home-text-size) / 1.2 var(--game-font);
   cursor: pointer;
 }
-.home-panel button:hover {
+.home-panel button:hover,
+.home-dev:hover {
   background: var(--screen-chosen-bg);
 }
-.home-panel :is(button, input):focus-visible {
-  outline: 2px solid var(--game-fg);
+/* The screens' components give every tap target an inline 44 px minimum (the same one the phone has), which a stylesheet
+   only beats with !important: here it is the minimum times the screen's scale, so a bigger screen has bigger targets. */
+.home-panel :is(label, input[type="range"]) {
+  min-height: calc(44 * var(--ui-px)) !important;
+}
+.home-panel :is(button, input):focus-visible,
+.home-dev:focus-visible {
+  outline: calc(2 * var(--ui-px)) solid var(--game-fg);
   outline-offset: 1px;
 }
 /* The entries share rows, two to a row, so they fit a phone's height. */
@@ -131,7 +144,7 @@ body:has(> #root > .home) {
 .home-tag {
   display: block;
   width: fit-content;
-  padding: 0 4px;
+  padding: 0 calc(4 * var(--ui-px));
   border: 1px solid var(--game-edge);
   border-radius: var(--home-radius);
   font-size: var(--type-2xs);
@@ -170,9 +183,9 @@ body:has(> #root > .home) {
   padding: 0;
   border: 0;
 }
+/* The group is named by its aria-label; its legend is never drawn. */
 .home-panel .difficulty legend {
-  padding: 0;
-  font-size: var(--home-small-size);
+  display: none;
 }
 .difficulty-row {
   display: grid;
@@ -181,7 +194,7 @@ body:has(> #root > .home) {
 }
 .difficulty-row label {
   justify-content: center;
-  gap: 2px;
+  gap: calc(2 * var(--ui-px));
   border: 1px solid var(--game-edge);
   border-radius: var(--home-radius);
   background: var(--game-button-bg);
@@ -191,21 +204,42 @@ body:has(> #root > .home) {
   background: var(--screen-chosen-bg);
   font-weight: bold;
 }
-/* Mute and the volume slider (#646) in one row. */
-.home-sound {
+/* The difficulty and Mute (#646) in one row, so the panel keeps its height with every entry. The group's name is its
+   aria-label and each radio is drawn with nothing (appearance none) and spread over its label, so a tap or a click on the label is on the radio;
+   the chosen label shows by its backing and bold. */
+.home-controls {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: var(--home-gap);
 }
-.home-sound button[aria-pressed="true"] {
+.home-controls .difficulty {
+  flex: 1;
+  min-width: 0;
+}
+.home-controls .difficulty-row label {
+  position: relative;
+}
+.home-controls .difficulty-row input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.difficulty-row label:has(:focus-visible) {
+  outline: calc(2 * var(--ui-px)) solid var(--game-fg);
+}
+.home-mute[aria-pressed="true"] {
   font-weight: bold;
-  box-shadow: inset 0 -3px 0 currentColor;
+  box-shadow: inset 0 calc(-3 * var(--ui-px)) 0 currentColor;
 }
-.home-sound label {
-  flex: 1;
-  min-width: 0;
-}
-.home-sound input {
-  flex: 1;
-  min-width: 0;
+/* Developer test mode (#911): only in the dev server's build, in the map's top-right corner, off the panel. */
+.home-dev {
+  position: absolute;
+  top: max(calc(8 * var(--ui-px)), env(safe-area-inset-top));
+  right: max(calc(8 * var(--ui-px)), env(safe-area-inset-right));
 }

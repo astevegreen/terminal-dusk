@@ -3,6 +3,7 @@
 // the moves too; the replay plays only its next step, with no event at Fast; the menu's speed setting is kept; and the
 // tutorial's coach keeps the coaching of the step the screen shows until the move has finished.
 import { TUTORIAL_LESSONS } from "@terminal-dusk/host";
+import type { Decision } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -65,6 +66,28 @@ describe("an era's scoring walks after the events before it (#885)", () => {
     await tap(button("Continue") ?? null);
     expect(isWalking(page)).toBe(false);
     expect(choices()).toBeGreaterThan(0);
+  });
+
+  it.each([
+    ["nothing waits behind it", false],
+    ["a newer frame waits behind it", true],
+  ])("closes a menu left open as the scoring card appears when %s (agy on #895)", async (_, behind) => {
+    const menuOpen = (): boolean => page.querySelector<HTMLElement>(".game-menu-body")?.hidden === false;
+    const settings = speedAt("normal");
+    const start = quiet();
+    await render(screenAt(settings, start));
+    const scoring = placeThenScore(start);
+    await render(screenAt(settings, scoring));
+    if (behind) {
+      const next: Decision = { ...yesNo, id: "d8" };
+      await render(screenAt(settings, moved(scoring, [placed("sae", "e1")], next)));
+    }
+    // The tap that opens the menu also skips the placement, and the scoring card appears.
+    await tap(page.querySelector(".game-menu-button"));
+    expect(menuOpen()).toBe(true);
+    await wait(0);
+    expect(isWalking(page)).toBe(true);
+    expect(menuOpen()).toBe(false);
   });
 
   it("still walks the scoring when the move is skipped before it", async () => {
@@ -177,6 +200,21 @@ describe("the tutorial's coach waits for the move to finish (#885)", () => {
     expect(words()).toContain("Before the move.");
     expect(words()).not.toContain("Your turn now.");
     await wait(700);
+    expect(words()).toContain("Your turn now.");
+  });
+
+  it("keeps the words of the step before an era's scoring while its walk is open, then shows the newest", async () => {
+    const settings = speedAt("normal");
+    const start = quiet();
+    await render(coached(settings, start, said("Before the move.")));
+    await act(async () => {});
+    await render(coached(settings, placeThenScore(start), said("Your turn now.")));
+    await wait(700);
+    expect(isWalking(page)).toBe(true);
+    expect(words()).toContain("Before the move.");
+    await tap(button("Show the total") ?? null);
+    expect(words()).toContain("Before the move.");
+    await tap(button("Continue") ?? null);
     expect(words()).toContain("Your turn now.");
   });
 

@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { MemoryEntitlementStore } from "./entitlementStore.ts";
 import { handlePaddleWebhook } from "./paddleWebhookHandler.ts";
-import { paid, PLAYER, PRODUCT, refund, SECRET, signed, TXN } from "./test/paddle.ts";
+import { paid, PLAYER, PRODUCT, refund, SECRET, SIGNED_AT_MS, signed, TXN } from "./test/paddle.ts";
 
 const COPY = { platform: "web", source: "paddle" };
 const FIRST = "2026-11-28T10:00:00.000000Z";
@@ -22,6 +22,7 @@ function setup() {
   const deps = {
     secret: SECRET,
     productId: PRODUCT,
+    now: () => SIGNED_AT_MS,
     receipts: store,
     playerExists: async (id: string) => id === PLAYER,
     log: (line: string) => log.push(line),

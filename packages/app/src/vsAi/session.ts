@@ -2,6 +2,7 @@
 // and log, and the AI side's frames, which the session answers through the AI opponent. It holds display data
 // only; the rules stay in the host, and the AI sees only its own side's view.
 import type { AnswerValue, CardId, EraId, Ruleset, Seed, Side } from "@terminal-dusk/engine";
+import { withRecent } from "../game/movePlayer/recentFrames.ts";
 import type { Frame, HostError } from "@terminal-dusk/host";
 import { eraText, mapNames } from "../displayText.ts";
 import type { GameNames, MapNames } from "../displayText.ts";
@@ -13,7 +14,7 @@ import { cardName, fixtureConfig, fixtureRuleset } from "../testMode/fixture.ts"
 import { toRecording } from "../replay/recording.ts";
 import type { ReplayRecording } from "../replay/recording.ts";
 import { createLocalMatch } from "../transport/localMatch.ts";
-import type { LocalMatch } from "../transport/localMatch.ts";
+import type { LocalMatch, LocalMove } from "../transport/localMatch.ts";
 import type { AiTier, MakeAi } from "./aiOpponent.ts";
 import { DEFAULT_TIER } from "./difficulty.tsx";
 
@@ -23,6 +24,9 @@ export type VsAiSnapshot = {
   tier: AiTier;
   /** The human's latest frame, or null when the match could not be made. */
   frame: Frame | null;
+  /** The latest frames, oldest first, `frame` last (game/movePlayer/recentFrames.ts): the game screen plays any that
+   *  reached it in one render with a newer one. */
+  recent: readonly Frame[];
   /** The game's events as log lines for the human, oldest first, naming their cards (#775). */
   log: LogLine[];
   /** The hands the human was shown, oldest first (#886): from the events it received only. */
@@ -51,6 +55,12 @@ export type VsAiOptions = {
   makeMatch?: (seed: Seed, clock: () => number) => { ok: true; value: LocalMatch } | { ok: false; error: HostError };
   /** How the log names cards; the developer fixture's names when left out. Must fit what makeMatch makes. */
   label?: (id: CardId) => string;
+  /** The moves of a saved unfinished game (Continue game): the match replays them before play goes on, and the AI is
+   *  asked only about what waits after them. A save the rules refuse opens no game and is cleared. */
+  resume?: readonly LocalMove[];
+  /** Keeps the game on the device: called with its moves after each accepted move, and with null once it is over.
+   *  The session never touches storage itself (hard rule 8). */
+  onSave?: (moves: readonly LocalMove[] | null) => void;
 };
 
 export type VsAiSession = {
@@ -78,6 +88,7 @@ export function createVsAiSession(options: VsAiOptions): VsAiSession {
     human,
     tier,
     frame: null,
+    recent: [],
     log: [],
     seenHands: [],
     era: null,
@@ -112,6 +123,13 @@ export function createVsAiSession(options: VsAiOptions): VsAiSession {
   let lastSeq = -1;
   const asked = new Set<string>();
   let aiFrame: Frame | null = null;
+  // True while a saved game's moves are replayed: frames build the log as in play, but the AI is not asked and
+  // nothing is saved.
+  let restoring = options.resume !== undefined;
+  const save = (frame: Frame): void => {
+    if (restoring || stopped || !options.onSave) return;
+    options.onSave(frame.view.public.status.kind === "active" ? made.value.moves() : null);
+  };
   const names: Omit<GameNames, keyof MapNames> = { card: options.label ?? cardName, era: eraText };
 
   const stopAi = (): void => {
@@ -130,7 +148,9 @@ export function createVsAiSession(options: VsAiOptions): VsAiSession {
       lastSeq = frame.seq;
       for (const event of frame.events) if (event.kind === "eraStarted") era = event.era;
     }
-    publish({ frame, log, era, seenHands, refusal: null, replayReady: made.value.archive() !== null });
+    const recent = withRecent(snapshot.recent, frame);
+    publish({ frame, recent, log, era, seenHands, refusal: null, replayReady: made.value.archive() !== null });
+    save(frame);
   };
 
   // Sends the AI's answer to `decisionId` if the AI's latest frame still waits on it. A stale seq means a newer
@@ -157,7 +177,8 @@ export function createVsAiSession(options: VsAiOptions): VsAiSession {
   const onAiFrame = (frame: Frame): void => {
     aiFrame = frame;
     const decision = frame.decision;
-    if (aiStopped || !decision || frame.view.public.status.kind !== "active" || asked.has(decision.id)) return;
+    if (restoring || aiStopped || !decision || frame.view.public.status.kind !== "active" || asked.has(decision.id))
+      return;
     asked.add(decision.id);
     // An AI that fails instead of answering counts as giving no answer, so the game never waits on it for ever.
     // It is asked at once, as before (an async function runs up to its first await straight away), and an AI that
@@ -179,6 +200,23 @@ export function createVsAiSession(options: VsAiOptions): VsAiSession {
 
   const unsubscribeHuman = humanTransport.subscribe(onHumanFrame);
   const unsubscribeAi = aiTransport.subscribe(onAiFrame);
+  if (options.resume !== undefined) {
+    const restored = made.value.restore(options.resume);
+    restoring = false;
+    if (restored.ok) {
+      // The old moves are not played again on screen: the game opens on where it stands.
+      if (snapshot.frame) publish({ recent: [snapshot.frame] });
+      if (snapshot.frame) save(snapshot.frame);
+      if (aiFrame) onAiFrame(aiFrame);
+    } else {
+      stopAi();
+      unsubscribeHuman();
+      unsubscribeAi();
+      stopped = true;
+      options.onSave?.(null);
+      publish({ frame: null, recent: [], log: [], seenHands: [], era: null, refusal: restored.error.code });
+    }
+  }
 
   return {
     ...base,

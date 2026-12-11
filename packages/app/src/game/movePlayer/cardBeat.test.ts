@@ -1,7 +1,7 @@
 // The card being played (#891): which beats show their card large, for how long, and how the card is used in words.
 import type { GameEvent } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
-import { beatLength, CARD_BEATS, cardShown, showsCard, usedFor } from "./cardBeat.ts";
+import { beatLength, CARD_BEATS, cardShown, foldPoint, showsCard, usedFor } from "./cardBeat.ts";
 import { BEAT_MS, MOVE_SPEEDS } from "./moveSpeed.ts";
 
 const played = (as: "event" | "points", side: "lio" | "sae" = "sae"): GameEvent => ({
@@ -59,6 +59,7 @@ describe("what the shown card says", () => {
       card: "s3",
       as: "points",
       points: 3,
+      own: false,
     });
   });
 
@@ -68,17 +69,40 @@ describe("what the shown card says", () => {
       card: "s3",
       as: "event",
       points: null,
+      own: false,
     });
     expect(
       cardShown({ event: played("points"), own: false, index: 0 }, [played("points")], "normal")?.points,
     ).toBeNull();
   });
 
-  it("puts the use in words, falling back to the printed points", () => {
-    expect(usedFor({ as: "event", points: null }, 3)).toBe("for its event");
-    expect(usedFor({ as: "points", points: 3 }, 2)).toBe("for 3 points");
-    expect(usedFor({ as: "points", points: 1 }, 2)).toBe("for 1 point");
-    expect(usedFor({ as: "points", points: null }, 2)).toBe("for 2 points");
-    expect(usedFor({ as: "points", points: null }, undefined)).toBe("for its points");
+  it("puts the use in words, and says 'for its points' as the log does when the frame does not say how many", () => {
+    expect(usedFor({ as: "event", points: null })).toBe("for its event");
+    expect(usedFor({ as: "points", points: 3 })).toBe("for 3 points");
+    expect(usedFor({ as: "points", points: 1 })).toBe("for 1 point");
+    expect(usedFor({ as: "points", points: null })).toBe("for its points");
+  });
+
+  it("marks the viewer's own play, so its face can show the hand's points", () => {
+    expect(
+      cardShown({ event: played("points", "lio"), own: true, index: 0 }, [played("points", "lio")], "slow")?.own,
+    ).toBe(true);
+  });
+});
+
+describe("foldPoint: where the large card folds to (agy on #955)", () => {
+  const box = (left: number, top: number, width: number, height: number) => ({ left, top, width, height });
+
+  it("is the middle of the card in play's tab when one shows, whatever the scale", () => {
+    expect(foldPoint(box(10, 300, 100, 40), box(0, 340, 844, 50), 2)).toEqual({ x: 60, y: 320 });
+  });
+
+  it("is otherwise where the tab would be, above the bottom bar's left end, grown with --ui-px", () => {
+    expect(foldPoint(undefined, box(0, 340, 844, 50), 1)).toEqual({ x: 56, y: 316 });
+    expect(foldPoint(undefined, box(0, 1300, 2560, 140), 2)).toEqual({ x: 112, y: 1252 });
+  });
+
+  it("is none when neither shows", () => {
+    expect(foldPoint(undefined, undefined, 1)).toBeUndefined();
   });
 });
