@@ -6,7 +6,8 @@ option 1: a requirement by Escalation band, counted at turn end, interventions o
 in chat: "1") and is built (#1068; `docs/design/map-and-points.md`, "Escalation"), first switched off in every shipped
 scenario. **The numbers: table B (owner, 11 Dec 2026, in chat: "Table B"; #1071)**, which also confirms the three
 details the build chose (`docs/design/map-and-points.md`, "Built this way"); Credibility is on in the six-region map
-scenario with it.
+scenario with it. **Changed after playtest (c) (owner, 11 Dec 2026, in chat: "Approve"; #1099): 2 intervention points
+a turn at Escalation 0-4, none at 5-6; a gap still moves the track 1.** See "Numbers", "After playtest (c)".
 
 # Credibility's missing numbers
 

@@ -520,8 +520,7 @@
     },
     "credibility": {
       "bands": [
-        { "from": 0, "required": 3 },
-        { "from": 3, "required": 2 },
+        { "from": 0, "required": 2 },
         { "from": 5, "required": 0 }
       ],
       "gap": 1

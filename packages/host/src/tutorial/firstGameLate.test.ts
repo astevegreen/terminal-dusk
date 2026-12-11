@@ -27,9 +27,7 @@ describe("chapter 5, Escalation and realigning", () => {
   it("shows the Escalation line and the Budapest Memorandum line together, its points from the game", () => {
     const [escalation, credibility, budapest] = text(game, "escalation-realign/0").split("\n\n");
     expect(escalation).toMatch(/^Escalation runs from 0 to 6\. .* drops back to 3\.$/);
-    expect(credibility).toMatch(
-      /^Credibility: .* 3 while Escalation is 0 to 2, 2 while it is 3 or 4, and none at 5 or 6\./,
-    );
+    expect(credibility).toMatch(/^Credibility: .* 2 while Escalation is 0 to 4, and none at 5 or 6\./);
     expect(budapest).toBe(
       "Play Budapest Memorandum for its 2 points and realign: each point is one attempt, on a country where SAE has " +
         "influence, in a region that is still open.",
