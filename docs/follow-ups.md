@@ -51,6 +51,11 @@ request for any blockers, and deletes the numbers here.
   `scoringBatch`) can give Quantum Computing's move to the last region when that region's own move was capped away.
   Say "capped at 10" in the walk and the log. The balance tool's `--numbers` file can't set the cap either
   (`tools/balance/numbers.mjs`, `scoringProblem`). [11 Dec 2026, #1096]
+- The Medium and Hard opening-order lookahead (`packages/ai/src/openingOrder.ts`, #1097) scores both orders the
+  same on the six-region map (seeds 1-30, either winner, both tiers), so the tie rule makes them always place
+  second. Each side's greedy placements stay in its own countries, so the played-out board doesn't depend on who
+  went first; a measure that sees the second placer's advantage (or a rollout past the opening) would let them
+  choose. [11 Dec 2026, #1097 probe of `orderValues`]
 
 ## App, host and server
 
