@@ -71,6 +71,18 @@ describe("Easy skips hopeless interventions (#1090)", () => {
     expect(picked.every((value) => intervenesIn(value) !== null)).toBe(true);
   });
 
+  it("never intervenes in a battleground when that would raise Escalation to 6, its own crisis; at 4 it may", () => {
+    // With 3 points Mexico (an era 1 battleground, stability 2) needs a draw of 2, Italy (not one, stability 3) of 4.
+    const at = (escalation: number): (CountryId | null)[] => {
+      const state = menuGame(3, ["intervene"], ["mexico", "italy"]);
+      state.public.escalation = escalation;
+      return answers(state).map(intervenesIn);
+    };
+    expect(at(5)).not.toContain("mexico");
+    expect(at(5)).toContain("italy");
+    expect(at(4)).toContain("mexico");
+  });
+
   it("prefers the target it is likelier to beat", () => {
     // With 3 points Germany (stability 4) needs a draw of 6 and Mexico (stability 2) a draw of 2 or more.
     const picked = answers(menuGame(3, ["place", "intervene"], ["germany", "mexico"])).map(intervenesIn);

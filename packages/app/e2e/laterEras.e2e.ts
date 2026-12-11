@@ -7,7 +7,7 @@
 // is in e2e/states/laterEraRoute.ts.
 import { expect, test } from "@playwright/test";
 import { questionOf } from "./answer.ts";
-import { fixRandom, openOwnerGame } from "./start.ts";
+import { fixRandom, gentleAi, openOwnerGame } from "./start.ts";
 import { movedAcrossThemes } from "./states/compareBoxes.ts";
 import { eraSwitches, recordEraSwitches } from "./states/eraSwitch.ts";
 import { walkLaterEras } from "./states/laterEraRoute.ts";
@@ -25,6 +25,7 @@ test("each Era 2 and Era 3 game screen keeps its text whole and its tap targets 
   // three times that for a slower CI machine.
   test.setTimeout(240_000);
   await fixRandom(page, SEED);
+  await gentleAi(page);
   await recordEraSwitches(page);
   await openOwnerGame(page, "Play against the AI", "Easy");
   await page.getByRole("button", { name: "Play as LIO" }).click();

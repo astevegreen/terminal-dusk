@@ -7,7 +7,7 @@ import type { AnswerValue, CountryId, PlayerView, Setup, Side } from "@terminal-
 import { SIX_REGION_MAP_SCENARIO, TUTORIAL_LESSONS } from "@terminal-dusk/content";
 import { ERA_1_CARDS, FIRST_DECK_RULESET, FIRST_DECK_SCENARIO, scenarioSetup } from "@terminal-dusk/content/first-deck";
 import { describe, expect, it } from "vitest";
-import { createEasyPlayer, createHardPlayer, createMediumPlayer } from "./player.ts";
+import { createEasyPlayer, createHardPlayer, createMediumPlayer, createTutorialPlayer } from "./player.ts";
 import { newSixRegionMapGame } from "./test/mapGames.ts";
 import { WHOLE_GAMES_MS } from "./test/shared.ts";
 import type { TestState } from "./test/testGames.ts";
@@ -103,14 +103,16 @@ describe("AI opening placements (#1104)", () => {
   );
 
   it(
-    "in the tutorial's game the Easy AI (SAE) contests a battleground from its opening list, whatever its seed",
+    "in the tutorial's game the tutorial's Easy AI (SAE) and Easy both contest a battleground from SAE's opening list",
     () => {
       const contested = new Set<CountryId>();
       for (let seed = 1; seed <= 20; seed++) {
-        const { end } = playOpening(tutorialGame(seed), { lio: firstLegal, sae: createEasyPlayer(rules, "sae", seed) });
-        const held = battlegroundsHeld(end, "sae");
-        expect(held.length).toBeGreaterThan(0);
-        held.forEach((id) => contested.add(id));
+        for (const make of [createTutorialPlayer, createEasyPlayer]) {
+          const { end } = playOpening(tutorialGame(seed), { lio: firstLegal, sae: make(rules, "sae", seed) });
+          const held = battlegroundsHeld(end, "sae");
+          expect(held.length).toBeGreaterThan(0);
+          held.forEach((id) => contested.add(id));
+        }
       }
       // SAE's opening countries that are era 1 battlegrounds (six-region-map.json): Kazakhstan, Serbia, North Korea, Cuba.
       for (const id of contested) expect(["kazakhstan", "serbia", "north-korea", "cuba"]).toContain(id);

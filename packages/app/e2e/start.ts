@@ -44,6 +44,22 @@ export async function fixRandom(page: Page, seed: number): Promise<void> {
 }
 
 /**
+ * Makes the page's AI the tutorial's gentler Easy (#1090), before the app loads: every `start` message to a worker
+ * also asks for the "tutorial" style. For tests of screens that a game must reach (a later era, the game's end), not
+ * of the AI's strength: since #1090 Easy beats the scripted human before turn 4.
+ */
+export async function gentleAi(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const post = Worker.prototype.postMessage as (this: Worker, ...args: unknown[]) => void;
+    const gentle = function (this: Worker, message: unknown, ...rest: unknown[]): void {
+      const start = typeof message === "object" && message !== null && (message as { kind?: unknown }).kind === "start";
+      post.call(this, start ? { ...message, style: "tutorial" } : message, ...rest);
+    };
+    Worker.prototype.postMessage = gentle as typeof Worker.prototype.postMessage;
+  });
+}
+
+/**
  * The app as a signed-in owner of the Full Game sees it (e2e/owner/): a free player's games against the AI stop after
  * Era 1 (#686), so a test of a full game opens this page.
  */

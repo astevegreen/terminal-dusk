@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { answerOnce, decisionOrGameOver, gameOverLine, questionOf, walkToGameOverPanel } from "./answer.ts";
 import { expectFullGameOffer } from "./fullGameOffer.ts";
-import { OWNER_PAGE, fixRandom } from "./start.ts";
+import { OWNER_PAGE, fixRandom, gentleAi } from "./start.ts";
 
 const FREE_NOTE = "The free game: The Thaw (Era 1, 1991–2001) only, 3 turns";
 const GAMES = [
@@ -20,8 +20,9 @@ const GAMES = [
 /** A free player's side picker note on a Full Game entry: whose game it is, then the free game's own note (#913). */
 const freeNote = (game: string): string => `${game} is part of the Full Game. This is t${FREE_NOTE.slice(1)}`;
 
-/** A seed whose games against the Easy AI go on past Era 1: on the map the score track can end one before. */
-const PAST_ERA_1_SEED = 6;
+/** A seed whose games against the gentler Easy go on past Era 1: on the map the score track can end one before (6 did
+ *  until #1090). */
+const PAST_ERA_1_SEED = 7;
 
 /** Opens `button`'s game from the page at `url`, against the Easy AI as LIO, once the note above it is the one. */
 async function start(page: Page, url: string, button: string, note: string | RegExp): Promise<void> {
@@ -63,6 +64,7 @@ for (const game of GAMES) {
   test(`an owner: "${game.button}" runs past Era 1 with no offer`, async ({ page }) => {
     test.setTimeout(180_000);
     await fixRandom(page, PAST_ERA_1_SEED);
+    await gentleAi(page);
     await start(page, OWNER_PAGE, game.button, game.full);
     const status = page.getByTestId("status-bar");
     await expect(status).toContainText(`Turn 1 of ${game.turns}`);

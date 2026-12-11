@@ -1,7 +1,7 @@
 // Every bundled tutorial lesson plays to the end (#640): the learner (LIO) sends only answers the runner allows, the
 // Easy AI plays SAE with a fixed AI seed, and the coaching ends before the game does. A few games per lesson and
 // edition, not FUZZ_GAMES: each is a whole game on the six-region map.
-import { easyAnswer, EASY_WEIGHTS, seededRandom } from "@terminal-dusk/ai";
+import { easyAnswer, seededRandom, TUTORIAL_WEIGHTS } from "@terminal-dusk/ai";
 import { TUTORIAL_LESSONS, type Lesson } from "@terminal-dusk/content";
 import { legalAnswers } from "@terminal-dusk/engine";
 import type { AnswerValue } from "@terminal-dusk/engine";
@@ -59,7 +59,7 @@ function playLesson(lesson: Lesson, edition: TutorialEdition, seed: string): Out
       if (allowed.length === 0) outcome.stuck.push(`${decision.kind} at seq ${frame.seq}`);
       value = (allowed.length > 0 ? allowed : legal)[Math.floor(random() * (allowed.length || legal.length))]!;
     } else {
-      value = easyAnswer(firstDeckRuleset, frame.view, "sae", EASY_WEIGHTS, random);
+      value = easyAnswer(firstDeckRuleset, frame.view, "sae", TUTORIAL_WEIGHTS, random);
     }
     if (value === null) throw new Error(`no answer for ${side}'s ${decision.kind}`);
     const player = host.record.players[side];

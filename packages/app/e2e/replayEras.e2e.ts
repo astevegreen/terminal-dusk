@@ -9,7 +9,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { playToGameOver } from "./finishGame.ts";
 import { menuClick } from "./menu.ts";
-import { fixRandom } from "./start.ts";
+import { fixRandom, gentleAi } from "./start.ts";
 import { movedAcrossThemes, movedBetween } from "./states/compareBoxes.ts";
 import { closeLifted } from "./states/era1Views.ts";
 import { recordEraSwitches, themeNow } from "./states/eraSwitch.ts";
@@ -63,6 +63,7 @@ test("a replay wears each era's theme, keeps each era's screens whole, and chang
   // some 30 checks; three times that for a slower CI machine.
   test.setTimeout(300_000);
   await fixRandom(page, SEED);
+  await gentleAi(page);
   await recordEraSwitches(page);
   await playToGameOver(page);
   await menuClick(page, "Watch replay");

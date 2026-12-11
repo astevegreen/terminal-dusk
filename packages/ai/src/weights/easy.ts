@@ -18,3 +18,9 @@ export const EASY_WEIGHTS: Weights = {
   /** Points per point of board value a placement adds (evaluate.ts, with Medium's board weights): Easy masses influence. */
   place: 1,
 };
+
+/**
+ * The tutorial's gentler Easy (#1090, owner's yes 11 Dec 2026): the same opening and the same sensible interventions,
+ * but its placements are by chance rather than by board value, so a learner is not out-massed.
+ */
+export const TUTORIAL_WEIGHTS: Weights = { ...EASY_WEIGHTS, place: 0 };
