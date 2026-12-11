@@ -43,7 +43,8 @@ test("a game with Credibility on counts each side's gaps; with it off there are 
     game.credibilityGaps.lio + game.credibilityGaps.sae > 0,
     "Easy players often spend nothing on interventions",
   );
-  // The shipped scenarios play with table B since #1071; Credibility off is a config whose map has no table.
+  // The shipped scenarios play with Credibility on since #1071 (2 a turn at Escalation 0-4 since #1099); Credibility
+  // off is a config whose map has no table.
   const base = balanceConfig({ scenario: "2025-2027" });
   const map = { ...base.setup.map };
   delete map.credibility;
@@ -57,7 +58,7 @@ test("the report prints the gaps for a run with Credibility on, and not for one 
   assert.match(formatText(on), /Credibility gaps: LIO \d+, SAE \d+\./);
   // The test map has no Credibility table, so its run has no gaps to report.
   assert.doesNotMatch(formatText(runBalance({ ...options, scenario: "test-map" })), /Credibility gaps/);
-  assert.match(formatText(runBalance(options)), /Credibility gaps/, "the shipped table B is on without a numbers file");
+  assert.match(formatText(runBalance(options)), /Credibility gaps/, "the shipped table is on without a numbers file");
 });
 
 test("a track end right after a credibility gap is put down to Credibility", () => {

@@ -98,7 +98,7 @@ const RUN = { scenario: "six-region", turns: 10, plays: 2, eras: { "era-2": 4, "
 function unscored(config) {
   const map = { ...config.setup.map };
   delete map.scoring;
-  delete map.credibility; // Credibility needs the score track (the shipped table B, #1071)
+  delete map.credibility; // Credibility needs the score track (on since #1071)
   return { ...config, setup: { ...config.setup, map } };
 }
 

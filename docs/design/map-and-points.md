@@ -196,12 +196,13 @@ on scoring's numbers and the map; its tech race links are below.
     and he raised no change): the count reads Escalation as it stands at the turn's end, before it falls by 1; when
     both sides are short, the track moves by the difference, as a region's score does; and an intervention paid for
     by a card event's points still counts, since it is an intervention.
-  - **The numbers** (owner, 11 Dec 2026, in chat: "Table B"; #1071): at Escalation 0-2 a side must spend 3
-    intervention points a turn, at 3-4 it must spend 2, and at 5-6 none; a credibility gap moves the track 1 towards
-    the rival. They are scenario data (`map.credibility`, the file
-    `docs/proposals/credibility-numbers/b-middle.json`), and the six-region map scenario carries them, so Credibility
-    is on in every shipped scenario that plays on that map. The AI does not yet plan for Credibility
-    (`docs/follow-ups.md`). The runs behind the pick are in `docs/proposals/credibility.md`, "Numbers".
+  - **The numbers** (owner, 11 Dec 2026, in chat: "Approve", after playtest (c); #1099): at Escalation 0-4 a side
+    must spend 2 intervention points a turn, and at 5-6 none; a credibility gap moves the track 1 towards the rival.
+    They replace table B (owner, 11 Dec 2026: "Table B"; #1071: 3 at 0-2, 2 at 3-4, none at 5-6), whose 3 points in
+    a calm world felt like a chore in playtest (c) (`docs/playtests/2026-12-11-fun.md`). They are scenario data
+    (`map.credibility`), and the six-region map scenario carries them, so Credibility is on in every shipped scenario
+    that plays on that map. The AI does not yet plan for Credibility (`docs/follow-ups.md`); re-test once it does.
+    The runs behind both picks are in `docs/proposals/credibility.md`, "Numbers".
 - **Cards that move it** (owner, 22 Oct). Sixteen cards move Escalation by 1, on top of what each already does.
   Their design lines are rewritten in the card rewording pass (question 7).
   - **Raise:** Desert Storm Coalition, Second Chechen War, Taiwan Strait Crisis (Era 1); ABM Treaty Withdrawal,
@@ -280,4 +281,5 @@ Decided by the owner on 28 October 2026, choosing between the options in `docs/p
    side, `docs/design/core-loop.md`). Owner, 11 Dec 2026, in chat: the numbers come later, from a balance pass once
    the engine has Credibility (`docs/proposals/credibility.md`, option 1). The shape is decided and built (#1068;
    "Escalation", Credibility). Answered 11 Dec 2026 (owner, in chat: "Table B"): 3 / 2 / 0 by Escalation band, a gap
-   moves the track 1, on in the six-region map scenario (#1071).
+   moves the track 1, on in the six-region map scenario (#1071). Changed the same day after playtest (c) (owner, in
+   chat: "Approve"; #1099): 2 at Escalation 0-4, none at 5-6, a gap still moves the track 1.
