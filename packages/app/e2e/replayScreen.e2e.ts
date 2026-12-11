@@ -77,7 +77,7 @@ test("replay: the map, the strip, the Details drawer and Play, on one finished g
     const sections = await details
       .locator(".game-details-body > section")
       .evaluateAll((all) => all.map((s) => s.getAttribute("data-testid")));
-    expect(sections.slice(0, 2)).toEqual(["this-game", "records"]);
+    expect(sections.slice(0, 2)).toEqual(["this-game", "scoring-now", "records"]);
     expect(sections.at(-1)).toBe("map-key");
     await expectTapTargets(page);
     await shoot(page, testInfo, "replay-details", "open");
