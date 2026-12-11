@@ -61,6 +61,11 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build the app
         if: steps.current.outputs.deploy == 'true'
+        # The pay page's build settings. The token is Paddle's public client-side one (a repository variable, not a
+        # secret). Unset, it is empty: the build still works and the pay page says it can't take payment.
+        env:
+          VITE_PADDLE_CLIENT_TOKEN: ${{ vars.VITE_PADDLE_CLIENT_TOKEN }}
+          VITE_PADDLE_ENV: sandbox
         run: pnpm --filter @terminal-dusk/app run build
       - name: Deploy to Cloudflare
         if: steps.current.outputs.deploy == 'true'
