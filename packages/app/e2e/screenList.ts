@@ -33,11 +33,12 @@ const at =
 /** One row for each value of the `Screen` type. */
 export const SCREEN_ROWS: Record<Screen, Row> = {
   vsAi: {
-    name: "side picker (Play against the AI)",
-    // The home page's player is free, so the Full Game's entries carry its tag (#913).
+    name: "Full Game offer (Play against the AI)",
+    // The home page's player is free, so the Full Game's entries carry its tag (#913) and open its offer (#1103).
     open: fromHome("Play against the AI Full Game"),
-    root: "main.screen",
-    button: "main.screen button",
+    root: "main.home",
+    panel: ".home-panel",
+    button: ".home-panel > button",
   },
   vsAiFree: {
     name: "side picker (the free game)",
@@ -46,10 +47,11 @@ export const SCREEN_ROWS: Record<Screen, Row> = {
     button: "main.screen button",
   },
   vsAiFuture: {
-    name: "side picker (the 2025-2027 game)",
+    name: "Full Game offer (the 2025-2027 game)",
     open: fromHome("Play the 2025-2027 game Full Game"),
-    root: "main.screen",
-    button: "main.screen button",
+    root: "main.home",
+    panel: ".home-panel",
+    button: ".home-panel > button",
   },
   tutorial: {
     name: "tutorial",
@@ -96,7 +98,8 @@ export const OTHER_ROWS: Row[] = [
     open: at("/"),
     root: "main.home",
     panel: ".home-panel",
-    button: ".home-panel .home-entries button, .home-dev",
+    // A locked entry (#1103) wears the disabled colour, not the button's text colour.
+    button: ".home-panel .home-entries button:not(.home-locked), .home-dev",
   },
   {
     name: "Play online: the lobby",
