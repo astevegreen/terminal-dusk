@@ -84,6 +84,23 @@ describe("Credibility is on, 2 / 0 by Escalation band, in every shipped scenario
     gap: 1,
   };
 
+  it('keeps table B, the first pick (owner, 11 Dec 2026: "Table B"), on record as 3 / 2 / 0, gap 1', () => {
+    const tableB = (
+      JSON.parse(
+        readFileSync(new URL("../../../docs/proposals/credibility-numbers/b-middle.json", import.meta.url), "utf8"),
+      ) as { credibility: Credibility }
+    ).credibility;
+    expect(tableB).toEqual({
+      bands: [
+        { from: 0, required: 3 },
+        { from: 3, required: 2 },
+        { from: 5, required: 0 },
+      ],
+      gap: 1,
+    });
+    expect(tableB).not.toEqual(shipped);
+  });
+
   const sixRegion = files.filter((f) => read(f).id === "six-region-map");
 
   it("finds the six-region scenario", () => {
