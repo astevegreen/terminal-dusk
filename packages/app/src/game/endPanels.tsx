@@ -29,6 +29,8 @@ export type EndPanelProps = {
   onHome?: (() => void) | undefined;
   /** Shown in the game over panel: a free game's Full Game offer (#668). */
   offer?: ReactNode;
+  /** The tutorial draws no Opening picks panel: its coach explains the picks (#1084). */
+  withoutOpeningPanel?: boolean | undefined;
 };
 
 type CardData = {

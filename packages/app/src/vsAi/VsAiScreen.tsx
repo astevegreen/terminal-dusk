@@ -185,17 +185,15 @@ export function VsAiView({
           }
           alert={aiRefused}
           detailsNote={difficultyText(snapshot.tier)}
-          // The tutorial (it has a coach) keeps its own end view under the game (#647).
-          endPanels={
-            coach === undefined
-              ? {
-                  onReplay: snapshot.replayReady ? () => setWatching(session.replay()) : undefined,
-                  onNewGame,
-                  onHome,
-                  offer,
-                }
-              : undefined
-          }
+          // The tutorial ends on the same Game over panel (#1084); its coach explains the opening picks, so it has no
+          // Opening picks panel over the coach.
+          endPanels={{
+            onReplay: snapshot.replayReady ? () => setWatching(session.replay()) : undefined,
+            onNewGame,
+            onHome,
+            offer,
+            withoutOpeningPanel: coach !== undefined,
+          }}
         />
       ) : (
         <>

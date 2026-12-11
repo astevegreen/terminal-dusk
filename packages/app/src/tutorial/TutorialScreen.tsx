@@ -42,6 +42,7 @@ export function TutorialGame({
   edition,
   owner = false,
   onNewGame,
+  onHome,
 }: Readonly<{
   lesson: Lesson;
   started: TutorialSession;
@@ -50,6 +51,8 @@ export function TutorialGame({
   /** The player owns the Full Game by now, so no offer is made even at a free game's end (#686). */
   owner?: boolean;
   onNewGame: () => void;
+  /** Home on the game over panel (#1084). */
+  onHome?: (() => void) | undefined;
 }>) {
   const { session } = started;
   const match: Pick<TutorialMatch, "coaching" | "subscribeCoaching"> = started.match ?? noMatch;
@@ -82,7 +85,8 @@ export function TutorialGame({
             onSkip={() => started.match?.skip()}
           />
         }
-        ending={edition === "free" && !owner ? <FullGameOffer /> : undefined}
+        offer={edition === "free" && !owner ? <FullGameOffer /> : undefined}
+        onHome={onHome}
       />
     </CoachFocus.Provider>
   );
@@ -98,6 +102,8 @@ export type TutorialScreenProps = {
   lesson?: Lesson;
   /** Which edition's game the lesson sets up: the App picks it from the player's entitlements (#647); free when left out. */
   edition?: TutorialEdition;
+  /** Home on the game over panel (#1084): the home menu. */
+  onHome?: (() => void) | undefined;
 };
 
 /** Starts one lesson's session when it mounts and stops it (and so the AI) when it goes. */
@@ -126,6 +132,7 @@ export function TutorialScreen({
   makeAi = createWorkerAi,
   lesson = TUTORIAL_LESSONS[0]!,
   edition = "free",
+  onHome,
 }: Readonly<TutorialScreenProps>) {
   // New game starts the lesson again from its first chapter, with the edition the player has by then. A running lesson
   // keeps the one it started with, so an answer about what the player owns never restarts it (#686).
@@ -142,6 +149,7 @@ export function TutorialScreen({
         lesson={lesson}
         edition={run.edition}
         owner={edition === "full"}
+        onHome={onHome}
         onNewGame={() => setRun(({ number }) => ({ number: number + 1, edition }))}
       />
     </SharpTilesWanted>

@@ -79,6 +79,15 @@ request for any blockers, and deletes the numbers here.
   showing it; the rules and goldens do not change. Owner, 1 Dec 2026: "I approve all the recommendations from the
   decisions for owner." Delete this bullet when the engine ever sets an era without a map. [27 Nov 2026, #669]
 - `migrations/graphql.test.ts` only proves "no data" while the pg_graphql extension is off (as on the stack today); if the extension is ever enabled, add a function (RPC) field to its query and mutation and make it fail while the extension is unexpectedly on. [11 Dec 2026, #1057]
+- The tutorial coach's `placeClear` (`packages/app/src/tutorial/coachAvoid.ts`) rescans an 8 px grid whenever a pan or zoom
+  moves a glowing box; on a QHD screen with many glowing countries it may stutter while zooming. Measure, and if so
+  search coarser or only when the view settles. [11 Dec 2026, #1081]
+- Chapter 4's "such as {interveneExample:lio}" keeps "Crimea" when no stability-2 country is open to intervene in
+  (`livePoints.ts`); a rare case that still names a country the learner cannot pick. [11 Dec 2026, #1080]
+- `VsAiScreen`'s `ending` prop is used only by `screenTheme.test.tsx` since the tutorial's offer moved into the Game over
+  panel (#1084); drop it with that test's use. `withoutOpeningPanel` has no test that the tutorial draws no Opening picks
+  panel. [11 Dec 2026]
+- `src/vsAi/workerAi.test.ts` has a lint error (`sonarjs/public-static-readonly`) on main. [11 Dec 2026]
 
 ## Tests and tooling
 

@@ -14,14 +14,23 @@ export function tutorialRoute({
   newSeed,
   newAiSeed,
   entitlements,
+  onHome,
 }: Readonly<{
   clock: () => number;
   newSeed: () => string;
   newAiSeed: () => number;
   entitlements?: OwnedEntitlements | undefined;
+  /** Home on the game over panel (#1084). */
+  onHome?: (() => void) | undefined;
 }>) {
   return (
-    <TutorialScreen clock={clock} newSeed={newSeed} newAiSeed={newAiSeed} edition={tutorialEdition(entitlements)} />
+    <TutorialScreen
+      clock={clock}
+      newSeed={newSeed}
+      newAiSeed={newAiSeed}
+      edition={tutorialEdition(entitlements)}
+      onHome={onHome}
+    />
   );
 }
 

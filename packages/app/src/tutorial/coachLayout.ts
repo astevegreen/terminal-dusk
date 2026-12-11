@@ -5,8 +5,9 @@
 import type { TutorialPiece } from "@terminal-dusk/host";
 import { useLayoutEffect } from "react";
 import type { RefObject } from "react";
-import { GAP, overlaps, placeCoach } from "./coachPlace.ts";
-import type { Box } from "./coachPlace.ts";
+import { placeClear } from "./coachAvoid.ts";
+import { GAP, overlaps } from "./coachPlace.ts";
+import type { Box, Place, Placing } from "./coachPlace.ts";
 import { findPiece } from "./coachTarget.ts";
 
 /** The panel's width (docs/design/screen-layout.md), for a page that has not laid it out yet. */
@@ -53,6 +54,47 @@ function targetBox(page: ParentNode, piece: TutorialPiece, area: Box, keepOut: r
   return centreIn(box, area) && !keepOut.some((other) => centreIn(box, other)) ? box : null;
 }
 
+/** The countries glowing for the player to tap, in any view of the map (#1081). */
+const GLOWING = '.dm-marker[data-pick="glow"], .map-badge[data-pick="glow"], .map-box[data-pick="glow"]';
+/** What must not lie over the coach's words: the lasting chips and the "SAE played ..." banner. */
+const NOTES = ".lasting-chip, .move-summary";
+/** The cards open over the screen, which also keep off the coach's words when there is room. */
+const CARDS = ".game-lifted, .game-card-shown";
+/** Half the side of the box kept clear round a glowing country's middle, in px. */
+const MIDDLE = 6;
+
+/** The lists of boxes the panel keeps off, strictest first (coachAvoid.ts): see placeClear. */
+function avoidance(page: ParentNode, area: Box): Box[][] {
+  const notes = boxes(page, NOTES);
+  const cards = boxes(page, CARDS);
+  const glowing = boxes(page, GLOWING).filter((box) => overlaps(box, area));
+  const middles = glowing.map((box) => {
+    const x = (box.left + box.right) / 2;
+    const y = (box.top + box.bottom) / 2;
+    return { left: x - MIDDLE, top: y - MIDDLE, right: x + MIDDLE, bottom: y + MIDDLE };
+  });
+  return [
+    [...glowing, ...notes, ...cards],
+    [...middles, ...notes, ...cards],
+    [...notes, ...cards],
+    [...middles, ...notes],
+    notes,
+    middles,
+  ];
+}
+
+/** What each panel was last placed for, so a still screen is not searched again every frame. */
+const placed = new WeakMap<HTMLElement, { key: string; place: Place }>();
+
+function placeKept(panel: HTMLElement, input: Placing, avoid: Box[][]): Place {
+  const key = JSON.stringify([input, avoid]);
+  const last = placed.get(panel);
+  if (last?.key === key) return last.place;
+  const place = placeClear(input, avoid);
+  placed.set(panel, { key, place });
+  return place;
+}
+
 function drawRing(ring: HTMLElement, target: Box | null): void {
   ring.hidden = target === null;
   if (target === null) return;
@@ -78,7 +120,8 @@ export function layoutCoach(panel: HTMLElement, ring: HTMLElement, piece: Tutori
   // The height the panel would take uncapped, which the cap already on it does not change.
   const body = panel.firstElementChild!;
   const height = panel.offsetHeight - body.clientHeight + body.scrollHeight;
-  const place = placeCoach({ area, keepOut, width: panel.offsetWidth || WIDTH, height, target });
+  const input = { area, keepOut, width: panel.offsetWidth || WIDTH, height, target };
+  const place = placeKept(panel, input, avoidance(page, area));
   panel.style.left = `${place.left}px`;
   panel.style.top = `${place.top}px`;
   // A capped panel scrolls; one at its own height gets a pixel to spare, as the browser's heights are rounded.
