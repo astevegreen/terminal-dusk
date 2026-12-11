@@ -248,3 +248,12 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - With the card in play open and "Intervene" tapped, the thin banner still says only "spend all N points on one action": no hint
   tells where the countries are, on the map or in the List (the hint shows only when no card in play is shown).
   `packages/app/src/promptChoices.tsx` (CountryHint). [11 Dec 2026, #1093]
+- The replay screen's step controls (`.replay-controls`, drawn in `.game-bottom` above the hand strip) are not among the
+  covers that put a zoomed-in plaque aside, and no e2e covers plaques on the replay screen.
+  `packages/app/src/game/map/coverPlaques.ts` (SCREEN_COVERS). [11 Dec 2026, reviewer on #1034]
+- `watchCovers` finds the strips it watches for size changes once, when it starts; one that appears later is not watched
+  (the view's next move still re-checks). `packages/app/src/game/map/coverPlaques.ts`. [11 Dec 2026, reviewer on #1034]
+- On a large screen (1200 px and up) the words under the hand strip's Discard and Removed buttons touch the buttons' edges
+  and each other (`packages/app/src/game/piles.css`, `.game .strip-pile` has `padding: 0`). Padding them costs 16 px of
+  strip width, which `largeScreen.e2e.ts` (8 px spare for card names at 1280x800) does not allow; give the strip room
+  first, then pad. [11 Dec 2026, #1034 sweep]
