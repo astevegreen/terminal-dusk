@@ -21,6 +21,7 @@ import type { View } from "./map/fitTransform.ts";
 import { markerExtent, regionExtent } from "./map/layout.ts";
 import type { Size } from "./map/layout.ts";
 import { plaqueRect, regionOf } from "./map/mapRegions.ts";
+import { watchCovers } from "./map/coverPlaques.ts";
 import { watchNotes } from "./map/notesWatch.ts";
 import { layoutFor } from "./map/layoutFor.ts";
 import { regionCycle, stepRegion } from "./map/regionCycle.ts";
@@ -222,8 +223,10 @@ function ZoomableMapInner({
     const made = controlMap(area, wrapper.current, { w, h }, saved, frame);
     control.current = made;
     const unwatch = watchNotes(area, made, regionShower);
+    const unwatchCovers = watchCovers(area, wrapper.current);
     return () => {
       unwatch();
+      unwatchCovers();
       made.dispose();
       control.current = null;
     };
