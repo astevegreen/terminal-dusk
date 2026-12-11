@@ -6,7 +6,7 @@ import { ERA_1_FREE_BUTTON } from "@terminal-dusk/host/first-deck";
 import { act } from "react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { preloadScreens } from "../lazyScreen.tsx";
-import { App, playerGames } from "../App.tsx";
+import { App } from "../App.tsx";
 import { appGames } from "../appGames.ts";
 import type { OnlineSetup } from "../online/OnlineScreen.tsx";
 import type { SignIn, SignInSnapshot } from "../online/signIn.ts";
@@ -62,29 +62,21 @@ const chosenTier = (): string | undefined =>
 const choose = (name: string): Promise<void> => act(async () => radio(name).click());
 
 const ENTRIES = ["Play against the AI", "Play the 2025-2027 game", ERA_1_FREE_BUTTON] as const;
-/** The same entries as a free player reads them: the Full Game's two carry its tag (#913). */
-const FREE_AI = `${ENTRIES[0]} ${FULL_GAME_TAG}`;
-const FREE_FUTURE = `${ENTRIES[1]} ${FULL_GAME_TAG}`;
-const FREE_ENTRIES = [FREE_AI, FREE_FUTURE, ENTRIES[2]] as const;
-const freeGame = playerGames(appGames, false);
+const FREE_GAME = ENTRIES[2];
+/** The Full Game's two entries as a free player reads them: tagged (#913), and opening the offer (#1103). */
+const FULL_ENTRIES = [
+  [`${ENTRIES[0]} ${FULL_GAME_TAG}`, "The base game, all three eras,"],
+  [`${ENTRIES[1]} ${FULL_GAME_TAG}`, "The 2025-2027 game"],
+] as const;
 
 // The screens off the first load (#1031) are fetched once, so each test below finds them at once.
 beforeAll(preloadScreens);
 
 describe("each entry opens what its old button opened (#769)", () => {
-  it.each([
-    ["an owner", OWNER, ENTRIES, [appGames.mapGame.note, appGames.futureGame.note, appGames.freeMapGame.note], "full"],
-    // The free game on every entry (#686), its note saying which Full Game entry it stands in for (#913).
-    [
-      "a free player",
-      undefined,
-      FREE_ENTRIES,
-      [freeGame.vsAi!.note, freeGame.vsAiFuture!.note, appGames.freeMapGame.note],
-      "free",
-    ],
-  ] as const)("for %s", async (_who, entitlements, entries, notes, edition) => {
-    for (const [i, entry] of entries.entries()) {
-      await mount(entitlements ? { entitlements } : {});
+  it("for an owner, every entry opens its own game", async () => {
+    const notes = [appGames.mapGame.note, appGames.futureGame.note, appGames.freeMapGame.note];
+    for (const [i, entry] of ENTRIES.entries()) {
+      await mount({ entitlements: OWNER });
       await press(entry);
       expect(screen.querySelector("h1")!.textContent, entry).toBe("Play against the AI");
       expect(screen.querySelector("p")!.textContent, entry).toBe(notes[i]);
@@ -92,7 +84,24 @@ describe("each entry opens what its old button opened (#769)", () => {
       expect(button("Play online"), "Back returns to the home panel").toBeDefined();
     }
     await press("Tutorial");
-    expect(screen.textContent).toContain(`The tutorial, ${edition} edition`);
+    expect(screen.textContent).toContain("The tutorial, full edition");
+  });
+
+  it("for a free player, the free game opens the free game and the Full Game's two open its offer (#1103)", async () => {
+    await mount();
+    await press(FREE_GAME);
+    expect(screen.querySelector("p")!.textContent).toBe(appGames.freeMapGame.note);
+    await press("Back");
+    for (const [entry, name] of FULL_ENTRIES) {
+      await press(entry);
+      expect(screen.textContent, entry).toContain(`${name} is part of the Full Game.`);
+      expect(screen.querySelector('section[aria-label="The Full Game"]'), entry).not.toBeNull();
+      expect(button("Play as LIO"), "no game started").toBeUndefined();
+      await press("Back");
+      expect(button("Play online"), "Back returns to the home panel").toBeDefined();
+    }
+    await press("Tutorial");
+    expect(screen.textContent).toContain("The tutorial, free edition");
   });
 
   it("opens Play online and, in the dev server's build, Test mode", async () => {
@@ -119,7 +128,7 @@ describe("the AI difficulty chosen on the home panel (#508, #769)", () => {
   it("is Medium for a new player, and Medium reaches the game and the Details drawer", async () => {
     await mount({ store: memoryStore() });
     expect(chosenTier()).toBe("medium");
-    await press(FREE_AI);
+    await press(FREE_GAME);
     expect(screen.querySelectorAll('input[name="ai-difficulty"]')).toHaveLength(0);
     expect(button("Play as SAE")).toBeDefined();
     await press("Play as LIO");
@@ -132,7 +141,7 @@ describe("the AI difficulty chosen on the home panel (#508, #769)", () => {
     await mount({ store });
     await choose("Hard");
     expect(await store.get(TIER_KEY)).toBe("hard");
-    await press(FREE_AI);
+    await press(FREE_GAME);
     await press("Play as SAE");
     expect(made.map((o) => o.tier)).toEqual(["hard"]);
     expect(screen.textContent).toContain("AI difficulty: Hard");
@@ -143,10 +152,10 @@ describe("the AI difficulty chosen on the home panel (#508, #769)", () => {
     await store.set(TIER_KEY, "easy");
     await mount({ store });
     expect(chosenTier()).toBe("easy");
-    await press(FREE_AI);
+    await press(FREE_GAME);
     await press("Back");
     expect(chosenTier()).toBe("easy");
-    await press(FREE_FUTURE);
+    await press(FREE_GAME);
     await press("Play as LIO");
     expect(made.map((o) => o.tier)).toEqual(["easy"]);
   });
@@ -154,7 +163,7 @@ describe("the AI difficulty chosen on the home panel (#508, #769)", () => {
   it("reaches the game with no store at all", async () => {
     await mount();
     await choose("Easy");
-    await press(FREE_AI);
+    await press(FREE_GAME);
     await press("Play as LIO");
     expect(made.map((o) => o.tier)).toEqual(["easy"]);
   });
@@ -163,7 +172,7 @@ describe("the AI difficulty chosen on the home panel (#508, #769)", () => {
     let answer: (saved: string) => void = () => {};
     const slow: KeyValueStore = { ...memoryStore(), get: () => new Promise((resolve) => (answer = resolve)) };
     await mount({ store: slow });
-    await press(FREE_AI);
+    await press(FREE_GAME);
     await press("Play as LIO");
     await act(async () => answer("hard"));
     await settle();

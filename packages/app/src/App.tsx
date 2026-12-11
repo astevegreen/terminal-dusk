@@ -5,7 +5,8 @@ import type { ReactNode } from "react";
 import { onlineRoute, tutorialRoute } from "./appRoutes.tsx";
 import { ReplaysScreen, SettingsScreen, TestModeScreen, VsAiScreen, WatchRoute } from "./lazyScreens.tsx";
 import { ContinueScreen } from "./home/ContinueScreen.tsx";
-import { Home } from "./home/HomeScreen.tsx";
+import { FullGameOfferScreen } from "./home/FullGameOfferScreen.tsx";
+import { Home, isFullGameEntry } from "./home/HomeScreen.tsx";
 import type { Screen } from "./home/HomeScreen.tsx";
 import { replayLoader } from "./online/replayHttp.ts";
 import type { OnlineSetup } from "./online/OnlineScreen.tsx";
@@ -93,7 +94,9 @@ export function App({
   gamesPending = false,
 }: Readonly<AppProps>) {
   // "testPlays" is Test mode's own route (#940), never an entry on the home panel.
-  const [screen, setScreen] = useState<"home" | Screen | "testPlays">("home");
+  const [screen, setScreen] = useState<"home" | Screen | "testPlays" | "offer">("home");
+  // The Full Game entry a free player tapped, whose offer the "offer" route shows (#1103).
+  const [offerFor, setOfferFor] = useState<"vsAi" | "vsAiFuture">("vsAi");
   // What Continue game opened: an online game's match id, or a saved game against the AI on its entry's screen.
   const [openMatch, setOpenMatch] = useState<string | null>(null);
   const [resumed, setResumed] = useState<{ saved: SavedAiGame; entry: AiEntry } | null>(null);
@@ -174,7 +177,13 @@ export function App({
     <Home
       // A transition, so the home menu, and the keyboard on its entry, stay until a screen fetched on first open
       // (#1031) is ready, never a blank frame with focus on the page (#1041).
-      onPick={(next) => startTransition(() => setScreen(next))}
+      onPick={(next) => {
+        // A free player's tap on a Full Game entry opens the offer, not the free game (#1103).
+        if (!owns && !checking && isFullGameEntry(next)) {
+          setOfferFor(next);
+          startTransition(() => setScreen("offer"));
+        } else startTransition(() => setScreen(next));
+      }}
       notice={notice}
       tier={tier}
       onTier={chooseTier}
@@ -222,6 +231,8 @@ export function App({
     }
     // The tutorial needs no account or entitlement: a guest plays it (#642), and an owner plays on past Era 1 (#647).
     if (screen === "tutorial") return tutorialRoute({ clock, newSeed, newAiSeed, entitlements, onHome: goHome });
+    if (screen === "offer")
+      return <FullGameOfferScreen name={FULL_GAME_NAMES[offerFor]} onBack={goHome} notice={notice} />;
     if (screen === "continue") return continuePage();
     if (screen === "vsAi" || screen === "vsAiFree" || screen === "vsAiFuture") return aiPage(screen);
     // The home menu's Replays (docs/design/screen-layout.md): a game picked there opens as its watch link would, and
@@ -279,7 +290,7 @@ type GivenGames = Readonly<{
 /**
  * The game each screen against the AI plays for this player (#686). An owner of the Full Game gets each screen's own
  * game and no offer; the free game's screen is still the Era 1 game. A free player gets that Era 1 game, on the
- * six-region map, on every screen, and each ends with the Full Game offer; on a Full Game screen its side picker's note
+ * six-region map, on every screen a saved or online game opens (the home menu opens the offer instead, #1103), and each ends with the Full Game offer; on a Full Game screen its side picker's note
  * says which game that screen is for and that this is the free one (#913).
  */
 export function playerGames(given: GivenGames, owns: boolean) {
