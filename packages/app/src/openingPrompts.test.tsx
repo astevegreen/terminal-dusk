@@ -47,8 +47,7 @@ describe("the bidContingency prompt", () => {
       createElement(decisionPrompts.bidContingency, { ...promptProps(bid("lio")), contingency: DECKS }),
     );
     expect(html).toContain(
-      "LIO: bid a Contingency card in secret. The higher bid chooses to place first or second; " +
-        "your card is set aside until your deck reshuffles",
+      "LIO: bid a Contingency card in secret. Higher picks first or second; the card sits out until a reshuffle",
     );
     expect(html).toContain("<li>Bid 1</li><li>Bid 9</li>");
   });

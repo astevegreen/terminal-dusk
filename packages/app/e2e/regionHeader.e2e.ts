@@ -38,8 +38,8 @@ const arrow = (page: Page, name: "Previous region" | "Next region"): Locator =>
 const boxOf = async (locator: Locator) => (await locator.boundingBox())!;
 
 /** The seed of the game zoomed into (fixRandom): its opening leaves SAE ahead in Europe (1 did until the AI's opening
- *  varied, #1104). */
-const SEED = 2;
+ *  varied, #1104; 2 did until the bid's winner chose its order, #1097). */
+const SEED = 4;
 
 /** Starts the game and zooms into `region` from the whole map. */
 async function zoomInto(page: Page, region: string): Promise<Locator> {

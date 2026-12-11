@@ -11,7 +11,8 @@ import type { PromptProps } from "./promptTypes.ts";
  * The secret bid: one choice per different number left in the side's own Contingency deck, lowest first. The
  * numbers are public (the deck's cards left), so offering them gives nothing away; the pick itself stays the side's.
  * The question says what the higher bid wins (#1097) and that the card bid is set aside, as a drawn card is, until its
- * deck next reshuffles (playtest (a), question 3).
+ * deck next reshuffles (playtest (a), question 3). It stays one line in every era's theme at 1280 px wide
+ * (eraPages.e2e.ts): the 137-character first wording wrapped in the terminal theme only.
  */
 export function BidContingencyPrompt({ decision, contingency, onAnswer, place, unavailable }: Readonly<PromptProps>) {
   const left = contingency?.[decision.side].left ?? [];
@@ -24,8 +25,8 @@ export function BidContingencyPrompt({ decision, contingency, onAnswer, place, u
     <Choices
       decision={decision}
       question={
-        `${SIDE_NAME[decision.side]}: bid a Contingency card in secret. The higher bid chooses to place first or ` +
-        "second; your card is set aside until your deck reshuffles"
+        `${SIDE_NAME[decision.side]}: bid a Contingency card in secret. Higher picks first or second; the card ` +
+        "sits out until a reshuffle"
       }
       choices={choices}
       onAnswer={onAnswer}
