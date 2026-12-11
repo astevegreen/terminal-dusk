@@ -23,7 +23,7 @@ request for any blockers, and deletes the numbers here.
   until 15 Dec)
 - 1017, 1018, 1023, 1024, 1026, 1029, 1036, 1037, 1044, 1045, 1046, 1047, 1048, 1049, 1050, 1051 (10 Dec day run:
   agy did not answer)
-- 1052, 1061, 1063, 1069, 1070, 1072, 1074 (11 Dec day run: agy did not answer; Gemini out until 12 Dec, Claude models until 15 Dec)
+- 1052, 1061, 1063, 1069, 1070, 1072, 1074, 1075 (11 Dec day run: agy did not answer; Gemini out until 12 Dec, Claude models until 15 Dec)
 
 ## Rules engine and content
 
@@ -81,6 +81,11 @@ request for any blockers, and deletes the numbers here.
 - `migrations/graphql.test.ts` only proves "no data" while the pg_graphql extension is off (as on the stack today); if the extension is ever enabled, add a function (RPC) field to its query and mutation and make it fail while the extension is unexpectedly on. [11 Dec 2026, #1057]
 
 ## Tests and tooling
+
+- `packages/app/src/testMode/testPlays.dom.test.tsx:65`: the two tests that look for the "Real game vs Medium AI, 3
+  plays" button wait a single tick for the lazily loaded Test mode screen, which took about 490 ms on this PC. They
+  failed in a local `pnpm gate` on code that had passed in CI, and passed when given 3 s. Wait for the button
+  (`findByRole`) instead. [11 Dec 2026, #1075's Sonar push]
 
 - `tools/gemini-audit.mjs` has no mode to audit several merged pull requests in one agy call, so the "agy audit owed"
   list is worked through with one `pr <n>` call each. An `owed <n...>` mode would spend one call. [4 Dec 2026,
