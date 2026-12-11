@@ -46,8 +46,12 @@
       "Bash(gh run list *)",
       "WebSearch",
       "WebFetch",
-      "mcp__claude_ai_Notion",
-      "mcp__87a483d9-4e5a-43ab-9e93-d5787ad4a8b0"
+      "mcp__claude_ai_Notion__notion-search",
+      "mcp__claude_ai_Notion__notion-fetch",
+      "mcp__claude_ai_Notion__notion-update-page",
+      "mcp__87a483d9-4e5a-43ab-9e93-d5787ad4a8b0__notion-search",
+      "mcp__87a483d9-4e5a-43ab-9e93-d5787ad4a8b0__notion-fetch",
+      "mcp__87a483d9-4e5a-43ab-9e93-d5787ad4a8b0__notion-update-page"
     ],
     "ask": [
       "Edit(/.claude/settings.json)",
