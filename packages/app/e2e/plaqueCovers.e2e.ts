@@ -79,7 +79,8 @@ for (const size of SIZES) {
       await expect
         .poll(() => area.locator(".dm-world").evaluate((el) => (el as HTMLElement).style.willChange))
         .toBe("");
-      expect(await covered(page), `after wheel step ${step}`).toEqual([]); // NOSONAR: checked at every step
+      // The plaques are put aside a moment after the view settles, so the check polls for it.
+      await expect.poll(() => covered(page), { message: `after wheel step ${step}` }).toEqual([]); // NOSONAR: every step
     }
     expect((await mapForm(page)).whole).toBe(false);
     // Putting plaques aside is for the few under the edges: the others, Syria under the wheel among them, still show.
