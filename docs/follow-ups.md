@@ -29,6 +29,8 @@ request for any blockers, and deletes the numbers here.
   Claude models until 15 Dec)
 - 1118, 1121, 1122, 1123, 1124, 1125, 1126 (11 Dec afternoon playtest fixes: agy did not answer; Gemini out until
   12 Dec, Claude models until 15 Dec)
+- 1115 (11 Dec, Notion settings narrowing, a rail PR: merged on the owner's yes in chat; agy audit verdict `retry`, no model
+  has usage; run the audit when one answers)
 
 ## Rules engine and content
 
