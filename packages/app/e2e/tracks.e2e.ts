@@ -24,8 +24,8 @@ for (const size of SIZES) {
     await expect(tracks).toBeVisible();
     await expect(tracks.getByRole("meter", { name: "Score track" })).toHaveAttribute("aria-valuemax", "20");
     await expect(tracks).toContainText("Score: even");
-    await expect(tracks).toContainText("LIO wins at -20");
-    await expect(tracks).toContainText("SAE wins at +20");
+    await expect(tracks).toContainText("LIO wins at LIO 20");
+    await expect(tracks).toContainText("SAE wins at SAE 20");
     await expect(tracks).toContainText(/Escalation \d of 6: .+\. Closed: /);
     const box = await tracks.boundingBox();
     expect(box!.x).toBeGreaterThanOrEqual(0);
@@ -49,7 +49,7 @@ test("the six-region map shows its 20-step score track, starting 7 steps towards
   await expect(tracks.getByRole("meter", { name: "Score track" })).toHaveAttribute("aria-valuemax", "20");
   await expect(tracks.getByRole("meter", { name: "Score track" })).toHaveAttribute("aria-valuenow", "7");
   await expect(tracks).toContainText("Score: SAE 7");
-  await expect(tracks).toContainText("LIO wins at -20");
-  await expect(tracks).toContainText("SAE wins at +20");
+  await expect(tracks).toContainText("LIO wins at LIO 20");
+  await expect(tracks).toContainText("SAE wins at SAE 20");
   expect(await noSideScroll(page)).toBe(true);
 });

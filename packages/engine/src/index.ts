@@ -4,6 +4,7 @@ export { apply } from "./apply.ts";
 export { isBattleground } from "./battlegrounds.ts";
 export { closedRegions, isRegionClosed } from "./closedRegions.ts";
 export { createGame } from "./createGame.ts";
+export { credibilityRequired } from "./credibility.ts";
 export { legalAnswers, pendingFor } from "./decisions.ts";
 export { eventsFor } from "./events.ts";
 export { controller, placementCost } from "./influence.ts";

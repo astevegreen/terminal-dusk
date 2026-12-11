@@ -212,7 +212,11 @@ export type Frame =
   | (FrameBase & { kind: "if" })
   | (FrameBase & { kind: "forEach"; bind: VarName; items: string[]; index: number });
 
-export type GameStatus = { kind: "active" } | { kind: "over"; winner: Side | null; reason: string };
+/**
+ * `crisis`: set only when a crisis's point loss moved the score track to its end (reason "trackEnd"), the side that
+ * caused the crisis, so the game-over text can say so (#1092).
+ */
+export type GameStatus = { kind: "active" } | { kind: "over"; winner: Side | null; reason: string; crisis?: Side };
 
 /** Visible to everyone. */
 export type PublicState = {

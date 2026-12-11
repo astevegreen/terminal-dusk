@@ -108,8 +108,8 @@ describe("2. nothing the top bar showed is lost", () => {
       "The Thaw (Era 1, 1991–2001)",
       '<output class="sr-only">',
       "Your decision",
-      "LIO wins at -20",
-      "SAE wins at +20",
+      "LIO wins at LIO 20",
+      "SAE wins at SAE 20",
       "Score: LIO 2",
       "Escalation 2 of 6: Unstable Peace. Closed: ",
     ])

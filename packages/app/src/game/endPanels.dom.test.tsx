@@ -173,6 +173,13 @@ describe("the game over panel", () => {
     expect(panel.textContent).toContain("Final track: LIO +3");
   });
 
+  it("says a crisis caused a track end, and whose crisis it was; another track end reads as before (#1092)", async () => {
+    await show(frameWith(1, { status: { ...over("sae", "trackEnd"), crisis: "lio" } as GameStatus, score: 20 }));
+    expect(gameOver()!.textContent).toContain("Why: a crisis LIO caused pushed the score track to its end.");
+    await show(frameWith(2, { status: over("sae", "trackEnd"), score: 20 }));
+    expect(gameOver()!.textContent).toContain("Why: the score track reached its end.");
+  });
+
   it("a game voided because the opponent deleted their account says so, never a draw (owner's decision, 9 Dec 2026)", async () => {
     await show(frameWith(4, { status: over(null, VOID_REASON) }));
     const panel = gameOver()!;

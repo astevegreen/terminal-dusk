@@ -6,7 +6,7 @@ import { isVoided } from "@terminal-dusk/host";
 import type { Frame } from "@terminal-dusk/host";
 import { memo, useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { SIDE_NAME, reasonText, scoreShort, voidedText } from "../displayText.ts";
+import { SIDE_NAME, scoreShort, statusReasonText, voidedText } from "../displayText.ts";
 import type { CardPoints, CardRules } from "../displayText.ts";
 import type { CardAffiliation } from "../decisionPrompts.tsx";
 import { useReportFlag } from "../screenFlags.tsx";
@@ -117,7 +117,7 @@ function GameOverPanelInner({ frame, onReplay, onNewGame, onHome, offer }: Reado
   const voided = isVoided(status);
   let headline = status.winner === null ? "It is a draw" : `${SIDE_NAME[status.winner]} wins`;
   if (voided) headline = "No winner";
-  const why = voided ? voidedText(frame.viewer) : reasonText(status.reason);
+  const why = voided ? voidedText(frame.viewer) : statusReasonText(status);
   return (
     <dialog open className="end-panel end-over" aria-label="Game over" data-testid="game-over-panel">
       <div className="end-over-main">

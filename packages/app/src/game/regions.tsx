@@ -4,7 +4,15 @@ import { DECKS, SIDES } from "@terminal-dusk/engine";
 import type { AnswerValue, CardId, DeckId, EraId, PublicState, Side } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import type { ReactNode } from "react";
-import { ESCALATION_NAME, eraClock, eraText, gameOverText, playsText, sideFullName } from "../displayText.ts";
+import {
+  ESCALATION_NAME,
+  credibilityClock,
+  eraClock,
+  eraText,
+  gameOverText,
+  playsText,
+  sideFullName,
+} from "../displayText.ts";
 import type { Choice } from "../promptChoices.tsx";
 import type { CardRules, Label } from "../displayText.ts";
 import { closedText } from "./tracks.tsx";
@@ -71,20 +79,34 @@ export function StatusBar({
   const shown = era ?? pub.era;
   const clock = shown === undefined ? null : eraClock(shown);
   const line = eraLine(pub, era);
+  const opening = pub.opening !== undefined;
+  const credibility = credibilityClock(pub, frame.viewer);
   return (
     <Region id="status-bar" title="Status" className="game-status">
       <span className="sr-only">{viewerText(frame)}</span>
       <span className="strip-turn">
-        <span className="strip-turn-long">{`Turn ${pub.turn} of ${pub.turns}`}</span>
-        <span className="strip-short" aria-hidden="true">{`Turn ${pub.turn}/${pub.turns}`}</span>
-      </span>
-      <span className="sr-only">{playsText(pub)}</span>
-      {clock !== null && (
-        <span className="strip-era" aria-hidden="true">
-          <span className="strip-long">{clock.long}</span>
-          <span className="strip-short">{clock.short}</span>
+        {/* The opening runs before turn 1 (core-loop.md), though the engine counts it as turn 1 (#1078). */}
+        <span className="strip-turn-long">{opening ? "Opening" : `Turn ${pub.turn} of ${pub.turns}`}</span>
+        <span className="strip-short" aria-hidden="true">
+          {opening ? "Opening" : `Turn ${pub.turn}/${pub.turns}`}
         </span>
-      )}
+      </span>
+      {!opening && <span className="sr-only">{playsText(pub)}</span>}
+      {/* The era and this turn's Credibility share one row, so the strip stays two rows high (#1085). */}
+      <span className="strip-sub">
+        {clock !== null && (
+          <span className="strip-era" aria-hidden="true">
+            <span className="strip-long">{clock.long}</span>
+            <span className="strip-short">{clock.short}</span>
+          </span>
+        )}
+        {credibility !== null && (
+          <span className="strip-credibility">
+            <span className="strip-long">{credibility.long}</span>
+            <span className="strip-short">{credibility.short}</span>
+          </span>
+        )}
+      </span>
       {line !== null && <span className="sr-only">{line}</span>}
       {/* Only the state text is a polite live region, so its change is announced and the rest is not. */}
       <output className="sr-only">{statusText(frame, walking)}</output>
@@ -115,7 +137,10 @@ export function ThisGame({
   const pub = frame.view.public;
   const end = pub.map?.scoring?.track.end;
   const line = eraLine(pub, era);
-  const parts = [viewerText(frame), statusText(frame, walking), playsText(pub)];
+  const parts = [viewerText(frame), statusText(frame, walking)];
+  if (pub.opening === undefined) parts.push(playsText(pub));
+  const credibility = credibilityClock(pub, frame.viewer);
+  if (credibility !== null) parts.push(credibility.long);
   if (end !== undefined) parts.push(`${end} at either end wins`);
   if (end !== undefined && pub.escalation !== undefined)
     parts.push(`Escalation: ${ESCALATION_NAME[pub.escalation] ?? ""}`, closedText(pub));

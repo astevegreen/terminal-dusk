@@ -41,8 +41,8 @@ describe("the score track", () => {
   });
   it("names each side's end of the track", () => {
     const out = html({ score: 0 });
-    expect(out).toContain("LIO wins at -20");
-    expect(out).toContain("SAE wins at +20");
+    expect(out).toContain("LIO wins at LIO 20");
+    expect(out).toContain("SAE wins at SAE 20");
   });
 });
 
