@@ -12,6 +12,7 @@ import type {
   Viewer,
 } from "@terminal-dusk/engine";
 import { isVoided, VOID_REASON } from "@terminal-dusk/host";
+import { credibilityRequired } from "@terminal-dusk/host/first-deck";
 import { firstDeckEraName, firstDeckEraTitle } from "@terminal-dusk/host/home";
 import { countryNames } from "./countryChoices.ts";
 import { SIDE_NAME } from "./sideName.ts";
@@ -131,6 +132,26 @@ export const playsInTurn = ({ playsPerTurn }: { playsPerTurn: number }): number 
 export const playsText = (pub: { playsMade: number; playsPerTurn: number }): string =>
   `Plays this turn: ${pub.playsMade} of ${playsInTurn(pub)}`;
 
+/**
+ * This turn's intervention spend against the Credibility target (#1085), as the strip shows it: long, "Credibility 0
+ * of 2", and short, "Cred 0/2". A spectator sees both sides' counts. Null when the map has no Credibility, or while
+ * the opening runs (no turn yet).
+ */
+export function credibilityClock(pub: PublicState, viewer: Viewer): { long: string; short: string } | null {
+  const credibility = pub.map?.credibility;
+  const count = pub.credibility;
+  if (credibility === undefined || count === undefined || pub.escalation === undefined) return null;
+  if (pub.opening !== undefined) return null;
+  const required = credibilityRequired(credibility, pub.escalation);
+  if (viewer === "lio" || viewer === "sae") {
+    return { long: `Credibility ${count[viewer]} of ${required}`, short: `Cred ${count[viewer]}/${required}` };
+  }
+  return {
+    long: `Credibility LIO ${count.lio}, SAE ${count.sae} of ${required}`,
+    short: `Cred ${count.lio}, ${count.sae}/${required}`,
+  };
+}
+
 /** Why a game ended, in words, for each reason the engine gives (apply.ts, turn.ts). */
 const REASON_TEXT: Record<string, string> = {
   turnLimitReached: "the last turn ended",
@@ -147,9 +168,19 @@ const REASON_TEXT: Record<string, string> = {
 export const voidedText = (viewer?: Viewer): string =>
   viewer === "lio" || viewer === "sae" ? "your opponent's account was deleted" : REASON_TEXT[VOID_REASON]!;
 
+/** A track end that a crisis's point loss caused (#1092), naming the side that caused the crisis. */
+export const crisisReasonText = (causer: Side): string =>
+  `a crisis ${SIDE_NAME[causer]} caused pushed the score track to its end`;
+
 /** A game-over reason in words; a reason with no words shows as it is. */
 export const reasonText = (reason: string): string =>
   Object.hasOwn(REASON_TEXT, reason) ? (REASON_TEXT[reason] ?? reason) : reason;
+
+/** Why a finished game ended, in words: a track end caused by a crisis says so (#1092). */
+export const statusReasonText = (status: Extract<GameStatus, { kind: "over" }>): string =>
+  status.reason === "trackEnd" && status.crisis !== undefined
+    ? crisisReasonText(status.crisis)
+    : reasonText(status.reason);
 
 /**
  * "Game over: LIO, the other side resigned", or "Game over: no winner, …"; for a voided game, "Game voided: your
@@ -157,7 +188,7 @@ export const reasonText = (reason: string): string =>
  */
 export const gameOverText = (status: Extract<GameStatus, { kind: "over" }>, viewer?: Viewer): string => {
   if (isVoided(status)) return `Game voided: ${voidedText(viewer)}`;
-  return `Game over: ${status.winner === null ? "no winner" : SIDE_NAME[status.winner]}, ${reasonText(status.reason)}`;
+  return `Game over: ${status.winner === null ? "no winner" : SIDE_NAME[status.winner]}, ${statusReasonText(status)}`;
 };
 
 /** A lasting marker's shown name: its label with a capital first letter, as "Lasting: <Name>" on its card (#919, #920). */

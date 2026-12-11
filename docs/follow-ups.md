@@ -92,6 +92,10 @@ request for any blockers, and deletes the numbers here.
 
 ## Tests and tooling
 
+- `AGENTS.md` "Archiving": the archiver must check a bullet has no comments, but no doc names the tool. Since #1115
+  only `notion-search`, `notion-fetch` and `notion-update-page` are allowed, so `notion-get-comments` would prompt in
+  an unattended run; say to use `notion-fetch` with `include_discussions`. [11 Dec 2026, reviewer on #1115]
+
 - `tools/hooks/hookspath-ask.test.mjs:513`: the "finishes fast: heredocs" tests allow 1000 ms, and took 1.4-2.6 s in
   two local `pnpm gate` runs on a docs-only branch while passing alone (562/562). Measure the hook's own work, not
   wall time under the gate's parallel load. [11 Dec 2026, notion-inbox PR's gate]

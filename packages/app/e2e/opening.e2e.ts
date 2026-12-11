@@ -27,6 +27,12 @@ test("the opening: a secret bid, its reveal in the log, 7 placings in the side's
   }
   expect((await pageSize(page)).width).toBeLessThanOrEqual(page.viewportSize()!.width);
   await expect(stripChips(page)).toHaveCount(0);
+  // The strip names the opening, with no turn, no plays count and no Credibility yet (#1078, #1085).
+  const strip = page.locator(".game-top");
+  await expect(strip).toContainText("Opening");
+  await expect(strip).not.toContainText(/Turn \d/);
+  await expect(strip).not.toContainText(/Plays this turn/);
+  await expect(strip).not.toContainText(/Cred/);
 
   // A tie bids again (the AI's bid is random): bid until the placings start.
   for (let n = 0; n < 20 && BID.test((await questionOf(page).textContent()) ?? ""); n++) {
@@ -40,6 +46,10 @@ test("the opening: a secret bid, its reveal in the log, 7 placings in the side's
 
   await playOpening(page);
   await expect(stripChips(page).first()).toBeVisible();
+  // Turn 1 starts: the strip reads the turn and Credibility's count against its target (#1078, #1085).
+  await expect(strip).toContainText(/Turn 1/);
+  await expect(strip).not.toContainText("Opening");
+  await expect(strip.locator(".strip-credibility:visible")).toContainText(/Cred(ibility)? 0( of |\/)\d/);
   await logButton(page).click();
   const log = page.getByTestId("log");
   await expect(log).toContainText(

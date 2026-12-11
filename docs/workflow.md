@@ -34,7 +34,7 @@ The workflow is built around one fact: you have about an hour a day of attention
 | Game design   | Co-design                                                                     | You set direction, Claude drafts, you edit and approve.                                                                                                                                       |
 | Design docs   | Notion or Google Drive                                                        | The repo's `docs/` (see Design workflow). Notion keeps only a private inbox page for quick notes.                                                                                             |
 | Art and audio | AI-generated                                                                  | Placeholder art until the cards are stable, then a curated AI pipeline with a style guide.                                                                                                    |
-| Playtesters   | A few friends                                                                 | A nightly web build they can open on any device, plus a short feedback form.                                                                                                                  |
+| Playtesters   | A few friends                                                                 | A nightly web build they can open on any device; they tell you what they found, and you add it to the inbox page.                                                                             |
 
 ## Roles
 
@@ -69,9 +69,10 @@ queue and stamp the bullet with where it went. `AGENTS.md` gives the page ID and
   `## Processed`. Nothing is deleted without a copy first, and Notion's 7-day page history is the undo.
 - The page is never shared and has no form, and anything promoted from it becomes public on GitHub.
 
-**Retired, 11 Dec 2026.** The Notion databases "Card concepts" and "Open questions" and the `promote` and `triage`
-skills are retired. Their content now lives in `docs/design/cards/notion-card-concepts.md` and
-`docs/design/notion-open-questions.md`; the Notion copies are renamed "Retired — …" and left in place.
+**Retired, 11 Dec 2026.** The Notion databases "Card concepts", "Open questions" and "Playtest feedback" and the `promote` and `triage`
+skills are retired. The first two now live in `docs/design/cards/notion-card-concepts.md` and
+`docs/design/notion-open-questions.md`; playtest notes go to the inbox page. The Notion databases are renamed
+"Retired — …" and left in place.
 
 **A co-design session (evening, about an hour)**
 
@@ -323,7 +324,7 @@ The nightly preview build is the shared test bed for you, Gemini and your friend
 **Playtesting with friends**
 
 - **Start in build phase 3**, when a 25-card game against the AI runs on phones. Online games between friends come in phase 4.
-- **The feedback form is on hold.** The Notion Playtest feedback database and its form stay as they are until the owner decides what replaces them; the `triage` skill that read them is retired. Never ask friends for code-level detail.
+- **Friends tell you; you add it to the inbox.** Friends tell you what was confusing and what was fun, with the match ID (shown in the game menu) and the device, and you add their notes to the private Terminal Dusk inbox page. The Notion Playtest feedback database and its form are retired (owner, 11 Dec 2026). Never ask friends for code-level detail.
 - **Triage** happens at intake: feedback you add to the Terminal Dusk inbox page becomes `ready` issues for bugs and `blocked` issues, with numbered options and a recommendation, for design questions.
 - **Every bug report with a match ID becomes a regression test.** Claude rebuilds the game from its move log and keeps it as a golden replay, so the same bug can't return unnoticed.
 - **Scripted sessions before big changes.** For a new era or a rules change, give friends one specific goal ("try to win as LIO using only ops"). Focused tests find more than open play.
@@ -459,7 +460,7 @@ While the roguelike is still using your Claude limits, spend these weeks on setu
 - [x] Install the Antigravity CLI (`agy`), sign in once interactively, and give it read-only permissions
 - [x] In the desktop app: add the TypeScript language-server plugin and the Context7 connector, and turn on **Keep computer awake** and **Connect new sessions to Remote Control**
 - [x] Set Windows Update active hours to cover the night
-- [x] Set up Notion: Design hub, Card concepts database, Playtest feedback database and form, Open questions (the two databases retired 11 Dec 2026; the private inbox page replaces them)
+- [x] Set up Notion: Design hub, Card concepts database, Playtest feedback database and form, Open questions (all three databases retired 11 Dec 2026; the private inbox page replaces them)
 - [x] One evening: ask Claude to scaffold build phase 1 from the architecture doc and the configuration doc (workspaces, CI, the `.claude/` folder, hooks, issue forms, CODEOWNERS)
 - [ ] Protect `main` on GitHub: pull requests only, the `gate` and `tools-windows` checks, code-owner review, no force pushes, and allow auto-merge
 - [x] Run the setup tests in the configuration doc

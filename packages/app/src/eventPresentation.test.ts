@@ -127,6 +127,11 @@ describe("eventPresentation", () => {
     });
     expect(line).toBe("SAE spent 3 points.");
   });
+  it("logs a 1-point spend as 1 point, not 1 points (#1077)", () => {
+    const spent = (amount: number): string => say({ kind: "pointsSpent", visibility: "public", side: "lio", amount });
+    expect(spent(1)).toBe("LIO spent 1 point.");
+    expect(spent(2)).toBe("LIO spent 2 points.");
+  });
   it("logs a placed influence with the side, the country and its cost of 1 point", () => {
     const line = say({
       kind: "influencePlaced",

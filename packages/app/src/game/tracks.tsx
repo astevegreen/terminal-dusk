@@ -42,12 +42,12 @@ function ScoreTrackInner({
   const moved = move !== null && move.to !== move.from;
   return (
     <div className="track-score">
-      <span className="sr-only">{`LIO wins at -${end}`}</span>
-      <div
+      <span className="sr-only">{`LIO wins at LIO ${end}`}</span>
+      <div // NOSONAR: role="meter" on a div: a native <meter> cannot hold the marker span
         className="track-bar"
         role="meter"
         aria-label="Score track"
-        aria-valuemin={-end}
+        aria-valuemin={-end} // NOSONAR: a whole number, negated
         aria-valuemax={end}
         aria-valuenow={shown}
         aria-valuetext={scoreText(shown)}
@@ -63,7 +63,7 @@ function ScoreTrackInner({
           }
         />
       </div>
-      <span className="sr-only">{`SAE wins at +${end}`}</span>
+      <span className="sr-only">{`SAE wins at SAE ${end}`}</span>
       <span className="sr-only">{`Score: ${scoreText(shown)}`}</span>
       <span className="track-label" aria-hidden="true">
         <span className="track-value">{scoreShort(shown)}</span>

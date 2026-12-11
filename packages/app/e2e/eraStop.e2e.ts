@@ -46,7 +46,7 @@ for (const game of GAMES) {
     await fixRandom(page, PAST_ERA_1_SEED);
     await start(page, OWNER_PAGE, game.button, game.full);
     const status = page.getByTestId("status-bar");
-    await expect(status).toContainText(`Turn 1 of ${game.turns}`);
+    await expect(status).toContainText("Opening"); // the opening runs before turn 1 (#1078)
     const pastEra1 = new RegExp(`Turn 4 of ${game.turns}`);
     await playUntil(page, async () => pastEra1.test(await status.innerText()));
     await expect(status).toContainText(pastEra1);

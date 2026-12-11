@@ -29,7 +29,8 @@ describe("the era line on turn 1 of a free game (#669)", () => {
     });
     await flush();
     const out = renderToString(<TutorialGame lesson={lesson} started={started} edition="free" onNewGame={() => {}} />);
-    expect(out).toContain('<span class="strip-turn-long">Turn 1 of 3</span>');
+    // The tutorial starts with the opening, which the strip names in place of the turn (#1078).
+    expect(out).toContain('<span class="strip-turn-long">Opening</span>');
     expect(out).toContain('<span class="sr-only">The Thaw (Era 1, 1991–2001)</span>');
     expect(out).not.toContain("Era not shown yet");
     started.session.stop();

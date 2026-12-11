@@ -83,7 +83,10 @@ export const eventPresentation: EventPresentation = {
       return event.value === undefined ? `${head}.` : `${head}: ${shown(event.value)}.`;
     },
   },
-  pointsSpent: { beat: 1, log: (event) => `${SIDE_NAME[event.side]} spent ${event.amount} points.` },
+  pointsSpent: {
+    beat: 1,
+    log: (event) => `${SIDE_NAME[event.side]} spent ${event.amount} point${event.amount === 1 ? "" : "s"}.`,
+  },
   influencePlaced: {
     beat: 1,
     countries: itsCountry,

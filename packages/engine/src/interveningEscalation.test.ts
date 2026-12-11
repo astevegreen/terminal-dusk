@@ -104,7 +104,7 @@ describe("an intervention in a battleground raises Escalation by 1 (#910)", () =
     intervene(state, "sae", "charlie", 2, events);
     expect(events.find((e) => e.kind === "escalationCrisis")).toMatchObject({ side: "sae" });
     expect(state.public.score).toBe(-10);
-    expect(state.public.status).toEqual({ kind: "over", winner: "lio", reason: "trackEnd" });
+    expect(state.public.status).toEqual({ kind: "over", winner: "lio", reason: "trackEnd", crisis: "sae" });
     expect(state.public.escalation).toBe(6);
     expect(state.public.pending).toEqual([]);
   });

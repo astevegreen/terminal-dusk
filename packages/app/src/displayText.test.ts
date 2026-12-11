@@ -5,6 +5,7 @@ import {
   SIDE_NAME,
   SIDE_WHO,
   eraText,
+  crisisReasonText,
   gameOverText,
   mapNames,
   playsText,
@@ -70,6 +71,14 @@ describe("the words the game screens share", () => {
     expect(reasonText("trackEnd")).toBe("the score track reached its end");
     expect(reasonText("resigned")).toBe("the other side resigned");
     expect(reasonText("timeout")).toBe("time ran out");
+  });
+  it("says a crisis ended the game, and whose it was, when the status carries the side (#1092)", () => {
+    const status = { kind: "over", winner: "sae", reason: "trackEnd", crisis: "lio" } as const;
+    expect(gameOverText(status)).toBe("Game over: SAE, a crisis LIO caused pushed the score track to its end");
+    expect(crisisReasonText("sae")).toBe("a crisis SAE caused pushed the score track to its end");
+    expect(gameOverText({ kind: "over", winner: "sae", reason: "trackEnd" })).toBe(
+      "Game over: SAE, the score track reached its end",
+    );
   });
   it("shows a reason it has no words for as it is, even one named like an object property", () => {
     expect(reasonText("scored")).toBe("scored");
