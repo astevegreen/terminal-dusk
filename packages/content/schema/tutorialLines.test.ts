@@ -47,6 +47,7 @@ describe("a coaching line's slots", () => {
         "techRaceCost",
         "belowDraw",
         "aboveDraw",
+        "interveneExample",
       ].sort(),
     );
     const card = "e1-sae-001";
@@ -208,6 +209,11 @@ describe("a lesson's asides", () => {
     expect(passes({ ...base, asides: [redraw, bonus] })).toBe(true);
   });
 
+  it("passes an aside that shows at a decision (#1080: the opening bid prompt)", () => {
+    const at = { ...redraw, when: { decision: "bidContingency", side: "lio" } };
+    expect(passes({ ...base, asides: [at] })).toBe(true);
+  });
+
   it("fails an aside naming an unknown chapter", () => {
     const r = lessonSchema.safeParse({ ...base, asides: [{ ...redraw, before: "ch9" }] });
     expect(r.success ? [] : r.error.issues.map((i) => i.path)).toEqual([["asides", 0, "before"]]);
@@ -217,7 +223,7 @@ describe("a lesson's asides", () => {
     expect(passes({ ...base, asides: [{ ...redraw, say: "" }] })).toBe(false);
     expect(passes({ ...base, asides: [{ ...redraw, say: "{nope}" }] })).toBe(false);
     expect(passes({ ...base, asides: [{ ...redraw, allow: [{ kind: "pass" }] }] })).toBe(false);
-    expect(passes({ ...base, asides: [{ ...redraw, when: { decision: "chooseCard" } }] })).toBe(false);
+    expect(passes({ ...base, asides: [{ ...redraw, when: { start: true } }] })).toBe(false);
     expect(passes({ ...base, asides: [{ ...redraw, when: { event: "somethingHappened" } }] })).toBe(false);
   });
 

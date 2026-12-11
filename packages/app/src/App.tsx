@@ -221,7 +221,7 @@ export function App({
       );
     }
     // The tutorial needs no account or entitlement: a guest plays it (#642), and an owner plays on past Era 1 (#647).
-    if (screen === "tutorial") return tutorialRoute({ clock, newSeed, newAiSeed, entitlements });
+    if (screen === "tutorial") return tutorialRoute({ clock, newSeed, newAiSeed, entitlements, onHome: goHome });
     if (screen === "continue") return continuePage();
     if (screen === "vsAi" || screen === "vsAiFree" || screen === "vsAiFuture") return aiPage(screen);
     // The home menu's Replays (docs/design/screen-layout.md): a game picked there opens as its watch link would, and

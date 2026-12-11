@@ -85,6 +85,8 @@ function slotText(slot: string, arg: string, frame: Frame, ruleset: Ruleset): st
       const above = -live.belowDraw(view, card(), me);
       return above > 0 ? String(above) : fail(`{aboveDraw:${arg}} is ${above}: the result is not above the draw.`);
     }
+    case "interveneExample":
+      return live.interveneExample(frame, sideOf(arg));
     default:
       return fail(`unknown slot "${slot}".`);
   }

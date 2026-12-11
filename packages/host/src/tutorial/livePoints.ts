@@ -3,6 +3,7 @@
 // rule itself stays in the engine (modifiedOps, pointsBonus, techRaceCost); this file only reads what a card's event
 // would add to it. Anything it cannot work out throws, so a line never shows a wrong or blank number.
 import { modifiedOps, pointsBonus, techRaceCost } from "@terminal-dusk/engine";
+import type { Frame } from "../types.ts";
 import type { ActiveModifier, CardDef, PlayerView, Ruleset, Side, Step } from "@terminal-dusk/engine";
 
 type Mod = Pick<ActiveModifier, "mod">;
@@ -92,6 +93,25 @@ const LINE_STABILITY = 2;
  */
 export function belowDraw(view: PlayerView, card: CardDef, side: Side): number {
   return 2 * LINE_STABILITY - cardPoints(view, card, side);
+}
+
+/** The country chapter 4's line names when it can (#1080). */
+const EXAMPLE_COUNTRY = "Crimea";
+
+/**
+ * The country chapter 4's line names as its example of a stability-2 country: Crimea while `side` can intervene there,
+ * else the first stability-2 country the intervention offers (Escalation closes regions, and a closed country cannot
+ * be picked). When no stability-2 country is open the line keeps Crimea, since no other country fits its numbers.
+ */
+export function interveneExample(frame: Frame, side: Side): string {
+  const map = frame.view.public.map ?? fail("the game has no map.");
+  const decision = frame.decision;
+  const targets: readonly string[] =
+    decision !== null && decision.kind === "chooseAction" && decision.side === side
+      ? ((decision.options as { targets?: string[] }).targets ?? [])
+      : fail(`${side} has no action menu to intervene from.`);
+  const open = map.countries.filter((c) => targets.includes(c.id) && c.stability === LINE_STABILITY);
+  return (open.find((c) => c.name === EXAMPLE_COUNTRY) ?? open[0])?.name ?? EXAMPLE_COUNTRY;
 }
 
 /** The cost of the tech race step `side` would try now (chapter 6). */

@@ -8,10 +8,11 @@ import { expect, test } from "@playwright/test";
 import type { Page, TestInfo } from "@playwright/test";
 import { answerOnce, decisionOrGameOver, gameOverLine, liftedCard, stripChips, yourDecision } from "./answer.ts";
 import { serveBuiltApp } from "./builtApp.ts";
+import { aboutOf, asidesOf, measureSteps, overlaps, stepsOf } from "./coachMeasure.ts";
+import type { Measured, Piece, Rect } from "./coachMeasure.ts";
 import { expectNoPageScroll, expectTapTargets, shoot } from "./measure.ts";
 import { fixRandom, instantMoves, playOpening } from "./start.ts";
 
-type Piece = string | { country: string } | { region: string };
 type Lesson = {
   chapters: { title: string; steps: { piece?: Piece; say: string | string[] }[] }[];
   asides?: { say: string }[];
@@ -20,84 +21,6 @@ type Lesson = {
 const lesson = JSON.parse(
   readFileSync(new URL("../../content/tutorial/first-game.json", import.meta.url), "utf8"),
 ) as Lesson;
-
-/** What the panel calls a step's piece for a screen reader, and where that piece is on the page. */
-const PIECES: Record<string, { name: string; selector: string }> = {
-  hand: { name: "your hand", selector: '[data-testid="hand"]' },
-  status: { name: "the status strip", selector: '[data-testid="status-bar"]' },
-  banner: { name: "the question banner", selector: '[data-testid="prompt"]' },
-  log: { name: "the Log button", selector: ".game-log-button" },
-  mexico: { name: "Mexico", selector: '.dm-marker[data-country="mexico"]' },
-};
-const keyOf = (piece: Piece): string => (typeof piece === "string" ? piece : Object.values(piece)[0]!);
-const aboutOf = (piece: Piece | undefined): string | null =>
-  piece === undefined ? null : `About: ${PIECES[keyOf(piece)]!.name}.`;
-
-type Rect = { left: number; top: number; right: number; bottom: number; width: number; height: number };
-type Measured = {
-  chapter: string;
-  text: string;
-  about: string | null;
-  panel: Rect;
-  ring: Rect | null;
-  piece: Rect | null;
-  bars: Rect[];
-  buttons: { name: string; width: number; height: number }[];
-};
-
-/** From now on, measures each of the coach's steps in the page, on the frame after it first shows. */
-async function measureSteps(page: Page): Promise<void> {
-  await page.evaluate((pieces) => {
-    const seen: Measured[] = [];
-    const withAside: Measured[] = [];
-    Object.assign(window, { coachSteps: seen, coachAsides: withAside });
-    const rect = (el: Element): Rect => el.getBoundingClientRect().toJSON() as Rect;
-    const measure = (): void => {
-      const panel = document.querySelector(".tutorial-coach");
-      const text = panel?.querySelector(".coaching-text")?.textContent;
-      const chapter = panel?.querySelector(".coaching-chapter")?.textContent;
-      const aside = panel?.querySelector(".coaching-aside")?.textContent;
-      if (!panel) return;
-      // The panel while an aside shows (#832), with or without a step's words: measured once per aside.
-      const target = aside && !withAside.some((s) => s.text === aside) ? withAside : seen;
-      if (target === seen && (!text || !chapter)) return;
-      if (target === seen && seen.some((step) => step.chapter === chapter && step.text === text)) return;
-      const about = panel.querySelector(".coaching .sr-only")?.textContent ?? null;
-      const named = Object.values(pieces).find((p) => about === `About: ${p.name}.`);
-      const piece = named ? document.querySelector(named.selector) : null;
-      const ring = document.querySelector<HTMLElement>(".tutorial-ring")!;
-      target.push({
-        chapter: chapter ?? "",
-        text: target === withAside ? aside! : text!,
-        about,
-        panel: rect(panel),
-        ring: ring.hidden ? null : rect(ring),
-        piece: piece && rect(piece),
-        bars: [...document.querySelectorAll(".game-top, .game-prompt, .game-bottom, .game-banner, .dm-tools")]
-          .map(rect)
-          .filter((bar) => bar.width > 0 && bar.height > 0),
-        buttons: [...panel.querySelectorAll("button")]
-          .filter((b) => b.getClientRects().length > 0)
-          .map((b) => ({ name: b.textContent ?? "", width: rect(b).width, height: rect(b).height })),
-      });
-    };
-    new MutationObserver(() => requestAnimationFrame(measure)).observe(document.body, {
-      subtree: true,
-      childList: true,
-      characterData: true,
-    });
-    measure();
-  }, PIECES);
-}
-
-const stepsOf = (page: Page): Promise<Measured[]> =>
-  page.evaluate(() => (window as unknown as { coachSteps: Measured[] }).coachSteps);
-const asidesOf = (page: Page): Promise<Measured[]> =>
-  page.evaluate(() => (window as unknown as { coachAsides: Measured[] }).coachAsides);
-
-/** Whether two boxes share any area; touching edges do not count. */
-const overlaps = (a: Rect, b: Rect): boolean =>
-  a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
 
 let app: Awaited<ReturnType<typeof serveBuiltApp>>;
 test.beforeAll(async () => {
@@ -154,6 +77,14 @@ function expectPanel(step: Measured, viewport: { width: number; height: number }
   expect(panel.bottom, where).toBeLessThanOrEqual(viewport.height);
   expect(panel.width, where).toBe(300);
   for (const bar of step.bars) expect(overlaps(panel, bar), `${where}: over a bar`).toBe(false);
+  // The countries it asks the player to tap stay uncovered, and nothing lies over its words (#1081).
+  for (const glow of step.glowing) {
+    const x = (glow.left + glow.right) / 2;
+    const y = (glow.top + glow.bottom) / 2;
+    const under = x > panel.left && x < panel.right && y > panel.top && y < panel.bottom;
+    expect(under, `${where}: over a glowing country at ${Math.round(x)},${Math.round(y)}`).toBe(false);
+  }
+  for (const note of step.notes) expect(overlaps(panel, note), `${where}: meets a chip or banner`).toBe(false);
   expect(
     step.buttons.map((b) => b.name),
     where,
@@ -188,6 +119,12 @@ test("every step's panel is on screen beside its piece, never over it, with a ri
   await openTutorial(page);
   await measureSteps(page);
   expect(await playLesson(page, testInfo)).toEqual(["country", "no-ring", "ringed"]);
+  // The lesson ends on the same Game over panel as any game, with a way to the replay, a new game and Home (#1084).
+  const gameOver = page.getByTestId("game-over-panel");
+  await expect(gameOver).toBeVisible();
+  for (const name of ["See the replay", "New game", "Home"]) {
+    await expect(gameOver.getByRole("button", { name })).toBeVisible();
+  }
 
   const steps = await stepsOf(page);
   // Every step of every chapter showed, naming its own piece, in the lesson's order.

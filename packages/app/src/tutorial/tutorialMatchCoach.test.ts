@@ -75,11 +75,12 @@ describe("the tutorial match tells the coach panel (#781)", () => {
 });
 
 describe("the tutorial match passes the lesson's asides to the coach panel (#832)", () => {
-  it("carries the runner's aside, which is a line of the lesson and is null before and after", async () => {
+  it("carries the runner's aside, which is a line of the lesson, shows from the first bid prompt (#1080) and is null after", async () => {
     const started = start();
     await flush();
     const match = started.match!;
-    expect(match.coaching().aside).toBeNull();
+    // The first frame is LIO's bid prompt, and the opening aside already shows there.
+    expect(match.coaching().aside).toBe(real.asides!.find((a) => "decision" in a.when)!.say);
     const seen: (string | null)[] = [];
     match.subscribeCoaching(() => seen.push(match.coaching().aside));
     await playUntil(started, (s) => s.match!.coaching().over);
