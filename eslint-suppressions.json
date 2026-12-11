@@ -539,9 +539,6 @@
   "tools/gates/gate.mjs": {
     "sonarjs/no-os-command-from-path": {
       "count": 1
-    },
-    "sonarjs/super-linear-regex": {
-      "count": 1
     }
   },
   "tools/gates/skipped-tests.mjs": {
