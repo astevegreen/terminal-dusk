@@ -34,6 +34,7 @@ export const EVENT_KINDS = [
   "cardsDiscarded",
   "contingencyDeckReshuffled",
   "contingencyDrawn",
+  "credibilityGap",
   "drawPileReshuffled",
   "eraStarted",
   "escalationChanged",

@@ -6,6 +6,7 @@ import { ESCALATION_START } from "./escalation.ts";
 import { mapError, mapState } from "./mapChecks.ts";
 import { scoreState } from "./scoring.ts";
 import { techRaceState } from "./techRace.ts";
+import { credibilityState } from "./credibility.ts";
 import { deckTopError, stackedDrawPile } from "./deckTop.ts";
 import { seedRng } from "./rng.ts";
 import { seedHash } from "./sha256.ts";
@@ -89,6 +90,7 @@ export function createGame(
             ...scoreState(setup.map),
             era: setup.firstEra!,
             ...techRaceState(setup.map),
+            ...credibilityState(setup.map),
           }),
       ...abilityState(setup),
     },

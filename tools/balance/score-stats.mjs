@@ -5,8 +5,11 @@
 export const SIDES = ["lio", "sae"];
 /** How a game with a map and scoring ended: the track end, the side ahead after the last era, or an even track. */
 export const HOWS = ["trackEnd", "ahead", "even"];
-/** What moved the track over its end: a region's scoring, an escalation crisis, or anything else (a card, a tech race). */
-export const END_CAUSES = ["region", "crisis", "other"];
+/**
+ * What moved the track over its end: a region's scoring, an escalation crisis, anything else (a card, a tech race), or
+ * a credibility gap (only on a map with Credibility, #1068).
+ */
+export const END_CAUSES = ["region", "crisis", "other", "credibility"];
 
 const round = (n, places) => Math.round(n * 10 ** places) / 10 ** places;
 const average = (values) => (values.length === 0 ? 0 : values.reduce((a, b) => a + b, 0) / values.length);

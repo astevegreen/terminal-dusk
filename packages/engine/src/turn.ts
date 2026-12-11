@@ -9,6 +9,7 @@
 // goes to the discard pile, or out of the game if it is flagged removeAfterEvent and its event ran (putAway).
 import { endTurnAbilities } from "./abilities.ts";
 import { newDecision } from "./decisions.ts";
+import { countCredibility } from "./credibility.ts";
 import { enterEra } from "./eras.ts";
 import { lowerEscalation } from "./escalation.ts";
 import { refillHands } from "./refill.ts";
@@ -223,7 +224,8 @@ function putAway(ruleset: Ruleset, state: GameState, card: CardId, player: Side 
 }
 
 /**
- * The turn ends: the triggers and modifiers lasting until then end first, then Escalation falls by 1 (the last
+ * The turn ends: the triggers and modifiers lasting until then end first, then Credibility is counted (credibility.ts;
+ * a gap may end the game on a track end, in a game with Credibility), then Escalation falls by 1 (the last
  * turn's too, in a game with a map), then at an era's last turn the regions score (scoring.ts), which may end the
  * game on a track end. Then the next turn opens, or after the last turn the game is over: the side the score track
  * leans towards wins, or nobody when it is even or the map has no scoring.
@@ -232,6 +234,7 @@ function endTurn(state: GameState, events: GameEvent[], budget: Budget): EngineE
   const pub = state.public;
   endTurnTriggers(state, events);
   endTurnModifiers(state, events);
+  if (countCredibility(state, events)) return null;
   lowerEscalation(state, 1, events);
   scoreEra(state, events);
   if (pub.status.kind === "over") return null;

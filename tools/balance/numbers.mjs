@@ -3,7 +3,7 @@
 // checks the result when the host starts a game (battleground lists per era, known countries).
 import { readFileSync } from "node:fs";
 
-const KEYS = ["name", "stability", "battlegrounds", "startingInfluence", "scoring"];
+const KEYS = ["name", "stability", "battlegrounds", "startingInfluence", "scoring", "credibility"];
 const WHOLE = (n, min) => Number.isInteger(n) && n >= min;
 const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -29,7 +29,9 @@ export function readNumbers(file) {
  * - `battlegrounds`: era id -> country ids, each once; only eras the map has a list for;
  * - `startingInfluence`: [{ country, lio, sae }], each country once, whole numbers from 0 up;
  * - `scoring`: { track: { end, start }, regions: [{ region, present, ahead, all }] } as the engine's MapScoring, which
- *   gives a map with no scoring its score track and region amounts for this run (regions score in the list's order).
+ *   gives a map with no scoring its score track and region amounts for this run (regions score in the list's order);
+ * - `credibility`: { bands: [{ from, required }], gap } as the engine's MapCredibility, which turns Credibility on for
+ *   this run (#1068; the engine checks the bands' order and the map's scoring when the game starts).
  */
 export function numbersError(numbers, map) {
   if (!isObject(numbers)) return "The numbers file must hold one JSON object.";
@@ -43,6 +45,7 @@ export function numbersError(numbers, map) {
     [numbers.battlegrounds, () => battlegroundsError(numbers.battlegrounds, map, known)],
     [numbers.startingInfluence, () => influenceError(numbers.startingInfluence, known)],
     [numbers.scoring, () => scoringProblem(numbers.scoring, map)],
+    [numbers.credibility, () => credibilityProblem(numbers.credibility)],
   ];
   for (const [part, check] of checks) {
     const error = part === undefined ? null : check();
@@ -118,6 +121,16 @@ function scoringProblem(scoring, map) {
   return missing === undefined ? null : `"scoring" does not name region ${missing.id}.`;
 }
 
+/** Why `credibility` is not { bands, gap } with at least one band, or null (the engine checks the numbers again). */
+function credibilityProblem(credibility) {
+  if (!isObject(credibility)) return '"credibility" must be { bands, gap }.';
+  const extra = Object.keys(credibility).find((key) => key !== "bands" && key !== "gap");
+  if (extra !== undefined) return `"credibility" has another key "${extra}"; the keys are bands, gap.`;
+  const { bands } = credibility;
+  if (!Array.isArray(bands) || bands.length === 0) return '"credibility" needs a list of at least one band.';
+  return null;
+}
+
 /**
  * `config` with `numbers` laid over its map: named stabilities replace the map's, named eras' battleground lists
  * replace theirs, scoring (when given) becomes the map's scoring, and a starting influence list replaces the whole of the map's. What is not named stays. Throws
@@ -138,6 +151,7 @@ export function applyNumbers(config, numbers) {
       countries: [...(battlegrounds[list.era] ?? list.countries)],
     })),
     ...(numbers.scoring === undefined ? {} : { scoring: structuredClone(numbers.scoring) }),
+    ...(numbers.credibility === undefined ? {} : { credibility: structuredClone(numbers.credibility) }),
     startingInfluence: (numbers.startingInfluence ?? map.startingInfluence).map(({ country, lio, sae }) => ({
       country,
       lio,

@@ -38,6 +38,11 @@ request for any blockers, and deletes the numbers here.
   (countries, neighbours, regions, scoring), about 40% of Hard's time (`packages/engine/src/apply.ts` `copyJson`).
   Sharing the parts no rule changes between states would need every writer to leave them alone (hard rule 5's
   "never mutates its input" then covers shared parts); ask the architect first. [10 Dec 2026, #1055 profile]
+- The AI does not know Credibility exists (#1068): Medium and Hard never weigh a coming credibility gap
+  (`packages/ai/src/evaluate.ts`, `medium.ts`), so the Numbers runs in `docs/proposals/credibility.md` show
+  unaware play. Once the owner picks the numbers, teach both tiers to meet the requirement when it is cheap, then
+  rerun the Numbers lines. The game screen also has no Credibility display yet beyond the log line (the requirement
+  this turn and each side's count, from `credibility` in the public view). [11 Dec 2026, #1068 runs]
 
 ## App, host and server
 

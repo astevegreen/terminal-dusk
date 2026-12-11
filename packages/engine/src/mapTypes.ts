@@ -3,6 +3,7 @@
 import type { EraId, Side } from "./types.ts";
 import type { MapScoring } from "./scoringTypes.ts";
 import type { MapTechRace } from "./techRaceTypes.ts";
+import type { MapCredibility } from "./credibilityTypes.ts";
 
 export type RegionId = string;
 export type CountryId = string;
@@ -45,6 +46,8 @@ export type GameMap = {
   homeBox: Record<Side, CountryId[]>;
   scoring?: MapScoring;
   techRace?: MapTechRace;
+  /** Credibility's numbers, when the map has it (credibility.ts); absent, Credibility is off. */
+  credibility?: MapCredibility;
 };
 
 /** One country's influence for each side: whole numbers, 0 or more. */

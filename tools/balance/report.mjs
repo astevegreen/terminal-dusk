@@ -41,6 +41,10 @@ export function formatText(stats, title = "Balance report") {
         `${LABEL.lio} ${techRaces.lio}, ${LABEL.sae} ${techRaces.sae}.`,
     );
   }
+  if (stats.credibilityGaps !== undefined) {
+    const gaps = stats.credibilityGaps;
+    lines.push(`Credibility gaps: ${LABEL.lio} ${gaps.lio}, ${LABEL.sae} ${gaps.sae}.`);
+  }
   lines.push("");
   if (stats.noWinner) lines.push(NO_WINNER_LINE, "");
   const perSide = stats.noWinner ? ["picks", "event", "points", "games"] : ["picks", "event", "points", "games", "win"];
@@ -83,7 +87,8 @@ function scoreLines(score) {
       ]),
     ]),
     `Track ends by: a region's scoring ${results.trackEnd.region}, an escalation crisis ${results.trackEnd.crisis}, ` +
-      `something else ${results.trackEnd.other}`,
+      `something else ${results.trackEnd.other}` +
+      (results.trackEnd.credibility > 0 ? `, a credibility gap ${results.trackEnd.credibility}` : ""),
     "",
     "Score per era (averages over the games that scored it: points each side got, net swing = SAE minus LIO)",
     ...table([

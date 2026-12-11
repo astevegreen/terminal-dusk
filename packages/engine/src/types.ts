@@ -10,6 +10,8 @@ export type { EscalationChanged, EscalationCrisis, EscalationEvent } from "./esc
 export type { MapScoring, RegionAmounts, RegionScored, ScoreChanged, ScoreEvent } from "./scoringTypes.ts";
 import type { TechRaceState } from "./techRaceTypes.ts";
 export type { MapTechRace, TechRaceAttempted, TechRaceState, TechStep } from "./techRaceTypes.ts";
+import type { CredibilityState } from "./credibilityTypes.ts";
+export type { CredibilityBand, CredibilityGap, CredibilityState, MapCredibility } from "./credibilityTypes.ts";
 import type { ActiveModifier, ActiveTrigger, Duration, HookId, ModifierSpec, TriggerFilter } from "./lastingTypes.ts";
 export type {
   ActiveModifier,
@@ -262,6 +264,8 @@ export type PublicState = {
   era?: EraId;
   /** The tech race (techRace.ts); present exactly when `map.techRace` is. */
   techRace?: TechRaceState;
+  /** Each side's intervention points this turn (credibility.ts); present exactly when `map.credibility` is. */
+  credibility?: CredibilityState;
   /** Each side's special ability and its use this turn (abilities.ts); present exactly when the setup names them. */
   abilities?: Record<Side, AbilityState>;
 };

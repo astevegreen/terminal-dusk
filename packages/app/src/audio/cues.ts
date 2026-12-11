@@ -60,6 +60,7 @@ export const eventSounds: Record<EventKind, SoundId | null> = {
   regionScored: null,
   scoreChanged: "scored",
   techRaceAttempted: "reveal",
+  credibilityGap: "notice",
 };
 
 /** The sound of each UI cue, or null for silence. */
