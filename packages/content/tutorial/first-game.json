@@ -525,7 +525,7 @@
             "event": "regionScored"
           },
           "say": [
-            "Era 1 is over, and every region scores in turn. In each region a side scores only its highest level: present (it controls at least one country), ahead (more countries and more battlegrounds than its rival), or every battleground. Each battleground controlled adds 1. The score track moves by the difference.",
+            "Era 1 is over, and every region scores in turn. In each region a side scores only its highest level: present (it controls at least one country), ahead (more countries and more battlegrounds than its rival), or every battleground. Each battleground controlled adds 1. The score track moves by the difference, but one era's scoring moves it at most 10 steps.",
             "You win at once by reaching your end of the track. Otherwise, after 2025 scores, the side the track leans towards wins. If it's even, the side ahead on the tech race wins, and if that's even too, it's a draw. The track started 7 steps towards SAE.",
             "LIO's ability, Resilient institutions: the first time each turn a draw from your own deck shows a 1, it is set aside and you draw again. SAE's ability, Unified command: after SAE plays its own card for its event, its next card played for points that turn counts 1 more.",
             "That's the coaching. From here it's a normal game."
@@ -538,7 +538,7 @@
                 }
               ],
               "say": [
-                "Era 1 is over, and every region scores in turn. In each region a side scores only its highest level: present (it controls at least one country), ahead (more countries and more battlegrounds than its rival), or every battleground. Each battleground controlled adds 1. The score track moves by the difference.",
+                "Era 1 is over, and every region scores in turn. In each region a side scores only its highest level: present (it controls at least one country), ahead (more countries and more battlegrounds than its rival), or every battleground. Each battleground controlled adds 1. The score track moves by the difference, but one era's scoring moves it at most 10 steps.",
                 "You win at once by reaching your end of the track. Otherwise, after 2025 scores, the side the track leans towards wins. If it's even, the side ahead on the tech race wins, and if that's even too, it's a draw. The track started 7 steps towards SAE.",
                 "LIO's ability, Resilient institutions: the first time each turn a draw from your own deck shows a 1, it is set aside and you draw again. SAE's ability, Unified command: after SAE plays its own card for its event, its next card played for points that turn counts 1 more.",
                 "That's the coaching."

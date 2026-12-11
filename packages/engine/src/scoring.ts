@@ -1,8 +1,9 @@
 // Era-end region scoring (docs/design/map-and-points.md, "Scoring"). At the end of each era's last turn every region
 // scores in the map's scoring order, with the ending era's battlegrounds. Each side scores its highest level there
 // (present, ahead or holding every battleground) plus 1 for each battleground it controls, and the shared score track
-// moves once per region, by the difference. A side that reaches its end of the track wins at once; after the final
-// era, the side the track leans towards wins. The amounts and the track's size are scenario data (MapScoring).
+// moves once per region, by the difference, but one era scoring moves it at most the scenario's maxMove (#1096). A
+// side that reaches its end of the track wins at once; after the final era, the side the track leans towards wins.
+// The amounts, the cap and the track's size are scenario data (MapScoring).
 import { isBattleground } from "./battlegrounds.ts";
 import { controller } from "./influence.ts";
 import { endGame } from "./gameEnd.ts";
@@ -92,29 +93,41 @@ export function moveScore(state: GameState, delta: number, events: GameEvent[]):
 
 /**
  * Scores every region in order and moves the track, if the map has scoring and the turn ending now is its era's last.
- * A track end ends the game at once (moveScore) and the regions after it don't score. Edits `state`, apply's working
- * copy, in place.
+ * A track end ends the game at once (moveScore) and the regions after it don't score. With the scenario's `maxMove`
+ * (#1096), the scoring's net worth so far, regions then Quantum Computing, is held to `maxMove` steps either way: after
+ * each move the track stands where the scoring began plus that capped worth, so a later move the other way pulls it
+ * back from the cap. Edits `state`, apply's working copy, in place.
  */
 export function scoreEra(state: GameState, events: GameEvent[]): void {
   const pub = state.public;
-  if (pub.map?.scoring === undefined || pub.score === undefined || !eraEnds(state)) return;
-  for (const amounts of pub.map.scoring.regions) {
+  const scoring = pub.map?.scoring;
+  if (scoring === undefined || pub.score === undefined || !eraEnds(state)) return;
+  const began = pub.score;
+  const cap = scoring.maxMove ?? Infinity;
+  let worth = 0;
+  /** Adds `delta` to the scoring's worth and moves the track to where the capped worth puts it. */
+  const score = (delta: number): boolean => {
+    worth += delta;
+    const to = began + Math.max(-cap, Math.min(cap, worth));
+    return moveScore(state, to - (pub.score ?? to), events);
+  };
+  for (const amounts of scoring.regions) {
     const points = regionScore(pub, amounts);
     events.push({ kind: "regionScored", visibility: "public", region: amounts.region, ...points });
-    if (moveScore(state, points.sae - points.lio, events)) return;
+    if (score(points.sae - points.lio)) return;
   }
-  quantumScore(state, events);
+  score(quantumMove(state));
 }
 
 /**
  * Quantum Computing's era score (docs/design/tech-race.md): after every region, a tech race marker at a side's end
- * of its track moves the score track 1 towards that side, which may end the game there.
+ * of its track moves the score track 1 towards that side, which may end the game there. The move: -1, 0 or 1.
  */
-function quantumScore(state: GameState, events: GameEvent[]): void {
+function quantumMove(state: GameState): number {
   const pub = state.public;
   const end = pub.map?.techRace?.steps.length;
-  if (pub.techRace === undefined || end === undefined || Math.abs(pub.techRace.marker) !== end) return;
-  moveScore(state, Math.sign(pub.techRace.marker), events);
+  if (pub.techRace === undefined || end === undefined || Math.abs(pub.techRace.marker) !== end) return 0;
+  return Math.sign(pub.techRace.marker);
 }
 
 /**
@@ -164,9 +177,12 @@ export function scoringError(map: GameMap): string | null {
   const scoring: unknown = map.scoring;
   if (scoring === undefined) return null;
   if (typeof scoring !== "object" || scoring === null) return "The map's scoring must be an object.";
-  const { track, regions } = scoring as Record<string, unknown>;
+  const { track, maxMove, regions } = scoring as Record<string, unknown>;
   const bad = trackError(track);
   if (bad !== null) return bad;
+  if (maxMove !== undefined && !isWhole(maxMove, 1)) {
+    return "The cap on one era scoring's move must be a whole number, 1 or more.";
+  }
   if (!Array.isArray(regions)) return "The map's scoring regions must be a list.";
   const known = new Set(map.regions.map((r) => r.id));
   const seen = new Set<unknown>();

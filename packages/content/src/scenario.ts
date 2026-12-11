@@ -34,9 +34,10 @@ function copyMap(map: ScenarioMap): NonNullable<Setup["map"]> {
     startingInfluence: map.startingInfluence.map(({ country, lio, sae }) => ({ country, lio, sae })),
   };
   if (map.scoring !== undefined) {
-    const { track, regions } = map.scoring;
+    const { track, maxMove, regions } = map.scoring;
     copy.scoring = {
       track: { end: track.end, start: track.start },
+      ...(maxMove === undefined ? {} : { maxMove }),
       regions: regions.map(({ region, present, ahead, all }) => ({ region, present, ahead, all })),
     };
   }

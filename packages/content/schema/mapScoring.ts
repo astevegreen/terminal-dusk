@@ -12,9 +12,13 @@ const regionAmounts = z.strictObject({
   all: z.int().min(0),
 });
 
-/** The track runs from LIO's end at -end to SAE's end at +end; `regions` scores in its own order. */
+/**
+ * The track runs from LIO's end at -end to SAE's end at +end; `regions` scores in its own order. `maxMove`, when
+ * given, is the most one era scoring moves the track (#1096); without it there is no cap.
+ */
 export const scoringSchema = z.strictObject({
   track: z.strictObject({ end: z.int().min(1), start: z.int() }),
+  maxMove: z.int().min(1).exactOptional(),
   regions: z.array(regionAmounts),
 });
 

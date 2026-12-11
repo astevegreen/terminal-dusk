@@ -58,6 +58,16 @@ describe("a scenario map's scoring", () => {
   it("refuses a list that leaves a region out", () => {
     expect(paths((s) => scoring(s).regions.pop())).toEqual([["map", "scoring", "regions"]]);
   });
+  it("accepts a cap on one era scoring's move of a whole number, 1 or more, and no cap at all (#1096)", () => {
+    expect(paths((s) => Object.assign(scoring(s), { maxMove: 10 }))).toEqual([]);
+    expect(paths((s) => Object.assign(scoring(s), { maxMove: 1 }))).toEqual([]);
+    expect(paths((s) => delete (scoring(s) as { maxMove?: number }).maxMove)).toEqual([]);
+  });
+  it("refuses a cap on one era scoring's move that is not a whole number of 1 or more, at the cap", () => {
+    for (const maxMove of [0, -3, 2.5, "10"]) {
+      expect(paths((s) => Object.assign(scoring(s), { maxMove }))).toEqual([["map", "scoring", "maxMove"]]);
+    }
+  });
   it("refuses other fields at every level", () => {
     expect(paths((s) => Object.assign(scoring(s), { tieBreak: 1 }))).toEqual([["map", "scoring"]]);
     expect(paths((s) => Object.assign(scoring(s).track, { size: 1 }))).toEqual([["map", "scoring", "track"]]);

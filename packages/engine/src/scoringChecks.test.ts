@@ -65,6 +65,15 @@ describe("the map's scoring", () => {
       }
     }
   });
+  it("accepts a cap on one era scoring's move of a whole number, 1 or more (#1096)", () => {
+    expect(refusal({ ...SCORING, maxMove: 10 })).toBeNull();
+    expect(refusal({ ...SCORING, maxMove: 1 })).toBeNull();
+  });
+  it("refuses a cap on one era scoring's move that is not a whole number of 1 or more", () => {
+    for (const maxMove of [0, -2, 2.5, "10", null]) {
+      expect(refusal({ ...SCORING, maxMove })).toMatchObject({ message: /era scoring's move/ });
+    }
+  });
   it("refuses, without throwing, scoring that is not { track, regions }", () => {
     for (const bad of [null, "x", 3, {}, { track: SCORING.track }, { track: SCORING.track, regions: [null] }]) {
       expect(refusal(bad)?.code).toBe("invalidSetup");
@@ -80,5 +89,11 @@ describe("the public map", () => {
     expect(map.scoring).not.toBe(SCORING);
     expect(map.scoring!.regions[0]).not.toBe(SCORING.regions[0]);
     expect("scoring" in mapState({ ...testMap(), startingInfluence: [] }).map).toBe(false);
+  });
+  it("carries the cap on one era scoring's move when the setup has one, and leaves it out when not", () => {
+    const withCap = mapState({ ...testMap(), startingInfluence: [], scoring: { ...SCORING, maxMove: 10 } });
+    expect(withCap.map.scoring!.maxMove).toBe(10);
+    const without = mapState({ ...testMap(), startingInfluence: [], scoring: SCORING });
+    expect("maxMove" in without.map.scoring!).toBe(false);
   });
 });

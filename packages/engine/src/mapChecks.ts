@@ -160,8 +160,9 @@ function influenceError({ countries, startingInfluence }: SetupMap): string | nu
 }
 
 /** A fresh copy of a checked map's scoring. */
-const copyScoring = ({ track, regions }: MapScoring): MapScoring => ({
+const copyScoring = ({ track, maxMove, regions }: MapScoring): MapScoring => ({
   track: { end: track.end, start: track.start },
+  ...(maxMove === undefined ? {} : { maxMove }),
   regions: regions.map(({ region, present, ahead, all }) => ({ region, present, ahead, all })),
 });
 
