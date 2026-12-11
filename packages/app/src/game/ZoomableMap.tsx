@@ -28,6 +28,7 @@ import { regionCycle, stepRegion } from "./map/regionCycle.ts";
 import { headerRoom, notesWidth, showInHeader } from "./map/RegionHeader.tsx";
 import { controlMap } from "./map/mapControl.ts";
 import { playedTabRoom } from "./playedCard.tsx";
+import { useReportFlag } from "../screenFlags.tsx";
 import { CoachFocus } from "./coachFocus.ts";
 import { ScoringFocus } from "./scoringFocus.ts";
 import { NO_OVERLAY, withInfluence } from "./movePlayer/countryBeat.ts";
@@ -74,6 +75,8 @@ function ZoomableMapInner({
   homePulse = true,
 }: Readonly<ZoomableMapProps>) {
   const [mode, setMode] = useState<MapMode>(startMode);
+  // The prompt's hint names the list's buttons while the List shows (#1093).
+  useReportFlag("list", mode === "list");
   const [zoom, setZoom] = useState<Zoom>(null);
   const [open, setOpen] = useState<Open | null>(null);
   const viewport = useRef<HTMLDivElement>(null);

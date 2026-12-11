@@ -9,6 +9,7 @@ import type { ReactNode } from "react";
 import { SIDE_NAME, reasonText, scoreShort, voidedText } from "../displayText.ts";
 import type { CardPoints, CardRules } from "../displayText.ts";
 import type { CardAffiliation } from "../decisionPrompts.tsx";
+import { useReportFlag } from "../screenFlags.tsx";
 import { CardFace } from "./cardFace.tsx";
 import type { CardArt } from "./cardFace.tsx";
 import { NO_MEMORY, NO_OPENING, openingPicks, remember, rememberOpening } from "./endPanelData.ts";
@@ -61,6 +62,8 @@ function OpeningPanelInner({ frame, label, affiliation, points, rules, art }: Re
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [shown, key]);
+  // The card in play stays out of the picks' way while they show (#1091).
+  useReportFlag("opening", picks !== null && shown);
   if (picks === null || !shown) return null;
   const open = picks.find((p) => p.card === opened);
   const chip = open && chipsOf([open.card], label, points, affiliation)[0];
