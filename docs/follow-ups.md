@@ -25,6 +25,8 @@ request for any blockers, and deletes the numbers here.
   agy did not answer)
 - 1052, 1061, 1063, 1069, 1070, 1072, 1074, 1075 (11 Dec day run: agy did not answer; Gemini out until 12 Dec, Claude models until 15 Dec)
 - 1113 (11 Dec, Notion inbox: agy did not answer; Gemini out until 12 Dec, Claude models until 15 Dec)
+- 1108, 1109, 1110, 1111, 1112, 1114, 1117, 1119 (11 Dec playtest fixes: agy did not answer; Gemini out until 12 Dec,
+  Claude models until 15 Dec)
 
 ## Rules engine and content
 
@@ -135,6 +137,8 @@ request for any blockers, and deletes the numbers here.
 - The balance tool's score summary (`tools/balance/score-stats.mjs`) counts the track's moves from regions and
   crises but not from Credibility gaps, so its "points add up" test runs with Credibility off; count the gaps' moves
   and test it with the shipped map. [11 Dec 2026, #1073]
+- The AI's `boardValue` (`packages/ai/src/evaluate.ts:117-120`) adds every region's score with no era cap, so it
+  overvalues a big era swing now that one era's scoring moves the track at most 10 steps. [11 Dec 2026, #1112]
 - `tools/hooks/hookspath-ask.mjs` carries 7 sonarjs findings (4 regex-complexity, 2 super-linear regexes, 1
   cognitive-complexity) and its test 1 publicly-writable-directories, baselined in `eslint-suppressions.json`
   because the file is a byte-identical copy from Korean. Fix them in the root copy, port it to every repo, then
