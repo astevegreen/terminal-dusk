@@ -26,15 +26,11 @@ const html = (side: Decision["side"], winner?: "lio" | "sae") =>
 
 describe("the opening's placing prompt says who places first (#1086)", () => {
   it("tells the side that lost the bid that it places first", () => {
-    expect(html("lio", "sae")).toContain(
-      "LIO: place 1 influence (7 points left). SAE won the bid, so LIO places first.",
-    );
+    expect(html("lio", "sae")).toContain("LIO: place 1 influence (7 points left). LIO places first.");
   });
 
-  it("tells the side that won the bid that it places second, after the rival", () => {
-    expect(html("sae", "sae")).toContain(
-      "SAE: place 1 influence (7 points left). SAE won the bid and places second, after LIO.",
-    );
+  it("tells the side that won the bid who places first, so it knows it places second", () => {
+    expect(html("sae", "sae")).toContain("SAE: place 1 influence (7 points left). LIO places first.");
   });
 
   it("adds nothing to an ordinary placing, outside the opening", () => {

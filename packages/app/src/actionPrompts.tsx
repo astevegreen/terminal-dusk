@@ -8,16 +8,14 @@ import type { Choice } from "./promptChoices.tsx";
 import type { PromptProps } from "./promptTypes.ts";
 
 /**
- * After the opening's bid (#1086), what the placing prompt adds so the order is never missed: ". SAE won the bid, so
- * LIO places first." for the loser, ". LIO won the bid and places second, after SAE." for the winner. Nothing once
+ * After the opening's bid (#1086), what the placing prompt adds so the order is never missed: ". LIO places first."
+ * (the bid's loser), for both sides. Kept short: the thin banner must stay on one line in every theme. Nothing once
  * the opening is over, or while no bid has a winner.
  */
-function placingOrderNote(side: Side, winner: Side | undefined): string {
+function placingOrderNote(winner: Side | undefined): string {
   if (winner === undefined) return "";
   const loser = SIDES.find((s) => s !== winner)!;
-  return winner === side
-    ? `. ${SIDE_NAME[winner]} won the bid and places second, after ${SIDE_NAME[loser]}.`
-    : `. ${SIDE_NAME[winner]} won the bid, so ${SIDE_NAME[side]} places first.`;
+  return `. ${SIDE_NAME[loser]} places first.`;
 }
 
 /**
@@ -40,7 +38,7 @@ export function PlaceInfluencePrompt({
       decision={decision}
       question={
         `${SIDE_NAME[decision.side]}: place 1 influence (${points} point${points === 1 ? "" : "s"} left)` +
-        placingOrderNote(decision.side, opening?.winner)
+        placingOrderNote(opening?.winner)
       }
       choices={countryChoices(decision, country)}
       onAnswer={onAnswer}
