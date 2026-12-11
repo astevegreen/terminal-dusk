@@ -253,4 +253,5 @@ Decided by the owner on 28 October 2026, choosing between the options in `docs/p
    See the Map section.
 4. Answered 26 Oct: the intervention and realign formulas stand as written (#316, #317).
 5. Credibility's numbers, once scoring's numbers are known. Plays per turn is known since 21 Nov 2026 (2 per
-   side, `docs/design/core-loop.md`).
+   side, `docs/design/core-loop.md`). Owner, 11 Dec 2026, in chat: the numbers come later, from a balance pass once
+   the engine has Credibility (`docs/proposals/credibility.md`, option 1).
