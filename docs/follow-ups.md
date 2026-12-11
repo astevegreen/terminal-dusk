@@ -27,6 +27,7 @@ request for any blockers, and deletes the numbers here.
 - 1113 (11 Dec, Notion inbox: agy did not answer; Gemini out until 12 Dec, Claude models until 15 Dec)
 - 1108, 1109, 1110, 1111, 1112, 1114, 1117, 1119 (11 Dec playtest fixes: agy did not answer; Gemini out until 12 Dec,
   Claude models until 15 Dec)
+- 1126 (11 Dec screen-size sweep: agy did not answer; Gemini out until 12 Dec, Claude models until 15 Dec)
 
 ## Rules engine and content
 
