@@ -243,8 +243,8 @@ function GameScreenView({
                   <ThisGame frame={frame} era={era} label={label} note={detailsNote} walking={walking}>
                     {extraDetails}
                   </ThisGame>
-                  <ScoringNow pub={pub} />
                   <Records pub={pub} />
+                  <ScoringNow pub={pub} />
                   <Contingency pub={pub} />
                   <TechRaceDetails pub={pub} />
                   <Abilities pub={pub} />
