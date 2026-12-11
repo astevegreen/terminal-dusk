@@ -49,10 +49,16 @@
   align-items: center;
   gap: calc(2 * var(--ui-px));
 }
+.game .strip-sub {
+  display: flex;
+  align-items: baseline;
+  gap: calc(6 * var(--ui-px));
+}
 .game .strip-turn {
   font-weight: bold;
 }
 .game .strip-era,
+.game .strip-credibility,
 .game .track-label,
 .game .track-escalation,
 .game .side-chip-you {
@@ -193,6 +199,12 @@
     width: auto;
     height: auto;
     clip-path: none;
+  }
+  /* The long era and Credibility words sit one over the other, so the middle stays no wider than the tracks. */
+  .game .strip-sub {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
   }
   .game .strip-middle,
   .game .game-tracks {

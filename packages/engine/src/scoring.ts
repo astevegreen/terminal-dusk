@@ -72,9 +72,10 @@ export function eraEnds(state: GameState): boolean {
  * Moves the score track by `delta` (towards SAE when positive), stopping at its ends, with a scoreChanged event when
  * it moves. Reaching a side's end wins the game for that side at once (reason "trackEnd"): nothing is left pending,
  * no program runs on, no simultaneous pick waits, and no modifier or trigger stays in force. Returns true when the game ended. Does nothing on a map without
- * scoring. Edits `state`, apply's working copy, in place.
+ * scoring. `crisis`: the side whose crisis made this move, kept on the final status (#1092). Edits `state`, apply's
+ * working copy, in place.
  */
-export function moveScore(state: GameState, delta: number, events: GameEvent[]): boolean {
+export function moveScore(state: GameState, delta: number, events: GameEvent[], crisis?: Side): boolean {
   const pub = state.public;
   const scoring = pub.map?.scoring;
   if (scoring === undefined || pub.score === undefined) return false;
@@ -86,7 +87,7 @@ export function moveScore(state: GameState, delta: number, events: GameEvent[]):
   events.push({ kind: "scoreChanged", visibility: "public", from, to });
   const winner = atEnd(to, end);
   if (winner === null) return false;
-  endGame(state, winner, "trackEnd", events);
+  endGame(state, winner, "trackEnd", events, crisis);
   return true;
 }
 

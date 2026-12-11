@@ -32,9 +32,9 @@ The workflow is built around one fact: you have about an hour a day of attention
 | Devices       | Android, iPhone, Mac (no Steam Deck)                                          | Every night's build is playable on all three. The Mac can likely build the iOS app itself, so no cloud Mac service is needed.                                                                 |
 | Local LLM     | Dropped for this project                                                      | Its jobs (analysis, prompt drafting, hygiene checks) move to Gemini.                                                                                                                          |
 | Game design   | Co-design                                                                     | You set direction, Claude drafts, you edit and approve.                                                                                                                                       |
-| Design docs   | Notion or Google Drive                                                        | Notion (see Design workflow).                                                                                                                                                                 |
+| Design docs   | Notion or Google Drive                                                        | The repo's `docs/` (see Design workflow). Notion keeps only a private inbox page for quick notes.                                                                                             |
 | Art and audio | AI-generated                                                                  | Placeholder art until the cards are stable, then a curated AI pipeline with a style guide.                                                                                                    |
-| Playtesters   | A few friends                                                                 | A nightly web build they can open on any device, plus a short feedback form.                                                                                                                  |
+| Playtesters   | A few friends                                                                 | A nightly web build they can open on any device; they tell you what they found, and you add it to the inbox page.                                                                             |
 
 ## Roles
 
@@ -53,31 +53,35 @@ Two rules keep this honest. Gemini's findings are inputs: Claude verifies each o
 
 ## Design workflow
 
-Use **Notion** as the design workspace and the **repo** as the source of truth. Ideas, drafts and playtest feedback live in Notion, where you can edit them on your phone and share them with friends. A decision becomes real only when it is promoted into the repo, because that is the only place the agents read during implementation.
+The repo's `docs/` folder is the only source of truth for design: rules in `docs/design/*.md`, cards in
+`docs/design/cards/` and `packages/content`, decisions in `docs/architecture.md`. It is the only place agents read
+during implementation.
 
-**Why Notion over Google Drive.** Card design is structured data: era, side, ops, status, effect, history note. Notion databases hold that directly, with filtered views ("Era 2, draft") and a built-in form for playtest feedback. Google Docs would mean a spreadsheet plus loose documents. Both Claude and Antigravity can read Notion through its connector. The free Notion plan is enough.
+**The Notion inbox.** Notion keeps one private page for this repo, "Terminal Dusk" under "Repo inboxes", where you jot
+quick notes from your phone. It is an inbox, not a design workspace: agents read it, put each bullet in the repo's own
+queue and stamp the bullet with where it went. `AGENTS.md` gives the page ID and the full intake rules.
 
-**Notion layout**
+- Write a note as a bullet under `## Inbox`. `## Parked` is for notes you want kept but not acted on.
+- Orchestrators (Day Shift, Night Shift, scheduled intake) and interactive sessions read the page at startup and
+  between waves. Actionable work becomes a GitHub issue labelled `ready`; a design pick becomes an issue labelled
+  `blocked` with numbered options and a recommendation.
+- Each processed bullet gets an inline stamp such as `↳ #123 (2026-12-11)`; a day later the archiver moves it under
+  `## Processed`. Nothing is deleted without a copy first, and Notion's 7-day page history is the undo.
+- The page is never shared and has no form, and anything promoted from it becomes public on GitHub.
 
-- **Design hub**: one page per topic — core loop, sides, eras, tension track, scoring, tutorial outline, art style guide.
-- **Card concepts** database: one row per card, with status `idea → draft → approved → promoted`.
-- **Playtest feedback** database, filled through a Notion form your friends use.
-- **Open questions**: one row per unresolved decision, so nothing lives only in a chat.
+**Retired, 11 Dec 2026.** The Notion databases "Card concepts", "Open questions" and "Playtest feedback" and the `promote` and `triage`
+skills are retired. The first two now live in `docs/design/cards/notion-card-concepts.md` and
+`docs/design/notion-open-questions.md`; playtest notes go to the inbox page. The Notion databases are renamed
+"Retired — …" and left in place.
 
 **A co-design session (evening, about an hour)**
 
 1. Pick one topic or a batch of 5–10 cards.
-2. Work in the claude.ai Project with Opus. You set intent ("the Gulf War era should feel like a coalition scramble"); Claude drafts options with trade-offs; you choose and edit.
-3. Claude writes the result into Notion: the topic page, or card rows set to `draft`.
-4. When you're happy, set them to `approved`.
-5. Gemini can prepare beforehand — historical event lists for an era, or a critique of a draft — so the session starts from material instead of a blank page.
+2. Work in a Claude session with Opus. You set intent ("the Gulf War era should feel like a coalition scramble"); Claude drafts options with trade-offs; you choose and edit.
+3. Claude writes the result into the repo, in a pull request: the topic's `docs/design/` file, or the era's card file.
+4. Gemini can prepare beforehand — historical event lists for an era, or a critique of a draft — so the session starts from material instead of a blank page.
 
-**Promotion into the repo**
-
-- A `promote` skill in Claude Code reads approved Notion items and writes them to the repo: rules to `docs/design/*.md`, cards to `content/` as data with their tests specified, and task issues for anything that needs engine work.
-- It marks the Notion items `promoted` with a link to the commit.
-- After promotion the repo wins any disagreement. To change a promoted card, edit it in Notion, set it back to `approved` and promote again; never hand-edit both.
-- Night shifts never read Notion. This saves usage and means a half-finished idea can't leak into the code.
+Night shifts read only the repo's inbox page, and only bullets under ## Inbox.
 
 ## Task pipeline
 
@@ -260,7 +264,7 @@ Gemini works through Antigravity: the desktop app for interactive work and brows
 | Repo audit         | Weekly                            | `agy -p` over the whole repo against `docs/architecture.md`                                            | A comment on the pinned "Gemini weekly audit" issue: drift, dead code, test gaps |
 | Browser test       | Weekly, and before every playtest | Antigravity app's browser agent plays the nightly build from a test script, at phone and desktop sizes | Screenshots and bug issues                                                       |
 | Research briefs    | On request                        | Antigravity app                                                                                        | `docs/research/<topic>.md` with sources                                          |
-| Design prep        | Before a design session           | Antigravity app                                                                                        | Event lists, critiques or idea lists for Notion                                  |
+| Design prep        | Before a design session           | Antigravity app                                                                                        | Event lists, critiques or idea lists in `docs/research/`                         |
 | Repo narrative     | Monthly                           | `agy -p`                                                                                               | A plain-English "how the code is organised" page for you                         |
 
 **Scheduling the audits.** The 4:30 am and weekly audits are small desktop scheduled tasks whose only step is running `node tools/gemini-audit.mjs prs` (4:30 am) or `node tools/gemini-audit.mjs weekly`. Use Haiku in Manual mode with that one command set to "always allow" (Auto mode doesn't support Haiku), so each run costs almost no Claude usage. Windows Task Scheduler can run the same script with no Claude usage at all.
@@ -320,8 +324,8 @@ The nightly preview build is the shared test bed for you, Gemini and your friend
 **Playtesting with friends**
 
 - **Start in build phase 3**, when a 25-card game against the AI runs on phones. Online games between friends come in phase 4.
-- **Feedback goes through the Notion form.** It asks for the match ID (shown in the game menu), the device, what was confusing, and what was fun. The form never asks for code-level detail.
-- **Weekly triage** (weekend, about 30 minutes): you and Claude (Opus, in the claude.ai Project with Notion connected) sort the week's feedback into design questions for Notion and bug issues for the queue.
+- **Friends tell you; you add it to the inbox.** Friends tell you what was confusing and what was fun, with the match ID (shown in the game menu) and the device, and you add their notes to the private Terminal Dusk inbox page. The Notion Playtest feedback database and its form are retired (owner, 11 Dec 2026). Never ask friends for code-level detail.
+- **Triage** happens at intake: feedback you add to the Terminal Dusk inbox page becomes `ready` issues for bugs and `blocked` issues, with numbered options and a recommendation, for design questions.
 - **Every bug report with a match ID becomes a regression test.** Claude rebuilds the game from its move log and keeps it as a golden replay, so the same bug can't return unnoticed.
 - **Scripted sessions before big changes.** For a new era or a rules change, give friends one specific goal ("try to win as LIO using only ops"). Focused tests find more than open play.
 
@@ -376,8 +380,8 @@ GEMINI.md                     Gemini's read-only role
     implementer.md            Sonnet, own worktree, turn cap, gate and file-lock hooks
     reviewer.md               Opus, read-only: diff vs spec and architecture
   skills/
-    night-shift/  implement-issue/  plan-tasks/  promote/
-    card/  triage/  art-prompts/  handoff/
+    night-shift/  implement-issue/  plan-tasks/
+    card/  art-prompts/  handoff/
 docs/
   architecture.md             the core decisions doc, exported as Markdown
   workflow.md                 this doc, exported as Markdown
@@ -456,7 +460,7 @@ While the roguelike is still using your Claude limits, spend these weeks on setu
 - [x] Install the Antigravity CLI (`agy`), sign in once interactively, and give it read-only permissions
 - [x] In the desktop app: add the TypeScript language-server plugin and the Context7 connector, and turn on **Keep computer awake** and **Connect new sessions to Remote Control**
 - [x] Set Windows Update active hours to cover the night
-- [x] Set up Notion: Design hub, Card concepts database, Playtest feedback database and form, Open questions
+- [x] Set up Notion: Design hub, Card concepts database, Playtest feedback database and form, Open questions (all three databases retired 11 Dec 2026; the private inbox page replaces them)
 - [x] One evening: ask Claude to scaffold build phase 1 from the architecture doc and the configuration doc (workspaces, CI, the `.claude/` folder, hooks, issue forms, CODEOWNERS)
 - [ ] Protect `main` on GitHub: pull requests only, the `gate` and `tools-windows` checks, code-owner review, no force pushes, and allow auto-merge
 - [x] Run the setup tests in the configuration doc

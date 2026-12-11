@@ -97,7 +97,7 @@ describe("a crisis on a map with scoring", () => {
     expect(drawn).toBe(4); // -9 - 4 would pass the end: the stop is what holds the track at -10
     expect(after.state.public.score).toBe(-10);
     expect(scoreChanges(after.events)).toEqual([{ kind: "scoreChanged", visibility: "public", from: -9, to: -10 }]);
-    expect(after.state.public.status).toEqual({ kind: "over", winner: "lio", reason: "trackEnd" });
+    expect(after.state.public.status).toEqual({ kind: "over", winner: "lio", reason: "trackEnd", crisis: "sae" });
     expect(after.state.public.pending).toEqual([]);
     expect(after.state.public.stack).toEqual([]);
   });
@@ -123,7 +123,7 @@ describe("a crisis on a map with scoring", () => {
     const { drawn, after } = crisisBy("lio", [raise], 9, true, 4);
     expect(drawn).toBe(4); // 9 + 4 would pass the end
     expect(after.state.public.score).toBe(10);
-    expect(after.state.public.status).toEqual({ kind: "over", winner: "sae", reason: "trackEnd" });
+    expect(after.state.public.status).toEqual({ kind: "over", winner: "sae", reason: "trackEnd", crisis: "lio" });
   });
 
   it("a crisis that ends the game stops the rest of the card's program", () => {

@@ -11,6 +11,7 @@ describe("@terminal-dusk/engine entry point", () => {
       "closedRegions",
       "controller",
       "createGame",
+      "credibilityRequired",
       "eventsFor",
       "hiddenPart",
       "isBattleground",
