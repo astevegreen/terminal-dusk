@@ -1,5 +1,10 @@
 Proposal, not a rule
 
+**Decided 11 Dec 2026 (owner, in chat: "Agree with your recommendation to settle credibility numbers later"):
+option 1, the numbers come later, from a balance pass once the engine has Credibility.** The shape (the example in
+option 1: a requirement by Escalation band, counted at turn end, interventions only) waits on the owner's one-line
+pick.
+
 # Credibility's missing numbers
 
 **Question.** What are Credibility's numbers (the intervention points a side must spend each turn, how they fall as
