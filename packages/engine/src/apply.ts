@@ -6,6 +6,7 @@
 import { copyJson } from "./copy.ts";
 import { legalAnswers, pendingFor } from "./decisions.ts";
 import { endGame } from "./gameEnd.ts";
+import { sameJson } from "./sameJson.ts";
 import { recordPick } from "./simultaneous.ts";
 import { newBudget, resumeStack } from "./stack.ts";
 import type { Closing } from "./stack.ts";
@@ -16,14 +17,6 @@ import type { Answer, EngineErrorCode, GameEvent, GameState, Result, Ruleset, Si
 type Applied = Result<{ state: GameState; events: GameEvent[] }>;
 
 const fail = (code: EngineErrorCode, message: string): Applied => ({ ok: false, error: { code, message } });
-
-/** JSON with object keys sorted, so equal values match whatever order their keys arrived in. */
-const canonical = (value: unknown): string | undefined =>
-  JSON.stringify(value, (_key, v: unknown) =>
-    v !== null && typeof v === "object" && !Array.isArray(v)
-      ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) // keys are never equal
-      : v,
-  );
 
 export function apply(ruleset: Ruleset, state: GameState, answer: Answer): Applied {
   if (ruleset.id !== state.meta.ruleset) {
@@ -41,8 +34,7 @@ export function apply(ruleset: Ruleset, state: GameState, answer: Answer): Appli
       : fail("unknownDecision", "No open decision has that ID.");
   }
   if (decision.side !== answer.side) return fail("wrongSide", "That decision belongs to the other side.");
-  const given = canonical(answer.value);
-  const value = legalAnswers(ruleset, state, answer.side).find((v) => canonical(v) === given);
+  const value = legalAnswers(ruleset, state, answer.side).find((v) => sameJson(answer.value, v));
   if (!value) return fail("illegalAnswer", "That answer is not one of the legal answers.");
 
   const next = copyJson(state);

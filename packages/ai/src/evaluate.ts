@@ -1,7 +1,7 @@
 // The Medium tier's board evaluation: how good the map is for a side, in era-end region scoring terms
 // (docs/design/map-and-points.md, "Scoring"). Reads only the public state, so it works on a view or a guessed state.
 import { closedRegions, controller } from "@terminal-dusk/engine";
-import type { Country, PublicState, RegionAmounts, RegionId, Side } from "@terminal-dusk/engine";
+import type { Country, InfluenceEntry, PublicState, RegionAmounts, RegionId, Side } from "@terminal-dusk/engine";
 import type { MediumWeights } from "./types.ts";
 
 export const otherSide = (side: Side): Side => (side === "lio" ? "sae" : "lio");
@@ -36,7 +36,15 @@ export function regionPoints(
 
 /** The share (0 to 1) of the way `side` is to controlling `country`: its influence over the stability it needs. */
 export function controlProgress(pub: PublicState, country: Country, side: Side): number {
-  const entry = pub.influence?.find((e) => e.country === country.id);
+  return progressOf(
+    pub.influence?.find((e) => e.country === country.id),
+    country,
+    side,
+  );
+}
+
+/** controlProgress from `country`'s influence entry, already found. */
+function progressOf(entry: InfluenceEntry | undefined, country: Country, side: Side): number {
   if (entry === undefined) return 0;
   const own = entry[side];
   const lead = own - entry[otherSide(side)];
@@ -102,6 +110,9 @@ export function boardValue(pub: PublicState, side: Side, weights: MediumWeights)
   const nowAt = map.battlegrounds.findIndex((l) => l.era === pub.era);
   const later = new Set(map.battlegrounds.slice(nowAt + 1).flatMap((l) => l.countries));
   const factors = new Map(map.regions.map((r) => [r.id, regionFactor(pub, r.id, weights)]));
+  // Each country's first influence entry, as controlProgress's search finds it, found once (#1055).
+  const entries = new Map<string, InfluenceEntry>();
+  for (const e of pub.influence ?? []) if (!entries.has(e.country)) entries.set(e.country, e);
   let value = 0;
   for (const amounts of scoring.regions) {
     const pts = regionPoints(amounts, map.countries, held, now);
@@ -111,7 +122,8 @@ export function boardValue(pub: PublicState, side: Side, weights: MediumWeights)
     let bg = 0;
     if (now.has(country.id)) bg = 1;
     else if (later.has(country.id)) bg = weights.later;
-    const lead = controlProgress(pub, country, side) - controlProgress(pub, country, rival);
+    const entry = entries.get(country.id);
+    const lead = progressOf(entry, country, side) - progressOf(entry, country, rival);
     value += weights.progress * (1 + weights.battleground * bg) * (factors.get(country.region) ?? 1) * lead;
   }
   return value + techValue(pub, side, weights);
