@@ -121,11 +121,17 @@ const coachText = (): string => screen.querySelector(".tutorial-coach-body")?.te
 const replayControls = () => screen.querySelector('nav[aria-label="Replay controls"]');
 const replayMenu = (): Element => screen.querySelector(".game-menu-body")!;
 
-/** The end view: the result, both end buttons and no replay. */
+const gameOverPanel = (): Element => screen.querySelector('[data-testid="game-over-panel"]')!;
+
+/** The end view: the Game over panel (#1084) with the result and both end buttons, and no replay. */
 function expectEndView(): void {
   expect(screen.textContent).toContain("Game over: ");
-  expect(buttons("Watch replay")).toHaveLength(1);
-  expect(buttons("New game")).toHaveLength(1);
+  const panel = gameOverPanel();
+  expect(panel, "the Game over panel").not.toBeNull();
+  expect(panel.textContent).toContain("Game over");
+  expect(panel.textContent).toMatch(/ wins|It is a draw/);
+  expect(buttons("See the replay", panel)).toHaveLength(1);
+  expect(buttons("New game", panel)).toHaveLength(1);
   expect(replayControls()).toBeNull();
 }
 
@@ -136,7 +142,7 @@ describe("after the tutorial's game ends", () => {
       await finishedGame("free");
       expectEndView();
 
-      await press("Watch replay");
+      await press("See the replay", gameOverPanel());
       expect(replayControls()?.textContent).toMatch(/Move 1 of \d+/);
       // The replayed game screen has its own "Close" buttons, so these are looked for among the replay's controls.
       for (const name of ["First", "Back", "Forward", "Last"])
@@ -172,7 +178,7 @@ describe("after the tutorial's game ends", () => {
       expect(coachText()).not.toContain(firstWords);
       const stopped = ai.stops;
 
-      await press("New game");
+      await press("New game", gameOverPanel());
       expect(made).toHaveLength(2);
       const second = made[1]!;
       expect(second.session).not.toBe(first.session);

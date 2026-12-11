@@ -93,11 +93,12 @@ const eventTrigger = z.strictObject({
   side: side.exactOptional(),
   turn: turn.exactOptional(),
 });
-const trigger = z.union([
-  z.strictObject({ start: z.literal(true) }),
-  z.strictObject({ decision: z.enum(DECISION_KINDS), side: side.exactOptional(), turn: turn.exactOptional() }),
-  eventTrigger,
-]);
+const decisionTrigger = z.strictObject({
+  decision: z.enum(DECISION_KINDS),
+  side: side.exactOptional(),
+  turn: turn.exactOptional(),
+});
+const trigger = z.union([z.strictObject({ start: z.literal(true) }), decisionTrigger, eventTrigger]);
 
 /**
  * One answer the step allows. It limits only answers of its own `kind`; the fields it leaves out allow any value.
@@ -171,10 +172,10 @@ const step = z
 const chapter = z.strictObject({ id: name, title: name, steps: z.array(step).min(1) });
 
 /**
- * A hint outside the chapter order: it shows when an event `when` matches arrives, only before chapter `before`
+ * A hint outside the chapter order: it shows when an event or a decision `when` matches arrives, only before chapter `before`
  * starts, and never limits answers (docs/design/tutorial.md, "If an ability fires before chapter 7").
  */
-const aside = z.strictObject({ when: eventTrigger, before: name, say: lineText });
+const aside = z.strictObject({ when: z.union([decisionTrigger, eventTrigger]), before: name, say: lineText });
 
 /** One lesson: its first cards drawn, in order, then its chapters, which run in order. */
 export const lessonSchema = z

@@ -172,15 +172,15 @@ describe("chapter 7, scoring, winning and the abilities", () => {
 });
 
 /** The opening's aside (#1073), which every game shows before turn 1; the ability tests look past it. */
-const OPENING_ASIDE = lesson.asides!.find((a) => a.when.event === "openingBid")!.say;
+const OPENING_ASIDE = lesson.asides!.find((a) => "decision" in a.when && a.when.decision === "bidContingency")!.say;
 const abilityAside = (a: { aside: string | null }): boolean => a.aside !== null && a.aside !== OPENING_ASIDE;
 
 describe("the opening's aside (#1073)", () => {
-  it("shows from the bid's reveal through both sides' placings, and goes when chapter 1's first step shows", () => {
+  it("shows from the first bid prompt (#1080) through both sides' placings, and goes when chapter 1's first step shows", () => {
     const from = game.asides.findIndex((a) => a.aside === OPENING_ASIDE);
     const until = game.asides.findIndex((a) => a.step === "opening/0");
-    expect(from).toBeGreaterThan(0);
-    expect(game.asides.slice(0, from).every((a) => a.aside === null)).toBe(true);
+    // The very first frame is LIO's bid prompt: its coach line has a body, before any bid is revealed.
+    expect(from).toBe(0);
     // At least one frame per opening placing, 7 a side; no chapter step shows, so nothing limits the answers.
     expect(until - from).toBeGreaterThanOrEqual(14);
     expect(game.asides.slice(from, until).every((a) => a.aside === OPENING_ASIDE && a.step === null)).toBe(true);

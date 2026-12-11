@@ -324,14 +324,16 @@ function GameScreenView({
           </div>
           {endPanels && (
             <>
-              <OpeningPanel
-                frame={frame}
-                label={label}
-                affiliation={affiliation}
-                points={points}
-                rules={rules}
-                art={art}
-              />
+              {!endPanels.withoutOpeningPanel && (
+                <OpeningPanel
+                  frame={frame}
+                  label={label}
+                  affiliation={affiliation}
+                  points={points}
+                  rules={rules}
+                  art={art}
+                />
+              )}
               <GameOverPanel frame={frame} {...endPanels} />
             </>
           )}

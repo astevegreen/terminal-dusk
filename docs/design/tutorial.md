@@ -83,7 +83,10 @@ own-influence part and reads "You can place next to the United States (Mexico, C
 2026, in chat: "1", to dropping that part). The
 points use what the play really has: for example chapter 2's "4 to spend", chapter 3's arithmetic, chapter 4's "4
 points" and the result it gives, chapter 5's "2 points" and chapter 6's "All 3 points". The rest of each line stays
-as written.
+as written. The country chapter 4 names as its "stability-2 country" (Crimea) is filled in the same way (#1080):
+Escalation can close the region of the country a line names, so the line names Crimea while the intervention offers
+it, else another stability-2 country the intervention offers (Claude's choice, not the owner's words; no word of the
+line changes).
 
 If SAE has played Rwandan Genocide this turn, it is one more term in chapter 3's arithmetic: "Before: 1, plus 1
 from Maastricht, minus 1, minus 1 from Rwandan Genocide, and never below 1, gives 1 point." When before and after

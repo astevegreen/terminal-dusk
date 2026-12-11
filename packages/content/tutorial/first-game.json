@@ -233,8 +233,7 @@
             }
           ],
           "until": {
-            "decision": "playCardAs",
-            "side": "lio",
+            "event": "openingRevealed",
             "turn": 2
           }
         },
@@ -265,7 +264,7 @@
             "side": "lio",
             "turn": 2
           },
-          "say": "There are no dice: you draw a card numbered 1 to 6 from your Contingency deck. Result = draw + points spent - 2 x the country's stability. If the result is above 0, SAE loses that much influence there, and what is left over becomes yours. With {cardPoints:e1-lio-006} points, a stability-2 country such as Crimea gives a result equal to your draw. An intervention in a battleground raises Escalation by 1.",
+          "say": "There are no dice: you draw a card numbered 1 to 6 from your Contingency deck. Result = draw + points spent - 2 x the country's stability. If the result is above 0, SAE loses that much influence there, and what is left over becomes yours. With {cardPoints:e1-lio-006} points, a stability-2 country such as {interveneExample:lio} gives a result equal to your draw. An intervention in a battleground raises Escalation by 1.",
           "variants": [
             {
               "if": [
@@ -274,7 +273,7 @@
                   "card": "e1-lio-006"
                 }
               ],
-              "say": "There are no dice: you draw a card numbered 1 to 6 from your Contingency deck. Result = draw + points spent - 2 x the country's stability. If the result is above 0, SAE loses that much influence there, and what is left over becomes yours. With {cardPoints:e1-lio-006} points, a stability-2 country such as Crimea gives a result {belowDraw:e1-lio-006} below your draw. An intervention in a battleground raises Escalation by 1."
+              "say": "There are no dice: you draw a card numbered 1 to 6 from your Contingency deck. Result = draw + points spent - 2 x the country's stability. If the result is above 0, SAE loses that much influence there, and what is left over becomes yours. With {cardPoints:e1-lio-006} points, a stability-2 country such as {interveneExample:lio} gives a result {belowDraw:e1-lio-006} below your draw. An intervention in a battleground raises Escalation by 1."
             },
             {
               "if": [
@@ -283,7 +282,7 @@
                   "card": "e1-lio-006"
                 }
               ],
-              "say": "There are no dice: you draw a card numbered 1 to 6 from your Contingency deck. Result = draw + points spent - 2 x the country's stability. If the result is above 0, SAE loses that much influence there, and what is left over becomes yours. With {cardPoints:e1-lio-006} points, a stability-2 country such as Crimea gives a result {aboveDraw:e1-lio-006} above your draw. An intervention in a battleground raises Escalation by 1."
+              "say": "There are no dice: you draw a card numbered 1 to 6 from your Contingency deck. Result = draw + points spent - 2 x the country's stability. If the result is above 0, SAE loses that much influence there, and what is left over becomes yours. With {cardPoints:e1-lio-006} points, a stability-2 country such as {interveneExample:lio} gives a result {aboveDraw:e1-lio-006} above your draw. An intervention in a battleground raises Escalation by 1."
             }
           ],
           "allow": [
@@ -383,8 +382,7 @@
             }
           ],
           "until": {
-            "decision": "playCardAs",
-            "side": "lio",
+            "event": "openingRevealed",
             "turn": 3
           }
         },
@@ -574,7 +572,8 @@
     },
     {
       "when": {
-        "event": "openingBid"
+        "decision": "bidContingency",
+        "side": "lio"
       },
       "before": "influence",
       "say": "Before turn 1, you and SAE each bid one card from your own Contingency deck in secret, and the higher number wins; a tie bids again. The loser places its opening influence first, then the winner, having seen it. Each influence costs 1 point, goes only in your own opening countries, and may take control."
