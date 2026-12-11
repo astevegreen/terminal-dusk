@@ -40,7 +40,7 @@ two tracks" below). It is not a numbered chapter, so the chapter numbers the coa
    numbered 1 to 6 instead. Result = draw + points spent - 2 x the country's stability. Every draw is shown to both
    sides, and a used card stays out until that deck is reshuffled. An intervention in a battleground raises
    Escalation.
-5. **Escalation and realigning** (turn 2, the second play). Escalation, taught before turn 1 (#1100), closes one
+5. **Credibility and realigning** (turn 2, the second play). Escalation, taught before turn 1 (#1100), closes one
    region at 3, a second at 4 and a third at 5, falls by 1 at each turn's end, and at 6 causes a crisis that costs
    score. This chapter adds Credibility. Realign a country in a region that is still open.
 6. **The tech race** (turn 3, LIO's first play, a card played for points; owner, 27 Nov 2026, in chat: "Yes",
@@ -182,7 +182,7 @@ word-for-word approval.
 - After the draw: "Both sides see every draw. A used card stays out until the deck is reshuffled, when two are left,
   so a low draw now means higher ones are still to come."
 
-**5. Escalation and realigning** (turn 2, LIO's second play; Budapest Memorandum, realign)
+**5. Credibility and realigning** (turn 2, LIO's second play; Budapest Memorandum, realign)
 
 - (Chapter 5's first line, the one that begins Escalation runs from 0 to 6, is taught before turn 1 now; see
   Before turn 1: the two tracks.)

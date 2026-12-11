@@ -100,7 +100,7 @@ describe("its coaching lines", () => {
       "Influence and control",
       "Rival cards",
       "Intervene and the Contingency deck",
-      "Escalation and realigning",
+      "Credibility and realigning",
       "The tech race",
       "Scoring, winning and the abilities",
     ]);

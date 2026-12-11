@@ -23,7 +23,7 @@ const only = (g: Played, step: string, decision: string, answer: string) => {
   expect(shown.legal.length, step).toBeGreaterThan(1);
 };
 
-describe("chapter 5, Escalation and realigning", () => {
+describe("chapter 5, Credibility and realigning", () => {
   it("shows the Credibility line and the Budapest Memorandum line together, its points from the game (the Escalation line is taught at the start, #1100)", () => {
     const lines = text(game, "escalation-realign/0").split("\n\n");
     expect(lines).toHaveLength(2);
