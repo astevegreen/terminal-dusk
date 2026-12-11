@@ -62,9 +62,11 @@ describe("the opening's bid through the host", () => {
     const half = bid(started(), "lio", 5);
     expect(JSON.stringify(half.frames.lio)).toContain('"bidContingency","value":5');
     const both = bid(half, "sae", 2);
+    // LIO bid higher, so it is asked whether it places first or second (#1097); everyone sees that it is asked.
     for (const viewer of ["lio", "sae", "spectator"] as const) {
-      expect(both.frames[viewer].view.public.pending.map((d) => d.kind)).toEqual(["placeInfluence"]);
+      expect(both.frames[viewer].view.public.pending.map((d) => d.kind)).toEqual(["openingOrder"]);
     }
-    expect(both.frames.sae.decision?.kind).toBe("placeInfluence");
+    expect(both.frames.lio.decision?.kind).toBe("openingOrder");
+    expect(both.frames.sae.decision).toBeNull();
   });
 });

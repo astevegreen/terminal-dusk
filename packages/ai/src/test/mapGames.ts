@@ -107,14 +107,16 @@ export function newScenario2025To2027Game(seed: number): TestState {
 
 /**
  * `state` past the opening before turn 1 (#1073), when it has one: LIO bids its highest number and SAE its lowest, so
- * the bid never ties, and each side places on its list's first country. Turn 1's opening cards wait next.
+ * the bid never ties, the winner places second (#1097), and each side places on its list's first country. Turn 1's
+ * opening cards wait next.
  */
 export function pastOpening(rules: Ruleset, state: TestState): TestState {
   let now = state;
   while (now.public.opening !== undefined) {
     const decision = now.public.pending[0]!;
     const legal = legalAnswers(rules, now, decision.side);
-    const value = decision.kind === "bidContingency" && decision.side === "lio" ? legal.at(-1)! : legal[0]!;
+    const last = (decision.kind === "bidContingency" && decision.side === "lio") || decision.kind === "openingOrder";
+    const value = last ? legal.at(-1)! : legal[0]!;
     now = applyTo(rules, now, { decisionId: decision.id, side: decision.side, value }).state;
   }
   return now;

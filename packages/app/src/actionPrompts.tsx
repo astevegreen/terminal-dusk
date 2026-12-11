@@ -1,5 +1,4 @@
 // The prompts about the map and the points: placing, the action menu and realigning (split from decisionPrompts.tsx).
-import { SIDES } from "@terminal-dusk/engine";
 import type { PointsAction, Side } from "@terminal-dusk/engine";
 import { countryChoices } from "./countryChoices.ts";
 import { SIDE_NAME } from "./displayText.ts";
@@ -8,14 +7,12 @@ import type { Choice } from "./promptChoices.tsx";
 import type { PromptProps } from "./promptTypes.ts";
 
 /**
- * After the opening's bid (#1086), what the placing prompt adds so the order is never missed: ". LIO places first."
- * (the bid's loser), for both sides. Kept short: the thin banner must stay on one line in every theme. Nothing once
- * the opening is over, or while no bid has a winner.
+ * After the opening's order is chosen (#1086, #1097), what the placing prompt adds so the order is never missed:
+ * ". LIO places first." (the side the bid's winner chose), for both sides. Kept short: the thin banner must stay on
+ * one line in every theme. Nothing once the opening is over, or while the order is not chosen yet.
  */
-function placingOrderNote(winner: Side | undefined): string {
-  if (winner === undefined) return "";
-  const loser = SIDES.find((s) => s !== winner)!;
-  return `. ${SIDE_NAME[loser]} places first.`;
+function placingOrderNote(first: Side | undefined): string {
+  return first === undefined ? "" : `. ${SIDE_NAME[first]} places first.`;
 }
 
 /**
@@ -38,7 +35,7 @@ export function PlaceInfluencePrompt({
       decision={decision}
       question={
         `${SIDE_NAME[decision.side]}: place 1 influence (${points} point${points === 1 ? "" : "s"} left)` +
-        placingOrderNote(opening?.winner)
+        placingOrderNote(opening?.first)
       }
       choices={countryChoices(decision, country)}
       onAnswer={onAnswer}

@@ -12,7 +12,7 @@ import { mapForm } from "./mapTaps.ts";
 import { openOwnerGame } from "./start.ts";
 import { SWEEP_SIZES, sizedPage } from "./sweepSizes.ts";
 
-const BID = /bid a Contingency card in secret/;
+const BID = /bid in secret/;
 
 /** Every plaque on show whose box meets a cover, as "country under what". */
 const covered = (page: Page): Promise<string[]> =>
@@ -83,12 +83,16 @@ for (const size of SWEEP_SIZES) {
     const page = await sizedPage(browser, baseURL!, size);
     await openOwnerGame(page, "Play against the AI", "Easy");
     await page.getByRole("button", { name: "Play as LIO" }).click();
-    await expect(questionOf(page)).toContainText("bid a Contingency card in secret");
-    // The highest bid places second, so SAE's placings show in the notes at LIO's first one (a tie bids again).
+    await expect(questionOf(page)).toContainText("bid in secret");
+    // The highest bid wins (a tie bids again) and chooses to place second (#1097), so SAE's placings show in the notes
+    // at LIO's first one.
     for (let n = 0; n < 20 && BID.test((await questionOf(page).textContent()) ?? ""); n++) {
       const asked = await questionIdOf(page); // NOSONAR: awaits in a loop, one bid after another
       await decisionButtons(page).last().click(); // NOSONAR
       await answeredOrRefused(page, asked); // NOSONAR
+    }
+    if (/won the bid/.test((await questionOf(page).textContent()) ?? "")) {
+      await page.getByRole("button", { name: "Place second" }).click();
     }
     await expect(questionOf(page)).toContainText(/place 1 influence/);
     await expect(page.locator(".move-notes")).toContainText("move:");

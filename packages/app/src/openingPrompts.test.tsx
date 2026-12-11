@@ -1,5 +1,6 @@
 // The opening before turn 1 on screen (#1073): the secret Contingency bid offers each number left in the side's own
-// deck, the bid's reveal has a log line, and the opening's placings are ordinary placing prompts.
+// deck, the bid's reveal has a log line, the winner chooses to place first or second (#1097) with a prompt and a log
+// line, and the opening's placings are ordinary placing prompts.
 import { createElement } from "react";
 import type { AnswerValue, Decision } from "@terminal-dusk/engine";
 import { renderToString } from "react-dom/server";
@@ -41,11 +42,11 @@ describe("the bidContingency prompt", () => {
     expect(sent).toEqual([2, 4, 6].map((value) => ({ kind: "bidContingency", value })));
   });
 
-  it("asks the side to bid in secret, and says the higher number places second", () => {
+  it("asks the side to bid in secret, says the higher bid chooses its place, and that the card is set aside", () => {
     const html = renderToString(
       createElement(decisionPrompts.bidContingency, { ...promptProps(bid("lio")), contingency: DECKS }),
     );
-    expect(html).toContain("LIO: bid a Contingency card in secret. The higher number places second");
+    expect(html).toContain("LIO: bid in secret. Higher picks first or second; the card sits out until a reshuffle");
     expect(html).toContain("<li>Bid 1</li><li>Bid 9</li>");
   });
 
@@ -132,13 +133,45 @@ describe("the opening bid's log line", () => {
   const line = (lio: number, sae: number, winner: "lio" | "sae" | null) =>
     logLine({ kind: "openingBid", visibility: "public", lio, sae, winner }, names);
 
-  it("tells both numbers and who places first and second", () => {
-    expect(line(2, 5, "sae")).toBe("Opening bid: LIO 2, SAE 5. SAE wins and places second; LIO places first.");
-    expect(line(6, 1, "lio")).toBe("Opening bid: LIO 6, SAE 1. LIO wins and places second; SAE places first.");
+  it("tells both numbers and that the winner chooses when to place (#1097)", () => {
+    expect(line(2, 5, "sae")).toBe("Opening bid: LIO 2, SAE 5. SAE wins and chooses when to place.");
+    expect(line(6, 1, "lio")).toBe("Opening bid: LIO 6, SAE 1. LIO wins and chooses when to place.");
   });
 
   it("tells a tie, and that both bid again", () => {
     expect(line(3, 3, null)).toBe("Opening bid: LIO 3, SAE 3. A tie: both bid again.");
+  });
+});
+
+describe("the bid winner's choice of order (#1097)", () => {
+  const order: Decision = { id: "d3", side: "sae", kind: "openingOrder", options: {} };
+  const names: GameNames = { card: (id) => id, era: (id) => id, region: (id) => id, country: (id) => id };
+
+  it("asks the winner, with two buttons that send first and second", () => {
+    const sent: AnswerValue[] = [];
+    const buttons = buttonsOf(
+      createElement(
+        decisionPrompts.openingOrder,
+        promptProps(order, (v) => sent.push(v)),
+      ),
+    );
+    for (const b of buttons) b.click();
+    expect(buttons.map((b) => b.text)).toEqual(["Place first", "Place second"]);
+    expect(sent).toEqual([
+      { kind: "openingOrder", place: "first" },
+      { kind: "openingOrder", place: "second" },
+    ]);
+    expect(renderToString(createElement(decisionPrompts.openingOrder, promptProps(order)))).toContain(
+      "SAE won the bid: place your opening influence first or second?",
+    );
+  });
+
+  it("has a log line naming the choice and the side that places first", () => {
+    const chosen = (side: "lio" | "sae", first: "lio" | "sae") =>
+      logLine({ kind: "openingOrderChosen", visibility: "public", side, first }, names);
+    expect(chosen("sae", "sae")).toBe("SAE chose to place first: SAE places first.");
+    expect(chosen("sae", "lio")).toBe("SAE chose to place second: LIO places first.");
+    expect(chosen("lio", "lio")).toBe("LIO chose to place first: LIO places first.");
   });
 });
 

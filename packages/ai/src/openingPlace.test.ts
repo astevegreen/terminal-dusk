@@ -63,12 +63,13 @@ function tutorialGame(seed: number): TestState {
   return made.value.state;
 }
 
-/** A learner who bids and places on the first legal answer each time. */
+/** A learner who bids and places on the first legal answer each time, and on winning the bid places second (#1097). */
 const firstLegal: Player = (view) => {
   const decision = view.public.pending.find((d) => d.side === "lio");
   if (decision === undefined) return null;
   if (decision.kind === "bidContingency")
     return { kind: "bidContingency", value: view.public.contingency!.lio.left[0]! };
+  if (decision.kind === "openingOrder") return { kind: "openingOrder", place: "second" };
   return { kind: "placeInfluence", country: view.public.opening!.countries.lio[0]! };
 };
 

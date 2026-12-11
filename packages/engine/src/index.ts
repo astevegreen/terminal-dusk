@@ -60,6 +60,7 @@ export type {
   EraId,
   EraStarted,
   OpeningBid,
+  OpeningOrderChosen,
   OpeningRevealed,
   OpeningState,
   CardPlayed,

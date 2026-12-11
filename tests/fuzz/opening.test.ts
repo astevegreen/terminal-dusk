@@ -1,7 +1,8 @@
 // The opening before turn 1 in the fuzz games (#1073): random games on the content test map with a random opening
 // (amount and both lists made up per game), played by the random chooser or with the Easy AI on one side, run every
 // fuzz check on every step, the opening's included, and every game ends. The bid ends with the higher number's side
-// placing second; the loser places all its points first; every placement is in the placing side's own list.
+// choosing to place first or second (#1097), told once; the side it names places all its points first, then the
+// other; every placement is in the placing side's own list.
 import { scenarioSetup, TEST_MAP_SCENARIO } from "@terminal-dusk/content";
 import type { GameEvent, MapOpening, Setup, Side } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
@@ -54,7 +55,7 @@ function playOpeningGame(game: number, watch: (step: GameStep) => void): Played 
   return playGame(ruleset, label, setup, seed, choose, watch);
 }
 
-type Seen = { ties: number; winners: Record<Side, number> };
+type Seen = { ties: number; winners: Record<Side, number>; winnerFirst: number; winnerSecond: number };
 
 /** The opening's events of one game, checked against its opening data. */
 function checkOpening(opening: MapOpening, steps: readonly GameStep[], seen: Seen): void {
@@ -70,11 +71,18 @@ function checkOpening(opening: MapOpening, steps: readonly GameStep[], seen: See
   const winner: Side = last.lio > last.sae ? "lio" : "sae";
   expect(last.winner).toBe(winner);
   seen.winners[winner]++;
+  const chosen = events.filter((e) => e.kind === "openingOrderChosen");
+  expect(chosen).toHaveLength(1);
+  const order = chosen[0]!;
+  if (order.kind !== "openingOrderChosen") throw new Error("no order chosen");
+  expect(order.side).toBe(winner);
+  if (order.first === winner) seen.winnerFirst++;
+  else seen.winnerSecond++;
+  const second: Side = order.first === "lio" ? "sae" : "lio";
   const placed = events.filter((e) => e.kind === "influencePlaced");
-  const loser: Side = winner === "lio" ? "sae" : "lio";
   expect(placed.map((e) => (e.kind === "influencePlaced" ? e.side : null))).toEqual([
-    ...Array<Side>(opening.influence).fill(loser),
-    ...Array<Side>(opening.influence).fill(winner),
+    ...Array<Side>(opening.influence).fill(order.first),
+    ...Array<Side>(opening.influence).fill(second),
   ]);
   for (const e of placed) {
     if (e.kind === "influencePlaced") expect(opening.countries[e.side]).toContain(e.country);
@@ -86,7 +94,7 @@ describe("random games with an opening on the content test map", () => {
     `plays ${GAMES} random games through the opening to the end, and every check holds at every step`,
     () => {
       let finished = 0;
-      const seen: Seen = { ties: 0, winners: { lio: 0, sae: 0 } };
+      const seen: Seen = { ties: 0, winners: { lio: 0, sae: 0 }, winnerFirst: 0, winnerSecond: 0 };
       for (let game = 1; game <= GAMES; game++) {
         const { played, steps } = withSteps((watch) => playOpeningGame(game, watch));
         checkOpening(played.record.setup.map!.opening!, steps, seen);
@@ -98,6 +106,9 @@ describe("random games with an opening on the content test map", () => {
       expect(seen.winners.lio).toBeGreaterThan(0);
       expect(seen.winners.sae).toBeGreaterThan(0);
       expect(seen.ties).toBeGreaterThan(0);
+      // Winners place first in some games and second in others (#1097).
+      expect(seen.winnerFirst).toBeGreaterThan(0);
+      expect(seen.winnerSecond).toBeGreaterThan(0);
     },
     Math.max(120_000, GAMES * 300),
   );

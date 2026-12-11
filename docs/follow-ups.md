@@ -55,6 +55,11 @@ request for any blockers, and deletes the numbers here.
   `scoringBatch`) can give Quantum Computing's move to the last region when that region's own move was capped away.
   Say "capped at 10" in the walk and the log. The balance tool's `--numbers` file can't set the cap either
   (`tools/balance/numbers.mjs`, `scoringProblem`). [11 Dec 2026, #1096]
+- The Medium and Hard opening-order lookahead (`packages/ai/src/openingOrder.ts`, #1097) scores both orders the
+  same on the six-region map (seeds 1-30, either winner, both tiers), so the tie rule makes them always place
+  second. Each side's greedy placements stay in its own countries, so the played-out board doesn't depend on who
+  went first; a measure that sees the second placer's advantage (or a rollout past the opening) would let them
+  choose. [11 Dec 2026, #1097 probe of `orderValues`]
 
 ## App, host and server
 
@@ -106,6 +111,9 @@ request for any blockers, and deletes the numbers here.
 
 ## Tests and tooling
 
+- `packages/app/e2e/lastingNotes.e2e.ts:138` waits for the replayed move's `beat-line` to be visible, but at normal
+  speed the beat can come and go between two polls, so it flakes on a busy CI machine (phone size, passed on retry);
+  note the beat as `noteBeats` does for chips, or read it at Slow speed. [11 Dec 2026, CI e2e (3) on #1123]
 - Two unit tests replay the same games: `packages/app/src/transport/rehearsal.test.ts` plays one seeded game three
   times (~2.6 s) and `packages/ai/src/techPowers.test.ts` plays 21 games of which only 16 differ (~1.3 s). Share
   each game once; about 4 s of CPU, off the critical path. [11 Dec 2026, #1043]

@@ -37,7 +37,7 @@ export function whoseCard(card: CardDef | undefined, side: Side): keyof PlayUses
 type PlainKind = Exclude<DecisionKind, "discardCards" | "placeInfluence" | "chooseAction" | "realign">;
 
 /**
- * What a decision of `kind` allows, said without card IDs: a yes/no or a rivalEventOrder has no
+ * What a decision of `kind` allows, said without card IDs: a yes/no, a rivalEventOrder or an openingOrder has no
  * options; the opening pick is any card in your hand, neutral ones too; a play, the extra play too, is any card in
  * your hand, used as its kind of card allows; the opening's bid is any number left in your own Contingency deck.
  */
@@ -45,6 +45,7 @@ function optionsFor(kind: PlainKind): DecisionOptions {
   switch (kind) {
     case "yesNo":
     case "rivalEventOrder":
+    case "openingOrder":
       return {};
     case "chooseCard":
       return { from: "hand" };
@@ -146,6 +147,11 @@ export function legalAnswers(ruleset: Ruleset, state: GameState, side: Side): An
     }
     case "bidContingency":
       return legalBids(state, side);
+    case "openingOrder":
+      return [
+        { kind: "openingOrder", place: "first" },
+        { kind: "openingOrder", place: "second" },
+      ];
     case "placeInfluence": {
       const { options } = decision;
       if (!("countries" in options)) return [];

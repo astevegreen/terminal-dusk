@@ -13,9 +13,10 @@ import { fixRandom, gentleAi, openOwnerGame } from "./start.ts";
 /**
  * A seed whose game against the Easy AI, answered as below, reaches Era 3 at both sizes. On the map the score track
  * can end a game before Era 2 or Era 3. A change to the cards or the AI may need another seed. (Seed 6 did until the
- * opening before turn 1, #1073; of seeds 1 to 16, only 8, 13 and 16 reach Era 3 now.)
+ * opening before turn 1, #1073; 8 until the bid's winner chose its order, #1097; of seeds 9 to 30, only 12, 13, 16
+ * and 27 reach Era 3 now.)
  */
-const WHOLE_GAME_SEED = 8;
+const WHOLE_GAME_SEED = 12;
 
 /** Each theme's furniture background, as its stylesheet in src/game/themes/ sets it. */
 const BACKGROUND: Readonly<Record<string, string>> = {

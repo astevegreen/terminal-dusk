@@ -51,8 +51,10 @@ export function playScenario(scenario: Scenario, seed: string, map?: Setup["map"
 function answerFirst(state: State): { state: State; events: readonly GameEvent[] } {
   const decision = state.public.pending[0]!;
   const legal = legalAnswers(FIRST_DECK_RULESET, state, decision.side);
-  // The opening's bid (#1073): the same first answer on both sides would tie for ever, so SAE bids its highest.
-  const value = (decision.kind === "bidContingency" && decision.side === "sae" ? legal.at(-1) : legal[0])!;
+  // The opening's bid (#1073): the same first answer on both sides would tie for ever, so SAE bids its highest; the
+  // winner then places second (#1097), the last of its two answers.
+  const last = (decision.kind === "bidContingency" && decision.side === "sae") || decision.kind === "openingOrder";
+  const value = (last ? legal.at(-1) : legal[0])!;
   const applied = apply(FIRST_DECK_RULESET, state, { decisionId: decision.id, side: decision.side, value });
   if (!applied.ok) throw new Error(`apply refused: ${applied.error.code}`);
   return { state: applied.value.state, events: applied.value.events };

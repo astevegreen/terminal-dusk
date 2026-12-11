@@ -7,7 +7,7 @@
 import { FIRST_CHOICE, MAP_CHOICE, STRIP_CHIP, ANY_CHIP } from "./decisionFocusRule.ts";
 
 /** What holds the move, in the order it goes over the screen: the crisis banner, the shown hand's Close, the walk; and
- *  the lead cards' Continue, which covers the card in play while the picks show (#1091). */
+ *  the lead cards panel's Continue, which covers the card in play while the lead cards show (#1091). */
 const HOLDS = [
   '[data-testid="crisis-banner"]',
   '[data-testid="reveal-close"]',

@@ -232,11 +232,10 @@ word-for-word approval.
 - "Unified command: SAE's card played for points counted 1 more. Chapter 7 explains."
 
 **The opening before turn 1** (docs/design/core-loop.md, its section on the opening; #1073 asked for one line on
-it). From LIO's first bid prompt (#1080; before, from the reveal of the two bids), a hint shows until chapter 1's first step, through both sides' placings. Its
-words are proposed and wait for the owner's approval:
+it). From LIO's first bid prompt (#1080; before, from the reveal of the two bids), a hint shows until chapter 1's first step, through the winner's choice of order and both sides' placings. The owner approved its words on 11 Dec 2026 (docs/playtests/2026-12-11-owner-answers.md); #1097 changed the sentence on who places first, which waits for the owner's yes:
 
 - "Before turn 1, you and SAE each bid one card from your own Contingency deck in secret, and the higher number wins;
-  a tie bids again. The loser places its opening influence first, then the winner, having seen it. Each influence
+  a tie bids again. The winner chooses whether to place its opening influence first or second. Each influence
   costs 1 point, goes only in your own opening countries, and may take control."
 
 The hint stays until the first step of the next chapter shows (owner, 27 Nov 2026, in chat).

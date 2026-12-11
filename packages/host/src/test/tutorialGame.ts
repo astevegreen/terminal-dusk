@@ -14,16 +14,19 @@ export type Picker = (side: Side, decision: Decision, answers: AnswerValue[]) =>
 
 /**
  * Plays each card for its event when it can, else the first legal answer. In the opening's bid before turn 1 (#1073)
- * LIO bids its highest number and SAE its lowest, so the bid never ties for ever.
+ * LIO bids its highest number and SAE its lowest, so the bid never ties for ever; the winner then places second
+ * (#1097, Decision (architect)), so the loser places first, as before the winner chose.
  */
 export const eventsFirst: Picker = (side, decision, answers) => {
   if (decision.kind === "bidContingency") return (side === "lio" ? answers.at(-1) : answers[0])!;
+  if (decision.kind === "openingOrder") return answers.find((a) => a.kind === "openingOrder" && a.place === "second")!;
   return answers.find((a) => a.kind === "playCardAs" && a.as === "event") ?? answers[0]!;
 };
 
 /** LIO plays cards for their points and tries the tech race whenever it may; otherwise as eventsFirst. */
 export const racingLio: Picker = (side, decision, answers) => {
-  if (side !== "lio" || decision.kind === "bidContingency") return eventsFirst(side, decision, answers);
+  if (side !== "lio" || decision.kind === "bidContingency" || decision.kind === "openingOrder")
+    return eventsFirst(side, decision, answers);
   const race = answers.find((a) => a.kind === "chooseAction" && a.action === "techRace");
   const points = answers.find((a) => a.kind === "playCardAs" && a.as === "points");
   return race ?? points ?? answers[0]!;

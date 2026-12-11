@@ -8,6 +8,7 @@ import type { AnswerValue, PlayerView, Ruleset, Side } from "@terminal-dusk/engi
 import { bidAnswer } from "./bid.ts";
 import { guessHidden, withRivalPick } from "./guess.ts";
 import { bestScored, scoredAnswers } from "./medium.ts";
+import { orderAnswer } from "./openingOrder.ts";
 import { openingPick, placingOpening } from "./openingPlace.ts";
 import type { Scored } from "./medium.ts";
 import { seededRandom } from "./random.ts";
@@ -30,7 +31,8 @@ const byScore = (scored: readonly Scored[]): AnswerValue[] =>
 
 /**
  * Hard's answer for `side`, or null when nothing is pending for it. The opening's bid is a random one (bid.ts), never
- * searched, and an opening placement is picked as Medium picks it (openingPlace.ts). A decision whose answers are not
+ * searched; its order is chosen as Medium chooses it, with Hard's weights (openingOrder.ts); and an opening placement
+ * is picked as Medium picks it (openingPlace.ts). A decision whose answers are not
  * all card plays or passes gets Medium's answer. Otherwise the top `weights.candidates` answers by Medium's score are each played out
  * (rollout) on `weights.guesses` guessed hidden parts, guess by guess, every candidate on a guess facing the same luck.
  * The best average over the finished guesses wins, ties going to Medium's order; with no finished guess, Medium's
@@ -46,6 +48,8 @@ export function hardAnswer(
 ): AnswerValue | null {
   const bid = bidAnswer(ruleset, view, side, random);
   if (bid !== null) return bid;
+  const order = orderAnswer(ruleset, view, side, weights, random);
+  if (order !== null) return order;
   const scored = scoredAnswers(ruleset, view, side, weights, random);
   if (scored === null) return null;
   if (placingOpening(view, side)) return openingPick(view, side, scored, weights.openingSlack, random);
