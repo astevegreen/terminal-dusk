@@ -56,7 +56,7 @@ for (const tier of ["Easy", "Medium", "Hard"]) {
   test(`against the AI, choosing ${tier} starts a game whose Details name ${tier} (#508)`, async ({ page }) => {
     await page.goto("/");
     await page.getByRole("radio", { name: tier }).check();
-    await page.getByRole("button", { name: "Play against the AI" }).click();
+    await page.getByRole("button", { name: "Play the free game: The Thaw (Era 1)", exact: true }).click();
     await page.getByRole("button", { name: "Play as SAE" }).click();
     // The first decision is answered by both sides at once, so it shows before the AI has played. Answer until the
     // log has a line of the AI's own (it plays LIO), which proves the worker AI made at this tier answers.
@@ -79,7 +79,7 @@ test("against the AI, the side picker says who each side is and each card shows 
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Play against the AI" }).click();
+  await page.getByRole("button", { name: "Play the free game: The Thaw (Era 1)", exact: true }).click();
   await expect(page.getByText("LIO (Liberal International Order): The US-led bloc of real states.")).toBeVisible();
   await expect(
     page.getByText("SAE (Strategic Authoritarian Entente): Russia and China as one unified side."),

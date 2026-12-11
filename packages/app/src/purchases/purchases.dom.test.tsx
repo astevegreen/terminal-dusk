@@ -10,7 +10,7 @@ import { EntitledApp } from "../entitlements/EntitledApp.tsx";
 import { WEB_ROW, fakeEntitlements } from "../entitlements/test/fakeEntitlements.ts";
 import type { OnlineSetup } from "../online/OnlineScreen.tsx";
 import { SESSION_KEY } from "../online/signIn.ts";
-import { FULL_GAME_TAG } from "../home/HomeScreen.tsx";
+import { ERA_1_FREE_BUTTON } from "@terminal-dusk/host/first-deck";
 import { STORED } from "../online/test/signInRig.ts";
 import { memoryStore } from "../platform/storage.ts";
 import { WEB_PURCHASE_NOTE, webPlatformPurchases } from "../platform/webPlatformPurchases.ts";
@@ -114,8 +114,7 @@ async function mount({
 
 /** Plays the free game to its end, where the Full Game offer is. */
 async function reachOffer(): Promise<void> {
-  // A free player's entry, with the Full Game's tag (#913).
-  await press(`Play against the AI ${FULL_GAME_TAG}`);
+  await press(ERA_1_FREE_BUTTON);
   await press("Play as LIO");
   await act(() => playOut(made[0]!, opponent.current!));
   await settle();

@@ -1,13 +1,10 @@
-// The Era 1 stop (#686), in a browser at each project's size (844x390 first): a signed-out player is a free player,
-// so each game against the AI ends after Era 1 with the Full Game offer; an owner (the e2e/owner test page) plays the
+// The Era 1 stop (#686), in a browser at each project's size (844x390 first): an owner (the e2e/owner test page) plays the
 // same buttons past Era 1 and never sees it. The free game's own button is freeGameOffer.e2e.ts's (#668).
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { answerOnce, decisionOrGameOver, gameOverLine, questionOf, walkToGameOverPanel } from "./answer.ts";
-import { expectFullGameOffer } from "./fullGameOffer.ts";
+import { answerOnce, decisionOrGameOver, gameOverLine, questionOf } from "./answer.ts";
 import { OWNER_PAGE, fixRandom } from "./start.ts";
 
-const FREE_NOTE = "The free game: The Thaw (Era 1, 1991–2001) only, 3 turns";
 const GAMES = [
   {
     button: "Play against the AI",
@@ -17,9 +14,6 @@ const GAMES = [
   },
   { button: "Play the 2025-2027 game", game: "The 2025-2027 game", full: /^The 2025-2027 game: 11 turns/, turns: 11 },
 ] as const;
-/** A free player's side picker note on a Full Game entry: whose game it is, then the free game's own note (#913). */
-const freeNote = (game: string): string => `${game} is part of the Full Game. This is t${FREE_NOTE.slice(1)}`;
-
 /** A seed whose games against the Easy AI go on past Era 1: on the map the score track can end one before. */
 const PAST_ERA_1_SEED = 6;
 
@@ -47,19 +41,6 @@ async function playUntil(page: Page, done: () => Promise<boolean>): Promise<void
 const offer = (page: Page) => page.getByRole("region", { name: "The Full Game" });
 
 for (const game of GAMES) {
-  test(`a free player: "${game.button}" ends after Era 1 with the Full Game offer`, async ({ page }) => {
-    test.setTimeout(120_000);
-    await start(page, "/", game.button, freeNote(game.game));
-    await expect(page.getByTestId("map-area").locator(".dm-marker")).toHaveCount(42);
-    const status = page.getByTestId("status-bar");
-    await expect(status).toContainText("Opening"); // the opening runs before turn 1 (#1078)
-    await playUntil(page, async () => false);
-    await expect(gameOverLine(page)).toBeVisible();
-    await expect(status).toContainText(/Turn [1-3] of 3/);
-    await walkToGameOverPanel(page);
-    await expectFullGameOffer(page);
-  });
-
   test(`an owner: "${game.button}" runs past Era 1 with no offer`, async ({ page }) => {
     test.setTimeout(180_000);
     await fixRandom(page, PAST_ERA_1_SEED);
