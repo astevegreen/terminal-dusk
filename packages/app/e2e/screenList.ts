@@ -24,6 +24,13 @@ const fromHome =
     await page.goto("/");
     await page.getByRole("button", { name: entry, exact: true }).click();
   };
+/** A free player's tap on a Full Game entry (#1103), once its offer shows. */
+const offerFromHome =
+  (entry: string) =>
+  async (page: Page): Promise<void> => {
+    await fromHome(entry)(page);
+    await page.getByRole("region", { name: "The Full Game" }).waitFor();
+  };
 const at =
   (path: string) =>
   async (page: Page): Promise<void> => {
@@ -35,7 +42,7 @@ export const SCREEN_ROWS: Record<Screen, Row> = {
   vsAi: {
     name: "Full Game offer (Play against the AI)",
     // The home page's player is free, so the Full Game's entries carry its tag (#913) and open its offer (#1103).
-    open: fromHome("Play against the AI Full Game"),
+    open: offerFromHome("Play against the AI Full Game"),
     root: "main.home",
     panel: ".home-panel",
     button: ".home-panel > button",
@@ -48,7 +55,7 @@ export const SCREEN_ROWS: Record<Screen, Row> = {
   },
   vsAiFuture: {
     name: "Full Game offer (the 2025-2027 game)",
-    open: fromHome("Play the 2025-2027 game Full Game"),
+    open: offerFromHome("Play the 2025-2027 game Full Game"),
     root: "main.home",
     panel: ".home-panel",
     button: ".home-panel > button",
