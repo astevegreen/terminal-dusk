@@ -194,8 +194,3 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - `tools/gates/e2e-durations.json` still lists `replayMap.e2e.ts` (86 s), which #1043 merged into `replayScreen.e2e.ts` (one finished
   game now serves both, saving about 160 s of CI e2e time); re-record it with the gate's `--record` so the shards balance.
   Not done in #1043: gate files are off limits there. [10 Dec 2026, #1043]
-- Leak tests not yet written (Tier 4 hidden information, 10 Dec 2026): hostSubmit's `pastDeadline` refusals (needs a match
-  with a clock) and the engine's `alreadyAnswered` (a second answer to a simultaneous pick) in
-  `packages/host/src/hostRefusals.leaks.test.ts`; and the seed's path past the AI session (`vsAi/session.ts` passes it
-  as `seed` to `transport/localMatch.ts`), which `packages/app/e2e/savedGameStays.test.ts` only follows by the name
-  `gameSeed`. [10 Dec 2026, hidden-info review]

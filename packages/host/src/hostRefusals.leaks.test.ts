@@ -8,6 +8,7 @@ import { hostArchive } from "./hostArchive.ts";
 import { hostDeadline } from "./hostDeadline.ts";
 import { hostSubmit } from "./hostSubmit.ts";
 import { hostVoid } from "./hostVoid.ts";
+import { DAY, lioToPlay, startedWith, withClock } from "./test/clock.ts";
 import { NOW, ruleset } from "./test/match.ts";
 import { accept, nextSide, started, submissionFor } from "./test/play.ts";
 import { leaksFor } from "./test/secretLeaks.ts";
@@ -68,6 +69,50 @@ function cardAnswer(host: HostResult, side: Side): { value: AnswerValue; card: s
 /** `value` with `from` swapped for `to` wherever it is named. */
 const swapped = (value: AnswerValue, from: string, to: string): AnswerValue =>
   JSON.parse(JSON.stringify(value).replaceAll(JSON.stringify(from), JSON.stringify(to))) as AnswerValue;
+
+/**
+ * The late and repeated answers: pastDeadline from a clock run out (lossOnTime) and from a side the host covers this
+ * turn (defaultAnswer), and the engine's alreadyAnswered for a second answer to a simultaneous pick, while the
+ * first answer is still a hidden pick.
+ */
+function lateAndRepeated(): { host: HostResult; error: HostError }[] {
+  const timed = startedWith("lossOnTime");
+  const due = lioToPlay("defaultAnswer");
+  const covered = withClock(due, { covering: { lio: due.secret.state.public.turn, sae: null } });
+  const start = started();
+  const half = accept(start, submissionFor(start, "lio"));
+  return [
+    { host: timed, error: submit(timed, submissionFor(timed, "lio"), NOW + DAY) },
+    { host: covered, error: submit(covered, submissionFor(covered, "lio"), NOW + 3) },
+    { host: half, error: submit(half, { ...submissionFor(start, "lio"), expectedSeq: half.record.seq }, NOW) },
+  ];
+}
+
+describe("host refusals: late and repeated answers hide nothing", () => {
+  it("pastDeadline and alreadyAnswered hold no seed, generator state, hidden card or secret compartment", () => {
+    const refusals = lateAndRepeated();
+    expect(refusals.map((r) => r.error.code)).toEqual(["pastDeadline", "pastDeadline", "alreadyAnswered"]);
+    for (const { host, error } of refusals) {
+      const text = JSON.stringify(error);
+      // The spectator sees least: any hand card, pick, compartment, seed or generator state shows as a leak.
+      expect(leaksFor(text, host.secret, "spectator"), error.code).toEqual([]);
+      expect(text, error.code).not.toContain(JSON.stringify(host.secret.state.secret));
+      expect(Object.keys(error).sort(), error.code).toEqual(["code", "message"]);
+    }
+  });
+
+  it("a second answer to a simultaneous pick is refused without naming the side's own pick", () => {
+    const start = started();
+    const first = submissionFor(start, "lio") as Extract<Submission, { decisionId: string }>;
+    const half = accept(start, first);
+    // A different legal card, so the refusal cannot echo either the kept pick or the new one.
+    const second = { ...submissionFor(start, "lio", 1), expectedSeq: half.record.seq };
+    const error = submit(half, second, NOW);
+    expect(error.code).toBe("alreadyAnswered");
+    expect(JSON.stringify(error)).not.toContain(JSON.stringify(first.value));
+    expect(JSON.stringify(error)).not.toContain(JSON.stringify((first.value as { card: string }).card));
+  });
+});
 
 describe("host refusals: nothing hidden in the words", () => {
   it("no refusal holds the seed, the generator state or a card hidden from anyone", () => {
