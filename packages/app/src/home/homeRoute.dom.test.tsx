@@ -197,3 +197,19 @@ describe("the AI difficulty chosen on the home panel (#508, #769)", () => {
     expect(screen.textContent).toContain("AI difficulty: Hard");
   });
 });
+
+describe("an entry pressed before the games arrive (#1031, #1041)", () => {
+  it("keeps the home menu, focus on the entry, until the games come; then the side picker opens on its first side", async () => {
+    await render(<App {...props} {...appGames} entitlements={OWNER} gamesPending />);
+    await settle();
+    const entry = button("Play against the AI");
+    entry?.focus();
+    await press("Play against the AI");
+    expect(button("Play against the AI")).toBe(entry);
+    expect(document.activeElement).toBe(entry);
+    await render(<App {...props} {...appGames} entitlements={OWNER} />);
+    await settle();
+    expect(button("Play as LIO")).toBeDefined();
+    expect(document.activeElement).toBe(button("Play as LIO"));
+  });
+});

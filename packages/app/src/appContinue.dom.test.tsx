@@ -4,9 +4,10 @@
 // New game then asks for a side); an online game waiting on the player's move opens that game; and a game played
 // from the home menu is kept on the device, so there is one to continue. The AI and the online game screen are stood
 // in for.
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { App } from "./App.tsx";
 import { appGames } from "./appGames.ts";
+import { preloadScreens } from "./lazyScreen.tsx";
 import type { OnlineSetup } from "./online/OnlineScreen.tsx";
 import type { SignIn } from "./online/signIn.ts";
 import { OTHER, PLAYER, TOKEN, createFakeLobby } from "./online/test/fakeLobby.ts";
@@ -59,6 +60,9 @@ const app = (store: ReturnType<typeof memoryStore>, online?: OnlineSetup) => (
     {...(online ? { online, signIn } : {})}
   />
 );
+
+// The home menu opens a screen as a transition (#1041), so its screens are fetched first, as the app does on start.
+beforeAll(preloadScreens);
 
 describe("the home menu's Continue game", () => {
   it("opens the saved game against the AI where it stands, with no side picker", async () => {

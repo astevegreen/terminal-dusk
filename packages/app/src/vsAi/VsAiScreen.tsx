@@ -67,9 +67,10 @@ export function SidePicker({
       <h1>Play against the AI</h1>
       <p>{note}</p>
       {notice}
-      {SIDES.map((side) => (
+      {/* The keyboard starts on the first side, not on the page the home menu's button left behind (#1041). */}
+      {SIDES.map((side, i) => (
         <div key={side}>
-          <button type="button" style={TAP} onClick={() => onPick(side)}>
+          <button type="button" style={TAP} autoFocus={i === 0} onClick={() => onPick(side)}>
             {`Play as ${SIDE_NAME[side]}`}
           </button>
           <p>{`${sideFullName(side)}: ${SIDE_WHO[side]}`}</p>

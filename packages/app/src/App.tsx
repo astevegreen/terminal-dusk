@@ -1,6 +1,6 @@
 // The app's screens: the home panel on the map (home/HomeScreen.tsx, #769) and what each of its entries opens, which
 // game against the AI a player gets (#686), the AI's difficulty those games start with (#508), and watch links.
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, startTransition, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { onlineRoute, tutorialRoute } from "./appRoutes.tsx";
 import { ReplaysScreen, SettingsScreen, TestModeScreen, VsAiScreen, WatchRoute } from "./lazyScreens.tsx";
@@ -170,9 +170,23 @@ export function App({
       />
     );
   };
-  const waitingForGames = gamesPending && (screen !== "home" || watching !== null);
+  const home = (
+    <Home
+      // A transition, so the home menu, and the keyboard on its entry, stay until a screen fetched on first open
+      // (#1031) is ready, never a blank frame with focus on the page (#1041).
+      onPick={(next) => startTransition(() => setScreen(next))}
+      notice={notice}
+      tier={tier}
+      onTier={chooseTier}
+      testMode={testMode}
+      owns={owns}
+      checking={checking}
+    />
+  );
+  // A watch link waits on a blank page for the games (#1031). A screen picked on the home menu waits on the home menu,
+  // so the keyboard stays on the entry pressed and never falls to the page (#1041).
+  const waitingPage = watching === null ? home : null;
   const page = (): ReactNode => {
-    if (waitingForGames) return null;
     if (watching !== null && online) {
       return (
         <WatchRoute
@@ -240,22 +254,12 @@ export function App({
         setScreen("vsAi");
       });
     }
-    return (
-      <Home
-        onPick={setScreen}
-        notice={notice}
-        tier={tier}
-        onTier={chooseTier}
-        testMode={testMode}
-        owns={owns}
-        checking={checking}
-      />
-    );
+    return home;
   };
   return (
     <PurchaseDeskContext.Provider value={desk}>
       {/* A screen off the first path is fetched when opened: a blank frame, no words (#1031). */}
-      <Suspense fallback={null}>{page()}</Suspense>
+      <Suspense fallback={null}>{gamesPending ? waitingPage : page()}</Suspense>
     </PurchaseDeskContext.Provider>
   );
 }
