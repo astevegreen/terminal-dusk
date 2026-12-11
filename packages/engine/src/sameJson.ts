@@ -58,7 +58,8 @@ function objectsEqual(a: Record<string, unknown>, b: Record<string, unknown>): b
   if (keys.length !== Object.keys(b).length) return differentKeys(a, b);
   let unsure = false;
   for (const key of keys) {
-    if (!Object.hasOwn(b, key)) return differentKeys(a, b);
+    // JSON and Object.keys see only enumerable own keys.
+    if (!Object.prototype.propertyIsEnumerable.call(b, key)) return differentKeys(a, b);
     const same = plainEqual(a[key], b[key]);
     if (same === false) return false;
     if (same === undefined) unsure = true;

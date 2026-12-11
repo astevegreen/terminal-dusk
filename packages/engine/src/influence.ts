@@ -17,7 +17,9 @@ function positionIn(countries: readonly Country[], country: CountryId): number |
   const guess = lastIndex.get(country);
   if (guess !== undefined && countries[guess]?.id === country) return guess;
   const index = new Map<CountryId, number>();
-  countries.forEach((c, i) => index.set(c.id, i));
+  countries.forEach((c, i) => {
+    if (!index.has(c.id)) index.set(c.id, i); // the first, as a search finds it
+  });
   lastIndex = index;
   const at = index.get(country);
   return at !== undefined && countries[at]?.id === country ? at : undefined;

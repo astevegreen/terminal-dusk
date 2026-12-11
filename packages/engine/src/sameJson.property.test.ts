@@ -66,4 +66,10 @@ describe("sameJson", () => {
     expect(sameJson({ n: -0 }, { n: 0 })).toBe(true);
     expect(sameJson({ n: Number.NaN }, { n: null })).toBe(true);
   });
+
+  it("ignores a key JSON cannot see (not enumerable), as canonical text does", () => {
+    const hidden = Object.defineProperty({ j: 1 }, "k", { value: 1, enumerable: false });
+    expect(sameJson({ k: 1 }, hidden)).toBe(false);
+    expect(sameJson({ j: 1 }, hidden)).toBe(true);
+  });
 });

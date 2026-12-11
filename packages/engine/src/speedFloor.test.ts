@@ -54,11 +54,14 @@ export function playFixedGame(i: number): { answers: number; state: GameState } 
   return { answers, state };
 }
 
+/** The test runner's clock. Engine code has none (hard rule 1), so the engine's types do not declare one. */
+const clock = (globalThis as unknown as { performance: { now(): number } }).performance;
+
 /** Games per second over one batch of GAMES_PER_BATCH games. */
 function batchRate(): number {
-  const started = performance.now();
+  const started = clock.now();
   for (let i = 0; i < GAMES_PER_BATCH; i++) playFixedGame(i);
-  return (GAMES_PER_BATCH * 1000) / (performance.now() - started);
+  return (GAMES_PER_BATCH * 1000) / (clock.now() - started);
 }
 
 describe("engine speed floor", () => {
@@ -73,8 +76,8 @@ describe("engine speed floor", () => {
     batchRate(); // warm-up: the first batch runs before the JIT has compiled the engine
     const rates = Array.from({ length: BATCHES }, batchRate);
     const best = Math.max(...rates);
-    console.log(`speed floor: best ${best.toFixed(0)} games/s, rates ${rates.map((r) => r.toFixed(0)).join(", ")}`);
-    expect(best, `best of ${BATCHES} batches ran ${best.toFixed(0)} games/s, below the floor`).toBeGreaterThanOrEqual(
+    const measured = rates.map((r) => r.toFixed(0)).join(", ");
+    expect(best, `the best of ${BATCHES} batches (${measured} games/s) is below the floor`).toBeGreaterThanOrEqual(
       FLOOR_GAMES_PER_SEC,
     );
   }, 30_000);
