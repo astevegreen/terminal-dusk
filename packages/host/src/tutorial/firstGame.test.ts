@@ -10,8 +10,9 @@ const lesson = TUTORIAL_LESSONS.find((l) => l.id === "first-game") as Lesson;
 const game = playLesson(lesson);
 
 describe("the first-game lesson, played through", () => {
-  it("shows every step of the seven chapters, in order, then ends its coaching", () => {
+  it("shows the hint on the two tracks, then every step of the seven chapters, in order, then ends its coaching", () => {
     expect(game.lines.map((l) => l.step)).toEqual([
+      "tracks/0",
       "opening/0",
       "opening/1",
       "influence/0",
@@ -32,6 +33,24 @@ describe("the first-game lesson, played through", () => {
       "scoring/0",
     ]);
     expect(game.over).toBe(true);
+  });
+
+  it("says why the track starts at SAE +7 and what Escalation is from the first frame, before any lead card (#1100, #1102)", () => {
+    const [start, escalation] = game.lines.find((l) => l.step === "tracks/0")!.text.split("\n\n");
+    expect(start).toBe(
+      "The score track starts 7 steps towards SAE, at SAE +7, to even the game: played from the middle, LIO won far more games than SAE.",
+    );
+    expect(escalation).toMatch(/^Escalation runs from 0 to 6\. .* drops back to 3\.$/);
+    expect(game.lines.findIndex((l) => l.step === "tracks/0")).toBe(0);
+  });
+
+  it("shows the era scoring lesson with turn 2's lead card, a turn before Era 1 scores (#1100)", () => {
+    const [lead, scoring] = game.lines.find((l) => l.step === "intervene/0")!.text.split("\n\n");
+    expect(lead).toMatch(/^Turn 2: both hands fill back up to 8\. Pick Partnership for Peace/);
+    expect(scoring).toMatch(/^At the end of turn 3, Era 1 is over, and every region scores in turn\. /);
+    expect(game.lines.findIndex((l) => l.step === "intervene/0")).toBeLessThan(
+      game.lines.findIndex((l) => l.step === "tech-race/0"),
+    );
   });
 
   it("fills each line's slots from the live frame", () => {
@@ -88,7 +107,7 @@ describe("the answers each step allows", () => {
   });
 
   it("the turn 2 opening pick is a coached step inside chapter 4", () => {
-    expect(lesson.chapters[3]!.steps[0]).toMatchObject({
+    expect(lesson.chapters[4]!.steps[0]).toMatchObject({
       when: { decision: "chooseCard", side: "lio", turn: 2 },
       style: "coach",
     });

@@ -150,6 +150,12 @@
   font-weight: normal;
   line-height: 1.25;
 }
+.game .decision-note {
+  margin: calc(4 * var(--ui-px)) 0 0;
+  font-size: var(--decision-line-size);
+  font-weight: normal;
+  line-height: 1.25;
+}
 .game .answer-line {
   font-size: var(--decision-line-size);
   font-weight: normal;

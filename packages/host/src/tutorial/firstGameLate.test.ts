@@ -23,10 +23,11 @@ const only = (g: Played, step: string, decision: string, answer: string) => {
   expect(shown.legal.length, step).toBeGreaterThan(1);
 };
 
-describe("chapter 5, Escalation and realigning", () => {
-  it("shows the Escalation line and the Budapest Memorandum line together, its points from the game", () => {
-    const [escalation, credibility, budapest] = text(game, "escalation-realign/0").split("\n\n");
-    expect(escalation).toMatch(/^Escalation runs from 0 to 6\. .* drops back to 3\.$/);
+describe("chapter 5, Credibility and realigning", () => {
+  it("shows the Credibility line and the Budapest Memorandum line together, its points from the game (the Escalation line is taught at the start, #1100)", () => {
+    const lines = text(game, "escalation-realign/0").split("\n\n");
+    expect(lines).toHaveLength(2);
+    const [credibility, budapest] = lines;
     expect(credibility).toMatch(/^Credibility: .* 2 while Escalation is 0 to 4, and none at 5 or 6\./);
     expect(budapest).toBe(
       "Play Budapest Memorandum for its 2 points and realign: each point is one attempt, on a country where SAE has " +
@@ -158,13 +159,13 @@ describe("chapter 6 in a real game where Second Chechen War can't pay the step (
 });
 
 describe("chapter 7, scoring, winning and the abilities", () => {
-  it("shows its four lines together when Era 1 scores, then the coaching ends", () => {
+  it("shows its three lines together when Era 1 scores, then the coaching ends (scoring and the +7 start are taught earlier, #1100)", () => {
     const lines = text(game, "scoring/0").split("\n\n");
-    expect(lines).toHaveLength(4);
-    expect(lines[0]).toMatch(/^Era 1 is over, and every region scores in turn\./);
-    expect(lines[1]).toMatch(/The track started 7 steps towards SAE\.$/);
-    expect(lines[2]).toMatch(/^LIO's ability, Resilient institutions:/);
-    expect(lines[3]).toBe("That's the coaching. From here it's a normal game.");
+    expect(lines).toHaveLength(3);
+    expect(lines[0]).toMatch(/^You win at once by reaching your end of the track\./);
+    expect(lines[0]).not.toContain("started 7 steps");
+    expect(lines[1]).toMatch(/^LIO's ability, Resilient institutions:/);
+    expect(lines[2]).toBe("That's the coaching. From here it's a normal game.");
     expect(game.over).toBe(true);
   });
 });
@@ -179,9 +180,9 @@ describe("the opening's aside (#1073)", () => {
     const until = game.asides.findIndex((a) => a.step === "opening/0");
     // The very first frame is LIO's bid prompt: its coach line has a body, before any bid is revealed.
     expect(from).toBe(0);
-    // At least one frame per opening placing, 7 a side; no chapter step shows, so nothing limits the answers.
+    // At least one frame per opening placing, 7 a side; only the tracks hint shows (#1100), and it never limits answers.
     expect(until - from).toBeGreaterThanOrEqual(14);
-    expect(game.asides.slice(from, until).every((a) => a.aside === OPENING_ASIDE && a.step === null)).toBe(true);
+    expect(game.asides.slice(from, until).every((a) => a.aside === OPENING_ASIDE && a.step === "tracks/0")).toBe(true);
     expect(game.asides.slice(until).some((a) => a.aside === OPENING_ASIDE)).toBe(false);
     expect(game.asked.some((a) => a.decision === "bidContingency")).toBe(false);
   });

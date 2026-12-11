@@ -32,7 +32,7 @@ vi.mock("./tutorialSession.ts", async () => {
 
 const lesson = TUTORIAL_LESSONS[0]!;
 const chapterOne = lesson.chapters[0]!;
-const firstWords = chapterOne.steps[0]!.say;
+const firstWords = [chapterOne.steps[0]!.say].flat()[0]!;
 /** The lesson's last chapter, which a free game shows at its end, Era 1's scoring (owner, #701: "Show it at game end"). */
 const lastChapter = lesson.chapters.at(-1)!;
 /** A whole game takes seconds, and several times as long on a loaded machine: the longest took 9 s alone and 26 s beside the other packages. */

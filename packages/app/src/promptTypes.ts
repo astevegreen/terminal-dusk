@@ -46,6 +46,11 @@ export type PromptProps = {
   extraPlayStep?: string | undefined;
   /** The Contingency decks as the frame's public state shows them: the opening's bid lists its own deck's numbers (#1073). */
   contingency?: PublicState["contingency"] | undefined;
+  /**
+   * The score track's value in the frame, for the line that says why it starts where it does (#1102): the opening's bid
+   * shows it. Left out in the tutorial, whose coach says it itself, and for a spectator.
+   */
+  score?: number | undefined;
   /** The opening while it runs, from the frame's public state: its placing prompt says who placed first (#1086). */
   opening?: PublicState["opening"] | undefined;
   /** A card's rules text, to take a yes/no card's "If yes" and "if no" lines from (yesNoLines.ts, #776). Display data. */
