@@ -146,7 +146,7 @@ export function firstErrors(output) {
   const all = everything.some((l) => !notice(l)) ? everything.filter((l) => !notice(l)) : everything;
   const failure = (l) => /^\s*(✖|not ok\b|FAIL\b|[\w.]*Error\b|error\b)/.test(l);
   const located = [...new Set(all.filter((l) =>
-    (/[\w./\\-]+\.\w+[:(]\d+/.test(l) && !/^\s*at .*(node:internal|node_modules|file:\/\/)/.test(l)) || failure(l)))];
+    (/[\w/\\-]\.\w+[:(]\d/.test(l) && !/^\s*at .*(node:internal|node_modules|file:\/\/)/.test(l)) || failure(l)))];
   // Failures first: a log's stderr headers ("stderr | file.ts:12:5", one per notice) must not push the failing test off the end.
   const pick = located.length ? [...located.filter(failure), ...located.filter((l) => !failure(l))] : all.slice(-40);
   return pick.length > 40 ? [...pick.slice(0, 39), `... (${pick.length - 39} more)`] : pick;

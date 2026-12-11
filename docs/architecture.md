@@ -335,7 +335,7 @@ The React app draws whatever the current frame says and sends answers back; it c
   - Pan and zoom move one wrapper with CSS transforms, updated outside React's render cycle. A country re-renders only when its own data changes.
 - **Native feel**: no text selection, no browser context menu, safe-area padding, and audio unlocked on the first tap (iOS requires a tap before sound plays).
 
-**Rules out:** rules logic in components; UI code reading anything other than frames; designing a desktop board and shrinking it onto phones later.
+**Rules out:** rules logic in components; UI code reading game state in any form other than frames (the match details Decision 5 lets players read, such as `match` rows for My games and Replays, are not game state); designing a desktop board and shrinking it onto phones later.
 
 ## 7. Platform differences sit behind one interface; store shells stay thin
 
