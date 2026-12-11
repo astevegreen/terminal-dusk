@@ -12,7 +12,7 @@ for (const size of SWEEP_SIZES) {
   }) => {
     const page = await sizedPage(browser, baseURL!, size);
     await page.goto("/");
-    await page.getByRole("button", { name: "Play against the AI" }).click();
+    await page.getByRole("button", { name: "Play the free game: The Thaw (Era 1)", exact: true }).click();
     await page.getByRole("button", { name: "Play as LIO" }).click();
     await playOpening(page);
     await openMenu(page);

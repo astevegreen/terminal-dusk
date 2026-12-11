@@ -141,6 +141,10 @@ body:has(> #root > .home) {
 .home-entries button:has(> .home-tag) {
   padding-block: 0;
 }
+/* A Full Game entry a free player has not got (#1103): its words take the disabled colour, and it still opens. */
+.home-entries button.home-locked {
+  color: var(--game-disabled-fg);
+}
 .home-tag {
   display: block;
   width: fit-content;

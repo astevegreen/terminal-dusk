@@ -71,7 +71,7 @@ export function watch(page: Page): { files: string[]; errors: string[] } {
 }
 
 export async function startGame(page: Page): Promise<void> {
-  await page.getByRole("button", { name: "Play against the AI" }).click();
+  await page.getByRole("button", { name: "Play the free game: The Thaw (Era 1)", exact: true }).click();
   await page.getByRole("button", { name: "Play as LIO" }).click();
   await questionOf(page).waitFor();
 }
