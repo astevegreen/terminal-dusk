@@ -254,7 +254,7 @@ and checks every branch. The rules text of each file is written from the JSON an
 
 - **Neutral cards (all 7): the event is built but cannot run in a game yet.** The engine still lets a neutral card
   be played for points only (a TEMPORARY rule in the engine, written before neutral events were designed), and it
-  keeps neutral cards out of opening picks. core-loop.md says neutral cards have events. The JSON holds the intended
+  keeps neutral cards out of lead cards. core-loop.md says neutral cards have events. The JSON holds the intended
   effect and its tests run it as if the card were LIO's; in a real game the event stays dormant. See Owner question 26.
   **Since lifted (Owner question 26):** the engine now runs neutral events and lets a neutral card open, and the
   tests play each neutral card as the neutral card it is.

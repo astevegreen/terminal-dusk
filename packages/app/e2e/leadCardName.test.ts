@@ -6,7 +6,8 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
-const OLD_NAME = /opening[\s-]+(card|pick)/i;
+// An era's opening card (one that starts an era) is another thing and keeps its name.
+const OLD_NAME = /(?<!(?:era's|natural)\s)opening[\s-]+(card|pick)/i;
 
 function filesUnder(dir: string, keep: (path: string) => boolean): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -22,8 +23,7 @@ describe("the per-turn card's name", () => {
   const playerText = [
     ...filesUnder(join(ROOT, "packages/app/src"), (p) => /\.(tsx?|css)$/.test(p) && !isTest(p)),
     join(ROOT, "packages/content/tutorial/first-game.json"),
-    // The era-opening cards are another thing (a card that starts an era), so the card pages keep that name.
-    ...filesUnder(join(ROOT, "docs/design"), (p) => p.endsWith(".md") && !p.includes("cards")),
+    ...filesUnder(join(ROOT, "docs/design"), (p) => p.endsWith(".md")),
   ];
 
   it("reads the files it checks", () => {
