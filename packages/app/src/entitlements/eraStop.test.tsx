@@ -11,6 +11,7 @@ import type { VsAiSession } from "../vsAi/session.ts";
 import { flush, playOut, pressFirst } from "../vsAi/test/scriptedHuman.ts";
 import { standInAi } from "../vsAi/test/standInAi.ts";
 import type { StandIn } from "../vsAi/test/standInAi.ts";
+import type { MakeAi } from "../vsAi/aiOpponent.ts";
 import { Game, SidePicker, vsAiOptions } from "../vsAi/VsAiScreen.tsx";
 import type { VsAiGame } from "../vsAi/VsAiScreen.tsx";
 
@@ -18,9 +19,11 @@ const clock = (): number => 1_700_000_000_000;
 /** A whole game takes seconds, and several times as long on a loaded machine. */
 const GAME_LIMIT = 60_000;
 
-const start = (game: VsAiGame): { session: VsAiSession; standIn: StandIn } => {
+/** `gentle`: the stand-in plays the tutorial's gentler Easy (#1090) instead of Easy. */
+const start = (game: VsAiGame, gentle = false): { session: VsAiSession; standIn: StandIn } => {
   const standIn = standInAi();
-  const setup = { clock, newSeed: () => "era-stop-seed", newAiSeed: () => 5, makeAi: standIn.makeAi, game };
+  const makeAi: MakeAi = gentle ? (r, s, seed, tier) => standIn.makeAi(r, s, seed, tier, "tutorial") : standIn.makeAi;
+  const setup = { clock, newSeed: () => "era-stop-seed", newAiSeed: () => 5, makeAi, game };
   return { session: createVsAiSession(vsAiOptions("lio", setup)), standIn };
 };
 const draw = (session: VsAiSession, game: VsAiGame): string =>
@@ -86,7 +89,9 @@ describe("an owner's games against the AI (#686)", () => {
     async (screen) => {
       const game = games[screen]!;
       expect(game.offerFullGame).toBeFalsy();
-      const { session, standIn } = start(game);
+      // This checks the offer and entitlements, not the AI's strength: since #1090/#1104 Easy beats the press-first
+      // human outright before turn 4, so the stand-in plays the tutorial's gentler Easy.
+      const { session, standIn } = start(game, true);
       await flush();
       expect(pub(session).turns).toBeGreaterThan(3);
       await playPast(session, standIn, 3);

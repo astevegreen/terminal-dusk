@@ -8,7 +8,7 @@
 import { expect, test } from "@playwright/test";
 import type { Page, TestInfo } from "@playwright/test";
 import { answerOnce, decisionOrGameOver, gameOverLine, questionOf } from "./answer.ts";
-import { fixRandom, openOwnerGame } from "./start.ts";
+import { fixRandom, gentleAi, openOwnerGame } from "./start.ts";
 
 /**
  * A seed whose game against the Easy AI, answered as below, reaches Era 3 at both sizes. On the map the score track
@@ -49,6 +49,7 @@ test("each era wears its own theme: the terminal, then the news desk, then the d
 }, testInfo) => {
   test.setTimeout(300_000);
   await fixRandom(page, WHOLE_GAME_SEED);
+  await gentleAi(page);
   await openOwnerGame(page, "Play against the AI", "Easy");
   await page.getByRole("button", { name: "Play as LIO" }).click();
   await expect(questionOf(page)).toBeVisible();

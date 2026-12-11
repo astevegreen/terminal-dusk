@@ -5,7 +5,7 @@ import { hardAnswer } from "./hard.ts";
 import type { Clock } from "./hard.ts";
 import { mediumAnswer } from "./medium.ts";
 import { seededRandom } from "./random.ts";
-import { EASY_WEIGHTS } from "./weights/easy.ts";
+import { EASY_WEIGHTS, TUTORIAL_WEIGHTS } from "./weights/easy.ts";
 import { HARD_WEIGHTS } from "./weights/hard.ts";
 import { MEDIUM_WEIGHTS } from "./weights/medium.ts";
 
@@ -16,6 +16,16 @@ export type PlayerOptions = { now?: Clock };
 export function createEasyPlayer(ruleset: Ruleset, side: Side, seed: number): (view: PlayerView) => AnswerValue | null {
   const random = seededRandom(seed);
   return (view) => easyAnswer(ruleset, view, side, EASY_WEIGHTS, random);
+}
+
+/** The tutorial's gentler Easy player (TUTORIAL_WEIGHTS), built the same way. */
+export function createTutorialPlayer(
+  ruleset: Ruleset,
+  side: Side,
+  seed: number,
+): (view: PlayerView) => AnswerValue | null {
+  const random = seededRandom(seed);
+  return (view) => easyAnswer(ruleset, view, side, TUTORIAL_WEIGHTS, random);
 }
 
 /** A Medium player for `side`, built the same way as the Easy one. */
@@ -41,9 +51,12 @@ export function createHardPlayer(
 
 export type AiTier = "easy" | "medium" | "hard";
 
+/** A variant of a tier: "tutorial" makes Easy the tutorial's gentler one; Medium and Hard ignore it. */
+export type AiStyle = "tutorial";
+
 /** `tier` is Easy when left out. */
 export type AiRequest =
-  | { kind: "start"; ruleset: Ruleset; side: Side; seed: number; tier?: AiTier }
+  | { kind: "start"; ruleset: Ruleset; side: Side; seed: number; tier?: AiTier; style?: AiStyle }
   | { kind: "answer"; id: number; view: PlayerView };
 
 export type AiResponse = { kind: "answer"; id: number; value: AnswerValue | null };
@@ -61,6 +74,7 @@ export function createAiWorkerHandler(options: PlayerOptions = {}): (request: Ai
       try {
         if (request.tier === "hard") player = createHardPlayer(ruleset, side, seed, options);
         else if (request.tier === "medium") player = createMediumPlayer(ruleset, side, seed);
+        else if (request.style === "tutorial") player = createTutorialPlayer(ruleset, side, seed);
         else player = createEasyPlayer(ruleset, side, seed);
       } catch {
         player = null;

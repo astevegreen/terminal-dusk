@@ -72,6 +72,18 @@ describe("the Web Worker opponent", () => {
     ]);
   });
 
+  it("sends the tutorial style with the start when asked for it, and none otherwise (#1090)", () => {
+    vi.stubGlobal("Worker", FakeWorker);
+    createWorkerAi(fixtureRuleset, "sae", 3, "easy", "tutorial");
+    createWorkerAi(fixtureRuleset, "sae", 3, "easy");
+    expect(FakeWorker.made[0]?.sent).toEqual([
+      { kind: "start", ruleset: fixtureRuleset, side: "sae", seed: 3, tier: "easy", style: "tutorial" },
+    ]);
+    expect(FakeWorker.made[1]?.sent).toEqual([
+      { kind: "start", ruleset: fixtureRuleset, side: "sae", seed: 3, tier: "easy" },
+    ]);
+  });
+
   it("sends one answer request per call and matches each reply to its call by id", async () => {
     vi.stubGlobal("Worker", FakeWorker);
     const ai = createWorkerAi(fixtureRuleset, "sae", 42, "easy");

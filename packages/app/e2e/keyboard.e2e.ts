@@ -167,8 +167,8 @@ async function pastHoldsByKeyboard(page: Page, next: Locator, held: Held): Promi
 }
 
 /** A seed whose Fast game, answered as below, shows the player the rival's hand (fixRandom; 1 did until the opening
- *  before turn 1, #1073). */
-const SHOWS_A_HAND_SEED = 8;
+ *  before turn 1, #1073, and 8 until the AI's opening varied, #1104). */
+const SHOWS_A_HAND_SEED = 10;
 
 test("keyboard only at Fast moves: walk, shown hands and every move keep focus off the page to Game over", async ({
   page,

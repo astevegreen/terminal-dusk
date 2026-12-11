@@ -103,7 +103,15 @@ async function decide(live: Live): Promise<void> {
   const question = await questionOf(page).innerText();
   if (question.includes("play a card for its event or its points")) return play(live);
   if (/spend all \d+ points? on one action/.test(question)) {
-    if (wants(live, "decision card, play-as choice")) await check(live, "decision card, play-as choice");
+    if (wants(live, "decision card, play-as choice")) {
+      // From the whole map in every era, whatever region the last tap zoomed a phone into (#1090 moved that tap).
+      const region = page.getByRole("navigation", { name: "Region shown" });
+      if (await region.isVisible()) {
+        await page.getByTestId("map-area").getByRole("button", { name: "Whole map", exact: true }).click();
+        await expect(region).toBeHidden();
+      }
+      await check(live, "decision card, play-as choice");
+    }
     const place = playedCard(page).getByRole("button", { name: "Place influence", exact: true });
     if ((await place.count()) > 0 && (await tapAnswer(page, place))) return;
   } else if (question.includes("place 1 influence") && wants(live, "placing influence"))

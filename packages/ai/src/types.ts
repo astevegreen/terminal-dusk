@@ -1,7 +1,19 @@
 // Shared types of the AI package.
 
 /** How the evaluation weighs what it knows. Plain numbers, so a tier is just a data object. */
-export type Weights = { ops: number; rivalCard: number; noise: number };
+export type Weights = {
+  ops: number;
+  rivalCard: number;
+  noise: number;
+  /**
+   * Easy only (#1090): for an intervention, times its chance of a result of 1 or more; and with it set, an intervention
+   * with no chance, or that would be the side's own crisis, is skipped while anything else is legal. Left out, Easy
+   * picks among interventions on the noise alone, as before #1090.
+   */
+  odds?: number;
+  /** Easy only (#1090, #1104): for a placement, times how much better it leaves the board (boardValue). Left out, 0. */
+  place?: number;
+};
 
 /**
  * The Medium tier's weights: Easy's three, plus how it values the board it would leave (evaluate.ts) and Escalation
@@ -29,6 +41,8 @@ export type MediumWeights = Weights & {
   techIntervene: number;
   techExtraPlay: number;
   techOpening: number;
+  /** In the opening before turn 1, any placement scored within this of the best may be picked (#1104). */
+  openingSlack: number;
 };
 
 /**

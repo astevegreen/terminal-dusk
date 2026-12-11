@@ -3,10 +3,11 @@ import type { AnswerValue } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { easyAnswer } from "./easy.ts";
 import { createAiWorkerHandler, createEasyPlayer, createHardPlayer, createMediumPlayer } from "./player.ts";
+import { createTutorialPlayer } from "./player.ts";
 import type { AiRequest } from "./player.ts";
 import { seededRandom } from "./random.ts";
 import { newGame, ruleset } from "./test/testGames.ts";
-import { EASY_WEIGHTS } from "./weights/easy.ts";
+import { EASY_WEIGHTS, TUTORIAL_WEIGHTS } from "./weights/easy.ts";
 
 const view = viewFor(newGame(7), "lio");
 const ASKS = 12;
@@ -87,6 +88,25 @@ describe("the AI worker handler", () => {
     askAll(handler);
     handler(start(21));
     expect(askAll(handler).map((r) => r?.value)).toEqual(ask(createEasyPlayer(ruleset, "lio", 21)));
+  });
+});
+
+describe("the tutorial's Easy player (#1090)", () => {
+  it("is Easy with the tutorial's weights: the same, except that it places by chance, not by board value", () => {
+    expect(TUTORIAL_WEIGHTS).toEqual({ ...EASY_WEIGHTS, place: 0 });
+    const random = seededRandom(4);
+    const reference = Array.from({ length: ASKS }, () => easyAnswer(ruleset, view, "lio", TUTORIAL_WEIGHTS, random));
+    expect(ask(createTutorialPlayer(ruleset, "lio", 4))).toEqual(reference);
+  });
+
+  it("is what the worker handler makes when the start asks for the tutorial style; Medium ignores the style", () => {
+    const handler = createAiWorkerHandler();
+    handler({ kind: "start", ruleset, side: "lio", seed: 4, style: "tutorial" });
+    const replies = Array.from({ length: ASKS }, (_, id) => handler({ kind: "answer", id, view }));
+    expect(replies.map((r) => r?.value)).toEqual(ask(createTutorialPlayer(ruleset, "lio", 4)));
+    handler({ kind: "start", ruleset, side: "lio", seed: 1, tier: "medium", style: "tutorial" });
+    const medium = Array.from({ length: ASKS }, (_, id) => handler({ kind: "answer", id, view }));
+    expect(medium.map((r) => r?.value)).toEqual(ask(createMediumPlayer(ruleset, "lio", 1)));
   });
 });
 

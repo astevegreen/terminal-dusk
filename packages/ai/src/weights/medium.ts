@@ -32,4 +32,6 @@ export const MEDIUM_WEIGHTS: MediumWeights = {
   techExtraPlay: 2,
   /** Quantum Computing: the rival picks its opening card first, face up. Its era score counts as a region point. */
   techOpening: 0.5,
+  /** Opening placements within this of the best are picked at random, so the opening varies between games (#1104). */
+  openingSlack: 1,
 };

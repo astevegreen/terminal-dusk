@@ -12,6 +12,7 @@ import { seededRandom } from "./random.ts";
 import { drawVariants } from "./techRace.ts";
 import { newFirstDeckMapGame, newSixRegionMapGame } from "./test/mapGames.ts";
 import { playEasy } from "./test/playEasy.ts";
+import { applyTo } from "./test/testGames.ts";
 import type { TestState } from "./test/testGames.ts";
 import { WHOLE_GAMES_MS } from "./test/shared.ts";
 import { EASY_WEIGHTS } from "./weights/easy.ts";
@@ -73,6 +74,18 @@ function valueOf(state: TestState, side: Side): number {
   return attemptValue(FIRST_DECK_RULESET, view, hidden, side, MEDIUM_WEIGHTS);
 }
 
+/** Whether the card in play in `state` is `side`'s rival's. */
+function rivalCardInPlay(state: TestState, side: Side): boolean {
+  const card = FIRST_DECK_RULESET.cards.find((c) => c.id === state.public.inPlay[0]);
+  return card !== undefined && card.affiliation !== "neutral" && card.affiliation !== side;
+}
+
+/** Whether the program of the card in play in `state` still has steps after the one it is at (its event, say). */
+function eventStillToCome(state: TestState): boolean {
+  const source = state.public.inPlay[0];
+  return state.public.stack.some((f) => f.kind === "program" && f.source === source && f.next + 1 < f.steps.length);
+}
+
 const medium = (state: TestState, side: Side, seed: number) =>
   mediumAnswer(FIRST_DECK_RULESET, viewFor(state, side), side, MEDIUM_WEIGHTS, seededRandom(seed));
 
@@ -99,12 +112,39 @@ describe("the AI and the tech race", () => {
 
   // Runs Medium over every tech race menu in Easy's games, so its cost follows the games' shape (#664 made them
   // longer); the CI runner is slower when every package's tests run at once.
-  it("Medium never makes an attempt its own deck cannot win", () => {
+  // A menu whose card in play is the rival's is left out: there an attempt also cancels that card's event (engine
+  // actionMenu.ts, the techRace case), so even a hopeless one can be a sound play. The test below covers those menus.
+  // Owner's yes, #1090 (11 Dec 2026): "I approve your recommendations".
+  it("Medium never makes an attempt its own deck cannot win, when the card in play is not the rival's", () => {
+    let checked = 0;
     for (const menu of MENUS) {
       const side = techMenuSide(menu)!;
+      if (rivalCardInPlay(menu, side)) continue;
+      checked++;
       const hopeless = withDeck(menu, side, [1, 2, 3]);
       for (let seed = 1; seed <= 3; seed++) expect(isAttempt(medium(hopeless, side, seed))).toBe(false);
     }
+    expect(checked).toBeGreaterThan(0);
+  }, 30_000);
+
+  it("with the rival's card in play, an attempt cancels the rest of that card's program, and Medium counts it", () => {
+    const rivalMenus = MENUS.filter((menu) => rivalCardInPlay(menu, techMenuSide(menu)!) && eventStillToCome(menu));
+    expect(rivalMenus.length).toBeGreaterThan(0);
+    let chosen = 0;
+    for (const menu of rivalMenus) {
+      const side = techMenuSide(menu)!;
+      const hopeless = withDeck(menu, side, [1, 2, 3]);
+      const decision = hopeless.public.pending.find((d) => d.kind === "chooseAction")!;
+      const attempt: AnswerValue = { kind: "chooseAction", action: "techRace" };
+      const after = applyTo(FIRST_DECK_RULESET, hopeless, { decisionId: decision.id, side, value: attempt });
+      // The attempt fails (no number left reaches the step), and still the card's program has nothing left to run.
+      const attempted = after.events.find((e) => e.kind === "techRaceAttempted");
+      expect(attempted?.kind === "techRaceAttempted" && attempted.to === attempted.from).toBe(true);
+      expect(eventStillToCome(after.state)).toBe(false);
+      for (let seed = 1; seed <= 3; seed++) if (isAttempt(medium(hopeless, side, seed))) chosen++;
+    }
+    // An attempt that cannot move the marker is worth only what it cancels; Medium takes it somewhere, so it counts that.
+    expect(chosen).toBeGreaterThan(0);
   }, 30_000);
 
   for (const menuSide of ["sae", "lio"] as const) {

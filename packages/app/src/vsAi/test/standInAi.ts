@@ -1,6 +1,6 @@
-// Test helper: an opponent that calls the Easy AI directly instead of through a Web Worker. It counts what it
-// is asked, can hold its replies until the test releases them, and can be told to give a wrong answer.
-import { createEasyPlayer } from "@terminal-dusk/ai";
+// Test helper: an opponent that calls the Easy AI (or the tutorial's Easy) directly instead of through a Web Worker.
+// It counts what it is asked, can hold its replies until the test releases them, and can be told to give a wrong answer.
+import { createEasyPlayer, createTutorialPlayer } from "@terminal-dusk/ai";
 import type { AnswerValue, PlayerView } from "@terminal-dusk/engine";
 import type { AiTier, MakeAi } from "../aiOpponent.ts";
 
@@ -37,9 +37,10 @@ export function standInAi(options: StandInOptions = {}): StandIn {
       for (const send of now) send();
       return now.length;
     },
-    makeAi(ruleset, side, seed, tier) {
+    makeAi(ruleset, side, seed, tier, style) {
       standIn.tiers.push(tier);
-      const player = createEasyPlayer(ruleset, side, seed);
+      // The tutorial asks for its gentler Easy (#1090), as the worker would make it.
+      const player = (style === "tutorial" ? createTutorialPlayer : createEasyPlayer)(ruleset, side, seed);
       return {
         answer(view) {
           standIn.asked.push(view.public.pending.find((d) => d.side === side)?.id ?? "none");

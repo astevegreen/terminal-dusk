@@ -8,6 +8,7 @@ import { primeBonus } from "./command.ts";
 import { answerOps, namedCard } from "./easy.ts";
 import { boardValue } from "./evaluate.ts";
 import { guessHidden } from "./guess.ts";
+import { openingPick, placingOpening } from "./openingPlace.ts";
 import { crisisCost, forcedCrisis, safetyScore } from "./safety.ts";
 import { drawVariants } from "./techRace.ts";
 import type { MediumWeights } from "./types.ts";
@@ -131,7 +132,7 @@ export function bestScored(scored: readonly Scored[]): AnswerValue | null {
 
 /**
  * The best-scoring legal answer for `side` (scoredAnswers), or null when nothing is pending for it. The opening's bid
- * is a random one (bid.ts).
+ * is a random one (bid.ts), and an opening placement any one within `openingSlack` of the best (openingPlace.ts).
  */
 export function mediumAnswer(
   ruleset: Ruleset,
@@ -143,5 +144,8 @@ export function mediumAnswer(
   const bid = bidAnswer(ruleset, view, side, random);
   if (bid !== null) return bid;
   const scored = scoredAnswers(ruleset, view, side, weights, random);
-  return scored === null ? null : bestScored(scored);
+  if (scored === null) return null;
+  return placingOpening(view, side)
+    ? openingPick(view, side, scored, weights.openingSlack, random)
+    : bestScored(scored);
 }

@@ -92,3 +92,20 @@ describe("the tutorial match passes the lesson's asides to the coach panel (#832
     started.session.stop();
   });
 });
+
+describe("the tutorial's AI (#1090)", () => {
+  it("is asked for at the Easy tier in the tutorial style, the gentler Easy", () => {
+    const makeAi = vi.fn(standInAi().makeAi);
+    const started = createTutorialSession({
+      lesson: real,
+      edition: "free",
+      clock: () => 1_700_000_000_000,
+      newSeed: () => "tutorial-style-seed",
+      newAiSeed: () => 5,
+      makeAi,
+    });
+    expect(makeAi).toHaveBeenCalledTimes(1);
+    expect(makeAi.mock.calls[0]?.slice(3)).toEqual(["easy", "tutorial"]);
+    started.session.stop();
+  });
+});

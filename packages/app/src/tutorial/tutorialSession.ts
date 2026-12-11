@@ -29,7 +29,8 @@ export function createTutorialSession(inputs: TutorialSessionInputs): TutorialSe
     gameSeed: newSeed(),
     aiSeed: newAiSeed(),
     clock,
-    makeAi,
+    // The tutorial's gentler Easy (#1090): it places by chance in play, so a learner is not out-massed.
+    makeAi: (ruleset, side, seed, tier) => makeAi(ruleset, side, seed, tier, "tutorial"),
     tier: "easy",
     ruleset: firstDeckRuleset,
     label: firstDeckCardName,

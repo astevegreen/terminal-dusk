@@ -11,7 +11,11 @@ import type { TestState } from "./test/testGames.ts";
 import { WHOLE_GAMES_MS, once } from "./test/shared.ts";
 import { EASY_WEIGHTS } from "./weights/easy.ts";
 
-const MAP_GAMES = 50;
+/**
+ * Enough games that a tied realignment turns up: Easy realigns less since it weighs its interventions' odds (#1090),
+ * and 50 games of it held no tie.
+ */
+const MAP_GAMES = 100;
 const POINTS_GAMES = 20;
 /** The random seeds Easy is asked again with at a realign decision. */
 const RETRIES = 5;

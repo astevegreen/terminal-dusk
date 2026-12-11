@@ -9,7 +9,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { playToGameOver } from "./finishGame.ts";
 import { menuClick } from "./menu.ts";
-import { fixRandom } from "./start.ts";
+import { fixRandom, gentleAi } from "./start.ts";
 import { movedAcrossThemes, movedBetween } from "./states/compareBoxes.ts";
 import { closeLifted } from "./states/era1Views.ts";
 import { recordEraSwitches, themeNow } from "./states/eraSwitch.ts";
@@ -28,8 +28,9 @@ import type { Box } from "./states/stateChecks.ts";
 import { checkState, finish, newRun } from "./states/stateChecks.ts";
 
 /** A seed whose game reaches Era 3 and shows each era's longest card in a hand, Discard or Removed by that era's end
- *  (of seeds 1 to 9, only 4 and 5 did until the opening before turn 1, #1073; now 8 does, and 2, 3, 13 and 16 do not). */
-const SEED = 8;
+ *  (of seeds 1 to 9, only 4 and 5 did until the opening before turn 1, #1073; 8 until the gentler Easy played it,
+ *  #1090; of 1 to 22 now only 14 does). */
+const SEED = 14;
 const ERAS = ["era-1", "era-2", "era-3"] as const;
 
 /** A theme change that started nothing and moved nothing. */
@@ -63,6 +64,7 @@ test("a replay wears each era's theme, keeps each era's screens whole, and chang
   // some 30 checks; three times that for a slower CI machine.
   test.setTimeout(300_000);
   await fixRandom(page, SEED);
+  await gentleAi(page);
   await recordEraSwitches(page);
   await playToGameOver(page);
   await menuClick(page, "Watch replay");

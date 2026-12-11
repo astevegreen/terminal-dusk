@@ -27,8 +27,9 @@ const bannerText = async (page: Page): Promise<string> => (await banner(page).te
 const MENU = /: spend all \d+ points? on one action/;
 const PLACING = /: place 1 influence \(\d+ points? left\)/;
 const REALIGN = /: realign \(\d+ attempts? left\)/;
-/** A seed whose game offers LIO an intervention and a realignment well before it can end (#505). */
-const INTERVENE_SEED = 1;
+/** A seed whose game offers LIO an intervention and a realignment well before it can end (#505; 1 did until the AI's
+ *  opening varied, #1104). */
+const INTERVENE_SEED = 2;
 
 async function shoot(page: Page, testInfo: TestInfo, name: string): Promise<void> {
   const viewport = page.viewportSize()!;

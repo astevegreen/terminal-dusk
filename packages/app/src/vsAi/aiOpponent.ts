@@ -12,5 +12,8 @@ export type AiOpponent = {
 /** How strong the AI plays (#508): the worker's `tier`, the same names as the AI package's AiTier. */
 export type AiTier = "easy" | "medium" | "hard";
 
-/** Makes an opponent playing `side` from `seed` at difficulty `tier`. */
-export type MakeAi = (ruleset: Ruleset, side: Side, seed: number, tier: AiTier) => AiOpponent;
+/** A variant of a tier (the AI package's AiStyle): "tutorial" is the tutorial's gentler Easy (#1090). */
+export type AiStyle = "tutorial";
+
+/** Makes an opponent playing `side` from `seed` at difficulty `tier`, in `style` when given. */
+export type MakeAi = (ruleset: Ruleset, side: Side, seed: number, tier: AiTier, style?: AiStyle) => AiOpponent;
