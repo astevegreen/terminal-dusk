@@ -192,14 +192,16 @@ on scoring's numbers and the map; its tech race links are below.
     counted at the end of each turn. Only the points spent on interventions count: a card played for its event,
     placing influence, realigning and tech race attempts add nothing. A side short of the requirement has a
     credibility gap, and the score track moves a fixed amount towards its rival. The log shows each gap.
-  - **Built this way, for the owner to confirm with the numbers** (#1068; not the owner's words): the count reads
-    Escalation as it stands at the turn's end, before it falls by 1; when both sides are short, the track moves by
-    the difference, as a region's score does; and an intervention paid for by a card event's points still counts,
-    since it is an intervention.
-  - **Open: the numbers** (owner, 11 Dec 2026: "settle credibility numbers later"): the band edges, the requirement
-    in each band and how far a gap moves the track. They are scenario data (`map.credibility`), and every shipped
-    scenario leaves Credibility off until the owner picks them; candidate tables and their runs are in
-    `docs/proposals/credibility.md`, "Numbers".
+  - **Built this way, confirmed with the numbers** (#1068; the owner's pick of table B on 11 Dec 2026 confirms them,
+    and he raised no change): the count reads Escalation as it stands at the turn's end, before it falls by 1; when
+    both sides are short, the track moves by the difference, as a region's score does; and an intervention paid for
+    by a card event's points still counts, since it is an intervention.
+  - **The numbers** (owner, 11 Dec 2026, in chat: "Table B"; #1071): at Escalation 0-2 a side must spend 3
+    intervention points a turn, at 3-4 it must spend 2, and at 5-6 none; a credibility gap moves the track 1 towards
+    the rival. They are scenario data (`map.credibility`, the file
+    `docs/proposals/credibility-numbers/b-middle.json`), and the six-region map scenario carries them, so Credibility
+    is on in every shipped scenario that plays on that map. The AI does not yet plan for Credibility
+    (`docs/follow-ups.md`). The runs behind the pick are in `docs/proposals/credibility.md`, "Numbers".
 - **Cards that move it** (owner, 22 Oct). Sixteen cards move Escalation by 1, on top of what each already does.
   Their design lines are rewritten in the card rewording pass (question 7).
   - **Raise:** Desert Storm Coalition, Second Chechen War, Taiwan Strait Crisis (Era 1); ABM Treaty Withdrawal,
@@ -270,4 +272,5 @@ Decided by the owner on 28 October 2026, choosing between the options in `docs/p
 5. Credibility's numbers, once scoring's numbers are known. Plays per turn is known since 21 Nov 2026 (2 per
    side, `docs/design/core-loop.md`). Owner, 11 Dec 2026, in chat: the numbers come later, from a balance pass once
    the engine has Credibility (`docs/proposals/credibility.md`, option 1). The shape is decided and built (#1068;
-   "Escalation", Credibility); the numbers wait on the owner's pick from that proposal's "Numbers" section.
+   "Escalation", Credibility). Answered 11 Dec 2026 (owner, in chat: "Table B"): 3 / 2 / 0 by Escalation band, a gap
+   moves the track 1, on in the six-region map scenario (#1071).

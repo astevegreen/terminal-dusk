@@ -105,8 +105,10 @@ describe("its coaching lines", () => {
   });
 
   it("are every quoted line of chapters 1-7 and the asides, in order, word for word with the doc's example numbers", () => {
-    const lines = quotes(section("**1. Opening cards and events**", "## Not decided yet"));
-    expect(lines).toHaveLength(25);
+    const lines = quotes(
+      section("**1. Opening cards and events**", "The hint stays until the first step of the next chapter shows"),
+    );
+    expect(lines).toHaveLength(26);
     const asides = (lesson.asides ?? []).map((a) => a.say);
     expect([...steps.flatMap((s) => said(s.say)), ...asides].map((l) => fill(l))).toEqual(lines);
   });

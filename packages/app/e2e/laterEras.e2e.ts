@@ -14,8 +14,8 @@ import { walkLaterEras } from "./states/laterEraRoute.ts";
 import { BASELINE_STATES, ERA_THEMES, LATER_ERA_STATES, LIVE_STATES } from "./states/laterEraStates.ts";
 import { finish, newRun } from "./states/stateChecks.ts";
 
-/** The seed whose game lasts all 10 turns and reaches every listed state (fixRandom; eraThemes.e2e.ts plays it too). */
-const SEED = 6;
+/** The seed whose game lasts all 10 turns and reaches every listed state (fixRandom; seed 6 lasted 10 turns until Credibility came on, #1071). */
+const SEED = 1;
 
 test("each Era 2 and Era 3 game screen keeps its text whole and its tap targets large, and changing era moves nothing", async ({
   page,

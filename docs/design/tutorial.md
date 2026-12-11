@@ -160,6 +160,9 @@ points from the game, which keeps chapter 3's promise true (owner, 27 Nov 2026, 
   4, East and South Asia closes as well, and at 5, Europe. Placing is never blocked. Escalation falls by 1 at each
   turn's end. At 6 there is a crisis: whoever caused it draws from their deck, loses that much score, and Escalation
   drops back to 3."
+- "Credibility: at each turn's end, each side must have spent intervention points that turn: 3 while Escalation is
+  0 to 2, 2 while it is 3 or 4, and none at 5 or 6. A side that falls short gives its rival 1 step on the score
+  track. Placing influence, realigning, playing a card for its event and the tech race do not count."
 - "Play Budapest Memorandum for its 2 points and realign: each point is one attempt, on a country where SAE has
   influence, in a region that is still open."
 - "Both sides draw. Each side adds 1 for each neighbouring country it controls, 1 if it has more influence there,
@@ -206,7 +209,3 @@ points from the game, which keeps chapter 3's promise true (owner, 27 Nov 2026, 
 - "Unified command: SAE's card played for points counted 1 more. Chapter 7 explains."
 
 The hint stays until the first step of the next chapter shows (owner, 27 Nov 2026, in chat).
-
-## Not decided yet
-
-- Credibility is left out until its numbers are decided (docs/design/map-and-points.md, "Escalation").

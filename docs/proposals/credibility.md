@@ -3,8 +3,10 @@ Proposal, not a rule
 **Decided 11 Dec 2026 (owner, in chat: "Agree with your recommendation to settle credibility numbers later"):
 option 1, the numbers come later, from a balance pass once the engine has Credibility.** The shape (the example in
 option 1: a requirement by Escalation band, counted at turn end, interventions only) was picked the same day (owner,
-in chat: "1") and is built (#1068; `docs/design/map-and-points.md`, "Escalation"), switched off in every shipped
-scenario. The numbers wait on the owner's one-line pick in "Numbers" below.
+in chat: "1") and is built (#1068; `docs/design/map-and-points.md`, "Escalation"), first switched off in every shipped
+scenario. **The numbers: table B (owner, 11 Dec 2026, in chat: "Table B"; #1071)**, which also confirms the three
+details the build chose (`docs/design/map-and-points.md`, "Built this way"); Credibility is on in the six-region map
+scenario with it.
 
 # Credibility's missing numbers
 
@@ -60,12 +62,12 @@ Read the Map table's "intervene points" column. Commit `e7c49a09` (10 Dec 2026).
 
 ## Numbers
 
-**Pick one line:** **B** (recommended), A, C, or "none yet". The pick also confirms three details the build chose
+**Picked: B** (owner, 11 Dec 2026, in chat: "Table B"; the options were B (recommended), A, C, or "none yet"). The pick also confirms three details the build chose
 (`docs/design/map-and-points.md`, "Built this way"): Escalation is read before its end-of-turn fall, both sides short
 moves the track by the difference, and an intervention paid for by a card event's points counts; say so if any
 should change. Each table is a file in
-`docs/proposals/credibility-numbers/`; once picked, a task copies it into the shipped scenarios' map data, which turns
-Credibility on, and the tutorial's "Not decided yet" line goes.
+`docs/proposals/credibility-numbers/`; the pick was copied into the six-region map scenario's map data (#1071), which
+turned Credibility on, and the tutorial's "Not decided yet" line went.
 
 | Table                  | Escalation 0-2 | Escalation 3-4 | Escalation 5-6 | Gap moves the track |
 | ---------------------- | -------------- | -------------- | -------------- | ------------------- |
