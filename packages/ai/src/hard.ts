@@ -8,6 +8,7 @@ import type { AnswerValue, PlayerView, Ruleset, Side } from "@terminal-dusk/engi
 import { bidAnswer } from "./bid.ts";
 import { guessHidden, withRivalPick } from "./guess.ts";
 import { bestScored, scoredAnswers } from "./medium.ts";
+import { openingPick, placingOpening } from "./openingPlace.ts";
 import type { Scored } from "./medium.ts";
 import { seededRandom } from "./random.ts";
 import { rollout } from "./rollout.ts";
@@ -29,8 +30,8 @@ const byScore = (scored: readonly Scored[]): AnswerValue[] =>
 
 /**
  * Hard's answer for `side`, or null when nothing is pending for it. The opening's bid is a random one (bid.ts), never
- * searched. A decision whose answers are not all card plays
- * or passes gets Medium's answer. Otherwise the top `weights.candidates` answers by Medium's score are each played out
+ * searched, and an opening placement is picked as Medium picks it (openingPlace.ts). A decision whose answers are not
+ * all card plays or passes gets Medium's answer. Otherwise the top `weights.candidates` answers by Medium's score are each played out
  * (rollout) on `weights.guesses` guessed hidden parts, guess by guess, every candidate on a guess facing the same luck.
  * The best average over the finished guesses wins, ties going to Medium's order; with no finished guess, Medium's
  * best. With `now`, the search stops once `weights.timeMs` milliseconds have passed, dropping a half-finished guess.
@@ -47,6 +48,7 @@ export function hardAnswer(
   if (bid !== null) return bid;
   const scored = scoredAnswers(ruleset, view, side, weights, random);
   if (scored === null) return null;
+  if (placingOpening(view, side)) return openingPick(view, side, scored, weights.openingSlack, random);
   if (!scored.every((entry) => searched(entry.answer))) return bestScored(scored);
   const candidates = byScore(scored).slice(0, weights.candidates);
   if (candidates.length <= 1) return candidates[0] ?? null;
