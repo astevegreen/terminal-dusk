@@ -43,11 +43,11 @@ function ScoreTrackInner({
   return (
     <div className="track-score">
       <span className="sr-only">{`LIO wins at LIO ${end}`}</span>
-      <div
+      <div // NOSONAR: role="meter" on a div: a native <meter> cannot hold the marker span
         className="track-bar"
         role="meter"
         aria-label="Score track"
-        aria-valuemin={-end}
+        aria-valuemin={-end} // NOSONAR: a whole number, negated
         aria-valuemax={end}
         aria-valuenow={shown}
         aria-valuetext={scoreText(shown)}
