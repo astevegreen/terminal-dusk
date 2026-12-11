@@ -332,6 +332,8 @@ export async function decisionOrGameOver(page: Page): Promise<void> {
  */
 export async function nextDecision(page: Page): Promise<void> {
   await pastHolds(page, yourDecision(page));
+  // The opening picks hide the card in play while they show (#1091): a player presses Continue to see it.
+  await closeOpeningPanel(page);
 }
 
 /**

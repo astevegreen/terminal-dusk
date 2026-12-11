@@ -6,6 +6,7 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { decisionPrompts } from "./decisionPrompts.tsx";
 import { promptProps } from "./test/promptProps.ts";
+import { buttonsOf } from "./testMode/promptTree.ts";
 
 const placing = (side: Decision["side"]): Decision => ({
   id: "d4",
@@ -43,11 +44,23 @@ describe("the opening's placing prompt says who places first (#1086)", () => {
   });
 });
 
-describe("the order question for a rival's card names the tech race (#1083)", () => {
-  const order: Decision = { id: "d1", side: "lio", kind: "rivalEventOrder", options: {} };
-  it("says only Points first lets the points go to the tech race, which cancels the event (the engine's rule)", () => {
-    const out = renderToString(createElement(decisionPrompts.rivalEventOrder, promptProps(order)));
-    expect(out).toContain("before or after your points?");
-    expect(out).toContain("Only with Points first can they go to the tech race, which cancels the event.");
+describe("the spend button for a rival's card names the tech race (#1083)", () => {
+  const play: Decision = {
+    id: "d0",
+    side: "lio",
+    kind: "playCardAs",
+    options: { from: "hand", uses: { own: ["event", "points"], rival: ["points"], neutral: [] } },
+  };
+  it("says the rival's event happens unless the points go to the tech race, which cancels it (the engine's rule)", () => {
+    const props = {
+      ...promptProps(play),
+      hand: ["r"],
+      place: { card: "r" },
+      onAnswer: () => {},
+      affiliation: () => "sae" as const,
+    };
+    expect(buttonsOf(createElement(decisionPrompts.playCardAs, props)).map((b) => b.text)).toEqual([
+      "Spend the points (SAE's event happens unless you tech race)",
+    ]);
   });
 });
