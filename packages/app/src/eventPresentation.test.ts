@@ -48,13 +48,13 @@ describe("eventPresentation", () => {
     });
     expect(line).toBe("LIO drew Card C7.");
   });
-  it("logs the opening cards in resolve order, each with who picked it", () => {
+  it("logs the lead cards in resolve order, each with who picked it", () => {
     const picks = [
       { card: "c9", by: "sae" },
       { card: "c3", by: "lio" },
     ] as const;
     expect(say({ kind: "openingRevealed", visibility: "public", picks: [picks[0], picks[1]] })).toBe(
-      "Opening cards: SAE picked Card C9, then LIO picked Card C3.",
+      "Lead cards: SAE picked Card C9, then LIO picked Card C3.",
     );
   });
   it("logs a hidden draw without any card", () => {

@@ -78,7 +78,7 @@ async function pickCountryByKeyboard(page: Page): Promise<boolean> {
  * move to the next card.
  */
 async function answerByKeyboard(page: Page): Promise<void> {
-  // The opening picks panel hides the card in play (#1091): a keyboard player presses its Continue first.
+  // The lead cards panel hides the card in play (#1091): a keyboard player presses its Continue first.
   const picks = page.getByTestId("opening-panel");
   if (await picks.isVisible()) {
     await tabTo(page, "Continue");

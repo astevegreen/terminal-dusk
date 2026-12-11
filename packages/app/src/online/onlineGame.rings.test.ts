@@ -7,14 +7,14 @@ import { clockWith, onlineRig, play, poll } from "./test/onlineRig.ts";
 const BOTH = clockWith({ lio: 111_000, sae: 222_000 });
 
 describe("createOnlineGame: the deadline rings", () => {
-  it("has a ring for each side during the turn's opening pick, with the match's deadline length", async () => {
+  it("has a ring for each side during the turn's lead card, with the match's deadline length", async () => {
     const r = onlineRig("alice", { clock: BOTH });
     await settle();
     expect(r.game.getSnapshot().frame?.view.public.pending.map((d) => d.side)).toEqual(["lio", "sae"]);
     expect(r.game.getSnapshot().rings).toEqual({ lio: { at: 111_000, days: 3 }, sae: { at: 222_000, days: 3 } });
   });
 
-  it("drops the ring of a side once it has answered its part of the opening pick", async () => {
+  it("drops the ring of a side once it has answered its part of the lead card", async () => {
     const r = onlineRig("alice", { clock: BOTH });
     await settle();
     await play(r);

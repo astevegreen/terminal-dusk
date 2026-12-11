@@ -72,7 +72,7 @@ describe("1. the strip reads: menu, LIO's side, turn and era, score track, Escal
     ]);
   });
   it("marks the viewer's own chip with You, and neither for a spectator", () => {
-    // The fixture's frame is the turn's opening pick, so both sides are to move, and each chip says so to a screen
+    // The fixture's frame is the turn's lead card, so both sides are to move, and each chip says so to a screen
     // reader (#771).
     expect(strip).toMatch(
       /data-side="lio" data-to-move="true"><b>LIO<\/b><span class="side-chip-you">You<\/span><span class="sr-only">, to move<\/span>/,
@@ -176,7 +176,7 @@ const QUESTIONS: readonly { decision: Decision; question: string; buttons: strin
   { decision: { id: "d9", side, kind: "yesNo", options: {} }, question: "LIO: yes or no?", buttons: ["Yes", "No"] },
   {
     decision: { id: "d9", side, kind: "chooseCard", options: { from: "hand" } },
-    question: "LIO: pick an opening card",
+    question: "LIO: pick a lead card",
     buttons: [],
     hint: TAP_A_CARD,
   },

@@ -77,38 +77,38 @@ export const handNames = (page: Page): Promise<string[]> =>
   stripChips(page).locator(".strip-chip-name").allInnerTexts();
 
 /**
- * An opening pick. The first time, the AI's pick goes in first: the screen then has SAE's pick and hides it, so the
+ * A lead card. The first time, the AI's pick goes in first: the screen then has SAE's pick and hides it, so the
  * page is kept to check, once both are revealed, that SAE's card was nowhere in it. The second time, LIO picks first
- * and the screen waits for the AI. Either way the opening picks panel shows both, and is closed.
+ * and the screen waits for the AI. Either way the lead cards panel shows both, and is closed.
  */
 async function openingPick(walk: Walk): Promise<void> {
   const { page } = walk;
-  const aiFirst = unseen(walk, "opening pick, the AI's pick in and yours open");
-  const pickFirst = !aiFirst && unseen(walk, "opening pick, yours in and waiting for the AI");
+  const aiFirst = unseen(walk, "lead card, the AI's pick in and yours open");
+  const pickFirst = !aiFirst && unseen(walk, "lead card, yours in and waiting for the AI");
   if (!pickFirst) {
     await releaseOne(page);
     await expect(saeEmblem(page)).toHaveAttribute("data-lit", "false");
   }
   if (aiFirst) {
-    await check(walk, "opening pick, the AI's pick in and yours open");
+    await check(walk, "lead card, the AI's pick in and yours open");
     walk.secret = await page.content();
   }
   const [name] = await handNames(page);
   await lift(page, name!);
   if (unseen(walk, "lifted card")) await check(walk, "lifted card");
-  expect(await useLifted(page, ""), "the opening pick was taken").toBe(true);
+  expect(await useLifted(page, ""), "the lead card was taken").toBe(true);
   if (pickFirst) {
     await expect(banner(page).getByTestId("waiting")).toBeVisible();
-    await check(walk, "opening pick, yours in and waiting for the AI");
+    await check(walk, "lead card, yours in and waiting for the AI");
     await releaseOne(page);
   }
   await expect(openingPanel(page)).toBeVisible();
   if (aiFirst) await expectSecretKept(walk);
-  if (unseen(walk, "opening picks panel")) await check(walk, "opening picks panel");
+  if (unseen(walk, "lead cards panel")) await check(walk, "lead cards panel");
   await closeOpeningPanel(page);
 }
 
-/** SAE's opening pick, now revealed on the panel, was nowhere on LIO's screen while it was in but hidden. */
+/** SAE's lead card, now revealed on the panel, was nowhere on LIO's screen while it was in but hidden. */
 async function expectSecretKept(walk: Walk): Promise<void> {
   const picked = openingPanel(walk.page).getByRole("button", { name: /^SAE picked / });
   const name = (await picked.getAttribute("aria-label")) ?? (await picked.innerText());
@@ -172,7 +172,7 @@ async function decide(walk: Walk): Promise<void> {
   const { page } = walk;
   await closeOpeningPanel(page);
   const question = await questionOf(page).innerText();
-  if (question.includes("pick an opening card")) return openingPick(walk);
+  if (question.includes("pick a lead card")) return openingPick(walk);
   if (question.includes("play a card for its event or its points")) return play(walk);
   if (question.includes("before or after your points")) {
     if (unseen(walk, "decision card, Event first or Points first"))

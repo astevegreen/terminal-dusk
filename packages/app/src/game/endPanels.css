@@ -1,4 +1,4 @@
-/* The opening-picks and game-over panels (#779): in the middle of the screen over the map, 520 px wide on a phone,
+/* The lead-cards and game-over panels (#779): in the middle of the screen over the map, 520 px wide on a phone,
    scrolling only if the gift code area is opened on a phone. Every colour and size comes from the era theme's variables on .game. */
 .game .end-panel {
   position: absolute;
@@ -120,7 +120,7 @@
   }
 }
 /* The region header sits over the top of the map and would cover the top of a panel that fills the map's height on a
-   phone (844x390); while an opening-picks or game over panel shows, the header is hidden, not removed, so the map
+   phone (844x390); while a lead-cards or game over panel shows, the header is hidden, not removed, so the map
    keeps the room it measured. */
 .game:has(.end-panel) .dm[data-mode="map"]:has(.dm-world[data-whole]) > .dm-header {
   visibility: hidden;

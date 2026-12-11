@@ -27,7 +27,7 @@ of truth; change it in Notion and promote again. The special abilities were deci
     are unchanged: LIO's own deck only. It does not apply to a crisis draw (where a 1 is LIO's best
     result), and a crisis draw does not use up the once-per-turn redraw (owner, 21 Nov 2026, in chat: "Take all").
   - **SAE: Unified command.** After SAE plays one of its own cards for its event, the next card SAE plays for its
-    action points in the same turn counts 1 more. Only card plays after the opening cards count: an SAE opening
+    action points in the same turn counts 1 more. Only card plays after the lead cards count: an SAE lead
     card does not set it up (owner, 21 Nov 2026, in chat).
   - The numbers in them (SAE's 1 more, LIO's once per turn) stand (owner, 27 Nov 2026, in chat: "Keep both").
     The Medium-against-Medium run on the six-region map, with the AI playing for Unified command (#628), gave LIO
@@ -44,7 +44,7 @@ of truth; change it in Notion and promote again. The special abilities were deci
 
 - There are exactly two sides. Code should name them by a side ID (`lio` and `sae`), never by "player 1" and
   "player 2".
-- Turn order between the sides is in docs/design/core-loop.md (LIO plays first; ties on opening cards go to LIO).
+- Turn order between the sides is in docs/design/core-loop.md (LIO plays first; ties on lead cards go to LIO).
 
 ## Not decided yet
 

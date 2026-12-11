@@ -1,5 +1,5 @@
 // The test page behind turnCues.e2e.ts (#771): the real game screen, drawn from a real frame of the six-region game,
-// set through `window.turnPage` to your turn, the rival's turn, the turn's opening pick or the wait after your own
+// set through `window.turnPage` to your turn, the rival's turn, the turn's lead card or the wait after your own
 // pick, with or without an online deadline on both sides. The deadlines are set from the page's clock, which the
 // test controls.
 import { createRoot } from "react-dom/client";
@@ -36,7 +36,7 @@ const play = (side: Side): Decision => ({
 const start = firstFrame();
 const opening = start.view.public.pending;
 
-/** The frame for `state`: the opening pick is the game's own first frame. */
+/** The frame for `state`: the lead card is the game's own first frame. */
 const PENDING: Record<TurnState, Decision[]> = {
   opening,
   picked: opening.filter((d) => d.side === "sae"),

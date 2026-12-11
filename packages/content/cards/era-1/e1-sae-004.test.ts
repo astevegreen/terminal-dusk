@@ -23,7 +23,7 @@ describeCard("e1-sae-004", "Second Chechen War", [
     `,
   },
   {
-    it: "when LIO picks it as its opening card: SAE spends 2 instead of 3",
+    it: "when LIO picks it as its lead card: SAE spends 2 instead of 3",
     rival: "opening",
     story: `
       points:sae:2

@@ -57,12 +57,12 @@ The tech race is the fourth action on the menu (`map-and-points.md`, "Points and
 
 Powers add up: the side holding a step has its power and every power below it (owner: "Recommended fit").
 
-| Step                  | Power while held                                                                                                                             |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Networks and Orbit | +1 to the side's total in each realignment it starts                                                                                         |
-| 2. AI                 | +1 to the result of each of the side's interventions                                                                                         |
-| 3. Hypersonics        | one extra card play at the end of each turn (below); **entering** it raises Escalation by 1                                                  |
-| 4. Quantum Computing  | the rival must pick its opening card first, and this side sees it before picking its own; at each era's end, the score track moves 1 its way |
+| Step                  | Power while held                                                                                                                          |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Networks and Orbit | +1 to the side's total in each realignment it starts                                                                                      |
+| 2. AI                 | +1 to the result of each of the side's interventions                                                                                      |
+| 3. Hypersonics        | one extra card play at the end of each turn (below); **entering** it raises Escalation by 1                                               |
+| 4. Quantum Computing  | the rival must pick its lead card first, and this side sees it before picking its own; at each era's end, the score track moves 1 its way |
 
 - **The extra play** (owner: "Optional full play"). After both sides have made all their normal card plays for the
   turn, a side holding Hypersonics may play one more card from its hand. It is optional, and it is an ordinary
@@ -73,8 +73,8 @@ Powers add up: the side holding a step has its power and every power below it (o
   nothing. It happens every time the marker enters Hypersonics this way, not while it stays there.
 - **A crisis from Hypersonics** (owner: "The side that advanced"). If entering Hypersonics pushes Escalation to 6,
   the side whose attempt moved the marker caused the crisis, even when the card it spent was the rival's.
-- **The opening-card power.** At the start of a turn, the rival of the side holding Quantum Computing picks its
-  opening card first; the Quantum Computing side sees it, then picks its own. Which opening
+- **The lead-card power.** At the start of a turn, the rival of the side holding Quantum Computing picks its
+  lead card first; the Quantum Computing side sees it, then picks its own. Which lead
   card resolves first is unchanged (`core-loop.md`, "A turn", point 4).
 - **The era score** (owner: "After the regions"). At each era's end, after all six regions have scored, the side
   holding Quantum Computing moves the score track 1 toward itself. If that reaches its end of the track, it wins

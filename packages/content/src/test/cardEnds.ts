@@ -7,7 +7,7 @@ import { startCardGame } from "./playCard.ts";
 
 /**
  * How the card is used: its owner plays it for its event or for its points, the rival plays it for its points
- * (its event still runs, before the points), or its owner picks it as the opening card.
+ * (its event still runs, before the points), or its owner picks it as the lead card.
  */
 export type CardUse = "event" | "points" | "rivalPoints" | "opening";
 
@@ -67,7 +67,7 @@ export function whereCardEnds(id: CardId, use: CardUse): string {
 
 /**
  * The four tests of a once-only card: it leaves the game (`removed`) whenever its event happens (played for its
- * event, played by the rival for its points, or picked as an opening card), and goes to the discard pile when its
+ * event, played by the rival for its points, or picked as a lead card), and goes to the discard pile when its
  * own side plays it for its points only.
  */
 export function describeOnceOnly(id: CardId, name: string): void {
@@ -81,7 +81,7 @@ export function describeOnceOnly(id: CardId, name: string): void {
     it("played by the rival for its points, its event still runs and it is removed from the game", () => {
       expect(whereCardEnds(id, "rivalPoints")).toBe("removed");
     });
-    it("picked as an opening card, it is removed from the game", () => {
+    it("picked as a lead card, it is removed from the game", () => {
       expect(whereCardEnds(id, "opening")).toBe("removed");
     });
   });

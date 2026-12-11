@@ -116,7 +116,7 @@ describe("the panel of steps", () => {
     expect(powers[0]).toBe("+1 to the side's total in each realignment it starts");
     expect(powers[1]).toBe("+1 to the result of each of the side's interventions");
     expect(powers[2]).toContain("One extra card play at the end of each turn");
-    expect(powers[3]).toContain("The rival picks its opening card first");
+    expect(powers[3]).toContain("The rival picks its lead card first");
   });
 
   it("closes on a tap outside it, and with its own Close button", async () => {

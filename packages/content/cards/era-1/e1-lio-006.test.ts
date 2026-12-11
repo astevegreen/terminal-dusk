@@ -24,7 +24,7 @@ describeCard("e1-lio-006", "Desert Storm Coalition", [
     `,
   },
   {
-    it: "when SAE picks it as its opening card: LIO 3 only, no SAE -1 Ops",
+    it: "when SAE picks it as its lead card: LIO 3 only, no SAE -1 Ops",
     rival: "opening",
     story: `
       points:lio:3

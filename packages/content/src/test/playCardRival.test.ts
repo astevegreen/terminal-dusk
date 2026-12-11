@@ -39,8 +39,8 @@ describe("playCard: who plays the card under test", () => {
     ]);
   });
 
-  it("rival opening: the rival picks it as its opening card, its event happens, and the story starts there", () => {
-    // LIO picks SAE's card as its opening card: its event runs once both picks are in, then the four plays.
+  it("rival opening: the rival picks it as its lead card, its event happens, and the story starts there", () => {
+    // LIO picks SAE's card as its lead card: its event runs once both picks are in, then the four plays.
     expect(playCardDef(SMALL, { rival: "opening" })).toEqual([
       "byRival",
       "points:lio:2",

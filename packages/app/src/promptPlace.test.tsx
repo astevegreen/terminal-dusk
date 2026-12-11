@@ -110,7 +110,7 @@ describe("the other card decisions", () => {
     const d = decision("chooseCard", { from: "hand" });
     expect(drawn(d, { card: "b" })).toEqual({ texts: ["Choose this card"], sent: [{ kind: "chooseCard", card: "b" }] });
     expect(drawn(d, "banner").texts).toEqual([]);
-    expect(html(d, "thin")).toContain("LIO: pick an opening card");
+    expect(html(d, "thin")).toContain("LIO: pick a lead card");
   });
   it("discardCards from the hand: a single card is Discard this card", () => {
     const d = decision("discardCards", { from: "hand", count: 1 });

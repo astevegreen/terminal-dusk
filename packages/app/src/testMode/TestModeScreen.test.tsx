@@ -74,7 +74,7 @@ describe("test mode screen", () => {
       "Your decision",
       "SAE holds 7 cards",
       ">Rival 7</span>",
-      "LIO: pick an opening card",
+      "LIO: pick a lead card",
       "min-height:44px",
     ];
     for (const text of texts) expect(out).toContain(text);
@@ -97,7 +97,7 @@ describe("test mode screen", () => {
     const lines = session.getSnapshot().log.map(lineText);
     expect(lines.length).toBeGreaterThan(0);
     expect(lines.some((line) => line.startsWith("Marker Test card"))).toBe(true);
-    // A line that names no card is drawn as its words alone (the opening cards' line names two).
+    // A line that names no card is drawn as its words alone (the lead cards' line names two).
     const plain = lines.find((line) => line.startsWith("Marker Test card"));
     expect(plain).toBeDefined();
     expect(html(session)).toContain(`<li>${plain}</li>`);
@@ -130,7 +130,7 @@ describe("the viewer switch", () => {
     expect(out).not.toMatch(/\bt\d+\b/);
     expect(out).not.toContain("Test card 1,");
     // A screen that is asked nothing draws no question (#770; #771 names whose move it is).
-    expect(out).not.toContain("pick an opening card");
+    expect(out).not.toContain("pick a lead card");
     // Outside the map (whose region buttons zoom, for every viewer: issue #366), the buttons are Restart, the strip's
     // Menu with Details and the three viewer controls (#770), the two drawers' heads (L9, #489; L10, #490: the log's
     // Close and Pin, the Details panel's Close) and the hand strip's Discard, Removed (#774; their sheets are empty

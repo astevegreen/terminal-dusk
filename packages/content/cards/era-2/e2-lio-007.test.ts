@@ -54,7 +54,7 @@ describeCard("e2-lio-007", "Big Bang Enlargement 2004", [
     `,
   },
   {
-    it: "when SAE picks it as its opening card with no union founded: LIO 3 and nothing at turn end",
+    it: "when SAE picks it as its lead card with no union founded: LIO 3 and nothing at turn end",
     rival: "opening",
     story: `
       points:lio:3

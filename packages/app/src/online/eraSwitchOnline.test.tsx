@@ -139,7 +139,7 @@ describe("a live era start while playing online (#785)", () => {
     await render(<OnlineGameView snapshot={snapshotOf(mine, "mine")} game={game} {...display} />);
     expect(look()).toEqual({ page: "terminal", game: "terminal" });
     const before = kept();
-    // The opening pick is made by both sides at once, so both are to move and both have a ring.
+    // The lead card is made by both sides at once, so both are to move and both have a ring.
     expect(before.rings).toHaveLength(2);
 
     await render(<OnlineGameView snapshot={snapshotOf(started(mine, "era-3"), "mine")} game={game} {...display} />);

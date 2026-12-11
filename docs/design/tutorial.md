@@ -21,9 +21,9 @@ already decided in the other files in `docs/design/`; the tutorial adds no rule 
 
 ## Chapters in game order
 
-1. **Opening cards and events** (turn 1, the opening pick). Both sides pick in secret, and the picks are revealed
+1. **Lead cards and events** (turn 1, the lead card). Both sides pick in secret, and the picks are revealed
    together. The card with more action points goes first; on a tie, LIO's pick goes first, whichever side's card it
-   is. An opening card is used only for its event. SAE's event line stays until LIO's next play: it shows together
+   is. A lead card is used only for its event. SAE's event line stays until LIO's next play: it shows together
    with Maastricht's line, as SAE's event and LIO's come one straight after the other (owner, 28 Nov 2026, in chat:
    "Approve your recommendations").
 2. **Influence and control** (turn 1, LIO's first play). Play a card for its action points and place influence
@@ -64,11 +64,11 @@ The top 16 cards of the Era 1 draw pile are fixed, in this order; the other 13 E
 - **SAE's first hand (9-16):** e1-sae-002 Handover of Hong Kong, e1-sae-001 Battle of Mogadishu, e1-sae-003 Golden
   Shield, e1-sae-005 The Hanssen Leak, e1-sae-009 Belgrade Embassy Bombing, e1-sae-013 Cox Report, e1-neu-003
   Ruble Default, e1-neu-001 Rwandan Genocide.
-- SAE's opening pick needs no script: the Easy AI scores ops + 2 x random (`packages/ai/src/easy.ts`), so Handover
+- SAE's lead card needs no script: the Easy AI scores ops + 2 x random (`packages/ai/src/easy.ts`), so Handover
   of Hong Kong (4 points) always beats the rest of SAE's hand (2 or fewer). SAE's hand holds no LIO cards and no
   "LIO chooses" cards.
 - Chapters 1-6 name the card to play. Chapters 1-3 allow placing only, which keeps Crimea's SAE influence for
-  chapter 4. The opening picks of turns 2 and 3 are coached steps inside chapters 4 and 6.
+  chapter 4. The lead cards of turns 2 and 3 are coached steps inside chapters 4 and 6.
 
 ## Coaching words (owner, 27 Nov 2026, in chat: "Approve as written")
 
@@ -97,7 +97,7 @@ approve your recommendation").
 When Desert Storm Coalition's points are not 4, chapter 4's "With 4 points, a stability-2 country such as Crimea
 gives a result equal to your draw." becomes "With 3 points, a stability-2 country such as Crimea gives a result 1
 below your draw." ("2 below" at 2 points), with the points and the difference from the game (owner, 27 Nov 2026, in
-chat: "Approve both"; #700). At 1 point it reads "3 below your draw", and at 5 points (SAE's turn-2 opening can give
+chat: "Approve both"; #700). At 1 point it reads "3 below your draw", and at 5 points (SAE's turn-2 lead card can give
 LIO 1 more) "With 5 points, a stability-2 country such as Crimea gives a result 1 above your draw." (owner, 27 Nov
 2026, in chat, accepting the recommended words; #701).
 
@@ -117,10 +117,10 @@ cancel a rival card's event." becomes "Played this way, its
 event gives SAE 2 points and raises Escalation. Points spent on the tech race would have cancelled it.", with the
 points from the game, which keeps chapter 3's promise true (owner, 27 Nov 2026, in chat: "Approve").
 
-**1. Opening cards and events** (turn 1 opening; play Maastricht Treaty)
+**1. Lead cards and events** (turn 1 lead card; play Maastricht Treaty)
 
-- "Each turn starts with an opening card. You and SAE each pick one in secret, then both are shown together. An
-  opening card is used only for its event: its action points are not spent. Pick Maastricht Treaty."
+- "Each turn starts with a lead card. You and SAE each pick one in secret, then both are shown together. A
+  lead card is used only for its event: its action points are not spent. Pick Maastricht Treaty."
 - With LIO's event, shown together with the next line: "SAE picked Handover of Hong Kong. The card with more action points goes first: Hong Kong has 4
   and Maastricht 2, so SAE's event happens first. On a tie, LIO's pick would go first, whichever side's card it is."
 - "Maastricht gives you 1 point now. You can place where you already have influence (Taiwan), next to it, or next
@@ -146,7 +146,7 @@ points from the game, which keeps chapter 3's promise true (owner, 27 Nov 2026, 
 
 **4. Intervene and the Contingency deck** (turn 2)
 
-- Opening (play Partnership for Peace): "Turn 2: both hands fill back up to 8. Pick Partnership for Peace, and keep
+- Lead card (play Partnership for Peace): "Turn 2: both hands fill back up to 8. Pick Partnership for Peace, and keep
   Desert Storm Coalition, Budapest Memorandum and Second Chechen War for the next chapters."
 - "Play Desert Storm Coalition for its 4 points and intervene in any country where SAE has influence. It doesn't
   need to be next to yours."
@@ -174,7 +174,7 @@ points from the game, which keeps chapter 3's promise true (owner, 27 Nov 2026, 
 
 **6. The tech race** (turn 3)
 
-- Opening (play Arrest of Aldrich Ames): "Turn 3, the last of Era 1. Pick Arrest of Aldrich Ames: its event shows
+- Lead card (play Arrest of Aldrich Ames): "Turn 3, the last of Era 1. Pick Arrest of Aldrich Ames: its event shows
   you SAE's hand."
 - "Play Second Chechen War, SAE's card, on the tech race. Played any other way, its event would give SAE 2 points and
   raise Escalation. Points spent on the tech race cancel a rival card's event."
@@ -184,7 +184,7 @@ points from the game, which keeps chapter 3's promise true (owner, 27 Nov 2026, 
   once per turn."
 - "While the marker is on your side, you hold its step and every step below it. Networks and Orbit gives +1 in your
   realignments, and AI gives +1 on your interventions. Hypersonics gives an extra card play at the end of each turn,
-  and reaching it raises Escalation. Quantum Computing makes SAE pick its opening card first, where you can see it,
+  and reaching it raises Escalation. Quantum Computing makes SAE pick its lead card first, where you can see it,
   and moves the score 1 your way at each era's end. The first side to reach each step gets +1 on its next tech race
   draw."
 - Hint (turn 3, LIO's second play): "Your last play before Era 1 scores: look for regions where you are close to

@@ -29,7 +29,7 @@ describeCard("e3-lio-014", "Defence of Kyiv", [
     `,
   },
   {
-    it: "when SAE picks it as its opening card, SAE's points do not count 1 less",
+    it: "when SAE picks it as its lead card, SAE's points do not count 1 less",
     rival: "opening",
     story: `
       points:lio:2

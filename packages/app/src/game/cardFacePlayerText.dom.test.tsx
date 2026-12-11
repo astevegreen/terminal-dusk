@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // The player text on the three faces that share the card-face code (cardFace.tsx): the decision card's asking card, the
-// revealed hand's panel and the opening picks panel. Each shows the card's player text (#917) with its exact rules text
+// revealed hand's panel and the lead cards panel. Each shows the card's player text (#917) with its exact rules text
 // behind "Full rules" (#918), the first deck's words for the card, not a stand-in.
 import type { GameEvent } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
@@ -81,7 +81,7 @@ describe("the player text on the shared card face", () => {
     expectFace(page.querySelector('[data-testid="reveal-panel"]')!);
   });
 
-  it("shows on a card of the opening picks panel", async () => {
+  it("shows on a card of the lead cards panel", async () => {
     const frame = withMap(baseFrame());
     const revealed: GameEvent = {
       kind: "openingRevealed",

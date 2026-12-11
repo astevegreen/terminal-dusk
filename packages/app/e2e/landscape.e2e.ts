@@ -151,12 +151,12 @@ test("Details opens its panel, Close and Escape close it, and a new decision clo
   await expect(page.getByTestId("contingency")).toBeHidden();
   await expect(menu).toBeFocused();
 
-  // Left open, the panel closes by itself when SAE's opening pick arrives as a new decision. The switch, in the shut
+  // Left open, the panel closes by itself when SAE's lead card arrives as a new decision. The switch, in the shut
   // menu, is clicked from the script, as a tap or a key on the way to it would close the panel anyway.
   await openDetails(page);
   await expect(page.getByTestId("contingency")).toBeVisible();
   await page.getByRole("button", { name: "SAE", exact: true, includeHidden: true }).dispatchEvent("click");
-  await expect(questionOf(page)).toContainText("SAE: pick an opening card");
+  await expect(questionOf(page)).toContainText("SAE: pick a lead card");
   await expect(page.getByTestId("contingency")).toBeHidden();
   await expect(panel).toBeHidden();
 });

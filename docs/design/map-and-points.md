@@ -173,7 +173,7 @@ on scoring's numbers and the map; its tech race links are below.
 - **Crisis at 6** (owner, 22 Oct). Whoever caused it draws one card from its own Contingency deck and loses that
   many points of score. Escalation then drops back to 3 and play goes on.
   - **Who caused it:** the side whose intervention pushed Escalation to 6; for a card event, the player who played
-    the card, even when it is the rival's card (owner, 22 Oct: "The player who played it"). An opening pick counts
+    the card, even when it is the rival's card (owner, 22 Oct: "The player who played it"). A lead card counts
     as played by the side that picked it.
   - **The draw** is an ordinary draw (`contingency-deck.md`): the card is used up, counts toward the reshuffle,
     and everyone sees it. So a side can read its deck to judge what a crisis would cost it now. A high draw costs

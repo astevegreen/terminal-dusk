@@ -19,7 +19,7 @@ import type { GameNames } from "./displayText.ts";
  * One game-log line per event, naming cards and eras by `names` and sides as LIO and SAE. `countries`, on the
  * kinds that act on the map, names the countries the event touched, which the drawn map highlights (L2, #465).
  * `beat` is how many beats the event gets when a move plays (#885; game/movePlayer/): 1 for each kind the player
- * watches happen, 0 for the card draws, a plain marker, the opening picks (their panel shows them) and the regions scored
+ * watches happen, 0 for the card draws, a plain marker, the lead cards (their panel shows them) and the regions scored
  * (the scoring walk shows them); a kind whose events differ gives it per event (a lasting marker gets 1: its chip comes
  * in on it, #920). A beat lasts as long as the move speed says (moveSpeed.ts).
  */
@@ -134,9 +134,7 @@ export const eventPresentation: EventPresentation = {
   openingRevealed: {
     beat: 0,
     log: (event, names) =>
-      "Opening cards: " +
-      event.picks.map((p) => SIDE_NAME[p.by] + " picked " + names.card(p.card)).join(", then ") +
-      ".",
+      "Lead cards: " + event.picks.map((p) => SIDE_NAME[p.by] + " picked " + names.card(p.card)).join(", then ") + ".",
   },
   // A card played from a hand (#890): the rival's card is named, for its event or its points; the points themselves are
   // the pointsSpent line's, since a modifier may change them.

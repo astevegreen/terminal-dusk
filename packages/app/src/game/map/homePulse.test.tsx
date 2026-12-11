@@ -42,7 +42,7 @@ describe("the side to move's home box pulses", () => {
   it("pulses SAE's home box while SAE alone has a pending decision", () => {
     expect(pulsing(html(pubWith([decision("sae")])))).toEqual(["sae"]);
   });
-  it("pulses both home boxes during the opening pick", () => {
+  it("pulses both home boxes during the lead card", () => {
     expect(pulsing(html(pubWith([decision("lio", "chooseCard"), decision("sae", "chooseCard")])))).toEqual([
       "lio",
       "sae",

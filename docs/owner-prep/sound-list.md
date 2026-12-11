@@ -58,7 +58,7 @@ Lengths are suggestions in seconds. Keep the quiet, frequent ones short and soft
 
 `marker`, `pointsSpent`, `modifierEnded`, `triggerEnded`, `regionScored` and `openingRevealed` play nothing: they are
 bookkeeping or arrive beside an event that already sounds (a region's score comes with the score move, points spent
-with the influence they buy, and the opening picks panel plus the turn-start cue already mark the opening reveal).
+with the influence they buy, and the lead cards panel plus the turn-start cue already mark the opening reveal).
 
 ## Two things to know before you listen
 

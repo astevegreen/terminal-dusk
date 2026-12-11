@@ -16,7 +16,7 @@ export function sidesToMove(pub: Turn): Side[] {
   return SIDES.filter((side) => pub.pending.some((d) => d.side === side));
 }
 
-/** The decisions that are a play: the opening pick, a play, and the extra play. Any other is a decision. */
+/** The decisions that are a play: the lead card, a play, and the extra play. Any other is a decision. */
 const PLAYING: ReadonlySet<DecisionKind> = new Set<DecisionKind>(["chooseCard", "playCardAs", "extraPlay"]);
 
 function cueFor(pub: Turn, side: Side): string {

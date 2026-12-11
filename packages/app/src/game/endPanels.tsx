@@ -1,4 +1,4 @@
-// The two panels over the map (#779; the Panels row of docs/design/screen-layout.md): the opening picks once both are
+// The two panels over the map (#779; the Panels row of docs/design/screen-layout.md): the lead cards once both are
 // revealed, and the end of the game. Both read the frame and its events only. Memo-wrapped, as they hold hooks: the
 // hook-free test walkers step over them (see panels.tsx).
 import type { CardId } from "@terminal-dusk/engine";
@@ -29,7 +29,7 @@ export type EndPanelProps = {
   onHome?: (() => void) | undefined;
   /** Shown in the game over panel: a free game's Full Game offer (#668). */
   offer?: ReactNode;
-  /** The tutorial draws no Opening picks panel: its coach explains the picks (#1084). */
+  /** The tutorial draws no Lead cards panel: its coach explains the picks (#1084). */
   withoutOpeningPanel?: boolean | undefined;
 };
 
@@ -69,8 +69,8 @@ function OpeningPanelInner({ frame, label, affiliation, points, rules, art }: Re
   const chip = open && chipsOf([open.card], label, points, affiliation)[0];
   const first = picks[0];
   return (
-    <dialog open className="end-panel" aria-label="Opening picks" data-testid="opening-panel">
-      <h2>Opening picks</h2>
+    <dialog open className="end-panel" aria-label="Lead cards" data-testid="opening-panel">
+      <h2>Lead cards</h2>
       {chip ? (
         <CardFace chip={chip} rules={rules} art={art}>
           <div className="card-close-row">
@@ -102,7 +102,7 @@ function OpeningPanelInner({ frame, label, affiliation, points, rules, art }: Re
   );
 }
 
-/** The opening picks, revealed: both cards in the order they resolve, each opening whole when tapped. */
+/** The lead cards, revealed: both cards in the order they resolve, each opening whole when tapped. */
 export const OpeningPanel = memo(OpeningPanelInner);
 
 function GameOverPanelInner({ frame, onReplay, onNewGame, onHome, offer }: Readonly<{ frame: Frame } & EndPanelProps>) {

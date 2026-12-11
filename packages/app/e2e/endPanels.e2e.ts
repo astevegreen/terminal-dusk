@@ -26,10 +26,10 @@ async function startFreeGame(page: Page): Promise<void> {
   await expect(questionOf(page)).toBeVisible();
 }
 
-/** Answers every decision, closing each opening picks panel with Escape, until the game is over. */
+/** Answers every decision, closing each lead cards panel with Escape, until the game is over. */
 async function playToTheEnd(page: Page): Promise<void> {
   const over = gameOverLine(page);
-  const picks = page.getByRole("dialog", { name: "Opening picks" });
+  const picks = page.getByRole("dialog", { name: "Lead cards" });
   for (let step = 0; step < 300 && !(await over.isVisible()); step++) {
     await decisionOrGameOver(page);
     if (await over.isVisible()) break;
@@ -39,11 +39,11 @@ async function playToTheEnd(page: Page): Promise<void> {
   await walkToGameOverPanel(page);
 }
 
-test("the opening picks panel appears once both picks are revealed, fits, and closes with Escape", async ({
+test("the lead cards panel appears once both picks are revealed, fits, and closes with Escape", async ({
   page,
 }, info) => {
   await startFreeGame(page);
-  const panel = page.getByRole("dialog", { name: "Opening picks" });
+  const panel = page.getByRole("dialog", { name: "Lead cards" });
   await expect(panel).toHaveCount(0);
   for (let step = 0; step < 60 && !(await panel.isVisible()); step++) {
     await yourDecision(page).or(panel).first().waitFor();
