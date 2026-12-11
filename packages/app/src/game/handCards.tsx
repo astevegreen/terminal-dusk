@@ -98,7 +98,7 @@ const pointsSaid = (points: number, why: string | undefined): string =>
   why === undefined ? pointsWord(points) : `${pointsWord(points)} (${why})`;
 
 /** A chip's name for a screen reader: "Test card 1, 2 points, LIO card", with why its points changed (#914). Never
- *  just the card's name, which is the opening pick's button text on the lifted card. */
+ *  just the card's name, which is the lead card's button text on the lifted card. */
 export const chipName = ({ name, points, side, why }: StripChip): string =>
   [name, ...(points === undefined ? [] : [pointsSaid(points, why)]), `${sideWord(side)} card`].join(", ");
 

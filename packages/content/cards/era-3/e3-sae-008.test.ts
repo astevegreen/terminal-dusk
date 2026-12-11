@@ -34,7 +34,7 @@ describeCard("e3-sae-008", "Syrian Intervention", [
     story: syriaByLio("points"),
   },
   {
-    it: "when LIO picks it as its opening card, SAE spends 2 and no point at turn end",
+    it: "when LIO picks it as its lead card, SAE spends 2 and no point at turn end",
     rival: "opening",
     story: syriaByLio("opening"),
   },

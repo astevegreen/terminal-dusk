@@ -14,7 +14,7 @@ export const STEP_POWER: Readonly<Record<TechPower, string>> = {
   intervene: "+1 to the result of each of the side's interventions",
   extraPlay: "One extra card play at the end of each turn; entering it raises Escalation by 1",
   quantum:
-    "The rival picks its opening card first and this side sees it; at each era's end the score track moves 1 its way",
+    "The rival picks its lead card first and this side sees it; at each era's end the score track moves 1 its way",
 };
 
 /** The tech race as the screen draws it: the marker, the steps from parity outwards, the draw that moves it, and each

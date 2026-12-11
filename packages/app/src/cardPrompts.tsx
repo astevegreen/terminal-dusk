@@ -1,4 +1,4 @@
-// The prompts about cards: yes/no, the opening pick, plays, event order and discards (split from decisionPrompts.tsx).
+// The prompts about cards: yes/no, the lead card, plays, event order and discards (split from decisionPrompts.tsx).
 import type { CardId } from "@terminal-dusk/engine";
 import { SIDE_NAME } from "./displayText.ts";
 import { playChoices } from "./playChoices.ts";
@@ -39,7 +39,7 @@ export function YesNoPrompt(props: Readonly<PromptProps>) {
   );
 }
 
-/** The secret opening card pick: every card in the hand. */
+/** The secret lead card pick: every card in the hand. */
 export function ChooseCardPrompt({
   decision,
   hand,
@@ -58,7 +58,7 @@ export function ChooseCardPrompt({
   return (
     <Choices
       decision={decision}
-      question={`${SIDE_NAME[decision.side]}: pick an opening card`}
+      question={`${SIDE_NAME[decision.side]}: pick a lead card`}
       choices={choices}
       onAnswer={onAnswer}
       place={place}

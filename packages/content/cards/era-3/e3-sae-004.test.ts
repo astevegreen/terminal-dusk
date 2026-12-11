@@ -36,7 +36,7 @@ describeCard("e3-sae-004", "Full-Scale Invasion", [
     story: invasionByLio("points"),
   },
   {
-    it: "when LIO picks it as its opening card, LIO's points do not count 1 less",
+    it: "when LIO picks it as its lead card, LIO's points do not count 1 less",
     rival: "opening",
     story: invasionByLio("opening"),
   },

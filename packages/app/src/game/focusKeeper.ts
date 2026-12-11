@@ -1,13 +1,13 @@
 // Keyboard play's focus keeper (#1041): when the control the keyboard is on goes away (an answered decision's button, a
 // card in the hand once played, the move player's Skip between beats, the shown hand's panel once closed, the card in
-// play hidden under the opening picks), focus would fall to the page: the next Tab starts again from the top and a
+// play hidden under the lead cards), focus would fall to the page: the next Tab starts again from the top and a
 // screen reader goes quiet. The keeper puts it at once
 // on the control that matters most of those still on the screen. The screens' own focus moves (a new decision, the
 // scoring walk, the crisis banner) still run after it and win. Hook-free, so FocusingGameScreen owns the one effect.
 import { FIRST_CHOICE, MAP_CHOICE, STRIP_CHIP, ANY_CHIP } from "./decisionFocusRule.ts";
 
 /** What holds the move, in the order it goes over the screen: the crisis banner, the shown hand's Close, the walk; and
- *  the opening picks' Continue, which covers the card in play while the picks show (#1091). */
+ *  the lead cards panel's Continue, which covers the card in play while the lead cards show (#1091). */
 const HOLDS = [
   '[data-testid="crisis-banner"]',
   '[data-testid="reveal-close"]',
@@ -55,7 +55,7 @@ export function keepFocus(root: HTMLElement, decisionWaits: () => boolean): () =
   const check = (): void => {
     const at = doc.activeElement;
     const onPage = at === null || at === doc.body || at === doc.documentElement;
-    // A focused control put under `hidden`, not taken off (the card in play under the opening picks, #1091), keeps the
+    // A focused control put under `hidden`, not taken off (the card in play under the lead cards, #1091), keeps the
     // focus until the browser's next paint, which then drops it to the page with no change here to watch: it counts as
     // lost now. Only the attribute is read here, so a change never makes the browser lay out the page early.
     const hiddenNow = at !== null && at === last && at.closest("[hidden]") !== null;

@@ -95,7 +95,7 @@ describe("its first cards", () => {
 describe("its coaching lines", () => {
   it("are chapters 1-7, with the design doc's titles", () => {
     expect(lesson.chapters.map((c) => c.title)).toEqual([
-      "Opening cards and events",
+      "Lead cards and events",
       "Influence and control",
       "Rival cards",
       "Intervene and the Contingency deck",
@@ -107,7 +107,7 @@ describe("its coaching lines", () => {
 
   it("are every quoted line of chapters 1-7 and the asides, in order, word for word with the doc's example numbers", () => {
     const lines = quotes(
-      section("**1. Opening cards and events**", "The hint stays until the first step of the next chapter shows"),
+      section("**1. Lead cards and events**", "The hint stays until the first step of the next chapter shows"),
     );
     expect(lines).toHaveLength(27);
     const asides = (lesson.asides ?? []).map((a) => a.say);

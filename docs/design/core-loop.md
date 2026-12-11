@@ -32,19 +32,19 @@ Owner, 11 Dec 2026, in chat (docs/proposals/opening-placement.md quotes each ans
 
 1. **Refill.** At the start of each turn, both players refill their hands to the hand size (see "Refilling
    hands" below).
-2. **Opening cards.** Then both players pick one card from their hand at the same time, in secret. Neither
+2. **Lead cards.** Then both players pick one card from their hand at the same time, in secret. Neither
    player sees the other's pick until both have picked. A player may pick one of their rival's cards. The one
    exception: a side holding the tech race's Quantum Computing step sees its rival's pick first
    (docs/design/tech-race.md).
-3. **Reveal.** Both opening cards are revealed together.
-4. **Order.** The opening card with more action points resolves first. If both have the same action points,
+3. **Reveal.** Both lead cards are revealed together.
+4. **Order.** The lead card with more action points resolves first. If both have the same action points,
    the card LIO picked resolves first, whichever side's card it is.
-5. **Opening cards are events only.** Each opening card resolves as its event. Its action points are not spent.
-   A rival's card picked as an opening card resolves as the rival's event, exactly as if the rival had played it,
+5. **Lead cards are events only.** Each lead card resolves as its event. Its action points are not spent.
+   A rival's card picked as a lead card resolves as the rival's event, exactly as if the rival had played it,
    except that its Contingency draws from the rival's own deck come from the World deck, and bonuses follow the
    side that picked it: the rival's never apply, and the picking side's apply only to draws from its own deck
    (docs/design/contingency-deck.md, "The World deck" and "Whose bonuses apply").
-6. **Card plays.** After the opening cards, the players take turns playing one card at a time, until each side
+6. **Card plays.** After the lead cards, the players take turns playing one card at a time, until each side
    has made **2 plays** (owner, 21 Nov 2026: docs/proposals/era-lengths.md, question 2). LIO plays
    first in every turn, so the order is LIO, SAE, LIO, SAE. A side holding the tech race's Hypersonics step then
    makes one extra play (docs/design/tech-race.md).
@@ -55,7 +55,7 @@ Owner, 11 Dec 2026, in chat (docs/proposals/opening-placement.md quotes each ans
   draw pile**. The draw pile holds any side's cards and neutral cards. Cards still in a hand stay there and
   count toward the hand size.
 - **When.** If a new era starts on this turn, its cards are shuffled into the draw pile first
-  (docs/design/eras.md). Then the hands refill. Then the opening picks are made.
+  (docs/design/eras.md). Then the hands refill. Then the lead cards are picked.
 - **The first hand.** There is no separate deal. The first era's cards start in the shuffled draw pile, and the
   refill at the start of turn 1 deals each side its first hand.
 - **When the draw pile runs out** while a side still needs cards, the discard pile is shuffled to become the new
@@ -84,18 +84,18 @@ Owner, 11 Dec 2026, in chat (docs/proposals/opening-placement.md quotes each ans
   cards), it passes the rest of its plays for the turn. The other side makes its remaining plays as usual, and the
   turn then goes on to its end. Cards come back to a hand only at the next turn's refill (owner, 7 Nov 2026:
   "player passes the rest of their plays").
-- **Who answers a choice in an event.** Each choice goes to the side the card names, for opening cards and
+- **Who answers a choice in an event.** Each choice goes to the side the card names, for lead cards and
   card plays alike. A card names LIO or SAE, never "the player who played this card", so who played a card
   never changes who answers. Example: SAE plays an LIO card whose event says "SAE chooses a country"; SAE chooses.
 - **Neutral events.** A neutral card's event works like any other card's: each choice goes to the side the card
-  names (LIO, SAE or both). A neutral card can be an opening pick; it then resolves as its event, like any
-  opening card. A neutral card played for its action points has no event (owner, 18 Oct, decision 17 option c).
+  names (LIO, SAE or both). A neutral card can be a lead card; it then resolves as its event, like any
+  lead card. A neutral card played for its action points has no event (owner, 18 Oct, decision 17 option c).
   For whose Contingency deck a neutral event draws from, see docs/design/contingency-deck.md.
 - **The new action.** One new kind of action sits alongside the familiar ones: the tech race. A side spends a
   card's action points to move up the tech race track (owner, 22 Oct; docs/design/map-and-points.md). The track
   is decided in docs/design/tech-race.md (owner, 28 Oct). Two of its steps change this loop while a side holds
   them: Hypersonics gives an extra card play after the normal plays, and Quantum Computing makes the rival pick
-  its opening card first, in view of the Quantum Computing side.
+  its lead card first, in view of the Quantum Computing side.
 
 ## Undo
 
@@ -104,7 +104,7 @@ Owner, 11 Dec 2026, in chat (docs/proposals/opening-placement.md quotes each ans
 
 ## For the engine
 
-- The opening picks are one simultaneous decision group (docs/architecture.md, Decision 1). A side's pick is
+- The lead cards are one simultaneous decision group (docs/architecture.md, Decision 1). A side's pick is
   held in its own private compartment ("own unrevealed picks", Decision 2), so the other side and spectators
   can't see it until both are in. While a side holds the tech race's Quantum Computing step, the picks are
   sequential instead: the rival picks first, and its pick is shown only to the Quantum Computing side, never in
@@ -120,7 +120,7 @@ Owner, 11 Dec 2026, in chat (docs/proposals/opening-placement.md quotes each ans
 - The engine refuses a scenario whose hand size is smaller than 1 + plays per turn (a side could not make all its
   plays), or whose first era has fewer cards that stay in the game than twice the hand size (see "Refilling
   hands").
-- The 16 Oct stopgap (a neutral card only for its action points, never an opening pick) is lifted by the
+- The 16 Oct stopgap (a neutral card only for its action points, never a lead card) is lifted by the
   neutral events rule above (owner, 18 Oct). Neutral cards in card data now carry events like other cards.
 - In card data, the side that answers a choice is LIO, SAE or both. There is no value meaning "whoever played
   the card" (owner, 16 Oct).

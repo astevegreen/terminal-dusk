@@ -24,7 +24,7 @@ describeCard("e2-sae-003", "Olympic Summer 2008", [
     `,
   },
   {
-    it: "when LIO picks it as its opening card: SAE 3 only, no SAE +1 Ops",
+    it: "when LIO picks it as its lead card: SAE 3 only, no SAE +1 Ops",
     rival: "opening",
     story: `
       points:sae:3

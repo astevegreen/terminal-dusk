@@ -23,7 +23,7 @@
   "chapters": [
     {
       "id": "opening",
-      "title": "Opening cards and events",
+      "title": "Lead cards and events",
       "steps": [
         {
           "piece": "hand",
@@ -32,7 +32,7 @@
             "side": "lio",
             "turn": 1
           },
-          "say": "Each turn starts with an opening card. You and SAE each pick one in secret, then both are shown together. An opening card is used only for its event: its action points are not spent. Pick Maastricht Treaty.",
+          "say": "Each turn starts with a lead card. You and SAE each pick one in secret, then both are shown together. A lead card is used only for its event: its action points are not spent. Pick Maastricht Treaty.",
           "allow": [
             {
               "kind": "chooseCard",
@@ -326,7 +326,7 @@
           },
           "say": [
             "Escalation runs from 0 to 6. At 3, Eastern Europe and Central Asia closes to interventions and realignments. At 4, East and South Asia closes as well, and at 5, Europe. Placing is never blocked. Escalation falls by 1 at each turn's end. At 6 there is a crisis: whoever caused it draws from their deck, loses that much score, and Escalation drops back to 3.",
-            "Credibility: at each turn's end, each side must have spent intervention points that turn: 3 while Escalation is 0 to 2, 2 while it is 3 or 4, and none at 5 or 6. A side that falls short gives its rival 1 step on the score track. Placing influence, realigning, playing a card for its event and the tech race do not count.",
+            "Credibility: at each turn's end, each side must have spent intervention points that turn: 2 while Escalation is 0 to 4, and none at 5 or 6. A side that falls short gives its rival 1 step on the score track. Placing influence, realigning, playing a card for its event and the tech race do not count.",
             "Play Budapest Memorandum for its {cardPoints:e1-lio-002} points and realign: each point is one attempt, on a country where SAE has influence, in a region that is still open."
           ],
           "allow": [
@@ -470,7 +470,7 @@
             "side": "lio",
             "turn": 3
           },
-          "say": "While the marker is on your side, you hold its step and every step below it. Networks and Orbit gives +1 in your realignments, and AI gives +1 on your interventions. Hypersonics gives an extra card play at the end of each turn, and reaching it raises Escalation. Quantum Computing makes SAE pick its opening card first, where you can see it, and moves the score 1 your way at each era's end. The first side to reach each step gets +1 on its next tech race draw.",
+          "say": "While the marker is on your side, you hold its step and every step below it. Networks and Orbit gives +1 in your realignments, and AI gives +1 on your interventions. Hypersonics gives an extra card play at the end of each turn, and reaching it raises Escalation. Quantum Computing makes SAE pick its lead card first, where you can see it, and moves the score 1 your way at each era's end. The first side to reach each step gets +1 on its next tech race draw.",
           "allow": [
             {
               "kind": "chooseAction",
@@ -486,7 +486,7 @@
                   "side": "lio"
                 }
               ],
-              "say": "While the marker is on your side, you hold its step and every step below it. Networks and Orbit gives +1 in your realignments, and AI gives +1 on your interventions. Hypersonics gives an extra card play at the end of each turn, and reaching it raises Escalation. Quantum Computing makes SAE pick its opening card first, where you can see it, and moves the score 1 your way at each era's end. The first side to reach each step gets +1 on its next tech race draw.",
+              "say": "While the marker is on your side, you hold its step and every step below it. Networks and Orbit gives +1 in your realignments, and AI gives +1 on your interventions. Hypersonics gives an extra card play at the end of each turn, and reaching it raises Escalation. Quantum Computing makes SAE pick its lead card first, where you can see it, and moves the score 1 your way at each era's end. The first side to reach each step gets +1 on its next tech race draw.",
               "allow": [
                 {
                   "kind": "chooseAction",

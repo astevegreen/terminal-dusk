@@ -185,8 +185,8 @@ export function VsAiView({
           }
           alert={aiRefused}
           detailsNote={difficultyText(snapshot.tier)}
-          // The tutorial ends on the same Game over panel (#1084); its coach explains the opening picks, so it has no
-          // Opening picks panel over the coach.
+          // The tutorial ends on the same Game over panel (#1084); its coach explains the lead cards, so it has no
+          // Lead cards panel over the coach.
           endPanels={{
             onReplay: snapshot.replayReady ? () => setWatching(session.replay()) : undefined,
             onNewGame,

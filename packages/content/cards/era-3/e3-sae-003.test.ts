@@ -57,7 +57,7 @@ describeCard("e3-sae-003", "Annexation of Crimea", [
     story: crimeaByLio("points", 2),
   },
   {
-    it: "when LIO picks it as its opening card without either tag, SAE spends 2",
+    it: "when LIO picks it as its lead card without either tag, SAE spends 2",
     rival: "opening",
     story: crimeaByLio("opening", 2),
   },

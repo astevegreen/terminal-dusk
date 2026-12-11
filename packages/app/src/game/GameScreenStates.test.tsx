@@ -29,7 +29,7 @@ describe("GameScreen for a spectator", () => {
   it("shows no card ids, and no question or answer button, since it can answer nothing (#770)", () => {
     expect(out).not.toMatch(/\bt\d+\b/);
     // The rivals' moves show as log lines; #771 names whose move it is in the thin banner.
-    expect(out).not.toContain("pick an opening card");
+    expect(out).not.toContain("pick a lead card");
     expect(decisionOf(out)).not.toContain("<button");
   });
 });
@@ -41,7 +41,7 @@ describe("the decision region", () => {
     expect(buttons.length).toBeGreaterThan(0);
     buttons[0]?.click();
     expect(answers).toHaveLength(1);
-    // The first button pressed is the decision's (the opening pick), not a map region's zoom button.
+    // The first button pressed is the decision's (the lead card), not a map region's zoom button.
     expect(answers[0]).toMatchObject({ kind: "chooseCard" });
   });
   it("gives the yes/no prompt the frame's stack, so it names the asking card and its question", () => {

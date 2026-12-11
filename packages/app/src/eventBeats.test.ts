@@ -20,7 +20,7 @@ describe("the beat of each event kind", () => {
     expect(beatOf({ kind: "marker", visibility: "public", label: "drew", value: 5 })).toBe(0);
   });
 
-  it("plays no beat for the card draws, the scoring (the walk shows it) or the opening picks (their panel shows them)", () => {
+  it("plays no beat for the card draws, the scoring (the walk shows it) or the lead cards (their panel shows them)", () => {
     const silent = Object.entries(eventPresentation)
       .filter(([, entry]) => entry.beat === 0)
       .map(([kind]) => kind)

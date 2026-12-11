@@ -58,7 +58,7 @@ describe("each side's emblem shows whose turn it is", () => {
     expect(lit(html(frameWith("lio", [decision("sae")])))).toEqual({ lio: "false", sae: "true" });
     expect(lit(html(frameWith("lio", [decision("lio")])))).toEqual({ lio: "true", sae: "false" });
   });
-  it("lights both during the opening pick, and only the rival once the viewer has picked", () => {
+  it("lights both during the lead card, and only the rival once the viewer has picked", () => {
     const opening = [decision("lio", "chooseCard"), decision("sae", "chooseCard")];
     expect(lit(html(frameWith("lio", opening)))).toEqual({ lio: "true", sae: "true" });
     expect(lit(html(frameWith("lio", [opening[1]!])))).toEqual({ lio: "false", sae: "true" });
@@ -79,7 +79,7 @@ describe("the online deadline ring", () => {
   it("rings only the sides to move, even when the clock has a deadline for the other", () => {
     expect(rings(html(frameWith("lio", [decision("sae")]), { deadlines: both }))).toEqual(["sae:100"]);
   });
-  it("rings both sides during the opening pick", () => {
+  it("rings both sides during the lead card", () => {
     const opening = [decision("lio", "chooseCard"), decision("sae", "chooseCard")];
     expect(rings(html(frameWith("sae", opening), { deadlines: both }))).toEqual(["lio:100", "sae:100"]);
   });
@@ -99,7 +99,7 @@ describe("the thin banner names whom the game waits on", () => {
   it("names the rival still picking after the viewer's own simultaneous answer", () => {
     expect(waiting(html(frameWith("lio", [decision("sae", "chooseCard")])))).toBe("SAE is playing…");
   });
-  it("says both sides are deciding to a spectator during the opening pick", () => {
+  it("says both sides are deciding to a spectator during the lead card", () => {
     const opening = [decision("lio", "chooseCard"), decision("sae", "chooseCard")];
     expect(waiting(html(frameWith("spectator", opening)))).toBe("Both sides are deciding…");
   });

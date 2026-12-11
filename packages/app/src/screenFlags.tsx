@@ -1,5 +1,5 @@
 // Two facts about the game screen that parts far apart need to share (#1091, #1093): whether the map area shows the
-// List instead of the drawn map (the prompt's hint names the list's buttons then), and whether the opening picks panel
+// List instead of the drawn map (the prompt's hint names the list's buttons then), and whether the lead cards panel
 // is open (the card in play stays out of its way). Local UI state, so the screen stays hook-free: the provider is
 // memo-wrapped, like GamePanels, and the test walkers step over it into its children. Outside a provider both are false,
 // which is how a prompt drawn alone reads.

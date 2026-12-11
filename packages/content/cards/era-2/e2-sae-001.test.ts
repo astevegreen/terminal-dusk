@@ -26,7 +26,7 @@ describeCard("e2-sae-001", "Invasion of Iraq", [
     `,
   },
   {
-    it: "when LIO picks it as its opening card: the tag is still recorded, SAE 2 only, no LIO -1 Ops",
+    it: "when LIO picks it as its lead card: the tag is still recorded, SAE 2 only, no LIO -1 Ops",
     rival: "opening",
     story: `
       lasting:coalition fractures

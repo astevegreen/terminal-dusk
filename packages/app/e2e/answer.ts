@@ -217,7 +217,7 @@ async function reopenPlayed(page: Page): Promise<boolean> {
 }
 
 /**
- * Answers a card decision (play, opening pick, discard) from the hand strip: lifts each card in turn and taps its
+ * Answers a card decision (play, lead card, discard) from the hand strip: lifts each card in turn and taps its
  * button that plays it for its points, or its first button, until one is taken; then the card has left the hand, so
  * nothing is lifted.
  */
@@ -237,7 +237,7 @@ export async function playFromStrip(page: Page): Promise<void> {
   throw new Error("no card in the strip offers a choice that is taken");
 }
 
-/** Closes the opening picks panel (#779) as a player does, with its Continue button (which leaves the card in play
+/** Closes the lead cards panel (#779) as a player does, with its Continue button (which leaves the card in play
  *  open): the panel sits over the map and the hand once both picks are revealed, and a tap under it is caught by it.
  *  Does nothing when it is not showing, which is also so once the panel clears itself at the next decision. */
 export async function closeOpeningPanel(page: Page): Promise<void> {
@@ -332,7 +332,7 @@ export async function decisionOrGameOver(page: Page): Promise<void> {
  */
 export async function nextDecision(page: Page): Promise<void> {
   await pastHolds(page, yourDecision(page));
-  // The opening picks hide the card in play while they show (#1091): a player presses Continue to see it.
+  // The lead cards hide the card in play while they show (#1091): a player presses Continue to see it.
   await closeOpeningPanel(page);
 }
 
