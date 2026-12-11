@@ -49,6 +49,11 @@ export type VsAiGame = {
   saveKey?: SavedGameKey | undefined;
 };
 
+/** The side picker opens with the keyboard on its first side, not on the page the home menu's button left behind
+ *  (#1041). A ref, not a hook: the side picker's tests call it as a plain function. Called once, when the button is
+ *  drawn, since it is one function for every render. */
+const focusFirstSide = (button: HTMLButtonElement | null): void => button?.focus();
+
 export function SidePicker({
   onPick,
   note = PRACTICE_NOTE,
@@ -67,10 +72,9 @@ export function SidePicker({
       <h1>Play against the AI</h1>
       <p>{note}</p>
       {notice}
-      {/* The keyboard starts on the first side, not on the page the home menu's button left behind (#1041). */}
       {SIDES.map((side, i) => (
         <div key={side}>
-          <button type="button" style={TAP} autoFocus={i === 0} onClick={() => onPick(side)}>
+          <button type="button" style={TAP} ref={i === 0 ? focusFirstSide : undefined} onClick={() => onPick(side)}>
             {`Play as ${SIDE_NAME[side]}`}
           </button>
           <p>{`${sideFullName(side)}: ${SIDE_WHO[side]}`}</p>

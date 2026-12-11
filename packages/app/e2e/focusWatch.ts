@@ -46,7 +46,7 @@ export async function watchFocus(page: Page): Promise<void> {
 }
 
 /** What `page`'s watcher has seen so far, with a loss still going on at the end. */
-export async function focusDrops(page: Page): Promise<FocusDrop[]> {
+export function focusDrops(page: Page): Promise<FocusDrop[]> {
   return page.evaluate(() => {
     const watch = (globalThis as unknown as { focusWatch: Watch }).focusWatch;
     const open = watch.open();
