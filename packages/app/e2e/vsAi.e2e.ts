@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { answerOnce, gameOverLine, liftedCard, nextDecision, questionOf, stripChips } from "./answer.ts";
 import { answerToTheEnd } from "./finishGame.ts";
 import { menuClick, openDetails } from "./menu.ts";
-import { openOwnerGame } from "./start.ts";
+import { openOwnerGame, playOpening } from "./start.ts";
 
 // The side picker's notes, in a player's words (#912).
 const SIX_REGION_MAP_NOTE =
@@ -86,6 +86,8 @@ test("against the AI, the side picker says who each side is and each card shows 
   ).toBeVisible();
   await page.getByRole("button", { name: "Play as LIO" }).click();
   await expect(page.getByTestId("status-bar")).toContainText("You play LIO (Liberal International Order)");
+  // The hands are dealt at turn 1, after the opening (#1073).
+  await playOpening(page);
   const chips = stripChips(page);
   await expect(chips.first()).toBeVisible();
   const count = await chips.count();

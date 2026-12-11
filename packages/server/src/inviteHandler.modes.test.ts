@@ -60,12 +60,13 @@ describe("invite handler: create, preview and join return what O5a returns, for 
 
       const loaded = (await w.world.matches.load(matchId))!;
       expect(loaded.record.players[side]).toBe(JOINER);
-      // The stack test answers this way: the joiner waits on a pick, and the first card of their hand is legal.
-      const joinerCard = loaded.secret.state.private[side].hand[0];
-      expect(pendingFor(loaded.secret.state, side)).not.toBeNull();
+      // The stack test answers this way: the joiner waits on the opening's bid (#1073), and the lowest number left in
+      // their own Contingency deck is a legal bid.
+      const lowest = Math.min(...loaded.secret.state.public.contingency[side].left);
+      expect(pendingFor(loaded.secret.state, side)?.kind).toBe("bidContingency");
       expect(legalAnswers(firstDeckRuleset, loaded.secret.state, side)).toContainEqual({
-        kind: "chooseCard",
-        card: joinerCard,
+        kind: "bidContingency",
+        value: lowest,
       });
       const mover = SIDES.find((s) => pendingFor(loaded.secret.state, s) !== null)!;
       const decision = pendingFor(loaded.secret.state, mover)!;

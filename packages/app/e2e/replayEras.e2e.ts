@@ -28,8 +28,8 @@ import type { Box } from "./states/stateChecks.ts";
 import { checkState, finish, newRun } from "./states/stateChecks.ts";
 
 /** A seed whose game reaches Era 3 and shows each era's longest card in a hand, Discard or Removed by that era's end
- *  (of seeds 1 to 9, only 4 and 5 do). */
-const SEED = 4;
+ *  (of seeds 1 to 9, only 4 and 5 did until the opening before turn 1, #1073; now 8 does, and 2, 3, 13 and 16 do not). */
+const SEED = 8;
 const ERAS = ["era-1", "era-2", "era-3"] as const;
 
 /** A theme change that started nothing and moved nothing. */

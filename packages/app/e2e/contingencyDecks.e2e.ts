@@ -69,7 +69,9 @@ test("the three stacks sit at the strip's left end with their cards left, and th
   await expect(stacks.nth(0)).toHaveAttribute("data-deck", "lio");
   await expect(stacks.nth(1)).toHaveAttribute("data-deck", "sae");
   await expect(stacks.nth(2)).toHaveAttribute("data-deck", "world");
-  for (const deck of ["lio", "sae", "world"]) await expect(count(page, deck)).toHaveText("6");
+  // Turn 1's first frame: the opening's bid set one card of each side's deck aside (#1073), and none of the World's.
+  const left = { lio: "5", sae: "5", world: "6" };
+  for (const [deck, cards] of Object.entries(left)) await expect(count(page, deck)).toHaveText(cards);
   await expectStripFits(page);
   await expectTapTargets(page);
   await picture(page, testInfo, "stacks");
@@ -84,8 +86,8 @@ test("a draw flies its card to the middle with its number and what it decided, t
   await expect(card).toBeVisible();
   await expect(page.getByTestId("deck-draw-number")).toHaveText("4");
   await expect(page.getByTestId("deck-draw-decided")).toHaveText("the attempt succeeds");
-  await expect(count(page, "lio")).toHaveText("5");
-  await expect(count(page, "sae")).toHaveText("6");
+  await expect(count(page, "lio")).toHaveText("4");
+  await expect(count(page, "sae")).toHaveText("5");
   // In the middle of the screen, clear of the hand strip, while the strip still fits.
   await expect(async () => {
     const viewport = page.viewportSize()!;
@@ -100,7 +102,7 @@ test("a draw flies its card to the middle with its number and what it decided, t
   await picture(page, testInfo, "draw");
   // It lands, the move goes on, and the count stays down.
   await expect(card).toHaveCount(0, { timeout: 6000 });
-  await expect(count(page, "lio")).toHaveText("5");
+  await expect(count(page, "lio")).toHaveText("4");
   await expectStripFits(page);
 });
 
@@ -178,7 +180,7 @@ test("a tap on a stack lists the cards left and the cards drawn, and Escape clos
 test("at Instant a draw shows no card, only the stack's new count", async ({ page }) => {
   await openMoves(page, null);
   await call(page, { draw: ["lio", 4] });
-  await expect(count(page, "lio")).toHaveText("5");
+  await expect(count(page, "lio")).toHaveText("4");
   await expect(drawCard(page)).toHaveCount(0);
   await expectStripFits(page);
 });
@@ -187,6 +189,6 @@ test("with reduced motion a draw shows no card either", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openMoves(page, "normal");
   await call(page, { draw: ["lio", 4] });
-  await expect(count(page, "lio")).toHaveText("5");
+  await expect(count(page, "lio")).toHaveText("4");
   await expect(drawCard(page)).toHaveCount(0);
 });

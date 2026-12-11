@@ -4,7 +4,12 @@ import { createElement } from "react";
 import type { AnswerValue, Decision } from "@terminal-dusk/engine";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import type { Frame } from "@terminal-dusk/host";
+import { firstDeckRuleset, sixRegionMapConfig } from "@terminal-dusk/host/first-deck";
 import { decisionPrompts } from "./decisionPrompts.tsx";
+import { waitingPrompt } from "./game/screenPrompts.tsx";
+import type { PromptData } from "./game/screenPrompts.tsx";
+import { createLocalMatch } from "./transport/localMatch.ts";
 import type { PromptProps } from "./decisionPrompts.tsx";
 import type { GameNames } from "./displayText.ts";
 import { logLine } from "./eventPresentation.ts";
@@ -47,6 +52,29 @@ describe("the bidContingency prompt", () => {
   it("offers no number when the frame gives no decks", () => {
     const props = promptProps(bid("lio"), () => {});
     expect(buttonsOf(createElement(decisionPrompts.bidContingency, props))).toEqual([]);
+  });
+});
+
+describe("the bid on the game screen", () => {
+  it("offers the numbers of the frame's own deck: the screen passes the public decks to the prompt", () => {
+    const made = createLocalMatch(firstDeckRuleset, sixRegionMapConfig(), "opening-screen", () => 0);
+    if (!made.ok) throw new Error(made.error.code);
+    let frame: Frame | null = null;
+    made.value.transportFor("lio").subscribe((f) => (frame = f))();
+    const start = frame!;
+    expect(start.decision?.kind).toBe("bidContingency");
+    const data = {
+      frame: start,
+      label: (card: string) => card,
+      question: () => undefined,
+      affiliation: () => "neutral",
+      played: undefined,
+      handPoints: undefined,
+    } as unknown as PromptData;
+    const buttons = buttonsOf(<>{waitingPrompt(data, () => {}, "banner")}</>);
+    const numbers = [...new Set(start.view.public.contingency!.lio.left)].sort((a, b) => a - b);
+    expect(numbers.length).toBeGreaterThan(1);
+    expect(buttons.map((b) => b.text)).toEqual(numbers.map((n) => `Bid ${n}`));
   });
 });
 

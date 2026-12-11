@@ -1,7 +1,7 @@
 // Test helpers (#1073): scripted players who get through the opening before turn 1 without tying its bid for ever.
 import type { AnswerValue, Side } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
-import type { LocalMatch } from "../transport/localMatch.ts";
+import type { LocalMatch, LocalMove } from "../transport/localMatch.ts";
 
 /**
  * The first of `answers`, except in the opening's bid before turn 1, where LIO takes its highest number and SAE its
@@ -10,6 +10,34 @@ import type { LocalMatch } from "../transport/localMatch.ts";
 export function firstOrBid(side: Side, answers: readonly AnswerValue[]): AnswerValue | undefined {
   if (answers[0]?.kind !== "bidContingency") return answers[0];
   return side === "lio" ? answers.at(-1) : answers[0];
+}
+
+/** The frame `viewer` holds now in `match`. */
+function frameOf(match: LocalMatch, viewer: Side): Frame {
+  let frame: Frame | null = null;
+  match.transportFor(viewer).subscribe((f) => (frame = f))();
+  return frame!;
+}
+
+/**
+ * The opening's moves before turn 1 in the match `make` makes, each side answering as firstOrBid does, found at once
+ * (no waiting): each move is found on a fresh match that has restored the moves before it. Restoring them on a new
+ * match puts it at turn 1's first decision.
+ */
+export function openingMoves(make: () => LocalMatch): LocalMove[] {
+  const moves: LocalMove[] = [];
+  for (let n = 0; n < 100; n++) {
+    const match = make();
+    const restored = match.restore(moves);
+    if (!restored.ok) throw new Error(restored.error.code);
+    const lio = frameOf(match, "lio");
+    if (lio.view.public.opening === undefined) return moves;
+    const side: Side = lio.decision === null ? "sae" : "lio";
+    const frame = side === "lio" ? lio : frameOf(match, "sae");
+    const value = firstOrBid(side, match.legalAnswers(side))!;
+    moves.push({ side, decisionId: frame.decision!.id, expectedSeq: frame.seq, value });
+  }
+  throw new Error("the opening never ended");
 }
 
 /** Plays `match` through its opening, each side answering as firstOrBid does, until turn 1's first decision waits. */
