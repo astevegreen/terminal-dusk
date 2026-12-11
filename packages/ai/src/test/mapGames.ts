@@ -9,9 +9,9 @@ import {
   scenarioSetup,
 } from "@terminal-dusk/content/first-deck";
 import { SIX_REGION_MAP_SCENARIO, TEST_MAP_SCENARIO } from "@terminal-dusk/content";
-import { createGame, seedHash } from "@terminal-dusk/engine";
+import { createGame, legalAnswers, seedHash } from "@terminal-dusk/engine";
 import type { Ruleset, Setup, Step } from "@terminal-dusk/engine";
-import { dealGame, ninetyCards } from "./testGames.ts";
+import { applyTo, dealGame, ninetyCards } from "./testGames.ts";
 import type { TestState } from "./testGames.ts";
 
 /** A fresh copy of the test map, starting influence included. */
@@ -103,4 +103,19 @@ export function newScenario2025To2027Game(seed: number): TestState {
   const made = createGame(FIRST_DECK_RULESET, setup, name);
   if (!made.ok) throw new Error(`createGame refused: ${made.error.code}`);
   return made.value.state;
+}
+
+/**
+ * `state` past the opening before turn 1 (#1073), when it has one: LIO bids its highest number and SAE its lowest, so
+ * the bid never ties, and each side places on its list's first country. Turn 1's opening cards wait next.
+ */
+export function pastOpening(rules: Ruleset, state: TestState): TestState {
+  let now = state;
+  while (now.public.opening !== undefined) {
+    const decision = now.public.pending[0]!;
+    const legal = legalAnswers(rules, now, decision.side);
+    const value = decision.kind === "bidContingency" && decision.side === "lio" ? legal.at(-1)! : legal[0]!;
+    now = applyTo(rules, now, { decisionId: decision.id, side: decision.side, value }).state;
+  }
+  return now;
 }

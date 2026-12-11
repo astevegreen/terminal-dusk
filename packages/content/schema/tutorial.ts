@@ -21,6 +21,7 @@ export const DECISION_KINDS = [
   "chooseAction",
   "realign",
   "extraPlay",
+  "bidContingency",
 ] as const;
 
 /** Every event kind the engine emits (the engine's EventKind). */
@@ -46,6 +47,7 @@ export const EVENT_KINDS = [
   "marker",
   "modifierEnded",
   "modifierStarted",
+  "openingBid",
   "openingRevealed",
   "playPassed",
   "pointsSpent",
@@ -69,6 +71,7 @@ export const ANSWER_KINDS = [
   "chooseAction",
   "realign",
   "pass",
+  "bidContingency",
 ] as const;
 
 /** The engine's PlayUse and PointsAction. */

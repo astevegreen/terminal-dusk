@@ -117,6 +117,15 @@ export const eventPresentation: EventPresentation = {
     beat: 1,
     log: (event, names) => `${names.era(event.era)} started: ${event.cardsAdded} cards shuffled into the draw pile.`,
   },
+  // The opening's bid before turn 1 (#1073): both numbers at once; the winner places second, having seen the loser's.
+  openingBid: {
+    beat: 1,
+    log: (event) =>
+      `Opening bid: ${SIDE_NAME.lio} ${event.lio}, ${SIDE_NAME.sae} ${event.sae}. ` +
+      (event.winner === null
+        ? "A tie: both bid again."
+        : `${SIDE_NAME[event.winner]} won and places its opening influence second.`),
+  },
   openingRevealed: {
     beat: 0,
     log: (event, names) =>

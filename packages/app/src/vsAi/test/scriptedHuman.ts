@@ -27,6 +27,7 @@ export async function pressFirst(session: VsAiSession): Promise<void> {
       label: cardName,
       country: countryNames(frame.view.public.map),
       stack: frame.view.public.stack,
+      contingency: frame.view.public.contingency,
       question: cardQuestion,
       affiliation: cardAffiliation,
       onAnswer: (value) => void session.answer(value),

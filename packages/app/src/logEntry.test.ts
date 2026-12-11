@@ -52,6 +52,7 @@ const EVERY: { [K in EventKind]: Extract<GameEvent, { kind: K }> } = {
   },
   drawPileReshuffled: { kind: "drawPileReshuffled", visibility: "public", cards: 12 },
   eraStarted: { kind: "eraStarted", visibility: "public", era: "era2", cardsAdded: 20 },
+  openingBid: { kind: "openingBid", visibility: "public", lio: 5, sae: 3, winner: "lio" },
   openingRevealed: {
     kind: "openingRevealed",
     visibility: "public",

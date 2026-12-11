@@ -38,6 +38,7 @@ export const eventSounds: Record<EventKind, SoundId | null> = {
   intervened: "influence",
   drawPileReshuffled: "shuffle",
   eraStarted: "eraStart",
+  openingBid: "reveal",
   // Silent: the opening picks panel and the turn's start cue already mark the reveal.
   openingRevealed: null,
   cardPlayed: "cardPlayed",

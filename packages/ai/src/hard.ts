@@ -5,6 +5,7 @@
 // when one is passed in, can only stop it early. The package never reads a clock itself.
 import { reconstruct } from "@terminal-dusk/engine";
 import type { AnswerValue, PlayerView, Ruleset, Side } from "@terminal-dusk/engine";
+import { bidAnswer } from "./bid.ts";
 import { guessHidden, withRivalPick } from "./guess.ts";
 import { bestScored, scoredAnswers } from "./medium.ts";
 import type { Scored } from "./medium.ts";
@@ -27,7 +28,8 @@ const byScore = (scored: readonly Scored[]): AnswerValue[] =>
     .map((entry) => entry.answer);
 
 /**
- * Hard's answer for `side`, or null when nothing is pending for it. A decision whose answers are not all card plays
+ * Hard's answer for `side`, or null when nothing is pending for it. The opening's bid is a random one (bid.ts), never
+ * searched. A decision whose answers are not all card plays
  * or passes gets Medium's answer. Otherwise the top `weights.candidates` answers by Medium's score are each played out
  * (rollout) on `weights.guesses` guessed hidden parts, guess by guess, every candidate on a guess facing the same luck.
  * The best average over the finished guesses wins, ties going to Medium's order; with no finished guess, Medium's
@@ -41,6 +43,8 @@ export function hardAnswer(
   random: () => number,
   now?: Clock,
 ): AnswerValue | null {
+  const bid = bidAnswer(ruleset, view, side, random);
+  if (bid !== null) return bid;
   const scored = scoredAnswers(ruleset, view, side, weights, random);
   if (scored === null) return null;
   if (!scored.every((entry) => searched(entry.answer))) return bestScored(scored);

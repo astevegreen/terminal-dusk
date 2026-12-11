@@ -35,7 +35,9 @@ export function playScenario(scenario: Scenario, seed: string, map?: Setup["map"
   for (let answers = 0; state.public.status.kind === "active"; answers++) {
     if (answers === MOST_ANSWERS) throw new Error(`the ${scenario.id} game did not end`);
     const decision = state.public.pending[0]!;
-    const value = legalAnswers(FIRST_DECK_RULESET, state, decision.side)[0]!;
+    const legal = legalAnswers(FIRST_DECK_RULESET, state, decision.side);
+    // The opening's bid (#1073): the same first answer on both sides would tie for ever, so SAE bids its highest.
+    const value = (decision.kind === "bidContingency" && decision.side === "sae" ? legal.at(-1) : legal[0])!;
     const ending = state.public.turn;
     const applied = apply(FIRST_DECK_RULESET, state, { decisionId: decision.id, side: decision.side, value });
     if (!applied.ok) throw new Error(`apply refused: ${applied.error.code}`);

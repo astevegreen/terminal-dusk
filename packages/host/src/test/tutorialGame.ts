@@ -12,13 +12,18 @@ const PLACEHOLDER_LESSON = TUTORIAL_LESSONS.find((l) => l.id === "placeholder")!
 /** Picks one of a decision's legal answers. */
 export type Picker = (side: Side, decision: Decision, answers: AnswerValue[]) => AnswerValue;
 
-/** Plays each card for its event when it can, else the first legal answer. */
-export const eventsFirst: Picker = (_side, _decision, answers) =>
-  answers.find((a) => a.kind === "playCardAs" && a.as === "event") ?? answers[0]!;
+/**
+ * Plays each card for its event when it can, else the first legal answer. In the opening's bid before turn 1 (#1073)
+ * LIO bids its highest number and SAE its lowest, so the bid never ties for ever.
+ */
+export const eventsFirst: Picker = (side, decision, answers) => {
+  if (decision.kind === "bidContingency") return (side === "lio" ? answers.at(-1) : answers[0])!;
+  return answers.find((a) => a.kind === "playCardAs" && a.as === "event") ?? answers[0]!;
+};
 
 /** LIO plays cards for their points and tries the tech race whenever it may; otherwise as eventsFirst. */
 export const racingLio: Picker = (side, decision, answers) => {
-  if (side !== "lio") return eventsFirst(side, decision, answers);
+  if (side !== "lio" || decision.kind === "bidContingency") return eventsFirst(side, decision, answers);
   const race = answers.find((a) => a.kind === "chooseAction" && a.action === "techRace");
   const points = answers.find((a) => a.kind === "playCardAs" && a.as === "points");
   return race ?? points ?? answers[0]!;

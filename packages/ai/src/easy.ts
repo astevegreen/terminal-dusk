@@ -2,6 +2,7 @@
 // plus random noise, and take the best. It sees only its own view and guesses the rest.
 import { legalAnswers, pointsBonus, reconstruct } from "@terminal-dusk/engine";
 import type { AnswerValue, CardDef, PlayerView, Ruleset, Side } from "@terminal-dusk/engine";
+import { bidAnswer } from "./bid.ts";
 import { guessHidden } from "./guess.ts";
 import type { Weights } from "./types.ts";
 
@@ -26,7 +27,7 @@ export function answerOps(ruleset: Ruleset, view: PlayerView, side: Side, answer
 /**
  * The best-scoring legal answer for `side`, or null when nothing is pending for it. A score is `ops * the card's
  * points (answerOps) + rivalCard * (1 if the card is the rival's) + noise * random()`; ties go to the earlier answer.
- * Answers that name no card depend on the noise alone.
+ * Answers that name no card depend on the noise alone. The opening's bid is a random one (bid.ts).
  */
 export function easyAnswer(
   ruleset: Ruleset,
@@ -36,6 +37,8 @@ export function easyAnswer(
   random: () => number,
 ): AnswerValue | null {
   if (!view.public.pending.some((decision) => decision.side === side)) return null;
+  const bid = bidAnswer(ruleset, view, side, random);
+  if (bid !== null) return bid;
   const state = reconstruct(view, guessHidden(ruleset, view, side, random));
   let best: AnswerValue | null = null;
   let bestScore = -Infinity;

@@ -1,7 +1,7 @@
 // Guessing the cards a side cannot see, so the AI can rebuild a full state with `reconstruct`.
 // Reads only the view and the ruleset; the randomness is passed in.
 import { DECKS } from "@terminal-dusk/engine";
-import type { CardId, HiddenPart, PlayerView, Ruleset, SecretState, Side } from "@terminal-dusk/engine";
+import type { AnswerValue, CardId, HiddenPart, PlayerView, Ruleset, SecretState, Side } from "@terminal-dusk/engine";
 
 /** Any fixed generator state: the AI never draws from the real one, and a guess only has to be well formed. */
 const PLACEHOLDER_RNG: SecretState["rng"] = [1, 2, 3, 4];
@@ -66,19 +66,33 @@ export function guessHidden(ruleset: Ruleset, view: PlayerView, side: Side, rand
 
 /**
  * `hidden` with a guessed pick for the rival when it has already answered, in secret, the simultaneous decision
- * `side` still has to answer (both open a turn this way): a card from the rival's guessed hand, at random. Without
- * it a rebuilt state would wait forever on a pick it does not have. The rival's decision ID follows the engine's
- * `d<seq>-<side>` for the group `g<seq>`. Any other decision gives `hidden` back unchanged.
+ * `side` still has to answer (both open a turn this way): a card from the rival's guessed hand, at random, or for the
+ * opening's bid a number left in the rival's own Contingency deck (#1073). Without it a rebuilt state would wait
+ * forever on a pick it does not have. The rival's decision ID follows the engine's `d<seq>-<side>` for the group
+ * `g<seq>`. Any other decision gives `hidden` back unchanged.
  */
 export function withRivalPick(hidden: HiddenPart, view: PlayerView, side: Side, random: () => number): HiddenPart {
   const mine = view.public.pending.find((d) => d.side === side);
   const group = mine?.simultaneousGroup;
-  if (mine === undefined || group === undefined || mine.kind !== "chooseCard") return hidden;
+  if (mine === undefined || group === undefined) return hidden;
+  if (mine.kind !== "chooseCard" && mine.kind !== "bidContingency") return hidden;
   if (view.public.pending.some((d) => d.side !== side && d.simultaneousGroup === group)) return hidden;
-  const hand = hidden.opponent.hand;
-  if (hand.length === 0) return hidden;
   const rival: Side = side === "lio" ? "sae" : "lio";
-  const card = hand[Math.floor(random() * hand.length)]!;
-  const pick = { group, decisionId: `d${group.slice(1)}-${rival}`, value: { kind: "chooseCard" as const, card } };
+  const value = rivalPick(mine.kind, hidden, view.public.contingency[rival].left, random);
+  if (value === null) return hidden;
+  const pick = { group, decisionId: `d${group.slice(1)}-${rival}`, value };
   return { ...hidden, opponent: { ...hidden.opponent, picks: [pick] } };
+}
+
+/** A guessed rival pick: a card from its guessed hand, or a number left in its deck; null when there is none. */
+function rivalPick(
+  kind: "chooseCard" | "bidContingency",
+  hidden: HiddenPart,
+  left: readonly number[],
+  random: () => number,
+): AnswerValue | null {
+  const from: readonly (CardId | number)[] = kind === "chooseCard" ? hidden.opponent.hand : left;
+  if (from.length === 0) return null;
+  const picked = from[Math.floor(random() * from.length)]!;
+  return typeof picked === "number" ? { kind: "bidContingency", value: picked } : { kind: "chooseCard", card: picked };
 }

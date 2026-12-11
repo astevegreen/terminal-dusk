@@ -6,15 +6,18 @@ import { describe, expect, it } from "vitest";
 import { guessHidden, withRivalPick } from "./guess.ts";
 import { seededRandom } from "./random.ts";
 import { rollout } from "./rollout.ts";
-import { newSixRegionMapGame } from "./test/mapGames.ts";
+import { newSixRegionMapGame, pastOpening } from "./test/mapGames.ts";
 import { applyTo } from "./test/testGames.ts";
 import { MEDIUM_WEIGHTS } from "./weights/medium.ts";
 
 const rules = FIRST_DECK_RULESET;
 
-/** A six-region game's opening, and the same game once LIO has picked its card in secret. */
+/**
+ * A six-region game at turn 1's opening cards (past the bid and placings before turn 1, #1073), and the same game once
+ * LIO has picked its card in secret.
+ */
 function opening(seed: number) {
-  const start = newSixRegionMapGame(seed);
+  const start = pastOpening(rules, newSixRegionMapGame(seed));
   const lio = start.public.pending.find((d) => d.side === "lio")!;
   const value = legalAnswers(rules, start, "lio")[0]!;
   const picked = applyTo(rules, start, { decisionId: lio.id, side: "lio", value }).state;
