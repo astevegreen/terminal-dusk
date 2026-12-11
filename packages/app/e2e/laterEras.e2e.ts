@@ -15,8 +15,9 @@ import { BASELINE_STATES, ERA_THEMES, LATER_ERA_STATES, LIVE_STATES } from "./st
 import { finish, newRun } from "./states/stateChecks.ts";
 
 /** The seed whose game lasts all 10 turns and reaches every listed state (fixRandom; seed 6 lasted 10 turns until
- *  Credibility came on, #1071, and seed 1 until the opening before turn 1, #1073; seeds 8 to 27 do not now). */
-const SEED = 28;
+ *  Credibility came on, #1071, seed 1 until the opening before turn 1, #1073, and 28 until the gentler Easy played it,
+ *  #1090; of 1 to 22 now 13, 14, 18 and 22 do). */
+const SEED = 13;
 
 test("each Era 2 and Era 3 game screen keeps its text whole and its tap targets large, and changing era moves nothing", async ({
   page,

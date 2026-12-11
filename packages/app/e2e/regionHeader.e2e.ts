@@ -37,9 +37,13 @@ const arrow = (page: Page, name: "Previous region" | "Next region"): Locator =>
   header(page).getByRole("button", { name, exact: true });
 const boxOf = async (locator: Locator) => (await locator.boundingBox())!;
 
+/** The seed of the game zoomed into (fixRandom): its opening leaves SAE ahead in Europe (1 did until the AI's opening
+ *  varied, #1104). */
+const SEED = 2;
+
 /** Starts the game and zooms into `region` from the whole map. */
 async function zoomInto(page: Page, region: string): Promise<Locator> {
-  const map = await startSixRegionGame(page, 1);
+  const map = await startSixRegionGame(page, SEED);
   await map.getByRole("button", { name: "Whole map", exact: true }).click();
   await expect.poll(async () => (await mapForm(page)).whole).toBe(true);
   await expect(header(page)).toBeHidden();
@@ -91,7 +95,7 @@ test("the header sits under the strip and banner, low enough, and says the regio
 }, testInfo) => {
   await zoomInto(page, "Europe");
   await expect(shownName(page)).toHaveText("Europe");
-  // Turn 1's first decision, after seed 1's opening (#1073): SAE's opening influence puts it ahead in Europe, and LIO
+  // Turn 1's first decision, after the seed's opening (#1073): SAE's opening influence puts it ahead in Europe, and LIO
   // placed none of its own there.
   await expect(shownLine(page)).toHaveText("LIO not present, 0 · SAE ahead, 6");
   const box = await boxOf(header(page));
