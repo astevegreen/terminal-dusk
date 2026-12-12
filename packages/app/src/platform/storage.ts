@@ -61,3 +61,18 @@ export function webStore(storage: StorageLike): KeyValueStore {
     },
   };
 }
+
+let inMemory: KeyValueStore | undefined;
+
+/**
+ * The page's `localStorage` as a store. A browser that blocks site data throws on the very access of the global, before
+ * any call on it, so that is guarded here too: the settings then live in memory for this visit, with their defaults.
+ */
+export function browserStore(): KeyValueStore {
+  try {
+    return webStore(globalThis.localStorage);
+  } catch {
+    inMemory ??= memoryStore();
+    return inMemory;
+  }
+}
