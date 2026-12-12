@@ -41,13 +41,28 @@ export function rollout(
   rounds: number,
   random: () => number,
 ): RolloutResult {
-  const quiet: MediumWeights = { ...weights, noise: 0 };
+  // lead 0 (#1132): the simulated players score lead cards by their points. Hard already picked its candidates with
+  // the event look (medium.ts), and that look in every simulated turn would cost more time than Hard's clock has.
+  const quiet: MediumWeights = { ...weights, noise: 0, lead: 0 };
   const startLean = scoreLean(state, side);
   const first = pendingFor(state, side);
   if (first === null) return { value: -Infinity, steps: 0 };
   const applied = apply(ruleset, state, { decisionId: first.id, side, value: candidate });
   if (!applied.ok) return { value: -Infinity, steps: 0 };
-  let current = applied.value.state;
+  const { state: end, steps } = playOn(ruleset, applied.value.state, quiet, rounds, random);
+  return { value: valueFor(end, side, startLean, weights), steps };
+}
+
+/** Plays on from `state` with noise-free Medium on both sides until each side has played `rounds` more cards, the
+ *  game ends, or STEP_CAP answers have been given; the state reached and how many answers that took. */
+function playOn(
+  ruleset: Ruleset,
+  state: Guessed,
+  quiet: MediumWeights,
+  rounds: number,
+  random: () => number,
+): { state: Guessed; steps: number } {
+  let current = state;
   const plays = { lio: 0, sae: 0 };
   let steps = 0;
   while (current.public.status.kind === "active" && steps < STEP_CAP && Math.min(plays.lio, plays.sae) < rounds) {
@@ -61,10 +76,16 @@ export function rollout(
     current = next.value.state;
     steps++;
   }
-  const { status } = current.public;
+  return { state: current, steps };
+}
+
+/** A rollout's value for `side` where it ended (see rollout). */
+function valueFor(state: Guessed, side: Side, startLean: number, weights: MediumWeights): number {
+  const { status } = state.public;
   if (status.kind === "over") {
-    return { value: status.winner === null ? 0 : status.winner === side ? GAME_END : -GAME_END, steps };
+    if (status.winner === null) return 0;
+    return status.winner === side ? GAME_END : -GAME_END;
   }
-  const moved = scoreLean(current, side) - startLean;
-  return { value: boardValue(current.public, side, weights) + weights.region * moved, steps };
+  const moved = scoreLean(state, side) - startLean;
+  return boardValue(state.public, side, weights) + weights.region * moved;
 }

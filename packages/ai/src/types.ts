@@ -43,6 +43,12 @@ export type MediumWeights = Weights & {
   techOpening: number;
   /** In the opening before turn 1, any placement scored within this of the best may be picked (#1104). */
   openingSlack: number;
+  /**
+   * #1132: a lead card scores this times what its event does to the board (lead.ts) instead of `ops` times its points,
+   * which a lead card never spends; so leading the rival's card costs what its event gives the rival. Left out or 0, a
+   * lead card scores its points, whoever owns it, as before.
+   */
+  lead?: number;
 };
 
 /**

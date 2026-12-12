@@ -8,6 +8,7 @@ import { primeBonus } from "./command.ts";
 import { answerOps, namedCard } from "./easy.ts";
 import { boardValue } from "./evaluate.ts";
 import { guessHidden } from "./guess.ts";
+import { leadValues } from "./lead.ts";
 import { orderAnswer } from "./openingOrder.ts";
 import { openingPick, placingOpening } from "./openingPlace.ts";
 import { crisisCost, forcedCrisis, safetyScore } from "./safety.ts";
@@ -89,12 +90,22 @@ export function attemptValue(
   );
 }
 
+/**
+ * Whether `view`'s side can keep a card past this turn once it has picked its lead card: it holds more cards than the
+ * plays it owes. When it cannot, every card it keeps is played this turn and a rival's card runs its event either way
+ * (a rival's card always does), so leading one hands the rival nothing extra, and lead cards keep their points score.
+ */
+function canKeep(view: PlayerView): boolean {
+  return (view.mine?.hand.length ?? 0) - 1 > view.public.playsPerTurn;
+}
+
 /** A legal answer and the score Medium gives it. */
 export type Scored = { answer: AnswerValue; score: number };
 
 /**
  * Every legal answer for `side` with its Medium score, in legal-answer order, or null when nothing is pending for it.
- * A score is Easy's `ops * points (answerOps) + rivalCard * (1 if the card is the rival's) + noise * random()`, plus for a
+ * A score is Easy's `ops * points (answerOps) + rivalCard * (1 if the card is the rival's) + noise * random()` (with `lead`
+ * set, a lead card's points term is `lead` times what its event does to the board instead: lead.ts, #1132), plus for a
  * card answer its safety (safety.ts) and `ops` times the Unified command bonus it sets up (command.ts), for a tech race attempt its value over the draws it could make, for passing
  * Hypersonics' extra play nothing (so it is on the cards' scale, and a card safe to play beats it), and for any other
  * answer the board it leaves (evaluate.ts).
@@ -109,12 +120,21 @@ export function scoredAnswers(
   if (!view.public.pending.some((decision) => decision.side === side)) return null;
   const hidden = guessHidden(ruleset, view, side, random);
   const state = reconstruct(view, hidden);
-  return legalAnswers(ruleset, state, side).map((answer) => {
+  const legal = legalAnswers(ruleset, state, side);
+  const leading = (weights.lead ?? 0) > 0 && legal.some((answer) => answer.kind === "chooseCard") && canKeep(view);
+  const lead = leading ? leadValues(ruleset, view, hidden, side, weights, random) : null;
+  return legal.map((answer) => {
     const card = namedCard(ruleset, answer);
-    const ops = answerOps(ruleset, view, side, answer);
     const rival = card !== null && card.affiliation !== "neutral" && card.affiliation !== side ? 1 : 0;
-    let score = weights.ops * ops + weights.rivalCard * rival + weights.noise * random();
-    if (card !== null) score += safetyScore(ruleset, view, side, card, answer, weights);
+    // A lead card's points are never spent (#1132): with `lead` set it is worth its event, not its points.
+    const worth = lead === null ? weights.ops * answerOps(ruleset, view, side, answer) : weights.lead! * lead(answer);
+    let score = worth + weights.rivalCard * rival + weights.noise * random();
+    if (card !== null) {
+      const safety = safetyScore(ruleset, view, side, card, answer, weights);
+      // A lead card scored on the board's scale prices a crisis it causes on that scale too: half a game, so no board
+      // swing of an event ever buys one (#1132).
+      score += lead !== null && safety < 0 ? safety - CRISIS_ON_BOARD : safety;
+    }
     if (card !== null) score += weights.ops * primeBonus(ruleset, view, side, answer);
     else if (answer.kind === "chooseAction" && answer.action === "techRace") {
       score += attemptValue(ruleset, view, hidden, side, weights);
