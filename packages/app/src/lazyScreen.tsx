@@ -1,7 +1,7 @@
 // Screens the first page load does not need are fetched when first opened (#1031). Vite splits each `import()` into its
 // own file. A screen already fetched renders at once, so a test that calls preloadScreens() first keeps its checks
 // synchronous. While one is fetched, React shows the nearest Suspense fallback, which has no words (App.tsx).
-import { useState } from "react";
+import { useReducer } from "react";
 import type { ComponentType, ReactElement } from "react";
 
 export const SCREEN_FAILED = "Couldn't load this screen.";
@@ -29,14 +29,14 @@ export function lazyScreen<P extends object>(load: () => Promise<ComponentType<P
   };
   preloads.push(preload);
   return function LazyScreen(props: Readonly<P>): ReactElement {
-    const [, again] = useState(0);
+    const [, again] = useReducer((n: number) => n + 1, 0);
     if (!loaded) {
       // A fetch that failed while this screen was being opened says so, with a button that asks again. One that
       // failed in the background (preloadScreens) is simply asked for again here.
       if (failed) {
         const retry = () => {
           failed = false;
-          again((n) => n + 1);
+          again();
         };
         return (
           <div role="alert">
