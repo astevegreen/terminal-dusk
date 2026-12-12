@@ -43,13 +43,14 @@
   }
 }
 /* A pile's sheet rises from the strip, across the screen, no taller than the room under the banner; its cards
-   scroll if they need more. */
+   scroll if they need more. It lies above the card in play's folded tab (playedCard.css, z-index 1), which would
+   otherwise cover its first cards (#1142); the tab shows again when the sheet closes. */
 .game .game-pile-sheet {
   position: absolute;
   right: calc(8 * var(--ui-px));
   bottom: 100%;
   left: calc(8 * var(--ui-px));
-  z-index: 1;
+  z-index: 2;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;

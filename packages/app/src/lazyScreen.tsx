@@ -1,7 +1,11 @@
 // Screens the first page load does not need are fetched when first opened (#1031). Vite splits each `import()` into its
 // own file. A screen already fetched renders at once, so a test that calls preloadScreens() first keeps its checks
 // synchronous. While one is fetched, React shows the nearest Suspense fallback, which has no words (App.tsx).
+import { useReducer } from "react";
 import type { ComponentType, ReactElement } from "react";
+
+export const SCREEN_FAILED = "Couldn't load this screen.";
+export const SCREEN_RETRY = "Try again";
 
 const preloads: Array<() => Promise<unknown>> = [];
 
@@ -18,7 +22,6 @@ export function lazyScreen<P extends object>(load: () => Promise<ComponentType<P
       (error: unknown) => {
         // Forgotten, so the next time the screen is opened its file is asked for again.
         pending = undefined;
-        failed = true;
         throw error;
       },
     );
@@ -26,14 +29,27 @@ export function lazyScreen<P extends object>(load: () => Promise<ComponentType<P
   };
   preloads.push(preload);
   return function LazyScreen(props: Readonly<P>): ReactElement {
+    const [, again] = useReducer((n: number) => n + 1, 0);
     if (!loaded) {
-      // The fetch just failed (no connection): a blank page now, and no retry until the player opens it again, so
-      // React does not ask for the file in a loop.
+      // A fetch that failed while this screen was being opened says so, with a button that asks again. One that
+      // failed in the background (preloadScreens) is simply asked for again here.
       if (failed) {
-        failed = false;
-        return <></>;
+        const retry = () => {
+          failed = false;
+          again();
+        };
+        return (
+          <div role="alert">
+            <p>{SCREEN_FAILED}</p>
+            <button type="button" style={{ minHeight: 44, minWidth: 44 }} onClick={retry}>
+              {SCREEN_RETRY}
+            </button>
+          </div>
+        );
       }
-      throw preload();
+      throw preload().catch(() => {
+        failed = true;
+      });
     }
     const Screen = loaded;
     return <Screen {...(props as P)} />;

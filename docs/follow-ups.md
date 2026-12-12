@@ -115,11 +115,6 @@ request for any blockers, and deletes the numbers here.
 - After "Play as LIO/SAE" (`src/vsAi/VsAiScreen.tsx` SidePicker), focus waits on the page until the first frame
   draws the game screen: 967 ms with the CPU slowed 4x and four games at once, over focusWatch's 500 ms (never seen on
   CI). Give the keyboard a place while the game starts. [11 Dec 2026, throttled runs of `keyboard.e2e.ts:173`]
-- With a card in play, its tab (`src/game/playedCard.css:22`, `.game-played-tab`) is drawn over the open Discard or
-  Removed sheet (`src/game/piles.css:47`, same stacking context, PlayedCard after HandStrip in `GameScreen.tsx`), so
-  the sheet's first cards can't be tapped. A lifted hand card already makes room with `--played-tab-room`; the sheet
-  has no such rule. `handPiles.e2e.ts` on seed 774 shows it; needs a test with a card in play. [12 Dec 2026, PR #1134
-  CI]
 - A both-sides secret Yes/No (Kyoto Protocol, e1-neu-008) once took the player's tap but neither took nor refused the
   answer, so `regionLabels.e2e.ts:159` (unseeded) timed out; a rerun passed and 76 local games did not repeat it. Find
   the race in the answer path (`src/vsAi/session.ts` `answer`). [12 Dec 2026, PR #1134 CI e2e (5)]

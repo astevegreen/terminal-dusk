@@ -4,10 +4,11 @@
 // choosing to place first or second (#1097), told once; the side it names places all its points first, then the
 // other; every placement is in the placing side's own list.
 import { scenarioSetup, TEST_MAP_SCENARIO } from "@terminal-dusk/content";
-import type { GameEvent, MapOpening, Setup, Side } from "@terminal-dusk/engine";
+import type { MapOpening, Setup } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { withSteps } from "./coverage.ts";
 import type { GameStep } from "./coverage.ts";
+import { checkOpening, noOpeningSeen } from "./openingChecks.ts";
 import { easyChooser, mapGameCount, playGame, randomChooser, randomGame, ruleset } from "./play.ts";
 import type { Played } from "./play.ts";
 import { seededRng, shuffled } from "./random.ts";
@@ -55,46 +56,12 @@ function playOpeningGame(game: number, watch: (step: GameStep) => void): Played 
   return playGame(ruleset, label, setup, seed, choose, watch);
 }
 
-type Seen = { ties: number; winners: Record<Side, number>; winnerFirst: number; winnerSecond: number };
-
-/** The opening's events of one game, checked against its opening data. */
-function checkOpening(opening: MapOpening, steps: readonly GameStep[], seen: Seen): void {
-  const events: GameEvent[] = [];
-  for (const step of steps) {
-    events.push(...step.events);
-    if (step.after.public.pending.some((d) => d.kind === "chooseCard")) break;
-  }
-  const bids = events.filter((e) => e.kind === "openingBid");
-  const last = bids.at(-1)!;
-  for (const b of bids.slice(0, -1)) expect(b.winner).toBeNull();
-  seen.ties += bids.length - 1;
-  const winner: Side = last.lio > last.sae ? "lio" : "sae";
-  expect(last.winner).toBe(winner);
-  seen.winners[winner]++;
-  const chosen = events.filter((e) => e.kind === "openingOrderChosen");
-  expect(chosen).toHaveLength(1);
-  const order = chosen[0]!;
-  if (order.kind !== "openingOrderChosen") throw new Error("no order chosen");
-  expect(order.side).toBe(winner);
-  if (order.first === winner) seen.winnerFirst++;
-  else seen.winnerSecond++;
-  const second: Side = order.first === "lio" ? "sae" : "lio";
-  const placed = events.filter((e) => e.kind === "influencePlaced");
-  expect(placed.map((e) => (e.kind === "influencePlaced" ? e.side : null))).toEqual([
-    ...Array<Side>(opening.influence).fill(order.first),
-    ...Array<Side>(opening.influence).fill(second),
-  ]);
-  for (const e of placed) {
-    if (e.kind === "influencePlaced") expect(opening.countries[e.side]).toContain(e.country);
-  }
-}
-
 describe("random games with an opening on the content test map", () => {
   it(
     `plays ${GAMES} random games through the opening to the end, and every check holds at every step`,
     () => {
       let finished = 0;
-      const seen: Seen = { ties: 0, winners: { lio: 0, sae: 0 }, winnerFirst: 0, winnerSecond: 0 };
+      const seen = noOpeningSeen();
       for (let game = 1; game <= GAMES; game++) {
         const { played, steps } = withSteps((watch) => playOpeningGame(game, watch));
         checkOpening(played.record.setup.map!.opening!, steps, seen);
