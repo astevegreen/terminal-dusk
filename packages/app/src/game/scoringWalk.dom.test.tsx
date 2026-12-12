@@ -115,9 +115,7 @@ describe("an era's scoring walks through the regions, then shows its total (#777
     });
     await show(capped(3));
     await show(after(capped(3), ERA));
-    expect(card()!.querySelector('[data-testid="scoring-capped"]')!.textContent).toBe(
-      "Capped: the score track moves at most 3 steps in one era's scoring.",
-    );
+    expect(card()!.querySelector('[data-testid="scoring-capped"]')!.textContent).toBe("Capped at 3.");
     await click("Next region");
     await click("Show the total");
     expect(total()!.textContent).toContain("Capped: the score track moves at most 3 steps");

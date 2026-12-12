@@ -74,10 +74,14 @@
 .game .scoring-step,
 .game .scoring-worth,
 .game .scoring-move,
-.game .scoring-capped,
 .game .scoring-track {
   margin: 0;
   font-size: var(--type-sm);
+}
+/* The cap's note, after the move on the region card. */
+.game .scoring-capped {
+  margin-left: calc(6 * var(--ui-px));
+  white-space: nowrap;
 }
 /* The region's swing of the score track, after the sentence that says the move (#889). */
 .game .scoring-swing {

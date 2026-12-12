@@ -6,7 +6,7 @@ import type { Side } from "@terminal-dusk/engine";
 import type { Ref } from "react";
 import { SIDE_NAME, scoreText } from "../displayText.ts";
 import { swingText } from "./scoringSwing.ts";
-import { LEVEL_WORDS, cappedAt, cappedText, regionFacts } from "./scoringWalk.ts";
+import { LEVEL_WORDS, cappedAt, cappedShort, cappedText, regionFacts } from "./scoringWalk.ts";
 import type { RegionFacts, ScoredRegion, ScoringEntry } from "./scoringWalk.ts";
 import "./scoringWalk.css";
 
@@ -70,12 +70,13 @@ export function ScoringCard({ entry, at, onNext, onSkip, nextRef }: Readonly<Car
             {swingText(scored.move)}
           </strong>
         )}
+        {/* Short, on the move's own line: a line of its own pushed the buttons off the phone's screen. */}
+        {capped !== null && (
+          <strong className="scoring-capped" data-testid="scoring-capped">
+            {cappedShort(capped)}
+          </strong>
+        )}
       </p>
-      {capped !== null && (
-        <p className="scoring-capped" data-testid="scoring-capped">
-          {cappedText(capped)}
-        </p>
-      )}
       <div className="scoring-buttons">
         <button type="button" ref={nextRef} onClick={onNext}>
           {last ? "Show the total" : "Next region"}

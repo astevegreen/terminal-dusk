@@ -129,6 +129,9 @@ export function cappedAt(batch: ScoringBatch, pub: PublicState, at: number = bat
   return null;
 }
 
+/** The short form, for the region card, which has no room for a line of its own. */
+export const cappedShort = (cap: number): string => `Capped at ${cap}.`;
+
 /** The line that says the cap held the track back. */
 export const cappedText = (cap: number): string =>
   `Capped: the score track moves at most ${cap} steps in one era's scoring.`;
