@@ -41,7 +41,7 @@ export function lazyScreen<P extends object>(load: () => Promise<ComponentType<P
         return (
           <div role="alert">
             <p>{SCREEN_FAILED}</p>
-            <button type="button" onClick={retry}>
+            <button type="button" style={{ minHeight: 44, minWidth: 44 }} onClick={retry}>
               {SCREEN_RETRY}
             </button>
           </div>

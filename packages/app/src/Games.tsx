@@ -34,7 +34,7 @@ export function Games<G>({
       {failed && games === null && (
         <div role="alert">
           <p>{GAMES_FAILED}</p>
-          <button type="button" onClick={retry}>
+          <button type="button" style={{ minHeight: 44, minWidth: 44 }} onClick={retry}>
             {GAMES_RETRY}
           </button>
         </div>

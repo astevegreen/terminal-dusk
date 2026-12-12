@@ -50,3 +50,25 @@ describe("the home screen while the games are still being fetched (#1031)", () =
     expect(renderToString(<App {...props} online={online} watch="match-1" gamesPending />)).not.toContain("Watching");
   });
 });
+
+describe("a screen whose background fetch failed (#1137)", () => {
+  it("is not fetched in a loop, is fetched once more when opened, and then shows", async () => {
+    let asked = 0;
+    const Offline = lazyScreen<object>(() => {
+      asked += 1;
+      return asked === 1 ? Promise.reject(new Error("offline")) : Promise.resolve(() => <b>back</b>);
+    });
+    const page = (
+      <Suspense fallback={<i>blank</i>}>
+        <Offline />
+      </Suspense>
+    );
+    await preloadScreens().catch(() => {});
+    expect(asked).toBe(1);
+    expect(renderToString(page)).toContain("blank");
+    expect(asked).toBe(2);
+    await preloadScreens();
+    expect(asked).toBe(2);
+    expect(renderToString(page)).toContain("back");
+  });
+});

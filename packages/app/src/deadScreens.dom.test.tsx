@@ -24,6 +24,7 @@ describe("a screen whose file cannot be fetched", () => {
     );
     await settle();
     expect(screen.textContent).toContain(SCREEN_FAILED);
+    expect(screen.querySelector("button")?.style.minHeight).toBe("44px");
     await press("Try again");
     expect(screen.textContent).toBe("back");
     expect(asked).toBe(2);
@@ -36,6 +37,7 @@ describe("the games file that cannot be fetched", () => {
     await render(<Games load={load}>{(g) => <p>{g ?? "waiting"}</p>}</Games>);
     await settle();
     expect(screen.textContent).toContain(GAMES_FAILED);
+    expect(screen.querySelector("button")?.style.minHeight).toBe("44px");
     expect(screen.textContent).toContain("waiting");
     await press("Try again");
     expect(screen.textContent).toBe("games");
