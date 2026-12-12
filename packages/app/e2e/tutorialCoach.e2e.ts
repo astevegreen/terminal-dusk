@@ -8,7 +8,7 @@ import { expect, test } from "@playwright/test";
 import type { Page, TestInfo } from "@playwright/test";
 import { answerOnce, decisionOrGameOver, gameOverLine, liftedCard, stripChips, yourDecision } from "./answer.ts";
 import { serveBuiltApp } from "./builtApp.ts";
-import { aboutOf, asidesOf, measureSteps, overlaps, stepsOf } from "./coachMeasure.ts";
+import { aboutOf, asidesOf, holdAiForMeasuring, measureSteps, overlaps, stepsOf } from "./coachMeasure.ts";
 import type { Measured, Piece, Rect } from "./coachMeasure.ts";
 import { expectNoPageScroll, expectTapTargets, shoot } from "./measure.ts";
 import { fixRandom, instantMoves, playOpening } from "./start.ts";
@@ -33,6 +33,7 @@ test.beforeEach(({ page }) => instantMoves(page));
 
 async function openTutorial(page: Page): Promise<void> {
   await fixRandom(page, 647);
+  await holdAiForMeasuring(page);
   await page.goto(app.url);
   await page.getByRole("button", { name: "Tutorial" }).click();
   await expect(page.locator(".tutorial-coach")).toBeVisible();
@@ -126,11 +127,11 @@ test("every step's panel is on screen beside its piece, never over it, with a ri
     await expect(gameOver.getByRole("button", { name })).toBeVisible();
   }
 
+  // Every step of every chapter showed, naming its own piece, in the lesson's order. The last step shows with the
+  // game's end and is measured two frames later, so this waits for it (and fails with the steps that showed).
+  const shown = async (): Promise<(string | null)[][]> => (await stepsOf(page)).map((s) => [s.chapter, s.about]);
+  await expect.poll(shown).toEqual(lesson.chapters.flatMap((c) => c.steps.map((s) => [c.title, aboutOf(s.piece)])));
   const steps = await stepsOf(page);
-  // Every step of every chapter showed, naming its own piece, in the lesson's order.
-  expect(steps.map((s) => [s.chapter, s.about])).toEqual(
-    lesson.chapters.flatMap((c) => c.steps.map((s) => [c.title, aboutOf(s.piece)])),
-  );
   for (const step of steps) {
     const where = `${step.chapter}: ${step.text.slice(0, 40)}`;
     expectPanel(step, page.viewportSize()!, where);
