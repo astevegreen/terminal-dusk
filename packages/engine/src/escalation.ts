@@ -14,11 +14,16 @@ export const ESCALATION_MAX = 6;
 /** Where Escalation drops to after a crisis. */
 export const AFTER_CRISIS = 3;
 
-/** Sets Escalation to `to`, with its escalationChanged event, unless it is already there. */
+/**
+ * Sets Escalation to `to`, with its escalationChanged event, unless it is already there. A rise above the turn's
+ * highest so far is noted for Credibility's count (credibilityTurn.ts; #1140).
+ */
 function moveTo(state: GameState, to: number, events: GameEvent[]): void {
   const from = state.public.escalation!;
   if (from === to) return;
   state.public.escalation = to;
+  const turn = state.public.credibilityTurn;
+  if (turn !== undefined && to > turn.highest) turn.highest = to;
   events.push({ kind: "escalationChanged", visibility: "public", from, to });
 }
 

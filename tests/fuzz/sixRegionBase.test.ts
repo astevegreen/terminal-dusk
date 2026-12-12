@@ -73,10 +73,11 @@ describe("random games of the shipped base game on the six-region map", () => {
         checkOpening(map.opening!, steps, opening);
         expect(played.final.public.status.kind).toBe("over");
       }
-      // Random play reaches each rule: gaps, both sides short at one turn's end, a scoring held at the cap, and bids
-      // won by both sides.
+      // Random play reaches each rule: gaps, both sides short at one turn's end, a side short but excused (#1140), a
+      // scoring held at the cap, and bids won by both sides.
       expect(seen.gaps).toBeGreaterThan(0);
       expect(seen.bothShort).toBeGreaterThan(0);
+      expect(seen.excused).toBeGreaterThan(0);
       expect(seen.scorings).toBeGreaterThan(0);
       expect(seen.capped).toBeGreaterThan(0);
       expect(opening.winners.lio).toBeGreaterThan(0);

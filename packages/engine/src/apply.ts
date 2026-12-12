@@ -4,6 +4,7 @@
 // An answer to a paused program resumes the resolution stack (stack.ts). Once the stack is empty, the
 // turn structure moves the game on (turn.ts).
 import { copyJson } from "./copy.ts";
+import { noteAnswer } from "./credibilityTurn.ts";
 import { legalAnswers, pendingFor } from "./decisions.ts";
 import { endGame } from "./gameEnd.ts";
 import { sameJson } from "./sameJson.ts";
@@ -39,6 +40,8 @@ export function apply(ruleset: Ruleset, state: GameState, answer: Answer): Appli
 
   const next = copyJson(state);
   next.meta.seq += 1;
+  // Credibility's record of the turn (#1140): read before the answer changes anything.
+  noteAnswer(next, answer.side, answer.standIn === true);
   const events: GameEvent[] = [];
   let closing: Closing = { who: answer.side, value };
   if (decision.simultaneousGroup !== undefined) {

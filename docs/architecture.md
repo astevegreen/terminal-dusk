@@ -96,7 +96,9 @@ type Decision = {
   simultaneousGroup?: string; // set for secret picks made at the same time
 };
 type Answer =
-  | { decisionId: string; side: Side; value: AnswerValue }
+  | { decisionId: string; side: Side; value: AnswerValue; standIn?: true } // `standIn`: the host answered for a
+                                                       // late side ("defaultAnswer"); after the opening it
+                                                       // excuses that side's Credibility for the turn (#1140)
   | { system: 'timeout'; side: Side }
   | { system: 'timeout'; side: 'both'; covered?: Side; stuck?: Side } // a draw: both sides waiting at once (a
                                                        // simultaneous pick or two separate waits, #616), or

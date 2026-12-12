@@ -30,15 +30,22 @@ export function startClock(deadline: MatchDeadline, state: GameState, now: numbe
   };
 }
 
-/** True when the host answers for `side` in `state`'s turn: the clock's covering mark names that turn. */
+/**
+ * The covering mark for `state`: its turn number, or 0 while the opening before turn 1 runs. A cover lasts while the
+ * mark stays the same, so a cover begun in the opening ends when the opening ends (owner, 12 Dec 2026, #1105; #1140).
+ */
+export const coverMark = (state: GameState): number => (state.public.opening === undefined ? state.public.turn : 0);
+
+/** True when the host answers for `side` in `state`'s turn: the clock's covering mark names that turn (coverMark). */
 export const isCovered = (clock: MatchClock, side: Side, state: GameState): boolean =>
-  clock.rule === "defaultAnswer" && clock.covering?.[side] === state.public.turn;
+  clock.rule === "defaultAnswer" && clock.covering?.[side] === coverMark(state);
 
 /**
  * The clock after an accepted move from `before` to `after` at `now`. A side with no waiting decision
  * gets null; a new decision (a different id, or none before) restarts its clock; the same one keeps its
  * deadline. `usedGrace` marks a side whose late answer used its extension. Under "defaultAnswer", a side
- * still covered in `after`'s turn is due at once (the deadline job answers it); a new turn clears the mark.
+ * still covered in `after`'s turn is due at once (the deadline job answers it); a new turn, or the opening's end,
+ * clears the mark.
  */
 export function nextClock(
   clock: MatchClock,
@@ -53,7 +60,7 @@ export function nextClock(
     if (isCovered(clock, side, after)) return now;
     return pendingFor(before, side)?.id === waiting.id ? clock.deadlines[side] : now + lengthOf(clock);
   };
-  const mark = (side: Side): number | null => (isCovered(clock, side, after) ? after.public.turn : null);
+  const mark = (side: Side): number | null => (isCovered(clock, side, after) ? coverMark(after) : null);
   return {
     rule: clock.rule,
     days: clock.days,

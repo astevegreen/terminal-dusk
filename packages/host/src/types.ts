@@ -41,7 +41,8 @@ export type MatchConfig = {
 /**
  * A match's clock. `deadlines[side]` is the time (whole milliseconds) by which `side` must answer, or
  * null when the game is not waiting on it. `graceUsed[side]` is true once `side` has had its extension.
- * `covering[side]`, only under "defaultAnswer", is the turn number in which the host answers for `side`, or null.
+ * `covering[side]`, only under "defaultAnswer", is the turn number in which the host answers for `side`, 0 for the
+ * opening before turn 1 (clock.ts, coverMark), or null.
  */
 export type MatchClock = MatchDeadline & {
   deadlines: Record<Side, number | null>;

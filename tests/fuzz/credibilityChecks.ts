@@ -1,20 +1,26 @@
 // THE Credibility invariant of the fuzz suites (docs/design/map-and-points.md, "Escalation": Credibility; #1068,
-// #1099), checked on each step of a game played on a map with Credibility. When the Credibility rules change (#1140:
-// excused turns, the turn's highest Escalation), this file is the one place to update. Only what the design doc
-// states today is asserted:
+// #1099; the excuses and the turn's highest Escalation: owner, 12 Dec 2026, #1105, built in #1140), checked on each
+// step of a game played on a map with Credibility. When the Credibility rules change, this file is the one place to
+// update. Only what the design doc states is asserted:
 // - Only intervention points count towards Credibility: between turn ends each side's count grows by exactly the
 //   points of its interventions.
-// - At a turn's end each side short of its band's requirement, read at Escalation as it stands before it falls, has
-//   one credibility gap; a side not short has none. The gaps move the track `gap` towards the rival, by the
-//   difference when both are short, stopping at the track's ends. Then the counts start again from 0.
+// - The turn's record (the public `credibilityTurn`) follows the answers: a side that answers has answered; it had a
+//   target when, in the state it answered from, the rival had influence in a country of a region Escalation has not
+//   closed; a stand-in answer after the opening excuses it, and nothing excuses a side during the opening (the
+//   stand-in's cover ends with it); the highest Escalation is the turn's start level or any level it moved through.
+// - At a turn's end the requirement is read at the turn's highest Escalation. Each side short of it has one
+//   credibility gap unless excused (played for after the opening, or no target at any of its answers that turn); any
+//   other side has none. The gaps move the track `gap` towards the rival, by the difference when both are short,
+//   stopping at the track's ends. Then the counts start again from 0 and the record starts afresh at Escalation as it
+//   stands after its end-of-turn fall.
 // One thing the doc leaves to the engine is not asserted: the order of the two gap events.
-import { credibilityRequired } from "@terminal-dusk/engine";
-import type { GameEvent, MapCredibility, Side } from "@terminal-dusk/engine";
+import { credibilityRequired, isRegionClosed } from "@terminal-dusk/engine";
+import type { CredibilityTurn, GameEvent, GameState, MapCredibility, Side } from "@terminal-dusk/engine";
 import { expect } from "vitest";
 import type { GameStep } from "./coverage.ts";
 
-/** What the Credibility checks saw across games: gap events, and turn ends with both sides short. */
-export type CredibilitySeen = { gaps: number; bothShort: number };
+/** What the Credibility checks saw across games: gaps, turn ends with both sides short, and excused shortfalls. */
+export type CredibilitySeen = { gaps: number; bothShort: number; excused: number };
 
 const SIDES: readonly Side[] = ["lio", "sae"];
 const clamp = (n: number, limit: number): number => Math.max(-limit, Math.min(limit, n));
@@ -28,36 +34,59 @@ function turnEnded(step: GameStep): boolean {
   return events.some((e) => e.kind === "credibilityGap" || e.kind === "regionScored");
 }
 
-/**
- * The Escalation levels the turn's end may have read before Escalation fell by 1. A game ended by a gap's move never
- * reaches the fall. A track at 0 after the fall stood at 0 or 1 before it, which the state cannot tell apart.
- */
-function levelsAtTurnEnd(step: GameStep): number[] {
-  const { after, events } = step;
-  const now = after.public.escalation!;
-  const status = after.public.status;
-  const endedByGap =
-    status.kind === "over" &&
-    status.reason === "trackEnd" &&
-    events.some((e) => e.kind === "credibilityGap") &&
-    !events.some((e) => e.kind === "regionScored");
-  if (endedByGap) return [now];
-  return now === 0 ? [0, 1] : [now + 1];
+/** Whether `side` may intervene somewhere in `state`: the rival has influence in a country of an open region. */
+function hasTarget(state: GameState, side: Side): boolean {
+  const pub = state.public;
+  const rival: Side = side === "lio" ? "sae" : "lio";
+  const regionOf = new Map((pub.map?.countries ?? []).map((c) => [c.id, c.region]));
+  return (pub.influence ?? []).some((e) => e[rival] > 0 && !isRegionClosed(pub, regionOf.get(e.country)!));
 }
 
-/** Why the gaps of a turn's end do not follow from the counts at `level`, or null when they do. */
+const withSide = (list: readonly Side[], side: Side, add: boolean): Side[] =>
+  SIDES.filter((s) => list.includes(s) || (add && s === side));
+
+/**
+ * The turn's record after `step`'s answer, from the record before it: the answering side added to `answered`, to
+ * `target` when it could intervene in the state it answered from, to `excused` when the host answered for it after
+ * the opening; `highest` raised to every Escalation level the step's events moved through.
+ */
+function recordAfter(step: Extract<GameStep, { before: GameState }>): CredibilityTurn {
+  const { before, answer, events } = step;
+  const was = before.public.credibilityTurn;
+  if (was === undefined) throw new Error("the record is missing before an answer");
+  const levels = events.flatMap((e) => (e.kind === "escalationChanged" ? [e.from, e.to] : []));
+  const highest = Math.max(was.highest, ...levels);
+  if (!("decisionId" in answer)) return { ...was, highest };
+  const side = answer.side;
+  return {
+    highest,
+    answered: withSide(was.answered, side, true),
+    target: withSide(was.target, side, hasTarget(before, side)),
+    excused: withSide(was.excused, side, answer.standIn === true && before.public.opening === undefined),
+  };
+}
+
+/** Whether `record` excuses `side` from this turn's count. */
+const isExcused = (record: CredibilityTurn, side: Side): boolean =>
+  record.excused.includes(side) || (record.answered.includes(side) && !record.target.includes(side));
+
+/** Why the gaps of a turn's end do not follow from the counts and the turn's record, or null when they do. */
 function gapError(
   credibility: MapCredibility,
-  level: number,
+  record: CredibilityTurn,
   count: Record<Side, number>,
   gaps: GameEvent[],
+  seen: CredibilitySeen,
 ): string | null {
-  const required = credibilityRequired(credibility, level);
+  const required = credibilityRequired(credibility, record.highest);
   for (const side of SIDES) {
     const own = gaps.filter((e) => e.kind === "credibilityGap" && e.side === side);
     const short = count[side] < required;
-    if (own.length !== (short ? 1 : 0)) {
-      return `${side} spent ${count[side]} of ${required} at Escalation ${level} but has ${own.length} gaps`;
+    const excused = isExcused(record, side);
+    if (short && excused) seen.excused++;
+    if (own.length !== (short && !excused ? 1 : 0)) {
+      const why = excused ? " though excused" : "";
+      return `${side} spent ${count[side]} of ${required} at highest Escalation ${record.highest}${why} but has ${own.length} gaps`;
     }
     const gap = own[0];
     if (gap?.kind === "credibilityGap" && (gap.spent !== count[side] || gap.required !== required)) {
@@ -75,17 +104,36 @@ export function checkCredibility(step: GameStep, seen: CredibilitySeen): void {
   const count = { ...(step.before?.public.credibility ?? { lio: 0, sae: 0 }) };
   for (const e of events) if (e.kind === "intervened") count[e.side] += e.points;
   const gaps = events.filter((e) => e.kind === "credibilityGap");
+  if (step.before === null) {
+    expect(gaps).toEqual([]);
+    expect(after.public.credibilityTurn).toEqual({
+      highest: after.public.escalation,
+      answered: [],
+      target: [],
+      excused: [],
+    });
+    return;
+  }
+  const record = recordAfter(step);
   if (!turnEnded(step)) {
     expect(gaps).toEqual([]);
     expect(after.public.credibility).toEqual(count);
+    expect(after.public.credibilityTurn).toEqual(record);
     return;
   }
-  const errors = levelsAtTurnEnd(step).map((level) => gapError(credibility, level, count, gaps));
-  if (!errors.includes(null)) throw new Error(`Credibility at the turn's end: ${errors.join("; ")}`);
+  const error = gapError(credibility, record, count, gaps, seen);
+  if (error !== null) throw new Error(`Credibility at the turn's end: ${error}`);
   seen.gaps += gaps.length;
   if (gaps.length === 2) seen.bothShort++;
   checkGapMove(step, credibility.gap, gaps);
-  if (after.public.status.kind === "active") expect(after.public.credibility).toEqual({ lio: 0, sae: 0 });
+  if (after.public.status.kind !== "active") return;
+  expect(after.public.credibility).toEqual({ lio: 0, sae: 0 });
+  expect(after.public.credibilityTurn).toEqual({
+    highest: after.public.escalation,
+    answered: [],
+    target: [],
+    excused: [],
+  });
 }
 
 /** The gaps' move: `gap` towards the rival for each, netted, stopping at the track's ends, told straight after them. */

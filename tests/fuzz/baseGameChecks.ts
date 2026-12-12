@@ -14,7 +14,13 @@ import type { CredibilitySeen } from "./credibilityChecks.ts";
 /** What the checks saw across games, so a suite can prove random play reaches each rule. */
 export type BaseGameSeen = CredibilitySeen & { scorings: number; capped: number };
 
-export const noBaseGameSeen = (): BaseGameSeen => ({ gaps: 0, bothShort: 0, scorings: 0, capped: 0 });
+export const noBaseGameSeen = (): BaseGameSeen => ({
+  gaps: 0,
+  bothShort: 0,
+  excused: 0,
+  scorings: 0,
+  capped: 0,
+});
 
 const clamp = (n: number, limit: number): number => Math.max(-limit, Math.min(limit, n));
 

@@ -195,9 +195,22 @@ on scoring's numbers and the map; its tech race links are below.
     placing influence, realigning and tech race attempts add nothing. A side short of the requirement has a
     credibility gap, and the score track moves a fixed amount towards its rival. The log shows each gap.
   - **Built this way, confirmed with the numbers** (#1068; the owner's pick of table B on 11 Dec 2026 confirms them,
-    and he raised no change): the count reads Escalation as it stands at the turn's end, before it falls by 1; when
-    both sides are short, the track moves by the difference, as a region's score does; and an intervention paid for
-    by a card event's points still counts, since it is an intervention.
+    and he raised no change): the count is made at the turn's end, before Escalation falls by 1; when both sides are
+    short, the track moves by the difference, as a region's score does; and an intervention paid for by a card
+    event's points still counts, since it is an intervention.
+  - **When nothing is owed** (owner, 12 Dec 2026, in chat: "I approve all your recommendations", options 1B-4B of
+    `docs/proposals/intervention-review.md`; #1105, built in #1140):
+    - **The turn's highest Escalation.** The requirement is read at the highest Escalation the turn reached, not
+      where it stands at the turn's end. With the shipped numbers a turn that touched 5 owes nothing, even if a
+      crisis dropped Escalation to 3 or a card lowered it before the end. A turn that only fell is read at the level
+      it started from.
+    - **No target all turn.** A side that had no legal intervention target (a country where the rival has
+      influence, in a region Escalation has not closed) at any of its answers that turn owes nothing. A target at
+      even one of its answers that turn means it is counted as usual.
+    - **A turn the game played for a side.** Under "the game plays for a late player" (`core-loop.md`, "Missed
+      deadlines"), a side the game answered for in a turn owes nothing that turn. The opening before turn 1 is not
+      part of that: a side played for only in the opening is counted for turn 1 as usual.
+    - Nothing is shown when a side is excused: no gap, and the track does not move.
   - **The numbers** (owner, 11 Dec 2026, in chat: "Approve", after playtest (c); #1099): at Escalation 0-4 a side
     must spend 2 intervention points a turn, and at 5-6 none; a credibility gap moves the track 1 towards the rival.
     They replace table B (owner, 11 Dec 2026: "Table B"; #1071: 3 at 0-2, 2 at 3-4, none at 5-6), whose 3 points in

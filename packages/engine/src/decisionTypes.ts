@@ -87,9 +87,12 @@ export type AnswerValue =
  * A timeout naming "both" is a draw: a simultaneous pick missed by both sides, or, with `covered`, the host's word
  * that it played for that side this turn (deadline rule "defaultAnswer") and the other side is now late too, or,
  * with `stuck`, the host's word that it could not answer for that late side under "defaultAnswer" (#629).
+ * `standIn` on a decision's answer is the host's word that it made the answer for a late side under "defaultAnswer";
+ * after the opening that side is excused from Credibility for the turn (#1140). Only the host sets it: a player's
+ * answer is built field by field (hostSubmit.ts).
  */
 export type Answer =
-  | { decisionId: string; side: Side; value: AnswerValue }
+  | { decisionId: string; side: Side; value: AnswerValue; standIn?: true }
   | { system: "timeout"; side: Side }
   | { system: "timeout"; side: "both"; covered?: Side; stuck?: Side }
   | { system: "resign" | "adjudicate"; side: Side };
