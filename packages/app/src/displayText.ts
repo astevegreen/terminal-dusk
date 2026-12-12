@@ -142,13 +142,20 @@ export function credibilityClock(pub: PublicState, viewer: Viewer): { long: stri
   const count = pub.credibility;
   if (credibility === undefined || count === undefined || pub.escalation === undefined) return null;
   if (pub.opening !== undefined) return null;
-  const required = credibilityRequired(credibility, pub.escalation);
+  // The requirement is read at the turn's highest Escalation, so a crisis that drops it mid-turn changes nothing (#1152).
+  const required = credibilityRequired(credibility, Math.max(pub.credibilityTurn?.highest ?? 0, pub.escalation));
+  // Only a side the game played for is known to owe nothing now: "no target all turn" is final at the turn's end.
+  const excused = pub.credibilityTurn?.excused ?? [];
+  const owes = (side: "lio" | "sae"): boolean => required > 0 && !excused.includes(side);
+  const sides = viewer === "lio" || viewer === "sae" ? [viewer] : (["lio", "sae"] as const);
+  if (!sides.some(owes)) return { long: "Credibility: nothing owed", short: "Cred: none owed" };
   if (viewer === "lio" || viewer === "sae") {
     return { long: `Credibility ${count[viewer]} of ${required}`, short: `Cred ${count[viewer]}/${required}` };
   }
+  const shown = (side: "lio" | "sae"): string => (owes(side) ? String(count[side]) : "excused");
   return {
-    long: `Credibility LIO ${count.lio}, SAE ${count.sae} of ${required}`,
-    short: `Cred ${count.lio}, ${count.sae}/${required}`,
+    long: `Credibility LIO ${shown("lio")}, SAE ${shown("sae")} of ${required}`,
+    short: `Cred ${shown("lio")}, ${shown("sae")}/${required}`,
   };
 }
 

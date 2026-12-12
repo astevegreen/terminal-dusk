@@ -186,8 +186,9 @@ word-for-word approval.
 
 - (Chapter 5's first line, the one that begins Escalation runs from 0 to 6, is taught before turn 1 now; see
   Before turn 1: the two tracks.)
-- "Credibility: at each turn's end, each side must have spent intervention points that turn: 2 while Escalation is
-  0 to 4, and none at 5 or 6. A side that falls short gives its rival 1 step on the score track. Placing influence,
+- "Credibility: at each turn's end, each side must have spent intervention points that turn: 2 if the turn's highest
+  Escalation was 0 to 4, and none if it reached 5 or 6, even if it fell back. A side that falls short gives its
+  rival 1 step on the score track, unless it had no target all turn or the game played for it. Placing influence,
   realigning, playing a card for its event and the tech race do not count."
 - "Play Budapest Memorandum for its 2 points and realign: each point is one attempt, on a country where SAE has
   influence, in a region that is still open."
