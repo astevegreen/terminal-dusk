@@ -12,7 +12,7 @@ only recorded here.
 | #   | Question                                                   | Recommendation                                                                |
 | --- | ---------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | 1   | A side with no legal intervention target all turn          | Option B: excuse it (owe nothing that turn)                                   |
-| 2   | A crisis drops Escalation 6 to 3 and the requirement rises | Option B: excuse a side in a turn that had a crisis (the narrow form)         |
+| 2   | A crisis drops Escalation 6 to 3 and the requirement rises | Option B: count at the highest Escalation the turn reached                    |
 | 3   | A stand-in covers the late side through all of turn 1      | Option B: the cover ends when the opening ends                                |
 | 4   | A stand-in never intervenes, so a covered turn is a gap    | Option B: excuse a turn the game played for a side                            |
 | 5   | Interventions made only to meet Credibility, known to fail | Option A: no rule change; re-measure after Medium weighs Credibility (W6)     |
@@ -44,13 +44,15 @@ only recorded here.
 The 34% quoted in playtest (c) for LIO (Medium v Medium) was measured before the era cap (#1112), the bidder's choice
 of order (#1123), the 2/0 Credibility table (#1099, #1121) and Easy's intervention odds (#1090, #1117).
 
-| Games (seed)                      | LIO wins    | SAE wins    | Draws | Track ends | Gaps decided a game |
-| --------------------------------- | ----------- | ----------- | ----- | ---------- | ------------------- |
-| Medium v Medium, 1,000 (`w16-mm`) | 380 (38.0%) | 598 (59.8%) | 22    | 499        | 2                   |
-| Easy v Easy, 1,000 (`w16-ee`)     | 486 (48.6%) | 507 (50.7%) | 7     | 444        | 4                   |
-| Hard v Hard, 100 (`w16-hh`)       | 51 (51%)    | 48 (48%)    | 1     | 37         | 1                   |
-| Free game, Medium, 1,000          | 215 (21.5%) | 748 (74.8%) | 37    | 9          | 0                   |
-| Free game, Easy, 1,000            | 257 (25.7%) | 714 (71.4%) | 29    | 77         | 0                   |
+| Games (seed)                      | LIO wins    | SAE wins    | Draws | Track ends | Ended by a gap |
+| --------------------------------- | ----------- | ----------- | ----- | ---------- | -------------- |
+| Medium v Medium, 1,000 (`w16-mm`) | 380 (38.0%) | 598 (59.8%) | 22    | 499        | 2              |
+| Easy v Easy, 1,000 (`w16-ee`)     | 486 (48.6%) | 507 (50.7%) | 7     | 444        | 4              |
+| Hard v Hard, 100 (`w16-hh`)       | 51 (51%)    | 48 (48%)    | 1     | 37         | 1              |
+| Free game, Medium, 1,000          | 215 (21.5%) | 748 (74.8%) | 37    | 9          | 0              |
+| Free game, Easy, 1,000            | 257 (25.7%) | 714 (71.4%) | 29    | 77         | 0              |
+
+"Ended by a gap" counts the games a credibility gap pushed the track over its end.
 
 LIO is at 38% Medium v Medium, up from 34% but still below 40%, the line playtest (c) set for "try the track at SAE
 +5" (the owner answered "No change for now"). Easy v Easy and Hard v Hard are level (Hard's 100 games are good to about
@@ -77,7 +79,7 @@ Gaps per 1,000 games of the base game (both sides together unless split):
 
 The audit's figures (E1: 30 of 413 gaps with no target; E3: 36% of gaps in crisis turns) came from random play, which
 sets off far more crises than any AI tier. With the AI tiers, crisis turns hold 2% (Medium) to 24% (Easy) of gaps,
-and no-target gaps are 4-7% of all gaps but 8-10% of LIO's, almost all LIO's, as the playtest found.
+and no-target gaps are 2-7% of all gaps (Hard 2%, Medium 4%, Easy 6%) but 5-10% of LIO's, almost all LIO's, as the playtest found.
 
 ## 1. A side with no legal intervention target all turn
 
@@ -101,18 +103,23 @@ ends at 3, where 2 are owed: the side that caused the crisis has usually met it 
 it, and the side that held back pays. 30 of 1,824 Medium gaps came in a crisis turn, 219 of 910 Easy gaps.
 
 The playtest's proposal reads the highest Escalation of the turn. The numbers show that this reaches much further
-than crises: in 44% of gaps (all tiers) Escalation touched 5 earlier in the turn and came back below it, mostly
-through a card that lowers it or the next play, with no crisis at all.
+than crises: in 44% of Medium and Easy gaps (37% of Hard's) Escalation had touched 5 earlier in the turn and come
+back below it, for example through a card that lowers it, mostly with no crisis at all.
 
 | Option                                                        | What the player sees                                                                                                     | Gaps excused (Medium) | Results changed (Medium)     |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | --------------------- | ---------------------------- |
 | A. Keep as now                                                | Holding back at the Brink can still cost a gap if the rival tips it into a crisis                                        | 0                     | -                            |
-| B. Excuse a side in a turn that had a crisis (narrow form)    | After a crisis nobody owes anything that turn; otherwise the count is as now                                             | 30                    | 1 (Easy: 5)                  |
-| C. Count at the highest Escalation of the turn (the proposal) | Any turn that touched 5 owes nothing, even if a card brought it back to 3 before the end; Credibility asks for much less | 807                   | 22 (SAE 598 to 606; Easy: 8) |
+| B. Count at the highest Escalation of the turn (the proposal) | Any turn that touched 5 owes nothing, even if a card brought it back to 3 before the end; Credibility asks for much less | 807 of 1,824          | 22 (SAE 598 to 606; Easy: 8) |
 
-**Recommendation: B.** It fixes the case the playtest found (the side that held back pays for the rival's crisis)
-without halving how often Credibility bites. C would excuse 44% of today's gaps, and the playtests called low-Escalation Credibility a chore, not high-Escalation Credibility. If the owner
-prefers the simpler wording of C, it works too: it changes the balance a little towards SAE.
+For comparison only (not an option, since nobody proposed it): the gaps in crisis turns alone, the case the
+playtest described, are 30 of 1,824 Medium gaps and 219 of 910 Easy gaps, and excusing just those would change 1
+Medium and 5 Easy results.
+
+**Recommendation: B.** It fixes the case the playtest found (the side that held back pays for the rival's crisis),
+it is one simple sentence for players ("the requirement is read at the highest Escalation the turn reached"), and
+it moves the balance only a little, towards SAE. The cost is that Credibility bites in about half as many turns.
+**One question back to the owner:** if he wants Credibility to keep biting that often, should a narrower form that
+excuses only the turn of a crisis be put to him as well? Only the owner can add that option.
 
 ## 3. The stand-in covers the late side through all of turn 1
 
