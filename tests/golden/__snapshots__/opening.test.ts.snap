@@ -1,0 +1,288 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`golden replay: the shipped opening on the six-region map > bids, orders and places the opening exactly as recorded 1`] = `
+{
+  "opening": null,
+  "steps": [
+    {
+      "events": [],
+      "turn": 1,
+    },
+    {
+      "events": [],
+      "turn": 1,
+    },
+    {
+      "events": [
+        {
+          "kind": "openingBid",
+          "lio": 6,
+          "sae": 1,
+          "visibility": "public",
+          "winner": "lio",
+        },
+      ],
+      "turn": 1,
+    },
+    {
+      "events": [
+        {
+          "first": "sae",
+          "kind": "openingOrderChosen",
+          "side": "lio",
+          "visibility": "public",
+        },
+      ],
+      "turn": 1,
+    },
+    {
+      "events": [
+        {
+          "cost": 1,
+          "country": "belarus",
+          "kind": "influencePlaced",
+          "side": "sae",
+          "visibility": "public",
+        },
+      ],
+      "turn": 1,
+    },
+    {
+      "events": [
+        {
+          "cost": 1,
+          "country": "belarus",
+          "kind": "influencePlaced",
+          "side": "sae",
+          "visibility": "public",
+        },
+      ],
+      "turn": 1,
+    },
+    {
+      "events": [
+        {
+          "cost": 1,
+          "country": "belarus",
+          "kind": "influencePlaced",
+          "side": "sae",
+          "visibility": "public",
+        },
+      ],
+      "turn": 1,
+    },
+    {
+      "events": [
+        {
+          "cost": 1,
+          "country": "belarus",
+          "kind": "influencePlaced",
+          "side": "sae",
+          "visibility": "public",
+        },
+      ],
+      "turn": 1,
+    },
+    {
+      "events": [
+        {
+          "cost": 1,
+          "country": "belarus",
+          "kind": "influencePlaced",
+          "side": "sae",
+          "visibility": "public",
+        },
+      ],
+      "turn": 1,
+    },
+    {
+      "events": [
+        {
+          "cost": 1,
+          "country": "belarus",
+          "kind": "influencePlaced",
+          "side": "sae",
+          "visibility": "public",
+        },
+      ],
+      "turn": 1,
+    },
+    {
+      "events": [
+        {
+          "cost": 1,
+          "country": "belarus",
+          "kind": "influencePlaced",
+          "side": "sae",
+          "visibility": "public",
+        },
+      ],
+      "turn": 1,
+    },
+    {
+      "events": [
+        {
+          "cost": 1,
+          "country": "israel",
+          "kind": "influencePlaced",
+          "side": "lio",
+          "visibility": "public",
+        },
+      ],
+      "turn": 1,
+    },
+    {
+      "events": [
+        {
+          "cost": 1,
+          "country": "israel",
+          "kind": "influencePlaced",
+          "side": "lio",
+          "visibility": "public",
+        },
+      ],
+      "turn": 1,
+    },
+    {
+      "events": [
+        {
+          "cost": 1,
+          "country": "israel",
+          "kind": "influencePlaced",
+          "side": "lio",
+          "visibility": "public",
+        },
+      ],
+      "turn": 1,
+    },
+    {
+      "events": [
+        {
+          "cost": 1,
+          "country": "israel",
+          "kind": "influencePlaced",
+          "side": "lio",
+          "visibility": "public",
+        },
+      ],
+      "turn": 1,
+    },
+    {
+      "events": [
+        {
+          "cost": 1,
+          "country": "israel",
+          "kind": "influencePlaced",
+          "side": "lio",
+          "visibility": "public",
+        },
+      ],
+      "turn": 1,
+    },
+    {
+      "events": [
+        {
+          "cost": 1,
+          "country": "israel",
+          "kind": "influencePlaced",
+          "side": "lio",
+          "visibility": "public",
+        },
+      ],
+      "turn": 1,
+    },
+    {
+      "events": [
+        {
+          "cost": 1,
+          "country": "israel",
+          "kind": "influencePlaced",
+          "side": "lio",
+          "visibility": "public",
+        },
+        {
+          "kind": "cardDrawnHidden",
+          "side": "lio",
+          "visibility": "public",
+        },
+        {
+          "kind": "cardDrawnHidden",
+          "side": "lio",
+          "visibility": "public",
+        },
+        {
+          "kind": "cardDrawnHidden",
+          "side": "lio",
+          "visibility": "public",
+        },
+        {
+          "kind": "cardDrawnHidden",
+          "side": "lio",
+          "visibility": "public",
+        },
+        {
+          "kind": "cardDrawnHidden",
+          "side": "lio",
+          "visibility": "public",
+        },
+        {
+          "kind": "cardDrawnHidden",
+          "side": "lio",
+          "visibility": "public",
+        },
+        {
+          "kind": "cardDrawnHidden",
+          "side": "lio",
+          "visibility": "public",
+        },
+        {
+          "kind": "cardDrawnHidden",
+          "side": "lio",
+          "visibility": "public",
+        },
+        {
+          "kind": "cardDrawnHidden",
+          "side": "sae",
+          "visibility": "public",
+        },
+        {
+          "kind": "cardDrawnHidden",
+          "side": "sae",
+          "visibility": "public",
+        },
+        {
+          "kind": "cardDrawnHidden",
+          "side": "sae",
+          "visibility": "public",
+        },
+        {
+          "kind": "cardDrawnHidden",
+          "side": "sae",
+          "visibility": "public",
+        },
+        {
+          "kind": "cardDrawnHidden",
+          "side": "sae",
+          "visibility": "public",
+        },
+        {
+          "kind": "cardDrawnHidden",
+          "side": "sae",
+          "visibility": "public",
+        },
+        {
+          "kind": "cardDrawnHidden",
+          "side": "sae",
+          "visibility": "public",
+        },
+        {
+          "kind": "cardDrawnHidden",
+          "side": "sae",
+          "visibility": "public",
+        },
+      ],
+      "turn": 1,
+    },
+  ],
+}
+`;
