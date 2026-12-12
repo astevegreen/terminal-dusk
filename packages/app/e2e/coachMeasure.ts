@@ -116,8 +116,11 @@ export async function measureSteps(page: Page): Promise<void> {
       if (changed) hold.coachPending = (hold.coachPending ?? 0) + 1;
       requestAnimationFrame(() =>
         requestAnimationFrame(() => {
-          measure();
-          if (changed) hold.coachPending = (hold.coachPending ?? 1) - 1;
+          try {
+            measure();
+          } finally {
+            if (changed) hold.coachPending = (hold.coachPending ?? 1) - 1;
+          }
         }),
       );
     }).observe(document.body, { subtree: true, childList: true, characterData: true });
