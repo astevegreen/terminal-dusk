@@ -34,4 +34,9 @@ export const MEDIUM_WEIGHTS: MediumWeights = {
   techOpening: 0.5,
   /** Opening placements within this of the best are picked at random, so the opening varies between games (#1104). */
   openingSlack: 1,
+  /**
+   * A lead card is worth what its event does to the board, on the same scale as a placement (#1132): the rival's card
+   * led costs what its event gives the rival, and one whose event is harmless costs nothing, so it may still be led.
+   */
+  lead: 1,
 };

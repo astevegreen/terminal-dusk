@@ -108,6 +108,14 @@ request for any blockers, and deletes the numbers here.
 - After "Play as LIO/SAE" (`src/vsAi/VsAiScreen.tsx` SidePicker), focus waits on the page until the first frame
   draws the game screen: 967 ms with the CPU slowed 4x and four games at once, over focusWatch's 500 ms (never seen on
   CI). Give the keyboard a place while the game starts. [11 Dec 2026, throttled runs of `keyboard.e2e.ts:173`]
+- With a card in play, its tab (`src/game/playedCard.css:22`, `.game-played-tab`) is drawn over the open Discard or
+  Removed sheet (`src/game/piles.css:47`, same stacking context, PlayedCard after HandStrip in `GameScreen.tsx`), so
+  the sheet's first cards can't be tapped. A lifted hand card already makes room with `--played-tab-room`; the sheet
+  has no such rule. `handPiles.e2e.ts` on seed 774 shows it; needs a test with a card in play. [12 Dec 2026, PR #1134
+  CI]
+- A both-sides secret Yes/No (Kyoto Protocol, e1-neu-008) once took the player's tap but neither took nor refused the
+  answer, so `regionLabels.e2e.ts:159` (unseeded) timed out; a rerun passed and 76 local games did not repeat it. Find
+  the race in the answer path (`src/vsAi/session.ts` `answer`). [12 Dec 2026, PR #1134 CI e2e (5)]
 
 ## Tests and tooling
 
@@ -146,9 +154,12 @@ request for any blockers, and deletes the numbers here.
 - The e2e tests on seed 6 (`bigScreenCompare`, `era1Game`, `eraStop` in `packages/app/e2e/`) pass, but with
   Credibility on and the opening before turn 1 their games may end earlier than their comments say: check each one's
   reach (`eraThemes` moved to seed 8 in #1073). [11 Dec 2026, #1074]
-- The balance tool's score summary (`tools/balance/score-stats.mjs`) counts the track's moves from regions and
-  crises but not from Credibility gaps, so its "points add up" test runs with Credibility off; count the gaps' moves
-  and test it with the shipped map. [11 Dec 2026, #1073]
+- The balance tool's score summary (`tools/balance/score-stats.mjs`) does not count what an era scoring's cap
+  (`maxMove`, #1112) held back, so its "points add up" tests take the cap off; count the held-back steps too.
+  [12 Dec 2026, #1105 evidence; the Credibility part of the old bullet is done]
+- Re-run the free game's side balance after the Medium AI changes (W3, W6): at `da4a4844` LIO won 21.5% Medium v
+  Medium and 25.7% Easy v Easy over 1,000 games each (`docs/proposals/intervention-review.md`, "Side balance"), and
+  no balance run has measured the free game before. [12 Dec 2026, #1105 runs]
 - The AI's `boardValue` (`packages/ai/src/evaluate.ts:117-120`) adds every region's score with no era cap, so it
   overvalues a big era swing now that one era's scoring moves the track at most 10 steps. [11 Dec 2026, #1112]
 - `tools/hooks/hookspath-ask.mjs` carries 7 sonarjs findings (4 regex-complexity, 2 super-linear regexes, 1
