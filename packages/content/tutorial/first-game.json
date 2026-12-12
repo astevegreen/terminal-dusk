@@ -167,7 +167,10 @@
             "side": "lio",
             "turn": 1
           },
-          "say": "Primakov's U-turn is SAE's card. You can play it only for its points, and its event still happens, as SAE's event.",
+          "say": [
+            "Primakov's U-turn is SAE's card. You can play it only for its points, and its event still happens, as SAE's event.",
+            "Credibility: at each turn's end, each side must have spent intervention points that turn: 2 if the turn's highest Escalation was 0 to 4, and none if it reached 5 or 6, even if it fell back. A side that falls short gives its rival 1 step on the score track, unless it had no target all turn or the game played for it. Placing influence, realigning, playing a card for its event and the tech race do not count. This is your last play of the turn and you have spent nothing on interventions yet, so use it to intervene: pick Intervene, then any country where SAE has influence. Chapter 4 explains how an intervention is decided."
+          ],
           "allow": [
             {
               "kind": "playCardAs",
@@ -176,7 +179,7 @@
             },
             {
               "kind": "chooseAction",
-              "action": "place"
+              "action": "intervene"
             }
           ],
           "until": {
@@ -190,7 +193,7 @@
             "decision": "rivalEventOrder",
             "side": "lio"
           },
-          "say": "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the turn. Before: 1, plus 1 from Maastricht, minus 1, gives {pointsBefore:e1-sae-008} point. After: you spend {pointsAfter:e1-sae-008}, and the penalty only reaches spends later this turn, when you have no plays left. Chapter 6 shows the one exception: points spent on the tech race cancel the event.",
+          "say": "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the turn. Before: 1, plus 1 from Maastricht, minus 1, gives {pointsBefore:e1-sae-008} point. After: you spend {pointsAfter:e1-sae-008}, and the penalty only reaches spends later this turn, when you have no plays left. Chapter 6 shows the one exception: points spent on the tech race cancel the event. Choose After: Credibility asks 2 points spent on interventions this turn, and Before leaves you {pointsBefore:e1-sae-008} point.",
           "variants": [
             {
               "if": [
@@ -203,7 +206,7 @@
                   "card": "e1-sae-008"
                 }
               ],
-              "say": "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the turn. Before: 1, plus 1 from Maastricht, minus 1, minus {modifierTakesOff:e1-neu-001} from Rwandan Genocide, and never below 1, gives {pointsBefore:e1-sae-008} point. After: you also spend {pointsAfter:e1-sae-008}, so here the order doesn't change your points, and the penalty only reaches spends later this turn, when you have no plays left. Chapter 6 shows the one exception: points spent on the tech race cancel the event."
+              "say": "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the turn. Before: 1, plus 1 from Maastricht, minus 1, minus {modifierTakesOff:e1-neu-001} from Rwandan Genocide, and never below 1, gives {pointsBefore:e1-sae-008} point. After: you also spend {pointsAfter:e1-sae-008}, so here the order doesn't change your points, and the penalty only reaches spends later this turn, when you have no plays left. Chapter 6 shows the one exception: points spent on the tech race cancel the event. Either way you spend {pointsAfter:e1-sae-008} point, short of the 2 that Credibility asks, so this turn ends with a credibility gap: 1 step to SAE."
             },
             {
               "if": [
@@ -212,7 +215,7 @@
                   "card": "e1-neu-001"
                 }
               ],
-              "say": "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the turn. Before: 1, plus 1 from Maastricht, minus 1, minus {modifierTakesOff:e1-neu-001} from Rwandan Genocide, and never below 1, gives {pointsBefore:e1-sae-008} point. After: you spend {pointsAfter:e1-sae-008}, and the penalty only reaches spends later this turn, when you have no plays left. Chapter 6 shows the one exception: points spent on the tech race cancel the event."
+              "say": "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the turn. Before: 1, plus 1 from Maastricht, minus 1, minus {modifierTakesOff:e1-neu-001} from Rwandan Genocide, and never below 1, gives {pointsBefore:e1-sae-008} point. After: you spend {pointsAfter:e1-sae-008}, and the penalty only reaches spends later this turn, when you have no plays left. Chapter 6 shows the one exception: points spent on the tech race cancel the event. Choose After: Credibility asks 2 points spent on interventions this turn, and Before leaves you {pointsBefore:e1-sae-008} point."
             },
             {
               "if": [
@@ -221,13 +224,17 @@
                   "card": "e1-sae-008"
                 }
               ],
-              "say": "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the turn. Before: 1, plus 1 from Maastricht, minus 1, gives {pointsBefore:e1-sae-008} point. After: you also spend {pointsAfter:e1-sae-008}, so here the order doesn't change your points, and the penalty only reaches spends later this turn, when you have no plays left. Chapter 6 shows the one exception: points spent on the tech race cancel the event."
+              "say": "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the turn. Before: 1, plus 1 from Maastricht, minus 1, gives {pointsBefore:e1-sae-008} point. After: you also spend {pointsAfter:e1-sae-008}, so here the order doesn't change your points, and the penalty only reaches spends later this turn, when you have no plays left. Chapter 6 shows the one exception: points spent on the tech race cancel the event. Either way you spend {pointsAfter:e1-sae-008} point, short of the 2 that Credibility asks, so this turn ends with a credibility gap: 1 step to SAE."
             }
           ],
           "allow": [
             {
+              "kind": "rivalEventOrder",
+              "event": "after"
+            },
+            {
               "kind": "chooseAction",
-              "action": "place"
+              "action": "intervene"
             }
           ],
           "until": {
@@ -342,19 +349,16 @@
     },
     {
       "id": "escalation-realign",
-      "title": "Credibility and realigning",
+      "title": "Realigning",
       "steps": [
         {
-          "piece": "status",
+          "piece": "hand",
           "when": {
             "decision": "playCardAs",
             "side": "lio",
             "turn": 2
           },
-          "say": [
-            "Credibility: at each turn's end, each side must have spent intervention points that turn: 2 if the turn's highest Escalation was 0 to 4, and none if it reached 5 or 6, even if it fell back. A side that falls short gives its rival 1 step on the score track, unless it had no target all turn or the game played for it. Placing influence, realigning, playing a card for its event and the tech race do not count.",
-            "Play Budapest Memorandum for its {cardPoints:e1-lio-002} points and realign: each point is one attempt, on a country where SAE has influence, in a region that is still open."
-          ],
+          "say": "Play Budapest Memorandum for its {cardPoints:e1-lio-002} points and realign: each point is one attempt, on a country where SAE has influence, in a region that is still open.",
           "allow": [
             {
               "kind": "playCardAs",
@@ -563,7 +567,7 @@
                 }
               ],
               "say": [
-                "You win at once by reaching your end of the track. Otherwise, after 2025 scores, the side the track leans towards wins. If it's even, the side ahead on the tech race wins, and if that's even too, it's a draw.",
+                "You win at once by reaching your end of the track. Otherwise, this game ends after Era 1 scores: the side the track leans towards wins. If it's even, the side ahead on the tech race wins, and if that's even too, it's a draw. The full game runs to 2025.",
                 "LIO's ability, Resilient institutions: the first time each turn a draw from your own deck shows a 1, it is set aside and you draw again. SAE's ability, Unified command: after SAE plays its own card for its event, its next card played for points that turn counts 1 more.",
                 "That's the coaching."
               ]

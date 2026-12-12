@@ -33,16 +33,16 @@ two tracks" below). It is not a numbered chapter, so the chapter numbers the coa
    where LIO already has influence, next to it, or next to its home box. A country is controlled when a side's
    influence is at least its stability and at least the rival's plus its stability. Placing in a country the
    rival controls costs 2 points.
-3. **Rival cards** (turn 1, LIO's second play). An SAE card can only be played for its points. Its event still
+3. **Rival cards** (turn 1, LIO's second play, which also teaches Credibility and intervenes, #1154). An SAE card can only be played for its points. Its event still
    happens, as SAE's event, and the player chooses whether it comes before or after the points are spent. The one
    exception, shown in chapter 6: points spent on the tech race cancel the event.
 4. **Intervene and the Contingency deck** (turn 2, the first play). There are no dice: the player draws a card
    numbered 1 to 6 instead. Result = draw + points spent - 2 x the country's stability. Every draw is shown to both
    sides, and a used card stays out until that deck is reshuffled. An intervention in a battleground raises
    Escalation.
-5. **Credibility and realigning** (turn 2, the second play). Escalation, taught before turn 1 (#1100), closes one
+5. **Realigning** (turn 2, the second play). Escalation, taught before turn 1 (#1100), closes one
    region at 3, a second at 4 and a third at 5, falls by 1 at each turn's end, and at 6 causes a crisis that costs
-   score. This chapter adds Credibility. Realign a country in a region that is still open.
+   score. Credibility is taught in chapter 3, on turn 1's last play (#1154). Realign a country in a region that is still open.
 6. **The tech race** (turn 3, LIO's first play, a card played for points; owner, 27 Nov 2026, in chat: "Yes",
    to LIO's first play of turn 3). The learner makes the attempt themselves (when the points pay the cost). Pay the step's cost, then
    draw: on 4 or more the marker moves one step. Each side may try once per turn. A rival card spent on the tech
@@ -153,14 +153,25 @@ word-for-word approval.
   stability. Mexico has stability 2: 2 influence controls it. Placing in a country SAE controls costs 2 points for
   each influence. Where you can place is fixed when the play starts."
 
-**3. Rival cards** (turn 1, LIO's second play; Primakov's U-turn, placing)
+**3. Rival cards** (turn 1, LIO's second play; Primakov's U-turn, intervening; Credibility is taught here, owner,
+12 Dec 2026, #1154, approved the move of the Credibility line to turn 1's last play, letting that play intervene; the new sentences are worker-written under the owner's decision 1 on wording, and `git revert` is the safety net)
 
 - "Primakov's U-turn is SAE's card. You can play it only for its points, and its event still happens, as SAE's
   event."
+- "Credibility: at each turn's end, each side must have spent intervention points that turn: 2 if the turn's highest
+  Escalation was 0 to 4, and none if it reached 5 or 6, even if it fell back. A side that falls short gives its
+  rival 1 step on the score track, unless it had no target all turn or the game played for it. Placing influence,
+  realigning, playing a card for its event and the tech race do not count. This is your last play of the turn and
+  you have spent nothing on interventions yet, so use it to intervene: pick Intervene, then any country where SAE
+  has influence. Chapter 4 explains how an intervention is decided."
 - "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the
   turn. Before: 1, plus 1 from Maastricht, minus 1, gives 1 point. After: you spend 2, and the penalty only reaches
   spends later this turn, when you have no plays left. Chapter 6 shows the one exception: points spent on the tech
-  race cancel the event."
+  race cancel the event. Choose After: Credibility asks 2 points spent on interventions this turn, and Before
+  leaves you 1 point."
+- When Before and After leave the same points (Rwandan Genocide in force), the last sentence reads instead: Either
+  way you spend 1 point, short of the 2 that Credibility asks, so this turn ends with a credibility gap: 1 step to
+  SAE.
 
 **4. Intervene and the Contingency deck** (turn 2)
 
@@ -182,14 +193,10 @@ word-for-word approval.
 - After the draw: "Both sides see every draw. A used card stays out until the deck is reshuffled, when two are left,
   so a low draw now means higher ones are still to come."
 
-**5. Credibility and realigning** (turn 2, LIO's second play; Budapest Memorandum, realign)
+**5. Realigning** (turn 2, LIO's second play; Budapest Memorandum, realign)
 
 - (Chapter 5's first line, the one that begins Escalation runs from 0 to 6, is taught before turn 1 now; see
   Before turn 1: the two tracks.)
-- "Credibility: at each turn's end, each side must have spent intervention points that turn: 2 if the turn's highest
-  Escalation was 0 to 4, and none if it reached 5 or 6, even if it fell back. A side that falls short gives its
-  rival 1 step on the score track, unless it had no target all turn or the game played for it. Placing influence,
-  realigning, playing a card for its event and the tech race do not count."
 - "Play Budapest Memorandum for its 2 points and realign: each point is one attempt, on a country where SAE has
   influence, in a region that is still open."
 - "Both sides draw. Each side adds 1 for each neighbouring country it controls, 1 if it has more influence there,
@@ -219,6 +226,10 @@ word-for-word approval.
 - (Chapter 7's first line, the one that begins Era 1 is over, is taught in turn 2 now, with chapter 4's lead card.)
 - "You win at once by reaching your end of the track. Otherwise, after 2025 scores, the side the track leans towards
   wins. If it's even, the side ahead on the tech race wins, and if that's even too, it's a draw."
+- In the free edition (the game over), the first line reads instead: You win at once by reaching your end of the
+  track. Otherwise, this game ends after Era 1 scores: the side the track leans towards wins. If it's even, the side
+  ahead on the tech race wins, and if that's even too, it's a draw. The full game runs to 2025. (owner, 12 Dec 2026,
+  #1154, for the sentence: This game ends after Era 1 scores, the side the track leans towards wins, the full game runs to 2025.)
 - "LIO's ability, Resilient institutions: the first time each turn a draw from your own deck shows a 1, it is set
   aside and you draw again. SAE's ability, Unified command: after SAE plays its own card for its event, its next card
   played for points that turn counts 1 more."

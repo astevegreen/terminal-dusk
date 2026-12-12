@@ -100,7 +100,7 @@ describe("its coaching lines", () => {
       "Influence and control",
       "Rival cards",
       "Intervene and the Contingency deck",
-      "Credibility and realigning",
+      "Realigning",
       "The tech race",
       "Scoring, winning and the abilities",
     ]);
@@ -115,12 +115,14 @@ describe("its coaching lines", () => {
     expect([...steps.flatMap((s) => said(s.say)), ...asides].map((l) => fill(l))).toEqual(lines);
   });
 
-  it("chapter 5's Credibility line reads the requirement at the turn's highest Escalation and names both excuses (#1152)", () => {
-    const line = fill(step("escalation-realign", 0).say);
+  it("chapter 3 teaches Credibility on turn 1's last play: the requirement at the turn's highest Escalation, both excuses, and to intervene (#1152, #1154)", () => {
+    const line = fill(step("rival-cards", 0).say).split("\n\n")[1]!;
     expect(line).toContain("the turn's highest Escalation was 0 to 4");
     expect(line).toContain("none if it reached 5 or 6, even if it fell back");
     expect(line).toContain("unless it had no target all turn or the game played for it");
+    expect(line).toContain("so use it to intervene");
     expect(line).not.toContain("while Escalation is");
+    expect(fill(step("escalation-realign", 0).say)).not.toContain("Credibility");
   });
 
   it("chapter 1, when LIO holds no influence, drops its own-influence part as approved", () => {
@@ -147,7 +149,13 @@ describe("its coaching lines", () => {
     const variants = step("scoring", 0).variants ?? [];
     expect(variants.map((v) => v.if)).toEqual([[{ kind: "gameOver" }]]);
     const free = fill(variants[0]!.say).split("\n\n");
-    expect(free).toEqual([...own.slice(0, 2), approved("That's the coaching.")]);
+    expect(free).toEqual([
+      approved(
+        "You win at once by reaching your end of the track. Otherwise, this game ends after Era 1 scores: the side the track leans towards wins. If it's even, the side ahead on the tech race wins, and if that's even too, it's a draw. The full game runs to 2025.",
+      ),
+      own[1],
+      approved("That's the coaching."),
+    ]);
   });
 
   it("chapter 3, with Rwandan Genocide, with before and after equal, and with both, reads as approved", () => {
@@ -158,9 +166,15 @@ describe("its coaching lines", () => {
     );
     const after = approved("After: you spend 2,");
     const equal = approved("After: you also spend 1, so here the order doesn't change your points,");
+    const choose = approved(
+      "Choose After: Credibility asks 2 points spent on interventions this turn, and Before leaves you 1 point.",
+    );
+    const either = approved(
+      "Either way you spend 1 point, short of the 2 that Credibility asks, so this turn ends with a credibility gap: 1 step to SAE.",
+    );
     const withRwanda = base.replace(plain, rwanda);
-    const withEqual = base.replace(after, equal);
-    const withBoth = withRwanda.replace(after, equal);
+    const withEqual = base.replace(after, equal).replace(choose, either);
+    const withBoth = withRwanda.replace(after, equal).replace(choose, either);
     expect(new Set([base, withRwanda, withEqual, withBoth]).size).toBe(4);
     // Before and after are equal when the event first leaves the same points as the card's own: 1 then 1.
     const equalValues = { ...EXAMPLE, "pointsAfter:e1-sae-008": "1" };

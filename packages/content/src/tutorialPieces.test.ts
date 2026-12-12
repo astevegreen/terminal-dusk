@@ -38,7 +38,7 @@ describe("the piece each tutorial step explains (#781)", () => {
       ["influence", ["hand", { country: "mexico" }]],
       ["rival-cards", ["hand", "banner"]],
       ["intervene", ["hand", "hand", null, "log"]],
-      ["escalation-realign", ["status", null]],
+      ["escalation-realign", ["hand", null]],
       ["tech-race", ["hand", "hand", null, null, null]],
       ["scoring", ["status"]],
     ]);

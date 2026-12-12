@@ -23,15 +23,9 @@ const only = (g: Played, step: string, decision: string, answer: string) => {
   expect(shown.legal.length, step).toBeGreaterThan(1);
 };
 
-describe("chapter 5, Credibility and realigning", () => {
-  it("shows the Credibility line and the Budapest Memorandum line together, its points from the game (the Escalation line is taught at the start, #1100)", () => {
-    const lines = text(game, "escalation-realign/0").split("\n\n");
-    expect(lines).toHaveLength(2);
-    const [credibility, budapest] = lines;
-    expect(credibility).toMatch(
-      /^Credibility: .* 2 if the turn's highest Escalation was 0 to 4, and none if it reached 5 or 6, even if it fell back\./,
-    );
-    expect(budapest).toBe(
+describe("chapter 5, realigning", () => {
+  it("shows the Budapest Memorandum line alone, its points from the game; Credibility is taught on turn 1 (#1154)", () => {
+    expect(text(game, "escalation-realign/0")).toBe(
       "Play Budapest Memorandum for its 2 points and realign: each point is one attempt, on a country where SAE has " +
         "influence, in a region that is still open.",
     );
