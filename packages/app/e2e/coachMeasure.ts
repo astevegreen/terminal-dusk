@@ -31,9 +31,44 @@ export type Measured = {
   buttons: { name: string; width: number; height: number }[];
 };
 
+/**
+ * Holds each of the page's AI answers until the coach's newest step has been measured, before the app loads. The AI
+ * answers at once, and a step that waits for "the AI's turn" (the Log step after an intervention) is on screen only
+ * until then: about 30 ms here, less than the two frames measureSteps waits, so on a slower machine it was never
+ * measured. A request waits three frames (the step's frame is drawn by then) and then until nothing is left to
+ * measure; it changes no answer, only when it comes.
+ */
+export async function holdAiForMeasuring(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const hold = window as unknown as { coachPending?: number };
+    const post = Worker.prototype.postMessage as (this: Worker, ...args: unknown[]) => void;
+    const frame = (): Promise<void> => new Promise<void>((done) => requestAnimationFrame(() => done()));
+    const frames = (count: number): Promise<void> =>
+      count === 0 ? Promise.resolve() : frame().then(() => frames(count - 1));
+    // One frame at a time until nothing is left to measure.
+    const settled = async (): Promise<void> => {
+      if ((hold.coachPending ?? 0) === 0) return;
+      await frame();
+      return settled();
+    };
+    Worker.prototype.postMessage = function (this: Worker, message: unknown, ...rest: unknown[]): void {
+      if (typeof message !== "object" || message === null || (message as { kind?: unknown }).kind !== "answer") {
+        return post.call(this, message, ...rest);
+      }
+      void (async () => {
+        await frames(3);
+        await settled();
+        post.call(this, message, ...rest);
+      })();
+    } as typeof Worker.prototype.postMessage;
+  });
+}
+
 /** From now on, measures each of the coach's steps in the page, on the frame after it first shows. */
 export async function measureSteps(page: Page): Promise<void> {
   await page.evaluate((pieces) => {
+    const hold = window as unknown as { coachPending?: number };
+    hold.coachPending = 0;
     const seen: Measured[] = [];
     const withAside: Measured[] = [];
     Object.assign(window, { coachSteps: seen, coachAsides: withAside });
@@ -73,11 +108,28 @@ export async function measureSteps(page: Page): Promise<void> {
           .map((b) => ({ name: b.textContent ?? "", width: rect(b).width, height: rect(b).height })),
       });
     };
-    new MutationObserver(() => requestAnimationFrame(() => requestAnimationFrame(measure))).observe(document.body, {
-      subtree: true,
-      childList: true,
-      characterData: true,
-    });
+    // What the coach shows now; a change of it is counted until measured, so holdAiForMeasuring lets nothing move on
+    // meanwhile. Other changes of the page are not counted: a page that never stops changing would hold the AI for ever.
+    const shownNow = (): string =>
+      [".coaching-chapter", ".coaching-text", ".coaching-aside"]
+        .map((part) => document.querySelector(`.tutorial-coach ${part}`)?.textContent ?? "")
+        .join("|");
+    let last = shownNow();
+    new MutationObserver(() => {
+      const now = shownNow();
+      const changed = now !== last;
+      last = now;
+      if (changed) hold.coachPending = (hold.coachPending ?? 0) + 1;
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          try {
+            measure();
+          } finally {
+            if (changed) hold.coachPending = (hold.coachPending ?? 1) - 1;
+          }
+        }),
+      );
+    }).observe(document.body, { subtree: true, childList: true, characterData: true });
     measure();
   }, PIECES);
 }

@@ -4,7 +4,7 @@
 // middle lies under the coach, and no chip or banner meets it.
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { answerOnce } from "./answer.ts";
+import { answerOnce, nextDecision } from "./answer.ts";
 import { serveBuiltApp } from "./builtApp.ts";
 import { wheelToDeepest } from "./deepZoom.ts";
 import { QHD_MONITOR } from "./sizes.ts";
@@ -70,8 +70,13 @@ for (const screen of screens) {
     await page.getByRole("button", { name: "Tutorial" }).click();
     await expect(page.locator(".tutorial-coach")).toBeVisible();
     await playOpening(page);
-    // On to the first step that asks for a country.
-    for (let i = 0; i < 40 && (await page.locator(GLOWING).count()) === 0; i++) await answerOnce(page);
+    // On to the first step that asks for a country. Each answer waits for the next question first: the AI's reply
+    // takes a moment, and with no question on screen there is nothing to tap.
+    for (let i = 0; i < 40; i++) {
+      await nextDecision(page);
+      if ((await page.locator(GLOWING).count()) > 0) break;
+      await answerOnce(page);
+    }
     await expect(page.locator(GLOWING).first()).toBeVisible();
     await frames(page);
     const whole = await underCoach(page);

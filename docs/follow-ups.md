@@ -111,6 +111,10 @@ request for any blockers, and deletes the numbers here.
 - A both-sides secret Yes/No (Kyoto Protocol, e1-neu-008) once took the player's tap but neither took nor refused the
   answer, so `regionLabels.e2e.ts:159` (unseeded) timed out; a rerun passed and 76 local games did not repeat it. Find
   the race in the answer path (`src/vsAi/session.ts` `answer`). [12 Dec 2026, PR #1134 CI e2e (5)]
+- At Instant move speed the lesson's "Log" step (Intervene chapter, "Both sides see every draw") is on screen for about
+  30 ms: it lasts until the AI's next play, and the AI answers at once, so a player on Instant barely sees it. At
+  Normal and slower speeds the move player holds it. Decide whether an Instant player should get it held a beat
+  (`packages/host/src/tutorial/runner.ts`, `src/tutorial/heldCoaching.ts`). [12 Dec 2026, #1146]
 
 ## Tests and tooling
 
