@@ -11,7 +11,10 @@ import { PurchaseNotice } from "../purchases/PurchaseControls.tsx";
 import { EntitlementNotice } from "./EntitlementNotice.tsx";
 import { createEntitlementSession } from "./session.ts";
 
-export type EntitledAppProps = Omit<AppProps, "entitlements" | "signIn" | "notice" | "checking" | "purchases">;
+export type EntitledAppProps = Omit<
+  AppProps,
+  "entitlements" | "signIn" | "notice" | "checking" | "ownershipKnown" | "purchases"
+>;
 
 const noChanges: PlatformPurchases["subscribe"] = () => () => {};
 const noArrival = (): PurchaseArrival => "none";
@@ -44,6 +47,7 @@ function SignedApp({ online, ...props }: Readonly<EntitledAppProps & { online: O
       online={online}
       signIn={signIn}
       checking={checking}
+      ownershipKnown={known}
       entitlements={{ owned, platform: online.platform }}
       {...(bought ? { purchases: bought } : {})}
       notice={

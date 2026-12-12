@@ -76,6 +76,7 @@ function useOnlineGames(online: OnlineSetup | undefined, signIn: SignIn | undefi
 function useSavedGame<K extends string>(
   store: KeyValueStore | undefined,
   games: PlayerAiGames<K>,
+  clearUnopenable: boolean,
 ): { saved: SavedAiGame; entry: K } | null {
   const [found, setFound] = useState<{ saved: SavedAiGame; entry: K } | null>(null);
   useEffect(() => {
@@ -86,7 +87,9 @@ function useSavedGame<K extends string>(
       if (saved === null) return;
       const entry = entryOfSave(saved, games);
       if (entry === null) {
-        await clearAiGame(store);
+        // Cleared only when it is known this player is not given that game: while what they own is unread, or the
+        // read failed, a paying player's save must survive.
+        if (clearUnopenable) await clearAiGame(store);
         return;
       }
       if (live) setFound({ saved, entry });
@@ -94,7 +97,7 @@ function useSavedGame<K extends string>(
     return () => {
       live = false;
     };
-  }, [store, games]);
+  }, [store, games, clearUnopenable]);
   return found;
 }
 
@@ -103,6 +106,7 @@ export function ContinueScreen<K extends string>({
   online,
   signIn,
   games,
+  clearUnopenable = true,
   onOpenOnline,
   onContinueAi,
   onBack,
@@ -112,13 +116,16 @@ export function ContinueScreen<K extends string>({
   signIn?: SignIn | undefined;
   /** This player's games against the AI by home entry (App's playerGames), memoised by the caller. */
   games: PlayerAiGames<K>;
+  /** False while what the player owns is unknown (still checking, or the check failed): a save that `games` has no
+   *  entry for is then kept, not cleared. Left out, it is known. */
+  clearUnopenable?: boolean;
   onOpenOnline: (matchId: string) => void;
   /** Opens the saved game on the entry whose game it is. */
   onContinueAi: (saved: SavedAiGame, entry: K) => void;
   onBack: () => void;
 }>) {
   const onlineGames = useOnlineGames(online, signIn);
-  const found = useSavedGame(store, games);
+  const found = useSavedGame(store, games, clearUnopenable);
   const ai: ContinueAi | null = found
     ? { side: found.saved.human, tier: found.saved.tier, game: SAVED_GAME_NAME[found.saved.game] }
     : null;
