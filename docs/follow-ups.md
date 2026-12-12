@@ -229,27 +229,16 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   orchestrator day run]
 - main's `db` job (run 48559802496, 10 Dec 2026) failed on a Docker registry "Rate exceeded" error and a port binding:
   an infrastructure fault that passed on the next run. [10 Dec 2026, orchestrator day run]
-- When the gate's unit stage fails (`tools/gates/gate.mjs`), its report starts with the server's ~50 "checks did not
-  run: no local Supabase keys" notices and cuts off at "... (N more)", so the failing test's name never shows (CI
-  `checks` on #988, 9 Dec 2026). List failures before notices, or leave the notices out of the failure report.
-  [9 Dec 2026, orchestrator day run] Again on 10 Dec (main run 48521868809, #1007, #1008, #1010): the 16 hidden
-  lines held a time-out in `packages/app/e2e/typeScale.test.ts`, found only by rerunning the tests under load.
-  #1011 fixed that test and gave five slow tests longer limits; whether `checks` still fails at random is unproven.
 - The `e2e` job's Actions cache (#956) is the first in this repo, and a pull request can write a cache for its own
   scope. Add a comment in ci.yml against caching any gate input that way. [9 Dec 2026, agy on #956]
 - The game screen has no heading at all (no h1), which a screen reader's heading list shows empty; a hidden title
   would be new text for the owner to word. [10 Dec 2026, #1041]
 - `packages/app/e2e/focusWatch.ts` proves focus never waits on the page, but not that each focused control shows its
   focus ring and has a name; extend the watcher to record both and assert them in `keyboard.e2e.ts`. [10 Dec 2026, #1041]
-- `keyboard.e2e.ts` gained a whole game at Fast moves (about 80 s a size), so its time in `tools/gates/e2e-durations.json`
-  is stale; re-record it with the gate's `--record` so the e2e shards balance. [10 Dec 2026, reviewer on #1041]
 - No unit test pins that the home menu, and focus on the pressed entry, stay up while a screen not yet fetched loads
   (`startTransition` in `packages/app/src/App.tsx`, Home's `onPick`); every App test preloads the screens first. Render
   App before `preloadScreens`, press an entry, check the menu, then load and check the screen. [10 Dec 2026, reviewer
   on #1041]
-- `tools/gates/e2e-durations.json` still lists `replayMap.e2e.ts` (86 s), which #1043 merged into `replayScreen.e2e.ts` (one finished
-  game now serves both, saving about 160 s of CI e2e time); re-record it with the gate's `--record` so the shards balance.
-  Not done in #1043: gate files are off limits there. [10 Dec 2026, #1043]
 - No leak test plays a game resumed with Continue game (#1009): `packages/app/src/vsAi/session.seedPath.leaks.test.ts`
   follows the seed through a new AI game only; add a resumed game to it. [11 Dec 2026, reviewer on #1060]
 - The "event first or points first" question is asked even when the tech race is closed to the side (it already tried this turn,
