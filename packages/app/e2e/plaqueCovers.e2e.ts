@@ -23,6 +23,7 @@ const covered = (page: Page): Promise<string[]> =>
     const covers = [
       ["header", ".dm-header"],
       ["notes", ".game > .move-notes > *"],
+      ["chips", ".game > .lasting-dock > *"],
       ["credit", ".dm-credit"],
       ["status strip", ".game-top"],
       ["banner", ".game-prompt"],

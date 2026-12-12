@@ -123,8 +123,11 @@ export const liftedBox = async (page: Page): Promise<Box> => roundBox((await lif
  *  region is framed the same way in every era, so only the theme can move the box (#972, Decision (architect)). */
 export async function countryDetailsBox(page: Page): Promise<{ country: string; box: Box }> {
   const map = page.getByTestId("map-area");
-  const hide = await page.addStyleTag({ content: ".game > .move-notes { display: none !important; }" });
+  const hide = await page.addStyleTag({
+    content: ".game > .move-notes, .game > .lasting-dock { display: none !important; }",
+  });
   await expect(page.locator(".game > .move-notes")).toBeHidden();
+  await expect(page.locator(".game > .lasting-dock")).toBeHidden();
   await tapRegion(page, REGION);
   await expect(page.getByRole("navigation", { name: "Region shown" })).toBeVisible();
   const index = await countryInView(page, REGION);

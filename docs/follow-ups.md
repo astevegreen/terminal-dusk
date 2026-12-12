@@ -267,3 +267,7 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   and each other (`packages/app/src/game/piles.css`, `.game .strip-pile` has `padding: 0`). Padding them costs 16 px of
   strip width, which `largeScreen.e2e.ts` (8 px spare for card names at 1280x800) does not allow; give the strip room
   first, then pad. [11 Dec 2026, #1034 sweep]
+- `footRoom` (map/footRoom.ts, the zoom's room above the lasting chips and the card in play's tab) has no unit test, and no e2e
+  shows the chips and the folded tab together on a large screen. [11 Dec 2026, reviewer on #1038]
+- `replayEras.e2e.ts` on the 1280x800 project reported "Turn your phone sideways to play" cut by 2 px (newsDesk, dashboard) on
+  main too, before #1038; check whether CI sees it. [11 Dec 2026, #1038]

@@ -70,6 +70,9 @@ test("a replay wears each era's theme, keeps each era's screens whole, and chang
   await menuClick(page, "Watch replay");
   await expect(page.locator(".replay-move")).toHaveText(/^Move 1 of \d+$/);
   expect(await themeNow(page)).toBe("terminal");
+  // A phone's row of lasting chips (#1038) takes its height from the map while any chip shows, so the map moves where a
+  // step brings or ends a chip, whatever the era: this test is of what a change of era moves, so the row is out.
+  await page.addStyleTag({ content: ".game > .lasting-dock { display: none !important; }" });
   const starts = await eraStarts(page);
   const last = await movesInAll(page);
 

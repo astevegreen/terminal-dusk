@@ -35,7 +35,7 @@
    keeps the strip's height, the banner sits at the foot of its own row just above it, and the bottom edge's empty
    part lets taps through to the banner. */
 .game.game-no-map {
-  grid-template-rows: auto auto auto auto minmax(0, 1fr) var(--game-strip-h);
+  grid-template-rows: auto auto auto auto auto minmax(0, 1fr) var(--game-strip-h);
 }
 .game.game-no-map > .game-banner {
   align-self: end;

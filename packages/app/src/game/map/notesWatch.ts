@@ -16,17 +16,16 @@ function overCountry(within: Element, over: Element): boolean {
   });
 }
 
-/**
- * Starts watching the notes beside `area`'s map. `showRegion` is a ref: the observer outlives the render the effect
- * ran in, so it calls the one of the latest render. Returns what stops the watching.
- */
-export function watchNotes(
+/** The move's notes and the lasting chips' dock (#1038), the children of the game that the zoom watches. */
+export const NOTE_BOXES = ":scope > .move-notes, :scope > .lasting-dock";
+
+/** Watches one note `notes` beside `area`'s map: see watchNotes. */
+function watchOne(
   area: HTMLElement,
+  notes: Element,
   made: MapControl,
   showRegion: { readonly current: (id: RegionId) => void },
 ): () => void {
-  const notes = area.closest(".game")?.querySelector(":scope > .move-notes") ?? null;
-  if (notes === null || typeof ResizeObserver === "undefined") return () => {};
   // The first report only says how large they are at the start; the map is already measured then.
   let noted: number | undefined;
   const watch = new ResizeObserver((entries) => {
@@ -78,4 +77,20 @@ export function watchNotes(
     changes.disconnect();
     for (const type of taps) notes.removeEventListener(type, guard, true);
   };
+}
+
+/**
+ * Starts watching the notes beside `area`'s map: the summary and the lasting chips' dock. `showRegion` is a ref: the
+ * observer outlives the render the effect ran in, so it calls the one of the latest render. Returns what stops the
+ * watching.
+ */
+export function watchNotes(
+  area: HTMLElement,
+  made: MapControl,
+  showRegion: { readonly current: (id: RegionId) => void },
+): () => void {
+  const found = area.closest(".game")?.querySelectorAll(NOTE_BOXES) ?? [];
+  if (typeof ResizeObserver === "undefined") return () => {};
+  const stops = [...found].map((notes) => watchOne(area, notes, made, showRegion));
+  return () => stops.forEach((stop) => stop());
 }
