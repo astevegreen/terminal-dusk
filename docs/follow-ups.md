@@ -152,6 +152,9 @@ request for any blockers, and deletes the numbers here.
 - The balance tool's score summary (`tools/balance/score-stats.mjs`) does not count what an era scoring's cap
   (`maxMove`, #1112) held back, so its "points add up" tests take the cap off; count the held-back steps too.
   [12 Dec 2026, #1105 evidence; the Credibility part of the old bullet is done]
+- The free game (3 turns, Era 1, track from SAE +7) leans hard to SAE in AI-v-AI runs: LIO wins 21.5% Medium v
+  Medium and 25.7% Easy v Easy over 1,000 games each (`docs/proposals/intervention-review.md`, "Side balance"); include
+  it in the next side-balance pass with the base game's 38%. [12 Dec 2026, #1105 runs]
 - The AI's `boardValue` (`packages/ai/src/evaluate.ts:117-120`) adds every region's score with no era cap, so it
   overvalues a big era swing now that one era's scoring moves the track at most 10 steps. [11 Dec 2026, #1112]
 - `tools/hooks/hookspath-ask.mjs` carries 7 sonarjs findings (4 regex-complexity, 2 super-linear regexes, 1
