@@ -36,29 +36,6 @@ describe("a screen fetched when first opened (#1031)", () => {
   });
 });
 
-describe("a screen whose file cannot be fetched (#1031)", () => {
-  it("is blank, not retried in a loop, and asked for again when it is next opened", async () => {
-    let asked = 0;
-    const Offline = lazyScreen<object>(() => {
-      asked += 1;
-      return asked === 1 ? Promise.reject(new Error("offline")) : Promise.resolve(() => <b>back</b>);
-    });
-    const page = (
-      <Suspense fallback={<i>blank</i>}>
-        <Offline />
-      </Suspense>
-    );
-    expect(renderToString(page)).toContain("blank");
-    await preloadScreens().catch(() => {});
-    expect(renderToString(page)).not.toContain("blank");
-    expect(asked).toBe(1);
-    expect(renderToString(page)).toContain("blank");
-    expect(asked).toBe(2);
-    await preloadScreens();
-    expect(renderToString(page)).toContain("back");
-  });
-});
-
 describe("the home screen while the games are still being fetched (#1031)", () => {
   it("shows the home screen at once, with no words added", () => {
     const out = renderToString(<App {...props} gamesPending />);

@@ -4,7 +4,7 @@ import soundManifest from "virtual:sound-manifest";
 import { mountApp } from "./appRoot.tsx";
 import type { OnlineSetup } from "./online/OnlineScreen.tsx";
 import { realTimers } from "./online/timers.ts";
-import { webStore } from "./platform/storage.ts";
+import { browserStore } from "./platform/storage.ts";
 import { webPlatformPurchases } from "./platform/webPlatformPurchases.ts";
 
 /**
@@ -18,7 +18,7 @@ function onlineSetup(): OnlineSetup | undefined {
   if (typeof url !== "string" || url === "" || typeof anonKey !== "string" || anonKey === "") return undefined;
   return {
     auth: { url, anonKey, fetch: (input, init) => fetch(input, init) },
-    store: webStore(localStorage),
+    store: browserStore(),
     platform: "web",
     copy: (text) => navigator.clipboard.writeText(text),
     purchases: webPlatformPurchases(globalThis, realTimers),
