@@ -45,11 +45,11 @@ request for any blockers, and deletes the numbers here.
   (countries, neighbours, regions, scoring), about 40% of Hard's time (`packages/engine/src/apply.ts` `copyJson`).
   Sharing the parts no rule changes between states would need every writer to leave them alone (hard rule 5's
   "never mutates its input" then covers shared parts); ask the architect first. [10 Dec 2026, #1055 profile]
-- The AI does not know Credibility exists (#1068): Medium and Hard never weigh a coming credibility gap
-  (`packages/ai/src/evaluate.ts`, `medium.ts`), so the Numbers runs in `docs/proposals/credibility.md` show
-  unaware play. Once the owner picks the numbers, teach both tiers to meet the requirement when it is cheap, then
-  rerun the Numbers lines. The game screen also has no Credibility display yet beyond the log line (the requirement
-  this turn and each side's count, from `credibility` in the public view). [11 Dec 2026, #1068 runs]
+- The game screen has no Credibility display beyond the log line (the requirement this turn and each side's count,
+  from `credibility` in the public view). [11 Dec 2026, #1068 runs]
+- Medium and Hard weigh Credibility since #1151, so the Numbers runs in `docs/proposals/credibility.md` (made with
+  the unaware AI) are due a rerun, and `docs/design/map-and-points.md` ("The numbers": "The AI does not yet plan for
+  Credibility") is stale. [12 Dec 2026, #1151]
 - The era scoring cap (#1096, `scoring.maxMove`) has no screen or log line of its own: a region that scores while
   the cap holds shows its points but no track move, and the scoring walk (`packages/app/src/game/scoringWalk.ts`,
   `scoringBatch`) can give Quantum Computing's move to the last region when that region's own move was capped away.

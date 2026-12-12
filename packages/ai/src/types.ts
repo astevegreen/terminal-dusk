@@ -49,6 +49,13 @@ export type MediumWeights = Weights & {
    * lead card scores its points, whoever owns it, as before.
    */
   lead?: number;
+  /**
+   * #1151: a credibility gap the side is heading for (credibility.ts) costs this times the score track's move, in
+   * region points. Left out or 0, Credibility is not weighed, as before.
+   */
+  credibility?: number;
+  /** #1151: the share of that cost charged while a later play this turn, with a card that has the points, could still cover it. */
+  credibilityLater?: number;
 };
 
 /**

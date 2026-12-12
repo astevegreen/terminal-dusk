@@ -6,7 +6,11 @@ import type { HardWeights } from "../types.ts";
 import { MEDIUM_WEIGHTS } from "./medium.ts";
 
 export const HARD_WEIGHTS: HardWeights = {
-  /** The board is valued as Medium values it; Hard's edge is looking ahead, not a different taste. */
+  /**
+   * The board is valued as Medium values it; Hard's edge is looking ahead, not a different taste. That includes
+   * Credibility (#1151): its menus, the simulated players in its rollouts, and each rollout's end value weigh a coming
+   * credibility gap with Medium's `credibility` weight.
+   */
   ...MEDIUM_WEIGHTS,
   /** 8 guessed hidden hands. */
   guesses: 8,
