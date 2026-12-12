@@ -56,6 +56,15 @@ function PlayedCardStateInner({ waitingId, children }: Readonly<{ waitingId: str
 export const PlayedCardState = memo(PlayedCardStateInner);
 
 /**
+ * Gives `children` the card in play's "Intervene" step, so the thin banner can show the countries' hint once it is
+ * tapped (#1156, B65). Memo-wrapped like the other readers of the provider.
+ */
+function WithInterveneInner({ children }: Readonly<{ children: (intervene: Intervene) => ReactNode }>) {
+  return children(usePlayed().intervene);
+}
+export const WithIntervene = memo(WithInterveneInner);
+
+/**
  * The map's choices while the card in play is shown (`hideUntilIntervene` for the action menu): the menu's countries
  * glow only after "Intervene". `render` draws the map with the choices to show.
  */

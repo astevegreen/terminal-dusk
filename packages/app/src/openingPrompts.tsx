@@ -16,6 +16,16 @@ export function trackStartNote(score: number | undefined): string | undefined {
   return `The score track starts at ${scoreShort(score)}, to even the game: played from the middle, LIO won far more games than SAE.`;
 }
 
+/** What a bid is, in one line under the numbers (#1156, G3): which card it uses up, what the number means, and a tie. */
+export const BID_NOTE =
+  "Your bid is a card from your own Contingency deck: the higher number wins, a tie bids again, and the card you bid is used up until the deck reshuffles.";
+
+/** The note under the bid's numbers: what a bid is, then why the track starts where it does, when it leans. */
+export function bidNote(score: number | undefined): string {
+  const start = trackStartNote(score);
+  return start === undefined ? BID_NOTE : `${BID_NOTE} ${start}`;
+}
+
 /**
  * The secret bid: one choice per different number left in the side's own Contingency deck, lowest first. The
  * numbers are public (the deck's cards left), so offering them gives nothing away; the pick itself stays the side's.
@@ -42,7 +52,7 @@ export function BidContingencyPrompt({
       decision={decision}
       question={`${SIDE_NAME[decision.side]}: bid in secret. Higher picks first or second; the card sits out until a reshuffle`}
       choices={choices}
-      note={trackStartNote(score)}
+      note={bidNote(score)}
       onAnswer={onAnswer}
       place={place}
       unavailable={unavailable}

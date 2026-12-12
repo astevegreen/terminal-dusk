@@ -9,6 +9,7 @@ import { AskingCard } from "./askingCard.tsx";
 import { reasonsFor } from "./choiceReasons.ts";
 import type { GameScreenProps } from "./GameScreen.tsx";
 import { chipsOf } from "./handCards.tsx";
+import { WithIntervene } from "./playedCard.tsx";
 import type { Intervene } from "./playedCard.tsx";
 import { extraPlayStep as extraPlayStepOf, techViewOf } from "./techRace.ts";
 
@@ -78,7 +79,18 @@ export function waitingPrompt(
   const waiting = data.frame.decision;
   if (!waiting || !onAnswer) return null;
   const Prompt = decisionPrompts[waiting.kind];
-  return <Prompt key={waiting.id} decision={waiting} {...shared(data)} place={place} onAnswer={onAnswer} />;
+  const shown = (intervene?: Intervene) => (
+    <Prompt
+      key={waiting.id}
+      decision={waiting}
+      {...shared(data)}
+      place={place}
+      onAnswer={onAnswer}
+      intervene={intervene}
+    />
+  );
+  // In the thin banner the countries' hint follows the card in play's Intervene tap (B65).
+  return place === "thin" && data.played !== undefined ? <WithIntervene>{shown}</WithIntervene> : shown();
 }
 
 /** The waiting decision's choices for one card, drawn on that card when it is open; nothing when none waits. */

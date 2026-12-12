@@ -160,3 +160,26 @@ describe("resuming a saved game", () => {
     session.stop();
   });
 });
+
+describe("a save the device refuses (#1156)", () => {
+  /** A session whose save always resolves to `kept`. */
+  function startSaving(kept: boolean): VsAiSession {
+    return createVsAiSession({
+      human: "lio",
+      gameSeed: GAME_SEED,
+      aiSeed: 11,
+      clock,
+      makeAi: standInAi({ override: viewOnly("sae") }).makeAi,
+      onSave: () => Promise.resolve(kept),
+    });
+  }
+
+  it("says so in the snapshot once a save is refused, and not when saves are kept", async () => {
+    const refused = startSaving(false);
+    await play(refused, 2);
+    expect(refused.getSnapshot().saveRefused).toBe(true);
+    const kept = startSaving(true);
+    await play(kept, 2);
+    expect(kept.getSnapshot().saveRefused).toBe(false);
+  });
+});

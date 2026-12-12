@@ -31,7 +31,44 @@ export const REFUSAL_TEXT: Readonly<Record<EngineErrorCode | HostErrorCode, stri
   notEntitled: "That needs the Full Game.",
 };
 
-/** The refusal as the screen's line reads it; a code the table does not know (a server's own) is shown as given. */
+/**
+ * Codes that are not the game refusing a move: the server, the connection, the lesson or the AI failing (#1156, P5).
+ * Their line never starts with "Refused:", which would suggest an illegal move.
+ */
+export const FAILURE_TEXT: Readonly<Record<string, string>> = {
+  networkError: "Could not reach the server. Check your connection and try again.",
+  notSignedIn: "You are signed out. Sign in again, then try again.",
+  matchNotFound: "The server cannot find this game.",
+  unknownRuleset: "The server does not know this game's rules. Update the app, then try again.",
+  storageFailed: "The server could not keep that move. Try again.",
+  internalError: "The server had a problem. Try again in a moment.",
+  methodNotAllowed: "The server did not take that. Try again in a moment.",
+  notInLesson: "The lesson asks for a different answer here.",
+};
+
+/** A plain sentence for `code` when the table knows it, else the code as given, so nothing is hidden. */
+export function codeWords(code: string): string {
+  if (Object.hasOwn(FAILURE_TEXT, code)) return FAILURE_TEXT[code]!;
+  if (code === "noAnswer") return "it could not choose a move.";
+  return Object.hasOwn(REFUSAL_TEXT, code) ? REFUSAL_TEXT[code as keyof typeof REFUSAL_TEXT] : code;
+}
+
+/** The refusal as the screen's line reads it: a failure in its own words, a refused answer after "Refused:". */
 export function refusalLine(code: string): string {
-  return `Refused: ${Object.hasOwn(REFUSAL_TEXT, code) ? REFUSAL_TEXT[code as keyof typeof REFUSAL_TEXT] : code}`;
+  return Object.hasOwn(FAILURE_TEXT, code) ? FAILURE_TEXT[code]! : `Refused: ${codeWords(code)}`;
+}
+
+/** The AI's failure as its line reads it: a refused answer after "AI refused:", any other failure in its own words. */
+export function aiRefusalLine(code: string): string {
+  return Object.hasOwn(FAILURE_TEXT, code) ? FAILURE_TEXT[code]! : `AI refused: ${codeWords(code)}`;
+}
+
+/** Shown once when the device refuses to keep a game against the AI (#1156, P11). */
+export const SAVE_REFUSED =
+  "This game cannot be saved on this device, so Continue game will not find it. A private window or full storage can cause this.";
+
+/** Why a game could not start, in a sentence. */
+export function startFailureLine(code: string | null): string {
+  if (code === null) return "Could not start the game.";
+  return `Could not start the game: ${codeWords(code)}`;
 }

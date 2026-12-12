@@ -104,6 +104,32 @@ describe("an era's scoring walks through the regions, then shows its total (#777
     expect(text).toContain("moves from");
   });
 
+  it("says the era's cap held the track back, on the region that passed it and on the total, and not without a cap (#1156)", async () => {
+    const start = first();
+    const capped = (maxMove: number): Frame => ({
+      ...start,
+      view: {
+        ...start.view,
+        public: { ...start.view.public, map: { ...map, scoring: { ...scoring, maxMove } } },
+      },
+    });
+    await show(capped(3));
+    await show(after(capped(3), ERA));
+    expect(card()!.querySelector('[data-testid="scoring-capped"]')!.textContent).toBe(
+      "Capped: the score track moves at most 3 steps in one era's scoring.",
+    );
+    await click("Next region");
+    await click("Show the total");
+    expect(total()!.textContent).toContain("Capped: the score track moves at most 3 steps");
+  });
+
+  it("shows no capped line when the era's worth stays within the cap", async () => {
+    const start = first();
+    await show(start);
+    await show(after(start, ERA));
+    expect(page.querySelector('[data-testid="scoring-capped"]')).toBeNull();
+  });
+
   it("shows each side's own level on the card, for each region (the sides differ)", async () => {
     const start = first();
     await show(start);

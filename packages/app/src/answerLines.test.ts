@@ -67,14 +67,25 @@ const ROWS: readonly (readonly [string, Side, string, string])[] = [
   [
     "e3-lio-015",
     "lio",
-    "Draw from LIO's Contingency deck: on 4 or more, LIO spends 1 point on actions; otherwise SAE spends 1 point on actions.",
+    "Draw from your Contingency deck: on 4 or more, LIO spends 1 point on actions; otherwise SAE spends 1 point on actions.",
     "Nothing happens.",
   ],
 ];
 
+/** The line without its "(you)" and "(your rival)" marks. */
+const plain = (text: string): string => text.replaceAll(" (you)", "").replaceAll(" (your rival)", "");
+
 describe("answerLines: the nine cards that had a bare Yes and No", () => {
   it.each(ROWS)("%s shows its own two labels, filled in for %s", (card, side, yes, no) => {
-    expect(answerLines(card, side, firstDeckCardRules(card))).toEqual({ yes, no });
+    const lines = answerLines(card, side, firstDeckCardRules(card))!;
+    expect({ yes: plain(lines.yes), no: plain(lines.no) }).toEqual({ yes, no });
+  });
+
+  it("marks who is you and who is your rival, so a No about the rival reads as one (#1156)", () => {
+    expect(answerLines("e1-neu-002", "sae", firstDeckCardRules("e1-neu-002"))).toEqual({
+      yes: `SAE (you) spends 2 points on one action, then ${FEWER}.`,
+      no: "On a Contingency draw of 3 or more, LIO (your rival) spends 1 point placing influence at the end of the turn.",
+    });
   });
 
   it("every yes/no card in the first deck has two lines, so no bare Yes and No is left", () => {

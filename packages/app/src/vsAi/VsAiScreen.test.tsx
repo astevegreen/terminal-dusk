@@ -11,6 +11,7 @@ import { SidePicker, VsAiScreen, VsAiView, openSession, vsAiOptions } from "./Vs
 import type { VsAiGame } from "./VsAiScreen.tsx";
 import { cardAffiliation, cardQuestion, fixtureConfig, fixtureRuleset } from "../testMode/fixture.ts";
 import { createLocalMatch } from "../transport/localMatch.ts";
+import { SAVE_REFUSED, aiRefusalLine } from "../refusalText.ts";
 
 const GAME_SEED = "screen-seed-never-shown-91c2";
 const clock = (): number => 1_700_000_000_000;
@@ -93,8 +94,23 @@ describe("the game screen against the AI", () => {
     const code = session.getSnapshot().aiRefusal;
     expect(code).not.toBeNull();
     const out = view(session);
-    expect(out).toContain(`AI refused: ${code}`);
+    expect(out).toContain(aiRefusalLine(code!));
     expect(out).not.toContain("Refused: ");
+  });
+  it("tells the player once when the device refuses to keep the game (#1156)", async () => {
+    const standIn = standInAi({});
+    const session = createVsAiSession({
+      human: "lio",
+      gameSeed: GAME_SEED,
+      aiSeed: 5,
+      clock,
+      makeAi: standIn.makeAi,
+      onSave: () => Promise.resolve(false),
+    });
+    await flush();
+    expect(view(session)).toContain(SAVE_REFUSED);
+    expect(view(session).split(SAVE_REFUSED)).toHaveLength(2);
+    expect(view(start().session)).not.toContain(SAVE_REFUSED);
   });
   it("never renders the game seed", async () => {
     const { session, standIn } = start();

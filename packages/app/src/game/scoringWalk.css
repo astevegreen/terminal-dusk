@@ -74,6 +74,7 @@
 .game .scoring-step,
 .game .scoring-worth,
 .game .scoring-move,
+.game .scoring-capped,
 .game .scoring-track {
   margin: 0;
   font-size: var(--type-sm);
