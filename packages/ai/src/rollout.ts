@@ -4,6 +4,7 @@
 // player would.
 import { apply, pendingFor, reconstruct, viewFor } from "@terminal-dusk/engine";
 import type { AnswerValue, Ruleset, Side } from "@terminal-dusk/engine";
+import { credibilityRisk } from "./credibility.ts";
 import { boardValue } from "./evaluate.ts";
 import { GAME_END, mediumAnswer } from "./medium.ts";
 import type { MediumWeights } from "./types.ts";
@@ -50,7 +51,7 @@ export function rollout(
   const applied = apply(ruleset, state, { decisionId: first.id, side, value: candidate });
   if (!applied.ok) return { value: -Infinity, steps: 0 };
   const { state: end, steps } = playOn(ruleset, applied.value.state, quiet, rounds, random);
-  return { value: valueFor(end, side, startLean, weights), steps };
+  return { value: valueFor(ruleset, end, side, startLean, weights), steps };
 }
 
 /** Plays on from `state` with noise-free Medium on both sides until each side has played `rounds` more cards, the
@@ -79,13 +80,15 @@ function playOn(
   return { state: current, steps };
 }
 
-/** A rollout's value for `side` where it ended (see rollout). */
-function valueFor(state: Guessed, side: Side, startLean: number, weights: MediumWeights): number {
+/** A rollout's value for `side` where it ended (see rollout), less the credibility gap it is heading for. */
+function valueFor(ruleset: Ruleset, state: Guessed, side: Side, startLean: number, weights: MediumWeights): number {
   const { status } = state.public;
   if (status.kind === "over") {
     if (status.winner === null) return 0;
     return status.winner === side ? GAME_END : -GAME_END;
   }
   const moved = scoreLean(state, side) - startLean;
-  return boardValue(state.public, side, weights) + weights.region * moved;
+  // A credibility gap `side` is heading for this turn counts, as one the turn's end already applied does (#1151).
+  const gap = credibilityRisk(ruleset, state.public, state.private[side].hand, side, weights);
+  return boardValue(state.public, side, weights) + weights.region * moved - gap;
 }

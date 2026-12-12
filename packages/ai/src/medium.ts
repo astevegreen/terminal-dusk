@@ -5,6 +5,7 @@ import { apply, legalAnswers, pendingFor, reconstruct } from "@terminal-dusk/eng
 import type { AnswerValue, HiddenPart, PlayerView, Ruleset, Side } from "@terminal-dusk/engine";
 import { bidAnswer } from "./bid.ts";
 import { primeBonus } from "./command.ts";
+import { credibilityRisk, gapsCost } from "./credibility.ts";
 import { answerOps, namedCard } from "./easy.ts";
 import { boardValue } from "./evaluate.ts";
 import { guessHidden } from "./guess.ts";
@@ -35,7 +36,8 @@ function endValue(winner: Side | null, side: Side): number {
 
 /**
  * How good the state is for `side` after it gives `answer`. An answer that only chooses between ways of spending
- * points (place, realign) is worth the best next answer `depth` steps on.
+ * points (place, realign) is worth the best next answer `depth` steps on. A credibility gap the answer runs into at the
+ * turn's end costs gapCost, and one it leaves `side` heading for costs credibilityRisk (credibility.ts, #1151).
  */
 function afterValue(
   ruleset: Ruleset,
@@ -55,17 +57,22 @@ function afterValue(
   // An answer that makes Escalation reach 6 (an intervention in a battleground) is a crisis for the side that gave it.
   const crises = applied.value.events.filter((e) => e.kind === "escalationCrisis" && e.side === side).length;
   const crisisLoss = crises * (CRISIS_ON_BOARD + weights.crisis * crisisCost(state.public, side));
+  // A credibility gap this answer ran into at the turn's end is a loss, as is one it is heading for (credibility.ts).
+  const gapLoss = gapsCost(applied.value.events, next.public, side, weights);
   const following = pendingFor(next, side);
   if (depth > 0 && following !== null && (following.kind === "placeInfluence" || following.kind === "realign")) {
     // The placement or realignment that follows (a turn-end trigger's, say) does not undo the crisis this answer caused.
     const values = legalAnswers(ruleset, next, side).map((a) => afterValue(ruleset, next, side, a, weights, depth - 1));
-    return Math.max(...values) - crisisLoss;
+    return Math.max(...values) - crisisLoss - gapLoss;
   }
   // A state that leaves it only cards that must cause a crisis this turn costs one more (#910's rise can do that).
-  const forced = forcedCrisis(ruleset, next.public, next.private[side].hand, side) ? 1 : 0;
+  const hand = next.private[side].hand;
+  const forced = forcedCrisis(ruleset, next.public, hand, side) ? 1 : 0;
   return (
     boardValue(next.public, side, weights) -
     crisisLoss -
+    gapLoss -
+    credibilityRisk(ruleset, next.public, hand, side, weights) -
     forced * (CRISIS_ON_BOARD + weights.crisis * crisisCost(next.public, side))
   );
 }
@@ -108,7 +115,7 @@ export type Scored = { answer: AnswerValue; score: number };
  * set, a lead card's points term is `lead` times what its event does to the board instead: lead.ts, #1132), plus for a
  * card answer its safety (safety.ts) and `ops` times the Unified command bonus it sets up (command.ts), for a tech race attempt its value over the draws it could make, for passing
  * Hypersonics' extra play nothing (so it is on the cards' scale, and a card safe to play beats it), and for any other
- * answer the board it leaves (evaluate.ts).
+ * answer the board it leaves (evaluate.ts), less the credibility gap it runs into or heads for (credibility.ts, #1151).
  */
 export function scoredAnswers(
   ruleset: Ruleset,

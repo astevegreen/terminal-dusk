@@ -107,7 +107,7 @@ export function safetyScore(
 }
 
 /** The card plays `side` still owes this turn: plays alternate, LIO's at an even count; Hypersonics' extra one is not counted. */
-function playsLeft(pub: PublicState, side: Side): number {
+export function playsLeft(pub: PublicState, side: Side): number {
   let left = 0;
   for (let made = pub.playsMade; made < 2 * pub.playsPerTurn; made++) if (made % 2 === (side === "lio" ? 0 : 1)) left++;
   return left;

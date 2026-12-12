@@ -39,4 +39,14 @@ export const MEDIUM_WEIGHTS: MediumWeights = {
    * led costs what its event gives the rival, and one whose event is harmless costs nothing, so it may still be led.
    */
   lead: 1,
+  /**
+   * A credibility gap it heads for counts as 3 steps of the score track (#1151): the board's terms often outweigh one
+   * step at Escalation 4. Picked by measurement on six-region (100 games a setting; avoidable gaps a game, Medium v
+   * Medium then Hard v Hard; unaware 0.90 and 1.39): at 1, 0.62 Medium; at 2, 0.28 and 0.59; at 3, 0.22 and 0.40; at
+   * 4, 0.16 and 0.20. Against Medium without it (120 games), 1 to 3 win 63 to 68 and 4 only 57: past 3 it gives up
+   * too much board.
+   */
+  credibility: 3,
+  /** The whole cost even while a later play could still cover the gap: at 0.5 (weight 2), 0.40, no stronger. */
+  credibilityLater: 1,
 };
