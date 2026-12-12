@@ -2,6 +2,7 @@
 // covered side's decisions with the default answer, one after another, and saves them as one step.
 import { apply, pendingFor } from "@terminal-dusk/engine";
 import type { Answer, GameEvent, GameState, Ruleset, Side } from "@terminal-dusk/engine";
+import { coverMark } from "./clock.ts";
 import { defaultAnswer } from "./defaultAnswer.ts";
 import { copyJson } from "./frames.ts";
 import { commitSteps } from "./hostAccept.ts";
@@ -15,8 +16,10 @@ import type { Frame, HostOutcome, MatchClock, MatchRecord, MatchSecret, StandInR
 export const STAND_IN_LIMIT = 64;
 
 /**
- * Covers `side` for the turn now being played and answers its waiting decisions with the default answer until it
- * has none waiting, the turn number rises, the game ends or `limit` answers are made. Every frame is marked with
+ * Covers `side` for the turn now being played, or for the opening while it runs (coverMark: the cover ends with the
+ * opening; owner, 12 Dec 2026, #1105), and answers its waiting decisions with the default answer until it has none
+ * waiting, the turn number rises or the opening ends, the game ends or `limit` answers are made. Each answer carries
+ * the engine's `standIn` mark, which excuses the side from Credibility for a turn after the opening (#1140). Every frame is marked with
  * the covered side. When the very first answer cannot be made (no legal answer, or one the engine refuses: only
  * possible through a bug), the game ends in a draw on time, logged as `{ system: "timeout", side: "both", stuck }`
  * (owner, 26 Nov 2026, in chat: "Draw on time"; #629). `clock` is the record's valid clock. Never changes its inputs.
@@ -30,14 +33,14 @@ export function standIn(
   now: number,
   limit: number = STAND_IN_LIMIT,
 ): HostOutcome {
-  const turn = secret.state.public.turn;
+  const mark = coverMark(secret.state);
   const covering = { lio: clock.covering?.lio ?? null, sae: clock.covering?.sae ?? null };
-  covering[side] = turn;
+  covering[side] = mark;
   let state = secret.state;
   const events: GameEvent[] = [];
   const log: Answer[] = copyJson(secret.log);
   const going = (): boolean =>
-    state.public.status.kind === "active" && state.public.turn === turn && pendingFor(state, side) !== null;
+    state.public.status.kind === "active" && coverMark(state) === mark && pendingFor(state, side) !== null;
   while (going() && log.length - secret.log.length < limit) {
     const answer = nextAnswer(ruleset, state, side);
     const result = answer === null ? null : apply(ruleset, state, answer);
@@ -71,5 +74,5 @@ export function standIn(
 function nextAnswer(ruleset: Ruleset, state: GameState, side: Side): Answer | null {
   const decision = pendingFor(state, side);
   const value = defaultAnswer(ruleset, state, side);
-  return decision === null || value === null ? null : { decisionId: decision.id, side, value };
+  return decision === null || value === null ? null : { decisionId: decision.id, side, value, standIn: true };
 }

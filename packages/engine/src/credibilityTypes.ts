@@ -16,6 +16,15 @@ export type MapCredibility = { bands: CredibilityBand[]; gap: number };
 /** Each side's points spent on interventions this turn; present exactly when `map.credibility` is. */
 export type CredibilityState = Record<Side, number>;
 
+/**
+ * What this turn's count needs besides the points (#1140; owner, 12 Dec 2026, #1105), public, present exactly when
+ * `map.credibility` is (absent in a game saved before it, which is then counted as before). `highest`: the highest
+ * Escalation the turn has reached. `answered`: the sides that have answered a decision this turn. `target`: the sides
+ * that had a legal intervention target at one of their answers. `excused`: the sides the game played for after the
+ * opening (a stand-in). Each side list in SIDES order.
+ */
+export type CredibilityTurn = { highest: number; answered: Side[]; target: Side[]; excused: Side[] };
+
 /** At the end of a turn `side` had spent `spent` intervention points, short of the `required` the band asked. */
 export type CredibilityGap = {
   kind: "credibilityGap";

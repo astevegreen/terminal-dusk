@@ -63,6 +63,13 @@ request for any blockers, and deletes the numbers here.
 
 ## App, host and server
 
+- Credibility's excuses (#1140) are not shown in the app: the strip's counter (`packages/app/src/displayText.ts`,
+  `credibilityClock`) still reads the requirement at Escalation now, not at the turn's highest
+  (`credibilityTurn.highest` in the public view), and says nothing when a side owes nothing because it had no
+  target or was played for (`credibilityTurn.answered`, `target`, `excused`). An excused side gets no log line; a
+  `credibilityExcused` event would need its `eventPresentation.ts` entry in the same pull request. The tutorial's
+  Credibility line (`docs/design/tutorial.md`, chapter 5) still says "2 while Escalation is 0 to 4" without the
+  turn's-highest reading. [12 Dec 2026, #1140: packages/app was another worker's]
 - The app's fake server (`packages/app/src/transport/test/fakeSupabase.ts:25`) still answers `notPlayer` with 403;
   the real submit function now answers a caller outside the match with the unknown match's 404. Make the fake
   match it (10 Dec, reviewer on the server-fn-hardening branch).

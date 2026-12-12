@@ -10,10 +10,16 @@ export type { EscalationChanged, EscalationCrisis, EscalationEvent } from "./esc
 export type { MapScoring, RegionAmounts, RegionScored, ScoreChanged, ScoreEvent } from "./scoringTypes.ts";
 import type { TechRaceState } from "./techRaceTypes.ts";
 export type { MapTechRace, TechRaceAttempted, TechRaceState, TechStep } from "./techRaceTypes.ts";
-import type { CredibilityState } from "./credibilityTypes.ts";
+import type { CredibilityState, CredibilityTurn } from "./credibilityTypes.ts";
 import type { OpeningState } from "./openingTypes.ts";
 export type { BidOptions, MapOpening, OpeningBid, OpeningOrderChosen, OpeningState } from "./openingTypes.ts";
-export type { CredibilityBand, CredibilityGap, CredibilityState, MapCredibility } from "./credibilityTypes.ts";
+export type {
+  CredibilityBand,
+  CredibilityGap,
+  CredibilityState,
+  CredibilityTurn,
+  MapCredibility,
+} from "./credibilityTypes.ts";
 import type { ActiveModifier, ActiveTrigger, Duration, HookId, ModifierSpec, TriggerFilter } from "./lastingTypes.ts";
 export type {
   ActiveModifier,
@@ -272,6 +278,8 @@ export type PublicState = {
   techRace?: TechRaceState;
   /** Each side's intervention points this turn (credibility.ts); present exactly when `map.credibility` is. */
   credibility?: CredibilityState;
+  /** What this turn's Credibility count needs besides the points (credibility.ts); present with `credibility`. */
+  credibilityTurn?: CredibilityTurn;
   /** Each side's special ability and its use this turn (abilities.ts); present exactly when the setup names them. */
   abilities?: Record<Side, AbilityState>;
   /** The opening before turn 1 (opening.ts): present from the start of a game whose map has one until turn 1 starts. */
