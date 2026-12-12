@@ -118,7 +118,10 @@ describe("an era's scoring walks through the regions, then shows its total (#777
     expect(card()!.querySelector('[data-testid="scoring-capped"]')!.textContent).toBe("Capped at 3.");
     await click("Next region");
     await click("Show the total");
-    expect(total()!.textContent).toContain("Capped: the score track moves at most 3 steps");
+    expect(total()!.textContent).toContain("Capped at 3.");
+    expect(total()!.querySelector('[data-testid="scoring-capped"]')!.getAttribute("title")).toBe(
+      "Capped: the score track moves at most 3 steps in one era's scoring.",
+    );
   });
 
   it("shows no capped line when the era's worth stays within the cap", async () => {

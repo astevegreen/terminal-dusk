@@ -127,12 +127,15 @@ export function ScoringTotal({ entry, onDone, doneRef }: Readonly<TotalProps>) {
         {batch.track === null
           ? "The score track did not move."
           : `The score track moved from ${scoreText(batch.track.from)} to ${scoreText(batch.track.to)}.`}
+        {capped !== null && (
+          <>
+            {" "}
+            <span className="scoring-capped" data-testid="scoring-capped" title={cappedText(capped)}>
+              {cappedShort(capped)}
+            </span>
+          </>
+        )}
       </p>
-      {capped !== null && (
-        <p className="scoring-capped" data-testid="scoring-capped">
-          {cappedText(capped)}
-        </p>
-      )}
       <button type="button" ref={doneRef} onClick={onDone}>
         Continue
       </button>
