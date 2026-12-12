@@ -6,6 +6,7 @@
 import { FIRST_DECK_RULESET } from "@terminal-dusk/content/first-deck";
 import { sixRegionMapConfig } from "@terminal-dusk/host/first-deck";
 import { seedHash } from "@terminal-dusk/engine";
+import type { Side } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { checkBaseGameStep, noBaseGameSeen } from "./baseGameChecks.ts";
 import type { BaseGameSeen } from "./baseGameChecks.ts";
@@ -23,12 +24,15 @@ declare const process: { readonly env: Readonly<Record<string, string | undefine
 // run plays 500 of them (about 0.4 s each on a laptop).
 const GAMES = Math.max(20, Math.floor(gameCount(process.env["FUZZ_GAMES"]) / 20));
 
+/** The side the Easy AI plays, by the game's number modulo 3: LIO, SAE, or neither (random on both sides). */
+const EASY_SIDE: readonly (Side | null)[] = ["lio", "sae", null];
+
 /** Game `game` of the shipped setup, every third game with Easy on one side, as the 2025-2027 suite does. */
 function playBaseGame(game: number, watch: StepWatcher): Played {
   const rng = seededRng(game);
   const { setup } = sixRegionMapConfig();
   const seed = `base-${game}`;
-  const easy = game % 3 === 0 ? "lio" : game % 3 === 1 ? "sae" : null;
+  const easy = EASY_SIDE[game % 3]!;
   const choose = easy === null ? randomChooser(FIRST_DECK_RULESET, rng) : easyChooser(FIRST_DECK_RULESET, easy, rng);
   const label = `Base game ${game} (sixRegionBase.test.ts, playBaseGame(${game}) plays it again)`;
   return playGame(FIRST_DECK_RULESET, label, { ...setup, seedHash: seedHash(seed) }, seed, choose, watch);
