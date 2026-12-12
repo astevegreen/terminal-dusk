@@ -6,44 +6,16 @@
 // Escalation 2, and the test map has alpha (LIO 2), charlie (LIO 1, SAE 1, a battleground) and echo (SAE 3).
 import { describe, expect, it } from "vitest";
 import { legalAnswers, pendingFor } from "./index.ts";
-import type {
-  Answer,
-  GameEvent,
-  GameState,
-  MapCredibility,
-  MapScoring,
-  Ruleset,
-  SetupMap,
-  Side,
-  Step,
-} from "./index.ts";
+import type { Answer, GameEvent, GameState, Ruleset, SetupMap, Side, Step } from "./index.ts";
 import { applied, playAnswers, sideCard, startGame, withCards } from "./test/game.ts";
-import { mapSetup, testMap } from "./test/map.ts";
+import { credMap } from "./test/credibility.ts";
+import { mapSetup } from "./test/map.ts";
 
-const SCORING: MapScoring = {
-  track: { end: 10, start: 0 },
-  regions: testMap().regions.map((r) => ({ region: r.id, present: 1, ahead: 2, all: 3 })),
-};
-const CRED: MapCredibility = {
-  bands: [
-    { from: 0, required: 3 },
-    { from: 3, required: 1 },
-    { from: 5, required: 0 },
-  ],
-  gap: 2,
-};
 const escalate = (by: number): Step => ({ op: "escalate", by });
 
 /** l2 and s2, the turn-1 plays, with `lio` and `sae` as their events (none by default). */
 const rulesWith = (lio: Step[] = [], sae: Step[] = []): Ruleset =>
   withCards(sideCard("l2", 3, lio), sideCard("s2", 3, sae));
-
-const credMap = (extra: Partial<SetupMap> = {}): SetupMap => ({
-  ...testMap(),
-  scoring: SCORING,
-  credibility: CRED,
-  ...extra,
-});
 
 /** A game at LIO's first play of turn 1, both opening picks made. */
 const atFirstPlay = (rules: Ruleset, map: SetupMap = credMap()): GameState =>
