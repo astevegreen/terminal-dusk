@@ -241,6 +241,15 @@ describe("a saved Full Game against the AI survives an unknown or failed ownersh
     expect(await readAiGame(store)).toBeNull();
   });
 
+  it("a signed-out player's Full Game save is kept, as their ownership is not known", async () => {
+    const store = memoryStore();
+    await saveAiGame(store, SAVED);
+    await mount(false, fakeEntitlements(), store);
+    await press("Continue game");
+    await settle();
+    expect(await readAiGame(store)).toEqual(SAVED);
+  });
+
   it("an owner's save is kept", async () => {
     const fake = fakeEntitlements();
     fake.answerNext({ status: 200, body: [WEB_ROW] });
