@@ -72,6 +72,26 @@ describe("the first-game lesson, played through", () => {
   });
 });
 
+describe("Credibility on turn 1 (#1154)", () => {
+  it("teaches the rule on turn 1's last play and lets that play intervene, so the learner ends turn 1 with no gap", () => {
+    const gaps: { side: string; turn: unknown }[] = [];
+    const played = playLesson(lesson, undefined, (f) => {
+      for (const e of f.events) if (e.kind === "credibilityGap") gaps.push({ side: e.side, turn: f.view.public.turn });
+      return f;
+    });
+    const rivalStep = played.lines.find((l) => l.step === "rival-cards/0")!;
+    expect(rivalStep.text).toContain("Credibility: at each turn's end");
+    const intervene = played.asked.find((a) => a.step === "rival-cards/1" && a.decision === "chooseAction")!;
+    expect(intervene.allowed.length).toBeGreaterThan(0);
+    for (const answer of intervene.allowed) expect(answer).toMatch(/^chooseAction intervene\b/);
+    // Turn 1's end is checked once the turn counter has moved on to 2.
+    expect(gaps.filter((g) => g.turn === 2 && g.side === "lio")).toEqual([]);
+    expect(played.lines.findIndex((l) => l.step === "rival-cards/0")).toBeLessThan(
+      played.lines.findIndex((l) => l.step === "intervene/0"),
+    );
+  });
+});
+
 describe("the answers each step allows", () => {
   /** What the learner could answer at the first `decision` asked while `step` showed. */
   const at = (step: string, decision: string): Showing => {
@@ -94,8 +114,8 @@ describe("the answers each step allows", () => {
     }
   });
 
-  it("chapters 1-3 allow placing only, and chapter 4 intervening only", () => {
-    for (const step of ["opening/1", "influence/0", "rival-cards/1"]) {
+  it("chapters 1-2 allow placing only, chapter 3 intervening (and the event After) only, and chapter 4 intervening only", () => {
+    for (const step of ["opening/1", "influence/0"]) {
       const shown = at(step, "chooseAction");
       expect(shown.allowed, step).toEqual(["chooseAction place"]);
       expect(shown.legal.length, step).toBeGreaterThan(1);
@@ -104,6 +124,15 @@ describe("the answers each step allows", () => {
     expect(intervene.allowed.length).toBeGreaterThan(0);
     for (const answer of intervene.allowed) expect(answer).toMatch(/^chooseAction intervene\b/);
     expect(intervene.legal.some((a) => !a.startsWith("chooseAction intervene"))).toBe(true);
+  });
+
+  it("chapter 3 allows intervening only, and the event After only, from a hand that holds other answers (#1154)", () => {
+    const act = at("rival-cards/1", "chooseAction");
+    expect(act.legal.some((a) => a.startsWith("chooseAction place"))).toBe(true);
+    expect(act.allowed.every((a) => a.startsWith("chooseAction intervene"))).toBe(true);
+    const order = at("rival-cards/1", "rivalEventOrder");
+    expect(order.allowed).toEqual(["rivalEventOrder after"]);
+    expect(order.legal.length).toBeGreaterThan(1);
   });
 
   it("the turn 2 opening pick is a coached step inside chapter 4", () => {
