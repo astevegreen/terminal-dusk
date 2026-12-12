@@ -6,6 +6,7 @@ import { createEasyPlayer, createHardPlayer, createMediumPlayer } from "@termina
 import { hostCreate, hostSubmit } from "@terminal-dusk/host";
 import { firstDeckConfig, firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import { ownBlunder } from "./blunder.mjs";
+import { credibilityMoves, credibilityTracker } from "./credibility-stats.mjs";
 import { mapSummary } from "./map-stats.mjs";
 import { regionLevels } from "./region-stats.mjs";
 import { scoreSummary } from "./score-stats.mjs";
@@ -31,7 +32,8 @@ export const matchSeed = (base, i) => `${base}-${i}`;
  * `createPlayer(ruleset, side, seed)` makes each side's player; by default the Easy AI. `tiers` (optional,
  * { lio, sae } of TIERS names) picks each side's tier instead; `createPlayer` wins over it. The summary's `crises`
  * counts the escalation crises each side caused, `techRaces` the tech race attempts each side made, `credibilityGaps`
- * the credibility gaps each side had (none unless the map has Credibility, #1068), and `blunder`
+ * the credibility gaps each side had (none unless the map has Credibility, #1068), `credibility` each gap with the
+ * turn it came in (credibility-stats.mjs; null without Credibility), and `blunder`
  * the side that lost to its own crisis (blunder.mjs), or null. `endTurn`, `handsAtEraEnd` and `drawPile` are
  * turn-stats.mjs's.
  */
@@ -45,6 +47,7 @@ export function playBalanceGame(base, i, config = firstDeckConfig(), { createPla
   const eras = eraEndTracker(frames.spectator.view.public);
   const scores = scoreTracker(frames.spectator.view.public);
   const turns = turnTracker(frames.spectator);
+  const credibility = credibilityTracker(frames.spectator.view.public);
   const players = {
     lio: (createPlayer ?? TIERS[tiers.lio ?? "easy"])(firstDeckRuleset, "lio", 2 * i),
     sae: (createPlayer ?? TIERS[tiers.sae ?? "easy"])(firstDeckRuleset, "sae", 2 * i + 1),
@@ -57,6 +60,7 @@ export function playBalanceGame(base, i, config = firstDeckConfig(), { createPla
       const decision = frames[side].decision;
       if (decision === null || record.status.kind === "over") continue;
       if (submissions >= MAX_SUBMISSIONS) throw fail(`still going after ${MAX_SUBMISSIONS} answers`);
+      credibility.beforeAnswer(side, frames[side].view.public);
       const value = answerOf(players[side], frames[side].view, (why) =>
         fail(`the ${side} player ${why} ${about(decision)}`),
       );
@@ -68,6 +72,7 @@ export function playBalanceGame(base, i, config = firstDeckConfig(), { createPla
       scores.observe(frames.spectator);
       eras.observe(frames.spectator);
       turns.observe(frames.spectator);
+      credibility.observe(frames.spectator);
       submissions += 1;
       answered = true;
     }
@@ -85,6 +90,7 @@ export function playBalanceGame(base, i, config = firstDeckConfig(), { createPla
     scores.rows,
     crisisMoves(publicEvents),
     trackEndCause(publicEvents),
+    credibilityMoves(publicEvents, frames.spectator.view.public.map?.credibility?.gap ?? 0),
   );
   const blunder = ownBlunder(record.status, publicEvents, frames.spectator.view.public.score ?? 0);
   return {
@@ -97,6 +103,7 @@ export function playBalanceGame(base, i, config = firstDeckConfig(), { createPla
     crises,
     techRaces,
     credibilityGaps,
+    credibility: credibility.finish(),
     blunder,
     ...turns.finish(frames.spectator),
   };

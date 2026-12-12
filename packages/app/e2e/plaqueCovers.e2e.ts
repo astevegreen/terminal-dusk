@@ -5,7 +5,7 @@
 // the top left and the Middle East again), at 844x390 (screen density 2 and 3), 1280x800 and 2560x1440, in the opening
 // at the first placement, where the notes show the rival's move.
 import { expect, test } from "@playwright/test";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { answeredOrRefused, decisionButtons, questionIdOf, questionOf } from "./answer.ts";
 import { wheelToDeepest } from "./deepZoom.ts";
 import { mapForm } from "./mapTaps.ts";
@@ -46,6 +46,21 @@ const covered = (page: Page): Promise<string[]> =>
     });
   });
 
+/** The plaques the map shows: none of them put aside under a cover. */
+const shownPlaques = (area: Locator): Locator => area.locator(".dm-marker:not([data-covered]) .dm-plaque:visible");
+
+/**
+ * What is wrong with the plaques now, or []: any shown plaque under a cover, or fewer than `least` plaques shown. The
+ * marks are put right a moment after the view settles, and until then plaques still hidden from an earlier step of the
+ * zoom make "nothing is covered" true for want of plaques; so both are read together, and a poll on this ends only when
+ * the plaques that do show are clear of the covers.
+ */
+async function trouble(page: Page, area: Locator, least: number): Promise<string[]> {
+  const under = await covered(page);
+  const shown = await shownPlaques(area).count();
+  return shown >= least ? under : [...under, `only ${shown} plaques shown, ${least} wanted`];
+}
+
 /** Wheels into the map over `country` one step at a time, checking after each that no plaque is under a cover. */
 async function wheelInto(page: Page, country: string): Promise<void> {
   const area = page.getByTestId("map-area");
@@ -60,8 +75,7 @@ async function wheelInto(page: Page, country: string): Promise<void> {
   }
   expect((await mapForm(page)).whole).toBe(false);
   // Putting plaques aside is for the few under the edges: the others still show.
-  const shownCount = await area.locator(".dm-marker:not([data-covered]) .dm-plaque:visible").count();
-  expect(shownCount).toBeGreaterThanOrEqual(3);
+  await expect.poll(() => trouble(page, area, 3), { message: `into ${country}, once settled` }).toEqual([]);
 }
 
 /** From the whole map, wheels all the way in over the place `at` of the map's box (shares of its width and height). */
@@ -71,8 +85,7 @@ async function deepAt(page: Page, at: { x: number; y: number }): Promise<void> {
   await expect.poll(async () => (await mapForm(page)).whole).toBe(true);
   const view = (await area.locator(".dm-view").boundingBox())!;
   await wheelToDeepest(page, area, { x: view.x + view.width * at.x, y: view.y + view.height * at.y });
-  await expect.poll(() => covered(page), { message: `all the way in at ${at.x}, ${at.y}` }).toEqual([]);
-  expect(await area.locator(".dm-marker:not([data-covered]) .dm-plaque:visible").count()).toBeGreaterThanOrEqual(1);
+  await expect.poll(() => trouble(page, area, 1), { message: `all the way in at ${at.x}, ${at.y}` }).toEqual([]);
 }
 
 for (const size of SWEEP_SIZES) {

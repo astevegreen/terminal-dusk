@@ -467,9 +467,6 @@
     }
   },
   "tools/balance/stats.mjs": {
-    "sonarjs/cognitive-complexity": {
-      "count": 1
-    },
     "sonarjs/no-nested-conditional": {
       "count": 1
     }

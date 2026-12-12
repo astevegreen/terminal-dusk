@@ -54,6 +54,9 @@ export type AppProps = {
   /** True until the check of what the player owns has first answered: the home screen shows no "Full Game" tags
    *  yet, so an owner is not shown the free player's. Left out, no check is running. */
   checking?: boolean;
+  /** False while what the player owns is not known (still checking, or the check failed or they are signed out): a
+   *  saved Full Game is then kept, never cleared as unopenable. Left out, it is known. */
+  ownershipKnown?: boolean;
   /** The Platform's purchases (#685); left out, nothing is sold and the offer's buy button is off. */
   purchases?: PlatformPurchases;
   /** The timers an online game polls with; appRoot.tsx passes the real ones, which are also the default. */
@@ -86,6 +89,7 @@ export function App({
   signIn,
   notice,
   checking = false,
+  ownershipKnown = true,
   purchases,
   timers = realTimers,
   watch,
@@ -143,6 +147,7 @@ export function App({
       online={online}
       signIn={signIn}
       games={aiGames}
+      clearUnopenable={ownershipKnown && !checking}
       onOpenOnline={(matchId) => {
         setOpenMatch(matchId);
         setScreen("online");

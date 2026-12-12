@@ -1,4 +1,5 @@
 // The balance report as text: the numbers from stats.mjs laid out as plain tables.
+import { credibilityLines } from "./credibility-stats.mjs";
 import { ACTIONS } from "./map-stats.mjs";
 import { LEVELS } from "./region-stats.mjs";
 import { HOWS } from "./score-stats.mjs";
@@ -64,6 +65,10 @@ export function formatText(stats, title = "Balance report") {
   if (stats.map !== undefined) lines.push("", ...mapLines(stats.map));
   if (stats.eraEnds !== undefined) lines.push("", ...eraEndLines(stats.eraEnds));
   if (stats.score !== undefined) lines.push("", ...scoreLines(stats.score));
+  if (stats.credibility !== undefined) {
+    const [title, ...rows] = credibilityLines(stats.credibility);
+    lines.push("", title, ...table(rows));
+  }
   if (stats.turns !== undefined) lines.push("", ...turnLines(stats.turns));
   return `${lines.join("\n")}\n`;
 }
@@ -89,6 +94,8 @@ function scoreLines(score) {
     `Track ends by: a region's scoring ${results.trackEnd.region}, an escalation crisis ${results.trackEnd.crisis}, ` +
       `something else ${results.trackEnd.other}` +
       (results.trackEnd.credibility > 0 ? `, a credibility gap ${results.trackEnd.credibility}` : ""),
+    `Track moved per game on average (positive favours SAE): by escalation crises ${score.moves.crisis}, by ` +
+      `credibility gaps ${score.moves.credibility}`,
     "",
     "Score per era (averages over the games that scored it: points each side got, net swing = SAE minus LIO)",
     ...table([
