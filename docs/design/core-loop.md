@@ -132,7 +132,11 @@ extra deadline, then loss on time; or "the game plays for a late player" (the de
 
 - Under the default answer rule the game answers for the late player, instead of the player losing. Each
   answer is "pass" where the rules allow one, otherwise the cheapest legal answer. It covers that player for the
-  rest of the turn; from the next turn the player plays again themselves.
+  rest of the turn; from the next turn the player plays again themselves. A player late in the opening before
+  turn 1 (the bid, the order or the placing) is covered until the opening ends, and is back for turn 1's first
+  decision with a fresh deadline (owner, 12 Dec 2026, #1105; #1140).
+- A turn the game played for a player owes no Credibility for that player (map-and-points.md, "Escalation":
+  Credibility; owner, 12 Dec 2026, #1105).
 - If both players are late at the same moment, the game is a draw on time.
 - If one player has already been played for this turn and has nothing left to answer, and the other player then
   misses their deadline, the game is also a draw on time (owner, 22 Nov 2026: "Yes, a draw").

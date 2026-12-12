@@ -48,6 +48,7 @@ export type {
   CredibilityBand,
   CredibilityGap,
   CredibilityState,
+  CredibilityTurn,
   Decision,
   DecisionKind,
   DecisionOptions,

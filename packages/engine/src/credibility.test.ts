@@ -7,33 +7,14 @@
 import { describe, expect, it } from "vitest";
 import { credibilityRequired } from "./credibility.ts";
 import { createGame } from "./index.ts";
-import type { GameEvent, GameState, MapCredibility, MapScoring, Ruleset, SetupMap, Side } from "./index.ts";
+import type { GameEvent, GameState, Ruleset, SetupMap, Side } from "./index.ts";
 import { applied, playAnswer, playAnswers, sideCard, startGame, withCards } from "./test/game.ts";
+import { CRED, credMap, SCORING } from "./test/credibility.ts";
 import { mapSetup, testMap } from "./test/map.ts";
 import { choose, interveneIn, nextDraw, spend } from "./test/mapGame.ts";
 import { placeAction, TECH_RACE, techRaceAction } from "./test/techRace.ts";
 
-const SCORING: MapScoring = {
-  track: { end: 10, start: 0 },
-  regions: testMap().regions.map((r) => ({ region: r.id, present: 1, ahead: 2, all: 3 })),
-};
-/** Made-up numbers: 3 below Escalation 3, 1 from 3, 0 from 5; a gap moves the track 2. */
-const CRED: MapCredibility = {
-  bands: [
-    { from: 0, required: 3 },
-    { from: 3, required: 1 },
-    { from: 5, required: 0 },
-  ],
-  gap: 2,
-};
 const rules: Ruleset = withCards(sideCard("l2", 3), sideCard("s2", 3), sideCard("l3", 3), sideCard("s3", 3));
-
-const credMap = (extra: Partial<SetupMap> = {}): SetupMap => ({
-  ...testMap(),
-  scoring: SCORING,
-  credibility: CRED,
-  ...extra,
-});
 
 /** A game with Credibility on at LIO's first play (opening picks made), with `public` changed by `patch`. */
 function credGame(map: SetupMap = credMap(), patch: Partial<GameState["public"]> = {}): GameState {

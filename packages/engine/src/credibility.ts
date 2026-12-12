@@ -1,17 +1,38 @@
 // Credibility (docs/design/map-and-points.md, "Escalation": Credibility; owner, 22 Oct and 11 Dec 2026, #1068). Each
 // turn each side must spend a minimum of points on interventions. The minimum is looked up by Escalation band from the
-// map's data and counted at the end of the turn, before Escalation falls (turn.ts). Only interventions count: an event
-// play, placing, realigning and a tech race attempt add nothing. A side that falls short has a credibility gap, and the
-// shared score track moves towards its rival by the data's amount; with both sides short it moves by the difference,
-// as a region's score does. Every number is scenario data; a map without `credibility` has no Credibility.
-import { ESCALATION_MAX, ESCALATION_MIN } from "./escalation.ts";
+// map's data at the highest Escalation the turn reached and counted at the end of the turn, before Escalation falls
+// (turn.ts). Only interventions count: an event play, placing, realigning and a tech race attempt add nothing. A side
+// that falls short has a credibility gap, and the shared score track moves towards its rival by the data's amount;
+// with both sides short it moves by the difference, as a region's score does. A side is excused for the turn when it
+// had no legal intervention target at any of its answers, or when the game played for it after the opening (owner,
+// 12 Dec 2026, #1105; #1140; credibilityTurn.ts keeps the record). Every number is scenario data; a map without
+// `credibility` has no Credibility.
+import { ESCALATION_MAX, ESCALATION_MIN, ESCALATION_START } from "./escalation.ts";
 import { moveScore } from "./scoring.ts";
 import { SIDES } from "./types.ts";
-import type { CredibilityState, GameEvent, GameMap, GameState, MapCredibility, Side } from "./types.ts";
+import type {
+  CredibilityState,
+  CredibilityTurn,
+  GameEvent,
+  GameMap,
+  GameState,
+  MapCredibility,
+  Side,
+} from "./types.ts";
 
-/** The public state a map starts with: each side's count at 0, only when the map has Credibility. */
-export function credibilityState(map: GameMap): { credibility?: CredibilityState } {
-  return map.credibility === undefined ? {} : { credibility: { lio: 0, sae: 0 } };
+/** A turn's record as it starts, at Escalation `level`: nobody has answered, had a target or been excused yet. */
+export const freshTurn = (level: number): CredibilityTurn => ({
+  highest: level,
+  answered: [],
+  target: [],
+  excused: [],
+});
+
+/** The public state a map starts with: each side's count at 0 and a fresh turn, only when the map has Credibility. */
+export function credibilityState(map: GameMap): { credibility?: CredibilityState; credibilityTurn?: CredibilityTurn } {
+  return map.credibility === undefined
+    ? {}
+    : { credibility: { lio: 0, sae: 0 }, credibilityTurn: freshTurn(ESCALATION_START) };
 }
 
 /** A fresh copy of checked Credibility data. */
@@ -34,25 +55,44 @@ export function countIntervention(state: GameState, side: Side, points: number):
 }
 
 /**
- * The end-of-turn count: each side short of its band's requirement has a credibilityGap event (LIO's first), then the
- * track moves by the net of the gaps, and both counts go back to 0. Returns true when the move ended the game. Edits
- * `state` in place. Does nothing in a game without Credibility.
+ * Whether `side` owes nothing this turn whatever it spent (#1140): the game played for it after the opening, or it
+ * answered this turn with no legal intervention target at any of its answers. A game saved without the record
+ * (`turn` undefined) excuses nobody.
+ */
+function excused(turn: CredibilityTurn | undefined, side: Side): boolean {
+  if (turn === undefined) return false;
+  return turn.excused.includes(side) || (turn.answered.includes(side) && !turn.target.includes(side));
+}
+
+/**
+ * The end-of-turn count: the requirement is the band's at the highest Escalation the turn reached (Escalation now,
+ * if higher or in a game saved without the record). Each side short of it and not excused has a credibilityGap event
+ * (LIO's first), then the track moves by the net of the gaps, and both counts go back to 0. Returns true when the
+ * move ended the game. Edits `state` in place. Does nothing in a game without Credibility. turn.ts starts the next
+ * turn's record (startCredibilityTurn) once Escalation has fallen.
  */
 export function countCredibility(state: GameState, events: GameEvent[]): boolean {
   const pub = state.public;
   const credibility = pub.map?.credibility;
   const count = pub.credibility;
   if (credibility === undefined || count === undefined || pub.escalation === undefined) return false;
-  const required = credibilityRequired(credibility, pub.escalation);
+  const turn = pub.credibilityTurn;
+  const required = credibilityRequired(credibility, Math.max(turn?.highest ?? 0, pub.escalation));
   let delta = 0;
   for (const side of SIDES) {
-    if (count[side] >= required) continue;
+    if (count[side] >= required || excused(turn, side)) continue;
     events.push({ kind: "credibilityGap", visibility: "public", side, spent: count[side], required });
     // A gap moves the track towards the rival: towards SAE (+) for LIO's gap.
     delta += side === "lio" ? credibility.gap : -credibility.gap;
   }
   pub.credibility = { lio: 0, sae: 0 };
   return delta !== 0 && moveScore(state, delta, events);
+}
+
+/** A new turn's record at Escalation as it now stands, in a game with Credibility. Edits `state` in place. */
+export function startCredibilityTurn(state: GameState): void {
+  const pub = state.public;
+  if (pub.credibility !== undefined && pub.escalation !== undefined) pub.credibilityTurn = freshTurn(pub.escalation);
 }
 
 const isWhole = (v: unknown, min: number): v is number => Number.isInteger(v) && (v as number) >= min;
