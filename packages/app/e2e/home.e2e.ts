@@ -184,3 +184,39 @@ test("the keyboard goes through the entries, the difficulty and the sound in ord
   // A free player's first entry belongs to the Full Game, so Enter opens its offer (#1103).
   await expect(page.getByRole("region", { name: "The Full Game" })).toBeVisible();
 });
+
+// The picture is its own file of script, not part of the first one (#1149): until it arrives the box is there and
+// hidden, so nothing moves when it does; at a phone's density 3 it is the same picture, drawn and covering the screen.
+test.describe("at density 3", () => {
+  test.use({ deviceScaleFactor: 3 });
+  test("the picture arrives into the box it already had, and is drawn", async ({ page }) => {
+    // Hold the picture's chunk, so the box is measured before it, then let it through.
+    let release = (): void => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route(/blueMarble\.webp\?|blueMarble-[\w-]+\.js/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto("/");
+    const picture = page.locator(".home-map .dm-picture");
+    await expect(picture).toHaveCount(1);
+    await expect(picture).not.toHaveAttribute("src", /./);
+    const before = await box(picture);
+    release();
+    await expect(page.locator(".home-map .dm-picture[src]")).toBeVisible();
+    await expect
+      .poll(() => picture.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
+      .toBe(true);
+    const after = await box(picture);
+    expect([after.left, after.top, after.width, after.height]).toEqual([
+      before.left,
+      before.top,
+      before.width,
+      before.height,
+    ]);
+    expect(await picture.evaluate((img: HTMLImageElement) => img.src.startsWith("data:image/webp"))).toBe(true);
+    const viewport = page.viewportSize()!;
+    expect(after.left).toBeLessThan(1);
+    expect(after.right).toBeGreaterThan(viewport.width - 1);
+  });
+});
