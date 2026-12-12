@@ -28,7 +28,9 @@ describe("chapter 5, Credibility and realigning", () => {
     const lines = text(game, "escalation-realign/0").split("\n\n");
     expect(lines).toHaveLength(2);
     const [credibility, budapest] = lines;
-    expect(credibility).toMatch(/^Credibility: .* 2 while Escalation is 0 to 4, and none at 5 or 6\./);
+    expect(credibility).toMatch(
+      /^Credibility: .* 2 if the turn's highest Escalation was 0 to 4, and none if it reached 5 or 6, even if it fell back\./,
+    );
     expect(budapest).toBe(
       "Play Budapest Memorandum for its 2 points and realign: each point is one attempt, on a country where SAE has " +
         "influence, in a region that is still open.",

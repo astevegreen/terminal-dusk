@@ -57,6 +57,20 @@ const credited = (spent: number, viewer: Frame["viewer"] = "lio", escalation = 2
   return { ...base, viewer, view: { ...base.view, public: { ...pub, map, credibility } } };
 };
 
+type Side = "lio" | "sae";
+/** `frame` with this turn's Credibility record (#1140) set: highest Escalation, and who answered, had a target, was played for. */
+const withTurn = (
+  frame: Frame,
+  turn: Partial<{ highest: number; answered: Side[]; target: Side[]; excused: Side[] }>,
+  credibility?: { bands: { from: number; required: number }[] },
+): Frame => {
+  const pub = frame.view.public;
+  const map =
+    credibility === undefined ? pub.map! : { ...pub.map!, credibility: { ...pub.map!.credibility!, ...credibility } };
+  const record = { highest: pub.escalation!, answered: [], target: [], excused: [], ...turn };
+  return { ...frame, view: { ...frame.view, public: { ...pub, map, credibilityTurn: record } } };
+};
+
 describe("the opening has its own strip (#1078)", () => {
   it("names the opening in place of the turn, and shows no plays count", () => {
     const out = html(opening());
@@ -94,6 +108,39 @@ describe("Credibility shows this turn's spend against the target (#1085)", () =>
   it("shows the viewer's own side, and both sides to a spectator", () => {
     expect(stripOf(html(credited(0, "sae")))).toContain("Credibility 0 of 2");
     expect(stripOf(html(credited(0, "spectator")))).toContain("Credibility LIO 0, SAE 1 of 2");
+  });
+  it("reads the requirement at the turn's highest Escalation, even after a crisis dropped it (#1152)", () => {
+    // Escalation is 3 now (needs 2), but the turn reached 5 (needs 1).
+    expect(stripOf(html(withTurn(credited(0, "lio", 3), { highest: 5 })))).toContain("Credibility 0 of 1");
+    // Escalation now is higher than the record's highest: the higher wins.
+    expect(stripOf(html(withTurn(credited(0, "lio", 5), { highest: 3 })))).toContain("Credibility 0 of 1");
+  });
+  it("says nothing is owed when the turn's highest Escalation needs nothing (#1152)", () => {
+    const frame = withTurn(
+      credited(0, "lio", 3),
+      { highest: 5 },
+      {
+        bands: [
+          { from: 0, required: 2 },
+          { from: 5, required: 0 },
+        ],
+      },
+    );
+    expect(stripOf(html(frame))).toContain("Credibility: nothing owed");
+    expect(stripOf(html(frame))).not.toContain("0 of 0");
+  });
+  it("says nothing is owed to a side the game played for this turn (#1152)", () => {
+    const frame = withTurn(credited(0, "lio"), { excused: ["lio"] });
+    expect(stripOf(html(frame))).toContain("Credibility: nothing owed");
+    expect(stripOf(html(withTurn(credited(0, "sae"), { excused: ["lio"] })))).toContain("Credibility 0 of 2");
+  });
+  it("still shows what is owed to a side with no target so far: a later answer may find one (#1152)", () => {
+    const frame = withTurn(credited(0, "lio"), { answered: ["lio"], target: [] });
+    expect(stripOf(html(frame))).toContain("Credibility 0 of 2");
+  });
+  it("shows a spectator the excused side as excused (#1152)", () => {
+    const frame = withTurn(credited(0, "spectator"), { excused: ["sae"] });
+    expect(stripOf(html(frame))).toContain("Credibility LIO 0, SAE excused of 2");
   });
   it("shows nothing on a map without Credibility, or during the opening", () => {
     expect(stripOf(html(scored(0)))).not.toContain("Credibility");
