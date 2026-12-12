@@ -3,13 +3,13 @@
 // Leading the rival's card hands the rival its event; that costs Medium when the event helps the rival, and nothing
 // when the event is harmless, so a harmless one may still be led (it gets the card out of the hand).
 import { TEST_MAP_SCENARIO } from "@terminal-dusk/content";
-import { viewFor } from "@terminal-dusk/engine";
+import { legalAnswers, viewFor } from "@terminal-dusk/engine";
 import type { AnswerValue, CardId, Ruleset, Step } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { mediumAnswer, scoredAnswers } from "./medium.ts";
 import { seededRandom } from "./random.ts";
 import { testMap } from "./test/mapGames.ts";
-import { dealGame, ninetyCards } from "./test/testGames.ts";
+import { applyTo, dealGame, ninetyCards } from "./test/testGames.ts";
 import type { TestState } from "./test/testGames.ts";
 import { HARD_WEIGHTS } from "./weights/hard.ts";
 import { MEDIUM_WEIGHTS } from "./weights/medium.ts";
@@ -61,6 +61,18 @@ describe("Medium's lead card (#1132)", () => {
     for (let seed = 1; seed <= 10; seed++) {
       const view = viewFor(saeHolding(seed, [HARMFUL_RIVAL, OWN]), "sae");
       expect(view.public.pending.find((d) => d.side === "sae")?.kind).toBe("chooseCard");
+      expect(mediumAnswer(rules, view, "sae", MEDIUM_WEIGHTS, seededRandom(seed))).toEqual(lead(OWN));
+    }
+  });
+
+  it("leads its own card too when the rival has already picked its lead card in secret", () => {
+    for (let seed = 1; seed <= 10; seed++) {
+      const start = saeHolding(seed, [HARMFUL_RIVAL, OWN]);
+      const lio = start.public.pending.find((d) => d.side === "lio")!;
+      const value = legalAnswers(rules, start, "lio")[0]!;
+      const picked = applyTo(rules, start, { decisionId: lio.id, side: "lio", value }).state;
+      const view = viewFor(picked, "sae");
+      expect(view.public.pending.map((d) => [d.side, d.kind])).toEqual([["sae", "chooseCard"]]);
       expect(mediumAnswer(rules, view, "sae", MEDIUM_WEIGHTS, seededRandom(seed))).toEqual(lead(OWN));
     }
   });
