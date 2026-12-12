@@ -18,6 +18,8 @@ import type { VsAiSession } from "../vsAi/session.ts";
 import { playOut } from "../vsAi/test/scriptedHuman.ts";
 import { standInAi } from "../vsAi/test/standInAi.ts";
 import { OFFER_TEXT } from "../tutorial/FullGameOffer.tsx";
+import { readAiGame, saveAiGame } from "../vsAi/savedGame.ts";
+import type { SavedAiGame } from "../vsAi/savedGame.ts";
 import { VsAiScreen } from "../vsAi/VsAiScreen.tsx";
 import type { VsAiGame } from "../vsAi/VsAiScreen.tsx";
 import { EntitledApp } from "./EntitledApp.tsx";
@@ -48,8 +50,11 @@ beforeEach(() => {
   made.length = 0;
 });
 
-async function mount(signedIn: boolean, fake = fakeEntitlements({ [STORED.refreshToken]: STORED.userId })) {
-  const store = memoryStore();
+async function mount(
+  signedIn: boolean,
+  fake = fakeEntitlements({ [STORED.refreshToken]: STORED.userId }),
+  store = memoryStore(),
+) {
   if (signedIn) await store.set(SESSION_KEY, JSON.stringify(STORED));
   const online: OnlineSetup = {
     auth: { url: "https://fake.supabase.test", anonKey: "fake-anon-key", fetch: fake.fetch },
@@ -57,7 +62,9 @@ async function mount(signedIn: boolean, fake = fakeEntitlements({ [STORED.refres
     platform: "web",
     copy: () => {},
   };
-  await render(<EntitledApp clock={clock} newSeed={newSeed} newAiSeed={newAiSeed} {...appGames} online={online} />);
+  await render(
+    <EntitledApp clock={clock} newSeed={newSeed} newAiSeed={newAiSeed} {...appGames} store={store} online={online} />,
+  );
   await settle();
   return fake;
 }
@@ -194,6 +201,53 @@ async function walkScoring(): Promise<void> {
   )
     await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
 }
+
+describe("a saved Full Game against the AI survives an unknown or failed ownership check (W2)", () => {
+  const SAVED: SavedAiGame = {
+    v: 1,
+    game: "futureGame",
+    human: "sae",
+    tier: "hard",
+    gameSeed: "s",
+    aiSeed: 1,
+    moves: [],
+  };
+  const tapContinue = async (fake: ReturnType<typeof fakeEntitlements>, store = memoryStore()) => {
+    await saveAiGame(store, SAVED);
+    await mount(true, fake, store);
+    await press("Continue game");
+    await settle();
+    return store;
+  };
+
+  it("while the check is still running, tapping Continue game leaves the save", async () => {
+    const fake = fakeEntitlements();
+    fake.hold();
+    const store = await tapContinue(fake);
+    expect(await readAiGame(store)).toEqual(SAVED);
+  });
+
+  it("after the check failed, tapping Continue game leaves the save", async () => {
+    const fake = fakeEntitlements();
+    fake.answerNext("throw");
+    const store = await tapContinue(fake);
+    expect(await readAiGame(store)).toEqual(SAVED);
+  });
+
+  it("once the check says the player is free, the save they cannot open is cleared", async () => {
+    const fake = fakeEntitlements();
+    fake.answerNext({ status: 200, body: [] });
+    const store = await tapContinue(fake);
+    expect(await readAiGame(store)).toBeNull();
+  });
+
+  it("an owner's save is kept", async () => {
+    const fake = fakeEntitlements();
+    fake.answerNext({ status: 200, body: [WEB_ROW] });
+    const store = await tapContinue(fake);
+    expect(await readAiGame(store)).toEqual(SAVED);
+  });
+});
 
 describe("an answer that arrives while a game runs (#686)", () => {
   const picker = async (game: VsAiGame, ai = standInAi()) => {

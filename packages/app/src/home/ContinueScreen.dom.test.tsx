@@ -59,7 +59,13 @@ const row = (matchId: string, updatedAt: number, over: Record<string, unknown> =
 type Opened = { online: string[]; ai: [SavedAiGame, string][]; back: number };
 
 async function mount(
-  options: { store?: ReturnType<typeof memoryStore>; online?: OnlineSetup; signIn?: SignIn; games?: typeof owner } = {},
+  options: {
+    store?: ReturnType<typeof memoryStore>;
+    online?: OnlineSetup;
+    signIn?: SignIn;
+    games?: typeof owner;
+    clearUnopenable?: boolean;
+  } = {},
 ): Promise<Opened> {
   const opened: Opened = { online: [], ai: [], back: 0 };
   await render(
@@ -68,6 +74,7 @@ async function mount(
       online={options.online}
       signIn={options.signIn}
       games={options.games ?? owner}
+      {...(options.clearUnopenable === undefined ? {} : { clearUnopenable: options.clearUnopenable })}
       onOpenOnline={(id) => opened.online.push(id)}
       onContinueAi={(saved, entry) => opened.ai.push([saved, entry])}
       onBack={() => opened.back++}
@@ -118,6 +125,14 @@ describe("the unfinished game against the AI", () => {
     await mount({ store, games: free });
     expect(screen.textContent).toContain(NOTHING_TO_CONTINUE);
     expect(await readAiGame(store)).toBeNull();
+  });
+
+  it("keeps the save, and offers nothing, while what the player owns is not known (W2)", async () => {
+    const store = memoryStore();
+    await saveAiGame(store, SAVED);
+    await mount({ store, games: free, clearUnopenable: false });
+    expect(screen.textContent).toContain(NOTHING_TO_CONTINUE);
+    expect(await readAiGame(store)).toEqual(SAVED);
   });
 
   it("a free player's saved free game opens on the free game's entry", () => {
