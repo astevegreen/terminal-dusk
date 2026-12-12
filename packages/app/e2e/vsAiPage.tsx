@@ -44,6 +44,7 @@ export function mountVsAiPage(around: (view: ReactElement) => ReactNode = (view)
     era: "era-1",
     refusal: null,
     aiRefusal: null,
+    saveRefused: false,
     replayReady: false,
   };
   const session: VsAiSession = {
