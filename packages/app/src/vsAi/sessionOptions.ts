@@ -31,9 +31,12 @@ export function vsAiOptions(
   // One save on the device: a new game's first save takes the place of the last one, and a game over clears it.
   const onSave =
     store && saveKey
-      ? (moves: VsAiSavedMoves): void => {
-          if (moves === null) void clearAiGame(store);
-          else void saveAiGame(store, { v: 1, game: saveKey, human: side, tier, gameSeed, aiSeed, moves });
+      ? (moves: VsAiSavedMoves): Promise<boolean> | undefined => {
+          if (moves === null) {
+            void clearAiGame(store);
+            return undefined;
+          }
+          return saveAiGame(store, { v: 1, game: saveKey, human: side, tier, gameSeed, aiSeed, moves });
         }
       : undefined;
   return {

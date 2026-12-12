@@ -112,3 +112,26 @@ export const LEVEL_WORDS: Record<RegionLevel, string> = {
   ahead: "ahead",
   all: "holds every battleground",
 };
+
+/**
+ * The era's cap on how far one scoring moves the track, when it was reached by region number `at` (the whole scoring
+ * when `at` is left out): the regions' running net worth, as the engine counts it (scoring.ts), is past the cap. The
+ * events carry the points, so this only adds them up (#1156, B4). Null when the map has no cap or it was not reached.
+ */
+export function cappedAt(batch: ScoringBatch, pub: PublicState, at: number = batch.regions.length - 1): number | null {
+  const cap = pub.map?.scoring?.maxMove;
+  if (cap === undefined) return null;
+  let worth = 0;
+  for (const region of batch.regions.slice(0, at + 1)) {
+    worth += region.sae - region.lio;
+    if (Math.abs(worth) > cap) return cap;
+  }
+  return null;
+}
+
+/** The short form, for the region card, which has no room for a line of its own. */
+export const cappedShort = (cap: number): string => `Capped at ${cap}.`;
+
+/** The line that says the cap held the track back. */
+export const cappedText = (cap: number): string =>
+  `Capped: the score track moves at most ${cap} steps in one era's scoring.`;

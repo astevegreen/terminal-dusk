@@ -67,9 +67,14 @@ export async function readAiGame(store: KeyValueStore): Promise<SavedAiGame | nu
   return saved;
 }
 
-/** Keeps `game` as the one saved game, in place of any other. */
-export function saveAiGame(store: KeyValueStore, game: SavedAiGame): Promise<void> {
-  return store.set(SAVED_AI_GAME_KEY, JSON.stringify(game));
+/**
+ * Keeps `game` as the one saved game, in place of any other. Resolves to whether the store kept it: a store that
+ * drops a write (a private window, a full disk) reads back something else (#1156, P11).
+ */
+export async function saveAiGame(store: KeyValueStore, game: SavedAiGame): Promise<boolean> {
+  const text = JSON.stringify(game);
+  await store.set(SAVED_AI_GAME_KEY, text);
+  return (await store.get(SAVED_AI_GAME_KEY)) === text;
 }
 
 export function clearAiGame(store: KeyValueStore): Promise<void> {

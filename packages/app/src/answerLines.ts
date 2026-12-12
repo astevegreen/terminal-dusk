@@ -7,9 +7,17 @@ import { SIDE_NAME } from "./displayText.ts";
 import { splitYesNo } from "./yesNoLines.ts";
 import type { YesNoLines } from "./yesNoLines.ts";
 
-/** A label with {side} (who answers) and {rival} (the other side) filled in. */
+/**
+ * A label with {side} (who answers) and {rival} (the other side) filled in, each marked as who it is to the player
+ * answering: "LIO (you)", "SAE (your rival)", and "your" for {side}'s (#1156, G4).
+ */
 export function fillAnswer(label: string, side: Side): string {
-  return label.replaceAll("{side}", SIDE_NAME[side]).replaceAll("{rival}", SIDE_NAME[side === "lio" ? "sae" : "lio"]);
+  const rival = side === "lio" ? "sae" : "lio";
+  return label
+    .replaceAll("{side}'s", "your")
+    .replaceAll("{rival}'s", "your rival's")
+    .replaceAll("{side}", `${SIDE_NAME[side]} (you)`)
+    .replaceAll("{rival}", `${SIDE_NAME[rival]} (your rival)`);
 }
 
 /** The lines for `card`'s Yes and No when `side` answers; `rules` is the card's rules text, if the caller has it. */

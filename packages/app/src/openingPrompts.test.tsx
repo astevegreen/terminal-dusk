@@ -7,6 +7,7 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { Frame } from "@terminal-dusk/host";
 import { firstDeckRuleset, sixRegionMapConfig } from "@terminal-dusk/host/first-deck";
+import { BID_NOTE } from "./openingPrompts.tsx";
 import { decisionPrompts } from "./decisionPrompts.tsx";
 import { waitingPrompt } from "./game/screenPrompts.tsx";
 import type { PromptData } from "./game/screenPrompts.tsx";
@@ -48,6 +49,19 @@ describe("the bidContingency prompt", () => {
     );
     expect(html).toContain("LIO: bid in secret. Higher picks first or second; the card sits out until a reshuffle");
     expect(html).toContain("<li>Bid 1</li><li>Bid 9</li>");
+  });
+
+  it("says under the numbers which card a bid uses up, what the number means and what a tie does (#1156)", () => {
+    const html = renderToString(
+      createElement(decisionPrompts.bidContingency, {
+        ...promptProps(bid("lio")),
+        contingency: DECKS,
+        place: "banner",
+      }),
+    );
+    expect(html).toContain(BID_NOTE);
+    expect(BID_NOTE).toContain("the higher number wins, a tie bids again");
+    expect(BID_NOTE).toContain("the card you bid is used up until the deck reshuffles");
   });
 
   it("says in one line, under the numbers, why the track starts at SAE +7 (#1102)", () => {

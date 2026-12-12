@@ -33,6 +33,14 @@ describe("saving a game against the AI", () => {
     });
   });
 
+  it("tells the session when the store drops the write, so the player can be told (#1156)", async () => {
+    const dropping = { ...memoryStore(), set: () => Promise.resolve() };
+    const options = vsAiOptions("lio", { ...setup, game: appGames.mapGame, store: dropping });
+    expect(await options.onSave?.(MOVES)).toBe(false);
+    const keeping = vsAiOptions("lio", { ...setup, game: appGames.mapGame, store: memoryStore() });
+    expect(await keeping.onSave?.(MOVES)).toBe(true);
+  });
+
   it("clears the save when the game is over", async () => {
     const store = memoryStore();
     const options = vsAiOptions("lio", { ...setup, game: appGames.mapGame, store });

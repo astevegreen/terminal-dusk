@@ -6,7 +6,7 @@ import type { Side } from "@terminal-dusk/engine";
 import type { Ref } from "react";
 import { SIDE_NAME, scoreText } from "../displayText.ts";
 import { swingText } from "./scoringSwing.ts";
-import { LEVEL_WORDS, regionFacts } from "./scoringWalk.ts";
+import { LEVEL_WORDS, cappedAt, cappedShort, cappedText, regionFacts } from "./scoringWalk.ts";
 import type { RegionFacts, ScoredRegion, ScoringEntry } from "./scoringWalk.ts";
 import "./scoringWalk.css";
 
@@ -40,6 +40,7 @@ export function ScoringCard({ entry, at, onNext, onSkip, nextRef }: Readonly<Car
   const scored = batch.regions[at]!;
   const facts = regionFacts(pub, scored.region);
   const last = at === batch.regions.length - 1;
+  const capped = cappedAt(batch, pub, at);
   return (
     <section className="game-scoring" aria-label="Era scoring" data-testid="scoring-card">
       <h2 className="scoring-name">
@@ -69,6 +70,12 @@ export function ScoringCard({ entry, at, onNext, onSkip, nextRef }: Readonly<Car
             {swingText(scored.move)}
           </strong>
         )}
+        {/* Short, on the move's own line: a line of its own pushed the buttons off the phone's screen. */}
+        {capped !== null && (
+          <strong className="scoring-capped" data-testid="scoring-capped">
+            {cappedShort(capped)}
+          </strong>
+        )}
       </p>
       <div className="scoring-buttons">
         <button type="button" ref={nextRef} onClick={onNext}>
@@ -88,6 +95,7 @@ type TotalProps = { entry: ScoringEntry; onDone: () => void; doneRef?: Ref<HTMLB
 
 export function ScoringTotal({ entry, onDone, doneRef }: Readonly<TotalProps>) {
   const { batch, pub } = entry;
+  const capped = cappedAt(batch, pub);
   return (
     <dialog open className="game-scoring-total" aria-label="Era scoring total" data-testid="scoring-total">
       <h2>Era scoring</h2>
@@ -119,6 +127,14 @@ export function ScoringTotal({ entry, onDone, doneRef }: Readonly<TotalProps>) {
         {batch.track === null
           ? "The score track did not move."
           : `The score track moved from ${scoreText(batch.track.from)} to ${scoreText(batch.track.to)}.`}
+        {capped !== null && (
+          <>
+            {" "}
+            <span className="scoring-capped" data-testid="scoring-capped" title={cappedText(capped)}>
+              {cappedShort(capped)}
+            </span>
+          </>
+        )}
       </p>
       <button type="button" ref={doneRef} onClick={onDone}>
         Continue

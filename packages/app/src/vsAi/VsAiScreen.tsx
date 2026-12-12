@@ -23,6 +23,7 @@ import { vsAiOptions } from "./sessionOptions.ts";
 import { createVsAiSession } from "./session.ts";
 import type { VsAiOptions } from "./session.ts";
 import type { VsAiSession, VsAiSnapshot } from "./session.ts";
+import { SAVE_REFUSED, aiRefusalLine, startFailureLine } from "../refusalText.ts";
 import { SCREEN_THEME, themeOfPage } from "../game/themes/eraTheme.ts";
 import { SharpTilesWanted } from "../game/map/SharpTiles.tsx";
 
@@ -141,7 +142,8 @@ export function VsAiView({
         onClose={() => setWatching(null)}
       />
     );
-  const aiRefused = snapshot.aiRefusal ? <p role="alert">{`AI refused: ${snapshot.aiRefusal}`}</p> : null;
+  const aiRefused = snapshot.aiRefusal ? <p role="alert">{aiRefusalLine(snapshot.aiRefusal)}</p> : null;
+  const saveNote = snapshot.saveRefused ? <p role="alert">{SAVE_REFUSED}</p> : null;
   const over = frame?.view.public.status.kind === "over";
   // Watch replay once the game can be watched, and New game once it is over or when it never started.
   const actions = (
@@ -183,7 +185,12 @@ export function VsAiView({
               {actions}
             </>
           }
-          alert={aiRefused}
+          alert={
+            <>
+              {aiRefused}
+              {saveNote}
+            </>
+          }
           detailsNote={difficultyText(snapshot.tier)}
           // The tutorial ends on the same Game over panel (#1084); its coach explains the lead cards, so it has no
           // Lead cards panel over the coach.
@@ -199,7 +206,7 @@ export function VsAiView({
         <>
           <p>{note}</p>
           {aiRefused}
-          <p role="alert">{`Could not start the game: ${snapshot.refusal ?? "unknown"}`}</p>
+          <p role="alert">{startFailureLine(snapshot.refusal)}</p>
           {actions}
         </>
       )}

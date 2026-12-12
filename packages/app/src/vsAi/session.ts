@@ -37,6 +37,8 @@ export type VsAiSnapshot = {
   refusal: string | null;
   /** The error code of a refused AI answer (a bug to report), or null. Once set, the AI is stopped. */
   aiRefusal: string | null;
+  /** True once the device refused to keep the game (private window, full storage): Continue game will not find it. */
+  saveRefused: boolean;
   /** True once the game is over and its replay is ready (the replay itself is not in the snapshot). */
   replayReady: boolean;
 };
@@ -59,8 +61,8 @@ export type VsAiOptions = {
    *  asked only about what waits after them. A save the rules refuse opens no game and is cleared. */
   resume?: readonly LocalMove[];
   /** Keeps the game on the device: called with its moves after each accepted move, and with null once it is over.
-   *  The session never touches storage itself (hard rule 8). */
-  onSave?: (moves: readonly LocalMove[] | null) => void;
+   *  The session never touches storage itself (hard rule 8). A save that returns a promise of false was refused by the device. */
+  onSave?: (moves: readonly LocalMove[] | null) => unknown;
 };
 
 export type VsAiSession = {
@@ -94,6 +96,7 @@ export function createVsAiSession(options: VsAiOptions): VsAiSession {
     era: null,
     refusal: null,
     aiRefusal: null,
+    saveRefused: false,
     replayReady: false,
   };
   const publish = (change: Partial<VsAiSnapshot>): void => {
@@ -128,7 +131,11 @@ export function createVsAiSession(options: VsAiOptions): VsAiSession {
   let restoring = options.resume !== undefined;
   const save = (frame: Frame): void => {
     if (restoring || stopped || !options.onSave) return;
-    options.onSave(frame.view.public.status.kind === "active" ? made.value.moves() : null);
+    const saved = options.onSave(frame.view.public.status.kind === "active" ? made.value.moves() : null);
+    if (!(saved instanceof Promise)) return;
+    void saved.then((kept: unknown) => {
+      if (!kept && !stopped && !snapshot.saveRefused) publish({ saveRefused: true });
+    });
   };
   const names: Omit<GameNames, keyof MapNames> = { card: options.label ?? cardName, era: eraText };
 

@@ -174,6 +174,16 @@ describe("Intervene", () => {
     expect(document.activeElement).toBe(button(tab(), "Cancel"));
   });
 
+  it("says in the thin banner where the countries are once Intervene is tapped, and not before (#1156)", async () => {
+    await show(frameWith(menu));
+    const prompt = (): string => page.querySelector('[data-testid="prompt"]')?.textContent ?? "";
+    expect(prompt()).not.toContain("Tap a glowing country on the map.");
+    await click(button(openCard(), "Intervene"));
+    expect(prompt()).toContain("Tap a glowing country on the map.");
+    await click(button(tab(), "Cancel"));
+    expect(prompt()).not.toContain("Tap a glowing country on the map.");
+  });
+
   it("then Cancel goes back to the actions with nothing sent, and the countries stop glowing", async () => {
     await show(frameWith(menu));
     await click(button(openCard(), "Intervene"));

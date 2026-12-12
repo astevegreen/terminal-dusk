@@ -2,7 +2,7 @@
 // reads from the frame: levels, countries, battlegrounds and closed.
 import type { GameEvent, GameMap, PublicState } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
-import { LEVEL_WORDS, regionFacts, scoringBatch } from "./scoringWalk.ts";
+import { LEVEL_WORDS, cappedAt, cappedText, regionFacts, scoringBatch } from "./scoringWalk.ts";
 import { baseFrame, map, withMap } from "./test/mapFixture.ts";
 
 const scored = (region: string, lio: number, sae: number): GameEvent => ({
@@ -100,5 +100,36 @@ describe("regionFacts", () => {
   it("marks a region Escalation has closed", () => {
     const facts = regionFacts(pubOf({ escalation: 3 }, { closingOrder: ["west"] }), "west");
     expect(facts.closed).toBe(true);
+  });
+});
+
+describe("cappedAt (#1156)", () => {
+  const capped = (cap: number | undefined): PublicState => {
+    const pub = withMap(baseFrame()).view.public;
+    return {
+      ...pub,
+      map: { ...pub.map!, scoring: { track: pub.map?.scoring?.track ?? 10, regions: [], maxMove: cap } },
+    } as PublicState;
+  };
+  const batch = scoringBatch([scored("west", 0, 8), moved(0, 8), scored("east", 0, 5), moved(8, 10)])!;
+
+  it("is the cap once the regions' running worth passes it, and not before", () => {
+    expect(cappedAt(batch, capped(10), 0)).toBeNull();
+    expect(cappedAt(batch, capped(10), 1)).toBe(10);
+    expect(cappedAt(batch, capped(10))).toBe(10);
+  });
+
+  it("is null when the worth stays within the cap or the map has none", () => {
+    expect(cappedAt(batch, capped(13))).toBeNull();
+    expect(cappedAt(batch, capped(undefined))).toBeNull();
+  });
+
+  it("counts a move towards LIO as well", () => {
+    const lio = scoringBatch([scored("west", 12, 0), moved(0, -10)])!;
+    expect(cappedAt(lio, capped(10))).toBe(10);
+  });
+
+  it("says the cap in a line", () => {
+    expect(cappedText(10)).toBe("Capped: the score track moves at most 10 steps in one era's scoring.");
   });
 });
