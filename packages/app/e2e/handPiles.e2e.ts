@@ -5,7 +5,7 @@
 // it opens as a hand card does. Screenshots of each size are saved in the test's output folder and attached.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { answerOnce, liftedCard, nextDecision, pileButton, pileSheet, stripChips } from "./answer.ts";
+import { answerOnce, liftedCard, nextDecision, pileButton, pileSheet, playedTab, stripChips } from "./answer.ts";
 import { box, expectNoPageScroll, expectTapTargets, shoot } from "./measure.ts";
 import { startSixRegionGame } from "./start.ts";
 
@@ -188,4 +188,55 @@ test("a pile's sheet lists its cards; one opens as a hand card does; the keyboar
   await page.keyboard.press("Escape");
   await expect(lifted).toHaveCount(0);
   await expect(discard).toBeFocused();
+});
+
+/** Opens the Discard sheet on game 774, which has a card in play, and taps the sheet's first card (#1142). */
+async function tapFirstDiscardWithCardInPlay(page: Page): Promise<void> {
+  await startSixRegionGame(page, 774);
+  // Answers until a card is on the Discard pile while another is in play, its folded tab above the strip: the
+  // tab shows with no sheet open.
+  const tab = playedTab(page);
+  const count = pileButton(page, "discard").locator(".strip-pile-count");
+  for (let step = 0; ; step++) {
+    if (step === 60) throw new Error("no card in play with a discard within 60 steps");
+    await nextDecision(page);
+    if ((await count.innerText()) !== "0" && (await tab.isVisible())) break;
+    await answerOnce(page);
+  }
+  await expect(tab).toBeVisible();
+  const sheet = pileSheet(page, "discard");
+  await pileButton(page, "discard").click();
+  await expect(sheet).toBeVisible();
+  // The tab does not lie over the sheet: the sheet's first card is the thing at its own middle, and it takes the tap.
+  const first = sheet.locator(".pile-card").first();
+  const b = await box(first);
+  const topmost = await page.evaluate(
+    ([x, y]) => document.elementFromPoint(x!, y!)?.closest(".pile-card") !== null,
+    [(b.left + b.right) / 2, (b.top + b.bottom) / 2],
+  );
+  expect(topmost, "the first card is under the played card's tab").toBe(true);
+  await first.click({ timeout: 3000 });
+  await expect(sheet).toBeHidden();
+  await expect(liftedCard(page)).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  // With the sheet shut the tab is back in view.
+  await expect(tab).toBeVisible();
+}
+
+test("a card in play's tab never covers the Discard sheet's first card", async ({ page }) => {
+  await tapFirstDiscardWithCardInPlay(page);
+});
+
+test.describe("at phone density 3", () => {
+  test.use({ deviceScaleFactor: 3 });
+  test("a card in play's tab never covers the Discard sheet's first card", async ({ page }) => {
+    await tapFirstDiscardWithCardInPlay(page);
+  });
+});
+
+test.describe("on a large screen", () => {
+  test.use({ viewport: { width: 1920, height: 1080 } });
+  test("a card in play's tab never covers the Discard sheet's first card", async ({ page }) => {
+    await tapFirstDiscardWithCardInPlay(page);
+  });
 });
