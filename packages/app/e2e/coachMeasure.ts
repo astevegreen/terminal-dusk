@@ -42,8 +42,14 @@ export async function holdAiForMeasuring(page: Page): Promise<void> {
   await page.addInitScript(() => {
     const hold = window as unknown as { coachPending?: number };
     const post = Worker.prototype.postMessage as (this: Worker, ...args: unknown[]) => void;
-    const frames = async (count: number): Promise<void> => {
-      for (let i = 0; i < count; i++) await new Promise<void>((done) => requestAnimationFrame(() => done()));
+    const frame = (): Promise<void> => new Promise<void>((done) => requestAnimationFrame(() => done()));
+    const frames = (count: number): Promise<void> =>
+      count === 0 ? Promise.resolve() : frame().then(() => frames(count - 1));
+    // One frame at a time until nothing is left to measure.
+    const settled = async (): Promise<void> => {
+      if ((hold.coachPending ?? 0) === 0) return;
+      await frame();
+      return settled();
     };
     Worker.prototype.postMessage = function (this: Worker, message: unknown, ...rest: unknown[]): void {
       if (typeof message !== "object" || message === null || (message as { kind?: unknown }).kind !== "answer") {
@@ -51,7 +57,7 @@ export async function holdAiForMeasuring(page: Page): Promise<void> {
       }
       void (async () => {
         await frames(3);
-        while ((hold.coachPending ?? 0) > 0) await frames(1);
+        await settled();
         post.call(this, message, ...rest);
       })();
     } as typeof Worker.prototype.postMessage;
