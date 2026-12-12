@@ -30,8 +30,10 @@ export type MapLayout = {
 
 /** The real-geography map's artwork (L3, #479), all in layout units: presentation data, never in the game state. */
 export type WorldArt = {
-  /** The bundled picture's URL, drawn at the layout's size. */
-  picture: string;
+  /** The bundled picture's URL, drawn at the layout's size. Absent while `pictureLoading` has not arrived. */
+  picture?: string;
+  /** The picture's URL, still on its way (its own chunk, off the first download); WorldPicture draws it on arrival. */
+  pictureLoading?: Promise<string>;
   /** The sharper picture for a zoomed-in map (#878): URLs of a 4 by 2 grid of tiles, row by row; loaded on demand. */
   tiles?: readonly string[];
   /** The credit the picture's source asks for, shown with the map. */

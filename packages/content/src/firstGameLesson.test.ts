@@ -115,6 +115,14 @@ describe("its coaching lines", () => {
     expect([...steps.flatMap((s) => said(s.say)), ...asides].map((l) => fill(l))).toEqual(lines);
   });
 
+  it("chapter 5's Credibility line reads the requirement at the turn's highest Escalation and names both excuses (#1152)", () => {
+    const line = fill(step("escalation-realign", 0).say);
+    expect(line).toContain("the turn's highest Escalation was 0 to 4");
+    expect(line).toContain("none if it reached 5 or 6, even if it fell back");
+    expect(line).toContain("unless it had no target all turn or the game played for it");
+    expect(line).not.toContain("while Escalation is");
+  });
+
   it("chapter 1, when LIO holds no influence, drops its own-influence part as approved", () => {
     const base = fill(step("opening", 1).say);
     const own =
