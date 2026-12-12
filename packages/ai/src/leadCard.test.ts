@@ -118,8 +118,17 @@ describe("Medium's lead card (#1132)", () => {
     expect(score(HARMFUL_RIVAL) - score(OWN)).toBeGreaterThan(MEDIUM_WEIGHTS.noise);
   });
 
-  it("lets Hard pick its candidates the same way, so Hard leads its own card too", () => {
+  it("ranks Hard's candidates the same way (own card above the harmful rival card), and Hard leads its own card", () => {
     expect(HARD_WEIGHTS.lead).toBe(MEDIUM_WEIGHTS.lead);
+    const ranked = scoredAnswers(
+      rules,
+      viewFor(saeHolding(3, [HARMFUL_RIVAL, OWN, SPARE]), "sae"),
+      "sae",
+      HARD_WEIGHTS,
+      seededRandom(3),
+    )!;
+    const hardScore = (id: CardId) => ranked.find((s) => s.answer.kind === "chooseCard" && s.answer.card === id)!.score;
+    expect(hardScore(OWN)).toBeGreaterThan(hardScore(HARMFUL_RIVAL));
     for (let seed = 1; seed <= 5; seed++) {
       const view = viewFor(saeHolding(seed, [HARMFUL_RIVAL, OWN, SPARE]), "sae");
       expect(hardAnswer(rules, view, "sae", HARD_WEIGHTS, seededRandom(seed))).toEqual(lead(OWN));
