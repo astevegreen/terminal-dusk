@@ -25,6 +25,7 @@ import { watchCovers } from "./map/coverPlaques.ts";
 import { watchNotes } from "./map/notesWatch.ts";
 import { layoutFor } from "./map/layoutFor.ts";
 import { regionCycle, stepRegion } from "./map/regionCycle.ts";
+import { footRoom } from "./map/footRoom.ts";
 import { headerRoom, notesWidth, showInHeader } from "./map/RegionHeader.tsx";
 import { controlMap } from "./map/mapControl.ts";
 import { playedTabRoom } from "./playedCard.tsx";
@@ -220,7 +221,7 @@ function ZoomableMapInner({
       headerRoom: (withNotes?: boolean) => headerRoom(header.current, area, withNotes),
       notesWidth: () => notesWidth(area),
       notesBelow: (below: boolean) => area.closest<HTMLElement>(".game")?.toggleAttribute("data-notes-up", !below),
-      footRoom: () => playedTabRoom(area),
+      footRoom: () => footRoom(area),
       onRegion: (id: RegionId) => showInHeader(header.current, id),
     };
     const made = controlMap(area, wrapper.current, { w, h }, saved, frame);

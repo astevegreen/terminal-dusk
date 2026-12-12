@@ -1,8 +1,36 @@
-/* The lasting changes' chips and the move's summary line (#892; lastingChips.tsx): in the map's row, in its top right
-   corner under the status strip, so they never push the strip wider or lie over its tracks, at any width. Only the
-   line and the chips take taps; the rest lets them through to the map. A chip's pulse and fade run only for the beat of
-   their event (data-beat), never from a change of the frame, so a replay's jump starts nothing; with reduced motion they
-   are still. */
+/* The lasting changes' chips and the move's summary line (#892; lastingChips.tsx). The summary stands in the map's row,
+   in its top right corner under the status strip (.move-notes), so it never pushes the strip wider or lies over its
+   tracks, at any width. The chips stand apart from it (#1038), where they lie over no country: on a phone (under 1200 px
+   wide), in a row of their own under the thin banner, at the right, which takes its height from the map's row; on a
+   large screen, in the map's bottom left corner, above the card in play's folded tab, where the whole map holds no
+   country (the zoom keeps that corner clear, footRoom). Only the line and the chips take taps; the rest lets them
+   through to the map. A chip's pulse and fade run only for the beat of their event (data-beat), never from a change of
+   the frame, so a replay's jump starts nothing; with reduced motion they are still. */
+.game > .lasting-dock {
+  grid-area: chips;
+  z-index: 2;
+  justify-self: end;
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0 calc(4 * var(--ui-px));
+  pointer-events: none;
+}
+.game > .lasting-dock:empty {
+  display: none;
+}
+@media (min-width: 1200px) {
+  .game > .lasting-dock {
+    grid-area: map;
+    align-self: end;
+    justify-self: start;
+    max-width: calc(50% - calc(16 * var(--ui-px)));
+    margin: 0 0 calc(4 * var(--ui-px)) calc(8 * var(--ui-px));
+  }
+  /* The card in play's folded tab is in that corner too: the chips stand above it. */
+  .game:has(.game-played-tab) > .lasting-dock {
+    margin-bottom: calc(var(--played-tab-h) + 4 * var(--ui-px));
+  }
+}
 .game > .move-notes {
   grid-row: map;
   grid-column: 1;
@@ -53,6 +81,11 @@ button.move-summary {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+@media (min-width: 1200px) {
+  .game .lasting-chips {
+    justify-content: flex-start;
+  }
 }
 .game .lasting-chip {
   box-sizing: border-box;

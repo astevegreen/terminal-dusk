@@ -1,5 +1,6 @@
-// The lasting changes' chips and the move's summary line, over the top right of the map under the status strip (#892;
-// lastingChips.css). A chip is a card's name, or a lasting marker's (#920): tapping it opens the card (openCard.ts).
+// The lasting changes' chips and the move's summary line (#892; lastingChips.css): the summary over the top right of
+// the map under the status strip, the chips in a row of their own on a phone and in the map's bottom left on a large
+// screen, where they lie over no country (#1038). A chip is a card's name, or a lasting marker's (#920): tapping it opens the card (openCard.ts).
 // Its pulse and fade run from the beat playing now (lastingChips.ts); with Skip, Instant or reduced motion no beat
 // plays and the chips only follow the frame. The summary stays until the player acts, and tapping it shows the move
 // again (MoveSummary, movePlaying.ts).
@@ -116,13 +117,21 @@ function Summary() {
   );
 }
 
-/** Takes no room of its own: the map's row, its top right corner (lastingChips.css). */
+/**
+ * The summary takes no room of its own: the map's row, its top right corner. The chips are a sibling that the map's
+ * zoom watches too (notesWatch.ts), in the game's "chips" row on a phone and the map's bottom left corner on a large
+ * screen (lastingChips.css).
+ */
 function MoveNotesInner({ frame, label }: Readonly<{ frame: Frame; label: Label }>) {
   return (
-    <div className="move-notes">
-      <Summary />
-      <Chips frame={frame} label={label} />
-    </div>
+    <>
+      <div className="move-notes">
+        <Summary />
+      </div>
+      <div className="lasting-dock">
+        <Chips frame={frame} label={label} />
+      </div>
+    </>
   );
 }
 

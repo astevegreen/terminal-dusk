@@ -29,7 +29,7 @@ function setUp(markerAt: Box, aimed: string | undefined = "east") {
   vi.stubGlobal("ResizeObserver", FakeObserver);
   const notes = { getBoundingClientRect: () => box(100, 200) };
   const area = {
-    closest: () => ({ querySelector: () => notes }),
+    closest: () => ({ querySelectorAll: () => [notes] }),
     querySelectorAll: () => [{ getBoundingClientRect: () => markerAt }],
   } as unknown as HTMLElement;
   const made = {

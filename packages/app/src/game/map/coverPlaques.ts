@@ -1,5 +1,5 @@
 // Zoomed in, a country's plaque never lies under what the screen draws over the map's edges: the region header, the
-// move's notes, the picture's credit (#1087), and the status strip, the thin banner under it, the map's view buttons
+// move's notes and the lasting chips, the picture's credit (#1087), and the status strip, the thin banner under it, the map's view buttons
 // and the hand strip (#1034). The map goes on under them where it is panned or zoomed, so a plaque that meets one has
 // its name and numbers cut across or hidden by it. Once the view settles, such a plaque is put aside: its marker gets
 // `data-covered`, which hides the plaque (markers.css) until the view moves it clear. The country's button is
@@ -32,7 +32,7 @@ function coversOf(area: HTMLElement): Box[] {
   const game = area.closest(".game, .replay");
   const found = [
     ...(area.closest(".dm")?.querySelectorAll(".dm-header, .dm-credit, .dm-tools") ?? []),
-    ...(game?.querySelectorAll(":scope > .move-notes > *") ?? []),
+    ...(game?.querySelectorAll(":scope > .move-notes > *, :scope > .lasting-dock > *") ?? []),
     ...(game?.querySelectorAll(SCREEN_COVERS) ?? []),
   ];
   return found.map(boxOf).filter((b) => b.right > b.left && b.bottom > b.top);
@@ -71,7 +71,7 @@ export function watchCovers(area: HTMLElement, wrapper: HTMLElement): () => void
   sizes?.observe(area);
   const others = area
     .closest(".game, .replay")
-    ?.querySelectorAll(`:scope > .move-notes, .dm-header, .dm-tools, ${SCREEN_COVERS}`);
+    ?.querySelectorAll(`:scope > .move-notes, :scope > .lasting-dock, .dm-header, .dm-tools, ${SCREEN_COVERS}`);
   others?.forEach((el) => sizes?.observe(el));
   later();
   return () => {
