@@ -171,7 +171,7 @@ describe("Medium and Hard weigh Credibility (#1151)", () => {
 
   it("a map without Credibility weighs nothing", () => {
     const pub = lastPlayMenu().public;
-    const map = structuredClone(pub.map!);
+    const map = JSON.parse(JSON.stringify(pub.map)) as NonNullable<PublicState["map"]>;
     delete map.credibility;
     expect(credibilityRisk(rules, { ...pub, map }, [], "lio", MEDIUM_WEIGHTS)).toBe(0);
   });
