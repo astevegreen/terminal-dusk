@@ -14,7 +14,7 @@ const ABOVE_CHIPS = 30;
 export function footRoom(area: HTMLElement): number {
   const dock = area.closest(".game")?.querySelector<HTMLElement>(":scope > .lasting-dock") ?? null;
   const tab = playedTabRoom(area);
-  if (dock === null || dock.offsetParent === null) return tab;
+  if (dock?.offsetParent == null) return tab;
   const map = area.getBoundingClientRect();
   const chips = dock.getBoundingClientRect();
   // In a row above the map (a phone), they lie outside it.
