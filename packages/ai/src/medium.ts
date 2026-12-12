@@ -90,6 +90,15 @@ export function attemptValue(
   );
 }
 
+/**
+ * Whether `view`'s side can keep a card past this turn once it has picked its lead card: it holds more cards than the
+ * plays it owes. When it cannot, every card it keeps is played this turn and a rival's card runs its event either way
+ * (a rival's card always does), so leading one hands the rival nothing extra, and lead cards keep their points score.
+ */
+function canKeep(view: PlayerView): boolean {
+  return (view.mine?.hand.length ?? 0) - 1 > view.public.playsPerTurn;
+}
+
 /** A legal answer and the score Medium gives it. */
 export type Scored = { answer: AnswerValue; score: number };
 
@@ -112,7 +121,7 @@ export function scoredAnswers(
   const hidden = guessHidden(ruleset, view, side, random);
   const state = reconstruct(view, hidden);
   const legal = legalAnswers(ruleset, state, side);
-  const leading = (weights.lead ?? 0) > 0 && legal.some((answer) => answer.kind === "chooseCard");
+  const leading = (weights.lead ?? 0) > 0 && legal.some((answer) => answer.kind === "chooseCard") && canKeep(view);
   const lead = leading ? leadValues(ruleset, view, hidden, side, weights, random) : null;
   return legal.map((answer) => {
     const card = namedCard(ruleset, answer);
@@ -120,7 +129,12 @@ export function scoredAnswers(
     // A lead card's points are never spent (#1132): with `lead` set it is worth its event, not its points.
     const worth = lead === null ? weights.ops * answerOps(ruleset, view, side, answer) : weights.lead! * lead(answer);
     let score = worth + weights.rivalCard * rival + weights.noise * random();
-    if (card !== null) score += safetyScore(ruleset, view, side, card, answer, weights);
+    if (card !== null) {
+      const safety = safetyScore(ruleset, view, side, card, answer, weights);
+      // A lead card scored on the board's scale prices a crisis it causes on that scale too: half a game, so no board
+      // swing of an event ever buys one (#1132).
+      score += lead !== null && safety < 0 ? safety - CRISIS_ON_BOARD : safety;
+    }
     if (card !== null) score += weights.ops * primeBonus(ruleset, view, side, answer);
     else if (answer.kind === "chooseAction" && answer.action === "techRace") {
       score += attemptValue(ruleset, view, hidden, side, weights);

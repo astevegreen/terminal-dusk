@@ -29,6 +29,11 @@ const HARMFUL_RIVAL = "l25";
 const HARMLESS_RIVAL = "l10";
 /** SAE's own card, 1 op, with no event. */
 const OWN = "l2";
+/**
+ * LIO's card, 1 op, whose event gives LIO 3 points: a third card, so SAE holds more cards than its one play this turn
+ * and can keep a rival's card past the turn.
+ */
+const SPARE = "l7";
 
 /** A test-map game of `rules` at turn 1's lead cards, with SAE holding just `hand` (taken out of everywhere else). */
 function saeHolding(seed: number, hand: CardId[]): TestState {
@@ -47,7 +52,7 @@ function saeHolding(seed: number, hand: CardId[]): TestState {
 const lead = (id: CardId): AnswerValue => ({ kind: "chooseCard", card: id });
 
 describe("Medium's lead card (#1132)", () => {
-  it("the cards are what the tests say: both rival cards are LIO's with 4 ops, the own card SAE's", () => {
+  it("the cards are what the tests say: both rival cards are LIO's with 4 ops, the own card SAE's, the spare LIO's", () => {
     expect([card(HARMFUL_RIVAL), card(HARMLESS_RIVAL)].map((c) => [c.affiliation, c.ops])).toEqual([
       ["lio", 4],
       ["lio", 4],
@@ -55,11 +60,16 @@ describe("Medium's lead card (#1132)", () => {
     expect(card(HARMFUL_RIVAL).effect).toHaveLength(1);
     expect(card(HARMLESS_RIVAL).effect).toEqual([]);
     expect([card(OWN).affiliation, card(OWN).ops, card(OWN).effect]).toEqual(["sae", 1, []]);
+    expect([card(SPARE).affiliation, card(SPARE).ops, card(SPARE).effect]).toEqual([
+      "lio",
+      1,
+      card(HARMFUL_RIVAL).effect,
+    ]);
   });
 
   it("leads its own card, not the rival's higher-ops card whose event gives the rival points", () => {
     for (let seed = 1; seed <= 10; seed++) {
-      const view = viewFor(saeHolding(seed, [HARMFUL_RIVAL, OWN]), "sae");
+      const view = viewFor(saeHolding(seed, [HARMFUL_RIVAL, OWN, SPARE]), "sae");
       expect(view.public.pending.find((d) => d.side === "sae")?.kind).toBe("chooseCard");
       expect(mediumAnswer(rules, view, "sae", MEDIUM_WEIGHTS, seededRandom(seed))).toEqual(lead(OWN));
     }
@@ -67,7 +77,7 @@ describe("Medium's lead card (#1132)", () => {
 
   it("leads its own card too when the rival has already picked its lead card in secret", () => {
     for (let seed = 1; seed <= 10; seed++) {
-      const start = saeHolding(seed, [HARMFUL_RIVAL, OWN]);
+      const start = saeHolding(seed, [HARMFUL_RIVAL, OWN, SPARE]);
       const lio = start.public.pending.find((d) => d.side === "lio")!;
       const value = legalAnswers(rules, start, "lio")[0]!;
       const picked = applyTo(rules, start, { decisionId: lio.id, side: "lio", value }).state;
@@ -78,7 +88,7 @@ describe("Medium's lead card (#1132)", () => {
   });
 
   it("scores the harmful rival lead well below its own card, by more than the noise", () => {
-    const view = viewFor(saeHolding(3, [HARMFUL_RIVAL, OWN]), "sae");
+    const view = viewFor(saeHolding(3, [HARMFUL_RIVAL, OWN, SPARE]), "sae");
     const scored = scoredAnswers(rules, view, "sae", MEDIUM_WEIGHTS, seededRandom(3))!;
     const score = (id: CardId) => scored.find((s) => s.answer.kind === "chooseCard" && s.answer.card === id)!.score;
     expect(score(OWN) - score(HARMFUL_RIVAL)).toBeGreaterThan(MEDIUM_WEIGHTS.noise);
@@ -87,7 +97,7 @@ describe("Medium's lead card (#1132)", () => {
   it("may still lead the rival's card when its event is harmless: no penalty beyond the noise, and it is led sometimes", () => {
     let ledRival = 0;
     for (let seed = 1; seed <= 20; seed++) {
-      const view = viewFor(saeHolding(seed, [HARMLESS_RIVAL, OWN]), "sae");
+      const view = viewFor(saeHolding(seed, [HARMLESS_RIVAL, OWN, SPARE]), "sae");
       const scored = scoredAnswers(rules, view, "sae", MEDIUM_WEIGHTS, seededRandom(seed))!;
       const score = (id: CardId) => scored.find((s) => s.answer.kind === "chooseCard" && s.answer.card === id)!.score;
       expect(Math.abs(score(OWN) - score(HARMLESS_RIVAL))).toBeLessThanOrEqual(MEDIUM_WEIGHTS.noise);
@@ -97,9 +107,19 @@ describe("Medium's lead card (#1132)", () => {
     expect(ledRival).toBeGreaterThan(0);
   });
 
+  it("keeps the points score when every card it keeps must be played this turn: the rival's event runs either way", () => {
+    // Two cards and one play: the card not led is played this turn, and a rival's card runs its event however it is
+    // played, so leading it hands the rival nothing extra.
+    const view = viewFor(saeHolding(3, [HARMFUL_RIVAL, OWN]), "sae");
+    expect([view.mine?.hand.length, view.public.playsPerTurn]).toEqual([2, 1]);
+    const scored = scoredAnswers(rules, view, "sae", MEDIUM_WEIGHTS, seededRandom(3))!;
+    const score = (id: CardId) => scored.find((s) => s.answer.kind === "chooseCard" && s.answer.card === id)!.score;
+    expect(score(HARMFUL_RIVAL) - score(OWN)).toBeGreaterThan(MEDIUM_WEIGHTS.noise);
+  });
+
   it("leaves Hard's lead scores as they were: action points, whoever owns the card (its search plays the event out)", () => {
     expect(HARD_WEIGHTS.lead ?? 0).toBe(0);
-    const view = viewFor(saeHolding(3, [HARMFUL_RIVAL, OWN]), "sae");
+    const view = viewFor(saeHolding(3, [HARMFUL_RIVAL, OWN, SPARE]), "sae");
     const scored = scoredAnswers(rules, view, "sae", HARD_WEIGHTS, seededRandom(3))!;
     const score = (id: CardId) => scored.find((s) => s.answer.kind === "chooseCard" && s.answer.card === id)!.score;
     expect(score(HARMFUL_RIVAL)).toBeGreaterThan(score(OWN));
