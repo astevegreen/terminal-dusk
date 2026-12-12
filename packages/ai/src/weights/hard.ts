@@ -16,4 +16,9 @@ export const HARD_WEIGHTS: HardWeights = {
   rounds: 1,
   /** The app's worker stops the search after 1.5 seconds (Decision 8: 1 to 2 s). */
   timeMs: 1500,
+  /**
+   * Off (#1132): Hard's search already plays each lead card's event out (rollout.ts), and Medium's look at the events
+   * in every rollout would cost more time than Hard's clock has. Its leads stay as they were.
+   */
+  lead: 0,
 };
