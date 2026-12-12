@@ -133,8 +133,8 @@ test("each escalation crisis moves the track towards the rival of the side that 
 });
 
 /**
- * The scored six-region config with Credibility off. A Credibility gap (#1071) moves the track too, and the score
- * summary does not count those moves, so the real-game sums below hold only without it (docs/follow-ups.md).
+ * The scored six-region config with Credibility off, so only regions and crises move the track. The gaps' own moves
+ * (#1105, B34) are checked with the shipped map in credibility-stats.test.mjs.
  */
 function scoredNoCredibility() {
   const config = balanceConfig({ ...RUN, numbers: { scoring: scoring(20, 0, FLAT) } });

@@ -116,11 +116,22 @@ Every pick and play counts, so a card played twice in one game counts twice (but
     (counted as a draw here: the tech-race tie-break cannot be measured yet), with each side's wins;
   - **Track ends by**: what moved the track over its end in those games: a region's scoring, an escalation crisis,
     or something else (a card, or the tech race's era bonus), and with Credibility on, a credibility gap;
+  - **Track moved per game**: how far escalation crises and credibility gaps moved the track per game on average
+    (positive favours SAE; a move cut short at the track's end counts in full);
   - **Score per era** and **Score per region**: the points each side got on average and the net swing (SAE minus
     LIO), over the games that scored it; the region table also counts the games the region **decided** (it pushed
     the track over its end, or moved it most towards the winner) and their share. A game whose track end came from a
     crisis or something else has no deciding region.
     The tool reads only public frames, as the app does.
+
+- **Credibility gaps** (only on a map with Credibility, which the shipped map has since #1071; the JSON's
+  `credibility`; #1105), from credibility-stats.mjs: each side's gaps, and of them how many came
+  - **no target all turn**: the side could intervene nowhere (the rival had influence only in closed regions) at
+    every one of its answers that turn;
+  - **in a crisis turn**: an escalation crisis came in the same turn (it drops Escalation to 3, where 2 are owed);
+  - **none owed at the turn's highest**: the table asks nothing at the highest Escalation the turn reached;
+  - **by requirement**: the gaps at each requirement. The title line has the games with a gap and the gaps' average
+    move of the track per game. The turn is the public view's, so the opening counts as part of turn 1.
 
 - **Turns** (every run; the JSON's `turns`, from turn-stats.mjs; #922), read from the spectator's frames and the
   answer logs:
@@ -200,8 +211,8 @@ optional:
   (a whole number inside the track; negative leans to LIO, whose end is `-end`) and one entry for every region of
   the map, once each, with `present`, `ahead` and `all` amounts (whole numbers, 0 or more). Regions score in the
   map's own order. The report then gains the Score section.
-- `credibility`: turns Credibility on for the run (#1068; no shipped scenario has it until the owner picks the
-  numbers): `{ "bands": [{ "from": 0, "required": 3 }, { "from": 3, "required": 1 }], "gap": 1 }`. Each band starts at an
+- `credibility`: replaces the map's Credibility table for the run (#1068; the shipped six-region map has one since
+  #1071): `{ "bands": [{ "from": 0, "required": 3 }, { "from": 3, "required": 1 }], "gap": 1 }`. Each band starts at an
   Escalation level, the first at 0, each later one higher and requiring no more points; `gap` (1 or more) is how far
   a side's credibility gap moves the track towards its rival. The map needs scoring. The report then gains a
   "Credibility gaps" line (each side's gaps over the run), and "Track ends by" counts the games a gap ended.

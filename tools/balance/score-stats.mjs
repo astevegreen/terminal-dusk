@@ -27,9 +27,12 @@ export function howEnded(status) {
  * over the whole game (the earliest, on a tie); an even game has none. `endCause` is what moved the track over its
  * end (trackEndCause in play.mjs): only "region" names a deciding region; after a crisis or any other end the last
  * region scored did not decide the game, so there is none. `crisisMoves` is how far the game's escalation
- * crises moved the track, towards SAE positive (#910: interventions make crises common, and each moves the score).
+ * crises moved the track, towards SAE positive (#910: interventions make crises common, and each moves the score), and
+ * `credibilityMoves` how far its credibility gaps moved it (#1105, audit B34). With neither cut short by the track's
+ * end nor an era scoring's cap (`maxMove`, #1112), the region rows, the crisis moves and the credibility moves add up
+ * to the track's whole move (a card or the tech race's era bonus can move it too).
  */
-export function scoreSummary(start, final, status, rows, crisisMoves = 0, endCause = "region") {
+export function scoreSummary(start, final, status, rows, crisisMoves = 0, endCause = "region", credibilityMoves = 0) {
   if (start === undefined || final === undefined) return null;
   const how = howEnded(status);
   let decider = null;
@@ -54,6 +57,7 @@ export function scoreSummary(start, final, status, rows, crisisMoves = 0, endCau
     decider,
     rows,
     crisisMoves,
+    credibilityMoves,
     endCause: how === "trackEnd" ? endCause : null,
   };
 }
@@ -116,7 +120,8 @@ function firstSeen(games, pick) {
 /**
  * The report's score numbers for `summaries` (each with its `score` from scoreSummary): where the track ended, how
  * games ended and who won, the average swing (SAE points minus LIO points, so positive favours SAE) per era and per
- * region over the games that scored it, and how often each region decided a game. Undefined when no game has a track.
+ * region over the games that scored it, how often each region decided a game, and how far crises and credibility gaps
+ * moved the track per game on average (`moves`, towards SAE positive). Undefined when no game has a track.
  */
 export function scoreNumbers(summaries) {
   const games = summaries.filter((game) => game.score !== null && game.score !== undefined);
@@ -135,6 +140,10 @@ export function scoreNumbers(summaries) {
     final: { average: round(average(finals), 2), min: Math.min(...finals), max: Math.max(...finals) },
     sideWins: Object.fromEntries(SIDES.map((s) => [s, games.filter((g) => g.score.winner === s).length])),
     results,
+    moves: {
+      crisis: round(average(games.map((g) => g.score.crisisMoves)), 2),
+      credibility: round(average(games.map((g) => g.score.credibilityMoves ?? 0)), 2),
+    },
     perEra: sorted(
       swings(games, (row) => row.era),
       eraOrder,
