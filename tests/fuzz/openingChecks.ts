@@ -39,8 +39,8 @@ export function checkOpening(opening: MapOpening, steps: readonly GameStep[], se
   const second: Side = order.first === "lio" ? "sae" : "lio";
   const placed = events.filter((e) => e.kind === "influencePlaced");
   expect(placed.map((e) => (e.kind === "influencePlaced" ? e.side : null))).toEqual([
-    ...Array<Side>(opening.influence).fill(order.first),
-    ...Array<Side>(opening.influence).fill(second),
+    ...new Array<Side>(opening.influence).fill(order.first),
+    ...new Array<Side>(opening.influence).fill(second),
   ]);
   for (const e of placed) {
     if (e.kind === "influencePlaced") expect(opening.countries[e.side]).toContain(e.country);
