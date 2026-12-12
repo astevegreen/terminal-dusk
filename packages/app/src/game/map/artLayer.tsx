@@ -14,6 +14,24 @@ export const TONES = 6;
 const EDGE = 7;
 
 /**
+ * Gives the picture its file when its chunk arrives (#1149), straight on the element and not through React state: the
+ * first script no longer carries the picture, so it comes after the first frame, and a render for it would redraw the
+ * map. Until then the image has no `src` and is hidden (drawnMap.css), so the map's background shows; if it never
+ * comes (offline before it arrived), nothing changes.
+ */
+function fill(art: WorldArt): (img: HTMLImageElement | null) => void {
+  return (img) => {
+    if (img === null || art.picture !== undefined || img.hasAttribute("src")) return;
+    art.pictureLoading?.then(
+      (url) => {
+        if (img.isConnected) img.src = url;
+      },
+      () => {},
+    );
+  };
+}
+
+/**
  * The picture, at the drawing's size: hidden from readers, and never dragged as an image. `sharp`: the zoomable map's,
  * which adds the sharper tiles (#878); the home screen's backdrop has no zoom and sizes the picture by CSS, so none.
  */
@@ -26,6 +44,7 @@ export function WorldPicture({
     <>
       <img
         className="dm-picture"
+        ref={fill(art)}
         src={art.picture}
         alt=""
         draggable={false}

@@ -3,8 +3,6 @@
 // by country (docs/architecture.md, Decision 4): nothing here is in the game's state.
 import type { WorldArt } from "../layout.ts";
 import { TILE_COLS, TILE_ROWS } from "../sharpTiles.ts";
-// Built into the page (`?inline`), so the map has its picture offline, as in the tutorial (#642).
-import picture from "./blueMarble.webp?inline";
 import drawn from "./worldArt.json" with { type: "json" };
 
 // The sharper picture's tiles (#878), bundled files: SharpTiles loads them only for a zoomed-in view.
@@ -20,8 +18,15 @@ for (const [path, url] of Object.entries(files)) {
     tiles[Number(row) * TILE_COLS + Number(col)] = url;
 }
 
+/**
+ * The picture, built into the page as a data URL (`?inline`) so the map has it offline, as in the tutorial (#642), but
+ * in a chunk of its own that starts loading as this module does: 347 KB gzip that the first script no longer carries.
+ * Offline before it arrived, it never does, and the map keeps its background colour.
+ */
+const pictureLoading: Promise<string> = import("./blueMarble.webp?inline").then((m) => m.default);
+
 export const WORLD_ART: WorldArt = {
-  picture,
+  pictureLoading,
   credit: "Blue Marble imagery: NASA Earth Observatory",
   shapes: drawn.shapes,
   borders: drawn.borders,

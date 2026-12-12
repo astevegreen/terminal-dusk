@@ -88,6 +88,8 @@ test("a guest plays the tutorial offline: the first lesson coaches the first car
   await fixRandom(page, 642);
   await page.goto(app.url);
   await expect(page.getByRole("button", { name: "Tutorial" })).toBeVisible();
+  // The picture is its own chunk (#1149): it must have arrived before the network goes, as it has for any player.
+  await expect(page.locator(".home-map .dm-picture[src]")).toBeVisible();
   await context.setOffline(true);
   const requests: string[] = [];
   page.on("request", (request) => requests.push(request.url()));
@@ -217,6 +219,7 @@ test("a free player's tutorial ends after Era 1 with the result and the Full Gam
   test.setTimeout(240_000);
   await fixRandom(page, 647);
   await page.goto(app.url);
+  await expect(page.locator(".home-map .dm-picture[src]")).toBeVisible();
   await context.setOffline(true);
   const requests: string[] = [];
   page.on("request", (request) => requests.push(request.url()));

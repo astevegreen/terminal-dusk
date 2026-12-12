@@ -33,7 +33,9 @@ describe("the map behind the menu (#769)", () => {
   it("is the world picture with its tinted countries and borders, hidden from readers", () => {
     const out = html();
     expect(out).toMatch(/<div class="home-map" aria-hidden="true"/);
-    expect(out).toContain(`class="dm-picture" src="${WORLD_ART.picture}"`);
+    // Its file arrives after the first screen (artLayer.dom.test.tsx): the first frame has the box, with no src.
+    expect(out).toMatch(/<img class="dm-picture" alt=""/);
+    expect(out).not.toContain("data:image");
     expect(out.match(/class="dm-tint"/g)).toHaveLength(6);
     expect(out).toContain('class="dm-borders"');
   });

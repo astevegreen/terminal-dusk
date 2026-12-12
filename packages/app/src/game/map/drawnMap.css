@@ -67,6 +67,10 @@
   top: 0;
   left: 0;
 }
+/* Before its file arrives (artLayer.tsx, #1149) the picture has no src: hidden, it still has its box, so nothing moves. */
+.dm-picture:not([src]) {
+  visibility: hidden;
+}
 .dm-picture {
   display: block;
   filter: var(--map-picture-filter);
