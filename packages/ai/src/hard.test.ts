@@ -100,11 +100,8 @@ describe("the Hard tier", () => {
   });
 
   it("keeps Medium's evaluation and searches the tuned size: 8 guesses, the best 4 answers, 1 round, 1.5 s", () => {
-    const { guesses, candidates, rounds, timeMs, lead, ...evaluation } = HARD_WEIGHTS;
-    const { lead: mediumLead, ...mediumEvaluation } = MEDIUM_WEIGHTS;
-    expect(evaluation).toEqual(mediumEvaluation);
-    // The one difference (#1132): Medium scores a lead card by its event; Hard's search plays the event out instead.
-    expect([lead, mediumLead]).toEqual([0, 1]);
+    const { guesses, candidates, rounds, timeMs, ...evaluation } = HARD_WEIGHTS;
+    expect(evaluation).toEqual(MEDIUM_WEIGHTS);
     expect({ guesses, candidates, rounds, timeMs }).toEqual({ guesses: 8, candidates: 4, rounds: 1, timeMs: 1500 });
   });
 });

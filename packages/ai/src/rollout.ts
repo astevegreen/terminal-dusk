@@ -41,7 +41,9 @@ export function rollout(
   rounds: number,
   random: () => number,
 ): RolloutResult {
-  const quiet: MediumWeights = { ...weights, noise: 0 };
+  // lead 0 (#1132): the simulated players score lead cards by their points. Hard already picked its candidates with
+  // the event look (medium.ts), and that look in every simulated turn would cost more time than Hard's clock has.
+  const quiet: MediumWeights = { ...weights, noise: 0, lead: 0 };
   const startLean = scoreLean(state, side);
   const first = pendingFor(state, side);
   if (first === null) return { value: -Infinity, steps: 0 };

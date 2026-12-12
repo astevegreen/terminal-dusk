@@ -6,6 +6,7 @@ import { TEST_MAP_SCENARIO } from "@terminal-dusk/content";
 import { legalAnswers, viewFor } from "@terminal-dusk/engine";
 import type { AnswerValue, CardId, Ruleset, Step } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
+import { hardAnswer } from "./hard.ts";
 import { mediumAnswer, scoredAnswers } from "./medium.ts";
 import { seededRandom } from "./random.ts";
 import { testMap } from "./test/mapGames.ts";
@@ -117,11 +118,11 @@ describe("Medium's lead card (#1132)", () => {
     expect(score(HARMFUL_RIVAL) - score(OWN)).toBeGreaterThan(MEDIUM_WEIGHTS.noise);
   });
 
-  it("leaves Hard's lead scores as they were: action points, whoever owns the card (its search plays the event out)", () => {
-    expect(HARD_WEIGHTS.lead ?? 0).toBe(0);
-    const view = viewFor(saeHolding(3, [HARMFUL_RIVAL, OWN, SPARE]), "sae");
-    const scored = scoredAnswers(rules, view, "sae", HARD_WEIGHTS, seededRandom(3))!;
-    const score = (id: CardId) => scored.find((s) => s.answer.kind === "chooseCard" && s.answer.card === id)!.score;
-    expect(score(HARMFUL_RIVAL)).toBeGreaterThan(score(OWN));
+  it("lets Hard pick its candidates the same way, so Hard leads its own card too", () => {
+    expect(HARD_WEIGHTS.lead).toBe(MEDIUM_WEIGHTS.lead);
+    for (let seed = 1; seed <= 5; seed++) {
+      const view = viewFor(saeHolding(seed, [HARMFUL_RIVAL, OWN, SPARE]), "sae");
+      expect(hardAnswer(rules, view, "sae", HARD_WEIGHTS, seededRandom(seed))).toEqual(lead(OWN));
+    }
   });
 });
