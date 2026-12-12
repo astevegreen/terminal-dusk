@@ -14,7 +14,8 @@ import {
 } from "./answer.ts";
 import { expectFits } from "./measure.ts";
 import { menuBody, openMenu } from "./menu.ts";
-import { mapForm, tapRegion } from "./mapTaps.ts";
+import { wheelToDeepest } from "./deepZoom.ts";
+import { mapForm } from "./mapTaps.ts";
 import { fixRandom } from "./start.ts";
 
 async function startFreeGame(page: Page): Promise<void> {
@@ -108,7 +109,11 @@ test("the region header does not cover the game over panel's top when the map is
   const panel = page.getByRole("dialog", { name: "Game over" });
   await expect(panel).toBeVisible();
   const header = page.getByRole("navigation", { name: "Region shown" });
-  await tapRegion(page, "Europe");
+  // A wheel zooms in at the map's lower right, clear of the panel: a phone's row of lasting chips (#1038) shortens the map, and a tap on Europe's open
+  // ground can find every spot of it under a country.
+  const area = page.getByTestId("map-area");
+  const view = (await area.locator(".dm-view").boundingBox())!;
+  await wheelToDeepest(page, area, { x: view.x + view.width * 0.8, y: view.y + view.height * 0.9 });
   await expect.poll(async () => (await mapForm(page)).whole).toBe(false);
   // Hidden while the panel shows (its room is kept), so it cannot lie over the panel's top at 844x390.
   await expect(header).toBeHidden();
