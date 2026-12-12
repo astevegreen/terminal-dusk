@@ -6,6 +6,8 @@
 // And `score` (score-stats.mjs): when any game has a score track, the report adds the score numbers under `score`.
 // And `endTurn` with `handsAtEraEnd` and `drawPile` (turn-stats.mjs): the report adds game length, rival cards
 // (`affiliationOf(card)` gives each card's side), hands left at each era's end and the draw pile under `turns`.
+// And `credibility` (credibility-stats.mjs): when any game had Credibility, the report adds its gaps under `credibility`.
+import { credibilityNumbers } from "./credibility-stats.mjs";
 import { mapNumbers } from "./map-stats.mjs";
 import { eraEndNumbers } from "./region-stats.mjs";
 import { scoreNumbers } from "./score-stats.mjs";
@@ -52,6 +54,7 @@ export function balanceStats(summaries, { cards = [], nameOf = (id) => id, eras,
       map: mapNumbers(summaries),
       eraEnds: eraEndNumbers(summaries),
       score: scoreNumbers(summaries),
+      credibility: credibilityNumbers(summaries),
       turns: turnNumbers(summaries, affiliationOf),
     }),
   };
