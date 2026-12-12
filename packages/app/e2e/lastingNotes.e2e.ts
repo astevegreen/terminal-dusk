@@ -46,6 +46,28 @@ async function noteBeats(page: Page): Promise<void> {
 const beats = (page: Page): Promise<string[]> =>
   page.evaluate(() => [...(window as unknown as { beats: Set<string> }).beats]);
 
+type SeenLine = { line: string; summary: boolean };
+
+/** Notes each beat line the page shows, and whether the move's summary stood beside it, as the DOM changes. */
+async function noteLines(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const seen: SeenLine[] = [];
+    const look = (): void => {
+      const line = document.querySelector('[data-testid="beat-line"]');
+      if (line === null) return;
+      seen.push({
+        line: line.textContent ?? "",
+        summary: document.querySelector('[data-testid="move-summary"]') !== null,
+      });
+    };
+    new MutationObserver(look).observe(document.body, { childList: true, subtree: true, characterData: true });
+    look();
+    Object.assign(window, { seenLines: seen });
+  });
+}
+const seenLines = (page: Page): Promise<SeenLine[]> =>
+  page.evaluate(() => (window as unknown as { seenLines: SeenLine[] }).seenLines);
+
 test("a change in force stands as a chip under the strip, a tap opens its card, and it fits the screen", async ({
   page,
 }, testInfo) => {
@@ -134,9 +156,12 @@ test("the summary of SAE's move stays under the strip until the player acts, and
   expect(b.height).toBeGreaterThanOrEqual(44);
   await shoot(page, testInfo, "892", "summary");
 
+  await noteLines(page);
   await summary(page).click();
-  await expect(page.getByTestId("beat-line")).toBeVisible();
-  await expect(summary(page)).toHaveCount(0);
+  // The move plays again with its beat line while the summary is away. At normal speed both can come and go between
+  // two polls, so the page notes them as the DOM changes.
+  await expect.poll(async () => (await seenLines(page)).length).toBeGreaterThan(0);
+  expect((await seenLines(page)).every((seen) => !seen.summary)).toBe(true);
   await expect(summary(page)).toHaveText(text);
   await expect(page.getByTestId("beat-line")).toHaveCount(0);
 });

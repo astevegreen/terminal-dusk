@@ -111,9 +111,6 @@ request for any blockers, and deletes the numbers here.
 
 ## Tests and tooling
 
-- `packages/app/e2e/lastingNotes.e2e.ts:138` waits for the replayed move's `beat-line` to be visible, but at normal
-  speed the beat can come and go between two polls, so it flakes on a busy CI machine (phone size, passed on retry);
-  note the beat as `noteBeats` does for chips, or read it at Slow speed. [11 Dec 2026, CI e2e (3) on #1123]
 - Two unit tests replay the same games: `packages/app/src/transport/rehearsal.test.ts` plays one seeded game three
   times (~2.6 s) and `packages/ai/src/techPowers.test.ts` plays 21 games of which only 16 differ (~1.3 s). Share
   each game once; about 4 s of CPU, off the critical path. [11 Dec 2026, #1043]
