@@ -3,6 +3,7 @@
 // (stores.contract.stack.test.ts).
 import type { MatchConfig, PlayerId } from "@terminal-dusk/host";
 import { expect, it } from "vitest";
+import { INVITE_LIFE_MS, MAX_OPEN_INVITES } from "../../inviteStore.ts";
 import type { Invite, InviteStore } from "../../inviteStore.ts";
 import type { MatchStore, MatchWrite } from "../../store.ts";
 
@@ -14,6 +15,8 @@ export type InviteStoreHarness = {
   host: PlayerId;
   joiner: PlayerId;
   third: PlayerId;
+  /** A player id no earlier test has used as a host, so the 5-open-invites limit starts at none. */
+  freshHost(): PlayerId;
   /** A fresh, unused invite code. */
   code(): string;
   /** A new game at seq 0 between `players`, with a fresh id, not stored. */
@@ -87,6 +90,41 @@ export function inviteStoreContract(setup: () => InviteStoreHarness, timeout?: n
       expect(await h.matches.load(late.record.matchId)).toBeNull();
       expect(await h.matches.load(unknown.record.matchId)).toBeNull();
       expect((await h.store.find(made.code))!.accepted).toEqual({ joiner: h.joiner, matchId: first.record.matchId });
+    },
+    timeout,
+  );
+
+  it(
+    "save refuses a host's sixth open invite as full, and stores nothing; used and expired invites do not count (#1189)",
+    async () => {
+      const h = setup();
+      const host = h.freshHost();
+      const mine = (): Invite => ({ ...invite(h), host });
+      const made = [0, 1, 2, 3, 4].map(mine);
+      for (const one of made) expect(await h.store.save(one)).toBe("saved");
+      const sixth = mine();
+      expect(await h.store.save(sixth)).toBe("full");
+      expect(await h.store.find(sixth.code)).toBeNull();
+      // Another host has their own five.
+      expect(await h.store.save({ ...invite(h), host: h.third })).toBe("saved");
+      // Joining one frees a place.
+      expect(await h.store.accept(made[0]!.code, h.joiner, h.write({ lio: h.joiner, sae: host }))).toBe("accepted");
+      expect(await h.store.save(sixth)).toBe("saved");
+      // Seven days later, the other four have expired.
+      const later = { ...mine(), createdAt: made[1]!.createdAt + INVITE_LIFE_MS };
+      expect(await h.store.save(later)).toBe("saved");
+    },
+    timeout,
+  );
+
+  it(
+    "save lets only five of a host's invites made at once be stored (#1189)",
+    async () => {
+      const h = setup();
+      const host = h.freshHost();
+      const results = await Promise.all(Array.from({ length: 8 }, () => h.store.save({ ...invite(h), host })));
+      expect(results.filter((r) => r === "saved")).toHaveLength(MAX_OPEN_INVITES);
+      expect(results.filter((r) => r === "full")).toHaveLength(8 - MAX_OPEN_INVITES);
     },
     timeout,
   );

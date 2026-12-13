@@ -26,15 +26,26 @@ export type Invite = {
 /** An invite as stored: `accepted` is null until someone joins, then holds who joined and the match made. */
 export type StoredInvite = Invite & { accepted: { joiner: PlayerId; matchId: string } | null };
 
-/** `saved`: the invite was stored. `clash`: an invite (used or not) already has this code; nothing was stored. */
-export type SaveResult = "saved" | "clash";
+/** How long an invite can be joined after it is made (#1189): 7 days, in milliseconds. */
+export const INVITE_LIFE_MS = 7 * 86_400_000;
+/** How many open invites (made, not joined, not expired) one host can have at a time (#1189). */
+export const MAX_OPEN_INVITES = 5;
+
+/** Whether an invite made at `createdAt` can still be joined at `now`: up to, not including, 7 days later. */
+export const isLive = (createdAt: number, now: number): boolean => now < createdAt + INVITE_LIFE_MS;
+
+/**
+ * `saved`: the invite was stored. `clash`: an invite (used or not) already has this code; nothing was stored.
+ * `full`: the host already has `MAX_OPEN_INVITES` open invites at the new invite's time; nothing was stored.
+ */
+export type SaveResult = "saved" | "clash" | "full";
 
 /** `accepted`: the invite is now used and the match is stored. `unavailable`: unknown or already used; nothing stored. */
 export type AcceptResult = "accepted" | "unavailable";
 
 /** Where invites live. The Supabase adapter (a later task) and the in-memory store both implement it. */
 export interface InviteStore {
-  /** Stores a new, unused invite. Never overwrites an existing code, used or not. */
+  /** Stores a new, unused invite. Never overwrites an existing code, used or not. Refuses a sixth open one. */
   save(invite: Invite): Promise<SaveResult>;
   /** The invite with this code, or `null`. */
   find(code: string): Promise<StoredInvite | null>;
@@ -62,6 +73,10 @@ export class MemoryInviteStore implements InviteStore {
   save(invite: Invite): Promise<SaveResult> {
     return later((): SaveResult => {
       if (this.#invites.has(invite.code)) return "clash";
+      const open = [...this.#invites.values()].filter(
+        (found) => found.host === invite.host && found.accepted === null && isLive(found.createdAt, invite.createdAt),
+      );
+      if (open.length >= MAX_OPEN_INVITES) return "full";
       this.#invites.set(invite.code, { ...copy(invite), accepted: null });
       return "saved";
     });

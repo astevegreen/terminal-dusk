@@ -23,6 +23,8 @@ const SERVER_REFUSALS: [string, number][] = [
   ["notEntitled", 403],
   ["inviteNotFound", 404],
   ["ownInvite", 409],
+  ["inviteLimit", 409],
+  ["inviteExpired", 410],
   ["sideRequired", 422],
   ["sideNotChoosable", 422],
   ["illegalSide", 422],
