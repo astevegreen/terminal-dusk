@@ -64,6 +64,14 @@ const CARDS = ".game-lifted, .game-card-shown";
 /** Half the side of the box kept clear round a glowing country's middle, in px. */
 const MIDDLE = 6;
 
+/**
+ * What the screen is, as far as a pan or zoom cannot change it: the piece the step explains and how many glowing
+ * countries, chips and cards are in the page, whether or not they are in view. A new step or a card opening changes it
+ * (placed at once); a drag does not, however the countries move in and out of the area.
+ */
+const screenOf = (page: ParentNode, piece: TutorialPiece | null): string =>
+  JSON.stringify([piece, [GLOWING, NOTES, CARDS].map((selector) => page.querySelectorAll(selector).length)]);
+
 /** The lists of boxes the panel keeps off, strictest first (coachAvoid.ts): see placeClear. */
 function avoidance(page: ParentNode, area: Box): Box[][] {
   const notes = boxes(page, NOTES);
@@ -91,7 +99,7 @@ const GRID_ROWS = 4;
 /** What each panel was last placed for, so a still screen is not searched again every frame, nor a moving one (F5). */
 const placed = new WeakMap<HTMLElement, Settling>();
 
-function placeKept(panel: HTMLElement, input: Placing, avoid: Box[][], now: number): Place {
+function placeKept(panel: HTMLElement, input: Placing, avoid: Box[][], screen: string, now: number): Place {
   // A drag moves the piece, the glowing countries and the boxes drawn over the map; the rest (the panel's size, the bars, the screen) decides a new place at once.
   const { target, ...rest } = input;
   const { area, width } = input;
@@ -119,8 +127,8 @@ function placeKept(panel: HTMLElement, input: Placing, avoid: Box[][], now: numb
   };
   const state = settle(
     placed.get(panel),
-    // Which things are there, not where: a country or chip that appears or goes is a new screen, not a drag.
-    JSON.stringify([rest, target === null, avoid.map((list) => list.length)]),
+    // What the step is, never what is visible now (a pan takes a country or the piece out of the area): see `screen`.
+    JSON.stringify([rest, screen]),
     JSON.stringify([target, avoid]),
     now,
     () => placeClear(input, avoid),
@@ -161,7 +169,7 @@ export function layoutCoach(
   const body = panel.firstElementChild!;
   const height = panel.offsetHeight - body.clientHeight + body.scrollHeight;
   const input = { area, keepOut, width: panel.offsetWidth || WIDTH, height, target };
-  const place = placeKept(panel, input, avoidance(page, area), now);
+  const place = placeKept(panel, input, avoidance(page, area), screenOf(page, piece), now);
   panel.style.left = `${place.left}px`;
   panel.style.top = `${place.top}px`;
   // A capped panel scrolls; one at its own height gets a pixel to spare, as the browser's heights are rounded.
