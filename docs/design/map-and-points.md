@@ -11,7 +11,7 @@ has its own file, `docs/design/tech-race.md`; this file points to it. Updated on
 answers on the map's reach, Kosovo and the Palestinian territories, and the 2025-2027 scenario's final scoring
 (owner, in chat: "Take all recommendations").
 
-Built, with the six-region map and the scoring below. No number is marked "open" any more.
+Built, with the six-region map and the scoring below.
 
 ## Map (proposal topic 1)
 

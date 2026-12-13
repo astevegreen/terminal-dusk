@@ -90,7 +90,7 @@ request for any blockers, and deletes the numbers here.
   `dismissPanel`), as Escape already does during a scoring walk (`ScoringHold`): if players find it surprising, let
   the first Escape close the panel and the next skip the move. [3 Dec 2026, #885 review]
 - A tutorial player can hit a Credibility gap at the end of turn 1, before chapter 5 explains it
-  (`packages/content/tutorial/first-game.json`): the tutorial may need a hint there. [11 Dec 2026, #1074]
+  (`packages/content/tutorial/first-game.json`): the tutorial may need a hint there. LIO can also have a gap at the end of turn 3. [11 Dec 2026, #1074; 13 Dec 2026, W27 sweep]
 - Decided, no engine change: a game with no map has no era in its frame (`packages/engine/src/createGame.ts:84-92`
   sets it only with a map), and the app hides the "Era not shown yet" line (status bar and Details panel) instead of
   showing it; the rules and goldens do not change. Owner, 1 Dec 2026: "I approve all the recommendations from the
@@ -268,7 +268,6 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - Test mode's Home skips the confirm that the game menu's Home asks for (`packages/app/src/testMode/`). [13 Dec 2026, W27 sweep]
 - The playing screen's card in play (`packages/app/src/game/playedCard.tsx:163`) has `role="dialog"`; check that it behaves as one (a name, focus, Escape) or give it a role that fits. [13 Dec 2026, W27 sweep]
 - The capped total (`scoring.maxMove`, #1096) may count a Quantum Computing push when a region's score ends the game exactly at the cap; check the edge in `packages/engine/src/scoring.ts` and the walk. [13 Dec 2026, W27 sweep]
-- The tutorial can leave LIO a Credibility gap at the end of turn 3 with no hint (`packages/content/tutorial/first-game.json`); like the one at the end of turn 1. [13 Dec 2026, W27 sweep]
 - `packages/app/src/vsAi/session.ts` (`save`): `saved.then(...)` has no rejection handler, so a rejected save is an unhandled rejection and `saveRefused` is never set. [13 Dec 2026, W27 sweep]
 - The `OnlineSetup` screen's prop path (the values it receives from its parent) is untested; only the default path is. [13 Dec 2026, W27 sweep]
 - The watch screen shows no notice when its connection is lost; a spectator sees a frozen game. [13 Dec 2026, W27 sweep]
