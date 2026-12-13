@@ -93,7 +93,7 @@ export function OnlineGameView({
   );
   const signedOut = snapshot.signedOut ? <p role="alert">{LOBBY_REFUSAL.notSignedIn}</p> : null;
   // Calm and small: it is a status, not an alert, and it sits in the thin banner with no button (#1167).
-  const lost = snapshot.connectionLost ? <p role="status">{CONNECTION_LOST}</p> : null;
+  const lost = snapshot.connectionLost ? <output>{CONNECTION_LOST}</output> : null;
   const notices = (
     <>
       {signedOut}

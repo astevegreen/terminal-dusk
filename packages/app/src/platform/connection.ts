@@ -45,7 +45,7 @@ export function fakeConnection(online = true): Connection & { set(online: boolea
     },
     set(next) {
       current = next;
-      for (const listener of [...listeners]) listener(next);
+      for (const listener of listeners) listener(next);
     },
   };
 }

@@ -14,7 +14,7 @@ const { screen, render } = testScreen();
 const play = { label: cardName, question: cardQuestion, affiliation: cardAffiliation } as unknown as PlaySetup;
 const NOTICE = "Connection lost. Trying again…";
 const notices = (): string[] =>
-  [...screen.querySelectorAll("[role=status]")].map((n) => n.textContent ?? "").filter((t) => t === NOTICE);
+  [...screen.querySelectorAll("output")].map((n) => n.textContent ?? "").filter((t) => t === NOTICE);
 
 async function started(online = true) {
   const connection = fakeConnection(online);
