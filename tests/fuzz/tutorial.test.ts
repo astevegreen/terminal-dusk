@@ -14,7 +14,8 @@ import { MAX_ANSWERS } from "./play.ts";
 // tutorial-4 since the AI's guess kept to the eras already started (#1162): in tutorial-2's full placeholder game the
 // Easy AI then took the score track to its end on turn 3 against the learner's random answers (no crisis, no bad
 // choice; on main that game ended on turn 10), so it no longer showed a full game going past turn 3.
-const SEEDS = ["tutorial-1", "tutorial-4", "tutorial-3"];
+// tutorial-5 since Easy avoided its own crisis (#1164): tutorial-3's full placeholder game then also ended on turn 3.
+const SEEDS = ["tutorial-1", "tutorial-4", "tutorial-5"];
 const EDITIONS: readonly TutorialEdition[] = ["full", "free"];
 /** The AI's own seed, the same in every game, so a failure plays again exactly. */
 const AI_SEED = 640;

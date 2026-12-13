@@ -7,6 +7,7 @@ import { boardValue } from "./evaluate.ts";
 import { guessHidden } from "./guess.ts";
 import { causesOwnCrisis, interventionChance } from "./interventionOdds.ts";
 import { openingFocus } from "./openingPlace.ts";
+import { safetyScore } from "./safety.ts";
 import type { Weights } from "./types.ts";
 import { MEDIUM_WEIGHTS } from "./weights/medium.ts";
 
@@ -42,8 +43,9 @@ export function answerOps(ruleset: Ruleset, view: PlayerView, side: Side, answer
  * points (answerOps) + rivalCard * (1 if the card is the rival's) + noise * random()`; ties go to the earlier answer.
  * An intervention adds `odds * (its chance of a result of 1 or more - EVEN_CHANCE)` (interventionOdds.ts); with `odds`
  * set, one with no chance at all, or that would be the side's own crisis, is skipped while any other answer is legal
- * (#1090). A placement adds `place * the board value it adds` (placementGain), and an opening placement keeps to
- * openingPlace.ts's focus (#1104). Other answers that name no card depend on the noise alone, the opening's order
+ * (#1090); with `avoidCrisis` set, so is a card answer that would be its own crisis (ownCrisis, #1164) while a safe
+ * answer is legal. A placement adds `place * the board value it adds` (placementGain), and an opening placement keeps
+ * to openingPlace.ts's focus (#1104). Other answers that name no card depend on the noise alone, the opening's order
  * (#1097) among them, so Easy places first or second at random. The opening's bid is a random one (bid.ts).
  */
 export function easyAnswer(
@@ -61,12 +63,12 @@ export function easyAnswer(
   let bestScore = -Infinity;
   const legal = legalAnswers(ruleset, state, side);
   const chances = legal.map((answer) => chanceOf(view, side, answer));
-  const skipHopeless = weights.odds !== undefined && chances.some((chance) => chance !== 0);
+  const skip = skipped(ruleset, view, side, weights, legal, chances);
   const placing = placementGain(ruleset, state, side);
   const focus = openingFocus(view, side, legal);
   for (const [i, answer] of legal.entries()) {
     const chance = chances[i] ?? null;
-    if ((skipHopeless && chance === 0) || !focus(answer)) continue;
+    if (skip[i] || !focus(answer)) continue;
     const card = namedCard(ruleset, answer);
     const ops = answerOps(ruleset, view, side, answer);
     const rival = card !== null && card.affiliation !== "neutral" && card.affiliation !== side ? 1 : 0;
@@ -93,6 +95,35 @@ export function placementGain(ruleset: Ruleset, state: Guessed, side: Side): (an
     const applied = apply(ruleset, state, { decisionId: pending.id, side, value: answer });
     return applied.ok ? boardValue(applied.value.state.public, side, MEDIUM_WEIGHTS) - before : 0;
   };
+}
+
+/**
+ * Which of `legal` Easy leaves out: with `odds` set, a hopeless intervention (`chances` 0) while any has a chance
+ * (#1090); with `avoidCrisis` set, a card answer that would be its own crisis (ownCrisis, #1164) while an answer it
+ * keeps is neither.
+ */
+function skipped(
+  ruleset: Ruleset,
+  view: PlayerView,
+  side: Side,
+  weights: Weights,
+  legal: readonly AnswerValue[],
+  chances: readonly (number | null)[],
+): boolean[] {
+  const anyChance = weights.odds !== undefined && chances.some((chance) => chance !== 0);
+  const hopeless = chances.map((chance) => anyChance && chance === 0);
+  const crisis = legal.map((answer) => weights.avoidCrisis === true && ownCrisis(ruleset, view, side, answer));
+  const safeLeft = legal.some((_, i) => !hopeless[i] && !crisis[i]);
+  return legal.map((_, i) => hopeless[i]! || (safeLeft && crisis[i]!));
+}
+
+/**
+ * Whether `answer` names a card whose pick or play would be `side`'s own Escalation crisis, at once or forced later
+ * this turn, as Medium's safety check sees it (safety.ts; #1164, Decision 8: no tier loses to its own blunder).
+ */
+function ownCrisis(ruleset: Ruleset, view: PlayerView, side: Side, answer: AnswerValue): boolean {
+  const card = namedCard(ruleset, answer);
+  return card !== null && safetyScore(ruleset, view, side, card, answer, MEDIUM_WEIGHTS) < 0;
 }
 
 /**

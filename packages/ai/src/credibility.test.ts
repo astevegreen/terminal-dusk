@@ -42,6 +42,16 @@ function lastPlayMenu(): TestState {
   return state;
 }
 
+/** `state` with LIO's own Contingency deck holding just `numbers`, in that order. */
+const withLioDeck = (state: TestState, numbers: number[]): TestState => ({
+  ...state,
+  public: {
+    ...state.public,
+    contingency: { ...state.public.contingency, lio: { cards: [...numbers], left: [...numbers] } },
+  },
+  secret: { ...state.secret, contingency: { ...state.secret.contingency, lio: [...numbers] } },
+});
+
 /** `state` with its public part changed by `change`. */
 const withPublic = (state: TestState, change: Partial<PublicState>): TestState => ({
   ...state,
@@ -69,16 +79,17 @@ describe("Medium and Hard weigh Credibility (#1151)", () => {
     expect(MEDIUM_WEIGHTS.credibility).toBeGreaterThan(0);
   });
 
-  it("short on its last play, Medium intervenes where unaware it mostly placed; so does Hard, whose menus Medium scores", () => {
-    const view = viewFor(lastPlayMenu(), "lio");
+  it("short on its last play with low draws left, Medium places when unaware and intervenes when aware; so does Hard", () => {
+    // Unaware, Medium weighs every draw its deck can give (#1164, A4), so its answer no longer turns on the guess: with
+    // only 1-3 left, a 2-point intervention rarely pays and placing wins on every guess. Aware, the gap it heads for
+    // makes the intervention (which meets the requirement whatever its result) the better answer.
+    const view = viewFor(withLioDeck(lastPlayMenu(), [1, 2, 3]), "lio");
     const seeds = [...SEEDS, 9, 10, 11, 12];
-    // Unaware, which action wins turns on Medium's one guess of its Contingency draw (audit A4): mostly placing.
-    const place = { kind: "chooseAction", action: "place" };
-    const placed = seeds.filter(
-      (seed) => JSON.stringify(mediumAnswer(rules, view, "lio", UNAWARE, seededRandom(seed))) === JSON.stringify(place),
-    );
-    expect(placed.length).toBeGreaterThan(seeds.length / 2);
     for (const seed of seeds) {
+      expect(mediumAnswer(rules, view, "lio", UNAWARE, seededRandom(seed))).toEqual({
+        kind: "chooseAction",
+        action: "place",
+      });
       expect(mediumAnswer(rules, view, "lio", MEDIUM_WEIGHTS, seededRandom(seed))).toMatchObject({
         kind: "chooseAction",
         action: "intervene",

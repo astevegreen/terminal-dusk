@@ -2,17 +2,18 @@
 // evaluation of the board it would leave, in era-end region scoring terms, and of Escalation. Same inputs and output
 // as easyAnswer; the tier is the weights. Sees only its own view and guesses the rest.
 import { apply, legalAnswers, pendingFor, reconstruct } from "@terminal-dusk/engine";
-import type { AnswerValue, HiddenPart, PlayerView, Ruleset, Side } from "@terminal-dusk/engine";
+import type { AnswerValue, CardDef, HiddenPart, PlayerView, Ruleset, Side } from "@terminal-dusk/engine";
 import { bidAnswer } from "./bid.ts";
 import { primeBonus } from "./command.ts";
 import { credibilityRisk, gapsCost } from "./credibility.ts";
 import { answerOps, namedCard } from "./easy.ts";
 import { boardValue } from "./evaluate.ts";
+import { certainEventCrises } from "./eventRest.ts";
 import { guessHidden } from "./guess.ts";
 import { leadValues } from "./lead.ts";
 import { orderAnswer } from "./openingOrder.ts";
 import { openingPick, placingOpening } from "./openingPlace.ts";
-import { crisisCost, forcedCrisis, safetyScore } from "./safety.ts";
+import { certainCrisis, crisisCost, forcedCrisis, safetyScore } from "./safety.ts";
 import { drawVariants } from "./techRace.ts";
 import type { MediumWeights } from "./types.ts";
 
@@ -65,9 +66,12 @@ function afterValue(
     const values = legalAnswers(ruleset, next, side).map((a) => afterValue(ruleset, next, side, a, weights, depth - 1));
     return Math.max(...values) - crisisLoss - gapLoss;
   }
-  // A state that leaves it only cards that must cause a crisis this turn costs one more (#910's rise can do that).
+  // A state that leaves it only cards that must cause a crisis this turn costs one more (#910's rise can do that), as
+  // does each crisis the rest of a rival card's event must bring after this answer (eventRest.ts).
   const hand = next.private[side].hand;
-  const forced = forcedCrisis(ruleset, next.public, hand, side) ? 1 : 0;
+  const forced =
+    (forcedCrisis(ruleset, next.public, hand, side) ? 1 : 0) +
+    (following === null ? certainEventCrises(ruleset, next, side) : 0);
   return (
     boardValue(next.public, side, weights) -
     crisisLoss -
@@ -80,9 +84,29 @@ function afterValue(
 const ATTEMPT: AnswerValue = { kind: "chooseAction", action: "techRace" };
 
 /**
- * What a tech race attempt by `side` is worth: the board each number left in its own Contingency deck would leave
- * drawn first (techRace.ts), weighted by its share. So the odds are the public ones, the first-there +1 included,
- * and a crisis from entering Hypersonics counts by how likely it is.
+ * What `answer`, an action that draws from `side`'s own Contingency deck, is worth: the board each number left in that
+ * deck would leave drawn first (techRace.ts), weighted by its share, looking `depth` answers on (afterValue). So the
+ * odds are the public ones, not one guessed order of the deck (A4, #1164).
+ */
+function drawnValue(
+  ruleset: Ruleset,
+  view: PlayerView,
+  hidden: HiddenPart,
+  side: Side,
+  answer: AnswerValue,
+  weights: MediumWeights,
+  depth: number,
+): number {
+  return drawVariants(view, hidden, side).reduce(
+    (sum, v) =>
+      sum + v.weight * afterValue(ruleset, reconstruct(v.view ?? view, v.hidden), side, answer, weights, depth),
+    0,
+  );
+}
+
+/**
+ * What a tech race attempt by `side` is worth: its value over the draws it could make (drawnValue), so the
+ * first-there +1 counts by its odds, and a crisis from entering Hypersonics by how likely it is.
  */
 export function attemptValue(
   ruleset: Ruleset,
@@ -91,10 +115,7 @@ export function attemptValue(
   side: Side,
   weights: MediumWeights,
 ): number {
-  return drawVariants(view, hidden, side).reduce(
-    (sum, v) => sum + v.weight * afterValue(ruleset, reconstruct(v.view ?? view, v.hidden), side, ATTEMPT, weights, 0),
-    0,
-  );
+  return drawnValue(ruleset, view, hidden, side, ATTEMPT, weights, 0);
 }
 
 /**
@@ -113,7 +134,8 @@ export type Scored = { answer: AnswerValue; score: number };
  * Every legal answer for `side` with its Medium score, in legal-answer order, or null when nothing is pending for it.
  * A score is Easy's `ops * points (answerOps) + rivalCard * (1 if the card is the rival's) + noise * random()` (with `lead`
  * set, a lead card's points term is `lead` times what its event does to the board instead: lead.ts, #1132), plus for a
- * card answer its safety (safety.ts) and `ops` times the Unified command bonus it sets up (command.ts), for a tech race attempt its value over the draws it could make, for passing
+ * card answer its safety (safety.ts) and `ops` times the Unified command bonus it sets up (command.ts), for a tech race
+ * attempt or an intervention its value over the draws it could make (drawnValue, #1164), for passing
  * Hypersonics' extra play nothing (so it is on the cards' scale, and a card safe to play beats it), and for any other
  * answer the board it leaves (evaluate.ts), less the credibility gap it runs into or heads for (credibility.ts, #1151).
  */
@@ -136,19 +158,39 @@ export function scoredAnswers(
     // A lead card's points are never spent (#1132): with `lead` set it is worth its event, not its points.
     const worth = lead === null ? weights.ops * answerOps(ruleset, view, side, answer) : weights.lead! * lead(answer);
     let score = worth + weights.rivalCard * rival + weights.noise * random();
-    if (card !== null) {
-      const safety = safetyScore(ruleset, view, side, card, answer, weights);
-      // A lead card scored on the board's scale prices a crisis it causes on that scale too: half a game, so no board
-      // swing of an event ever buys one (#1132).
-      score += lead !== null && safety < 0 ? safety - CRISIS_ON_BOARD : safety;
-    }
+    if (card !== null) score += cardSafety(ruleset, view, side, card, answer, weights, lead !== null);
     if (card !== null) score += weights.ops * primeBonus(ruleset, view, side, answer);
     else if (answer.kind === "chooseAction" && answer.action === "techRace") {
       score += attemptValue(ruleset, view, hidden, side, weights);
+    } else if (answer.kind === "chooseAction" && answer.action === "intervene") {
+      // An intervention draws from the side's own deck too: weigh every draw, not the one this guess put on top (A4).
+      score += drawnValue(ruleset, view, hidden, side, answer, weights, 1);
     } else if (answer.kind !== "pass")
       score += afterValue(ruleset, state, side, answer, weights, answer.kind === "chooseAction" ? 1 : 0);
     return { answer, score };
   });
+}
+
+/**
+ * The safety term of an answer naming `card` (safetyScore). A lead card scored on the board's scale (`leading`) prices
+ * a crisis it causes on that scale too: half a game, so no board swing of an event ever buys one (#1132). A crisis the
+ * card brings whatever the rival does costs what afterValue charges a sure one, so a crisis that only the rival's raise
+ * first could bring ranks above it (#1164's tiers replay); on the lead path that is a second charge, meant: it only
+ * widens the gap the same way.
+ */
+function cardSafety(
+  ruleset: Ruleset,
+  view: PlayerView,
+  side: Side,
+  card: CardDef,
+  answer: AnswerValue,
+  weights: MediumWeights,
+  leading: boolean,
+): number {
+  const safety = safetyScore(ruleset, view, side, card, answer, weights);
+  if (safety >= 0) return safety;
+  const sure = certainCrisis(ruleset, view, side, card, answer) ? CRISIS_ON_BOARD : 0;
+  return safety - (leading ? CRISIS_ON_BOARD : 0) - sure;
 }
 
 /** The highest-scoring answer in `scored`; ties go to the earlier one. Null when `scored` is empty. */

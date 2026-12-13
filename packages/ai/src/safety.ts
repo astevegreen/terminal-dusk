@@ -166,6 +166,36 @@ export function forcedAfter(
   card: CardDef,
   answer: AnswerValue,
 ): boolean {
+  return forcedFrom(ruleset, view, side, card, answer, true);
+}
+
+/**
+ * Whether `answer`, naming `card`, gives `side` a crisis whatever the rival does: its event raises Escalation to 6 from
+ * the board as it is, or it leaves only plays that must cause one this turn (forcedFrom, with no raise of the rival's
+ * counted). A crisis safetyScore sees only because the rival may raise first is not certain (#1164's tiers replay).
+ */
+export function certainCrisis(
+  ruleset: Ruleset,
+  view: PlayerView,
+  side: Side,
+  card: CardDef,
+  answer: AnswerValue,
+): boolean {
+  const level = view.public.escalation;
+  if (level === undefined) return false;
+  const up = eventRuns(card, answer, side) ? escalationEffect(card).up : 0;
+  return (up > 0 && level + up >= ESCALATION_MAX) || forcedFrom(ruleset, view, side, card, answer, false);
+}
+
+/** forcedAfter, counting the rival's raises that may come first only when `rivalRaises`. */
+function forcedFrom(
+  ruleset: Ruleset,
+  view: PlayerView,
+  side: Side,
+  card: CardDef,
+  answer: AnswerValue,
+  rivalRaises: boolean,
+): boolean {
   const pub = view.public;
   const level = pub.escalation;
   if (level === undefined || (answer.kind !== "chooseCard" && answer.kind !== "playCardAs")) return false;
@@ -173,9 +203,9 @@ export function forcedAfter(
   const played = answer.kind === "playCardAs" && pub.playsMade < 2 * pub.playsPerTurn ? 1 : 0;
   const hand = (view.mine?.hand ?? []).filter((id) => id !== card.id);
   // The rival's interventions in its spends before the raise stay on the track (levelBeforeRaise).
-  let escalation = Math.max(0, (up > 0 ? levelBeforeRaise(pub, side, card, 0) : level) + up - down);
+  let escalation = Math.max(0, (up > 0 && rivalRaises ? levelBeforeRaise(pub, side, card, 0) : level) + up - down);
   // Both opening cards resolve before the turn's plays, so the rival's opening intervention comes first either way.
-  if (answer.kind === "chooseCard" && rivalCanRaise(pub, side)) {
+  if (rivalRaises && answer.kind === "chooseCard" && rivalCanRaise(pub, side)) {
     escalation = Math.min(ESCALATION_MAX - 1, escalation + RIVAL_OPENING_RAISE);
   }
   const after = { ...pub, escalation, playsMade: pub.playsMade + played };

@@ -37,11 +37,18 @@ function a17Map() {
   return { ...map, startingInfluence };
 }
 
+/**
+ * Easy as it played before #1164, when it could still play a rival's card into its own crisis: the menus below are
+ * the ones it reached then. A human can play that way too, so the states stay reachable, and the menus where a
+ * hopeless attempt cancels a rival's event come only from such games.
+ */
+const BEFORE_1164 = { ...EASY_WEIGHTS, avoidCrisis: false };
+
 /** Every state in Easy's six-region games `seeds` (on a17Map) that waits on an action menu offering a tech race attempt. */
 function techMenus(seeds: number[]): TestState[] {
   const menus: TestState[] = [];
   for (const seed of seeds) {
-    playEasy(FIRST_DECK_RULESET, newFirstDeckMapGame(seed, a17Map()), EASY_WEIGHTS, seededRandom(seed), {
+    playEasy(FIRST_DECK_RULESET, newFirstDeckMapGame(seed, a17Map()), BEFORE_1164, seededRandom(seed), {
       applied: (before) => {
         if (techMenuSide(before) !== null) menus.push(before);
       },
