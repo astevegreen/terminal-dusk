@@ -46,7 +46,7 @@ const RECORDED: Record<number, AnswerValue[]> = {
   1: [choose("e1-lio-006"), play("e1-lio-014", "points"), choose("e1-sae-004")],
   2: [choose("e1-sae-010"), play("e1-sae-004", "event"), choose("e1-neu-008")],
   3: [choose("e1-lio-001"), play("e1-sae-003", "event"), choose("e1-neu-003")],
-  4: [choose("e1-lio-001"), play("e1-sae-013", "event"), choose("e1-sae-013")],
+  4: [choose("e1-lio-001"), play("e1-sae-013", "event"), choose("e1-neu-004")],
 };
 
 describe("Hard's choices on fixed views", () => {
