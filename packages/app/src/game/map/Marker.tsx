@@ -70,6 +70,16 @@ export type MarkerProps = {
 };
 
 /** Where a home box's centre goes, as CSS: on `at`, the end of its links (homeBoxes.css centres the box on it). */
+/** The draw beside a country (#903): the number alone, named for a screen reader when it is a Contingency draw (#1027). */
+function DrawChip({ fx }: Readonly<{ fx: CountryFx }>) {
+  const label = fx.chipName ? { role: "img", "aria-label": fx.chipName } : { "aria-hidden": true };
+  return (
+    <span className="dm-draw" {...label}>
+      {fx.chip}
+    </span>
+  );
+}
+
 export const placeOf = (at: Point) => ({ left: at.x, top: at.y });
 
 const SIDE_TEXT: Readonly<Record<string, string>> = { lio: "LIO controls it", sae: "SAE controls it" };
@@ -209,11 +219,7 @@ function MarkerInner(props: Readonly<MarkerProps>) {
       <span className="dm-badge" aria-hidden="true">
         <span className="dm-badge-n">{badgeText(lio, sae)}</span>
       </span>
-      {fx?.chip != null && (
-        <span className="dm-draw" aria-hidden="true">
-          {fx.chip}
-        </span>
-      )}
+      {fx?.chip != null && <DrawChip fx={fx} />}
       {fx?.rises.map((rise, i) => (
         <span key={`${fx.id}-${rise.side}`} className="dm-rise" data-side={rise.side} data-slot={i} aria-hidden="true">
           {rise.text}

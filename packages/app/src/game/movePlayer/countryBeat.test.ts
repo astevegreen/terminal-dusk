@@ -9,6 +9,7 @@ import {
   countdownText,
   countryFx,
   drawChip,
+  drawChipName,
   foldSpend,
   overlayOf,
   resultAfterMs,
@@ -120,7 +121,7 @@ describe("the colour bar sweeps when an event changes control", () => {
 
   it("before the result lands, nothing has risen, ticked or swept, and the draw shows", () => {
     const fx = countryFx(7, held, [intervened()], 0, false)!;
-    expect([fx.rises, fx.ticked, fx.sweepFrom, fx.chip]).toEqual([[], [], null, "Draw 4"]);
+    expect([fx.rises, fx.ticked, fx.sweepFrom, fx.chip]).toEqual([[], [], null, "4"]);
   });
 
   it("an event with no influence change has no effect on a country", () => {
@@ -130,8 +131,11 @@ describe("the colour bar sweeps when an event changes control", () => {
 
 describe("the draw shows beside the country before the result", () => {
   it("an intervention shows its draw, and says so when the tech race's step adds 1", () => {
-    expect(drawChip(intervened())).toBe("Draw 4");
-    expect(drawChip(intervened({ tech: 1 }))).toBe("Draw 4 + 1 tech");
+    expect(drawChip(intervened())).toBe("4");
+    expect(drawChip(intervened({ tech: 1 }))).toBe("4 + 1 tech");
+    expect(drawChipName(intervened())).toBe("Contingency draw 4");
+    expect(drawChipName(intervened({ tech: 1 }))).toBe("Contingency draw 4, plus 1 tech");
+    expect(drawChipName(realigned())).toBeNull();
   });
 
   it("a realignment shows both totals", () => {
