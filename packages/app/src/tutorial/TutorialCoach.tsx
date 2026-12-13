@@ -6,6 +6,7 @@
 import type { Lesson } from "@terminal-dusk/host";
 import type { PublicState } from "@terminal-dusk/engine";
 import { useLayoutEffect, useRef, useState } from "react";
+import { useScrollCue } from "./coachCue.ts";
 import { useCoachLayout } from "./coachLayout.ts";
 import { pieceName } from "./coachTarget.ts";
 import { CoachingPanel } from "./CoachingPanel.tsx";
@@ -44,12 +45,14 @@ export function TutorialCoach({ lesson, coaching: newest, seq, map, onSkip }: Re
     (coaching.aside === null || coaching.aside === foldedAt.aside);
   const panel = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
+  const body = useRef<HTMLDivElement>(null);
   const next = useRef<HTMLButtonElement>(null);
   const tab = useRef<HTMLButtonElement>(null);
   // A tap does not focus a button everywhere, so a press in the panel asks for focus itself.
   const pressed = useRef(false);
   const piece = folded ? null : coaching.piece;
   useCoachLayout(panel, ring, piece);
+  useScrollCue(body);
   // Focus stays in the panel when what held it folds away or opens; focus on the game is never taken.
   useLayoutEffect(() => {
     if (!pressed.current && !panel.current?.contains(document.activeElement)) return;
@@ -64,7 +67,7 @@ export function TutorialCoach({ lesson, coaching: newest, seq, map, onSkip }: Re
       <div className="tutorial-ring" ref={ring} aria-hidden="true" hidden />
       <div className="tutorial-coach" ref={panel} data-folded={folded}>
         {/* First, as coachLayout.ts measures it: it scrolls when the panel is capped; the buttons stay below it. */}
-        <div className="tutorial-coach-body" hidden={folded}>
+        <div className="tutorial-coach-body" ref={body} hidden={folded}>
           {lesson.placeholder && <p className="tutorial-label">{PLACEHOLDER_LABEL}</p>}
           {coaching.over && coaching.text === null ? (
             <CoachingPanel text={COACHING_OVER} chapter={null} style="hint" />
