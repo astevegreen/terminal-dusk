@@ -191,6 +191,8 @@ test("keyboard only at Fast moves: walk, shown hands and every move keep focus o
   expect(held.hands).toBeGreaterThan(0);
   await expect(gameOver).toBeVisible();
   expect(await focusDrops(page)).toEqual([]);
+  // The crisis banner, shown hands and the scoring walk's buttons showed a focus ring and had a name (B59).
+  expect(await focusFaults(page)).toEqual([]);
 });
 
 test("keyboard only: start a game against the AI, play it to Game over, then watch and close the replay", async ({
@@ -212,8 +214,6 @@ test("keyboard only: start a game against the AI, play it to Game over, then wat
   await expect(gameOver).toBeVisible();
   // Focus was never left on the page for half a second, so the next Tab never started again from the top (#1041).
   expect(await focusDrops(page)).toEqual([]);
-  // Every control the keyboard reached showed a focus ring and had a name (B59).
-  expect(await focusFaults(page)).toEqual([]);
   await expect(page.getByText(/^AI refused:/)).toHaveCount(0);
 
   // Watch replay, the replay's Close and New game are in the strip's menu (#770).
@@ -230,6 +230,8 @@ test("keyboard only: start a game against the AI, play it to Game over, then wat
   await tabTo(page, "Menu");
   await page.keyboard.press("Enter");
   await expect(menuBody(page).getByRole("button", { name: "New game" })).toBeVisible();
+  // Every control the keyboard reached, replay included, showed a focus ring and had a name (B59).
+  expect(await focusFaults(page)).toEqual([]);
 });
 
 test("keyboard only: focus has a place while the game starts, with the CPU slowed 4x (B21)", async ({ page }) => {
