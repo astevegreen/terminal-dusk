@@ -274,3 +274,4 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   shows the chips and the folded tab together on a large screen. [11 Dec 2026, reviewer on #1038]
 - `replayEras.e2e.ts` on the 1280x800 project reported "Turn your phone sideways to play" cut by 2 px (newsDesk, dashboard) on
   main too, before #1038; check whether CI sees it. [11 Dec 2026, #1038]
+- Sign-in and token requests (`transport/emailAuth.ts`, `AuthEndpoint.fetch`) still have no time-out; wrap them with `withTimeout` as the game and lobby requests now are. [12 Dec 2026, reviewer on #1163]
