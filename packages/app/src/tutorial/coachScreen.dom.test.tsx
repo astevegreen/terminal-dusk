@@ -86,9 +86,14 @@ describe("what is a pan, placed only once the map holds still", () => {
   // outside the area for fewer frames than the settle time, so the map is never still.
   const sweep = (from: number, to: number, move: (x: number) => void): number => {
     let now = 0;
+    const step = (x: number): void => {
+      move(x);
+      now += 16;
+      run(now);
+    };
     for (let round = 0; round < 6; round++) {
-      for (let x = from; x <= to; x += 12) (move(x), run((now += 16)));
-      for (let x = to; x >= from; x -= 12) (move(x), run((now += 16)));
+      for (let x = from; x <= to; x += 12) step(x);
+      for (let x = to; x >= from; x -= 12) step(x);
     }
     return now;
   };
