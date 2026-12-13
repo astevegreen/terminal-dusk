@@ -7,6 +7,7 @@ import { ANON_KEY, URL_BASE } from "../../transport/test/fakeSupabase.ts";
 import { config, nextMove, POLL_MS, rig as transportRig, settle } from "../../transport/test/remoteGame.ts";
 import { createOnlineGame } from "../onlineGame.ts";
 import type { OnlineGame } from "../onlineGame.ts";
+import type { Connection } from "../../platform/connection.ts";
 import { cardName } from "../../testMode/fixture.ts";
 
 export const NOW = 50_000;
@@ -28,7 +29,12 @@ export const isClockRead = (url: string): boolean => {
 };
 
 /** `defaultPoll` leaves `pollMs` out, so the session's own default is used. */
-export function onlineRig(player: string | null = "alice", initial: ClockMode = { clock: null }, defaultPoll = false) {
+export function onlineRig(
+  player: string | null = "alice",
+  initial: ClockMode = { clock: null },
+  defaultPoll = false,
+  connection?: Connection,
+) {
   const base = transportRig();
   const { fake, timers } = base;
   let mode: ClockMode = initial;
@@ -74,6 +80,7 @@ export function onlineRig(player: string | null = "alice", initial: ClockMode = 
     label: cardName,
     ...(defaultPoll ? {} : { pollMs: POLL_MS }),
     timers,
+    ...(connection ? { connection } : {}),
   });
 
   return {

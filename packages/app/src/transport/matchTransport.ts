@@ -20,9 +20,9 @@ export type SubmitResult = { ok: true } | { ok: false; error: TransportError };
 
 /**
  * Whether the server still lets the caller read the match: "notSignedIn" once it refuses the caller's token
- * (#536), "live" again once a read succeeds. A failure with no reply or a server error changes nothing.
+ * (#536), "unreachable" after polls fail in a row for any other reason (#1167), "live" again once a read succeeds.
  */
-export type TransportStatus = "live" | "notSignedIn";
+export type TransportStatus = "live" | "notSignedIn" | "unreachable";
 
 export type MatchTransport = {
   /**
