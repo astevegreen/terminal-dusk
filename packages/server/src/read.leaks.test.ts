@@ -78,7 +78,7 @@ describe("readMatch: no caller can read anything hidden from it", () => {
     const store = new MemoryStore();
     await insertSaeLate(store, MATCH, "lossOnTime", NOW);
     const before = (await store.load(MATCH))!.secret;
-    expect(await sweepDeadlines(store, rulesetFor, NOW + DAY, undefined)).toEqual([
+    expect(await sweepDeadlines(store, rulesetFor, NOW + DAY, undefined, undefined)).toEqual([
       { matchId: MATCH, status: "timedOut" },
     ]);
     const after = (await store.load(MATCH))!.secret;

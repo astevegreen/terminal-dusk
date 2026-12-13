@@ -24,7 +24,7 @@ describe("criterion 1: the deadline sweep stores the archive of a game it ends",
     const store = new MemoryStore();
     const archives = new MemoryArchiveStore();
     await insertSaeLate(store, "m1", "lossOnTime", NOW);
-    expect(await sweepDeadlines(store, rulesetFor, NOW + DAY, archives)).toEqual([
+    expect(await sweepDeadlines(store, rulesetFor, NOW + DAY, archives, undefined)).toEqual([
       { matchId: "m1", status: "timedOut" },
     ]);
     const { secret } = store.stored("m1")!;
@@ -52,7 +52,7 @@ describe("criterion 1: the deadline sweep stores the archive of a game it ends",
         last = null;
       } else {
         now = Math.max(now, saeDue ?? now);
-        last = await sweepDeadlines(store, rulesetFor, now, archives);
+        last = await sweepDeadlines(store, rulesetFor, now, archives, undefined);
         if (last[0]?.status === "answered") expect(archives.has("m1")).toBe(false);
       }
     }
@@ -65,7 +65,7 @@ describe("criterion 1: the deadline sweep stores the archive of a game it ends",
     const store = new MemoryStore();
     const archives = new MemoryArchiveStore();
     await insertSaeLate(store, "m1", "graceThenLoss", NOW);
-    expect(await sweepDeadlines(store, rulesetFor, NOW + DAY, archives)).toEqual([
+    expect(await sweepDeadlines(store, rulesetFor, NOW + DAY, archives, undefined)).toEqual([
       { matchId: "m1", status: "extended" },
     ]);
     expect(archives.puts).toBe(0);
@@ -75,7 +75,7 @@ describe("criterion 1: the deadline sweep stores the archive of a game it ends",
     const store = new MemoryStore();
     const archives = new MemoryArchiveStore();
     await insertSaeLate(store, "m1", "defaultAnswer", NOW);
-    expect(await sweepDeadlines(store, rulesetFor, NOW + DAY, archives)).toEqual([
+    expect(await sweepDeadlines(store, rulesetFor, NOW + DAY, archives, undefined)).toEqual([
       { matchId: "m1", status: "answered" },
     ]);
     expect(archives.puts).toBe(0);
@@ -84,7 +84,7 @@ describe("criterion 1: the deadline sweep stores the archive of a game it ends",
   it("an archive store that fails leaves the loss on time saved and the result unchanged", async () => {
     const store = new MemoryStore();
     await insertSaeLate(store, "m1", "lossOnTime", NOW);
-    const results = await sweepDeadlines(store, rulesetFor, NOW + DAY, brokenArchives("throws"));
+    const results = await sweepDeadlines(store, rulesetFor, NOW + DAY, brokenArchives("throws"), undefined);
     expect(results).toEqual([{ matchId: "m1", status: "timedOut" }]);
     expect(store.stored("m1")!.record.status.kind).toBe("over");
   });

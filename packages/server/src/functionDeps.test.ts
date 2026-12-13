@@ -52,6 +52,10 @@ describe("sweepDeadlinesFunctionDeps", () => {
     expect(deps.archives).toBeInstanceOf(SupabaseArchiveStore);
   });
 
+  it("queues a stand-in step's turn alerts: it passes the Supabase notify store (#1169)", () => {
+    expect(deps.notify).toBeInstanceOf(SupabaseNotifyStore);
+  });
+
   it("sweeps SupabaseStore with the given key, clock and rulesets", () => {
     expect(deps.store).toBeInstanceOf(SupabaseStore);
     expect(deps.serviceKey).toBe("key");

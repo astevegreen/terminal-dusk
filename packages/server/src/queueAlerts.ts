@@ -1,5 +1,5 @@
-// Queues the turn alerts of a move that is already saved. Shared by `submit` and `joinInvite`.
-// `keepWaiting` (only `submit` needs it) keeps the alerts of players the move left still waiting.
+// Queues the turn alerts of a move that is already saved. Shared by `submit`, `joinInvite` and the deadline sweep.
+// `keepWaiting` (`submit` and the sweep need it) keeps the alerts of players the move left still waiting.
 import { SIDES } from "@terminal-dusk/engine";
 import type { HostEffect } from "@terminal-dusk/host";
 import { alertsFrom } from "./notifyStore.ts";
