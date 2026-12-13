@@ -50,4 +50,14 @@ describe("coach layout on moving frames", () => {
     run(16);
     expect(searches.count).toBe(2);
   });
+
+  it("runs a search at most once every settle time while a drag lies over the kept spot", () => {
+    run(0);
+    // The country moves along the panel's own area for 60 frames, so the kept spot stays covered throughout.
+    for (let i = 1; i <= 60; i++) {
+      glow.left = 100 + (i % 2) * 5;
+      run(i * 16);
+    }
+    expect(searches.count).toBeLessThanOrEqual(1 + Math.ceil((60 * 16) / SETTLE_MS));
+  });
 });

@@ -16,12 +16,15 @@ export interface Settling {
   /** The moving boxes as of the last frame, and when they last changed. */
   seen: string;
   changedAt: number;
+  /** When a search last ran for a spot something moved onto, which limits the next such search. */
+  searchedAt: number;
 }
 
 /**
  * The place for the panel: `fixed` is what a drag leaves alone, `moving` what a drag moves. `search` runs only for a
- * panel never placed, when `fixed` changed, when the last spot no longer `fits` (something moved onto it), or when
- * `moving` has held still for SETTLE_MS and differs from the search.
+ * panel never placed, when `fixed` changed, when `moving` has held still for SETTLE_MS and differs from the search, or,
+ * at most once every SETTLE_MS, when the last spot no longer `fits` (something moved onto it). A moving frame between
+ * those keeps the last spot and runs no search, however long a drag lies over it.
  */
 export function settle(
   last: Settling | undefined,
@@ -31,15 +34,19 @@ export function settle(
   search: () => Place,
   fits: (place: Place) => boolean = () => true,
 ): Settling {
-  if (last?.fixed !== fixed) {
-    return { fixed, placedFor: moving, place: search(), seen: moving, changedAt: now };
-  }
+  const found = (changedAt: number, searchedAt: number): Settling => ({
+    fixed,
+    placedFor: moving,
+    place: search(),
+    seen: moving,
+    changedAt,
+    searchedAt,
+  });
+  if (last?.fixed !== fixed) return found(now, Number.NEGATIVE_INFINITY);
   const changedAt = last.seen === moving ? last.changedAt : now;
-  if (last.placedFor !== moving && !fits(last.place)) {
-    return { fixed, placedFor: moving, place: search(), seen: moving, changedAt };
-  }
-  if (last.placedFor !== moving && now - changedAt >= SETTLE_MS) {
-    return { fixed, placedFor: moving, place: search(), seen: moving, changedAt };
+  if (last.placedFor !== moving) {
+    if (now - changedAt >= SETTLE_MS) return found(changedAt, last.searchedAt);
+    if (now - last.searchedAt >= SETTLE_MS && !fits(last.place)) return found(changedAt, now);
   }
   return { ...last, seen: moving, changedAt };
 }
