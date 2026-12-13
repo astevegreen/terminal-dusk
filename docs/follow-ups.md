@@ -41,23 +41,15 @@ request for any blockers, and deletes the numbers here.
   [27 Nov 2026, balance re-measure; owner kept the numbers]
   Decided, no AI change: #694 closed. Over 100 Hard games, LIO beat SAE 65-31-4. Owner, 1 Dec 2026: "I approve all
   the recommendations from the decisions for owner." Reopen only if a later measure shows Hard worse as SAE. Re-measured 10 Dec at e7c49a09: LIO 51-46-3 over 100 games, no runaway; see docs/proposals/hard-ai-sae.md.
-- Next AI speed win after #1055, from a Hard profile: `apply` copies the whole state, the map's fixed parts too
-  (countries, neighbours, regions, scoring), about 40% of Hard's time (`packages/engine/src/apply.ts` `copyJson`).
-  Sharing the parts no rule changes between states would need every writer to leave them alone (hard rule 5's
-  "never mutates its input" then covers shared parts); ask the architect first. [10 Dec 2026, #1055 profile]
 - Medium and Hard weigh Credibility since #1151, so the Numbers runs in `docs/proposals/credibility.md` (made with
   the unaware AI) are due a rerun, and `docs/design/map-and-points.md` ("The numbers": "The AI does not yet plan for
-  Credibility") is stale. [12 Dec 2026, #1151]
+  Credibility") is stale. Owner, 13 Dec 2026: rerun them, and change no rule unless the numbers shift.
+  [12 Dec 2026, #1151]
 - The era scoring cap (#1096, `scoring.maxMove`) has no screen or log line of its own: a region that scores while
   the cap holds shows its points but no track move, and the scoring walk (`packages/app/src/game/scoringWalk.ts`,
   `scoringBatch`) can give Quantum Computing's move to the last region when that region's own move was capped away.
   Say "capped at 10" in the walk and the log. The balance tool's `--numbers` file can't set the cap either
   (`tools/balance/numbers.mjs`, `scoringProblem`). [11 Dec 2026, #1096]
-- The Medium and Hard opening-order lookahead (`packages/ai/src/openingOrder.ts`, #1097) scores both orders the
-  same on the six-region map (seeds 1-30, either winner, both tiers), so the tie rule makes them always place
-  second. Each side's greedy placements stay in its own countries, so the played-out board doesn't depend on who
-  went first; a measure that sees the second placer's advantage (or a rollout past the opening) would let them
-  choose. [11 Dec 2026, #1097 probe of `orderValues`]
 - The player-facing Resilient institutions text still says any 1 from LIO's own deck is set aside
   (`packages/content/tutorial/first-game.json:559` and `:571`, the "redraw a 1" label in
   `packages/app/src/game/abilities.tsx:16`); it leaves out the crisis draw and, since #1201, a draw whose 1 is
@@ -116,7 +108,7 @@ request for any blockers, and deletes the numbers here.
   "Whole map" click was blocked by the decision banner's asking card. The test is unseeded; check both causes. [13 Dec 2026]
 - At Instant move speed the lesson's "Log" step (Intervene chapter, "Both sides see every draw") is on screen for about
   30 ms: it lasts until the AI's next play, and the AI answers at once, so a player on Instant barely sees it. At
-  Normal and slower speeds the move player holds it. Decide whether an Instant player should get it held a beat
+  Normal and slower speeds the move player holds it. Owner, 13 Dec 2026: hold it a beat at Instant too
   (`packages/host/src/tutorial/runner.ts`, `src/tutorial/heldCoaching.ts`). [12 Dec 2026, #1146]
 
 ## Tests and tooling
