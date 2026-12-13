@@ -8,6 +8,7 @@ import type { RefObject } from "react";
 import { placeClear } from "./coachAvoid.ts";
 import { GAP, overlaps } from "./coachPlace.ts";
 import type { Box, Place, Placing } from "./coachPlace.ts";
+import { settle, type Settling } from "./coachSettle.ts";
 import { findPiece } from "./coachTarget.ts";
 
 /** The panel's width (docs/design/screen-layout.md), for a page that has not laid it out yet. */
@@ -83,16 +84,17 @@ function avoidance(page: ParentNode, area: Box): Box[][] {
   ];
 }
 
-/** What each panel was last placed for, so a still screen is not searched again every frame. */
-const placed = new WeakMap<HTMLElement, { key: string; place: Place }>();
+/** What each panel was last placed for, so a still screen is not searched again every frame, nor a moving one (F5). */
+const placed = new WeakMap<HTMLElement, Settling>();
 
-function placeKept(panel: HTMLElement, input: Placing, avoid: Box[][]): Place {
-  const key = JSON.stringify([input, avoid]);
-  const last = placed.get(panel);
-  if (last?.key === key) return last.place;
-  const place = placeClear(input, avoid);
-  placed.set(panel, { key, place });
-  return place;
+function placeKept(panel: HTMLElement, input: Placing, avoid: Box[][], now: number): Place {
+  // A drag moves the piece and the glowing countries and nothing else; the rest decides a new place at once.
+  const { target, ...rest } = input;
+  const state = settle(placed.get(panel), JSON.stringify(rest), JSON.stringify([target, avoid]), now, () =>
+    placeClear(input, avoid),
+  );
+  placed.set(panel, state);
+  return state.place;
 }
 
 function drawRing(ring: HTMLElement, target: Box | null): void {
@@ -107,7 +109,12 @@ function drawRing(ring: HTMLElement, target: Box | null): void {
 }
 
 /** Places `panel` for `piece` on the page around it, and draws `ring` when the panel sits beside the piece. */
-export function layoutCoach(panel: HTMLElement, ring: HTMLElement, piece: TutorialPiece | null): void {
+export function layoutCoach(
+  panel: HTMLElement,
+  ring: HTMLElement,
+  piece: TutorialPiece | null,
+  now: number = performance.now(),
+): void {
   const page = panel.closest("main") ?? document.body;
   const area: Box = {
     left: GAP,
@@ -121,7 +128,7 @@ export function layoutCoach(panel: HTMLElement, ring: HTMLElement, piece: Tutori
   const body = panel.firstElementChild!;
   const height = panel.offsetHeight - body.clientHeight + body.scrollHeight;
   const input = { area, keepOut, width: panel.offsetWidth || WIDTH, height, target };
-  const place = placeKept(panel, input, avoidance(page, area));
+  const place = placeKept(panel, input, avoidance(page, area), now);
   panel.style.left = `${place.left}px`;
   panel.style.top = `${place.top}px`;
   // A capped panel scrolls; one at its own height gets a pixel to spare, as the browser's heights are rounded.
