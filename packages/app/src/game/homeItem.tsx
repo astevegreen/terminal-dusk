@@ -13,7 +13,7 @@ export function HomeItem({ onHome, confirm = false }: Readonly<{ onHome: () => v
       </button>
     );
   return (
-    <div role="group" aria-label="Leave the tutorial">
+    <div>
       <p>Are you sure?</p>
       <button type="button" style={TAP} onClick={onHome}>
         Yes, go home
