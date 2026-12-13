@@ -6,6 +6,7 @@
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import { firstDeckCardName } from "@terminal-dusk/host/first-deck";
+import { NOTES_TAP_GUARD_MS } from "../src/game/map/notesWatch.ts";
 import { zoomDeep } from "./deepZoom.ts";
 import { box, shoot } from "./measure.ts";
 import { logButton } from "./menu.ts";
@@ -67,6 +68,32 @@ async function noteLines(page: Page): Promise<void> {
 }
 const seenLines = (page: Page): Promise<SeenLine[]> =>
   page.evaluate(() => (window as unknown as { seenLines: SeenLine[] }).seenLines);
+
+/** Notes the time the move's summary is put on the page, to wait out the notes' tap guard (see `tappable`). */
+async function noteSummaryAppears(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const look = (): void => {
+      const at = (window as unknown as { summaryAt?: number }).summaryAt;
+      const there = document.querySelector('[data-testid="move-summary"]') !== null;
+      if (there && at === undefined) Object.assign(window, { summaryAt: performance.now() });
+      if (!there && at !== undefined) Object.assign(window, { summaryAt: undefined });
+    };
+    new MutationObserver(look).observe(document.body, { childList: true, subtree: true });
+    look();
+  });
+}
+
+/**
+ * Waits until the summary takes taps. A tap on a note added a moment ago is ignored on purpose (notesWatch.ts, #1028:
+ * a finger already on its way to a country must not land on a note that appears under it), so a click as soon as the
+ * summary shows does nothing. The guard runs NOTES_TAP_GUARD_MS from when the summary was put on the page.
+ */
+const tappable = (page: Page): Promise<unknown> =>
+  page.waitForFunction((guard) => {
+    const at = (window as unknown as { summaryAt?: number }).summaryAt;
+    // One frame past the guard, as the page's own clock reads it in its own observer.
+    return at !== undefined && performance.now() - at > guard + 16;
+  }, NOTES_TAP_GUARD_MS);
 
 test("a change in force stands as a chip under the strip, a tap opens its card, and it fits the screen", async ({
   page,
@@ -145,6 +172,7 @@ test("the summary of SAE's move stays under the strip until the player acts, and
   page,
 }, testInfo) => {
   const { countries } = await openNotes(page, "normal");
+  await noteSummaryAppears(page);
   await bring(page, "aiMove");
   await expect(summary(page)).toHaveCount(0);
   const text = `SAE played for 3 points: ${countries[0]!.name} +1, ${countries[1]!.name} +1.`;
@@ -157,6 +185,7 @@ test("the summary of SAE's move stays under the strip until the player acts, and
   await shoot(page, testInfo, "892", "summary");
 
   await noteLines(page);
+  await tappable(page);
   await summary(page).click();
   // The move plays again with its beat line while the summary is away. At normal speed both can come and go between
   // two polls, so the page notes them as the DOM changes.
