@@ -183,11 +183,17 @@ export const crisisReasonText = (causer: Side): string =>
 export const reasonText = (reason: string): string =>
   Object.hasOwn(REASON_TEXT, reason) ? (REASON_TEXT[reason] ?? reason) : reason;
 
-/** Why a finished game ended, in words: a track end caused by a crisis says so (#1092). */
-export const statusReasonText = (status: Extract<GameStatus, { kind: "over" }>): string =>
-  status.reason === "trackEnd" && status.crisis !== undefined
-    ? crisisReasonText(status.crisis)
-    : reasonText(status.reason);
+/**
+ * Why a finished game ended, in words: a track end caused by a crisis says so (#1092), and the player who resigned
+ * reads "you resigned" (the winner reads "the other side resigned").
+ */
+export const statusReasonText = (status: Extract<GameStatus, { kind: "over" }>, viewer?: Viewer): string => {
+  if (status.reason === "resigned" && status.winner !== null && (viewer === "lio" || viewer === "sae")) {
+    return viewer === status.winner ? reasonText(status.reason) : "you resigned";
+  }
+  if (status.reason === "trackEnd" && status.crisis !== undefined) return crisisReasonText(status.crisis);
+  return reasonText(status.reason);
+};
 
 /**
  * "Game over: LIO, the other side resigned", or "Game over: no winner, …"; for a voided game, "Game voided: your
@@ -195,7 +201,7 @@ export const statusReasonText = (status: Extract<GameStatus, { kind: "over" }>):
  */
 export const gameOverText = (status: Extract<GameStatus, { kind: "over" }>, viewer?: Viewer): string => {
   if (isVoided(status)) return `Game voided: ${voidedText(viewer)}`;
-  return `Game over: ${status.winner === null ? "no winner" : SIDE_NAME[status.winner]}, ${statusReasonText(status)}`;
+  return `Game over: ${status.winner === null ? "no winner" : SIDE_NAME[status.winner]}, ${statusReasonText(status, viewer)}`;
 };
 
 /** A lasting marker's shown name: its label with a capital first letter, as "Lasting: <Name>" on its card (#919, #920). */

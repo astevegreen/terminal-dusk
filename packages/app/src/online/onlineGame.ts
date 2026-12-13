@@ -90,6 +90,8 @@ export type OnlineGame = {
   subscribe(listener: () => void): () => void;
   /** Answers the current decision; a refusal shows up in the snapshot. Does nothing with no decision. */
   answer(value: AnswerValue): Promise<void>;
+  /** Resigns the game: the server ends it with the other side the winner. A refusal shows up in the snapshot. */
+  resign?(): Promise<void>;
   /** Stops polling. Nothing is sent afterwards, and work still in flight changes nothing. */
   close(): void;
 };
@@ -256,6 +258,18 @@ export function createOnlineGame(options: OnlineGameOptions): OnlineGame {
       // A new answer clears the last refusal, so a repeated refusal shows again rather than looking unchanged.
       publish({ answering: true, refusal: null });
       const result = await transport.submit({ decisionId: decision.id, expectedSeq: frame.seq, value });
+      if (!result.ok) {
+        answeringAt = null;
+        publish({ answering: false, refusal: result.error });
+      }
+    },
+    async resign() {
+      const { frame } = snapshot;
+      // Like an answer: the controls stay locked until the next frame (the finished game) arrives or the send fails.
+      if (closed || !frame || answeringAt !== null) return;
+      answeringAt = frame.seq;
+      publish({ answering: true, refusal: null });
+      const result = await transport.resign();
       if (!result.ok) {
         answeringAt = null;
         publish({ answering: false, refusal: result.error });
