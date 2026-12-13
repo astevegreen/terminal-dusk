@@ -30,9 +30,7 @@ export async function watchFocus(page: Page): Promise<void> {
         if (by !== null && by.split(" ").some((id) => (document.getElementById(id)?.textContent ?? "").trim() !== ""))
           return true;
         const labels = (el as HTMLInputElement).labels;
-        return (
-          labels !== undefined && labels !== null && Array.from(labels).some((l) => (l.textContent ?? "").trim() !== "")
-        );
+        return Array.from(labels ?? []).some((l) => (l.textContent ?? "").trim() !== "");
       };
       const hasRing = (el: Element): boolean => {
         const css = getComputedStyle(el);
