@@ -24,7 +24,8 @@ const MOST_STEPS = 12;
  * can avoid), then gives `side` the fewest, then leaves Escalation lowest; null when it has none the engine takes.
  */
 function kindestStep(ruleset: Ruleset, state: Guessed, rival: Side, side: Side, decisionId: string): Step | null {
-  // An answer with no crisis that leaves Escalation where it was is as kind as any (no action lowers it): stop there,
+  // An answer with no crisis that leaves Escalation where it was is as kind as any for the count: only the event's own
+  // lowering or a turn's end can bring it lower, and those come later in the event either way. Stop there,
   // so a spend by placing costs one engine step a decision, not one per country (think time, #1164).
   const calm: Step["rank"] = [0, 0, state.public.escalation ?? 0];
   let best: Step | null = null;
