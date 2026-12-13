@@ -22,6 +22,8 @@ const STATUS: Partial<Record<InviteHandlerErrorCode, number>> = {
   notSignedIn: 401,
   notEntitled: 403,
   inviteNotFound: 404,
+  inviteExpired: 410,
+  inviteLimit: 409,
   methodNotAllowed: 405,
   ownInvite: 409,
   storageFailed: 500,
@@ -68,7 +70,7 @@ async function handle(deps: InviteHandlerDeps, request: HttpRequest): Promise<Ht
       return answer(created, ({ code }) => ({ code }));
     }
     case "preview":
-      return answer(await previewInvite(deps, action.code), ({ sides }) => ({ sides }));
+      return answer(await previewInvite(deps, action.code, deps.now()), ({ sides }) => ({ sides }));
     case "join": {
       const joined = await joinInvite(deps, { code: action.code, player, side: action.side, now: deps.now() });
       // hostCreate's effects stay on the server; the joiner learns only the match and their side.

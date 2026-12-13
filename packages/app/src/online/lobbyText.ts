@@ -9,6 +9,8 @@ export const LOBBY_REFUSAL: Record<LobbyRefusal, string> = {
   notEntitled:
     "Free players can join a game they are invited to but cannot create one. You can still join a game by its code.",
   inviteNotFound: "No open game has that code. Check it with your friend and try again.",
+  inviteExpired: "That invite has expired. Invites last 7 days. Ask your friend for a new code.",
+  inviteLimit: "You already have 5 open invites. Wait for a friend to join one, or for one to expire, then try again.",
   ownInvite: "That is your own invite. Send the code to your friend to join.",
   sideRequired: "Pick LIO or SAE to join this game.",
   sideNotChoosable: "This invite already fixes the sides. Join it without picking one.",

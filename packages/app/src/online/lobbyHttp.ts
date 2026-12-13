@@ -20,6 +20,8 @@ export const SERVER_CODES = [
   "notSignedIn",
   "notEntitled",
   "inviteNotFound",
+  "inviteExpired",
+  "inviteLimit",
   "ownInvite",
   "sideRequired",
   "sideNotChoosable",

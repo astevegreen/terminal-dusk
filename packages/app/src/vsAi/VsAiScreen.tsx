@@ -7,6 +7,7 @@ import type { Unavailable } from "@terminal-dusk/host";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { FocusingGameScreen } from "../game/decisionFocus.tsx";
+import { HomeItem } from "../game/homeItem.tsx";
 import { GamePage } from "../game/GamePage.tsx";
 import { ReplayScreen } from "../replay/ReplayScreen.tsx";
 import type { ReplayRecording } from "../replay/recording.ts";
@@ -106,12 +107,15 @@ export function VsAiView({
   ending,
   offer,
   onHome,
+  confirmHome,
 }: Readonly<{
   snapshot: VsAiSnapshot;
   session: VsAiSession;
   onNewGame: () => void;
   /** Home on the game over panel: the home menu (#779); left out, the panel has no Home button. */
   onHome?: (() => void) | undefined;
+  /** The menu's Home item asks "Are you sure?" first: the tutorial, whose game is not kept (#1186). */
+  confirmHome?: boolean | undefined;
   /** Shown in the game over panel: a free game's Full Game offer (#668, #779). */
   offer?: ReactNode;
   note?: string | undefined;
@@ -153,6 +157,7 @@ export function VsAiView({
           Watch replay
         </button>
       )}
+      {frame && onHome && <HomeItem onHome={onHome} confirm={confirmHome} />}
       {(!frame || over) && (
         <button type="button" style={TAP} onClick={onNewGame}>
           New game

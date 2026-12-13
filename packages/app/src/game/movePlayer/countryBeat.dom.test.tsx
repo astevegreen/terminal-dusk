@@ -120,7 +120,11 @@ describe("an intervention shows its draw, then its result (#887)", () => {
 
   it("shows the draw beside the country with the old numbers, and 280 ms later the new numbers rise", async () => {
     await rivalMoves([intervened], [{ country: "e2", lio: 0, sae: 3 }, after[1]!]);
-    expect(page.querySelector('[data-country="e2"] .dm-draw')?.textContent).toBe("Draw 4");
+    const chip = page.querySelector('[data-country="e2"] .dm-draw');
+    expect(chip?.textContent).toBe("4");
+    // The number alone is not enough to a screen reader: its name says what the number is (#1027).
+    expect(chip?.getAttribute("aria-label")).toBe("Contingency draw 4");
+    expect(chip?.getAttribute("aria-hidden")).toBeNull();
     expect(rises()).toEqual([]);
     expect(numbers("e2")).toEqual(["0", "0"]);
     await wait(280);
