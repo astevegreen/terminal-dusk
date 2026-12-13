@@ -65,8 +65,6 @@ const app = (store: ReturnType<typeof memoryStore>, online?: OnlineSetup) => (
   />
 );
 
-// The home menu opens a screen as a transition (#1041), so its screens are fetched first, as the app does on start.
-
 describe("the home menu's Continue game", () => {
   it("opens the saved game against the AI where it stands, with no side picker", async () => {
     const store = memoryStore();
