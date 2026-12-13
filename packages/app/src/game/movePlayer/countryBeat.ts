@@ -67,9 +67,15 @@ export function withInfluence(pub: PublicState, overlay: Overlay): PublicState {
 
 /** The part of a beat's change that the draw decided: a number to show beside the country first, or null. */
 export function drawChip(event: GameEvent): string | null {
-  if (event.kind === "intervened") return `Draw ${event.draw}${event.tech === 1 ? " + 1 tech" : ""}`;
+  if (event.kind === "intervened") return `${event.draw}${event.tech === 1 ? " + 1 tech" : ""}`;
   if (event.kind === "realigned") return `${SIDE_NAME.lio} ${event.totals.lio} v ${SIDE_NAME.sae} ${event.totals.sae}`;
   return null;
+}
+
+/** What the draw chip's number is, for a screen reader (#1027): the chip itself shows the number alone. Null: the chip is not read. */
+export function drawChipName(event: GameEvent): string | null {
+  if (event.kind !== "intervened") return null;
+  return `Contingency draw ${event.draw}${event.tech === 1 ? ", plus 1 tech" : ""}`;
 }
 
 /** The share of a beat that the draw shows alone, before the result lands. */
@@ -100,6 +106,8 @@ export type CountryFx = {
   country: CountryId;
   /** The draw beside the country, until the beat ends. */
   chip: string | null;
+  /** What the chip's number is, read aloud; null when the chip is not read. */
+  chipName: string | null;
   /** Set once the result has landed: the numbers that rose, the sides whose plaque number ticked, and the control. */
   rises: readonly Rise[];
   ticked: readonly Side[];
@@ -119,7 +127,8 @@ export function countryFx(
   const change = event === undefined ? null : changeOf(event);
   if (event === undefined || change === null) return null;
   const chip = drawChip(event);
-  if (!resolved) return { id, country: change.country, chip, rises: [], ticked: [], sweepFrom: null };
+  const chipName = drawChipName(event);
+  if (!resolved) return { id, country: change.country, chip, chipName, rises: [], ticked: [], sweepFrom: null };
   const rises = risesOf(event);
   const before = controller(withInfluence(held, overlayOf(events, index - 1)), change.country) ?? "none";
   const after = controller(withInfluence(held, overlayOf(events, index)), change.country) ?? "none";
@@ -127,6 +136,7 @@ export function countryFx(
     id,
     country: change.country,
     chip,
+    chipName,
     rises,
     ticked: rises.map((r) => r.side),
     sweepFrom: before === after ? null : before,
