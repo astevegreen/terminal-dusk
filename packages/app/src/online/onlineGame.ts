@@ -18,6 +18,7 @@ import type { FetchLike } from "../transport/remoteHttp.ts";
 import { createRemoteMatch } from "../transport/remoteMatch.ts";
 import { deadlineFor, readClock, ringsFor } from "./matchClock.ts";
 import type { DeadlineRings, OnlineDeadline } from "./matchClock.ts";
+import type { Connection } from "../platform/connection.ts";
 import { realTimers } from "./timers.ts";
 import type { Timers } from "./timers.ts";
 
@@ -54,6 +55,11 @@ export type OnlineGameSnapshot = {
   refusal: TransportError | null;
   /** True while the server refuses the caller as signed out (#536); only a later read that succeeds clears it. */
   signedOut: boolean;
+  /**
+   * True while the device says it is offline or polls keep failing (#1167); it clears when a poll succeeds and the
+   * device is online. Left out before the first change.
+   */
+  connectionLost?: boolean;
 };
 
 export type OnlineGameOptions = {
@@ -73,6 +79,8 @@ export type OnlineGameOptions = {
   pollMs?: number;
   /** The poll's timers; real ones when left out. */
   timers?: Timers;
+  /** The Platform's connection (#1167); left out, only failing polls show a lost connection. */
+  connection?: Connection;
   /** The timers for request time-outs and the deadline's countdown, apart from the poll's; real ones when left out. */
   clock?: Timers;
 };
@@ -211,9 +219,25 @@ export function createOnlineGame(options: OnlineGameOptions): OnlineGame {
     setTimer: timers.setTimer,
     clearTimer: timers.clearTimer,
   });
-  const unsubscribe = transport.subscribe(onFrame, (status) => {
-    if (!closed) publish({ signedOut: status === "notSignedIn" });
+  // The connection is lost while the device says it is offline, or while polls keep failing; only a poll that
+  // succeeds ends the second, so coming back online alone does not clear a failing run.
+  let deviceOffline = options.connection ? !options.connection.isOnline() : false;
+  let pollsFailing = false;
+  const publishConnection = (): void => {
+    const lost = deviceOffline || pollsFailing;
+    if (lost !== (snapshot.connectionLost ?? false)) publish({ connectionLost: lost });
+  };
+  const unwatchConnection = options.connection?.subscribe((online) => {
+    deviceOffline = !online;
+    publishConnection();
   });
+  const unsubscribe = transport.subscribe(onFrame, (status) => {
+    if (closed) return;
+    pollsFailing = status === "unreachable";
+    if (status !== "unreachable") publish({ signedOut: status === "notSignedIn" });
+    publishConnection();
+  });
+  if (deviceOffline) publishConnection();
 
   return {
     getSnapshot: () => snapshot,
@@ -242,6 +266,7 @@ export function createOnlineGame(options: OnlineGameOptions): OnlineGame {
       closed = true;
       if (tick !== null) guardTimers.clearTimer(tick);
       unsubscribe();
+      unwatchConnection?.();
       listeners.clear();
     },
   };

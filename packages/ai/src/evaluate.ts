@@ -95,7 +95,19 @@ export function techValue(pub: PublicState, side: Side, weights: MediumWeights):
 }
 
 /**
- * How good the board is for `side`: its lead over the rival in region scoring points as the map stands now, plus
+ * The share of a region lead of `net` scoring points that counts (A6, #1162): one era scoring moves the track at most
+ * `maxMove` steps (the engine's cap, #1096), so the lead up to the cap counts in full and the rest only at `later`, as
+ * the control it stands for still helps in the next era. 1 with no cap or a lead within it.
+ */
+export function capShare(net: number, maxMove: number | undefined, later: number): number {
+  const lead = Math.abs(net);
+  if (maxMove === undefined || lead <= maxMove) return 1;
+  return (maxMove + later * (lead - maxMove)) / lead;
+}
+
+/**
+ * How good the board is for `side`: its lead over the rival in region scoring points as the map stands now (past the
+ * era scoring's cap, only at the later weight: capShare), plus
  * its lead in the progress towards controlling countries, a battleground counting more, plus the tech race
  * (techValue). 0 on a map with no scoring.
  */
@@ -113,11 +125,14 @@ export function boardValue(pub: PublicState, side: Side, weights: MediumWeights)
   // Each country's first influence entry, as controlProgress's search finds it, found once (#1055).
   const entries = new Map<string, InfluenceEntry>();
   for (const e of pub.influence ?? []) if (!entries.has(e.country)) entries.set(e.country, e);
-  let value = 0;
+  let net = 0;
+  let weighted = 0;
   for (const amounts of scoring.regions) {
     const pts = regionPoints(amounts, map.countries, held, now);
-    value += weights.region * (factors.get(amounts.region) ?? 1) * (pts[side] - pts[rival]);
+    net += pts[side] - pts[rival];
+    weighted += (factors.get(amounts.region) ?? 1) * (pts[side] - pts[rival]);
   }
+  let value = weights.region * weighted * capShare(net, scoring.maxMove, weights.later);
   for (const country of map.countries) {
     let bg = 0;
     if (now.has(country.id)) bg = 1;

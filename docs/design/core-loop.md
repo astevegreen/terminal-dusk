@@ -107,8 +107,11 @@ Owner, 11 Dec 2026, in chat (docs/proposals/opening-placement.md quotes each ans
 - The lead cards are one simultaneous decision group (docs/architecture.md, Decision 1). A side's pick is
   held in its own private compartment ("own unrevealed picks", Decision 2), so the other side and spectators
   can't see it until both are in. While a side holds the tech race's Quantum Computing step, the picks are
-  sequential instead: the rival picks first, and its pick is shown only to the Quantum Computing side, never in
-  public state or events, until Reveal (docs/design/tech-race.md).
+  sequential instead: the rival picks first, alone, and its card leaves its hand face up into public play, where
+  the Quantum Computing side sees it before picking its own (docs/design/tech-race.md; #480). Being public, that
+  card is also seen by spectators; no event marks it until Reveal. Both players already know it, so no player's
+  view changes. Hiding it from spectators would be a new rule, and the fix would belong in the engine (the pick
+  held in the rival's private compartment), not in a filter on the spectator's frame (#1171).
 - Undo happens only in the UI's staged answer. The engine only ever sees confirmed answers.
 - Hand size, cards played per turn and turns per era come from scenario data (docs/architecture.md,
   Decision 4), so the engine must not hard-code them. The hand size is 8 for now, plays per turn is 2 (owner,

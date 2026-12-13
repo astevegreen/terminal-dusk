@@ -1,7 +1,7 @@
 import { viewFor } from "@terminal-dusk/engine";
 import type { Country, PublicState, RegionAmounts } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
-import { boardValue, controlProgress, regionFactor, regionPoints } from "./evaluate.ts";
+import { boardValue, capShare, controlProgress, regionFactor, regionPoints } from "./evaluate.ts";
 import { newMapGame } from "./test/mapGames.ts";
 import { newGame } from "./test/testGames.ts";
 import { MEDIUM_WEIGHTS } from "./weights/medium.ts";
@@ -142,5 +142,36 @@ describe("boardValue, the later weight", () => {
       return boardValue({ ...withPast, influence }, "lio", weights) - boardValue(withPast, "lio", weights);
     };
     expect(gain(1)).toBeCloseTo(gain(0));
+  });
+});
+
+describe("boardValue, the era scoring cap (A6, #1162)", () => {
+  it("counts a region lead in full up to the cap and only at the later weight past it", () => {
+    expect(capShare(8, 10, 0.5)).toBe(1);
+    expect(capShare(-10, 10, 0.5)).toBe(1);
+    expect(capShare(14, 10, 0.5)).toBeCloseTo((10 + 0.5 * 4) / 14);
+    expect(capShare(-14, 10, 0)).toBeCloseTo(10 / 14);
+    expect(capShare(40, undefined, 0.5)).toBe(1);
+  });
+
+  it("values a region lead past the scenario's maxMove less than the same lead with no cap", () => {
+    const pub = viewFor(newMapGame(1), "lio").public;
+    const map = pub.map!;
+    const influence = pub.influence!.map((e) => ({ ...e, lio: e.sae + 5 }));
+    const weights = { ...MEDIUM_WEIGHTS, progress: 0, later: 0.5 };
+    const withCap = (maxMove: number | undefined): PublicState => {
+      const scoring = { ...map.scoring! };
+      if (maxMove === undefined) delete scoring.maxMove;
+      else scoring.maxMove = maxMove;
+      return { ...pub, influence, map: { ...map, scoring } };
+    };
+    const free = boardValue(withCap(undefined), "lio", weights);
+    const roomy = boardValue(withCap(1000), "lio", weights);
+    const capped = boardValue(withCap(1), "lio", weights);
+    expect(free).toBeGreaterThan(1);
+    expect(roomy).toBeCloseTo(free);
+    expect(capped).toBeLessThan(free);
+    expect(capped).toBeGreaterThan(0);
+    expect(boardValue(withCap(1), "sae", weights)).toBeCloseTo(-capped);
   });
 });

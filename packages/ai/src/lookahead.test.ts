@@ -3,12 +3,12 @@
 // map, played by noise-free Medium up to LIO's first card play of turn 3, the last turn of Era 1, so the track is
 // scored as Era 1 ends (2 plays per turn, Era 2 entering on turn 4; owner, 21 Nov 2026). There Medium plays SAE's
 // e1-sae-002 for points, and SAE takes the track. The game is played by noise-free Medium, so a change to Medium moves
-// it. (Game 5 held the position until LIO's redraw began to follow
-// whose play a card is, #626, game 79 until an intervention in a battleground began to raise Escalation, #910,
-// which also made Medium price the crises it can cause on the board's scale, and game 34 until Medium began to count
-// the rival's interventions that may come before its own raise of Escalation, and game 95 until Medium began to score a
-// lead card by its event, #1132, and game 57 until Medium began to weigh every draw of an intervention, #1164; each
-// moved its game.)
+// it. (Game 5 held the position until LIO's redraw began to follow whose play a card is, #626, game 79 until an
+// intervention in a battleground began to raise Escalation, #910, which also made Medium price the crises it can cause
+// on the board's scale, and game 34 until Medium began to count the rival's interventions that may come before its own
+// raise of Escalation, and game 95 until Medium began to score a lead card by its event, #1132, and game 57 until
+// Medium began to weigh every draw of an intervention, #1164, and the guess of the hidden cards kept to the eras
+// already started, #1162; each moved its game.)
 import { FIRST_DECK_RULESET } from "@terminal-dusk/content/first-deck";
 import { apply, viewFor } from "@terminal-dusk/engine";
 import type { AnswerValue, Side } from "@terminal-dusk/engine";

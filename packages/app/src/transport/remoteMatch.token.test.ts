@@ -58,13 +58,13 @@ describe("remote transport: a poll whose token rejects (#534)", () => {
     expect(w.seqs).toEqual([0]);
   });
 
-  it("repeated rejections never report notSignedIn", async () => {
+  it("repeated rejections never report notSignedIn, only unreachable (#1167)", async () => {
     const r = rig();
     const w = watchWithToken(r);
     await settle();
     w.token.fails = true;
     for (let i = 0; i < 4; i++) await nextPoll(r);
-    expect(w.statuses).toEqual([]);
+    expect(w.statuses).toEqual(["unreachable"]);
     expect(r.timers.waiting()).toEqual([POLL_MS]);
   });
 

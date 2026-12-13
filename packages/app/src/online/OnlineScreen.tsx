@@ -12,6 +12,7 @@ import { pointsOf } from "../displayText.ts";
 import type { CardPoints, CardRules } from "../displayText.ts";
 import { cardAffiliation as fixtureAffiliation, cardName, cardQuestion, fixtureRuleset } from "../testMode/fixture.ts";
 import type { AuthEndpoint } from "../transport/emailAuth.ts";
+import type { Connection } from "../platform/connection.ts";
 import type { KeyValueStore } from "../platform/storage.ts";
 import type { PurchasesFactory } from "../platform/purchases.ts";
 import { AccountPurchases } from "../purchases/PurchaseControls.tsx";
@@ -44,6 +45,8 @@ export type OnlineSetup = {
   copy: (text: string) => Promise<void> | void;
   /** The Platform's purchases (#685); left out where the app sells nothing. */
   purchases?: PurchasesFactory;
+  /** The Platform's connection (#1167), for the lost connection notice; left out, only failing polls show it. */
+  connection?: Connection;
 };
 
 const NOT_SET_UP_SNAPSHOT: SignInSnapshot = { kind: "email", busy: false, refusal: null };
@@ -166,6 +169,7 @@ export function lobbyStep({
         matchId={open}
         play={play}
         loadReplay={loadReplay}
+        connection={online.connection}
         onBack={() => backToLobby(lobby, show)}
       />
     );
