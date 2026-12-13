@@ -110,7 +110,10 @@ export async function createInvite(
   });
 }
 
-/** How the sides of an unused invite will be assigned. Never the host's id, a seed or any match data. */
+/**
+ * How the sides of an unused invite will be assigned. Never the host's id, a seed or any match data. With `now` it also
+ * refuses an expired invite; the handler always passes it, and `joinInvite` always checks.
+ */
 export async function previewInvite(
   deps: InviteDeps,
   code: string,
