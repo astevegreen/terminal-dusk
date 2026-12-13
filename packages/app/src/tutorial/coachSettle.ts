@@ -31,7 +31,7 @@ export function settle(
   search: () => Place,
   fits: (place: Place) => boolean = () => true,
 ): Settling {
-  if (!last || last.fixed !== fixed) {
+  if (last?.fixed !== fixed) {
     return { fixed, placedFor: moving, place: search(), seen: moving, changedAt: now };
   }
   const changedAt = last.seen === moving ? last.changedAt : now;
