@@ -1,3 +1,5 @@
+import type { GameState } from "./types.ts";
+
 // State is plain JSON, so a copy that walks it shares nothing with the original. It gives exactly what a JSON round
 // trip gives (JSON.parse(JSON.stringify(value))), about three times faster: `apply` copies the whole state on every
 // answer, and the AI's look-ahead applies thousands of answers per decision (#1035).
@@ -7,10 +9,26 @@
 // rule 5); here they are returned or overflow instead of throwing JSON's own error.
 export const copyJson = <T>(value: T): T => copyValue(value) as T;
 
+/**
+ * A working copy of a whole state for `apply` to edit (#1202): copyJson's copy of every part but the fixed map
+ * (`public.map`), which the copy shares with `state`. Nothing writes the map after createGame builds it (the fuzz
+ * suite freezes it and checks that every answer keeps it), so sharing it keeps hard rule 5: the copy is still plain
+ * JSON, and editing it never changes `state`. The map is about half of a state, and the AI's look-ahead copies
+ * states thousands of times per decision. Keys keep their order, so the copy's JSON is copyJson's exactly.
+ */
+export function copyState(state: GameState): GameState {
+  if (state.public.map === undefined) return copyJson(state);
+  const copied = copyObject(state as unknown as Plain, "public", (pub) => copyObject(pub as Plain, "map", shareMap));
+  return copied as unknown as GameState;
+}
+
+type Plain = Record<string, unknown>;
+const shareMap = (map: unknown): unknown => map;
+
 function copyValue(value: unknown): unknown {
   if (typeof value === "number") return Number.isFinite(value) ? value + 0 : null;
   if (value === null || typeof value !== "object") return value;
-  return Array.isArray(value) ? copyArray(value) : copyObject(value as Record<string, unknown>);
+  return Array.isArray(value) ? copyArray(value) : copyObject(value as Plain);
 }
 
 function copyArray(value: readonly unknown[]): unknown[] {
@@ -22,15 +40,17 @@ function copyArray(value: readonly unknown[]): unknown[] {
   return out;
 }
 
-function copyObject(value: Record<string, unknown>): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
+/** `value` copied key by key; the value under `special`, when named, comes from `copySpecial` instead. */
+function copyObject(value: Plain, special?: string, copySpecial?: (item: unknown) => unknown): Plain {
+  const out: Plain = {};
   for (const key of Object.keys(value)) {
     const item = value[key];
     if (dropped(item)) continue;
+    const copied = key === special && copySpecial !== undefined ? copySpecial(item) : copyValue(item);
     // A key named "__proto__" stays an ordinary key, as JSON.parse makes it, instead of setting the prototype.
     if (key === "__proto__") {
-      Object.defineProperty(out, key, { value: copyValue(item), enumerable: true, writable: true, configurable: true });
-    } else out[key] = copyValue(item);
+      Object.defineProperty(out, key, { value: copied, enumerable: true, writable: true, configurable: true });
+    } else out[key] = copied;
   }
   return out;
 }
