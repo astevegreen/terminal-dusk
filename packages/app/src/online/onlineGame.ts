@@ -204,7 +204,7 @@ export function createOnlineGame(options: OnlineGameOptions): OnlineGame {
   const unsubscribe = transport.subscribe(onFrame, (status) => {
     if (closed) return;
     pollsFailing = status === "unreachable";
-    publish({ signedOut: status === "notSignedIn" });
+    if (status !== "unreachable") publish({ signedOut: status === "notSignedIn" });
     publishConnection();
   });
   if (deviceOffline) publishConnection();
