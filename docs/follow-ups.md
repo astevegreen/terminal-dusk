@@ -278,3 +278,4 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   intervention before #1164, so its pick between realigning and intervening can still turn on the guess; weigh the
   draws as `drawnValue` does. A card in play that draws a Contingency number after the action does the same.
   [12 Dec 2026, #1164 test]
+- Sign-in and token requests (`transport/emailAuth.ts`, `AuthEndpoint.fetch`) still have no time-out; wrap them with `withTimeout` as the game and lobby requests now are. [12 Dec 2026, reviewer on #1163]

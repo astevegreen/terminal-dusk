@@ -52,7 +52,11 @@ export function deadlineWorld(now: () => number = () => DEADLINE_AT): DeadlineWo
     ratings: (players) => store.ratings(players),
     saveClock: (id, seq, record) => store.saveClock(id, seq, record),
   };
-  return { store, dueCalls, deps: { store: counted, rulesetFor, archives: undefined, serviceKey: SERVICE_KEY, now } };
+  return {
+    store,
+    dueCalls,
+    deps: { store: counted, rulesetFor, archives: undefined, notify: undefined, serviceKey: SERVICE_KEY, now },
+  };
 }
 
 export const EXPIRED_MATCH = "match-K7QZ-expired";

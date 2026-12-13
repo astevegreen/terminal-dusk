@@ -55,6 +55,7 @@ export function sweepDeadlinesFunctionDeps(
   return {
     store: new SupabaseStore(db),
     archives: new SupabaseArchiveStore(db),
+    notify: new SupabaseNotifyStore(db),
     rulesetFor: (id) => runtime.rulesets.find((ruleset) => ruleset.id === id) ?? null,
     serviceKey: runtime.serviceKey,
     now: runtime.now,

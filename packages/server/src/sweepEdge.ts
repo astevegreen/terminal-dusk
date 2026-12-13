@@ -9,6 +9,7 @@ import type { DeadlineStore } from "./deadlineStore.ts";
 import { serveFetch } from "./edge.ts";
 import { EXPIRE_REPLAY_STATUSES, expireReplays, expireReplaysLine } from "./expireReplays.ts";
 import type { ExpireReplayResult } from "./expireReplays.ts";
+import type { NotifyStore } from "./notifyStore.ts";
 import type { ReplayEndStore } from "./replayEndStore.ts";
 import type { FetchRequest, MakeResponse } from "./edge.ts";
 import type { HttpReply, HttpRequest } from "./http.ts";
@@ -28,6 +29,8 @@ export type SweepDeadlinesDeps = SweepAccess & {
   store: MatchStore & DeadlineStore;
   rulesetFor: (id: RulesetId) => Ruleset | null;
   archives: ArchiveStore | undefined;
+  /** Where a stand-in step queues its turn alerts; `undefined` only in tests that want none. */
+  notify: NotifyStore | undefined;
 };
 export type SweepTurnAlertsDeps = SweepAccess & { alerts: TurnAlertDeps };
 
@@ -39,7 +42,8 @@ type Counts<S extends string> = Record<S, number>;
 
 /** The plain-data `sweep-deadlines` handler: 200 with `{ results: <count of each status> }`, or a refusal. */
 export function handleSweepDeadlines(deps: SweepDeadlinesDeps, request: HttpRequest): Promise<HttpReply> {
-  const run = (now: number): Promise<SweepResult[]> => sweepDeadlines(deps.store, deps.rulesetFor, now, deps.archives);
+  const run = (now: number): Promise<SweepResult[]> =>
+    sweepDeadlines(deps.store, deps.rulesetFor, now, deps.archives, deps.notify);
   return handleSweep(deps, request, DEADLINE_STATUSES, run);
 }
 

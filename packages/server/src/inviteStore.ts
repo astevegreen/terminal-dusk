@@ -1,7 +1,7 @@
 // The invite port behind private games (docs/architecture.md, Decision 5), and an in-memory store for tests.
 // An invite is a code a signed-in host shares; the second player joins with it and a match is created.
 import type { Side } from "@terminal-dusk/engine";
-import type { PlayerId } from "@terminal-dusk/host";
+import type { MatchDeadline, PlayerId } from "@terminal-dusk/host";
 import { later } from "./later.ts";
 import type { MatchWrite, MemoryStore } from "./store.ts";
 
@@ -11,8 +11,17 @@ import type { MatchWrite, MemoryStore } from "./store.ts";
  */
 export type SideMode = { mode: "random" } | { mode: "host"; hostSide: Side } | { mode: "invitee" };
 
-/** A new invite, as `createInvite` saves it. `createdAt` is the time as a whole number. */
-export type Invite = { code: string; host: PlayerId; sides: SideMode; createdAt: number };
+/**
+ * A new invite, as `createInvite` saves it. `createdAt` is the time as a whole number. `deadline` is the deadline
+ * the host chose (rule and days); the match made from the invite runs on it. Without one the match has no clock.
+ */
+export type Invite = {
+  code: string;
+  host: PlayerId;
+  sides: SideMode;
+  createdAt: number;
+  deadline?: MatchDeadline | undefined;
+};
 
 /** An invite as stored: `accepted` is null until someone joins, then holds who joined and the match made. */
 export type StoredInvite = Invite & { accepted: { joiner: PlayerId; matchId: string } | null };

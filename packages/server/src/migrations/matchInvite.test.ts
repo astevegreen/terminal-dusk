@@ -13,7 +13,17 @@ import { client } from "./localStack.ts";
 const NOW = 1_700_000_000_000;
 const PERMISSION_DENIED = "42501";
 const CHECK_VIOLATION = "23514";
-const COLUMNS = ["code", "host_id", "mode", "host_side", "created_at", "joiner_id", "match_id"];
+const COLUMNS = [
+  "code",
+  "host_id",
+  "mode",
+  "host_side",
+  "deadline_rule",
+  "deadline_days",
+  "created_at",
+  "joiner_id",
+  "match_id",
+];
 
 type Row = Record<string, unknown>;
 
@@ -24,6 +34,8 @@ await onLocalStack("match_invite migration on the local Supabase stack", (keys) 
     host_id: stack.host.id,
     mode: "random",
     host_side: null,
+    deadline_rule: null,
+    deadline_days: null,
     created_at: NOW,
     joiner_id: null,
     match_id: null,
@@ -47,13 +59,16 @@ await onLocalStack("match_invite migration on the local Supabase stack", (keys) 
     expect(read![0]).toEqual(row);
   });
 
-  it("accepts each valid side mode, unused and joined", async () => {
+  it("accepts each valid side mode and deadline, unused and joined", async () => {
     const matchId = await storedMatch();
     for (const change of [
       { mode: "random" },
       { mode: "invitee" },
       { mode: "host", host_side: "lio" },
       { mode: "host", host_side: "sae", joiner_id: stack.joiner.id, match_id: matchId },
+      { deadline_rule: "lossOnTime", deadline_days: 1 },
+      { deadline_rule: "graceThenLoss", deadline_days: 3 },
+      { deadline_rule: "defaultAnswer", deadline_days: 7 },
     ]) {
       expect((await stack.service.from("match_invite").insert(unused(change))).error).toBeNull();
     }
@@ -65,6 +80,10 @@ await onLocalStack("match_invite migration on the local Supabase stack", (keys) 
     ["host chooses, with a side that is not lio or sae", { mode: "host", host_side: "north" }],
     ["random, with a host side", { mode: "random", host_side: "lio" }],
     ["invitee chooses, with a host side", { mode: "invitee", host_side: "sae" }],
+    ["a deadline rule that is not one of the three", { deadline_rule: "forfeit", deadline_days: 1 }],
+    ["a deadline length that is not 1, 3 or 7 days", { deadline_rule: "lossOnTime", deadline_days: 2 }],
+    ["a deadline rule without a length", { deadline_rule: "lossOnTime", deadline_days: null }],
+    ["a deadline length without a rule", { deadline_rule: null, deadline_days: 3 }],
     ["a joiner without a match", { joiner: true }],
     ["a match without a joiner", { match: true }],
     ["the host as the joiner", { joiner: true, match: true, self: true }],
