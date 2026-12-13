@@ -4,6 +4,7 @@
 import { notANumber, testCondition, unbound } from "./conditions.ts";
 import { bonusSide, deckFor, drawWithBonus } from "./contingency.ts";
 import { copyJson } from "./copy.ts";
+import { oneIsBest } from "./drawOutlook.ts";
 import { newDecision, newGroup } from "./decisions.ts";
 import { resumeDiscard, runDiscard } from "./discardChoice.ts";
 import { runEscalate } from "./escalateStep.ts";
@@ -251,7 +252,12 @@ function runDraw(state: GameState, frame: Frame, step: StepOf<"drawContingency">
     return problem("invalidProgram", "A draw from the player's deck needs the side that played the card.");
   // The step names a side's deck, never the World deck: a World draw here is one deckFor put in that deck's place.
   const insteadOf = deck === "world" ? program?.worldFor : undefined;
-  const value = drawWithBonus(state, deck, bonusSide(step.side, program, step.madeFor), events, insteadOf);
+  // Asked only after a 1 with a redraw left: is a 1 the side's best result, given the steps after this draw?
+  const stands = (side: Side) =>
+    oneIsBest(state, side, deck, step.bind, frame.steps.slice(frame.next + 1), (name) =>
+      lookup(state.public.stack, name),
+    );
+  const value = drawWithBonus(state, deck, bonusSide(step.side, program, step.madeFor), events, insteadOf, stands);
   if (step.bind !== undefined) bind(frame, step.bind, value);
   frame.next += 1;
   return "ran";

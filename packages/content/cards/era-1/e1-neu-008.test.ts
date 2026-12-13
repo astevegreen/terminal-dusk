@@ -76,6 +76,67 @@ describeCard("e1-neu-008", "Kyoto Protocol", [
     },
     2,
   ),
+  // Resilient institutions skips the draw when a 1 is LIO's best result (#1201; docs/design/sides.md): when only
+  // SAE's point hangs on it, or nothing does. When LIO's own point hangs on it, LIO's 1 is still redrawn.
+  {
+    it: "with Resilient institutions, LIO says no and SAE says yes: LIO's 1 stands, as a 1 is LIO's best result",
+    resilient: true,
+    yes: { lio: false, sae: true },
+    draws: [1, 3],
+    story: `
+      draw:lio:1
+      mod:sae:-1:min1
+      points:sae:1
+      points:lio:2
+      points:sae:1
+    `,
+  },
+  {
+    it: "with Resilient institutions, both say no: LIO's 1 stands, as no number changes anything",
+    resilient: true,
+    yes: { lio: false, sae: false },
+    draws: [1, 3],
+    story: `
+      draw:lio:1
+      points:sae:2
+      points:lio:2
+      points:sae:2
+    `,
+  },
+  {
+    it: "with Resilient institutions, LIO says yes and SAE says no: LIO's 1 is redrawn",
+    resilient: true,
+    yes: { lio: true, sae: false },
+    draws: [1, 3],
+    story: `
+      draw:lio:1
+      redraw:lio
+      draw:lio:3
+      points:lio:1
+      mod:lio:-1:min1
+      points:sae:2
+      points:lio:1
+      points:sae:2
+    `,
+  },
+  {
+    it: "with Resilient institutions, both say yes: LIO's 1 is redrawn, as a 3 also gives LIO its point",
+    resilient: true,
+    yes: { lio: true, sae: true },
+    draws: [1, 3],
+    story: `
+      draw:lio:1
+      redraw:lio
+      draw:lio:3
+      points:lio:1
+      mod:lio:-1:min1
+      points:sae:1
+      mod:sae:-1:min1
+      points:sae:1
+      points:lio:1
+      points:sae:1
+    `,
+  },
   {
     it: "when SAE plays it, the draw is from SAE's deck",
     playedBy: "sae",
