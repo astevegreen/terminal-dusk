@@ -80,9 +80,29 @@ function afterValue(
 const ATTEMPT: AnswerValue = { kind: "chooseAction", action: "techRace" };
 
 /**
- * What a tech race attempt by `side` is worth: the board each number left in its own Contingency deck would leave
- * drawn first (techRace.ts), weighted by its share. So the odds are the public ones, the first-there +1 included,
- * and a crisis from entering Hypersonics counts by how likely it is.
+ * What `answer`, an action that draws from `side`'s own Contingency deck, is worth: the board each number left in that
+ * deck would leave drawn first (techRace.ts), weighted by its share, looking `depth` answers on (afterValue). So the
+ * odds are the public ones, not one guessed order of the deck (A4, #1164).
+ */
+function drawnValue(
+  ruleset: Ruleset,
+  view: PlayerView,
+  hidden: HiddenPart,
+  side: Side,
+  answer: AnswerValue,
+  weights: MediumWeights,
+  depth: number,
+): number {
+  return drawVariants(view, hidden, side).reduce(
+    (sum, v) =>
+      sum + v.weight * afterValue(ruleset, reconstruct(v.view ?? view, v.hidden), side, answer, weights, depth),
+    0,
+  );
+}
+
+/**
+ * What a tech race attempt by `side` is worth: its value over the draws it could make (drawnValue), so the
+ * first-there +1 counts by its odds, and a crisis from entering Hypersonics by how likely it is.
  */
 export function attemptValue(
   ruleset: Ruleset,
@@ -91,10 +111,7 @@ export function attemptValue(
   side: Side,
   weights: MediumWeights,
 ): number {
-  return drawVariants(view, hidden, side).reduce(
-    (sum, v) => sum + v.weight * afterValue(ruleset, reconstruct(v.view ?? view, v.hidden), side, ATTEMPT, weights, 0),
-    0,
-  );
+  return drawnValue(ruleset, view, hidden, side, ATTEMPT, weights, 0);
 }
 
 /**
@@ -113,7 +130,8 @@ export type Scored = { answer: AnswerValue; score: number };
  * Every legal answer for `side` with its Medium score, in legal-answer order, or null when nothing is pending for it.
  * A score is Easy's `ops * points (answerOps) + rivalCard * (1 if the card is the rival's) + noise * random()` (with `lead`
  * set, a lead card's points term is `lead` times what its event does to the board instead: lead.ts, #1132), plus for a
- * card answer its safety (safety.ts) and `ops` times the Unified command bonus it sets up (command.ts), for a tech race attempt its value over the draws it could make, for passing
+ * card answer its safety (safety.ts) and `ops` times the Unified command bonus it sets up (command.ts), for a tech race
+ * attempt or an intervention its value over the draws it could make (drawnValue, #1164), for passing
  * Hypersonics' extra play nothing (so it is on the cards' scale, and a card safe to play beats it), and for any other
  * answer the board it leaves (evaluate.ts), less the credibility gap it runs into or heads for (credibility.ts, #1151).
  */
@@ -145,6 +163,9 @@ export function scoredAnswers(
     if (card !== null) score += weights.ops * primeBonus(ruleset, view, side, answer);
     else if (answer.kind === "chooseAction" && answer.action === "techRace") {
       score += attemptValue(ruleset, view, hidden, side, weights);
+    } else if (answer.kind === "chooseAction" && answer.action === "intervene") {
+      // An intervention draws from the side's own deck too: weigh every draw, not the one this guess put on top (A4).
+      score += drawnValue(ruleset, view, hidden, side, answer, weights, 1);
     } else if (answer.kind !== "pass")
       score += afterValue(ruleset, state, side, answer, weights, answer.kind === "chooseAction" ? 1 : 0);
     return { answer, score };

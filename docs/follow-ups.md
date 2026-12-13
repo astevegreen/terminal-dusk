@@ -274,3 +274,7 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   shows the chips and the folded tab together on a large screen. [11 Dec 2026, reviewer on #1038]
 - `replayEras.e2e.ts` on the 1280x800 project reported "Turn your phone sideways to play" cut by 2 px (newsDesk, dashboard) on
   main too, before #1038; check whether CI sees it. [11 Dec 2026, #1038]
+- Medium scores a realignment (`packages/ai/src/medium.ts`, `scoredAnswers`) on one guessed draw, as it scored an
+  intervention before #1164, so its pick between realigning and intervening can still turn on the guess; weigh the
+  draws as `drawnValue` does. A card in play that draws a Contingency number after the action does the same.
+  [12 Dec 2026, #1164 test]
