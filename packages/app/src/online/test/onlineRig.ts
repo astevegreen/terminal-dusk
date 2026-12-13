@@ -4,7 +4,7 @@
 import type { MatchClock } from "@terminal-dusk/host";
 import type { FetchLike, FetchReply } from "../../transport/remoteHttp.ts";
 import { ANON_KEY, URL_BASE } from "../../transport/test/fakeSupabase.ts";
-import { config, nextMove, POLL_MS, rig as transportRig, settle } from "../../transport/test/remoteGame.ts";
+import { config, fakeTimers, nextMove, POLL_MS, rig as transportRig, settle } from "../../transport/test/remoteGame.ts";
 import { createOnlineGame } from "../onlineGame.ts";
 import type { OnlineGame } from "../onlineGame.ts";
 import type { Connection } from "../../platform/connection.ts";
@@ -47,8 +47,14 @@ export function onlineRig(
   let holdEach = false;
   const heldReads: (() => void)[] = [];
 
+  // While true, every request that is not a clock read never gets a reply.
+  let hung = false;
+  // The timers of request time-outs and the deadline countdown, apart from the poll's.
+  const clockTimers = fakeTimers();
+
   const fetch: FetchLike = async (url, init) => {
     sent.push(url);
+    if (hung && !isClockRead(url)) return new Promise<FetchReply>(() => undefined);
     if (!isClockRead(url)) return fake.fetch(url, init);
     clockUrls.push(url);
     const sentUnder = mode;
@@ -71,21 +77,27 @@ export function onlineRig(
     anonKey: ANON_KEY,
     matchId: config.matchId,
     playerId: player,
-    accessToken: () =>
-      tokenFails
-        ? Promise.reject(new Error("the refresh failed for a moment"))
-        : Promise.resolve(player === null ? null : (TOKEN_OF[player] ?? null)),
+    accessToken: () => {
+      if (tokenFails) return Promise.reject(new Error("the refresh failed for a moment"));
+      return Promise.resolve(player === null ? null : (TOKEN_OF[player] ?? null));
+    },
     fetch,
     now: () => time.now,
     label: cardName,
     ...(defaultPoll ? {} : { pollMs: POLL_MS }),
     timers,
     ...(connection ? { connection } : {}),
+    clock: clockTimers,
   });
 
   return {
     fake,
     timers,
+    clockTimers,
+    /** Makes every request but a clock read hang for good (true), or answer again (false). */
+    hang(on: boolean) {
+      hung = on;
+    },
     /** A plain remote transport for a player on the same fake, to watch what the session should have seen. */
     transportAs: base.transportAs,
     game,

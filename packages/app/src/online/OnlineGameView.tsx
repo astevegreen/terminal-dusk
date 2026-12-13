@@ -116,7 +116,11 @@ export function OnlineGameView({
           rules={rules}
           points={points}
           affiliation={affiliation}
-          onAnswer={turn === "mine" && game !== null ? (value) => void game.answer(value) : undefined}
+          onAnswer={
+            turn === "mine" && game !== null && snapshot.answering !== true
+              ? (value) => void game.answer(value)
+              : undefined
+          }
           refusal={snapshot.refusal?.code ?? null}
           menu={
             <>
