@@ -112,7 +112,7 @@ type Answer =
 - State is plain JSON data: no classes, Maps, Dates or functions. It can be saved, sent, hashed and copied with structuredClone.
 - Integers only. No floating-point maths anywhere in the rules.
 - One small, published PRNG algorithm (for example sfc32), copied into the repo so no library update can change it.
-- `apply` never changes its input. Internally it copies the state once and edits the copy; tests deep-freeze inputs to prove this.
+- `apply` never changes its input. Internally it copies the state once and edits the copy; tests deep-freeze inputs to prove this. The copy shares only the fixed map with the input, since nothing writes the map after setup; the fuzz suite checks that every answer keeps it (#1202).
 - Ordering is always explicit (arrays, sorted keys), never object key order.
 - **Compound answers** are allowed: one "distribute 4 influence" answer carries the whole placement, so online play needs one round trip instead of four.
 - A **step budget** per answer (for example 10,000 stack steps) stops runaway trigger loops, which matters once mods exist.

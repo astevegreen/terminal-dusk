@@ -3,7 +3,7 @@
 // exactly where it stopped. A step budget per call (createGame or apply) stops runaway programs.
 import { notANumber, testCondition, unbound } from "./conditions.ts";
 import { bonusSide, deckFor, drawWithBonus } from "./contingency.ts";
-import { copyJson } from "./copy.ts";
+import { copyJson, copyState } from "./copy.ts";
 import { oneIsBest } from "./drawOutlook.ts";
 import { newDecision, newGroup } from "./decisions.ts";
 import { resumeDiscard, runDiscard } from "./discardChoice.ts";
@@ -71,7 +71,7 @@ export function startProgram(
   if (halfAnswered(state)) {
     return { ok: false, error: problem("notSupported", "A simultaneous choice is half answered.") };
   }
-  const next = copyJson(state);
+  const next = copyState(state);
   next.meta.seq += 1;
   const events: GameEvent[] = [];
   const error = runProgram(next, steps, events, newBudget(ruleset), source, player, worldFor);

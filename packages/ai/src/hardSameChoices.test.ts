@@ -1,0 +1,62 @@
+// Hard's choices on fixed views (#1202): a faster state copy must not change what Hard picks. The answers below were
+// recorded on main before the engine stopped copying the fixed map; each is Hard's answer, with a seeded search and no
+// clock, to a card choice of a seeded six-region game played on by Medium.
+import { FIRST_DECK_RULESET } from "@terminal-dusk/content/first-deck";
+import { viewFor } from "@terminal-dusk/engine";
+import type { AnswerValue, Decision, PlayerView, Side } from "@terminal-dusk/engine";
+import { describe, expect, it } from "vitest";
+import { hardAnswer } from "./hard.ts";
+import { mediumAnswer } from "./medium.ts";
+import { seededRandom } from "./random.ts";
+import { newSixRegionMapGame, pastOpening } from "./test/mapGames.ts";
+import { applyTo } from "./test/testGames.ts";
+import type { HardWeights } from "./types.ts";
+import { HARD_WEIGHTS } from "./weights/hard.ts";
+import { MEDIUM_WEIGHTS } from "./weights/medium.ts";
+
+const rules = FIRST_DECK_RULESET;
+/** A smaller search than the app's, so the test stays quick; it still applies hundreds of answers per view. */
+const SEARCH: HardWeights = { ...HARD_WEIGHTS, guesses: 4, candidates: 3 };
+const SEEDS = [1, 2, 3, 4];
+/** Which card choices of each game are asked: the 1st, 4th and 8th. */
+const PICKED = [0, 3, 7];
+
+const cardChoice = (d: Decision): boolean => d.kind === "playCardAs" || d.kind === "chooseCard";
+
+/** The picked card-choice views of six-region game `seed`, played on by Medium, each with its side. */
+function viewsOf(seed: number): { side: Side; view: PlayerView }[] {
+  let state = pastOpening(rules, newSixRegionMapGame(seed));
+  const random = seededRandom(seed);
+  const found: { side: Side; view: PlayerView }[] = [];
+  let choices = 0;
+  for (let n = 0; n < 500 && state.public.status.kind === "active" && found.length < PICKED.length; n++) {
+    const decision = state.public.pending[0]!;
+    const view = viewFor(state, decision.side);
+    if (cardChoice(decision) && PICKED.includes(choices++)) found.push({ side: decision.side, view });
+    const value = mediumAnswer(rules, view, decision.side, MEDIUM_WEIGHTS, random)!;
+    state = applyTo(rules, state, { decisionId: decision.id, side: decision.side, value }).state;
+  }
+  return found;
+}
+
+/** Hard's answers recorded on main, by seed, one per picked view. */
+const choose = (card: string): AnswerValue => ({ kind: "chooseCard", card });
+const play = (card: string, as: "event" | "points"): AnswerValue => ({ kind: "playCardAs", card, as });
+const RECORDED: Record<number, AnswerValue[]> = {
+  1: [choose("e1-lio-006"), play("e1-lio-014", "points"), choose("e1-sae-004")],
+  2: [choose("e1-sae-010"), play("e1-sae-004", "event"), choose("e1-neu-008")],
+  3: [choose("e1-lio-001"), play("e1-sae-003", "event"), choose("e1-neu-003")],
+  4: [choose("e1-lio-001"), play("e1-sae-013", "event"), choose("e1-neu-004")],
+};
+
+describe("Hard's choices on fixed views", () => {
+  it.each(SEEDS)(
+    "game %i: the same answers as recorded on main",
+    (seed) => {
+      const answers = viewsOf(seed).map(({ side, view }, i) => hardAnswer(rules, view, side, SEARCH, seededRandom(i)));
+      expect(answers).toHaveLength(PICKED.length);
+      expect(answers).toEqual(RECORDED[seed]);
+    },
+    30_000,
+  );
+});

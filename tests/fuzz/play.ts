@@ -22,6 +22,7 @@ import type { StepWatcher } from "./coverage.ts";
 import { answerAt, report } from "./failureReport.ts";
 import { deepFreeze } from "./deepFreeze.ts";
 import { checkTriggerFilters } from "./filterChecks.ts";
+import { checkFixedMap } from "./fixedMapChecks.ts";
 import { checkOwnMoves } from "./moveChecks.ts";
 import { checkPassedPlays } from "./passedPlays.ts";
 import { checkPlayedBy, notePlay } from "./playedBy.ts";
@@ -207,7 +208,8 @@ export function easyChooser(rules: Ruleset, side: Side, rng: Rng): Chooser {
  * step's removed pile and turn-start refill are checked against the state before it (removedChecks.ts), and its
  * passed plays against its playPassed events (passedPlays.ts). Each side's ability use follows the step's ability events
  * (abilityChecks.ts). Each placement, intervention, realignment and tech race try in a step is the answering side's own
- * (moveChecks.ts). `watch` gets each step once it has passed its checks (coverage.ts).
+ * (moveChecks.ts). No step writes or replaces the fixed map (fixedMapChecks.ts). `watch` gets each step once it has
+ * passed its checks (coverage.ts).
  */
 export function playGame(
   rules: Ruleset,
@@ -262,6 +264,7 @@ function play(
       checkPlayerDraws(events, players);
       checkPlayedBy(events, plays);
       checkOwnMoves(answer, events);
+      checkFixedMap(prior, state);
       watch?.({ before: prior, answer, events, after: state });
     }
     checkReplay(rules, record, state);

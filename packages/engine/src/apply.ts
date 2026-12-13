@@ -3,7 +3,7 @@
 // An answer to one of a simultaneous pair is kept secret until the other side's is in (simultaneous.ts).
 // An answer to a paused program resumes the resolution stack (stack.ts). Once the stack is empty, the
 // turn structure moves the game on (turn.ts).
-import { copyJson } from "./copy.ts";
+import { copyState } from "./copy.ts";
 import { noteAnswer } from "./credibilityTurn.ts";
 import { legalAnswers, pendingFor } from "./decisions.ts";
 import { endGame } from "./gameEnd.ts";
@@ -38,7 +38,7 @@ export function apply(ruleset: Ruleset, state: GameState, answer: Answer): Appli
   const value = legalAnswers(ruleset, state, answer.side).find((v) => sameJson(answer.value, v));
   if (!value) return fail("illegalAnswer", "That answer is not one of the legal answers.");
 
-  const next = copyJson(state);
+  const next = copyState(state);
   next.meta.seq += 1;
   // Credibility's record of the turn (#1140): read before the answer changes anything.
   noteAnswer(next, answer.side, answer.standIn === true);
@@ -78,7 +78,7 @@ function applySystem(state: GameState, answer: Extract<Answer, { system: string 
     if (!timeoutWaiting(state, answer)) return fail("wrongSide", "The game is not waiting for that side.");
     reason = "timeout";
   } else return fail("notSupported", `The ${String(answer.system)} answer is not supported yet.`);
-  const next = copyJson(state);
+  const next = copyState(state);
   next.meta.seq += 1;
   const events: GameEvent[] = [];
   endGame(next, answer.side === "both" ? null : otherSide(answer.side), reason, events);
