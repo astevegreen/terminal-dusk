@@ -273,3 +273,7 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - `replayEras.e2e.ts` on the 1280x800 project reported "Turn your phone sideways to play" cut by 2 px (newsDesk, dashboard) on
   main too, before #1038; check whether CI sees it. [11 Dec 2026, #1038]
 - Sign-in and token requests (`transport/emailAuth.ts`, `AuthEndpoint.fetch`) still have no time-out; wrap them with `withTimeout` as the game and lobby requests now are. [12 Dec 2026, reviewer on #1163]
+- Medium as SAE played `e1-lio-006` (its event spends LIO 3 points, then raises Escalation) for points, event after,
+  then intervened (Escalation 3 to 4); in the event LIO intervened in a battleground and the card's raise put SAE in
+  crisis (tiers-sae-3, six-region game 2, on #1162). Main's Medium picks the same at each step; check whether
+  `safetyScore` (`packages/ai/src/safety.ts`) counts the rival's spend inside such an event. [12 Dec 2026, #1172 tiers test]
