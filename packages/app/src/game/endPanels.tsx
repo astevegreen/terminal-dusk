@@ -117,7 +117,7 @@ function GameOverPanelInner({ frame, onReplay, onNewGame, onHome, offer }: Reado
   const voided = isVoided(status);
   let headline = status.winner === null ? "It is a draw" : `${SIDE_NAME[status.winner]} wins`;
   if (voided) headline = "No winner";
-  const why = voided ? voidedText(frame.viewer) : statusReasonText(status);
+  const why = voided ? voidedText(frame.viewer) : statusReasonText(status, frame.viewer);
   return (
     <dialog open className="end-panel end-over" aria-label="Game over" data-testid="game-over-panel">
       <div className="end-over-main">
