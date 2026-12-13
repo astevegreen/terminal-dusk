@@ -72,3 +72,34 @@ describe("a screen whose background fetch failed (#1137)", () => {
     expect(renderToString(page)).toContain("back");
   });
 });
+
+describe("one screen preloaded on its own (#1184)", () => {
+  it("fetches only that screen: another one still waits for its own file", async () => {
+    let fetchedA = 0;
+    let fetchedB = 0;
+    const A = lazyScreen<object>(() => {
+      fetchedA += 1;
+      return Promise.resolve(() => <b>a</b>);
+    });
+    const B = lazyScreen<object>(() => {
+      fetchedB += 1;
+      return Promise.resolve(() => <b>b</b>);
+    });
+    await A.preload();
+    expect([fetchedA, fetchedB]).toEqual([1, 0]);
+    expect(
+      renderToString(
+        <Suspense fallback={<i>blank</i>}>
+          <A />
+        </Suspense>,
+      ),
+    ).toContain("a");
+    expect(
+      renderToString(
+        <Suspense fallback={<i>blank</i>}>
+          <B />
+        </Suspense>,
+      ),
+    ).toContain("blank");
+  });
+});

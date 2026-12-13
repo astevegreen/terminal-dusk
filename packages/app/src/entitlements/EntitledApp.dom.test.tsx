@@ -4,7 +4,6 @@
 // a running game that an answer arriving late never restarts.
 import { act } from "react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { preloadScreens } from "../lazyScreen.tsx";
 import { appGames } from "../appGames.ts";
 import { playerGames } from "../App.tsx";
 import { ERA_1_FREE_BUTTON } from "@terminal-dusk/host/first-deck";
@@ -25,6 +24,11 @@ import type { VsAiGame } from "../vsAi/VsAiScreen.tsx";
 import { EntitledApp } from "./EntitledApp.tsx";
 import { CHECKING, CHECK_FAILED, RETRY } from "./EntitlementNotice.tsx";
 import { WEB_ROW, fakeEntitlements } from "./test/fakeEntitlements.ts";
+import { VsAiScreen as LazyVsAiScreen, TutorialScreen, OnlineScreen } from "../lazyScreens.tsx";
+import { preloadOnly } from "../test/preloadOnly.ts";
+
+// Only the screens these tests open are fetched (#1184), so they check at once.
+beforeAll(() => preloadOnly(LazyVsAiScreen, TutorialScreen, OnlineScreen));
 
 /** Every vs-AI session the screens have made, in order. The sessions are the real ones. */
 const made = vi.hoisted((): VsAiSession[] => []);
@@ -70,9 +74,6 @@ async function mount(
 }
 
 const FREE_NOTE = "only, 3 turns";
-
-// The screens off the first load (#1031) are fetched once, so each test below finds them at once.
-beforeAll(preloadScreens);
 
 describe("the app with real entitlements (#686)", () => {
   it("makes no network request for a signed-out player, who is free", async () => {

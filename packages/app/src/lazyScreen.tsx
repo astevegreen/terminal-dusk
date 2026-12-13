@@ -28,7 +28,7 @@ export function lazyScreen<P extends object>(load: () => Promise<ComponentType<P
     return pending;
   };
   preloads.push(preload);
-  return function LazyScreen(props: Readonly<P>): ReactElement {
+  function LazyScreen(props: Readonly<P>): ReactElement {
     const [, again] = useReducer((n: number) => n + 1, 0);
     if (!loaded) {
       // A fetch that failed while this screen was being opened says so, with a button that asks again. One that
@@ -53,7 +53,9 @@ export function lazyScreen<P extends object>(load: () => Promise<ComponentType<P
     }
     const Screen = loaded;
     return <Screen {...(props as P)} />;
-  };
+  }
+  // `preload` fetches just this screen, for a test that opens one screen and checks it at once.
+  return Object.assign(LazyScreen, { preload });
 }
 
 /** Fetches every lazy screen now: for tests that open one and check it at once, and for a shell that wants them cached. */

@@ -7,7 +7,6 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { App } from "./App.tsx";
 import { appGames } from "./appGames.ts";
-import { preloadScreens } from "./lazyScreen.tsx";
 import type { OnlineSetup } from "./online/OnlineScreen.tsx";
 import type { SignIn } from "./online/signIn.ts";
 import { OTHER, PLAYER, TOKEN, createFakeLobby } from "./online/test/fakeLobby.ts";
@@ -15,6 +14,11 @@ import { memoryStore } from "./platform/storage.ts";
 import { settle, testScreen } from "./test/screen.ts";
 import { readAiGame, saveAiGame } from "./vsAi/savedGame.ts";
 import type { SavedAiGame } from "./vsAi/savedGame.ts";
+import { VsAiScreen, OnlineScreen } from "./lazyScreens.tsx";
+import { preloadOnly } from "./test/preloadOnly.ts";
+
+// Only the screens these tests open are fetched (#1184), so they check at once.
+beforeAll(() => preloadOnly(VsAiScreen, OnlineScreen));
 
 vi.mock("./vsAi/workerAi.ts", async () => {
   const { standInAi } = await import("./vsAi/test/standInAi.ts");
@@ -62,7 +66,6 @@ const app = (store: ReturnType<typeof memoryStore>, online?: OnlineSetup) => (
 );
 
 // The home menu opens a screen as a transition (#1041), so its screens are fetched first, as the app does on start.
-beforeAll(preloadScreens);
 
 describe("the home menu's Continue game", () => {
   it("opens the saved game against the AI where it stands, with no side picker", async () => {
