@@ -17,6 +17,7 @@ const glow = { left: 300, top: 150, width: 40, height: 30 };
 
 beforeEach(() => {
   searches.count = 0;
+  glow.left = 300;
   document.body.innerHTML =
     '<main><div class="dm-marker" data-pick="glow"></div><div id="panel"><div></div></div><div id="ring"></div></main>';
   Object.defineProperty(document.documentElement, "clientWidth", { value: 844, configurable: true });
@@ -39,6 +40,14 @@ describe("coach layout on moving frames", () => {
     run(60 * 16 + SETTLE_MS);
     expect(searches.count).toBe(2);
     run(60 * 16 + SETTLE_MS + 16);
+    expect(searches.count).toBe(2);
+  });
+
+  it("places at once when a glowing country moves onto the kept spot", () => {
+    glow.left = 600;
+    run(0);
+    glow.left = 100;
+    run(16);
     expect(searches.count).toBe(2);
   });
 });

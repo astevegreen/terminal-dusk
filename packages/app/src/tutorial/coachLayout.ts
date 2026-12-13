@@ -90,8 +90,24 @@ const placed = new WeakMap<HTMLElement, Settling>();
 function placeKept(panel: HTMLElement, input: Placing, avoid: Box[][], now: number): Place {
   // A drag moves the piece, the glowing countries and the boxes drawn over the map; the rest (the panel's size, the bars, the screen) decides a new place at once.
   const { target, ...rest } = input;
-  const state = settle(placed.get(panel), JSON.stringify(rest), JSON.stringify([target, avoid]), now, () =>
-    placeClear(input, avoid),
+  // A kept spot stays only while nothing moved onto it: the piece, a glowing country's middle, a chip or an open card.
+  const fits = (place: Place): boolean => {
+    const spot: Box = {
+      left: place.left,
+      top: place.top,
+      right: place.left + input.width,
+      bottom: place.top + place.height,
+    };
+    const covered = [...input.keepOut, ...(target ? [target] : []), ...avoid.slice(-2).flat()];
+    return !covered.some((box) => overlaps(spot, box));
+  };
+  const state = settle(
+    placed.get(panel),
+    JSON.stringify(rest),
+    JSON.stringify([target, avoid]),
+    now,
+    () => placeClear(input, avoid),
+    fits,
   );
   placed.set(panel, state);
   return state.place;

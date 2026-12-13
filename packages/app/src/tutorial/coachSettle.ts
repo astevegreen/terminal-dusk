@@ -20,7 +20,8 @@ export interface Settling {
 
 /**
  * The place for the panel: `fixed` is what a drag leaves alone, `moving` what a drag moves. `search` runs only for a
- * panel never placed, when `fixed` changed, or when `moving` has held still for SETTLE_MS and differs from the search.
+ * panel never placed, when `fixed` changed, when the last spot no longer `fits` (something moved onto it), or when
+ * `moving` has held still for SETTLE_MS and differs from the search.
  */
 export function settle(
   last: Settling | undefined,
@@ -28,11 +29,15 @@ export function settle(
   moving: string,
   now: number,
   search: () => Place,
+  fits: (place: Place) => boolean = () => true,
 ): Settling {
   if (!last || last.fixed !== fixed) {
     return { fixed, placedFor: moving, place: search(), seen: moving, changedAt: now };
   }
   const changedAt = last.seen === moving ? last.changedAt : now;
+  if (last.placedFor !== moving && !fits(last.place)) {
+    return { fixed, placedFor: moving, place: search(), seen: moving, changedAt };
+  }
   if (last.placedFor !== moving && now - changedAt >= SETTLE_MS) {
     return { fixed, placedFor: moving, place: search(), seen: moving, changedAt };
   }

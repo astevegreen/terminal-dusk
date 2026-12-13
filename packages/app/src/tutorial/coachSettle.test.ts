@@ -41,4 +41,14 @@ describe("settle", () => {
     expect(search).toHaveBeenCalledTimes(2);
     expect(state.fixed).toBe("b");
   });
+
+  it("places at once when something moves onto the kept spot, though the boxes are still moving", () => {
+    const search = vi.fn().mockReturnValueOnce(spot(10)).mockReturnValueOnce(spot(99));
+    let state = settle(undefined, "a", "m0", 0, search, () => true);
+    state = settle(state, "a", "m1", 16, search, () => true);
+    expect(search).toHaveBeenCalledTimes(1);
+    state = settle(state, "a", "m2", 32, search, (place) => place.left !== 10);
+    expect(search).toHaveBeenCalledTimes(2);
+    expect(state.place).toEqual(spot(99));
+  });
 });
