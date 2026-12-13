@@ -9,8 +9,7 @@ import { scoredAnswers } from "./medium.ts";
 import { seededRandom } from "./random.ts";
 import { certainCrisis, safetyScore } from "./safety.ts";
 import { escalationRuleset, newMapGame } from "./test/mapGames.ts";
-import { playEasy } from "./test/playEasy.ts";
-import type { TestState } from "./test/testGames.ts";
+import { firstWaiting } from "./test/playEasy.ts";
 import { EASY_WEIGHTS } from "./weights/easy.ts";
 import { MEDIUM_WEIGHTS } from "./weights/medium.ts";
 
@@ -33,14 +32,7 @@ const pick = (card: string): AnswerValue => ({ kind: "chooseCard", card });
  * [o1, r1]. LIO keeps a battleground to intervene in (test-e1), so its opening may raise Escalation first.
  */
 function openingAt4(): PlayerView {
-  let found: TestState | null = null;
-  playEasy(escalationRuleset, newMapGame(2), EASY_WEIGHTS, seededRandom(2), {
-    applied: (before) => {
-      if (found === null && before.public.pending.some((d) => d.kind === "chooseCard" && d.side === "sae"))
-        found = before;
-    },
-  });
-  if (found === null) throw new Error("no SAE opening pick in the game");
+  const found = firstWaiting(escalationRuleset, newMapGame(2), EASY_WEIGHTS, seededRandom(2), "chooseCard", "sae");
   const view = viewFor(found, "sae");
   return {
     ...view,

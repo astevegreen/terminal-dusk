@@ -8,7 +8,7 @@ import { certainEventCrises } from "./eventRest.ts";
 import { mediumAnswer, scoredAnswers } from "./medium.ts";
 import { seededRandom } from "./random.ts";
 import { escalationRuleset, newMapGame } from "./test/mapGames.ts";
-import { playEasy } from "./test/playEasy.ts";
+import { firstWaiting } from "./test/playEasy.ts";
 import { applyTo } from "./test/testGames.ts";
 import type { TestState } from "./test/testGames.ts";
 import { EASY_WEIGHTS } from "./weights/easy.ts";
@@ -38,15 +38,7 @@ const lioAnswers = (from: TestState, value: AnswerValue): TestState =>
  * SAE and its +1 are still to come. SAE holds test-e1, an open battleground LIO may intervene in (Escalation 4 closes test-c and test-f).
  */
 function menuBeforeEvent(): TestState {
-  let state: TestState | null = null;
-  playEasy(escalationRuleset, newMapGame(2), EASY_WEIGHTS, seededRandom(2), {
-    applied: (before) => {
-      if (state === null && before.public.pending.some((d) => d.kind === "playCardAs" && d.side === "lio"))
-        state = before;
-    },
-  });
-  const found = state as TestState | null;
-  if (found === null) throw new Error("no LIO play in the game");
+  const found = firstWaiting(escalationRuleset, newMapGame(2), EASY_WEIGHTS, seededRandom(2), "playCardAs", "lio");
   const influence = found.public.influence!.map((e) => (e.country === "test-a1" ? { ...e, lio: 2 } : e));
   const start: TestState = {
     ...found,

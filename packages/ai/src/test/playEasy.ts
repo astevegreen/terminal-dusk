@@ -63,3 +63,26 @@ export function playEasy(
   }
   return state;
 }
+
+/**
+ * The first state of an Easy game (played as playEasy plays it) where `side` waits on a `kind` decision. Throws when
+ * the game never gets there.
+ */
+export function firstWaiting(
+  rules: Ruleset,
+  start: TestState,
+  weights: Weights,
+  random: () => number,
+  kind: string,
+  side: Side,
+): TestState {
+  let state: TestState | null = null;
+  playEasy(rules, start, weights, random, {
+    applied: (before) => {
+      if (state === null && before.public.pending.some((d) => d.kind === kind && d.side === side)) state = before;
+    },
+  });
+  const found = state as TestState | null;
+  if (found === null) throw new Error(`no ${side} ${kind} decision in the game`);
+  return found;
+}

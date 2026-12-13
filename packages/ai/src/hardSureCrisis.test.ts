@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { hardAnswer, withoutSureCrises } from "./hard.ts";
 import { seededRandom } from "./random.ts";
 import { escalationRuleset, newMapGame } from "./test/mapGames.ts";
-import { playEasy } from "./test/playEasy.ts";
+import { firstWaiting } from "./test/playEasy.ts";
 import type { TestState } from "./test/testGames.ts";
 import { EASY_WEIGHTS } from "./weights/easy.ts";
 import { HARD_WEIGHTS } from "./weights/hard.ts";
@@ -17,9 +17,9 @@ const r1: CardDef = { id: "r1", era: "test", ops: 3, affiliation: "sae", effect:
 const rules: Ruleset = { ...escalationRuleset, cards: [...escalationRuleset.cards, r1] };
 const points = (card: string): AnswerValue => ({ kind: "playCardAs", card, as: "points" });
 
-/** LIO's view with Escalation at `level`, holding r1 and x6. */
-function lioAt(level: number): PlayerView {
-  const view = viewFor(newMapGame(2), "lio");
+/** LIO's view of `state` with Escalation at `level`, holding r1 and x6. */
+function lioAt(level: number, state: TestState = newMapGame(2)): PlayerView {
+  const view = viewFor(state, "lio");
   return {
     ...view,
     public: { ...view.public, escalation: level },
@@ -29,20 +29,10 @@ function lioAt(level: number): PlayerView {
 
 /** LIO's view at its first card play of an Easy game, set to Escalation `level` and holding r1 and x6. */
 function playAt(level: number): PlayerView {
-  let found: TestState | null = null;
-  playEasy(escalationRuleset, newMapGame(2), EASY_WEIGHTS, seededRandom(2), {
-    applied: (before) => {
-      if (found === null && before.public.pending.some((d) => d.kind === "playCardAs" && d.side === "lio"))
-        found = before;
-    },
-  });
-  if (found === null) throw new Error("no LIO card play in the game");
-  const view = viewFor(found, "lio");
-  return {
-    ...view,
-    public: { ...view.public, escalation: level },
-    mine: { ...view.mine!, hand: ["r1", "x6"] },
-  } as PlayerView;
+  return lioAt(
+    level,
+    firstWaiting(escalationRuleset, newMapGame(2), EASY_WEIGHTS, seededRandom(2), "playCardAs", "lio"),
+  );
 }
 
 describe("Hard's search leaves out a sure crisis while it has another answer (#1164)", () => {
