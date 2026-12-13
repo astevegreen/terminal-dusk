@@ -8,6 +8,7 @@ import { primeBonus } from "./command.ts";
 import { credibilityRisk, gapsCost } from "./credibility.ts";
 import { answerOps, namedCard } from "./easy.ts";
 import { boardValue } from "./evaluate.ts";
+import { certainEventCrises } from "./eventRest.ts";
 import { guessHidden } from "./guess.ts";
 import { leadValues } from "./lead.ts";
 import { orderAnswer } from "./openingOrder.ts";
@@ -65,9 +66,12 @@ function afterValue(
     const values = legalAnswers(ruleset, next, side).map((a) => afterValue(ruleset, next, side, a, weights, depth - 1));
     return Math.max(...values) - crisisLoss - gapLoss;
   }
-  // A state that leaves it only cards that must cause a crisis this turn costs one more (#910's rise can do that).
+  // A state that leaves it only cards that must cause a crisis this turn costs one more (#910's rise can do that), as
+  // does each crisis the rest of a rival card's event must bring after this answer (eventRest.ts).
   const hand = next.private[side].hand;
-  const forced = forcedCrisis(ruleset, next.public, hand, side) ? 1 : 0;
+  const forced =
+    (forcedCrisis(ruleset, next.public, hand, side) ? 1 : 0) +
+    (following === null ? certainEventCrises(ruleset, next, side) : 0);
   return (
     boardValue(next.public, side, weights) -
     crisisLoss -

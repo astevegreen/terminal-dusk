@@ -1,0 +1,59 @@
+// The rest of a rival card's event after `side`'s own answer (#1164's tiers replay): when `side` plays the rival's card
+// for its points with the event after, the event's spend for the rival and its own raise of Escalation come after
+// `side`'s action, on the rival's decisions, where Medium's one-answer look (afterValue) does not reach. Reads only the
+// guessed state Medium already made from its view.
+import { apply, legalAnswers, pendingFor, reconstruct } from "@terminal-dusk/engine";
+import type { DecisionKind, Ruleset, Side } from "@terminal-dusk/engine";
+
+type Guessed = ReturnType<typeof reconstruct>;
+/** A rival answer's rank, lowest first: the rival's own crises, then `side`'s, then Escalation's level. */
+type Step = { rank: [number, number, number]; crises: number; next: Guessed };
+
+function before(a: Step["rank"], b: Step["rank"]): boolean {
+  const at = a.findIndex((n, i) => n !== b[i]);
+  return at >= 0 && a[at]! < b[at]!;
+}
+
+/** The rival's decisions inside an event's spend; any other (a new play, a turn's start) ends the look. */
+const IN_EVENT: ReadonlySet<DecisionKind> = new Set(["chooseAction", "placeInfluence", "realign"]);
+/** Enough rival answers for any spend of an event's points, one country at a time. */
+const MOST_STEPS = 12;
+
+/**
+ * The rival's answer to its pending `decisionId` in `state` that spares the rival its own crisis (it never takes one it
+ * can avoid), then gives `side` the fewest, then leaves Escalation lowest; null when it has none the engine takes.
+ */
+function kindestStep(ruleset: Ruleset, state: Guessed, rival: Side, side: Side, decisionId: string): Step | null {
+  let best: Step | null = null;
+  for (const value of legalAnswers(ruleset, state, rival)) {
+    const applied = apply(ruleset, state, { decisionId, side: rival, value });
+    if (!applied.ok) continue;
+    const of = (who: Side) =>
+      applied.value.events.filter((e) => e.kind === "escalationCrisis" && e.side === who).length;
+    const crises = of(side);
+    const rank: Step["rank"] = [of(rival), crises, applied.value.state.public.escalation ?? 0];
+    if (best === null || before(rank, best.rank)) best = { rank, crises, next: applied.value.state };
+  }
+  return best;
+}
+
+/**
+ * The crises charged to `side` that the rest of the event in `state` brings whatever the rival does: the rival answers
+ * each of its decisions in the event avoiding its own crisis, then sparing `side` one (kindestStep), so
+ * a crisis that still comes is the event's own raise (an intervention of `side`'s that left Escalation at 5, then the
+ * card's +1). Zero when `side` is to answer next or the rival has no event decision pending.
+ */
+export function certainEventCrises(ruleset: Ruleset, state: Guessed, side: Side): number {
+  const rival: Side = side === "lio" ? "sae" : "lio";
+  let current = state;
+  let crises = 0;
+  for (let n = 0; n < MOST_STEPS && current.public.status.kind === "active"; n++) {
+    const decision = pendingFor(current, side) === null ? pendingFor(current, rival) : null;
+    if (decision === null || !IN_EVENT.has(decision.kind)) break;
+    const step = kindestStep(ruleset, current, rival, side, decision.id);
+    if (step === null) break;
+    crises += step.crises;
+    current = step.next;
+  }
+  return crises;
+}
