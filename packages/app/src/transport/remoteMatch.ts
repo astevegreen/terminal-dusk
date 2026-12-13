@@ -33,6 +33,8 @@ type Subscriber = {
 
 /** How many polls in a row must be refused as signed out before the subscribers are told (#536). */
 const SIGNED_OUT_AFTER = 2;
+/** How many polls in a row may fail some other way (no network, a time-out, a server error) before "unreachable" (#1167). */
+const UNREACHABLE_AFTER = 2;
 
 const refuse = (code: TransportError["code"], message: string): SubmitResult => ({
   ok: false,
@@ -63,6 +65,7 @@ export function createRemoteMatch(options: RemoteMatchOptions): MatchTransport {
   let seenSeq: number | null = null;
   // Polls in a row the server refused as signed out, and the status last reported.
   let refusals = 0;
+  let failures = 0;
   let status: TransportStatus = "live";
 
   const token = async (): Promise<string | null> => (playerId === null ? null : await accessToken());
@@ -146,11 +149,15 @@ export function createRemoteMatch(options: RemoteMatchOptions): MatchTransport {
     try {
       await pollOnce();
       refusals = 0;
+      failures = 0;
       setStatus("live");
     } catch (error: unknown) {
       // A failed read gives nothing; the next poll tries again. Only refusals in a row count (#536).
-      refusals = isSignedOutRefusal(error) ? refusals + 1 : 0;
+      const signedOut = isSignedOutRefusal(error);
+      refusals = signedOut ? refusals + 1 : 0;
+      failures = signedOut ? 0 : failures + 1;
       if (refusals >= SIGNED_OUT_AFTER) setStatus("notSignedIn");
+      else if (failures >= UNREACHABLE_AFTER) setStatus("unreachable");
     }
     polling = false;
     if (subscribers.size === 0) return;
@@ -206,7 +213,7 @@ export function createRemoteMatch(options: RemoteMatchOptions): MatchTransport {
         onStatus === undefined ? { onFrame, last: null } : { onFrame, onStatus, last: null };
       subscribers.add(subscriber);
       // A subscriber joining while the server refuses the caller is told at once, as it is given the latest frame.
-      if (status === "notSignedIn") onStatus?.(status);
+      if (status !== "live") onStatus?.(status);
       // A new subscriber is read for at once: now if no poll is running, else straight after the running one.
       if (polling) pollAgain = true;
       else {

@@ -16,6 +16,7 @@ import { useRatingChange } from "./useRatingChange.ts";
 import type { RatingSource } from "./useRatingChange.ts";
 import type { SignIn } from "./signIn.ts";
 import type { Timers } from "./timers.ts";
+import type { Connection } from "../platform/connection.ts";
 import type { AuthEndpoint } from "../transport/emailAuth.ts";
 
 /** What every online game is played with: the clock, the timers, and how cards are named and asked about. */
@@ -50,6 +51,7 @@ export function onlineGameOptions(
   playerId: string,
   matchId: string,
   play: PlaySetup,
+  connection?: Connection,
 ): OnlineGameOptions {
   return {
     url: auth.url,
@@ -61,6 +63,7 @@ export function onlineGameOptions(
     now: play.clock,
     label: play.label,
     timers: play.timers,
+    ...(connection ? { connection } : {}),
   };
 }
 
@@ -136,6 +139,8 @@ export type OnlineGameFlowProps = ShownProps & {
   matchId: string;
   /** Loads the finished game's recording for See the replay (#811); left out, the panel has no such button. */
   loadReplay?: LoadReplay | undefined;
+  /** The Platform's connection (#1167), for the lost connection notice; left out, only failing polls show it. */
+  connection?: Connection | undefined;
 };
 
 export function OnlineGameFlow({
@@ -146,9 +151,12 @@ export function OnlineGameFlow({
   play,
   onBack,
   loadReplay,
+  connection,
 }: Readonly<OnlineGameFlowProps>) {
   // Made once per screen; the screen is keyed by the match id, so another game gets a fresh one.
-  const [start] = useState(() => () => createOnlineGame(onlineGameOptions(auth, signIn, playerId, matchId, play)));
+  const [start] = useState(
+    () => () => createOnlineGame(onlineGameOptions(auth, signIn, playerId, matchId, play, connection)),
+  );
   const [game, setGame] = useState<OnlineGame | null>(null);
   // One source per screen, so the rating reads run once, not on every draw.
   const [ratings] = useState<RatingSource>(() => ({
