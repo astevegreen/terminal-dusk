@@ -16,7 +16,7 @@ function ResignItemInner({ onResign }: Readonly<{ onResign: () => void }>) {
     );
   }
   return (
-    <div role="group" aria-label="Resign this game">
+    <fieldset aria-label="Resign this game" style={{ border: 0, margin: 0, padding: 0 }}>
       <p>{RESIGN_ASK}</p>
       <button
         type="button"
@@ -31,7 +31,7 @@ function ResignItemInner({ onResign }: Readonly<{ onResign: () => void }>) {
       <button type="button" style={TAP} onClick={() => setAsking(false)}>
         Keep playing
       </button>
-    </div>
+    </fieldset>
   );
 }
 
