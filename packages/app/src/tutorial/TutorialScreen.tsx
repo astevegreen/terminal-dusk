@@ -87,6 +87,7 @@ export function TutorialGame({
         }
         offer={edition === "free" && !owner ? <FullGameOffer /> : undefined}
         onHome={onHome}
+        confirmHome
       />
     </CoachFocus.Provider>
   );
