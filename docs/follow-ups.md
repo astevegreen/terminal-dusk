@@ -86,10 +86,8 @@ request for any blockers, and deletes the numbers here.
   it (`packages/app/src/game/movePlayer/MovePlayer.tsx`, its Escape handler, beside `drawerControl.ts`
   `dismissPanel`), as Escape already does during a scoring walk (`ScoringHold`): if players find it surprising, let
   the first Escape close the panel and the next skip the move. [3 Dec 2026, #885 review]
-- `docs/design/core-loop.md` has a new "Missed deadlines" section (#611) with no Notion promotion entry in its header:
-  record it at the next promotion. [22 Nov 2026, agy on #611]
 - A tutorial player can hit a Credibility gap at the end of turn 1, before chapter 5 explains it
-  (`packages/content/tutorial/first-game.json`): the tutorial may need a hint there. [11 Dec 2026, #1074]
+  (`packages/content/tutorial/first-game.json`): the tutorial may need a hint there. LIO can also have a gap at the end of turn 3. [11 Dec 2026, #1074; 13 Dec 2026, W27 sweep]
 - Decided, no engine change: a game with no map has no era in its frame (`packages/engine/src/createGame.ts:84-92`
   sets it only with a map), and the app hides the "Era not shown yet" line (status bar and Details panel) instead of
   showing it; the rules and goldens do not change. Owner, 1 Dec 2026: "I approve all the recommendations from the
@@ -110,6 +108,8 @@ request for any blockers, and deletes the numbers here.
 - A both-sides secret Yes/No (Kyoto Protocol, e1-neu-008) once took the player's tap but neither took nor refused the
   answer, so `regionLabels.e2e.ts:159` (unseeded) timed out; a rerun passed and 76 local games did not repeat it. Find
   the race in the answer path (`src/vsAi/session.ts` `answer`). [12 Dec 2026, PR #1134 CI e2e (5)]
+  It flaked again on main (phone project, CI runs 49080117618 and 49090451731, 13 Dec): a second cause, since there the
+  "Whole map" click was blocked by the decision banner's asking card. The test is unseeded; check both causes. [13 Dec 2026]
 - At Instant move speed the lesson's "Log" step (Intervene chapter, "Both sides see every draw") is on screen for about
   30 ms: it lasts until the AI's next play, and the AI answers at once, so a player on Instant barely sees it. At
   Normal and slower speeds the move player holds it. Decide whether an Instant player should get it held a beat
@@ -133,17 +133,9 @@ request for any blockers, and deletes the numbers here.
 - The whole-game e2e specs (`laterEras`, `replayEras`, `eraStop`, `keyboard`, `mapPicking`, `regionHeader`) are
   pinned to seeds that any AI change reshuffles; #1117 re-picked six. [11 Dec 2026, #1117]
 
-- `AGENTS.md` "Archiving": the archiver must check a bullet has no comments, but no doc names the tool. Since #1115
-  only `notion-search`, `notion-fetch` and `notion-update-page` are allowed, so `notion-get-comments` would prompt in
-  an unattended run; say to use `notion-fetch` with `include_discussions`. [11 Dec 2026, reviewer on #1115]
-
 - `tools/hooks/hookspath-ask.test.mjs:513`: the "finishes fast: heredocs" tests allow 1000 ms, and took 1.4-2.6 s in
   two local `pnpm gate` runs on a docs-only branch while passing alone (562/562). Measure the hook's own work, not
   wall time under the gate's parallel load. [11 Dec 2026, notion-inbox PR's gate]
-- `docs/design/contingency-deck.md:7`, `core-loop.md:8`, `eras.md:7`, `sides.md:4`, `tutorial.md:4` still say
-  "change it in Notion and promote again"; Notion's design databases and the `promote` skill are retired, so they
-  should say the file itself is edited. [11 Dec 2026, notion-inbox PR]
-
 - `packages/app/src/testMode/testPlays.dom.test.tsx:65`: the two tests that look for the "Real game vs Medium AI, 3
   plays" button wait a single tick for the lazily loaded Test mode screen, which took about 490 ms on this PC. They
   failed in a local `pnpm gate` on code that had passed in CI, and passed when given 3 s. Wait for the button
@@ -259,18 +251,34 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - `watchCovers` finds the strips it watches for size changes once, when it starts; one that appears later is not watched
   (the view's next move still re-checks). `packages/app/src/game/map/coverPlaques.ts`. [11 Dec 2026, reviewer on #1034]
 - On a large screen (1200 px and up) the words under the hand strip's Discard and Removed buttons touch the buttons' edges
-  and each other (`packages/app/src/game/piles.css`, `.game .strip-pile` has `padding: 0`). Padding them costs 16 px of
+  and each other (`packages/app/src/game/piles.css`, `.game .strip-pile` has `padding: 0`; #1126's title says "pile words
+  get room", but it dropped the padding it tried). Padding them costs 16 px of
   strip width, which `largeScreen.e2e.ts` (8 px spare for card names at 1280x800) does not allow; give the strip room
   first, then pad. [11 Dec 2026, #1034 sweep]
 - `footRoom` (map/footRoom.ts, the zoom's room above the lasting chips and the card in play's tab) has no unit test, and no e2e
   shows the chips and the folded tab together on a large screen. [11 Dec 2026, reviewer on #1038]
 - `replayEras.e2e.ts` on the 1280x800 project reported "Turn your phone sideways to play" cut by 2 px (newsDesk, dashboard) on
   main too, before #1038; check whether CI sees it. [11 Dec 2026, #1038]
+- Test mode's Home skips the confirm that the game menu's Home asks for (`packages/app/src/testMode/`). [13 Dec 2026, W27 sweep]
+- The playing screen's card in play (`packages/app/src/game/playedCard.tsx:163`) has `role="dialog"`; check that it behaves as one (a name, focus, Escape) or give it a role that fits. [13 Dec 2026, W27 sweep]
+- The capped total (`scoring.maxMove`, #1096) may count a Quantum Computing push when a region's score ends the game exactly at the cap; check the edge in `packages/engine/src/scoring.ts` and the walk. [13 Dec 2026, W27 sweep]
+- `packages/app/src/vsAi/session.ts` (`save`): `saved.then(...)` has no rejection handler, so a rejected save is an unhandled rejection and `saveRefused` is never set. [13 Dec 2026, W27 sweep]
+- The `OnlineSetup` screen's prop path (the values it receives from its parent) is untested; only the default path is. [13 Dec 2026, W27 sweep]
+- The watch screen shows no notice when its connection is lost; a spectator sees a frozen game. [13 Dec 2026, W27 sweep]
+- The invite trigger's revoke (an invite withdrawn before it is taken) is untested in `packages/server`'s SQL tests. [13 Dec 2026, W27 sweep]
+- Nothing tests that a game against the AI and the tutorial lack Resign in the game menu. [13 Dec 2026, W27 sweep]
+- The Mailpit stack test needs the hook secret of the functions the stack serves, and does not say so when it is
+  missing. [13 Dec 2026, W27 sweep]
+- Sign-in and token requests (`transport/emailAuth.ts`, `AuthEndpoint.fetch`) still have no time-out; wrap them with `withTimeout` as the game and lobby requests now are. [12 Dec 2026, reviewer on #1163]
+- Nothing tests `keepWaiting` (`packages/server/src/queueAlerts.ts`, used by `submit.ts`; from #1170). [13 Dec 2026, W27 sweep]
+- A build check that `main.js` holds no inlined picture (#1150): a picture under the inline limit would grow the first download. [13 Dec 2026, W27 sweep]
+- The e2e helpers in `packages/app/e2e/answer.ts` no longer stop early on answer codes without a prefix. [13 Dec 2026, W27 sweep]
+- `RankedScreen.dom` "opens the game against the AI from the ranked screen" fails locally on this PC but passes in CI. [13 Dec 2026, W27 sweep]
+- The `homeBoxCentre` e2e at 2560x1440 timed out once on `mouse.wheel`; it passed on a rerun. [13 Dec 2026, W27 sweep]
 - Medium scores a realignment (`packages/ai/src/medium.ts`, `scoredAnswers`) on one guessed draw, as it scored an
   intervention before #1164, so its pick between realigning and intervening can still turn on the guess; weigh the
   draws as `drawnValue` does. A card in play that draws a Contingency number after the action does the same.
   [12 Dec 2026, #1164 test]
-- Sign-in and token requests (`transport/emailAuth.ts`, `AuthEndpoint.fetch`) still have no time-out; wrap them with `withTimeout` as the game and lobby requests now are. [12 Dec 2026, reviewer on #1163]
 - Medium as SAE played `e1-lio-006` (its event spends LIO 3 points, then raises Escalation) for points, event after,
   then intervened (Escalation 3 to 4); in the event LIO intervened in a battleground and the card's raise put SAE in
   crisis (tiers-sae-3, six-region game 2, on #1162). Main's Medium picks the same at each step; check whether

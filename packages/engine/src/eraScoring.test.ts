@@ -177,7 +177,7 @@ describe("winning on the track", () => {
     expect(after.public.status).toEqual({ kind: "over", winner: "lio", reason: "turnLimitReached" });
   });
 
-  it("an even track after the final era has no winner (the tie-break is not built yet)", () => {
+  it("an even track and an even tech race after the final era: no winner", () => {
     const state = playAnswers(start(), ANSWERS_PER_TURN * 2, rs);
     const { state: after } = step(withBoard(beforeEndOf(1, state), {}, 0));
     expect(after.public.score).toBe(0);
