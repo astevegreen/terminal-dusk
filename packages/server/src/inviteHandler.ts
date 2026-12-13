@@ -3,7 +3,7 @@
 // calls O5a's createInvite, previewInvite or joinInvite, and turns the outcome into a JSON reply. The host and
 // joiner always come from sign-in, never from the body. It does not log.
 import type { Side } from "@terminal-dusk/engine";
-import type { Platform } from "@terminal-dusk/host";
+import type { MatchDeadline, Platform } from "@terminal-dusk/host";
 import { jsonObject, preflight, refusal as refusalReply, reply, signedIn } from "./http.ts";
 import type { Authenticate, HttpReply, HttpRequest } from "./http.ts";
 import { createInvite, joinInvite, previewInvite } from "./invite.ts";
@@ -29,11 +29,12 @@ const STATUS: Partial<Record<InviteHandlerErrorCode, number>> = {
 };
 
 /**
- * One well-formed request body. `sides` and the value of `platform` are checked by createInvite (a bad one is
- * 422 `invalidInvite`); `platform` must at least be a string.
+ * One well-formed request body. `sides`, `deadline` and the value of `platform` are checked by createInvite (a bad
+ * one is 422 `invalidInvite`); `platform` must at least be a string. `deadline` is left out by a client that wants
+ * a game with no clock; a `deadline` that is present, even null, must be a valid one.
  */
 type Action =
-  | { action: "create"; sides: unknown; platform: string }
+  | { action: "create"; sides: unknown; platform: string; deadline: unknown }
   | { action: "preview"; code: string }
   | { action: "join"; code: string; side: Side | undefined };
 
@@ -62,7 +63,8 @@ async function handle(deps: InviteHandlerDeps, request: HttpRequest): Promise<Ht
     case "create": {
       const sides = action.sides as SideMode;
       const platform = action.platform as Platform;
-      const created = await createInvite(deps, { host: player, sides, platform, now: deps.now() });
+      const deadline = action.deadline as MatchDeadline | undefined;
+      const created = await createInvite(deps, { host: player, sides, platform, deadline, now: deps.now() });
       return answer(created, ({ code }) => ({ code }));
     }
     case "preview":
@@ -81,7 +83,10 @@ function parseBody(text: string): Action | null {
   if (parsed === null) return null;
   const { action, code, side } = parsed;
   if (action === "create") {
-    return typeof parsed.platform === "string" ? { action, sides: parsed.sides, platform: parsed.platform } : null;
+    if (typeof parsed.platform !== "string") return null;
+    // A `deadline` that is present, even null, goes on to createInvite to be checked; only a missing one is skipped.
+    const deadline = "deadline" in parsed ? parsed.deadline : undefined;
+    return { action, sides: parsed.sides, platform: parsed.platform, deadline };
   }
   if (typeof code !== "string" || code.length === 0) return null;
   if (action === "preview") return { action, code };

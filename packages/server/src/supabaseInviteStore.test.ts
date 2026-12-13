@@ -62,11 +62,20 @@ describe("SupabaseInviteStore.save", () => {
       host_id: HOST,
       mode: sides.mode,
       host_side: sides.mode === "host" ? sides.hostSide : null,
+      deadline_rule: null,
+      deadline_days: null,
       created_at: 5,
       joiner_id: null,
       match_id: null,
     };
     expect(calls).toEqual([{ call: "insert match_invite", args: row }]);
+  });
+
+  it("stores the deadline the host chose in its two columns", async () => {
+    const { db, calls } = fakeClient({ data: null, error: null });
+    const deadline = { rule: "graceThenLoss", days: 3 } as const;
+    expect(await new SupabaseInviteStore(db).save({ ...invite(), deadline })).toBe("saved");
+    expect(calls[0]!.args).toMatchObject({ deadline_rule: "graceThenLoss", deadline_days: 3 });
   });
 
   it("reports a clash when the code is taken (a unique violation)", async () => {
@@ -88,6 +97,23 @@ describe("SupabaseInviteStore.find", () => {
     expect((await store.find(CODE))!.accepted).toEqual({ joiner: JOINER, matchId: "match-9" });
   });
 
+  it("gives back the deadline the invite was saved with", async () => {
+    const deadline = { rule: "defaultAnswer", days: 7 } as const;
+    const row = inviteRowFor({ ...invite(), deadline });
+    expect(await new SupabaseInviteStore(fakeClient({ data: row, error: null }).db).find(CODE)).toEqual({
+      ...invite(),
+      deadline,
+      accepted: null,
+    });
+  });
+
+  it("gives an invite with no deadline fields when both columns are null", async () => {
+    const found = await new SupabaseInviteStore(fakeClient({ data: inviteRowFor(invite()), error: null }).db).find(
+      CODE,
+    );
+    expect("deadline" in found!).toBe(false);
+  });
+
   it("gives null for an unknown code", async () => {
     expect(await new SupabaseInviteStore(fakeClient({ data: null, error: null }).db).find(CODE)).toBeNull();
   });
@@ -96,6 +122,10 @@ describe("SupabaseInviteStore.find", () => {
     ["an unknown mode", { mode: "north", host_side: null }],
     ["host mode without a side", { mode: "host", host_side: null }],
     ["random mode with a side", { mode: "random", host_side: "lio" }],
+    ["a deadline rule that does not exist", { deadline_rule: "forfeit", deadline_days: 1 }],
+    ["a deadline length of 2 days", { deadline_rule: "lossOnTime", deadline_days: 2 }],
+    ["a deadline rule without a length", { deadline_rule: "lossOnTime", deadline_days: null }],
+    ["a deadline length without a rule", { deadline_rule: null, deadline_days: 3 }],
   ])("throws on a row with %s", async (_name, change) => {
     const row = { ...inviteRowFor(invite()), ...change };
     const store = new SupabaseInviteStore(fakeClient({ data: row, error: null }).db);
