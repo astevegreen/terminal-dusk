@@ -16,15 +16,21 @@ export interface Settling {
   /** The moving boxes as of the last frame, and when they last changed. */
   seen: string;
   changedAt: number;
-  /** When a search last ran for a spot something moved onto, which limits the next such search. */
-  searchedAt: number;
+}
+
+/** What `settle` asks of the screen on a moving frame: both are cheap box tests, never the free-spot search. */
+export interface Nearby {
+  /** Whether a spot lies clear of what is on the screen now. */
+  fits: (place: Place) => boolean;
+  /** A few fixed spots to move to when the kept one is covered (the corners of the free area). */
+  fallbacks: () => readonly Place[];
 }
 
 /**
  * The place for the panel: `fixed` is what a drag leaves alone, `moving` what a drag moves. `search` runs only for a
- * panel never placed, when `fixed` changed, when `moving` has held still for SETTLE_MS and differs from the search, or,
- * at most once every SETTLE_MS, when the last spot no longer `fits` (something moved onto it). A moving frame between
- * those keeps the last spot and runs no search, however long a drag lies over it.
+ * panel never placed, when `fixed` changed, or when `moving` has held still for SETTLE_MS and differs from the search:
+ * never on a moving frame. When something moves onto the kept spot meanwhile, the panel moves to the first of the
+ * fixed `fallbacks` that is clear (a box test each), or stays where it is when none is.
  */
 export function settle(
   last: Settling | undefined,
@@ -32,21 +38,19 @@ export function settle(
   moving: string,
   now: number,
   search: () => Place,
-  fits: (place: Place) => boolean = () => true,
+  near: Nearby = { fits: () => true, fallbacks: () => [] },
 ): Settling {
-  const found = (changedAt: number, searchedAt: number): Settling => ({
+  const found = (changedAt: number): Settling => ({
     fixed,
     placedFor: moving,
     place: search(),
     seen: moving,
     changedAt,
-    searchedAt,
   });
-  if (last?.fixed !== fixed) return found(now, Number.NEGATIVE_INFINITY);
+  if (last?.fixed !== fixed) return found(now);
   const changedAt = last.seen === moving ? last.changedAt : now;
-  if (last.placedFor !== moving) {
-    if (now - changedAt >= SETTLE_MS) return found(changedAt, last.searchedAt);
-    if (now - last.searchedAt >= SETTLE_MS && !fits(last.place)) return found(changedAt, now);
-  }
-  return { ...last, seen: moving, changedAt };
+  if (last.placedFor !== moving && now - changedAt >= SETTLE_MS) return found(changedAt);
+  const clear = last.placedFor === moving || near.fits(last.place);
+  const place = clear ? last.place : (near.fallbacks().find(near.fits) ?? last.place);
+  return { ...last, place, seen: moving, changedAt };
 }

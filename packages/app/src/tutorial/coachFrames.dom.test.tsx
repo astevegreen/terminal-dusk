@@ -43,21 +43,52 @@ describe("coach layout on moving frames", () => {
     expect(searches.count).toBe(2);
   });
 
-  it("places at once when a glowing country moves onto the kept spot", () => {
-    glow.left = 600;
+  it("runs no search for 60 moving frames with a glowing country on the kept spot, and one after it settles", () => {
     run(0);
-    glow.left = 100;
-    run(16);
-    expect(searches.count).toBe(2);
-  });
-
-  it("runs a search at most once every settle time while a drag lies over the kept spot", () => {
-    run(0);
-    // The country moves along the panel's own area for 60 frames, so the kept spot stays covered throughout.
     for (let i = 1; i <= 60; i++) {
       glow.left = 100 + (i % 2) * 5;
       run(i * 16);
     }
-    expect(searches.count).toBeLessThanOrEqual(1 + Math.ceil((60 * 16) / SETTLE_MS));
+    expect(searches.count).toBe(1);
+    run(60 * 16 + SETTLE_MS);
+    expect(searches.count).toBe(2);
+  });
+
+  it("moves the panel off a glowing country that moves onto it, without a search", () => {
+    run(0);
+    glow.left = 100;
+    run(16);
+    const panel = document.getElementById("panel")!;
+    const top = Number.parseFloat(panel.style.top);
+    expect(searches.count).toBe(1);
+    // The kept spot (top 70, 100 high) lay over the country at y 150-180; the panel has gone to a corner clear of it.
+    expect(top + 100 <= 150 || top >= 180).toBe(true);
+  });
+
+  it("moves the panel off an open card that is dragged onto the kept spot, without a search", () => {
+    const card = document.createElement("div");
+    card.className = "game-card-shown";
+    let rect = new DOMRect(600, 250, 200, 100);
+    card.getBoundingClientRect = () => rect;
+    document.querySelector("main")!.append(card);
+    run(0);
+    rect = new DOMRect(10, 70, 300, 100);
+    run(16);
+    const panel = document.getElementById("panel")!;
+    expect(searches.count).toBe(1);
+    const left = Number.parseFloat(panel.style.left);
+    const top = Number.parseFloat(panel.style.top);
+    const apart = left + 300 <= 10 || left >= 310 || top + 100 <= 70 || top >= 170;
+    expect(apart).toBe(true);
+  });
+
+  it("places at once when a glowing country appears, as a new step does", () => {
+    run(0);
+    document.querySelector("main")!.append(Object.assign(document.createElement("div"), { className: "dm-marker" }));
+    const second = document.querySelectorAll(".dm-marker")[1] as HTMLElement;
+    second.dataset.pick = "glow";
+    second.getBoundingClientRect = () => new DOMRect(50, 100, 40, 30);
+    run(16);
+    expect(searches.count).toBe(2);
   });
 });

@@ -42,13 +42,21 @@ describe("settle", () => {
     expect(state.fixed).toBe("b");
   });
 
-  it("places at once when something moves onto the kept spot, though the boxes are still moving", () => {
-    const search = vi.fn().mockReturnValueOnce(spot(10)).mockReturnValueOnce(spot(99));
-    let state = settle(undefined, "a", "m0", 0, search, () => true);
-    state = settle(state, "a", "m1", 16, search, () => true);
+  it("moves to a fallback spot, with no search, when something moves onto the kept spot mid-drag", () => {
+    const search = vi.fn(() => spot(10));
+    const near = { fits: (place: Place) => place.left !== 10, fallbacks: () => [spot(10), spot(99)] };
+    let state = settle(undefined, "a", "m0", 0, search, near);
+    for (let i = 1; i <= 60; i++) state = settle(state, "a", `m${i}`, i * 16, search, near);
     expect(search).toHaveBeenCalledTimes(1);
-    state = settle(state, "a", "m2", 32, search, (place) => place.left !== 10);
-    expect(search).toHaveBeenCalledTimes(2);
     expect(state.place).toEqual(spot(99));
+  });
+
+  it("keeps the spot when no fallback is clear either", () => {
+    const search = vi.fn(() => spot(10));
+    const near = { fits: () => false, fallbacks: () => [spot(50)] };
+    let state = settle(undefined, "a", "m0", 0, search, near);
+    state = settle(state, "a", "m1", 16, search, near);
+    expect(state.place).toEqual(spot(10));
+    expect(search).toHaveBeenCalledTimes(1);
   });
 });

@@ -84,30 +84,47 @@ function avoidance(page: ParentNode, area: Box): Box[][] {
   ];
 }
 
+/** The columns and rows of spots a panel may move to, with no search, while the map moves. */
+const GRID_COLS = 6;
+const GRID_ROWS = 4;
+
 /** What each panel was last placed for, so a still screen is not searched again every frame, nor a moving one (F5). */
 const placed = new WeakMap<HTMLElement, Settling>();
 
 function placeKept(panel: HTMLElement, input: Placing, avoid: Box[][], now: number): Place {
   // A drag moves the piece, the glowing countries and the boxes drawn over the map; the rest (the panel's size, the bars, the screen) decides a new place at once.
   const { target, ...rest } = input;
-  // A kept spot stays only while nothing moved onto it: the piece, a glowing country's middle, a chip or an open card.
+  const { area, width } = input;
+  // What a spot kept through a drag must not lie on: the piece, the chips and open cards (avoid[2]), the middles of
+  // the glowing countries (avoid[5]) and what keeps out.
+  const covered = [...input.keepOut, ...(target ? [target] : []), ...avoid[2]!, ...avoid[5]!];
   const fits = (place: Place): boolean => {
-    const spot: Box = {
-      left: place.left,
-      top: place.top,
-      right: place.left + input.width,
-      bottom: place.top + place.height,
-    };
-    const covered = [...input.keepOut, ...(target ? [target] : []), ...avoid.slice(-2).flat()];
+    const spot: Box = { left: place.left, top: place.top, right: place.left + width, bottom: place.top + place.height };
     return !covered.some((box) => overlaps(spot, box));
+  };
+  // A coarse grid of spots over the clear area (24 box tests, not the 8 px scan of placeClear), nearest the kept spot first.
+  const fallbacks = (): Place[] => {
+    const kept = placed.get(panel)?.place ?? { left: area.left, top: area.top, height: 0, beside: false };
+    const { height } = kept;
+    const spots: Place[] = [];
+    for (let row = 0; row < GRID_ROWS; row++) {
+      for (let col = 0; col < GRID_COLS; col++) {
+        const left = area.left + ((area.right - area.left - width) * col) / (GRID_COLS - 1);
+        const top = area.top + ((area.bottom - area.top - height) * row) / (GRID_ROWS - 1);
+        spots.push({ left, top, height, beside: target !== null });
+      }
+    }
+    const far = (spot: Place): number => Math.hypot(spot.left - kept.left, spot.top - kept.top);
+    return spots.sort((one, two) => far(one) - far(two));
   };
   const state = settle(
     placed.get(panel),
-    JSON.stringify(rest),
+    // Which things are there, not where: a country or chip that appears or goes is a new screen, not a drag.
+    JSON.stringify([rest, target === null, avoid.map((list) => list.length)]),
     JSON.stringify([target, avoid]),
     now,
     () => placeClear(input, avoid),
-    fits,
+    { fits, fallbacks },
   );
   placed.set(panel, state);
   return state.place;
