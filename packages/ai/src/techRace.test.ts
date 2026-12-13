@@ -37,11 +37,18 @@ function a17Map() {
   return { ...map, startingInfluence };
 }
 
+/**
+ * Easy as it played before #1164, when it could still play a rival's card into its own crisis: the menus below are
+ * the ones it reached then. A human can play that way too, so the states stay reachable, and the menus where a
+ * hopeless attempt cancels a rival's event come only from such games.
+ */
+const BEFORE_1164 = { ...EASY_WEIGHTS, avoidCrisis: false };
+
 /** Every state in Easy's six-region games `seeds` (on a17Map) that waits on an action menu offering a tech race attempt. */
 function techMenus(seeds: number[]): TestState[] {
   const menus: TestState[] = [];
   for (const seed of seeds) {
-    playEasy(FIRST_DECK_RULESET, newFirstDeckMapGame(seed, a17Map()), EASY_WEIGHTS, seededRandom(seed), {
+    playEasy(FIRST_DECK_RULESET, newFirstDeckMapGame(seed, a17Map()), BEFORE_1164, seededRandom(seed), {
       applied: (before) => {
         if (techMenuSide(before) !== null) menus.push(before);
       },
@@ -52,8 +59,11 @@ function techMenus(seeds: number[]): TestState[] {
 
 // Seed 12 replaced seed 4 when the bid's winner began to choose its order (#1097): that changes every opening, and so
 // every game, and seeds 1-4 then held no menu where Medium takes a hopeless attempt that cancels a rival's event.
+// Seed 69 replaced seed 12 when the guess of the hidden cards kept to the eras already started (#1162): a smaller pool
+// draws the random numbers differently, so every Easy game moved, and seeds 1-35 then held no such menu. Seed 69 (not
+// 36, the first that did) also holds one once Medium weighs every draw of an intervention (#1164).
 // The menus are still all of Easy's tech race menus in these games.
-const MENUS = techMenus([1, 2, 3, 12]);
+const MENUS = techMenus([1, 2, 3, 69]);
 
 /** `state` with `side`'s own Contingency deck holding just `numbers`, in that order, and its bonus `bonus`. */
 function withDeck(state: TestState, side: Side, numbers: number[], bonus = false): TestState {

@@ -17,6 +17,8 @@ export const EASY_WEIGHTS: Weights = {
   odds: 4,
   /** Points per point of board value a placement adds (evaluate.ts, with Medium's board weights): Easy masses influence. */
   place: 1,
+  /** Never picks or plays a card into its own Escalation crisis while it has a safe answer (#1164, Decision 8). */
+  avoidCrisis: true,
 };
 
 /**

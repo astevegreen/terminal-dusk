@@ -11,6 +11,7 @@ import { CONNECTION_LOST, deadlineText, turnText } from "./gameText.ts";
 import { HeldDeadline, HeldTurnLine } from "./heldLines.tsx";
 import { LOBBY_REFUSAL } from "./lobbyText.ts";
 import type { OnlineGame, OnlineGameSnapshot } from "./onlineGame.ts";
+import { ResignItem } from "./ResignItem.tsx";
 import { RATING_WORDS, ratingChangeText } from "./ratingText.ts";
 import type { RatingChange } from "./ratingText.ts";
 
@@ -19,8 +20,8 @@ import { themeOfPage } from "../game/themes/eraTheme.ts";
 const TAP = { minHeight: 44, minWidth: 44 } as const;
 const BAR = { display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 } as const;
 
-/** What the view calls on the session: answer the waiting decision, and close it on Back. */
-export type OnlineGameActions = Pick<OnlineGame, "answer" | "close">;
+/** What the view calls on the session: answer the waiting decision, resign, and close it on Back. */
+export type OnlineGameActions = Pick<OnlineGame, "answer" | "close" | "resign">;
 
 export type OnlineGameViewProps = {
   snapshot: OnlineGameSnapshot;
@@ -125,6 +126,9 @@ export function OnlineGameView({
           menu={
             <>
               {backButton}
+              {turn !== "over" && game?.resign && snapshot.answering !== true && (
+                <ResignItem onResign={() => void game.resign?.()} />
+              )}
               <HeldTurnLine turn={turn} frame={frame} />
               {lines(<HeldDeadline deadline={timed} seq={seq} />)}
             </>

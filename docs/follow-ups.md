@@ -65,9 +65,6 @@ request for any blockers, and deletes the numbers here.
   before the app sees the next frame and the app may not compare frames, so it needs an engine event at the turn's end
   (a `credibilityExcused` event, with its `eventPresentation.ts` entry in the same pull request).
   [12 Dec 2026, #1152: the counter and the tutorial line are done]
-- The app's fake server (`packages/app/src/transport/test/fakeSupabase.ts:25`) still answers `notPlayer` with 403;
-  the real submit function now answers a caller outside the match with the unknown match's 404. Make the fake
-  match it (10 Dec, reviewer on the server-fn-hardening branch).
 - The Electron and Capacitor shells, once built, need their own content security policy (a meta tag, or Electron's
   session headers): they never read the web build's `_headers` (`packages/app/securityHeaders.ts`). [10 Dec 2026,
   client and shells review]
@@ -149,17 +146,12 @@ request for any blockers, and deletes the numbers here.
   pipeline speedups item E]
 - `tools/gates/e2e-durations.json` is recorded by hand (`node tools/gates/e2e-shards.mjs --record <dir>...` from CI
   job logs); re-record when a shard drifts past a minute from the others. [4 Dec 2026, pipeline speedups item B]
-- The e2e tests on seed 6 (`bigScreenCompare`, `era1Game`, `eraStop` in `packages/app/e2e/`) pass, but with
-  Credibility on and the opening before turn 1 their games may end earlier than their comments say: check each one's
-  reach (`eraThemes` moved to seed 8 in #1073). [11 Dec 2026, #1074]
 - The balance tool's score summary (`tools/balance/score-stats.mjs`) does not count what an era scoring's cap
   (`maxMove`, #1112) held back, so its "points add up" tests take the cap off; count the held-back steps too.
   [12 Dec 2026, #1105 evidence; the Credibility part of the old bullet is done]
 - Re-run the free game's side balance after the Medium AI changes (W3, W6): at `da4a4844` LIO won 21.5% Medium v
   Medium and 25.7% Easy v Easy over 1,000 games each (`docs/proposals/intervention-review.md`, "Side balance"), and
   no balance run has measured the free game before. [12 Dec 2026, #1105 runs]
-- The AI's `boardValue` (`packages/ai/src/evaluate.ts:117-120`) adds every region's score with no era cap, so it
-  overvalues a big era swing now that one era's scoring moves the track at most 10 steps. [11 Dec 2026, #1112]
 - `tools/hooks/hookspath-ask.mjs` carries 7 sonarjs findings (4 regex-complexity, 2 super-linear regexes, 1
   cognitive-complexity) and its test 1 publicly-writable-directories, baselined in `eslint-suppressions.json`
   because the file is a byte-identical copy from Korean. Fix them in the root copy, port it to every repo, then
@@ -283,3 +275,11 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - The e2e helpers in `packages/app/e2e/answer.ts` no longer stop early on answer codes without a prefix. [13 Dec 2026, W27 sweep]
 - `RankedScreen.dom` "opens the game against the AI from the ranked screen" fails locally on this PC but passes in CI. [13 Dec 2026, W27 sweep]
 - The `homeBoxCentre` e2e at 2560x1440 timed out once on `mouse.wheel`; it passed on a rerun. [13 Dec 2026, W27 sweep]
+- Medium scores a realignment (`packages/ai/src/medium.ts`, `scoredAnswers`) on one guessed draw, as it scored an
+  intervention before #1164, so its pick between realigning and intervening can still turn on the guess; weigh the
+  draws as `drawnValue` does. A card in play that draws a Contingency number after the action does the same.
+  [12 Dec 2026, #1164 test]
+- Medium as SAE played `e1-lio-006` (its event spends LIO 3 points, then raises Escalation) for points, event after,
+  then intervened (Escalation 3 to 4); in the event LIO intervened in a battleground and the card's raise put SAE in
+  crisis (tiers-sae-3, six-region game 2, on #1162). Main's Medium picks the same at each step; check whether
+  `safetyScore` (`packages/ai/src/safety.ts`) counts the rival's spend inside such an event. [12 Dec 2026, #1172 tiers test]

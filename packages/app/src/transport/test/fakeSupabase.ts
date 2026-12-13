@@ -22,7 +22,9 @@ export type FakeRequest = {
 type EventRow = { match_id: string; seq: number; viewer: Viewer; events: unknown[]; stand_in: string | null };
 
 const VIEWERS: readonly Viewer[] = ["lio", "sae", "spectator"];
-const STATUS: Record<string, number> = { notPlayer: 403, staleSeq: 409 };
+const STATUS: Record<string, number> = { staleSeq: 409 };
+/** The real submit function's reply to an unknown match, and to a caller outside the match, word for word. */
+const NO_MATCH = "There is no match with that id.";
 const copy = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 const reply = (status: number, body: unknown): FetchReply => ({
   ok: status >= 200 && status < 300,
@@ -159,10 +161,10 @@ export function createFakeSupabase(
     return reply(200, rows);
   };
 
-  const refusal = (code: string): FetchReply =>
+  const refusal = (code: string, message = `refused: ${code}`): FetchReply =>
     reply(STATUS[code] ?? (code === "notSignedIn" ? 401 : code === "matchNotFound" ? 404 : 422), {
       ok: false,
-      error: { code, message: `refused: ${code}` },
+      error: { code, message },
     });
 
   const serveSubmit = (request: FakeRequest): FetchReply => {
@@ -170,7 +172,7 @@ export function createFakeSupabase(
     const player = caller(request.headers);
     if (typeof player !== "string") return refusal("notSignedIn");
     const body = request.body as { matchId?: unknown; submission?: Record<string, unknown> };
-    if (body.matchId !== config.matchId) return refusal("matchNotFound");
+    if (body.matchId !== config.matchId) return refusal("matchNotFound", NO_MATCH);
     const s = body.submission ?? {};
     const submission = (
       s.resign === true
@@ -178,6 +180,10 @@ export function createFakeSupabase(
         : { player, decisionId: s.decisionId, expectedSeq: s.expectedSeq, value: s.value }
     ) as Submission;
     const outcome = apply(submission);
+    // The real submit function hides the match from a caller outside it: the unknown match's 404, word for word.
+    if (!outcome.ok && outcome.error.code === "notPlayer") {
+      return refusal("matchNotFound", NO_MATCH);
+    }
     if (!outcome.ok) return refusal(outcome.error.code);
     return reply(200, { ok: true, seq: outcome.value.record.seq });
   };

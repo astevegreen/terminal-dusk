@@ -6,6 +6,7 @@
 import { reconstruct } from "@terminal-dusk/engine";
 import type { AnswerValue, PlayerView, Ruleset, Side } from "@terminal-dusk/engine";
 import { bidAnswer } from "./bid.ts";
+import { namedCard } from "./easy.ts";
 import { guessHidden, withRivalPick } from "./guess.ts";
 import { bestScored, scoredAnswers } from "./medium.ts";
 import { orderAnswer } from "./openingOrder.ts";
@@ -13,6 +14,7 @@ import { openingPick, placingOpening } from "./openingPlace.ts";
 import type { Scored } from "./medium.ts";
 import { seededRandom } from "./random.ts";
 import { rollout } from "./rollout.ts";
+import { certainCrisis } from "./safety.ts";
 import type { HardWeights } from "./types.ts";
 
 /** Milliseconds from some fixed moment; only differences are used. */
@@ -21,6 +23,24 @@ export type Clock = () => number;
 /** The answers a search tries: playing a card, or passing up Hypersonics' extra play. */
 const searched = (answer: AnswerValue): boolean =>
   answer.kind === "chooseCard" || answer.kind === "playCardAs" || answer.kind === "pass";
+
+/**
+ * The answers worth searching: every one but those that bring `side` a crisis whatever the rival does (certainCrisis),
+ * unless all of them do. A playout can rate a sure crisis above a safe card on its luck; Decision 8's Hard never loses
+ * to its own crisis (#1164's arena replay: seed w12l, game 38, a rival +1 card played at Escalation 5).
+ */
+export function withoutSureCrises(
+  ruleset: Ruleset,
+  view: PlayerView,
+  side: Side,
+  ranked: AnswerValue[],
+): AnswerValue[] {
+  const safe = ranked.filter((answer) => {
+    const card = namedCard(ruleset, answer);
+    return card === null || !certainCrisis(ruleset, view, side, card, answer);
+  });
+  return safe.length > 0 ? safe : ranked;
+}
 
 /** `scored`'s answers from Medium's best to worst; ties keep their legal-answer order. */
 const byScore = (scored: readonly Scored[]): AnswerValue[] =>
@@ -54,7 +74,7 @@ export function hardAnswer(
   if (scored === null) return null;
   if (placingOpening(view, side)) return openingPick(view, side, scored, weights.openingSlack, random);
   if (!scored.every((entry) => searched(entry.answer))) return bestScored(scored);
-  const candidates = byScore(scored).slice(0, weights.candidates);
+  const candidates = withoutSureCrises(ruleset, view, side, byScore(scored)).slice(0, weights.candidates);
   if (candidates.length <= 1) return candidates[0] ?? null;
   const { totals, finished } = playOutGuesses(ruleset, view, side, weights, random, candidates, now);
   if (finished === 0) return candidates[0]!;

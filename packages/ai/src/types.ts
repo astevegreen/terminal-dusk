@@ -1,6 +1,6 @@
 // Shared types of the AI package.
 
-/** How the evaluation weighs what it knows. Plain numbers, so a tier is just a data object. */
+/** How the evaluation weighs what it knows. Plain numbers and flags, so a tier is just a data object. */
 export type Weights = {
   ops: number;
   rivalCard: number;
@@ -11,6 +11,11 @@ export type Weights = {
    * picks among interventions on the noise alone, as before #1090.
    */
   odds?: number;
+  /**
+   * Easy only (#1164): a card answer that would be the side's own Escalation crisis, at once or forced later this turn
+   * (Medium's safety check, safety.ts), is skipped while a safe answer is legal. Left out, Easy may blunder into one.
+   */
+  avoidCrisis?: boolean;
   /** Easy only (#1090, #1104): for a placement, times how much better it leaves the board (boardValue). Left out, 0. */
   place?: number;
 };
