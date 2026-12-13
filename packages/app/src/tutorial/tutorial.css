@@ -39,6 +39,7 @@
 }
 /* More words below: they fade out at the bottom edge, until the end is scrolled to (coachCue.ts, audit G1). */
 .tutorial-coach-body[data-more="true"] {
+  -webkit-mask-image: linear-gradient(to bottom, currentcolor calc(100% - 22 * var(--ui-px)), transparent);
   mask-image: linear-gradient(to bottom, currentcolor calc(100% - 22 * var(--ui-px)), transparent);
 }
 .tutorial-coach-actions {

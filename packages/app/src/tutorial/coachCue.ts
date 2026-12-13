@@ -9,6 +9,7 @@ export const hasMore = (body: HTMLElement): boolean => body.scrollHeight - body.
 
 /** Keeps `data-more` on `body` true exactly while there is more to scroll to. Written on the element, not through React. */
 export function useScrollCue(body: RefObject<HTMLElement | null>): void {
+  // No dependency list, on purpose: it measures again after every render, which is how new words are noticed.
   useLayoutEffect(() => {
     const element = body.current;
     if (!element) return;
