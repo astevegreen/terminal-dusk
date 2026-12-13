@@ -69,7 +69,6 @@ export type MarkerProps = {
   on?: MarkerHandlers | undefined;
 };
 
-/** Where a home box's centre goes, as CSS: on `at`, the end of its links (homeBoxes.css centres the box on it). */
 /** The draw beside a country (#903): the number alone, named for a screen reader when it is a Contingency draw (#1027). */
 function DrawChip({ fx }: Readonly<{ fx: CountryFx }>) {
   const label = fx.chipName ? { role: "img", "aria-label": fx.chipName } : { "aria-hidden": true };
@@ -80,6 +79,7 @@ function DrawChip({ fx }: Readonly<{ fx: CountryFx }>) {
   );
 }
 
+/** Where a home box's centre goes, as CSS: on `at`, the end of its links (homeBoxes.css centres the box on it). */
 export const placeOf = (at: Point) => ({ left: at.x, top: at.y });
 
 const SIDE_TEXT: Readonly<Record<string, string>> = { lio: "LIO controls it", sae: "SAE controls it" };
