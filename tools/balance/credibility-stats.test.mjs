@@ -124,10 +124,11 @@ function shippedUncapped() {
 
 test("on the shipped map, regions, crises and credibility gaps add up to the track's whole move", () => {
   assert.notEqual(scenarioConfig("six-region").setup.map.credibility, undefined, "the shipped map has Credibility");
-  // Seed b34, games 4 (a LIO gap) and 22 (a SAE gap): found by playing games 0-29; both end after the last era.
+  // Seed b34, games 73 (a LIO gap) and 27 (a SAE gap): found by playing games 0-149; both end after the last era.
+  // (Games 4 and 22 until the AI's guess kept to the eras already started, #1162, which moved every game.)
   for (const [i, moved] of [
-    [4, 1],
-    [22, -1],
+    [73, 1],
+    [27, -1],
   ]) {
     const game = playBalanceGame("b34", i, shippedUncapped());
     assert.equal(game.score.how, "ahead");
