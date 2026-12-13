@@ -114,19 +114,30 @@ export const LEVEL_WORDS: Record<RegionLevel, string> = {
 };
 
 /**
- * The era's cap on how far one scoring moves the track, when it was reached by region number `at` (the whole scoring
- * when `at` is left out): the regions' running net worth, as the engine counts it (scoring.ts), is past the cap. The
- * events carry the points, so this only adds them up (#1156, B4). Null when the map has no cap or it was not reached.
+ * Quantum Computing's push on the scoring's net worth (the engine's `quantumMove`, scoring.ts, which is not exported):
+ * 1 towards the side whose tech race marker sits at its end of the track, else 0. It is read from the frame's public
+ * part because a push the cap swallows leaves no `scoreChanged` event to count.
  */
-export function cappedAt(batch: ScoringBatch, pub: PublicState, at: number = batch.regions.length - 1): number | null {
+function quantumPush(pub: PublicState): number {
+  const end = pub.map?.techRace?.steps.length;
+  if (pub.techRace === undefined || end === undefined || Math.abs(pub.techRace.marker) !== end) return 0;
+  return Math.sign(pub.techRace.marker);
+}
+
+/**
+ * The era's cap on how far one scoring moves the track, when it holds the track back once region number `at` has
+ * scored (the whole scoring, Quantum Computing's push included, when `at` is left out). The engine (scoring.ts) keeps
+ * the net worth of everything scored so far and puts the track at that worth held to the cap, so the cap holds only
+ * while the running net is itself past it: a later region for the other side can bring the net back inside the cap.
+ * The events carry the points, so this only adds them up (#1156, B4). Null when the map has no cap or it did not hold.
+ */
+export function cappedAt(batch: ScoringBatch, pub: PublicState, at?: number): number | null {
   const cap = pub.map?.scoring?.maxMove;
   if (cap === undefined) return null;
   let worth = 0;
-  for (const region of batch.regions.slice(0, at + 1)) {
-    worth += region.sae - region.lio;
-    if (Math.abs(worth) > cap) return cap;
-  }
-  return null;
+  for (const region of batch.regions.slice(0, (at ?? batch.regions.length - 1) + 1)) worth += region.sae - region.lio;
+  if (at === undefined) worth += quantumPush(pub);
+  return Math.abs(worth) > cap ? cap : null;
 }
 
 /** The short form, for the region card, which has no room for a line of its own. */

@@ -104,7 +104,7 @@ describe("an era's scoring walks through the regions, then shows its total (#777
     expect(text).toContain("moves from");
   });
 
-  it("says the era's cap held the track back, on the region that passed it and on the total, and not without a cap (#1156)", async () => {
+  it("says the era's cap held the track back, on the region that passed it, and not without a cap (#1156)", async () => {
     const start = first();
     const capped = (maxMove: number): Frame => ({
       ...start,
@@ -118,9 +118,42 @@ describe("an era's scoring walks through the regions, then shows its total (#777
     expect(card()!.querySelector('[data-testid="scoring-capped"]')!.textContent).toBe("Capped at 3.");
     await click("Next region");
     await click("Show the total");
-    expect(total()!.textContent).toContain("Capped at 3.");
+    // East's +3 brings the net back to -1, inside the cap: the total says nothing of it.
+    expect(total()!.querySelector('[data-testid="scoring-capped"]')).toBeNull();
+  });
+
+  it("says the cap only while the running net is past it: a later region the other way pulls the track back inside", async () => {
+    const start = first();
+    const withCap = (maxMove: number): Frame => ({
+      ...start,
+      view: { ...start.view, public: { ...start.view.public, map: { ...map, scoring: { ...scoring, maxMove } } } },
+    });
+    // SAE +12 puts the track at +10 (the cap); LIO +5 then pulls it back to +7.
+    const pullBack = [scored("west", 0, 12), moved(0, 10), scored("east", 5, 0), moved(10, 7)];
+    await show(withCap(10));
+    await show(after(withCap(10), pullBack));
+    expect(card()!.querySelector('[data-testid="scoring-capped"]')!.textContent).toBe("Capped at 10.");
+    await click("Next region");
+    expect(card()!.querySelector('[data-testid="scoring-capped"]')).toBeNull();
+    await click("Show the total");
+    expect(total()!.textContent).toContain("moved from even to SAE 7");
+    expect(total()!.querySelector('[data-testid="scoring-capped"]')).toBeNull();
+  });
+
+  it("says the cap on a total that really ends at it", async () => {
+    const start = first();
+    const withCap = (maxMove: number): Frame => ({
+      ...start,
+      view: { ...start.view, public: { ...start.view.public, map: { ...map, scoring: { ...scoring, maxMove } } } },
+    });
+    await show(withCap(10));
+    await show(after(withCap(10), [scored("west", 0, 12), moved(0, 10), scored("east", 1, 0)]));
+    await click("Next region");
+    expect(card()!.querySelector('[data-testid="scoring-capped"]')!.textContent).toBe("Capped at 10.");
+    await click("Show the total");
+    expect(total()!.querySelector('[data-testid="scoring-capped"]')!.textContent).toBe("Capped at 10.");
     expect(total()!.querySelector('[data-testid="scoring-capped"]')!.getAttribute("title")).toBe(
-      "Capped: the score track moves at most 3 steps in one era's scoring.",
+      "Capped: the score track moves at most 10 steps in one era's scoring.",
     );
   });
 
