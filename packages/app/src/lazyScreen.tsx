@@ -1,5 +1,5 @@
 // Screens the first page load does not need are fetched when first opened (#1031). Vite splits each `import()` into its
-// own file. A screen already fetched renders at once, so a test that calls preloadScreens() first keeps its checks
+// own file. A screen already fetched renders at once, so a test that calls a screen's preload() (test/preloadOnly.ts) first keeps its checks
 // synchronous. While one is fetched, React shows the nearest Suspense fallback, which has no words (App.tsx).
 import { useReducer } from "react";
 import type { ComponentType, ReactElement } from "react";
@@ -28,7 +28,7 @@ export function lazyScreen<P extends object>(load: () => Promise<ComponentType<P
     return pending;
   };
   preloads.push(preload);
-  return function LazyScreen(props: Readonly<P>): ReactElement {
+  function LazyScreen(props: Readonly<P>): ReactElement {
     const [, again] = useReducer((n: number) => n + 1, 0);
     if (!loaded) {
       // A fetch that failed while this screen was being opened says so, with a button that asks again. One that
@@ -53,10 +53,12 @@ export function lazyScreen<P extends object>(load: () => Promise<ComponentType<P
     }
     const Screen = loaded;
     return <Screen {...(props as P)} />;
-  };
+  }
+  // `preload` fetches just this screen, for a test that opens one screen and checks it at once.
+  return Object.assign(LazyScreen, { preload });
 }
 
-/** Fetches every lazy screen now: for tests that open one and check it at once, and for a shell that wants them cached. */
+/** Fetches every lazy screen now: for the app on start, so every screen is cached. */
 export async function preloadScreens(): Promise<void> {
   await Promise.all(preloads.map((preload) => preload()));
 }

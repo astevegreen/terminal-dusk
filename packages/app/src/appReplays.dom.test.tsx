@@ -4,7 +4,6 @@
 // anon-key replay loader), and Back from the viewer comes back to the list; with no online play in the build, the
 // screen says so. The watch screen is stood in for, so the test reads exactly what the App gives it.
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { preloadScreens } from "./lazyScreen.tsx";
 import { App } from "./App.tsx";
 import type { OnlineSetup } from "./online/OnlineScreen.tsx";
 import type { SignIn } from "./online/signIn.ts";
@@ -13,6 +12,11 @@ import { OTHER, PLAYER, TOKEN, createFakeLobby } from "./online/test/fakeLobby.t
 import type { WatchScreenProps } from "./online/watch/WatchScreen.tsx";
 import { memoryStore } from "./platform/storage.ts";
 import { settle, testScreen } from "./test/screen.ts";
+import { ReplaysScreen, WatchRoute } from "./lazyScreens.tsx";
+import { preloadOnly } from "./test/preloadOnly.ts";
+
+// Only the screens these tests open are fetched (#1184), so they check at once.
+beforeAll(() => preloadOnly(ReplaysScreen, WatchRoute));
 
 const given: WatchScreenProps[] = [];
 vi.mock("./online/watch/WatchScreen.tsx", () => ({
@@ -52,9 +56,6 @@ const ROW = {
 const app = (online?: OnlineSetup) => (
   <App clock={() => NOW} newSeed={() => "s"} newAiSeed={() => 1} {...(online ? { online } : {})} signIn={signIn} />
 );
-
-// The screens off the first load (#1031) are fetched once, so each test below finds them at once.
-beforeAll(preloadScreens);
 
 describe("the home menu's Replays", () => {
   it("lists the finished game, opens it in the watch link's viewer, and Back returns to the list", async () => {

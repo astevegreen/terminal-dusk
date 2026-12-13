@@ -4,7 +4,6 @@
 // delete account) only while signed in.
 import { act } from "react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { preloadScreens } from "../lazyScreen.tsx";
 import { App } from "../App.tsx";
 import { appGames } from "../appGames.ts";
 import { SoundSettingsContext } from "../audio/soundControls.tsx";
@@ -17,6 +16,11 @@ import { PLAYER, TOKEN, createFakeLobby } from "../online/test/fakeLobby.ts";
 import { memoryStore } from "../platform/storage.ts";
 import { settle, testScreen } from "../test/screen.ts";
 import { TIER_KEY } from "../vsAi/difficulty.tsx";
+import { SettingsScreen } from "../lazyScreens.tsx";
+import { preloadOnly } from "../test/preloadOnly.ts";
+
+// Only the screens these tests open are fetched (#1184), so they check at once.
+beforeAll(() => preloadOnly(SettingsScreen));
 
 const { screen, render, button, press } = testScreen();
 const props = { clock: () => 0, newSeed: () => "s", newAiSeed: () => 1 };
@@ -59,9 +63,6 @@ const radio = (name: string): HTMLInputElement => {
   expect(label, `a "${name}" radio`).toBeDefined();
   return label!.querySelector("input")!;
 };
-
-// The screens off the first load (#1031) are fetched once, so each test below finds them at once.
-beforeAll(preloadScreens);
 
 describe("opening Settings", () => {
   it("is an entry on the home menu, opens the screen, and Back returns home", async () => {
