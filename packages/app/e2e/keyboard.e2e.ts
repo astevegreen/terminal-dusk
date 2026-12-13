@@ -14,7 +14,7 @@ import {
   takenOrRefused,
   yourDecision,
 } from "./answer.ts";
-import { focusDrops, watchFocus } from "./focusWatch.ts";
+import { focusDrops, focusFaults, watchFocus } from "./focusWatch.ts";
 import { menuBody } from "./menu.ts";
 import { OWNER_PAGE, fixRandom } from "./start.ts";
 
@@ -212,6 +212,8 @@ test("keyboard only: start a game against the AI, play it to Game over, then wat
   await expect(gameOver).toBeVisible();
   // Focus was never left on the page for half a second, so the next Tab never started again from the top (#1041).
   expect(await focusDrops(page)).toEqual([]);
+  // Every control the keyboard reached showed a focus ring and had a name (B59).
+  expect(await focusFaults(page)).toEqual([]);
   await expect(page.getByText(/^AI refused:/)).toHaveCount(0);
 
   // Watch replay, the replay's Close and New game are in the strip's menu (#770).
@@ -228,4 +230,13 @@ test("keyboard only: start a game against the AI, play it to Game over, then wat
   await tabTo(page, "Menu");
   await page.keyboard.press("Enter");
   await expect(menuBody(page).getByRole("button", { name: "New game" })).toBeVisible();
+});
+
+test("keyboard only: focus has a place while the game starts, with the CPU slowed 4x (B21)", async ({ page }) => {
+  await watchFocus(page);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  await startByKeyboard(page);
+  expect(await focusDrops(page)).toEqual([]);
+  expect(await focusFaults(page)).toEqual([]);
 });
