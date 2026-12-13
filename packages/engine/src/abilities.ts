@@ -3,6 +3,7 @@
 // - Resilient institutions: up to `perTurn` times a turn, a draw from the side's own Contingency deck that shows a 1
 //   is set aside, as an ordinary draw, and the side draws again (contingency.ts); that second draw stands, even a 1. Never the crisis draw (owner,
 //   21 Nov 2026: "Take all"), which uses drawPlain and so neither triggers it nor uses it up. Never the World deck.
+//   Nor, in the same way, a card's draw whose 1 is the side's best result (drawOutlook.ts; #1201).
 //   In a card's event it covers only a draw from the side's own deck in a card that side played (contingency.ts,
 //   bonusSide; contingency-deck.md).
 // - Unified command: after the side plays its own card for its event (play.ts, play), the next card it plays for its
@@ -69,7 +70,8 @@ export const abilityState = (setup: Setup): { abilities?: Record<Side, AbilitySt
 /**
  * True when `side`, the side whose bonuses apply to this draw from `deck` (none: no one's), has Resilient
  * institutions left this turn and the draw showed a 1: the use is counted and an abilityRedraw event says so, and
- * the caller draws again.
+ * the caller draws again. `oneStands`, asked only then, is true when a 1 is the side's best result in this card's
+ * event (drawOutlook.ts, #1201): then the 1 stands, as in the crisis draw, with no event and the use left.
  */
 export function takeRedraw(
   state: GameState,
@@ -77,10 +79,12 @@ export function takeRedraw(
   deck: DeckId,
   value: number,
   events: GameEvent[],
+  oneStands?: (side: Side) => boolean,
 ): boolean {
   if (value !== REDRAWN || side === undefined) return false;
   const ability = state.public.abilities?.[side];
   if (ability?.id !== "resilientInstitutions" || ability.used >= ability.perTurn) return false;
+  if (oneStands?.(side) === true) return false;
   ability.used += 1;
   events.push({ kind: "abilityRedraw", visibility: "public", side, deck, setAside: value });
   return true;

@@ -4,7 +4,7 @@ Promoted on 2026-10-16 from the Decided section of the Notion page "Eras", plus 
 day. Promoted again on 2026-11-21 with the turns per era, the free player's game and the 2025–2027 scenario's
 length (owner, in chat: "Take all recommendations", on docs/proposals/era-lengths.md). The era names were
 added on 2026-11-26 (owner, in chat). From now on this file is the
-source of truth; change it in Notion and promote again.
+source of truth; edit it here.
 
 ## The base game
 

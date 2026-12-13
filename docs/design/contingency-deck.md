@@ -4,7 +4,7 @@ Promoted on 2026-10-17 from the Notion page "Outcome deck (replaces dice)": the 
 16 Oct), and the owner's 17 Oct calls on the reshuffle, what players see, whose deck and the name. Two answers
 the owner gave while promoting are marked "(owner, 17 Oct, promoting)". Promoted again on 2026-10-19 with the
 owner's 19 Oct calls: reshuffle when two cards are left, the World deck, and realignments keeping their own
-decks. From now on this file is the source of truth; change it in Notion and promote again.
+decks. From now on this file is the source of truth; edit it here.
 
 ## No dice
 
@@ -72,7 +72,8 @@ Owner, 26 Nov 2026, in chat (the question was left for later on 19 Oct).
   the card (owner, 26 Nov 2026, in chat: "No redraw"). The card data marks such a draw with `madeFor`, the side it
   is made for; a draw without one is made for the player.
 - Today the only such bonus is LIO's Resilient institutions redraw (docs/design/sides.md); modifiers that change
-  a drawn number follow the same rule when they come.
+  a drawn number follow the same rule when they come. Even on a draw it covers, the redraw leaves a 1 that is the
+  side's best result, as it leaves the crisis draw (docs/design/sides.md; #1201).
 - Draws outside card events (interventions, realignments and their defending draws, the tech race) and crisis
   draws keep their own rules.
 

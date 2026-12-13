@@ -42,7 +42,7 @@ export function startTurn(state: GameState, events: GameEvent[], budget: Budget)
 }
 
 /**
- * One side's opening pick under Quantum Computing (docs/design/tech-race.md, "The opening-card power"). The rival's
+ * One side's opening pick under Quantum Computing (docs/design/tech-race.md, "The lead-card power"). The rival's
  * card leaves its hand face up for `inPlay`, where the holder sees it, and the holder picks; nothing is held
  * secretly between the two. The holder's pick then reveals both in the usual order (revealOpening).
  */

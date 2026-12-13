@@ -1,6 +1,6 @@
 # Terminal Dusk — Claude Code Workflow
 
-Exported from the Notion page "Terminal Dusk — Claude Code Workflow" on 2026-10-16.
+Exported from the Notion page "Terminal Dusk — Claude Code Workflow" on 2026-10-16. This file is now the source of truth; edit it here, not in Notion.
 
 ## At a glance
 
@@ -110,7 +110,7 @@ Every piece of work is a GitHub issue written as a spec, sized to finish in one 
 
 **From decision to merged code**
 
-1. In an evening session, the `plan-tasks` skill (Opus) breaks a promoted decision into issues, in dependency order.
+1. In an evening session, the `plan-tasks` skill (Opus) breaks a decided design (a file in `docs/design/`) into issues, in dependency order.
 2. An `agy` job asks Gemini to audit the new specs for gaps, contradictions with `docs/architecture.md`, and missing edge cases. It comments on each issue.
 3. You skim the comments, ask Claude to fold in the valid ones, and add `ready`.
 4. The night shift builds `ready` issues one at a time and opens a pull request for each.
@@ -385,7 +385,7 @@ GEMINI.md                     Gemini's read-only role
 docs/
   architecture.md             the core decisions doc, exported as Markdown
   workflow.md                 this doc, exported as Markdown
-  design/                     promoted game rules, one file per topic
+  design/                     game rules, one file per topic
   repo-map.md                 generated on checkout, merge and install; not tracked
   research/                   Gemini briefs
 tools/
@@ -402,7 +402,7 @@ tools/
   workflows/                  ci.yml, nightly.yml, preview.yml
 ```
 
-Full drafts of every one of these files, with the reasoning, are in the Claude Code configuration doc (Notion).
+Full drafts of every one of these files, with the reasoning, were first drafted in the Claude Code configuration doc in Notion; the files in this repo are the source of truth now.
 
 The desktop app keeps scheduled tasks outside the repo, in `~/.claude/scheduled-tasks/`. Their instructions only call the repo's skills, so the procedures themselves stay versioned.
 

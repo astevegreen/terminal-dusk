@@ -5,7 +5,7 @@ gave that day. Promoted again the same day with four calls from the engine spec 
 the refill rule (owner, deck plan Owner questions 5 and 27), and on 2026-11-07 with the "No card left" rule
 (owner, in chat), and on 2026-11-21 with plays per turn (owner, in chat: "Take all recommendations"), and on
 2026-12-11 with the opening before turn 1 (owner, in chat: docs/proposals/opening-placement.md). From now on this
-file is the source of truth; change it in Notion and promote again.
+file is the source of truth; edit it here.
 
 ## Before turn 1: the opening
 
@@ -151,8 +151,6 @@ extra deadline, then loss on time; or "the game plays for a late player" (the de
 
 ## Not decided yet
 
-- How a turn ends. How many cards each player plays per turn is decided: 2 (owner, 21 Nov 2026, "Take all
-  recommendations"; "Card plays" above).
 - Scoring's numbers. When regions score and how the game is won are decided in docs/design/map-and-points.md
   (owner, 28 Oct): every region scores at each era's end, and there are no scoring cards. The Escalation track
   (formerly the tension track) is decided there too, except the parts that wait on scoring's numbers and the map; its tech race links are in docs/design/tech-race.md.
