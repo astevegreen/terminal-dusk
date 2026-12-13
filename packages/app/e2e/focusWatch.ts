@@ -27,8 +27,8 @@ export async function watchFocus(page: Page): Promise<void> {
         const text = [el.getAttribute("aria-label"), el.textContent, el.getAttribute("title")];
         if (text.some((t) => (t ?? "").trim() !== "")) return true;
         const by = el.getAttribute("aria-labelledby");
-        if (by !== null && by.split(" ").some((id) => (document.getElementById(id)?.textContent ?? "").trim() !== ""))
-          return true;
+        const named = by?.split(" ").some((id) => (document.getElementById(id)?.textContent ?? "").trim() !== "");
+        if (named === true) return true;
         const labels = (el as HTMLInputElement).labels;
         return Array.from(labels ?? []).some((l) => (l.textContent ?? "").trim() !== "");
       };
