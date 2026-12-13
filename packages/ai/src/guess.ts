@@ -2,6 +2,7 @@
 // Reads only the view and the ruleset; the randomness is passed in.
 import { DECKS } from "@terminal-dusk/engine";
 import type { AnswerValue, CardId, HiddenPart, PlayerView, Ruleset, SecretState, Side } from "@terminal-dusk/engine";
+import { unseenCards } from "./unseen.ts";
 
 /** Any fixed generator state: the AI never draws from the real one, and a guess only has to be well formed. */
 const PLACEHOLDER_RNG: SecretState["rng"] = [1, 2, 3, 4];
@@ -17,32 +18,15 @@ function shuffle<T>(items: readonly T[], random: () => number): T[] {
 }
 
 /**
- * The cards the viewer can see: its hand, the ones in play, discarded or removed from the game, and its own
- * unrevealed picks.
- */
-export function seenCards(view: PlayerView): Set<CardId> {
-  const seen = new Set<CardId>([
-    ...(view.mine?.hand ?? []),
-    ...view.public.inPlay,
-    ...view.public.discard,
-    ...view.public.removed,
-  ]);
-  for (const pick of view.mine?.picks ?? []) {
-    if (pick.value.kind === "chooseCard" || pick.value.kind === "playCardAs") seen.add(pick.value.card);
-  }
-  return seen;
-}
-
-/**
  * A hidden part consistent with `view`: the other side's hand and the draw pile are dealt at random from
- * the cards `side` cannot see, in the sizes the view's counts give. The opponent's picks and the future
+ * the cards `side` cannot see that can be in the game (unseenCards: only eras already started), in the sizes the
+ * view's counts give. The opponent's picks and the future
  * eras are left empty; each Contingency deck's order (the World deck's too) is a random order of the
  * numbers still in it.
  */
 export function guessHidden(ruleset: Ruleset, view: PlayerView, side: Side, random: () => number): HiddenPart {
-  const seen = seenCards(view);
   const unseen = shuffle(
-    ruleset.cards.map((card) => card.id).filter((id) => !seen.has(id)),
+    unseenCards(ruleset, view).map((card) => card.id),
     random,
   );
   const handSize = view.counts.hands[side === "lio" ? "sae" : "lio"];

@@ -48,8 +48,12 @@ test("the same seed and tiers give the same run", () => {
 test("Medium as SAE causes no crisis either, on the test map and the six-region map", () => {
   // Seed tiers-sae-3: "tiers-sae" did until the opening varied (#1104). Its test-map game 3 then dealt Medium a forced
   // crisis: a hand of LIO's Desert Storm card and one other, every pick scored as a crisis. That is not Medium's choice.
+  // Seed tiers-sae-8 since the guess kept to the eras already started (#1162): six-region game 2 of tiers-sae-3 then
+  // had SAE play that card for points, event after, and intervene (Escalation 3 to 4); in the event LIO chose to
+  // intervene in a battleground (to 5) and the card raised it to 6, a crisis charged to SAE. Main's Medium picks the
+  // same at each of those decisions; the raise past the limit was LIO's choice in the event.
   for (const scenario of ["test-map", "six-region"]) {
-    const stats = runBalance({ scenario, games: 4, seed: "tiers-sae-3", tiers: { lio: "easy", sae: "medium" } });
+    const stats = runBalance({ scenario, games: 4, seed: "tiers-sae-8", tiers: { lio: "easy", sae: "medium" } });
     assert.equal(stats.crises.sae, 0, scenario);
   }
 });

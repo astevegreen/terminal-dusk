@@ -1,12 +1,54 @@
 // Which cards a side has not seen yet, and what a card does to Escalation. Reads only the view and the ruleset.
-import type { CardDef, PlayerView, Ruleset, Side, Step } from "@terminal-dusk/engine";
+import type { CardDef, CardId, PlayerView, Ruleset, Side, Step } from "@terminal-dusk/engine";
 import { otherSide } from "./evaluate.ts";
-import { seenCards } from "./guess.ts";
 
-/** The cards the viewer has not seen: not in its hand, in play, discarded, removed or among its own picks. */
+/**
+ * The cards the viewer can see: its hand, the ones in play, discarded or removed from the game, and its own
+ * unrevealed picks.
+ */
+export function seenCards(view: PlayerView): Set<CardId> {
+  const seen = new Set<CardId>([
+    ...(view.mine?.hand ?? []),
+    ...view.public.inPlay,
+    ...view.public.discard,
+    ...view.public.removed,
+  ]);
+  for (const pick of view.mine?.picks ?? []) {
+    if (pick.value.kind === "chooseCard" || pick.value.kind === "playCardAs") seen.add(pick.value.card);
+  }
+  return seen;
+}
+
+/** How many cards the viewer cannot see: the draw pile and every hand but its own. */
+function hiddenCount(view: PlayerView): number {
+  return view.counts.deck + view.counts.hands.lio + view.counts.hands.sae - (view.mine?.hand.length ?? 0);
+}
+
+/**
+ * Whether `card`'s era has started (A3, #1162): the eras run in the map's battleground-list order and `public.era` is
+ * the current one, so an era at or before it has dealt its cards. Null when the era is not on the list (or there is
+ * no map), so nothing is known.
+ */
+function eraStarted(view: PlayerView, card: CardDef): boolean | null {
+  const lists = view.public.map?.battlegrounds;
+  const at = lists?.findIndex((l) => l.era === card.era) ?? -1;
+  const now = lists?.findIndex((l) => l.era === view.public.era) ?? -1;
+  return at < 0 || now < 0 ? null : at <= now;
+}
+
+/**
+ * The cards the viewer has not seen (not in its hand, in play, discarded, removed or among its own picks) that can be
+ * in the game: those of eras already started (eraStarted). When those are too few to fill the places the viewer cannot
+ * see, the cards of eras it cannot place join them, and then every unseen card, so a guess can always be dealt.
+ */
 export function unseenCards(ruleset: Ruleset, view: PlayerView): CardDef[] {
   const seen = seenCards(view);
-  return ruleset.cards.filter((card) => !seen.has(card.id));
+  const unseen = ruleset.cards.filter((card) => !seen.has(card.id));
+  const need = hiddenCount(view);
+  const started = unseen.filter((card) => eraStarted(view, card) === true);
+  if (started.length >= need) return started;
+  const placed = unseen.filter((card) => eraStarted(view, card) !== false);
+  return placed.length >= need ? placed : unseen;
 }
 
 /** How far the steps move Escalation in the worst case: up (a raise) and down (a lower), both 0 or more. */
