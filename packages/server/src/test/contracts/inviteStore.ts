@@ -101,7 +101,7 @@ export function inviteStoreContract(setup: () => InviteStoreHarness, timeout?: n
       const host = h.freshHost();
       const mine = (): Invite => ({ ...invite(h), host });
       const made = [0, 1, 2, 3, 4].map(mine);
-      for (const one of made) expect(await h.store.save(one)).toBe("saved");
+      expect(await Promise.all(made.map((one) => h.store.save(one)))).toEqual(made.map(() => "saved"));
       const sixth = mine();
       expect(await h.store.save(sixth)).toBe("full");
       expect(await h.store.find(sixth.code)).toBeNull();
