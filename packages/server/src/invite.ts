@@ -8,6 +8,7 @@ import type { HostEffect, HostError, MatchDeadline, Platform, PlayerId } from "@
 import { firstDeckRuleset, sixRegionMapConfig } from "@terminal-dusk/host/first-deck";
 import type { EntitlementStore } from "./entitlementStore.ts";
 import { inviteCode } from "./inviteCode.ts";
+import { isLive } from "./inviteStore.ts";
 import type { InviteStore, SideMode } from "./inviteStore.ts";
 import type { NotifyStore } from "./notifyStore.ts";
 import { queueAlerts } from "./queueAlerts.ts";
@@ -37,6 +38,8 @@ export type InviteErrorCode =
   | "invalidTime"
   | "illegalSide"
   | "inviteNotFound"
+  | "inviteExpired"
+  | "inviteLimit"
   | "ownInvite"
   | "sideRequired"
   | "sideNotChoosable"
@@ -97,16 +100,29 @@ export async function createInvite(
         ...(deadline === undefined ? {} : { deadline }),
       });
       if (saved === "saved") return { ok: true, value: { code } };
+      if (saved === "full")
+        return refuse(
+          "inviteLimit",
+          "You already have 5 open invites. Wait for a friend to join one, or for one to expire.",
+        );
     }
     return refuse("storageFailed", "No free invite code was found. Try again.");
   });
 }
 
-/** How the sides of an unused invite will be assigned. Never the host's id, a seed or any match data. */
-export async function previewInvite(deps: InviteDeps, code: string): Promise<InviteOutcome<{ sides: SideMode }>> {
+/**
+ * How the sides of an unused invite will be assigned. Never the host's id, a seed or any match data. With `now` it also
+ * refuses an expired invite; the handler always passes it, and `joinInvite` always checks.
+ */
+export async function previewInvite(
+  deps: InviteDeps,
+  code: string,
+  now?: number,
+): Promise<InviteOutcome<{ sides: SideMode }>> {
   return guarded(async () => {
     const found = typeof code === "string" ? await deps.invites.find(code) : null;
     if (found === null || found.accepted !== null) return notFound();
+    if (now !== undefined && !isLive(found.createdAt, now)) return expired();
     return { ok: true, value: { sides: sideModeOf(found.sides) ?? found.sides } };
   });
 }
@@ -125,6 +141,7 @@ export async function joinInvite(deps: InviteDeps, request: JoinInviteRequest): 
     if (side !== undefined && !isSide(side)) return refuse("illegalSide", "The side must be lio or sae.");
     const found = typeof code === "string" ? await deps.invites.find(code) : null;
     if (found === null || found.accepted !== null) return notFound();
+    if (!isLive(found.createdAt, now)) return expired();
     if (found.host === player) return refuse("ownInvite", "You cannot join your own invite.");
     const { sides } = found;
     if (sides.mode === "invitee" && side === undefined) return refuse("sideRequired", "Choose LIO or SAE to join.");
@@ -194,6 +211,7 @@ const refuse = (code: InviteErrorCode, message: string): { ok: false; error: Inv
   ok: false,
   error: { code, message },
 });
+const expired = () => refuse("inviteExpired", "This invite has expired. Ask your friend for a new one.");
 const notFound = () => refuse("inviteNotFound", "There is no open invite with that code.");
 
 /**

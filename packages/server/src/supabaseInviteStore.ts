@@ -24,6 +24,8 @@ export type InviteRow = {
 const COLUMNS = "code, host_id, mode, host_side, deadline_rule, deadline_days, created_at, joiner_id, match_id";
 /** Postgres's "unique violation": the code is already taken. */
 const UNIQUE_VIOLATION = "23505";
+/** The state the migration 20261213000000_invite_limits.sql raises for a host's sixth open invite. */
+const INVITE_LIMIT = "TD001";
 
 /**
  * An invite storage failure. Its message names only the step, the database's error code and, for `accept`,
@@ -95,6 +97,7 @@ export class SupabaseInviteStore implements InviteStore {
     const { error } = await call("save", () => this.#db.from("match_invite").insert(inviteRowFor(invite)));
     if (!error) return "saved";
     if (error.code === UNIQUE_VIOLATION) return "clash";
+    if (error.code === INVITE_LIMIT) return "full";
     throw new InviteStorageError("save", reasonOf(error));
   }
 

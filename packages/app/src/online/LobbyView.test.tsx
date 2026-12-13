@@ -122,6 +122,11 @@ describe("each refusal", () => {
         await r.lobby.pickSide("lio");
       },
     ],
+    ["inviteLimit", (r) => (r.fake.answerNext({ status: 409, body: refusalBody("inviteLimit") }), r.lobby.create())],
+    [
+      "inviteExpired",
+      (r) => (r.fake.answerNext({ status: 410, body: refusalBody("inviteExpired") }), r.lobby.join("x")),
+    ],
     ["notSignedIn", (r) => (r.fake.answerNext({ status: 401, body: {} }), r.lobby.create())],
     ["tooManyRequests", (r) => (r.fake.answerNext({ status: 429, body: {} }), r.lobby.join("x"))],
     ["network", (r) => (r.fake.answerNext("throw"), r.lobby.refresh())],

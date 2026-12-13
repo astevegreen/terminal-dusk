@@ -71,6 +71,7 @@ await onLocalStack("the Supabase stores keep the store contracts on the local Su
       host: stack.host.id,
       joiner: stack.joiner.id,
       third: stack.third.id,
+      freshHost: freshId,
       code: () => stack.code(),
       write: (players) => writeOf(fresh(players)),
     }),

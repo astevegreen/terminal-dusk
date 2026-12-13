@@ -43,7 +43,12 @@ function fakeClient(answer: Answer | "throws") {
 }
 
 const MODES: SideMode[] = [{ mode: "random" }, { mode: "host", hostSide: "sae" }, { mode: "invitee" }];
-const invite = (sides: SideMode = { mode: "random" }): Invite => ({ code: CODE, host: HOST, sides, createdAt: 5 });
+const invite = (sides: SideMode = { mode: "random" }): Invite => ({
+  code: CODE,
+  host: HOST,
+  sides,
+  createdAt: INVITE_NOW,
+});
 const made = hostCreate(firstDeckRuleset, { ...firstDeckConfig(), matchId: "match-9" }, SEED, INVITE_NOW);
 if (!made.ok) throw new Error(made.error.code);
 const write: MatchWrite = { record: made.value.record, secret: made.value.secret, frames: made.value.frames };
@@ -64,7 +69,7 @@ describe("SupabaseInviteStore.save", () => {
       host_side: sides.mode === "host" ? sides.hostSide : null,
       deadline_rule: null,
       deadline_days: null,
-      created_at: 5,
+      created_at: INVITE_NOW,
       joiner_id: null,
       match_id: null,
     };

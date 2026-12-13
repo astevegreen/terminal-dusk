@@ -8,7 +8,7 @@ import { rowsFor } from "../rows.ts";
 import { expectedStart, inviteStack } from "../test/inviteStack.ts";
 import { onLocalStack, putIn, storedRows, writeOf } from "../test/stack.ts";
 import type { Stored } from "../test/stack.ts";
-import { client } from "./localStack.ts";
+import { client, freshId } from "./localStack.ts";
 
 const NOW = 1_700_000_000_000;
 const PERMISSION_DENIED = "42501";
@@ -31,7 +31,8 @@ await onLocalStack("match_invite migration on the local Supabase stack", (keys) 
   const stack = inviteStack(keys);
   const unused = (change: Row = {}): Row => ({
     code: stack.code(),
-    host_id: stack.host.id,
+    // A host of its own for each row, so these table checks never meet the 5-open-invites limit (inviteLimits.test.ts).
+    host_id: freshId(),
     mode: "random",
     host_side: null,
     deadline_rule: null,
@@ -90,7 +91,7 @@ await onLocalStack("match_invite migration on the local Supabase stack", (keys) 
   ])("rejects an invite with %s", async (_name, change: Row) => {
     const { joiner, match, self, ...columns } = change;
     const row = unused(columns);
-    if (joiner) row.joiner_id = self ? stack.host.id : stack.joiner.id;
+    if (joiner) row.joiner_id = self ? (row.host_id as string) : stack.joiner.id;
     if (match) row.match_id = await storedMatch();
     const { error } = await stack.service.from("match_invite").insert(row);
     expect(error?.code).toBe(CHECK_VIOLATION);
