@@ -1,12 +1,19 @@
 // @vitest-environment happy-dom
 // No dead or blank screens on a bad connection or blocked storage: a screen or the games file that cannot be fetched says
 // so and offers Try again, and storage that throws on every access still lets the app open with its defaults.
-import { Suspense } from "react";
-import { describe, expect, it, vi } from "vitest";
-import { Games, GAMES_FAILED } from "./Games.tsx";
+import { Suspense, act } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { GAMES_FAILED, GAMES_RETRY } from "./Games.tsx";
 import { lazyScreen, SCREEN_FAILED } from "./lazyScreen.tsx";
-import { browserStore } from "./platform/storage.ts";
+import type { OnlineSetup } from "./online/OnlineScreen.tsx";
 import { settle, testScreen } from "./test/screen.ts";
+
+const offline = vi.hoisted(() => ({ games: false, mounted: [] as (OnlineSetup | undefined)[] }));
+// The games file is fetched by a dynamic import in appRoot.tsx; the test turns that fetch off and on.
+vi.mock("./appGames.ts", async (importOriginal) => {
+  if (offline.games) throw new Error("offline");
+  return importOriginal();
+});
 
 const { screen, render, press } = testScreen();
 
@@ -31,35 +38,80 @@ describe("a screen whose file cannot be fetched", () => {
   });
 });
 
-describe("the games file that cannot be fetched", () => {
-  it("says so with Try again, and shows the games after a retry", async () => {
-    const load = vi.fn<() => Promise<string>>().mockRejectedValueOnce(new Error("offline")).mockResolvedValue("games");
-    await render(<Games load={load}>{(g) => <p>{g ?? "waiting"}</p>}</Games>);
-    await settle();
-    expect(screen.textContent).toContain(GAMES_FAILED);
-    expect(screen.querySelector("button")?.style.minHeight).toBe("44px");
-    expect(screen.textContent).toContain("waiting");
-    await press("Try again");
-    expect(screen.textContent).toBe("games");
+/** Mounts the real app (appRoot.tsx) into a #root of its own and waits for what it draws. */
+async function openApp(): Promise<HTMLElement> {
+  const { mountApp } = await import("./appRoot.tsx");
+  const root = document.createElement("div");
+  root.id = "root";
+  document.body.appendChild(root);
+  mountApp({ sounds: [] }, undefined);
+  await settle();
+  return root;
+}
+
+const blockStorage = (): void => {
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    get: () => {
+      throw new DOMException("blocked", "SecurityError");
+    },
+  });
+};
+
+describe("the app with the games file that cannot be fetched", () => {
+  beforeEach(() => {
+    offline.games = true;
+  });
+  afterEach(() => {
+    offline.games = false;
+    document.getElementById("root")?.remove();
+  });
+
+  it("opens with a notice and Try again, and the games load once a retry succeeds", async () => {
+    const root = await openApp();
+    await vi.waitFor(() => expect(root.textContent).toContain(GAMES_FAILED));
+    const retry = [...root.querySelectorAll("button")].find((b) => b.textContent === GAMES_RETRY);
+    expect(retry).toBeDefined();
+    expect(retry!.style.minHeight).toBe("44px");
+    expect(root.querySelector("main")).not.toBeNull();
+    offline.games = false;
+    await act(async () => retry!.click());
+    await vi.waitFor(() => expect(root.textContent).not.toContain(GAMES_FAILED));
+    expect([...root.querySelectorAll("button")].some((b) => b.textContent === GAMES_RETRY)).toBe(false);
+    expect(root.querySelector("main")).not.toBeNull();
   });
 });
 
 describe("storage that throws on every access", () => {
-  it("still gives a store that works in memory", async () => {
-    const original = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
-    Object.defineProperty(globalThis, "localStorage", {
-      configurable: true,
-      get: () => {
-        throw new DOMException("blocked", "SecurityError");
-      },
-    });
-    try {
-      const store = browserStore();
-      expect(await store.get("a")).toBeNull();
-      await store.set("a", "1");
-      expect(await store.get("a")).toBe("1");
-    } finally {
-      if (original) Object.defineProperty(globalThis, "localStorage", original);
-    }
+  const original = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  afterEach(() => {
+    document.getElementById("root")?.remove();
+    vi.doUnmock("./appRoot.tsx");
+    vi.unstubAllEnvs();
+    vi.resetModules();
+    if (original) Object.defineProperty(globalThis, "localStorage", original);
+    else Reflect.deleteProperty(globalThis, "localStorage");
+  });
+
+  it("still lets the app open, with its defaults", async () => {
+    blockStorage();
+    const root = await openApp();
+    expect(root.querySelector("main")).not.toBeNull();
+    expect(root.textContent).not.toBe("");
+  });
+
+  it("still gives online play a store that works in memory (main.tsx)", async () => {
+    blockStorage();
+    vi.resetModules();
+    vi.doMock("./appRoot.tsx", () => ({
+      mountApp: (_sounds: unknown, online?: OnlineSetup) => void offline.mounted.push(online),
+    }));
+    vi.stubEnv("VITE_SUPABASE_URL", "https://fake.supabase.test");
+    vi.stubEnv("VITE_SUPABASE_ANON_KEY", "fake-anon-key");
+    await import("./main.tsx");
+    const store = offline.mounted.at(-1)!.store;
+    expect(await store.get("online-a")).toBeNull();
+    await store.set("online-a", "1");
+    expect(await store.get("online-a")).toBe("1");
   });
 });
