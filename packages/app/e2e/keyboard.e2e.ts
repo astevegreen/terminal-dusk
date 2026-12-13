@@ -14,7 +14,7 @@ import {
   takenOrRefused,
   yourDecision,
 } from "./answer.ts";
-import { focusDrops, watchFocus } from "./focusWatch.ts";
+import { focusDrops, focusFaults, watchFocus } from "./focusWatch.ts";
 import { menuBody } from "./menu.ts";
 import { OWNER_PAGE, fixRandom } from "./start.ts";
 
@@ -191,6 +191,8 @@ test("keyboard only at Fast moves: walk, shown hands and every move keep focus o
   expect(held.hands).toBeGreaterThan(0);
   await expect(gameOver).toBeVisible();
   expect(await focusDrops(page)).toEqual([]);
+  // The crisis banner, shown hands and the scoring walk's buttons showed a focus ring and had a name (B59).
+  expect(await focusFaults(page)).toEqual([]);
 });
 
 test("keyboard only: start a game against the AI, play it to Game over, then watch and close the replay", async ({
@@ -228,4 +230,15 @@ test("keyboard only: start a game against the AI, play it to Game over, then wat
   await tabTo(page, "Menu");
   await page.keyboard.press("Enter");
   await expect(menuBody(page).getByRole("button", { name: "New game" })).toBeVisible();
+  // Every control the keyboard reached, replay included, showed a focus ring and had a name (B59).
+  expect(await focusFaults(page)).toEqual([]);
+});
+
+test("keyboard only: focus has a place while the game starts, with the CPU slowed 4x (B21)", async ({ page }) => {
+  await watchFocus(page);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  await startByKeyboard(page);
+  expect(await focusDrops(page)).toEqual([]);
+  expect(await focusFaults(page)).toEqual([]);
 });
