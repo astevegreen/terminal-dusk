@@ -98,7 +98,7 @@ test("each placement shows its +1 on its country in turn, with the points counti
     "SAE: 3 points, 1 left",
     `${second.country}:+1`,
     "SAE: 3 points, 0 left",
-    `${third.country}:Draw 4`,
+    `${third.country}:4`,
     `${third.country}:+1`,
   ]);
 

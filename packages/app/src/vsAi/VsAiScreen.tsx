@@ -7,6 +7,7 @@ import type { Unavailable } from "@terminal-dusk/host";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { FocusingGameScreen } from "../game/decisionFocus.tsx";
+import { HomeItem } from "../game/homeItem.tsx";
 import { GamePage } from "../game/GamePage.tsx";
 import { ReplayScreen } from "../replay/ReplayScreen.tsx";
 import type { ReplayRecording } from "../replay/recording.ts";
@@ -106,12 +107,15 @@ export function VsAiView({
   ending,
   offer,
   onHome,
+  confirmHome,
 }: Readonly<{
   snapshot: VsAiSnapshot;
   session: VsAiSession;
   onNewGame: () => void;
   /** Home on the game over panel: the home menu (#779); left out, the panel has no Home button. */
   onHome?: (() => void) | undefined;
+  /** The menu's Home item asks "Are you sure?" first: the tutorial, whose game is not kept (#1186). */
+  confirmHome?: boolean | undefined;
   /** Shown in the game over panel: a free game's Full Game offer (#668, #779). */
   offer?: ReactNode;
   note?: string | undefined;
@@ -153,6 +157,7 @@ export function VsAiView({
           Watch replay
         </button>
       )}
+      {frame && onHome && <HomeItem onHome={onHome} confirm={confirmHome} />}
       {(!frame || over) && (
         <button type="button" style={TAP} onClick={onNewGame}>
           New game
@@ -260,6 +265,16 @@ export function Game({
   );
 }
 
+/** Keeps the keyboard on the page while the game starts (B21, #1041): the side picker's button is gone, and the first
+ *  frame, which moves focus onto the first question, can take a second on a slow device. Not tabbable (-1). */
+const NO_RING = { outline: "none" } as const;
+const focusStarting = (main: HTMLElement | null): void => main?.focus();
+
+/** What the screen is between the side pick and the first frame: empty, and holding the keyboard. */
+export function StartingGame() {
+  return <main aria-label="Starting the game" aria-busy="true" tabIndex={-1} ref={focusStarting} style={NO_RING} />;
+}
+
 function Playing({
   start,
   onNewGame,
@@ -273,7 +288,7 @@ function Playing({
 }>) {
   const [session, setSession] = useState<VsAiSession | null>(null);
   useEffect(() => openSession(start, setSession), [start]);
-  return session ? <Game session={session} onNewGame={onNewGame} onHome={onHome} game={game} /> : null;
+  return session ? <Game session={session} onNewGame={onNewGame} onHome={onHome} game={game} /> : <StartingGame />;
 }
 
 export type VsAiScreenProps = {

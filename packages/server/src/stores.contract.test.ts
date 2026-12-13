@@ -67,6 +67,7 @@ describe("MemoryInviteStore keeps the InviteStore contract", () => {
       host: "host-hana",
       joiner: "joiner-jo",
       third: "third-tess",
+      freshHost: () => `host-${next()}`,
       code: () => inviteCode(),
       write: (players) => writeOf(created(freshMatchId(), players)),
     };

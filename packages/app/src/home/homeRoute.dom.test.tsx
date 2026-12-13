@@ -5,7 +5,6 @@
 import { ERA_1_FREE_BUTTON } from "@terminal-dusk/host/first-deck";
 import { act } from "react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { preloadScreens } from "../lazyScreen.tsx";
 import { App } from "../App.tsx";
 import { appGames } from "../appGames.ts";
 import type { OnlineSetup } from "../online/OnlineScreen.tsx";
@@ -21,6 +20,11 @@ import { TIER_KEY } from "../vsAi/difficulty.tsx";
 import { FULL_GAME_TAG } from "./HomeScreen.tsx";
 import type { VsAiOptions } from "../vsAi/session.ts";
 import { standInAi } from "../vsAi/test/standInAi.ts";
+import { VsAiScreen, TutorialScreen, OnlineScreen, TestModeScreen } from "../lazyScreens.tsx";
+import { preloadOnly } from "../test/preloadOnly.ts";
+
+// Only the screens these tests open are fetched (#1184), so they check at once.
+beforeAll(() => preloadOnly(VsAiScreen, TutorialScreen, OnlineScreen, TestModeScreen));
 
 /** The options of every vs-AI session the screens have made. The sessions are the real ones, with a stand-in AI. */
 const made = vi.hoisted((): VsAiOptions[] => []);
@@ -68,9 +72,6 @@ const FULL_ENTRIES = [
   [`${ENTRIES[0]} ${FULL_GAME_TAG}`, "The base game, all three eras,"],
   [`${ENTRIES[1]} ${FULL_GAME_TAG}`, "The 2025-2027 game"],
 ] as const;
-
-// The screens off the first load (#1031) are fetched once, so each test below finds them at once.
-beforeAll(preloadScreens);
 
 describe("each entry opens what its old button opened (#769)", () => {
   it("for an owner, every entry opens its own game", async () => {

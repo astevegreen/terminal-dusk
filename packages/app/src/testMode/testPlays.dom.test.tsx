@@ -3,7 +3,7 @@
 // button starts the real game on the six-region map against the Medium AI with 3 plays a turn. Every other game keeps
 // 2, and a release build has neither Test mode nor the button (#911).
 import type { Frame } from "@terminal-dusk/host";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App.tsx";
 import { appGames } from "../appGames.ts";
 import { memoryStore } from "../platform/storage.ts";
@@ -13,6 +13,11 @@ import { TIER_KEY } from "../vsAi/difficulty.tsx";
 import type { VsAiGame } from "../vsAi/VsAiScreen.tsx";
 import type { VsAiOptions } from "../vsAi/session.ts";
 import { standInAi } from "../vsAi/test/standInAi.ts";
+import { TestModeScreen, VsAiScreen } from "../lazyScreens.tsx";
+import { preloadOnly } from "../test/preloadOnly.ts";
+
+// Only the screens these tests open are fetched (#1184), so they check at once.
+beforeAll(() => preloadOnly(TestModeScreen, VsAiScreen));
 
 /** The options of every vs-AI session the screens have made. The sessions are the real ones, with a stand-in AI. */
 const made = vi.hoisted((): VsAiOptions[] => []);

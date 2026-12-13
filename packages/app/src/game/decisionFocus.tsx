@@ -3,7 +3,7 @@
 // hook lives in this wrapper. The rule and the effect are plain functions in decisionFocusRule.ts, tested without a
 // DOM library; they are re-exported here.
 import type { Decision } from "@terminal-dusk/engine";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { applyDecisionFocus } from "./decisionFocusRule.ts";
 import { keepFocus } from "./focusKeeper.ts";
 import { GameScreen } from "./GameScreen.tsx";
@@ -31,6 +31,14 @@ export function FocusingGameScreen(props: Readonly<GameScreenProps>) {
   const previousId = useRef<DecisionId | null>(null);
   const decision = props.frame.decision;
   const canAnswer = props.onAnswer !== undefined;
+  // The game starts with the page holding focus until the first decision comes (the AI may move first, a second or
+  // more on a slow device: B21, #1041): Menu, always on the screen, takes it, and the decision's effect moves it on.
+  useLayoutEffect(() => {
+    const doc = root.current?.ownerDocument;
+    if (doc?.activeElement === null || doc?.activeElement === doc?.body) {
+      root.current?.querySelector<HTMLElement>(".game-menu-button")?.focus({ preventScroll: true });
+    }
+  }, []);
   useEffect(() => {
     // A decision that comes during the walk gets the focus from ScoringHold, when the walk closes (#851).
     const walking = root.current?.querySelector(WALK) != null;

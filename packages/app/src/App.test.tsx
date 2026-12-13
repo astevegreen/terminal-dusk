@@ -1,6 +1,5 @@
 import { renderToString } from "react-dom/server";
 import { beforeAll, describe, expect, it } from "vitest";
-import { preloadScreens } from "./lazyScreen.tsx";
 import {
   FIRST_DECK_NOTE,
   firstDeckCardName,
@@ -11,13 +10,14 @@ import {
 import { App, onlineRoute, tutorialRoute } from "./App.tsx";
 import { Home } from "./home/HomeScreen.tsx";
 import { button, treeOf } from "./online/test/screenTree.ts";
-import { OnlineScreen } from "./lazyScreens.tsx";
+import { OnlineScreen, WatchRoute } from "./lazyScreens.tsx";
 import { fakeTimers } from "./transport/test/remoteGame.ts";
 import { createLocalMatch } from "./transport/localMatch.ts";
 import type { VsAiGame } from "./vsAi/VsAiScreen.tsx";
+import { preloadOnly } from "./test/preloadOnly.ts";
 
-// The screens off the first load (#1031) are fetched once, so each test below finds them at once.
-beforeAll(preloadScreens);
+// Only the screens these tests open are fetched (#1184), so they check at once.
+beforeAll(() => preloadOnly(WatchRoute, OnlineScreen));
 
 describe("App placeholder screen", () => {
   it("shows the game's name", () => {
