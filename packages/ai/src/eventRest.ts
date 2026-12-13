@@ -41,7 +41,8 @@ function kindestStep(ruleset: Ruleset, state: Guessed, rival: Side, side: Side, 
  * The crises charged to `side` that the rest of the event in `state` brings whatever the rival does: the rival answers
  * each of its decisions in the event avoiding its own crisis, then sparing `side` one (kindestStep), so
  * a crisis that still comes is the event's own raise (an intervention of `side`'s that left Escalation at 5, then the
- * card's +1). Zero when `side` is to answer next or the rival has no event decision pending.
+ * card's +1). The rival is looked at one answer at a time, not over whole sequences, so the count is a close guess,
+ * not a proof. Zero when `side` is to answer next or the rival has no event decision pending.
  */
 export function certainEventCrises(ruleset: Ruleset, state: Guessed, side: Side): number {
   const rival: Side = side === "lio" ? "sae" : "lio";

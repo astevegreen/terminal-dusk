@@ -1,7 +1,7 @@
 // #1164's tiers replay: Medium played the rival's card for points with its event after, then intervened in a
 // battleground at Escalation 4. The event's +1 that follows its rival's spend took Escalation to 6, a crisis charged to
 // Medium whatever the rival did. Medium now sees the rest of the event (eventRest.ts) and takes a safe action.
-import { legalAnswers, viewFor } from "@terminal-dusk/engine";
+import { legalAnswers, pendingFor, viewFor } from "@terminal-dusk/engine";
 import type { AnswerValue, CardDef, Ruleset } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { certainEventCrises } from "./eventRest.ts";
@@ -57,19 +57,48 @@ function menuBeforeEvent(): TestState {
   return lioAnswers(played, { kind: "rivalEventOrder", event: "after" });
 }
 
+type Ending = { lio: number; sae: number };
+
+/** The crises (LIO's, SAE's) at each way SAE can answer the rest of the event, every answer tried through the engine. */
+function everyEnding(state: TestState, so: Ending = { lio: 0, sae: 0 }): Ending[] {
+  const decision = pendingFor(state, "lio") === null ? pendingFor(state, "sae") : null;
+  if (decision === null || !["chooseAction", "placeInfluence", "realign"].includes(decision.kind)) return [so];
+  return legalAnswers(rules, state, "sae").flatMap((value) => {
+    const next = applyTo(rules, state, { decisionId: decision.id, side: "sae", value });
+    const of = (who: "lio" | "sae") =>
+      next.events.filter((e) => e.kind === "escalationCrisis" && e.side === who).length;
+    return everyEnding(next.state, { lio: so.lio + of("lio"), sae: so.sae + of("sae") });
+  });
+}
+
+/** LIO's placements of its points, each at the first country the engine offers, until SAE is next. */
+function placeAll(from: TestState): TestState {
+  let state = from;
+  while (pendingFor(state, "lio")?.kind === "placeInfluence")
+    state = lioAnswers(state, legalAnswers(rules, state, "lio")[0]!);
+  return state;
+}
+
 describe("the rest of a rival card's event after Medium's action (#1164)", () => {
-  it("the engine agrees: after LIO intervenes in test-e1, every answer SAE gives in the event ends in LIO's crisis", () => {
+  it("the engine agrees: after LIO intervenes in test-e1, every answer SAE gives in the event that spares SAE ends in LIO's crisis", () => {
     const menu = menuBeforeEvent();
     const intervene = legalAnswers(rules, menu, "lio").find((a) => isIntervene(a, "test-e1"))!;
     const after = lioAnswers(menu, intervene);
     expect(after.public.escalation).toBe(5);
+    const endings = everyEnding(after);
+    expect(endings.length).toBeGreaterThan(1);
+    // Each way ends in LIO's crisis, except where SAE walks into a crisis of its own first.
+    expect(endings.every((e) => e.lio === 1 || e.sae > 0)).toBe(true);
+    expect(endings.some((e) => e.sae === 0)).toBe(true);
     expect(certainEventCrises(rules, after, "lio")).toBe(1);
   });
 
   it("counts no crisis when LIO places instead: SAE may still spend without raising Escalation to 6", () => {
     const menu = menuBeforeEvent();
     const place = legalAnswers(rules, menu, "lio").find((a) => a.kind === "chooseAction" && a.action === "place")!;
-    const after = lioAnswers(menu, place);
+    const after = placeAll(lioAnswers(menu, place));
+    expect(pendingFor(after, "sae")).not.toBeNull();
+    expect(everyEnding(after)).toContainEqual({ lio: 0, sae: 0 });
     expect(certainEventCrises(rules, after, "lio")).toBe(0);
   });
 
