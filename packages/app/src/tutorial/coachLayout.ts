@@ -8,6 +8,7 @@ import type { RefObject } from "react";
 import { placeClear } from "./coachAvoid.ts";
 import { GAP, overlaps } from "./coachPlace.ts";
 import type { Box, Place, Placing } from "./coachPlace.ts";
+import { settle, type Settling } from "./coachSettle.ts";
 import { findPiece } from "./coachTarget.ts";
 
 /** The panel's width (docs/design/screen-layout.md), for a page that has not laid it out yet. */
@@ -63,6 +64,14 @@ const CARDS = ".game-lifted, .game-card-shown";
 /** Half the side of the box kept clear round a glowing country's middle, in px. */
 const MIDDLE = 6;
 
+/**
+ * What the screen is, as far as a pan or zoom cannot change it: the piece the step explains and how many glowing
+ * countries, chips and cards are in the page, whether or not they are in view. A new step or a card opening changes it
+ * (placed at once); a drag does not, however the countries move in and out of the area.
+ */
+const screenOf = (page: ParentNode, piece: TutorialPiece | null): string =>
+  JSON.stringify([piece, [GLOWING, NOTES, CARDS].map((selector) => page.querySelectorAll(selector).length)]);
+
 /** The lists of boxes the panel keeps off, strictest first (coachAvoid.ts): see placeClear. */
 function avoidance(page: ParentNode, area: Box): Box[][] {
   const notes = boxes(page, NOTES);
@@ -83,16 +92,50 @@ function avoidance(page: ParentNode, area: Box): Box[][] {
   ];
 }
 
-/** What each panel was last placed for, so a still screen is not searched again every frame. */
-const placed = new WeakMap<HTMLElement, { key: string; place: Place }>();
+/** The columns and rows of spots a panel may move to, with no search, while the map moves. */
+const GRID_COLS = 6;
+const GRID_ROWS = 4;
 
-function placeKept(panel: HTMLElement, input: Placing, avoid: Box[][]): Place {
-  const key = JSON.stringify([input, avoid]);
-  const last = placed.get(panel);
-  if (last?.key === key) return last.place;
-  const place = placeClear(input, avoid);
-  placed.set(panel, { key, place });
-  return place;
+/** What each panel was last placed for, so a still screen is not searched again every frame, nor a moving one (F5). */
+const placed = new WeakMap<HTMLElement, Settling>();
+
+function placeKept(panel: HTMLElement, input: Placing, avoid: Box[][], screen: string, now: number): Place {
+  // A drag moves the piece, the glowing countries and the boxes drawn over the map; the rest (the panel's size, the bars, the screen) decides a new place at once.
+  const { target, ...rest } = input;
+  const { area, width } = input;
+  // What a spot kept through a drag must not lie on: the piece, the chips and open cards (avoid[2]), the middles of
+  // the glowing countries (avoid[5]) and what keeps out.
+  const covered = [...input.keepOut, ...(target ? [target] : []), ...avoid[2]!, ...avoid[5]!];
+  const fits = (place: Place): boolean => {
+    const spot: Box = { left: place.left, top: place.top, right: place.left + width, bottom: place.top + place.height };
+    return !covered.some((box) => overlaps(spot, box));
+  };
+  // A coarse grid of spots over the clear area (24 box tests, not the 8 px scan of placeClear), nearest the kept spot first.
+  const fallbacks = (): Place[] => {
+    const kept = placed.get(panel)?.place ?? { left: area.left, top: area.top, height: 0, beside: false };
+    const { height } = kept;
+    const spots: Place[] = [];
+    for (let row = 0; row < GRID_ROWS; row++) {
+      for (let col = 0; col < GRID_COLS; col++) {
+        const left = area.left + ((area.right - area.left - width) * col) / (GRID_COLS - 1);
+        const top = area.top + ((area.bottom - area.top - height) * row) / (GRID_ROWS - 1);
+        spots.push({ left, top, height, beside: target !== null });
+      }
+    }
+    const far = (spot: Place): number => Math.hypot(spot.left - kept.left, spot.top - kept.top);
+    return spots.sort((one, two) => far(one) - far(two));
+  };
+  const state = settle(
+    placed.get(panel),
+    // What the step is, never what is visible now (a pan takes a country or the piece out of the area): see `screen`.
+    JSON.stringify([rest, screen]),
+    JSON.stringify([target, avoid]),
+    now,
+    () => placeClear(input, avoid),
+    { fits, fallbacks },
+  );
+  placed.set(panel, state);
+  return state.place;
 }
 
 function drawRing(ring: HTMLElement, target: Box | null): void {
@@ -107,7 +150,12 @@ function drawRing(ring: HTMLElement, target: Box | null): void {
 }
 
 /** Places `panel` for `piece` on the page around it, and draws `ring` when the panel sits beside the piece. */
-export function layoutCoach(panel: HTMLElement, ring: HTMLElement, piece: TutorialPiece | null): void {
+export function layoutCoach(
+  panel: HTMLElement,
+  ring: HTMLElement,
+  piece: TutorialPiece | null,
+  now: number = performance.now(),
+): void {
   const page = panel.closest("main") ?? document.body;
   const area: Box = {
     left: GAP,
@@ -121,7 +169,7 @@ export function layoutCoach(panel: HTMLElement, ring: HTMLElement, piece: Tutori
   const body = panel.firstElementChild!;
   const height = panel.offsetHeight - body.clientHeight + body.scrollHeight;
   const input = { area, keepOut, width: panel.offsetWidth || WIDTH, height, target };
-  const place = placeKept(panel, input, avoidance(page, area));
+  const place = placeKept(panel, input, avoidance(page, area), screenOf(page, piece), now);
   panel.style.left = `${place.left}px`;
   panel.style.top = `${place.top}px`;
   // A capped panel scrolls; one at its own height gets a pixel to spare, as the browser's heights are rounded.

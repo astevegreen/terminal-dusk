@@ -5,6 +5,7 @@ import { mountApp } from "./appRoot.tsx";
 import type { OnlineSetup } from "./online/OnlineScreen.tsx";
 import { realTimers } from "./online/timers.ts";
 import { browserStore } from "./platform/storage.ts";
+import { webConnection } from "./platform/connection.ts";
 import { webPlatformPurchases } from "./platform/webPlatformPurchases.ts";
 
 /**
@@ -22,6 +23,7 @@ function onlineSetup(): OnlineSetup | undefined {
     platform: "web",
     copy: (text) => navigator.clipboard.writeText(text),
     purchases: webPlatformPurchases(globalThis, realTimers),
+    connection: webConnection(globalThis),
   };
 }
 

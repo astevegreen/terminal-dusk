@@ -122,3 +122,6 @@ export function turnText({ turn, frame }: Pick<OnlineGameSnapshot, "turn" | "fra
   if (pub.status.kind !== "over" || pub.status.winner === null) return "Draw";
   return pub.status.winner === frame.viewer ? "You won" : "You lost";
 }
+
+/** The calm notice while the device is offline or polls keep failing (#1167). */
+export const CONNECTION_LOST = "Connection lost. Trying again…";

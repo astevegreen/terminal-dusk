@@ -7,7 +7,7 @@ import type { CardAffiliation, CardQuestion } from "../decisionPrompts.tsx";
 import type { CardPoints, CardRules } from "../displayText.ts";
 import { GamePage } from "../game/GamePage.tsx";
 import { GameScreen } from "../game/GameScreen.tsx";
-import { deadlineText, turnText } from "./gameText.ts";
+import { CONNECTION_LOST, deadlineText, turnText } from "./gameText.ts";
 import { HeldDeadline, HeldTurnLine } from "./heldLines.tsx";
 import { LOBBY_REFUSAL } from "./lobbyText.ts";
 import type { OnlineGame, OnlineGameSnapshot } from "./onlineGame.ts";
@@ -92,6 +92,14 @@ export function OnlineGameView({
     </>
   );
   const signedOut = snapshot.signedOut ? <p role="alert">{LOBBY_REFUSAL.notSignedIn}</p> : null;
+  // Calm and small: it is a status, not an alert, and it sits in the thin banner with no button (#1167).
+  const lost = snapshot.connectionLost ? <output>{CONNECTION_LOST}</output> : null;
+  const notices = (
+    <>
+      {signedOut}
+      {lost}
+    </>
+  );
   // In a game, Back and the lines wait in the status strip's menu and the sign-in warning shows in the thin banner, so
   // the map gets the whole screen (L5, #485; #770). The strip's own status announces the changes.
   return (
@@ -121,7 +129,7 @@ export function OnlineGameView({
               {lines(<HeldDeadline deadline={timed} seq={seq} />)}
             </>
           }
-          alert={signedOut}
+          alert={notices}
           // New game goes back to the lobby, the Play online screen (#779).
           endPanels={{ onReplay, onNewGame: back, onHome: home }}
           deadlines={turn === "over" ? undefined : snapshot.rings}
@@ -134,7 +142,7 @@ export function OnlineGameView({
           {backButton}
           <p role="status">{turnText(snapshot)}</p>
           {lines(timed === null ? null : <p>{deadlineText(timed)}</p>)}
-          {signedOut}
+          {notices}
         </div>
       )}
     </GamePage>

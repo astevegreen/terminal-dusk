@@ -82,7 +82,7 @@ describe("remote transport: signed-out polls (#536)", () => {
   it.each([
     ["5xx", 503],
     ["no reply", "throw" as const],
-  ])("repeated %s polls keep the silent retry: no status at all", async (_name, mode) => {
+  ])("repeated %s polls keep retrying and report unreachable once (#1167)", async (_name, mode) => {
     const r = rig();
     const w = watchStatus(r);
     await settle();
@@ -90,7 +90,7 @@ describe("remote transport: signed-out polls (#536)", () => {
       r.fake.failNext(mode);
       await nextPoll(r);
     }
-    expect(w.statuses).toEqual([]);
+    expect(w.statuses).toEqual(["unreachable"]);
     expect(r.timers.waiting()).toEqual([POLL_MS]);
   });
 
