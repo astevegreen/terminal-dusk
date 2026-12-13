@@ -65,9 +65,6 @@ request for any blockers, and deletes the numbers here.
   before the app sees the next frame and the app may not compare frames, so it needs an engine event at the turn's end
   (a `credibilityExcused` event, with its `eventPresentation.ts` entry in the same pull request).
   [12 Dec 2026, #1152: the counter and the tutorial line are done]
-- The app's fake server (`packages/app/src/transport/test/fakeSupabase.ts:25`) still answers `notPlayer` with 403;
-  the real submit function now answers a caller outside the match with the unknown match's 404. Make the fake
-  match it (10 Dec, reviewer on the server-fn-hardening branch).
 - The Electron and Capacitor shells, once built, need their own content security policy (a meta tag, or Electron's
   session headers): they never read the web build's `_headers` (`packages/app/securityHeaders.ts`). [10 Dec 2026,
   client and shells review]
@@ -157,9 +154,6 @@ request for any blockers, and deletes the numbers here.
   pipeline speedups item E]
 - `tools/gates/e2e-durations.json` is recorded by hand (`node tools/gates/e2e-shards.mjs --record <dir>...` from CI
   job logs); re-record when a shard drifts past a minute from the others. [4 Dec 2026, pipeline speedups item B]
-- The e2e tests on seed 6 (`bigScreenCompare`, `era1Game`, `eraStop` in `packages/app/e2e/`) pass, but with
-  Credibility on and the opening before turn 1 their games may end earlier than their comments say: check each one's
-  reach (`eraThemes` moved to seed 8 in #1073). [11 Dec 2026, #1074]
 - The balance tool's score summary (`tools/balance/score-stats.mjs`) does not count what an era scoring's cap
   (`maxMove`, #1112) held back, so its "points add up" tests take the cap off; count the held-back steps too.
   [12 Dec 2026, #1105 evidence; the Credibility part of the old bullet is done]
