@@ -152,7 +152,8 @@ export function bonusSide(
  * Draws a contingency from `deck` as drawPlain does, except that a 1, while `side`'s Resilient institutions has a
  * use left this turn, is set aside (it stays drawn) and the draw is made again. `side` is the side whose bonuses
  * apply (none: no one's); a card's step passes bonusSide's. The second draw stands even if it is a 1 (#602);
- * perTurn counts such draws in a turn, never redraws within one.
+ * perTurn counts such draws in a turn, never redraws within one. A card's step also passes `oneStands` (takeRedraw):
+ * a 1 that is the side's best result stands, as in the crisis draw (#1201).
  */
 export function drawWithBonus(
   state: GameState,
@@ -160,9 +161,11 @@ export function drawWithBonus(
   side: Side | undefined,
   events: GameEvent[],
   insteadOf?: Side,
+  oneStands?: (side: Side) => boolean,
 ): number {
   const value = drawPlain(state, deck, events, insteadOf);
-  return takeRedraw(state, side, deck, value, events) ? drawPlain(state, deck, events, insteadOf) : value;
+  const again = takeRedraw(state, side, deck, value, events, oneStands);
+  return again ? drawPlain(state, deck, events, insteadOf) : value;
 }
 
 /**

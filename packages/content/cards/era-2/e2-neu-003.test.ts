@@ -163,20 +163,37 @@ describeCard("e2-neu-003", "SARS", [
     `,
   },
   {
-    it: "when LIO plays it with Resilient institutions and both hide it: LIO's own 1 is redrawn",
+    // LIO's own draw settles LIO's outbreak, where a 3 or more gives SAE a point, so a 1 is LIO's best result:
+    // Resilient institutions leaves it, as it leaves the crisis draw (#1201; docs/design/sides.md).
+    it: "when LIO plays it with Resilient institutions and both hide it: LIO's own 1 stands, as a 1 is LIO's best result",
     resilient: true,
     yes: { lio: false, sae: false },
-    draws: [1, 2, 2],
+    draws: [1, 3],
     story: `
       mod:lio:+1
       draw:lio:1
-      redraw:lio
-      draw:lio:2
       mod:sae:+1
-      draw:lio:2
+      draw:lio:3
+      triggerSet:turnEnd
       points:sae:3
       points:lio:3
       points:sae:3
+      triggerFired:turnEnd
+      points:lio:2
+    `,
+  },
+  {
+    it: "when LIO plays it with Resilient institutions, LIO hides it and SAE reports: LIO's own 1 stands",
+    resilient: true,
+    yes: { lio: false, sae: true },
+    draws: [1, 3],
+    story: `
+      mod:lio:+1
+      draw:lio:1
+      points:sae:1
+      points:sae:2
+      points:lio:3
+      points:sae:2
     `,
   },
   {

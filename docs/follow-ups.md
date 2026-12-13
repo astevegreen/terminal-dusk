@@ -58,6 +58,10 @@ request for any blockers, and deletes the numbers here.
   second. Each side's greedy placements stay in its own countries, so the played-out board doesn't depend on who
   went first; a measure that sees the second placer's advantage (or a rollout past the opening) would let them
   choose. [11 Dec 2026, #1097 probe of `orderValues`]
+- The player-facing Resilient institutions text still says any 1 from LIO's own deck is set aside
+  (`packages/content/tutorial/first-game.json:559` and `:571`, the "redraw a 1" label in
+  `packages/app/src/game/abilities.tsx:16`); it leaves out the crisis draw and, since #1201, a draw whose 1 is
+  LIO's best result. [13 Dec 2026, reviewer on #1201]
 
 ## App, host and server
 
