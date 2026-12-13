@@ -13,7 +13,7 @@ import { guessHidden } from "./guess.ts";
 import { leadValues } from "./lead.ts";
 import { orderAnswer } from "./openingOrder.ts";
 import { openingPick, placingOpening } from "./openingPlace.ts";
-import { crisisCost, forcedCrisis, safetyScore } from "./safety.ts";
+import { certainCrisis, crisisCost, forcedCrisis, safetyScore } from "./safety.ts";
 import { drawVariants } from "./techRace.ts";
 import type { MediumWeights } from "./types.ts";
 
@@ -163,6 +163,9 @@ export function scoredAnswers(
       // A lead card scored on the board's scale prices a crisis it causes on that scale too: half a game, so no board
       // swing of an event ever buys one (#1132).
       score += lead !== null && safety < 0 ? safety - CRISIS_ON_BOARD : safety;
+      // A crisis the card brings whatever the rival does costs what afterValue charges a sure one, so a crisis that
+      // only the rival's raise first could bring ranks above it (#1164's tiers replay).
+      if (safety < 0 && certainCrisis(ruleset, view, side, card, answer)) score -= CRISIS_ON_BOARD;
     }
     if (card !== null) score += weights.ops * primeBonus(ruleset, view, side, answer);
     else if (answer.kind === "chooseAction" && answer.action === "techRace") {
