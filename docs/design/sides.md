@@ -1,7 +1,7 @@
 # Sides
 
 Promoted on 2026-10-16 from the Decided section of the Notion page "Sides". From now on this file is the source
-of truth; change it in Notion and promote again. The special abilities were decided on 2026-11-21 (owner, in chat:
+of truth; edit it here. The special abilities were decided on 2026-11-21 (owner, in chat:
 "Take all recommendations"; docs/proposals/special-abilities.md).
 
 ## The two sides

@@ -13,7 +13,7 @@ a turn at Escalation 0-4, none at 5-6; a gap still moves the track 1.** See "Num
 
 **Question.** What are Credibility's numbers (the intervention points a side must spend each turn, how they fall as
 Escalation rises, when the gap is counted, whether card events count)? `docs/design/map-and-points.md` ("Escalation",
-open question 5) and `docs/design/tutorial.md` ("Not decided yet") both wait on this.
+open question 5) and `docs/design/tutorial.md` both waited on this (the tutorial's "Not decided yet" line has since gone).
 
 **Recommendation (first): option 1, decide the shape now and the numbers later.** The two things it waited on are known
 (2 plays per turn since 21 Nov; scoring since 28 Oct), but the engine has no Credibility yet, so no run can test a number.

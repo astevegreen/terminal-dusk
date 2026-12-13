@@ -6,7 +6,7 @@ reference game's extra track "but with its own flavor and thematically appropria
 or text are used here. This file is the source of truth for the tech race; `map-and-points.md` and `core-loop.md`
 point here.
 
-Not yet built. Every number is a placeholder that the balance pass may tune, as for the map's stabilities.
+Built. Every number is a placeholder that the balance pass may tune, as for the map's stabilities.
 
 ## The track
 

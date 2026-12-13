@@ -1,7 +1,7 @@
 # Tutorial
 
 Promoted on 2026-11-27 from the Notion page "Tutorial outline", which the owner co-designed in chat that day. From
-now on this file is the source of truth; change it in Notion and promote again. Each chapter teaches only rules
+now on this file is the source of truth; edit it here. Each chapter teaches only rules
 already decided in the other files in `docs/design/`; the tutorial adds no rule of its own.
 
 ## Shape (owner, 27 Nov 2026, in chat)

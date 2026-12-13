@@ -4,7 +4,7 @@ Promoted on 2026-10-17 from the Notion page "Outcome deck (replaces dice)": the 
 16 Oct), and the owner's 17 Oct calls on the reshuffle, what players see, whose deck and the name. Two answers
 the owner gave while promoting are marked "(owner, 17 Oct, promoting)". Promoted again on 2026-10-19 with the
 owner's 19 Oct calls: reshuffle when two cards are left, the World deck, and realignments keeping their own
-decks. From now on this file is the source of truth; change it in Notion and promote again.
+decks. From now on this file is the source of truth; edit it here.
 
 ## No dice
 

@@ -16,7 +16,7 @@ The owner jots quick notes for this repo on one private Notion page. `docs/` is 
   - `↳ #N (YYYY-MM-DD)` for an issue, `↳ PR #N (YYYY-MM-DD)` for a PR, `↳ follow-ups (YYYY-MM-DD, PR #N | <sha>)`;
   - any of these with `, needs design pick — rec: Option 1` before the closing bracket;
   - `↳ (YYYY-MM-DD, held in Notion: <reason>)`.
-- **Archiving:** the page has one archiver, the first orchestrator run of the day (or, with no orchestrator, the first interactive intake of the day). It moves a bullet only when the stamp is at least 1 day old, is not `held in Notion`, and the bullet has no sub-bullets, children or comments. Order:
+- **Archiving:** the page has one archiver, the first orchestrator run of the day (or, with no orchestrator, the first interactive intake of the day). It moves a bullet only when the stamp is at least 1 day old, is not `held in Notion`, and the bullet has no sub-bullets, children or comments (fetch the page with `notion-fetch` and `include_discussions`: `notion-get-comments` is not allowed in an unattended run). Order:
   1. Insert `- [archived] <bullet text with stamp>` at the end of the page, under the final `## Processed` heading.
   2. Fetch the page and confirm the copy is there.
   3. Delete the original with `update_content`, `old_str` set to `- <exact text>`.
