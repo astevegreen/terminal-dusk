@@ -24,6 +24,9 @@ const MOST_STEPS = 12;
  * can avoid), then gives `side` the fewest, then leaves Escalation lowest; null when it has none the engine takes.
  */
 function kindestStep(ruleset: Ruleset, state: Guessed, rival: Side, side: Side, decisionId: string): Step | null {
+  // An answer with no crisis that leaves Escalation where it was is as kind as any (no action lowers it): stop there,
+  // so a spend by placing costs one engine step a decision, not one per country (think time, #1164).
+  const calm: Step["rank"] = [0, 0, state.public.escalation ?? 0];
   let best: Step | null = null;
   for (const value of legalAnswers(ruleset, state, rival)) {
     const applied = apply(ruleset, state, { decisionId, side: rival, value });
@@ -33,6 +36,7 @@ function kindestStep(ruleset: Ruleset, state: Guessed, rival: Side, side: Side, 
     const crises = of(side);
     const rank: Step["rank"] = [of(rival), crises, applied.value.state.public.escalation ?? 0];
     if (best === null || before(rank, best.rank)) best = { rank, crises, next: applied.value.state };
+    if (!before(calm, best.rank)) return best;
   }
   return best;
 }
