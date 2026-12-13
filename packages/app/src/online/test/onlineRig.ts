@@ -71,10 +71,10 @@ export function onlineRig(player: string | null = "alice", initial: ClockMode = 
     anonKey: ANON_KEY,
     matchId: config.matchId,
     playerId: player,
-    accessToken: () =>
-      tokenFails
-        ? Promise.reject(new Error("the refresh failed for a moment"))
-        : Promise.resolve(player === null ? null : (TOKEN_OF[player] ?? null)),
+    accessToken: () => {
+      if (tokenFails) return Promise.reject(new Error("the refresh failed for a moment"));
+      return Promise.resolve(player === null ? null : (TOKEN_OF[player] ?? null));
+    },
     fetch,
     now: () => time.now,
     label: cardName,
