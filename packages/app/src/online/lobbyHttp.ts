@@ -1,10 +1,19 @@
 // The lobby client's shared part (docs/architecture.md, Decision 5): one request over an injected `fetch`
 // (like transport/remoteHttp.ts), and the one rule that turns any reply into a value or a refusal code the
 // screen can show. It never throws, and no result carries the server's message text or the token.
+import { REQUEST_TIMEOUT_MS, withTimeout } from "../transport/remoteHttp.ts";
 import type { FetchLike, FetchReply } from "../transport/remoteHttp.ts";
+import { realTimers } from "./timers.ts";
+import type { Timers } from "./timers.ts";
 
 /** Where Supabase lives. Nothing here holds a URL, key or token of its own. */
-export type LobbyEndpoint = { url: string; anonKey: string; fetch: FetchLike };
+export type LobbyEndpoint = {
+  url: string;
+  anonKey: string;
+  fetch: FetchLike;
+  /** The timers for the request time-out; real ones when left out. */
+  timers?: Timers;
+};
 
 /** The server's own refusal codes that the lobby passes on as they are. */
 export const SERVER_CODES = [
@@ -44,7 +53,7 @@ const headers = (e: LobbyEndpoint, token: string): Record<string, string> => ({
 async function send(e: LobbyEndpoint, url: string, init: Parameters<FetchLike>[1]): Promise<Reply | null> {
   let reply: FetchReply;
   try {
-    reply = await e.fetch(url, init);
+    reply = await withTimeout(e.fetch, REQUEST_TIMEOUT_MS, e.timers ?? realTimers)(url, init);
   } catch {
     return null;
   }

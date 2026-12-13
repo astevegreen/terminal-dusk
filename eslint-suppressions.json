@@ -88,11 +88,6 @@
       "count": 1
     }
   },
-  "packages/app/src/online/test/onlineRig.ts": {
-    "sonarjs/no-nested-conditional": {
-      "count": 1
-    }
-  },
   "packages/app/src/online/test/screenTree.ts": {
     "sonarjs/no-nested-conditional": {
       "count": 1

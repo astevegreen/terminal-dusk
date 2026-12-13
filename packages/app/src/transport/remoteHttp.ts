@@ -12,6 +12,36 @@ export type FetchLike = (
   init: { method: "GET" | "POST"; headers: Record<string, string>; body?: string },
 ) => Promise<FetchReply>;
 
+/** How long a request may take before it is given up as unreachable (P8). */
+export const REQUEST_TIMEOUT_MS = 15_000;
+
+/** The two timer calls a time-out needs; the shape of `online/timers.ts`'s `Timers`. */
+type TimeoutTimers = { setTimer: (run: () => void, ms: number) => unknown; clearTimer: (handle: unknown) => void };
+
+/**
+ * `send` with a time-out: a request (or reading its body) that takes longer than `ms` rejects with an error, as a
+ * failed network does, so the callers' ordinary "could not reach the server" path handles a hung one. A late reply is
+ * ignored.
+ */
+export function withTimeout(send: FetchLike, ms: number, timers: TimeoutTimers): FetchLike {
+  const guarded = <T>(work: () => Promise<T>): Promise<T> =>
+    new Promise<T>((resolve, reject) => {
+      const handle = timers.setTimer(() => reject(new Error("request timed out")), ms);
+      const done = (settle: () => void): void => {
+        timers.clearTimer(handle);
+        settle();
+      };
+      work().then(
+        (value) => done(() => resolve(value)),
+        (error: unknown) => done(() => reject(error instanceof Error ? error : new Error("request failed"))),
+      );
+    });
+  return async (url, init) => {
+    const reply = await guarded(() => send(url, init));
+    return { ok: reply.ok, status: reply.status, json: () => guarded(() => reply.json()) };
+  };
+}
+
 /** Where the match lives and who is asking. `token` is the caller's access token, or null when signed out. */
 export type Endpoint = { url: string; anonKey: string; matchId: string; fetch: FetchLike };
 

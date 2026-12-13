@@ -1,6 +1,7 @@
 // SupabaseInviteStore.accept and the deadline clock on the local Supabase stack: a match made from an invite keeps
 // the clock it was given, so SupabaseStore.load gives it back and `due` finds it once its deadline has passed. A
-// match joined through joinInvite today (no deadline in its config) still has no clock and no next deadline.
+// match joined through joinInvite runs on the deadline its host chose (#1161): the clock stored for it matches the
+// choice, and an invite made with no deadline still gives a match with no clock and no next deadline.
 // Without a running local stack, one test says so and how to start it.
 import { expect, it } from "vitest";
 import { createInvite, joinInvite } from "./invite.ts";
@@ -34,7 +35,40 @@ await onLocalStack("SupabaseInviteStore on the local Supabase stack: the deadlin
     expect(await store.due(AT + DAY)).toContain(matchId);
   }, 60_000);
 
-  it("a match joined through joinInvite (no deadline in its config) still has clock and next_deadline null", async () => {
+  it.each([
+    { rule: "lossOnTime", days: 1 },
+    { rule: "graceThenLoss", days: 3 },
+    { rule: "defaultAnswer", days: 7 },
+  ] as const)(
+    "a match joined through joinInvite keeps the deadline its host chose: %o",
+    async (choice) => {
+      const deps = stack.deps();
+      const made = await createInvite(deps, {
+        host: stack.host.id,
+        sides: { mode: "random" },
+        platform: "web",
+        now: AT,
+        deadline: choice,
+      });
+      if (!made.ok) throw new Error(`createInvite was refused: ${made.error.code}`);
+      const joined = await joinInvite(deps, { code: made.value.code, player: stack.joiner.id, now: AT + 1 });
+      if (!joined.ok) throw new Error(`joinInvite was refused: ${joined.error.code}`);
+
+      const due = AT + 1 + choice.days * DAY;
+      const stored = await storedRows(stack.service, joined.value.matchId);
+      expect(stored.match).toHaveLength(1);
+      expect(stored.match[0]!.clock).toMatchObject({ rule: choice.rule, days: choice.days });
+      expect(stored.match[0]!.next_deadline).toBe(due);
+      const store = new SupabaseStore(stack.service);
+      const loaded = await store.load(joined.value.matchId);
+      expect(loaded!.record.clock).toMatchObject({ ...choice, deadlines: { lio: due, sae: due } });
+      expect(await store.due(due - 1)).not.toContain(joined.value.matchId);
+      expect(await store.due(due)).toContain(joined.value.matchId);
+    },
+    60_000,
+  );
+
+  it("an invite made with no deadline still gives a match with clock and next_deadline null", async () => {
     const deps = stack.deps();
     const made = await createInvite(deps, { host: stack.host.id, sides: { mode: "random" }, platform: "web", now: AT });
     if (!made.ok) throw new Error(`createInvite was refused: ${made.error.code}`);

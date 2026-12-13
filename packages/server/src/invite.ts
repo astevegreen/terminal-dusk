@@ -4,7 +4,7 @@
 import { SIDES } from "@terminal-dusk/engine";
 import type { Seed, Side } from "@terminal-dusk/engine";
 import { createOnlineRefusal, hostCreate, isPlatform } from "@terminal-dusk/host";
-import type { HostEffect, HostError, Platform, PlayerId } from "@terminal-dusk/host";
+import type { HostEffect, HostError, MatchDeadline, Platform, PlayerId } from "@terminal-dusk/host";
 import { firstDeckRuleset, sixRegionMapConfig } from "@terminal-dusk/host/first-deck";
 import type { EntitlementStore } from "./entitlementStore.ts";
 import { inviteCode } from "./inviteCode.ts";
@@ -44,8 +44,17 @@ export type InviteErrorCode =
 export type InviteError = { code: InviteErrorCode | HostError["code"]; message?: string };
 export type InviteOutcome<T> = { ok: true; value: T } | { ok: false; error: InviteError };
 
-/** `platform` is the platform the app says it is on; the host needs the full game there to create. */
-export type CreateInviteRequest = { host: PlayerId; sides: SideMode; platform: Platform; now: number };
+/**
+ * `platform` is the platform the app says it is on; the host needs the full game there to create. `deadline` is
+ * the deadline rule and days the host chose; the match made from the invite keeps it. Without one it has no clock.
+ */
+export type CreateInviteRequest = {
+  host: PlayerId;
+  sides: SideMode;
+  platform: Platform;
+  now: number;
+  deadline?: MatchDeadline | undefined;
+};
 /** `side` is the side the joiner wants; only an "invitee chooses" invite takes one. `undefined` counts as not given. */
 export type JoinInviteRequest = { code: string; player: PlayerId; side?: Side | undefined; now: number };
 /**
@@ -59,7 +68,7 @@ export const CODE_TRIES = 3;
 
 /**
  * Stores a new, unused invite and returns its code. Checks run in this order: signed in, time, platform, side
- * mode, then the host's entitlement for that platform (looked up only once the others pass). A refusal stores
+ * mode, deadline (when given), then the host's entitlement for that platform (looked up only once the others pass). A refusal stores
  * nothing. It never throws and never changes its inputs.
  */
 export async function createInvite(
@@ -73,12 +82,20 @@ export async function createInvite(
     if (!isPlatform(platform)) return refuse("invalidInvite", "The platform must be web, steam, ios or android.");
     const sides = sideModeOf(request.sides);
     if (sides === null) return refuse("invalidInvite", "The invite needs a side mode: random, host or invitee.");
+    const deadline = request.deadline === undefined ? undefined : deadlineOf(request.deadline);
+    if (deadline === null) return refuse("invalidInvite", "The deadline needs a rule and 1, 3 or 7 days.");
     const refused = createOnlineRefusal(await deps.entitlements.forPlayer(host), platform);
     if (refused?.code === "notEntitled") return { ok: false, error: refused };
     if (refused !== null) return refuse("storageFailed", "The host's entitlements could not be read.");
     for (let tries = 0; tries < CODE_TRIES; tries++) {
       const code = (deps.code ?? inviteCode)();
-      const saved = await deps.invites.save({ code, host, sides, createdAt: now });
+      const saved = await deps.invites.save({
+        code,
+        host,
+        sides,
+        createdAt: now,
+        ...(deadline === undefined ? {} : { deadline }),
+      });
       if (saved === "saved") return { ok: true, value: { code } };
     }
     return refuse("storageFailed", "No free invite code was found. Try again.");
@@ -96,7 +113,8 @@ export async function previewInvite(deps: InviteDeps, code: string): Promise<Inv
 
 /**
  * Joins an unused invite: assigns the sides as its mode says, creates a first-deck match on the six-region map
- * with a fresh id and seed, and stores it while marking the invite used. Checks run in a fixed order and the first that
+ * with a fresh id and seed, and stores it while marking the invite used. The match runs on the invite's deadline
+ * (rule and days), or has no clock when the invite has none. Checks run in a fixed order and the first that
  * fails is the answer. A refusal stores nothing. It never throws and never changes its inputs.
  */
 export async function joinInvite(deps: InviteDeps, request: JoinInviteRequest): Promise<InviteOutcome<JoinedInvite>> {
@@ -116,7 +134,12 @@ export async function joinInvite(deps: InviteDeps, request: JoinInviteRequest): 
     const joinerSide = joinerSideFor(deps, sides, side);
     const players = { [joinerSide]: player, [other(joinerSide)]: found.host } as Record<Side, PlayerId>;
     const matchId = deps.matchId();
-    const config = { matchId, players, setup: sixRegionMapConfig().setup };
+    const config = {
+      matchId,
+      players,
+      setup: sixRegionMapConfig().setup,
+      ...(found.deadline === undefined ? {} : { deadline: found.deadline }),
+    };
     const created = hostCreate(firstDeckRuleset, config, deps.seed(), now);
     if (!created.ok) return { ok: false, error: created.error };
     const { effects, ...write } = created.value;
@@ -144,6 +167,17 @@ export function sideModeOf(value: unknown): SideMode | null {
     return { mode: "host", hostSide: fields.hostSide };
   }
   return null;
+}
+
+/** A copy of `value` when it is exactly a deadline rule and 1, 3 or 7 days, else null. */
+export function deadlineOf(value: unknown): MatchDeadline | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  const fields = value as Record<string, unknown>;
+  if (Object.keys(fields).sort(byCodeUnit).join(",") !== "days,rule") return null;
+  const { rule, days } = fields;
+  if (rule !== "lossOnTime" && rule !== "graceThenLoss" && rule !== "defaultAnswer") return null;
+  if (days !== 1 && days !== 3 && days !== 7) return null;
+  return { rule, days };
 }
 
 /** UTF-16 code-unit order, the order of a sort with no compare function (not `localeCompare`). */

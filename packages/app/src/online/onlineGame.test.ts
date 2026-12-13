@@ -257,9 +257,10 @@ describe("createOnlineGame: close", () => {
     const { args, submission } = nextMove(r.fake.current());
     r.fake.commit(submission); // so the answer will be refused
     const listener = vi.fn();
-    r.game.subscribe(listener);
     const release = r.fake.hold();
     const pending = r.game.answer(args.value);
+    // Sending locks the answer controls and tells listeners; the test listens from after that.
+    r.game.subscribe(listener);
     await settle();
     r.game.close();
     release();
