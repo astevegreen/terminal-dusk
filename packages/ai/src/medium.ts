@@ -164,7 +164,8 @@ export function scoredAnswers(
       // swing of an event ever buys one (#1132).
       score += lead !== null && safety < 0 ? safety - CRISIS_ON_BOARD : safety;
       // A crisis the card brings whatever the rival does costs what afterValue charges a sure one, so a crisis that
-      // only the rival's raise first could bring ranks above it (#1164's tiers replay).
+      // only the rival's raise first could bring ranks above it (#1164's tiers replay). On the lead path that is a
+      // second charge on top of the one above, meant: it only widens the gap the same way.
       if (safety < 0 && certainCrisis(ruleset, view, side, card, answer)) score -= CRISIS_ON_BOARD;
     }
     if (card !== null) score += weights.ops * primeBonus(ruleset, view, side, answer);
