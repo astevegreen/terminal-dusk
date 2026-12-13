@@ -2,7 +2,7 @@
 // evaluation of the board it would leave, in era-end region scoring terms, and of Escalation. Same inputs and output
 // as easyAnswer; the tier is the weights. Sees only its own view and guesses the rest.
 import { apply, legalAnswers, pendingFor, reconstruct } from "@terminal-dusk/engine";
-import type { AnswerValue, HiddenPart, PlayerView, Ruleset, Side } from "@terminal-dusk/engine";
+import type { AnswerValue, CardDef, HiddenPart, PlayerView, Ruleset, Side } from "@terminal-dusk/engine";
 import { bidAnswer } from "./bid.ts";
 import { primeBonus } from "./command.ts";
 import { credibilityRisk, gapsCost } from "./credibility.ts";
@@ -158,16 +158,7 @@ export function scoredAnswers(
     // A lead card's points are never spent (#1132): with `lead` set it is worth its event, not its points.
     const worth = lead === null ? weights.ops * answerOps(ruleset, view, side, answer) : weights.lead! * lead(answer);
     let score = worth + weights.rivalCard * rival + weights.noise * random();
-    if (card !== null) {
-      const safety = safetyScore(ruleset, view, side, card, answer, weights);
-      // A lead card scored on the board's scale prices a crisis it causes on that scale too: half a game, so no board
-      // swing of an event ever buys one (#1132).
-      score += lead !== null && safety < 0 ? safety - CRISIS_ON_BOARD : safety;
-      // A crisis the card brings whatever the rival does costs what afterValue charges a sure one, so a crisis that
-      // only the rival's raise first could bring ranks above it (#1164's tiers replay). On the lead path that is a
-      // second charge on top of the one above, meant: it only widens the gap the same way.
-      if (safety < 0 && certainCrisis(ruleset, view, side, card, answer)) score -= CRISIS_ON_BOARD;
-    }
+    if (card !== null) score += cardSafety(ruleset, view, side, card, answer, weights, lead !== null);
     if (card !== null) score += weights.ops * primeBonus(ruleset, view, side, answer);
     else if (answer.kind === "chooseAction" && answer.action === "techRace") {
       score += attemptValue(ruleset, view, hidden, side, weights);
@@ -178,6 +169,28 @@ export function scoredAnswers(
       score += afterValue(ruleset, state, side, answer, weights, answer.kind === "chooseAction" ? 1 : 0);
     return { answer, score };
   });
+}
+
+/**
+ * The safety term of an answer naming `card` (safetyScore). A lead card scored on the board's scale (`leading`) prices
+ * a crisis it causes on that scale too: half a game, so no board swing of an event ever buys one (#1132). A crisis the
+ * card brings whatever the rival does costs what afterValue charges a sure one, so a crisis that only the rival's raise
+ * first could bring ranks above it (#1164's tiers replay); on the lead path that is a second charge, meant: it only
+ * widens the gap the same way.
+ */
+function cardSafety(
+  ruleset: Ruleset,
+  view: PlayerView,
+  side: Side,
+  card: CardDef,
+  answer: AnswerValue,
+  weights: MediumWeights,
+  leading: boolean,
+): number {
+  const safety = safetyScore(ruleset, view, side, card, answer, weights);
+  if (safety >= 0) return safety;
+  const sure = certainCrisis(ruleset, view, side, card, answer) ? CRISIS_ON_BOARD : 0;
+  return safety - (leading ? CRISIS_ON_BOARD : 0) - sure;
 }
 
 /** The highest-scoring answer in `scored`; ties go to the earlier one. Null when `scored` is empty. */
