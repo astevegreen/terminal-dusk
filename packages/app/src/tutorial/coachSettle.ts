@@ -38,7 +38,7 @@ export function settle(
   moving: string,
   now: number,
   search: () => Place,
-  near: Nearby = { fits: () => true, fallbacks: () => [] },
+  near: Nearby,
 ): Settling {
   const found = (changedAt: number): Settling => ({
     fixed,
