@@ -2,7 +2,7 @@
 // the service role key: clients can neither read `match_invite` nor run `accept_invite`.
 // No error it throws carries the invite code, a row, the secret, a seed or a key, so it can be logged.
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { sideModeOf } from "./invite.ts";
+import { deadlineOf, sideModeOf } from "./invite.ts";
 import type { AcceptResult, Invite, InviteStore, SaveResult, SideMode, StoredInvite } from "./inviteStore.ts";
 import { rowsFor } from "./rows.ts";
 import type { MatchWrite } from "./store.ts";
@@ -13,12 +13,15 @@ export type InviteRow = {
   host_id: string;
   mode: SideMode["mode"];
   host_side: string | null;
+  /** The deadline the host chose (rule and days): both set or both null (an invite with no clock). */
+  deadline_rule: string | null;
+  deadline_days: number | null;
   created_at: number;
   joiner_id: string | null;
   match_id: string | null;
 };
 
-const COLUMNS = "code, host_id, mode, host_side, created_at, joiner_id, match_id";
+const COLUMNS = "code, host_id, mode, host_side, deadline_rule, deadline_days, created_at, joiner_id, match_id";
 /** Postgres's "unique violation": the code is already taken. */
 const UNIQUE_VIOLATION = "23505";
 
@@ -43,6 +46,8 @@ export function inviteRowFor(invite: Invite): InviteRow {
     host_id: invite.host,
     mode: invite.sides.mode,
     host_side: invite.sides.mode === "host" ? invite.sides.hostSide : null,
+    deadline_rule: invite.deadline?.rule ?? null,
+    deadline_days: invite.deadline?.days ?? null,
     created_at: invite.createdAt,
     joiner_id: null,
     match_id: null,
@@ -53,12 +58,16 @@ export function inviteRowFor(invite: Invite): InviteRow {
 export function inviteFromRow(row: InviteRow): StoredInvite | null {
   const sides = sideModeOf(row.host_side === null ? { mode: row.mode } : { mode: row.mode, hostSide: row.host_side });
   if (sides === null) return null;
+  const noDeadline = row.deadline_rule === null && row.deadline_days === null;
+  const deadline = noDeadline ? undefined : deadlineOf({ rule: row.deadline_rule, days: row.deadline_days });
+  if (deadline === null) return null;
   const { joiner_id: joiner, match_id: matchId } = row;
   return {
     code: row.code,
     host: row.host_id,
     sides,
     createdAt: row.created_at,
+    ...(deadline === undefined ? {} : { deadline }),
     accepted: joiner !== null && matchId !== null ? { joiner, matchId } : null,
   };
 }
