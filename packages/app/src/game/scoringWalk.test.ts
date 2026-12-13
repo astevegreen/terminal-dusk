@@ -129,6 +129,35 @@ describe("cappedAt (#1156)", () => {
     expect(cappedAt(lio, capped(10))).toBe(10);
   });
 
+  it("follows the running net as the engine does: a later region for the other side can bring it back inside", () => {
+    // SAE +12 puts the track at +10 (capped); LIO +5 then pulls it back to +7, so the scoring did not end capped.
+    const back = scoringBatch([scored("west", 0, 12), moved(0, 10), scored("east", 5, 0), moved(10, 7)])!;
+    expect(cappedAt(back, capped(10), 0)).toBe(10);
+    expect(cappedAt(back, capped(10), 1)).toBeNull();
+    expect(cappedAt(back, capped(10))).toBeNull();
+  });
+
+  it("holds the cap for a total that ends past it, even after a pull back", () => {
+    const stays = scoringBatch([scored("west", 0, 12), moved(0, 10), scored("east", 1, 0)])!;
+    expect(cappedAt(stays, capped(10))).toBe(10);
+  });
+
+  it("counts a Quantum Computing push that alone crosses the cap, and only in the whole scoring", () => {
+    const pub = (marker: number): PublicState => {
+      const base = capped(10);
+      return {
+        ...base,
+        map: { ...base.map!, techRace: { steps: [{}, {}, {}], success: 4 } },
+        techRace: { marker },
+      } as unknown as PublicState;
+    };
+    const atCap = scoringBatch([scored("west", 0, 10), moved(0, 10)])!;
+    expect(cappedAt(atCap, pub(3))).toBe(10);
+    expect(cappedAt(atCap, pub(3), 0)).toBeNull();
+    expect(cappedAt(atCap, pub(2))).toBeNull();
+    expect(cappedAt(atCap, pub(-3))).toBeNull();
+  });
+
   it("says the cap in a line", () => {
     expect(cappedText(10)).toBe("Capped: the score track moves at most 10 steps in one era's scoring.");
   });
