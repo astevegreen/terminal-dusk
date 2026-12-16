@@ -281,3 +281,11 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - CI's `db` job can still fail to start the stack with "failed to bind host port 0.0.0.0:44324 ... address already in
   use": reserving 44320-44329 (`.github/workflows/ci.yml`) does not free a port the runner took before that step.
   Reserve them as the job's first step, or free the port's holder before the start. [15 Dec 2026, #1213's `db` job]
+- `packages/app/e2e/keyboard.e2e.ts` ("play it to Game over") was flaky in CI at both sizes in one run: "Tab never
+  reached the "Continue" button" of the lead cards panel (`answerByKeyboard`), passing on the retry. Not reproduced in
+  84 local games, 16 of them with the CPU slowed 6x; the games have no fixed seed. Unproven idea: the panel clears
+  itself at the next decision while the test still tabs. Next time, read the run's `error-context.md`. [15 Dec 2026,
+  #1213's `e2e (4)`]
+- `packages/app/e2e/regionLabels.e2e.ts:185` was flaky on the phone size: the waiting decision's answer card lay over
+  the map's "Whole map" button, so the click waited 30 s. Check whether a player on a phone can be blocked the same way,
+  then fix the layout or end the test's loop on no open decision. [15 Dec 2026, main's run of #1210]
