@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Settles web purchases nobody could be matched to (docs/architecture.md, Decision 7, "Accounts and purchases"): when
-// Paddle's webhook carries no known player id, the receipt waits in the checkout_unmatched table. This tool lists
-// those receipts and gives one to a named player.
+// Settles web purchases the webhook gave to nobody (docs/architecture.md, Decision 5, "Accounts and purchases"): when
+// Paddle's message carries no known player id, or the order was not at the full game's configured price (reason
+// otherPrice), the receipt waits in the checkout_unmatched table. This tool lists those receipts and gives one to a
+// named player. For otherPrice, the order in Paddle's dashboard shows its price and its player_id.
 //
 //   node tools/unmatched-receipts.mjs list
 //   node tools/unmatched-receipts.mjs grant --receipt <id> --player <uuid>
@@ -9,7 +10,7 @@
 // It reads SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY from the environment (or API_URL and SERVICE_ROLE_KEY, the
 // names `supabase status -o env` prints) and never prints the key. A grant is one call to the grant_unmatched_receipt
 // SQL function, which runs in one transaction: it grants fully or changes nothing.
-// The table holds the receipt, why no player was found, when, and (since #801) the amount in the currency's smallest
+// The table holds the receipt, why it waits, when, and (since #801) the amount in the currency's smallest
 // unit, the currency and Paddle's customer id; never an email or name. Older rows show those as not recorded.
 import path from "node:path";
 import { fileURLToPath } from "node:url";

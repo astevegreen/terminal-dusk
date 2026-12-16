@@ -11,6 +11,7 @@ import {
   GRAND_TOTAL,
   paid,
   PLAYER,
+  PRICE,
   PRODUCT,
   SECRET,
   SIGNED_AT_MS,
@@ -26,6 +27,7 @@ function setup() {
   const deps = {
     secret: SECRET,
     productId: PRODUCT,
+    priceId: PRICE,
     now: () => SIGNED_AT_MS,
     receipts: store,
     playerExists: async (id: string) => id === PLAYER,

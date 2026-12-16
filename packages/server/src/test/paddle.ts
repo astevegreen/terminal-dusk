@@ -6,6 +6,7 @@ import type { PaddleRequest } from "../paddleWebhookHandler.ts";
 
 export const SECRET = "test-paddle-secret";
 export const PRODUCT = "pro_test_full_game";
+export const PRICE = "pri_test_0001";
 export const TXN = "txn_test_0001";
 export const PLAYER = "00000000-0000-4000-8000-0000000000a1";
 const TS = "1671552777";
@@ -38,7 +39,7 @@ export function paid({ type = "transaction.paid", id = TXN, customData, product 
       id,
       status: type === "transaction.paid" ? "paid" : "completed",
       custom_data: customData === undefined ? { player_id: PLAYER } : customData,
-      items: [{ quantity: 1, price: { id: "pri_test_0001", product_id: product } }],
+      items: [{ quantity: 1, price: { id: PRICE, product_id: product } }],
       customer_id: CUSTOMER,
       currency_code: CURRENCY,
       details: { totals: { subtotal: "1665", tax: "334", grand_total: GRAND_TOTAL } },
