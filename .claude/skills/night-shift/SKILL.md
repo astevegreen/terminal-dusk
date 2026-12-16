@@ -52,6 +52,8 @@ Follow "Notion inbox" in `AGENTS.md`; you, never a subagent, read Notion.
    (`AGENTS.md`: `CLAUDE.md` "Never" on Twilight Struggle and real people; the security-worker line in
    `docs/day-shift.md` "Workers"): reword in general terms when that is unambiguous; otherwise file
    nothing and stamp `held in Notion: <reason>`, naming the rule only.
+   On a `blocked` issue, also comment the question, posted as the bot, not as `astevegreen` (`Blocked: Design
+   question: …` and `Recommendation: …`).
 3. Stamp the bullet inline with `update_content`, `old_str` set to its exact text: `↳ #N (YYYY-MM-DD)`. If the text
    no longer matches, skip it. Never use `replace_content` or `allow_deleting_content`.
 4. On the first run of the day, archive as `AGENTS.md` says: bullets stamped at least a day ago, not held, with no

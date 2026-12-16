@@ -275,12 +275,12 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   `safetyScore` (`packages/ai/src/safety.ts`) counts the rival's spend inside such an event. [12 Dec 2026, #1172 tiers test]
 - No test in `tools/hooks/settings.test.mjs` names the Notion rules of `.claude/settings.json`: the narrow allows (#1115)
   and the four delete rules under `deny` (#1212). [15 Dec 2026, agy on both]
-- `.claude/skills/night-shift/SKILL.md`, section 0 step 2, files a design pick from the inbox as a `blocked` issue
-  without the `Blocked: Design question:` comment that lets the owner's answer reopen it (`tools/sprint/rules.mjs`,
-  `ownerAnswer`); `docs/day-shift.md` now says to add it, posted as the bot, so say the same there. [15 Dec 2026, agy on #1113]
 - CI's `db` job can still fail to start the stack with "failed to bind host port 0.0.0.0:44324 ... address already in
   use": reserving 44320-44329 (`.github/workflows/ci.yml`) does not free a port the runner took before that step.
   Reserve them as the job's first step, or free the port's holder before the start. [15 Dec 2026, #1213's `db` job]
+- `packages/app/e2e/plaqueCovers.e2e.ts` was flaky once in CI at 844x390 density 3: "all the way in at 0.15, 0.2",
+  "only 0 plaques shown, 1 wanted" for 5 seconds, passing on the retry. Check whether the plaques come back late or
+  that deepest view can hold none (the game has no fixed seed). [16 Dec 2026, #1214's `e2e (1)`]
 - `packages/app/e2e/keyboard.e2e.ts` ("play it to Game over") was flaky in CI at both sizes in one run: "Tab never
   reached the "Continue" button" of the lead cards panel (`answerByKeyboard`), passing on the retry. Not reproduced in
   84 local games, 16 of them with the CPU slowed 6x; the games have no fixed seed. Unproven idea: the panel clears
