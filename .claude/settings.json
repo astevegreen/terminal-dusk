@@ -80,13 +80,13 @@
       "PowerShell(git commit -n *)",
       "PowerShell(git commit * -n *)",
       "PowerShell(git push *--no-verify*)",
-      "PowerShell(git -C * push *--no-verify*)",
+      "PowerShell(git -C * push *--no-verify*)"
+    ],
+    "deny": [
       "mcp__claude_ai_Notion__notion-delete-pages",
       "mcp__claude_ai_Notion__notion-delete-databases",
       "mcp__87a483d9-4e5a-43ab-9e93-d5787ad4a8b0__notion-delete-pages",
-      "mcp__87a483d9-4e5a-43ab-9e93-d5787ad4a8b0__notion-delete-databases"
-    ],
-    "deny": [
+      "mcp__87a483d9-4e5a-43ab-9e93-d5787ad4a8b0__notion-delete-databases",
       "Read(./.env)",
       "Read(./.env.*)",
       "Read(**/node_modules/**)",
