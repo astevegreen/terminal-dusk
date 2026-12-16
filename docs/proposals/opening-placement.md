@@ -4,7 +4,8 @@ Proposal, not a rule
 influence may take control ("2: 2", the second option, no limit); a bid card comes back at its deck's next reshuffle
 ("3: 1", the first option); ties reshuffle as usual and bid again ("4: reshuffle and keep going until no tie"). The
 rules are in `docs/design/core-loop.md`, "Before turn 1: the opening". The numbers below were the evidence for the
-choice; the track start is retuned by a balance pass once the AI bids and places for itself.
+choice; the track start is retuned by a balance pass once the AI bids and places for itself (its long runs are deferred:
+`docs/workflow.md`, "Long test runs wait until the rules are locked in").
 
 # Opening placement: a Contingency bid, then influence before turn 1
 

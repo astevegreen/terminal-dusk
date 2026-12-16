@@ -392,7 +392,7 @@ The AI runs in a Web Worker, receives the same frame a human player would, and r
 
 - The evaluation function's weights are data. Tiers and AI "personalities" are weight files, not separate code.
 - For compound decisions, such as placing four influence, the AI builds its answer one unit at a time, the way the UI does.
-- An **arena** script plays thousands of AI-vs-AI games with the real engine and reports win rates by tier and by side.
+- An **arena** script plays thousands of AI-vs-AI games with the real engine and reports win rates by tier and by side. Runs of that size are deferred until the rules are locked in (`docs/workflow.md`, "Long test runs wait until the rules are locked in").
 - Gates: Medium beats Easy in over 75% of games, Hard beats Medium in over 65%, and no tier loses to its own tension-track blunder.
 - Search stops at its time budget and returns its best answer so far, so a cheap phone gets a weaker but still prompt Hard AI.
 - A CI performance test fails if the engine falls below a set number of simulated games per second.

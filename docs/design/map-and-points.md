@@ -46,7 +46,7 @@ Decided by the owner on 28 October 2026, in chat, answering the questions of `do
 
 - **Stabilities** (owner: "A, tune later"). Option A's: the placeholders of map-content option 2 with seven
   changes (Greece 3, Belarus 3, Georgia 1, Kazakhstan 3, Iraq 1, Iran 3, North Korea 4), 106 in all. A balance pass
-  sets the final numbers once the Medium AI exists; until then these stand.
+  sets the final numbers; until then these stand. Its long runs are deferred (`docs/workflow.md`, "Long test runs wait until the rules are locked in").
 - **Battlegrounds by era** (owner: "A, move with history"). Option A's lists: Era 1 has 19, Era 2 has 20, Era 3
   has 19. The future era of the 2025-2027 scenario keeps Era 3's list.
 
@@ -216,7 +216,7 @@ on scoring's numbers and the map; its tech race links are below.
     They replace table B (owner, 11 Dec 2026: "Table B"; #1071: 3 at 0-2, 2 at 3-4, none at 5-6), whose 3 points in
     a calm world felt like a chore in playtest (c) (`docs/playtests/2026-12-11-fun.md`). They are scenario data
     (`map.credibility`), and the six-region map scenario carries them, so Credibility is on in every shipped scenario
-    that plays on that map. The AI does not yet plan for Credibility (`docs/follow-ups.md`); re-test once it does.
+    that plays on that map. Medium and Hard weigh Credibility since #1151; the re-test is deferred (`docs/follow-ups.md`).
     The runs behind both picks are in `docs/proposals/credibility.md`, "Numbers".
 - **Cards that move it** (owner, 22 Oct). Sixteen cards move Escalation by 1, on top of what each already does.
   Their design lines are rewritten in the card rewording pass (question 7).

@@ -39,7 +39,8 @@ about 17 wins in 100. If the race gave a runaway it would show in SAE's results,
 1. **Change nothing now** (recommended). Revisit when the Medium AI or a counter exists.
 2. **Lower the success number or the costs a little** so the AI attempts more. Only worth it if the owner wants the
    race seen more; the measure shows no imbalance to correct.
-3. **Ask a task for a marker line** in the balance report (steps held per side at each era's end), then re-measure.
+3. **Ask a task for a marker line** in the balance report (steps held per side at each era's end), then re-measure
+   (the re-measure is deferred: `docs/workflow.md`, "Long test runs wait until the rules are locked in").
    This builds a tool change, not a rule.
 
 ## Repeat the measurement

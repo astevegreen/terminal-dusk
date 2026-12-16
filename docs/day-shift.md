@@ -175,11 +175,14 @@ gathered, so they can answer it in one line. For each question, write one propos
 the question, the numbers behind it, two to four options, and a recommendation. Then link it from the report.
 These proposals settle nothing. Never build an option before the owner picks one.
 
-- Balance runs the owner said to revisit only if they showed a runaway side: the 2025-2027 tech race start
+- **Deferred: long run** (`docs/workflow.md`, "Long test runs wait until the rules are locked in"). Until then, start
+  none of these, and write a proposal from the numbers that already exist.
+  Balance runs the owner said to revisit only if they showed a runaway side: the 2025-2027 tech race start
   (`docs/design/tech-race.md`) and Hard as SAE against Hard as LIO (`docs/follow-ups.md`, #694 and #845). Use
   `node tools/balance/run.mjs`, measure at the current `main`, and give seeds so the run can be repeated.
 - The Era 3 LIO Ops 4 card gap (`docs/proposals/card-count-gap.md`), and Credibility's missing numbers
-  (`tutorial.md`, `map-and-points.md`): set out the options, with measurements where a run can show something.
+  (`tutorial.md`, `map-and-points.md`): set out the options from numbers that already exist (long runs are deferred,
+  as above).
 - Proposals with no status line (`special-abilities.md`, `era-lengths.md`, `plays-per-turn.md`,
   `missed-turn-ai.md`, `map-balance.md`): check git history and `docs/design/` for the owner's answer. Where an
   answer exists, add a status line. Where none exists, list the proposal as a question in the report.
