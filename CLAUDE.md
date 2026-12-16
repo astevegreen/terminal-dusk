@@ -40,6 +40,7 @@ The owner is not a programmer: explain every change in plain English, and prove 
 - Read the task's "Read first" files. For anything else ask the `scout` agent "where is X" and the `Explore` agent
   "how does X work"; don't read whole folders.
 - Write failing tests from the acceptance criteria first, then the code.
+- Before starting a long test run, read "Long test runs wait until the rules are locked in" in `docs/workflow.md`.
 - Keep files under about 350 lines; split by responsibility.
 - Stay inside the task's scope. By day, add other problems to `docs/follow-ups.md` instead of fixing them; in a
   night run, name them under UNSURE and the coordinator files the issue.
