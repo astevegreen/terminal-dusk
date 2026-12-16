@@ -2,7 +2,7 @@
 // answers are those of a plain search when the influence list is out of the map's order, when two maps alternate,
 // and when a country is unknown.
 import { describe, expect, it } from "vitest";
-import { controller, createGame, placementCost } from "./index.ts";
+import { controller, createGame, placementCost, standings } from "./index.ts";
 import type { CountryId, PublicState, SetupMap } from "./index.ts";
 import { ruleset } from "./test/game.ts";
 import { mapSetup, testMap } from "./test/map.ts";
@@ -64,5 +64,43 @@ describe("influence lookups", () => {
     }
     const byId = (rows: unknown[]): string[] => rows.map((r) => JSON.stringify(r)).sort();
     expect(byId(answers(other))).toEqual(byId(answers(pub)));
+  });
+});
+
+describe("standings, the whole map in one pass", () => {
+  /** The same list, one controller call and one search per country. */
+  const oneByOne = (pub: PublicState): unknown[] =>
+    pub.map!.countries.map((def) => ({
+      def,
+      entry: pub.influence?.find((e) => e.country === def.id),
+      held: controller(pub, def.id),
+    }));
+  /** `pub` with influence that gives LIO the first country, SAE the second, and the third to nobody. */
+  const contested = (pub: PublicState): PublicState => ({
+    ...pub,
+    influence: pub.influence!.map((e, i) => ({ ...e, lio: [9, 0, 5][i] ?? 0, sae: [0, 9, 5][i] ?? 0 })),
+  });
+
+  it("gives every country, in the map's order, its influence and what controller says", () => {
+    const pub = contested(started());
+    expect(standings(pub)).toEqual(oneByOne(pub));
+    expect(
+      standings(pub)
+        .map((s) => s.held)
+        .slice(0, 3),
+    ).toEqual(["lio", "sae", null]);
+  });
+
+  it("finds each entry when the influence list is out of the map's order, or lacks a country", () => {
+    const pub = contested(started());
+    const mixed = { ...pub, influence: pub.influence!.toReversed().slice(1) };
+    expect(standings(mixed)).toEqual(oneByOne(mixed));
+  });
+
+  it("is empty with no map, and gives nobody control with no influence", () => {
+    const { map, influence, ...rest } = started();
+    expect(influence).toBeDefined();
+    expect(standings(rest)).toEqual([]);
+    expect(standings({ ...rest, map: map! }).every((s) => s.entry === undefined && s.held === null)).toBe(true);
   });
 });

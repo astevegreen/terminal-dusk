@@ -11,19 +11,23 @@ export const copyJson = <T>(value: T): T => copyValue(value) as T;
 
 /**
  * A working copy of a whole state for `apply` to edit (#1202): copyJson's copy of every part but the fixed map
- * (`public.map`), which the copy shares with `state`. Nothing writes the map after createGame builds it (the fuzz
- * suite freezes it and checks that every answer keeps it), so sharing it keeps hard rule 5: the copy is still plain
- * JSON, and editing it never changes `state`. The map is about half of a state, and the AI's look-ahead copies
- * states thousands of times per decision. Keys keep their order, so the copy's JSON is copyJson's exactly.
+ * (`public.map`) and the influence list (`public.influence`), which the copy shares with `state`. Nothing writes the
+ * map after createGame builds it, and a change of influence always puts a new list in its place (influence.ts); the
+ * fuzz suite freezes every state, so a write to either would throw. So sharing them keeps hard rule 5: the copy is
+ * still plain JSON, and editing it never changes `state`. The map is about half of a state and influence a third of
+ * the rest, and the AI's look-ahead copies states thousands of times per decision. Keys keep their order, so the
+ * copy's JSON is copyJson's exactly.
  */
 export function copyState(state: GameState): GameState {
   if (state.public.map === undefined) return copyJson(state);
-  const copied = copyObject(state as unknown as Plain, "public", (pub) => copyObject(pub as Plain, "map", shareMap));
+  const copied = copyObject(state as unknown as Plain, PUBLIC, (pub) => copyObject(pub as Plain, SHARED, share));
   return copied as unknown as GameState;
 }
 
 type Plain = Record<string, unknown>;
-const shareMap = (map: unknown): unknown => map;
+const PUBLIC: readonly string[] = ["public"];
+const SHARED: readonly string[] = ["map", "influence"];
+const share = (part: unknown): unknown => part;
 
 function copyValue(value: unknown): unknown {
   if (typeof value === "number") return Number.isFinite(value) ? value + 0 : null;
@@ -40,13 +44,13 @@ function copyArray(value: readonly unknown[]): unknown[] {
   return out;
 }
 
-/** `value` copied key by key; the value under `special`, when named, comes from `copySpecial` instead. */
-function copyObject(value: Plain, special?: string, copySpecial?: (item: unknown) => unknown): Plain {
+/** `value` copied key by key; the values under `special`, when named, come from `copySpecial` instead. */
+function copyObject(value: Plain, special?: readonly string[], copySpecial?: (item: unknown) => unknown): Plain {
   const out: Plain = {};
   for (const key of Object.keys(value)) {
     const item = value[key];
     if (dropped(item)) continue;
-    const copied = key === special && copySpecial !== undefined ? copySpecial(item) : copyValue(item);
+    const copied = copySpecial !== undefined && special?.includes(key) ? copySpecial(item) : copyValue(item);
     // A key named "__proto__" stays an ordinary key, as JSON.parse makes it, instead of setting the prototype.
     if (key === "__proto__") {
       Object.defineProperty(out, key, { value: copied, enumerable: true, writable: true, configurable: true });
