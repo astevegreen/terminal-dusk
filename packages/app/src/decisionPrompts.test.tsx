@@ -159,7 +159,10 @@ describe("decisionPrompts without an onAnswer", () => {
       [
         decision("rivalEventOrder", {}, "lio"),
         [],
-        ["LIO: the rival&#x27;s event happens before or after your points?", "Points first"],
+        [
+          "LIO: the rival&#x27;s event happens before or after your points? After, a tech race cancels it.",
+          "Points first",
+        ],
       ],
     ];
     for (const [d, hand, texts] of cases) {

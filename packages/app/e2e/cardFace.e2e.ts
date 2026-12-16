@@ -8,7 +8,16 @@ import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import type { CardsPage } from "./cards/cards.tsx";
 import { longestCard, openCardsPage, shoot, show } from "./cardsPage.ts";
-import { countryButtons, liftedCard, pileButton, pileSheet, playedCard, playedTab, stripChips } from "./answer.ts";
+import {
+  countryButtons,
+  liftedCard,
+  pileButton,
+  pileSheet,
+  playedCard,
+  playedTab,
+  questionOf,
+  stripChips,
+} from "./answer.ts";
 
 /**
  * Opens `card` as the card in play and measures its face with Full rules closed (as it first opens) and then open
@@ -107,6 +116,17 @@ test("the card in play: open on a tap elsewhere, folded by Escape to its tab, op
   const name = await playedCard(page).locator(".hand-card-name").innerText();
   await expect(page.getByRole("dialog", { name })).toBeVisible();
   await expect(playedCard(page).getByRole("button")).toHaveText(["Event first", "Points first"]);
+  // The question reads in full in the thin banner, on one line: the banner keeps its usual height over the map.
+  const question = questionOf(page);
+  await expect(question).toHaveText(/before or after your points\? After, a tech race cancels it\.$/);
+  await expect(question).toBeInViewport({ ratio: 1 });
+  const lines = await question.evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+  });
+  expect(lines).toBe(1);
+  await shoot(page, testInfo, 1108, "event-order-question");
   await show(page, { ask: "menu" });
   await expect(playedCard(page).getByRole("button")).toHaveText([
     "Place influence",
