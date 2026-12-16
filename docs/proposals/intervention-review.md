@@ -203,7 +203,8 @@ recommendation was to keep 2, add the counter (#1085, now in) and lower it to 1 
 **Recommendation: A.** Even AI players that ignore the rule fall short only about once every three free games, the
 lowering it to 1 moves LIO's wins by 3 in 1,000, and the counter now shows the spend before the
 turn ends. One rule for both games is easier to teach in the tutorial. Re-check after W6, when Medium weighs
-Credibility: if it still falls short often in the free game, B is the fallback the playtest named.
+Credibility (both re-checks here are deferred: `docs/workflow.md`, "Long test runs wait until the rules are locked in"):
+if it still falls short often in the free game, B is the fallback the playtest named.
 
 ## 7. The Contingency draw shown twice (#1027): decided
 

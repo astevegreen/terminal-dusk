@@ -45,8 +45,7 @@ request for any blockers, and deletes the numbers here.
   the recommendations from the decisions for owner." Reopen only if a later measure shows Hard worse as SAE. Re-measured 10 Dec at e7c49a09: LIO 51-46-3 over 100 games, no runaway; see docs/proposals/hard-ai-sae.md.
   Any later measure: deferred, long run.
 - Medium and Hard weigh Credibility since #1151, so the Numbers runs in `docs/proposals/credibility.md` (made with
-  the unaware AI) are due a rerun, and `docs/design/map-and-points.md` ("The numbers": "The AI does not yet plan for
-  Credibility") is stale. Owner, 13 Dec 2026: rerun them, and change no rule unless the numbers shift.
+  the unaware AI) are due a rerun. Owner, 13 Dec 2026: rerun them, and change no rule unless the numbers shift.
   **Deferred: long run** (owner, 15 Dec 2026). [12 Dec 2026, #1151]
 - Card evidence still owed on #1106: the other 47 of 120 Hard v Hard games, and more cases for the rare cards and the
   four future cards. **Deferred: long run** (owner, 15 Dec 2026). [15 Dec 2026, W17]

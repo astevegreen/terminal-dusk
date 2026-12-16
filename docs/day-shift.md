@@ -181,7 +181,8 @@ These proposals settle nothing. Never build an option before the owner picks one
   (`docs/design/tech-race.md`) and Hard as SAE against Hard as LIO (`docs/follow-ups.md`, #694 and #845). Use
   `node tools/balance/run.mjs`, measure at the current `main`, and give seeds so the run can be repeated.
 - The Era 3 LIO Ops 4 card gap (`docs/proposals/card-count-gap.md`), and Credibility's missing numbers
-  (`tutorial.md`, `map-and-points.md`): set out the options, with measurements where a run can show something.
+  (`tutorial.md`, `map-and-points.md`): set out the options from numbers that already exist (long runs are deferred,
+  as above).
 - Proposals with no status line (`special-abilities.md`, `era-lengths.md`, `plays-per-turn.md`,
   `missed-turn-ai.md`, `map-balance.md`): check git history and `docs/design/` for the owner's answer. Where an
   answer exists, add a status line. Where none exists, list the proposal as a question in the report.
