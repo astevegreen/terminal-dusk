@@ -26,7 +26,7 @@ So SAE is not worse under Hard than under Easy; the game as a whole leans LIO by
 ## Options
 
 1. **No change** (recommended). The trigger in #694 has not happened.
-2. **Re-measure at 200 games** before the next release, to see whether the 2025-2027 lean (56%) is real: 100 games
+2. **Re-measure at 200 games** (deferred: `docs/workflow.md`, "Long test runs wait until the rules are locked in") before the next release, to see whether the 2025-2027 lean (56%) is real: 100 games
    cannot tell 56% from 50% with confidence (about plus or minus 10 points).
 3. **Look at SAE's play in the 2025-2027 game** (`packages/ai/src/`), only if option 2 still shows 56% or more.
 

@@ -311,6 +311,16 @@ Five layers check every change, cheapest first, so most problems are caught befo
 
 **Release order: database before app.** Deploy the database migrations to the hosted Supabase project before the app build that needs them; an app that reads a column the database does not have yet stops every online game from updating. Pending: migration `20261029000000` (the `stand_in` column on `match_event`, #611) must be deployed before any app build from #611 onwards (#616).
 
+## Long test runs wait until the rules are locked in
+
+Temporary rule (owner, 15 Dec 2026): long test runs tell us little while the rules and mechanics still change, so they wait. It ends when the owner says the rules and mechanics are locked in. Read this before choosing what to test.
+
+- **Deferred:** soaks, mass playtests, and long fuzz or balance runs. That means hundreds of played or simulated games or more, or anything that takes hours.
+- **Still done:** a small playtest, or a few seeded games, to confirm that a change works.
+- **Unchanged:** the unit tests, the end-to-end tests, `pnpm gate`, `pnpm fuzz:quick`, and everything CI already runs by itself, its fuzz included. "Hundreds" counts games, not unit tests.
+
+When a task or document asks for a longer run, skip that run, say so in the summary, and keep the request listed as "Deferred: long run" with a link here. Don't replace its evidence with a guess: a number that needs the run stays open.
+
 ## Device testing and playtesting
 
 The nightly preview build is the shared test bed for you, Gemini and your friends. Automated tests cover rules and layout; people cover feel, clarity and fun.
@@ -329,7 +339,7 @@ The nightly preview build is the shared test bed for you, Gemini and your friend
 - **Every bug report with a match ID becomes a regression test.** Claude rebuilds the game from its move log and keeps it as a golden replay, so the same bug can't return unnoticed.
 - **Scripted sessions before big changes.** For a new era or a rules change, give friends one specific goal ("try to win as LIO using only ops"). Focused tests find more than open play.
 
-**Balance data.** Once AI-vs-AI games and online games run, results by side are recorded automatically. Review them monthly in a design session; balance changes then go through the normal design and promotion steps.
+**Balance data.** Once AI-vs-AI games and online games run, results by side are recorded automatically. Review them monthly in a design session (what is already recorded, with no large runs made for it while "Long test runs wait" above applies); balance changes then go through the normal design and promotion steps.
 
 ## Art and audio pipeline
 

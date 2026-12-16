@@ -109,7 +109,7 @@ and ends more games early at the track's end (226 of 400, against 195 without it
 **Recommendation: B.** It is the strongest table that leaves the regions to decide the game: a side that neglects
 interventions pays about twice a game, which makes the rule felt, while no game in these runs ended on a gap. A is
 so light that a single 2-point intervention in a calm turn meets it. C would let Credibility decide games before the
-AI has learnt to answer it. Once the AI plans for Credibility (follow-up), rerun B and C: a side that meets its
+AI has learnt to answer it. Once the AI plans for Credibility (follow-up), rerun B and C (deferred: `docs/workflow.md`, "Long test runs wait until the rules are locked in"): a side that meets its
 requirement more often will gap less, and C may then be the better fit.
 
 **Repeat** (about a minute for each Medium line, about 6 minutes for each Hard line on this PC):

@@ -175,7 +175,9 @@ gathered, so they can answer it in one line. For each question, write one propos
 the question, the numbers behind it, two to four options, and a recommendation. Then link it from the report.
 These proposals settle nothing. Never build an option before the owner picks one.
 
-- Balance runs the owner said to revisit only if they showed a runaway side: the 2025-2027 tech race start
+- **Deferred: long run** (`docs/workflow.md`, "Long test runs wait until the rules are locked in"). Until then, start
+  none of these, and write a proposal from the numbers that already exist.
+  Balance runs the owner said to revisit only if they showed a runaway side: the 2025-2027 tech race start
   (`docs/design/tech-race.md`) and Hard as SAE against Hard as LIO (`docs/follow-ups.md`, #694 and #845). Use
   `node tools/balance/run.mjs`, measure at the current `main`, and give seeds so the run can be repeated.
 - The Era 3 LIO Ops 4 card gap (`docs/proposals/card-count-gap.md`), and Credibility's missing numbers

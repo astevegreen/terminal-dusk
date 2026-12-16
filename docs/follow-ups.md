@@ -10,6 +10,8 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   the date found and how, in brackets.
 - Finish an item: delete its bullet in the same commit.
 - A design question goes to the owner as a question, not here.
+- An item marked "Deferred: long run" stays listed but isn't started until the owner says the rules are locked in
+  (`docs/workflow.md`, "Long test runs wait until the rules are locked in").
 
 ## agy audit owed
 
@@ -41,10 +43,13 @@ request for any blockers, and deletes the numbers here.
   [27 Nov 2026, balance re-measure; owner kept the numbers]
   Decided, no AI change: #694 closed. Over 100 Hard games, LIO beat SAE 65-31-4. Owner, 1 Dec 2026: "I approve all
   the recommendations from the decisions for owner." Reopen only if a later measure shows Hard worse as SAE. Re-measured 10 Dec at e7c49a09: LIO 51-46-3 over 100 games, no runaway; see docs/proposals/hard-ai-sae.md.
+  Any later measure: deferred, long run.
 - Medium and Hard weigh Credibility since #1151, so the Numbers runs in `docs/proposals/credibility.md` (made with
   the unaware AI) are due a rerun, and `docs/design/map-and-points.md` ("The numbers": "The AI does not yet plan for
   Credibility") is stale. Owner, 13 Dec 2026: rerun them, and change no rule unless the numbers shift.
-  [12 Dec 2026, #1151]
+  **Deferred: long run** (owner, 15 Dec 2026). [12 Dec 2026, #1151]
+- Card evidence still owed on #1106: the other 47 of 120 Hard v Hard games, and more cases for the rare cards and the
+  four future cards. **Deferred: long run** (owner, 15 Dec 2026). [15 Dec 2026, W17]
 - The era scoring cap (#1096, `scoring.maxMove`) has no screen or log line of its own: a region that scores while
   the cap holds shows its points but no track move, and the scoring walk (`packages/app/src/game/scoringWalk.ts`,
   `scoringBatch`) can give Quantum Computing's move to the last region when that region's own move was capped away.
@@ -110,6 +115,9 @@ request for any blockers, and deletes the numbers here.
   30 ms: it lasts until the AI's next play, and the AI answers at once, so a player on Instant barely sees it. At
   Normal and slower speeds the move player holds it. Owner, 13 Dec 2026: hold it a beat at Instant too
   (`packages/host/src/tutorial/runner.ts`, `src/tutorial/heldCoaching.ts`). [12 Dec 2026, #1146]
+- `tools/unmatched-receipts.mjs` says "Nothing was changed" when a waiting order already has its copy, though the grant
+  does clear it from the list (as `docs/owner-prep/paddle-sandbox.md` says). Reword it, and test the case. [15 Dec
+  2026, agy on #1208]
 
 ## Tests and tooling
 
@@ -147,7 +155,7 @@ request for any blockers, and deletes the numbers here.
   [12 Dec 2026, #1105 evidence; the Credibility part of the old bullet is done]
 - Re-run the free game's side balance after the Medium AI changes (W3, W6): at `da4a4844` LIO won 21.5% Medium v
   Medium and 25.7% Easy v Easy over 1,000 games each (`docs/proposals/intervention-review.md`, "Side balance"), and
-  no balance run has measured the free game before. [12 Dec 2026, #1105 runs]
+  no balance run has measured the free game before. **Deferred: long run** (owner, 15 Dec 2026). [12 Dec 2026, #1105 runs]
 - `tools/hooks/hookspath-ask.mjs` carries 7 sonarjs findings (4 regex-complexity, 2 super-linear regexes, 1
   cognitive-complexity) and its test 1 publicly-writable-directories, baselined in `eslint-suppressions.json`
   because the file is a byte-identical copy from Korean. Fix them in the root copy, port it to every repo, then

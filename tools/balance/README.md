@@ -3,6 +3,9 @@
 Plays many games of the first deck between two Easy AI players and counts what happened, so we can see whether
 one side or one card does better than the others.
 
+**Large runs are deferred for now** (owner, 15 Dec 2026): play a few games to check a change, not hundreds, until the
+rules are locked in. See `docs/workflow.md`, "Long test runs wait until the rules are locked in".
+
 By default the scenario is the first deck's base game (`packages/content/scenarios/base-game.json`): 10 turns, 2
 plays each per turn, hands of 8, Era 2 entering on turn 4 and Era 3 on turn 6 (owner, 21 Nov 2026). The
 victory rule applies only on a map with scoring: such a game ends the moment a side pushes the score track to its end
