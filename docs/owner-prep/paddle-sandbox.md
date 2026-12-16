@@ -55,7 +55,8 @@ for you to settle.
 
 **If you change the price later:** make the new price, put its id in `PADDLE_PRICE_ID` (step 7), then archive the old
 price in Paddle. An order that was still open at the old price lands in the waiting list:
-`node tools/unmatched-receipts.mjs list` shows it with the reason `otherPrice`.
+`node tools/unmatched-receipts.mjs list` shows it with the reason `otherPrice`. It can also show an order that already has its copy:
+`grant` then says so and clears it.
 
 ## 3. Allow the app's address as the checkout domain
 

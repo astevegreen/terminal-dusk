@@ -10,7 +10,7 @@
 // It reads SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY from the environment (or API_URL and SERVICE_ROLE_KEY, the
 // names `supabase status -o env` prints) and never prints the key. A grant is one call to the grant_unmatched_receipt
 // SQL function, which runs in one transaction: it grants fully or changes nothing.
-// The table holds the receipt, why no player was found, when, and (since #801) the amount in the currency's smallest
+// The table holds the receipt, why it waits, when, and (since #801) the amount in the currency's smallest
 // unit, the currency and Paddle's customer id; never an email or name. Older rows show those as not recorded.
 import path from "node:path";
 import { fileURLToPath } from "node:url";
