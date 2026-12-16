@@ -278,3 +278,6 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
 - `.claude/skills/night-shift/SKILL.md`, section 0 step 2, files a design pick from the inbox as a `blocked` issue
   without the `Blocked: Design question:` comment that lets the owner's answer reopen it (`tools/sprint/rules.mjs`,
   `ownerAnswer`); `docs/day-shift.md` now says to add it, posted as the bot, so say the same there. [15 Dec 2026, agy on #1113]
+- CI's `db` job can still fail to start the stack with "failed to bind host port 0.0.0.0:44324 ... address already in
+  use": reserving 44320-44329 (`.github/workflows/ci.yml`) does not free a port the runner took before that step.
+  Reserve them as the job's first step, or free the port's holder before the start. [15 Dec 2026, #1213's `db` job]
