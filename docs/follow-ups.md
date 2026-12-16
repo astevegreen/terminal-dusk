@@ -20,19 +20,7 @@ paths: CLAUDE.md, Finishing, step 5; a night run lists them in the "Night shift 
 here). Whoever next finds agy answering runs `node tools/gemini-audit.mjs pr <n>` for each, opens one fix pull
 request for any blockers, and deletes the numbers here.
 
-- 962, 966, 968, 969, 970, 972, 973, 974, 976, 977, 979, 980, 982, 984, 985, 988, 991, 995, 996, 998, 999, 1000, 1002, 1007, 1008, 1009, 1010, 1011, 1054 (9 Dec: Gemini out of
-  usage until 12 Dec, Claude models until 15 Dec) (10 Dec night run: still out, Gemini until 12 Dec, Claude models
-  until 15 Dec)
-- 1017, 1018, 1023, 1024, 1026, 1029, 1036, 1037, 1044, 1045, 1046, 1047, 1048, 1049, 1050, 1051 (10 Dec day run:
-  agy did not answer)
-- 1052, 1061, 1063, 1069, 1070, 1072, 1074, 1075 (11 Dec day run: agy did not answer; Gemini out until 12 Dec, Claude models until 15 Dec)
-- 1113 (11 Dec, Notion inbox: agy did not answer; Gemini out until 12 Dec, Claude models until 15 Dec)
-- 1108, 1109, 1110, 1111, 1112, 1114, 1117, 1119 (11 Dec playtest fixes: agy did not answer; Gemini out until 12 Dec,
-  Claude models until 15 Dec)
-- 1118, 1121, 1122, 1123, 1124, 1125, 1126, 1129 (11 Dec afternoon playtest fixes: agy did not answer; Gemini out until
-  12 Dec, Claude models until 15 Dec)
-- 1115 (11 Dec, Notion settings narrowing, a rail PR: merged on the owner's yes in chat; agy audit verdict `retry`, no model
-  has usage; run the audit when one answers)
+None owed (all 71 ran on 15 Dec 2026).
 
 ## Rules engine and content
 
@@ -99,8 +87,7 @@ request for any blockers, and deletes the numbers here.
 - Chapter 4's "such as {interveneExample:lio}" keeps "Crimea" when no stability-2 country is open to intervene in
   (`livePoints.ts`); a rare case that still names a country the learner cannot pick. [11 Dec 2026, #1080]
 - `VsAiScreen`'s `ending` prop is used only by `screenTheme.test.tsx` since the tutorial's offer moved into the Game over
-  panel (#1084); drop it with that test's use. `withoutOpeningPanel` has no test that the tutorial draws no Opening picks
-  panel. [11 Dec 2026]
+  panel (#1084); drop it with that test's use. [11 Dec 2026]
 - `src/vsAi/workerAi.test.ts` has a lint error (`sonarjs/public-static-readonly`) on main. [11 Dec 2026]
 - After "Play as LIO/SAE" (`src/vsAi/VsAiScreen.tsx` SidePicker), focus waits on the page until the first frame
   draws the game screen: 967 ms with the CPU slowed 4x and four games at once, over focusWatch's 500 ms (never seen on
@@ -286,3 +273,8 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   then intervened (Escalation 3 to 4); in the event LIO intervened in a battleground and the card's raise put SAE in
   crisis (tiers-sae-3, six-region game 2, on #1162). Main's Medium picks the same at each step; check whether
   `safetyScore` (`packages/ai/src/safety.ts`) counts the rival's spend inside such an event. [12 Dec 2026, #1172 tiers test]
+- No test in `tools/hooks/settings.test.mjs` names the Notion rules of `.claude/settings.json`: the narrow allows (#1115)
+  and the four delete rules under `deny` (#1212). [15 Dec 2026, agy on both]
+- `.claude/skills/night-shift/SKILL.md`, section 0 step 2, files a design pick from the inbox as a `blocked` issue
+  without the `Blocked: Design question:` comment that lets the owner's answer reopen it (`tools/sprint/rules.mjs`,
+  `ownerAnswer`); `docs/day-shift.md` now says to add it, so say the same there. [15 Dec 2026, agy on #1113]
