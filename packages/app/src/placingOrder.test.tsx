@@ -1,4 +1,4 @@
-// Play prompts that say what happens (#1083, #1086): the rival-card order question names the tech race's part, and
+// Play prompts that say what happens (#1083, #1086): a rival card's spend button names the tech race's part, and
 // the opening's placing prompt says who places first, from the order the bid's winner chose (#1097) in the frame's
 // public state.
 import { createElement } from "react";

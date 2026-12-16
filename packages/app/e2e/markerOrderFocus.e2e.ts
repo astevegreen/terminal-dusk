@@ -72,3 +72,23 @@ test("Enter on a pick in a closed-region decision answers, and the markers comin
   expect(now.indexOf(pick)).not.toBe(was.indexOf(pick));
   expect(await focusedCountry(page)).toBe(pick);
 });
+
+test("a decision with dimmed-country reasons ending on Enter moves the markers back and keeps the focus on the pick", async ({
+  page,
+}) => {
+  await openCardsPage(page);
+  await show(page, { ask: "realign", escalation: 3 });
+  await expect(page.locator(".dm-marker[data-why]").first()).toBeAttached();
+  const pick = await tabToAPick(page);
+  const was = await markerOrder(page);
+  const before = await answers(page);
+  await page.keyboard.press("Enter");
+  expect(await answers(page)).toBe(before + 1);
+  // The answer is taken: no decision waits, so nothing glows, nothing has a reason and the map's own order is back.
+  await show(page, { ask: null });
+  await expect(page.locator(".dm-marker[data-pick]")).toHaveCount(0);
+  await expect(page.locator(".dm-marker[data-why]")).toHaveCount(0);
+  expect(await markerOrder(page)).not.toEqual(was);
+  // The country just picked keeps the focus.
+  expect(await focusedCountry(page)).toBe(pick);
+});

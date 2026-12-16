@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // What follows the tutorial game's end (#667): Watch replay and back, New game starting the lesson again at chapter 1,
-// and the full edition's end view. The whole screen is mounted in a stand-in page (happy-dom), so its buttons are
+// and the full edition's end view; and, before the end, no Lead cards panel over the coach (#1084). The whole screen is mounted in a stand-in page (happy-dom), so its buttons are
 // really pressed and React does the rest. The game is answered through the screen's own session, and the AI is the
 // stand-in, which needs no Web Worker.
 import { TUTORIAL_LESSONS } from "@terminal-dusk/host";
@@ -9,6 +9,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { NO_OPENING, openingPicks, rememberOpening } from "../game/endPanelData.ts";
 import { standInAi } from "../vsAi/test/standInAi.ts";
 import type { StandIn } from "../vsAi/test/standInAi.ts";
 import { OFFER_TEXT } from "./FullGameOffer.tsx";
@@ -84,8 +85,8 @@ async function play(started: TutorialSession, done: (s: TutorialSession) => bool
   await act(() => playUntil(started, done));
 }
 
-/** Opens the screen and plays its game to the end. */
-async function finishedGame(edition: TutorialEdition): Promise<TutorialSession> {
+/** Opens the screen on its own new game. */
+async function openGame(edition: TutorialEdition): Promise<TutorialSession> {
   await act(async () =>
     root.render(
       <TutorialScreen
@@ -99,7 +100,12 @@ async function finishedGame(edition: TutorialEdition): Promise<TutorialSession> 
     ),
   );
   expect(made).toHaveLength(1);
-  const started = made[0]!;
+  return made[0]!;
+}
+
+/** Opens the screen and plays its game to the end. */
+async function finishedGame(edition: TutorialEdition): Promise<TutorialSession> {
+  const started = await openGame(edition);
   await play(started, (s) => pub(s).status.kind === "over");
   await walkScoring();
   return started;
@@ -134,6 +140,23 @@ function expectEndView(): void {
   expect(buttons("New game", panel)).toHaveLength(1);
   expect(replayControls()).toBeNull();
 }
+
+describe("while the tutorial's game runs", () => {
+  it(
+    "shows the coach and no Lead cards panel once both sides' lead cards are known (#1084)",
+    async () => {
+      const started = await openGame("free");
+      let opening = NO_OPENING;
+      await play(started, (s) => {
+        opening = rememberOpening(opening, s.session.getSnapshot().frame!);
+        return openingPicks(opening, pub(s)) !== null;
+      });
+      expect(coachText()).not.toBe("");
+      expect(screen.querySelector('[data-testid="opening-panel"]')).toBeNull();
+    },
+    GAME_LIMIT,
+  );
+});
 
 describe("after the tutorial's game ends", () => {
   it(

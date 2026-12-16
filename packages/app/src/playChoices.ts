@@ -28,7 +28,7 @@ function spendText(points: number | undefined): string {
 /**
  * What a use's button says on its card (#775): "Play the event", or "Spend 3 points", with "(SAE's event happens)"
  * after it for a rival's card, whose event happens unless its points go to the tech race, which cancels it
- * (docs/design/core-loop.md; the rule is the engine's, and the order question that follows says when the tech race is open).
+ * (docs/design/core-loop.md; the rule is the engine's). The order question that follows does not name the tech race.
  */
 function playText(as: PlayUse, card: CardId, side: Side, { affiliation, points }: Readonly<PromptProps>): string {
   if (as === "event") return "Play the event";
