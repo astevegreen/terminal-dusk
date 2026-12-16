@@ -1,6 +1,6 @@
 // Who may create an online game or join a ranked one (docs/architecture.md, Product calls: "Free players cannot
-// create online games"; #687). The server looks up a player's entitlements; the host only decides. Joining a
-// private game by invitation is never checked.
+// create online games"; #687). The server looks up a player's entitlements; the host only decides. The
+// joiner of a private game is never checked; the server checks that its host still owns the full game.
 import type { HostError } from "./types.ts";
 
 /** The platforms a game is played on, and so the platforms an entitlement can be for. */

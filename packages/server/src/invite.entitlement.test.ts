@@ -1,11 +1,11 @@
 // O9c: a free player cannot create a private game. createInvite looks up the host's entitlements only after the
-// cheaper checks pass, refuses a host without the full game on the stated platform, and never looks at
-// entitlements when someone previews or joins (docs/architecture.md, Decision 5).
+// cheaper checks pass and refuses a host without the full game on the stated platform. Previewing and joining are in
+// invite.hostEntitlement.test.ts.
 import { createOnlineRefusal } from "@terminal-dusk/host";
 import type { Entitlement, Platform } from "@terminal-dusk/host";
 import { describe, expect, it } from "vitest";
 import type { EntitlementStore } from "./entitlementStore.ts";
-import { createInvite, joinInvite, previewInvite } from "./invite.ts";
+import { createInvite } from "./invite.ts";
 import type { CreateInviteRequest, InviteDeps } from "./invite.ts";
 import type { SideMode } from "./inviteStore.ts";
 import { HOST, INVITE_NOW, inviteWorld, JOINER } from "./test/invites.ts";
@@ -120,29 +120,4 @@ describe("createInvite: a free player cannot create a private game", () => {
       expect(await invites.find("CODE0001")).toBeNull();
     });
   }
-});
-
-describe("previewInvite and joinInvite never look at entitlements", () => {
-  it("a joiner with no entitlement previews and joins as before, and the store is not called", async () => {
-    const { deps, entitlements } = inviteWorld();
-    const made = await create(deps, { sides: { mode: "host", hostSide: "lio" } });
-    if (!made.ok) throw new Error(made.error.code);
-    const { code } = made.value;
-    expect(await entitlements.forPlayer(JOINER)).toEqual([]);
-    const spy = spyStore(() => Promise.reject(new Error("entitlements must not be read")));
-    const spied = { ...deps, entitlements: spy.store };
-    expect(await previewInvite(spied, code)).toEqual({ ok: true, value: { sides: { mode: "host", hostSide: "lio" } } });
-    const joined = await joinInvite(spied, { code, player: JOINER, now: INVITE_NOW + 1 });
-    expect(joined).toMatchObject({ ok: true, value: { matchId: "match-1", side: "sae" } });
-    expect(spy.asked).toEqual([]);
-  });
-
-  it("a join still works when the host has since lost every entitlement", async () => {
-    const { deps, entitlements } = inviteWorld();
-    const made = await create(deps);
-    if (!made.ok) throw new Error(made.error.code);
-    await entitlements.revokeAll(HOST);
-    const joined = await joinInvite(deps, { code: made.value.code, player: JOINER, now: INVITE_NOW + 1 });
-    expect(joined).toMatchObject({ ok: true, value: { matchId: "match-1" } });
-  });
 });
