@@ -64,6 +64,21 @@ export function controller(state: PublicState, country: CountryId): Side | null 
   return found === null ? null : controlOf(found.entry, found.def.stability);
 }
 
+/** One country of the map with its influence entry (undefined when the state has none) and who controls it. */
+export type CountryStanding = { def: Country; entry: InfluenceEntry | undefined; held: Side | null };
+
+/**
+ * Every country of the map, in the map's order, with its influence and its controller: what `controller` says of each,
+ * in one pass, for callers that need the whole map (the AI's board score). Empty when the game has no map.
+ */
+export function standings(state: PublicState): CountryStanding[] {
+  const influence = state.influence ?? [];
+  return (state.map?.countries ?? []).map((def, at) => {
+    const entry = entryOf(influence, def.id, at);
+    return { def, entry, held: entry === undefined ? null : controlOf(entry, def.stability) };
+  });
+}
+
 /**
  * What one influence costs `side` in `country`, as the state is now: null (not allowed) unless the side has
  * influence there or in a neighbour, or the country is next to the side's home box; then 2 if the rival
@@ -101,7 +116,10 @@ export function affordable(
   countries: readonly CountryId[],
   points: number,
 ): CountryId[] {
-  return countries.filter((id) => lookup(state, id) !== null && costNow(state, side, id) <= points);
+  return countries.filter((id) => {
+    const found = lookup(state, id);
+    return found !== null && costOf(found, side) <= points;
+  });
 }
 
 /**
@@ -120,8 +138,13 @@ export function realignTargets(state: PublicState, side: Side): CountryId[] {
 
 /** What one influence costs `side` in `country` now, reach aside: 2 if the rival controls it, otherwise 1. */
 export function costNow(state: PublicState, side: Side, country: CountryId): 1 | 2 {
-  return controller(state, country) === otherSide(side) ? 2 : 1;
+  const found = lookup(state, country);
+  return found === null ? 1 : costOf(found, side);
 }
+
+/** costNow for a country already looked up. */
+const costOf = ({ def, entry }: { def: Country; entry: InfluenceEntry }, side: Side): 1 | 2 =>
+  controlOf(entry, def.stability) === otherSide(side) ? 2 : 1;
 
 /** `state` with `side`'s count in `country` set by `change`, or `state` itself when nothing may change. */
 function changeInfluence(

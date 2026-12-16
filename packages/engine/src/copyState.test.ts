@@ -1,11 +1,13 @@
 // copyState (#1202): apply's working copy of a whole state. It is copyJson's copy, key order and JSON included, except
-// that the fixed map is shared with the original instead of copied; every other part is the copy's own.
+// that the fixed map and the influence list are shared with the original instead of copied; every other part is the
+// copy's own.
 import { describe, expect, it } from "vitest";
 import { apply } from "./apply.ts";
 import { copyJson, copyState } from "./copy.ts";
 import { cardAnswer, ruleset, startAtPlay } from "./test/game.ts";
 import { deepFreeze } from "./test/deepFreeze.ts";
 import { mapGame } from "./test/mapGame.ts";
+import { addInfluence, removeInfluence } from "./influence.ts";
 import type { GameState } from "./types.ts";
 
 /** Every object and array inside `value` (itself included), each with its path. */
@@ -32,12 +34,25 @@ describe("copyState", () => {
     }
   });
 
-  it("shares only the fixed map with the original", () => {
+  it("shares only the fixed map and the influence list with the original", () => {
     const state = mapGame();
     const copy = copyState(state);
     expect(copy.public.map).toBe(state.public.map);
-    // The map and everything inside it is shared; nothing outside it is.
-    expect(shared(state, copy).filter((path) => !path.startsWith("state.public.map"))).toEqual([]);
+    expect(copy.public.influence).toBe(state.public.influence);
+    // Those two and everything inside them are shared; nothing outside them is.
+    const others = shared(state, copy).filter((path) => !/^state\.public\.(map|influence)(\.|$)/.test(path));
+    expect(others).toEqual([]);
+  });
+
+  it("a change of influence in the copy puts in a new list and leaves the original's as it was", () => {
+    const state = deepFreeze(mapGame());
+    const before = JSON.stringify(state);
+    const { country } = state.public.influence![0]!;
+    const raised = addInfluence(copyState(state), "lio", country, 2);
+    const lowered = removeInfluence(raised, "lio", country, 1);
+    expect(raised.public.influence).not.toBe(state.public.influence);
+    expect(lowered.public.influence![0]!.lio).toBe(state.public.influence![0]!.lio + 1);
+    expect(JSON.stringify(state)).toBe(before);
   });
 
   it("adds no map to a state without one", () => {
