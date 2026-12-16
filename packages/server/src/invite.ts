@@ -9,7 +9,7 @@ import { firstDeckRuleset, sixRegionMapConfig } from "@terminal-dusk/host/first-
 import type { EntitlementStore } from "./entitlementStore.ts";
 import { inviteCode } from "./inviteCode.ts";
 import { isLive } from "./inviteStore.ts";
-import type { InviteStore, SideMode } from "./inviteStore.ts";
+import type { Invite, InviteStore, SideMode } from "./inviteStore.ts";
 import type { NotifyStore } from "./notifyStore.ts";
 import { queueAlerts } from "./queueAlerts.ts";
 import type { MatchWrite } from "./store.ts";
@@ -122,12 +122,11 @@ export async function previewInvite(
   now?: number,
 ): Promise<InviteOutcome<{ sides: SideMode }>> {
   return guarded(async () => {
-    const found = typeof code === "string" ? await deps.invites.find(code) : null;
-    if (found === null || found.accepted !== null) return notFound();
-    if (now !== undefined && !isLive(found.createdAt, now)) return expired();
-    const refused = await hostRefusal(deps, found.host);
-    if (refused !== null) return refused;
-    return { ok: true, value: { sides: sideModeOf(found.sides) ?? found.sides } };
+    const open = await openInvite(deps, code, now);
+    if (!open.ok) return open;
+    const { host, sides } = open.value;
+    const refused = await hostRefusal(deps, host);
+    return refused ?? { ok: true, value: { sides: sideModeOf(sides) ?? sides } };
   });
 }
 
@@ -143,9 +142,9 @@ export async function joinInvite(deps: InviteDeps, request: JoinInviteRequest): 
     if (!isPlayer(player)) return refuse("notSignedIn", "Sign in to join a game.");
     if (!isTime(now)) return refuse("invalidTime", "The time must be a whole number, 0 or more.");
     if (side !== undefined && !isSide(side)) return refuse("illegalSide", "The side must be lio or sae.");
-    const found = typeof code === "string" ? await deps.invites.find(code) : null;
-    if (found === null || found.accepted !== null) return notFound();
-    if (!isLive(found.createdAt, now)) return expired();
+    const open = await openInvite(deps, code, now);
+    if (!open.ok) return open;
+    const found = open.value;
     if (found.host === player) return refuse("ownInvite", "You cannot join your own invite.");
     const refused = await hostRefusal(deps, found.host);
     if (refused !== null) return refused;
@@ -171,6 +170,14 @@ export async function joinInvite(deps: InviteDeps, request: JoinInviteRequest): 
     await queueAlerts(deps.notify, matchId, write.record.seq, effects, now);
     return { ok: true, value: { matchId, side: joinerSide, effects } };
   });
+}
+
+/** The unused invite with `code`, or a refusal when there is none or, given `now`, when it has expired. */
+async function openInvite(deps: InviteDeps, code: string, now: number | undefined): Promise<InviteOutcome<Invite>> {
+  const found = typeof code === "string" ? await deps.invites.find(code) : null;
+  if (found === null || found.accepted !== null) return notFound();
+  if (now !== undefined && !isLive(found.createdAt, now)) return expired();
+  return { ok: true, value: found };
 }
 
 /**
