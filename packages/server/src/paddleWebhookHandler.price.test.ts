@@ -2,23 +2,9 @@
 // configured price, the one the checkout sells. An order for the full game at another price waits for a person, like
 // one with no known player, and an order for some other product is not ours.
 import { describe, expect, it } from "vitest";
-import { MemoryEntitlementStore } from "./entitlementStore.ts";
-import { handlePaddleWebhook } from "./paddleWebhookHandler.ts";
 import type { PaddleWebhookDeps } from "./paddleWebhookHandler.ts";
-import {
-  CURRENCY,
-  CUSTOMER,
-  GRAND_TOTAL,
-  paid,
-  PLAYER,
-  PRICE,
-  PRODUCT,
-  refund,
-  SECRET,
-  SIGNED_AT_MS,
-  signed,
-  TXN,
-} from "./test/paddle.ts";
+import { webhookWorld } from "./test/paddleWebhookWorld.ts";
+import { CURRENCY, CUSTOMER, GRAND_TOTAL, paid, PRICE, PRODUCT, refund, TXN } from "./test/paddle.ts";
 
 const COPY = { platform: "web", source: "paddle" };
 const OTHER_PRICE = "pri_test_another_price";
@@ -29,30 +15,15 @@ const item = (price: unknown, product: string = PRODUCT) => ({
 const order = (...items: unknown[]): string => paid({ data: { items } });
 
 function setup(change: Partial<PaddleWebhookDeps> = {}) {
-  const store = new MemoryEntitlementStore();
-  const log: string[] = [];
-  const asked: string[] = [];
-  const deps: PaddleWebhookDeps = {
-    secret: SECRET,
-    productId: PRODUCT,
-    priceId: PRICE,
-    now: () => SIGNED_AT_MS,
-    receipts: store,
-    playerExists: async (id) => (asked.push(id), id === PLAYER),
-    log: (line) => log.push(line),
-    ...change,
-  };
-  const send = async (body: string) => {
-    const reply = await handlePaddleWebhook(deps, await signed(body));
-    return [reply.status, (JSON.parse(reply.body) as { outcome?: string }).outcome];
-  };
+  const world = webhookWorld(change);
   return {
-    log,
-    asked,
-    send,
-    owned: () => store.forPlayer(PLAYER),
-    waiting: () => store.unmatchedFor("paddle", TXN),
-    details: () => store.unmatchedDetailsFor("paddle", TXN),
+    ...world,
+    send: async (body: string) => {
+      const { status, outcome } = await world.send(body);
+      return [status, outcome];
+    },
+    waiting: () => world.store.unmatchedFor("paddle", TXN),
+    details: () => world.store.unmatchedDetailsFor("paddle", TXN),
   };
 }
 
