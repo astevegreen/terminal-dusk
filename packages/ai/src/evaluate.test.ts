@@ -143,6 +143,20 @@ describe("boardValue, the later weight", () => {
     };
     expect(gain(1)).toBeCloseTo(gain(0));
   });
+
+  it("scores one map object by the era it is asked about, whatever era it scored before", () => {
+    const pub = viewFor(newMapGame(1), "lio").public;
+    const map = pub.map!;
+    const listed = new Set(map.battlegrounds.flatMap((l) => l.countries));
+    const target = map.countries.find((c) => !listed.has(c.id))!;
+    const both = { ...map, battlegrounds: [...map.battlegrounds, { era: "later-era", countries: [target.id] }] };
+    const influence = pub.influence!.map((e) => (e.country === target.id ? { ...e, lio: e.lio + 1 } : e));
+    const score = (era: string | undefined, scored: typeof both): number =>
+      boardValue({ ...pub, influence, era, map: scored } as PublicState, "lio", MEDIUM_WEIGHTS);
+    const fresh = (era: string | undefined): number => score(era, { ...both });
+    expect(fresh("later-era")).not.toBe(fresh(pub.era));
+    for (const era of [pub.era, "later-era", pub.era]) expect(score(era, both)).toBe(fresh(era));
+  });
 });
 
 describe("boardValue, the era scoring cap (A6, #1162)", () => {
