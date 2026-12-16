@@ -51,7 +51,7 @@ The orchestrator, never a worker, reads the owner's Notion inbox page and files 
    issue, apply the public-content guard in `AGENTS.md` (`CLAUDE.md` "Never" on Twilight Struggle and real people; the
    security-worker line in "Workers" below). Reword in general terms
    when that is unambiguous; otherwise file nothing and stamp `held in Notion: <reason>`, naming the rule only.
-   On a `blocked` issue, also comment the question (`Blocked: Design question: …` and `Recommendation: …`): the owner's
+   On a `blocked` issue, also comment the question, posted as the bot, not as `astevegreen` (`Blocked: Design question: …` and `Recommendation: …`): the owner's
    answer reopens an issue only after such a comment, never from a question in the body (`tools/sprint/rules.mjs`).
 3. Stamp the bullet inline with `update_content`, `old_str` set to its exact text: `↳ #N (YYYY-MM-DD)`, or
    `↳ PR #N (YYYY-MM-DD)` when this run builds it. If the text no longer matches, skip it. Never use

@@ -277,4 +277,4 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   and the four delete rules under `deny` (#1212). [15 Dec 2026, agy on both]
 - `.claude/skills/night-shift/SKILL.md`, section 0 step 2, files a design pick from the inbox as a `blocked` issue
   without the `Blocked: Design question:` comment that lets the owner's answer reopen it (`tools/sprint/rules.mjs`,
-  `ownerAnswer`); `docs/day-shift.md` now says to add it, so say the same there. [15 Dec 2026, agy on #1113]
+  `ownerAnswer`); `docs/day-shift.md` now says to add it, posted as the bot, so say the same there. [15 Dec 2026, agy on #1113]
