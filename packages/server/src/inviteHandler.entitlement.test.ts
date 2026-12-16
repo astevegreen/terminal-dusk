@@ -1,5 +1,5 @@
 // O9c through the invite handler: "create" must name the platform the app is on (a string), a free player gets
-// 403 notEntitled with the host's plain-English message, and preview and join never look at entitlements.
+// 403 notEntitled with the host's plain-English message, and preview and join look up the host's entitlements only.
 import { createOnlineRefusal } from "@terminal-dusk/host";
 import type { Entitlement } from "@terminal-dusk/host";
 import { describe, expect, it } from "vitest";
@@ -16,16 +16,23 @@ function expectRefused(reply: HttpReply, status: number, code: string): void {
 }
 
 /** An entitlement store that counts its calls and answers with `answer`. */
-function spyStore(answer: () => Promise<Entitlement[]>): { store: EntitlementStore; calls: () => number } {
+function spyStore(answer: () => Promise<Entitlement[]>): {
+  store: EntitlementStore;
+  calls: () => number;
+  asked: string[];
+} {
   let calls = 0;
+  const asked: string[] = [];
   return {
     store: {
-      forPlayer() {
+      forPlayer(player) {
         calls++;
+        asked.push(player);
         return answer();
       },
     },
     calls: () => calls,
+    asked,
   };
 }
 
@@ -111,21 +118,34 @@ describe("invite handler: a free player cannot create a private game", () => {
   });
 });
 
-describe("invite handler: preview and join never look at entitlements", () => {
-  it("a joiner with no entitlement previews and joins, and the entitlement store is not called", async () => {
+describe("invite handler: preview and join look up only the host's entitlements", () => {
+  it("a joiner with no entitlement previews and joins, and only the host is looked up", async () => {
     const w = inviteHandlerWorld();
     const create = await handleInvite(
       w.deps,
       post("token-host", { action: "create", sides: { mode: "invitee" }, platform: "web" }),
     );
     const { code } = body(create) as { code: string };
-    const spy = spyStore(() => Promise.reject(new Error("entitlements must not be read")));
+    const spy = spyStore(() => w.world.entitlements.forPlayer(HOST));
     const deps = { ...w.deps, entitlements: spy.store };
     const preview = await handleInvite(deps, post("token-joiner", { action: "preview", code }));
     expect(body(preview)).toEqual({ ok: true, sides: { mode: "invitee" } });
     const join = await handleInvite(deps, post("token-joiner", { action: "join", code, side: "lio" }));
     expect(join.status).toBe(200);
     expect(body(join)).toEqual({ ok: true, matchId: "match-1", side: "lio" });
-    expect(spy.calls()).toBe(0);
+    expect(spy.asked).toEqual([HOST, HOST]);
+  });
+
+  it("once the host owns no copy, preview and join get 404 inviteNotFound", async () => {
+    const w = inviteHandlerWorld();
+    const create = await handleInvite(
+      w.deps,
+      post("token-host", { action: "create", sides: { mode: "random" }, platform: "web" }),
+    );
+    const { code } = body(create) as { code: string };
+    await w.world.entitlements.revokeAll(HOST);
+    for (const action of ["preview", "join"]) {
+      expectRefused(await handleInvite(w.deps, post("token-joiner", { action, code })), 404, "inviteNotFound");
+    }
   });
 });

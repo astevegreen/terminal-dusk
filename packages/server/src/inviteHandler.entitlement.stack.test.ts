@@ -1,5 +1,6 @@
 // O9c on the local Supabase stack: the served invite Edge Function refuses a create from a user with no
 // entitlement row (403 notEntitled), and accepts it once the service role adds a row for the stated platform.
+// An invite can be joined only while its host has a row.
 // Without a running stack and the stack's served functions (`pnpm stack:start`) for the invite function, one test says so and how to
 // start them.
 import { expect, it } from "vitest";
@@ -48,6 +49,31 @@ await onLocalStack(
       stack.codes.push(code);
 
       const joined = await call(await accessToken(stack.joiner), { action: "join", code });
+      expect(joined).toEqual({ status: 200, json: { ok: true, matchId: expect.any(String), side: "sae" } });
+      stack.matchIds.push((joined.json as { matchId: string }).matchId);
+    }, 60_000);
+
+    it("an invite whose host has no entitlement row gets 404; once the row is back, the join works", async () => {
+      const made = await call(await accessToken(stack.host), {
+        action: "create",
+        sides: { mode: "host", hostSide: "lio" },
+        platform: "web",
+      });
+      expect(made.status).toBe(200);
+      const { code } = made.json as { code: string };
+      stack.codes.push(code);
+
+      const rows = () => stack.service.from("entitlement");
+      const taken = await rows().delete().eq("player", stack.host.id).select();
+      expect(taken.error).toBeNull();
+      expect(taken.data).not.toEqual([]);
+      const joiner = await accessToken(stack.joiner);
+      const refused = { ok: false, error: { code: "inviteNotFound", message: expect.any(String) } };
+      expect(await call(joiner, { action: "preview", code })).toEqual({ status: 404, json: refused });
+      expect(await call(joiner, { action: "join", code })).toEqual({ status: 404, json: refused });
+
+      expect((await rows().insert(taken.data ?? [])).error).toBeNull();
+      const joined = await call(joiner, { action: "join", code });
       expect(joined).toEqual({ status: 200, json: { ok: true, matchId: expect.any(String), side: "sae" } });
       stack.matchIds.push((joined.json as { matchId: string }).matchId);
     }, 60_000);

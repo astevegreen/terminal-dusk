@@ -3,13 +3,13 @@
 // Plain TypeScript; the Edge Functions (a later task) wrap it. Nothing here logs codes or seeds.
 import { SIDES } from "@terminal-dusk/engine";
 import type { Seed, Side } from "@terminal-dusk/engine";
-import { createOnlineRefusal, hostCreate, isPlatform } from "@terminal-dusk/host";
+import { createOnlineRefusal, hostCreate, isEntitlement, isPlatform } from "@terminal-dusk/host";
 import type { HostEffect, HostError, MatchDeadline, Platform, PlayerId } from "@terminal-dusk/host";
 import { firstDeckRuleset, sixRegionMapConfig } from "@terminal-dusk/host/first-deck";
 import type { EntitlementStore } from "./entitlementStore.ts";
 import { inviteCode } from "./inviteCode.ts";
 import { isLive } from "./inviteStore.ts";
-import type { InviteStore, SideMode } from "./inviteStore.ts";
+import type { Invite, InviteStore, SideMode } from "./inviteStore.ts";
 import type { NotifyStore } from "./notifyStore.ts";
 import { queueAlerts } from "./queueAlerts.ts";
 import type { MatchWrite } from "./store.ts";
@@ -18,7 +18,8 @@ import type { MatchWrite } from "./store.ts";
  * What the invite functions need: where invites (and the matches they make) live, and the random parts,
  * injected so tests are repeatable: a fresh match id, a fresh seed, the side the host gets in a random
  * invite, and the invite code (defaults to `inviteCode`, a secure random 8-character code). `entitlements` is
- * read only when creating: joining and previewing never check them (docs/architecture.md, Decision 5). A joined
+ * read for the host only: for the stated platform when creating, for any platform when previewing and joining.
+ * The joiner's are never read (docs/architecture.md, Decision 5). A joined
  * invite queues the new match's turn alerts in `notify`; like `SubmitDeps`, every deps names it, `undefined`
  * only where no alert is wanted (tests).
  */
@@ -112,7 +113,8 @@ export async function createInvite(
 
 /**
  * How the sides of an unused invite will be assigned. Never the host's id, a seed or any match data. With `now` it also
- * refuses an expired invite; the handler always passes it, and `joinInvite` always checks.
+ * refuses an expired invite; the handler always passes it, and `joinInvite` always checks. The host must own the
+ * full game, which is looked up last.
  */
 export async function previewInvite(
   deps: InviteDeps,
@@ -120,10 +122,11 @@ export async function previewInvite(
   now?: number,
 ): Promise<InviteOutcome<{ sides: SideMode }>> {
   return guarded(async () => {
-    const found = typeof code === "string" ? await deps.invites.find(code) : null;
-    if (found === null || found.accepted !== null) return notFound();
-    if (now !== undefined && !isLive(found.createdAt, now)) return expired();
-    return { ok: true, value: { sides: sideModeOf(found.sides) ?? found.sides } };
+    const open = await openInvite(deps, code, now);
+    if (!open.ok) return open;
+    const { host, sides } = open.value;
+    const refused = await hostRefusal(deps, host);
+    return refused ?? { ok: true, value: { sides: sideModeOf(sides) ?? sides } };
   });
 }
 
@@ -139,10 +142,12 @@ export async function joinInvite(deps: InviteDeps, request: JoinInviteRequest): 
     if (!isPlayer(player)) return refuse("notSignedIn", "Sign in to join a game.");
     if (!isTime(now)) return refuse("invalidTime", "The time must be a whole number, 0 or more.");
     if (side !== undefined && !isSide(side)) return refuse("illegalSide", "The side must be lio or sae.");
-    const found = typeof code === "string" ? await deps.invites.find(code) : null;
-    if (found === null || found.accepted !== null) return notFound();
-    if (!isLive(found.createdAt, now)) return expired();
+    const open = await openInvite(deps, code, now);
+    if (!open.ok) return open;
+    const found = open.value;
     if (found.host === player) return refuse("ownInvite", "You cannot join your own invite.");
+    const refused = await hostRefusal(deps, found.host);
+    if (refused !== null) return refused;
     const { sides } = found;
     if (sides.mode === "invitee" && side === undefined) return refuse("sideRequired", "Choose LIO or SAE to join.");
     if (sides.mode !== "invitee" && side !== undefined) {
@@ -165,6 +170,26 @@ export async function joinInvite(deps: InviteDeps, request: JoinInviteRequest): 
     await queueAlerts(deps.notify, matchId, write.record.seq, effects, now);
     return { ok: true, value: { matchId, side: joinerSide, effects } };
   });
+}
+
+/** The unused invite with `code`, or a refusal when there is none or, given `now`, when it has expired. */
+async function openInvite(deps: InviteDeps, code: string, now: number | undefined): Promise<InviteOutcome<Invite>> {
+  const found = typeof code === "string" ? await deps.invites.find(code) : null;
+  if (found === null || found.accepted !== null) return notFound();
+  if (now !== undefined && !isLive(found.createdAt, now)) return expired();
+  return { ok: true, value: found };
+}
+
+/**
+ * Null while the invite's host owns the full game on at least one platform (an invite doesn't keep the platform it
+ * was made on). Without a copy the invite reads as not found; a malformed list is `storageFailed`.
+ */
+async function hostRefusal(deps: InviteDeps, host: PlayerId): Promise<{ ok: false; error: InviteError } | null> {
+  const owned: unknown = await deps.entitlements.forPlayer(host);
+  if (!Array.isArray(owned) || !owned.every(isEntitlement)) {
+    return refuse("storageFailed", "The host's entitlements could not be read.");
+  }
+  return owned.length > 0 ? null : notFound();
 }
 
 /** The joiner's side. Only called once the side checks have passed. */
