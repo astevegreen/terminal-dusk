@@ -1,6 +1,7 @@
 // Paddle's checkout webhook (docs/architecture.md, Decision 5, "Accounts and purchases"): Paddle, the merchant of
 // record for web purchases, calls the paddle-webhook Edge Function when an order is paid, refunded or charged back.
-// A signed "paid" message for the full game gives the buyer one `web` entitlement under the transaction's id; an
+// A signed "paid" message for the full game at its configured price gives the buyer one `web` entitlement under the
+// transaction's id, and one for the full game at any other price is recorded for a person to settle; an
 // approved full refund removes it for good, and an approved full chargeback removes it until that chargeback is
 // reversed (Paddle sends no reversal of a refund). The buyer is the `player_id` the app puts in the order's custom
 // data, and an order with no known player is recorded for a person to settle, never guessed. Plain data in and out,
@@ -17,12 +18,14 @@ import { paddleSignatureFresh, paddleSignatureMatches } from "./paddleSignature.
 export type PaddleRequest = { method: string; body: string; signature: string | null };
 
 /**
- * What the handler needs. An unset `secret` refuses every call; `productId` is the full game's Paddle product; `now`
- * is the clock in ms, against which the signature's time is checked.
+ * What the handler needs. An unset `secret` refuses every call; `productId` is the full game's Paddle product and
+ * `priceId` the price the checkout sells it at (a paid message gets a 500 while either is unset); `now` is the clock in
+ * ms, against which the signature's time is checked.
  */
 export type PaddleWebhookDeps = {
   secret: string | undefined;
   productId: string | undefined;
+  priceId: string | undefined;
   receipts: EntitlementReceipts;
   /** Whether an account with this id exists. It throws when that can't be found out. */
   playerExists: (id: string) => Promise<boolean>;
@@ -75,11 +78,14 @@ async function handle(deps: PaddleWebhookDeps, request: PaddleRequest): Promise<
 async function paidOrder(deps: PaddleWebhookDeps, data: Data): Promise<HttpReply> {
   const transaction = text(data.id);
   if (transaction === undefined) return malformed(deps);
-  if (deps.productId === undefined) {
+  const { productId, priceId } = deps;
+  if (productId === undefined || priceId === undefined) {
     return refused(deps, 500, "notConfigured", "The product is not configured yet. Send the message again.");
   }
-  if (!sells(data.items, deps.productId)) return done("ignored");
-  const buyer = await buyerOf(deps, data.custom_data);
+  const prices = pricesOf(data.items, productId);
+  if (prices.length === 0) return done("ignored");
+  // The price comes before the buyer: the answer does not depend on who bought it.
+  const buyer = prices.includes(priceId) ? await buyerOf(deps, data.custom_data) : OTHER_PRICE;
   if ("reason" in buyer) {
     await deps.receipts.recordUnmatched(SOURCE, transaction, buyer.reason, detailsOf(data));
     deps.log(`paddle-webhook: unmatched purchase ${transaction} (${buyer.reason})`);
@@ -139,10 +145,15 @@ function isFullRefund({ type, items }: Data): boolean {
   return Array.isArray(items) && items.length > 0 && items.every((i) => isPlainObject(i) && i.type === "full");
 }
 
-/** Whether one of the order's items is priced for `productId`. */
-const sells = (items: unknown, productId: string): boolean =>
-  Array.isArray(items) &&
-  items.some((item) => isPlainObject(item) && isPlainObject(item.price) && item.price.product_id === productId);
+const OTHER_PRICE: { reason: UnmatchedReason } = { reason: "otherPrice" };
+
+/** The price ids of the order's items that are for `productId`; empty when it bought none. */
+function pricesOf(items: unknown, productId: string): unknown[] {
+  if (!Array.isArray(items)) return [];
+  return items.flatMap((item) =>
+    isPlainObject(item) && isPlainObject(item.price) && item.price.product_id === productId ? [item.price.id] : [],
+  );
+}
 
 /** The account the order's custom data names, or why there is none. */
 async function buyerOf(

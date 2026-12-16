@@ -5,7 +5,7 @@ import { MemoryEntitlementStore } from "./entitlementStore.ts";
 import { PADDLE_TIMESTAMP_TOLERANCE_MS } from "./paddleSignature.ts";
 import { handlePaddleWebhook } from "./paddleWebhookHandler.ts";
 import type { PaddleWebhookDeps } from "./paddleWebhookHandler.ts";
-import { paid, PLAYER, PRODUCT, refund, SECRET, SIGNED_AT_MS, signed, TXN } from "./test/paddle.ts";
+import { paid, PLAYER, PRICE, PRODUCT, refund, SECRET, SIGNED_AT_MS, signed, TXN } from "./test/paddle.ts";
 
 const COPY = { platform: "web", source: "paddle" };
 const STRANGER = "00000000-0000-4000-8000-0000000000ff";
@@ -17,6 +17,7 @@ function setup(change: Partial<PaddleWebhookDeps> = {}) {
   const deps: PaddleWebhookDeps = {
     secret: SECRET,
     productId: PRODUCT,
+    priceId: PRICE,
     now: () => SIGNED_AT_MS,
     receipts: store,
     playerExists: async (id) => (asked.push(id), id === PLAYER),
@@ -68,11 +69,12 @@ describe("a paid message", () => {
     expect(t.store.unmatchedFor("paddle", TXN)).toEqual([]);
   });
 
-  it("for the full game at a price other than the checkout's still adds the row", async () => {
+  it("for the full game at a price other than the checkout's adds no row and is recorded", async () => {
     const t = setup();
     const items = [{ quantity: 1, price: { id: "pri_test_another_price", product_id: PRODUCT } }];
-    expect(await t.send(paid({ data: { items } }))).toEqual(done("granted"));
-    expect(await t.owned()).toEqual([COPY]);
+    expect(await t.send(paid({ data: { items } }))).toEqual(done("unmatched"));
+    expect(await t.owned()).toEqual([]);
+    expect(t.store.unmatchedFor("paddle", TXN)).toEqual(["otherPrice"]);
   });
 
   it("answers 500 and writes nothing while no product is configured, so Paddle sends it again", async () => {

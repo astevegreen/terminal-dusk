@@ -10,7 +10,7 @@ import {
   supabasePlayerExists,
 } from "./paddleWebhookEdge.ts";
 import { SupabaseEntitlementStore } from "./supabaseEntitlementStore.ts";
-import { paid, PLAYER, PRODUCT, SECRET, SIGNED_AT_MS, signed } from "./test/paddle.ts";
+import { paid, PLAYER, PRICE, PRODUCT, SECRET, SIGNED_AT_MS, signed } from "./test/paddle.ts";
 
 const respond = (body: string | null, init: { status: number; headers: Record<string, string> }) => ({ body, ...init });
 const db = {} as unknown as SupabaseClient;
@@ -21,6 +21,7 @@ describe("paddleWebhookFetchHandler", () => {
     {
       secret: SECRET,
       productId: PRODUCT,
+      priceId: PRICE,
       receipts: store,
       playerExists: async () => true,
       now: () => SIGNED_AT_MS,
@@ -62,14 +63,22 @@ describe("paddleWebhookFetchHandler", () => {
 });
 
 describe("paddleWebhookDeps", () => {
-  it("takes the secret and product from the environment and writes through the Supabase store", () => {
-    const deps = paddleWebhookDeps({ PADDLE_WEBHOOK_SECRET: SECRET, PADDLE_PRODUCT_ID: PRODUCT }, db, () => {});
-    expect([deps.secret, deps.productId]).toEqual([SECRET, PRODUCT]);
+  it("takes the secret, product and price from the environment and writes through the Supabase store", () => {
+    const deps = paddleWebhookDeps(
+      { PADDLE_WEBHOOK_SECRET: SECRET, PADDLE_PRODUCT_ID: PRODUCT, PADDLE_PRICE_ID: PRICE },
+      db,
+      () => {},
+    );
+    expect([deps.secret, deps.productId, deps.priceId]).toEqual([SECRET, PRODUCT, PRICE]);
     expect(deps.receipts).toBeInstanceOf(SupabaseEntitlementStore);
   });
 
   it("gives the handler the real clock, against which the signature's time is checked", () => {
-    const deps = paddleWebhookDeps({ PADDLE_WEBHOOK_SECRET: SECRET, PADDLE_PRODUCT_ID: PRODUCT }, db, () => {});
+    const deps = paddleWebhookDeps(
+      { PADDLE_WEBHOOK_SECRET: SECRET, PADDLE_PRODUCT_ID: PRODUCT, PADDLE_PRICE_ID: PRICE },
+      db,
+      () => {},
+    );
     const before = Date.now();
     const now = deps.now();
     expect(now).toBeGreaterThanOrEqual(before);
@@ -77,9 +86,9 @@ describe("paddleWebhookDeps", () => {
   });
 
   it("counts a missing or empty setting as unset", () => {
-    for (const env of [{}, { PADDLE_WEBHOOK_SECRET: "", PADDLE_PRODUCT_ID: "" }]) {
+    for (const env of [{}, { PADDLE_WEBHOOK_SECRET: "", PADDLE_PRODUCT_ID: "", PADDLE_PRICE_ID: "" }]) {
       const deps = paddleWebhookDeps(env, db, () => {});
-      expect([deps.secret, deps.productId]).toEqual([undefined, undefined]);
+      expect([deps.secret, deps.productId, deps.priceId]).toEqual([undefined, undefined, undefined]);
     }
   });
 });

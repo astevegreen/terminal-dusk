@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Settles web purchases nobody could be matched to (docs/architecture.md, Decision 7, "Accounts and purchases"): when
-// Paddle's webhook carries no known player id, the receipt waits in the checkout_unmatched table. This tool lists
-// those receipts and gives one to a named player.
+// Settles web purchases the webhook gave to nobody (docs/architecture.md, Decision 5, "Accounts and purchases"): when
+// Paddle's message carries no known player id, or the order was not at the full game's configured price (reason
+// otherPrice), the receipt waits in the checkout_unmatched table. This tool lists those receipts and gives one to a
+// named player. For otherPrice, the order in Paddle's dashboard shows its price and its player_id.
 //
 //   node tools/unmatched-receipts.mjs list
 //   node tools/unmatched-receipts.mjs grant --receipt <id> --player <uuid>

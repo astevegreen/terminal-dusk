@@ -8,7 +8,18 @@ import { handlePaddleWebhook } from "./paddleWebhookHandler.ts";
 import type { PaddleRequest } from "./paddleWebhookHandler.ts";
 import { SupabaseEntitlementStore } from "./supabaseEntitlementStore.ts";
 import { entitlementStack } from "./test/entitlementStack.ts";
-import { CURRENCY, CUSTOMER, GRAND_TOTAL, paid, PRODUCT, refund, SECRET, SIGNED_AT_MS, signed } from "./test/paddle.ts";
+import {
+  CURRENCY,
+  CUSTOMER,
+  GRAND_TOTAL,
+  paid,
+  PRICE,
+  PRODUCT,
+  refund,
+  SECRET,
+  SIGNED_AT_MS,
+  signed,
+} from "./test/paddle.ts";
 import { receiptRows } from "./test/receiptRows.ts";
 import { onLocalStack } from "./test/stack.ts";
 
@@ -24,6 +35,7 @@ await onLocalStack("the Paddle webhook on the local Supabase stack", (keys) => {
       {
         secret: SECRET,
         productId: PRODUCT,
+        priceId: PRICE,
         now: () => SIGNED_AT_MS,
         receipts: store(),
         playerExists: supabasePlayerExists(stack.service),
@@ -85,6 +97,19 @@ await onLocalStack("the Paddle webhook on the local Supabase stack", (keys) => {
       expect(await receipts.unmatchedDetails("paddle", id)).toEqual([
         { amount: Number(GRAND_TOTAL), currency: CURRENCY, buyerHint: CUSTOMER },
       ]);
+    },
+    TIMEOUT,
+  );
+
+  it(
+    "an order for the full game at another price is recorded and gets no row",
+    async () => {
+      const id = receipts.fresh();
+      const items = [{ quantity: 1, price: { id: "pri_test_another_price", product_id: PRODUCT } }];
+      const buy = await signed(paid({ id, customData: { player_id: stack.owner.id }, data: { items } }));
+      expect(await send(buy)).toEqual([200, "unmatched"]);
+      expect(await rows(id)).toEqual([]);
+      expect(await receipts.unmatched("paddle", id)).toEqual(["otherPrice"]);
     },
     TIMEOUT,
   );

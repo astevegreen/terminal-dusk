@@ -38,8 +38,8 @@ await onLocalStack("unmatched-receipt grant on the local Supabase stack", (keys)
   const stack = entitlementStack(keys);
   const receipts = receiptRows(() => stack.service);
 
-  const unmatched = async (ref: string) => {
-    const row = { source: "paddle", receipt_ref: ref, reason: "noPlayerId", created_at: NOW };
+  const unmatched = async (ref: string, reason = "noPlayerId") => {
+    const row = { source: "paddle", receipt_ref: ref, reason, created_at: NOW };
     const { error } = await stack.service.from("checkout_unmatched").insert(row);
     if (error) throw new Error(`could not put in the unmatched receipt: ${error.code}`);
   };
@@ -60,6 +60,14 @@ await onLocalStack("unmatched-receipt grant on the local Supabase stack", (keys)
   it("grants the named player the web copy for that receipt and removes the unmatched row", async () => {
     const ref = receipts.fresh();
     await unmatched(ref);
+    expect(await settle(ref, stack.owner.id)).toBe("granted");
+    expect(await copies(ref)).toEqual([{ player: stack.owner.id, platform: "web", source: "paddle" }]);
+    expect(await waiting(ref)).toEqual([]);
+  });
+
+  it("settles an order that waits for its price like any other", async () => {
+    const ref = receipts.fresh();
+    await unmatched(ref, "otherPrice");
     expect(await settle(ref, stack.owner.id)).toBe("granted");
     expect(await copies(ref)).toEqual([{ player: stack.owner.id, platform: "web", source: "paddle" }]);
     expect(await waiting(ref)).toEqual([]);

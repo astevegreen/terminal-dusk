@@ -43,8 +43,8 @@ export const supabasePlayerExists =
 
 /**
  * The handler's dependencies. `PADDLE_WEBHOOK_SECRET` is the secret of the webhook's destination in Paddle and
- * `PADDLE_PRODUCT_ID` the full game's product there; a variable set to "" counts as unset. `db` must be made with
- * the service role key: only the server writes entitlements.
+ * `PADDLE_PRODUCT_ID` and `PADDLE_PRICE_ID` the full game's product and price there, the ones the checkout sells; a
+ * variable set to "" counts as unset. `db` must be made with the service role key: only the server writes entitlements.
  */
 export function paddleWebhookDeps(
   env: Record<string, string | undefined>,
@@ -54,6 +54,7 @@ export function paddleWebhookDeps(
   return {
     secret: env.PADDLE_WEBHOOK_SECRET || undefined,
     productId: env.PADDLE_PRODUCT_ID || undefined,
+    priceId: env.PADDLE_PRICE_ID || undefined,
     receipts: new SupabaseEntitlementStore(db),
     playerExists: supabasePlayerExists(db),
     now: () => Date.now(),

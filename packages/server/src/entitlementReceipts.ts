@@ -13,8 +13,11 @@ export type GrantStatus = "granted" | "already" | "refunded" | "chargedBack";
 export type RevokeStatus = "revoked" | "remembered";
 /** `restored`: the entitlement was written again. `remembered`: nothing was to be given back. */
 export type ReversalStatus = "restored" | "remembered";
-/** Why a purchase could not be given to a player: no id, text that is no player id, or an id no account has. */
-export type UnmatchedReason = "noPlayerId" | "badPlayerId" | "unknownPlayer";
+/**
+ * Why a purchase was not given to a player: no id, text that is no player id, an id no account has, or the full game
+ * at a price other than the configured one.
+ */
+export type UnmatchedReason = "noPlayerId" | "badPlayerId" | "unknownPlayer" | "otherPrice";
 /**
  * What the payment provider said about an unmatched purchase (#801), so a person can tell which buyer it was: the
  * amount paid in the currency's smallest unit (cents for USD), the three-letter currency code, and the provider's own
@@ -42,7 +45,7 @@ export interface EntitlementReceipts {
    */
   reverseChargeback(source: string, receiptRef: string, at: number): Promise<ReversalStatus>;
   /**
-   * Keeps a purchase no player could be found for, with what the provider said about it, so a person can settle it;
+   * Keeps a purchase that was given to no player, with what the provider said about it, so a person can settle it;
    * the first record stays. Leaving out `details` records none.
    */
   recordUnmatched(

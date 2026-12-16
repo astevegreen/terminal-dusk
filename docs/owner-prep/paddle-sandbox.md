@@ -50,6 +50,12 @@ Fill this in as you go (on paper or in your password manager, not in the repo):
 5. Save and copy the price id (starts `pri_`). This is **B**.
 
 The checkout function checks that price B belongs to product A and refuses to sell otherwise, so the two must match.
+The webhook gives a copy automatically only for an order at price B; an order for the product at any other price waits
+for you to settle.
+
+**If you change the price later:** make the new price, put its id in `PADDLE_PRICE_ID` (step 7), then archive the old
+price in Paddle. An order that was still open at the old price lands in the waiting list:
+`node tools/unmatched-receipts.mjs list` shows it with the reason `otherPrice`.
 
 ## 3. Allow the app's address as the checkout domain
 
@@ -95,7 +101,7 @@ secret**; or, from a terminal logged in to Supabase,
 | ----------------------- | -------------------------------- | ------------------------------------------------------------------------------------ |
 | `PADDLE_API_BASE`       | `https://sandbox-api.paddle.com` | `packages/server/supabase/functions/checkout/index.ts`                               |
 | `PADDLE_API_KEY`        | D                                | `packages/server/supabase/functions/checkout/index.ts`                               |
-| `PADDLE_PRICE_ID`       | B                                | `packages/server/supabase/functions/checkout/index.ts`                               |
+| `PADDLE_PRICE_ID`       | B                                | `checkout/index.ts` and `packages/server/supabase/functions/paddle-webhook/index.ts` |
 | `PADDLE_PRODUCT_ID`     | A                                | `checkout/index.ts` and `packages/server/supabase/functions/paddle-webhook/index.ts` |
 | `PADDLE_WEBHOOK_SECRET` | E                                | `packages/server/supabase/functions/paddle-webhook/index.ts`                         |
 | `APP_URL`               | F (no `/` at the end)            | `checkout/index.ts` (also `sweep-turn-alerts/index.ts` for emails)                   |
@@ -124,8 +130,9 @@ the web app is rebuilt with the token.
    "Missing environment variable" or 503 lines after the next step.
 2. **Webhook reaches Supabase.** Paddle dashboard → Developer tools → Notifications → your destination →
    **Send test event** (or "Simulate"), event `transaction.completed`. The delivery should show a reply of **200** (a test
-   event for some other product is answered "ignored", which is right). **401** means E (the webhook secret) is
-   wrong or unset; 404 means the address in step 6 is wrong; 500 "not configured" means `PADDLE_PRODUCT_ID` is unset.
+   event for some other product is answered "ignored", and one for product A at a made-up price "unmatched"; both are right). **401** means E (the webhook secret) is
+   wrong or unset; 404 means the address in step 6 is wrong; 500 "not configured" means `PADDLE_PRODUCT_ID` or
+   `PADDLE_PRICE_ID` is unset.
 3. **A full test purchase.** Open the web app at F, sign in with a test account, press the buy button for the full
    game. The pay page opens Paddle's checkout. Pay with Paddle's sandbox test card (see Paddle's "Test payment
    methods" page; at the time of writing `4242 4242 4242 4242`, any future expiry, any 3-digit code, any name and
@@ -149,7 +156,7 @@ and `packages/app/src`). Tests set their own made-up values and are not listed.
 | --------------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | `PADDLE_API_BASE`           | Supabase function secret                 | `packages/server/src/checkoutEdge.ts`, `functions/checkout/index.ts`                               |
 | `PADDLE_API_KEY`            | **secret**                               | same                                                                                               |
-| `PADDLE_PRICE_ID`           | Supabase function secret (not sensitive) | same                                                                                               |
+| `PADDLE_PRICE_ID`           | Supabase function secret (not sensitive) | `checkoutEdge.ts`, `packages/server/src/paddleWebhookEdge.ts`, `functions/paddle-webhook/index.ts` |
 | `PADDLE_PRODUCT_ID`         | Supabase function secret (not sensitive) | `checkoutEdge.ts`, `packages/server/src/paddleWebhookEdge.ts`, `functions/paddle-webhook/index.ts` |
 | `PADDLE_WEBHOOK_SECRET`     | **secret**                               | `paddleWebhookEdge.ts`, `functions/paddle-webhook/index.ts`                                        |
 | `APP_URL`                   | Supabase function secret (not sensitive) | `checkoutEdge.ts`, `functions/sweep-turn-alerts/index.ts`                                          |
