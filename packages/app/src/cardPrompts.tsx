@@ -115,7 +115,7 @@ export function RivalEventOrderPrompt({
   return (
     <Choices
       decision={decision}
-      question={`${SIDE_NAME[decision.side]}: the rival's event happens before or after your points?`}
+      question={`${SIDE_NAME[decision.side]}: the rival's event happens before or after your points? After, a tech race cancels it.`}
       choices={choices}
       onAnswer={onAnswer}
       place={place}
