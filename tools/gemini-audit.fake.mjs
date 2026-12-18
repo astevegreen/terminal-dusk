@@ -2,15 +2,18 @@
 // without GitHub or a model.
 export const SHA = "abc123";
 export const ME = "astevegreen";
+export const MERGE_SHA = "def456";
 // A diff of `lines` changed lines (40 by default: past the size under which agy is skipped, agy.mjs SMALL).
 export const diffOf = (file, lines = 40) =>
   `diff --git a/${file} b/${file}\n--- a/${file}\n+++ b/${file}\n@@ -1 +1 @@\n${"-a\n+b\n".repeat(lines / 2)}`;
 
 // GitHub's REST answers for pull request 7 and its comments, as `gh api` prints them (the comments one per line).
 export const REPO = { full_name: "astevegreen/terminal-dusk" };
-const restPr = ({ fork, body = "", number = 7 }) => ({
+const restPr = ({ fork, body = "", number = 7, merged = true }) => ({
   number,
   body,
+  merged_at: merged ? "2026-12-18T08:00:00Z" : null,
+  merge_commit_sha: merged ? MERGE_SHA : null,
   head: { sha: SHA, repo: fork ? { full_name: "stranger/terminal-dusk" } : REPO },
   base: { repo: REPO },
 });
@@ -35,7 +38,10 @@ export function fake({
   diff = diffOf("packages/app/src/x.ts"),
   answers = {},
   fork = false,
+  merged = true,
   body,
+  // Comments by pull request number, for those besides 7 (which `comments` holds).
+  commentsOf = {},
   issues = {},
   author = "astevegreen",
   ledger = [],
@@ -51,17 +57,16 @@ export function fake({
       if (args[0] === "pr" && args[1] === "view") throw new Error("HTTP 403: GitHub GraphQL is not available");
       const pulled = /^repos\/\{owner\}\/\{repo\}\/pulls\/(\d+)$/.exec(args[1] ?? "")?.[1];
       if (args[0] === "api" && pulled)
-        return JSON.stringify({ ...restPr({ fork, body, number: Number(pulled) }), user: { login: author } });
+        return JSON.stringify({ ...restPr({ fork, body, number: Number(pulled), merged }), user: { login: author } });
       const compared = compareAnswer(compare, args);
       if (compared !== undefined) return compared;
-      if (args[0] === "api" && args[2] === "repos/{owner}/{repo}/issues/7/comments?per_page=100")
-        return restComments(comments);
       const issue = /^repos\/\{owner\}\/\{repo\}\/issues\/(\d+)$/.exec(args[1] ?? "")?.[1];
       if (args[0] === "api" && issues[issue])
         return JSON.stringify({ user: { login: "astevegreen" }, ...issues[issue] });
       if (args[0] === "api" && args[1] === "repos/{owner}/{repo}/collaborators") return "astevegreen\ngreenbeanbot\n";
       const of = /^repos\/\{owner\}\/\{repo\}\/issues\/(\d+)\/comments\?per_page=100$/.exec(args[2] ?? "")?.[1];
-      if (args[0] === "api" && issues[of]) return restComments(issues[of].said ?? []);
+      if (args[0] === "api" && of)
+        return restComments(of === "7" ? comments : (issues[of]?.said ?? commentsOf[of] ?? []));
       if (args[0] === "pr" && args[1] === "diff") return diff;
       throw new Error(`unexpected gh ${args.join(" ")}`);
     },

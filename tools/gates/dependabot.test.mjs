@@ -37,3 +37,10 @@ test("its cooldown is pnpm's minimumReleaseAge, so pnpm installs every version i
 test("TypeScript is left out: it moves by the TypeScript 7 plan, not by Dependabot", () => {
   assert.match(entries.get("npm"), /ignore:\n(?:\s+#.*\n)*\s+- dependency-name: typescript\n/);
 });
+
+test("the typescript7 alias needs no ignore entry: it is an npm: alias, which Dependabot never proposes", () => {
+  const workspace = readFileSync(path.join(ROOT, "pnpm-workspace.yaml"), "utf8");
+  // If the second install stops being an alias, Dependabot would propose it, so it must then be ignored by name.
+  assert.match(workspace, /^ {2}typescript7: npm:typescript@/m);
+  assert.doesNotMatch(entries.get("npm"), /dependency-name: typescript7/);
+});

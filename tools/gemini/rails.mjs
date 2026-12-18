@@ -176,6 +176,20 @@ export function reusableVerdict(comments, sha, me) {
   return v && v.verdict !== "retry" ? v : null;
 }
 
+// The verdict an `owed` audit already posted for this pull request at its merge commit, so a second `owed` run does
+// not spend agy's quota on it again: the newest one in a comment the audit's own account posted, other than a retry
+// (which reviewed nothing). `owedAt` in the marker is the merge commit the audit was made at.
+export function owedVerdict(comments, mergeCommit, me) {
+  if (!me || !mergeCommit) return null;
+  const mine = (c) => sameAccount(c.author?.login, me) && trustedComment(c);
+  const v = comments
+    .filter(mine)
+    .map((c) => readVerdict(c.body))
+    .filter((x) => x?.owedAt === mergeCommit)
+    .at(-1);
+  return v && v.verdict !== "retry" ? v : null;
+}
+
 // The earlier verdict a new commit's review may build on (gemini-audit.mjs, carry-over and delta reviews): the newest
 // one this script's account posted for another commit, other than a retry (which reviewed nothing) or a skip (agy
 // never read it). A carried-over merge builds on the commit agy last read (`from`), so carry-overs never add up past

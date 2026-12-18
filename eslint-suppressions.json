@@ -534,7 +534,7 @@
   },
   "tools/gemini/rails.mjs": {
     "sonarjs/super-linear-regex": {
-      "count": 2
+      "count": 1
     }
   },
   "tools/github-rest.test.mjs": {

@@ -15,7 +15,10 @@ updates:
       minor-and-patch:
         update-types: [minor, patch]
     ignore:
-      # TypeScript moves by the TypeScript 7 plan in docs/follow-ups.md, not by Dependabot.
+      # TypeScript moves by the TypeScript 7 plan in docs/follow-ups.md, not by Dependabot. This names the 6.0 install
+      # only. The second install, `typescript7` (an `npm:typescript@...` alias in the pnpm-workspace.yaml catalog), needs
+      # no entry: Dependabot's npm parser skips every alias requirement (dependabot-core, file_parser.rb,
+      # ignore_requirement?), so it never proposes it. That one moves by hand, and pnpm's minimumReleaseAge still holds.
       - dependency-name: typescript
       # @types/node's major follows the Node version CI and `engines` run (24), so it moves when Node does.
       - dependency-name: "@types/node"
