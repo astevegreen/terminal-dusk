@@ -160,8 +160,9 @@ async function settled(button: Locator): Promise<void> {
  */
 const ZOOM_MS = 5000;
 async function zoomedOrMovedOn(page: Page, question: string | null): Promise<boolean> {
-  const done = await page
-    .waitForFunction(
+  let handle;
+  try {
+    handle = await page.waitForFunction(
       (was) => {
         const world = document.querySelector<HTMLElement>('[data-testid="map-area"] .dm-world');
         const now = document.querySelector('[data-testid="prompt"] .decision-question > span[id]')?.id ?? null;
@@ -169,12 +170,12 @@ async function zoomedOrMovedOn(page: Page, question: string | null): Promise<boo
       },
       question,
       { timeout: ZOOM_MS },
-    )
-    .then(
-      (handle) => handle.dispose().then(() => true),
-      () => false,
     );
-  return done;
+  } catch {
+    return false;
+  }
+  await handle.dispose();
+  return true;
 }
 
 /** Shows the whole map and waits until `button` has stopped moving. */
