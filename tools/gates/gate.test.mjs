@@ -156,7 +156,7 @@ test("a docs-only change runs no fuzz", () => {
 
 // tests/ imports ai, content, engine, host and server, so a change to any of them can break tests/'s own type check
 // (#860's new SubmitDeps field did). Only the cross-package suites' folder gets the stage, and only if it has a tsconfig.
-const testsTypeCheck = "pnpm exec tsc -p tests/tsconfig.json";
+const testsTypeCheck = "node tools/tsc7.mjs -p tests/tsconfig.json";
 const withTestsConfig = () => {
   const root = workspaceRoot();
   writeFiles(root, { "tests/tsconfig.json": "{}\n" });

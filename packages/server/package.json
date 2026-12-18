@@ -11,7 +11,7 @@
     "postinstall": "node scripts/bundle-functions.mjs",
     "bundle": "node scripts/bundle-functions.mjs",
     "stack:start": "node scripts/bundle-functions.mjs && supabase start",
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "node ../../tools/tsc7.mjs -p tsconfig.json",
     "lint": "cd ../.. && eslint packages/server --format tools/eslint-formatter.mjs",
     "test": "vitest run",
     "test:migrations": "node ../../tools/stack-lock.mjs \"supabase db reset && vitest run src/migrations\"",
