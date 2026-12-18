@@ -32,12 +32,13 @@ for item in $pushed; do
   ref=${item%%=*}
   sha=${item#*=}
   if ! base=$(git merge-base "$sha" origin/main 2>/dev/null); then
-    echo "pre-push: no origin/main to compare with, so nothing was checked; CI checks the pull request." >&2
-    exit 0
+    echo "pre-push: no origin/main to compare $ref with, so it was not checked; CI checks the pull request." >&2
+    continue
   fi
   [ "$sha" != "$head" ] && echo "pre-push: $ref is not the checked-out commit; its changed files are checked as the working tree has them." >&2
   ranges="$ranges $base..$sha"
 done
+[ -z "$ranges" ] && exit 0
 # --no-renames: a moved file shows as deleted too, so the package it left is still checked.
 for range in $ranges; do
   git diff --no-renames --name-only -z "${range%%..*}" "${range#*..}"

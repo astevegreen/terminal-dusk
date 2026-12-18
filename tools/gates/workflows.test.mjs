@@ -3,7 +3,7 @@
 // change; and a green nightly run closes the failure issue. Read as text: the repo has no YAML parser.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { selectStages } from "./gate.mjs";
 
@@ -205,8 +205,12 @@ test("the held-label history and the counting code are fingerprinted before the 
 });
 
 test("the Actions cache holds only the Playwright browser, never anything a check reads to pass or fail", () => {
-  for (const file of ["ci.yml", "nightly.yml"]) {
+  const files = readdirSync(path.join(ROOT, ".github", "workflows")).filter((f) => /\.ya?ml$/.test(f));
+  assert.ok(files.includes("ci.yml"));
+  for (const file of files) {
     for (const [id, job] of jobs(read(file))) {
+      // setup-node's own `cache:` input writes the Actions cache too.
+      assert.doesNotMatch(job, /^ *cache:/m, `${file} ${id} caches through setup-node`);
       for (const step of steps(job).filter((s) => /uses: actions\/cache(\/\w+)?@/.test(s))) {
         assert.equal(`${file} ${id} ${/path: (.*)/.exec(step)?.[1]}`, "ci.yml e2e ~/.cache/ms-playwright");
       }
