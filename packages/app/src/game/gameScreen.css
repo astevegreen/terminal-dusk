@@ -277,7 +277,7 @@ body:has(.game-page) {
    (#770); every size also grows with the screen (--ui-px, #879). */
 @media (min-width: 1200px) {
   .game {
-    --game-top-h: calc(52 * var(--ui-px));
+    --game-top-h: calc(56 * var(--ui-px));
     --game-prompt-h: 1.6em;
   }
 }

@@ -26,6 +26,9 @@ const boxOf = (el: Element): Box => el.getBoundingClientRect();
  *  the hand strip and, on the replay screen, the step controls (drawn in the bottom edge above the hand strip). */
 const SCREEN_COVERS = ".game-top, .game-prompt, .game-strip, .replay-controls";
 
+/** The boxes inside the game that hold strips: the status strip's, the bottom edge and the map's own. */
+const STRIP_BOXES = ".game-top, .game-bottom, .dm";
+
 /** What lies over the map's edges now: the header and its arrows, the view buttons, each of the move's notes, the
  *  credit, and the strips of the screen. */
 function coversOf(area: HTMLElement): Box[] {
@@ -70,7 +73,8 @@ export function watchCovers(area: HTMLElement, wrapper: HTMLElement): () => void
   const sizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(later);
   sizes?.observe(area);
   const root = area.closest(".game, .replay");
-  // The strips seen so far: one that appears later (a screen part drawn after the watching started) is watched from then on.
+  // The strips seen so far: one that appears later (a screen part drawn after the watching started) is watched from then
+  // on, and one that leaves the page is let go.
   const watched = new Set<Element>();
   const watchNew = (): void => {
     const found = root?.querySelectorAll(
@@ -82,15 +86,34 @@ export function watchCovers(area: HTMLElement, wrapper: HTMLElement): () => void
       sizes?.observe(el);
     });
   };
+  /** Lets go of the strips that are no longer on the page. */
+  const dropGone = (): void => {
+    for (const el of watched) {
+      if (root?.contains(el) === true) continue;
+      watched.delete(el);
+      sizes?.unobserve(el);
+    }
+  };
+  // Only the game's own children and the few boxes that hold strips are listened to, not the whole tree under it.
   const arrivals =
     typeof MutationObserver === "undefined" || root == null
       ? null
       : new MutationObserver(() => {
-          const before = watched.size;
+          const before = new Set(watched);
+          dropGone();
           watchNew();
-          if (watched.size !== before) later();
+          listenTo(root);
+          if (before.size !== watched.size || [...watched].some((el) => !before.has(el))) later();
         });
-  if (root != null) arrivals?.observe(root, { childList: true, subtree: true });
+  const listened = new Set<Element>();
+  const listenTo = (game: Element): void => {
+    for (const box of [game, ...game.querySelectorAll(STRIP_BOXES)]) {
+      if (listened.has(box)) continue;
+      listened.add(box);
+      arrivals?.observe(box, { childList: true });
+    }
+  };
+  if (root != null) listenTo(root);
   watchNew();
   later();
   return () => {

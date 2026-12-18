@@ -4,6 +4,7 @@ import type { GameEvent } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { before } from "../test/scoringFixture.ts";
 import {
+  cardShowsDraw,
   changeOf,
   countdownAt,
   countdownText,
@@ -40,6 +41,8 @@ const intervened = (over: Partial<Extract<GameEvent, { kind: "intervened" }>> = 
   added: 1,
   ...over,
 });
+const drawn = (value: number): GameEvent =>
+  ({ kind: "contingencyDrawn", visibility: "public", deck: "world", value }) as unknown as GameEvent;
 const realigned = (over: Partial<Extract<GameEvent, { kind: "realigned" }>> = {}): GameEvent => ({
   kind: "realigned",
   visibility: "public",
@@ -187,5 +190,42 @@ describe("the points count down on the banner", () => {
 
   it("says 1 point for one", () => {
     expect(countdownText({ side: "lio", amount: 1, left: 1 })).toBe("LIO: 1 point, 1 left");
+  });
+});
+
+describe("the Contingency draw card and the chip do not show the same draw twice (#907, #903)", () => {
+  it("an intervention right after a Contingency draw of its number has no chip, and its result lands at once", () => {
+    const events = [drawn(4), intervened()];
+    expect(cardShowsDraw(events, 1)).toBe(true);
+    expect(drawChip(intervened(), true)).toBeNull();
+    expect(drawChipName(intervened(), true)).toBeNull();
+    expect(resultAfterMs(intervened(), 700, true)).toBe(0);
+    expect(countryFx(7, held, events, 1, false)!.chip).toBeNull();
+    expect(countryFx(7, held, events, 1, false)!.chipName).toBeNull();
+  });
+
+  it("a reshuffle between the draw and the intervention does not break the pairing", () => {
+    const reshuffled = {
+      kind: "contingencyDeckReshuffled",
+      visibility: "public",
+      deck: "world",
+    } as unknown as GameEvent;
+    expect(cardShowsDraw([drawn(4), reshuffled, intervened()], 2)).toBe(true);
+  });
+
+  it("an intervention with no draw before it, or one of another number, keeps its chip", () => {
+    expect(cardShowsDraw([intervened()], 0)).toBe(false);
+    expect(cardShowsDraw([drawn(2), intervened()], 1)).toBe(false);
+    expect(countryFx(7, held, [intervened()], 0, false)!.chip).toBe("4");
+  });
+
+  it("a realignment keeps its chip even after a draw", () => {
+    expect(cardShowsDraw([drawn(4), realigned()], 1)).toBe(false);
+    expect(countryFx(7, held, [drawn(4), realigned()], 1, false)!.chip).toBe("LIO 5 v SAE 3");
+  });
+
+  it("the tech race's step is not on the card, so the chip stays for it alone", () => {
+    expect(drawChip(intervened({ tech: 1 }), true)).toBe("+ 1 tech");
+    expect(drawChipName(intervened({ tech: 1 }), true)).toBe("Plus 1 tech");
   });
 });
