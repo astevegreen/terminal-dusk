@@ -174,12 +174,15 @@ test("a rail audit doesn't wait on any one model: Flash answers when Opus and Hy
   assert.equal(railAnswer(answer.response).loosens, false);
 });
 
+// An audit verdict comment by `login` for commit `sha`.
+const verdictComment = (login, v, sha = "abc", authorAssociation = "COLLABORATOR") => ({
+  author: { login },
+  authorAssociation,
+  body: verdictMarker({ sha, ...v }),
+});
+
 test("only a verdict the audit's own account posted for this commit, and not a retry, is reused", () => {
-  const c = (login, v, sha = "abc", authorAssociation = "COLLABORATOR") => ({
-    author: { login },
-    authorAssociation,
-    body: verdictMarker({ sha, ...v }),
-  });
+  const c = verdictComment;
   const merge = { verdict: "merge", why: "x" };
   assert.deepEqual(reusableVerdict([c("greenbeanbot", merge)], "abc", "greenbeanbot"), { sha: "abc", ...merge });
   assert.deepEqual(reusableVerdict([c("AsteveGreen", merge)], "abc", "astevegreen"), { sha: "abc", ...merge });
@@ -281,11 +284,7 @@ test("priorVerdict passes over retries and skips, and builds a carried merge on 
 });
 
 test("the agents' App's verdict is its own under its REST and gh spellings, and nobody else's", () => {
-  const c = (login, v, sha = "abc", authorAssociation = "COLLABORATOR") => ({
-    author: { login },
-    authorAssociation,
-    body: verdictMarker({ sha, ...v }),
-  });
+  const c = verdictComment;
   const merge = { verdict: "merge", why: "x" };
   // gh auth status and the REST API name the App greenbean-agent[bot].
   for (const login of ["greenbean-agent[bot]", "app/greenbean-agent", "Greenbean-Agent[bot]"])

@@ -188,7 +188,16 @@ test("changed tools scripts are linted, other files and deleted scripts are not"
   assert.equal(lint("tools/gone.mjs"), null);
   assert.equal(lint("tools/data.json", "packages/engine/src/rng.ts"), null);
   assert.equal(lint(), null);
-  assert.deepEqual(lintableTools(root, null), []);
+});
+
+test("verify, and a change to the lint config or its suppressions, lint all of tools/", () => {
+  const root = workspaceRoot();
+  writeFiles(root, { "eslint.config.js": "export default [];\n", "tools/a.mjs": "export const a = 1;\n" });
+  const all = 'pnpm exec eslint --format tools/eslint-formatter.mjs "tools"';
+  assert.deepEqual(lintableTools(root, null), ["tools"]);
+  assert.equal(command(selectStages(root, null), "tools lint"), all);
+  for (const file of ["eslint.config.js", "eslint-suppressions.json"]) assert.equal(command(selectStages(root, [file]), "tools lint"), all, file);
+  assert.equal(command(selectStages(root, ["package.json"]), "tools lint"), null);
 });
 
 test("a repository without an ESLint config has no tools lint", () => {

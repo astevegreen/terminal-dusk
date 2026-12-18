@@ -385,11 +385,6 @@
       "count": 1
     }
   },
-  "tests/fuzz/easy.test.ts": {
-    "sonarjs/unused-import": {
-      "count": 1
-    }
-  },
   "tests/fuzz/filterChecks.ts": {
     "sonarjs/cognitive-complexity": {
       "count": 1
@@ -539,7 +534,7 @@
   },
   "tools/gemini/rails.mjs": {
     "sonarjs/super-linear-regex": {
-      "count": 2
+      "count": 1
     }
   },
   "tools/github-rest.test.mjs": {
@@ -557,12 +552,9 @@
   },
   "tools/hooks/bash-guard.mjs": {
     "sonarjs/cognitive-complexity": {
-      "count": 4
+      "count": 3
     },
     "sonarjs/concise-regex": {
-      "count": 1
-    },
-    "sonarjs/super-linear-regex": {
       "count": 1
     }
   },
@@ -577,9 +569,6 @@
     },
     "sonarjs/no-os-command-from-path": {
       "count": 2
-    },
-    "sonarjs/unused-import": {
-      "count": 1
     }
   },
   "tools/hooks/handoff-nudge.mjs": {
@@ -587,22 +576,6 @@
       "count": 1
     },
     "sonarjs/no-inverted-boolean-check": {
-      "count": 1
-    }
-  },
-  "tools/hooks/hookspath-ask.mjs": {
-    "sonarjs/cognitive-complexity": {
-      "count": 1
-    },
-    "sonarjs/regex-complexity": {
-      "count": 4
-    },
-    "sonarjs/super-linear-regex": {
-      "count": 2
-    }
-  },
-  "tools/hooks/hookspath-ask.test.mjs": {
-    "sonarjs/publicly-writable-directories": {
       "count": 1
     }
   },
@@ -712,11 +685,6 @@
   },
   "tools/stack-ports.test.mjs": {
     "sonarjs/no-nested-assignment": {
-      "count": 1
-    }
-  },
-  "tools/unmatched-receipts.test.mjs": {
-    "sonarjs/unused-import": {
       "count": 1
     }
   }

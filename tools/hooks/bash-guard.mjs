@@ -11,6 +11,7 @@
 import path from "node:path";
 import { readInput, lockedEntry, deny, decide, git, repoRootFor, canonical } from "./shared.mjs";
 import { segments } from "./shell-words.mjs";
+import { apiReads, apiNeedsOwner, unquote } from "./gh-api.mjs";
 
 const READ_ONLY = process.argv.includes("--read-only");
 const UNATTENDED = process.argv.includes("--unattended");
@@ -76,67 +77,6 @@ function ghSub(args) {
   return { sub: i < 0 ? undefined : args[i], rest: i < 0 ? [] : args.slice(i + 1) };
 }
 
-// gh api flags that take a value: short ones may be bundled (-iXPOST) or joined (-Ftitle=x).
-const API_SHORT_VALUE = "HXfFqtp";
-const API_LONG_VALUE = new Set(["--header", "--method", "--field", "--raw-field", "--input", "--jq", "--template", "--preview", "--hostname", "--cache"]);
-const API_METHOD = new Set(["-X", "--method"]);
-const API_BODY = new Set(["-f", "-F", "--field", "--raw-field", "--input"]);
-
-// A gh api call only reads when its method is GET or HEAD and it sends nothing from this PC elsewhere.
-// Fields without a method mean POST, GraphQL can hold a mutation, `-F key=@file` and --input send a
-// local file, --hostname or a full URL reach another host, and a $ or backtick could expand into anything.
-function apiReads(args) {
-  if (args.some((a) => /[$`]/.test(a))) return false;
-  const methods = [];
-  const endpoints = [];
-  let body = false;
-  let sends = false;
-  const take = (flag, value) => {
-    const v = String(value ?? "").replace(/^=/, "");
-    if (API_METHOD.has(flag)) methods.push(v.toUpperCase());
-    if (API_BODY.has(flag)) body = true;
-    if (["--input", "--hostname"].includes(flag) || (["-F", "--field"].includes(flag) && /^[^=]*=@/.test(v))) sends = true;
-  };
-  for (let i = 0; i < args.length; i++) {
-    const a = args[i];
-    if (a.startsWith("--")) {
-      const eq = a.indexOf("=");
-      const flag = eq < 0 ? a : a.slice(0, eq);
-      if (API_LONG_VALUE.has(flag)) take(flag, eq < 0 ? args[++i] : a.slice(eq + 1));
-    } else if (a.startsWith("-") && a.length > 1) {
-      const j = [...a.slice(1)].findIndex((c) => API_SHORT_VALUE.includes(c)) + 1;
-      if (j > 0) take(`-${a[j]}`, j + 1 < a.length ? a.slice(j + 1) : args[++i]);
-    } else endpoints.push(a);
-  }
-  if (sends || endpoints.some((e) => e === "graphql" || e.includes("://"))) return false;
-  if (body && !methods.length) return false;
-  return methods.every((m) => m === "GET" || m === "HEAD");
-}
-
-// gh api calls that still ask the owner by day: a DELETE, an endpoint that holds the settings of a repository, an
-// organisation or the account, a GraphQL mutation on a repository or its protection or one that deletes or transfers,
-// and a call to another host. Each word is checked with its quotes and backslashes taken out, so quoting can't hide one.
-const unquote = (w) => String(w ?? "").replace(/["'\\]/g, "");
-const API_METHOD_WORD = /^(-[a-zA-Z]*X|--method)$/i;
-const API_DELETE = /^(-[a-zA-Z]*X|--method)[=\s]?delete$/i;
-const API_SETTINGS = [
-  /^\/?repos\/[^/?]+\/[^/?]+(\/(rulesets|branches\/.+\/(protection|rename)|collaborators|invitations|hooks|keys|[\w-]+\/(secrets|variables)|actions\/permissions|environments|pages|transfer|topics|vulnerability-alerts|automated-security-fixes)(\/.*)?)?\/?(\?.*)?$/i,
-  /^\/?(orgs|user|admin|enterprises)(\/.*)?(\?.*)?$/i,
-];
-// Checked only in a GraphQL mutation, so a comment body that says "delete (…)" doesn't ask. Read queries spell
-// `repository(` with a small r.
-const GRAPHQL_OWNER = /\b(delete|transfer)\w*\s*\(|\b\w*(Repository|BranchProtectionRule|Ruleset)\w*\s*\(/;
-// A field (`key=value`, `-fkey=value`, `--field=key=value`) may hold a link; only a bare word is an endpoint URL.
-const FIELD = /^(-[a-zA-Z]+|--[\w-]+=)?[\w.[\]-]+=/;
-const otherHost = (w) => /^--hostname(=|$)/.test(w) || /^GH_(HOST|ENTERPRISE_TOKEN)=/i.test(w) || (w.includes("://") && !FIELD.test(w));
-
-function apiNeedsOwner(words) {
-  const ws = words.map(unquote);
-  const mutation = ws.some((w) => /^\/?graphql([/?#]|$)/i.test(w)) && ws.some((w) => /\bmutation\b/i.test(w));
-  return ws.some((w, i) => API_DELETE.test(w) || (API_METHOD_WORD.test(w) && /^delete$/i.test(ws[i + 1] ?? ""))
-    || API_SETTINGS.some((re) => re.test(w)) || (mutation && GRAPHQL_OWNER.test(w)) || otherHost(w));
-}
-
 // The files a gh command sends to GitHub, never a .env file nor a glob that bash could expand to one: a field's file
 // (-F/--field key=@file, in gh api and gh workflow run), gh api's --input, and gh issue, pr and release's -F,
 // --body-file and --notes-file. Text in a body or a -f field is never read as a file name.
@@ -183,9 +123,29 @@ const outside = (target) => {
   return rel === "" || rel.startsWith("..") || path.isAbsolute(rel);
 };
 
+// A forced push: --force and its safer kinds, --mirror, a group of short options holding f (-uf), or a +refspec.
+const FORCE_LONG = /^--(force(-with-lease|-if-includes)?(=.*)?|mirror)$/;
+const forces = (a) => FORCE_LONG.test(a) || (/^-[a-zA-Z]+$/.test(a) && a.includes("f")) || a.startsWith("+");
+
+// A push that deletes a remote branch: --delete or a start of it that git takes (--del), -d alone or in a group of
+// short options (-ud; a group ends at -o, which takes a value), or a refspec with nothing before its colon (:task/1).
+// A bare `:` pushes the matching branches and deletes nothing.
+function pushDeletes(rest) {
+  return rest.map(unquote).some((a) => (a.length >= 4 && "--delete".startsWith(a)) || /^-[a-np-z46]*d/i.test(a)
+    || (a.length > 1 && a.startsWith(":")));
+}
+
+// A git call in this part that pushes a branch deletion (pushDeletes).
+function deletesRemoteBranch(seg) {
+  const { name, args } = commandName(seg.words);
+  if (name !== "git") return false;
+  const { sub, rest } = gitSub(args);
+  return sub === "push" && pushDeletes(rest);
+}
+
 function checkGit(sub, rest) {
   if (sub === "push") {
-    if (rest.some((a) => /^(--force(-with-lease|-if-includes)?(=.*)?|-[a-zA-Z]*f[a-zA-Z]*|--mirror)$/.test(a) || /^\+/.test(a)))
+    if (rest.some(forces))
       return "force pushes are not allowed. Push a new branch instead.";
     const refs = rest.filter((a) => !a.startsWith("-"));
     if (refs.slice(1).some((r) => /(^|:)(refs\/heads\/)?main$/i.test(r)))
@@ -290,6 +250,8 @@ function check(seg) {
     const { sub } = ghSub(args);
     if (OWNER_ONLY_GH.has(sub)) return `gh ${sub} is owner-only and can't run unattended. Ask the owner on the issue instead.`;
   }
+  if (UNATTENDED && deletesRemoteBranch(seg))
+    return "deleting a remote branch needs the owner's OK and can't run unattended. Leave it: the daily cleanup removes merged branches.";
   if (UNATTENDED && skipsHooks(seg))
     return "skipping git's hooks (--no-verify, -n or core.hooksPath) needs the owner's OK and can't run unattended. Fix what the hook reports instead.";
   if (NETWORK.has(name) || /\bnet\.webclient\b/i.test(seg.words.join(" ")))
@@ -332,6 +294,8 @@ if (unsure) {
 if (!READ_ONLY && !UNATTENDED) {
   if (segs.some(skipsHooks))
     decide("ask", "bash-guard: skipping git's hooks (--no-verify, -n or core.hooksPath) needs the owner's OK.");
+  if (segs.some(deletesRemoteBranch))
+    decide("ask", "bash-guard: deleting a remote branch (git push --delete, -d or :branch) needs the owner's OK.");
   // Any other gh api write (a comment, a label, a loop over issues) goes to the permission rules and auto mode.
   const kinds = segs.map(ghKind);
   if (kinds.includes("owner"))

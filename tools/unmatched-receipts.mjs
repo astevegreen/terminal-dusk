@@ -21,7 +21,10 @@ const CURRENCY = /^[A-Z]{3}$/;
 const CUSTOMER_ID = /^ctm_[a-z0-9]{1,64}$/;
 const REFUSALS = {
   unknownReceipt: "There is no unmatched receipt with that id. Nothing was changed.",
-  already: "That receipt has already been granted. Nothing was changed.",
+  // The database answers this both for a receipt granted earlier and for a waiting order that already has its copy,
+  // which the grant clears from the list, so it can't say nothing changed.
+  already:
+    "That receipt already has its copy, so no new copy was given. If its order was still waiting, it is now cleared from the list.",
   unknownPlayer: "There is no player with that id. Nothing was changed.",
   refunded: "That receipt was refunded, so it gets no copy. Nothing was changed.",
   chargedBack: "That receipt was charged back, so it gets no copy now. Nothing was changed.",

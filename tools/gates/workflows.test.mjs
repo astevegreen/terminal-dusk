@@ -260,7 +260,6 @@ test("CI's checks job runs pnpm verify, which is the gate over every package wit
     stages.map(([stage]) => stage),
     ["type check", "tests type check", "lint", "tools lint", "boundary check", "skipped tests", "unit and card tests", "tool tests", "content check", "quick fuzz", "golden replays"],
   );
-  // "tools lint" lints only the tools/ files a change touched (tools/ still holds findings from before the check), so it
-  // has no command for "everything"; every other stage must run.
-  assert.deepEqual(stages.filter(([stage, command]) => !command && stage !== "tools lint").map(([stage]) => stage), [], "verify skips a stage");
+  // Every stage runs, "tools lint" over all of tools/.
+  assert.deepEqual(stages.filter(([, command]) => !command).map(([stage]) => stage), [], "verify skips a stage");
 });

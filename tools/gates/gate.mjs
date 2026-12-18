@@ -73,10 +73,14 @@ export function affectedWorkspaces(root, files) {
 // can break tests/'s own type check, as #860's new SubmitDeps field did.
 const TESTS_IMPORT = ["packages/ai/", "packages/content/", "packages/engine/", "packages/host/", "packages/server/", "tests/"];
 
-// The changed files lint can read: tools/ scripts (the packages' own lint scripts never reach tools/). Only the changed
-// ones: tools/ still holds findings from before this check, so linting all of it would fail on main.
+// The tools/ scripts to lint (the packages' own lint scripts never reach tools/): all of tools/ for verify (`files`
+// null) and for a change to the lint config or its suppressions, which can change any script's findings; else the
+// changed scripts that still exist.
+const lintConfigFile = (f) => /^(eslint\.config\.[^/]+|eslint-suppressions\.json)$/.test(f);
 export const lintableTools = (root, files) =>
-  (files ?? []).filter((f) => /^tools\/.+\.(mjs|cjs|js)$/.test(f) && existsSync(path.join(root, f)));
+  files === null || files.some(lintConfigFile)
+    ? ["tools"]
+    : files.filter((f) => /^tools\/.+\.(mjs|cjs|js)$/.test(f) && existsSync(path.join(root, f)));
 
 // The stages to run, as [name, command or null], for `files` changed (null: everything).
 export function selectStages(root, files) {
