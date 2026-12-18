@@ -85,7 +85,8 @@ function afterValue(
   // A crisis the rival may choose to bring in the rest of the event costs half a sure one's board charge (eventRest.ts).
   const hand = next.private[side].hand;
   const certain = following === null ? certainEventCrises(ruleset, next, side) : 0;
-  const possible = following === null ? possibleEventCrises(ruleset, next, side) - certain : 0;
+  // Never below 0: a sure crisis the static check misses (a rival placing, say) keeps its full charge above.
+  const possible = following === null ? Math.max(0, possibleEventCrises(ruleset, next, side) - certain) : 0;
   const forced = (forcedCrisis(ruleset, next.public, hand, side) ? 1 : 0) + certain;
   const cost = weights.crisis * crisisCost(next.public, side);
   return (
