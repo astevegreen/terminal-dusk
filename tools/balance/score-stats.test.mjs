@@ -61,6 +61,23 @@ test("trackEndCause names what moved the track last: a region's scoring, a crisi
   assert.equal(trackEndCause([scored, moved, { kind: "escalationCrisis" }, moved]), "crisis");
   assert.equal(trackEndCause([{ kind: "escalationCrisis" }, moved, scored, moved]), "region");
   assert.equal(trackEndCause([{ ...scored, sae: 0 }, moved]), "other", "the region gave nothing: the tech race did");
+  // The cap swallowed the last region's move (it moved nothing), so the one step after it is Quantum Computing's.
+  const swallowed = { kind: "regionScored", lio: 0, sae: 5 };
+  const capHeld = { kind: "scoringCapped" };
+  assert.equal(trackEndCause([swallowed, { kind: "scoreChanged", from: 9, to: 10 }, capHeld]), "other");
+  assert.equal(
+    trackEndCause([swallowed, { kind: "scoreChanged", from: 19, to: 20 }]),
+    "region",
+    "no cap held: a region's move cut short at the track's end",
+  );
+  assert.equal(trackEndCause([swallowed, { kind: "scoreChanged", from: 5, to: 10 }]), "region", "a region's own move");
+  assert.equal(
+    trackEndCause([
+      { ...swallowed, sae: 1 },
+      { kind: "scoreChanged", from: 9, to: 10 },
+    ]),
+    "region",
+  );
   assert.equal(trackEndCause([{ kind: "cardPlayed" }, moved]), "other");
   assert.equal(trackEndCause([]), "other");
 });

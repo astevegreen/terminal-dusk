@@ -139,6 +139,19 @@ describe("an intervention shows its draw, then its result (#887)", () => {
     expect(page.querySelector('[data-country="e2"] .dm-draw')).toBeNull();
     expect(rises()).toEqual(["e2:sae:+3"]);
   });
+
+  it("after the draw card, an intervention with a tech step keeps only '+ 1 tech' on the country, and its result lands at once", async () => {
+    const drawn = { kind: "contingencyDrawn", visibility: "public", deck: "world", value: 4 } as unknown as GameEvent;
+    const withTech = { ...intervened, tech: 1 } as GameEvent;
+    await rivalMoves([drawn, withTech], [{ country: "e2", lio: 0, sae: 3 }, after[1]!]);
+    // The card's own beat first; then the country's, with no draw of its own to wait for.
+    await wait(1750);
+    const chip = page.querySelector('[data-country="e2"] .dm-draw');
+    expect(chip?.textContent).toBe("+ 1 tech");
+    expect(chip?.getAttribute("aria-label")).toBe("Plus 1 tech");
+    expect(rises()).toEqual(["e2:sae:+3"]);
+    expect(numbers("e2")).toEqual(["0", "3"]);
+  });
 });
 
 describe("a realignment shows both totals, then the loser's loss and the control's sweep (#887)", () => {

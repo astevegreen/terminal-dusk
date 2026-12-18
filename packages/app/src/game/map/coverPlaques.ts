@@ -29,6 +29,21 @@ const SCREEN_COVERS = ".game-top, .game-prompt, .game-strip, .replay-controls";
 /** The boxes inside the game that hold strips: the status strip's, the bottom edge and the map's own. */
 const STRIP_BOXES = ".game-top, .game-bottom, .dm";
 
+/** The strips whose size the watching follows: what `watchCovers` observes, in the game or replay root. */
+const WATCHED_STRIPS = `:scope > .move-notes, :scope > .lasting-dock, .dm-header, .dm-tools, ${SCREEN_COVERS}`;
+
+/**
+ * The watched strips of `root` that sit where no arrival is heard: the watching listens to the root and the boxes of
+ * STRIP_BOXES only, so a strip drawn later inside a wrapper would go unseen. A test over the real screens fails on
+ * any such strip, so a new wrapper is caught when it is made, not as a plaque left under a late strip.
+ */
+export function unlistenedStrips(root: Element): Element[] {
+  return [...root.querySelectorAll(WATCHED_STRIPS)].filter((el) => {
+    const parent = el.parentElement;
+    return parent !== null && parent !== root && !parent.matches(STRIP_BOXES);
+  });
+}
+
 /** What lies over the map's edges now: the header and its arrows, the view buttons, each of the move's notes, the
  *  credit, and the strips of the screen. */
 function coversOf(area: HTMLElement): Box[] {
@@ -77,9 +92,7 @@ export function watchCovers(area: HTMLElement, wrapper: HTMLElement): () => void
   // on, and one that leaves the page is let go.
   const watched = new Set<Element>();
   const watchNew = (): void => {
-    const found = root?.querySelectorAll(
-      `:scope > .move-notes, :scope > .lasting-dock, .dm-header, .dm-tools, ${SCREEN_COVERS}`,
-    );
+    const found = root?.querySelectorAll(WATCHED_STRIPS);
     found?.forEach((el) => {
       if (watched.has(el)) return;
       watched.add(el);
@@ -102,6 +115,8 @@ export function watchCovers(area: HTMLElement, wrapper: HTMLElement): () => void
           const before = new Set(watched);
           dropGone();
           watchNew();
+          // A box that left the page is let go with its strips: its entry would keep it in memory.
+          for (const box of listened) if (!root.contains(box)) listened.delete(box);
           listenTo(root);
           if (before.size !== watched.size || [...watched].some((el) => !before.has(el))) later();
         });

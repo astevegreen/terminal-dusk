@@ -47,6 +47,31 @@ test("the same seed and tiers give the same run", () => {
   assert.deepEqual(runBalance(options), runBalance(options));
 });
 
+/** How many crises (by the turn each came on) no forced turn explains: a forced turn excuses one crisis on or after it. */
+function unexcusedCrises(crisisTurns, forcedTurns) {
+  const forced = [...forcedTurns].sort((a, b) => a - b);
+  let free = 0;
+  let next = 0;
+  let unexcused = 0;
+  for (const turn of [...crisisTurns].sort((a, b) => a - b)) {
+    while (next < forced.length && forced[next] <= turn) {
+      free++;
+      next++;
+    }
+    if (free > 0) free--;
+    else unexcused++;
+  }
+  return unexcused;
+}
+
+test("a forced turn excuses only a crisis on or after it", () => {
+  assert.equal(unexcusedCrises([], [3]), 0);
+  assert.equal(unexcusedCrises([2], [3]), 1, "a crisis before the forced turn is Medium's");
+  assert.equal(unexcusedCrises([3], [3]), 0);
+  assert.equal(unexcusedCrises([4, 5], [3]), 1, "one forced turn excuses one crisis");
+  assert.equal(unexcusedCrises([2, 4], [3, 3]), 1);
+});
+
 test("Medium as SAE causes no crisis it could have avoided, on the test map and the six-region map", () => {
   // A crisis Medium could not avoid is left out: a turn where it was asked a card choice whose every answer was its own
   // crisis as its safety check sees it (noSafeCard), such as a hand of LIO's Desert Storm card and one other at
@@ -68,11 +93,14 @@ test("Medium as SAE causes no crisis it could have avoided, on the test map and 
           };
         };
         const game = playBalanceGame(seed, i, config, { createPlayer });
-        const avoidable = Math.max(0, game.crises.sae - forcedTurns.size);
+        const avoidable = unexcusedCrises(
+          game.crisisTurns.filter((c) => c.side === "sae").map((c) => c.turn),
+          [...forcedTurns],
+        );
         assert.equal(
           avoidable,
           0,
-          `${scenario} ${seed} game ${i}: ${game.crises.sae} crises, ${forcedTurns.size} forced`,
+          `${scenario} ${seed} game ${i}: ${game.crises.sae} crises, forced on turns ${[...forcedTurns]}`,
         );
       }
     }

@@ -2,7 +2,7 @@
 // The plaque covers on a real `.game` tree (#1034): the replay screen's step controls put a zoomed-in plaque aside like
 // the strips do, and a strip that appears after the watching started is watched for size changes from then on.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { COVER_SETTLE_MS, markCovered, watchCovers } from "./coverPlaques.ts";
+import { COVER_SETTLE_MS, markCovered, unlistenedStrips, watchCovers } from "./coverPlaques.ts";
 
 const observed: Element[] = [];
 const unobserved: Element[] = [];
@@ -129,5 +129,20 @@ describe("what the watching listens to", () => {
     await Promise.resolve();
     expect(observed).toContain(late);
     stop();
+  });
+});
+
+describe("strips in a container the watching does not listen to", () => {
+  it("names a watched strip drawn inside a wrapper, and none for strips in the game, its top, bottom and map boxes", () => {
+    build('<div class="game-top"></div><div class="game-bottom"><div class="game-strip"></div></div>');
+    const game = document.querySelector(".game")!;
+    expect(unlistenedStrips(game)).toEqual([]);
+    const wrapper = document.createElement("div");
+    wrapper.className = "new-wrapper";
+    const late = document.createElement("div");
+    late.className = "replay-controls";
+    wrapper.append(late);
+    game.append(wrapper);
+    expect(unlistenedStrips(game)).toEqual([late]);
   });
 });

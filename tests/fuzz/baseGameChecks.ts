@@ -32,11 +32,13 @@ function walkScoring(scored: readonly GameEvent[], began: number, cap: number, e
   let worth = 0;
   let regions = 0;
   let capped = false;
+  let push = 0;
   for (let at = 0; at < scored.length; at++) {
     const e = scored[at]!;
     if (e.kind === "scoreChanged") {
       // Quantum Computing's move, after every region; nothing in the scoring moves the track after it.
       expect(Math.abs(e.to - began)).toBeLessThanOrEqual(cap);
+      push = e.to - e.from;
       break;
     }
     if (e.kind !== "regionScored") continue;
@@ -52,7 +54,7 @@ function walkScoring(scored: readonly GameEvent[], began: number, cap: number, e
     track = next.to;
     at++;
   }
-  return { regions, capped, worth };
+  return { regions, capped, worth, push };
 }
 
 /**
@@ -60,7 +62,14 @@ function walkScoring(scored: readonly GameEvent[], began: number, cap: number, e
  * else one, last of the scoring, with the cap and the whole worth (the regions' `worth` and Quantum Computing's push of
  * -1, 0 or 1) beyond the cap, and the track `cap` steps from where the scoring `began`, the worth's way.
  */
-function checkCappedEvent(step: GameStep, scored: readonly GameEvent[], began: number, cap: number, worth: number) {
+function checkCappedEvent(
+  step: GameStep,
+  scored: readonly GameEvent[],
+  began: number,
+  cap: number,
+  worth: number,
+  push: number,
+) {
   const told = scored.filter((e) => e.kind === "scoringCapped");
   const status = step.after.public.status;
   if (status.kind === "over" && status.reason === "trackEnd") {
@@ -68,8 +77,9 @@ function checkCappedEvent(step: GameStep, scored: readonly GameEvent[], began: n
     return;
   }
   if (told.length === 0) {
-    // Without the event, the scoring ended within the cap: the regions' worth is at most the cap and a push of 1.
-    expect(Math.abs(worth)).toBeLessThanOrEqual(cap + 1);
+    // Without the event, the scoring ended within the cap: the regions' worth and Quantum Computing's push (the move
+    // after the regions, 0 when there was none) together are at most the cap (a push the cap swallowed tells no move, so it counts 0 here; the event check below covers that case).
+    expect(Math.abs(worth + push)).toBeLessThanOrEqual(cap);
     return;
   }
   expect(told).toHaveLength(1);
@@ -95,8 +105,8 @@ function checkCap(step: GameStep, seen: BaseGameSeen): void {
   // The track where the scoring began: the last move before the first region, else the state before the step.
   const moved = events.slice(0, first).findLast((e) => e.kind === "scoreChanged");
   const began = moved?.kind === "scoreChanged" ? moved.to : step.before!.public.score!;
-  const { regions, capped, worth } = walkScoring(events.slice(first), began, cap, scoring.track.end);
-  checkCappedEvent(step, events.slice(first), began, cap, worth);
+  const { regions, capped, worth, push } = walkScoring(events.slice(first), began, cap, scoring.track.end);
+  checkCappedEvent(step, events.slice(first), began, cap, worth, push);
   seen.scorings++;
   if (capped) seen.capped++;
   // Every region scores, and Quantum Computing's move comes after them all, unless a track end stops the game.
