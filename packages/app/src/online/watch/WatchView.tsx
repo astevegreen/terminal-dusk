@@ -6,6 +6,7 @@ import type { CardAffiliation, CardQuestion } from "../../decisionPrompts.tsx";
 import type { CardPoints, CardRules } from "../../displayText.ts";
 import { ReplayScreen } from "../../replay/ReplayScreen.tsx";
 import type { ReplayRecording } from "../../replay/recording.ts";
+import { CONNECTION_LOST } from "../gameText.ts";
 import { HeldWatchLine } from "../heldLines.tsx";
 import { LiveWatch } from "./LiveWatch.tsx";
 import type { OnlineGameSnapshot } from "../onlineGame.ts";
@@ -72,6 +73,8 @@ export function WatchView({
       Back
     </button>
   );
+  // The same calm status the player's screen shows (#1167): a frozen board is otherwise taken for a finished game.
+  const lost = snapshot.connectionLost ? <output>{CONNECTION_LOST}</output> : null;
   const missing = turn === "over" && (replay === "none" || replay === "expired") && <p>{REPLAY_WORDS[replay]}</p>;
   // In a game, Back and the lines wait in the status strip's menu, so the map gets the whole screen (L5, #485; #770).
   // The strip's own status announces the changes.
@@ -88,6 +91,7 @@ export function WatchView({
           affiliation={affiliation}
           onAnswer={undefined}
           refusal={null}
+          alert={lost}
           endPanels={endPanels}
           menu={
             <>
@@ -104,6 +108,7 @@ export function WatchView({
           {backButton}
           <p>Watching</p>
           <output>{watchText(snapshot)}</output>
+          {lost}
           {missing}
         </div>
       )}
