@@ -237,8 +237,9 @@
     /* The strip's left edge is the stacks' own edge; the right end is Mute's, which reaches the screen's edge. */
     padding-left: calc(1 * var(--ui-px));
   }
+  /* The Discard and Removed buttons have padding of their own on a large screen (piles.css), which the strip pays for here. */
   .game .strip-items {
-    gap: calc(1 * var(--ui-px));
+    gap: 0;
   }
   .game .strip-cards {
     gap: calc(1 * var(--ui-px));

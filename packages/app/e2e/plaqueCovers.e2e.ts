@@ -8,8 +8,10 @@ import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import { answeredOrRefused, decisionButtons, questionIdOf, questionOf } from "./answer.ts";
 import { wheelToDeepest } from "./deepZoom.ts";
+import { playToGameOver } from "./finishGame.ts";
+import { menuClick } from "./menu.ts";
 import { mapForm } from "./mapTaps.ts";
-import { openOwnerGame } from "./start.ts";
+import { fixRandom, openOwnerGame } from "./start.ts";
 import { SWEEP_SIZES, sizedPage } from "./sweepSizes.ts";
 
 const BID = /bid in secret/;
@@ -29,6 +31,7 @@ const covered = (page: Page): Promise<string[]> =>
       ["banner", ".game-prompt"],
       ["view buttons", ".dm-tools"],
       ["hand strip", ".game-strip"],
+      ["replay controls", ".replay-controls"],
     ].flatMap(([label, selector]) =>
       [...document.querySelectorAll(selector!)].filter(shown).map((el) => [label!, boxOf(el)] as const),
     );
@@ -121,3 +124,23 @@ for (const size of SWEEP_SIZES) {
     await page.context().close();
   });
 }
+
+// The replay screen draws its step controls above the hand strip (#780): zoomed all the way in at three places, no plaque
+// lies under them or any other cover. One finished game, at the project's own size (phone and desktop).
+test("the replay screen: zoomed all the way in, no plaque is under the step controls or any other cover", async ({
+  page,
+}) => {
+  test.setTimeout(180_000); // a whole game against the AI first
+  await fixRandom(page, 1);
+  await playToGameOver(page);
+  await menuClick(page, "Watch replay");
+  await expect(page.locator(".replay-move")).toHaveText(/^Move 1 of \d+$/);
+  await expect(page.locator(".replay-controls")).toBeVisible();
+  for (const at of [
+    { x: 0.5, y: 0.5 },
+    { x: 0.05, y: 0.97 },
+    { x: 0.3, y: 0.97 },
+  ]) {
+    await deepAt(page, at); // NOSONAR: await in a loop, one place after another
+  }
+});

@@ -124,6 +124,23 @@ test("on a large screen the strip shows bigger cards with their full names, and 
     // name, cut short nowhere.
     expect(strip.height).toBeLessThanOrEqual(104 * uiScale(size) + 0.5);
     expect(whole).toBe(await chips.count());
+    // The words under the Discard and Removed buttons' icons have room: each is at least 2 px (times the scale) from
+    // both of its button's edges, and the two words are apart.
+    const words = await page.getByTestId("hand").evaluate((hand) =>
+      [...hand.querySelectorAll(".strip-pile")].map((pile) => {
+        const b = pile.getBoundingClientRect();
+        const w = pile.querySelector(".strip-pile-word")!.getBoundingClientRect();
+        return { left: w.left - b.left, right: b.right - w.right, at: w.left, end: w.right };
+      }),
+    );
+    expect(words).toHaveLength(2);
+    for (const w of words) {
+      expect(w.left, `${size.width}: a pile word's left room`).toBeGreaterThanOrEqual(2 * uiScale(size) - 0.5);
+      expect(w.right, `${size.width}: a pile word's right room`).toBeGreaterThanOrEqual(2 * uiScale(size) - 0.5);
+    }
+    expect(words[1]!.at - words[0]!.end, `${size.width}: the two pile words apart`).toBeGreaterThanOrEqual(
+      4 * uiScale(size) - 0.5,
+    );
     const count = await chips.count();
     expect(count).toBeGreaterThanOrEqual(7);
     for (let i = 0; i < count; i++) {
