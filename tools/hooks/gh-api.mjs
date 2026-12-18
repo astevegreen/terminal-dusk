@@ -42,8 +42,9 @@ function valueOption(word) {
     if (!API_LONG_VALUE.has(flag)) return null;
     return { flag, value: eq < 0 ? undefined : word.slice(eq + 1) };
   }
-  const j = [...word.slice(1)].findIndex((c) => API_SHORT_VALUE.includes(c)) + 1;
-  if (j === 0) return null;
+  let j = 1;
+  while (j < word.length && !API_SHORT_VALUE.includes(word[j])) j++;
+  if (j === word.length) return null;
   return { flag: `-${word[j]}`, value: j + 1 < word.length ? word.slice(j + 1) : undefined };
 }
 
