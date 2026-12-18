@@ -192,8 +192,6 @@ word-for-word approval.
   intervention in a battleground raises Escalation by 1."
 - After the draw: "Both sides see every draw. A used card stays out until the deck is reshuffled, when two are left,
   so a low draw now means higher ones are still to come."
-  At Instant move speed the AI answers at once, so this step stays up for at least 2 seconds (owner, 13 Dec 2026: hold it
-  a beat at Instant too; the length is the worker's, `INSTANT_HOLD_MS` in `heldCoaching.ts`).
 
 **5. Realigning** (turn 2, LIO's second play; Budapest Memorandum, realign)
 
