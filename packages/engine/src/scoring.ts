@@ -97,7 +97,8 @@ export function moveScore(state: GameState, delta: number, events: GameEvent[], 
  * A track end ends the game at once (moveScore) and the regions after it don't score. With the scenario's `maxMove`
  * (#1096), the scoring's net worth so far, regions then Quantum Computing, is held to `maxMove` steps either way: after
  * each move the track stands where the scoring began plus that capped worth, so a later move the other way pulls it
- * back from the cap. Edits `state`, apply's working copy, in place.
+ * back from the cap. A scoring that ends with the cap holding the track back, and the game going on, says so with a
+ * scoringCapped event. Edits `state`, apply's working copy, in place.
  */
 export function scoreEra(state: GameState, events: GameEvent[]): void {
   const pub = state.public;
@@ -117,7 +118,8 @@ export function scoreEra(state: GameState, events: GameEvent[]): void {
     events.push({ kind: "regionScored", visibility: "public", region: amounts.region, ...points });
     if (score(points.sae - points.lio)) return;
   }
-  score(quantumMove(state));
+  if (score(quantumMove(state))) return;
+  if (Math.abs(worth) > cap) events.push({ kind: "scoringCapped", visibility: "public", cap, worth });
 }
 
 /**

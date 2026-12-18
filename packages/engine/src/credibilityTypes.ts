@@ -33,3 +33,17 @@ export type CredibilityGap = {
   spent: number;
   required: number;
 };
+
+/**
+ * At the end of a turn `side` had spent `spent` intervention points, short of the `required` the band asked, and owed
+ * nothing (#1140): `noTarget`, it had no legal intervention target at any of its answers; `standIn`, the game played
+ * for it after the opening.
+ */
+export type CredibilityExcused = {
+  kind: "credibilityExcused";
+  visibility: "public";
+  side: Side;
+  reason: "noTarget" | "standIn";
+  spent: number;
+  required: number;
+};

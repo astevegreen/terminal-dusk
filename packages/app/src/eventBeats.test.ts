@@ -5,7 +5,16 @@ import type { EventKind } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { beatOf, eventPresentation } from "./eventPresentation.ts";
 
-const NO_BEAT: EventKind[] = ["cardDrawn", "cardDrawnHidden", "regionScored", "openingRevealed"];
+// The era scoring's cap (scoringCapped: the walk shows it) and a Credibility excuse (credibilityExcused: nothing moves,
+// the log line says why) play none either.
+const NO_BEAT: EventKind[] = [
+  "cardDrawn",
+  "cardDrawnHidden",
+  "regionScored",
+  "openingRevealed",
+  "scoringCapped",
+  "credibilityExcused",
+];
 
 describe("the beat of each event kind", () => {
   it("gives every kind but the marker a beat of 0 or 1", () => {

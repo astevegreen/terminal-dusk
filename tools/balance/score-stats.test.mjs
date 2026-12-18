@@ -6,7 +6,7 @@ import { balanceConfig } from "./config.mjs";
 import { numbersError, applyNumbers } from "./numbers.mjs";
 import { scenarioConfig } from "./config.mjs";
 import { crisisMoves, playBalanceGame, trackEndCause } from "./play.mjs";
-import { howEnded, scoreNumbers, scoreSummary } from "./score-stats.mjs";
+import { capHeldBack, howEnded, scoreNumbers, scoreSummary } from "./score-stats.mjs";
 import { runBalance } from "./run.mjs";
 import { formatText } from "./report.mjs";
 
@@ -132,12 +132,27 @@ test("each escalation crisis moves the track towards the rival of the side that 
   assert.equal(scoreSummary(0, 1, { winner: "sae", reason: "turnLimitReached" }, [], 1).crisisMoves, 1);
 });
 
+test("what the era scoring cap held back is each capped scoring's worth beyond the cap, towards SAE positive", () => {
+  const capped = (worth, cap) => ({ kind: "scoringCapped", visibility: "public", cap, worth });
+  assert.equal(capHeldBack([capped(-14, 10)]), -4);
+  assert.equal(capHeldBack([capped(13, 10), { kind: "scoreChanged", from: 0, to: 1 }, capped(-11, 10)]), 2);
+  assert.equal(capHeldBack([]), 0);
+  assert.equal(scoreSummary(0, 1, over("sae", "turnLimitReached"), [], 0, "region", 0, 3).capHeld, 3);
+  assert.equal(
+    scoreNumbers([{ score: scoreSummary(0, 1, over("sae", "turnLimitReached"), [], 0, "region", 0, 3) }]).moves.capHeld,
+    3,
+  );
+});
+
+/** A cap low enough that the flat amounts' era scorings pass it. */
+const CAP = 4;
+
 /**
- * The scored six-region config with Credibility off, so only regions and crises move the track. The gaps' own moves
+ * The scored six-region config with Credibility off, and the era scoring cap on, so only regions and crises move the track. The gaps' own moves
  * (#1105, B34) are checked with the shipped map in credibility-stats.test.mjs.
  */
 function scoredNoCredibility() {
-  const config = balanceConfig({ ...RUN, numbers: { scoring: scoring(20, 0, FLAT) } });
+  const config = balanceConfig({ ...RUN, numbers: { scoring: { ...scoring(20, 0, FLAT), maxMove: CAP } } });
   const map = { ...config.setup.map };
   delete map.credibility;
   return { ...config, setup: { ...config.setup, map } };
@@ -158,9 +173,12 @@ test("a real scored game ends with a track position, and its regions' points add
   const order = [...new Set(eras)];
   assert.deepEqual(order, ["era-1", "era-2", "era-3"].slice(0, order.length), "eras come in order, none skipped");
   for (const era of order) assert.ok(eras.filter((e) => e === era).length <= 6, `${era} scores each region once`);
-  // Region scoring and escalation crises are the only things that move the track (#910 made crises common).
-  const moved = game.score.rows.reduce((n, r) => n + r.sae - r.lio, 0) + game.score.crisisMoves;
-  if (game.score.how !== "trackEnd") assert.equal(game.score.final, moved, "no clamping, so the points add up");
+  // Region scoring and escalation crises are the only things that move the track (#910 made crises common); the cap
+  // holds the scorings back by what capHeld counts.
+  const moved = game.score.rows.reduce((n, r) => n + r.sae - r.lio, 0) + game.score.crisisMoves - game.score.capHeld;
+  assert.notEqual(game.score.capHeld, 0, "the cap held a scoring back in this game");
+  if (game.score.how !== "trackEnd")
+    assert.equal(game.score.final, moved, "the points, less what the cap held, add up");
   assert.equal(
     playBalanceGame("x13", 0, unscored(scenarioConfig("six-region"))).score,
     null,

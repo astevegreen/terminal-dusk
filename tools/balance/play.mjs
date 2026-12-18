@@ -9,7 +9,7 @@ import { ownBlunder } from "./blunder.mjs";
 import { credibilityMoves, credibilityTracker } from "./credibility-stats.mjs";
 import { mapSummary } from "./map-stats.mjs";
 import { regionLevels } from "./region-stats.mjs";
-import { scoreSummary } from "./score-stats.mjs";
+import { capHeldBack, scoreSummary } from "./score-stats.mjs";
 import { turnTracker } from "./turn-stats.mjs";
 
 export const SIDES = ["lio", "sae"];
@@ -91,6 +91,7 @@ export function playBalanceGame(base, i, config = firstDeckConfig(), { createPla
     crisisMoves(publicEvents),
     trackEndCause(publicEvents),
     credibilityMoves(publicEvents, frames.spectator.view.public.map?.credibility?.gap ?? 0),
+    capHeldBack(publicEvents),
   );
   const blunder = ownBlunder(record.status, publicEvents, frames.spectator.view.public.score ?? 0);
   return {

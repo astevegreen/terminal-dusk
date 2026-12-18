@@ -10,7 +10,7 @@
 //   stand-in's cover ends with it); the highest Escalation is the turn's start level or any level it moved through.
 // - At a turn's end the requirement is read at the turn's highest Escalation. Each side short of it has one
 //   credibility gap unless excused (played for after the opening, or no target at any of its answers that turn); any
-//   other side has none. The gaps move the track `gap` towards the rival, by the difference when both are short,
+//   other side has none. A side short but excused has instead one credibilityExcused event that says why. The gaps move the track `gap` towards the rival, by the difference when both are short,
 //   stopping at the track's ends. Then the counts start again from 0 and the record starts afresh at Escalation as it
 //   stands after its end-of-turn fall.
 // One thing the doc leaves to the engine is not asserted: the order of the two gap events.
@@ -19,8 +19,17 @@ import type { CredibilityTurn, GameEvent, GameState, MapCredibility, Side } from
 import { expect } from "vitest";
 import type { GameStep } from "./coverage.ts";
 
-/** What the Credibility checks saw across games: gaps, turn ends with both sides short, and excused shortfalls. */
-export type CredibilitySeen = { gaps: number; bothShort: number; excused: number };
+/**
+ * What the Credibility checks saw across games: gaps, turn ends with both sides short, excused shortfalls, the host's
+ * stand-in answers, and shortfalls excused because the game played for the side.
+ */
+export type CredibilitySeen = {
+  gaps: number;
+  bothShort: number;
+  excused: number;
+  standIns: number;
+  standInExcused: number;
+};
 
 const SIDES: readonly Side[] = ["lio", "sae"];
 const clamp = (n: number, limit: number): number => Math.max(-limit, Math.min(limit, n));
@@ -70,12 +79,37 @@ function recordAfter(step: Extract<GameStep, { before: GameState }>): Credibilit
 const isExcused = (record: CredibilityTurn, side: Side): boolean =>
   record.excused.includes(side) || (record.answered.includes(side) && !record.target.includes(side));
 
+/**
+ * Why `side`'s credibilityExcused events at a turn's end are wrong, or null: one when it was short but `excused`, its
+ * reason standIn when the game played for it and noTarget otherwise, with what it spent and what was owed; else none.
+ */
+function excuseError(
+  side: Side,
+  excused: boolean,
+  record: CredibilityTurn,
+  spent: number,
+  required: number,
+  excuses: GameEvent[],
+): string | null {
+  const own = excuses.filter((e) => e.kind === "credibilityExcused" && e.side === side);
+  if (own.length !== (excused ? 1 : 0))
+    return `${side} has ${own.length} credibilityExcused events, excused ${excused}`;
+  const event = own[0];
+  if (event?.kind !== "credibilityExcused") return null;
+  const reason = record.excused.includes(side) ? "standIn" : "noTarget";
+  if (event.reason !== reason || event.spent !== spent || event.required !== required) {
+    return `${side}'s excuse says ${event.reason}, ${event.spent} of ${event.required}, not ${reason}, ${spent} of ${required}`;
+  }
+  return null;
+}
+
 /** Why the gaps of a turn's end do not follow from the counts and the turn's record, or null when they do. */
 function gapError(
   credibility: MapCredibility,
   record: CredibilityTurn,
   count: Record<Side, number>,
   gaps: GameEvent[],
+  excuses: GameEvent[],
   seen: CredibilitySeen,
 ): string | null {
   const required = credibilityRequired(credibility, record.highest);
@@ -84,6 +118,9 @@ function gapError(
     const short = count[side] < required;
     const excused = isExcused(record, side);
     if (short && excused) seen.excused++;
+    if (short && record.excused.includes(side)) seen.standInExcused++;
+    const why = excuseError(side, short && excused, record, count[side], required, excuses);
+    if (why !== null) return why;
     if (own.length !== (short && !excused ? 1 : 0)) {
       const why = excused ? " though excused" : "";
       return `${side} spent ${count[side]} of ${required} at highest Escalation ${record.highest}${why} but has ${own.length} gaps`;
@@ -104,8 +141,11 @@ export function checkCredibility(step: GameStep, seen: CredibilitySeen): void {
   const count = { ...(step.before?.public.credibility ?? { lio: 0, sae: 0 }) };
   for (const e of events) if (e.kind === "intervened") count[e.side] += e.points;
   const gaps = events.filter((e) => e.kind === "credibilityGap");
+  const excuses = events.filter((e) => e.kind === "credibilityExcused");
+  if (step.answer !== null && "decisionId" in step.answer && step.answer.standIn === true) seen.standIns++;
   if (step.before === null) {
     expect(gaps).toEqual([]);
+    expect(excuses).toEqual([]);
     expect(after.public.credibilityTurn).toEqual({
       highest: after.public.escalation,
       answered: [],
@@ -117,11 +157,12 @@ export function checkCredibility(step: GameStep, seen: CredibilitySeen): void {
   const record = recordAfter(step);
   if (!turnEnded(step)) {
     expect(gaps).toEqual([]);
+    expect(excuses).toEqual([]);
     expect(after.public.credibility).toEqual(count);
     expect(after.public.credibilityTurn).toEqual(record);
     return;
   }
-  const error = gapError(credibility, record, count, gaps, seen);
+  const error = gapError(credibility, record, count, gaps, excuses, seen);
   if (error !== null) throw new Error(`Credibility at the turn's end: ${error}`);
   seen.gaps += gaps.length;
   if (gaps.length === 2) seen.bothShort++;

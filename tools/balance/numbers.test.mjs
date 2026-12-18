@@ -99,6 +99,20 @@ test("numbers that do not fit the map are refused with the reason", () => {
   assert.throws(() => applyNumbers(scenarioConfig("first-deck"), {}), /needs a scenario with a map/);
 });
 
+test("a numbers file's scoring can set the cap on one era scoring's move (maxMove, #1096), and a bad cap is refused", () => {
+  const own = sixMap().scoring;
+  const scoring = { track: own.track, regions: own.regions, maxMove: 4 };
+  assert.equal(numbersError({ scoring }, sixMap()), null);
+  assert.equal(applyNumbers(scenarioConfig("six-region"), { scoring }).setup.map.scoring.maxMove, 4);
+  const uncapped = { track: own.track, regions: own.regions };
+  assert.equal(applyNumbers(scenarioConfig("six-region"), { scoring: uncapped }).setup.map.scoring.maxMove, undefined);
+  for (const maxMove of [0, 2.5, "10"]) {
+    assert.match(numbersError({ scoring: { ...scoring, maxMove } }, sixMap()) ?? "fits", /maxMove/);
+  }
+  const game = playBalanceGame("capped", 0, applyNumbers(scenarioConfig("six-region"), { scoring }));
+  assert.equal(game.status.kind, "over");
+});
+
 test("--numbers reads a file, names it in the heading, and changes the games; bad files exit with an error", () => {
   const file = tempFile({
     name: "all stable",

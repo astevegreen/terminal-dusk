@@ -21,5 +21,11 @@ export type MapScoring = { track: { end: number; start: number }; maxMove?: numb
 export type RegionScored = { kind: "regionScored"; visibility: "public"; region: RegionId; lio: number; sae: number };
 /** The score track moved from `from` to `to`: one event for each change of value. */
 export type ScoreChanged = { kind: "scoreChanged"; visibility: "public"; from: number; to: number };
-/** Every score event: both are public. */
-export type ScoreEvent = RegionScored | ScoreChanged;
+/**
+ * An era scoring ended with the cap holding the track back (#1096): it was worth `worth` steps (towards SAE when
+ * positive), regions and Quantum Computing, and the track moved only `cap`. After the scoring's last scoreChanged;
+ * none when the scoring ended the game.
+ */
+export type ScoringCapped = { kind: "scoringCapped"; visibility: "public"; cap: number; worth: number };
+/** Every score event: all are public. */
+export type ScoreEvent = RegionScored | ScoreChanged | ScoringCapped;

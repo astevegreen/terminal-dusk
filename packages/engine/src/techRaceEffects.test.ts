@@ -4,6 +4,7 @@
 // and an even score track at the end goes to the side the marker favours.
 import { describe, expect, it } from "vitest";
 import type { GameEvent, GameState, MapScoring, PublicState, Side } from "./index.ts";
+import { legalAnswers } from "./decisions.ts";
 import { leader } from "./scoring.ts";
 import { applied, orderAnswer, playAnswer, playAnswers, startGame } from "./test/game.ts";
 import { testMap } from "./test/map.ts";
@@ -121,6 +122,50 @@ describe("Quantum Computing's era score", () => {
     // LIO is present in east (1 step) and holds Quantum Computing (1 more): worth 2, capped at 1.
     expect(finish(lastPlay(-4, 5, { lio: 1, sae: 0 })).public.score).toBe(-2);
     expect(finish(lastPlay(-4, 5, { lio: 1, sae: 0 }, 1)).public.score).toBe(-1);
+  });
+});
+
+describe("Quantum Computing at the cap's edge (#1096)", () => {
+  /** `state` finished as `finish` does, with every event of the last play and the extra play's pass. */
+  function finishEvents(state: GameState): GameEvent[] {
+    const d = state.public.pending[0]!;
+    const played = applied(
+      state,
+      { decisionId: d.id, side: d.side, value: legalAnswers(raceRules, state, d.side)[0]! },
+      raceRules,
+    );
+    const next = played.state.public.pending[0];
+    if (next?.kind !== "extraPlay") return played.events;
+    const passed = applied(played.state, { decisionId: next.id, side: next.side, value: { kind: "pass" } }, raceRules);
+    return [...played.events, ...passed.events];
+  }
+  const moves = (events: readonly GameEvent[]) => events.filter((e) => e.kind === "scoreChanged");
+
+  it("a region that ends the game exactly at the cap leaves Quantum Computing uncounted", () => {
+    // Track end 1, cap 1: SAE's east (1) reaches its end; LIO's Quantum Computing never pulls it back.
+    const end = finish(lastPlay(-4, 1, { lio: 0, sae: 1 }, 1));
+    expect(end.public.score).toBe(1);
+    expect(end.public.status).toEqual({ kind: "over", winner: "sae", reason: "trackEnd" });
+    expect(finishEvents(lastPlay(-4, 1, { lio: 0, sae: 1 }, 1)).some((e) => e.kind === "scoringCapped")).toBe(false);
+  });
+
+  it("a push past a region's worth already at the cap moves nothing, and the scoring says it was capped", () => {
+    // Cap 1: SAE's east (1) moves the track to 1; SAE's Quantum Computing makes the worth 2, held to 1.
+    const events = finishEvents(lastPlay(4, 5, { lio: 0, sae: 1 }, 1));
+    expect(moves(events)).toEqual([{ kind: "scoreChanged", visibility: "public", from: 0, to: 1 }]);
+    expect(events.filter((e) => e.kind === "scoringCapped")).toEqual([
+      { kind: "scoringCapped", visibility: "public", cap: 1, worth: 2 },
+    ]);
+  });
+
+  it("a push back from a region's worth at the cap moves the track, and nothing was capped", () => {
+    // Cap 1: SAE's east (1) moves the track to 1; LIO's Quantum Computing brings the worth to 0, back to 0.
+    const events = finishEvents(lastPlay(-4, 5, { lio: 0, sae: 1 }, 1));
+    expect(moves(events)).toEqual([
+      { kind: "scoreChanged", visibility: "public", from: 0, to: 1 },
+      { kind: "scoreChanged", visibility: "public", from: 1, to: 0 },
+    ]);
+    expect(events.some((e) => e.kind === "scoringCapped")).toBe(false);
   });
 });
 
