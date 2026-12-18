@@ -131,6 +131,14 @@ describe("an intervention shows its draw, then its result (#887)", () => {
     expect(rises()).toEqual(["e2:sae:+3"]);
     expect(numbers("e2")).toEqual(["0", "3"]);
   });
+
+  it("after a Contingency draw of its number, the country shows no chip: the draw card has shown it", async () => {
+    const drawn = { kind: "contingencyDrawn", visibility: "public", deck: "world", value: 4 } as unknown as GameEvent;
+    await rivalMoves([drawn, intervened], [{ country: "e2", lio: 0, sae: 3 }, after[1]!]);
+    await wait(1750);
+    expect(page.querySelector('[data-country="e2"] .dm-draw')).toBeNull();
+    expect(rises()).toEqual(["e2:sae:+3"]);
+  });
 });
 
 describe("a realignment shows both totals, then the loser's loss and the control's sweep (#887)", () => {

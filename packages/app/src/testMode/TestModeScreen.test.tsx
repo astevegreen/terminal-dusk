@@ -89,6 +89,13 @@ describe("test mode screen", () => {
       "1 Test card 13",
     ]);
   });
+  it("has exactly one h1, Test mode's own, with the game on the page", () => {
+    const out = html(fresh());
+    expect(out).toContain("Your hand");
+    expect(out.match(/<h1/g)).toHaveLength(1);
+    expect(out).toContain("<h1>Test mode</h1>");
+  });
+
   it("shows the game's events as a log, oldest first, once cards are revealed", async () => {
     const session = fresh();
     await answerOnce(session, "first");

@@ -62,6 +62,28 @@ const covered = (page: Page): Promise<string[]> =>
     return [...under, ...stale];
   });
 
+/**
+ * The countries whose plaque is put aside (`data-covered`) and meets the replay controls and no other cover: what the
+ * controls' own cover does. Without the controls in the covers such a plaque is not put aside and stays under them.
+ */
+const asideForControls = (page: Page): Promise<string[]> =>
+  page.evaluate(() => {
+    const boxes = (selector: string): DOMRect[] =>
+      [...document.querySelectorAll(selector)].map((el) => el.getBoundingClientRect()).filter((b) => b.width > 0);
+    const meets = (p: DOMRect, c: DOMRect): boolean =>
+      p.left < c.right && p.right > c.left && p.top < c.bottom && p.bottom > c.top;
+    const controls = boxes(".replay-controls");
+    const others = boxes(
+      ".dm-header, .dm-credit, .dm-tools, .game > .move-notes > *, .game > .lasting-dock > *, .game-top, .game-prompt, .game-strip",
+    );
+    return [...document.querySelectorAll<HTMLElement>('.dm-marker[data-covered="true"]')]
+      .filter((m) => {
+        const p = m.querySelector(".dm-plaque")!.getBoundingClientRect();
+        return controls.some((c) => meets(p, c)) && !others.some((c) => meets(p, c));
+      })
+      .map((m) => m.dataset["country"] ?? "?");
+  });
+
 /** The plaques the map shows: none of them put aside under a cover. */
 const shownPlaques = (area: Locator): Locator => area.locator(".dm-marker:not([data-covered]) .dm-plaque:visible");
 
@@ -98,7 +120,7 @@ async function wheelInto(page: Page, country: string): Promise<void> {
  * From the whole map, wheels all the way in over the place `at` of the map's box (shares of its width and height), and
  * checks there, with at least `least` plaques shown (`at` also says it).
  */
-async function deepAt(page: Page, at: { x: number; y: number; least?: number }): Promise<void> {
+async function deepAt(page: Page, at: { x: number; y: number; least?: number | undefined }): Promise<void> {
   const area = page.getByTestId("map-area");
   await area.getByRole("button", { name: "Whole map", exact: true }).click();
   await expect.poll(async () => (await mapForm(page)).whole).toBe(true);
@@ -149,7 +171,9 @@ for (const size of SWEEP_SIZES) {
 }
 
 // The replay screen draws its step controls above the hand strip (#780): zoomed all the way in at three places, no plaque
-// lies under them or any other cover. One finished game, at the project's own size (phone and desktop).
+// lies under them or any other cover. At two more places a plaque lies under the controls and nothing else (Brazil, South
+// Africa), so the test fails if the controls are left out of the covers: that plaque must be put aside. One finished game,
+// at the project's own size (phone and desktop).
 test("the replay screen: zoomed all the way in, no plaque is under the step controls or any other cover", async ({
   page,
 }) => {
@@ -163,7 +187,13 @@ test("the replay screen: zoomed all the way in, no plaque is under the step cont
     { x: 0.5, y: 0.5 },
     { x: 0.05, y: 0.97 },
     { x: 0.3, y: 0.97 },
+    { x: 0.3, y: 0.6, underControls: "brazil" },
+    { x: 0.6, y: 0.8, underControls: "south-africa" },
   ]) {
     await deepAt(page, at); // NOSONAR: await in a loop, one place after another
+    if (at.underControls !== undefined)
+      await expect // NOSONAR: await in a loop
+        .poll(() => asideForControls(page), { message: `${at.underControls} is put aside under the step controls` })
+        .toContain(at.underControls);
   }
 });

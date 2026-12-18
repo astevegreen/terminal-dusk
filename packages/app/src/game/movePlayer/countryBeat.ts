@@ -65,24 +65,44 @@ export function withInfluence(pub: PublicState, overlay: Overlay): PublicState {
   return { ...pub, influence };
 }
 
-/** The part of a beat's change that the draw decided: a number to show beside the country first, or null. */
-export function drawChip(event: GameEvent): string | null {
-  if (event.kind === "intervened") return `${event.draw}${event.tech === 1 ? " + 1 tech" : ""}`;
+/** Whether the Contingency draw card has just shown the draw of the intervention at `index`: the event before it (a
+ *  reshuffle or a redraw's notice aside) is a Contingency draw of its number (#907). The chip then has no draw to repeat. */
+export function cardShowsDraw(events: readonly GameEvent[], index: number): boolean {
+  const event = events[index];
+  if (event?.kind !== "intervened") return false;
+  const before = events
+    .slice(0, index)
+    .reverse()
+    .find((e) => e.kind !== "contingencyDeckReshuffled" && e.kind !== "abilityRedraw");
+  return before?.kind === "contingencyDrawn" && before.value === event.draw;
+}
+
+/** The part of a beat's change that the draw decided: a number to show beside the country first, or null. With
+ *  `onCard` (the draw card showed it) an intervention shows only the tech step, which the card does not say. */
+export function drawChip(event: GameEvent, onCard = false): string | null {
+  if (event.kind === "intervened") {
+    if (onCard) return event.tech === 1 ? "+ 1 tech" : null;
+    return `${event.draw}${event.tech === 1 ? " + 1 tech" : ""}`;
+  }
   if (event.kind === "realigned") return `${SIDE_NAME.lio} ${event.totals.lio} v ${SIDE_NAME.sae} ${event.totals.sae}`;
   return null;
 }
 
 /** What the draw chip's number is, for a screen reader (#1027): the chip itself shows the number alone. Null: the chip is not read. */
-export function drawChipName(event: GameEvent): string | null {
+export function drawChipName(event: GameEvent, onCard = false): string | null {
   if (event.kind !== "intervened") return null;
+  if (onCard) return event.tech === 1 ? "Plus 1 tech" : null;
   return `Contingency draw ${event.draw}${event.tech === 1 ? ", plus 1 tech" : ""}`;
 }
 
 /** The share of a beat that the draw shows alone, before the result lands. */
 export const DRAW_SHARE = 0.4;
 
-/** How long into a beat of `ms` the result lands (0: at once, for an event with no draw). */
-export const resultAfterMs = (event: GameEvent, ms: number): number => (drawChip(event) === null ? 0 : ms * DRAW_SHARE);
+/** How long into a beat of `ms` the result lands (0: at once, for an event with no draw, or one the card showed). */
+export const resultAfterMs = (event: GameEvent, ms: number, onCard = false): number => {
+  if (event.kind === "intervened" && onCard) return 0;
+  return drawChip(event) === null ? 0 : ms * DRAW_SHARE;
+};
 
 /** A "+1" or "-1" that rises from the country, in the colour of the side whose influence it is. */
 export type Rise = { side: Side; text: string };
@@ -126,8 +146,9 @@ export function countryFx(
   const event = events[index];
   const change = event === undefined ? null : changeOf(event);
   if (event === undefined || change === null) return null;
-  const chip = drawChip(event);
-  const chipName = drawChipName(event);
+  const onCard = cardShowsDraw(events, index);
+  const chip = drawChip(event, onCard);
+  const chipName = drawChipName(event, onCard);
   if (!resolved) return { id, country: change.country, chip, chipName, rises: [], ticked: [], sweepFrom: null };
   const rises = risesOf(event);
   const before = controller(withInfluence(held, overlayOf(events, index - 1)), change.country) ?? "none";

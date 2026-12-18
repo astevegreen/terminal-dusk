@@ -5,9 +5,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { COVER_SETTLE_MS, markCovered, watchCovers } from "./coverPlaques.ts";
 
 const observed: Element[] = [];
+const unobserved: Element[] = [];
 class FakeResizeObserver {
   observe(el: Element): void {
     observed.push(el);
+  }
+  unobserve(el: Element): void {
+    unobserved.push(el);
   }
   disconnect(): void {}
 }
@@ -20,6 +24,7 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
   observed.length = 0;
+  unobserved.length = 0;
   document.body.innerHTML = "";
 });
 
@@ -88,6 +93,41 @@ describe("watching strips that appear later", () => {
     document.querySelector(".game")!.append(document.createElement("span"));
     await Promise.resolve();
     expect(observed.filter((el) => el === strip)).toHaveLength(1);
+    stop();
+  });
+});
+
+describe("strips that leave the page", () => {
+  it("stops watching a strip once it is removed, and checks the plaques again", async () => {
+    const { area, wrapper, marker } = build('<div class="game-bottom"><nav class="replay-controls"></nav></div>');
+    const controls = document.querySelector<HTMLElement>(".replay-controls")!;
+    controls.getBoundingClientRect = () => rect(0, 20, 100, 40);
+    const stop = watchCovers(area, wrapper);
+    vi.advanceTimersByTime(COVER_SETTLE_MS);
+    expect(marker.dataset["covered"]).toBe("true");
+    document.querySelector(".game-bottom")!.remove();
+    await Promise.resolve();
+    expect(unobserved).toContain(controls);
+    vi.advanceTimersByTime(COVER_SETTLE_MS);
+    expect(marker.dataset["covered"]).toBeUndefined();
+    stop();
+  });
+});
+
+describe("what the watching listens to", () => {
+  it("ignores changes deep inside the game that are not a strip's container, but sees a strip added in the bottom edge", async () => {
+    const { area, wrapper } = build('<div class="game-bottom"></div><div class="elsewhere"></div>');
+    const stop = watchCovers(area, wrapper);
+    const strip = document.createElement("div");
+    strip.className = "game-strip";
+    document.querySelector(".elsewhere")!.append(strip);
+    await Promise.resolve();
+    expect(observed).not.toContain(strip);
+    const late = document.createElement("div");
+    late.className = "game-strip";
+    document.querySelector(".game-bottom")!.append(late);
+    await Promise.resolve();
+    expect(observed).toContain(late);
     stop();
   });
 });

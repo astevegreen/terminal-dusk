@@ -46,6 +46,8 @@ export type GameScreenProps = {
   refusal?: string | null | undefined;
   /** The page's own items, such as Back, New game or a note: the status strip's menu holds them, after Details. */
   menu?: ReactNode;
+  /** True when the page around the game has its own h1 (Test mode's): the game then adds none, so the page has one. */
+  pageHasTitle?: boolean;
   /** The page's own warning, such as the AI's refused answer, shown in the thin banner. */
   alert?: ReactNode;
   /** The page's own controls at the bottom edge, before the hand strip, in the hand's place: a replay's step
