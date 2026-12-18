@@ -158,11 +158,14 @@ function PlayedCardInner({ chip, rules, art, folds, children }: PlayedCardProps)
     setFolded(false);
   };
 
+  // A dialog that is not modal: named by the card, the keyboard goes onto its first button when it opens, Escape folds it
+  // and puts the keyboard on its tab; the rest of the screen stays reachable (a tap or Tab elsewhere leaves it open).
   return (
     <>
       <div
         ref={card}
         role="dialog"
+        aria-modal="false"
         aria-label={chip.name}
         className="game-lifted game-played"
         data-side={chip.side}
