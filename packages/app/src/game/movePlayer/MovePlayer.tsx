@@ -31,7 +31,7 @@ import type { Timers } from "../../online/timers.ts";
 import { applyDecisionFocus } from "../decisionFocusRule.ts";
 import { beatLength, cardShown } from "./cardBeat.ts";
 import { contingencyBeat } from "./contingencyDraw.ts";
-import { countdownAt, countdownText, countryFx, overlayOf, resultAfterMs } from "./countryBeat.ts";
+import { cardShowsDraw, countdownAt, countdownText, countryFx, overlayOf, resultAfterMs } from "./countryBeat.ts";
 import { advance, beatNow, held, playing, skip, start, walkClosed } from "./moveQueue.ts";
 import type { MoveOptions, MoveState } from "./moveQueue.ts";
 import { MoveBeat, MoveTrail, useReportShowing, WalkReport } from "./movePlaying.ts";
@@ -113,13 +113,13 @@ function MovePlayerInner({
     // An Escalation crisis waits for a tap on its banner, like a decision (crisisBanner.tsx); Skip and Escape pass it.
     if (beat.event.kind === "escalationCrisis") return;
     const handle = timers.setTimer(() => setState((s) => advance(s, options)), ms);
-    const lands = resultAfterMs(beat.event, ms);
+    const lands = resultAfterMs(beat.event, ms, play !== undefined && cardShowsDraw(play.frame.events, beat.index));
     const result = lands === 0 ? null : timers.setTimer(() => setLanded(beat), lands);
     return () => {
       timers.clearTimer(handle);
       if (result !== null) timers.clearTimer(result);
     };
-  }, [beat, speed, options, timers, toEnd]);
+  }, [beat, play, speed, options, timers, toEnd]);
 
   // Each event sounds as its beat starts, with the events before it that have no beat; the frames handed on in one go
   // sound as they pass. The shown frame's own sounds are EventSounds' (from `shownFrom`).
@@ -200,7 +200,8 @@ function MovePlayerInner({
   useReportShowing(walkShows ?? (holding ? state.shown.seq : null));
 
   const closeReveal = useCallback(() => setState((s) => advance(s, optionsNow.current)), []);
-  const resolved = beat !== undefined && (resultAfterMs(beat.event, 1) === 0 || landed === beat);
+  const onCard = beat !== undefined && play !== undefined && cardShowsDraw(play.frame.events, beat.index);
+  const resolved = beat !== undefined && (resultAfterMs(beat.event, 1, onCard) === 0 || landed === beat);
   // One number for each beat played, going up by one, so two beats on one country in a row start the animation again.
   const counted = useRef<{ beat: unknown; id: number }>({ beat: null, id: 0 });
   if (beat !== undefined && counted.current.beat !== beat) counted.current = { beat, id: counted.current.id + 1 };

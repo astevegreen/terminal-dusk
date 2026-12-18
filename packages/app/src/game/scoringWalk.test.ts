@@ -103,6 +103,33 @@ describe("regionFacts", () => {
   });
 });
 
+describe("scoringBatch with the era's cap (#1096)", () => {
+  // Cap 10. West: SAE 11, the track moves 0 to 10 (worth 11). East: LIO 1, worth 10, still held at 10, so no move of
+  // its own. Quantum Computing for LIO: worth 9, the track moves 10 to 9. That move is the tech race's, not east's.
+  const events = [scored("west", 0, 11), moved(0, 10), scored("east", 1, 0), moved(10, 9)];
+
+  it("does not give Quantum Computing's move to the last region when the cap swallowed that region's own", () => {
+    const batch = scoringBatch(events, 10)!;
+    expect(batch.regions.map((r) => r.move)).toEqual([{ from: 0, to: 10 }, null]);
+    expect(batch.track).toEqual({ from: 0, to: 9 });
+  });
+
+  it("still gives a region the move that follows it when the cap lets it move", () => {
+    const batch = scoringBatch([scored("west", 0, 8), moved(0, 8), scored("east", 0, 5), moved(8, 10)], 10)!;
+    expect(batch.regions.map((r) => r.move)).toEqual([
+      { from: 0, to: 8 },
+      { from: 8, to: 10 },
+    ]);
+  });
+
+  it("without a cap, a region whose sides differ takes the move after it, as before", () => {
+    expect(scoringBatch(events)!.regions.map((r) => r.move)).toEqual([
+      { from: 0, to: 10 },
+      { from: 10, to: 9 },
+    ]);
+  });
+});
+
 describe("cappedAt (#1156)", () => {
   const capped = (cap: number | undefined): PublicState => {
     const pub = withMap(baseFrame()).view.public;

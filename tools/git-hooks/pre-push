@@ -2,11 +2,13 @@
 # Git pre-push hook: fast checks on what the branch changed since it left origin/main (tools/gates/push-check.mjs).
 # CI runs the whole of `pnpm verify` and e2e on the pull request, so this only catches the common failures early.
 # `pnpm install` turns it on (the root "prepare" script sets git's core.hooksPath to this folder).
+# A push of several branches checks what each of them changed; the checks read the working tree, so a branch that is
+# not the checked-out commit is named (its files are checked as they stand in the working tree).
 zero=0000000000000000000000000000000000000000
 pushed=
-while read -r _ local_sha _ _; do
-  # The commit being pushed (a branch deletion pushes none).
-  [ "$local_sha" != "$zero" ] && pushed=$local_sha
+while read -r local_ref local_sha _ _; do
+  # The commits being pushed (a branch deletion pushes none). Refs and object names hold no spaces.
+  [ "$local_sha" != "$zero" ] && pushed="$pushed $local_ref=$local_sha"
 done
 [ -z "$pushed" ] && exit 0
 
@@ -24,12 +26,23 @@ if [ ! -d node_modules ]; then
   echo "pre-push: no node_modules in this checkout, so nothing was checked (run: pnpm install --frozen-lockfile)." >&2
   exit 0
 fi
-if ! base=$(git merge-base "$pushed" origin/main 2>/dev/null); then
-  echo "pre-push: no origin/main to compare with, so nothing was checked; CI checks the pull request." >&2
-  exit 0
-fi
+head=$(git rev-parse HEAD 2>/dev/null)
+ranges=
+for item in $pushed; do
+  ref=${item%%=*}
+  sha=${item#*=}
+  if ! base=$(git merge-base "$sha" origin/main 2>/dev/null); then
+    echo "pre-push: no origin/main to compare $ref with, so it was not checked; CI checks the pull request." >&2
+    continue
+  fi
+  [ "$sha" != "$head" ] && echo "pre-push: $ref is not the checked-out commit; its changed files are checked as the working tree has them." >&2
+  ranges="$ranges $base..$sha"
+done
+[ -z "$ranges" ] && exit 0
 # --no-renames: a moved file shows as deleted too, so the package it left is still checked.
-git diff --no-renames --name-only -z "$base" "$pushed" | node tools/gates/push-check.mjs || {
+for range in $ranges; do
+  git diff --no-renames --name-only -z "${range%%..*}" "${range#*..}"
+done | node tools/gates/push-check.mjs || {
   echo "pre-push: the checks above failed; fix them before pushing." >&2
   exit 1
 }

@@ -243,3 +243,38 @@ describe("the ability asides", () => {
     expect(!g.asides.some(abilityAside)).toBe(true);
   });
 });
+
+describe("Credibility gap aside and the Resilient institutions words", () => {
+  const gap: GameEvent = { kind: "credibilityGap", visibility: "public", side: "lio", spent: 0, required: 2 };
+  const gapText = lesson.asides!.find((a) => "event" in a.when && a.when.event === "credibilityGap")!.say;
+  const shown = (g: Played) => g.asides.filter((a) => a.aside === gapText);
+
+  it("hints at a gap on LIO's turn 3, and again on turn 1 (#1074)", () => {
+    for (const turn of [1, 3]) {
+      let done = false;
+      const g = playLesson(lesson, undefined, (f) => {
+        if (done || f.decision?.kind !== "chooseCard" || f.view.public.turn !== turn) return f;
+        done = true;
+        return { ...f, events: [...f.events, gap] };
+      });
+      expect(shown(g).length, `turn ${turn}`).toBeGreaterThan(0);
+    }
+  });
+
+  it("stays quiet once chapter 7 has started", () => {
+    let done = false;
+    const g = playLesson(lesson, undefined, (f) => {
+      if (done || f.view.public.turn !== 4) return f;
+      done = true;
+      return { ...f, events: [...f.events, gap] };
+    });
+    expect(shown(g)).toEqual([]);
+  });
+
+  it("says Resilient institutions skips the crisis draw and a draw whose 1 is already best (#1201)", () => {
+    const line = text(game, "scoring/0");
+    expect(line).toContain("draw from your own deck for a card's event shows a 1");
+    expect(line).toContain("unless that 1 is already your best result");
+    expect(line).toContain("A crisis draw never sets a 1 aside.");
+  });
+});

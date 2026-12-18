@@ -27,12 +27,21 @@ export function howEnded(status) {
  * over the whole game (the earliest, on a tie); an even game has none. `endCause` is what moved the track over its
  * end (trackEndCause in play.mjs): only "region" names a deciding region; after a crisis or any other end the last
  * region scored did not decide the game, so there is none. `crisisMoves` is how far the game's escalation
- * crises moved the track, towards SAE positive (#910: interventions make crises common, and each moves the score), and
- * `credibilityMoves` how far its credibility gaps moved it (#1105, audit B34). With neither cut short by the track's
- * end nor an era scoring's cap (`maxMove`, #1112), the region rows, the crisis moves and the credibility moves add up
- * to the track's whole move (a card or the tech race's era bonus can move it too).
+ * crises moved the track, towards SAE positive (#910: interventions make crises common, and each moves the score).
+ * The last argument holds `credibilityMoves`, how far its credibility gaps moved it (#1105, audit B34), and `capHeld`,
+ * how far the era scorings' cap (`maxMove`, #1112) held the track back from where their worth would have put it
+ * (capHeldBack), each towards SAE positive. Unless the track's end cut a move short, the region rows, the crisis moves and the credibility moves,
+ * less what the cap held back, add up to the track's whole move (a card or the tech race's era bonus can move it too).
  */
-export function scoreSummary(start, final, status, rows, crisisMoves = 0, endCause = "region", credibilityMoves = 0) {
+export function scoreSummary(
+  start,
+  final,
+  status,
+  rows,
+  crisisMoves = 0,
+  endCause = "region",
+  { credibilityMoves = 0, capHeld = 0 } = {},
+) {
   if (start === undefined || final === undefined) return null;
   const how = howEnded(status);
   let decider = null;
@@ -58,8 +67,21 @@ export function scoreSummary(start, final, status, rows, crisisMoves = 0, endCau
     rows,
     crisisMoves,
     credibilityMoves,
+    capHeld,
     endCause: how === "trackEnd" ? endCause : null,
   };
+}
+
+/**
+ * How far the era scorings' cap held the score track back, towards SAE positive (#1096, #1112): for each scoringCapped
+ * event, the scoring's worth beyond the cap. A scoring the cap held 14 steps towards LIO at 10 gives -4.
+ */
+export function capHeldBack(events) {
+  let held = 0;
+  for (const event of events) {
+    if (event.kind === "scoringCapped") held += event.worth - Math.sign(event.worth) * event.cap;
+  }
+  return held;
 }
 
 /** Rows for one group key: games that scored it, average points each side got and the net swing (SAE minus LIO). */
@@ -121,7 +143,7 @@ function firstSeen(games, pick) {
  * The report's score numbers for `summaries` (each with its `score` from scoreSummary): where the track ended, how
  * games ended and who won, the average swing (SAE points minus LIO points, so positive favours SAE) per era and per
  * region over the games that scored it, how often each region decided a game, and how far crises and credibility gaps
- * moved the track per game on average (`moves`, towards SAE positive). Undefined when no game has a track.
+ * moved the track, and the era scorings' cap held it back, per game on average (`moves`, towards SAE positive). Undefined when no game has a track.
  */
 export function scoreNumbers(summaries) {
   const games = summaries.filter((game) => game.score !== null && game.score !== undefined);
@@ -143,6 +165,7 @@ export function scoreNumbers(summaries) {
     moves: {
       crisis: round(average(games.map((g) => g.score.crisisMoves)), 2),
       credibility: round(average(games.map((g) => g.score.credibilityMoves ?? 0)), 2),
+      capHeld: round(average(games.map((g) => g.score.capHeld ?? 0)), 2),
     },
     perEra: sorted(
       swings(games, (row) => row.era),

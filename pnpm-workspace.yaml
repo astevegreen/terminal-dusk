@@ -4,7 +4,10 @@ packages:
   - shells/*
 
 # One version of each shared tool for the whole repo. Packages ask for it with "catalog:".
-# TypeScript stays on 6.0: typescript-eslint and the boundary check need its compiler API, which 7.0 lacks.
+# TypeScript runs at two versions. The type check runs 7 (the native compiler), installed as "typescript7" and
+# started by tools/tsc7.mjs. Lint and the boundary check stay on 6.0: typescript-eslint refuses 7 (its tsgo backend
+# for 7.1 is experimental) and tools/gates/boundaries.mjs uses 6.0's compiler API, which 7.0 lacks. typescript7 is
+# 7.0 until 7.1.2 (published 17 Dec 2026) passes minimumReleaseAge below, on 24 Dec 2026.
 catalog:
   fast-check: ^4.11.0
   "@types/react": ^19.3.3
@@ -13,6 +16,7 @@ catalog:
   react: ^19.3.1
   react-dom: ^19.3.1
   typescript: ~6.0.0
+  typescript7: npm:typescript@~7.0.2
   vite: ^8.4.1
   vitest: ^5.1.2
   zod: ^4.6.7

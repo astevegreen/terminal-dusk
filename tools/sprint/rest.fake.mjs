@@ -6,11 +6,13 @@
 // in `calls`, and each write (a --method other than GET) in `writes`.
 import { WHO_AM_I } from "../github-trust.mjs";
 
-export const restComment = (login, association, body, at = "2026-10-21T10:00:00Z") => ({
+// app: the GitHub App it was posted through (performed_via_github_app), as a cloud session posts as the owner.
+export const restComment = (login, association, body, at = "2026-10-21T10:00:00Z", app = null) => ({
   user: { login },
   author_association: association,
   created_at: at,
   body,
+  performed_via_github_app: app ? { slug: app } : null,
 });
 
 export const restIssue = ({

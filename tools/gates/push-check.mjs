@@ -6,8 +6,12 @@
 // - Vitest's `related` run in each changed package: the tests that import a changed file (dependants' tests: CI);
 // - node --test on the changed tool tests, the test beside each changed tool script, and the tests that read a
 //   changed settings, agent, skill, workflow or git hook file.
-// Usage: git diff --no-renames --name-only -z <base> <pushed> | node tools/gates/push-check.mjs (from the root).
+// Usage: git diff --no-renames --name-only -z <base> <pushed> | node tools/gates/push-check.mjs (from the root); a push
+// of several branches sends each one's diff, and a file in several is checked once.
 // The checks read the working tree, which is the pushed commit in the usual push of the checked-out branch.
+// The Vitest runs go one at a time (each starts a worker per core; several at once timed tests out on a busy PC), beside
+// the other checks. A long file list is split into runs of at most MAX_CHARS characters of file names, well inside
+// Windows' 32,767-character command line.
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -22,7 +26,33 @@ const READERS = [
   [/^tools\/git-hooks\/(pre-commit|pre-push|post-checkout|post-merge)$/, (m) => `tools/git-hooks/${m[1]}.test.mjs`],
 ];
 
+const MAX_CHARS = 8000;
+
 const byName = (a, b) => a.localeCompare(b);
+
+// The changed files git's -z output names, each once.
+export const changedFiles = (text) => [...new Set(text.split("\0").filter(Boolean))];
+
+// `files` in runs whose names add up to at most maxChars characters (with a space each); a longer name runs alone.
+function chunks(files, maxChars) {
+  const out = [];
+  let size = Infinity;
+  for (const file of files) {
+    if (size + file.length + 1 > maxChars) {
+      out.push([]);
+      size = 0;
+    }
+    out.at(-1).push(file);
+    size += file.length + 1;
+  }
+  return out;
+}
+
+// One check per run of files, named "<name> (k of n)" when there are several.
+const split = (name, files, maxChars, make) => {
+  const runs = chunks(files, maxChars);
+  return runs.map((run, i) => ({ name: runs.length > 1 ? `${name} (${i + 1} of ${runs.length})` : name, ...make(run) }));
+};
 
 function toolTests(files, exists) {
   const tests = new Set();
@@ -36,23 +66,20 @@ function toolTests(files, exists) {
   return [...tests].filter((test) => exists(test)).sort(byName);
 }
 
-// One `vitest related` run per package with changed code, from that package's folder.
-function unitTests(root, code) {
+// One `vitest related` run per package with changed code (more for a long list), from that package's folder.
+function unitTests(root, code, maxChars) {
   const perPackage = Map.groupBy(code.filter((f) => /^packages\/[^/]+\//.test(f)), (f) => f.split("/").slice(0, 2).join("/"));
-  return [...perPackage].map(([dir, changed]) => ({
-    name: `unit tests: ${dir}`,
-    cwd: dir,
-    args: [
-      path.join(root, "node_modules/vitest/vitest.mjs"),
-      "related", "--run", "--passWithNoTests",
-      ...changed.map((f) => f.slice(dir.length + 1)),
-    ],
-  }));
+  return [...perPackage].flatMap(([dir, changed]) =>
+    split(`unit tests: ${dir}`, changed.map((f) => f.slice(dir.length + 1)), maxChars, (run) => ({
+      cwd: dir,
+      args: [path.join(root, "node_modules/vitest/vitest.mjs"), "related", "--run", "--passWithNoTests", ...run],
+    })),
+  );
 }
 
 // What to run for these changed files (from the root, forward slashes; deleted ones included). Each check is
 // { name, command } for the shell, or { name, args, cwd? } for node.
-export function planChecks(root, files) {
+export function planChecks(root, files, { maxChars = MAX_CHARS } = {}) {
   if (!files.length) return [];
   const exists = (f) => existsSync(path.join(root, f));
   const checks = selectStages(root, files)
@@ -61,12 +88,23 @@ export function planChecks(root, files) {
   const code = files.filter((f) => CODE.test(f) && exists(f));
   if (code.length) {
     const eslint = ["node_modules/eslint/bin/eslint.js", "--no-warn-ignored", "--format", "tools/eslint-formatter.mjs"];
-    checks.push({ name: "lint", args: [...eslint, ...code] });
+    checks.push(...split("lint", code, maxChars, (run) => ({ args: [...eslint, ...run] })));
   }
-  checks.push(...unitTests(root, code));
+  checks.push(...unitTests(root, code, maxChars));
   const tools = toolTests(files, exists);
-  if (tools.length) checks.push({ name: "tool tests", args: ["--test", ...tools] });
+  checks.push(...split("tool tests", tools, maxChars, (run) => ({ args: ["--test", ...run] })));
   return checks;
+}
+
+// Runs every check: the Vitest runs one after another, beside the rest at once. Results in the plan's order.
+export async function runChecks(checks, run) {
+  const isUnit = (c) => c.name.startsWith("unit tests");
+  const done = new Map();
+  const units = (async () => {
+    for (const c of checks.filter(isUnit)) done.set(c, await run(c));
+  })();
+  await Promise.all([units, ...checks.filter((c) => !isUnit(c)).map(async (c) => done.set(c, await run(c)))]);
+  return checks.map((c) => done.get(c));
 }
 
 function runCheck(root, { name, command, args, cwd = "." }) {
@@ -84,8 +122,8 @@ function runCheck(root, { name, command, args, cwd = "." }) {
 if (import.meta.main) {
   const root = process.cwd();
   const started = Date.now();
-  const files = readFileSync(0, "utf8").split("\0").filter(Boolean);
-  const results = await Promise.all(planChecks(root, files).map((check) => runCheck(root, check)));
+  const files = changedFiles(readFileSync(0, "utf8"));
+  const results = await runChecks(planChecks(root, files), (check) => runCheck(root, check));
   const failed = results.filter((r) => !r.ok);
   for (const r of failed) {
     const last = r.out.trim().split(/\r?\n/).slice(-40).join("\n");

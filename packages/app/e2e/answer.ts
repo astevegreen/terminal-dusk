@@ -5,7 +5,21 @@
 // pick, discard) on each card lifted from the hand strip, and after a play on the card in play (#775).
 import { expect } from "@playwright/test";
 import type { ElementHandle, Locator, Page } from "@playwright/test";
+import { closeOpeningPanel, endScoringWalk } from "./holds.ts";
 import { mapForm, tapMiddle } from "./mapTaps.ts";
+
+// What holds the next move back, and the waits past it, live in holds.ts; the tests import them from here too.
+export {
+  closeOpeningPanel,
+  closeReveal,
+  decisionOrGameOver,
+  endScoringWalk,
+  gameOverLine,
+  nextDecision,
+  scoringWalk,
+  walkToGameOverPanel,
+  yourDecision,
+} from "./holds.ts";
 
 /** The buttons above the hand strip, for the answers that are neither cards nor countries (not the button that opens the card that asks, #776). */
 export const decisionButtons = (page: Page): Locator =>
@@ -33,25 +47,33 @@ export const choiceButtons = (page: Page): Locator => decisionButtons(page).or(p
 const answerButtons = (card: Locator): Locator => card.locator("button:not(.card-close)");
 /** The waiting decision's question in the thin banner (#770): shown once a decision waits for this screen. */
 export const questionOf = (page: Page): Locator => page.getByTestId("prompt").locator(".decision-question");
-/** The status line's "Your decision": a decision waits for this screen. */
-export const yourDecision = (page: Page): Locator =>
-  page.getByTestId("status-bar").getByText("Your decision", { exact: true });
 
-/** The status strip's "Game over: ..." line. The thin banner and Details say it too, so it is read from the strip. */
-export const gameOverLine = (page: Page): Locator => page.getByTestId("status-bar").getByText(/^Game over: /);
+/**
+ * The thin banner's line for a refused answer (thinBanner.tsx): "Refused: …" for a move the rules refuse, or a
+ * failure in its own words with no prefix (a lost connection, the lesson's "asks for a different answer",
+ * refusalText.ts FAILURE_TEXT). The helpers stop on either.
+ */
+export const REFUSAL_LINE = '[data-testid="prompt"] output[role="alert"]';
 
-/** Waits until a tapped button is gone (its answer was taken) or a "Refused:" line shows; true when it is gone. */
-export async function takenOrRefused(page: Page, tapped: ElementHandle): Promise<boolean> {
+/**
+ * Waits until a tapped button is gone or the decision it answered (`question`, its id in the thin banner, read before
+ * the tap) has left the banner, either meaning its answer was taken, or until a refusal line shows; true when taken.
+ * The question counts too because the next decision can be drawn the same way, a Yes/No after a Yes/No, so React
+ * keeps the very button for it.
+ */
+export async function takenOrRefused(page: Page, tapped: ElementHandle, question?: string | null): Promise<boolean> {
   const done = await page.waitForFunction(
-    (button) =>
-      !button.isConnected ||
-      [...document.querySelectorAll('[data-testid="prompt"] output')].some((line) =>
-        line.textContent?.startsWith("Refused:"),
-      ),
-    tapped,
+    ([button, refusal, watch, was]) => {
+      const now = document.querySelector('[data-testid="prompt"] .decision-question > span[id]')?.id ?? null;
+      if (!button.isConnected || (watch && now !== was)) return "taken";
+      const refused = [...document.querySelectorAll(refusal)].some((line) => (line.textContent ?? "").trim() !== "");
+      return refused ? "refused" : false;
+    },
+    [tapped, REFUSAL_LINE, question !== undefined, question ?? null] as const,
   );
+  const result = await done.jsonValue();
   await done.dispose();
-  return !(await tapped.evaluate((button) => button.isConnected));
+  return result === "taken";
 }
 
 /**
@@ -61,8 +83,9 @@ export async function takenOrRefused(page: Page, tapped: ElementHandle): Promise
 export async function tapAnswer(page: Page, choice: Locator): Promise<boolean> {
   const button = await choice.elementHandle();
   if (!button) return false;
+  const question = await questionIdOf(page);
   await button.click();
-  return takenOrRefused(page, button);
+  return takenOrRefused(page, button, question);
 }
 
 /** Taps `buttons` in order, skipping greyed-out ones (the tutorial's coach greys a choice it refuses, #701), until one
@@ -73,9 +96,10 @@ async function tapUntilTaken(page: Page, buttons: Locator): Promise<boolean> {
     const button = await buttons.nth(i).elementHandle();
     if (!button) return true;
     if (await button.isDisabled()) continue;
-    // The tap clears any old "Refused:" line; a taken answer replaces the button.
+    // The tap clears any old refusal line; a taken answer replaces the button or the question.
+    const question = await questionIdOf(page);
     await button.click();
-    if (await takenOrRefused(page, button)) return true;
+    if (await takenOrRefused(page, button, question)) return true;
   }
   return false;
 }
@@ -91,16 +115,17 @@ const within = (inner: Box, outer: Box): boolean =>
 export const questionIdOf = (page: Page): Promise<string | null> =>
   page.evaluate(() => document.querySelector('[data-testid="prompt"] .decision-question > span[id]')?.id ?? null);
 
-/** Waits until the decision asked as `question` is gone (its answer was taken) or a "Refused:" line shows. */
+/** Waits until the decision asked as `question` is gone (its answer was taken) or a refusal line shows. */
 export async function answeredOrRefused(page: Page, question: string | null): Promise<boolean> {
-  const done = await page.waitForFunction((was) => {
-    const now = document.querySelector('[data-testid="prompt"] .decision-question > span[id]')?.id ?? null;
-    if (now !== was) return "taken";
-    const refused = [...document.querySelectorAll('[data-testid="prompt"] output')].some((line) =>
-      line.textContent?.startsWith("Refused:"),
-    );
-    return refused ? "refused" : false;
-  }, question);
+  const done = await page.waitForFunction(
+    ([was, refusal]) => {
+      const now = document.querySelector('[data-testid="prompt"] .decision-question > span[id]')?.id ?? null;
+      if (now !== was) return "taken";
+      const refused = [...document.querySelectorAll(refusal)].some((line) => (line.textContent ?? "").trim() !== "");
+      return refused ? "refused" : false;
+    },
+    [question, REFUSAL_LINE] as const,
+  );
   const result = await done.jsonValue();
   await done.dispose();
   return result === "taken";
@@ -128,6 +153,31 @@ async function settled(button: Locator): Promise<void> {
     .toBe(true);
 }
 
+/**
+ * After a tap on a badge on the whole map: waits up to `ZOOM_MS` until the map has zoomed in or the question asked
+ * as `question` has moved on (the tap picked). False when neither came, the map still whole under the same question:
+ * the country was picked at once and refused.
+ */
+const ZOOM_MS = 5000;
+async function zoomedOrMovedOn(page: Page, question: string | null): Promise<boolean> {
+  let handle;
+  try {
+    handle = await page.waitForFunction(
+      (was) => {
+        const world = document.querySelector<HTMLElement>('[data-testid="map-area"] .dm-world');
+        const now = document.querySelector('[data-testid="prompt"] .decision-question > span[id]')?.id ?? null;
+        return world?.dataset["whole"] !== "true" || now !== was;
+      },
+      question,
+      { timeout: ZOOM_MS },
+    );
+  } catch {
+    return false;
+  }
+  await handle.dispose();
+  return true;
+}
+
 /** Shows the whole map and waits until `button` has stopped moving. */
 async function wholeMap(page: Page, button: Locator): Promise<void> {
   await page.getByTestId("map-area").getByRole("button", { name: "Whole map", exact: true }).click();
@@ -148,8 +198,19 @@ export async function tapCountry(page: Page, button: Locator): Promise<{ box: Bo
   const { form, whole } = await mapForm(page);
   if (form === "badge" && whole) {
     const question = await questionIdOf(page);
+    const before = (await button.boundingBox())!;
     await tapMiddle(page, button);
-    await expect.poll(async () => (await mapForm(page)).whole).toBe(false);
+    // The tap zooms into the country's region. Where the region's countries frame no closer than the whole map, it
+    // picks the country at once instead, as zoomed in (mapTaps.ts `resolveTap`, #772): the map stays whole and the
+    // question moves on, or the pick is refused and the question stays (vsAi.e2e.ts's 2025-2027 game on the phone).
+    // A refusal line can be left from an earlier country's tap, which a zooming tap does not clear, so a refusal is
+    // read only as the map staying whole under the same question.
+    if (!(await zoomedOrMovedOn(page, question))) {
+      // A tap the app dropped, with no refusal line at all, still fails here.
+      await expect(page.locator(REFUSAL_LINE), "a tap that neither zoomed nor answered was refused").not.toHaveCount(0);
+      return { box: before, taken: false };
+    }
+    if ((await questionIdOf(page)) !== question) return { box: before, taken: true };
     // The zooming tap answered nothing.
     expect(await questionIdOf(page)).toBe(question);
     await settled(button);
@@ -237,16 +298,6 @@ export async function playFromStrip(page: Page): Promise<void> {
   throw new Error("no card in the strip offers a choice that is taken");
 }
 
-/** Closes the lead cards panel (#779) as a player does, with its Continue button (which leaves the card in play
- *  open): the panel sits over the map and the hand once both picks are revealed, and a tap under it is caught by it.
- *  Does nothing when it is not showing, which is also so once the panel clears itself at the next decision. */
-export async function closeOpeningPanel(page: Page): Promise<void> {
-  const panel = page.getByTestId("opening-panel");
-  if (!(await panel.isVisible())) return;
-  await panel.getByRole("button", { name: "Continue" }).click();
-  await expect(panel).toBeHidden();
-}
-
 /**
  * Answers a decision that names no country by heading for a placing: "Place influence", else a play for its points,
  * else the first choice, above the hand or on the card in play. "Intervene" answers nothing by itself (#775): it only
@@ -283,67 +334,4 @@ export async function answerOnce(page: Page): Promise<void> {
     if (await tapUntilTaken(page, answerButtons(liftedCard(page)))) return;
   }
   throw new Error("every choice was refused");
-}
-
-/**
- * What holds the newer frames of a game until it is closed: an era's scoring card or total panel (#777) and the panel
- * of a hand shown to the player (#886).
- */
-export const scoringWalk = (page: Page): Locator =>
-  page.getByTestId("scoring-card").or(page.getByTestId("scoring-total")).or(page.getByTestId("reveal-panel"));
-
-/** Closes the panel of a hand shown to the player (#886) with its Close button, when it shows. */
-export async function closeReveal(page: Page): Promise<void> {
-  const close = page.getByTestId("reveal-close");
-  if (await close.isVisible()) await close.click();
-}
-
-/**
- * Closes what holds the move when something does: a shown hand's panel with its Close button, an era's scoring walk
- * with Escape (it skips to its total and then closes it).
- */
-export async function endScoringWalk(page: Page): Promise<void> {
-  if (!(await scoringWalk(page).isVisible())) return;
-  if (await page.getByTestId("reveal-close").isVisible()) await closeReveal(page);
-  else await page.keyboard.press("Escape");
-  await endScoringWalk(page);
-}
-
-/**
- * Waits until `next` shows, closing on the way each thing that holds the move back, as a player does: a shown hand's
- * panel (#886) and an era's scoring walk (owner, 2 Dec, #785). One can follow another (a hand shown, then an era
- * scored), so it closes them, one step after another as endScoringWalk does, until `next` is on screen.
- */
-async function pastHolds(page: Page, next: Locator): Promise<void> {
-  await next.or(scoringWalk(page)).first().waitFor();
-  await endScoringWalk(page);
-  if (!(await next.first().isVisible())) await pastHolds(page, next);
-}
-
-/** Waits until a decision waits for this screen or the game is over (pastHolds). */
-export async function decisionOrGameOver(page: Page): Promise<void> {
-  await pastHolds(page, yourDecision(page).or(gameOverLine(page)));
-}
-
-/**
- * Waits until a decision waits for this screen (pastHolds). A game whose seed is not fixed may show a hand or score an
- * era on the way, so a loop that answers one waits with this, never with `yourDecision` alone, which times out behind
- * either.
- */
-export async function nextDecision(page: Page): Promise<void> {
-  await pastHolds(page, yourDecision(page));
-  // The lead cards hide the card in play while they show (#1091): a player presses Continue to see it.
-  await closeOpeningPanel(page);
-}
-
-/**
- * After the "Game over: ..." line shows: waits for the last era's scoring walk (or the panel, when there was none) and
- * closes the walk the way a player does, so the game over panel (#779) is the next thing on screen.
- */
-export async function walkToGameOverPanel(page: Page): Promise<void> {
-  await scoringWalk(page)
-    .or(page.getByRole("dialog", { name: "Game over" }))
-    .first()
-    .waitFor();
-  await endScoringWalk(page);
 }

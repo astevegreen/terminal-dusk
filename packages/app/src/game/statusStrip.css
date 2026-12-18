@@ -201,6 +201,14 @@
     clip-path: none;
   }
   /* The long era and Credibility words sit one over the other, so the middle stays no wider than the tracks. */
+  /* The three lines (turn, era, Credibility) fill the strip, so they touch: a font with taller letter boxes than the
+     design's (Segoe UI) would cut "Turn N of 10" at the top of the screen. */
+  .game .game-status {
+    gap: 0;
+  }
+  .game .strip-sub {
+    line-height: 1.05;
+  }
   .game .strip-sub {
     flex-direction: column;
     align-items: center;

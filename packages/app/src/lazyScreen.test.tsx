@@ -1,10 +1,18 @@
 import { Suspense } from "react";
 import { renderToString } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { App } from "./App.tsx";
 import { lazyScreen, preloadScreens } from "./lazyScreen.tsx";
+import * as appScreens from "./lazyScreens.tsx";
+import { preloadOnly } from "./test/preloadOnly.ts";
 
 const props = { clock: () => 0, newSeed: () => "s", newAiSeed: () => 1 };
+
+// preloadScreens fetches every screen, the app's real ones too, so the first test that called it also paid for
+// importing all of them: over Vitest's 5 s under a busy gate. The app's screens are fetched once here first, with a
+// time to match; each test's own preloadScreens then fetches only the stand-in screens it makes.
+const IMPORT_EVERY_SCREEN_MS = 60_000;
+beforeAll(() => preloadOnly(...Object.values(appScreens)), IMPORT_EVERY_SCREEN_MS);
 
 describe("a screen fetched when first opened (#1031)", () => {
   const Hello = lazyScreen<{ name: string }>(() => Promise.resolve(({ name }) => <p>Hello {name}</p>));

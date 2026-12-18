@@ -173,3 +173,41 @@ describe("a game saved before the record existed", () => {
     expect(state.public.credibilityTurn).toEqual({ highest: 2, answered: [], target: [], excused: [] });
   });
 });
+
+const excusedIn = (events: readonly GameEvent[]) =>
+  events.flatMap((e) =>
+    e.kind === "credibilityExcused" ? [{ side: e.side, reason: e.reason, spent: e.spent, required: e.required }] : [],
+  );
+
+describe("a side excused while short has a credibilityExcused event at the turn's end (the log says why)", () => {
+  it("a side with no target all turn: reason noTarget", () => {
+    const noSae = credMap({ startingInfluence: [{ country: "alpha", lio: 2, sae: 0 }] });
+    const rules = rulesWith();
+    const { events } = bothEvents(atFirstPlay(rules, noSae), rules);
+    expect(excusedIn(events)).toEqual([{ side: "lio", reason: "noTarget", spent: 0, required: 3 }]);
+  });
+
+  it("a side the game played for after the opening: reason standIn", () => {
+    const rules = rulesWith();
+    const { events } = bothEvents(atFirstPlay(rules), rules, true);
+    expect(excusedIn(events)).toEqual([{ side: "sae", reason: "standIn", spent: 0, required: 3 }]);
+  });
+
+  it("no event for a side that owed nothing, nor for one that was charged", () => {
+    const rules = rulesWith([escalate(3)], [escalate(-2)]);
+    expect(excusedIn(bothEvents(atFirstPlay(rules), rules).events)).toEqual([]);
+    const plain = rulesWith();
+    expect(excusedIn(bothEvents(atFirstPlay(plain), plain).events)).toEqual([]);
+  });
+});
+
+describe("the excused line comes before the gaps, so the gaps stay next to the track's move", () => {
+  it("SAE excused, LIO charged: credibilityExcused, then credibilityGap, then scoreChanged", () => {
+    const rules = rulesWith();
+    const { events } = bothEvents(atFirstPlay(rules), rules, true);
+    const kinds = events
+      .map((e) => e.kind)
+      .filter((k) => k === "credibilityExcused" || k === "credibilityGap" || k === "scoreChanged");
+    expect(kinds).toEqual(["credibilityExcused", "credibilityGap", "scoreChanged"]);
+  });
+});

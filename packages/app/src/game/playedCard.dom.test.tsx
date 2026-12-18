@@ -184,6 +184,15 @@ describe("Intervene", () => {
     expect(prompt()).not.toContain("Tap a glowing country on the map.");
   });
 
+  it("says in List view, with the card in play shown, to tap an Intervene button in the list", async () => {
+    await show(frameWith(menu));
+    await click(button(openCard(), "Intervene"));
+    await click(button(page.querySelector('[role="toolbar"]'), "List"));
+    const prompt = page.querySelector('[data-testid="prompt"]')?.textContent ?? "";
+    expect(prompt).toContain("Tap an Intervene button in the list.");
+    expect(prompt).not.toContain("Tap a glowing country on the map.");
+  });
+
   it("then Cancel goes back to the actions with nothing sent, and the countries stop glowing", async () => {
     await show(frameWith(menu));
     await click(button(openCard(), "Intervene"));
@@ -205,6 +214,14 @@ describe("Intervene", () => {
 });
 
 describe("the card in play stays reachable", () => {
+  it("is a dialog with a name that does not hold the page: not modal, so a tap or Tab elsewhere leaves it open", async () => {
+    await show(frameWith(menu));
+    const dialog = openCard()!;
+    expect(dialog.getAttribute("role")).toBe("dialog");
+    expect(dialog.getAttribute("aria-label")).toBe("Test card 9");
+    expect(dialog.getAttribute("aria-modal")).toBe("false");
+  });
+
   it("a tap elsewhere leaves it open while its decision waits", async () => {
     await show(frameWith(menu));
     await pointerDown(page.querySelector('[data-testid="map-area"]')!);

@@ -1,7 +1,6 @@
 // Playing against the AI: a side picker, then the game screen for the human's side, at the difficulty chosen on the
 // home panel (#769). The AI runs in a Web Worker (createWorkerAi) unless a test passes another opponent. Seeds and
 // the clock come from appRoot.tsx.
-import { SIDES } from "@terminal-dusk/engine";
 import type { CardId, Ruleset, Side } from "@terminal-dusk/engine";
 import type { Unavailable } from "@terminal-dusk/host";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
@@ -12,7 +11,7 @@ import { GamePage } from "../game/GamePage.tsx";
 import { ReplayScreen } from "../replay/ReplayScreen.tsx";
 import type { ReplayRecording } from "../replay/recording.ts";
 import type { CardAffiliation, CardQuestion } from "../decisionPrompts.tsx";
-import { SIDE_NAME, SIDE_WHO, pointsOf, sideFullName } from "../displayText.ts";
+import { pointsOf } from "../displayText.ts";
 import type { CardPoints, CardRules } from "../displayText.ts";
 import { cardAffiliation as fixtureAffiliation, cardName, cardQuestion, fixtureRuleset } from "../testMode/fixture.ts";
 import { FullGameOffer } from "../tutorial/FullGameOffer.tsx";
@@ -25,11 +24,14 @@ import { createVsAiSession } from "./session.ts";
 import type { VsAiOptions } from "./session.ts";
 import type { VsAiSession, VsAiSnapshot } from "./session.ts";
 import { SAVE_REFUSED, aiRefusalLine, startFailureLine } from "../refusalText.ts";
-import { SCREEN_THEME, themeOfPage } from "../game/themes/eraTheme.ts";
+import { themeOfPage } from "../game/themes/eraTheme.ts";
 import { SharpTilesWanted } from "../game/map/SharpTiles.tsx";
+import { StartingGame } from "./startingGame.tsx";
+import { PRACTICE_NOTE, SidePicker } from "./sidePicker.tsx";
+
+export { PRACTICE_NOTE, SidePicker } from "./sidePicker.tsx";
 
 const TAP = { minHeight: 44, minWidth: 44 } as const;
-export const PRACTICE_NOTE = "Practice game with developer test cards";
 const fixturePoints = pointsOf(fixtureRuleset);
 
 /** A game to play against the AI: its rules, how it starts, how its cards are named and the note shown above it. */
@@ -51,46 +53,6 @@ export type VsAiGame = {
   saveKey?: SavedGameKey | undefined;
 };
 
-/** The side picker opens with the keyboard on its first side, not on the page the home menu's button left behind
- *  (#1041). A ref, not a hook: the side picker's tests call it as a plain function. Called once, when the button is
- *  drawn, since it is one function for every render. */
-const focusFirstSide = (button: HTMLButtonElement | null): void => button?.focus();
-
-export function SidePicker({
-  onPick,
-  note = PRACTICE_NOTE,
-  notice,
-  onBack,
-}: Readonly<{
-  onPick: (side: Side) => void;
-  note?: string | undefined;
-  /** Anything the app has to say before a game starts (#686). */
-  notice?: ReactNode;
-  /** Back to the home panel, where the difficulty is chosen (#769); left out, there is no Back button. */
-  onBack?: (() => void) | undefined;
-}>) {
-  return (
-    <main className="screen" data-theme={SCREEN_THEME}>
-      <h1>Play against the AI</h1>
-      <p>{note}</p>
-      {notice}
-      {SIDES.map((side, i) => (
-        <div key={side}>
-          <button type="button" style={TAP} ref={i === 0 ? focusFirstSide : undefined} onClick={() => onPick(side)}>
-            {`Play as ${SIDE_NAME[side]}`}
-          </button>
-          <p>{`${sideFullName(side)}: ${SIDE_WHO[side]}`}</p>
-        </div>
-      ))}
-      {onBack && (
-        <button type="button" style={TAP} onClick={onBack}>
-          Back
-        </button>
-      )}
-    </main>
-  );
-}
-
 /** The game against the AI, drawn from a snapshot. */
 export function VsAiView({
   snapshot,
@@ -104,7 +66,6 @@ export function VsAiView({
   points = fixturePoints,
   unavailable,
   coach,
-  ending,
   offer,
   onHome,
   confirmHome,
@@ -130,8 +91,6 @@ export function VsAiView({
   unavailable?: Unavailable | undefined;
   /** The tutorial's coaching, drawn over the game (#642); left out in every other game. */
   coach?: ReactNode;
-  /** Drawn under the game once it is over: a free game's Full Game offer (#647, #668). */
-  ending?: ReactNode;
 }>) {
   const [watching, setWatching] = useState<ReplayRecording | null>(null);
   const { frame } = snapshot;
@@ -146,6 +105,9 @@ export function VsAiView({
         onClose={() => setWatching(null)}
       />
     );
+  // The session is made, but its first frame has not come yet (a slow device): the keyboard keeps its place, as before
+  // the session was made, and nothing says the start failed. A failed start always gives its reason (session.ts).
+  if (!frame && snapshot.refusal === null && snapshot.aiRefusal === null) return <StartingGame />;
   const aiRefused = snapshot.aiRefusal ? <p role="alert">{aiRefusalLine(snapshot.aiRefusal)}</p> : null;
   const saveNote = snapshot.saveRefused ? <p role="alert">{SAVE_REFUSED}</p> : null;
   const over = frame?.view.public.status.kind === "over";
@@ -216,7 +178,6 @@ export function VsAiView({
         </>
       )}
       {frame && coach}
-      {over && ending}
     </GamePage>
   );
 }
@@ -231,16 +192,19 @@ export function openSession(start: () => VsAiSession, show: (session: VsAiSessio
   return () => session.stop();
 }
 
-/** The running session's game view, drawn with the chosen game's names, note and ending. */
+/** The running session's game view, drawn with the chosen game's names, and note. */
 export function Game({
   session,
   onNewGame,
   onHome,
+  confirmHome,
   game,
 }: Readonly<{
   session: VsAiSession;
   onNewGame: () => void;
   onHome?: (() => void) | undefined;
+  /** The menu's Home asks "Are you sure?" first: a game that is not kept (#1186). */
+  confirmHome?: boolean | undefined;
   game?: VsAiGame | undefined;
 }>) {
   const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
@@ -260,35 +224,32 @@ export function Game({
         points={game ? pointsOf(game.ruleset) : undefined}
         offer={game?.offerFullGame ? <FullGameOffer /> : undefined}
         onHome={onHome}
+        confirmHome={confirmHome}
       />
     </SharpTilesWanted>
   );
-}
-
-/** Keeps the keyboard on the page while the game starts (B21, #1041): the side picker's button is gone, and the first
- *  frame, which moves focus onto the first question, can take a second on a slow device. Not tabbable (-1). */
-const NO_RING = { outline: "none" } as const;
-const focusStarting = (main: HTMLElement | null): void => main?.focus();
-
-/** What the screen is between the side pick and the first frame: empty, and holding the keyboard. */
-export function StartingGame() {
-  return <main aria-label="Starting the game" aria-busy="true" tabIndex={-1} ref={focusStarting} style={NO_RING} />;
 }
 
 function Playing({
   start,
   onNewGame,
   onHome,
+  confirmHome,
   game,
 }: Readonly<{
   start: () => VsAiSession;
   onNewGame: () => void;
   onHome?: (() => void) | undefined;
+  confirmHome?: boolean | undefined;
   game?: VsAiGame | undefined;
 }>) {
   const [session, setSession] = useState<VsAiSession | null>(null);
   useEffect(() => openSession(start, setSession), [start]);
-  return session ? <Game session={session} onNewGame={onNewGame} onHome={onHome} game={game} /> : <StartingGame />;
+  return session ? (
+    <Game session={session} onNewGame={onNewGame} onHome={onHome} confirmHome={confirmHome} game={game} />
+  ) : (
+    <StartingGame />
+  );
 }
 
 export type VsAiScreenProps = {
@@ -307,6 +268,8 @@ export type VsAiScreenProps = {
   onBack?: () => void;
   /** Home on the game over panel (#779); left out, the panel has no Home button. */
   onHome?: () => void;
+  /** The menu's Home asks "Are you sure?" first: a game that is not kept, as Test mode's (#1186). */
+  confirmHome?: boolean;
   /** Where an unfinished game is kept (Platform.storage) when the game has a `saveKey`; left out, nothing is kept. */
   store?: KeyValueStore;
   /** A saved game to open where it stands, in place of the side picker (Continue game). `game` must be its game. */
@@ -316,7 +279,19 @@ export type VsAiScreenProps = {
 export { vsAiOptions } from "./sessionOptions.ts";
 
 export function VsAiScreen(props: Readonly<VsAiScreenProps>) {
-  const { clock, newSeed, newAiSeed, makeAi, game, tier = DEFAULT_TIER, notice, onBack, onHome, store } = props;
+  const {
+    clock,
+    newSeed,
+    newAiSeed,
+    makeAi,
+    game,
+    tier = DEFAULT_TIER,
+    notice,
+    onBack,
+    onHome,
+    confirmHome,
+    store,
+  } = props;
   // The saved game opens first; New game afterwards goes to the side picker as ever.
   const [resume, setResume] = useState(props.resume);
   // The side, the game and the difficulty as they were when the side was picked: a running game is never swapped or
@@ -345,5 +320,5 @@ export function VsAiScreen(props: Readonly<VsAiScreenProps>) {
     setResume(undefined);
     setChosen(null);
   };
-  return <Playing start={start} onNewGame={newGame} onHome={onHome} game={shown} />;
+  return <Playing start={start} onNewGame={newGame} onHome={onHome} confirmHome={confirmHome} game={shown} />;
 }

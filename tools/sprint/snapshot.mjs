@@ -23,6 +23,8 @@ export function checkOf(c) {
 }
 
 // The comments the queue reads: the owner's, collaborators' and the agents' App, as { author, createdAt, body }.
+// A cloud session posts in the owner's name through a GitHub App (performed_via_github_app "claude"): its author
+// reads "<owner> via <app>", so it counts as an agent's comment and never as the owner's own answer.
 function trustedComments(gh, n) {
   return everyItem(gh, `${REPO}/issues/${n}/comments?per_page=100`, {
     pick: {
@@ -30,11 +32,13 @@ function trustedComments(gh, n) {
       authorAssociation: ".author_association",
       createdAt: ".created_at",
       body: ".body",
+      viaApp: ".performed_via_github_app.slug",
     },
   })
     .filter((c) => trustedComment({ author: { login: c.login }, authorAssociation: c.authorAssociation }))
-    .map((c) => ({ author: c.login ?? "", createdAt: c.createdAt, body: c.body ?? "" }));
+    .map((c) => ({ author: authorOf(c), createdAt: c.createdAt, body: c.body ?? "" }));
 }
+const authorOf = (c) => (c.login === OWNER && c.viaApp ? `${OWNER} via ${c.viaApp}` : (c.login ?? ""));
 
 // The text under an issue's "### Depends on" heading, up to the next "###" line; null with no heading, or with the
 // heading on the last line (nothing, not even a line break, follows it).

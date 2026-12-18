@@ -6,6 +6,7 @@ import type { Frame, HostResult, MatchConfig, Submission } from "@terminal-dusk/
 import type { MatchTransport } from "../matchTransport.ts";
 import type { FetchLike } from "../remoteHttp.ts";
 import { createRemoteMatch } from "../remoteMatch.ts";
+import type { RemoteMatch } from "../remoteMatch.ts";
 import { ANON_KEY, createFakeSupabase, URL_BASE } from "./fakeSupabase.ts";
 import type { FakeSupabase } from "./fakeSupabase.ts";
 
@@ -73,7 +74,7 @@ export const settle = (): Promise<void> => new Promise((resolve) => setTimeout(r
 export type Rig = {
   fake: FakeSupabase;
   timers: ReturnType<typeof fakeTimers>;
-  transportAs: (p: string | null, fetch?: FetchLike, accessToken?: () => Promise<string | null>) => MatchTransport;
+  transportAs: (p: string | null, fetch?: FetchLike, accessToken?: () => Promise<string | null>) => RemoteMatch;
 };
 
 /**
@@ -87,7 +88,7 @@ export function rig(): Rig {
     player: string | null,
     fetch: FetchLike = fake.fetch,
     accessToken = () => Promise.resolve(player === null ? null : (TOKEN_OF[player] ?? null)),
-  ): MatchTransport =>
+  ): RemoteMatch =>
     createRemoteMatch({
       url: URL_BASE,
       anonKey: ANON_KEY,

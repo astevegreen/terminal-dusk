@@ -96,6 +96,7 @@ function GameScreenView({
   everyChoice = false,
   refusal,
   menu,
+  pageHasTitle = false,
   alert,
   foot,
   detailsNote,
@@ -139,6 +140,8 @@ function GameScreenView({
     // A game with no map gives its map box only its one line (gameScreen.css).
     <div className={pub.map === undefined ? "game game-no-map" : "game"} data-theme={themeFor(pub.era ?? era)}>
       {/* Shown only on a screen taller than it is wide (gameScreen.css): the same layout, held the wrong way. */}
+      {/* The screen's one top heading, for a screen reader's heading list; the status strip is the sighted title. */}
+      {!pageHasTitle && <h1 className="sr-only">Terminal Dusk, the game</h1>}
       <p className="game-rotate-hint">Turn your phone sideways to play.</p>
       <EventSounds frame={frame} pace={soundPace} />
       <GamePanels waitingId={frame.decision?.id ?? panelsFor}>

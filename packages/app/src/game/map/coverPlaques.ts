@@ -1,6 +1,6 @@
 // Zoomed in, a country's plaque never lies under what the screen draws over the map's edges: the region header, the
 // move's notes and the lasting chips, the picture's credit (#1087), and the status strip, the thin banner under it, the map's view buttons
-// and the hand strip (#1034). The map goes on under them where it is panned or zoomed, so a plaque that meets one has
+// the hand strip and the replay screen's step controls (#1034). The map goes on under them where it is panned or zoomed, so a plaque that meets one has
 // its name and numbers cut across or hidden by it. Once the view settles, such a plaque is put aside: its marker gets
 // `data-covered`, which hides the plaque (markers.css) until the view moves it clear. The country's button is
 // untouched, so the map reads out and answers as before. Only on a zoomed view: the whole map frames its plaques clear
@@ -22,9 +22,12 @@ export const COVER_SETTLE_MS = 100;
 
 const boxOf = (el: Element): Box => el.getBoundingClientRect();
 
-/** The pieces of the screen drawn over the map's edges, outside the map's own box: the status strip, the thin banner
- *  and the hand strip. */
-const SCREEN_COVERS = ".game-top, .game-prompt, .game-strip";
+/** The pieces of the screen drawn over the map's edges, outside the map's own box: the status strip, the thin banner,
+ *  the hand strip and, on the replay screen, the step controls (drawn in the bottom edge above the hand strip). */
+const SCREEN_COVERS = ".game-top, .game-prompt, .game-strip, .replay-controls";
+
+/** The boxes inside the game that hold strips: the status strip's, the bottom edge and the map's own. */
+const STRIP_BOXES = ".game-top, .game-bottom, .dm";
 
 /** What lies over the map's edges now: the header and its arrows, the view buttons, each of the move's notes, the
  *  credit, and the strips of the screen. */
@@ -69,14 +72,54 @@ export function watchCovers(area: HTMLElement, wrapper: HTMLElement): () => void
   mutations?.observe(wrapper, { attributes: true, attributeFilter: ["style", "data-form", "data-whole"] });
   const sizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(later);
   sizes?.observe(area);
-  const others = area
-    .closest(".game, .replay")
-    ?.querySelectorAll(`:scope > .move-notes, :scope > .lasting-dock, .dm-header, .dm-tools, ${SCREEN_COVERS}`);
-  others?.forEach((el) => sizes?.observe(el));
+  const root = area.closest(".game, .replay");
+  // The strips seen so far: one that appears later (a screen part drawn after the watching started) is watched from then
+  // on, and one that leaves the page is let go.
+  const watched = new Set<Element>();
+  const watchNew = (): void => {
+    const found = root?.querySelectorAll(
+      `:scope > .move-notes, :scope > .lasting-dock, .dm-header, .dm-tools, ${SCREEN_COVERS}`,
+    );
+    found?.forEach((el) => {
+      if (watched.has(el)) return;
+      watched.add(el);
+      sizes?.observe(el);
+    });
+  };
+  /** Lets go of the strips that are no longer on the page. */
+  const dropGone = (): void => {
+    for (const el of watched) {
+      if (root?.contains(el) === true) continue;
+      watched.delete(el);
+      sizes?.unobserve(el);
+    }
+  };
+  // Only the game's own children and the few boxes that hold strips are listened to, not the whole tree under it.
+  const arrivals =
+    typeof MutationObserver === "undefined" || root == null
+      ? null
+      : new MutationObserver(() => {
+          const before = new Set(watched);
+          dropGone();
+          watchNew();
+          listenTo(root);
+          if (before.size !== watched.size || [...watched].some((el) => !before.has(el))) later();
+        });
+  const listened = new Set<Element>();
+  const listenTo = (game: Element): void => {
+    for (const box of [game, ...game.querySelectorAll(STRIP_BOXES)]) {
+      if (listened.has(box)) continue;
+      listened.add(box);
+      arrivals?.observe(box, { childList: true });
+    }
+  };
+  if (root != null) listenTo(root);
+  watchNew();
   later();
   return () => {
     clearTimeout(timer);
     mutations?.disconnect();
+    arrivals?.disconnect();
     sizes?.disconnect();
   };
 }

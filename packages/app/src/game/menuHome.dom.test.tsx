@@ -72,4 +72,17 @@ describe("the in-game menu's Home item", () => {
     await press("Yes, go home");
     expect(onHome).toHaveBeenCalledTimes(1);
   });
+
+  it("has no Resign in a game against the AI or the tutorial: only an online game has a rival to concede to", async () => {
+    await render(vsAi(() => {}));
+    await press("Play as LIO");
+    expect(button("Home")).toBeDefined();
+    expect(button("Resign")).toBeUndefined();
+    expect(screen.textContent).not.toContain("Resign");
+    await render(<div />);
+    await render(tutorial(() => {}));
+    expect(button("Home")).toBeDefined();
+    expect(button("Resign")).toBeUndefined();
+    expect(screen.textContent).not.toContain("Resign");
+  });
 });

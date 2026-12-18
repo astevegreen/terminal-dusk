@@ -18,6 +18,8 @@ export const noBaseGameSeen = (): BaseGameSeen => ({
   gaps: 0,
   bothShort: 0,
   excused: 0,
+  standIns: 0,
+  standInExcused: 0,
   scorings: 0,
   capped: 0,
 });
@@ -50,7 +52,36 @@ function walkScoring(scored: readonly GameEvent[], began: number, cap: number, e
     track = next.to;
     at++;
   }
-  return { regions, capped };
+  return { regions, capped, worth };
+}
+
+/**
+ * The scoring's scoringCapped event (#1096): none when a track end ended the game or the scoring ended within the cap;
+ * else one, last of the scoring, with the cap and the whole worth (the regions' `worth` and Quantum Computing's push of
+ * -1, 0 or 1) beyond the cap, and the track `cap` steps from where the scoring `began`, the worth's way.
+ */
+function checkCappedEvent(step: GameStep, scored: readonly GameEvent[], began: number, cap: number, worth: number) {
+  const told = scored.filter((e) => e.kind === "scoringCapped");
+  const status = step.after.public.status;
+  if (status.kind === "over" && status.reason === "trackEnd") {
+    expect(told).toEqual([]);
+    return;
+  }
+  if (told.length === 0) {
+    // Without the event, the scoring ended within the cap: the regions' worth is at most the cap and a push of 1.
+    expect(Math.abs(worth)).toBeLessThanOrEqual(cap + 1);
+    return;
+  }
+  expect(told).toHaveLength(1);
+  const event = told[0]!;
+  if (event.kind !== "scoringCapped") return;
+  expect(event.cap).toBe(cap);
+  expect(Math.abs(event.worth)).toBeGreaterThan(cap);
+  expect(Math.abs(event.worth - worth)).toBeLessThanOrEqual(1);
+  // The track where the scoring left it: its last move before the event, else where it began.
+  const moved = scored.slice(0, scored.indexOf(event)).findLast((e) => e.kind === "scoreChanged");
+  const track = moved?.kind === "scoreChanged" ? moved.to : began;
+  expect(track).toBe(began + Math.sign(event.worth) * cap);
 }
 
 /** The era-scoring cap of one step; see the file's header. */
@@ -64,7 +95,8 @@ function checkCap(step: GameStep, seen: BaseGameSeen): void {
   // The track where the scoring began: the last move before the first region, else the state before the step.
   const moved = events.slice(0, first).findLast((e) => e.kind === "scoreChanged");
   const began = moved?.kind === "scoreChanged" ? moved.to : step.before!.public.score!;
-  const { regions, capped } = walkScoring(events.slice(first), began, cap, scoring.track.end);
+  const { regions, capped, worth } = walkScoring(events.slice(first), began, cap, scoring.track.end);
+  checkCappedEvent(step, events.slice(first), began, cap, worth);
   seen.scorings++;
   if (capped) seen.capped++;
   // Every region scores, and Quantum Computing's move comes after them all, unless a track end stops the game.

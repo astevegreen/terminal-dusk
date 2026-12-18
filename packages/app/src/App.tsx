@@ -211,6 +211,7 @@ export function App({
           auth={online.auth}
           matchId={watching}
           loadReplay={watchReplay}
+          connection={online.connection}
           onBack={() => setWatching(null)}
         />
       );
@@ -231,6 +232,7 @@ export function App({
           tier={DEFAULT_TIER}
           onBack={() => setScreen("testMode")}
           onHome={() => setScreen("testMode")}
+          confirmHome
         />
       );
     }

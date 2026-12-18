@@ -114,15 +114,8 @@ test("the report's Credibility numbers add the gaps up by side, and say what eac
   assert.deepEqual(lio, ["LIO", 2, 1, 1, 1, "2: 2"]);
 });
 
-/** The shipped six-region map (its Credibility table on) without the era scoring's cap, which can hold moves back. */
-function shippedUncapped() {
-  const base = balanceConfig({ scenario: "six-region" });
-  const map = { ...base.setup.map, scoring: { ...base.setup.map.scoring } };
-  delete map.scoring.maxMove;
-  return { ...base, setup: { ...base.setup, map } };
-}
-
-test("on the shipped map, regions, crises and credibility gaps add up to the track's whole move", () => {
+test("on the shipped map, regions, crises and credibility gaps, less what the cap held back, add up to the track's move", () => {
+  assert.notEqual(scenarioConfig("six-region").setup.map.scoring.maxMove, undefined, "the shipped map has the cap");
   assert.notEqual(scenarioConfig("six-region").setup.map.credibility, undefined, "the shipped map has Credibility");
   // Seed b34, games 73 (a LIO gap) and 27 (a SAE gap): found by playing games 0-149; both end after the last era.
   // (Games 4 and 22 until the AI's guess kept to the eras already started, #1162, which moved every game.)
@@ -130,11 +123,11 @@ test("on the shipped map, regions, crises and credibility gaps add up to the tra
     [73, 1],
     [27, -1],
   ]) {
-    const game = playBalanceGame("b34", i, shippedUncapped());
+    const game = playBalanceGame("b34", i, balanceConfig({ scenario: "six-region" }));
     assert.equal(game.score.how, "ahead");
     assert.equal(game.score.credibilityMoves, moved);
-    const { start, rows, crisisMoves, credibilityMoves: gaps } = game.score;
-    const sum = start + rows.reduce((n, r) => n + r.sae - r.lio, 0) + crisisMoves + gaps;
+    const { start, rows, crisisMoves, credibilityMoves: gaps, capHeld } = game.score;
+    const sum = start + rows.reduce((n, r) => n + r.sae - r.lio, 0) + crisisMoves + gaps - capHeld;
     assert.equal(game.score.final, sum, `game ${i}: the gaps' move is part of the sum`);
     assert.equal(game.credibility.gaps.length, game.credibilityGaps.lio + game.credibilityGaps.sae);
   }

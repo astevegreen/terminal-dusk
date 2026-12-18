@@ -55,20 +55,22 @@ export function countIntervention(state: GameState, side: Side, points: number):
 }
 
 /**
- * Whether `side` owes nothing this turn whatever it spent (#1140): the game played for it after the opening, or it
- * answered this turn with no legal intervention target at any of its answers. A game saved without the record
- * (`turn` undefined) excuses nobody.
+ * Why `side` owes nothing this turn whatever it spent (#1140), or null: the game played for it after the opening
+ * (`standIn`), or it answered this turn with no legal intervention target at any of its answers (`noTarget`). A game
+ * saved without the record (`turn` undefined) excuses nobody.
  */
-function excused(turn: CredibilityTurn | undefined, side: Side): boolean {
-  if (turn === undefined) return false;
-  return turn.excused.includes(side) || (turn.answered.includes(side) && !turn.target.includes(side));
+function excuse(turn: CredibilityTurn | undefined, side: Side): "standIn" | "noTarget" | null {
+  if (turn === undefined) return null;
+  if (turn.excused.includes(side)) return "standIn";
+  return turn.answered.includes(side) && !turn.target.includes(side) ? "noTarget" : null;
 }
 
 /**
  * The end-of-turn count: the requirement is the band's at the highest Escalation the turn reached (Escalation now,
- * if higher or in a game saved without the record). Each side short of it and not excused has a credibilityGap event
- * (LIO's first), then the track moves by the net of the gaps, and both counts go back to 0. Returns true when the
- * move ended the game. Edits `state` in place. Does nothing in a game without Credibility. turn.ts starts the next
+ * if higher or in a game saved without the record). Each side short of it and excused has a credibilityExcused event,
+ * then each side short of it and not excused a credibilityGap event (LIO's first each time), so the gaps come
+ * straight before the track's move by their net; then both counts go back to 0. Returns true when the move ended the
+ * game. Edits `state` in place. Does nothing in a game without Credibility. turn.ts starts the next
  * turn's record (startCredibilityTurn) once Escalation has fallen.
  */
 export function countCredibility(state: GameState, events: GameEvent[]): boolean {
@@ -78,9 +80,16 @@ export function countCredibility(state: GameState, events: GameEvent[]): boolean
   if (credibility === undefined || count === undefined || pub.escalation === undefined) return false;
   const turn = pub.credibilityTurn;
   const required = credibilityRequired(credibility, Math.max(turn?.highest ?? 0, pub.escalation));
+  const short = SIDES.filter((side) => count[side] < required);
+  for (const side of short) {
+    const reason = excuse(turn, side);
+    if (reason !== null) {
+      events.push({ kind: "credibilityExcused", visibility: "public", side, reason, spent: count[side], required });
+    }
+  }
   let delta = 0;
-  for (const side of SIDES) {
-    if (count[side] >= required || excused(turn, side)) continue;
+  for (const side of short) {
+    if (excuse(turn, side) !== null) continue;
     events.push({ kind: "credibilityGap", visibility: "public", side, spent: count[side], required });
     // A gap moves the track towards the rival: towards SAE (+) for LIO's gap.
     delta += side === "lio" ? credibility.gap : -credibility.gap;

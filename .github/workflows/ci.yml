@@ -75,7 +75,8 @@ jobs:
         run: pnpm verify
 
   # Pull requests: counts the tests on the base branch and here. Fails if this branch has fewer, unless the repository
-  # owner labelled the pull request held (a held label the night shift added doesn't count), and fails if any test
+  # owner labelled the pull request held (one the agents' App added, or one added in the owner's name through a GitHub
+  # App, doesn't count: tools/gates/test-count.mjs heldByOwner), and fails if any test
   # skipped itself while running, held or not. The base's counts come from the artifact that main's own CI run for the
   # base commit uploaded, so a pull request no longer installs and runs the base's whole suite. Not the Actions cache:
   # a pull request's run reads its own cache scope before main's, so one commit could save counts that a later commit
@@ -113,6 +114,8 @@ jobs:
           # A fingerprint in a step output, which no later step (an install script included) can change: the compare
           # step below fails if the file no longer matches it.
           echo "events-sha256=$(sha256sum "$RUNNER_TEMP/pr-events.ndjson" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          # The counting scripts' fingerprint as well, taken before any install, for the same check.
+          echo "code-sha256=$(/usr/bin/sha256sum tools/gates/test-count.mjs tools/gates/count-reporter.mjs | /usr/bin/sha256sum | cut -c1-64)" >> "$GITHUB_OUTPUT"
           # main's counts for the base commit, from a run that a push to main made: no pull request can upload to one.
           run=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --branch main --event push --commit "$BASE_SHA" \
             --json databaseId,headSha,event --jq "[.[] | select(.headSha == \"$BASE_SHA\" and .event == \"push\")][0].databaseId // empty")
@@ -132,11 +135,20 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           OWNER: ${{ github.repository_owner }}
           EVENTS_SHA256: ${{ steps.held.outputs.events-sha256 }}
+          CODE_SHA256: ${{ steps.held.outputs.code-sha256 }}
         run: |
-          # The held-label history was fetched before the pull request's install ran; it must be byte for byte what was
-          # fetched. A missing fingerprint fails too (sha256sum -c rejects a malformed line).
-          # The full path, so a folder an install script added to the PATH can't supply a fake sha256sum.
-          echo "$EVENTS_SHA256  $RUNNER_TEMP/pr-events.ndjson" | /usr/bin/sha256sum -c -
+          # A package's install script can rewrite files. The held-label history and the counting scripts must be byte
+          # for byte what was fetched and checked out before any install ran, checked now and again right before each
+          # count (the base's own install runs in this step). A missing fingerprint fails too. The full path, so a
+          # folder an install script added to the PATH can't supply a fake one. What this can't stop: an install
+          # script using the runner's passwordless sudo could replace /usr/bin/sha256sum or node, and the counts come
+          # from the installed Vitest, so the lockfile's packages are trusted (the deps job reports each change to them).
+          unchanged() {
+            echo "$EVENTS_SHA256  $RUNNER_TEMP/pr-events.ndjson" | /usr/bin/sha256sum -c - || exit 1
+            code=$(/usr/bin/sha256sum tools/gates/test-count.mjs tools/gates/count-reporter.mjs | /usr/bin/sha256sum)
+            if [ "${code%% *}" != "$CODE_SHA256" ]; then echo "The counting scripts changed after the checkout."; exit 1; fi
+          }
+          unchanged
           main="$RUNNER_TEMP/main-counts/test-counts.json"
           counts="$RUNNER_TEMP/base-counts.json"
           # A failed diff stops the step here (bash -e), rather than reading as "the counting code is unchanged".
@@ -149,8 +161,10 @@ jobs:
           else
             git worktree add --detach "$RUNNER_TEMP/base" "$BASE_SHA"
             pnpm --dir "$RUNNER_TEMP/base" install --frozen-lockfile
+            unchanged
             node tools/gates/test-count.mjs --root "$RUNNER_TEMP/base" --save "$counts"
           fi
+          unchanged
           node tools/gates/test-count.mjs --compare "$counts" --held-events "$RUNNER_TEMP/pr-events.ndjson" --owner "$OWNER"
       # A push to main counts its own tests, for the pull requests whose base it becomes. A failure here only means
       # they count the base themselves, so it doesn't fail main.
@@ -231,7 +245,10 @@ jobs:
         run: pnpm install --frozen-lockfile
       # The Chromium build that matches the @playwright/test version packages/app already has, plus its system libraries.
       # The browser download is cached by Playwright version, so a slow download no longer eats the job's 15 minutes;
-      # the install step below still runs (it adds the system libraries and skips a browser it already has).
+      # the install step below still runs (it skips a browser it already has).
+      # This is the repo's only Actions cache. A pull request can write a cache for its own scope, which its later runs
+      # read before main's, so never cache anything a check reads to pass or fail this way (counts, shard times, a
+      # base to compare with): one commit could save what a later commit is judged against.
       - name: Playwright version
         id: playwright
         run: echo "version=$(pnpm --filter @terminal-dusk/app exec playwright --version | awk '{print $NF}')" >> "$GITHUB_OUTPUT"
@@ -240,9 +257,20 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      # The system libraries Chromium needs, from apt, in a step of their own: apt was the slow and flaky part (time-outs
+      # and "no installation candidate" on 9 and 10 Dec 2026, each passing on a rerun). Each try is cut off after 150
+      # seconds (it takes about 15) and a failed one runs once more, both inside the step's limit.
+      - name: Install Chromium's system libraries
+        timeout-minutes: 6
+        run: |
+          for attempt in 1 2; do
+            if timeout 150 pnpm --filter @terminal-dusk/app exec playwright install-deps chromium; then exit 0; fi
+            echo "Installing the system libraries failed (try $attempt of 2)."
+          done
+          exit 1
       - name: Install Chromium
         timeout-minutes: 6
-        run: pnpm --filter @terminal-dusk/app exec playwright install --with-deps chromium
+        run: pnpm --filter @terminal-dusk/app exec playwright install chromium
       - name: Playwright smoke tests, shard ${{ matrix.shard }} of 5
         env:
           SHARD: ${{ matrix.shard }}
@@ -271,6 +299,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
+      # The stack's ports (443xx, supabase/config.toml) lie inside Linux's temporary port range, so a connection could
+      # take one ("failed to bind host port 0.0.0.0:44324"). Reserved as the first step, before the checkout and the
+      # install open any; a port the runner held before the job can still collide, so the start below is tried twice.
+      - name: Reserve the stack's ports
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=44320-44329
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
@@ -287,10 +320,16 @@ jobs:
           # The served Edge Functions read only this git-ignored file, not the shell (src/migrations/localStack.ts).
           printf 'LOCAL_MAIL_URL=http://host.docker.internal:44324\nSEND_EMAIL_HOOK_SECRET=%s\n' "$SEND_EMAIL_HOOK_SECRET" \
             > supabase/functions/.env
-          # The stack's ports (443xx, supabase/config.toml) lie inside Linux's temporary port range, so a runner can
-          # already hold one ("failed to bind host port 0.0.0.0:44324"). Reserve them before the stack starts.
-          sudo sysctl -w net.ipv4.ip_local_reserved_ports=44320-44329
-          pnpm exec supabase start
+          # The ports were reserved in the job's first step; one the runner held from before can still block a start
+          # (or Docker's registry can refuse a pull), and each passed on a rerun. So a failed start shows what holds
+          # the ports, stops what it began and tries once more.
+          if ! pnpm exec supabase start; then
+            echo "The stack didn't start; what holds its ports, then one more try:"
+            sudo ss -tanp | grep -E ':4432[0-9]\b' || true
+            pnpm exec supabase stop --no-backup || true
+            sleep 15
+            pnpm exec supabase start
+          fi
           set -a
           eval "$(pnpm exec supabase status -o env)"
           set +a

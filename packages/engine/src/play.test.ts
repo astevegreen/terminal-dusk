@@ -160,6 +160,26 @@ describe("a rival's card, for its points", () => {
     expect(r.state.public.discard.at(-1)).toBe("s9");
     expect(r.state.public.pending).toMatchObject([{ side: "sae", kind: "playCardAs" }]);
   });
+  it.each([
+    ["before", ["points:lio:3"]],
+    ["after", ["points:lio:4"]],
+  ] as const)(
+    "the order still matters with no tech race open: an event that changes the spend gives %s %j",
+    (order, expected) => {
+      // The game has no tech race, so the race is closed to LIO; the event makes LIO's spends worth 1 less this turn.
+      const less = {
+        op: "modifier",
+        mod: { hook: "opsValue", side: "lio", add: -1 },
+        duration: { kind: "turnEnd" },
+      } as const;
+      const rs = withCards(sideCard("s9", 4, [less]));
+      const s = atLioPlay(rs, { lio: ["s9"] });
+      const waiting = applied(s, playAnswer(s, "lio", "s9", "points"), rs).state;
+      expect(pendingFor(waiting, "lio")).toMatchObject({ kind: "rivalEventOrder" });
+      const r = applied(waiting, orderAnswer(waiting, "lio", order), rs);
+      expect(story(r.events)).toEqual(expected);
+    },
+  );
   it("each choice in its event goes to the side its choose step names, never to whoever played the card", () => {
     const rs = withCards(sideCard("l9", 3, [choose("a", "lio"), choose("b", "sae")]));
     const s = atSaePlay(rs, { sae: ["l9"] });

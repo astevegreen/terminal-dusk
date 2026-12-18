@@ -102,8 +102,8 @@ export function selectStages(root, files) {
 
   return [
     ["type check", perPackage("typecheck")],
-    // The same tsc run suites.mjs starts before the suites, so a change that breaks tests/ fails here, in seconds.
-    ["tests type check", testsTypes && existsSync(path.join(root, "tests/tsconfig.json")) ? "pnpm exec tsc -p tests/tsconfig.json" : null],
+    // The same TypeScript 7 run suites.mjs starts before the suites, so a change that breaks tests/ fails here, in seconds.
+    ["tests type check", testsTypes && existsSync(path.join(root, "tests/tsconfig.json")) ? "node tools/tsc7.mjs -p tests/tsconfig.json" : null],
     ["lint", perPackage("lint")],
     ["tools lint", tools.length && existsSync(path.join(root, "eslint.config.js")) ? `pnpm exec eslint --format tools/eslint-formatter.mjs ${tools.join(" ")}` : null],
     ["boundary check", rootScript("boundaries")],

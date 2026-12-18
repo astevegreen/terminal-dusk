@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.e2e.json",
+    "typecheck": "node ../../tools/tsc7.mjs -p tsconfig.json && node ../../tools/tsc7.mjs -p tsconfig.e2e.json",
     "lint": "cd ../.. && eslint packages/app --format tools/eslint-formatter.mjs",
     "test": "vitest run",
     "test:stack": "node ../../tools/stack-lock.mjs vitest run src/transport/rehearsal.stack.test.ts",

@@ -95,7 +95,7 @@ function scoreLines(score) {
       `something else ${results.trackEnd.other}` +
       (results.trackEnd.credibility > 0 ? `, a credibility gap ${results.trackEnd.credibility}` : ""),
     `Track moved per game on average (positive favours SAE): by escalation crises ${score.moves.crisis}, by ` +
-      `credibility gaps ${score.moves.credibility}`,
+      `credibility gaps ${score.moves.credibility}; held back by the era scoring cap ${score.moves.capHeld ?? 0}`,
     "",
     "Score per era (averages over the games that scored it: points each side got, net swing = SAE minus LIO)",
     ...table([

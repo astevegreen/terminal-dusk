@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { copyFileSync, readFileSync, realpathSync, symlinkSync } from "node:fs";
 import path from "node:path";
 import { findSuites, parseArgs, planRun } from "./suites.mjs";
+import { tsc7Path } from "../tsc7.mjs";
 import { makeTempDir, writeFiles } from "../hooks/test-helpers.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
@@ -54,6 +55,7 @@ test("suites are the *.test.ts files anywhere under tests/<kind>/", () => {
 test("golden --update re-records through Vitest -u and GOLDEN_UPDATE", () => {
   const root = tempRoot({ "tests/golden/a.test.ts": "" });
   const [typecheck, vitest] = planRun(root, { kind: "golden", games: null, update: true }).steps;
+  assert.equal(typecheck.args[0], tsc7Path(), "TypeScript 7's compiler");
   assert.match(typecheck.args.join(" "), /tsc -p .*tests[\\/]tsconfig\.json$/);
   assert.deepEqual(vitest.args.slice(1), ["run", "--dir", "tests/golden", "-u"]);
   assert.deepEqual(vitest.env, { GOLDEN_UPDATE: "1" });
@@ -99,7 +101,9 @@ test("the real runner runs every golden suite in the repository, and they pass",
 test("the real runner passes and says so when tests/golden/ has no suites", () => {
   // A copy of the runner in an empty root: it finds its root from its own place, two folders up.
   const root = tempRoot({ "tests/golden/fixture.json": "{}" });
-  writeFiles(root, { "tools/gates/suites.mjs": readFileSync(path.join(ROOT, "tools/gates/suites.mjs"), "utf8") });
+  // With the compiler launcher it imports.
+  const copy = (file) => [file, readFileSync(path.join(ROOT, file), "utf8")];
+  writeFiles(root, Object.fromEntries(["tools/gates/suites.mjs", "tools/tsc7.mjs"].map(copy)));
   const r = runGolden(root);
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.equal(r.stdout, "No golden suites in tests/golden/ yet, so there is nothing to run.\n");

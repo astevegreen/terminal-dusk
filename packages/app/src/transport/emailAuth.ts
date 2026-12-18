@@ -2,10 +2,13 @@
 // code, trades the code for a session and refreshes that session, over an injected `fetch` like
 // remoteHttp.ts. Nothing here stores the session or reads the clock: the caller passes `now` and keeps the
 // session in Platform storage. No result carries the code, a failed call's tokens or Auth's raw text.
+import { realTimers } from "../online/timers.ts";
+import type { Timers } from "../online/timers.ts";
+import { REQUEST_TIMEOUT_MS, withTimeout } from "./remoteHttp.ts";
 import type { FetchLike, FetchReply } from "./remoteHttp.ts";
 
-/** Where Supabase Auth lives. */
-export type AuthEndpoint = { url: string; anonKey: string; fetch: FetchLike };
+/** Where Supabase Auth lives. `timers` runs the request time-out; real ones when left out. */
+export type AuthEndpoint = { url: string; anonKey: string; fetch: FetchLike; timers?: Timers };
 
 /** A signed-in session. `expiresAt` is in milliseconds, on the caller's clock. */
 export type Session = { accessToken: string; refreshToken: string; expiresAt: number; userId: string };
@@ -23,11 +26,15 @@ const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "obj
 const goodEmail = (email: string): boolean => email.split("@").length === 2 && !/\s/.test(email);
 const goodCode = (code: string): boolean => /^[0-9]{6}$/.test(code);
 
-/** POSTs a JSON body to Auth. Null means no usable reply: a thrown fetch or an unreadable body. */
+/** POSTs a JSON body to Auth. Null means no usable reply: a thrown or timed-out fetch, or an unreadable body. */
 async function post(e: AuthEndpoint, path: string, body: unknown): Promise<{ status: number; body: unknown } | null> {
   let reply: FetchReply;
   try {
-    reply = await e.fetch(`${e.url}${path}`, {
+    reply = await withTimeout(
+      e.fetch,
+      REQUEST_TIMEOUT_MS,
+      e.timers ?? realTimers,
+    )(`${e.url}${path}`, {
       method: "POST",
       headers: { apikey: e.anonKey, Accept: "application/json", "Content-Type": "application/json" },
       body: JSON.stringify(body),

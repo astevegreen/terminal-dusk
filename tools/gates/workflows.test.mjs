@@ -3,7 +3,7 @@
 // change; and a green nightly run closes the failure issue. Read as text: the repo has no YAML parser.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { selectStages } from "./gate.mjs";
 
@@ -106,8 +106,8 @@ test("the test count fails closed: its job runs on every event, and the compare 
   assert.match(job, DOCS_SKIP);
   const count = steps(job).find((s) => /test-count\.mjs --compare/.test(s));
   assert.match(count, /if: github\.event_name == 'pull_request'\n/, "the compare is skipped on no pull request");
-  // The compare's last line runs whether or not the base counts came from the cache.
-  assert.match(count, /\n {10}fi\n {10}node tools\/gates\/test-count\.mjs --compare "\$counts"/);
+  // The compare's last lines run whether or not the base counts came from main's run.
+  assert.match(count, /\n {10}fi\n {10}unchanged\n {10}node tools\/gates\/test-count\.mjs --compare "\$counts"/);
 });
 
 test("base counts come from main's own push run, never a cache a pull request could write, and else from the base", () => {
@@ -143,7 +143,7 @@ test("base counts come from main's own push run, never a cache a pull request co
   );
   assert.match(
     count,
-    /else\n\s+git worktree add --detach "\$RUNNER_TEMP\/base" "\$BASE_SHA"\n\s+pnpm --dir "\$RUNNER_TEMP\/base" install --frozen-lockfile\n\s+node tools\/gates\/test-count\.mjs --root "\$RUNNER_TEMP\/base" --save "\$counts"\n\s+fi/,
+    /else\n\s+git worktree add --detach "\$RUNNER_TEMP\/base" "\$BASE_SHA"\n\s+pnpm --dir "\$RUNNER_TEMP\/base" install --frozen-lockfile\n\s+unchanged\n\s+node tools\/gates\/test-count\.mjs --root "\$RUNNER_TEMP\/base" --save "\$counts"\n\s+fi/,
   );
 });
 
@@ -172,28 +172,85 @@ test("the test count has what it reads: the base commit in its checkout, and the
   assert.ok(job.includes(`> "${events}"`), `${id}: nothing in the job writes ${events}`);
 });
 
-test("the held-label history is fingerprinted before the install and checked before the compare reads it", () => {
+test("the held-label history and the counting code are fingerprinted before the install and checked before each count", () => {
   const [, job] = [...jobs(read("ci.yml"))].find(([, text]) => /test-count\.mjs --compare/.test(text));
   const all = steps(job);
   const fetched = all.findIndex((s) => /pr-events\.ndjson"\n/.test(s) && /sha256sum/.test(s));
   const install = all.findIndex((s) => name(s) === "Install");
   const compare = all.findIndex((s) => /test-count\.mjs --compare/.test(s));
   assert.ok(fetched >= 0 && fetched < install && install < compare, "fetch, then install, then compare");
-  assert.match(all[compare], /sha256sum -c -/);
+  // Both fingerprints are outputs of the token step, which no later step can change.
+  const held = all[fetched];
+  assert.match(held, /\n {8}id: held\n/);
+  assert.match(held, /echo "events-sha256=\$\(sha256sum "\$RUNNER_TEMP\/pr-events\.ndjson" \| cut -d' ' -f1\)" >> "\$GITHUB_OUTPUT"/);
+  assert.match(
+    held,
+    /echo "code-sha256=\$\(\/usr\/bin\/sha256sum tools\/gates\/test-count\.mjs tools\/gates\/count-reporter\.mjs \| \/usr\/bin\/sha256sum \| cut -c1-64\)" >> "\$GITHUB_OUTPUT"/,
+  );
+  const check = all[compare];
+  assert.match(check, /\n {10}EVENTS_SHA256: \$\{\{ steps\.held\.outputs\.events-sha256 \}\}\n/);
+  assert.match(check, /\n {10}CODE_SHA256: \$\{\{ steps\.held\.outputs\.code-sha256 \}\}\n/);
+  // By full path: a folder an install script put on the PATH can't supply a fake sha256sum.
+  assert.ok(check.includes('| /usr/bin/sha256sum -c - ||'), "the events are not checked with /usr/bin/sha256sum -c");
+  assert.doesNotMatch(check, /(?<!\/usr\/bin\/)sha256sum/, "a sha256sum found on the PATH");
+  assert.match(
+    check,
+    /code=\$\(\/usr\/bin\/sha256sum tools\/gates\/test-count\.mjs tools\/gates\/count-reporter\.mjs \| \/usr\/bin\/sha256sum\)\n\s+if \[ "\$\{code%% \*\}" != "\$CODE_SHA256" \]; then .*exit 1; fi\n/,
+  );
+  // Checked again right before every count: the base's own install runs inside this step.
+  const lines = check.split("\n").map((l) => l.trim());
+  const counts = lines.flatMap((l, i) => (l.startsWith("node tools/gates/test-count.mjs") ? [i] : []));
+  assert.equal(counts.length, 2);
+  for (const i of counts) assert.equal(lines[i - 1], "unchanged", `no check before: ${lines[i]}`);
 });
 
-test("the e2e job caches the Playwright browser by version and limits its install step", () => {
+test("the Actions cache holds only the Playwright browser, never anything a check reads to pass or fail", () => {
+  const files = readdirSync(path.join(ROOT, ".github", "workflows")).filter((f) => /\.ya?ml$/.test(f));
+  assert.ok(files.includes("ci.yml"));
+  for (const file of files) {
+    for (const [id, job] of jobs(read(file))) {
+      // setup-node's own `cache:` input writes the Actions cache too.
+      assert.doesNotMatch(job, /^ *cache:/m, `${file} ${id} caches through setup-node`);
+      for (const step of steps(job).filter((s) => /uses: actions\/cache(\/\w+)?@/.test(s))) {
+        assert.equal(`${file} ${id} ${/path: (.*)/.exec(step)?.[1]}`, "ci.yml e2e ~/.cache/ms-playwright");
+      }
+    }
+  }
+  assert.match(jobs(read("ci.yml")).get("e2e"), /# .*never cache anything a check reads/i);
+});
+
+test("the e2e job caches the Playwright browser by version, and installs apt's libraries apart, tried twice", () => {
   const e2e = jobs(read("ci.yml")).get("e2e");
   assert.match(e2e, /uses: actions\/cache@[0-9a-f]{40} /);
   assert.match(e2e, /path: ~\/\.cache\/ms-playwright/);
   assert.match(e2e, /key: playwright-\$\{\{ runner\.os \}\}-\$\{\{ steps\.playwright\.outputs\.version \}\}/);
-  assert.match(e2e, /name: Install Chromium\n\s+timeout-minutes: \d+\n/);
+  const all = steps(e2e);
+  const libs = all.find((s) => name(s) === "Install Chromium's system libraries");
+  assert.ok(libs, "no step of its own for the system libraries");
+  assert.match(libs, /\n {8}timeout-minutes: \d+\n/);
+  // Each try is cut off on its own, so a hung apt leaves time for the second.
+  assert.match(
+    libs,
+    /for attempt in 1 2; do\n\s+if timeout \d+ pnpm --filter @terminal-dusk\/app exec playwright install-deps chromium; then exit 0; fi\n.*\n\s+done\n\s+exit 1\n/,
+  );
+  const browser = all.find((s) => name(s) === "Install Chromium");
+  assert.match(browser, /\n {8}timeout-minutes: \d+\n/);
+  assert.match(browser, /run: pnpm --filter @terminal-dusk\/app exec playwright install chromium\n/);
+  const tests = all.findIndex((s) => /test:e2e/.test(s));
+  assert.ok(all.indexOf(libs) < all.indexOf(browser) && all.indexOf(browser) < tests, "libraries, browser, tests");
 });
 
 test("the database job applies every migration and fails when the stack gave no keys", () => {
   const db = jobs(read("ci.yml")).get("db");
-  // The stack's 443xx ports are reserved before it starts, so a runner's temporary port can't hold one.
-  assert.match(db, /ip_local_reserved_ports=44320-44329\n\s+pnpm exec supabase start/);
+  // The stack's 443xx ports are reserved as the job's first step, before the checkout or the install opens a
+  // connection that could take one as its temporary port, and nowhere else.
+  assert.match(steps(db)[0], /\n {8}run: sudo sysctl -w net\.ipv4\.ip_local_reserved_ports=44320-44329\n/);
+  assert.equal(db.match(/ip_local_reserved_ports/g).length, 1);
+  // A port held from before the job can still collide, so a failed start stops what it began and tries once more.
+  const retry = /\n( +)if ! pnpm exec supabase start; then\n([^]*?)\n\1fi\n/.exec(db);
+  assert.ok(retry, "no second try of supabase start");
+  const again = retry[2].split("\n").map((l) => l.trim()).filter((l) => !/^(#|echo |sudo ss |sleep )/.test(l));
+  assert.deepEqual(again, ["pnpm exec supabase stop --no-backup || true", "pnpm exec supabase start"]);
   assert.match(db, /pnpm test:migrations/);
   assert.match(db, /pnpm test:stack/);
   assert.match(db, /stack tests would not run"\n\s+exit 1/);

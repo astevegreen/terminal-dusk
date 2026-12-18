@@ -8,7 +8,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "node ../../tools/tsc7.mjs -p tsconfig.json",
     "lint": "cd ../.. && eslint packages/ai --format tools/eslint-formatter.mjs",
     "test": "vitest run"
   },

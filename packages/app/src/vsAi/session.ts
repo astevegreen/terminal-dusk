@@ -133,9 +133,13 @@ export function createVsAiSession(options: VsAiOptions): VsAiSession {
     if (restoring || stopped || !options.onSave) return;
     const saved = options.onSave(frame.view.public.status.kind === "active" ? made.value.moves() : null);
     if (!(saved instanceof Promise)) return;
-    void saved.then((kept: unknown) => {
-      if (!kept && !stopped && !snapshot.saveRefused) publish({ saveRefused: true });
-    });
+    const refused = (): void => {
+      if (!stopped && !snapshot.saveRefused) publish({ saveRefused: true });
+    };
+    // A save that fails outright (a rejected promise) is refused too, never an unhandled rejection.
+    saved.then((kept: unknown) => {
+      if (!kept) refused();
+    }, refused);
   };
   const names: Omit<GameNames, keyof MapNames> = { card: options.label ?? cardName, era: eraText };
 
@@ -233,8 +237,21 @@ export function createVsAiSession(options: VsAiOptions): VsAiSession {
       if (stopped || !frame || !decision) return;
       // A new answer clears the last refusal, so a repeated refusal shows again rather than looking unchanged.
       if (snapshot.refusal !== null) publish({ refusal: null });
-      const result = await humanTransport.submit({ decisionId: decision.id, expectedSeq: frame.seq, value });
-      if (!stopped && !result.ok) publish({ refusal: result.error.code });
+      let seq = frame.seq;
+      for (;;) {
+        const result = await humanTransport.submit({ decisionId: decision.id, expectedSeq: seq, value });
+        if (stopped || result.ok) return;
+        // On a decision both sides answer at once, the AI's answer can reach the match between the tap and this
+        // submission and move the seq on. The tap still answers the same waiting decision, so it is sent again
+        // against the newer frame, as the AI's own answers are (send above).
+        const latest = snapshot.frame;
+        if (result.error.code === "staleSeq" && latest && latest.seq > seq && latest.decision?.id === decision.id) {
+          seq = latest.seq;
+          continue;
+        }
+        publish({ refusal: result.error.code });
+        return;
+      }
     },
     replay() {
       const archive = made.value.archive();

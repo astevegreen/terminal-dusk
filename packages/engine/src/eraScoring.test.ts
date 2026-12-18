@@ -210,6 +210,33 @@ describe("the cap on how far one era scoring moves the track (#1096)", () => {
     expect(state.public.score).toBe(-10);
   });
 
+  it("says the cap held with a scoringCapped event after the last move: the cap and the whole worth", () => {
+    const capEvents = (events: readonly GameEvent[]) => events.filter((e) => e.kind === "scoringCapped");
+    const lio = endEra1(capped(10), sweep("lio")).events;
+    expect(capEvents(lio)).toEqual([{ kind: "scoringCapped", visibility: "public", cap: 10, worth: -14 }]);
+    const after = lio.findIndex((e) => e.kind === "scoringCapped");
+    expect(lio.slice(0, after).at(-1)).toEqual(moved(-8, -10));
+    expect(capEvents(endEra1(capped(10), sweep("sae")).events)).toEqual([
+      { kind: "scoringCapped", visibility: "public", cap: 10, worth: 14 },
+    ]);
+  });
+
+  it("has no scoringCapped event when the cap did not hold at the end, or the scenario has none", () => {
+    const capEvents = (events: readonly GameEvent[]) => events.filter((e) => e.kind === "scoringCapped");
+    expect(capEvents(endEra1(capped(8), { delta: { lio: 2 }, foxtrot: { lio: 1 } }).events)).toEqual([]);
+    // Held at -6 after east, then pulled back to -2 by north: the scoring ends inside the cap.
+    const back = endEra1(capped(6), { delta: { lio: 2 }, foxtrot: { lio: 1 }, charlie: { sae: 3 } });
+    expect(capEvents(back.events)).toEqual([]);
+    const none = endEra1(scoringMap({ ...SCORING, track: { end: 30, start: 0 } }), sweep("lio"));
+    expect(capEvents(none.events)).toEqual([]);
+  });
+
+  it("has no scoringCapped event when a capped scoring reaches a side's end and wins", () => {
+    // From 22, SAE's 14 steps are held to 10 and reach 30, the end: the game is over, nothing was held back.
+    const { events } = endEra1(capped(10, 22), sweep("sae"));
+    expect(events.some((e) => e.kind === "scoringCapped")).toBe(false);
+  });
+
   it("keeps the sign for either side: SAE's 14 steps move the track 10 its way", () => {
     expect(endEra1(capped(10), sweep("sae")).state.public.score).toBe(10);
   });

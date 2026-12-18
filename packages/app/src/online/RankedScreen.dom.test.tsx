@@ -3,7 +3,7 @@
 // 15 s poll loop (with fake timers), the game that started, "Open the game" handing over to the online game, and
 // "Play the AI while you wait" taking the app to the game against the AI. Each fails if that wiring is reverted.
 import { act } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { App } from "../App.tsx";
 import { settle, testScreen } from "../test/screen.ts";
 import { fakeTimers } from "../transport/test/remoteGame.ts";
@@ -18,6 +18,8 @@ import type { SignIn, SignInSnapshot } from "./signIn.ts";
 import { OTHER, PLAYER, TOKEN, createFakeLobby } from "./test/fakeLobby.ts";
 import { matchRow } from "./test/lobbyRig.ts";
 import { TICKET } from "./test/rankedRig.ts";
+import { OnlineScreen, VsAiScreen } from "../lazyScreens.tsx";
+import { preloadOnly } from "../test/preloadOnly.ts";
 
 const { screen, render, button, press } = testScreen();
 
@@ -164,6 +166,9 @@ describe("from the lobby to a ranked game", () => {
 });
 
 describe("the app's Play the AI link", () => {
+  // The screens this test opens are fetched first (#1184), so its checks after each press see them at once; on a busy
+  // PC the game against the AI's screen took longer than one tick to arrive, and the ranked screen was still there.
+  beforeAll(() => preloadOnly(OnlineScreen, VsAiScreen));
   it("opens the game against the AI from the ranked screen", async () => {
     const w = world();
     w.fake.answerNext({ status: 200, body: [] });

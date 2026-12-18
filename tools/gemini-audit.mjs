@@ -2,6 +2,7 @@
 // Gemini never gets GitHub access or write permission; a failed run posts one "skipped" line.
 // Usage: node tools/gemini-audit.mjs specs <issue numbers...> | pr <n> [--asked "<owner's words>"] | prs | weekly |
 // narrative [--dry-run]
+// `owed <n...>` audits the merged pull requests on CLAUDE.md's "agy audit owed" list in one agy call (gemini/owed.mjs).
 // `pr <n>` is the merge gate (tools/gemini/rails.mjs): it audits one pull request, asks the rail question in the same
 // call when the diff touches a rail, posts the answer, and prints one line of JSON with the verdict (merge, fix, hold
 // or retry). It runs last, after the reviewer, CI and Sonar (CLAUDE.md, Finishing), and spends agy's quota only
@@ -19,45 +20,32 @@ import {
   askModel,
   buildPrompt,
   byLine,
-  carryOver,
-  deltaPreamble,
-  diffStats,
   pickDepth,
   readLedger,
   reviewModels,
-  skipReason,
 } from "./gemini/agy.mjs";
-import { CUT_LINE, NO_API, apiFor } from "./gemini/gemini-api.mjs";
-import {
-  decide,
-  everStopped,
-  priorVerdict,
-  railHits,
-  readVerdict,
-  reusableVerdict,
-  verdictMarker,
-} from "./gemini/rails.mjs";
+import { apiFor } from "./gemini/gemini-api.mjs";
+import { REPO, askOnce, askedFor, ledgerLine, plan, prMaterial } from "./gemini/pr-plan.mjs";
+import { decide, everStopped, priorVerdict, readVerdict, reusableVerdict, verdictMarker } from "./gemini/rails.mjs";
 import {
   comment,
   comments,
   createIssue,
-  deltaSince,
   is403,
   issue,
   openIssues,
   openPullRequests,
   pullRequest,
 } from "./github-rest.mjs";
-import { linkedSpec, specText } from "./gemini/spec-text.mjs";
+import { auditOwed } from "./gemini/owed.mjs";
+import { specText } from "./gemini/spec-text.mjs";
 import { collaborators, fromFork, signedInLogin, trustedComment, trustedIssue } from "./github-trust.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const MARKER = "<!-- gemini-audit -->";
-const MAX_DIFF = 200_000;
 const USAGE =
-  'usage: node tools/gemini-audit.mjs specs <n...> | pr <n> [--asked "<owner\'s words>"] | prs | weekly | narrative [--dry-run]';
-// The ledger names the repository, since every repo on this PC writes to the one file.
-export const REPO = "astevegreen/terminal-dusk";
+  'usage: node tools/gemini-audit.mjs specs <n...> | pr <n> [--asked "<owner\'s words>"] | owed <n...> | prs | weekly | narrative [--dry-run]';
+export { REPO };
 const PINNED = { weekly: "Gemini weekly audit", narrative: "How the code is organised" };
 
 const argv = process.argv.slice(2);
@@ -197,81 +185,8 @@ function specs() {
   }
 }
 
-// The task spec, description and diff of pull request `pr`, as one material file.
-function prMaterial(pr, diff, ghRun) {
-  const linked = /\b(?:closes|fixes|resolves)\s+#(\d+)/i.exec(pr.body ?? "")?.[1];
-  const spec = linked ? linkedSpec(linked, ghRun) : 'No linked task spec (no "Closes #n" in the pull request).\n';
-  const cut = diff.length > MAX_DIFF ? `${diff.slice(0, MAX_DIFF)}\n${CUT_LINE}\n` : diff;
-  return `# Task spec\n\n${spec}\n# Pull request #${pr.number}\n\n${pr.body ?? ""}\n\n# Diff\n\n\`\`\`diff\n${cut}\`\`\`\n`;
-}
-
-// The rail part of the material: the owner's own words, when they asked for a loosening (`--asked`), so the rail
-// question flags only loosening beyond them (tools/gemini/prompts/rail-audit.md).
-const askedFor = (asked) =>
-  `# What the owner asked for, in their own words\n\n${asked?.trim() || "No owner's words were given: every loosening counts."}\n\n`;
-
-// The ledger line for one review, written once its verdict is known.
-const ledgerLine = (pr, sha, mode, verdict, answer = {}) => ({
-  repo: REPO,
-  pr,
-  sha,
-  mode,
-  depth: answer.depth ?? null,
-  model: answer.model ?? null,
-  passed: (answer.passed ?? []).map((p) => p.model),
-  seconds: answer.seconds ?? 0,
-  tokens: answer.tokens ?? null,
-  verdict,
-});
-
 const LEDGER = { read: readLedger, append: appendLedger };
-const deep = (stats) => pickDepth({ kind: "change", ...stats }).depth === "deep";
-const merged = (sha, why, extra = {}) => ({ sha, verdict: "merge", blockers: [], notes: [], why, ...extra });
-
-// What agy reads for this commit: { verdict, mode } when no call is needed (a skip or a carry-over), else
-// { diff, stats, hits, mode, preamble }: the whole pull request, or the delta since `prior` (agy.mjs, carryOver).
-// stopped: agy once said fix or hold on this pull request (rails.mjs, everStopped), so it is never skipped.
-function plan(pr, diff, prior, stopped, ghArgs) {
-  const sha = pr.headRefOid;
-  const stats = diffStats(diff);
-  const hits = railHits(diff);
-  const skip =
-    !stopped && skipReason(stats, { deep: deep(stats), rails: hits.length > 0, author: pr.author?.login ?? "" });
-  if (skip) {
-    const why = `agy skipped: ${skip}; the reviewer, CI and Sonar still decide`;
-    return { mode: "skip", verdict: merged(sha, why, { skipped: true }) };
-  }
-  const whole = { diff, stats, hits, mode: "full", preamble: "" };
-  const delta = prior ? deltaSince(ghArgs, prior.sha, sha) : null;
-  if (!delta) return whole;
-  const part = { diff: delta.diff, stats: diffStats(delta.diff), hits: railHits(delta.diff) };
-  const next = carryOver(prior, part.stats, { deep: deep(part.stats), rails: part.hits.length > 0 });
-  if (next.mode === "carry") return { mode: "carry", verdict: merged(sha, next.why, { from: prior.sha }) };
-  // A delta that touches a rail gets the whole pull request, so the rail question sees every rail edit together. A
-  // delta that touches none needs no rail question: the verdict it builds on is a merge or a fix, and a rail audit
-  // that found a loosening would have made it a hold, which is never built on.
-  if (next.mode === "delta" && !part.hits.length)
-    return { ...part, mode: "delta", preamble: `${deltaPreamble(prior)}\n` };
-  return whole;
-}
-
-// One call. On a rail change it also asks the rail question (rail-audit.md, appended), answered by Opus or Gemini's
-// fast models, never Sonnet (agy.mjs, ORDERS.rail); with none of them available it can't run, and the verdict is
-// retry. It never goes to the Gemini API, which sees only the diff and the rules files: rails wait for agy (owner,
-// 7 Nov: "Rails wait for the PC"). { ok: true, ...answer } or { ok: false, error, seconds, tokens }.
-function askOnce(ask, material, what, hits) {
-  // The rail files make it a deep review, so the by-line says so.
-  const opts = hits.length
-    ? { also: "rail-audit", order: "rail", api: NO_API, deepPaths: hits.map((h) => h.file) }
-    : undefined;
-  try {
-    return { ok: true, ...ask("pr-audit", material, what, opts) };
-  } catch (err) {
-    return { ok: false, error: err.message, seconds: err.seconds, tokens: err.tokens };
-  }
-}
-
-const IO = { gh, ask: askGemini, post, me: signedIn };
+const IO = { gh, ask: askGemini, post, me: signedIn, report };
 
 // The merge gate for one pull request: agy's review, with the rail question in the same call when the diff touches a
 // rail. In order:
@@ -377,6 +292,9 @@ if (import.meta.main) {
     if (mode === "specs") specs();
     else if (mode === "pr" && /^\d+$/.test(numbers[0] ?? "") && (at < 0 || ASKED?.trim()))
       console.log(JSON.stringify(auditPr(Number(numbers[0]))));
+    else if (mode === "owed")
+      for (const r of auditOwed(numbers, { ...IO, ledger: LEDGER }, { asked: ASKED, dry: DRY }))
+        console.log(JSON.stringify(r));
     else if (mode === "prs") auditDuePrs();
     else if (mode === "weekly") repoWide("weekly-audit", "weekly");
     else if (mode === "narrative") repoWide("narrative", "how the code is organised,");

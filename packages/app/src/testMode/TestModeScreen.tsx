@@ -100,6 +100,7 @@ export function TestModeView({
           everyChoice
           refusal={snapshot.refusal}
           menu={viewers}
+          pageHasTitle
         />
       )}
     </GamePage>

@@ -37,21 +37,28 @@ export type ScoringEntry = {
 
 /**
  * The scoring in a frame's events, or null when no region scored. A region's own move is the `scoreChanged` that
- * follows it, when the sides' points differ (an equal region never moves the track: a `scoreChanged` after it belongs
- * to the tech race bonus that ends the era's scoring).
+ * follows it, when the region moved the track: its sides' points differ, and with the era's `cap` (the map's
+ * `scoring.maxMove`) the running worth held to the cap changed, as the engine moves it (scoring.ts). Otherwise a
+ * `scoreChanged` after it belongs to the tech race bonus that ends the era's scoring.
  */
-export function scoringBatch(events: readonly GameEvent[]): ScoringBatch | null {
+export function scoringBatch(events: readonly GameEvent[], cap = Infinity): ScoringBatch | null {
   const regions: ScoredRegion[] = [];
   const moves: ScoreChanged[] = [];
+  const held = (worth: number): number => Math.max(-cap, Math.min(cap, worth));
+  let worth = 0;
+  /** Whether the last region moved the track, so the next `scoreChanged` is its own. */
+  let owesMove = false;
   for (const event of events) {
     if (event.kind === "regionScored") {
       regions.push({ region: event.region, lio: event.lio, sae: event.sae, move: null });
+      const before = worth;
+      worth += event.sae - event.lio;
+      owesMove = held(worth) !== held(before);
     } else if (event.kind === "scoreChanged") {
       moves.push(event);
       const last = regions.at(-1);
-      if (last?.move === null && last.lio !== last.sae) {
-        last.move = { from: event.from, to: event.to };
-      }
+      if (last !== undefined && owesMove) last.move = { from: event.from, to: event.to };
+      owesMove = false;
     }
   }
   if (regions.length === 0) return null;
