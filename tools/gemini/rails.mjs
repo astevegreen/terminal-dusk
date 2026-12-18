@@ -185,8 +185,7 @@ export function owedVerdict(comments, mergeCommit, me) {
   const v = comments
     .filter(mine)
     .map((c) => readVerdict(c.body))
-    .filter((x) => x?.owedAt === mergeCommit)
-    .at(-1);
+    .findLast((x) => x?.owedAt === mergeCommit);
   return v && v.verdict !== "retry" ? v : null;
 }
 
