@@ -3,6 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { checkOf, closesOf, depsOf, loadSnapshot } from "./snapshot.mjs";
+import { ownerAnswer } from "./rules.mjs";
 import { octoberRepo, restComment, restGh, restIssue, restPr } from "./rest.fake.mjs";
 
 const NOW = new Date("2026-10-21T12:00:00Z");
@@ -169,6 +170,27 @@ test("an open issue's comments are read across pages, in order, with their time"
     createdAt: "2026-10-21T10:01:00Z",
     body: "c1",
   });
+});
+
+test("a comment in the owner's name posted through a GitHub App (a cloud session) is an agent's, never the owner's answer", () => {
+  const ask = restComment(
+    "greenbean-agent[bot]",
+    "NONE",
+    "Blocked: which colour?",
+    "2026-10-21T09:00:00Z",
+    "greenbean-agent",
+  );
+  const viaApp = restComment("astevegreen", "OWNER", "Blocked: or red?", "2026-10-21T10:00:00Z", "claude");
+  const own = restComment("astevegreen", "OWNER", "blue", "2026-10-21T11:00:00Z");
+  const answer = (comments) => {
+    const S = load(restGh({ issues: [restIssue({ number: 5, title: "t", labels: ["blocked"], comments })] }).gh);
+    return [S.issues[0].comments.map((c) => c.author), ownerAnswer(S.issues[0], S)?.body ?? null];
+  };
+  assert.deepEqual(answer([ask, viaApp]), [["greenbean-agent[bot]", "astevegreen via claude"], null]);
+  assert.deepEqual(answer([ask, viaApp, own]), [
+    ["greenbean-agent[bot]", "astevegreen via claude", "astevegreen"],
+    "blue",
+  ]);
 });
 
 test("an open issue or pull request listed with no comments gets no comments call; one with comments still does", () => {

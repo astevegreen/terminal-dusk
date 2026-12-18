@@ -53,6 +53,13 @@ test("only a held label the owner added counts", () => {
   assert.equal(heldByOwner([], "astevegreen"), false);
 });
 
+test("a held label added through a GitHub App on the owner's behalf (a cloud session) is not the owner's", () => {
+  const viaApp = { ...event("labeled", "astevegreen"), performed_via_github_app: { slug: "claude" } };
+  assert.equal(heldByOwner([viaApp], "astevegreen"), false);
+  assert.equal(heldByOwner([event("labeled", "astevegreen"), viaApp], "astevegreen"), false);
+  assert.equal(heldByOwner([{ ...event("labeled", "astevegreen"), performed_via_github_app: null }], "astevegreen"), true);
+});
+
 test("the latest change to the held label decides", () => {
   const owner = event("labeled", "astevegreen");
   assert.equal(heldByOwner([owner, event("unlabeled", "greenbeanbot")], "astevegreen"), false);

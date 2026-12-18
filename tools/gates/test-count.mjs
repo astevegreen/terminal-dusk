@@ -151,13 +151,17 @@ export function compareCounts(base, head, { held = false } = {}) {
 }
 
 // GitHub issue events for the pull request, oldest first. Held counts only while the latest change to the
-// held label is the owner adding it; a held label the night shift added or removed doesn't count.
+// held label is the owner adding it; a held label the agents' App added or removed doesn't count, nor one added in
+// the owner's name through a GitHub App (performed_via_github_app: a cloud session). It can't tell the owner from an
+// agent whose gh is signed in as the owner, so agents' gh signs in as their App (`gh auth switch` is denied).
 export function heldByOwner(events, owner) {
   const last = events
     .filter((e) => (e.event === "labeled" || e.event === "unlabeled") && e.label?.name?.toLowerCase() === "held")
     .toSorted((a, b) => byText(a.created_at ?? "", b.created_at ?? ""))
     .at(-1);
-  return last?.event === "labeled" && last.actor?.login?.toLowerCase() === owner.toLowerCase();
+  return (
+    last?.event === "labeled" && last.actor?.login?.toLowerCase() === owner.toLowerCase() && !last.performed_via_github_app
+  );
 }
 
 // One event per line, as `gh api --jq '.[] | tojson'` prints them.
