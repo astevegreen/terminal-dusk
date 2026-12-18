@@ -4,8 +4,8 @@
 import { NO_API } from "./gemini-api.mjs";
 import { ledgerLine, prMaterial } from "./pr-plan.mjs";
 import { diffStats } from "./agy.mjs";
-import { decide, railHits } from "./rails.mjs";
-import { pullRequest } from "../github-rest.mjs";
+import { decide, owedVerdict, railHits, readVerdict, verdictMarker } from "./rails.mjs";
+import { comments, pullRequest } from "../github-rest.mjs";
 import { fromFork } from "../github-trust.mjs";
 
 const MAX_TOTAL = 200_000;
@@ -16,19 +16,43 @@ export function sectionOf(response, n) {
   return heading.exec(response ?? "")?.[0].trim();
 }
 
-// io: { gh, ask, post, report, ledger } as gemini-audit.mjs wires them (the tests stand in for each). Returns the
-// results, one { pr, verdict, blockers, notes, why, rails } per number, in the order given.
-export function auditOwed(numbers, io, { asked = "", dry = false } = {}) {
-  if (!numbers.length || !numbers.every((n) => /^\d+$/.test(n))) throw new Error("owed needs pull request numbers");
-  const ids = [...new Set(numbers.map(Number))];
+// Reads each pull request, which must be merged and from this repository, and sets apart those already audited at
+// their merge commit (`done`, with their earlier verdict) from those to audit now (`prs`, with diff and rails).
+function collect(ids, io) {
   const ghArgs = (args) => io.gh(...args);
-  const prs = ids.map((n) => {
+  const done = [];
+  const prs = [];
+  for (const n of ids) {
     const pr = pullRequest(ghArgs, n);
     // The repository is public: a stranger's diff and description never reach agy.
     if (fromFork(pr)) throw new Error(`pull request #${pr.number} is from a fork, so it is not audited`);
+    if (!pr.merged) throw new Error(`pull request #${pr.number} is not merged: use \`pr ${n}\` for it`);
+    // Who this script posts as is asked only when a comment carries a verdict, as `pr <n>` does.
+    const said = comments(ghArgs, n);
+    const old = said.some((c) => readVerdict(c.body)) ? owedVerdict(said, pr.mergeCommit, io.me()) : null;
+    if (old) {
+      done.push({ pr: pr.number, ...old, skipped: true });
+      continue;
+    }
     const diff = io.gh("pr", "diff", String(n));
-    return { pr, diff, stats: diffStats(diff), hits: railHits(diff) };
-  });
+    prs.push({ pr, diff, stats: diffStats(diff), hits: railHits(diff) });
+  }
+  return { done, prs };
+}
+
+// io: { gh, ask, post, report, ledger } as gemini-audit.mjs wires them (the tests stand in for each). Returns the
+// results, one { pr, verdict, blockers, notes, why, rails } per number, in the order given; a pull request already
+// audited at its merge commit gives its earlier verdict with `skipped: true` and costs no agy call.
+// asked: the owner's words, for ONE pull request. Words shared by a batch would let a loosening the owner asked for in
+// one pull request pass in another, so more than one is refused (`pr` mode has the same check for blank words).
+export function auditOwed(numbers, io, { asked = "", dry = false } = {}) {
+  if (!numbers.length || !numbers.every((n) => /^\d+$/.test(n))) throw new Error("owed needs pull request numbers");
+  const ids = [...new Set(numbers.map(Number))];
+  if (asked && !asked.trim()) throw new Error("--asked needs the owner's words");
+  if (asked && ids.length > 1)
+    throw new Error("--asked goes with one pull request: run owed once for each pull request the words are about");
+  const { done, prs } = collect(ids, io);
+  if (!prs.length) return done;
   const share = Math.floor(MAX_TOTAL / prs.length);
   const asking = asked.trim() || "No owner's words were given: every loosening counts.";
   const material = prs
@@ -62,21 +86,28 @@ export function auditOwed(numbers, io, { asked = "", dry = false } = {}) {
     const verdict = decide({ review, rail: rails.length ? review : null, hits: rails });
     const names = rails.map((h) => h.file).join(", ");
     const and = rails.length ? ` and rails (${names})` : "";
-    const label = `merged pull request${and}, audited late in one call with ${ids.length} pull request(s)`;
+    const label = `merged pull request${and}, audited late in one call with ${prs.length} pull request(s)`;
+    // The marker makes a later `pr <n>` on this commit reuse the verdict (reusableVerdict); owedAt is what `owed` reads.
+    const marked = { sha: pr.headRefOid, owedAt: pr.mergeCommit, ...verdict };
     io.post(
       "pr",
       pr.number,
       [
+        verdictMarker(marked),
         review.ok ? io.report(label, review) : `Gemini audit skipped: ${review.error}`,
         `**Verdict: ${verdict.verdict}**: ${verdict.why}.`,
       ].join("\n\n"),
     );
     return { pr: pr.number, ...verdict, rails: rails.map((h) => h.file) };
   });
-  // One call, one ledger line, under the first number, with the worst verdict of the lot.
-  if (!dry) {
-    const worst = ["hold", "fix", "retry", "merge"].find((v) => results.some((r) => r.verdict === v));
-    io.ledger.append(ledgerLine(prs[0].pr.number, prs[0].pr.headRefOid, "owed", worst, answer.ok ? answer : {}));
-  }
-  return results;
+  // One agy call, one ledger line for each pull request with its own verdict. The call's seconds and tokens are on
+  // the first line only, so the quota ledger does not count them once per pull request.
+  if (!dry)
+    results.forEach((r, k) => {
+      const { pr } = prs[k];
+      const base = answer.ok ? answer : {};
+      const spent = k === 0 ? base : { ...base, seconds: 0, tokens: null };
+      io.ledger.append(ledgerLine(pr.number, pr.headRefOid, "owed", r.verdict, spent));
+    });
+  return ids.map((n) => results.find((r) => r.pr === n) ?? done.find((d) => d.pr === n));
 }

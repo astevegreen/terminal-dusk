@@ -292,7 +292,7 @@ if (import.meta.main) {
     if (mode === "specs") specs();
     else if (mode === "pr" && /^\d+$/.test(numbers[0] ?? "") && (at < 0 || ASKED?.trim()))
       console.log(JSON.stringify(auditPr(Number(numbers[0]))));
-    else if (mode === "owed")
+    else if (mode === "owed" && (at < 0 || ASKED?.trim()))
       for (const r of auditOwed(numbers, { ...IO, ledger: LEDGER }, { asked: ASKED, dry: DRY }))
         console.log(JSON.stringify(r));
     else if (mode === "prs") auditDuePrs();

@@ -27,7 +27,7 @@ const answering = (out) => {
 };
 const pr = (head) => ({ number: 5, body: null, head: { sha: "abc", repo: head }, base: { repo: OURS } });
 
-test("pullRequest reads the number, body, head commit, author and whether the branch is in a fork", () => {
+test("pullRequest reads the number, body, head commit, author, merge state and whether the branch is in a fork", () => {
   const { gh, calls } = answering(pr(OURS));
   assert.deepEqual(pullRequest(gh, 5), {
     number: 5,
@@ -35,8 +35,17 @@ test("pullRequest reads the number, body, head commit, author and whether the br
     headRefOid: "abc",
     isCrossRepository: false,
     author: { login: "" },
+    merged: false,
+    mergeCommit: null,
   });
   assert.deepEqual(calls, [["api", "repos/{owner}/{repo}/pulls/5"]]);
+});
+
+test("pullRequest says whether the pull request is merged, and at which commit", () => {
+  const { gh } = answering({ ...pr(OURS), merged_at: "2026-12-18T08:51:00Z", merge_commit_sha: "def456" });
+  const p = pullRequest(gh, 5);
+  assert.equal(p.merged, true);
+  assert.equal(p.mergeCommit, "def456");
 });
 
 test("a branch in another repository, or in a deleted fork, is a fork's: it fails closed", () => {
