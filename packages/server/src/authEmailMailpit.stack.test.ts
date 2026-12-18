@@ -1,11 +1,11 @@
 // A sign-in code reaches the local stack's mail catcher (Mailpit): a correctly signed `magiclink` hook call to the
 // served auth-email function answers 200, and the catcher then holds one message with a 6-digit code for that
 // test's own unique address. Needs the stack, the served function (with LOCAL_MAIL_URL and the same hook secret in
-// supabase/functions/.env) and SEND_EMAIL_HOOK_SECRET in this test's environment; otherwise it says how to start.
+// supabase/functions/.env; a different secret answers 401, and the test says so) and SEND_EMAIL_HOOK_SECRET in this test's environment; otherwise it says how to start.
 import { expect, it } from "vitest";
 import { freshId, HOW_TO_START } from "./migrations/localStack.ts";
 import type { StackKeys } from "./migrations/localStack.ts";
-import { payload, signedRequest } from "./test/authEmail.ts";
+import { payload, signedRequest, whyHookRefused } from "./test/authEmail.ts";
 import { whyFunctionUnavailable } from "./test/functions.ts";
 import { onLocalStack } from "./test/stack.ts";
 
@@ -62,7 +62,7 @@ await onLocalStack(
           },
           body,
         });
-        expect(reply.status).toBe(200);
+        if (reply.status !== 200) throw new Error(whyHookRefused(reply.status));
 
         const search = await fetchFn(`${mailpit}/api/v1/search?query=${encodeURIComponent(`to:${address}`)}`, {
           method: "GET",

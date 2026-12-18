@@ -2,6 +2,7 @@
 // WatchView, closed when the screen goes. When the game is over it asks for the replay once, if the build has a
 // way to load one. Drawing is tested on WatchView; this only connects.
 import { useEffect, useState, useSyncExternalStore } from "react";
+import type { Connection } from "../../platform/connection.ts";
 import type { AuthEndpoint } from "../../transport/emailAuth.ts";
 import { LOADING_SNAPSHOT, openGame } from "../OnlineGameScreen.tsx";
 import type { PlaySetup } from "../OnlineGameScreen.tsx";
@@ -17,6 +18,8 @@ export type WatchScreenProps = {
   play: PlaySetup;
   /** Loads a finished game's replay; null when there is none, "expired" after 5 days. Left out: no replay. */
   loadReplay?: LoadReplay | undefined;
+  /** The Platform's connection, for the lost connection notice; left out, only failing polls show it. */
+  connection?: Connection | undefined;
   onBack: () => void;
 };
 
@@ -49,7 +52,7 @@ function Shown({
   );
 }
 
-export function WatchScreen({ auth, matchId, play, loadReplay, onBack }: Readonly<WatchScreenProps>) {
+export function WatchScreen({ auth, matchId, play, loadReplay, connection, onBack }: Readonly<WatchScreenProps>) {
   const [start] = useState(
     () => () =>
       createWatchGame({
@@ -60,6 +63,7 @@ export function WatchScreen({ auth, matchId, play, loadReplay, onBack }: Readonl
         now: play.clock,
         label: play.label,
         timers: play.timers,
+        ...(connection ? { connection } : {}),
       }),
   );
   const [game, setGame] = useState<OnlineGame | null>(null);

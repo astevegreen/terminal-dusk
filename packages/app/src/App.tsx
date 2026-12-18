@@ -211,6 +211,7 @@ export function App({
           auth={online.auth}
           matchId={watching}
           loadReplay={watchReplay}
+          connection={online.connection}
           onBack={() => setWatching(null)}
         />
       );

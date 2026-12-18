@@ -47,3 +47,18 @@ export function authEmailWorld(): { deps: AuthEmailDeps; mailer: MemoryMailer; l
   const logs: string[] = [];
   return { deps: { mailer, hookSecret: TEST_SECRET, now: () => NOW_MS, log: (line) => logs.push(line) }, mailer, logs };
 }
+
+/** Says what a refused hook call most likely means: the secret here must be the one the served function holds. */
+export function whyHookRefused(status: number): string {
+  if (status === 401) {
+    return (
+      "the served auth-email function refused the signature (401): SEND_EMAIL_HOOK_SECRET in this test's environment " +
+      "is not the secret the stack serves it with (the same value as in supabase/functions/.env and the one " +
+      "`supabase start` read). Restart the stack with the same exported value."
+    );
+  }
+  if (status === 500) {
+    return "the served auth-email function failed (500): it may hold no hook secret at all. Check supabase/functions/.env.";
+  }
+  return `the served auth-email function answered ${status}, not 200.`;
+}

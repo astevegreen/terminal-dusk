@@ -2,7 +2,8 @@
 // stack: a host's sixth open invite is refused by the database itself, only open and unexpired invites count, two
 // inserts at once cannot both take the last place, and a client cannot run the trigger's function.
 // Without a running local stack, one test says so and how to start it.
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import MIGRATION from "../../supabase/migrations/20261213000000_invite_limits.sql?raw";
 import { expectedStart, inviteStack } from "../test/inviteStack.ts";
 import { onLocalStack, putIn, writeOf } from "../test/stack.ts";
 import { client } from "./localStack.ts";
@@ -10,6 +11,18 @@ import { client } from "./localStack.ts";
 const NOW = 1_700_000_000_000;
 const WEEK = 7 * 86_400_000;
 const INVITE_LIMIT = "TD001";
+
+describe("the invite limits migration's text", () => {
+  it("withdraws every right to run the trigger's function from clients, and grants none", () => {
+    expect(MIGRATION).toContain("revoke all on function public.match_invite_cap() from public, anon, authenticated;");
+    expect(MIGRATION.split("\n").filter((line) => line.trim().toLowerCase().startsWith("grant "))).toEqual([]);
+  });
+
+  it("runs the cap before each insert, per row, with an empty search path", () => {
+    expect(MIGRATION).toMatch(/create trigger match_invite_cap before insert on public\.match_invite\s+for each row/);
+    expect(MIGRATION).toContain("security invoker\nset search_path = ''");
+  });
+});
 
 type Row = Record<string, unknown>;
 

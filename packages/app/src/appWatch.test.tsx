@@ -49,6 +49,12 @@ describe("a watch link's screen (#768)", () => {
     expect(sent[0]!.Authorization).toBe("Bearer k");
   });
 
+  it("is handed the app's Platform connection, for the lost connection notice", () => {
+    const connection = { isOnline: () => true, subscribe: () => () => {} };
+    renderToString(<App {...props} online={{ ...(online as object), connection } as never} />);
+    expect(given.at(-1)!.connection).toBe(connection);
+  });
+
   it("is handed no points when the app has no game, as the online screen is", () => {
     renderToString(<App {...props} />);
     expect(given.at(-1)!.play.points).toBeUndefined();
