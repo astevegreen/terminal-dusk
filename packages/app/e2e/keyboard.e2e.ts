@@ -18,15 +18,19 @@ import { focusDrops, focusFaults, watchFocus } from "./focusWatch.ts";
 import { menuBody } from "./menu.ts";
 import { OWNER_PAGE, fixRandom } from "./start.ts";
 
-/** Presses Tab until the focused element is the button named `name` (its label, or its whole text). No clicks. */
-async function tabTo(page: Page, name: string): Promise<void> {
+/**
+ * Presses Tab until the focused element is the button named `name` (its label, or its whole text). No clicks. With
+ * `within`, it stops early, returning false, once that part of the screen has gone (a panel that clears itself).
+ */
+async function tabTo(page: Page, name: string, within?: Locator): Promise<boolean> {
   for (let i = 0; i < 60; i++) {
+    if (within !== undefined && !(await within.isVisible())) return false;
     const text = await page.evaluate(() =>
       document.activeElement?.tagName === "BUTTON"
         ? (document.activeElement.getAttribute("aria-label") ?? document.activeElement.textContent)
         : null,
     );
-    if (text === name) return;
+    if (text === name) return true;
     await page.keyboard.press("Tab");
   }
   throw new Error(`Tab never reached the "${name}" button`);
@@ -46,8 +50,9 @@ async function enterUntilTaken(page: Page, choices: Locator): Promise<boolean> {
       await page.keyboard.press("Tab");
       continue;
     }
+    const question = await questionIdOf(page);
     await page.keyboard.press("Enter");
-    if (await takenOrRefused(page, pressed)) return true;
+    if (await takenOrRefused(page, pressed, question)) return true;
     expect(await pressed.evaluate((button) => button === document.activeElement)).toBe(true);
     await page.keyboard.press("Tab");
   }
@@ -70,6 +75,24 @@ async function pickCountryByKeyboard(page: Page): Promise<boolean> {
   return false;
 }
 
+/** Where focus is: on a choice of the waiting decision (a button, a glowing country, a chip in the strip), or not. */
+const focusedChoice = (): "chip" | "country" | "choice" | false => {
+  const at = document.activeElement;
+  if (at?.classList.contains("strip-chip")) return "chip";
+  if (at?.tagName !== "BUTTON") return false;
+  if (at.closest(".dm-marker") !== null) return "country";
+  return at.closest('[data-testid="decision"], [data-testid="played-card"]') !== null ? "choice" : false;
+};
+
+/** Presses Tab until focus is on a choice of the waiting decision, as a keyboard player does when it is elsewhere. */
+async function tabToChoice(page: Page): Promise<void> {
+  for (let i = 0; i < 60; i++) {
+    if (await page.evaluate(focusedChoice)) return;
+    await page.keyboard.press("Tab");
+  }
+  throw new Error("Tab never reached a choice");
+}
+
 /**
  * Answers the waiting decision with the keyboard only. A new decision puts focus on its first choice: a button in
  * the decision's region or on the card in play (#775); a glowing country on the map, for a decision that has no button; or, for a card decision
@@ -78,21 +101,21 @@ async function pickCountryByKeyboard(page: Page): Promise<boolean> {
  * move to the next card.
  */
 async function answerByKeyboard(page: Page): Promise<void> {
-  // The lead cards panel hides the card in play (#1091): a keyboard player presses its Continue first.
+  // The lead cards panel hides the card in play (#1091): a keyboard player presses its Continue first. The panel
+  // clears itself at the next decision, which can come while the test still tabs towards Continue (#1213's e2e (4)):
+  // then a Tab may already have taken focus past the new decision's first choice, so the player tabs back to a choice.
   const picks = page.getByTestId("opening-panel");
   if (await picks.isVisible()) {
-    await tabTo(page, "Continue");
-    await page.keyboard.press("Enter");
-    await expect(picks).toBeHidden();
+    if (await tabTo(page, "Continue", picks)) {
+      await page.keyboard.press("Enter");
+      await expect(picks).toBeHidden();
+    } else {
+      await yourDecision(page).waitFor();
+      await tabToChoice(page);
+    }
   }
   // Focus moves once the new decision is on screen: wait for it to land on a choice or a chip.
-  const landed = await page.waitForFunction(() => {
-    const at = document.activeElement;
-    if (at?.classList.contains("strip-chip")) return "chip";
-    if (at?.tagName !== "BUTTON") return false;
-    if (at.closest(".dm-marker") !== null) return "country";
-    return at.closest('[data-testid="decision"], [data-testid="played-card"]') !== null ? "choice" : false;
-  });
+  const landed = await page.waitForFunction(focusedChoice);
   const on = await landed.jsonValue();
   await landed.dispose();
   if (on === "country") {

@@ -55,6 +55,14 @@ async function labelsInTheWay(page: Page): Promise<string[]> {
   ]);
 }
 
+/** Whether a tap at the middle of `button` reaches it, rather than something drawn over it (a decision card, say). */
+const uncovered = (button: Locator): Promise<boolean> =>
+  button.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+    return top !== null && el.contains(top);
+  });
+
 /** Each label as it reads: the region, then each side's level and points. */
 const labelStandings = (map: Locator): Promise<string[]> =>
   map.locator(".dm-region").evaluateAll((regions) =>
@@ -165,11 +173,15 @@ test("a label changes after influence is placed", async ({ page }, testInfo) => 
   // placing's countries glow on the map (L7, #487); a card decision's choices are on the card lifted from the hand
   // strip (L6, #486); the choices after a play are on the card in play (#775); every other choice is a button
   // above the hand. Each tap waits until its answer is taken, as the tap returns before the redraw.
+  // A Yes/No's big decision card may be as tall as the room between the strips (screen-layout.md note 2), so on the
+  // phone it can lie over the map's "Whole map" (main's run of #1210). The loop waits for the next decision before it
+  // checks, and ends only when that decision leaves "Whole map" clear, as a player answers the card first.
+  const whole = map.getByRole("button", { name: "Whole map", exact: true });
   let target: string | undefined;
   for (let step = 0; step < 80; step++) {
-    if ((await labelStandings(map)).join() !== before.join()) break;
     await nextDecision(page);
     await closeOpeningPanel(page);
+    if ((await labelStandings(map)).join() !== before.join() && (await uncovered(whole))) break;
     if (/: place 1 influence/.test((await prompt.textContent()) ?? "")) {
       const glowing = await countryButtons(page)
         .locator("xpath=..")
@@ -182,6 +194,6 @@ test("a label changes after influence is placed", async ({ page }, testInfo) => 
     await answerTowardPlacing(page);
   }
   expect((await labelStandings(map)).join()).not.toBe(before.join());
-  await map.getByRole("button", { name: "Whole map", exact: true }).click();
+  await whole.click();
   await shoot(page, testInfo, "773", "changed");
 });

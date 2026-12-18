@@ -163,16 +163,33 @@ describe("resuming a saved game", () => {
 
 describe("a save the device refuses (#1156)", () => {
   /** A session whose save always resolves to `kept`. */
-  function startSaving(kept: boolean): VsAiSession {
+  function startSaving(kept: boolean | "rejects"): VsAiSession {
     return createVsAiSession({
       human: "lio",
       gameSeed: GAME_SEED,
       aiSeed: 11,
       clock,
       makeAi: standInAi({ override: viewOnly("sae") }).makeAi,
-      onSave: () => Promise.resolve(kept),
+      onSave: () => (kept === "rejects" ? Promise.reject(new Error("storage failed")) : Promise.resolve(kept)),
     });
   }
+
+  it("counts a save that fails outright (a rejected promise) as refused, with no unhandled rejection", async () => {
+    const unhandled: unknown[] = [];
+    const onUnhandled = (reason: unknown): void => {
+      unhandled.push(reason);
+    };
+    process.on("unhandledRejection", onUnhandled);
+    try {
+      const failing = startSaving("rejects");
+      await play(failing, 2);
+      await flush();
+      expect(failing.getSnapshot().saveRefused).toBe(true);
+      expect(unhandled).toEqual([]);
+    } finally {
+      process.off("unhandledRejection", onUnhandled);
+    }
+  });
 
   it("says so in the snapshot once a save is refused, and not when saves are kept", async () => {
     const refused = startSaving(false);
