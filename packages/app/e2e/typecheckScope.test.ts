@@ -26,7 +26,9 @@ function sourcesUnder(folder: string): string[] {
 describe("the app's type check", () => {
   it("runs the browser tests' config after the app's own", () => {
     const pkg = JSON.parse(readFileSync(path.join(app, "package.json"), "utf8")) as { scripts: { typecheck: string } };
-    expect(pkg.scripts.typecheck).toBe("tsc -p tsconfig.json && tsc -p tsconfig.e2e.json");
+    expect(pkg.scripts.typecheck).toBe(
+      "node ../../tools/tsc7.mjs -p tsconfig.json && node ../../tools/tsc7.mjs -p tsconfig.e2e.json",
+    );
   });
 
   it.each(["e2e", "e2e-stack"])("checks every TypeScript file under %s", (folder) => {

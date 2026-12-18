@@ -6,6 +6,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
+import { tsc7Path } from "../tsc7.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
 const SUITE = /\.test\.tsx?$/;
@@ -49,7 +50,8 @@ export function planRun(root, { kind, games, update }) {
   return {
     message: null,
     steps: [
-      { command: process.execPath, args: [bin("typescript/bin/tsc"), "-p", path.join(root, "tests", "tsconfig.json")], env: {} },
+      // TypeScript 7, the compiler every package's typecheck script runs (tools/tsc7.mjs).
+      { command: process.execPath, args: [tsc7Path(), "-p", path.join(root, "tests", "tsconfig.json")], env: {} },
       { command: process.execPath, args: [bin("vitest/vitest.mjs"), ...vitestArgs], env },
     ],
   };
