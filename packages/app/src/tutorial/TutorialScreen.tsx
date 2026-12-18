@@ -12,14 +12,16 @@ import {
   firstDeckRuleset,
 } from "@terminal-dusk/host/first-deck";
 import type { CardId } from "@terminal-dusk/engine";
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { pointsOf } from "../displayText.ts";
 import { CoachFocus } from "../game/coachFocus.ts";
 import { SharpTilesWanted } from "../game/map/SharpTiles.tsx";
+import { useMoveSpeed } from "../game/movePlayer/SpeedControl.tsx";
 import type { MakeAi } from "../vsAi/aiOpponent.ts";
 import { openSession, VsAiView } from "../vsAi/VsAiScreen.tsx";
 import type { VsAiSession } from "../vsAi/session.ts";
 import { createWorkerAi } from "../vsAi/workerAi.ts";
+import { coachBeatFor } from "./coachBeat.ts";
 import { FullGameOffer } from "./FullGameOffer.tsx";
 import { TutorialCoach } from "./TutorialCoach.tsx";
 import { NO_COACHING } from "./tutorialMatch.ts";
@@ -138,8 +140,24 @@ export function TutorialScreen({
   // New game starts the lesson again from its first chapter, with the edition the player has by then. A running lesson
   // keeps the one it started with, so an answer about what the player owns never restarts it (#686).
   const [run, setRun] = useState({ number: 0, edition });
+  // At Instant nothing plays between frames, so a step the learner cannot act on gets its beat from the AI waiting
+  // (coachBeat.ts); the speed is read at each reply, so a change mid-lesson counts from the next one.
+  const speed = useMoveSpeed();
+  const beatMs = useRef(coachBeatFor(speed));
+  useEffect(() => {
+    beatMs.current = coachBeatFor(speed);
+  }, [speed]);
   const start = useCallback(
-    () => createTutorialSession({ lesson, edition: run.edition, clock, newSeed, newAiSeed, makeAi }),
+    () =>
+      createTutorialSession({
+        lesson,
+        edition: run.edition,
+        clock,
+        newSeed,
+        newAiSeed,
+        makeAi,
+        coachBeatMs: () => beatMs.current,
+      }),
     [lesson, run.edition, clock, newSeed, newAiSeed, makeAi],
   );
   return (

@@ -45,7 +45,16 @@ const NOT_PLAYER = refuse("notPlayer", "Only the match's two players can answer.
 const NETWORK_ERROR = refuse("networkError", "The server could not be reached. Try again.");
 const NO_MATCH = refuse("matchNotFound", "There is no match with that id.");
 
-export function createRemoteMatch(options: RemoteMatchOptions): MatchTransport {
+/** The remote transport, plus a read of the latest frame that gives it to no subscriber. */
+export type RemoteMatch = MatchTransport & {
+  /**
+   * Reads the caller's latest frame now, without giving it to the subscribers (the next poll does that), so a
+   * refused answer can be checked against it. Null when the read fails or finds no match.
+   */
+  latestFrame(): Promise<Frame | null>;
+};
+
+export function createRemoteMatch(options: RemoteMatchOptions): RemoteMatch {
   const { playerId, accessToken, pollMs, setTimer, clearTimer } = options;
   const endpoint: Endpoint = {
     url: options.url,
@@ -230,6 +239,15 @@ export function createRemoteMatch(options: RemoteMatchOptions): MatchTransport {
     },
     resign() {
       return send({ resign: true });
+    },
+    async latestFrame() {
+      try {
+        const t = await token();
+        const found = await seatsFor(t);
+        return found === null ? null : await readFrame(endpoint, t, viewerOf(found));
+      } catch {
+        return null;
+      }
     },
   };
 }
