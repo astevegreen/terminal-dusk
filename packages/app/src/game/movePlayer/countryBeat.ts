@@ -99,8 +99,10 @@ export function drawChipName(event: GameEvent, onCard = false): string | null {
 export const DRAW_SHARE = 0.4;
 
 /** How long into a beat of `ms` the result lands (0: at once, for an event with no draw, or one the card showed). */
-export const resultAfterMs = (event: GameEvent, ms: number, onCard = false): number =>
-  event.kind === "intervened" && onCard ? 0 : drawChip(event) === null ? 0 : ms * DRAW_SHARE;
+export const resultAfterMs = (event: GameEvent, ms: number, onCard = false): number => {
+  if (event.kind === "intervened" && onCard) return 0;
+  return drawChip(event) === null ? 0 : ms * DRAW_SHARE;
+};
 
 /** A "+1" or "-1" that rises from the country, in the colour of the side whose influence it is. */
 export type Rise = { side: Side; text: string };
