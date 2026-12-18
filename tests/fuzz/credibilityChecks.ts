@@ -114,21 +114,36 @@ function gapError(
 ): string | null {
   const required = credibilityRequired(credibility, record.highest);
   for (const side of SIDES) {
-    const own = gaps.filter((e) => e.kind === "credibilityGap" && e.side === side);
     const short = count[side] < required;
     const excused = isExcused(record, side);
     if (short && excused) seen.excused++;
     if (short && record.excused.includes(side)) seen.standInExcused++;
-    const why = excuseError(side, short && excused, record, count[side], required, excuses);
+    const why =
+      excuseError(side, short && excused, record, count[side], required, excuses) ??
+      sideGapError(side, short && !excused, excused, record.highest, count[side], required, gaps);
     if (why !== null) return why;
-    if (own.length !== (short && !excused ? 1 : 0)) {
-      const why = excused ? " though excused" : "";
-      return `${side} spent ${count[side]} of ${required} at highest Escalation ${record.highest}${why} but has ${own.length} gaps`;
-    }
-    const gap = own[0];
-    if (gap?.kind === "credibilityGap" && (gap.spent !== count[side] || gap.required !== required)) {
-      return `${side}'s gap says ${gap.spent} of ${gap.required}, not ${count[side]} of ${required}`;
-    }
+  }
+  return null;
+}
+
+/** Why `side`'s credibilityGap events at a turn's end are wrong, or null: one when it `owes`, saying what it spent. */
+function sideGapError(
+  side: Side,
+  owes: boolean,
+  excused: boolean,
+  highest: number,
+  spent: number,
+  required: number,
+  gaps: GameEvent[],
+): string | null {
+  const own = gaps.filter((e) => e.kind === "credibilityGap" && e.side === side);
+  if (own.length !== (owes ? 1 : 0)) {
+    const why = excused ? " though excused" : "";
+    return `${side} spent ${spent} of ${required} at highest Escalation ${highest}${why} but has ${own.length} gaps`;
+  }
+  const gap = own[0];
+  if (gap?.kind === "credibilityGap" && (gap.spent !== spent || gap.required !== required)) {
+    return `${side}'s gap says ${gap.spent} of ${gap.required}, not ${spent} of ${required}`;
   }
   return null;
 }
