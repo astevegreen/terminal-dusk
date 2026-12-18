@@ -62,7 +62,7 @@ export function auditOwed(numbers, io, { asked = "", dry = false } = {}) {
     const verdict = decide({ review, rail: rails.length ? review : null, hits: rails });
     const names = rails.map((h) => h.file).join(", ");
     const and = rails.length ? ` and rails (${names})` : "";
-    const label = `merged pull request${and}, audited late with ${ids.length - 1} others`;
+    const label = `merged pull request${and}, audited late in one call with ${ids.length} pull request(s)`;
     io.post(
       "pr",
       pr.number,
