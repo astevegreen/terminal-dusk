@@ -8,7 +8,7 @@ import { createWorkerAi } from "./workerAi.ts";
 
 /** Stands in for the browser's Worker: runs the AI's handler in-process and replies in reverse order. */
 class FakeWorker {
-  static made: FakeWorker[] = [];
+  static readonly made: FakeWorker[] = [];
   url: string;
   options: unknown;
   sent: AiRequest[] = [];
@@ -51,7 +51,7 @@ function firstView(): PlayerView {
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  FakeWorker.made = [];
+  FakeWorker.made.length = 0;
 });
 
 describe("the Web Worker opponent", () => {

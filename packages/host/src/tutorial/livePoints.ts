@@ -99,9 +99,9 @@ export function belowDraw(view: PlayerView, card: CardDef, side: Side): number {
 const EXAMPLE_COUNTRY = "Crimea";
 
 /**
- * The country chapter 4's line names as its example of a stability-2 country: Crimea while `side` can intervene there,
- * else the first stability-2 country the intervention offers (Escalation closes regions, and a closed country cannot
- * be picked). When no stability-2 country is open the line keeps Crimea, since no other country fits its numbers.
+ * Chapter 4's words for a stability-2 country: "a stability-2 country such as Crimea" while `side` can intervene there,
+ * else such as the first stability-2 country the intervention offers (Escalation closes regions, and a closed country
+ * cannot be picked). When none is open it names no country: "any stability-2 country", which fits the line's numbers.
  */
 export function interveneExample(frame: Frame, side: Side): string {
   const map = frame.view.public.map ?? fail("the game has no map.");
@@ -111,7 +111,8 @@ export function interveneExample(frame: Frame, side: Side): string {
       ? ((decision.options as { targets?: string[] }).targets ?? [])
       : fail(`${side} has no action menu to intervene from.`);
   const open = map.countries.filter((c) => targets.includes(c.id) && c.stability === LINE_STABILITY);
-  return (open.find((c) => c.name === EXAMPLE_COUNTRY) ?? open[0])?.name ?? EXAMPLE_COUNTRY;
+  const example = open.find((c) => c.name === EXAMPLE_COUNTRY) ?? open[0];
+  return example === undefined ? "any stability-2 country" : `a stability-2 country such as ${example.name}`;
 }
 
 /** The cost of the tech race step `side` would try now (chapter 6). */
