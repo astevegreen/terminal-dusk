@@ -3,10 +3,10 @@
 // Uses the cards it has not seen to tell whether a high Escalation is a danger to the rival (unseen.ts).
 import { isBattleground, isRegionClosed } from "@terminal-dusk/engine";
 import type { AnswerValue, CardDef, CardId, PlayerView, PublicState, Ruleset, Side } from "@terminal-dusk/engine";
+import { ESCALATION_MAX } from "./ruleNumbers.ts";
 import { escalationEffect, rivalSpendsBeforeRaise, unseenCards } from "./unseen.ts";
 import type { MediumWeights } from "./types.ts";
 
-const ESCALATION_MAX = 6;
 /**
  * How far the rival's opening card can raise Escalation before Medium's own opening event runs: one intervention in a
  * battleground (#910), when the rival plays it for points.

@@ -8,8 +8,10 @@ import { primeBonus } from "./command.ts";
 import { credibilityRisk, gapsCost } from "./credibility.ts";
 import { answerOps, namedCard } from "./easy.ts";
 import { boardValue } from "./evaluate.ts";
-import { certainEventCrises } from "./eventRest.ts";
+import { certainEventCrises, possibleEventCrises } from "./eventRest.ts";
 import { guessHidden } from "./guess.ts";
+import { drawBranches, unfixedDraw } from "./laterDraws.ts";
+import type { Fixed } from "./laterDraws.ts";
 import { leadValues } from "./lead.ts";
 import { orderAnswer } from "./openingOrder.ts";
 import { openingPick, placingOpening } from "./openingPlace.ts";
@@ -39,6 +41,8 @@ function endValue(winner: Side | null, side: Side): number {
  * How good the state is for `side` after it gives `answer`. An answer that only chooses between ways of spending
  * points (place, realign) is worth the best next answer `depth` steps on. A credibility gap the answer runs into at the
  * turn's end costs gapCost, and one it leaves `side` heading for costs credibilityRisk (credibility.ts, #1151).
+ * Each Contingency draw the answer makes past the `fixed` ones is weighed over the numbers left (laterDraws.ts), not
+ * taken from the guess's order: a realignment's draws, and a card in play's draw after the action.
  */
 function afterValue(
   ruleset: Ruleset,
@@ -47,11 +51,21 @@ function afterValue(
   answer: AnswerValue,
   weights: MediumWeights,
   depth: number,
+  fixed: Fixed = {},
 ): number {
   const pending = pendingFor(state, side);
   if (pending === null) return 0;
   const applied = apply(ruleset, state, { decisionId: pending.id, side, value: answer });
   if (!applied.ok) return -Infinity;
+  const deck = unfixedDraw(applied.value.events, fixed);
+  if (deck !== null) {
+    const at = fixed[deck] ?? 0;
+    const set = { ...fixed, [deck]: at + 1 };
+    return drawBranches(state, deck, at).reduce(
+      (sum, b) => sum + b.weight * afterValue(ruleset, b.state, side, answer, weights, depth, set),
+      0,
+    );
+  }
   const next = applied.value.state;
   const { status } = next.public;
   if (status.kind === "over") return endValue(status.winner, side);
@@ -68,16 +82,19 @@ function afterValue(
   }
   // A state that leaves it only cards that must cause a crisis this turn costs one more (#910's rise can do that), as
   // does each crisis the rest of a rival card's event must bring after this answer (eventRest.ts).
+  // A crisis the rival may choose to bring in the rest of the event costs half a sure one's board charge (eventRest.ts).
   const hand = next.private[side].hand;
-  const forced =
-    (forcedCrisis(ruleset, next.public, hand, side) ? 1 : 0) +
-    (following === null ? certainEventCrises(ruleset, next, side) : 0);
+  const certain = following === null ? certainEventCrises(ruleset, next, side) : 0;
+  const possible = following === null ? possibleEventCrises(ruleset, next, side) - certain : 0;
+  const forced = (forcedCrisis(ruleset, next.public, hand, side) ? 1 : 0) + certain;
+  const cost = weights.crisis * crisisCost(next.public, side);
   return (
     boardValue(next.public, side, weights) -
     crisisLoss -
     gapLoss -
     credibilityRisk(ruleset, next.public, hand, side, weights) -
-    forced * (CRISIS_ON_BOARD + weights.crisis * crisisCost(next.public, side))
+    forced * (CRISIS_ON_BOARD + cost) -
+    possible * (CRISIS_ON_BOARD / 2 + cost)
   );
 }
 
@@ -99,7 +116,9 @@ function drawnValue(
 ): number {
   return drawVariants(view, hidden, side).reduce(
     (sum, v) =>
-      sum + v.weight * afterValue(ruleset, reconstruct(v.view ?? view, v.hidden), side, answer, weights, depth),
+      sum +
+      v.weight *
+        afterValue(ruleset, reconstruct(v.view ?? view, v.hidden), side, answer, weights, depth, { [side]: 1 }),
     0,
   );
 }

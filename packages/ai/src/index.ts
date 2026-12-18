@@ -1,6 +1,7 @@
 // Public entry point of the AI opponent (docs/architecture.md, Decision 8).
 export { easyAnswer } from "./easy.ts";
 export { mediumAnswer } from "./medium.ts";
+export { noSafeCard } from "./forcedChoice.ts";
 export { hardAnswer } from "./hard.ts";
 export { guessHidden } from "./guess.ts";
 export { EASY_WEIGHTS, TUTORIAL_WEIGHTS } from "./weights/easy.ts";

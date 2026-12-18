@@ -4,8 +4,8 @@
 import { legalAnswers, pendingFor, viewFor } from "@terminal-dusk/engine";
 import type { AnswerValue, CardDef, Ruleset } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
-import { certainEventCrises } from "./eventRest.ts";
-import { mediumAnswer, scoredAnswers } from "./medium.ts";
+import { certainEventCrises, possibleEventCrises } from "./eventRest.ts";
+import { CRISIS_ON_BOARD, mediumAnswer, scoredAnswers } from "./medium.ts";
 import { seededRandom } from "./random.ts";
 import { escalationRuleset, newMapGame } from "./test/mapGames.ts";
 import { firstWaiting } from "./test/playEasy.ts";
@@ -37,12 +37,12 @@ const lioAnswers = (from: TestState, value: AnswerValue): TestState =>
  * LIO's action menu at Escalation 4 after playing SAE's y1 for its points with the event after: the event's spend for
  * SAE and its +1 are still to come. SAE holds test-e1, an open battleground LIO may intervene in (Escalation 4 closes test-c and test-f).
  */
-function menuBeforeEvent(): TestState {
+function menuBeforeEvent(escalation = 4): TestState {
   const found = firstWaiting(escalationRuleset, newMapGame(2), EASY_WEIGHTS, seededRandom(2), "playCardAs", "lio");
   const influence = found.public.influence!.map((e) => (e.country === "test-a1" ? { ...e, lio: 2 } : e));
   const start: TestState = {
     ...found,
-    public: { ...found.public, escalation: 4, influence },
+    public: { ...found.public, escalation, influence },
     private: { ...found.private, lio: { ...found.private.lio, hand: ["y1", "x6"] } },
   };
   const played = lioAnswers(start, { kind: "playCardAs", card: "y1", as: "points" });
@@ -105,6 +105,30 @@ describe("the rest of a rival card's event after Medium's action (#1164)", () =>
         Math.max(...scored.filter((s) => pick(s.answer)).map((s) => s.score));
       expect(top((a) => isIntervene(a, "test-e1"))).toBeLessThan(
         top((a) => a.kind === "chooseAction" && a.action === "place"),
+      );
+    }
+  });
+
+  it("at Escalation 3, an intervention in a battleground lets SAE's spend in the event raise it to 5, so the event's +1 may be LIO's crisis: Medium takes a safe action", () => {
+    const menu = menuBeforeEvent(3);
+    const intervene = legalAnswers(rules, menu, "lio").find((a) => isIntervene(a, "test-e1"))!;
+    const after = lioAnswers(menu, intervene);
+    expect(after.public.escalation).toBe(4);
+    // The engine agrees: SAE can answer the event so that LIO has a crisis and SAE none.
+    expect(everyEnding(after)).toContainEqual({ lio: 1, sae: 0 });
+    expect(certainEventCrises(rules, after, "lio")).toBe(0);
+    expect(possibleEventCrises(rules, after, "lio")).toBe(1);
+    const view = viewFor(menu, "lio");
+    for (let seed = 1; seed <= 6; seed++) {
+      const answer = mediumAnswer(rules, view, "lio", QUIET, seededRandom(seed));
+      expect(answer?.kind).toBe("chooseAction");
+      expect(isIntervene(answer, "test-e1")).toBe(false);
+      // The crisis the rival may choose is priced on the board's scale: half of a sure one (CRISIS_ON_BOARD) at least.
+      const scored = scoredAnswers(rules, view, "lio", QUIET, seededRandom(seed))!;
+      const top = (pick: (a: AnswerValue) => boolean) =>
+        Math.max(...scored.filter((s) => pick(s.answer)).map((s) => s.score));
+      expect(top((a) => isIntervene(a, "test-e1"))).toBeLessThan(
+        top((a) => a.kind === "chooseAction" && a.action === "place") - CRISIS_ON_BOARD / 2,
       );
     }
   });

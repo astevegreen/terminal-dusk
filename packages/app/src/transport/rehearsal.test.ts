@@ -52,6 +52,30 @@ function fakeRig(tamper?: (snap: ServerSnapshot) => ServerSnapshot): { fake: Fak
 
 type Row = Record<string, unknown>;
 
+/** The untampered game, its fake and rig, and each fetch its clock reads were handed. */
+type SharedGame = { fake: FakeSupabase; rig: GameRig; handed: FetchLike[]; result: GameResult };
+let sharedGame: Promise<SharedGame> | undefined;
+
+/**
+ * The untampered game, played once and shared by every test that reads it (#1043's follow-up: it was played four
+ * times). Its clock reads are watched, which changes nothing in the game: the watcher only notes the fetch it is handed.
+ */
+function plainGame(): Promise<SharedGame> {
+  sharedGame ??= (async () => {
+    const { fake, rig } = fakeRig();
+    const handed: FetchLike[] = [];
+    const watched: GameRig = {
+      ...rig,
+      readClock: (side, fetch) => {
+        handed.push(fetch);
+        return rig.readClock(side, fetch);
+      },
+    };
+    return { fake, rig, handed, result: await playRehearsalGame(watched, OPTIONS) };
+  })();
+  return sharedGame;
+}
+
 /** A fetch that changes every row of `table` that SAE is sent with `change`, only for the requests `only` accepts. */
 function changeSaeRows(
   fake: FakeSupabase,
@@ -71,8 +95,7 @@ function changeSaeRows(
 
 describe("the phase 4 rehearsal harness on the fake Supabase", () => {
   it("an Easy-vs-Easy first-deck game plays to the end, every step's frames match the server's, and no response carries hidden data", async () => {
-    const { rig } = fakeRig();
-    const result = await playRehearsalGame(rig, OPTIONS);
+    const { result } = await plainGame();
     expect(result.desyncs).toEqual([]);
     expect(result.leaks).toEqual([]);
     expect(result.refusals).toEqual([]);
@@ -84,7 +107,7 @@ describe("the phase 4 rehearsal harness on the fake Supabase", () => {
   }, 60_000);
 
   it("the same seeds play the same game twice", async () => {
-    const first = await playRehearsalGame(fakeRig().rig, OPTIONS);
+    const { result: first } = await plainGame();
     const second = await playRehearsalGame(fakeRig().rig, OPTIONS);
     expect(second.steps).toBe(first.steps);
     expect(second.winner).toBe(first.winner);
@@ -130,16 +153,7 @@ describe("the phase 4 rehearsal harness on the fake Supabase", () => {
   }, 60_000);
 
   it("the clock read on the match row, made outside the transport, goes through the recording fetch, not the plain one", async () => {
-    const { fake, rig } = fakeRig();
-    const handed: FetchLike[] = [];
-    const watched: GameRig = {
-      ...rig,
-      readClock: (side, fetch) => {
-        handed.push(fetch);
-        return rig.readClock(side, fetch);
-      },
-    };
-    const result = await playRehearsalGame(watched, OPTIONS);
+    const { fake, rig, handed, result } = await plainGame();
     const clockReads = fake.requests.filter(
       (r) => r.path === "/rest/v1/match" && r.params.some(([k, v]) => k === "select" && v === "clock"),
     );
@@ -298,8 +312,8 @@ describe("the phase 4 rehearsal's report", () => {
   });
 
   it("a real game's report shows neither the seed nor any card", async () => {
-    const { fake, rig } = fakeRig();
-    const report = rehearsalReport("Rehearsal", [await playRehearsalGame(rig, OPTIONS)]);
+    const { fake, result } = await plainGame();
+    const report = rehearsalReport("Rehearsal", [result]);
     expect(report).not.toContain(SEED);
     expect(report).not.toMatch(/e1-/);
     expect(fake.current().record.seq).toBeGreaterThan(0);
