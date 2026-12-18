@@ -78,8 +78,10 @@ function checkCappedEvent(
   }
   if (told.length === 0) {
     // Without the event, the scoring ended within the cap: the regions' worth and Quantum Computing's push (the move
-    // after the regions, 0 when there was none) together are at most the cap (a push the cap swallowed tells no move, so it counts 0 here; the event check below covers that case).
-    expect(Math.abs(worth + push)).toBeLessThanOrEqual(cap);
+    // after the regions, 0 when there was none) together are at most the cap. One push tells no move: regions worth
+    // cap + 1 hold the track at the cap, and a push of 1 back brings the worth to the cap without moving it. So with no
+    // push seen, the regions may be one past the cap; with a push seen, the sum is exact.
+    expect(Math.abs(worth + push)).toBeLessThanOrEqual(push === 0 ? cap + 1 : cap);
     return;
   }
   expect(told).toHaveLength(1);
