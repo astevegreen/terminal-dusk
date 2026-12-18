@@ -50,6 +50,18 @@ test("a push checks what the branch added, changed and deleted since main, witho
   assert.deepEqual(seen(repo), { files: ["new.txt", "old.txt"], gitDir: null });
 });
 
+test("a push of several branches checks what each of them changed, and names the ones not checked out", () => {
+  const repo = repoWithHook();
+  commit(repo, "work", { "new.txt": "new\n" });
+  sh("git", ["switch", "-q", "-c", "other", "refs/remotes/origin/main"], repo);
+  commit(repo, "other", { "other.txt": "other\n" });
+  const r = push(repo, "work", "other");
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(seen(repo).files, ["new.txt", "other.txt"]);
+  assert.match(r.stderr, /refs\/heads\/work is not the checked-out commit/);
+  assert.doesNotMatch(r.stderr, /refs\/heads\/other is not/);
+});
+
 test("a failed check stops the push", () => {
   const repo = repoWithHook();
   commit(repo, "work", { "broken.txt": "x\n" });
