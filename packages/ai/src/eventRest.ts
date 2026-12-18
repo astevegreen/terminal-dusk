@@ -4,6 +4,9 @@
 // guessed state Medium already made from its view.
 import { apply, legalAnswers, pendingFor, reconstruct } from "@terminal-dusk/engine";
 import type { DecisionKind, Ruleset, Side } from "@terminal-dusk/engine";
+import { ESCALATION_MAX } from "./ruleNumbers.ts";
+import { rivalCanRaise } from "./safety.ts";
+import { escalationEffect, rivalSpendsBeforeRaise } from "./unseen.ts";
 
 type Guessed = ReturnType<typeof reconstruct>;
 /** A rival answer's rank, lowest first: the rival's own crises, then `side`'s, then Escalation's level. */
@@ -62,4 +65,27 @@ export function certainEventCrises(ruleset: Ruleset, state: Guessed, side: Side)
     current = step.next;
   }
   return crises;
+}
+
+/**
+ * The crises charged to `side` that the rest of the event in `state` may bring if the rival chooses to (the follow-up
+ * on #1172's tiers replay: LIO's spend in its Desert Storm card's event intervened in a battleground, Escalation 4 to
+ * 5, and the card's +1 was SAE's crisis): 1 when the rival is asked for an action in an event whose card's raise comes
+ * after the rival's spends, and the rival's interventions in battlegrounds (rivalCanRaise), stopping short of the
+ * rival's own crisis, could bring that raise to the top, as safetyScore counts them before a card is picked. Read from
+ * the cards and the board, without trying the rival's answers (think time). 0 otherwise.
+ */
+export function possibleEventCrises(ruleset: Ruleset, state: Guessed, side: Side): number {
+  const rival: Side = side === "lio" ? "sae" : "lio";
+  if (pendingFor(state, side) !== null || pendingFor(state, rival)?.kind !== "chooseAction") return 0;
+  if (!rivalCanRaise(state.public, side)) return 0;
+  const level = state.public.escalation ?? 0;
+  for (const frame of state.public.stack) {
+    if (frame.kind !== "program" || frame.player !== side || frame.source === undefined) continue;
+    const card = ruleset.cards.find((c) => c.id === frame.source);
+    const spends = card === undefined ? 0 : rivalSpendsBeforeRaise(card, side);
+    if (card === undefined || spends === 0) continue;
+    if (Math.min(ESCALATION_MAX - 1, level + spends) + escalationEffect(card).up >= ESCALATION_MAX) return 1;
+  }
+  return 0;
 }

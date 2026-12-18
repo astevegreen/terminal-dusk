@@ -1,7 +1,9 @@
 // The per-side AI tier options --lio-tier and --sae-tier (A16, issue #455): parsing, refusals, and a small seeded run.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { countBySide } from "./play.mjs";
+import { createEasyPlayer, createMediumPlayer, noSafeCard } from "@terminal-dusk/ai";
+import { balanceConfig } from "./config.mjs";
+import { countBySide, playBalanceGame } from "./play.mjs";
 import { formatText } from "./report.mjs";
 import { parseArgs, runBalance, sumBySide } from "./run.mjs";
 
@@ -45,16 +47,35 @@ test("the same seed and tiers give the same run", () => {
   assert.deepEqual(runBalance(options), runBalance(options));
 });
 
-test("Medium as SAE causes no crisis either, on the test map and the six-region map", () => {
-  // Seed tiers-sae-3: "tiers-sae" did until the opening varied (#1104). Its test-map game 3 then dealt Medium a forced
-  // crisis: a hand of LIO's Desert Storm card and one other, every pick scored as a crisis. That is not Medium's choice.
-  // Seed tiers-sae-8 since the guess kept to the eras already started (#1162): six-region game 2 of tiers-sae-3 then
-  // had SAE play that card for points, event after, and intervene (Escalation 3 to 4); in the event LIO chose to
-  // intervene in a battleground (to 5) and the card raised it to 6, a crisis charged to SAE. Main's Medium picks the
-  // same at each of those decisions; the raise past the limit was LIO's choice in the event.
+test("Medium as SAE causes no crisis it could have avoided, on the test map and the six-region map", () => {
+  // A crisis Medium could not avoid is left out: a turn where it was asked a card choice whose every answer was its own
+  // crisis as its safety check sees it (noSafeCard), such as a hand of LIO's Desert Storm card and one other at
+  // Escalation 4 (test-map game 3 of seed tiers-sae-3, #1104). Each such turn excuses one crisis. Any other crisis is
+  // Medium's: in six-region game 2 of tiers-sae-3 it played that card for points, event after, and intervened
+  // (Escalation 3 to 4), so LIO's intervention in the event and the card's +1 could take it to 6; Medium now prices
+  // that crisis at its action (eventRest.ts, possibleEventCrises).
   for (const scenario of ["test-map", "six-region"]) {
-    const stats = runBalance({ scenario, games: 4, seed: "tiers-sae-8", tiers: { lio: "easy", sae: "medium" } });
-    assert.equal(stats.crises.sae, 0, scenario);
+    const config = balanceConfig({ scenario });
+    for (const seed of ["tiers-sae-3", "tiers-sae-8"]) {
+      for (let i = 0; i < 4; i++) {
+        const forcedTurns = new Set();
+        const createPlayer = (ruleset, side, playerSeed) => {
+          if (side === "lio") return createEasyPlayer(ruleset, side, playerSeed);
+          const medium = createMediumPlayer(ruleset, side, playerSeed);
+          return (view) => {
+            if (noSafeCard(ruleset, view, side)) forcedTurns.add(view.public.turn);
+            return medium(view);
+          };
+        };
+        const game = playBalanceGame(seed, i, config, { createPlayer });
+        const avoidable = Math.max(0, game.crises.sae - forcedTurns.size);
+        assert.equal(
+          avoidable,
+          0,
+          `${scenario} ${seed} game ${i}: ${game.crises.sae} crises, ${forcedTurns.size} forced`,
+        );
+      }
+    }
   }
 });
 

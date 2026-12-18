@@ -2,6 +2,7 @@
 // (docs/design/map-and-points.md, "Scoring"). Reads only the public state, so it works on a view or a guessed state.
 import { closedRegions, standings } from "@terminal-dusk/engine";
 import type { Country, EraId, InfluenceEntry, PublicState, RegionAmounts, RegionId, Side } from "@terminal-dusk/engine";
+import { techLean } from "./ruleNumbers.ts";
 import type { MediumWeights } from "./types.ts";
 
 export const otherSide = (side: Side): Side => (side === "lio" ? "sae" : "lio");
@@ -96,7 +97,7 @@ export function techValue(pub: PublicState, side: Side, weights: MediumWeights):
   const track = pub.map?.techRace;
   if (race === undefined || track === undefined) return 0;
   const steps = track.steps.length;
-  const lean = side === "lio" ? -race.marker : race.marker;
+  const lean = techLean(pub, side);
   const holds = (s: Side): number => (race.bonus.includes(s) ? 1 : 0);
   const end = Math.abs(lean) === steps ? Math.sign(lean) : 0;
   const powers = Math.sign(lean) * powersValue(lean, track.escalateAt, steps, weights);

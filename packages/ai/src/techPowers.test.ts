@@ -28,8 +28,27 @@ function withMarker(state: TestState, marker: number): TestState {
 
 type Seen = { extraPlays: TestState[]; passes: number; plays: number; oneSided: { rival: number; holder: number } };
 
+type Played = Seen & { over: boolean };
+
+/** Each game played so far, by seed, marker and tier: several tests read the same games, so each is played once. */
+const played = new Map<string, Played>();
+
+/**
+ * The six-region game from `seed` with the marker starting at `marker`, noting the extra plays and one-sided picks;
+ * played on the first call and shared after that (playGame). Callers copy any state they change.
+ */
+function play(seed: number, marker: number, tier: "easy" | "medium"): Played {
+  const key = `${seed} ${marker} ${tier}`;
+  let game = played.get(key);
+  if (game === undefined) {
+    game = playGame(seed, marker, tier);
+    played.set(key, game);
+  }
+  return game;
+}
+
 /** Plays a six-region game from `seed` with the marker starting at `marker`, noting the extra plays and one-sided picks. */
-function play(seed: number, marker: number, tier: "easy" | "medium"): Seen & { over: boolean } {
+function playGame(seed: number, marker: number, tier: "easy" | "medium"): Played {
   const seen: Seen = { extraPlays: [], passes: 0, plays: 0, oneSided: { rival: 0, holder: 0 } };
   const final = playEasy(
     FIRST_DECK_RULESET,
