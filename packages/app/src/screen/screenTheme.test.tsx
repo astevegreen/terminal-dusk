@@ -143,7 +143,7 @@ describe("the page around a game follows the game's era", () => {
     }
     await playOut(session, standIn);
     const ended = renderToString(
-      <VsAiView snapshot={session.getSnapshot()} session={session} onNewGame={none} ending={<FullGameOffer />} />,
+      <VsAiView snapshot={session.getSnapshot()} session={session} onNewGame={none} offer={<FullGameOffer />} />,
     );
     expect(rootTheme(ended)).toBe("terminal");
     expect(ended.indexOf('class="full-game-offer"')).toBeGreaterThan(ended.indexOf("<main"));

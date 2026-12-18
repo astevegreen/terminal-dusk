@@ -124,7 +124,7 @@ describe("interveneExample: a stability-2 country the learner can pick (#1080)",
 
   it("names Crimea while the intervention offers it", () => {
     expect(targetsOf(menu)).toContain("crimea");
-    expect(fill("such as {interveneExample:lio}", menu)).toBe("such as Crimea");
+    expect(fill("{interveneExample:lio}", menu)).toBe("a stability-2 country such as Crimea");
   });
 
   it("names another stability-2 country the intervention offers once Crimea is closed", () => {
@@ -132,13 +132,15 @@ describe("interveneExample: a stability-2 country the learner can pick (#1080)",
     const others = countries.filter((c) => c.stability === 2 && c.id !== "crimea").map((c) => c.id);
     const frame = withTargets(others);
     const name = fill("{interveneExample:lio}", frame);
-    expect(name).not.toBe("Crimea");
-    expect(countries.find((c) => c.name === name)).toMatchObject({ stability: 2 });
-    expect(others).toContain(countries.find((c) => c.name === name)!.id);
+    expect(name).toMatch(/^a stability-2 country such as /);
+    expect(name).not.toContain("Crimea");
+    const country = countries.find((c) => name.endsWith(` ${c.name}`));
+    expect(country).toMatchObject({ stability: 2 });
+    expect(others).toContain(country!.id);
   });
 
-  it("keeps Crimea when no stability-2 country is open, since no other country fits the line's numbers", () => {
-    expect(fill("{interveneExample:lio}", withTargets([]))).toBe("Crimea");
+  it("names no country when no stability-2 country is open, so it cannot name one the learner cannot pick", () => {
+    expect(fill("{interveneExample:lio} gives", withTargets([]))).toBe("any stability-2 country gives");
   });
 });
 

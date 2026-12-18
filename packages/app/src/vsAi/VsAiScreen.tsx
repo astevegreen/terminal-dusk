@@ -104,7 +104,6 @@ export function VsAiView({
   points = fixturePoints,
   unavailable,
   coach,
-  ending,
   offer,
   onHome,
   confirmHome,
@@ -130,8 +129,6 @@ export function VsAiView({
   unavailable?: Unavailable | undefined;
   /** The tutorial's coaching, drawn over the game (#642); left out in every other game. */
   coach?: ReactNode;
-  /** Drawn under the game once it is over: a free game's Full Game offer (#647, #668). */
-  ending?: ReactNode;
 }>) {
   const [watching, setWatching] = useState<ReplayRecording | null>(null);
   const { frame } = snapshot;
@@ -216,7 +213,6 @@ export function VsAiView({
         </>
       )}
       {frame && coach}
-      {over && ending}
     </GamePage>
   );
 }
@@ -231,16 +227,19 @@ export function openSession(start: () => VsAiSession, show: (session: VsAiSessio
   return () => session.stop();
 }
 
-/** The running session's game view, drawn with the chosen game's names, note and ending. */
+/** The running session's game view, drawn with the chosen game's names, and note. */
 export function Game({
   session,
   onNewGame,
   onHome,
+  confirmHome,
   game,
 }: Readonly<{
   session: VsAiSession;
   onNewGame: () => void;
   onHome?: (() => void) | undefined;
+  /** The menu's Home asks "Are you sure?" first: a game that is not kept (#1186). */
+  confirmHome?: boolean | undefined;
   game?: VsAiGame | undefined;
 }>) {
   const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
@@ -260,6 +259,7 @@ export function Game({
         points={game ? pointsOf(game.ruleset) : undefined}
         offer={game?.offerFullGame ? <FullGameOffer /> : undefined}
         onHome={onHome}
+        confirmHome={confirmHome}
       />
     </SharpTilesWanted>
   );
@@ -279,16 +279,22 @@ function Playing({
   start,
   onNewGame,
   onHome,
+  confirmHome,
   game,
 }: Readonly<{
   start: () => VsAiSession;
   onNewGame: () => void;
   onHome?: (() => void) | undefined;
+  confirmHome?: boolean | undefined;
   game?: VsAiGame | undefined;
 }>) {
   const [session, setSession] = useState<VsAiSession | null>(null);
   useEffect(() => openSession(start, setSession), [start]);
-  return session ? <Game session={session} onNewGame={onNewGame} onHome={onHome} game={game} /> : <StartingGame />;
+  return session ? (
+    <Game session={session} onNewGame={onNewGame} onHome={onHome} confirmHome={confirmHome} game={game} />
+  ) : (
+    <StartingGame />
+  );
 }
 
 export type VsAiScreenProps = {
@@ -307,6 +313,8 @@ export type VsAiScreenProps = {
   onBack?: () => void;
   /** Home on the game over panel (#779); left out, the panel has no Home button. */
   onHome?: () => void;
+  /** The menu's Home asks "Are you sure?" first: a game that is not kept, as Test mode's (#1186). */
+  confirmHome?: boolean;
   /** Where an unfinished game is kept (Platform.storage) when the game has a `saveKey`; left out, nothing is kept. */
   store?: KeyValueStore;
   /** A saved game to open where it stands, in place of the side picker (Continue game). `game` must be its game. */
@@ -316,7 +324,19 @@ export type VsAiScreenProps = {
 export { vsAiOptions } from "./sessionOptions.ts";
 
 export function VsAiScreen(props: Readonly<VsAiScreenProps>) {
-  const { clock, newSeed, newAiSeed, makeAi, game, tier = DEFAULT_TIER, notice, onBack, onHome, store } = props;
+  const {
+    clock,
+    newSeed,
+    newAiSeed,
+    makeAi,
+    game,
+    tier = DEFAULT_TIER,
+    notice,
+    onBack,
+    onHome,
+    confirmHome,
+    store,
+  } = props;
   // The saved game opens first; New game afterwards goes to the side picker as ever.
   const [resume, setResume] = useState(props.resume);
   // The side, the game and the difficulty as they were when the side was picked: a running game is never swapped or
@@ -345,5 +365,5 @@ export function VsAiScreen(props: Readonly<VsAiScreenProps>) {
     setResume(undefined);
     setChosen(null);
   };
-  return <Playing start={start} onNewGame={newGame} onHome={onHome} game={shown} />;
+  return <Playing start={start} onNewGame={newGame} onHome={onHome} confirmHome={confirmHome} game={shown} />;
 }

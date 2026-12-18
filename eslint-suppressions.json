@@ -161,11 +161,6 @@
       "count": 1
     }
   },
-  "packages/app/src/vsAi/workerAi.test.ts": {
-    "sonarjs/public-static-readonly": {
-      "count": 1
-    }
-  },
   "packages/content/schema/tutorialLines.ts": {
     "sonarjs/cognitive-complexity": {
       "count": 1

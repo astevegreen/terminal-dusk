@@ -86,6 +86,20 @@ describe("Test mode's 3-plays button (#940)", () => {
     await press("Back");
     expect(screen.querySelector("h1")!.textContent).toBe("Test mode");
   });
+  it("asks Are you sure? before the game menu's Home leaves the game, as the tutorial does; Stay keeps it", async () => {
+    await mount({ testMode: true });
+    await press("Test mode");
+    await press(BUTTON);
+    await press("Play as LIO");
+    await press("Home");
+    expect(screen.textContent).toContain("Are you sure?");
+    expect(screen.querySelector("h1")?.textContent).not.toBe("Test mode");
+    await press("Stay");
+    expect(screen.textContent).not.toContain("Are you sure?");
+    await press("Home");
+    await press("Yes, go home");
+    expect(screen.querySelector("h1")!.textContent).toBe("Test mode");
+  });
   it("is not in a release build: no Test mode, so no button", async () => {
     await mount();
     expect(screen.textContent).not.toContain("Test mode");

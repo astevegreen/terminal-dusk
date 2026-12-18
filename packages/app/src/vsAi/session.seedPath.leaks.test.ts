@@ -7,13 +7,15 @@ import type { Seed, Side } from "@terminal-dusk/engine";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { appGames } from "../appGames.ts";
 import { fixtureConfig, fixtureRuleset } from "../testMode/fixture.ts";
+import { memoryStore } from "../platform/storage.ts";
 import { createLocalMatch } from "../transport/localMatch.ts";
 import type { LocalMatch } from "../transport/localMatch.ts";
 import type { MakeAi } from "./aiOpponent.ts";
 import { createVsAiSession } from "./session.ts";
 import type { VsAiOptions } from "./session.ts";
+import { readAiGame } from "./savedGame.ts";
 import { vsAiOptions } from "./sessionOptions.ts";
-import { playOut } from "./test/scriptedHuman.ts";
+import { flush, playOut, pressFirst } from "./test/scriptedHuman.ts";
 import { standInAi } from "./test/standInAi.ts";
 
 const SEED: Seed = "seed-path-never-shown-4b1e";
@@ -200,4 +202,56 @@ describe("the game seed's value past the AI session", () => {
     expect(JSON.stringify(match!.archive())).toContain(SEED);
     expect(JSON.stringify(session.replay())).not.toContain(SEED);
   });
+
+  it(
+    "a game resumed with Continue game (#1009): the saved moves are replayed without the seed reaching a frame, view, snapshot, save or replay",
+    async () => {
+      watchConsole();
+      const game = appGames.freeMapGame;
+      const store = memoryStore();
+      const inputs = { clock, newSeed: () => SEED, newAiSeed: () => 3, store };
+      // The first sitting: a few plays, then the player goes Home; the device keeps the moves (never the seed's value in them).
+      const first = watched(game.makeMatch);
+      const firstAi = watchedAi(first.watch);
+      const earlier = createVsAiSession(
+        vsAiOptions("lio", { ...inputs, makeAi: firstAi.makeAi, game: { ...game, makeMatch: first.makeMatch } }),
+      );
+      for (let step = 0; step < 12; step++) {
+        await flush();
+        if (earlier.getSnapshot().frame?.decision) await pressFirst(earlier);
+        else if (firstAi.release() === 0) break;
+      }
+      await flush();
+      const saved = await readAiGame(store);
+      earlier.stop();
+      expect(saved?.moves.length).toBeGreaterThan(0);
+      expect(saved?.gameSeed).toBe(SEED);
+      expect(first.watch.seeds).toEqual([SEED]);
+      expect(JSON.stringify(saved?.moves)).not.toContain(SEED);
+
+      // The second sitting: Continue game hands the saved moves, and the seed with them, to a new session.
+      const second = watched(game.makeMatch);
+      const secondAi = watchedAi(second.watch);
+      const options = vsAiOptions(
+        "lio",
+        {
+          ...inputs,
+          newSeed: () => "another-seed-never-used",
+          makeAi: secondAi.makeAi,
+          game: { ...game, makeMatch: second.makeMatch },
+        },
+        saved!,
+      );
+      const resaves: string[] = [];
+      const texts = await playWatched(
+        { ...options, onSave: (moves) => void resaves.push(JSON.stringify(moves)) },
+        second.watch,
+        secondAi,
+      );
+      expect(second.watch.seeds).toEqual([SEED]);
+      expect(resaves.length).toBeGreaterThan(0);
+      for (const text of [...texts, ...resaves]) expect(text).not.toContain(SEED);
+    },
+    WHOLE_GAME_MS,
+  );
 });

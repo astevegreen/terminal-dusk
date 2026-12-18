@@ -39,7 +39,7 @@ const EXAMPLE: Record<string, string> = {
   "cardPoints:e1-lio-002": "2",
   "eventPoints:e1-sae-004": "2",
   "cardPoints:e1-sae-004": "3",
-  "interveneExample:lio": "Crimea",
+  "interveneExample:lio": "a stability-2 country such as Crimea",
 };
 
 /**
@@ -110,7 +110,7 @@ describe("its coaching lines", () => {
     const lines = quotes(
       section("**Before turn 1: the two tracks**", "The hint stays until the first step of the next chapter shows"),
     );
-    expect(lines).toHaveLength(28);
+    expect(lines).toHaveLength(29);
     const asides = (lesson.asides ?? []).map((a) => a.say);
     expect([...steps.flatMap((s) => said(s.say)), ...asides].map((l) => fill(l))).toEqual(lines);
   });

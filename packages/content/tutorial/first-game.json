@@ -298,7 +298,7 @@
             "side": "lio",
             "turn": 2
           },
-          "say": "There are no dice: you draw a card numbered 1 to 6 from your Contingency deck. Result = draw + points spent - 2 x the country's stability. If the result is above 0, SAE loses that much influence there, and what is left over becomes yours. With {cardPoints:e1-lio-006} points, a stability-2 country such as {interveneExample:lio} gives a result equal to your draw. An intervention in a battleground raises Escalation by 1.",
+          "say": "There are no dice: you draw a card numbered 1 to 6 from your Contingency deck. Result = draw + points spent - 2 x the country's stability. If the result is above 0, SAE loses that much influence there, and what is left over becomes yours. With {cardPoints:e1-lio-006} points, {interveneExample:lio} gives a result equal to your draw. An intervention in a battleground raises Escalation by 1.",
           "variants": [
             {
               "if": [
@@ -307,7 +307,7 @@
                   "card": "e1-lio-006"
                 }
               ],
-              "say": "There are no dice: you draw a card numbered 1 to 6 from your Contingency deck. Result = draw + points spent - 2 x the country's stability. If the result is above 0, SAE loses that much influence there, and what is left over becomes yours. With {cardPoints:e1-lio-006} points, a stability-2 country such as {interveneExample:lio} gives a result {belowDraw:e1-lio-006} below your draw. An intervention in a battleground raises Escalation by 1."
+              "say": "There are no dice: you draw a card numbered 1 to 6 from your Contingency deck. Result = draw + points spent - 2 x the country's stability. If the result is above 0, SAE loses that much influence there, and what is left over becomes yours. With {cardPoints:e1-lio-006} points, {interveneExample:lio} gives a result {belowDraw:e1-lio-006} below your draw. An intervention in a battleground raises Escalation by 1."
             },
             {
               "if": [
@@ -316,7 +316,7 @@
                   "card": "e1-lio-006"
                 }
               ],
-              "say": "There are no dice: you draw a card numbered 1 to 6 from your Contingency deck. Result = draw + points spent - 2 x the country's stability. If the result is above 0, SAE loses that much influence there, and what is left over becomes yours. With {cardPoints:e1-lio-006} points, a stability-2 country such as {interveneExample:lio} gives a result {aboveDraw:e1-lio-006} above your draw. An intervention in a battleground raises Escalation by 1."
+              "say": "There are no dice: you draw a card numbered 1 to 6 from your Contingency deck. Result = draw + points spent - 2 x the country's stability. If the result is above 0, SAE loses that much influence there, and what is left over becomes yours. With {cardPoints:e1-lio-006} points, {interveneExample:lio} gives a result {aboveDraw:e1-lio-006} above your draw. An intervention in a battleground raises Escalation by 1."
             }
           ],
           "allow": [
@@ -556,7 +556,7 @@
           },
           "say": [
             "You win at once by reaching your end of the track. Otherwise, after 2025 scores, the side the track leans towards wins. If it's even, the side ahead on the tech race wins, and if that's even too, it's a draw.",
-            "LIO's ability, Resilient institutions: the first time each turn a draw from your own deck shows a 1, it is set aside and you draw again. SAE's ability, Unified command: after SAE plays its own card for its event, its next card played for points that turn counts 1 more.",
+            "LIO's ability, Resilient institutions: the first time each turn a draw from your own deck for a card's event shows a 1, it is set aside and you draw again, unless that 1 is already your best result. A crisis draw never sets a 1 aside. SAE's ability, Unified command: after SAE plays its own card for its event, its next card played for points that turn counts 1 more.",
             "That's the coaching. From here it's a normal game."
           ],
           "variants": [
@@ -568,7 +568,7 @@
               ],
               "say": [
                 "You win at once by reaching your end of the track. Otherwise, this game ends after Era 1 scores: the side the track leans towards wins. If it's even, the side ahead on the tech race wins, and if that's even too, it's a draw. The full game runs to 2025.",
-                "LIO's ability, Resilient institutions: the first time each turn a draw from your own deck shows a 1, it is set aside and you draw again. SAE's ability, Unified command: after SAE plays its own card for its event, its next card played for points that turn counts 1 more.",
+                "LIO's ability, Resilient institutions: the first time each turn a draw from your own deck for a card's event shows a 1, it is set aside and you draw again, unless that 1 is already your best result. A crisis draw never sets a 1 aside. SAE's ability, Unified command: after SAE plays its own card for its event, its next card played for points that turn counts 1 more.",
                 "That's the coaching."
               ]
             }
@@ -597,6 +597,14 @@
       },
       "before": "scoring",
       "say": "Unified command: SAE's card played for points counted 1 more. Chapter 7 explains."
+    },
+    {
+      "when": {
+        "event": "credibilityGap",
+        "side": "lio"
+      },
+      "before": "scoring",
+      "say": "Credibility gap: you spent fewer intervention points than the turn asked, so SAE gained 1 step on the score track. Chapter 3 explained it: intervene before the turn's last play is over."
     },
     {
       "when": {

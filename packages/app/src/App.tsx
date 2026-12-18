@@ -232,6 +232,7 @@ export function App({
           tier={DEFAULT_TIER}
           onBack={() => setScreen("testMode")}
           onHome={() => setScreen("testMode")}
+          confirmHome
         />
       );
     }

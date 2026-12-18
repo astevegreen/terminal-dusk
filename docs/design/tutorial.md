@@ -192,6 +192,8 @@ word-for-word approval.
   intervention in a battleground raises Escalation by 1."
 - After the draw: "Both sides see every draw. A used card stays out until the deck is reshuffled, when two are left,
   so a low draw now means higher ones are still to come."
+  At Instant move speed the AI answers at once, so this step stays up for at least 2 seconds (owner, 13 Dec 2026: hold it
+  a beat at Instant too; the length is the worker's, `INSTANT_HOLD_MS` in `heldCoaching.ts`).
 
 **5. Realigning** (turn 2, LIO's second play; Budapest Memorandum, realign)
 
@@ -230,9 +232,10 @@ word-for-word approval.
   track. Otherwise, this game ends after Era 1 scores: the side the track leans towards wins. If it's even, the side
   ahead on the tech race wins, and if that's even too, it's a draw. The full game runs to 2025. (owner, 12 Dec 2026,
   #1154, for the sentence: This game ends after Era 1 scores, the side the track leans towards wins, the full game runs to 2025.)
-- "LIO's ability, Resilient institutions: the first time each turn a draw from your own deck shows a 1, it is set
-  aside and you draw again. SAE's ability, Unified command: after SAE plays its own card for its event, its next card
-  played for points that turn counts 1 more."
+- "LIO's ability, Resilient institutions: the first time each turn a draw from your own deck for a card's event shows a 1, it is set
+  aside and you draw again, unless that 1 is already your best result. A crisis draw never sets a 1 aside. SAE's ability, Unified command: after SAE plays its own card for its event, its next card
+  played for points that turn counts 1 more." (The Resilient institutions sentence was reworded on 18 Dec 2026 to match
+  the rule, #1201: worker-written, and `git revert` is the safety net.)
 - "That's the coaching. From here it's a normal game."
   In the free edition the game is already over by then, so this line drops its second sentence (owner, 28 Nov 2026;
   see chapter 7 in the chapter list).
@@ -242,6 +245,10 @@ word-for-word approval.
 
 - "Resilient institutions set your 1 aside, and you drew again. Chapter 7 explains."
 - "Unified command: SAE's card played for points counted 1 more. Chapter 7 explains."
+
+If LIO ends a turn with a Credibility gap before chapter 7 (turn 1 if the learner skips the intervention, or turn 3), a hint shows (#1074; worker-written under the owner's decision 1 on wording, 18 Dec 2026):
+
+- "Credibility gap: you spent fewer intervention points than the turn asked, so SAE gained 1 step on the score track. Chapter 3 explained it: intervene before the turn's last play is over."
 
 **The opening before turn 1** (docs/design/core-loop.md, its section on the opening; #1073 asked for one line on
 it). From LIO's first bid prompt (#1080; before, from the reveal of the two bids), a hint shows until chapter 1's first step, through the winner's choice of order and both sides' placings. The owner approved its words on 11 Dec 2026 (docs/playtests/2026-12-11-owner-answers.md); #1097 changed the sentence on who places first, which waits for the owner's yes:
