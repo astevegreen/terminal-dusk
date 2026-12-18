@@ -21,7 +21,7 @@ import type { MakeAi } from "../vsAi/aiOpponent.ts";
 import { openSession, VsAiView } from "../vsAi/VsAiScreen.tsx";
 import type { VsAiSession } from "../vsAi/session.ts";
 import { createWorkerAi } from "../vsAi/workerAi.ts";
-import { COACH_BEAT_MS } from "./coachBeat.ts";
+import { coachBeatFor } from "./coachBeat.ts";
 import { FullGameOffer } from "./FullGameOffer.tsx";
 import { TutorialCoach } from "./TutorialCoach.tsx";
 import { NO_COACHING } from "./tutorialMatch.ts";
@@ -143,9 +143,9 @@ export function TutorialScreen({
   // At Instant nothing plays between frames, so a step the learner cannot act on gets its beat from the AI waiting
   // (coachBeat.ts); the speed is read at each reply, so a change mid-lesson counts from the next one.
   const speed = useMoveSpeed();
-  const beatMs = useRef(speed === "instant" ? COACH_BEAT_MS : 0);
+  const beatMs = useRef(coachBeatFor(speed));
   useEffect(() => {
-    beatMs.current = speed === "instant" ? COACH_BEAT_MS : 0;
+    beatMs.current = coachBeatFor(speed);
   }, [speed]);
   const start = useCallback(
     () =>

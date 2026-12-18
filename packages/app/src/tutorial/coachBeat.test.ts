@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { fakeTimers } from "../transport/test/remoteGame.ts";
 import { flush } from "../vsAi/test/scriptedHuman.ts";
 import { standInAi } from "../vsAi/test/standInAi.ts";
-import { COACH_BEAT_MS } from "./coachBeat.ts";
+import { COACH_BEAT_MS, coachBeatFor } from "./coachBeat.ts";
 import { playUntil } from "./test/playTutorial.ts";
 import { createTutorialSession } from "./tutorialSession.ts";
 import type { TutorialSession } from "./tutorialSession.ts";
@@ -90,5 +90,10 @@ describe("the coach's beat at Instant move speed", () => {
     await playFiring(started, timers, (s) => showsLog(s) && timers.waiting().length > 0);
     started.session.stop();
     expect(timers.waiting()).toEqual([]);
+  });
+
+  it("is given at Instant only: the other speeds play the AI's move over their own beats", () => {
+    expect(coachBeatFor("instant")).toBe(COACH_BEAT_MS);
+    for (const speed of ["slow", "normal", "fast"] as const) expect(coachBeatFor(speed)).toBe(0);
   });
 });

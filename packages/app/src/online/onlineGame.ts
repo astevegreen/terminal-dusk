@@ -125,9 +125,9 @@ export function createOnlineGame(options: OnlineGameOptions): OnlineGame {
   let lastSeq = -1;
   // The seq of the frame an answer was sent against, from the send until a newer frame arrives or the send fails.
   let answeringAt: number | null = null;
-  // True while an answer refused as stale is checked against the newest frame and sent again: the controls stay
-  // locked through the frames that arrive meanwhile.
-  let resending = false;
+  // True from an answer being sent until it is taken or refused, through any sending again (below): the controls stay
+  // locked through the frames that arrive meanwhile, which may still ask the same question.
+  let sending = false;
   let tick: unknown = null;
   // Each clock read is numbered; only the newest one started may change the deadline.
   let clockReads = 0;
@@ -189,7 +189,7 @@ export function createOnlineGame(options: OnlineGameOptions): OnlineGame {
     let seen = snapshot.seen;
     const isNew = frame.seq > lastSeq;
     // A newer frame answers the answer that was sent, so the controls unlock (P3).
-    if (answeringAt !== null && !resending && frame.seq > answeringAt) answeringAt = null;
+    if (answeringAt !== null && !sending && frame.seq > answeringAt) answeringAt = null;
     if (isNew) {
       seenHands = withSeenHands(seenHands, frame, snapshot.frame, era);
       const context = { ...names, viewer: frame.viewer, ...mapNames(frame.view.public) };
@@ -250,15 +250,30 @@ export function createOnlineGame(options: OnlineGameOptions): OnlineGame {
    * shown: the next poll brings it.
    */
   const newerFrameStillAsking = async (seq: number, decisionId: string): Promise<number | null> => {
-    resending = true;
-    let latest: Frame | null;
-    try {
-      latest = await transport.latestFrame();
-    } finally {
-      resending = false;
-    }
+    const latest = await transport.latestFrame();
     if (closed || !latest || latest.seq <= seq || latest.decision?.id !== decisionId) return null;
     return latest.seq;
+  };
+
+  /**
+   * Sends `value` for `decisionId` against `seq`. Refused as stale while the newest frame still asks the same question
+   * (a decision both sides answer at once, the other side's answer saved first), it is sent again against that frame;
+   * the server's submit still checks it as any answer. Any other refusal is published, and unlocks the controls.
+   */
+  const sendAnswer = async (decisionId: string, first: number, value: AnswerValue): Promise<void> => {
+    let seq = first;
+    for (;;) {
+      const result = await transport.submit({ decisionId, expectedSeq: seq, value });
+      if (result.ok || closed) return;
+      const newer = result.error.code === "staleSeq" ? await newerFrameStillAsking(seq, decisionId) : null;
+      if (newer === null) {
+        answeringAt = null;
+        publish({ answering: false, refusal: result.error });
+        return;
+      }
+      seq = newer;
+      answeringAt = newer;
+    }
   };
 
   return {
@@ -277,21 +292,17 @@ export function createOnlineGame(options: OnlineGameOptions): OnlineGame {
       answeringAt = frame.seq;
       // A new answer clears the last refusal, so a repeated refusal shows again rather than looking unchanged.
       publish({ answering: true, refusal: null });
-      let seq = frame.seq;
-      for (;;) {
-        const result = await transport.submit({ decisionId: decision.id, expectedSeq: seq, value });
-        if (result.ok || closed) return;
-        const newer = result.error.code === "staleSeq" ? await newerFrameStillAsking(seq, decision.id) : null;
-        if (newer === null) {
-          answeringAt = null;
-          publish({ answering: false, refusal: result.error });
-          return;
-        }
-        // On a decision both sides answer at once, the other player's answer can reach the server between the tap
-        // and this send and move the seq on. The tap still answers the same waiting decision, so it is sent again
-        // against the newer frame; the server's submit still checks it as any answer.
-        seq = newer;
-        answeringAt = newer;
+      sending = true;
+      try {
+        await sendAnswer(decision.id, frame.seq, value);
+      } finally {
+        sending = false;
+      }
+      // A frame newer than the one answered came while sending: it unlocks the controls now, as it would have.
+      const shown = snapshot.frame;
+      if (answeringAt !== null && shown !== null && shown.seq > answeringAt) {
+        answeringAt = null;
+        publish({ answering: false });
       }
     },
     async resign() {

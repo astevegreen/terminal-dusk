@@ -4,6 +4,7 @@
 // against the newer seq, after reading the newer frame.
 import { legalAnswers, pendingFor } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
+import type { FetchLike } from "../transport/remoteHttp.ts";
 import { ruleset, settle } from "../transport/test/remoteGame.ts";
 import { onlineRig, poll } from "./test/onlineRig.ts";
 
@@ -53,6 +54,47 @@ describe("createOnlineGame: answering a both-sides decision just after the other
     await r.game.answer(value);
     expect(r.game.getSnapshot().refusal?.code).toBe("staleSeq");
     expect(r.fake.current().record.seq).toBe(seq);
+    expect(r.game.getSnapshot().answering).toBe(false);
+  });
+
+  it("keeps the controls locked through a frame that arrives while the answer is being sent and sent again", async () => {
+    const r = onlineRig("alice");
+    await settle();
+    const state = r.fake.current().secret.state;
+    r.fake.commit({
+      player: "bob",
+      decisionId: pendingFor(state, "sae")!.id,
+      expectedSeq: r.fake.current().record.seq,
+      value: legalAnswers(ruleset, state, "sae")[0]!,
+    });
+    // Alice's first send waits on the way, so the poll showing Bob's answer arrives before it is refused.
+    const real = r.fake.fetch;
+    const held: (() => void)[] = [];
+    let holding = true;
+    const holdingFetch: FetchLike = async (url, init) => {
+      if (holding && new URL(url).pathname === "/functions/v1/submit") {
+        holding = false;
+        await new Promise<void>((resolve) => held.push(resolve));
+      }
+      return real(url, init);
+    };
+    r.fake.fetch = holdingFetch;
+    const answering: boolean[] = [];
+    r.game.subscribe(() => answering.push(r.game.getSnapshot().answering ?? false));
+    const sent = r.game.answer(legalAnswers(ruleset, state, "lio")[0]!);
+    await settle();
+    expect(held).toHaveLength(1);
+    await poll(r);
+    // The newer frame still asks Alice the same question, and her answer is still on its way.
+    expect(r.game.getSnapshot().frame?.decision?.id).toBe(pendingFor(state, "lio")!.id);
+    expect(r.game.getSnapshot().answering).toBe(true);
+    held[0]!();
+    await sent;
+    await settle();
+    expect(r.game.getSnapshot().refusal).toBeNull();
+    expect(answering).not.toContain(false);
+    // The frame with Alice's answer unlocks them.
+    await poll(r);
     expect(r.game.getSnapshot().answering).toBe(false);
   });
 });

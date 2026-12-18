@@ -3,12 +3,16 @@
 // be gone as soon as the AI answered. The AI's reply waits a beat instead while such a step first shows. The learner
 // has nothing to answer meanwhile, so no words are hidden from a fast player: the game itself waits.
 // At the other speeds the move player plays the AI's move over its beats, which holds the step on screen already.
+import type { MoveSpeed } from "../game/movePlayer/moveSpeed.ts";
 import type { Timers } from "../online/timers.ts";
 import type { MakeAi } from "../vsAi/aiOpponent.ts";
 import type { TutorialMatch } from "./tutorialMatch.ts";
 
 /** How long the AI waits while a step the learner cannot act on first shows, at Instant. */
 export const COACH_BEAT_MS = 2_000;
+
+/** The beat at `speed`: COACH_BEAT_MS at Instant, where nothing plays between frames; none at the others. */
+export const coachBeatFor = (speed: MoveSpeed): number => (speed === "instant" ? COACH_BEAT_MS : 0);
 
 /** The learner's side: the lesson is always played as LIO. */
 const LEARNER = "lio";
