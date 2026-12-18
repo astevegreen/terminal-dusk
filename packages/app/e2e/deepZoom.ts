@@ -27,10 +27,18 @@ export const MIN_GAIN = 2.05;
 
 const world = (area: Locator): Locator => area.locator(".dm-world");
 
+/**
+ * Wheel steps that reach the deepest zoom from anywhere: one step of 400 zooms in e^0.8, about 2.2 times
+ * (gestures.ts `wheelFactor`), and the deepest view is MAX_ZOOM (4) times the whole map (fitTransform.ts), so two
+ * steps reach it from the whole map; six leave room to spare. Each step waits for the browser to draw it, which took
+ * long enough at 2560x1440 that 40 steps ran past a test's 30 s on CI (homeBoxCentre.e2e.ts).
+ */
+const DEEPEST_STEPS = 6;
+
 /** Wheels in at the screen point (x, y), then waits for the view to settle (no will-change on the wrapper). */
 export async function wheelToDeepest(page: Page, area: Locator, at: { x: number; y: number }): Promise<void> {
   await page.mouse.move(at.x, at.y);
-  for (let i = 0; i < 40; i++) await page.mouse.wheel(0, -400); // NOSONAR: await in a loop, one wheel step after another
+  for (let i = 0; i < DEEPEST_STEPS; i++) await page.mouse.wheel(0, -400); // NOSONAR: await in a loop, one wheel step after another
   await expect.poll(() => world(area).evaluate((el) => (el as HTMLElement).dataset["whole"])).not.toBe("true");
   await expect.poll(() => world(area).evaluate((el) => (el as HTMLElement).style.willChange)).toBe("");
 }

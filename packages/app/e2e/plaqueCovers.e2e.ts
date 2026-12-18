@@ -114,9 +114,13 @@ for (const size of SWEEP_SIZES) {
     await expect(questionOf(page)).toContainText(/place 1 influence/);
     await expect(page.locator(".move-notes")).toContainText("move:");
     await wheelInto(page, "syria");
+    // The top left is checked at 0.25, 0.3: all the way in at 0.15, 0.2 the view holds open sea and only plaques put
+    // aside under the strips (Canada, Mexico, Cuba on the phone; Cuba at 1280x800), so once settled no plaque shows and
+    // the check passed only when it read the screen before they were put aside (#1214's e2e (1)). At 0.25, 0.3 Cuba
+    // shows on the phone and Italy on the larger screens, in every game tried.
     for (const at of [
       { x: 0.5, y: 0.5 },
-      { x: 0.15, y: 0.2 },
+      { x: 0.25, y: 0.3 },
       { x: 0.6, y: 0.45 },
     ]) {
       await deepAt(page, at); // NOSONAR: await in a loop, one place after another
