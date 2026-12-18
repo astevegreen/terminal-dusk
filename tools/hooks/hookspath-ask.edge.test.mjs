@@ -106,6 +106,13 @@ const EDGE_ASKS = [
   'git clone u d -c alias.x=y',
   'git -C a clone -c "x"=y u',
   'git clone -c help.autocorrect=1 u',
+  // git takes any start of --config, and a word it can't read may expand to `-c key=value`
+  'git clone --conf core.hooks$X=x u',
+  'git clone --c=alias.x=y u',
+  'git clone --confi=core.hooks$X=x u',
+  'git clone $URL d',
+  'git clone u "$D"',
+  'git clone @a',
 ];
 
 const EDGE_PASSES = [
@@ -183,7 +190,8 @@ const EDGE_PASSES = [
   'git status -c alias.x=y',
   'git clone -c user.name=a u',
   'git clone --config=user.email=a u',
-  'git clone $URL d',
+  'git clone "https://example.com/r" d',
+  'git clone --conf user.name=a u',
   'git clone -b main --depth 1 u d',
   'git config --list',
   'git config user.name a',

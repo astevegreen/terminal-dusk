@@ -20,6 +20,8 @@ const deletes = [
   "git -C . push origin --delete task/1",
   "git status && git push origin :task/1",
   "git push origin \":task/1\"",
+  "git push --prune origin refs/heads/*:refs/heads/*",
+  "git push --prun origin task/1",
 ];
 
 const keeps = [

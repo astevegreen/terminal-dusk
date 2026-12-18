@@ -127,11 +127,12 @@ const outside = (target) => {
 const FORCE_LONG = /^--(force(-with-lease|-if-includes)?(=.*)?|mirror)$/;
 const forces = (a) => FORCE_LONG.test(a) || (/^-[a-zA-Z]+$/.test(a) && a.includes("f")) || a.startsWith("+");
 
-// A push that deletes a remote branch: --delete or a start of it that git takes (--del), -d alone or in a group of
+// A push that deletes a remote branch: --delete or --prune or a start of either that git takes (--del, --pru), -d alone or in a group of
 // short options (-ud; a group ends at -o, which takes a value), or a refspec with nothing before its colon (:task/1).
 // A bare `:` pushes the matching branches and deletes nothing.
 function pushDeletes(rest) {
-  return rest.map(unquote).some((a) => (a.length >= 4 && "--delete".startsWith(a)) || /^-[a-np-z46]*d/i.test(a)
+  return rest.map(unquote).some((a) => (a.length >= 4 && "--delete".startsWith(a)) || (a.length >= 5 && "--prune".startsWith(a))
+    || /^-[a-np-z46]*d/i.test(a)
     || (a.length > 1 && a.startsWith(":")));
 }
 

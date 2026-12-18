@@ -174,13 +174,18 @@ function optionAsks(raw, option, next) {
 // True when git clone's words set config in the new repository that the hook can't vouch for: `-c key=value`,
 // `--config key=value` or `--config=key=value`, anywhere among them (options may follow the URL), and `-c` in a group
 // of short options (`-qc`). Any `c` in a short option word counts, so `-bcheck` is read as `-c heck`: stricter, never
-// looser.
+// looser. git takes any start of --config (`--conf`), and a word holding `$`, `@` or a backtick may expand to
+// `-c key=value`, so it is refused too.
+const EXPANDS = /[$@`]/;
 function cloneAsks(rest) {
   return rest.some((raw, j) => {
+    if (EXPANDS.test(raw)) return true;
     const option = unquoted(raw);
     const next = rest[j + 1] ?? '';
-    if (option === '--config') return setsRisky(next);
-    if (option.startsWith('--config=')) return unsure(raw) || setsRisky(option.slice('--config='.length));
+    const eq = option.indexOf('=');
+    const name = eq < 0 ? option : option.slice(0, eq);
+    if (name.length >= 3 && '--config'.startsWith(name))
+      return eq < 0 ? setsRisky(next) : unsure(raw) || setsRisky(option.slice(eq + 1));
     const at = option.startsWith('--') ? -1 : option.indexOf('c');
     if (!option.startsWith('-') || at < 0) return false;
     const value = option.slice(at + 1);
