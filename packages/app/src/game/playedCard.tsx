@@ -164,7 +164,7 @@ function PlayedCardInner({ chip, rules, art, folds, children }: PlayedCardProps)
     <>
       <div
         ref={card}
-        role="dialog"
+        role="dialog" // NOSONAR: a non-modal dialog kept open beside the page; a <dialog> element would need its own top layer
         aria-modal="false"
         aria-label={chip.name}
         className="game-lifted game-played"
