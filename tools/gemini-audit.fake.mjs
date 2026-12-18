@@ -8,8 +8,8 @@ export const diffOf = (file, lines = 40) =>
 
 // GitHub's REST answers for pull request 7 and its comments, as `gh api` prints them (the comments one per line).
 export const REPO = { full_name: "astevegreen/terminal-dusk" };
-const restPr = ({ fork, body = "" }) => ({
-  number: 7,
+const restPr = ({ fork, body = "", number = 7 }) => ({
+  number,
   body,
   head: { sha: SHA, repo: fork ? { full_name: "stranger/terminal-dusk" } : REPO },
   base: { repo: REPO },
@@ -49,8 +49,9 @@ export function fake({
       calls.gh.push(args);
       // Every read is REST: `gh pr view` and `gh issue view` need GraphQL, which cloud sessions can't reach.
       if (args[0] === "pr" && args[1] === "view") throw new Error("HTTP 403: GitHub GraphQL is not available");
-      if (args[0] === "api" && args[1] === "repos/{owner}/{repo}/pulls/7")
-        return JSON.stringify({ ...restPr({ fork, body }), user: { login: author } });
+      const pulled = /^repos\/\{owner\}\/\{repo\}\/pulls\/(\d+)$/.exec(args[1] ?? "")?.[1];
+      if (args[0] === "api" && pulled)
+        return JSON.stringify({ ...restPr({ fork, body, number: Number(pulled) }), user: { login: author } });
       const compared = compareAnswer(compare, args);
       if (compared !== undefined) return compared;
       if (args[0] === "api" && args[2] === "repos/{owner}/{repo}/issues/7/comments?per_page=100")

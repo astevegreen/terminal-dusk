@@ -138,8 +138,8 @@ agy's second look decides merges (`CLAUDE.md` Finishing, steps 2-5). When agy is
   off and the pull request waits. So while agy is out, prefer work off the rails; a rail task is worth starting
   only when everything else is done, and it ends as a ready, reviewed, green pull request with a comment saying it
   waits for agy.
-- When agy answers again, first run `node tools/gemini-audit.mjs pr <n>` for every owed number, oldest first, and
-  open one fix pull request for any blockers.
+- When agy answers again, first run `node tools/gemini-audit.mjs owed <n...>` for every owed number (one agy call for
+  the lot; `pr <n>` still audits one), and open one fix pull request for any blockers.
 
 ## The work queue
 
