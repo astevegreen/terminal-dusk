@@ -16,13 +16,18 @@ import { SWEEP_SIZES, sizedPage } from "./sweepSizes.ts";
 
 const BID = /bid in secret/;
 
-/** Every plaque on show whose box meets a cover, as "country under what". */
+/**
+ * Every plaque on show whose box meets a cover, as "country under what"; and every plaque put aside (its marker's
+ * `data-covered`) that meets no cover now, as "country put aside, under nothing": a mark left from an earlier view.
+ */
 const covered = (page: Page): Promise<string[]> =>
   page.evaluate(() => {
     const boxOf = (el: Element): DOMRect => el.getBoundingClientRect();
-    const shown = (el: Element): boolean =>
-      boxOf(el).width > 0 && boxOf(el).height > 0 && getComputedStyle(el).visibility !== "hidden";
-    const covers = [
+    const sized = (el: Element): boolean => boxOf(el).width > 0 && boxOf(el).height > 0;
+    const shown = (el: Element): boolean => sized(el) && getComputedStyle(el).visibility !== "hidden";
+    const meets = (p: DOMRect, c: DOMRect): boolean =>
+      p.left < c.right && p.right > c.left && p.top < c.bottom && p.bottom > c.top;
+    const selectors = [
       ["header", ".dm-header"],
       ["notes", ".game > .move-notes > *"],
       ["chips", ".game > .lasting-dock > *"],
@@ -32,31 +37,39 @@ const covered = (page: Page): Promise<string[]> =>
       ["view buttons", ".dm-tools"],
       ["hand strip", ".game-strip"],
       ["replay controls", ".replay-controls"],
-    ].flatMap(([label, selector]) =>
-      [...document.querySelectorAll(selector!)].filter(shown).map((el) => [label!, boxOf(el)] as const),
-    );
+    ];
+    const coversWhere = (keep: (el: Element) => boolean) =>
+      selectors.flatMap(([label, selector]) =>
+        [...document.querySelectorAll(selector!)].filter(keep).map((el) => [label!, boxOf(el)] as const),
+      );
+    const covers = coversWhere(shown);
+    // The app puts a plaque aside under any cover with a size (coverPlaques.ts), shown or not.
+    const anyCovers = coversWhere(sized);
     // On the screen at all: the map is drawn under the strips, so its box is the whole window.
     const inView = (p: DOMRect): boolean =>
       p.right >= 0 && p.left <= innerWidth && p.bottom >= 0 && p.top <= innerHeight;
-    const plaques = [...document.querySelectorAll<HTMLElement>(".dm-marker")]
-      .map((m) => [m.dataset["country"], m.querySelector(".dm-plaque")] as const)
-      .filter(([, plaque]) => plaque !== null && shown(plaque) && inView(boxOf(plaque)));
-    return plaques.flatMap(([country, plaque]) => {
-      const p = boxOf(plaque!);
-      return covers
-        .filter(([, c]) => p.left < c.right && p.right > c.left && p.top < c.bottom && p.bottom > c.top)
-        .map(([label]) => `${country} under ${label}`);
-    });
+    const markers = [...document.querySelectorAll<HTMLElement>(".dm-marker")]
+      .map((m) => [m.dataset["country"], m.querySelector(".dm-plaque"), m.dataset["covered"] === "true"] as const)
+      .filter(([, plaque]) => plaque !== null);
+    const under = markers
+      .filter(([, plaque]) => shown(plaque!) && inView(boxOf(plaque!)))
+      .flatMap(([country, plaque]) =>
+        covers.filter(([, c]) => meets(boxOf(plaque!), c)).map(([label]) => `${country} under ${label}`),
+      );
+    const stale = markers
+      .filter(([, plaque, aside]) => aside && sized(plaque!) && !anyCovers.some(([, c]) => meets(boxOf(plaque!), c)))
+      .map(([country]) => `${country} put aside, under nothing`);
+    return [...under, ...stale];
   });
 
 /** The plaques the map shows: none of them put aside under a cover. */
 const shownPlaques = (area: Locator): Locator => area.locator(".dm-marker:not([data-covered]) .dm-plaque:visible");
 
 /**
- * What is wrong with the plaques now, or []: any shown plaque under a cover, or fewer than `least` plaques shown. The
- * marks are put right a moment after the view settles, and until then plaques still hidden from an earlier step of the
- * zoom make "nothing is covered" true for want of plaques; so both are read together, and a poll on this ends only when
- * the plaques that do show are clear of the covers.
+ * What is wrong with the plaques now, or []: any shown plaque under a cover, any plaque put aside under no cover, or
+ * fewer than `least` plaques shown. The marks are put right a moment after the view settles, and until then plaques
+ * still hidden from an earlier step of the zoom make "nothing is covered" true for want of plaques; so all are read
+ * together, and a poll on this ends only when the marks fit the view and the plaques that show are clear of the covers.
  */
 async function trouble(page: Page, area: Locator, least: number): Promise<string[]> {
   const under = await covered(page);
@@ -81,14 +94,19 @@ async function wheelInto(page: Page, country: string): Promise<void> {
   await expect.poll(() => trouble(page, area, 3), { message: `into ${country}, once settled` }).toEqual([]);
 }
 
-/** From the whole map, wheels all the way in over the place `at` of the map's box (shares of its width and height). */
-async function deepAt(page: Page, at: { x: number; y: number }): Promise<void> {
+/**
+ * From the whole map, wheels all the way in over the place `at` of the map's box (shares of its width and height), and
+ * checks there, with at least `least` plaques shown (`at` also says it).
+ */
+async function deepAt(page: Page, at: { x: number; y: number; least?: number }): Promise<void> {
   const area = page.getByTestId("map-area");
   await area.getByRole("button", { name: "Whole map", exact: true }).click();
   await expect.poll(async () => (await mapForm(page)).whole).toBe(true);
   const view = (await area.locator(".dm-view").boundingBox())!;
   await wheelToDeepest(page, area, { x: view.x + view.width * at.x, y: view.y + view.height * at.y });
-  await expect.poll(() => trouble(page, area, 1), { message: `all the way in at ${at.x}, ${at.y}` }).toEqual([]);
+  await expect
+    .poll(() => trouble(page, area, at.least ?? 1), { message: `all the way in at ${at.x}, ${at.y}` })
+    .toEqual([]);
 }
 
 for (const size of SWEEP_SIZES) {
@@ -114,13 +132,14 @@ for (const size of SWEEP_SIZES) {
     await expect(questionOf(page)).toContainText(/place 1 influence/);
     await expect(page.locator(".move-notes")).toContainText("move:");
     await wheelInto(page, "syria");
-    // The top left is checked at 0.25, 0.3: all the way in at 0.15, 0.2 the view holds open sea and only plaques put
-    // aside under the strips (Canada, Mexico, Cuba on the phone; Cuba at 1280x800), so once settled no plaque shows and
-    // the check passed only when it read the screen before they were put aside (#1214's e2e (1)). At 0.25, 0.3 Cuba
-    // shows on the phone and Italy on the larger screens, in every game tried.
+    // All the way in at the top left (0.15, 0.2) the view holds open sea and only plaques put aside under the strips
+    // (Canada, Mexico, Cuba on the phone; Cuba at 1280x800), so once settled no plaque shows, and asking for one passed
+    // only when the check read the screen before they were put aside (#1214's e2e (1)). A point a little further in
+    // left Cuba so near the hand strip that the fonts of CI's Linux put it aside too. There no plaque need show; that
+    // the marks fit the view (no plaque put aside under no cover) stands in for it.
     for (const at of [
       { x: 0.5, y: 0.5 },
-      { x: 0.25, y: 0.3 },
+      { x: 0.15, y: 0.2, least: 0 },
       { x: 0.6, y: 0.45 },
     ]) {
       await deepAt(page, at); // NOSONAR: await in a loop, one place after another
