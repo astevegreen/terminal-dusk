@@ -3,9 +3,12 @@
 // show the coaching and the answers the coach allows.
 import type { Lesson, TutorialEdition } from "@terminal-dusk/host";
 import { firstDeckCardName, firstDeckRuleset } from "@terminal-dusk/host/first-deck";
+import type { Timers } from "../online/timers.ts";
+import { realTimers } from "../online/timers.ts";
 import type { MakeAi } from "../vsAi/aiOpponent.ts";
 import { createVsAiSession } from "../vsAi/session.ts";
 import type { VsAiSession } from "../vsAi/session.ts";
+import { withCoachBeat } from "./coachBeat.ts";
 import { createTutorialMatch } from "./tutorialMatch.ts";
 import type { TutorialMatch } from "./tutorialMatch.ts";
 
@@ -16,14 +19,27 @@ export type TutorialSessionInputs = Readonly<{
   newSeed: () => string;
   newAiSeed: () => number;
   makeAi: MakeAi;
+  /**
+   * How long the AI's reply waits while a step the learner cannot act on first shows (coachBeat.ts): the screen
+   * gives COACH_BEAT_MS at Instant move speed and 0 at the others. No wait when left out.
+   */
+  coachBeatMs?: () => number;
+  /** The beat's timers; real ones when left out. */
+  timers?: Timers;
 }>;
 
 /** The session, and the tutorial match behind it (null when the match could not be made: the session says why). */
 export type TutorialSession = { session: VsAiSession; match: TutorialMatch | null };
 
 export function createTutorialSession(inputs: TutorialSessionInputs): TutorialSession {
-  const { lesson, edition, clock, newSeed, newAiSeed, makeAi } = inputs;
+  const { lesson, edition, clock, newSeed, newAiSeed } = inputs;
   let match: TutorialMatch | null = null;
+  const makeAi = withCoachBeat(
+    inputs.makeAi,
+    () => match,
+    inputs.coachBeatMs ?? (() => 0),
+    inputs.timers ?? realTimers,
+  );
   const session = createVsAiSession({
     human: "lio",
     gameSeed: newSeed(),

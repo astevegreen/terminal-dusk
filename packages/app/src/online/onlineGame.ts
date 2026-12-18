@@ -125,6 +125,9 @@ export function createOnlineGame(options: OnlineGameOptions): OnlineGame {
   let lastSeq = -1;
   // The seq of the frame an answer was sent against, from the send until a newer frame arrives or the send fails.
   let answeringAt: number | null = null;
+  // True while an answer refused as stale is checked against the newest frame and sent again: the controls stay
+  // locked through the frames that arrive meanwhile.
+  let resending = false;
   let tick: unknown = null;
   // Each clock read is numbered; only the newest one started may change the deadline.
   let clockReads = 0;
@@ -186,7 +189,7 @@ export function createOnlineGame(options: OnlineGameOptions): OnlineGame {
     let seen = snapshot.seen;
     const isNew = frame.seq > lastSeq;
     // A newer frame answers the answer that was sent, so the controls unlock (P3).
-    if (answeringAt !== null && frame.seq > answeringAt) answeringAt = null;
+    if (answeringAt !== null && !resending && frame.seq > answeringAt) answeringAt = null;
     if (isNew) {
       seenHands = withSeenHands(seenHands, frame, snapshot.frame, era);
       const context = { ...names, viewer: frame.viewer, ...mapNames(frame.view.public) };
@@ -241,6 +244,23 @@ export function createOnlineGame(options: OnlineGameOptions): OnlineGame {
   });
   if (deviceOffline) publishConnection();
 
+  /**
+   * After an answer sent against `seq` was refused as stale: reads the latest frame now, and gives its seq when it is
+   * newer and still waits on the same decision (`decisionId`) for this player; null otherwise. The frame read is not
+   * shown: the next poll brings it.
+   */
+  const newerFrameStillAsking = async (seq: number, decisionId: string): Promise<number | null> => {
+    resending = true;
+    let latest: Frame | null;
+    try {
+      latest = await transport.latestFrame();
+    } finally {
+      resending = false;
+    }
+    if (closed || !latest || latest.seq <= seq || latest.decision?.id !== decisionId) return null;
+    return latest.seq;
+  };
+
   return {
     getSnapshot: () => snapshot,
     subscribe(listener) {
@@ -257,10 +277,21 @@ export function createOnlineGame(options: OnlineGameOptions): OnlineGame {
       answeringAt = frame.seq;
       // A new answer clears the last refusal, so a repeated refusal shows again rather than looking unchanged.
       publish({ answering: true, refusal: null });
-      const result = await transport.submit({ decisionId: decision.id, expectedSeq: frame.seq, value });
-      if (!result.ok) {
-        answeringAt = null;
-        publish({ answering: false, refusal: result.error });
+      let seq = frame.seq;
+      for (;;) {
+        const result = await transport.submit({ decisionId: decision.id, expectedSeq: seq, value });
+        if (result.ok || closed) return;
+        const newer = result.error.code === "staleSeq" ? await newerFrameStillAsking(seq, decision.id) : null;
+        if (newer === null) {
+          answeringAt = null;
+          publish({ answering: false, refusal: result.error });
+          return;
+        }
+        // On a decision both sides answer at once, the other player's answer can reach the server between the tap
+        // and this send and move the seq on. The tap still answers the same waiting decision, so it is sent again
+        // against the newer frame; the server's submit still checks it as any answer.
+        seq = newer;
+        answeringAt = newer;
       }
     },
     async resign() {
