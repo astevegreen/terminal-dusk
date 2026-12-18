@@ -22,7 +22,7 @@ opens one fix pull request for any blockers, and deletes the numbers here.
 
 Owed, rail PRs merged while agy had no quota (owner, 18 Dec 2026: "Proceed without agy review and only for
 sensitive/high-risk items flag them as owing agy review later but continue to push and merge."): #1217, #1222,
-#1223, #1228, and this list's own PR.
+#1223, #1228, #1230, #1231, #1233.
 
 ## Rules engine and content
 
@@ -64,32 +64,24 @@ sensitive/high-risk items flag them as owing agy review later but continue to pu
   sets it only with a map), and the app hides the "Era not shown yet" line (status bar and Details panel) instead of
   showing it; the rules and goldens do not change. Owner, 1 Dec 2026: "I approve all the recommendations from the
   decisions for owner." Delete this bullet when the engine ever sets an era without a map. [27 Nov 2026, #669]
-- `tools/unmatched-receipts.mjs` says "Nothing was changed" when a waiting order already has its copy, though the grant
-  does clear it from the list (as `docs/owner-prep/paddle-sandbox.md` says). Reword it, and test the case. [15 Dec
-  2026, agy on #1208]
 - `packages/app/src/online/OnlineScreen.props.test.tsx` checks only the props `OnlineScreen` hands to its flow; nothing
   renders the whole path down to `PlaySetup` inside `SetUpFlow`, which needs a signed-in game rig. [18 Dec 2026, #1219]
 - `migrations/graphql.test.ts` only proves "no data" while the pg_graphql extension is off (as on the stack today); if the extension is ever enabled, add a function (RPC) field to its query and mutation and make it fail while the extension is unexpectedly on. [11 Dec 2026, #1057]
 
 ## Tests and tooling
 
-- `tools/hooks/hookspath-ask.test.mjs:513`: the "finishes fast: heredocs" tests allow 1000 ms, and took 1.4-2.6 s in
-  two local `pnpm gate` runs on a docs-only branch while passing alone (562/562). Measure the hook's own work, not
-  wall time under the gate's parallel load. [11 Dec 2026, notion-inbox PR's gate]
+- `tools/hooks/hookspath-ask.mjs` refuses any clone word holding `@` (its `EXPANDS` test), so an ordinary SSH clone
+  (`git@github.com:o/r`) is refused, not asked; allow the `user@host:path` form and record it in the edge tests
+  (a hooks edit: asks the owner). [18 Dec 2026, reviewer on #1231]
+- `packages/app/src/game/scoringWalk.dom.test.tsx` is 394 lines, past the 350 limit; split it by behaviour (its cap
+  tests already moved to `scoringWalkCap.dom.test.tsx`). [18 Dec 2026, #1232]
+- `trackEndCause` in `tools/balance/play.mjs` names "region" when Quantum Computing's step ends the game right after a
+  region the era cap fully swallowed (a move only when the worth comes back to the cap, with no scoringCapped event);
+  telling them apart needs the region walk's running worth against the cap. Rare. [18 Dec 2026, reviewer on #1232]
 
 - Re-run the free game's side balance after the Medium AI changes (W3, W6): at `da4a4844` LIO won 21.5% Medium v
   Medium and 25.7% Easy v Easy over 1,000 games each (`docs/proposals/intervention-review.md`, "Side balance"), and
   no balance run has measured the free game before. **Deferred: long run** (owner, 15 Dec 2026). [12 Dec 2026, #1105 runs]
-- `tools/hooks/hookspath-ask.mjs` carries 7 sonarjs findings (4 regex-complexity, 2 super-linear regexes, 1
-  cognitive-complexity) and its test 1 publicly-writable-directories, baselined in `eslint-suppressions.json`
-  because the file is a byte-identical copy from Korean. Fix them in the root copy, port it to every repo, then
-  `pnpm exec eslint . --prune-suppressions`. [28 Nov 2026, architect on the hookspath-ask port]
-- `callAsks` in `tools/hooks/hookspath-ask.mjs` stops at any subcommand but `config`, so `git clone -c
-core.hooks$X=…` with a key built from a variable does not ask. Fix it in the root copy with the findings above.
-  [28 Nov 2026, agy on #758]
-- SonarCloud flags three minor things in `tools/hooks/hookspath-ask.mjs`: `String.fromCharCode` twice (line 39,
-  wants `fromCodePoint`) and a global regex at line 222 that `replaceAll` can do. Fix them in the root copy with
-  the findings above. [30 Nov 2026, SonarCloud on #791]
 - The type check runs on TypeScript 7.0.2 as `typescript7` (`tools/tsc7.mjs`, #1217); 7.1.2 is out but younger
   than the 7-day `minimumReleaseAge`: from 24 Dec 2026, move the `typescript7` catalog entry in `pnpm-workspace.yaml`
   to 7.1.x by hand (Dependabot skips `npm:` aliases, `tools/gates/dependabot.test.mjs`). Lint and
@@ -119,13 +111,3 @@ core.hooks$X=…` with a key built from a variable does not ask. Fix it in the r
   verdict `retry` there: the rail audit (`tools/gemini-audit.mjs:260`), a diff too long to send whole
   (`tools/gemini/gemini-api.mjs:60`), and spec and repo audits (`gemini-api.mjs:66`). Each is a choice the code comments explain;
   a PR touching a rail waits for a local run. [7 Nov 2026, reviewer on #538]
-- `checkGit` in `tools/hooks/bash-guard.mjs:186-199` never looks at `--delete`, `-d` or a `:branch` refspec, so the
-  `git push … task/*`, `design/*` and `claude/*` allow rules in `.claude/settings.json` also let a session delete
-  another remote branch unasked: have bash-guard ask about push deletions. [27 Nov 2026, reviewer on #720]
-
-- `pnpm gate` lints changed `tools/` scripts, but `pnpm verify` (CI, nightly) still does not lint `tools/`: four files
-  carry older findings (`tools/gemini/rails.test.mjs`, `tools/hooks/bash-guard.mjs` (7), `tools/hooks/gate.mjs`,
-  `tools/unmatched-receipts.test.mjs`). Fix them (hooks are owner-asked edits), then lint all of `tools/` under
-  `--all`. [9 Dec 2026, gate improvements]
-- No test in `tools/hooks/settings.test.mjs` names the Notion rules of `.claude/settings.json`: the narrow allows (#1115)
-  and the four delete rules under `deny` (#1212). [15 Dec 2026, agy on both]

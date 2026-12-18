@@ -207,8 +207,7 @@ From `docs/follow-ups.md`; each pull request deletes its bullet. Off the rails f
 - Flaky tests seen in CI (for example `e2e/keyboard.e2e.ts` focus): find the race and fix it; never retry-wrap.
 
 On the rails (only when nothing above is left; they wait for agy): the gate's failure report hiding the failing
-test, `tests/` type check in the gate, push deletions in bash-guard, the `hookspath-ask.mjs` findings, the
-Chromium install retry in CI, the test-count trust of the `held` label.
+test, `tests/` type check in the gate, the Chromium install retry in CI, the test-count trust of the `held` label.
 
 ### Tier 3: optimizations and enhancements
 

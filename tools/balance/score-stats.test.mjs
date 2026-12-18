@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { balanceConfig } from "./config.mjs";
 import { numbersError, applyNumbers } from "./numbers.mjs";
 import { scenarioConfig } from "./config.mjs";
-import { crisisMoves, playBalanceGame, trackEndCause } from "./play.mjs";
+import { crisesIn, crisisMoves, playBalanceGame, trackEndCause } from "./play.mjs";
 import { capHeldBack, howEnded, scoreNumbers, scoreSummary } from "./score-stats.mjs";
 import { runBalance } from "./run.mjs";
 import { formatText } from "./report.mjs";
@@ -61,23 +61,6 @@ test("trackEndCause names what moved the track last: a region's scoring, a crisi
   assert.equal(trackEndCause([scored, moved, { kind: "escalationCrisis" }, moved]), "crisis");
   assert.equal(trackEndCause([{ kind: "escalationCrisis" }, moved, scored, moved]), "region");
   assert.equal(trackEndCause([{ ...scored, sae: 0 }, moved]), "other", "the region gave nothing: the tech race did");
-  // The cap swallowed the last region's move (it moved nothing), so the one step after it is Quantum Computing's.
-  const swallowed = { kind: "regionScored", lio: 0, sae: 5 };
-  const capHeld = { kind: "scoringCapped" };
-  assert.equal(trackEndCause([swallowed, { kind: "scoreChanged", from: 9, to: 10 }, capHeld]), "other");
-  assert.equal(
-    trackEndCause([swallowed, { kind: "scoreChanged", from: 19, to: 20 }]),
-    "region",
-    "no cap held: a region's move cut short at the track's end",
-  );
-  assert.equal(trackEndCause([swallowed, { kind: "scoreChanged", from: 5, to: 10 }]), "region", "a region's own move");
-  assert.equal(
-    trackEndCause([
-      { ...swallowed, sae: 1 },
-      { kind: "scoreChanged", from: 9, to: 10 },
-    ]),
-    "region",
-  );
   assert.equal(trackEndCause([{ kind: "cardPlayed" }, moved]), "other");
   assert.equal(trackEndCause([]), "other");
 });
@@ -147,6 +130,22 @@ test("each escalation crisis moves the track towards the rival of the side that 
   assert.equal(crisisMoves(events), -2, "LIO's crisis +3 towards SAE, SAE's crisis -5 towards LIO");
   assert.equal(crisisMoves([]), 0);
   assert.equal(scoreSummary(0, 1, { winner: "sae", reason: "turnLimitReached" }, [], 1).crisisMoves, 1);
+});
+
+test("a crisis counts in the turn of the answer that caused it, though the frame after shows the next turn", () => {
+  const spectator = {
+    view: { public: { turn: 5 } },
+    events: [
+      { kind: "escalationCrisis", side: "sae", value: 2 },
+      { kind: "turnStarted" },
+      { kind: "escalationCrisis", side: "lio", value: 1 },
+    ],
+  };
+  assert.deepEqual(crisesIn(spectator, 4), [
+    { side: "sae", turn: 4 },
+    { side: "lio", turn: 4 },
+  ]);
+  assert.deepEqual(crisesIn({ ...spectator, events: [] }, 4), []);
 });
 
 test("what the era scoring cap held back is each capped scoring's worth beyond the cap, towards SAE positive", () => {

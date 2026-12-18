@@ -65,12 +65,14 @@ export function playBalanceGame(base, i, config = firstDeckConfig(), { createPla
       const value = answerOf(players[side], frames[side].view, (why) =>
         fail(`the ${side} player ${why} ${about(decision)}`),
       );
+      // A crisis happens in the turn the answer is given, though the frame after it may show the next turn.
+      const turn = frames.spectator.view.public.turn;
       const submission = { player: record.players[side], expectedSeq: record.seq, decisionId: decision.id, value };
       const out = hostSubmit(firstDeckRuleset, record, secret, submission, NOW);
       if (!out.ok) throw fail(`the host refused ${side}'s answer ${JSON.stringify(value)}: ${describe(out.error)}`);
       ({ record, secret, frames } = out.value);
       publicEvents.push(...frames.spectator.events);
-      crisisTurns.push(...crisesIn(frames.spectator));
+      crisisTurns.push(...crisesIn(frames.spectator, turn));
       scores.observe(frames.spectator);
       eras.observe(frames.spectator);
       turns.observe(frames.spectator);
@@ -115,11 +117,9 @@ export function playBalanceGame(base, i, config = firstDeckConfig(), { createPla
   };
 }
 
-/** The escalation crises in one frame, each with its side and the turn the frame shows. */
-const crisesIn = (spectator) =>
-  spectator.events
-    .filter((event) => event.kind === "escalationCrisis")
-    .map((event) => ({ side: event.side, turn: spectator.view.public.turn }));
+/** The escalation crises in one frame, each with its side and `turn`, the turn of the answer that caused them. */
+export const crisesIn = (spectator, turn) =>
+  spectator.events.filter((event) => event.kind === "escalationCrisis").map((event) => ({ side: event.side, turn }));
 
 /** How far `events`' escalation crises moved the score track, towards SAE positive: each moves it towards the rival. */
 export function crisisMoves(events) {
@@ -138,16 +138,7 @@ export function trackEndCause(events) {
   const at = events.findLastIndex((event) => event.kind === "scoreChanged");
   const prior = at > 0 ? events[at - 1] : null;
   // A region that gave nothing moved no track: the tech race's bonus after it is what moved it.
-  if (prior?.kind === "regionScored") {
-    const net = prior.sae - prior.lio;
-    // The cap can swallow a region's whole move (the track moves only when it must), and then the one step after it is
-    // Quantum Computing's push. A scoringCapped event after the move says the cap held (none when the scoring ended the
-    // game, where a region's move cut short at the track's end looks the same); a one-step move after a region worth
-    // more than one is then the push, not the region's.
-    const capped = events.slice(at + 1).some((event) => event.kind === "scoringCapped");
-    const step = Math.abs(events[at].to - events[at].from);
-    return net === 0 || (capped && step <= 1 && Math.abs(net) > 1) ? "other" : "region";
-  }
+  if (prior?.kind === "regionScored") return prior.sae - prior.lio === 0 ? "other" : "region";
   if (prior?.kind === "credibilityGap") return "credibility";
   return prior?.kind === "escalationCrisis" ? "crisis" : "other";
 }
