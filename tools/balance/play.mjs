@@ -90,8 +90,10 @@ export function playBalanceGame(base, i, config = firstDeckConfig(), { createPla
     scores.rows,
     crisisMoves(publicEvents),
     trackEndCause(publicEvents),
-    credibilityMoves(publicEvents, frames.spectator.view.public.map?.credibility?.gap ?? 0),
-    capHeldBack(publicEvents),
+    {
+      credibilityMoves: credibilityMoves(publicEvents, frames.spectator.view.public.map?.credibility?.gap ?? 0),
+      capHeld: capHeldBack(publicEvents),
+    },
   );
   const blunder = ownBlunder(record.status, publicEvents, frames.spectator.view.public.score ?? 0);
   return {

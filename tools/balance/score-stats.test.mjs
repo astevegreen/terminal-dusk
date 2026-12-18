@@ -137,9 +137,10 @@ test("what the era scoring cap held back is each capped scoring's worth beyond t
   assert.equal(capHeldBack([capped(-14, 10)]), -4);
   assert.equal(capHeldBack([capped(13, 10), { kind: "scoreChanged", from: 0, to: 1 }, capped(-11, 10)]), 2);
   assert.equal(capHeldBack([]), 0);
-  assert.equal(scoreSummary(0, 1, over("sae", "turnLimitReached"), [], 0, "region", 0, 3).capHeld, 3);
+  assert.equal(scoreSummary(0, 1, over("sae", "turnLimitReached"), [], 0, "region", { capHeld: 3 }).capHeld, 3);
   assert.equal(
-    scoreNumbers([{ score: scoreSummary(0, 1, over("sae", "turnLimitReached"), [], 0, "region", 0, 3) }]).moves.capHeld,
+    scoreNumbers([{ score: scoreSummary(0, 1, over("sae", "turnLimitReached"), [], 0, "region", { capHeld: 3 }) }])
+      .moves.capHeld,
     3,
   );
 });
