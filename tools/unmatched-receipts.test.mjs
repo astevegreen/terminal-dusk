@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { main, parseArgs } from "./unmatched-receipts.mjs";
-import { ENV, KEY, URL, runMain } from "./lib/run-main.mjs";
+import { KEY, URL, runMain } from "./lib/run-main.mjs";
 
 const PLAYER = "123e4567-e89b-42d3-a456-426614174000";
 const GRANT = ["grant", "--receipt", "txn_01", "--player", PLAYER];
@@ -87,8 +87,21 @@ test("grant calls the one grant function with the receipt, the player and the ti
   assert.ok(!out.join("\n").includes(KEY));
 });
 
-test("a refused grant (already granted, no such receipt, no such player) says why in plain words and exits 1", async () => {
-  const cases = { already: /already been granted/, unknownReceipt: /no unmatched receipt/, unknownPlayer: /no player/ };
+// 'already' comes back both for a receipt granted earlier, with no waiting row, which changes nothing, and for a waiting
+// row whose order already has its copy, which the grant clears from the list (grant_unmatched_receipt), so the tool
+// can't say "Nothing was changed".
+test("a grant whose receipt already has its copy says no copy was given and that a waiting order is cleared", async () => {
+  const { exit, out, err } = await run(GRANT, { store: fakeStore(200, "already") });
+  assert.equal(exit, 1);
+  assert.deepEqual(out, []);
+  assert.match(err[0], /already has its copy/);
+  assert.match(err[0], /no new copy was given/i);
+  assert.match(err[0], /cleared from the list/);
+  assert.doesNotMatch(err[0], /Nothing was changed/);
+});
+
+test("a refused grant (no such receipt, no such player) says why in plain words and exits 1", async () => {
+  const cases = { unknownReceipt: /no unmatched receipt/, unknownPlayer: /no player/ };
   for (const [answer, words] of Object.entries(cases)) {
     const { exit, out, err } = await run(GRANT, { store: fakeStore(200, answer) });
     assert.equal(exit, 1, answer);

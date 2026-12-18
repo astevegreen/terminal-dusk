@@ -57,6 +57,7 @@
       "Edit(/.claude/settings.json)",
       "Edit(/.claude/settings.local.json)",
       "Edit(/tools/hooks/bash-guard.mjs)",
+      "Edit(/tools/hooks/gh-api.mjs)",
       "Edit(/tools/hooks/shared.mjs)",
       "Edit(/tools/hooks/shell-words.mjs)",
       "Edit(/tools/hooks/hookspath-ask.mjs)",

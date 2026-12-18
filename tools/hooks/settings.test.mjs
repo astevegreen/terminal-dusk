@@ -81,7 +81,7 @@ test("skipping git hooks always asks the owner, in Bash and in PowerShell", () =
 // while a day session, with the owner there, may, and the rail audit checks them at pull-request time.
 // Owner, 30 Nov 2026: of the hook scripts, only the guards that decide a tool call ask, with what they import. The ones
 // that only report (env-check, quick-check, gate, handoff-nudge) and the tests go through the rail audit like the rest.
-const GUARDS = ["bash-guard", "shared", "shell-words", "hookspath-ask", "file-lock", "no-plugin-writes", "no-web"];
+const GUARDS = ["bash-guard", "gh-api", "shared", "shell-words", "hookspath-ask", "file-lock", "no-plugin-writes", "no-web"];
 test("edits ask the owner by day only for settings and the guard hooks (P6)", () => {
   const { ask } = permissions();
   const edits = ask.filter((r) => r.startsWith("Edit("));
@@ -90,6 +90,30 @@ test("edits ask the owner by day only for settings and the guard hooks (P6)", ()
   assert.ok(guards.length > 0);
   for (const [, script] of guards)
     assert.ok(edits.includes(`Edit(/${script})`), `${script} decides tool calls but doesn't ask before an edit`);
+});
+
+test("every file a guard hook imports from tools/hooks is a guard too, so its edits ask as well (P6)", () => {
+  for (const guard of GUARDS) {
+    const imports = [...read(`tools/hooks/${guard}.mjs`).matchAll(/from\s+["']\.\/([\w-]+)\.mjs["']/g)].map((m) => m[1]);
+    for (const name of imports) assert.ok(GUARDS.includes(name), `${guard}.mjs imports ${name}.mjs, whose edits don't ask`);
+  }
+});
+
+// The Notion inbox (AGENTS.md): Claude may search, read and append to the page, nothing wider (#1115), and may never
+// delete a Notion page or database (#1212). Both connector names are covered: the claude.ai one and the desktop one.
+const NOTION = ["mcp__claude_ai_Notion__", "mcp__87a483d9-4e5a-43ab-9e93-d5787ad4a8b0__"];
+test("Notion: only search, fetch and update-page run unasked", () => {
+  const { allow } = permissions();
+  const allowed = allow.filter((r) => /notion/i.test(r));
+  assert.deepEqual(allowed.toSorted(), NOTION.flatMap((s) => ["notion-search", "notion-fetch", "notion-update-page"].map((t) => s + t)).toSorted());
+});
+
+test("Notion: deleting a page or a database is denied, and no rule lets it run", () => {
+  const { allow, ask, deny } = permissions();
+  for (const rule of NOTION.flatMap((s) => [`${s}notion-delete-pages`, `${s}notion-delete-databases`])) {
+    assert.ok(deny.includes(rule), `${rule} is not denied`);
+    assert.ok(!allow.includes(rule) && !ask.includes(rule), `${rule} is also allowed or asked`);
+  }
 });
 
 test("CI workflows, which run with the repository's secrets once pushed, are Locked for unattended sessions (P6)", () => {

@@ -38,7 +38,7 @@ const INDIRECT = [
 const indirect = (s) => INDIRECT.some((pattern) => pattern.test(s));
 // Characters a shell keeps inside a word but a reader takes for a space or skips: control characters, a lone
 // carriage return, and Unicode spaces and marks such as U+00A0 and U+FEFF.
-const span = (a, b = a) => `${String.fromCharCode(a)}-${String.fromCharCode(b)}`;
+const span = (a, b = a) => `${String.fromCodePoint(a)}-${String.fromCodePoint(b)}`;
 const ODD_CHAR = new RegExp(
   `[\x00-\x08\x0b\x0c\x0e-\x1f\x7f${[
     span(0xa0),
@@ -171,6 +171,28 @@ function optionAsks(raw, option, next) {
   return (option === '-c' || option === '--config-env') && setsRisky(next);
 }
 
+// True when git clone's words set config in the new repository that the hook can't vouch for: `-c key=value`,
+// `--config key=value` or `--config=key=value`, anywhere among them (options may follow the URL), and `-c` in a group
+// of short options (`-qc`). Any `c` in a short option word counts, so `-bcheck` is read as `-c heck`: stricter, never
+// looser. git takes any start of --config (`--conf`), and a word holding `$`, `@` or a backtick may expand to
+// `-c key=value`, so it is refused too.
+const EXPANDS = /[$@`]/;
+function cloneAsks(rest) {
+  return rest.some((raw, j) => {
+    if (EXPANDS.test(raw)) return true;
+    const option = unquoted(raw);
+    const next = rest[j + 1] ?? '';
+    const eq = option.indexOf('=');
+    const name = eq < 0 ? option : option.slice(0, eq);
+    if (name.length >= 3 && '--config'.startsWith(name))
+      return eq < 0 ? setsRisky(next) : unsure(raw) || setsRisky(option.slice(eq + 1));
+    const at = option.startsWith('--') ? -1 : option.indexOf('c');
+    if (!option.startsWith('-') || at < 0) return false;
+    const value = option.slice(at + 1);
+    return value ? unsure(raw) || setsRisky(value) : setsRisky(next);
+  });
+}
+
 // True when the git call at `words[at]` sets config that the hook can't vouch for.
 function callAsks(words, at) {
   let i = at + 1;
@@ -183,6 +205,7 @@ function callAsks(words, at) {
   const sub = words[i];
   if (sub === undefined) return false;
   if (unsure(sub)) return true; // `git $(…)`, `git co""nfig`, PowerShell's `git @args`
+  if (sub.toLowerCase() === 'clone') return cloneAsks(words.slice(i + 1));
   if (sub.toLowerCase() !== 'config') return false;
   const rest = words.slice(i + 1);
   if (rest.some((w) => unsure(w) || /^(?:--edit|-e)$/.test(w))) return true;
@@ -221,7 +244,7 @@ const BODY_NAMES_GIT =
 
 // A program word as a bare lower-case name: no quotes, path or .exe.
 function programName(word) {
-  const name = dequoted(word).replace(/\\/g, '/');
+  const name = dequoted(word).replaceAll('\\', '/');
   return name
     .slice(name.lastIndexOf('/') + 1)
     .replace(/\.exe$/i, '')
