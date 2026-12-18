@@ -92,7 +92,7 @@ By day, after opening a pull request, nothing waits for the owner's review: CI, 
    with no reviewer [blocker] left and CI and Sonar green, merge as in step 3, comment `agy audit owed: <its why>`
    and add the number to "agy audit owed" in `docs/follow-ups.md`. On a rail, leave auto-merge off and run it
    again later; a machine failure never waits for the owner. Whoever next finds agy answering runs
-   `node tools/gemini-audit.mjs pr <n>` for each owed number first, and opens one fix pull request for any blockers.
+   `node tools/gemini-audit.mjs owed <n...>` for the owed numbers first, and opens one fix pull request for any blockers.
 
 Before the summary, settle whatever a few tool calls can: grep the repo, run the test, read the diff rather than
 its summary, or ask the `reviewer` or `architect`. Then sort what is left by who acts on it:
