@@ -7,7 +7,14 @@ import type { RngState } from "./rng.ts";
 export { DECKS } from "./contingencyTypes.ts";
 export type { ContingencyDeck, ContingencyDeckReshuffled, ContingencyDrawn, DeckId } from "./contingencyTypes.ts";
 export type { EscalationChanged, EscalationCrisis, EscalationEvent } from "./escalationTypes.ts";
-export type { MapScoring, RegionAmounts, RegionScored, ScoreChanged, ScoreEvent } from "./scoringTypes.ts";
+export type {
+  MapScoring,
+  RegionAmounts,
+  RegionScored,
+  ScoreChanged,
+  ScoreEvent,
+  ScoringCapped,
+} from "./scoringTypes.ts";
 import type { TechRaceState } from "./techRaceTypes.ts";
 export type { MapTechRace, TechRaceAttempted, TechRaceState, TechStep } from "./techRaceTypes.ts";
 import type { CredibilityState, CredibilityTurn } from "./credibilityTypes.ts";
@@ -15,6 +22,7 @@ import type { OpeningState } from "./openingTypes.ts";
 export type { BidOptions, MapOpening, OpeningBid, OpeningOrderChosen, OpeningState } from "./openingTypes.ts";
 export type {
   CredibilityBand,
+  CredibilityExcused,
   CredibilityGap,
   CredibilityState,
   CredibilityTurn,

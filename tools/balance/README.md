@@ -120,8 +120,9 @@ Every pick and play counts, so a card played twice in one game counts twice (but
     (counted as a draw here: the tech-race tie-break cannot be measured yet), with each side's wins;
   - **Track ends by**: what moved the track over its end in those games: a region's scoring, an escalation crisis,
     or something else (a card, or the tech race's era bonus), and with Credibility on, a credibility gap;
-  - **Track moved per game**: how far escalation crises and credibility gaps moved the track per game on average
-    (positive favours SAE; a move cut short at the track's end counts in full);
+  - **Track moved per game**: how far escalation crises and credibility gaps moved the track per game on average,
+    and how far the era scoring cap (`maxMove`) held it back from what the scorings were worth (positive favours
+    SAE; a move cut short at the track's end counts in full);
   - **Score per era** and **Score per region**: the points each side got on average and the net swing (SAE minus
     LIO), over the games that scored it; the region table also counts the games the region **decided** (it pushed
     the track over its end, or moved it most towards the winner) and their share. A game whose track end came from a
@@ -202,6 +203,7 @@ optional:
   "startingInfluence": [{ "country": "taiwan", "lio": 3, "sae": 0 }],
   "scoring": {
     "track": { "end": 15, "start": 0 },
+    "maxMove": 10,
     "regions": [{ "region": "europe", "present": 2, "ahead": 4, "all": 6 }]
   }
 }
@@ -214,7 +216,8 @@ optional:
 - `scoring`: the map's whole scoring (replaces any it has): `track.end` (whole number, 1 or more), `track.start`
   (a whole number inside the track; negative leans to LIO, whose end is `-end`) and one entry for every region of
   the map, once each, with `present`, `ahead` and `all` amounts (whole numbers, 0 or more). Regions score in the
-  map's own order. The report then gains the Score section.
+  map's own order. `maxMove` (optional, a whole number, 1 or more) caps how far one era scoring moves the track
+  (#1096); without it the run has no cap, whatever the map's own scoring had. The report then gains the Score section.
 - `credibility`: replaces the map's Credibility table for the run (#1068; the shipped six-region map has one since
   #1071): `{ "bands": [{ "from": 0, "required": 3 }, { "from": 3, "required": 1 }], "gap": 1 }`. Each band starts at an
   Escalation level, the first at 0, each later one higher and requiring no more points; `gap` (1 or more) is how far

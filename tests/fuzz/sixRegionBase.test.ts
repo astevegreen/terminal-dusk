@@ -14,7 +14,7 @@ import { withSteps } from "./coverage.ts";
 import type { GameStep, StepWatcher } from "./coverage.ts";
 import { checkOpening, noOpeningSeen } from "./openingChecks.ts";
 import { easyChooser, gameCount, playGame, randomChooser } from "./play.ts";
-import type { Played } from "./play.ts";
+import type { Chooser, Played } from "./play.ts";
 import { seededRng } from "./random.ts";
 
 // tests/ has no Node type definitions; this is the one Node global the suite reads.
@@ -27,13 +27,34 @@ const GAMES = Math.max(20, Math.floor(gameCount(process.env["FUZZ_GAMES"]) / 20)
 /** The side the Easy AI plays, by the game's number modulo 3: LIO, SAE, or neither (random on both sides). */
 const EASY_SIDE: readonly (Side | null)[] = ["lio", "sae", null];
 
-/** Game `game` of the shipped setup, every third game with Easy on one side, as the 2025-2027 suite does. */
+/**
+ * `choose`, with about half of `side`'s answers marked as the host's (`standIn`), as when the host plays for a side
+ * whose player is away (#1140): the stand-in branch of the Credibility checks, the opening's included, runs in fuzz.
+ * Its own `rng`, so the choices themselves are the same as without the marks.
+ */
+function withStandIns(choose: Chooser, side: Side, rng: ReturnType<typeof seededRng>): Chooser {
+  return (state) => {
+    const answer = choose(state);
+    if (answer === null || answer.side !== side || rng.int(2) === 0) return answer;
+    return { ...answer, standIn: true };
+  };
+}
+
+/** The side the host stands in for, by the game's number modulo 4: none, none, none or SAE. */
+const standInSide = (game: number): Side | null => (game % 4 === 3 ? "sae" : null);
+
+/**
+ * Game `game` of the shipped setup, every third game with Easy on one side, as the 2025-2027 suite does; every fourth
+ * with the host standing in for SAE on about half its answers.
+ */
 function playBaseGame(game: number, watch: StepWatcher): Played {
   const rng = seededRng(game);
   const { setup } = sixRegionMapConfig();
   const seed = `base-${game}`;
   const easy = EASY_SIDE[game % 3]!;
-  const choose = easy === null ? randomChooser(FIRST_DECK_RULESET, rng) : easyChooser(FIRST_DECK_RULESET, easy, rng);
+  const played = easy === null ? randomChooser(FIRST_DECK_RULESET, rng) : easyChooser(FIRST_DECK_RULESET, easy, rng);
+  const standIn = standInSide(game);
+  const choose = standIn === null ? played : withStandIns(played, standIn, seededRng(1_000_000 + game));
   const label = `Base game ${game} (sixRegionBase.test.ts, playBaseGame(${game}) plays it again)`;
   return playGame(FIRST_DECK_RULESET, label, { ...setup, seedHash: seedHash(seed) }, seed, choose, watch);
 }
@@ -78,6 +99,9 @@ describe("random games of the shipped base game on the six-region map", () => {
       expect(seen.gaps).toBeGreaterThan(0);
       expect(seen.bothShort).toBeGreaterThan(0);
       expect(seen.excused).toBeGreaterThan(0);
+      // The host's stand-in answers (every fourth game): a side short but excused because the game played for it.
+      expect(seen.standIns).toBeGreaterThan(0);
+      expect(seen.standInExcused).toBeGreaterThan(0);
       expect(seen.scorings).toBeGreaterThan(0);
       expect(seen.capped).toBeGreaterThan(0);
       expect(opening.winners.lio).toBeGreaterThan(0);

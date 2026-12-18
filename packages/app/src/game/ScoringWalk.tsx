@@ -80,7 +80,7 @@ function ScoringHoldInner({ frame, log, era, heldFor = null, children }: Readonl
   if (heard?.frame !== frame) {
     setHeard({ matchId: frame.matchId, seq: frame.seq, pub: frame.view.public, era, frame });
     const newer = heard !== null && heard.matchId === frame.matchId && frame.seq > heard.seq;
-    const batch = newer ? scoringBatch(frame.events) : null;
+    const batch = newer ? scoringBatch(frame.events, frame.view.public.map?.scoring?.maxMove) : null;
     if (newer && batch !== null) {
       // A second pass over the same render (Strict Mode) must not queue the frame twice.
       setQueue((q) => (q.some((e) => e.frame === frame) ? q : [...q, heldEntry(batch, frame, log, heard)]));

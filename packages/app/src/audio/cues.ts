@@ -62,8 +62,11 @@ export const eventSounds: Record<EventKind, SoundId | null> = {
   escalationCrisis: "alert",
   regionScored: null,
   scoreChanged: "scored",
+  scoringCapped: null,
   techRaceAttempted: "reveal",
   credibilityGap: "notice",
+  // Silent: nothing moves; the log line says why the side owed nothing.
+  credibilityExcused: null,
 };
 
 /** The sound of each UI cue, or null for silence. */

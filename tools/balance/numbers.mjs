@@ -28,8 +28,10 @@ export function readNumbers(file) {
  * - `stability`: country id -> whole number from 1 up;
  * - `battlegrounds`: era id -> country ids, each once; only eras the map has a list for;
  * - `startingInfluence`: [{ country, lio, sae }], each country once, whole numbers from 0 up;
- * - `scoring`: { track: { end, start }, regions: [{ region, present, ahead, all }] } as the engine's MapScoring, which
- *   gives a map with no scoring its score track and region amounts for this run (regions score in the list's order);
+ * - `scoring`: { track: { end, start }, maxMove?, regions: [{ region, present, ahead, all }] } as the engine's
+ *   MapScoring, which gives a map with no scoring its score track and region amounts for this run (regions score in
+ *   the list's order); `maxMove`, a whole number from 1 up, caps one era scoring's move (#1096), and without it there
+ *   is no cap;
  * - `credibility`: { bands: [{ from, required }], gap } as the engine's MapCredibility, which turns Credibility on for
  *   this run (#1068; the engine checks the bands' order and the map's scoring when the game starts).
  */
@@ -96,9 +98,10 @@ function influenceError(entries, known) {
 /** Why `scoring` is not a usable score track and set of region amounts for `map`, or null (the engine checks again). */
 function scoringProblem(scoring, map) {
   if (!isObject(scoring)) return '"scoring" must be { track, regions }.';
-  const extra = Object.keys(scoring).find((key) => key !== "track" && key !== "regions");
-  if (extra !== undefined) return `"scoring" has another key "${extra}"; the keys are track, regions.`;
-  const { track, regions } = scoring;
+  const extra = Object.keys(scoring).find((key) => !["track", "maxMove", "regions"].includes(key));
+  if (extra !== undefined) return `"scoring" has another key "${extra}"; the keys are track, maxMove, regions.`;
+  const { track, maxMove, regions } = scoring;
+  if (maxMove !== undefined && !WHOLE(maxMove, 1)) return '"scoring" maxMove must be a whole number from 1 up.';
   if (
     !isObject(track) ||
     !WHOLE(track.end, 1) ||

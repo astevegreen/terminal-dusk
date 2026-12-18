@@ -223,11 +223,28 @@ export const eventPresentation: EventPresentation = {
     beat: 1,
     log: (event) => `The score track moves from ${scoreText(event.from)} to ${scoreText(event.to)}.`,
   },
+  // The cap on one era scoring's move held the track back (#1096): the region lines above show the points, this says
+  // why the track moved less. No beat of its own: the scoring walk shows the cap.
+  scoringCapped: {
+    beat: 0,
+    log: (event) =>
+      `Era scoring capped at ${event.cap}: it was worth ${Math.abs(event.worth)} steps towards ${
+        event.worth < 0 ? "LIO" : "SAE"
+      }, and the score track moves at most ${event.cap} in one era's scoring.`,
+  },
   // Placeholder wording for the owner (#1068); the score line after it shows the track's move.
   credibilityGap: {
     beat: 1,
     log: (event) =>
       `Credibility gap: ${SIDE_NAME[event.side]} spent ${event.spent} on interventions this turn, short of ${event.required}.`,
+  },
+  // A side short of Credibility's points that owed nothing (#1140): the log says why, and the track does not move.
+  credibilityExcused: {
+    beat: 0,
+    log: (event) =>
+      `Credibility: ${SIDE_NAME[event.side]} spent ${event.spent} on interventions this turn, short of ${event.required}, but owes nothing: ${
+        event.reason === "standIn" ? "the game played its turn for it." : "it had no country to intervene in all turn."
+      }`,
   },
   // The minimal line hard rule 9 needs; the tech race's full log and screen are R26.
   techRaceAttempted: {

@@ -33,6 +33,26 @@ describe("eventPresentation", () => {
       "LIO's tech race attempt with Card L2 draws 2: no move.",
     );
   });
+  it("logs a side excused from Credibility with what it spent, what was owed and why it owes nothing (#1140)", () => {
+    const excused = { kind: "credibilityExcused", visibility: "public", side: "sae", spent: 1, required: 2 } as const;
+    expect(say({ ...excused, reason: "standIn" })).toBe(
+      "Credibility: SAE spent 1 on interventions this turn, short of 2, but owes nothing: the game played its turn for it.",
+    );
+    expect(say({ ...excused, reason: "noTarget" })).toBe(
+      "Credibility: SAE spent 1 on interventions this turn, short of 2, but owes nothing: it had no country to intervene in all turn.",
+    );
+    expect(beatOf({ ...excused, reason: "noTarget" })).toBe(0);
+  });
+
+  it("logs an era scoring the cap held back: its cap and what the scoring was worth (#1096)", () => {
+    expect(say({ kind: "scoringCapped", visibility: "public", cap: 10, worth: 13 })).toBe(
+      "Era scoring capped at 10: it was worth 13 steps towards SAE, and the score track moves at most 10 in one era's scoring.",
+    );
+    expect(say({ kind: "scoringCapped", visibility: "public", cap: 10, worth: -11 })).toBe(
+      "Era scoring capped at 10: it was worth 11 steps towards LIO, and the score track moves at most 10 in one era's scoring.",
+    );
+  });
+
   it("logs a played card by name, by who played it and how (#890): its event or its points", () => {
     const play = { kind: "cardPlayed", visibility: "public", side: "sae", card: "s4" } as const;
     expect(say({ ...play, as: "event" })).toBe("SAE played Card S4 for its event.");
