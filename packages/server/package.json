@@ -24,8 +24,8 @@
     "@terminal-dusk/host": "workspace:*"
   },
   "devDependencies": {
-    "rolldown": "^1.4.0",
-    "supabase": "^3.5.0",
+    "rolldown": "^1.5.0",
+    "supabase": "^3.6.0",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }
