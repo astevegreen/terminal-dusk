@@ -36,7 +36,7 @@ check fails, the round stops before anyone plays.
 ## Read a round
 
 - `findings.md`: what to fix, ranked, with the evidence for each finding. Start here.
-- `round.json`: how far the testers got (the first card played, the first turn end, the first crisis, the end of the
+- `round.json`: how far the testers got (the first decision answered, the first turn end, the first crisis, the end of the
   game), where inputs did nothing, and what two or more testers got wrong.
 - `<tester>/summary.json`: one tester's game, their notes, and their answers after play. The answers include where
   they thought they stopped, compared with what was true.
@@ -46,3 +46,7 @@ Triage reads the repo read-only, and it reads the game rules in `docs/design/`. 
 against the game, not verdicts.
 
 Earlier hand-run playtest notes are in this folder by date.
+
+## Rounds
+
+- [2026-12-19, round 1](2026-12-19-round-1.md): two Haiku testers on the free game; both took the tutorial.

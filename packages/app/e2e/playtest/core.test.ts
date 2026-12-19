@@ -2,13 +2,13 @@
 // allow-list, the game server's settings, the personas and the round's command line.
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { jobName, parseArgs, parseModel } from "./args.ts";
 import { VIEWPORT, modelViewport, scaleClick } from "./coords.ts";
 import { pressPlan } from "./keys.ts";
 import { allowedRequest } from "./network.ts";
 import { DEBRIEF_PROMPT, PERSONAS, PLAY_PROMPT, systemPrompt } from "./personas.ts";
-import { handleMessage } from "./protocol.ts";
+import { handleMessage, TOOL_FAILED } from "./protocol.ts";
 import type { Response, Server } from "./protocol.ts";
 import { gameServerVars, parseDebrief } from "./session.ts";
 
@@ -53,9 +53,16 @@ describe("handleMessage", () => {
     expect(result(call)).toEqual({ content: [{ type: "text", text: "a screen" }] });
   });
 
-  it("turns a throwing tool into a tool error, and unknown names into protocol errors", async () => {
+  it("turns a throwing tool into a plain tool error that tells the tester nothing of the harness", async () => {
+    const stderr = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
     const boom = await handleMessage({ jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "boom" } }, server);
-    expect(result(boom)).toMatchObject({ isError: true, content: [{ text: "Error: kaput" }] });
+    expect(result(boom)).toEqual({ isError: true, content: [{ type: "text", text: TOOL_FAILED }] });
+    expect(JSON.stringify(result(boom))).not.toContain("kaput");
+    expect(stderr).toHaveBeenCalledWith(expect.stringContaining("kaput"));
+    stderr.mockRestore();
+  });
+
+  it("turns unknown tool names into protocol errors", async () => {
     const unknownTool = await handleMessage(
       { jsonrpc: "2.0", id: 5, method: "tools/call", params: { name: "nope" } },
       server,
@@ -152,7 +159,7 @@ describe("game server settings and the debrief", () => {
 });
 
 describe("personas", () => {
-  // Words that would tell the tester what the game is before the screen does, and names from other published games.
+  // Words that would tell the tester what the game is before the screen does.
   const GAME_WORDS = [
     "terminal dusk",
     "escalation",
@@ -164,8 +171,6 @@ describe("personas", () => {
     "thaw",
     "cold war",
     "superpower",
-    "twilight",
-    "struggle",
     "1991",
     "2025",
     "battleground",

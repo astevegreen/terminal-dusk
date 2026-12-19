@@ -58,7 +58,7 @@ describe("signals of one run", () => {
     const { arc } = computeSignals(run, { ended: "quit" });
     expect(arc).toMatchObject({
       inGame: 3,
-      firstCardPlayed: 8,
+      firstAnswer: 8,
       firstScoring: 9,
       firstCrisis: 10,
       firstTurnEnd: 10,
@@ -157,7 +157,7 @@ describe("perception check", () => {
 describe("a round's signals", () => {
   it("sums who reached each milestone, the median step, the furthest turn and the stalls", () => {
     const a = computeSignals(run);
-    const b: RunSignals = { arc: { inGame: 5, firstCardPlayed: 12, furthestTurn: 1 }, noEffectShare: 0.1, stalls: 2 };
+    const b: RunSignals = { arc: { inGame: 5, firstAnswer: 12, furthestTurn: 1 }, noEffectShare: 0.1, stalls: 2 };
     const r = roundArc([a, b, null]);
     expect(r.reached["inGame"]).toEqual({ testers: 2, of: 2, medianStep: 4 });
     expect(r.reached["gameOver"]).toEqual({ testers: 1, of: 2, medianStep: 11 });

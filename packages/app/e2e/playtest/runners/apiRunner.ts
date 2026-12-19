@@ -10,7 +10,7 @@ import { GAME_TOOLS, testerEnv } from "../isolation.ts";
 import { spawnGameServer } from "../mcpClient.ts";
 import type { ListedTool, McpClient } from "../mcpClient.ts";
 import { DEBRIEF_PROMPT, PLAY_PROMPT } from "../personas.ts";
-import { errorText } from "../protocol.ts";
+import { errorText, TOOL_FAILED } from "../protocol.ts";
 import type { ToolResult } from "../protocol.ts";
 import { gameServerVars, parseDebrief } from "../session.ts";
 import { API_PROVIDERS } from "./providers.ts";
@@ -47,10 +47,10 @@ async function callTools(server: McpClient, calls: Call[]): Promise<ToolResult[]
   const results: ToolResult[] = [];
   for (const c of calls) {
     results.push(
-      await server.callTool(c.name, c.args).catch((err: unknown): ToolResult => ({
-        content: [{ type: "text", text: `Error: ${errorText(err)}` }],
-        isError: true,
-      })),
+      await server.callTool(c.name, c.args).catch((err: unknown): ToolResult => {
+        process.stderr.write(`playtest tool ${c.name} failed: ${errorText(err)}\n`);
+        return { content: [{ type: "text", text: TOOL_FAILED }], isError: true };
+      }),
     );
   }
   return results;

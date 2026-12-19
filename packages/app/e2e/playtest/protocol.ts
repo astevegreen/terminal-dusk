@@ -49,13 +49,18 @@ export async function handleMessage(msg: Message | null | undefined, server: Ser
       try {
         return reply(await tool.run((params["arguments"] as Record<string, unknown> | undefined) ?? {}));
       } catch (err) {
-        return reply({ content: [{ type: "text", text: `Error: ${errorText(err)}` }], isError: true });
+        // The detail (an address, a selector, a path) is the harness's, never the tester's: it goes to stderr only.
+        process.stderr.write(`playtest tool ${String(params["name"])} failed: ${errorText(err)}\n`);
+        return reply({ content: [{ type: "text", text: TOOL_FAILED }], isError: true });
       }
     }
     default:
       return fail(-32601, `Method not found: ${msg.method}`);
   }
 }
+
+/** What a tester is told when a tool fails: nothing of the harness behind it. */
+export const TOOL_FAILED = "That did not work.";
 
 export const errorText = (err: unknown): string => (err instanceof Error ? err.message : String(err));
 

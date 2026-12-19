@@ -90,7 +90,7 @@ type Test = (t: Truth, p: Truth) => boolean;
 export const MILESTONES: [string, Test][] = [
   ["inGame", (t) => t.inGame === true],
   [
-    "firstCardPlayed",
+    "firstAnswer",
     (t, p) => both(t, p) && p.decisionId != null && (t.seq ?? 0) > (p.seq ?? 0) && t.decisionId !== p.decisionId,
   ],
   ["firstTurnEnd", (t, p) => both(t, p) && (p.turn ?? 0) >= 1 && (t.turn ?? 0) > (p.turn ?? 0)],
