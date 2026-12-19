@@ -24,6 +24,8 @@ Owed, rail PRs merged while agy had no quota (owner, 18 Dec 2026: "Proceed witho
 sensitive/high-risk items flag them as owing agy review later but continue to push and merge."): #1217, #1222,
 #1223, #1228, #1230, #1231, #1233.
 
+Owed, off the rails: #1239 (19 Dec 2026).
+
 ## Rules engine and content
 
 - The Hard AI wins 60% as LIO against Hard as SAE on the six-region map (60-38, 2 draws; `node tools/balance/run.mjs

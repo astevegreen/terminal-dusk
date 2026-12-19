@@ -1,7 +1,7 @@
 // What a tester's run shows without their words (signals.ts, roundSignals.ts) and the debrief's perception check
 // (perception.ts), from logged truth shaped as page.ts reads it.
 import { describe, expect, it } from "vitest";
-import { comparePerception, firstNumber, whoWasAhead } from "./perception.ts";
+import { comparePerception, eraWords, firstNumber, whoWasAhead } from "./perception.ts";
 import { roundAgreement, roundArc } from "./roundSignals.ts";
 import type { RunSignals } from "./roundSignals.ts";
 import { computeSignals, humanWon, stateKey } from "./signals.ts";
@@ -143,6 +143,17 @@ describe("perception check", () => {
     expect(comparePerception({ turn: null, era: "not sure" }, truth)?.answered).toBe(0);
     expect(comparePerception(undefined, truth)).toBeNull();
     expect(comparePerception({ turn: 1 }, { inGame: false })).toBeNull();
+  });
+
+  it("knows every era from the content file, the 2025-2027 game's included (#1238)", () => {
+    expect(eraWords([{ id: "era-2", label: "Era 2", name: "The Shock" }])).toEqual({
+      "era-2": ["2", "two", "ii", "shock"],
+    });
+    const future = game({ turn: 1, era: "future", score: 0, escalation: 1 });
+    expect(comparePerception({ era: "the future" }, future)?.fields["era"]?.match).toBe(true);
+    expect(comparePerception({ era: "Era 3, the Fracture" }, future)?.fields["era"]?.match).toBe(false);
+    const third = game({ turn: 8, era: "era-3", score: 0, escalation: 1 });
+    expect(comparePerception({ era: "The Fracture" }, third)?.fields["era"]?.match).toBe(true);
   });
 
   it("reads the score track from the human's side", () => {
