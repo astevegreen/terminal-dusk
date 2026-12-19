@@ -24,7 +24,7 @@ Owed, rail PRs merged while agy had no quota (owner, 18 Dec 2026: "Proceed witho
 sensitive/high-risk items flag them as owing agy review later but continue to push and merge."): #1217, #1222,
 #1223, #1228, #1230, #1231, #1233.
 
-Owed, off the rails: #1239 (19 Dec 2026).
+Owed, off the rails: #1239, #1237 (19 Dec 2026).
 
 ## Rules engine and content
 
@@ -68,6 +68,14 @@ Owed, off the rails: #1239 (19 Dec 2026).
   decisions for owner." Delete this bullet when the engine ever sets an era without a map. [27 Nov 2026, #669]
 - `packages/app/src/online/OnlineScreen.props.test.tsx` checks only the props `OnlineScreen` hands to its flow; nothing
   renders the whole path down to `PlaySetup` inside `SetUpFlow`, which needs a signed-in game rig. [18 Dec 2026, #1219]
+- On a wide screen, country boxes in East Asia and Europe are small and close together: a tester missed Taiwan twice,
+  and three said the per-country numbers are tiny and carry no label (`packages/app/src/game/map/Marker.tsx:9`).
+  [19 Dec 2026, playtest round 2, F3]
+- The rival's moves go by as one summary line each (`packages/app/src/game/movePlayer/moveSummary.ts:67`): three
+  testers didn't see SAE wipe out Pakistan or take Syria back, though the log had the full line. [19 Dec 2026,
+  playtest round 2, F5]
+- A country the rival controls costs 2 points per influence, but the map shows that only after the tap; a tester
+  found out from a pop-up after clicking Cuba. [19 Dec 2026, playtest round 2, F11]
 - `migrations/graphql.test.ts` only proves "no data" while the pg_graphql extension is off (as on the stack today); if the extension is ever enabled, add a function (RPC) field to its query and mutation and make it fail while the extension is unexpectedly on. [11 Dec 2026, #1057]
 
 ## Tests and tooling
