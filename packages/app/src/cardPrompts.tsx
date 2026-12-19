@@ -18,6 +18,14 @@ function yesNoText({ decision, label, stack, question }: Readonly<PromptProps>):
     : `${SIDE_NAME[decision.side]}, ${label(card)}: ${asked}`;
 }
 
+/** The note on a yes/no that both sides answer at once (a simultaneous group): the rival is choosing too, in secret
+ *  (playtest round 1, 19 Dec 2026: the tester saw only its own question). */
+export function bothChooseNote(decision: PromptProps["decision"]): string | undefined {
+  if (decision.simultaneousGroup === undefined) return undefined;
+  const rival = SIDE_NAME[decision.side === "lio" ? "sae" : "lio"];
+  return `${rival} answers at the same time, in secret.`;
+}
+
 /** The yes/no card's two halves: Yes and No, each with the card's own line for it when its rules text has one. */
 export function YesNoPrompt(props: Readonly<PromptProps>) {
   const card = askingCard(props.stack);
@@ -35,6 +43,7 @@ export function YesNoPrompt(props: Readonly<PromptProps>) {
       place={props.place}
       unavailable={props.unavailable}
       asking={props.asking}
+      note={bothChooseNote(props.decision)}
     />
   );
 }

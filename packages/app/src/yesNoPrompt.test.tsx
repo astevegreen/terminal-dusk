@@ -39,3 +39,20 @@ describe("the yes/no prompt's two halves", () => {
     expect(banner(undefined)).not.toContain("answer-line");
   });
 });
+
+describe("a yes/no both sides answer at once (playtest round 1)", () => {
+  const both: Decision = { ...decision, id: "d1-lio", simultaneousGroup: "g1" };
+  const drawn = (d: Decision): string =>
+    renderToString(
+      createElement(decisionPrompts.yesNo, { ...promptProps(d, () => {}), stack, rules: () => RULES, place: "banner" }),
+    );
+
+  it("says the rival answers at the same time, in secret", () => {
+    expect(drawn(both)).toContain('<p class="decision-note">SAE answers at the same time, in secret.</p>');
+    expect(drawn({ ...both, side: "sae" })).toContain("LIO answers at the same time, in secret.");
+  });
+
+  it("says nothing of the rival when only this side answers", () => {
+    expect(drawn(decision)).not.toContain("decision-note");
+  });
+});

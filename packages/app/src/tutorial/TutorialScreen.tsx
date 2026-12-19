@@ -88,6 +88,7 @@ export function TutorialGame({
             seq={snapshot.frame?.seq}
             map={snapshot.frame?.view.public.map}
             onSkip={() => started.match?.skip()}
+            gameOver={snapshot.frame?.view.public.status.kind === "over"}
           />
         }
         offer={edition === "free" && !owner ? <FullGameOffer /> : undefined}

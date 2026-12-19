@@ -16,8 +16,10 @@ import "./tutorial.css";
 
 /** Shown while the lesson is a placeholder, so nobody takes it for the real lesson. */
 export const PLACEHOLDER_LABEL = "Placeholder lesson";
-/** The panel's line once the coaching has ended (Decision (architect) on #642). */
-export const COACHING_OVER = "Placeholder: coaching is over; the game goes on.";
+/** The panel's line once the coaching has ended with no words of its own (after Skip): the lesson's approved last
+ *  line (docs/design/tutorial.md, chapter 7), which drops its second sentence once the game is over. */
+export const COACHING_OVER = "That's the coaching. From here it's a normal game.";
+export const COACHING_OVER_GAME_ENDED = "That's the coaching.";
 
 export type TutorialCoachProps = {
   lesson: Lesson;
@@ -28,13 +30,15 @@ export type TutorialCoachProps = {
   /** The frame's public map, for the name of a region or country the step explains. */
   map?: PublicState["map"];
   onSkip?: (() => void) | undefined;
+  /** The game is over, so the end line doesn't say the game goes on. */
+  gameOver?: boolean | undefined;
 };
 
 /**
  * The placeholder label while the lesson is one, then the chapter and words, or the end line. A free game ends at
  * Era 1's scoring, so its last chapter's words arrive with the game's end and show there (#701).
  */
-export function TutorialCoach({ lesson, coaching: newest, seq, map, onSkip }: Readonly<TutorialCoachProps>) {
+export function TutorialCoach({ lesson, coaching: newest, seq, map, onSkip, gameOver }: Readonly<TutorialCoachProps>) {
   const coaching = useHeldCoaching(newest, seq);
   // The step (and aside) the player folded the panel at. A new aside opens it again, so it is seen and announced; an
   // aside clearing leaves it folded (the runner clears one only as the step changes, which opens it anyway).
@@ -70,7 +74,11 @@ export function TutorialCoach({ lesson, coaching: newest, seq, map, onSkip }: Re
         <div className="tutorial-coach-body" ref={body} hidden={folded}>
           {lesson.placeholder && <p className="tutorial-label">{PLACEHOLDER_LABEL}</p>}
           {coaching.over && coaching.text === null ? (
-            <CoachingPanel text={COACHING_OVER} chapter={null} style="hint" />
+            <CoachingPanel
+              text={gameOver === true ? COACHING_OVER_GAME_ENDED : COACHING_OVER}
+              chapter={null}
+              style="hint"
+            />
           ) : (
             <CoachingPanel
               text={coaching.text}

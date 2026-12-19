@@ -7,7 +7,7 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { decisionPrompts } from "./decisionPrompts.tsx";
 import type { PromptPlace, PromptProps } from "./decisionPrompts.tsx";
-import { TAP_A_CARD, TAP_A_COUNTRY } from "./promptChoices.tsx";
+import { ON_CARD_IN_PLAY, TAP_A_CARD, TAP_A_COUNTRY } from "./promptChoices.tsx";
 import { testCountryName } from "./test/promptProps.ts";
 import { buttonsOf } from "./testMode/promptTree.ts";
 
@@ -244,7 +244,7 @@ describe("the card in play (#775): the decisions after a play go on the played c
     expect(listed.sent).toContainEqual({ kind: "chooseAction", action: "intervene", country: "ukraine" });
   });
 
-  it("asks in the thin banner with no hint to tap a card: the card in play is open already", () => {
+  it("asks in the thin banner, saying the choices are on the card in play, with no hint to tap a hand card", () => {
     const props = (d: Decision) => ({
       ...propsFor(d, "thin", []),
       played: "x",
@@ -253,6 +253,8 @@ describe("the card in play (#775): the decisions after a play go on the played c
     const thin = renderToString(createElement(decisionPrompts.chooseAction, props(menu)));
     expect(thin).toContain("LIO: spend all 2 points on one action");
     expect(thin).not.toContain(TAP_A_CARD);
+    // A tap on a country's box folds the card to its tab, so the banner says where the choices are (playtest round 1).
+    expect(thin).toContain(ON_CARD_IN_PLAY);
     const order = decision("rivalEventOrder", {});
     expect(renderToString(createElement(decisionPrompts.rivalEventOrder, props(order)))).not.toContain(TAP_A_CARD);
   });

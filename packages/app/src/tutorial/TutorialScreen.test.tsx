@@ -5,13 +5,15 @@ import { describe, expect, it } from "vitest";
 import { flush } from "../vsAi/test/scriptedHuman.ts";
 import { standInAi } from "../vsAi/test/standInAi.ts";
 import { VsAiView } from "../vsAi/VsAiScreen.tsx";
-import { COACHING_OVER, PLACEHOLDER_LABEL, TutorialCoach } from "./TutorialCoach.tsx";
+import { COACHING_OVER, COACHING_OVER_GAME_ENDED, PLACEHOLDER_LABEL, TutorialCoach } from "./TutorialCoach.tsx";
 import { NO_COACHING, type TutorialCoaching } from "./tutorialMatch.ts";
 import { createTutorialSession } from "./tutorialSession.ts";
 
 const clock = (): number => 1_700_000_000_000;
 const placeholder = TUTORIAL_LESSONS.find((l) => l.id === "placeholder")!;
 const coaching = (over: Partial<TutorialCoaching>): TutorialCoaching => ({ ...NO_COACHING, ...over });
+/** Text as React writes it into HTML: an apostrophe is escaped. */
+const asHtml = (text: string): string => text.replaceAll("'", "&#x27;");
 const start = (lesson: Lesson = placeholder) => {
   const standIn = standInAi();
   const started = createTutorialSession({
@@ -40,8 +42,18 @@ describe("the tutorial's coach corner", () => {
   });
   it("says the coaching is over, and the game goes on, once the coaching ends", () => {
     const out = renderToString(<TutorialCoach lesson={placeholder} coaching={coaching({ over: true })} />);
-    expect(out).toContain(`<p class="coaching-text">${COACHING_OVER}</p>`);
+    expect(out).toContain(`<p class="coaching-text">${asHtml(COACHING_OVER)}</p>`);
     expect(out).not.toContain("coaching-chapter");
+  });
+  it("ends with the lesson's approved last line, never a placeholder (playtest round 1)", () => {
+    expect(COACHING_OVER).toBe("That's the coaching. From here it's a normal game.");
+    expect(COACHING_OVER).not.toMatch(/placeholder/i);
+  });
+  it("drops 'a normal game' from the end line once the game is over", () => {
+    const over = coaching({ over: true });
+    const out = renderToString(<TutorialCoach lesson={placeholder} coaching={over} gameOver />);
+    expect(out).toContain(`<p class="coaching-text">${asHtml(COACHING_OVER_GAME_ENDED)}</p>`);
+    expect(out).not.toContain("normal game");
   });
   it("shows the last chapter's words at the game's end when the final frame brought them (#701)", () => {
     const last = coaching({ text: "Era 1 scores.", chapter: "Scoring", style: "coach", over: true });

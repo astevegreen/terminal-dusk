@@ -66,6 +66,10 @@ export const BUTTON_STYLE = { minHeight: 44, minWidth: 44 } as const;
 /** The hint under the question when the choices are on a card in the hand strip (the card in play opens by itself). */
 export const TAP_A_CARD = "Tap a card to see what you can do with it.";
 
+/** The hint when the choices are on the card in play, which a tap elsewhere (a country's box) can fold to its tab: it
+ *  says where the choices went (playtest round 1, 19 Dec 2026: a tester was stuck with the card folded). */
+export const ON_CARD_IN_PLAY = "Your choices are on the card in play.";
+
 /** The hint after the question when the choices are countries, which glow on the map (L7, #487). */
 export const TAP_A_COUNTRY = "Tap a glowing country on the map.";
 
@@ -245,6 +249,9 @@ export function Choices({
         <span id={questionId}>{question}</span>
         {choices.some((choice) => choice.cards !== undefined && choice.inPlay !== true) && (
           <span className="decision-hint">{` — ${TAP_A_CARD}`}</span>
+        )}
+        {choices.some((choice) => choice.inPlay === true) && (
+          <span className="decision-hint">{` — ${ON_CARD_IN_PLAY}`}</span>
         )}
         {countryKind !== undefined && <CountryHint kind={countryKind} />}
       </p>
