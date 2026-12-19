@@ -6,7 +6,7 @@
 // drawn once per place, and each place shows only its own part; left out, everything is drawn in one place.
 import type { AnswerValue, CardId, CountryId, Decision } from "@terminal-dusk/engine";
 import type { Unavailable } from "@terminal-dusk/host";
-import { memo } from "react";
+import { createContext, memo, useContext } from "react";
 import type { ReactNode } from "react";
 import { useScreenFlags } from "./screenFlags.tsx";
 
@@ -66,9 +66,20 @@ export const BUTTON_STYLE = { minHeight: 44, minWidth: 44 } as const;
 /** The hint under the question when the choices are on a card in the hand strip (the card in play opens by itself). */
 export const TAP_A_CARD = "Tap a card to see what you can do with it.";
 
-/** The hint when the choices are on the card in play, which a tap elsewhere (a country's box) can fold to its tab: it
- *  says where the choices went (playtest round 1, 19 Dec 2026: a tester was stuck with the card folded). */
+/** The hint when the choices are on the card in play and the player has folded it to its tab (a tap on a country's
+ *  box folds it): it says where the choices went (playtest round 1, 19 Dec 2026: a tester was stuck with the card
+ *  folded). While the card is open it shows nothing, so the question keeps its one line. */
 export const ON_CARD_IN_PLAY = "Your choices are on the card in play.";
+
+/** Whether the player has folded the card in play to its tab; game/playedCard.tsx provides it. */
+export const CardInPlayFolded = createContext(false);
+
+function OnCardInPlayHintInner() {
+  return useContext(CardInPlayFolded) ? <span className="decision-hint">{` — ${ON_CARD_IN_PLAY}`}</span> : null;
+}
+
+/** Memo-wrapped as it holds a hook, so the prompt walkers in tests (promptTree.ts) step over it. */
+const OnCardInPlayHint = memo(OnCardInPlayHintInner);
 
 /** The hint after the question when the choices are countries, which glow on the map (L7, #487). */
 export const TAP_A_COUNTRY = "Tap a glowing country on the map.";
@@ -250,9 +261,7 @@ export function Choices({
         {choices.some((choice) => choice.cards !== undefined && choice.inPlay !== true) && (
           <span className="decision-hint">{` — ${TAP_A_CARD}`}</span>
         )}
-        {choices.some((choice) => choice.inPlay === true) && (
-          <span className="decision-hint">{` — ${ON_CARD_IN_PLAY}`}</span>
-        )}
+        {choices.some((choice) => choice.inPlay === true) && <OnCardInPlayHint />}
         {countryKind !== undefined && <CountryHint kind={countryKind} />}
       </p>
     );
