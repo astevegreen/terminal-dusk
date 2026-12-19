@@ -10,7 +10,7 @@ const lesson = TUTORIAL_LESSONS.find((l) => l.id === "first-game") as Lesson;
 const game = playLesson(lesson);
 
 describe("the first-game lesson, played through", () => {
-  it("shows the hint on the two tracks, then every step of the seven chapters, in order, then ends its coaching", () => {
+  it("shows the hint on Escalation, then every step of the seven chapters, in order, then ends its coaching", () => {
     expect(game.lines.map((l) => l.step)).toEqual([
       "tracks/0",
       "opening/0",
@@ -35,12 +35,10 @@ describe("the first-game lesson, played through", () => {
     expect(game.over).toBe(true);
   });
 
-  it("says why the track starts at SAE +7 and what Escalation is from the first frame, before any lead card (#1100, #1102)", () => {
-    const [start, escalation] = game.lines.find((l) => l.step === "tracks/0")!.text.split("\n\n");
-    expect(start).toBe(
-      "The score track starts 7 steps towards SAE, at SAE +7, to even the game: played from the middle, LIO won far more games than SAE.",
-    );
-    expect(escalation).toMatch(/^Escalation runs from 0 to 6\. .* drops back to 3\.$/);
+  it("says what Escalation is from the first frame, before any lead card, and nothing of a head start (#1100; owner, 19 Dec 2026)", () => {
+    const lines = game.lines.find((l) => l.step === "tracks/0")!.text.split("\n\n");
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatch(/^Escalation runs from 0 to 6\. .* drops back to 3\.$/);
     expect(game.lines.findIndex((l) => l.step === "tracks/0")).toBe(0);
   });
 

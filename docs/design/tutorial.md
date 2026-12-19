@@ -21,8 +21,8 @@ already decided in the other files in `docs/design/`; the tutorial adds no rule 
 
 ## Chapters in game order
 
-Before chapter 1 a hint on the two tracks shows from the lesson's first frame (#1100, #1102; "Before turn 1: the
-two tracks" below). It is not a numbered chapter, so the chapter numbers the coaching quotes stay as they are.
+Before chapter 1 a hint on Escalation shows from the lesson's first frame (#1100; "Before turn 1: Escalation"
+below). It is not a numbered chapter, so the chapter numbers the coaching quotes stay as they are.
 
 1. **Lead cards and events** (turn 1, the lead card). Both sides pick in secret, and the picks are revealed
    together. The card with more action points goes first; on a tie, LIO's pick goes first, whichever side's card it
@@ -121,15 +121,12 @@ cancel a rival card's event." becomes "Played this way, its
 event gives SAE 2 points and raises Escalation. Points spent on the tech race would have cancelled it.", with the
 points from the game, which keeps chapter 3's promise true (owner, 27 Nov 2026, in chat: "Approve").
 
-**Before turn 1: the two tracks** (a hint from the lesson's first frame, on the status strip, until the first lead card
-is asked; #1100, #1102). The first line is the explanation of the +7 start that #1102 asks for: it is the reason
-`docs/design/map-and-points.md` (its Score track bullet) gives, that the start was moved 7 steps towards SAE (owner, 21 Nov,
-#515) because played from the middle LIO won about 71% of games and from 7 about half. The second line, Escalation,
-is moved here from chapter 5, so it is taught before SAE's or LIO's first intervention. Both wait for the owner's
-word-for-word approval.
+**Before turn 1: Escalation** (a hint from the lesson's first frame, on the status strip, until the first lead card
+is asked; #1100). The Escalation line is moved here from chapter 5, so it is taught before SAE's or LIO's first
+intervention. It waits for the owner's word-for-word approval. Until 19 Dec 2026 a first line explained the track's
+start at SAE +7 (#1102); the track now starts even (owner, 19 Dec 2026), so there is no head start to explain, and
+playtest round 2 found the line made players read the score as even while SAE led.
 
-- "The score track starts 7 steps towards SAE, at SAE +7, to even the game: played from the middle, LIO won far more
-  games than SAE." (From the last sentence of chapter 7's second line, which read: The track started 7 steps towards SAE.)
 - "Escalation runs from 0 to 6. At 3, Eastern Europe and Central Asia closes to interventions and realignments. At
   4, East and South Asia closes as well, and at 5, Europe. Placing is never blocked. Escalation falls by 1 at each
   turn's end. At 6 there is a crisis: whoever caused it draws from their deck, loses that much score, and Escalation
@@ -196,7 +193,7 @@ word-for-word approval.
 **5. Realigning** (turn 2, LIO's second play; Budapest Memorandum, realign)
 
 - (Chapter 5's first line, the one that begins Escalation runs from 0 to 6, is taught before turn 1 now; see
-  Before turn 1: the two tracks.)
+  Before turn 1: Escalation.)
 - "Play Budapest Memorandum for its 2 points and realign: each point is one attempt, on a country where SAE has
   influence, in a region that is still open."
 - "Both sides draw. Each side adds 1 for each neighbouring country it controls, 1 if it has more influence there,

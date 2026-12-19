@@ -23,7 +23,7 @@
   "chapters": [
     {
       "id": "tracks",
-      "title": "The two tracks",
+      "title": "Escalation",
       "steps": [
         {
           "piece": "status",
@@ -31,7 +31,6 @@
             "start": true
           },
           "say": [
-            "The score track starts 7 steps towards SAE, at SAE +7, to even the game: played from the middle, LIO won far more games than SAE.",
             "Escalation runs from 0 to 6. At 3, Eastern Europe and Central Asia closes to interventions and realignments. At 4, East and South Asia closes as well, and at 5, Europe. Placing is never blocked. Escalation falls by 1 at each turn's end. At 6 there is a crisis: whoever caused it draws from their deck, loses that much score, and Escalation drops back to 3."
           ],
           "style": "hint",

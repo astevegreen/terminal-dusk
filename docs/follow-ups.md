@@ -28,6 +28,12 @@ Owed, off the rails: #1239, #1237 (19 Dec 2026).
 
 ## Rules engine and content
 
+- The score track starts even again (`packages/content/scenarios/six-region-map.json`, track `start: 0`; owner, 19
+  Dec 2026: "If LIO is stronger we'll need to balance other aspects of the game to make it fair"). From the middle,
+  Hard against Hard LIO won about 71% in Nov (#515). Measure the side split again with `node tools/balance/run.mjs
+--scenario six-region --lio-tier hard --sae-tier hard`, and if LIO leads, bring the owner options that change other
+  numbers (stabilities, region amounts, opening influence, cards), never the start. Deferred: long run.
+  [19 Dec 2026, even start]
 - The Hard AI wins 60% as LIO against Hard as SAE on the six-region map (60-38, 2 draws; `node tools/balance/run.mjs
 --scenario six-region --lio-tier hard --sae-tier hard --games 50 --seed hh6r-<1..2>` at b9af85e), while Medium
   against Medium is 47%. Find what Hard does less well as SAE (`packages/ai/src/`), like #628 did for Unified

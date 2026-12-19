@@ -118,4 +118,11 @@ describe("futureBattlegroundsMatchEra3", () => {
     };
     expect(futureBattlegroundsMatchEra3(reversed)).toBe(true);
   });
+
+  it("opens with the score at 0, even, as the base game does (owner, 19 Dec 2026)", () => {
+    const created = hostCreate(firstDeckRuleset, scenario2025To2027Config(), "even-start", 0);
+    if (!created.ok) throw new Error(created.error.code);
+    expect(created.value.frames.lio.view.public.score).toBe(0);
+    expect(created.value.frames.sae.view.public.score).toBe(0);
+  });
 });

@@ -107,7 +107,11 @@
   display: flex;
   gap: calc(8 * var(--ui-px));
 }
+/* Room for the widest score, "SAE +20", so the strip keeps its shape as the score moves; it starts at "Even". */
 .game .track-value {
+  display: inline-block;
+  min-width: 7ch;
+  text-align: center;
   font-weight: bold;
 }
 /* Escalation: one segment for each level, 0 to 6, lit up to the level now. */

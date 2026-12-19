@@ -62,4 +62,10 @@ describe("sixRegionMapPlaysConfig", () => {
     expect(firstDeckConfig().setup.playsPerTurn).toBe(2);
     expect(sixRegionMapPlaysConfig(3).setup.handSize).toBe(8);
   });
+
+  it("starts the score track even, with SAE and LIO level, in every game on the map (owner, 19 Dec 2026)", () => {
+    for (const config of [sixRegionMapConfig(), sixRegionMapPlaysConfig(3), scenario2025To2027Config()]) {
+      expect(config.setup.map?.scoring?.track.start).toBe(0);
+    }
+  });
 });

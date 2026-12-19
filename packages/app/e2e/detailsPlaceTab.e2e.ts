@@ -105,24 +105,31 @@ test("with a card in play, a country between the two middles still opens its box
   const tab = page.getByTestId("played-tab");
   await expect(tab).toBeVisible();
   await expect.poll(async () => (await mapForm(page)).whole).toBe(true);
-  const area = await box(page.getByTestId("map-area").locator(".dm-view"));
-  const tabRoom = area.bottom - (await box(tab)).top + 8;
-  const fullMid = (area.top + area.bottom) / 2;
-  const shortMid = fullMid - tabRoom / 2;
-  const between = await page
-    .getByTestId("map-area")
-    .locator(".dm-marker")
-    .evaluateAll(
-      (all, [low, high]) =>
-        all
-          .map((m) => {
-            const r = m.querySelector("button")!.getBoundingClientRect();
-            return { id: m.getAttribute("data-country")!, y: r.top + r.height / 2 };
-          })
-          .filter((c) => c.y > low! + 4 && c.y < high! - 4)
-          .map((c) => c.id),
-      [shortMid, fullMid],
-    );
+  // Measured again until the map has settled after the fold: on CI one early measure caught it mid-fit (19 Dec 2026).
+  const countriesBetween = async (): Promise<string[]> => {
+    const area = await box(page.getByTestId("map-area").locator(".dm-view"));
+    const tabRoom = area.bottom - (await box(tab)).top + 8;
+    const fullMid = (area.top + area.bottom) / 2;
+    const shortMid = fullMid - tabRoom / 2;
+    return page
+      .getByTestId("map-area")
+      .locator(".dm-marker")
+      .evaluateAll(
+        (all, [low, high]) =>
+          all
+            .map((m) => {
+              const r = m.querySelector("button")!.getBoundingClientRect();
+              return { id: m.getAttribute("data-country")!, y: r.top + r.height / 2 };
+            })
+            .filter((c) => c.y > low! + 4 && c.y < high! - 4)
+            .map((c) => c.id),
+        [shortMid, fullMid],
+      );
+  };
+  await expect
+    .poll(async () => (await countriesBetween()).length, { message: "a country lies between the two middles" })
+    .toBeGreaterThan(0);
+  const between = await countriesBetween();
   expect(between.length, "a country lies between the two middles").toBeGreaterThan(0);
 
   const flag = marker(page, between[0]!);
@@ -132,6 +139,7 @@ test("with a card in play, a country between the two middles still opens its box
   await expect(details).toBeVisible();
   await expect(page.locator(".dm-details")).toHaveAttribute("data-grow", "down");
   const b = await box(details);
+  const area = await box(page.getByTestId("map-area").locator(".dm-view"));
   expect(b.top).toBeGreaterThanOrEqual(area.top - 1);
   expect(b.bottom, "above the tab").toBeLessThanOrEqual((await box(tab)).top + 1);
 });
