@@ -5,8 +5,8 @@ import { join } from "node:path";
 import { DEFAULT_IMG_WIDTH, MIN_IMG_WIDTH, VIEWPORT } from "./coords.ts";
 import { PERSONAS } from "./personas.ts";
 import { getPlant } from "./plants.ts";
-import { GAMES } from "./serve.ts";
-import type { GameKind } from "./serve.ts";
+import { GAME_DEFAULTS, GAMES } from "./games.ts";
+import type { GameKind } from "./games.ts";
 import type { AiTier } from "./session.ts";
 
 export const RUNNERS = ["claude-cli", "anthropic-api", "openai-api", "gemini-api", "human"] as const;
@@ -139,9 +139,9 @@ export function parseArgs(argv: string[], randomSeed: () => number = () => rando
     game: "free",
     ai: "easy",
     seed: 0,
-    turns: 200,
+    turns: 0,
     concurrency: 3,
-    timeoutMin: 60,
+    timeoutMin: 0,
     probeOnly: false,
     imgWidth: DEFAULT_IMG_WIDTH,
     keepScreenshots: 6,
@@ -156,6 +156,9 @@ export function parseArgs(argv: string[], randomSeed: () => number = () => rando
   };
   readFlags(argv, o);
   if (!o.seed) o.seed = randomSeed();
+  // 0 means not given (the flags take 1 or more): the game's own defaults (games.ts).
+  if (!o.turns) o.turns = GAME_DEFAULTS[o.game].turns;
+  if (!o.timeoutMin) o.timeoutMin = GAME_DEFAULTS[o.game].timeoutMin;
   validate(o);
   if (o.runner === "human") {
     // One player, the owner; a model or persona would mean nothing here.

@@ -1,0 +1,18 @@
+// The worlds a tester's browser opens in (--game), and how long each one's game runs by default (#1238, Decision
+// (architect)): the free game ends after 3 turns; the full game runs 10 turns through three eras, or the 2025-2027
+// game, both picked from the owner's home as a player picks them.
+export const GAMES = ["free", "full"] as const;
+export type GameKind = (typeof GAMES)[number];
+
+export type GameDefaults = {
+  /** The tester's agent turns (each one action, more or less): enough to finish the game with room to look around. */
+  turns: number;
+  /** Minutes before the tester is stopped. */
+  timeoutMin: number;
+};
+
+/** Each game's defaults; --turns and --timeout-min override them when given. */
+export const GAME_DEFAULTS: Readonly<Record<GameKind, GameDefaults>> = {
+  free: { turns: 200, timeoutMin: 60 },
+  full: { turns: 1000, timeoutMin: 240 },
+};

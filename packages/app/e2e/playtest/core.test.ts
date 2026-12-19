@@ -220,6 +220,15 @@ describe("parseArgs", () => {
     expect(() => parseArgs(["--seed", "0"], seed)).toThrow(/--seed/);
   });
 
+  it("gives each game room to finish by default, and keeps --turns and --timeout-min when given (#1238)", () => {
+    expect(parseArgs([], seed)).toMatchObject({ turns: 200, timeoutMin: 60 });
+    expect(parseArgs(["--game", "full"], seed)).toMatchObject({ turns: 1000, timeoutMin: 240 });
+    expect(parseArgs(["--game", "full", "--turns", "50", "--timeout-min", "10"], seed)).toMatchObject({
+      turns: 50,
+      timeoutMin: 10,
+    });
+  });
+
   it("reads runners and model prefixes, and keeps a model name whose colon is not a runner prefix", () => {
     const o = parseArgs(["--models", "claude:haiku,anthropic:claude-x,openai:gpt-x,gemini:gem-x,sonnet"], seed);
     expect(o.jobs).toEqual([

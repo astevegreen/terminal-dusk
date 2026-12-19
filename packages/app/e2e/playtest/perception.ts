@@ -1,6 +1,7 @@
 // The perception check: what the tester said in the debrief about where they stopped ("where_i_stopped": turn, era,
 // who was ahead, score, Escalation) against the state logged there, so a complaint that comes from misreading the
 // screen shows up as one.
+import { readFileSync } from "node:fs";
 import type { Truth } from "./signals.ts";
 
 export type FieldCheck = { said: unknown; actual: unknown; match: boolean | null };
@@ -11,12 +12,25 @@ export type Perception = {
   goal: unknown;
 };
 
-// The eras' numbers and names (packages/content/eras/eras.json), so "Era 2" and "the shock" both match era-2.
-const ERA_WORDS: Record<string, string[]> = {
-  "era-1": ["1", "one", "i", "thaw"],
-  "era-2": ["2", "two", "ii", "shock"],
-  "era-3": ["3", "three", "iii", "fracture"],
-};
+type EraEntry = { id: string; label: string; name?: string };
+const NUMBER_WORDS: Record<string, string[]> = { "1": ["one", "i"], "2": ["two", "ii"], "3": ["three", "iii"] };
+const FILLER = new Set(["the", "era", "cards"]);
+
+/** The words that name each era: its number (as digits, word and numeral) and the words of its label and name, so
+ *  "Era 2" and "the shock" both match era-2, and "future" the 2025-2027 game's era (#1238). */
+export function eraWords(eras: readonly EraEntry[]): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const era of eras) {
+    const n = /\d+/.exec(era.label)?.[0];
+    const named = `${era.label} ${era.name ?? ""}`.toLowerCase().match(/[a-z]+/g) ?? [];
+    const words = [...(n ? [n, ...(NUMBER_WORDS[n] ?? [])] : []), ...named.filter((w) => !FILLER.has(w))];
+    out[era.id] = [...new Set(words)];
+  }
+  return out;
+}
+
+const ERAS_FILE = new URL("../../../content/eras/eras.json", import.meta.url);
+const ERA_WORDS = eraWords((JSON.parse(readFileSync(ERAS_FILE, "utf8")) as { eras: EraEntry[] }).eras);
 
 const unknownAnswer = (said: unknown): boolean =>
   said === undefined ||

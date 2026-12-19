@@ -17,7 +17,10 @@ From the repo root:
 pnpm --filter @terminal-dusk/app playtest --models haiku --personas newcomer,veteran --triage
 ```
 
-- `--game free` (the default) is the free game, The Thaw (Era 1, 3 turns). `--game full` is the whole game.
+- `--game free` (the default) is the free game, The Thaw (Era 1, 3 turns). `--game full` opens an owner's home, so
+  the tester can play the whole 10-turn game or the 2025-2027 game (11 turns). Each game sets its own limits
+  (`packages/app/e2e/playtest/games.ts`): free 200 tester turns and 60 minutes, full 1000 and 240. `--turns` and
+  `--timeout-min` override them.
 - `--ai easy|medium|hard` sets the AI opponent. The default is easy.
 - `--models haiku,sonnet,opus` picks the testers. Each model plays once per persona. `--repeat 3` plays each three
   times.

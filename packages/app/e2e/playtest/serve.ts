@@ -1,15 +1,13 @@
 // Where the testers' game is served, with the harness's read of the game on (src/vsAi/playtestProbe.ts):
 //  - free: the built app, as players get it (builtApp.ts), from its home page. A guest's game against the AI is the
 //    free game, The Thaw (Era 1, 3 turns).
-//  - full: the full 10-turn game needs an owner, so it opens the dev server's owner page (e2e/owner/), which is never
-//    built.
+//  - full: the full 10-turn game and the 2025-2027 game need an owner, so it opens the dev server's owner page
+//    (e2e/owner/), which is never built.
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 import { serveBuiltApp } from "../builtApp.ts";
 import { OWNER_PAGE } from "../start.ts";
-
-export type GameKind = "free" | "full";
-export const GAMES: readonly GameKind[] = ["free", "full"];
+import type { GameKind } from "./games.ts";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const PLAYTEST_DEFINE = { "import.meta.env.VITE_PLAYTEST": '"1"' };
