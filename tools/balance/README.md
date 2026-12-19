@@ -32,7 +32,7 @@ node tools/balance/run.mjs --scenario 2025-2027    # the optional 2025-2027 game
   is a smoke check that the action menu works across whole games, not a verdict on balance, and its first line says so.
 - `six-region` plays the whole first deck on the six-region map scenario, with that scenario's own numbers, map,
   battleground lists and starting influence, and the first deck's eras (the map scenario has a battleground list for
-  each era but no cards of its own). The scenario's map has scoring (a track of 20 from 7 towards SAE, and region
+  each era but no cards of its own). The scenario's map has scoring (a track of 20 each way from the middle, and region
   amounts), so games end at the track's end or the turn limit; a `--numbers` file with a `scoring` block replaces
   those numbers for a run.
   Either way it is not a verdict on balance, and its first line says so.

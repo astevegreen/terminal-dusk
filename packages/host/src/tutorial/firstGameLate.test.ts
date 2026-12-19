@@ -155,7 +155,7 @@ describe("chapter 6 in a real game where Second Chechen War can't pay the step (
 });
 
 describe("chapter 7, scoring, winning and the abilities", () => {
-  it("shows its three lines together when Era 1 scores, then the coaching ends (scoring and the +7 start are taught earlier, #1100)", () => {
+  it("shows its three lines together when Era 1 scores, then the coaching ends (scoring is taught earlier, #1100)", () => {
     const lines = text(game, "scoring/0").split("\n\n");
     expect(lines).toHaveLength(3);
     expect(lines[0]).toMatch(/^You win at once by reaching your end of the track\./);

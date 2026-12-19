@@ -93,7 +93,7 @@ describe("its first cards", () => {
 });
 
 describe("its coaching lines", () => {
-  it("are the two tracks before turn 1, then chapters 1-7, with the design doc's titles", () => {
+  it("are the Escalation hint before turn 1, then chapters 1-7, with the design doc's titles", () => {
     expect(lesson.chapters.map((c) => c.title)).toEqual([
       "The two tracks",
       "Lead cards and events",
@@ -108,9 +108,10 @@ describe("its coaching lines", () => {
 
   it("are every quoted line of chapters 1-7 and the asides, in order, word for word with the doc's example numbers", () => {
     const lines = quotes(
-      section("**Before turn 1: the two tracks**", "The hint stays until the first step of the next chapter shows"),
+      section("**Before turn 1: Escalation**", "The hint stays until the first step of the next chapter shows"),
     );
-    expect(lines).toHaveLength(29);
+    // 28 since the +7 start line went with the even start (owner, 19 Dec 2026).
+    expect(lines).toHaveLength(28);
     const asides = (lesson.asides ?? []).map((a) => a.say);
     expect([...steps.flatMap((s) => said(s.say)), ...asides].map((l) => fill(l))).toEqual(lines);
   });
@@ -247,16 +248,12 @@ describe("the order of the lessons (#1100, #1102)", () => {
     });
   });
 
-  it("explains why the track starts at SAE +7 at the start, in the words the doc quotes, and no longer at the end", () => {
-    const start = where("The score track starts 7 steps towards SAE");
-    expect(start).toMatchObject({ chapter: "tracks", index: 0 });
-    expect(said(start.step.say)[0]).toBe(
-      approved(
-        "The score track starts 7 steps towards SAE, at SAE +7, to even the game: played from the middle, LIO won far more games than SAE.",
-      ),
-    );
-    for (const s of lesson.chapters.find((c) => c.id === "scoring")!.steps) {
-      expect(said(s.say).join(" ")).not.toContain("The track started 7 steps towards SAE");
+  it("says nothing of a head start: the track starts even (owner, 19 Dec 2026)", () => {
+    for (const s of lesson.chapters.flatMap((c) => c.steps)) {
+      const text = said(s.say).join(" ");
+      expect(text).not.toContain("7 steps towards SAE");
+      expect(text).not.toContain("SAE +7");
+      expect(text).not.toContain("to even the game");
     }
   });
 
@@ -265,7 +262,7 @@ describe("the order of the lessons (#1100, #1102)", () => {
     expect(escalation).toMatchObject({ chapter: "tracks", index: 0 });
     expect(chapterIndex(escalation.chapter)).toBeLessThan(chapterIndex("opening"));
     expect(chapterIndex(escalation.chapter)).toBeLessThan(chapterIndex("intervene"));
-    expect(said(escalation.step.say)[1]).toMatch(/^Escalation runs from 0 to 6\./);
+    expect(said(escalation.step.say)[0]).toMatch(/^Escalation runs from 0 to 6\./);
   });
 
   it("teaches era scoring in turn 2, before the turn that Era 1 scores in (turn 3), and not in the scoring chapter", () => {
