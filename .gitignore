@@ -24,3 +24,6 @@ map-sources/
 
 # Reviewer eval answers (tools/eval/reviewer-eval.mjs)
 tools/eval/results/
+
+# AI playtest rounds (packages/app/e2e/playtest/, docs/playtests/README.md)
+.prompts/

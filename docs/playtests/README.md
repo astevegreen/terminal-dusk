@@ -1,0 +1,48 @@
+# AI playtests
+
+AI testers play the real game from its home page and report on the experience. They see only screenshots. They act
+only by pressing keys, typing, clicking, hovering, scrolling and dragging, and they can leave notes or quit. Nobody
+tells them what the game is. Beside each action the harness logs what was really true (turn, era, score, Escalation,
+the decision on screen). The testers never see that log. Afterwards, a triage pass turns the round into a short list
+of findings.
+
+The code is in `packages/app/e2e/playtest/`. Rounds are written to `.prompts/playtest/<date-time>/` at the repo root.
+That folder is gitignored.
+
+## Run a round
+
+From the repo root:
+
+```
+pnpm --filter @terminal-dusk/app playtest --models haiku --personas newcomer,veteran --triage
+```
+
+- `--game free` (the default) is the free game, The Thaw (Era 1, 3 turns). `--game full` is the whole game.
+- `--ai easy|medium|hard` sets the AI opponent. The default is easy.
+- `--models haiku,sonnet,opus` picks the testers. Each model plays once per persona. `--repeat 3` plays each three
+  times.
+- `--personas newcomer,veteran`: a newcomer to strategy games, and a veteran of them.
+- `--seed N` replays the same deal. Every round logs its seed.
+- `--plant <id>` hides one problem on purpose (`hide-escalation`, `hide-turn` or `swap-play-labels`). It shows
+  whether the round catches it.
+- `--compare <earlier round folder>` writes `compare.md`, which shows what changed since that round.
+- `--runner human` opens the game in a window so you can play it yourself, logged the same way.
+- `--runner anthropic-api|openai-api|gemini-api` plays through an API key instead of `claude -p`. The key goes in the
+  environment (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`).
+
+A `claude -p` round first checks that the testers cannot see this repo, its instructions or your settings. If that
+check fails, the round stops before anyone plays.
+
+## Read a round
+
+- `findings.md`: what to fix, ranked, with the evidence for each finding. Start here.
+- `round.json`: how far the testers got (the first card played, the first turn end, the first crisis, the end of the
+  game), where inputs did nothing, and what two or more testers got wrong.
+- `<tester>/summary.json`: one tester's game, their notes, and their answers after play. The answers include where
+  they thought they stopped, compared with what was true.
+- `<tester>/shots/`: the screenshots they saw.
+
+Triage reads the repo read-only, and it reads the game rules in `docs/design/`. Its findings are leads to check
+against the game, not verdicts.
+
+Earlier hand-run playtest notes are in this folder by date.

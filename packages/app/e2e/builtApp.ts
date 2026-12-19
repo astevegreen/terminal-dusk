@@ -9,12 +9,19 @@ import { build, preview } from "vite";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 
-/** Builds the app into a folder of its own and serves it on a free port; `stop` ends the server and removes the folder. */
-export async function serveBuiltApp(): Promise<{ url: string; stop: () => Promise<void> }> {
+/**
+ * Builds the app into a folder of its own and serves it on a free port; `stop` ends the server and removes the folder.
+ * With `playtest`, the build is the AI playtest harness's (e2e/playtest/): it reads the game through
+ * `window.__tdPlaytest` (src/vsAi/playtestProbe.ts). Never by default: a release build has no such read.
+ */
+export async function serveBuiltApp(
+  options: { playtest?: boolean } = {},
+): Promise<{ url: string; stop: () => Promise<void> }> {
   // Each Playwright worker builds its own copy, so two projects running at once never share a folder.
   const outDir = mkdtempSync(join(tmpdir(), "td-built-app-"));
   try {
-    await build({ root, logLevel: "error", build: { outDir, emptyOutDir: true } });
+    const define = options.playtest ? { "import.meta.env.VITE_PLAYTEST": '"1"' } : undefined;
+    await build({ root, logLevel: "error", build: { outDir, emptyOutDir: true }, ...(define ? { define } : {}) });
     const server = await preview({ root, logLevel: "error", build: { outDir }, preview: { port: 0, open: false } });
     const url = server.resolvedUrls?.local[0];
     if (!url) {
