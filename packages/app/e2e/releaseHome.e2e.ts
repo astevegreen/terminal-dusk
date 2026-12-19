@@ -22,3 +22,12 @@ test("the built app's home panel has every entry but Test mode (#911)", async ({
   await expect(page.getByRole("button", { name: "Test mode" })).toHaveCount(0);
   await expect(page.getByText("Test mode")).toHaveCount(0);
 });
+
+test("the built app gives no playtest read of the game (src/vsAi/playtestProbe.ts)", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto(app.url);
+  await page.getByRole("button", { name: "Play the free game: The Thaw (Era 1)" }).click();
+  await page.getByRole("button", { name: "Play as LIO" }).click();
+  await expect(page.getByTestId("status-bar")).toBeVisible();
+  expect(await page.evaluate(() => "__tdPlaytest" in globalThis)).toBe(false);
+});

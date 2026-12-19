@@ -19,6 +19,7 @@ import { SharpTilesWanted } from "../game/map/SharpTiles.tsx";
 import { useMoveSpeed } from "../game/movePlayer/SpeedControl.tsx";
 import type { MakeAi } from "../vsAi/aiOpponent.ts";
 import { openSession, VsAiView } from "../vsAi/VsAiScreen.tsx";
+import { exposeForPlaytest } from "../vsAi/playtestProbe.ts";
 import type { VsAiSession } from "../vsAi/session.ts";
 import { createWorkerAi } from "../vsAi/workerAi.ts";
 import { coachBeatFor } from "./coachBeat.ts";
@@ -60,6 +61,8 @@ export function TutorialGame({
   const match: Pick<TutorialMatch, "coaching" | "subscribeCoaching"> = started.match ?? noMatch;
   const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
   const coaching = useSyncExternalStore(match.subscribeCoaching, match.coaching, match.coaching);
+  // Only a build for the AI playtest harness reads the lesson this way (playtestProbe.ts); any other build adds nothing.
+  useEffect(() => exposeForPlaytest(session.getSnapshot), [session]);
   const { piece, step } = coaching;
   const focus = useMemo<CoachFocus>(
     () => (piece === null || typeof piece === "string" ? null : { step, place: piece }),

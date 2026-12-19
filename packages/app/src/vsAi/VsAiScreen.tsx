@@ -20,6 +20,7 @@ import { DEFAULT_TIER, difficultyText } from "./difficulty.tsx";
 import type { KeyValueStore } from "../platform/storage.ts";
 import type { SavedAiGame, SavedGameKey } from "./savedGame.ts";
 import { vsAiOptions } from "./sessionOptions.ts";
+import { exposeForPlaytest } from "./playtestProbe.ts";
 import { createVsAiSession } from "./session.ts";
 import type { VsAiOptions } from "./session.ts";
 import type { VsAiSession, VsAiSnapshot } from "./session.ts";
@@ -245,6 +246,8 @@ function Playing({
 }>) {
   const [session, setSession] = useState<VsAiSession | null>(null);
   useEffect(() => openSession(start, setSession), [start]);
+  // Only a build for the AI playtest harness reads the game this way (playtestProbe.ts); any other build adds nothing.
+  useEffect(() => (session ? exposeForPlaytest(session.getSnapshot) : undefined), [session]);
   return session ? (
     <Game session={session} onNewGame={onNewGame} onHome={onHome} confirmHome={confirmHome} game={game} />
   ) : (
