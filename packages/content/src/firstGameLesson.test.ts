@@ -248,6 +248,11 @@ describe("the order of the lessons (#1100, #1102)", () => {
     });
   });
 
+  it("tells the learner at the opening bid that the card bid sits out until its deck reshuffles (owner, 19 Dec 2026)", () => {
+    const opening = (lesson.asides ?? []).find((a) => "decision" in a.when && a.when.decision === "bidContingency");
+    expect(opening?.say).toContain("The card you bid is set aside until your Contingency deck reshuffles.");
+  });
+
   it("says nothing of a head start: the track starts even (owner, 19 Dec 2026)", () => {
     for (const s of lesson.chapters.flatMap((c) => c.steps)) {
       const text = said(s.say).join(" ");

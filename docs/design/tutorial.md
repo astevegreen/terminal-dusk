@@ -249,7 +249,11 @@ If LIO ends a turn with a Credibility gap before chapter 7 (turn 1 if the learne
 it). From LIO's first bid prompt (#1080; before, from the reveal of the two bids), a hint shows until chapter 1's first step, through the winner's choice of order and both sides' placings. The owner approved its words on 11 Dec 2026 (docs/playtests/2026-12-11-owner-answers.md); #1097 changed the sentence on who places first, which waits for the owner's yes:
 
 - "Before turn 1, you and SAE each bid one card from your own Contingency deck in secret, and the higher number wins;
-  a tie bids again. The winner chooses whether to place its opening influence first or second. Each influence
-  costs 1 point, goes only in your own opening countries, and may take control."
+  a tie bids again. The card you bid is set aside until your Contingency deck reshuffles. The winner chooses whether
+  to place its opening influence first or second. Each influence costs 1 point, goes only in your own opening
+  countries, and may take control."
+
+  The sentence on the card bid was added from playtest round 2's F4 (the owner said yes, 19 Dec 2026); it follows
+  docs/design/core-loop.md, its rule on the bid.
 
 The hint stays until the first step of the next chapter shows (owner, 27 Nov 2026, in chat).

@@ -611,7 +611,7 @@
         "side": "lio"
       },
       "before": "influence",
-      "say": "Before turn 1, you and SAE each bid one card from your own Contingency deck in secret, and the higher number wins; a tie bids again. The winner chooses whether to place its opening influence first or second. Each influence costs 1 point, goes only in your own opening countries, and may take control."
+      "say": "Before turn 1, you and SAE each bid one card from your own Contingency deck in secret, and the higher number wins; a tie bids again. The card you bid is set aside until your Contingency deck reshuffles. The winner chooses whether to place its opening influence first or second. Each influence costs 1 point, goes only in your own opening countries, and may take control."
     }
   ]
 }
