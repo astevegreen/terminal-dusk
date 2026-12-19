@@ -95,7 +95,7 @@ describe("its first cards", () => {
 describe("its coaching lines", () => {
   it("are the Escalation hint before turn 1, then chapters 1-7, with the design doc's titles", () => {
     expect(lesson.chapters.map((c) => c.title)).toEqual([
-      "The two tracks",
+      "Escalation",
       "Lead cards and events",
       "Influence and control",
       "Rival cards",
