@@ -147,6 +147,8 @@ test("the card in play: open on a tap elsewhere, folded by Escape to its tab, op
   await expect(playedCard(page)).toHaveCount(0);
   const tabName = playedTab(page).getByRole("button", { name: `${name}, the card in play: open it` });
   await expect(tabName).toBeFocused();
+  // Folded, the thin banner says where the choices went (playtest round 1); open, it says nothing more.
+  await expect(questionOf(page)).toContainText("Your choices are on the card in play.");
   await expectTapTargets(playedTab(page));
   await expectClearOf(page, playedTab(page));
   await shoot(page, testInfo, 775, "card-tab");
@@ -154,6 +156,7 @@ test("the card in play: open on a tap elsewhere, folded by Escape to its tab, op
   await tabName.focus();
   await page.keyboard.press("Enter");
   await expect(playedCard(page)).toHaveCount(1);
+  await expect(questionOf(page)).not.toContainText("Your choices are on the card in play.");
   const buttons = playedCard(page).getByRole("button");
   await expect(buttons.first()).toBeFocused();
   // Tab goes through its buttons.

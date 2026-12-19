@@ -251,7 +251,8 @@ test("Next folds the coach to a tab until the next step; Skip ends the coaching 
   await expect(named("Skip")).toHaveCount(0);
   await expect(named("Next")).toBeFocused();
   await expect(ring).toBeHidden();
-  await expect(panel).toContainText("coaching is over");
+  // The lesson's approved last line, not a placeholder (playtest round 1).
+  await expect(panel).toContainText("That's the coaching. From here it's a normal game.");
   await yourDecision(page).waitFor();
   await expect(page.locator(`[data-testid="decision"] button:is(:disabled, [aria-disabled='true'])`)).toHaveCount(0);
   for (let i = 0; i < (await stripChips(page).count()); i++) {

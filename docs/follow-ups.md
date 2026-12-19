@@ -44,16 +44,6 @@ Owed, off the rails: #1239 (19 Dec 2026).
 
 ## App, host and server
 
-- After a card's event asks for points (Partnership for Peace on tutorial turn 2), tapping a country that isn't a
-  choice opens its box and folds the card in play to its tab (`packages/app/src/game/playedCard.tsx:130`), and the
-  thin banner drops the "tap a card" hint when the choices are on the card in play (`promptChoices.tsx:245`): the
-  player sees only "spend all 1 point on one action" and is stuck. [19 Dec 2026, playtest round 1]
-- The tutorial's last coaching line is still the placeholder "Placeholder: coaching is over; the game goes on."
-  (`packages/app/src/tutorial/TutorialCoach.tsx:20`); `docs/design/tutorial.md:237` gives the line. [19 Dec 2026,
-  playtest round 1]
-- A both-sides secret Yes/No prompt (Asian Financial Crisis) shows only this side's question and never says the rival
-  chooses at the same time, in secret. [19 Dec 2026, playtest round 1]
-
 - The Electron and Capacitor shells, once built, need their own content security policy (a meta tag, or Electron's
   session headers): they never read the web build's `_headers` (`packages/app/securityHeaders.ts`). [10 Dec 2026,
   client and shells review]

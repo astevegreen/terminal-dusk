@@ -7,7 +7,7 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { decisionPrompts } from "./decisionPrompts.tsx";
 import type { PromptPlace, PromptProps } from "./decisionPrompts.tsx";
-import { TAP_A_CARD, TAP_A_COUNTRY } from "./promptChoices.tsx";
+import { CardInPlayFolded, ON_CARD_IN_PLAY, TAP_A_CARD, TAP_A_COUNTRY } from "./promptChoices.tsx";
 import { testCountryName } from "./test/promptProps.ts";
 import { buttonsOf } from "./testMode/promptTree.ts";
 
@@ -253,6 +253,17 @@ describe("the card in play (#775): the decisions after a play go on the played c
     const thin = renderToString(createElement(decisionPrompts.chooseAction, props(menu)));
     expect(thin).toContain("LIO: spend all 2 points on one action");
     expect(thin).not.toContain(TAP_A_CARD);
+    // Open, the card shows its choices, so the question keeps its one line with no hint.
+    expect(thin).not.toContain(ON_CARD_IN_PLAY);
+    // Folded by the player (a tap on a country's box), the banner says where the choices are (playtest round 1).
+    const folded = renderToString(
+      createElement(
+        CardInPlayFolded.Provider,
+        { value: true },
+        createElement(decisionPrompts.chooseAction, props(menu)),
+      ),
+    );
+    expect(folded).toContain(ON_CARD_IN_PLAY);
     const order = decision("rivalEventOrder", {});
     expect(renderToString(createElement(decisionPrompts.rivalEventOrder, props(order)))).not.toContain(TAP_A_CARD);
   });

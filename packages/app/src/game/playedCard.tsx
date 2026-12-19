@@ -17,6 +17,7 @@ import type { CardRules } from "../displayText.ts";
 import type { StripChip } from "./handCards.tsx";
 import { cssLength } from "./map/uiScale.ts";
 import { announceOpen, onOtherOpen } from "./openOne.ts";
+import { CardInPlayFolded } from "../promptChoices.tsx";
 import { useScreenFlags } from "../screenFlags.tsx";
 import "./playedCard.css";
 
@@ -60,7 +61,9 @@ export const PlayedCardState = memo(PlayedCardStateInner);
  * tapped (#1156, B65). Memo-wrapped like the other readers of the provider.
  */
 function WithInterveneInner({ children }: Readonly<{ children: (intervene: Intervene) => ReactNode }>) {
-  return children(usePlayed().intervene);
+  const { intervene, folded } = usePlayed();
+  // And whether the player folded the card, so the banner says where its choices went (playtest round 1).
+  return <CardInPlayFolded.Provider value={folded === true}>{children(intervene)}</CardInPlayFolded.Provider>;
 }
 export const WithIntervene = memo(WithInterveneInner);
 
