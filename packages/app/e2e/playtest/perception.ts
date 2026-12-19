@@ -32,16 +32,22 @@ export function eraWords(eras: readonly EraEntry[]): Record<string, string[]> {
 const ERAS_FILE = new URL("../../../content/eras/eras.json", import.meta.url);
 const ERA_WORDS = eraWords((JSON.parse(readFileSync(ERAS_FILE, "utf8")) as { eras: EraEntry[] }).eras);
 
+/** An answer as text: a string as it is, a number or yes/no written out, anything else (an object, nothing) empty. */
+function answerText(said: unknown): string {
+  if (typeof said === "string") return said;
+  return typeof said === "number" || typeof said === "boolean" ? String(said) : "";
+}
+
 const unknownAnswer = (said: unknown): boolean =>
   said === undefined ||
   said === null ||
   said === "" ||
-  /^(unknown|not sure|don'?t know|\?)$/i.test(String(said).trim());
+  /^(unknown|not sure|don'?t know|\?)$/i.test(answerText(said).trim());
 
 /** The first whole number in an answer ("turn 3 of 3" is 3, "-4" is -4), or null. */
 export function firstNumber(said: unknown): number | null {
   if (typeof said === "number") return Number.isFinite(said) ? Math.round(said) : null;
-  const m = /-?\d+/.exec(String(said ?? ""));
+  const m = /-?\d+/.exec(answerText(said));
   return m ? Number(m[0]) : null;
 }
 
@@ -54,7 +60,7 @@ export function whoWasAhead(score: number, side: "lio" | "sae"): "me" | "them" |
 
 /** A tester's "who_was_ahead" in the same three words, or null when it is none of them. */
 export function aheadWord(said: unknown): "me" | "them" | "even" | null {
-  const s = String(said ?? "").toLowerCase();
+  const s = answerText(said).toLowerCase();
   if (/\b(even|tied?|level|neither|nobody|no one|draw)\b/.test(s)) return "even";
   if (/\b(them|they|ai|opponent|computer|enemy|rival|other side)\b/.test(s)) return "them";
   if (/\b(me|i|us|we|mine|my side|myself)\b/.test(s)) return "me";
@@ -65,14 +71,16 @@ function eraMatch(said: unknown, era: string | null | undefined): boolean | null
   const words = era ? ERA_WORDS[era] : undefined;
   if (!words) return null;
   const tokens =
-    String(said)
+    answerText(said)
       .toLowerCase()
       .match(/[a-z0-9]+/g) ?? [];
-  const others = Object.entries(ERA_WORDS)
-    .filter(([id]) => id !== era)
-    .flatMap(([, w]) => w);
+  const others = new Set(
+    Object.entries(ERA_WORDS)
+      .filter(([id]) => id !== era)
+      .flatMap(([, w]) => w),
+  );
   if (tokens.some((t) => words.includes(t) && t !== "i")) return true;
-  return tokens.some((t) => others.includes(t) && t !== "i") ? false : null;
+  return tokens.some((t) => others.has(t) && t !== "i") ? false : null;
 }
 
 /** The tester's beliefs about where they stopped against the logged state there: one entry per field they answered. */
