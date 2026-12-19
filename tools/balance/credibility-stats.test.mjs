@@ -117,10 +117,11 @@ test("the report's Credibility numbers add the gaps up by side, and say what eac
 test("on the shipped map, regions, crises and credibility gaps, less what the cap held back, add up to the track's move", () => {
   assert.notEqual(scenarioConfig("six-region").setup.map.scoring.maxMove, undefined, "the shipped map has the cap");
   assert.notEqual(scenarioConfig("six-region").setup.map.credibility, undefined, "the shipped map has Credibility");
-  // Seed b34, games 73 (a LIO gap) and 27 (a SAE gap): found by playing games 0-149; both end after the last era.
-  // (Games 4 and 22 until the AI's guess kept to the eras already started, #1162, which moved every game.)
+  // Seed b34, games 14 (a LIO gap) and 27 (a SAE gap): found by playing games 0-149; both end after the last era.
+  // (Games 4 and 22 until the AI's guess kept to the eras already started, #1162; game 73 for LIO until the track
+  // started even, 19 Dec 2026, when it began to end at the track's end.)
   for (const [i, moved] of [
-    [73, 1],
+    [14, 1],
     [27, -1],
   ]) {
     const game = playBalanceGame("b34", i, balanceConfig({ scenario: "six-region" }));
