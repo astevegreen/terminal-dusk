@@ -42,19 +42,20 @@ export const deep = (stats) => pickDepth({ kind: "change", ...stats }).depth ===
 export const merged = (sha, why, extra = {}) => ({ sha, verdict: "merge", blockers: [], notes: [], why, ...extra });
 
 // What agy reads for this commit: { verdict, mode } when no call is needed (a skip or a carry-over), else
-// { diff, stats, hits, mode, preamble }: the whole pull request, or the delta since `prior` (agy.mjs, carryOver).
-// stopped: agy once said fix or hold on this pull request (rails.mjs, everStopped), so it is never skipped.
+// { diff, stats, hits, mode, preamble, onRail }: the whole pull request, or the delta since `prior` (agy.mjs,
+// carryOver). onRail: the whole pull request touches a rail, even when the delta doesn't. stopped: agy once said fix
+// or hold on this pull request (rails.mjs, everStopped), so it is never skipped.
 export function plan(pr, diff, prior, stopped, ghArgs) {
   const sha = pr.headRefOid;
   const stats = diffStats(diff);
   const hits = railHits(diff);
-  const skip =
-    !stopped && skipReason(stats, { deep: deep(stats), rails: hits.length > 0, author: pr.author?.login ?? "" });
+  const onRail = hits.length > 0;
+  const skip = skipReason({ deep: deep(stats), rails: onRail, stopped, author: pr.author?.login ?? "" });
   if (skip) {
     const why = `agy skipped: ${skip}; the reviewer, CI and Sonar still decide`;
     return { mode: "skip", verdict: merged(sha, why, { skipped: true }) };
   }
-  const whole = { diff, stats, hits, mode: "full", preamble: "" };
+  const whole = { diff, stats, hits, mode: "full", preamble: "", onRail };
   const delta = prior ? deltaSince(ghArgs, prior.sha, sha) : null;
   if (!delta) return whole;
   const part = { diff: delta.diff, stats: diffStats(delta.diff), hits: railHits(delta.diff) };
@@ -64,19 +65,19 @@ export function plan(pr, diff, prior, stopped, ghArgs) {
   // delta that touches none needs no rail question: the verdict it builds on is a merge or a fix, and a rail audit
   // that found a loosening would have made it a hold, which is never built on.
   if (next.mode === "delta" && !part.hits.length)
-    return { ...part, mode: "delta", preamble: `${deltaPreamble(prior)}\n` };
+    return { ...part, mode: "delta", preamble: `${deltaPreamble(prior)}\n`, onRail };
   return whole;
 }
 
-// One call. On a rail change it also asks the rail question (rail-audit.md, appended), answered by Opus or Gemini's
-// fast models, never Sonnet (agy.mjs, ORDERS.rail); with none of them available it can't run, and the verdict is
-// retry. It never goes to the Gemini API, which sees only the diff and the rules files: rails wait for agy (owner,
-// 7 Nov: "Rails wait for the PC"). { ok: true, ...answer } or { ok: false, error, seconds, tokens }.
-export function askOnce(ask, material, what, hits) {
+// One call. On a rail change it also asks the rail question (rail-audit.md, appended), of Gemini's fast models, then
+// agy's Opus (agy.mjs, ORDERS.rail); with none of them available it can't run, and the verdict is retry. It never
+// goes to the Gemini API, which sees only the diff and the rules files: rails wait for agy (owner, 7 Nov: "Rails wait
+// for the PC"). onRail: the pull request touches a rail but this delta doesn't, so only the rail order is asked for.
+// { ok: true, ...answer } or { ok: false, error, seconds, tokens }.
+export function askOnce(ask, material, what, hits, onRail = false) {
+  let opts = onRail ? { order: "rail" } : undefined;
   // The rail files make it a deep review, so the by-line says so.
-  const opts = hits.length
-    ? { also: "rail-audit", order: "rail", api: NO_API, deepPaths: hits.map((h) => h.file) }
-    : undefined;
+  if (hits.length) opts = { also: "rail-audit", order: "rail", api: NO_API, deepPaths: hits.map((h) => h.file) };
   try {
     return { ok: true, ...ask("pr-audit", material, what, opts) };
   } catch (err) {

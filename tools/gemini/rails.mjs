@@ -26,10 +26,9 @@ export const RAILS = [
 
 import { sameAccount, trustedComment } from "../github-trust.mjs";
 
-// The models that audit a rail, in order: Opus, then Gemini's fast models, newest first (agy.mjs, ORDERS.rail;
-// tools/gemini-audit.mjs asks for that order). It is the owner's 28 Oct 2026 order (Argon, Opus, then Flash) without
-// Argon, whose usage is too small (owner, 19 Nov 2026). Never Sonnet: the Claude reviewer already covers that family.
-// When none of them is available the audit can't run, and the pull request retries (P2).
+// The models that audit a rail, in order: Gemini's fast models, Helium first, then agy's Opus (agy.mjs, ORDERS.rail;
+// tools/gemini-audit.mjs asks for that order; owner, 22 Dec 2026). When none of them is available the audit can't
+// run, and the pull request retries (P2).
 
 // TD's agents and skills also wire hooks and tool limits in their front matter (the lanes' bash-guard, the
 // implementer's file lock), so a changed line of that kind there touches a rail too.
@@ -105,9 +104,12 @@ export function railAnswer(response) {
 //   merge: no agy blocker and no loosened rail; the notes go on the pull request and hold nothing
 //   fix:   agy found blockers; one fix pass, then audit again (blockers left after it: held)
 //   hold:  the rail audit says the change loosens a rail, or gave no clear answer: held for the owner
-//   retry: agy's review or the rail audit could not run; the pull request waits for it and retries by itself,
-//          never for the owner (P2), and never merges unaudited
-export function decide({ review, rail = null, hits = [] }) {
+//   retry: on a pull request that touches a rail, agy's review or the rail audit could not run; the pull request
+//          waits for it and retries by itself, never for the owner (P2), and never merges unaudited
+//   second-review: agy could not read a high-risk change off the rails; a second, fresh reviewer on Opus does
+//          (owner, 22 Dec 2026), so it never merges on one reader because agy was out
+// onRail: the pull request touches a rail, also when `hits` is empty because only a delta off the rails was read.
+export function decide({ review, rail = null, hits = [], onRail = hits.length > 0 }) {
   const { blockers, notes } = review.ok ? findings(review.response) : { blockers: [], notes: [] };
   const where = hits.map((h) => h.file).join(", ");
   if (rail && !rail.ok)
@@ -129,6 +131,7 @@ export function decide({ review, rail = null, hits = [] }) {
         why: `the rail audit gave no clear yes or no about ${where}, so it waits for the owner`,
       };
   }
+  if (!review.ok && !onRail) return secondReview(`agy could not answer (${review.error})`);
   if (!review.ok)
     return {
       verdict: "retry",
@@ -144,6 +147,14 @@ export function decide({ review, rail = null, hits = [] }) {
     why: rail ? "no agy blocker, and the rail audit found nothing loosened" : "no agy blocker",
   };
 }
+
+// The verdict for a high-risk change agy doesn't read: the gauge is low (gemini-audit.mjs), or agy could not answer.
+export const secondReview = (reason) => ({
+  verdict: "second-review",
+  blockers: [],
+  notes: [],
+  why: `${reason}, so a second, fresh reviewer on Opus reads it instead`,
+});
 
 // The verdict travels in the audit comment, so a second `pr <n>` on the same commit reuses it instead of asking
 // agy again. Base64 keeps "-->" in a finding from ending the HTML comment early.
@@ -176,32 +187,20 @@ export function reusableVerdict(comments, sha, me) {
   return v && v.verdict !== "retry" ? v : null;
 }
 
-// The verdict an `owed` audit already posted for this pull request at its merge commit, so a second `owed` run does
-// not spend agy's quota on it again: the newest one in a comment the audit's own account posted, other than a retry
-// (which reviewed nothing). `owedAt` in the marker is the merge commit the audit was made at.
-export function owedVerdict(comments, mergeCommit, me) {
-  if (!me || !mergeCommit) return null;
-  const mine = (c) => sameAccount(c.author?.login, me) && trustedComment(c);
-  const v = comments
-    .filter(mine)
-    .map((c) => readVerdict(c.body))
-    .findLast((x) => x?.owedAt === mergeCommit);
-  return v && v.verdict !== "retry" ? v : null;
-}
-
 // The earlier verdict a new commit's review may build on (gemini-audit.mjs, carry-over and delta reviews): the newest
-// one this script's account posted for another commit, other than a retry (which reviewed nothing) or a skip (agy
-// never read it). A carried-over merge builds on the commit agy last read (`from`), so carry-overs never add up past
+// one this script's account posted for another commit, other than a retry, a second-review or a skip (agy never read
+// it). A carried-over merge builds on the commit agy last read (`from`), so carry-overs never add up past
 // agy.mjs's CARRY. The account is the agents' own login too, so a marker alone is never enough: the verdict counts
 // only when this PC's quota ledger recorded it, for this repository, pull request and commit. Else null, and the
 // review is a full one.
+const UNREAD = new Set(["retry", "second-review"]);
 export function priorVerdict(comments, sha, me, ledger, { repo, pr }) {
   if (!me) return null;
   const mine = (c) => sameAccount(c.author?.login, me);
   const v = comments
     .filter(mine)
     .map((c) => readVerdict(c.body))
-    .findLast((x) => x?.sha && x.sha !== sha && x.verdict !== "retry" && !x.skipped);
+    .findLast((x) => x?.sha && x.sha !== sha && !UNREAD.has(x.verdict) && !x.skipped);
   if (!v) return null;
   const base = v.from ?? v.sha;
   const recorded = ledger.some(

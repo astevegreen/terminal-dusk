@@ -13,19 +13,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - An item marked "Deferred: long run" stays listed but isn't started until the owner says the rules are locked in
   (`docs/workflow.md`, "Long test runs wait until the rules are locked in").
 
-## agy audit owed
-
-Pull requests that merged on the reviewer, CI and Sonar while agy couldn't answer (verdict `retry`, off the rail
-paths: CLAUDE.md, Finishing, step 5; a night run lists them in the "Night shift log" for the day session to copy
-here). Whoever next finds agy answering runs `node tools/gemini-audit.mjs owed <n...>` for them (one agy call, #1223),
-opens one fix pull request for any blockers, and deletes the numbers here.
-
-Owed, rail PRs merged while agy had no quota (owner, 18 Dec 2026: "Proceed without agy review and only for
-sensitive/high-risk items flag them as owing agy review later but continue to push and merge."): #1217, #1222,
-#1223, #1228, #1230, #1231, #1233.
-
-Owed, off the rails: #1239, #1237, #1241 (19 Dec 2026).
-
 ## Rules engine and content
 
 - The score track starts even again (`packages/content/scenarios/six-region-map.json`, track `start: 0`; owner, 19
@@ -86,6 +73,11 @@ Owed, off the rails: #1239, #1237, #1241 (19 Dec 2026).
 
 ## Tests and tooling
 
+- `tools/tsc7.mjs` runs every type check but is no rail (`tools/gemini/rails.mjs`), nor a file whose change makes the
+  gate check every package (`tools/gates/gate.mjs`), so an edit that switches type checks off would skip the rail
+  audit; move it into `tools/gates/`. [22 Dec 2026, agy's late audit of #1217]
+- `tools/git-hooks/pre-push` splits `ref=sha` at the first `=`, so a branch name holding `=` is not checked before a
+  push (CI still checks it); split at the last one. [22 Dec 2026, agy's late audit of #1222]
 - `tools/hooks/hookspath-ask.mjs` refuses any clone word holding `@` (its `EXPANDS` test), so an ordinary SSH clone
   (`git@github.com:o/r`) is refused, not asked; allow the `user@host:path` form and record it in the edge tests
   (a hooks edit: asks the owner). [18 Dec 2026, reviewer on #1231]
@@ -121,9 +113,10 @@ Owed, off the rails: #1239, #1237, #1241 (19 Dec 2026).
   gate (`tools/gates/test-count.mjs`) fails a PR with fewer tests than its base unless the owner labels it `held`,
   so the merge needs the owner's label. [6 Nov 2026, test-suite audit; 30 Nov 2026, parked overnight]
 - With no REST route, `gh pr ready` (`tools/sprint/moves.mjs:100`), `gh pr merge --auto` (`tools/sprint/moves.mjs:106`) and `gh issue pin`
-  (`tools/gemini-audit.mjs:171`) stay undone in a cloud session, which is told so; the CCR routes the 403 names could
+  (`tools/gemini-audit.mjs`, `pinnedIssue`) stay undone in a cloud session, which is told so; the CCR routes the 403 names could
   do them. [27 Nov 2026, #665]
-- In a cloud session the Gemini API fallback (#529) reviews an ordinary `pr <n>`, but three audits still end in
-  verdict `retry` there: the rail audit (`tools/gemini-audit.mjs:260`), a diff too long to send whole
-  (`tools/gemini/gemini-api.mjs:60`), and spec and repo audits (`gemini-api.mjs:66`). Each is a choice the code comments explain;
-  a PR touching a rail waits for a local run. [7 Nov 2026, reviewer on #538]
+- In a cloud session the Gemini API fallback (#529) reviews an ordinary `pr <n>`, but three audits still can't
+  run there: the rail audit (`tools/gemini/pr-plan.mjs`, `askOnce`), a diff too long to send whole and spec and repo
+  audits (`tools/gemini/gemini-api.mjs`, `apiPrompt` and `apiFor`). Each is a choice the code comments explain; a PR
+  touching a rail waits for a local run (`retry`), and a high-risk one gets a second reviewer. [7 Nov 2026, reviewer
+  on #538]

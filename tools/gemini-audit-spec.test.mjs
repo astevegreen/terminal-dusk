@@ -2,7 +2,7 @@
 // which override it (#672). Which comments count is tested in github-rest.test.mjs.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { auditPr, specMaterial } from "./gemini-audit.mjs";
+import { auditPr, auditSpecs, specMaterial } from "./gemini-audit.mjs";
 import { SHA, fake, restComments } from "./gemini-audit.fake.mjs";
 import { verdictMarker } from "./gemini/rails.mjs";
 
@@ -93,4 +93,57 @@ test("a linked issue opened by the owner, a collaborator or the agents' App goes
     auditPr(7, io);
     assert.equal(specSent(calls.ask[0].material), "# #12 The spec\n\nDo the thing in packages/app.\n", login);
   }
+});
+
+// --- specs count as high-risk (owner, 22 Dec 2026) ---------------------------------------------------------------
+
+const SPECS = { 11: { number: 11, title: "First", body: "one" }, 12: { number: 12, title: "Second", body: "two" } };
+const ANSWER = "## #11\n[note] first\n\n## #12\nNo findings.\n";
+
+test("the spec audit posts each issue its own section while the gauge is above 40% or unreadable", () => {
+  for (const gauge of [0.41, null]) {
+    const { io, calls } = fake({ issues: SPECS, gauge, answers: { "spec-audit": ANSWER } });
+    assert.deepEqual(auditSpecs(["11", "12"], io), []);
+    assert.equal(calls.ask.length, 1);
+    assert.deepEqual(
+      calls.post.map((p) => [p.kind, p.n]),
+      [
+        ["issue", "11"],
+        ["issue", "12"],
+      ],
+    );
+    assert.match(calls.post[0].body, /\[note\] first/);
+    assert.doesNotMatch(calls.post[0].body, /#12/);
+  }
+});
+
+test("at 40% or below, or when agy can't answer, every spec gets the second-review verdict", () => {
+  for (const [options, asks, why] of [
+    [{ gauge: 0.4 }, 0, /40% of the week's Gemini usage is left/],
+    [{ answers: { "spec-audit": new Error("no model answered") } }, 1, /could not answer \(no model answered\)/],
+  ]) {
+    const { io, calls } = fake({ issues: SPECS, ...options });
+    const results = auditSpecs(["11", "12"], io);
+    assert.deepEqual(
+      results.map((r) => [r.issue, r.verdict]),
+      [
+        [11, "second-review"],
+        [12, "second-review"],
+      ],
+    );
+    assert.equal(calls.ask.length, asks);
+    assert.equal(calls.post.length, 2);
+    for (const p of calls.post) assert.match(p.body, why);
+  }
+});
+
+test("a spec agy gave no section of its own gets the whole answer, and #112's section is not #11's", () => {
+  const { io, calls } = fake({ issues: SPECS, answers: { "spec-audit": "## #112\nother\n\n## #12\nmine\n" } });
+  auditSpecs(["11", "12"], io);
+  assert.match(calls.post[0].body, /## #112\nother\n\n## #12\nmine/);
+  assert.doesNotMatch(calls.post[1].body, /other/);
+});
+
+test("specs needs an issue number", () => {
+  assert.throws(() => auditSpecs([], fake().io), /at least one issue number/);
 });

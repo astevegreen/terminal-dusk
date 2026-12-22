@@ -16,8 +16,6 @@ export function pullRequest(gh, n) {
     headRefOid: p.head?.sha,
     isCrossRepository: crossRepository(p),
     author: { login: p.user?.login ?? "" },
-    merged: Boolean(p.merged_at),
-    mergeCommit: p.merge_commit_sha ?? null,
   };
 }
 

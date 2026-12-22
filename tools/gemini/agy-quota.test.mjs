@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { askFirstAvailable, byLine, quotaFile, resetsAt } from "./agy.mjs";
+import { askFirstAvailable, byLine, gaugeAllows, geminiLeft, quotaFile, resetsAt } from "./agy.mjs";
 import { discard, makeTempDir } from "../hooks/test-helpers.mjs";
 
 // Sample ids, as agy names them. Which models a review asks is tested in agy-models.test.mjs; these stand for any
@@ -167,4 +167,54 @@ test("the by-line says which model answered, how deep a review it was and why, a
   });
   assert.match(line, /^Claude Opus 5\.5 \(high\), a deep review because it touches packages\/engine\/src\/a\.ts\. /);
   assert.match(line, /Gemini 4 Argon \(high\) is out of usage until .+\. Gemini 3\.8 Flash \(high\) was too busy\.$/);
+});
+
+// What `agy -p "/usage" --output-format json` printed on 2026-12-22, cut to what is read.
+const usage = (buckets) => ({
+  status: 0,
+  stdout: JSON.stringify({
+    status: "SUCCESS",
+    command: {
+      name: "usage",
+      data: {
+        groups: [
+          { name: "Claude and GPT models", buckets: [{ id: "3p-weekly", remaining_fraction: 0 }] },
+          { name: "Gemini Models", buckets },
+        ],
+      },
+    },
+  }),
+});
+
+test("the gauge is the share of the week's Gemini usage left, read from agy's /usage", () => {
+  const asked = [];
+  const run = (args) => {
+    asked.push(args);
+    return usage([
+      { id: "gemini-5h", remaining_fraction: 1 },
+      { id: "gemini-weekly", remaining_fraction: 0.92 },
+    ]);
+  };
+  assert.equal(geminiLeft(run), 0.92);
+  assert.deepEqual(asked, [["-p", "/usage", "--output-format", "json"]]);
+});
+
+test("an unreadable gauge is null: agy missing, an old agy's answer, or a changed JSON", () => {
+  for (const r of [
+    { error: { code: "ENOENT" } },
+    { status: 1, stdout: "unknown command" },
+    { status: 0, stdout: "{}" },
+    usage([]),
+    usage([{ id: "gemini-weekly" }]),
+    usage([{ id: "gemini-weekly", remaining_fraction: "92%" }]),
+  ])
+    assert.equal(
+      geminiLeft(() => r),
+      null,
+      JSON.stringify(r),
+    );
+});
+
+test("the gauge allows a review above 40%, not at it, and when it can't be read", () => {
+  assert.deepEqual([0.41, 0.4, 0, null].map(gaugeAllows), [true, false, false, true]);
 });

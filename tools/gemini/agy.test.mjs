@@ -27,6 +27,7 @@ const reply = (json, status = 0) => ({ status, stdout: JSON.stringify(json), std
 
 test("a model's name is read from its id", () => {
   assert.equal(modelName("gemini-4-hydrogen-high"), "Gemini 4 Hydrogen (high)");
+  assert.equal(modelName("gemini-helium-high"), "Gemini Helium (high)", "an id with no version");
   assert.equal(modelName(FLASH), "Gemini 3.8 Flash (high)");
   assert.equal(modelName(ARGON), "Gemini 4 Argon (high)");
   assert.equal(modelName(SONNET), "Claude Sonnet 5.5 (high)");

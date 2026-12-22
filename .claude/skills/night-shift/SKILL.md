@@ -87,17 +87,19 @@ Run `Q next night --fixes-done <held pull requests fixed so far tonight>`, act o
 
 ## 3. Review and merge
 1. Run the reviewer with "Issue <n>, branch task/<n>.".
-2. `node tools/gemini-audit.mjs pr <pr>`: agy's second look, plus a deep rail audit when the diff touches a rail.
+2. `node tools/gemini-audit.mjs pr <pr>`: agy's second look at a rail or high-risk change, with the rail question on a rail.
    It prints one line of JSON with `verdict`, `blockers`, `notes` and `why`, takes up to 20 minutes, and prints
    the same answer again at once for a commit it already audited. Run it while the reviewer runs.
 3. Act on both:
    - a reviewer [blocker] or verdict `fix`, before this task's fix pass: step 3.4, then 3.1 again.
    - verdict `hold` (the rail audit says it loosens a check, guard, gate, hook or required review):
      `Q move <pr> held --rail --note "<its why>"`. It waits for the owner.
-   - verdict `retry` on a pull request whose audit lists `rails` (CLAUDE.md, Finishing, step 5): leave it as it is
-     and stop (step 4); tomorrow's night shift adopts it. A machine failure never waits for the owner. Off the rail
-     paths, `retry` doesn't wait: go on as below with `--note "agy audit owed: <its why>"`, and list the number in
-     step 4's log as "agy audit owed"; the next day session adds it to that list in `docs/follow-ups.md`.
+   - verdict `retry` (a rail agy couldn't read: CLAUDE.md, Finishing, step 5): leave it as it is and stop (step 4);
+     tomorrow's night shift adopts it. A machine failure never waits for the owner.
+   - verdict `second-review` (a high-risk change agy didn't read): run a second reviewer, a new agent with the same
+     prompt as 3.1 and nothing about the first one's findings, and comment its answer on the pull request as
+     `Second review: …`. Its [blocker]s count like the first's: go through this list again with them, `second-review`
+     done. After a fix pass, a second `second-review` goes to the same second reviewer, for the changes since only.
    - a [blocker] still left after the fix pass: `Q move <pr> held --blocker --note "<the blockers>"` (agy's verdict
      lists its blockers without the tag). A refused hold never means merge: do what its `do` says.
    - otherwise: `Q move <pr> merging`, adding `--note "<the [minor] concerns and agy's notes>"` when there are any:
@@ -116,5 +118,4 @@ pinned issue "Night shift log":
 - for each held item, the blocker or the rail audit's reason; design questions reach the owner only through the
   digest
 - anything skipped, and why
-- "agy audit owed:" and the pull requests that merged on a `retry` (step 3.3), when there are any
 Keep it under 25 lines: the owner reads it on their phone in the morning, so those items and nothing else. Then run `git worktree prune`.
