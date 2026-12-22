@@ -4,6 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { REPO as REPO_NAME, auditPr } from "./gemini-audit.mjs";
 import { ME, SHA, diffOf, fake } from "./gemini-audit.fake.mjs";
+import { NO_API } from "./gemini/gemini-api.mjs";
 import { readVerdict, verdictMarker } from "./gemini/rails.mjs";
 
 const marked = (login, v, sha = SHA) => ({
@@ -111,7 +112,7 @@ test("a rail pull request's delta off the rails keeps the rail's rules: no gauge
   const { io, calls } = fake(options("No findings."));
   assert.equal(auditPr(7, io).verdict, "merge");
   assert.equal(calls.gauge, 0);
-  assert.deepEqual(calls.ask[0].opts, { order: "rail" });
+  assert.deepEqual(calls.ask[0].opts, { order: "rail", api: NO_API }, "nor does it go to the Gemini API");
   assert.equal(calls.ledger.at(-1).mode, "delta");
   assert.equal(auditPr(7, fake(options(new Error("no model answered"))).io).verdict, "retry");
 });
@@ -301,6 +302,16 @@ test("a second review after agy's fix is told agy's blockers, with a low gauge a
     assert.match(r.why, /agy's earlier blockers are fixed: a\.ts:1 wrong/);
     assert.match(calls.post[0].body, /a\.ts:1 wrong/);
   }
+});
+
+test("a second review is told agy's blockers when this PC's ledger never recorded them", () => {
+  const { io } = fake({
+    comments: [marked(ME, { verdict: "fix", blockers: ["a.ts:1 wrong"] }, "aaa111")],
+    gauge: 0.2,
+  });
+  const r = auditPr(7, io);
+  assert.equal(r.verdict, "second-review");
+  assert.match(r.why, /agy's earlier blockers are fixed: a\.ts:1 wrong/);
 });
 
 test("a path git quotes still counts as high-risk or as a rail", () => {

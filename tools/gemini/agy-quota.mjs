@@ -28,11 +28,13 @@ export function resetsAt(message, now) {
 // Gemini usage is left; at or below it a second, fresh reviewer on Opus reads the change instead. Rails never ask it.
 export const GAUGE_MIN = 0.4;
 // The share of the week's Gemini usage left, 0 to 1, from agy's own `/usage` (it costs no tokens), or null when it
-// can't be read: agy missing or too old, or its JSON changed. run(args) must start agy without a shell: Git Bash
+// can't be read: agy missing, failing or too old, or its JSON changed. run(args) must start agy without a shell: Git Bash
 // rewrites `/usage` into a path.
 export function geminiLeft(run) {
   try {
-    const { groups } = JSON.parse(run(["-p", "/usage", "--output-format", "json"]).stdout).command.data;
+    const r = run(["-p", "/usage", "--output-format", "json"]);
+    if (r.error || r.status !== 0) return null;
+    const { groups } = JSON.parse(r.stdout).command.data;
     const left = groups.flatMap((g) => g.buckets ?? []).find((b) => b.id === "gemini-weekly")?.remaining_fraction;
     return Number.isFinite(left) ? left : null;
   } catch {

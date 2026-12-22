@@ -32,6 +32,7 @@ import { REPO, askOnce, askedFor, ledgerLine, plan, prMaterial } from "./gemini/
 import {
   decide,
   everStopped,
+  openBlockers,
   priorVerdict,
   readVerdict,
   reusableVerdict,
@@ -261,7 +262,7 @@ export function auditPr(number, io = IO, { asked = ASKED } = {}) {
   if (next.verdict) return finish(next.verdict, next.mode, {}, [`**Verdict: merge**: ${next.verdict.why}.`]);
   const { hits, onRail } = next;
   const said = (v) => `**Verdict: ${v.verdict}**: ${v.why}.`;
-  const earlier = prior?.verdict === "fix" ? prior.blockers : [];
+  const earlier = marked ? openBlockers(pr.comments, me) : [];
   const low = onRail ? null : lowGauge(io, earlier);
   if (low) return finish({ sha: pr.headRefOid, ...low }, "gauge", {}, [said(low)]);
   const material = `${next.preamble}${prMaterial(pr, next.diff, io.gh)}${hits.length ? askedFor(asked) : ""}`;

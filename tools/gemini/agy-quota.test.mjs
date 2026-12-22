@@ -215,6 +215,18 @@ test("an unreadable gauge is null: agy missing, an old agy's answer, or a change
     );
 });
 
+test("a gauge from a failed run is not trusted, even when it holds a number", () => {
+  const good = usage([{ id: "gemini-weekly", remaining_fraction: 0.1 }]);
+  assert.equal(
+    geminiLeft(() => ({ ...good, status: 1 })),
+    null,
+  );
+  assert.equal(
+    geminiLeft(() => ({ ...good, error: { code: "ETIMEDOUT" } })),
+    null,
+  );
+});
+
 test("the gauge allows a review above 40%, not at it, and when it can't be read", () => {
   assert.deepEqual([0.41, 0.4, 0, null].map(gaugeAllows), [true, false, false, true]);
 });

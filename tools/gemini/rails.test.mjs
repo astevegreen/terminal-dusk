@@ -6,6 +6,7 @@ import {
   decide,
   diffFiles,
   findings,
+  openBlockers,
   priorVerdict,
   railAnswer,
   railHits,
@@ -259,6 +260,13 @@ test("renaming or copying a rail out of its folder is a rail change: the old pat
   assert.equal(railHits(edited).length, 1, "the a/ path of the header alone");
 });
 
+test("a rail renamed out of its folder counts when git quotes the paths", () => {
+  const [from, to] = ["tools/git-hooks/\\303\\251", "docs/\\303\\251"];
+  const moved = [`diff --git "a/${from}" "b/${to}"`, `rename from "${from}"`, `rename to "${to}"`].join("\n");
+  assert.deepEqual(diffFiles(moved), [{ file: to, from, changed: [] }]);
+  assert.deepEqual(railHits(moved), [{ file: from, what: "tools/git-hooks" }]);
+});
+
 test("railAnswer's reason stops where the one call's findings start", () => {
   const answer = railAnswer("LOOSENS: no\nIt adds a job.\n**Findings:**\n[blocker] a.ts:1 wrong");
   assert.deepEqual(answer, { loosens: false, reason: "It adds a job." });
@@ -292,6 +300,28 @@ test("priorVerdict passes over retries, second reviews and skips, and builds a c
   const v = priorVerdict(comments, "head", "me", ledger, WHERE);
   assert.deepEqual([v.sha, v.verdict], ["a1", "merge"]);
   assert.equal(priorVerdict(comments, "b2", "me", ledger, WHERE).sha, "a1", "never the head itself");
+});
+
+test("agy's open blockers are its newest answer's, a fix or a hold, and none after a merge", () => {
+  const fix = said("me", { sha: "a1", verdict: "fix", blockers: ["one"] });
+  const hold = said("me", { sha: "b2", verdict: "hold", blockers: ["two"] });
+  assert.deepEqual(openBlockers([fix], "me"), ["one"]);
+  assert.deepEqual(openBlockers([fix, hold], "me"), ["two"]);
+  assert.deepEqual(openBlockers([fix, said("me", { sha: "c3", verdict: "merge" })], "me"), []);
+  assert.deepEqual(openBlockers([], "me"), []);
+});
+
+test("agy's open blockers outlast answers agy never gave, and nobody else's comment sets or clears them", () => {
+  const fix = said("me", { sha: "a1", verdict: "fix", blockers: ["one"] });
+  const unread = [
+    said("me", { sha: "b2", verdict: "retry" }),
+    said("me", { sha: "c3", verdict: "second-review" }),
+    said("me", { sha: "d4", verdict: "merge", skipped: true }),
+    said("other", { sha: "e5", verdict: "merge" }),
+  ];
+  assert.deepEqual(openBlockers([fix, ...unread], "me"), ["one"]);
+  assert.deepEqual(openBlockers([said("other", { sha: "a1", verdict: "fix", blockers: ["x"] })], "me"), []);
+  assert.deepEqual(openBlockers([fix], null), []);
 });
 
 test("the agents' App's verdict is its own under its REST and gh spellings, and nobody else's", () => {

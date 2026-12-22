@@ -72,10 +72,11 @@ export function plan(pr, diff, prior, stopped, ghArgs) {
 // One call. On a rail change it also asks the rail question (rail-audit.md, appended), of Gemini's fast models, then
 // agy's Opus (agy.mjs, ORDERS.rail); with none of them available it can't run, and the verdict is retry. It never
 // goes to the Gemini API, which sees only the diff and the rules files: rails wait for agy (owner, 7 Nov: "Rails wait
-// for the PC"). onRail: the pull request touches a rail but this delta doesn't, so only the rail order is asked for.
+// for the PC"). onRail: the pull request touches a rail but this delta doesn't, so it gets the rail order, and no API
+// either, without the rail question.
 // { ok: true, ...answer } or { ok: false, error, seconds, tokens }.
 export function askOnce(ask, material, what, hits, onRail = false) {
-  let opts = onRail ? { order: "rail" } : undefined;
+  let opts = onRail ? { order: "rail", api: NO_API } : undefined;
   // The rail files make it a deep review, so the by-line says so.
   if (hits.length) opts = { also: "rail-audit", order: "rail", api: NO_API, deepPaths: hits.map((h) => h.file) };
   try {

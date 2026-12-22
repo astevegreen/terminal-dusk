@@ -151,7 +151,7 @@ export function decide({ review, rail = null, hits = [], onRail = hits.length > 
 }
 
 // The verdict for a high-risk change agy doesn't read: the gauge is low (gemini-audit.mjs), or agy could not answer.
-// earlier: agy's blockers on an earlier commit, when it said `fix`: nobody else checks that they are fixed.
+// earlier: agy's blockers on an earlier commit (openBlockers): nobody else checks that they are fixed.
 export function secondReview(reason, earlier = []) {
   const check = earlier.length ? `, and checks that agy's earlier blockers are fixed: ${earlier.join("; ")}` : "";
   const why = `${reason}, so a second, fresh reviewer on Opus reads it instead${check}`;
@@ -209,6 +209,18 @@ export function priorVerdict(comments, sha, me, ledger, { repo, pr }) {
     (l) => l.repo === repo && l.pr === pr && l.sha === v.sha && l.verdict === v.verdict && (l.from ?? l.sha) === base,
   );
   return recorded ? { ...v, sha: base } : null;
+}
+
+// agy's blockers still to be checked when a second reviewer reads instead of agy (secondReview): those of the newest
+// verdict this script's account posted that agy itself gave (a merge has none). No ledger is needed, unlike
+// priorVerdict: a verdict from another PC, or a lost ledger, only gives the second reviewer more to check.
+export function openBlockers(comments, me) {
+  if (!me) return [];
+  const last = comments
+    .filter((c) => sameAccount(c.author?.login, me))
+    .map((c) => readVerdict(c.body))
+    .findLast((v) => v?.sha && !UNREAD.has(v.verdict) && !v.skipped);
+  return last?.blockers ?? [];
 }
 
 // Whether agy ever stopped this pull request (fix or hold) in a comment this script's account posted: such a pull
