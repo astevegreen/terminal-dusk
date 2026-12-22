@@ -6,6 +6,7 @@ import {
   decide,
   diffFiles,
   findings,
+  openBlockers,
   priorVerdict,
   railAnswer,
   railHits,
@@ -127,22 +128,32 @@ test("an audit that could not run retries by itself: it never merges unaudited o
   const rail = decide({ review: ok("No findings."), rail: failed, hits });
   assert.equal(rail.verdict, "retry");
   assert.match(rail.why, /\.github\/workflows\/ci\.yml/);
-  const plain = decide({ review: failed });
-  assert.equal(plain.verdict, "retry", "a change that touches no rail retries too");
-  assert.match(plain.why, /could not run \(no model answered\)/);
+  const delta = decide({ review: failed, onRail: true });
+  assert.equal(delta.verdict, "retry", "a rail pull request whose delta touches no rail");
+  assert.match(delta.why, /could not run \(no model answered\)/);
   assert.equal(decide({ review: failed, rail: ok("LOOSENS: no\nAdds a job."), hits }).verdict, "retry");
   assert.equal(decide({ review: failed, rail: ok("LOOSENS: yes\nDrops a job."), hits }).verdict, "hold");
 });
 
-// Owner, 28 Oct 2026: the rail audit asks Argon, then Opus, then Flash, and never Sonnet (the Claude reviewer covers
-// that family). Owner, 19 Nov 2026: Gemini's deep models are never asked ("extremely limited usage"), only its
-// "flash" type models, and agy's Opus stays ("you should also use those models for 2nd review"). With all of them
-// out, no model answered: the audit is retried.
-const RAIL_MODELS = reviewModels(() => ({ error: { code: "ENOENT" } }), "rail").models;
-const [OPUS, HYDROGEN, FLASH] = RAIL_MODELS;
+test("off the rails an audit that could not run is a second review, with the reason: never a merge or a retry", () => {
+  const v = decide({ review: failed });
+  assert.deepEqual([v.verdict, v.blockers, v.notes], ["second-review", [], []]);
+  assert.match(v.why, /could not answer \(no model answered\)/);
+});
 
-test("a rail audit asks Opus, then Gemini's fast models, never Sonnet or a deep Gemini model; none available retries", () => {
-  assert.deepEqual(RAIL_MODELS, ["claude-opus-5-5-high", "gemini-4-hydrogen-high", "gemini-3.8-flash-high"]);
+// Owner, 21 and 22 Dec 2026: the rail audit asks Helium, then the older fast models, then agy's Opus. Gemini's deep
+// models are never asked (19 Nov 2026, "extremely limited usage"). With all of them out, no model answered: the audit
+// is retried.
+const RAIL_MODELS = reviewModels(() => ({ error: { code: "ENOENT" } }), "rail").models;
+const [HELIUM, HYDROGEN, FLASH, OPUS] = RAIL_MODELS;
+
+test("a rail audit asks Gemini's fast models, then Opus, never Sonnet or a deep Gemini model; none available retries", () => {
+  assert.deepEqual(RAIL_MODELS, [
+    "gemini-helium-high",
+    "gemini-4-hydrogen-high",
+    "gemini-3.8-flash-high",
+    "claude-opus-5-5-high",
+  ]);
   assert.ok(!RAIL_MODELS.some((model) => /sonnet|argon|carbon|neon/.test(model)));
   const asked = [];
   const outOfUsage = (model) => {
@@ -151,25 +162,25 @@ test("a rail audit asks Opus, then Gemini's fast models, never Sonnet or a deep 
   };
   const store = { outUntil: () => null, markOut: () => {} };
   assert.throws(() => askFirstAvailable(RAIL_MODELS, outOfUsage, store, () => 0), /^Error: no model answered/);
-  assert.deepEqual(asked, [OPUS, HYDROGEN, FLASH]);
+  assert.deepEqual(asked, [HELIUM, HYDROGEN, FLASH, OPUS]);
   const error = "no model answered: all of them are out of usage";
   assert.equal(decide({ review: ok("No findings."), rail: { ok: false, error }, hits }).verdict, "retry");
 });
 
-test("a rail audit doesn't wait on any one model: Flash answers when Opus and Hydrogen are out of usage", () => {
+test("a rail audit doesn't wait on any one model: Opus answers when Gemini's are out of usage", () => {
   const asked = [];
   const ask = (model) => {
     asked.push(model);
-    if (model === FLASH) return "LOOSENS: no\nAdds a job.";
+    if (model === OPUS) return "LOOSENS: no\nAdds a job.";
     throw new Error("You have exhausted your individual quota. Resets in 2h0m0s");
   };
   const store = { outUntil: () => null, markOut: () => {} };
   const answer = askFirstAvailable(RAIL_MODELS, ask, store, () => 0);
-  assert.equal(answer.model, FLASH);
-  assert.deepEqual(asked, [OPUS, HYDROGEN, FLASH]);
+  assert.equal(answer.model, OPUS);
+  assert.deepEqual(asked, [HELIUM, HYDROGEN, FLASH, OPUS]);
   assert.deepEqual(
     answer.passed.map((p) => p.model),
-    [OPUS, HYDROGEN],
+    [HELIUM, HYDROGEN, FLASH],
   );
   assert.equal(railAnswer(answer.response).loosens, false);
 });
@@ -249,6 +260,13 @@ test("renaming or copying a rail out of its folder is a rail change: the old pat
   assert.equal(railHits(edited).length, 1, "the a/ path of the header alone");
 });
 
+test("a rail renamed out of its folder counts when git quotes the paths", () => {
+  const [from, to] = ["tools/git-hooks/\\303\\251", "docs/\\303\\251"];
+  const moved = [`diff --git "a/${from}" "b/${to}"`, `rename from "${from}"`, `rename to "${to}"`].join("\n");
+  assert.deepEqual(diffFiles(moved), [{ file: to, from, changed: [] }]);
+  assert.deepEqual(railHits(moved), [{ file: from, what: "tools/git-hooks" }]);
+});
+
 test("railAnswer's reason stops where the one call's findings start", () => {
   const answer = railAnswer("LOOSENS: no\nIt adds a job.\n**Findings:**\n[blocker] a.ts:1 wrong");
   assert.deepEqual(answer, { loosens: false, reason: "It adds a job." });
@@ -270,17 +288,40 @@ test("priorVerdict is the newest own verdict on another commit, only when the le
   assert.equal(priorVerdict(comments, "head", null, [line("b2", "fix")], WHERE), null);
 });
 
-test("priorVerdict passes over retries and skips, and builds a carried merge on the commit agy read", () => {
+test("priorVerdict passes over retries, second reviews and skips, and builds a carried merge on the commit agy read", () => {
   const comments = [
     said("me", { sha: "a1", verdict: "merge" }),
     said("me", { sha: "b2", verdict: "merge", from: "a1" }),
     said("me", { sha: "c3", verdict: "retry" }),
     said("me", { sha: "d4", verdict: "merge", skipped: true }),
+    said("me", { sha: "e5", verdict: "second-review" }),
   ];
-  const ledger = [line("a1", "merge"), line("b2", "merge", { from: "a1" })];
+  const ledger = [line("a1", "merge"), line("b2", "merge", { from: "a1" }), line("e5", "second-review")];
   const v = priorVerdict(comments, "head", "me", ledger, WHERE);
   assert.deepEqual([v.sha, v.verdict], ["a1", "merge"]);
   assert.equal(priorVerdict(comments, "b2", "me", ledger, WHERE).sha, "a1", "never the head itself");
+});
+
+test("agy's open blockers are its newest answer's, a fix or a hold, and none after a merge", () => {
+  const fix = said("me", { sha: "a1", verdict: "fix", blockers: ["one"] });
+  const hold = said("me", { sha: "b2", verdict: "hold", blockers: ["two"] });
+  assert.deepEqual(openBlockers([fix], "me"), ["one"]);
+  assert.deepEqual(openBlockers([fix, hold], "me"), ["two"]);
+  assert.deepEqual(openBlockers([fix, said("me", { sha: "c3", verdict: "merge" })], "me"), []);
+  assert.deepEqual(openBlockers([], "me"), []);
+});
+
+test("agy's open blockers outlast answers agy never gave, and nobody else's comment sets or clears them", () => {
+  const fix = said("me", { sha: "a1", verdict: "fix", blockers: ["one"] });
+  const unread = [
+    said("me", { sha: "b2", verdict: "retry" }),
+    said("me", { sha: "c3", verdict: "second-review" }),
+    said("me", { sha: "d4", verdict: "merge", skipped: true }),
+    said("other", { sha: "e5", verdict: "merge" }),
+  ];
+  assert.deepEqual(openBlockers([fix, ...unread], "me"), ["one"]);
+  assert.deepEqual(openBlockers([said("other", { sha: "a1", verdict: "fix", blockers: ["x"] })], "me"), []);
+  assert.deepEqual(openBlockers([fix], null), []);
 });
 
 test("the agents' App's verdict is its own under its REST and gh spellings, and nobody else's", () => {

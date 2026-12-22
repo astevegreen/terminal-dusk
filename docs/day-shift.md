@@ -34,6 +34,7 @@ has work and usage remains.
    Update it after every event; it is what survives a compaction.
 4. Check agy: read `agy-quota.json` in the temp folder, or the newest audit comment on a pull request (an audit
    can fail silently: read its comment, not its exit code). `--dry-run` still spends quota, so don't probe with it.
+   `agy -p "/usage" --output-format json` costs none, but run it from PowerShell (Git Bash rewrites `/usage`).
    If agy is out, rail work cannot merge today (see "agy and the rails").
 5. Inbox intake (below).
 6. Launch the first wave (up to three workers) from Tier 0 and Tier 1 below.
@@ -68,7 +69,8 @@ Notion`, with no sub-bullets, children or comments, under `## Processed` in the 
   `origin/main`), never its report alone. Who runs which step of `CLAUDE.md` Finishing: the worker runs
   `pnpm gate` and the reviewer, opens the pull request, waits for CI and Sonar (`node tools/sonar.mjs <n>`) and
   fixes their findings in one push, then reports DONE. The orchestrator then runs agy's audit, once
-  (`node tools/gemini-audit.mjs pr <n>`), and does `gh pr ready` and auto-merge, or the hold. Fix requests go back
+  (`node tools/gemini-audit.mjs pr <n>`), starts the second, fresh reviewer when the verdict is `second-review`, and
+  does `gh pr ready` and auto-merge, or the hold. Fix requests go back
   to the same worker with `SendMessage`: every [blocker] and every CI and Sonar finding in one message, so each pull
   request gets one fix push. [minor] concerns and agy's notes get no fix push: comment them, or add real work to
   `docs/follow-ups.md`.
@@ -128,18 +130,16 @@ neither the owner nor a collaborator wrote.
 
 ## agy and the rails
 
-agy's second look decides merges (`CLAUDE.md` Finishing, steps 2-5). When agy is out of usage (10 Dec: Gemini until
-12 Dec, its Claude models until 15 Dec), every audit answers `retry`:
+agy's second look decides rail and high-risk merges (`CLAUDE.md` Finishing, steps 2-5); it reads nothing else. When
+the week's Gemini usage is at 40% or less, or agy is out:
 
-- Off the rails: merge on the reviewer, CI and Sonar, comment `agy audit owed: <why>` and add the number to "agy
-  audit owed" in `docs/follow-ups.md` (one follow-ups pull request at the end of the day, not one per merge).
+- A high-risk change off the rails answers `second-review`: a second, fresh reviewer on Opus reads it, and it merges on
+  the two reviewers, CI and Sonar.
 - On a rail (`tools/gemini/rails.mjs`: hooks, gates, git hooks, workflows, `.claude/settings*.json`, CODEOWNERS,
-  agy's audit, the GitHub trust helpers, the root `package.json`, agents' and skills' hook wiring): auto-merge stays
-  off and the pull request waits. So while agy is out, prefer work off the rails; a rail task is worth starting
-  only when everything else is done, and it ends as a ready, reviewed, green pull request with a comment saying it
-  waits for agy.
-- When agy answers again, first run `node tools/gemini-audit.mjs owed <n...>` for every owed number (one agy call for
-  the lot; `pr <n>` still audits one), and open one fix pull request for any blockers.
+  agy's audit, the GitHub trust helpers, the root `package.json`, agents' and skills' hook wiring) agy is asked
+  whatever the usage. When it can't answer (`retry`), auto-merge stays off and the pull request waits. So while agy
+  is out, prefer work off the rails; a rail task is worth starting only when everything else is done, and it ends as a
+  ready, reviewed, green pull request with a comment saying it waits for agy.
 
 ## The work queue
 

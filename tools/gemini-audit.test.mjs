@@ -117,10 +117,10 @@ test("the owner's own words reach a rail change's material, so only loosening be
   assert.doesNotMatch(plain.calls.ask[0].material, /What the owner asked for/, "no rail, no rail section");
 });
 
-test("auditPr: agy's review can't run on a change that touches no rail, so it retries and never merges", () => {
+test("auditPr: agy can't answer on a high-risk change off the rails, so a second reviewer reads it; it never merges", () => {
   const { io, calls } = fake({ answers: { "pr-audit": new Error("agy is not installed") } });
   const r = auditPr(7, io);
-  assert.equal(r.verdict, "retry");
+  assert.equal(r.verdict, "second-review");
   assert.match(calls.post[0].body, /Gemini audit skipped: agy is not installed/);
 });
 
@@ -283,7 +283,7 @@ test("specs reads every issue it is given through gh, one spec after another (no
 });
 
 test("a diff too long to send whole is cut with the line the Gemini API refuses, so it never reviews part of it", () => {
-  const { io, calls } = fake({ diff: `${diffOf("packages/app/src/x.ts")}+${"x".repeat(200_001)}\n` });
+  const { io, calls } = fake({ diff: `${diffOf("packages/host/src/x.ts")}+${"x".repeat(200_001)}\n` });
   auditPr(7, io);
   const { material } = calls.ask[0];
   const read = (file) => (file === "m.md" ? material : "");

@@ -6,15 +6,11 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import {
   CARRY,
-  SMALL,
   appendLedger,
   askFirstAvailable,
   askModel,
   carryOver,
   deltaPreamble,
-  isDoc,
-  isLockfile,
-  isTest,
   quotaFile,
   readLedger,
   replyTokens,
@@ -25,55 +21,17 @@ import { discard, makeTempDir } from "../hooks/test-helpers.mjs";
 const QUOTA = "Individual quota reached. Resets in 1h.";
 
 test("Dependabot is skipped whatever it touches; a high-risk path or a rail never is", () => {
-  const big = { files: ["packages/engine/src/a.ts"], lines: 500 };
-  assert.equal(skipReason(big, { deep: true, author: "dependabot[bot]" }), "it is a Dependabot update");
-  assert.equal(skipReason({ files: ["docs/a.md"], lines: 1 }, { deep: true }), null);
-  assert.equal(skipReason({ files: ["docs/a.md"], lines: 1 }, { rails: true }), null);
+  for (const author of ["dependabot[bot]", "dependabot"])
+    assert.equal(skipReason({ deep: true, rails: true, author }), "it is a Dependabot update");
+  assert.equal(skipReason({ deep: true }), null);
+  assert.equal(skipReason({ rails: true }), null);
 });
 
-test("lockfile-only, test-only and docs-only changes are skipped, whatever their size", () => {
-  assert.equal(
-    skipReason({ files: ["pnpm-lock.yaml", "packages/x/package-lock.json"], lines: 900 }),
-    "it changes only lockfiles",
-  );
-  assert.equal(
-    skipReason({ files: ["packages/app/src/a.test.ts", "packages/x/e2e/b.ts"], lines: 900 }),
-    "it changes only tests",
-  );
-  assert.equal(skipReason({ files: ["docs/design/a.md", "README.md"], lines: 900 }), "it changes only docs");
-});
-
-test("an instruction file, a skill or an agent is never a doc", () => {
-  for (const f of [
-    "CLAUDE.md",
-    "packages/app/AGENTS.md",
-    "GEMINI.md",
-    ".claude/skills/a/SKILL.md",
-    ".claude/agents/r.md",
-    ".agents/rules/a.md",
-  ])
-    assert.equal(isDoc(f), false, f);
-  assert.equal(isDoc("docs/follow-ups.md"), true);
-  // Markdown only: a .txt or a file under docs/ can be data a build or a check reads.
-  for (const f of ["notes.txt", "docs/repo-map.json", "docs/design/map.svg"]) assert.equal(isDoc(f), false, f);
-  assert.equal(skipReason({ files: ["CLAUDE.md"], lines: 100 }), null);
-});
-
-test("the matchers know lockfiles and tests by name, not by folder alone", () => {
-  assert.equal(isLockfile("a/b/yarn.lock"), true);
-  assert.equal(isLockfile("lock.ts"), false);
-  for (const f of ["a/__tests__/b.ts", "tools/x.test.mjs", "py/test_a.py", "a/b.spec.tsx", "tests/a.ts"])
-    assert.equal(isTest(f), true, f);
-  assert.equal(isTest("packages/app/src/testing.ts"), false);
-});
-
-test(`a change under ${SMALL} lines off the high-risk paths and rails is skipped; at ${SMALL} it is reviewed`, () => {
-  assert.equal(
-    skipReason({ files: ["a.ts"], lines: SMALL - 1 }),
-    `it changes ${SMALL - 1} lines, none on a high-risk path or a rail`,
-  );
-  assert.equal(skipReason({ files: ["a.ts"], lines: SMALL }), null);
-  assert.equal(skipReason({ files: [], lines: 0 }), "it changes 0 lines, none on a high-risk path or a rail");
+// Owner, 22 Dec 2026: "ordinary changes get no agy".
+test("any other change is skipped, unless agy once stopped it: then its fix is read", () => {
+  assert.equal(skipReason(), "it touches no high-risk path or rail");
+  assert.equal(skipReason({ author: "astevegreen" }), "it touches no high-risk path or rail");
+  assert.equal(skipReason({ stopped: true }), null);
 });
 
 test(`a pass carries over a delta under ${CARRY} lines off the high-risk paths and rails`, () => {

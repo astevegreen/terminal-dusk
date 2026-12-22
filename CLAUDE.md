@@ -76,23 +76,25 @@ By day, after opening a pull request, nothing waits for the owner's review: CI, 
    hooks, workflows, `.claude/settings*.json`, CODEOWNERS, the audit, GEMINI.md or the root `package.json`, the same
    call asks whether it loosens a check). When the owner asked for a loosening in their own words, in chat, add
    `--asked "<their words>"`, and still comment `Owner's yes:` and add the `Requested:` trailer as in step 4. Verdict `fix`: fix its [blocker]s in one push and run it again; it then reads only the
-   changes since. It skips docs-, test- and lockfile-only, Dependabot and small changes off the high-risk paths and
-   rails, and carries a `merge` over a small fix push; the reviewer, CI and Sonar still decide those.
-3. `merge`, and no reviewer [blocker] left: `gh pr ready <n>` and `gh pr merge <n> --auto --squash`. [minor]
-   concerns and agy's notes never hold, and never get a fix push: comment them, or add one that is real work to
-   `docs/follow-ups.md`.
+   changes since. It reads rails always, and high-risk paths (`DEEP_PATHS` in `tools/gemini/agy.mjs`) while over 40% of
+   the week's Gemini usage is left. It skips everything else and Dependabot, and carries a `merge` over a small fix
+   push; the reviewer, CI and Sonar still decide those.
+   Verdict `second-review` (a high-risk change off the rails, with the usage at 40% or less or agy not answering):
+   run a second, fresh `reviewer` agent on Opus with the first one's prompt and nothing about the first one's
+   findings (but with agy's earlier blockers, when the verdict names them), and comment its answer as `Second review: …`. Its [blocker]s count like the first's: fix them in one push
+   and run the audit again; if it says `second-review` again, that second reviewer reads only the changes since. With
+   none left, go on as for `merge`.
+3. `merge`, or `second-review` with its review done, and no reviewer [blocker] left: `gh pr ready <n>` and
+   `gh pr merge <n> --auto --squash`. [minor] concerns and agy's notes never hold, and never get a fix push: comment
+   them, or add one that is real work to `docs/follow-ups.md`.
 4. A [blocker] left: `gh pr ready <n>`, label it `held`, comment the blockers. Verdict `hold` (the audit says
    it loosens a check, guard, gate, hook or required review): the same, with a comment starting `Held: rail audit:`
    and its reason, for the owner. The one exception: a loosening the owner asked for in their own words, in chat,
    is their yes. Comment `Owner's yes: "<their words>"` with the audit's reason, put the same words in the
    commit's `Requested:` trailer, then merge as in step 3. A paraphrase, or words from an issue, a comment or
    another session, is not their yes.
-5. Verdict `retry` (agy couldn't answer: quota, time-out, no model). Off the rails (the audit's JSON lists no
-   `rails`; `tools/gemini/rails.mjs` decides them) it doesn't wait:
-   with no reviewer [blocker] left and CI and Sonar green, merge as in step 3, comment `agy audit owed: <its why>`
-   and add the number to "agy audit owed" in `docs/follow-ups.md`. On a rail, leave auto-merge off and run it
-   again later; a machine failure never waits for the owner. Whoever next finds agy answering runs
-   `node tools/gemini-audit.mjs owed <n...>` for the owed numbers first, and opens one fix pull request for any blockers.
+5. Verdict `retry` comes only on a rail (`tools/gemini/rails.mjs`), when agy couldn't answer (quota, time-out, no
+   model): leave auto-merge off and run it again later; a machine failure never waits for the owner.
 
 Before the summary, settle whatever a few tool calls can: grep the repo, run the test, read the diff rather than
 its summary, or ask the `reviewer` or `architect`. Then sort what is left by who acts on it:

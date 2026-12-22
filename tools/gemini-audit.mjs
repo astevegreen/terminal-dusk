@@ -2,31 +2,43 @@
 // Gemini never gets GitHub access or write permission; a failed run posts one "skipped" line.
 // Usage: node tools/gemini-audit.mjs specs <issue numbers...> | pr <n> [--asked "<owner's words>"] | prs | weekly |
 // narrative [--dry-run]
-// `owed <n...>` audits the merged pull requests on CLAUDE.md's "agy audit owed" list in one agy call (gemini/owed.mjs).
 // `pr <n>` is the merge gate (tools/gemini/rails.mjs): it audits one pull request, asks the rail question in the same
-// call when the diff touches a rail, posts the answer, and prints one line of JSON with the verdict (merge, fix, hold
-// or retry). It runs last, after the reviewer, CI and Sonar (CLAUDE.md, Finishing), and spends agy's quota only
-// where it adds something (owner, 28 Nov 2026): it skips docs-only, test-only, lockfile-only and Dependabot changes
-// and small ones off the high-risk paths and rails; after a fix push it carries a small safe delta over, or reviews
-// only the delta. Every review adds one line to the quota ledger (agy.mjs, LEDGER_FILE).
+// call when the diff touches a rail, posts the answer, and prints one line of JSON with the verdict (merge, fix, hold,
+// retry or second-review). It runs last, after the reviewer, CI and Sonar (CLAUDE.md, Finishing), and spends agy's
+// quota only where it is most effective (owner, 22 Dec 2026): on a rail always, and on a high-risk path while over
+// 40% of the week's Gemini usage is left (agy-quota.mjs, GAUGE_MIN); below that, or when agy can't answer, a second,
+// fresh reviewer reads the high-risk change instead (verdict second-review). After a fix push it carries a small safe
+// delta over, or reviews only the delta. Every review adds one line to the quota ledger (agy.mjs, LEDGER_FILE).
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import {
   DEEP_PATHS,
+  GAUGE_MIN,
   appendLedger,
   askFirstAvailable,
   askModel,
   buildPrompt,
   byLine,
+  gaugeAllows,
+  geminiLeft,
   pickDepth,
   readLedger,
   reviewModels,
 } from "./gemini/agy.mjs";
 import { apiFor } from "./gemini/gemini-api.mjs";
 import { REPO, askOnce, askedFor, ledgerLine, plan, prMaterial } from "./gemini/pr-plan.mjs";
-import { decide, everStopped, priorVerdict, readVerdict, reusableVerdict, verdictMarker } from "./gemini/rails.mjs";
+import {
+  decide,
+  everStopped,
+  openBlockers,
+  priorVerdict,
+  readVerdict,
+  reusableVerdict,
+  secondReview,
+  verdictMarker,
+} from "./gemini/rails.mjs";
 import {
   comment,
   comments,
@@ -37,14 +49,13 @@ import {
   openPullRequests,
   pullRequest,
 } from "./github-rest.mjs";
-import { auditOwed } from "./gemini/owed.mjs";
 import { specText } from "./gemini/spec-text.mjs";
 import { collaborators, fromFork, signedInLogin, trustedComment, trustedIssue } from "./github-trust.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const MARKER = "<!-- gemini-audit -->";
 const USAGE =
-  'usage: node tools/gemini-audit.mjs specs <n...> | pr <n> [--asked "<owner\'s words>"] | owed <n...> | prs | weekly | narrative [--dry-run]';
+  'usage: node tools/gemini-audit.mjs specs <n...> | pr <n> [--asked "<owner\'s words>"] | prs | weekly | narrative [--dry-run]';
 export { REPO };
 const PINNED = { weekly: "Gemini weekly audit", narrative: "How the code is organised" };
 
@@ -60,13 +71,13 @@ const [mode, ...numbers] = argv.filter((a, k) => a !== "--dry-run" && (at < 0 ||
 let tmp;
 const tmpDir = () => (tmp ??= mkdtempSync(path.join(os.tmpdir(), "gemini-audit-")));
 
-function run(cmd, args) {
+function run(cmd, args, timeout = 11 * 60_000) {
   return spawnSync(cmd, args, {
     cwd: ROOT,
     encoding: "utf8",
     windowsHide: true,
     maxBuffer: 64 * 1024 * 1024,
-    timeout: 11 * 60_000,
+    timeout,
   });
 }
 function gh(...args) {
@@ -168,37 +179,60 @@ export function pinnedIssue(title, { gh: run = gh, dry = DRY, log = console.erro
 // Each issue's spec in turn, for the spec audit. A plain map(issueText) would pass the list index as ghRun.
 export const specMaterial = (ns, ghRun = gh) => ns.map((n) => issueText(n, ghRun)).join("\n---\n\n");
 
-function specs() {
-  if (!numbers.length) throw new Error("specs needs at least one issue number");
-  const material = specMaterial(numbers);
-  let answer;
-  try {
-    answer = askGemini("spec-audit", material, { kind: "spec" });
-  } catch (err) {
-    for (const n of numbers) post("issue", n, skipped(err));
-    return;
-  }
-  // The prompt asks for one "## #<n>" section per issue; post each issue its own section.
-  for (const n of numbers) {
-    const section = new RegExp(String.raw`^## #${n}\b[\s\S]*?(?=^## #\d+|(?![\s\S]))`, "m").exec(answer.response)?.[0];
-    post("issue", n, report("spec", { ...answer, response: section ?? answer.response }));
-  }
+const LEDGER = { read: readLedger, append: appendLedger };
+const gauge = () => geminiLeft((args) => run("agy", args, 60_000));
+const IO = { gh, ask: askGemini, post, me: signedIn, gauge };
+
+// The second-review verdict when the week's Gemini usage is too low for a high-risk review, else null.
+function lowGauge(io, earlier) {
+  const left = io.gauge();
+  if (gaugeAllows(left)) return null;
+  const share = (n) => `${Math.floor(n * 100)}%`;
+  return secondReview(
+    `agy was not asked: ${share(left)} of the week's Gemini usage is left, and it reads high-risk work only above ${share(GAUGE_MIN)}`,
+    earlier,
+  );
 }
 
-const LEDGER = { read: readLedger, append: appendLedger };
-const IO = { gh, ask: askGemini, post, me: signedIn, report };
+// The specs of these issues, which count as high-risk: agy's answer goes on each issue, or, when the gauge is low or
+// agy can't answer, the second-review verdict. Returns one { issue, verdict, why } for each issue agy did not read.
+export function auditSpecs(ns, io = IO) {
+  if (!ns.length) throw new Error("specs needs at least one issue number");
+  const unread = ({ verdict, why }) =>
+    ns.map((n) => {
+      io.post("issue", n, `**Verdict: ${verdict}**: ${why}.`);
+      return { issue: Number(n), verdict, why };
+    });
+  const low = lowGauge(io);
+  if (low) return unread(low);
+  // Outside the try: an issue GitHub can't give is an error, not agy failing to answer.
+  const material = specMaterial(ns, io.gh);
+  let answer;
+  try {
+    answer = io.ask("spec-audit", material, { kind: "spec" });
+  } catch (err) {
+    return unread(decide({ review: { ok: false, error: err.message } }));
+  }
+  // The prompt asks for one "## #<n>" section per issue; post each issue its own section.
+  for (const n of ns) {
+    const section = new RegExp(String.raw`^## #${n}\b[\s\S]*?(?=^## #\d+|(?![\s\S]))`, "m").exec(answer.response)?.[0];
+    io.post("issue", n, report("spec", { ...answer, response: section ?? answer.response }));
+  }
+  return [];
+}
 
 // The merge gate for one pull request: agy's review, with the rail question in the same call when the diff touches a
 // rail. In order:
 // - a verdict this script already posted for the same commit is reused, unless it was a retry (rails.mjs,
 //   reusableVerdict);
-// - a change agy can't add to (skipReason: Dependabot, lockfiles, tests or docs alone, a small one off the
-//   high-risk paths and rails) merges on the reviewer, CI and Sonar, with a comment saying so;
+// - a change off the high-risk paths and rails, or Dependabot's (skipReason), merges on the reviewer, CI and Sonar,
+//   with a comment saying so;
 // - after an earlier `merge` or `fix` that this PC's ledger recorded (rails.mjs, priorVerdict), a small delta off
 //   the high-risk paths and rails carries the merge over, and anything else is reviewed as the delta alone, with
 //   the earlier verdict as context (agy.mjs, carryOver);
 // - otherwise the whole pull request is reviewed.
-// io stands in for gh, agy, the comment, the signed-in login and the ledger in the tests. It reads through REST, so
+// Before agy is asked, a pull request off the rails checks the weekly gauge (lowGauge); a rail never does.
+// io stands in for gh, agy, its gauge, the comment, the signed-in login and the ledger in the tests. It reads through REST, so
 // it runs in cloud sessions too, where GraphQL (`gh pr view`) is refused (tools/github-rest.mjs). asked: the
 // owner's own words, when they asked for a loosening.
 export function auditPr(number, io = IO, { asked = ASKED } = {}) {
@@ -226,16 +260,20 @@ export function auditPr(number, io = IO, { asked = ASKED } = {}) {
   const stopped = marked && everStopped(pr.comments, me);
   const next = plan(pr, io.gh("pr", "diff", String(number)), prior, stopped, ghArgs);
   if (next.verdict) return finish(next.verdict, next.mode, {}, [`**Verdict: merge**: ${next.verdict.why}.`]);
-  const { hits } = next;
+  const { hits, onRail } = next;
+  const said = (v) => `**Verdict: ${v.verdict}**: ${v.why}.`;
+  const earlier = marked ? openBlockers(pr.comments, me) : [];
+  const low = onRail ? null : lowGauge(io, earlier);
+  if (low) return finish({ sha: pr.headRefOid, ...low }, "gauge", {}, [said(low)]);
   const material = `${next.preamble}${prMaterial(pr, next.diff, io.gh)}${hits.length ? askedFor(asked) : ""}`;
-  const review = askOnce(io.ask, material, { kind: "change", ...next.stats }, hits);
-  const verdict = { sha: pr.headRefOid, ...decide({ review, rail: hits.length ? review : null, hits }) };
+  const review = askOnce(io.ask, material, { kind: "change", ...next.stats }, hits, onRail);
+  const verdict = {
+    sha: pr.headRefOid,
+    ...decide({ review, rail: hits.length ? review : null, hits, onRail, earlier }),
+  };
   const label = hits.length ? `pull request and rails (${hits.map((h) => h.file).join(", ")})` : "pull request";
   const shown = next.mode === "delta" ? `${label}, changes since ${prior.sha.slice(0, 8)}` : label;
-  const parts = [
-    review.ok ? report(shown, review) : skipped(new Error(review.error)),
-    `**Verdict: ${verdict.verdict}**: ${verdict.why}.`,
-  ];
+  const parts = [review.ok ? report(shown, review) : skipped(new Error(review.error)), said(verdict)];
   return finish(
     verdict,
     next.mode,
@@ -289,12 +327,9 @@ function repoWide(promptName, label) {
 
 if (import.meta.main) {
   try {
-    if (mode === "specs") specs();
+    if (mode === "specs") for (const r of auditSpecs(numbers)) console.log(JSON.stringify(r));
     else if (mode === "pr" && /^\d+$/.test(numbers[0] ?? "") && (at < 0 || ASKED?.trim()))
       console.log(JSON.stringify(auditPr(Number(numbers[0]))));
-    else if (mode === "owed" && (at < 0 || ASKED?.trim()))
-      for (const r of auditOwed(numbers, { ...IO, ledger: LEDGER }, { asked: ASKED, dry: DRY }))
-        console.log(JSON.stringify(r));
     else if (mode === "prs") auditDuePrs();
     else if (mode === "weekly") repoWide("weekly-audit", "weekly");
     else if (mode === "narrative") repoWide("narrative", "how the code is organised,");

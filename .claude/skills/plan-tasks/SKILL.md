@@ -13,4 +13,7 @@ model: opus
 4. Create each issue with the task form fields: Goal, Read first (exact paths and doc sections),
    Acceptance criteria (testable statements), Out of scope, Size, Model, Depends on. Label it `spec-review`.
 5. Run `node tools/gemini-audit.mjs specs <issue numbers>`. If it fails, say so and continue.
+   Each line it prints with verdict `second-review` is a spec agy didn't read: give those to one fresh `reviewer`
+   agent on Opus, told it reads specs, not a diff, and for what (gaps, contradictions with docs/architecture.md and
+   docs/design/, missing edge cases), and comment its answer on each issue.
 6. Report the issues with links, and every assumption you made.

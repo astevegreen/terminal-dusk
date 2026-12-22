@@ -6,48 +6,49 @@ import { geminiApi } from "./gemini-api.mjs";
 
 // What agy is not asked about, what it need not read again, and the quota ledger: tools/gemini/budget.mjs, exported
 // from here as the other copies export them from their agy.mjs.
-export {
-  CARRY,
-  LEDGER_FILE,
-  SMALL,
-  appendLedger,
-  carryOver,
-  deltaPreamble,
-  isDoc,
-  isLockfile,
-  isTest,
-  readLedger,
-  skipReason,
-} from "./budget.mjs";
+export { CARRY, LEDGER_FILE, appendLedger, carryOver, deltaPreamble, readLedger, skipReason } from "./budget.mjs";
 
-// Which model answered, which were passed over and the quota memory: tools/gemini/agy-quota.mjs, exported from here
+// Which model answered, which were passed over, the quota memory and the weekly gauge: tools/gemini/agy-quota.mjs, exported from here
 // as the other copies export them from their agy.mjs.
-export { QUOTA_FILE, askFirstAvailable, byLine, modelName, quotaFile, resetsAt } from "./agy-quota.mjs";
+export {
+  GAUGE_MIN,
+  QUOTA_FILE,
+  askFirstAvailable,
+  byLine,
+  gaugeAllows,
+  geminiLeft,
+  modelName,
+  quotaFile,
+  resetsAt,
+} from "./agy-quota.mjs";
 
 // Every model runs at high effort; agy names the effort in the model id.
 export const EFFORT = "high";
 
-// Which models review (owner, 19 Nov 2026): Gemini's fast, cheap models, the "flash" kind, and the two Claude
-// models agy offers, Opus and Sonnet, whose agy usage the owner spends on nothing else. Gemini's deep models
-// (Argon, Carbon, Neon) have too little usage to spend on reviews: they are never asked.
+// Which models review (owner, 21 and 22 Dec 2026): Gemini Helium, with the older fast models only as fallbacks, and
+// agy's Claude Opus behind them for a rail. Gemini's deep models (Argon, Carbon, Neon) have too little usage to spend
+// on reviews: they are never asked. Nor is agy's Sonnet.
 //
-// LIGHT is the one list to edit when Google releases a model. It holds the fast models, newest first, as agy
-// names them without the effort. Only the family, the words after the version, is matched against what `agy models` lists, so:
+// LIGHT is the one list to edit when Google releases a model. It holds the fast models, the first to ask first, as
+// agy names them without the effort. Only the family, the words after the version (an id may have none), is matched
+// against what `agy models` lists, so:
 // - a retired model (3.8 Flash) drops out by itself, and may stay in this list;
-// - a new version of a known family ("gemini-4.5-hydrogen") is picked up by itself, ahead of the older version;
+// - a new version of a known family ("gemini-5-helium") is picked up by itself, ahead of the older version and of
+//   an id with no version;
 // - a new fast family is one new line at the top.
-export const LIGHT = ["gemini-4-hydrogen", "gemini-3.8-flash"];
+export const LIGHT = ["gemini-helium", "gemini-4-hydrogen", "gemini-3.8-flash"];
 // The families that are never asked. A Gemini family in neither list is new: unsorted() names it for the report.
 export const HEAVY = ["argon", "carbon", "neon"];
 
-// The family is what follows the version, and may be more than one word ("flash-lite").
-const family = (base) => base.replace(/^gemini-\d+(?:\.\d+)*-/, "");
-// A Gemini model at this effort, as agy lists it: gemini-<version>-<family>-<effort>.
-const LISTED = new RegExp(String.raw`^gemini-(\d+(?:\.\d+)*)-([a-z]+(?:-[a-z]+)*)-${EFFORT}$`);
-// Versions ("3.8", "5-5") newest first, number by number, so "10" is newer than "9". No localeCompare: it differs by
-// locale; a tie on every number falls back to a code-unit comparison.
-export function newerFirst(a, b) {
-  const nums = (v) => String(v).split(/[.-]/).map(Number);
+// The family is what follows the version, if there is one, and may be more than one word ("flash-lite").
+const family = (base) => base.replace(/^gemini-(?:\d+(?:\.\d+)*-)?/, "");
+// A Gemini model at this effort, as agy lists it: gemini-<version>-<family>-<effort>, or gemini-<family>-<effort>
+// ("gemini-helium-high"). agy's orchestrators ("gemini-pro-orchestrator") name no effort, so they never match.
+const LISTED = new RegExp(String.raw`^gemini-(?:(\d+(?:\.\d+)*)-)?([a-z]+(?:-[a-z]+)*)-${EFFORT}$`);
+// Versions ("3.8", "5-5") newest first, number by number, so "10" is newer than "9"; no version (undefined or "") is
+// older than any. No localeCompare: it differs by locale; a tie on every number falls back to a code-unit comparison.
+export function newerFirst(a = "", b = "") {
+  const nums = (v) => (v === "" ? [] : String(v).split(/[.-]/).map(Number));
   const [x, y] = [nums(a), nums(b)];
   for (let i = 0; i < Math.max(x.length, y.length); i++) {
     const d = (y[i] ?? -1) - (x[i] ?? -1);
@@ -85,26 +86,22 @@ export function unsorted(listed, light = LIGHT, heavy = HEAVY) {
   return (listed ?? []).filter((id) => LISTED.test(id) && !known.has(LISTED.exec(id)[2]));
 }
 
-// Claude's two models in agy, as written when agy cannot list its models. With a list, the newest version of each
-// is read from it ("claude-opus-6-high" needs no edit here), and one agy no longer offers is left out.
-export const CLAUDE = { opus: "claude-opus-5-5", sonnet: "claude-sonnet-5-5" };
-export function claudeModel(listed, kind, claude = CLAUDE) {
-  if (!listed) return `${claude[kind]}-${EFFORT}`;
-  const named = new RegExp(String.raw`^claude-${kind}-(\d+(?:-\d+)*)-${EFFORT}$`);
+// agy's Claude Opus, as written when agy cannot list its models. With a list, its newest version is read from it
+// ("claude-opus-6-high" needs no edit here); null when agy no longer offers one.
+export const OPUS = "claude-opus-5-5";
+export function opusModel(listed) {
+  if (!listed) return `${OPUS}-${EFFORT}`;
+  const named = new RegExp(String.raw`^claude-opus-(\d+(?:-\d+)*)-${EFFORT}$`);
   const versions = listed.filter((id) => named.test(id)).sort((a, b) => newerFirst(named.exec(a)[1], named.exec(b)[1]));
   return versions[0] ?? null;
 }
 
-// Who is asked, in order, by kind of review. The fast Gemini models are `light`, newest first.
-// - deep: Opus, the deepest reader left, then Gemini, then Sonnet.
-// - standard: Gemini first, then Sonnet; Opus last.
-// - rail: the rail audit. Opus, then Gemini; never Sonnet, since the Claude reviewer already covers that family
-//   (owner, 28 Oct 2026, whose order was Argon, Opus, then Flash).
-// - gemini: Gemini alone, for a script whose point is Gemini's view.
+// Who is asked, in order, by kind of review: the fast Gemini models (`light`, Helium first), and for a rail, which
+// waits when nobody answers, agy's Opus after them (owner, 22 Dec 2026).
 export const ORDERS = {
-  deep: ({ light, opus, sonnet }) => [opus, ...light, sonnet],
-  standard: ({ light, opus, sonnet }) => [...light, sonnet, opus],
-  rail: ({ light, opus }) => [opus, ...light],
+  deep: ({ light }) => light,
+  standard: ({ light }) => light,
+  rail: ({ light, opus }) => [...light, opus],
   gemini: ({ light }) => light,
 };
 
@@ -114,9 +111,7 @@ export function reviewModels(run, order = "gemini") {
   const listed = listModels(run);
   const light = lightModels(listed);
   const none = `agy lists none of the fast Gemini models this script knows (${LIGHT.join(", ")}): add the current one to LIGHT in tools/gemini/agy.mjs`;
-  const opus = claudeModel(listed, "opus");
-  const sonnet = claudeModel(listed, "sonnet");
-  const models = ORDERS[order]({ light, opus, sonnet }).filter(Boolean);
+  const models = ORDERS[order]({ light, opus: opusModel(listed) }).filter(Boolean);
   if (models.length === 0) throw new Error(none);
   const fresh = unsorted(listed);
   const notes = [
@@ -154,9 +149,10 @@ export function pickDepth({ kind, files = [], lines = 0 }, deepPaths = DEEP_PATH
 }
 
 // The files a unified diff changes, and how many lines it adds or removes. A renamed file counts by both paths, so
-// moving a file out of a high-risk path is still a change to that path.
+// moving a file out of a high-risk path is still a change to that path. git quotes a path with unusual characters
+// (`"a/packages/engine/\303\251.ts"`): it counts like any other.
 export function diffStats(diff) {
-  const files = [...diff.matchAll(/^diff --git a\/(.+?) b\/(.+)$/gm)].flatMap((m) =>
+  const files = [...diff.matchAll(/^diff --git "?a\/(.+?)"? "?b\/(.+?)"?$/gm)].flatMap((m) =>
     m[1] === m[2] ? [m[2]] : [m[1], m[2]],
   );
   const lines = diff.split("\n").filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---) /.test(l)).length;

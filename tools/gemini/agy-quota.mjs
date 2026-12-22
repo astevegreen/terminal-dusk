@@ -4,7 +4,8 @@ import { readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-// A model's name for the report, from its id: "gemini-4-hydrogen-high" is "Gemini 4 Hydrogen (high)".
+// A model's name for the report, from its id: "gemini-4-hydrogen-high" is "Gemini 4 Hydrogen (high)",
+// and "gemini-helium-high", which has no version, "Gemini Helium (high)".
 export function modelName(model) {
   const m = /^(.+)-(low|medium|high|xhigh|max)$/.exec(model);
   if (!m) return model;
@@ -22,6 +23,26 @@ export function resetsAt(message, now) {
   const [h, min, s] = [m?.[1], m?.[2], m?.[3]].map((n) => Number(n ?? 0));
   return new Date(now + (((h * 60 + min) * 60 + s) * 1000 || 3_600_000));
 }
+
+// The weekly gauge (owner, 22 Dec 2026): agy reads a high-risk change only while more than this share of the week's
+// Gemini usage is left; at or below it a second, fresh reviewer on Opus reads the change instead. Rails never ask it.
+export const GAUGE_MIN = 0.4;
+// The share of the week's Gemini usage left, 0 to 1, from agy's own `/usage` (it costs no tokens), or null when it
+// can't be read: agy missing, failing or too old, or its JSON changed. run(args) must start agy without a shell: Git Bash
+// rewrites `/usage` into a path.
+export function geminiLeft(run) {
+  try {
+    const r = run(["-p", "/usage", "--output-format", "json"]);
+    if (r.error || r.status !== 0) return null;
+    const { groups } = JSON.parse(r.stdout).command.data;
+    const left = groups.flatMap((g) => g.buckets ?? []).find((b) => b.id === "gemini-weekly")?.remaining_fraction;
+    return Number.isFinite(left) ? left : null;
+  } catch {
+    return null;
+  }
+}
+// Whether agy is asked at this gauge. An unreadable one asks: a failure then has its own verdict (rails.mjs, decide).
+export const gaugeAllows = (left) => left === null || left > GAUGE_MIN;
 
 // Remembers which models are out of usage and until when, so a review skips them instead of spending about
 // 40 seconds finding out again. One file serves every repo on this PC, because the quota is the account's.
