@@ -183,12 +183,13 @@ const gauge = () => geminiLeft((args) => run("agy", args, 60_000));
 const IO = { gh, ask: askGemini, post, me: signedIn, gauge };
 
 // The second-review verdict when the week's Gemini usage is too low for a high-risk review, else null.
-function lowGauge(io) {
+function lowGauge(io, earlier) {
   const left = io.gauge();
   if (gaugeAllows(left)) return null;
   const share = (n) => `${Math.floor(n * 100)}%`;
   return secondReview(
     `agy was not asked: ${share(left)} of the week's Gemini usage is left, and it reads high-risk work only above ${share(GAUGE_MIN)}`,
+    earlier,
   );
 }
 
@@ -203,9 +204,11 @@ export function auditSpecs(ns, io = IO) {
     });
   const low = lowGauge(io);
   if (low) return unread(low);
+  // Outside the try: an issue GitHub can't give is an error, not agy failing to answer.
+  const material = specMaterial(ns, io.gh);
   let answer;
   try {
-    answer = io.ask("spec-audit", specMaterial(ns, io.gh), { kind: "spec" });
+    answer = io.ask("spec-audit", material, { kind: "spec" });
   } catch (err) {
     return unread(decide({ review: { ok: false, error: err.message } }));
   }
@@ -258,11 +261,15 @@ export function auditPr(number, io = IO, { asked = ASKED } = {}) {
   if (next.verdict) return finish(next.verdict, next.mode, {}, [`**Verdict: merge**: ${next.verdict.why}.`]);
   const { hits, onRail } = next;
   const said = (v) => `**Verdict: ${v.verdict}**: ${v.why}.`;
-  const low = onRail ? null : lowGauge(io);
+  const earlier = prior?.verdict === "fix" ? prior.blockers : [];
+  const low = onRail ? null : lowGauge(io, earlier);
   if (low) return finish({ sha: pr.headRefOid, ...low }, "gauge", {}, [said(low)]);
   const material = `${next.preamble}${prMaterial(pr, next.diff, io.gh)}${hits.length ? askedFor(asked) : ""}`;
   const review = askOnce(io.ask, material, { kind: "change", ...next.stats }, hits, onRail);
-  const verdict = { sha: pr.headRefOid, ...decide({ review, rail: hits.length ? review : null, hits, onRail }) };
+  const verdict = {
+    sha: pr.headRefOid,
+    ...decide({ review, rail: hits.length ? review : null, hits, onRail, earlier }),
+  };
   const label = hits.length ? `pull request and rails (${hits.map((h) => h.file).join(", ")})` : "pull request";
   const shown = next.mode === "delta" ? `${label}, changes since ${prior.sha.slice(0, 8)}` : label;
   const parts = [review.ok ? report(shown, review) : skipped(new Error(review.error)), said(verdict)];

@@ -147,3 +147,9 @@ test("a spec agy gave no section of its own gets the whole answer, and #112's se
 test("specs needs an issue number", () => {
   assert.throws(() => auditSpecs([], fake().io), /at least one issue number/);
 });
+
+test("an issue GitHub can't give stops the spec audit with its own error, not as agy failing to answer", () => {
+  const { io, calls } = fake({ issues: SPECS });
+  assert.throws(() => auditSpecs(["11", "99"], io), /unexpected gh/);
+  assert.deepEqual([calls.ask.length, calls.post.length], [0, 0]);
+});

@@ -36,13 +36,14 @@ const AGENT_OR_SKILL = /^\.claude\/(agents|skills)\/.+\.md$/;
 const WIRING = /^\s*(?:-\s*)?(?:hooks|matcher|command|tools|disallowedTools|permissionMode)\s*:/;
 
 // Each file a unified diff changes, with its added and removed lines (without the leading + or -). A rename or copy
-// also carries `from`, the old path: from its `rename from` / `copy from` line, else the `a/` path of the header.
+// also carries `from`, the old path: from its `rename from` / `copy from` line, else the `a/` path of the header. The
+// quotes git puts around a path with unusual characters are left out.
 export function diffFiles(diff) {
   const files = [];
   for (const raw of String(diff).split("\n")) {
     const line = raw.replace(/\r$/, "");
-    const head = /^diff --git a\/(.+?) b\/(.+)$/.exec(line);
-    const moved = /^(?:rename|copy) from (.+)$/.exec(line);
+    const head = /^diff --git "?a\/(.+?)"? "?b\/(.+?)"?$/.exec(line);
+    const moved = /^(?:rename|copy) from "?(.+?)"?$/.exec(line);
     if (head) {
       const entry = { file: head[2], changed: [] };
       if (head[1] !== head[2]) entry.from = head[1];
@@ -109,7 +110,8 @@ export function railAnswer(response) {
 //   second-review: agy could not read a high-risk change off the rails; a second, fresh reviewer on Opus does
 //          (owner, 22 Dec 2026), so it never merges on one reader because agy was out
 // onRail: the pull request touches a rail, also when `hits` is empty because only a delta off the rails was read.
-export function decide({ review, rail = null, hits = [], onRail = hits.length > 0 }) {
+// earlier: see secondReview.
+export function decide({ review, rail = null, hits = [], onRail = hits.length > 0, earlier = [] }) {
   const { blockers, notes } = review.ok ? findings(review.response) : { blockers: [], notes: [] };
   const where = hits.map((h) => h.file).join(", ");
   if (rail && !rail.ok)
@@ -131,7 +133,7 @@ export function decide({ review, rail = null, hits = [], onRail = hits.length > 
         why: `the rail audit gave no clear yes or no about ${where}, so it waits for the owner`,
       };
   }
-  if (!review.ok && !onRail) return secondReview(`agy could not answer (${review.error})`);
+  if (!review.ok && !onRail) return secondReview(`agy could not answer (${review.error})`, earlier);
   if (!review.ok)
     return {
       verdict: "retry",
@@ -149,12 +151,12 @@ export function decide({ review, rail = null, hits = [], onRail = hits.length > 
 }
 
 // The verdict for a high-risk change agy doesn't read: the gauge is low (gemini-audit.mjs), or agy could not answer.
-export const secondReview = (reason) => ({
-  verdict: "second-review",
-  blockers: [],
-  notes: [],
-  why: `${reason}, so a second, fresh reviewer on Opus reads it instead`,
-});
+// earlier: agy's blockers on an earlier commit, when it said `fix`: nobody else checks that they are fixed.
+export function secondReview(reason, earlier = []) {
+  const check = earlier.length ? `, and checks that agy's earlier blockers are fixed: ${earlier.join("; ")}` : "";
+  const why = `${reason}, so a second, fresh reviewer on Opus reads it instead${check}`;
+  return { verdict: "second-review", blockers: [], notes: [], why };
+}
 
 // The verdict travels in the audit comment, so a second `pr <n>` on the same commit reuses it instead of asking
 // agy again. Base64 keeps "-->" in a finding from ending the HTML comment early.

@@ -81,7 +81,7 @@ By day, after opening a pull request, nothing waits for the owner's review: CI, 
    push; the reviewer, CI and Sonar still decide those.
    Verdict `second-review` (a high-risk change off the rails, with the usage at 40% or less or agy not answering):
    run a second, fresh `reviewer` agent on Opus with the first one's prompt and nothing about the first one's
-   findings, and comment its answer as `Second review: …`. Its [blocker]s count like the first's: fix them in one push
+   findings (but with agy's earlier blockers, when the verdict names them), and comment its answer as `Second review: …`. Its [blocker]s count like the first's: fix them in one push
    and run the audit again; if it says `second-review` again, that second reviewer reads only the changes since. With
    none left, go on as for `merge`.
 3. `merge`, or `second-review` with its review done, and no reviewer [blocker] left: `gh pr ready <n>` and

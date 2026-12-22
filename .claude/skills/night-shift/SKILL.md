@@ -97,7 +97,7 @@ Run `Q next night --fixes-done <held pull requests fixed so far tonight>`, act o
    - verdict `retry` (a rail agy couldn't read: CLAUDE.md, Finishing, step 5): leave it as it is and stop (step 4);
      tomorrow's night shift adopts it. A machine failure never waits for the owner.
    - verdict `second-review` (a high-risk change agy didn't read): run a second reviewer, a new agent with the same
-     prompt as 3.1 and nothing about the first one's findings, and comment its answer on the pull request as
+     prompt as 3.1 and nothing about the first one's findings (but with agy's earlier blockers, when its why names them), and comment its answer on the pull request as
      `Second review: …`. Its [blocker]s count like the first's: go through this list again with them, `second-review`
      done. After a fix pass, a second `second-review` goes to the same second reviewer, for the changes since only.
    - a [blocker] still left after the fix pass: `Q move <pr> held --blocker --note "<the blockers>"` (agy's verdict

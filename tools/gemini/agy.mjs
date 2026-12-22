@@ -149,9 +149,10 @@ export function pickDepth({ kind, files = [], lines = 0 }, deepPaths = DEEP_PATH
 }
 
 // The files a unified diff changes, and how many lines it adds or removes. A renamed file counts by both paths, so
-// moving a file out of a high-risk path is still a change to that path.
+// moving a file out of a high-risk path is still a change to that path. git quotes a path with unusual characters
+// (`"a/packages/engine/\303\251.ts"`): it counts like any other.
 export function diffStats(diff) {
-  const files = [...diff.matchAll(/^diff --git a\/(.+?) b\/(.+)$/gm)].flatMap((m) =>
+  const files = [...diff.matchAll(/^diff --git "?a\/(.+?)"? "?b\/(.+?)"?$/gm)].flatMap((m) =>
     m[1] === m[2] ? [m[2]] : [m[1], m[2]],
   );
   const lines = diff.split("\n").filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---) /.test(l)).length;

@@ -287,3 +287,29 @@ test("a hold or a skip is never built on", () => {
     assert.equal(calls.ledger.at(-1).mode, "full", JSON.stringify(v));
   }
 });
+
+test("a second review after agy's fix is told agy's blockers, with a low gauge and when agy can't answer", () => {
+  for (const options of [{ gauge: 0.2 }, { answers: { "pr-audit": new Error("no model answered") } }]) {
+    const { io, calls } = fake({
+      comments: [marked(ME, { verdict: "fix", blockers: ["a.ts:1 wrong"] }, "aaa111")],
+      ledger: [recorded("aaa111", "fix")],
+      compare: { aaa111: { diff: diffOf("packages/host/src/x.ts", 4) } },
+      ...options,
+    });
+    const r = auditPr(7, io);
+    assert.equal(r.verdict, "second-review");
+    assert.match(r.why, /agy's earlier blockers are fixed: a\.ts:1 wrong/);
+    assert.match(calls.post[0].body, /a\.ts:1 wrong/);
+  }
+});
+
+test("a path git quotes still counts as high-risk or as a rail", () => {
+  const quoted = (file) =>
+    `diff --git "a/${file}" "b/${file}"\n--- "a/${file}"\n+++ "b/${file}"\n@@ -1 +1 @@\n-a\n+b\n`;
+  const deep = fake({ diff: quoted("packages/engine/src/\\303\\251.ts") });
+  auditPr(7, deep.io);
+  assert.equal(deep.calls.ask.length, 1);
+  const rail = fake({ diff: quoted(".github/workflows/\\303\\251.yml") });
+  auditPr(7, rail.io);
+  assert.deepEqual(rail.calls.ask[0].opts.deepPaths, [".github/workflows/\\303\\251.yml"]);
+});

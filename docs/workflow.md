@@ -9,7 +9,7 @@ You spend about an hour each evening deciding what to build; Claude builds it ov
 The daily loop has three parts:
 
 - **Evening (you):** a design or spec session, then add `ready` to the issues to build.
-- **Night (machines):** the night shift builds `ready` issues; CI and Gemini check each pull request.
+- **Night (machines):** the night shift builds `ready` issues; CI and a reviewer check each pull request, and Gemini the high-risk ones.
 - **Morning (you):** read the night-shift summary and the Decisions digest, answer the design questions, look at any rail hold, and play the preview.
 
 Only those three steps need you. Everything between them is automated and gated, and playtest feedback closes the loop into the next design session.
@@ -285,7 +285,7 @@ When `agy` reports a model out of usage, the script writes down when it resets (
 
 **How Claude uses the findings.** The night shift's `implement-issue` skill reads any Gemini comment on its issue or pull request, checks each point against the code and the spec, applies the valid ones, and replies with what it rejected and why. A Gemini "blocker" on a pull request keeps it `held` until Claude has answered it.
 
-**Expect Gemini to be unavailable sometimes.** Google cut AI Pro quotas four times between December 2025 and March 2026, with week-long lockouts reported. The spec, weekly and narrative audits are optional: if one fails, the pipeline continues and the comment says it was skipped. The pull request audit is a merge gate: when it can't run on a high-risk change, a second, fresh reviewer agent reads the change instead (verdict `second-review`; your yes, 22 Dec 2026). A pull request on a rail path waits (verdict `retry`) and the audit runs again by itself; it never waits for you.
+**Expect Gemini to be unavailable sometimes.** Google cut AI Pro quotas four times between December 2025 and March 2026, with week-long lockouts reported. The spec, weekly and narrative audits are optional: if one fails, the pipeline continues; a failed spec audit goes to a reviewer agent instead (`second-review`), and the others say they were skipped. The pull request audit is a merge gate: when it can't run on a high-risk change, a second, fresh reviewer agent reads the change instead (verdict `second-review`; your yes, 22 Dec 2026). A pull request on a rail path waits (verdict `retry`) and the audit runs again by itself; it never waits for you.
 
 **Docs-only changes get a quick CI.** A pull request that changes only Markdown or text under `docs/` (or the root README or SECURITY notes) skips the heavy CI jobs, and the required checks still pass in about a minute (your yes, 4 Dec 2026). CLAUDE.md, `.claude/`, workflows, code, `docs/architecture.md` and `docs/design/tutorial.md` always get the full run.
 
@@ -434,7 +434,7 @@ Your attention goes to three short slots a day; machines fill the rest. Times ar
 | When                        | Who                   | What                                                                                                                                                                                        | Your time |
 | --------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
 | 11:00 pm–3:30 am            | Night shift           | Held pull requests first, then `ready` issues, one at a time                                                                                                                                | None      |
-| 4:30 am                     | Gemini                | Audits each new pull request                                                                                                                                                                | None      |
+| 4:30 am                     | Gemini                | Audits each new rail or high-risk pull request                                                                                                                                              | None      |
 | 5:17 am                     | Nightly CI            | Full gate and 10,000-game fuzz on `main` (09:17 UTC; an hour earlier in winter)                                                                                                             | None      |
 | 6:00–6:30 am, on your phone | You                   | Read the "Night shift" summary and the Decisions digest in the GitHub app. Answer the design questions in plain words (or accept the recommendations). Merge a rail hold you're happy with. | 10–15 min |
 | After the morning merges    | CI                    | Deploys the nightly preview                                                                                                                                                                 | None      |
