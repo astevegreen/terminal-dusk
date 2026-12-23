@@ -188,8 +188,10 @@ async function act(
     text: `A browser pop-up said: "${d}". You pressed OK.`,
   }));
   if (moments.length > 0) {
-    content.push({ type: "text", text: "While that played out, you saw:" }, ...moments.map((m) => m.image));
-    content.push({ type: "text", text: "The screen now:" });
+    content.push({ type: "text", text: "While that played out, you saw:" }, ...moments.map((m) => m.image), {
+      type: "text",
+      text: "The screen now:",
+    });
   }
   content.push(image);
   return { content };
