@@ -37,6 +37,14 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 
 ## App, host and server
 
+- Online, while an answer is being sent (`snapshot.answering`, `packages/app/src/online/OnlineGameView.tsx:121`) its
+  question and buttons are gone and nothing says so: `waitingText` (`packages/app/src/game/turnCues.ts`) is null, as the
+  player still counts as the side to move, so the thin banner shows the last log line, then nothing. Say there that the
+  move is being sent. Both AI testers online noted it; one thought it was stuck and quit. [22 Dec 2026, playtest rounds,
+  #1238]
+- The question "the rival's event happens before or after your points?…" (`packages/app/src/cardPrompts.tsx`) wraps to
+  a second line at 1280x800 in Linux's fonts and pushes the map down 16 px, while the thin banner is meant to stay on
+  one line (`packages/app/src/actionPrompts.tsx:11`). Shorten it. [22 Dec 2026, #1248]
 - The Electron and Capacitor shells, once built, need their own content security policy (a meta tag, or Electron's
   session headers): they never read the web build's `_headers` (`packages/app/securityHeaders.ts`). [10 Dec 2026,
   client and shells review]

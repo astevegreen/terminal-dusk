@@ -88,7 +88,9 @@ async function playAgainstRival(
     rmSync(dir, { recursive: true, force: true, maxRetries: 2 });
   }
   const left = await userEmails(keys!);
-  expect(left.filter((email) => email.startsWith("playtester-"))).toEqual([]);
+  // Only these two: other playtest tests run beside this one, with testers of their own.
+  expect(left).not.toContain(tester.email);
+  expect(left).not.toContain(rival.email);
   return report!;
 }
 
