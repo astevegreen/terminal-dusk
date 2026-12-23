@@ -24,7 +24,7 @@ export const ALLOWED_TOOLS = GAME_TOOLS.map(toolName);
 // Tools Claude Code may keep even with every built-in off; none reach outside the conversation.
 const HARMLESS = new Set(["EndConversation"]);
 
-type Named = { name?: unknown; status?: unknown };
+type Named = { name?: unknown; status?: string };
 export type InitEvent = {
   type?: unknown;
   subtype?: unknown;
@@ -61,7 +61,7 @@ function serverProblems(list: unknown): string[] {
     .map((s) => `unexpected MCP server: ${String(s?.name)}`);
   const game = servers.find((s) => s?.name === GAME_SERVER);
   if (!game) problems.push("game server not loaded");
-  else if (game.status && game.status !== "connected") problems.push(`game server status: ${String(game.status)}`);
+  else if (game.status && game.status !== "connected") problems.push(`game server status: ${game.status}`);
   return problems;
 }
 
