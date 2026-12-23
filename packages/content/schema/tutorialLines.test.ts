@@ -146,6 +146,7 @@ describe("a step's variants", () => {
         "resultAboveDraw",
         "onePoint",
         "gameOver",
+        "oneEraGame",
       ].sort(),
     );
     const both = [

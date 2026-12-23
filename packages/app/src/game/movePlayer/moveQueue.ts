@@ -21,7 +21,7 @@ export type Beat = {
   index: number;
   /** Where the beat's sounds start: the events from here to `index` sound with it (those with no beat of their own). */
   cueFrom: number;
-  /** The viewer's own event: it plays at Fast or faster. */
+  /** The viewer's own event: it plays at Fast or faster, but a result that a draw decided holds (OWN_RESULT_MS). */
   own: boolean;
   /** The region of the country it acts on, which the map moves to; null when it acts on none. */
   region: RegionId | null;

@@ -1,11 +1,14 @@
 // Filling tutorial lines from the live game (#699; docs/design/tutorial.md, "Numbers and places come from the live
 // game"). Every frame here comes from a real first-deck tutorial game (test/tutorialGame.ts).
+import { TUTORIAL_LESSONS } from "@terminal-dusk/content";
 import { techRaceCost, type InfluenceEntry } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { firstDeckRuleset } from "../firstDeck.ts";
+import { hostCreate } from "../hostCreate.ts";
 import { deepFreeze } from "../test/deepFreeze.ts";
 import { inForce, learnerFrames, learnerFrameWhere, racingLio } from "../test/tutorialGame.ts";
 import type { Frame } from "../types.ts";
+import { tutorialConfig } from "./config.ts";
 import { fillLine, fillText } from "./fill.ts";
 
 const fill = (words: string, frame: Frame) => fillText(words, frame, firstDeckRuleset);
@@ -174,6 +177,14 @@ describe("each condition, picking its variant from a real game frame", () => {
       variant: null,
       text: "That's the coaching. From here it's a normal game.",
     });
+  });
+
+  it("oneEraGame: holds in a free game, which ends after Era 1, from its first frame, and not in the full game", () => {
+    const line = { say: "Full.", variants: [{ if: [{ kind: "oneEraGame" as const }], say: "Free." }] };
+    const free = hostCreate(firstDeckRuleset, tutorialConfig(TUTORIAL_LESSONS[0]!, "free"), "s", 0);
+    if (!free.ok) throw new Error(free.error.code);
+    expect(fillLine(line, free.value.frames.lio, firstDeckRuleset).text).toBe("Free.");
+    expect(fillLine(line, start, firstDeckRuleset).text).toBe("Full.");
   });
 
   it("noInfluence: chapter 1 drops its own-influence part when LIO holds nothing", () => {

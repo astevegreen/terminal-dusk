@@ -30,6 +30,7 @@ import { realTimers } from "../../online/timers.ts";
 import type { Timers } from "../../online/timers.ts";
 import { applyDecisionFocus } from "../decisionFocusRule.ts";
 import { beatLength, cardShown } from "./cardBeat.ts";
+import { beatMs } from "./moveSpeed.ts";
 import { contingencyBeat } from "./contingencyDraw.ts";
 import { cardShowsDraw, countdownAt, countdownText, countryFx, overlayOf, resultAfterMs } from "./countryBeat.ts";
 import { advance, beatNow, held, playing, skip, start, walkClosed } from "./moveQueue.ts";
@@ -96,7 +97,7 @@ function MovePlayerInner({
   const toEnd = useCallback(() => setState((s) => skip(s, options)), [options]);
   const toNext = useCallback(() => setState((s) => advance(s, options)), [options]);
 
-  // Each beat lasts as long as the speed says, the viewer's own at Fast or faster; a speed of Instant ends the move.
+  // Each beat lasts as long as cardBeat.ts's beatLength says; a speed of Instant ends the move.
   const play = state.queue[0];
   const beat = beatNow(state);
   // An intervention or a realignment shows its draw first; its result lands a little into the beat (#887).
@@ -113,7 +114,9 @@ function MovePlayerInner({
     // An Escalation crisis waits for a tap on its banner, like a decision (crisisBanner.tsx); Skip and Escape pass it.
     if (beat.event.kind === "escalationCrisis") return;
     const handle = timers.setTimer(() => setState((s) => advance(s, options)), ms);
-    const lands = resultAfterMs(beat.event, ms, play !== undefined && cardShowsDraw(play.frame.events, beat.index));
+    // A held result (OWN_RESULT_MS) lands as soon as in an ordinary beat: the hold is for reading it.
+    const upTo = Math.min(ms, beatMs(speed));
+    const lands = resultAfterMs(beat.event, upTo, play !== undefined && cardShowsDraw(play.frame.events, beat.index));
     const result = lands === 0 ? null : timers.setTimer(() => setLanded(beat), lands);
     return () => {
       timers.clearTimer(handle);
