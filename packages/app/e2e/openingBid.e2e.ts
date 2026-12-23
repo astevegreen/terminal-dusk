@@ -29,6 +29,7 @@ for (const size of SCREENS) {
   test(`the bid's explanation shows whole and a deck's list covers no number, at ${size.width}x${size.height}`, async ({
     page,
   }, testInfo) => {
+    // The screens are listed here, so the project's own size would only repeat them.
     test.skip(testInfo.project.name !== "desktop 1280x800", "each screen is listed above, once");
     await page.setViewportSize(size);
     await openOwnerGame(page, "Play against the AI");
