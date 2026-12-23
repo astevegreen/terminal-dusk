@@ -54,7 +54,8 @@ export function scoringBatch(events: readonly GameEvent[], cap = Infinity): Scor
       const before = worth;
       worth += event.sae - event.lio;
       owesMove = held(worth) !== held(before);
-    } else if (event.kind === "scoreChanged") {
+    } else if (event.kind === "scoreChanged" && regions.length > 0) {
+      // A move before the first region is not the scoring's: a Credibility gap at the same turn's end.
       moves.push(event);
       const last = regions.at(-1);
       if (last !== undefined && owesMove) last.move = { from: event.from, to: event.to };

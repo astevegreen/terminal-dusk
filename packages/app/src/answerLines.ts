@@ -1,7 +1,9 @@
 // The two lines under a yes/no card's Yes and No (#776, #821): the card's own answer labels from its card data when it
 // has them, with {side} and {rival} filled in for the side that answers; else its "If yes" and "if no" lines from its
-// rules text (yesNoLines.ts); else none. Display data only.
-import type { CardId, Side } from "@terminal-dusk/engine";
+// rules text (yesNoLines.ts); else none. A spend whose points the modifiers in force change says what it is worth
+// now, by the engine's own rule (the host's eventSpendNow). Display data only.
+import type { ActiveModifier, CardId, Side } from "@terminal-dusk/engine";
+import { eventSpendNow } from "@terminal-dusk/host";
 import { firstDeckCardAnswers } from "@terminal-dusk/host/first-deck";
 import { SIDE_NAME } from "./displayText.ts";
 import { splitYesNo } from "./yesNoLines.ts";
@@ -20,10 +22,43 @@ export function fillAnswer(label: string, side: Side): string {
     .replaceAll("{rival}", `${SIDE_NAME[rival]} (your rival)`);
 }
 
-/** The lines for `card`'s Yes and No when `side` answers; `rules` is the card's rules text, if the caller has it. */
-export function answerLines(card: CardId | undefined, side: Side, rules: string | undefined): YesNoLines | undefined {
+/** What changes a spend's points now: the modifiers in force, and whether both sides answer at once, in secret. */
+export type Now = { modifiers: readonly Pick<ActiveModifier, "mod">[]; together: boolean };
+
+// A spend made at once. "placing influence" is only ever said of a turn-end spend, whose worth isn't known yet.
+const SPEND = /\b(LIO|SAE|[Ee]ach side)( \((?:you|your rival)\))? spends (\d+) points?\b(?! placing influence)/g;
+
+/**
+ * `line` with "(worth 2 now)" after each spend that the modifiers in force change. When both sides answer at once,
+ * the rival's own answer may add a modifier first, so only `side`'s spends are worked out.
+ */
+export function worthNow(line: string, side: Side, now: Now): string {
+  return line.replace(SPEND, (spend: string, who: string, _mark: string | undefined, printed: string) => {
+    const both = who !== "LIO" && who !== "SAE";
+    const sides: Side[] = both ? ["lio", "sae"] : [who === "LIO" ? "lio" : "sae"];
+    const worth = sides
+      .filter((s) => s === side || !now.together)
+      .map((s) => ({ s, points: eventSpendNow(Number(printed), now.modifiers, s) }))
+      .filter(({ points }) => points !== Number(printed));
+    if (worth.length === 0) return spend;
+    const said = worth.map(({ s, points }) => (both ? `${points} now for ${SIDE_NAME[s]}` : `${points} now`));
+    return `${spend} (worth ${said.join(", ")})`;
+  });
+}
+
+/**
+ * The lines for `card`'s Yes and No when `side` answers; `rules` is the card's rules text, if the caller has it. With
+ * `now`, each spend also says what it is worth with the modifiers in force.
+ */
+export function answerLines(
+  card: CardId | undefined,
+  side: Side,
+  rules: string | undefined,
+  now?: Now,
+): YesNoLines | undefined {
   if (card === undefined) return undefined;
   const own = firstDeckCardAnswers(card);
-  if (own === undefined) return splitYesNo(rules);
-  return { yes: fillAnswer(own.yes, side), no: fillAnswer(own.no, side) };
+  const lines = own ? { yes: fillAnswer(own.yes, side), no: fillAnswer(own.no, side) } : splitYesNo(rules);
+  if (lines === undefined || now === undefined) return lines;
+  return { yes: worthNow(lines.yes, side, now), no: worthNow(lines.no, side, now) };
 }

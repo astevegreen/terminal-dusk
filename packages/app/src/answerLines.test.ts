@@ -88,6 +88,39 @@ describe("answerLines: the nine cards that had a bare Yes and No", () => {
     });
   });
 
+  it("says what a spend is worth now when a modifier in force changes it (playtest round 4)", () => {
+    const more = { mod: { hook: "opsValue" as const, side: "sae" as const, add: 1 } };
+    const less = { mod: { hook: "opsValue" as const, side: "both" as const, add: -1, min: 1 } };
+    const yes = (card: string, modifiers: (typeof more | typeof less)[], together = false, side: Side = "sae") =>
+      answerLines(card, side, firstDeckCardRules(card), { modifiers, together })!.yes;
+    // Partnership for Peace: the question said 1 point and SAE got 2.
+    expect(yes("e1-lio-012", [more])).toBe("SAE spends 1 point (worth 2 now) on actions.");
+    expect(yes("e1-lio-012", [])).toBe("SAE spends 1 point on actions.");
+    expect(yes("e1-lio-012", [less])).toBe("SAE spends 1 point on actions.");
+    expect(yes("e1-sae-007", [less], false, "lio")).toContain("LIO spends 2 points (worth 1 now) on one action");
+    // Both answer at once: only the player's own spends are certain.
+    expect(yes("e1-neu-004", [more], true)).toContain("each side spends 2 points (worth 3 now for SAE) on one action");
+    expect(yes("e1-neu-004", [more], true, "lio")).not.toContain("worth");
+  });
+
+  it("leaves a spend at the turn's end as printed, since the modifiers may change before it", () => {
+    const now = { modifiers: [{ mod: { hook: "opsValue" as const, side: "lio" as const, add: 1 } }], together: false };
+    const lines = answerLines("e1-lio-014", "sae", firstDeckCardRules("e1-lio-014"), now)!;
+    expect(lines.no).toBe("At the end of this turn, LIO spends 1 point placing influence.");
+  });
+
+  it("no answer changes a side's spends before that side's spend at once, so the worth said is what it gives", () => {
+    for (const id of firstDeckQuestionCards) {
+      const lines = answerLines(id, "lio", firstDeckCardRules(id))!;
+      for (const line of [lines.yes, lines.no])
+        for (const side of ["LIO", "SAE"]) {
+          const changed = line.search(new RegExp(`each spend by ${side}|each of its spends`, "i"));
+          const after = changed < 0 ? "" : line.slice(changed).split("otherwise")[0]!;
+          expect(after, id).not.toMatch(new RegExp(`${side} spends \\d+ points?\\b(?! placing)`));
+        }
+    }
+  });
+
   it("every yes/no card in the first deck has two lines, so no bare Yes and No is left", () => {
     for (const id of firstDeckQuestionCards) {
       expect(answerLines(id, "lio", firstDeckCardRules(id)), id).toBeDefined();

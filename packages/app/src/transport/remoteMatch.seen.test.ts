@@ -182,7 +182,7 @@ describe("remote transport: telling the server a waiting turn was seen", () => {
     expect(seen.frames.map((f) => f.seq)).toEqual([0]);
     expect(seenCalls(r.fake)).toBe(1);
     expect(await t.submit(nextMove(r.fake.current()).args)).toEqual({ ok: true });
-    await pollAll(r, 1);
+    await settle();
     expect(seen.frames.map((f) => f.seq)).toEqual([0, 1]);
     expect(r.timers.waiting()).toEqual([POLL_MS]);
   });
@@ -197,7 +197,9 @@ describe("remote transport: telling the server a waiting turn was seen", () => {
     expect(seenCalls(r.fake)).toBe(1);
     expect(r.timers.waiting()).toEqual([POLL_MS]);
     expect(await t.submit(nextMove(r.fake.current()).args)).toEqual({ ok: true });
-    await pollAll(r, 1);
+    await settle();
     expect(seen.frames.map((f) => f.seq)).toEqual([0, 1]);
+    await pollAll(r, 1);
+    expect(r.timers.waiting()).toEqual([POLL_MS]);
   });
 });

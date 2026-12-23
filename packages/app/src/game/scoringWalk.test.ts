@@ -35,6 +35,13 @@ describe("scoringBatch", () => {
     expect(batch?.track).toEqual({ from: 0, to: 1 });
   });
 
+  it("starts the track's move at the scoring, not at a Credibility gap just before it (playtest round 4)", () => {
+    const batch = scoringBatch([moved(0, 1), scored("west", 5, 2), moved(1, -2)]);
+    expect(batch?.track).toEqual({ from: 1, to: -2 });
+    expect(batch?.regions[0]?.move).toEqual({ from: 1, to: -2 });
+    expect(scoringBatch([moved(0, 1), scored("west", 2, 2)])?.track).toBeNull();
+  });
+
   it("has no track move when the track never moved", () => {
     expect(scoringBatch([scored("west", 2, 2)])?.track).toBeNull();
   });

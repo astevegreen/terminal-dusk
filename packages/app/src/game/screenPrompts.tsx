@@ -62,6 +62,7 @@ function shared(data: Readonly<PromptData>) {
     asking,
     extraPlayStep,
     contingency: frame.view.public.contingency,
+    modifiers: frame.view.public.modifiers,
     opening: frame.view.public.opening,
   };
 }

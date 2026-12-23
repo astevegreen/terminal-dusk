@@ -26,7 +26,7 @@ import { GAMES } from "./games.ts";
 import { gameTools } from "./gameTools.ts";
 import type { Text } from "./gameTools.ts";
 import { EMAIL_TOOL } from "./isolation.ts";
-import { openGame, readTruth, settle } from "./page.ts";
+import { openGame, readTruth, settle, watchPlaying } from "./page.ts";
 import type { Pending } from "./page.ts";
 import { serveStdio } from "./protocol.ts";
 import type { ContentBlock, ToolResult } from "./protocol.ts";
@@ -120,6 +120,16 @@ async function screen(p: Page): Promise<{ image: ContentBlock; shot: string }> {
   return { image: { type: "image", data: await forModel(buf), mimeType: "image/jpeg" }, shot: `shots/${n}.jpg` };
 }
 
+/** Waits out a move that plays, as a player watches it; gives a picture of each beat held long enough to read. */
+async function watch(p: Page): Promise<{ image: ContentBlock; shot: string }[]> {
+  const seen: { image: ContentBlock; shot: string }[] = [];
+  const picture = async () => {
+    seen.push(await screen(p));
+  };
+  await watchPlaying(p, picture, online !== undefined);
+  return seen;
+}
+
 function drain(): Pending {
   const out = { dialogs: pending.dialogs, pageErrors: pending.pageErrors, blocked: pending.blocked };
   pending.dialogs = [];
@@ -156,14 +166,17 @@ async function act(
   if (closedMode || stalled) return closed();
   if (quit) return text("You have already stopped playing.");
   const p = await ensurePage();
+  let moments: Awaited<ReturnType<typeof watch>> = [];
   if (doIt) {
     await doIt(p);
     await settle(p);
+    moments = await watch(p);
   }
   const { image, shot } = await screen(p);
   const events = drain();
   const truth = await readTruth(p);
-  log({ step, tool, args, shot, truth, ...events });
+  const played = moments.length > 0 ? { played: moments.map((m) => m.shot) } : {};
+  log({ step, tool, args, shot, ...played, truth, ...events });
   if (typeof note === "string" && note.trim()) log({ step, tool: "note", text: note.trim() });
   const key = stateKey(truth);
   if (doIt) unchanged = key !== null && key === lastKey ? unchanged + 1 : 0;
@@ -174,6 +187,10 @@ async function act(
     type: "text",
     text: `A browser pop-up said: "${d}". You pressed OK.`,
   }));
+  if (moments.length > 0) {
+    content.push({ type: "text", text: "While that played out, you saw:" }, ...moments.map((m) => m.image));
+    content.push({ type: "text", text: "The screen now:" });
+  }
   content.push(image);
   return { content };
 }

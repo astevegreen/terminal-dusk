@@ -7,10 +7,11 @@ import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { Browser } from "@playwright/test";
 import { serveBuiltApp } from "../builtApp.ts";
+import { answerOnce } from "../answer.ts";
 import { shoot } from "./codes.ts";
 import { testerEnv } from "./isolation.ts";
 import { spawnGameServer } from "./mcpClient.ts";
-import { openGame, readTruth } from "./page.ts";
+import { beatPlaying, openGame, readTruth, settle, watchPlaying } from "./page.ts";
 import type { Pending } from "./page.ts";
 import { gameServerVars } from "./session.ts";
 
@@ -43,6 +44,28 @@ test("the harness opens the free game and reads its turn and decision, with a pl
     expect(typeof truth.decisionKind).toBe("string");
     expect(truth.planted).toBeGreaterThan(0);
     await expect(page.locator(".strip-turn")).toBeHidden();
+    expect(pending.pageErrors).toEqual([]);
+  } finally {
+    await browser.close();
+  }
+});
+
+test("moves play at Normal speed, and the harness waits for them and pictures what is held to be read", async () => {
+  test.setTimeout(120_000);
+  const pending: Pending = { dialogs: [], pageErrors: [], blocked: [] };
+  const { browser, page } = await openGame({ gameUrl: app!.url, pending, seed: 668, tier: "easy" });
+  try {
+    await page.getByRole("button", { name: "Play the free game: The Thaw (Era 1)" }).click();
+    await page.getByRole("button", { name: "Play as LIO" }).click();
+    // The two secret bids are shown together, held long enough to read.
+    await answerOnce(page);
+    await settle(page);
+    const held: (string | null)[] = [];
+    await watchPlaying(page, async () => {
+      held.push(await beatPlaying(page));
+    });
+    expect(held[0]).toMatch(/bid/i);
+    expect(await beatPlaying(page)).toBeNull();
     expect(pending.pageErrors).toEqual([]);
   } finally {
     await browser.close();

@@ -186,6 +186,15 @@ export function createRemoteMatch(options: RemoteMatchOptions): RemoteMatch {
     timer = null;
   };
 
+  /** Reads for the subscribers at once: now if no poll is running, else straight after the running one. */
+  const pollNow = (): void => {
+    if (polling) pollAgain = true;
+    else {
+      stopTimer();
+      void poll();
+    }
+  };
+
   /** Checks the caller locally, then posts. Runs inside the queue, so one submission finishes before the next. */
   const sendNow = async (submission: unknown): Promise<SubmitResult> => {
     if (playerId === null) return NOT_SIGNED_IN;
@@ -201,7 +210,11 @@ export function createRemoteMatch(options: RemoteMatchOptions): RemoteMatch {
     if (found === null) return NO_MATCH;
     if (playerId !== found.lio && playerId !== found.sae) return NOT_PLAYER;
     const reply = await postSubmission(endpoint, t, submission);
-    if (reply.ok) return { ok: true };
+    if (reply.ok) {
+      // The answer changed the match, so its frame is read now: the player never waits a poll to see their own move.
+      if (subscribers.size > 0) pollNow();
+      return { ok: true };
+    }
     if ("network" in reply) return NETWORK_ERROR;
     // The server's code is passed on unchanged.
     const code = reply.code as TransportError["code"];
@@ -223,12 +236,7 @@ export function createRemoteMatch(options: RemoteMatchOptions): RemoteMatch {
       subscribers.add(subscriber);
       // A subscriber joining while the server refuses the caller is told at once, as it is given the latest frame.
       if (status !== "live") onStatus?.(status);
-      // A new subscriber is read for at once: now if no poll is running, else straight after the running one.
-      if (polling) pollAgain = true;
-      else {
-        stopTimer();
-        void poll();
-      }
+      pollNow();
       return () => {
         subscribers.delete(subscriber);
         if (subscribers.size === 0) stopTimer();

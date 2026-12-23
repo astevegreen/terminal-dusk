@@ -9,6 +9,7 @@ export { REPLAY_KEEP_MS } from "./replayKeep.ts";
 export { hostLegalAnswers } from "./hostLegal.ts";
 export { closedChoices, unavailableIn } from "./unavailable.ts";
 export type { ClosedChoice, Unavailable } from "./unavailable.ts";
+export { eventSpendNow } from "./eventSpend.ts";
 export { handPointsIn } from "./handPoints.ts";
 export type { HandPoints } from "./handPoints.ts";
 export { techStepPowersIn } from "./techPowers.ts";

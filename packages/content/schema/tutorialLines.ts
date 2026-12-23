@@ -26,6 +26,8 @@ export const side = z.enum(["lio", "sae"]);
  * - influenceIn: the countries where the side has influence, in map order (chapter 1's "(Taiwan)").
  * - homeNeighbours: the countries next to the side's home box, in the map's homeBox order (chapter 1's "(Mexico,
  *   Cuba, Canada)").
+ *   While the side spends points, influenceIn and homeNeighbours leave out the countries those points can't pay for
+ *   (one the rival controls costs 2), and say "none you can pay for now" when that is all of them.
  * - belowDraw: how far below the draw an intervention's result falls in a stability-2 country, with the named card's
  *   points now: 4 minus those points (chapter 4's "a result 1 below your draw"; owner, 27 Nov 2026: "Approve both").
  * - aboveDraw: how far above the draw that result falls: those points minus 4 (chapter 4's "a result 1 above your

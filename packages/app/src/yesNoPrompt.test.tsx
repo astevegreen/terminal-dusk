@@ -5,6 +5,7 @@ import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { decisionPrompts } from "./decisionPrompts.tsx";
+import type { PromptProps } from "./promptTypes.ts";
 import { promptProps } from "./test/promptProps.ts";
 
 const decision: Decision = { id: "d1", side: "lio", kind: "yesNo", options: {} };
@@ -26,6 +27,20 @@ describe("the yes/no prompt's two halves", () => {
       /<button[^>]*data-half="no"[^>]*>No<span class="answer-line">LIO spends 1 point on actions\.<\/span>/,
     );
     expect(out).toContain('data-size="big"');
+  });
+
+  it("say what a spend is worth now, with the modifiers in force that the screen passes (playtest round 4)", () => {
+    const modifiers = [{ mod: { hook: "opsValue", side: "lio", add: 1 } }] as unknown as PromptProps["modifiers"];
+    const props = {
+      ...promptProps(decision, () => {}),
+      stack,
+      rules: () => RULES,
+      place: "banner" as const,
+      modifiers,
+    };
+    const out = renderToString(createElement(decisionPrompts.yesNo, props));
+    expect(out).toContain("LIO spends 2 points (worth 3 now) on one action.");
+    expect(out).toContain("LIO spends 1 point (worth 2 now) on actions.");
   });
 
   it("fall back to a bare Yes and No for a card whose text has no split", () => {

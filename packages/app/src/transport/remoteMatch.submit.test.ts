@@ -1,7 +1,7 @@
 import type { GameEvent, Viewer } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import type { FakeRequest } from "./test/fakeSupabase.ts";
-import { nextMove, rig, settle, watch } from "./test/remoteGame.ts";
+import { nextMove, POLL_MS, rig, settle, watch } from "./test/remoteGame.ts";
 
 const posts = (requests: FakeRequest[]): FakeRequest[] => requests.filter((q) => q.path === "/functions/v1/submit");
 
@@ -31,6 +31,52 @@ describe("remote transport: playing", () => {
       expect(seen[v].frames.flatMap((f) => f.events)).toEqual(all[v]);
       expect(seen[v].frames.at(-1)!.view.public.status.kind).not.toBe("active");
     }
+  });
+
+  it("an accepted answer's frame is read at once, not at the next poll", async () => {
+    const r = rig();
+    const move = nextMove(r.fake.current());
+    const t = r.transportAs(move.player);
+    const seen = watch(t);
+    await settle();
+    expect(await t.submit(move.args)).toEqual({ ok: true });
+    await settle();
+    expect(seen.frames.map((f) => f.seq)).toEqual([0, 1]);
+    expect(r.timers.waiting()).toEqual([POLL_MS]);
+  });
+
+  it("an answer accepted while a poll is running is read straight after it, and once", async () => {
+    const r = rig();
+    const move = nextMove(r.fake.current());
+    const t = r.transportAs(move.player);
+    const seen = watch(t);
+    await settle();
+    const release = r.fake.hold();
+    r.timers.fire();
+    const sent = t.submit(move.args);
+    await settle();
+    release();
+    expect(await sent).toEqual({ ok: true });
+    await settle();
+    expect(seen.frames.map((f) => f.seq)).toEqual([0, 1]);
+    expect(r.timers.waiting()).toEqual([POLL_MS]);
+  });
+
+  it("a refused answer, or one sent with nobody watching, starts no extra read", async () => {
+    const r = rig();
+    const move = nextMove(r.fake.current());
+    const t = r.transportAs(move.player);
+    const seen = watch(t);
+    await settle();
+    const before = r.fake.requests.length;
+    expect(await t.submit({ ...move.args, expectedSeq: 5 })).toMatchObject({ ok: false });
+    await settle();
+    expect(r.fake.requests).toHaveLength(before + 1);
+    seen.stop();
+    expect(await t.submit(move.args)).toEqual({ ok: true });
+    await settle();
+    expect(r.fake.requests).toHaveLength(before + 2);
+    expect(r.timers.waiting()).toEqual([]);
   });
 
   it("a stale answer comes back as staleSeq, with the server's code unchanged", async () => {
