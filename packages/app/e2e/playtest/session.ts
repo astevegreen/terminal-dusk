@@ -14,8 +14,10 @@ export type AiTier = "easy" | "medium" | "hard";
 export type OnlinePlay = {
   /** The server stack's address. */
   stackUrl: string;
-  /** The file holding their sign-in. */
-  sessionFile: string;
+  /** The file holding their sign-in, when they start signed in. */
+  sessionFile?: string;
+  /** Their address and the mail catcher it is read from, when they sign in by email (--sign-in email). */
+  email?: { address: string; mailUrl: string };
   /** How they meet the scripted rival, and the invite code it gives them to join with (rival.ts). */
   role?: OnlineRole;
   code?: string;
@@ -49,7 +51,11 @@ export function gameServerVars(s: GameServerSettings): Record<string, string> {
   if (s.tier) env["PLAYTEST_AI"] = s.tier;
   if (s.online) {
     env["PLAYTEST_STACK_URL"] = s.online.stackUrl;
-    env["PLAYTEST_SESSION_FILE"] = s.online.sessionFile;
+    if (s.online.sessionFile) env["PLAYTEST_SESSION_FILE"] = s.online.sessionFile;
+    if (s.online.email) {
+      env["PLAYTEST_EMAIL"] = s.online.email.address;
+      env["PLAYTEST_MAIL_URL"] = s.online.email.mailUrl;
+    }
   }
   if (s.closed) env["PLAYTEST_CLOSED"] = "1";
   return env;

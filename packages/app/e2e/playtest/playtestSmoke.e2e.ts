@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { Browser } from "@playwright/test";
 import { serveBuiltApp } from "../builtApp.ts";
+import { shoot } from "./codes.ts";
 import { testerEnv } from "./isolation.ts";
 import { spawnGameServer } from "./mcpClient.ts";
 import { openGame, readTruth } from "./page.ts";
@@ -60,6 +61,25 @@ test("a game that cannot be opened leaves no browser running", async () => {
   });
   await expect(opening).rejects.toThrow();
   expect(browser!.isConnected()).toBe(false);
+});
+
+test("a saved screenshot covers the sign-in code, and the tester still sees what they typed", async ({ page }) => {
+  const dir = mkdtempSync(join(tmpdir(), "td-playtest-shot-"));
+  const shotOf = async (code: string, field = "one-time-code") => {
+    await page.setContent(`<input name="code" autocomplete="${field}" value="${code}">`);
+    const path = join(dir, `${code}.jpg`);
+    return { seen: await shoot(page, path), saved: readFileSync(path) };
+  };
+  try {
+    const [one, other] = [await shotOf("482913"), await shotOf("770155")];
+    expect(one.seen.equals(other.seen)).toBe(false);
+    expect(one.saved.equals(other.saved)).toBe(true);
+    // The lobby's invite code has a field of the same name, and is no secret.
+    const invite = await shotOf("234Z2Z56", "off");
+    expect(invite.saved.equals(invite.seen)).toBe(true);
+  } finally {
+    rmSync(dir, { recursive: true, force: true, maxRetries: 2 });
+  }
 });
 
 test("the game server shows the tester the home page and logs the truth beside it", async () => {

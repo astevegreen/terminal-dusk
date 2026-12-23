@@ -106,7 +106,7 @@ async function openPage(browser: Browser, o: OpenGame): Promise<{ context: Brows
   if (o.seed !== undefined) await fixRandom(page, o.seed);
   await instantMoves(page);
   if (o.tier) await page.addInitScript(([key, tier]) => localStorage.setItem(key, tier), [TIER_KEY, o.tier] as const);
-  if (o.online) await signIn(page, o.online.sessionFile);
+  if (o.online?.sessionFile) await signIn(page, o.online.sessionFile);
   page.on("dialog", (d) => {
     o.pending.dialogs.push(`${d.type()}: ${d.message()}`);
     d.accept().catch(() => {});

@@ -135,7 +135,7 @@ test("an AI tester's own game server is signed in too, and holds no key to the s
     const lines = readFileSync(join(dir, "actions.jsonl"), "utf8").trim().split("\n");
     expect((JSON.parse(lines[0]!) as Action).truth).toMatchObject({ inGame: false, screen: "home" });
     // Nothing the harness logs may hold the sign-in or the service key.
-    const { accessToken } = JSON.parse(readFileSync(tester.online.sessionFile, "utf8")) as { accessToken: string };
+    const { accessToken } = JSON.parse(readFileSync(tester.online.sessionFile!, "utf8")) as { accessToken: string };
     const leaked = [accessToken, keys!.serviceKey].some((secret) => lines.join("\n").includes(secret));
     expect(leaked).toBe(false);
   } finally {
@@ -152,7 +152,8 @@ test("a tester is gone once they stop, and a round clears up after one that was 
   // Someone else on the stack, as its other tests make, is not a leftover.
   const other = await makeUser(keys!, "host");
   try {
-    await removeLeftovers(keys!);
+    // Only among this test's own: other playtest tests run beside it, and their testers are still playing.
+    await removeLeftovers(keys!, (email) => [cutShort.email, other.email].includes(email));
     const left = await userEmails(keys!);
     expect(left).not.toContain(cutShort.email);
     expect(left).toContain(other.email);

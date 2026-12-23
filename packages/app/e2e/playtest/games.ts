@@ -12,6 +12,13 @@ export type GameKind = (typeof GAMES)[number];
 export const ONLINE_ROLES = ["host", "join", "ranked"] as const;
 export type OnlineRole = (typeof ONLINE_ROLES)[number];
 
+/**
+ * How an online tester signs in (--sign-in): already signed in when they start, or through the game's own screens with
+ * a code sent to their email, which they read with the read_email tool.
+ */
+export const SIGN_INS = ["ready", "email"] as const;
+export type SignInWay = (typeof SIGN_INS)[number];
+
 export type GameDefaults = {
   /** The tester's agent turns (each one action, more or less): enough to finish the game with room to look around. */
   turns: number;

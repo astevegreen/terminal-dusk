@@ -2,7 +2,7 @@
 // (gameServer.ts) and nothing else. How to run one and read it: docs/playtests/README.md.
 //
 //   pnpm --filter @terminal-dusk/app playtest [--models haiku,sonnet,opus] [--personas newcomer,veteran]
-//     [--game free|full|purchase|online] [--online-role host|join|ranked] [--ai easy|medium|hard] [--seed N] [--turns 200] [--concurrency 3] [--timeout-min 60]
+//     [--game free|full|purchase|online] [--online-role host|join|ranked] [--sign-in ready|email] [--ai easy|medium|hard] [--seed N] [--turns 200] [--concurrency 3] [--timeout-min 60]
 //     [--img-width 1280] [--runner claude-cli|anthropic-api|openai-api|gemini-api|human] [--keep-screenshots 6]
 //     [--probe-model <model>] [--probe-only] [--stall-limit 25] [--repeat 1] [--triage] [--triage-model opus]
 //     [--plant <id>] [--compare <earlier round folder>]
@@ -13,12 +13,13 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { stackForOnline, removeLeftovers, signInTester } from "./accounts.ts";
+import { emailTester, mailForOnline, stackForOnline, removeLeftovers, signInTester } from "./accounts.ts";
 import { startRival } from "./rival.ts";
 import type { Rival, RivalReport } from "./rival.ts";
 import { jobName, parseArgs } from "./args.ts";
 import type { Job, Options } from "./args.ts";
 import type { StackKeys } from "../../src/transport/test/localStack.ts";
+import { withoutCodes } from "./codes.ts";
 import { compareRoundDirs } from "./compare.ts";
 import { comparePerception } from "./perception.ts";
 import { getPlant } from "./plants.ts";
@@ -51,10 +52,12 @@ type Play = {
   play: number;
   opts: Options;
   stack: StackKeys | null;
+  /** The mail catcher, when testers sign in by email. */
+  mailUrl: string | null;
 };
 
 async function playModel({ dir, name, game, job, persona, opts }: Play & { dir: string; name: string }) {
-  const system = systemPrompt(persona);
+  const system = systemPrompt(persona, { email: game.online?.email !== undefined });
   const systemPromptFile = join(dir, "system-prompt.txt");
   writeFileSync(systemPromptFile, system);
   log(`${name}: playing (up to ${opts.turns} turns, ${job.runner})`);
@@ -84,7 +87,7 @@ const playAlone = async (p: Play, dir: string, name: string): Promise<Played> =>
 async function playOnline(p: Play & { stack: StackKeys; dir: string; name: string }): Promise<Played> {
   const { stack: keys, dir, name, opts } = p;
   const role = opts.onlineRole ?? "host";
-  const tester = await signInTester(keys, dir);
+  const tester = await (p.mailUrl === null ? signInTester(keys, dir) : emailTester(keys, p.mailUrl));
   let rival: Rival | undefined;
   let report: RivalReport | undefined;
   let result: PlaySessionResult;
@@ -93,7 +96,9 @@ async function playOnline(p: Play & { stack: StackKeys; dir: string; name: strin
     const online = { ...tester.online, role, ...(rival.code ? { code: rival.code } : {}) };
     const code = rival.code ? `, invite code ${rival.code}` : "";
     log(`${name}: a scripted rival is ready (${role}${code})`);
+    if (p.mailUrl !== null) log(`${name}: signs in as ${tester.email}, with the code sent to ${p.mailUrl}`);
     result = await playAs({ ...p, game: { ...p.game, online } });
+    if (p.mailUrl !== null) result = withoutCodes(result);
   } finally {
     report = await rival?.stop();
     // A play is worth keeping even if its account stays: the next round removes what is left over.
@@ -135,6 +140,7 @@ async function playOne(p: Play): Promise<{ summary: Record<string, unknown>; sig
     play,
     game: opts.game,
     ai: opts.ai,
+    signIn: opts.signIn ?? undefined,
     rival,
     seed: opts.seed,
     plant: opts.plant ? { id: opts.plant, planted } : undefined,
@@ -195,7 +201,9 @@ async function afterRound(roundDir: string, opts: Options): Promise<void> {
   }
 }
 
-async function playRound(roundDir: string, game: GameSettings, opts: Options, stack: StackKeys | null): Promise<void> {
+type Servers = Pick<Play, "stack" | "mailUrl">;
+
+async function playRound(roundDir: string, game: GameSettings, opts: Options, servers: Servers): Promise<void> {
   const cliJobs = opts.jobs.filter((j) => j.runner === "claude-cli");
   if (cliJobs.length) {
     const { ok, disabledPlugins } = await verifyIsolation(roundDir, game, opts.probeModel ?? cliJobs[0]!.model);
@@ -209,7 +217,7 @@ async function playRound(roundDir: string, game: GameSettings, opts: Options, st
 
   const plays = Array.from({ length: opts.repeat }, (_, i) => i + 1);
   const work = opts.jobs.flatMap((job) =>
-    opts.personas.flatMap((persona) => plays.map((play) => ({ roundDir, game, job, persona, play, opts, stack }))),
+    opts.personas.flatMap((persona) => plays.map((play) => ({ roundDir, game, job, persona, play, opts, ...servers }))),
   );
   const results = await pool(work, opts.concurrency, (w) =>
     playOne(w).catch((err: unknown) => ({
@@ -256,6 +264,7 @@ async function main(): Promise<void> {
   if (opts.plant) log(`plant: ${opts.plant}: ${getPlant(opts.plant).about}`);
   const stack = opts.game === "online" ? await stackForOnline() : null;
   if (stack) await removeLeftovers(stack);
+  const mailUrl = stack && opts.signIn === "email" ? await mailForOnline(stack) : null;
   log(`serving ${SERVED[opts.game]}...`);
   const served = await serveGame(opts.game, stack ?? undefined);
   const game: GameSettings = {
@@ -268,7 +277,7 @@ async function main(): Promise<void> {
     tier: opts.ai,
   };
   try {
-    await playRound(roundDir, game, opts, stack);
+    await playRound(roundDir, game, opts, { stack, mailUrl });
   } finally {
     await served.stop();
   }

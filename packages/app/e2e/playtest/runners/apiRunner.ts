@@ -6,6 +6,7 @@
 // nothing from the owner's machine is loaded. The provider's key stays in this process, never the game server's.
 import { appendFileSync } from "node:fs";
 import { join } from "node:path";
+import { withoutCodes, withoutImages } from "../codes.ts";
 import { GAME_TOOLS, testerEnv } from "../isolation.ts";
 import { spawnGameServer } from "../mcpClient.ts";
 import type { ListedTool, McpClient } from "../mcpClient.ts";
@@ -22,14 +23,6 @@ export { OMITTED_SCREENSHOT, pruneOldScreenshots } from "./prune.ts";
 export { API_PROVIDERS, apiKeyEnv } from "./providers.ts";
 
 const DEBRIEF_TIMEOUT_MS = 10 * 60_000;
-
-/** For transcript.jsonl: base64 screenshots become their size (the full shots are in shots/). */
-const transcriptReplacer = (k: string, v: unknown): unknown => {
-  if (typeof v !== "string") return v;
-  if (k === "data" && v.length > 1000) return `[base64 image, ${v.length} chars]`;
-  if (k === "url" && v.startsWith("data:") && v.length > 1000) return `[data URL image, ${v.length} chars]`;
-  return v;
-};
 
 type Session = {
   api: Provider;
@@ -126,8 +119,10 @@ export async function playApi({ runner, dir, game, model, system, opts }: ApiSes
     messages: api.start(prompt),
     tools: [],
     turns: 0,
-    record: (ev) =>
-      appendFileSync(transcript, JSON.stringify({ t: new Date().toISOString(), ...ev }, transcriptReplacer) + "\n"),
+    record: (ev) => {
+      const line = { t: new Date().toISOString(), ...(game.online?.email ? withoutCodes(ev) : ev) };
+      appendFileSync(transcript, JSON.stringify(line, withoutImages) + "\n");
+    },
     async ask(toolChoice, signal) {
       const messages = api.prepare(s.messages, keep);
       const reply = await api.call({ model, system, tools: s.tools, messages, toolChoice, signal, key });

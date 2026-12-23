@@ -194,6 +194,7 @@ export async function playClaudeCli({
 }: ClaudeCliSession): Promise<PlaySessionResult> {
   const cwd = testerFolder();
   const plugins = opts.disabledPlugins ? { disabledPlugins: opts.disabledPlugins } : {};
+  const email = game.online?.email !== undefined;
   try {
     const playMcp = join(dir, "mcp-play.json");
     writeMcpConfig(playMcp, { ...game, outDir: dir });
@@ -203,6 +204,7 @@ export async function playClaudeCli({
       cwd,
       transcript: join(dir, "transcript.jsonl"),
       timeoutMs: opts.timeoutMin * 60_000,
+      email,
     });
 
     let debriefRun = null;
@@ -222,6 +224,7 @@ export async function playClaudeCli({
         cwd,
         transcript: join(dir, "debrief-transcript.jsonl"),
         timeoutMs: 10 * 60_000,
+        email,
       });
     }
     const debrief = parseDebrief(debriefRun?.lastText);

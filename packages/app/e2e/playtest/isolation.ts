@@ -4,8 +4,22 @@ import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
 export const GAME_SERVER = "game";
-export const GAME_TOOLS = ["look", "press", "type_text", "click", "hover", "scroll", "drag", "note", "quit"];
-export const ALLOWED_TOOLS = GAME_TOOLS.map((t) => `mcp__${GAME_SERVER}__${t}`);
+/** Only testers who sign in by email are given an inbox (gameServer.ts), so a run may lack this one. */
+export const EMAIL_TOOL = "read_email";
+export const GAME_TOOLS = [
+  "look",
+  "press",
+  "type_text",
+  "click",
+  "hover",
+  "scroll",
+  "drag",
+  "note",
+  "quit",
+  EMAIL_TOOL,
+];
+const toolName = (t: string): string => `mcp__${GAME_SERVER}__${t}`;
+export const ALLOWED_TOOLS = GAME_TOOLS.map(toolName);
 
 // Tools Claude Code may keep even with every built-in off; none reach outside the conversation.
 const HARMLESS = new Set(["EndConversation"]);
@@ -22,19 +36,21 @@ export type InitEvent = {
 
 /**
  * Checks the `system/init` event of a `claude -p --output-format stream-json` run: exactly the game tools, and only
- * the game server. Returns the problems; none when isolated.
+ * the game server; `email`: the tester signs in by email, so the inbox must be there too. Returns the problems; none when isolated.
  */
-export function checkInit(init: InitEvent | null | undefined): string[] {
+export function checkInit(init: InitEvent | null | undefined, { email = false } = {}): string[] {
   if (init?.type !== "system" || init.subtype !== "init") return ["no system/init event"];
-  return [...toolProblems(init.tools), ...serverProblems(init.mcp_servers), ...loadedProblems(init)];
+  return [...toolProblems(init.tools, email), ...serverProblems(init.mcp_servers), ...loadedProblems(init)];
 }
 
-function toolProblems(list: unknown): string[] {
+function toolProblems(list: unknown, email: boolean): string[] {
   const tools = Array.isArray(list) ? (list as string[]) : [];
   const allowed = new Set(ALLOWED_TOOLS);
   return [
     ...tools.filter((t) => !allowed.has(t) && !HARMLESS.has(t)).map((t) => `unexpected tool: ${t}`),
-    ...ALLOWED_TOOLS.filter((t) => !tools.includes(t)).map((t) => `missing game tool: ${t}`),
+    ...ALLOWED_TOOLS.filter((t) => (email || t !== toolName(EMAIL_TOOL)) && !tools.includes(t)).map(
+      (t) => `missing game tool: ${t}`,
+    ),
   ];
 }
 
