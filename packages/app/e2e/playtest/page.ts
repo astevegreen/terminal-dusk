@@ -129,7 +129,7 @@ export async function readTruth(page: Page): Promise<Truth> {
       if (dialogName) screen = `dialog: ${dialogName}`;
       else if (probe) screen = probe["status"] === "over" ? "game over" : "game";
       else if (visible(document.querySelector(".home-panel"))) screen = "home";
-      else if ([...document.querySelectorAll("button")].some((b) => /^Play as /.test(b.textContent ?? "")))
+      else if ([...document.querySelectorAll("button")].some((b) => b.textContent.startsWith("Play as ")))
         screen = "side picker";
       else if (visible(document.querySelector("#lobby-new"))) screen = "lobby";
       else {

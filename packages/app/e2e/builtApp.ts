@@ -20,9 +20,12 @@ export async function serveBuiltApp(
 ): Promise<{ url: string; stop: () => Promise<void> }> {
   // Each Playwright worker builds its own copy, so two projects running at once never share a folder.
   const outDir = mkdtempSync(join(tmpdir(), "td-built-app-"));
-  // Vite reads these for the app's online settings and for the security headers (vite.config.ts), at the build and again
-  // when the server starts, so they are set for both and then put back.
-  const { VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY } = process.env;
+  // Vite reads these at the build and again when the server starts, so they are set for both and then put back:
+  //  - NODE_ENV, which a dev server started earlier in this process leaves at "development": Vite would then build the
+  //    developer's app, Test mode and all;
+  //  - the app's online settings, which the security headers (vite.config.ts) follow too.
+  const { NODE_ENV, VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY } = process.env;
+  process.env["NODE_ENV"] = "production";
   if (options.online)
     Object.assign(process.env, {
       VITE_SUPABASE_URL: options.online.url,
@@ -49,7 +52,7 @@ export async function serveBuiltApp(
     discard(outDir);
     throw error;
   } finally {
-    if (options.online) restoreEnv({ VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY });
+    restoreEnv({ NODE_ENV, VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY });
   }
 }
 
