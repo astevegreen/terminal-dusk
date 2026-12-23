@@ -8,8 +8,14 @@ import type { Action, Signals, Truth } from "./signals.ts";
 const DEBRIEF_LISTS = ["confusing", "stuck", "frustrating"];
 const DEBRIEF_TEXTS = ["one_change", "keep_playing_why"];
 
+/** A value a model wrote, as text: a string as it is, nothing as "", and anything else as JSON. */
+export function asText(v: unknown): string {
+  if (typeof v === "string") return v;
+  return v === undefined || v === null ? "" : JSON.stringify(v);
+}
+
 export const clip = (s: unknown, n: number): string => {
-  const t = (typeof s === "string" ? s : String(s ?? "")).replace(/\s+/g, " ").trim();
+  const t = asText(s).replace(/\s+/g, " ").trim();
   return t.length > n ? `${t.slice(0, n - 1)}…` : t;
 };
 

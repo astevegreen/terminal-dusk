@@ -11,7 +11,7 @@
 import { writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { buildDossier, clip, loadRound } from "./dossier.ts";
+import { asText, buildDossier, clip, loadRound } from "./dossier.ts";
 import type { Dossier, LoadedTester } from "./dossier.ts";
 import { plantRecall } from "./plants.ts";
 import { errorText } from "./protocol.ts";
@@ -184,7 +184,7 @@ export function normalizeFindings(answer: unknown, dossier: Dossier): TriageResu
   const findings: Finding[] = [];
   const raw = (answer as { findings?: unknown } | null)?.findings;
   for (const f of Array.isArray(raw) ? (raw as RawFinding[]) : []) {
-    const title = String(f.title ?? "");
+    const title = asText(f.title);
     const sources = Array.isArray(f.sources) ? (f.sources as unknown[]).map(String) : [];
     const known = [...new Set(sources)].filter((id) => {
       if (index.has(id)) return true;
@@ -208,12 +208,12 @@ export function normalizeFindings(answer: unknown, dossier: Dossier): TriageResu
       of: dossier.runs,
       testers,
       backedBySignals: f.backedBySignals === true,
-      signals: String(f.signals ?? ""),
-      explanation: String(f.explanation ?? ""),
+      signals: asText(f.signals),
+      explanation: asText(f.explanation),
       code: code.map((c) => ({
         path: String(c.path),
         line: typeof c.line === "number" ? c.line : null,
-        why: String(c.why ?? ""),
+        why: asText(c.why),
       })),
       evidence,
     });
