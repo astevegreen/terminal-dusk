@@ -11,15 +11,18 @@ That folder is gitignored.
 
 ## Pick what to test
 
-| To test                                                                            | Use                                  | Limits              | Needs            |
-| ---------------------------------------------------------------------------------- | ------------------------------------ | ------------------- | ---------------- |
-| The free game, The Thaw (Era 1, 3 turns), and the tutorial                         | `--game free` (the default)          | 200 turns, 60 min   | nothing          |
-| The whole 10-turn game and the 2025-2027 game (11 turns), as someone who owns them | `--game full`                        | 1000 turns, 240 min | nothing          |
-| Buying the Full Game with a pretend card, or a gift code, then playing it          | `--game purchase`                    | 80 turns, 30 min    | nothing          |
-| Playing another person: the tester starts a game and passes on its code            | `--game online`                      | 1000 turns, 300 min | the local server |
-| Joining a game with a code someone else gave                                       | `--game online --online-role join`   | as online           | the local server |
-| A ranked game: both sides search for one                                           | `--game online --online-role ranked` | as online           | the local server |
-| Signing in with a code sent by email, with any of the three roles                  | add `--sign-in email`                | as online           | server and mail  |
+| To test                                                                            | Use                                    | Limits              | Needs            |
+| ---------------------------------------------------------------------------------- | -------------------------------------- | ------------------- | ---------------- |
+| The free game, The Thaw (Era 1, 3 turns), and the tutorial                         | `--game free` (the default)            | 200 turns, 60 min   | nothing          |
+| The whole 10-turn game and the 2025-2027 game (11 turns), as someone who owns them | `--game full`                          | 1000 turns, 240 min | nothing          |
+| Buying the Full Game with a pretend card, or a gift code, then playing it          | `--game purchase`                      | 80 turns, 30 min    | nothing          |
+| Playing another person: the tester starts a game and passes on its code            | `playtest:online`                      | 1000 turns, 300 min | the local server |
+| Joining a game with a code someone else gave                                       | `playtest:online --online-role join`   | as above            | the local server |
+| A ranked game: both sides search for one                                           | `playtest:online --online-role ranked` | as above            | the local server |
+| Signing in with a code sent by email, with any of the three roles                  | `playtest:online --sign-in email`      | as above            | server and mail  |
+
+The `--game` rows go on the `playtest` command in "Run a round". The `playtest:online` rows are a command of their own;
+"The online game" shows how to start its server first.
 
 An online tester has the whole app, signed in, so the profile, sign-out and account deletion are within reach too. They
 are not asked to go there.
@@ -27,9 +30,19 @@ are not asked to go there.
 No round covers these: a real payment, a real person as the rival, a phone or the installed apps (testers play at the
 1280x800 desktop size).
 
-Each row has a test that plays its first steps with no AI, so it costs nothing. `pnpm --filter @terminal-dusk/app
-exec playwright test playtest` runs those that need nothing. The online ones are `packages/app/e2e-stack/playtest*.e2e.ts`;
-they skip, and say so, when the local server is not running.
+Each row has a test that plays its first steps with no AI, so it costs nothing (the tutorial has its own tests, outside
+the playtests). For the rows that need nothing, from the repo root:
+
+```
+pnpm --filter @terminal-dusk/app exec playwright test playtest
+```
+
+For the online rows, with the server started as in "The online game", from `packages/app` in the same Git Bash window
+(without the server they skip, and say so):
+
+```
+pnpm exec node ../../tools/stack-lock.mjs playwright test -c playwright.stack.config.ts playtest
+```
 
 ## Run a round
 

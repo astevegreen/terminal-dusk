@@ -27,6 +27,8 @@ export type RivalReport = {
 };
 
 export type Rival = {
+  /** Its account's address. */
+  email: string;
   /** The invite code the tester is given, when the rival started the game (the "join" role). */
   code: string | null;
   /** Leaves the game, removes the rival's account and says how it went. Never throws. */
@@ -188,6 +190,7 @@ export async function startRival(o: {
       report,
     });
     return {
+      email: account.email,
       code,
       stop: async () => {
         await close();
