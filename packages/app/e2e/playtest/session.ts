@@ -3,6 +3,7 @@
 import { existsSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { GameKind } from "./games.ts";
 
 export const GAME_SERVER_SCRIPT = fileURLToPath(new URL("gameServer.ts", import.meta.url));
 
@@ -10,8 +11,10 @@ export const GAME_SERVER_SCRIPT = fileURLToPath(new URL("gameServer.ts", import.
 export type AiTier = "easy" | "medium" | "hard";
 
 export type GameServerSettings = {
-  /** The page the tester starts on: the built app's home, or the owner page for the full game. */
+  /** The page the tester starts on: the built app's home, or the owner's or buyer's page (serve.ts). */
   gameUrl: string;
+  /** Which game it is: it decides what the page's stand-ins answer (paddleStandIn.ts) and the tester's errand. */
+  kind?: GameKind;
   outDir: string;
   closed?: boolean;
   imgWidth?: number;
@@ -25,6 +28,7 @@ export type GameServerSettings = {
 /** The game server's own settings (see gameServer.ts); the caller adds the OS environment. */
 export function gameServerVars(s: GameServerSettings): Record<string, string> {
   const env: Record<string, string> = { PLAYTEST_GAME_URL: s.gameUrl, PLAYTEST_OUT_DIR: s.outDir };
+  if (s.kind) env["PLAYTEST_GAME"] = s.kind;
   if (s.imgWidth) env["PLAYTEST_IMG_WIDTH"] = String(s.imgWidth);
   if (s.stallLimit) env["PLAYTEST_STALL_LIMIT"] = String(s.stallLimit);
   if (s.plant) env["PLAYTEST_PLANT"] = s.plant;

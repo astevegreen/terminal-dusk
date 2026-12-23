@@ -1,6 +1,9 @@
 // Who the AI playtester is. Nothing here may describe the game: the tester learns it only from the screen, like a
 // first-time player. The debrief, asked once the game is closed, names what it checks against the logged state.
 
+import { GIFT_CODE, TEST_CARD } from "../buyer/shop.ts";
+import type { GameKind } from "./games.ts";
+
 export const PERSONAS: Record<string, string> = {
   newcomer:
     "You play casual board games with friends and puzzle games on your phone. You have never played a strategy game " +
@@ -41,6 +44,18 @@ export const PLAY_PROMPT = [
   "do not stop early just because you feel you have enough feedback to report.",
   "When you do quit, give the reason and then stop. Quitting is useful to your friend, not a failure.",
 ].join("\n");
+
+const PURCHASE_ERRAND = [
+  "One more thing: part of it is free, and there is a full version to buy. Your friend asks you to get the full",
+  "version as you try it, and to say how that went. It is a practice shop: no real money moves, and you must never use",
+  `a real card. To pay, use the pretend card ${TEST_CARD}, any later date, any 3 digits and any made-up email.`,
+  `Your friend also gave you a gift code you may use instead: ${GIFT_CODE}. Pick whichever you would rather do.`,
+  "Once you have the full version, check that you really have it, then look around or play as you like.",
+].join("\n");
+
+/** What a tester is asked to do: the same for every game, and in the purchase game also to get the full version. */
+export const playPrompt = (game: GameKind | undefined): string =>
+  game === "purchase" ? `${PLAY_PROMPT}\n${PURCHASE_ERRAND}` : PLAY_PROMPT;
 
 export const DEBRIEF_PROMPT = [
   "Your play session is over now; the game is closed. Your friend asks how it went.",

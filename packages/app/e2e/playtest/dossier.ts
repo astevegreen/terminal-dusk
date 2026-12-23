@@ -38,7 +38,10 @@ export type Summary = {
   plant?: { id: string; planted?: number };
 };
 export type LoadedTester = { name: string; summary: Summary | null; signals: Signals | null; actions: Action[] };
-export type LoadedRound = { round: { arc?: unknown; agreement?: unknown }; testers: LoadedTester[] };
+export type LoadedRound = {
+  round: { arc?: unknown; agreement?: unknown; opts?: { game?: string } };
+  testers: LoadedTester[];
+};
 
 /** Reads a round folder: round.json, and each tester folder holding a summary.json. */
 export function loadRound(roundDir: string): LoadedRound {
@@ -60,7 +63,8 @@ export function loadRound(roundDir: string): LoadedRound {
 /** The logged state an agent needs to check a complaint, without the noise. */
 export function brief(t: Truth | null | undefined) {
   if (!t) return null;
-  if (!t.inGame) return { inGame: false, screen: t.screen ?? null };
+  const bought = t.bought ? { bought: t.bought } : {};
+  if (!t.inGame) return { inGame: false, screen: t.screen ?? null, ...bought };
   return {
     inGame: true,
     screen: t.screen ?? null,
@@ -75,6 +79,7 @@ export function brief(t: Truth | null | undefined) {
     decisionKind: t.decisionKind ?? null,
     handCount: t.handCount ?? null,
     lastLog: t.lastLog ?? null,
+    ...bought,
   };
 }
 
@@ -110,7 +115,14 @@ export type DossierTester = {
   lastState: ReturnType<typeof brief>;
   complaints: Complaint[];
 };
-export type Dossier = { runs: number; arc: unknown; agreement: unknown; testers: DossierTester[] };
+export type Dossier = {
+  runs: number;
+  /** The round's --game (games.ts). */
+  game: string | null;
+  arc: unknown;
+  agreement: unknown;
+  testers: DossierTester[];
+};
 
 function complaintsOf(id: string, t: LoadedTester): Complaint[] {
   const s = t.summary ?? {};
@@ -160,5 +172,11 @@ export function buildDossier({ round, testers }: LoadedRound): Dossier {
       complaints: complaintsOf(id, t),
     };
   });
-  return { runs: out.length, arc: round.arc ?? null, agreement: round.agreement ?? null, testers: out };
+  return {
+    runs: out.length,
+    game: round.opts?.game ?? null,
+    arc: round.arc ?? null,
+    agreement: round.agreement ?? null,
+    testers: out,
+  };
 }

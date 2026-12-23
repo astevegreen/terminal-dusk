@@ -54,6 +54,17 @@ const run: Action[] = [
 ];
 
 describe("signals of one run", () => {
+  it("logs when a purchase tester reached the checkout and got the game, with no game played (#1238)", () => {
+    const shop: Action[] = [
+      { step: 1, tool: "look", truth: { inGame: false, screen: "home", uiHash: "h" } },
+      { step: 2, tool: "click", truth: { inGame: false, screen: "dialog: Checkout", uiHash: "c" } },
+      { step: 3, tool: "click", truth: { inGame: false, screen: "home", uiHash: "b", bought: "paid" } },
+    ];
+    expect(computeSignals(shop).arc).toMatchObject({ checkout: 2, bought: 3 });
+    const { arc } = computeSignals(run);
+    expect([arc["checkout"], arc["bought"]]).toEqual([undefined, undefined]);
+  });
+
   it("reads the arc of a whole game, its last state and whether the human won", () => {
     const { arc } = computeSignals(run, { ended: "quit" });
     expect(arc).toMatchObject({

@@ -4,9 +4,12 @@
 // uses. The game server (AI testers) and the human runner (the owner) share it, so both logs read alike.
 import { chromium } from "@playwright/test";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
+import { SHOP_KEY } from "../buyer/shop.ts";
 import { fixRandom, instantMoves } from "../start.ts";
 import { VIEWPORT } from "./coords.ts";
+import type { GameKind } from "./games.ts";
 import { allowedRequest } from "./network.ts";
+import { pageRoutes } from "./paddleStandIn.ts";
 import { plantScript } from "./plants.ts";
 import type { AiTier } from "./session.ts";
 import type { Truth } from "./signals.ts";
@@ -43,6 +46,8 @@ export async function settle(p: Page, ms = SETTLE_MS): Promise<void> {
 
 export type OpenGame = {
   gameUrl: string;
+  /** The purchase game's payment script is answered by the harness (paddleStandIn.ts). */
+  kind?: GameKind;
   plant?: string | null;
   /** false opens a window a person plays in. */
   headless?: boolean;
@@ -57,8 +62,11 @@ export async function openGame(o: OpenGame): Promise<{ browser: Browser; context
   const browser = await chromium.launch({ headless: o.headless ?? true });
   const context = await browser.newContext({ viewport: VIEWPORT });
   const origin = new URL(o.gameUrl).origin;
+  const routes = pageRoutes(o.kind);
   await context.route("**/*", (route) => {
     const url = route.request().url();
+    const own = routes.find((r) => r.url === url);
+    if (own) return route.fulfill({ contentType: own.contentType, body: own.body });
     if (allowedRequest(url, origin)) return route.continue();
     o.pending.blocked.push(url);
     return route.abort();
@@ -86,7 +94,7 @@ export async function openGame(o: OpenGame): Promise<{ browser: Browser; context
  */
 export async function readTruth(page: Page): Promise<Truth> {
   try {
-    return await page.evaluate(() => {
+    return await page.evaluate((shopKey) => {
       const visible = (el: Element | null | undefined): el is HTMLElement =>
         !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
       const dialogs = [...document.querySelectorAll('[role="dialog"], [role="alertdialog"], dialog[open]')].filter(
@@ -112,6 +120,7 @@ export async function readTruth(page: Page): Promise<Truth> {
       for (let i = 0; i < raw.length; i++) h = (Math.imul(h, 31) + (raw.codePointAt(i) ?? 0)) | 0;
       const chip = document.querySelector(".side-chip-you")?.closest<HTMLElement>(".side-chip");
       const side = chip?.dataset["side"] === "lio" || chip?.dataset["side"] === "sae" ? chip.dataset["side"] : null;
+      const purchase = sessionStorage.getItem(shopKey);
       const planted = (globalThis as { __playtestPlanted?: number }).__playtestPlanted;
       return {
         inGame: probe !== null,
@@ -120,8 +129,9 @@ export async function readTruth(page: Page): Promise<Truth> {
         side,
         ...probe,
         ...(planted === undefined ? {} : { planted }),
+        ...(purchase === null ? {} : { bought: (JSON.parse(purchase) as { source: "paid" | "gift" }).source }),
       };
-    });
+    }, SHOP_KEY);
   } catch (err) {
     return { error: err instanceof Error ? err.message : String(err) };
   }

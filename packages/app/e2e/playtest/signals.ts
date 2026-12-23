@@ -18,6 +18,9 @@ export type Truth = Partial<PlaytestTruth> & {
   side?: "lio" | "sae" | null;
   /** How many changes a planted problem made (plants.ts); absent with no plant. */
   planted?: number;
+  /** In the purchase game, how the tester got the Full Game (e2e/buyer/shop.ts); absent before. "paid" is logged from
+   *  the payment on, a few seconds before the app can see it, as when a real payment's confirmation is on its way. */
+  bought?: "paid" | "gift";
   error?: string;
 };
 
@@ -97,6 +100,8 @@ export const MILESTONES: [string, Test][] = [
   ["eraChange", (t, p) => both(t, p) && p.era != null && t.era != null && t.era !== p.era],
   ["firstScoring", (t, p) => both(t, p) && num(p.score) !== null && num(t.score) !== null && t.score !== p.score],
   ["firstCrisis", crisis],
+  ["checkout", (t) => t.screen === "dialog: Checkout"],
+  ["bought", (t) => t.bought !== undefined],
   ["gameOver", (t) => t.inGame === true && t.status === "over"],
 ];
 
