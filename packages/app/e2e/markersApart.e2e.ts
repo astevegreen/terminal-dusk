@@ -4,6 +4,7 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { startOnWholeMap, zoomDeep } from "./deepZoom.ts";
+import { pulsesDone } from "./measure.ts";
 
 type Box = { left: number; top: number; right: number; bottom: number };
 
@@ -29,6 +30,7 @@ const EDGE = 4;
 
 /** Every pair of markers closer than GAP, and every marker closer than EDGE to the view's edge, as sentences. */
 async function crowded(page: Page): Promise<string[]> {
+  await pulsesDone(page);
   const { named, view } = await markers(page);
   const found: string[] = [];
   for (let i = 0; i < named.length; i++) {

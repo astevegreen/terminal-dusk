@@ -39,6 +39,35 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 
 - The Close button in a Contingency deck's list (`.deck-close`, `packages/app/src/game/contingencyStacks.css`) is the
   browser's plain white button, not the era's. [23 Dec 2026, screenshots for playtest round 3]
+- The rival's move gets no summary line when its lead card's event runs straight on from the player's own last action
+  (4 of 23 rival moves in three filmed games): with no `cardPlayed` event, `moveSummary.ts` can't tell it from the
+  event of a rival card the player played. The same when the rival plays one of the player's cards with its event
+  first: the player's spending starts the move. The events still play one at a time. [23 Dec 2026, playtest round 3]
+- When the player's own lead card is a rival's card whose event gives the player points, the banner sums up the rival's
+  part ("SAE played for 2 points: …") while the player spends theirs (`moveActor.ts`, `ownPlayAfter`): no event marks
+  where one lead card ends and the next starts. [23 Dec 2026, reviewer, playtest round 3]
+- On a very wide window (such as 2560x1080) the map tools become a side block, so the rival's move summary may lie over
+  countries in the map's top right corner (`lastingChips.css`, `.move-notes` from 1200 px). Read in the code, not
+  seen. [23 Dec 2026, architect, playtest round 3]
+- On a phone, a yes/no's card whose answers have their own lines lies over the map tools' "Whole map" while the lasting
+  chips' row is up, so the button can't be tapped until the question is answered. It is so on main as well (seed 6's
+  Easy game, "Fund the reformers?"). Without the chips' row, the same tall card hides most of the rival's move summary. With several
+  long chips the summary beside them can also wrap them to a second line, which moves the tools down (by arithmetic).
+  `closedRegion` in `e2e/states/era1Route.ts` steps round it; drop that when fixed. [23 Dec 2026, #1252]
+- CI's unit tests failed once with "window is not defined" from React's scheduler: a test leaves React work queued when
+  its page is torn down. Not reproduced in two full local runs. First suspect: the 400-frame test in
+  `lastingNotes.dom.test.tsx`, which renders and unmounts outside `act`. [23 Dec 2026, #1252]
+- On a phone screen about 340 px tall (a browser with its bars showing), the summary of the rival's move under the map
+  tools can lose its last lines, about 24 px, behind the folded card's tab or the answers when two of the tab, answers
+  and chips show (`lastingChips.css`). Sending it to the chips' row there would fix it. By arithmetic, not seen.
+  [23 Dec 2026, reviewer, #1252]
+- When the lasting chips' row on a phone goes or comes (or the summary that shares it under a yes/no), the map changes
+  height at once, so a quick second tap at Instant speed can land on a neighbouring country. A short guard on country
+  picks after a height change, like `NOTES_TAP_GUARD_MS` for the notes, would close it. Read in the code, not seen.
+  [23 Dec 2026, reviewer, playtest round 3]
+- The AI playtests run moves at Instant (`packages/app/e2e/playtest/page.ts`, `instantMoves`), so testers never see
+  the move player and report the bid's result and the rival's moves as not shown. Give a round a speed setting, and
+  show the tester the lines that played since their last look. [23 Dec 2026, playtest round 3]
 - Online, while an answer is being sent (`snapshot.answering`, `packages/app/src/online/OnlineGameView.tsx:121`) its
   question and buttons are gone and nothing says so: `waitingText` (`packages/app/src/game/turnCues.ts`) is null, as the
   player still counts as the side to move, so the thin banner shows the last log line, then nothing. Say there that the

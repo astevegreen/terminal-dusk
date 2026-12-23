@@ -292,7 +292,14 @@ Claude's choices, not the owner's words (Decision (architect) on #885):
 - A tap skips once it has done its own work on the screen (a menu opens, a card opens to read), so it never lands on a
   choice that the end of the move brings. Skip is a 44 px tap target, but only its face in the banner's row is drawn.
 - A replay plays only its next step, and nobody's events are hurried there; a jump of several steps shows at once.
-- With more than 12 beats waiting (a watcher whose tab slept), the oldest frames show at once, with no sound.
+- With more than 12 beats waiting for a spectator (whose tab slept), the oldest frames show at once, with no sound.
+  A player's own game never drops any: the AI's whole answer and the turn's end arrive while the player's own last
+  result still plays, and that result was lost (playtest round 3).
+- The summary of the rival's move ("SAE played Golden Shield for its event: Mexico +1.") stays until the player acts:
+  through the rival's secret lead pick, and when the move ends by giving the player points to spend. On a phone it
+  stands in the empty strip at the map's left, under the map tools, and scrolls inside itself when long: it covers no
+  country or details box and takes no height from the map. In the list view, beside the chips' row under a yes/no's card (one line high, scrolling), or with the folded card, the answers and
+  the lasting chips all showing, it stands in the chips' row instead. On a large screen it stands in the map's top right corner beside the map tools.
 - When the device asks for less motion, the menu says so and keeps the chosen speed for later.
 
 ## What stays the same

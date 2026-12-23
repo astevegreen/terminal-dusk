@@ -292,8 +292,19 @@
 .dm-details[data-grow="up"] .dm-details-box {
   bottom: calc(var(--map-plaque-h) / -2);
 }
+/* Above the facts, and there still when the box is held to a short map and scrolls (boxStyle, CountryDetails.tsx). */
+.dm-details-head {
+  position: sticky;
+  top: calc(-8 * var(--ui-px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(8 * var(--ui-px));
+  margin: calc(-4 * var(--ui-px)) 0 calc(4 * var(--ui-px));
+  background: var(--map-details-fill);
+}
 .dm-details-name {
-  margin: 0 0 calc(4 * var(--ui-px));
+  margin: 0;
   font-size: var(--map-details-name-size);
 }
 .dm-details-facts {

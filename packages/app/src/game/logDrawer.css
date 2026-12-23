@@ -6,7 +6,8 @@
    the map fits itself beside it (gameScreen.css). */
 .game .game-drawer {
   grid-column: 1;
-  grid-row: map-start / map-end;
+  /* From the row of a phone's move summary and chips, which it lies over: they never shorten it. */
+  grid-row: chips-start / map-end;
   justify-self: end;
   z-index: 3;
   box-sizing: border-box;

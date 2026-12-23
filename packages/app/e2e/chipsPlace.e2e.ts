@@ -108,6 +108,30 @@ for (const size of SWEEP_SIZES.slice(0, 2)) {
   });
 }
 
+test("on a phone the chips and the move's summary share their row: neither lies over the other or over the map", async ({
+  browser,
+  baseURL,
+}) => {
+  const page = await chipsPage(browser, baseURL!, SWEEP_SIZES[0]!);
+  await page.evaluate(() => (window as unknown as { notesPage: NotesPage }).notesPage.aiMove());
+  const summary = page.getByTestId("move-summary");
+  await expect(summary).toBeVisible();
+  const line = (await summary.boundingBox())!;
+  const map = (await page.locator(".dm").boundingBox())!;
+  expect(line.height).toBeGreaterThanOrEqual(44);
+  expect(line.y + line.height).toBeLessThanOrEqual(map.y + 1);
+  const chips = await page
+    .locator(".lasting-chip")
+    .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
+  expect(chips).toHaveLength(3);
+  for (const chip of chips) {
+    expect(chip.height).toBeGreaterThanOrEqual(44);
+    expect(chip.bottom).toBeLessThanOrEqual(map.y + 1);
+    expect(chip.left).toBeGreaterThanOrEqual(line.x + line.width);
+  }
+  await page.context().close();
+});
+
 test("the chips keep their 44 px size and a tap opens the card, on a phone and a large screen", async ({
   browser,
   baseURL,

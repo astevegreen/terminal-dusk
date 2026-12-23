@@ -7,6 +7,7 @@ import { expect } from "@playwright/test";
 import type { Locator, Page, TestInfo } from "@playwright/test";
 import { firstDeckCardName, firstDeckCardQuestion, firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import {
+  reachable,
   answerOnce,
   closeReveal,
   closeOpeningPanel,
@@ -201,12 +202,16 @@ async function aiHeld(walk: Walk): Promise<void> {
 }
 
 /** A region Escalation has closed, on the whole map where its label says so, the first time one is closed: it opens
- *  again when Escalation falls at the turn's end, so it is looked for at every step. */
+ *  again when Escalation falls at the turn's end, so it is looked for at every step. A tall yes/no card beside the
+ *  chips' row lies over "Whole map" on a phone (docs/follow-ups.md): then it is looked for at the next step, and a walk
+ *  that never checks it still fails (stateChecks.ts `finish`). */
 async function closedRegion(walk: Walk): Promise<void> {
   const { page } = walk;
   if (!unseen(walk, "closed region") || (await page.locator(".dm-label-closed").count()) === 0) return;
   const map = page.getByTestId("map-area");
-  await map.getByRole("button", { name: "Whole map", exact: true }).click();
+  const whole = map.getByRole("button", { name: "Whole map", exact: true });
+  if (page.viewportSize()!.width < 1200 && (await yesOrNo(page)) && !(await reachable(whole))) return;
+  await whole.click();
   await expect(map.locator(".dm-label-closed")).toBeVisible();
   await check(walk, "closed region");
 }

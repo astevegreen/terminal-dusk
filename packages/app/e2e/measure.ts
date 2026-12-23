@@ -21,6 +21,25 @@ export const backgroundAlpha = (locator: Locator): Promise<number> =>
     return parts.length === 4 ? Number(parts[3]) : 1;
   });
 
+/**
+ * Waits until no country is pulsing. The countries of the rival's last move pulse for a moment (markers.css, dm-pulse),
+ * drawn up to 1.15 times their size, and stay outlined until the player acts; a test that measures how far apart the
+ * countries stand asks about their resting size.
+ */
+export const pulsesDone = (page: Page): Promise<void> =>
+  expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          document
+            .getAnimations()
+            .filter(
+              (a) => a instanceof CSSAnimation && a.animationName.startsWith("dm-pulse") && a.playState === "running",
+            ).length,
+      ),
+    )
+    .toBe(0);
+
 /** The map's countries and region names covered by something outside the map: a country at its marker's centre, a
  *  region at its name's first and last letters. */
 export const coveredOnMap = (page: Page, panelTestId?: string): Promise<string[]> =>
