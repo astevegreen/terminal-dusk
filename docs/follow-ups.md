@@ -43,6 +43,9 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   (4 of 23 rival moves in three filmed games): with no `cardPlayed` event, `moveSummary.ts` can't tell it from the
   event of a rival card the player played. The same when the rival plays one of the player's cards with its event
   first: the player's spending starts the move. The events still play one at a time. [23 Dec 2026, playtest round 3]
+- When the player's own lead card is a rival's card whose event gives the player points, the banner sums up the rival's
+  part ("SAE played for 2 points: …") while the player spends theirs (`moveActor.ts`, `ownPlayAfter`): no event marks
+  where one lead card ends and the next starts. [23 Dec 2026, reviewer, playtest round 3]
 - The AI playtests run moves at Instant (`packages/app/e2e/playtest/page.ts`, `instantMoves`), so testers never see
   the move player and report the bid's result and the rival's moves as not shown. Give a round a speed setting, and
   show the tester the lines that played since their last look. [23 Dec 2026, playtest round 3]
