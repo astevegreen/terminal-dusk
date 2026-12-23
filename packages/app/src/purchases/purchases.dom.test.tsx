@@ -281,10 +281,11 @@ describe("coming back from the payment page (#685)", () => {
       await act(async () => timers.fire());
       await settle();
     }
-    expect(screen.textContent).toContain("your purchase is still being processed");
+    expect(screen.textContent).toContain("Your purchase is still being processed");
+    expect(screen.textContent).not.toMatch(/placeholder/i);
     fake.answerNext(OWNS);
     await press("Restore purchase");
-    expect(screen.textContent).not.toContain("your purchase is still being processed");
+    expect(screen.textContent).not.toContain("Your purchase is still being processed");
   });
 
   it("says nothing once the purchase is there", async () => {

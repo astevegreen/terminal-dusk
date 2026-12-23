@@ -144,6 +144,7 @@ export async function startRival(o: {
       online: account.online,
       pending: { dialogs: [], pageErrors: report.problems, blocked: [] },
       seed: o.seed,
+      instant: true,
     });
     browser = opened.browser;
     const { page } = opened;

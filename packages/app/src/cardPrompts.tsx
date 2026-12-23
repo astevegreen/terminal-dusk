@@ -29,7 +29,11 @@ export function bothChooseNote(decision: PromptProps["decision"]): string | unde
 /** The yes/no card's two halves: Yes and No, each with the card's own line for it when its rules text has one. */
 export function YesNoPrompt(props: Readonly<PromptProps>) {
   const card = askingCard(props.stack);
-  const lines = answerLines(card, props.decision.side, card === undefined ? undefined : props.rules?.(card));
+  const now = props.modifiers && {
+    modifiers: props.modifiers,
+    together: props.decision.simultaneousGroup !== undefined,
+  };
+  const lines = answerLines(card, props.decision.side, card === undefined ? undefined : props.rules?.(card), now);
   const choices: Choice[] = [
     { text: "Yes", half: "yes", ...(lines && { line: lines.yes }), value: { kind: "yesNo", yes: true } },
     { text: "No", half: "no", ...(lines && { line: lines.no }), value: { kind: "yesNo", yes: false } },

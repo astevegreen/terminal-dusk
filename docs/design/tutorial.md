@@ -87,7 +87,9 @@ Hong Kong's points can clear Taiwan, and cards such as Rwandan Genocide make spe
 number of points and every place a line quotes is filled in from the game at the moment the line shows. Chapter
 1's "(Taiwan)" names the countries where LIO then has influence. If there are none, the line drops its
 own-influence part and reads "You can place next to the United States (Mexico, Cuba, Canada)." (owner, 27 Nov
-2026, in chat: "1", to dropping that part). The
+2026, in chat: "1", to dropping that part). While LIO is spending points, the places a line lists leave out any
+country those points can't pay for (one SAE controls costs 2), and where that is all of them the list reads "none you
+can pay for now" (playtest round 4, 23 Dec 2026; Claude's words, not the owner's). The
 points use what the play really has: for example chapter 2's "4 to spend", chapter 3's arithmetic, chapter 4's "4
 points" and the result it gives, chapter 5's "2 points" and chapter 6's "All 3 points". The rest of each line stays
 as written. The country chapter 4 names as its "stability-2 country" (Crimea) is filled in the same way (#1080):

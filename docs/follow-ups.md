@@ -65,9 +65,9 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   height at once, so a quick second tap at Instant speed can land on a neighbouring country. A short guard on country
   picks after a height change, like `NOTES_TAP_GUARD_MS` for the notes, would close it. Read in the code, not seen.
   [23 Dec 2026, reviewer, playtest round 3]
-- The AI playtests run moves at Instant (`packages/app/e2e/playtest/page.ts`, `instantMoves`), so testers never see
-  the move player and report the bid's result and the rival's moves as not shown. Give a round a speed setting, and
-  show the tester the lines that played since their last look. [23 Dec 2026, playtest round 3]
+- AI testers see a picture of a move's beats only when one is held a second or more
+  (`packages/app/e2e/playtest/watching.ts`): the rival's quick beats (0.7 s) go by unseen, where a player would read
+  them. Show the tester the lines that played since their last look. [23 Dec 2026, playtest round 3]
 - Online, while an answer is being sent (`snapshot.answering`, `packages/app/src/online/OnlineGameView.tsx:121`) its
   question and buttons are gone and nothing says so: `waitingText` (`packages/app/src/game/turnCues.ts`) is null, as the
   player still counts as the side to move, so the thin banner shows the last log line, then nothing. Say there that the
@@ -108,6 +108,9 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   playtest round 2, F5]
 - A country the rival controls costs 2 points per influence, but the map shows that only after the tap; a tester
   found out from a pop-up after clicking Cuba. [19 Dec 2026, playtest round 2, F11]
+- The Full Game offer a locked entry opened keeps its buy button after the player has paid: `FullGameOffer` always draws
+  `BuyButton` (`packages/app/src/tutorial/FullGameOffer.tsx:25`), whatever `desk.owned` or a pending purchase says, and
+  its screen stays open once the game is owned. The account screen hides its own. [23 Dec 2026, playtest round 4]
 - `migrations/graphql.test.ts` only proves "no data" while the pg_graphql extension is off (as on the stack today); if the extension is ever enabled, add a function (RPC) field to its query and mutation and make it fail while the extension is unexpectedly on. [11 Dec 2026, #1057]
 
 ## Tests and tooling

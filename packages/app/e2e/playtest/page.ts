@@ -1,7 +1,8 @@
 // The instrumented game page every runner plays on: the app in Chromium at the desktop size, with every request off
-// the app's own server (and, online, its server stack) blocked, the page's random numbers fixed from a logged seed, moves at Instant, the AI's
-// difficulty chosen, an optional planted problem, and the harness-only read of the game ("truth") that signals.ts
-// uses. The game server (AI testers) and the human runner (the owner) share it, so both logs read alike.
+// the app's own server (and, online, its server stack) blocked, the page's random numbers fixed from a logged seed,
+// moves at Normal speed as a new player has them (a scripted player's at Instant), the AI's difficulty chosen, an
+// optional planted problem, and the harness-only read of the game ("truth") that signals.ts uses. The game server (AI
+// testers) and the human runner (the owner) share it, so both logs read alike.
 import { readFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
@@ -15,6 +16,7 @@ import { pageRoutes } from "./paddleStandIn.ts";
 import { plantScript } from "./plants.ts";
 import type { AiTier, OnlinePlay } from "./session.ts";
 import type { Truth } from "./signals.ts";
+import { ONLINE_START_MS, watchMove } from "./watching.ts";
 
 export const SETTLE_MS = 250; // after input, let a move or an effect play before the next look
 export const FIRST_SETTLE_MS = 500; // after the page loads
@@ -57,6 +59,8 @@ export type OpenGame = {
   beforeLoad?: (context: BrowserContext) => Promise<void>;
   seed?: number;
   tier?: AiTier;
+  /** Moves show at once, for a script that plays: nobody is watching them. */
+  instant?: boolean;
   online?: OnlinePlay;
 };
 
@@ -104,7 +108,7 @@ async function openPage(browser: Browser, o: OpenGame): Promise<{ context: Brows
   if (o.beforeLoad) await o.beforeLoad(context);
   const page = await context.newPage();
   if (o.seed !== undefined) await fixRandom(page, o.seed);
-  await instantMoves(page);
+  if (o.instant) await instantMoves(page);
   if (o.tier) await page.addInitScript(([key, tier]) => localStorage.setItem(key, tier), [TIER_KEY, o.tier] as const);
   if (o.online?.sessionFile) await signIn(page, o.online.sessionFile);
   page.on("dialog", (d) => {
@@ -115,6 +119,24 @@ async function openPage(browser: Browser, o: OpenGame): Promise<{ context: Brows
   await page.goto(o.gameUrl, { waitUntil: "load" });
   await settle(page, FIRST_SETTLE_MS);
   return { context, page };
+}
+
+/** What the banner says of the move playing now, or null when none plays (or the page can't be read). */
+export function beatPlaying(page: Page): Promise<string | null> {
+  return page
+    .evaluate(() => document.querySelector<HTMLElement>('[data-testid="move-beat"]')?.innerText ?? null)
+    .catch(() => null);
+}
+
+/** Watches the move an input set off, as a player would; calls `picture` for each moment held to be read. */
+export function watchPlaying(page: Page, picture: () => Promise<void>, online = false): Promise<void> {
+  return watchMove({
+    startsWithin: online ? ONLINE_START_MS : 0,
+    beat: () => beatPlaying(page),
+    sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
+    now: () => Date.now(),
+    picture,
+  });
 }
 
 /**

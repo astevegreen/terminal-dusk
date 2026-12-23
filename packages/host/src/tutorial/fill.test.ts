@@ -113,6 +113,47 @@ describe("each slot, filled from a real game frame", () => {
   });
 });
 
+describe("the places a line lists while points are being spent (playtest round 4)", () => {
+  // The start frame, past its opening: only those it names are SAE's.
+  const played = { ...start.view.public };
+  delete played.opening;
+  const spending = (points: number, controlled: string[]): Frame => ({
+    ...start,
+    decision: {
+      id: "d1",
+      side: "lio",
+      kind: "chooseAction",
+      options: { points, actions: ["place"], targets: [] },
+    },
+    view: {
+      ...start.view,
+      public: {
+        ...played,
+        influence: start.view.public.influence!.map((e: InfluenceEntry) => ({
+          ...e,
+          sae: controlled.includes(e.country) ? 20 : 0,
+        })),
+      },
+    },
+  });
+  const line = "({homeNeighbours:lio}) ({influenceIn:lio})";
+
+  it("leaves out a country SAE controls when 1 point can't pay its cost of 2", () => {
+    expect(fill(line, spending(1, ["mexico", "cuba"]))).toBe("(Canada) (Taiwan)");
+    expect(fill(line, spending(1, ["taiwan"]))).toBe("(Mexico, Cuba, Canada) (none you can pay for now)");
+  });
+
+  it("lists it when the points pay for it", () => {
+    expect(fill(line, spending(2, ["mexico", "cuba"]))).toBe("(Mexico, Cuba, Canada) (Taiwan)");
+  });
+
+  it("says so, and never throws, when the points pay for none of them", () => {
+    expect(fill("({homeNeighbours:lio})", spending(1, ["mexico", "cuba", "canada"]))).toBe(
+      "(none you can pay for now)",
+    );
+  });
+});
+
 describe("interveneExample: a stability-2 country the learner can pick (#1080)", () => {
   const menu = deepFreeze(
     learnerFrameWhere(

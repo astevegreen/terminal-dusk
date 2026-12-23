@@ -30,5 +30,5 @@ export const PURCHASE_REFUSAL: Record<PurchaseRefusal, string> = {
 /** What the home screen says after a return from the payment page, while the purchase isn't there yet. */
 export const ARRIVAL: Record<Exclude<PurchaseArrival, "none">, string> = {
   waiting: "Looking for your new purchase…",
-  late: "Placeholder: your purchase is still being processed. Press Restore purchase.",
+  late: "Your purchase is still being processed. Press Restore purchase.",
 };

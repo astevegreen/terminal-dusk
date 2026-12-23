@@ -4,6 +4,7 @@
 // opens whole when tapped; Pass, Stop realigning and a discard of two from the rival's hand answer from the card.
 import { firstDeckCardRules, firstDeckQuestionCards } from "@terminal-dusk/host/first-deck";
 import { expect, test } from "@playwright/test";
+import type { ActiveModifier } from "@terminal-dusk/engine";
 import type { Page, TestInfo } from "@playwright/test";
 import type { CardsChange, CardsPage } from "./cards/cards.tsx";
 import { answerLines } from "../src/answerLines.ts";
@@ -50,47 +51,64 @@ function problemsOf({ id, split, found, box, room, scrolls, halves }: Measured):
   ];
 }
 
-test("every yes/no card's decision card lies wholly between the strips, with no scroll and answers of 44 px", async ({
-  page,
-}) => {
-  await openCardsPage(page);
-  const cards = firstDeckQuestionCards.map((id) => ({
-    id,
-    split: answerLines(id, "lio", firstDeckCardRules(id)) !== undefined,
-  }));
-  const measured: Measured[] = await page.evaluate((list) => {
-    const cardsPage = (window as unknown as { cardsPage: CardsPage }).cardsPage;
-    return list.map(({ id, split }) => {
-      cardsPage.show({ ask: "yesNo", asking: id, hand: [] });
-      const card = document.querySelector<HTMLElement>('[data-testid="decision"] .decision-card[data-size="big"]');
-      const r = card?.getBoundingClientRect() ?? new DOMRect();
-      const prompt = document.querySelector('[data-testid="prompt"]')?.getBoundingClientRect().bottom ?? 0;
-      const top = Math.max(document.querySelector(".game-top")!.getBoundingClientRect().bottom, prompt);
-      const buttons = [...(card?.querySelectorAll<HTMLElement>(".decision-halves > button") ?? [])];
-      return {
-        id,
-        split,
-        found: card !== null,
-        box: { top: r.top, bottom: r.bottom, left: r.left, right: r.right },
-        room: {
-          top,
-          bottom: document.querySelector('[data-testid="hand"]')!.getBoundingClientRect().top,
-          width: window.innerWidth,
-        },
-        scrolls: card !== null && card.scrollHeight > card.clientHeight + 1,
-        halves: buttons.map((button) => ({
-          text: button.textContent ?? "",
-          width: button.getBoundingClientRect().width,
-          height: button.getBoundingClientRect().height,
-          cut: button.scrollHeight > button.clientHeight + 1,
-          hasLine: button.querySelector(".answer-line") !== null,
-        })),
-      };
-    });
-  }, cards);
-  expect(measured.length).toBeGreaterThan(30);
-  expect(measured.flatMap(problemsOf)).toEqual([]);
-});
+const MODIFIED: { name: string; modifiers: ActiveModifier[] }[] = [
+  { name: "", modifiers: [] },
+  // Playtest round 4: each spend then also says what it is worth now, so the lines are at their longest.
+  {
+    name: ", its spends worth more now",
+    modifiers: [
+      {
+        mod: { hook: "opsValue", side: "both", add: 1 },
+        source: "e1-neu-007",
+        expires: { kind: "turnEnd", turn: 1 },
+      },
+    ],
+  },
+];
+for (const { name, modifiers } of MODIFIED)
+  test(`every yes/no card's decision card lies wholly between the strips, with no scroll and answers of 44 px${name}`, async ({
+    page,
+  }) => {
+    await openCardsPage(page);
+    await show(page, { modifiers });
+    const cards = firstDeckQuestionCards.map((id) => ({
+      id,
+      split: answerLines(id, "lio", firstDeckCardRules(id)) !== undefined,
+    }));
+    const measured: Measured[] = await page.evaluate((list) => {
+      const cardsPage = (window as unknown as { cardsPage: CardsPage }).cardsPage;
+      return list.map(({ id, split }) => {
+        cardsPage.show({ ask: "yesNo", asking: id, hand: [] });
+        const card = document.querySelector<HTMLElement>('[data-testid="decision"] .decision-card[data-size="big"]');
+        const r = card?.getBoundingClientRect() ?? new DOMRect();
+        const prompt = document.querySelector('[data-testid="prompt"]')?.getBoundingClientRect().bottom ?? 0;
+        const top = Math.max(document.querySelector(".game-top")!.getBoundingClientRect().bottom, prompt);
+        const buttons = [...(card?.querySelectorAll<HTMLElement>(".decision-halves > button") ?? [])];
+        return {
+          id,
+          split,
+          found: card !== null,
+          box: { top: r.top, bottom: r.bottom, left: r.left, right: r.right },
+          room: {
+            top,
+            bottom: document.querySelector('[data-testid="hand"]')!.getBoundingClientRect().top,
+            width: window.innerWidth,
+          },
+          scrolls: card !== null && card.scrollHeight > card.clientHeight + 1,
+          halves: buttons.map((button) => ({
+            text: button.textContent ?? "",
+            width: button.getBoundingClientRect().width,
+            height: button.getBoundingClientRect().height,
+            cut: button.scrollHeight > button.clientHeight + 1,
+            hasLine: button.querySelector(".answer-line") !== null,
+          })),
+        };
+      });
+    }, cards);
+    expect(measured.length).toBeGreaterThan(30);
+    expect(measured.some((m) => m.halves.some((h) => h.text.includes("now)")))).toBe(modifiers.length > 0);
+    expect(measured.flatMap(problemsOf)).toEqual([]);
+  });
 
 test("Chip Chokepoint shows Yes filled and No outlined, with its own line under each and a break between", async ({
   page,

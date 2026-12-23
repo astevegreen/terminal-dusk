@@ -79,8 +79,12 @@ describe("createOnlineGame: answering a both-sides decision just after the other
       return real(url, init);
     };
     r.fake.fetch = holdingFetch;
-    const answering: boolean[] = [];
-    r.game.subscribe(() => answering.push(r.game.getSnapshot().answering ?? false));
+    /** The seq of the frame shown each time the controls were unlocked. */
+    const unlockedAt: (number | undefined)[] = [];
+    r.game.subscribe(() => {
+      const { answering, frame } = r.game.getSnapshot();
+      if (!answering) unlockedAt.push(frame?.seq);
+    });
     const sent = r.game.answer(legalAnswers(ruleset, state, "lio")[0]!);
     await settle();
     expect(held).toHaveLength(1);
@@ -92,9 +96,9 @@ describe("createOnlineGame: answering a both-sides decision just after the other
     await sent;
     await settle();
     expect(r.game.getSnapshot().refusal).toBeNull();
-    expect(answering).not.toContain(false);
-    // The frame with Alice's answer unlocks them.
-    await poll(r);
+    // Only the frame with Alice's answer, read as soon as it is accepted, unlocks them.
     expect(r.game.getSnapshot().answering).toBe(false);
+    expect(unlockedAt.length).toBeGreaterThan(0);
+    expect(new Set(unlockedAt)).toEqual(new Set([r.fake.current().record.seq]));
   });
 });

@@ -65,6 +65,11 @@ function slotText(slot: string, arg: string, frame: Frame, ruleset: Ruleset): st
   const me = learner(frame);
   const card = () => live.cardIn(ruleset, arg);
   const names = (list: string[]) => (list.length > 0 ? list.join(", ") : fail(`{${slot}:${arg}} names no country.`));
+  // The places that the points now being spent pay for; "none ..." when they pay for none of them.
+  const places = (list: string[]) => {
+    const paid = live.payable(frame, sideOf(arg), list);
+    return list.length > 0 && paid.length === 0 ? live.NONE_PAYABLE : names(paid);
+  };
   switch (slot) {
     case "cardPoints":
     case "pointsAfter":
@@ -78,9 +83,9 @@ function slotText(slot: string, arg: string, frame: Frame, ruleset: Ruleset): st
     case "techRaceCost":
       return String(live.raceCost(view, sideOf(arg)));
     case "influenceIn":
-      return names(live.influenceIn(view, sideOf(arg)));
+      return places(live.influenceIn(view, sideOf(arg)));
     case "homeNeighbours":
-      return names(live.homeNeighbours(view, sideOf(arg)));
+      return places(live.homeNeighbours(view, sideOf(arg)));
     case "belowDraw": {
       // "0 below" and "above" are not approved words: the line's own words cover 4 points, and more has no words yet.
       const below = live.belowDraw(view, card(), me);
