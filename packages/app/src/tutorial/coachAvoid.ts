@@ -1,72 +1,106 @@
 // Keeps the coach panel off what it must not cover (#1081): the countries glowing for the player to tap, and off the
 // chips, banners and open cards that must not lie over its words. coachPlace.ts finds the place beside the piece a step
-// explains; this asks it again with those boxes added to what stays uncovered, and when its answer still lies on one,
-// looks over the whole clear area for the free spot nearest to where the panel would go. Plain geometry.
+// explains; this asks it again with those boxes added to what stays uncovered, and when its answer lies on one, cuts
+// the words short or hides many countries, looks over the whole clear area for the best free spot. Its whole text comes
+// first, then a place near the piece over few countries (playtest round 3). Plain geometry.
 import { MIN_BESIDE, overlaps, placeCoach } from "./coachPlace.ts";
 import type { Box, Place, Placing } from "./coachPlace.ts";
 
 /** How far apart the spots tried lie, in px. */
 const STEP = 8;
+/** What covering one country costs, as px further from the piece: the panel goes that much further off to spare it. */
+const COUNTRY_COST = 100;
+/** The parts of the whole panel's height tried, tallest first; a shorter panel scrolls. */
+const PARTS = [1, 0.9, 0.8, 0.7, 0.6, 0.5];
 
-const inside = (a: Box, b: Box): boolean =>
-  a.left >= b.left && a.top >= b.top && a.right <= b.right && a.bottom <= b.bottom;
-
-/** The heights tried, tallest first: the whole panel, then shorter ones down to MIN_BESIDE, which scroll. */
+/** The heights tried, tallest first: the whole panel, then shorter ones down to MIN_BESIDE. */
 function heightsFor(full: number): number[] {
-  const steps = [full, 0.8 * full, 0.6 * full, 0.45 * full, MIN_BESIDE];
-  return [...new Set(steps.map(Math.floor).filter((h) => h >= Math.min(MIN_BESIDE, full) && h <= full))];
+  const steps = [...PARTS.map((part) => part * full), MIN_BESIDE];
+  const kept = steps.map(Math.floor).filter((h) => h >= Math.floor(Math.min(MIN_BESIDE, full)) && h <= full);
+  return [...new Set(kept)];
 }
 
-/** The free spot nearest `anchor` for a panel `width` x `height`, or null. */
-function scan(input: Placing, blocked: readonly Box[], height: number): { left: number; top: number } | null {
-  const { area, width, target } = input;
-  const anchor = target
-    ? { x: (target.left + target.right) / 2, y: (target.top + target.bottom) / 2 }
-    : { x: area.right, y: area.top };
-  let best: { left: number; top: number; far: number } | null = null;
-  // Placed beside the piece, so the nearest free spot to it wins; with no piece, the top right corner.
+const panelAt = (left: number, top: number, width: number, height: number): Box => ({
+  left,
+  top,
+  right: left + width,
+  bottom: top + height,
+});
+
+/** How good a spot is, least best: its distance from the piece (or the top right corner), and the countries under it. */
+function costOf(panel: Box, { area, target }: Placing, countries: readonly Box[]): number {
+  const x = target ? (target.left + target.right) / 2 : area.right;
+  const y = target ? (target.top + target.bottom) / 2 : area.top;
+  const far = Math.hypot((panel.left + panel.right) / 2 - x, (panel.top + panel.bottom) / 2 - y);
+  return far + COUNTRY_COST * countries.filter((country) => overlaps(panel, country)).length;
+}
+
+type Spot = { left: number; top: number; cost: number };
+
+/** The best spot for a panel `height` tall that lies on none of `blocked`, or null. */
+function scan(input: Placing, blocked: readonly Box[], height: number, countries: readonly Box[]): Spot | null {
+  const { area, width } = input;
+  let best: Spot | null = null;
   for (let top = area.top; top + height <= area.bottom; top += STEP) {
+    const inRow = blocked.filter((b) => b.top < top + height && b.bottom > top);
     for (let left = area.left; left + width <= area.right; left += STEP) {
-      const panel: Box = { left, top, right: left + width, bottom: top + height };
-      if (!inside(panel, area) || blocked.some((b) => overlaps(panel, b)) || (target && overlaps(panel, target))) {
+      const panel = panelAt(left, top, width, height);
+      const hit = inRow.find((b) => overlaps(panel, b));
+      if (hit) {
+        // No spot is free before the box ends, so go on from the last step that still meets it.
+        left += Math.max(0, Math.ceil((hit.right - left) / STEP) - 1) * STEP;
         continue;
       }
-      const far = Math.hypot(left + width / 2 - anchor.x, top + height / 2 - anchor.y);
-      if (best === null || far < best.far) best = { left, top, far };
+      const cost = costOf(panel, input, countries);
+      if (best === null || cost < best.cost) best = { left, top, cost };
     }
   }
   return best;
 }
 
-/** Whether the panel as `place` puts it lies on none of `blocked`. */
-const clear = (input: Placing, place: Place, blocked: readonly Box[]): boolean => {
-  const panel: Box = {
-    left: place.left,
-    top: place.top,
-    right: place.left + input.width,
-    bottom: place.top + place.height,
-  };
-  return !blocked.some((b) => overlaps(panel, b));
+/** The tallest free place that lies on none of `boxes`, or null when not even a short panel fits. */
+function tallest(input: Placing, boxes: readonly Box[], countries: readonly Box[]): Place | null {
+  const keepOut = [...input.keepOut, ...boxes];
+  const blocked = input.target ? [...keepOut, input.target] : keepOut;
+  const full = Math.max(0, Math.min(input.height, input.area.bottom - input.area.top));
+  const near = placeCoach({ ...input, keepOut });
+  const nearPanel = panelAt(near.left, near.top, input.width, near.height);
+  const nearFree = !blocked.some((b) => overlaps(nearPanel, b));
+  const nearCost = costOf(nearPanel, input, countries);
+  for (const height of heightsFor(full)) {
+    const nearFits = nearFree && near.height >= height;
+    if (nearFits && !countries.some((country) => overlaps(nearPanel, country))) return near;
+    const spot = scan(input, blocked, height, countries);
+    if (nearFits && (spot === null || nearCost <= spot.cost)) return near;
+    if (spot) return { left: spot.left, top: spot.top, height, beside: input.target !== null };
+  }
+  return null;
+}
+
+/** What the panel keeps uncovered. */
+export type Avoid = {
+  /** Lists that differ only in how much of the countries they spare, most first: of these, the one that shows the most
+   *  of the words wins, and the first of two that show as much. */
+  spare: readonly (readonly Box[])[];
+  /** What to keep off when none of those has a free place, strictest first: the first with one decides. */
+  otherwise?: readonly (readonly Box[])[];
+  /** Countries it had better not cover: as few as it can. */
+  countries?: readonly Box[];
 };
 
-/**
- * Where the panel goes with `avoid` kept uncovered. Each entry of `avoid` is a list of boxes, strictest first (the
- * whole glowing countries, then only their middles): the first list for which a free place exists decides. With no
- * place free for any list, the place coachPlace.ts gives with nothing to avoid.
- */
-export function placeClear(input: Placing, avoid: readonly (readonly Box[])[]): Place {
-  for (const boxes of avoid) {
-    if (boxes.length === 0) continue;
-    const near = placeCoach({ ...input, keepOut: [...input.keepOut, ...boxes] });
-    const full = Math.max(0, Math.min(input.height, input.area.bottom - input.area.top));
-    // A sliver squeezed between the boxes is no place for words: it must be tall enough to read.
-    const readable = near.height >= Math.min(full, MIN_BESIDE);
-    if (readable && clear(input, near, boxes) && clear(input, near, input.keepOut)) return near;
-    const blocked = [...input.keepOut, ...boxes];
-    for (const height of heightsFor(full)) {
-      const spot = scan(input, blocked, height);
-      if (spot) return { left: spot.left, top: spot.top, height, beside: input.target !== null };
-    }
+/** Where the panel goes; with no place free for any list, the place coachPlace.ts gives with nothing to avoid. */
+export function placeClear(input: Placing, { spare, otherwise = [], countries = [] }: Avoid): Place {
+  const full = Math.max(0, Math.min(input.height, input.area.bottom - input.area.top));
+  let best: Place | null = null;
+  for (const boxes of spare) {
+    const place = tallest(input, boxes, countries);
+    if (place && (best === null || place.height > best.height)) best = place;
+    if (best && best.height >= full) return best;
+  }
+  if (best) return best;
+  for (const boxes of otherwise) {
+    const place = tallest(input, boxes, countries);
+    if (place) return place;
   }
   return placeCoach(input);
 }

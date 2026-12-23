@@ -1,6 +1,7 @@
 // The tutorial's coach panel (#642, #781; docs/design/screen-layout.md, "Tutorial coach"): the step's words beside the
 // piece of the screen they explain, with a ring round that piece. Next folds the panel and ring to a small "Coach" tab
-// for the current step, which opens again by itself at the next one; Skip ends the coaching for this game (owner's
+// for the current step, which opens again by itself at the next one; between steps, with nothing to say, it folds by
+// itself, and its tab brings back the last words (playtest round 3). Skip ends the coaching for this game (owner's
 // decision on #781). The ring is decoration; the panel names the piece for a screen reader. Where the two go is
 // coachLayout.ts's work.
 import type { Lesson } from "@terminal-dusk/host";
@@ -39,14 +40,22 @@ export type TutorialCoachProps = {
  * Era 1's scoring, so its last chapter's words arrive with the game's end and show there (#701).
  */
 export function TutorialCoach({ lesson, coaching: newest, seq, map, onSkip, gameOver }: Readonly<TutorialCoachProps>) {
-  const coaching = useHeldCoaching(newest, seq);
+  const held = useHeldCoaching(newest, seq);
+  // The last coaching with words, for the tab between steps, when the runner gives only the chapter's title.
+  const [said, setSaid] = useState<TutorialCoaching | null>(null);
+  if (held.text !== null && held !== said) setSaid(held);
+  const quiet = !held.over && held.text === null && held.aside === null;
+  const coaching = quiet && said !== null ? { ...said, step: held.step, piece: null } : held;
   // The step (and aside) the player folded the panel at. A new aside opens it again, so it is seen and announced; an
   // aside clearing leaves it folded (the runner clears one only as the step changes, which opens it anyway).
   const [foldedAt, setFoldedAt] = useState<{ step: string; aside: string | null } | null>(null);
-  const folded =
+  // The step after which the player opened the panel again to read its last words.
+  const [reopenedAt, setReopenedAt] = useState<string | null>(null);
+  const foldedByPlayer =
     foldedAt !== null &&
     foldedAt.step === coaching.step &&
     (coaching.aside === null || coaching.aside === foldedAt.aside);
+  const folded = quiet ? reopenedAt !== coaching.step : foldedByPlayer;
   const panel = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
@@ -64,7 +73,7 @@ export function TutorialCoach({ lesson, coaching: newest, seq, map, onSkip, game
     (folded ? tab : next).current?.focus();
   }, [folded]);
 
-  if (!coaching.over && coaching.text === null && coaching.chapter === null) return null;
+  if (quiet && said === null) return null;
   const about = coaching.piece === null ? null : pieceName(coaching.piece, map);
   return (
     <>
@@ -107,6 +116,7 @@ export function TutorialCoach({ lesson, coaching: newest, seq, map, onSkip, game
             ref={next}
             onClick={() => {
               pressed.current = true;
+              setReopenedAt(null);
               setFoldedAt({ step: coaching.step, aside: coaching.aside });
             }}
           >
@@ -121,6 +131,7 @@ export function TutorialCoach({ lesson, coaching: newest, seq, map, onSkip, game
           onClick={() => {
             pressed.current = true;
             setFoldedAt(null);
+            if (quiet) setReopenedAt(coaching.step);
           }}
         >
           Coach

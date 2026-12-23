@@ -2,7 +2,7 @@
 // The player text on the three faces that share the card-face code (cardFace.tsx): the decision card's asking card, the
 // revealed hand's panel and the lead cards panel. Each shows the card's player text (#917) with its exact rules text
 // behind "Full rules" (#918), the first deck's words for the card, not a stand-in.
-import type { GameEvent } from "@terminal-dusk/engine";
+import type { Decision, GameEvent } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { firstDeckCardPlayerText, firstDeckCardRules, firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -63,6 +63,32 @@ describe("the player text on the shared card face", () => {
     await tap(page.querySelector(".asking-card"));
     expect(page.querySelector('[data-testid="asking-card"]'), "it opens").not.toBeNull();
     expectFace(page.querySelector('[data-testid="asking-card"]')!);
+  });
+
+  it("is one button, not two, while the card in play asks for a realignment (playtest round 3)", async () => {
+    const realign: Decision = {
+      id: "realign",
+      side: "lio",
+      kind: "realign",
+      options: { attempts: 1, targets: ["e1"] },
+    };
+    const frame = withMap(baseFrame());
+    const asking: Frame = {
+      ...frame,
+      decision: realign,
+      view: {
+        ...frame.view,
+        public: {
+          ...frame.view.public,
+          inPlay: [card],
+          stack: [{ kind: "program", source: card, steps: [], next: 0, vars: [] }],
+          pending: [realign],
+        },
+      },
+    };
+    await render(<GameScreen frame={asking} {...props} onAnswer={() => {}} />);
+    const named = [...page.querySelectorAll("button")].filter((b) => b.textContent === cardName(card));
+    expect(named.map((b) => b.className)).toEqual(["played-tab-name"]);
   });
 
   it("shows on a card of the hand shown to the viewer", async () => {

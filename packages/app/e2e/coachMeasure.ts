@@ -22,6 +22,8 @@ export type Measured = {
   text: string;
   about: string | null;
   panel: Rect;
+  /** How much of the words lies past the panel's edge, to scroll to, in px. */
+  cut: number;
   ring: Rect | null;
   piece: Rect | null;
   bars: Rect[];
@@ -92,6 +94,7 @@ export async function measureSteps(page: Page): Promise<void> {
         text: target === withAside ? aside! : text!,
         about,
         panel: rect(panel),
+        cut: ((body) => body.scrollHeight - body.clientHeight)(panel.querySelector(".tutorial-coach-body")!),
         ring: ring.hidden ? null : rect(ring),
         piece: piece && rect(piece),
         bars: [...document.querySelectorAll(".game-top, .game-prompt, .game-bottom, .game-banner, .dm-tools")]

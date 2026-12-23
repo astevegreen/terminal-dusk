@@ -27,6 +27,11 @@
   border: 0;
   background: none;
 }
+/* Level with the panel in the middle of the screen (Game over), and later in the page, so its words are never under it
+   where a phone has no room for both side by side (playtest round 3); still under the open menu and the drawers. */
+.game-page:has(.end-panel) > .tutorial-coach {
+  z-index: 2;
+}
 .tutorial-coach [hidden] {
   display: none;
 }

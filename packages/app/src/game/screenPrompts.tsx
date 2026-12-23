@@ -26,11 +26,12 @@ export type PromptData = Pick<
 /** The decisions whose answers sit on the decision card with the card that asks (#776). */
 const ON_DECISION_CARD: ReadonlySet<Decision["kind"]> = new Set(["yesNo", "extraPlay", "realign", "discardCards"]);
 
-/** The card that asks, as the button on the decision card that opens it whole; none when no card's effect asks. */
-function askingButton({ frame, label, affiliation, points, rules, art }: Readonly<PromptData>): ReactNode {
+/** The card that asks, as the button on the decision card that opens it whole; none when no card's effect asks, or when
+ *  the card in play's tab right above it already names and opens the same card (a realignment; playtest round 3). */
+function askingButton({ frame, label, affiliation, points, rules, art, played }: Readonly<PromptData>): ReactNode {
   const waiting = frame.decision;
   const card = waiting && ON_DECISION_CARD.has(waiting.kind) ? askingCard(frame.view.public.stack) : undefined;
-  const chip = card === undefined ? undefined : chipsOf([card], label, points, affiliation)[0];
+  const chip = card === undefined || card === played ? undefined : chipsOf([card], label, points, affiliation)[0];
   return chip && <AskingCard key={chip.card} chip={chip} rules={rules} art={art} />;
 }
 

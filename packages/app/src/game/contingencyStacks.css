@@ -85,10 +85,11 @@
     transform: scale(1.5) rotate(0);
   }
 }
-/* The list a stack opens, above the strip at its left end. */
+/* The list a stack opens, above the strip at its left end, and above the answers there while a decision waits, such as
+   the bid's numbers it helps to choose between (playtest round 3; playedCard.css gives the lift). */
 .game .deck-sheet {
   position: absolute;
-  bottom: 100%;
+  bottom: calc(100% + var(--played-tab-lift));
   left: calc(4 * var(--ui-px));
   z-index: 3;
   box-sizing: border-box;

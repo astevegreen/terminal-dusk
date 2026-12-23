@@ -127,6 +127,31 @@ test("every step's panel is on screen beside its piece, never over it, with a ri
     await expect(gameOver.getByRole("button", { name })).toBeVisible();
   }
 
+  // The last lesson's words show with it, never under it and never over its buttons (playtest round 3).
+  const coach = page.locator(".tutorial-coach");
+  await expect(coach.locator(".coaching-text")).toBeVisible();
+  const spots = await page.evaluate(() => {
+    const words = document.querySelector(".tutorial-coach .tutorial-coach-body")!.getBoundingClientRect();
+    const at = document.elementFromPoint((words.left + words.right) / 2, (words.top + words.bottom) / 2);
+    const buttons = [...document.querySelectorAll(".end-panel button")].filter((b) => b.getClientRects().length > 0);
+    return {
+      wordsOnTop: at?.closest(".tutorial-coach") !== null && at !== null,
+      hidden: buttons
+        .filter((b) => {
+          const { left, right, top, bottom } = b.getBoundingClientRect();
+          return document.elementFromPoint((left + right) / 2, (top + bottom) / 2)?.closest(".tutorial-coach");
+        })
+        .map((b) => b.textContent),
+    };
+  });
+  expect(spots).toEqual({ wordsOnTop: true, hidden: [] });
+  await shoot(page, testInfo, "coach", "game-over");
+  if (page.viewportSize()!.width >= 1280) {
+    const boxOf = async (part: typeof coach) =>
+      (await part.evaluate((el) => el.getBoundingClientRect().toJSON())) as Rect;
+    expect(overlaps(await boxOf(coach), await boxOf(gameOver)), "beside the Game over panel").toBe(false);
+  }
+
   // Every step of every chapter showed, naming its own piece, in the lesson's order. The last step shows with the
   // game's end and is measured two frames later, so this waits for it (and fails with the steps that showed).
   const shown = async (): Promise<(string | null)[][]> => (await stepsOf(page)).map((s) => [s.chapter, s.about]);
@@ -136,6 +161,8 @@ test("every step's panel is on screen beside its piece, never over it, with a ri
     const where = `${step.chapter}: ${step.text.slice(0, 40)}`;
     expectPanel(step, page.viewportSize()!, where);
     expectRing(step, page.viewportSize()!, where);
+    // On a laptop there is always room for all of a step's words, so none is cut short to sit nearer its piece.
+    if (page.viewportSize()!.width >= 1280) expect(step.cut, `${where}: words cut off`).toBeLessThanOrEqual(1);
   }
 
   // An aside that happens to fire in this game (which ones do depends on the play) is a lesson line, and the panel
