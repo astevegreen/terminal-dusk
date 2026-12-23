@@ -24,9 +24,11 @@ const only = (g: Played, step: string, decision: string, answer: string) => {
 };
 
 describe("chapter 5, realigning", () => {
-  it("shows the Budapest Memorandum line alone, its points from the game; Credibility is taught on turn 1 (#1154)", () => {
+  it("shows which regions Escalation closes, then the Budapest Memorandum line, its points from the game; Credibility is taught on turn 1 (#1154)", () => {
     expect(text(game, "escalation-realign/0")).toBe(
-      "Play Budapest Memorandum for its 2 points and realign: each point is one attempt, on a country where SAE has " +
+      "At Escalation 3, Eastern Europe and Central Asia closes to interventions and realignments. At 4, East and " +
+        "South Asia closes as well, and at 5, Europe. Placing is never blocked.\n\n" +
+        "Play Budapest Memorandum for its 2 points and realign: each point is one attempt, on a country where SAE has " +
         "influence, in a region that is still open.",
     );
   });
@@ -171,14 +173,16 @@ const OPENING_ASIDE = lesson.asides!.find((a) => "decision" in a.when && a.when.
 const abilityAside = (a: { aside: string | null }): boolean => a.aside !== null && a.aside !== OPENING_ASIDE;
 
 describe("the opening's aside (#1073)", () => {
-  it("shows from the first bid prompt (#1080) through both sides' placings, and goes when chapter 1's first step shows", () => {
+  it("shows from the first bid prompt (#1080) until the learner places, when the words on placing take over", () => {
     const from = game.asides.findIndex((a) => a.aside === OPENING_ASIDE);
-    const until = game.asides.findIndex((a) => a.step === "opening/0");
+    const until = game.asides.findIndex((a) => a.step === "opening-influence/0");
+    const turn1 = game.asides.findIndex((a) => a.step === "opening/0");
     // The very first frame is LIO's bid prompt: its coach line has a body, before any bid is revealed.
     expect(from).toBe(0);
-    // At least one frame per opening placing, 7 a side; only the tracks hint shows (#1100), and it never limits answers.
-    expect(until - from).toBeGreaterThanOrEqual(14);
-    expect(game.asides.slice(from, until).every((a) => a.aside === OPENING_ASIDE && a.step === "tracks/0")).toBe(true);
+    // The words on placing then stay for at least one frame per opening placing of the learner's 7. No hint limits answers.
+    expect(until).toBeGreaterThan(from);
+    expect(turn1 - until).toBeGreaterThanOrEqual(7);
+    expect(game.asides.slice(from, until).every((a) => a.aside === OPENING_ASIDE && a.step === "sides/0")).toBe(true);
     expect(game.asides.slice(until).some((a) => a.aside === OPENING_ASIDE)).toBe(false);
     expect(game.asked.some((a) => a.decision === "bidContingency")).toBe(false);
   });

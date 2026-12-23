@@ -19,6 +19,9 @@ type Say = string | readonly string[];
 /** The variant chosen (its index, or null for the line's own words), its filled text, and its own allow, if any. */
 export type Filled = { variant: number | null; text: string; allow?: readonly Matcher[] };
 
+/** Era 1's turns: a game no longer than this ends when Era 1 does (docs/design/eras.md). */
+const ERA_1_TURNS = 3;
+
 const { fail } = live;
 const isSide = (arg: string): arg is Side => arg === "lio" || arg === "sae";
 const sideOf = (arg: string): Side => (isSide(arg) ? arg : fail(`"${arg}" is not a side.`));
@@ -51,6 +54,8 @@ function holds(c: Condition, frame: Frame, ruleset: Ruleset): boolean {
       return live.cardPoints(view, live.cardIn(ruleset, c.card), me) === 1;
     case "gameOver":
       return view.public.status.kind !== "active";
+    case "oneEraGame":
+      return view.public.turns <= ERA_1_TURNS;
   }
 }
 

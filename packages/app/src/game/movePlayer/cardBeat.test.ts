@@ -1,7 +1,16 @@
 // The card being played (#891): which beats show their card large, for how long, and how the card is used in words.
 import type { GameEvent } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
-import { beatLength, CARD_BEATS, cardShown, OPENING_BID_BEATS, foldPoint, showsCard, usedFor } from "./cardBeat.ts";
+import {
+  beatLength,
+  CARD_BEATS,
+  cardShown,
+  foldPoint,
+  OPENING_BID_BEATS,
+  OWN_RESULT_MS,
+  showsCard,
+  usedFor,
+} from "./cardBeat.ts";
 import { BEAT_MS, MOVE_SPEEDS } from "./moveSpeed.ts";
 
 const played = (as: "event" | "points", side: "lio" | "sae" = "sae"): GameEvent => ({
@@ -50,6 +59,55 @@ describe("how long the beat lasts", () => {
     expect(beatLength({ event: bid, own: true }, "normal")).toBeGreaterThanOrEqual(2000);
     expect(beatLength({ event: bid, own: true }, "instant")).toBe(0);
     expect(beatLength({ event: bid, own: true }, "fast")).toBe(BEAT_MS.fast);
+  });
+
+  it("holds the viewer's own results decided by a draw for about 2 seconds, and no other own move (owner, 23 Dec 2026)", () => {
+    const results: GameEvent[] = [
+      {
+        kind: "intervened",
+        visibility: "public",
+        side: "lio",
+        country: "pl",
+        stability: 2,
+        points: 4,
+        draw: 3,
+        result: 3,
+        removed: 1,
+        added: 2,
+      },
+      {
+        kind: "realigned",
+        visibility: "public",
+        side: "lio",
+        country: "pl",
+        totals: { lio: 5, sae: 3 },
+        loser: "sae",
+        removed: 2,
+      },
+      {
+        kind: "techRaceAttempted",
+        visibility: "public",
+        side: "lio",
+        card: "l2",
+        points: 1,
+        cost: 1,
+        draw: 4,
+        bonus: 0,
+        from: 0,
+        to: -1,
+        first: true,
+      },
+    ];
+    expect(OWN_RESULT_MS).toBe(2000);
+    for (const event of results) {
+      for (const speed of ["slow", "normal"] as const)
+        expect(beatLength({ event, own: true }, speed), `${event.kind} at ${speed}`).toBe(OWN_RESULT_MS);
+      // Fast and Instant are the player's own choice of no hold, and a rival's result keeps its ordinary beat.
+      expect(beatLength({ event, own: true }, "fast")).toBe(BEAT_MS.fast);
+      expect(beatLength({ event, own: true }, "instant")).toBe(0);
+      expect(beatLength({ event, own: false }, "normal")).toBe(BEAT_MS.normal);
+    }
+    expect(beatLength({ event: { ...placed, side: "lio" } as GameEvent, own: true }, "normal")).toBe(BEAT_MS.fast);
   });
 
   it("keeps a draw's longer beat and every other event's own", () => {

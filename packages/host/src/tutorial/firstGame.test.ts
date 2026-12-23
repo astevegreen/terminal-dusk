@@ -10,15 +10,17 @@ const lesson = TUTORIAL_LESSONS.find((l) => l.id === "first-game") as Lesson;
 const game = playLesson(lesson);
 
 describe("the first-game lesson, played through", () => {
-  it("shows the hint on Escalation, then every step of the seven chapters, in order, then ends its coaching", () => {
+  it("shows the two hints before turn 1, then every step of the seven chapters, in order, then ends its coaching", () => {
     expect(game.lines.map((l) => l.step)).toEqual([
-      "tracks/0",
+      "sides/0",
+      "opening-influence/0",
       "opening/0",
       "opening/1",
       "influence/0",
       "influence/1",
       "rival-cards/0",
       "rival-cards/1",
+      "rival-cards/2",
       "intervene/0",
       "intervene/1",
       "intervene/2",
@@ -35,11 +37,16 @@ describe("the first-game lesson, played through", () => {
     expect(game.over).toBe(true);
   });
 
-  it("says what Escalation is from the first frame, before any lead card, and nothing of a head start (#1100; owner, 19 Dec 2026)", () => {
-    const lines = game.lines.find((l) => l.step === "tracks/0")!.text.split("\n\n");
-    expect(lines).toHaveLength(1);
-    expect(lines[0]).toMatch(/^Escalation runs from 0 to 6\. .* drops back to 3\.$/);
-    expect(game.lines.findIndex((l) => l.step === "tracks/0")).toBe(0);
+  it("says who the sides are and how to win from the first frame, then how placing works (owner, 23 Dec 2026)", () => {
+    expect(game.lines[0]!.step).toBe("sides/0");
+    expect(game.lines[0]!.text).toMatch(/^You lead LIO, .* the side it leans towards after 2025 wins\.$/);
+    expect(game.lines[1]!.text).toMatch(/^Each influence costs 1 point and goes in your own opening countries\./);
+  });
+
+  it("says what Escalation does as the learner first chooses where to intervene (owner, 23 Dec 2026)", () => {
+    const line = game.lines.find((l) => l.step === "rival-cards/2")!.text;
+    expect(line).toMatch(/^Intervening in a battleground raises Escalation by 1\./);
+    expect(game.asked.find((a) => a.step === "rival-cards/2")!.decision).toBe("chooseAction");
   });
 
   it("shows the era scoring lesson with turn 2's lead card, a turn before Era 1 scores (#1100)", () => {
@@ -79,7 +86,7 @@ describe("Credibility on turn 1 (#1154)", () => {
     });
     const rivalStep = played.lines.find((l) => l.step === "rival-cards/0")!;
     expect(rivalStep.text).toContain("Credibility: at each turn's end");
-    const intervene = played.asked.find((a) => a.step === "rival-cards/1" && a.decision === "chooseAction")!;
+    const intervene = played.asked.find((a) => a.step === "rival-cards/2" && a.decision === "chooseAction")!;
     expect(intervene.allowed.length).toBeGreaterThan(0);
     for (const answer of intervene.allowed) expect(answer).toMatch(/^chooseAction intervene\b/);
     // Turn 1's end is checked once the turn counter has moved on to 2.
@@ -125,7 +132,7 @@ describe("the answers each step allows", () => {
   });
 
   it("chapter 3 allows intervening only, and the event After only, from a hand that holds other answers (#1154)", () => {
-    const act = at("rival-cards/1", "chooseAction");
+    const act = at("rival-cards/2", "chooseAction");
     expect(act.legal.some((a) => a.startsWith("chooseAction place"))).toBe(true);
     expect(act.allowed.every((a) => a.startsWith("chooseAction intervene"))).toBe(true);
     const order = at("rival-cards/1", "rivalEventOrder");
@@ -134,7 +141,7 @@ describe("the answers each step allows", () => {
   });
 
   it("the turn 2 opening pick is a coached step inside chapter 4", () => {
-    expect(lesson.chapters[4]!.steps[0]).toMatchObject({
+    expect(lesson.chapters[5]!.steps[0]).toMatchObject({
       when: { decision: "chooseCard", side: "lio", turn: 2 },
       style: "coach",
     });

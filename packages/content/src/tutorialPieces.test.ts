@@ -33,10 +33,11 @@ describe("the piece each tutorial step explains (#781)", () => {
     const real = TUTORIAL_LESSONS.find((l) => l.id === "first-game")!;
     const pieces = real.chapters.map((c) => [c.id, c.steps.map((s) => s.piece ?? null)]);
     expect(pieces).toEqual([
-      ["tracks", ["status"]],
+      ["sides", ["status"]],
+      ["opening-influence", [null]],
       ["opening", ["hand", null]],
       ["influence", ["hand", { country: "mexico" }]],
-      ["rival-cards", ["hand", "banner"]],
+      ["rival-cards", ["hand", "banner", "status"]],
       ["intervene", ["hand", "hand", null, "log"]],
       ["escalation-realign", ["hand", null]],
       ["tech-race", ["hand", "hand", null, null, null]],

@@ -21,8 +21,10 @@ already decided in the other files in `docs/design/`; the tutorial adds no rule 
 
 ## Chapters in game order
 
-Before chapter 1 a hint on Escalation shows from the lesson's first frame (#1100; "Before turn 1: Escalation"
-below). It is not a numbered chapter, so the chapter numbers the coaching quotes stay as they are.
+Before chapter 1 two hints show: who the two sides are and how to win, from the lesson's first frame, with the words
+on the bid under it; then how placing works, from the learner's first opening influence ("Before turn 1: the two
+sides" below; owner, 23 Dec 2026, in chat: "I approve your recommendations"). They are not numbered chapters, so the
+chapter numbers the coaching quotes stay as they are.
 
 1. **Lead cards and events** (turn 1, the lead card). Both sides pick in secret, and the picks are revealed
    together. The card with more action points goes first; on a tie, LIO's pick goes first, whichever side's card it
@@ -35,12 +37,13 @@ below). It is not a numbered chapter, so the chapter numbers the coaching quotes
    rival controls costs 2 points.
 3. **Rival cards** (turn 1, LIO's second play, which also teaches Credibility and intervenes, #1154). An SAE card can only be played for its points. Its event still
    happens, as SAE's event, and the player chooses whether it comes before or after the points are spent. The one
-   exception, shown in chapter 6: points spent on the tech race cancel the event.
+   exception, shown in chapter 6: points spent on the tech race cancel the event. Escalation is taught here too, as
+   the learner chooses where to intervene for the first time (owner, 23 Dec 2026).
 4. **Intervene and the Contingency deck** (turn 2, the first play). There are no dice: the player draws a card
    numbered 1 to 6 instead. Result = draw + points spent - 2 x the country's stability. Every draw is shown to both
    sides, and a used card stays out until that deck is reshuffled. An intervention in a battleground raises
    Escalation.
-5. **Realigning** (turn 2, the second play). Escalation, taught before turn 1 (#1100), closes one
+5. **Realigning** (turn 2, the second play). Escalation, taught in chapter 3, closes one
    region at 3, a second at 4 and a third at 5, falls by 1 at each turn's end, and at 6 causes a crisis that costs
    score. Credibility is taught in chapter 3, on turn 1's last play (#1154). Realign a country in a region that is still open.
 6. **The tech race** (turn 3, LIO's first play, a card played for points; owner, 27 Nov 2026, in chat: "Yes",
@@ -121,16 +124,24 @@ cancel a rival card's event." becomes "Played this way, its
 event gives SAE 2 points and raises Escalation. Points spent on the tech race would have cancelled it.", with the
 points from the game, which keeps chapter 3's promise true (owner, 27 Nov 2026, in chat: "Approve").
 
-**Before turn 1: Escalation** (a hint from the lesson's first frame, on the status strip, until the first lead card
-is asked; #1100). The Escalation line is moved here from chapter 5, so it is taught before SAE's or LIO's first
-intervention. It waits for the owner's word-for-word approval. Until 19 Dec 2026 a first line explained the track's
-start at SAE +7 (#1102); the track now starts even (owner, 19 Dec 2026), so there is no head start to explain, and
-playtest round 2 found the line made players read the score as even while SAE led.
+**Before turn 1: the two sides** (a hint from the lesson's first frame, on the status strip, until the learner's first
+opening influence is asked. The words on the bid show under it: see The opening before turn 1. The owner approved the
+opening's words on 23 Dec 2026, in chat: I approve your recommendations. Until then a longer Escalation line (#1100)
+showed here; it now shows in chapter 3, just before the first intervention, and its list of regions in chapter 5.)
 
-- "Escalation runs from 0 to 6. At 3, Eastern Europe and Central Asia closes to interventions and realignments. At
-  4, East and South Asia closes as well, and at 5, Europe. Placing is never blocked. Escalation falls by 1 at each
-  turn's end. At 6 there is a crisis: whoever caused it draws from their deck, loses that much score, and Escalation
-  drops back to 3." (Moved word for word from chapter 5's first line.)
+- "You lead LIO, the Liberal International Order: the US-led bloc. Your rival is SAE, the Strategic Authoritarian
+  Entente: Russia and China as one side. Control countries to move the score track your way. Reach your end and you
+  win at once; otherwise, the side it leans towards after 2025 wins."
+- In the free edition the last clause reads instead: this game ends after Era 1 scores: the side the track leans
+  towards wins. (The owner approved saying that the free game ends after Era 1; this sentence is Claude's, made from
+  chapter 7's approved words.)
+
+**Before turn 1: opening influence** (a hint from the learner's first opening influence until the first lead card is
+asked)
+
+- "Each influence costs 1 point and goes in your own opening countries. On a country, the left number is your
+  influence, the middle is its stability and the right is SAE's influence. You control it when yours is at least its
+  stability, and at least SAE's influence plus its stability."
 
 **1. Lead cards and events** (turn 1 lead card; play Maastricht Treaty)
 
@@ -166,6 +177,10 @@ playtest round 2 found the line made players read the score as even while SAE le
   spends later this turn, when you have no plays left. Chapter 6 shows the one exception: points spent on the tech
   race cancel the event. Choose After: Credibility asks 2 points spent on interventions this turn, and Before
   leaves you 1 point."
+- As the learner chooses the action, just before the first intervention, on the status strip (owner, 23 Dec 2026):
+  "Intervening in a battleground raises Escalation by 1. From 3 it closes regions to interventions and realignments,
+  one more at each step. At 6 there is a crisis, which costs score to whoever caused it. It falls by 1 at each turn's
+  end."
 - When Before and After leave the same points (Rwandan Genocide in force), the last sentence reads instead: Either
   way you spend 1 point, short of the 2 that Credibility asks, so this turn ends with a credibility gap: 1 step to
   SAE.
@@ -192,8 +207,9 @@ playtest round 2 found the line made players read the score as even while SAE le
 
 **5. Realigning** (turn 2, LIO's second play; Budapest Memorandum, realign)
 
-- (Chapter 5's first line, the one that begins Escalation runs from 0 to 6, is taught before turn 1 now; see
-  Before turn 1: Escalation.)
+- Shown together with the next line (owner, 23 Dec 2026; chapter 3 says what Escalation is): "At Escalation 3, Eastern
+  Europe and Central Asia closes to interventions and realignments. At 4, East and South Asia closes as well, and at
+  5, Europe. Placing is never blocked."
 - "Play Budapest Memorandum for its 2 points and realign: each point is one attempt, on a country where SAE has
   influence, in a region that is still open."
 - "Both sides draw. Each side adds 1 for each neighbouring country it controls, 1 if it has more influence there,
@@ -246,14 +262,12 @@ If LIO ends a turn with a Credibility gap before chapter 7 (turn 1 if the learne
 - "Credibility gap: you spent fewer intervention points than the turn asked, so SAE gained 1 step on the score track. Chapter 3 explained it: intervene before the turn's last play is over."
 
 **The opening before turn 1** (docs/design/core-loop.md, its section on the opening; #1073 asked for one line on
-it). From LIO's first bid prompt (#1080; before, from the reveal of the two bids), a hint shows until chapter 1's first step, through the winner's choice of order and both sides' placings. The owner approved its words on 11 Dec 2026 (docs/playtests/2026-12-11-owner-answers.md); #1097 changed the sentence on who places first, which waits for the owner's yes:
+it). From LIO's first bid prompt (#1080), a hint shows through the winner's choice of order until the learner's first
+opening influence, when the words on placing take its place (owner, 23 Dec 2026, in chat, who approved these words;
+they shorten those of 11 and 19 Dec 2026):
 
-- "Before turn 1, you and SAE each bid one card from your own Contingency deck in secret, and the higher number wins;
-  a tie bids again. The card you bid is set aside until your Contingency deck reshuffles. The winner chooses whether
-  to place its opening influence first or second. Each influence costs 1 point, goes only in your own opening
-  countries, and may take control."
-
-  The sentence on the card bid was added from playtest round 2's F4 (the owner said yes, 19 Dec 2026); it follows
-  docs/design/core-loop.md, its rule on the bid.
+- "First, a secret bid. You and SAE each pick a card from your own Contingency deck, and the higher number wins; a tie
+  bids again. The winner chooses whether to place its opening influence first or second. The card you bid is out until
+  that deck reshuffles."
 
 The hint stays until the first step of the next chapter shows (owner, 27 Nov 2026, in chat).

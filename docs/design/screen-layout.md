@@ -119,7 +119,8 @@ different platforms."
    top, newest at the bottom, opened scrolled to the newest (#877; Claude's reading of the note).
 2. **Events a player can't miss.** All eight pieces of `docs/proposals/visible-events.md`, in its build order (#883):
    - the rival's move plays one event at a time, about 0.7 s each at Normal, with a speed setting (Slow, Normal,
-     Fast, Instant) and a tap to skip; your own moves play at Fast;
+     Fast, Instant) and a tap to skip; your own moves play at Fast, but a result that a draw decided stays about
+     2 seconds (owner, 23 Dec 2026);
    - a revealed hand opens a panel in the middle that stays until closed, and the rival's hand count then carries an
      eye that shows those cards again;
    - the three Contingency decks show as small stacks at the left end of the hand strip, each with its cards left,
@@ -275,8 +276,9 @@ built in #885:
 - When a frame arrives with several events, the screen plays them one at a time. Each event gets a beat, about 0.7 s at
   Normal. The thin banner says what is happening now, with Skip beside it, and the map lights the country the event
   acts on and moves to that country's region, then back to the whole map at the end.
-- Your own events play at Fast. Skip, a tap anywhere or Escape jumps to the end. The next decision waits until the move
-  has played or been skipped.
+- Your own events play at Fast, except a result that a draw decided (an intervention, a realignment or a tech race
+  attempt), which stays about 2 seconds at Slow and Normal (owner, 23 Dec 2026). Skip, a tap anywhere or
+  Escape jumps to the end. The next decision waits until the move has played or been skipped.
 - The menu has a Move speed setting: Slow, Normal, Fast or Instant, kept between games. A device that asks for less
   motion gets Instant, and its lit countries hold still instead of pulsing.
 - It works in every mode: against the AI, online, watching, Test mode, the replay and the tutorial, where the coach

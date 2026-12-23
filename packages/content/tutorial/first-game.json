@@ -22,17 +22,43 @@
   ],
   "chapters": [
     {
-      "id": "tracks",
-      "title": "Escalation",
+      "id": "sides",
+      "title": "The two sides",
       "steps": [
         {
           "piece": "status",
           "when": {
             "start": true
           },
-          "say": [
-            "Escalation runs from 0 to 6. At 3, Eastern Europe and Central Asia closes to interventions and realignments. At 4, East and South Asia closes as well, and at 5, Europe. Placing is never blocked. Escalation falls by 1 at each turn's end. At 6 there is a crisis: whoever caused it draws from their deck, loses that much score, and Escalation drops back to 3."
+          "say": "You lead LIO, the Liberal International Order: the US-led bloc. Your rival is SAE, the Strategic Authoritarian Entente: Russia and China as one side. Control countries to move the score track your way. Reach your end and you win at once; otherwise, the side it leans towards after 2025 wins.",
+          "variants": [
+            {
+              "if": [
+                {
+                  "kind": "oneEraGame"
+                }
+              ],
+              "say": "You lead LIO, the Liberal International Order: the US-led bloc. Your rival is SAE, the Strategic Authoritarian Entente: Russia and China as one side. Control countries to move the score track your way. Reach your end and you win at once; otherwise, this game ends after Era 1 scores: the side the track leans towards wins."
+            }
           ],
+          "style": "hint",
+          "until": {
+            "decision": "placeInfluence",
+            "side": "lio"
+          }
+        }
+      ]
+    },
+    {
+      "id": "opening-influence",
+      "title": "Opening influence",
+      "steps": [
+        {
+          "when": {
+            "decision": "placeInfluence",
+            "side": "lio"
+          },
+          "say": "Each influence costs 1 point and goes in your own opening countries. On a country, the left number is your influence, the middle is its stability and the right is SAE's influence. You control it when yours is at least its stability, and at least SAE's influence plus its stability.",
           "style": "hint",
           "until": {
             "decision": "chooseCard",
@@ -230,7 +256,23 @@
             {
               "kind": "rivalEventOrder",
               "event": "after"
-            },
+            }
+          ],
+          "until": {
+            "decision": "chooseAction",
+            "side": "lio",
+            "turn": 1
+          }
+        },
+        {
+          "piece": "status",
+          "when": {
+            "decision": "chooseAction",
+            "side": "lio",
+            "turn": 1
+          },
+          "say": "Intervening in a battleground raises Escalation by 1. From 3 it closes regions to interventions and realignments, one more at each step. At 6 there is a crisis, which costs score to whoever caused it. It falls by 1 at each turn's end.",
+          "allow": [
             {
               "kind": "chooseAction",
               "action": "intervene"
@@ -357,7 +399,10 @@
             "side": "lio",
             "turn": 2
           },
-          "say": "Play Budapest Memorandum for its {cardPoints:e1-lio-002} points and realign: each point is one attempt, on a country where SAE has influence, in a region that is still open.",
+          "say": [
+            "At Escalation 3, Eastern Europe and Central Asia closes to interventions and realignments. At 4, East and South Asia closes as well, and at 5, Europe. Placing is never blocked.",
+            "Play Budapest Memorandum for its {cardPoints:e1-lio-002} points and realign: each point is one attempt, on a country where SAE has influence, in a region that is still open."
+          ],
           "allow": [
             {
               "kind": "playCardAs",
@@ -611,7 +656,7 @@
         "side": "lio"
       },
       "before": "influence",
-      "say": "Before turn 1, you and SAE each bid one card from your own Contingency deck in secret, and the higher number wins; a tie bids again. The card you bid is set aside until your Contingency deck reshuffles. The winner chooses whether to place its opening influence first or second. Each influence costs 1 point, goes only in your own opening countries, and may take control."
+      "say": "First, a secret bid. You and SAE each pick a card from your own Contingency deck, and the higher number wins; a tie bids again. The winner chooses whether to place its opening influence first or second. The card you bid is out until that deck reshuffles."
     }
   ]
 }

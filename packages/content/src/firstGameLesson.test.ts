@@ -93,9 +93,10 @@ describe("its first cards", () => {
 });
 
 describe("its coaching lines", () => {
-  it("are the Escalation hint before turn 1, then chapters 1-7, with the design doc's titles", () => {
+  it("are the two hints before turn 1, then chapters 1-7, with the design doc's titles", () => {
     expect(lesson.chapters.map((c) => c.title)).toEqual([
-      "Escalation",
+      "The two sides",
+      "Opening influence",
       "Lead cards and events",
       "Influence and control",
       "Rival cards",
@@ -108,10 +109,10 @@ describe("its coaching lines", () => {
 
   it("are every quoted line of chapters 1-7 and the asides, in order, word for word with the doc's example numbers", () => {
     const lines = quotes(
-      section("**Before turn 1: Escalation**", "The hint stays until the first step of the next chapter shows"),
+      section("**Before turn 1: the two sides**", "The hint stays until the first step of the next chapter shows"),
     );
-    // 28 since the +7 start line went with the even start (owner, 19 Dec 2026).
-    expect(lines).toHaveLength(28);
+    // 31 since the opening's new boxes and Escalation's split in two (owner, 23 Dec 2026).
+    expect(lines).toHaveLength(31);
     const asides = (lesson.asides ?? []).map((a) => a.say);
     expect([...steps.flatMap((s) => said(s.say)), ...asides].map((l) => fill(l))).toEqual(lines);
   });
@@ -124,6 +125,15 @@ describe("its coaching lines", () => {
     expect(line).toContain("so use it to intervene");
     expect(line).not.toContain("while Escalation is");
     expect(fill(step("escalation-realign", 0).say)).not.toContain("Credibility");
+  });
+
+  it("the first box says a free game ends after Era 1, and is otherwise the same (owner, 23 Dec 2026)", () => {
+    const base = fill(step("sides", 0).say);
+    const variants = step("sides", 0).variants ?? [];
+    expect(variants.map((v) => v.if)).toEqual([[{ kind: "oneEraGame" }]]);
+    const free = approved("this game ends after Era 1 scores: the side the track leans towards wins.");
+    expect(fill(variants[0]!.say)).toBe(base.replace("the side it leans towards after 2025 wins.", free));
+    expect(fill(variants[0]!.say)).not.toBe(base);
   });
 
   it("chapter 1, when LIO holds no influence, drops its own-influence part as approved", () => {
@@ -237,20 +247,27 @@ describe("the order of the lessons (#1100, #1102)", () => {
   };
   const chapterIndex = (id: string): number => lesson.chapters.findIndex((c) => c.id === id);
 
-  it("starts with a hint on the status strip, shown from the lesson's start until the first lead card is asked", () => {
-    expect(lesson.chapters[0]!.id).toBe("tracks");
-    expect(lesson.chapters[0]!.steps).toHaveLength(1);
-    expect(step("tracks", 0)).toMatchObject({
+  it("starts with the two sides and how to win, on the status strip, then how to place, until the first lead card", () => {
+    expect(lesson.chapters.slice(0, 2).map((c) => [c.id, c.steps.length])).toEqual([
+      ["sides", 1],
+      ["opening-influence", 1],
+    ]);
+    expect(step("sides", 0)).toMatchObject({
       when: { start: true },
       style: "hint",
       piece: "status",
+      until: { decision: "placeInfluence", side: "lio" },
+    });
+    expect(step("opening-influence", 0)).toMatchObject({
+      when: { decision: "placeInfluence", side: "lio" },
+      style: "hint",
       until: { decision: "chooseCard", side: "lio", turn: 1 },
     });
   });
 
   it("tells the learner at the opening bid that the card bid sits out until its deck reshuffles (owner, 19 Dec 2026)", () => {
     const opening = (lesson.asides ?? []).find((a) => "decision" in a.when && a.when.decision === "bidContingency");
-    expect(opening?.say).toContain("The card you bid is set aside until your Contingency deck reshuffles.");
+    expect(opening?.say).toContain("The card you bid is out until that deck reshuffles.");
   });
 
   it("says nothing of a head start: the track starts even (owner, 19 Dec 2026)", () => {
@@ -262,12 +279,19 @@ describe("the order of the lessons (#1100, #1102)", () => {
     }
   });
 
-  it("teaches Escalation at the start, before anyone can intervene in turn 1 and before the learner's own intervention", () => {
-    const escalation = where("Escalation runs from 0 to 6");
-    expect(escalation).toMatchObject({ chapter: "tracks", index: 0 });
-    expect(chapterIndex(escalation.chapter)).toBeLessThan(chapterIndex("opening"));
+  it("teaches Escalation just before the learner's first intervention, and which regions close on turn 2 (owner, 23 Dec 2026)", () => {
+    const escalation = where("Intervening in a battleground raises Escalation by 1.");
+    expect(escalation).toMatchObject({ chapter: "rival-cards", index: 2 });
+    expect(escalation.step).toMatchObject({
+      when: { decision: "chooseAction", side: "lio", turn: 1 },
+      piece: "status",
+      allow: [{ kind: "chooseAction", action: "intervene" }],
+    });
     expect(chapterIndex(escalation.chapter)).toBeLessThan(chapterIndex("intervene"));
-    expect(said(escalation.step.say)[0]).toMatch(/^Escalation runs from 0 to 6\./);
+    expect(where("At Escalation 3, Eastern Europe and Central Asia closes")).toMatchObject({
+      chapter: "escalation-realign",
+      index: 0,
+    });
   });
 
   it("teaches era scoring in turn 2, before the turn that Era 1 scores in (turn 3), and not in the scoring chapter", () => {

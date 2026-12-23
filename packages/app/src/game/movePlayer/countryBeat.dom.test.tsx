@@ -185,7 +185,10 @@ describe("a realignment shows both totals, then the loser's loss and the control
     expect(marker()?.getAttribute("data-sweep")).toBe("true");
     expect(marker()?.querySelector(".dm-badge .dm-badge-n")).not.toBeNull();
     expect(marker()?.querySelector(".dm-draw")).not.toBeNull();
-    await wait(700);
+    // The player's own result, decided by a draw, stays about 2 seconds at Normal (owner, 23 Dec 2026).
+    await wait(1600);
+    expect(marker()?.querySelector(".dm-draw")?.textContent).toBe("LIO 5 v SAE 3");
+    await wait(200);
     expect(marker()?.hasAttribute("data-sweep")).toBe(false);
     expect(marker()?.hasAttribute("data-from")).toBe(false);
     expect(marker()?.querySelector(".dm-draw")).toBeNull();
