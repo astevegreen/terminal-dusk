@@ -162,13 +162,15 @@ describe("the queue of frames", () => {
     expect(playing(fed([at(3, []), at(2, [placed("sae", "e1")])]))).toBe(false);
   });
 
-  it("shows the older frames at once when more than 12 beats wait, and plays only the newest", () => {
-    const many = (seq: number): Frame =>
-      at(
+  it("shows a spectator the older frames at once when more than 12 beats wait, and plays only the newest", () => {
+    const many = (seq: number): Frame => ({
+      ...at(
         seq,
         Array.from({ length: 5 }, () => placed("sae", "e1")),
-      );
-    const state = fed([many(1), many(2), many(3)]);
+      ),
+      viewer: "spectator",
+    });
+    const state = fed([many(1), many(2), many(3)], LIVE, start({ ...first, viewer: "spectator" }));
     const waiting = state.queue.reduce((sum, play) => sum + play.beats.length, 0) - state.at;
     expect(waiting).toBeLessThanOrEqual(MAX_WAITING_BEATS);
     expect(state.queue.at(-1)!.frame.seq).toBe(first.seq + 3);

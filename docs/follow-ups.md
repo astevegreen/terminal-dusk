@@ -39,6 +39,13 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 
 - The Close button in a Contingency deck's list (`.deck-close`, `packages/app/src/game/contingencyStacks.css`) is the
   browser's plain white button, not the era's. [23 Dec 2026, screenshots for playtest round 3]
+- The rival's move gets no summary line when its lead card's event runs straight on from the player's own last action
+  (4 of 23 rival moves in three filmed games): with no `cardPlayed` event, `moveSummary.ts` can't tell it from the
+  event of a rival card the player played. The same when the rival plays one of the player's cards with its event
+  first: the player's spending starts the move. The events still play one at a time. [23 Dec 2026, playtest round 3]
+- The AI playtests run moves at Instant (`packages/app/e2e/playtest/page.ts`, `instantMoves`), so testers never see
+  the move player and report the bid's result and the rival's moves as not shown. Give a round a speed setting, and
+  show the tester the lines that played since their last look. [23 Dec 2026, playtest round 3]
 - Online, while an answer is being sent (`snapshot.answering`, `packages/app/src/online/OnlineGameView.tsx:121`) its
   question and buttons are gone and nothing says so: `waitingText` (`packages/app/src/game/turnCues.ts`) is null, as the
   player still counts as the side to move, so the thin banner shows the last log line, then nothing. Say there that the

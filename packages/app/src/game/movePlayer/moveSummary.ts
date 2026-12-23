@@ -62,20 +62,30 @@ function playedText(card: string | null, as: PlayUse, points: number | undefined
 }
 
 /**
- * The summary of the move whose events are `trail`, for `viewer`, or null when it is not the rival's: the viewer's own
+ * The summary of the move whose events are `events`, for `viewer`, or null when it is not the rival's: the viewer's own
  * move, a spectator's view, or no move at all. "SAE played Marshall Plan for 3 points: Poland +1, Ukraine +2."; "SAE
  * played Marshall Plan for its event: Poland +1."; "SAE played for 3 points." when the trail does not say which card;
  * "SAE's move: Poland +1." with no card and no points; "SAE's move." with no country changed either; "SAE passed." when
- * it had no card. A move that plays two cards names the first.
+ * it had no card. A move that plays two cards names the first. `ownPlay`: the
+ * play is the viewer's own (ownPlayAfter), so once they act it is theirs, though the card's event acted for the rival.
  */
-export function moveSummary(trail: readonly GameEvent[], viewer: Viewer, names: SummaryNames): string | null {
-  const side = actor(trail);
-  if (side === undefined || viewer === "spectator" || side === viewer) return null;
-  // A move that began with the viewer's own event (a card of theirs whose event then touches the rival) is theirs.
+export function moveSummary(
+  events: readonly GameEvent[],
+  viewer: Viewer,
+  names: SummaryNames,
+  ownPlay = false,
+): string | null {
+  if (ownPlay && actor(events) === viewer) return null;
+  // The viewer's own last action can come with the rival's answer: the rival's move starts at the card it played.
+  const answer = events.findIndex((event) => event.kind === "cardPlayed" && event.side !== viewer);
+  const own = events.findIndex((event) => MOVE_KINDS.has(event.kind) && actedBy(event) === viewer);
+  const trail = own >= 0 && own < answer ? events.slice(answer) : events;
+  // A move is its first event's side's: one that began with the viewer's own event (a card of theirs whose event then
+  // touches the rival) is theirs, and the rival's stays the rival's when it ends by giving the viewer points to spend.
   const first = trail.find((event) => actedBy(event) !== undefined && MOVE_KINDS.has(event.kind));
-  if (first !== undefined && actedBy(first) !== side) return null;
+  const side = first === undefined ? undefined : actedBy(first);
+  if (side === undefined || viewer === "spectator" || side === viewer) return null;
   const mine = trail.filter((event) => actedBy(event) === side);
-  if (!mine.some((event) => MOVE_KINDS.has(event.kind))) return null;
   const name = SIDE_NAME[side];
   if (mine.some((event) => event.kind === "playPassed")) return `${name} passed.`;
   const card = mine.find((event) => event.kind === "cardPlayed");

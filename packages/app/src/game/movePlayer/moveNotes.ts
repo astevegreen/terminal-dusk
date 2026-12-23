@@ -14,13 +14,14 @@ import type { LogOutlineValue, MoveSummaryValue } from "./movePlaying.ts";
  * plays there is none; `replay` is what tapping it does, or null where there is nothing to show again.
  */
 export function useMoveSummary(state: MoveState, replay: (() => void) | null, label: Label): MoveSummaryValue | null {
-  const { shown, trail, move } = state;
+  const { shown, trail, move, ownPlay } = state;
   const hidden = playing(state) || state.walk;
   return useMemo(() => {
     if (hidden) return null;
-    const text = moveSummary(trail, shown.viewer, { country: mapNames(shown.view.public).country, card: label });
+    const names = { country: mapNames(shown.view.public).country, card: label };
+    const text = moveSummary(trail, shown.viewer, names, ownPlay);
     return text === null ? null : { text, replay: move === null ? null : replay };
-  }, [hidden, trail, shown, move, replay, label]);
+  }, [hidden, trail, shown, move, ownPlay, replay, label]);
 }
 
 /**
