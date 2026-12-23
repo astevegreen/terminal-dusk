@@ -47,7 +47,10 @@ const FORM = `
 function standIn(config: Config, style: string, form: string): void {
   /** What is wrong with the form, in words; null when the payment goes through. */
   const problem = (data: FormData): string | null => {
-    const field = (name: string): string => String(data.get(name)).replaceAll(/\s/g, "");
+    const field = (name: string): string => {
+      const typed = data.get(name);
+      return typeof typed === "string" ? typed.replaceAll(/\s/g, "") : "";
+    };
     if (!/^[^@]+@[^@]+$/.test(field("email"))) return "Enter an email address.";
     if (field("card") !== config.card.replaceAll(" ", "")) return "This card was declined. Use the test card above.";
     const [, month, year] = /^(\d\d)\/?(\d\d)$/.exec(field("expiry")) ?? [];
