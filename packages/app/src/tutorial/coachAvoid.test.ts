@@ -33,7 +33,7 @@ describe("a coach panel with glowing countries to tap (#1081)", () => {
 
   it("stays off every glowing country when a place with room exists", () => {
     const input = phone({});
-    const place = placeClear(input, [glow]);
+    const place = placeClear(input, { spare: [glow] });
     const panel = panelOf(input, place);
     for (const g of glow) expect(holds(panel, g)).toBe(false);
     expect(panel.left).toBeGreaterThanOrEqual(area.left);
@@ -45,7 +45,7 @@ describe("a coach panel with glowing countries to tap (#1081)", () => {
   it("stays beside the piece it points at, off the glowing countries too", () => {
     const target = box(150, 170, 56, 44);
     const input = phone({ target });
-    const place = placeClear(input, [glow]);
+    const place = placeClear(input, { spare: [glow] });
     const panel = panelOf(input, place);
     expect(overlaps(panel, target)).toBe(false);
     for (const g of glow) expect(holds(panel, g)).toBe(false);
@@ -55,7 +55,7 @@ describe("a coach panel with glowing countries to tap (#1081)", () => {
   it("keeps clear of chips and a banner in the corner, so nothing lies over its words", () => {
     const chips = [box(640, 72, 196, 40), box(640, 116, 196, 40)];
     const input = phone({});
-    const panel = panelOf(input, placeClear(input, [chips]));
+    const panel = panelOf(input, placeClear(input, { spare: [chips] }));
     for (const chip of chips) expect(overlaps(panel, chip)).toBe(false);
   });
 
@@ -63,13 +63,45 @@ describe("a coach panel with glowing countries to tap (#1081)", () => {
     // Glowing countries all over the middle: only their centres are kept clear when the boxes leave no room.
     const row = Array.from({ length: 14 }, (_, i) => box(8 + i * 60, 150, 56, 44));
     const input = phone({});
-    const panel = panelOf(input, placeClear(input, [row, row.map((b) => box(centre(b).x - 3, centre(b).y - 3, 6, 6))]));
+    const panel = panelOf(
+      input,
+      placeClear(input, { spare: [row, row.map((b) => box(centre(b).x - 3, centre(b).y - 3, 6, 6))] }),
+    );
     for (const g of row) expect(holds(panel, g)).toBe(false);
+  });
+
+  it("shows its whole text a little further off rather than three lines right beside the piece (playtest round 3)", () => {
+    // Beside Mexico only a strip 132 px tall is free; the whole panel fits in the middle of the screen.
+    const target = box(150, 170, 56, 44);
+    const near = [box(4, 70, 100, 110), box(210, 240, 100, 94), box(210, 70, 100, 30)];
+    const input = phone({ target, height: 220 });
+    const place = placeClear(input, { spare: [near] });
+    expect(place.height).toBe(220);
+    for (const other of [...near, target]) expect(overlaps(panelOf(input, place), other)).toBe(false);
+  });
+
+  it("lies over a glowing country's edge rather than cut its text to a strip (playtest round 3)", () => {
+    // Between the whole boxes only a strip 130 px tall is free; between their middles the whole panel fits.
+    const row = Array.from({ length: 13 }, (_, i) => box(8 + i * 64, 204, 60, 60));
+    const middles = row.map((b) => box(centre(b).x - 6, centre(b).y + 18, 12, 12));
+    const input = phone({ height: 175 });
+    const place = placeClear(input, { spare: [row, middles] });
+    expect(place.height).toBe(175);
+    for (const m of middles) expect(overlaps(panelOf(input, place), m)).toBe(false);
+  });
+
+  it("of the free places near its piece, takes one over fewer countries (playtest round 3)", () => {
+    // The step is about the hand, so right above its middle would do, but five countries lie there.
+    const hand = box(0, 338, 844, 52);
+    const countries = Array.from({ length: 5 }, (_, i) => box(320 + i * 50, 200, 44, 36));
+    const input = phone({ target: hand });
+    const panel = panelOf(input, placeClear(input, { spare: [[]], countries }));
+    expect(countries.filter((c) => overlaps(panel, c))).toEqual([]);
   });
 
   it("falls back to the plain place when nothing at all is free", () => {
     const everywhere = [box(0, 0, 844, 390)];
     const input = phone({});
-    expect(placeClear(input, [everywhere])).toEqual(placeClear(input, []));
+    expect(placeClear(input, { spare: [everywhere] })).toEqual(placeClear(input, { spare: [] }));
   });
 });

@@ -57,10 +57,15 @@ function targetBox(page: ParentNode, piece: TutorialPiece, area: Box, keepOut: r
 
 /** The countries glowing for the player to tap, in any view of the map (#1081). */
 const GLOWING = '.dm-marker[data-pick="glow"], .map-badge[data-pick="glow"], .map-box[data-pick="glow"]';
-/** What must not lie over the coach's words: the lasting chips and the "SAE played ..." banner. */
-const NOTES = ".lasting-chip, .move-summary";
-/** The cards open over the screen, which also keep off the coach's words when there is room. */
-const CARDS = ".game-lifted, .game-card-shown";
+/** The countries the latest move acted in, which the player looks at next (playtest round 3). */
+const TOUCHED = '.dm-marker[data-touched="true"]';
+/** Every country on the drawn map: the coach covers as few as it can. */
+const COUNTRIES = ".dm-marker";
+/** What must not lie over the coach's words, or under them: the lasting chips, the "SAE played ..." banner and the
+ *  buttons of the panels in the middle of the screen. */
+const NOTES = ".lasting-chip, .move-summary, .end-panel :is(button, summary, input)";
+/** The cards and panels (such as Game over) open over the screen, which the coach also keeps off when there is room. */
+const CARDS = ".game-lifted, .game-card-shown, .end-panel";
 /** Half the side of the box kept clear round a glowing country's middle, in px. */
 const MIDDLE = 6;
 
@@ -72,24 +77,38 @@ const MIDDLE = 6;
 const screenOf = (page: ParentNode, piece: TutorialPiece | null): string =>
   JSON.stringify([piece, [GLOWING, NOTES, CARDS].map((selector) => page.querySelectorAll(selector).length)]);
 
-/** The lists of boxes the panel keeps off, strictest first (coachAvoid.ts): see placeClear. */
-function avoidance(page: ParentNode, area: Box): Box[][] {
+const middleOf = (box: Box): Box => {
+  const x = (box.left + box.right) / 2;
+  const y = (box.top + box.bottom) / 2;
+  return { left: x - MIDDLE, top: y - MIDDLE, right: x + MIDDLE, bottom: y + MIDDLE };
+};
+
+type Avoidance = {
+  /** The lists of boxes the panel keeps off (coachAvoid.ts, Avoid). */
+  spare: Box[][];
+  otherwise: Box[][];
+  /** What a spot kept through a drag must not lie on: the chips, the open cards, the middles of glowing countries. */
+  kept: Box[];
+};
+
+function avoidance(page: ParentNode, area: Box): Avoidance {
   const notes = boxes(page, NOTES);
   const cards = boxes(page, CARDS);
-  const glowing = boxes(page, GLOWING).filter((box) => overlaps(box, area));
-  const middles = glowing.map((box) => {
-    const x = (box.left + box.right) / 2;
-    const y = (box.top + box.bottom) / 2;
-    return { left: x - MIDDLE, top: y - MIDDLE, right: x + MIDDLE, bottom: y + MIDDLE };
-  });
-  return [
-    [...glowing, ...notes, ...cards],
-    [...middles, ...notes, ...cards],
-    [...notes, ...cards],
-    [...middles, ...notes],
-    notes,
-    middles,
-  ];
+  const inArea = (selector: string): Box[] => boxes(page, selector).filter((box) => overlaps(box, area));
+  const glowing = inArea(GLOWING);
+  const touched = inArea(TOUCHED);
+  const middles = glowing.map(middleOf);
+  const kept = [...middles, ...notes, ...cards];
+  return {
+    // Whole countries, then their middles (all a tap needs), then without the ones just acted in, only to be looked at.
+    spare: [
+      [...glowing, ...touched, ...notes, ...cards],
+      [...kept, ...touched.map(middleOf)],
+      ...(touched.length > 0 ? [kept] : []),
+    ],
+    otherwise: [[...notes, ...cards], [...middles, ...notes], notes, middles],
+    kept,
+  };
 }
 
 /** The columns and rows of spots a panel may move to, with no search, while the map moves. */
@@ -99,13 +118,24 @@ const GRID_ROWS = 4;
 /** What each panel was last placed for, so a still screen is not searched again every frame, nor a moving one (F5). */
 const placed = new WeakMap<HTMLElement, Settling>();
 
-function placeKept(panel: HTMLElement, input: Placing, avoid: Box[][], screen: string, now: number): Place {
+/** Where the map's drawing is: two of its countries' boxes, which every pan and zoom moves. Not all 42, every frame. */
+function mapAt(panel: HTMLElement): (Box | null)[] {
+  const countries = (panel.closest("main") ?? document.body).querySelectorAll(COUNTRIES);
+  return [...countries].filter((_, i) => i === 0 || i === countries.length - 1).map(shown);
+}
+
+function placeKept(
+  panel: HTMLElement,
+  input: Placing,
+  avoid: Avoidance,
+  countries: () => Box[],
+  screen: string,
+  now: number,
+): Place {
   // A drag moves the piece, the glowing countries and the boxes drawn over the map; the rest (the panel's size, the bars, the screen) decides a new place at once.
   const { target, ...rest } = input;
   const { area, width } = input;
-  // What a spot kept through a drag must not lie on: the piece, the chips and open cards (avoid[2]), the middles of
-  // the glowing countries (avoid[5]) and what keeps out.
-  const covered = [...input.keepOut, ...(target ? [target] : []), ...avoid[2]!, ...avoid[5]!];
+  const covered = [...input.keepOut, ...(target ? [target] : []), ...avoid.kept];
   const fits = (place: Place): boolean => {
     const spot: Box = { left: place.left, top: place.top, right: place.left + width, bottom: place.top + place.height };
     return !covered.some((box) => overlaps(spot, box));
@@ -129,9 +159,9 @@ function placeKept(panel: HTMLElement, input: Placing, avoid: Box[][], screen: s
     placed.get(panel),
     // What the step is, never what is visible now (a pan takes a country or the piece out of the area): see `screen`.
     JSON.stringify([rest, screen]),
-    JSON.stringify([target, avoid]),
+    JSON.stringify([target, avoid.spare, avoid.otherwise, mapAt(panel)]),
     now,
-    () => placeClear(input, avoid),
+    () => placeClear(input, { ...avoid, countries: countries() }),
     { fits, fallbacks },
   );
   placed.set(panel, state);
@@ -167,9 +197,12 @@ export function layoutCoach(
   const target = piece === null ? null : targetBox(page, piece, area, keepOut);
   // The height the panel would take uncapped, which the cap already on it does not change.
   const body = panel.firstElementChild!;
-  const height = panel.offsetHeight - body.clientHeight + body.scrollHeight;
+  // Unfolding, that cap is the tab's, lower than the buttons, which then stick out of the panel by `out`.
+  const out = Math.max(0, panel.scrollHeight - panel.clientHeight);
+  const height = panel.offsetHeight + out - body.clientHeight + body.scrollHeight;
   const input = { area, keepOut, width: panel.offsetWidth || WIDTH, height, target };
-  const place = placeKept(panel, input, avoidance(page, area), screenOf(page, piece), now);
+  const countries = (): Box[] => boxes(page, COUNTRIES);
+  const place = placeKept(panel, input, avoidance(page, area), countries, screenOf(page, piece), now);
   panel.style.left = `${place.left}px`;
   panel.style.top = `${place.top}px`;
   // A capped panel scrolls; one at its own height gets a pixel to spare, as the browser's heights are rounded.

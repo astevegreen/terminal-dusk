@@ -155,6 +155,78 @@ describe("the ring on the piece a step explains (#781)", () => {
   });
 });
 
+describe("what the panel keeps off (playtest round 3)", () => {
+  // happy-dom lays nothing out, so the panel is given a height, as a step's words would.
+  beforeEach(() => {
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(180);
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+  const add = (html: string, rect: [number, number, number, number]): Element => {
+    const holder = document.createElement("div");
+    holder.innerHTML = html;
+    const element = holder.firstElementChild!;
+    setRect(element, rect);
+    game.append(element);
+    return element;
+  };
+  const covers = (element: Element): boolean => {
+    const { left, top } = styled(panel());
+    const height = Number.parseFloat(panel().style.maxHeight);
+    const box = element.getBoundingClientRect();
+    return left < box.right && left + 300 > box.left && top < box.bottom && top + height > box.top;
+  };
+
+  it("keeps off a country the latest move acted in, which no longer glows", async () => {
+    // The fixed place for a step about no one piece: the top right.
+    const syria = add('<li class="dm-marker" data-touched="true"></li>', [650, 90, 56, 44]);
+    await show(step(null));
+    expect(covers(syria)).toBe(false);
+  });
+
+  it("stands beside the Game over panel where there is room", async () => {
+    setScreen(1280, 800);
+    const over = add('<dialog open class="end-panel end-over"></dialog>', [320, 255, 640, 290]);
+    await show(step("status"));
+    expect(covers(over)).toBe(false);
+  });
+
+  it("with no room beside the Game over panel, leaves that panel's buttons free", async () => {
+    add('<dialog open class="end-panel end-over"></dialog>', [102, 70, 640, 262]);
+    const again = add('<div class="end-panel"><button>New game</button></div>', [0, 0, 0, 0]).firstElementChild!;
+    setRect(again, [500, 200, 120, 44]);
+    await show(step("status"));
+    expect(covers(again)).toBe(false);
+  });
+});
+
+describe("between two steps, when the coach has nothing to say (playtest round 3)", () => {
+  const quiet = (): TutorialCoaching => step(null, { text: null });
+
+  it("folds to its tab by itself, never a title with no words, and opens at the next step", async () => {
+    await show(step("hand"));
+    await show(quiet());
+    expect(button("Coach")).toBeDefined();
+    expect(button("Next")).toBeUndefined();
+    expect(host.querySelector(".tutorial-coach-body")!.hasAttribute("hidden")).toBe(true);
+    await show(step("log", { step: "0:1", text: "Next words" }));
+    expect(button("Coach")).toBeUndefined();
+    expect(panel().textContent).toContain("Next words");
+  });
+
+  it("its tab brings back the last words, and Next folds them away again", async () => {
+    await show(step("hand"));
+    await show(quiet());
+    await press("Coach");
+    expect(host.querySelector(".coaching-text")?.textContent).toBe("Say");
+    expect(host.querySelector(".tutorial-coach-body")!.hasAttribute("hidden")).toBe(false);
+    expect(ring().hidden).toBe(true);
+    await press("Next");
+    expect(button("Coach")).toBeDefined();
+  });
+});
+
 describe("Skip and Next (#781; owner's decision)", () => {
   it("Next folds the panel and ring away to a Coach tab; tapping it brings the words back", async () => {
     await show(step("hand"));

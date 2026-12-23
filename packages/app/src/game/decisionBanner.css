@@ -31,6 +31,33 @@
   align-items: center;
   gap: calc(4 * var(--ui-px)) calc(8 * var(--ui-px));
 }
+/* Answers with a line of background beside them, such as what a bid is: the line wraps in the room left, so it is read
+   whole, never cut at the screen's edge (playtest round 3). A narrow screen gives it its own lines under the answers. */
+.game > .game-banner > .decision-card[data-size="slim"]:has(> .decision-note) {
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: normal;
+}
+.game > .game-banner > .decision-card[data-size="slim"] > .decision-note {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+}
+@media (max-width: 700px) {
+  .game:has(> .game-banner > .decision-card[data-size="slim"] > .decision-note) {
+    --game-banner-h: calc(88 * var(--ui-px));
+  }
+  .game > .game-banner > .decision-card[data-size="slim"]:has(> .decision-note) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .game > .game-banner > .decision-card[data-size="slim"]:has(> .decision-note) > * {
+    flex: none;
+  }
+  .game > .game-banner > .decision-card[data-size="slim"]:has(> .decision-note) > div {
+    flex-wrap: wrap;
+  }
+}
 /* A game with no map: the bottom edge spans the banner's row too, so the lifted card can take it. The bottom row
    keeps the strip's height, the banner sits at the foot of its own row just above it, and the bottom edge's empty
    part lets taps through to the banner. */

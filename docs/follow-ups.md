@@ -37,6 +37,8 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 
 ## App, host and server
 
+- The Close button in a Contingency deck's list (`.deck-close`, `packages/app/src/game/contingencyStacks.css`) is the
+  browser's plain white button, not the era's. [23 Dec 2026, screenshots for playtest round 3]
 - Online, while an answer is being sent (`snapshot.answering`, `packages/app/src/online/OnlineGameView.tsx:121`) its
   question and buttons are gone and nothing says so: `waitingText` (`packages/app/src/game/turnCues.ts`) is null, as the
   player still counts as the side to move, so the thin banner shows the last log line, then nothing. Say there that the
