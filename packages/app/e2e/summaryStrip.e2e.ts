@@ -115,6 +115,9 @@ test("beside the chips, a yes/no's card never lies over the summary, which is no
   const line = await box(notes(page));
   expect(line.bottom).toBeLessThanOrEqual((await box(card)).top + 1);
   expect(line.height).toBeLessThanOrEqual(45);
+  // Its bar grows with its words, so scrolled words keep their background.
+  const spills = await page.getByTestId("move-summary").evaluate((el) => el.scrollHeight > el.clientHeight + 1);
+  expect(spills).toBe(false);
 });
 
 // The folded card's tab, slim answers and the lasting chips, put on the page as stand-ins with the game's own classes:

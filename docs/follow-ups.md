@@ -51,7 +51,8 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   seen. [23 Dec 2026, architect, playtest round 3]
 - On a phone, a yes/no's card whose answers have their own lines lies over the map tools' "Whole map" while the lasting
   chips' row is up, so the button can't be tapped until the question is answered. It is so on main as well (seed 6's
-  Easy game, "Fund the reformers?"). Without the chips' row, the same tall card hides most of the rival's move summary.
+  Easy game, "Fund the reformers?"). Without the chips' row, the same tall card hides most of the rival's move summary. With several
+  long chips the summary beside them can also wrap them to a second line, which moves the tools down (by arithmetic).
   `closedRegion` in `e2e/states/era1Route.ts` steps round it; drop that when fixed. [23 Dec 2026, #1252]
 - CI's unit tests failed once with "window is not defined" from React's scheduler: a test leaves React work queued when
   its page is torn down. Not reproduced in two full local runs. First suspect: the 400-frame test in

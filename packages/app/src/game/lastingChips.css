@@ -113,6 +113,9 @@ button.move-summary {
     overflow: hidden auto;
     pointer-events: auto;
   }
+  .game:has(> .game-banner > .decision-card[data-size="big"]):has(> .lasting-dock > *) > .move-notes > .move-summary {
+    flex: none;
+  }
   .game:has(.dm[data-mode="map"]):not(
       :has(> .game-banner > .decision-card[data-size="big"]):has(> .lasting-dock > *)
     ):not(:has(.game-played-tab):has(> .game-banner:not(:empty)):has(> .lasting-dock > *))

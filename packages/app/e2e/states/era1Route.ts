@@ -210,7 +210,7 @@ async function closedRegion(walk: Walk): Promise<void> {
   if (!unseen(walk, "closed region") || (await page.locator(".dm-label-closed").count()) === 0) return;
   const map = page.getByTestId("map-area");
   const whole = map.getByRole("button", { name: "Whole map", exact: true });
-  if ((await yesOrNo(page)) && !(await reachable(whole))) return;
+  if (page.viewportSize()!.width < 1200 && (await yesOrNo(page)) && !(await reachable(whole))) return;
   await whole.click();
   await expect(map.locator(".dm-label-closed")).toBeVisible();
   await check(walk, "closed region");
