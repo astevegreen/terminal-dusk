@@ -73,7 +73,9 @@ const steps = lesson.chapters.flatMap((c) => c.steps);
 /** Each line a step says, a step that says several giving each in order (#701). */
 const said = (say: string | readonly string[]): readonly string[] => (typeof say === "string" ? [say] : say);
 const step = (chapter: string, index: number) => lesson.chapters.find((c) => c.id === chapter)!.steps[index]!;
-const variantSays = (chapter: string, index: number) => (step(chapter, index).variants ?? []).map((v) => v.say);
+/** A step's variants, bar the one for when no country is open, which firstGameNoTarget.test.ts checks. */
+const variantSays = (chapter: string, index: number) =>
+  (step(chapter, index).variants ?? []).filter((v) => v.if[0]!.kind !== "noOpenTarget").map((v) => v.say);
 
 describe("the first-game lesson's place among the bundled lessons (#700, #701)", () => {
   it("comes first, so the app plays it, and is no longer marked placeholder now its chapters are written (#701)", () => {

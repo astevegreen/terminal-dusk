@@ -1,7 +1,7 @@
 // The tutorial's coach panel (#642, #781; docs/design/screen-layout.md, "Tutorial coach"): the step's words beside the
 // piece of the screen they explain, with a ring round that piece. Next folds the panel and ring to a small "Coach" tab
 // for the current step, which opens again by itself at the next one; between steps, with nothing to say, it folds by
-// itself, and its tab brings back the last words (playtest round 3). Skip ends the coaching for this game (owner's
+// itself, and its tab brings back the last words (playtest round 3). End coaching ends the coaching for this game (owner's
 // decision on #781). The ring is decoration; the panel names the piece for a screen reader. Where the two go is
 // coachLayout.ts's work.
 import type { Lesson } from "@terminal-dusk/host";
@@ -17,7 +17,7 @@ import "./tutorial.css";
 
 /** Shown while the lesson is a placeholder, so nobody takes it for the real lesson. */
 export const PLACEHOLDER_LABEL = "Placeholder lesson";
-/** The panel's line once the coaching has ended with no words of its own (after Skip): the lesson's approved last
+/** The panel's line once the coaching has ended with no words of its own (after End coaching): the lesson's approved last
  *  line (docs/design/tutorial.md, chapter 7), which drops its second sentence once the game is over. */
 export const COACHING_OVER = "That's the coaching. From here it's a normal game.";
 export const COACHING_OVER_GAME_ENDED = "That's the coaching.";
@@ -103,12 +103,12 @@ export function TutorialCoach({ lesson, coaching: newest, seq, map, onSkip, game
             <button
               type="button"
               onClick={() => {
-                // Skip takes itself away, so focus moves to Next first.
+                // The button takes itself away, so focus moves to Next first.
                 next.current?.focus();
                 onSkip?.();
               }}
             >
-              Skip
+              End coaching
             </button>
           )}
           <button

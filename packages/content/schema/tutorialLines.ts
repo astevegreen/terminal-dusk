@@ -119,6 +119,7 @@ export const lineText = z
 /** Every condition kind a variant may test. */
 export const CONDITIONS = [
   "noInfluence",
+  "noOpenTarget",
   "modifierInForce",
   "pointsBeforeEqualsAfter",
   "pointsBelowTechRaceCost",
@@ -132,6 +133,8 @@ export const CONDITIONS = [
 /**
  * One thing a variant tests, from the live game when its step starts showing:
  * - noInfluence: the side has no influence anywhere (chapter 1).
+ * - noOpenTarget: no country is open to the side for an intervention or a realignment: its rival has no influence, or
+ *   only in regions Escalation has closed (chapters 3, 4 and 5; owner, 23 Dec 2026).
  * - modifierInForce: the named card's modifier is in force this turn (chapter 3, Rwandan Genocide).
  * - pointsBeforeEqualsAfter: the named rival card's play gives the same points with its event before and after
  *   (chapter 3).
@@ -146,6 +149,7 @@ export const CONDITIONS = [
  */
 export const condition = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("noInfluence"), side }),
+  z.strictObject({ kind: z.literal("noOpenTarget"), side }),
   z.strictObject({ kind: z.literal("modifierInForce"), card: era1Card }),
   z.strictObject({ kind: z.literal("pointsBeforeEqualsAfter"), card: era1Card }),
   z.strictObject({ kind: z.literal("pointsBelowTechRaceCost"), card: era1Card, side }),

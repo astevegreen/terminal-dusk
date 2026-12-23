@@ -2,7 +2,7 @@
 // game"), worked out from the learner's view and the ruleset's card data, never GameState (hard rule 2). The points
 // rule itself stays in the engine (modifiedOps, pointsBonus, techRaceCost); this file only reads what a card's event
 // would add to it. Anything it cannot work out throws, so a line never shows a wrong or blank number.
-import { modifiedOps, placementCost, pointsBonus, techRaceCost } from "@terminal-dusk/engine";
+import { isRegionClosed, modifiedOps, placementCost, pointsBonus, techRaceCost } from "@terminal-dusk/engine";
 import type { Frame } from "../types.ts";
 import type { ActiveModifier, CardDef, PlayerView, Ruleset, Side, Step } from "@terminal-dusk/engine";
 
@@ -125,6 +125,17 @@ export function influenceIn(view: PlayerView, side: Side): string[] {
   const map = view.public.map ?? fail("the game has no map.");
   const held = new Set((view.public.influence ?? []).filter((e) => e[side] > 0).map((e) => e.country));
   return map.countries.filter((c) => held.has(c.id)).map((c) => c.name);
+}
+
+/**
+ * Whether `side` could intervene or realign anywhere now: both need a country with its rival's influence, in a region
+ * Escalation has not closed (docs/design/map-and-points.md, "Thresholds close regions").
+ */
+export function hasOpenTarget(view: PlayerView, side: Side): boolean {
+  const map = view.public.map ?? fail("the game has no map.");
+  const rival = side === "lio" ? "sae" : "lio";
+  const held = new Set((view.public.influence ?? []).filter((e) => e[rival] > 0).map((e) => e.country));
+  return map.countries.some((c) => held.has(c.id) && !isRegionClosed(view.public, c.region));
 }
 
 /** The names of the countries next to `side`'s home box, in the map's homeBox order. */

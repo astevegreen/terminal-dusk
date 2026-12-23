@@ -38,6 +38,8 @@ function holds(c: Condition, frame: Frame, ruleset: Ruleset): boolean {
   switch (c.kind) {
     case "noInfluence":
       return live.influenceIn(view, c.side).length === 0;
+    case "noOpenTarget":
+      return !live.hasOpenTarget(view, c.side);
     case "modifierInForce":
       return view.public.modifiers.some((m) => m.source === c.card);
     case "pointsBeforeEqualsAfter": {

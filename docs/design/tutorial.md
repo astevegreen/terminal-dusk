@@ -126,6 +126,32 @@ cancel a rival card's event." becomes "Played this way, its
 event gives SAE 2 points and raises Escalation. Points spent on the tech race would have cancelled it.", with the
 points from the game, which keeps chapter 3's promise true (owner, 27 Nov 2026, in chat: "Approve").
 
+When no country where SAE has influence is open to interventions or realignments (Escalation has closed their regions, or
+SAE has no influence), chapters 3, 4 and 5 ask the learner to place influence instead of an action the game does not
+offer (owner, 23 Dec 2026, in chat: "1", to adding that line; the words below are Claude's, not the owner's):
+
+- Chapter 3's Credibility line ends "This is your last play of the turn, but no country where SAE has influence is open
+  to interventions now, so place influence instead. Chapter 4 explains how an intervention is decided."
+- Chapter 3's order line reads "You choose whether the event comes before or after you spend. It makes you spend 1 fewer
+  for the rest of the turn. Before: you spend 1 point. After: you spend 2 points, and the penalty only reaches spends
+  later this turn, when you have no plays left. Chapter 6 shows the one exception: points spent on the tech race cancel
+  the event. Choose After."
+- Chapter 3's Escalation line adds "No country where SAE has influence is open to interventions now, so place influence
+  instead."
+- Chapter 4's play: "No country where SAE has influence is open to interventions now, so play Desert Storm Coalition for
+  its 4 points and place influence instead. Placing is never blocked."
+- Chapter 4's action: "No country where SAE has influence is open to interventions now, so place influence instead. When
+  you can intervene, there are no dice: you draw a card numbered 1 to 6 from your Contingency deck. Result = draw +
+  points spent - 2 x the country's stability. If the result is above 0, SAE loses that much influence there, and what is
+  left over becomes yours. An intervention in a battleground raises Escalation by 1."
+- Chapter 5's play, after its Escalation line: "No country where SAE has influence is open to realignments now, so play
+  Budapest Memorandum for its 2 points and place influence instead."
+- Chapter 5's action starts "No country where SAE has influence is open to realignments now, so place influence instead.
+  When you can realign, both sides draw." and goes on as written.
+
+The coach's button that ends all the coaching says "End coaching" (owner, 23 Dec 2026, in chat: "1"). It said "Skip"
+until then, which read as skipping one step.
+
 **Before turn 1: the two sides** (a hint from the lesson's first frame, on the status strip, until the learner's first
 opening influence is asked. The words on the bid show under it: see The opening before turn 1. The owner approved the
 opening's words on 23 Dec 2026, in chat: I approve your recommendations. Until then a longer Escalation line (#1100)
