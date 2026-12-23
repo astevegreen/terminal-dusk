@@ -100,16 +100,22 @@ button.move-summary {
 }
 /* A phone held sideways: the shape in which the map tools are a block at the map's left (gameScreen.css, dm-map). The
    summary stands under that block, as wide as it, down to the hand or the folded card's tab, and scrolls inside itself
-   when it is longer. Not in the list view or a game with no map, whose left side is in use; nor under a yes/no's big card, which lies
-   over the strip's foot until it is answered; nor with the tab, the answers and the chips all showing, which leave the
-   strip too little height: there it keeps to the chips' row. */
+   when it is longer. Not in the list view or a game with no map, whose left side is in use; nor when the chips' row is up beside a yes/no's big card, which
+   lies over the strip's foot; nor with the tab, the answers and the chips all showing, which leave the
+   strip too little height: there it keeps to the chips' row, under a big card no
+   taller than a chip: a taller row would push the map tools down under the card (era1Game.e2e.ts). */
 @media (max-width: 1199.98px) and (max-height: 500px) and (min-aspect-ratio: 16/9) {
   .game:has(.game-played-tab) {
     --notes-foot: var(--played-tab-h);
   }
-  .game:has(.dm[data-mode="map"]):not(:has(> .game-banner > .decision-card[data-size="big"])):not(
-      :has(.game-played-tab):has(> .game-banner:not(:empty)):has(> .lasting-dock > *)
-    )
+  .game:has(> .game-banner > .decision-card[data-size="big"]):has(> .lasting-dock > *) > .move-notes {
+    max-height: calc(44 * var(--ui-px));
+    overflow: hidden auto;
+    pointer-events: auto;
+  }
+  .game:has(.dm[data-mode="map"]):not(
+      :has(> .game-banner > .decision-card[data-size="big"]):has(> .lasting-dock > *)
+    ):not(:has(.game-played-tab):has(> .game-banner:not(:empty)):has(> .lasting-dock > *))
     > .move-notes {
     grid-area: map;
     align-items: stretch;
@@ -123,18 +129,18 @@ button.move-summary {
     overflow: hidden auto;
     pointer-events: auto;
   }
-  .game:has(.dm[data-mode="map"]):not(:has(> .game-banner > .decision-card[data-size="big"])):not(
-      :has(.game-played-tab):has(> .game-banner:not(:empty)):has(> .lasting-dock > *)
-    )
+  .game:has(.dm[data-mode="map"]):not(
+      :has(> .game-banner > .decision-card[data-size="big"]):has(> .lasting-dock > *)
+    ):not(:has(.game-played-tab):has(> .game-banner:not(:empty)):has(> .lasting-dock > *))
     > .move-notes
     > .move-summary {
     flex: none;
     padding-inline: calc(4 * var(--ui-px));
     line-height: 1.2;
   }
-  .game:has(.dm[data-mode="map"]):not(:has(> .game-banner > .decision-card[data-size="big"])):not(
-      :has(.game-played-tab):has(> .game-banner:not(:empty)):has(> .lasting-dock > *)
-    )
+  .game:has(.dm[data-mode="map"]):not(
+      :has(> .game-banner > .decision-card[data-size="big"]):has(> .lasting-dock > *)
+    ):not(:has(.game-played-tab):has(> .game-banner:not(:empty)):has(> .lasting-dock > *))
     > .lasting-dock {
     max-width: 100%;
   }

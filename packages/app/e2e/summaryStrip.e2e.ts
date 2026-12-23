@@ -1,7 +1,8 @@
 // The rival's move summary on a phone held sideways (844x390), at the game's first question, after SAE's opening: it
 // stands in the empty strip at the map's left, under the map tools (lastingChips.css), so it takes no height from the map
 // and Europe still shows its plaques; a long one scrolls inside itself to its last word (lastingNotes.e2e.ts taps it to
-// play the move again); in the List view it stands above the list; and a yes/no's card never lies over it.
+// play the move again); in the List view it stands above the list; beside a yes/no's card it shares the chips' row, and without chips it takes no height,
+// so the map tools stay clear of the card.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import { startOnWholeMap } from "./deepZoom.ts";
@@ -85,7 +86,23 @@ test("in the List view the summary stands above the list, over none of its rows"
   expect(line.bottom).toBeLessThanOrEqual((await box(page.locator(".game-map"))).top + 1);
 });
 
-test("a yes/no's card never lies over the summary", async ({ page }, testInfo) => {
+test("with no chips up, a yes/no's card does not make the summary push the map tools down", async ({ page }) => {
+  await opened(page);
+  await lengthen(page);
+  const tools = await box(page.locator(".dm-tools"));
+  // A stand-in for the card, with the game's own classes.
+  await page.evaluate(() => {
+    document
+      .querySelector(".game-banner")!
+      .insertAdjacentHTML("beforeend", '<section class="decision-card" data-size="big"><p>Yes or no?</p></section>');
+  });
+  await nextFrames(page);
+  expect(await box(page.locator(".dm-tools"))).toEqual(tools);
+});
+
+test("beside the chips, a yes/no's card never lies over the summary, which is no taller than a chip", async ({
+  page,
+}, testInfo) => {
   await page.addInitScript(() => localStorage.setItem("move.speed", "instant"));
   await page.goto("/e2e/notes/index.html");
   await expect(page.getByTestId("map-area")).toBeVisible();
@@ -94,7 +111,10 @@ test("a yes/no's card never lies over the summary", async ({ page }, testInfo) =
   const card = page.locator('.decision-card[data-size="big"]');
   await expect(card).toBeVisible();
   await shoot(page, testInfo, "strip", "yesno");
-  expect((await box(notes(page))).bottom).toBeLessThanOrEqual((await box(card)).top + 1);
+  await lengthen(page);
+  const line = await box(notes(page));
+  expect(line.bottom).toBeLessThanOrEqual((await box(card)).top + 1);
+  expect(line.height).toBeLessThanOrEqual(45);
 });
 
 // The folded card's tab, slim answers and the lasting chips, put on the page as stand-ins with the game's own classes:

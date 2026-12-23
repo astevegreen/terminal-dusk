@@ -133,7 +133,7 @@ export async function answeredOrRefused(page: Page, question: string | null): Pr
 
 /** Whether a tap at the middle of `button` reaches it, rather than something drawn over it (the game menu, say). A
  *  neighbouring country's tap target there counts as reaching it: the app sends the tap to the nearer centre (#772). */
-const reachable = (button: Locator): Promise<boolean> =>
+export const reachable = (button: Locator): Promise<boolean> =>
   button.evaluate((el) => {
     const r = el.getBoundingClientRect();
     const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);

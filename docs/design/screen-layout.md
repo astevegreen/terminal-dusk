@@ -298,7 +298,7 @@ Claude's choices, not the owner's words (Decision (architect) on #885):
 - The summary of the rival's move ("SAE played Golden Shield for its event: Mexico +1.") stays until the player acts:
   through the rival's secret lead pick, and when the move ends by giving the player points to spend. On a phone it
   stands in the empty strip at the map's left, under the map tools, and scrolls inside itself when long: it covers no
-  country or details box and takes no height from the map. In the list view, under a yes/no's card, or with the folded card, the answers and
+  country or details box and takes no height from the map. In the list view, beside the chips' row under a yes/no's card (one line high, scrolling), or with the folded card, the answers and
   the lasting chips all showing, it stands in the chips' row instead. On a large screen it stands in the map's top right corner beside the map tools.
 - When the device asks for less motion, the menu says so and keeps the chosen speed for later.
 

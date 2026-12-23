@@ -49,6 +49,13 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - On a very wide window (such as 2560x1080) the map tools become a side block, so the rival's move summary may lie over
   countries in the map's top right corner (`lastingChips.css`, `.move-notes` from 1200 px). Read in the code, not
   seen. [23 Dec 2026, architect, playtest round 3]
+- On a phone, a yes/no's card whose answers have their own lines lies over the map tools' "Whole map" while the lasting
+  chips' row is up, so the button can't be tapped until the question is answered. It is so on main as well (seed 6's
+  Easy game, "Fund the reformers?"). Without the chips' row, the same tall card hides most of the rival's move summary.
+  `closedRegion` in `e2e/states/era1Route.ts` steps round it; drop that when fixed. [23 Dec 2026, #1252]
+- CI's unit tests failed once with "window is not defined" from React's scheduler: a test leaves React work queued when
+  its page is torn down. Not reproduced in two full local runs. First suspect: the 400-frame test in
+  `lastingNotes.dom.test.tsx`, which renders and unmounts outside `act`. [23 Dec 2026, #1252]
 - On a phone screen about 340 px tall (a browser with its bars showing), the summary of the rival's move under the map
   tools can lose its last lines, about 24 px, behind the folded card's tab or the answers when two of the tab, answers
   and chips show (`lastingChips.css`). Sending it to the chips' row there would fix it. By arithmetic, not seen.
