@@ -73,9 +73,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 
 ## Tests and tooling
 
-- `packages/app/e2e/detailsPlaceTab.e2e.ts:131` ("with a card in play, a country between the two middles…") is still
-  flaky after #1241's change: it found no country between the middles for 5 seconds, then passed on the retry, which
-  fails CI. Find the race. [22 Dec 2026, CI on #1243, e2e (1)]
 - `tools/tsc7.mjs` runs every type check but is no rail (`tools/gemini/rails.mjs`), nor a file whose change makes the
   gate check every package (`tools/gates/gate.mjs`), so an edit that switches type checks off would skip the rail
   audit; move it into `tools/gates/`. [22 Dec 2026, agy's late audit of #1217]
