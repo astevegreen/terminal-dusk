@@ -10,17 +10,22 @@
 //      PLAYTEST_STALL_LIMIT (end the session after this many inputs in a row change nothing; 0 = never),
 //      PLAYTEST_PLANT (a planted problem from plants.ts), PLAYTEST_SEED (the page's random numbers),
 //      PLAYTEST_AI (the AI's difficulty: easy, medium or hard),
-//      PLAYTEST_STACK_URL and PLAYTEST_SESSION_FILE (the online game: the server it plays on, the tester's sign-in).
+//      PLAYTEST_STACK_URL and PLAYTEST_SESSION_FILE (the online game: the server it plays on, the tester's sign-in),
+//      PLAYTEST_EMAIL and PLAYTEST_MAIL_URL (a tester who signs in by email instead: their address, and the mail
+//      catcher the read_email tool reads it from; no code is ever logged, see codes.ts).
 //
 // The game always lays out at 1280x800 and the shots on disk stay full size; the tester may see a scaled copy, and its
 // points are scaled back.
 import { appendFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import type { Browser, Page } from "@playwright/test";
+import { newestMail } from "../../e2e-stack/mail.ts";
+import { shoot, withoutCodes } from "./codes.ts";
 import { VIEWPORT, modelViewport } from "./coords.ts";
 import { GAMES } from "./games.ts";
 import { gameTools } from "./gameTools.ts";
 import type { Text } from "./gameTools.ts";
+import { EMAIL_TOOL } from "./isolation.ts";
 import { openGame, readTruth, settle } from "./page.ts";
 import type { Pending } from "./page.ts";
 import { serveStdio } from "./protocol.ts";
@@ -42,7 +47,11 @@ const seed = seedText ? Number(seedText) : undefined;
 const tier = (["easy", "medium", "hard"] as const).find((t) => t === env["PLAYTEST_AI"]) as AiTier | undefined;
 const stackUrl = env["PLAYTEST_STACK_URL"];
 const sessionFile = env["PLAYTEST_SESSION_FILE"];
-const online = stackUrl && sessionFile ? { stackUrl, sessionFile } : undefined;
+const online = stackUrl ? { stackUrl, ...(sessionFile ? { sessionFile } : {}) } : undefined;
+const address = env["PLAYTEST_EMAIL"];
+const mailUrl = env["PLAYTEST_MAIL_URL"];
+const inbox = address && mailUrl ? { address, mailUrl } : undefined;
+const MAIL_WAIT_MS = 5_000; // a message still on its way when the tester looks
 if (!closedMode && (!gameUrl || !outDir)) {
   process.stderr.write("PLAYTEST_GAME_URL and PLAYTEST_OUT_DIR are required\n");
   process.exit(2);
@@ -60,7 +69,8 @@ const pending: Pending = { dialogs: [], pageErrors: [], blocked: [] };
 
 function log(entry: Record<string, unknown>): void {
   if (!outDir) return;
-  appendFileSync(join(outDir, "actions.jsonl"), JSON.stringify({ t: new Date().toISOString(), ...entry }) + "\n");
+  const safe = inbox ? withoutCodes(entry) : entry;
+  appendFileSync(join(outDir, "actions.jsonl"), JSON.stringify({ t: new Date().toISOString(), ...safe }) + "\n");
 }
 
 async function ensurePage(): Promise<Page> {
@@ -106,7 +116,7 @@ async function forModel(buf: Buffer): Promise<string> {
 
 async function screen(p: Page): Promise<{ image: ContentBlock; shot: string }> {
   const n = String(++step).padStart(4, "0");
-  const buf = await p.screenshot({ type: "jpeg", quality: 70, path: join(outDir!, "shots", `${n}.jpg`) });
+  const buf = await shoot(p, join(outDir!, "shots", `${n}.jpg`));
   return { image: { type: "image", data: await forModel(buf), mimeType: "image/jpeg" }, shot: `shots/${n}.jpg` };
 }
 
@@ -168,7 +178,22 @@ async function act(
   return { content };
 }
 
+/** What the tester's inbox shows. Only that they looked, and whether there was anything, is logged. */
+async function readInbox({ address: to, mailUrl: from }: { address: string; mailUrl: string }): Promise<ToolResult> {
+  if (closedMode || stalled) return closed();
+  if (quit) return text("You have already stopped playing.");
+  let found = await newestMail(from, to);
+  for (const end = Date.now() + MAIL_WAIT_MS; !found && Date.now() < end; found = await newestMail(from, to))
+    await new Promise((r) => setTimeout(r, 250));
+  log({ step, tool: EMAIL_TOOL, messages: found?.count ?? 0 });
+  if (!found) return text("Your inbox is empty.");
+  const { count, newest } = found;
+  const heading = count === 1 ? "1 message in your inbox:" : `${count} messages in your inbox. The newest:`;
+  return text([heading, "", `Subject: ${newest.subject}`, "", newest.text].join("\n"));
+}
+
 const tools = gameTools({
+  readEmail: inbox && (() => readInbox(inbox)),
   modelViewport: MODEL_VIEWPORT,
   act,
   async note(t) {

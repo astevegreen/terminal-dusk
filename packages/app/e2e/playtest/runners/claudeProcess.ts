@@ -7,6 +7,7 @@
 //  - the run's system/init event must list exactly the game tools (checkInit).
 import { spawn } from "node:child_process";
 import { appendFileSync } from "node:fs";
+import { lineWithoutCodes } from "../codes.ts";
 import { ALLOWED_TOOLS, checkInit, testerEnv } from "../isolation.ts";
 import type { InitEvent } from "../isolation.ts";
 import { findOnPath } from "../session.ts";
@@ -103,7 +104,7 @@ type StreamEvent = InitEvent & {
 };
 
 /** Folds one stream-json event into the run's record. Returns true when isolation failed. */
-function recordEvent(ev: StreamEvent, out: ClaudeRun): boolean {
+function recordEvent(ev: StreamEvent, out: ClaudeRun, email: boolean): boolean {
   if (ev.session_id) out.sessionId = ev.session_id;
   if (ev.type === "result") out.result = ev as unknown as ResultEvent;
   if (ev.type === "assistant") {
@@ -114,7 +115,7 @@ function recordEvent(ev: StreamEvent, out: ClaudeRun): boolean {
     if (t) out.lastText = t;
   }
   if (ev.type === "system" && ev.subtype === "init" && out.isolation === null) {
-    out.isolation = checkInit(ev);
+    out.isolation = checkInit(ev, { email });
     out.apiKeySource = ev.apiKeySource;
     const plugins = Array.isArray(ev.plugins) ? (ev.plugins as { source?: string; name?: string }[]) : [];
     out.plugins = plugins.map((p) => p?.source ?? p?.name ?? "").filter(Boolean);
@@ -138,6 +139,8 @@ export type RunClaudeOptions = {
   transcript: string;
   timeoutMs: number;
   checkIsolation?: boolean;
+  /** The tester signs in by email: they need an inbox, and no code may reach the transcript. */
+  email?: boolean;
 };
 
 /** Runs one `claude -p` call; streams its events to `transcript`, checks isolation, kills it on a breach or time-out. */
@@ -148,6 +151,7 @@ export function runClaude({
   transcript,
   timeoutMs,
   checkIsolation = true,
+  email = false,
 }: RunClaudeOptions): Promise<ClaudeRun> {
   return new Promise((resolveRun) => {
     const child = spawn(claudePath(), args, {
@@ -172,9 +176,9 @@ export function runClaude({
       child.kill();
     };
     const take = (line: string): void => {
-      appendFileSync(transcript, line + "\n");
+      appendFileSync(transcript, (email ? lineWithoutCodes(line) : line) + "\n");
       const ev = parseLine(line);
-      if (ev && recordEvent(ev, out) && checkIsolation) kill("isolation");
+      if (ev && recordEvent(ev, out, email) && checkIsolation) kill("isolation");
     };
     const timer = setTimeout(() => kill("timeout"), timeoutMs);
     child.stdout.setEncoding("utf8");

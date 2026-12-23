@@ -8,6 +8,7 @@
 import { appendFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import type { BrowserContext, Page } from "@playwright/test";
+import { shoot, withoutCodes } from "../codes.ts";
 import { openGame, readTruth } from "../page.ts";
 import type { Pending } from "../page.ts";
 import type { Truth } from "../signals.ts";
@@ -76,8 +77,10 @@ export type HumanSession = {
 export async function playHuman({ dir, game, opts, drive }: HumanSession): Promise<PlaySessionResult> {
   mkdirSync(join(dir, "shots"), { recursive: true });
   const pending: Pending = { dialogs: [], pageErrors: [], blocked: [] };
-  const log = (entry: Record<string, unknown>): void =>
-    appendFileSync(join(dir, "actions.jsonl"), JSON.stringify({ t: new Date().toISOString(), ...entry }) + "\n");
+  const log = (entry: Record<string, unknown>): void => {
+    const safe = game.online?.email ? withoutCodes(entry) : entry;
+    appendFileSync(join(dir, "actions.jsonl"), JSON.stringify({ t: new Date().toISOString(), ...safe }) + "\n");
+  };
   let step = 0;
   let batch: Input[] = [];
   let timer: ReturnType<typeof setTimeout> | null = null;
@@ -91,7 +94,7 @@ export async function playHuman({ dir, game, opts, drive }: HumanSession): Promi
     // No settle here: the quiet window already let the batch's effects play.
     try {
       const n = String(++step).padStart(4, "0");
-      await page.screenshot({ type: "jpeg", quality: 70, path: join(dir, "shots", `${n}.jpg`) });
+      await shoot(page, join(dir, "shots", `${n}.jpg`));
       lastTruth = await readTruth(page);
       const events = {
         dialogs: pending.dialogs.splice(0),

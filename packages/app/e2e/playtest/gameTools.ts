@@ -5,6 +5,7 @@ import { VIEWPORT, scaleClick } from "./coords.ts";
 import type { Size } from "./coords.ts";
 import { pressPlan } from "./keys.ts";
 import { nextFrames } from "./page.ts";
+import { EMAIL_TOOL } from "./isolation.ts";
 import type { Tool, ToolResult } from "./protocol.ts";
 
 const CHORD_HOLD_MS = 50; // keys held together, so the page reads one chord
@@ -51,11 +52,14 @@ export function gameTools({
   act,
   note,
   quit,
+  readEmail,
 }: {
   modelViewport: Size;
   act: Act;
   note: (t: string) => Promise<ToolResult>;
   quit: (reason: string) => Promise<ToolResult>;
+  /** Given only to a tester who signs in by email. */
+  readEmail?: (() => Promise<ToolResult>) | undefined;
 }): Tool[] {
   const X = { type: "number", minimum: 0, maximum: modelViewport.width };
   const Y = { type: "number", minimum: 0, maximum: modelViewport.height };
@@ -173,5 +177,15 @@ export function gameTools({
       },
       run: (a) => quit(str(a["reason"])),
     },
+    ...(readEmail
+      ? [
+          {
+            name: EMAIL_TOOL,
+            description: "Check your email inbox on your phone, and read the newest message.",
+            inputSchema: { type: "object", properties: {}, required: [], additionalProperties: false },
+            run: () => readEmail(),
+          },
+        ]
+      : []),
   ];
 }

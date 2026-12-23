@@ -135,7 +135,7 @@ test("an AI tester's own game server is signed in too, and holds no key to the s
     const lines = readFileSync(join(dir, "actions.jsonl"), "utf8").trim().split("\n");
     expect((JSON.parse(lines[0]!) as Action).truth).toMatchObject({ inGame: false, screen: "home" });
     // Nothing the harness logs may hold the sign-in or the service key.
-    const { accessToken } = JSON.parse(readFileSync(tester.online.sessionFile, "utf8")) as { accessToken: string };
+    const { accessToken } = JSON.parse(readFileSync(tester.online.sessionFile!, "utf8")) as { accessToken: string };
     const leaked = [accessToken, keys!.serviceKey].some((secret) => lines.join("\n").includes(secret));
     expect(leaked).toBe(false);
   } finally {

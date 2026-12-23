@@ -57,7 +57,8 @@ pnpm playtest:online --models haiku --personas newcomer --triage
 
 - `migration up` matters: a local database kept from an earlier week lacks later changes, and the lobby then says it
   cannot reach the server.
-- Each tester gets an account of their own that owns the Full Game, and starts signed in. The account and its games are
+- Each tester gets an account of their own that owns the Full Game, and starts signed in, or signs in by email
+  (below). The account and its games are
   removed when they stop. A round also removes accounts left by a round that was cut short.
 - Every tester has a rival to play: a script with an account of its own that plays through the real screens. It answers
   within seconds and takes the first move the game allows, so it tests online play, not the tester's skill.
@@ -69,6 +70,26 @@ pnpm playtest:online --models haiku --personas newcomer --triage
   each other's accounts.
 - Only the harness holds the server's service key. A tester's browser can reach the app and that server, nothing else.
 - Stop the server afterwards, from the repo root: `node tools/stack-stop.mjs`.
+
+#### Sign in by email
+
+`--sign-in email` has the tester sign in on the game's own screens, with the code sent to their address. They read it
+with one more tool, `read_email`, which shows the newest message in their inbox. The mail never leaves this computer: it
+goes to the server's mail catcher.
+
+It needs one more file before `pnpm stack:start`: `packages/server/supabase/functions/.env` (gitignored), with these two
+lines, where the secret is the one exported above:
+
+```
+LOCAL_MAIL_URL=http://host.docker.internal:44324
+SEND_EMAIL_HOOK_SECRET=<the exported value>
+```
+
+The round first sends itself a code, and stops before anyone plays if none arrives.
+
+No file of the round holds a code. Anything shaped like one is written as `[code]`, digit keys as `#`, and the code field
+is covered in the saved screenshots. The transcripts of such a round leave the pictures out; they are in `shots/`.
+With `--runner human`, read your own code on the mail catcher's page, http://127.0.0.1:44324.
 
 ## Read a round
 

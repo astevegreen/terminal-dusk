@@ -18,6 +18,11 @@ const init = (over: Record<string, unknown> = {}) => ({
 describe("checkInit", () => {
   it("passes a session with exactly the game tools and server", () => {
     expect(checkInit(init())).toEqual([]);
+    // Only a tester who signs in by email has an inbox.
+    expect(checkInit(init({ tools: ALLOWED_TOOLS.filter((t) => !t.endsWith("__read_email")) }))).toEqual([]);
+    expect(checkInit(init({ tools: ALLOWED_TOOLS.slice(0, -1) }), { email: true })).toEqual([
+      "missing game tool: mcp__game__read_email",
+    ]);
   });
 
   it("flags a built-in tool, a stray server, a plugin and a missing game tool", () => {

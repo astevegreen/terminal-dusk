@@ -19,7 +19,7 @@ export function codeFrom(text: string, address: string): string | null {
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** The messages sent to `address` (Mailpit's ids). */
+/** The messages sent to `address` (Mailpit's ids), newest first. */
 async function idsFor(mail: string, address: string): Promise<string[]> {
   const query = encodeURIComponent("to:" + address);
   const reply = await fetch(`${mail}/api/v1/search?query=${query}`);
@@ -27,23 +27,38 @@ async function idsFor(mail: string, address: string): Promise<string[]> {
   return (found.messages ?? []).map((m) => m.ID);
 }
 
+export type Mail = { subject: string; text: string };
+
+/** How many messages `address` has, and the newest one, or null when there is none. */
+export async function newestMail(mail: string, address: string): Promise<{ count: number; newest: Mail } | null> {
+  const ids = await idsFor(mail, address);
+  if (ids[0] === undefined) return null;
+  const message = (await (await fetch(`${mail}/api/v1/message/${ids[0]}`)).json()) as {
+    Subject?: string;
+    Text?: string;
+  };
+  return { count: ids.length, newest: { subject: message.Subject ?? "", text: message.Text ?? "" } };
+}
+
+/** Deletes the messages sent to `address`, and nobody else's: with no ids Mailpit would delete the whole inbox. */
+export async function deleteMail(mail: string, address: string): Promise<void> {
+  const ids = await idsFor(mail, address);
+  if (ids.length === 0) return;
+  const reply = await fetch(`${mail}/api/v1/messages`, {
+    method: "DELETE",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ IDs: ids }),
+  });
+  if (!reply.ok) throw new Error(`the mail catcher did not delete the messages (status ${reply.status})`);
+}
+
 /** Waits for the newest message to `address` and returns its code, then deletes that address's messages. */
 export async function waitForCode(mail: string, address: string, waitMs: number): Promise<string> {
   for (let waited = 0; waited <= waitMs; waited += 250) {
-    const ids = await idsFor(mail, address);
-    const newest = ids[0];
-    if (newest !== undefined) {
-      const message = (await (await fetch(`${mail}/api/v1/message/${newest}`)).json()) as { Text?: string };
-      const code = codeFrom(message.Text ?? "", address);
-      if (code !== null) {
-        // Only this address's own messages: with no body Mailpit would delete everything in the inbox.
-        await fetch(`${mail}/api/v1/messages`, {
-          method: "DELETE",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ IDs: ids }),
-        });
-        return code;
-      }
+    const code = codeFrom((await newestMail(mail, address))?.newest.text ?? "", address);
+    if (code !== null) {
+      await deleteMail(mail, address);
+      return code;
     }
     await sleep(250);
   }

@@ -165,6 +165,10 @@ describe("game server settings and the debrief", () => {
       PLAYTEST_STACK_URL: online.stackUrl,
       PLAYTEST_SESSION_FILE: "s.json",
     });
+    const email = { address: "a@terminal-dusk.test", mailUrl: "http://127.0.0.1:44324" };
+    const byEmail = gameServerVars({ gameUrl: "u", outDir: "o", online: { stackUrl: online.stackUrl, email } });
+    expect(byEmail).toMatchObject({ PLAYTEST_EMAIL: email.address, PLAYTEST_MAIL_URL: email.mailUrl });
+    expect(byEmail).not.toHaveProperty("PLAYTEST_SESSION_FILE");
     expect(gameServerVars({ gameUrl: "u", outDir: "o", closed: true })["PLAYTEST_CLOSED"]).toBe("1");
   });
 
@@ -232,6 +236,17 @@ describe("personas", () => {
     expect(new Set(told).size).toBe(3);
   });
 
+  it("gives a tester who signs in by email their address and an inbox, and nobody else (#1238)", () => {
+    const email = { address: "a@terminal-dusk.test", mailUrl: "http://127.0.0.1:44324" };
+    const told = playPrompt("online", { role: "host", email });
+    expect(told).toContain(email.address);
+    expect(told).not.toContain("already signed in");
+    // Where the harness reads the mail is not the tester's business.
+    expect(told).not.toContain(email.mailUrl);
+    expect(systemPrompt("newcomer", { email: true })).toContain("read_email");
+    expect(systemPrompt("newcomer")).not.toContain("read_email");
+  });
+
   it("has the newcomer and the veteran, lists every tool, and asks to note inline, not to quit merely satisfied", () => {
     expect(Object.keys(PERSONAS)).toEqual(["newcomer", "veteran"]);
     const prompt = systemPrompt("veteran");
@@ -285,6 +300,13 @@ describe("parseArgs", () => {
       turns: 50,
       timeoutMin: 10,
     });
+  });
+
+  it("signs an online tester in beforehand, or by an emailed code when asked (#1238)", () => {
+    expect(parseArgs([], seed).signIn).toBeNull();
+    expect(parseArgs(["--game", "online"], seed).signIn).toBe("ready");
+    expect(parseArgs(["--game", "online", "--sign-in", "email"], seed).signIn).toBe("email");
+    expect(() => parseArgs(["--sign-in", "email"], seed)).toThrow(/--game online only/);
   });
 
   it("reads runners and model prefixes, and keeps a model name whose colon is not a runner prefix", () => {

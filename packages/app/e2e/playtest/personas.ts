@@ -14,7 +14,8 @@ export const PERSONAS: Record<string, string> = {
     "working a system out, and you notice when a rule is unclear, inconsistent or unfair.",
 };
 
-export function systemPrompt(persona: string): string {
+/** `email`: the tester signs in by email, so they have an inbox too. */
+export function systemPrompt(persona: string, { email = false }: { email?: boolean } = {}): string {
   const who = PERSONAS[persona];
   if (!who) throw new Error(`Unknown persona: ${persona} (have: ${Object.keys(PERSONAS).join(", ")})`);
   return [
@@ -31,6 +32,7 @@ export function systemPrompt(persona: string): string {
     "- note: think aloud, briefly, as a player. Every action above also takes an optional note, so you can think " +
       "aloud and act in one step.",
     "- quit: stop playing, with your honest reason.",
+    ...(email ? ["- read_email: check your email on your phone, and read the newest message."] : []),
     "There is no manual, website or help outside the game itself.",
   ].join("\n");
 }
@@ -54,11 +56,15 @@ const PURCHASE_ERRAND = [
   "Once you have the full version, check that you really have it, then look around or play as you like.",
 ].join("\n");
 
-const ONLINE_ERRAND = [
-  "One more thing: it can also be played with other people over the internet, and you are already signed in for that.",
-  "Your friend asks you to try that part, and to say how it went. It is a practice server, so nothing you do there can",
-  "bother anyone.",
-].join("\n");
+const onlineErrand = (address: string | undefined): string =>
+  [
+    address === undefined
+      ? "One more thing: it can also be played with other people over the internet, and you are already signed in for that."
+      : "One more thing: it can also be played with other people over the internet, once you have signed in. You have an " +
+        `account under your email address, ${address}, and you can read what is sent there.`,
+    "Your friend asks you to try that part, and to say how it went. It is a practice server, so nothing you do there can",
+    "bother anyone.",
+  ].join("\n");
 
 /** How each online role is asked to meet the other player (rival.ts). */
 const MEET: Record<OnlineRole, string> = {
@@ -69,11 +75,14 @@ const MEET: Record<OnlineRole, string> = {
   ranked: "Find a ranked game there against someone you do not know, and play it with them.",
 };
 
-const ERRANDS: Partial<Record<GameKind, string>> = { purchase: PURCHASE_ERRAND, online: ONLINE_ERRAND };
-
 /** What a tester is asked to do: the same for every game, and in some games one errand more. */
-export const playPrompt = (game: GameKind | undefined, online?: Pick<OnlinePlay, "role" | "code">): string => {
-  const errand = game && ERRANDS[game];
+export const playPrompt = (
+  game: GameKind | undefined,
+  online?: Pick<OnlinePlay, "role" | "code" | "email">,
+): string => {
+  let errand: string | undefined;
+  if (game === "purchase") errand = PURCHASE_ERRAND;
+  if (game === "online") errand = onlineErrand(online?.email?.address);
   const meet = online?.role && MEET[online.role].replace("CODE", online.code ?? "");
   return [PLAY_PROMPT, errand, meet].filter(Boolean).join("\n");
 };
