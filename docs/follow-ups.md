@@ -77,9 +77,31 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - On a wide screen, country boxes in East Asia and Europe are small and close together: a tester missed Taiwan twice,
   and three said the per-country numbers are tiny and carry no label (`packages/app/src/game/map/Marker.tsx:9`).
   [19 Dec 2026, playtest round 2, F3]
-- The rival's moves go by as one summary line each (`packages/app/src/game/movePlayer/moveSummary.ts:67`): three
-  testers didn't see SAE wipe out Pakistan or take Syria back, though the log had the full line. [19 Dec 2026,
-  playtest round 2, F5]
+- The rival's moves are still too fast to follow: 11 of 15 testers in round 5 and three in round 2 couldn't say why they
+  lost a country, though they now get the summary line (`packages/app/src/game/movePlayer/moveSummary.ts`). It names only
+  the first card, and leaves out the draw and the cause. Waits on the owner's answer about a recap of the whole turn
+  (`docs/playtests/2026-12-23-round-5.md`, question 2). [23 Dec 2026, playtest rounds 2 and 5]
+- After a payment the home screen says only "Looking for your new purchase…" while the Full Game is still locked and still
+  for sale: say that the payment went through and nothing need be paid again (`packages/app/src/purchases/purchaseText.ts`,
+  `ARRIVAL`). [23 Dec 2026, playtest round 5]
+- A gift code refused with `alreadyOwned` leaves the menu locked: `redeemCode` (`packages/app/src/platform/webPurchases.ts`)
+  throws before it reads again what the player owns, where the checkout reads it. [23 Dec 2026, playtest round 5]
+- While Era 1's scoring walks, the top bar already says "Era 2: The Shock" when the scoring came with a move still playing
+  (seen at turn 3 of 10; `ScoringWalk.tsx`, `ScoringHold`: the `era` prop is probably not held back as the frame is).
+  [23 Dec 2026, playtest round 5]
+- The draw beside a realigned country ("LIO 5 v SAE 2") is white on near-white (`packages/app/src/game/map/countryFx.css`).
+  [23 Dec 2026, playtest round 5]
+- The coach's "Mexico has stability 2: 2 influence controls it" is fixed text
+  (`packages/content/tutorial/first-game.json:169`), wrong once SAE has influence there.
+  [23 Dec 2026, playtest round 5, two testers]
+- Small faults of the coach panel: after "End coaching" its closing line stays up until Next is pressed; a hint about the
+  play before stays over the map while an era scores; and the coach goes on asking for an intervention after the learner has made
+  one. [23 Dec 2026, playtest round 5]
+- Small wording and layout faults: "SAE lost 0 influence" after a realignment (`packages/app/src/eventPresentation.ts:108`);
+  a tech race success "from 0 to -1" for LIO (`:254`); "LIO spent 4 points" before the player chose what on; the played
+  card's header shows its printed points, not the points being spent; "Next region" moves as the scoring card's height
+  changes; "Are you sure?" on leaving the tutorial doesn't say the game is lost (`packages/app/src/game/homeItem.tsx:17`).
+  [23 Dec 2026, playtest round 5]
 - A country the rival controls costs 2 points per influence, but the map shows that only after the tap; a tester
   found out from a pop-up after clicking Cuba. [19 Dec 2026, playtest round 2, F11]
 - The Full Game offer (`FullGameOffer.tsx`) says the game is owned once it is, but its screen stays open, and between

@@ -142,3 +142,5 @@ Earlier hand-run playtest notes are in this folder by date.
 ## Rounds
 
 - [2026-12-19, round 1](2026-12-19-round-1.md): two Haiku testers on the free game; both took the tutorial.
+- [2026-12-19, round 2](2026-12-19-round-2.md): four testers on the free game.
+- [2026-12-23, round 5](2026-12-23-round-5.md): 15 testers on the free game, the full game and the shop.
