@@ -1,6 +1,7 @@
-// The lasting changes' chips and the move's summary line (#892; lastingChips.css): on a phone both
-// in a row of their own under the thin banner, the summary at the left and the chips at the right; on a large screen the
-// summary over the top right of the map and the chips in its bottom left, where they lie over no country (#1038). A chip is a card's name, or a lasting marker's (#920): tapping it opens the card (openCard.ts).
+// The lasting changes' chips and the move's summary line (#892; lastingChips.css): on a phone the
+// chips in a row of their own under the thin banner and the summary in the strip under the map tools; on a large screen
+// the summary over the top right of the map and the chips in its bottom left, where they lie over no country (#1038). A
+// chip is a card's name, or a lasting marker's (#920): tapping it opens the card (openCard.ts).
 // Its pulse and fade run from the beat playing now (lastingChips.ts); with Skip, Instant or reduced motion no beat
 // plays and the chips only follow the frame. The summary stays until the player acts, and tapping it shows the move
 // again (MoveSummary, movePlaying.ts).
@@ -118,8 +119,9 @@ function Summary() {
 }
 
 /**
- * The summary and the chips are siblings that the map's zoom watches (notesWatch.ts): both in the game's "chips" row on
- * a phone, over the map's top right and bottom left corners on a large screen (lastingChips.css).
+ * The summary and the chips are siblings that the map's zoom watches (notesWatch.ts): on a phone in the
+ * strip under the map tools and the "chips" row, on a large screen over the map's top right and bottom left corners
+ * (lastingChips.css).
  */
 function MoveNotesInner({ frame, label }: Readonly<{ frame: Frame; label: Label }>) {
   return (

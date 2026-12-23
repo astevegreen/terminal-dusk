@@ -7,6 +7,7 @@
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import { answerTowardPlacing, countryButtons, questionOf, tapCountry, yourDecision } from "./answer.ts";
+import { pulsesDone } from "./measure.ts";
 import { drawnForms, mapForm, nextFrames, tapRegion } from "./mapTaps.ts";
 import { startSixRegionGame } from "./start.ts";
 
@@ -69,6 +70,7 @@ test("the whole map: 42 markers and both home boxes drawn inside the map area, p
 
   // What is drawn: each country's plaque or badge (its tap target may reach further), and the home boxes.
   await expect(drawnForms(area)).toHaveCount(42);
+  await pulsesDone(page);
   const view = await boxOf(area.locator(".dm-view"));
   const homes = await Promise.all((await area.locator(".dm-home").all()).map(boxOf));
   const forms = await Promise.all((await drawnForms(area).all()).map(boxOf));
@@ -264,9 +266,14 @@ async function placeAndWatch(page: Page, area: Locator, count: number): Promise<
 test("placing influence lights up the country it was placed in", async ({ page }) => {
   // Seeded, so the game is the same every run and reaches three placements, each seen lit, well before it ends (#494).
   const area = await startDrawnMap(page, 1);
-  await expect(area.locator(".dm-marker[data-touched]")).toHaveCount(0);
+  // The rival placed its opening influence first, and its countries stay outlined until the player acts
+  // (moveNotHidden.test.ts): the player's own three must be others, so a country seen lit was lit by its placement.
+  const rivals = await area
+    .locator(".dm-marker[data-touched]")
+    .evaluateAll((all) => all.map((m) => (m as HTMLElement).dataset["country"]!));
   const lit = await placeAndWatch(page, area, 3);
   expect(lit).toHaveLength(3);
+  expect(lit.filter((country) => rivals.includes(country))).toEqual([]);
   await expect(area.locator(`.dm-marker[data-country="${lit[2]}"]`)).toHaveAttribute("data-touched", "true");
   await shoot(page, "highlight");
 });

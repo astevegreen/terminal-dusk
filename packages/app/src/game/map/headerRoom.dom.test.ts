@@ -49,9 +49,18 @@ describe("headerRoom", () => {
     expect(headerRoom(header, area)).toBe(20 + 34 + 4 + 90 + 4 - 10);
   });
 
-  it("keeps no room for notes in a row of their own above the map, as on a phone", () => {
+  it("keeps no room for notes in a row of their own above the map, as in a phone's list view", () => {
     const { area, header, game, notes } = build(60);
     notes!.getBoundingClientRect = () => rect(0, 9);
+    expect(headerRoom(header, area)).toBe(46);
+    expect(game.style.getPropertyValue("--map-view-head")).toBe("");
+    expect(notesWidth(area)).toBe(0);
+  });
+
+  it("keeps no room for notes in the strip at the map's left, as on a phone", () => {
+    const { area, header, game, notes } = build(60);
+    area.getBoundingClientRect = () => ({ top: 10, bottom: 400, left: 100, right: 844 }) as DOMRect;
+    notes!.getBoundingClientRect = () => ({ top: 110, bottom: 170, left: 2, right: 98 }) as DOMRect;
     expect(headerRoom(header, area)).toBe(46);
     expect(game.style.getPropertyValue("--map-view-head")).toBe("");
     expect(notesWidth(area)).toBe(0);

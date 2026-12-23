@@ -1,6 +1,6 @@
 // A country's details box with a card in play (#839, #775), at 844x390 and 1280x800, and again on a shorter screen:
 // the card folds to its tab at the map's foot when the map is tapped, and the box stays above that tab. Where the box
-// is taller than what shows of the map it scrolls inside itself, and its Close button can still be reached and tapped.
+// is taller than what shows of the map it scrolls inside itself, and its name and Close button stay at its top.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import { answerOnce, nextDecision, playedCard } from "./answer.ts";
@@ -73,9 +73,16 @@ for (const tall of [false, true]) {
       expect(b.bottom, "above the tab").toBeLessThanOrEqual(tabTop + 1);
       expect(await onTop(details.getByRole("heading", { name })), "the name is not covered").toBe(true);
 
-      // Where the box is taller than what shows, it scrolls inside itself: Close is reached by scrolling.
+      // Where the box is taller than what shows, it scrolls inside itself: scrolled to its end, the name and Close stay.
       const close = details.getByRole("button", { name: "Close" });
-      await close.scrollIntoViewIfNeeded();
+      if (tall) {
+        const scrolled = await details.evaluate((el) => {
+          el.scrollTop = el.scrollHeight;
+          return el.scrollTop;
+        });
+        expect(scrolled, "the tall box scrolled").toBeGreaterThan(0);
+        expect(await onTop(details.getByRole("heading", { name })), "the name stays while it scrolls").toBe(true);
+      }
       const c = await box(close);
       expect(c.height).toBeGreaterThanOrEqual(43.99);
       expect(c.bottom, "Close above the tab").toBeLessThanOrEqual(tabTop + 1);

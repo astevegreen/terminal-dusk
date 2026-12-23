@@ -1,9 +1,10 @@
-/* The lasting changes' chips and the move's summary line (#892; lastingChips.tsx). On a phone (under
-   1200 px wide) both stand in a row of their own under the thin banner, the summary (.move-notes) at the left and the
-   chips at the right (#1038): the row takes its height from the map's row, so neither lies over a country, a region's
-   name or a details box, and it takes no room with neither there. On a large screen the summary stands in the map's top
-   right corner under the status strip, beside the map tools, and the chips in the map's bottom left corner, above the card in play's folded tab, where the whole map holds no
-   country (the zoom keeps that corner clear, footRoom). Only the line and the chips take taps; the rest lets them
+/* The lasting changes' chips and the move's summary line (#892; lastingChips.tsx). On a phone (under 1200 px wide) the
+   chips stand in a row of their own under the thin banner, at the right (#1038), which takes its height from the map's
+   row; the summary (.move-notes) stands in the empty strip at the map's left, under the map tools, so it covers nothing
+   and takes no height from the map (a shorter map draws Europe with badges, not plaques). Where that strip is not there
+   or not free, it shares the chips' row, at the left. On a large screen the summary stands in the map's top right corner
+   under the status strip, beside the map tools, and the chips in the map's bottom left corner, above the card in play's
+   folded tab, where the whole map holds no country (the zoom keeps that corner clear, footRoom). Only the line and the chips take taps; the rest lets them
    through to the map. A chip's pulse and fade run only for the beat of their event (data-beat), never from a change of
    the frame, so a replay's jump starts nothing; with reduced motion they are still. */
 .game > .lasting-dock {
@@ -96,6 +97,47 @@
 }
 button.move-summary {
   cursor: pointer;
+}
+/* A phone held sideways: the shape in which the map tools are a block at the map's left (gameScreen.css, dm-map). The
+   summary stands under that block, as wide as it, down to the hand or the folded card's tab, and scrolls inside itself
+   when it is longer. Not in the list view or a game with no map, whose left side is in use; nor under a yes/no's big card, which lies
+   over the strip's foot until it is answered; nor with the tab, the answers and the chips all showing, which leave the
+   strip too little height: there it keeps to the chips' row. */
+@media (max-width: 1199.98px) and (max-height: 500px) and (min-aspect-ratio: 16/9) {
+  .game:has(.game-played-tab) {
+    --notes-foot: var(--played-tab-h);
+  }
+  .game:has(.dm[data-mode="map"]):not(:has(> .game-banner > .decision-card[data-size="big"])):not(
+      :has(.game-played-tab):has(> .game-banner:not(:empty)):has(> .lasting-dock > *)
+    )
+    > .move-notes {
+    grid-area: map;
+    align-items: stretch;
+    width: calc(var(--game-tools-block) - 4 * var(--ui-px));
+    max-width: none;
+    max-height: max(
+      calc(44 * var(--ui-px)),
+      calc(100% - var(--game-tools-block) - 4 * var(--ui-px) - var(--notes-foot, 0px))
+    );
+    margin: var(--game-tools-block) 0 0 calc(2 * var(--ui-px));
+    overflow: hidden auto;
+    pointer-events: auto;
+  }
+  .game:has(.dm[data-mode="map"]):not(:has(> .game-banner > .decision-card[data-size="big"])):not(
+      :has(.game-played-tab):has(> .game-banner:not(:empty)):has(> .lasting-dock > *)
+    )
+    > .move-notes
+    > .move-summary {
+    flex: none;
+    padding-inline: calc(4 * var(--ui-px));
+    line-height: 1.2;
+  }
+  .game:has(.dm[data-mode="map"]):not(:has(> .game-banner > .decision-card[data-size="big"])):not(
+      :has(.game-played-tab):has(> .game-banner:not(:empty)):has(> .lasting-dock > *)
+    )
+    > .lasting-dock {
+    max-width: 100%;
+  }
 }
 .game .lasting-chips {
   display: flex;

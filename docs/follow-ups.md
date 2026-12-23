@@ -49,6 +49,10 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - On a very wide window (such as 2560x1080) the map tools become a side block, so the rival's move summary may lie over
   countries in the map's top right corner (`lastingChips.css`, `.move-notes` from 1200 px). Read in the code, not
   seen. [23 Dec 2026, architect, playtest round 3]
+- When the lasting chips' row on a phone goes or comes (or the summary that shares it under a yes/no), the map changes
+  height at once, so a quick second tap at Instant speed can land on a neighbouring country. A short guard on country
+  picks after a height change, like `NOTES_TAP_GUARD_MS` for the notes, would close it. Read in the code, not seen.
+  [23 Dec 2026, reviewer, playtest round 3]
 - The AI playtests run moves at Instant (`packages/app/e2e/playtest/page.ts`, `instantMoves`), so testers never see
   the move player and report the bid's result and the rival's moves as not shown. Give a round a speed setting, and
   show the tester the lines that played since their last look. [23 Dec 2026, playtest round 3]

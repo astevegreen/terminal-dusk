@@ -32,9 +32,9 @@ test("each Era 2 and Era 3 game screen keeps its text whole and its tap targets 
   await openOwnerGame(page, "Play against the AI", "Easy");
   await page.getByRole("button", { name: "Play as LIO" }).click();
   await expect(questionOf(page)).toBeVisible();
-  // A phone's row of lasting chips (#1038) and the rival's move summary takes its height from the map while any chip shows, and each era's game has
+  // A phone's row of lasting chips (#1038) takes its height from the map while any chip shows, and each era's game has
   // its own chips: this test is of what a change of era moves, so the row is out.
-  await page.addStyleTag({ content: ".game > :is(.move-notes, .lasting-dock) { display: none !important; }" });
+  await page.addStyleTag({ content: ".game > .lasting-dock { display: none !important; }" });
   const run = newRun("later-eras");
   await walkLaterEras(page, testInfo, run);
 

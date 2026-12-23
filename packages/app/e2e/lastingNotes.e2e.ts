@@ -183,7 +183,7 @@ test("the summary of SAE's move stays under the strip until the player acts, and
   expect(b.right).toBeLessThanOrEqual(page.viewportSize()!.width);
   expect(b.height).toBeGreaterThanOrEqual(44);
   if (page.viewportSize()!.width < 1200) {
-    // On a phone it has a row of its own, between the banner and the map.
+    // On a phone with a yes/no's card up it is in the row between the banner and the map (else: summaryStrip.e2e.ts).
     expect(b.top).toBeGreaterThanOrEqual((await box(page.getByTestId("prompt"))).bottom - 1);
     expect(b.bottom).toBeLessThanOrEqual((await box(page.locator(".dm"))).top + 1);
   }
