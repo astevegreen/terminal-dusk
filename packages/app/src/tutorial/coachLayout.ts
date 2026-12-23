@@ -63,7 +63,7 @@ const TOUCHED = '.dm-marker[data-touched="true"]';
 const COUNTRIES = ".dm-marker";
 /** What must not lie over the coach's words, or under them: the lasting chips, the "SAE played ..." banner and the
  *  buttons of the panels in the middle of the screen. */
-const NOTES = ".lasting-chip, .move-summary, .end-panel button";
+const NOTES = ".lasting-chip, .move-summary, .end-panel :is(button, summary, input)";
 /** The cards and panels (such as Game over) open over the screen, which the coach also keeps off when there is room. */
 const CARDS = ".game-lifted, .game-card-shown, .end-panel";
 /** Half the side of the box kept clear round a glowing country's middle, in px. */
@@ -118,6 +118,12 @@ const GRID_ROWS = 4;
 /** What each panel was last placed for, so a still screen is not searched again every frame, nor a moving one (F5). */
 const placed = new WeakMap<HTMLElement, Settling>();
 
+/** Where the map's drawing is: two of its countries' boxes, which every pan and zoom moves. Not all 42, every frame. */
+function mapAt(panel: HTMLElement): (Box | null)[] {
+  const countries = (panel.closest("main") ?? document.body).querySelectorAll(COUNTRIES);
+  return [...countries].filter((_, i) => i === 0 || i === countries.length - 1).map(shown);
+}
+
 function placeKept(
   panel: HTMLElement,
   input: Placing,
@@ -153,7 +159,7 @@ function placeKept(
     placed.get(panel),
     // What the step is, never what is visible now (a pan takes a country or the piece out of the area): see `screen`.
     JSON.stringify([rest, screen]),
-    JSON.stringify([target, avoid.spare, avoid.otherwise]),
+    JSON.stringify([target, avoid.spare, avoid.otherwise, mapAt(panel)]),
     now,
     () => placeClear(input, { ...avoid, countries: countries() }),
     { fits, fallbacks },
@@ -191,7 +197,9 @@ export function layoutCoach(
   const target = piece === null ? null : targetBox(page, piece, area, keepOut);
   // The height the panel would take uncapped, which the cap already on it does not change.
   const body = panel.firstElementChild!;
-  const height = panel.offsetHeight - body.clientHeight + body.scrollHeight;
+  // Unfolding, that cap is the tab's, lower than the buttons, which then stick out of the panel by `out`.
+  const out = Math.max(0, panel.scrollHeight - panel.clientHeight);
+  const height = panel.offsetHeight + out - body.clientHeight + body.scrollHeight;
   const input = { area, keepOut, width: panel.offsetWidth || WIDTH, height, target };
   const countries = (): Box[] => boxes(page, COUNTRIES);
   const place = placeKept(panel, input, avoidance(page, area), countries, screenOf(page, piece), now);

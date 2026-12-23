@@ -45,7 +45,7 @@
 }
 @media (max-width: 700px) {
   .game:has(> .game-banner > .decision-card[data-size="slim"] > .decision-note) {
-    --game-banner-h: calc(172 * var(--ui-px));
+    --game-banner-h: calc(88 * var(--ui-px));
   }
   .game > .game-banner > .decision-card[data-size="slim"]:has(> .decision-note) {
     flex-direction: column;

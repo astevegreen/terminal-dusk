@@ -18,7 +18,8 @@ test("the opening bid's result is still on screen 2 s after the bid", async ({ p
 });
 
 const SCREENS = [
-  { width: 375, height: 667 },
+  { width: 667, height: 375 },
+  { width: 568, height: 320 },
   { width: 844, height: 390 },
   { width: 1280, height: 800 },
   { width: 2560, height: 1440 },

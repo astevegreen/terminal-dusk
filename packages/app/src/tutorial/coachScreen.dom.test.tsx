@@ -50,6 +50,26 @@ beforeEach(() => {
 const run = (now: number) =>
   layoutCoach(document.getElementById("panel")!, document.getElementById("ring")!, { country: "mexico" }, now);
 
+it("measures the whole panel as the tab unfolds, still capped lower than its own buttons (playtest round 3)", () => {
+  const panel = document.getElementById("panel")!;
+  const size = (element: Element, sizes: Record<string, number>): void => {
+    for (const [name, value] of Object.entries(sizes)) {
+      Object.defineProperty(element, name, { configurable: true, get: () => value });
+    }
+  };
+  // Capped at the tab's 46 px with its border: the words' padding and the buttons need 63, and stick out by 17.
+  panelHeight.value = 46;
+  size(panel, { clientHeight: 44, scrollHeight: 61 });
+  size(panel.firstElementChild!, { clientHeight: 8, scrollHeight: 130 });
+  run(0);
+  // Uncapped, it is the same panel: 185 px, so nothing is placed again.
+  panelHeight.value = 185;
+  size(panel, { clientHeight: 183, scrollHeight: 183 });
+  size(panel.firstElementChild!, { clientHeight: 130 });
+  run(16);
+  expect(searches.count).toBe(1);
+});
+
 describe("what is a new screen, placed at once", () => {
   it("is the panel's own size changing", () => {
     run(0);
@@ -103,6 +123,20 @@ describe("what is a pan, placed only once the map holds still", () => {
     const end = sweep(792, 852, (x) => rects.set("glow", [x, 150, 40, 30]));
     expect(searches.count).toBe(1);
     run(end + SETTLE_MS);
+    expect(searches.count).toBe(2);
+  });
+
+  it("is a country that neither glows nor was just acted in, for a step about none (playtest round 3)", () => {
+    document.querySelector('[data-pick="glow"]')!.removeAttribute("data-pick");
+    const hand = (now: number) =>
+      layoutCoach(document.getElementById("panel")!, document.getElementById("ring")!, null, now);
+    hand(0);
+    rects.set("glow", [440, 150, 40, 30]);
+    hand(16);
+    expect(searches.count).toBe(1);
+    hand(16 + SETTLE_MS);
+    expect(searches.count).toBe(2);
+    hand(32 + SETTLE_MS);
     expect(searches.count).toBe(2);
   });
 

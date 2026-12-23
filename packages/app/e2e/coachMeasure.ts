@@ -66,7 +66,7 @@ export async function holdAiForMeasuring(page: Page): Promise<void> {
   });
 }
 
-/** From now on, measures each of the coach's steps in the page, on the frame after it first shows. */
+/** From now on, measures each of the coach's steps in the page, as drawn on the second frame after it first shows. */
 export async function measureSteps(page: Page): Promise<void> {
   await page.evaluate((pieces) => {
     const hold = window as unknown as { coachPending?: number };
@@ -123,15 +123,16 @@ export async function measureSteps(page: Page): Promise<void> {
       const changed = now !== last;
       last = now;
       if (changed) hold.coachPending = (hold.coachPending ?? 0) + 1;
-      requestAnimationFrame(() =>
-        requestAnimationFrame(() => {
-          try {
-            measure();
-          } finally {
-            if (changed) hold.coachPending = (hold.coachPending ?? 1) - 1;
-          }
-        }),
-      );
+      const read = (): void => {
+        try {
+          measure();
+        } finally {
+          if (changed) hold.coachPending = (hold.coachPending ?? 1) - 1;
+        }
+      };
+      // Two frames on, once that frame is drawn: the coach places itself in the frame too, and read before it did, new
+      // words were a line taller than the panel, which no player saw.
+      requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(read)));
     }).observe(document.body, { subtree: true, childList: true, characterData: true });
     measure();
   }, PIECES);
