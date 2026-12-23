@@ -3,15 +3,23 @@
 import { existsSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { GameKind } from "./games.ts";
+import type { GameKind, OnlineRole } from "./games.ts";
 
 export const GAME_SERVER_SCRIPT = fileURLToPath(new URL("gameServer.ts", import.meta.url));
 
 /** The AI's difficulty the game is played against (the home panel's choice, set before the page loads). */
 export type AiTier = "easy" | "medium" | "hard";
 
-/** How a tester plays online (accounts.ts): the server stack's address, and the file holding their sign-in. */
-export type OnlinePlay = { stackUrl: string; sessionFile: string };
+/** How a tester plays online (accounts.ts). */
+export type OnlinePlay = {
+  /** The server stack's address. */
+  stackUrl: string;
+  /** The file holding their sign-in. */
+  sessionFile: string;
+  /** How they meet the scripted rival, and the invite code it gives them to join with (rival.ts). */
+  role?: OnlineRole;
+  code?: string;
+};
 
 export type GameServerSettings = {
   /** The page the tester starts on: the built app's home, or the owner's or buyer's page (serve.ts). */

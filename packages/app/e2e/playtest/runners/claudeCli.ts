@@ -199,7 +199,7 @@ export async function playClaudeCli({
     writeMcpConfig(playMcp, { ...game, outDir: dir });
     const play = await runClaude({
       args: claudeArgs({ model, systemPromptFile, mcpConfigFile: playMcp, maxTurns: opts.turns, ...plugins }),
-      prompt: playPrompt(game.kind),
+      prompt: playPrompt(game.kind, game.online),
       cwd,
       transcript: join(dir, "transcript.jsonl"),
       timeoutMs: opts.timeoutMin * 60_000,

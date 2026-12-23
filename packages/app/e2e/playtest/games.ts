@@ -5,6 +5,13 @@
 export const GAMES = ["free", "full", "purchase", "online"] as const;
 export type GameKind = (typeof GAMES)[number];
 
+/**
+ * How an online tester meets the scripted rival (--online-role, rival.ts): they start a game and the rival joins it by
+ * its invite code, they join the rival's by its code, or both search for a ranked game.
+ */
+export const ONLINE_ROLES = ["host", "join", "ranked"] as const;
+export type OnlineRole = (typeof ONLINE_ROLES)[number];
+
 export type GameDefaults = {
   /** The tester's agent turns (each one action, more or less): enough to finish the game with room to look around. */
   turns: number;

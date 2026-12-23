@@ -11,17 +11,17 @@ import type { StackKeys } from "../../src/transport/test/localStack.ts";
 import type { OnlinePlay } from "./session.ts";
 
 const TESTER = "playtester";
-const TESTER_EMAIL = new RegExp(`^${TESTER}-[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}@terminal-dusk\\.test$`);
+const TESTER_EMAIL = new RegExp(String.raw`^${TESTER}-[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}@terminal-dusk\.test$`);
 
 /** Whether this is an address makeUser gives a tester: a fresh id, at a domain no real person's address can have. */
 export const isTesterEmail = (email: string): boolean => TESTER_EMAIL.test(email);
 
-const LOCAL_HOSTS = ["127.0.0.1", "localhost", "[::1]"];
+const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
 
 /** Refuses a server that isn't on this computer: a round makes, gives the game to and deletes accounts. */
 function mustBeLocal(keys: StackKeys): void {
   const { hostname } = new URL(keys.url);
-  if (!LOCAL_HOSTS.includes(hostname))
+  if (!LOCAL_HOSTS.has(hostname))
     throw new Error(
       `the online game is played only on this computer's own server stack, not on ${hostname}: unset SUPABASE_URL, ` +
         "SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY",
@@ -44,11 +44,14 @@ export type Tester = {
   remove: () => Promise<void>;
 };
 
-/** Makes a tester's account, owning the Full Game, and writes its sign-in to `dir` for their browser (page.ts). */
-export async function signInTester(keys: StackKeys, dir: string): Promise<Tester> {
+/**
+ * Makes an account that owns the Full Game, for a tester or their rival, and writes its sign-in to `file` in `dir` for
+ * their browser (page.ts).
+ */
+export async function signInTester(keys: StackKeys, dir: string, file = "sign-in.json"): Promise<Tester> {
   mustBeLocal(keys);
   const user = await makeUser(keys, TESTER);
-  const sessionFile = join(dir, "sign-in.json");
+  const sessionFile = join(dir, file);
   const remove = async (): Promise<void> => {
     rmSync(sessionFile, { force: true });
     await removeRun(keys, [user.email]);

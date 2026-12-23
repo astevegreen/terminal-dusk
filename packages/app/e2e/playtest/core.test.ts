@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { jobName, parseArgs, parseModel } from "./args.ts";
 import { VIEWPORT, modelViewport, scaleClick } from "./coords.ts";
 import { GIFT_CODE, TEST_CARD } from "../buyer/shop.ts";
-import { GAMES } from "./games.ts";
+import { GAMES, ONLINE_ROLES } from "./games.ts";
 import { pressPlan } from "./keys.ts";
 import { allowedRequest } from "./network.ts";
 import { DEBRIEF_PROMPT, PERSONAS, PLAY_PROMPT, playPrompt, systemPrompt } from "./personas.ts";
@@ -200,7 +200,11 @@ describe("personas", () => {
 
   it("never describes the game in the tester's prompts", () => {
     const prompts = Object.keys(PERSONAS).flatMap((persona) =>
-      GAMES.map((game) => `${systemPrompt(persona)}\n${playPrompt(game)}`),
+      GAMES.flatMap((game) =>
+        [undefined, ...ONLINE_ROLES].map(
+          (role) => `${systemPrompt(persona)}\n${playPrompt(game, role && { role, code: "7D7JE39H" })}`,
+        ),
+      ),
     );
     for (const prompt of prompts) {
       const words = prompt.toLowerCase().match(/[a-z0-9]+/g) ?? [];
@@ -219,6 +223,13 @@ describe("personas", () => {
     expect(online.startsWith(PLAY_PROMPT)).toBe(true);
     expect(online).toContain("already signed in");
     expect(online).not.toContain(TEST_CARD);
+  });
+
+  it("tells an online tester how to meet the other player, with the code when they join (#1238)", () => {
+    const told = ONLINE_ROLES.map((role) => playPrompt("online", { role, code: "7D7JE39H" }));
+    for (const prompt of told) expect(prompt.startsWith(playPrompt("online"))).toBe(true);
+    expect(told.map((prompt) => prompt.includes("7D7JE39H"))).toEqual([false, true, false]);
+    expect(new Set(told).size).toBe(3);
   });
 
   it("has the newcomer and the veteran, lists every tool, and asks to note inline, not to quit merely satisfied", () => {
@@ -260,7 +271,16 @@ describe("parseArgs", () => {
     expect(parseArgs([], seed)).toMatchObject({ turns: 200, timeoutMin: 60 });
     expect(parseArgs(["--game", "full"], seed)).toMatchObject({ turns: 1000, timeoutMin: 240 });
     expect(parseArgs(["--game", "purchase"], seed)).toMatchObject({ turns: 80, timeoutMin: 30 });
-    expect(parseArgs(["--game", "online"], seed)).toMatchObject({ turns: 1000, timeoutMin: 300 });
+    expect(parseArgs(["--game", "online"], seed)).toMatchObject({ turns: 1000, timeoutMin: 300, onlineRole: "host" });
+  });
+
+  it("takes how an online tester meets the rival, and plays ranked pairs one at a time (#1238)", () => {
+    const online = (role: string) => parseArgs(["--game", "online", "--online-role", role], seed);
+    expect(online("join")).toMatchObject({ onlineRole: "join", concurrency: 3 });
+    expect(online("ranked")).toMatchObject({ onlineRole: "ranked", concurrency: 1 });
+    expect(parseArgs([], seed).onlineRole).toBeNull();
+    expect(() => online("watch")).toThrow(/--online-role must be one of host, join, ranked/);
+    expect(() => parseArgs(["--online-role", "join"], seed)).toThrow(/--game online only/);
     expect(parseArgs(["--game", "full", "--turns", "50", "--timeout-min", "10"], seed)).toMatchObject({
       turns: 50,
       timeoutMin: 10,

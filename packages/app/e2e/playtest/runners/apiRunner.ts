@@ -117,7 +117,7 @@ export async function playApi({ runner, dir, game, model, system, opts }: ApiSes
   const transcript = join(dir, "transcript.jsonl");
   const usage: Record<string, number> = { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 };
   const keep = opts.keepScreenshots ?? 0;
-  const prompt = playPrompt(game.kind);
+  const prompt = playPrompt(game.kind, game.online);
   const s: Session = {
     api,
     opts,

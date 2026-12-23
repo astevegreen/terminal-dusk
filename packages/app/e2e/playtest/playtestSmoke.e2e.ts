@@ -5,6 +5,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import type { Browser } from "@playwright/test";
 import { serveBuiltApp } from "../builtApp.ts";
 import { testerEnv } from "./isolation.ts";
 import { spawnGameServer } from "./mcpClient.ts";
@@ -45,6 +46,20 @@ test("the harness opens the free game and reads its turn and decision, with a pl
   } finally {
     await browser.close();
   }
+});
+
+test("a game that cannot be opened leaves no browser running", async () => {
+  let browser: Browser | null | undefined;
+  const opening = openGame({
+    gameUrl: "http://127.0.0.1:1/",
+    pending: { dialogs: [], pageErrors: [], blocked: [] },
+    beforeLoad: (context) => {
+      browser = context.browser();
+      return Promise.resolve();
+    },
+  });
+  await expect(opening).rejects.toThrow();
+  expect(browser!.isConnected()).toBe(false);
 });
 
 test("the game server shows the tester the home page and logs the truth beside it", async () => {
