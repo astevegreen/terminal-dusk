@@ -204,8 +204,7 @@ async function act(
     type: "text",
     text: `A browser pop-up said: "${d}". You pressed OK.`,
   }));
-  content.push(...playedOut(moments, lines));
-  content.push(image);
+  content.push(...playedOut(moments, lines), image);
   return { content };
 }
 

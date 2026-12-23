@@ -2,9 +2,8 @@
 // regions score, the frames that bring the scoring, and the game screen on a stand-in page.
 import type { GameEvent } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
-import { act } from "react";
 import { pointsOf } from "../../displayText.ts";
-import { testScreen } from "../../test/screen.ts";
+import { acted, testScreen } from "../../test/screen.ts";
 import { cardAffiliation, cardName, cardQuestion, fixtureRuleset } from "../../testMode/fixture.ts";
 import { GameScreen } from "../GameScreen.tsx";
 import type { GameScreenProps } from "../GameScreen.tsx";
@@ -64,10 +63,12 @@ export function walkScreen() {
   const click = async (name: string): Promise<void> => {
     const target = button(name);
     if (target === undefined) throw new Error(`no ${name} button`);
-    await act(async () => target.click());
+    await acted(() => target.click());
   };
   const key = async (name: string): Promise<void> => {
-    await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true })));
+    await acted(() => {
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true }));
+    });
   };
   return { page, draw, render, show, card, total, button, click, key };
 }
