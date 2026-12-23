@@ -119,6 +119,7 @@ export async function playHuman({ dir, game, opts, drive }: HumanSession): Promi
 
   const opened = await openGame({
     gameUrl: game.gameUrl,
+    ...(game.kind ? { kind: game.kind } : {}),
     plant: game.plant ?? null,
     headless: opts.headless ?? false,
     pending,

@@ -2,7 +2,7 @@
 // (gameServer.ts) and nothing else. How to run one and read it: docs/playtests/README.md.
 //
 //   pnpm --filter @terminal-dusk/app playtest [--models haiku,sonnet,opus] [--personas newcomer,veteran]
-//     [--game free|full] [--ai easy|medium|hard] [--seed N] [--turns 200] [--concurrency 3] [--timeout-min 60]
+//     [--game free|full|purchase] [--ai easy|medium|hard] [--seed N] [--turns 200] [--concurrency 3] [--timeout-min 60]
 //     [--img-width 1280] [--runner claude-cli|anthropic-api|openai-api|gemini-api|human] [--keep-screenshots 6]
 //     [--probe-model <model>] [--probe-only] [--stall-limit 25] [--repeat 1] [--triage] [--triage-model opus]
 //     [--plant <id>] [--compare <earlier round folder>]
@@ -186,6 +186,13 @@ async function playRound(roundDir: string, game: GameSettings, opts: Options): P
   await afterRound(roundDir, opts);
 }
 
+/** What each game's testers open, for the round's log (serve.ts). */
+const SERVED: Readonly<Record<Options["game"], string>> = {
+  free: "the built app",
+  full: "the dev server's owner page",
+  purchase: "the dev server's buyer page",
+};
+
 async function main(): Promise<void> {
   const opts = parseArgs(process.argv.slice(2));
   for (const runner of new Set(opts.jobs.map((j) => j.runner))) {
@@ -198,10 +205,11 @@ async function main(): Promise<void> {
   log(`round ${roundDir}`);
   log(`game: ${opts.game}, AI ${opts.ai}, seed ${opts.seed}`);
   if (opts.plant) log(`plant: ${opts.plant}: ${getPlant(opts.plant).about}`);
-  log(`serving the ${opts.game === "free" ? "built app" : "dev server's owner page"}...`);
+  log(`serving ${SERVED[opts.game]}...`);
   const served = await serveGame(opts.game);
   const game: GameSettings = {
     gameUrl: served.url,
+    kind: opts.game,
     imgWidth: opts.imgWidth,
     stallLimit: opts.stallLimit,
     plant: opts.plant,

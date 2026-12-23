@@ -18,9 +18,14 @@ pnpm --filter @terminal-dusk/app playtest --models haiku --personas newcomer,vet
 ```
 
 - `--game free` (the default) is the free game, The Thaw (Era 1, 3 turns). `--game full` opens an owner's home, so
-  the tester can play the whole 10-turn game or the 2025-2027 game (11 turns). Each game sets its own limits
-  (`packages/app/e2e/playtest/games.ts`): free 200 tester turns and 60 minutes, full 1000 and 240. `--turns` and
-  `--timeout-min` override them.
+  the tester can play the whole 10-turn game or the 2025-2027 game (11 turns). `--game purchase` opens the web home of
+  a signed-in player who owns nothing. The tester is asked to get the Full Game, with a pretend card or a gift code,
+  and can then play it. Each game sets its own limits (`packages/app/e2e/playtest/games.ts`): free 200 tester turns
+  and 60 minutes, full 1000 and 240, purchase 80 and 30. `--turns` and `--timeout-min` override them.
+- In the purchase game the server and the card form are stand-ins (`packages/app/e2e/buyer/shop.ts`,
+  `packages/app/e2e/playtest/paddleStandIn.ts`). No payment company is contacted, and only the test card shown on the
+  form works. Never type a real card, in `--runner human` least of all: every key is logged. The gift code is
+  `READY-SETUP-PAPER-GAMES`.
 - `--ai easy|medium|hard` sets the AI opponent. The default is easy.
 - `--models haiku,sonnet,opus` picks the testers. Each model plays once per persona. `--repeat 3` plays each three
   times.
@@ -40,7 +45,7 @@ check fails, the round stops before anyone plays.
 
 - `findings.md`: what to fix, ranked, with the evidence for each finding. Start here.
 - `round.json`: how far the testers got (the first decision answered, the first turn end, the first crisis, the end of the
-  game), where inputs did nothing, and what two or more testers got wrong.
+  game; in the purchase game, the checkout and the purchase), where inputs did nothing, and what two or more testers got wrong.
 - `<tester>/summary.json`: one tester's game, their notes, and their answers after play. The answers include where
   they thought they stopped, compared with what was true.
 - `<tester>/shots/`: the screenshots they saw.

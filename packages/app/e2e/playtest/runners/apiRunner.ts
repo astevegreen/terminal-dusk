@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { GAME_TOOLS, testerEnv } from "../isolation.ts";
 import { spawnGameServer } from "../mcpClient.ts";
 import type { ListedTool, McpClient } from "../mcpClient.ts";
-import { DEBRIEF_PROMPT, PLAY_PROMPT } from "../personas.ts";
+import { DEBRIEF_PROMPT, playPrompt } from "../personas.ts";
 import { errorText, TOOL_FAILED } from "../protocol.ts";
 import type { ToolResult } from "../protocol.ts";
 import { gameServerVars, parseDebrief } from "../session.ts";
@@ -117,12 +117,13 @@ export async function playApi({ runner, dir, game, model, system, opts }: ApiSes
   const transcript = join(dir, "transcript.jsonl");
   const usage: Record<string, number> = { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 };
   const keep = opts.keepScreenshots ?? 0;
+  const prompt = playPrompt(game.kind);
   const s: Session = {
     api,
     opts,
     server: spawnGameServer({ ...testerEnv(), ...gameServerVars({ ...game, outDir: dir }) }),
     deadline: Date.now() + opts.timeoutMin * 60_000,
-    messages: api.start(PLAY_PROMPT),
+    messages: api.start(prompt),
     tools: [],
     turns: 0,
     record: (ev) =>
@@ -134,7 +135,7 @@ export async function playApi({ runner, dir, game, model, system, opts }: ApiSes
       return reply;
     },
   };
-  s.record({ role: "user", content: PLAY_PROMPT });
+  s.record({ role: "user", content: prompt });
 
   let ended: string;
   let stderr: unknown;

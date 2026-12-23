@@ -5,9 +5,11 @@ import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { jobName, parseArgs, parseModel } from "./args.ts";
 import { VIEWPORT, modelViewport, scaleClick } from "./coords.ts";
+import { GIFT_CODE, TEST_CARD } from "../buyer/shop.ts";
+import { GAMES } from "./games.ts";
 import { pressPlan } from "./keys.ts";
 import { allowedRequest } from "./network.ts";
-import { DEBRIEF_PROMPT, PERSONAS, PLAY_PROMPT, systemPrompt } from "./personas.ts";
+import { DEBRIEF_PROMPT, PERSONAS, PLAY_PROMPT, playPrompt, systemPrompt } from "./personas.ts";
 import { handleMessage, TOOL_FAILED } from "./protocol.ts";
 import type { Response, Server } from "./protocol.ts";
 import { gameServerVars, parseDebrief } from "./session.ts";
@@ -127,6 +129,7 @@ describe("game server settings and the debrief", () => {
     const env = gameServerVars({
       gameUrl: "u",
       outDir: "o",
+      kind: "purchase",
       seed: 7,
       tier: "easy",
       plant: "hide-turn",
@@ -135,6 +138,7 @@ describe("game server settings and the debrief", () => {
     expect(env).toMatchObject({
       PLAYTEST_GAME_URL: "u",
       PLAYTEST_OUT_DIR: "o",
+      PLAYTEST_GAME: "purchase",
       PLAYTEST_SEED: "7",
       PLAYTEST_AI: "easy",
       PLAYTEST_PLANT: "hide-turn",
@@ -178,11 +182,22 @@ describe("personas", () => {
   ];
 
   it("never describes the game in the tester's prompts", () => {
-    for (const persona of Object.keys(PERSONAS)) {
-      const words = `${systemPrompt(persona)}\n${PLAY_PROMPT}`.toLowerCase().match(/[a-z0-9]+/g) ?? [];
+    const prompts = Object.keys(PERSONAS).flatMap((persona) =>
+      GAMES.map((game) => `${systemPrompt(persona)}\n${playPrompt(game)}`),
+    );
+    for (const prompt of prompts) {
+      const words = prompt.toLowerCase().match(/[a-z0-9]+/g) ?? [];
       const text = ` ${words.join(" ")} `;
       for (const word of GAME_WORDS) expect(text).not.toContain(` ${word} `);
     }
+  });
+
+  it("sends only a purchase tester on an errand: a pretend card and a gift code, with no real money (#1238)", () => {
+    expect(playPrompt("free")).toBe(PLAY_PROMPT);
+    expect(playPrompt("full")).toBe(PLAY_PROMPT);
+    const purchase = playPrompt("purchase");
+    expect(purchase.startsWith(PLAY_PROMPT)).toBe(true);
+    for (const said of [TEST_CARD, GIFT_CODE, "no real money"]) expect(purchase).toContain(said);
   });
 
   it("has the newcomer and the veteran, lists every tool, and asks to note inline, not to quit merely satisfied", () => {
@@ -215,7 +230,7 @@ describe("parseArgs", () => {
       ai: "hard",
       seed: 99,
     });
-    expect(() => parseArgs(["--game", "campaign"], seed)).toThrow(/--game must be one of free, full/);
+    expect(() => parseArgs(["--game", "campaign"], seed)).toThrow(/--game must be one of free, full, purchase/);
     expect(() => parseArgs(["--ai", "brutal"], seed)).toThrow(/--ai must be one of easy, medium, hard/);
     expect(() => parseArgs(["--seed", "0"], seed)).toThrow(/--seed/);
   });
@@ -223,6 +238,7 @@ describe("parseArgs", () => {
   it("gives each game room to finish by default, and keeps --turns and --timeout-min when given (#1238)", () => {
     expect(parseArgs([], seed)).toMatchObject({ turns: 200, timeoutMin: 60 });
     expect(parseArgs(["--game", "full"], seed)).toMatchObject({ turns: 1000, timeoutMin: 240 });
+    expect(parseArgs(["--game", "purchase"], seed)).toMatchObject({ turns: 80, timeoutMin: 30 });
     expect(parseArgs(["--game", "full", "--turns", "50", "--timeout-min", "10"], seed)).toMatchObject({
       turns: 50,
       timeoutMin: 10,

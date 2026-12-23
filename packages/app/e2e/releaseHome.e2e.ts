@@ -6,6 +6,9 @@ import { serveBuiltApp } from "./builtApp.ts";
 
 let app: Awaited<ReturnType<typeof serveBuiltApp>>;
 test.beforeAll(async () => {
+  // As a dev server started earlier in this worker leaves it (the playtest harness's, e2e/playtest/serve.ts): the build
+  // must still be a release build.
+  process.env["NODE_ENV"] = "development";
   app = await serveBuiltApp();
 });
 test.afterAll(async () => {

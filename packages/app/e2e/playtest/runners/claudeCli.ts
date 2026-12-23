@@ -10,7 +10,7 @@ import { tmpdir, userInfo } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { GAME_SERVER, PROBE_PROMPT, PROBE_SYSTEM_PROMPT, findLeaks, instructionFilesAbove } from "../isolation.ts";
-import { DEBRIEF_PROMPT, PLAY_PROMPT } from "../personas.ts";
+import { DEBRIEF_PROMPT, playPrompt } from "../personas.ts";
 import { GAME_SERVER_SCRIPT, findOnPath, gameServerVars, log, parseDebrief } from "../session.ts";
 import type { GameServerSettings } from "../session.ts";
 import { DEFAULT_DISABLED_PLUGINS, claudeArgs, runClaude } from "./claudeProcess.ts";
@@ -199,7 +199,7 @@ export async function playClaudeCli({
     writeMcpConfig(playMcp, { ...game, outDir: dir });
     const play = await runClaude({
       args: claudeArgs({ model, systemPromptFile, mcpConfigFile: playMcp, maxTurns: opts.turns, ...plugins }),
-      prompt: PLAY_PROMPT,
+      prompt: playPrompt(game.kind),
       cwd,
       transcript: join(dir, "transcript.jsonl"),
       timeoutMs: opts.timeoutMin * 60_000,

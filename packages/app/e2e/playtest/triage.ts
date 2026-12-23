@@ -11,7 +11,7 @@
 import { writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { buildDossier, clip, loadRound } from "./dossier.ts";
+import { asText, buildDossier, clip, loadRound } from "./dossier.ts";
 import type { Dossier, LoadedTester } from "./dossier.ts";
 import { plantRecall } from "./plants.ts";
 import { errorText } from "./protocol.ts";
@@ -78,6 +78,10 @@ export const TRIAGE_SYSTEM = [
   "",
   "The game’s intended rules are in docs/design/. Its code is under packages/: the rules engine in packages/engine,",
   "cards and scenarios in packages/content, the screen in packages/app/src.",
+  "",
+  'When the dossier’s "game" is "purchase", the testers were also asked to get the full version, by a pretend card or a',
+  "gift code. The card form there (the dialog named Checkout) is the harness’s stand-in, not the game’s: a complaint",
+  "about that form alone is a tester-limit. The game’s own offer, pay page, return and restore are its real code.",
   "",
   "Do this:",
   "1. Group complaints that describe the same problem, across testers. A complaint about nothing wrong (praise, a plan,",
@@ -180,7 +184,7 @@ export function normalizeFindings(answer: unknown, dossier: Dossier): TriageResu
   const findings: Finding[] = [];
   const raw = (answer as { findings?: unknown } | null)?.findings;
   for (const f of Array.isArray(raw) ? (raw as RawFinding[]) : []) {
-    const title = String(f.title ?? "");
+    const title = asText(f.title);
     const sources = Array.isArray(f.sources) ? (f.sources as unknown[]).map(String) : [];
     const known = [...new Set(sources)].filter((id) => {
       if (index.has(id)) return true;
@@ -204,12 +208,12 @@ export function normalizeFindings(answer: unknown, dossier: Dossier): TriageResu
       of: dossier.runs,
       testers,
       backedBySignals: f.backedBySignals === true,
-      signals: String(f.signals ?? ""),
-      explanation: String(f.explanation ?? ""),
+      signals: asText(f.signals),
+      explanation: asText(f.explanation),
       code: code.map((c) => ({
         path: String(c.path),
         line: typeof c.line === "number" ? c.line : null,
-        why: String(c.why ?? ""),
+        why: asText(c.why),
       })),
       evidence,
     });

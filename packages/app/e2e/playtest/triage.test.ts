@@ -90,7 +90,10 @@ function fixtureRound(): string {
     [{ step: 4, tool: "look", shot: "shots/0004.jpg", truth: truth({ screen: "dialog: Card" }) }],
   );
   mkdirSync(join(dir, "probe-1"));
-  writeFileSync(join(dir, "round.json"), JSON.stringify({ arc: { reached: {} }, agreement: { runs: 2 } }));
+  writeFileSync(
+    join(dir, "round.json"),
+    JSON.stringify({ opts: { game: "purchase" }, arc: { reached: {} }, agreement: { runs: 2 } }),
+  );
   return dir;
 }
 
@@ -98,6 +101,7 @@ describe("triage", () => {
   it("gives every complaint an id, with the input and state its note was written beside", () => {
     const dossier = buildDossier(loadRound(fixtureRound()));
     expect(dossier.runs).toBe(2);
+    expect(dossier.game).toBe("purchase");
     const [t1, t2] = dossier.testers;
     expect(t1!.folder).toBe("haiku-newcomer-r1");
     expect(t1!.complaints.map((c) => c.id)).toEqual([

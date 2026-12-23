@@ -4,6 +4,7 @@
 // (`window.__tdPlaytest`, src/vsAi/playtestProbe.ts), so a confused note can be matched to the game.
 //
 // Env: PLAYTEST_GAME_URL (the page the tester starts on), PLAYTEST_OUT_DIR (where actions.jsonl and shots go),
+//      PLAYTEST_GAME (free, full or purchase: which stand-ins answer the page),
 //      PLAYTEST_CLOSED=1 (debrief: no browser, every tool says the game is closed),
 //      PLAYTEST_IMG_WIDTH (width of the image the tester sees; 1280, full size, by default),
 //      PLAYTEST_STALL_LIMIT (end the session after this many inputs in a row change nothing; 0 = never),
@@ -16,6 +17,7 @@ import { appendFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import type { Browser, Page } from "@playwright/test";
 import { VIEWPORT, modelViewport } from "./coords.ts";
+import { GAMES } from "./games.ts";
 import { gameTools } from "./gameTools.ts";
 import type { Text } from "./gameTools.ts";
 import { openGame, readTruth, settle } from "./page.ts";
@@ -33,6 +35,7 @@ const closedMode = env["PLAYTEST_CLOSED"] === "1";
 const plant = env["PLAYTEST_PLANT"] || null;
 const gameUrl = env["PLAYTEST_GAME_URL"];
 const outDir = env["PLAYTEST_OUT_DIR"];
+const kind = GAMES.find((g) => g === env["PLAYTEST_GAME"]);
 const seedText = env["PLAYTEST_SEED"];
 const seed = seedText ? Number(seedText) : undefined;
 const tier = (["easy", "medium", "hard"] as const).find((t) => t === env["PLAYTEST_AI"]) as AiTier | undefined;
@@ -63,6 +66,7 @@ async function ensurePage(): Promise<Page> {
     gameUrl: gameUrl!,
     plant,
     pending,
+    ...(kind ? { kind } : {}),
     ...(seed === undefined ? {} : { seed }),
     ...(tier ? { tier } : {}),
   });

@@ -18,6 +18,9 @@ export type Truth = Partial<PlaytestTruth> & {
   side?: "lio" | "sae" | null;
   /** How many changes a planted problem made (plants.ts); absent with no plant. */
   planted?: number;
+  /** In the purchase game, how the tester got the Full Game (e2e/buyer/shop.ts); absent before. "paid" is logged from
+   *  the payment on, a few seconds before the app can see it, as when a real payment's confirmation is on its way. */
+  bought?: "paid" | "gift";
   error?: string;
 };
 
@@ -64,8 +67,10 @@ export function inputLabel(a: Action): string {
   switch (a.tool) {
     case "press":
       return `press ${((a.args?.["keys"] as string[] | undefined) ?? []).join(" ")}${on}`;
-    case "type_text":
-      return `type "${String(a.args?.["text"] ?? "").slice(0, 20)}"${on}`;
+    case "type_text": {
+      const text = a.args?.["text"];
+      return `type "${typeof text === "string" ? text.slice(0, 20) : ""}"${on}`;
+    }
     case "scroll":
       return `scroll ${Number(a.args?.["deltaY"]) > 0 ? "down" : "up"}${on}`;
     default:
@@ -81,7 +86,7 @@ const num = (v: unknown): number | null => (typeof v === "number" ? v : null);
 /** A crisis: Escalation at its top, the log's crisis line, or a drop of two or more straight to where a crisis leaves it. */
 function crisis(t: Truth, p: Truth): boolean {
   if (!t.inGame) return false;
-  if (t.escalation === ESCALATION_CRISIS || /^Crisis: /.test(t.lastLog ?? "")) return true;
+  if (t.escalation === ESCALATION_CRISIS || t.lastLog?.startsWith("Crisis: ")) return true;
   const before = num(p.escalation);
   return p.inGame === true && before !== null && t.escalation === AFTER_CRISIS && before - AFTER_CRISIS >= 2;
 }
@@ -97,6 +102,8 @@ export const MILESTONES: [string, Test][] = [
   ["eraChange", (t, p) => both(t, p) && p.era != null && t.era != null && t.era !== p.era],
   ["firstScoring", (t, p) => both(t, p) && num(p.score) !== null && num(t.score) !== null && t.score !== p.score],
   ["firstCrisis", crisis],
+  ["checkout", (t) => t.screen === "dialog: Checkout"],
+  ["bought", (t) => t.bought !== undefined],
   ["gameOver", (t) => t.inGame === true && t.status === "over"],
 ];
 
