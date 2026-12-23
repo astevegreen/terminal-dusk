@@ -49,6 +49,10 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - On a very wide window (such as 2560x1080) the map tools become a side block, so the rival's move summary may lie over
   countries in the map's top right corner (`lastingChips.css`, `.move-notes` from 1200 px). Read in the code, not
   seen. [23 Dec 2026, architect, playtest round 3]
+- On a phone screen about 340 px tall (a browser with its bars showing), the summary of the rival's move under the map
+  tools can lose its last lines, about 24 px, behind the folded card's tab or the answers when two of the tab, answers
+  and chips show (`lastingChips.css`). Sending it to the chips' row there would fix it. By arithmetic, not seen.
+  [23 Dec 2026, reviewer, #1252]
 - When the lasting chips' row on a phone goes or comes (or the summary that shares it under a yes/no), the map changes
   height at once, so a quick second tap at Instant speed can land on a neighbouring country. A short guard on country
   picks after a height change, like `NOTES_TAP_GUARD_MS` for the notes, would close it. Read in the code, not seen.

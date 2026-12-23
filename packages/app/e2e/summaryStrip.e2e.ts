@@ -96,3 +96,36 @@ test("a yes/no's card never lies over the summary", async ({ page }, testInfo) =
   await shoot(page, testInfo, "strip", "yesno");
   expect((await box(notes(page))).bottom).toBeLessThanOrEqual((await box(card)).top + 1);
 });
+
+// The folded card's tab, slim answers and the lasting chips, put on the page as stand-ins with the game's own classes:
+// what is measured is where the styles put the summary beside them.
+for (const crowd of [["tab"], ["tab", "answers"], ["answers", "chips"], ["tab", "answers", "chips"]]) {
+  test(`a long summary lies over none of the foot's ${crowd.join(", ")}`, async ({ page }, testInfo) => {
+    await opened(page);
+    await lengthen(page);
+    await page.evaluate((parts) => {
+      const add = (into: string, html: string): void =>
+        document.querySelector(into)!.insertAdjacentHTML("beforeend", html);
+      if (parts.includes("tab"))
+        add(".game-bottom", '<div class="game-played-tab"><button class="played-tab-name">Grain deal</button></div>');
+      if (parts.includes("answers"))
+        add(".game-banner", '<section class="decision-card" data-size="slim"><button>Pass</button></section>');
+      if (parts.includes("chips"))
+        add(".lasting-dock", '<ul class="lasting-chips"><li><button class="lasting-chip">Border</button></li></ul>');
+    }, crowd);
+    await nextFrames(page);
+    await shoot(page, testInfo, "strip", crowd.join("-"));
+    const strip = await box(notes(page));
+    expect(strip.height).toBeGreaterThanOrEqual(43);
+    const what = { tab: ".game-played-tab", answers: ".game-banner", chips: ".lasting-chip" };
+    for (const part of [...crowd.map((c) => what[c as keyof typeof what]), ".game-bottom", ".dm-tools", ".dm-view"]) {
+      const other = await box(page.locator(part).last());
+      const apart =
+        strip.right <= other.left + 1 ||
+        strip.left >= other.right - 1 ||
+        strip.bottom <= other.top + 1 ||
+        strip.top >= other.bottom - 1;
+      expect(apart, `clear of ${part}`).toBe(true);
+    }
+  });
+}
