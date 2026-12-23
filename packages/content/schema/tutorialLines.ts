@@ -53,6 +53,15 @@ export type SlotName = keyof typeof SLOTS;
 /** A piece of a line: plain text, or a slot with the text after its colon. */
 export type LinePiece = { text: string } | { slot: string; arg: string };
 
+/** The slot written `name:arg` between two braces, or why it is none. */
+function slotPiece(inside: string): LinePiece | { error: string } {
+  if (inside.includes("{")) return { error: `"{" inside a slot` };
+  const colon = inside.indexOf(":");
+  const slot = colon < 0 ? inside : inside.slice(0, colon);
+  if (slot === "") return { error: "a slot with no name" };
+  return { slot, arg: colon < 0 ? "" : inside.slice(colon + 1) };
+}
+
 /**
  * A line cut into its plain text and its slots, written `{name:arg}`, in order. A brace that does not open or close a
  * slot is returned as an error, as is a slot with no name. splitLine does not check the names: lineText does.
@@ -71,12 +80,9 @@ export function splitLine(line: string): { pieces: LinePiece[] } | { error: stri
     if (open > 0) pieces.push({ text: rest.slice(0, open) });
     const end = rest.indexOf("}", open);
     if (end < 0) return { error: `"{" opens a slot that never closes` };
-    const inside = rest.slice(open + 1, end);
-    if (inside.includes("{")) return { error: `"{" inside a slot` };
-    const colon = inside.indexOf(":");
-    const slot = colon < 0 ? inside : inside.slice(0, colon);
-    if (slot === "") return { error: "a slot with no name" };
-    pieces.push({ slot, arg: colon < 0 ? "" : inside.slice(colon + 1) });
+    const piece = slotPiece(rest.slice(open + 1, end));
+    if ("error" in piece) return piece;
+    pieces.push(piece);
     rest = rest.slice(end + 1);
   }
   return { pieces };
