@@ -125,6 +125,7 @@ export async function playHuman({ dir, game, opts, drive }: HumanSession): Promi
     pending,
     ...(game.seed === undefined ? {} : { seed: game.seed }),
     ...(game.tier ? { tier: game.tier } : {}),
+    ...(game.online ? { online: game.online } : {}),
     beforeLoad: async (context: BrowserContext) => {
       await context.exposeBinding("__playtestInput", (_source: unknown, ev: Input) => onInput(ev));
       await context.addInitScript(LISTENER);

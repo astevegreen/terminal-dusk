@@ -5,6 +5,7 @@
 //    (e2e/owner/), which is never built.
 //  - purchase: the dev server's buyer page (e2e/buyer/), signed in and owning nothing. The pay page returns to the
 //    site's own home, so here that address leads back to the buyer page, with its query (`?purchase=done`).
+//  - online: the built app too, set to play against the computer's own server stack (accounts.ts signs the tester in).
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 import type { Plugin } from "vite";
@@ -32,10 +33,19 @@ const homeIsBuyerPage: Plugin = {
   },
 };
 
-/** Serves the game; `url` is the page the tester starts on. */
-export async function serveGame(game: GameKind): Promise<{ url: string; stop: () => Promise<void> }> {
+/** Serves the game; `url` is the page the tester starts on. The online game needs the `stack` it plays against. */
+export async function serveGame(
+  game: GameKind,
+  stack?: { url: string; anonKey: string },
+): Promise<{ url: string; stop: () => Promise<void> }> {
   if (game === "free") {
     const app = await serveBuiltApp({ playtest: true });
+    return { url: app.url, stop: app.stop };
+  }
+  if (game === "online") {
+    if (!stack) throw new Error("the online game needs the local server stack");
+    const { url, anonKey } = stack;
+    const app = await serveBuiltApp({ playtest: true, online: { url, anonKey } });
     return { url: app.url, stop: app.stop };
   }
   const purchase = game === "purchase";

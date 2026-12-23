@@ -82,6 +82,7 @@ export const TRIAGE_SYSTEM = [
   'When the dossier’s "game" is "purchase", the testers were also asked to get the full version, by a pretend card or a',
   "gift code. The card form there (the dialog named Checkout) is the harness’s stand-in, not the game’s: a complaint",
   "about that form alone is a tester-limit. The game’s own offer, pay page, return and restore are its real code.",
+  'When it is "online", the testers were already signed in and were also asked to try play against other people.',
   "",
   "Do this:",
   "1. Group complaints that describe the same problem, across testers. A complaint about nothing wrong (praise, a plan,",

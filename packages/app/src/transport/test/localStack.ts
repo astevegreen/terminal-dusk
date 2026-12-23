@@ -102,8 +102,11 @@ export type StackUser = { id: string; token: string };
 
 const freshId = (): string => crypto.randomUUID();
 
+/** A test user just made: with the address it was made under, and the rest of its session. */
+export type FreshUser = StackUser & { email: string; refreshToken: string; expiresIn: number };
+
 /** Makes and signs in a fresh test user. */
-export async function makeUser(keys: StackKeys, name: string): Promise<StackUser> {
+export async function makeUser(keys: StackKeys, name: string): Promise<FreshUser> {
   const email = `${name}-${freshId()}@terminal-dusk.test`;
   const password = freshId();
   const made = await call(keys, "/auth/v1/admin/users", {
@@ -118,9 +121,11 @@ export async function makeUser(keys: StackKeys, name: string): Promise<StackUser
     key: keys.anonKey,
     body: { email, password },
   });
-  const token = (signedIn.json as { access_token?: unknown } | null)?.access_token;
-  if (typeof token !== "string") throw new Error(`could not sign in the ${name} test user: status ${signedIn.status}`);
-  return { id, token };
+  const session = signedIn.json as { access_token?: unknown; refresh_token?: unknown; expires_in?: unknown } | null;
+  const { access_token: token, refresh_token: refreshToken, expires_in: expiresIn } = session ?? {};
+  if (typeof token !== "string" || typeof refreshToken !== "string" || typeof expiresIn !== "number")
+    throw new Error(`could not sign in the ${name} test user: status ${signedIn.status}`);
+  return { id, token, email, refreshToken, expiresIn };
 }
 
 /**

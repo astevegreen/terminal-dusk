@@ -12,6 +12,7 @@ import { OnlineGameView } from "./OnlineGameView.tsx";
 import { ReplayScreen } from "../replay/ReplayScreen.tsx";
 import type { LoadReplay } from "./replayHttp.ts";
 import { useReplay } from "./useReplay.ts";
+import { exposeForPlaytest } from "../vsAi/playtestProbe.ts";
 import { useRatingChange } from "./useRatingChange.ts";
 import type { RatingSource } from "./useRatingChange.ts";
 import type { SignIn } from "./signIn.ts";
@@ -95,6 +96,8 @@ export function Shown({
   }
 >) {
   const snapshot = useSyncExternalStore(game.subscribe, game.getSnapshot, game.getSnapshot);
+  // Only a build for the AI playtest harness reads the game this way (playtestProbe.ts); any other build adds nothing.
+  useEffect(() => exposeForPlaytest(game.getSnapshot, true), [game]);
   const over = snapshot.turn === "over";
   // A game voided by account deletion rates nobody (the owner's decision, 9 Dec 2026), so there is no change to wait for.
   const voided = snapshot.frame !== null && isVoided(snapshot.frame.view.public.status);

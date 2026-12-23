@@ -10,6 +10,9 @@ export const GAME_SERVER_SCRIPT = fileURLToPath(new URL("gameServer.ts", import.
 /** The AI's difficulty the game is played against (the home panel's choice, set before the page loads). */
 export type AiTier = "easy" | "medium" | "hard";
 
+/** How a tester plays online (accounts.ts): the server stack's address, and the file holding their sign-in. */
+export type OnlinePlay = { stackUrl: string; sessionFile: string };
+
 export type GameServerSettings = {
   /** The page the tester starts on: the built app's home, or the owner's or buyer's page (serve.ts). */
   gameUrl: string;
@@ -23,6 +26,8 @@ export type GameServerSettings = {
   /** The page's random numbers start here (e2e/start.ts fixRandom), so the game can be played again. */
   seed?: number;
   tier?: AiTier;
+  /** The online game only. */
+  online?: OnlinePlay;
 };
 
 /** The game server's own settings (see gameServer.ts); the caller adds the OS environment. */
@@ -34,6 +39,10 @@ export function gameServerVars(s: GameServerSettings): Record<string, string> {
   if (s.plant) env["PLAYTEST_PLANT"] = s.plant;
   if (s.seed !== undefined) env["PLAYTEST_SEED"] = String(s.seed);
   if (s.tier) env["PLAYTEST_AI"] = s.tier;
+  if (s.online) {
+    env["PLAYTEST_STACK_URL"] = s.online.stackUrl;
+    env["PLAYTEST_SESSION_FILE"] = s.online.sessionFile;
+  }
   if (s.closed) env["PLAYTEST_CLOSED"] = "1";
   return env;
 }

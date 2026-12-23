@@ -17,6 +17,7 @@ let tick = 0;
 const clock = (): number => 1_700_000_000_000 + tick++;
 
 const KEYS = [
+  "online",
   "seq",
   "turn",
   "era",
@@ -64,7 +65,7 @@ describe("playtestTruth", () => {
     "holds exactly the listed keys, frozen, and never the seed or a card in the AI's hand",
     async () => {
       const { snapshots, aiCards } = await playFreeGame();
-      const truths = snapshots.map(playtestTruth).filter((t) => t !== null);
+      const truths = snapshots.map((s) => playtestTruth(s)).filter((t) => t !== null);
       expect(truths.length).toBeGreaterThan(5);
       expect(aiCards.size).toBeGreaterThan(0);
       for (const truth of truths) {

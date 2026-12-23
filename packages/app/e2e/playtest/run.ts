@@ -2,17 +2,21 @@
 // (gameServer.ts) and nothing else. How to run one and read it: docs/playtests/README.md.
 //
 //   pnpm --filter @terminal-dusk/app playtest [--models haiku,sonnet,opus] [--personas newcomer,veteran]
-//     [--game free|full|purchase] [--ai easy|medium|hard] [--seed N] [--turns 200] [--concurrency 3] [--timeout-min 60]
+//     [--game free|full|purchase|online] [--ai easy|medium|hard] [--seed N] [--turns 200] [--concurrency 3] [--timeout-min 60]
 //     [--img-width 1280] [--runner claude-cli|anthropic-api|openai-api|gemini-api|human] [--keep-screenshots 6]
 //     [--probe-model <model>] [--probe-only] [--stall-limit 25] [--repeat 1] [--triage] [--triage-model opus]
 //     [--plant <id>] [--compare <earlier round folder>]
+//
+// The online game goes through the local server stack's lock: `pnpm --filter @terminal-dusk/app playtest:online`.
 //
 // Output: .prompts/playtest/<stamp>/ at the repo root (gitignored).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { stackForOnline, removeLeftovers, signInTester } from "./accounts.ts";
 import { jobName, parseArgs } from "./args.ts";
 import type { Job, Options } from "./args.ts";
+import type { StackKeys } from "../../src/transport/test/localStack.ts";
 import { compareRoundDirs } from "./compare.ts";
 import { comparePerception } from "./perception.ts";
 import { getPlant } from "./plants.ts";
@@ -37,7 +41,15 @@ function readJsonl(file: string): Action[] {
     .map((l) => JSON.parse(l) as Action);
 }
 
-type Play = { roundDir: string; game: GameSettings; job: Job; persona: string; play: number; opts: Options };
+type Play = {
+  roundDir: string;
+  game: GameSettings;
+  job: Job;
+  persona: string;
+  play: number;
+  opts: Options;
+  stack: StackKeys | null;
+};
 
 async function playModel({ dir, name, game, job, persona, opts }: Play & { dir: string; name: string }) {
   const system = systemPrompt(persona);
@@ -53,6 +65,13 @@ async function playModel({ dir, name, game, job, persona, opts }: Play & { dir: 
   return playApi({ runner: job.runner, dir, game, model: job.model, system, opts: api });
 }
 
+async function playAs(p: Play & { dir: string; name: string }): Promise<PlaySessionResult> {
+  if (p.job.runner !== "human") return playModel(p);
+  const { timeoutMin } = p.opts;
+  log(`${p.name}: the game is open in a window; play, and close the window to stop (limit ${timeoutMin} min)`);
+  return playHuman({ dir: p.dir, game: p.game, opts: { timeoutMin } });
+}
+
 function endedOf(result: PlaySessionResult, actions: Action[]): string {
   if (actions.some((a) => a.tool === "quit" && a.reason !== "window closed")) return "quit";
   if (actions.some((a) => a.tool === "stall-stop")) return "stalled";
@@ -60,16 +79,21 @@ function endedOf(result: PlaySessionResult, actions: Action[]): string {
 }
 
 async function playOne(p: Play): Promise<{ summary: Record<string, unknown>; signals: Signals | null }> {
-  const { roundDir, game, job, persona, play, opts } = p;
+  const { roundDir, job, persona, play, opts } = p;
   const name = jobName(job, persona, play, opts.repeat);
   const dir = join(roundDir, name);
   mkdirSync(dir, { recursive: true });
   const started = Date.now();
+  // Online, every tester plays as someone of their own, who is gone again once they stop.
+  const tester = p.stack ? await signInTester(p.stack, dir) : null;
+  const game: GameSettings = tester ? { ...p.game, online: tester.online } : p.game;
   let result: PlaySessionResult;
-  if (job.runner === "human") {
-    log(`${name}: the game is open in a window; play, and close the window to stop (limit ${opts.timeoutMin} min)`);
-    result = await playHuman({ dir, game, opts: { timeoutMin: opts.timeoutMin } });
-  } else result = await playModel({ ...p, dir, name });
+  try {
+    result = await playAs({ ...p, game, dir, name });
+  } finally {
+    // A play is worth keeping even if its account stays: the next round removes what is left over.
+    await tester?.remove().catch((error: unknown) => log(`${name}: its account was not removed: ${String(error)}`));
+  }
 
   const actions = readJsonl(join(dir, "actions.jsonl"));
   const quitEntry = actions.find((a) => a.tool === "quit");
@@ -147,7 +171,7 @@ async function afterRound(roundDir: string, opts: Options): Promise<void> {
   }
 }
 
-async function playRound(roundDir: string, game: GameSettings, opts: Options): Promise<void> {
+async function playRound(roundDir: string, game: GameSettings, opts: Options, stack: StackKeys | null): Promise<void> {
   const cliJobs = opts.jobs.filter((j) => j.runner === "claude-cli");
   if (cliJobs.length) {
     const { ok, disabledPlugins } = await verifyIsolation(roundDir, game, opts.probeModel ?? cliJobs[0]!.model);
@@ -161,7 +185,7 @@ async function playRound(roundDir: string, game: GameSettings, opts: Options): P
 
   const plays = Array.from({ length: opts.repeat }, (_, i) => i + 1);
   const work = opts.jobs.flatMap((job) =>
-    opts.personas.flatMap((persona) => plays.map((play) => ({ roundDir, game, job, persona, play, opts }))),
+    opts.personas.flatMap((persona) => plays.map((play) => ({ roundDir, game, job, persona, play, opts, stack }))),
   );
   const results = await pool(work, opts.concurrency, (w) =>
     playOne(w).catch((err: unknown) => ({
@@ -191,6 +215,7 @@ const SERVED: Readonly<Record<Options["game"], string>> = {
   free: "the built app",
   full: "the dev server's owner page",
   purchase: "the dev server's buyer page",
+  online: "the built app, playing on the local server stack",
 };
 
 async function main(): Promise<void> {
@@ -205,8 +230,10 @@ async function main(): Promise<void> {
   log(`round ${roundDir}`);
   log(`game: ${opts.game}, AI ${opts.ai}, seed ${opts.seed}`);
   if (opts.plant) log(`plant: ${opts.plant}: ${getPlant(opts.plant).about}`);
+  const stack = opts.game === "online" ? await stackForOnline() : null;
+  if (stack) await removeLeftovers(stack);
   log(`serving ${SERVED[opts.game]}...`);
-  const served = await serveGame(opts.game);
+  const served = await serveGame(opts.game, stack ?? undefined);
   const game: GameSettings = {
     gameUrl: served.url,
     kind: opts.game,
@@ -217,7 +244,7 @@ async function main(): Promise<void> {
     tier: opts.ai,
   };
   try {
-    await playRound(roundDir, game, opts);
+    await playRound(roundDir, game, opts, stack);
   } finally {
     await served.stop();
   }

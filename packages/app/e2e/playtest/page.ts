@@ -1,17 +1,19 @@
 // The instrumented game page every runner plays on: the app in Chromium at the desktop size, with every request off
-// the app's own server blocked, the page's random numbers fixed from a logged seed, moves at Instant, the AI's
+// the app's own server (and, online, its server stack) blocked, the page's random numbers fixed from a logged seed, moves at Instant, the AI's
 // difficulty chosen, an optional planted problem, and the harness-only read of the game ("truth") that signals.ts
 // uses. The game server (AI testers) and the human runner (the owner) share it, so both logs read alike.
+import { readFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
 import { SHOP_KEY } from "../buyer/shop.ts";
+import { SESSION_KEY } from "../../src/online/signIn.ts";
 import { fixRandom, instantMoves } from "../start.ts";
 import { VIEWPORT } from "./coords.ts";
 import type { GameKind } from "./games.ts";
 import { allowedRequest } from "./network.ts";
 import { pageRoutes } from "./paddleStandIn.ts";
 import { plantScript } from "./plants.ts";
-import type { AiTier } from "./session.ts";
+import type { AiTier, OnlinePlay } from "./session.ts";
 import type { Truth } from "./signals.ts";
 
 export const SETTLE_MS = 250; // after input, let a move or an effect play before the next look
@@ -55,19 +57,36 @@ export type OpenGame = {
   beforeLoad?: (context: BrowserContext) => Promise<void>;
   seed?: number;
   tier?: AiTier;
+  online?: OnlinePlay;
 };
+
+/**
+ * Signs the page in once, as if the player had signed in on an earlier visit. A later load of the page keeps what the
+ * app has stored since: a renewed session, or none after Sign out.
+ */
+async function signIn(page: Page, sessionFile: string): Promise<void> {
+  await page.addInitScript(
+    ([key, session]) => {
+      const done = "playtest.signedIn";
+      if (sessionStorage.getItem(done) !== null) return;
+      sessionStorage.setItem(done, "1");
+      localStorage.setItem(key, session);
+    },
+    [SESSION_KEY, readFileSync(sessionFile, "utf8")] as const,
+  );
+}
 
 /** Opens the game's start page. */
 export async function openGame(o: OpenGame): Promise<{ browser: Browser; context: BrowserContext; page: Page }> {
   const browser = await chromium.launch({ headless: o.headless ?? true });
   const context = await browser.newContext({ viewport: VIEWPORT });
-  const origin = new URL(o.gameUrl).origin;
+  const origins = [o.gameUrl, ...(o.online ? [o.online.stackUrl] : [])];
   const routes = pageRoutes(o.kind);
   await context.route("**/*", (route) => {
     const url = route.request().url();
     const own = routes.find((r) => r.url === url);
     if (own) return route.fulfill({ contentType: own.contentType, body: own.body });
-    if (allowedRequest(url, origin)) return route.continue();
+    if (allowedRequest(url, origins)) return route.continue();
     o.pending.blocked.push(url);
     return route.abort();
   });
@@ -77,6 +96,7 @@ export async function openGame(o: OpenGame): Promise<{ browser: Browser; context
   if (o.seed !== undefined) await fixRandom(page, o.seed);
   await instantMoves(page);
   if (o.tier) await page.addInitScript(([key, tier]) => localStorage.setItem(key, tier), [TIER_KEY, o.tier] as const);
+  if (o.online) await signIn(page, o.online.sessionFile);
   page.on("dialog", (d) => {
     o.pending.dialogs.push(`${d.type()}: ${d.message()}`);
     d.accept().catch(() => {});
@@ -111,6 +131,12 @@ export async function readTruth(page: Page): Promise<Truth> {
       else if (visible(document.querySelector(".home-panel"))) screen = "home";
       else if ([...document.querySelectorAll("button")].some((b) => b.textContent.startsWith("Play as ")))
         screen = "side picker";
+      else if (visible(document.querySelector("#lobby-new"))) screen = "lobby";
+      else {
+        // A menu screen of its own (sign-in, Profile, Replays, Continue) goes by its heading.
+        const heading = document.querySelector("main.screen h1")?.textContent?.trim();
+        if (heading) screen = `screen: ${heading.slice(0, 40)}`;
+      }
       const values = [...document.querySelectorAll("input, textarea, select")]
         .map((f) => (f as HTMLInputElement).value)
         .join("|");

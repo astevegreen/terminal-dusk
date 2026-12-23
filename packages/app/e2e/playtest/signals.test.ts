@@ -65,6 +65,17 @@ describe("signals of one run", () => {
     expect([arc["checkout"], arc["bought"]]).toEqual([undefined, undefined]);
   });
 
+  it("logs when a tester reached the online lobby and an online game, apart from a game against the AI (#1238)", () => {
+    const online: Action[] = [
+      { step: 1, tool: "click", truth: { inGame: false, screen: "lobby", uiHash: "l" } },
+      { step: 2, tool: "click", truth: game({ online: false }) },
+      { step: 3, tool: "click", truth: game({ online: true }) },
+    ];
+    expect(computeSignals(online).arc).toMatchObject({ lobby: 1, inGame: 2, onlineGame: 3 });
+    const { arc } = computeSignals(run);
+    expect([arc["lobby"], arc["onlineGame"]]).toEqual([undefined, undefined]);
+  });
+
   it("reads the arc of a whole game, its last state and whether the human won", () => {
     const { arc } = computeSignals(run, { ended: "quit" });
     expect(arc).toMatchObject({

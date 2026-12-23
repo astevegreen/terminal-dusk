@@ -73,6 +73,7 @@ export function brief(t: Truth | null | undefined) {
   if (!t.inGame) return { inGame: false, screen: t.screen ?? null, ...bought };
   return {
     inGame: true,
+    ...(t.online ? { online: true } : {}),
     screen: t.screen ?? null,
     side: t.side ?? null,
     turn: t.turn ?? null,

@@ -109,9 +109,9 @@ describe("allowedRequest", () => {
   const origin = "http://localhost:4173";
 
   it("lets the page load from the app's own server, data: and blob:, and nothing else", () => {
-    expect(allowedRequest("http://localhost:4173/assets/index.js", origin)).toBe(true);
-    expect(allowedRequest("data:image/png;base64,AAAA", origin)).toBe(true);
-    expect(allowedRequest("blob:http://localhost:4173/1234", origin)).toBe(true);
+    expect(allowedRequest("http://localhost:4173/assets/index.js", [origin])).toBe(true);
+    expect(allowedRequest("data:image/png;base64,AAAA", [origin])).toBe(true);
+    expect(allowedRequest("blob:http://localhost:4173/1234", [origin])).toBe(true);
     for (const url of [
       "http://localhost:5173/assets/index.js",
       "https://localhost:4173/",
@@ -120,7 +120,16 @@ describe("allowedRequest", () => {
       "ws://localhost:4173/",
       "not a url",
     ])
-      expect(allowedRequest(url, origin)).toBe(false);
+      expect(allowedRequest(url, [origin])).toBe(false);
+  });
+
+  it("online, also lets it reach the stack it plays on, and no other server or port", () => {
+    const from = [`${origin}/`, "http://127.0.0.1:44321"];
+    expect(allowedRequest("http://127.0.0.1:44321/functions/v1/invite", from)).toBe(true);
+    expect(allowedRequest(`${origin}/assets/index.js`, from)).toBe(true);
+    // The stack's own mail catcher and database are not the player's to reach.
+    for (const url of ["http://127.0.0.1:44324/api/v1/messages", "http://127.0.0.1:44322/", "https://example.com/"])
+      expect(allowedRequest(url, from)).toBe(false);
   });
 });
 
@@ -148,6 +157,14 @@ describe("game server settings and the debrief", () => {
       "PLAYTEST_GAME_URL",
       "PLAYTEST_OUT_DIR",
     ]);
+    const online = { stackUrl: "http://127.0.0.1:44321", sessionFile: "s.json" };
+    expect(gameServerVars({ gameUrl: "u", outDir: "o", kind: "online", online })).toEqual({
+      PLAYTEST_GAME_URL: "u",
+      PLAYTEST_OUT_DIR: "o",
+      PLAYTEST_GAME: "online",
+      PLAYTEST_STACK_URL: online.stackUrl,
+      PLAYTEST_SESSION_FILE: "s.json",
+    });
     expect(gameServerVars({ gameUrl: "u", outDir: "o", closed: true })["PLAYTEST_CLOSED"]).toBe("1");
   });
 
@@ -192,12 +209,16 @@ describe("personas", () => {
     }
   });
 
-  it("sends only a purchase tester on an errand: a pretend card and a gift code, with no real money (#1238)", () => {
+  it("sends a purchase tester to the shop with a pretend card and a gift code, and an online one to play others (#1238)", () => {
     expect(playPrompt("free")).toBe(PLAY_PROMPT);
     expect(playPrompt("full")).toBe(PLAY_PROMPT);
     const purchase = playPrompt("purchase");
     expect(purchase.startsWith(PLAY_PROMPT)).toBe(true);
     for (const said of [TEST_CARD, GIFT_CODE, "no real money"]) expect(purchase).toContain(said);
+    const online = playPrompt("online");
+    expect(online.startsWith(PLAY_PROMPT)).toBe(true);
+    expect(online).toContain("already signed in");
+    expect(online).not.toContain(TEST_CARD);
   });
 
   it("has the newcomer and the veteran, lists every tool, and asks to note inline, not to quit merely satisfied", () => {
@@ -230,7 +251,7 @@ describe("parseArgs", () => {
       ai: "hard",
       seed: 99,
     });
-    expect(() => parseArgs(["--game", "campaign"], seed)).toThrow(/--game must be one of free, full, purchase/);
+    expect(() => parseArgs(["--game", "campaign"], seed)).toThrow(/--game must be one of free, full, purchase, online/);
     expect(() => parseArgs(["--ai", "brutal"], seed)).toThrow(/--ai must be one of easy, medium, hard/);
     expect(() => parseArgs(["--seed", "0"], seed)).toThrow(/--seed/);
   });
@@ -239,6 +260,7 @@ describe("parseArgs", () => {
     expect(parseArgs([], seed)).toMatchObject({ turns: 200, timeoutMin: 60 });
     expect(parseArgs(["--game", "full"], seed)).toMatchObject({ turns: 1000, timeoutMin: 240 });
     expect(parseArgs(["--game", "purchase"], seed)).toMatchObject({ turns: 80, timeoutMin: 30 });
+    expect(parseArgs(["--game", "online"], seed)).toMatchObject({ turns: 1000, timeoutMin: 300 });
     expect(parseArgs(["--game", "full", "--turns", "50", "--timeout-min", "10"], seed)).toMatchObject({
       turns: 50,
       timeoutMin: 10,
