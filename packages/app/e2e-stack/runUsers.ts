@@ -38,11 +38,12 @@ export async function grantWebByEmail(keys: StackKeys, email: string): Promise<v
   await grantWeb(keys, { id, token: "" });
 }
 
-/** The matches these users play in, and the invites they made, found with the service role. */
+/** Removes these users' invites and ranked searches, and gives the matches they play in, with the service role. */
 async function matchesOf(keys: StackKeys, ids: string[]): Promise<string[]> {
   const perUser = await Promise.all(
     ids.map(async (id): Promise<string[]> => {
-      await fetch(`${keys.url}/rest/v1/match_invite?host_id=eq.${id}`, { method: "DELETE", headers: admin(keys) });
+      for (const open of [`match_invite?host_id=eq.${id}`, `seek?player=eq.${id}`])
+        await fetch(`${keys.url}/rest/v1/${open}`, { method: "DELETE", headers: admin(keys) });
       const reply = await fetch(
         `${keys.url}/rest/v1/match?select=match_id&or=(lio_player.eq.${id},sae_player.eq.${id})`,
         { headers: admin(keys) },
@@ -55,7 +56,7 @@ async function matchesOf(keys: StackKeys, ids: string[]): Promise<string[]> {
 
 /**
  * Removes whatever the run made, whatever stage it reached: each user that exists (they do from "Send code" on),
- * their entitlement rows, their invites, and any match they play in.
+ * their entitlement rows, their invites and ranked searches, and any match they play in.
  */
 export async function removeRun(keys: StackKeys, emails: string[]): Promise<void> {
   const found = await Promise.all(emails.map((email) => userIdByEmail(keys, email)));

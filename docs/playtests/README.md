@@ -59,8 +59,11 @@ pnpm playtest:online --models haiku --personas newcomer --triage
   cannot reach the server.
 - Each tester gets an account of their own that owns the Full Game, and starts signed in. The account and its games are
   removed when they stop. A round also removes accounts left by a round that was cut short.
-- Nobody else is there yet: a tester can start a game and get its invite code, and look round the lobby, the ranked
-  queue, their profile and replays.
+- Every tester has a rival to play: a script with an account of its own that plays through the real screens. It answers
+  within seconds and takes the first move the game allows, so it tests online play, not the tester's skill.
+- `--online-role` sets how the two meet: `host` (the default; the tester starts a game and the rival gets its code),
+  `join` (the rival starts one and the tester is given its code) or `ranked` (both search; one pair at a time).
+- `summary.json` says how the rival got on, under `rival`: whether they met, how many moves it made, and any trouble.
 - It refuses a server that is not on this computer, before touching any account.
 - Always start it with `playtest:online`, which waits its turn for the server: two online rounds at once would remove
   each other's accounts.

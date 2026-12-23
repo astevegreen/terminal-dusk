@@ -79,6 +79,16 @@ async function signIn(page: Page, sessionFile: string): Promise<void> {
 /** Opens the game's start page. */
 export async function openGame(o: OpenGame): Promise<{ browser: Browser; context: BrowserContext; page: Page }> {
   const browser = await chromium.launch({ headless: o.headless ?? true });
+  try {
+    return { browser, ...(await openPage(browser, o)) };
+  } catch (error) {
+    // Nobody else holds this browser yet, and one left open keeps the harness from ending.
+    await browser.close();
+    throw error;
+  }
+}
+
+async function openPage(browser: Browser, o: OpenGame): Promise<{ context: BrowserContext; page: Page }> {
   const context = await browser.newContext({ viewport: VIEWPORT });
   const origins = [o.gameUrl, ...(o.online ? [o.online.stackUrl] : [])];
   const routes = pageRoutes(o.kind);
@@ -104,7 +114,7 @@ export async function openGame(o: OpenGame): Promise<{ browser: Browser; context
   page.on("pageerror", (err) => o.pending.pageErrors.push(err.message));
   await page.goto(o.gameUrl, { waitUntil: "load" });
   await settle(page, FIRST_SETTLE_MS);
-  return { browser, context, page };
+  return { context, page };
 }
 
 /**

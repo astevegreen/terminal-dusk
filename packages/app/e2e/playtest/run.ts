@@ -2,7 +2,7 @@
 // (gameServer.ts) and nothing else. How to run one and read it: docs/playtests/README.md.
 //
 //   pnpm --filter @terminal-dusk/app playtest [--models haiku,sonnet,opus] [--personas newcomer,veteran]
-//     [--game free|full|purchase|online] [--ai easy|medium|hard] [--seed N] [--turns 200] [--concurrency 3] [--timeout-min 60]
+//     [--game free|full|purchase|online] [--online-role host|join|ranked] [--ai easy|medium|hard] [--seed N] [--turns 200] [--concurrency 3] [--timeout-min 60]
 //     [--img-width 1280] [--runner claude-cli|anthropic-api|openai-api|gemini-api|human] [--keep-screenshots 6]
 //     [--probe-model <model>] [--probe-only] [--stall-limit 25] [--repeat 1] [--triage] [--triage-model opus]
 //     [--plant <id>] [--compare <earlier round folder>]
@@ -14,6 +14,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { stackForOnline, removeLeftovers, signInTester } from "./accounts.ts";
+import { startRival } from "./rival.ts";
+import type { Rival, RivalReport } from "./rival.ts";
 import { jobName, parseArgs } from "./args.ts";
 import type { Job, Options } from "./args.ts";
 import type { StackKeys } from "../../src/transport/test/localStack.ts";
@@ -72,6 +74,34 @@ async function playAs(p: Play & { dir: string; name: string }): Promise<PlaySess
   return playHuman({ dir: p.dir, game: p.game, opts: { timeoutMin } });
 }
 
+type Played = { result: PlaySessionResult; rival?: RivalReport };
+
+const playAlone = async (p: Play, dir: string, name: string): Promise<Played> => ({
+  result: await playAs({ ...p, dir, name }),
+});
+
+/** Online, every tester plays as someone of their own against a rival of their own, both gone again once they stop. */
+async function playOnline(p: Play & { stack: StackKeys; dir: string; name: string }): Promise<Played> {
+  const { stack: keys, dir, name, opts } = p;
+  const role = opts.onlineRole ?? "host";
+  const tester = await signInTester(keys, dir);
+  let rival: Rival | undefined;
+  let report: RivalReport | undefined;
+  let result: PlaySessionResult;
+  try {
+    rival = await startRival({ gameUrl: p.game.gameUrl, keys, tester, role, dir, seed: opts.seed + 1 });
+    const online = { ...tester.online, role, ...(rival.code ? { code: rival.code } : {}) };
+    const code = rival.code ? `, invite code ${rival.code}` : "";
+    log(`${name}: a scripted rival is ready (${role}${code})`);
+    result = await playAs({ ...p, game: { ...p.game, online } });
+  } finally {
+    report = await rival?.stop();
+    // A play is worth keeping even if its account stays: the next round removes what is left over.
+    await tester.remove().catch((error: unknown) => log(`${name}: its account was not removed: ${String(error)}`));
+  }
+  return report ? { result, rival: report } : { result };
+}
+
 function endedOf(result: PlaySessionResult, actions: Action[]): string {
   if (actions.some((a) => a.tool === "quit" && a.reason !== "window closed")) return "quit";
   if (actions.some((a) => a.tool === "stall-stop")) return "stalled";
@@ -84,16 +114,9 @@ async function playOne(p: Play): Promise<{ summary: Record<string, unknown>; sig
   const dir = join(roundDir, name);
   mkdirSync(dir, { recursive: true });
   const started = Date.now();
-  // Online, every tester plays as someone of their own, who is gone again once they stop.
-  const tester = p.stack ? await signInTester(p.stack, dir) : null;
-  const game: GameSettings = tester ? { ...p.game, online: tester.online } : p.game;
-  let result: PlaySessionResult;
-  try {
-    result = await playAs({ ...p, game, dir, name });
-  } finally {
-    // A play is worth keeping even if its account stays: the next round removes what is left over.
-    await tester?.remove().catch((error: unknown) => log(`${name}: its account was not removed: ${String(error)}`));
-  }
+  const { result, rival } = p.stack
+    ? await playOnline({ ...p, stack: p.stack, dir, name })
+    : await playAlone(p, dir, name);
 
   const actions = readJsonl(join(dir, "actions.jsonl"));
   const quitEntry = actions.find((a) => a.tool === "quit");
@@ -112,6 +135,7 @@ async function playOne(p: Play): Promise<{ summary: Record<string, unknown>; sig
     play,
     game: opts.game,
     ai: opts.ai,
+    rival,
     seed: opts.seed,
     plant: opts.plant ? { id: opts.plant, planted } : undefined,
     imgWidth: opts.imgWidth,
