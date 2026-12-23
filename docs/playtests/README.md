@@ -20,8 +20,8 @@ pnpm --filter @terminal-dusk/app playtest --models haiku --personas newcomer,vet
 - `--game free` (the default) is the free game, The Thaw (Era 1, 3 turns). `--game full` opens an owner's home, so
   the tester can play the whole 10-turn game or the 2025-2027 game (11 turns). `--game purchase` opens the web home of
   a signed-in player who owns nothing. The tester is asked to get the Full Game, with a pretend card or a gift code,
-  and can then play it. Each game sets its own limits (`packages/app/e2e/playtest/games.ts`): free 200 tester turns
-  and 60 minutes, full 1000 and 240, purchase 80 and 30. `--turns` and `--timeout-min` override them.
+  and can then play it. `--game online` signs each tester in to play other people (below). Each game sets its own limits (`packages/app/e2e/playtest/games.ts`): free 200 tester turns
+  and 60 minutes, full 1000 and 240, purchase 80 and 30, online 1000 and 300. `--turns` and `--timeout-min` override them.
 - In the purchase game the server and the card form are stand-ins (`packages/app/e2e/buyer/shop.ts`,
   `packages/app/e2e/playtest/paddleStandIn.ts`). No payment company is contacted, and only the test card shown on the
   form works. Never type a real card, in `--runner human` least of all: every key is logged. The gift code is
@@ -40,6 +40,32 @@ pnpm --filter @terminal-dusk/app playtest --models haiku --personas newcomer,vet
 
 A `claude -p` round first checks that the testers cannot see this repo, its instructions or your settings. If that
 check fails, the round stops before anyone plays.
+
+### The online game
+
+It plays on the local copy of the game's server, never a real one. Docker must be running. In Git Bash:
+
+```
+cd packages/server
+export SEND_EMAIL_HOOK_SECRET="v1,whsec_$(openssl rand -base64 32)"
+pnpm stack:start
+pnpm exec supabase migration up
+set -a; eval "$(pnpm exec supabase status -o env)"; set +a
+cd ../app
+pnpm playtest:online --models haiku --personas newcomer --triage
+```
+
+- `migration up` matters: a local database kept from an earlier week lacks later changes, and the lobby then says it
+  cannot reach the server.
+- Each tester gets an account of their own that owns the Full Game, and starts signed in. The account and its games are
+  removed when they stop. A round also removes accounts left by a round that was cut short.
+- Nobody else is there yet: a tester can start a game and get its invite code, and look round the lobby, the ranked
+  queue, their profile and replays.
+- It refuses a server that is not on this computer, before touching any account.
+- Always start it with `playtest:online`, which waits its turn for the server: two online rounds at once would remove
+  each other's accounts.
+- Only the harness holds the server's service key. A tester's browser can reach the app and that server, nothing else.
+- Stop the server afterwards, from the repo root: `node tools/stack-stop.mjs`.
 
 ## Read a round
 

@@ -13,6 +13,7 @@
     "test:stack": "node ../../tools/stack-lock.mjs vitest run src/transport/rehearsal.stack.test.ts",
     "test:e2e": "playwright test",
     "playtest": "node e2e/playtest/run.ts",
+    "playtest:online": "node ../../tools/stack-lock.mjs node e2e/playtest/run.ts --game online",
     "map:build": "node scripts/world-map/build.mjs"
   },
   "dependencies": {

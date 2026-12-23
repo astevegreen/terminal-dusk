@@ -1,15 +1,16 @@
 // The playtester's only window on the game: an MCP server (protocol.ts) whose tools are a screen, a keyboard, a mouse
 // and a notepad (gameTools.ts). It owns a Chromium page with the app (page.ts) and blocks every request off the app's
-// own server. Separately, and never shown to the tester, it logs the real game state beside each action
+// own server and, online, its server stack. Separately, and never shown to the tester, it logs the real game state beside each action
 // (`window.__tdPlaytest`, src/vsAi/playtestProbe.ts), so a confused note can be matched to the game.
 //
 // Env: PLAYTEST_GAME_URL (the page the tester starts on), PLAYTEST_OUT_DIR (where actions.jsonl and shots go),
-//      PLAYTEST_GAME (free, full or purchase: which stand-ins answer the page),
+//      PLAYTEST_GAME (free, full, purchase or online: which stand-ins answer the page),
 //      PLAYTEST_CLOSED=1 (debrief: no browser, every tool says the game is closed),
 //      PLAYTEST_IMG_WIDTH (width of the image the tester sees; 1280, full size, by default),
 //      PLAYTEST_STALL_LIMIT (end the session after this many inputs in a row change nothing; 0 = never),
 //      PLAYTEST_PLANT (a planted problem from plants.ts), PLAYTEST_SEED (the page's random numbers),
-//      PLAYTEST_AI (the AI's difficulty: easy, medium or hard).
+//      PLAYTEST_AI (the AI's difficulty: easy, medium or hard),
+//      PLAYTEST_STACK_URL and PLAYTEST_SESSION_FILE (the online game: the server it plays on, the tester's sign-in).
 //
 // The game always lays out at 1280x800 and the shots on disk stay full size; the tester may see a scaled copy, and its
 // points are scaled back.
@@ -39,6 +40,9 @@ const kind = GAMES.find((g) => g === env["PLAYTEST_GAME"]);
 const seedText = env["PLAYTEST_SEED"];
 const seed = seedText ? Number(seedText) : undefined;
 const tier = (["easy", "medium", "hard"] as const).find((t) => t === env["PLAYTEST_AI"]) as AiTier | undefined;
+const stackUrl = env["PLAYTEST_STACK_URL"];
+const sessionFile = env["PLAYTEST_SESSION_FILE"];
+const online = stackUrl && sessionFile ? { stackUrl, sessionFile } : undefined;
 if (!closedMode && (!gameUrl || !outDir)) {
   process.stderr.write("PLAYTEST_GAME_URL and PLAYTEST_OUT_DIR are required\n");
   process.exit(2);
@@ -69,6 +73,7 @@ async function ensurePage(): Promise<Page> {
     ...(kind ? { kind } : {}),
     ...(seed === undefined ? {} : { seed }),
     ...(tier ? { tier } : {}),
+    ...(online ? { online } : {}),
   });
   browser = opened.browser;
   page = opened.page;

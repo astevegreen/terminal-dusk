@@ -6,18 +6,29 @@ import type { StackKeys, StackUser } from "../src/transport/test/localStack.ts";
 
 const admin = (keys: StackKeys) => ({ apikey: keys.serviceKey, Authorization: `Bearer ${keys.serviceKey}` });
 
-/** The id of the user with this email, or null when there is none (yet). */
-export async function userIdByEmail(keys: StackKeys, email: string): Promise<string | null> {
+type Listed = { id: string; email?: string };
+
+/** Every user on the stack; an unreadable page ends the list. */
+async function allUsers(keys: StackKeys): Promise<Listed[]> {
+  const all: Listed[] = [];
   for (let page = 1; page <= 50; page++) {
     const reply = await fetch(`${keys.url}/auth/v1/admin/users?page=${page}&per_page=200`, { headers: admin(keys) });
-    if (reply.status !== 200) return null;
-    const { users } = (await reply.json()) as { users?: { id: string; email?: string }[] };
-    if (!users || users.length === 0) return null;
-    const found = users.find((u) => u.email?.toLowerCase() === email.toLowerCase());
-    if (found) return found.id;
-    if (users.length < 200) return null;
+    if (reply.status !== 200) return all;
+    const { users = [] } = (await reply.json()) as { users?: Listed[] };
+    all.push(...users);
+    if (users.length < 200) return all;
   }
-  return null;
+  return all;
+}
+
+/** The address of every user on the stack, in lower case. */
+export async function userEmails(keys: StackKeys): Promise<string[]> {
+  return (await allUsers(keys)).flatMap((u) => (u.email ? [u.email.toLowerCase()] : []));
+}
+
+/** The id of the user with this email, or null when there is none (yet). */
+export async function userIdByEmail(keys: StackKeys, email: string): Promise<string | null> {
+  return (await allUsers(keys)).find((u) => u.email?.toLowerCase() === email.toLowerCase())?.id ?? null;
 }
 
 /** Gives the user with this email the full game on the web, so they may create a game. */

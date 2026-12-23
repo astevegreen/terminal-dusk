@@ -1,7 +1,8 @@
 // The worlds a tester's browser opens in (--game), and how long each one's game runs by default (#1238, Decision
 // (architect)): the free game ends after 3 turns; the full game runs 10 turns through three eras, or the 2025-2027
-// game, both picked from the owner's home as a player picks them; purchase is the web shop, up to owning the game.
-export const GAMES = ["free", "full", "purchase"] as const;
+// game, both picked from the owner's home as a player picks them; purchase is the web shop, up to owning the game;
+// online is play against other people, on the computer's own server stack (accounts.ts).
+export const GAMES = ["free", "full", "purchase", "online"] as const;
 export type GameKind = (typeof GAMES)[number];
 
 export type GameDefaults = {
@@ -16,4 +17,5 @@ export const GAME_DEFAULTS: Readonly<Record<GameKind, GameDefaults>> = {
   free: { turns: 200, timeoutMin: 60 },
   full: { turns: 1000, timeoutMin: 240 },
   purchase: { turns: 80, timeoutMin: 30 },
+  online: { turns: 1000, timeoutMin: 300 },
 };

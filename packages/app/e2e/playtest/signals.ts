@@ -91,7 +91,9 @@ function crisis(t: Truth, p: Truth): boolean {
 
 type Test = (t: Truth, p: Truth) => boolean;
 export const MILESTONES: [string, Test][] = [
+  ["lobby", (t) => t.screen === "lobby"],
   ["inGame", (t) => t.inGame === true],
+  ["onlineGame", (t) => t.inGame === true && t.online === true],
   [
     "firstAnswer",
     (t, p) => both(t, p) && p.decisionId != null && (t.seq ?? 0) > (p.seq ?? 0) && t.decisionId !== p.decisionId,

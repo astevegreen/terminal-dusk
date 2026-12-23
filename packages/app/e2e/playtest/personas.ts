@@ -53,9 +53,19 @@ const PURCHASE_ERRAND = [
   "Once you have the full version, check that you really have it, then look around or play as you like.",
 ].join("\n");
 
-/** What a tester is asked to do: the same for every game, and in the purchase game also to get the full version. */
-export const playPrompt = (game: GameKind | undefined): string =>
-  game === "purchase" ? `${PLAY_PROMPT}\n${PURCHASE_ERRAND}` : PLAY_PROMPT;
+const ONLINE_ERRAND = [
+  "One more thing: it can also be played with other people over the internet, and you are already signed in for that.",
+  "Your friend asks you to try that part, and to say how it went: start a game someone could join, and look at",
+  "everything else you find there. It is a practice server, so nothing you do there can bother anyone.",
+].join("\n");
+
+const ERRANDS: Partial<Record<GameKind, string>> = { purchase: PURCHASE_ERRAND, online: ONLINE_ERRAND };
+
+/** What a tester is asked to do: the same for every game, and in some games one errand more. */
+export const playPrompt = (game: GameKind | undefined): string => {
+  const errand = game && ERRANDS[game];
+  return errand ? `${PLAY_PROMPT}\n${errand}` : PLAY_PROMPT;
+};
 
 export const DEBRIEF_PROMPT = [
   "Your play session is over now; the game is closed. Your friend asks how it went.",

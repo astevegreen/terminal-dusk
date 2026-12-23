@@ -13,12 +13,21 @@ const root = fileURLToPath(new URL("..", import.meta.url));
  * Builds the app into a folder of its own and serves it on a free port; `stop` ends the server and removes the folder.
  * With `playtest`, the build is the AI playtest harness's (e2e/playtest/): it reads the game through
  * `window.__tdPlaytest` (src/vsAi/playtestProbe.ts). Never by default: a release build has no such read.
+ * With `online`, the build plays online against that server; without it, as the environment says (nowhere, by default).
  */
 export async function serveBuiltApp(
-  options: { playtest?: boolean } = {},
+  options: { playtest?: boolean; online?: { url: string; anonKey: string } } = {},
 ): Promise<{ url: string; stop: () => Promise<void> }> {
   // Each Playwright worker builds its own copy, so two projects running at once never share a folder.
   const outDir = mkdtempSync(join(tmpdir(), "td-built-app-"));
+  // Vite reads these for the app's online settings and for the security headers (vite.config.ts), at the build and again
+  // when the server starts, so they are set for both and then put back.
+  const { VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY } = process.env;
+  if (options.online)
+    Object.assign(process.env, {
+      VITE_SUPABASE_URL: options.online.url,
+      VITE_SUPABASE_ANON_KEY: options.online.anonKey,
+    });
   try {
     const define = options.playtest ? { "import.meta.env.VITE_PLAYTEST": '"1"' } : undefined;
     await build({ root, logLevel: "error", build: { outDir, emptyOutDir: true }, ...(define ? { define } : {}) });
@@ -39,6 +48,15 @@ export async function serveBuiltApp(
     // A build or server that failed leaves no folder behind either.
     discard(outDir);
     throw error;
+  } finally {
+    if (options.online) restoreEnv({ VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY });
+  }
+}
+
+function restoreEnv(before: Record<string, string | undefined>): void {
+  for (const [name, value] of Object.entries(before)) {
+    if (value === undefined) delete process.env[name];
+    else process.env[name] = value;
   }
 }
 
