@@ -144,13 +144,16 @@ function ZoomableMapInner({
           how.keyboard || ctl === null || area === undefined || now.layout === undefined
             ? null
             : { ...how.at, countries: now.layout.countries, target: targetOf(ctl.form(), ctl.plaque(), ctl.badge()) };
-        // The place on the map area of the pointer's tap, whose left edge never moves and whose top is `top`.
-        const on = (at: Point, top: number): Point => ({ x: at.x - (area?.left ?? 0), y: at.y - top });
+        // The pointer's tap as a place on the map area, whose corner is at (`left`, `top`) on the page.
+        const on = (at: Point, { left, top }: { left: number; top: number }): Point => ({
+          x: at.x - left,
+          y: at.y - top,
+        });
         // A pointer's tap goes to the nearer centre where two targets overlap.
         const country =
           pointed === null || !view || area === undefined
             ? tapped
-            : tappedCountry(tapped, on(pointed, area.top), view, pointed.countries, pointed.target);
+            : tappedCountry(tapped, on(pointed, area), view, pointed.countries, pointed.target);
         const context = {
           pick: pickState(now.picks, country),
           form: ctl?.form() ?? "plaque",
@@ -167,7 +170,7 @@ function ZoomableMapInner({
           // The map changed height a moment ago (the chips' row on a phone), and the finger was aimed at another country.
           const was = ctl?.before() ?? null;
           if (pointed !== null && was !== null) {
-            const at = on(pointed, was.top);
+            const at = on(pointed, was);
             if (aimedElsewhere(country, at, was.view, pointed.countries, pointed.target)) return;
           }
           setOpen(null);

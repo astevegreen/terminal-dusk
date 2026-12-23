@@ -25,8 +25,8 @@ export type MapFrame = {
   onRegion?: (region: string) => void;
 };
 
-/** The view before the map area's height changed, and where the area's top stood on the page. */
-export type Before = { view: View; top: number };
+/** The view before the map area's height changed, and where the area's corner stood on the page. */
+export type Before = { view: View; left: number; top: number };
 
 export type MapControl = {
   /** Zooms to `region`, whose countries `extent` holds, below the header, always past the whole map (#773). */

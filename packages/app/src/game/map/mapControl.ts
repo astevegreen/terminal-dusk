@@ -59,8 +59,12 @@ export function controlMap(
 ): MapControl {
   let gesture = NO_GESTURE;
   let shownOn: Size = { w: 0, h: 0 };
-  /** The map area's top on the page when it was last measured, and where the map stood before its height last changed. */
-  let pageTop = viewport.getBoundingClientRect().top;
+  /** The map area's corner on the page when it was last measured, and where the map stood before its height last changed. */
+  const corner = () => {
+    const { left, top } = viewport.getBoundingClientRect();
+    return { left, top };
+  };
+  let stood = corner();
   let before: (Before & { until: number }) | null = null;
   let form: MarkerForm = "plaque";
   /** The view when it last settled, and whether it showed the whole map then. */
@@ -157,8 +161,8 @@ export function controlMap(
     if (!hasSize(now)) return;
     const was = saved.current;
     if (was !== null && hasSize(shownOn) && shownOn.h !== now.h)
-      before = { view: was, top: pageTop, until: performance.now() + RESIZE_TAP_GUARD_MS };
-    pageTop = viewport.getBoundingClientRect().top;
+      before = { view: was, ...stood, until: performance.now() + RESIZE_TAP_GUARD_MS };
+    stood = corner();
     // Whether it showed the whole map as it last settled, and has not moved since (a wheel run or a pinch still going
     // keeps its zoom): worked out again now, the old screen's whole map would use the new screen's plaque size from the
     // stylesheet, which a resize across a breakpoint changes (#772).

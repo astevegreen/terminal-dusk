@@ -82,6 +82,8 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   playtest round 2, F5]
 - A country the rival controls costs 2 points per influence, but the map shows that only after the tap; a tester
   found out from a pop-up after clicking Cuba. [19 Dec 2026, playtest round 2, F11]
+- The Full Game offer (`FullGameOffer.tsx`) says the game is owned once it is, but its screen stays open, and between
+  paying and the purchase arriving its buy button can be pressed again. [23 Dec 2026, playtest round 4]
 - `migrations/graphql.test.ts` only proves "no data" while the pg_graphql extension is off (as on the stack today); if the extension is ever enabled, add a function (RPC) field to its query and mutation and make it fail while the extension is unexpectedly on. [11 Dec 2026, #1057]
 
 ## Tests and tooling

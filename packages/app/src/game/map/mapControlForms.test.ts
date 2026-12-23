@@ -246,7 +246,7 @@ describe("where the map stood before its height changed, for a tap already on it
     viewport.clientHeight = 200;
     control.resize();
     expect(view()).not.toEqual(was);
-    expect(control.before()).toMatchObject({ view: was, top: 20 });
+    expect(control.before()).toMatchObject({ view: was, left: 10, top: 20 });
     now += RESIZE_TAP_GUARD_MS;
     expect(control.before()).toBeNull();
   });
