@@ -125,10 +125,11 @@ export async function mailForOnline(keys: StackKeys, mailUrl: string = mailpitUr
 /**
  * Removes the testers of rounds that were stopped before they cleared up. A round still being played would lose its
  * testers too: `playtest:online` waits its turn for the stack (tools/stack-lock.mjs), so start online rounds with it.
+ * `among` narrows whose accounts are looked at, for a test that runs beside others with testers of their own.
  */
-export async function removeLeftovers(keys: StackKeys): Promise<void> {
+export async function removeLeftovers(keys: StackKeys, among: (email: string) => boolean = () => true): Promise<void> {
   mustBeLocal(keys);
-  const emails = (await userEmails(keys)).filter(isTesterEmail);
+  const emails = (await userEmails(keys)).filter((email) => isTesterEmail(email) && among(email));
   if (emails.length === 0) return;
   await removeRun(keys, emails);
   // Most rounds send no mail, so a mail catcher that is not there, or not on this computer, stops nothing.

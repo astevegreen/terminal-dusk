@@ -152,7 +152,8 @@ test("a tester is gone once they stop, and a round clears up after one that was 
   // Someone else on the stack, as its other tests make, is not a leftover.
   const other = await makeUser(keys!, "host");
   try {
-    await removeLeftovers(keys!);
+    // Only among this test's own: other playtest tests run beside it, and their testers are still playing.
+    await removeLeftovers(keys!, (email) => [cutShort.email, other.email].includes(email));
     const left = await userEmails(keys!);
     expect(left).not.toContain(cutShort.email);
     expect(left).toContain(other.email);
