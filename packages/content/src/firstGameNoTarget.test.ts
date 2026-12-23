@@ -12,7 +12,8 @@ const EXAMPLE: Record<string, string> = {
   "{pointsBefore:e1-sae-008}": "1",
   "{pointsAfter:e1-sae-008}": "2",
 };
-const fill = (line: string): string => line.replace(/\{[^}]+\}/g, (slot) => EXAMPLE[slot] ?? slot);
+const fill = (line: string): string =>
+  Object.entries(EXAMPLE).reduce((text, [slot, value]) => text.replaceAll(slot, value), line);
 
 const lesson = TUTORIAL_LESSONS.find((l) => l.id === "first-game")!;
 const lines = (say: string | readonly string[]): string[] => [say].flat().map(fill);

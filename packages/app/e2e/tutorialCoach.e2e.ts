@@ -1,7 +1,7 @@
 // The tutorial's coach beside the piece each step explains (#781; docs/design/screen-layout.md, "Tutorial coach"), at
 // both screen sizes, on the built app. A whole free lesson is played and every step is measured as it shows: the panel
-// wholly on screen, clear of the bars and never over the piece it points at, a ring round that piece, and Skip and
-// Next at least 44 px. A second test works Next, the "Coach" tab and Skip by tap and keyboard (owner's decision on
+// wholly on screen, clear of the bars and never over the piece it points at, a ring round that piece, and End coaching and
+// Next at least 44 px. A second test works Next, the "Coach" tab and End coaching by tap and keyboard (owner's decision on
 // #781). The screenshots of a ringed step and a step with no ring are attached to the run.
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";

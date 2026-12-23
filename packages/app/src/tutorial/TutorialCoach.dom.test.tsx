@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // The coach panel beside the piece the step explains (#781; docs/design/screen-layout.md, "Tutorial coach"): the ring
-// on the named piece, the piece's name for a screen reader, and Skip and Next (owner's decision on #781: Next folds
-// the panel to a "Coach" tab until the next step; Skip ends the coaching). The screen around it is a stand-in whose
+// on the named piece, the piece's name for a screen reader, and End coaching and Next (owner's decision on #781: Next folds
+// the panel to a "Coach" tab until the next step; End coaching ends the coaching). The screen around it is a stand-in whose
 // pieces have a phone's boxes, as happy-dom lays nothing out.
 import { TUTORIAL_LESSONS } from "@terminal-dusk/host";
 import type { TutorialPiece } from "@terminal-dusk/host";
@@ -227,7 +227,7 @@ describe("between two steps, when the coach has nothing to say (playtest round 3
   });
 });
 
-describe("Skip and Next (#781; owner's decision)", () => {
+describe("End coaching and Next (#781; owner's decision)", () => {
   it("Next folds the panel and ring away to a Coach tab; tapping it brings the words back", async () => {
     await show(step("hand"));
     await press("Next");

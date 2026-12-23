@@ -1,7 +1,7 @@
 // The tutorial's coach panel (#642, #781; docs/design/screen-layout.md, "Tutorial coach"): the step's words beside the
 // piece of the screen they explain, with a ring round that piece. Next folds the panel and ring to a small "Coach" tab
 // for the current step, which opens again by itself at the next one; between steps, with nothing to say, it folds by
-// itself, and its tab brings back the last words (playtest round 3). Skip ends the coaching for this game (owner's
+// itself, and its tab brings back the last words (playtest round 3). End coaching ends the coaching for this game (owner's
 // decision on #781). The ring is decoration; the panel names the piece for a screen reader. Where the two go is
 // coachLayout.ts's work.
 import type { Lesson } from "@terminal-dusk/host";
