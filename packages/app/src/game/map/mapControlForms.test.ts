@@ -4,7 +4,7 @@
 // in the wheel, a finger down that ends a wheel run, a region fit, a resize or a reveal.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mapOn } from "../../test/fakeElement.ts";
-import { WHEEL_SETTLE_MS } from "./mapControl.ts";
+import { RESIZE_TAP_GUARD_MS, WHEEL_SETTLE_MS } from "./mapControl.ts";
 import type { MapFrame, SavedView } from "./mapControl.ts";
 
 const content = { w: 1000, h: 560 };
@@ -227,5 +227,27 @@ describe("plaques or badges, only when the view settles (#772)", () => {
     control.dispose();
     vi.advanceTimersByTime(WHEEL_SETTLE_MS);
     expect(wrapper.dataset["form"]).toBe("badge");
+  });
+});
+
+describe("where the map stood before its height changed, for a tap already on its way", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+  it("is told for a moment after a new height, and not for a new width alone", () => {
+    let now = 1000;
+    vi.spyOn(performance, "now").mockImplementation(() => now);
+    const { viewport, control, view } = setUp();
+    expect(control.before()).toBeNull();
+    viewport.clientWidth = 480;
+    control.resize();
+    expect(control.before()).toBeNull();
+    const was = view();
+    viewport.clientHeight = 200;
+    control.resize();
+    expect(view()).not.toEqual(was);
+    expect(control.before()).toMatchObject({ view: was, top: 20 });
+    now += RESIZE_TAP_GUARD_MS;
+    expect(control.before()).toBeNull();
   });
 });

@@ -28,12 +28,14 @@ import { cssPx } from "./cssPx.ts";
 import { bestView, regionBeside, underNotes } from "./regionBeside.ts";
 import { nearestRegion } from "./regionCycle.ts";
 
-import type { MapControl, MapFrame, SavedView } from "./mapControlTypes.ts";
+import type { Before, MapControl, MapFrame, SavedView } from "./mapControlTypes.ts";
 
 export type { MapControl, MapFrame, SavedView } from "./mapControlTypes.ts";
 
 /** How long after the last wheel event the view counts as settled, in ms. */
 export const WHEEL_SETTLE_MS = 150;
+/** How long after the map area's height changed a tap is checked against where the map stood before, in ms. */
+export const RESIZE_TAP_GUARD_MS = 300;
 /** A hair over the Whole map's zoom still counts as the whole map, after rounding. */
 const WHOLE_SLACK = 1e-6;
 /** The least a zoom to a region goes past the whole map's, so it shows the header (#773). */
@@ -57,6 +59,9 @@ export function controlMap(
 ): MapControl {
   let gesture = NO_GESTURE;
   let shownOn: Size = { w: 0, h: 0 };
+  /** The map area's top on the page when it was last measured, and where the map stood before its height last changed. */
+  let pageTop = viewport.getBoundingClientRect().top;
+  let before: (Before & { until: number }) | null = null;
   let form: MarkerForm = "plaque";
   /** The view when it last settled, and whether it showed the whole map then. */
   let settledView: View | null = null;
@@ -151,6 +156,9 @@ export function controlMap(
     const now = screen();
     if (!hasSize(now)) return;
     const was = saved.current;
+    if (was !== null && hasSize(shownOn) && shownOn.h !== now.h)
+      before = { view: was, top: pageTop, until: performance.now() + RESIZE_TAP_GUARD_MS };
+    pageTop = viewport.getBoundingClientRect().top;
     // Whether it showed the whole map as it last settled, and has not moved since (a wheel run or a pinch still going
     // keeps its zoom): worked out again now, the old screen's whole map would use the new screen's plaque size from the
     // stylesheet, which a resize across a breakpoint changes (#772).
@@ -294,6 +302,7 @@ export function controlMap(
     top,
     plaque,
     badge,
+    before: () => (before !== null && performance.now() < before.until ? before : null),
     resize,
     dispose: () => {
       clearTimeout(wheelTimer);

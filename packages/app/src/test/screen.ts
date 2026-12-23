@@ -23,7 +23,9 @@ export function testScreen() {
     screen.remove();
     vi.unstubAllGlobals();
   });
-  const render = (node: ReactNode): Promise<void> => act(async () => root.render(node));
+  /** Hands React a new drawing without waiting for it, for a test that times two inside its own `act`. */
+  const draw = (node: ReactNode): void => root.render(node);
+  const render = (node: ReactNode): Promise<void> => act(async () => draw(node));
   const button = (name: string): HTMLButtonElement | undefined =>
     [...screen.querySelectorAll("button")].find((b) => b.textContent === name);
   /** Taps the button with this text, which must be there, and waits for what follows. */
@@ -33,5 +35,5 @@ export function testScreen() {
     await act(async () => found!.click());
     await settle();
   };
-  return { screen, render, button, press };
+  return { screen, draw, render, button, press };
 }

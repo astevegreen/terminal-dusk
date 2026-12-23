@@ -2,7 +2,10 @@
 import { TUTORIAL_LESSONS } from "@terminal-dusk/host";
 import type { TutorialEdition } from "@terminal-dusk/host";
 import { renderToString } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { PurchaseDeskContext } from "../purchases/desk.ts";
+import type { PurchaseDesk } from "../purchases/desk.ts";
+import { OWNED } from "../purchases/purchaseText.ts";
 import { flush } from "../vsAi/test/scriptedHuman.ts";
 import { standInAi } from "../vsAi/test/standInAi.ts";
 import { tutorialEdition } from "./edition.ts";
@@ -82,5 +85,24 @@ describe("the Full Game offer", () => {
     expect(out).not.toMatch(/placeholder/i);
     expect(out).toMatch(/<button[^>]*disabled/);
     expect(out).toContain("min-height:44px");
+  });
+
+  const offerWith = (owned: boolean): string => {
+    const purchases = { unlock: vi.fn(), restore: vi.fn(), redeemCode: vi.fn() };
+    const desk: PurchaseDesk = { purchases, note: "A note on the purchase.", owned, openSignIn: () => {} };
+    return renderToString(
+      <PurchaseDeskContext.Provider value={desk}>
+        <FullGameOffer />
+      </PurchaseDeskContext.Provider>,
+    );
+  };
+
+  it("offers to buy until the game is owned, then says it is owned and sells nothing", () => {
+    expect(offerWith(false)).toContain(OFFER_BUY);
+    expect(offerWith(false)).toContain("A note on the purchase.");
+    expect(offerWith(false)).not.toContain(OWNED);
+    expect(offerWith(true)).toContain(OWNED);
+    expect(offerWith(true)).not.toContain(OFFER_BUY);
+    expect(offerWith(true)).not.toContain("A note on the purchase.");
   });
 });

@@ -122,6 +122,7 @@ export function OnlineGameView({
               ? (value) => void game.answer(value)
               : undefined
           }
+          sending={turn === "mine" && snapshot.answering === true}
           refusal={snapshot.refusal?.code ?? null}
           menu={
             <>

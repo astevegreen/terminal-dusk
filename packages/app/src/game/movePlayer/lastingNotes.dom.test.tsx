@@ -4,6 +4,7 @@
 // under the banner until the player acts, and tapping it plays the move again; a log line outlines its countries.
 import type { ActiveModifier, ActiveTrigger, GameEvent } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
+import { act } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -291,7 +292,10 @@ describe("the log's grouping and outline (#892)", () => {
       flushSync(() => root.render(screenAt(speed, quiet())));
       for (let seq = 1; seq <= 400; seq++) flushSync(() => root.render(screenAt(speed, { ...quiet(), seq })));
       expect(host.querySelector(".game")).not.toBeNull();
-      root.unmount();
+      // Unmounted in act, then one turn of the event loop: the renders above are outside act, so React has work of its
+      // own queued, which would otherwise run after the page is torn down ("window is not defined").
+      await act(async () => root.unmount());
+      await new Promise((resolve) => setImmediate(resolve));
       host.remove();
     },
     MANY_FRAMES_MS,

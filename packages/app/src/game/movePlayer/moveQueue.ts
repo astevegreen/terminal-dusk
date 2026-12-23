@@ -9,7 +9,7 @@ import type { Frame } from "@terminal-dusk/host";
 import type { Pace } from "../../audio/useEventSounds.tsx";
 import { beatOf, touchedCountries } from "../../eventPresentation.ts";
 import { foldSpend } from "./countryBeat.ts";
-import { actedBy, actor, firstActor, ownPlayAfter } from "./moveActor.ts";
+import { actedBy, actor, firstActor, moveEvents, ownPlayAfter } from "./moveActor.ts";
 import type { Spend } from "./countryBeat.ts";
 
 /** One event's turn on the screen. */
@@ -88,7 +88,7 @@ type Following = Pick<MoveState, "shown" | "trail" | "spend" | "move" | "ownPlay
  * own play those are the points of the card they played, and start the viewer's part.
  */
 function follow({ shown, trail, spend: spent, move, ownPlay: own }: Following, frame: Frame): Omit<Following, "shown"> {
-  const ownPlay = ownPlayAfter(own, frame.events, frame.viewer);
+  const ownPlay = ownPlayAfter(own, frame);
   const before = actor(trail);
   const asked = frame.decision !== null && !ownPlay;
   const now = asked ? firstActor(frame.events) : actor(frame.events);
@@ -98,7 +98,12 @@ function follow({ shown, trail, spend: spent, move, ownPlay: own }: Following, f
   // The points a side was spending are not the next side's (a side's own placements, each after its answer, go on).
   const spend = before !== undefined && now !== undefined && before !== now ? null : spent;
   if (!same)
-    return { trail: frame.events, spend, ownPlay, move: { before: shown, spend, ownPlay: own, frames: [frame] } };
+    return {
+      trail: moveEvents(frame, ownPlay),
+      spend,
+      ownPlay,
+      move: { before: shown, spend, ownPlay: own, frames: [frame] },
+    };
   // A move whose start was not seen (the screen opened on the frame before it) is recorded from the frame before.
   const record = move ?? { before: shown, spend, ownPlay: own, frames: [] };
   const frames = [...record.frames, frame];
@@ -114,7 +119,7 @@ export const start = (frame: Frame): MoveState => ({
   walk: false,
   spend: null,
   trail: frame.events,
-  ownPlay: ownPlayAfter(true, frame.events, frame.viewer),
+  ownPlay: ownPlayAfter(true, frame),
   move: null,
   cues: NO_CUES,
 });

@@ -1,7 +1,8 @@
 // Who made a move (#892; Decision (architect) on #892): the side of the last event whose side is the one acting. The move
 // queue uses it to tell one side's move from the next, the move summary to say whose move it was, and the log to start a
 // group. The one rule for all of them: `actedBy`.
-import type { GameEvent, Side, Viewer } from "@terminal-dusk/engine";
+import type { GameEvent, Side } from "@terminal-dusk/engine";
+import type { Frame } from "@terminal-dusk/host";
 
 /**
  * The event kinds whose `side` is not who acted: a shown hand's `side` is whose hand it was, and a draw's is who drew,
@@ -33,18 +34,56 @@ export const firstActor = (events: readonly GameEvent[]): Side | undefined => {
   return undefined;
 };
 
+/** The kinds that make a side's move, as against the draws and markers around it. */
+export const MOVE_KINDS: ReadonlySet<GameEvent["kind"]> = new Set([
+  "cardPlayed",
+  "pointsSpent",
+  "influencePlaced",
+  "realigned",
+  "intervened",
+  "playPassed",
+  "cardsDiscarded",
+  "techRaceAttempted",
+]);
+
+/** Whether `event` is one of the rival's own moves, seen by the player `viewer`. */
+const rivalMoved = (event: GameEvent, viewer: Side): boolean => {
+  const by = actedBy(event);
+  return by !== undefined && by !== viewer && MOVE_KINDS.has(event.kind);
+};
+
 /**
- * Whether the play going on after `events` is, or may be, the viewer's own, from whether it was before them. A card
- * says whose play it is; the lead cards' reveal ends the last play. A rival card the viewer plays has the rival acting
- * in the viewer's own play, which the events alone can't tell from the rival's move.
+ * Whether the play going on once `frame` shows is, or may be, the viewer's own, from whether it was before it. A rival
+ * card the viewer plays has the rival acting in the viewer's own play, which the events alone can't tell from the
+ * rival's move. A card played says whose play it is, and the lead cards' reveal says whose lead goes first. Nothing
+ * marks where the first lead ends and the second starts, but while a lead card resolves the frame says who picked it
+ * (`inPlayBy`; before the first play, with the card's program on the stack: a card picked face up fills it as well).
  */
-export function ownPlayAfter(own: boolean, events: readonly GameEvent[], viewer: Viewer): boolean {
+export function ownPlayAfter(own: boolean, frame: Frame): boolean {
+  const { events, viewer } = frame;
+  if (viewer === "spectator") return false;
   let now = own;
   for (const event of events) {
-    if (event.kind === "openingRevealed") now = false;
+    if (event.kind === "openingRevealed") now = event.picks[0]?.by === viewer;
     if (event.kind === "cardPlayed") now = event.side === viewer;
   }
-  return now;
+  const { playsMade, stack, inPlayBy } = frame.view.public;
+  const lead = playsMade === 0 && stack.length > 0 ? inPlayBy[0] : undefined;
+  if (lead === undefined || lead === null) return now;
+  if (lead !== viewer) return false;
+  // The rival's lead card can end in the frame the viewer's starts in: what the frame shows is then still the rival's.
+  return now || !events.some((event) => rivalMoved(event, viewer));
+}
+
+/**
+ * The events a new move starts from. In the rival's play the viewer's own last action can come in the same frame: the
+ * rival's move starts at the rival's first own event. All of them in the viewer's play, or with nothing of the rival's.
+ */
+export function moveEvents(frame: Frame, ownPlay: boolean): readonly GameEvent[] {
+  const { events, viewer } = frame;
+  if (ownPlay || viewer === "spectator") return events;
+  const from = events.findIndex((event) => rivalMoved(event, viewer));
+  return from <= 0 ? events : events.slice(from);
 }
 
 export const actor = (events: readonly GameEvent[]): Side | undefined => {

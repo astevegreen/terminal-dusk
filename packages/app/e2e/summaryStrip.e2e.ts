@@ -122,8 +122,13 @@ test("beside the chips, a yes/no's card never lies over the summary, which is no
 
 // The folded card's tab, slim answers and the lasting chips, put on the page as stand-ins with the game's own classes:
 // what is measured is where the styles put the summary beside them.
-for (const crowd of [["tab"], ["tab", "answers"], ["answers", "chips"], ["tab", "answers", "chips"]]) {
-  test(`a long summary lies over none of the foot's ${crowd.join(", ")}`, async ({ page }, testInfo) => {
+// 844x340 is a phone whose browser shows its bars: the strip is too short there with two of them up (follow-up to #1252).
+const CROWDS = [["tab"], ["tab", "answers"], ["answers", "chips"], ["tab", "chips"], ["tab", "answers", "chips"]];
+for (const [height, crowd] of [390, 340].flatMap((h) => CROWDS.map((c) => [h, c] as const))) {
+  test(`at 844x${height} a long summary lies over none of the foot's ${crowd.join(", ")}`, async ({
+    page,
+  }, testInfo) => {
+    await page.setViewportSize({ width: 844, height });
     await opened(page);
     await lengthen(page);
     await page.evaluate((parts) => {
@@ -137,7 +142,7 @@ for (const crowd of [["tab"], ["tab", "answers"], ["answers", "chips"], ["tab", 
         add(".lasting-dock", '<ul class="lasting-chips"><li><button class="lasting-chip">Border</button></li></ul>');
     }, crowd);
     await nextFrames(page);
-    await shoot(page, testInfo, "strip", crowd.join("-"));
+    await shoot(page, testInfo, `strip-${height}`, crowd.join("-"));
     const strip = await box(notes(page));
     expect(strip.height).toBeGreaterThanOrEqual(43);
     const what = { tab: ".game-played-tab", answers: ".game-banner", chips: ".lasting-chip" };
@@ -152,3 +157,21 @@ for (const crowd of [["tab"], ["tab", "answers"], ["answers", "chips"], ["tab", 
     }
   });
 }
+
+test("in a wide, low window the summary stands under the tools' block at the left, over no country", async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await opened(page);
+  await lengthen(page);
+  await expect.poll(() => coveredOnMap(page)).toEqual([]);
+  await shoot(page, testInfo, "strip", "wide");
+  const strip = await box(notes(page));
+  expect(strip.right).toBeLessThanOrEqual((await box(page.locator(".dm-view"))).left + 1);
+  expect(strip.top).toBeGreaterThanOrEqual((await box(page.locator(".dm-tools"))).bottom - 1);
+  expect(strip.bottom).toBeLessThanOrEqual((await box(page.locator(".game-bottom"))).top + 1);
+  // Shorter bars or a taller window put the tools in a row again, and the summary beside them.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect.poll(async () => (await box(notes(page))).left > 100).toBe(true);
+  await expect.poll(() => coveredOnMap(page)).toEqual([]);
+});

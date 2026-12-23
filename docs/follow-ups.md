@@ -37,45 +37,19 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 
 ## App, host and server
 
-- The Close button in a Contingency deck's list (`.deck-close`, `packages/app/src/game/contingencyStacks.css`) is the
-  browser's plain white button, not the era's. [23 Dec 2026, screenshots for playtest round 3]
-- The rival's move gets no summary line when its lead card's event runs straight on from the player's own last action
-  (4 of 23 rival moves in three filmed games): with no `cardPlayed` event, `moveSummary.ts` can't tell it from the
-  event of a rival card the player played. The same when the rival plays one of the player's cards with its event
-  first: the player's spending starts the move. The events still play one at a time. [23 Dec 2026, playtest round 3]
-- When the player's own lead card is a rival's card whose event gives the player points, the banner sums up the rival's
-  part ("SAE played for 2 points: …") while the player spends theirs (`moveActor.ts`, `ownPlayAfter`): no event marks
-  where one lead card ends and the next starts. [23 Dec 2026, reviewer, playtest round 3]
-- On a very wide window (such as 2560x1080) the map tools become a side block, so the rival's move summary may lie over
-  countries in the map's top right corner (`lastingChips.css`, `.move-notes` from 1200 px). Read in the code, not
-  seen. [23 Dec 2026, architect, playtest round 3]
+- Three rare gaps are left in the summary of the rival's move (`moveActor.ts`, `ownPlayAfter`): a lead card's line names
+  no card; when the rival's lead card runs straight into the player's and that one acts for the rival too, the two are
+  summed together; and a lead card of the rival's that asks nobody anything, straight after the player's last action,
+  gets no line. An engine event would close them, at the price of re-recorded goldens. [23 Dec 2026, architect]
 - On a phone, a yes/no's card whose answers have their own lines lies over the map tools' "Whole map" while the lasting
   chips' row is up, so the button can't be tapped until the question is answered. It is so on main as well (seed 6's
   Easy game, "Fund the reformers?"). Without the chips' row, the same tall card hides most of the rival's move summary. With several
   long chips the summary beside them can also wrap them to a second line, which moves the tools down (by arithmetic).
   `closedRegion` in `e2e/states/era1Route.ts` steps round it; drop that when fixed. [23 Dec 2026, #1252]
-- CI's unit tests failed once with "window is not defined" from React's scheduler: a test leaves React work queued when
-  its page is torn down. Not reproduced in two full local runs. First suspect: the 400-frame test in
-  `lastingNotes.dom.test.tsx`, which renders and unmounts outside `act`. [23 Dec 2026, #1252]
-- On a phone screen about 340 px tall (a browser with its bars showing), the summary of the rival's move under the map
-  tools can lose its last lines, about 24 px, behind the folded card's tab or the answers when two of the tab, answers
-  and chips show (`lastingChips.css`). Sending it to the chips' row there would fix it. By arithmetic, not seen.
-  [23 Dec 2026, reviewer, #1252]
-- When the lasting chips' row on a phone goes or comes (or the summary that shares it under a yes/no), the map changes
-  height at once, so a quick second tap at Instant speed can land on a neighbouring country. A short guard on country
-  picks after a height change, like `NOTES_TAP_GUARD_MS` for the notes, would close it. Read in the code, not seen.
-  [23 Dec 2026, reviewer, playtest round 3]
-- AI testers see a picture of a move's beats only when one is held a second or more
-  (`packages/app/e2e/playtest/watching.ts`): the rival's quick beats (0.7 s) go by unseen, where a player would read
-  them. Show the tester the lines that played since their last look. [23 Dec 2026, playtest round 3]
-- Online, while an answer is being sent (`snapshot.answering`, `packages/app/src/online/OnlineGameView.tsx:121`) its
-  question and buttons are gone and nothing says so: `waitingText` (`packages/app/src/game/turnCues.ts`) is null, as the
-  player still counts as the side to move, so the thin banner shows the last log line, then nothing. Say there that the
-  move is being sent. Both AI testers online noted it; one thought it was stuck and quit. [22 Dec 2026, playtest rounds,
-  #1238]
-- The question "the rival's event happens before or after your points?…" (`packages/app/src/cardPrompts.tsx`) wraps to
-  a second line at 1280x800 in Linux's fonts and pushes the map down 16 px, while the thin banner is meant to stay on
-  one line (`packages/app/src/actionPrompts.tsx:11`). Shorten it. [22 Dec 2026, #1248]
+- CI's unit tests failed once with "window is not defined" from React's scheduler: a test left React work queued when its
+  page was torn down. Never reproduced; the first suspect, the 400-frame test in `lastingNotes.dom.test.tsx`, now waits
+  for that work. Delete this if CI stays clean; look for another test that renders outside `act` if it comes back.
+  [23 Dec 2026, #1252]
 - The Electron and Capacitor shells, once built, need their own content security policy (a meta tag, or Electron's
   session headers): they never read the web build's `_headers` (`packages/app/securityHeaders.ts`). [10 Dec 2026,
   client and shells review]
@@ -108,9 +82,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   playtest round 2, F5]
 - A country the rival controls costs 2 points per influence, but the map shows that only after the tap; a tester
   found out from a pop-up after clicking Cuba. [19 Dec 2026, playtest round 2, F11]
-- The Full Game offer a locked entry opened keeps its buy button after the player has paid: `FullGameOffer` always draws
-  `BuyButton` (`packages/app/src/tutorial/FullGameOffer.tsx:25`), whatever `desk.owned` or a pending purchase says, and
-  its screen stays open once the game is owned. The account screen hides its own. [23 Dec 2026, playtest round 4]
 - `migrations/graphql.test.ts` only proves "no data" while the pg_graphql extension is off (as on the stack today); if the extension is ever enabled, add a function (RPC) field to its query and mutation and make it fail while the extension is unexpectedly on. [11 Dec 2026, #1057]
 
 ## Tests and tooling
@@ -123,8 +94,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - `tools/hooks/hookspath-ask.mjs` refuses any clone word holding `@` (its `EXPANDS` test), so an ordinary SSH clone
   (`git@github.com:o/r`) is refused, not asked; allow the `user@host:path` form and record it in the edge tests
   (a hooks edit: asks the owner). [18 Dec 2026, reviewer on #1231]
-- `packages/app/src/game/scoringWalk.dom.test.tsx` is 394 lines, past the 350 limit; split it by behaviour (its cap
-  tests already moved to `scoringWalkCap.dom.test.tsx`). [18 Dec 2026, #1232]
 - `trackEndCause` in `tools/balance/play.mjs` names "region" when Quantum Computing's step ends the game right after a
   region the era cap fully swallowed (a move only when the worth comes back to the cap, with no scoringCapped event);
   telling them apart needs the region walk's running worth against the cap. Rare. [18 Dec 2026, reviewer on #1232]

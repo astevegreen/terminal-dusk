@@ -128,8 +128,8 @@ export function beatPlaying(page: Page): Promise<string | null> {
     .catch(() => null);
 }
 
-/** Watches the move an input set off, as a player would; calls `picture` for each moment held to be read. */
-export function watchPlaying(page: Page, picture: () => Promise<void>, online = false): Promise<void> {
+/** Watches the move an input set off, as a player would; calls `picture` for each moment held to be read and gives the lines. */
+export function watchPlaying(page: Page, picture: () => Promise<void>, online = false): Promise<string[]> {
   return watchMove({
     startsWithin: online ? ONLINE_START_MS : 0,
     beat: () => beatPlaying(page),

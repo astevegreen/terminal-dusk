@@ -4,7 +4,7 @@ AI testers play the real game from its home page and report on the experience. T
 only by pressing keys, typing, clicking, hovering, scrolling and dragging, and they can leave notes or quit. Nobody
 tells them what the game is. Moves play at Normal speed, as for a new player: after each action the harness waits for
 the move to finish, and also shows the tester what stayed on screen long enough to read, such as a drawn result (at most
-three pictures; `watching.ts`). Beside each action the harness logs what was really true (turn, era, score, Escalation,
+three pictures), with the words of every line that went by (`watching.ts`). Beside each action the harness logs what was really true (turn, era, score, Escalation,
 the decision on screen). The testers never see that log. Afterwards, a triage pass turns the round into a short list
 of findings.
 

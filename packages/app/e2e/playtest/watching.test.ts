@@ -11,7 +11,7 @@ async function watched(beats: readonly (readonly [string | null, number])[], sta
     for (const [line, ms] of beats) if (time < (end += ms)) return line;
     return null;
   };
-  await watchMove({
+  const lines = await watchMove({
     ...(startsWithin === undefined ? {} : { startsWithin }),
     beat: () => Promise.resolve(lineAt()),
     sleep: (ms) => {
@@ -24,7 +24,7 @@ async function watched(beats: readonly (readonly [string | null, number])[], sta
       return Promise.resolve();
     },
   });
-  return { pictured, time };
+  return { pictured, time, lines };
 }
 
 describe("watchMove", () => {
@@ -40,7 +40,23 @@ describe("watchMove", () => {
   });
 
   it("ends almost at once when no move plays", async () => {
-    expect(await watched([])).toEqual({ pictured: [], time: 300 });
+    expect(await watched([])).toEqual({ pictured: [], time: 300, lines: [] });
+  });
+
+  it("gives the words of every beat in order, the quick ones too, and a line that comes twice twice", async () => {
+    const { lines } = await watched([
+      ["SAE plays Pipeline Deal", 700],
+      ["SAE placed 1 influence in Poland", 700],
+      ["Intervened in Syria", 2000],
+      [null, 100],
+      ["Intervened in Syria", 700],
+    ]);
+    expect(lines).toEqual([
+      "SAE plays Pipeline Deal",
+      "SAE placed 1 influence in Poland",
+      "Intervened in Syria",
+      "Intervened in Syria",
+    ]);
   });
 
   it("goes on over the short gap between two frames", async () => {

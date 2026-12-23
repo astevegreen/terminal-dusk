@@ -68,8 +68,38 @@
    --map-view-head, and keeps the zoom's room clear down to the notes' bottom, so no country is drawn under them), unless the region still lies under them: then they stay up, over the header's
    right end (data-notes-up, mapControl's notesBelow). */
 @media (min-width: 1200px) {
-  .game:not([data-notes-up]):has(.dm[data-mode="map"] .dm-world[data-whole="false"]) > .move-notes {
+  .game:not([data-notes-up], [data-tools-beside]):has(.dm[data-mode="map"] .dm-world[data-whole="false"])
+    > .move-notes {
     margin-top: calc(var(--map-view-head, 0px) + 4 * var(--ui-px));
+  }
+}
+/* A very wide window: the map tools are a block at the map's left there too, so the map starts at the window's top
+   right corner's countries. The summary stands under the block, as on a phone, above the chips and the folded card's
+   tab. No media query knows the shape (it hangs on the bars' heights): the map says it (data-tools-beside, headerRoom). */
+@media (min-width: 1200px) {
+  .game:has(.game-played-tab) {
+    --notes-tab: var(--played-tab-h);
+  }
+  .game:has(> .lasting-dock > *) {
+    --notes-chips: calc(52 * var(--ui-px));
+  }
+  .game[data-tools-beside]:has(.dm[data-mode="map"]) > .move-notes {
+    justify-self: start;
+    align-items: stretch;
+    width: calc(var(--game-tools-block) - 4 * var(--ui-px));
+    max-width: none;
+    max-height: calc(
+      100% - var(--game-tools-block) - 8 * var(--ui-px) - var(--notes-tab, 0px) - var(--notes-chips, 0px)
+    );
+    margin: calc(var(--game-tools-block) + 4 * var(--ui-px)) 0 0 calc(2 * var(--ui-px));
+    overflow: hidden auto;
+    pointer-events: auto;
+  }
+  .game[data-tools-beside]:has(.dm[data-mode="map"]) > .move-notes > .move-summary {
+    flex: none;
+    padding-inline: calc(4 * var(--ui-px));
+    line-height: 1.2;
+    text-align: left;
   }
 }
 .game > .move-notes:empty {
@@ -116,9 +146,11 @@ button.move-summary {
   .game:has(> .game-banner > .decision-card[data-size="big"]):has(> .lasting-dock > *) > .move-notes > .move-summary {
     flex: none;
   }
-  .game:has(.dm[data-mode="map"]):not(
-      :has(> .game-banner > .decision-card[data-size="big"]):has(> .lasting-dock > *)
-    ):not(:has(.game-played-tab):has(> .game-banner:not(:empty)):has(> .lasting-dock > *))
+  .game.game:where(
+      :has(.dm[data-mode="map"]):not(
+          :has(> .game-banner > .decision-card[data-size="big"]):has(> .lasting-dock > *)
+        ):not(:has(.game-played-tab):has(> .game-banner:not(:empty)):has(> .lasting-dock > *))
+    )
     > .move-notes {
     grid-area: map;
     align-items: stretch;
@@ -132,20 +164,50 @@ button.move-summary {
     overflow: hidden auto;
     pointer-events: auto;
   }
-  .game:has(.dm[data-mode="map"]):not(
-      :has(> .game-banner > .decision-card[data-size="big"]):has(> .lasting-dock > *)
-    ):not(:has(.game-played-tab):has(> .game-banner:not(:empty)):has(> .lasting-dock > *))
+  .game.game:where(
+      :has(.dm[data-mode="map"]):not(
+          :has(> .game-banner > .decision-card[data-size="big"]):has(> .lasting-dock > *)
+        ):not(:has(.game-played-tab):has(> .game-banner:not(:empty)):has(> .lasting-dock > *))
+    )
     > .move-notes
     > .move-summary {
     flex: none;
     padding-inline: calc(4 * var(--ui-px));
     line-height: 1.2;
   }
-  .game:has(.dm[data-mode="map"]):not(
-      :has(> .game-banner > .decision-card[data-size="big"]):has(> .lasting-dock > *)
-    ):not(:has(.game-played-tab):has(> .game-banner:not(:empty)):has(> .lasting-dock > *))
+  .game.game:where(
+      :has(.dm[data-mode="map"]):not(
+          :has(> .game-banner > .decision-card[data-size="big"]):has(> .lasting-dock > *)
+        ):not(:has(.game-played-tab):has(> .game-banner:not(:empty)):has(> .lasting-dock > *))
+    )
     > .lasting-dock {
     max-width: 100%;
+  }
+}
+/* A phone about 340 px tall (a browser with its bars showing): with two of the tab, the answers and the chips up, the
+   strip has less than a tap's height left, so the summary keeps to the chips' row there, no taller than a chip. (The
+   repeated class only outranks the strip's own rule above; :where counts for nothing.) */
+@media (max-width: 1199.98px) and (max-height: 360px) and (min-aspect-ratio: 16/9) {
+  .game.game.game:where(
+      :has(.game-played-tab):has(> .game-banner:not(:empty)),
+      :has(.game-played-tab):has(> .lasting-dock > *),
+      :has(> .game-banner:not(:empty)):has(> .lasting-dock > *)
+    ):where(:has(.dm[data-mode="map"])) {
+    > .move-notes {
+      grid-area: chips;
+      width: auto;
+      max-width: 100%;
+      max-height: calc(44 * var(--ui-px));
+      margin: 0 calc(4 * var(--ui-px));
+      overflow: hidden auto;
+      pointer-events: auto;
+    }
+    > .lasting-dock:has(> *) {
+      max-width: calc(60% - 8 * var(--ui-px));
+    }
+    &:has(> .lasting-dock > *) > .move-notes {
+      max-width: calc(40% - 8 * var(--ui-px));
+    }
   }
 }
 .game .lasting-chips {
