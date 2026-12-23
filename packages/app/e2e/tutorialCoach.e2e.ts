@@ -227,7 +227,7 @@ test("the panel with the longest lesson aside under the longest step still fits 
   }
 });
 
-test("Next folds the coach to a tab until the next step; Skip ends the coaching (#781)", async ({ page }) => {
+test("Next folds the coach to a tab until the next step; End coaching ends it (#781)", async ({ page }) => {
   await openTutorial(page);
   await playOpening(page); // the lesson's first step shows at turn 1, after the opening (#1073)
   const panel = page.locator(".tutorial-coach");
@@ -257,7 +257,7 @@ test("Next folds the coach to a tab until the next step; Skip ends the coaching 
   await page.keyboard.press("Space");
   await expect(named("Next")).toBeFocused();
   await page.keyboard.press("Shift+Tab");
-  await expect(named("Skip")).toBeFocused();
+  await expect(named("End coaching")).toBeFocused();
 
   // Folded, the step's limits stay: another card's choices are still greyed out.
   await named("Next").click();
@@ -272,10 +272,10 @@ test("Next folds the coach to a tab until the next step; Skip ends the coaching 
   await expect(panel.locator(".coaching-text")).toBeVisible();
   await expect(named("Coach")).toBeHidden();
 
-  // Skip, by keyboard: no more limits, nothing left to skip, and focus stays in the panel.
-  await named("Skip").focus();
+  // End coaching, by keyboard: no more limits, nothing left to skip, and focus stays in the panel.
+  await named("End coaching").focus();
   await page.keyboard.press("Enter");
-  await expect(named("Skip")).toHaveCount(0);
+  await expect(named("End coaching")).toHaveCount(0);
   await expect(named("Next")).toBeFocused();
   await expect(ring).toBeHidden();
   // The lesson's approved last line, not a placeholder (playtest round 1).

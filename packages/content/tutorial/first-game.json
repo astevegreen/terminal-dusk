@@ -196,6 +196,20 @@
             "Primakov's U-turn is SAE's card. You can play it only for its points, and its event still happens, as SAE's event.",
             "Credibility: at each turn's end, each side must have spent intervention points that turn: 2 if the turn's highest Escalation was 0 to 4, and none if it reached 5 or 6, even if it fell back. A side that falls short gives its rival 1 step on the score track, unless it had no target all turn or the game played for it. Placing influence, realigning, playing a card for its event and the tech race do not count. This is your last play of the turn and you have spent nothing on interventions yet, so use it to intervene: pick Intervene, then any country where SAE has influence. Chapter 4 explains how an intervention is decided."
           ],
+          "variants": [
+            {
+              "if": [
+                {
+                  "kind": "noOpenTarget",
+                  "side": "lio"
+                }
+              ],
+              "say": [
+                "Primakov's U-turn is SAE's card. You can play it only for its points, and its event still happens, as SAE's event.",
+                "Credibility: at each turn's end, each side must have spent intervention points that turn: 2 if the turn's highest Escalation was 0 to 4, and none if it reached 5 or 6, even if it fell back. A side that falls short gives its rival 1 step on the score track, unless it had no target all turn or the game played for it. Placing influence, realigning, playing a card for its event and the tech race do not count. This is your last play of the turn, but no country where SAE has influence is open to interventions now, so place influence instead. Chapter 4 explains how an intervention is decided."
+              ]
+            }
+          ],
           "allow": [
             {
               "kind": "playCardAs",
@@ -220,6 +234,15 @@
           },
           "say": "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the turn. Before: 1, plus 1 from Maastricht, minus 1, gives {pointsBefore:e1-sae-008} point. After: you spend {pointsAfter:e1-sae-008}, and the penalty only reaches spends later this turn, when you have no plays left. Chapter 6 shows the one exception: points spent on the tech race cancel the event. Choose After: Credibility asks 2 points spent on interventions this turn, and Before leaves you {pointsBefore:e1-sae-008} point.",
           "variants": [
+            {
+              "if": [
+                {
+                  "kind": "noOpenTarget",
+                  "side": "lio"
+                }
+              ],
+              "say": "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the turn. Before: you spend {pointsBefore:e1-sae-008} point. After: you spend {pointsAfter:e1-sae-008} points, and the penalty only reaches spends later this turn, when you have no plays left. Chapter 6 shows the one exception: points spent on the tech race cancel the event. Choose After."
+            },
             {
               "if": [
                 {
@@ -272,6 +295,23 @@
             "turn": 1
           },
           "say": "Intervening in a battleground raises Escalation by 1. From 3 it closes regions to interventions and realignments, one more at each step. At 6 there is a crisis, which costs score to whoever caused it. It falls by 1 at each turn's end.",
+          "variants": [
+            {
+              "if": [
+                {
+                  "kind": "noOpenTarget",
+                  "side": "lio"
+                }
+              ],
+              "say": "Intervening in a battleground raises Escalation by 1. From 3 it closes regions to interventions and realignments, one more at each step. At 6 there is a crisis, which costs score to whoever caused it. It falls by 1 at each turn's end. No country where SAE has influence is open to interventions now, so place influence instead.",
+              "allow": [
+                {
+                  "kind": "chooseAction",
+                  "action": "place"
+                }
+              ]
+            }
+          ],
           "allow": [
             {
               "kind": "chooseAction",
@@ -320,6 +360,17 @@
             "turn": 2
           },
           "say": "Play Desert Storm Coalition for its {cardPoints:e1-lio-006} points and intervene in any country where SAE has influence. It doesn't need to be next to yours.",
+          "variants": [
+            {
+              "if": [
+                {
+                  "kind": "noOpenTarget",
+                  "side": "lio"
+                }
+              ],
+              "say": "No country where SAE has influence is open to interventions now, so play Desert Storm Coalition for its {cardPoints:e1-lio-006} points and place influence instead. Placing is never blocked."
+            }
+          ],
           "allow": [
             {
               "kind": "playCardAs",
@@ -341,6 +392,21 @@
           },
           "say": "There are no dice: you draw a card numbered 1 to 6 from your Contingency deck. Result = draw + points spent - 2 x the country's stability. If the result is above 0, SAE loses that much influence there, and what is left over becomes yours. With {cardPoints:e1-lio-006} points, {interveneExample:lio} gives a result equal to your draw. An intervention in a battleground raises Escalation by 1.",
           "variants": [
+            {
+              "if": [
+                {
+                  "kind": "noOpenTarget",
+                  "side": "lio"
+                }
+              ],
+              "say": "No country where SAE has influence is open to interventions now, so place influence instead. When you can intervene, there are no dice: you draw a card numbered 1 to 6 from your Contingency deck. Result = draw + points spent - 2 x the country's stability. If the result is above 0, SAE loses that much influence there, and what is left over becomes yours. An intervention in a battleground raises Escalation by 1.",
+              "allow": [
+                {
+                  "kind": "chooseAction",
+                  "action": "place"
+                }
+              ]
+            },
             {
               "if": [
                 {
@@ -403,6 +469,20 @@
             "At Escalation 3, Eastern Europe and Central Asia closes to interventions and realignments. At 4, East and South Asia closes as well, and at 5, Europe. Placing is never blocked.",
             "Play Budapest Memorandum for its {cardPoints:e1-lio-002} points and realign: each point is one attempt, on a country where SAE has influence, in a region that is still open."
           ],
+          "variants": [
+            {
+              "if": [
+                {
+                  "kind": "noOpenTarget",
+                  "side": "lio"
+                }
+              ],
+              "say": [
+                "At Escalation 3, Eastern Europe and Central Asia closes to interventions and realignments. At 4, East and South Asia closes as well, and at 5, Europe. Placing is never blocked.",
+                "No country where SAE has influence is open to realignments now, so play Budapest Memorandum for its {cardPoints:e1-lio-002} points and place influence instead."
+              ]
+            }
+          ],
           "allow": [
             {
               "kind": "playCardAs",
@@ -423,6 +503,23 @@
             "turn": 2
           },
           "say": "Both sides draw. Each side adds 1 for each neighbouring country it controls, 1 if it has more influence there, and 1 if its home box touches the country. The higher total wins, and the loser loses the difference in influence. A tie changes nothing, and you may stop early. Next to Russia or China, SAE's home box gives it +1.",
+          "variants": [
+            {
+              "if": [
+                {
+                  "kind": "noOpenTarget",
+                  "side": "lio"
+                }
+              ],
+              "say": "No country where SAE has influence is open to realignments now, so place influence instead. When you can realign, both sides draw. Each side adds 1 for each neighbouring country it controls, 1 if it has more influence there, and 1 if its home box touches the country. The higher total wins, and the loser loses the difference in influence. A tie changes nothing, and you may stop early. Next to Russia or China, SAE's home box gives it +1.",
+              "allow": [
+                {
+                  "kind": "chooseAction",
+                  "action": "place"
+                }
+              ]
+            }
+          ],
           "allow": [
             {
               "kind": "chooseAction",

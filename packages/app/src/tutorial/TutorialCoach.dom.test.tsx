@@ -233,7 +233,7 @@ describe("Skip and Next (#781; owner's decision)", () => {
     await press("Next");
     expect(panel().textContent).toContain("Coach");
     expect(button("Next")).toBeUndefined();
-    expect(button("Skip")).toBeUndefined();
+    expect(button("End coaching")).toBeUndefined();
     expect(panel().querySelector(".coaching")!.closest("[hidden]")).not.toBeNull();
     expect(ring().hidden).toBe(true);
     expect(skip).not.toHaveBeenCalled();
@@ -253,18 +253,18 @@ describe("Skip and Next (#781; owner's decision)", () => {
     expect(ring().hidden).toBe(false);
   });
 
-  it("Skip ends the coaching, and once it is over there is nothing left to skip", async () => {
+  it("End coaching ends all of it, and once it is over there is nothing left to skip", async () => {
     await show(step("hand"));
-    await press("Skip");
+    await press("End coaching");
     expect(skip).toHaveBeenCalledTimes(1);
     await show({ ...NO_COACHING, over: true, step: "over" });
-    expect(button("Skip")).toBeUndefined();
+    expect(button("End coaching")).toBeUndefined();
     expect(button("Next")).toBeDefined();
   });
 
   it("are real buttons, which the keyboard reaches and presses", async () => {
     await show(step("hand"));
-    for (const name of ["Skip", "Next"]) {
+    for (const name of ["End coaching", "Next"]) {
       expect(button(name)!.type).toBe("button");
       expect(button(name)!.disabled).toBe(false);
       expect(button(name)!.tabIndex).toBe(0);
@@ -279,9 +279,9 @@ describe("Skip and Next (#781; owner's decision)", () => {
     expect(document.activeElement).toBe(button("Next"));
   });
 
-  it("keeps focus in the panel when Skip takes itself away", async () => {
+  it("keeps focus in the panel when End coaching takes itself away", async () => {
     await show(step("hand"));
-    await press("Skip");
+    await press("End coaching");
     await show({ ...NO_COACHING, over: true, step: "over" });
     expect(document.activeElement).toBe(button("Next"));
   });

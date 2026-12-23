@@ -140,6 +140,7 @@ describe("a step's variants", () => {
       [
         "modifierInForce",
         "noInfluence",
+        "noOpenTarget",
         "pointsBeforeEqualsAfter",
         "pointsBelowTechRaceCost",
         "resultBelowDraw",
