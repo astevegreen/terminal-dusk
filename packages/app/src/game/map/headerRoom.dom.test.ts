@@ -2,7 +2,7 @@
 // The room the zoom keeps clear at the top of the map (#972): the region header's bottom, and, below it, the move's
 // notes (summary line and chips), which stand under the header when zoomed in.
 import { describe, expect, it } from "vitest";
-import { headerRoom } from "./RegionHeader.tsx";
+import { headerRoom, notesWidth } from "./RegionHeader.tsx";
 
 const rect = (top: number, bottom: number): DOMRect => ({ top, bottom }) as DOMRect;
 
@@ -47,6 +47,14 @@ describe("headerRoom", () => {
     expect(headerRoom(header, area)).toBe(20 + 34 + 4 + 30 + 4 - 10);
     Object.defineProperty(notes, "offsetHeight", { value: 90, configurable: true });
     expect(headerRoom(header, area)).toBe(20 + 34 + 4 + 90 + 4 - 10);
+  });
+
+  it("keeps no room for notes in a row of their own above the map, as on a phone", () => {
+    const { area, header, game, notes } = build(60);
+    notes!.getBoundingClientRect = () => rect(0, 9);
+    expect(headerRoom(header, area)).toBe(46);
+    expect(game.style.getPropertyValue("--map-view-head")).toBe("");
+    expect(notesWidth(area)).toBe(0);
   });
 
   it("leaves the notes out when asked for the header alone", () => {

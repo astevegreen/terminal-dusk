@@ -1,8 +1,8 @@
-/* The lasting changes' chips and the move's summary line (#892; lastingChips.tsx). The summary stands in the map's row,
-   in its top right corner under the status strip (.move-notes), so it never pushes the strip wider or lies over its
-   tracks, at any width. The chips stand apart from it (#1038), where they lie over no country: on a phone (under 1200 px
-   wide), in a row of their own under the thin banner, at the right, which takes its height from the map's row; on a
-   large screen, in the map's bottom left corner, above the card in play's folded tab, where the whole map holds no
+/* The lasting changes' chips and the move's summary line (#892; lastingChips.tsx). On a phone (under
+   1200 px wide) both stand in a row of their own under the thin banner, the summary (.move-notes) at the left and the
+   chips at the right (#1038): the row takes its height from the map's row, so neither lies over a country, a region's
+   name or a details box, and it takes no room with neither there. On a large screen the summary stands in the map's top
+   right corner under the status strip, beside the map tools, and the chips in the map's bottom left corner, above the card in play's folded tab, where the whole map holds no
    country (the zoom keeps that corner clear, footRoom). Only the line and the chips take taps; the rest lets them
    through to the map. A chip's pulse and fade run only for the beat of their event (data-beat), never from a change of
    the frame, so a replay's jump starts nothing; with reduced motion they are still. */
@@ -32,25 +32,44 @@
   }
 }
 .game > .move-notes {
-  grid-row: map;
-  grid-column: 1;
+  grid-area: chips;
   z-index: 2;
   align-self: start;
-  justify-self: end;
+  justify-self: start;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: calc(4 * var(--ui-px));
-  max-width: calc(100% - 2 * var(--game-tools-block));
-  margin: calc(4 * var(--ui-px));
+  max-width: 100%;
+  margin: 0 calc(4 * var(--ui-px));
   pointer-events: none;
 }
-/* Zoomed in, the region header lies along the top of the map: the notes stand below it (mapControl's headerRoom sets
+/* Both in the phone's row: each keeps to its own part of it. */
+@media (max-width: 1199.98px) {
+  .game:has(> .lasting-dock > *) > .move-notes {
+    max-width: calc(40% - 8 * var(--ui-px));
+  }
+  .game:has(> .move-notes > *) > .lasting-dock {
+    max-width: calc(60% - 8 * var(--ui-px));
+  }
+}
+@media (min-width: 1200px) {
+  .game > .move-notes {
+    grid-area: map;
+    justify-self: end;
+    align-items: flex-end;
+    max-width: calc(100% - 2 * var(--game-tools-block));
+    margin: calc(4 * var(--ui-px));
+  }
+}
+/* On a large screen, zoomed in, the region header lies along the top of the map: the notes stand below it (mapControl's headerRoom sets
    --map-view-head, and keeps the zoom's room clear down to the notes' bottom, so no country is drawn under them), unless the region still lies under them: then they stay up, over the header's
    right end (data-notes-up, mapControl's notesBelow). */
-.game:not([data-notes-up]):has(.dm[data-mode="map"] .dm-world[data-whole="false"]) > .move-notes {
-  margin-top: calc(var(--map-view-head, 0px) + 4 * var(--ui-px));
+@media (min-width: 1200px) {
+  .game:not([data-notes-up]):has(.dm[data-mode="map"] .dm-world[data-whole="false"]) > .move-notes {
+    margin-top: calc(var(--map-view-head, 0px) + 4 * var(--ui-px));
+  }
 }
 .game > .move-notes:empty {
   display: none;
@@ -66,9 +85,14 @@
   color: var(--game-ticker-fg);
   font: inherit;
   font-size: var(--type-xs);
-  text-align: right;
+  text-align: left;
   overflow-wrap: anywhere;
   pointer-events: auto;
+}
+@media (min-width: 1200px) {
+  .game .move-summary {
+    text-align: right;
+  }
 }
 button.move-summary {
   cursor: pointer;

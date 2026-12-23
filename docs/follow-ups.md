@@ -46,6 +46,9 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - When the player's own lead card is a rival's card whose event gives the player points, the banner sums up the rival's
   part ("SAE played for 2 points: …") while the player spends theirs (`moveActor.ts`, `ownPlayAfter`): no event marks
   where one lead card ends and the next starts. [23 Dec 2026, reviewer, playtest round 3]
+- On a very wide window (such as 2560x1080) the map tools become a side block, so the rival's move summary may lie over
+  countries in the map's top right corner (`lastingChips.css`, `.move-notes` from 1200 px). Read in the code, not
+  seen. [23 Dec 2026, architect, playtest round 3]
 - The AI playtests run moves at Instant (`packages/app/e2e/playtest/page.ts`, `instantMoves`), so testers never see
   the move player and report the bid's result and the rival's moves as not shown. Give a round a speed setting, and
   show the tester the lines that played since their last look. [23 Dec 2026, playtest round 3]

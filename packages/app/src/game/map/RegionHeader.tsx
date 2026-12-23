@@ -72,6 +72,11 @@ export function RegionHeader({
 /** The space the map keeps under the header and its arrows, in CSS px. */
 const UNDER = 2;
 
+/** Whether the move's notes stand above the map, in a phone's row of their own (lastingChips.css), and so over none of
+ *  it. Measured from the whole map: on a large screen the map area starts below the tools' row, which the notes share. */
+const aboveMap = (notes: HTMLElement, area: HTMLElement): boolean =>
+  notes.getBoundingClientRect().top < (area.closest(".dm") ?? area).getBoundingClientRect().top;
+
 /**
  * How much of the top of the map area `area` the header and its arrows cover, with a little space, in CSS px: 0 where
  * they sit above it, as beside the map tools' row on a large screen.
@@ -84,7 +89,7 @@ export function headerRoom(header: HTMLElement | null, area: HTMLElement, withNo
   const cover = bottom - areaTop > 0 ? bottom - areaTop + UNDER : 0;
   const game = area.closest<HTMLElement>(".game");
   const notes = game?.querySelector<HTMLElement>(":scope > .move-notes") ?? null;
-  if (!withNotes || game === null || notes?.offsetParent == null) return cover;
+  if (!withNotes || game === null || notes?.offsetParent == null || aboveMap(notes, area)) return cover;
   // The move's notes (#972) stand below the header when zoomed in: the stylesheet moves them down by `--map-view-head`,
   // from the top of their own row, and the room the zoom keeps clear reaches their bottom, so no country is drawn
   // under them.
@@ -102,7 +107,7 @@ export function headerRoom(header: HTMLElement | null, area: HTMLElement, withNo
  */
 export function notesWidth(area: HTMLElement): number {
   const notes = area.closest(".game")?.querySelector<HTMLElement>(":scope > .move-notes") ?? null;
-  if (notes?.offsetParent == null) return 0;
+  if (notes?.offsetParent == null || aboveMap(notes, area)) return 0;
   return Math.max(0, area.getBoundingClientRect().right - notes.getBoundingClientRect().left);
 }
 

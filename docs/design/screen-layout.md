@@ -296,7 +296,9 @@ Claude's choices, not the owner's words (Decision (architect) on #885):
   A player's own game never drops any: the AI's whole answer and the turn's end arrive while the player's own last
   result still plays, and that result was lost (playtest round 3).
 - The summary of the rival's move ("SAE played Golden Shield for its event: Mexico +1.") stays until the player acts:
-  through the rival's secret lead pick, and when the move ends by giving the player points to spend.
+  through the rival's secret lead pick, and when the move ends by giving the player points to spend. On a phone it
+  stands at the left of the lasting chips' row under the thin banner, which takes its height from the map, so it covers
+  no country or details box; on a large screen, in the map's top right corner beside the map tools.
 - When the device asks for less motion, the menu says so and keeps the chosen speed for later.
 
 ## What stays the same

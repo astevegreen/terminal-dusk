@@ -87,7 +87,13 @@ function CountryDetailsInner({ facts, why, place, onClose }: Readonly<DetailsPro
     >
       {/* The anchor above is a point at the country; the box beside it is the dialog. */}
       <dialog ref={box} open className="dm-details-box" aria-label={facts.name} tabIndex={-1} style={boxStyle(at)}>
-        <h3 className="dm-details-name">{facts.name}</h3>
+        {/* The name and Close stay in view while the rest scrolls, on a phone whose map is short. */}
+        <div className="dm-details-head">
+          <h3 className="dm-details-name">{facts.name}</h3>
+          <button type="button" className="dm-details-close" onClick={() => onClose({ refocus: true })}>
+            Close
+          </button>
+        </div>
         {why !== undefined && <p className="dm-details-why">{why}</p>}
         <dl className="dm-details-facts">
           <dt>Region</dt>
@@ -104,9 +110,6 @@ function CountryDetailsInner({ facts, why, place, onClose }: Readonly<DetailsPro
         <p className="dm-details-control" data-control={facts.control}>
           {CONTROL[facts.control] ?? "Nobody controls it"}
         </p>
-        <button type="button" className="dm-details-close" onClick={() => onClose({ refocus: true })}>
-          Close
-        </button>
       </dialog>
     </div>
   );

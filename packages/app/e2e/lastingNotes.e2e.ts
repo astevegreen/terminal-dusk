@@ -182,6 +182,11 @@ test("the summary of SAE's move stays under the strip until the player acts, and
   expect(b.top).toBeGreaterThanOrEqual(strip.bottom - 1);
   expect(b.right).toBeLessThanOrEqual(page.viewportSize()!.width);
   expect(b.height).toBeGreaterThanOrEqual(44);
+  if (page.viewportSize()!.width < 1200) {
+    // On a phone it has a row of its own, between the banner and the map.
+    expect(b.top).toBeGreaterThanOrEqual((await box(page.getByTestId("prompt"))).bottom - 1);
+    expect(b.bottom).toBeLessThanOrEqual((await box(page.locator(".dm"))).top + 1);
+  }
   await shoot(page, testInfo, "892", "summary");
 
   await noteLines(page);
@@ -225,7 +230,7 @@ test("a log line outlines its countries on the map, which stay outlined after th
   await expect.poll(() => lit(page)).toEqual(ids);
 });
 
-test("zoomed in, the move's notes stand below the region header and its arrows, and stay below it when a line grows", async ({
+test("zoomed in, the move's notes and the region header with its arrows never overlap, also when a line grows", async ({
   page,
 }, testInfo) => {
   await openNotes(page, "normal");
@@ -238,13 +243,24 @@ test("zoomed in, the move's notes stand below the region header and its arrows, 
         .locator(".dm-header, .dm-header button")
         .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().bottom))),
     );
-  const notes = await box(page.locator(".move-notes"));
-  expect(notes.top).toBeGreaterThanOrEqual((await lowest()) - 1);
-  // A longer summary grows the notes, which still stand below the header.
+  // On a large screen the notes stand below the header; on a phone, above the whole map, the header with it.
+  const highest = async (): Promise<number> =>
+    Math.min(
+      ...(await page
+        .locator(".dm, .dm-header, .dm-header button")
+        .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top))),
+    );
+  const apart = async (): Promise<void> => {
+    const notes = await box(page.locator(".move-notes"));
+    if (page.viewportSize()!.width < 1200) expect(notes.bottom).toBeLessThanOrEqual((await highest()) + 1);
+    else expect(notes.top).toBeGreaterThanOrEqual((await lowest()) - 1);
+  };
+  await apart();
+  // A longer summary grows the notes, which still stand clear of the header.
   await summary(page).evaluate((el) => {
     el.textContent =
       (el.textContent ?? "") + " And a good deal more besides, so that the line wraps onto a second line.";
   });
-  expect((await box(page.locator(".move-notes"))).top).toBeGreaterThanOrEqual((await lowest()) - 1);
+  await apart();
   await shoot(page, testInfo, "972", "notes-below-header");
 });
