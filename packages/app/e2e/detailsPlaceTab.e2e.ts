@@ -6,7 +6,7 @@ import type { Locator, Page } from "@playwright/test";
 import { answerOnce, nextDecision, playedCard } from "./answer.ts";
 import { mapForm, nextFrames, tapMiddle, tapRegion } from "./mapTaps.ts";
 import { box } from "./measure.ts";
-import { startSixRegionGame } from "./start.ts";
+import { fixRandom, startSixRegionGame } from "./start.ts";
 
 const marker = (page: Page, country: string): Locator =>
   page.getByTestId("map-area").locator(`.dm-marker[data-country="${country}"]`);
@@ -94,16 +94,24 @@ for (const tall of [false, true]) {
 // play folded to its tab, a country whose centre lies between the two middles still opens its box DOWN, as it did
 // before the tab was counted, and the box still fits. (ZoomableMap passes the split; detailsPlace.test.ts covers the
 // function.) Only where the whole map shows plaques; a phone's badge would zoom instead.
+// The game is seeded to ask a short question here. A long one ("the rival's event happens before or after…") wraps to
+// a second line in CI's fonts, which moves the countries down twice as far as the middles and leaves none between
+// them: random games that asked it failed CI (Dec 2026).
+const SHORT_QUESTION_SEED = 2;
 test("with a card in play, a country between the two middles still opens its box down, and the box fits above the tab", async ({
   page,
 }) => {
   // Skipped on a phone, on purpose: its whole map shows badges, which zoom instead of opening, so nothing to check.
   test.skip(page.viewportSize()!.width < 1000, "a phone's whole map shows badges");
+  await fixRandom(page, SHORT_QUESTION_SEED);
   await startSixRegionGame(page);
   await reachCardInPlay(page);
   await foldToTab(page);
   const tab = page.getByTestId("played-tab");
   await expect(tab).toBeVisible();
+  await expect(page.getByRole("region", { name: "Prompt" }), "the seed's short question").toContainText(
+    "spend all 2 points on one action",
+  );
   await expect.poll(async () => (await mapForm(page)).whole).toBe(true);
   // Measured again until the map has settled after the fold: on CI one early measure caught it mid-fit (19 Dec 2026).
   const countriesBetween = async (): Promise<string[]> => {
