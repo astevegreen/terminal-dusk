@@ -13,6 +13,7 @@ import {
   firstDeckConfig,
   firstDeckRuleset,
   sixRegionMapConfig,
+  sixRegionMapHandsConfig,
   sixRegionMapPlaysConfig,
 } from "@terminal-dusk/host/first-deck";
 import { createLocalMatch } from "./transport/localMatch.ts";
@@ -66,4 +67,9 @@ export const appGames = {
   futureGame: withConfig(scenario2025To2027Config, SCENARIO_2025_2027_NOTE, "futureGame"),
   /** The owner's playtest (#940): the base game on the six-region map at 3 plays a turn. Only Test mode opens it. */
   testPlaysGame: withConfig(() => sixRegionMapPlaysConfig(3), `Playtest, 3 plays a turn. ${SIX_REGION_MAP_NOTE}`),
+  /** The owner's test game (#1106): hands of 6, a lead card and 3 plays. Only Test mode opens it, never saved. */
+  testHandsGame: withConfig(
+    () => sixRegionMapHandsConfig(6, 3),
+    `Test: hands of 6, 3 plays a turn. ${SIX_REGION_MAP_NOTE}`,
+  ),
 };
