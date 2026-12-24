@@ -2,6 +2,7 @@
 import type { GameEvent } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { moveSummary } from "./moveSummary.ts";
+import { tech } from "./test/deckFixture.ts";
 
 const NAMES: Record<string, string> = { pl: "Poland", ua: "Ukraine" };
 const country = (id: string): string => NAMES[id] ?? id;
@@ -158,6 +159,14 @@ describe("the summary of the rival's move", () => {
       "A contingency was drawn from the World deck: 6.",
       "Realigned Ukraine, 4 to 1: LIO -2.",
     ]);
+  });
+
+  it("tells a tech race attempt's draw once, in the attempt's own line", () => {
+    const drawn: GameEvent = { kind: "contingencyDrawn", visibility: "public", deck: "sae", value: 4 };
+    const attempt = { ...tech(4, 0, -1, "sae"), card: "s3" } as GameEvent;
+    const lines = moveSummary([drawn, attempt], "lio", names) ?? [];
+    expect(lines.filter((line) => line.includes("contingency was drawn"))).toEqual([]);
+    expect(lines.filter((line) => /\bdrew 4\b|\bdraws? 4\b/.test(line))).toHaveLength(1);
   });
 
   it("names the lead card, and a card whose reaction acted", () => {

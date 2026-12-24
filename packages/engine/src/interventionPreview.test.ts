@@ -36,21 +36,42 @@ describe("interventionPreview", () => {
     }
   });
 
-  it("says no draw works once every number high enough is out of the deck, unless a redraw could bring them back", () => {
+  describe("with few numbers left in the deck", () => {
     const start = mapGame();
-    const holding = (left: number[]) =>
+    /** Charlie needs a 4 with 3 points. `used`: LIO has the redraw, and has used it so many times this turn. */
+    const holding = (left: number[], used?: number) =>
       interventionPreview(
-        { ...start.public, contingency: { ...start.public.contingency, lio: { cards: FULL, left } } },
+        {
+          ...start.public,
+          contingency: { ...start.public.contingency, lio: { cards: FULL, left } },
+          ...(used === undefined
+            ? {}
+            : {
+                abilities: {
+                  lio: { id: "resilientInstitutions", perTurn: 1, used },
+                  sae: { id: "unifiedCommand", bonus: 1, ready: false, used: 0 },
+                },
+              }),
+        },
         "lio",
         "charlie",
         3,
       ).draw;
-    // Charlie needs 4 with 3 points.
-    expect(holding([1, 2, 3, 4])).toBe(4);
-    expect(holding([1, 2, 3, 3])).toBeNull();
-    // A 1 set aside would leave two cards, so the whole deck comes back before the second draw.
-    expect(holding([1, 2, 3])).toBe(4);
-    expect(holding([2, 3, 3])).toBeNull();
+    it("says no draw works once every number high enough is out", () => {
+      expect(holding([1, 2, 3, 4])).toBe(4);
+      expect(holding([1, 2, 3, 3])).toBeNull();
+      expect(holding([1, 2, 3])).toBeNull();
+    });
+
+    it("counts the whole deck when a 1 set aside would bring it back before the second draw", () => {
+      expect(holding([1, 2, 3], 0)).toBe(4);
+      expect(holding([2, 3, 3], 0)).toBeNull();
+      expect(holding([1, 2, 3, 3], 0)).toBeNull();
+    });
+
+    it("counts no such second draw once the redraw is used this turn", () => {
+      expect(holding([1, 2, 3], 1)).toBeNull();
+    });
   });
 
   it("counts the tech race's +1 for the side that holds AI, and only for it", () => {

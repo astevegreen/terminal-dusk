@@ -6,6 +6,7 @@
 // interventions ("Thresholds close regions"). An intervention in a country that is a battleground in the current era
 // raises Escalation by 1 whatever its result, caused by the intervening side, so a raise to 6 is its crisis
 // ("Escalation": Rises, Who caused it; #910).
+import { redrawReady } from "./abilities.ts";
 import { isBattleground } from "./battlegrounds.ts";
 import { isRegionClosed } from "./closedRegions.ts";
 import { drawContingency } from "./contingency.ts";
@@ -49,7 +50,7 @@ export function interventionPreview(
   const draw = Math.max(1, 1 - beforeDraw(state, side, country, points).known);
   const { cards, left } = state.contingency[side];
   // A 1 set aside for a second draw (Resilient institutions) can leave two cards, which reshuffles the whole deck.
-  const next = left.length === 3 && left.includes(1) ? cards : left;
+  const next = left.length === 3 && left.includes(1) && redrawReady(state, side) ? cards : left;
   const reachable = next.some((n) => n >= draw);
   return {
     draw: reachable ? draw : null,

@@ -1,5 +1,5 @@
 // The recap of the rival's moves in a whole game on the six-region map, from the engine's own events: every draw behind an
-// intervention, a realignment, a tech race try or a crisis is told once, with its result (owner, 24 Dec 2026).
+// intervention or a realignment is told once, with its result (owner, 24 Dec 2026).
 import type { Frame } from "@terminal-dusk/host";
 import { firstDeckCardName, firstDeckRuleset, sixRegionMapConfig } from "@terminal-dusk/host/first-deck";
 import { describe, expect, it } from "vitest";
