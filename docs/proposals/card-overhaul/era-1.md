@@ -29,23 +29,24 @@ The score is one shared track, so only the gap between the two sides counts. Eac
 over the other. The yardstick is a rough one, set against the boards of 24 games between two Medium computer players with
 today's deck; play decides:
 
-| What a card gives                                                             | Counted as   |
-| ----------------------------------------------------------------------------- | ------------ |
-| 1 point to use                                                                | 1            |
-| A spend that may also intervene, on top of its points                         | 0.5          |
-| 1 point that only places influence, or comes at the end of the turn           | 0.85         |
-| The same, only in a few countries / only in East and South Asia               | 0.8 / 0.7    |
-| 1 influence in a named battleground / in another named country                | 1 / 0.75     |
-| SAE losing 2 in Serbia (or all it has) / 1 in Cuba                            | 1 / 0.5      |
-| LIO losing 1 in Taiwan / in Japan                                             | 1 / 0.5      |
-| The score moving 1                                                            | 1            |
-| 1 point fewer each time a side spends this turn (measured on #1106: 1 to 1.6) | 1.25         |
-| 1 extra point each time a side spends this turn (measured on #1106: 2 to 3)   | 2            |
-| Seeing a hand                                                                 | 0.5          |
-| Escalation moving 1, a Lasting tag                                            | 0, but named |
+| What a card gives                                                                        | Counted as   |
+| ---------------------------------------------------------------------------------------- | ------------ |
+| 1 point to use                                                                           | 1            |
+| A spend that may also intervene, on top of its points                                    | 0.5          |
+| 1 point that only places influence, or comes at the end of the turn                      | 0.85         |
+| 1 point only for a few countries or one region / only for placing in East and South Asia | 0.8 / 0.7    |
+| 1 influence in a named battleground / in another named country                           | 1 / 0.75     |
+| SAE losing 2 in Serbia (or all it has) / 1 in Cuba                                       | 1 / 0.5      |
+| LIO losing 1 in Taiwan / in Japan                                                        | 1 / 0.5      |
+| The score moving 1                                                                       | 1            |
+| 1 point fewer each time a side spends this turn (measured on #1106: 1 to 1.6)            | 1.25         |
+| 1 extra point each time a side spends this turn (measured on #1106: 2 to 3)              | 2            |
+| Seeing a hand                                                                            | 0.5          |
+| Escalation moving 1, a Lasting tag                                                       | 0, but named |
 
 The extra 0.5: one point intervening in a stability-1 country swings 2.5 influence on average, against 1 for placing. In
-those 24 games LIO had such a target open at the start of 63% of Era 1's turns, and SAE at 40%.
+those 24 games LIO had such a target open in 24, 6 and 15 games at the start of turns 1, 2 and 3, and SAE in 0, 12 and 17: about half
+the time over the era.
 
 "Named" matters for the choices: Escalation at 3, 4 and 5 closes Eastern Europe and Central Asia, East and South Asia, then
 Europe, so moving it can be the reason for an answer.
@@ -60,6 +61,7 @@ The **Playable** line uses the notation of [deck-plan.md](../../design/cards/dec
 | `influence sae -1 in ukraine`              | SAE's influence in Ukraine goes down by 1, never below 0                 |
 | `score lio +1`                             | The score moves 1 towards LIO                                            |
 | `spend sae 4 in countries(...) place only` | SAE gets 4 points that only place influence, and only in those countries |
+| `spend sae 2 in regions(...)`              | SAE gets 2 points for any action, but only in that region                |
 | `escalate +1`                              | Escalation rises by 1 (the `escalate` step today's cards already use)    |
 
 **No step from the "on demand" list is needed.** One small thing for the builder: LIO's Resilient institutions sets a 1
@@ -85,11 +87,11 @@ influence and score moves too, for South Africa Votes.
 - **Design:** LIO gains ground in Ukraine and Kazakhstan. SAE keeps its word for a free point and a calmer world, or breaks it and hits Ukraine.
 - **Playable:** `influence lio +2 in ukraine; influence lio +1 in kazakhstan; ask sae "Honour the assurances?" -> v; if yes v { spend sae 1; escalate -1 } else { marker "hollow assurance" lasting; influence lio -1 in ukraine }`
 - **Card text:** LIO adds 2 influence in Ukraine and 1 in Kazakhstan. Then SAE chooses whether to honour the assurances. Yes: SAE gets 1 point to use, and Escalation drops by 1. No: LIO loses 1 influence in Ukraine. Lasting: Hollow assurance.
-- **The choice (SAE):** yes +1.5, a free point; no +1, the loss in Ukraine, and an easier Crimea in Era 2. "No" wins when it breaks LIO's hold on Ukraine, as it does when both sides started with nothing there. "Yes" wins when Ukraine is settled, or when a calmer world reopens a region SAE wants to act in.
+- **The choice (SAE):** yes +1.5, a free point; no +1, the loss in Ukraine, and an easier Crimea in Era 3. "No" wins when it breaks LIO's hold on Ukraine, as it does when both sides started with nothing there. "Yes" wins when Ukraine is settled, or when a calmer world reopens a region SAE wants to act in.
 - **Points:** LIO 1.75 (3 - 1.25).
 - **History:** On 5 December 1994 the United States, the United Kingdom and Russia gave Ukraine, Belarus and Kazakhstan security assurances in return for giving up the Soviet nuclear weapons left on their territory. Russia seized Crimea from Ukraine in 2014.
 - **Theme:** alliances, arms
-- **Changed:** acts on Ukraine and Kazakhstan. The old "yes" was better by 2 to 2.7 points; the two are now even. Crimea still reads the tag.
+- **Changed:** acts on Ukraine and Kazakhstan. The old "yes" was better by 2 to 2.7 points; the two are now close. Crimea still reads the tag.
 
 ### e1-lio-004 · NATO Enlargement 1999 · LIO · Ops 3
 
@@ -152,10 +154,10 @@ influence and score moves too, for South Africa Votes.
 
 - **Event:** The red flag comes down over the Kremlin on Christmas night, and fifteen states take its place.
 - **Design:** The biggest event of the era: a jump on the score and a foothold in three new states. SAE rebuilds in the east, or saves its strength for elsewhere.
-- **Playable:** `if played lio { score lio +2 } else { score lio +1 }; influence lio +1 in estonia; influence lio +1 in ukraine; influence lio +1 in georgia; ask sae "Rebuild next door?" -> v; if yes v { influence sae +1 in belarus; influence sae +1 in kazakhstan } else { spend sae 1 }; once-only`
-- **Card text:** The score moves 2 towards LIO (1 when SAE plays this). LIO adds 1 influence each in Estonia, Ukraine and Georgia. SAE chooses whether to rebuild. Yes: SAE adds 1 each in Belarus and Kazakhstan. No: SAE gets 1 point to use. The card leaves the game after its event.
-- **The choice (SAE):** yes +1.75, but fixed; no +1.5, wherever SAE likes. "Yes" wins while Kazakhstan is still open. "No" wins when SAE holds it already, or when one point pushes LIO back out of Georgia.
-- **Points:** LIO 3.15 (2 + 2.75 - 1.6), or 2.15 when SAE plays it.
+- **Playable:** `if played lio { score lio +2 } else { score lio +1 }; influence lio +2 in ukraine; influence lio +1 in estonia; influence lio +1 in georgia; ask sae "Rebuild next door?" -> v; if yes v { influence sae +2 in kazakhstan } else { spend sae 1 }; once-only`
+- **Card text:** The score moves 2 towards LIO (1 when SAE plays this). LIO adds 2 influence in Ukraine, and 1 each in Estonia and Georgia. SAE chooses whether to rebuild. Yes: SAE adds 2 in Kazakhstan. No: SAE gets 1 point to use. The card leaves the game after its event.
+- **The choice (SAE):** yes +2, all in Kazakhstan; no +1.5, wherever SAE likes, and more when it can push LIO back out of Georgia. "Yes" wins when 2 more takes Kazakhstan. "No" wins when SAE holds it already, or on turn 1, when Georgia is open to interventions.
+- **Points:** LIO 4 (2 + 3.75 - 1.75), or 3 when SAE plays it.
 - **History:** On 8 December 1991 the leaders of Russia, Ukraine and Belarus agreed to dissolve the Soviet Union and found the Commonwealth of Independent States. The Soviet president resigned on 25 December, and the Union ended the next day. Estonia, Latvia and Lithuania had already won recognition in September.
 - **Theme:** alliances
 - **Changed:** Ops 3 to 4 and once-only, as the owner chose. Acts on the new states. "Yes" was better by about 1 point.
@@ -171,7 +173,7 @@ influence and score moves too, for South Africa Votes.
 - **History:** NATO bombed Yugoslavia, by then only Serbia and Montenegro, from 24 March to 10 June 1999, without the UN Security Council's authorisation. NATO said it was acting to stop attacks on Kosovo's Albanians, hundreds of thousands of whom were driven out during the campaign. On 7 May its aircraft hit the Chinese embassy in Belgrade, killing three Chinese journalists. On 12 June about 200 Russian troops occupied Pristina airport ahead of NATO's forces.
 - **Theme:** proxy wars, alliances
 - **Why it is new:** the owner brought it back. It takes in Primakov's U-turn, the embassy bombing and the airport dash.
-- **The simpler version, without the draw (recommended, the owner's pick):** the embassy stays in the history note, and LIO's points become 2.75. Card text: "SAE loses 2 influence in Serbia (or all it has), and LIO adds 3 there. Then SAE chooses whether to race for the airport. Yes: SAE adds 1 influence in Serbia. No: SAE gets 1 point to use. Either way, Lasting: Kosovo War." Playable: as above, less `draw lio -> d; if d <= 2 { score sae +1 };`.
+- **The simpler version, without the draw (recommended; the owner decides):** the embassy stays in the history note, and LIO's points become 2.75. Card text: "SAE loses 2 influence in Serbia (or all it has), and LIO adds 3 there. Then SAE chooses whether to race for the airport. Yes: SAE adds 1 influence in Serbia. No: SAE gets 1 point to use. Either way, Lasting: Kosovo War." Playable: as above, less `draw lio -> d; if d <= 2 { score sae +1 };`.
 - **Era 2 reads the tag:** Kosovo Declares Independence and Munich Speech 2007.
 
 ### e1-lio-016 · Cuba's Special Period 1993 · LIO · Ops 2 · new
@@ -228,7 +230,7 @@ influence and score moves too, for South Africa Votes.
 - **Design:** A harder Kremlin leans on its southern neighbours, and has points left for the rest of the old Union.
 - **Playable:** `influence sae +1 in georgia; influence sae +1 in azerbaijan; if played lio { spend sae 1 in regions(eastern-europe-central-asia) } else { spend sae 2 in regions(eastern-europe-central-asia) }; escalate +1; marker "Second Chechen War" lasting`
 - **Card text:** SAE adds 1 influence each in Georgia and Azerbaijan. Then SAE gets 2 points to use on one action in Eastern Europe and Central Asia (1 when LIO plays this). Escalation rises by 1. Lasting: Second Chechen War.
-- **Points:** SAE 3.55 (1 + 0.75 + 1.8, as the points must stay in one region), or 2.65 when LIO plays it.
+- **Points:** SAE 3.35 (1 + 0.75 + 1.6), or 2.55 when LIO plays it. That region is usually closed to interventions after turn 1, so the points mostly place influence.
 - **History:** Russian ground forces entered Chechnya, a breakaway region of Russia, on 1 October 1999, after fighters from there raided neighbouring Dagestan and bombings hit Russian apartment blocks. The prime minister, appointed that August, became acting president on 31 December and won the election of 26 March 2000. Russia accused Georgia of sheltering Chechen fighters in the Pankisi Gorge.
 - **Theme:** proxy wars, populism
 - **Changed:** acts on Georgia and Azerbaijan instead of giving 3 points anywhere, and tells the change in the Kremlin.
@@ -338,10 +340,10 @@ natural lead cards, and good plays when the board suits the side that holds one.
 
 - **Event:** Russia defaults on its own debt, and the shock nearly sinks a giant American hedge fund.
 - **Design:** Investors run to safety, which helps LIO. SAE can wipe its debts for a bigger play, and send LIO more of the money.
-- **Playable:** `spend lio 1; ask sae "Default?" -> v; if yes v { spend sae 2; spend lio 1 } else { spend sae 1 }`
-- **Card text:** LIO gets 1 point to use. Then SAE chooses whether to default. Yes: SAE gets 2 points to use on one action, then LIO gets 1 more point to use. No: SAE gets 1 point to use.
-- **The choice (SAE):** yes +1 (2.5, less LIO's 1.5); no +1.5. "Yes" wins when 2 points together flip a country or settle Credibility, or when LIO has nothing left to push back. "No" wins when LIO's extra point would hurt.
-- **Points:** about even (LIO 1.5, SAE 1 to 1.5).
+- **Playable:** `spend lio 1; ask sae "Default?" -> v; if yes v { spend sae 2; spend lio 1 place only } else { spend sae 1 }`
+- **Card text:** LIO gets 1 point to use. Then SAE chooses whether to default. Yes: SAE gets 2 points to use on one action, then LIO gets 1 more point for placing influence. No: SAE gets 1 point to use.
+- **The choice (SAE):** yes +1.65 (2.5, less LIO's 0.85); no +1.5. "Yes" wins when 2 points together flip a country or settle Credibility. "No" wins when 1 more influence would take a country for LIO.
+- **Points:** about even (LIO 1.5, SAE 1.6).
 - **History:** On 17 August 1998 Russia devalued the ruble and defaulted on its domestic debt. The shock led to a 3.6 billion dollar rescue of the hedge fund Long-Term Capital Management that September.
 - **Theme:** finance
 - **Changed:** the draw goes out. "Default" was better by about 1 point; the two are now even.
@@ -350,9 +352,9 @@ natural lead cards, and good plays when the board suits the side that holds one.
 
 - **Event:** Most of the world agrees to stop nuclear test explosions, but the treaty needs 44 named states to ratify it.
 - **Design:** The credit for signing, or a free hand. If both sign, the world calms down instead.
-- **Playable:** `ask both "Ratify?" -> v; if yes v[lio] { if yes v[sae] { escalate -1 } else { score lio +1; spend sae 1 } } else { spend lio 1; if yes v[sae] { score sae +1 } else { spend sae 1 } }`
-- **Card text:** Both sides secretly choose whether to ratify. Refuse: that side gets 1 point to use. Only one ratifies: the score moves 1 towards it. Both ratify: Escalation drops by 1 instead.
-- **The choice (both):** ratify +1 of score; refuse +1.5, which is 1 with no rival to push out of a stability-1 country and more with one. The gap is the same whatever the rival does. "Ratify" wins with no such target, when a side is a step from the end of the track, or to reopen a region. "Refuse" wins with one.
+- **Playable:** `ask both "Ratify?" -> v; if yes v[lio] { if yes v[sae] { escalate -1 } else { score lio +1; spend sae 1 place only } } else { spend lio 1 place only; if yes v[sae] { score sae +1 } else { spend sae 1 place only } }`
+- **Card text:** Both sides secretly choose whether to ratify. Refuse: that side gets 1 point for placing influence. Only one ratifies: the score moves 1 towards it. Both ratify: Escalation drops by 1 instead.
+- **The choice (both):** ratify +1 of score; refuse +0.85. The gap is the same whatever the rival does. "Refuse" wins when 1 influence takes a country. "Ratify" wins when it doesn't, when a side is a step from the end of the track, or to reopen a region.
 - **Points:** even.
 - **History:** The Comprehensive Nuclear-Test-Ban Treaty opened for signature on 24 September 1996. India and Pakistan tested in 1998, the US Senate rejected ratification on 13 October 1999, and the treaty has never entered into force.
 - **Theme:** arms
@@ -426,22 +428,23 @@ have one; in the new deck the two answers are averaged.
 | Maastricht Treaty       | 3.5      | 3.5      | Battle of Mogadishu      | 2.35     | 2        |
 | Budapest Memorandum     | 1        | 1.75     | Handover of Hong Kong    | 3.5      | 4.5      |
 | NATO Enlargement        | 2        | 3        | Golden Shield            | 3        | 2.5      |
-| Desert Storm Coalition  | 4.75     | 3.75     | Second Chechen War       | 3.5      | 3.55     |
+| Desert Storm Coalition  | 4.75     | 3.75     | Second Chechen War       | 3.5      | 3.35     |
 | Arrest of Aldrich Ames  | 2        | 2.2      | The Hanssen Leak         | 2.5      | 2.5      |
 | Dot-com Boom            | 5.5      | 2.5      | Shanghai Five            | 3.35     | 3.2      |
 | Oslo Accords            | 0.85     | 1.1      | Taiwan Strait Crisis     | -1.25    | 3.25     |
-| End of the Soviet Union | 2.25     | 3.15     | Hainan Island Incident   | 0        | 1.2      |
+| End of the Soviet Union | 2.25     | 4.0      | Hainan Island Incident   | 0        | 1.2      |
 | Partnership for Peace   | 0        | out      | Shock Therapy Backlash   | 1.85     | 2.5      |
 | Kosovo War              | -        | 2.45     | Korean Nuclear Crisis    | -        | 2.1      |
 | Cuba's Special Period   | -        | 2.4      | Primakov's U-turn        | 1.25     | out      |
 |                         |          |          | Belgrade Embassy Bombing | 1.85     | out      |
 |                         |          |          | Pristina Airport Dash    | 1.5      | out      |
 |                         |          |          | Cox Report               | 1.15     | out      |
-| **Total**               | **21.9** | **25.8** | **Total**                | **24.6** | **27.3** |
-| **Average of a card**   | **2.4**  | **2.6**  | **Average of a card**    | **1.9**  | **2.7**  |
+| **Total**               | **21.9** | **26.7** | **Total**                | **24.6** | **27.1** |
+| **Average of a card**   | **2.4**  | **2.7**  | **Average of a card**    | **1.9**  | **2.7**  |
 
 - **Today** SAE's cards give 2.7 points more, and Al Jazeera Launches, a neutral card that only hurts LIO, adds another 1.25.
-- **New:** SAE's cards give 1.5 points more over the whole era, 0.1 a card, and no neutral card leans to one side by design.
+- **New:** the two sides are within half a point over the whole era, and no neutral card leans to one side by design. Without the
+  Kosovo War's draw, LIO's total is 27.0.
   Rwandan Genocide leans a little against LIO once Intervention fatigue is lasting.
 - This is arithmetic, not play. A balance run has to confirm it, and long runs wait until the rules are locked in.
 
