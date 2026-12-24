@@ -2,11 +2,10 @@
 // on older rules, checked only through the port, against the fake (stores.contract.test.ts) and the real `match` table
 // (stores.contract.stack.test.ts), which may hold other tests' matches: each check keeps only its own.
 import { expect, it } from "vitest";
-import type { ActiveMatch } from "../../activeMatchStore.ts";
+import type { ActiveMatch, ActiveMatchStore } from "../../activeMatchStore.ts";
 import { writeOf } from "../stack.ts";
 import { overAt } from "./replayEndStore.ts";
 import type { ReplayEndStoreHarness } from "./replayEndStore.ts";
-import type { ActiveMatchStore } from "../../activeMatchStore.ts";
 
 export type ActiveMatchStoreHarness = Omit<ReplayEndStoreHarness, "store" | "unknownId"> & { store: ActiveMatchStore };
 
