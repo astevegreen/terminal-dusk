@@ -116,11 +116,11 @@ function GameOverPanelInner({ frame, onReplay, onNewGame, onHome, offer }: Reado
   const pub = frame.view.public;
   const status = pub.status;
   if (status.kind !== "over") return null;
-  // A game voided by account deletion (the owner's decision, 9 Dec 2026) has no result: never "a draw".
+  // A voided game (an account deleted: the owner's decision, 9 Dec 2026; or a rules change) has no result: never "a draw".
   const voided = isVoided(status);
   let headline = status.winner === null ? "It is a draw" : `${SIDE_NAME[status.winner]} wins`;
   if (voided) headline = "No winner";
-  const why = voided ? voidedText(frame.viewer) : statusReasonText(status, frame.viewer);
+  const why = voided ? voidedText(status, frame.viewer) : statusReasonText(status, frame.viewer);
   return (
     <dialog open className="end-panel end-over" aria-label="Game over" data-testid="game-over-panel">
       <div className="end-over-main">

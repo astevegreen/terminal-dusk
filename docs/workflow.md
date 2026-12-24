@@ -319,6 +319,16 @@ Every game records its ruleset id, and the id changes by itself when a card's ef
 
 - **A merge to `main` updates only the preview app.** No workflow deploys the server, so a merge never touches an online match.
 - **Batches may merge one at a time.** Each batch with a changed effect gets a new id, and that needs no extra step.
+- **Unfinished games against the AI:** one saved on a device before the new id cannot be continued. The app says so and keeps the save until the player removes it or starts a new game.
+
+**Deploying the server with a new ruleset id.** Until v1 the server knows one ruleset at a time, so online matches on the old one cannot go on. Ending them belongs to this deploy, by hand, never to a merge. `packages/server/scripts/end-old-matches.mjs` counts them, and ends them only when told exactly which and how many. Every match it ends has no winner and rates nobody, and both players read "Game voided: the rules changed, so this game could not go on". Take every step from a checkout of the one commit being deployed.
+
+1. **Count.** Set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` for the hosted project in the terminal, never in a file in the repository, and run `node packages/server/scripts/end-old-matches.mjs`. It prints the project it reads and the number of active matches on each ruleset id, and changes nothing. If no match is on an old id, skip steps 2 and 5.
+2. **Warn the owner before any live match is ended.** Tell them how many matches would end, and that it cannot be undone. Go on only with their yes, in their own words.
+3. Deploy the migrations (see "Release order" above).
+4. Deploy the server functions. From here on, moves in the old matches are refused and new matches use the new rules, so do step 5 right away.
+5. **End the old matches.** Count again. If more matches would end than the owner said yes to, ask again first. Then, for each old id: `node packages/server/scripts/end-old-matches.mjs --end <ruleset id> --expect <number>`. It refuses the checkout's own id, and a number other than the one it finds. If it says a match was not ended, count and run it again.
+6. Deploy the app.
 
 ## Long test runs wait until the rules are locked in
 
