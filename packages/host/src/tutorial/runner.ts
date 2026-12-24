@@ -103,10 +103,11 @@ function pieceOf(step: Step, frame: Frame): TutorialPiece | null {
   return { country: inReach(frame, side, piece.inReach)?.id ?? piece.inReach };
 }
 
-/** `r` with its step showing when the step's `when` is in `frame`; a live step's words are filled again. */
+/** `r` with its step showing when the step's `when` is in `frame`; a live step's words are filled again at every frame
+ *  while it shows, so they stay true after the learner's last answer too. */
 function showStep(r: TutorialRunner, frame: Frame): TutorialRunner {
   const step = stepOf(r);
-  if (step === undefined || (r.active && step.live !== true) || !triggerMatches(step.when, frame)) return r;
+  if (step === undefined || !(r.active ? step.live === true : triggerMatches(step.when, frame))) return r;
   return { ...r, active: true, filled: { ...fillLine(step, frame, r.ruleset), piece: pieceOf(step, frame) } };
 }
 

@@ -139,6 +139,32 @@ describe("the tips", () => {
     expect(newer.runner.tips!.waiting.map((w) => w.id)).toEqual(["score", "regions"]);
   });
 
+  it("whose `while` fails before the learner has seen it comes back the next time its moment does", () => {
+    const crisis = {
+      id: "crisis-next",
+      when: { event: "escalationChanged" as const },
+      say: "At {escalation}.",
+      while: [{ kind: "crisisNext" as const }],
+    };
+    const l: Lesson = { ...lesson, after: { ...lesson.after!, tips: [...lesson.after!.tips, crisis] } };
+    const at = (escalation: number, pending: Decision["kind"] | null): Frame => {
+      const f = frame(2, pending, [escalated]);
+      return deepFreeze({ ...f, view: { ...f.view, public: { ...f.view.public, escalation } } });
+    };
+    const steps = (...frames: Frame[]) => {
+      let { runner } = run(turn2, "ok", "ok");
+      runner = { ...runner, lesson: l };
+      return frames.map((f) => {
+        const out = stepTutorial(runner, f);
+        runner = out.runner;
+        return out.coaching;
+      });
+    };
+    expect(steps(at(5, null), at(4, null), at(5, "playCardAs"))).toEqual(["At 5.", null, "At 5."]);
+    // Seen, it has been said, and never shows again.
+    expect(steps(at(5, "playCardAs"), at(4, null), at(5, null))).toEqual(["At 5.", null, null]);
+  });
+
   it("wait for their conditions as well as their moment", () => {
     expect(run(turn2, "ok", "ok", frame(2, null, [escalated])).coaching).toBeNull();
   });

@@ -443,6 +443,12 @@
             "side": "lio"
           }
         ],
+        "while": [
+          {
+            "kind": "credibilityOwed",
+            "side": "lio"
+          }
+        ],
         "say": "Spend {credibilityOwed:lio} more points on interventions this turn, or SAE gains 1 step. That's Credibility.",
         "why": "Credibility: at each turn's end, each side must have spent intervention points that turn: 2 if the turn's highest Escalation was 0 to 4, and none if it reached 5 or 6, even if it fell back. A side that falls short gives its rival 1 step on the score track, unless it had no target all turn or the game played for it. Placing influence, realigning, playing a card for its event and the tech race do not count.",
         "until": {
@@ -461,6 +467,11 @@
             "kind": "regionClosed"
           }
         ],
+        "while": [
+          {
+            "kind": "regionClosed"
+          }
+        ],
         "say": "Escalation {escalation} closes {closedRegions} to interventions and realignments. You can still place there.",
         "why": "At Escalation 3, Eastern Europe and Central Asia closes to interventions and realignments. At 4, East and South Asia closes as well, and at 5, Europe. Placing is never blocked. Escalation falls by 1 at each turn's end."
       },
@@ -471,6 +482,11 @@
           "event": "escalationChanged"
         },
         "if": [
+          {
+            "kind": "crisisNext"
+          }
+        ],
+        "while": [
           {
             "kind": "crisisNext"
           }

@@ -157,7 +157,7 @@ const stepPiece = z.union([...piece.options, z.strictObject({ inReach: name })])
  * `until` is the trigger that moves on to the next step. The host shows the first variant whose conditions all hold,
  * else the step's own `say` and `allow`. A step about the whole map, or about no one piece, has no `piece`.
  * `why` is the fuller explanation behind the coach's "Why?" button. With `okGoesOn`, the learner's OK moves on to the
- * next step at once. A `live` step's words are filled again at each frame its `when` is in, as its numbers change.
+ * next step at once. A `live` step's words are filled again at each frame while it shows, as the board changes.
  */
 const step = z
   .strictObject({
@@ -189,12 +189,14 @@ const chapter = z.strictObject({ id: name, title: name, steps: z.array(step).min
 /**
  * A tip: words that show once, the first time `when` is in a frame and every condition in `if` holds. It never limits
  * answers. It stays until the learner's OK, until its `until`, or until a newer tip takes its place
- * (docs/design/tutorial.md, "Tips").
+ * (docs/design/tutorial.md, "Tips"). One with a `while` speaks of the board as it is now: its words are filled again at
+ * each frame, and it goes once a condition in `while` no longer holds.
  */
 const tip = z.strictObject({
   id: name,
   when: trigger,
   if: z.array(condition).min(1).exactOptional(),
+  while: z.array(condition).min(1).exactOptional(),
   say: lineText,
   why: says.exactOptional(),
   piece: piece.exactOptional(),

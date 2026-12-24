@@ -93,6 +93,8 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - The tap guard for notes that appear over the map remembers only the last change of height
   (`packages/app/src/game/map/notesWatch.ts`): two changes within 300 ms can let a stray tap through, or drop a good one.
   [24 Dec 2026, the recap of the rival's move]
+- The coach panel: after "End coaching" its closing line stays up until OK is pressed
+  (`packages/app/src/tutorial/TutorialCoach.tsx`). [23 Dec 2026, playtest round 5]
 - Small wording and layout faults: "SAE lost 0 influence" after a realignment (`packages/app/src/eventPresentation.ts:108`);
   a tech race success "from 0 to -1" for LIO (`:254`); "LIO spent 4 points" before the player chose what on; the played
   card's header shows its printed points, not the points being spent; "Next region" moves as the scoring card's height

@@ -37,6 +37,9 @@ What it costs: a learner may finish without trying a realignment or the tech rac
   at once. The goal waits for OK or the learner's bid, whatever the rival does.
 - A box that names one card or action allows only that one. A tip never limits anything.
 - A tip shows once. OK, or doing what it is about, takes it away; a tip still waiting shows next.
+- What the coach says is true of the board as it is. The words on the first battleground, the points Credibility asks,
+  the closed regions and the crisis follow each change, and a tip goes once it is no longer so: the learner has paid,
+  the regions are open again, or Escalation has fallen.
 - When Era 1 scores, its line shows while the scoring plays, then the end line.
 
 ## Cards dealt first (owner, 27 Nov 2026, in chat: "Approve as written")
@@ -58,7 +61,14 @@ The top 16 cards of the Era 1 draw pile are fixed, in this order; the other 13 E
 ## Coaching words
 
 The owner approved each box and tip's own words on 24 Dec 2026. The words behind "Why?" are the longer ones approved
-between 27 Nov and 23 Dec 2026, without their mentions of chapters and with the tie rule of #1256.
+between 27 Nov and 23 Dec 2026, without their mentions of chapters and with the tie rule of #1256. Some are not the
+owner's own words, or still wait for a word-for-word approval; `git revert` is the safety net:
+
+- Changed to fit the boxes: the line on SAE's cards speaks of all of them, not of one card; the one on realigning opens
+  with where to realign; the one on Before and After no longer gives Credibility as the reason.
+- Worker-written: the Credibility sentences (12 Dec 2026, #1154) and the one on Resilient institutions (18 Dec 2026,
+  #1201).
+- Awaiting word-for-word approval: how the regions score at the end of turn 3 (#1100, #1096).
 
 **Numbers and places come from the live game** (owner, 27 Nov 2026, in chat: "Yes"). SAE's play is not scripted, so every
 number of points and every place a line quotes is filled in from the game at the moment the line shows; below are

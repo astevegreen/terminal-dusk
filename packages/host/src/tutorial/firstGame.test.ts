@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { playLesson, type Played, type Showing } from "../test/playLesson.ts";
 import { eventsFirst, type Picker } from "../test/tutorialGame.ts";
 import type { Frame } from "../types.ts";
+import { startTutorial, stepTutorial } from "./runner.ts";
 
 const lesson = TUTORIAL_LESSONS.find((l) => l.id === "first-game") as Lesson;
 const game = playLesson(lesson, undefined, undefined, undefined, true);
@@ -60,6 +61,24 @@ describe("the coached turn, played through by a learner who presses OK", () => {
       return { ...f, view: { ...f.view, public: { ...f.view.public, influence: held } } };
     });
     expect(won.some((l) => l.includes("Mexico"))).toBe(false);
+  });
+});
+
+describe("the battleground's box once the last point is spent", () => {
+  it("no longer asks for influence, through SAE's whole reply", () => {
+    let runner = startTutorial(lesson);
+    const said: { placing: boolean; text: string }[] = [];
+    playLesson(lesson, undefined, (f) => {
+      const out = stepTutorial(runner, f);
+      runner = out.runner;
+      if (out.chapter?.id === "points" && runner.step === 1 && out.coaching !== null)
+        said.push({ placing: f.decision?.kind === "placeInfluence", text: out.coaching });
+      return f;
+    });
+    const waiting = said.filter((s) => !s.placing);
+    expect(said.some((s) => s.placing && s.text.includes("more influence makes"))).toBe(true);
+    expect(waiting.length).toBeGreaterThan(0);
+    for (const s of waiting) expect(s.text).not.toContain("more influence makes");
   });
 });
 

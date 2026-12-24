@@ -5,9 +5,11 @@ import type { GameEvent } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { playLesson, type Played } from "../test/playLesson.ts";
 import type { Frame } from "../types.ts";
+import { okTutorial, startTutorial, stepTutorial } from "./runner.ts";
 
 const lesson = TUTORIAL_LESSONS.find((l) => l.id === "first-game") as Lesson;
 const pressing = (seen?: (f: Frame) => Frame): Played => playLesson(lesson, undefined, seen, undefined, true);
+const pressingNothing = (seen: (f: Frame) => Frame): Played => playLesson(lesson, undefined, seen);
 const game = pressing();
 const tip = (g: Played, id: string) => g.tips.find((t) => t.id === id);
 
@@ -74,6 +76,61 @@ describe("the tips that wait for the board", () => {
         "You can still place there.",
     );
     expect(tip(g, "crisis")).toBeUndefined();
+  });
+
+  it("closed regions and the crisis: say what Escalation is now, and go once they are no longer true", () => {
+    /** The coach's words after each of `levels` in turn, on a LIO play of turn 2, with no OK pressed. */
+    const said = (...levels: number[]): (string | null)[] => {
+      let start: Frame | null = null;
+      let base: Frame | null = null;
+      playLesson(lesson, undefined, (f) => {
+        if (f.view.public.turn === 2 && f.decision?.kind === "chooseCard") start ??= f;
+        if (f.view.public.turn === 2 && f.decision?.kind === "playCardAs") base ??= f;
+        return f;
+      });
+      // Turn 2's own two tips, read and gone.
+      let { runner } = stepTutorial(startTutorial(lesson), start!);
+      runner = okTutorial(okTutorial(runner, start!).runner, start!).runner;
+      return levels.map((level) => {
+        const out = stepTutorial(runner, escalation(level)(base!));
+        runner = out.runner;
+        return out.coaching;
+      });
+    };
+    const first = (words: string | null) => words?.split(" to interventions")[0] ?? null;
+    const three = "Escalation 3 closes Eastern Europe and Central Asia";
+    const four = "Escalation 4 closes Eastern Europe and Central Asia and East and South Asia";
+    expect(said(3, 4, 3, 2).map(first)).toEqual([three, four, three, null]);
+    // The crisis tip waits behind the other, unseen, and is never brought up once Escalation has fallen.
+    expect(said(5, 4).map(first)[1]).toBe(four);
+    expect(said(5, 2)[1]).toBeNull();
+  });
+
+  it("Credibility: counts what is still owed as the learner spends, and goes once nothing is", () => {
+    const words = (spent: number) => {
+      const g = pressingNothing((f) =>
+        f.view.public.turn === 2 && f.view.public.playsMade > 2
+          ? { ...f, view: { ...f.view, public: { ...f.view.public, credibility: { lio: spent, sae: 0 } } } }
+          : f,
+      );
+      return g.tips.filter((t) => t.id === "credibility").map((t) => t.text.split(" on ")[0]);
+    };
+    expect(words(0)).toEqual(["Spend 2 more points"]);
+    expect(words(1)).toEqual(["Spend 2 more points", "Spend 1 more point"]);
+    // After the learner has paid, no frame of the turn says a point is owed.
+    let runner = startTutorial(lesson);
+    const after: (string | null)[] = [];
+    playLesson(lesson, undefined, (f) => {
+      const pub = f.view.public;
+      const paid = pub.turn === 2 && pub.playsMade > 2;
+      const frame = paid ? { ...f, view: { ...f.view, public: { ...pub, credibility: { lio: 2, sae: 0 } } } } : f;
+      const out = stepTutorial(runner, frame);
+      runner = out.runner;
+      if (paid) after.push(out.tip);
+      return f;
+    });
+    expect(after.length).toBeGreaterThan(0);
+    expect(after).not.toContain("credibility");
   });
 
   it("a crisis: warned of at Escalation 5", () => {
