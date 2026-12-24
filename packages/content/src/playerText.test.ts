@@ -90,12 +90,12 @@ describe("the cards' player text (#917)", () => {
   it("names exactly the amounts of points its effect can spend, spend by spend, as 'N point(s)'", () => {
     for (const card of DONE) {
       const spent = stepsOf(card, "spendPoints").map((step) => Number(step.amount));
-      const t = text(card);
+      // A plainer swing ("gets 1 point fewer each time ...") is not a spend: the swing check below counts it.
+      const t = text(card).replace(PLAIN_SWING, "");
       // "(2 when LIO plays this)" and "(2 if X is lasting)" state an amount too: the other branch of the spend before.
       // "and 1 more" is a second spend. "each side spends 2 points" and "LIO, then SAE, spends 1 point" are two spends.
       const said = [
-        // "gets 1 point fewer each time" is a swing, not a spend; "gets 1 more point to use" is a spend.
-        ...t.matchAll(/\b(\d+) (?:more )?point(?! fewer)/g),
+        ...t.matchAll(/\b(\d+) (?:more )?point/g),
         ...t.matchAll(/\((\d+) when (?:LIO|SAE) plays this\)/g),
         ...t.matchAll(/\((\d+) if [^)]* is lasting\)/g),
         ...t.matchAll(/\band (\d+) more (?!spend)/g),
@@ -155,9 +155,9 @@ describe("the cards' player text (#917)", () => {
       const plain = PLAIN_WORDS.includes(card.id);
       expect(/\bgets \d/.test(text(card)), card.id).toBe(plain);
       if (plain) expect(text(card), card.id).not.toMatch(/\bspends \d|\beach spend by\b|\bworth \d/);
-      // Every "gets N ..." says what the points are: some to use now, or a change to each spend.
-      for (const [said] of text(card).matchAll(/\bgets \d+[^.:,]*/g))
-        expect(said, card.id).toMatch(/points? to use|each time it spends points this turn/);
+      // Outside a swing, "gets N" is a spend, and "extra point" and "point fewer" have no other use.
+      const spends = text(card).replace(PLAIN_SWING, "");
+      expect(spends, card.id).not.toMatch(/extra point|points? fewer|\bgets \d+ (?!(?:more )?points? to use\b)/);
     }
   });
 
