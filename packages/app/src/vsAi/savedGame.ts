@@ -2,10 +2,13 @@
 // "Home menu screens"). One save only: the moves the host accepted, with the seeds, side, difficulty and which game it
 // is. A resumed game replays the moves through the host (transport/localMatch.ts), so the app never stores GameState.
 //
+// A save names the ruleset it was played under. After a rules change its moves would mean something else, so it is never
+// replayed: the player is told (home/ContinueScreen.tsx), and it stays until they remove it or a new game replaces it.
+//
 // The game seed is kept here. In a game against the AI the host runs on this device (Decision 3), so the seed is
 // already in its memory; the save stays in this device's storage, is sent to no server, other player, log or test
 // snapshot, and the AI still sees only its own view. Nothing may send this save anywhere.
-import type { Side } from "@terminal-dusk/engine";
+import type { RulesetId, Side } from "@terminal-dusk/engine";
 import type { KeyValueStore } from "../platform/storage.ts";
 import type { LocalMove } from "../transport/localMatch.ts";
 import type { AiTier } from "./aiOpponent.ts";
@@ -18,8 +21,19 @@ export const SAVED_AI_GAME_KEY = "vsAi.savedGame";
 export const SAVED_GAMES = ["mapGame", "freeMapGame", "futureGame"] as const;
 export type SavedGameKey = (typeof SAVED_GAMES)[number];
 
+/**
+ * The ruleset of a save that names none: the one in force when saves began to name it (#1106). It is about those old
+ * saves only, so it never changes with the rules.
+ */
+export const LEGACY_RULESET: RulesetId = "first-deck-e52ecf0d2da0-deb5cc2589c2";
+
+/** What reading gives for a save played under other rules than the ones asked about. */
+export const OTHER_RULES = "otherRules";
+
 export type SavedAiGame = {
   v: 1;
+  /** The id of the ruleset the game was played under. */
+  ruleset: RulesetId;
   game: SavedGameKey;
   human: Side;
   tier: AiTier;
@@ -41,8 +55,11 @@ function isMove(v: unknown): v is LocalMove {
   );
 }
 
-/** The saved game in `text`, or null when there is none or it can't be read: an old or broken save is dropped. */
-export function parseSavedGame(text: string | null): SavedAiGame | null {
+/**
+ * The saved game in `text`, `OTHER_RULES` when it was not played under `current`, or null when there is none or it
+ * can't be read. The rules come first: a save from other rules is never judged broken by what this build knows.
+ */
+export function parseSavedGame(text: string | null, current: RulesetId): SavedAiGame | typeof OTHER_RULES | null {
   let saved: unknown;
   try {
     saved = JSON.parse(text ?? "null");
@@ -50,19 +67,24 @@ export function parseSavedGame(text: string | null): SavedAiGame | null {
     return null;
   }
   if (!isObject(saved) || saved.v !== 1) return null;
-  const { game, human, tier, gameSeed, aiSeed, moves } = saved;
+  const { ruleset = LEGACY_RULESET, game, human, tier, gameSeed, aiSeed, moves } = saved;
+  if (typeof ruleset !== "string") return null;
+  if (ruleset !== current) return OTHER_RULES;
   const games: readonly unknown[] = SAVED_GAMES;
   const tiers: readonly unknown[] = AI_TIERS;
   if (!games.includes(game) || !isSide(human) || !tiers.includes(tier)) return null;
   if (typeof gameSeed !== "string" || !isWhole(aiSeed)) return null;
   if (!Array.isArray(moves) || !moves.every(isMove)) return null;
-  return { v: 1, game: game as SavedGameKey, human, tier: tier as AiTier, gameSeed, aiSeed, moves };
+  return { v: 1, ruleset, game: game as SavedGameKey, human, tier: tier as AiTier, gameSeed, aiSeed, moves };
 }
 
-/** The saved game, or null; a save that can't be read is removed. */
-export async function readAiGame(store: KeyValueStore): Promise<SavedAiGame | null> {
+/** What is saved, for a player of the `current` rules (parseSavedGame); a save that can't be read is removed. */
+export async function readAiGame(
+  store: KeyValueStore,
+  current: RulesetId,
+): Promise<SavedAiGame | typeof OTHER_RULES | null> {
   const text = await store.get(SAVED_AI_GAME_KEY);
-  const saved = parseSavedGame(text);
+  const saved = parseSavedGame(text, current);
   if (saved === null && text !== null) await store.remove(SAVED_AI_GAME_KEY);
   return saved;
 }

@@ -39,6 +39,8 @@ export type VsAiSnapshot = {
   aiRefusal: string | null;
   /** True once the device refused to keep the game (private window, full storage): Continue game will not find it. */
   saveRefused: boolean;
+  /** True when the saved game to continue would not replay: no game opens, and the save stays on the device. */
+  saveStuck: boolean;
   /** True once the game is over and its replay is ready (the replay itself is not in the snapshot). */
   replayReady: boolean;
 };
@@ -58,9 +60,11 @@ export type VsAiOptions = {
   /** How the log names cards; the developer fixture's names when left out. Must fit what makeMatch makes. */
   label?: (id: CardId) => string;
   /** The moves of a saved unfinished game (Continue game): the match replays them before play goes on, and the AI is
-   *  asked only about what waits after them. A save the rules refuse opens no game and is cleared. */
+   *  asked only about what waits after them. A save the rules refuse opens no game, and stays until
+   *  the player removes it (removeSave) or a new game replaces it. */
   resume?: readonly LocalMove[];
-  /** Keeps the game on the device: called with its moves after each accepted move, and with null once it is over.
+  /** Keeps the game on the device: called with its moves after each accepted move, and with null once it is over
+   *  or the player removes it.
    *  The session never touches storage itself (hard rule 8). A save that returns a promise of false was refused by the device. */
   onSave?: (moves: readonly LocalMove[] | null) => unknown;
 };
@@ -72,6 +76,8 @@ export type VsAiSession = {
   answer(value: AnswerValue): Promise<void>;
   /** The finished game as a recording for the replay viewer, or null while it is not ready. */
   replay(): ReplayRecording | null;
+  /** Takes a saved game that would not open (`saveStuck`) off the device. */
+  removeSave(): void;
   /** Stops the AI and the session. Nothing is asked or sent afterwards. */
   stop(): void;
 };
@@ -97,6 +103,7 @@ export function createVsAiSession(options: VsAiOptions): VsAiSession {
     refusal: null,
     aiRefusal: null,
     saveRefused: false,
+    saveStuck: false,
     replayReady: false,
   };
   const publish = (change: Partial<VsAiSnapshot>): void => {
@@ -116,7 +123,7 @@ export function createVsAiSession(options: VsAiOptions): VsAiSession {
   const made = (options.makeMatch ?? fixtureMatch)(options.gameSeed, clock);
   if (!made.ok) {
     snapshot = { ...snapshot, refusal: made.error.code };
-    return { ...base, answer: () => Promise.resolve(), replay: () => null, stop: () => {} };
+    return { ...base, answer: () => Promise.resolve(), replay: () => null, removeSave: () => {}, stop: () => {} };
   }
   const humanTransport = made.value.transportFor(human);
   const aiTransport = made.value.transportFor(aiSide);
@@ -224,8 +231,8 @@ export function createVsAiSession(options: VsAiOptions): VsAiSession {
       unsubscribeHuman();
       unsubscribeAi();
       stopped = true;
-      options.onSave?.(null);
-      publish({ frame: null, recent: [], log: [], seenHands: [], era: null, refusal: restored.error.code });
+      const refusal = restored.error.code;
+      publish({ frame: null, recent: [], log: [], seenHands: [], era: null, refusal, saveStuck: true });
     }
   }
 
@@ -257,6 +264,9 @@ export function createVsAiSession(options: VsAiOptions): VsAiSession {
       const archive = made.value.archive();
       // The replay names the AI's difficulty, which explains how the AI played (#508).
       return archive ? { ...toRecording(archive), aiTier: tier } : null;
+    },
+    removeSave() {
+      if (snapshot.saveStuck) options.onSave?.(null);
     },
     stop() {
       stopped = true;

@@ -148,13 +148,16 @@ describe("resuming a saved game", () => {
     again.session.stop();
   });
 
-  it("a save the rules refuse opens no game: the refusal shows and the save is cleared", async () => {
+  it("a save the rules refuse opens no game: the refusal shows, and the save stays until the player removes it", async () => {
     const bad: LocalMove[] = [{ side: "lio", decisionId: "nope", expectedSeq: 0, value: { kind: "yesNo", yes: true } }];
     const { session, saves, asked } = start(bad);
     await flush();
     const snapshot = session.getSnapshot();
     expect(snapshot.frame).toBeNull();
     expect(snapshot.refusal).not.toBeNull();
+    expect(snapshot.saveStuck).toBe(true);
+    expect(saves).toEqual([]);
+    session.removeSave();
     expect(saves).toEqual([null]);
     expect(asked).toEqual([]);
     session.stop();

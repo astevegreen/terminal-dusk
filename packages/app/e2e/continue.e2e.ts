@@ -8,6 +8,7 @@ const PAGE = "/e2e/continue/index.html";
 
 testScreenStates(PAGE, "Continue game", "continue", {
   list: "You play LIO, ranked. Your move.",
+  otherRules: "The rules have changed since your saved game was played, so it cannot be continued.",
   empty: "Nothing to continue",
   failed: "Could not read your online games.",
   signedOut: "Sign in under Play online to see your online games.",

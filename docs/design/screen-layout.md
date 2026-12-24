@@ -404,7 +404,8 @@ watch link, as today.
 
 - **Continue game** lists your online games waiting on your move, newest first, and your last unfinished game against
   the AI. Choosing one opens that game where it stands. Unfinished AI games are saved on the device so there is one to
-  continue.
+  continue. A game saved before a rules change cannot be continued: the screen says so, and it stays on the device until
+  you remove it or a new game takes its place (#1106).
 - **Replays** lists your finished online games, newest first. Replays past their 5 days (Decision in
   `docs/architecture.md`) are left out. Choosing one opens the replay viewer, as a watch link does today.
 - **Settings** holds Move speed, sound volume and the default AI difficulty, and, when you are signed in, the account

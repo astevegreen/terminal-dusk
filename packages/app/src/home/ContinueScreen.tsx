@@ -1,12 +1,12 @@
 // Continue game (docs/design/screen-layout.md, "Home menu screens"): reads what there is to continue and draws
 // ContinueView. The online games come from the signed-in player's `match` rows (myGames, with each game's deadline
 // clock saying whose move it is); the game against the AI from the save on this device (vsAi/savedGame.ts).
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { myGames } from "../online/myGames.ts";
 import type { OnlineSetup } from "../online/OnlineScreen.tsx";
 import type { SignIn, SignInSnapshot } from "../online/signIn.ts";
 import type { KeyValueStore } from "../platform/storage.ts";
-import { clearAiGame, readAiGame } from "../vsAi/savedGame.ts";
+import { OTHER_RULES, clearAiGame, readAiGame } from "../vsAi/savedGame.ts";
 import type { SavedAiGame, SavedGameKey } from "../vsAi/savedGame.ts";
 import type { VsAiGame } from "../vsAi/VsAiScreen.tsx";
 import { ContinueView } from "./ContinueView.tsx";
@@ -72,19 +72,31 @@ function useOnlineGames(online: OnlineSetup | undefined, signIn: SignIn | undefi
   return onlineBefore(snapshot);
 }
 
-/** The saved game against the AI this player can continue, read once; a save they can't open is cleared. */
+/** What the device holds for this player: a game to continue on its entry, one from other rules, or nothing. */
+type Found<K extends string> = { saved: SavedAiGame; entry: K } | typeof OTHER_RULES | null;
+
+/**
+ * The saved game against the AI, read once; one whose game this player is not given is cleared. A save from other rules
+ * than this build's is only named: it stays until `remove` or a new game.
+ */
 function useSavedGame<K extends string>(
   store: KeyValueStore | undefined,
   games: PlayerAiGames<K>,
   clearUnopenable: boolean,
-): { saved: SavedAiGame; entry: K } | null {
-  const [found, setFound] = useState<{ saved: SavedAiGame; entry: K } | null>(null);
+): [Found<K>, remove: () => void] {
+  const [found, setFound] = useState<Found<K>>(null);
   useEffect(() => {
-    if (!store) return;
+    // Every game a build ships is played under one ruleset.
+    const rules = (Object.values(games) as (VsAiGame | undefined)[]).find((game) => game !== undefined)?.ruleset;
+    if (!store || !rules) return;
     let live = true;
     void (async () => {
-      const saved = await readAiGame(store);
+      const saved = await readAiGame(store, rules.id);
       if (saved === null) return;
+      if (saved === OTHER_RULES) {
+        if (live) setFound(OTHER_RULES);
+        return;
+      }
       const entry = entryOfSave(saved, games);
       if (entry === null) {
         // Cleared only when it is known this player is not given that game: while what they own is unread, or the
@@ -98,7 +110,11 @@ function useSavedGame<K extends string>(
       live = false;
     };
   }, [store, games, clearUnopenable]);
-  return found;
+  const remove = (): void => {
+    if (store) void clearAiGame(store);
+    setFound(null);
+  };
+  return [found, remove];
 }
 
 export function ContinueScreen<K extends string>({
@@ -125,16 +141,24 @@ export function ContinueScreen<K extends string>({
   onBack: () => void;
 }>) {
   const onlineGames = useOnlineGames(online, signIn);
-  const found = useSavedGame(store, games, clearUnopenable);
-  const ai: ContinueAi | null = found
-    ? { side: found.saved.human, tier: found.saved.tier, game: SAVED_GAME_NAME[found.saved.game] }
+  const [found, removeSaved] = useSavedGame(store, games, clearUnopenable);
+  const back = useRef<HTMLButtonElement>(null);
+  const game = found === OTHER_RULES ? null : found;
+  const ai: ContinueAi | null = game
+    ? { side: game.saved.human, tier: game.saved.tier, game: SAVED_GAME_NAME[game.saved.game] }
     : null;
   return (
     <ContinueView
       online={onlineGames}
-      ai={ai}
+      ai={found === OTHER_RULES ? "otherRules" : ai}
       onOpenOnline={onOpenOnline}
-      onContinueAi={() => found && onContinueAi(found.saved, found.entry)}
+      onContinueAi={() => game && onContinueAi(game.saved, game.entry)}
+      onRemoveAi={() => {
+        removeSaved();
+        // Its button goes with it, so the keyboard moves on to Back, not to the page.
+        back.current?.focus();
+      }}
+      backRef={back}
       onBack={onBack}
     />
   );
