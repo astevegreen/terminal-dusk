@@ -77,21 +77,59 @@ describe("the tutorial match tells the coach panel (#781)", () => {
   });
 });
 
-describe("the tutorial match passes the lesson's asides to the coach panel (#832)", () => {
-  it("carries the runner's aside, which is a line of the lesson, shows from the first bid prompt (#1080) and is null after", async () => {
+describe("the learner's OK (owner, 24 Dec 2026)", () => {
+  it("goes on from the goal to the bid in the same frame, and an OK to words already gone does nothing", async () => {
     const started = start();
     await flush();
     const match = started.match!;
-    // The first frame is LIO's bid prompt, and the opening aside already shows there.
-    expect(match.coaching().aside).toBe(real.asides!.find((a) => "decision" in a.when)!.say);
-    const seen: (string | null)[] = [];
-    match.subscribeCoaching(() => seen.push(match.coaching().aside));
-    await playUntil(started, (s) => s.match!.coaching().over);
-    const lines = new Set((real.asides ?? []).map((a) => a.say));
-    const shown = seen.filter((a): a is string => a !== null);
-    expect(shown.length, "an aside showed in this game").toBeGreaterThan(0);
-    for (const aside of shown) expect(lines.has(aside)).toBe(true);
-    expect(match.coaching().aside, "none once the coaching is over").toBeNull();
+    const goal = match.coaching();
+    expect(goal).toMatchObject({ chapter: "The goal", box: { number: 1, of: 9 }, tip: false });
+    expect(goal.why).not.toBeNull();
+    match.ok(goal.step);
+    const bid = match.coaching();
+    expect(bid.box).toEqual({ number: 2, of: 9 });
+    expect(bid.step).not.toBe(goal.step);
+    match.ok(goal.step);
+    expect(match.coaching()).toBe(bid);
+    started.session.stop();
+  });
+
+  it("keeps the goal's words while the rival bids, until the learner's own bid", async () => {
+    const started = start();
+    for (let i = 0; i < 20; i++) await flush();
+    expect(started.match!.coaching().chapter).toBe("The goal");
+    await playUntil(started, (s) => s.session.getSnapshot().frame!.decision?.kind !== "bidContingency");
+    expect(started.match!.coaching().chapter).not.toBe("The goal");
+    started.session.stop();
+  });
+
+  it("takes a tip away, and the game keeps its place", async () => {
+    const started = start();
+    await playUntil(started, (s) => s.match!.coaching().tip);
+    const match = started.match!;
+    const { seq } = started.session.getSnapshot().frame!;
+    const seen = new Set<string>();
+    for (let i = 0; i < 10 && match.coaching().text !== null; i++) {
+      expect(match.coaching().step).toMatch(/^tip:/);
+      expect(match.coaching()).toMatchObject({ chapter: null, box: null });
+      seen.add(match.coaching().step);
+      match.ok(match.coaching().step);
+    }
+    expect(match.coaching().text).toBeNull();
+    expect(seen.size).toBeGreaterThan(1);
+    expect(match.coaching().over).toBe(false);
+    expect(started.session.getSnapshot().frame!.seq).toBe(seq);
+    started.session.stop();
+  });
+
+  it("keeps the coach step's limits after an OK that goes nowhere", async () => {
+    const started = await atFirstStep();
+    const match = started.match!;
+    const allowed = () => match.legalAnswers("lio").filter((a) => match.coaching().allows(a));
+    const before = allowed();
+    expect(before.length).toBeLessThan(match.legalAnswers("lio").length);
+    match.ok(match.coaching().step);
+    expect(allowed()).toEqual(before);
     started.session.stop();
   });
 });

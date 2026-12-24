@@ -1,8 +1,8 @@
 // The tutorial's coach panel (#642, #781; docs/design/screen-layout.md, "Tutorial coach"): the step's words beside the
-// piece of the screen they explain, with a ring round that piece. Next folds the panel and ring to a small "Coach" tab
-// for the current step, which opens again by itself at the next one; between steps, with nothing to say, it folds by
-// itself, and its tab brings back the last words (playtest round 3). End coaching ends the coaching for this game (owner's
-// decision on #781). The ring is decoration; the panel names the piece for a screen reader. Where the two go is
+// piece of the screen they explain, with a ring round that piece. OK brings the next words waiting, or folds the panel
+// and ring to a small "Coach" tab, which opens again by itself at the next step; between steps, with nothing to say, it
+// folds by itself, and its tab brings back the last words (playtest round 3). Why? opens the fuller words, for the
+// player who wants them (owner, 24 Dec 2026). End coaching ends the coaching for this game (owner's decision on #781). The ring is decoration; the panel names the piece for a screen reader. Where the two go is
 // coachLayout.ts's work.
 import type { Lesson } from "@terminal-dusk/host";
 import type { PublicState } from "@terminal-dusk/engine";
@@ -17,8 +17,8 @@ import "./tutorial.css";
 
 /** Shown while the lesson is a placeholder, so nobody takes it for the real lesson. */
 export const PLACEHOLDER_LABEL = "Placeholder lesson";
-/** The panel's line once the coaching has ended with no words of its own (after End coaching): the lesson's approved last
- *  line (docs/design/tutorial.md, chapter 7), which drops its second sentence once the game is over. */
+/** The panel's line once the coaching has ended (docs/design/tutorial.md, "Tips"); it drops its second sentence once the
+ *  game is over. */
 export const COACHING_OVER = "That's the coaching. From here it's a normal game.";
 export const COACHING_OVER_GAME_ENDED = "That's the coaching.";
 
@@ -31,35 +31,61 @@ export type TutorialCoachProps = {
   /** The frame's public map, for the name of a region or country the step explains. */
   map?: PublicState["map"];
   onSkip?: (() => void) | undefined;
+  /** The player's OK to the words of the step with this name. */
+  onOk?: ((step: string) => void) | undefined;
   /** The game is over, so the end line doesn't say the game goes on. */
   gameOver?: boolean | undefined;
 };
 
-/**
- * The placeholder label while the lesson is one, then the chapter and words, or the end line. A free game ends at
- * Era 1's scoring, so its last chapter's words arrive with the game's end and show there (#701).
- */
-export function TutorialCoach({ lesson, coaching: newest, seq, map, onSkip, gameOver }: Readonly<TutorialCoachProps>) {
+/** The heading over a tip's words. */
+const TIP = "Tip";
+
+type WordsProps = Readonly<{ coaching: TutorialCoaching; gameOver: boolean; about: string | null; whyOpen: boolean }>;
+
+/** The box's or the tip's words, or the end line once the coaching is over with nothing more to say. */
+function CoachWords({ coaching, gameOver, about, whyOpen }: WordsProps) {
+  const { text, over, tip, chapter, box, style, why } = coaching;
+  if (over && text === null)
+    return <CoachingPanel text={gameOver ? COACHING_OVER_GAME_ENDED : COACHING_OVER} title={null} style="hint" />;
+  return (
+    <CoachingPanel
+      text={text}
+      title={tip ? TIP : chapter}
+      box={box}
+      style={style}
+      about={about}
+      why={whyOpen ? why : null}
+    />
+  );
+}
+
+/** The placeholder label while the lesson is one, then the box's title, its number and words, or the end line. */
+export function TutorialCoach({
+  lesson,
+  coaching: newest,
+  seq,
+  map,
+  onSkip,
+  onOk,
+  gameOver,
+}: Readonly<TutorialCoachProps>) {
   const held = useHeldCoaching(newest, seq);
   // The last coaching with words, for the tab between steps, when the runner gives only the chapter's title.
   const [said, setSaid] = useState<TutorialCoaching | null>(null);
   if (held.text !== null && held !== said) setSaid(held);
-  const quiet = !held.over && held.text === null && held.aside === null;
+  const quiet = !held.over && held.text === null;
   const coaching = quiet && said !== null ? { ...said, step: held.step, piece: null } : held;
-  // The step (and aside) the player folded the panel at. A new aside opens it again, so it is seen and announced; an
-  // aside clearing leaves it folded (the runner clears one only as the step changes, which opens it anyway).
-  const [foldedAt, setFoldedAt] = useState<{ step: string; aside: string | null } | null>(null);
+  // The step the player folded the panel at, and the step whose fuller words are open.
+  const [foldedAt, setFoldedAt] = useState<string | null>(null);
+  const [whyAt, setWhyAt] = useState<string | null>(null);
   // The step after which the player opened the panel again to read its last words.
   const [reopenedAt, setReopenedAt] = useState<string | null>(null);
-  const foldedByPlayer =
-    foldedAt !== null &&
-    foldedAt.step === coaching.step &&
-    (coaching.aside === null || coaching.aside === foldedAt.aside);
-  const folded = quiet ? reopenedAt !== coaching.step : foldedByPlayer;
+  const folded = quiet ? reopenedAt !== coaching.step : foldedAt === coaching.step;
+  const whyOpen = whyAt === coaching.step;
   const panel = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
-  const next = useRef<HTMLButtonElement>(null);
+  const ok = useRef<HTMLButtonElement>(null);
   const tab = useRef<HTMLButtonElement>(null);
   // A tap does not focus a button everywhere, so a press in the panel asks for focus itself.
   const pressed = useRef(false);
@@ -70,7 +96,7 @@ export function TutorialCoach({ lesson, coaching: newest, seq, map, onSkip, game
   useLayoutEffect(() => {
     if (!pressed.current && !panel.current?.contains(document.activeElement)) return;
     pressed.current = false;
-    (folded ? tab : next).current?.focus();
+    (folded ? tab : ok).current?.focus();
   }, [folded]);
 
   if (quiet && said === null) return null;
@@ -82,29 +108,25 @@ export function TutorialCoach({ lesson, coaching: newest, seq, map, onSkip, game
         {/* First, as coachLayout.ts measures it: it scrolls when the panel is capped; the buttons stay below it. */}
         <div className="tutorial-coach-body" ref={body} hidden={folded}>
           {lesson.placeholder && <p className="tutorial-label">{PLACEHOLDER_LABEL}</p>}
-          {coaching.over && coaching.text === null ? (
-            <CoachingPanel
-              text={gameOver === true ? COACHING_OVER_GAME_ENDED : COACHING_OVER}
-              chapter={null}
-              style="hint"
-            />
-          ) : (
-            <CoachingPanel
-              text={coaching.text}
-              chapter={coaching.chapter}
-              style={coaching.style}
-              about={about}
-              aside={coaching.aside}
-            />
-          )}
+          <CoachWords coaching={coaching} gameOver={gameOver === true} about={about} whyOpen={whyOpen} />
         </div>
         <div className="tutorial-coach-actions" hidden={folded}>
+          {coaching.why !== null && (
+            <button
+              type="button"
+              className="tutorial-coach-why"
+              aria-expanded={whyOpen}
+              onClick={() => setWhyAt(whyOpen ? null : coaching.step)}
+            >
+              Why?
+            </button>
+          )}
           {!coaching.over && (
             <button
               type="button"
               onClick={() => {
-                // The button takes itself away, so focus moves to Next first.
-                next.current?.focus();
+                // The button takes itself away, so focus moves to OK first.
+                ok.current?.focus();
                 onSkip?.();
               }}
             >
@@ -113,14 +135,15 @@ export function TutorialCoach({ lesson, coaching: newest, seq, map, onSkip, game
           )}
           <button
             type="button"
-            ref={next}
+            ref={ok}
             onClick={() => {
               pressed.current = true;
               setReopenedAt(null);
-              setFoldedAt({ step: coaching.step, aside: coaching.aside });
+              setFoldedAt(coaching.step);
+              onOk?.(coaching.step);
             }}
           >
-            Next
+            OK
           </button>
         </div>
         <button

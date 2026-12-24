@@ -1,7 +1,7 @@
 # A lighter tutorial
 
-Status: approved by the owner on 24 Dec 2026, in chat ("i approve it"). It changes three choices recorded in
-`docs/design/tutorial.md`: seven chapters, coaching through all three turns, and the words approved before.
+Status: approved by the owner on 24 Dec 2026, in chat ("i approve it"), and built. The words and rules now live in
+`docs/design/tutorial.md`; this page keeps the reasons.
 
 ## The problem
 

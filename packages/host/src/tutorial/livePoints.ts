@@ -6,6 +6,7 @@ import { isRegionClosed, modifiedOps, placementCost, pointsBonus, techRaceCost }
 import type { Frame } from "../types.ts";
 import type { ActiveModifier, CardDef, PlayerView, Ruleset, Side, Step } from "@terminal-dusk/engine";
 
+type Cond = Extract<Step, { op: "if" }>["cond"];
 type Mod = Pick<ActiveModifier, "mod">;
 type Spend = { side: Side; amount: number; before: Mod[] };
 /** What a card's event does to points, in order: the modifiers it makes, and each spend with the modifiers before it. */
@@ -18,6 +19,13 @@ const fail = (why: string): never => {
 /** The card `id` in `ruleset`, or a throw. */
 export function cardIn(ruleset: Ruleset, id: string): CardDef {
   return ruleset.cards.find((c) => c.id === id) ?? fail(`the ruleset has no card ${id}.`);
+}
+
+/** Whether `cond`, a test in `card`'s event, holds when `playedBy` plays it with `markers` in force. */
+function condHolds(cond: Cond, card: CardDef, playedBy: Side, markers: ReadonlySet<string>): boolean {
+  if (cond.op === "has") return markers.has(cond.marker);
+  if (cond.op === "playedBy") return cond.side === playedBy;
+  return fail(`${card.id}'s event tests ${cond.op}, which a line can't read.`);
 }
 
 /**
@@ -37,14 +45,7 @@ function walk(card: CardDef, playedBy: Side, view: PlayerView): Walked {
       } else if (step.op === "spendPoints") {
         out.spends.push({ side: step.side, amount: step.amount, before: [...out.modifiers] });
       } else if (step.op === "if") {
-        const c = step.cond;
-        const holds =
-          c.op === "has"
-            ? markers.has(c.marker)
-            : c.op === "playedBy"
-              ? c.side === playedBy
-              : fail(`${card.id}'s event tests ${c.op}, which a line can't read.`);
-        run(holds ? step.then : (step.else ?? []));
+        run(condHolds(step.cond, card, playedBy, markers) ? step.then : (step.else ?? []));
       } else if (step.op !== "escalate") {
         fail(`${card.id}'s event has a ${step.op} step, which a line can't read.`);
       }
@@ -60,14 +61,14 @@ function points(view: PlayerView, card: CardDef, side: Side, extra: readonly Mod
   return modifiedOps(card.ops, mods, side) + pointsBonus(view.public, side);
 }
 
-/** `card`'s points for `side` now. With the card's event spent after (chapter 3's "After"), the same. */
+/** `card`'s points for `side` now. With the card's event spent after, the same. */
 export const cardPoints = (view: PlayerView, card: CardDef, side: Side): number => points(view, card, side);
 
-/** `card`'s points for `side` with its own event run first (chapter 3's "Before"). */
+/** `card`'s points for `side` with its own event run first. */
 export const pointsBefore = (view: PlayerView, card: CardDef, side: Side): number =>
   points(view, card, side, walk(card, side, view).modifiers);
 
-/** What the modifiers `card` made, in force now, take off `side`'s spends (chapter 3's Rwandan Genocide term). */
+/** What the modifiers `card` made, in force now, take off `side`'s spends. */
 export function modifierTakesOff(view: PlayerView, card: CardDef, side: Side): number {
   const mine = view.public.modifiers.filter(
     (m) => m.source === card.id && m.mod.hook === "opsValue" && (m.mod.side === side || m.mod.side === "both"),
@@ -76,7 +77,7 @@ export function modifierTakesOff(view: PlayerView, card: CardDef, side: Side): n
   return mine.reduce((sum, m) => sum - m.mod.add, 0);
 }
 
-/** The points `card`'s event gives its side to spend when `playedBy` plays it (chapter 6's "would give SAE 2"). */
+/** The points `card`'s event gives its side to spend when `playedBy` plays it. */
 export function eventPoints(view: PlayerView, card: CardDef, playedBy: Side): number {
   const { spends } = walk(card, playedBy, view);
   if (spends.length !== 1) fail(`${card.id}'s event spends points ${spends.length} times, not once.`);
@@ -84,18 +85,18 @@ export function eventPoints(view: PlayerView, card: CardDef, playedBy: Side): nu
   return modifiedOps(spend.amount, [...view.public.modifiers, ...spend.before], spend.side);
 }
 
-/** The stability chapter 4's line names in its own words, "a stability-2 country": fixed text, not read from the map. */
+/** The stability a line can name in its own words, "a stability-2 country": fixed text, not read from the map. */
 const LINE_STABILITY = 2;
 
 /**
  * How far below the draw an intervention's result falls in a stability-2 country with `card`'s points now: result =
- * draw + points - 2 x stability, so 4 - points (chapter 4). Above 0 when the points are below 4.
+ * draw + points - 2 x stability, so 4 - points. Above 0 when the points are below 4.
  */
 export function belowDraw(view: PlayerView, card: CardDef, side: Side): number {
   return 2 * LINE_STABILITY - cardPoints(view, card, side);
 }
 
-/** The country chapter 4's line names when it can (#1080). */
+/** The country a line can name when it can (#1080). */
 const EXAMPLE_COUNTRY = "Crimea";
 
 /**
@@ -115,7 +116,7 @@ export function interveneExample(frame: Frame, side: Side): string {
   return example === undefined ? "any stability-2 country" : `a stability-2 country such as ${example.name}`;
 }
 
-/** The cost of the tech race step `side` would try now (chapter 6). */
+/** The cost of the tech race step `side` would try now. */
 export function raceCost(view: PlayerView, side: Side): number {
   return techRaceCost(view.public, side) ?? fail(`${side} has no tech race step to try.`);
 }

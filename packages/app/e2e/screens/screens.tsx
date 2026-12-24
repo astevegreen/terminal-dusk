@@ -28,7 +28,7 @@ function Around({ era }: Readonly<{ era: "era-1" | "era-2" | "era-3" }>) {
         </div>
         <div className="tutorial-coach-actions">
           <button type="button">End coaching</button>
-          <button type="button">Next</button>
+          <button type="button">OK</button>
         </div>
       </section>
       <FullGameOffer />

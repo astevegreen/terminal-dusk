@@ -49,11 +49,10 @@ const lesson: Lesson = lessonSchema.parse({
       ],
     },
   ],
-  asides: [{ before: "scoring", when: { event: "influencePlaced" }, say: "An aside." }],
 });
 
-const run = (frames: Frame[]): TutorialOutput[] => {
-  let runner = startTutorial(lesson);
+const run = (frames: Frame[], l: Lesson = lesson): TutorialOutput[] => {
+  let runner = startTutorial(l);
   return frames.map((f) => {
     const out = stepTutorial(runner, deepFreeze(f));
     runner = out.runner;
@@ -72,7 +71,7 @@ describe("the game's final frame (#701, owner: show chapter 7 at game end)", () 
       coaching: SCORING,
       chapter: { id: "scoring", title: "Scoring" },
       style: "coach",
-      aside: null,
+      tip: null,
       coachingOver: true,
     });
     expect(final.runner.coachingOver).toBe(true);
@@ -92,7 +91,7 @@ describe("the game's final frame (#701, owner: show chapter 7 at game end)", () 
 
   it("shows nothing on a final frame the waiting step's event is not in", () => {
     const final = run([...toScoring, frame([placed], true)])[3]!;
-    expect(final).toMatchObject({ coaching: null, chapter: null, style: null, aside: null, coachingOver: true });
+    expect(final).toMatchObject({ coaching: null, chapter: null, style: null, tip: null, coachingOver: true });
   });
 
   it("shows the line once: a frame after the final one gives no coaching", () => {
@@ -100,9 +99,27 @@ describe("the game's final frame (#701, owner: show chapter 7 at game end)", () 
     expect(outs[4]).toMatchObject({ coaching: null, chapter: null, coachingOver: true });
   });
 
-  it("drops a showing aside on the final frame", () => {
-    const outs = run([frame([placed]), frame(), frame([scored], true)]);
-    expect(outs[1]!.aside).toBe("An aside.");
-    expect(outs[2]!.aside).toBeNull();
+  it("says the coaching's last words when what ends the tips is in the final frame, and nothing otherwise", () => {
+    const withTips: Lesson = lessonSchema.parse({
+      ...lesson,
+      after: {
+        from: { event: "scoreChanged" },
+        tips: [{ id: "moved", when: { event: "scoreChanged" }, say: "The score moved." }],
+        ends: { when: { event: "regionScored" }, say: "Era 1 scores now." },
+      },
+    });
+    const outs = (last: Frame) => run([frame(), frame([moved]), last], withTips);
+    expect(outs(frame([scored], true)).map((o) => o.coaching)).toEqual([
+      "Welcome.",
+      "The score moved.",
+      "Era 1 scores now.",
+    ]);
+    expect(outs(frame([scored], true))[2]).toMatchObject({
+      coachingOver: true,
+      chapter: null,
+      tip: null,
+      style: "hint",
+    });
+    expect(outs(frame([placed], true))[2]).toMatchObject({ coaching: null, coachingOver: true });
   });
 });

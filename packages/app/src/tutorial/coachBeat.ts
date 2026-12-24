@@ -1,5 +1,5 @@
 // The coach's beat (owner, 13 Dec 2026): at Instant move speed nothing plays between frames, so a step whose words show
-// while the learner cannot act (the Intervene chapter's "Both sides see every draw", shown while the AI replies) would
+// while the learner cannot act (words on a draw just made, shown while the AI replies) would
 // be gone as soon as the AI answered. The AI's reply waits a beat instead while such a step first shows. The learner
 // has nothing to answer meanwhile, so no words are hidden from a fast player: the game itself waits.
 // At the other speeds the move player plays the AI's move over its beats, which holds the step on screen already.

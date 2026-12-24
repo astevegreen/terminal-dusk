@@ -26,22 +26,27 @@ describe("the piece each tutorial step explains (#781)", () => {
       return;
     }
     if ("region" in piece) expect(regions).toContain(piece.region);
-    else expect(countries).toContain(piece.country);
+    else expect(countries).toContain("inReach" in piece ? piece.inReach : piece.country);
   });
 
   it("gives the real lesson's steps their pieces, in order; none where a step is about no one piece", () => {
     const real = TUTORIAL_LESSONS.find((l) => l.id === "first-game")!;
     const pieces = real.chapters.map((c) => [c.id, c.steps.map((s) => s.piece ?? null)]);
     expect(pieces).toEqual([
-      ["sides", ["status"]],
-      ["opening-influence", [null]],
-      ["opening", ["hand", null]],
-      ["influence", ["hand", { country: "mexico" }]],
-      ["rival-cards", ["hand", "banner", "status"]],
-      ["intervene", ["hand", "hand", null, "log"]],
-      ["escalation-realign", ["hand", null]],
-      ["tech-race", ["hand", "hand", null, null, null]],
-      ["scoring", ["status"]],
+      ["goal", ["status"]],
+      ["bid", [null]],
+      ["placing", [null]],
+      ["lead-card", ["hand"]],
+      ["event", [null]],
+      ["points", ["hand", { inReach: "mexico" }]],
+      ["rival-card", ["hand"]],
+      ["order", ["banner"]],
+      ["intervene", [null]],
+    ]);
+    const tips = real.after!.tips.filter((t) => t.piece !== undefined).map((t) => [t.id, t.piece]);
+    expect(tips).toEqual([
+      ["closed-regions", "status"],
+      ["crisis", "status"],
     ]);
   });
 });

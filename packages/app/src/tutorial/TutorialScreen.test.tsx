@@ -33,7 +33,7 @@ describe("the tutorial's coach corner", () => {
       <TutorialCoach lesson={placeholder} coaching={coaching({ text: "Say", chapter: "One", style: "coach" })} />,
     );
     expect(out).toContain(`<p class="tutorial-label">${PLACEHOLDER_LABEL}</p>`);
-    expect(out).toContain('<h2 class="coaching-chapter">One</h2>');
+    expect(out).toContain('<span class="coaching-title">One</span>');
     expect(out).toContain('<p class="coaching-text">Say</p>');
   });
   it("has no placeholder label for a real lesson", () => {
@@ -58,7 +58,7 @@ describe("the tutorial's coach corner", () => {
   it("shows the last chapter's words at the game's end when the final frame brought them (#701)", () => {
     const last = coaching({ text: "Era 1 scores.", chapter: "Scoring", style: "coach", over: true });
     const out = renderToString(<TutorialCoach lesson={placeholder} coaching={last} />);
-    expect(out).toContain('<h2 class="coaching-chapter">Scoring</h2>');
+    expect(out).toContain('<span class="coaching-title">Scoring</span>');
     expect(out).toContain('<p class="coaching-text">Era 1 scores.</p>');
     expect(out).not.toContain(COACHING_OVER);
   });

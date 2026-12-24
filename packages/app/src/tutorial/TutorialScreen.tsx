@@ -33,9 +33,12 @@ import "./tutorial.css";
 
 const points = pointsOf(firstDeckRuleset);
 const affiliation = (id: CardId) => firstDeckRuleset.cards.find((card) => card.id === id)?.affiliation;
+type Place = NonNullable<CoachFocus>["place"];
 const noMatch = {
   subscribeCoaching: () => () => {},
   coaching: () => NO_COACHING,
+  skip: () => {},
+  ok: () => {},
 };
 
 /** The lesson's game on the game view, with the coach over it and, at a free game's end, the Full Game offer. */
@@ -58,15 +61,17 @@ export function TutorialGame({
   onHome?: (() => void) | undefined;
 }>) {
   const { session } = started;
-  const match: Pick<TutorialMatch, "coaching" | "subscribeCoaching"> = started.match ?? noMatch;
+  const match: Pick<TutorialMatch, "coaching" | "subscribeCoaching" | "skip" | "ok"> = started.match ?? noMatch;
   const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
   const coaching = useSyncExternalStore(match.subscribeCoaching, match.coaching, match.coaching);
   // Only a build for the AI playtest harness reads the lesson this way (playtestProbe.ts); any other build adds nothing.
   useEffect(() => exposeForPlaytest(session.getSnapshot), [session]);
   const { piece, step } = coaching;
+  // A step whose words follow the game (the battleground in reach) can move on to another country: the map follows it.
+  const place = piece === null || typeof piece === "string" ? null : JSON.stringify(piece);
   const focus = useMemo<CoachFocus>(
-    () => (piece === null || typeof piece === "string" ? null : { step, place: piece }),
-    [piece, step],
+    () => (place === null ? null : { step: `${step} ${place}`, place: JSON.parse(place) as Place }),
+    [place, step],
   );
   return (
     <CoachFocus.Provider value={focus}>
@@ -87,7 +92,8 @@ export function TutorialGame({
             coaching={coaching}
             seq={snapshot.frame?.seq}
             map={snapshot.frame?.view.public.map}
-            onSkip={() => started.match?.skip()}
+            onSkip={() => match.skip()}
+            onOk={(step) => match.ok(step)}
             gameOver={snapshot.frame?.view.public.status.kind === "over"}
           />
         }

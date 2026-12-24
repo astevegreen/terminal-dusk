@@ -1,7 +1,8 @@
 // The tutorial lesson schema: what one lesson file in packages/content/tutorial/ must hold (#638;
 // docs/design/tutorial.md; docs/architecture.md, Decision 4, "Tutorial"). A lesson coaches one real base game on the
 // six-region map, the learner as LIO against the Easy AI, so it names no scenario, side or opponent: only the first
-// cards drawn (`deckTop`, the engine's Setup.deckTop) and chapters of steps. The runner (host, #639) reads it.
+// cards drawn (`deckTop`, the engine's Setup.deckTop), chapters of steps, and the tips that follow them. The runner
+// (host, #639) reads it.
 // tutorial.types.test.ts checks the kind lists below against the engine's unions.
 import "./zodSetup.ts";
 import * as z from "zod";
@@ -83,7 +84,7 @@ export const ANSWER_KINDS = [
 export const PLAY_USES = ["event", "points"] as const;
 export const POINTS_ACTIONS = ["place", "intervene", "realign", "techRace", "pass"] as const;
 
-/** The last turn a step may name: chapters fall inside Era 1, which is turns 1 to 3 (docs/design/tutorial.md). */
+/** The last turn a step or tip may name: they fall inside Era 1, which is turns 1 to 3 (docs/design/tutorial.md). */
 export const LAST_TUTORIAL_TURN = 3;
 
 const name = z.string().min(1);
@@ -91,13 +92,17 @@ const turn = z.int().min(1).max(LAST_TUTORIAL_TURN);
 
 /**
  * When a step starts or ends: the lesson's start, a Decision of that kind (for that side, on that turn), or an
- * event of that kind (by that side, on that turn).
+ * event of that kind (by that side, on that turn). `won` is for the opening bid: only one with a winner, as a tie
+ * asks for another bid.
  */
-const eventTrigger = z.strictObject({
-  event: z.enum(EVENT_KINDS),
-  side: side.exactOptional(),
-  turn: turn.exactOptional(),
-});
+const eventTrigger = z
+  .strictObject({
+    event: z.enum(EVENT_KINDS),
+    side: side.exactOptional(),
+    turn: turn.exactOptional(),
+    won: z.literal(true).exactOptional(),
+  })
+  .refine((t) => t.won === undefined || t.event === "openingBid", "only an openingBid is won");
 const decisionTrigger = z.strictObject({
   decision: z.enum(DECISION_KINDS),
   side: side.exactOptional(),
@@ -119,18 +124,19 @@ const matcher = z.strictObject({
 });
 
 /**
- * What a step or variant says: one approved line, or several shown together, each checked as a line (Decision
- * (architect), #701: chapter 7 shows its four lines at once).
+ * What a step or variant says: one approved line, or several shown together as paragraphs, each checked as a line
+ * (Decision (architect), #701).
  */
 const says = z.union([lineText, z.array(lineText).min(1)]);
 
 /**
  * Another full text for a step, used when every condition in `if` holds in the live game. A coach step's variant may
- * carry its own `allow`, used instead of the step's; a hint's may not.
+ * carry its own `allow`, used instead of the step's; a hint's may not. Its own `why` replaces the step's too.
  */
 const variant = z.strictObject({
   if: z.array(condition).min(1),
   say: says,
+  why: says.exactOptional(),
   allow: z.array(matcher).min(1).exactOptional(),
 });
 
@@ -147,20 +153,28 @@ const piece = z.union([
 
 export type TutorialPiece = z.output<typeof piece>;
 
+/** A step's piece as a lesson gives it: one of those, or the battleground in reach (the slot inReachCountry). */
+const stepPiece = z.union([...piece.options, z.strictObject({ inReach: name })]);
+
 /**
  * One coaching step. `style` "coach" (the default) may limit the answers with `allow`; a "hint" never does.
  * `until` is the trigger that moves on to the next step. The host shows the first variant whose conditions all hold,
  * else the step's own `say` and `allow`. A step about the whole map, or about no one piece, has no `piece`.
+ * `why` is the fuller explanation behind the coach's "Why?" button. With `okGoesOn`, the learner's OK moves on to the
+ * next step at once. A `live` step's words are filled again at each frame while it shows, as the board changes.
  */
 const step = z
   .strictObject({
     when: trigger,
     say: says,
+    why: says.exactOptional(),
+    okGoesOn: z.literal(true).exactOptional(),
+    live: z.literal(true).exactOptional(),
     style: z.enum(["coach", "hint"]).default("coach"),
     allow: z.array(matcher).min(1).exactOptional(),
     variants: z.array(variant).min(1).exactOptional(),
     until: trigger.exactOptional(),
-    piece: piece.exactOptional(),
+    piece: stepPiece.exactOptional(),
   })
   .superRefine((s, ctx) => {
     if (s.style !== "hint") return;
@@ -177,12 +191,33 @@ const step = z
 const chapter = z.strictObject({ id: name, title: name, steps: z.array(step).min(1) });
 
 /**
- * A hint outside the chapter order: it shows when an event or a decision `when` matches arrives, only before chapter `before`
- * starts, and never limits answers (docs/design/tutorial.md, "If an ability fires before chapter 7").
+ * A tip: words that show once, the first time `when` is in a frame and every condition in `if` holds. It never limits
+ * answers. It stays until the learner's OK, until its `until`, or until a newer tip takes its place
+ * (docs/design/tutorial.md, "Tips"). One with a `while` speaks of the board as it is now: its words are filled again at
+ * each frame, and it goes once a condition in `while` no longer holds.
  */
-const aside = z.strictObject({ when: z.union([decisionTrigger, eventTrigger]), before: name, say: lineText });
+const tip = z.strictObject({
+  id: name,
+  when: trigger,
+  if: z.array(condition).min(1).exactOptional(),
+  while: z.array(condition).min(1).exactOptional(),
+  say: lineText,
+  why: says.exactOptional(),
+  piece: piece.exactOptional(),
+  until: trigger.exactOptional(),
+});
 
-/** One lesson: its first cards drawn, in order, then its chapters, which run in order. */
+/**
+ * What follows the chapters: from the frame `from` is in, whatever step was showing, every answer is open and the tips
+ * show. The coaching ends when `ends.when` is in a frame; `ends.say` shows while the screen plays that frame.
+ */
+const after = z.strictObject({
+  from: trigger,
+  tips: z.array(tip).min(1),
+  ends: z.strictObject({ when: trigger, say: lineText }),
+});
+
+/** One lesson: its first cards drawn, in order, its chapters, which run in order, then its tips. */
 export const lessonSchema = z
   .strictObject({
     id: name,
@@ -190,7 +225,7 @@ export const lessonSchema = z
     placeholder: z.boolean(),
     deckTop: z.array(era1Card),
     chapters: z.array(chapter).min(1),
-    asides: z.array(aside).min(1).exactOptional(),
+    after: after.exactOptional(),
   })
   .superRefine((lesson, ctx) => {
     const seen = new Set<string>();
@@ -199,17 +234,18 @@ export const lessonSchema = z
         ctx.addIssue({ code: "custom", path: ["deckTop", i], message: `Card ${card} is listed twice.` });
       seen.add(card);
     });
-    // Chapter ids are unique, so an aside's `before` names one chapter.
     const chapters = new Set<string>();
     lesson.chapters.forEach((c, i) => {
       if (chapters.has(c.id))
         ctx.addIssue({ code: "custom", path: ["chapters", i, "id"], message: `Chapter ${c.id} is listed twice.` });
       chapters.add(c.id);
     });
-    lesson.asides?.forEach((a, i) => {
-      if (chapters.has(a.before)) return;
-      const message = `An aside shows before chapter ${a.before}, which the lesson does not have.`;
-      ctx.addIssue({ code: "custom", path: ["asides", i, "before"], message });
+    // The runner remembers a tip by its id, so two may not share one.
+    const tips = new Set<string>();
+    lesson.after?.tips.forEach((t, i) => {
+      if (tips.has(t.id))
+        ctx.addIssue({ code: "custom", path: ["after", "tips", i, "id"], message: `Tip ${t.id} is listed twice.` });
+      tips.add(t.id);
     });
   });
 

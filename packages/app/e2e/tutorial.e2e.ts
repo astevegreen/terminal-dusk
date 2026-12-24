@@ -1,8 +1,7 @@
 // The tutorial offline (#642, phase 5's gate "the tutorial passes offline"): a guest opens the first lesson, "Your
 // first game" (#701), with the network off and is coached through its first card, with the cards the coach refuses
-// greyed out. A second test plays a free player's tutorial to its end after Era 1 (3 turns): the hint shows on the
-// last play, the last chapter's words show at the game's end (owner, #701: "Show it at game end"), and so do the
-// result and the Full Game offer (#647). The coach's box leaves the map's tools free to tap (#666); where it sits
+// greyed out. A second test plays a free player's tutorial to its end after Era 1 (3 turns): from turn 2 every choice
+// is open and tips show, and at the game's end so do the coach's last words, the result and the Full Game offer (#647). The coach's box leaves the map's tools free to tap (#666); where it sits
 // beside each step's piece is tutorialCoach.e2e.ts (#781). All run on the built app, as players get it (builtApp.ts).
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
@@ -21,18 +20,19 @@ import { fixRandom, instantMoves } from "./start.ts";
 import { expectFullGameOffer } from "./fullGameOffer.ts";
 
 // The first lesson's words (packages/content/tutorial/first-game.json).
-const CHAPTER_1 = "Lead cards and events";
-const COACH =
-  "Each turn starts with a lead card. You and SAE each pick one in secret, then both are shown together. A " +
-  "lead card is used only for its event: its action points are not spent. Pick Maastricht Treaty.";
-/** The line once both opening events have happened, which starts like this; its slots are filled from the game. It
- *  shows together with the line on SAE's event, which stays until LIO's next play (owner, 28 Nov 2026, in chat). */
-const NEXT = "Maastricht gives you 1 point now. You can place where you already have influence";
-/** The first card play's line, which starts like this; its points are filled from the game. */
-const FIRST_PLAY = "Now the card plays: LIO, SAE, LIO, SAE. Play NATO Enlargement 1999 for its points";
-const HINT = "Your last play before Era 1 scores: look for regions where you are close to present or ahead.";
-/** A free game is over by chapter 7, so its last line ends here (owner, 28 Nov 2026, in chat). */
-const LAST = /That's the coaching\.$/;
+const LEAD_BOX = "The lead card";
+const COACH = "You and SAE each pick a card in secret. Pick Maastricht Treaty: its event happens for you.";
+/** The next box, once both opening events have happened: its title, and its words, whose points come from the game. */
+const EVENT_BOX = "An event";
+const EVENT = /^You have \d points?\. Press Place influence, then tap a glowing country\./;
+/** The first card play's words, whose points come from the game. */
+const FIRST_PLAY = "Now play NATO Enlargement 1999 for its points.";
+/** The box on SAE's card, whose points come from the game. */
+const ORDER = /^Choose Points first, so you spend \d points now/;
+/** The first tip, as turn 2 starts: from there nothing is limited (owner, 24 Dec 2026). */
+const BASICS = "That's the basics. From here you choose; tips appear when something new happens.";
+/** A free game is over once Era 1 scores, so its last line ends here (owner, 28 Nov 2026, in chat). */
+const LAST = "That's the coaching.";
 
 let app: Awaited<ReturnType<typeof serveBuiltApp>>;
 test.beforeAll(async () => {
@@ -101,7 +101,8 @@ test("a guest plays the tutorial offline: the first lesson coaches the first car
   await expect(page.locator(".tutorial-coach .tutorial-label")).toHaveCount(0);
   const coach = page.getByRole("status", { name: "Coach" });
   await answerUntil(page, coach.getByText(COACH, { exact: true }));
-  await expect(coach.getByText(CHAPTER_1, { exact: true })).toBeVisible();
+  await expect(coach.getByText(LEAD_BOX, { exact: true })).toBeVisible();
+  await expect(coach.getByText("4 of 9")).toBeVisible();
   await yourDecision(page).waitFor();
 
   // A choice the coach refuses is greyed out, never hidden: every card stays in the hand, and only Maastricht
@@ -125,10 +126,19 @@ test("a guest plays the tutorial offline: the first lesson coaches the first car
 
   // Pick it: the coach moves on to the next step.
   await answerOnce(page);
-  await answerUntil(page, coach.getByText(NEXT));
-  await expect(coach.getByText(CHAPTER_1, { exact: true })).toBeVisible();
+  await answerUntil(page, coach.getByText(EVENT));
+  await expect(coach.getByText(EVENT_BOX, { exact: true })).toBeVisible();
   await expect(page.getByText(/^AI refused:/)).toHaveCount(0);
   await expect(page.getByText("Game over")).toHaveCount(0);
+
+  // The coach names the buttons by their own words (playtest round 6).
+  const inPlay = page.locator(".game-played:visible");
+  await yourDecision(page).waitFor();
+  await expect(inPlay.getByRole("button", { name: "Place influence" })).toBeEnabled();
+  await answerUntil(page, coach.getByText(ORDER));
+  await yourDecision(page).waitFor();
+  await expect(inPlay.getByRole("button", { name: "Points first" })).toBeEnabled();
+  await expect(inPlay.getByRole("button", { name: "Event first" })).toBeDisabled();
 
   // Nothing left the page for the network.
   expect(requests.filter((url) => !url.startsWith("blob:") && !url.startsWith("data:"))).toEqual([]);
@@ -211,6 +221,20 @@ for (const size of [
   });
 }
 
+/** The coach refuses no card in the hand. */
+async function expectNothingGreyed(page: Page): Promise<void> {
+  await yourDecision(page).waitFor();
+  const chips = stripChips(page);
+  const cards = await chips.count();
+  expect(cards).toBeGreaterThan(1);
+  for (let i = 0; i < cards; i++) {
+    const chip = chips.nth(i);
+    if ((await chip.getAttribute("aria-expanded")) !== "true") await chip.click();
+    await expect(liftedCard(page).getByRole("button").first()).toBeVisible();
+    await expect(liftedCard(page).locator("button:is(:disabled, [aria-disabled='true'])")).toHaveCount(0);
+  }
+}
+
 test("a free player's tutorial ends after Era 1 with the result and the Full Game offer, offline (#647)", async ({
   page,
   context,
@@ -227,16 +251,18 @@ test("a free player's tutorial ends after Era 1 with the result and the Full Gam
 
   const gameOver = page.getByTestId("status-bar").getByText(/^Game over: /);
   const coach = page.getByRole("status", { name: "Coach" });
-  let hinted = false;
+  let basics = false;
   for (let step = 0; step < 200 && !(await gameOver.isVisible()); step++) {
     await decisionOrGameOver(page);
-    hinted ||= await coach.getByText(HINT, { exact: true }).isVisible();
     if (await gameOver.isVisible()) break;
+    if (!basics && (await coach.getByText(BASICS, { exact: true }).isVisible())) {
+      basics = true;
+      await expectNothingGreyed(page);
+    }
     await answerOnce(page);
   }
   await expect(gameOver).toBeVisible();
-  expect(hinted, "the hint showed on the last play").toBe(true);
-  // The last chapter's words show with the game's end.
+  expect(basics, "the first tip showed").toBe(true);
   await expect(coach.locator(".coaching-text")).toHaveText(LAST);
   await expect(coach).not.toContainText("normal game");
   await expect(page.getByTestId("status-bar").getByText("Turn 3 of 3")).toBeVisible();

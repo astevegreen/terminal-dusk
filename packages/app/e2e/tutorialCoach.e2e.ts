@@ -1,21 +1,22 @@
 // The tutorial's coach beside the piece each step explains (#781; docs/design/screen-layout.md, "Tutorial coach"), at
 // both screen sizes, on the built app. A whole free lesson is played and every step is measured as it shows: the panel
-// wholly on screen, clear of the bars and never over the piece it points at, a ring round that piece, and End coaching and
-// Next at least 44 px. A second test works Next, the "Coach" tab and End coaching by tap and keyboard (owner's decision on
+// wholly on screen, clear of the bars and never over the piece it points at, a ring round that piece, and its
+// buttons at least 44 px. A second test fits the longest words behind Why?, and a third works OK, Why?, the "Coach" tab and End coaching by tap and keyboard (owner's decision on
 // #781). The screenshots of a ringed step and a step with no ring are attached to the run.
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import type { Page, TestInfo } from "@playwright/test";
 import { answerOnce, decisionOrGameOver, gameOverLine, liftedCard, stripChips, yourDecision } from "./answer.ts";
 import { serveBuiltApp } from "./builtApp.ts";
-import { aboutOf, asidesOf, holdAiForMeasuring, measureSteps, overlaps, stepsOf } from "./coachMeasure.ts";
+import { PIECES, aboutOf, holdAiForMeasuring, measureSteps, overlaps, stepsOf } from "./coachMeasure.ts";
 import type { Measured, Piece, Rect } from "./coachMeasure.ts";
 import { expectNoPageScroll, expectTapTargets, shoot } from "./measure.ts";
 import { fixRandom, instantMoves, playOpening } from "./start.ts";
 
+type Words = { say: string | string[]; why?: string | string[] };
 type Lesson = {
-  chapters: { title: string; steps: { piece?: Piece; say: string | string[] }[] }[];
-  asides?: { say: string }[];
+  chapters: { title: string; steps: (Words & { piece?: Piece })[] }[];
+  after: { tips: Words[] };
 };
 
 const lesson = JSON.parse(
@@ -89,7 +90,7 @@ function expectPanel(step: Measured, viewport: { width: number; height: number }
   expect(
     step.buttons.map((b) => b.name),
     where,
-  ).toContain("Next");
+  ).toContain("OK");
   for (const b of step.buttons) {
     expect(b.height, `${where}: ${b.name}`).toBeGreaterThanOrEqual(44);
     expect(b.width, `${where}: ${b.name}`).toBeGreaterThanOrEqual(44);
@@ -105,7 +106,8 @@ function expectRing(step: Measured, viewport: { width: number; height: number },
   }
   if (piece) expect(overlaps(panel, piece), `${where}: over its piece`).toBe(false);
   // A country may be off the map's view when its step first shows; playLesson checks it on the whole map.
-  if (step.about === aboutOf({ country: "mexico" }) && ring === null) return;
+  const onBar = Object.values(PIECES).some((p) => p.name !== "Mexico" && step.about === `About: ${p.name}.`);
+  if (!onBar && ring === null) return;
   expect(ring, `${where}: ringed`).not.toBeNull();
   expect(ring!.left, where).toBeLessThanOrEqual(piece!.left + 0.5);
   expect(ring!.top, where).toBeLessThanOrEqual(piece!.top + 0.5);
@@ -119,6 +121,9 @@ test("every step's panel is on screen beside its piece, never over it, with a ri
   test.setTimeout(240_000);
   await openTutorial(page);
   await measureSteps(page);
+  // OK on the first box brings the bid's at once.
+  await expect.poll(async () => (await stepsOf(page)).length).toBe(1);
+  await page.locator(".tutorial-coach").getByRole("button", { name: "OK" }).click();
   expect(await playLesson(page, testInfo)).toEqual(["country", "no-ring", "ringed"]);
   // The lesson ends on the same Game over panel as any game, with a way to the replay, a new game and Home (#1084).
   const gameOver = page.getByTestId("game-over-panel");
@@ -152,11 +157,15 @@ test("every step's panel is on screen beside its piece, never over it, with a ri
     expect(overlaps(await boxOf(coach), await boxOf(gameOver)), "beside the Game over panel").toBe(false);
   }
 
-  // Every step of every chapter showed, naming its own piece, in the lesson's order. The last step shows with the
-  // game's end and is measured two frames later, so this waits for it (and fails with the steps that showed).
-  const shown = async (): Promise<(string | null)[][]> => (await stepsOf(page)).map((s) => [s.chapter, s.about]);
-  await expect.poll(shown).toEqual(lesson.chapters.flatMap((c) => c.steps.map((s) => [c.title, aboutOf(s.piece)])));
+  // Every box showed, naming its own piece, in the lesson's order, then the tips. The box on the map follows the
+  // points left to place, so it may go on from Mexico to another battleground, or to none.
   const steps = await stepsOf(page);
+  const boxes = steps.filter((s) => s.chapter !== "Tip").map((s) => [s.chapter, s.about]);
+  const wanted = lesson.chapters.flatMap((c) => c.steps.map((s) => [c.title, aboutOf(s.piece)]));
+  const followed = boxes.filter((b) => !wanted.some((w) => w[0] === b[0] && w[1] === b[1]));
+  expect(boxes.filter((b) => !followed.includes(b))).toEqual(wanted);
+  for (const [title] of followed) expect(title).toBe("Playing for points");
+  expect(steps.filter((s) => s.chapter === "Tip").length, "tips showed").toBeGreaterThanOrEqual(2);
   for (const step of steps) {
     const where = `${step.chapter}: ${step.text.slice(0, 40)}`;
     expectPanel(step, page.viewportSize()!, where);
@@ -164,40 +173,24 @@ test("every step's panel is on screen beside its piece, never over it, with a ri
     // On a laptop there is always room for all of a step's words, so none is cut short to sit nearer its piece.
     if (page.viewportSize()!.width >= 1280) expect(step.cut, `${where}: words cut off`).toBeLessThanOrEqual(1);
   }
-
-  // An aside that happens to fire in this game (which ones do depends on the play) is a lesson line, and the panel
-  // fits; the test below measures the worst case on purpose.
-  const lines = new Set((lesson.asides ?? []).map((a) => a.say));
-  for (const step of await asidesOf(page)) {
-    const where = `aside: ${step.text.slice(0, 40)}`;
-    expect(lines.has(step.text), `${where}: words from the lesson`).toBe(true);
-    expectPanel(step, page.viewportSize()!, where);
-    if (step.piece) expect(overlaps(step.panel, step.piece), `${where}: over its piece`).toBe(false);
-  }
 });
 
-test("the panel with the longest lesson aside under the longest step still fits and covers no button (#832)", async ({
+test("the panel with the lesson's longest words behind Why? open still fits and covers no button (#832)", async ({
   page,
 }) => {
   await openTutorial(page);
-  await playOpening(page); // the lesson's first step shows at turn 1, after the opening (#1073)
+  await playOpening(page); // the lead card's box shows at turn 1, after the opening (#1073)
   await yourDecision(page).waitFor();
-  const longest = (lines: string[]): string => lines.reduce((a, b) => (b.length > a.length ? b : a), "");
-  const say = longest(lesson.chapters.flatMap((c) => c.steps.map((s) => [s.say].flat().join("\n\n"))));
-  const aside = longest((lesson.asides ?? []).map((a) => a.say));
+  await page.locator(".tutorial-coach").getByRole("button", { name: "Why?" }).click();
+  const every: Words[] = [...lesson.chapters.flatMap((c) => c.steps), ...lesson.after.tips];
+  const longest = every
+    .map((words) => [words.why ?? []].flat())
+    .reduce((a, b) => (b.join("").length > a.join("").length ? b : a));
   // The words are the lesson's own; the panel's layout follows the page every frame, so it re-fits to them.
-  await page.evaluate(
-    ([sayText, asideText]) => {
-      const body = document.querySelector(".tutorial-coach .coaching")!;
-      body.querySelector(".coaching-text")!.textContent = sayText!;
-      body.querySelector(".coaching-aside")?.remove();
-      const line = document.createElement("p");
-      line.className = "coaching-aside";
-      line.textContent = asideText!;
-      body.append(line);
-    },
-    [say, aside],
-  );
+  await page.evaluate((paragraphs) => {
+    const why = document.querySelector(".tutorial-coach .coaching-why")!;
+    why.replaceChildren(...paragraphs.map((text) => Object.assign(document.createElement("p"), { textContent: text })));
+  }, longest);
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   const viewport = page.viewportSize()!;
   const measured = await page.evaluate(() => {
@@ -220,16 +213,16 @@ test("the panel with the longest lesson aside under the longest step still fits 
   expect(measured.panel.bottom).toBeLessThanOrEqual(viewport.height);
   for (const bar of measured.bars) expect(overlaps(measured.panel as Rect, bar), "over a bar").toBe(false);
   expect(overlaps(measured.panel as Rect, measured.hand), "over the hand").toBe(false);
-  expect(measured.buttons.map((b) => b.name)).toContain("Next");
+  expect(measured.buttons.map((b) => b.name)).toContain("OK");
   for (const b of measured.buttons) {
     expect(b.height, b.name).toBeGreaterThanOrEqual(44);
     expect(b.width, b.name).toBeGreaterThanOrEqual(44);
   }
 });
 
-test("Next folds the coach to a tab until the next step; End coaching ends it (#781)", async ({ page }) => {
+test("OK folds the coach to a tab until the next step; End coaching ends it (#781)", async ({ page }) => {
   await openTutorial(page);
-  await playOpening(page); // the lesson's first step shows at turn 1, after the opening (#1073)
+  await playOpening(page); // the lead card's box shows at turn 1, after the opening (#1073)
   const panel = page.locator(".tutorial-coach");
   const ring = page.locator(".tutorial-ring");
   const named = (name: string) => panel.getByRole("button", { name, exact: true });
@@ -241,7 +234,7 @@ test("Next folds the coach to a tab until the next step; End coaching ends it (#
   await expect(panel).toHaveCSS("color", era);
 
   // By tap.
-  await named("Next").click();
+  await named("OK").click();
   await expect(panel.locator(".coaching-text")).toBeHidden();
   await expect(ring).toBeHidden();
   await expect(named("Coach")).toBeFocused();
@@ -249,18 +242,28 @@ test("Next folds the coach to a tab until the next step; End coaching ends it (#
   await named("Coach").click();
   await expect(panel.locator(".coaching-text")).toBeVisible();
   await expect(ring).toBeVisible();
-  await expect(named("Next")).toBeFocused();
+  await expect(named("OK")).toBeFocused();
 
   // By keyboard: Enter folds, Space opens.
   await page.keyboard.press("Enter");
   await expect(named("Coach")).toBeFocused();
   await page.keyboard.press("Space");
-  await expect(named("Next")).toBeFocused();
+  await expect(named("OK")).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   await expect(named("End coaching")).toBeFocused();
 
+  // Why? opens the fuller words and closes them again.
+  const why = panel.locator(".coaching-why");
+  await expect(why).toHaveCount(0);
+  await named("Why?").click();
+  await expect(named("Why?")).toHaveAttribute("aria-expanded", "true");
+  await expect(why).toBeVisible();
+  await expectTapTargets(page);
+  await named("Why?").click();
+  await expect(why).toHaveCount(0);
+
   // Folded, the step's limits stay: another card's choices are still greyed out.
-  await named("Next").click();
+  await named("OK").click();
   const refused = stripChips(page).nth(1);
   await refused.click();
   // A refused choice is greyed and read as disabled, but stays tappable so it can say why (#916).
@@ -276,7 +279,7 @@ test("Next folds the coach to a tab until the next step; End coaching ends it (#
   await named("End coaching").focus();
   await page.keyboard.press("Enter");
   await expect(named("End coaching")).toHaveCount(0);
-  await expect(named("Next")).toBeFocused();
+  await expect(named("OK")).toBeFocused();
   await expect(ring).toBeHidden();
   // The lesson's approved last line, not a placeholder (playtest round 1).
   await expect(panel).toContainText("That's the coaching. From here it's a normal game.");

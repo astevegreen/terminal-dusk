@@ -77,11 +77,11 @@ test("the tutorial's coach grows with the screen and its words stay inside their
     await page.getByRole("button", { name: "Tutorial" }).click();
     const coach = page.locator(".tutorial-coach");
     await expect(coach).toBeVisible();
-    const next = page.getByRole("button", { name: "Next" });
-    await expect(next).toBeVisible();
+    const ok = coach.getByRole("button", { name: "OK" });
+    await expect(ok).toBeVisible();
     const now = {
       "coach width": (await box(coach)).width,
-      "Next height": (await box(next)).height,
+      "OK height": (await box(ok)).height,
       "coach text size": await coach.evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize)),
     };
     baseline ??= now;

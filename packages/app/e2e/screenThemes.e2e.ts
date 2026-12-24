@@ -89,7 +89,7 @@ for (const [era, theme] of [
     await expectColour(coach, "background-color", colourSetting(theme, "--game-panel-bg"), "the coach's backing");
     await expectColour(coach, "border-top-color", colourSetting(theme, "--game-edge"), "the coach's frame");
     await expectLettering(coach, theme, "the coach");
-    await expectButton(coach.getByRole("button", { name: "Next" }), theme, "the coach's Next");
+    await expectButton(coach.getByRole("button", { name: "OK" }), theme, "the coach's OK");
     const offer = page.getByRole("region", { name: "The Full Game" });
     await expectLettering(offer, theme, "the offer");
     const buy = offer.getByRole("button", { name: "Get the Full Game" });

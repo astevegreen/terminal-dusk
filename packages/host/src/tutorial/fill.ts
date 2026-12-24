@@ -5,19 +5,22 @@
 import { splitLine, type Condition } from "@terminal-dusk/content";
 import type { Ruleset, Side } from "@terminal-dusk/engine";
 import type { Frame } from "../types.ts";
+import * as board from "./liveBoard.ts";
 import * as live from "./livePoints.ts";
 import type { Matcher } from "./matching.ts";
 
 /** A line as a lesson gives it: its words and, for a step, its variants. */
 export type Line = {
   say: Say;
-  variants?: readonly { if: readonly Condition[]; say: Say; allow?: readonly Matcher[] }[];
+  why?: Say;
+  variants?: readonly { if: readonly Condition[]; say: Say; why?: Say; allow?: readonly Matcher[] }[];
 };
 /** One line, or several shown together (Decision (architect), #701). */
 type Say = string | readonly string[];
 
-/** The variant chosen (its index, or null for the line's own words), its filled text, and its own allow, if any. */
-export type Filled = { variant: number | null; text: string; allow?: readonly Matcher[] };
+/** The variant chosen (its index, or null for the line's own words), its filled text and fuller words (`why`, null when
+ *  it has none), and its own allow, if any. */
+export type Filled = { variant: number | null; text: string; why: string | null; allow?: readonly Matcher[] };
 
 /** Era 1's turns: a game no longer than this ends when Era 1 does (docs/design/eras.md). */
 const ERA_1_TURNS = 3;
@@ -58,8 +61,28 @@ function holds(c: Condition, frame: Frame, ruleset: Ruleset): boolean {
       return view.public.status.kind !== "active";
     case "oneEraGame":
       return view.public.turns <= ERA_1_TURNS;
+    case "nothingInReach":
+      return board.inReach(frame, me, c.country) === null;
+    case "offers":
+      return ((frame.decision?.options as { actions?: string[] } | undefined)?.actions ?? []).includes(c.action);
+    case "regionClosed":
+      return board.closedNames(view).length > 0;
+    case "crisisNext":
+      return board.crisisNext(view);
+    case "lastPlay":
+      return board.isLastPlay(view, c.side);
+    case "credibilityOwed":
+      return board.credibilityOwed(view, c.side) > 0 && live.hasOpenTarget(view, c.side);
   }
 }
+
+/** Whether every one of `conditions` holds in `frame` now. */
+export const allHold = (conditions: readonly Condition[], frame: Frame, ruleset: Ruleset): boolean =>
+  conditions.every((c) => holds(c, frame, ruleset));
+
+/** "A", "A and B", "A, B and C". */
+const joined = (names: readonly string[]): string =>
+  names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 
 /** The text slot `{slot:arg}` stands for in `frame`. */
 function slotText(slot: string, arg: string, frame: Frame, ruleset: Ruleset): string {
@@ -99,6 +122,18 @@ function slotText(slot: string, arg: string, frame: Frame, ruleset: Ruleset): st
     }
     case "interveneExample":
       return live.interveneExample(frame, sideOf(arg));
+    case "inReachCountry":
+      return (board.inReach(frame, me, arg) ?? fail(`no battleground is in reach.`)).name;
+    case "inReachNeeds":
+      return String((board.inReach(frame, me, arg) ?? fail(`no battleground is in reach.`)).needs);
+    case "escalation":
+      return String(view.public.escalation ?? fail("the game has no Escalation."));
+    case "closedRegions": {
+      const closed = board.closedNames(view);
+      return closed.length > 0 ? joined(closed) : fail("no region is closed.");
+    }
+    case "credibilityOwed":
+      return String(board.credibilityOwed(view, sideOf(arg)));
     default:
       return fail(`unknown slot "${slot}".`);
   }
@@ -129,11 +164,11 @@ export function fillText(words: string, frame: Frame, ruleset: Ruleset): string 
  */
 function agree(number: string, text: string): string {
   if (!/^\d+$/.test(number)) return text;
-  return text.replace(/^ points?\b/, number === "1" ? " point" : " points");
+  return text.replace(/^( more)? points?\b/, (_, more = "") => `${more} ${number === "1" ? "point" : "points"}`);
 }
 
 /** `say` filled: several lines are each filled, then shown together as paragraphs. */
-function fillSay(say: Say, frame: Frame, ruleset: Ruleset): string {
+export function fillSay(say: Say, frame: Frame, ruleset: Ruleset): string {
   return typeof say === "string"
     ? fillText(say, frame, ruleset)
     : say.map((l) => fillText(l, frame, ruleset)).join("\n\n");
@@ -143,9 +178,13 @@ function fillSay(say: Say, frame: Frame, ruleset: Ruleset): string {
 export function fillLine(line: Line, frame: Frame, ruleset: Ruleset): Filled {
   sameRuleset(frame, ruleset);
   const variants = line.variants ?? [];
-  const index = variants.findIndex((v) => v.if.every((c) => holds(c, frame, ruleset)));
-  if (index < 0) return { variant: null, text: fillSay(line.say, frame, ruleset) };
-  const chosen = variants[index]!;
-  const text = fillSay(chosen.say, frame, ruleset);
-  return chosen.allow === undefined ? { variant: index, text } : { variant: index, text, allow: chosen.allow };
+  const index = variants.findIndex((v) => allHold(v.if, frame, ruleset));
+  const chosen = index < 0 ? undefined : variants[index]!;
+  const why = chosen?.why ?? line.why;
+  return {
+    variant: chosen === undefined ? null : index,
+    text: fillSay((chosen ?? line).say, frame, ruleset),
+    why: why === undefined ? null : fillSay(why, frame, ruleset),
+    ...(chosen?.allow === undefined ? {} : { allow: chosen.allow }),
+  };
 }

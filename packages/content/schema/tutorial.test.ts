@@ -74,6 +74,15 @@ describe("tutorial lesson schema", () => {
     expect(fails(withStep({ when: { event: "somethingHappened" }, say: "x" }))).toBe(true);
     expect(fails(withStep({ when: { start: true }, say: "x", until: { event: "nope" } }))).toBe(true);
   });
+  it("takes `won` on the opening bid, and only as true", () => {
+    expect(fails(withStep({ when: { start: true }, say: "x", until: { event: "openingBid", won: true } }))).toBe(false);
+    expect(fails(withStep({ when: { start: true }, say: "x", until: { event: "openingBid", won: false } }))).toBe(true);
+  });
+  it("refuses `won` where nothing is won, as the box would never end", () => {
+    const until = { event: "influencePlaced", side: "sae", won: true };
+    expect(fails(withStep({ when: { start: true }, say: "x", until }))).toBe(true);
+    expect(fails(withStep({ when: { decision: "chooseCard", won: true }, say: "x" }))).toBe(true);
+  });
   it("refuses a trigger that mixes a Decision and an event, or a start that is not true", () => {
     expect(fails(withStep({ when: { decision: "chooseCard", event: "cardDrawn" }, say: "x" }))).toBe(true);
     expect(fails(withStep({ when: { start: false }, say: "x" }))).toBe(true);
@@ -125,7 +134,7 @@ describe("tutorial lesson schema", () => {
 describe("the piece of the screen a step explains (#781)", () => {
   const step = { when: { start: true }, say: "x" };
 
-  it.each(["hand", "status", "banner", "log", { region: "europe" }, { country: "mexico" }])(
+  it.each(["hand", "status", "banner", "log", { region: "europe" }, { country: "mexico" }, { inReach: "mexico" }])(
     "accepts %j, as content:check does",
     (piece) => {
       const parsed = lessonSchema.parse(withStep({ ...step, piece }));
@@ -150,12 +159,9 @@ describe("the piece of the screen a step explains (#781)", () => {
     expect(fails(withStep({ ...step, piece }))).toBe(true);
   });
 
-  it("is a step's alone: a variant or an aside may not carry it", () => {
+  it("is a step's alone: a variant may not carry it", () => {
     const variant = { if: [{ kind: "gameOver" }], say: "y" };
     expect(fails(withStep({ ...step, variants: [variant] }))).toBe(false);
     expect(fails(withStep({ ...step, variants: [{ ...variant, piece: "hand" }] }))).toBe(true);
-    const aside = { when: { event: "scoreChanged" }, before: "ch1", say: "z" };
-    expect(fails({ ...lesson, asides: [aside] })).toBe(false);
-    expect(fails({ ...lesson, asides: [{ ...aside, piece: "hand" }] })).toBe(true);
   });
 });

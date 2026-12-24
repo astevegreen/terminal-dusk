@@ -213,10 +213,11 @@ describe("each condition, picking its variant from a real game frame", () => {
         public: { ...start.view.public, status: { kind: "over", winner: "lio", reason: "score" } },
       },
     });
-    expect(fillLine(scoring, over, firstDeckRuleset)).toEqual({ variant: 0, text: "That's the coaching." });
+    expect(fillLine(scoring, over, firstDeckRuleset)).toEqual({ variant: 0, text: "That's the coaching.", why: null });
     expect(fillLine(scoring, start, firstDeckRuleset)).toEqual({
       variant: null,
       text: "That's the coaching. From here it's a normal game.",
+      why: null,
     });
   });
 
@@ -232,10 +233,12 @@ describe("each condition, picking its variant from a real game frame", () => {
     expect(fillLine(chapter1, noInfluence, firstDeckRuleset)).toEqual({
       variant: 0,
       text: "You can place next to the United States (Mexico, Cuba, Canada).",
+      why: null,
     });
     expect(fillLine(chapter1, start, firstDeckRuleset)).toEqual({
       variant: null,
       text: "You can place where you already have influence (Taiwan), next to it, or next to the United States (Mexico, Cuba, Canada).",
+      why: null,
     });
   });
 
@@ -276,8 +279,13 @@ describe("each condition, picking its variant from a real game frame", () => {
     expect(fillLine(line, start, firstDeckRuleset)).toEqual({
       variant: null,
       text: "With 4 points, the result equals your draw.",
+      why: null,
     });
-    expect(fillLine(line, rwanda, firstDeckRuleset)).toEqual({ variant: 0, text: "With 2 points, a result 2 below." });
+    expect(fillLine(line, rwanda, firstDeckRuleset)).toEqual({
+      variant: 0,
+      text: "With 2 points, a result 2 below.",
+      why: null,
+    });
   });
 
   it("picks the first variant whose conditions all hold, and keeps that variant's own allow", () => {
@@ -295,7 +303,7 @@ describe("each condition, picking its variant from a real game frame", () => {
         { if: [{ kind: "modifierInForce" as const, card: "e1-neu-001" }], say: "One.", allow },
       ],
     };
-    expect(fillLine(line, rwanda, firstDeckRuleset)).toEqual({ variant: 1, text: "One.", allow });
+    expect(fillLine(line, rwanda, firstDeckRuleset)).toEqual({ variant: 1, text: "One.", why: null, allow });
   });
 });
 

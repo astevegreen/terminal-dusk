@@ -55,7 +55,7 @@ export type {
   ReplayFrame,
   Submission,
 } from "./types.ts";
-export { skipTutorial, startTutorial, stepTutorial } from "./tutorial/runner.ts";
+export { okTutorial, skipTutorial, startTutorial, stepTutorial } from "./tutorial/runner.ts";
 export type { TutorialOutput, TutorialRunner } from "./tutorial/runner.ts";
 export { tutorialConfig } from "./tutorial/config.ts";
 export { neverStuck } from "./tutorial/fallback.ts";
