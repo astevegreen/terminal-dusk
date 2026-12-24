@@ -1,31 +1,49 @@
 // #1106: the 16 Era 1 cards with a fixed change of influence, in the words the owner approved on 24 Dec 2026
 // (docs/design/cards/overhaul-era-1.md). Their sentences pass the check the built cards must pass (fixedWords.ts), and
-// each fails once any of its amounts, sides, countries or directions is wrong. A card's other steps are left out of its
-// effect here.
+// each fails once any of its amounts, sides, roles, countries, directions or answers is wrong. Steps that change no
+// influence are left out of the effects here.
 import type { Side, Step } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
-import { fixedIn, wrongFixed } from "./test/fixedWords.ts";
+import { placedIn } from "./test/branches.ts";
+import { isFixed, wrongFixed } from "./test/fixedWords.ts";
 import { nameOf } from "./test/spendWords.ts";
 
 const add = (side: Side, country: string, amount: number): Step => ({ op: "addInfluence", side, country, amount });
 const lose = (side: Side, country: string, amount: number): Step => ({ op: "removeInfluence", side, country, amount });
-const asks = (who: Side | "both"): Step => ({ op: "choose", who, decision: { kind: "yesNo" }, bind: "v" }) as Step;
-const played = (then: Step[], other: Step[]): Step => ({
+/** `who` answers yes or no, then `yes` or `no`. */
+const asks = (who: Side, yes: Step[], no: Step[] = []): Step[] => [
+  { op: "choose", who, decision: { kind: "yesNo" }, bind: "v" },
+  { op: "if", cond: { op: "yes", var: "v" }, then: yes, else: no },
+];
+/** Both sides answer; `yes` says what each side that says yes does. */
+const asksBoth = (yes: (side: Side) => Step[]): Step[] => [
+  { op: "choose", who: "both", decision: { kind: "yesNo" }, bind: "v" },
+  ...(["lio", "sae"] as const).map((side): Step => ({
+    op: "if",
+    cond: { op: "yes", var: "v", side },
+    then: yes(side),
+    else: [],
+  })),
+];
+const played = (byLio: Step[], bySae: Step[]): Step => ({
   op: "if",
   cond: { op: "playedBy", side: "lio" },
-  then,
-  else: other,
+  then: byLio,
+  else: bySae,
 });
+
+const RWANDA = asksBoth((side) => [add(side, "rwanda", 1)]);
+const BROKER = [played([add("lio", "serbia", 1)], [add("sae", "serbia", 1)])];
 
 const APPROVED: readonly (readonly [string, Step[], string])[] = [
   [
     "Budapest Memorandum 1994",
-    [add("lio", "ukraine", 2), add("lio", "kazakhstan", 1), lose("lio", "ukraine", 1)],
-    "LIO adds 2 influence in Ukraine and 1 in Kazakhstan. Then SAE chooses whether to honour the assurances. Yes: SAE gets 1 point to use, and Escalation drops by 1. No: LIO loses 1 influence in Ukraine. Lasting: Hollow assurance.",
+    [add("lio", "ukraine", 2), add("lio", "kazakhstan", 1), ...asks("sae", [], [lose("lio", "ukraine", 1)])],
+    "LIO adds 2 influence in Ukraine and 1 in Kazakhstan. Then SAE chooses whether to honour the assurances. Yes: SAE gets 1 point to use, and Escalation drops by 1. No: LIO loses 1 influence in Ukraine, and Lasting: Hollow assurance.",
   ],
   [
     "NATO Enlargement 1999",
-    [add("lio", "poland", 2), add("sae", "belarus", 2)],
+    [add("lio", "poland", 2), ...asks("sae", [add("sae", "belarus", 2)])],
     "LIO adds 2 influence in Poland and gets 2 points to use on one action. Then SAE chooses whether to protest. Yes: SAE adds 2 influence in Belarus. No: SAE gets 1 point to use.",
   ],
   [
@@ -35,22 +53,27 @@ const APPROVED: readonly (readonly [string, Step[], string])[] = [
   ],
   [
     "Oslo Accords 1993",
-    [add("lio", "israel", 1), add("sae", "lebanon", 1)],
+    [add("lio", "israel", 1), ...asks("sae", [add("sae", "lebanon", 1)])],
     "LIO adds 1 influence in Israel. Then SAE chooses whether to back the spoilers. Yes: SAE adds 1 influence in Lebanon, and the score moves 1 towards LIO. No: Escalation drops by 1.",
   ],
   [
     "End of the Soviet Union 1991",
-    [add("lio", "ukraine", 2), add("lio", "estonia", 1), add("lio", "georgia", 1), add("sae", "kazakhstan", 2)],
+    [
+      add("lio", "ukraine", 2),
+      add("lio", "estonia", 1),
+      add("lio", "georgia", 1),
+      ...asks("sae", [add("sae", "kazakhstan", 2)]),
+    ],
     "The score moves 2 towards LIO (1 when SAE plays this). LIO adds 2 influence in Ukraine, and 1 each in Estonia and Georgia. SAE chooses whether to rebuild. Yes: SAE adds 2 in Kazakhstan. No: SAE gets 1 point to use. The card leaves the game after its event.",
   ],
   [
     "Kosovo War 1999",
-    [lose("sae", "serbia", 2), add("lio", "serbia", 3), add("sae", "serbia", 1)],
+    [lose("sae", "serbia", 2), add("lio", "serbia", 3), ...asks("sae", [add("sae", "serbia", 1)])],
     "SAE loses 2 influence in Serbia (or all it has), and LIO adds 3 there. Then SAE chooses whether to race for the airport. Yes: SAE adds 1 influence in Serbia. No: SAE gets 1 point to use. Either way, Lasting: Kosovo War.",
   ],
   [
     "Cuba's Special Period 1993",
-    [add("lio", "cuba", 1), lose("sae", "cuba", 1), add("lio", "cuba", 1)],
+    [add("lio", "cuba", 1), ...asks("sae", [], [lose("sae", "cuba", 1), add("lio", "cuba", 1)])],
     "LIO adds 1 influence in Cuba. Then SAE chooses whether to keep Havana afloat. Yes: SAE gets 1 point fewer each time it spends points this turn (never below 1). No: SAE loses 1 influence in Cuba, and LIO adds 1 more.",
   ],
   [
@@ -65,32 +88,37 @@ const APPROVED: readonly (readonly [string, Step[], string])[] = [
   ],
   [
     "Taiwan Strait Crisis 1996",
-    [lose("lio", "taiwan", 1), add("sae", "taiwan", 2)],
+    asks("lio", [], [lose("lio", "taiwan", 1), add("sae", "taiwan", 2)]),
     "Escalation rises by 1. Then LIO chooses whether to send the carriers. Yes: SAE gets 3 points to use on one action. No: LIO loses 1 influence in Taiwan, and SAE adds 2 there.",
   ],
   [
     "Korean Nuclear Crisis 1994",
-    [add("sae", "north-korea", 1), add("sae", "north-korea", 1), lose("lio", "japan", 1), add("sae", "south-korea", 1)],
-    "SAE adds 1 influence in North Korea. Then LIO chooses whether to make a deal. Yes: SAE adds 1 more there, and Escalation drops by 1. No: LIO loses 1 influence in Japan, SAE adds 1 in South Korea, and Escalation rises by 1. Lasting: Korean Crisis.",
+    [
+      add("sae", "north-korea", 1),
+      ...asks("lio", [add("sae", "north-korea", 1)], [lose("lio", "japan", 1), add("sae", "south-korea", 1)]),
+    ],
+    "SAE adds 1 influence in North Korea. Then LIO chooses whether to make a deal. Yes: SAE adds 1 more there, and Escalation drops by 1. No: LIO loses 1 influence in Japan, SAE adds 1 in South Korea, Escalation rises by 1, and Lasting: Korean Crisis.",
   ],
   [
     "Rwandan Genocide 1994",
-    [asks("both"), add("lio", "rwanda", 1), add("sae", "rwanda", 1)],
-    "Both sides secretly choose whether to send help. Help: that side adds 1 influence in Rwanda, then gets 1 point fewer each time it spends points this turn (never below 1). If Intervention fatigue is lasting, LIO gets 2 points fewer each time instead.",
+    RWANDA,
+    "Both sides secretly choose whether to send help. Help: that side adds 1 influence in Rwanda, then gets 1 point fewer each time it spends points this turn (never below 1). If Intervention fatigue is lasting and LIO helps, LIO gets 2 points fewer each time instead.",
   ],
   [
     "Asian Financial Crisis 1997",
-    [asks("both"), add("lio", "south-korea", 3), add("sae", "south-korea", 3)],
+    asksBoth((side) => [add(side, "south-korea", 3)]),
     "Both sides secretly choose whether to bail out South Korea. Bail out: that side adds 3 influence there. Refuse: that side gets 2 points to use on one action.",
   ],
   [
     "Srebrenica and Dayton 1995",
-    [played([add("lio", "serbia", 1)], [add("sae", "serbia", 1)])],
+    BROKER,
     "Each side gets 1 point fewer each time it spends points this turn (never below 1). Then the side that plays this brokers the peace: it adds 1 influence in Serbia, and Escalation drops by 1.",
   ],
   [
     "South Africa Votes 1994",
-    [asks("both"), add("lio", "south-africa", 3), add("sae", "south-africa", 3)],
+    asksBoth((side) => [
+      { op: "if", cond: { op: "atLeast", var: "d", value: 4 }, then: [add(side, "south-africa", 3)] },
+    ]),
     "Both sides secretly choose whether to court the new government. Then draw from the playing side's deck. Court: on 4 or more, that side adds 3 influence in South Africa. Hold back: that side gets 2 points for placing influence.",
   ],
   [
@@ -109,6 +137,7 @@ const each = (text: string, pattern: RegExp, to: (match: string) => string): str
   [...text.matchAll(pattern)].map((m) => text.slice(0, m.index) + to(m[0]) + text.slice(m.index + m[0].length));
 
 const VERB = "(?= (?:adds|loses) )";
+const ROLES = ["LIO", "SAE", "each side", "that side", "its rival", "the side that plays this"];
 
 describe("the approved Era 1 sentences about fixed influence", () => {
   it.each(APPROVED)("%s passes, with 'gains' for 'adds' too", (_, effect, text) => {
@@ -116,30 +145,75 @@ describe("the approved Era 1 sentences about fixed influence", () => {
     expect(wrong(effect, text.replaceAll(/\badds\b/g, "gains"))).toEqual([]);
   });
 
-  it.each(APPROVED)("%s fails with any one amount, side, country or direction wrong", (_, effect, text) => {
+  it.each(APPROVED)("%s fails with any one amount, side, role, country or direction wrong", (_, effect, text) => {
     const amounts = each(text, /\b\d+(?= (?:influence|more|there|each in|in [A-Z]))/g, (n) => String(Number(n) + 1));
-    const sides = each(text, new RegExp(`\\b(?:LIO|SAE)${VERB}`, "g"), (side) => (side === "LIO" ? "SAE" : "LIO"));
-    const roles = each(text, new RegExp(`\\b(?:[Ee]ach side|that side|it)${VERB}`, "g"), () => "LIO");
-    const names = [...new Set(fixedIn(effect).map((step) => nameOf(step.country)))];
+    const subjects = ROLES.flatMap((role) =>
+      each(text, new RegExp(`\\b(?:LIO|SAE|[Ee]ach side|that side|it)${VERB}`, "g"), (was) =>
+        was.toLowerCase() === role.toLowerCase() || (was === "it" && role === "the side that plays this") ? "" : role,
+      ),
+    ).filter((changed) => !/[:.,] {2}|^ /.test(changed));
+    const names = [...new Set(placedIn(effect, isFixed).map(({ step }) => nameOf(step.country)))];
     const countries = each(text, new RegExp(names.join("|"), "g"), () => "Vietnam");
     const directions = each(text, /\b(?:adds|loses)\b/g, (verb) => (verb === "adds" ? "loses" : "adds"));
     expect(amounts.length).toBeGreaterThan(0);
-    expect(sides.length + roles.length).toBeGreaterThan(0);
+    expect(subjects.length).toBeGreaterThanOrEqual(ROLES.length - 1);
     expect(countries.length).toBeGreaterThan(0);
-    for (const changed of [...amounts, ...sides, ...roles, ...countries, ...directions]) {
+    for (const changed of [...amounts, ...subjects, ...countries, ...directions]) {
       expect(wrong(effect, changed), changed).not.toEqual([]);
     }
   });
 
-  it.each(APPROVED)("%s fails with any one change left out of the effect", (_, effect, text) => {
-    effect.forEach((step, i) => {
-      if (step.op !== "addInfluence" && step.op !== "removeInfluence") return;
-      expect(wrong(effect.toSpliced(i, 1), text)).toEqual(["player: false"]);
-    });
+  it("each of them that says a change under 'Yes' or 'No' fails with the two answers swapped", () => {
+    const swap = (text: string) => text.replace("Yes: ", "XX").replace("No: ", "Yes: ").replace("XX", "No: ");
+    const answered = APPROVED.filter(([, , text]) => text.includes("Yes: "));
+    expect(answered).toHaveLength(8);
+    for (const [name, effect, text] of answered) expect(wrong(effect, swap(text)), name).toContain("player: false");
   });
 });
 
-describe("a short form that doesn't say for certain what changes fails", () => {
+describe("a role in a player text means the branch each side's change is in", () => {
+  const broker = "Then the side that plays this brokers the peace: it adds 1 influence in Serbia.";
+  const help = "Help: that side adds 1 influence in Rwanda.";
+  const both = [add("lio", "serbia", 1), add("sae", "serbia", 1)];
+  it.each<[string, Step[], string]>([
+    ["'each side' when only the one that plays the card adds", BROKER, "Each side adds 1 influence in Serbia."],
+    ["the side that plays it, when the rival adds", [played([both[1]!], [both[0]!])], broker],
+    ["the side that plays it, when both add", [...both, played([], [])], broker],
+    [
+      "both sides by name, when only the one that plays it adds",
+      BROKER,
+      "LIO adds 1 influence in Serbia. SAE adds 1 influence in Serbia.",
+    ],
+    ["'each side' when only the ones that help add", RWANDA, "Help: each side adds 1 influence in Rwanda."],
+    ["'its rival' when the helper adds", RWANDA, "Help: its rival adds 1 influence in Rwanda."],
+    [
+      "'that side' when both add whatever they answer",
+      [...asksBoth(() => []), ...both],
+      "Help: that side adds 1 influence in Serbia.",
+    ],
+    [
+      "'that side' when the rival of the helper adds",
+      asksBoth((side) => [add(side === "lio" ? "sae" : "lio", "rwanda", 1)]),
+      help,
+    ],
+    ["'the side that refused' when the helper adds", RWANDA, "The side that refused adds 1 influence in Rwanda."],
+    ["a role only one side's branch meets", RWANDA.slice(0, 2), help],
+  ])("%s fails", (_, effect, text) => {
+    expect(wrong(effect, text)).toContain("player: false");
+  });
+
+  it("a change for one side's play says so, and 'its rival' is the other side in each branch", () => {
+    const when =
+      "When LIO plays this: LIO adds 1 influence in Serbia. When SAE plays this: SAE adds 1 influence in Serbia.";
+    expect(wrong(BROKER, when)).toEqual([]);
+    const crossed = when.replace("LIO plays", "XX plays").replace("SAE plays", "LIO plays").replace("XX", "SAE");
+    expect(wrong(BROKER, crossed)).toContain("player: false");
+    const rival = asksBoth((side) => [add(side === "lio" ? "sae" : "lio", "rwanda", 1)]);
+    expect(wrong(rival, "Help: its rival adds 1 influence in Rwanda.")).toEqual([]);
+  });
+});
+
+describe("words that don't say for certain what changes fail", () => {
   const lio = (country: string, amount = 1) => add("lio", country, amount);
   it.each<[string, Step[], string]>([
     [
@@ -162,19 +236,14 @@ describe("a short form that doesn't say for certain what changes fails", () => {
     ["no country at all", [lio("poland"), lio("poland")], "LIO adds 1 influence in Poland. LIO adds 1 influence."],
     ["an amount of nothing named yet", [lio("poland")], "LIO adds 1 in Poland."],
     ["all a side has, for influence added", [lio("poland")], "LIO adds 1 influence in Poland (or all it has)."],
-    ["'that side' on a card that doesn't ask both", [lio("poland")], "That side adds 1 influence in Poland."],
-    [
-      "the side that plays it, on a card that doesn't check",
-      [lio("poland")],
-      "The side that plays this adds 1 influence in Poland.",
-    ],
     ["'it' with no side named", [lio("poland")], "It adds 1 influence in Poland."],
-    [
-      "a role that only one side's answer meets",
-      [asks("both"), lio("poland")],
-      "That side adds 1 influence in Poland.",
-    ],
+    ["one of two sides", [lio("poland")], "SAE or LIO adds 1 influence in Poland."],
     ["another verb", [lio("poland")], "LIO places 1 influence in Poland."],
+    ["a further amount in a region", [lio("ukraine", 2)], "LIO adds 2 influence in Ukraine and 1 in Europe."],
+    ["a further country without an amount", [lio("estonia")], "LIO adds 1 influence in Estonia and in Georgia."],
+    ["a further amount 'to' a country", [lio("ukraine", 2)], "LIO adds 2 influence in Ukraine and 1 to Kazakhstan."],
+    ["a claim in other words", [], "SAE's influence in Ukraine drops by 1."],
+    ["a number in words", [], "LIO gets two influence in Poland."],
   ])("%s", (_, effect, text) => {
     expect(wrong(effect, text)).toContain("player: false");
   });

@@ -1,7 +1,8 @@
 // #1106, plan step 3c: a card that adds or removes influence says it, side, amount and country, in its rules text and
-// its player text (fixedWords.ts), and no text claims a change the effect lacks. Every card of the game is
-// checked; no real card has such a step yet, so test cards prove the check, and fixedWordingEra1.test.ts tries the approved sentences. rulesInOrder.test.ts ties each change to
-// its branch.
+// its player text (test/fixedWords.ts), and no text claims a change the effect lacks. Every card of the game is checked;
+// no real card has such a step yet, so test cards prove the check, and fixedWordingEra1.test.ts tries the approved
+// sentences. Each change is tied to its branch: in the rules text by rulesInOrder.test.ts, and in the player text by
+// test/branches.ts.
 import type { Step } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { FIRST_DECK_CARDS } from "./firstDeckRules.ts";
@@ -68,12 +69,15 @@ describe("the words of a fixed change of influence", () => {
     expect(wrongFixed(twice)).toEqual(["rules: false", "player: false"]);
   });
 
-  it("takes a role for the side in the player text only on a card that asks both sides", () => {
+  it("takes a role for the side in the player text only where each side's own answer brings its change", () => {
     const steps = [remove("lio", "poland", 1), remove("sae", "poland", 1)];
-    const both = { op: "choose", who: "both", decision: { kind: "yesNo" }, bind: "a" } as Step;
+    const both: Step = { op: "choose", who: "both", decision: { kind: "yesNo" }, bind: "a" };
+    const refused = steps.map((step, i): Step => {
+      return { op: "if", cond: { op: "yes", var: "a", side: i === 0 ? "lio" : "sae" }, then: [], else: [step] };
+    });
     const rules = "Remove 1 LIO influence from Poland. Remove 1 SAE influence from Poland.";
     const role = "The side that refused loses 1 influence in Poland.";
-    expect(wrongFixed(card([both, ...steps], rules, role))).toEqual([]);
+    expect(wrongFixed(card([both, ...refused], rules, role))).toEqual([]);
     expect(wrongFixed(card(steps, rules, role))).toContain("player: missing");
   });
 });

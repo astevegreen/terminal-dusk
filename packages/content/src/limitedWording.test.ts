@@ -128,6 +128,15 @@ describe("the words of a spend's limits", () => {
         expect(wrongLimits(card([swap], rules, player.replace(from, to))), from).toContain("player: missing");
       }
     }
+    // The smaller first would not say that the 2 go on one action.
+    const turned = `SAE gets 1 point to use ${where} (2 when SAE plays this).`;
+    expect(wrongLimits(card([swap], rules, turned))).toContain("player: missing");
+    // A condition or a timing inside a branch is no plain swap.
+    const lasting: Step = { op: "if", cond: { op: "has", marker: "proxy war" }, then: [at(1)] };
+    const late: Step = { op: "trigger", hook: "turnEnd", do: [at(1)], duration: { kind: "turnEnd" } };
+    for (const then of [[lasting], [late]]) {
+      expect(wrongLimits(card([{ ...swap, then }], rules, player))).toContain("player: missing");
+    }
     // One amount alone, and a swap the effect lacks.
     const bare = `SAE gets 2 points to use on one action ${where}.`;
     expect(wrongLimits(card([swap], rules, bare))).toEqual(["player: missing"]);
