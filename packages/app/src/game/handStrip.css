@@ -130,6 +130,19 @@
   font-weight: bold;
   line-height: 1.15;
 }
+/* The points, then the card's marks (#1106): an icon each, told apart by shape, in the text's colour. */
+.game .strip-chip-top {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: calc(3 * var(--ui-px));
+  max-width: 100%;
+}
+.game .strip-chip-top > svg {
+  flex: none;
+  width: var(--type-xs);
+  height: var(--type-xs);
+}
 /* Points that are not the printed value now (#914): underlined, the reason in the tooltip and on the open card. */
 .game .strip-chip-points[data-changed="true"] {
   text-decoration: underline;
