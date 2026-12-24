@@ -16,7 +16,7 @@ era's file changes when the owner approves that era's new cards.
    each era.
 4. **Mexico's card is the Mexican Drug War.**
 5. **The rest of the agreed event list is approved** (the roster below).
-6. **A test-only game** will have hands of 6, an opening card and 3 plays a turn. The real game stays at hands of 8 and
+6. **A test-only game** will have hands of 6, a lead card and 3 plays a turn. The real game stays at hands of 8 and
    2 plays, with no discard at an era's start, until the owner has played the test game.
 7. **The card face shows more:** the card's history, its era's name, and small badges.
 8. **Once-only cards:** today's six (Desert Storm Coalition, Handover of Hong Kong, Big Bang Enlargement 2004, Olympic
