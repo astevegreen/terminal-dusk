@@ -6,7 +6,7 @@
 import { expect } from "@playwright/test";
 import type { ElementHandle, Locator, Page } from "@playwright/test";
 import { closeOpeningPanel, endScoringWalk } from "./holds.ts";
-import { mapForm, tapMiddle } from "./mapTaps.ts";
+import { mapForm, steadyMap, tapMiddle } from "./mapTaps.ts";
 
 // What holds the next move back, and the waits past it, live in holds.ts; the tests import them from here too.
 export {
@@ -191,6 +191,7 @@ async function wholeMap(page: Page, button: Locator): Promise<void> {
  * moment it answered and whether the answer was taken; not taken, and not tapped, when the zoom left it covered.
  */
 export async function tapCountry(page: Page, button: Locator): Promise<{ box: Box; taken: boolean }> {
+  await steadyMap(page);
   const area = await page.getByTestId("map-area").locator(".dm-view").boundingBox();
   if (area === null) throw new Error("no drawn map");
   const box = await button.boundingBox();

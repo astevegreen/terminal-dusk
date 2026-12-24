@@ -65,7 +65,7 @@ export function controlMap(
     return { left, top };
   };
   let stood = corner();
-  let before: (Before & { until: number }) | null = null;
+  let before: (Before & { until: number; after: View | null }) | null = null;
   let form: MarkerForm = "plaque";
   /** The view when it last settled, and whether it showed the whole map then. */
   let settledView: View | null = null;
@@ -161,7 +161,7 @@ export function controlMap(
     if (!hasSize(now)) return;
     const was = saved.current;
     if (was !== null && hasSize(shownOn) && shownOn.h !== now.h)
-      before = { view: was, ...stood, until: performance.now() + RESIZE_TAP_GUARD_MS };
+      before = { view: was, ...stood, until: performance.now() + RESIZE_TAP_GUARD_MS, after: null };
     stood = corner();
     // Whether it showed the whole map as it last settled, and has not moved since (a wheel run or a pinch still going
     // keeps its zoom): worked out again now, the old screen's whole map would use the new screen's plaque size from the
@@ -170,6 +170,7 @@ export function controlMap(
       was === null || !hasSize(shownOn) || (settledWhole && settledView !== null && sameView(was, settledView));
     measure();
     showSettled(wasWhole ? wholeOn(now) : clampView(was, bounds()));
+    if (before !== null) before.after = saved.current;
   };
 
   /** The player moves the map: no region is aimed at now, so the notes (#972) stand below the header again (#988). */
@@ -306,7 +307,9 @@ export function controlMap(
     top,
     plaque,
     badge,
-    before: () => (before !== null && performance.now() < before.until ? before : null),
+    // Only while the map is where the new height left it: a tap after a zoom or a drag was aimed at what that showed.
+    before: () =>
+      before !== null && before.after === saved.current && performance.now() < before.until ? before : null,
     resize,
     dispose: () => {
       clearTimeout(wheelTimer);

@@ -59,8 +59,8 @@ export type MapControl = {
   plaque: () => Size;
   /** A badge's size on screen now, in CSS px, from the stylesheet (it grows on a big screen, #879). */
   badge: () => Size;
-  /** Where the map stood until its height changed less than RESIZE_TAP_GUARD_MS ago, or null: what a finger already on
-   *  its way was aimed at. */
+  /** Where the map stood until its height changed less than RESIZE_TAP_GUARD_MS ago, or null, also once the map has
+   *  moved since: what a finger already on its way was aimed at. */
   before: () => Before | null;
   /** Fits the view to the map area's new size: still the whole map if it was, otherwise within the clamps. */
   resize: () => void;

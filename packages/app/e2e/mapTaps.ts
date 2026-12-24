@@ -3,6 +3,7 @@
 // 44 px each way), so on a zoomed-out map the countries cover much of each region. The wrapper says which form shows
 // and whether the view is the whole map, once the view settles (mapControl.ts).
 import type { Locator, Page } from "@playwright/test";
+import { RESIZE_TAP_GUARD_MS } from "../src/game/map/mapControl.ts";
 
 export type MapForm = { form: "plaque" | "badge"; whole: boolean };
 
@@ -35,9 +36,41 @@ export async function fingerTap(page: Page, x: number, y: number): Promise<void>
   }
 }
 
+/**
+ * Waits until the map area has kept its height for longer than the app's tap guard. For RESIZE_TAP_GUARD_MS after the
+ * height changes the app drops a tap aimed where another country stood before; no person re-aims that fast, but a test
+ * does, and its tap would be lost. A new height can also turn plaques into badges, so a test that reads the form first
+ * waits here before it reads. The first call on a map watches its height from then on, so later calls seldom wait.
+ */
+export async function steadyMap(page: Page): Promise<void> {
+  await page.evaluate(async (guard) => {
+    type Watched = Element & { heightChangedAt?: number };
+    const changedAt = (): number | undefined => {
+      const view: Watched | null = document.querySelector('[data-testid="map-area"] .dm-view');
+      if (view === null) return undefined;
+      if (view.heightChangedAt === undefined) {
+        let height = view.clientHeight;
+        view.heightChangedAt = performance.now();
+        new ResizeObserver(() => {
+          if (view.clientHeight === height) return;
+          height = view.clientHeight;
+          view.heightChangedAt = performance.now();
+        }).observe(view);
+      }
+      return view.heightChangedAt;
+    };
+    for (let at = changedAt(); at !== undefined; at = changedAt()) {
+      const left = at + guard - performance.now();
+      if (left <= 0) return;
+      await new Promise((done) => setTimeout(done, left));
+    }
+  }, RESIZE_TAP_GUARD_MS + 50);
+}
+
 /** Taps the middle of `target` with a finger: where two countries' targets overlap there, the app sends the tap to the
  *  nearer centre, which is this one. */
 export async function tapMiddle(page: Page, target: Locator): Promise<void> {
+  await steadyMap(page);
   const box = await target.boundingBox();
   if (box === null) throw new Error("nothing to tap");
   await fingerTap(page, box.x + box.width / 2, box.y + box.height / 2);

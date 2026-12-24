@@ -250,4 +250,14 @@ describe("where the map stood before its height changed, for a tap already on it
     now += RESIZE_TAP_GUARD_MS;
     expect(control.before()).toBeNull();
   });
+
+  it("is forgotten once the map zooms, so the tap after the zoom is not checked against the map before it", () => {
+    vi.spyOn(performance, "now").mockImplementation(() => 1000);
+    const { viewport, control } = setUp();
+    viewport.clientHeight = 200;
+    control.resize();
+    expect(control.before()).not.toBeNull();
+    expect(control.frame({ x: 0, y: 0, w: 100, h: 60 }, "europe")).toBe(true);
+    expect(control.before()).toBeNull();
+  });
 });
