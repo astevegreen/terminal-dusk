@@ -10,12 +10,13 @@ import { boardValue } from "./evaluate.ts";
 import { scoredAnswers } from "./medium.ts";
 import { seededRandom } from "./random.ts";
 import { rollout } from "./rollout.ts";
+import { crisisCost } from "./safety.ts";
 import { newSixRegionMapGame, testMap } from "./test/mapGames.ts";
 import { firstWaiting, playEasy } from "./test/playEasy.ts";
 import { applyTo, dealGame, ninetyCards } from "./test/testGames.ts";
 import type { TestState } from "./test/testGames.ts";
 import { MEDIUM_WEIGHTS } from "./weights/medium.ts";
-import { CRISIS_ON_BOARD, scoreLean, standingValue } from "./worth.ts";
+import { CRISIS_ON_BOARD, crisisBeyondScore, leanAfter, scoreLean, standingValue } from "./worth.ts";
 
 const QUIET = { ...MEDIUM_WEIGHTS, noise: 0 };
 /** Every third card asks LIO a yes/no; the rest spend 1 point for each side. */
@@ -136,5 +137,21 @@ describe("the score track in Medium's answers", () => {
       },
     });
     expect(reached).toBeGreaterThan(0);
+  });
+
+  it("an era's scoring is left out too, and a crisis is charged in full where no track moves", () => {
+    const pub = at(start(1), 2).public;
+    const moved = (from: number, to: number) => ({ kind: "scoreChanged", visibility: "public", from, to }) as const;
+    const scored = { kind: "regionScored", visibility: "public", region: "europe", lio: 0, sae: 4 } as const;
+    // The answer moves the track from 2 to 3; the era's scoring then takes it to 7.
+    const events = [moved(2, 3), scored, moved(3, 7)];
+    expect(SIDES.map((side) => leanAfter(pub, events, side))).toEqual([-3, 3]);
+    const unscored = { ...pub };
+    delete unscored.score;
+    for (const side of SIDES) {
+      const loss = crisisCost(pub, side);
+      expect(crisisBeyondScore(pub, side, QUIET)).toBeCloseTo((QUIET.crisis - QUIET.region) * loss);
+      expect(crisisBeyondScore(unscored, side, QUIET)).toBeCloseTo(QUIET.crisis * loss);
+    }
   });
 });
