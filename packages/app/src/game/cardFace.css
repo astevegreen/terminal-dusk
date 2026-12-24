@@ -4,7 +4,7 @@
    status strip and the hand strip at 844x390 and at 1280x800. Every size and colour is a variable on .game, or on the Codex
    (codex/codex.css) that shows the same face, so the era themes restyle the face without moving it. */
 :is(.game, .codex) {
-  --card-w: min(calc(640 * var(--ui-px)), calc(100cqw - calc(16 * var(--ui-px))));
+  --card-w: min(calc(720 * var(--ui-px)), calc(100cqw - calc(16 * var(--ui-px))));
   --card-w-long: min(calc(720 * var(--ui-px)), calc(100cqw - calc(16 * var(--ui-px))));
   --card-w-longest: min(calc(820 * var(--ui-px)), calc(100cqw - calc(16 * var(--ui-px))));
   --card-type: var(--type-base);
