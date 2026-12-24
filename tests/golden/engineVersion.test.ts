@@ -4,12 +4,14 @@
 //
 // The games use a frozen copy of the shipped cards and setups (engineVersionGames.json; its third setup brings the later
 // eras in early, so short games meet every card), never the live ones: a card change is the content hash's job. The fingerprint reads a named list of facts about each move, never the whole
-// state or the events, so a new step no card uses, or a new optional field, leaves it alone. It is a plain value, not
+// state or the events, so a new step no card uses, or a new optional field, leaves it alone. (A new field that existing
+// play fills in is different for a match in progress: give it a new version by naming it in the facts.) It is a plain value, not
 // a snapshot, so `pnpm golden:update` cannot change it: put the value the failure prints into engineVersion.ts, and
 // only for an intended rules change.
 import { FIRST_DECK_RULESET } from "@terminal-dusk/content/first-deck";
-import { ENGINE_VERSION, apply, createGame, legalAnswers, seedHash } from "@terminal-dusk/engine";
-import type { AnswerValue, GameState, Ruleset, Setup } from "@terminal-dusk/engine";
+import { era1FreeConfig, firstDeckConfig, scenario2025To2027Config } from "@terminal-dusk/host/first-deck";
+import { ENGINE_VERSION, SIDES, apply, createGame, legalAnswers, seedHash } from "@terminal-dusk/engine";
+import type { Answer, AnswerValue, GameState, Ruleset, Setup } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { seededRng } from "../fuzz/random.ts";
 import type { Rng } from "../fuzz/random.ts";
@@ -22,6 +24,8 @@ const { map } = frozen;
 const easyRace = { ...map.techRace, success: 1, steps: map.techRace.steps.map((step) => ({ ...step, cost: 1 })) };
 const MAPS = [map, { ...map, techRace: easyRace }] as unknown as NonNullable<Setup["map"]>[];
 const GAMES = 90;
+/** Every this many recorded facts, the game also tries each way the host itself can end it. */
+const ENDINGS_EVERY = 45;
 const TIME_LIMIT = 120_000;
 
 /** Every legal answer as text, sorted, so a new order of the same answers is not a rules change. */
@@ -46,14 +50,33 @@ function pick(rng: Rng, legal: readonly string[]): string {
 
 /** The facts of one position that say how the rules went. Named one by one, so a new field never joins by itself. */
 function factsOf({ public: p, private: hidden, secret }: GameState): unknown {
-  const { turn, playsMade, inPlay, inPlayBy, discard, removed, status, markers, escalation, score, era } = p;
+  const { turn, playsMade, inPlay, inPlayBy, discard, removed, markers, escalation, score, era } = p;
+  const { status, techRace: race, credibility, credibilityTurn: count } = p;
   return [
-    [turn, playsMade, inPlay, inPlayBy, discard, removed, status, markers],
-    [escalation, score, era, p.influence?.map(({ country, lio, sae }) => [country, lio, sae])],
-    [p.techRace, p.credibility, p.modifiers.length, p.triggers.length],
-    [hidden.lio.hand, hidden.sae.hand, secret.deck],
+    [turn, playsMade, inPlay, inPlayBy, discard, removed, markers, escalation, score, era],
+    status.kind === "over" ? [status.winner, status.reason] : status.kind,
+    p.influence?.map(({ country, lio, sae }) => [country, lio, sae]),
+    [race?.marker, race?.reached, race?.bonus, race?.attempted, credibility?.lio, credibility?.sae],
+    [count?.highest, count?.answered, count?.target, count?.excused, p.modifiers.length, p.triggers.length],
+    [hidden.lio.hand, hidden.lio.knowledge, hidden.sae.hand, hidden.sae.knowledge, secret.deck],
   ];
 }
+
+/** Every answer the host itself can give: either side resigning, and each way a deadline can end a game. */
+const SYSTEM_ANSWERS: readonly Answer[] = [
+  ...SIDES.map((side): Answer => ({ system: "resign", side })),
+  ...SIDES.map((side): Answer => ({ system: "timeout", side })),
+  { system: "timeout", side: "both" },
+  ...SIDES.map((side): Answer => ({ system: "timeout", side: "both", covered: side })),
+  ...SIDES.map((side): Answer => ({ system: "timeout", side: "both", stuck: side })),
+];
+
+/** How each system answer would end the game from `state`, or the code it is refused with. The game goes on. */
+const endingsAt = (state: GameState): unknown[] =>
+  SYSTEM_ANSWERS.map((answer) => {
+    const ended = apply(RULESET, state, answer);
+    return ended.ok ? factsOf(ended.value.state) : ended.error.code;
+  });
 
 type Played = { facts: string; events: Set<string> };
 
@@ -74,7 +97,12 @@ function play(n: number): Played {
     const { id, side, kind } = decision;
     const legal = legalTexts(state, side);
     const chosen = pick(rng, legal);
-    const next = apply(RULESET, state, { decisionId: id, side, value: JSON.parse(chosen) as AnswerValue });
+    if (facts.length % ENDINGS_EVERY === 1) facts.push(endingsAt(state));
+    const answer: Answer = { decisionId: id, side, value: JSON.parse(chosen) as AnswerValue };
+    // In some games the host answers for LIO at the opening, which excuses nothing, and on every other turn, which does.
+    const { opening, turn } = state.public;
+    const covered = n % 5 === 4 && side === "lio" && (opening !== undefined || turn % 2 === 0);
+    const next = apply(RULESET, state, covered ? { ...answer, standIn: true } : answer);
     if (!next.ok) throw new Error(`answer refused: ${next.error.code}`);
     state = next.value.state;
     state.public.inPlay.forEach((card, i) => state.public.inPlayBy[i] && events.add(card));
@@ -92,12 +120,16 @@ function partsOf(value: unknown, path = ""): string[] {
   if (value === null || typeof value !== "object") return [];
   const object = value as Record<string, unknown>;
   const at = typeof object["op"] === "string" ? object["op"] : path;
-  const named = ["kind", "hook", "chosenBy", "side", "who"];
+  const named = ["kind", "hook", "chosenBy", "side", "who", "id"];
   return Object.entries(object).flatMap(([key, v]) => [
     named.includes(key) && typeof v === "string" ? `${at}.${key}=${v}` : `${at}.${key}`,
     ...partsOf(v, `${at}.${key}`),
   ]);
 }
+
+/** Every option of a setup, by its path, with a side's ability named; not the ids of its countries and regions. */
+const optionsOf = (setup: Partial<Setup>): string[] =>
+  partsOf(setup).map((part) => (part.startsWith(".abilities") ? part : part.replace(/=.*/, "")));
 
 describe("the engine version", () => {
   it(
@@ -116,5 +148,13 @@ describe("the engine version", () => {
     const covered = new Set(partsOf(RULESET.cards.map((card) => [card.effect, { flags: card.flags }])));
     const used = partsOf(FIRST_DECK_RULESET.cards.map((card) => [card.effect, { flags: card.flags }]));
     expect([...new Set(used)].filter((part) => !covered.has(part))).toEqual([]);
+  });
+
+  it("covers every option a shipped setup uses: a first use adds it to engineVersionGames.json", () => {
+    const covered = new Set([...SETUPS, { map }].flatMap((setup) => optionsOf(setup)));
+    const used = [firstDeckConfig(), era1FreeConfig(), scenario2025To2027Config()].flatMap(({ setup }) =>
+      optionsOf(setup),
+    );
+    expect([...new Set(used)].filter((option) => !covered.has(option))).toEqual([]);
   });
 });

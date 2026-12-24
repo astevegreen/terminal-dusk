@@ -3,7 +3,7 @@
 // stays: a game saved on a device or played online names the rules it started with, and never runs on under others.
 // Words are left out (card names, rules text, history, art, and the names in a setup), so changing them keeps the id.
 import { ENGINE_VERSION, seedHash } from "@terminal-dusk/engine";
-import type { CardDef, RulesetId } from "@terminal-dusk/engine";
+import type { Ruleset, RulesetId } from "@terminal-dusk/engine";
 
 /** `value` as JSON with every object's keys in order, so the order a file lists them in never matters. */
 export function canonicalJson(value: unknown): string {
@@ -26,10 +26,11 @@ function withoutNames(value: unknown): unknown {
 }
 
 /**
- * The id of the ruleset `prefix` with these cards and the setups its games start from. The cards count in their order,
- * because the draw pile is shuffled from it. A marker's label counts too: cards ask for it by its label.
+ * `ruleset`'s id: its own id as the first part, then the engine's version, then the hash of everything else in it and of
+ * the setups its games start from. The cards count in their order, because the draw pile is shuffled from it. A marker's
+ * label counts too: cards ask for it by its label.
  */
-export function rulesetIdOf(prefix: string, cards: readonly CardDef[], setups: readonly unknown[]): RulesetId {
-  const content = seedHash(canonicalJson({ cards, setups: setups.map(withoutNames) })).slice(0, 12);
-  return `${prefix}-${ENGINE_VERSION}-${content}`;
+export function rulesetIdOf({ id, ...rules }: Ruleset, setups: readonly unknown[]): RulesetId {
+  const content = seedHash(canonicalJson({ ...rules, setups: setups.map(withoutNames) })).slice(0, 12);
+  return `${id}-${ENGINE_VERSION}-${content}`;
 }

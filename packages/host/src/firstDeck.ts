@@ -45,7 +45,7 @@ export const FIRST_DECK_SETUPS = [
  */
 export const firstDeckRuleset: Ruleset = {
   ...FIRST_DECK_RULESET,
-  id: rulesetIdOf(FIRST_DECK_RULESET.id, FIRST_DECK_RULESET.cards, FIRST_DECK_SETUPS),
+  id: rulesetIdOf(FIRST_DECK_RULESET, FIRST_DECK_SETUPS),
 };
 export { cardName as firstDeckCardName };
 

@@ -9,7 +9,7 @@ import { canonicalJson, rulesetIdOf } from "./rulesetId.ts";
 
 const { cards } = firstDeckRuleset;
 const idOf = (defs: readonly CardDef[], setups: readonly unknown[] = FIRST_DECK_SETUPS) =>
-  rulesetIdOf("first-deck", defs, setups);
+  rulesetIdOf({ id: "first-deck", cards: defs }, setups);
 /** The first deck's id with its first card changed. */
 const idWithFirst = (change: Partial<CardDef>) => idOf([{ ...cards[0]!, ...change }, ...cards.slice(1)]);
 /** The first deck's id with its first setup (the base game) changed. */
@@ -61,6 +61,11 @@ describe("the first deck's ruleset id", () => {
   it("changes when a card joins, leaves or moves in the deck", () => {
     const ids = [idOf(cards.slice(1)), idOf([...cards, { ...cards[0]!, id: "new" }]), idOf([...cards].reverse())];
     expect(new Set([firstDeckRuleset.id, ...ids]).size).toBe(4);
+  });
+
+  it("changes with the ruleset's step limit", () => {
+    const limited = rulesetIdOf({ id: "first-deck", cards, limits: { stepBudget: 5 } }, FIRST_DECK_SETUPS);
+    expect(limited).not.toBe(firstDeckRuleset.id);
   });
 
   it("changes with a game's length, plays, hand size or map", () => {
