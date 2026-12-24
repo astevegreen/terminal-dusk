@@ -17,7 +17,7 @@ approved, it moves into [era-1.md](../../design/cards/era-1.md). The owner's ans
 
 - **Kept 14, reworked 9, new 6.** The numbers of the six cards that go out (e1-lio-012, e1-sae-008, e1-sae-009,
   e1-sae-011, e1-sae-013, e1-neu-006) are never used again.
-- **On the map:** 16 of the 29 act on named countries, 24 countries in all: 7 LIO, 4 SAE and 5 neutral cards. Every
+- **On the map:** 16 of the 29 act on named countries, 23 countries in all: 7 LIO, 4 SAE and 5 neutral cards. Every
   region has at least one.
 - **Score:** 6 cards can move the score, five of them by 1 and End of the Soviet Union by 2.
 - **Once-only:** Maastricht Treaty, Desert Storm Coalition, End of the Soviet Union, Handover of Hong Kong.
@@ -29,18 +29,18 @@ approved, it moves into [era-1.md](../../design/cards/era-1.md). The owner's ans
 The score is one shared track, so only the gap between the two sides counts. Each sum below is the average gain of one side
 over the other, in points to use. The yardstick is a rough one, and play decides:
 
-| What a card gives                                                             | Counted as     |
-| ----------------------------------------------------------------------------- | -------------- |
-| 1 point to use                                                                | 1              |
-| 1 point that only places influence, or comes at the end of the turn           | 0.85           |
-| 1 influence in a named battleground / in another named country                | 1 / 0.75       |
-| Taking away 2 influence that may not all be there (Serbia, Cuba)              | 1.3            |
-| Taking away 1 influence in Japan / in South Korea                             | 0.8 / 0.3      |
-| The score moving 1                                                            | 1.5            |
-| 1 point fewer each time a side spends this turn (measured on #1106: 1 to 1.6) | 1.25           |
-| 1 extra point each time a side spends this turn (measured on #1106: 2 to 3)   | 2              |
-| Seeing a hand / a card discarded at random                                    | 0.5 / 0.5 each |
-| Escalation moving 1, a Lasting tag                                            | 0, but named   |
+| What a card gives                                                             | Counted as   |
+| ----------------------------------------------------------------------------- | ------------ |
+| 1 point to use                                                                | 1            |
+| 1 point that only places influence, or comes at the end of the turn           | 0.85         |
+| 1 influence in a named battleground / in another named country                | 1 / 0.75     |
+| Taking away 2 influence that may not all be there (Serbia, Cuba)              | 1.3          |
+| Taking away 1 influence in Japan / in South Korea                             | 0.8 / 0.3    |
+| The score moving 1                                                            | 1.5          |
+| 1 point fewer each time a side spends this turn (measured on #1106: 1 to 1.6) | 1.25         |
+| 1 extra point each time a side spends this turn (measured on #1106: 2 to 3)   | 2            |
+| Seeing a hand                                                                 | 0.5          |
+| Escalation moving 1, a Lasting tag                                            | 0, but named |
 
 "Named" matters for the choices: Escalation at 3, 4 and 5 closes Eastern Europe and Central Asia, East and South Asia, then
 Europe, so moving it can be the reason for an answer.
@@ -89,47 +89,47 @@ influence and score moves too, for South Africa Votes.
 ### e1-lio-004 · NATO Enlargement 1999 · LIO · Ops 3
 
 - **Event:** Poland, Hungary and the Czech Republic join the alliance.
-- **Design:** Poland comes over in one move. SAE answers with a union of its own in Belarus, or takes the partnership on offer.
-- **Playable:** `influence lio +3 in poland; ask sae "Protest the enlargement?" -> v; if yes v { influence sae +2 in belarus; spend lio 1 } else { spend sae 1 }`
-- **Card text:** LIO adds 3 influence in Poland. Then SAE chooses whether to protest. Yes: SAE adds 2 influence in Belarus, and LIO gets 1 point to use. No: SAE gets 1 point to use.
-- **The choice (SAE):** yes +0.5 (1.5 in Belarus, less LIO's 1); no +1. "Yes" wins when 2 more in Belarus takes the country, or opens the road back into Poland and Estonia. "No" wins when SAE already holds Belarus or has a better place for one point.
-- **Points:** LIO 2.25 (3 - 0.75).
+- **Design:** LIO moves into Poland with points to follow up. SAE answers with a union of its own in Belarus, or takes the partnership on offer.
+- **Playable:** `influence lio +2 in poland; spend lio 2; ask sae "Protest the enlargement?" -> v; if yes v { influence sae +2 in belarus } else { spend sae 1 }`
+- **Card text:** LIO adds 2 influence in Poland and gets 2 points to use on one action. Then SAE chooses whether to protest. Yes: SAE adds 2 influence in Belarus. No: SAE gets 1 point to use.
+- **The choice (SAE):** yes +1.5, fixed in Belarus; no +1, anywhere. "Yes" wins when Belarus is not yet safe. "No" wins when SAE already holds Belarus, or when one point takes a country or pushes LIO back elsewhere.
+- **Points:** LIO 2.75 (2 + 2 - 1.25).
 - **History:** Poland, Hungary and the Czech Republic joined NATO on 12 March 1999, the first enlargement since the Cold War. NATO had offered its old rivals, Russia included, a Partnership for Peace in 1994. Russia and Belarus signed a treaty on a Union State on 8 December 1999.
 - **Theme:** alliances
 - **Changed:** acts on Poland and Belarus. The old protest was better by 1.3 to 1.8 points. It takes in the Partnership for Peace.
 
 ### e1-lio-006 · Desert Storm Coalition 1991 · LIO · Ops 3 · once-only
 
-- **Event:** A 34-nation coalition frees Kuwait in six weeks.
+- **Event:** A coalition of more than thirty nations frees Kuwait in six weeks.
 - **Design:** The one moment with a single superpower: a foothold in the Gulf, and SAE is slowed for the turn if LIO plays it.
 - **Playable:** `influence lio +2 in saudi-arabia; influence lio +1 in iraq; escalate +1; if played lio { mod sae -1 min 1 (turn) }; once-only`
 - **Card text:** LIO adds 2 influence in Saudi Arabia and 1 in Iraq. Escalation rises by 1. When LIO plays this: SAE gets 1 point fewer each time it spends points this turn (never below 1). The card leaves the game after its event.
 - **Points:** LIO 3.75 (1.5 + 1 + 1.25), or 2.5 when SAE plays it.
-- **History:** The air campaign began on 17 January 1991 and a ceasefire followed on 28 February. A coalition of some 34 nations, acting under a UN mandate, drove Iraqi forces out of Kuwait. US forces stayed in Saudi Arabia until 2003.
+- **History:** The air campaign began on 17 January 1991 and a ceasefire followed on 28 February. A coalition of more than thirty nations, acting under a UN mandate, drove Iraqi forces out of Kuwait. US forces stayed in Saudi Arabia until 2003.
 - **Theme:** alliances, proxy wars
 - **Changed:** Ops 4 to 3, as the owner chose. Acts on Saudi Arabia and Iraq instead of giving 3 points anywhere.
 
 ### e1-lio-010 · Arrest of Aldrich Ames 1994 · LIO · Ops 2
 
-- **Event:** The CIA catches its own counter-intelligence officer after nine years of betrayal.
-- **Design:** The spy card with no gamble: SAE loses a card, LIO sees the rest, then acts on what it saw.
-- **Playable:** `discard sae 1; show sae; spend lio 1`
-- **Card text:** SAE discards 1 card at random. Then LIO sees SAE's hand and gets 1 point to use.
-- **Points:** LIO 2 (0.5 + 0.5 + 1).
+- **Event:** The FBI arrests the CIA's own counter-intelligence officer after nine years of betrayal.
+- **Design:** The spy card with no gamble: LIO reads SAE's hand now, and builds on what it learnt at the end of the turn.
+- **Playable:** `show sae; on turnEnd { spend lio 2 }`
+- **Card text:** LIO sees SAE's hand. At the end of the turn, LIO gets 2 points for placing influence.
+- **Points:** LIO 2.2 (0.5 + 1.7).
 - **History:** Aldrich Ames, a CIA counter-intelligence officer, was arrested on 21 February 1994 after nine years of spying for the Soviet Union and Russia. His betrayal exposed many Western agents, and at least ten were executed.
 - **Theme:** gray zone, intelligence
-- **Changed:** the draw goes out and a discard comes in. Before, it was nearly The Hanssen Leak with the sides swapped.
+- **Changed:** the draw goes out, and the points come at the end of the turn. Before, it was nearly The Hanssen Leak with the sides swapped.
 
 ### e1-lio-011 · Dot-com Boom 1995 · LIO · Ops 2
 
 - **Event:** A browser company's share price doubles on day one and the web goes mainstream.
-- **Design:** All about timing: the earlier in the turn it comes, the more it pays. Late in the turn it is a bust.
-- **Playable:** `on cardPlayed (turn) { spend lio 1 }`
-- **Card text:** After each later card played this turn, by either side, LIO gets 1 point to use.
-- **Points:** LIO about 2.5: 4 as a lead card, 3 as LIO's first play, 1 as its second. SAE can bury it as the turn's last play.
+- **Design:** Every move SAE makes feeds the boom, so it pays early in the turn. Late in the turn it is a bust.
+- **Playable:** `on cardPlayed by sae (turn) { spend lio 1 }`
+- **Card text:** After each later card SAE plays this turn, LIO gets 1 point to use.
+- **Points:** LIO about 1.7: 2 as a lead card or as LIO's first play, 1 as its second. SAE can bury it as the turn's last play.
 - **History:** Netscape's shares more than doubled on their first day of trading, 9 August 1995, often taken as the start of the dot-com boom. The Nasdaq index peaked in March 2000 and had lost more than three quarters of its value by late 2002.
 - **Theme:** technology, information
-- **Changed:** the extra point at once goes, as the card was worth far more than its Ops.
+- **Changed:** only SAE's plays pay, and the extra point at once goes. The card was worth far more than its Ops.
 
 ### e1-lio-013 · Oslo Accords 1993 · LIO · Ops 1
 
@@ -147,10 +147,10 @@ influence and score moves too, for South Africa Votes.
 
 - **Event:** The red flag comes down over the Kremlin on Christmas night, and fifteen states take its place.
 - **Design:** The biggest event of the era: a jump on the score and a foothold in three new states. SAE rebuilds in the east, or saves its strength for elsewhere.
-- **Playable:** `if played lio { score lio +2 } else { score lio +1 }; influence lio +1 in estonia; influence lio +1 in ukraine; influence lio +1 in georgia; ask sae "Rebuild next door?" -> v; if yes v { influence sae +1 in belarus; influence sae +1 in kazakhstan } else { spend sae 2 }; once-only`
-- **Card text:** The score moves 2 towards LIO (1 when SAE plays this). LIO adds 1 influence each in Estonia, Ukraine and Georgia. SAE chooses whether to rebuild. Yes: SAE adds 1 each in Belarus and Kazakhstan. No: SAE gets 2 points to use on one action. The card leaves the game after its event.
-- **The choice (SAE):** yes +1.75, one each in two countries, with no reach needed; no +2, wherever SAE likes. "Yes" wins when those countries are still open. "No" wins when SAE holds them already, or needs both points in one place, to retake Georgia or to intervene for Credibility.
-- **Points:** LIO 3.9 (3 + 2.75 - 1.9), or 2.4 when SAE plays it.
+- **Playable:** `if played lio { score lio +2 } else { score lio +1 }; influence lio +1 in estonia; influence lio +1 in ukraine; influence lio +1 in georgia; ask sae "Rebuild next door?" -> v; if yes v { influence sae +1 in belarus; influence sae +2 in kazakhstan } else { spend sae 2 }; once-only`
+- **Card text:** The score moves 2 towards LIO (1 when SAE plays this). LIO adds 1 influence each in Estonia, Ukraine and Georgia. SAE chooses whether to rebuild. Yes: SAE adds 1 in Belarus and 2 in Kazakhstan. No: SAE gets 2 points to use on one action. The card leaves the game after its event.
+- **The choice (SAE):** yes +2.75, but fixed; no +2, wherever SAE likes. "Yes" wins while Kazakhstan is still open. "No" wins when SAE holds it already, or needs both points in one place, to retake Georgia or to intervene for Credibility.
+- **Points:** LIO 3.4 (3 + 2.75 - 2.4), or 1.9 when SAE plays it.
 - **History:** On 8 December 1991 the leaders of Russia, Ukraine and Belarus agreed to dissolve the Soviet Union and found the Commonwealth of Independent States. The Soviet president resigned on 25 December, and the Union ended the next day. Estonia, Latvia and Lithuania had already won recognition in September.
 - **Theme:** alliances
 - **Changed:** Ops 3 to 4 and once-only, as the owner chose. Acts on the new states. "Yes" was better by about 1 point.
@@ -159,11 +159,11 @@ influence and score moves too, for South Africa Votes.
 
 - **Event:** Seventy-eight days of bombing, a hit on the wrong embassy, and a race for an airport.
 - **Design:** LIO takes Serbia by force. A bad draw is the embassy. SAE's paratroopers can grab a foothold, or SAE lets it go.
-- **Playable:** `influence sae -2 in serbia; influence lio +3 in serbia; draw lio -> d; if d <= 2 { score sae +1 }; ask sae "Race for the airport?" -> v; if yes v { influence sae +1 in serbia } else { spend sae 1 }; marker "Kosovo War" lasting`
-- **Card text:** SAE loses 2 influence in Serbia, and LIO adds 3. Draw from LIO's deck (the World deck when SAE plays this). 2 or less: the score moves 1 towards SAE. SAE chooses whether to race for the airport. Yes: SAE adds 1 in Serbia. No: SAE gets 1 point to use. Lasting: Kosovo War.
+- **Playable:** `marker "Kosovo War" lasting; influence sae -2 in serbia; influence lio +3 in serbia; draw lio -> d; if d <= 2 { score sae +1 }; ask sae "Race for the airport?" -> v; if yes v { influence sae +1 in serbia } else { spend sae 1 }`
+- **Card text:** Lasting: Kosovo War. SAE loses 2 influence in Serbia, and LIO adds 3. Draw from LIO's deck (the World deck when SAE plays this). 2 or less: the score moves 1 towards SAE. SAE chooses whether to race for the airport. Yes: SAE adds 1 in Serbia. No: SAE gets 1 point to use.
 - **The choice (SAE):** yes +1 on average; no +1. The foothold is worth 2 points if SAE means to fight for Serbia, since placing in a country LIO holds costs double, and nothing if it doesn't. The free point is worth 1 anywhere.
 - **Points:** LIO 2.9 (1.3 + 3 - 0.4 - 1).
-- **History:** NATO bombed Yugoslavia from 24 March to 10 June 1999, without a UN Security Council vote, to stop the expulsion of Kosovo's Albanians. On 7 May its aircraft hit the Chinese embassy in Belgrade, killing three Chinese journalists. On 12 June about 200 Russian troops occupied Pristina airport ahead of NATO's forces.
+- **History:** NATO bombed Yugoslavia from 24 March to 10 June 1999, without the UN Security Council's authorisation, to stop the expulsion of Kosovo's Albanians. On 7 May its aircraft hit the Chinese embassy in Belgrade, killing three Chinese journalists. On 12 June about 200 Russian troops occupied Pristina airport ahead of NATO's forces.
 - **Theme:** proxy wars, alliances
 - **Why it is new:** the owner brought it back. It takes in Primakov's U-turn, the embassy bombing and the airport dash.
 - **Era 2 reads the tag:** Kosovo Declares Independence and Munich Speech 2007.
@@ -186,12 +186,12 @@ influence and score moves too, for South Africa Votes.
 
 - **Event:** Eighteen US soldiers die in one battle, and the appetite for intervention dies with them.
 - **Design:** The plainest "slow the rival down" card, so it teaches when to let a rival's event happen.
-- **Playable:** `marker "intervention fatigue" lasting; mod lio -1 min 1 (turn)`
-- **Card text:** LIO gets 1 point fewer each time it spends points this turn (never below 1). Lasting: Intervention fatigue.
+- **Playable:** `marker "intervention fatigue" lasting; mod lio -1 min 1 (turn); escalate -1`
+- **Card text:** LIO gets 1 point fewer each time it spends points this turn (never below 1). Escalation drops by 1. Lasting: Intervention fatigue.
 - **Points:** SAE 1.25, and about 2 as a lead card.
 - **History:** On 3 and 4 October 1993 a US raid in Mogadishu, Somalia, turned into a day-long battle in which 18 US soldiers and several hundred Somalis were killed. US forces left Somalia by the end of March 1994.
 - **Theme:** proxy wars
-- **Changed:** takes over the effect, and the tutorial lesson, of Primakov's U-turn. Rwandan Genocide still reads its tag.
+- **Changed:** takes over the main effect, and the tutorial lesson, of Primakov's U-turn; the drop in Escalation is new. Rwandan Genocide still reads its tag.
 
 ### e1-sae-002 · Handover of Hong Kong 1997 · SAE · Ops 4 · once-only
 
@@ -212,7 +212,7 @@ influence and score moves too, for South Africa Votes.
 - **Card text:** SAE gets 1 point to use. Then LIO chooses whether to sell the equipment. Yes: LIO gets 2 points to use on one action, and at the end of the turn, SAE gets 3 points for placing influence. No: SAE gets 1 more point to use.
 - **The choice (LIO):** yes -0.55 (2 now, less 2.55 later); no -1. "Yes" wins when 2 points now flip a country or settle Credibility. "No" wins on an era's last turn, when SAE's 3 points land just before the regions score and LIO can't answer.
 - **Points:** SAE 1.8 (1 + 0.8).
-- **History:** China's Ministry of Public Security launched the Golden Shield project in 1998, with some of its equipment bought from Western companies. The censorship and surveillance system, widely known as the Great Firewall, was working by 2003.
+- **History:** China's Ministry of Public Security launched the Golden Shield project in 1998, with some of its equipment bought from Western companies. Its best-known part is the Great Firewall, which filters foreign websites.
 - **Theme:** cyber, information
 - **Changed:** was Dot-com Boom with the sides swapped. Now it is a trade between now and later.
 
@@ -254,22 +254,22 @@ influence and score moves too, for South Africa Votes.
 
 - **Event:** Missiles splash down near Taiwan before its first direct presidential election.
 - **Design:** LIO guards Taiwan and leaves the rest of the map open, or gives ground there.
-- **Playable:** `escalate +1; ask lio "Send the carriers?" -> v; if yes v { spend sae 3 } else { influence lio -2 in taiwan; influence sae +1 in taiwan }`
-- **Card text:** Escalation rises by 1. Then LIO chooses whether to send the carriers. Yes: SAE gets 3 points to use on one action. No: LIO loses 2 influence in Taiwan, and SAE adds 1 there.
-- **The choice (LIO):** yes -3; no -3 when LIO has 2 or more there, as at the start of the game, and -1 when it has none. "Yes" wins when Taiwan is what holds East Asia. "No" wins when LIO is thin there, holds it with plenty to spare, or when 3 points would do more harm elsewhere.
+- **Playable:** `escalate +1; ask lio "Send the carriers?" -> v; if yes v { spend sae 3 } else { influence lio -2 in taiwan; influence sae +2 in taiwan }`
+- **Card text:** Escalation rises by 1. Then LIO chooses whether to send the carriers. Yes: SAE gets 3 points to use on one action. No: LIO loses 2 influence in Taiwan, and SAE adds 2 there.
+- **The choice (LIO):** yes -3, wherever SAE likes; no -4 when LIO has 2 or more there, as at the start of the game, and -2 when it has none. "Yes" wins when Taiwan is worth keeping. "No" wins when LIO is thin there, or when 3 points would flip more elsewhere.
 - **Points:** SAE 3.
 - **History:** China fired missiles into the waters near Taiwan and held exercises between July 1995 and March 1996, ahead of Taiwan's first direct presidential election on 23 March 1996. The United States sent two aircraft-carrier groups to the area.
 - **Theme:** gray zone, alliances
-- **Changed:** acts on Taiwan. "Yes" was better by about 3 points, the worst choice in the deck; the two are now even.
+- **Changed:** acts on Taiwan. "Yes" was better by about 3 points, the worst choice in the deck. Now it depends on how much LIO has in Taiwan.
 
 ### e1-sae-010 · Hainan Island Incident 2001 · SAE · Ops 1
 
 - **Event:** A US spy plane and a Chinese fighter collide; 24 crew are held for eleven days.
-- **Design:** An apology costs face. Refusing leaves SAE more time with the plane.
-- **Playable:** `ask lio "Say sorry?" -> v; if yes v { score sae +1 } else { spend sae 1; show lio }`
-- **Card text:** LIO chooses whether to say sorry. Yes: the score moves 1 towards SAE. No: SAE gets 1 point to use and sees LIO's hand.
-- **The choice (LIO):** yes -1.5; no -1.5 (1 + 0.5). "Yes" wins when LIO's hand must stay secret or one point would flip a country. "No" wins when the score is tight and SAE's point has nowhere good to go.
-- **Points:** SAE 1.5.
+- **Design:** An apology costs face at once. Refusing leaves SAE more time with the plane, and it pays later.
+- **Playable:** `ask lio "Say sorry?" -> v; if yes v { score sae +1 } else { on turnEnd { spend sae 2 } }`
+- **Card text:** LIO chooses whether to say sorry. Yes: the score moves 1 towards SAE. No: at the end of the turn, SAE gets 2 points for placing influence.
+- **The choice (LIO):** yes -1.5; no -1.7 (2 x 0.85). "Yes" wins on an era's last turn, when SAE's 2 points would land just before the regions score. "No" wins when the score is tight, or when LIO can answer them next turn.
+- **Points:** SAE 1.6.
 - **History:** On 1 April 2001 a US Navy reconnaissance plane collided with a Chinese fighter near Hainan Island. The Chinese pilot died, and the 24 US crew were held for eleven days, until China accepted a carefully worded US letter. China sent the plane back in pieces in July.
 - **Theme:** gray zone
 - **Changed:** both answers are new. The old card gave SAE about nothing once LIO answered well.
@@ -280,7 +280,7 @@ influence and score moves too, for South Africa Votes.
 - **Design:** LIO can bet on Russia's reformers, and both sides can see how good the odds are.
 - **Playable:** `ask lio "Fund the reformers?" -> v; if yes v { draw lio -> d; if d >= 4 { spend sae 1 } else { spend sae 3 } } else { spend sae 2 }`
 - **Card text:** LIO chooses whether to fund the reformers. No: SAE gets 2 points to use on one action. Yes: draw from LIO's deck. 4 or more: SAE gets 1 point to use. Otherwise: SAE gets 3 points to use on one action.
-- **The choice (LIO):** yes -2 with a full deck; no -2. "Yes" wins when LIO's low numbers are already out of its deck. "No" wins when its high ones are.
+- **The choice (LIO):** yes -2 with a full deck (-1.8 when LIO plays the card, as it draws a first 1 again); no -2. "Yes" wins when LIO's low numbers are already out of its deck. "No" wins when its high ones are.
 - **Points:** SAE 2.
 - **History:** Russia freed most prices on 2 January 1992, and inflation wiped out savings. The struggle between president and parliament ended on 4 October 1993, when tanks shelled the parliament building.
 - **Theme:** finance, populism
@@ -308,9 +308,9 @@ natural lead cards, and good plays when the board suits the side that holds one.
 
 - **Event:** Radio calls for murder for a hundred days, and the world looks away.
 - **Design:** Only a side that sends help gains anything, and helping costs it the turn. After Mogadishu, it costs LIO more.
-- **Playable:** `ask both "Send help?" -> v; if yes v[lio] { influence lio +2 in rwanda; if has "intervention fatigue" { mod lio -2 min 1 (turn) } else { mod lio -1 min 1 (turn) } }; if yes v[sae] { influence sae +2 in rwanda; mod sae -1 min 1 (turn) }`
-- **Card text:** Both sides secretly choose whether to send help. Help: that side adds 2 influence in Rwanda, then gets 1 point fewer each time it spends points this turn (never below 1). If Intervention fatigue is lasting, LIO gets 2 points fewer each time instead.
-- **The choice (both):** help +0.75 (2 - 1.25), for LIO about -0.5 with Intervention fatigue; stay out 0. "Help" wins late in the turn, or when Rwanda decides Africa. "Stay out" wins early, with big plays still to come, or when the region is settled.
+- **Playable:** `ask both "Send help?" -> v; if yes v[lio] { influence lio +1 in rwanda; if has "intervention fatigue" { mod lio -2 min 1 (turn) } else { mod lio -1 min 1 (turn) } }; if yes v[sae] { influence sae +1 in rwanda; mod sae -1 min 1 (turn) }`
+- **Card text:** Both sides secretly choose whether to send help. Help: that side adds 1 influence in Rwanda, then gets 1 point fewer each time it spends points this turn (never below 1). If Intervention fatigue is lasting, LIO gets 2 points fewer each time instead.
+- **The choice (both):** help from -1 early in the turn to +1 at its end (1 influence, less 0 to 2 points; more for LIO with Intervention fatigue); stay out 0. "Help" wins late in the turn, or when Rwanda, which 1 influence can take, decides Africa. "Stay out" wins early, or when the region is settled.
 - **Points:** even.
 - **History:** Between April and July 1994 an estimated 500,000 to 800,000 people, mostly Tutsi, were murdered in Rwanda, urged on by the radio station RTLM. In April the UN cut its force there from about 2,500 troops to 270.
 - **Theme:** information, proxy wars
@@ -331,10 +331,10 @@ natural lead cards, and good plays when the board suits the side that holds one.
 ### e1-neu-003 · Ruble Default 1998 · neutral · Ops 2
 
 - **Event:** Russia defaults on its own debt, and a Wall Street fund nearly takes the system down.
-- **Design:** Investors run to safety, which helps LIO. SAE wipes its debts for a bigger play, and pays in cards.
-- **Playable:** `spend lio 1; ask sae "Default?" -> v; if yes v { spend sae 2; discard sae 2 } else { spend sae 1 }`
-- **Card text:** LIO gets 1 point to use. Then SAE chooses whether to default. Yes: SAE gets 2 points to use on one action, then discards 2 cards at random. No: SAE gets 1 point to use.
-- **The choice (SAE):** yes +1 (2, less 2 cards at 0.5); no +1. "Yes" wins with a hand full of LIO's cards, which leave without their events. "No" wins with a hand worth keeping.
+- **Design:** Investors run to safety, which helps LIO. SAE can wipe its debts for a bigger play, and send LIO more of the money.
+- **Playable:** `spend lio 1; ask sae "Default?" -> v; if yes v { spend sae 2; spend lio 1 } else { spend sae 1 }`
+- **Card text:** LIO gets 1 point to use. Then SAE chooses whether to default. Yes: SAE gets 2 points to use on one action, then LIO gets 1 more point to use. No: SAE gets 1 point to use.
+- **The choice (SAE):** yes +1 (2, less LIO's 1); no +1. "Yes" wins when 2 points together flip a country or settle Credibility. "No" wins when LIO's extra point would hurt.
 - **Points:** even (LIO 1, SAE 1).
 - **History:** On 17 August 1998 Russia devalued the ruble and defaulted on its domestic debt. The shock led to a 3.6 billion dollar rescue of the hedge fund Long-Term Capital Management that September.
 - **Theme:** finance
@@ -358,7 +358,7 @@ natural lead cards, and good plays when the board suits the side that holds one.
 - **Design:** Cooperation lifts everyone, and whoever has the bigger plays left gains most.
 - **Playable:** `mod both +1 (turn)`
 - **Card text:** Each side gets 1 extra point each time it spends points this turn.
-- **Points:** even.
+- **Points:** even as a lead card. Later in the turn it helps whoever has more plays left.
 - **History:** The station's first crew, one American and two Russians, arrived in November 2000. People have lived there without a break ever since.
 - **Theme:** space
 - **Changed:** nothing but the year in its name.
@@ -400,14 +400,14 @@ natural lead cards, and good plays when the board suits the side that holds one.
 
 ### e1-neu-011 · Embassy Bombings 1998 · neutral · Ops 1 · new
 
-- **Event:** Two truck bombs in East Africa, ten minutes apart.
-- **Design:** A new kind of enemy: both sides lose ground, tension rises, and nobody gains.
-- **Playable:** `influence lio -1 in somalia; influence sae -1 in somalia; influence lio -1 in afghanistan; influence sae -1 in afghanistan; escalate +1; marker "Embassy Bombings" lasting`
-- **Card text:** Each side loses 1 influence in Somalia and 1 in Afghanistan. Escalation rises by 1. Lasting: Embassy Bombings.
-- **Points:** even. Its use is the step on Escalation: from 2 to 3 it closes Eastern Europe and Central Asia for the turn.
+- **Event:** Two truck bombs in East Africa, minutes apart.
+- **Design:** A new kind of enemy: both sides are drawn into Afghanistan, tension rises, and nobody pulls ahead.
+- **Playable:** `influence lio +1 in afghanistan; influence sae +1 in afghanistan; escalate +1; marker "Embassy Bombings" lasting`
+- **Card text:** Each side adds 1 influence in Afghanistan. Escalation rises by 1. Lasting: Embassy Bombings.
+- **Points:** even. Its use is a foothold in Asia for both, and the step on Escalation: from 2 to 3 it closes Eastern Europe and Central Asia for the turn.
 - **History:** On 7 August 1998 al-Qaeda bombed the US embassies in Nairobi and Dar es Salaam, killing 224 people. On 20 August the United States fired cruise missiles at camps in Afghanistan and a factory in Sudan.
 - **Theme:** proxy wars
-- **Why it is new:** it starts the terror story that September 11 continues. Kenya and Tanzania are not on the map; Somalia, next door, and Afghanistan are.
+- **Why it is new:** it starts the terror story that September 11 continues. Kenya and Tanzania are not on the map; Afghanistan, where the bombers were based, is.
 - **Era 2 reads the tag:** September 11 and Fall of the Taliban.
 
 ## Points tally
@@ -419,20 +419,20 @@ have one; in the new deck the two answers are averaged.
 | ----------------------- | -------- | -------- | ------------------------ | -------- | -------- |
 | Maastricht Treaty       | 3        | 3        | Battle of Mogadishu      | 1.85     | 1.25     |
 | Budapest Memorandum     | 1        | 2        | Handover of Hong Kong    | 3        | 4.5      |
-| NATO Enlargement        | 1.5      | 2.25     | Golden Shield            | 2.4      | 1.8      |
+| NATO Enlargement        | 1.5      | 2.75     | Golden Shield            | 2.4      | 1.8      |
 | Desert Storm Coalition  | 4.25     | 3.75     | Second Chechen War       | 3        | 3.75     |
-| Arrest of Aldrich Ames  | 1.5      | 2        | The Hanssen Leak         | 2.2      | 2.2      |
-| Dot-com Boom            | 3.5      | 2.5      | Shanghai Five            | 2.85     | 3.2      |
+| Arrest of Aldrich Ames  | 1.5      | 2.2      | The Hanssen Leak         | 2.2      | 2.2      |
+| Dot-com Boom            | 3.5      | 1.7      | Shanghai Five            | 2.85     | 3.2      |
 | Oslo Accords            | 0.85     | 1        | Taiwan Strait Crisis     | -0.75    | 3        |
-| End of the Soviet Union | 2.25     | 3.9      | Hainan Island Incident   | 0        | 1.5      |
+| End of the Soviet Union | 2.25     | 3.4      | Hainan Island Incident   | 0        | 1.6      |
 | Partnership for Peace   | 0        | out      | Shock Therapy Backlash   | 1.85     | 2        |
 | Kosovo War              | -        | 2.9      | Korean Nuclear Crisis    | -        | 2        |
 | Cuba's Special Period   | -        | 2.3      | Primakov's U-turn        | 1.25     | out      |
 |                         |          |          | Belgrade Embassy Bombing | 1.7      | out      |
 |                         |          |          | Pristina Airport Dash    | 1        | out      |
 |                         |          |          | Cox Report               | 1        | out      |
-| **Total**               | **17.9** | **25.6** | **Total**                | **21.4** | **25.2** |
-| **Average of a card**   | **2.0**  | **2.6**  | **Average of a card**    | **1.6**  | **2.5**  |
+| **Total**               | **17.9** | **25.0** | **Total**                | **21.4** | **25.3** |
+| **Average of a card**   | **2.0**  | **2.5**  | **Average of a card**    | **1.6**  | **2.5**  |
 
 - **Today** SAE's cards give 3.5 points more, and Al Jazeera Launches, a neutral card that only hurts LIO, adds another 1.25.
 - **New:** the two sides' cards are within half a point over the whole era, and no neutral card leans to one side by design. Rwandan Genocide
@@ -445,9 +445,9 @@ have one; in the new deck the two answers are averaged.
 | ------------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | Eastern Europe and Central Asia | Ukraine, Kazakhstan, Belarus, Estonia, Georgia, Azerbaijan, Kyrgyzstan, Tajikistan | Budapest Memorandum, NATO Enlargement (Belarus), End of the Soviet Union, Second Chechen War, Shanghai Five |
 | Europe                          | Poland, Serbia                                                                     | NATO Enlargement, Kosovo War, Srebrenica and Dayton                                                         |
-| East and South Asia             | Taiwan, Japan, South Korea, North Korea, Afghanistan                               | Taiwan Strait Crisis, Korean Nuclear Crisis, Asian Financial Crisis, Embassy Bombings (Afghanistan)         |
+| East and South Asia             | Taiwan, Japan, South Korea, North Korea, Afghanistan                               | Taiwan Strait Crisis, Korean Nuclear Crisis, Asian Financial Crisis, Embassy Bombings                       |
 | Middle East and North Africa    | Israel, Lebanon, Syria, Saudi Arabia, Iraq                                         | Oslo Accords, Desert Storm Coalition                                                                        |
-| Sub-Saharan Africa              | Rwanda, Somalia, South Africa                                                      | Rwandan Genocide, Embassy Bombings (Somalia), South Africa Votes                                            |
+| Sub-Saharan Africa              | Rwanda, South Africa                                                               | Rwandan Genocide, South Africa Votes                                                                        |
 | The Americas                    | Cuba                                                                               | Cuba's Special Period                                                                                       |
 
 ## The tutorial
@@ -480,8 +480,9 @@ Second Chechen War moves from LIO's hand to SAE's, and Hainan Island Incident ta
 - **Box 8's other versions:** the two "Here the order makes no difference" versions go, as that can't happen with an Ops 2
   card. The Rwandan Genocide version becomes one for Srebrenica and Dayton (1 fewer), and First Crew on the ISS (1 extra)
   needs one.
-- **Box 5's "Why?"** says that SAE picked Handover of Hong Kong. SAE's hand now holds two Ops 3 cards, so about one time in
-  five it will lead one of those. The line should take the card's name and Ops from the game, as other lines do already. The
-  lesson stays true: SAE's card has more action points than Maastricht's 2, so it goes first.
+- **Box 5's "Why?"** says that SAE picked Handover of Hong Kong. SAE's hand now holds two Ops 3 cards, so left to chance it
+  would lead one of those about one time in five, and Second Chechen War would close Eastern Europe before the lesson on
+  intervening. No other eight cards fit SAE's hand, so the tutorial should fix SAE's first lead card as Handover of Hong Kong.
+  That is a small change to the tutorial's code, not to a card.
 - **Boxes 1 to 4, 6 and 9 and the tips** don't change. The learner can still intervene with at least 2 points on turn 1,
   which is what Credibility asks.
