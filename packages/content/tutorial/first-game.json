@@ -22,15 +22,24 @@
   ],
   "chapters": [
     {
-      "id": "sides",
-      "title": "The two sides",
+      "id": "goal",
+      "title": "The goal",
       "steps": [
         {
           "piece": "status",
+          "style": "hint",
+          "okGoesOn": true,
           "when": {
             "start": true
           },
-          "say": "You lead LIO, the Liberal International Order: the US-led bloc. Your rival is SAE, the Strategic Authoritarian Entente: Russia and China as one side. Control countries to move the score track your way. Reach your end and you win at once; otherwise, the side it leans towards after 2025 wins.",
+          "until": {
+            "event": "openingBid"
+          },
+          "say": "You lead LIO, the US-led bloc, against SAE: Russia and China. Control countries to pull the score your way.",
+          "why": [
+            "You lead LIO, the Liberal International Order: the US-led bloc. Your rival is SAE, the Strategic Authoritarian Entente: Russia and China as one side.",
+            "You win at once by reaching your end of the score track. Otherwise, after 2025 scores, the side the track leans towards wins. If it's even, the side ahead on the tech race wins, and if that's even too, it's a draw."
+          ],
           "variants": [
             {
               "if": [
@@ -38,10 +47,28 @@
                   "kind": "oneEraGame"
                 }
               ],
-              "say": "You lead LIO, the Liberal International Order: the US-led bloc. Your rival is SAE, the Strategic Authoritarian Entente: Russia and China as one side. Control countries to move the score track your way. Reach your end and you win at once; otherwise, this game ends after Era 1 scores: the side the track leans towards wins."
+              "say": "You lead LIO, the US-led bloc, against SAE: Russia and China. Control countries to pull the score your way.",
+              "why": [
+                "You lead LIO, the Liberal International Order: the US-led bloc. Your rival is SAE, the Strategic Authoritarian Entente: Russia and China as one side.",
+                "You win at once by reaching your end of the score track. Otherwise, this game ends after Era 1 scores: the side the track leans towards wins. If it's even, the side ahead on the tech race wins, and if that's even too, it's a draw. The full game runs to 2025."
+              ]
             }
-          ],
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bid",
+      "title": "The bid",
+      "steps": [
+        {
           "style": "hint",
+          "when": {
+            "decision": "bidContingency",
+            "side": "lio"
+          },
+          "say": "First, a secret bid. Pick a number card: the higher number chooses who places first.",
+          "why": "You and SAE each pick a card from your own Contingency deck, and the higher number wins; a tie bids again. The winner chooses whether to place its opening influence first or second. The card you bid is out until that deck reshuffles.",
           "until": {
             "decision": "placeInfluence",
             "side": "lio"
@@ -50,16 +77,17 @@
       ]
     },
     {
-      "id": "opening-influence",
-      "title": "Opening influence",
+      "id": "placing",
+      "title": "Placing influence",
       "steps": [
         {
+          "style": "hint",
           "when": {
             "decision": "placeInfluence",
             "side": "lio"
           },
-          "say": "Each influence costs 1 point and goes in your own opening countries. On a country, the left number is your influence, the middle is its stability and the right is SAE's influence. You control it when yours is at least its stability, and at least SAE's influence plus its stability.",
-          "style": "hint",
+          "say": "Tap a glowing country to add influence. The middle number is what you need to control it.",
+          "why": "Each influence costs 1 point and goes in your own opening countries. On a country, the left number is your influence, the middle is its stability and the right is SAE's influence. You control it when yours is at least its stability, and at least SAE's influence plus its stability.",
           "until": {
             "decision": "chooseCard",
             "side": "lio",
@@ -69,8 +97,8 @@
       ]
     },
     {
-      "id": "opening",
-      "title": "Lead cards and events",
+      "id": "lead-card",
+      "title": "The lead card",
       "steps": [
         {
           "piece": "hand",
@@ -79,7 +107,8 @@
             "side": "lio",
             "turn": 1
           },
-          "say": "Each turn starts with a lead card. You and SAE each pick one in secret, then both are shown together. A lead card is used only for its event: its action points are not spent. Pick Maastricht Treaty.",
+          "say": "You and SAE each pick a card in secret. Pick Maastricht Treaty: its event happens for you.",
+          "why": "Each turn starts with a lead card. You and SAE each pick one in secret, then both are shown together. A lead card is used only for its event: its action points are not spent.",
           "allow": [
             {
               "kind": "chooseCard",
@@ -87,20 +116,26 @@
             }
           ],
           "until": {
-            "event": "pointsSpent",
-            "side": "sae",
+            "event": "openingRevealed",
             "turn": 1
           }
-        },
+        }
+      ]
+    },
+    {
+      "id": "event",
+      "title": "An event",
+      "steps": [
         {
           "when": {
             "event": "pointsSpent",
             "side": "lio",
             "turn": 1
           },
-          "say": [
+          "say": "You have {eventPoints:e1-lio-001} point: place it in a glowing country. For the rest of this turn, your plays are worth 1 more.",
+          "why": [
             "SAE picked Handover of Hong Kong. The card with more action points goes first: Hong Kong has 4 and Maastricht 2, so SAE's event happens first. On a tie, the side behind on the score track goes first; with the track level, LIO goes first on odd turns and SAE on even turns.",
-            "Maastricht gives you {eventPoints:e1-lio-001} point now. You can place where you already have influence ({influenceIn:lio}), next to it, or next to the United States ({homeNeighbours:lio}). For the rest of this turn, each time you spend points, you spend 1 more."
+            "You can place where you already have influence ({influenceIn:lio}), next to it, or next to the United States ({homeNeighbours:lio})."
           ],
           "variants": [
             {
@@ -110,9 +145,10 @@
                   "side": "lio"
                 }
               ],
-              "say": [
+              "say": "You have {eventPoints:e1-lio-001} point: place it in a glowing country. For the rest of this turn, your plays are worth 1 more.",
+              "why": [
                 "SAE picked Handover of Hong Kong. The card with more action points goes first: Hong Kong has 4 and Maastricht 2, so SAE's event happens first. On a tie, the side behind on the score track goes first; with the track level, LIO goes first on odd turns and SAE on even turns.",
-                "Maastricht gives you {eventPoints:e1-lio-001} point now. You can place next to the United States ({homeNeighbours:lio}). For the rest of this turn, each time you spend points, you spend 1 more."
+                "You can place next to the United States ({homeNeighbours:lio})."
               ]
             }
           ],
@@ -131,8 +167,8 @@
       ]
     },
     {
-      "id": "influence",
-      "title": "Influence and control",
+      "id": "points",
+      "title": "Playing for points",
       "steps": [
         {
           "piece": "hand",
@@ -141,7 +177,8 @@
             "side": "lio",
             "turn": 1
           },
-          "say": "Now the card plays: LIO, SAE, LIO, SAE. Play NATO Enlargement 1999 for its points: 3, plus 1 from Maastricht, so {cardPoints:e1-lio-004} to spend. All of a play's points go to one action.",
+          "say": "Now play NATO Enlargement 1999 for its points. You get {cardPoints:e1-lio-004} to place.",
+          "why": "Now the card plays: LIO, SAE, LIO, SAE. All of a play's points go to one action.",
           "allow": [
             {
               "kind": "playCardAs",
@@ -160,17 +197,24 @@
         },
         {
           "piece": {
-            "country": "mexico"
+            "inReach": "mexico"
           },
+          "live": true,
           "when": {
             "decision": "placeInfluence",
             "side": "lio"
           },
-          "say": "You control a country when your influence there is at least its stability, and at least SAE's influence plus its stability. Mexico has stability 2: 2 influence controls it. Placing in a country SAE controls costs 2 points for each influence. Where you can place is fixed when the play starts.",
-          "allow": [
+          "say": "{inReachNeeds:mexico} more influence makes {inReachCountry:mexico} yours. The yellow diamond means a battleground: worth extra when regions score.",
+          "why": "You control a country when your influence there is at least its stability, and at least SAE's influence plus its stability. Placing in a country SAE controls costs 2 points for each influence. Where you can place is fixed when the play starts.",
+          "variants": [
             {
-              "kind": "chooseAction",
-              "action": "place"
+              "if": [
+                {
+                  "kind": "nothingInReach",
+                  "country": "mexico"
+                }
+              ],
+              "say": "The yellow diamond means a battleground: worth extra when regions score."
             }
           ],
           "until": {
@@ -182,8 +226,8 @@
       ]
     },
     {
-      "id": "rival-cards",
-      "title": "Rival cards",
+      "id": "rival-card",
+      "title": "SAE's card",
       "steps": [
         {
           "piece": "hand",
@@ -192,57 +236,38 @@
             "side": "lio",
             "turn": 1
           },
-          "say": [
-            "Primakov's U-turn is SAE's card. You can play it only for its points, and its event still happens, as SAE's event.",
-            "Credibility: at each turn's end, each side must have spent intervention points that turn: 2 if the turn's highest Escalation was 0 to 4, and none if it reached 5 or 6, even if it fell back. A side that falls short gives its rival 1 step on the score track, unless it had no target all turn or the game played for it. Placing influence, realigning, playing a card for its event and the tech race do not count. This is your last play of the turn and you have spent nothing on interventions yet, so use it to intervene: pick Intervene, then any country where SAE has influence. Chapter 4 explains how an intervention is decided."
-          ],
-          "variants": [
-            {
-              "if": [
-                {
-                  "kind": "noOpenTarget",
-                  "side": "lio"
-                }
-              ],
-              "say": [
-                "Primakov's U-turn is SAE's card. You can play it only for its points, and its event still happens, as SAE's event.",
-                "Credibility: at each turn's end, each side must have spent intervention points that turn: 2 if the turn's highest Escalation was 0 to 4, and none if it reached 5 or 6, even if it fell back. A side that falls short gives its rival 1 step on the score track, unless it had no target all turn or the game played for it. Placing influence, realigning, playing a card for its event and the tech race do not count. This is your last play of the turn, but no country where SAE has influence is open to interventions now, so place influence instead. Chapter 4 explains how an intervention is decided."
-              ]
-            }
-          ],
+          "say": "Primakov's U-turn is SAE's card. You can use its points, but SAE still gets its event.",
+          "why": "You can play SAE's cards only for their points, and their events still happen, as SAE's events. The one exception: points spent on the tech race cancel the event.",
           "allow": [
             {
               "kind": "playCardAs",
               "card": "e1-sae-008",
               "as": "points"
-            },
-            {
-              "kind": "chooseAction",
-              "action": "intervene"
             }
           ],
           "until": {
             "decision": "rivalEventOrder",
             "side": "lio"
           }
-        },
+        }
+      ]
+    },
+    {
+      "id": "order",
+      "title": "Before or after",
+      "steps": [
         {
           "piece": "banner",
           "when": {
             "decision": "rivalEventOrder",
-            "side": "lio"
+            "side": "lio",
+            "turn": 1
           },
-          "say": "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the turn. Before: 1, plus 1 from Maastricht, minus 1, gives {pointsBefore:e1-sae-008} point. After: you spend {pointsAfter:e1-sae-008}, and the penalty only reaches spends later this turn, when you have no plays left. Chapter 6 shows the one exception: points spent on the tech race cancel the event. Choose After: Credibility asks 2 points spent on interventions this turn, and Before leaves you {pointsBefore:e1-sae-008} point.",
+          "say": "Choose After, so you spend {pointsAfter:e1-sae-008} points now instead of {pointsBefore:e1-sae-008}.",
+          "why": [
+            "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the turn. Before: 1, plus 1 from Maastricht, minus 1, gives {pointsBefore:e1-sae-008} point. After: you spend {pointsAfter:e1-sae-008} points, and the penalty only reaches spends later this turn, when you have no plays left."
+          ],
           "variants": [
-            {
-              "if": [
-                {
-                  "kind": "noOpenTarget",
-                  "side": "lio"
-                }
-              ],
-              "say": "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the turn. Before: you spend {pointsBefore:e1-sae-008} point. After: you spend {pointsAfter:e1-sae-008} points, and the penalty only reaches spends later this turn, when you have no plays left. Chapter 6 shows the one exception: points spent on the tech race cancel the event. Choose After."
-            },
             {
               "if": [
                 {
@@ -254,365 +279,10 @@
                   "card": "e1-sae-008"
                 }
               ],
-              "say": "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the turn. Before: 1, plus 1 from Maastricht, minus 1, minus {modifierTakesOff:e1-neu-001} from Rwandan Genocide, and never below 1, gives {pointsBefore:e1-sae-008} point. After: you also spend {pointsAfter:e1-sae-008}, so here the order doesn't change your points, and the penalty only reaches spends later this turn, when you have no plays left. Chapter 6 shows the one exception: points spent on the tech race cancel the event. Either way you spend {pointsAfter:e1-sae-008} point, short of the 2 that Credibility asks, so this turn ends with a credibility gap: 1 step to SAE."
-            },
-            {
-              "if": [
-                {
-                  "kind": "modifierInForce",
-                  "card": "e1-neu-001"
-                }
+              "say": "Here the order makes no difference: you spend {pointsAfter:e1-sae-008} point either way.",
+              "why": [
+                "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the turn. Before: 1, plus 1 from Maastricht, minus 1, minus {modifierTakesOff:e1-neu-001} from Rwandan Genocide, and never below 1, gives {pointsBefore:e1-sae-008} point. After: you also spend {pointsAfter:e1-sae-008} point, so here the order doesn't change your points, and the penalty only reaches spends later this turn, when you have no plays left. Either way that is short of the 2 points that Credibility asks for interventions each turn, so this turn ends with a credibility gap: 1 step to SAE."
               ],
-              "say": "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the turn. Before: 1, plus 1 from Maastricht, minus 1, minus {modifierTakesOff:e1-neu-001} from Rwandan Genocide, and never below 1, gives {pointsBefore:e1-sae-008} point. After: you spend {pointsAfter:e1-sae-008}, and the penalty only reaches spends later this turn, when you have no plays left. Chapter 6 shows the one exception: points spent on the tech race cancel the event. Choose After: Credibility asks 2 points spent on interventions this turn, and Before leaves you {pointsBefore:e1-sae-008} point."
-            },
-            {
-              "if": [
-                {
-                  "kind": "pointsBeforeEqualsAfter",
-                  "card": "e1-sae-008"
-                }
-              ],
-              "say": "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the turn. Before: 1, plus 1 from Maastricht, minus 1, gives {pointsBefore:e1-sae-008} point. After: you also spend {pointsAfter:e1-sae-008}, so here the order doesn't change your points, and the penalty only reaches spends later this turn, when you have no plays left. Chapter 6 shows the one exception: points spent on the tech race cancel the event. Either way you spend {pointsAfter:e1-sae-008} point, short of the 2 that Credibility asks, so this turn ends with a credibility gap: 1 step to SAE."
-            }
-          ],
-          "allow": [
-            {
-              "kind": "rivalEventOrder",
-              "event": "after"
-            }
-          ],
-          "until": {
-            "decision": "chooseAction",
-            "side": "lio",
-            "turn": 1
-          }
-        },
-        {
-          "piece": "status",
-          "when": {
-            "decision": "chooseAction",
-            "side": "lio",
-            "turn": 1
-          },
-          "say": "Intervening in a battleground raises Escalation by 1. From 3 it closes regions to interventions and realignments, one more at each step. At 6 there is a crisis, which costs score to whoever caused it. It falls by 1 at each turn's end.",
-          "variants": [
-            {
-              "if": [
-                {
-                  "kind": "noOpenTarget",
-                  "side": "lio"
-                }
-              ],
-              "say": "Intervening in a battleground raises Escalation by 1. From 3 it closes regions to interventions and realignments, one more at each step. At 6 there is a crisis, which costs score to whoever caused it. It falls by 1 at each turn's end. No country where SAE has influence is open to interventions now, so place influence instead.",
-              "allow": [
-                {
-                  "kind": "chooseAction",
-                  "action": "place"
-                }
-              ]
-            }
-          ],
-          "allow": [
-            {
-              "kind": "chooseAction",
-              "action": "intervene"
-            }
-          ],
-          "until": {
-            "decision": "chooseCard",
-            "side": "lio",
-            "turn": 2
-          }
-        }
-      ]
-    },
-    {
-      "id": "intervene",
-      "title": "Intervene and the Contingency deck",
-      "steps": [
-        {
-          "piece": "hand",
-          "when": {
-            "decision": "chooseCard",
-            "side": "lio",
-            "turn": 2
-          },
-          "say": [
-            "Turn 2: both hands fill back up to 8. Pick Partnership for Peace, and keep Desert Storm Coalition, Budapest Memorandum and Second Chechen War for the next chapters.",
-            "At the end of turn 3, Era 1 is over, and every region scores in turn. In each region a side scores only its highest level: present (it controls at least one country), ahead (more countries and more battlegrounds than its rival), or every battleground. Each battleground controlled adds 1. The score track moves by the difference, but one era's scoring moves it at most 10 steps."
-          ],
-          "allow": [
-            {
-              "kind": "chooseCard",
-              "card": "e1-lio-012"
-            }
-          ],
-          "until": {
-            "event": "openingRevealed",
-            "turn": 2
-          }
-        },
-        {
-          "piece": "hand",
-          "when": {
-            "decision": "playCardAs",
-            "side": "lio",
-            "turn": 2
-          },
-          "say": "Play Desert Storm Coalition for its {cardPoints:e1-lio-006} points and intervene in any country where SAE has influence. It doesn't need to be next to yours.",
-          "variants": [
-            {
-              "if": [
-                {
-                  "kind": "noOpenTarget",
-                  "side": "lio"
-                }
-              ],
-              "say": "No country where SAE has influence is open to interventions now, so play Desert Storm Coalition for its {cardPoints:e1-lio-006} points and place influence instead. Placing is never blocked."
-            }
-          ],
-          "allow": [
-            {
-              "kind": "playCardAs",
-              "card": "e1-lio-006",
-              "as": "points"
-            }
-          ],
-          "until": {
-            "decision": "chooseAction",
-            "side": "lio",
-            "turn": 2
-          }
-        },
-        {
-          "when": {
-            "decision": "chooseAction",
-            "side": "lio",
-            "turn": 2
-          },
-          "say": "There are no dice: you draw a card numbered 1 to 6 from your Contingency deck. Result = draw + points spent - 2 x the country's stability. If the result is above 0, SAE loses that much influence there, and what is left over becomes yours. With {cardPoints:e1-lio-006} points, {interveneExample:lio} gives a result equal to your draw. An intervention in a battleground raises Escalation by 1.",
-          "variants": [
-            {
-              "if": [
-                {
-                  "kind": "noOpenTarget",
-                  "side": "lio"
-                }
-              ],
-              "say": "No country where SAE has influence is open to interventions now, so place influence instead. When you can intervene, there are no dice: you draw a card numbered 1 to 6 from your Contingency deck. Result = draw + points spent - 2 x the country's stability. If the result is above 0, SAE loses that much influence there, and what is left over becomes yours. An intervention in a battleground raises Escalation by 1.",
-              "allow": [
-                {
-                  "kind": "chooseAction",
-                  "action": "place"
-                }
-              ]
-            },
-            {
-              "if": [
-                {
-                  "kind": "resultBelowDraw",
-                  "card": "e1-lio-006"
-                }
-              ],
-              "say": "There are no dice: you draw a card numbered 1 to 6 from your Contingency deck. Result = draw + points spent - 2 x the country's stability. If the result is above 0, SAE loses that much influence there, and what is left over becomes yours. With {cardPoints:e1-lio-006} points, {interveneExample:lio} gives a result {belowDraw:e1-lio-006} below your draw. An intervention in a battleground raises Escalation by 1."
-            },
-            {
-              "if": [
-                {
-                  "kind": "resultAboveDraw",
-                  "card": "e1-lio-006"
-                }
-              ],
-              "say": "There are no dice: you draw a card numbered 1 to 6 from your Contingency deck. Result = draw + points spent - 2 x the country's stability. If the result is above 0, SAE loses that much influence there, and what is left over becomes yours. With {cardPoints:e1-lio-006} points, {interveneExample:lio} gives a result {aboveDraw:e1-lio-006} above your draw. An intervention in a battleground raises Escalation by 1."
-            }
-          ],
-          "allow": [
-            {
-              "kind": "chooseAction",
-              "action": "intervene"
-            }
-          ],
-          "until": {
-            "event": "intervened",
-            "side": "lio",
-            "turn": 2
-          }
-        },
-        {
-          "piece": "log",
-          "when": {
-            "event": "intervened",
-            "side": "lio",
-            "turn": 2
-          },
-          "say": "Both sides see every draw. A used card stays out until the deck is reshuffled, when two are left, so a low draw now means higher ones are still to come.",
-          "until": {
-            "decision": "playCardAs",
-            "side": "lio",
-            "turn": 2
-          }
-        }
-      ]
-    },
-    {
-      "id": "escalation-realign",
-      "title": "Realigning",
-      "steps": [
-        {
-          "piece": "hand",
-          "when": {
-            "decision": "playCardAs",
-            "side": "lio",
-            "turn": 2
-          },
-          "say": [
-            "At Escalation 3, Eastern Europe and Central Asia closes to interventions and realignments. At 4, East and South Asia closes as well, and at 5, Europe. Placing is never blocked.",
-            "Play Budapest Memorandum for its {cardPoints:e1-lio-002} points and realign: each point is one attempt, on a country where SAE has influence, in a region that is still open."
-          ],
-          "variants": [
-            {
-              "if": [
-                {
-                  "kind": "noOpenTarget",
-                  "side": "lio"
-                }
-              ],
-              "say": [
-                "At Escalation 3, Eastern Europe and Central Asia closes to interventions and realignments. At 4, East and South Asia closes as well, and at 5, Europe. Placing is never blocked.",
-                "No country where SAE has influence is open to realignments now, so play Budapest Memorandum for its {cardPoints:e1-lio-002} points and place influence instead."
-              ]
-            }
-          ],
-          "allow": [
-            {
-              "kind": "playCardAs",
-              "card": "e1-lio-002",
-              "as": "points"
-            }
-          ],
-          "until": {
-            "event": "pointsSpent",
-            "side": "lio",
-            "turn": 2
-          }
-        },
-        {
-          "when": {
-            "event": "pointsSpent",
-            "side": "lio",
-            "turn": 2
-          },
-          "say": "Both sides draw. Each side adds 1 for each neighbouring country it controls, 1 if it has more influence there, and 1 if its home box touches the country. The higher total wins, and the loser loses the difference in influence. A tie changes nothing, and you may stop early. Next to Russia or China, SAE's home box gives it +1.",
-          "variants": [
-            {
-              "if": [
-                {
-                  "kind": "noOpenTarget",
-                  "side": "lio"
-                }
-              ],
-              "say": "No country where SAE has influence is open to realignments now, so place influence instead. When you can realign, both sides draw. Each side adds 1 for each neighbouring country it controls, 1 if it has more influence there, and 1 if its home box touches the country. The higher total wins, and the loser loses the difference in influence. A tie changes nothing, and you may stop early. Next to Russia or China, SAE's home box gives it +1.",
-              "allow": [
-                {
-                  "kind": "chooseAction",
-                  "action": "place"
-                }
-              ]
-            }
-          ],
-          "allow": [
-            {
-              "kind": "chooseAction",
-              "action": "realign"
-            }
-          ],
-          "until": {
-            "decision": "chooseCard",
-            "side": "lio",
-            "turn": 3
-          }
-        }
-      ]
-    },
-    {
-      "id": "tech-race",
-      "title": "The tech race",
-      "steps": [
-        {
-          "piece": "hand",
-          "when": {
-            "decision": "chooseCard",
-            "side": "lio",
-            "turn": 3
-          },
-          "say": "Turn 3, the last of Era 1. Pick Arrest of Aldrich Ames: its event shows you SAE's hand.",
-          "allow": [
-            {
-              "kind": "chooseCard",
-              "card": "e1-lio-010"
-            }
-          ],
-          "until": {
-            "event": "openingRevealed",
-            "turn": 3
-          }
-        },
-        {
-          "piece": "hand",
-          "when": {
-            "decision": "playCardAs",
-            "side": "lio",
-            "turn": 3
-          },
-          "say": "Play Second Chechen War, SAE's card, on the tech race. Played any other way, its event would give SAE {eventPoints:e1-sae-004} points and raise Escalation. Points spent on the tech race cancel a rival card's event.",
-          "allow": [
-            {
-              "kind": "playCardAs",
-              "card": "e1-sae-004",
-              "as": "points"
-            }
-          ],
-          "variants": [
-            {
-              "if": [
-                {
-                  "kind": "pointsBelowTechRaceCost",
-                  "card": "e1-sae-004",
-                  "side": "lio"
-                }
-              ],
-              "say": "Your {cardPoints:e1-sae-004} point can't pay this step's cost of {techRaceCost:lio} this turn. Play Second Chechen War for its points and place influence instead: its event, SAE's, still happens. Played this way, its event gives SAE {eventPoints:e1-sae-004} points and raises Escalation. Points spent on the tech race would have cancelled it."
-            }
-          ],
-          "until": {
-            "decision": "rivalEventOrder",
-            "side": "lio",
-            "turn": 3
-          }
-        },
-        {
-          "when": {
-            "decision": "rivalEventOrder",
-            "side": "lio",
-            "turn": 3
-          },
-          "say": "One shared marker starts at parity. Moving it toward your side costs 1 for Networks and Orbit, 2 for AI, 3 for Hypersonics and 4 for Quantum Computing. Pulling SAE's lead back costs what SAE's step cost. All {cardPoints:e1-sae-004} points go to this one try, so any above the cost are lost. Draw: on 4 or more, the marker moves one step. Each side may try once per turn.",
-          "allow": [
-            {
-              "kind": "rivalEventOrder",
-              "event": "after"
-            }
-          ],
-          "variants": [
-            {
-              "if": [
-                {
-                  "kind": "pointsBelowTechRaceCost",
-                  "card": "e1-sae-004",
-                  "side": "lio"
-                }
-              ],
-              "say": "One shared marker starts at parity. Moving it toward your side costs 1 for Networks and Orbit, 2 for AI, 3 for Hypersonics and 4 for Quantum Computing. Pulling SAE's lead back costs what SAE's step cost. Draw: on 4 or more, the marker moves one step. Each side may try once per turn.",
               "allow": [
                 {
                   "kind": "rivalEventOrder"
@@ -622,42 +292,72 @@
             {
               "if": [
                 {
-                  "kind": "onePoint",
-                  "card": "e1-sae-004"
+                  "kind": "pointsBeforeEqualsAfter",
+                  "card": "e1-sae-008"
                 }
               ],
-              "say": "One shared marker starts at parity. Moving it toward your side costs 1 for Networks and Orbit, 2 for AI, 3 for Hypersonics and 4 for Quantum Computing. Pulling SAE's lead back costs what SAE's step cost. Your 1 point goes to this one try. Draw: on 4 or more, the marker moves one step. Each side may try once per turn."
+              "say": "Here the order makes no difference: you spend {pointsAfter:e1-sae-008} point either way.",
+              "why": [
+                "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the turn. Before: 1, plus 1 from Maastricht, minus 1, gives {pointsBefore:e1-sae-008} point. After: you also spend {pointsAfter:e1-sae-008} point, so here the order doesn't change your points, and the penalty only reaches spends later this turn, when you have no plays left. Either way that is short of the 2 points that Credibility asks for interventions each turn, so this turn ends with a credibility gap: 1 step to SAE."
+              ],
+              "allow": [
+                {
+                  "kind": "rivalEventOrder"
+                }
+              ]
+            },
+            {
+              "if": [
+                {
+                  "kind": "modifierInForce",
+                  "card": "e1-neu-001"
+                }
+              ],
+              "say": "Choose After, so you spend {pointsAfter:e1-sae-008} points now instead of {pointsBefore:e1-sae-008}.",
+              "why": [
+                "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the turn. Before: 1, plus 1 from Maastricht, minus 1, minus {modifierTakesOff:e1-neu-001} from Rwandan Genocide, and never below 1, gives {pointsBefore:e1-sae-008} point. After: you spend {pointsAfter:e1-sae-008} points, and the penalty only reaches spends later this turn, when you have no plays left."
+              ]
+            }
+          ],
+          "allow": [
+            {
+              "kind": "rivalEventOrder",
+              "event": "after"
             }
           ],
           "until": {
-            "event": "pointsSpent",
+            "decision": "chooseAction",
             "side": "lio",
-            "turn": 3
+            "turn": 1
           }
-        },
+        }
+      ]
+    },
+    {
+      "id": "intervene",
+      "title": "Hitting back",
+      "steps": [
         {
           "when": {
-            "event": "pointsSpent",
+            "decision": "chooseAction",
             "side": "lio",
-            "turn": 3
+            "turn": 1
           },
-          "say": "While the marker is on your side, you hold its step and every step below it. Networks and Orbit gives +1 in your realignments, and AI gives +1 on your interventions. Hypersonics gives an extra card play at the end of each turn, and reaching it raises Escalation. Quantum Computing makes SAE pick its lead card first, where you can see it, and moves the score 1 your way at each era's end. The first side to reach each step gets +1 on its next tech race draw.",
-          "allow": [
-            {
-              "kind": "chooseAction",
-              "action": "techRace"
-            }
+          "say": "Intervene where SAE has influence: you draw a number, and high enough removes some. Each country shows the draw you need.",
+          "why": [
+            "There are no dice: you draw a card numbered 1 to 6 from your Contingency deck. Result = draw + points spent - 2 x the country's stability. If the result is above 0, SAE loses that much influence there, and what is left over becomes yours. Both sides see every draw. A used card stays out until the deck is reshuffled, when two are left.",
+            "Intervening in a battleground raises Escalation by 1. From 3 it closes regions to interventions and realignments, one more at each step. At 6 there is a crisis, which costs score to whoever caused it. It falls by 1 at each turn's end.",
+            "Credibility: at each turn's end, each side must have spent intervention points that turn: 2 if the turn's highest Escalation was 0 to 4, and none if it reached 5 or 6, even if it fell back. A side that falls short gives its rival 1 step on the score track, unless it had no target all turn or the game played for it. Placing influence, realigning, playing a card for its event and the tech race do not count."
           ],
           "variants": [
             {
               "if": [
                 {
-                  "kind": "pointsBelowTechRaceCost",
-                  "card": "e1-sae-004",
+                  "kind": "noOpenTarget",
                   "side": "lio"
                 }
               ],
-              "say": "While the marker is on your side, you hold its step and every step below it. Networks and Orbit gives +1 in your realignments, and AI gives +1 on your interventions. Hypersonics gives an extra card play at the end of each turn, and reaching it raises Escalation. Quantum Computing makes SAE pick its lead card first, where you can see it, and moves the score 1 your way at each era's end. The first side to reach each step gets +1 on its next tech race draw.",
+              "say": "No country is open to interventions now, so place influence instead.",
               "allow": [
                 {
                   "kind": "chooseAction",
@@ -666,94 +366,165 @@
               ]
             }
           ],
-          "until": {
-            "decision": "playCardAs",
-            "side": "lio",
-            "turn": 3
-          }
-        },
-        {
-          "when": {
-            "decision": "playCardAs",
-            "side": "lio",
-            "turn": 3
-          },
-          "style": "hint",
-          "say": "Your last play before Era 1 scores: look for regions where you are close to present or ahead.",
-          "until": {
-            "event": "regionScored"
-          }
-        }
-      ]
-    },
-    {
-      "id": "scoring",
-      "title": "Scoring, winning and the abilities",
-      "steps": [
-        {
-          "piece": "status",
-          "when": {
-            "event": "regionScored"
-          },
-          "say": [
-            "You win at once by reaching your end of the track. Otherwise, after 2025 scores, the side the track leans towards wins. If it's even, the side ahead on the tech race wins, and if that's even too, it's a draw.",
-            "LIO's ability, Resilient institutions: the first time each turn a draw from your own deck for a card's event shows a 1, it is set aside and you draw again, unless that 1 is already your best result. A crisis draw never sets a 1 aside. SAE's ability, Unified command: after SAE plays its own card for its event, its next card played for points that turn counts 1 more.",
-            "That's the coaching. From here it's a normal game."
-          ],
-          "variants": [
+          "allow": [
             {
-              "if": [
-                {
-                  "kind": "gameOver"
-                }
-              ],
-              "say": [
-                "You win at once by reaching your end of the track. Otherwise, this game ends after Era 1 scores: the side the track leans towards wins. If it's even, the side ahead on the tech race wins, and if that's even too, it's a draw. The full game runs to 2025.",
-                "LIO's ability, Resilient institutions: the first time each turn a draw from your own deck for a card's event shows a 1, it is set aside and you draw again, unless that 1 is already your best result. A crisis draw never sets a 1 aside. SAE's ability, Unified command: after SAE plays its own card for its event, its next card played for points that turn counts 1 more.",
-                "That's the coaching."
-              ]
+              "kind": "chooseAction",
+              "action": "intervene"
             }
-          ],
-          "until": {
-            "decision": "playCardAs",
-            "side": "lio"
-          }
+          ]
         }
       ]
     }
   ],
-  "asides": [
-    {
-      "when": {
-        "event": "abilityRedraw",
-        "side": "lio"
-      },
-      "before": "scoring",
-      "say": "Resilient institutions set your 1 aside, and you drew again. Chapter 7 explains."
+  "after": {
+    "from": {
+      "decision": "chooseCard",
+      "side": "lio",
+      "turn": 2
     },
-    {
-      "when": {
-        "event": "abilityBonus",
-        "side": "sae"
+    "tips": [
+      {
+        "id": "basics",
+        "when": {
+          "decision": "chooseCard",
+          "side": "lio",
+          "turn": 2
+        },
+        "say": "That's the basics. From here you choose; tips appear when something new happens.",
+        "until": {
+          "event": "openingRevealed",
+          "turn": 2
+        }
       },
-      "before": "scoring",
-      "say": "Unified command: SAE's card played for points counted 1 more. Chapter 7 explains."
-    },
-    {
-      "when": {
-        "event": "credibilityGap",
-        "side": "lio"
+      {
+        "id": "regions",
+        "when": {
+          "decision": "chooseCard",
+          "side": "lio",
+          "turn": 2
+        },
+        "say": "Every region scores after turn 3. Control countries in each one, and more than SAE where you can.",
+        "why": "At the end of turn 3, Era 1 is over, and every region scores in turn. In each region a side scores only its highest level: present (it controls at least one country), ahead (more countries and more battlegrounds than its rival), or every battleground. Each battleground controlled adds 1. The score track moves by the difference, but one era's scoring moves it at most 10 steps."
       },
-      "before": "scoring",
-      "say": "Credibility gap: you spent fewer intervention points than the turn asked, so SAE gained 1 step on the score track. Chapter 3 explained it: intervene before the turn's last play is over."
-    },
-    {
-      "when": {
-        "decision": "bidContingency",
-        "side": "lio"
+      {
+        "id": "realign",
+        "when": {
+          "decision": "chooseAction",
+          "side": "lio",
+          "turn": 2
+        },
+        "if": [
+          {
+            "kind": "offers",
+            "action": "realign"
+          }
+        ],
+        "say": "New: Realign. Each point is one try. Both sides draw, and the higher total cuts the other's influence.",
+        "why": "Realign a country where SAE has influence. Both sides draw. Each side adds 1 for each neighbouring country it controls, 1 if it has more influence there, and 1 if its home box touches the country. The higher total wins, and the loser loses the difference in influence. A tie changes nothing, and you may stop early. Next to Russia or China, SAE's home box gives it +1.",
+        "until": {
+          "decision": "playCardAs",
+          "side": "lio"
+        }
       },
-      "before": "influence",
-      "say": "First, a secret bid. You and SAE each pick a card from your own Contingency deck, and the higher number wins; a tie bids again. The winner chooses whether to place its opening influence first or second. The card you bid is out until that deck reshuffles."
+      {
+        "id": "credibility",
+        "when": {
+          "decision": "playCardAs",
+          "side": "lio",
+          "turn": 2
+        },
+        "if": [
+          {
+            "kind": "lastPlay",
+            "side": "lio"
+          },
+          {
+            "kind": "credibilityOwed",
+            "side": "lio"
+          }
+        ],
+        "say": "Spend {credibilityOwed:lio} more points on interventions this turn, or SAE gains 1 step. That's Credibility.",
+        "why": "Credibility: at each turn's end, each side must have spent intervention points that turn: 2 if the turn's highest Escalation was 0 to 4, and none if it reached 5 or 6, even if it fell back. A side that falls short gives its rival 1 step on the score track, unless it had no target all turn or the game played for it. Placing influence, realigning, playing a card for its event and the tech race do not count.",
+        "until": {
+          "event": "cardPlayed",
+          "side": "sae"
+        }
+      },
+      {
+        "id": "closed-regions",
+        "piece": "status",
+        "when": {
+          "event": "escalationChanged"
+        },
+        "if": [
+          {
+            "kind": "regionClosed"
+          }
+        ],
+        "say": "Escalation {escalation} closes {closedRegions} to interventions and realignments. You can still place there.",
+        "why": "At Escalation 3, Eastern Europe and Central Asia closes to interventions and realignments. At 4, East and South Asia closes as well, and at 5, Europe. Placing is never blocked. Escalation falls by 1 at each turn's end."
+      },
+      {
+        "id": "crisis",
+        "piece": "status",
+        "when": {
+          "event": "escalationChanged"
+        },
+        "if": [
+          {
+            "kind": "crisisNext"
+          }
+        ],
+        "say": "One more step is a crisis, and it costs score to whoever causes it.",
+        "why": "Intervening in a battleground raises Escalation by 1. From 3 it closes regions to interventions and realignments, one more at each step. At 6 there is a crisis, which costs score to whoever caused it. It falls by 1 at each turn's end."
+      },
+      {
+        "id": "tech-race",
+        "when": {
+          "decision": "chooseAction",
+          "side": "lio",
+          "turn": 3
+        },
+        "if": [
+          {
+            "kind": "offers",
+            "action": "techRace"
+          }
+        ],
+        "say": "New: the tech race. Draw 4 or more to move ahead. Using SAE's card here cancels its event.",
+        "why": [
+          "One shared marker starts at parity. Moving it toward your side costs 1 for Networks and Orbit, 2 for AI, 3 for Hypersonics and 4 for Quantum Computing. Pulling SAE's lead back costs what SAE's step cost. All the points go to this one try, so any above the cost are lost. Each side may try once per turn.",
+          "While the marker is on your side, you hold its step and every step below it. Networks and Orbit gives +1 in your realignments, and AI gives +1 on your interventions. Hypersonics gives an extra card play at the end of each turn, and reaching it raises Escalation. Quantum Computing makes SAE pick its lead card first, where you can see it, and moves the score 1 your way at each era's end. The first side to reach each step gets +1 on its next tech race draw."
+        ],
+        "until": {
+          "decision": "playCardAs",
+          "side": "lio"
+        }
+      },
+      {
+        "id": "resilient",
+        "when": {
+          "event": "abilityRedraw",
+          "side": "lio"
+        },
+        "say": "Resilient institutions set your 1 aside, and you drew again.",
+        "why": "LIO's ability, Resilient institutions: the first time each turn a draw from your own deck for a card's event shows a 1, it is set aside and you draw again, unless that 1 is already your best result. A crisis draw never sets a 1 aside."
+      },
+      {
+        "id": "unified",
+        "when": {
+          "event": "abilityBonus",
+          "side": "sae"
+        },
+        "say": "Unified command: SAE's card played for points counted 1 more.",
+        "why": "SAE's ability, Unified command: after SAE plays its own card for its event, its next card played for points that turn counts 1 more."
+      }
+    ],
+    "ends": {
+      "when": {
+        "event": "regionScored"
+      },
+      "say": "Era 1 scores now, one region at a time."
     }
-  ]
+  }
 }

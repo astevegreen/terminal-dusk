@@ -96,7 +96,15 @@ describe("Skip (#781; owner: it ends the coaching for this game)", () => {
     const shown = run([holding])[0]!;
     expect(shown.allows(other)).toBe(false);
     const skipped = skipTutorial(deepFreeze(shown.runner));
-    expect(skipped).toMatchObject({ coaching: null, aside: null, chapter: null, style: null, piece: null });
+    expect(skipped).toMatchObject({
+      coaching: null,
+      why: null,
+      tip: null,
+      box: null,
+      chapter: null,
+      style: null,
+      piece: null,
+    });
     expect(skipped.coachingOver).toBe(true);
     expect(skipped.allows(other)).toBe(true);
   });

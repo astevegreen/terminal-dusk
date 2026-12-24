@@ -1,5 +1,5 @@
 // The coach when Escalation leaves no country open to an intervention or a realignment: it asks for placing influence
-// instead of an action the game does not offer (owner, 23 Dec 2026; docs/design/tutorial.md, "Coaching words").
+// instead of an action the game does not offer (owner, 23 Dec 2026; docs/design/tutorial.md, "Turn 1: nine boxes").
 import { TUTORIAL_LESSONS } from "@terminal-dusk/content";
 import type { Decision, DecisionOptions, PublicState } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
@@ -56,28 +56,24 @@ const closed = (f: Frame): Frame =>
 
 describe("the first-game lesson with no country open", () => {
   const game = playLesson(lesson, undefined, closed);
-  const text = (step: string) => game.lines.find((l) => l.step === step)!.text;
 
-  it("never asks for an intervention or a realignment, and says to place influence at each step that would", () => {
-    for (const step of ["rival-cards/0", "rival-cards/2", "intervene/1", "intervene/2"])
-      expect(text(step), step).toMatch(/open to interventions now, so .*place influence instead\./);
-    for (const step of ["escalation-realign/0", "escalation-realign/1"])
-      expect(text(step), step).toMatch(/open to realignments now, so .*place influence instead\./);
-    for (const { text: words } of game.lines)
-      expect(words).not.toMatch(/use it to intervene|points and (intervene|realign)/);
+  it("asks for placing influence instead of an intervention, and allows placing only", () => {
+    expect(game.lines.find((l) => l.step === "intervene/0")!.text).toBe(
+      "No country is open to interventions now, so place influence instead.",
+    );
+    const menu = game.asked.find((a) => a.step === "intervene/0" && a.decision === "chooseAction")!;
+    expect(menu.allowed).toEqual(["chooseAction place"]);
+    expect(menu.legal.length).toBeGreaterThan(1);
   });
 
-  it("allows placing only at the action menu of chapters 3, 4 and 5", () => {
-    for (const step of ["rival-cards/2", "intervene/2", "escalation-realign/1"]) {
-      const menu = game.asked.find((a) => a.step === step && a.decision === "chooseAction")!;
-      expect(menu.allowed, step).toEqual(["chooseAction place"]);
-      expect(menu.legal.length, step).toBeGreaterThan(1);
-    }
+  it("gives no tip on realigning, nor on Credibility, which excuses a side with no target", () => {
+    const ids = game.tips.map((t) => t.id);
+    expect(ids).not.toContain("realign");
+    expect(ids).not.toContain("credibility");
   });
 
-  it("goes on through every later chapter to the lesson's end", () => {
-    const chapters = game.lines.map((l) => l.step.split("/")[0]);
-    expect([...new Set(chapters)].slice(-4)).toEqual(["intervene", "escalation-realign", "tech-race", "scoring"]);
+  it("goes on through the tips to the lesson's end", () => {
+    expect(game.tips.map((t) => t.id)).toContain("regions");
     expect(game.over).toBe(true);
   });
 });

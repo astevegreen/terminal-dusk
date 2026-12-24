@@ -2,10 +2,14 @@ import { describe, expect, it } from "vitest";
 import { lessonSchema, type Lesson } from "../schema/tutorial.ts";
 import { TUTORIAL_LESSONS } from "./tutorialLessons.ts";
 
-/** Every piece of text a learner can see in `lesson`: its title, its chapters' titles and its steps' words. */
+/** Every piece of text a learner can see in `lesson`: its title, its chapters' titles, and its steps' and tips' words. */
 const shownText = (lesson: Lesson): string[] => [
   lesson.title,
-  ...lesson.chapters.flatMap((chapter) => [chapter.title, ...chapter.steps.flatMap((step) => step.say)]),
+  ...lesson.chapters.map((chapter) => chapter.title),
+  ...[...lesson.chapters.flatMap((chapter) => chapter.steps), ...(lesson.after?.tips ?? [])].flatMap((words) => [
+    ...[words.say].flat(),
+    ...[words.why ?? []].flat(),
+  ]),
 ];
 
 /** Why `lesson` is wrongly marked, or null: a lesson not marked placeholder may not say "Placeholder". */

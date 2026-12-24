@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // The coach panel beside the piece the step explains (#781; docs/design/screen-layout.md, "Tutorial coach"): the ring
-// on the named piece, the piece's name for a screen reader, and End coaching and Next (owner's decision on #781: Next folds
+// on the named piece, the piece's name for a screen reader, and End coaching and OK (owner's decision on #781: OK folds
 // the panel to a "Coach" tab until the next step; End coaching ends the coaching). The screen around it is a stand-in whose
 // pieces have a phone's boxes, as happy-dom lays nothing out.
 import { TUTORIAL_LESSONS } from "@terminal-dusk/host";
@@ -9,8 +9,9 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { MoveShowing } from "../game/movePlayer/movePlaying.ts";
 import { fakeGame, setRect, setScreen } from "./test/fakeGame.ts";
-import { TutorialCoach } from "./TutorialCoach.tsx";
+import { COACHING_OVER_GAME_ENDED, TutorialCoach } from "./TutorialCoach.tsx";
 import { NO_COACHING, type TutorialCoaching } from "./tutorialMatch.ts";
 
 const lesson = TUTORIAL_LESSONS[0]!;
@@ -24,11 +25,13 @@ let game: HTMLElement;
 let host: HTMLElement;
 let root: Root;
 const skip = vi.fn();
+const ok = vi.fn();
 
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   setScreen(844, 390);
   skip.mockClear();
+  ok.mockClear();
   page = document.body.appendChild(document.createElement("main"));
   host = page.appendChild(document.createElement("div"));
   game = fakeGame(page);
@@ -52,7 +55,9 @@ const step = (piece: TutorialPiece | null, over: Partial<TutorialCoaching> = {})
 });
 
 async function show(coaching: TutorialCoaching): Promise<void> {
-  await act(async () => root.render(<TutorialCoach lesson={lesson} coaching={coaching} map={map} onSkip={skip} />));
+  await act(async () =>
+    root.render(<TutorialCoach lesson={lesson} coaching={coaching} map={map} onSkip={skip} onOk={ok} />),
+  );
 }
 
 const ring = (): HTMLElement => host.querySelector<HTMLElement>(".tutorial-ring")!;
@@ -208,31 +213,31 @@ describe("between two steps, when the coach has nothing to say (playtest round 3
     await show(step("hand"));
     await show(quiet());
     expect(button("Coach")).toBeDefined();
-    expect(button("Next")).toBeUndefined();
+    expect(button("OK")).toBeUndefined();
     expect(host.querySelector(".tutorial-coach-body")!.hasAttribute("hidden")).toBe(true);
     await show(step("log", { step: "0:1", text: "Next words" }));
     expect(button("Coach")).toBeUndefined();
     expect(panel().textContent).toContain("Next words");
   });
 
-  it("its tab brings back the last words, and Next folds them away again", async () => {
+  it("its tab brings back the last words, and OK folds them away again", async () => {
     await show(step("hand"));
     await show(quiet());
     await press("Coach");
     expect(host.querySelector(".coaching-text")?.textContent).toBe("Say");
     expect(host.querySelector(".tutorial-coach-body")!.hasAttribute("hidden")).toBe(false);
     expect(ring().hidden).toBe(true);
-    await press("Next");
+    await press("OK");
     expect(button("Coach")).toBeDefined();
   });
 });
 
-describe("End coaching and Next (#781; owner's decision)", () => {
-  it("Next folds the panel and ring away to a Coach tab; tapping it brings the words back", async () => {
+describe("End coaching and OK (#781; owner's decision)", () => {
+  it("OK folds the panel and ring away to a Coach tab; tapping it brings the words back", async () => {
     await show(step("hand"));
-    await press("Next");
+    await press("OK");
     expect(panel().textContent).toContain("Coach");
-    expect(button("Next")).toBeUndefined();
+    expect(button("OK")).toBeUndefined();
     expect(button("End coaching")).toBeUndefined();
     expect(panel().querySelector(".coaching")!.closest("[hidden]")).not.toBeNull();
     expect(ring().hidden).toBe(true);
@@ -245,7 +250,7 @@ describe("End coaching and Next (#781; owner's decision)", () => {
 
   it("stays folded between steps and opens by itself at the next step", async () => {
     await show(step("hand"));
-    await press("Next");
+    await press("OK");
     await show(step(null, { text: null }));
     expect(button("Coach")).toBeDefined();
     await show(step("log", { step: "0:1" }));
@@ -259,38 +264,38 @@ describe("End coaching and Next (#781; owner's decision)", () => {
     expect(skip).toHaveBeenCalledTimes(1);
     await show({ ...NO_COACHING, over: true, step: "over" });
     expect(button("End coaching")).toBeUndefined();
-    expect(button("Next")).toBeDefined();
+    expect(button("OK")).toBeDefined();
   });
 
   it("are real buttons, which the keyboard reaches and presses", async () => {
     await show(step("hand"));
-    for (const name of ["End coaching", "Next"]) {
+    for (const name of ["End coaching", "OK"]) {
       expect(button(name)!.type).toBe("button");
       expect(button(name)!.disabled).toBe(false);
       expect(button(name)!.tabIndex).toBe(0);
     }
   });
 
-  it("keeps focus in the panel: on the tab after Next, back on Next after the tab", async () => {
+  it("keeps focus in the panel: on the tab after OK, back on OK after the tab", async () => {
     await show(step("hand"));
-    await press("Next");
+    await press("OK");
     expect(document.activeElement).toBe(button("Coach"));
     await press("Coach");
-    expect(document.activeElement).toBe(button("Next"));
+    expect(document.activeElement).toBe(button("OK"));
   });
 
   it("keeps focus in the panel when End coaching takes itself away", async () => {
     await show(step("hand"));
     await press("End coaching");
     await show({ ...NO_COACHING, over: true, step: "over" });
-    expect(document.activeElement).toBe(button("Next"));
+    expect(document.activeElement).toBe(button("OK"));
   });
 
   it("moves focus off the tab into the panel when the next step opens it", async () => {
     await show(step("hand"));
-    await press("Next");
+    await press("OK");
     await show(step("log", { step: "0:1" }));
-    expect(document.activeElement).toBe(button("Next"));
+    expect(document.activeElement).toBe(button("OK"));
   });
 
   it("never takes focus from the game when a new step arrives", async () => {
@@ -305,33 +310,73 @@ describe("End coaching and Next (#781; owner's decision)", () => {
     await show(NO_COACHING);
     expect(host.querySelector(".tutorial-coach")).toBeNull();
   });
+});
 
-  it("shows the aside in the panel's status region, between steps too, and hides it when the runner clears it (#832)", async () => {
-    await show(step(null, { aside: "An aside." }));
-    const aside = (): Element | null => host.querySelector(".tutorial-coach [role=status] .coaching-aside");
-    expect(aside()?.textContent).toBe("An aside.");
-    await show(step(null, { text: null, aside: "An aside." }));
-    expect(aside()?.textContent).toBe("An aside.");
-    await show(step(null, { aside: null }));
-    expect(aside()).toBeNull();
+describe("OK, the box's number and Why? (owner, 24 Dec 2026)", () => {
+  const words = (selector: string): string | undefined => host.querySelector(selector)?.textContent ?? undefined;
+
+  it("tells the match which step's words the player has read", async () => {
+    await show(step("hand"));
+    await press("OK");
+    expect(ok.mock.calls).toEqual([["0:0"]]);
   });
 
-  it("opens a folded panel when an aside arrives, so it is seen and announced (#832)", async () => {
-    await show(step(null));
-    await press("Next");
-    expect(button("Coach")).toBeDefined();
-    await show(step(null, { text: null, aside: "An aside." }));
+  it("goes straight on to the next words when some were waiting, with OK still under the finger", async () => {
+    await show(step("hand"));
+    ok.mockImplementationOnce(() => {
+      root.render(<TutorialCoach lesson={lesson} coaching={step(null, { step: "1:0", text: "Bid" })} onOk={ok} />);
+    });
+    await press("OK");
+    expect(words(".coaching-text")).toBe("Bid");
     expect(button("Coach")).toBeUndefined();
-    expect(host.querySelector(".tutorial-coach-body")!.hasAttribute("hidden")).toBe(false);
-    expect(host.querySelector(".coaching-aside")?.textContent).toBe("An aside.");
+    expect(document.activeElement).toBe(button("OK"));
   });
 
-  it("keeps a panel folded while its aside stays, and when the aside clears at the same step (#832)", async () => {
-    await show(step(null, { aside: "An aside." }));
-    await press("Next");
-    await show(step(null, { aside: "An aside." }));
-    expect(button("Coach")).toBeDefined();
-    await show(step(null, { aside: null }));
-    expect(button("Coach")).toBeDefined();
+  it("numbers a box, and calls a tip a tip", async () => {
+    await show(step(null, { chapter: "Placing", box: { number: 3, of: 9 } }));
+    expect(words("h2")).toBe("Placing 3 of 9");
+    await show(step(null, { step: "tip:realign", chapter: null, tip: true, style: "hint" }));
+    expect(words("h2")).toBe("Tip");
+  });
+
+  it("opens the fuller words from Why?, closes them again, and starts the next step with them closed", async () => {
+    await show(step(null, { why: "Because." }));
+    expect(words(".coaching-why")).toBeUndefined();
+    expect(button("Why?")!.getAttribute("aria-expanded")).toBe("false");
+    await press("Why?");
+    expect(words(".coaching-why")).toBe("Because.");
+    expect(button("Why?")!.getAttribute("aria-expanded")).toBe("true");
+    await press("Why?");
+    expect(words(".coaching-why")).toBeUndefined();
+    await press("Why?");
+    await show(step(null, { step: "0:1", why: "Another." }));
+    expect(words(".coaching-why")).toBeUndefined();
+  });
+
+  it("has no Why? for words with nothing fuller behind them", async () => {
+    await show(step(null));
+    expect(button("Why?")).toBeUndefined();
+  });
+
+  it("says the last words while Era 1's scoring walk plays, then that the coaching is over", async () => {
+    const at = async (coaching: TutorialCoaching, seq: number, showing: number | null): Promise<void> => {
+      await act(async () =>
+        root.render(
+          <MoveShowing.Provider value={showing}>
+            <TutorialCoach lesson={lesson} coaching={coaching} seq={seq} onOk={ok} gameOver />
+          </MoveShowing.Provider>,
+        ),
+      );
+    };
+    const last = { ...NO_COACHING, text: "Era 1 scores now.", style: "hint", over: true, step: "last" } as const;
+    await at(step(null, { text: "Your last play" }), 6, null);
+    // The rival's play before the scoring still plays: the words are the ones from before it.
+    await at(last, 8, 6);
+    expect(words(".coaching-text")).toBe("Your last play");
+    await at(last, 8, 7);
+    expect(words(".coaching-text")).toBe("Era 1 scores now.");
+    await at(last, 8, null);
+    expect(words(".coaching-text")).toBe(COACHING_OVER_GAME_ENDED);
+    expect(button("End coaching")).toBeUndefined();
   });
 });

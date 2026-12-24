@@ -15,7 +15,7 @@ import type { StandIn } from "../vsAi/test/standInAi.ts";
 import { OFFER_TEXT } from "./FullGameOffer.tsx";
 import { playUntil, pub } from "./test/playTutorial.ts";
 import type { TutorialSession } from "./tutorialSession.ts";
-import { COACHING_OVER } from "./TutorialCoach.tsx";
+import { COACHING_OVER, COACHING_OVER_GAME_ENDED } from "./TutorialCoach.tsx";
 import { TutorialScreen } from "./TutorialScreen.tsx";
 
 /** Every session the screen has made, in order. The sessions are the real ones. */
@@ -35,8 +35,6 @@ const lesson = TUTORIAL_LESSONS[0]!;
 const chapterOne = lesson.chapters[0]!;
 /** These sessions are free ones, so the first box says the game ends after Era 1. */
 const firstWords = [chapterOne.steps[0]!.variants![0]!.say].flat()[0]!;
-/** The lesson's last chapter, which a free game shows at its end, Era 1's scoring (owner, #701: "Show it at game end"). */
-const lastChapter = lesson.chapters.at(-1)!;
 /** A whole game takes seconds, and several times as long on a loaded machine: the longest took 9 s alone and 26 s beside the other packages. */
 const GAME_LIMIT = 120_000;
 
@@ -123,7 +121,7 @@ async function walkScoring(): Promise<void> {
     await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
 }
 
-/** The coach's words, without its Skip and Next buttons (#781). */
+/** The coach's words, without its buttons (#781). */
 const coachText = (): string => screen.querySelector(".tutorial-coach-body")?.textContent ?? "";
 const replayControls = () => screen.querySelector('nav[aria-label="Replay controls"]');
 const replayMenu = (): Element => screen.querySelector(".game-menu-body")!;
@@ -194,9 +192,8 @@ describe("after the tutorial's game ends", () => {
     async () => {
       const first = await finishedGame("free");
       expect(lesson.id, "the screen's lesson is the real one").toBe("first-game");
-      expect(coachText()).toContain(lastChapter.title);
       // The free game is over, so its last line drops "From here it's a normal game." (owner, 28 Nov 2026, in chat).
-      expect(coachText()).toMatch(/That's the coaching\.$/);
+      expect(coachText()).toBe(COACHING_OVER_GAME_ENDED);
       expect(coachText()).not.toContain("normal game");
       expect(coachText()).not.toContain(COACHING_OVER);
       expect(coachText()).not.toContain(firstWords);

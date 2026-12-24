@@ -90,15 +90,9 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   [23 Dec 2026, playtest round 5]
 - The draw beside a realigned country ("LIO 5 v SAE 2") is white on near-white (`packages/app/src/game/map/countryFx.css`).
   [23 Dec 2026, playtest round 5]
-- The coach's "Mexico has stability 2: 2 influence controls it" is fixed text
-  (`packages/content/tutorial/first-game.json:169`), wrong once SAE has influence there.
-  [23 Dec 2026, playtest round 5, two testers]
 - The tap guard for notes that appear over the map remembers only the last change of height
   (`packages/app/src/game/map/notesWatch.ts`): two changes within 300 ms can let a stray tap through, or drop a good one.
   [24 Dec 2026, the recap of the rival's move]
-- Small faults of the coach panel: after "End coaching" its closing line stays up until Next is pressed; a hint about the
-  play before stays over the map while an era scores; and the coach goes on asking for an intervention after the learner has made
-  one. [23 Dec 2026, playtest round 5]
 - Small wording and layout faults: "SAE lost 0 influence" after a realignment (`packages/app/src/eventPresentation.ts:108`);
   a tech race success "from 0 to -1" for LIO (`:254`); "LIO spent 4 points" before the player chose what on; the played
   card's header shows its printed points, not the points being spent; "Next region" moves as the scoring card's height

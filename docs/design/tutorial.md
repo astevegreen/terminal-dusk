@@ -1,65 +1,43 @@
 # Tutorial
 
 Promoted on 2026-11-27 from the Notion page "Tutorial outline", which the owner co-designed in chat that day. From
-now on this file is the source of truth; edit it here. Each chapter teaches only rules
-already decided in the other files in `docs/design/`; the tutorial adds no rule of its own.
+now on this file is the source of truth; edit it here. The tutorial teaches only rules already decided in the other
+files in `docs/design/`; it adds no rule of its own.
 
-## Shape (owner, 27 Nov 2026, in chat)
+## Shape (owner, 24 Dec 2026, in chat: "i approve it", to the lighter tutorial)
 
-- **One real game, coached in chapters.** The tutorial is a real base-game match on the six-region map from the
-  real starting position. Seven chapters are coached in the order the game reaches them. When the last chapter
-  ends, the coaching stops and the game goes on as a normal game (owner: "One game, chapters").
-- **Seven chapters, one mechanic each** (owner: "Seven lessons").
-- **The learner plays LIO in every chapter**, against the Easy AI (owner: "Seven lessons", answering a question that
-  set the lessons against the Easy AI; "LIO in every lesson"). SAE's ability is explained in chapter 7.
-- **After the coaching, the full base game.** The learner plays on through Eras 2 and 3 to 2025 (owner: "The full
-  base game").
+All 15 testers of playtest round 5 said the first tutorial was too much text, and 12 stopped by the start of turn 2. So
+it is shorter:
+
+- **Turn 1 is coached. After that the learner plays, and a short tip shows the first time something new happens.** Until
+  then the tutorial coached seven chapters through all three turns.
+- **One idea in each box, 25 words at most.** A "Why?" button opens the fuller words, for the player who wants them.
+- **Boxes count.** The title says "3 of 9", and the button says "OK".
+- **From turn 2 every card and action is open.** Realigning, the tech race, scoring and Escalation wait until they come
+  up; a learner who never meets a rule never reads about it.
+
+What stays from the first tutorial (owner, 27 Nov 2026, in chat):
+
+- **One real game**: a real base-game match on the six-region map from the real starting position. When the coaching
+  ends, the game goes on as a normal game (owner: "One game, chapters").
+- **The learner plays LIO**, against the Easy AI.
+- **After the coaching, the full base game.** The learner plays on through Eras 2 and 3 to 2025 (owner: "The full base
+  game").
 - **Free players stop at Era 1's end.** They see the result and a "Full Game" unlock offer; owners of the full game
   play on (owner: "Stop at Era 1, offer unlock"). This keeps the 16 Oct product call that free players get the
   tutorial and the first era against the AI (docs/architecture.md, "Product calls"; docs/design/eras.md, "The free
   player's game").
+- **"End coaching"** ends all the coaching at any time (owner, 23 Dec 2026, in chat: "1").
 
-## Chapters in game order
+What it costs: a learner may finish without trying a realignment or the tech race. The tips say both exist.
 
-Before chapter 1 two hints show: who the two sides are and how to win, from the lesson's first frame, with the words
-on the bid under it; then how placing works, from the learner's first opening influence ("Before turn 1: the two
-sides" below; owner, 23 Dec 2026, in chat: "I approve your recommendations"). They are not numbered chapters, so the
-chapter numbers the coaching quotes stay as they are.
+## How a box and a tip behave
 
-1. **Lead cards and events** (turn 1, the lead card). Both sides pick in secret, and the picks are revealed
-   together. The card with more action points goes first; on a tie, the side behind on the score track goes first
-   (docs/design/core-loop.md, "A turn"). A lead card is used only for its event. SAE's event line stays until LIO's next play: it shows together
-   with Maastricht's line, as SAE's event and LIO's come one straight after the other (owner, 28 Nov 2026, in chat:
-   "Approve your recommendations").
-2. **Influence and control** (turn 1, LIO's first play). Play a card for its action points and place influence
-   where LIO already has influence, next to it, or next to its home box. A country is controlled when a side's
-   influence is at least its stability and at least the rival's plus its stability. Placing in a country the
-   rival controls costs 2 points.
-3. **Rival cards** (turn 1, LIO's second play, which also teaches Credibility and intervenes, #1154). An SAE card can only be played for its points. Its event still
-   happens, as SAE's event, and the player chooses whether it comes before or after the points are spent. The one
-   exception, shown in chapter 6: points spent on the tech race cancel the event. Escalation is taught here too, as
-   the learner chooses where to intervene for the first time (owner, 23 Dec 2026).
-4. **Intervene and the Contingency deck** (turn 2, the first play). There are no dice: the player draws a card
-   numbered 1 to 6 instead. Result = draw + points spent - 2 x the country's stability. Every draw is shown to both
-   sides, and a used card stays out until that deck is reshuffled. An intervention in a battleground raises
-   Escalation.
-5. **Realigning** (turn 2, the second play). Escalation, taught in chapter 3, closes one
-   region at 3, a second at 4 and a third at 5, falls by 1 at each turn's end, and at 6 causes a crisis that costs
-   score. Credibility is taught in chapter 3, on turn 1's last play (#1154). Realign a country in a region that is still open.
-6. **The tech race** (turn 3, LIO's first play, a card played for points; owner, 27 Nov 2026, in chat: "Yes",
-   to LIO's first play of turn 3). The learner makes the attempt themselves (when the points pay the cost). Pay the step's cost, then
-   draw: on 4 or more the marker moves one step. Each side may try once per turn. A rival card spent on the tech
-   race has no event. The chapter explains what each step gives.
-7. **Scoring, winning and the two abilities** (end of turn 3, when Era 1 scores). How each region scores (for
-   present, ahead or every battleground, plus 1 for each battleground controlled, and the score track moves) is
-   taught in chapter 4's first step, with turn 2's lead card (#1100), a turn before the first scoring. This chapter
-   explains how a game is won, LIO's Resilient institutions and SAE's Unified command. After it the coaching stops.
-   A free game ends at Era 1's scoring, so there chapter 7 shows at the game's end, beside the result (owner, 27 Nov
-   2026, #701: "Show it at game end"). There the game is already over, so the last line reads "That's the
-   coaching." (owner, 28 Nov 2026, in chat: "Approve your recommendations").
-
-Turn 2's two LIO plays are chapters 4 and 5, and all of a play's points go to one action, so the tech race waits
-for turn 3. Turn 3's second LIO play before the scoring is free, with light hints only.
+- A box stays until the learner does what it asks. OK folds it to the "Coach" tab; on the goal, OK brings the next box
+  at once. The goal waits for OK or the learner's bid, whatever the rival does.
+- A box that names one card or action allows only that one. A tip never limits anything.
+- A tip shows once. OK, or doing what it is about, takes it away; a tip still waiting shows next.
+- When Era 1 scores, its line shows while the scoring plays, then the end line.
 
 ## Cards dealt first (owner, 27 Nov 2026, in chat: "Approve as written")
 
@@ -74,229 +52,227 @@ The top 16 cards of the Era 1 draw pile are fixed, in this order; the other 13 E
 - SAE's lead card needs no script: the Easy AI scores ops + 2 x random (`packages/ai/src/easy.ts`), so Handover
   of Hong Kong (4 points) always beats the rest of SAE's hand (2 or fewer). SAE's hand holds no LIO cards and no
   "LIO chooses" cards.
-- Chapters 1-6 name the card to play. Chapters 1-3 allow placing only, which keeps Crimea's SAE influence for
-  chapter 4. The lead cards of turns 2 and 3 are coached steps inside chapters 4 and 6.
+- Turn 1's boxes name the card to play: Maastricht Treaty, NATO Enlargement 1999, then Primakov's U-turn. The first two
+  plays allow placing only, which keeps SAE's influence for the first intervention. From turn 2 no card is named.
 
-## Coaching words (owner, 27 Nov 2026, in chat: "Approve as written")
+## Coaching words
 
-The coaching shows the quoted lines in this order.
+The owner approved each box and tip's own words on 24 Dec 2026. The words behind "Why?" are the longer ones approved
+between 27 Nov and 23 Dec 2026, without their mentions of chapters and with the tie rule of #1256.
 
-**Numbers and places come from the live game** (owner, 27 Nov 2026, in chat: "Yes", to filling them in from the
-game as it is played). SAE's play is not scripted, so the game can differ from the lines as written: Handover of
-Hong Kong's points can clear Taiwan, and cards such as Rwandan Genocide make spends smaller for a turn. So every
-number of points and every place a line quotes is filled in from the game at the moment the line shows. Chapter
-1's "(Taiwan)" names the countries where LIO then has influence. If there are none, the line drops its
-own-influence part and reads "You can place next to the United States (Mexico, Cuba, Canada)." (owner, 27 Nov
-2026, in chat: "1", to dropping that part). While LIO is spending points, the places a line lists leave out any
-country those points can't pay for (one SAE controls costs 2), and where that is all of them the list reads "none you
-can pay for now" (playtest round 4, 23 Dec 2026; Claude's words, not the owner's). The
-points use what the play really has: for example chapter 2's "4 to spend", chapter 3's arithmetic, chapter 4's "4
-points" and the result it gives, chapter 5's "2 points" and chapter 6's "All 3 points". The rest of each line stays
-as written. The country chapter 4 names as its "stability-2 country" (Crimea) is filled in the same way (#1080):
-Escalation can close the region of the country a line names, so the line names Crimea while the intervention offers
-it, else another stability-2 country the intervention offers (Claude's choice, not the owner's words; no word of the
-line changes).
+**Numbers and places come from the live game** (owner, 27 Nov 2026, in chat: "Yes"). SAE's play is not scripted, so every
+number of points and every place a line quotes is filled in from the game at the moment the line shows; below are
+examples. While LIO is spending points, the places listed leave out any country those points can't pay for, and where
+that is all of them the list reads "none you can pay for now" (playtest round 4, 23 Dec 2026; Claude's words, not the
+owner's). A filled number of points always reads "1 point" or "N points" (owner, 27 Nov 2026).
 
-If SAE has played Rwandan Genocide this turn, it is one more term in chapter 3's arithmetic: "Before: 1, plus 1
-from Maastricht, minus 1, minus 1 from Rwandan Genocide, and never below 1, gives 1 point." When before and after
-give the same points, "After: you spend 2," becomes "After: you also spend 1, so here the order doesn't change your
-points," and the line goes on "and the penalty only reaches ..." as written (owner, 27 Nov 2026, in chat: "I
-approve your recommendation").
+### Turn 1: nine boxes
 
-When Desert Storm Coalition's points are not 4, chapter 4's "With 4 points, a stability-2 country such as Crimea
-gives a result equal to your draw." becomes "With 3 points, a stability-2 country such as Crimea gives a result 1
-below your draw." ("2 below" at 2 points), with the points and the difference from the game (owner, 27 Nov 2026, in
-chat: "Approve both"; #700). At 1 point it reads "3 below your draw", and at 5 points (SAE's turn-2 lead card can give
-LIO 1 more) "With 5 points, a stability-2 country such as Crimea gives a result 1 above your draw." (owner, 27 Nov
-2026, in chat, accepting the recommended words; #701).
+**1. The goal**
 
-A filled number of points always reads "1 point" or "N points": at 1, chapter 5 reads "Play Budapest Memorandum for
-its 1 point and realign", and chapter 6's "All 3 points go to this one try, so any above the cost are lost." reads
-"Your 1 point goes to this one try." (without "so any above the cost are lost", since nothing is left over). The
-rest of each line stays as written (owner, 27 Nov 2026, in chat: "Approve both"; #701).
+- "You lead LIO, the US-led bloc, against SAE: Russia and China. Control countries to pull the score your way."
+- Why? "You lead LIO, the Liberal International Order: the US-led bloc. Your rival is SAE, the Strategic
+  Authoritarian Entente: Russia and China as one side."
+- Why? "You win at once by reaching your end of the score track. Otherwise, after 2025 scores, the side the track
+  leans towards wins. If it's even, the side ahead on the tech race wins, and if that's even too, it's a draw."
 
-In chapter 6, Second Chechen War's points can fall below the cost of the step LIO would try: for example, SAE has
-taken AI (pulling it back costs 2) and Rwandan Genocide has left the card 1 point. Then chapter 6 still explains the
-track, but "Play Second Chechen War, SAE's card, on the tech race." becomes "Your 1 point can't pay this step's cost
-of 2 this turn. Play Second Chechen War for its points and place influence instead: its event, SAE's, still
-happens.", with the points and cost from the game, and the sentence "All 3 points go to this one try, so any above
-the cost are lost." is left out, since there is no try (owner, 27 Nov 2026, in chat: "As you recommend"). In that
-case "Played any other way, its event would give SAE 2 points and raise Escalation. Points spent on the tech race
-cancel a rival card's event." becomes "Played this way, its
-event gives SAE 2 points and raises Escalation. Points spent on the tech race would have cancelled it.", with the
-points from the game, which keeps chapter 3's promise true (owner, 27 Nov 2026, in chat: "Approve").
+**2. The bid**
 
-When no country where SAE has influence is open to interventions or realignments (Escalation has closed their regions, or
-SAE has no influence), chapters 3, 4 and 5 ask the learner to place influence instead of an action the game does not
-offer (owner, 23 Dec 2026, in chat: "1", to adding that line; the words below are Claude's, not the owner's):
+- "First, a secret bid. Pick a number card: the higher number chooses who places first."
+- Why? "You and SAE each pick a card from your own Contingency deck, and the higher number wins; a tie bids again.
+  The winner chooses whether to place its opening influence first or second. The card you bid is out until that deck
+  reshuffles."
 
-- Chapter 3's Credibility line ends "This is your last play of the turn, but no country where SAE has influence is open
-  to interventions now, so place influence instead. Chapter 4 explains how an intervention is decided."
-- Chapter 3's order line reads "You choose whether the event comes before or after you spend. It makes you spend 1 fewer
-  for the rest of the turn. Before: you spend 1 point. After: you spend 2 points, and the penalty only reaches spends
-  later this turn, when you have no plays left. Chapter 6 shows the one exception: points spent on the tech race cancel
-  the event. Choose After."
-- Chapter 3's Escalation line adds "No country where SAE has influence is open to interventions now, so place influence
-  instead."
-- Chapter 4's play: "No country where SAE has influence is open to interventions now, so play Desert Storm Coalition for
-  its 4 points and place influence instead. Placing is never blocked."
-- Chapter 4's action: "No country where SAE has influence is open to interventions now, so place influence instead. When
-  you can intervene, there are no dice: you draw a card numbered 1 to 6 from your Contingency deck. Result = draw +
-  points spent - 2 x the country's stability. If the result is above 0, SAE loses that much influence there, and what is
-  left over becomes yours. An intervention in a battleground raises Escalation by 1."
-- Chapter 5's play, after its Escalation line: "No country where SAE has influence is open to realignments now, so play
-  Budapest Memorandum for its 2 points and place influence instead."
-- Chapter 5's action starts "No country where SAE has influence is open to realignments now, so place influence instead.
-  When you can realign, both sides draw." and goes on as written.
+**3. Placing influence**
 
-The coach's button that ends all the coaching says "End coaching" (owner, 23 Dec 2026, in chat: "1"). It said "Skip"
-until then, which read as skipping one step.
-
-**Before turn 1: the two sides** (a hint from the lesson's first frame, on the status strip, until the learner's first
-opening influence is asked. The words on the bid show under it: see The opening before turn 1. The owner approved the
-opening's words on 23 Dec 2026, in chat: I approve your recommendations. Until then a longer Escalation line (#1100)
-showed here; it now shows in chapter 3, just before the first intervention, and its list of regions in chapter 5.)
-
-- "You lead LIO, the Liberal International Order: the US-led bloc. Your rival is SAE, the Strategic Authoritarian
-  Entente: Russia and China as one side. Control countries to move the score track your way. Reach your end and you
-  win at once; otherwise, the side it leans towards after 2025 wins."
-- In the free edition the last clause reads instead: this game ends after Era 1 scores: the side the track leans
-  towards wins. (The owner approved saying that the free game ends after Era 1; this sentence is Claude's, made from
-  chapter 7's approved words.)
-
-**Before turn 1: opening influence** (a hint from the learner's first opening influence until the first lead card is
-asked)
-
-- "Each influence costs 1 point and goes in your own opening countries. On a country, the left number is your
+- "Tap a glowing country to add influence. The middle number is what you need to control it."
+- Why? "Each influence costs 1 point and goes in your own opening countries. On a country, the left number is your
   influence, the middle is its stability and the right is SAE's influence. You control it when yours is at least its
   stability, and at least SAE's influence plus its stability."
 
-**1. Lead cards and events** (turn 1 lead card; play Maastricht Treaty)
+**4. The lead card**
 
-- "Each turn starts with a lead card. You and SAE each pick one in secret, then both are shown together. A
-  lead card is used only for its event: its action points are not spent. Pick Maastricht Treaty."
-- With LIO's event, shown together with the next line: "SAE picked Handover of Hong Kong. The card with more action points goes first: Hong Kong has 4
-  and Maastricht 2, so SAE's event happens first. On a tie, the side behind on the score
-  track goes first; with the track level, LIO goes first on odd turns and SAE on even turns."
-- "Maastricht gives you 1 point now. You can place where you already have influence (Taiwan), next to it, or next
-  to the United States (Mexico, Cuba, Canada). For the rest of this turn, each time you spend points, you spend 1
-  more."
+- "You and SAE each pick a card in secret. Pick Maastricht Treaty: its event happens for you."
+- Why? "Each turn starts with a lead card. You and SAE each pick one in secret, then both are shown together. A lead
+  card is used only for its event: its action points are not spent."
 
-**2. Influence and control** (turn 1, LIO's first play; NATO Enlargement 1999, placing)
+**5. An event**
 
-- "Now the card plays: LIO, SAE, LIO, SAE. Play NATO Enlargement 1999 for its points: 3, plus 1 from Maastricht, so
-  4 to spend. All of a play's points go to one action."
-- "You control a country when your influence there is at least its stability, and at least SAE's influence plus its
-  stability. Mexico has stability 2: 2 influence controls it. Placing in a country SAE controls costs 2 points for
-  each influence. Where you can place is fixed when the play starts."
+- "You have 1 point: place it in a glowing country. For the rest of this turn, your plays are worth 1 more."
+- Why? "SAE picked Handover of Hong Kong. The card with more action points goes first: Hong Kong has 4 and
+  Maastricht 2, so SAE's event happens first. On a tie, the side behind on the score track goes first; with the
+  track level, LIO goes first on odd turns and SAE on even turns."
+- Why? "You can place where you already have influence (Taiwan), next to it, or next to the United States (Mexico,
+  Cuba, Canada)."
 
-**3. Rival cards** (turn 1, LIO's second play; Primakov's U-turn, intervening; Credibility is taught here, owner,
-12 Dec 2026, #1154, approved the move of the Credibility line to turn 1's last play, letting that play intervene; the new sentences are worker-written under the owner's decision 1 on wording, and `git revert` is the safety net)
+**6. Playing for points**
 
-- "Primakov's U-turn is SAE's card. You can play it only for its points, and its event still happens, as SAE's
-  event."
-- "Credibility: at each turn's end, each side must have spent intervention points that turn: 2 if the turn's highest
-  Escalation was 0 to 4, and none if it reached 5 or 6, even if it fell back. A side that falls short gives its
-  rival 1 step on the score track, unless it had no target all turn or the game played for it. Placing influence,
-  realigning, playing a card for its event and the tech race do not count. This is your last play of the turn and
-  you have spent nothing on interventions yet, so use it to intervene: pick Intervene, then any country where SAE
-  has influence. Chapter 4 explains how an intervention is decided."
-- "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the
-  turn. Before: 1, plus 1 from Maastricht, minus 1, gives 1 point. After: you spend 2, and the penalty only reaches
-  spends later this turn, when you have no plays left. Chapter 6 shows the one exception: points spent on the tech
-  race cancel the event. Choose After: Credibility asks 2 points spent on interventions this turn, and Before
-  leaves you 1 point."
-- As the learner chooses the action, just before the first intervention, on the status strip (owner, 23 Dec 2026):
-  "Intervening in a battleground raises Escalation by 1. From 3 it closes regions to interventions and realignments,
-  one more at each step. At 6 there is a crisis, which costs score to whoever caused it. It falls by 1 at each turn's
-  end."
-- When Before and After leave the same points (Rwandan Genocide in force), the last sentence reads instead: Either
-  way you spend 1 point, short of the 2 that Credibility asks, so this turn ends with a credibility gap: 1 step to
-  SAE.
+- "Now play NATO Enlargement 1999 for its points. You get 4 to place."
+- Why? "Now the card plays: LIO, SAE, LIO, SAE. All of a play's points go to one action."
 
-**4. Intervene and the Contingency deck** (turn 2)
+On the map, beside Mexico, or beside the first battleground these points can win when Mexico isn't one:
 
-- Lead card (play Partnership for Peace): "Turn 2: both hands fill back up to 8. Pick Partnership for Peace, and keep
-  Desert Storm Coalition, Budapest Memorandum and Second Chechen War for the next chapters."
-- Shown together with it, so era scoring is taught before turn 3, where Era 1 first scores (#1100; moved from chapter
-  7's first line, which now starts with At the end of turn 3, awaiting the owner's word-for-word approval): "At the end
-  of turn 3, Era 1 is over, and every region scores in turn. In each region a side scores only its highest level:
-  present (it controls at least one country), ahead (more countries and more battlegrounds than its rival), or every
-  battleground. Each battleground controlled adds 1. The score track moves by the difference, but one era's scoring
-  moves it at most 10 steps." (The last clause added for #1096's cap, 11 Dec 2026; awaiting the owner's
-  word-for-word approval.)
-- "Play Desert Storm Coalition for its 4 points and intervene in any country where SAE has influence. It doesn't
-  need to be next to yours."
-- "There are no dice: you draw a card numbered 1 to 6 from your Contingency deck. Result = draw + points spent - 2 x
-  the country's stability. If the result is above 0, SAE loses that much influence there, and what is left over
-  becomes yours. With 4 points, a stability-2 country such as Crimea gives a result equal to your draw. An
-  intervention in a battleground raises Escalation by 1."
-- After the draw: "Both sides see every draw. A used card stays out until the deck is reshuffled, when two are left,
-  so a low draw now means higher ones are still to come."
+- "2 more influence makes Mexico yours. The yellow diamond means a battleground: worth extra when regions score."
+- Why? "You control a country when your influence there is at least its stability, and at least SAE's influence plus
+  its stability. Placing in a country SAE controls costs 2 points for each influence. Where you can place is fixed
+  when the play starts."
 
-**5. Realigning** (turn 2, LIO's second play; Budapest Memorandum, realign)
+**7. SAE's card**
 
-- Shown together with the next line (owner, 23 Dec 2026; chapter 3 says what Escalation is): "At Escalation 3, Eastern
-  Europe and Central Asia closes to interventions and realignments. At 4, East and South Asia closes as well, and at
-  5, Europe. Placing is never blocked."
-- "Play Budapest Memorandum for its 2 points and realign: each point is one attempt, on a country where SAE has
-  influence, in a region that is still open."
-- "Both sides draw. Each side adds 1 for each neighbouring country it controls, 1 if it has more influence there,
-  and 1 if its home box touches the country. The higher total wins, and the loser loses the difference in
-  influence. A tie changes nothing, and you may stop early. Next to Russia or China, SAE's home box gives it +1."
+- "Primakov's U-turn is SAE's card. You can use its points, but SAE still gets its event."
+- Why? "You can play SAE's cards only for their points, and their events still happen, as SAE's events. The one
+  exception: points spent on the tech race cancel the event."
 
-**6. The tech race** (turn 3)
+**8. Before or after**
 
-- Lead card (play Arrest of Aldrich Ames): "Turn 3, the last of Era 1. Pick Arrest of Aldrich Ames: its event shows
-  you SAE's hand."
-- "Play Second Chechen War, SAE's card, on the tech race. Played any other way, its event would give SAE 2 points and
-  raise Escalation. Points spent on the tech race cancel a rival card's event."
-- "One shared marker starts at parity. Moving it toward your side costs 1 for Networks and Orbit, 2 for AI, 3 for
-  Hypersonics and 4 for Quantum Computing. Pulling SAE's lead back costs what SAE's step cost. All 3 points go to
-  this one try, so any above the cost are lost. Draw: on 4 or more, the marker moves one step. Each side may try
-  once per turn."
-- "While the marker is on your side, you hold its step and every step below it. Networks and Orbit gives +1 in your
-  realignments, and AI gives +1 on your interventions. Hypersonics gives an extra card play at the end of each turn,
-  and reaching it raises Escalation. Quantum Computing makes SAE pick its lead card first, where you can see it,
-  and moves the score 1 your way at each era's end. The first side to reach each step gets +1 on its next tech race
-  draw."
-- Hint (turn 3, LIO's second play): "Your last play before Era 1 scores: look for regions where you are close to
-  present or ahead."
+- "Choose After, so you spend 2 points now instead of 1."
+- Why? "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the
+  turn. Before: 1, plus 1 from Maastricht, minus 1, gives 1 point. After: you spend 2 points, and the penalty only
+  reaches spends later this turn, when you have no plays left."
 
-**7. Scoring, winning and the abilities** (end of turn 3)
+**9. Hitting back**
 
-- (Chapter 7's first line, the one that begins Era 1 is over, is taught in turn 2 now, with chapter 4's lead card.)
-- "You win at once by reaching your end of the track. Otherwise, after 2025 scores, the side the track leans towards
-  wins. If it's even, the side ahead on the tech race wins, and if that's even too, it's a draw."
-- In the free edition (the game over), the first line reads instead: You win at once by reaching your end of the
-  track. Otherwise, this game ends after Era 1 scores: the side the track leans towards wins. If it's even, the side
-  ahead on the tech race wins, and if that's even too, it's a draw. The full game runs to 2025. (owner, 12 Dec 2026,
-  #1154, for the sentence: This game ends after Era 1 scores, the side the track leans towards wins, the full game runs to 2025.)
-- "LIO's ability, Resilient institutions: the first time each turn a draw from your own deck for a card's event shows a 1, it is set
-  aside and you draw again, unless that 1 is already your best result. A crisis draw never sets a 1 aside. SAE's ability, Unified command: after SAE plays its own card for its event, its next card
-  played for points that turn counts 1 more." (The Resilient institutions sentence was reworded on 18 Dec 2026 to match
-  the rule, #1201: worker-written, and `git revert` is the safety net.)
+- "Intervene where SAE has influence: you draw a number, and high enough removes some. Each country shows the draw
+  you need."
+- Why? "There are no dice: you draw a card numbered 1 to 6 from your Contingency deck. Result = draw + points
+  spent - 2 x the country's stability. If the result is above 0, SAE loses that much influence there, and what is left
+  over becomes yours. Both sides see every draw. A used card stays out until the deck is reshuffled, when two are
+  left."
+- Why? "Intervening in a battleground raises Escalation by 1. From 3 it closes regions to interventions and
+  realignments, one more at each step. At 6 there is a crisis, which costs score to whoever caused it. It falls by 1
+  at each turn's end."
+- Why? "Credibility: at each turn's end, each side must have spent intervention points that turn: 2 if the turn's
+  highest Escalation was 0 to 4, and none if it reached 5 or 6, even if it fell back. A side that falls short gives
+  its rival 1 step on the score track, unless it had no target all turn or the game played for it. Placing
+  influence, realigning, playing a card for its event and the tech race do not count."
+
+### When the game differs
+
+Only the lines that change are listed.
+
+The free edition, whose game ends after Era 1 (box 1):
+
+- Why? "You win at once by reaching your end of the score track. Otherwise, this game ends after Era 1 scores: the
+  side the track leans towards wins. If it's even, the side ahead on the tech race wins, and if that's even too,
+  it's a draw. The full game runs to 2025."
+
+LIO has no influence (box 5):
+
+- Why? "You can place next to the United States (Mexico, Cuba, Canada)."
+
+These points win no battleground (box 6):
+
+- "The yellow diamond means a battleground: worth extra when regions score."
+
+Rwandan Genocide in force, and Before and After give the same points (box 8):
+
+- "Here the order makes no difference: you spend 1 point either way."
+- Why? "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the
+  turn. Before: 1, plus 1 from Maastricht, minus 1, minus 1 from Rwandan Genocide, and never below 1, gives 1 point.
+  After: you also spend 1 point, so here the order doesn't change your points, and the penalty only reaches spends
+  later this turn, when you have no plays left. Either way that is short of the 2 points that Credibility asks for
+  interventions each turn, so this turn ends with a credibility gap: 1 step to SAE."
+
+Before and After give the same points (box 8):
+
+- "Here the order makes no difference: you spend 1 point either way."
+- Why? "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the
+  turn. Before: 1, plus 1 from Maastricht, minus 1, gives 1 point. After: you also spend 1 point, so here the order
+  doesn't change your points, and the penalty only reaches spends later this turn, when you have no plays left.
+  Either way that is short of the 2 points that Credibility asks for interventions each turn, so this turn ends with
+  a credibility gap: 1 step to SAE."
+
+Rwandan Genocide in force (box 8):
+
+- Why? "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the
+  turn. Before: 1, plus 1 from Maastricht, minus 1, minus 1 from Rwandan Genocide, and never below 1, gives 1 point.
+  After: you spend 2 points, and the penalty only reaches spends later this turn, when you have no plays left."
+
+No country is open to interventions (box 9):
+
+- "No country is open to interventions now, so place influence instead."
+
+### Tips
+
+Each shows once, from turn 2.
+
+**As turn 2 starts**
+
+- "That's the basics. From here you choose; tips appear when something new happens."
+
+**After it**
+
+- "Every region scores after turn 3. Control countries in each one, and more than SAE where you can."
+- Why? "At the end of turn 3, Era 1 is over, and every region scores in turn. In each region a side scores only its
+  highest level: present (it controls at least one country), ahead (more countries and more battlegrounds than its
+  rival), or every battleground. Each battleground controlled adds 1. The score track moves by the difference, but
+  one era's scoring moves it at most 10 steps."
+
+**The first card played for points in turn 2, when it can realign**
+
+- "New: Realign. Each point is one try. Both sides draw, and the higher total cuts the other's influence."
+- Why? "Realign a country where SAE has influence. Both sides draw. Each side adds 1 for each neighbouring country
+  it controls, 1 if it has more influence there, and 1 if its home box touches the country. The higher total wins,
+  and the loser loses the difference in influence. A tie changes nothing, and you may stop early. Next to Russia or
+  China, SAE's home box gives it +1."
+
+**Turn 2's last play, with intervention points still owed**
+
+- "Spend 2 more points on interventions this turn, or SAE gains 1 step. That's Credibility."
+- Why? "Credibility: at each turn's end, each side must have spent intervention points that turn: 2 if the turn's
+  highest Escalation was 0 to 4, and none if it reached 5 or 6, even if it fell back. A side that falls short gives
+  its rival 1 step on the score track, unless it had no target all turn or the game played for it. Placing
+  influence, realigning, playing a card for its event and the tech race do not count."
+
+**Escalation closes a region**
+
+- "Escalation 3 closes Eastern Europe and Central Asia to interventions and realignments. You can still place
+  there."
+- Why? "At Escalation 3, Eastern Europe and Central Asia closes to interventions and realignments. At 4, East and
+  South Asia closes as well, and at 5, Europe. Placing is never blocked. Escalation falls by 1 at each turn's end."
+
+**Escalation reaches 5**
+
+- "One more step is a crisis, and it costs score to whoever causes it."
+- Why? "Intervening in a battleground raises Escalation by 1. From 3 it closes regions to interventions and
+  realignments, one more at each step. At 6 there is a crisis, which costs score to whoever caused it. It falls by 1
+  at each turn's end."
+
+**The first card played for points in turn 3, when the tech race can be paid**
+
+- "New: the tech race. Draw 4 or more to move ahead. Using SAE's card here cancels its event."
+- Why? "One shared marker starts at parity. Moving it toward your side costs 1 for Networks and Orbit, 2 for AI, 3
+  for Hypersonics and 4 for Quantum Computing. Pulling SAE's lead back costs what SAE's step cost. All the points go
+  to this one try, so any above the cost are lost. Each side may try once per turn."
+- Why? "While the marker is on your side, you hold its step and every step below it. Networks and Orbit gives +1 in
+  your realignments, and AI gives +1 on your interventions. Hypersonics gives an extra card play at the end of each
+  turn, and reaching it raises Escalation. Quantum Computing makes SAE pick its lead card first, where you can see
+  it, and moves the score 1 your way at each era's end. The first side to reach each step gets +1 on its next tech
+  race draw."
+
+**LIO's ability is used**
+
+- "Resilient institutions set your 1 aside, and you drew again."
+- Why? "LIO's ability, Resilient institutions: the first time each turn a draw from your own deck for a card's event
+  shows a 1, it is set aside and you draw again, unless that 1 is already your best result. A crisis draw never sets
+  a 1 aside."
+
+**SAE's ability is used**
+
+- "Unified command: SAE's card played for points counted 1 more."
+- Why? "SAE's ability, Unified command: after SAE plays its own card for its event, its next card played for points
+  that turn counts 1 more."
+
+**Era 1 scores**
+
+- "Era 1 scores now, one region at a time."
+
+### The end line
+
 - "That's the coaching. From here it's a normal game."
-  In the free edition the game is already over by then, so this line drops its second sentence (owner, 28 Nov 2026;
-  see chapter 7 in the chapter list).
+- In the free edition the game is over by then, so it drops its second sentence (owner, 28 Nov 2026).
 
-**If an ability fires before chapter 7** (the engine's `abilityRedraw` and `abilityBonus` events,
-`packages/engine/src/abilityTypes.ts`), a hint shows:
+## How we know it works
 
-- "Resilient institutions set your 1 aside, and you drew again. Chapter 7 explains."
-- "Unified command: SAE's card played for points counted 1 more. Chapter 7 explains."
-
-If LIO ends a turn with a Credibility gap before chapter 7 (turn 1 if the learner skips the intervention, or turn 3), a hint shows (#1074; worker-written under the owner's decision 1 on wording, 18 Dec 2026):
-
-- "Credibility gap: you spent fewer intervention points than the turn asked, so SAE gained 1 step on the score track. Chapter 3 explained it: intervene before the turn's last play is over."
-
-**The opening before turn 1** (docs/design/core-loop.md, its section on the opening; #1073 asked for one line on
-it). From LIO's first bid prompt (#1080), a hint shows through the winner's choice of order until the learner's first
-opening influence, when the words on placing take its place (owner, 23 Dec 2026, in chat, who approved these words;
-they shorten those of 11 and 19 Dec 2026):
-
-- "First, a secret bid. You and SAE each pick a card from your own Contingency deck, and the higher number wins; a tie
-  bids again. The winner chooses whether to place its opening influence first or second. The card you bid is out until
-  that deck reshuffles."
-
-The hint stays until the first step of the next chapter shows (owner, 27 Nov 2026, in chat).
+The 15 testers of round 5 play again. The target: at least 10 of them get past turn 2 (3 did in round 5), and fewer than
+5 complain about the amount of text. Results go in `docs/playtests/`.

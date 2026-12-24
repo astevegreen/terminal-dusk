@@ -1,7 +1,7 @@
-// The coach's beat (owner, 13 Dec 2026): at Instant move speed a step that shows while the learner cannot act (the
-// Intervene chapter's "Both sides see every draw", shown while the AI replies) would be on screen for a moment only,
+// The coach's beat (owner, 13 Dec 2026): at Instant move speed a step that shows while the learner cannot act (words
+// on a draw, shown while the AI replies) would be on screen for a moment only,
 // so the AI's reply waits a beat while that step's words first show. The learner genuinely cannot act meanwhile.
-import { TUTORIAL_LESSONS } from "@terminal-dusk/host";
+import { TUTORIAL_LESSONS, type Lesson } from "@terminal-dusk/host";
 import { describe, expect, it } from "vitest";
 import { fakeTimers } from "../transport/test/remoteGame.ts";
 import { flush } from "../vsAi/test/scriptedHuman.ts";
@@ -11,12 +11,43 @@ import { playUntil } from "./test/playTutorial.ts";
 import { createTutorialSession } from "./tutorialSession.ts";
 import type { TutorialSession } from "./tutorialSession.ts";
 
-const real = TUTORIAL_LESSONS.find((l) => l.id === "first-game")!;
 const LOG_WORDS = "Both sides see every draw.";
+/** A lesson that has the learner intervene, then speaks of the draw while the AI is to move. */
+const real = TUTORIAL_LESSONS.find((l) => l.id === "first-game")!;
+const lesson: Lesson = {
+  id: real.id,
+  title: real.title,
+  placeholder: false,
+  deckTop: real.deckTop,
+  chapters: [
+    {
+      id: "draws",
+      title: "Draws",
+      steps: [
+        {
+          style: "coach",
+          when: { decision: "playCardAs", side: "lio" },
+          allow: [{ kind: "playCardAs", as: "points" }],
+          until: { decision: "chooseAction", side: "lio" },
+          say: "Play a card for its points.",
+        },
+        {
+          style: "coach",
+          when: { decision: "chooseAction", side: "lio" },
+          allow: [{ kind: "chooseAction", action: "intervene" }],
+          until: { event: "intervened", side: "lio" },
+          say: "Intervene.",
+        },
+        { style: "hint", when: { event: "intervened", side: "lio" }, say: LOG_WORDS },
+        { style: "hint", when: { decision: "playCardAs", side: "lio" }, say: "Play on." },
+      ],
+    },
+  ],
+};
 
 function start(beatMs: number, timers = fakeTimers()): { started: TutorialSession; timers: typeof timers } {
   const started = createTutorialSession({
-    lesson: real,
+    lesson,
     edition: "free",
     clock: () => 1_700_000_000_000,
     newSeed: () => "tutorial-coach-seed",

@@ -1,6 +1,6 @@
 /* The tutorial's coach (#642, #781; docs/design/screen-layout.md, "Tutorial coach"): a panel 300px wide beside the
    piece of the screen the step explains, with a ring round that piece; coachLayout.ts places both, between the bars,
-   and caps the panel's height there. The words scroll inside it and End coaching and Next stay below them. Above the map
+   and caps the panel's height there. The words scroll inside it and Why?, End coaching and OK stay below them. Above the map
    (z-index 0) and under the lifted card, the strip's menu and the side panels, which are drawn over it where they
    meet. One layout for every era: its colours are the furniture's settings, which the era theme of the page's root gives
    (#784), and the width is --coach-width below. Placeholder look
@@ -138,11 +138,28 @@
   text-transform: uppercase;
   font-size: var(--type-2xs);
 }
-/* A lesson aside (#832): a line of its own under the step words, set off by a rule and the type scale's next step
-   down (the coach's own words are --type-sm). */
-.tutorial-coach .coaching-aside {
+/* The box's title, with its place among the lesson's ("3 of 9") at the far end of the same line. */
+.tutorial-coach .coaching-chapter {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: calc(8 * var(--ui-px));
+}
+.tutorial-coach .coaching-box {
+  flex: none;
+  font-size: var(--type-xs);
+  font-weight: normal;
+}
+/* The fuller words behind Why?, set off by a rule and the type scale's next step down (the coach's own words are
+   --type-sm). */
+.tutorial-coach .coaching-why {
   margin-top: calc(6 * var(--ui-px));
   padding-top: calc(4 * var(--ui-px));
   border-top: 1px dashed var(--game-edge);
   font-size: var(--type-xs);
+}
+/* Why? stands apart at the left, and is the narrow one: all three buttons share a 300px line. */
+.tutorial-coach .tutorial-coach-why {
+  min-width: calc(52 * var(--ui-px));
+  margin-right: auto;
 }

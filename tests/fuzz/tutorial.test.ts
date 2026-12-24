@@ -5,7 +5,7 @@ import { easyAnswer, seededRandom, TUTORIAL_WEIGHTS } from "@terminal-dusk/ai";
 import { TUTORIAL_LESSONS, type Lesson } from "@terminal-dusk/content";
 import { legalAnswers } from "@terminal-dusk/engine";
 import type { AnswerValue } from "@terminal-dusk/engine";
-import { hostCreate, hostSubmit, startTutorial, stepTutorial, tutorialConfig } from "@terminal-dusk/host";
+import { hostCreate, hostSubmit, okTutorial, startTutorial, stepTutorial, tutorialConfig } from "@terminal-dusk/host";
 import type { HostResult, TutorialEdition } from "@terminal-dusk/host";
 import { firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import { describe, expect, it } from "vitest";
@@ -22,12 +22,13 @@ const AI_SEED = 640;
 /** A whole six-region game takes well under a second; this leaves room for a loaded machine. */
 const TIME_LIMIT = Math.max(60_000, SEEDS.length * EDITIONS.length * TUTORIAL_LESSONS.length * 5_000);
 
-/** `shown` holds each step that showed, as "chapter/step"; `lines`, every coaching text the learner saw. */
+/** `shown` holds each step that showed, as "chapter/step"; `tips`, each tip; `lines`, every coaching text the learner saw. */
 type Outcome = {
   coachingOverTurn: number | null;
   finalTurn: number;
   stuck: string[];
   shown: Set<string>;
+  tips: Set<string>;
   lines: Set<string>;
 };
 
@@ -42,13 +43,31 @@ function playLesson(lesson: Lesson, edition: TutorialEdition, seed: string): Out
   let host = unwrap(hostCreate(firstDeckRuleset, tutorialConfig(lesson, edition), seed, 0));
   let runner = startTutorial(lesson);
   let output = stepTutorial(runner, host.frames.lio);
-  const outcome: Outcome = { coachingOverTurn: null, finalTurn: 0, stuck: [], shown: new Set(), lines: new Set() };
-  for (let n = 0; n < MAX_ANSWERS && host.record.status.kind === "active"; n++) {
-    runner = output.runner;
-    if (output.coaching !== null && output.chapter !== null) {
-      outcome.shown.add(`${output.chapter.id}/${runner.step}`);
-      outcome.lines.add(output.coaching);
+  const outcome: Outcome = {
+    coachingOverTurn: null,
+    finalTurn: 0,
+    stuck: [],
+    shown: new Set(),
+    tips: new Set(),
+    lines: new Set(),
+  };
+  const note = (): void => {
+    if (output.coaching === null) return;
+    if (output.tip !== null) outcome.tips.add(output.tip);
+    else if (output.chapter !== null) outcome.shown.add(`${output.chapter.id}/${output.runner.step}`);
+    outcome.lines.add(output.coaching);
+  };
+  /** The learner reads what shows and presses OK, until OK brings nothing new. */
+  const readAll = (): void => {
+    for (let before: string | null = null; output.coaching !== null && output.coaching !== before;) {
+      note();
+      before = output.coaching;
+      output = okTutorial(output.runner, host.frames.lio);
     }
+  };
+  for (let n = 0; n < MAX_ANSWERS && host.record.status.kind === "active"; n++) {
+    readAll();
+    runner = output.runner;
     if (output.coachingOver && outcome.coachingOverTurn === null)
       outcome.coachingOverTurn = host.frames.lio.view.public.turn;
     const lio = host.frames.lio.decision;
@@ -79,19 +98,11 @@ function playLesson(lesson: Lesson, edition: TutorialEdition, seed: string): Out
     output = stepTutorial(runner, host.frames.lio);
   }
   expect(host.record.status.kind, "the game ends").toBe("over");
-  // A free game ends at Era 1's scoring, so chapter 7's step shows on the final frame (owner, #701: "Show it at game
-  // end"). The coaching still ends in that frame, and nothing after it is limited.
+  // A free game ends at Era 1's scoring, so the lesson's last words show on the final frame (owner, #701: "Show it at
+  // game end"), and the coaching ends in it.
   expect(output.coachingOver, "the coaching ends once the game is over").toBe(true);
-  if (edition === "free" && output.coaching !== null && output.chapter !== null) {
-    // Only the lesson's last step may show there, so the coaching ended with it, in the game's last frame.
-    const last = lesson.chapters.at(-1)!;
-    expect(`${output.chapter.id}/${output.runner.step}`, "only the last step shows at game end").toBe(
-      `${last.id}/${last.steps.length - 1}`,
-    );
-    outcome.shown.add(`${output.chapter.id}/${output.runner.step}`);
-    outcome.lines.add(output.coaching);
-    outcome.coachingOverTurn ??= host.frames.lio.view.public.turn;
-  }
+  note();
+  if (edition === "free") outcome.coachingOverTurn ??= host.frames.lio.view.public.turn;
   outcome.finalTurn = host.frames.lio.view.public.turn;
   return outcome;
 }
@@ -108,6 +119,10 @@ describe("every bundled tutorial lesson plays to the end (#640)", () => {
             // A step's words are filled from the live game (#699), so each step is named by chapter and index.
             const steps = lesson.chapters.flatMap((chapter) => chapter.steps.map((_, i) => `${chapter.id}/${i}`));
             expect([...outcome.shown].toSorted(), `seed ${seed}: every step's words show`).toEqual(steps.toSorted());
+            // Turn 2 starts with the first tips whatever the play; the others wait for their moment, and are the lesson's.
+            const tips = lesson.after?.tips.map((t) => t.id) ?? [];
+            expect([...outcome.tips].slice(0, 2), `seed ${seed}: the first tips show`).toEqual(tips.slice(0, 2));
+            expect(tips).toEqual(expect.arrayContaining([...outcome.tips]));
             const unfilled = [...outcome.lines].filter((line) => /[{}]/.test(line));
             expect(unfilled, `seed ${seed}: every slot is filled`).toEqual([]);
             // A step that says several lines shows them joined by a blank line (#701).

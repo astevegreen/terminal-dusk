@@ -2,7 +2,7 @@
 // the countries glowing for a tap and the chips, banners and open cards. Not a test file.
 import type { Page } from "@playwright/test";
 
-export type Piece = string | { country: string } | { region: string };
+export type Piece = string | { country: string } | { region: string } | { inReach: string };
 
 /** What the panel calls a step's piece for a screen reader, and where that piece is on the page. */
 export const PIECES: Record<string, { name: string; selector: string }> = {
@@ -35,7 +35,7 @@ export type Measured = {
 
 /**
  * Holds each of the page's AI answers until the coach's newest step has been measured, before the app loads. The AI
- * answers at once, and a step that waits for "the AI's turn" (the Log step after an intervention) is on screen only
+ * answers at once, and words that show while the AI is to move are on screen only
  * until then: about 30 ms here, less than the two frames measureSteps waits, so on a slower machine it was never
  * measured. A request waits three frames (the step's frame is drawn by then) and then until nothing is left to
  * measure; it changes no answer, only when it comes.
@@ -72,26 +72,27 @@ export async function measureSteps(page: Page): Promise<void> {
     const hold = window as unknown as { coachPending?: number };
     hold.coachPending = 0;
     const seen: Measured[] = [];
-    const withAside: Measured[] = [];
-    Object.assign(window, { coachSteps: seen, coachAsides: withAside });
+    Object.assign(window, { coachSteps: seen });
     const rect = (el: Element): Rect => el.getBoundingClientRect().toJSON() as Rect;
     const measure = (): void => {
       const panel = document.querySelector(".tutorial-coach");
       const text = panel?.querySelector(".coaching-text")?.textContent;
-      const chapter = panel?.querySelector(".coaching-chapter")?.textContent;
-      const aside = panel?.querySelector(".coaching-aside")?.textContent;
-      if (!panel) return;
-      // The panel while an aside shows (#832), with or without a step's words: measured once per aside.
-      const target = aside && !withAside.some((s) => s.text === aside) ? withAside : seen;
-      if (target === seen && (!text || !chapter)) return;
-      if (target === seen && seen.some((step) => step.chapter === chapter && step.text === text)) return;
+      const chapter = panel?.querySelector(".coaching-title")?.textContent;
+      if (!panel || !text || !chapter) return;
+      if (seen.some((step) => step.chapter === chapter && step.text === text)) return;
       const about = panel.querySelector(".coaching .sr-only")?.textContent ?? null;
       const named = Object.values(pieces).find((p) => about === `About: ${p.name}.`);
-      const piece = named ? document.querySelector(named.selector) : null;
+      // The box on the map may have gone on to any country, whose name ends the first part of its marker's words.
+      const isIts = (marker: Element): boolean => {
+        const first = marker.querySelector(".dm-sr")?.textContent?.split(":")[0] ?? "";
+        return about !== null && first !== "" && ` ${first}`.endsWith(` ${about.slice("About: ".length, -1)}`);
+      };
+      const country = [...document.querySelectorAll(".dm-marker")].find(isIts);
+      const piece = named ? document.querySelector(named.selector) : (country ?? null);
       const ring = document.querySelector<HTMLElement>(".tutorial-ring")!;
-      target.push({
-        chapter: chapter ?? "",
-        text: target === withAside ? aside! : text!,
+      seen.push({
+        chapter,
+        text,
         about,
         panel: rect(panel),
         cut: ((body) => body.scrollHeight - body.clientHeight)(panel.querySelector(".tutorial-coach-body")!),
@@ -114,7 +115,7 @@ export async function measureSteps(page: Page): Promise<void> {
     // What the coach shows now; a change of it is counted until measured, so holdAiForMeasuring lets nothing move on
     // meanwhile. Other changes of the page are not counted: a page that never stops changing would hold the AI for ever.
     const shownNow = (): string =>
-      [".coaching-chapter", ".coaching-text", ".coaching-aside"]
+      [".coaching-title", ".coaching-text"]
         .map((part) => document.querySelector(`.tutorial-coach ${part}`)?.textContent ?? "")
         .join("|");
     let last = shownNow();
@@ -139,8 +140,6 @@ export async function measureSteps(page: Page): Promise<void> {
 
 export const stepsOf = (page: Page): Promise<Measured[]> =>
   page.evaluate(() => (window as unknown as { coachSteps: Measured[] }).coachSteps);
-export const asidesOf = (page: Page): Promise<Measured[]> =>
-  page.evaluate(() => (window as unknown as { coachAsides: Measured[] }).coachAsides);
 
 /** Whether two boxes share any area; touching edges do not count. */
 export const overlaps = (a: Rect, b: Rect): boolean =>

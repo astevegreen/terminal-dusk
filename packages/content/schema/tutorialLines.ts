@@ -5,7 +5,7 @@
 import * as z from "zod";
 import { ERA_1_CARDS } from "../src/era1Files.ts";
 
-/** The longest coaching text a step, variant or aside may say, in characters: a few short sentences. */
+/** The longest coaching text one line may hold, in characters: a few short sentences. */
 export const SAY_MAX = 700;
 
 const ERA_1_IDS: ReadonlySet<string> = new Set(ERA_1_CARDS.map((card) => card.id));
@@ -19,22 +19,28 @@ export const side = z.enum(["lio", "sae"]);
  * Every slot a line may name, with what its argument names. A slot about a card names that card, since the card may
  * not be played yet when the line shows.
  * - cardPoints: the points the card gives played for points now (chapters 2, 4, 5 and 6).
- * - pointsBefore, pointsAfter: the points of a play with the named rival card's event before it, or after (chapter 3).
- * - modifierTakesOff: what the named card's modifier in force takes off spends (chapter 3, Rwandan Genocide).
- * - techRaceCost: the cost of the tech race step the side would try (chapter 6).
- * - eventPoints: the points the named rival card's event gives its side to spend (chapter 6).
- * - influenceIn: the countries where the side has influence, in map order (chapter 1's "(Taiwan)").
+ * - pointsBefore, pointsAfter: the points of a play with the named rival card's event before it, or after.
+ * - modifierTakesOff: what the named card's modifier in force takes off spends.
+ * - techRaceCost: the cost of the tech race step the side would try.
+ * - eventPoints: the points the named rival card's event gives its side to spend.
+ * - influenceIn: the countries where the side has influence, in map order.
  * - homeNeighbours: the countries next to the side's home box, in the map's homeBox order (chapter 1's "(Mexico,
  *   Cuba, Canada)").
  *   While the side spends points, influenceIn and homeNeighbours leave out the countries those points can't pay for
  *   (one the rival controls costs 2), and say "none you can pay for now" when that is all of them.
  * - belowDraw: how far below the draw an intervention's result falls in a stability-2 country, with the named card's
- *   points now: 4 minus those points (chapter 4's "a result 1 below your draw"; owner, 27 Nov 2026: "Approve both").
+ *   points now: 4 minus those points (owner, 27 Nov 2026: "Approve both").
  * - aboveDraw: how far above the draw that result falls: those points minus 4 (chapter 4's "a result 1 above your
  *   draw" at 5 points; owner, 27 Nov 2026, #701).
  * - interveneExample: "a stability-2 country such as X" with X a stability-2 country the side may intervene in at this
  *   chooseAction, Crimea whenever it is open (#1080: Escalation can close Crimea's region, so a fixed "Crimea" could
  *   name a country no one can pick); "any stability-2 country" when none is open.
+ * - inReachCountry: the battleground the learner's points can win now: the named country, else the first the map lists
+ *   (box 6; owner, 24 Dec 2026).
+ * - inReachNeeds: how much more influence wins that battleground.
+ * - escalation: Escalation now. It has no argument.
+ * - closedRegions: the regions Escalation has closed, in the map's closing order, joined with "and". No argument.
+ * - credibilityOwed: the intervention points the side still owes this turn (Credibility).
  * A number slot followed by " point" or " points" is filled as "1 point" or "N points" (owner, 27 Nov 2026, #701).
  */
 export const SLOTS = {
@@ -49,7 +55,12 @@ export const SLOTS = {
   belowDraw: "card",
   aboveDraw: "card",
   interveneExample: "side",
-} as const satisfies Record<string, "card" | "side">;
+  inReachCountry: "country",
+  inReachNeeds: "country",
+  escalation: "none",
+  closedRegions: "none",
+  credibilityOwed: "side",
+} as const satisfies Record<string, "card" | "side" | "country" | "none">;
 
 export type SlotName = keyof typeof SLOTS;
 /** A piece of a line: plain text, or a slot with the text after its colon. */
@@ -65,7 +76,8 @@ function slotPiece(inside: string): LinePiece | { error: string } {
 }
 
 /**
- * A line cut into its plain text and its slots, written `{name:arg}`, in order. A brace that does not open or close a
+ * A line cut into its plain text and its slots, written `{name:arg}` (or `{name}`, with no argument), in order.
+ * A brace that does not open or close a
  * slot is returned as an error, as is a slot with no name. splitLine does not check the names: lineText does.
  */
 export function splitLine(line: string): { pieces: LinePiece[] } | { error: string } {
@@ -96,10 +108,12 @@ function slotProblem(slot: string, arg: string): string | null {
   const wants = SLOTS[slot as SlotName];
   if (wants === "side" && !side.safeParse(arg).success) return `slot "${slot}" needs a side, lio or sae`;
   if (wants === "card" && !ERA_1_IDS.has(arg)) return `slot "${slot}" needs an Era 1 card`;
+  if (wants === "country" && arg === "") return `slot "${slot}" needs a country`;
+  if (wants === "none" && arg !== "") return `slot "${slot}" takes nothing after its name`;
   return null;
 }
 
-/** What a step, variant or aside says: some text, at most SAY_MAX characters, with only known slots. */
+/** What a step, variant or tip says: some text, at most SAY_MAX characters, with only known slots. */
 export const lineText = z
   .string()
   .min(1)
@@ -116,7 +130,7 @@ export const lineText = z
     }
   });
 
-/** Every condition kind a variant may test. */
+/** Every condition kind a variant or a tip may test. */
 export const CONDITIONS = [
   "noInfluence",
   "noOpenTarget",
@@ -128,24 +142,34 @@ export const CONDITIONS = [
   "onePoint",
   "gameOver",
   "oneEraGame",
+  "nothingInReach",
+  "offers",
+  "regionClosed",
+  "crisisNext",
+  "lastPlay",
+  "credibilityOwed",
 ] as const;
 
 /**
- * One thing a variant tests, from the live game when its step starts showing:
- * - noInfluence: the side has no influence anywhere (chapter 1).
+ * One thing a variant or a tip tests, from the live game when its words start showing:
+ * - noInfluence: the side has no influence anywhere.
  * - noOpenTarget: no country is open to the side for an intervention or a realignment: its rival has no influence, or
  *   only in regions Escalation has closed (chapters 3, 4 and 5; owner, 23 Dec 2026).
- * - modifierInForce: the named card's modifier is in force this turn (chapter 3, Rwandan Genocide).
- * - pointsBeforeEqualsAfter: the named rival card's play gives the same points with its event before and after
- *   (chapter 3).
- * - pointsBelowTechRaceCost: the named card's points now are below the cost of the tech race step the side would try
- *   (chapter 6).
+ * - modifierInForce: the named card's modifier is in force this turn.
+ * - pointsBeforeEqualsAfter: the named rival card's play gives the same points with its event before and after.
+ * - pointsBelowTechRaceCost: the named card's points now are below the cost of the tech race step the side would try.
  * - resultBelowDraw: with the named card's points now, an intervention in a stability-2 country gives a result below
- *   the draw, that is the points are below 4 (chapter 4).
+ *   the draw, that is the points are below 4.
  * - resultAboveDraw: the same result falls above the draw, that is the points are above 4 (chapter 4 at 5 points).
  * - onePoint: the named card gives the learner exactly 1 point now (chapter 6's "Your 1 point goes to this one try.").
  * - gameOver: the game is over, as a free game is once Era 1 scores (chapter 7's last line).
  * - oneEraGame: the game ends when Era 1 does, as a free game does (the first box's "this game ends after Era 1").
+ * - nothingInReach: the points being spent win no battleground, neither the named country nor another (box 6).
+ * - offers: the decision offers the action, so a tip never names one the learner can't take.
+ * - regionClosed: Escalation has closed at least one region.
+ * - crisisNext: one more step of Escalation is a crisis.
+ * - lastPlay: this is the side's last card play of the turn.
+ * - credibilityOwed: the side still owes intervention points this turn, and has a country open to intervene in.
  */
 export const condition = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("noInfluence"), side }),
@@ -158,6 +182,12 @@ export const condition = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("onePoint"), card: era1Card }),
   z.strictObject({ kind: z.literal("gameOver") }),
   z.strictObject({ kind: z.literal("oneEraGame") }),
+  z.strictObject({ kind: z.literal("nothingInReach"), country: z.string().min(1) }),
+  z.strictObject({ kind: z.literal("offers"), action: z.enum(["place", "intervene", "realign", "techRace"]) }),
+  z.strictObject({ kind: z.literal("regionClosed") }),
+  z.strictObject({ kind: z.literal("crisisNext") }),
+  z.strictObject({ kind: z.literal("lastPlay"), side }),
+  z.strictObject({ kind: z.literal("credibilityOwed"), side }),
 ]);
 
 export type Condition = z.output<typeof condition>;

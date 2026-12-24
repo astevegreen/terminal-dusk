@@ -1,4 +1,4 @@
-// Tutorial lines with live slots, variants and asides (#698; docs/design/tutorial.md, "Coaching words").
+// Tutorial lines with live slots, variants and tips (#698; docs/design/tutorial.md, "Coaching words").
 import { describe, expect, it } from "vitest";
 import * as content from "../src/index.ts";
 import { lessonSchema } from "./tutorial.ts";
@@ -16,6 +16,10 @@ const base = {
 };
 type Step = Record<string, unknown>;
 const withStep = (step: Step) => ({ ...base, chapters: [{ ...base.chapters[0], steps: [step] }, base.chapters[1]] });
+const withTips = (tips: unknown[]) => ({
+  ...base,
+  after: { from: { decision: "chooseCard", turn: 2 }, tips, ends: { when: { event: "regionScored" }, say: "Done." } },
+});
 const passes = (data: unknown) => lessonSchema.safeParse(data).success;
 const says = (say: string) => passes(withStep({ when: { start: true }, say }));
 
@@ -48,12 +52,15 @@ describe("a coaching line's slots", () => {
         "belowDraw",
         "aboveDraw",
         "interveneExample",
+        "inReachCountry",
+        "inReachNeeds",
+        "escalation",
+        "closedRegions",
+        "credibilityOwed",
       ].sort(),
     );
-    const card = "e1-sae-001";
-    for (const [slot, arg] of Object.entries(SLOTS)) {
-      expect(says(`It is {${slot}:${arg === "card" ? card : "lio"}}.`), slot).toBe(true);
-    }
+    const args = { card: ":e1-sae-001", side: ":lio", country: ":mexico", none: "" };
+    for (const [slot, arg] of Object.entries(SLOTS)) expect(says(`It is {${slot}${args[arg]}}.`), slot).toBe(true);
   });
 
   it("fails an unknown slot, as content:check does", () => {
@@ -68,6 +75,8 @@ describe("a coaching line's slots", () => {
     expect(says("{influenceIn:usa}")).toBe(false);
     expect(says("{influenceIn}")).toBe(false);
     expect(says("{techRaceCost:e1-lio-001}")).toBe(false);
+    expect(says("{inReachNeeds}")).toBe(false);
+    expect(says("{escalation:lio}")).toBe(false);
   });
 
   it("belowDraw names an Era 1 card, never a side or a later card (chapter 4, #700)", () => {
@@ -111,9 +120,10 @@ describe("a step that says several lines (Decision (architect), #701)", () => {
     expect(sayList(["Fine.", "a".repeat(SAY_MAX + 1)])).toBe(false);
   });
 
-  it("keeps an aside to one line", () => {
-    const aside = { when: { event: "abilityBonus" }, before: "ch7", say: ["One.", "Two."] };
-    expect(passes({ ...base, asides: [aside] })).toBe(false);
+  it("keeps a tip to one line, though its Why? may have several", () => {
+    const tip = { id: "t", when: { event: "abilityBonus" }, say: "One.", why: ["One.", "Two."] };
+    expect(passes(withTips([tip]))).toBe(true);
+    expect(passes(withTips([{ ...tip, say: ["One.", "Two."] }]))).toBe(false);
   });
 });
 
@@ -148,6 +158,12 @@ describe("a step's variants", () => {
         "onePoint",
         "gameOver",
         "oneEraGame",
+        "nothingInReach",
+        "offers",
+        "regionClosed",
+        "crisisNext",
+        "lastPlay",
+        "credibilityOwed",
       ].sort(),
     );
     const both = [
@@ -199,37 +215,41 @@ describe("a step's variants", () => {
   });
 });
 
-describe("a lesson's asides", () => {
+describe("a lesson's tips (owner, 24 Dec 2026)", () => {
   const redraw = {
+    id: "resilient",
     when: { event: "abilityRedraw", side: "lio" },
-    before: "ch7",
-    say: "Resilient institutions set your 1 aside, and you drew again. Chapter 7 explains.",
+    say: "Resilient institutions set your 1 aside, and you drew again.",
   };
-  const bonus = { when: { event: "abilityBonus" }, before: "ch7", say: "Unified command. Chapter 7 explains." };
+  const bonus = { id: "unified", when: { event: "abilityBonus" }, say: "Unified command." };
 
-  it("passes a valid aside", () => {
-    expect(passes({ ...base, asides: [redraw, bonus] })).toBe(true);
+  it("passes valid tips, at an event or a decision, with conditions, a piece and an until", () => {
+    expect(passes(withTips([redraw, bonus]))).toBe(true);
+    const full = {
+      ...redraw,
+      when: { decision: "playCardAs", side: "lio" },
+      if: [{ kind: "lastPlay", side: "lio" }],
+      piece: "status",
+      until: { event: "cardPlayed", side: "sae" },
+    };
+    expect(passes(withTips([full]))).toBe(true);
   });
 
-  it("passes an aside that shows at a decision (#1080: the opening bid prompt)", () => {
-    const at = { ...redraw, when: { decision: "bidContingency", side: "lio" } };
-    expect(passes({ ...base, asides: [at] })).toBe(true);
+  it("fails two tips of the same id, by which the game remembers that one has shown", () => {
+    const r = lessonSchema.safeParse(withTips([redraw, { ...bonus, id: "resilient" }]));
+    expect(r.success ? [] : r.error.issues.map((i) => i.path)).toEqual([["after", "tips", 1, "id"]]);
   });
 
-  it("fails an aside naming an unknown chapter", () => {
-    const r = lessonSchema.safeParse({ ...base, asides: [{ ...redraw, before: "ch9" }] });
-    expect(r.success ? [] : r.error.issues.map((i) => i.path)).toEqual([["asides", 0, "before"]]);
+  it("fails a tip with no text, an unknown slot, allow, a piece that follows the points, or an unknown trigger", () => {
+    expect(passes(withTips([{ ...redraw, say: "" }]))).toBe(false);
+    expect(passes(withTips([{ ...redraw, say: "{nope}" }]))).toBe(false);
+    expect(passes(withTips([{ ...redraw, allow: [{ kind: "pass" }] }]))).toBe(false);
+    expect(passes(withTips([{ ...redraw, piece: { inReach: "mexico" } }]))).toBe(false);
+    expect(passes(withTips([{ ...redraw, when: { event: "somethingHappened" } }]))).toBe(false);
+    expect(passes(withTips([]))).toBe(false);
   });
 
-  it("fails an aside with no text, an unknown slot, allow, or a trigger that is not an event", () => {
-    expect(passes({ ...base, asides: [{ ...redraw, say: "" }] })).toBe(false);
-    expect(passes({ ...base, asides: [{ ...redraw, say: "{nope}" }] })).toBe(false);
-    expect(passes({ ...base, asides: [{ ...redraw, allow: [{ kind: "pass" }] }] })).toBe(false);
-    expect(passes({ ...base, asides: [{ ...redraw, when: { start: true } }] })).toBe(false);
-    expect(passes({ ...base, asides: [{ ...redraw, when: { event: "somethingHappened" } }] })).toBe(false);
-  });
-
-  it("fails a lesson with two chapters of the same id, so before names one chapter", () => {
+  it("fails a lesson with two chapters of the same id", () => {
     const r = lessonSchema.safeParse({ ...base, chapters: [base.chapters[0], { ...base.chapters[1], id: "ch1" }] });
     expect(r.success ? [] : r.error.issues.map((i) => i.path)).toEqual([["chapters", 1, "id"]]);
   });

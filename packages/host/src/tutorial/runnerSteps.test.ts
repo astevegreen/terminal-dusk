@@ -1,6 +1,5 @@
-// The runner's steps for chapters 5-7 (#701; Decision (architect) on #701): a step that shows several approved lines
-// together, an allow that names the rival event's order, and an aside kept until a later chapter's first step shows
-// (owner, 27 Nov 2026, in chat). Frames come from a real first-deck tutorial game (test/tutorialGame.ts).
+// Steps of a lesson (#701; Decision (architect) on #701): a step that shows several approved lines together, and an
+// allow that names the rival event's order. Frames come from a real first-deck tutorial game (test/tutorialGame.ts).
 import { lessonSchema, type Lesson } from "@terminal-dusk/content";
 import type { AnswerValue, GameEvent } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
@@ -11,7 +10,6 @@ import { startTutorial, stepTutorial, type TutorialRunner } from "./runner.ts";
 
 const start = deepFreeze(learnerFrames().next().value!);
 const order = deepFreeze(learnerFrameWhere((f) => f.decision?.kind === "rivalEventOrder", racingLio));
-const redraw: GameEvent = { kind: "abilityRedraw", visibility: "public", side: "lio", deck: "lio", setAside: 1 };
 const placed: GameEvent = { kind: "influencePlaced", visibility: "public", side: "lio", country: "france", cost: 1 };
 const withEvents = (f: Frame, events: GameEvent[]): Frame => ({ ...f, events });
 
@@ -42,7 +40,6 @@ const lesson: Lesson = lessonSchema.parse({
     },
     { id: "ch3", title: "Last", steps: [{ when: { start: true }, say: "Last." }] },
   ],
-  asides: [{ when: { event: "abilityRedraw", side: "lio" }, before: "ch3", say: "Redrawn." }],
 });
 
 const run = (frames: Frame[], runner: TutorialRunner = startTutorial(lesson)) =>
@@ -66,18 +63,5 @@ describe("an allow that names the rival event's order", () => {
     const answer = (event: "before" | "after") => ({ kind: "rivalEventOrder", event }) as AnswerValue;
     expect(out!.allows(answer("after"))).toBe(true);
     expect(out!.allows(answer("before"))).toBe(false);
-  });
-});
-
-describe("an aside", () => {
-  it("stays from its event until the first step of a later chapter shows", () => {
-    const outs = run([withEvents(start, [redraw]), start, withEvents(start, [placed]), order]);
-    expect(outs.map((o) => o.aside)).toEqual(["Redrawn.", "Redrawn.", "Redrawn.", null]);
-  });
-
-  it("never shows once its chapter has started", () => {
-    const outs = run([start, withEvents(start, [placed]), order, withEvents(start, [redraw])]);
-    expect(outs[3]!.chapter?.id).toBe("ch3");
-    expect(outs[3]!.aside).toBeNull();
   });
 });

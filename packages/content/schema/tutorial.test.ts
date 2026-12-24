@@ -125,7 +125,7 @@ describe("tutorial lesson schema", () => {
 describe("the piece of the screen a step explains (#781)", () => {
   const step = { when: { start: true }, say: "x" };
 
-  it.each(["hand", "status", "banner", "log", { region: "europe" }, { country: "mexico" }])(
+  it.each(["hand", "status", "banner", "log", { region: "europe" }, { country: "mexico" }, { inReach: "mexico" }])(
     "accepts %j, as content:check does",
     (piece) => {
       const parsed = lessonSchema.parse(withStep({ ...step, piece }));
@@ -150,12 +150,9 @@ describe("the piece of the screen a step explains (#781)", () => {
     expect(fails(withStep({ ...step, piece }))).toBe(true);
   });
 
-  it("is a step's alone: a variant or an aside may not carry it", () => {
+  it("is a step's alone: a variant may not carry it", () => {
     const variant = { if: [{ kind: "gameOver" }], say: "y" };
     expect(fails(withStep({ ...step, variants: [variant] }))).toBe(false);
     expect(fails(withStep({ ...step, variants: [{ ...variant, piece: "hand" }] }))).toBe(true);
-    const aside = { when: { event: "scoreChanged" }, before: "ch1", say: "z" };
-    expect(fails({ ...lesson, asides: [aside] })).toBe(false);
-    expect(fails({ ...lesson, asides: [{ ...aside, piece: "hand" }] })).toBe(true);
   });
 });
