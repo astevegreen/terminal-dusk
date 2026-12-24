@@ -23,3 +23,7 @@ then runs the suites.
 `golden/refill.test.ts` is the first golden replay: a small fixed game that deals, refills and reshuffles hands.
 It saves only what a spectator sees (`__snapshots__/`), never the answers, hidden cards or the seed.
 `golden/opening.test.ts` records the shipped opening on the six-region map: the bid, the order and the placements.
+`golden/engineVersion.test.ts` pins `ENGINE_VERSION`, the engine's part of the ruleset id: it plays fixed games on a
+frozen copy of the cards and setups (`engineVersionGames.json`) and compares their fingerprint. After an intended rules
+change, put the value it prints into `packages/engine/src/engineVersion.ts`; `golden:update` never changes it. The first
+shipped card to use a new step or option is also added to the frozen copy, in the same pull request.

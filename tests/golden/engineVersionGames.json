@@ -1,0 +1,2915 @@
+{
+  "cards": [
+    {
+      "id": "e1-lio-001",
+      "era": "era-1",
+      "ops": 2,
+      "affiliation": "lio",
+      "effect": [
+        { "op": "marker", "label": "union founded", "lasting": true },
+        { "op": "spendPoints", "side": "lio", "amount": 1 },
+        { "op": "modifier", "mod": { "hook": "opsValue", "side": "lio", "add": 1 }, "duration": { "kind": "turnEnd" } }
+      ]
+    },
+    {
+      "id": "e1-lio-002",
+      "era": "era-1",
+      "ops": 2,
+      "affiliation": "lio",
+      "effect": [
+        { "op": "spendPoints", "side": "lio", "amount": 2 },
+        { "op": "choose", "who": "sae", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v" },
+          "then": [{ "op": "spendPoints", "side": "sae", "amount": 1 }],
+          "else": [
+            { "op": "marker", "label": "hollow assurance", "lasting": true },
+            { "op": "spendPoints", "side": "lio", "amount": 1 }
+          ]
+        },
+        { "op": "escalate", "by": -1 }
+      ]
+    },
+    {
+      "id": "e1-lio-004",
+      "era": "era-1",
+      "ops": 3,
+      "affiliation": "lio",
+      "effect": [
+        { "op": "spendPoints", "side": "lio", "amount": 2 },
+        { "op": "choose", "who": "sae", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v" },
+          "then": [
+            { "op": "drawContingency", "side": "sae", "bind": "d" },
+            {
+              "op": "if",
+              "cond": { "op": "atLeast", "var": "d", "value": 4 },
+              "then": [{ "op": "spendPoints", "side": "sae", "amount": 2 }],
+              "else": [{ "op": "spendPoints", "side": "lio", "amount": 1 }]
+            }
+          ],
+          "else": [{ "op": "spendPoints", "side": "lio", "amount": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "e1-lio-006",
+      "era": "era-1",
+      "ops": 4,
+      "affiliation": "lio",
+      "effect": [
+        { "op": "spendPoints", "side": "lio", "amount": 3 },
+        {
+          "op": "if",
+          "cond": { "op": "playedBy", "side": "lio" },
+          "then": [
+            {
+              "op": "modifier",
+              "mod": { "hook": "opsValue", "side": "sae", "add": -1, "min": 1 },
+              "duration": { "kind": "turnEnd" }
+            }
+          ]
+        },
+        { "op": "escalate", "by": 1 }
+      ],
+      "flags": { "removeAfterEvent": true }
+    },
+    {
+      "id": "e1-lio-010",
+      "era": "era-1",
+      "ops": 2,
+      "affiliation": "lio",
+      "effect": [
+        { "op": "spendPoints", "side": "lio", "amount": 1 },
+        { "op": "revealHand", "side": "sae" },
+        { "op": "drawContingency", "side": "lio", "bind": "d" },
+        {
+          "op": "if",
+          "cond": { "op": "atLeast", "var": "d", "value": 4 },
+          "then": [{ "op": "spendPoints", "side": "lio", "amount": 1 }],
+          "else": [{ "op": "spendPoints", "side": "sae", "amount": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "e1-lio-011",
+      "era": "era-1",
+      "ops": 2,
+      "affiliation": "lio",
+      "effect": [
+        { "op": "spendPoints", "side": "lio", "amount": 1 },
+        {
+          "op": "trigger",
+          "hook": "cardPlayed",
+          "do": [{ "op": "spendPoints", "side": "lio", "amount": 1 }],
+          "duration": { "kind": "turnEnd" }
+        }
+      ]
+    },
+    {
+      "id": "e1-lio-012",
+      "era": "era-1",
+      "ops": 1,
+      "affiliation": "lio",
+      "effect": [
+        { "op": "spendPoints", "side": "lio", "amount": 1 },
+        { "op": "choose", "who": "sae", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v" },
+          "then": [{ "op": "spendPoints", "side": "sae", "amount": 1 }],
+          "else": [
+            {
+              "op": "modifier",
+              "mod": { "hook": "opsValue", "side": "sae", "add": -1, "min": 1 },
+              "duration": { "kind": "turnEnd" }
+            }
+          ]
+        },
+        { "op": "escalate", "by": -1 }
+      ]
+    },
+    {
+      "id": "e1-lio-013",
+      "era": "era-1",
+      "ops": 1,
+      "affiliation": "lio",
+      "effect": [
+        { "op": "spendPoints", "side": "lio", "amount": 1 },
+        { "op": "choose", "who": "sae", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v" },
+          "then": [
+            { "op": "spendPoints", "side": "sae", "amount": 1 },
+            {
+              "op": "trigger",
+              "hook": "turnEnd",
+              "do": [{ "op": "spendPoints", "side": "lio", "amount": 1 }],
+              "duration": { "kind": "turnEnd" }
+            }
+          ],
+          "else": [{ "op": "spendPoints", "side": "lio", "amount": 1 }]
+        },
+        { "op": "escalate", "by": -1 }
+      ]
+    },
+    {
+      "id": "e1-lio-014",
+      "era": "era-1",
+      "ops": 3,
+      "affiliation": "lio",
+      "effect": [
+        { "op": "spendPoints", "side": "lio", "amount": 2 },
+        { "op": "choose", "who": "sae", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v" },
+          "then": [
+            { "op": "spendPoints", "side": "sae", "amount": 1 },
+            {
+              "op": "modifier",
+              "mod": { "hook": "opsValue", "side": "sae", "add": -1, "min": 1 },
+              "duration": { "kind": "turnEnd" }
+            }
+          ],
+          "else": [
+            {
+              "op": "trigger",
+              "hook": "turnEnd",
+              "do": [{ "op": "spendPoints", "side": "lio", "amount": 1 }],
+              "duration": { "kind": "turnEnd" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e1-sae-001",
+      "era": "era-1",
+      "ops": 2,
+      "affiliation": "sae",
+      "effect": [
+        { "op": "marker", "label": "intervention fatigue", "lasting": true },
+        { "op": "spendPoints", "side": "sae", "amount": 1 },
+        {
+          "op": "trigger",
+          "hook": "turnEnd",
+          "do": [{ "op": "spendPoints", "side": "sae", "amount": 1 }],
+          "duration": { "kind": "turnEnd" }
+        }
+      ]
+    },
+    {
+      "id": "e1-sae-002",
+      "era": "era-1",
+      "ops": 4,
+      "affiliation": "sae",
+      "effect": [
+        { "op": "marker", "label": "one country, two systems", "lasting": true },
+        {
+          "op": "if",
+          "cond": { "op": "playedBy", "side": "lio" },
+          "then": [{ "op": "spendPoints", "side": "sae", "amount": 2 }],
+          "else": [{ "op": "spendPoints", "side": "sae", "amount": 3 }]
+        }
+      ],
+      "flags": { "removeAfterEvent": true }
+    },
+    {
+      "id": "e1-sae-003",
+      "era": "era-1",
+      "ops": 2,
+      "affiliation": "sae",
+      "effect": [
+        { "op": "spendPoints", "side": "sae", "amount": 1 },
+        {
+          "op": "trigger",
+          "hook": "cardPlayed",
+          "filter": { "op": "playedBy", "side": "lio" },
+          "do": [{ "op": "spendPoints", "side": "sae", "amount": 1 }],
+          "duration": { "kind": "turnEnd" }
+        }
+      ]
+    },
+    {
+      "id": "e1-sae-004",
+      "era": "era-1",
+      "ops": 3,
+      "affiliation": "sae",
+      "effect": [
+        {
+          "op": "if",
+          "cond": { "op": "playedBy", "side": "lio" },
+          "then": [{ "op": "spendPoints", "side": "sae", "amount": 2 }],
+          "else": [{ "op": "spendPoints", "side": "sae", "amount": 3 }]
+        },
+        { "op": "escalate", "by": 1 }
+      ]
+    },
+    {
+      "id": "e1-sae-005",
+      "era": "era-1",
+      "ops": 2,
+      "affiliation": "sae",
+      "effect": [
+        { "op": "spendPoints", "side": "sae", "amount": 2 },
+        { "op": "revealHand", "side": "lio" },
+        { "op": "drawContingency", "side": "sae", "bind": "d" },
+        {
+          "op": "if",
+          "cond": { "op": "atMost", "var": "d", "value": 2 },
+          "then": [{ "op": "spendPoints", "side": "lio", "amount": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "e1-sae-006",
+      "era": "era-1",
+      "ops": 3,
+      "affiliation": "sae",
+      "effect": [
+        { "op": "spendPoints", "side": "sae", "amount": 2 },
+        {
+          "op": "trigger",
+          "hook": "turnEnd",
+          "do": [{ "op": "spendPoints", "side": "sae", "amount": 1 }],
+          "duration": { "kind": "turnEnd" }
+        }
+      ]
+    },
+    {
+      "id": "e1-sae-007",
+      "era": "era-1",
+      "ops": 3,
+      "affiliation": "sae",
+      "effect": [
+        { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v" },
+          "then": [
+            { "op": "spendPoints", "side": "lio", "amount": 2 },
+            {
+              "op": "modifier",
+              "mod": { "hook": "opsValue", "side": "lio", "add": -1, "min": 1 },
+              "duration": { "kind": "turnEnd" }
+            }
+          ],
+          "else": [{ "op": "spendPoints", "side": "sae", "amount": 3 }]
+        },
+        { "op": "escalate", "by": 1 }
+      ]
+    },
+    {
+      "id": "e1-sae-008",
+      "era": "era-1",
+      "ops": 1,
+      "affiliation": "sae",
+      "effect": [
+        {
+          "op": "modifier",
+          "mod": { "hook": "opsValue", "side": "lio", "add": -1, "min": 1 },
+          "duration": { "kind": "turnEnd" }
+        }
+      ]
+    },
+    {
+      "id": "e1-sae-009",
+      "era": "era-1",
+      "ops": 2,
+      "affiliation": "sae",
+      "effect": [
+        { "op": "drawContingency", "side": "sae", "bind": "d" },
+        {
+          "op": "if",
+          "cond": { "op": "atLeast", "var": "d", "value": 3 },
+          "then": [{ "op": "spendPoints", "side": "sae", "amount": 3 }],
+          "else": [{ "op": "spendPoints", "side": "lio", "amount": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "e1-sae-010",
+      "era": "era-1",
+      "ops": 1,
+      "affiliation": "sae",
+      "effect": [
+        { "op": "spendPoints", "side": "sae", "amount": 1 },
+        { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v" },
+          "then": [{ "op": "spendPoints", "side": "lio", "amount": 1 }],
+          "else": [
+            {
+              "op": "modifier",
+              "mod": { "hook": "opsValue", "side": "lio", "add": 1 },
+              "duration": { "kind": "turnEnd" }
+            },
+            { "op": "spendPoints", "side": "sae", "amount": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e1-sae-011",
+      "era": "era-1",
+      "ops": 1,
+      "affiliation": "sae",
+      "effect": [
+        { "op": "spendPoints", "side": "sae", "amount": 1 },
+        { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v" },
+          "then": [
+            { "op": "drawContingency", "side": "lio", "bind": "d" },
+            {
+              "op": "if",
+              "cond": { "op": "atLeast", "var": "d", "value": 4 },
+              "then": [{ "op": "spendPoints", "side": "lio", "amount": 2 }],
+              "else": [{ "op": "spendPoints", "side": "sae", "amount": 2 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e1-sae-012",
+      "era": "era-1",
+      "ops": 2,
+      "affiliation": "sae",
+      "effect": [
+        { "op": "spendPoints", "side": "sae", "amount": 2 },
+        { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v" },
+          "then": [
+            { "op": "spendPoints", "side": "lio", "amount": 1 },
+            {
+              "op": "trigger",
+              "hook": "turnEnd",
+              "do": [{ "op": "spendPoints", "side": "sae", "amount": 1 }],
+              "duration": { "kind": "turnEnd" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e1-sae-013",
+      "era": "era-1",
+      "ops": 2,
+      "affiliation": "sae",
+      "effect": [
+        { "op": "drawContingency", "side": "sae", "bind": "d" },
+        {
+          "op": "if",
+          "cond": { "op": "atLeast", "var": "d", "value": 3 },
+          "then": [{ "op": "spendPoints", "side": "sae", "amount": 2 }],
+          "else": [{ "op": "spendPoints", "side": "lio", "amount": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "e1-neu-001",
+      "era": "era-1",
+      "ops": 2,
+      "affiliation": "neutral",
+      "effect": [
+        {
+          "op": "if",
+          "cond": { "op": "has", "marker": "intervention fatigue" },
+          "then": [
+            {
+              "op": "modifier",
+              "mod": { "hook": "opsValue", "side": "lio", "add": -2, "min": 1 },
+              "duration": { "kind": "turnEnd" }
+            },
+            {
+              "op": "modifier",
+              "mod": { "hook": "opsValue", "side": "sae", "add": -1, "min": 1 },
+              "duration": { "kind": "turnEnd" }
+            }
+          ],
+          "else": [
+            {
+              "op": "modifier",
+              "mod": { "hook": "opsValue", "side": "both", "add": -1, "min": 1 },
+              "duration": { "kind": "turnEnd" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e1-neu-002",
+      "era": "era-1",
+      "ops": 3,
+      "affiliation": "neutral",
+      "effect": [
+        { "op": "choose", "who": "both", "decision": { "kind": "yesNo" }, "bind": "v" },
+        { "op": "drawContingency", "side": "player", "bind": "d" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v", "side": "lio" },
+          "then": [
+            { "op": "spendPoints", "side": "lio", "amount": 2 },
+            {
+              "op": "modifier",
+              "mod": { "hook": "opsValue", "side": "lio", "add": -1, "min": 1 },
+              "duration": { "kind": "turnEnd" }
+            }
+          ],
+          "else": [
+            {
+              "op": "if",
+              "cond": { "op": "atLeast", "var": "d", "value": 3 },
+              "then": [
+                {
+                  "op": "trigger",
+                  "hook": "turnEnd",
+                  "do": [{ "op": "spendPoints", "side": "sae", "amount": 1 }],
+                  "duration": { "kind": "turnEnd" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v", "side": "sae" },
+          "then": [
+            { "op": "spendPoints", "side": "sae", "amount": 2 },
+            {
+              "op": "modifier",
+              "mod": { "hook": "opsValue", "side": "sae", "add": -1, "min": 1 },
+              "duration": { "kind": "turnEnd" }
+            }
+          ],
+          "else": [
+            {
+              "op": "if",
+              "cond": { "op": "atLeast", "var": "d", "value": 3 },
+              "then": [
+                {
+                  "op": "trigger",
+                  "hook": "turnEnd",
+                  "do": [{ "op": "spendPoints", "side": "lio", "amount": 1 }],
+                  "duration": { "kind": "turnEnd" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e1-neu-003",
+      "era": "era-1",
+      "ops": 2,
+      "affiliation": "neutral",
+      "effect": [
+        { "op": "choose", "who": "sae", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v" },
+          "then": [
+            { "op": "drawContingency", "side": "player", "bind": "d", "madeFor": "sae" },
+            {
+              "op": "if",
+              "cond": { "op": "atLeast", "var": "d", "value": 3 },
+              "then": [
+                { "op": "spendPoints", "side": "sae", "amount": 2 },
+                {
+                  "op": "modifier",
+                  "mod": { "hook": "opsValue", "side": "sae", "add": -1, "min": 1 },
+                  "duration": { "kind": "turnEnd" }
+                }
+              ],
+              "else": [
+                {
+                  "op": "modifier",
+                  "mod": { "hook": "opsValue", "side": "sae", "add": -1, "min": 1 },
+                  "duration": { "kind": "turnEnd" }
+                }
+              ]
+            }
+          ],
+          "else": [{ "op": "spendPoints", "side": "lio", "amount": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "e1-neu-004",
+      "era": "era-1",
+      "ops": 2,
+      "affiliation": "neutral",
+      "effect": [
+        { "op": "choose", "who": "both", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v", "side": "lio" },
+          "then": [
+            {
+              "op": "if",
+              "cond": { "op": "yes", "var": "v", "side": "sae" },
+              "then": [
+                { "op": "spendPoints", "side": "lio", "amount": 2 },
+                { "op": "spendPoints", "side": "sae", "amount": 2 },
+                { "op": "escalate", "by": -1 }
+              ],
+              "else": [{ "op": "spendPoints", "side": "sae", "amount": 1 }]
+            }
+          ],
+          "else": [
+            {
+              "op": "if",
+              "cond": { "op": "yes", "var": "v", "side": "sae" },
+              "then": [{ "op": "spendPoints", "side": "lio", "amount": 1 }],
+              "else": [
+                { "op": "spendPoints", "side": "lio", "amount": 1 },
+                { "op": "spendPoints", "side": "sae", "amount": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e1-neu-006",
+      "era": "era-1",
+      "ops": 1,
+      "affiliation": "neutral",
+      "effect": [
+        {
+          "op": "modifier",
+          "mod": { "hook": "opsValue", "side": "lio", "add": -1, "min": 1 },
+          "duration": { "kind": "turnEnd" }
+        }
+      ]
+    },
+    {
+      "id": "e1-neu-007",
+      "era": "era-1",
+      "ops": 1,
+      "affiliation": "neutral",
+      "effect": [
+        { "op": "modifier", "mod": { "hook": "opsValue", "side": "both", "add": 1 }, "duration": { "kind": "turnEnd" } }
+      ]
+    },
+    {
+      "id": "e1-neu-008",
+      "era": "era-1",
+      "ops": 2,
+      "affiliation": "neutral",
+      "effect": [
+        { "op": "choose", "who": "both", "decision": { "kind": "yesNo" }, "bind": "v" },
+        { "op": "drawContingency", "side": "player", "bind": "d" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v", "side": "lio" },
+          "then": [
+            {
+              "op": "if",
+              "cond": { "op": "atLeast", "var": "d", "value": 3 },
+              "then": [{ "op": "spendPoints", "side": "lio", "amount": 1 }]
+            },
+            {
+              "op": "modifier",
+              "mod": { "hook": "opsValue", "side": "lio", "add": -1, "min": 1 },
+              "duration": { "kind": "turnEnd" }
+            }
+          ]
+        },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v", "side": "sae" },
+          "then": [
+            {
+              "op": "if",
+              "cond": { "op": "atLeast", "var": "d", "value": 3 },
+              "then": [{ "op": "spendPoints", "side": "sae", "amount": 1 }]
+            },
+            {
+              "op": "modifier",
+              "mod": { "hook": "opsValue", "side": "sae", "add": -1, "min": 1 },
+              "duration": { "kind": "turnEnd" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e2-lio-002",
+      "era": "era-2",
+      "ops": 1,
+      "affiliation": "lio",
+      "effect": [
+        { "op": "spendPoints", "side": "lio", "amount": 1 },
+        { "op": "modifier", "mod": { "hook": "opsValue", "side": "lio", "add": 1 }, "duration": { "kind": "turnEnd" } }
+      ]
+    },
+    {
+      "id": "e2-lio-004",
+      "era": "era-2",
+      "ops": 2,
+      "affiliation": "lio",
+      "effect": [
+        { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v" },
+          "then": [
+            { "op": "spendPoints", "side": "lio", "amount": 2 },
+            { "op": "spendPoints", "side": "sae", "amount": 1 },
+            { "op": "escalate", "by": 1 }
+          ],
+          "else": [{ "op": "spendPoints", "side": "lio", "amount": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "e2-lio-006",
+      "era": "era-2",
+      "ops": 2,
+      "affiliation": "lio",
+      "effect": [
+        { "op": "spendPoints", "side": "lio", "amount": 2 },
+        { "op": "escalate", "by": -1 }
+      ]
+    },
+    {
+      "id": "e2-lio-007",
+      "era": "era-2",
+      "ops": 4,
+      "affiliation": "lio",
+      "effect": [
+        { "op": "spendPoints", "side": "lio", "amount": 3 },
+        {
+          "op": "if",
+          "cond": { "op": "playedBy", "side": "lio" },
+          "then": [
+            {
+              "op": "trigger",
+              "hook": "turnEnd",
+              "do": [
+                {
+                  "op": "if",
+                  "cond": { "op": "has", "marker": "union founded" },
+                  "then": [{ "op": "spendPoints", "side": "lio", "amount": 2 }],
+                  "else": [{ "op": "spendPoints", "side": "lio", "amount": 1 }]
+                }
+              ],
+              "duration": { "kind": "turnEnd" }
+            }
+          ],
+          "else": [
+            {
+              "op": "trigger",
+              "hook": "turnEnd",
+              "do": [
+                {
+                  "op": "if",
+                  "cond": { "op": "has", "marker": "union founded" },
+                  "then": [{ "op": "spendPoints", "side": "lio", "amount": 1 }]
+                }
+              ],
+              "duration": { "kind": "turnEnd" }
+            }
+          ]
+        }
+      ],
+      "flags": { "removeAfterEvent": true }
+    },
+    {
+      "id": "e2-lio-008",
+      "era": "era-2",
+      "ops": 2,
+      "affiliation": "lio",
+      "effect": [
+        { "op": "spendPoints", "side": "lio", "amount": 1 },
+        { "op": "modifier", "mod": { "hook": "opsValue", "side": "both", "add": 1 }, "duration": { "kind": "turnEnd" } }
+      ]
+    },
+    {
+      "id": "e2-lio-009",
+      "era": "era-2",
+      "ops": 1,
+      "affiliation": "lio",
+      "effect": [
+        { "op": "spendPoints", "side": "lio", "amount": 1 },
+        {
+          "op": "modifier",
+          "mod": { "hook": "opsValue", "side": "sae", "add": -1, "min": 1 },
+          "duration": { "kind": "turnEnd" }
+        }
+      ]
+    },
+    {
+      "id": "e2-lio-010",
+      "era": "era-2",
+      "ops": 2,
+      "affiliation": "lio",
+      "effect": [
+        { "op": "spendPoints", "side": "lio", "amount": 1 },
+        { "op": "choose", "who": "sae", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v" },
+          "then": [
+            { "op": "spendPoints", "side": "sae", "amount": 1 },
+            {
+              "op": "modifier",
+              "mod": { "hook": "opsValue", "side": "sae", "add": -1, "min": 1 },
+              "duration": { "kind": "turnEnd" }
+            }
+          ],
+          "else": [{ "op": "spendPoints", "side": "lio", "amount": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "e2-lio-011",
+      "era": "era-2",
+      "ops": 2,
+      "affiliation": "lio",
+      "effect": [
+        { "op": "choose", "who": "sae", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v" },
+          "then": [
+            { "op": "drawContingency", "side": "sae", "bind": "d" },
+            {
+              "op": "if",
+              "cond": { "op": "atLeast", "var": "d", "value": 4 },
+              "then": [{ "op": "spendPoints", "side": "sae", "amount": 2 }],
+              "else": [{ "op": "spendPoints", "side": "lio", "amount": 2 }]
+            }
+          ],
+          "else": [{ "op": "spendPoints", "side": "lio", "amount": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "e2-lio-012",
+      "era": "era-2",
+      "ops": 1,
+      "affiliation": "lio",
+      "effect": [
+        {
+          "op": "if",
+          "cond": { "op": "has", "marker": "union founded" },
+          "then": [{ "op": "spendPoints", "side": "lio", "amount": 2 }],
+          "else": [{ "op": "spendPoints", "side": "lio", "amount": 1 }]
+        },
+        {
+          "op": "trigger",
+          "hook": "turnEnd",
+          "do": [{ "op": "spendPoints", "side": "lio", "amount": 1 }],
+          "duration": { "kind": "turnEnd" }
+        }
+      ]
+    },
+    {
+      "id": "e2-lio-013",
+      "era": "era-2",
+      "ops": 3,
+      "affiliation": "lio",
+      "effect": [
+        { "op": "spendPoints", "side": "lio", "amount": 2 },
+        { "op": "choose", "who": "sae", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v" },
+          "then": [
+            { "op": "spendPoints", "side": "sae", "amount": 1 },
+            {
+              "op": "modifier",
+              "mod": { "hook": "opsValue", "side": "sae", "add": -1, "min": 1 },
+              "duration": { "kind": "turnEnd" }
+            }
+          ],
+          "else": [{ "op": "spendPoints", "side": "lio", "amount": 1 }]
+        },
+        { "op": "escalate", "by": -1 }
+      ]
+    },
+    {
+      "id": "e2-lio-014",
+      "era": "era-2",
+      "ops": 3,
+      "affiliation": "lio",
+      "effect": [
+        { "op": "spendPoints", "side": "lio", "amount": 2 },
+        { "op": "drawContingency", "side": "lio", "bind": "d" },
+        {
+          "op": "if",
+          "cond": { "op": "atLeast", "var": "d", "value": 3 },
+          "then": [{ "op": "spendPoints", "side": "lio", "amount": 1 }],
+          "else": [{ "op": "spendPoints", "side": "sae", "amount": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "e2-sae-001",
+      "era": "era-2",
+      "ops": 3,
+      "affiliation": "sae",
+      "effect": [
+        { "op": "marker", "label": "coalition fractures", "lasting": true },
+        { "op": "spendPoints", "side": "sae", "amount": 2 },
+        {
+          "op": "if",
+          "cond": { "op": "playedBy", "side": "sae" },
+          "then": [
+            {
+              "op": "modifier",
+              "mod": { "hook": "opsValue", "side": "lio", "add": -1, "min": 1 },
+              "duration": { "kind": "turnEnd" }
+            }
+          ]
+        },
+        { "op": "escalate", "by": 1 }
+      ]
+    },
+    {
+      "id": "e2-sae-002",
+      "era": "era-2",
+      "ops": 2,
+      "affiliation": "sae",
+      "effect": [
+        { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v" },
+          "then": [
+            { "op": "drawContingency", "side": "lio", "bind": "d" },
+            {
+              "op": "if",
+              "cond": { "op": "atLeast", "var": "d", "value": 5 },
+              "then": [{ "op": "spendPoints", "side": "lio", "amount": 2 }],
+              "else": [
+                {
+                  "op": "if",
+                  "cond": { "op": "has", "marker": "coalition fractures" },
+                  "then": [{ "op": "spendPoints", "side": "sae", "amount": 2 }],
+                  "else": [{ "op": "spendPoints", "side": "sae", "amount": 1 }]
+                },
+                {
+                  "op": "modifier",
+                  "mod": { "hook": "opsValue", "side": "lio", "add": -1, "min": 1 },
+                  "duration": { "kind": "turnEnd" }
+                }
+              ]
+            }
+          ],
+          "else": [{ "op": "spendPoints", "side": "lio", "amount": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "e2-sae-003",
+      "era": "era-2",
+      "ops": 4,
+      "affiliation": "sae",
+      "effect": [
+        { "op": "spendPoints", "side": "sae", "amount": 3 },
+        {
+          "op": "if",
+          "cond": { "op": "playedBy", "side": "sae" },
+          "then": [
+            {
+              "op": "modifier",
+              "mod": { "hook": "opsValue", "side": "sae", "add": 1 },
+              "duration": { "kind": "turnEnd" }
+            }
+          ]
+        }
+      ],
+      "flags": { "removeAfterEvent": true }
+    },
+    {
+      "id": "e2-sae-004",
+      "era": "era-2",
+      "ops": 1,
+      "affiliation": "sae",
+      "effect": [
+        { "op": "drawContingency", "side": "sae", "bind": "d" },
+        {
+          "op": "if",
+          "cond": { "op": "atLeast", "var": "d", "value": 3 },
+          "then": [{ "op": "spendPoints", "side": "sae", "amount": 2 }],
+          "else": [{ "op": "spendPoints", "side": "lio", "amount": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "e2-sae-005",
+      "era": "era-2",
+      "ops": 1,
+      "affiliation": "sae",
+      "effect": [
+        { "op": "spendPoints", "side": "sae", "amount": 1 },
+        { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v" },
+          "then": [
+            { "op": "spendPoints", "side": "lio", "amount": 1 },
+            {
+              "op": "trigger",
+              "hook": "turnEnd",
+              "do": [{ "op": "spendPoints", "side": "sae", "amount": 1 }],
+              "duration": { "kind": "turnEnd" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e2-sae-007",
+      "era": "era-2",
+      "ops": 2,
+      "affiliation": "sae",
+      "effect": [
+        { "op": "drawContingency", "side": "sae", "bind": "d" },
+        {
+          "op": "if",
+          "cond": { "op": "atLeast", "var": "d", "value": 4 },
+          "then": [{ "op": "spendPoints", "side": "sae", "amount": 2 }],
+          "else": [
+            {
+              "op": "if",
+              "cond": { "op": "atMost", "var": "d", "value": 2 },
+              "then": [{ "op": "spendPoints", "side": "lio", "amount": 1 }],
+              "else": [{ "op": "spendPoints", "side": "sae", "amount": 1 }]
+            }
+          ]
+        },
+        { "op": "escalate", "by": 1 }
+      ]
+    },
+    {
+      "id": "e2-sae-008",
+      "era": "era-2",
+      "ops": 2,
+      "affiliation": "sae",
+      "effect": [
+        { "op": "spendPoints", "side": "sae", "amount": 2 },
+        {
+          "op": "trigger",
+          "hook": "turnEnd",
+          "do": [{ "op": "spendPoints", "side": "lio", "amount": 1 }],
+          "duration": { "kind": "turnEnd" }
+        }
+      ]
+    },
+    {
+      "id": "e2-sae-010",
+      "era": "era-2",
+      "ops": 3,
+      "affiliation": "sae",
+      "effect": [
+        { "op": "spendPoints", "side": "sae", "amount": 2 },
+        { "op": "modifier", "mod": { "hook": "opsValue", "side": "sae", "add": 1 }, "duration": { "kind": "turnEnd" } }
+      ]
+    },
+    {
+      "id": "e2-sae-011",
+      "era": "era-2",
+      "ops": 1,
+      "affiliation": "sae",
+      "effect": [
+        { "op": "modifier", "mod": { "hook": "opsValue", "side": "sae", "add": 1 }, "duration": { "kind": "turnEnd" } }
+      ]
+    },
+    {
+      "id": "e2-sae-012",
+      "era": "era-2",
+      "ops": 2,
+      "affiliation": "sae",
+      "effect": [
+        {
+          "op": "if",
+          "cond": { "op": "has", "marker": "coalition fractures" },
+          "then": [{ "op": "spendPoints", "side": "sae", "amount": 2 }],
+          "else": [{ "op": "spendPoints", "side": "sae", "amount": 1 }]
+        },
+        {
+          "op": "modifier",
+          "mod": { "hook": "opsValue", "side": "lio", "add": -1, "min": 1 },
+          "duration": { "kind": "turnEnd" }
+        }
+      ]
+    },
+    {
+      "id": "e2-sae-013",
+      "era": "era-2",
+      "ops": 2,
+      "affiliation": "sae",
+      "effect": [
+        { "op": "drawContingency", "side": "sae", "bind": "d" },
+        {
+          "op": "if",
+          "cond": { "op": "atLeast", "var": "d", "value": 3 },
+          "then": [{ "op": "spendPoints", "side": "sae", "amount": 2 }],
+          "else": [
+            { "op": "spendPoints", "side": "sae", "amount": 1 },
+            { "op": "spendPoints", "side": "lio", "amount": 1 }
+          ]
+        },
+        { "op": "escalate", "by": 1 }
+      ]
+    },
+    {
+      "id": "e2-neu-001",
+      "era": "era-2",
+      "ops": 3,
+      "affiliation": "neutral",
+      "effect": [
+        { "op": "spendPoints", "side": "lio", "amount": 1 },
+        { "op": "spendPoints", "side": "sae", "amount": 2 },
+        { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v" },
+          "then": [
+            { "op": "drawContingency", "side": "player", "bind": "d", "madeFor": "lio" },
+            {
+              "op": "if",
+              "cond": { "op": "atLeast", "var": "d", "value": 3 },
+              "then": [
+                { "op": "spendPoints", "side": "lio", "amount": 1 },
+                { "op": "spendPoints", "side": "sae", "amount": 1 }
+              ],
+              "else": [{ "op": "spendPoints", "side": "sae", "amount": 1 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e2-neu-002",
+      "era": "era-2",
+      "ops": 1,
+      "affiliation": "neutral",
+      "effect": [
+        { "op": "spendPoints", "side": "lio", "amount": 1 },
+        { "op": "spendPoints", "side": "sae", "amount": 1 }
+      ]
+    },
+    {
+      "id": "e2-neu-003",
+      "era": "era-2",
+      "ops": 1,
+      "affiliation": "neutral",
+      "effect": [
+        { "op": "choose", "who": "both", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v", "side": "lio" },
+          "then": [{ "op": "spendPoints", "side": "lio", "amount": 1 }],
+          "else": [
+            {
+              "op": "modifier",
+              "mod": { "hook": "opsValue", "side": "lio", "add": 1 },
+              "duration": { "kind": "turnEnd" }
+            },
+            { "op": "drawContingency", "side": "player", "bind": "dLio", "madeFor": "lio" },
+            {
+              "op": "if",
+              "cond": { "op": "atLeast", "var": "dLio", "value": 3 },
+              "then": [
+                {
+                  "op": "trigger",
+                  "hook": "turnEnd",
+                  "do": [{ "op": "spendPoints", "side": "sae", "amount": 1 }],
+                  "duration": { "kind": "turnEnd" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v", "side": "sae" },
+          "then": [{ "op": "spendPoints", "side": "sae", "amount": 1 }],
+          "else": [
+            {
+              "op": "modifier",
+              "mod": { "hook": "opsValue", "side": "sae", "add": 1 },
+              "duration": { "kind": "turnEnd" }
+            },
+            { "op": "drawContingency", "side": "player", "bind": "dSae", "madeFor": "sae" },
+            {
+              "op": "if",
+              "cond": { "op": "atLeast", "var": "dSae", "value": 3 },
+              "then": [
+                {
+                  "op": "trigger",
+                  "hook": "turnEnd",
+                  "do": [{ "op": "spendPoints", "side": "lio", "amount": 1 }],
+                  "duration": { "kind": "turnEnd" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e2-neu-004",
+      "era": "era-2",
+      "ops": 1,
+      "affiliation": "neutral",
+      "effect": [
+        {
+          "op": "trigger",
+          "hook": "turnEnd",
+          "do": [
+            { "op": "spendPoints", "side": "lio", "amount": 1 },
+            { "op": "spendPoints", "side": "sae", "amount": 1 }
+          ],
+          "duration": { "kind": "turnEnd" }
+        }
+      ]
+    },
+    {
+      "id": "e2-neu-005",
+      "era": "era-2",
+      "ops": 2,
+      "affiliation": "neutral",
+      "effect": [
+        { "op": "choose", "who": "sae", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v" },
+          "then": [
+            { "op": "spendPoints", "side": "sae", "amount": 1 },
+            { "op": "spendPoints", "side": "lio", "amount": 1 }
+          ],
+          "else": [
+            { "op": "drawContingency", "side": "player", "bind": "d", "madeFor": "sae" },
+            {
+              "op": "if",
+              "cond": { "op": "atLeast", "var": "d", "value": 3 },
+              "then": [
+                { "op": "spendPoints", "side": "sae", "amount": 2 },
+                {
+                  "op": "modifier",
+                  "mod": { "hook": "opsValue", "side": "sae", "add": -1, "min": 1 },
+                  "duration": { "kind": "turnEnd" }
+                }
+              ],
+              "else": [
+                {
+                  "op": "modifier",
+                  "mod": { "hook": "opsValue", "side": "sae", "add": -1, "min": 1 },
+                  "duration": { "kind": "turnEnd" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e2-neu-006",
+      "era": "era-2",
+      "ops": 2,
+      "affiliation": "neutral",
+      "effect": [
+        { "op": "marker", "label": "programme revealed", "lasting": true },
+        { "op": "spendPoints", "side": "sae", "amount": 1 },
+        {
+          "op": "trigger",
+          "hook": "turnEnd",
+          "do": [{ "op": "spendPoints", "side": "lio", "amount": 1 }],
+          "duration": { "kind": "turnEnd" }
+        }
+      ]
+    },
+    {
+      "id": "e2-neu-007",
+      "era": "era-2",
+      "ops": 2,
+      "affiliation": "neutral",
+      "effect": [
+        { "op": "marker", "label": "precedent set", "lasting": true },
+        { "op": "spendPoints", "side": "lio", "amount": 1 },
+        { "op": "spendPoints", "side": "sae", "amount": 1 }
+      ]
+    },
+    {
+      "id": "e2-neu-008",
+      "era": "era-2",
+      "ops": 2,
+      "affiliation": "neutral",
+      "effect": [
+        { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v" },
+          "then": [
+            { "op": "drawContingency", "side": "player", "bind": "d", "madeFor": "lio" },
+            {
+              "op": "if",
+              "cond": { "op": "atLeast", "var": "d", "value": 3 },
+              "then": [{ "op": "spendPoints", "side": "lio", "amount": 2 }],
+              "else": [{ "op": "spendPoints", "side": "lio", "amount": 1 }]
+            },
+            {
+              "op": "trigger",
+              "hook": "turnEnd",
+              "do": [{ "op": "spendPoints", "side": "sae", "amount": 1 }],
+              "duration": { "kind": "turnEnd" }
+            }
+          ],
+          "else": [{ "op": "spendPoints", "side": "lio", "amount": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "e3-lio-001",
+      "era": "era-3",
+      "ops": 2,
+      "affiliation": "lio",
+      "effect": [
+        { "op": "drawContingency", "side": "lio", "bind": "d" },
+        {
+          "op": "if",
+          "cond": { "op": "has", "marker": "programme revealed" },
+          "then": [
+            {
+              "op": "if",
+              "cond": { "op": "atLeast", "var": "d", "value": 2 },
+              "then": [{ "op": "spendPoints", "side": "lio", "amount": 2 }],
+              "else": [{ "op": "spendPoints", "side": "sae", "amount": 1 }]
+            }
+          ],
+          "else": [
+            {
+              "op": "if",
+              "cond": { "op": "atLeast", "var": "d", "value": 3 },
+              "then": [{ "op": "spendPoints", "side": "lio", "amount": 2 }],
+              "else": [{ "op": "spendPoints", "side": "sae", "amount": 1 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e3-lio-002",
+      "era": "era-3",
+      "ops": 1,
+      "affiliation": "lio",
+      "effect": [
+        { "op": "drawContingency", "side": "lio", "bind": "d" },
+        {
+          "op": "if",
+          "cond": { "op": "atLeast", "var": "d", "value": 2 },
+          "then": [{ "op": "spendPoints", "side": "lio", "amount": 2 }],
+          "else": [{ "op": "spendPoints", "side": "sae", "amount": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "e3-lio-003",
+      "era": "era-3",
+      "ops": 2,
+      "affiliation": "lio",
+      "effect": [
+        { "op": "spendPoints", "side": "lio", "amount": 2 },
+        { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v" },
+          "then": [
+            { "op": "revealHand", "side": "sae" },
+            {
+              "op": "trigger",
+              "hook": "turnEnd",
+              "do": [
+                { "op": "spendPoints", "side": "lio", "amount": 1 },
+                { "op": "spendPoints", "side": "sae", "amount": 1 }
+              ],
+              "duration": { "kind": "turnEnd" }
+            }
+          ],
+          "else": [{ "op": "discardFromHand", "side": "sae", "count": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "e3-lio-006",
+      "era": "era-3",
+      "ops": 3,
+      "affiliation": "lio",
+      "effect": [
+        { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v" },
+          "then": [
+            { "op": "drawContingency", "side": "lio", "bind": "d" },
+            {
+              "op": "if",
+              "cond": { "op": "atLeast", "var": "d", "value": 3 },
+              "then": [{ "op": "spendPoints", "side": "lio", "amount": 3 }],
+              "else": [{ "op": "spendPoints", "side": "lio", "amount": 1 }]
+            }
+          ],
+          "else": [{ "op": "spendPoints", "side": "lio", "amount": 2 }]
+        }
+      ]
+    },
+    {
+      "id": "e3-lio-009",
+      "era": "era-3",
+      "ops": 2,
+      "affiliation": "lio",
+      "effect": [{ "op": "spendPoints", "side": "lio", "amount": 2 }]
+    },
+    {
+      "id": "e3-lio-010",
+      "era": "era-3",
+      "ops": 1,
+      "affiliation": "lio",
+      "effect": [
+        { "op": "spendPoints", "side": "lio", "amount": 1 },
+        {
+          "op": "trigger",
+          "hook": "turnEnd",
+          "do": [{ "op": "spendPoints", "side": "lio", "amount": 1 }],
+          "duration": { "kind": "turnEnd" }
+        }
+      ]
+    },
+    {
+      "id": "e3-lio-011",
+      "era": "era-3",
+      "ops": 2,
+      "affiliation": "lio",
+      "effect": [
+        { "op": "spendPoints", "side": "lio", "amount": 1 },
+        {
+          "op": "trigger",
+          "hook": "turnEnd",
+          "do": [{ "op": "spendPoints", "side": "lio", "amount": 1 }],
+          "duration": { "kind": "turnEnd" }
+        }
+      ]
+    },
+    {
+      "id": "e3-lio-013",
+      "era": "era-3",
+      "ops": 2,
+      "affiliation": "lio",
+      "effect": [
+        {
+          "op": "if",
+          "cond": { "op": "has", "marker": "proxy war" },
+          "then": [{ "op": "spendPoints", "side": "lio", "amount": 3 }],
+          "else": [{ "op": "spendPoints", "side": "lio", "amount": 2 }]
+        },
+        {
+          "op": "modifier",
+          "mod": { "hook": "opsValue", "side": "sae", "add": -1, "min": 1 },
+          "duration": { "kind": "turnEnd" }
+        }
+      ]
+    },
+    {
+      "id": "e3-lio-014",
+      "era": "era-3",
+      "ops": 4,
+      "affiliation": "lio",
+      "effect": [
+        { "op": "spendPoints", "side": "lio", "amount": 2 },
+        {
+          "op": "if",
+          "cond": { "op": "playedBy", "side": "lio" },
+          "then": [
+            {
+              "op": "modifier",
+              "mod": { "hook": "opsValue", "side": "sae", "add": -1, "min": 1 },
+              "duration": { "kind": "turnEnd" }
+            }
+          ]
+        },
+        {
+          "op": "trigger",
+          "hook": "turnEnd",
+          "do": [{ "op": "spendPoints", "side": "lio", "amount": 1 }],
+          "duration": { "kind": "turnEnd" }
+        }
+      ],
+      "flags": { "removeAfterEvent": true }
+    },
+    {
+      "id": "e3-lio-015",
+      "era": "era-3",
+      "ops": 2,
+      "affiliation": "lio",
+      "effect": [
+        { "op": "spendPoints", "side": "lio", "amount": 2 },
+        { "op": "choose", "who": "sae", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v" },
+          "then": [
+            { "op": "drawContingency", "side": "sae", "bind": "d" },
+            {
+              "op": "if",
+              "cond": { "op": "atLeast", "var": "d", "value": 4 },
+              "then": [{ "op": "spendPoints", "side": "sae", "amount": 1 }],
+              "else": [{ "op": "spendPoints", "side": "lio", "amount": 1 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e3-lio-016",
+      "era": "era-3",
+      "ops": 2,
+      "affiliation": "lio",
+      "effect": [
+        { "op": "spendPoints", "side": "lio", "amount": 2 },
+        {
+          "op": "if",
+          "cond": { "op": "has", "marker": "proxy war" },
+          "then": [{ "op": "spendPoints", "side": "sae", "amount": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "e3-sae-001",
+      "era": "era-3",
+      "ops": 2,
+      "affiliation": "sae",
+      "effect": [
+        {
+          "op": "modifier",
+          "mod": { "hook": "opsValue", "side": "both", "add": -1, "min": 1 },
+          "duration": { "kind": "turnEnd" }
+        },
+        { "op": "spendPoints", "side": "sae", "amount": 1 }
+      ]
+    },
+    {
+      "id": "e3-sae-002",
+      "era": "era-3",
+      "ops": 3,
+      "affiliation": "sae",
+      "effect": [
+        {
+          "op": "if",
+          "cond": { "op": "playedBy", "side": "lio" },
+          "then": [{ "op": "spendPoints", "side": "sae", "amount": 2 }],
+          "else": [{ "op": "spendPoints", "side": "sae", "amount": 3 }]
+        },
+        { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v" },
+          "then": [
+            {
+              "op": "modifier",
+              "mod": { "hook": "opsValue", "side": "lio", "add": -1, "min": 1 },
+              "duration": { "kind": "turnEnd" }
+            },
+            {
+              "op": "trigger",
+              "hook": "turnEnd",
+              "do": [{ "op": "spendPoints", "side": "lio", "amount": 1 }],
+              "duration": { "kind": "turnEnd" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e3-sae-003",
+      "era": "era-3",
+      "ops": 3,
+      "affiliation": "sae",
+      "effect": [
+        {
+          "op": "if",
+          "cond": { "op": "has", "marker": "hollow assurance" },
+          "then": [
+            {
+              "op": "if",
+              "cond": { "op": "playedBy", "side": "lio" },
+              "then": [{ "op": "spendPoints", "side": "sae", "amount": 3 }],
+              "else": [{ "op": "spendPoints", "side": "sae", "amount": 4 }]
+            }
+          ],
+          "else": [
+            {
+              "op": "if",
+              "cond": { "op": "has", "marker": "precedent set" },
+              "then": [
+                {
+                  "op": "if",
+                  "cond": { "op": "playedBy", "side": "lio" },
+                  "then": [{ "op": "spendPoints", "side": "sae", "amount": 3 }],
+                  "else": [{ "op": "spendPoints", "side": "sae", "amount": 4 }]
+                }
+              ],
+              "else": [
+                {
+                  "op": "if",
+                  "cond": { "op": "playedBy", "side": "lio" },
+                  "then": [{ "op": "spendPoints", "side": "sae", "amount": 2 }],
+                  "else": [{ "op": "spendPoints", "side": "sae", "amount": 3 }]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "trigger",
+          "hook": "turnEnd",
+          "do": [{ "op": "spendPoints", "side": "lio", "amount": 1 }],
+          "duration": { "kind": "turnEnd" }
+        },
+        { "op": "escalate", "by": 1 }
+      ]
+    },
+    {
+      "id": "e3-sae-004",
+      "era": "era-3",
+      "ops": 4,
+      "affiliation": "sae",
+      "effect": [
+        { "op": "spendPoints", "side": "sae", "amount": 3 },
+        {
+          "op": "if",
+          "cond": { "op": "playedBy", "side": "sae" },
+          "then": [
+            {
+              "op": "modifier",
+              "mod": { "hook": "opsValue", "side": "lio", "add": -1, "min": 1 },
+              "duration": { "kind": "turnEnd" }
+            }
+          ]
+        },
+        {
+          "op": "trigger",
+          "hook": "turnEnd",
+          "do": [{ "op": "spendPoints", "side": "lio", "amount": 1 }],
+          "duration": { "kind": "turnEnd" }
+        },
+        { "op": "escalate", "by": 1 }
+      ],
+      "flags": { "removeAfterEvent": true }
+    },
+    {
+      "id": "e3-sae-005",
+      "era": "era-3",
+      "ops": 1,
+      "affiliation": "sae",
+      "effect": [
+        { "op": "revealHand", "side": "lio" },
+        {
+          "op": "trigger",
+          "hook": "cardPlayed",
+          "filter": { "op": "playedBy", "side": "lio" },
+          "do": [{ "op": "spendPoints", "side": "sae", "amount": 1 }],
+          "duration": { "kind": "turnEnd" }
+        }
+      ]
+    },
+    {
+      "id": "e3-sae-007",
+      "era": "era-3",
+      "ops": 2,
+      "affiliation": "sae",
+      "effect": [
+        { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v" },
+          "then": [{ "op": "spendPoints", "side": "sae", "amount": 2 }],
+          "else": [
+            {
+              "op": "modifier",
+              "mod": { "hook": "opsValue", "side": "lio", "add": -1, "min": 1 },
+              "duration": { "kind": "turnEnd" }
+            },
+            { "op": "spendPoints", "side": "sae", "amount": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e3-sae-008",
+      "era": "era-3",
+      "ops": 3,
+      "affiliation": "sae",
+      "effect": [
+        { "op": "marker", "label": "proxy war", "lasting": true },
+        { "op": "spendPoints", "side": "sae", "amount": 2 },
+        {
+          "op": "if",
+          "cond": { "op": "playedBy", "side": "sae" },
+          "then": [
+            {
+              "op": "trigger",
+              "hook": "turnEnd",
+              "do": [{ "op": "spendPoints", "side": "sae", "amount": 1 }],
+              "duration": { "kind": "turnEnd" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e3-sae-009",
+      "era": "era-3",
+      "ops": 2,
+      "affiliation": "sae",
+      "effect": [
+        { "op": "spendPoints", "side": "sae", "amount": 2 },
+        { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v" },
+          "then": [
+            { "op": "spendPoints", "side": "lio", "amount": 1 },
+            { "op": "spendPoints", "side": "sae", "amount": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e3-sae-010",
+      "era": "era-3",
+      "ops": 1,
+      "affiliation": "sae",
+      "effect": [
+        { "op": "spendPoints", "side": "sae", "amount": 1 },
+        {
+          "op": "modifier",
+          "mod": { "hook": "opsValue", "side": "lio", "add": -1, "min": 1 },
+          "duration": { "kind": "turnEnd" }
+        }
+      ]
+    },
+    {
+      "id": "e3-sae-011",
+      "era": "era-3",
+      "ops": 2,
+      "affiliation": "sae",
+      "effect": [
+        {
+          "op": "if",
+          "cond": { "op": "has", "marker": "one country, two systems" },
+          "then": [{ "op": "spendPoints", "side": "sae", "amount": 3 }],
+          "else": [{ "op": "spendPoints", "side": "sae", "amount": 2 }]
+        },
+        { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v" },
+          "then": [
+            { "op": "spendPoints", "side": "lio", "amount": 1 },
+            {
+              "op": "trigger",
+              "hook": "turnEnd",
+              "do": [{ "op": "spendPoints", "side": "sae", "amount": 1 }],
+              "duration": { "kind": "turnEnd" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e3-sae-012",
+      "era": "era-3",
+      "ops": 1,
+      "affiliation": "sae",
+      "effect": [
+        { "op": "drawContingency", "side": "sae", "bind": "d" },
+        {
+          "op": "if",
+          "cond": { "op": "atLeast", "var": "d", "value": 4 },
+          "then": [{ "op": "spendPoints", "side": "sae", "amount": 2 }],
+          "else": [
+            {
+              "op": "if",
+              "cond": { "op": "atMost", "var": "d", "value": 2 },
+              "then": [{ "op": "spendPoints", "side": "lio", "amount": 1 }],
+              "else": [{ "op": "spendPoints", "side": "sae", "amount": 1 }]
+            }
+          ]
+        },
+        { "op": "escalate", "by": 1 }
+      ]
+    },
+    {
+      "id": "e3-sae-013",
+      "era": "era-3",
+      "ops": 2,
+      "affiliation": "sae",
+      "effect": [
+        { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v" },
+          "then": [
+            { "op": "spendPoints", "side": "lio", "amount": 1 },
+            {
+              "op": "modifier",
+              "mod": { "hook": "opsValue", "side": "lio", "add": -1, "min": 1 },
+              "duration": { "kind": "turnEnd" }
+            }
+          ],
+          "else": [{ "op": "spendPoints", "side": "sae", "amount": 2 }]
+        }
+      ]
+    },
+    {
+      "id": "e3-neu-001",
+      "era": "era-3",
+      "ops": 2,
+      "affiliation": "neutral",
+      "effect": [
+        { "op": "choose", "who": "both", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v", "side": "lio" },
+          "then": [
+            { "op": "drawContingency", "side": "player", "bind": "dLio", "madeFor": "lio" },
+            {
+              "op": "if",
+              "cond": { "op": "atLeast", "var": "dLio", "value": 3 },
+              "then": [
+                { "op": "spendPoints", "side": "lio", "amount": 1 },
+                {
+                  "op": "modifier",
+                  "mod": { "hook": "opsValue", "side": "lio", "add": -1, "min": 1 },
+                  "duration": { "kind": "turnEnd" }
+                }
+              ],
+              "else": [
+                {
+                  "op": "modifier",
+                  "mod": { "hook": "opsValue", "side": "lio", "add": -1, "min": 1 },
+                  "duration": { "kind": "turnEnd" }
+                }
+              ]
+            },
+            {
+              "op": "if",
+              "cond": { "op": "yes", "var": "v", "side": "sae" },
+              "then": [
+                { "op": "drawContingency", "side": "player", "bind": "dSae", "madeFor": "sae" },
+                {
+                  "op": "if",
+                  "cond": { "op": "atLeast", "var": "dSae", "value": 3 },
+                  "then": [
+                    { "op": "spendPoints", "side": "sae", "amount": 1 },
+                    {
+                      "op": "modifier",
+                      "mod": { "hook": "opsValue", "side": "sae", "add": -1, "min": 1 },
+                      "duration": { "kind": "turnEnd" }
+                    }
+                  ],
+                  "else": [
+                    {
+                      "op": "modifier",
+                      "mod": { "hook": "opsValue", "side": "sae", "add": -1, "min": 1 },
+                      "duration": { "kind": "turnEnd" }
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "op": "trigger",
+                  "hook": "turnEnd",
+                  "do": [{ "op": "spendPoints", "side": "sae", "amount": 1 }],
+                  "duration": { "kind": "turnEnd" }
+                }
+              ]
+            }
+          ],
+          "else": [
+            {
+              "op": "if",
+              "cond": { "op": "yes", "var": "v", "side": "sae" },
+              "then": [
+                { "op": "drawContingency", "side": "player", "bind": "dSae", "madeFor": "sae" },
+                {
+                  "op": "if",
+                  "cond": { "op": "atLeast", "var": "dSae", "value": 3 },
+                  "then": [
+                    { "op": "spendPoints", "side": "sae", "amount": 1 },
+                    {
+                      "op": "modifier",
+                      "mod": { "hook": "opsValue", "side": "sae", "add": -1, "min": 1 },
+                      "duration": { "kind": "turnEnd" }
+                    }
+                  ],
+                  "else": [
+                    {
+                      "op": "modifier",
+                      "mod": { "hook": "opsValue", "side": "sae", "add": -1, "min": 1 },
+                      "duration": { "kind": "turnEnd" }
+                    }
+                  ]
+                },
+                {
+                  "op": "trigger",
+                  "hook": "turnEnd",
+                  "do": [{ "op": "spendPoints", "side": "lio", "amount": 1 }],
+                  "duration": { "kind": "turnEnd" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e3-neu-002",
+      "era": "era-3",
+      "ops": 3,
+      "affiliation": "neutral",
+      "effect": [
+        { "op": "choose", "who": "both", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v", "side": "lio" },
+          "then": [
+            { "op": "spendPoints", "side": "lio", "amount": 1 },
+            {
+              "op": "modifier",
+              "mod": { "hook": "opsValue", "side": "lio", "add": -1, "min": 1 },
+              "duration": { "kind": "turnEnd" }
+            }
+          ],
+          "else": [
+            { "op": "drawContingency", "side": "player", "bind": "dLio", "madeFor": "lio" },
+            {
+              "op": "if",
+              "cond": { "op": "atLeast", "var": "dLio", "value": 3 },
+              "then": [
+                { "op": "spendPoints", "side": "lio", "amount": 2 },
+                { "op": "spendPoints", "side": "sae", "amount": 1 }
+              ],
+              "else": [{ "op": "spendPoints", "side": "sae", "amount": 1 }]
+            }
+          ]
+        },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v", "side": "sae" },
+          "then": [
+            { "op": "spendPoints", "side": "sae", "amount": 1 },
+            {
+              "op": "modifier",
+              "mod": { "hook": "opsValue", "side": "sae", "add": -1, "min": 1 },
+              "duration": { "kind": "turnEnd" }
+            }
+          ],
+          "else": [
+            { "op": "drawContingency", "side": "player", "bind": "dSae", "madeFor": "sae" },
+            {
+              "op": "if",
+              "cond": { "op": "atLeast", "var": "dSae", "value": 3 },
+              "then": [
+                { "op": "spendPoints", "side": "sae", "amount": 2 },
+                { "op": "spendPoints", "side": "lio", "amount": 1 }
+              ],
+              "else": [{ "op": "spendPoints", "side": "lio", "amount": 1 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e3-neu-003",
+      "era": "era-3",
+      "ops": 1,
+      "affiliation": "neutral",
+      "effect": [
+        { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v" },
+          "then": [
+            { "op": "spendPoints", "side": "lio", "amount": 1 },
+            {
+              "op": "modifier",
+              "mod": { "hook": "opsValue", "side": "lio", "add": -1, "min": 1 },
+              "duration": { "kind": "turnEnd" }
+            }
+          ],
+          "else": [{ "op": "spendPoints", "side": "sae", "amount": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "e3-neu-004",
+      "era": "era-3",
+      "ops": 1,
+      "affiliation": "neutral",
+      "effect": [
+        {
+          "op": "modifier",
+          "mod": { "hook": "opsValue", "side": "lio", "add": -1, "min": 1 },
+          "duration": { "kind": "turnEnd" }
+        },
+        {
+          "op": "if",
+          "cond": { "op": "has", "marker": "proxy war" },
+          "then": [],
+          "else": [
+            {
+              "op": "trigger",
+              "hook": "turnEnd",
+              "do": [{ "op": "spendPoints", "side": "lio", "amount": 1 }],
+              "duration": { "kind": "turnEnd" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e3-neu-005",
+      "era": "era-3",
+      "ops": 2,
+      "affiliation": "neutral",
+      "effect": [
+        { "op": "choose", "who": "sae", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v" },
+          "then": [
+            { "op": "drawContingency", "side": "player", "bind": "d", "madeFor": "sae" },
+            {
+              "op": "if",
+              "cond": { "op": "atLeast", "var": "d", "value": 3 },
+              "then": [
+                { "op": "spendPoints", "side": "sae", "amount": 1 },
+                {
+                  "op": "modifier",
+                  "mod": { "hook": "opsValue", "side": "lio", "add": -1, "min": 1 },
+                  "duration": { "kind": "turnEnd" }
+                }
+              ],
+              "else": [{ "op": "spendPoints", "side": "lio", "amount": 1 }]
+            }
+          ],
+          "else": [{ "op": "spendPoints", "side": "lio", "amount": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "e3-neu-007",
+      "era": "era-3",
+      "ops": 2,
+      "affiliation": "neutral",
+      "effect": [
+        { "op": "spendPoints", "side": "lio", "amount": 1 },
+        { "op": "spendPoints", "side": "sae", "amount": 1 },
+        { "op": "drawContingency", "side": "player", "bind": "d", "madeFor": "lio" },
+        {
+          "op": "if",
+          "cond": { "op": "atLeast", "var": "d", "value": 4 },
+          "then": [{ "op": "spendPoints", "side": "lio", "amount": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "e3-neu-008",
+      "era": "era-3",
+      "ops": 2,
+      "affiliation": "neutral",
+      "effect": [
+        { "op": "drawContingency", "side": "player", "bind": "d", "madeFor": "lio" },
+        {
+          "op": "if",
+          "cond": { "op": "atLeast", "var": "d", "value": 3 },
+          "then": [
+            {
+              "op": "modifier",
+              "mod": { "hook": "opsValue", "side": "lio", "add": -1, "min": 1 },
+              "duration": { "kind": "turnEnd" }
+            }
+          ]
+        },
+        { "op": "choose", "who": "sae", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v" },
+          "then": [
+            { "op": "spendPoints", "side": "sae", "amount": 1 },
+            {
+              "op": "modifier",
+              "mod": { "hook": "opsValue", "side": "sae", "add": -1, "min": 1 },
+              "duration": { "kind": "turnEnd" }
+            }
+          ],
+          "else": [
+            {
+              "op": "trigger",
+              "hook": "turnEnd",
+              "do": [{ "op": "spendPoints", "side": "sae", "amount": 1 }],
+              "duration": { "kind": "turnEnd" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e3-neu-009",
+      "era": "era-3",
+      "ops": 2,
+      "affiliation": "neutral",
+      "effect": [
+        { "op": "choose", "who": "both", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v", "side": "lio" },
+          "then": [
+            { "op": "spendPoints", "side": "lio", "amount": 1 },
+            {
+              "op": "modifier",
+              "mod": { "hook": "opsValue", "side": "lio", "add": -1, "min": 1 },
+              "duration": { "kind": "turnEnd" }
+            }
+          ],
+          "else": [{ "op": "spendPoints", "side": "sae", "amount": 1 }]
+        },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v", "side": "sae" },
+          "then": [
+            { "op": "spendPoints", "side": "sae", "amount": 1 },
+            {
+              "op": "modifier",
+              "mod": { "hook": "opsValue", "side": "sae", "add": -1, "min": 1 },
+              "duration": { "kind": "turnEnd" }
+            }
+          ],
+          "else": [{ "op": "spendPoints", "side": "lio", "amount": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ef-lio-001",
+      "era": "future",
+      "ops": 2,
+      "affiliation": "lio",
+      "effect": [
+        { "op": "spendPoints", "side": "lio", "amount": 1 },
+        {
+          "op": "trigger",
+          "hook": "turnEnd",
+          "do": [{ "op": "spendPoints", "side": "lio", "amount": 1 }],
+          "duration": { "kind": "turnEnd" }
+        }
+      ]
+    },
+    {
+      "id": "ef-lio-002",
+      "era": "future",
+      "ops": 1,
+      "affiliation": "lio",
+      "effect": [
+        {
+          "op": "modifier",
+          "mod": { "hook": "opsValue", "side": "sae", "add": -1, "min": 1 },
+          "duration": { "kind": "turnEnd" }
+        }
+      ]
+    },
+    {
+      "id": "ef-sae-001",
+      "era": "future",
+      "ops": 2,
+      "affiliation": "sae",
+      "effect": [
+        { "op": "drawContingency", "side": "sae", "bind": "d" },
+        {
+          "op": "if",
+          "cond": { "op": "atLeast", "var": "d", "value": 3 },
+          "then": [{ "op": "spendPoints", "side": "sae", "amount": 2 }],
+          "else": [{ "op": "spendPoints", "side": "lio", "amount": 1 }]
+        }
+      ]
+    },
+    {
+      "id": "ef-sae-002",
+      "era": "future",
+      "ops": 1,
+      "affiliation": "sae",
+      "effect": [
+        {
+          "op": "modifier",
+          "mod": { "hook": "opsValue", "side": "lio", "add": -1, "min": 1 },
+          "duration": { "kind": "turnEnd" }
+        }
+      ]
+    },
+    {
+      "id": "ef-neu-001",
+      "era": "future",
+      "ops": 2,
+      "affiliation": "neutral",
+      "effect": [
+        { "op": "modifier", "mod": { "hook": "opsValue", "side": "both", "add": 1 }, "duration": { "kind": "turnEnd" } }
+      ]
+    },
+    {
+      "id": "ef-neu-002",
+      "era": "future",
+      "ops": 1,
+      "affiliation": "neutral",
+      "effect": [
+        {
+          "op": "modifier",
+          "mod": { "hook": "opsValue", "side": "both", "add": -1, "min": 1 },
+          "duration": { "kind": "turnEnd" }
+        }
+      ]
+    }
+  ],
+  "map": {
+    "regions": [
+      { "id": "eastern-europe-central-asia", "name": "Eastern Europe and Central Asia" },
+      { "id": "east-south-asia", "name": "East and South Asia" },
+      { "id": "europe", "name": "Europe" },
+      { "id": "middle-east-north-africa", "name": "Middle East and North Africa" },
+      { "id": "sub-saharan-africa", "name": "Sub-Saharan Africa" },
+      { "id": "americas", "name": "The Americas" }
+    ],
+    "closingOrder": ["eastern-europe-central-asia", "east-south-asia", "europe"],
+    "countries": [
+      {
+        "id": "estonia",
+        "name": "Estonia",
+        "region": "eastern-europe-central-asia",
+        "stability": 3,
+        "neighbours": ["poland", "finland", "belarus"]
+      },
+      {
+        "id": "belarus",
+        "name": "Belarus",
+        "region": "eastern-europe-central-asia",
+        "stability": 3,
+        "neighbours": ["poland", "estonia", "ukraine"]
+      },
+      {
+        "id": "ukraine",
+        "name": "Ukraine",
+        "region": "eastern-europe-central-asia",
+        "stability": 2,
+        "neighbours": ["poland", "belarus", "serbia", "georgia", "turkey", "crimea"]
+      },
+      {
+        "id": "crimea",
+        "name": "Crimea",
+        "region": "eastern-europe-central-asia",
+        "stability": 2,
+        "neighbours": ["ukraine", "turkey"]
+      },
+      {
+        "id": "georgia",
+        "name": "Georgia",
+        "region": "eastern-europe-central-asia",
+        "stability": 1,
+        "neighbours": ["ukraine", "turkey", "azerbaijan"]
+      },
+      {
+        "id": "azerbaijan",
+        "name": "Azerbaijan",
+        "region": "eastern-europe-central-asia",
+        "stability": 2,
+        "neighbours": ["georgia", "turkey", "iran", "kazakhstan"]
+      },
+      {
+        "id": "kazakhstan",
+        "name": "Kazakhstan",
+        "region": "eastern-europe-central-asia",
+        "stability": 3,
+        "neighbours": ["azerbaijan", "kyrgyzstan"]
+      },
+      {
+        "id": "kyrgyzstan",
+        "name": "Kyrgyzstan",
+        "region": "eastern-europe-central-asia",
+        "stability": 1,
+        "neighbours": ["kazakhstan", "tajikistan"]
+      },
+      {
+        "id": "tajikistan",
+        "name": "Tajikistan",
+        "region": "eastern-europe-central-asia",
+        "stability": 1,
+        "neighbours": ["kyrgyzstan", "afghanistan"]
+      },
+      {
+        "id": "japan",
+        "name": "Japan",
+        "region": "east-south-asia",
+        "stability": 4,
+        "neighbours": ["south-korea", "taiwan"]
+      },
+      {
+        "id": "south-korea",
+        "name": "South Korea",
+        "region": "east-south-asia",
+        "stability": 3,
+        "neighbours": ["japan", "north-korea"]
+      },
+      {
+        "id": "north-korea",
+        "name": "North Korea",
+        "region": "east-south-asia",
+        "stability": 4,
+        "neighbours": ["south-korea"]
+      },
+      {
+        "id": "taiwan",
+        "name": "Taiwan",
+        "region": "east-south-asia",
+        "stability": 3,
+        "neighbours": ["japan", "australia"]
+      },
+      {
+        "id": "india",
+        "name": "India",
+        "region": "east-south-asia",
+        "stability": 3,
+        "neighbours": ["pakistan", "australia"]
+      },
+      {
+        "id": "pakistan",
+        "name": "Pakistan",
+        "region": "east-south-asia",
+        "stability": 2,
+        "neighbours": ["india", "afghanistan", "iran"]
+      },
+      {
+        "id": "afghanistan",
+        "name": "Afghanistan",
+        "region": "east-south-asia",
+        "stability": 1,
+        "neighbours": ["pakistan", "tajikistan", "iran"]
+      },
+      {
+        "id": "australia",
+        "name": "Australia",
+        "region": "east-south-asia",
+        "stability": 4,
+        "neighbours": ["taiwan", "india"]
+      },
+      {
+        "id": "united-kingdom",
+        "name": "United Kingdom",
+        "region": "europe",
+        "stability": 4,
+        "neighbours": ["france", "canada"]
+      },
+      {
+        "id": "france",
+        "name": "France",
+        "region": "europe",
+        "stability": 4,
+        "neighbours": ["united-kingdom", "germany", "italy"]
+      },
+      {
+        "id": "germany",
+        "name": "Germany",
+        "region": "europe",
+        "stability": 4,
+        "neighbours": ["france", "italy", "poland", "serbia"]
+      },
+      {
+        "id": "italy",
+        "name": "Italy",
+        "region": "europe",
+        "stability": 3,
+        "neighbours": ["france", "germany", "serbia", "greece", "libya"]
+      },
+      {
+        "id": "poland",
+        "name": "Poland",
+        "region": "europe",
+        "stability": 3,
+        "neighbours": ["germany", "estonia", "belarus", "ukraine"]
+      },
+      { "id": "finland", "name": "Finland", "region": "europe", "stability": 4, "neighbours": ["estonia"] },
+      {
+        "id": "serbia",
+        "name": "Serbia",
+        "region": "europe",
+        "stability": 2,
+        "neighbours": ["germany", "italy", "greece", "ukraine"]
+      },
+      {
+        "id": "greece",
+        "name": "Greece",
+        "region": "europe",
+        "stability": 3,
+        "neighbours": ["italy", "serbia", "turkey"]
+      },
+      {
+        "id": "turkey",
+        "name": "Turkey",
+        "region": "middle-east-north-africa",
+        "stability": 3,
+        "neighbours": ["greece", "ukraine", "georgia", "azerbaijan", "syria", "iraq", "iran", "crimea"]
+      },
+      {
+        "id": "libya",
+        "name": "Libya",
+        "region": "middle-east-north-africa",
+        "stability": 1,
+        "neighbours": ["italy", "israel", "nigeria"]
+      },
+      {
+        "id": "israel",
+        "name": "Israel",
+        "region": "middle-east-north-africa",
+        "stability": 4,
+        "neighbours": ["libya", "lebanon", "syria", "saudi-arabia"]
+      },
+      {
+        "id": "lebanon",
+        "name": "Lebanon",
+        "region": "middle-east-north-africa",
+        "stability": 1,
+        "neighbours": ["israel", "syria"]
+      },
+      {
+        "id": "syria",
+        "name": "Syria",
+        "region": "middle-east-north-africa",
+        "stability": 2,
+        "neighbours": ["turkey", "israel", "lebanon", "iraq"]
+      },
+      {
+        "id": "iraq",
+        "name": "Iraq",
+        "region": "middle-east-north-africa",
+        "stability": 1,
+        "neighbours": ["turkey", "syria", "iran", "saudi-arabia"]
+      },
+      {
+        "id": "iran",
+        "name": "Iran",
+        "region": "middle-east-north-africa",
+        "stability": 3,
+        "neighbours": ["turkey", "azerbaijan", "iraq", "saudi-arabia", "afghanistan", "pakistan"]
+      },
+      {
+        "id": "saudi-arabia",
+        "name": "Saudi Arabia",
+        "region": "middle-east-north-africa",
+        "stability": 3,
+        "neighbours": ["israel", "iraq", "iran", "somalia"]
+      },
+      {
+        "id": "nigeria",
+        "name": "Nigeria",
+        "region": "sub-saharan-africa",
+        "stability": 1,
+        "neighbours": ["libya", "rwanda", "south-africa", "brazil"]
+      },
+      {
+        "id": "rwanda",
+        "name": "Rwanda",
+        "region": "sub-saharan-africa",
+        "stability": 1,
+        "neighbours": ["nigeria", "somalia", "south-africa"]
+      },
+      {
+        "id": "somalia",
+        "name": "Somalia",
+        "region": "sub-saharan-africa",
+        "stability": 1,
+        "neighbours": ["rwanda", "saudi-arabia"]
+      },
+      {
+        "id": "south-africa",
+        "name": "South Africa",
+        "region": "sub-saharan-africa",
+        "stability": 3,
+        "neighbours": ["nigeria", "rwanda"]
+      },
+      { "id": "canada", "name": "Canada", "region": "americas", "stability": 4, "neighbours": ["united-kingdom"] },
+      { "id": "mexico", "name": "Mexico", "region": "americas", "stability": 2, "neighbours": ["cuba", "venezuela"] },
+      { "id": "cuba", "name": "Cuba", "region": "americas", "stability": 3, "neighbours": ["mexico", "venezuela"] },
+      {
+        "id": "venezuela",
+        "name": "Venezuela",
+        "region": "americas",
+        "stability": 2,
+        "neighbours": ["mexico", "cuba", "brazil"]
+      },
+      { "id": "brazil", "name": "Brazil", "region": "americas", "stability": 2, "neighbours": ["venezuela", "nigeria"] }
+    ],
+    "battlegrounds": [
+      {
+        "era": "era-1",
+        "countries": [
+          "ukraine",
+          "georgia",
+          "kazakhstan",
+          "germany",
+          "poland",
+          "serbia",
+          "iraq",
+          "iran",
+          "israel",
+          "rwanda",
+          "nigeria",
+          "south-africa",
+          "japan",
+          "north-korea",
+          "taiwan",
+          "india",
+          "mexico",
+          "cuba",
+          "brazil"
+        ]
+      },
+      {
+        "era": "era-2",
+        "countries": [
+          "ukraine",
+          "georgia",
+          "kyrgyzstan",
+          "germany",
+          "france",
+          "poland",
+          "iraq",
+          "iran",
+          "lebanon",
+          "saudi-arabia",
+          "nigeria",
+          "somalia",
+          "south-africa",
+          "north-korea",
+          "india",
+          "pakistan",
+          "afghanistan",
+          "mexico",
+          "venezuela",
+          "brazil"
+        ]
+      },
+      {
+        "era": "era-3",
+        "countries": [
+          "ukraine",
+          "crimea",
+          "belarus",
+          "kazakhstan",
+          "germany",
+          "poland",
+          "greece",
+          "turkey",
+          "libya",
+          "syria",
+          "iran",
+          "nigeria",
+          "south-africa",
+          "japan",
+          "taiwan",
+          "india",
+          "mexico",
+          "venezuela",
+          "brazil"
+        ]
+      },
+      {
+        "era": "future",
+        "countries": [
+          "ukraine",
+          "crimea",
+          "belarus",
+          "kazakhstan",
+          "germany",
+          "poland",
+          "greece",
+          "turkey",
+          "libya",
+          "syria",
+          "iran",
+          "nigeria",
+          "south-africa",
+          "japan",
+          "taiwan",
+          "india",
+          "mexico",
+          "venezuela",
+          "brazil"
+        ]
+      }
+    ],
+    "homeBox": {
+      "lio": ["mexico", "cuba", "canada"],
+      "sae": [
+        "poland",
+        "finland",
+        "estonia",
+        "belarus",
+        "ukraine",
+        "crimea",
+        "georgia",
+        "azerbaijan",
+        "kazakhstan",
+        "kyrgyzstan",
+        "tajikistan",
+        "japan",
+        "north-korea",
+        "taiwan",
+        "india",
+        "pakistan",
+        "afghanistan"
+      ]
+    },
+    "startingInfluence": [
+      { "country": "taiwan", "lio": 2, "sae": 0 },
+      { "country": "crimea", "lio": 0, "sae": 1 }
+    ],
+    "scoring": {
+      "track": { "end": 20, "start": 0 },
+      "maxMove": 10,
+      "regions": [
+        { "region": "eastern-europe-central-asia", "present": 2, "ahead": 5, "all": 8 },
+        { "region": "east-south-asia", "present": 2, "ahead": 5, "all": 8 },
+        { "region": "europe", "present": 2, "ahead": 5, "all": 8 },
+        { "region": "middle-east-north-africa", "present": 2, "ahead": 4, "all": 6 },
+        { "region": "sub-saharan-africa", "present": 1, "ahead": 3, "all": 4 },
+        { "region": "americas", "present": 1, "ahead": 3, "all": 5 }
+      ]
+    },
+    "techRace": {
+      "steps": [
+        { "name": "Networks and Orbit", "cost": 1 },
+        { "name": "AI", "cost": 2 },
+        { "name": "Hypersonics", "cost": 3 },
+        { "name": "Quantum Computing", "cost": 4 }
+      ],
+      "success": 4,
+      "escalateAt": 3
+    },
+    "credibility": {
+      "bands": [
+        { "from": 0, "required": 2 },
+        { "from": 5, "required": 0 }
+      ],
+      "gap": 1
+    },
+    "opening": {
+      "influence": 7,
+      "countries": {
+        "lio": ["canada", "mexico", "united-kingdom", "france", "germany", "italy", "japan", "israel"],
+        "sae": ["belarus", "kazakhstan", "kyrgyzstan", "tajikistan", "serbia", "north-korea", "cuba", "syria"]
+      }
+    }
+  },
+  "setups": {
+    "base": {
+      "hands": { "lio": [], "sae": [] },
+      "deck": [
+        "e1-lio-001",
+        "e1-lio-002",
+        "e1-lio-004",
+        "e1-lio-006",
+        "e1-lio-010",
+        "e1-lio-011",
+        "e1-lio-012",
+        "e1-lio-013",
+        "e1-lio-014",
+        "e1-sae-001",
+        "e1-sae-002",
+        "e1-sae-003",
+        "e1-sae-004",
+        "e1-sae-005",
+        "e1-sae-006",
+        "e1-sae-007",
+        "e1-sae-008",
+        "e1-sae-009",
+        "e1-sae-010",
+        "e1-sae-011",
+        "e1-sae-012",
+        "e1-sae-013",
+        "e1-neu-001",
+        "e1-neu-002",
+        "e1-neu-003",
+        "e1-neu-004",
+        "e1-neu-006",
+        "e1-neu-007",
+        "e1-neu-008"
+      ],
+      "turns": 10,
+      "playsPerTurn": 2,
+      "handSize": 8,
+      "contingency": { "lio": [1, 2, 3, 4, 5, 6], "sae": [1, 2, 3, 4, 5, 6], "world": [1, 2, 3, 4, 5, 6] },
+      "firstEra": "era-1",
+      "eras": [
+        {
+          "era": "era-2",
+          "turn": 4,
+          "cards": [
+            "e2-lio-002",
+            "e2-lio-004",
+            "e2-lio-006",
+            "e2-lio-007",
+            "e2-lio-008",
+            "e2-lio-009",
+            "e2-lio-010",
+            "e2-lio-011",
+            "e2-lio-012",
+            "e2-lio-013",
+            "e2-lio-014",
+            "e2-sae-001",
+            "e2-sae-002",
+            "e2-sae-003",
+            "e2-sae-004",
+            "e2-sae-005",
+            "e2-sae-007",
+            "e2-sae-008",
+            "e2-sae-010",
+            "e2-sae-011",
+            "e2-sae-012",
+            "e2-sae-013",
+            "e2-neu-001",
+            "e2-neu-002",
+            "e2-neu-003",
+            "e2-neu-004",
+            "e2-neu-005",
+            "e2-neu-006",
+            "e2-neu-007",
+            "e2-neu-008"
+          ]
+        },
+        {
+          "era": "era-3",
+          "turn": 6,
+          "cards": [
+            "e3-lio-001",
+            "e3-lio-002",
+            "e3-lio-003",
+            "e3-lio-006",
+            "e3-lio-009",
+            "e3-lio-010",
+            "e3-lio-011",
+            "e3-lio-013",
+            "e3-lio-014",
+            "e3-lio-015",
+            "e3-lio-016",
+            "e3-sae-001",
+            "e3-sae-002",
+            "e3-sae-003",
+            "e3-sae-004",
+            "e3-sae-005",
+            "e3-sae-007",
+            "e3-sae-008",
+            "e3-sae-009",
+            "e3-sae-010",
+            "e3-sae-011",
+            "e3-sae-012",
+            "e3-sae-013",
+            "e3-neu-001",
+            "e3-neu-002",
+            "e3-neu-003",
+            "e3-neu-004",
+            "e3-neu-005",
+            "e3-neu-007",
+            "e3-neu-008",
+            "e3-neu-009"
+          ]
+        }
+      ],
+      "abilities": {
+        "lio": { "id": "resilientInstitutions", "perTurn": 1 },
+        "sae": { "id": "unifiedCommand", "bonus": 1 }
+      }
+    },
+    "free": {
+      "hands": { "lio": [], "sae": [] },
+      "deck": [
+        "e1-lio-001",
+        "e1-lio-002",
+        "e1-lio-004",
+        "e1-lio-006",
+        "e1-lio-010",
+        "e1-lio-011",
+        "e1-lio-012",
+        "e1-lio-013",
+        "e1-lio-014",
+        "e1-sae-001",
+        "e1-sae-002",
+        "e1-sae-003",
+        "e1-sae-004",
+        "e1-sae-005",
+        "e1-sae-006",
+        "e1-sae-007",
+        "e1-sae-008",
+        "e1-sae-009",
+        "e1-sae-010",
+        "e1-sae-011",
+        "e1-sae-012",
+        "e1-sae-013",
+        "e1-neu-001",
+        "e1-neu-002",
+        "e1-neu-003",
+        "e1-neu-004",
+        "e1-neu-006",
+        "e1-neu-007",
+        "e1-neu-008"
+      ],
+      "turns": 3,
+      "playsPerTurn": 2,
+      "handSize": 8,
+      "contingency": { "lio": [1, 2, 3, 4, 5, 6], "sae": [1, 2, 3, 4, 5, 6], "world": [1, 2, 3, 4, 5, 6] },
+      "firstEra": "era-1",
+      "abilities": {
+        "lio": { "id": "resilientInstitutions", "perTurn": 1 },
+        "sae": { "id": "unifiedCommand", "bonus": 1 }
+      }
+    },
+    "future": {
+      "hands": { "lio": [], "sae": [] },
+      "deck": [
+        "e1-lio-001",
+        "e1-lio-002",
+        "e1-lio-004",
+        "e1-lio-006",
+        "e1-lio-010",
+        "e1-lio-011",
+        "e1-lio-012",
+        "e1-lio-013",
+        "e1-lio-014",
+        "e1-sae-001",
+        "e1-sae-002",
+        "e1-sae-003",
+        "e1-sae-004",
+        "e1-sae-005",
+        "e1-sae-006",
+        "e1-sae-007",
+        "e1-sae-008",
+        "e1-sae-009",
+        "e1-sae-010",
+        "e1-sae-011",
+        "e1-sae-012",
+        "e1-sae-013",
+        "e1-neu-001",
+        "e1-neu-002",
+        "e1-neu-003",
+        "e1-neu-004",
+        "e1-neu-006",
+        "e1-neu-007",
+        "e1-neu-008"
+      ],
+      "turns": 11,
+      "playsPerTurn": 2,
+      "handSize": 8,
+      "contingency": { "lio": [1, 2, 3, 4, 5, 6], "sae": [1, 2, 3, 4, 5, 6], "world": [1, 2, 3, 4, 5, 6] },
+      "firstEra": "era-1",
+      "eras": [
+        {
+          "era": "era-2",
+          "turn": 2,
+          "cards": [
+            "e2-lio-002",
+            "e2-lio-004",
+            "e2-lio-006",
+            "e2-lio-007",
+            "e2-lio-008",
+            "e2-lio-009",
+            "e2-lio-010",
+            "e2-lio-011",
+            "e2-lio-012",
+            "e2-lio-013",
+            "e2-lio-014",
+            "e2-sae-001",
+            "e2-sae-002",
+            "e2-sae-003",
+            "e2-sae-004",
+            "e2-sae-005",
+            "e2-sae-007",
+            "e2-sae-008",
+            "e2-sae-010",
+            "e2-sae-011",
+            "e2-sae-012",
+            "e2-sae-013",
+            "e2-neu-001",
+            "e2-neu-002",
+            "e2-neu-003",
+            "e2-neu-004",
+            "e2-neu-005",
+            "e2-neu-006",
+            "e2-neu-007",
+            "e2-neu-008"
+          ]
+        },
+        {
+          "era": "era-3",
+          "turn": 3,
+          "cards": [
+            "e3-lio-001",
+            "e3-lio-002",
+            "e3-lio-003",
+            "e3-lio-006",
+            "e3-lio-009",
+            "e3-lio-010",
+            "e3-lio-011",
+            "e3-lio-013",
+            "e3-lio-014",
+            "e3-lio-015",
+            "e3-lio-016",
+            "e3-sae-001",
+            "e3-sae-002",
+            "e3-sae-003",
+            "e3-sae-004",
+            "e3-sae-005",
+            "e3-sae-007",
+            "e3-sae-008",
+            "e3-sae-009",
+            "e3-sae-010",
+            "e3-sae-011",
+            "e3-sae-012",
+            "e3-sae-013",
+            "e3-neu-001",
+            "e3-neu-002",
+            "e3-neu-003",
+            "e3-neu-004",
+            "e3-neu-005",
+            "e3-neu-007",
+            "e3-neu-008",
+            "e3-neu-009"
+          ]
+        },
+        {
+          "era": "future",
+          "turn": 4,
+          "cards": ["ef-lio-001", "ef-lio-002", "ef-sae-001", "ef-sae-002", "ef-neu-001", "ef-neu-002"],
+          "extendsEra": true
+        }
+      ],
+      "abilities": {
+        "lio": { "id": "resilientInstitutions", "perTurn": 1 },
+        "sae": { "id": "unifiedCommand", "bonus": 1 }
+      }
+    }
+  }
+}

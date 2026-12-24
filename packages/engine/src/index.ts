@@ -6,6 +6,7 @@ export { closedRegions, isRegionClosed } from "./closedRegions.ts";
 export { createGame } from "./createGame.ts";
 export { credibilityRequired } from "./credibility.ts";
 export { legalAnswers, pendingFor } from "./decisions.ts";
+export { ENGINE_VERSION } from "./engineVersion.ts";
 export { eventsFor } from "./events.ts";
 export { controller, placementCost, standings } from "./influence.ts";
 export type { CountryStanding } from "./influence.ts";
