@@ -52,7 +52,12 @@ export function reactionState(state: Guessed, trigger: ActiveTrigger, side: Side
   const { lio, sae } = state.private;
   if (lio.hand.length === 0 && sae.hand.length === 0) return null;
   const player = trigger.filter?.op === "playedBy" ? trigger.filter.side : side;
-  const vars = [{ name: "player", value: player }];
+  // The names the engine binds for its steps (triggers.ts); the card is not known yet, so the reaction's own stands in.
+  const vars = [
+    { name: "player", value: player },
+    { name: "turn", value: state.public.turn },
+    { name: "card", value: trigger.source },
+  ];
   const ask = { op: "choose", who: side, decision: { kind: "yesNo" }, bind: "look" } as const;
   const frame: PublicState["stack"][number] = {
     kind: "program",

@@ -2,12 +2,12 @@
 // the real rules on its own guess of what it cannot see, up to the next card play, and values where that leaves it: the
 // board, the score track, the changes left in force and the crises on the way. No step of a card is priced from a
 // table, so a new kind of step counts as soon as the engine runs it. Each draw is weighed over the numbers left in its
-// deck (laterDraws.ts), never read off the guess's order alone. Sees only the state Medium guessed from its view.
+// deck (laterDraws.ts), not read off the guess's order. Sees only the state Medium guessed from its view.
 import { legalAnswers, pendingFor } from "@terminal-dusk/engine";
 import type { AnswerValue, Decision, DecisionKind, Ruleset, Side } from "@terminal-dusk/engine";
 import { credibilityRisk } from "./credibility.ts";
 import { otherSide } from "./evaluate.ts";
-import { possibleEventCrises } from "./eventRest.ts";
+import { certainEventCrises, possibleEventCrises } from "./eventRest.ts";
 import { firingsToCome, modifiersValue, reactionState, START_REACTION } from "./lasting.ts";
 import { placements, spend } from "./lookSpend.ts";
 import { bestFor, onTheSpot, outcomes, standing } from "./lookState.ts";
@@ -18,10 +18,22 @@ import { CRISIS_ON_BOARD } from "./worth.ts";
 
 /** Decisions that come once a play is done: the next play, or the next turn's lead cards. */
 const AFTER_PLAY: ReadonlySet<DecisionKind> = new Set(["playCardAs", "extraPlay", "chooseCard"]);
-/** A draw is weighed over every number left while its path is likelier than this; past it the guess's order stands. */
-const WEIGH_ABOVE = 0.2;
-/** The most answers tried in the look at one answer: it then stops and is valued where it is. A count, never a clock. */
-const MOST_TRIED = 600;
+/**
+ * A draw is weighed over every number left while its path is likelier than this. Two draws from a full deck leave 1 in
+ * 36, so an event's first three draws are weighed; only past them does the guess's order stand.
+ */
+const WEIGH_ABOVE = 0.02;
+/**
+ * The most answers tried in the look at one answer, shared evenly at each fork (share): a path that runs out stops and is
+ * valued where it is. A count, never a clock, so the same view and seed always give the same answer.
+ */
+const MOST_TRIED = 1_500;
+
+/** A maker of `look`'s branches at a fork of `ways`: each may try an even share of the answers it has left. */
+function share(look: Look, ways: number): () => Look {
+  const left = Math.floor(look.left / ways);
+  return () => ({ ...look, left });
+}
 
 /** The answers to `decision` that the look compares by all that follows them; null for one it settles on the spot. */
 function weighed(look: Look, state: Guessed, decision: Decision): AnswerValue[][] | null {
@@ -62,13 +74,15 @@ function valueOf(
   const [first, ...rest] = answers;
   const decision = pendingFor(state, side);
   if (first === undefined || decision === null) return settle(look, state, weight, charged);
-  const action = first.kind === "chooseAction" && (first.action === "intervene" || first.action === "techRace");
-  // An action's own draw is weighed on the spot; what follows it is looked at once, after the draw the guess gives,
-  // as it hardly depends on the number. A draw a card makes decides what follows, so each number is followed.
+  const action = first.kind === "chooseAction" && first.action === "intervene";
+  // An intervention's own draw is weighed on the spot; what follows it is looked at once, after the draw the guess
+  // gives, as Escalation rises whatever the number. Any other draw decides what follows, so each number is followed.
   const all = outcomes(look, state, decision, first, weight > WEIGH_ABOVE, action ? { [side]: 1 } : {});
-  if (all.length === 0) return side === look.side ? -Infinity : Infinity;
+  // An answer made ready earlier that the rules no longer take: go on from here instead.
+  if (all.length === 0) return look.left > 0 ? settle(look, state, weight, charged) : endOfPlay(look, state);
+  const branch = share(look, all.length);
   const after = all.reduce(
-    (sum, o) => sum + o.weight * (o.charge + valueOf(look, o.state, side, rest, weight * o.weight, charged)),
+    (sum, o) => sum + o.weight * (o.charge + valueOf(branch(), o.state, side, rest, weight * o.weight, charged)),
     0,
   );
   if (!action) return after;
@@ -82,7 +96,7 @@ function settle(look: Look, state: Guessed, weight: number, charged: boolean): n
   const over = state.public.status.kind === "over";
   if (over || decision === undefined || AFTER_PLAY.has(decision.kind) || look.left <= 0) return endOfPlay(look, state);
   if (decision.simultaneousGroup !== undefined) {
-    const { values, reply } = pairValues(look, state, weight);
+    const { values, reply } = pairValues(look, state, weight, charged);
     return bestFor(
       look,
       look.side,
@@ -91,7 +105,8 @@ function settle(look: Look, state: Guessed, weight: number, charged: boolean): n
   }
   const options = weighed(look, state, decision);
   if (options !== null) {
-    const values = options.map((answers) => valueOf(look, state, decision.side, answers, weight, charged));
+    const branch = share(look, options.length);
+    const values = options.map((answers) => valueOf(branch(), state, decision.side, answers, weight, charged));
     return bestFor(look, decision.side, values).value;
   }
   const answers = settledBy(look, state, decision);
@@ -100,9 +115,14 @@ function settle(look: Look, state: Guessed, weight: number, charged: boolean): n
   return valueOf(look, state, decision.side, answers, weight, charged || raise > 0) - raise;
 }
 
-/** What the crisis the rival may still choose to bring in the event in `state` costs, as afterValue charges it. */
+/**
+ * What a crisis the rival may still choose to bring in the event in `state` costs, as afterValue charges it: one the event
+ * brings whatever it does is not among them, as the look meets that one itself.
+ */
 function rivalRaise(look: Look, state: Guessed): number {
-  if (possibleEventCrises(look.ruleset, state, look.side) === 0) return 0;
+  const { ruleset, side } = look;
+  const possible = possibleEventCrises(ruleset, state, side);
+  if (possible === 0 || possible <= certainEventCrises(ruleset, state, side)) return 0;
   return CRISIS_ON_BOARD / 2 + look.weights.crisis * crisisCost(state.public, look.side);
 }
 
@@ -110,12 +130,19 @@ function rivalRaise(look: Look, state: Guessed): number {
  * Both sides' yes or no at once: each of the look's side's answers against each of the rival's, and the place of the
  * rival's reply, the one worst for the look's side on average, as the rival cannot see its answer.
  */
-function pairValues(look: Look, state: Guessed, weight: number): { values: number[][]; reply: number } {
+function pairValues(
+  look: Look,
+  state: Guessed,
+  weight: number,
+  charged = false,
+): { values: number[][]; reply: number } {
   const rival = otherSide(look.side);
   const theirs = legalAnswers(look.ruleset, state, rival);
-  const values = legalAnswers(look.ruleset, state, look.side).map((mine) =>
+  const ours = legalAnswers(look.ruleset, state, look.side);
+  const branch = share(look, ours.length * theirs.length);
+  const values = ours.map((mine) =>
     outcomes(look, state, pendingFor(state, look.side)!, mine, false).flatMap((o) =>
-      theirs.map((reply) => valueOf(look, o.state, rival, [reply], weight)),
+      theirs.map((reply) => valueOf(branch(), o.state, rival, [reply], weight, charged)),
     ),
   );
   const totals = theirs.map((_, i) => values.reduce((sum, row) => sum + row[i]!, 0));
@@ -138,17 +165,22 @@ function endOfPlay(look: Look, state: Guessed): number {
   return now + lasting - credibilityRisk(ruleset, pub, hand, side, weights) - forced;
 }
 
-/** What the reactions still waiting are worth: one firing of each (its steps run by the rules), times those to come. */
+/**
+ * What the reactions still waiting are worth: one firing of each, its steps run by the rules on the board before the play
+ * with the rule changes in force after it (a card's own may bear on its reaction), times the firings to come.
+ */
 function reactionsValue(look: Look, state: Guessed): number {
   const known = look.reactions;
   if (known === null) return 0;
+  const { modifiers } = state.public;
+  const from: Guessed = { ...look.start, public: { ...look.start.public, modifiers } };
   return state.public.triggers.reduce((sum, trigger) => {
     const times = firingsToCome(state, trigger);
     if (times === 0) return sum;
-    const key = JSON.stringify([trigger.source, trigger.hook, trigger.player, trigger.do]);
+    const key = JSON.stringify([trigger.source, trigger.hook, trigger.player, trigger.do, modifiers]);
     let one = known.get(key);
     if (one === undefined) {
-      const run = reactionState(look.start, trigger, look.side);
+      const run = reactionState(from, trigger, look.side);
       const inner: Look = { ...look, left: MOST_TRIED, reactions: null };
       one = run === null ? 0 : valueOf(inner, run, look.side, [START_REACTION], 1) - standing(look, look.start);
       known.set(key, one);

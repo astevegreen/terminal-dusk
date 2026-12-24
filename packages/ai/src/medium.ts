@@ -194,7 +194,7 @@ export function scoredAnswers(
     else if (look !== null) worth = weights.events! * look(answer);
     const score = worth + weights.rivalCard * rival + weights.noise * random();
     if (card === null) return { answer, score: score + unnamed(answer) };
-    const safety = cardSafety(ruleset, view, side, card, answer, weights, lead !== null);
+    const safety = cardSafety(ruleset, view, side, card, answer, weights, lead !== null, look !== null);
     const point = look === null ? weights.ops : (weights.point ?? 0);
     const extra = look !== null && safety >= 0 && mayPass ? EXTRA_PLAY : 0;
     return { answer, score: score + safety + extra + point * primeBonus(ruleset, view, side, answer) };
@@ -206,7 +206,7 @@ export function scoredAnswers(
  * a crisis it causes on that scale too: half a game, so no board swing of an event ever buys one (#1132). A crisis the
  * card brings whatever the rival does costs what afterValue charges a sure one, so a crisis that only the rival's raise
  * first could bring ranks above it (#1164's tiers replay); on the lead path that is a second charge, meant: it only
- * widens the gap the same way.
+ * widens the gap the same way. A play that the look has valued (`looked`) has met its crises there, at their full cost.
  */
 function cardSafety(
   ruleset: Ruleset,
@@ -216,9 +216,10 @@ function cardSafety(
   answer: AnswerValue,
   weights: MediumWeights,
   leading: boolean,
+  looked: boolean,
 ): number {
   const safety = safetyScore(ruleset, view, side, card, answer, weights);
-  if (safety >= 0) return safety;
+  if (safety >= 0 || looked) return safety;
   const sure = certainCrisis(ruleset, view, side, card, answer) ? CRISIS_ON_BOARD : 0;
   return safety - (leading ? CRISIS_ON_BOARD : 0) - sure;
 }

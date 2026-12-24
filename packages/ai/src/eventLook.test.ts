@@ -7,11 +7,13 @@ import { describe, expect, it } from "vitest";
 import { mediumAnswer, scoredAnswers } from "./medium.ts";
 import { seededRandom } from "./random.ts";
 import { rollout } from "./rollout.ts";
+import { crisisCost } from "./safety.ts";
 import { testMap } from "./test/mapGames.ts";
 import { firstWaiting } from "./test/playEasy.ts";
 import { applyTo, dealGame, ninetyCards } from "./test/testGames.ts";
 import type { TestState } from "./test/testGames.ts";
 import { MEDIUM_WEIGHTS } from "./weights/medium.ts";
+import { CRISIS_ON_BOARD } from "./worth.ts";
 
 const QUIET = { ...MEDIUM_WEIGHTS, noise: 0 };
 const spend = (side: Side, amount: number): Step => ({ op: "spendPoints", side, amount });
@@ -19,6 +21,17 @@ const drawThen = (value: number, then: Step[], otherwise: Step[]): Step[] => [
   { op: "drawContingency", side: "sae", bind: "n" },
   { op: "if", cond: { op: "atLeast", var: "n", value }, then, else: otherwise },
 ];
+/** Both sides say yes or no at once; `then` follows SAE's yes, and LIO's yes gives LIO 1 point. */
+const askBoth = (then: Step[]): Step[] => [
+  { op: "choose", who: "both", decision: { kind: "yesNo" }, bind: "a" },
+  { op: "if", cond: { op: "yes", var: "a", side: "sae" }, then },
+  { op: "if", cond: { op: "yes", var: "a", side: "lio" }, then: [spend("lio", 1)] },
+];
+const pointsChange = (add: number): Step => ({
+  op: "modifier",
+  mod: { hook: "opsValue", side: "sae", add, min: 1 },
+  duration: { kind: "turnEnd" },
+});
 const ask = (then: Step[], otherwise: Step[]): Step[] => [
   { op: "choose", who: "sae", decision: { kind: "yesNo" }, bind: "a" },
   { op: "if", cond: { op: "yes", var: "a" }, then, else: otherwise },
@@ -32,13 +45,21 @@ const EFFECTS: Record<string, Step[]> = {
   v47: drawThen(4, [spend("sae", 6)], []),
   v62: [{ op: "modifier", mod: { hook: "opsValue", side: "sae", add: 3 }, duration: { kind: "turnEnd" } }],
   v77: [{ op: "trigger", hook: "turnEnd", do: [spend("sae", 5)], duration: { kind: "turnEnd" } }],
-  // LIO's, 3 ops: the first gives LIO far more than its points are worth to SAE.
+  // SAE's own, no ops: two draws with a spend between them; its own crisis at Escalation 5.
+  v11: [...drawThen(4, [spend("sae", 1)], [spend("lio", 1)]), ...drawThen(4, [spend("sae", 6)], [])],
+  v26: [{ op: "escalate", by: 1 }],
+  // LIO's, 3 ops: the first gives LIO far more than its points are worth to SAE; the others change SAE's points.
   v19: [spend("lio", 8)],
+  v34: [pointsChange(-2)],
+  v49: [pointsChange(2)],
   // Neutral, 0 ops: yes or no for SAE.
   v6: ask([spend("sae", 3)], []),
   v21: ask([], [spend("sae", 3)]),
   v36: ask([spend("lio", 3)], []),
   v51: ask([], [spend("lio", 3)]),
+  // Neutral, 0 ops: a yes or no for both sides at once, where yes is right for SAE, then where no is.
+  v66: askBoth([spend("sae", 3)]),
+  v81: askBoth([spend("lio", 3)]),
 };
 const rules: Ruleset = ninetyCards("ai-look-test", "v", (i): Step[] => EFFECTS[`v${i + 1}`] ?? []);
 const card = (id: CardId) => rules.cards.find((c) => c.id === id)!;
@@ -72,11 +93,15 @@ function plays(state: TestState, weights = QUIET, seed = 5): Record<string, numb
 const picks = (state: TestState, seed: number) =>
   mediumAnswer(rules, viewFor(state, "sae"), "sae", MEDIUM_WEIGHTS, seededRandom(seed));
 
+/** `state` once SAE has given `value`. */
+function afterPlay(state: TestState, value: AnswerValue): TestState {
+  const { id: decisionId } = state.public.pending[0]!;
+  return applyTo(rules, state, { decisionId, side: "sae", value }).state;
+}
+
 /** SAE's yes or no in the neutral card `id`, played for its event on seed `seed`'s board. */
 function answerTo(id: CardId, seed: number): AnswerValue | null {
-  const state = saeToPlay(seed, [id, PLAIN]);
-  const { id: decisionId } = state.public.pending[0]!;
-  const asked = applyTo(rules, state, { decisionId, side: "sae", value: play(id, "event") }).state;
+  const asked = afterPlay(saeToPlay(seed, [id, PLAIN]), play(id, "event"));
   expect(asked.public.pending.map((d) => [d.kind, d.side])).toEqual([["yesNo", "sae"]]);
   return picks(asked, seed);
 }
@@ -122,6 +147,59 @@ describe("Medium weighs what a play's event does", () => {
       const answers = ["v6", "v51", "v21", "v36"].map((id) => answerTo(id, seed));
       expect(answers).toEqual([true, true, false, false].map((yes) => ({ kind: "yesNo", yes })));
     }
+  });
+
+  it("chooses when a rival's event runs: before its points when it adds to them, after when it takes from them", () => {
+    for (let seed = 1; seed <= 4; seed++) {
+      const picked = ["v49", "v34"].map((id) =>
+        picks(afterPlay(saeToPlay(seed, [id, PLAIN]), play(id, "points")), seed),
+      );
+      expect(picked).toEqual(["before", "after"].map((event) => ({ kind: "rivalEventOrder", event })));
+    }
+  });
+
+  it("a yes or no asked of both at once: the better answer, scored the same whatever the rival has said in secret", () => {
+    for (const [id, yes] of [
+      ["v66", true],
+      ["v81", false],
+    ] as const) {
+      const asked = afterPlay(saeToPlay(2, [id, PLAIN]), play(id, "event"));
+      const lio = asked.public.pending.find((d) => d.side === "lio")!;
+      const said = [true, false].map((value) => {
+        const answer = { decisionId: lio.id, side: "lio" as const, value: { kind: "yesNo" as const, yes: value } };
+        return applyTo(rules, asked, answer).state;
+      });
+      const scores = [asked, ...said].map((state) =>
+        scoredAnswers(rules, viewFor(state, "sae"), "sae", QUIET, seededRandom(5))!,
+      );
+      expect(scores[0]!.every((s) => Number.isFinite(s.score))).toBe(true);
+      expect(scores[1]).toEqual(scores[0]);
+      expect(scores[2]).toEqual(scores[0]);
+      expect(picks(asked, 2)).toEqual({ kind: "yesNo", yes });
+    }
+  });
+
+  it("charges a crisis a play brings once: its flat loss and its draw, beside the same play at a lower Escalation", () => {
+    const state = saeToPlay(2, ["v26", PLAIN, SPARE]);
+    const at = (escalation: number) => plays({ ...state, public: { ...state.public, escalation } });
+    const loss = at(1)["v26/event"]! - at(5)["v26/event"]!;
+    const cost = CRISIS_ON_BOARD + QUIET.crisis * crisisCost(state.public, "sae");
+    // Besides the crisis, only small terms differ: the safety score's own, and what Escalation closes on the board.
+    expect(loss).toBeGreaterThan(cost - 100);
+    expect(loss).toBeLessThan(cost + 100);
+  });
+
+  it("weighs a draw that comes after a spend by the odds too", () => {
+    const state = saeToPlay(2, ["v11", PLAIN]);
+    const left = [1, 2, 3, 4, 5, 6];
+    const contingency = { ...state.public.contingency, sae: { cards: left, left } };
+    const worths = [left, [6, 5, 4, 3, 2, 1], [4, 1, 5, 2, 6, 3]].flatMap((order) =>
+      [1, 2, 3].map((seed) => {
+        const secret = { ...state.secret, contingency: { ...state.secret.contingency, sae: order } };
+        return plays({ ...state, public: { ...state.public, contingency }, secret }, QUIET, seed)["v11/event"]!;
+      }),
+    );
+    for (const w of worths) expect(w).toBeCloseTo(worths[0]!);
   });
 
   it("weighs an event's draw by the numbers left in the deck, whatever order they lie in or Medium guesses", () => {

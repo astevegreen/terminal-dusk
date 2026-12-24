@@ -44,7 +44,7 @@ export function placements(look: Look, start: Guessed, decision: Decision): { an
   return { answers, value: standing(look, state) + charge };
 }
 
-/** `next` when it goes on with the same spend as `asked` (fewer points left on the same list), else null. */
+/** `next` when it goes on with the same spend as `asked` (fewer points left), else null. */
 function nextPlacement(asked: Decision, next: Decision | null): Decision | null {
   if (next === null || !("countries" in asked.options) || !("countries" in next.options)) return null;
   return next.options.points < asked.options.points ? next : null;
