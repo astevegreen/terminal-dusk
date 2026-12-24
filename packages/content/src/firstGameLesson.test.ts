@@ -128,6 +128,18 @@ describe("its words", () => {
     for (const slot of ["{pointsBefore:e1-sae-008}", "{pointsAfter:e1-sae-008}"])
       expect(step("order").say).toContain(slot);
   });
+
+  it("fill every place and number behind Why? that depends on the game from it", () => {
+    const [usual, ...others] = [step("event"), ...step("event").variants!].map((w) => [w.why ?? []].flat().join(" "));
+    expect(usual).toContain("({influenceIn:lio})");
+    for (const why of [usual, ...others]) expect(why).toContain("({homeNeighbours:lio})");
+    const order = [step("order"), ...step("order").variants!].map((w) => [w.why ?? []].flat().join(" "));
+    for (const why of order)
+      for (const slot of ["{pointsBefore:e1-sae-008}", "{pointsAfter:e1-sae-008}"]) expect(why).toContain(slot);
+    const reduced = order.filter((why) => why.includes("Rwandan Genocide"));
+    expect(reduced.length).toBeGreaterThan(0);
+    for (const why of reduced) expect(why).toContain("minus {modifierTakesOff:e1-neu-001} from Rwandan Genocide");
+  });
 });
 
 describe("what it teaches", () => {

@@ -17,7 +17,10 @@ export function triggerMatches(trigger: Trigger, frame: Frame): boolean {
     return d !== null && d.kind === trigger.decision && (trigger.side === undefined || d.side === trigger.side);
   }
   return frame.events.some(
-    (e) => e.kind === trigger.event && (trigger.side === undefined || ("side" in e && e.side === trigger.side)),
+    (e) =>
+      e.kind === trigger.event &&
+      (trigger.side === undefined || ("side" in e && e.side === trigger.side)) &&
+      (trigger.won === undefined || (e.kind === "openingBid" && e.winner !== null)),
   );
 }
 

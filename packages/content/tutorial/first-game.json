@@ -69,10 +69,7 @@
           },
           "say": "First, a secret bid. Pick a number card: the higher number chooses who places first.",
           "why": "You and SAE each pick a card from your own Contingency deck, and the higher number wins; a tie bids again. The winner chooses whether to place its opening influence first or second. The card you bid is out until that deck reshuffles.",
-          "until": {
-            "decision": "placeInfluence",
-            "side": "lio"
-          }
+          "until": { "event": "openingBid", "won": true }
         }
       ]
     },
@@ -88,11 +85,7 @@
           },
           "say": "Tap a glowing country to add influence. The middle number is what you need to control it.",
           "why": "Each influence costs 1 point and goes in your own opening countries. On a country, the left number is your influence, the middle is its stability and the right is SAE's influence. You control it when yours is at least its stability, and at least SAE's influence plus its stability.",
-          "until": {
-            "decision": "chooseCard",
-            "side": "lio",
-            "turn": 1
-          }
+          "until": { "event": "influencePlaced", "side": "sae" }
         }
       ]
     },

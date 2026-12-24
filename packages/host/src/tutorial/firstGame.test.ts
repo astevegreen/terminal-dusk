@@ -44,6 +44,25 @@ describe("the coached turn, played through by a learner who presses OK", () => {
     expect(text(game, "order/0")).toBe("Choose After, so you spend 2 points now instead of 1.");
   });
 
+  it("fills the places behind Why? from where this learner has influence", () => {
+    const whys = new Map<string, string>();
+    let runner = startTutorial(lesson);
+    let placed: string[] = [];
+    playLesson(lesson, undefined, (f) => {
+      const out = stepTutorial(runner, f);
+      runner = out.runner;
+      if (out.chapter?.id === "event" && out.why !== null && !whys.has("event")) {
+        whys.set("event", out.why);
+        const { map, influence } = f.view.public;
+        const held = new Set((influence ?? []).filter((e) => e.lio > 0).map((e) => e.country));
+        placed = map!.countries.filter((c) => held.has(c.id)).map((c) => c.name);
+      }
+      return f;
+    });
+    expect(placed.length).toBeGreaterThan(0);
+    expect(whys.get("event")).toContain(`where you already have influence (${placed.join(", ")})`);
+  });
+
   it("counts down what Mexico still needs as the learner places, then names a battleground still in reach", () => {
     /** The first sentence of the battleground's line each time it changes, with Mexico as `mexico` leaves it. */
     const seen = (mexico: (f: Frame) => Frame = (f) => f) =>

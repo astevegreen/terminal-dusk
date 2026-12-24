@@ -92,12 +92,14 @@ const turn = z.int().min(1).max(LAST_TUTORIAL_TURN);
 
 /**
  * When a step starts or ends: the lesson's start, a Decision of that kind (for that side, on that turn), or an
- * event of that kind (by that side, on that turn).
+ * event of that kind (by that side, on that turn). `won` is for the opening bid: only one with a winner, as a tie
+ * asks for another bid.
  */
 const eventTrigger = z.strictObject({
   event: z.enum(EVENT_KINDS),
   side: side.exactOptional(),
   turn: turn.exactOptional(),
+  won: z.literal(true).exactOptional(),
 });
 const decisionTrigger = z.strictObject({
   decision: z.enum(DECISION_KINDS),

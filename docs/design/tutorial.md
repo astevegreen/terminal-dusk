@@ -35,6 +35,8 @@ What it costs: a learner may finish without trying a realignment or the tech rac
 
 - A box stays until the learner does what it asks. OK folds it to the "Coach" tab; on the goal, OK brings the next box
   at once. The goal waits for OK or the learner's bid, whatever the rival does.
+- The bid's box goes once the bid has a winner, and stays through a tie. The placing box goes once SAE places after the
+  learner, or at the first lead card.
 - A box that names one card or action allows only that one. A tip never limits anything.
 - A tip shows once. OK, or doing what it is about, takes it away; a tip still waiting shows next.
 - What the coach says is true of the board as it is. The words on the first battleground, the points Credibility asks,

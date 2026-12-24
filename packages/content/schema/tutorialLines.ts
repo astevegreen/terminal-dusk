@@ -1,7 +1,7 @@
 // What a tutorial coaching line can say beyond fixed words (#698; docs/design/tutorial.md, "Coaching words"): named
 // slots for the live numbers and places a line quotes, and the conditions that choose a line's variant. The host
-// (#699) picks a step's variant and fills its slots once, when the step starts showing, and keeps them for the rest of
-// that step. Both this schema's check and the host's filler read a line with splitLine, so they agree on its slots.
+// (#699) picks a step's variant and fills its slots when the step starts showing, and keeps them for the rest of that
+// step; a `live` step's, and those of a tip with a `while`, it fills again at each frame. Both this schema's check and the host's filler read a line with splitLine, so they agree on its slots.
 import * as z from "zod";
 import { ERA_1_CARDS } from "../src/era1Files.ts";
 
@@ -18,19 +18,19 @@ export const side = z.enum(["lio", "sae"]);
 /**
  * Every slot a line may name, with what its argument names. A slot about a card names that card, since the card may
  * not be played yet when the line shows.
- * - cardPoints: the points the card gives played for points now (chapters 2, 4, 5 and 6).
+ * - cardPoints: the points the card gives played for points now.
  * - pointsBefore, pointsAfter: the points of a play with the named rival card's event before it, or after.
  * - modifierTakesOff: what the named card's modifier in force takes off spends.
  * - techRaceCost: the cost of the tech race step the side would try.
  * - eventPoints: the points the named rival card's event gives its side to spend.
  * - influenceIn: the countries where the side has influence, in map order.
- * - homeNeighbours: the countries next to the side's home box, in the map's homeBox order (chapter 1's "(Mexico,
- *   Cuba, Canada)").
+ * - homeNeighbours: the countries next to the side's home box, in the map's homeBox order ("Mexico, Cuba,
+ *   Canada").
  *   While the side spends points, influenceIn and homeNeighbours leave out the countries those points can't pay for
  *   (one the rival controls costs 2), and say "none you can pay for now" when that is all of them.
  * - belowDraw: how far below the draw an intervention's result falls in a stability-2 country, with the named card's
  *   points now: 4 minus those points (owner, 27 Nov 2026: "Approve both").
- * - aboveDraw: how far above the draw that result falls: those points minus 4 (chapter 4's "a result 1 above your
+ * - aboveDraw: how far above the draw that result falls: those points minus 4 ("a result 1 above your
  *   draw" at 5 points; owner, 27 Nov 2026, #701).
  * - interveneExample: "a stability-2 country such as X" with X a stability-2 country the side may intervene in at this
  *   chooseAction, Crimea whenever it is open (#1080: Escalation can close Crimea's region, so a fixed "Crimea" could
@@ -154,15 +154,15 @@ export const CONDITIONS = [
  * One thing a variant or a tip tests, from the live game when its words start showing:
  * - noInfluence: the side has no influence anywhere.
  * - noOpenTarget: no country is open to the side for an intervention or a realignment: its rival has no influence, or
- *   only in regions Escalation has closed (chapters 3, 4 and 5; owner, 23 Dec 2026).
+ *   only in regions Escalation has closed (owner, 23 Dec 2026).
  * - modifierInForce: the named card's modifier is in force this turn.
  * - pointsBeforeEqualsAfter: the named rival card's play gives the same points with its event before and after.
  * - pointsBelowTechRaceCost: the named card's points now are below the cost of the tech race step the side would try.
  * - resultBelowDraw: with the named card's points now, an intervention in a stability-2 country gives a result below
  *   the draw, that is the points are below 4.
- * - resultAboveDraw: the same result falls above the draw, that is the points are above 4 (chapter 4 at 5 points).
- * - onePoint: the named card gives the learner exactly 1 point now (chapter 6's "Your 1 point goes to this one try.").
- * - gameOver: the game is over, as a free game is once Era 1 scores (chapter 7's last line).
+ * - resultAboveDraw: the same result falls above the draw, that is the points are above 4.
+ * - onePoint: the named card gives the learner exactly 1 point now.
+ * - gameOver: the game is over, as a free game is once Era 1 scores.
  * - oneEraGame: the game ends when Era 1 does, as a free game does (the first box's "this game ends after Era 1").
  * - nothingInReach: the points being spent win no battleground, neither the named country nor another (box 6).
  * - offers: the decision offers the action, so a tip never names one the learner can't take.

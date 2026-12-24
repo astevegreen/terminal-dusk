@@ -3,6 +3,8 @@
 import { TUTORIAL_LESSONS, type Lesson } from "@terminal-dusk/content";
 import { describe, expect, it } from "vitest";
 import { playLesson } from "./../test/playLesson.ts";
+import { eventsFirst, learnerFrames, type Picker } from "../test/tutorialGame.ts";
+import { okTutorial, startTutorial, stepTutorial } from "./runner.ts";
 
 const lesson = TUTORIAL_LESSONS.find((l) => l.id === "first-game") as Lesson;
 const game = playLesson(lesson);
@@ -12,5 +14,57 @@ describe("a pick step clears once the card is picked (#1080)", () => {
     const frames = game.asked.filter((a) => a.step === "lead-card/0");
     // Only the pick itself is asked while the pick line shows: the opening card's own choices come after it cleared.
     expect(frames.map((a) => a.decision)).toEqual(["chooseCard"]);
+  });
+});
+
+describe("the opening's boxes clear once the learner has done what they ask", () => {
+  /** The box showing at each frame up to turn 1's first pick, the learner pressing OK on the goal. */
+  const boxes = (pick: Picker) => {
+    let runner = startTutorial(lesson);
+    const shown: { box: string | null; asked: string | null; bids: (string | null)[]; placedBySae: boolean }[] = [];
+    for (const frame of learnerFrames(pick, 200, lesson)) {
+      if (frame.decision?.kind === "chooseCard") break;
+      let out = stepTutorial(runner, frame);
+      if (out.chapter?.id === "goal") out = okTutorial(out.runner, frame);
+      runner = out.runner;
+      shown.push({
+        box: out.coaching === null ? null : out.chapter!.id,
+        asked: frame.decision?.kind ?? null,
+        bids: frame.events.flatMap((e) => (e.kind === "openingBid" ? [e.winner] : [])),
+        placedBySae: frame.events.some((e) => e.kind === "influencePlaced" && e.side === "sae"),
+      });
+    }
+    return shown;
+  };
+  const first: Picker = (side, decision, answers) =>
+    decision.kind === "openingOrder"
+      ? answers.find((a) => a.kind === "openingOrder" && a.place === "first")!
+      : eventsFirst(side, decision, answers);
+
+  it("the bid's box goes when the bid is won, before the winner chooses its place", () => {
+    const shown = boxes(eventsFirst);
+    expect(shown.find((s) => s.asked === "bidContingency")!.box).toBe("bid");
+    expect(shown.find((s) => s.asked === "openingOrder")!.box).toBeNull();
+    const won = shown.findIndex((s) => s.bids.includes("lio"));
+    expect(shown.slice(won).some((s) => s.box === "bid")).toBe(false);
+    expect(shown.find((s) => s.asked === "placeInfluence")!.box).toBe("placing");
+  });
+
+  it("the bid's box stays after a tie, for the learner to bid again", () => {
+    let bids = 0;
+    const tiesOnce: Picker = (side, decision, answers) =>
+      decision.kind === "bidContingency" && bids++ < 2 ? answers[0]! : eventsFirst(side, decision, answers);
+    const shown = boxes(tiesOnce);
+    const tie = shown.findIndex((s) => s.bids.includes(null));
+    expect(shown[tie]).toMatchObject({ box: "bid", asked: "bidContingency" });
+    expect(shown.find((s) => s.asked === "openingOrder")!.box).toBeNull();
+  });
+
+  it("the placing box goes when SAE places after the learner", () => {
+    const shown = boxes(first);
+    const theirs = shown.filter((s) => s.placedBySae);
+    expect(shown.find((s) => s.asked === "placeInfluence")!.box).toBe("placing");
+    expect(theirs.length).toBeGreaterThan(0);
+    for (const s of theirs) expect(s.box).toBeNull();
   });
 });
