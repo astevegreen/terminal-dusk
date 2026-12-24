@@ -116,7 +116,7 @@ card without it (see that card), so the step can wait for Era 3, whose AI and ch
 - **Card text:** LIO adds 2 influence in Libya. Then SAE chooses whether to open its books. Yes: LIO sees SAE's hand. No: LIO gets 1 point for placing influence.
 - **The choice (SAE):** yes -0.5; no -0.85. "Yes" wins when SAE's hand hides nothing that matters, or when one more influence would give LIO a country. "No" wins when SAE holds a card it must keep secret, such as next turn's lead card or a way to finish off a region.
 - **Points:** LIO 2.2 (1.5 + 0.7).
-- **History:** On 19 December 2003 Libya announced that it would give up its nuclear, chemical and long-range missile programmes. Inspectors found bomb plans, partly in Chinese, that came through the smuggling network of a Pakistani scientist.
+- **History:** On 19 December 2003 Libya announced that it would give up its nuclear, chemical and long-range missile programmes. Libya handed over files with bomb designs, partly in Chinese, from a Pakistani scientist's smuggling network.
 - **Theme:** arms, sanctions
 - **Changed:** it was a plain 2 points and a drop in Escalation. Now it acts on Libya, and SAE has a choice between a secret and a point.
 
@@ -151,7 +151,7 @@ card without it (see that card), so the step can wait for Era 3, whose AI and ch
 - **Card text:** LIO gets 1 point to use. Then SAE chooses whether to join the effort. Yes: LIO gets 1 more point to use, and Escalation drops by 1. No: the score moves 1 towards LIO.
 - **The choice (SAE):** yes -1; no -1.25. "Yes" wins when the score is tight, or when the drop opens a region for SAE. "No" wins when LIO's point would take an open country of stability 1, or when an open Asia would help LIO more.
 - **Points:** LIO 2.1.
-- **History:** The US President's Emergency Plan for AIDS Relief was announced on 28 January 2003 with 15 billion dollars over five years, mainly for Africa. The United States credits it with saving about 25 million lives.
+- **History:** The US President's Emergency Plan for AIDS Relief was announced on 28 January 2003 with 15 billion dollars over five years, mainly for Africa. By the programme's own estimate it has saved about 25 million lives.
 - **Theme:** pandemics
 - **Changed:** matching the aid was better by about 1.5 points. Now it is a point against the score.
 
@@ -186,13 +186,13 @@ card without it (see that card), so the step can wait for Era 3, whose AI and ch
 - **Card text:** LIO adds 3 influence in India and gets 2 points to use on one action in East and South Asia. Then SAE chooses whether to build reactors for Pakistan. Yes: SAE adds 2 influence in Pakistan. No: SAE adds 1 influence in India, and Escalation drops by 1.
 - **The choice (SAE):** yes +2, enough to take an empty Pakistan; no +1, but in India, where it breaks LIO's hold if LIO has just 3 there and would cost 2 points any other way. "Yes" wins when Pakistan is open. "No" wins when India decides the region, when Pakistan is settled, or when Asia should open again.
 - **Points:** LIO 3.2 (3 + 1.7 - 1.5).
-- **History:** The United States and India announced nuclear cooperation on 18 July 2005. The world's nuclear suppliers let India in on 6 September 2008, and the agreement was signed on 10 October. Pakistan said that month that China would help it build two more reactors.
+- **History:** The United States and India announced nuclear cooperation on 18 July 2005. The Nuclear Suppliers Group agreed to allow trade with India on 6 September 2008, and the agreement was signed on 10 October. Pakistan said that month that China would help it build two more reactors.
 - **Theme:** alliances, energy
 - **Changed:** acts on India and Pakistan instead of giving points anywhere, and SAE's answers are new.
 
 ### e2-lio-014 · Fall of the Taliban 2001 · LIO · Ops 3
 
-- **Event:** Special forces on horseback and allied air power drive the Taliban from Kabul in under six weeks.
+- **Event:** The Northern Alliance, with special forces on horseback and allied air power, drives the Taliban from Kabul in under six weeks.
 - **Design:** Afghanistan falls fast. The gamble is Pakistan: an ally in the hunt, or a refuge for the men who got away.
 - **Playable:** `influence lio +3 in afghanistan; draw lio -> d; if has "Embassy Bombings" { add d +1 }; if d >= 4 { influence lio +2 in pakistan } else { influence sae +2 in pakistan }`
 - **Card text:** LIO adds 3 influence in Afghanistan. Then draw from LIO's deck (the World deck when SAE plays this), and add 1 if Embassy Bombings is lasting. 4 or more: LIO adds 2 influence in Pakistan. Otherwise: SAE adds 2 there.
@@ -240,12 +240,12 @@ card without it (see that card), so the step can wait for Era 3, whose AI and ch
 
 ### e2-sae-004 · Estonian Cyberattacks 2007 · SAE · Ops 1
 
-- **Event:** A row over a Soviet war memorial knocks a whole country's websites offline.
+- **Event:** A row over a Soviet war memorial sets off a wave of attacks on a country's websites.
 - **Design:** The attack leaves a mark, or it makes the target harder than before.
 - **Playable:** `spend sae 1; draw sae -> d; if d >= 3 { influence sae +1 in estonia } else { influence lio +2 in estonia }`
 - **Card text:** SAE gets 1 point to use. Then draw from SAE's deck (the World deck when LIO plays this). 3 or more: SAE adds 1 influence in Estonia. 2 or less: LIO adds 2 there.
 - **Points:** SAE 1 (1 + 0.5 - 0.5).
-- **History:** From 27 April 2007 Estonia's government, banks and media faced weeks of cyberattacks after the state moved a Soviet war memorial in Tallinn. NATO opened its cyber defence centre there a year later.
+- **History:** From 27 April 2007 Estonia's government, banks and media faced weeks of cyberattacks after the state moved a Soviet war memorial in Tallinn. A cyber defence centre for NATO allies opened there a year later.
 - **Theme:** cyber
 - **Changed:** acts on Estonia.
 
@@ -338,7 +338,7 @@ card without it (see that card), so the step can wait for Era 3, whose AI and ch
 - **Card text:** SAE adds 1 influence in Nigeria and 2 in South Africa. Then LIO chooses whether to match the offer. Yes: LIO adds 2 influence in Nigeria, and SAE adds 1 more in South Africa. No: LIO gets 1 point for placing influence.
 - **The choice (LIO):** yes +1 (2, less 1), but SAE then takes an open South Africa; no +0.85, anywhere LIO can reach. "Yes" wins when Nigeria is the prize LIO needs, or when LIO already stands in South Africa, so that 3 don't take it. "No" wins when South Africa must stay open, or when LIO holds Nigeria anyway.
 - **Points:** SAE 2.1 (3 - 0.9).
-- **History:** China hosted 48 African states at a summit in Beijing on 4 and 5 November 2006 and promised to double its aid and lend 5 billion dollars. Nigeria sold it oil and South Africa minerals.
+- **History:** China hosted 48 African states at a summit in Beijing on 4 and 5 November 2006 and promised to double its aid and lend 5 billion dollars. Chinese firms bought into Nigeria's oil, and South Africa sold China minerals.
 - **Theme:** finance, energy
 - **Why it is new:** Nigeria and South Africa are battlegrounds in every era, and no Era 2 card acted on them.
 
@@ -366,7 +366,7 @@ happen, so a neutral event is seen most on a card with few Ops.
 - **Playable:** `escalate -1; if has "Embassy Bombings" { if played lio { spend sae 4 in countries(afghanistan, pakistan, iraq, saudi-arabia) place only; spend lio 4 in countries(afghanistan, pakistan, iraq, saudi-arabia) } else { spend lio 4 in countries(afghanistan, pakistan, iraq, saudi-arabia) place only; spend sae 4 in countries(afghanistan, pakistan, iraq, saudi-arabia) } } else { if played lio { spend sae 3 in countries(afghanistan, pakistan, iraq, saudi-arabia) place only; spend lio 3 in countries(afghanistan, pakistan, iraq, saudi-arabia) } else { spend lio 3 in countries(afghanistan, pakistan, iraq, saudi-arabia) place only; spend sae 3 in countries(afghanistan, pakistan, iraq, saudi-arabia) } }; once-only`
 - **Card text:** Escalation drops by 1. In Afghanistan, Pakistan, Iraq and Saudi Arabia, the rival gets 3 points for placing influence, then the side that plays this gets 3 points to use on one action (4 each if Embassy Bombings is lasting). The card leaves the game after its event.
 - **Points:** about 1 for whichever side plays it, from Escalation 4 or lower: any action rather than only placing, and the last word. From 5, Asia stays closed after the drop, and LIO gains nothing by playing it.
-- **History:** On 11 September 2001 al-Qaeda hijackers crashed airliners into the World Trade Center in New York and the Pentagon near Washington; a fourth came down in a field in Pennsylvania. 2,977 people were killed. Within a month the United States was at war in Afghanistan, and in 2003 in Iraq.
+- **History:** On 11 September 2001 al-Qaeda hijackers crashed airliners into the World Trade Center in New York and the Pentagon near Washington; a fourth came down in a field in Pennsylvania. 2,977 people were killed. Within a month the United States was at war in Afghanistan. In 2003 it invaded Iraq, which had no part in the attacks.
 - **Theme:** proxy wars, alliances
 - **Changed:** it was 1 point each, the weakest card in the era. Now it is the landmark: 6 to 8 points land on four battlegrounds that are next to empty when the era starts. The drop in Escalation usually opens Asia for it, and interventions there count for Credibility and raise Escalation again. Once-only, as the owner chose. It reads the Embassy Bombings.
 
@@ -379,7 +379,7 @@ happen, so a neutral event is seen most on a card with few Ops.
 - **The choice (both):** hide +1.5 on a lead card (2, less one in two), +0.5 with one play left, -0.5 with none; report +1. "Hide" wins with two plays to come, or when the deck's high numbers are gone. "Report" wins later in the turn, or when they aren't.
 - **All four pairs:** the rival's answer doesn't change the sum. The clock and the deck do, and they can differ for the two sides: when LIO plays this first, SAE still has two plays and LIO one, so SAE leans to hiding and LIO to reporting.
 - **Points:** even.
-- **History:** SARS appeared in Guangdong, China, in November 2002, and officials played it down for months. By 5 July 2003, when the World Health Organization declared it contained, about 8,100 people had fallen ill and 774 had died.
+- **History:** SARS appeared in Guangdong, China, in November 2002, and officials played it down for months. The World Health Organization declared it contained on 5 July 2003. By the final count, about 8,100 people fell ill and 774 died.
 - **Theme:** pandemics
 - **Changed:** one draw instead of two, the leak comes at once, and the text is much shorter.
 
@@ -454,7 +454,7 @@ happen, so a neutral event is seen most on a card with few Ops.
 - **Playable:** `draw player -> d; if d >= 4 { influence lio +1 in mexico } else { influence lio -2 in mexico; influence sae -2 in mexico }`
 - **Card text:** Draw from the playing side's deck. 4 or more: LIO adds 1 influence in Mexico. Otherwise: each side loses 2 influence in Mexico (or all it has).
 - **Points:** even. It depends on who stands in Mexico and on what is left in the playing side's deck.
-- **History:** On 11 December 2006 Mexico's new president sent about 6,500 troops into the state of Michoacán against the cartels. From 2008 the United States paid for training and equipment under the Mérida Initiative.
+- **History:** On 11 December 2006 Mexico's new president sent about 6,500 soldiers and federal police into the state of Michoacán against the cartels. From 2008 the United States paid for training and equipment under the Mérida Initiative.
 - **Theme:** proxy wars
 - **Why it is new:** the owner chose it. Mexico is a battleground in every era and had no card. It is the one card that makes a deck full of low numbers useful: to loosen a rival's hold on Mexico.
 
