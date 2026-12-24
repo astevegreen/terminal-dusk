@@ -41,6 +41,10 @@ async function checkPanels(page: Page): Promise<void> {
   await shoot(page, "strip");
   expect(await coveredInStrip(page)).toEqual([]);
   await expectTapTargets(page);
+  await page.locator(".track-tech button").click();
+  await expect(panel(page, "Tech race")).toBeVisible();
+  await expectFits(page, panel(page, "Tech race"));
+  await shoot(page, "tech");
   for (const what of WHAT) {
     await button(page, what).click();
     await expect(panel(page, what)).toBeVisible();

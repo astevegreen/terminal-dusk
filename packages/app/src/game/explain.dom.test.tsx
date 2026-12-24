@@ -45,7 +45,7 @@ describe("the words follow the map's own numbers", () => {
   it("says how the score track is won, when it moves and what holds an era back", () => {
     const words = explainScore(pubAt(2)).join(" ");
     expect(words).toContain(`${pubAt(2).map!.scoring!.track.end} steps from the middle`);
-    expect(words).toContain("scored more there, 7 steps at most.");
+    expect(words).toContain("scored more there; all of it together moves the marker 7 steps at most.");
   });
 
   it("leaves the cap out on a map without one", () => {

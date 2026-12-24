@@ -160,8 +160,8 @@ After the sixth round of AI playthroughs (`docs/playtests/2026-12-24-round-6.md`
   - the tech race's panel and a number deck's list each carry a sentence of their own.
     The numbers in the words come from the map's own data (`explainText.ts`).
 - **Tutorial nudge.** The page where you pick a side against the AI says "New here?" beside a button, "Play the
-  tutorial first". It goes for good on a device once the tutorial has been opened there, finished or not, and never
-  shows where the browser keeps no storage (Claude's reading of "until you have played one").
+  tutorial first". It goes for good on a device once the tutorial has been opened there, finished or not (Claude's reading of "until you
+  have played one"). A browser that keeps no storage shows it on every visit.
 
 ## Principles
 

@@ -134,7 +134,7 @@
   display: flex;
   flex-direction: column;
   gap: calc(6 * var(--ui-px));
-  width: min(90vw, calc(340 * var(--ui-px)));
+  width: min(90vw, calc(400 * var(--ui-px)));
   max-height: calc(100cqh - var(--game-top-h) - calc(8 * var(--ui-px)));
   overflow: auto;
   translate: -50% 0;

@@ -16,7 +16,8 @@ const steps = (count: number): string => `${count} step${count === 1 ? "" : "s"}
 export function explainScore(pub: PublicState): string[] {
   const scoring = pub.map?.scoring;
   if (scoring === undefined) return [];
-  const cap = scoring.maxMove === undefined ? "" : `, ${steps(scoring.maxMove)} at most`;
+  const cap =
+    scoring.maxMove === undefined ? "" : `; all of it together moves the marker ${steps(scoring.maxMove)} at most`;
   const tie = pub.map?.techRace === undefined ? "" : ", and the tech race breaks a tie";
   return [
     `At each era's end, every region scores and moves the marker towards the side that scored more there${cap}.`,
@@ -58,7 +59,7 @@ export function explainCredibility(pub: PublicState): string[] {
   const calm = free === undefined ? "" : `in a turn when Escalation reaches ${free.from}, or `;
   return [
     `Each turn, each side must spend at least ${first.required} points on interventions${lower}, or the other side gains ${steps(credibility.gap)} on the score track.`,
-    `Nothing is owed ${calm}by a side with nowhere to intervene all turn.`,
+    `For example, nothing is owed ${calm}by a side with nowhere to intervene all turn.`,
   ];
 }
 
