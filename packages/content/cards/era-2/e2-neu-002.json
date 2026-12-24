@@ -18,7 +18,7 @@
   "text": {
     "name": "September 11",
     "rules": "LIO spends 1 point on actions. SAE spends 1 point on actions.",
-    "playerText": "LIO spends 1 point, then SAE spends 1 point.",
+    "playerText": "LIO gets 1 point to use, then SAE gets 1 point to use.",
     "history": "On 11 September 2001 hijacked airliners were crashed into the World Trade Center in New York and the Pentagon, killing thousands of people.",
     "art": "art/e2-neu-002"
   }

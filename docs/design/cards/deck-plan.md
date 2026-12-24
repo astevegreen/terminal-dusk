@@ -160,8 +160,9 @@ the card face, at most 280 characters, beside the exact rules text, which stays 
 display data, like `answers`. It says what the effect does and nothing it does not: the same sides, amounts, branches
 and Escalation moves (`packages/content/src/playerText.test.ts` checks them). It reads for the player, not the program:
 
-- Say what happens first, in play order: _LIO spends 2 points on one action._ A spend of 1 may drop "on actions":
-  _SAE spends 1 point._ A spend at the end of the turn keeps _placing influence_.
+- Say what happens first, in play order, in the plainer words the owner approved for every card on 24 Dec 2026. A spend:
+  _LIO gets 1 point to use._ / _LIO gets 2 points to use on one action._ / a further one, _LIO gets 1 more point to
+  use._ / at the end of the turn, _LIO gets 1 point for placing influence._ Never "spends 1 point".
 - A choice: _SAE chooses whether to protest._ then _Yes: ... No: ..._; a choice for both sides: _Both sides secretly
   choose whether to ratify._ A step after the answers that happens whatever the answer starts _Either way,_ (or
   _Whatever the draw,_ after a draw, _Whoever plays this,_ after a _When LIO plays this:_ step), so it never reads as
@@ -170,16 +171,16 @@ and Escalation moves (`packages/content/src/playerText.test.ts` checks them). It
   _from the playing side's deck_.
 - A card whose draw comes from its own side's deck names the World deck, since the rival's play draws from it
   (contingency-deck.md, "The World deck"): _Draw from SAE's deck (the World deck when LIO plays this)._
-- _When LIO plays this:_ in place of _If LIO played this card_; a plain swap of amounts reads _SAE spends 3 points on
-  one action (2 when LIO plays this)._
+- _When LIO plays this:_ in place of _If LIO played this card_; a plain swap of amounts reads _SAE gets 3 points to
+  use on one action (2 when LIO plays this)._
 - Only the eight lasting tags other cards check, as _Lasting: <Name>_ and _If <Name> is lasting_ (#919).
-- An Ops swing: _each spend by SAE is worth 1 less for the rest of the turn (never below 1)_ (#921).
-- Plainer words (owner, 24 Dec 2026, "Yes" to six drafts), so far on six cards only: e1-lio-001, e1-lio-002,
-  e1-lio-004, e1-lio-006, e1-lio-012 and e1-sae-008. A spend: _LIO gets 1 point to use._ / _LIO gets 2 points to use on
-  one action._ / a further one, _LIO gets 1 more point to use._ An Ops swing: _LIO gets 1 extra point each time it
-  spends points this turn._ / _SAE gets 1 point fewer each time it spends points this turn (never below 1)._ A choice
-  after another step starts _Then SAE chooses whether ..._ A card uses these words throughout or not at all. The other
-  cards change only once the owner has approved their new words.
+- An Ops swing: _LIO gets 1 extra point each time it spends points this turn._ / _SAE gets 1 point fewer each time it
+  spends points this turn (never below 1)._ (#921)
+- A choice after another step starts _Then SAE chooses whether ..._, where the length allows.
+- Ten long cards nearly fill the 280 characters, so they clip these words: _at turn end_, _1 fewer each time it spends
+  this turn_, _SAE, then LIO, gets 1 point to use_, or _1 point_ without _to use_ (e2-sae-002, e3-neu-001, e3-neu-002
+  and e3-neu-008 only, which the test lists).
+- Escalation moves at once, so it comes before an _at turn end_ in the same sentence.
 - Escalation: _Escalation rises by 1._ / _Escalation drops by 1._
 - A shown hand: _LIO sees SAE's hand._ A discard: _SAE discards 1 card at random._ A once-only card: _The card leaves
   the game after its event._
