@@ -6,7 +6,8 @@ import { controller, createGame, hiddenPart, reconstruct, viewFor } from "./inde
 import type { GameEvent, GameState, Side, Step } from "./index.ts";
 import { deepFreeze } from "./test/deepFreeze.ts";
 import { answerYesNo, choose, ifYes, marker, markers, playAnswers, ruleset } from "./test/game.ts";
-import { sideCard, startGame, startWith, withCards } from "./test/game.ts";
+import { sideCard, startAtPlay, startGame, withCards } from "./test/game.ts";
+import { startProgram } from "./stack.ts";
 import { credMap } from "./test/credibility.ts";
 import { mapSetup } from "./test/map.ts";
 import { countOf, mapGame } from "./test/mapGame.ts";
@@ -18,9 +19,12 @@ const remove = (side: Side, country: string, amount: number): Step => ({
   country,
   amount,
 });
-/** Runs `steps`, then a marker "after" that tells whether the program ran on. */
-const run = (steps: Step[], state: GameState = mapGame()) =>
-  startWith([...steps, marker("after")], ruleset, deepFreeze(state));
+/** Runs `steps` as the event of l2, played by LIO, then a marker "after" that tells whether the program ran on. */
+const run = (steps: Step[], state: GameState = mapGame()) => {
+  const r = startProgram(ruleset, deepFreeze(state), [...steps, marker("after")], "l2", "lio");
+  if (!r.ok) throw new Error(`startProgram rejected: ${r.error.code}`);
+  return r.value;
+};
 const changes = (events: readonly GameEvent[]): string[] =>
   events.flatMap((e) => (e.kind === "influenceChanged" ? [`${e.side} ${e.country} ${e.change}`] : []));
 
@@ -35,6 +39,8 @@ describe("addInfluence and removeInfluence", () => {
       side: "sae",
       country: "charlie",
       change: 2,
+      source: "l2",
+      by: "lio",
     });
     expect(state.public.pending.filter((d) => d.kind === "placeInfluence")).toEqual([]);
     expect(markers(events)).toEqual(["after"]);
@@ -71,7 +77,7 @@ describe("addInfluence and removeInfluence", () => {
     const unknown = run([add("lio", "nowhere", 1), remove("sae", "nowhere", 1)], start);
     expect(unknown.state.public.influence).toEqual(start.public.influence);
     expect([changes(unknown.events), markers(unknown.events)]).toEqual([[], ["after"]]);
-    const noMap = startWith([add("lio", "alpha", 1), remove("sae", "alpha", 1), marker("after")]);
+    const noMap = run([add("lio", "alpha", 1), remove("sae", "alpha", 1)], startAtPlay());
     expect("influence" in noMap.state.public).toBe(false);
     expect([changes(noMap.events), markers(noMap.events)]).toEqual([[], ["after"]]);
   });
@@ -83,6 +89,15 @@ describe("addInfluence and removeInfluence", () => {
     expect(start.public.credibility).toEqual({ lio: 0, sae: 0 });
     expect(state.public.credibility).toEqual(start.public.credibility);
     expect(state.public.credibilityTurn).toEqual(start.public.credibilityTurn);
+  });
+
+  it("is invalidProgram without a card or the side that played it, with a map or without", () => {
+    for (const state of [mapGame(), startAtPlay()]) {
+      for (const [card, player] of [[], ["l2"], [undefined, "lio"]] as [string?, Side?][]) {
+        const r = startProgram(ruleset, state, [add("lio", "alpha", 1)], card, player);
+        expect(r.ok ? "ran" : r.error.code).toBe("invalidProgram");
+      }
+    }
   });
 
   it("runs in the branch a yes picks, and only there", () => {

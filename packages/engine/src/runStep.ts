@@ -65,10 +65,12 @@ export function runStep(state: GameState, frame: Frame, step: Step, events: Game
       return "ran";
     }
     case "addInfluence":
-    case "removeInfluence":
-      runInfluence(state, step, events);
+    case "removeInfluence": {
+      const error = runInfluence(state, step, programFrame(state.public.stack), events);
+      if (error !== null) return error;
       frame.next += 1;
       return "ran";
+    }
   }
 }
 

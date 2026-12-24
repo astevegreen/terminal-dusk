@@ -67,6 +67,8 @@ describe("the change an event makes to its country", () => {
       side: "lio",
       country: "e1",
       change,
+      source: "s4",
+      by: "sae",
     });
     expect(changeOf(changed(2))).toEqual({ country: "e1", by: { lio: 2, sae: 0 } });
     expect(risesOf(changed(-1))).toEqual([{ side: "lio", text: "-1" }]);

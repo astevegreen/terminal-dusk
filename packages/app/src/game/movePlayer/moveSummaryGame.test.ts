@@ -1,6 +1,6 @@
 // The recap of the rival's moves in a whole game on the six-region map, from the engine's own events: every draw behind an
 // intervention or a realignment is told once, with its result (owner, 24 Dec 2026).
-import type { GameEvent, Side } from "@terminal-dusk/engine";
+import type { GameEvent, Ruleset, Side, Step } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { firstDeckCardName, firstDeckRuleset, sixRegionMapConfig } from "@terminal-dusk/host/first-deck";
 import { describe, expect, it } from "vitest";
@@ -9,6 +9,7 @@ import { createVsAiSession } from "../../vsAi/session.ts";
 import { playOut } from "../../vsAi/test/scriptedHuman.ts";
 import { standInAi } from "../../vsAi/test/standInAi.ts";
 import { eraText, mapNames } from "../../displayText.ts";
+import { actedBy } from "./moveActor.ts";
 import { causeIn, causesOf, same } from "./moveCause.ts";
 import { recapLines } from "./moveNotes.ts";
 import { receive, start } from "./moveQueue.ts";
@@ -19,7 +20,7 @@ import type { MoveCause } from "./moveSummary.ts";
 const WHOLE_GAMES_MS = 60_000;
 
 /** Every frame `human`'s screen gets in one whole game against a scripted AI. */
-async function wholeGame(gameSeed: string, human: Side = "lio"): Promise<Frame[]> {
+async function wholeGame(gameSeed: string, human: Side = "lio", ruleset = firstDeckRuleset): Promise<Frame[]> {
   const standIn = standInAi();
   const session = createVsAiSession({
     human,
@@ -27,8 +28,8 @@ async function wholeGame(gameSeed: string, human: Side = "lio"): Promise<Frame[]
     aiSeed: 7,
     clock: () => 1_700_000_000_000,
     makeAi: standIn.makeAi,
-    ruleset: firstDeckRuleset,
-    makeMatch: (seed, now) => createLocalMatch(firstDeckRuleset, sixRegionMapConfig(), seed, now),
+    ruleset,
+    makeMatch: (seed, now) => createLocalMatch(ruleset, sixRegionMapConfig(), seed, now),
     label: firstDeckCardName,
   });
   const frames: Frame[] = [];
@@ -39,6 +40,23 @@ async function wholeGame(gameSeed: string, human: Side = "lio"): Promise<Frame[]
   await playOut(session, standIn);
   return frames;
 }
+
+/** The first deck with fixed changes of influence made up for it: a card's whole event, or before or after what it says. */
+const changing: Ruleset = {
+  ...firstDeckRuleset,
+  cards: firstDeckRuleset.cards.map((card, i) => {
+    const country = ["poland", "ukraine", "iran", "germany"][i % 4]!;
+    const change: Step = { op: i % 2 === 0 ? "addInfluence" : "removeInfluence", side: "sae", country, amount: 1 };
+    const add: Step = { op: "addInfluence", side: "lio", country, amount: 1 };
+    const shapes = [
+      [change, add],
+      [change, ...card.effect],
+      [...card.effect, add],
+      [change, ...card.effect, add],
+    ];
+    return { ...card, effect: shapes[i % 5] ?? card.effect };
+  }),
+};
 
 /** The recap once a frame has settled, whether the play going on is LIO's, and whether SAE spent points in the frame. */
 type Settled = { seq: number; own: boolean; rivalSpent: boolean; lines: readonly string[] };
@@ -113,6 +131,7 @@ describe("the recap in a whole game", () => {
     for (const [at, frame] of frames.entries())
       for (const event of frame.events) {
         if (event.kind === "influencePlaced" && at > 0) from.set(event, causeIn(frames[at - 1]!));
+        if (event.kind === "influenceChanged") from.set(event, null);
         if (event.kind === "pointsSpent") from.set(event, causeIn(frame));
       }
     return from;
@@ -139,7 +158,17 @@ describe("the recap in a whole game", () => {
     return events.flatMap((event, at) => {
       const real = from.get(event);
       const told = causes.get(event);
-      if (real === undefined || !("side" in event) || event.side !== rival || told?.kind === "unsure") return [];
+      if (real === undefined || actedBy(event) !== rival || told?.kind === "unsure") return [];
+      // A change of influence names its card: that one, or none where the move names it.
+      if (event.kind === "influenceChanged") {
+        const names = events.some(
+          (e) =>
+            (e.kind === "cardPlayed" && e.card === event.source) ||
+            (e.kind === "triggerFired" && e.source === event.source),
+        );
+        const right = told === undefined ? names : told.card === event.source;
+        return right ? [] : [`${event.kind}: ${told?.card}, not ${event.source}`];
+      }
       const named = events.slice(0, at).some((e) => e.kind === "triggerFired" && e.source === real?.card);
       const right = told === undefined ? real === null || named : same(real, told);
       return right ? [] : [`${event.kind}: ${told?.card}, not ${real?.card}`];
@@ -151,17 +180,24 @@ describe("the recap in a whole game", () => {
     return events.filter((e) => "side" in e && e.side === rival && causes.get(e)?.kind === "unsure").length;
   };
 
-  it.each([1, 2, 3, 5, 100])(
-    "never tells what one card did under another's name, with %i steps in a frame, wherever the screen opened",
-    async (size) => {
+  it.each(
+    [1, 2, 3, 5, 100].flatMap((size) => [
+      { size, deck: "the first deck", ruleset: firstDeckRuleset },
+      { size, deck: "cards that change influence", ruleset: changing },
+    ]),
+  )(
+    "never tells what one card did under another's name, with $size steps in a frame, wherever the screen opened: $deck",
+    async ({ size, ruleset }) => {
       const wrong: string[] = [];
       let unsure = 0;
+      let changed = 0;
       const games = ["six-region-lio", "recap-2", "recap-3", "recap-4"].flatMap((seed) =>
         (["lio", "sae"] as const).map((human) => ({ seed, human })),
       );
       for (const { seed, human } of games) {
         const rival = human === "lio" ? "sae" : "lio";
-        const frames = await wholeGame(seed, human);
+        const frames = await wholeGame(seed, human, ruleset);
+        changed += frames.flatMap((f) => f.events).filter((e) => e.kind === "influenceChanged").length;
         const from = truth(frames);
         const polls = polled(frames, size);
         const opts = { pace: "live", walks: false, instant: true } as const;
@@ -179,6 +215,7 @@ describe("the recap in a whole game", () => {
         }
       }
       expect([...new Set(wrong)]).toEqual([]);
+      expect(changed > 0).toBe(ruleset === changing);
       // Each step as its own frame, as offline: the card is always known.
       if (size === 1) expect(unsure).toBe(0);
     },

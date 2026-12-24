@@ -39,6 +39,8 @@ describe("the summary of the rival's move", () => {
       side,
       country: "pl",
       change,
+      source: "s3",
+      by: "sae",
     });
     expect(said([card("s3", "event"), changed("lio", -1), changed("sae", 2)], "lio", names)).toBe(
       "SAE played Pipeline Deal for its event. LIO lost 1 influence in Poland. SAE gained 2 influence in Poland.",

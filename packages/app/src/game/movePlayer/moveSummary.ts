@@ -6,7 +6,7 @@ import type { CardId, CountryId, GameEvent, PlayUse, Side, Viewer } from "@termi
 import { SIDE_NAME } from "../../displayText.ts";
 import type { GameNames } from "../../displayText.ts";
 import { logLine } from "../../eventPresentation.ts";
-import { MOVE_KINDS, actedBy, actor } from "./moveActor.ts";
+import { MOVE_KINDS, actedBy, actor, chosen } from "./moveActor.ts";
 import { same } from "./moveCause.ts";
 
 const other = (side: Side): Side => (side === "lio" ? "sae" : "lio");
@@ -196,11 +196,13 @@ export function moveSummary(
   if (ownPlay && actor(events) === viewer) return null;
   // The viewer's own last action can come with the rival's answer: the rival's move starts at the card it played.
   const answer = events.findIndex((event) => event.kind === "cardPlayed" && event.side !== viewer);
-  const own = events.findIndex((event) => MOVE_KINDS.has(event.kind) && actedBy(event) === viewer);
+  // What a card of the viewer's changed with nobody choosing is no action of theirs: it starts and ends no move.
+  const makesMove = (event: GameEvent) => MOVE_KINDS.has(event.kind) && (chosen(event) || actedBy(event) !== viewer);
+  const own = events.findIndex((event) => makesMove(event) && actedBy(event) === viewer);
   const trail = own >= 0 && own < answer ? events.slice(answer) : events;
   // A move is its first event's side's: one that began with the viewer's own event (a card of theirs whose event then
   // touches the rival) is theirs, and the rival's stays the rival's when it ends by giving the viewer points to spend.
-  const first = trail.find((event) => actedBy(event) !== undefined && MOVE_KINDS.has(event.kind));
+  const first = trail.find((event) => actedBy(event) !== undefined && makesMove(event));
   const side = first === undefined ? undefined : actedBy(first);
   if (side === undefined || viewer === "spectator" || side === viewer) return null;
   if (trail.some((event) => event.kind === "playPassed" && event.side === side)) return [`${SIDE_NAME[side]} passed.`];

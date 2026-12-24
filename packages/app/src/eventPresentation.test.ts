@@ -53,18 +53,6 @@ describe("eventPresentation", () => {
     );
   });
 
-  it("logs a card's fixed change of influence: whose it is, how much really changed, and where", () => {
-    const changed = (change: number): GameEvent => ({
-      kind: "influenceChanged",
-      visibility: "public",
-      side: "sae",
-      country: "poland",
-      change,
-    });
-    expect(logLine(changed(2), NAMES)).toBe("SAE gained 2 influence in Poland.");
-    expect(logLine(changed(-1), NAMES)).toBe("SAE lost 1 influence in Poland.");
-  });
-
   it("logs a played card by name, by who played it and how (#890): its event or its points", () => {
     const play = { kind: "cardPlayed", visibility: "public", side: "sae", card: "s4" } as const;
     expect(say({ ...play, as: "event" })).toBe("SAE played Card S4 for its event.");

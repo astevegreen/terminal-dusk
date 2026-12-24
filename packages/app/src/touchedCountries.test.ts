@@ -60,6 +60,8 @@ describe("touchedCountries", () => {
       side: "lio",
       country: "poland",
       change: -1,
+      source: "s4",
+      by: "sae",
     };
     expect(touchedCountries([changed, placed("iran")])).toEqual(["poland", "iran"]);
   });

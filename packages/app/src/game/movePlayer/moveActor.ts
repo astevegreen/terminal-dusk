@@ -6,7 +6,7 @@ import type { Frame } from "@terminal-dusk/host";
 
 /**
  * The event kinds whose `side` is not who acted: a shown hand's `side` is whose hand it was, and a draw's is who drew,
- * which at turn end is the refill and no part of the move, and a card's change of influence names whose influence it is.
+ * which at turn end is the refill and no part of the move.
  * Every other kind that has a side (points spent, influence placed, realign, intervene, pass, tech race, an ability's
  * redraw, ready or bonus, a crisis) names the acting side.
  */
@@ -15,26 +15,35 @@ const NOT_THE_ACTOR: ReadonlySet<GameEvent["kind"]> = new Set([
   "handRevealedHidden",
   "cardDrawn",
   "cardDrawnHidden",
-  "influenceChanged",
 ]);
 
 /**
+ * The kinds a card's event does with nobody choosing, whose `by` is who played the card. They are part of that side's
+ * move, but where anything else says who acted, that decides whose move it is: a reaction of the viewer's own card can
+ * end the rival's play.
+ */
+const UNCHOSEN: ReadonlySet<GameEvent["kind"]> = new Set(["influenceChanged"]);
+export const chosen = (event: GameEvent): boolean => !UNCHOSEN.has(event.kind);
+
+/**
  * The side that acted in `event`, or undefined when it names none or names someone else (see NOT_THE_ACTOR). A discard's
- * `side` is the hand's owner, the victim of a random or rival-chosen one: its `by` is who acted.
+ * `side` is the hand's owner, the victim of a random or rival-chosen one, and a card's change of influence names whose
+ * influence it is: their `by` is who acted.
  */
 export const actedBy = (event: GameEvent): Side | undefined => {
-  if (event.kind === "cardsDiscarded") return event.by;
+  if (event.kind === "cardsDiscarded" || event.kind === "influenceChanged") return event.by;
   return "side" in event && !NOT_THE_ACTOR.has(event.kind) ? event.side : undefined;
 };
 
+/** Who acted in each of `events` that says so; those nobody chose count only when there is no other. */
+function actorsOf(events: readonly GameEvent[]): Side[] {
+  const sides = (list: readonly GameEvent[]): Side[] => list.flatMap((event) => actedBy(event) ?? []);
+  const choosing = sides(events.filter(chosen));
+  return choosing.length > 0 ? choosing : sides(events);
+}
+
 /** The side that acted first in `events`: whose move they are, whatever they end on. */
-export const firstActor = (events: readonly GameEvent[]): Side | undefined => {
-  for (const event of events) {
-    const side = actedBy(event);
-    if (side !== undefined) return side;
-  }
-  return undefined;
-};
+export const firstActor = (events: readonly GameEvent[]): Side | undefined => actorsOf(events)[0];
 
 /** A draw and what can come with it, none of which says whose action it is for: an intervention or a realignment tells
  *  its side only after its draws, and in a realignment both sides draw, so a redraw can be the other side's. */
@@ -47,6 +56,7 @@ const DRAWING: ReadonlySet<GameEvent["kind"]> = new Set([
 /** The side acting at the event `index` of `events`: for a draw, the side of the result it leads to; otherwise, or for
  *  a card's draw, the last one to act by then, or else the first to act after. Undefined when no event names a side. */
 export function actorAt(events: readonly GameEvent[], index: number): Side | undefined {
+  if (!chosen(events[index]!)) return actedBy(events[index]!);
   const at = events.slice(index).find((event) => !DRAWING.has(event.kind));
   const forDraw = DRAWING.has(events[index]!.kind) && at !== undefined ? actedBy(at) : undefined;
   if (forDraw !== undefined && at?.kind !== "cardPlayed") return forDraw;
@@ -59,6 +69,7 @@ export const MOVE_KINDS: ReadonlySet<GameEvent["kind"]> = new Set([
   "cardPlayed",
   "pointsSpent",
   "influencePlaced",
+  "influenceChanged",
   "realigned",
   "intervened",
   "playPassed",
@@ -106,10 +117,5 @@ export function moveEvents(frame: Frame, ownPlay: boolean): readonly GameEvent[]
   return from <= 0 ? events : events.slice(from);
 }
 
-export const actor = (events: readonly GameEvent[]): Side | undefined => {
-  for (let i = events.length - 1; i >= 0; i--) {
-    const side = actedBy(events[i]!);
-    if (side !== undefined) return side;
-  }
-  return undefined;
-};
+/** The side that acted last in `events`. */
+export const actor = (events: readonly GameEvent[]): Side | undefined => actorsOf(events).at(-1);

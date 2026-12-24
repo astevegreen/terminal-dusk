@@ -4,10 +4,23 @@
 // In a game without a map, or on a map that lacks the country, the step changes nothing and the card goes on.
 import { addInfluence, removeInfluence } from "./influence.ts";
 import type { InfluenceStep } from "./influenceTypes.ts";
-import type { GameEvent, GameState } from "./types.ts";
+import type { EngineError, Frame, GameEvent, GameState } from "./types.ts";
 
-/** Runs the step, with an influenceChanged event when the influence changed. Edits `state`, apply's working copy, in place. */
-export function runInfluence(state: GameState, step: InfluenceStep, events: GameEvent[]): void {
+/**
+ * Runs the step for `program`, the running card's frame, with an influenceChanged event when the influence changed.
+ * A program with no card or no player is invalidProgram, in a game with a map or without: the event names both.
+ * Edits `state`, apply's working copy, in place.
+ */
+export function runInfluence(
+  state: GameState,
+  step: InfluenceStep,
+  program: Extract<Frame, { kind: "program" }> | undefined,
+  events: GameEvent[],
+): EngineError | null {
+  const { source, player: by } = program ?? {};
+  if (source === undefined || by === undefined) {
+    return { code: "invalidProgram", message: `The ${step.op} step needs its card and the side that played it.` };
+  }
   const { side, country, amount } = step;
   const held = (): number => state.public.influence?.find((entry) => entry.country === country)?.[side] ?? 0;
   const before = held();
@@ -15,7 +28,9 @@ export function runInfluence(state: GameState, step: InfluenceStep, events: Game
   const { influence } = change(state, side, country, amount).public;
   if (influence !== undefined) state.public.influence = influence;
   const made = held() - before;
-  if (made !== 0) events.push({ kind: "influenceChanged", visibility: "public", side, country, change: made });
+  if (made !== 0)
+    events.push({ kind: "influenceChanged", visibility: "public", side, country, change: made, source, by });
+  return null;
 }
 
 /** Why the step is malformed, or null. Card data may hold anything here. */
