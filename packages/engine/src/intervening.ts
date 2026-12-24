@@ -10,7 +10,7 @@ import { isBattleground } from "./battlegrounds.ts";
 import { isRegionClosed } from "./closedRegions.ts";
 import { drawContingency } from "./contingency.ts";
 import { countIntervention } from "./credibility.ts";
-import { raiseEscalation } from "./escalation.ts";
+import { ESCALATION_MAX, raiseEscalation } from "./escalation.ts";
 import { addInfluence, removeInfluence } from "./influence.ts";
 import { AI_STEP, techHolds } from "./techRace.ts";
 import { otherSide } from "./types.ts";
@@ -26,6 +26,34 @@ export function interveneTargets(state: PublicState, side: Side): CountryId[] {
   return (state.map?.countries ?? []).filter((c) => !isRegionClosed(state, c.region) && has(c.id)).map((c) => c.id);
 }
 
+/** The part of an intervention's result that is known before the draw: points - 2 x stability, and +1 to the side that
+ *  holds AI, the tech race's second step (R26). */
+function beforeDraw(state: PublicState, side: Side, country: CountryId, points: number) {
+  const stability = state.map?.countries.find((c) => c.id === country)?.stability ?? 0;
+  const tech = techHolds(state, side, AI_STEP) ? 1 : 0;
+  return { stability, tech, known: points - 2 * stability + tech };
+}
+
+/** What a side can know before it intervenes: the lowest draw with a result above 0 (1 when any draw has one), or null
+ *  when no card of its Contingency deck is that high; and whether the rise in Escalation would be its own crisis. */
+export type InterventionPreview = { draw: number | null; crisis: boolean };
+
+/** Previews `side` intervening in `country` with `points` as the state is now. Reads only the public state: the numbers
+ *  in its Contingency deck are public, their order is not. */
+export function interventionPreview(
+  state: PublicState,
+  side: Side,
+  country: CountryId,
+  points: number,
+): InterventionPreview {
+  const draw = Math.max(1, 1 - beforeDraw(state, side, country, points).known);
+  const reachable = state.contingency[side].cards.some((n) => n >= draw);
+  return {
+    draw: reachable ? draw : null,
+    crisis: isBattleground(state, country) && state.escalation === ESCALATION_MAX - 1,
+  };
+}
+
 /**
  * Runs one intervention by `side` in `country` with `points`: draws from `side`'s Contingency deck, then removes
  * and adds influence by the result, and tells everyone (intervened). In a battleground Escalation then rises by 1. Edits `state`, apply's working copy, in
@@ -33,12 +61,10 @@ export function interveneTargets(state: PublicState, side: Side): CountryId[] {
  */
 export function intervene(state: GameState, side: Side, country: CountryId, points: number, events: GameEvent[]): void {
   const rival = otherSide(side);
-  const stability = state.public.map?.countries.find((c) => c.id === country)?.stability ?? 0;
+  const { stability, tech, known } = beforeDraw(state.public, side, country, points);
   const rivalHas = state.public.influence?.find((e) => e.country === country)?.[rival] ?? 0;
   const draw = drawContingency(state, side, events);
-  // AI, the tech race's second step: +1 to the result of each of its holder's interventions (R26).
-  const tech = techHolds(state.public, side, AI_STEP) ? 1 : 0;
-  const result = draw + points - 2 * stability + tech;
+  const result = draw + known;
   const gain = Math.max(0, result);
   const removed = Math.min(gain, rivalHas);
   const added = gain - removed;

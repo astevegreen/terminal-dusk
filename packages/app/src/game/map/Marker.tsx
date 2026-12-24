@@ -65,6 +65,10 @@ export type MarkerProps = {
   choice?: string | undefined;
   /** Why its choice cannot be taken now (#916), such as a closed region: read with it, and shown on hover. */
   why?: string | undefined;
+  /** On a glowing country, what its choice costs or needs: `mark` on the map, `says` in words; `crisis`, it causes one. */
+  mark?: string | undefined;
+  says?: string | undefined;
+  crisis?: true | undefined;
   /** What a click does; left out, the marker is drawn with no button (a test, or a map nobody plays on). */
   on?: MarkerHandlers | undefined;
 };
@@ -111,8 +115,8 @@ export const markerText = (p: Readonly<MarkerProps>): string => `${p.name}: ${nu
 /** A glowing country's button name: "Place in Ukraine: Eastern Europe, LIO 1, SAE 0, stability 2, …". */
 export const pickText = (p: Readonly<MarkerProps>): string => `${p.choice ?? p.name}: ${numbersText(p)}`;
 
-/** `text`, then why the country's choice cannot be taken, when there is a reason (#916). */
-const withWhy = (text: string, why: string | undefined): string => (why === undefined ? text : `${text}. ${why}`);
+/** `text`, then more about the country's choice when there is any: why it cannot be taken (#916), or what it costs. */
+const withMore = (text: string, more: string | undefined): string => (more === undefined ? text : `${text}. ${more}`);
 
 /** Whether the keyboard (not a pointer) brought the focus here; a browser without `:focus-visible` counts it so. */
 function byKeyboard(target: Element): boolean {
@@ -155,7 +159,7 @@ function MarkerButton({
       data-choice={choice}
       tabIndex={glows || hover !== undefined ? undefined : -1}
       title={hover}
-      aria-disabled={hover === undefined ? undefined : true}
+      aria-disabled={hover === undefined || glows ? undefined : true}
       onClick={(event: MouseEvent<HTMLButtonElement>) => on.tap(id, howOf(event))}
       onFocus={(event: FocusEvent<HTMLButtonElement>) => {
         if ((glows || hover !== undefined) && byKeyboard(event.currentTarget)) on.reveal(id);
@@ -171,7 +175,14 @@ function MarkerInner(props: Readonly<MarkerProps>) {
     props;
   const why = pick === "dim" ? props.why : undefined;
   const glows = pick === "glow" && choice !== undefined;
-  const text = glows ? pickText(props) : withWhy(markerText(props), why);
+  const text = glows ? withMore(pickText(props), props.says) : withMore(markerText(props), why);
+  const more = glows ? props.says : why;
+  // In the plaque it is a box of the number row, as the rows of plaques have no room between them; a badge has it below.
+  const mark = glows && props.mark !== undefined && (
+    <span className="dm-mark" data-crisis={props.crisis} aria-hidden="true">
+      {props.mark}
+    </span>
+  );
   return (
     <li
       className="dm-marker"
@@ -198,7 +209,7 @@ function MarkerInner(props: Readonly<MarkerProps>) {
           text={text}
           on={on}
           choice={glows ? choice : undefined}
-          hover={why === undefined ? undefined : withWhy(name, why)}
+          hover={more === undefined ? undefined : withMore(name, more)}
         />
       )}
       <span className="dm-plaque" aria-hidden="true">
@@ -214,11 +225,13 @@ function MarkerInner(props: Readonly<MarkerProps>) {
           <span className="dm-lio">{lio}</span>
           <span className="dm-stab">{stability}</span>
           <span className="dm-sae">{sae}</span>
+          {mark}
         </span>
       </span>
       <span className="dm-badge" aria-hidden="true">
         <span className="dm-badge-n">{badgeText(lio, sae)}</span>
       </span>
+      {mark}
       {fx?.chip != null && <DrawChip fx={fx} />}
       {fx?.rises.map((rise, i) => (
         <span key={`${fx.id}-${rise.side}`} className="dm-rise" data-side={rise.side} data-slot={i} aria-hidden="true">

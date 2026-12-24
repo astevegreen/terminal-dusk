@@ -182,9 +182,29 @@ test("in a placing, a glowing plaque picks at once, and a glowing badge on the w
   expect((await viewMoves()).whileAsked).toEqual([]);
 });
 
+/** Every glowing country names the draw an intervention there needs, whole, inside its box (owner, 24 Dec 2026). */
+async function expectDrawsMarked(page: Page): Promise<void> {
+  const glowing = page.locator('.dm-marker[data-pick="glow"]');
+  const marks = await glowing.evaluateAll((markers) =>
+    markers.map((marker) => {
+      const plaque = marker.querySelector(".dm-plaque")!;
+      const shown = plaque.getBoundingClientRect().width > 0;
+      const mark = (shown ? plaque.querySelector(".dm-mark") : marker.querySelector(":scope > .dm-mark"))!;
+      const [box, around] = [mark.getBoundingClientRect(), plaque.getBoundingClientRect()];
+      const whole = !shown || (box.left >= around.left && box.right <= around.right && box.bottom <= around.bottom);
+      return { says: mark.textContent, whole };
+    }),
+  );
+  expect(marks.length).toBeGreaterThan(0);
+  for (const { says, whole } of marks) {
+    expect(says).toMatch(/^([1-9]\+|no)!?$/);
+    expect(whole, says).toBe(true);
+  }
+}
+
 test("an intervention and a realignment are each answered by tapping a glowing country, never a dim one", async ({
   page,
-}) => {
+}, testInfo) => {
   await startSixRegionGame(page, INTERVENE_SEED);
   // The card in play's folded tab at its widest, whatever the fonts: a zoom must keep the glowing countries clear of it
   // (#775; CI's wider fonts once left the only target under it).
@@ -195,6 +215,7 @@ test("an intervention and a realignment are each answered by tapping a glowing c
   // countries glow only once "Intervene" is tapped, which folds the card to its tab, with Cancel.
   await playUntil(page, MENU);
   let intervened = false;
+  let intervenedShot = false;
   for (let turn = 0; turn < 12 && !intervened; turn++) {
     await playUntil(page, MENU);
     const intervene = choiceButtons(page).getByText("Intervene", { exact: true });
@@ -204,6 +225,9 @@ test("an intervention and a realignment are each answered by tapping a glowing c
       await intervene.click();
       await expect(countryButtons(page).first()).toBeVisible();
       expect(await countryButtons(page).first().textContent()).toMatch(/^Intervene in [A-Z]/);
+      await expectDrawsMarked(page);
+      if (!intervenedShot) await shoot(page, testInfo, "intervening");
+      intervenedShot = true;
       await expectDimTapIgnored(page);
       const { taken } = await tapCountry(page, countryButtons(page).first());
       intervened = taken;

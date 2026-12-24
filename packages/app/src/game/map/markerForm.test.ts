@@ -9,6 +9,7 @@ import {
   PLAQUE,
   PLAQUE_LARGE,
   TAP,
+  boxGrowth,
   framePad,
   markerForm,
   nearestTarget,
@@ -123,6 +124,33 @@ describe("the four cases with today's map", () => {
   it.each(phones)("844x390, East and South Asia and the Americas zoomed in: badges (map area %o)", (screen) => {
     expect(formIn(region(layout.regions["east-south-asia"]!, screen), screen, PLAQUE)).toBe("badge");
     expect(formIn(region(layout.regions["americas"]!, screen), screen, PLAQUE)).toBe("badge");
+  });
+});
+
+describe("boxes drawn larger where there is room (owner, 24 Dec 2026)", () => {
+  const area = { x: 0, y: 0, w: 1000, h: 600 };
+  const size = { w: 60, h: 40 };
+  const pair = (dx: number, dy: number) => [
+    { x: 400, y: 300 },
+    { x: 400 + dx, y: 300 + dy },
+  ];
+
+  it("grows by a half, or by a quarter, as far as the closest pair leaves room for a ring between them", () => {
+    expect(boxGrowth(pair(98, 0), size, area)).toBe(1.5);
+    expect(boxGrowth(pair(97, 0), size, area)).toBe(1.25);
+    expect(boxGrowth(pair(82, 0), size, area)).toBe(1);
+    expect(boxGrowth(pair(0, 68), size, area)).toBe(1.5);
+  });
+  it("never cuts a box at the map's edge that was whole there, and leaves out one already cut", () => {
+    expect(boxGrowth([{ x: 40, y: 300 }], size, area)).toBe(1.25);
+    expect(boxGrowth([{ x: 31, y: 300 }], size, area)).toBe(1);
+    expect(boxGrowth([{ x: 20, y: 300 }], size, area)).toBe(1.5);
+  });
+  it("leaves the whole map at 1280x800 as it is: Europe has no room", () => {
+    const screen = { w: 1280, h: 580 };
+    const view = whole(screen, PLAQUE_LARGE);
+    const centres = Object.values(layout.countries).map((p) => onScreen(view, p));
+    expect(boxGrowth(centres, PLAQUE_LARGE, { x: 0, y: 0, ...screen })).toBe(1);
   });
 });
 

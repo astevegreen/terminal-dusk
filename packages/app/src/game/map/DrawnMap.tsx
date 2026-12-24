@@ -211,6 +211,9 @@ export function DrawnMap({
               pick={pickState(picks, c.id)}
               choice={picks?.choices.get(c.id)?.text}
               why={picks?.choices.get(c.id)?.why}
+              mark={picks?.choices.get(c.id)?.note?.mark}
+              says={picks?.choices.get(c.id)?.note?.says}
+              crisis={picks?.choices.get(c.id)?.note?.crisis}
               on={markers}
             />
           ))}

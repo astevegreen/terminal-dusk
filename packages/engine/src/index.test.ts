@@ -14,6 +14,7 @@ describe("@terminal-dusk/engine entry point", () => {
       "credibilityRequired",
       "eventsFor",
       "hiddenPart",
+      "interventionPreview",
       "isBattleground",
       "isRegionClosed",
       "leadTieFirst",

@@ -56,6 +56,32 @@ export function markerForm(centres: readonly Point[], plaque: Size, screen: Size
   return "plaque";
 }
 
+/** How much larger the countries' boxes are drawn where there is room for it, largest first (owner, 24 Dec 2026). */
+const GROWTHS = [1.5, 1.25];
+/** The space grown boxes keep between each other: room for a glowing country's ring. */
+const GROWN_GAP = 8;
+
+const inside = (box: Rect, area: Rect): boolean =>
+  box.x >= area.x && box.y >= area.y && box.x + box.w <= area.x + area.w && box.y + box.h <= area.y + area.h;
+
+/**
+ * How many times its size each country's box (`size`, a plaque or a badge) is drawn: the largest growth at which the
+ * boxes on screen keep clear of one another, and none that is whole in `area` (the map area less what lies over it)
+ * would be cut by its edge; 1 when there is no such room. One answer for all of them, so they stay the same size.
+ */
+export function boxGrowth(centres: readonly Point[], size: Size, area: Rect): number {
+  const shown = centres.filter((c) => overlaps(boxAt(c, size), area));
+  const fits = (by: number): boolean => {
+    const grown = { w: size.w * by, h: size.h * by };
+    const spaced = shown.map((c) => boxAt(c, { w: grown.w + GROWN_GAP, h: grown.h + GROWN_GAP }));
+    return (
+      shown.every((c) => inside(boxAt(c, grown), area) || !inside(boxAt(c, size), area)) &&
+      spaced.every((box, i) => spaced.slice(i + 1).every((other) => !overlaps(box, other)))
+    );
+  };
+  return GROWTHS.find(fits) ?? 1;
+}
+
 /**
  * The marker a tap at `at` goes to: of the markers whose tap target (`target`, centred on the marker; a 44 px square
  * for a badge) holds the tap, the one whose centre is nearest; the first in order on a tie. Undefined when the tap is

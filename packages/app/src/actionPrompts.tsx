@@ -26,6 +26,7 @@ export function PlaceInfluencePrompt({
   onAnswer,
   place,
   unavailable,
+  noteOf,
   asking,
 }: Readonly<PromptProps>) {
   const options = decision.options;
@@ -41,6 +42,7 @@ export function PlaceInfluencePrompt({
       onAnswer={onAnswer}
       place={place}
       unavailable={unavailable}
+      noteOf={noteOf}
       asking={asking}
     />
   );
@@ -82,7 +84,7 @@ function interveneChoices({ decision, country, played, intervene, unavailable }:
  * order, named for what it does (#775), on the card in play when it is shown; an intervention as above.
  */
 export function ChooseActionPrompt(props: Readonly<PromptProps>) {
-  const { decision, played, onAnswer, place, unavailable, asking } = props;
+  const { decision, played, onAnswer, place, unavailable, noteOf, asking } = props;
   const options = decision.options;
   const points = "actions" in options ? options.points : 0;
   const actions = "actions" in options ? options.actions : [];
@@ -99,6 +101,7 @@ export function ChooseActionPrompt(props: Readonly<PromptProps>) {
       onAnswer={onAnswer}
       place={place}
       unavailable={unavailable}
+      noteOf={noteOf}
       asking={asking}
     />
   );

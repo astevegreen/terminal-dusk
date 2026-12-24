@@ -6,12 +6,17 @@
    (a 44 px square round a badge until a big screen draws the badge larger, #879), each 1 px over so that undoing the
    zoom never rounds it under 44 px on screen. */
 .dm-world {
-  --dm-w: calc(max(var(--map-plaque-w), var(--map-tap)) + 1px);
-  --dm-h: calc(max(var(--map-plaque-h), var(--map-tap)) + 1px);
+  /* As drawn: "--dm-grow" times the setting where there is room (mapControl.ts writes it when the view settles). */
+  --dm-plaque-w: calc(var(--map-plaque-w) * var(--dm-grow, 1));
+  --dm-plaque-h: calc(var(--map-plaque-h) * var(--dm-grow, 1));
+  --dm-badge-w: calc(var(--map-badge-w) * var(--dm-grow, 1));
+  --dm-badge-h: calc(var(--map-badge-h) * var(--dm-grow, 1));
+  --dm-w: calc(max(var(--dm-plaque-w), var(--map-tap)) + 1px);
+  --dm-h: calc(max(var(--dm-plaque-h), var(--map-tap)) + 1px);
 }
 .dm-world[data-form="badge"] {
-  --dm-w: calc(max(var(--map-badge-w), var(--map-tap)) + 1px);
-  --dm-h: calc(max(var(--map-badge-h), var(--map-tap)) + 1px);
+  --dm-w: calc(max(var(--dm-badge-w), var(--map-tap)) + 1px);
+  --dm-h: calc(max(var(--dm-badge-h), var(--map-tap)) + 1px);
 }
 .dm-marker {
   position: absolute;
@@ -36,6 +41,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  zoom: var(--dm-grow, 1);
   width: var(--map-plaque-w);
   height: var(--map-plaque-h);
   /* 1 px above and below (2 and 3 before #785), so the name's line can be as tall as its letters on the large
@@ -103,6 +109,7 @@
   display: none;
   align-items: center;
   justify-content: center;
+  zoom: var(--dm-grow, 1);
   width: var(--map-badge-w);
   height: var(--map-badge-h);
   border: var(--map-badge-edge-width) solid var(--side-none-text);
@@ -281,16 +288,16 @@
   box-shadow: 0 0 0 calc(calc(3 * var(--ui-px)) + var(--map-halo-width)) var(--map-halo);
 }
 .dm-details[data-side="right"] .dm-details-box {
-  left: calc(var(--map-plaque-w) / 2 + calc(8 * var(--ui-px)));
+  left: calc(var(--dm-plaque-w) / 2 + calc(8 * var(--ui-px)));
 }
 .dm-details[data-side="left"] .dm-details-box {
-  right: calc(var(--map-plaque-w) / 2 + calc(8 * var(--ui-px)));
+  right: calc(var(--dm-plaque-w) / 2 + calc(8 * var(--ui-px)));
 }
 .dm-details[data-grow="down"] .dm-details-box {
-  top: calc(var(--map-plaque-h) / -2);
+  top: calc(var(--dm-plaque-h) / -2);
 }
 .dm-details[data-grow="up"] .dm-details-box {
-  bottom: calc(var(--map-plaque-h) / -2);
+  bottom: calc(var(--dm-plaque-h) / -2);
 }
 /* Above the facts, and there still when the box is held to a short map and scrolls (boxStyle, CountryDetails.tsx). */
 .dm-details-head {

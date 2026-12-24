@@ -72,7 +72,7 @@
 /* The draw beside the country, on the same kind of box. */
 .dm-draw {
   position: absolute;
-  left: calc(50% + var(--map-plaque-w) / 2 + calc(6 * var(--ui-px)));
+  left: calc(50% + var(--dm-plaque-w) / 2 + calc(6 * var(--ui-px)));
   top: 50%;
   z-index: 2;
   padding: calc(2 * var(--ui-px)) calc(5 * var(--ui-px));
@@ -88,7 +88,7 @@
   transform: translateY(-50%);
 }
 .dm-world[data-form="badge"] .dm-draw {
-  left: calc(50% + var(--map-badge-w) / 2 + calc(6 * var(--ui-px)));
+  left: calc(50% + var(--dm-badge-w) / 2 + calc(6 * var(--ui-px)));
 }
 
 /* A change of control: the bar along the plaque's top keeps the colour from before and the new colour sweeps across it
@@ -144,4 +144,42 @@
   .dm-marker[data-fx] .dm-badge::before {
     animation: none;
   }
+}
+
+/* What a glowing country's choice costs or needs (owner, 24 Dec 2026): "×2" where the rival controls it, "4+" for the
+   draw an intervention needs, red when that would cause a crisis. On a plaque it is one more box in the number row,
+   which draws its boxes closer to make room; under a badge it stands by itself, but not on the whole map, where a
+   finger's tap on a badge zooms in first. */
+.dm-mark {
+  padding: 1px calc(2 * var(--ui-px));
+  border-radius: calc(3 * var(--ui-px));
+  background: var(--map-pick);
+  color: var(--map-mark-text);
+  text-align: center;
+  white-space: nowrap;
+}
+.dm-mark[data-crisis] {
+  background: var(--map-mark-crisis);
+  color: var(--map-mark-crisis-text);
+}
+.dm-nums:has(.dm-mark) {
+  gap: 1px;
+}
+.dm-nums:has(.dm-mark) :is(.dm-lio, .dm-sae, .dm-stab) {
+  min-width: calc(8 * var(--ui-px));
+}
+.dm-marker > .dm-mark {
+  display: none;
+}
+.dm-world[data-form="badge"]:not([data-whole="true"]) .dm-marker > .dm-mark {
+  position: absolute;
+  top: calc(50% + var(--dm-badge-h) / 2 + calc(2 * var(--ui-px)));
+  left: 50%;
+  z-index: 2;
+  display: block;
+  font-size: var(--map-badge-size);
+  font-weight: bold;
+  line-height: 1.1;
+  pointer-events: none;
+  transform: translateX(-50%);
 }

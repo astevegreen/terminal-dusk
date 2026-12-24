@@ -55,13 +55,14 @@ function PickButton({ picks, country }: Readonly<{ picks: MapPicks | undefined; 
       data-choice={choice.text}
       disabled={off && why === undefined}
       aria-disabled={off && why !== undefined ? true : undefined}
-      title={why}
+      title={why ?? choice.note?.says}
       onClick={() => {
         if (!off) picks.answer(choice);
       }}
     >
       {choice.text}
       {why !== undefined && <span className="map-pick-why">{why}</span>}
+      {why === undefined && choice.note !== undefined && <span className="map-pick-why">{choice.note.says}</span>}
     </button>
   );
 }

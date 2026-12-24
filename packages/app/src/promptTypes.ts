@@ -1,6 +1,6 @@
 // The shared types of the decision prompts (decisionPrompts.tsx), and the one helper that reads the stack.
 import type { AnswerValue, CardId, Decision, PublicState, Frame as StackFrame, Side } from "@terminal-dusk/engine";
-import type { Unavailable } from "@terminal-dusk/host";
+import type { NoteOf, Unavailable } from "@terminal-dusk/host";
 import type { ComponentType, ReactNode } from "react";
 import type { CountryName } from "./countryChoices.ts";
 import type { CardPoints, CardRules } from "./displayText.ts";
@@ -63,6 +63,8 @@ export type PromptProps = {
    * that reason, so the player sees it and why but cannot send it: the tutorial's coach (#641) or the rules (#916).
    */
   unavailable?: Unavailable | undefined;
+  /** What a country choice costs or needs: marked on the map (game/choiceReasons.ts), explained in the thin banner. */
+  noteOf?: NoteOf | undefined;
 };
 export type PromptComponent = ComponentType<PromptProps>;
 

@@ -63,6 +63,8 @@ const GAME_PAIRS: Pair[] = [
   // Text on the sides' colours, the markers and the map's boxes.
   ...text("a side's chip, badge, box, marker", "--map-marker-text", ["--map-lio"], ["--map-sae"], ["--map-none"]),
   ...text("a plaque", "--map-marker-text", PLAQUE),
+  ...text("what a pick costs or needs", "--map-mark-text", ["--map-pick"]),
+  ...text("what a pick needs, when it causes a crisis", "--map-mark-crisis-text", ["--map-mark-crisis"]),
   ...text("the battleground mark on a plaque", "--map-battleground", PLAQUE),
   ...text("the details box", "--map-details-text", ["--map-details-fill"]),
   ...text("a region chip", "--map-chip-text", ["--map-lio"], ["--map-sae"]),
