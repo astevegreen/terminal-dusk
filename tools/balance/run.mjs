@@ -1,5 +1,5 @@
 // `node tools/balance/run.mjs [--scenario <first-deck|test-map|six-region|2025-2027>] [--games <n>] [--seed <base>]
-// [--turns <n>] [--plays <n>] [--era <id>@<turn|off>] [--numbers <file>] [--json]`: plays n seeded Easy-vs-Easy
+// [--turns <n>] [--plays <n>] [--hand <n>] [--era <id>@<turn|off>] [--numbers <file>] [--json]`: plays n seeded Easy-vs-Easy
 // games of the chosen scenario (by default the first deck's base game) and prints results by side, per-card
 // statistics, per-era card use and, on a scenario with a map, the map numbers and the region levels at each era's
 // end. See tools/balance/README.md.
@@ -14,7 +14,7 @@ import { balanceStats } from "./stats.mjs";
 export const USAGE =
   "Usage: node tools/balance/run.mjs [--scenario <first-deck, test-map, six-region or 2025-2027>] " +
   "[--games <positive whole number>] [--seed <base>] [--turns <positive whole number>] " +
-  "[--plays <positive whole number>] [--era <era id>@<positive whole number or off>]... [--numbers <file>] [--lio-tier <easy, medium or hard>] [--sae-tier <easy, medium or hard>] [--json]";
+  "[--plays <positive whole number>] [--hand <positive whole number>] [--era <era id>@<positive whole number or off>]... [--numbers <file>] [--lio-tier <easy, medium or hard>] [--sae-tier <easy, medium or hard>] [--json]";
 const DEFAULTS = { games: 200, seed: "balance", json: false };
 const VALUED = new Set([
   "--scenario",
@@ -22,6 +22,7 @@ const VALUED = new Set([
   "--seed",
   "--turns",
   "--plays",
+  "--hand",
   "--era",
   "--numbers",
   "--lio-tier",
@@ -91,9 +92,10 @@ export function parseArgs(argv) {
  * (optional) replaces the Easy AI, for tests.
  */
 export function runBalance(options, { createPlayer } = {}) {
-  const { scenario = DEFAULT_SCENARIO, games, seed, turns, plays, eras, numbers, tiers } = options;
-  const config = balanceConfig({ scenario, turns, plays, eras, numbers });
-  const setup = setupNumbers(config, scenario);
+  const { scenario = DEFAULT_SCENARIO, games, seed, turns, plays, hand, eras, numbers, tiers } = options;
+  const config = balanceConfig({ scenario, turns, plays, hand, eras, numbers });
+  // The hand size is reported only when the run changes it.
+  const setup = { ...setupNumbers(config, scenario), ...(hand === undefined ? {} : { handSize: hand }) };
   const summaries = Array.from({ length: games }, (_, i) => playBalanceGame(seed, i, config, { createPlayer, tiers }));
   // One row per card of the scenario's eras (every first-deck card on first-deck; Era 1's on the test map).
   const ofScenario = new Set(eraIdsOf(scenario));

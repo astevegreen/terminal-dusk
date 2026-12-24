@@ -1,11 +1,12 @@
-// The routes App opens that need no state of its own: the tutorial and the online screen.
+// The routes App opens that need no state of its own: the tutorial, the online screen and the developer's Test mode.
 import { pointsOf } from "./pointsOf.ts";
-import { OnlineScreen, TutorialScreen } from "./lazyScreens.tsx";
+import { OnlineScreen, TestModeScreen, TutorialScreen, VsAiScreen } from "./lazyScreens.tsx";
 import type { OnlineSetup } from "./online/OnlineScreen.tsx";
 import type { SignIn } from "./online/signIn.ts";
 import type { Timers } from "./online/timers.ts";
 import { tutorialEdition } from "./tutorial/edition.ts";
 import type { OwnedEntitlements } from "./tutorial/edition.ts";
+import { DEFAULT_TIER } from "./vsAi/difficulty.tsx";
 import type { VsAiGame } from "./vsAi/VsAiScreen.tsx";
 
 /** The tutorial as the app opens it: the Full Game's edition for an owner on this platform, otherwise the free one. */
@@ -69,6 +70,57 @@ export function onlineRoute(
       affiliation={game?.cardAffiliation}
       onBack={onBack}
       openMatch={openMatch ?? undefined}
+    />
+  );
+}
+
+/** Test mode's own screens: its fixture, and the two real games it opens, never entries on the home panel. */
+export type TestScreen = "testMode" | "testPlays" | "testHands";
+
+/**
+ * Test mode as the app opens it, and the games its buttons start against the AI: 3 plays a turn (#940), and hands of 6
+ * with 3 plays (#1106). Both are against Medium, whatever difficulty the home panel holds, are never saved, and go
+ * back to Test mode. The caller opens this only with Test mode on.
+ */
+export function testModeRoute({
+  screen,
+  onScreen,
+  clock,
+  newSeed,
+  newAiSeed,
+  testPlaysGame,
+  testHandsGame,
+}: Readonly<{
+  screen: TestScreen;
+  onScreen: (screen: TestScreen) => void;
+  clock: () => number;
+  newSeed: () => string;
+  newAiSeed: () => number;
+  testPlaysGame?: VsAiGame | undefined;
+  testHandsGame?: VsAiGame | undefined;
+}>) {
+  const game = { testMode: undefined, testPlays: testPlaysGame, testHands: testHandsGame }[screen];
+  const back = (): void => onScreen("testMode");
+  if (!game) {
+    return (
+      <TestModeScreen
+        clock={clock}
+        {...(testPlaysGame ? { onPlayThreePlays: () => onScreen("testPlays") } : {})}
+        {...(testHandsGame ? { onPlayHandsOfSix: () => onScreen("testHands") } : {})}
+      />
+    );
+  }
+  return (
+    <VsAiScreen
+      key={screen}
+      clock={clock}
+      newSeed={newSeed}
+      newAiSeed={newAiSeed}
+      game={game}
+      tier={DEFAULT_TIER}
+      onBack={back}
+      onHome={back}
+      confirmHome
     />
   );
 }

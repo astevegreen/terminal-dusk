@@ -2,8 +2,9 @@
 // game against the AI a player gets (#686), the AI's difficulty those games start with (#508), and watch links.
 import { Suspense, startTransition, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { onlineRoute, tutorialRoute } from "./appRoutes.tsx";
-import { ReplaysScreen, SettingsScreen, TestModeScreen, VsAiScreen, WatchRoute } from "./lazyScreens.tsx";
+import { onlineRoute, testModeRoute, tutorialRoute } from "./appRoutes.tsx";
+import type { TestScreen } from "./appRoutes.tsx";
+import { ReplaysScreen, SettingsScreen, VsAiScreen, WatchRoute } from "./lazyScreens.tsx";
 import { ContinueScreen } from "./home/ContinueScreen.tsx";
 import { FullGameOfferScreen } from "./home/FullGameOfferScreen.tsx";
 import { Home, isFullGameEntry } from "./home/HomeScreen.tsx";
@@ -19,7 +20,7 @@ import { PurchaseDeskContext } from "./purchases/desk.ts";
 import { tutorialEdition } from "./tutorial/edition.ts";
 import type { OwnedEntitlements } from "./tutorial/edition.ts";
 import { TutorialNudge, useTutorialNudge } from "./tutorial/tutorialNudge.tsx";
-import { DEFAULT_TIER, useAiTier } from "./vsAi/difficulty.tsx";
+import { useAiTier } from "./vsAi/difficulty.tsx";
 import type { SavedAiGame } from "./vsAi/savedGame.ts";
 import type { VsAiGame } from "./vsAi/VsAiScreen.tsx";
 
@@ -70,6 +71,8 @@ export type AppProps = {
   /** The game Test mode's playtest button opens against the Medium AI: the base game at 3 plays a turn (#940). Only
    *  reachable with `testMode` on; left out, Test mode has no such button. */
   testPlaysGame?: VsAiGame;
+  /** The same for Test mode's hands-of-6 button: hands of 6, a lead card and 3 plays (#1106). */
+  testHandsGame?: VsAiGame;
   /** True while the games above are still being fetched (#1031): the home screen shows, and anything that needs a
    *  game stays blank until they arrive. Left out, they are all here. */
   gamesPending?: boolean;
@@ -96,10 +99,11 @@ export function App({
   watch,
   testMode = false,
   testPlaysGame,
+  testHandsGame,
   gamesPending = false,
 }: Readonly<AppProps>) {
-  // "testPlays" is Test mode's own route (#940), never an entry on the home panel.
-  const [screen, setScreen] = useState<"home" | Screen | "testPlays" | "offer">("home");
+  // "testPlays" and "testHands" are Test mode's own routes (#940, #1106), never entries on the home panel.
+  const [screen, setScreen] = useState<"home" | Screen | TestScreen | "offer">("home");
   // The Full Game entry a free player tapped, whose offer the "offer" route shows (#1103).
   const [offerFor, setOfferFor] = useState<"vsAi" | "vsAiFuture">("vsAi");
   // What Continue game opened: an online game's match id, or a saved game against the AI on its entry's screen.
@@ -228,25 +232,8 @@ export function App({
         />
       );
     }
-    if (screen === "testMode" && testMode)
-      return (
-        <TestModeScreen clock={clock} {...(testPlaysGame ? { onPlayThreePlays: () => setScreen("testPlays") } : {})} />
-      );
-    if (screen === "testPlays" && testMode && testPlaysGame) {
-      // The owner's playtest is against Medium (#940), whatever difficulty the home panel holds.
-      return (
-        <VsAiScreen
-          key={screen}
-          clock={clock}
-          newSeed={newSeed}
-          newAiSeed={newAiSeed}
-          game={testPlaysGame}
-          tier={DEFAULT_TIER}
-          onBack={() => setScreen("testMode")}
-          onHome={() => setScreen("testMode")}
-          confirmHome
-        />
-      );
+    if (testMode && (screen === "testMode" || screen === "testPlays" || screen === "testHands")) {
+      return testModeRoute({ screen, onScreen: setScreen, clock, newSeed, newAiSeed, testPlaysGame, testHandsGame });
     }
     // The tutorial needs no account or entitlement: a guest plays it (#642), and an owner plays on past Era 1 (#647).
     if (screen === "tutorial") return tutorialRoute({ clock, newSeed, newAiSeed, entitlements, onHome: goHome });

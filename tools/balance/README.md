@@ -158,20 +158,23 @@ Averages are rounded to 2 decimal places and shares to 3. These numbers come fro
 scenario (a game on a map with scoring ends at the track's end or the turn limit; the default has no map, so no
 winner), so they show how the cards flow through a game, not whether the design is good.
 
-## Other turn counts, plays per turn and era arrival turns
+## Other turn counts, plays per turn, hand sizes and era arrival turns
 
 These options change only this run's games, on any scenario. No scenario file, card, or game rule changes, and
-the hand size stays the scenario's (8 on first-deck, 2 on test-map, where the host therefore refuses `--plays 2`).
+the hand size stays the scenario's (8 on first-deck, 2 on test-map, where the host therefore refuses `--plays 2`)
+unless `--hand` changes it.
 The era ids are the chosen scenario's: on `test-map`, which has only era-1, every `--era` is refused.
 
 ```
 node tools/balance/run.mjs --turns 6 --era era-3@off        # 6 turns instead of 10, era-3 left out
 node tools/balance/run.mjs --plays 1                         # 1 play per turn instead of 2
+node tools/balance/run.mjs --scenario six-region --hand 6 --plays 3  # the Test mode game of #1106
 node tools/balance/run.mjs --era era-2@3 --era era-3@5       # era-2 cards enter on turn 3, era-3 on turn 5
 node tools/balance/run.mjs --turns 3 --era era-2@2 --era era-3@off  # 3 turns, era-2 on turn 2, era-3 left out
 ```
 
-- `--turns <n>` and `--plays <n>` take a whole number, 1 or more.
+- `--turns <n>`, `--plays <n>` and `--hand <n>` take a whole number, 1 or more. A hand must hold a lead card and
+  the turn's plays, or the host refuses the run (`invalidSetup`).
 - `--era <era id>@<turn>` sets the turn on which that era's cards join the draw pile; `--era <era id>@off` leaves
   that era's cards out of the game. Use it once per era. Eras you do not name keep the base game's turns
   (era-2 on turn 4, era-3 on turn 6), so a run with fewer turns must also move or leave out the later eras. era-1
