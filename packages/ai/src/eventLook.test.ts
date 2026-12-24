@@ -1,0 +1,158 @@
+// Medium weighs what a play's event does (card overhaul, #1106): a card play is worth what it comes to, by the real
+// rules run on Medium's own guess (eventLook.ts), and so is a yes or no inside an event. The cards here are test cards.
+import { TEST_MAP_SCENARIO } from "@terminal-dusk/content";
+import { viewFor } from "@terminal-dusk/engine";
+import type { AnswerValue, CardId, Ruleset, Side, Step } from "@terminal-dusk/engine";
+import { describe, expect, it } from "vitest";
+import { mediumAnswer, scoredAnswers } from "./medium.ts";
+import { seededRandom } from "./random.ts";
+import { rollout } from "./rollout.ts";
+import { testMap } from "./test/mapGames.ts";
+import { firstWaiting } from "./test/playEasy.ts";
+import { applyTo, dealGame, ninetyCards } from "./test/testGames.ts";
+import type { TestState } from "./test/testGames.ts";
+import { MEDIUM_WEIGHTS } from "./weights/medium.ts";
+
+const QUIET = { ...MEDIUM_WEIGHTS, noise: 0 };
+const spend = (side: Side, amount: number): Step => ({ op: "spendPoints", side, amount });
+const drawThen = (value: number, then: Step[], otherwise: Step[]): Step[] => [
+  { op: "drawContingency", side: "sae", bind: "n" },
+  { op: "if", cond: { op: "atLeast", var: "n", value }, then, else: otherwise },
+];
+const ask = (then: Step[], otherwise: Step[]): Step[] => [
+  { op: "choose", who: "sae", decision: { kind: "yesNo" }, bind: "a" },
+  { op: "if", cond: { op: "yes", var: "a" }, then, else: otherwise },
+];
+
+/** Test cards by id: card i has ops i % 5 and belongs to LIO, SAE and nobody in turn. The rest have no event. */
+const EFFECTS: Record<string, Step[]> = {
+  // SAE's own, 1 op.
+  v17: [spend("sae", 5)],
+  v32: [spend("lio", 5)],
+  v47: drawThen(4, [spend("sae", 6)], []),
+  v62: [{ op: "modifier", mod: { hook: "opsValue", side: "sae", add: 3 }, duration: { kind: "turnEnd" } }],
+  v77: [{ op: "trigger", hook: "turnEnd", do: [spend("sae", 5)], duration: { kind: "turnEnd" } }],
+  // LIO's, 3 ops: the first gives LIO far more than its points are worth to SAE.
+  v19: [spend("lio", 8)],
+  // Neutral, 0 ops: yes or no for SAE.
+  v6: ask([spend("sae", 3)], []),
+  v21: ask([], [spend("sae", 3)]),
+  v36: ask([spend("lio", 3)], []),
+  v51: ask([], [spend("lio", 3)]),
+};
+const rules: Ruleset = ninetyCards("ai-look-test", "v", (i): Step[] => EFFECTS[`v${i + 1}`] ?? []);
+const card = (id: CardId) => rules.cards.find((c) => c.id === id)!;
+/** SAE's own cards with no event: 1 op, and 2 for the spare. */
+const [PLAIN, SPARE] = ["v2", "v8"];
+
+/** A test-map game with SAE to play a card, holding just `hand`, at an Escalation that brings no crisis near. */
+function saeToPlay(seed: number, hand: CardId[]): TestState {
+  const start = dealGame(rules, "ai-look", seed, 4, { firstEra: TEST_MAP_SCENARIO.firstEra!, map: testMap() });
+  const state = firstWaiting(rules, start, QUIET, seededRandom(seed), "playCardAs", "sae");
+  const others = (ids: readonly CardId[]) => ids.filter((id) => !hand.includes(id));
+  return {
+    ...state,
+    public: { ...state.public, escalation: 1, discard: others(state.public.discard), triggers: [], modifiers: [] },
+    private: {
+      lio: { ...state.private.lio, hand: others(state.private.lio.hand) },
+      sae: { ...state.private.sae, hand },
+    },
+    secret: { ...state.secret, deck: others(state.secret.deck) },
+  };
+}
+
+const play = (id: CardId, as: "event" | "points"): AnswerValue => ({ kind: "playCardAs", card: id, as });
+/** Each play's score by `card/as`, without noise. */
+function plays(state: TestState, weights = QUIET, seed = 5): Record<string, number> {
+  const scored = scoredAnswers(rules, viewFor(state, "sae"), "sae", weights, seededRandom(seed))!;
+  return Object.fromEntries(
+    scored.map(({ answer, score }) => [answer.kind === "playCardAs" ? `${answer.card}/${answer.as}` : "", score]),
+  );
+}
+const picks = (state: TestState, seed: number) =>
+  mediumAnswer(rules, viewFor(state, "sae"), "sae", MEDIUM_WEIGHTS, seededRandom(seed));
+
+/** SAE's yes or no in the neutral card `id`, played for its event on seed `seed`'s board. */
+function answerTo(id: CardId, seed: number): AnswerValue | null {
+  const state = saeToPlay(seed, [id, PLAIN]);
+  const { id: decisionId } = state.public.pending[0]!;
+  const asked = applyTo(rules, state, { decisionId, side: "sae", value: play(id, "event") }).state;
+  expect(asked.public.pending.map((d) => [d.kind, d.side])).toEqual([["yesNo", "sae"]]);
+  return picks(asked, seed);
+}
+
+describe("Medium weighs what a play's event does", () => {
+  it("the test cards are what the tests say", () => {
+    const of = (id: CardId) => [card(id).affiliation, card(id).ops];
+    expect(["v17", "v32", "v47", "v62", "v77", PLAIN].map(of)).toEqual([
+      ["sae", 1],
+      ["sae", 1],
+      ["sae", 1],
+      ["sae", 1],
+      ["sae", 1],
+      ["sae", 1],
+    ]);
+  });
+
+  it("plays its own card for an event that moves more influence than the card's points", () => {
+    for (let seed = 1; seed <= 6; seed++) {
+      expect(picks(saeToPlay(seed, ["v17", SPARE]), seed)).toEqual(play("v17", "event"));
+    }
+  });
+
+  it("never plays its own card for an event that helps the rival", () => {
+    for (let seed = 1; seed <= 6; seed++) {
+      const scores = plays(saeToPlay(seed, ["v32", PLAIN]));
+      expect(scores["v32/points"]! - scores["v32/event"]!).toBeGreaterThan(MEDIUM_WEIGHTS.noise);
+      expect(scores["v32/event"]!).toBeLessThan(scores[`${PLAIN}/event`]!);
+    }
+  });
+
+  it("leaves a rival's card whose event outweighs its points, though it has more of them", () => {
+    for (let seed = 1; seed <= 6; seed++) {
+      const state = saeToPlay(seed, ["v19", PLAIN, SPARE]);
+      expect(card("v19").ops).toBeGreaterThan(card(PLAIN).ops);
+      const scores = plays(state);
+      expect(scores[`${PLAIN}/points`]! - scores["v19/points"]!).toBeGreaterThan(MEDIUM_WEIGHTS.noise);
+    }
+  });
+
+  it("answers yes when yes helps it or no hurts it, and no the other way round", () => {
+    for (let seed = 1; seed <= 6; seed++) {
+      const answers = ["v6", "v51", "v21", "v36"].map((id) => answerTo(id, seed));
+      expect(answers).toEqual([true, true, false, false].map((yes) => ({ kind: "yesNo", yes })));
+    }
+  });
+
+  it("weighs an event's draw by the numbers left in the deck, whatever order they lie in or Medium guesses", () => {
+    const state = saeToPlay(2, ["v47", PLAIN]);
+    const worth = (left: number[], order: number[], seed: number): number => {
+      const contingency = { ...state.public.contingency, sae: { cards: [2, 2, 3, 3, 5, 5, 5, 5], left } };
+      const secret = { ...state.secret, contingency: { ...state.secret.contingency, sae: order } };
+      return plays({ ...state, public: { ...state.public, contingency }, secret }, QUIET, seed)["v47/event"]!;
+    };
+    const even = [1, 2, 3].map((seed) => worth([2, 2, 5, 5], [2, 2, 5, 5], seed));
+    const turned = [1, 2, 3].map((seed) => worth([2, 2, 5, 5], [5, 5, 2, 2], seed));
+    for (const w of [...even, ...turned]) expect(w).toBeCloseTo(even[0]!);
+    const [never, always] = [worth([2, 2, 3, 3], [2, 2, 3, 3], 1), worth([5, 5, 5, 5], [5, 5, 5, 5], 1)];
+    expect(always).toBeGreaterThan(never);
+    expect(even[0]!).toBeCloseTo((never + always) / 2);
+  });
+
+  it("values what an event leaves in force: points on the plays to come, and what happens at the turn's end", () => {
+    const state = saeToPlay(3, ["v62", "v77", PLAIN, SPARE]);
+    const pub = { ...state.public, playsPerTurn: 3, playsMade: 1 };
+    const scores = plays({ ...state, public: pub });
+    expect(scores["v62/event"]!).toBeGreaterThan(scores[`${PLAIN}/event`]!);
+    expect(scores["v77/event"]!).toBeGreaterThan(scores[`${PLAIN}/event`]!);
+  });
+
+  it("the look is off inside Hard's playouts: they go the same way with it set or not", () => {
+    for (let seed = 1; seed <= 4; seed++) {
+      const state = saeToPlay(seed, ["v17", "v19", PLAIN, SPARE]);
+      const run = (events: number) =>
+        rollout(rules, state, "sae", play(PLAIN, "points"), { ...QUIET, events }, 2, seededRandom(seed));
+      expect(run(1)).toEqual(run(0));
+    }
+  });
+});
