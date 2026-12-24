@@ -55,9 +55,12 @@ function useOf({ step, places }: Spend): { rules: string; player: string } {
   return { rules: "on actions", player: "to use" };
 }
 
-/** Who the player text says gets the points: the side; both; or, on a card that asks both sides, only a role. */
 const NAMED = (side: string): string => `(?:${side}|(?:LIO|SAE), then (?:LIO|SAE),|[Ee]ach side)`;
-const ROLE = "(?:[Tt]hat side|[Ii]ts rival|[Ee]ach side|[Tt]he other side|[Ii]t)";
+const ROLE =
+  "(?:[Tt]hat side|[Ii]ts rival|[Ee]ach side|[Tt]he other(?: side)?|[Tt]he side that [a-z ]+|[Aa] backer|[Ii]t)";
+
+/** Who a player text says a step is for, as a pattern: the side, or both; on a card that asks both sides, a role. */
+export const whoSaid = (side: "lio" | "sae", asksBoth: boolean): string => (asksBoth ? ROLE : NAMED(SIDE[side]));
 
 /**
  * How one spend reads, its limits included, as patterns: in the exact rules text, and in the card face's plainer words.
@@ -69,9 +72,9 @@ export function spendPatterns(spend: Spend, asksBoth: boolean): { rules: RegExp;
   const use = useOf(spend);
   const plural = amount === 1 ? "" : "s";
   const end = `${limitWords(spend.step)}(?=[.;)]|, (?:then|and)\\b|$)`;
-  const who = asksBoth ? ROLE : NAMED(SIDE[side]);
+  const who = whoSaid(side, asksBoth);
   return {
-    rules: new RegExp(`\\b${SIDE[side]} spends ${amount} point${plural} ${use.rules}${end}`, "g"),
-    player: new RegExp(`\\b${who} gets ${amount} (?:more )?point${plural} ${use.player}${end}`, "g"),
+    rules: new RegExp(`\\b${SIDE[side]} spends ${amount} point${plural} ${use.rules}${end}`),
+    player: new RegExp(`\\b${who} gets ${amount} (?:more )?point${plural} ${use.player}${end}`),
   };
 }

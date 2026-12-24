@@ -4,6 +4,7 @@
 import type { Step } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { FIRST_DECK_CARDS } from "./firstDeckRules.ts";
+import { wrongPhrases } from "./test/phrases.ts";
 import { limitWords, POINTS_SAID, spendPatterns, spendsIn, SWING_ONLY } from "./test/spendWords.ts";
 
 type Texts = { id: string; effect: unknown; text: { rules: string; playerText?: string | undefined } };
@@ -12,25 +13,23 @@ type Texts = { id: string; effect: unknown; text: { rules: string; playerText?: 
 const LIMITED =
   /\bpoints? (?:to use(?: on one action)?|(?:for )?placing influence|on one action|on actions) in\b|at most 1 in each country|at no added cost/;
 
-/**
- * What is wrong with how `card` says its spends' limits: "missing" for a limit that a text leaves out, cuts short or
- * changes, and "false" for a limit left over in a text once every spend's own is taken out.
- */
+/** What is wrong with how `card` says its spends' limits: "rules: missing", "player: false" and so on (phrases.ts). */
 function wrongLimits(card: Texts): string[] {
   const asksBoth = JSON.stringify(card.effect).includes('"who":"both"');
-  const wrong: string[] = [];
-  let { rules } = card.text;
-  let player = card.text.playerText ?? "";
-  for (const spend of spendsIn(card.effect).filter(({ step }) => limitWords(step) !== "")) {
-    const said = spendPatterns(spend, asksBoth);
-    if (card.text.rules.search(said.rules) < 0) wrong.push("rules: missing");
-    if ((card.text.playerText ?? "").search(said.player) < 0) wrong.push("player: missing");
-    rules = rules.replace(said.rules, "");
-    player = player.replace(said.player, "");
-  }
-  if (LIMITED.test(rules)) wrong.push("rules: false");
-  if (LIMITED.test(player)) wrong.push("player: false");
-  return wrong;
+  const said = spendsIn(card.effect)
+    .filter(({ step }) => limitWords(step) !== "")
+    .map((spend) => spendPatterns(spend, asksBoth));
+  const rules = wrongPhrases(
+    card.text.rules,
+    said.map((s) => s.rules),
+    LIMITED,
+  );
+  const player = wrongPhrases(
+    card.text.playerText ?? "",
+    said.map((s) => s.player),
+    LIMITED,
+  );
+  return [...rules.map((w) => `rules: ${w}`), ...player.map((w) => `player: ${w}`)];
 }
 
 const spend = (fields: object): Step => ({ op: "spendPoints", side: "lio", amount: 2, ...fields }) as Step;
@@ -108,6 +107,16 @@ describe("the words of a spend's limits", () => {
     expect(wrongLimits(said(" in Ukraine"))).toEqual(["rules: false", "player: false"]);
   });
 
+  it("fails a text that gives a spend without a limit the very words of one that has it", () => {
+    const effect = [spend({ in: { countries: ["poland"] } }), spend({})];
+    const rules = "LIO spends 2 points on one action in Poland.";
+    const player = "LIO gets 2 points to use on one action in Poland.";
+    expect(wrongLimits(card(effect, `${rules} ${rules}`, `${player} ${player}`))).toEqual([
+      "rules: false",
+      "player: false",
+    ]);
+  });
+
   it("takes a further spend's '1 more point', and a role for the spender only on a card that asks both sides", () => {
     const step = spend({ amount: 1, in: { countries: ["poland"] } });
     const rules = "LIO spends 1 point on actions in Poland.";
@@ -115,6 +124,8 @@ describe("the words of a spend's limits", () => {
     expect(wrongLimits(card([step], rules, "LIO gets 1 more point to use in Poland."))).toEqual([]);
     const role = "Both sides secretly choose whether to sign. That side gets 1 point to use in Poland.";
     expect(wrongLimits(card([both, step], rules, role))).toEqual([]);
+    const refused = role.replace("That side", "The side that refused");
+    expect(wrongLimits(card([both, step], rules, refused))).toEqual([]);
     expect(wrongLimits(card([step], rules, "That side gets 1 point to use in Poland."))).toContain("player: missing");
   });
 
