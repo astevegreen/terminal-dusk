@@ -2,7 +2,8 @@
 // the learner's points can win now, the regions Escalation has closed, and what Credibility still asks. Worked out from
 // the learner's view with the engine's own helpers, never GameState (hard rule 2).
 import { controller, credibilityRequired, isBattleground, isRegionClosed, placementCost } from "@terminal-dusk/engine";
-import type { CountryId, PlayerView, PublicState, Side } from "@terminal-dusk/engine";
+import type { CountryId, Decision, PlayerView, PublicState, Side } from "@terminal-dusk/engine";
+import { flatCostOf, oncePerCountryOf } from "../flatCost.ts";
 import type { Frame } from "../types.ts";
 
 /** One step of Escalation below the crisis at 6 (docs/design/map-and-points.md, "Escalation"). */
@@ -14,14 +15,19 @@ function withOneMore(pub: PublicState, side: Side, country: CountryId): PublicSt
   return { ...pub, influence };
 }
 
-/** How much more influence gives `side` control of `country` for at most `points`; null when it can't, or has it. */
-function needsToWin(pub: PublicState, side: Side, country: CountryId, points: number): number | null {
+/**
+ * How much more influence gives `side` control of `country` with the points of `decision`, a placing; null when it
+ * can't, or has it. Its card may place at a flat cost, or only once in each country.
+ */
+function needsToWin(pub: PublicState, side: Side, country: CountryId, decision: Decision): number | null {
+  const { points } = decision.options as { points: number };
+  const most = oncePerCountryOf(decision) ? 1 : Infinity;
   let now = pub;
   let left = points;
   for (let placed = 0; ; placed += 1) {
     if (controller(now, country) === side) return placed === 0 ? null : placed;
-    const cost = placementCost(now, side, country);
-    if (cost === null || cost > left) return null;
+    const cost = placementCost(now, side, country, flatCostOf(decision));
+    if (cost === null || cost > left || placed >= most) return null;
     left -= cost;
     now = withOneMore(now, side, country);
   }
@@ -37,12 +43,12 @@ export type InReach = { id: CountryId; name: string; needs: number };
 export function inReach(frame: Frame, side: Side, preferred: CountryId): InReach | null {
   const { decision, view } = frame;
   if (decision?.kind !== "placeInfluence" || decision.side !== side) return null;
-  const { points, countries } = decision.options as { points: number; countries: CountryId[] };
+  const { countries } = decision.options as { countries: CountryId[] };
   const open = (view.public.map?.countries ?? []).filter(
     (c) => countries.includes(c.id) && isBattleground(view.public, c.id),
   );
   const won = open.flatMap((c) => {
-    const needs = needsToWin(view.public, side, c.id, points);
+    const needs = needsToWin(view.public, side, c.id, decision);
     return needs === null ? [] : [{ id: c.id, name: c.name, needs }];
   });
   return won.find((c) => c.id === preferred) ?? won[0] ?? null;

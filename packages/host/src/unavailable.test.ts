@@ -1,6 +1,6 @@
 // Why a choice cannot be sent (#916): "Not enough points" for a placing the points left do not pay for, and a closed
 // region's line for a realignment or an intervention there, worked out from the frame alone.
-import type { CountryId, Decision, PublicState } from "@terminal-dusk/engine";
+import type { CountryId, Decision, PublicState, Step } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { firstDeckRuleset, sixRegionMapConfig } from "./firstDeck.ts";
 import { hostCreate } from "./hostCreate.ts";
@@ -51,6 +51,11 @@ describe("a placing the points left do not pay for", () => {
     expect(unavailableIn(frameWith(placing(2), 0, rivalHolds))({ kind: "placeInfluence", country })).toBeNull();
     expect(unavailableIn(frameWith(placing(1), 0))({ kind: "placeInfluence", country })).toBeNull();
   });
+
+  it("says nothing with 1 point left when the card's points place at a flat cost", () => {
+    const flat = decide("placeInfluence", { points: 1, countries: [country], flatCost: true });
+    expect(unavailableIn(frameWith(flat, 0, rivalHolds))({ kind: "placeInfluence", country })).toBeNull();
+  });
 });
 
 describe("a region Escalation closed", () => {
@@ -82,5 +87,12 @@ describe("a region Escalation closed", () => {
     expect(closedChoices(frameWith(menu, 3)).length).toBeGreaterThan(0);
     expect(closedChoices(frameWith(decide("placeInfluence", { points: 2, countries: [] }), 5))).toEqual([]);
     expect(closedChoices(frameWith(realign, 2))).toEqual([]);
+  });
+
+  it("lists none that the card's own limit leaves out: they would stay closed to it at any Escalation", () => {
+    const limited: Step = { op: "spendPoints", side: "lio", amount: 2, in: { countries: [inRegion(second)] } };
+    const stack: Frame["view"]["public"]["stack"] = [{ kind: "program", steps: [limited], next: 0, vars: [] }];
+    const listed = closedChoices(frameWith(realign, 4, { stack }));
+    expect(listed).toEqual([{ country: inRegion(second), why: closedLine(4) }]);
   });
 });

@@ -2,6 +2,9 @@
 
 Status: a measure, not a rule. Owner, 5 Dec 2026, in chat (#922): try 3 plays a turn as a playtest option first (the dev server's Test mode against Medium); the real game stays at 2 plays (owner, 21 Nov 2026, docs/design/core-loop.md). The measure itself merged in #938 (commit 738d916d).
 
+Since 24 Dec 2026 (#1106) Test mode also has "Test: hands of 6, 3 plays": the same playtest with hands of 6. The numbers
+below are for hands of 8 only.
+
 The first-player report (4 Dec 2026, design question 5) found that with an opening card and 2 more plays from a hand
 of 8, a side can nearly always avoid playing a rival's card. The owner chose to try an opening card and 3 more (4 of 8) in AI-against-AI games first. This is that measure. Nothing in the game changed: no scenario, card or rule, and the
 AI is not tuned for 3 plays.

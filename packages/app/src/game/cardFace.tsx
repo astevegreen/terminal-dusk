@@ -6,8 +6,11 @@
 // up to the room between the status strip and the hand strip, and never scrolls inside: a longer text gets a wider
 // card and smaller type (cardFace.css, by `data-length`). The face has no hooks, so the hook-free test walkers reach
 // its buttons. A card with a short player text (#917) shows it in place of the rules text, which stays one tap away
-// behind a native "Full rules" control (#918): the same everywhere a face appears.
+// behind a native "Full rules" control (#918): the same everywhere a face appears. Its era, badges and history note
+// show too (#1106).
 import type { CardId } from "@terminal-dusk/engine";
+import { firstDeckCardDetails } from "@terminal-dusk/host/card-details";
+import type { CardDetails } from "@terminal-dusk/host/card-details";
 import { createContext, memo, useContext } from "react";
 import type { ReactNode } from "react";
 import { firstDeckCardPlayerText } from "@terminal-dusk/host/first-deck";
@@ -45,50 +48,104 @@ function CardPicture({ chip, art }: Readonly<{ chip: StripChip; art: CardArt | u
   );
 }
 
+/** The card's era and badges, in words: beside its name, or under it when they don't fit (#1106). */
+function FaceAbout({ about }: Readonly<{ about: CardDetails }>) {
+  return (
+    <div className="card-about">
+      <span className="card-era">{about.era}</span>
+      {about.badges.length > 0 && (
+        <ul className="card-badges" aria-label="Badges">
+          {about.badges.map((badge) => (
+            <li key={badge}>{badge}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/** The face's first line: the card's points, name and side, then its era and badges when the game knows them. */
+function FaceHead({ chip, about }: Readonly<{ chip: StripChip; about: CardDetails | undefined }>) {
+  const head = (
+    <p className="lifted-head">
+      <ChipPoints chip={chip} />
+      <span className="hand-card-name">{chip.name}</span>
+      <span className="lifted-side">{`${sideWord(chip.side)} card`}</span>
+    </p>
+  );
+  if (about === undefined) return head;
+  return (
+    <div className="card-head">
+      {head}
+      <FaceAbout about={about} />
+    </div>
+  );
+}
+
 /**
- * The face's text (#918): the card's player text, with the exact rules text behind one "Full rules" control, when it
- * has both; else its rules text in full, as before; nothing when the game gives no rules text. The control belongs
- * to `card`: another card on the same face starts with it closed.
+ * The face's text (#918): the card's player text, or its rules text in full when it has none, and under it one row of
+ * disclosures (#1106): its history note, and its exact rules text behind a player text. They share a name, so one is
+ * open at a time. The row belongs to `card`: another card on the same face starts with both closed.
  */
 function FaceText({
   card,
   rules,
   player,
-}: Readonly<{ card: string; rules: string | undefined; player: string | undefined }>) {
-  if (rules === undefined) return null;
-  if (player === undefined) return <p className="hand-card-rules">{rules}</p>;
+  history,
+}: Readonly<{ card: string; rules: string | undefined; player: string | undefined; history: string | undefined }>) {
+  const name = `card-more-${card}`;
   return (
     <>
-      <p className="card-player-text">{player}</p>
-      <details key={card} className="card-rules-full">
-        <summary>Full rules</summary>
-        <p className="hand-card-rules">{rules}</p>
-      </details>
+      {player === undefined ? (
+        rules !== undefined && <p className="hand-card-rules">{rules}</p>
+      ) : (
+        <p className="card-player-text">{player}</p>
+      )}
+      {(history !== undefined || player !== undefined) && (
+        <div key={card} className="card-more">
+          {history !== undefined && (
+            <details name={name} className="card-history">
+              <summary>History</summary>
+              <p className="card-history-text">{history}</p>
+            </details>
+          )}
+          {player !== undefined && (
+            <details name={name} className="card-rules-full">
+              <summary>Full rules</summary>
+              <p className="hand-card-rules">{rules}</p>
+            </details>
+          )}
+        </div>
+      )}
     </>
   );
 }
 
 /**
- * A card's whole face: its picture, its points, name and side, why its points now are not the printed ones (#914),
+ * A card's whole face: its picture, its points, name and side, its era and badges (#1106), why its points now are not the printed ones (#914),
  * its player text with its exact rules text one tap away, or its rules text in full, when the game has it (#918), and
  * `children` under the text, the buttons for this card (none, or Close, when no decision waits on it). The player
- * text comes from the first deck unless `playerText` says otherwise; it shows only beside a rules text.
+ * text comes from the first deck unless `playerText` says otherwise; it shows only beside a rules text. The era,
+ * badges and history note come from the first deck too, unless `about` says otherwise.
  */
 export function CardFace({
   chip,
   rules,
   playerText = firstDeckCardPlayerText,
+  about = firstDeckCardDetails,
   art,
   children,
 }: Readonly<{
   chip: StripChip;
   rules: CardRules | undefined;
   playerText?: CardPlayerText;
+  about?: (card: CardId) => CardDetails | undefined;
   art?: CardArt | undefined;
   children?: ReactNode;
 }>) {
   const text = rules?.(chip.card);
   const player = text === undefined ? undefined : playerText(chip.card);
+  const details = about(chip.card);
   return (
     <div
       className="card-face"
@@ -97,15 +154,11 @@ export function CardFace({
     >
       <CardPicture chip={chip} art={art} />
       <div className="card-body">
-        <p className="lifted-head">
-          <ChipPoints chip={chip} />
-          <span className="hand-card-name">{chip.name}</span>
-          <span className="lifted-side">{`${sideWord(chip.side)} card`}</span>
-        </p>
+        <FaceHead chip={chip} about={details} />
         {chip.why !== undefined && (
           <p className="card-points-why" data-testid="points-why">{`Points now ${chip.points}: ${chip.why}`}</p>
         )}
-        <FaceText card={chip.card} rules={text} player={player} />
+        <FaceText card={chip.card} rules={text} player={player} history={details?.history} />
         {children}
       </div>
     </div>

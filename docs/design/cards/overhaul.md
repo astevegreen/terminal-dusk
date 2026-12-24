@@ -5,7 +5,9 @@ The eleven answers and the roster below were decided by the owner on 24 December
 #1106; the measurements on that issue stay as evidence.
 
 **Nothing here is built yet.** [deck-plan.md](deck-plan.md) and the era files describe the cards as they play today. Each
-era's file changes when the owner approves that era's new cards.
+era's file changes card by card, as the new cards are built.
+
+**Era 1 is approved** (owner, 24 Dec 2026): its 29 cards are in [overhaul-era-1.md](overhaul-era-1.md).
 
 ## The eleven answers
 
@@ -82,8 +84,8 @@ good deal. The numbers of cards that go out are never used again.
 These are how the drafts are written, from the plan the owner approved in direction; they are not the owner's own words.
 The owner judges the result by approving each era.
 
-- **Drafts first.** Each era is drafted in `docs/proposals/card-overhaul/`, and the owner approves the whole era. Only then
-  does it move into that era's file here and get built.
+- **Drafts first.** Each era is drafted in `docs/proposals/card-overhaul/`, and the owner approves the whole era. It then
+  moves here, as `overhaul-era-1.md` did, and each card goes into its era's file when it is built.
 - **A choice is a real choice.** Each answer is the better one on some boards. The score is one shared track, so only the
   gap between the two sides counts, and each draft shows that sum.
 - **No two cards in an era do the same thing,** not even with the sides swapped.

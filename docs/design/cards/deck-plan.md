@@ -10,6 +10,7 @@ cards, and it wins where this file differs. This file describes the deck as it p
 ## Index
 
 - [overhaul.md](overhaul.md): the card overhaul's answers, new roster and rules (24 Dec 2026)
+- [overhaul-era-1.md](overhaul-era-1.md): the overhaul's 29 Era 1 cards, approved and not built yet
 - [era-1.md](era-1.md): 29 cards, 1991 to 9/11
 - [era-2.md](era-2.md): 30 cards, 9/11 to the 2008 crash
 - [era-3.md](era-3.md): 31 cards, 2008 to 2025, plus 6 optional roles-only "future" cards (2025-2027)
@@ -140,6 +141,21 @@ is nothing to decide. Variables are `v` (an answer) and `d` (a draw); a second o
 
 Steps separated by `;` are listed in order in `effect`. Braces nest.
 
+A `spend` may carry limits after its amount, in this order (#1106; no card uses one yet), for example
+`spend lio 2 in countries(poland, ukraine) place only once per country flat cost`:
+
+- `in regions(europe, americas)`: `"in": { "regions": ["europe", "americas"] }`. The points go only to countries of
+  these regions, whether they place, intervene or realign.
+- `in countries(poland, ukraine)`: `"in": { "countries": ["poland", "ukraine"] }`. Only to these countries; a step
+  names regions or countries, never both. The ids are the six-region map's, and `pnpm content:check` refuses others.
+- `place only`: `"placeOnly": true`. The points only place influence: no intervention and no realignment.
+- `once per country`: `"oncePerCountry": true`. At most 1 influence in each country; needs `place only`.
+- `flat cost`: `"flatCost": true`. Each influence costs 1, where the rival is in control too; needs `place only`.
+
+A limit only narrows: the side still needs reach to place, and a closed region still takes no intervention or
+realignment. Points that nothing open can take are lost and the card goes on. An Ops swing changes these points like
+any other event points.
+
 Rules-text templates (the rules text says exactly what the JSON does; one sentence per step, in order):
 
 - `marker "x" lasting`: _Lasting: X._ (the label with its first letter a capital, e.g. _Lasting: One country, two
@@ -148,6 +164,10 @@ Rules-text templates (the rules text says exactly what the JSON does; one senten
   lasting tags other cards check; a plain `marker "x"` is not used in cards (it would only log a label the card
   never names), and a branch that does nothing reads _nothing happens_.
 - `spend lio 2`: _LIO spends 2 points._ (the step only records a `pointsSpent` event today; Owner question 7)
+- A `spend` with limits says them all, after what the points are for (`packages/content/src/test/spendWords.ts` builds the
+  exact words, and a test compares them): _LIO spends 2 points on one action in Poland or Ukraine._ / `place only`: _LIO
+  spends 2 points placing influence in Europe_ / then `once per country`: _, at most 1 in each country_ / then
+  `flat cost`: _, at no added cost where SAE is in control_.
 - `draw lio -> d`: _Draw from LIO's Contingency deck._ then _If the result is 4 or more, ...; otherwise ..._
 - `add d +1`: _Add 1 to the result._
 - `ask lio "Q?"`: _LIO chooses: Q If yes, ... If no, ..._ / `ask both`: _Each side chooses: Q LIO, yes: ...; no: ... SAE, yes: ...; no: ..._
@@ -168,6 +188,8 @@ and Escalation moves (`packages/content/src/playerText.test.ts` checks them). It
 - Say what happens first, in play order, in the plainer words the owner approved for every card on 24 Dec 2026. A spend:
   _LIO gets 1 point to use._ / _LIO gets 2 points to use on one action._ / a further one, _LIO gets 1 more point to
   use._ / at the end of the turn, _LIO gets 1 point for placing influence._ Never "spends 1 point".
+- A spend with limits: _LIO gets 2 points to use on one action in Poland or Ukraine._ / _LIO gets 3 points for placing
+  influence in Europe, at most 1 in each country._ / _..., at no added cost where SAE is in control._
 - A choice: _SAE chooses whether to protest._ then _Yes: ... No: ..._; a choice for both sides: _Both sides secretly
   choose whether to ratify._ A step after the answers that happens whatever the answer starts _Either way,_ (or
   _Whatever the draw,_ after a draw, _Whoever plays this,_ after a _When LIO plays this:_ step), so it never reads as
@@ -193,7 +215,7 @@ and Escalation moves (`packages/content/src/playerText.test.ts` checks them). It
 
 Facts every builder must know (engine, not design):
 
-- A `spendPoints` amount is changed by the `opsValue` modifiers in force when the step runs (stack.ts). Every card
+- A `spendPoints` amount is changed by the `opsValue` modifiers in force when the step runs (actionMenu.ts). Every card
   here puts its `spend` steps before its `mod` steps on the same side, so a card's own modifier never shrinks its
   own spend; the test for each card plays it first in a fresh scenario so no earlier modifier applies.
 - A `min 1` modifier floors a spend of 1 at 1, so every `on turnEnd { spend side 1 }` is safe whether the turn's

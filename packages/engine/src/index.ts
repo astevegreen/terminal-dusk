@@ -20,6 +20,7 @@ export type { RegionLevel, RegionStanding } from "./scoring.ts";
 export { seedHash } from "./sha256.ts";
 export { techRaceCost, techStepPowers } from "./techRace.ts";
 export type { TechPower } from "./techRace.ts";
+export { insideSpendLimit } from "./spendLimit.ts";
 export { DECKS, SIDES } from "./types.ts";
 export { verifyGame } from "./verifyGame.ts";
 export { hiddenPart, reconstruct, viewFor } from "./views.ts";
