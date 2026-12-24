@@ -65,7 +65,7 @@ describe("the opening's boxes clear once the learner has done what they ask", ()
     const theirs = shown.filter((s) => s.placedBySae);
     expect(shown.find((s) => s.asked === "placeInfluence")!.box).toBe("placing");
     expect(theirs.length).toBeGreaterThan(0);
-    for (const s of theirs) expect(s.box).toBeNull();
+    for (const s of theirs) expect(s.box).toBe(s.asked === "chooseCard" ? "lead-card" : null);
   });
 
   it("the placing and lead-card boxes come when SAE wins the bid and places first", () => {
