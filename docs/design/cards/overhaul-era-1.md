@@ -54,6 +54,8 @@ Europe, so moving it can be the reason for an answer.
 
 ## Notation
 
+Each card's heading gives its exact name, year included.
+
 The **Playable** line uses the notation of [deck-plan.md](deck-plan.md) and the new steps:
 
 | Notation                                   | Means                                                                    |
@@ -66,8 +68,7 @@ The **Playable** line uses the notation of [deck-plan.md](deck-plan.md) and the 
 | `escalate +1`                              | Escalation rises by 1 (the `escalate` step today's cards already use)    |
 
 **No step from the "on demand" list is needed.** One small thing for the builder: LIO's Resilient institutions sets a 1
-aside unless that 1 is LIO's best result, and today the engine can only judge that for points. It should learn fixed
-influence and score moves too, for South Africa Votes.
+aside unless that 1 is LIO's best result, and today the engine can only judge that for points. It should learn fixed influence too, for South Africa Votes, whose one draw settles both sides' answers and carries no `madeFor`.
 
 ## LIO (10)
 
@@ -87,7 +88,7 @@ influence and score moves too, for South Africa Votes.
 - **Event:** Ukraine gives up the Soviet nuclear weapons on its soil, the world's third-largest stock, for a promise.
 - **Design:** LIO gains ground in Ukraine and Kazakhstan. SAE keeps its word for a free point and a calmer world, or breaks it and hits Ukraine.
 - **Playable:** `influence lio +2 in ukraine; influence lio +1 in kazakhstan; ask sae "Honour the assurances?" -> v; if yes v { spend sae 1; escalate -1 } else { marker "hollow assurance" lasting; influence lio -1 in ukraine }`
-- **Card text:** LIO adds 2 influence in Ukraine and 1 in Kazakhstan. Then SAE chooses whether to honour the assurances. Yes: SAE gets 1 point to use, and Escalation drops by 1. No: LIO loses 1 influence in Ukraine. Lasting: Hollow assurance.
+- **Card text:** LIO adds 2 influence in Ukraine and 1 in Kazakhstan. Then SAE chooses whether to honour the assurances. Yes: SAE gets 1 point to use, and Escalation drops by 1. No: LIO loses 1 influence in Ukraine, and Lasting: Hollow assurance.
 - **The choice (SAE):** yes +1.5, a free point; no +1, the loss in Ukraine, and an easier Crimea in Era 3. "No" wins when it breaks LIO's hold on Ukraine, as it does when both sides started with nothing there. "Yes" wins when Ukraine is settled, or when a calmer world reopens a region SAE wants to act in.
 - **Points:** LIO 1.75 (3 - 1.25).
 - **History:** On 5 December 1994 the United States, the United Kingdom and Russia gave Ukraine, Belarus and Kazakhstan security assurances in return for giving up the Soviet nuclear weapons left on their territory. Russia seized Crimea from Ukraine in 2014.
@@ -252,7 +253,7 @@ influence and score moves too, for South Africa Votes.
 - **Event:** Russia and China turn border talks into a regional club.
 - **Design:** SAE builds up its Asian neighbours, the club's first members and two that joined later, and chooses how to spread the points.
 - **Playable:** `spend sae 4 in countries(kazakhstan, kyrgyzstan, tajikistan, pakistan, india) place only`
-- **Card text:** SAE gets 4 points for placing influence in Kazakhstan, Kyrgyzstan, Tajikistan, Pakistan and India only.
+- **Card text:** SAE gets 4 points for placing influence in Kazakhstan, Kyrgyzstan, Tajikistan, Pakistan or India.
 - **Points:** SAE 3.2 (4 x 0.8).
 - **History:** China, Russia, Kazakhstan, Kyrgyzstan and Tajikistan met in Shanghai on 26 April 1996 to build military trust along their borders. With Uzbekistan they founded the Shanghai Cooperation Organisation there on 15 June 2001. India and Pakistan joined it in June 2017.
 - **Theme:** alliances
@@ -299,8 +300,8 @@ influence and score moves too, for South Africa Votes.
 - **Event:** North Korea starts unloading fuel that could give it bomb material, and Washington draws up plans to strike.
 - **Design:** LIO buys a deal that props up the North, or stands firm and worries its own allies.
 - **Playable:** `influence sae +1 in north-korea; ask lio "Make a deal?" -> v; if yes v { influence sae +1 in north-korea; escalate -1 } else { influence lio -1 in japan; influence sae +1 in south-korea; escalate +1; marker "Korean Crisis" lasting }`
-- **Card text:** SAE adds 1 influence in North Korea. Then LIO chooses whether to make a deal. Yes: SAE adds 1 more there, and Escalation drops by 1. No: LIO loses 1 influence in Japan, SAE adds 1 in South Korea, and Escalation rises by 1. Lasting: Korean Crisis.
-- **The choice (LIO):** yes -1; no -0.75 when LIO has nothing in Japan, as in half the games, and -1.75 when it has, and a worse test in Era 2. "Yes" wins when LIO leans on Japan, or wants a calmer world. "No" wins when it has nothing to lose there, or when one more would give SAE North Korea.
+- **Card text:** SAE adds 1 influence in North Korea. Then LIO chooses whether to make a deal. Yes: SAE adds 1 more there, and Escalation drops by 1. No: LIO loses 1 influence in Japan, SAE adds 1 in South Korea, Escalation rises by 1, and Lasting: Korean Crisis.
+- **The choice (LIO):** yes -1; no -0.75 when LIO has nothing in Japan, as in half the games, and -1.75 when it has, and a worse test in Era 2. "Yes" wins when LIO leans on Japan, or wants a calmer world. "No" wins when it has nothing to lose there, or when one more would give SAE North Korea. At Escalation 5, "no" is a crisis for whichever side played the card.
 - **Points:** SAE 2.1 (1 + 1.1).
 - **History:** In 1994 North Korea removed fuel from its Yongbyon reactor, and the United States prepared plans for a strike. Under the Agreed Framework of 21 October 1994 the North froze its reactors in return for fuel oil and two new ones. The deal collapsed in 2002, and North Korea tested a bomb in 2006.
 - **Theme:** arms
@@ -317,7 +318,7 @@ natural lead cards, and good plays when the board suits the side that holds one.
 - **Event:** Radio calls for murder for a hundred days, and the world looks away.
 - **Design:** Only a side that sends help gains anything, and helping costs it the turn. After Mogadishu, it costs LIO more.
 - **Playable:** `ask both "Send help?" -> v; if yes v[lio] { influence lio +1 in rwanda; if has "intervention fatigue" { mod lio -2 min 1 (turn) } else { mod lio -1 min 1 (turn) } }; if yes v[sae] { influence sae +1 in rwanda; mod sae -1 min 1 (turn) }`
-- **Card text:** Both sides secretly choose whether to send help. Help: that side adds 1 influence in Rwanda, then gets 1 point fewer each time it spends points this turn (never below 1). If Intervention fatigue is lasting, LIO gets 2 points fewer each time instead.
+- **Card text:** Both sides secretly choose whether to send help. Help: that side adds 1 influence in Rwanda, then gets 1 point fewer each time it spends points this turn (never below 1). If Intervention fatigue is lasting and LIO helps, LIO gets 2 points fewer each time instead.
 - **The choice (both):** help from -1 early in the turn to +1 at its end (1 influence, less 0 to 2 points; more for LIO with Intervention fatigue); stay out 0. "Help" wins late in the turn, or when Rwanda, which 1 influence can take, decides Africa. "Stay out" wins early, or when the region is settled.
 - **Points:** even.
 - **History:** Between April and July 1994 an estimated 500,000 to 800,000 people, mostly Tutsi, were murdered in Rwanda, urged on by the radio station RTLM. In April the UN cut its force there from about 2,500 troops to 270.
@@ -346,7 +347,7 @@ natural lead cards, and good plays when the board suits the side that holds one.
 - **Points:** about even (LIO 1.5, SAE 1.6).
 - **History:** On 17 August 1998 Russia devalued the ruble and defaulted on its domestic debt. The shock led to a 3.6 billion dollar rescue of the hedge fund Long-Term Capital Management that September.
 - **Theme:** finance
-- **Changed:** the draw goes out. "Default" was better by about 1 point; the two are now even.
+- **Changed:** the draw goes out. "Default" was better by about 1 point; the two are now close.
 
 ### e1-neu-004 · Test Ban Treaty 1996 · neutral · Ops 2
 
