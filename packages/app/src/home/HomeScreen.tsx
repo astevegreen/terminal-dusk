@@ -1,6 +1,6 @@
 // The home screen (#769; docs/design/screen-layout.md, Home menu): the six-region map's picture edge to edge, with one
 // slim panel over it holding the game's name, the games against the AI (#767), the tutorial (#642), Continue game,
-// Play online, Replays, Settings, the AI's difficulty (#508) and the sound controls (#646). The AI games, the tutorial
+// Play online, Replays, the Codex, Settings, the AI's difficulty (#508) and the sound controls (#646). The AI games, the tutorial
 // and test mode need no account; only Play online asks to sign in. Developer test mode is a button of its own in the
 // map's top-right corner, off the panel, and shows only where the app turns it on: the dev server, never a release
 // build (#911). For a free player, the entries that belong to the Full Game carry a "Full Game"
@@ -17,7 +17,16 @@ import "./home.css";
 
 /** What an entry on the home panel opens. */
 export type Screen =
-  "continue" | "vsAi" | "vsAiFree" | "vsAiFuture" | "tutorial" | "online" | "replays" | "settings" | "testMode";
+  | "continue"
+  | "vsAi"
+  | "vsAiFree"
+  | "vsAiFuture"
+  | "tutorial"
+  | "online"
+  | "replays"
+  | "codex"
+  | "settings"
+  | "testMode";
 
 const TAP = { minHeight: 44, minWidth: 44 } as const;
 
@@ -30,6 +39,7 @@ const ENTRIES: readonly (readonly [Screen, string])[] = [
   ["continue", "Continue game"],
   ["online", "Play online"],
   ["replays", "Replays"],
+  ["codex", "Codex"],
   ["settings", "Settings"],
 ];
 

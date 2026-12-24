@@ -126,14 +126,19 @@ body:has(> #root > .home) {
   outline: calc(2 * var(--ui-px)) solid var(--game-fg);
   outline-offset: 1px;
 }
-/* The entries share rows, two to a row, so they fit a phone's height. */
+/* The entries share rows, two to a row, so they fit a phone's height; the last three (Replays, the Codex and Settings)
+   share one, so the ninth entry costs no row (#1106). */
 .home-entries {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: var(--home-gap);
 }
 .home-entries button {
+  grid-column: span 3;
   text-align: left;
+}
+.home-entries button:nth-last-child(-n + 3) {
+  grid-column: span 2;
 }
 /* A free player's tag on an entry that belongs to the Full Game (#913): a small outlined line under the entry's words.
    Its button gives up its top and bottom padding, so two lines of words and the tag still fit the 44 px a phone's

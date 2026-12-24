@@ -4,7 +4,7 @@ import { Suspense, startTransition, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { onlineRoute, testModeRoute, tutorialRoute } from "./appRoutes.tsx";
 import type { TestScreen } from "./appRoutes.tsx";
-import { ReplaysScreen, SettingsScreen, VsAiScreen, WatchRoute } from "./lazyScreens.tsx";
+import { CodexScreen, ReplaysScreen, SettingsScreen, VsAiScreen, WatchRoute } from "./lazyScreens.tsx";
 import { ContinueScreen } from "./home/ContinueScreen.tsx";
 import { FullGameOfferScreen } from "./home/FullGameOfferScreen.tsx";
 import { Home, isFullGameEntry } from "./home/HomeScreen.tsx";
@@ -216,6 +216,33 @@ export function App({
   // A watch link waits on a blank page for the games (#1031). A screen picked on the home menu waits on the home menu,
   // so the keyboard stays on the entry pressed and never falls to the page (#1041).
   const waitingPage = watching === null ? home : null;
+  // The home menu's own screens, each with Back to it.
+  const menuPage = (which: "replays" | "codex" | "settings"): ReactNode => {
+    // The home menu's Replays (docs/design/screen-layout.md): a game picked there opens as its watch link would, and
+    // Back from the viewer comes back to the list.
+    if (which === "replays") {
+      return (
+        <ReplaysScreen
+          online={online}
+          signIn={signIn}
+          clock={clock}
+          onOpen={setWatching}
+          onBack={() => setScreen("home")}
+        />
+      );
+    }
+    // Read only (#1106): it takes no game, so it can neither play a card nor start one.
+    if (which === "codex") return <CodexScreen owns={owns} checking={checking} onBack={goHome} />;
+    return (
+      <SettingsScreen
+        tier={tier}
+        onTier={chooseTier}
+        online={online}
+        signIn={signIn}
+        onBack={() => setScreen("home")}
+      />
+    );
+  };
   const page = (): ReactNode => {
     if (watching !== null && online) {
       return (
@@ -241,30 +268,7 @@ export function App({
       return <FullGameOfferScreen name={FULL_GAME_NAMES[offerFor]} onBack={goHome} notice={notice} />;
     if (screen === "continue") return continuePage();
     if (screen === "vsAi" || screen === "vsAiFree" || screen === "vsAiFuture") return aiPage(screen);
-    // The home menu's Replays (docs/design/screen-layout.md): a game picked there opens as its watch link would, and
-    // Back from the viewer comes back to the list.
-    if (screen === "replays") {
-      return (
-        <ReplaysScreen
-          online={online}
-          signIn={signIn}
-          clock={clock}
-          onOpen={setWatching}
-          onBack={() => setScreen("home")}
-        />
-      );
-    }
-    if (screen === "settings") {
-      return (
-        <SettingsScreen
-          tier={tier}
-          onTier={chooseTier}
-          online={online}
-          signIn={signIn}
-          onBack={() => setScreen("home")}
-        />
-      );
-    }
+    if (screen === "replays" || screen === "codex" || screen === "settings") return menuPage(screen);
     if (screen === "online") {
       return onlineRoute({ clock, game, online, signIn, timers, openMatch }, goHome, () => {
         setOpenMatch(null);
