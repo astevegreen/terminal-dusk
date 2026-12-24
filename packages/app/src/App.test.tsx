@@ -38,6 +38,7 @@ describe("the home screen", () => {
       "Continue game",
       "Play online",
       "Replays",
+      "Codex",
       "Settings",
       "Test mode",
     ]);

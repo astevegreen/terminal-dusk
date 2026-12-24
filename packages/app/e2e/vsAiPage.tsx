@@ -45,6 +45,7 @@ export function mountVsAiPage(around: (view: ReactElement) => ReactNode = (view)
     refusal: null,
     aiRefusal: null,
     saveRefused: false,
+    saveStuck: false,
     replayReady: false,
   };
   const session: VsAiSession = {
@@ -55,6 +56,7 @@ export function mountVsAiPage(around: (view: ReactElement) => ReactNode = (view)
       return Promise.resolve();
     },
     replay: () => null,
+    removeSave: () => undefined,
     stop: () => undefined,
   };
   const element = document.getElementById("root");

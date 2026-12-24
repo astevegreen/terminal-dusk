@@ -43,6 +43,18 @@ describe("tutorialConfig (#640)", () => {
     }
   });
 
+  it("deals SAE the card a lesson has it lead, in both editions (#1106)", () => {
+    const scripted = TUTORIAL_LESSONS.filter((l) => l.rivalLead !== undefined);
+    expect(scripted.map((l) => l.id)).toContain("first-game");
+    for (const each of scripted) {
+      for (const edition of ["full", "free"] as const) {
+        const r = hostCreate(firstDeckRuleset, tutorialConfig(each, edition), "a", 0);
+        if (!r.ok) throw new Error(`hostCreate failed: ${r.error.code}`);
+        expect(pastOpening(r.value).secret.state.private.sae.hand).toContain(each.rivalLead);
+      }
+    }
+  });
+
   it("shares nothing with the lesson and leaves it unchanged", () => {
     const frozen = deepFreeze(JSON.parse(JSON.stringify(lesson)) as typeof lesson);
     const config = tutorialConfig(frozen, "full");

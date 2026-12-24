@@ -39,6 +39,13 @@ export const MEDIUM_WEIGHTS: MediumWeights = {
    * led costs what its event gives the rival, and one whose event is harmless costs nothing, so it may still be led.
    */
   lead: 1,
+  /** A play is worth what it comes to, on the same scale as a placement (#1106). */
+  events: 1,
+  /**
+   * What one more action point is worth on the board: the median over 61 pairs of a side's cards in the same position,
+   * played for their points in the look (three first-deck games on the six-region map).
+   */
+  point: 6,
   /**
    * A credibility gap it heads for counts as 3 steps of the score track (#1151): the board's terms often outweigh one
    * step at Escalation 4. Picked by measurement on six-region (100 games a setting; avoidable gaps a game, Medium v

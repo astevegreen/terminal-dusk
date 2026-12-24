@@ -3,6 +3,7 @@
 import type { Step } from "@terminal-dusk/engine";
 import "./zodSetup.ts";
 import * as z from "zod";
+import { countryId } from "./mapIds.ts";
 import { spendPoints } from "./spendPoints.ts";
 
 /**
@@ -141,6 +142,15 @@ export const stepSchema = z.discriminatedUnion("op", [
     by: z
       .int({ error: "An escalate step's by must be a whole number, such as 1 or -1." })
       .refine((n) => n !== 0, { error: "An escalate step's by must not be 0." }),
+  }),
+  // Changes one side's influence in one country of the six-region map by a fixed amount, with no choice.
+  z.strictObject({
+    op: z.enum(["addInfluence", "removeInfluence"]),
+    side,
+    country: countryId,
+    amount: z
+      .int()
+      .min(1, { error: "A fixed change of influence is 1 or more; use removeInfluence to take some away." }),
   }),
 ]);
 

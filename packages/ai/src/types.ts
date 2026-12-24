@@ -55,6 +55,13 @@ export type MediumWeights = Weights & {
    */
   lead?: number;
   /**
+   * #1106: a card play, and a yes or no or the order inside an event, scores this times what the play comes to once it
+   * is done (eventLook.ts) instead of `ops` times the card's points. Left out or 0, it scores its points, as before.
+   */
+  events?: number;
+  /** #1106: what one action point is worth on the board's scale, for points a play only makes likely (eventLook.ts). */
+  point?: number;
+  /**
    * #1151: a credibility gap the side is heading for (credibility.ts) costs this times the score track's move, in
    * region points. Left out or 0, Credibility is not weighed, as before.
    */

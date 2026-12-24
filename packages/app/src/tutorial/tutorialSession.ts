@@ -9,6 +9,7 @@ import type { MakeAi } from "../vsAi/aiOpponent.ts";
 import { createVsAiSession } from "../vsAi/session.ts";
 import type { VsAiSession } from "../vsAi/session.ts";
 import { withCoachBeat } from "./coachBeat.ts";
+import { withRivalScript } from "./rivalScript.ts";
 import { createTutorialMatch } from "./tutorialMatch.ts";
 import type { TutorialMatch } from "./tutorialMatch.ts";
 
@@ -35,7 +36,7 @@ export function createTutorialSession(inputs: TutorialSessionInputs): TutorialSe
   const { lesson, edition, clock, newSeed, newAiSeed } = inputs;
   let match: TutorialMatch | null = null;
   const makeAi = withCoachBeat(
-    inputs.makeAi,
+    withRivalScript(inputs.makeAi, lesson),
     () => match,
     inputs.coachBeatMs ?? (() => 0),
     inputs.timers ?? realTimers,
