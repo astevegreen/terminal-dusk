@@ -2,6 +2,7 @@
 // Plain functions of the snapshot, so they are tested as tables. Display only: the server's deadline sweep
 // decides what a missed deadline does.
 import type { GameEvent, Side, Viewer } from "@terminal-dusk/engine";
+import { isVoided } from "@terminal-dusk/host";
 import type { StandInRun } from "@terminal-dusk/host";
 import type { LogLine } from "../eventPresentation.ts";
 import type { OnlineDeadline } from "./matchClock.ts";
@@ -119,6 +120,7 @@ export function turnText({ turn, frame }: Pick<OnlineGameSnapshot, "turn" | "fra
     const waiting = pub.pending.find((d) => d.side !== frame.viewer)?.side;
     return waiting === undefined ? "Loading the game" : `Waiting for ${SIDE_NAME[waiting]}`;
   }
+  if (isVoided(pub.status)) return "Game voided";
   if (pub.status.kind !== "over" || pub.status.winner === null) return "Draw";
   return pub.status.winner === frame.viewer ? "You won" : "You lost";
 }

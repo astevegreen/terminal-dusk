@@ -48,21 +48,23 @@ describe("MemoryArchiveStore keeps the ArchiveStore contract", () => {
 });
 
 describe("MemoryStore keeps the ReplayEndStore contract", () => {
-  activeMatchStoreContract(() => {
-    const store = new MemoryStore();
-    return {
-      store,
-      fresh: () => created(freshMatchId()),
-      putIn: (write) => Promise.resolve(store.insert(write.record.matchId, write)),
-    };
-  });
-
   replayEndStoreContract(() => {
     const store = new MemoryStore();
     return {
       store,
       fresh: () => created(freshMatchId()),
       unknownId: freshMatchId,
+      putIn: (write) => Promise.resolve(store.insert(write.record.matchId, write)),
+    };
+  });
+});
+
+describe("MemoryStore keeps the ActiveMatchStore contract", () => {
+  activeMatchStoreContract(() => {
+    const store = new MemoryStore();
+    return {
+      store,
+      fresh: () => created(freshMatchId()),
       putIn: (write) => Promise.resolve(store.insert(write.record.matchId, write)),
     };
   });

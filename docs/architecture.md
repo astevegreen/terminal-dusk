@@ -311,7 +311,7 @@ The `expire-replays` edge function (#862) deletes expired replays. pg_cron calls
 
 **Ruleset compatibility window**
 
-- **Before v1**: one ruleset at a time. A rules change wipes games, and old clients see "update required". A person ends the online matches on the old ruleset when the server with the new one is deployed (`docs/workflow.md`, "Releasing a rules change"), with `voidMatch` and the reason `rulesChanged`: no winner, nobody rated. A game against the AI saved on a device under other rules is never replayed: the app says the rules have changed.
+- **Before v1**: one ruleset at a time. A rules change wipes games, and old clients see "update required". A person ends the online matches on the old ruleset when the server with the new one is deployed (`docs/workflow.md`, "Releasing a rules change"), with `voidMatch` and the reason `rulesChanged`: no winner, nobody rated (as for an account deletion; the owner has yet to confirm it for a rules change, #1106). A game against the AI saved on a device under other rules is never replayed: the app says the rules have changed.
 - **After v1**: the server supports the current and the previous ruleset. New matches use the newest ruleset that every platform has shipped, because App Store review can lag the web by days. A match always finishes on the ruleset it started with.
 
 **Rules out:** any client write to game tables; Realtime subscriptions for spectators (they poll, which avoids Supabase Pro's 500-connection limit); finished games kept in Postgres.
