@@ -78,7 +78,8 @@ export function hardAnswer(
   if (!scored.every((entry) => searched(entry.answer))) return bestScored(scored);
   const candidates = withoutSureCrises(ruleset, view, side, byScore(scored)).slice(0, weights.candidates);
   if (candidates.length <= 1) return candidates[0] ?? null;
-  const { totals, finished } = playOutGuesses(ruleset, view, side, weights, random, candidates, started, now);
+  const outOfTime = (): boolean => now !== undefined && now() - started >= weights.timeMs;
+  const { totals, finished } = playOutGuesses(ruleset, view, side, weights, random, candidates, outOfTime);
   if (finished === 0) return candidates[0]!;
   let top = 0;
   for (let i = 1; i < candidates.length; i++) if (totals[i]! > totals[top]!) top = i;
@@ -86,8 +87,8 @@ export function hardAnswer(
 }
 
 /**
- * Plays every candidate out on each guessed hidden part, one guess at a time, until the guesses or the time since
- * `started` run out.
+ * Plays every candidate out on each guessed hidden part, one guess at a time, until the guesses run out or
+ * `outOfTime` says so.
  * Returns each candidate's summed value over the finished guesses, and how many guesses finished; a guess cut short
  * by the clock counts for none of them.
  */
@@ -98,10 +99,8 @@ function playOutGuesses(
   weights: HardWeights,
   random: () => number,
   candidates: readonly AnswerValue[],
-  started: number,
-  now?: Clock,
+  outOfTime: () => boolean,
 ): { totals: number[]; finished: number } {
-  const outOfTime = (): boolean => now !== undefined && now() - started >= weights.timeMs;
   const totals = candidates.map(() => 0);
   let finished = 0;
   for (let g = 0; g < weights.guesses && !outOfTime(); g++) {

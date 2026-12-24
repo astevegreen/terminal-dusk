@@ -175,6 +175,10 @@ export function scoredAnswers(
   const leading = (weights.lead ?? 0) > 0 && legal.some((answer) => answer.kind === "chooseCard") && canKeep(view);
   const lead = leading ? leadValues(ruleset, view, hidden, side, weights, random) : null;
   const look = (weights.events ?? 0) > 0 ? eventLook(ruleset, state, side, weights) : null;
+  // The look never values a lead card (eventLook), so at most one of the two is set.
+  let scale: Scale = "points";
+  if (lead !== null) scale = "lead";
+  else if (look !== null) scale = "look";
   const mayPass = legal.some((answer) => answer.kind === "pass");
   /** What an answer that names no card is worth, past its points: its look, its draws or the board it leaves. */
   const unnamed = (answer: AnswerValue): number => {
@@ -200,19 +204,22 @@ export function scoredAnswers(
     else if (look !== null) worth = weights.events! * look(answer);
     const score = worth + weights.rivalCard * rival + weights.noise * random();
     if (card === null) return { answer, score: score + unnamed(answer) };
-    const safety = cardSafety(ruleset, view, side, card, answer, weights, lead !== null, look !== null);
+    const safety = cardSafety(ruleset, view, side, card, answer, weights, scale);
     const point = look === null ? weights.ops : (weights.point ?? 0);
     const extra = look !== null && safety >= 0 && mayPass ? EXTRA_PLAY : 0;
     return { answer, score: score + safety + extra + point * primeBonus(ruleset, view, side, answer) };
   });
 }
 
+/** What a card answer's worth is measured by: its points, what leading it does (lead.ts), or the look (eventLook.ts). */
+type Scale = "points" | "lead" | "look";
+
 /**
- * The safety term of an answer naming `card` (safetyScore). A lead card scored on the board's scale (`leading`) prices
+ * The safety term of an answer naming `card` (safetyScore). A lead card scored on the board's scale ("lead") prices
  * a crisis it causes on that scale too: half a game, so no board swing of an event ever buys one (#1132). A crisis the
  * card brings whatever the rival does costs what afterValue charges a sure one, so a crisis that only the rival's raise
  * first could bring ranks above it (#1164's tiers replay); on the lead path that is a second charge, meant: it only
- * widens the gap the same way. A play that the look has valued (`looked`) has met the flat loss of its crises there; what
+ * widens the gap the same way. A play that the look has valued ("look") has met the flat loss of its crises there; what
  * safetyScore takes for the crisis's own draw stays on top, small and on the careful side.
  */
 function cardSafety(
@@ -222,13 +229,12 @@ function cardSafety(
   card: CardDef,
   answer: AnswerValue,
   weights: MediumWeights,
-  leading: boolean,
-  looked: boolean,
+  scale: Scale,
 ): number {
   const safety = safetyScore(ruleset, view, side, card, answer, weights);
-  if (safety >= 0 || looked) return safety;
+  if (safety >= 0 || scale === "look") return safety;
   const sure = certainCrisis(ruleset, view, side, card, answer) ? CRISIS_ON_BOARD : 0;
-  return safety - (leading ? CRISIS_ON_BOARD : 0) - sure;
+  return safety - (scale === "lead" ? CRISIS_ON_BOARD : 0) - sure;
 }
 
 /** The highest-scoring answer in `scored`; ties go to the earlier one. Null when `scored` is empty. */
