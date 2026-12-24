@@ -6,12 +6,15 @@
 import { SIDES } from "@terminal-dusk/engine";
 import type { CardId, PublicState, Side } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
+import { firstDeckCardDetails } from "@terminal-dusk/host/card-details";
+import type { CardBadge } from "@terminal-dusk/host/card-details";
 import { Fragment } from "react";
 import type { ReactNode } from "react";
 import type { CardAffiliation } from "../decisionPrompts.tsx";
 import { SIDE_NAME } from "../displayText.ts";
 import type { CardPoints, Label, PointsWhy } from "../displayText.ts";
 import type { PileId } from "./drawerControl.ts";
+import { EscalationMark, OnceMark } from "./icons.tsx";
 
 /** A pile the strip opens: the Discard or the Removed pile, with its cards newest first. */
 export type Pile = {
@@ -97,10 +100,25 @@ const pointsWord = (points: number): string => `${points} point${points === 1 ? 
 const pointsSaid = (points: number, why: string | undefined): string =>
   why === undefined ? pointsWord(points) : `${pointsWord(points)} (${why})`;
 
+/** The badges a chip marks (#1106), in the order shown: the Escalation warning, then once-only. */
+const MARKS: readonly { badge: CardBadge; said: string; Icon: typeof OnceMark }[] = [
+  { badge: "Escalation up", said: "raises Escalation", Icon: EscalationMark },
+  { badge: "Once only", said: "once only", Icon: OnceMark },
+];
+const marksOf = (card: CardId) => {
+  const badges = firstDeckCardDetails(card)?.badges ?? [];
+  return MARKS.filter((mark) => badges.includes(mark.badge));
+};
+
 /** A chip's name for a screen reader: "Test card 1, 2 points, LIO card", with why its points changed (#914). Never
  *  just the card's name, which is the lead card's button text on the lifted card. */
-export const chipName = ({ name, points, side, why }: StripChip): string =>
-  [name, ...(points === undefined ? [] : [pointsSaid(points, why)]), `${sideWord(side)} card`].join(", ");
+export const chipName = ({ card, name, points, side, why }: StripChip): string =>
+  [
+    name,
+    ...(points === undefined ? [] : [pointsSaid(points, why)]),
+    `${sideWord(side)} card`,
+    ...marksOf(card).map((mark) => mark.said),
+  ].join(", ");
 
 /**
  * A card's points on its chip or face: the number, marked (an underline, handStrip.css) with why as its tooltip when
@@ -118,15 +136,25 @@ export function ChipPoints({ chip }: Readonly<{ chip: StripChip }>) {
 }
 
 /**
- * What a chip shows: its points and its name, cut short with "…" by the strip's style when it must be. Each word of
+ * What a chip shows: its points, its marks (#1106) and its name, cut short with "…" by the strip's style when it must be. Each word of
  * the name is a unit of its own, so a line breaks only between words; a word wider than the chip ends with "…"
  * instead of breaking in the middle (#778; handStrip.css).
  */
 export function ChipFace({ chip }: Readonly<{ chip: StripChip }>) {
   const words = chip.name.split(" ");
+  const marks = marksOf(chip.card);
   return (
     <>
-      <ChipPoints chip={chip} />
+      {marks.length === 0 ? (
+        <ChipPoints chip={chip} />
+      ) : (
+        <span className="strip-chip-top">
+          <ChipPoints chip={chip} />
+          {marks.map(({ badge, Icon }) => (
+            <Icon key={badge} />
+          ))}
+        </span>
+      )}
       <span className="strip-chip-name">
         {words.map((word, i) => (
           <Fragment key={`${word}@${i}`}>

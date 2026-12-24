@@ -1,7 +1,7 @@
 // The run's match config: the chosen scenario (the first deck's base game, the test map scenario with the first
-// deck's Era 1 cards, or the six-region map with the whole first deck), with the turns, plays per turn, era arrival
-// turns and map numbers (numbers.mjs) the command line asked for. Only this run's config changes; the scenario
-// files, the hand size and the cards do not. The game rules about eras (turn 2 or later, not after the last turn,
+// deck's Era 1 cards, or the six-region map with the whole first deck), with the turns, plays per turn, hand size, era
+// arrival turns and map numbers (numbers.mjs) the command line asked for. Only this run's config changes; the
+// scenario files and the cards do not. The game rules about eras (turn 2 or later, not after the last turn,
 // one era per turn) stay with the host.
 import { scenarioSetup, SIX_REGION_MAP_SCENARIO, TEST_MAP_SCENARIO } from "@terminal-dusk/content";
 import { firstDeckConfig, firstDeckRuleset, scenario2025To2027Config } from "@terminal-dusk/host/first-deck";
@@ -66,17 +66,19 @@ function checkFutureExtendsEra3(eras) {
 }
 
 /**
- * The match config for a run of `scenario`. `turns` and `plays` replace the scenario's numbers when given; `eras`
+ * The match config for a run of `scenario`. `turns`, `plays` and `hand` (the hand size) replace the scenario's numbers
+ * when given; `eras`
  * maps an era id to its new arrival turn, or to null to leave its cards out. Eras not named keep the scenario's turns.
  * `numbers` (optional, a numbers file's content) replaces the map's stabilities, battleground lists and starting
  * influence (numbers.mjs). On 2025-2027, numbers or eras that would score another list for Era 3 are refused.
  */
-export function balanceConfig({ scenario = DEFAULT_SCENARIO, turns, plays, eras = {}, numbers } = {}) {
+export function balanceConfig({ scenario = DEFAULT_SCENARIO, turns, plays, hand, eras = {}, numbers } = {}) {
   const base = scenarioConfig(scenario);
   const config = numbers === undefined ? base : withNumbers(base, numbers, scenario);
   const setup = config.setup;
   if (turns !== undefined) setup.turns = turns;
   if (plays !== undefined) setup.playsPerTurn = plays;
+  if (hand !== undefined) setup.handSize = hand;
   if (setup.eras !== undefined) {
     setup.eras = setup.eras
       .filter((entry) => eras[entry.era] !== null)
@@ -113,5 +115,7 @@ export function describeSetup(numbers) {
   const eras = Object.entries(numbers.eras).map(([era, turn]) =>
     turn === null ? `${era} left out` : `${era} on turn ${turn}`,
   );
-  return [plural(numbers.turns, "turn"), `${plural(numbers.playsPerTurn, "play")} per turn`, ...eras].join(", ");
+  const hands = numbers.handSize === undefined ? [] : [`hands of ${numbers.handSize}`];
+  const plays = `${plural(numbers.playsPerTurn, "play")} per turn`;
+  return [plural(numbers.turns, "turn"), ...hands, plays, ...eras].join(", ");
 }
