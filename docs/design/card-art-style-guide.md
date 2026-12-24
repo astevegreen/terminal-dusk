@@ -3,8 +3,8 @@
 How every card picture is made, so 96 pictures look like one set. It works inside `art-direction.md` (the map and the era
 themes) and the pipeline in `docs/workflow.md`, "Art and audio pipeline". Issue: #1106.
 
-**Status: draft. The owner has not picked a style yet.** Three are proposed below; the pick is recorded here, and the
-other two are then removed.
+**The style is Quiet Canvas** (owner, 24 Dec 2026: "C, Quiet Canvas"), picked from 15 pictures: five cards in three
+styles. The other two, Night Print and Phosphor Line, are out.
 
 ## What a card picture has to do
 
@@ -37,7 +37,7 @@ picture: **nothing covers it.** Its corners are slightly rounded.
 - **Fill the rest with plain background,** so nothing is missed when it is cropped.
 
 The older prompts in `assets/prompts/` ask for 3:2 landscape. That is wrong for this card: on a phone, more than half of such a
-picture would be cut away. They are rewritten to this guide after the pick.
+picture would be cut away. They are rewritten to this guide (see "What comes next").
 
 ## Colour and light in each era
 
@@ -91,60 +91,44 @@ These cards are about real deaths, and some players will have lost someone.
 - Gore, cruelty or humiliation. Abu Ghraib, for example, is an empty corridor, never a prisoner.
 - Copies of a famous photograph, or "in the style of" a named artist.
 
-## Three styles to choose from
-
-All three are dark, use the era colours above and sit beside glowing green text. The sample scenes are the same in each.
-
-### A. Night Print (recommended)
-
-A bold, modern poster print: a few big flat shapes, four or five colours, strong dark shapes against one light. It looks
-like a night-time travel poster for a tense world.
-
-- **Strengths:** should be the clearest at phone size, and the easiest to keep alike over 96 cards, because there is
-  little detail to drift. A flat shape has no face to recognise.
-- **Risks:** it can look too cheerful or too stylish for the grave cards. Pushed too far, it can look like old propaganda.
-
-### B. Phosphor Line
-
-A drawing made of thick glowing lines on black, as if an old computer display had drawn it. Green in Era 1, white in Era 2 and teal in Era 3.
-
-- **Strengths:** the closest match to the game's green terminal. Faces and gore are hard to draw this way, so sober cards
-  stay sober.
-- **Risks:** thin lines vanish at phone size. Over 96 cards the pictures may all look the same, and image tools tend to add fake computer writing to this look. A side's accent colour is also harder to see when everything is a glowing line.
-
-### C. Quiet Canvas
+## The style: Quiet Canvas
 
 A dark, realistic painting of a place or an object, with soft light and visible brush strokes. It feels like a history
-book's cover.
+book's cover. It has the most feeling of the three styles and the strongest sense of real history.
 
-- **Strengths:** the most feeling and the strongest sense of real history. The best of the three on a big screen.
-- **Risks:** the hardest to keep alike over 96 cards, and it can turn to mud at phone size. It is also the likeliest to
-  produce lifelike faces, real flags or stray writing, so more pictures get thrown away. The project's own earlier advice (`docs/workflow.md`) was to choose a stylised, flat or illustrated look, which this is not.
+Every prompt carries these words: "a restrained, realistic oil painting. Use broad visible brushwork, muted colours, deep
+shadow and one soft light, like a quiet still life or an empty landscape. Keep the background loose and simple. Not a
+photograph."
 
-**Why A:** the phone picture is tiny and there are 96 of them, and A is built for both. This is a judgement from the
-styles' nature: no picture has been made yet, so the bake-off can overturn it.
+What the five test pictures taught, so every prompt also deals with it:
 
-## The bake-off
+- **It goes dark at phone size.** Say what is lighter than what: the subject stands clearly lighter than the background
+  behind it, or clearly darker against a light sky.
+- **Thin things vanish.** The two flagpoles on Handover of Hong Kong almost disappear at 96 pixels. Make the subject thick
+  and close, or choose another one.
+- **It can add a painter's signature.** One picture had a smudge like one in a corner. Every prompt rules one out,
+  and every picture is checked for one in all four corners.
+- **It is the likeliest style to drift, and to produce lifelike faces, real flags or stray writing.** Attach the approved
+  pictures every time, and expect to throw more away.
+
+## The test pictures
 
 Five cards that test different things: Maastricht Treaty (an abstract idea), Handover of Hong Kong (a place), September
-11 (mourning), Stuxnet (a machine) and Full-Scale Invasion (war). The 15 prompts are in `assets/prompts/bake-off.md`.
+11 (mourning), Stuxnet (a machine) and Full-Scale Invasion (war). They were made in Gemini on 24 December 2026. Their
+prompts are in `assets/prompts/bake-off.md`. None shows a person, a flag, writing or damage. They are the reference pictures
+for every later prompt; Handover of Hong Kong only once it has been made again with thicker, lighter flagpoles.
 
-Judge the phone size first:
+Check every later picture the same way, phone size first:
 
-1. Can you tell what each picture is at phone size, without reading the name?
-2. Do the five look like one set?
-3. Are September 11 and Full-Scale Invasion respectful?
-4. Is every picture free of faces, writing, flags and emblems?
-5. Would you still like it after 96 cards?
+1. Can you tell what it is at phone size, without reading the name?
+2. Does it look like one set with the approved ones?
+3. If its card is about war or killing, is it respectful?
+4. Is it free of faces, writing, flags, emblems and signatures?
 
-**The image tool is a second choice.** `docs/workflow.md` asks for the same five cards in Gemini and in one other tool,
-because changing tools halfway breaks the set. Pick the style first, with Gemini; then make only the winning style's five
-in the other tool.
+## What comes next
 
-## After the pick
-
-1. Record the owner's pick here, in their words, with the tool. Keep the five approved pictures as the reference images
-   for every later prompt.
+1. Settle the image tool. `docs/workflow.md` asks for the same five cards in one other tool, because changing tools halfway
+   breaks the set. The owner decides whether that is still needed.
 2. Rewrite the older prompts with `/art-prompts`, telling it to redo them: 3:4, the picked style, and this guide.
 3. Make the full batches only once the new card list is final (`docs/design/cards/overhaul.md`).
 4. Check each picture at 96 pixels wide against "Never shown" before it goes in.
