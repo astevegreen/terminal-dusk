@@ -6,7 +6,8 @@
 // neither placing nor an intervention is possible, the menu also offers to pass, leaving the points unspent.
 // With only placing possible it starts at once; with nothing possible the points are lost and the program runs on.
 // Points spent at turn end only place influence (Turn-end-place: owner, 28 Oct, #426). A card played for its points
-// may instead make a tech race attempt (techRace.ts), which drops a rival card's event still to come.
+// may instead make a tech race attempt (techRace.ts), which drops a rival card's event still to come. A card's step
+// may limit its points to some regions or countries, or to placing (spendLimit.ts): what that closes is not offered.
 import { takeCommandBonus } from "./abilities.ts";
 import { newActionDecision } from "./decisions.ts";
 import { affordable, reachable, realignTargets } from "./influence.ts";
@@ -14,19 +15,27 @@ import { intervene, interveneTargets } from "./intervening.ts";
 import { opsValue } from "./modifiers.ts";
 import { offerPlacement, resumePlacement } from "./placing.ts";
 import { offerRealign, resumeRealign } from "./realign.ts";
+import type { SpendStep } from "./placingTypes.ts";
+import { within } from "./spendLimit.ts";
 import { attemptTechRace, canRace } from "./techRace.ts";
-import type { ActionAnswer, AnswerValue, EngineError, Frame, GameEvent, GameState, PointsAction } from "./types.ts";
-import type { Side, Step } from "./types.ts";
-
-type SpendStep = Extract<Step, { op: "spendPoints" }>;
+import type {
+  ActionAnswer,
+  AnswerValue,
+  EngineError,
+  Frame,
+  GameEvent,
+  GameState,
+  PointsAction,
+  Side,
+} from "./types.ts";
 
 const invalidProgram = (message: string): EngineError => ({ code: "invalidProgram", message });
 
 /**
  * Runs `step`, the top frame's next step: says the points are spent (pointsSpent), then offers the action menu
  * ("paused") when an intervention or a realignment is possible; otherwise starts placing, or moves the frame on at
- * once when no placement is affordable either ("ran"). The printed ops are changed by the modifiers in force now,
- * so an event that ran just before counts (owner, 18 Oct).
+ * once when no placement is affordable either ("ran"). A `placeOnly` step goes straight to placing, with no menu.
+ * The printed ops are changed by the modifiers in force now, so an event that ran just before counts (owner, 18 Oct).
  *
  * Once the turnEnd hook has fired, every frame on the stack is one of its reactions: no step runs another card's
  * program, and the hook fires only on an empty stack. So a spend then is a turn-end payment and only places
@@ -37,13 +46,15 @@ export function runSpendPoints(state: GameState, frame: Frame, step: SpendStep, 
   // Unified command adds its bonus after the modifiers; pointsSpent shows the total.
   const amount = opsValue(state, { ops: step.amount }, side) + takeCommandBonus(state, step, events);
   events.push({ kind: "pointsSpent", visibility: "public", side, amount });
-  if (state.public.turnEndFired) return offerPlacement(state, frame, side, amount, reachable(state.public, side));
-  const canPlace = affordable(state.public, side, reachable(state.public, side), amount).length > 0;
-  const targets = amount > 0 ? interveneTargets(state.public, side) : [];
-  const canRealign = amount > 0 && realignTargets(state.public, side).length > 0;
+  const inReach = within(state.public, step, reachable(state.public, side));
+  if (state.public.turnEndFired || step.placeOnly === true) {
+    return offerPlacement(state, frame, side, amount, inReach, step);
+  }
+  const canPlace = affordable(state.public, side, inReach, amount).length > 0;
+  const targets = amount > 0 ? within(state.public, step, interveneTargets(state.public, side)) : [];
+  const canRealign = amount > 0 && within(state.public, step, realignTargets(state.public, side)).length > 0;
   const canTech = step.play === true && canRace(state.public, side, amount);
-  if (targets.length === 0 && !canRealign && !canTech)
-    return offerPlacement(state, frame, side, amount, reachable(state.public, side));
+  if (targets.length === 0 && !canRealign && !canTech) return offerPlacement(state, frame, side, amount, inReach);
   const actions: PointsAction[] = [];
   if (canPlace) actions.push("place");
   if (targets.length > 0) actions.push("intervene");
@@ -89,7 +100,7 @@ function resumeAction(state: GameState, answer: ActionAnswer, events: GameEvent[
   const side: Side = decision.side;
   switch (answer.action) {
     case "place":
-      offerPlacement(state, frame, side, points, reachable(state.public, side));
+      offerPlacement(state, frame, side, points, within(state.public, step, reachable(state.public, side)));
       return null;
     case "intervene":
       if (!targets.includes(answer.country)) return invalidProgram("That country cannot take an intervention.");

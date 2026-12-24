@@ -1,8 +1,10 @@
 import { legalAnswers } from "@terminal-dusk/engine";
-import type { AnswerValue } from "@terminal-dusk/engine";
+import type { AnswerValue, GameState } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { chooseDefault, defaultAnswer } from "./defaultAnswer.ts";
 import type { Costs } from "./defaultAnswer.ts";
+import { firstDeckRuleset, sixRegionMapConfig } from "./firstDeck.ts";
+import { hostCreate } from "./hostCreate.ts";
 import { ruleset } from "./test/match.ts";
 import { started } from "./test/play.ts";
 
@@ -128,5 +130,33 @@ describe("defaultAnswer on a real game", () => {
       const answer = defaultAnswer(ruleset, state, side);
       expect(legalAnswers(ruleset, state, side)).toContainEqual(answer);
     }
+  });
+
+  it("placeInfluence: 1 point before 2, and at a flat cost the first country, as each costs 1 there", () => {
+    const created = hostCreate(firstDeckRuleset, sixRegionMapConfig(), "s", 0);
+    if (!created.ok) throw new Error(created.error.code);
+    const { state } = created.value.secret;
+    const [held, free] = state.public.map!.countries.map((c) => c.id);
+    const placing = (rule: { flatCost?: true }): GameState => {
+      const pub = {
+        ...state.public,
+        pending: [
+          {
+            id: "d1",
+            side: "lio" as const,
+            kind: "placeInfluence" as const,
+            options: { points: 2, countries: [held!, free!], ...rule },
+          },
+        ],
+        influence: state.public.influence!.map((e) => ({ ...e, lio: 1, sae: e.country === held ? 9 : 0 })),
+      };
+      delete (pub as Partial<typeof pub>).opening;
+      return { ...state, public: pub };
+    };
+    expect(defaultAnswer(firstDeckRuleset, placing({}), "lio")).toEqual({ kind: "placeInfluence", country: free });
+    expect(defaultAnswer(firstDeckRuleset, placing({ flatCost: true }), "lio")).toEqual({
+      kind: "placeInfluence",
+      country: held,
+    });
   });
 });

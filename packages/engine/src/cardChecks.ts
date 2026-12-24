@@ -1,5 +1,6 @@
 // Card checks for createGame: the ruleset's cards are well formed, and a setup uses only known cards, each once.
 import { badModifier } from "./modifiers.ts";
+import { badSpendPoints } from "./spendLimit.ts";
 import { badTrigger } from "./triggers.ts";
 import type { CardDef, CardId, Condition, EngineError, Ruleset, Setup, Side, Step } from "./types.ts";
 
@@ -117,8 +118,7 @@ function innerSteps(step: Step): readonly Step[] {
  * side, add, min and duration the engine knows (badModifier); a trigger a hook and duration, and a
  * reaction of at least one step (badTrigger). A discardFromHand names LIO or SAE and a whole `count`, 1 or more,
  * and a `chosenBy`, if any, of "owner" or "player". A drawContingency's `madeFor`, if any, is "lio" or "sae", on a
- * draw from the player's deck ("player") only. A spendPoints never has `play` or `cardPoints`: only the engine's own plays
- * for points set it (turn.ts), and it would let an event's points make a tech race attempt.
+ * draw from the player's deck ("player") only. A spendPoints: badSpendPoints (spendLimit.ts).
  */
 function badStep(step: Step): string | null {
   switch (step.op) {
@@ -141,9 +141,7 @@ function badStep(step: Step): string | null {
     case "trigger":
       return badTrigger(step);
     case "spendPoints":
-      return step.play === undefined && step.cardPoints === undefined
-        ? null
-        : "marks its points as a card played for its points (play or cardPoints), which only the engine may.";
+      return badSpendPoints(step);
     case "drawContingency":
       if (step.madeFor === undefined) return null;
       if (step.side !== "player") {
