@@ -72,7 +72,8 @@
 .codex-list section:first-child h2 {
   margin-top: 0;
 }
-.codex .codex-card {
+/* The rows are buttons, so their selectors outrank screen.css's rule for a screen's buttons. */
+.codex.screen .codex-list button.codex-card {
   display: flex;
   align-items: center;
   gap: var(--codex-gap);
@@ -84,17 +85,21 @@
   border-radius: var(--codex-radius);
   text-align: left;
 }
-.codex .codex-card[data-side="lio"],
+.codex.screen .codex-list button.codex-card[data-side="lio"],
 .codex .codex-face[data-side="lio"] {
   border-left-color: var(--strip-lio);
 }
-.codex .codex-card[data-side="sae"],
+.codex.screen .codex-list button.codex-card[data-side="sae"],
 .codex .codex-face[data-side="sae"] {
   border-left-color: var(--strip-sae);
 }
-.codex .codex-card[aria-current="true"] {
-  outline: calc(2 * var(--ui-px)) solid var(--game-fg);
-  outline-offset: calc(-2 * var(--ui-px));
+/* The card shown is filled; keyboard focus is an outline inside the row, where the list's scrolling cannot clip it. */
+.codex.screen .codex-list button.codex-card[aria-current="true"] {
+  background: var(--screen-chosen-bg);
+  font-weight: bold;
+}
+.codex.screen .codex-list button.codex-card:focus-visible {
+  outline-offset: calc(-4 * var(--ui-px));
 }
 .codex .strip-chip-points {
   flex: none;

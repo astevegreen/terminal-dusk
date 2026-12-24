@@ -89,6 +89,9 @@ test("the keyboard goes from the eras to the list, along it, and on to History a
   await page.keyboard.press("ArrowDown");
   await expect(cards.nth(1)).toBeFocused();
   await expect(cards.nth(1)).toHaveAttribute("aria-current", "true");
+  // The side's stripe is on the row, thicker than a button's edge.
+  const stripe = await cards.nth(1).evaluate((el) => parseFloat(getComputedStyle(el).borderLeftWidth));
+  expect(stripe).toBeGreaterThanOrEqual(4);
   await page.keyboard.press("Tab");
   await expect(page.locator(".card-history > summary")).toBeFocused();
   await page.keyboard.press("Tab");

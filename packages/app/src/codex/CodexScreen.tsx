@@ -126,13 +126,14 @@ export function CodexScreen({ owns, checking, onBack }: Readonly<CodexScreenProp
             </section>
           ))}
         </div>
-        <div className="codex-detail">
+        {/* Keyed by the card, so each one opens at its top. */}
+        <div key={shown?.card} className="codex-detail">
           <p className="codex-era">{firstDeckEraName(era)}</p>
           {!owns && !checking && era !== FREE_ERA && (
             <p className="codex-note">Full Game card. You can read it here.</p>
           )}
           {shown && (
-            <section key={shown.card} className="codex-face" data-side={shown.side} aria-label={shown.name}>
+            <section className="codex-face" data-side={shown.side} aria-label={shown.name}>
               <CardFace chip={shown} rules={firstDeckCardRules} art={firstDeckArt} />
             </section>
           )}
