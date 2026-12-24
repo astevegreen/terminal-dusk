@@ -34,14 +34,15 @@ tags.
 ## What an Era 2 board looks like
 
 The cards were tested on 48 boards: 24 seeded games (Medium against Medium, today's deck) at the start of turns 4 and 5.
-On each, September 11 had already happened, played out for both sides' best result. A small program ran each card's
-Playable line, with both sides spending and answering for the best result. "On the boards" means this. A lead card is
-counted at Escalation 3 and a later play at 4. A range covers which side played the card, and three ways of valuing a
-board: influence for later matters more; a scoring now matters more; or a scoring matters more and a step of the score
-is worth only half a point. A choice counts as lopsided only when one answer is better on 85% of the boards in all
-three. None is; the closest is Article 5 Invoked, with "no" on 73-77%. A gap under 0.15 of a point is a tie, and ties
-make up the rest to 100%. It is a yardstick, not play. It doesn't value a drop in Escalation, and the boards come from
-today's deck, not the new one.
+On each, September 11 had already happened, with LIO placing first, the order planned at the time. A small program ran
+each card's Playable line, with both sides spending and answering for the best result. "On the boards" means this. A
+lead card is counted at Escalation 3 and a later play at 4. A range covers which side played the card, and three ways of
+valuing a board: influence for later matters more; a scoring now matters more; or a scoring matters more and a step of
+the score is worth only half a point. A choice counts as lopsided only when one answer is better on 85% of the boards in
+all three. No choice is, as a lead card or with plays still to come; the closest is Article 5 Invoked, with "no" on
+73-77%. Two are on a side's last play of the turn, by timing: Litvinenko Poisoning is then always "no", and SARS is
+"report" on 85-100%. A gap under 0.15 of a point is a tie, and ties make up the rest to 100%. It is a yardstick, not
+play. It doesn't value a drop in Escalation, and the boards come from today's deck, not the new one.
 
 - **Escalation is usually 4 when Era 2 starts, and September 11 drops it to 3.** At 3, Eastern Europe and Central Asia are
   closed to interventions and realignments; at 4 also East and South Asia; at 5 also Europe. At 5 a further rise is a
@@ -52,8 +53,8 @@ today's deck, not the new one.
 - **A card that raises Escalation does so before anyone spends its points.** Otherwise the rival could spend them on an
   intervention that takes Escalation to 5, and the card's own rise would then make a crisis for the side that played it.
 - **Most Era 2 events happen after Era 2.** Two turns deal 12 cards from a pile of 30, so an Era 2 card reaches a hand in
-  its own era in 40% of games. Its event comes more often in turns 6 to 10, so every card has to work there too. The choices were also run on 21 boards
-  of turn 6, and none is lopsided there either.
+  its own era in 40% of games. Its event comes more often in turns 6 to 10, so every card has to work there too. The choices
+  were also run on 21 boards of turn 6, with the same result.
 
 ## How the points are counted
 
@@ -220,10 +221,10 @@ card without it (see that card), so the step can wait for Era 3, whose AI and ch
 
 - **Event:** Roses in Tbilisi, orange scarves in Kyiv, tulips in Bishkek: three disputed elections, three crowds.
 - **Design:** LIO picks where the crowds win. SAE sends help to the old rulers in plain view, or lets go and acts elsewhere.
-- **Playable:** `influence lio +1 in georgia; spend lio 3 in countries(georgia, ukraine, kyrgyzstan) place only; ask sae "Crack down?" -> v; if yes v { spend sae 3 in countries(georgia, ukraine, kyrgyzstan) place only; score lio +1 } else { spend sae 1 }`
-- **Card text:** LIO adds 1 influence in Georgia, then gets 3 points for placing influence in Georgia, Ukraine and Kyrgyzstan only. SAE chooses whether to crack down. Yes: SAE gets 3 points to place in the same way, and the score moves 1 towards LIO. No: SAE gets 1 point to use.
-- **The choice (SAE):** yes +1.4 (2.4, less 1 of score), less where LIO now controls, as placing there costs double; no +1.5, anywhere. On the boards, as a lead card: yes 8-25%, no 58-79%; as a later play: yes 8-25%, no 58-79%. "Yes" wins when a country LIO took can still be tied up. "No" wins when LIO holds what it took, or when the score is tight.
-- **Points:** LIO 2 (1 + 2.4 - 1.45).
+- **Playable:** `influence lio +1 in georgia; spend lio 3 in countries(georgia, ukraine, kyrgyzstan) place only; ask sae "Crack down?" -> v; if yes v { spend sae 3 in countries(georgia, ukraine, kyrgyzstan) place only; score lio +1 } else { spend sae 1 place only }`
+- **Card text:** LIO adds 1 influence in Georgia, then gets 3 points for placing influence in Georgia, Ukraine and Kyrgyzstan only. SAE chooses whether to crack down. Yes: SAE gets 3 points to place in the same way, and the score moves 1 towards LIO. No: SAE gets 1 point for placing influence.
+- **The choice (SAE):** yes +1.4 (2.4, less 1 of score), less where LIO now controls, as placing there costs double; no +0.85, anywhere SAE can reach. On the boards, as a lead card: yes 31-48%, no 23-52%; as a later play: yes 31-48%, no 23-52%. "Yes" wins when a country LIO took can still be tied up. "No" wins when LIO holds what it took, or when the score is tight.
+- **Points:** LIO 2.3 (1 + 2.4 - 1.1).
 - **History:** Disputed elections led to Georgia's Rose Revolution in November 2003, Ukraine's Orange Revolution between November 2004 and January 2005, and Kyrgyzstan's Tulip Revolution in March 2005. Moscow saw the West's hand in all three.
 - **Theme:** populism
 - **Why it is new:** the owner brought it back. All three countries are battlegrounds in Era 2. The influence in Georgia comes first because it also opens Ukraine next door, so LIO always has somewhere to place.
@@ -270,7 +271,7 @@ card without it (see that card), so the step can wait for Era 3, whose AI and ch
 - **Design:** LIO throws out the diplomats and slows SAE down, or keeps quiet and keeps the money flowing.
 - **Playable:** `if has "Second Chechen War" { spend sae 3 } else { spend sae 2 }; ask lio "Expel diplomats?" -> v; if yes v { mod sae -1 min 1 (turn) } else { spend lio 1 place only }`
 - **Card text:** SAE gets 2 points to use on one action (3 if Second Chechen War is lasting). Then LIO chooses whether to expel diplomats. Yes: SAE gets 1 point fewer each time it spends points this turn (never below 1). No: LIO gets 1 point for placing influence.
-- **The choice (LIO):** expel +1.25 on a lead card, less with each SAE play gone, 0 after its last; no +0.85. On the boards, as a lead card: yes 63-67%, no 15-19%; as a later play: yes 38-67%, no 15-48%. "Expel" wins early in the turn, when SAE's big plays are still to come. "No" wins later, or when one influence takes something now.
+- **The choice (LIO):** expel +1.25 on a lead card, less with each SAE play gone, 0 after its last; no +0.85. On the boards, as a lead card: yes 63-67%, no 15-19%; as a later play: yes 38-67%, no 15-48%. As SAE's last play it is always "no", as nothing is left to slow down. "Expel" wins early in the turn, when SAE's big plays are still to come. "No" wins later, or when one influence takes something now.
 - **Points:** SAE 1.5 without the tag, 2.5 with it; 2 on average.
 - **History:** Alexander Litvinenko, a former Russian security officer and a critic of the war in Chechnya, fell ill in London on 1 November 2006 and died on 23 November. In 2021 the European Court of Human Rights found Russia responsible.
 - **Theme:** gray zone, intelligence
@@ -380,7 +381,7 @@ happen, so a neutral event is seen most on a card with few Ops.
 - **Design:** Come clean for a sure point, or hide it and keep going at full speed, if it doesn't leak.
 - **Playable:** `ask both "Hide the outbreak?" -> v; draw player -> d; if d >= 4 { if yes v[lio] { spend sae 2 }; if yes v[sae] { spend lio 2 } }; if yes v[lio] { mod lio +1 (turn) } else { spend lio 1 }; if yes v[sae] { mod sae +1 (turn) } else { spend sae 1 }`
 - **Card text:** Both sides secretly choose whether to hide the outbreak. Draw from the playing side's deck. 4 or more: the rival of a side that hid it gets 2 points to use on one action. Then a side that hid it gets 1 extra point each time it spends this turn. A side that didn't gets 1 point.
-- **The choice (both):** hide: 1 extra on each of the turn's later spends, less an even chance of 2 points for the rival; report: 1 point, certain. On the boards, as a lead card, hiding is best whatever the rival does on 38-50%, reporting on 27-35%. Later a side with one play left mostly reports (73-81%), and one with two mostly hides (58-63%). "Hide" wins with two plays to come, or when the deck's high numbers are gone. "Report" wins later in the turn, and always when no plays are left.
+- **The choice (both):** hide: 1 extra on each of the turn's later spends, less an even chance of 2 points for the rival; report: 1 point, certain. On the boards, as a lead card, hiding is best whatever the rival does on 38-50%, reporting on 27-35%. Later a side with one play left mostly reports (73-81%), and one with two mostly hides (58-63%). "Hide" wins with two plays to come, or when the deck's high numbers are gone. "Report" wins later in the turn, and on a side's last play it is better on 85-100%.
 - **All four pairs:** the rival's answer doesn't change the sum. The clock and the deck do, and they can differ for the two sides: when LIO plays this first, SAE still has two plays and LIO one, so SAE leans to hiding and LIO to reporting.
 - **Points:** even.
 - **History:** SARS appeared in Guangdong, China, in November 2002, and officials played it down for months. The World Health Organization declared it contained on 5 July 2003. By the final count, about 8,100 people fell ill and 774 died.
@@ -470,8 +471,8 @@ last look when the era is approved.
 
 - **Event:** Four hijacked airliners, nearly three thousand dead, and a war on terror that shapes the next twenty years.
 - **Design:** For a moment the world stands together. Then both powers turn to the same few countries at once. Nobody plays it, so nobody profits from the attack.
-- **Playable:** `escalate -1; influence lio +1 in afghanistan; influence sae +1 in afghanistan; if has "Embassy Bombings" { spend lio 4 in countries(afghanistan, pakistan, iraq, saudi-arabia) place only; spend sae 4 in countries(afghanistan, pakistan, iraq, saudi-arabia) place only } else { spend lio 3 in countries(afghanistan, pakistan, iraq, saudi-arabia) place only; spend sae 3 in countries(afghanistan, pakistan, iraq, saudi-arabia) place only }`
-- **Event text:** Era 2 starts. Escalation drops by 1, and each side adds 1 influence in Afghanistan. Then LIO, then SAE, gets 3 points (4 if Embassy Bombings is lasting) for placing influence in Afghanistan, Pakistan, Iraq and Saudi Arabia only.
+- **Playable:** `escalate -1; influence lio +1 in afghanistan; influence sae +1 in afghanistan; if has "Embassy Bombings" { spend sae 4 in countries(afghanistan, pakistan, iraq, saudi-arabia) place only; spend lio 4 in countries(afghanistan, pakistan, iraq, saudi-arabia) place only } else { spend sae 3 in countries(afghanistan, pakistan, iraq, saudi-arabia) place only; spend lio 3 in countries(afghanistan, pakistan, iraq, saudi-arabia) place only }`
+- **Event text:** Era 2 starts. Escalation drops by 1, and each side adds 1 influence in Afghanistan. Then SAE, then LIO, gets 3 points (4 if Embassy Bombings is lasting) for placing influence in Afghanistan, Pakistan, Iraq and Saudi Arabia only.
 - **History:** On 11 September 2001 al-Qaeda hijackers crashed airliners into the World Trade Center in New York and the Pentagon near Washington; a fourth came down in a field in Pennsylvania. 2,977 people were killed. Within a month the United States was at war in Afghanistan. In 2003 it invaded Iraq, which had no part in the attacks.
 - **Theme:** proxy wars, alliances
 - **Number:** it keeps e2-neu-002, but has no side and no Ops.
@@ -479,12 +480,13 @@ last look when the era is approved.
 ### The rule, as a player reads it
 
 > **When Era 2 starts.** At the start of turn 4, shuffle Era 2's cards into the draw pile and fill both hands. Then
-> September 11 happens: do what it says before you pick your lead cards. LIO places its points first, then SAE. Points a
+> September 11 happens: do what it says before you pick your lead cards. SAE places its points first, then LIO. Points a
 > side can't place are lost. Nobody plays September 11. It is never in a hand or in the deck, and it happens once. A game
 > that ends before Era 2 never has it.
 
 - **When exactly:** after Era 1's last scoring, once the new cards are in and both hands are full, and before the lead cards.
-- **Who places first:** LIO, always. The second side can answer the first, and on the boards this order is the even one.
+- **Who places first:** SAE, always. Going first is worth something: that side can take Pakistan, and the other then pays
+  double there. With SAE first the event stays close to even, with or without the Embassy Bombings.
 - **Nowhere to place:** that can't happen here. Each side has just got 1 influence in Afghanistan, and placing there costs
   2 points at most. Without that influence, LIO reached none of the four countries on 8 of the 48 boards.
 - **The free game** is Era 1 only, so it never reaches the event.
@@ -495,14 +497,19 @@ last look when the era is approved.
 
 ### Is it even?
 
-| On the boards                         | To LIO, 3 points each | To LIO, 4 each (tag) | One side gains more than 1 point |
-| ------------------------------------- | --------------------- | -------------------- | -------------------------------- |
-| **LIO places first (this version)**   | 0.0                   | -0.1 to +0.1         | on 4% (10% with the tag)         |
-| SAE places first                      | +0.1 to +0.3          | +0.5 to +0.6         | on 13-15% (27-46%)               |
-| LIO first, without the free influence | -0.2 to -0.1          | -0.2 to 0.0          | on 6% (17%)                      |
+Close to even. Tested on 48 boards of turn 4, half of them from new games. A player may look ahead or not when going first,
+so both were tried:
 
-- **Afterwards,** on the 24 boards of turn 4, SAE holds Afghanistan and Pakistan on 16 each. LIO holds Afghanistan and Iraq
-  on 6 each, and Saudi Arabia on 3. SAE starts with neighbours there; LIO gets footholds, and more of Iraq.
+| Gain for LIO, in points            | First side doesn't look ahead | First side foresees the reply |
+| ---------------------------------- | ----------------------------- | ----------------------------- |
+| **SAE first, 3 points each**       | -0.2 to -0.1                  | -0.3 to -0.2                  |
+| **SAE first, 4 points each (tag)** | -0.2 to 0.0                   | -0.2                          |
+| LIO first, 3 points each           | 0.0                           | +0.4 to +0.5                  |
+| LIO first, 4 points each (tag)     | +0.1 to +0.3                  | +0.7 to +0.8                  |
+
+- **SAE first stays within 0.3 of a point.** It leans slightly to SAE, while LIO's cards are slightly the stronger on the
+  boards.
+- **Both sides always have somewhere to place,** on every board.
 - The drop in Escalation isn't in these figures. It opens East and South Asia to both sides.
 
 ### Its links
@@ -515,9 +522,9 @@ last look when the era is approved.
 ### Two choices for the owner
 
 1. **Who places first?**
-   - (1) LIO, always. **Recommended:** it is even on the boards.
-   - (2) The side behind on the score, as with two lead cards of equal Ops. When LIO is ahead, SAE would then go first, which
-     helps LIO by up to 0.6 of a point: a gift to the side in front.
+   - (1) SAE, always. **Recommended:** it is close to even, however well the two sides plan.
+   - (2) The side behind on the score, as with two lead cards of equal Ops. It is a rule players already know, but whenever
+     LIO is behind, going first gives LIO up to 0.5 of a point, or 0.8 with the Embassy Bombings.
 2. **Before or after the hands are filled?**
    - (1) After. **Recommended:** each side places knowing its new cards, and the lead cards follow at once.
    - (2) Before: both sides react to the news first, without knowing what they will draw.
@@ -563,16 +570,16 @@ its choices have one; in the new deck the two answers are averaged.
 | Euro Cash             | 2.85     | 2.3      | Abu Ghraib                  | 3.25     | 2.3      |
 | India-US Nuclear Deal | 2.25     | 3.4      | Chinese Anti-Satellite Test | 1.7      | 2.5      |
 | Fall of the Taliban   | 3        | 3.3      | Russia-Georgia War          | -        | 4.3      |
-| Colour Revolutions    | -        | 2        | China Goes to Africa        | -        | 3.1      |
+| Colour Revolutions    | -        | 2.3      | China Goes to Africa        | -        | 3.1      |
 | Ana Montes Unmasked   | 2.75     | out      | Peace Mission 2005          | 4.5      | out      |
 |                       |          |          | Curveball                   | -1.5     | out      |
-| **Total**             | **25.9** | **32.1** | **Total**                   | **23.9** | **33.6** |
+| **Total**             | **25.9** | **32.4** | **Total**                   | **23.9** | **33.6** |
 | **Average of a card** | **2.4**  | **2.9**  | **Average of a card**       | **2.2**  | **3.1**  |
 
 - **Era 1's approved cards** average 2.7 on the same yardstick, with 27.0 for LIO and 27.1 for SAE over 10 cards each.
-- **On the boards,** in the three ways of counting, LIO's cards add up to 18.0, 17.2 and 16.8 points and SAE's to 16.8, 15.8
-  and 14.3. So paper puts SAE slightly ahead and the boards LIO, each time by a quarter of a point a card or less. That is
-  no reason to change a card yet.
+- **On the boards,** in the three ways of counting, LIO's cards add up to 18.6, 17.8 and 17.2 points and SAE's to 16.8, 15.8
+  and 14.3. So paper puts SAE slightly ahead and the boards LIO, each time by 0.3 of a point a card or less. That is no
+  reason to change a card yet.
 - **No neutral card leans to one side by design.** Oil at $147 leans to LIO by about half a point on the boards.
 - A balance run has to confirm all this, and long runs wait until the rules are locked in.
 
