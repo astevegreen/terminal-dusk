@@ -163,11 +163,21 @@ export function sixRegionMapConfig(): MatchConfig {
 /**
  * The six-region game with another number of plays a turn and nothing else changed, as the balance tool's `--plays`
  * does: the owner's Test mode playtest of 3 plays (#940, docs/proposals/plays-per-turn.md). The engine's setup check
- * still refuses a hand too small for an opening card and that many plays. Every scenario keeps its own number.
+ * still refuses a hand too small for a lead card and that many plays. Every scenario keeps its own number.
  */
 export function sixRegionMapPlaysConfig(playsPerTurn: number): MatchConfig {
   const config = sixRegionMapConfig();
   return { ...config, matchId: `six-region-map-${playsPerTurn}-plays`, setup: { ...config.setup, playsPerTurn } };
+}
+
+/**
+ * The owner's test game (#1106, answer 6): the six-region game with another hand size and number of plays a turn, and
+ * nothing else changed; only Test mode starts it. Every scenario keeps its own numbers.
+ */
+export function sixRegionMapHandsConfig(handSize: number, playsPerTurn: number): MatchConfig {
+  const config = sixRegionMapConfig();
+  const matchId = `six-region-map-hand-${handSize}-${playsPerTurn}-plays`;
+  return { ...config, matchId, setup: { ...config.setup, handSize, playsPerTurn } };
 }
 
 /** Whether the map's "future" battleground list is Era 3's, in any order; false when either list is missing. */
