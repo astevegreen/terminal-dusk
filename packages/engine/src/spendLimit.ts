@@ -15,6 +15,13 @@ export function within(state: PublicState, step: SpendStep, countries: CountryId
   return countries.filter((id) => open.includes(id));
 }
 
+/** `countries` inside the limit of the spendPoints step the top frame waits at: all of them when it waits at none. */
+export function insideSpendLimit(state: PublicState, countries: CountryId[]): CountryId[] {
+  const frame = state.stack.at(-1);
+  const step = frame?.steps[frame.next];
+  return step?.op === "spendPoints" ? within(state, step, countries) : countries;
+}
+
 const FLAGS = ["placeOnly", "oncePerCountry", "flatCost"] as const;
 
 /**

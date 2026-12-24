@@ -3,3 +3,7 @@
 import type { Decision } from "@terminal-dusk/engine";
 
 export const flatCostOf = ({ options }: Decision): boolean => "flatCost" in options && options.flatCost === true;
+
+/** Whether a placing takes at most 1 influence in each country: also a card's step's own rule. */
+export const oncePerCountryOf = ({ options }: Decision): boolean =>
+  "oncePerCountry" in options && options.oncePerCountry === true;

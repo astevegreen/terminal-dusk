@@ -1,12 +1,13 @@
 // The card overhaul's new steps (newSteps.ts) in random games, half on the content test map: every check at every step
 // (play.ts), the limits' own checks (limitChecks.ts), and every shape reached. A game that ends has never asked a
 // side for an answer it could not give, so a limit that leaves nothing open lets the game go on.
+import type { Side } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { withSteps } from "./coverage.ts";
 import type { StepWatcher } from "./coverage.ts";
 import { checkLimits, noLimitsSeen } from "./limitChecks.ts";
 import { newStepsRuleset } from "./newSteps.ts";
-import { mapGameCount, playGame, randomChooser, randomGame } from "./play.ts";
+import { easyChooser, mapGameCount, playGame, randomChooser, randomGame } from "./play.ts";
 import type { GameRecord } from "./play.ts";
 import { seededRng } from "./random.ts";
 import { onTestMap } from "./testMap.ts";
@@ -16,12 +17,17 @@ declare const process: { readonly env: Readonly<Record<string, string | undefine
 
 const GAMES = mapGameCount(process.env["FUZZ_GAMES"]);
 
-/** New-steps game `game`: fuzz game `game`'s setup, on the test map when `game` is even, played at random. */
+/** New-steps game `game`: fuzz game `game`'s setup, on the test map when `game` is even, played at random, but for two games
+ *  in six, both on the map, where the Easy AI has one side. */
 function playNewStepsGame(game: number, watch?: StepWatcher): GameRecord {
   const rng = seededRng(game);
   const { setup, seed } = randomGame(rng, game);
   const label = `New-steps game ${game} (playNewStepsGame(${game}) in newSteps.test.ts plays it again)`;
-  const chooser = randomChooser(newStepsRuleset, rng);
+  const easy = new Map<number, Side>([
+    [0, "lio"],
+    [2, "sae"],
+  ]).get(game % 6);
+  const chooser = easy === undefined ? randomChooser(newStepsRuleset, rng) : easyChooser(newStepsRuleset, easy, rng);
   return playGame(newStepsRuleset, label, game % 2 === 0 ? onTestMap(setup) : setup, seed, chooser, watch).record;
 }
 

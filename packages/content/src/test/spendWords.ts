@@ -35,25 +35,43 @@ const either = (names: readonly string[]): string =>
   names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} or ${names.at(-1)!}`;
 
 /** What a spend's limits add after what its points are for: " in Europe, at most 1 in each country". Empty for none. */
-export function limitWords(step: SpendStep): string {
-  const places = step.in === undefined ? [] : "regions" in step.in ? step.in.regions : step.in.countries;
-  return [
-    places.length === 0 ? "" : ` in ${either(places.map(nameOf))}`,
-    step.oncePerCountry === true ? ", at most 1 in each country" : "",
-    step.flatCost === true ? `, at no extra cost where ${RIVAL[step.side]} is in control` : "",
-  ].join("");
+export function limitWords({ side, in: limit, oncePerCountry, flatCost }: SpendStep): string {
+  let words = "";
+  if (limit !== undefined) words += ` in ${either(("regions" in limit ? limit.regions : limit.countries).map(nameOf))}`;
+  if (oncePerCountry === true) words += ", at most 1 in each country";
+  if (flatCost === true) words += `, at no added cost where ${RIVAL[side]} is in control`;
+  return words;
 }
 
-const points = (n: number): string => (n === 1 ? "1 point" : `${n} points`);
-/** The two texts for one spend: the exact rules text, and the card face's plainer words. */
-export function spendWords({ step, places }: Spend): { rules: string; player: string } {
-  const { side, amount } = step;
-  const limits = limitWords(step);
-  const many = amount > 1;
-  const rulesUse = places ? "placing influence" : many ? "on one action" : "on actions";
-  const playerUse = places ? "for placing influence" : many ? "to use on one action" : "to use";
+/** Words the player text has no use for outside an Ops swing: points a side gets are never "extra" or "fewer". */
+export const SWING_ONLY = /\bextra\b|\bfewer\b/;
+/** Each amount of points a player text names, as "2 points" or "1 more point": exactly the amounts the effect spends. */
+export const POINTS_SAID = /\b(\d+) (?:more )?point/g;
+
+/** What the points are for: placing influence, one action for 2 or more, or any actions for 1. */
+function useOf({ step, places }: Spend): { rules: string; player: string } {
+  if (places) return { rules: "placing influence", player: "for placing influence" };
+  if (step.amount > 1) return { rules: "on one action", player: "to use on one action" };
+  return { rules: "on actions", player: "to use" };
+}
+
+/** Who the player text says gets the points: the side; both; or, on a card that asks both sides, only a role. */
+const NAMED = (side: string): string => `(?:${side}|(?:LIO|SAE), then (?:LIO|SAE),|[Ee]ach side)`;
+const ROLE = "(?:[Tt]hat side|[Ii]ts rival|[Ee]ach side|[Tt]he other side|[Ii]t)";
+
+/**
+ * How one spend reads, its limits included, as patterns: in the exact rules text, and in the card face's plainer words.
+ * A limit's last word ends its clause, so "in Poland" is not said by "in Poland or Ukraine". `asksBoth`: the card
+ * asks both sides, so its player text names the spender by role (playerText.test.ts).
+ */
+export function spendPatterns(spend: Spend, asksBoth: boolean): { rules: RegExp; player: RegExp } {
+  const { side, amount } = spend.step;
+  const use = useOf(spend);
+  const plural = amount === 1 ? "" : "s";
+  const end = `${limitWords(spend.step)}(?=[.;)]|, (?:then|and)\\b|$)`;
+  const who = asksBoth ? ROLE : NAMED(SIDE[side]);
   return {
-    rules: `${SIDE[side]} spends ${points(amount)} ${rulesUse}${limits}`,
-    player: `${SIDE[side]} gets ${points(amount)} ${playerUse}${limits}`,
+    rules: new RegExp(`\\b${SIDE[side]} spends ${amount} point${plural} ${use.rules}${end}`, "g"),
+    player: new RegExp(`\\b${who} gets ${amount} (?:more )?point${plural} ${use.player}${end}`, "g"),
   };
 }

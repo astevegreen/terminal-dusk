@@ -107,7 +107,7 @@ describe("points nothing can be done with never leave a player stuck", () => {
     ["no named country is in reach, placing only", spend("lio", 2, { in: { countries: ["echo"] }, placeOnly: true })],
     ["the map lacks the named country", spend("lio", 2, { in: { countries: ["nowhere"] } })],
     ["the map lacks the named region", spend("lio", 2, { in: { regions: ["nowhere"] }, placeOnly: true })],
-    ["a modifier or the card gives 0 points", spend("lio", 0, { in: { regions: ["north"] }, placeOnly: true })],
+    ["the step gives 0 points", spend("lio", 0, { in: { regions: ["north"] }, placeOnly: true })],
   ])("%s: the points are lost and the card runs on", (_, step) => {
     ranOn(run(step));
   });

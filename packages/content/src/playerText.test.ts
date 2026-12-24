@@ -5,6 +5,7 @@ import { readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Card } from "./era1.ts";
 import { FIRST_DECK_CARDS } from "./firstDeckRules.ts";
+import { POINTS_SAID, SWING_ONLY } from "./test/spendWords.ts";
 
 const DONE: readonly Card[] = FIRST_DECK_CARDS;
 
@@ -101,7 +102,7 @@ describe("the cards' player text (#917)", () => {
       // "each side gets 2 points" and "SAE, then LIO, gets 1 point" are two spends. The last three are one card's
       // "points for placing influence: 2 if X is lasting, or 1 if not (1 or none when SAE plays this)".
       const said = [
-        ...t.matchAll(/\b(\d+) (?:more )?point/g),
+        ...t.matchAll(POINTS_SAID),
         ...t.matchAll(/\((\d+) when (?:LIO|SAE) plays this\)/g),
         ...t.matchAll(/\((\d+) if [^)]* is lasting\)/g),
         ...t.matchAll(/each side gets (\d+) point/g),
@@ -160,7 +161,7 @@ describe("the cards' player text (#917)", () => {
       expect(text(card), card.id).not.toMatch(/\bspends? \d|\bspend by\b|\bspends are\b|\bworth \d/);
       // Outside a swing, "extra" and "fewer" have no use, and points say what they are for.
       const spends = withoutSwings(card);
-      expect(spends, card.id).not.toMatch(/\bextra\b|\bfewer\b/);
+      expect(spends, card.id).not.toMatch(SWING_ONLY);
       const bare = /\bgets \d+ (?!(?:more )?points? (?:to use|for placing influence)\b)/.test(spends);
       expect(bare, card.id).toBe(SHORT_FORM.includes(card.id));
       // One point is used as the player likes; two or more go on one action.

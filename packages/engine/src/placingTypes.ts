@@ -8,7 +8,7 @@ import type { Side } from "./types.ts";
  * What a placeInfluence decision allows: `points` still to spend, and `countries`, the countries the side could
  * place in when the play started, in the map's order. That list stays fixed for the whole play (owner, 26 Oct,
  * #315 option a), except that `oncePerCountry` drops each country from it once used. `flatCost`: each influence costs 1,
- * a country the rival controls too. Both are set only by a card's step that says so (SpendLimit), never false. All of
+ * a country the rival controls too. Both are set only by a card's step that says so (PlaceRule), never false. All of
  * it is public: the map and influence are.
  */
 export type PlaceOptions = { points: number; countries: CountryId[] } & PlaceRule;

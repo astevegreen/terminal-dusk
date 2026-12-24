@@ -2,7 +2,7 @@
 // alone, so every transport has it, online games too: its public part, through the engine's own public-data helpers
 // (`placementCost`, `isRegionClosed`, docs/architecture.md, Decision 6). The app shows the line and never sends the choice;
 // it works out no rule itself (hard rules 1 and 2).
-import { isRegionClosed, placementCost } from "@terminal-dusk/engine";
+import { insideSpendLimit, isRegionClosed, placementCost } from "@terminal-dusk/engine";
 import type { AnswerValue, CountryId, PublicState, RegionId } from "@terminal-dusk/engine";
 import { flatCostOf } from "./flatCost.ts";
 import type { Frame } from "./types.ts";
@@ -65,13 +65,18 @@ export function unavailableIn(frame: Frame): Unavailable {
 
 /**
  * The map's countries the frame's decision leaves out because Escalation closed their region, in map order, each with
- * its line: for a realignment, or an action menu that offers an intervention. Empty for any other decision.
+ * its line: for a realignment, or an action menu that offers an intervention. Only those the card's own limit leaves
+ * open: no other would open at a lower Escalation. Empty for any other decision.
  */
 export function closedChoices(frame: Frame): ClosedChoice[] {
   if (!closesRegions(frame)) return [];
   const state = frame.view.public;
-  return (state.map?.countries ?? []).flatMap((c) => {
-    const why = closedWhy(state, c.id);
-    return why === null ? [] : [{ country: c.id, why }];
+  const countries = insideSpendLimit(
+    state,
+    (state.map?.countries ?? []).map((c) => c.id),
+  );
+  return countries.flatMap((country) => {
+    const why = closedWhy(state, country);
+    return why === null ? [] : [{ country, why }];
   });
 }
