@@ -95,12 +95,14 @@ const turn = z.int().min(1).max(LAST_TUTORIAL_TURN);
  * event of that kind (by that side, on that turn). `won` is for the opening bid: only one with a winner, as a tie
  * asks for another bid.
  */
-const eventTrigger = z.strictObject({
-  event: z.enum(EVENT_KINDS),
-  side: side.exactOptional(),
-  turn: turn.exactOptional(),
-  won: z.literal(true).exactOptional(),
-});
+const eventTrigger = z
+  .strictObject({
+    event: z.enum(EVENT_KINDS),
+    side: side.exactOptional(),
+    turn: turn.exactOptional(),
+    won: z.literal(true).exactOptional(),
+  })
+  .refine((t) => t.won === undefined || t.event === "openingBid", "only an openingBid is won");
 const decisionTrigger = z.strictObject({
   decision: z.enum(DECISION_KINDS),
   side: side.exactOptional(),
