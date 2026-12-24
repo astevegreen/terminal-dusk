@@ -184,7 +184,7 @@ describe("the recap in a whole game", () => {
   const unsureIn = ({ move, shown }: MoveState, rival: Side): number => {
     const causes = causesOf(move, shown);
     const events = (move?.frames ?? []).flatMap((f) => f.events);
-    return events.filter((e) => "side" in e && e.side === rival && causes.get(e)?.kind === "unsure").length;
+    return events.filter((e) => actedBy(e) === rival && causes.get(e)?.kind === "unsure").length;
   };
 
   it.each(
