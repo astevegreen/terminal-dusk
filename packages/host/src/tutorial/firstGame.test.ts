@@ -39,9 +39,9 @@ describe("the coached turn, played through by a learner who presses OK", () => {
 
   it("fills each line's slots from the live frame", () => {
     for (const { text: words } of game.lines) expect(words).not.toMatch(/[{}]/);
-    expect(text(game, "event/0")).toMatch(/^You have 1 point: place it in a glowing country\./);
+    expect(text(game, "event/0")).toMatch(/^You have 1 point\. Press Place influence, then tap a glowing country\./);
     expect(text(game, "points/0")).toBe("Now play NATO Enlargement 1999 for its points. You get 4 to place.");
-    expect(text(game, "order/0")).toBe("Choose After, so you spend 2 points now instead of 1.");
+    expect(text(game, "order/0")).toBe("Choose Points first, so you spend 2 points now instead of 1.");
   });
 
   it("fills the places behind Why? from where this learner has influence", () => {

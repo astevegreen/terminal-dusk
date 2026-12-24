@@ -70,6 +70,8 @@ owner's own words, or still wait for a word-for-word approval; `git revert` is t
 - Changed to fit the boxes: the line on SAE's cards speaks of all of them, not of one card; the one on realigning opens
   with where to realign; the one on Before and After no longer gives Credibility as the reason, and where both give the same
   points it says so in other words; the one on the tech race says "All the points", not "All 3 points".
+- Changed after playtest round 6 (24 Dec 2026), to name the buttons on the screen: box 5 says to press Place influence,
+  as no country glows before that; box 8 says "Points first" and "Event first", not "After" and "Before".
 - Worker-written: the Credibility sentences (12 Dec 2026, #1154) and the one on Resilient institutions (18 Dec 2026,
   #1201).
 - Awaiting word-for-word approval: how the regions score at the end of turn 3 (#1100, #1096).
@@ -112,7 +114,8 @@ owner's). A filled number of points always reads "1 point" or "N points" (owner,
 
 **5. An event**
 
-- "You have 1 point: place it in a glowing country. For the rest of this turn, your plays are worth 1 more."
+- "You have 1 point. Press Place influence, then tap a glowing country. For the rest of this turn, your plays are
+  worth 1 more."
 - Why? "SAE picked Handover of Hong Kong. The card with more action points goes first: Hong Kong has 4 and
   Maastricht 2, so SAE's event happens first. On a tie, the side behind on the score track goes first; with the
   track level, LIO goes first on odd turns and SAE on even turns."
@@ -139,9 +142,9 @@ On the map, beside Mexico, or beside the first battleground these points can win
 
 **8. Before or after**
 
-- "Choose After, so you spend 2 points now instead of 1."
+- "Choose Points first, so you spend 2 points now instead of 1."
 - Why? "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the
-  turn. Before: 1, plus 1 from Maastricht, minus 1, gives 1 point. After: you spend 2 points, and the penalty only
+  turn. Event first: 1, plus 1 from Maastricht, minus 1, gives 1 point. Points first: you spend 2 points, and the penalty only
   reaches spends later this turn, when you have no plays left."
 
 **9. Hitting back**
@@ -182,8 +185,8 @@ Rwandan Genocide in force, and Before and After give the same points (box 8):
 
 - "Here the order makes no difference: you spend 1 point either way."
 - Why? "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the
-  turn. Before: 1, plus 1 from Maastricht, minus 1, minus 1 from Rwandan Genocide, and never below 1, gives 1 point.
-  After: you also spend 1 point, so here the order doesn't change your points, and the penalty only reaches spends
+  turn. Event first: 1, plus 1 from Maastricht, minus 1, minus 1 from Rwandan Genocide, and never below 1, gives 1 point.
+  Points first: you also spend 1 point, so here the order doesn't change your points, and the penalty only reaches spends
   later this turn, when you have no plays left. Either way that is short of the 2 points that Credibility asks for
   interventions each turn, so this turn ends with a credibility gap: 1 step to SAE."
 
@@ -191,7 +194,7 @@ Before and After give the same points (box 8):
 
 - "Here the order makes no difference: you spend 1 point either way."
 - Why? "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the
-  turn. Before: 1, plus 1 from Maastricht, minus 1, gives 1 point. After: you also spend 1 point, so here the order
+  turn. Event first: 1, plus 1 from Maastricht, minus 1, gives 1 point. Points first: you also spend 1 point, so here the order
   doesn't change your points, and the penalty only reaches spends later this turn, when you have no plays left.
   Either way that is short of the 2 points that Credibility asks for interventions each turn, so this turn ends with
   a credibility gap: 1 step to SAE."
@@ -199,8 +202,8 @@ Before and After give the same points (box 8):
 Rwandan Genocide in force (box 8):
 
 - Why? "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the
-  turn. Before: 1, plus 1 from Maastricht, minus 1, minus 1 from Rwandan Genocide, and never below 1, gives 1 point.
-  After: you spend 2 points, and the penalty only reaches spends later this turn, when you have no plays left."
+  turn. Event first: 1, plus 1 from Maastricht, minus 1, minus 1 from Rwandan Genocide, and never below 1, gives 1 point.
+  Points first: you spend 2 points, and the penalty only reaches spends later this turn, when you have no plays left."
 
 No country is open to interventions (box 9):
 

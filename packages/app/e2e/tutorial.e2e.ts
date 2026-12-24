@@ -24,9 +24,11 @@ const LEAD_BOX = "The lead card";
 const COACH = "You and SAE each pick a card in secret. Pick Maastricht Treaty: its event happens for you.";
 /** The next box, once both opening events have happened: its title, and its words, whose points come from the game. */
 const EVENT_BOX = "An event";
-const EVENT = /^You have \d points?: place it in a glowing country\./;
+const EVENT = /^You have \d points?\. Press Place influence, then tap a glowing country\./;
 /** The first card play's words, whose points come from the game. */
 const FIRST_PLAY = "Now play NATO Enlargement 1999 for its points.";
+/** The box on SAE's card, whose points come from the game. */
+const ORDER = /^Choose Points first, so you spend \d points now/;
 /** The first tip, as turn 2 starts: from there nothing is limited (owner, 24 Dec 2026). */
 const BASICS = "That's the basics. From here you choose; tips appear when something new happens.";
 /** A free game is over once Era 1 scores, so its last line ends here (owner, 28 Nov 2026, in chat). */
@@ -128,6 +130,15 @@ test("a guest plays the tutorial offline: the first lesson coaches the first car
   await expect(coach.getByText(EVENT_BOX, { exact: true })).toBeVisible();
   await expect(page.getByText(/^AI refused:/)).toHaveCount(0);
   await expect(page.getByText("Game over")).toHaveCount(0);
+
+  // The coach names the buttons by their own words (playtest round 6).
+  const inPlay = page.locator(".game-played:visible");
+  await yourDecision(page).waitFor();
+  await expect(inPlay.getByRole("button", { name: "Place influence" })).toBeEnabled();
+  await answerUntil(page, coach.getByText(ORDER));
+  await yourDecision(page).waitFor();
+  await expect(inPlay.getByRole("button", { name: "Points first" })).toBeEnabled();
+  await expect(inPlay.getByRole("button", { name: "Event first" })).toBeDisabled();
 
   // Nothing left the page for the network.
   expect(requests.filter((url) => !url.startsWith("blob:") && !url.startsWith("data:"))).toEqual([]);
