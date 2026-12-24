@@ -100,6 +100,19 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   card's header shows its printed points, not the points being spent; "Next region" moves as the scoring card's height
   changes; "Are you sure?" on leaving the tutorial doesn't say the game is lost (`packages/app/src/game/homeItem.tsx:17`).
   [23 Dec 2026, playtest round 5]
+- A card played for points lists Tech race as a fourth button, which can push Place influence up a row and land where it
+  was (`packages/app/src/game/handStrip.css:177` and `:210`); it goes at one tap, so two testers ran one by mistake. Keep
+  each action's place fixed. [24 Dec 2026, playtest round 6]
+- In the tutorial's turns 2 and 3 nothing shows both lead cards: the Lead cards panel is off whenever there is a coach
+  (`withoutOpeningPanel` in `packages/app/src/vsAi/VsAiScreen.tsx`), though the coach explains the picks only in turn 1. A
+  tester was "suddenly spending points" from another card. [24 Dec 2026, playtest round 6]
+- A country out of reach for placing just dims: its box gives no reason, as it does for one that costs too much or is
+  closed (`packages/app/src/game/choiceReasons.ts`). [24 Dec 2026, playtest round 6]
+- More small wording and layout faults: Credibility can read "5 of 2" (`credibility` words, `packages/app/src/displayText.ts:153`);
+  "4+ needs a draw of 4 or more" shows when no target is marked 4+ (`packages/app/src/promptChoices.tsx:105`); the Full Game
+  offer says "plays on to 2025" when "1991 to 2027" was tapped (`FullGameOffer.tsx`); the gift code box is an unstyled
+  white field (`packages/app/src/purchases/PurchaseControls.tsx`); at Fast, the rival's opening bid shows for one beat.
+  [24 Dec 2026, playtest round 6]
 - The Full Game offer (`FullGameOffer.tsx`) says the game is owned once it is, but its screen stays open, and between
   paying and the purchase arriving its buy button can be pressed again. [23 Dec 2026, playtest round 4]
 - `migrations/graphql.test.ts` only proves "no data" while the pg_graphql extension is off (as on the stack today); if the extension is ever enabled, add a function (RPC) field to its query and mutation and make it fail while the extension is unexpectedly on. [11 Dec 2026, #1057]
