@@ -7,6 +7,7 @@ import { SIDE_NAME } from "../../displayText.ts";
 import type { GameNames } from "../../displayText.ts";
 import { logLine } from "../../eventPresentation.ts";
 import { MOVE_KINDS, actedBy, actor } from "./moveActor.ts";
+import { same } from "./moveCause.ts";
 
 const other = (side: Side): Side => (side === "lio" ? "sae" : "lio");
 
@@ -73,17 +74,28 @@ function eventLine(event: GameEvent, side: Side, names: GameNames): string | nul
 
 const possessive = (name: string): string => (name.endsWith("s") ? `${name}'` : `${name}'s`);
 
+/**
+ * A card that acts though no event names it, as only the frames can tell (moveCause.ts): the rival's lead card (`lead`),
+ * a reaction that fired before the viewer's last answer (`reaction`), or the rival's side of a card the viewer played
+ * (`ownCard`), which is no move of the rival's.
+ */
+export type MoveCause = { kind: "lead" | "reaction" | "ownCard"; card: CardId };
+type Causes = ReadonlyMap<GameEvent, MoveCause>;
+
 /** One cause in the move: a card played, a card's reaction (or several, fired together), or neither (the lead card), with what followed from it. */
 type Part = {
   played: Extract<GameEvent, { kind: "cardPlayed" }> | null;
   reactions: Extract<GameEvent, { kind: "triggerFired" }>[];
+  /** The card acting, where no event names it. */
+  cause: MoveCause | null;
   spent: number | null;
   /** Influence placed, by country, in the order first touched. */
   placed: Map<CountryId, number>;
   lines: string[];
 };
-const part = (played: Part["played"]): Part => ({
+const part = (played: Part["played"], cause: MoveCause | null = null): Part => ({
   played,
+  cause,
   reactions: [],
   spent: null,
   placed: new Map(),
@@ -93,9 +105,14 @@ const isEmpty = (p: Part): boolean =>
   p.played === null && p.spent === null && p.placed.size === 0 && p.lines.length === 0;
 
 /** The part `event` starts, or null when it goes on with `now`. */
-function startedBy(event: GameEvent, now: Part): Part | null {
+function startedBy(event: GameEvent, now: Part, causes: Causes): Part | null {
   if (event.kind === "cardPlayed") return part(event);
-  if (event.kind !== "triggerFired") return null;
+  if (event.kind !== "triggerFired") {
+    const cause = causes.get(event);
+    // Reactions fired together share their part, whichever of them runs.
+    if (cause === undefined || same(cause, now.cause)) return null;
+    return now.reactions.some((r) => r.source === cause.card) ? null : part(null, cause);
+  }
   return isEmpty(now) && now.reactions[0]?.hook === event.hook ? null : part(null);
 }
 
@@ -108,17 +125,18 @@ function addTo(p: Part, event: GameEvent): void {
 
 /** What `side` did in `trail`, one part for each cause; a reaction that did nothing is left out. Reactions fired
  *  together share a part: the game says all their names first, and nothing then says which of them did what. */
-function partsOf(trail: readonly GameEvent[], side: Side, names: GameNames): Part[] {
+function partsOf(trail: readonly GameEvent[], side: Side, names: GameNames, causes: Causes): Part[] {
   const first = part(null);
   const parts: Part[] = [first];
   let now = first;
   const settled = settledDraws(trail);
   for (const event of trail) {
     const by = actedBy(event);
-    if (by !== undefined && by !== side) continue;
-    const started = startedBy(event, now);
+    const theirs = by === undefined || by === side;
+    const started = theirs || causes.has(event) ? startedBy(event, now, causes) : null;
     if (started !== null) parts.push(started);
     now = started ?? now;
+    if (!theirs) continue;
     addTo(now, event);
     const line = settled.has(event) ? null : eventLine(event, side, names);
     if (line !== null) now.lines.push(line);
@@ -127,15 +145,8 @@ function partsOf(trail: readonly GameEvent[], side: Side, names: GameNames): Par
   return told.length === 0 ? [first] : told;
 }
 
-/**
- * What started a move whose first events name no card, as only its frames can tell (moveCause.ts): the rival's lead card
- * (`lead`), a reaction that fired before the viewer's last answer (`reaction`), or the rival's side of a card the
- * viewer played (`ownCard`), which is no move of the rival's.
- */
-export type MoveCause = { kind: "lead" | "reaction" | "ownCard"; card: CardId } | null;
-
 /** A part's first line: its cause, and the influence it placed. */
-function headOf({ played, reactions, spent, placed }: Part, side: Side, cause: MoveCause, names: GameNames): string {
+function headOf({ played, reactions, cause, spent, placed }: Part, side: Side, names: GameNames): string {
   const name = SIDE_NAME[side];
   const where = [...placed].map(([id, amount]) => `${names.country(id)} +${amount}`).join(", ");
   const end = where === "" ? "." : `: ${where}.`;
@@ -163,7 +174,7 @@ export function moveSummary(
   viewer: Viewer,
   names: GameNames,
   ownPlay = false,
-  cause: MoveCause = null,
+  causes: Causes = new Map(),
 ): string[] | null {
   if (ownPlay && actor(events) === viewer) return null;
   // The viewer's own last action can come with the rival's answer: the rival's move starts at the card it played.
@@ -176,7 +187,7 @@ export function moveSummary(
   const side = first === undefined ? undefined : actedBy(first);
   if (side === undefined || viewer === "spectator" || side === viewer) return null;
   if (trail.some((event) => event.kind === "playPassed" && event.side === side)) return [`${SIDE_NAME[side]} passed.`];
-  const parts = partsOf(trail, side, names);
-  if (cause?.kind === "ownCard" && parts.every((p) => p.played === null && p.reactions.length === 0)) return null;
-  return parts.flatMap((p) => [headOf(p, side, cause, names), ...p.lines]);
+  const parts = partsOf(trail, side, names, causes);
+  if (parts.every((p) => p.cause?.kind === "ownCard")) return null;
+  return parts.flatMap((p) => [headOf(p, side, names), ...p.lines]);
 }

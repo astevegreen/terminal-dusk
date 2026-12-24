@@ -164,4 +164,52 @@ describe("the recap while the rival's side of a card acts", () => {
     expect(recap()).toContain(`${cardName("c2")}'s reaction: Dunmoor +1.`);
     expect(recap()).not.toContain("SAE played");
   });
+
+  it("tells two of the rival's reactions that waited apart, each with what it did", async () => {
+    const move = await withRecap("lio");
+    const asked = during(moved(move, [], { ...yesNo, id: "first" }), null, "lio", ["c3", "c2", "c1"]);
+    await settle(asked);
+    const second = during(moved(asked, [spent("sae", 1)]), null, "lio", ["c3", "c2"]);
+    await settle(second);
+    const third = during(moved(second, [placed("sae", "e2"), spent("sae", 1)]), null, "lio", ["c3"]);
+    await settle(third);
+    await settle(during(moved(third, [placed("sae", "e1")]), null, "lio"));
+    expect(recap()).toContain(`${cardName("c2")}'s reaction: Dunmoor +1.`);
+    expect(recap()).toContain(`${cardName("c3")}'s reaction: Birchmark +1.`);
+  });
+
+  /** `frame` while the lead cards resolve: `picks` still in play, the first one's program running. */
+  const leading = (frame: Frame, picks: { by: Side; card: string }[]): Frame => {
+    const { view } = during(
+      frame,
+      null,
+      "lio",
+      picks.slice(0, 1).map((p) => p.card),
+    );
+    const inPlay = { inPlay: picks.map((p) => p.card), inPlayBy: picks.map((p) => p.by), playsMade: 0 };
+    return { ...frame, view: { ...view, public: { ...view.public, ...inPlay } } };
+  };
+  const mine = { by: "lio" as const, card: "c1" };
+  const theirs = { by: "sae" as const, card: "c2" };
+
+  it.each([
+    ["the player's first", [mine, theirs], ["e1", "e2"]],
+    ["the rival's first", [theirs, mine], ["e2", "e1"]],
+  ] as const)("never tells what the player's own lead card did as the rival's lead card, %s", async (_, picks, at) => {
+    const reveal: GameEvent = { kind: "openingRevealed", visibility: "public", picks: [...picks] };
+    const from = await withRecap("lio");
+    const one = leading(moved(from, [reveal, spent("sae", 1)]), [...picks]);
+    await settle(one);
+    const two = leading(moved(one, [placed("sae", at[0]), spent("sae", 1)]), [picks[1]]);
+    await settle(two);
+    await settle(during(moved(two, [placed("sae", at[1])], { ...yesNo, id: "next" }), null, "lio"));
+    // The player's card (c1) placed in Birchmark (e1), the rival's (c2) in Dunmoor (e2).
+    expect(recap()).toContain(`SAE's lead card, ${cardName("c2")}: Dunmoor +1.`);
+    expect(recap()).toContain(`${cardName("c1")}'s event: Birchmark +1.`);
+  });
+
+  it("names the rival's lead card on a screen opened while it resolves", async () => {
+    await settle(leading(moved(quiet(), [spent("sae", 2)]), [theirs, mine]));
+    expect(recap()).toContain(`SAE's lead card, ${cardName("c2")}.`);
+  });
 });

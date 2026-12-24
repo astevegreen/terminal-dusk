@@ -312,8 +312,8 @@ Claude's choices, not the owner's words (Decision (architect) on #885):
   (reactions that fire together share a line, "Reactions (Golden Shield, Open Markets): Mexico +1."), and each
   intervention with its draw or realignment with its totals ("Intervened in Poland, drew 2: LIO -1, SAE +2."). "Show again" beside it
   plays the move again. What the rival does through a card the player played is no move of the rival's: alone it leaves the
-  last recap in place, and it is told under the card's name ("Oslo Accords' event: Poland +1.") only when the rival's own
-  move follows straight on. On a phone it
+  last recap in place, and it is told under the card's name ("Oslo Accords' event: Poland +1.") only beside a
+  move of the rival's own (its lead card, or its next card). On a phone it
   stands in the empty strip at the map's left, under the map tools, and scrolls inside itself when long: it covers no
   country or details box and takes no height from the map. In the list view, beside the chips' row under a yes/no's card (one line high, scrolling), or with the folded card, the answers and
   the lasting chips all showing, it stands in the chips' row instead. On a large screen it stands in the map's top right corner beside the map tools.

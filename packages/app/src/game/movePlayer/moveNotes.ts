@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { eraText, mapNames } from "../../displayText.ts";
 import type { Label } from "../../displayText.ts";
 import { actorAt, ownPlayAfter } from "./moveActor.ts";
-import { causeOf } from "./moveCause.ts";
+import { causesOf } from "./moveCause.ts";
 import { beatNow, playing } from "./moveQueue.ts";
 import type { MoveRecord, MoveState } from "./moveQueue.ts";
 import { moveSummary } from "./moveSummary.ts";
@@ -15,7 +15,7 @@ import type { LogOutlineValue, MoveSummaryValue } from "./movePlaying.ts";
 export function recapLines(state: MoveState, label: Label): string[] | null {
   const { shown, trail, move, ownPlay } = state;
   const names = { ...mapNames(shown.view.public), card: label, era: eraText };
-  return moveSummary(trail, shown.viewer, names, ownPlay, causeOf(move, shown));
+  return moveSummary(trail, shown.viewer, names, ownPlay, causesOf(move, shown));
 }
 
 /** Whether a beat of the rival's plays now. Events that name no side at all are of the play going on. */
