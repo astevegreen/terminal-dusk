@@ -44,18 +44,33 @@ const played = (card: CardId): GameEvent => ({
 });
 const yourPlay: Decision = { id: "play", side: "lio", kind: "playCardAs", options: {} };
 
-/** What is in play at the end of a frame: the leads left, or the card played, after `plays` plays. */
-type InPlay = { cards?: CardId[]; plays?: number; decision?: Decision | null };
+/** What is in play at the end of a frame: the leads left, or the card played, after `plays` plays; `running`: the first
+ *  has given its points and waits on its placements. */
+type InPlay = { cards?: CardId[]; running?: boolean; plays?: number; decision?: Decision | null };
+const waitsAt = (card: CardId): Frame["view"]["public"]["stack"] => [
+  { kind: "program", source: card, next: 0, vars: [], steps: [{ op: "spendPoints", side: by(card), amount: 1 }] },
+];
 /** LIO's recap once the frames of `steps` have come, the first after a frame with `before` in play. */
 function recap(before: InPlay, ...steps: (InPlay & { events: GameEvent[] })[]): string[] | null {
-  const frame = ({ cards = [], plays = 0, decision = null }: InPlay, seq: number, events: GameEvent[]): Frame => ({
+  const frame = (
+    { cards = [], running = false, plays = 0, decision = null }: InPlay,
+    seq: number,
+    events: GameEvent[],
+  ): Frame => ({
     ...first,
     seq: first.seq + seq,
     events,
     decision,
     view: {
       ...first.view,
-      public: { ...first.view.public, stack: [], inPlay: cards, inPlayBy: cards.map(by), playsMade: plays },
+      public: {
+        ...first.view.public,
+        stack: [],
+        inPlay: cards,
+        inPlayBy: cards.map(by),
+        playsMade: plays,
+        ...(running ? { stack: waitsAt(cards[0]!) } : {}),
+      },
     },
   });
   const opened = start(frame(before, 0, []));
@@ -90,7 +105,20 @@ describe("the recap of a fixed change of influence", () => {
 
   it("gives a change before the second lead's points to that lead, not to the one before it", () => {
     const events = [placed("lio", "w1"), theirs, spent("sae", 1), placed("sae", "e2")];
-    expect(recap({ cards: ["l1", "s1"] }, { events, decision: yourPlay })?.[0]).toMatch(/^SAE's lead card, S1/);
+    const lines = recap({ cards: ["l1", "s1"], running: true }, { events, cards: ["s1"], running: true });
+    expect(lines).toEqual(["SAE's lead card, S1: Dunmoor +1.", THEIRS[1]]);
+  });
+
+  it("tells the rival's lead that only changes influence, in the frame that ends the viewer's own lead", () => {
+    const events = [placed("lio", "w1"), theirs];
+    expect(recap({ cards: ["l1", "s1"], running: true }, { events, decision: yourPlay })).toEqual(THEIRS);
+  });
+
+  it("gives a draw beside the second lead's change to that lead too", () => {
+    const drawn: GameEvent = { kind: "contingencyDrawn", visibility: "public", deck: "sae", value: 4 };
+    const events = [placed("lio", "w1"), theirs, drawn];
+    const lines = recap({ cards: ["l1", "s1"], running: true }, { events, decision: yourPlay });
+    expect(lines).toEqual([...THEIRS, "A contingency was drawn from the SAE Contingency deck: 4."]);
   });
 
   it("gives a change after the second lead's points to that lead", () => {
@@ -112,8 +140,7 @@ describe("the recap of a fixed change of influence", () => {
     const lines = recap(
       { plays: 1 },
       { events: [played("s2"), spent("sae", 2), placed("sae", "e1")], cards: ["s2"], plays: 2 },
-      { events: [placed("sae", "e2")], cards: ["s2"], plays: 2 },
-      { events: [fired, mine], plays: 2 },
+      { events: [placed("sae", "e2"), fired, mine], plays: 2 },
     );
     expect(lines).toEqual(["SAE played S2 for its event: Birchmark +1, Dunmoor +1."]);
   });

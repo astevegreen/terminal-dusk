@@ -55,6 +55,7 @@ type Stretch = {
 };
 
 type InfluenceChanged = Extract<GameEvent, { kind: "influenceChanged" }>;
+type CauseOf = (event: InfluenceChanged) => MoveCause | null;
 
 /**
  * What made a change of influence, which names its card and who played it, `before` being the frame before `frame`;
@@ -72,16 +73,12 @@ function changeCause({ source: card, by }: InfluenceChanged, frame: Frame, befor
 }
 
 /** Whether `event`, made by `cause`, is the first sign in the stretch `now` of the next card running. After points it
- *  isn't: `labelStretch` gives those by what runs at the end. */
-const startsCard = (event: InfluenceChanged, now: Stretch, cause: MoveCause | null): boolean =>
-  cause !== null && now.from?.card !== event.source && !now.events.some((e) => e.kind === "pointsSpent");
+ *  isn't: `labelStretch` gives those by what runs at the end. Nor is it in a stretch whose cards its own events name. */
+const startsCard = (event: InfluenceChanged, { from, events }: Stretch, cause: MoveCause | null): boolean =>
+  cause !== null && from !== null && from.card !== event.source && !events.some((e) => e.kind === "pointsSpent");
 
 /** `frame`'s events in stretches. One frame can hold several steps: online, all those since the last poll. */
-function stretchesOf(
-  { events, viewer }: Frame,
-  first: Omit<Stretch, "events">,
-  causeOf: (event: InfluenceChanged) => MoveCause | null,
-): Stretch[] {
+function stretchesOf({ events, viewer }: Frame, first: Omit<Stretch, "events">, causeOf: CauseOf): Stretch[] {
   let now: Stretch = { ...first, events: [] };
   const all = [now];
   for (const event of events) {
@@ -127,6 +124,16 @@ function labelStretch({ events, from, only, between }: Stretch, to: MoveCause | 
 
 type Causes = Map<GameEvent, MoveCause>;
 
+/** Labels each change of influence by the card it names, whatever its stretch says. */
+function labelChanges(events: readonly GameEvent[], causeOf: CauseOf, causes: Causes): void {
+  for (const event of events) {
+    if (event.kind !== "influenceChanged") continue;
+    const cause = causeOf(event);
+    if (cause === null) causes.delete(event);
+    else causes.set(event, cause);
+  }
+}
+
 /** Labels `frame`'s events in `causes`; `before` is the frame before it, null when the screen opened on this one. */
 function label(frame: Frame, before: Frame | null, causes: Causes): void {
   const now = causeIn(frame);
@@ -137,17 +144,12 @@ function label(frame: Frame, before: Frame | null, causes: Causes): void {
   const given = hasGiven(frame) ? now : null;
   // A screen can open past the points: with none in the stretch, those of the card running came before it.
   const opened = frame.events.some((event) => event.kind === "pointsSpent") ? UNSURE : (given ?? UNSURE);
-  const causeOf = (event: InfluenceChanged) => changeCause(event, frame, before);
+  const causeOf: CauseOf = (event) => changeCause(event, frame, before);
   const stretches = stretchesOf(frame, { from: before === null ? opened : was, only, between: UNSURE }, causeOf);
   const end = stretches.at(-1)!;
   if (before !== null && stretches.length === 1 && same(was, now)) end.only = true;
   for (const stretch of stretches) labelStretch(stretch, stretch === end ? given : null, causes);
-  for (const event of frame.events) {
-    if (event.kind !== "influenceChanged") continue;
-    const cause = causeOf(event);
-    if (cause === null) causes.delete(event);
-    else causes.set(event, cause);
-  }
+  labelChanges(frame.events, causeOf, causes);
 }
 
 /**

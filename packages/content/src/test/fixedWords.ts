@@ -34,9 +34,9 @@ export function fixedPatterns(step: FixedStep, asksBoth: boolean): { rules: RegE
   return {
     rules: new RegExp(
       adds
-        ? `\\b[Aa]dd ${amount} ${SIDE[side]} influence in ${place}`
-        : `\\b[Rr]emove ${amount} ${SIDE[side]} influence from ${place}`,
+        ? String.raw`\b[Aa]dd ${amount} ${SIDE[side]} influence in ${place}`
+        : String.raw`\b[Rr]emove ${amount} ${SIDE[side]} influence from ${place}`,
     ),
-    player: new RegExp(`\\b${who} ${adds ? "gains" : "loses"} ${amount} influence in ${place}`),
+    player: new RegExp(String.raw`\b${who} ${adds ? "gains" : "loses"} ${amount} influence in ${place}`),
   };
 }

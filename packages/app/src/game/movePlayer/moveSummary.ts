@@ -193,13 +193,17 @@ export function moveSummary(
   ownPlay = false,
   causes: Causes = new Map(),
 ): string[] | null {
-  if (ownPlay && actor(events) === viewer) return null;
+  // The rival's lead card that only changes influence can run in the frame that ends the viewer's own lead.
+  const lead = events.findIndex((event) => event.kind === "influenceChanged" && causes.get(event)?.kind === "lead");
   // The viewer's own last action can come with the rival's answer: the rival's move starts at the card it played.
   const answer = events.findIndex((event) => event.kind === "cardPlayed" && event.side !== viewer);
   // What a card of the viewer's changed with nobody choosing is no action of theirs: it starts and ends no move.
   const makesMove = (event: GameEvent) => MOVE_KINDS.has(event.kind) && (chosen(event) || actedBy(event) !== viewer);
   const own = events.findIndex((event) => makesMove(event) && actedBy(event) === viewer);
-  const trail = own >= 0 && own < answer ? events.slice(answer) : events;
+  const starts = answer < 0 ? lead : answer;
+  const after = own >= 0 && own < starts;
+  if (ownPlay && !(after && starts === lead) && actor(events) === viewer) return null;
+  const trail = after ? events.slice(starts) : events;
   // A move is its first event's side's: one that began with the viewer's own event (a card of theirs whose event then
   // touches the rival) is theirs, and the rival's stays the rival's when it ends by giving the viewer points to spend.
   const first = trail.find((event) => actedBy(event) !== undefined && makesMove(event));
