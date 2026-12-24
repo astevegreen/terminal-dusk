@@ -12,7 +12,8 @@ Every draft uses only steps that exist today (deck-plan.md, "Notation used in th
 the owner's 21 Oct rule (deck-plan.md, wish-list row W5): when the rival plays one, the card's side gets 1 less.
 Ops 4 cards are once-only, like the other five (R13). Ids are provisional: each takes the next free
 number in its era. No living person is named. The candidates come from card-count-gap.md only; the removed and cut
-cards it lists are not offered.
+cards it lists are not offered. (Since then the owner has brought four of them back:
+[overhaul.md](../design/cards/overhaul.md), 24 Dec 2026.)
 
 ## Questions for the owner
 

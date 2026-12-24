@@ -3,10 +3,10 @@
 // is worth what its event does to the board: a look one event deep, on Medium's own guess of what it cannot see.
 import { apply, legalAnswers, reconstruct } from "@terminal-dusk/engine";
 import type { AnswerValue, CardId, DecisionKind, HiddenPart, PlayerView, Ruleset, Side } from "@terminal-dusk/engine";
-import { boardValue, otherSide } from "./evaluate.ts";
+import { otherSide } from "./evaluate.ts";
 import { withRivalPick } from "./guess.ts";
-import { GAME_END } from "./medium.ts";
 import type { MediumWeights } from "./types.ts";
+import { endValue, standingValue } from "./worth.ts";
 
 /** The state reconstruct() makes from a view (the name GameState stays with the engine and host, hard rule 2). */
 type Guessed = ReturnType<typeof reconstruct>;
@@ -18,23 +18,13 @@ const STEP_CAP = 40;
 /** At most this many answers are tried for one decision inside an event (a discard can list many sets of cards). */
 const TRIED_CAP = 60;
 
-/** How far the score track leans towards `side` (it runs from LIO's end, negative, to SAE's, positive). */
-const scoreLean = (state: Guessed, side: Side): number => {
-  const score = state.public.score ?? 0;
-  return side === "lio" ? -score : score;
-};
-
 /**
- * What `state` is worth to `side`: ±GAME_END for a finished game won or lost (0 drawn), otherwise its board
- * (boardValue) plus where the score track stands for it, in region points, so an event that moves the track counts.
+ * What `state` is worth to `side`: endValue for a finished game, otherwise its board plus where the score track stands
+ * for it (standingValue), so an event that moves the track counts.
  */
 function worth(state: Guessed, side: Side, weights: MediumWeights): number {
   const { status } = state.public;
-  if (status.kind === "over") {
-    if (status.winner === null) return 0;
-    return status.winner === side ? GAME_END : -GAME_END;
-  }
-  return boardValue(state.public, side, weights) + weights.region * scoreLean(state, side);
+  return status.kind === "over" ? endValue(status.winner, side) : standingValue(state.public, side, weights);
 }
 
 /**

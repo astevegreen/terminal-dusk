@@ -59,6 +59,11 @@ describe("rivalSpendsBeforeRaise", () => {
     expect(rivalSpendsBeforeRaise(y2, "lio")).toBe(0);
   });
 
+  it("skips a spend that only places influence, which never raises Escalation (#1106)", () => {
+    const placing = { op: "spendPoints", side: "sae", amount: 2, placeOnly: true } as const;
+    expect(rivalSpendsBeforeRaise({ ...y1, effect: [placing, y1.effect[1]!] }, "lio")).toBe(0);
+  });
+
   it("takes an if's worse branch, counts a forEach body once and skips a trigger's steps, which run later", () => {
     const sae = { op: "spendPoints", side: "sae", amount: 1 } as const;
     const raise = { op: "escalate", by: 1 } as const;

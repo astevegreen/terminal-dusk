@@ -2,7 +2,7 @@
 // institutions"; #1201). Resilient institutions does not redraw a 1 that is at least as good for its side as any other
 // number the draw could show, as it never redraws the crisis draw (owner, plan decision 8: "I approve all
 // recommendations"). The answer comes from the steps left after the draw in its own block: only they can read the
-// number it binds (stack.ts, findBinding). For each number the deck holds, the steps it reaches are collected; a 1
+// number it binds (stackVars.ts, findBinding). For each number the deck holds, the steps it reaches are collected; a 1
 // is best when, against every other number, each step only the other number reaches is bad or neutral for the side,
 // and each step only a 1 reaches is good or neutral. Anything it cannot weigh makes the answer no, so the redraw
 // happens as before. It only reads: no events, no edits, and never the deck's secret order.

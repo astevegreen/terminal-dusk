@@ -10,6 +10,8 @@ import type {
   DecisionKind,
   DecisionOptions,
   GameState,
+  PlaceOptions,
+  PlaceRule,
   PlayUse,
   PlayUses,
   PointsAction,
@@ -72,10 +74,20 @@ export function newDiscardDecision(seq: number, side: Side, from: "hand" | "riva
 
 /**
  * A new placing: `side` places one influence, with `points` left to spend, in one of `countries` (the list
- * fixed when the play started). Its ID comes from `seq`, as for newDecision.
+ * fixed when the play started), under `rule`, whose keys are there only when set. Its ID comes from `seq`, as for
+ * newDecision.
  */
-export function newPlaceDecision(seq: number, side: Side, points: number, countries: CountryId[]): Decision {
-  return { id: `d${seq}`, side, kind: "placeInfluence", options: { points, countries } };
+export function newPlaceDecision(
+  seq: number,
+  side: Side,
+  points: number,
+  countries: CountryId[],
+  rule: PlaceRule = {},
+): Decision {
+  const options: PlaceOptions = { points, countries };
+  if (rule.flatCost === true) options.flatCost = true;
+  if (rule.oncePerCountry === true) options.oncePerCountry = true;
+  return { id: `d${seq}`, side, kind: "placeInfluence", options };
 }
 
 /**
@@ -156,7 +168,7 @@ export function legalAnswers(ruleset: Ruleset, state: GameState, side: Side): An
       const { options } = decision;
       if (!("countries" in options)) return [];
       if (state.public.opening !== undefined) return legalOpeningPlacements(decision);
-      const countries = affordable(state.public, side, options.countries, options.points);
+      const countries = affordable(state.public, side, options.countries, options.points, options.flatCost);
       return countries.map((country) => ({ kind: "placeInfluence", country }));
     }
     case "chooseAction": {
