@@ -1,45 +1,14 @@
-// "What just happened" (#892; docs/proposals/visible-events.md, piece 8): the one line that stays under the banner after
-// the rival's move, built from the move's own events and nothing else (Decision (architect) on #892). It names the side,
-// the card played (the engine's cardPlayed, #890; named here since #891), the points spent and each country's change in
-// the side's influence, in the log's wording.
+// "What just happened" (#892; docs/proposals/visible-events.md, piece 8): the recap that stays after the rival's move
+// until it is tapped away (owner, 24 Dec 2026), built from the move's own events and nothing else (Decision (architect)
+// on #892): a line for each card played, with the points spent and the influence they placed, then a line for each
+// intervention and realignment with its draw, and for whatever else a draw or an event did.
 import type { CardId, CountryId, GameEvent, PlayUse, Side, Viewer } from "@terminal-dusk/engine";
 import { SIDE_NAME } from "../../displayText.ts";
+import type { GameNames } from "../../displayText.ts";
+import { logLine } from "../../eventPresentation.ts";
 import { MOVE_KINDS, actedBy, actor } from "./moveActor.ts";
 
-/** One country's change to a side's influence: `+2`, or `-1` for the side's own loss. */
-type Change = { country: CountryId; side: Side; amount: number };
-
 const other = (side: Side): Side => (side === "lio" ? "sae" : "lio");
-
-/** The changes each event of `side` made to influence, one for each country and side, in the order first touched. */
-function changesOf(events: readonly GameEvent[], side: Side): Change[] {
-  const sums = new Map<string, Change>();
-  const add = (country: CountryId, of: Side, amount: number): void => {
-    if (amount === 0) return;
-    const key = `${country} ${of}`;
-    const have = sums.get(key);
-    sums.set(key, { country, side: of, amount: (have?.amount ?? 0) + amount });
-  };
-  for (const event of events) {
-    if (actedBy(event) !== side) continue;
-    if (event.kind === "influencePlaced") add(event.country, side, 1);
-    else if (event.kind === "intervened") {
-      add(event.country, side, event.added);
-      add(event.country, other(side), -event.removed);
-    } else if (event.kind === "realigned" && event.loser !== null) add(event.country, event.loser, -event.removed);
-  }
-  return [...sums.values()].filter((change) => change.amount !== 0);
-}
-
-/** A change in words: "Poland +1" for the side's own gain, "Poland (LIO -2)" for a loss, which is whoever lost it. */
-function changeText(change: Change, side: Side, country: (id: CountryId) => string): string {
-  const amount = `${change.amount > 0 ? "+" : "-"}${Math.abs(change.amount)}`;
-  if (change.side === side && change.amount > 0) return `${country(change.country)} ${amount}`;
-  return `${country(change.country)} (${SIDE_NAME[change.side]} ${amount})`;
-}
-
-/** Names for the summary: each country's, and each card's. */
-export type SummaryNames = { country: (id: CountryId) => string; card: (id: CardId) => string };
 
 /** "played Marshall Plan for its event", "played Marshall Plan for 3 points", or "played for 3 points" with no card. */
 function playedText(card: string | null, as: PlayUse, points: number | undefined): string {
@@ -49,20 +18,102 @@ function playedText(card: string | null, as: PlayUse, points: number | undefined
   return `${named} for ${points} point${points === 1 ? "" : "s"}`;
 }
 
+/** What an intervention or a realignment took and gave: "LIO -1, SAE +2", or "no change". */
+function changeText(changes: readonly [Side, number][]): string {
+  const made = changes.filter(([, amount]) => amount !== 0);
+  if (made.length === 0) return "no change";
+  return made.map(([side, amount]) => `${SIDE_NAME[side]} ${amount > 0 ? "+" : "-"}${Math.abs(amount)}`).join(", ");
+}
+
+/** The events told in the game log's own words: a draw, and what a card did beyond the map. */
+const TOLD: ReadonlySet<GameEvent["kind"]> = new Set(["contingencyDrawn", "techRaceAttempted", "cardsDiscarded"]);
+
+/** An event of `side`'s move as a line of its own, or null when it has none. */
+function eventLine(event: GameEvent, side: Side, names: GameNames): string | null {
+  if (event.kind === "intervened") {
+    const changes = changeText([
+      [other(side), -event.removed],
+      [side, event.added],
+    ]);
+    return `Intervened in ${names.country(event.country)}, drew ${event.draw}: ${changes}.`;
+  }
+  if (event.kind === "realigned") {
+    const { totals, loser, removed } = event;
+    const changes = changeText(loser === null ? [] : [[loser, -removed]]);
+    return `Realigned ${names.country(event.country)}, ${totals[side]} to ${totals[other(side)]}: ${changes}.`;
+  }
+  // What the crisis then did is in the log; the recap only names the draw.
+  if (event.kind === "escalationCrisis") return `Crisis: ${SIDE_NAME[event.side]} drew ${event.value}.`;
+  return TOLD.has(event.kind) ? logLine(event, names) : null;
+}
+
+const possessive = (name: string): string => (name.endsWith("s") ? `${name}'` : `${name}'s`);
+
+/** One cause in the move: a card played, a card's reaction, or neither (the lead card), with what followed from it. */
+type Part = {
+  played: Extract<GameEvent, { kind: "cardPlayed" }> | null;
+  reaction: CardId | null;
+  spent: number | null;
+  /** Influence placed, by country, in the order first touched. */
+  placed: Map<CountryId, number>;
+  lines: string[];
+};
+const part = (played: Part["played"], reaction: CardId | null = null): Part => ({
+  played,
+  reaction,
+  spent: null,
+  placed: new Map(),
+  lines: [],
+});
+const isEmpty = (p: Part): boolean =>
+  p.played === null && p.spent === null && p.placed.size === 0 && p.lines.length === 0;
+
+/** What `side` did in `trail`, one part for each cause; a reaction that did nothing is left out. */
+function partsOf(trail: readonly GameEvent[], side: Side, names: GameNames): Part[] {
+  const first = part(null);
+  const parts: Part[] = [first];
+  let now = first;
+  for (const event of trail) {
+    const by = actedBy(event);
+    if (by !== undefined && by !== side) continue;
+    if (event.kind === "cardPlayed" || event.kind === "triggerFired") {
+      now = event.kind === "cardPlayed" ? part(event) : part(null, event.source);
+      parts.push(now);
+    } else if (event.kind === "pointsSpent") now.spent = (now.spent ?? 0) + event.amount;
+    else if (event.kind === "influencePlaced") now.placed.set(event.country, (now.placed.get(event.country) ?? 0) + 1);
+    const line = eventLine(event, side, names);
+    if (line !== null) now.lines.push(line);
+  }
+  const told = parts.filter((p) => !isEmpty(p));
+  return told.length === 0 ? [first] : told;
+}
+
+/** A part's first line: its cause, and the influence it placed. */
+function headOf({ played, reaction, spent, placed }: Part, side: Side, lead: CardId | null, names: GameNames): string {
+  const name = SIDE_NAME[side];
+  const where = [...placed].map(([id, amount]) => `${names.country(id)} +${amount}`).join(", ");
+  const end = where === "" ? "." : `: ${where}.`;
+  if (played !== null) return `${name} ${playedText(names.card(played.card), played.as, spent ?? undefined)}${end}`;
+  if (reaction !== null) return `${possessive(names.card(reaction))} reaction${end}`;
+  if (lead !== null) return `${name}'s lead card, ${names.card(lead)}${end}`;
+  return spent === null ? `${name}'s move${end}` : `${name} ${playedText(null, "points", spent)}${end}`;
+}
+
 /**
- * The summary of the move whose events are `events`, for `viewer`, or null when it is not the rival's: the viewer's own
- * move, a spectator's view, or no move at all. "SAE played Marshall Plan for 3 points: Poland +1, Ukraine +2."; "SAE
- * played Marshall Plan for its event: Poland +1."; "SAE played for 3 points." when the trail does not say which card;
- * "SAE's move: Poland +1." with no card and no points; "SAE's move." with no country changed either; "SAE passed." when
- * it had no card. A move that plays two cards names the first. `ownPlay`: the
- * play is the viewer's own (ownPlayAfter), so once they act it is theirs, though the card's event acted for the rival.
+ * The recap, in lines, of the move whose events are `events`, for `viewer`, or null when it is not the rival's: the
+ * viewer's own move, a spectator's view, or no move at all. "SAE played Marshall Plan for 3 points: Poland +1, Ukraine
+ * +2."; "SAE played Marshall Plan for its event."; "Intervened in Poland, drew 5: LIO -1, SAE +2."; "SAE's lead card,
+ * Marshall Plan: Poland +1." (`lead`, since no event names the card while a lead card resolves); "SAE played for 3
+ * points." when nothing says which card; "SAE passed." when it had no card. `ownPlay`: the play is the viewer's own
+ * (ownPlayAfter), so once they act it is theirs, though the card's event acted for the rival.
  */
 export function moveSummary(
   events: readonly GameEvent[],
   viewer: Viewer,
-  names: SummaryNames,
+  names: GameNames,
   ownPlay = false,
-): string | null {
+  lead: CardId | null = null,
+): string[] | null {
   if (ownPlay && actor(events) === viewer) return null;
   // The viewer's own last action can come with the rival's answer: the rival's move starts at the card it played.
   const answer = events.findIndex((event) => event.kind === "cardPlayed" && event.side !== viewer);
@@ -73,17 +124,6 @@ export function moveSummary(
   const first = trail.find((event) => actedBy(event) !== undefined && MOVE_KINDS.has(event.kind));
   const side = first === undefined ? undefined : actedBy(first);
   if (side === undefined || viewer === "spectator" || side === viewer) return null;
-  const mine = trail.filter((event) => actedBy(event) === side);
-  const name = SIDE_NAME[side];
-  if (mine.some((event) => event.kind === "playPassed")) return `${name} passed.`;
-  const card = mine.find((event) => event.kind === "cardPlayed");
-  // A move can spend points more than once (a card, then an ability's bonus): they add up.
-  const spends = mine.filter((event) => event.kind === "pointsSpent");
-  const spent = spends.length === 0 ? undefined : spends.reduce((sum, e) => sum + e.amount, 0);
-  const changes = changesOf(trail, side).map((change) => changeText(change, side, names.country));
-  const where = changes.length === 0 ? "." : `: ${changes.join(", ")}.`;
-  if (card === undefined && spent === undefined) return `${name}'s move${where}`;
-  const played =
-    card === undefined ? playedText(null, "points", spent) : playedText(names.card(card.card), card.as, spent);
-  return `${name} ${played}${where}`;
+  if (trail.some((event) => event.kind === "playPassed" && event.side === side)) return [`${SIDE_NAME[side]} passed.`];
+  return partsOf(trail, side, names).flatMap((p) => [headOf(p, side, lead, names), ...p.lines]);
 }

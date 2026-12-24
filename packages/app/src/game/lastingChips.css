@@ -1,4 +1,4 @@
-/* The lasting changes' chips and the move's summary line (#892; lastingChips.tsx). On a phone (under 1200 px wide) the
+/* The lasting changes' chips and the recap of the rival's move (#892; lastingChips.tsx). On a phone (under 1200 px wide) the
    chips stand in a row of their own under the thin banner, at the right (#1038), which takes its height from the map's
    row; the summary (.move-notes) stands in the empty strip at the map's left, under the map tools, so it covers nothing
    and takes no height from the map (a shorter map draws Europe with badges, not plaques). Where that strip is not there
@@ -97,9 +97,15 @@
   }
   .game[data-tools-beside]:has(.dm[data-mode="map"]) > .move-notes > .move-summary {
     flex: none;
-    padding-inline: calc(4 * var(--ui-px));
+    flex-direction: column;
+    align-items: stretch;
     line-height: 1.2;
-    text-align: left;
+    > .move-recap {
+      flex: none;
+    }
+    > button {
+      padding-inline: calc(4 * var(--ui-px));
+    }
   }
 }
 .game > .move-notes:empty {
@@ -120,13 +126,55 @@
   overflow-wrap: anywhere;
   pointer-events: auto;
 }
+/* The recap's lines close it when tapped (the cross says so); "Show again" stands at their right, or under them in the
+   narrow strip. */
+.game .move-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 calc(8 * var(--ui-px));
+  padding: 0;
+}
+.game .move-summary > button {
+  box-sizing: border-box;
+  min-width: calc(44 * var(--ui-px));
+  min-height: calc(44 * var(--ui-px));
+  margin: 0;
+  padding: calc(4 * var(--ui-px)) calc(8 * var(--ui-px));
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  overflow-wrap: inherit;
+  cursor: pointer;
+}
+.game .move-recap {
+  position: relative;
+  flex: 1 1 0;
+}
+.game .move-recap > span {
+  display: block;
+}
+.game .move-recap > span:first-child::before {
+  content: "\2715" / "";
+  float: right;
+  margin-left: calc(6 * var(--ui-px));
+}
+.game .move-recap > span + span {
+  margin-top: calc(3 * var(--ui-px));
+}
+.game .move-again {
+  text-decoration: underline;
+}
 @media (min-width: 1200px) {
   .game .move-summary {
-    text-align: right;
+    flex-wrap: nowrap;
+    max-width: calc(540 * var(--ui-px));
   }
-}
-button.move-summary {
-  cursor: pointer;
+  .game .move-again {
+    flex: none;
+  }
 }
 /* A phone held sideways: the shape in which the map tools are a block at the map's left (gameScreen.css, dm-map). The
    summary stands under that block, as wide as it, down to the hand or the folded card's tab, and scrolls inside itself
@@ -172,8 +220,16 @@ button.move-summary {
     > .move-notes
     > .move-summary {
     flex: none;
-    padding-inline: calc(4 * var(--ui-px));
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
     line-height: 1.2;
+    > .move-recap {
+      flex: none;
+    }
+    > button {
+      padding-inline: calc(4 * var(--ui-px));
+    }
   }
   .game.game:where(
       :has(.dm[data-mode="map"]):not(

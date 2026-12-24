@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // The lasting changes' chips, the rival's move summary and the log's outline (#892): a chip stands while its change is
-// in force (from the frame, so a reload shows it) and pulses or fades only for the beat of its event; the summary stays
-// under the banner until the player acts, and tapping it plays the move again; a log line outlines its countries.
+// in force (from the frame, so a reload shows it) and pulses or fades only for the beat of its event; the recap of
+// the rival's move stays until it is tapped away or the rival moves again, and "Show again" plays the move again; a log line outlines its countries.
 import type { ActiveModifier, ActiveTrigger, GameEvent } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { act } from "react";
@@ -59,6 +59,12 @@ const holding = (frame: Frame, modifiers: ActiveModifier[], triggers: ActiveTrig
 const chips = (): HTMLElement[] => [...page.querySelectorAll<HTMLElement>(".lasting-chip")];
 const chipOf = (card: string): HTMLElement | undefined => chips().find((chip) => chip.dataset.card === card);
 const summary = (): HTMLElement | null => page.querySelector('[data-testid="move-summary"]');
+const again = (): HTMLElement | null => page.querySelector(".move-again");
+/** Lets the notes' tap guard (#1028) pass: only the timers are faked here, so the clock it reads moves by hand. */
+const pastTapGuard = (): void => {
+  const later = performance.now() + NOTES_TAP_GUARD_MS + 1;
+  vi.spyOn(performance, "now").mockReturnValue(later);
+};
 const lineNow = (): string | null => page.querySelector('[data-testid="beat-line"]')?.textContent ?? null;
 const lit = (): string[] =>
   [...page.querySelectorAll<HTMLElement>('[data-touched="true"]')].map((marker) => marker.dataset.country ?? "").sort();
@@ -176,15 +182,12 @@ describe("the summary of the rival's move (#892)", () => {
     expect(summary()?.textContent).toBe(SUMMARY);
   });
 
-  it("shows the move again at the chosen speed when tapped", async () => {
+  it("shows the move again at the chosen speed from Show again", async () => {
     const move = await rivalMoves();
     await tap(page.querySelector('[data-testid="move-skip"]'));
     expect(lineNow()).toBeNull();
-    // A tap on the notes right after they appeared is ignored (#1028), so let the guard time pass first (only the
-    // timers are faked here, so the clock the guard reads moves by hand).
-    const later = performance.now() + NOTES_TAP_GUARD_MS + 1;
-    vi.spyOn(performance, "now").mockReturnValue(later);
-    await tap(summary());
+    pastTapGuard();
+    await tap(again());
     expect(summary()).toBeNull();
     expect(lineNow()).toBe("SAE spent 2 points.");
     await wait(700);
@@ -196,27 +199,52 @@ describe("the summary of the rival's move (#892)", () => {
     expect(move.seq).toBeGreaterThan(0);
   });
 
-  it("is plain words, not a button, at Instant, where there is nothing to play again", async () => {
+  it("offers no Show again at Instant, where there is nothing to play again", async () => {
     const start = quiet();
     await render(screenAt(speedAt("instant"), start));
     await render(screenAt(speedAt("instant"), moved(start, [spent, placed("sae", "e2")], yesNo, after)));
     expect(summary()?.textContent).toBe("SAE played for 2 points: Dunmoor +1.");
-    expect(summary()?.tagName).toBe("P");
+    expect(again()).toBeNull();
   });
 
-  it("goes when the player acts, and is never there for the player's own move", async () => {
+  it("goes when tapped, and stays gone while the same move is on screen", async () => {
     const move = await rivalMoves();
     await tap(page.querySelector('[data-testid="move-skip"]'));
-    expect(summary()).not.toBeNull();
-    await render(screenAt(speedAt("normal"), moved(move, [placed("lio", "e2")])));
+    pastTapGuard();
+    await tap(summary());
+    expect(summary()).toBeNull();
+    await render(screenAt(speedAt("normal"), { ...move, events: [], seq: move.seq + 1 }));
+    expect(summary()).toBeNull();
+  });
+
+  it("stays while the player acts, with nothing to show again, until the rival moves (owner, 24 Dec 2026)", async () => {
+    const move = await rivalMoves();
+    await tap(page.querySelector('[data-testid="move-skip"]'));
+    const own = moved(move, [placed("lio", "e2")]);
+    await render(screenAt(speedAt("normal"), own));
+    expect(summary()?.textContent).toBe(SUMMARY);
     await wait(1000);
+    expect(summary()?.textContent).toBe(SUMMARY);
+    expect(again()).toBeNull();
+    await render(screenAt(speedAt("normal"), moved(own, [spent, placed("sae", "w1")], yesNo)));
+    await wait(100);
+    expect(summary()).toBeNull();
+    for (let beat = 0; beat < 3; beat++) await wait(700);
+    expect(summary()?.textContent).toMatch(/^SAE played for 2 points: /);
+    expect(summary()?.textContent).not.toBe(SUMMARY);
+  });
+
+  it("is never there for the player's own move", async () => {
+    const start = quiet();
+    await render(screenAt(speedAt("instant"), start));
+    await render(screenAt(speedAt("instant"), moved(start, [placed("lio", "e2")])));
     expect(summary()).toBeNull();
   });
 
   it("is there after a reload, from the frame's own events", async () => {
     await render(screenAt(speedAt("normal"), moved(quiet(), [spent, placed("sae", "e2")], yesNo, after)));
     expect(summary()?.textContent).toBe("SAE played for 2 points: Dunmoor +1.");
-    expect(summary()?.tagName).toBe("P");
+    expect(again()).toBeNull();
   });
 });
 

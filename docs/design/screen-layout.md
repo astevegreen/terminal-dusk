@@ -46,6 +46,11 @@ The owner approved these changes (Decision 6 in `docs/architecture.md` now says 
   - Where they would overlap, every country shows a small badge, and tapping one gives its details.
   - So a large screen shows plaques even on the whole map. A phone shows badges on the whole map, and also inside
     East and South Asia and the Americas, where the countries sit too close.
+- **Larger boxes, and what a country takes** (owner, 24 Dec 2026).
+  - Zoomed in, the boxes are drawn larger where every country's still fits: plaques up to 1.5 times, badges up to 1.25.
+    The whole map keeps the sizes below.
+  - While a country is being picked, its box says what it takes: x2 where the rival controls it (2 points an
+    influence), and for an intervention the draw it needs, with "!" where that would cause a crisis.
 - **Home is on the map.** The menu is a slim panel over the live map, not a separate screen.
 - **The prompt is in the status strip.** "Your move: play a card" reads in the top strip instead of a banner above
   the hand.
@@ -297,8 +302,11 @@ Claude's choices, not the owner's words (Decision (architect) on #885):
 - With more than 12 beats waiting for a spectator (whose tab slept), the oldest frames show at once, with no sound.
   A player's own game never drops any: the AI's whole answer and the turn's end arrive while the player's own last
   result still plays, and that result was lost (playtest round 3).
-- The summary of the rival's move ("SAE played Golden Shield for its event: Mexico +1.") stays until the player acts:
-  through the rival's secret lead pick, and when the move ends by giving the player points to spend. On a phone it
+- A recap of the rival's move stays until the player taps it away or the rival moves again (owner, 24 Dec 2026, in chat,
+  who approved it with the move speed unchanged). It has one line for each cause: each card played, with its points or its
+  event and every country it changed ("SAE played Golden Shield for its event: Mexico +1."), each reaction, and each
+  intervention or realignment with its draw ("Intervened in Poland, drew 2: LIO -1, SAE +2."). "Show again" beside it
+  plays the move again. On a phone it
   stands in the empty strip at the map's left, under the map tools, and scrolls inside itself when long: it covers no
   country or details box and takes no height from the map. In the list view, beside the chips' row under a yes/no's card (one line high, scrolling), or with the folded card, the answers and
   the lasting chips all showing, it stands in the chips' row instead. On a large screen it stands in the map's top right corner beside the map tools.

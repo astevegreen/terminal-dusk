@@ -1,10 +1,10 @@
-// The lasting changes' chips and the move's summary line (#892; lastingChips.css): on a phone the
+// The lasting changes' chips and the move's recap (#892; lastingChips.css): on a phone the
 // chips in a row of their own under the thin banner and the summary in the strip under the map tools; on a large screen
 // the summary over the top right of the map and the chips in its bottom left, where they lie over no country (#1038). A
 // chip is a card's name, or a lasting marker's (#920): tapping it opens the card (openCard.ts).
 // Its pulse and fade run from the beat playing now (lastingChips.ts); with Skip, Instant or reduced motion no beat
-// plays and the chips only follow the frame. The summary stays until the player acts, and tapping it shows the move
-// again (MoveSummary, movePlaying.ts).
+// plays and the chips only follow the frame. The summary, a recap of the rival's move, stays until it is tapped away
+// or the rival moves again, and "Show again" plays the move again (MoveSummary, movePlaying.ts).
 import type { GameEvent } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { memo, useContext, useState } from "react";
@@ -97,24 +97,31 @@ function ChipButton({ chip, label }: Readonly<{ chip: Chip; label: Label }>) {
   );
 }
 
+/** The recap: a tap on its lines closes it, and "Show again" plays the move again. */
 function Summary() {
   const summary = useContext(MoveSummary);
   if (summary === null) return null;
-  const { text, replay } = summary;
-  return replay === null ? (
-    <p className="move-summary" data-testid="move-summary">
-      {text}
-    </p>
-  ) : (
-    <button
-      type="button"
-      className="move-summary"
-      data-testid="move-summary"
-      aria-label={`${text} Show the move again`}
-      onClick={replay}
-    >
-      {text}
-    </button>
+  const { lines, close, replay } = summary;
+  return (
+    <div className="move-summary">
+      <button
+        type="button"
+        className="move-recap"
+        data-testid="move-summary"
+        aria-label={`${lines.join(" ")} Tap to close`}
+        onClick={close}
+      >
+        {lines.map((line, i) => (
+          // The lines never change places: a new move brings a new list.
+          <span key={`${i} ${line}`}>{i === 0 ? line : ` ${line}`}</span>
+        ))}
+      </button>
+      {replay !== null && (
+        <button type="button" className="move-again" aria-label="Show the move again" onClick={replay}>
+          Show again
+        </button>
+      )}
+    </div>
   );
 }
 

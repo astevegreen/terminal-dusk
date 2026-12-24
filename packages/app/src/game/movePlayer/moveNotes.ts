@@ -1,27 +1,56 @@
-// What the move player gives the screen besides the beat (#892): the line that sums up the rival's move, and the log
+// What the move player gives the screen besides the beat (#892): the recap of the rival's move, and the log
 // line whose countries the map outlines. Kept out of MovePlayer.tsx to keep it short.
-import type { CountryId } from "@terminal-dusk/engine";
+import type { CardId, CountryId } from "@terminal-dusk/engine";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { mapNames } from "../../displayText.ts";
+import { eraText, mapNames } from "../../displayText.ts";
 import type { Label } from "../../displayText.ts";
-import { playing } from "./moveQueue.ts";
-import type { MoveState } from "./moveQueue.ts";
+import { beatNow, playing } from "./moveQueue.ts";
+import type { MoveRecord, MoveState } from "./moveQueue.ts";
 import { moveSummary } from "./moveSummary.ts";
 import type { LogOutlineValue, MoveSummaryValue } from "./movePlaying.ts";
 
+/** The rival's lead card that `move` resolves, or null when it is another play: no event names it as it resolves, but
+ *  the frame says who picked the card in play (see ownPlayAfter). */
+function leadOf(move: MoveRecord | null): CardId | null {
+  for (const { view, viewer } of move?.frames ?? []) {
+    const { playsMade, stack, inPlay, inPlayBy } = view.public;
+    const by = inPlayBy[0];
+    if (playsMade === 0 && stack.length > 0 && by !== undefined && by !== null && by !== viewer)
+      return inPlay[0] ?? null;
+  }
+  return null;
+}
+
+/** A recap, and which move it is of. */
+type Recap = { lines: readonly string[]; key: string };
+
 /**
- * The summary of the move just shown, until the player acts (the trail starts again with their own move). While a move
- * plays there is none; `replay` is what tapping it does, or null where there is nothing to show again.
+ * The recap of the rival's last move, which stays while the player acts, until they tap it away (owner, 24 Dec 2026) or
+ * the rival's next move plays. `replay` is what "Show again" does, or null where there is nothing to show again; only
+ * the move just shown can be, so it goes once the player has acted.
  */
 export function useMoveSummary(state: MoveState, replay: (() => void) | null, label: Label): MoveSummaryValue | null {
   const { shown, trail, move, ownPlay } = state;
+  const beat = beatNow(state);
+  const rivalPlays = beat !== undefined && !beat.own;
   const hidden = playing(state) || state.walk;
-  return useMemo(() => {
+  const live = useMemo((): Recap | null => {
     if (hidden) return null;
-    const names = { country: mapNames(shown.view.public).country, card: label };
-    const text = moveSummary(trail, shown.viewer, names, ownPlay);
-    return text === null ? null : { text, replay: move === null ? null : replay };
-  }, [hidden, trail, shown, move, ownPlay, replay, label]);
+    const names = { ...mapNames(shown.view.public), card: label, era: eraText };
+    const lines = moveSummary(trail, shown.viewer, names, ownPlay, leadOf(move));
+    return lines === null ? null : { lines, key: `${move?.before.seq ?? "start"} ${lines.join(" ")}` };
+  }, [hidden, trail, shown, move, ownPlay, label]);
+  const [last, setLast] = useState<Recap | null>(null);
+  const [closed, setClosed] = useState<string | null>(null);
+  // Set while drawing, only when they differ, so nothing waits for an effect (see useLogOutline).
+  if (live !== null && live.key !== last?.key) setLast(live);
+  else if (rivalPlays && last !== null) setLast(null);
+  const recap = rivalPlays || state.walk ? null : (live ?? last);
+  const again = live === null || move === null ? null : replay;
+  return useMemo(() => {
+    if (recap === null || recap.key === closed) return null;
+    return { lines: recap.lines, replay: again, close: () => setClosed(recap.key) };
+  }, [recap, closed, again]);
 }
 
 /**

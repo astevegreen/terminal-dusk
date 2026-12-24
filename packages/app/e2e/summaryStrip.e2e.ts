@@ -1,7 +1,7 @@
 // The rival's move summary on a phone held sideways (844x390), at the game's first question, after SAE's opening: it
 // stands in the empty strip at the map's left, under the map tools (lastingChips.css), so it takes no height from the map
-// and Europe still shows its plaques; a long one scrolls inside itself to its last word (lastingNotes.e2e.ts taps it to
-// play the move again); in the List view it stands above the list; beside a yes/no's card it shares the chips' row, and without chips it takes no height,
+// and Europe still shows its plaques; a long one scrolls inside itself to its last word (lastingNotes.e2e.ts closes it
+// and plays the move again); in the List view it stands above the list; beside a yes/no's card it shares the chips' row, and without chips it takes no height,
 // so the map tools stay clear of the card.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";

@@ -1,7 +1,7 @@
 // The lasting changes' chips, the rival's move summary and the log's outline (#892), at 844x390 and 1280x800, on the
 // real game view (e2e/notes/): a change in force shows as a chip under the status strip, a reaction firing pulses its
-// chip and a change ending fades it, both only for their beat; the summary of SAE's move stays until the player acts and
-// tapping it plays the move again; a log line outlines its countries on the map, which stays after the log closes. A
+// chip and a change ending fades it, both only for their beat; the recap of SAE's move stays until the player taps
+// it away, and "Show again" plays the move again; a log line outlines its countries on the map, which stays after the log closes. A
 // lasting marker's chip (#920) comes in on the beat that sets it, names it, stays, and opens the card that set it.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
@@ -168,7 +168,7 @@ test("with the speed at Instant the chips follow the frame and nothing moves", a
   expect(await beats(page)).toEqual([]);
 });
 
-test("the summary of SAE's move stays under the strip until the player acts, and a tap shows the move again", async ({
+test("the recap of SAE's move stays under the strip until it is tapped away, and Show again plays the move again", async ({
   page,
 }, testInfo) => {
   const { countries } = await openNotes(page, "normal");
@@ -191,13 +191,18 @@ test("the summary of SAE's move stays under the strip until the player acts, and
 
   await noteLines(page);
   await tappable(page);
-  await summary(page).click();
+  const again = page.locator(".move-again");
+  expect((await box(again)).height).toBeGreaterThanOrEqual(44);
+  await again.click();
   // The move plays again with its beat line while the summary is away. At normal speed both can come and go between
   // two polls, so the page notes them as the DOM changes.
   await expect.poll(async () => (await seenLines(page)).length).toBeGreaterThan(0);
   expect((await seenLines(page)).every((seen) => !seen.summary)).toBe(true);
   await expect(summary(page)).toHaveText(text);
   await expect(page.getByTestId("beat-line")).toHaveCount(0);
+  await tappable(page);
+  await summary(page).click();
+  await expect(summary(page)).toHaveCount(0);
 });
 
 test("a log line outlines its countries on the map, which stay outlined after the log closes, until Escape", async ({
