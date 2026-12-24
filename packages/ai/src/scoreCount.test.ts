@@ -111,25 +111,30 @@ describe("the score track in Medium's answers", () => {
   });
 
   it("the turn's own count moves no answer's score: the rival's coming credibility gap changes nothing", () => {
-    // On SAE's last play an intervention ends the turn at once and a placement of several points does not yet.
-    let checked = 0;
+    // On SAE's last play an intervention may end the turn at once, with LIO's gap; a placement of several points can't.
+    let reached = 0;
     const last = (d: TestState) => d.public.playsMade === 2 * d.public.playsPerTurn && d.public.turn < d.public.turns;
     playEasy(FIRST_DECK_RULESET, newSixRegionMapGame(1), QUIET, seededRandom(1), {
       applied: (before) => {
-        const { credibility, credibilityTurn } = before.public;
-        const asked = before.public.pending.some((d) => d.kind === "chooseAction" && d.side === "sae");
-        if (!asked || !last(before) || credibility === undefined || credibilityTurn === undefined) return;
-        const owed = { ...credibilityTurn, highest: 5, excused: [], target: [...SIDES] };
-        const score = (lio: number) => {
-          const pub = { ...before.public, credibility: { ...credibility, lio }, credibilityTurn: owed };
-          const view = viewFor({ ...before, public: pub }, "sae");
-          return scoredAnswers(FIRST_DECK_RULESET, view, "sae", QUIET, seededRandom(5))!;
+        const { credibility, pending } = before.public;
+        const asked = pending.find((d) => d.kind === "chooseAction" && d.side === "sae");
+        if (asked === undefined || !last(before) || credibility === undefined) return;
+        // Escalation 1 all turn, so each side owes points (LIO has spent `lio`), and no trigger acts before the count.
+        const credibilityTurn = { highest: 1, answered: [...SIDES], target: [...SIDES], excused: [] };
+        const spent = (lio: number): TestState => {
+          const pub = { ...before.public, triggers: [], escalation: 1, credibility: { sae: 20, lio }, credibilityTurn };
+          return { ...before, public: pub };
         };
-        const [short, paid] = [score(0), score(20)];
-        short.forEach((s, i) => expect(s.score).toBeCloseTo(paid[i]!.score));
-        checked++;
+        const score = (state: TestState) =>
+          scoredAnswers(FIRST_DECK_RULESET, viewFor(state, "sae"), "sae", QUIET, seededRandom(5))!;
+        const paid = score(spent(20));
+        score(spent(0)).forEach((s, i) => {
+          expect(s.score).toBeCloseTo(paid[i]!.score);
+          const answer = { decisionId: asked.id, side: "sae" as const, value: s.answer };
+          if (applyTo(FIRST_DECK_RULESET, spent(0), answer).events.some((e) => e.kind === "credibilityGap")) reached++;
+        });
       },
     });
-    expect(checked).toBeGreaterThan(0);
+    expect(reached).toBeGreaterThan(0);
   });
 });
