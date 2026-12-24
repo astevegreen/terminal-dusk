@@ -35,6 +35,12 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - Card evidence still owed on #1106: the other 47 of 120 Hard v Hard games, and more cases for the rare cards and the
   four future cards. **Deferred: long run** (owner, 15 Dec 2026). [15 Dec 2026, W17]
 
+- Medium now and then takes a tech race attempt its own deck cannot win, with no rival's card in play, and so wastes
+  its points: 3 of 626 menus in Easy's six-region games 1-60 (seeds 21, 29 and 54), and 3 of 595 before the tie rule
+  of #1256. The one read closely (seed 69) was SAE's last play of the turn with Escalation at 5. Find what it fears from
+  placing instead (`attemptValue`, `packages/ai/src/medium.ts`); the menus come from `techMenus` in `techRace.test.ts`,
+  whose own test says "never" and holds only for its four games. [24 Dec 2026, #1256]
+
 ## App, host and server
 
 - Three rare gaps are left in the summary of the rival's move (`moveActor.ts`, `ownPlayAfter`): a lead card's line names

@@ -215,20 +215,20 @@ exports[`golden replay: refilling hands > deals, refills and reshuffles exactly 
         "s5",
         "l2",
         "l3",
-        "s3",
         "s1",
+        "s3",
       ],
       "events": [
         {
           "kind": "openingRevealed",
           "picks": [
             {
-              "by": "lio",
-              "card": "s3",
-            },
-            {
               "by": "sae",
               "card": "s1",
+            },
+            {
+              "by": "lio",
+              "card": "s3",
             },
           ],
           "visibility": "public",
@@ -249,8 +249,8 @@ exports[`golden replay: refilling hands > deals, refills and reshuffles exactly 
         "s5",
         "l2",
         "l3",
-        "s3",
         "s1",
+        "s3",
       ],
       "events": [
         {
@@ -276,8 +276,8 @@ exports[`golden replay: refilling hands > deals, refills and reshuffles exactly 
         "s5",
         "l2",
         "l3",
-        "s3",
         "s1",
+        "s3",
         "s2",
       ],
       "events": [

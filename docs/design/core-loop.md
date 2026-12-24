@@ -38,7 +38,9 @@ Owner, 11 Dec 2026, in chat (docs/proposals/opening-placement.md quotes each ans
    (docs/design/tech-race.md).
 3. **Reveal.** Both lead cards are revealed together.
 4. **Order.** The lead card with more action points resolves first. If both have the same action points,
-   the card LIO picked resolves first, whichever side's card it is.
+   the card picked by the side that is behind on the score track resolves first, whichever side's card it is. With
+   the track level, LIO's pick goes first on odd turns and SAE's on even turns (owner, 23 Dec 2026, in chat: "I
+   approve all your recommendations"; #1256. Until then LIO's pick always won a tie).
 5. **Lead cards are events only.** Each lead card resolves as its event. Its action points are not spent.
    A rival's card picked as a lead card resolves as the rival's event, exactly as if the rival had played it,
    except that its Contingency draws from the rival's own deck come from the World deck, and bonuses follow the

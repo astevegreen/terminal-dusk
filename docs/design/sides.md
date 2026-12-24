@@ -53,7 +53,8 @@ of truth; edit it here. The special abilities were decided on 2026-11-21 (owner,
 
 - There are exactly two sides. Code should name them by a side ID (`lio` and `sae`), never by "player 1" and
   "player 2".
-- Turn order between the sides is in docs/design/core-loop.md (LIO plays first; ties on lead cards go to LIO).
+- Turn order between the sides is in docs/design/core-loop.md (LIO plays first; a tie on lead cards goes to the
+  side behind on the score track, else by turn).
 
 ## Not decided yet
 

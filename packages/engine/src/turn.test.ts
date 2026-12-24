@@ -91,14 +91,14 @@ describe("where the opening cards are, and the order their events resolve in", (
   it.each([
     ["SAE's card has more ops", 2, 3, ["s1", "l1"]],
     ["LIO's card has more ops", 3, 2, ["l1", "s1"]],
-    ["a tie: the card LIO picked goes first", 2, 2, ["l1", "s1"]],
+    ["a tie on turn 1, the track level: the card LIO picked goes first", 2, 2, ["l1", "s1"]],
   ])("events only, more ops first: %s", (_case, lioOps, saeOps, order) => {
     const rs = withCards(card("l1", lioOps, [marker("l1")]), card("s1", saeOps, [marker("s1")]));
     const { state, events } = openWith(startGame(2, 1, rs), "l1", "s1", rs);
     expect(markers(events)).toEqual(order);
     expect(state.public.discard).toEqual(order);
   });
-  it("a tie where LIO opened with an SAE card: LIO's pick still goes first", () => {
+  it("turn 1's tie where LIO opened with an SAE card: LIO's pick still goes first", () => {
     const rs = withCards(card("s9", 2, [marker("s9")]), card("s1", 2, [marker("s1")]));
     const s = startGame(2, 1, rs, setupPlus({ lio: ["s9"] }));
     expect(markers(openWith(s, "s9", "s1", rs).events)).toEqual(["s9", "s1"]);
@@ -141,7 +141,7 @@ describe("a neutral opening card resolves as its event, and each choice goes to 
     expect(events.some((e) => e.kind === "pointsSpent")).toBe(false);
     expect(state.public.discard).toEqual(["n1", "s1"]);
   });
-  it("both sides may open with a neutral card; on a tie the card LIO picked goes first", () => {
+  it("both sides may open with a neutral card; on turn 1's tie the card LIO picked goes first", () => {
     const rs = withCards(card("n1", 2, [marker("n1")]), card("n2", 2, [marker("n2")]));
     expect(markers(openWith(startGame(2, 1, rs), "n1", "n2", rs).events)).toEqual(["n1", "n2"]);
   });

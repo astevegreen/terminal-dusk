@@ -76,7 +76,7 @@ describe("both opening cards neutral: each card's draws are its own picker's", (
   it.each([
     ["SAE's pick first (more ops)", 2, 3, "sae"],
     ["LIO's pick first (more ops)", 3, 2, "lio"],
-    ["equal ops: LIO's pick first, as a tie is ordered", 2, 2, "lio"],
+    ["equal ops on turn 1: LIO's pick first, as a tie is ordered", 2, 2, "lio"],
   ] as const)("%s", (_case, lioOps, saeOps, first) => {
     const rs = withCards(card("n1", lioOps, [DRAW_PLAYER]), card("n2", saeOps, [DRAW_PLAYER]));
     const r = openWith(startGame(2, 1, rs), "n1", "n2", rs);

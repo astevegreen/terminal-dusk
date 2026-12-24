@@ -13,6 +13,7 @@ import { countCredibility, startCredibilityTurn } from "./credibility.ts";
 import { enterEra } from "./eras.ts";
 import { lowerEscalation } from "./escalation.ts";
 import { refillHands } from "./refill.ts";
+import { leadTieFirst } from "./leadOrder.ts";
 import { endTurnModifiers } from "./modifiers.ts";
 import { openingAnswer } from "./opening.ts";
 import { cardOf, play, playRival, removeFromHand, startEvent } from "./play.ts";
@@ -121,7 +122,7 @@ function waitsAfter(state: GameState, closing: Closing): boolean {
 
 /**
  * Both opening cards leave their hands for `inPlay`, in resolution order: more ops first, and on a
- * tie the card LIO picked, whichever side's card it is. `inPlayBy` records who picked each, so the
+ * tie the card picked by the side leadTieFirst names, whichever side's card it is. `inPlayBy` records who picked each, so the
  * second card's event, which may start in a later call, still knows its picker. Then the first starts.
  * `shown`, under Quantum Computing, is the side whose card already left its hand (pickOpening).
  */
@@ -137,7 +138,8 @@ function revealOpening(
   if (shown !== "lio") removeFromHand(state, "lio", lioPick);
   if (shown !== "sae") removeFromHand(state, "sae", saePick);
   const ops = (id: CardId) => cardOf(ruleset, id)?.ops ?? 0;
-  const saeFirst = ops(saePick) > ops(lioPick);
+  const lead = ops(saePick) - ops(lioPick);
+  const saeFirst = lead === 0 ? leadTieFirst(state.public) === "sae" : lead > 0;
   state.public.inPlay = saeFirst ? [saePick, lioPick] : [lioPick, saePick];
   state.public.inPlayBy = saeFirst ? ["sae", "lio"] : ["lio", "sae"];
   const [firstCard, secondCard] = state.public.inPlay as [CardId, CardId];

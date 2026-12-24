@@ -27,8 +27,8 @@ sides" below; owner, 23 Dec 2026, in chat: "I approve your recommendations"). Th
 chapter numbers the coaching quotes stay as they are.
 
 1. **Lead cards and events** (turn 1, the lead card). Both sides pick in secret, and the picks are revealed
-   together. The card with more action points goes first; on a tie, LIO's pick goes first, whichever side's card it
-   is. A lead card is used only for its event. SAE's event line stays until LIO's next play: it shows together
+   together. The card with more action points goes first; on a tie, the side behind on the score track goes first
+   (docs/design/core-loop.md, "A turn"). A lead card is used only for its event. SAE's event line stays until LIO's next play: it shows together
    with Maastricht's line, as SAE's event and LIO's come one straight after the other (owner, 28 Nov 2026, in chat:
    "Approve your recommendations").
 2. **Influence and control** (turn 1, LIO's first play). Play a card for its action points and place influence
@@ -176,7 +176,8 @@ asked)
 - "Each turn starts with a lead card. You and SAE each pick one in secret, then both are shown together. A
   lead card is used only for its event: its action points are not spent. Pick Maastricht Treaty."
 - With LIO's event, shown together with the next line: "SAE picked Handover of Hong Kong. The card with more action points goes first: Hong Kong has 4
-  and Maastricht 2, so SAE's event happens first. On a tie, LIO's pick would go first, whichever side's card it is."
+  and Maastricht 2, so SAE's event happens first. On a tie, the side behind on the score
+  track goes first; with the track level, LIO goes first on odd turns and SAE on even turns."
 - "Maastricht gives you 1 point now. You can place where you already have influence (Taiwan), next to it, or next
   to the United States (Mexico, Cuba, Canada). For the rest of this turn, each time you spend points, you spend 1
   more."
