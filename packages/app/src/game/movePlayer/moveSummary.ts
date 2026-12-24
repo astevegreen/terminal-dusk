@@ -11,12 +11,14 @@ import { same } from "./moveCause.ts";
 
 const other = (side: Side): Side => (side === "lio" ? "sae" : "lio");
 
+const pointsText = (points: number): string => `${points} point${points === 1 ? "" : "s"}`;
+
 /** "played Marshall Plan for its event", "played Marshall Plan for 3 points", or "played for 3 points" with no card. */
 function playedText(card: string | null, as: PlayUse, points: number | undefined): string {
   const named = card === null ? "played" : `played ${card}`;
   if (as === "event") return `${named} for its event`;
   if (points === undefined) return `${named} for its points`;
-  return `${named} for ${points} point${points === 1 ? "" : "s"}`;
+  return `${named} for ${pointsText(points)}`;
 }
 
 /** What an intervention or a realignment took and gave: "LIO -1, SAE +2", or "no change". */
@@ -77,9 +79,9 @@ const possessive = (name: string): string => (name.endsWith("s") ? `${name}'` : 
 /**
  * A card that acts though no event names it, as only the frames can tell (moveCause.ts): the rival's lead card (`lead`),
  * a reaction that fired before the viewer's last answer (`reaction`), or the rival's side of a card the viewer played
- * (`ownCard`), which is no move of the rival's.
+ * (`ownCard`), which is no move of the rival's. `unsure` when the frames don't tell which of several cards acted.
  */
-export type MoveCause = { kind: "lead" | "reaction" | "ownCard"; card: CardId };
+export type MoveCause = { kind: "lead" | "reaction" | "ownCard"; card: CardId } | { kind: "unsure"; card: null };
 type Causes = ReadonlyMap<GameEvent, MoveCause>;
 
 /** One cause in the move: a card played, a card's reaction (or several, fired together), or neither (the lead card), with what followed from it. */
@@ -145,6 +147,17 @@ function partsOf(trail: readonly GameEvent[], side: Side, names: GameNames, caus
   return told.length === 0 ? [first] : told;
 }
 
+/** What was done for a side when nothing tells which card did it: it names none, and doesn't call it that side's play. */
+function unsureText(name: string, spent: number | null, where: string): string {
+  if (where !== "") return `For ${name}: ${where}.`;
+  return spent === null ? `${name}'s move.` : `${name} got ${pointsText(spent)} to spend.`;
+}
+
+const causeText = ({ kind, card }: Exclude<MoveCause, { kind: "unsure" }>, name: string, names: GameNames): string => {
+  if (kind === "lead") return `${name}'s lead card, ${names.card(card)}`;
+  return `${possessive(names.card(card))} ${kind === "reaction" ? "reaction" : "event"}`;
+};
+
 /** A part's first line: its cause, and the influence it placed. */
 function headOf({ played, reactions, cause, spent, placed }: Part, side: Side, names: GameNames): string {
   const name = SIDE_NAME[side];
@@ -154,9 +167,8 @@ function headOf({ played, reactions, cause, spent, placed }: Part, side: Side, n
   const reacted = reactions.map((r) => names.card(r.source));
   if (reacted.length === 1) return `${possessive(reacted[0]!)} reaction${end}`;
   if (reacted.length > 1) return `Reactions (${reacted.join(", ")})${end}`;
-  if (cause?.kind === "lead") return `${name}'s lead card, ${names.card(cause.card)}${end}`;
-  if (cause !== null)
-    return `${possessive(names.card(cause.card))} ${cause.kind === "reaction" ? "reaction" : "event"}${end}`;
+  if (cause?.kind === "unsure") return unsureText(name, spent, where);
+  if (cause !== null) return `${causeText(cause, name, names)}${end}`;
   return spent === null ? `${name}'s move${end}` : `${name} ${playedText(null, "points", spent)}${end}`;
 }
 

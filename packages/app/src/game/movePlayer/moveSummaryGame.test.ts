@@ -1,5 +1,6 @@
 // The recap of the rival's moves in a whole game on the six-region map, from the engine's own events: every draw behind an
 // intervention or a realignment is told once, with its result (owner, 24 Dec 2026).
+import type { GameEvent } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { firstDeckCardName, firstDeckRuleset, sixRegionMapConfig } from "@terminal-dusk/host/first-deck";
 import { describe, expect, it } from "vitest";
@@ -8,9 +9,11 @@ import { createVsAiSession } from "../../vsAi/session.ts";
 import { playOut } from "../../vsAi/test/scriptedHuman.ts";
 import { standInAi } from "../../vsAi/test/standInAi.ts";
 import { eraText, mapNames } from "../../displayText.ts";
+import { causeIn, causesOf, same } from "./moveCause.ts";
 import { recapLines } from "./moveNotes.ts";
 import { receive, start } from "./moveQueue.ts";
 import { moveSummary } from "./moveSummary.ts";
+import type { MoveCause } from "./moveSummary.ts";
 
 const WHOLE_GAMES_MS = 60_000;
 
@@ -98,6 +101,80 @@ describe("the recap in a whole game", () => {
       expect(settled.flatMap(({ lines }) => lines).filter((l) => /('s|s') event[:.]/.test(l)).length).toBeGreaterThan(
         0,
       );
+    },
+    WHOLE_GAMES_MS,
+  );
+
+  /** What each of SAE's placements and points came from, frame by frame: a placement answers the card that ran before
+   *  its frame, and points are spent on the one running after it. */
+  const truth = (frames: readonly Frame[]): Map<GameEvent, MoveCause | null> => {
+    const from = new Map<GameEvent, MoveCause | null>();
+    for (const [at, frame] of frames.entries())
+      for (const event of frame.events) {
+        if (event.kind === "influencePlaced" && at > 0) from.set(event, causeIn(frames[at - 1]!));
+        if (event.kind === "pointsSpent") from.set(event, causeIn(frame));
+      }
+    return from;
+  };
+  /** `frames` as an online game's polls bring them: `size` steps in one frame, ending at each decision of LIO's. */
+  const polled = (frames: readonly Frame[], size: number): Frame[] => {
+    const polls: Frame[] = [];
+    let events: GameEvent[] = [];
+    let steps = 0;
+    for (const frame of frames) {
+      events = [...events, ...frame.events];
+      if (++steps < size && frame.decision === null) continue;
+      polls.push({ ...frame, events });
+      [events, steps] = [[], 0];
+    }
+    return polls;
+  };
+
+  /** What is wrong with the causes given for SAE's part of a move: another card's name, or points of LIO's card or of a
+   *  lead card told as a play of SAE's. */
+  const wrongIn = (state: ReturnType<typeof start>, from: ReturnType<typeof truth>): string[] => {
+    const causes = causesOf(state.move, state.shown);
+    const events = [
+      ...(state.move?.before ?? state.shown).events,
+      ...(state.move?.frames ?? []).flatMap((f) => f.events),
+    ];
+    return events.flatMap((event) => {
+      const real = from.get(event);
+      const told = causes.get(event);
+      if (real === undefined || !("side" in event) || event.side !== "sae" || told?.kind === "unsure") return [];
+      const unnamed = told === undefined && (event.kind !== "pointsSpent" || real === null || real.kind === "reaction");
+      return unnamed || same(real, told ?? null) ? [] : [`${event.kind}: ${told?.card}, not ${real?.card}`];
+    });
+  };
+
+  it.each([1, 2, 3, 5, 100])(
+    "never tells what one card did under another's name, with %i steps in a frame, wherever the screen opened",
+    async (size) => {
+      const wrong: string[] = [];
+      let unsure = 0;
+      for (const seed of ["six-region-lio", "recap-2", "recap-3", "recap-4"]) {
+        const frames = await wholeGame(seed);
+        const from = truth(frames);
+        const polls = polled(frames, size);
+        const opts = { pace: "live", walks: false, instant: true } as const;
+        let state = start(polls[0]!);
+        for (const [at, poll] of polls.entries()) {
+          const opened = start(poll);
+          const next = polls[at + 1];
+          const seen = next === undefined ? [opened] : [opened, receive(opened, next, opts)];
+          if (at > 0) {
+            state = receive(state, poll, opts);
+            seen.push(state);
+            const causes = causesOf(state.move, state.shown);
+            const theirs = (e: GameEvent) => "side" in e && e.side === "sae" && causes.get(e)?.kind === "unsure";
+            unsure += (state.move?.frames ?? []).flatMap((f) => f.events).filter(theirs).length;
+          }
+          wrong.push(...seen.flatMap((s) => wrongIn(s, from).map((line) => `${seed} ${poll.seq} ${line}`)));
+        }
+      }
+      expect([...new Set(wrong)]).toEqual([]);
+      // Each step as its own frame, as offline: the card is always known.
+      if (size === 1) expect(unsure).toBe(0);
     },
     WHOLE_GAMES_MS,
   );

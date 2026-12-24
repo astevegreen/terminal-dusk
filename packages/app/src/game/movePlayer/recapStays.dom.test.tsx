@@ -212,4 +212,32 @@ describe("the recap while the rival's side of a card acts", () => {
     await settle(leading(moved(quiet(), [spent("sae", 2)]), [theirs, mine]));
     expect(recap()).toContain(`SAE's lead card, ${cardName("c2")}.`);
   });
+
+  it("keeps the recap away from the player's own play on a screen reopened in the middle of it", async () => {
+    const opened = during(moved(quiet(), [spent("sae", 1)]), "c1", "lio", ["c1"]);
+    await settle(opened);
+    expect(recap()).toBeNull();
+    await settle(during(moved(opened, [placed("sae", "e2")]), "c1", "lio", ["c1"]));
+    expect(recap()).toBeNull();
+  });
+
+  it("tells the rival's next play as its own when it comes in one frame with the end of the player's", async () => {
+    const from = await withRecap("lio");
+    const event = during(moved(from, [spent("sae", 1)]), "c1", "lio", ["c1"]);
+    await settle(event);
+    const plays: GameEvent = { kind: "cardPlayed", visibility: "public", side: "sae", card: "c2", as: "points" };
+    await settle(
+      during(moved(event, [placed("sae", "e1"), plays, spent("sae", 2), placed("sae", "e2")]), "c2", "sae", ["c2"]),
+    );
+    expect(recap()).toContain(`SAE played ${cardName("c2")} for 2 points: Dunmoor +1.`);
+    expect(recap()).not.toContain(`${cardName("c1")}'s event: Dunmoor`);
+  });
+
+  it("names no card for what either of two waiting reactions can have done", async () => {
+    const from = await withRecap("lio");
+    const asked = during(moved(from, [], { ...yesNo, id: "first" }), null, "lio", ["c2", "c1"]);
+    await settle(asked);
+    await settle(during(moved(asked, [spent("sae", 1), placed("sae", "e2")]), null, "lio"));
+    expect(recap()).toContain("For SAE: Dunmoor +1.");
+  });
 });

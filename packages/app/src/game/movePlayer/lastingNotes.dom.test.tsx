@@ -265,8 +265,10 @@ describe("the summary of the rival's move (#892)", () => {
   });
 
   it("is there after a reload, from the frame's own events", async () => {
-    await render(screenAt(speedAt("normal"), moved(quiet(), [spent, placed("sae", "e2")], yesNo, after)));
-    expect(summary()?.textContent).toBe("SAE played for 2 points: Dunmoor +1.");
+    // A play always begins with the card played: points with none before them are a card's effect (moveCause.ts).
+    const played: GameEvent = { kind: "cardPlayed", visibility: "public", side: "sae", card: "c2", as: "points" };
+    await render(screenAt(speedAt("normal"), moved(quiet(), [played, spent, placed("sae", "e2")], yesNo, after)));
+    expect(summary()?.textContent).toBe(`SAE played ${cardName("c2")} for 2 points: Dunmoor +1.`);
     expect(again()).toBeNull();
   });
 });
