@@ -81,6 +81,8 @@ export function story(events: readonly GameEvent[]): string[] {
         return [`points:${e.side}:${e.amount}`];
       case "influenceChanged":
         return [`influence:${e.side}:${e.country}:${e.change > 0 ? "+" : ""}${e.change}`];
+      case "scoreChanged":
+        return e.source === undefined ? [] : [`score:${e.from}:${e.to}`]; // A card's own move only.
       case "contingencyDrawn":
         return [`draw:${e.deck}:${e.value}`];
       case "abilityRedraw":

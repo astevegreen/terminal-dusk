@@ -14,7 +14,7 @@ const rival = (side: Side): Side => (side === "lio" ? "sae" : "lio");
 
 /** "The score moves 1 towards LIO", with a second amount by who played the card, "(1 when SAE plays this)", or none. */
 const MOVES = new RegExp(
-  String.raw`\b[Tt]he score moves (?<by>\d+) towards (?<who>LIO|SAE|it|that side|its rival)` +
+  String.raw`\b[Tt]he score moves (?<by>\d+) towards (?<who>LIO|SAE|it|that side)` +
     String.raw`(?: \((?<other>\d+) when (?<player>LIO|SAE) plays this\))?(?=[.;,)]| and |$)`,
   "g",
 );
