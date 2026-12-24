@@ -89,6 +89,16 @@ describe("a tap just after the map changed height", () => {
     expect(onAnswer).toHaveBeenCalledExactlyOnceWith(answerFor(far));
   });
 
+  it.each(["Whole map", "Next region"])("picks a country at once after the player's own %s button", async (name) => {
+    const { onAnswer, far } = await shrunk();
+    const asked = [...screen.querySelectorAll("button")].find(
+      (b) => (b.getAttribute("aria-label") ?? b.textContent) === name,
+    )!;
+    await act(async () => asked.click());
+    await tap(far);
+    expect(onAnswer).toHaveBeenCalledExactlyOnceWith(answerFor(far));
+  });
+
   it("picks a country that hardly moved at once", async () => {
     const { onAnswer, far, moved } = await shrunk(200, 196);
     expect(moved(far)).toBeGreaterThan(0);

@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { Browser } from "@playwright/test";
 import { serveBuiltApp } from "../builtApp.ts";
-import { answerOnce } from "../answer.ts";
+import { answerOnce, questionOf } from "../answer.ts";
 import { shoot } from "./codes.ts";
 import { testerEnv } from "./isolation.ts";
 import { spawnGameServer } from "./mcpClient.ts";
@@ -57,6 +57,7 @@ test("moves play at Normal speed, and the harness waits for them and pictures wh
   try {
     await page.getByRole("button", { name: "Play the free game: The Thaw (Era 1)" }).click();
     await page.getByRole("button", { name: "Play as LIO" }).click();
+    await expect(questionOf(page)).toBeVisible();
     // The two secret bids are shown together, held long enough to read.
     await answerOnce(page);
     await settle(page);

@@ -65,7 +65,7 @@ export function controlMap(
     return { left, top };
   };
   let stood = corner();
-  let before: (Before & { until: number; after: View | null }) | null = null;
+  let before: (Before & { until: number }) | null = null;
   let form: MarkerForm = "plaque";
   /** The view when it last settled, and whether it showed the whole map then. */
   let settledView: View | null = null;
@@ -161,7 +161,7 @@ export function controlMap(
     if (!hasSize(now)) return;
     const was = saved.current;
     if (was !== null && hasSize(shownOn) && shownOn.h !== now.h)
-      before = { view: was, ...stood, until: performance.now() + RESIZE_TAP_GUARD_MS, after: null };
+      before = { view: was, ...stood, until: performance.now() + RESIZE_TAP_GUARD_MS };
     stood = corner();
     // Whether it showed the whole map as it last settled, and has not moved since (a wheel run or a pinch still going
     // keeps its zoom): worked out again now, the old screen's whole map would use the new screen's plaque size from the
@@ -170,10 +170,14 @@ export function controlMap(
       was === null || !hasSize(shownOn) || (settledWhole && settledView !== null && sameView(was, settledView));
     measure();
     showSettled(wasWhole ? wholeOn(now) : clampView(was, bounds()));
-    if (before !== null) before.after = saved.current;
   };
 
-  /** The player moves the map: no region is aimed at now, so the notes (#972) stand below the header again (#988). */
+  /** The player moved the map: the next tap is aimed at what it shows now. The app's own moves (a zoom to the region a
+   *  move is in, a frame made anew beside grown notes) keep the check, as a tap may already be on its way. */
+  const playerMoved = (): void => {
+    before = null;
+  };
+  /** The map is moved by hand: no region is aimed at now, so the notes (#972) stand below the header again (#988). */
   const unaim = (): void => {
     if (aim === undefined) return;
     aim = undefined;
@@ -183,6 +187,7 @@ export function controlMap(
   const onWheel = (event: WheelEvent): void => {
     event.preventDefault();
     if (saved.current === null) return;
+    playerMoved();
     unaim();
     show(zoomAt(saved.current, wheelFactor(event.deltaY, event.deltaMode, event.ctrlKey), at(event), bounds()));
     clearTimeout(wheelTimer);
@@ -208,6 +213,7 @@ export function controlMap(
     // Taken only once it is a drag, so a tap's click still reaches the region button under it.
     if (!viewport.hasPointerCapture(event.pointerId)) capture(event.pointerId);
     if (sameView(next.view, saved.current)) return;
+    playerMoved();
     unaim();
     show(next.view);
   };
@@ -287,6 +293,7 @@ export function controlMap(
         (view) => !underNotes(extent, view, screen(), header),
       );
       if (next === undefined) return false;
+      playerMoved();
       aim = region;
       frame?.notesBelow?.(!underNotes(extent, next, screen(), header));
       showSettled(next);
@@ -307,9 +314,8 @@ export function controlMap(
     top,
     plaque,
     badge,
-    // Only while the map is where the new height left it: a tap after a zoom or a drag was aimed at what that showed.
-    before: () =>
-      before !== null && before.after === saved.current && performance.now() < before.until ? before : null,
+    before: () => (before !== null && performance.now() < before.until ? before : null),
+    playerMoved,
     resize,
     dispose: () => {
       clearTimeout(wheelTimer);

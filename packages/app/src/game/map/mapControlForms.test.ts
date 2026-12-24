@@ -251,13 +251,55 @@ describe("where the map stood before its height changed, for a tap already on it
     expect(control.before()).toBeNull();
   });
 
-  it("is forgotten once the map zooms, so the tap after the zoom is not checked against the map before it", () => {
+  /** A map aimed at Europe whose height changed a moment ago. */
+  const shrunk = () => {
     vi.spyOn(performance, "now").mockImplementation(() => 1000);
-    const { viewport, control } = setUp();
-    viewport.clientHeight = 200;
+    const made = setUp();
+    made.control.show(europe, "europe");
+    made.viewport.clientHeight = 200;
+    made.control.resize();
+    expect(made.control.before()).not.toBeNull();
+    return made;
+  };
+  const europe = { x: 0, y: 0, w: 100, h: 60 };
+
+  it.each<[string, (made: ReturnType<typeof shrunk>) => void]>([
+    ["the wheel", ({ viewport }) => viewport.fire("wheel", { deltaY: -100, deltaMode: 0, clientX: 110, clientY: 120 })],
+    [
+      "a drag",
+      ({ pointer }) => {
+        pointer("pointerdown", 1, 200, 150);
+        pointer("pointermove", 1, 120, 100);
+      },
+    ],
+    ["a tap's zoom", ({ control }) => control.frame({ x: 600, y: 300, w: 100, h: 60 }, "asia")],
+    [
+      "a button",
+      ({ control }) => {
+        control.playerMoved();
+        control.whole();
+      },
+    ],
+  ])("is forgotten once %s moves the map, and a later resize does not bring it back", (_, move) => {
+    const made = shrunk();
+    move(made);
+    expect(made.control.before()).toBeNull();
+    made.viewport.clientWidth -= 20;
+    made.control.resize();
+    expect(made.control.before()).toBeNull();
+  });
+
+  it("is kept when the map measures again and frames the region it was aimed at anew, as the notes make it", () => {
+    const { control } = shrunk();
     control.resize();
     expect(control.before()).not.toBeNull();
-    expect(control.frame({ x: 0, y: 0, w: 100, h: 60 }, "europe")).toBe(true);
-    expect(control.before()).toBeNull();
+    control.show(europe, control.aimed()!);
+    expect(control.before()).not.toBeNull();
+  });
+
+  it("is kept when the app itself goes back to the whole map, as at a move's end", () => {
+    const { control } = shrunk();
+    control.whole();
+    expect(control.before()).not.toBeNull();
   });
 });

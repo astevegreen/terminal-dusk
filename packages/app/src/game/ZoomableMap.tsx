@@ -286,10 +286,15 @@ function ZoomableMapInner({
     else if (!control.current.isWhole()) showRegion(coach.place.region);
     // The step names what to bring into view; the layout is the same object for a map of the same size.
   }, [coach?.step, scoring !== null, move === null, mode, w, h]);
+  /** A move the player asks for with a button: the tap after it is aimed at what it shows (MapControl.playerMoved). */
+  const byPlayer = (moveMap: () => void): void => {
+    control.current?.playerMoved();
+    moveMap();
+  };
   const stepBy = (by: 1 | -1): void => {
     if (layout === undefined || pub.map === undefined) return;
     const id = stepRegion(regionCycle(layout, pub.map), control.current?.region(), by);
-    if (id !== undefined) showRegion(id);
+    if (id !== undefined) byPlayer(() => showRegion(id));
   };
 
   const country = open === null ? undefined : pub.map?.countries.find((c) => c.id === open.country);
@@ -323,8 +328,8 @@ function ZoomableMapInner({
       on={{
         mode: setMode,
         zoom: setZoom,
-        region: showRegion,
-        whole: () => control.current?.whole(),
+        region: (id) => byPlayer(() => showRegion(id)),
+        whole: () => byPlayer(() => control.current?.whole()),
         step: stepBy,
       }}
     />
