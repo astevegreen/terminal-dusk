@@ -84,6 +84,12 @@ export const SCREEN_ROWS: Record<Screen, Row> = {
     root: "main.screen",
     button: "main.screen button:enabled",
   },
+  codex: {
+    name: "Codex",
+    open: fromHome("Codex"),
+    root: "main.screen",
+    button: "main.screen .codex-top button",
+  },
   settings: {
     name: "Settings",
     open: fromHome("Settings"),
