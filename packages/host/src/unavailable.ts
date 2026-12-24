@@ -4,6 +4,7 @@
 // it works out no rule itself (hard rules 1 and 2).
 import { isRegionClosed, placementCost } from "@terminal-dusk/engine";
 import type { AnswerValue, CountryId, PublicState, RegionId } from "@terminal-dusk/engine";
+import { flatCostOf } from "./flatCost.ts";
 import type { Frame } from "./types.ts";
 
 /** Why `answer` cannot be sent now, in one short line; null when nothing stops it. */
@@ -53,7 +54,7 @@ export function unavailableIn(frame: Frame): Unavailable {
   return (answer) => {
     if (decision === null || answer.kind !== decision.kind) return null;
     if (answer.kind === "placeInfluence" && "points" in decision.options && !("actions" in decision.options)) {
-      const cost = placementCost(state, decision.side, answer.country);
+      const cost = placementCost(state, decision.side, answer.country, flatCostOf(decision));
       return cost !== null && cost > decision.options.points ? NOT_ENOUGH_POINTS : null;
     }
     const country = "country" in answer ? answer.country : null;

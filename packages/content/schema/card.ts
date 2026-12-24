@@ -3,6 +3,7 @@
 import type { Step } from "@terminal-dusk/engine";
 import "./zodSetup.ts";
 import * as z from "zod";
+import { spendPoints } from "./spendPoints.ts";
 
 /**
  * A step a card's effect may hold: any engine step but a card choice, which only a turn's opening asks for. A
@@ -104,7 +105,7 @@ export const stepSchema = z.discriminatedUnion("op", [
   z.strictObject({ op: z.literal("if"), cond: condition, then: block, else: block.exactOptional() }),
   z.strictObject({ op: z.literal("forEach"), over: z.array(z.string()), bind: name, do: block }),
   marker,
-  z.strictObject({ op: z.literal("spendPoints"), side, amount: wholeNumber }),
+  spendPoints,
   // "player" is the side that played the card: only a neutral card's draws name it (misplacedDraws, below).
   z.strictObject({
     op: z.literal("drawContingency"),
