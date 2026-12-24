@@ -25,12 +25,12 @@ const LIMITED =
 function wrongLimits(card: Texts): string[] {
   const asksBoth = JSON.stringify(card.effect).includes('"who":"both"');
   const limited = spendsIn(card.effect).filter(({ step }) => limitWords(step) !== "");
-  const swaps = swapsIn(card.effect).filter(({ then }) => limitWords(then.step) !== "");
+  const swaps = swapsIn(card.effect).filter(({ own }) => limitWords(own.step) !== "");
   return (["rules", "player"] as const).flatMap((kind) => {
     const text = (kind === "rules" ? card.text.rules : card.text.playerText) ?? "";
     // A swap said in one phrase meets both its spends' needs; said in two, each spend needs its own.
     const inOne = swaps.filter((swap) => swapPatterns(swap, asksBoth)[kind].test(text));
-    const met = new Set(inOne.flatMap(({ then, other }) => [then.step, other.step]));
+    const met = new Set(inOne.flatMap(({ own, other }) => [own.step, other.step]));
     const needed = [
       ...inOne.map((swap) => swapPatterns(swap, asksBoth)[kind]),
       ...limited.filter(({ step }) => !met.has(step)).map((spend) => spendPatterns(spend, asksBoth)[kind]),

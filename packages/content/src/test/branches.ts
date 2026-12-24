@@ -75,7 +75,7 @@ const keyOf = (path: Path, mirrored = false): string =>
   path
     .map((turn) => ("side" in turn && turn.side && mirrored ? { ...turn, side: other(turn.side) } : turn))
     .map((turn) => JSON.stringify(turn))
-    .sort()
+    .sort((a, b) => a.localeCompare(b))
     .join();
 
 /** Whether the role `who` is `side` at the end of `path`. */
