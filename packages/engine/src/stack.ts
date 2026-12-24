@@ -1,35 +1,27 @@
 // The resolution stack: runs program steps until one needs a player's choice, records that as the
 // pending decision (or, for both sides at once, a simultaneous pair) and stops. The answer resumes
 // exactly where it stopped. A step budget per call (createGame or apply) stops runaway programs.
-import { notANumber, testCondition, unbound } from "./conditions.ts";
-import { bonusSide, deckFor, drawWithBonus } from "./contingency.ts";
+// Each step type runs in runStep.ts or a file of its own.
 import { copyJson, copyState } from "./copy.ts";
-import { oneIsBest } from "./drawOutlook.ts";
-import { newDecision, newGroup } from "./decisions.ts";
-import { resumeDiscard, runDiscard } from "./discardChoice.ts";
-import { runEscalate } from "./escalateStep.ts";
-import { revealHand } from "./knowledge.ts";
-import { keepMarker } from "./markers.ts";
-import { startModifier } from "./modifiers.ts";
-import { resumePoints, runSpendPoints } from "./actionMenu.ts";
+import { resumeDiscard } from "./discardChoice.ts";
+import { resumePoints } from "./actionMenu.ts";
+import { runStep } from "./runStep.ts";
 import { halfAnswered } from "./simultaneous.ts";
 import type { Revealed } from "./simultaneous.ts";
-import { afterProgram, setTrigger } from "./triggers.ts";
+import { bind } from "./stackVars.ts";
+import { afterProgram } from "./triggers.ts";
 import type {
   AnswerValue,
-  Binding,
   CardId,
   EngineError,
   EngineErrorCode,
   Frame,
   GameEvent,
   GameState,
-  MarkerEvent,
   Result,
   Ruleset,
   Side,
   Step,
-  VarName,
   VarValue,
 } from "./types.ts";
 
@@ -138,10 +130,6 @@ export function resumeStack(
   return runStack(state, events, budget);
 }
 
-/** What running one step did: ran on, paused at a choice, or found a broken program. */
-type StepOutcome = "ran" | "paused" | EngineError;
-type StepOf<K extends Step["op"]> = Extract<Step, { op: K }>;
-
 /**
  * Runs the top frame's steps until a `choose` pauses the stack or the stack is empty. Each step run
  * counts once against `budget`; going over returns stepBudgetExceeded. A finished program may fire the
@@ -165,128 +153,6 @@ export function runStack(state: GameState, events: GameEvent[], budget: Budget):
     if (outcome !== "ran") return outcome;
   }
   return null;
-}
-
-/** Runs one step of the top frame. */
-function runStep(state: GameState, frame: Frame, step: Step, events: GameEvent[]): StepOutcome {
-  switch (step.op) {
-    case "choose":
-      state.public.pending =
-        step.who === "both"
-          ? newGroup(state.meta.seq, step.decision.kind)
-          : [newDecision(state.meta.seq, step.who, step.decision.kind)];
-      return "paused";
-    case "marker":
-      return runMarker(state, frame, step, events);
-    case "if":
-      return runIf(state, frame, step);
-    case "forEach":
-      return runForEach(state.public.stack, frame, step);
-    case "spendPoints":
-      return runSpendPoints(state, frame, step, events);
-    case "modifier":
-    case "trigger": {
-      const { source, player, worldFor } = programFrame(state.public.stack) ?? {};
-      if (source === undefined) return problem("invalidProgram", `A ${step.op} step needs the card it runs for.`);
-      if (step.op === "modifier") startModifier(state, source, step, events);
-      else setTrigger(state, source, step, events, { player, worldFor });
-      frame.next += 1;
-      return "ran";
-    }
-    case "addToNumber":
-      return runAddToNumber(state.public.stack, frame, step);
-    case "drawContingency":
-      return runDraw(state, frame, step, events);
-    case "revealHand":
-      revealHand(state, step.side, events);
-      frame.next += 1;
-      return "ran";
-    case "discardFromHand":
-      return runDiscard(state, frame, step, events, programFrame(state.public.stack)?.player);
-    case "escalate": {
-      const error = runEscalate(state, step, programFrame(state.public.stack)?.player, events);
-      if (error !== null) return error;
-      frame.next += 1;
-      return "ran";
-    }
-  }
-}
-
-/**
- * Emits a public marker event, with the named variable's value if the step names one. A lasting marker's
- * event says so, and its label (only the label) is kept in `markers`.
- */
-function runMarker(state: GameState, frame: Frame, step: StepOf<"marker">, events: GameEvent[]): StepOutcome {
-  const event: MarkerEvent = { kind: "marker", visibility: "public", label: step.label };
-  if (step.var !== undefined) {
-    const value = lookup(state.public.stack, step.var);
-    if (value === undefined) return unbound(step.var);
-    event.value = value;
-  }
-  if (step.lasting === true) {
-    event.lasting = true;
-    keepMarker(state, step.label);
-  }
-  events.push(event);
-  frame.next += 1;
-  return "ran";
-}
-
-/** Pushes the branch the condition picks, unless that branch is empty. */
-function runIf(state: GameState, frame: Frame, step: StepOf<"if">): StepOutcome {
-  const stack = state.public.stack;
-  const yes = testCondition(state, step.cond, (name) => lookup(stack, name), programFrame(stack)?.player);
-  if (typeof yes !== "boolean") return yes;
-  frame.next += 1;
-  const branch = yes ? step.then : (step.else ?? []);
-  if (branch.length > 0) stack.push({ kind: "if", steps: branch, next: 0, vars: [] });
-  return "ran";
-}
-
-/** Adds the step's amount to the number bound to its variable, in the frame that holds the binding. */
-/** A drawContingency step: the deck deckFor gives, with the step's bonuses, and the number bound when it names one. */
-function runDraw(state: GameState, frame: Frame, step: StepOf<"drawContingency">, events: GameEvent[]): StepOutcome {
-  const program = programFrame(state.public.stack);
-  const deck = deckFor(step.side, program);
-  if (deck === undefined)
-    return problem("invalidProgram", "A draw from the player's deck needs the side that played the card.");
-  // The step names a side's deck, never the World deck: a World draw here is one deckFor put in that deck's place.
-  const insteadOf = deck === "world" ? program?.worldFor : undefined;
-  // Asked only after a 1 with a redraw left: is a 1 the side's best result, given the steps after this draw?
-  const stands = (side: Side) =>
-    oneIsBest(state, side, deck, step.bind, frame.steps.slice(frame.next + 1), (name) =>
-      lookup(state.public.stack, name),
-    );
-  const value = drawWithBonus(state, deck, bonusSide(step.side, program, step.madeFor), events, insteadOf, stands);
-  if (step.bind !== undefined) bind(frame, step.bind, value);
-  frame.next += 1;
-  return "ran";
-}
-
-function runAddToNumber(stack: Frame[], frame: Frame, step: StepOf<"addToNumber">): StepOutcome {
-  const found = findBinding(stack, step.var);
-  if (found === undefined) return unbound(step.var);
-  if (typeof found.value !== "number") return notANumber(step.var, "addToNumber");
-  found.value += step.amount;
-  frame.next += 1;
-  return "ran";
-}
-
-/** Pushes a loop frame with the first item bound, unless the list is empty. */
-function runForEach(stack: Frame[], frame: Frame, step: StepOf<"forEach">): StepOutcome {
-  frame.next += 1;
-  const first = step.over[0];
-  if (first === undefined) return "ran";
-  stack.push({
-    kind: "forEach",
-    steps: step.do,
-    next: 0,
-    vars: [{ name: step.bind, value: first }],
-    bind: step.bind,
-    items: step.over,
-    index: 0,
-  });
-  return "ran";
 }
 
 /**
@@ -315,36 +181,4 @@ function finishBlock(stack: Frame[], frame: Frame): boolean {
   }
   stack.pop();
   return true;
-}
-
-/** A variable's value, looked up from the innermost block outward, within the running program. */
-function lookup(stack: Frame[], name: VarName): VarValue | undefined {
-  return findBinding(stack, name)?.value;
-}
-
-/** The binding of `name`, looked up from the innermost block outward, within the running program. */
-function findBinding(stack: Frame[], name: VarName): Binding | undefined {
-  for (let i = stack.length - 1; i >= 0; i--) {
-    const frame = stack[i]!;
-    const found = frame.vars.find((b) => b.name === name);
-    if (found) return found;
-    if (frame.kind === "program") break;
-  }
-  return undefined;
-}
-
-/** The running program's frame, read through any if or forEach blocks: its `source` and `player`. */
-function programFrame(stack: Frame[]): Extract<Frame, { kind: "program" }> | undefined {
-  for (let i = stack.length - 1; i >= 0; i--) {
-    const frame = stack[i]!;
-    if (frame.kind === "program") return frame;
-  }
-  return undefined;
-}
-
-/** Binds `name` in `frame`, replacing an earlier value with the same name. */
-function bind(frame: Frame, name: VarName, value: VarValue): void {
-  const found = frame.vars.find((b) => b.name === name);
-  if (found) found.value = value;
-  else frame.vars.push({ name, value });
 }
