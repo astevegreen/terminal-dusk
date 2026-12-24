@@ -3,6 +3,7 @@
 // otherwise the cheapest legal answer. It only ever picks from the engine's own legalAnswers.
 import { legalAnswers, pendingFor, placementCost } from "@terminal-dusk/engine";
 import type { AnswerValue, CardId, CountryId, DecisionKind, GameState, Ruleset, Side } from "@terminal-dusk/engine";
+import { flatCostOf } from "./flatCost.ts";
 
 /** What the chooser needs to know beyond the legal answers: a card's printed points and a placement's cost. */
 export type Costs = { opsOf: (card: CardId) => number; costOf: (country: CountryId) => number };
@@ -13,7 +14,7 @@ export function defaultAnswer(ruleset: Ruleset, state: GameState, side: Side): A
   if (decision === null) return null;
   const costs: Costs = {
     opsOf: (card) => ruleset.cards.find((c) => c.id === card)?.ops ?? 0,
-    costOf: (country) => placementCost(state.public, side, country) ?? Number.MAX_SAFE_INTEGER,
+    costOf: (country) => placementCost(state.public, side, country, flatCostOf(decision)) ?? Number.MAX_SAFE_INTEGER,
   };
   return chooseDefault(decision.kind, legalAnswers(ruleset, state, side), costs);
 }

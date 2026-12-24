@@ -215,7 +215,7 @@ Cards, the map, scenarios, the tutorial and mods are JSON data checked by one se
 
 **The effect format**
 
-- **Atomic steps**: add or remove influence, move a track, award VP, draw, discard, draw contingency, coup, realign.
+- **Atomic steps**: add or remove influence, move a track, award VP, draw, discard, draw contingency, coup, realign, spend points (which a card may limit to named regions or countries, or to placing influence).
 - **Choice steps**: choose countries, choose a card, distribute N influence, yes or no. Each becomes a pending decision.
 - **Control steps**: if/else on conditions, and for-each over a finite set. No recursion and no open-ended loops.
 - **Modifiers**: rule changes with a scope and a duration, such as "ops values minus 1, minimum 1, until end of turn". They are stored in public state.

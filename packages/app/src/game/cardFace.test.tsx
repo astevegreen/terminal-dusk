@@ -25,7 +25,7 @@ describe("a face with a player text (#918)", () => {
   });
   it("puts the exact rules text behind one Full rules control, closed at first", () => {
     expect(html).toContain(
-      '<details class="card-rules-full"><summary>Full rules</summary><p class="hand-card-rules">Exact rules of short.</p></details>',
+      '<details name="card-more-short" class="card-rules-full"><summary>Full rules</summary><p class="hand-card-rules">Exact rules of short.</p></details>',
     );
     expect(html.match(/<details/g)).toHaveLength(1);
   });
@@ -64,5 +64,35 @@ describe("the first deck's faces (#918)", () => {
     const escape = (s: string): string => renderToStaticMarkup(<>{s}</>);
     expect(html).toContain(`<p class="card-player-text">${escape(player!)}</p>`);
     expect(html).toContain(`<p class="hand-card-rules">${escape(firstDeckCardRules(card!.id)!)}</p>`);
+  });
+});
+
+describe("what the face says about the card (#1106)", () => {
+  const about = () => ({ era: "Some Era", history: "What happened.", badges: ["Once only", "Lasting"] as const });
+  const html = renderToStaticMarkup(
+    <CardFace chip={chip("short")} rules={rules} playerText={playerText} about={about} />,
+  );
+
+  it("shows the era's name and one badge each, in words", () => {
+    expect(html).toContain("Some Era");
+    expect(html).toContain("<li>Once only</li><li>Lasting</li>");
+  });
+
+  it("keeps the history note closed behind History, beside Full rules, only one of the two open at a time", () => {
+    const history = '<details name="card-more-short" class="card-history"><summary>History</summary>';
+    expect(html).toContain(`${history}<p class="card-history-text">What happened.</p></details>`);
+    expect(html).toContain('<details name="card-more-short" class="card-rules-full"><summary>Full rules</summary>');
+  });
+
+  it("offers History on a card whose face shows its rules in full", () => {
+    const plain = renderToStaticMarkup(<CardFace chip={chip("plain")} rules={rules} about={about} />);
+    expect(plain).toContain("<summary>History</summary>");
+  });
+
+  it("comes from the first deck by default", () => {
+    const [first] = firstDeckRuleset.cards;
+    const shown = renderToStaticMarkup(<CardFace chip={chip(first!.id)} rules={firstDeckCardRules} />);
+    expect(shown).toContain("<summary>History</summary>");
+    expect(shown).toContain("The Thaw (Era 1)");
   });
 });

@@ -1,0 +1,140 @@
+// #1106, plan step 3b: a card whose points have a limit says it, whole, in its rules text and its player text, in one
+// form (spendWords.ts), and no spend claims a limit it lacks. Every card of the game is checked; no real card has a
+// limit yet, so test cards prove the check.
+import type { Step } from "@terminal-dusk/engine";
+import { describe, expect, it } from "vitest";
+import { FIRST_DECK_CARDS } from "./firstDeckRules.ts";
+import { wrongPhrases } from "./test/phrases.ts";
+import { limitWords, POINTS_SAID, spendPatterns, spendsIn, SWING_ONLY } from "./test/spendWords.ts";
+
+type Texts = { id: string; effect: unknown; text: { rules: string; playerText?: string | undefined } };
+
+/** Words only a limit uses: a place after what the points are for, one influence each, or the flat cost. */
+const LIMITED =
+  /\bpoints? (?:to use(?: on one action)?|(?:for )?placing influence|on one action|on actions) in\b|at most 1 in each country|at no added cost/;
+
+/** What is wrong with how `card` says its spends' limits: "rules: missing", "player: false" and so on (phrases.ts). */
+function wrongLimits(card: Texts): string[] {
+  const asksBoth = JSON.stringify(card.effect).includes('"who":"both"');
+  const said = spendsIn(card.effect)
+    .filter(({ step }) => limitWords(step) !== "")
+    .map((spend) => spendPatterns(spend, asksBoth));
+  const rules = wrongPhrases(
+    card.text.rules,
+    said.map((s) => s.rules),
+    LIMITED,
+  );
+  const player = wrongPhrases(
+    card.text.playerText ?? "",
+    said.map((s) => s.player),
+    LIMITED,
+  );
+  return [...rules.map((w) => `rules: ${w}`), ...player.map((w) => `player: ${w}`)];
+}
+
+const spend = (fields: object): Step => ({ op: "spendPoints", side: "lio", amount: 2, ...fields }) as Step;
+const card = (effect: Step[], rules: string, playerText: string): Texts => ({
+  id: "t",
+  effect,
+  text: { rules, playerText },
+});
+
+describe("the words of a spend's limits", () => {
+  it("every card of the game says each limit its points have, and no other", () => {
+    for (const c of FIRST_DECK_CARDS) expect(wrongLimits(c), c.id).toEqual([]);
+  });
+
+  it.each<[string, Step, string, string]>([
+    [
+      "a region",
+      spend({ in: { regions: ["americas"] } }),
+      "LIO spends 2 points on one action in the Americas.",
+      "LIO gets 2 points to use on one action in the Americas.",
+    ],
+    [
+      "countries",
+      spend({ side: "sae", amount: 1, in: { countries: ["poland", "ukraine", "georgia"] } }),
+      "SAE spends 1 point on actions in Poland, Ukraine or Georgia.",
+      "SAE gets 1 point to use in Poland, Ukraine or Georgia.",
+    ],
+    [
+      "placing only",
+      spend({ in: { regions: ["europe", "sub-saharan-africa"] }, placeOnly: true }),
+      "LIO spends 2 points placing influence in Europe or Sub-Saharan Africa.",
+      "LIO gets 2 points for placing influence in Europe or Sub-Saharan Africa.",
+    ],
+    [
+      "once per country",
+      spend({ amount: 3, in: { regions: ["europe"] }, placeOnly: true, oncePerCountry: true }),
+      "LIO spends 3 points placing influence in Europe, at most 1 in each country.",
+      "LIO gets 3 points for placing influence in Europe, at most 1 in each country.",
+    ],
+    [
+      "a flat cost",
+      spend({ in: { countries: ["poland"] }, placeOnly: true, flatCost: true }),
+      "LIO spends 2 points placing influence in Poland, at no added cost where SAE is in control.",
+      "LIO gets 2 points for placing influence in Poland, at no added cost where SAE is in control.",
+    ],
+  ])("%s reads as the templates in deck-plan.md say", (_, step, rules, playerText) => {
+    expect(wrongLimits(card([step], rules, playerText))).toEqual([]);
+    expect(LIMITED.test(rules) && LIMITED.test(playerText)).toBe(true);
+    // The templates also pass what playerText.test.ts asks of every card's words and amounts.
+    expect(playerText).not.toMatch(SWING_ONLY);
+    const amount = step.op === "spendPoints" ? step.amount : 0;
+    expect([...playerText.matchAll(POINTS_SAID)].map((m) => Number(m[1]))).toEqual([amount]);
+  });
+
+  it("fails a text that leaves the limit out, names another place, or names one place too many", () => {
+    const step = spend({ in: { countries: ["poland"] } });
+    const said = (where: string) =>
+      card([step], `LIO spends 2 points on one action${where}.`, `LIO gets 2 points to use on one action${where}.`);
+    expect(wrongLimits(said(" in Poland"))).toEqual([]);
+    expect(wrongLimits(said(""))).toEqual(["rules: missing", "player: missing"]);
+    for (const wrong of [" in Ukraine", " in Poland or Ukraine"]) {
+      expect(wrongLimits(said(wrong))).toEqual(["rules: missing", "rules: false", "player: missing", "player: false"]);
+    }
+  });
+
+  it("fails a text that gives a limit to a spend without one, beside a spend that has one", () => {
+    const effect = [spend({ in: { countries: ["poland"] } }), spend({ amount: 1 })];
+    const said = (where: string) =>
+      card(
+        effect,
+        `LIO spends 2 points on one action in Poland. LIO spends 1 point on actions${where}.`,
+        `LIO gets 2 points to use on one action in Poland. LIO gets 1 more point to use${where}.`,
+      );
+    expect(wrongLimits(said(""))).toEqual([]);
+    expect(wrongLimits(said(" in Ukraine"))).toEqual(["rules: false", "player: false"]);
+  });
+
+  it("fails a text that gives a spend without a limit the very words of one that has it", () => {
+    const effect = [spend({ in: { countries: ["poland"] } }), spend({})];
+    const rules = "LIO spends 2 points on one action in Poland.";
+    const player = "LIO gets 2 points to use on one action in Poland.";
+    expect(wrongLimits(card(effect, `${rules} ${rules}`, `${player} ${player}`))).toEqual([
+      "rules: false",
+      "player: false",
+    ]);
+  });
+
+  it("takes a further spend's '1 more point', and a role for the spender only on a card that asks both sides", () => {
+    const step = spend({ amount: 1, in: { countries: ["poland"] } });
+    const rules = "LIO spends 1 point on actions in Poland.";
+    const both = { op: "choose", who: "both", decision: { kind: "yesNo" }, bind: "a" } as Step;
+    expect(wrongLimits(card([step], rules, "LIO gets 1 more point to use in Poland."))).toEqual([]);
+    const role = "Both sides secretly choose whether to sign. That side gets 1 point to use in Poland.";
+    expect(wrongLimits(card([both, step], rules, role))).toEqual([]);
+    const refused = role.replace("That side", "The side that refused");
+    expect(wrongLimits(card([both, step], rules, refused))).toEqual([]);
+    expect(wrongLimits(card([step], rules, "That side gets 1 point to use in Poland."))).toContain("player: missing");
+  });
+
+  it("finds a limited spend at the end of the turn, whose points only place influence", () => {
+    const step = spend({ amount: 1, in: { regions: ["europe"] } });
+    const late: Step = { op: "trigger", hook: "turnEnd", do: [step], duration: { kind: "turnEnd" } };
+    const rules = "At the end of this turn, LIO spends 1 point placing influence in Europe.";
+    const playerText = "At the end of the turn, LIO gets 1 point for placing influence in Europe.";
+    expect(wrongLimits(card([late], rules, playerText))).toEqual([]);
+    expect(wrongLimits(card([step], rules, playerText))).toContain("rules: missing");
+  });
+});
