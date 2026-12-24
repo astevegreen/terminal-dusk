@@ -8,6 +8,7 @@
 import { DECKS } from "@terminal-dusk/engine";
 import type { ContingencyDeck, DeckId, PublicState } from "@terminal-dusk/engine";
 import { memo, useContext, useId, useRef, useState } from "react";
+import { explainDeck } from "./explainText.ts";
 import { drawnPile } from "./movePlayer/contingencyDraw.ts";
 import { MoveBeat } from "./movePlayer/movePlaying.ts";
 import { useDismiss } from "./popoverDismiss.ts";
@@ -34,6 +35,7 @@ function DeckList({
   return (
     <dialog open id={panelId} aria-label={DECK_WORDS[id]} className="deck-sheet" data-testid="deck-list">
       <p className="deck-sheet-title">{DECK_WORDS[id]}</p>
+      <p>{explainDeck(id)}</p>
       <p data-testid="deck-left">{`${cardsText(deck.left.length)} left: ${list(deck.left)}`}</p>
       <p data-testid="deck-drawn">{`Drawn since the last shuffle: ${list(drawnPile(deck))}`}</p>
       <button type="button" className="deck-close" onClick={close}>

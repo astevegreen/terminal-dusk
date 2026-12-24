@@ -7,16 +7,21 @@
 // is a fourth: it folds to its tab when another opens, and the others close when it opens again.
 
 /** What opens: the menu or a drawer, a lifted card, a country's details box on the map, or the card in play opening
- *  again from its tab (#775), or the card that asks, opened whole from the decision card (#776), or the tech race's panel (#882). */
-export type Opener = "panel" | "card" | "country" | "played" | "asking" | "tech" | "decks";
+ *  again from its tab (#775), or the card that asks, opened whole from the decision card (#776), or the tech race's panel (#882),
+ *  or one of the strip's explain panels (explain.tsx). */
+export type Opener = "panel" | "card" | "country" | "played" | "asking" | "tech" | "decks" | Explained;
+
+/** What the strip explains on a tap (explain.tsx). */
+export type Explained = "score" | "escalation" | "credibility";
 
 const OPENED = "td:open";
+const ASKED = "td:ask-open";
 
-/** An "opened" signal, carrying which kind opened. */
+/** An "opened" signal, or one asking a kind to open, carrying which kind. */
 class OpenedEvent extends Event {
   readonly who: Opener;
-  constructor(who: Opener) {
-    super(OPENED);
+  constructor(who: Opener, type = OPENED) {
+    super(type);
     this.who = who;
   }
 }
@@ -33,4 +38,18 @@ export function onOtherOpen(doc: EventTarget, who: Opener, close: () => void): (
   };
   doc.addEventListener(OPENED, listener);
   return () => doc.removeEventListener(OPENED, listener);
+}
+
+/** Asks `who`, drawn elsewhere on the screen, to open: "closed" on the map opens Escalation's panel in the strip. */
+export function askOpen(doc: EventTarget, who: Explained): void {
+  doc.dispatchEvent(new OpenedEvent(who, ASKED));
+}
+
+/** Calls `open` when `who` is asked to open. Returns the function that stops listening. */
+export function onAskedOpen(doc: EventTarget, who: Explained, open: () => void): () => void {
+  const listener = (event: Event): void => {
+    if (event instanceof OpenedEvent && event.who === who) open();
+  };
+  doc.addEventListener(ASKED, listener);
+  return () => doc.removeEventListener(ASKED, listener);
 }

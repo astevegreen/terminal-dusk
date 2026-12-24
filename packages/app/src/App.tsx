@@ -18,6 +18,7 @@ import type { KeyValueStore } from "./platform/storage.ts";
 import { PurchaseDeskContext } from "./purchases/desk.ts";
 import { tutorialEdition } from "./tutorial/edition.ts";
 import type { OwnedEntitlements } from "./tutorial/edition.ts";
+import { TutorialNudge, useTutorialNudge } from "./tutorial/tutorialNudge.tsx";
 import { DEFAULT_TIER, useAiTier } from "./vsAi/difficulty.tsx";
 import type { SavedAiGame } from "./vsAi/savedGame.ts";
 import type { VsAiGame } from "./vsAi/VsAiScreen.tsx";
@@ -112,6 +113,11 @@ export function App({
   const [watching, setWatching] = useState(watch ?? null);
   // Held here, above the screens, so the panel and every game against the AI share one difficulty (#508).
   const [tier, chooseTier] = useAiTier(store);
+  const [nudge, tutorialPlayed] = useTutorialNudge(store);
+  const openTutorial = (): void => {
+    tutorialPlayed();
+    startTransition(() => setScreen("tutorial"));
+  };
   const edition = tutorialEdition(entitlements);
   const owns = edition === "full";
   // Kept between renders, so a screen is handed a new game only when what the player gets changes.
@@ -170,7 +176,12 @@ export function App({
         newAiSeed={newAiSeed}
         {...(played ? { game: played } : {})}
         tier={tier}
-        notice={notice}
+        notice={
+          <>
+            {notice}
+            {nudge && <TutorialNudge onPlay={openTutorial} />}
+          </>
+        }
         {...(store ? { store } : {})}
         {...(resume ? { resume } : {})}
         onBack={goHome}
@@ -187,7 +198,8 @@ export function App({
         if (!owns && !checking && isFullGameEntry(next)) {
           setOfferFor(next);
           startTransition(() => setScreen("offer"));
-        } else startTransition(() => setScreen(next));
+        } else if (next === "tutorial") openTutorial();
+        else startTransition(() => setScreen(next));
       }}
       notice={notice}
       tier={tier}

@@ -11,7 +11,8 @@ import { closedRegions, regionStanding } from "@terminal-dusk/host/first-deck";
 import { SIDE_NAME } from "../../displayText.ts";
 import { TONES } from "./artLayer.tsx";
 import { labelAt } from "./layout.ts";
-import { byMouse } from "./mapTaps.ts";
+import { askOpen } from "../openOne.ts";
+import { byMouse, onClosed } from "./mapTaps.ts";
 import type { MapLayout } from "./layout.ts";
 import "./regionLabels.css";
 
@@ -88,6 +89,12 @@ export function RegionButtons({
         aria-label={closed ? `${region.name} (closed)` : region.name}
         aria-describedby={describedBy}
         onClick={(event) => {
+          // A tap on the word "closed" says why, by mouse too: a button cannot hold another, so the region's own hears it
+          // for its label. The keyboard has the same panel on Escalation in the strip.
+          if (onClosed(event)) {
+            askOpen(document, "escalation");
+            return;
+          }
           // A mouse has its wheel to zoom with, so its click never zooms (#877); a finger or the keyboard does.
           if (!byMouse(event)) onRegion(region.id);
         }}

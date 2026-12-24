@@ -102,6 +102,10 @@ function TechTrackInner({
       {open && (
         <dialog open id={panelId} aria-label="Tech race" className="tech-panel">
           <p className="tech-panel-lead">{`${techLong(view)}. A draw of ${view.success} or more moves the marker one step.`}</p>
+          <p>
+            Each side has one try a turn, paid with a card. The side ahead holds the marker's step and every step below
+            it.
+          </p>
           <TechSteps view={view} />
           <button
             type="button"

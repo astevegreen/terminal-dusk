@@ -7,7 +7,7 @@ import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import { liftedCard, stripChips } from "./answer.ts";
 import { box, expectNoPageScroll, expectTapTargets, shoot } from "./measure.ts";
-import { detailsItem, logButton, menuBody, menuButton, openDetails, openMenu } from "./menu.ts";
+import { detailsItem, logButton, menuBody, menuButton, openDetails, openMenu, tapNothing } from "./menu.ts";
 import { isLarge, sizesFor } from "./sizes.ts";
 import { NO_MAP_PAGE, startSixRegionGame } from "./start.ts";
 
@@ -163,6 +163,6 @@ test("one thing open at a time: the Details panel, the log drawer and a lifted c
   await expect(menuBody(page)).toBeVisible();
   await expect(panel).toBeHidden();
   await openDetails(page);
-  await page.getByTestId("status-bar").click();
+  await tapNothing(page);
   await expect(panel).toBeHidden();
 });

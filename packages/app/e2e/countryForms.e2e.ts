@@ -8,7 +8,7 @@ import { expect, test } from "@playwright/test";
 import type { Locator, Page, TestInfo } from "@playwright/test";
 import { expectTapTargets } from "./measure.ts";
 import { mapForm, tapMiddle, tapRegion } from "./mapTaps.ts";
-import { detailsItem, menuButton } from "./menu.ts";
+import { detailsItem, menuButton, tapNothing } from "./menu.ts";
 import { startSixRegionGame } from "./start.ts";
 
 const phone = (page: Page): boolean => page.viewportSize()!.width < 1000;
@@ -197,7 +197,7 @@ test("the details box closes with Escape, a tap outside it, or another thing ope
 
   await tapMiddle(page, france);
   await expect(details).toBeVisible();
-  await page.getByTestId("status-bar").click();
+  await tapNothing(page);
   await expect(details).toBeHidden();
   await expect(button).toBeFocused();
 

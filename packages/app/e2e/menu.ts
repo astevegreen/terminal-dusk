@@ -34,3 +34,18 @@ export async function viewAs(page: Page, viewer: string): Promise<void> {
   if ((await menuButton(page).getAttribute("aria-expanded")) === "true") await menuButton(page).click();
   await menuBody(page).waitFor({ state: "hidden" });
 }
+
+/**
+ * Taps the top strip where nothing is: its right-hand edge. The strip's pieces are buttons that say what they mean (tap
+ * to explain), so a test of "a tap elsewhere" needs a spot with no button, which this checks first.
+ */
+export async function tapNothing(page: Page): Promise<void> {
+  const top = (await page.locator(".game-top").boundingBox())!;
+  const spot = { x: top.x + top.width - 3, y: top.y + 3 };
+  const empty = await page.evaluate(({ x, y }) => {
+    const hit = document.elementFromPoint(x, y);
+    return hit !== null && hit.closest(".game-top") !== null && hit.closest("button, a, [role=button]") === null;
+  }, spot);
+  if (!empty) throw new Error("The top strip's right-hand edge is covered, or has a control on it.");
+  await page.mouse.click(spot.x, spot.y);
+}

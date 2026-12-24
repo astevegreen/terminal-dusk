@@ -45,11 +45,6 @@
       "count": 1
     }
   },
-  "packages/app/src/game/openOne.test.ts": {
-    "sonarjs/void-use": {
-      "count": 4
-    }
-  },
   "packages/app/src/online/OnlineGameView.deadline.test.tsx": {
     "sonarjs/void-use": {
       "count": 1

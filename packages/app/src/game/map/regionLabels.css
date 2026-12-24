@@ -71,11 +71,23 @@
   top: 0;
   left: calc(100% + calc(4 * var(--ui-px)));
   white-space: nowrap;
+  cursor: pointer;
   text-transform: uppercase;
   border-radius: calc(3 * var(--ui-px));
   background: color-mix(in srgb, var(--map-label-backing) calc(var(--map-backing-opacity) * 100%), transparent);
   box-shadow: 0 0 0 var(--map-halo-width)
     color-mix(in srgb, var(--map-label-backing) calc(var(--map-backing-opacity) * 100%), transparent);
+}
+/* A tap on "closed" says why (RegionLabel.tsx): a finger's room round the word, which draws nothing. */
+.dm-label-closed::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(44 * var(--ui-px));
+  min-width: 100%;
+  height: calc(44 * var(--ui-px));
+  translate: -50% -50%;
 }
 /* Each side's standing is a slim line under the name: its name, pips and points in the side's light colour, no chip. */
 .dm-label-standing {

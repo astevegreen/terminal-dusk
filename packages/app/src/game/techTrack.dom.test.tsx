@@ -119,6 +119,13 @@ describe("the panel of steps", () => {
     expect(powers[3]).toContain("The rival picks its lead card first");
   });
 
+  it("says how a side tries for a step and what being ahead gives it (tap to explain, 24 Dec 2026)", async () => {
+    await render(screenAt(null, raceAt(1)));
+    await tap(trackButton());
+    expect(panel()!.textContent).toContain("Each side has one try a turn, paid with a card.");
+    expect(panel()!.textContent).toContain("The side ahead holds the marker's step and every step below it.");
+  });
+
   it("closes on a tap outside it, and with its own Close button", async () => {
     await render(screenAt(null, raceAt(1)));
     await tap(trackButton());

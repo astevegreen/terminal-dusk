@@ -59,8 +59,10 @@ test("the strip is slim, reads menu, LIO, turn and era, score, Escalation, SAE, 
     const middle = await box(strip.locator(".strip-middle"));
     expect(Math.abs((middle.left + middle.right) / 2 - size.width / 2)).toBeLessThanOrEqual(2);
     await expect(strip.getByText(isLarge(size) ? "Turn 1 of 10" : "Turn 1/10", { exact: true })).toBeInViewport();
-    // The strip's buttons are the menu's and the tech race track's (#882): the ticker and the page's own items have left it.
-    await expect(strip.locator("button:visible")).toHaveCount(2);
+    // The strip's buttons are the menu's, the tech race track's (#882) and the three that explain a piece (explain.tsx):
+    // the ticker and the page's own items have left it.
+    await expect(strip.locator("button:visible")).toHaveCount(5);
+    await expect(strip.locator(".explain-button:visible")).toHaveCount(3);
     await expect(strip.locator(".track-tech button:visible")).toHaveCount(1);
     await expectNoPageScroll(page);
     await expectTapTargets(page);

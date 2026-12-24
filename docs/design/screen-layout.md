@@ -145,6 +145,24 @@ different platforms."
    round as the score track (LIO's end on the left), reading "Tech LIO +1" on a phone and "LIO holds Networks and
    Orbit" on a large screen (#882).
 
+### 24 Dec 2026: tap to explain, and the tutorial nudge
+
+After the sixth round of AI playthroughs (`docs/playtests/2026-12-24-round-6.md`, questions 2 and 4) the owner said
+"Do all three", which includes both of these.
+
+- **Tap to explain.** A tap on a piece of the board says in one to three plain sentences what it means, at any time in any
+  game:
+  - the score track (with the most an era's scoring can move it), Escalation (what closes at which level, and the
+    crisis) and Credibility each open a panel under the status strip, like the tech race's. The turn, era and
+    Credibility are one piece to tap;
+  - the word "closed" on a region's label or in the region header opens Escalation's panel, by finger and by mouse,
+    instead of zooming in. On a phone a neighbouring country can lie over the word; the strip has the same panel;
+  - the tech race's panel and a number deck's list each carry a sentence of their own.
+    The numbers in the words come from the map's own data (`explainText.ts`).
+- **Tutorial nudge.** The page where you pick a side against the AI says "New here?" beside a button, "Play the
+  tutorial first". It goes for good on a device once the tutorial has been opened there, finished or not (Claude's reading of "until you
+  have played one"). A browser that keeps no storage shows it on every visit.
+
 ## Principles
 
 1. **The map is the board.** It fills the whole screen, edge to edge. Everything else floats on top of it.
