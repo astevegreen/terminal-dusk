@@ -30,4 +30,4 @@
   Caliphate (e3-lio-016, Ops 2), each built with a test and listed in the TEST scenario. The deck is now 96 cards
   (Era 1: 9 LIO, 13 SAE, 7 neutral; Era 2: 11, 11, 8; Era 3: 11, 12, 8; plus the 6 future cards).
 - Card overhaul (24 Dec 2026): the owner's answers and the new roster are in [overhaul.md](overhaul.md). Nothing of it is
-  built yet; Era 1's cards are drafted first.
+  built yet. The owner approved Era 1's 29 cards the same day: [overhaul-era-1.md](overhaul-era-1.md).

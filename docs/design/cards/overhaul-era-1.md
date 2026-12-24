@@ -1,10 +1,11 @@
-Proposal, not a rule
+# The new Era 1 cards: approved, not built yet
 
-# Era 1's cards, redrafted: 1991 to 2001
+**Approved by the owner on 24 December 2026, in chat:** build all 29 cards as listed here, with the simpler Kosovo War (a
+choice, no draw).
 
-All 29 Era 1 cards of the card overhaul (#1106), for the owner to approve as a whole. Nothing here is built. Once
-approved, it moves into [era-1.md](../../design/cards/era-1.md). The owner's answers and the roster are in
-[overhaul.md](../../design/cards/overhaul.md).
+Part of the card overhaul (#1106): the owner's answers and the roster are in [overhaul.md](overhaul.md).
+[era-1.md](era-1.md) describes the cards the game has today. Each building batch moves its own cards from here into that
+file, so that file always matches the game.
 
 ## The era at a glance
 
@@ -18,9 +19,9 @@ approved, it moves into [era-1.md](../../design/cards/era-1.md). The owner's ans
 - **Kept 14, reworked 9, new 6.** The numbers of the six cards that go out (e1-lio-012, e1-sae-008, e1-sae-009,
   e1-sae-011, e1-sae-013, e1-neu-006) are never used again.
 - **On the map:** 17 of the 29 act on named countries, 25 countries in all: 7 LIO, 5 SAE and 5 neutral cards. Every region has at least one.
-- **Score:** 6 cards can move the score, five of them by 1 and End of the Soviet Union by 2.
+- **Score:** 5 cards can move the score, four of them by 1 and End of the Soviet Union by 2.
 - **Once-only:** Maastricht Treaty, Desert Storm Coalition, End of the Soviet Union, Handover of Hong Kong.
-- **At most one choice on a card.** 17 cards have one. Only the Kosovo War has a choice and a draw that isn't part of it.
+- **At most one choice on a card.** 17 cards have one.
 - **Every name ends in its year,** so the deck reads as a history of the ten years.
 
 ## How the points are counted
@@ -53,7 +54,7 @@ Europe, so moving it can be the reason for an answer.
 
 ## Notation
 
-The **Playable** line uses the notation of [deck-plan.md](../../design/cards/deck-plan.md) and the new steps:
+The **Playable** line uses the notation of [deck-plan.md](deck-plan.md) and the new steps:
 
 | Notation                                   | Means                                                                    |
 | ------------------------------------------ | ------------------------------------------------------------------------ |
@@ -146,7 +147,7 @@ influence and score moves too, for South Africa Votes.
 - **Card text:** LIO adds 1 influence in Israel. Then SAE chooses whether to back the spoilers. Yes: SAE adds 1 influence in Lebanon, and the score moves 1 towards LIO. No: Escalation drops by 1.
 - **The choice (SAE):** yes -0.25 (0.75 in Lebanon, less 1 of score); no 0. "Yes" wins when 1 influence takes Lebanon and puts SAE on the board in the Middle East, which is worth more than a step when the region scores. "No" wins when Lebanon is settled, the score is tight, or a calmer world reopens a region.
 - **Points:** LIO 1.1 (1 + 0.1).
-- **History:** Israel and the Palestine Liberation Organization signed the Declaration of Principles at the White House on 13 September 1993, a framework for Palestinian self-government. Several Palestinian groups, and Hezbollah in Lebanon, rejected it. In November 1995 an Israeli extremist opposed to the deal murdered the prime minister who had agreed to it.
+- **History:** Israel and the Palestine Liberation Organization signed the Declaration of Principles at the White House on 13 September 1993, a framework for Palestinian self-government. Hezbollah in Lebanon and other groups opposed it. In November 1995 an Israeli extremist opposed to the deal murdered the prime minister who had agreed to it.
 - **Theme:** proxy wars, alliances
 - **Changed:** acts on Israel and Lebanon. "Yes" leaned better by about 1 point; the two are now close.
 
@@ -165,15 +166,14 @@ influence and score moves too, for South Africa Votes.
 ### e1-lio-015 · Kosovo War 1999 · LIO · Ops 3 · new
 
 - **Event:** Seventy-eight days of bombing, a deadly hit on China's embassy, and a race for an airport.
-- **Design:** LIO takes Serbia by force. A bad draw is the embassy. SAE's paratroopers can grab a foothold, or SAE lets it go.
-- **Playable:** `marker "Kosovo War" lasting; influence sae -2 in serbia; influence lio +3 in serbia; draw lio -> d; if d <= 2 { score sae +1 }; ask sae "Race for the airport?" -> v; if yes v { influence sae +1 in serbia } else { spend sae 1 }`
-- **Card text:** Lasting: Kosovo War. SAE loses 2 influence in Serbia (or all it has); LIO adds 3. Draw from LIO's deck (the World deck when SAE plays this). 2 or less: the score moves 1 towards SAE. SAE chooses whether to race for the airport. Yes: SAE adds 1 there. No: SAE gets 1 point to use.
+- **Design:** LIO takes Serbia by force. SAE's paratroopers can grab a foothold, or SAE lets it go.
+- **Playable:** `marker "Kosovo War" lasting; influence sae -2 in serbia; influence lio +3 in serbia; ask sae "Race for the airport?" -> v; if yes v { influence sae +1 in serbia } else { spend sae 1 }`
+- **Card text:** SAE loses 2 influence in Serbia (or all it has), and LIO adds 3 there. Then SAE chooses whether to race for the airport. Yes: SAE adds 1 influence in Serbia. No: SAE gets 1 point to use. Either way, Lasting: Kosovo War.
 - **The choice (SAE):** yes +1 on average; no +1.5. The foothold is worth 2 points if SAE means to fight for Serbia, since placing in a country LIO holds costs double, and nothing if it doesn't. The free point is good anywhere.
-- **Points:** LIO 2.45 (1 + 3 - 0.3 - 1.25).
+- **Points:** LIO 2.75 (1 + 3 - 1.25).
 - **History:** NATO bombed Yugoslavia, by then only Serbia and Montenegro, from 24 March to 10 June 1999, without the UN Security Council's authorisation. NATO said it was acting to stop attacks on Kosovo's Albanians, hundreds of thousands of whom were driven out during the campaign. On 7 May its aircraft hit the Chinese embassy in Belgrade, killing three Chinese journalists. On 12 June about 200 Russian troops occupied Pristina airport ahead of NATO's forces.
 - **Theme:** proxy wars, alliances
-- **Why it is new:** the owner brought it back. It takes in Primakov's U-turn, the embassy bombing and the airport dash.
-- **The simpler version, without the draw (recommended; the owner decides):** the embassy stays in the history note, and LIO's points become 2.75. Card text: "SAE loses 2 influence in Serbia (or all it has), and LIO adds 3 there. Then SAE chooses whether to race for the airport. Yes: SAE adds 1 influence in Serbia. No: SAE gets 1 point to use. Either way, Lasting: Kosovo War." Playable: as above, less `draw lio -> d; if d <= 2 { score sae +1 };`.
+- **Why it is new:** the owner brought it back. It takes in Primakov's U-turn and the airport dash, and tells the embassy bombing in its history.
 - **Era 2 reads the tag:** Kosovo Declares Independence and Munich Speech 2007.
 
 ### e1-lio-016 · Cuba's Special Period 1993 · LIO · Ops 2 · new
@@ -434,17 +434,16 @@ have one; in the new deck the two answers are averaged.
 | Oslo Accords            | 0.85     | 1.1      | Taiwan Strait Crisis     | -1.25    | 3.25     |
 | End of the Soviet Union | 2.25     | 4.0      | Hainan Island Incident   | 0        | 1.2      |
 | Partnership for Peace   | 0        | out      | Shock Therapy Backlash   | 1.85     | 2.5      |
-| Kosovo War              | -        | 2.45     | Korean Nuclear Crisis    | -        | 2.1      |
+| Kosovo War              | -        | 2.75     | Korean Nuclear Crisis    | -        | 2.1      |
 | Cuba's Special Period   | -        | 2.4      | Primakov's U-turn        | 1.25     | out      |
 |                         |          |          | Belgrade Embassy Bombing | 1.85     | out      |
 |                         |          |          | Pristina Airport Dash    | 1.5      | out      |
 |                         |          |          | Cox Report               | 1.15     | out      |
-| **Total**               | **21.9** | **26.7** | **Total**                | **24.6** | **27.1** |
+| **Total**               | **21.9** | **27.0** | **Total**                | **24.6** | **27.1** |
 | **Average of a card**   | **2.4**  | **2.7**  | **Average of a card**    | **1.9**  | **2.7**  |
 
 - **Today** SAE's cards give 2.7 points more, and Al Jazeera Launches, a neutral card that only hurts LIO, adds another 1.25.
-- **New:** the two sides are within half a point over the whole era, and no neutral card leans to one side by design. Without the
-  Kosovo War's draw, LIO's total is 27.0.
+- **New:** the two sides are within half a point over the whole era, and no neutral card leans to one side by design.
   Rwandan Genocide leans a little against LIO once Intervention fatigue is lasting.
 - This is arithmetic, not play. A balance run has to confirm it, and long runs wait until the rules are locked in.
 
@@ -461,7 +460,7 @@ have one; in the new deck the two answers are averaged.
 
 ## The tutorial
 
-The tutorial's first 16 cards are fixed ([tutorial.md](../../design/tutorial.md)). It has to change in the same release.
+The tutorial's first 16 cards are fixed ([tutorial.md](../tutorial.md)). It has to change in the same release.
 
 **New first hands** (the order matters only for Maastricht, NATO and Mogadishu, which the coach names):
 
