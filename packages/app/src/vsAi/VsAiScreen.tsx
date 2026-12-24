@@ -24,7 +24,7 @@ import { exposeForPlaytest } from "./playtestProbe.ts";
 import { createVsAiSession } from "./session.ts";
 import type { VsAiOptions } from "./session.ts";
 import type { VsAiSession, VsAiSnapshot } from "./session.ts";
-import { SAVE_REFUSED, aiRefusalLine, startFailureLine } from "../refusalText.ts";
+import { REMOVE_SAVED, SAVED_GAME_STUCK, SAVE_REFUSED, aiRefusalLine, startFailureLine } from "../refusalText.ts";
 import { themeOfPage } from "../game/themes/eraTheme.ts";
 import { SharpTilesWanted } from "../game/map/SharpTiles.tsx";
 import { StartingGame } from "./startingGame.tsx";
@@ -174,8 +174,20 @@ export function VsAiView({
         <>
           <p>{note}</p>
           {aiRefused}
-          <p role="alert">{startFailureLine(snapshot.refusal)}</p>
+          <p role="alert">{snapshot.saveStuck ? SAVED_GAME_STUCK : startFailureLine(snapshot.refusal)}</p>
           {actions}
+          {snapshot.saveStuck && (
+            <button
+              type="button"
+              style={TAP}
+              onClick={() => {
+                session.removeSave();
+                onNewGame();
+              }}
+            >
+              {REMOVE_SAVED}
+            </button>
+          )}
         </>
       )}
       {frame && coach}

@@ -55,9 +55,9 @@ The top 16 cards of the Era 1 draw pile are fixed, in this order; the other 13 E
 - **SAE's first hand (9-16):** e1-sae-002 Handover of Hong Kong, e1-sae-001 Battle of Mogadishu, e1-sae-003 Golden
   Shield, e1-sae-005 The Hanssen Leak, e1-sae-009 Belgrade Embassy Bombing, e1-sae-013 Cox Report, e1-neu-003
   Ruble Default, e1-neu-001 Rwandan Genocide.
-- SAE's lead card needs no script: the Easy AI scores ops + 2 x random (`packages/ai/src/easy.ts`), so Handover
-  of Hong Kong (4 points) always beats the rest of SAE's hand (2 or fewer). SAE's hand holds no LIO cards and no
-  "LIO chooses" cards.
+- SAE's lead card is always Handover of Hong Kong: the lesson names it (`rivalLead`), and it is played in place of
+  the Easy AI's own pick, so chance cannot pick another card of the hand. The rest of SAE's play is the Easy AI's.
+  SAE's hand holds no LIO cards and no "LIO chooses" cards.
 - Turn 1's boxes name the card to play: Maastricht Treaty, NATO Enlargement 1999, then Primakov's U-turn. The first two
   plays allow placing only, which keeps SAE's influence for the first intervention. From turn 2 no card is named.
 

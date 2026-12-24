@@ -6,6 +6,7 @@
 // tutorial.types.test.ts checks the kind lists below against the engine's unions.
 import "./zodSetup.ts";
 import * as z from "zod";
+import sixRegionMap from "../scenarios/six-region-map.json" with { type: "json" };
 import { condition, era1Card, lineText, side } from "./tutorialLines.ts";
 
 // Slots, conditions and the line check live in tutorialLines.ts; SAY_MAX is re-exported from here, as before.
@@ -218,6 +219,9 @@ const after = z.strictObject({
   ends: z.strictObject({ when: trigger, say: lineText }),
 });
 
+/** The tutorial game's hand: the first this many cards drawn are LIO's first hand, the next this many SAE's. */
+const HAND = sixRegionMap.handSize;
+
 /** One lesson: its first cards drawn, in order, its chapters, which run in order, then its tips. */
 export const lessonSchema = z
   .strictObject({
@@ -225,6 +229,8 @@ export const lessonSchema = z
     title: name,
     placeholder: z.boolean(),
     deckTop: z.array(era1Card),
+    /** The card SAE leads on turn 1, from its first hand; left out, the AI picks (#1106). */
+    rivalLead: era1Card.exactOptional(),
     chapters: z.array(chapter).min(1),
     after: after.exactOptional(),
   })
@@ -235,6 +241,11 @@ export const lessonSchema = z
         ctx.addIssue({ code: "custom", path: ["deckTop", i], message: `Card ${card} is listed twice.` });
       seen.add(card);
     });
+    const lead = lesson.rivalLead;
+    if (lead !== undefined && !lesson.deckTop.slice(HAND, 2 * HAND).includes(lead)) {
+      const message = `Card ${lead} is not in SAE's first hand, so SAE cannot lead it.`;
+      ctx.addIssue({ code: "custom", path: ["rivalLead"], message });
+    }
     const chapters = new Set<string>();
     lesson.chapters.forEach((c, i) => {
       if (chapters.has(c.id))
