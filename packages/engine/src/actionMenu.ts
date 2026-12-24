@@ -18,8 +18,16 @@ import { offerRealign, resumeRealign } from "./realign.ts";
 import type { SpendStep } from "./placingTypes.ts";
 import { within } from "./spendLimit.ts";
 import { attemptTechRace, canRace } from "./techRace.ts";
-import type { ActionAnswer, AnswerValue, EngineError, Frame, GameEvent, GameState, PointsAction } from "./types.ts";
-import type { Side } from "./types.ts";
+import type {
+  ActionAnswer,
+  AnswerValue,
+  EngineError,
+  Frame,
+  GameEvent,
+  GameState,
+  PointsAction,
+  Side,
+} from "./types.ts";
 
 const invalidProgram = (message: string): EngineError => ({ code: "invalidProgram", message });
 

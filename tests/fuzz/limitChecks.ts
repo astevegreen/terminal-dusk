@@ -68,7 +68,7 @@ export function checkLimits({ before, events, after }: GameStep, seen: LimitsSee
   checkOffer(after, seen);
   if (after.public.map === undefined && waitingOn(after) !== null) throw new Error("a game without a map asks where");
   const waiting = before === null ? null : waitingOn(before);
-  if (before === null || waiting === null || waiting.decision.kind !== "placeInfluence") return;
+  if (before === null || waiting?.decision.kind !== "placeInfluence") return;
   const { step } = waiting;
   const placed = events.find((event) => event.kind === "influencePlaced");
   if (placed === undefined) throw new Error("a placing under a limited spend placed nothing");

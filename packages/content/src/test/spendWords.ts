@@ -71,10 +71,10 @@ export function spendPatterns(spend: Spend, asksBoth: boolean): { rules: RegExp;
   const { side, amount } = spend.step;
   const use = useOf(spend);
   const plural = amount === 1 ? "" : "s";
-  const end = `${limitWords(spend.step)}(?=[.;)]|, (?:then|and)\\b|$)`;
+  const end = String.raw`${limitWords(spend.step)}(?=[.;)]|, (?:then|and)\b|$)`;
   const who = whoSaid(side, asksBoth);
   return {
-    rules: new RegExp(`\\b${SIDE[side]} spends ${amount} point${plural} ${use.rules}${end}`),
-    player: new RegExp(`\\b${who} gets ${amount} (?:more )?point${plural} ${use.player}${end}`),
+    rules: new RegExp(String.raw`\b${SIDE[side]} spends ${amount} point${plural} ${use.rules}${end}`),
+    player: new RegExp(String.raw`\b${who} gets ${amount} (?:more )?point${plural} ${use.player}${end}`),
   };
 }

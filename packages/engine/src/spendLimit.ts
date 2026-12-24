@@ -11,8 +11,9 @@ export function within(state: PublicState, step: SpendStep, countries: CountryId
   const limit = step.in;
   if (limit === undefined) return countries;
   if ("countries" in limit) return countries.filter((id) => limit.countries.includes(id));
-  const open = (state.map?.countries ?? []).filter((c) => limit.regions.includes(c.region)).map((c) => c.id);
-  return countries.filter((id) => open.includes(id));
+  const inRegions = (state.map?.countries ?? []).filter((c) => limit.regions.includes(c.region));
+  const open = new Set(inRegions.map((c) => c.id));
+  return countries.filter((id) => open.has(id));
 }
 
 /** `countries` inside the limit of the spendPoints step the top frame waits at: all of them when it waits at none. */
