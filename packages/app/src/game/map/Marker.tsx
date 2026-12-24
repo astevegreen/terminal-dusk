@@ -170,17 +170,37 @@ function MarkerButton({
   );
 }
 
+/** What the marker says for the choice it is part of: a glowing country's choice, its button's words and its mark. */
+function pickOf(props: Readonly<MarkerProps>) {
+  const glows = props.pick === "glow" && props.choice !== undefined;
+  const why = props.pick === "dim" ? props.why : undefined;
+  return glows
+    ? {
+        choice: props.choice,
+        why,
+        text: withMore(pickText(props), props.says),
+        more: props.says,
+        mark: props.mark,
+      }
+    : { choice: undefined, why, text: withMore(markerText(props), why), more: why, mark: undefined };
+}
+
+/** Influence rising or falling over the country on this beat. */
+function Rises({ fx }: Readonly<{ fx: NonNullable<MarkerProps["fx"]> }>) {
+  return fx.rises.map((rise, i) => (
+    <span key={`${fx.id}-${rise.side}`} className="dm-rise" data-side={rise.side} data-slot={i} aria-hidden="true">
+      {rise.text}
+    </span>
+  ));
+}
+
 function MarkerInner(props: Readonly<MarkerProps>) {
-  const { id, name, short, x, y, lio, sae, stability, control, battleground, touched, pulse, fx, pick, choice, on } =
-    props;
-  const why = pick === "dim" ? props.why : undefined;
-  const glows = pick === "glow" && choice !== undefined;
-  const text = glows ? withMore(pickText(props), props.says) : withMore(markerText(props), why);
-  const more = glows ? props.says : why;
+  const { id, name, short, x, y, lio, sae, stability, control, battleground, touched, pulse, fx, pick, on } = props;
+  const { choice, why, text, more, mark: says } = pickOf(props);
   // In the plaque it is a box of the number row, as the rows of plaques have no room between them; a badge has it below.
-  const mark = glows && props.mark !== undefined && (
+  const mark = says !== undefined && (
     <span className="dm-mark" data-crisis={props.crisis} aria-hidden="true">
-      {props.mark}
+      {says}
     </span>
   );
   return (
@@ -208,7 +228,7 @@ function MarkerInner(props: Readonly<MarkerProps>) {
           id={id}
           text={text}
           on={on}
-          choice={glows ? choice : undefined}
+          choice={choice}
           hover={more === undefined ? undefined : withMore(name, more)}
         />
       )}
@@ -233,11 +253,7 @@ function MarkerInner(props: Readonly<MarkerProps>) {
       </span>
       {mark}
       {fx?.chip != null && <DrawChip fx={fx} />}
-      {fx?.rises.map((rise, i) => (
-        <span key={`${fx.id}-${rise.side}`} className="dm-rise" data-side={rise.side} data-slot={i} aria-hidden="true">
-          {rise.text}
-        </span>
-      ))}
+      {fx !== undefined && <Rises fx={fx} />}
     </li>
   );
 }

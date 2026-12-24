@@ -107,7 +107,8 @@ export function markWords(kind: AnswerValue["kind"], notes: readonly ChoiceNote[
 
 function CountryHintInner({ kind, marks }: Readonly<{ kind: AnswerValue["kind"]; marks: string }>) {
   const { list } = useScreenFlags();
-  return <span className="decision-hint">{` — ${list ? listHint(kind) : `${TAP_A_COUNTRY}${marks}`}`}</span>;
+  const hint = list ? listHint(kind) : TAP_A_COUNTRY + marks;
+  return <span className="decision-hint">{` — ${hint}`}</span>;
 }
 
 /** The hint for country choices: the map's, or in List view the list's buttons. Memo-wrapped as it holds a hook, so

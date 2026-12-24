@@ -82,15 +82,29 @@ type Part = {
   placed: Map<CountryId, number>;
   lines: string[];
 };
-const part = (played: Part["played"], reactions: Part["reactions"] = []): Part => ({
+const part = (played: Part["played"]): Part => ({
   played,
-  reactions,
+  reactions: [],
   spent: null,
   placed: new Map(),
   lines: [],
 });
 const isEmpty = (p: Part): boolean =>
   p.played === null && p.spent === null && p.placed.size === 0 && p.lines.length === 0;
+
+/** The part `event` starts, or null when it goes on with `now`. */
+function startedBy(event: GameEvent, now: Part): Part | null {
+  if (event.kind === "cardPlayed") return part(event);
+  if (event.kind !== "triggerFired") return null;
+  return isEmpty(now) && now.reactions[0]?.hook === event.hook ? null : part(null);
+}
+
+/** Adds what `event` did to the part it is in. */
+function addTo(p: Part, event: GameEvent): void {
+  if (event.kind === "triggerFired") p.reactions.push(event);
+  if (event.kind === "pointsSpent") p.spent = (p.spent ?? 0) + event.amount;
+  if (event.kind === "influencePlaced") p.placed.set(event.country, (p.placed.get(event.country) ?? 0) + 1);
+}
 
 /** What `side` did in `trail`, one part for each cause; a reaction that did nothing is left out. Reactions fired
  *  together share a part: the game says all their names first, and nothing then says which of them did what. */
@@ -102,13 +116,10 @@ function partsOf(trail: readonly GameEvent[], side: Side, names: GameNames): Par
   for (const event of trail) {
     const by = actedBy(event);
     if (by !== undefined && by !== side) continue;
-    if (event.kind === "triggerFired" && isEmpty(now) && now.reactions[0]?.hook === event.hook) {
-      now.reactions.push(event);
-    } else if (event.kind === "cardPlayed" || event.kind === "triggerFired") {
-      now = event.kind === "cardPlayed" ? part(event) : part(null, [event]);
-      parts.push(now);
-    } else if (event.kind === "pointsSpent") now.spent = (now.spent ?? 0) + event.amount;
-    else if (event.kind === "influencePlaced") now.placed.set(event.country, (now.placed.get(event.country) ?? 0) + 1);
+    const started = startedBy(event, now);
+    if (started !== null) parts.push(started);
+    now = started ?? now;
+    addTo(now, event);
     const line = settled.has(event) ? null : eventLine(event, side, names);
     if (line !== null) now.lines.push(line);
   }
