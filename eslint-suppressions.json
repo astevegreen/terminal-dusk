@@ -161,14 +161,6 @@
       "count": 1
     }
   },
-  "packages/content/src/firstGameLesson.test.ts": {
-    "sonarjs/no-nested-conditional": {
-      "count": 1
-    },
-    "sonarjs/super-linear-regex": {
-      "count": 1
-    }
-  },
   "packages/content/src/rulesInOrder.test.ts": {
     "sonarjs/cognitive-complexity": {
       "count": 1
