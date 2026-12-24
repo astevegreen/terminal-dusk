@@ -24,7 +24,7 @@ export function spendsIn(value: unknown, atTurnEnd = false): Spend[] {
 const NAMES = new Map([...raw.map.regions, ...raw.map.countries].map(({ id, name }) => [id, name]));
 
 /** A place's name inside a sentence: "The Americas" is "the Americas" there. */
-function nameOf(id: string): string {
+export function nameOf(id: string): string {
   const name = NAMES.get(id);
   if (name === undefined) throw new Error(`the six-region map has no place "${id}"`);
   return name.replace(/^The /, "the ");

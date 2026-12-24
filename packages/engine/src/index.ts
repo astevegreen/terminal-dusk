@@ -87,6 +87,7 @@ export type {
   HiddenPart,
   HookId,
   InfluenceEntry,
+  InfluenceChanged,
   InfluencePlaced,
   Intervened,
   MapCredibility,

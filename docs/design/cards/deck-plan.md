@@ -155,6 +155,14 @@ A limit only narrows: the side still needs reach to place, and a closed region s
 realignment. Points that nothing open can take are lost and the card goes on. An Ops swing changes these points like
 any other event points.
 
+Steps that change something by a fixed amount, with no choice and no points (#1106; no card uses one yet):
+
+- `influence lio +2 in poland`: `{ "op": "addInfluence", "side": "lio", "country": "poland", "amount": 2 }`. LIO's own
+  influence in Poland rises by 2. It needs no reach, a closed region doesn't stop it, and it is no intervention, so it
+  never counts for Credibility.
+- `influence sae -1 in ukraine`: `{ "op": "removeInfluence", "side": "sae", "country": "ukraine", "amount": 1 }`. SAE's
+  influence there drops by 1; it stops at 0. The amount is written as 1 or more in both steps.
+
 Rules-text templates (the rules text says exactly what the JSON does; one sentence per step, in order):
 
 - `marker "x" lasting`: _Lasting: X._ (the label with its first letter a capital, e.g. _Lasting: One country, two
@@ -167,6 +175,8 @@ Rules-text templates (the rules text says exactly what the JSON does; one senten
   exact words, and a test compares them): _LIO spends 2 points on one action in Poland or Ukraine._ / `place only`: _LIO
   spends 2 points placing influence in Europe_ / then `once per country`: _, at most 1 in each country_ / then
   `flat cost`: _, at no added cost where SAE is in control_.
+- `influence lio +2 in poland`: _Add 2 LIO influence in Poland._ / `influence sae -1 in ukraine`: _Remove 1 SAE influence
+  from Ukraine._ (`packages/content/src/test/fixedWords.ts`)
 - `draw lio -> d`: _Draw from LIO's Contingency deck._ then _If the result is 4 or more, ...; otherwise ..._
 - `add d +1`: _Add 1 to the result._
 - `ask lio "Q?"`: _LIO chooses: Q If yes, ... If no, ..._ / `ask both`: _Each side chooses: Q LIO, yes: ...; no: ... SAE, yes: ...; no: ..._
@@ -189,6 +199,7 @@ and Escalation moves (`packages/content/src/playerText.test.ts` checks them). It
   use._ / at the end of the turn, _LIO gets 1 point for placing influence._ Never "spends 1 point".
 - A spend with limits: _LIO gets 2 points to use on one action in Poland or Ukraine._ / _LIO gets 3 points for placing
   influence in Europe, at most 1 in each country._ / _..., at no added cost where SAE is in control._
+- A fixed change of influence: _LIO gains 2 influence in Poland._ / _SAE loses 1 influence in Ukraine._
 - A choice: _SAE chooses whether to protest._ then _Yes: ... No: ..._; a choice for both sides: _Both sides secretly
   choose whether to ratify._ A step after the answers that happens whatever the answer starts _Either way,_ (or
   _Whatever the draw,_ after a draw, _Whoever plays this,_ after a _When LIO plays this:_ step), so it never reads as

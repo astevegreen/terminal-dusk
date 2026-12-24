@@ -26,6 +26,18 @@ describe("actor", () => {
     expect(actedBy(own)).toBe("sae");
   });
 
+  it("is the side that acted, though the card it played changed the other side's influence", () => {
+    const lost: GameEvent = {
+      kind: "influenceChanged",
+      visibility: "public",
+      side: "lio",
+      country: "poland",
+      change: -1,
+    };
+    expect(actor([spent, lost])).toBe("sae");
+    expect(actedBy(lost)).toBeUndefined();
+  });
+
   it("is nothing when only draws and hands name a side", () => {
     expect(actor([{ kind: "cardDrawnHidden", visibility: "public", side: "sae" }])).toBeUndefined();
   });

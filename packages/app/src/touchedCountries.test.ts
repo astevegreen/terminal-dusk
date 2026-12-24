@@ -1,5 +1,5 @@
 // Follow-along on the drawn map (L2, #465): the countries a frame's events touched, from the event presentation
-// entries that name a country (influence placed, intervened, realigned), each once.
+// entries that name a country (influence placed or changed by a card, intervened, realigned), each once.
 import type { EventKind, GameEvent } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { eventPresentation, touchedCountries } from "./eventPresentation.ts";
@@ -53,10 +53,21 @@ describe("touchedCountries", () => {
     expect(touchedCountries(others)).toEqual([]);
   });
 
-  it("reads a country only from the influencePlaced, intervened and realigned entries", () => {
+  it("adds the country a card's effect changed influence in", () => {
+    const changed: GameEvent = {
+      kind: "influenceChanged",
+      visibility: "public",
+      side: "lio",
+      country: "poland",
+      change: -1,
+    };
+    expect(touchedCountries([changed, placed("iran")])).toEqual(["poland", "iran"]);
+  });
+
+  it("reads a country only from the entries of the four events that change influence", () => {
     const naming = (Object.keys(eventPresentation) as EventKind[]).filter(
       (kind) => "countries" in eventPresentation[kind],
     );
-    expect(naming.sort(byCodeUnit)).toEqual(["influencePlaced", "intervened", "realigned"]);
+    expect(naming.sort(byCodeUnit)).toEqual(["influenceChanged", "influencePlaced", "intervened", "realigned"]);
   });
 });

@@ -6,6 +6,7 @@ import { oneIsBest } from "./drawOutlook.ts";
 import { newDecision, newGroup } from "./decisions.ts";
 import { runDiscard } from "./discardChoice.ts";
 import { runEscalate } from "./escalateStep.ts";
+import { runInfluence } from "./influenceStep.ts";
 import { revealHand } from "./knowledge.ts";
 import { keepMarker } from "./markers.ts";
 import { startModifier } from "./modifiers.ts";
@@ -63,6 +64,11 @@ export function runStep(state: GameState, frame: Frame, step: Step, events: Game
       frame.next += 1;
       return "ran";
     }
+    case "addInfluence":
+    case "removeInfluence":
+      runInfluence(state, step, events);
+      frame.next += 1;
+      return "ran";
   }
 }
 

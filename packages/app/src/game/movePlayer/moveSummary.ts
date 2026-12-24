@@ -28,8 +28,13 @@ function changeText(changes: readonly [Side, number][]): string {
   return made.map(([side, amount]) => `${SIDE_NAME[side]} ${amount > 0 ? "+" : "-"}${Math.abs(amount)}`).join(", ");
 }
 
-/** The events told in the game log's own words: a draw, and what a card did beyond the map. */
-const TOLD: ReadonlySet<GameEvent["kind"]> = new Set(["contingencyDrawn", "techRaceAttempted", "cardsDiscarded"]);
+/** The events told in the game log's own words: a draw, and what a card did beyond the points it gave. */
+const TOLD: ReadonlySet<GameEvent["kind"]> = new Set([
+  "contingencyDrawn",
+  "techRaceAttempted",
+  "cardsDiscarded",
+  "influenceChanged",
+]);
 
 /** How many draws each result settles: its own line tells them, so the draws have none. */
 const DRAWS_FOR: Partial<Record<GameEvent["kind"], number>> = {

@@ -6,14 +6,16 @@ import type { Frame } from "@terminal-dusk/host";
 
 /**
  * The event kinds whose `side` is not who acted: a shown hand's `side` is whose hand it was, and a draw's is who drew,
- * which at turn end is the refill and no part of the move. Every other kind that has a side (points spent, influence,
- * realign, intervene, pass, tech race, an ability's redraw, ready or bonus, a crisis) names the acting side.
+ * which at turn end is the refill and no part of the move, and a card's change of influence names whose influence it is.
+ * Every other kind that has a side (points spent, influence placed, realign, intervene, pass, tech race, an ability's
+ * redraw, ready or bonus, a crisis) names the acting side.
  */
 const NOT_THE_ACTOR: ReadonlySet<GameEvent["kind"]> = new Set([
   "handRevealed",
   "handRevealedHidden",
   "cardDrawn",
   "cardDrawnHidden",
+  "influenceChanged",
 ]);
 
 /**

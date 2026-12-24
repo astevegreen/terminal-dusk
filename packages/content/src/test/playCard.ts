@@ -79,6 +79,8 @@ export function story(events: readonly GameEvent[]): string[] {
         return [e.lasting ? `lasting:${e.label}` : e.label];
       case "pointsSpent":
         return [`points:${e.side}:${e.amount}`];
+      case "influenceChanged":
+        return [`influence:${e.side}:${e.country}:${e.change > 0 ? "+" : ""}${e.change}`];
       case "contingencyDrawn":
         return [`draw:${e.deck}:${e.value}`];
       case "abilityRedraw":

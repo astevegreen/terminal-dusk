@@ -60,6 +60,18 @@ describe("the change an event makes to its country", () => {
     expect(risesOf(placed("e2"))).toEqual([{ side: "sae", text: "+1" }]);
   });
 
+  it("a card's fixed change adds or removes its amount for the side whose influence it is", () => {
+    const changed = (change: number): GameEvent => ({
+      kind: "influenceChanged",
+      visibility: "public",
+      side: "lio",
+      country: "e1",
+      change,
+    });
+    expect(changeOf(changed(2))).toEqual({ country: "e1", by: { lio: 2, sae: 0 } });
+    expect(risesOf(changed(-1))).toEqual([{ side: "lio", text: "-1" }]);
+  });
+
   it("an intervention takes the removed influence off the rival and puts the added on its own side", () => {
     expect(changeOf(intervened())?.by).toEqual({ lio: 1, sae: -1 });
     expect(risesOf(intervened())).toEqual([

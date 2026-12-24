@@ -29,6 +29,7 @@ const EVERY: { [K in EventKind]: Extract<GameEvent, { kind: K }> } = {
   marker: { kind: "marker", visibility: "public", label: "Oil shock", value: 3 },
   pointsSpent: { kind: "pointsSpent", visibility: "public", side: "sae", amount: 3 },
   influencePlaced: { kind: "influencePlaced", visibility: "public", side: "lio", country: "cuba", cost: 2 },
+  influenceChanged: { kind: "influenceChanged", visibility: "public", side: "sae", country: "ukraine", change: -2 },
   realigned: {
     kind: "realigned",
     visibility: "public",
