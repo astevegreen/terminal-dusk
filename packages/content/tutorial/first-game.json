@@ -197,7 +197,7 @@
             "decision": "placeInfluence",
             "side": "lio"
           },
-          "say": "{inReachNeeds:mexico} more influence makes {inReachCountry:mexico} yours. The yellow diamond means a battleground: worth extra when regions score.",
+          "say": "{inReachNeeds:mexico} more influence makes {inReachCountry:mexico} yours. The yellow mark means a battleground: worth extra when regions score.",
           "why": "You control a country when your influence there is at least its stability, and at least SAE's influence plus its stability. Placing in a country SAE controls costs 2 points for each influence. Where you can place is fixed when the play starts.",
           "variants": [
             {
@@ -207,7 +207,7 @@
                   "country": "mexico"
                 }
               ],
-              "say": "The yellow diamond means a battleground: worth extra when regions score."
+              "say": "The yellow mark means a battleground: worth extra when regions score."
             }
           ],
           "until": {

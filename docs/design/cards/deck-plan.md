@@ -174,6 +174,12 @@ and Escalation moves (`packages/content/src/playerText.test.ts` checks them). It
   one action (2 when LIO plays this)._
 - Only the eight lasting tags other cards check, as _Lasting: <Name>_ and _If <Name> is lasting_ (#919).
 - An Ops swing: _each spend by SAE is worth 1 less for the rest of the turn (never below 1)_ (#921).
+- Plainer words (owner, 24 Dec 2026, "Yes" to six drafts), so far on six cards only: e1-lio-001, e1-lio-002,
+  e1-lio-004, e1-lio-006, e1-lio-012 and e1-sae-008. A spend: _LIO gets 1 point to use._ / _LIO gets 2 points to use on
+  one action._ / a further one, _LIO gets 1 more point to use._ An Ops swing: _LIO gets 1 extra point each time it
+  spends points this turn._ / _SAE gets 1 point fewer each time it spends points this turn (never below 1)._ A choice
+  after another step starts _Then SAE chooses whether ..._ A card uses these words throughout or not at all. The other
+  cards change only once the owner has approved their new words.
 - Escalation: _Escalation rises by 1._ / _Escalation drops by 1._
 - A shown hand: _LIO sees SAE's hand._ A discard: _SAE discards 1 card at random._ A once-only card: _The card leaves
   the game after its event._
