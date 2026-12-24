@@ -66,13 +66,13 @@ const ROLE =
 /** Who a player text says a step is for, as a pattern: the side, or both; on a card that asks both sides, a role. */
 export const whoSaid = (side: "lio" | "sae", asksBoth: boolean): string => (asksBoth ? ROLE : NAMED(SIDE[side]));
 
-/** Two amounts of one spend, by who played the card: `then` when `side` did, else `other`. */
-export type Swap = { side: "lio" | "sae"; then: Spend; other: Spend };
+/** Two amounts of one spend, by who played the card: `own` when `side` did, else `other`. */
+export type Swap = { side: "lio" | "sae"; own: Spend; other: Spend };
 
 /**
  * The amount swaps anywhere in `value` (a card's effect): an `if` on who played the card whose two branches each hold
- * one spend, the same but for its amount, and nothing else. One phrase may say both: "2 points to use on one action (1 when LIO plays
- * this)".
+ * one spend, the same but for its amount, and nothing else. One phrase may say both: "2 points to use on one action
+ * (1 when LIO plays this)".
  */
 export function swapsIn(value: unknown, atTurnEnd = false): Swap[] {
   if (Array.isArray(value)) return value.flatMap((v) => swapsIn(v, atTurnEnd));
@@ -81,10 +81,10 @@ export function swapsIn(value: unknown, atTurnEnd = false): Swap[] {
   if (step.op === "if" && step.cond.op === "playedBy") {
     const only = (steps: readonly Step[] = []): Spend | undefined =>
       steps.length === 1 && steps[0]!.op === "spendPoints" ? spendsIn(steps, atTurnEnd)[0] : undefined;
-    const [then, other] = [only(step.then), only(step.else)];
+    const [own, other] = [only(step.then), only(step.else)];
     const same = (spend: Spend | undefined) => JSON.stringify({ ...spend, step: { ...spend?.step, amount: 0 } });
-    if (then !== undefined && other !== undefined && same(then) === same(other)) {
-      return [{ side: step.cond.side, then, other }];
+    if (own !== undefined && other !== undefined && same(own) === same(other)) {
+      return [{ side: step.cond.side, own, other }];
     }
   }
   const inside = atTurnEnd || (step.op === "trigger" && step.hook === "turnEnd");
@@ -107,7 +107,7 @@ function spendWords(spend: Spend, asksBoth: boolean): { rules: string; player: s
  * How a swap reads in one phrase, as patterns: either amount may come first, the other with the side that gives it. But
  * "1 point to use (2 when ...)" leaves out that the 2 go on one action, so there the larger comes first.
  */
-export function swapPatterns({ side, then, other }: Swap, asksBoth: boolean): { rules: RegExp; player: RegExp } {
+export function swapPatterns({ side, own, other }: Swap, asksBoth: boolean): { rules: RegExp; player: RegExp } {
   const phrase = (first: Spend, second: Spend, by: string) => {
     const { rules, player } = spendWords(first, asksBoth);
     const { amount } = second.step;
@@ -119,8 +119,8 @@ export function swapPatterns({ side, then, other }: Swap, asksBoth: boolean): { 
   const says = (first: Spend, second: Spend): boolean =>
     first.step.amount > 1 || useOf(first).player === useOf(second).player;
   const phrases = [
-    ...(says(other, then) ? [phrase(other, then, SIDE[side])] : []),
-    ...(says(then, other) ? [phrase(then, other, RIVAL[side])] : []),
+    ...(says(other, own) ? [phrase(other, own, SIDE[side])] : []),
+    ...(says(own, other) ? [phrase(own, other, RIVAL[side])] : []),
   ];
   return {
     rules: new RegExp(phrases.map((p) => p.rules).join("|")),

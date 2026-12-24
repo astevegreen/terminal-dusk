@@ -16,14 +16,14 @@ const COUNTRIES = new RegExp(COUNTRY, "g");
 const PLACE = anyOf([...COUNTRY_NAMES, ...REGION_NAMES]);
 const PLACES = new RegExp(String.raw`\b${PLACE}\b`, "g");
 /** Ends just before a place that is not the first of a list. */
-const IN_A_LIST = new RegExp(String.raw`${COUNTRY}(?:,|,? and|,? or) $`);
+const IN_A_LIST = new RegExp(`${COUNTRY}(?:,|,? and|,? or) $`);
 
 /** Who changes something, not one of two ("LIO or SAE adds"), and the verb. */
 const CHANGES = new RegExp(String.raw`(?<!\b(?:LIO|SAE),? (?:or|and|then) )\b(${SUBJECTS}) (adds|gains|loses) `, "g");
 /** An amount and where: "2 influence in Poland", "1 each in Estonia and Georgia", "3 there", "1 more". */
 const AMOUNT = new RegExp(
   String.raw`(?<amount>\d+)(?<more> more)?(?: influence)?(?<each> each)?` +
-    String.raw`(?: in (?<listed>${COUNTRY}(?:, ${COUNTRY})*(?: and ${COUNTRY})?)|(?<there> there))?` +
+    `(?: in (?<listed>${COUNTRY}(?:, ${COUNTRY})*(?: and ${COUNTRY})?)|(?<there> there))?` +
     String.raw`(?<all> \(or all it has\))?(?=[.;,)]| and |$)`,
   "y",
 );
@@ -47,7 +47,7 @@ function lastNamed(before: string): string | null {
 /** The countries one amount is for, or none when its words don't say them for certain. */
 function countriesOf({ listed, each, there, more }: Record<string, string | undefined>, before: string): string[] {
   if (listed !== undefined) {
-    const countries = listed.match(COUNTRIES)!;
+    const countries = [...listed.matchAll(COUNTRIES)].map((country) => country[0]);
     // "1 in Estonia and Georgia" could be 1 in all.
     return countries.length > 1 === (each !== undefined) ? countries : [];
   }
