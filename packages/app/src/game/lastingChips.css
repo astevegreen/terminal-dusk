@@ -111,11 +111,17 @@
 .game > .move-notes:empty {
   display: none;
 }
+/* The recap's lines close it when tapped (the cross says so); "Show again" stands at their right, or under them in the
+   narrow strip. */
 .game .move-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 calc(8 * var(--ui-px));
   box-sizing: border-box;
   min-height: calc(44 * var(--ui-px));
   margin: 0;
-  padding: calc(4 * var(--ui-px)) calc(8 * var(--ui-px));
+  padding: 0;
   border: 0;
   border-bottom: 1px solid var(--game-edge);
   background: var(--game-bar-bg);
@@ -125,15 +131,6 @@
   text-align: left;
   overflow-wrap: anywhere;
   pointer-events: auto;
-}
-/* The recap's lines close it when tapped (the cross says so); "Show again" stands at their right, or under them in the
-   narrow strip. */
-.game .move-summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 0 calc(8 * var(--ui-px));
-  padding: 0;
 }
 .game .move-summary > button {
   box-sizing: border-box;
