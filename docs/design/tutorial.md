@@ -129,7 +129,7 @@ owner's). A filled number of points always reads "1 point" or "N points" (owner,
 
 On the map, beside Mexico, or beside the first battleground these points can win when Mexico isn't one:
 
-- "2 more influence makes Mexico yours. The yellow diamond means a battleground: worth extra when regions score."
+- "2 more influence makes Mexico yours. The yellow mark means a battleground: worth extra when regions score."
 - Why? "You control a country when your influence there is at least its stability, and at least SAE's influence plus
   its stability. Placing in a country SAE controls costs 2 points for each influence. Where you can place is fixed
   when the play starts."
@@ -179,7 +179,7 @@ LIO has no influence (box 5):
 
 These points win no battleground (box 6):
 
-- "The yellow diamond means a battleground: worth extra when regions score."
+- "The yellow mark means a battleground: worth extra when regions score."
 
 Rwandan Genocide in force, and Before and After give the same points (box 8):
 
