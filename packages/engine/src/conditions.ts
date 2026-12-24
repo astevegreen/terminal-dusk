@@ -1,4 +1,4 @@
-// An `if` step's condition (stack.ts): a yes/no answer, a number test, `has` a lasting marker, or
+// An `if` step's condition (runStep.ts): a yes/no answer, a number test, `has` a lasting marker, or
 // `playedBy` the side that picked or played the card.
 import { hasMarker } from "./markers.ts";
 import type { Condition, EngineError, GameState, Side, VarName, VarValue } from "./types.ts";
