@@ -6,6 +6,7 @@
 import { expect, test } from "@playwright/test";
 import type { Locator, Page, TestInfo } from "@playwright/test";
 import { answerOnce, decisionButtons, liftedCard, nextDecision, pileButton, questionOf, stripChips } from "./answer.ts";
+import { tapNothing } from "./menu.ts";
 import { pageSize, startSixRegionGame } from "./start.ts";
 
 const box = (locator: Locator): Promise<DOMRect> => locator.evaluate((el) => el.getBoundingClientRect().toJSON());
@@ -101,8 +102,8 @@ test("tapping a card opens it whole and centred with its text; a tap elsewhere, 
   }
   await shoot(page, testInfo, "lifted");
 
-  // A tap elsewhere (here the status strip's turn and era) drops it.
-  await page.getByTestId("status-bar").click();
+  // A tap elsewhere (here the top strip's edge) drops it.
+  await tapNothing(page);
   await expect(lifted).toHaveCount(0);
   await expect(chips.first()).toHaveAttribute("aria-expanded", "false");
 

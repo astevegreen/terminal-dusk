@@ -18,6 +18,7 @@ import {
   questionOf,
   stripChips,
 } from "./answer.ts";
+import { tapNothing } from "./menu.ts";
 
 /**
  * Opens `card` as the card in play and measures its face with Full rules closed (as it first opens) and then open
@@ -138,7 +139,7 @@ test("the card in play: open on a tap elsewhere, folded by Escape to its tab, op
   await shoot(page, testInfo, 775, "card-in-play");
 
   // A tap elsewhere leaves it open.
-  await page.getByTestId("status-bar").click();
+  await tapNothing(page);
   await expect(playedCard(page)).toHaveCount(1);
 
   // Escape folds it to its tab, named for the screen reader, which takes the keyboard; Enter opens it again.

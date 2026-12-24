@@ -123,7 +123,7 @@ describe("the panel of steps", () => {
     await render(screenAt(null, raceAt(1)));
     await tap(trackButton());
     expect(panel()!.textContent).toContain("Each side has one try a turn, paid with a card.");
-    expect(panel()!.textContent).toContain("The side ahead holds that step and every step below it.");
+    expect(panel()!.textContent).toContain("The side ahead holds the marker's step and every step below it.");
   });
 
   it("closes on a tap outside it, and with its own Close button", async () => {

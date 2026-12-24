@@ -10,7 +10,7 @@ import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import { playFromStrip, questionOf, stripChips } from "./answer.ts";
 import { box, coveredOnMap, expectNoPageScroll, expectTapTargets, shoot } from "./measure.ts";
-import { logButton, openDetails } from "./menu.ts";
+import { logButton, openDetails, tapNothing } from "./menu.ts";
 import { isLarge, sizesFor, uiScale } from "./sizes.ts";
 import { startSixRegionGame } from "./start.ts";
 
@@ -62,7 +62,7 @@ test("on a large screen the log can be pinned open at the side, leaving the midd
     await shoot(page, testInfo, "l10", "log-pinned");
 
     // It stays: a tap elsewhere, Escape and a new decision leave it open.
-    await page.getByTestId("status-bar").click();
+    await tapNothing(page);
     await page.keyboard.press("Escape");
     await expect(drawer).toBeVisible();
     await playFromStrip(page);
@@ -82,7 +82,7 @@ test("on a large screen the log can be pinned open at the side, leaving the midd
     await expect(pinOf(page)).toHaveText("Pin");
     await expect(drawer).toBeVisible();
     await expect.poll(async () => (await box(drawer)).width).toBeGreaterThan(size.width * 0.4);
-    await page.getByTestId("status-bar").click();
+    await tapNothing(page);
     await expect(drawer).toBeHidden();
 
     // Pinned again, Close unpins and closes it, and the map has the whole width back.

@@ -7,6 +7,7 @@ import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import { answerOnce, liftedCard, nextDecision, pileButton, pileSheet, playedTab, stripChips } from "./answer.ts";
 import { box, expectNoPageScroll, expectTapTargets, shoot } from "./measure.ts";
+import { tapNothing } from "./menu.ts";
 import { startSixRegionGame } from "./start.ts";
 
 /** The hand every scenario deals (packages/content: `handSize`), which no card or step adds to. */
@@ -110,9 +111,9 @@ test("an empty pile shows 0 and says so; its sheet closes on Escape, a tap outsi
   await expect(sheet).toBeHidden();
   await expect(removed).toBeFocused();
 
-  // A tap outside, on nothing that takes the keyboard (the status strip's turn).
+  // A tap outside, on nothing that takes the keyboard (the top strip's edge).
   await removed.click();
-  await page.getByTestId("status-bar").click();
+  await tapNothing(page);
   await expect(sheet).toBeHidden();
   await expect(removed).toBeFocused();
 
