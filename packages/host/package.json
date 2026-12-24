@@ -8,6 +8,7 @@
     ".": "./src/index.ts",
     "./first-deck": "./src/firstDeck.ts",
     "./home": "./src/homeData.ts",
+    "./card-details": "./src/cardDetails.ts",
     "./entitlement": "./src/entitlement.ts",
     "./test/secret-leaks": "./src/test/secretLeaks.ts"
   },

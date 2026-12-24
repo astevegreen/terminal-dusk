@@ -21,9 +21,10 @@ import {
 import { tapNothing } from "./menu.ts";
 
 /**
- * Opens `card` as the card in play and measures its face with Full rules closed (as it first opens) and then open
- * (#918: the face at its biggest): whole between the status strip and the hand strip, nothing scrolling inside, every
- * button and summary at least 44 px. Every card has a player text (#917). Runs in the page, so it uses nothing outside.
+ * Opens `card` as the card in play and measures its face with both disclosures closed (as it first opens), then with
+ * History open (#1106) and with Full rules open (#918: the face at its biggest): whole between the status strip and the
+ * hand strip, nothing scrolling inside or cut off, every button and summary at least 44 px. Every card has a player
+ * text (#917) and a history note. Runs in the page, so it uses nothing outside.
  */
 function measureCard({ id, era }: { id: string; era: string }): string[] {
   const cardsPage = (window as unknown as { cardsPage: CardsPage }).cardsPage;
@@ -37,14 +38,23 @@ function measureCard({ id, era }: { id: string; era: string }): string[] {
   );
   const hand = document.querySelector('[data-testid="hand"]')!.getBoundingClientRect();
   const full = card.querySelector<HTMLDetailsElement>(".card-rules-full")!;
+  const history = card.querySelector<HTMLDetailsElement>(".card-history")!;
+  const cut = (how: string): string[] =>
+    [...card.querySelectorAll<HTMLElement>("summary, p, li, .card-era, .hand-card-name")]
+      .filter((el) => el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1)
+      .map((el) => `${id} (${how}): "${el.textContent}" is cut off`);
   const taps = (how: string): string[] =>
     [...card.querySelectorAll("button, summary")]
       .map((button) => ({ text: button.textContent, b: button.getBoundingClientRect() }))
       .filter(({ b }) => b.height < 44 || b.width < 44)
       .map(({ text, b }) => `${id} (${how}): "${text}" is ${b.width}x${b.height}`);
-  for (const open of [false, true]) {
-    full.open = open;
-    const how = open ? "Full rules open" : "Full rules closed";
+  for (const [how, disclosure] of [
+    ["closed", null],
+    ["History open", history],
+    ["Full rules open", full],
+  ] as const) {
+    history.open = disclosure === history;
+    full.open = disclosure === full;
     const r = card.getBoundingClientRect();
     if (r.top < top - 0.5 || r.bottom > hand.top + 0.5 || r.left < -0.5 || r.right > window.innerWidth + 0.5)
       found.push(
@@ -52,7 +62,7 @@ function measureCard({ id, era }: { id: string; era: string }): string[] {
       );
     if (card.scrollHeight > card.clientHeight + 1 || card.scrollWidth > card.clientWidth + 1)
       found.push(`${id} (${era}, ${how}): scrolls inside, ${card.scrollHeight} > ${card.clientHeight}`);
-    found.push(...taps(how));
+    found.push(...taps(how), ...cut(how));
   }
   return found;
 }
@@ -67,6 +77,55 @@ test("every card of every era opens whole on screen, with no scrolling inside an
   const problems = { found, count: cards.length };
   expect(problems.count, "the first deck's cards").toBeGreaterThan(50);
   expect(problems.found).toEqual([]);
+});
+
+test("History and Full rules open one at a time, by click and keyboard, and keep their places (#1106)", async ({
+  page,
+}, testInfo) => {
+  await openCardsPage(page);
+  await show(page, { inPlay: [await longestCard(page)], ask: "menu" });
+  const card = playedCard(page);
+  const history = card.locator(".card-history > summary");
+  const full = card.locator(".card-rules-full > summary");
+  const note = card.locator(".card-history-text");
+  const exact = card.locator(".hand-card-rules");
+  await expect(card.locator(".card-era")).toBeVisible();
+  await expect(note).toBeHidden();
+  await expect(exact).toBeHidden();
+  // Their places beside the picture: the face grows wider, and its picture narrower, for the rules text.
+  const places = async () => {
+    const body = (await card.locator(".card-body").boundingBox())!;
+    return [await history.boundingBox(), await full.boundingBox()].map((b) => [body.x + body.width - b!.x, b!.width]);
+  };
+  const before = await places();
+  // History ends where Full rules starts, or before (measured from the row's right end).
+  expect(before[0]![0]! - before[0]![1]!).toBeGreaterThanOrEqual(before[1]![0]! - 0.5);
+  await shoot(page, testInfo, 1106, "face-closed");
+
+  await history.click();
+  await expect(note).toBeVisible();
+  await expect(exact).toBeHidden();
+  expect(await places()).toEqual(before);
+  await shoot(page, testInfo, 1106, "history-open");
+
+  // The keyboard: Tab goes from History to Full rules, and Enter opens it, which closes History.
+  await history.focus();
+  await page.keyboard.press("Tab");
+  await expect(full).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(exact).toBeVisible();
+  await expect(note).toBeHidden();
+  expect(await places()).toEqual(before);
+  await shoot(page, testInfo, 1106, "rules-open");
+
+  await page.keyboard.press("Space");
+  await expect(exact).toBeHidden();
+  await expect(note).toBeHidden();
+
+  // A card with badges says them in words, under a name of its own for a screen reader.
+  await show(page, { inPlay: ["e2-lio-013"] });
+  await expect(card.getByRole("list", { name: "Badges" }).getByRole("listitem").first()).toBeVisible();
+  await shoot(page, testInfo, 1106, "badges");
 });
 
 /** The face of the open card, without its buttons. */
