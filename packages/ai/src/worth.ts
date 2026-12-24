@@ -1,8 +1,7 @@
-// What a whole state is worth to a side on the board's scale, for the answers Medium scores, the lead card's look
-// (lead.ts), the look at a play's event (eventLook.ts) and Hard's playouts (rollout.ts): the end of the game, the score
-// track and a crisis. The board alone is evaluate.ts's boardValue, which never counts the score, so each of these adds
-// it exactly once.
-import type { GameEvent, PublicState, Side } from "@terminal-dusk/engine";
+// What a state is worth to a side past its board, for the answers Medium scores, the lead card's look (lead.ts) and
+// Hard's playouts (rollout.ts): the end of the game, the score track and a crisis. The board alone is evaluate.ts's
+// boardValue, which never counts the score, so each of these adds it exactly once.
+import type { EventKind, GameEvent, PublicState, Side } from "@terminal-dusk/engine";
 import { boardValue } from "./evaluate.ts";
 import { crisisCost } from "./safety.ts";
 import type { MediumWeights } from "./types.ts";
@@ -28,6 +27,21 @@ export function scoreLean(pub: PublicState, side: Side): number {
   return side === "lio" ? 0 - score : score;
 }
 
+/** The turn's own count, once its last play is done: a score move from the first of these on is not an answer's. */
+const TURN_END: ReadonlySet<EventKind> = new Set(["credibilityGap", "regionScored"]);
+
+/**
+ * How far the score track leans towards `side` after an answer given on `before`, counting only the moves in its
+ * `events` that the answer made: what the turn's end moves (Credibility, the era's scoring) comes whichever answer is
+ * given, and Medium's one-step look reaches it after some answers and not after others, so it would skew the choice.
+ */
+export function leanAfter(before: PublicState, events: readonly GameEvent[], side: Side): number {
+  const end = events.findIndex((e) => TURN_END.has(e.kind));
+  const own = end < 0 ? events : events.slice(0, end);
+  const moved = own.reduce((sum, e) => sum + (e.kind === "scoreChanged" ? e.to - e.from : 0), 0);
+  return scoreLean(before, side) + (side === "lio" ? 0 - moved : moved);
+}
+
 /** Where `pub` stands for `side`: its board (boardValue) plus the score track's lean to it, in region points. */
 export const standingValue = (pub: PublicState, side: Side, weights: MediumWeights): number =>
   boardValue(pub, side, weights) + weights.region * scoreLean(pub, side);
@@ -37,8 +51,11 @@ export const crisesOf = (events: readonly GameEvent[], side: Side): number =>
   events.filter((e) => e.kind === "escalationCrisis" && e.side === side).length;
 
 /**
- * What a crisis that already moved the score track costs `side` beyond that move, which standingValue counts:
- * `weights.crisis` a point drawn, less the `weights.region` a point the track's own move is worth.
+ * What a crisis that already moved the score track costs `side` beyond that move, which leanAfter counts:
+ * `weights.crisis` a point drawn, less the `weights.region` a point the track's own move is worth. All of it on a map
+ * with no scoring, where nothing moves.
  */
-export const crisisBeyondScore = (pub: PublicState, side: Side, weights: MediumWeights): number =>
-  Math.max(0, weights.crisis - weights.region) * crisisCost(pub, side);
+export function crisisBeyondScore(pub: PublicState, side: Side, weights: MediumWeights): number {
+  const counted = pub.score === undefined ? 0 : weights.region;
+  return Math.max(0, weights.crisis - counted) * crisisCost(pub, side);
+}

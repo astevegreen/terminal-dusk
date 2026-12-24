@@ -53,13 +53,8 @@ export function credibilityRisk(
   return covers ? (weights.credibilityLater ?? 0) * cost : cost;
 }
 
-/**
- * What the credibility gaps `side` had in `events` cost it beyond the score they moved: the count at a turn's end just
- * happened, so the track in the state after `events` already holds each gap's move (worth.ts counts it). With that move
- * a gap costs gapCost in all, as much as one `side` is still heading for (credibilityRisk).
- */
+/** What the credibility gaps `side` had in `events` cost it (gapCost each): the count at a turn's end just happened. */
 export function gapsCost(events: readonly GameEvent[], pub: PublicState, side: Side, weights: MediumWeights): number {
   const gaps = events.filter((e) => e.kind === "credibilityGap" && e.side === side).length;
-  if (gaps === 0) return 0;
-  return gaps * Math.max(0, gapCost(pub, weights) - weights.region * (pub.map?.credibility?.gap ?? 0));
+  return gaps === 0 ? 0 : gaps * gapCost(pub, weights);
 }

@@ -1,21 +1,21 @@
 // Medium counts the score track (card overhaul, #1106): an answer that moves the track is worth the move, in region
 // points, on top of the board it leaves. The track is counted once: worth.ts adds it to boardValue, which never holds
 // it, so the lead card's look and Hard's playouts, which add it themselves, do not count it twice.
-import { SIDES, viewFor } from "@terminal-dusk/engine";
-import type { AnswerValue, GameEvent, PlayerView, Ruleset, Side, Step } from "@terminal-dusk/engine";
+import { isBattleground, SIDES, viewFor } from "@terminal-dusk/engine";
+import type { AnswerValue, PlayerView, Ruleset, Side, Step } from "@terminal-dusk/engine";
 import { TEST_MAP_SCENARIO } from "@terminal-dusk/content";
+import { FIRST_DECK_RULESET } from "@terminal-dusk/content/first-deck";
 import { describe, expect, it } from "vitest";
-import { gapCost, gapsCost } from "./credibility.ts";
 import { boardValue } from "./evaluate.ts";
 import { scoredAnswers } from "./medium.ts";
 import { seededRandom } from "./random.ts";
 import { rollout } from "./rollout.ts";
 import { newSixRegionMapGame, testMap } from "./test/mapGames.ts";
-import { firstWaiting } from "./test/playEasy.ts";
-import { dealGame, ninetyCards } from "./test/testGames.ts";
+import { firstWaiting, playEasy } from "./test/playEasy.ts";
+import { applyTo, dealGame, ninetyCards } from "./test/testGames.ts";
 import type { TestState } from "./test/testGames.ts";
 import { MEDIUM_WEIGHTS } from "./weights/medium.ts";
-import { crisisBeyondScore, scoreLean, standingValue } from "./worth.ts";
+import { CRISIS_ON_BOARD, scoreLean, standingValue } from "./worth.ts";
 
 const QUIET = { ...MEDIUM_WEIGHTS, noise: 0 };
 /** Every third card asks LIO a yes/no; the rest spend 1 point for each side. */
@@ -70,18 +70,66 @@ describe("the score track in Medium's answers", () => {
     expect(value(3)).toBeCloseTo(value(0));
   });
 
-  it("a crisis costs weights.crisis for each point drawn in all: the score's move, then the rest", () => {
-    const pub = start(1).public;
-    const left = pub.contingency.lio.left;
-    const mean = left.reduce((a, b) => a + b, 0) / left.length;
-    expect(crisisBeyondScore(pub, "lio", QUIET) + QUIET.region * mean).toBeCloseTo(QUIET.crisis * mean);
+  /** `state` with `side`'s Contingency deck drawing `first` and then `second`. */
+  const drawing = (state: TestState, side: Side, first: number, second: number): TestState => {
+    const rest = [...state.secret.contingency[side]];
+    for (const n of [first, second]) rest.splice(rest.indexOf(n), 1);
+    const contingency = { ...state.secret.contingency, [side]: [first, second, ...rest] };
+    return { ...state, secret: { ...state.secret, contingency } };
+  };
+
+  it("an answer that moves the track is worth its real move, a crisis's loss counted once", () => {
+    // At Escalation 5 an intervention in a battleground is the side's own crisis: the track moves by a second draw.
+    let checked = 0;
+    for (const side of SIDES) {
+      const menu = at(firstWaiting(rules, start(2), QUIET, seededRandom(2), "chooseAction", side), 0);
+      const state: TestState = {
+        ...menu,
+        public: { ...menu.public, escalation: 5 },
+        private: { ...menu.private, [side]: { ...menu.private[side], hand: [] } },
+      };
+      const { id } = state.public.pending[0]!;
+      const deck = state.public.contingency[side].left;
+      const mean = deck.reduce((a, b) => a + b, 0) / deck.length;
+      for (const { answer, score } of scores(viewFor(state, side), side)) {
+        if (answer.kind !== "chooseAction" || answer.action !== "intervene") continue;
+        if (!isBattleground(state.public, answer.country)) continue;
+        // Every ordered pair of draws from the deck, as likely as each other.
+        const pairs = deck.flatMap((a, i) => deck.filter((_, j) => j !== i).map((b) => [a, b] as const));
+        const worths = pairs.map(([a, b]) => {
+          const after = applyTo(rules, drawing(state, side, a, b), { decisionId: id, side, value: answer }).state;
+          expect(after.public.score).toBe(side === "lio" ? b : -b);
+          return boardValue(after.public, side, QUIET) - QUIET.region * b;
+        });
+        const expected = worths.reduce((a, b) => a + b, 0) / worths.length;
+        const beyond = CRISIS_ON_BOARD + (QUIET.crisis - QUIET.region) * mean;
+        expect(score).toBeCloseTo(expected - beyond);
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThan(0);
   });
 
-  it("a credibility gap that already moved the score costs, move included, what one still ahead costs", () => {
-    const pub = newSixRegionMapGame(1).public;
-    const gap = pub.map!.credibility!.gap;
-    const events: GameEvent[] = [{ kind: "credibilityGap", visibility: "public", side: "sae", required: 2, spent: 0 }];
-    expect(gapsCost(events, pub, "sae", QUIET) + QUIET.region * gap).toBeCloseTo(gapCost(pub, QUIET));
-    expect(gapsCost(events, pub, "lio", QUIET)).toBe(0);
+  it("the turn's own count moves no answer's score: the rival's coming credibility gap changes nothing", () => {
+    // On SAE's last play an intervention ends the turn at once and a placement of several points does not yet.
+    let checked = 0;
+    const last = (d: TestState) => d.public.playsMade === 2 * d.public.playsPerTurn && d.public.turn < d.public.turns;
+    playEasy(FIRST_DECK_RULESET, newSixRegionMapGame(1), QUIET, seededRandom(1), {
+      applied: (before) => {
+        const { credibility, credibilityTurn } = before.public;
+        const asked = before.public.pending.some((d) => d.kind === "chooseAction" && d.side === "sae");
+        if (!asked || !last(before) || credibility === undefined || credibilityTurn === undefined) return;
+        const owed = { ...credibilityTurn, highest: 5, excused: [], target: [...SIDES] };
+        const score = (lio: number) => {
+          const pub = { ...before.public, credibility: { ...credibility, lio }, credibilityTurn: owed };
+          const view = viewFor({ ...before, public: pub }, "sae");
+          return scoredAnswers(FIRST_DECK_RULESET, view, "sae", QUIET, seededRandom(5))!;
+        };
+        const [short, paid] = [score(0), score(20)];
+        short.forEach((s, i) => expect(s.score).toBeCloseTo(paid[i]!.score));
+        checked++;
+      },
+    });
+    expect(checked).toBeGreaterThan(0);
   });
 });

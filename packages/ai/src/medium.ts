@@ -7,6 +7,7 @@ import { bidAnswer } from "./bid.ts";
 import { primeBonus } from "./command.ts";
 import { credibilityRisk, gapsCost } from "./credibility.ts";
 import { answerOps, namedCard } from "./easy.ts";
+import { boardValue } from "./evaluate.ts";
 import { certainEventCrises, possibleEventCrises } from "./eventRest.ts";
 import { guessHidden } from "./guess.ts";
 import { drawBranches, unfixedDraw } from "./laterDraws.ts";
@@ -17,7 +18,7 @@ import { openingPick, placingOpening } from "./openingPlace.ts";
 import { certainCrisis, crisisCost, forcedCrisis, safetyScore } from "./safety.ts";
 import { drawVariants } from "./techRace.ts";
 import type { MediumWeights } from "./types.ts";
-import { CRISIS_ON_BOARD, crisesOf, crisisBeyondScore, endValue, standingValue } from "./worth.ts";
+import { CRISIS_ON_BOARD, crisesOf, crisisBeyondScore, endValue, leanAfter } from "./worth.ts";
 
 export { CRISIS_ON_BOARD } from "./worth.ts";
 
@@ -25,8 +26,8 @@ export { CRISIS_ON_BOARD } from "./worth.ts";
 type Guessed = ReturnType<typeof reconstruct>;
 
 /**
- * How good the state is for `side` after it gives `answer`: the board, and where the score track stands (standingValue),
- * so an answer that moves the track counts by its move. The track is counted here and never in boardValue, which the
+ * How good the state is for `side` after it gives `answer`: the board, and where the score track stands (leanAfter), so
+ * an answer that moves the track counts by its move. The track is counted here and never in boardValue, which the
  * lead card's look and Hard's playouts add their own score to. An answer that only chooses between ways of spending
  * points (place, realign) is worth the best next answer `depth` steps on. A credibility gap the answer runs into at the
  * turn's end costs gapCost, and one it leaves `side` heading for costs credibilityRisk (credibility.ts, #1151).
@@ -80,7 +81,8 @@ function afterValue(
   const forced = (forcedCrisis(ruleset, next.public, hand, side) ? 1 : 0) + certain;
   const cost = weights.crisis * crisisCost(next.public, side);
   return (
-    standingValue(next.public, side, weights) -
+    boardValue(next.public, side, weights) +
+    weights.region * leanAfter(state.public, applied.value.events, side) -
     crisisLoss -
     gapLoss -
     credibilityRisk(ruleset, next.public, hand, side, weights) -
@@ -147,7 +149,7 @@ export type Scored = { answer: AnswerValue; score: number };
  * card answer its safety (safety.ts) and `ops` times the Unified command bonus it sets up (command.ts), for a tech race
  * attempt or an intervention its value over the draws it could make (drawnValue, #1164), for passing
  * Hypersonics' extra play nothing (so it is on the cards' scale, and a card safe to play beats it), and for any other
- * answer the board it leaves (evaluate.ts), less the credibility gap it runs into or heads for (credibility.ts, #1151).
+ * answer the board it leaves (evaluate.ts) and where the score track then stands (worth.ts), less the credibility gap it runs into or heads for (credibility.ts, #1151).
  */
 export function scoredAnswers(
   ruleset: Ruleset,
