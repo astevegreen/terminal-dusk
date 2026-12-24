@@ -10,7 +10,7 @@ import { otherSide } from "./evaluate.ts";
 import { certainEventCrises, possibleEventCrises } from "./eventRest.ts";
 import { firingsToCome, modifiersValue, reactionState, START_REACTION } from "./lasting.ts";
 import { placements, spend } from "./lookSpend.ts";
-import { bestFor, onTheSpot, outcomes, standing } from "./lookState.ts";
+import { bestFor, inLastPlay, onTheSpot, outcomes, standing } from "./lookState.ts";
 import type { Guessed, Look } from "./lookState.ts";
 import { crisisCost, forcedCrisis } from "./safety.ts";
 import type { MediumWeights } from "./types.ts";
@@ -74,9 +74,10 @@ function valueOf(
   const [first, ...rest] = answers;
   const decision = pendingFor(state, side);
   if (first === undefined || decision === null) return settle(look, state, weight, charged);
-  const action = first.kind === "chooseAction" && first.action === "intervene";
+  const action = first.kind === "chooseAction" && first.action === "intervene" && !inLastPlay(state.public);
   // An intervention's own draw is weighed on the spot; what follows it is looked at once, after the draw the guess
-  // gives, as Escalation rises whatever the number. Any other draw decides what follows, so each number is followed.
+  // gives, as Escalation rises whatever the number. Any other draw decides what follows, so each number is followed; so
+  // does an intervention's in the last play, which can decide the game.
   const all = outcomes(look, state, decision, first, weight > WEIGH_ABOVE, action ? { [side]: 1 } : {});
   // An answer made ready earlier that the rules no longer take: go on from here instead.
   if (all.length === 0) return look.left > 0 ? settle(look, state, weight, charged) : endOfPlay(look, state);
@@ -204,8 +205,8 @@ function withBothAsked(state: Guessed, mine: Decision): Guessed {
 
 /**
  * The look for `side` on `start`, its guessed state: a function from each of its legal answers to how much better (or,
- * below 0, worse) off the play leaves it than the board stands now, or null when it is not asked for a play or for a choice
- * inside an event, or the map has no scoring to value a board by.
+ * below 0, worse) off the play leaves it than the board stands now, or null when it is not asked for a play, for a choice
+ * inside an event or for an action in the game's last play, or the map has no scoring to value a board by.
  */
 export function eventLook(
   ruleset: Ruleset,
@@ -215,6 +216,9 @@ export function eventLook(
 ): ((answer: AnswerValue) => number) | null {
   const decision = pendingFor(start, side);
   const looked: DecisionKind[] = ["playCardAs", "extraPlay", "yesNo", "rivalEventOrder"];
+  // In the game's last play an intervention can end the game at once and a placing only some answers later, so the choice
+  // of action is looked at to the end too: else a win with a crisis would rank above the same win without one.
+  if (inLastPlay(start.public)) looked.push("chooseAction");
   if (decision === null || !looked.includes(decision.kind) || start.public.map?.scoring === undefined) return null;
   const reactions = new Map<string, number>();
   const fresh = (): Look => ({ ruleset, side, weights, start, left: MOST_TRIED, reactions });

@@ -203,6 +203,27 @@ describe("Medium weighs what a play's event does", () => {
     expect(loss).toBeLessThan(cost + 100);
   });
 
+  it("on the game's last play, wins without its own crisis when it can, though an intervention ends the game sooner", () => {
+    // SAE's own v5 has 4 points: placed one at a time, they reach the end four answers later than an intervention.
+    expect([card("v5").affiliation, card("v5").ops]).toEqual(["sae", 4]);
+    for (let seed = 1; seed <= 4; seed++) {
+      const state = saeToPlay(seed, ["v5"]);
+      const { turns, playsPerTurn } = state.public;
+      const last = { turn: turns, playsMade: 2 * playsPerTurn - 1, escalation: 5, score: 19 };
+      const asked = afterPlay({ ...state, public: { ...state.public, ...last } }, play("v5", "points"));
+      const menu = asked.public.pending[0]!;
+      expect("actions" in menu.options && menu.options.actions).toContain("intervene");
+      const scored = scoredAnswers(rules, viewFor(asked, "sae"), "sae", QUIET, seededRandom(seed))!;
+      const best = (bad: boolean) => {
+        const those = scored.filter(
+          ({ answer }) => (answer.kind === "chooseAction" && answer.action === "intervene") === bad,
+        );
+        return Math.max(...those.map((s) => s.score));
+      };
+      expect(best(false)).toBeGreaterThan(best(true));
+    }
+  });
+
   it("weighs a draw that comes after a spend by the odds too", () => {
     const state = saeToPlay(2, ["v11", PLAIN]);
     const left = [1, 2, 3, 4, 5, 6];
