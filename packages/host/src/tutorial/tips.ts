@@ -39,7 +39,7 @@ export function stepTips(tips: Tips, after: After, frame: Frame, ruleset: Rulese
     })
     .map((w) => (tipOf(w.id).while === undefined ? w : { ...w, ...wordsOf(tipOf(w.id), frame, ruleset) }));
   // A tip that went out of date before the learner saw it has not been said: it may come at its next moment.
-  const unsaid = tips.waiting.filter((w) => !w.seen && outdated(w)).map((w) => w.id);
+  const unsaid = new Set(tips.waiting.filter((w) => !w.seen && outdated(w)).map((w) => w.id));
   const fired = after.tips.filter(
     (t) => !tips.said.includes(t.id) && triggerMatches(t.when, frame) && allHold(t.if ?? [], frame, ruleset),
   );
@@ -50,7 +50,7 @@ export function stepTips(tips: Tips, after: After, frame: Frame, ruleset: Rulese
     seen: false,
   }));
   const waiting = fresh.length === 0 ? kept : [...fresh, ...kept.filter((w) => !w.seen)];
-  const said = tips.said.filter((id) => !unsaid.includes(id));
+  const said = tips.said.filter((id) => !unsaid.has(id));
   return { said: [...said, ...fired.map((t) => t.id)], waiting: shown(waiting, frame) };
 }
 

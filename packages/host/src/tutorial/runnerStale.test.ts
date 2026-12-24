@@ -18,14 +18,13 @@ describe("a pick step clears once the card is picked (#1080)", () => {
 });
 
 describe("the opening's boxes clear once the learner has done what they ask", () => {
-  /** The box showing at each frame up to turn 1's first pick, the learner pressing OK on the goal. */
-  const boxes = (pick: Picker) => {
+  /** The box showing at each frame up to turn 1's first pick, the learner pressing OK on the goal unless `ok` is false. */
+  const boxes = (pick: Picker, ok = true) => {
     let runner = startTutorial(lesson);
     const shown: { box: string | null; asked: string | null; bids: (string | null)[]; placedBySae: boolean }[] = [];
     for (const frame of learnerFrames(pick, 200, lesson)) {
-      if (frame.decision?.kind === "chooseCard") break;
       let out = stepTutorial(runner, frame);
-      if (out.chapter?.id === "goal") out = okTutorial(out.runner, frame);
+      if (ok && out.chapter?.id === "goal") out = okTutorial(out.runner, frame);
       runner = out.runner;
       shown.push({
         box: out.coaching === null ? null : out.chapter!.id,
@@ -33,6 +32,7 @@ describe("the opening's boxes clear once the learner has done what they ask", ()
         bids: frame.events.flatMap((e) => (e.kind === "openingBid" ? [e.winner] : [])),
         placedBySae: frame.events.some((e) => e.kind === "influencePlaced" && e.side === "sae"),
       });
+      if (frame.decision?.kind === "chooseCard") break;
     }
     return shown;
   };
@@ -66,5 +66,25 @@ describe("the opening's boxes clear once the learner has done what they ask", ()
     expect(shown.find((s) => s.asked === "placeInfluence")!.box).toBe("placing");
     expect(theirs.length).toBeGreaterThan(0);
     for (const s of theirs) expect(s.box).toBeNull();
+  });
+
+  it("the placing and lead-card boxes come when SAE wins the bid and places first", () => {
+    const saeWins: Picker = (side, decision, answers) => {
+      if (decision.kind === "bidContingency") return (side === "sae" ? answers.at(-1) : answers[0])!;
+      return first(side, decision, answers);
+    };
+    const shown = boxes(saeWins);
+    expect(shown.some((s) => s.bids.includes("sae"))).toBe(true);
+    expect(shown.some((s) => s.asked === "openingOrder")).toBe(false);
+    expect(shown.find((s) => s.asked === "placeInfluence")!.box).toBe("placing");
+    expect(shown.at(-1)).toMatchObject({ box: "lead-card", asked: "chooseCard" });
+  });
+
+  it("a learner who bids without answering the goal still gets the placing and lead-card boxes", () => {
+    const shown = boxes(eventsFirst, false);
+    expect(shown.find((s) => s.asked === "bidContingency")!.box).toBe("goal");
+    expect(shown.find((s) => s.asked === "openingOrder")!.box).toBeNull();
+    expect(shown.find((s) => s.asked === "placeInfluence")!.box).toBe("placing");
+    expect(shown.at(-1)).toMatchObject({ box: "lead-card", asked: "chooseCard" });
   });
 });

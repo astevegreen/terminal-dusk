@@ -6,6 +6,7 @@ import { isRegionClosed, modifiedOps, placementCost, pointsBonus, techRaceCost }
 import type { Frame } from "../types.ts";
 import type { ActiveModifier, CardDef, PlayerView, Ruleset, Side, Step } from "@terminal-dusk/engine";
 
+type Cond = Extract<Step, { op: "if" }>["cond"];
 type Mod = Pick<ActiveModifier, "mod">;
 type Spend = { side: Side; amount: number; before: Mod[] };
 /** What a card's event does to points, in order: the modifiers it makes, and each spend with the modifiers before it. */
@@ -18,6 +19,13 @@ const fail = (why: string): never => {
 /** The card `id` in `ruleset`, or a throw. */
 export function cardIn(ruleset: Ruleset, id: string): CardDef {
   return ruleset.cards.find((c) => c.id === id) ?? fail(`the ruleset has no card ${id}.`);
+}
+
+/** Whether `cond`, a test in `card`'s event, holds when `playedBy` plays it with `markers` in force. */
+function condHolds(cond: Cond, card: CardDef, playedBy: Side, markers: ReadonlySet<string>): boolean {
+  if (cond.op === "has") return markers.has(cond.marker);
+  if (cond.op === "playedBy") return cond.side === playedBy;
+  return fail(`${card.id}'s event tests ${cond.op}, which a line can't read.`);
 }
 
 /**
@@ -37,14 +45,7 @@ function walk(card: CardDef, playedBy: Side, view: PlayerView): Walked {
       } else if (step.op === "spendPoints") {
         out.spends.push({ side: step.side, amount: step.amount, before: [...out.modifiers] });
       } else if (step.op === "if") {
-        const c = step.cond;
-        const holds =
-          c.op === "has"
-            ? markers.has(c.marker)
-            : c.op === "playedBy"
-              ? c.side === playedBy
-              : fail(`${card.id}'s event tests ${c.op}, which a line can't read.`);
-        run(holds ? step.then : (step.else ?? []));
+        run(condHolds(step.cond, card, playedBy, markers) ? step.then : (step.else ?? []));
       } else if (step.op !== "escalate") {
         fail(`${card.id}'s event has a ${step.op} step, which a line can't read.`);
       }
