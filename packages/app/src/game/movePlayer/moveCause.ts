@@ -62,10 +62,13 @@ type CauseOf = (event: InfluenceChanged) => MoveCause | null;
  * null when the card's own play names it. A card that has finished is no longer in play in `frame`, so what was in play
  * before it, and the events, tell a lead card from a reaction; with no frame before it, `frame` tells what it can.
  */
-function changeCause({ source: card, by }: InfluenceChanged, frame: Frame, before: Frame | null): MoveCause | null {
+function changeCause(event: InfluenceChanged, frame: Frame, before: Frame | null): MoveCause | null {
+  const { source: card, by } = event;
   if (by === frame.viewer) return { kind: "ownCard", card };
+  const told = frame.events.slice(0, frame.events.indexOf(event));
+  if (told.some((e) => e.kind === "triggerFired" && e.source === card)) return { kind: "reaction", card };
   const { inPlay, playsMade } = (before ?? frame).view.public;
-  const played = frame.events.some((event) => event.kind === "cardPlayed" && event.card === card);
+  const played = frame.events.some((e) => e.kind === "cardPlayed" && e.card === card);
   if (played || (inPlay.includes(card) && playsMade > 0)) return null;
   const picked = frame.events.some((e) => e.kind === "openingRevealed" && e.picks.some((pick) => pick.card === card));
   if (picked || inPlay.includes(card)) return { kind: "lead", card };

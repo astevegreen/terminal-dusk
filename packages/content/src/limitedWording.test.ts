@@ -5,7 +5,15 @@ import type { Step } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { FIRST_DECK_CARDS } from "./firstDeckRules.ts";
 import { wrongPhrases } from "./test/phrases.ts";
-import { limitWords, POINTS_SAID, spendPatterns, spendsIn, SWING_ONLY } from "./test/spendWords.ts";
+import {
+  limitWords,
+  POINTS_SAID,
+  spendPatterns,
+  spendsIn,
+  swapPatterns,
+  swapsIn,
+  SWING_ONLY,
+} from "./test/spendWords.ts";
 
 type Texts = { id: string; effect: unknown; text: { rules: string; playerText?: string | undefined } };
 
@@ -16,20 +24,19 @@ const LIMITED =
 /** What is wrong with how `card` says its spends' limits: "rules: missing", "player: false" and so on (phrases.ts). */
 function wrongLimits(card: Texts): string[] {
   const asksBoth = JSON.stringify(card.effect).includes('"who":"both"');
-  const said = spendsIn(card.effect)
-    .filter(({ step }) => limitWords(step) !== "")
-    .map((spend) => spendPatterns(spend, asksBoth));
-  const rules = wrongPhrases(
-    card.text.rules,
-    said.map((s) => s.rules),
-    LIMITED,
-  );
-  const player = wrongPhrases(
-    card.text.playerText ?? "",
-    said.map((s) => s.player),
-    LIMITED,
-  );
-  return [...rules.map((w) => `rules: ${w}`), ...player.map((w) => `player: ${w}`)];
+  const limited = spendsIn(card.effect).filter(({ step }) => limitWords(step) !== "");
+  const swaps = swapsIn(card.effect).filter(({ then }) => limitWords(then.step) !== "");
+  return (["rules", "player"] as const).flatMap((kind) => {
+    const text = (kind === "rules" ? card.text.rules : card.text.playerText) ?? "";
+    // A swap said in one phrase meets both its spends' needs; said in two, each spend needs its own.
+    const inOne = swaps.filter((swap) => swapPatterns(swap, asksBoth)[kind].test(text));
+    const met = new Set(inOne.flatMap(({ then, other }) => [then.step, other.step]));
+    const needed = [
+      ...inOne.map((swap) => swapPatterns(swap, asksBoth)[kind]),
+      ...limited.filter(({ step }) => !met.has(step)).map((spend) => spendPatterns(spend, asksBoth)[kind]),
+    ];
+    return wrongPhrases(text, needed, LIMITED).map((wrong) => `${kind}: ${wrong}`);
+  });
 }
 
 const spend = (fields: object): Step => ({ op: "spendPoints", side: "lio", amount: 2, ...fields }) as Step;
@@ -93,6 +100,43 @@ describe("the words of a spend's limits", () => {
     for (const wrong of [" in Ukraine", " in Poland or Ukraine"]) {
       expect(wrongLimits(said(wrong))).toEqual(["rules: missing", "rules: false", "player: missing", "player: false"]);
     }
+  });
+
+  // Second Chechen War, in the words the owner approved on 24 Dec 2026.
+  it("takes a swap of amounts by who played the card in one phrase, and fails a wrong amount, side or place", () => {
+    const at = (amount: number) => spend({ side: "sae", amount, in: { regions: ["eastern-europe-central-asia"] } });
+    const swap: Step = { op: "if", cond: { op: "playedBy", side: "lio" }, then: [at(1)], else: [at(2)] };
+    const where = "in Eastern Europe and Central Asia";
+    const rules = `SAE spends 2 points on one action ${where}, or 1 if LIO played this card.`;
+    const player = `Then SAE gets 2 points to use on one action ${where} (1 when LIO plays this).`;
+    expect(wrongLimits(card([swap], rules, player))).toEqual([]);
+    const each = `SAE gets 2 points to use on one action ${where}. When LIO plays this: SAE gets 1 point to use ${where}.`;
+    expect(wrongLimits(card([swap], rules, each))).toEqual([]);
+    const wrong: [string, string][] = [
+      ["2 points", "3 points"],
+      [" 1 if", " 2 if"],
+      ["(1 when", "(2 when"],
+      ["LIO", "SAE"],
+      ["SAE", "LIO"],
+      ["Eastern Europe and Central Asia", "Europe"],
+    ];
+    for (const [from, to] of wrong) {
+      if (rules.includes(from)) {
+        expect(wrongLimits(card([swap], rules.replace(from, to), player)), from).toContain("rules: missing");
+      }
+      if (player.includes(from)) {
+        expect(wrongLimits(card([swap], rules, player.replace(from, to))), from).toContain("player: missing");
+      }
+    }
+    // One amount alone, and a swap the effect lacks.
+    const bare = `SAE gets 2 points to use on one action ${where}.`;
+    expect(wrongLimits(card([swap], rules, bare))).toEqual(["player: missing"]);
+    expect(wrongLimits(card([at(2)], rules, player))).toEqual([
+      "rules: missing",
+      "rules: false",
+      "player: missing",
+      "player: false",
+    ]);
   });
 
   it("fails a text that gives a limit to a spend without one, beside a spend that has one", () => {

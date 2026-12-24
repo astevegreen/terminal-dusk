@@ -103,6 +103,21 @@ describe("the recap of a fixed change of influence", () => {
       expect(recap({}, { events: [...leads, ...play], plays: 2, decision: yourPlay })).toEqual([...THEIRS, ...PLAY]);
   });
 
+  it("tells the rival's lead and then its play after the viewer's last action, all in one frame", () => {
+    const events = [placed("lio", "w1"), theirs, played("s2"), changed("s2", "lio", "w1", -1)];
+    expect(recap({ cards: ["l1", "s1"], running: true }, { events, plays: 2, decision: yourPlay })).toEqual([
+      ...THEIRS,
+      "SAE played S2 for its event.",
+      "LIO lost 1 influence in Alderland.",
+    ]);
+  });
+
+  it("calls a change by a lead card's later reaction no lead, in the frame that revealed it", () => {
+    const fired: GameEvent = { kind: "triggerFired", visibility: "public", source: "s1", hook: "cardPlayed" };
+    const events = [revealed("s1", "l1"), played("l2"), fired, theirs];
+    expect(recap({}, { events, plays: 1 })).toBeNull();
+  });
+
   it("gives a change before the second lead's points to that lead, not to the one before it", () => {
     const events = [placed("lio", "w1"), theirs, spent("sae", 1), placed("sae", "e2")];
     const lines = recap({ cards: ["l1", "s1"], running: true }, { events, cards: ["s1"], running: true });

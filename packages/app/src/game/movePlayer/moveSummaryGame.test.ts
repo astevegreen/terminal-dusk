@@ -188,6 +188,7 @@ describe("the recap in a whole game", () => {
   it.each(
     [1, 2, 3, 5, 100].flatMap((size) => [
       { size, deck: "the first deck", ruleset: firstDeckRuleset },
+      // Three sizes for time; 2 and 5 passed when this was written (#1106).
       ...(size === 2 || size === 5 ? [] : [{ size, deck: "cards that change influence", ruleset: changing }]),
     ]),
   )(

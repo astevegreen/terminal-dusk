@@ -198,8 +198,12 @@ and Escalation moves (`packages/content/src/playerText.test.ts` checks them). It
   _LIO gets 1 point to use._ / _LIO gets 2 points to use on one action._ / a further one, _LIO gets 1 more point to
   use._ / at the end of the turn, _LIO gets 1 point for placing influence._ Never "spends 1 point".
 - A spend with limits: _LIO gets 2 points to use on one action in Poland or Ukraine._ / _LIO gets 3 points for placing
-  influence in Europe, at most 1 in each country._ / _..., at no added cost where SAE is in control._
-- A fixed change of influence: _LIO gains 2 influence in Poland._ / _SAE loses 1 influence in Ukraine._
+  influence in Europe, at most 1 in each country._ / _..., at no added cost where SAE is in control._ A swap by who
+  played it comes last: _... in Eastern Europe and Central Asia (1 when LIO plays this)._
+- A fixed change of influence: _LIO adds 2 influence in Poland._ / _SAE loses 1 influence in Ukraine._ The short
+  forms of the approved Era 1 cards read too (`packages/content/src/test/fixedSaid.ts`): _LIO adds 2 influence in Ukraine
+  and 1 in Kazakhstan_, _1 each in Estonia and Georgia_, _adds 3 there_, _adds 1 more_, _loses 2 influence in Serbia (or
+  all it has)_, _each side adds_, and, for the side that played or chose, _it adds_ or _that side adds_.
 - A choice: _SAE chooses whether to protest._ then _Yes: ... No: ..._; a choice for both sides: _Both sides secretly
   choose whether to ratify._ A step after the answers that happens whatever the answer starts _Either way,_ (or
   _Whatever the draw,_ after a draw, _Whoever plays this,_ after a _When LIO plays this:_ step), so it never reads as

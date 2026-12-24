@@ -6,7 +6,7 @@ import { controller, createGame, hiddenPart, reconstruct, viewFor } from "./inde
 import type { GameEvent, GameState, Side, Step } from "./index.ts";
 import { deepFreeze } from "./test/deepFreeze.ts";
 import { answerYesNo, choose, ifYes, marker, markers, playAnswers, ruleset } from "./test/game.ts";
-import { sideCard, startAtPlay, startGame, withCards } from "./test/game.ts";
+import { applied, openWith, playAnswer, sideCard, startAtPlay, startGame, withCards } from "./test/game.ts";
 import { startProgram } from "./stack.ts";
 import { credMap } from "./test/credibility.ts";
 import { mapSetup } from "./test/map.ts";
@@ -105,6 +105,21 @@ describe("addInfluence and removeInfluence", () => {
     expect(changes(answerYesNo(run(steps).state, true).events)).toEqual(["lio delta 1"]);
     expect(changes(answerYesNo(run(steps).state, false).events)).toEqual(["sae echo -1"]);
   });
+
+  it.each(["cardPlayed", "turnEnd"] as const)(
+    "runs in a %s reaction, for the card that set it and its player",
+    (hook) => {
+      const set: Step = { op: "trigger", hook, do: [add("lio", "delta", 1)], duration: { kind: "turnEnd" } };
+      const rs = withCards(sideCard("l1", 2, [set]));
+      const opened = openWith(startGame(2, 1, rs, mapSetup()), "l1", "s1", rs).state;
+      const lio = applied(opened, playAnswer(opened, "lio", "l2", "event"), rs);
+      const sae = applied(lio.state, playAnswer(lio.state, "sae", "s2", "event"), rs);
+      const made = [lio, sae].map(({ events }) => events.filter((e) => e.kind === "influenceChanged"));
+      const change = { side: "lio", country: "delta", change: 1, source: "l1", by: "lio" };
+      const once = [expect.objectContaining(change)];
+      expect(made).toEqual(hook === "cardPlayed" ? [once, once] : [[], once]);
+    },
+  );
 
   it("each side's view and the rest of the state give the whole state back in the middle of its card", () => {
     const { state } = run([add("lio", "delta", 2), choose("a"), marker("end")]);

@@ -200,8 +200,8 @@ export function moveSummary(
   // What a card of the viewer's changed with nobody choosing is no action of theirs: it starts and ends no move.
   const makesMove = (event: GameEvent) => MOVE_KINDS.has(event.kind) && (chosen(event) || actedBy(event) !== viewer);
   const own = events.findIndex((event) => makesMove(event) && actedBy(event) === viewer);
-  const starts = answer < 0 ? lead : answer;
-  const after = own >= 0 && own < starts;
+  const starts = Math.min(...[lead, answer].filter((at) => at > own));
+  const after = own >= 0 && starts < Infinity;
   if (ownPlay && !(after && starts === lead) && actor(events) === viewer) return null;
   const trail = after ? events.slice(starts) : events;
   // A move is its first event's side's: one that began with the viewer's own event (a card of theirs whose event then

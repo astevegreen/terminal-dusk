@@ -1,25 +1,12 @@
 // #1106, plan step 3c: a card that adds or removes influence says it, side, amount and country, in its rules text and
-// its player text, in one form (fixedWords.ts), and no text claims a change the effect lacks. Every card of the game is
-// checked; no real card has such a step yet, so test cards prove the check. rulesInOrder.test.ts ties each change to
+// its player text (fixedWords.ts), and no text claims a change the effect lacks. Every card of the game is
+// checked; no real card has such a step yet, so test cards prove the check, and fixedWordingEra1.test.ts tries the approved sentences. rulesInOrder.test.ts ties each change to
 // its branch.
 import type { Step } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { FIRST_DECK_CARDS } from "./firstDeckRules.ts";
-import { FIXED_CLAIMS, fixedIn, fixedPatterns } from "./test/fixedWords.ts";
-import { wrongPhrases } from "./test/phrases.ts";
-
-type Texts = { id: string; effect: unknown; text: { rules: string; playerText?: string | undefined } };
-
-/** What is wrong with how `card` says its fixed steps: "rules: missing", "player: false" and so on (phrases.ts). */
-function wrongFixed(card: Texts): string[] {
-  const asksBoth = JSON.stringify(card.effect).includes('"who":"both"');
-  const patterns = fixedIn(card.effect).map((step) => fixedPatterns(step, asksBoth));
-  return (["rules", "player"] as const).flatMap((kind) => {
-    const text = (kind === "rules" ? card.text.rules : card.text.playerText) ?? "";
-    const needed = patterns.map((p) => p[kind]);
-    return wrongPhrases(text, needed, FIXED_CLAIMS[kind]).map((wrong) => `${kind}: ${wrong}`);
-  });
-}
+import { wrongFixed } from "./test/fixedWords.ts";
+import type { Texts } from "./test/fixedWords.ts";
 
 const add = (side: "lio" | "sae", country: string, amount: number): Step => ({
   op: "addInfluence",
@@ -47,14 +34,14 @@ describe("the words of a fixed change of influence", () => {
   it("reads as the templates in deck-plan.md say", () => {
     const steps = [add("lio", "poland", 2), remove("sae", "ukraine", 1)];
     const rules = "Add 2 LIO influence in Poland. Remove 1 SAE influence from Ukraine.";
-    const player = "LIO gains 2 influence in Poland and SAE loses 1 influence in Ukraine.";
+    const player = "LIO adds 2 influence in Poland and SAE loses 1 influence in Ukraine.";
     expect(wrongFixed(card(steps, rules, player))).toEqual([]);
   });
 
   it("fails a text that leaves the change out, or gives another side, amount, country or direction", () => {
     const steps = [add("lio", "poland", 2)];
     const rules = "Add 2 LIO influence in Poland.";
-    const player = "LIO gains 2 influence in Poland.";
+    const player = "LIO adds 2 influence in Poland.";
     expect(wrongFixed(card(steps, "Nothing happens.", "Nothing happens."))).toEqual([
       "rules: missing",
       "player: missing",
@@ -75,18 +62,18 @@ describe("the words of a fixed change of influence", () => {
 
   it("fails a text that claims a change the effect lacks, or says one twice", () => {
     const rules = "Add 1 LIO influence in Poland.";
-    const player = "LIO gains 1 influence in Poland.";
+    const player = "LIO adds 1 influence in Poland.";
     expect(wrongFixed(card([], rules, player))).toEqual(["rules: false", "player: false"]);
     const twice = card([add("lio", "poland", 1)], `${rules} ${rules}`, `${player} ${player}`);
     expect(wrongFixed(twice)).toEqual(["rules: false", "player: false"]);
   });
 
   it("takes a role for the side in the player text only on a card that asks both sides", () => {
-    const step = remove("lio", "poland", 1);
+    const steps = [remove("lio", "poland", 1), remove("sae", "poland", 1)];
     const both = { op: "choose", who: "both", decision: { kind: "yesNo" }, bind: "a" } as Step;
-    const rules = "Remove 1 LIO influence from Poland.";
+    const rules = "Remove 1 LIO influence from Poland. Remove 1 SAE influence from Poland.";
     const role = "The side that refused loses 1 influence in Poland.";
-    expect(wrongFixed(card([both, step], rules, role))).toEqual([]);
-    expect(wrongFixed(card([step], rules, role))).toContain("player: missing");
+    expect(wrongFixed(card([both, ...steps], rules, role))).toEqual([]);
+    expect(wrongFixed(card(steps, rules, role))).toContain("player: missing");
   });
 });

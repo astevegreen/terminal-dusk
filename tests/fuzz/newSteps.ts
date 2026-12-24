@@ -1,6 +1,6 @@
 // TEST-ONLY FIXTURES, never game content: the fuzz cards with the card overhaul's new steps (#1106, plan step 3),
 // which no real card uses yet: points limited to regions or countries, and points that only place influence, at most
-// once per country or at a flat cost; and influence added to or removed from a named country. A ruleset of its own, so
+// once per country or at a flat cost; and influence added to or removed from a named country, by a reaction too. A ruleset of its own, so
 // the games other suites record keep their decisions.
 // They name the content test map's regions and countries, and one country it lacks.
 import type { Ruleset, Side, Step } from "@terminal-dusk/engine";
@@ -29,7 +29,15 @@ function newStepsOf(i: number): Step[] {
     case 6:
       return [{ ...spend, amount: 2, in: { countries: ["nowhere"] } }];
     case 7:
-      return [{ op: "addInfluence", side, country: "test-c1", amount: 1 + (i % 3) }];
+      return [
+        { op: "addInfluence", side, country: "test-c1", amount: 1 + (i % 3) },
+        {
+          op: "trigger",
+          hook: "cardPlayed",
+          do: [{ op: "removeInfluence", side, country: "test-c1", amount: 1 }],
+          duration: { kind: "turnEnd" },
+        },
+      ];
     case 8:
       return [
         { op: "removeInfluence", side, country: "test-c1", amount: 2 },
@@ -40,7 +48,10 @@ function newStepsOf(i: number): Step[] {
         {
           op: "trigger",
           hook: "turnEnd",
-          do: [{ ...spend, amount: 1, in: { regions: ["test-c"] } }],
+          do: [
+            { ...spend, amount: 1, in: { regions: ["test-c"] } },
+            { op: "addInfluence", side, country: "test-c2", amount: 1 },
+          ],
           duration: { kind: "turnEnd" },
         },
       ];
