@@ -1,6 +1,6 @@
 // The recap of the rival's moves in a whole game on the six-region map, from the engine's own events: every draw behind an
 // intervention or a realignment is told once, with its result (owner, 24 Dec 2026).
-import type { GameEvent } from "@terminal-dusk/engine";
+import type { GameEvent, Side } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { firstDeckCardName, firstDeckRuleset, sixRegionMapConfig } from "@terminal-dusk/host/first-deck";
 import { describe, expect, it } from "vitest";
@@ -12,16 +12,17 @@ import { eraText, mapNames } from "../../displayText.ts";
 import { causeIn, causesOf, same } from "./moveCause.ts";
 import { recapLines } from "./moveNotes.ts";
 import { receive, start } from "./moveQueue.ts";
+import type { MoveState } from "./moveQueue.ts";
 import { moveSummary } from "./moveSummary.ts";
 import type { MoveCause } from "./moveSummary.ts";
 
 const WHOLE_GAMES_MS = 60_000;
 
-/** Every frame LIO's screen gets in one whole game against a scripted AI. */
-async function wholeGame(gameSeed: string): Promise<Frame[]> {
+/** Every frame `human`'s screen gets in one whole game against a scripted AI. */
+async function wholeGame(gameSeed: string, human: Side = "lio"): Promise<Frame[]> {
   const standIn = standInAi();
   const session = createVsAiSession({
-    human: "lio",
+    human,
     gameSeed,
     aiSeed: 7,
     clock: () => 1_700_000_000_000,
@@ -105,7 +106,7 @@ describe("the recap in a whole game", () => {
     WHOLE_GAMES_MS,
   );
 
-  /** What each of SAE's placements and points came from, frame by frame: a placement answers the card that ran before
+  /** What each placement and points came from, frame by frame: a placement answers the card that ran before
    *  its frame, and points are spent on the one running after it. */
   const truth = (frames: readonly Frame[]): Map<GameEvent, MoveCause | null> => {
     const from = new Map<GameEvent, MoveCause | null>();
@@ -116,7 +117,7 @@ describe("the recap in a whole game", () => {
       }
     return from;
   };
-  /** `frames` as an online game's polls bring them: `size` steps in one frame, ending at each decision of LIO's. */
+  /** `frames` as an online game's polls bring them: `size` steps in one frame, ending at each decision of the player's. */
   const polled = (frames: readonly Frame[], size: number): Frame[] => {
     const polls: Frame[] = [];
     let events: GameEvent[] = [];
@@ -130,21 +131,24 @@ describe("the recap in a whole game", () => {
     return polls;
   };
 
-  /** What is wrong with the causes given for SAE's part of a move: another card's name, or points of LIO's card or of a
-   *  lead card told as a play of SAE's. */
-  const wrongIn = (state: ReturnType<typeof start>, from: ReturnType<typeof truth>): string[] => {
+  /** What is wrong with the causes given for the rival's part of a move: another card's name, or none where a card that
+   *  no event of the move names did it. */
+  const wrongIn = (state: MoveState, from: ReturnType<typeof truth>, rival: Side): string[] => {
     const causes = causesOf(state.move, state.shown);
-    const events = [
-      ...(state.move?.before ?? state.shown).events,
-      ...(state.move?.frames ?? []).flatMap((f) => f.events),
-    ];
-    return events.flatMap((event) => {
+    const events = [state.move?.before ?? state.shown, ...(state.move?.frames ?? [])].flatMap((f) => f.events);
+    return events.flatMap((event, at) => {
       const real = from.get(event);
       const told = causes.get(event);
-      if (real === undefined || !("side" in event) || event.side !== "sae" || told?.kind === "unsure") return [];
-      const unnamed = told === undefined && (event.kind !== "pointsSpent" || real === null || real.kind === "reaction");
-      return unnamed || same(real, told ?? null) ? [] : [`${event.kind}: ${told?.card}, not ${real?.card}`];
+      if (real === undefined || !("side" in event) || event.side !== rival || told?.kind === "unsure") return [];
+      const named = events.slice(0, at).some((e) => e.kind === "triggerFired" && e.source === real?.card);
+      const right = told === undefined ? real === null || named : same(real, told);
+      return right ? [] : [`${event.kind}: ${told?.card}, not ${real?.card}`];
     });
+  };
+  const unsureIn = ({ move, shown }: MoveState, rival: Side): number => {
+    const causes = causesOf(move, shown);
+    const events = (move?.frames ?? []).flatMap((f) => f.events);
+    return events.filter((e) => "side" in e && e.side === rival && causes.get(e)?.kind === "unsure").length;
   };
 
   it.each([1, 2, 3, 5, 100])(
@@ -152,8 +156,12 @@ describe("the recap in a whole game", () => {
     async (size) => {
       const wrong: string[] = [];
       let unsure = 0;
-      for (const seed of ["six-region-lio", "recap-2", "recap-3", "recap-4"]) {
-        const frames = await wholeGame(seed);
+      const games = ["six-region-lio", "recap-2", "recap-3", "recap-4"].flatMap((seed) =>
+        (["lio", "sae"] as const).map((human) => ({ seed, human })),
+      );
+      for (const { seed, human } of games) {
+        const rival = human === "lio" ? "sae" : "lio";
+        const frames = await wholeGame(seed, human);
         const from = truth(frames);
         const polls = polled(frames, size);
         const opts = { pace: "live", walks: false, instant: true } as const;
@@ -165,11 +173,9 @@ describe("the recap in a whole game", () => {
           if (at > 0) {
             state = receive(state, poll, opts);
             seen.push(state);
-            const causes = causesOf(state.move, state.shown);
-            const theirs = (e: GameEvent) => "side" in e && e.side === "sae" && causes.get(e)?.kind === "unsure";
-            unsure += (state.move?.frames ?? []).flatMap((f) => f.events).filter(theirs).length;
+            unsure += unsureIn(state, rival);
           }
-          wrong.push(...seen.flatMap((s) => wrongIn(s, from).map((line) => `${seed} ${poll.seq} ${line}`)));
+          wrong.push(...seen.flatMap((s) => wrongIn(s, from, rival).map((l) => `${seed} ${human} ${poll.seq} ${l}`)));
         }
       }
       expect([...new Set(wrong)]).toEqual([]);

@@ -120,9 +120,11 @@ describe("the recap while the rival's side of a card acts", () => {
     side,
     amount,
   });
-  /** `frame` with `card` in play, picked by `by`, and the programs of `sources` waiting, the last on top. */
-  const during = (frame: Frame, card: string | null, by: Side, sources: string[] = []): Frame => {
-    const stack = sources.map((source) => ({ kind: "program" as const, steps: [], next: 0, vars: [], source }));
+  /** `frame` with `card` in play, picked by `by`, and the programs of `sources` waiting, the last on top; each gives points,
+   *  unless it only `asks`. */
+  const during = (frame: Frame, card: string | null, by: Side, sources: string[] = [], asks = false): Frame => {
+    const steps = asks ? [] : [{ op: "spendPoints" as const, side: "sae" as const, amount: 1 }];
+    const stack = sources.map((source) => ({ kind: "program" as const, steps, next: 0, vars: [], source }));
     const inPlay = card === null ? { inPlay: [], inPlayBy: [] } : { inPlay: [card], inPlayBy: [by] };
     return { ...frame, view: { ...frame.view, public: { ...frame.view.public, ...inPlay, stack, playsMade: 2 } } };
   };
@@ -179,12 +181,13 @@ describe("the recap while the rival's side of a card acts", () => {
   });
 
   /** `frame` while the lead cards resolve: `picks` still in play, the first one's program running. */
-  const leading = (frame: Frame, picks: { by: Side; card: string }[]): Frame => {
+  const leading = (frame: Frame, picks: { by: Side; card: string }[], asks = false): Frame => {
     const { view } = during(
       frame,
       null,
       "lio",
       picks.slice(0, 1).map((p) => p.card),
+      asks,
     );
     const inPlay = { inPlay: picks.map((p) => p.card), inPlayBy: picks.map((p) => p.by), playsMade: 0 };
     return { ...frame, view: { ...view, public: { ...view.public, ...inPlay } } };
@@ -239,5 +242,25 @@ describe("the recap while the rival's side of a card acts", () => {
     await settle(asked);
     await settle(during(moved(asked, [spent("sae", 1), placed("sae", "e2")]), null, "lio"));
     expect(recap()).toContain("For SAE: Dunmoor +1.");
+  });
+
+  it("keeps the recap away on a screen reopened after the player's own card placed for the rival", async () => {
+    const opened = during(moved(quiet(), [placed("sae", "e1")]), "c1", "lio", ["c1"]);
+    await settle(opened);
+    expect(recap()).toBeNull();
+    await settle(during(moved(opened, [placed("sae", "e2")]), "c1", "lio", ["c1"]));
+    expect(recap()).toBeNull();
+  });
+
+  it.each([
+    ["the player's, after the rival's", [theirs, mine]],
+    ["the rival's, after the player's", [mine, theirs]],
+  ] as const)("names no card when one frame ends on a lead card that has given nothing: %s", async (_, picks) => {
+    const reveal: GameEvent = { kind: "openingRevealed", visibility: "public", picks: [...picks] };
+    const from = await withRecap("lio");
+    const all = moved(from, [reveal, spent("sae", 1), placed("sae", "e2")], { ...yesNo, id: "asks" });
+    await settle(leading(all, [picks[1]], true));
+    expect(recap()).toContain("For SAE: Dunmoor +1.");
+    expect(recap()).not.toContain("lead card");
   });
 });

@@ -22,6 +22,18 @@ export function causeIn({ view, viewer }: Frame): MoveCause | null {
 /** Whether both are the same card acting in the same way, or both nothing. */
 export const same = (a: MoveCause | null, b: MoveCause | null): boolean => a?.kind === b?.kind && a?.card === b?.card;
 
+/** Whether the card running in `frame` has surely given points: it is at the step that does, or past one. */
+function hasGiven({ view }: Frame): boolean {
+  const { stack } = view.public;
+  const own = stack.slice(
+    Math.max(
+      0,
+      stack.findLastIndex((block) => block.kind === "program"),
+    ),
+  );
+  return own.some(({ steps, next }) => steps.slice(0, next + 1).some((step) => step.op === "spendPoints"));
+}
+
 const UNSURE: MoveCause = { kind: "unsure", card: null };
 
 /** The draws before points a card gives: they are that card's, not the last one's. */
@@ -64,7 +76,8 @@ function stretchesOf({ events, viewer }: Frame, first: Omit<Stretch, "events">):
 }
 
 /** Labels a stretch that ended with `to` running. Points are given by the card then running, so what comes before the
- *  first ones is the end of what ran at the start, and what comes after the last ones is what runs at the end. */
+ *  first ones is the end of what ran at the start, and what comes after the last ones is what runs at the end, when
+ *  that has given any (`to`, else null). */
 function labelStretch({ events, from, only, between }: Stretch, to: MoveCause | null, causes: Causes): void {
   const isSpent = (event: GameEvent) => event.kind === "pointsSpent";
   const withDraws = (at: number): number => {
@@ -91,10 +104,13 @@ function label(frame: Frame, before: Frame | null, causes: Causes): void {
   // One lead card follows the other, and one waiting reaction the next, with no event between them.
   const leads = before !== null && before.view.public.playsMade === 0;
   const only = before !== null && was?.kind !== "reaction" && !leads && (now === null || same(was, now));
-  const stretches = stretchesOf(frame, { from: was, only, between: UNSURE });
+  const given = hasGiven(frame) ? now : null;
+  // A screen can open past the points: with none in the stretch, those of the card running came before it.
+  const opened = frame.events.some((event) => event.kind === "pointsSpent") ? UNSURE : (given ?? UNSURE);
+  const stretches = stretchesOf(frame, { from: before === null ? opened : was, only, between: UNSURE });
   const end = stretches.at(-1)!;
   if (before !== null && stretches.length === 1 && same(was, now)) end.only = true;
-  for (const stretch of stretches) labelStretch(stretch, stretch === end ? now : null, causes);
+  for (const stretch of stretches) labelStretch(stretch, stretch === end ? given : null, causes);
 }
 
 /**
