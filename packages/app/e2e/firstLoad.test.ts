@@ -86,6 +86,7 @@ describe("the first page load (#1031)", () => {
   it.each([
     "@terminal-dusk/host",
     "@terminal-dusk/host/first-deck",
+    "@terminal-dusk/host/card-details",
     "@terminal-dusk/content",
     "@terminal-dusk/content/first-deck",
     "@terminal-dusk/ai",
