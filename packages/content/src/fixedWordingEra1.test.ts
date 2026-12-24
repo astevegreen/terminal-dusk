@@ -69,8 +69,8 @@ const APPROVED: readonly (readonly [string, Step[], string])[] = [
   ],
   [
     "Kosovo War 1999",
-    [lose("sae", "serbia", 2), add("lio", "serbia", 3), ...asks("sae", [add("sae", "serbia", 1)])],
-    "SAE loses 2 influence in Serbia (or all it has), and LIO adds 3 there. Then SAE chooses whether to race for the airport. Yes: SAE adds 1 influence in Serbia. No: SAE gets 1 point to use. Either way, Lasting: Kosovo War.",
+    [lose("sae", "serbia", 2), add("lio", "serbia", 3), ...asks("sae", [add("sae", "serbia", 2)])],
+    "SAE loses 2 influence in Serbia (or all it has), and LIO adds 3 there and gets 1 point to use. Then SAE chooses whether to race for the airport. Yes: SAE adds 2 influence in Serbia. No: SAE gets 1 point to use. Either way, Lasting: Kosovo War.",
   ],
   [
     "Cuba's Special Period 1993",
@@ -89,8 +89,8 @@ const APPROVED: readonly (readonly [string, Step[], string])[] = [
   ],
   [
     "Taiwan Strait Crisis 1996",
-    asks("lio", [], [lose("lio", "taiwan", 1), add("sae", "taiwan", 2)]),
-    "Escalation rises by 1. Then LIO chooses whether to send the carriers. Yes: SAE gets 3 points to use on one action. No: LIO loses 1 influence in Taiwan, and SAE adds 2 there.",
+    asks("lio", [], [lose("lio", "taiwan", 1), add("sae", "taiwan", 3)]),
+    "Escalation rises by 1. Then LIO chooses whether to send the carriers. Yes: SAE gets 2 points to use on one action. No: LIO loses 1 influence in Taiwan, and SAE adds 3 there.",
   ],
   [
     "Korean Nuclear Crisis 1994",
@@ -108,7 +108,7 @@ const APPROVED: readonly (readonly [string, Step[], string])[] = [
   [
     "Asian Financial Crisis 1997",
     asksBoth((side) => [add(side, "south-korea", 3)]),
-    "Both sides secretly choose whether to bail out South Korea. Bail out: that side adds 3 influence there. Refuse: that side gets 2 points to use on one action.",
+    "Both sides secretly choose whether to bail out South Korea. Bail out: that side adds 3 influence there. Refuse: that side gets 1 point to use.",
   ],
   [
     "Srebrenica and Dayton 1995",
@@ -118,9 +118,9 @@ const APPROVED: readonly (readonly [string, Step[], string])[] = [
   [
     "South Africa Votes 1994",
     asksBoth((side) => [
-      { op: "if", cond: { op: "atLeast", var: "d", value: 4 }, then: [add(side, "south-africa", 3)] },
+      { op: "if", cond: { op: "atLeast", var: "d", value: 3 }, then: [add(side, "south-africa", 3)] },
     ]),
-    "Both sides secretly choose whether to court the new government. Then draw from the playing side's deck. Court: on 4 or more, that side adds 3 influence in South Africa. Hold back: that side gets 2 points for placing influence.",
+    "Both sides secretly choose whether to court the new government. Then draw from the playing side's deck. Court: on 3 or more, that side adds 3 influence in South Africa. Hold back: that side gets 1 point to use.",
   ],
   [
     "Embassy Bombings 1998",
