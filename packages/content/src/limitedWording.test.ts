@@ -91,7 +91,7 @@ describe("the words of a spend's limits", () => {
     expect(wrongLimits(said(" in Poland"))).toEqual([]);
     expect(wrongLimits(said(""))).toEqual(["rules: missing", "player: missing"]);
     for (const wrong of [" in Ukraine", " in Poland or Ukraine"]) {
-      expect(wrongLimits(said(wrong))).toEqual(["rules: missing", "player: missing", "rules: false", "player: false"]);
+      expect(wrongLimits(said(wrong))).toEqual(["rules: missing", "rules: false", "player: missing", "player: false"]);
     }
   });
 
