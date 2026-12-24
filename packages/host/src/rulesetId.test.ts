@@ -1,13 +1,13 @@
 // The ruleset id (rulesetId.ts): it moves with everything that decides how a game goes, and never with words alone, so
 // a card change cannot be released under the id of the games already saved or being played.
+import { FIRST_DECK_CARDS, cardDef } from "@terminal-dusk/content/first-deck";
 import { ENGINE_VERSION } from "@terminal-dusk/engine";
 import type { CardDef } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
-import { cardDef } from "./era1.ts";
-import { FIRST_DECK_CARDS, FIRST_DECK_RULESET, FIRST_DECK_SETUPS } from "./firstDeckRules.ts";
+import { FIRST_DECK_SETUPS, firstDeckRuleset } from "./firstDeck.ts";
 import { canonicalJson, rulesetIdOf } from "./rulesetId.ts";
 
-const { cards } = FIRST_DECK_RULESET;
+const { cards } = firstDeckRuleset;
 const idOf = (defs: readonly CardDef[], setups: readonly unknown[] = FIRST_DECK_SETUPS) =>
   rulesetIdOf("first-deck", defs, setups);
 /** The first deck's id with its first card changed. */
@@ -18,15 +18,15 @@ const idWithBase = (change: object) =>
 
 describe("the first deck's ruleset id", () => {
   it("names the deck, the engine version and the content", () => {
-    expect(FIRST_DECK_RULESET.id).toBe(idOf(cards));
-    expect(FIRST_DECK_RULESET.id).toMatch(new RegExp(`^first-deck-${ENGINE_VERSION}-[0-9a-f]{12}$`));
+    expect(firstDeckRuleset.id).toBe(idOf(cards));
+    expect(firstDeckRuleset.id).toMatch(new RegExp(`^first-deck-${ENGINE_VERSION}-[0-9a-f]{12}$`));
   });
 
   it("stays the same when only words change: names, rules text, history and art", () => {
     const reworded = FIRST_DECK_CARDS.map((card) =>
       cardDef({ ...card, text: { ...card.text, name: "New", rules: "New.", history: "New.", art: "art/new" } }),
     );
-    expect(idOf(reworded)).toBe(FIRST_DECK_RULESET.id);
+    expect(idOf(reworded)).toBe(firstDeckRuleset.id);
   });
 
   it("stays the same when the names on the map or of the tech steps change", () => {
@@ -37,14 +37,14 @@ describe("the first deck's ruleset id", () => {
       return "New";
     }) as unknown[];
     expect(renamed).toBeGreaterThan(0);
-    expect(idOf(cards, setups)).toBe(FIRST_DECK_RULESET.id);
+    expect(idOf(cards, setups)).toBe(firstDeckRuleset.id);
   });
 
   it("changes with any card's effect", () => {
     const ids = cards.map((card, at) =>
       idOf(cards.with(at, { ...card, effect: [...card.effect, { op: "escalate", by: 1 }] })),
     );
-    expect(new Set([FIRST_DECK_RULESET.id, ...ids]).size).toBe(cards.length + 1);
+    expect(new Set([firstDeckRuleset.id, ...ids]).size).toBe(cards.length + 1);
   });
 
   it("changes with a card's points, side, era or once-only flag", () => {
@@ -55,12 +55,12 @@ describe("the first deck's ruleset id", () => {
       idWithFirst({ era: "era-9" }),
       idOf(cards.map((card, at) => (at > 0 ? card : withFlag(card)))),
     ];
-    expect(new Set([FIRST_DECK_RULESET.id, ...ids]).size).toBe(5);
+    expect(new Set([firstDeckRuleset.id, ...ids]).size).toBe(5);
   });
 
   it("changes when a card joins, leaves or moves in the deck", () => {
     const ids = [idOf(cards.slice(1)), idOf([...cards, { ...cards[0]!, id: "new" }]), idOf([...cards].reverse())];
-    expect(new Set([FIRST_DECK_RULESET.id, ...ids]).size).toBe(4);
+    expect(new Set([firstDeckRuleset.id, ...ids]).size).toBe(4);
   });
 
   it("changes with a game's length, plays, hand size or map", () => {
@@ -72,7 +72,7 @@ describe("the first deck's ruleset id", () => {
       idWithBase({ handSize: 6 }),
       idOf(cards, FIRST_DECK_SETUPS.with(-1, harder as never)),
     ];
-    expect(new Set([FIRST_DECK_RULESET.id, ...ids]).size).toBe(5);
+    expect(new Set([firstDeckRuleset.id, ...ids]).size).toBe(5);
   });
 });
 

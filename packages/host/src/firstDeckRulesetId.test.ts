@@ -1,9 +1,15 @@
-// The first deck's ruleset id covers the setups in FIRST_DECK_SETUPS (content's rulesetId.ts). The configs here are put
+// The first deck's ruleset id covers the setups in FIRST_DECK_SETUPS (rulesetId.ts). The configs here are put
 // together in code, so this checks that each shipped game starts from exactly those parts: a number changed anywhere
 // else would change the game and keep the id.
-import { ERA_1_CARDS, FIRST_DECK_SETUPS } from "@terminal-dusk/content/first-deck";
+import { ERA_1_CARDS } from "@terminal-dusk/content/first-deck";
 import { describe, expect, it } from "vitest";
-import { era1FreeConfig, firstDeckConfig, scenario2025To2027Config, sixRegionMapConfig } from "./firstDeck.ts";
+import {
+  FIRST_DECK_SETUPS,
+  era1FreeConfig,
+  firstDeckConfig,
+  scenario2025To2027Config,
+  sixRegionMapConfig,
+} from "./firstDeck.ts";
 import { sixRegionMap } from "./homeData.ts";
 
 const [base, free, future, map] = FIRST_DECK_SETUPS;

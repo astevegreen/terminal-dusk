@@ -256,7 +256,7 @@ type Step =
   // plus the other atomic steps
 ```
 
-- The content that decides play is hashed in a canonical form, and the hash is part of the ruleset ID (`packages/content/src/rulesetId.ts`): the cards' rules in deck order and the shipped games' setups with their map. Words (names, card text, history, art) are left out, so changing them keeps the ID. Any mod changes the hash, so modded games are automatically unranked.
+- The content that decides play is hashed in a canonical form, and the hash is part of the ruleset ID (`packages/host/src/rulesetId.ts`): the cards' rules in deck order and the shipped games' setups with their map. Words (names, card text, history, art) are left out, so changing them keeps the ID. Any mod changes the hash, so modded games are automatically unranked.
 - Every card ships with at least one test that plays it and checks the result.
 - Mods are checked by the same schemas on client and server, with size limits and the engine's step budget.
 - Names, map layout and terminology are original. "Twilight Struggle" never appears in content or store metadata.

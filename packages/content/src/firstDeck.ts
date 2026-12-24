@@ -5,7 +5,7 @@ export type { Card } from "./era1.ts";
 export { ERA_2_CARDS } from "./era2Files.ts";
 export { ERA_3_CARDS } from "./era3Files.ts";
 export { FUTURE_CARDS } from "./futureFiles.ts";
-export { FIRST_DECK_CARDS, FIRST_DECK_RULESET, FIRST_DECK_SETUPS, cardName } from "./firstDeckRules.ts";
+export { FIRST_DECK_CARDS, FIRST_DECK_RULESET, cardName } from "./firstDeckRules.ts";
 export { FIRST_DECK_SCENARIO } from "./firstDeckScenario.ts";
 export { ERA_1_FREE_SCENARIO } from "./eraOneFreeScenario.ts";
 export { SCENARIO_2025_2027 } from "./scenario2025To2027.ts";

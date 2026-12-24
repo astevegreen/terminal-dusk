@@ -11,8 +11,9 @@ export function canonicalJson(value: unknown): string {
   if (value === null || typeof value !== "object") return JSON.stringify(value) ?? "null";
   const entries = Object.entries(value)
     .filter(([, v]) => v !== undefined)
-    .sort(([a], [b]) => (a < b ? -1 : Number(a > b)));
-  return `{${entries.map(([key, v]) => `${JSON.stringify(key)}:${canonicalJson(v)}`).join(",")}}`;
+    .sort(([a], [b]) => (a < b ? -1 : Number(a > b)))
+    .map(([key, v]) => `${JSON.stringify(key)}:${canonicalJson(v)}`);
+  return `{${entries.join(",")}}`;
 }
 
 /** A copy of `value` without any `name` key, at any depth: a setup's region, country and tech step names are words. */
