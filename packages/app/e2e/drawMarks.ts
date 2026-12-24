@@ -34,7 +34,7 @@ async function expectMarksWhole(page: Page): Promise<void> {
     all.map((mark) => {
       const was = mark.textContent;
       mark.textContent = "4+!";
-      mark.setAttribute("data-crisis", "true");
+      mark.dataset.crisis = "true";
       return was;
     }),
   );
@@ -42,7 +42,7 @@ async function expectMarksWhole(page: Page): Promise<void> {
   await page.locator('.dm-marker[data-pick="glow"] .dm-mark').evaluateAll((all, texts) => {
     for (const [at, mark] of all.entries()) {
       mark.textContent = texts[at] ?? "";
-      if (!mark.textContent.endsWith("!")) mark.removeAttribute("data-crisis");
+      if (!mark.textContent.endsWith("!")) delete mark.dataset.crisis;
     }
   }, undo);
   for (const mark of widest) expect(mark).toEqual({ says: "4+!", drawn, whole: true });
