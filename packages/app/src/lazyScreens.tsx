@@ -2,6 +2,7 @@
 // this the only place that imports them as values: e2e/firstLoad.test.ts checks that nothing on the first path does.
 import { lazyScreen } from "./lazyScreen.tsx";
 
+export const CodexScreen = lazyScreen(() => import("./codex/CodexScreen.tsx").then((m) => m.CodexScreen));
 export const OnlineScreen = lazyScreen(() => import("./online/OnlineScreen.tsx").then((m) => m.OnlineScreen));
 export const ReplaysScreen = lazyScreen(() =>
   import("./online/replays/ReplaysScreen.tsx").then((m) => m.ReplaysScreen),

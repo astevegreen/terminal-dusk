@@ -67,6 +67,7 @@ describe("the first page load (#1031)", () => {
   });
 
   it.each([
+    "codex/CodexScreen.tsx",
     "online/OnlineScreen.tsx",
     "online/replays/ReplaysScreen.tsx",
     "online/watch/WatchScreen.tsx",

@@ -3,7 +3,7 @@
 import { Suspense, startTransition, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { onlineRoute, tutorialRoute } from "./appRoutes.tsx";
-import { ReplaysScreen, SettingsScreen, TestModeScreen, VsAiScreen, WatchRoute } from "./lazyScreens.tsx";
+import { CodexScreen, ReplaysScreen, SettingsScreen, TestModeScreen, VsAiScreen, WatchRoute } from "./lazyScreens.tsx";
 import { ContinueScreen } from "./home/ContinueScreen.tsx";
 import { FullGameOfferScreen } from "./home/FullGameOfferScreen.tsx";
 import { Home, isFullGameEntry } from "./home/HomeScreen.tsx";
@@ -267,6 +267,8 @@ export function App({
         />
       );
     }
+    // Read only (#1106): it takes no game, so it can neither play a card nor start one.
+    if (screen === "codex") return <CodexScreen owns={owns} checking={checking} onBack={goHome} />;
     if (screen === "settings") {
       return (
         <SettingsScreen

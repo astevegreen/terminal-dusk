@@ -21,6 +21,7 @@ const ENTRIES: readonly (readonly [string, Screen])[] = [
   ["Continue game", "continue"],
   ["Play online", "online"],
   ["Replays", "replays"],
+  ["Codex", "codex"],
   ["Settings", "settings"],
   ["Test mode", "testMode"],
 ];

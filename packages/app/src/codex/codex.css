@@ -1,0 +1,147 @@
+/* The Codex (#1106): the eras along the top, the chosen era's cards in a column at the left and the card's face at the
+   right. It fills the screen and only the list and the face's box scroll. Colours and lettering are the era theme's
+   settings, which the screen wears; the face's own styles are cardFace.css's. */
+.codex {
+  --strip-lio: var(--side-lio-text);
+  --strip-sae: var(--side-sae-text);
+  --strip-neutral: var(--side-none-text);
+  --strip-chip-edge: calc(5 * var(--ui-px));
+  --codex-gap: calc(8 * var(--ui-px));
+  --codex-radius: calc(4 * var(--ui-px));
+  --codex-list-w: calc(220 * var(--ui-px));
+  display: flex;
+  flex-direction: column;
+  gap: var(--codex-gap);
+  height: 100vh;
+  height: 100dvh;
+  font-size: var(--type-base);
+  line-height: 1.25;
+}
+@media (min-width: 1000px) {
+  .codex {
+    --codex-list-w: calc(300 * var(--ui-px));
+  }
+}
+.codex-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--codex-gap);
+}
+.codex h1 {
+  margin: 0;
+  font-size: var(--type-lg);
+}
+.codex .codex-eras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--codex-gap);
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+}
+/* The group is named by its legend, which is never drawn. */
+.codex-eras legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.codex-eras label {
+  display: flex;
+  align-items: center;
+  gap: calc(4 * var(--ui-px));
+  cursor: pointer;
+}
+.codex-body {
+  display: flex;
+  flex: 1;
+  gap: var(--codex-gap);
+  min-height: 0;
+}
+.codex-list {
+  flex: none;
+  width: var(--codex-list-w);
+  overflow-y: auto;
+}
+.codex-list h2 {
+  margin: var(--codex-gap) 0 calc(2 * var(--ui-px));
+  font-size: var(--type-md);
+}
+.codex-list section:first-child h2 {
+  margin-top: 0;
+}
+.codex .codex-card {
+  display: flex;
+  align-items: center;
+  gap: var(--codex-gap);
+  width: 100%;
+  min-height: calc(44 * var(--ui-px));
+  margin-bottom: calc(2 * var(--ui-px));
+  padding: calc(2 * var(--ui-px)) calc(6 * var(--ui-px));
+  border-left: var(--strip-chip-edge) solid var(--strip-neutral);
+  border-radius: var(--codex-radius);
+  text-align: left;
+}
+.codex .codex-card[data-side="lio"],
+.codex .codex-face[data-side="lio"] {
+  border-left-color: var(--strip-lio);
+}
+.codex .codex-card[data-side="sae"],
+.codex .codex-face[data-side="sae"] {
+  border-left-color: var(--strip-sae);
+}
+.codex .codex-card[aria-current="true"] {
+  outline: calc(2 * var(--ui-px)) solid var(--game-fg);
+  outline-offset: calc(-2 * var(--ui-px));
+}
+.codex .strip-chip-points {
+  flex: none;
+  min-width: 1.4em;
+  font-weight: bold;
+}
+.codex .strip-chip-top {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: calc(3 * var(--ui-px));
+}
+.codex .strip-chip-top > svg {
+  width: var(--type-base);
+  height: var(--type-base);
+}
+/* The face's box: a container, so the face's widths (cardFace.css) are of this column. */
+.codex-detail {
+  container-type: inline-size;
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+}
+.codex-era,
+.codex-note {
+  margin: 0 0 calc(4 * var(--ui-px));
+}
+.codex-note {
+  font-weight: bold;
+}
+.codex .codex-face {
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  padding: calc(6 * var(--ui-px)) calc(8 * var(--ui-px));
+  border: 1px solid var(--game-edge);
+  border-left: var(--strip-chip-edge) solid var(--strip-neutral);
+  border-radius: calc(6 * var(--ui-px));
+}
+.codex .lifted-head {
+  display: flex;
+  align-items: baseline;
+  gap: calc(6 * var(--ui-px));
+}
+.codex .hand-card-name {
+  font-weight: bold;
+}
+.codex .lifted-side {
+  font-size: var(--type-xs);
+}

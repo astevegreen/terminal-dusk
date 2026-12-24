@@ -1,9 +1,9 @@
 /* The whole card (#775; notes 1 and 2 of docs/design/screen-layout.md): its picture on the left, its points, name,
    side and full text on the right, the buttons under the text. It never scrolls inside: a longer text gets a wider
    face and smaller type, picked by `data-length` (cardFace.tsx), so the longest text of every era fits between the
-   status strip and the hand strip at 844x390 and at 1280x800. Every size and colour is a variable on .game, so the
-   era themes restyle the face without moving it. */
-.game {
+   status strip and the hand strip at 844x390 and at 1280x800. Every size and colour is a variable on .game, or on the Codex
+   (codex/codex.css) that shows the same face, so the era themes restyle the face without moving it. */
+:is(.game, .codex) {
   --card-w: min(calc(640 * var(--ui-px)), calc(100cqw - calc(16 * var(--ui-px))));
   --card-w-long: min(calc(720 * var(--ui-px)), calc(100cqw - calc(16 * var(--ui-px))));
   --card-w-longest: min(calc(820 * var(--ui-px)), calc(100cqw - calc(16 * var(--ui-px))));
@@ -23,7 +23,7 @@
   --card-picture-edge: #404040;
 }
 @media (min-width: 1000px) {
-  .game {
+  :is(.game, .codex) {
     --card-w: min(calc(660 * var(--ui-px)), calc(100cqw - calc(16 * var(--ui-px))));
     --card-w-long: min(calc(760 * var(--ui-px)), calc(100cqw - calc(16 * var(--ui-px))));
     --card-w-longest: min(calc(900 * var(--ui-px)), calc(100cqw - calc(16 * var(--ui-px))));
@@ -33,7 +33,7 @@
     --card-picture-min-h: calc(140 * var(--ui-px));
   }
 }
-.game .card-face {
+:is(.game, .codex) .card-face {
   box-sizing: border-box;
   display: flex;
   gap: calc(8 * var(--ui-px));
@@ -41,15 +41,15 @@
   max-width: 100%;
   font-size: var(--card-type);
 }
-.game .card-face[data-length="long"] {
+:is(.game, .codex) .card-face[data-length="long"] {
   width: var(--card-w-long);
   font-size: var(--card-type-long);
 }
-.game .card-face[data-length="longest"] {
+:is(.game, .codex) .card-face[data-length="longest"] {
   width: var(--card-w-longest);
   font-size: var(--card-type-longest);
 }
-.game .card-picture {
+:is(.game, .codex) .card-picture {
   box-sizing: border-box;
   flex: none;
   align-self: stretch;
@@ -58,54 +58,54 @@
   border-radius: var(--card-picture-radius);
   object-fit: cover;
 }
-.game .card-face[data-length="longest"] .card-picture {
+:is(.game, .codex) .card-face[data-length="longest"] .card-picture {
   width: var(--card-picture-longest-w);
 }
-.game .card-picture-none {
+:is(.game, .codex) .card-picture-none {
   border: 1px solid var(--card-picture-edge);
   background: color-mix(in srgb, var(--strip-neutral) calc(var(--card-picture-opacity) * 100%), transparent);
 }
-.game .card-picture-none[data-side="lio"] {
+:is(.game, .codex) .card-picture-none[data-side="lio"] {
   background: color-mix(in srgb, var(--strip-lio) calc(var(--card-picture-opacity) * 100%), transparent);
 }
-.game .card-picture-none[data-side="sae"] {
+:is(.game, .codex) .card-picture-none[data-side="sae"] {
   background: color-mix(in srgb, var(--strip-sae) calc(var(--card-picture-opacity) * 100%), transparent);
 }
-.game .card-body {
+:is(.game, .codex) .card-body {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
   gap: calc(4 * var(--ui-px));
   min-width: 0;
 }
-.game .card-body .lifted-head,
-.game .card-body .card-points-why,
-.game .card-body .card-player-text,
-.game .card-body .card-history-text,
-.game .card-body .hand-card-rules {
+:is(.game, .codex) .card-body .lifted-head,
+:is(.game, .codex) .card-body .card-points-why,
+:is(.game, .codex) .card-body .card-player-text,
+:is(.game, .codex) .card-body .card-history-text,
+:is(.game, .codex) .card-body .hand-card-rules {
   margin: 0;
 }
-.game .card-body .card-player-text,
-.game .card-body .card-history-text,
-.game .card-body .hand-card-rules {
+:is(.game, .codex) .card-body .card-player-text,
+:is(.game, .codex) .card-body .card-history-text,
+:is(.game, .codex) .card-body .hand-card-rules {
   line-height: var(--card-rules-leading);
 }
 /* The card's era and badges (#1106): after its name and side, wrapping under them only when they don't fit, each badge
    a word in a frame, so nothing is told by colour alone. */
-.game .card-head {
+:is(.game, .codex) .card-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0 calc(8 * var(--ui-px));
 }
-.game .card-about {
+:is(.game, .codex) .card-about {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: calc(2 * var(--ui-px)) calc(6 * var(--ui-px));
   font-size: var(--type-xs);
 }
-.game .card-badges {
+:is(.game, .codex) .card-badges {
   display: flex;
   flex-wrap: wrap;
   gap: calc(4 * var(--ui-px));
@@ -113,7 +113,7 @@
   padding: 0;
   list-style: none;
 }
-.game .card-badges li {
+:is(.game, .codex) .card-badges li {
   border: 1px solid currentcolor;
   border-radius: var(--card-picture-radius);
   padding: 0 calc(4 * var(--ui-px));
@@ -123,12 +123,12 @@
    and the open one's text stands in place of the card's text, its first lines running beside them, so the row costs an
    open face no height of its own. History, open, takes at least the
    long face's width; Full rules, open, takes the rules text's width and type size (`data-rules-length`). */
-.game .card-more {
+:is(.game, .codex) .card-more {
   --card-more-w: calc(92 * var(--ui-px));
   position: relative;
   padding-top: calc(44 * var(--ui-px));
 }
-.game .card-more > details > summary {
+:is(.game, .codex) .card-more > details > summary {
   position: absolute;
   top: 0;
   right: 0;
@@ -142,56 +142,56 @@
   text-decoration: underline;
   cursor: pointer;
 }
-.game .card-more > .card-history:has(+ .card-rules-full) > summary {
+:is(.game, .codex) .card-more > .card-history:has(+ .card-rules-full) > summary {
   right: var(--card-more-w);
 }
 /* Open: the row's room becomes a float, which the open text runs round. */
-.game .card-more:has(> details[open]) {
+:is(.game, .codex) .card-more:has(> details[open]) {
   display: flow-root;
   padding-top: 0;
 }
-.game .card-more:has(> details[open])::before {
+:is(.game, .codex) .card-more:has(> details[open])::before {
   content: "";
   float: right;
   width: var(--card-more-w);
   height: calc(44 * var(--ui-px));
 }
-.game .card-more:has(> .card-history):has(> .card-rules-full):has(> details[open])::before {
+:is(.game, .codex) .card-more:has(> .card-history):has(> .card-rules-full):has(> details[open])::before {
   width: calc(2 * var(--card-more-w));
 }
-.game .card-more > details > summary:focus-visible {
+:is(.game, .codex) .card-more > details > summary:focus-visible {
   outline: calc(2 * var(--ui-px)) solid var(--game-fg);
   outline-offset: calc(-2 * var(--ui-px));
 }
-.game .card-face:has(.card-more > details[open]) .card-body > .card-player-text,
-.game .card-face:has(.card-history[open]) .card-body > .hand-card-rules {
+:is(.game, .codex) .card-face:has(.card-more > details[open]) .card-body > .card-player-text,
+:is(.game, .codex) .card-face:has(.card-history[open]) .card-body > .hand-card-rules {
   display: none;
 }
-.game .card-face:has(.card-history[open])[data-length="short"] {
+:is(.game, .codex) .card-face:has(.card-history[open])[data-length="short"] {
   width: var(--card-w-long);
   font-size: var(--card-type-long);
 }
-.game .card-face:has(.card-rules-full[open])[data-rules-length="long"] {
+:is(.game, .codex) .card-face:has(.card-rules-full[open])[data-rules-length="long"] {
   width: var(--card-w-long);
   font-size: var(--card-type-long);
 }
-.game .card-face:has(.card-rules-full[open])[data-rules-length="longest"] {
+:is(.game, .codex) .card-face:has(.card-rules-full[open])[data-rules-length="longest"] {
   width: var(--card-w-longest);
   font-size: var(--card-type-longest);
 }
-.game .card-face:has(.card-rules-full[open])[data-rules-length="longest"] .card-picture {
+:is(.game, .codex) .card-face:has(.card-rules-full[open])[data-rules-length="longest"] .card-picture {
   width: var(--card-picture-longest-w);
 }
 /* Why a card in the hand gives other points now than printed (#914): one line, in bold, under the card's name. */
-.game .card-body .card-points-why {
+:is(.game, .codex) .card-body .card-points-why {
   font-weight: bold;
   line-height: var(--card-rules-leading);
 }
-.game .card-face[data-length="longest"] .hand-card-rules,
-.game .card-face:has(.card-rules-full[open])[data-rules-length="longest"] .hand-card-rules {
+:is(.game, .codex) .card-face[data-length="longest"] .hand-card-rules,
+:is(.game, .codex) .card-face:has(.card-rules-full[open])[data-rules-length="longest"] .hand-card-rules {
   line-height: var(--card-rules-leading-longest);
 }
-.game .card-close {
+:is(.game, .codex) .card-close {
   min-width: calc(44 * var(--ui-px));
   min-height: calc(44 * var(--ui-px));
 }

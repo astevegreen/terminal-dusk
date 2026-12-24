@@ -14,7 +14,7 @@ const AI_ENTRIES = [
   "Play 1991 to 2027 Full Game",
   "Play the free game: The Thaw (Era 1)",
 ];
-const ENTRIES = [...AI_ENTRIES, "Tutorial", "Continue game", "Play online", "Replays", "Settings"];
+const ENTRIES = [...AI_ENTRIES, "Tutorial", "Continue game", "Play online", "Replays", "Codex", "Settings"];
 const TIERS = ["Easy", "Medium", "Hard"];
 
 const panel = (page: Page): Locator => page.locator(".home-panel");
