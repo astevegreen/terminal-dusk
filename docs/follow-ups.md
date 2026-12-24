@@ -15,6 +15,10 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 
 ## Rules engine and content
 
+- The card faces say "gets 1 point to use" and "1 extra point each time it spends points this turn", but the Yes/No answer
+  lines (`packages/app/src/answerLines.ts`), the log (`packages/app/src/eventPresentation.ts:265`) and the full rules
+  text still say "spends 1 point on actions" and "each spend is worth 1 more". Draft the matching words for the owner
+  first. [24 Dec 2026, plainer words on every card]
 - The score track starts even again (`packages/content/scenarios/six-region-map.json`, track `start: 0`; owner, 19
   Dec 2026: "If LIO is stronger we'll need to balance other aspects of the game to make it fair"). From the middle,
   Hard against Hard LIO won about 71% in Nov (#515). Measure the side split again with `node tools/balance/run.mjs

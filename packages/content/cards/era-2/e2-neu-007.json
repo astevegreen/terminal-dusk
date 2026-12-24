@@ -23,7 +23,7 @@
   "text": {
     "name": "Kosovo Declares Independence",
     "rules": "Lasting: Precedent set. LIO spends 1 point on actions. SAE spends 1 point on actions.",
-    "playerText": "Lasting: Precedent set. LIO spends 1 point, then SAE spends 1 point.",
+    "playerText": "LIO gets 1 point to use, then SAE gets 1 point to use. Lasting: Precedent set.",
     "history": "Kosovo declared independence from Serbia on 17 February 2008. The United States and most EU states recognised it; Serbia and Russia did not.",
     "art": "art/e2-neu-007"
   }

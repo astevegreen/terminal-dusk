@@ -38,7 +38,6 @@ const stepListsIn = (value: unknown): Record<string, unknown>[][] => {
 const stepsOf = (card: Card, op: string) => objectsIn(card.effect).filter((step) => step.op === op);
 const text = (card: Card): string => card.text.playerText ?? "";
 const capitalised = (label: string) => label.charAt(0).toUpperCase() + label.slice(1);
-const sorted = (values: Iterable<number>) => [...new Set(values)].sort((a, b) => a - b);
 
 /** How many times each value occurs, as sorted "value x count" pairs: a multiset, so a second spend of one size counts. */
 const counted = (values: readonly number[]): string[] => {
@@ -48,21 +47,27 @@ const counted = (values: readonly number[]): string[] => {
 };
 
 /**
- * The cards in the plainer words the owner approved on 24 Dec 2026: "LIO gets 1 point to use" for a spend, "gets 1 extra
- * point / 1 point fewer each time it spends points this turn" for an Ops swing. The other cards keep "LIO spends 1
- * point" and "each spend by LIO is worth 1 more" until their new words are approved. Both are checked below.
+ * An Ops swing in the plainer words the owner approved on 24 Dec 2026 (deck-plan.md): "1 extra point each time it spends
+ * points this turn", "1 point fewer each time ...", "2 points fewer each time instead", and the short forms of long
+ * cards: "1 fewer each time it spends this turn", "the same 1 point fewer". Never a spend.
  */
-const PLAIN_WORDS: readonly string[] = [
-  "e1-lio-001",
-  "e1-lio-002",
-  "e1-lio-004",
-  "e1-lio-006",
-  "e1-lio-012",
-  "e1-sae-008",
-];
+const SWING =
+  /\b(\d+) (extra points?|points? fewer|fewer) each time (?:it spends (?:points )?this turn|instead)|\bthe same (\d+) (point fewer)/g;
 
-/** An Ops swing in the plainer words: the side, the amount and which way. */
-const PLAIN_SWING = /\b(LIO|SAE) gets (\d+) (extra point|point fewer) each time it spends points this turn/g;
+const withoutSwings = (card: Card): string => text(card).replace(SWING, "");
+
+/** Each swing the text names, as "side add": the side is the last one named before it ("that side" or "it" is either). */
+const swingsSaid = (card: Card): string[] =>
+  [...text(card).matchAll(SWING)].flatMap((match) => {
+    const before = text(card).slice(0, match.index);
+    const subject = [...before.matchAll(/\b(?:LIO|SAE|[Ee]ach side|that side|it)\b/g)].at(-1)?.[0] ?? "";
+    const add = Number(match[1] ?? match[3]) * ((match[2] ?? match[4])!.startsWith("extra") ? 1 : -1);
+    const sides = subject === "LIO" || subject === "SAE" ? [subject.toLowerCase()] : ["lio", "sae"];
+    return sides.map((side) => `${side} ${add}`);
+  });
+
+/** Long cards that say "gets 1 point" without "to use", to stay within 280 characters (owner, 24 Dec 2026). */
+const SHORT_FORM: readonly string[] = ["e2-sae-002", "e3-neu-001", "e3-neu-002", "e3-neu-008"];
 
 describe("the cards' player text (#917)", () => {
   it("every card of the eras done so far has one", () => {
@@ -71,36 +76,39 @@ describe("the cards' player text (#917)", () => {
   });
 
   // The text says one spend once, so the spends of an effect are counted, not just their sizes (a second spend of the
-  // same size is one more mention). A phrase that covers several spends at once counts for each: "each side spends 2
-  // points", "LIO, then SAE, spends 1 point". Where a card's two sides or its draw variants run the same spend down
+  // same size is one more mention). A phrase that covers several spends at once counts for each: "each side gets 2
+  // points", "SAE, then LIO, gets 1 point". Where a card's two sides or its draw variants run the same spend down
   // different branches, the text says it once for all of them; those repeats are listed here per card, so that a card
   // whose text or effect changes is looked at again.
   const SAID_ONCE_FOR_MORE: Readonly<Record<string, readonly number[]>> = {
     "e1-neu-002": [1, 2], // both sides choose the same way: the same two spends, one per side
-    "e1-neu-004": [1], // "Only one ratifies: the side that refused spends 1 point" and "Neither ratifies: each side ..." (2)
+    "e1-neu-004": [1], // "Only one ratifies: the side that refused gets 1 point" and "Neither ratifies: each side ..." (2)
     "e1-neu-008": [1], // the same committed spend for either side
-    "e2-neu-003": [1, 1], // "that side spends 1 point" and "its rival spends 1 point", for each of the two sides
+    "e2-neu-003": [1, 1], // "that side gets 1 point" and "its rival gets 1 point", for each of the two sides
     "e3-lio-001": [1, 2], // the same two spends for the two draw thresholds (3 or more, 2 or more)
     "e3-sae-003": [3, 4], // the same spend for each play-by branch
     "e3-neu-001": [1, 1, 1], // a backer's spend and the other side's end-of-turn spend, for each side and each outcome
     "e3-neu-002": [1, 1, 1, 1, 2], // each side's closing, opening and rival spends
-    "e3-neu-009": [1, 1], // "that side spends 1 point" and "its rival spends 1 point", for each of the two sides
+    "e3-neu-009": [1, 1], // "that side gets 1 point" and "its rival gets 1 point", for each of the two sides
   };
 
   it("names exactly the amounts of points its effect can spend, spend by spend, as 'N point(s)'", () => {
     for (const card of DONE) {
       const spent = stepsOf(card, "spendPoints").map((step) => Number(step.amount));
-      // A plainer swing ("gets 1 point fewer each time ...") is not a spend: the swing check below counts it.
-      const t = text(card).replace(PLAIN_SWING, "");
+      // A swing ("gets 1 point fewer each time ...") is not a spend: the swing check below counts it.
+      const t = withoutSwings(card);
       // "(2 when LIO plays this)" and "(2 if X is lasting)" state an amount too: the other branch of the spend before.
-      // "and 1 more" is a second spend. "each side spends 2 points" and "LIO, then SAE, spends 1 point" are two spends.
+      // "each side gets 2 points" and "SAE, then LIO, gets 1 point" are two spends. The last three are one card's
+      // "points for placing influence: 2 if X is lasting, or 1 if not (1 or none when SAE plays this)".
       const said = [
         ...t.matchAll(/\b(\d+) (?:more )?point/g),
         ...t.matchAll(/\((\d+) when (?:LIO|SAE) plays this\)/g),
         ...t.matchAll(/\((\d+) if [^)]* is lasting\)/g),
-        ...t.matchAll(/\band (\d+) more (?!spend)/g),
-        ...t.matchAll(/each side spends (\d+) point/g),
-        ...t.matchAll(/(?:LIO|SAE), then (?:LIO|SAE), spends (\d+) point/g),
+        ...t.matchAll(/each side gets (\d+) point/g),
+        ...t.matchAll(/(?:LIO|SAE), then (?:LIO|SAE), gets (\d+) point/g),
+        ...t.matchAll(/: (\d+) if [^,]* is lasting, or/g),
+        ...t.matchAll(/, or (\d+) if not/g),
+        ...t.matchAll(/\((\d+) or none when (?:LIO|SAE) plays this\)/g),
       ].map((match) => Number(match[1]));
       const allSaid = [...said, ...(SAID_ONCE_FOR_MORE[card.id] ?? [])];
       expect(counted(allSaid), card.id).toEqual(counted(spent));
@@ -127,37 +135,37 @@ describe("the cards' player text (#917)", () => {
       );
       expect(said, card.id).toEqual(moves);
       expect((text(card).match(/escalation/gi) ?? []).length, card.id).toBe(moves.length);
+      // Escalation moves at once, so it never shares a sentence that has already said "at turn end".
+      const late = stepsOf(card, "trigger").some((step) => objectsIn(step.do).some((inner) => inner.op === "escalate"));
+      expect(/(?:turn end|end of the turn)[^.]*Escalation/.test(text(card)), card.id).toBe(late);
     }
   });
 
-  it("an Ops swing reads 'worth N more/less' or 'gets N extra/fewer each time', '(never below N)' with a floor", () => {
+  it("an Ops swing reads 'gets N extra/fewer each time', for the sides it changes, '(never below N)' with a floor", () => {
     for (const card of DONE) {
       const swings = stepsOf(card, "modifier").map((step) => step.mod as { side: string; add: number; min?: number });
-      const plain = [...text(card).matchAll(PLAIN_SWING)].map((match) => ({
-        side: match[1]!.toLowerCase(),
-        add: (match[3] === "extra point" ? 1 : -1) * Number(match[2]),
-      }));
-      const said = [...text(card).matchAll(/worth (\d+) (more|less)/g)].map(
-        (match) => (match[2] === "more" ? 1 : -1) * Number(match[1]),
+      const changed = swings.flatMap(({ side, add }) =>
+        (side === "lio" || side === "sae" ? [side] : ["lio", "sae"]).map((s) => `${s} ${add}`),
       );
-      expect(sorted([...said, ...plain.map((swing) => swing.add)]), card.id).toEqual(
-        sorted(swings.map((swing) => swing.add)),
-      );
-      // The plainer words name whose spends change, so the side is checked too.
-      if (PLAIN_WORDS.includes(card.id)) expect(plain, card.id).toEqual(swings.map(({ side, add }) => ({ side, add })));
+      // Said once each, though the effect may hold one swing in several branches.
+      expect(swingsSaid(card).sort(), card.id).toEqual([...new Set(changed)].sort());
       expect(text(card).includes("(never below 1)"), card.id).toBe(swings.some((swing) => swing.min === 1));
       expect(text(card), card.id).not.toMatch(/never below (?!1\))/);
     }
   });
 
-  it("a card is in the plainer words throughout, or not at all", () => {
+  it("every card is in the plainer words: a side 'gets' points, 'to use' or 'for placing influence'", () => {
     for (const card of DONE) {
-      const plain = PLAIN_WORDS.includes(card.id);
-      expect(/\bgets \d/.test(text(card)), card.id).toBe(plain);
-      if (plain) expect(text(card), card.id).not.toMatch(/\bspends \d|\beach spend by\b|\bworth \d/);
-      // Outside a swing, "gets N" is a spend, and "extra point" and "point fewer" have no other use.
-      const spends = text(card).replace(PLAIN_SWING, "");
-      expect(spends, card.id).not.toMatch(/extra point|points? fewer|\bgets \d+ (?!(?:more )?points? to use\b)/);
+      expect(text(card), card.id).not.toMatch(/\bspends? \d|\bspend by\b|\bspends are\b|\bworth \d/);
+      // Outside a swing, "extra" and "fewer" have no use, and points say what they are for.
+      const spends = withoutSwings(card);
+      expect(spends, card.id).not.toMatch(/\bextra\b|\bfewer\b/);
+      const bare = /\bgets \d+ (?!(?:more )?points? (?:to use|for placing influence)\b)/.test(spends);
+      expect(bare, card.id).toBe(SHORT_FORM.includes(card.id));
+      // One point is used as the player likes; two or more go on one action.
+      for (const [, amount, one] of spends.matchAll(/\bgets (\d+) (?:more )?points? to use( on one action)?/g)) {
+        expect(one !== undefined, `${card.id}: ${amount}`).toBe(Number(amount) > 1);
+      }
     }
   });
 
@@ -246,7 +254,8 @@ describe("the cards' player text (#917)", () => {
           if (step.op !== "if" || next === undefined || !DOES.has(String(next.op))) return;
           const cond = step.cond as Record<string, unknown>;
           if (cond.op === "atLeast" || cond.op === "atMost")
-            expect(text(card), card.id).toMatch(/[Ww]hatever the draw,/);
+            // Or the draw's one branch is closed in brackets: "draws from ... (3 or more: it gets 1 point), then gets ...".
+            expect(text(card), card.id).toMatch(/[Ww]hatever the draw,|draws from [^.(]*\(\d or more: [^)]*\), then /);
           if (cond.op === "yes" && cond.side === undefined) expect(text(card), card.id).toContain("Either way,");
           // agy on #934: after "When SAE plays this: ...", a step for either player says "Whoever plays this, ...".
           if (cond.op === "playedBy" && step.else === undefined) {
@@ -272,25 +281,23 @@ describe("the cards' player text (#917)", () => {
   // A card that asks both sides names its spender by role ("that side", "its rival", "each side", "the side that
   // refused"), never as LIO or SAE: its effect must spend for both sides, and its text must not name one side a spender.
   it("names the spenders of a card that asks both sides by role, and its effect makes both sides spend", () => {
-    const ROLE = /that side|its rival|each side|the other|the side that|\ba backer\b|\bit spends|\bits spends/;
+    const ROLE = /that side|its rival|each side|the other|the side that|\ba backer\b|\bit gets/;
     for (const card of DONE.filter((c) => stepsOf(c, "choose").some((step) => step.who === "both"))) {
       const spenders = new Set(stepsOf(card, "spendPoints").map((step) => step.side));
       expect([...spenders].sort(), card.id).toEqual(["lio", "sae"]);
       expect(text(card), card.id).toMatch(ROLE);
-      expect(text(card), card.id).not.toMatch(/\b(?:LIO|SAE)(?: spends|, then (?:LIO|SAE), spends| \d+ points?\b)/);
+      expect(text(card), card.id).not.toMatch(/\b(?:LIO|SAE)(?:, then (?:LIO|SAE),)? gets\b/);
     }
   });
 
   it("names as spenders exactly the sides its effect makes spend", () => {
     for (const card of DONE.filter((c) => !stepsOf(c, "choose").some((step) => step.who === "both"))) {
       const spenders = new Set(stepsOf(card, "spendPoints").map((step) => SIDE[step.side as "lio" | "sae"]));
-      // "LIO spends", "SAE 2 points" ("LIO spends 1 point and SAE 2 points"), "LIO, then SAE, spends", "each side spends".
-      const named = new Set(
-        [...text(card).matchAll(/\b(LIO|SAE)(?: spends|, then (?:LIO|SAE), spends| \d+ points?\b)/g)].map((m) => m[1]),
-      );
-      for (const m of text(card).matchAll(/, then (LIO|SAE), spends/g)) named.add(m[1]!);
-      for (const m of text(card).matchAll(/\b(LIO|SAE) gets \d+ (?:more )?points? to use/g)) named.add(m[1]!);
-      if (/each side spends/.test(text(card))) ["LIO", "SAE"].forEach((side) => named.add(side));
+      // "LIO gets 1 point", "LIO gets points for placing influence: ...", "SAE, then LIO, gets", "each side gets".
+      const spends = withoutSwings(card);
+      const named = new Set([...spends.matchAll(/\b(LIO|SAE) gets (?:\d+ (?:more )?)?points?\b/g)].map((m) => m[1]!));
+      for (const m of spends.matchAll(/\b(LIO|SAE), then (LIO|SAE), gets \d+ point/g)) named.add(m[1]!).add(m[2]!);
+      if (/each side gets \d+ point/.test(spends)) ["LIO", "SAE"].forEach((side) => named.add(side));
       expect([...named].sort(), card.id).toEqual([...spenders].sort());
     }
   });
