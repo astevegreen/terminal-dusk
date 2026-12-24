@@ -67,18 +67,22 @@ describe("the coached turn, played through by a learner who presses OK", () => {
 describe("the battleground's box once the last point is spent", () => {
   it("no longer asks for influence, through SAE's whole reply", () => {
     let runner = startTutorial(lesson);
-    const said: { placing: boolean; text: string }[] = [];
+    const said: { placing: boolean; text: string; piece: unknown }[] = [];
     playLesson(lesson, undefined, (f) => {
       const out = stepTutorial(runner, f);
       runner = out.runner;
       if (out.chapter?.id === "points" && runner.step === 1 && out.coaching !== null)
-        said.push({ placing: f.decision?.kind === "placeInfluence", text: out.coaching });
+        said.push({ placing: f.decision?.kind === "placeInfluence", text: out.coaching, piece: out.piece });
       return f;
     });
     const waiting = said.filter((s) => !s.placing);
     expect(said.some((s) => s.placing && s.text.includes("more influence makes"))).toBe(true);
     expect(waiting.length).toBeGreaterThan(0);
     for (const s of waiting) expect(s.text).not.toContain("more influence makes");
+    // The box and its ring stay beside the last battleground it named.
+    const named = said.filter((s) => s.text.includes("more influence makes")).at(-1)!;
+    expect(named.piece).not.toEqual({ country: "mexico" });
+    for (const s of waiting) expect(s.piece).toEqual(named.piece);
   });
 });
 

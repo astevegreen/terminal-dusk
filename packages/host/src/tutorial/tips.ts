@@ -2,7 +2,8 @@
 // once, the first time its moment comes, and never limits an answer. One shows at a time. It stays until the learner's
 // OK or its `until`, and gives way to a newer tip once the learner has had a decision to make while it showed; a tip
 // not yet seen waits behind the newer one. A tip with a `while` speaks of the board as it is: its words are filled again
-// at each frame, and it goes, shown or still waiting, once its `while` no longer holds.
+// at each frame, and it goes, shown or still waiting, once its `while` no longer holds. If that was before the learner had
+// a decision to make while it showed, it may come once more.
 import type { Lesson, TutorialPiece } from "@terminal-dusk/content";
 import type { Ruleset } from "@terminal-dusk/engine";
 import type { Frame } from "../types.ts";

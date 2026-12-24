@@ -39,7 +39,8 @@ What it costs: a learner may finish without trying a realignment or the tech rac
 - A tip shows once. OK, or doing what it is about, takes it away; a tip still waiting shows next.
 - What the coach says is true of the board as it is. The words on the first battleground, the points Credibility asks,
   the closed regions and the crisis follow each change, and a tip goes once it is no longer so: the learner has paid,
-  the regions are open again, or Escalation has fallen.
+  the regions are open again, or Escalation has fallen. A tip that goes that way before the learner's next decision may
+  come once more, as it may have been up too briefly to read.
 - When Era 1 scores, its line shows while the scoring plays, then the end line.
 
 ## Cards dealt first (owner, 27 Nov 2026, in chat: "Approve as written")
@@ -65,7 +66,8 @@ between 27 Nov and 23 Dec 2026, without their mentions of chapters and with the 
 owner's own words, or still wait for a word-for-word approval; `git revert` is the safety net:
 
 - Changed to fit the boxes: the line on SAE's cards speaks of all of them, not of one card; the one on realigning opens
-  with where to realign; the one on Before and After no longer gives Credibility as the reason.
+  with where to realign; the one on Before and After no longer gives Credibility as the reason, and where both give the same
+  points it says so in other words; the one on the tech race says "All the points", not "All 3 points".
 - Worker-written: the Credibility sentences (12 Dec 2026, #1154) and the one on Resilient institutions (18 Dec 2026,
   #1201).
 - Awaiting word-for-word approval: how the regions score at the end of turn 3 (#1100, #1096).

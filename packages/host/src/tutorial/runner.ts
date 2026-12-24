@@ -94,13 +94,15 @@ function skipStuck(r: TutorialRunner, frame: Frame): TutorialRunner {
   return { ...r, chapter: r.chapter + 1, step: 0, active: false, filled: null };
 }
 
-/** The piece `step` explains now: `inReach` is the battleground the points can win, else the country it names. */
-function pieceOf(step: Step, frame: Frame): TutorialPiece | null {
+/** The piece `step` explains now: `inReach` is the battleground the points can win, else the one shown until now
+ *  (`before`), else the country it names. */
+function pieceOf(step: Step, frame: Frame, before: TutorialPiece | null): TutorialPiece | null {
   const { piece } = step;
   if (piece === undefined) return null;
   if (typeof piece === "string" || !("inReach" in piece)) return piece;
   const side = frame.viewer === "sae" ? "sae" : "lio";
-  return { country: inReach(frame, side, piece.inReach)?.id ?? piece.inReach };
+  const id = inReach(frame, side, piece.inReach)?.id;
+  return id === undefined && before !== null ? before : { country: id ?? piece.inReach };
 }
 
 /** `r` with its step showing when the step's `when` is in `frame`; a live step's words are filled again at every frame
@@ -108,7 +110,8 @@ function pieceOf(step: Step, frame: Frame): TutorialPiece | null {
 function showStep(r: TutorialRunner, frame: Frame): TutorialRunner {
   const step = stepOf(r);
   if (step === undefined || !(r.active ? step.live === true : triggerMatches(step.when, frame))) return r;
-  return { ...r, active: true, filled: { ...fillLine(step, frame, r.ruleset), piece: pieceOf(step, frame) } };
+  const piece = pieceOf(step, frame, r.filled?.piece ?? null);
+  return { ...r, active: true, filled: { ...fillLine(step, frame, r.ruleset), piece } };
 }
 
 const SILENT = {
