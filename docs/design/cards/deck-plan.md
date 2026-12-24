@@ -10,7 +10,7 @@ cards, and it wins where this file differs. This file describes the deck as it p
 ## Index
 
 - [overhaul.md](overhaul.md): the card overhaul's answers, new roster and rules (24 Dec 2026)
-- [overhaul-era-1.md](overhaul-era-1.md): the overhaul's 29 Era 1 cards, approved and not built yet
+- [overhaul-era-1.md](overhaul-era-1.md): the overhaul's approved Era 1 cards that are not built yet
 - [era-1.md](era-1.md): 29 cards, 1991 to 9/11
 - [era-2.md](era-2.md): 30 cards, 9/11 to the 2008 crash
 - [era-3.md](era-3.md): 31 cards, 2008 to 2025, plus 6 optional roles-only "future" cards (2025-2027)
@@ -385,12 +385,13 @@ answer follows the question as **Answered**.
     **Answered:** keep them as they are; revisit their wording when W2 is built.
     **Answered again (21 Oct), W2 built:** Golden Shield and The Leaks count LIO's plays only; Dot-com Boom still
     counts either side's (R12e).
+    **Changed** (card overhaul, 24 Dec 2026): Dot-com Boom 1995 now counts SAE's plays only.
 17. **Ops 4 cards.** Five exist (one per side per era, except Era 3 LIO, whose Ops 4 card was removed). Is 4 the
     cap you want? No card has Ops 0.
     **Answered:** keep the cap at 4; the missing Era 3 LIO Ops 4 card is a balance question for later.
     **Decided** (owner, 21 Oct, #176): design a new Era 3 LIO Ops 4 card (question 51).
-    **Coming** (owner, 24 Dec 2026): once-only will no longer mean Ops 4. Desert Storm stays once-only at Ops 3, and
-    Maastricht Treaty and September 11 join the once-only cards ([overhaul.md](overhaul.md), answer 8).
+    **Changing** (owner, 24 Dec 2026): once-only no longer means Ops 4. Maastricht Treaty is once-only (built). Desert
+    Storm will stay once-only at Ops 3, and September 11 joins the once-only cards ([overhaul.md](overhaul.md), answer 8).
 18. **Future cards.** Six roles-only 2025-2027 cards are designed (era-3.md). Build them in stage 4 or not?
     **Answered:** keep them; they were built in stage 4 and stay in the deck.
     **Changed** (owner, 24 Dec 2026): Heat Dome Summer and Undersea Cable Patrols go out in the overhaul, and two new cards

@@ -5,11 +5,6 @@
   "affiliation": "sae",
   "effect": [
     {
-      "op": "spendPoints",
-      "side": "sae",
-      "amount": 2
-    },
-    {
       "op": "choose",
       "who": "lio",
       "decision": {
@@ -25,32 +20,47 @@
       },
       "then": [
         {
-          "op": "spendPoints",
+          "op": "drawContingency",
           "side": "lio",
-          "amount": 1
+          "bind": "d"
         },
         {
-          "op": "trigger",
-          "hook": "turnEnd",
-          "do": [
+          "op": "if",
+          "cond": {
+            "op": "atLeast",
+            "var": "d",
+            "value": 4
+          },
+          "then": [
             {
               "op": "spendPoints",
               "side": "sae",
               "amount": 1
             }
           ],
-          "duration": {
-            "kind": "turnEnd"
-          }
+          "else": [
+            {
+              "op": "spendPoints",
+              "side": "sae",
+              "amount": 3
+            }
+          ]
+        }
+      ],
+      "else": [
+        {
+          "op": "spendPoints",
+          "side": "sae",
+          "amount": 2
         }
       ]
     }
   ],
   "text": {
-    "name": "Shock Therapy Backlash",
-    "rules": "SAE spends 2 points on one action. LIO chooses: Fund the reformers? If yes, LIO spends 1 point on actions, then at the end of this turn, SAE spends 1 point placing influence; if no, nothing happens.",
-    "playerText": "SAE gets 2 points to use on one action. Then LIO chooses whether to fund the reformers. Yes: LIO gets 1 point to use, and at the end of the turn, SAE gets 1 point for placing influence. No: nothing more happens.",
-    "history": "Russia freed most prices in January 1992 and inflation wiped out savings; the confrontation between president and parliament ended when tanks shelled the parliament building on 4 October 1993.",
+    "name": "Shock Therapy Backlash 1993",
+    "rules": "LIO chooses: Fund the reformers? If yes, (draw from LIO's Contingency deck, then if the result is 4 or more, SAE spends 1 point on actions; otherwise, SAE spends 3 points on one action); if no, SAE spends 2 points on one action.",
+    "playerText": "LIO chooses whether to fund the reformers. No: SAE gets 2 points to use on one action. Yes: draw from LIO's deck. 4 or more: SAE gets 1 point to use. Otherwise: SAE gets 3 points to use on one action.",
+    "history": "Russia freed most prices on 2 January 1992, and inflation wiped out savings. The struggle between president and parliament ended on 4 October 1993, when tanks shelled the parliament building.",
     "art": "art/e1-sae-012"
   }
 }

@@ -4,10 +4,11 @@ The eleven answers and the roster below were decided by the owner on 24 December
 (#1106). It overrides older decisions about single cards wherever they differ, including the 13 December 2026 answers on
 #1106; the measurements on that issue stay as evidence.
 
-**Nothing here is built yet.** [deck-plan.md](deck-plan.md) and the era files describe the cards as they play today. Each
-era's file changes card by card, as the new cards are built.
+**Being built, a batch at a time.** [deck-plan.md](deck-plan.md) and the era files describe the cards as they play today.
+Each era's file changes card by card, as the new cards are built.
 
-**Era 1 is approved** (owner, 24 Dec 2026): its 29 cards are in [overhaul-era-1.md](overhaul-era-1.md).
+**Era 1 is approved** (owner, 24 Dec 2026): its 29 cards are in [overhaul-era-1.md](overhaul-era-1.md), or in
+[era-1.md](era-1.md) once built.
 
 ## The eleven answers
 

@@ -28,13 +28,14 @@ const UNAWARE: MediumWeights = { ...MEDIUM_WEIGHTS, credibility: 0 };
 const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8];
 
 /**
- * Six-region game 1, played on with the first legal answer each time (no AI, so the view stays fixed whatever the
- * weights), to answer 30: LIO's action menu on its last play of turn 1, at Escalation 2, having spent nothing on
+ * Six-region game 12, played on with the first legal answer each time (no AI, so the view stays fixed whatever the
+ * weights), to answer 24 (game 1 to answer 30 until the card overhaul's batch 1 changed seven cards, #1106):
+ * LIO's action menu on its last play of turn 1, at Escalation 2, having spent nothing on
  * interventions, with 2 points and interventions on offer. The band at 0-4 asks for 2.
  */
 function lastPlayMenu(): TestState {
-  let state = pastOpening(rules, newSixRegionMapGame(1));
-  for (let step = 0; step < 30; step++) {
+  let state = pastOpening(rules, newSixRegionMapGame(12));
+  for (let step = 0; step < 24; step++) {
     const decision = state.public.pending[0]!;
     const value = legalAnswers(rules, state, decision.side)[0]!;
     state = applyTo(rules, state, { decisionId: decision.id, side: decision.side, value }).state;

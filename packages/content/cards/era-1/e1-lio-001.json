@@ -27,10 +27,13 @@
     }
   ],
   "text": {
-    "name": "Maastricht Treaty",
-    "rules": "Lasting: Union founded. LIO spends 1 point on actions. For the rest of this turn, each spend by LIO is worth 1 more.",
-    "playerText": "LIO gets 1 point to use. After that, LIO gets 1 extra point each time it spends points this turn. Lasting: Union founded.",
-    "history": "The Treaty on European Union was signed at Maastricht on 7 February 1992 and entered into force on 1 November 1993, creating the European Union and the path to a single currency.",
+    "name": "Maastricht Treaty 1992",
+    "rules": "Lasting: Union founded. LIO spends 1 point on actions. For the rest of this turn, each spend by LIO is worth 1 more. If this card's event happens, remove it from the game afterwards.",
+    "playerText": "LIO gets 1 point to use. After that, LIO gets 1 extra point each time it spends points this turn. Lasting: Union founded. The card leaves the game after its event.",
+    "history": "Twelve states signed the Treaty on European Union at Maastricht on 7 February 1992. It took effect on 1 November 1993, creating the European Union and the path to a single currency.",
     "art": "art/e1-lio-001"
+  },
+  "flags": {
+    "removeAfterEvent": true
   }
 }

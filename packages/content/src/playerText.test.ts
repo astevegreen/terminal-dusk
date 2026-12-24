@@ -84,7 +84,7 @@ describe("the cards' player text (#917)", () => {
   const SAID_ONCE_FOR_MORE: Readonly<Record<string, readonly number[]>> = {
     "e1-neu-002": [1, 2], // both sides choose the same way: the same two spends, one per side
     "e1-neu-004": [1], // "Only one ratifies: the side that refused gets 1 point" and "Neither ratifies: each side ..." (2)
-    "e1-neu-008": [1], // the same committed spend for either side
+    "e1-neu-008": [3, 3], // the same committed and refused spends for either side
     "e2-neu-003": [1, 1], // "that side gets 1 point" and "its rival gets 1 point", for each of the two sides
     "e3-lio-001": [1, 2], // the same two spends for the two draw thresholds (3 or more, 2 or more)
     "e3-sae-003": [3, 4], // the same spend for each play-by branch

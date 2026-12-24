@@ -1,7 +1,9 @@
 // e1-sae-005 The Hanssen Leak: one test for each way its effect can play out.
+import { expect, it } from "vitest";
+import { FIRST_DECK_CARDS } from "../../src/firstDeckRules.ts";
 import { describeCard } from "../../src/test/describeCard.ts";
 
-describeCard("e1-sae-005", "The Hanssen Leak", [
+describeCard("e1-sae-005", "The Hanssen Leak 2001", [
   {
     it: "when SAE draws 2",
     draw: 2,
@@ -28,3 +30,7 @@ describeCard("e1-sae-005", "The Hanssen Leak", [
     `,
   },
 ]);
+
+it("e1-sae-005 is named with its year, as the approved spec does", () => {
+  expect(FIRST_DECK_CARDS.find((card) => card.id === "e1-sae-005")?.text.name).toBe("The Hanssen Leak 2001");
+});
