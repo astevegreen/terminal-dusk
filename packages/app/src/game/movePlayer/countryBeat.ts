@@ -1,7 +1,7 @@
 // What a beat shows on its country (#887, piece 3 of docs/proposals/visible-events.md). While the rival's move plays,
 // the screen keeps the frame before it, so each influence event is folded onto that frame's numbers one beat at a time:
-// the plaque ticks, a "+1" or "-1" rises in the side's colour, and a change of control sweeps the bar. Only these three
-// events change influence (placing.ts, intervening.ts, realign.ts), and `countryBeat.test.ts` checks that folding a
+// the plaque ticks, a "+1" or "-1" rises in the side's colour, and a change of control sweeps the bar. Only these four
+// events change influence (placing.ts, influenceStep.ts, intervening.ts, realign.ts), and `countryBeat.test.ts` checks that folding a
 // frame's events onto the frame before gives the numbers of the frame itself. Everything here is read from the
 // events (Decision 6); the engine's public `controller` is asked only about the one country an event names, before
 // and after that event's own change, never about two frames (Decision (architect) on #887).
@@ -25,6 +25,9 @@ export function changeOf(event: GameEvent): { country: CountryId; by: Tally } | 
   switch (event.kind) {
     case "influencePlaced":
       by[event.side] = 1;
+      break;
+    case "influenceChanged":
+      by[event.side] = event.change;
       break;
     case "intervened":
       by[otherSide(event.side)] = -event.removed;
@@ -135,7 +138,7 @@ export type CountryFx = {
   sweepFrom: string | null;
 };
 
-/** The beat's country effect: its event is one of the three, at `index` of `events`, on `held`'s numbers. */
+/** The beat's country effect: its event is one of the four, at `index` of `events`, on `held`'s numbers. */
 export function countryFx(
   id: number,
   held: PublicState,

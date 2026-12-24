@@ -4,7 +4,7 @@ Part of the [deck plan](deck-plan.md). Notation, rules-text templates and the wi
 defined there. Every card: LIO 11, SAE 11, neutral 8 (the plan had 13, 13 and 8; the owner removed the rest as not well known or significant enough, and their numbers stay unused; the owner then added Fall of the Taliban, Owner question 52). Era string in JSON: `"era-2"`.
 
 The card overhaul (owner, 24 Dec 2026) will change this era's cards; until then this file describes them as they play today.
-See [overhaul.md](overhaul.md).
+The approved new cards are in [overhaul-era-2.md](overhaul-era-2.md); each moves into this file when it is built.
 
 ## LIO (11)
 

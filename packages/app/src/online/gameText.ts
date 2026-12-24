@@ -73,8 +73,9 @@ const MOVE_KINDS: ReadonlySet<GameEvent["kind"]> = new Set<GameEvent["kind"]>([
 
 /**
  * True when `event` is `side`'s own move (Decision (architect), #616). The event's side is enough to tell: influence
- * moves, and the tech race is tried, only by that side's own answer, even with points a rival's card gave
- * (tests/fuzz/moveChecks.ts checks it). A discard's side is the hand's owner, so its `by` tells instead.
+ * is placed, realigned or intervened against, and the tech race tried, only by that side's own answer, even with points
+ * a rival's card gave (tests/fuzz/moveChecks.ts checks it). A discard's side is the hand's owner, so its `by` tells
+ * instead. A fixed change a card makes (influenceChanged) is nobody's answer, so it is no one's move here.
  */
 const isMoveOf = (event: GameEvent, side: Side): boolean => {
   if (event.kind === "cardsDiscarded") return event.by === side;

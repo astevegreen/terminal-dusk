@@ -64,6 +64,23 @@ describe("logLines: inside a stand-in run only the late side's own moves are mar
     expect(logLines([own], [{ side: "lio", start: 0, count: 1 }], line)).toEqual([mark("discard lio")]);
   });
 
+  it("marks no fixed change a card makes, by either name in it: nobody chose it", () => {
+    const changed: GameEvent = {
+      kind: "influenceChanged",
+      visibility: pub,
+      side: "lio",
+      country: "c2",
+      change: -1,
+      source: "l1",
+      by: "lio",
+    };
+    const run = [events[3]!, changed];
+    expect(logLines(run, [{ side: "lio", start: 0, count: 2 }], lineOf)).toEqual([
+      mark("influencePlaced lio"),
+      "influenceChanged lio",
+    ]);
+  });
+
   it("a run with none of its events marked gets one line after it, naming no card", () => {
     const head = events.slice(0, 2);
     expect(logLines([...head, events[4]!], [{ side: "lio", start: 0, count: 2 }], lineOf)).toEqual([
