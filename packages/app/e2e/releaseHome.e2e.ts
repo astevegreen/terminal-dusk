@@ -24,6 +24,8 @@ test("the built app's home panel has every entry but Test mode (#911)", async ({
     await expect(panel.getByRole("button", { name })).toBeVisible();
   await expect(page.getByRole("button", { name: "Test mode" })).toHaveCount(0);
   await expect(page.getByText("Test mode")).toHaveCount(0);
+  // Nor the test game Test mode opens, hands of 6 and 3 plays (#1106).
+  await expect(page.getByText(/hands of 6/i)).toHaveCount(0);
 });
 
 test("the built app gives no playtest read of the game (src/vsAi/playtestProbe.ts)", async ({ page }) => {

@@ -22,6 +22,9 @@ const VIEWERS: readonly { viewer: Viewer; text: string }[] = [
 ];
 import { themeOfPage } from "../game/themes/eraTheme.ts";
 
+/** A refusal takes what is left of the controls' row and wraps inside it, so it never adds a row and costs the game
+ *  its height. */
+const REFUSAL_ROOM = { flex: "1 1 8em", minWidth: 0 } as const;
 const TAP = { minHeight: 44, minWidth: 44 } as const;
 
 /** The screen's two controls and the frame, drawn from a snapshot. */
@@ -29,7 +32,13 @@ export function TestModeView({
   snapshot,
   session,
   onPlayThreePlays,
-}: Readonly<{ snapshot: Snapshot; session: TestSession; onPlayThreePlays?: (() => void) | undefined }>) {
+  onPlayHandsOfSix,
+}: Readonly<{
+  snapshot: Snapshot;
+  session: TestSession;
+  onPlayThreePlays?: (() => void) | undefined;
+  onPlayHandsOfSix?: (() => void) | undefined;
+}>) {
   const [seedText, setSeedText] = useState(snapshot.seed);
   const [watching, setWatching] = useState<ReplayRecording | null>(null);
   const { frame, viewer } = snapshot;
@@ -77,12 +86,17 @@ export function TestModeView({
             Real game vs Medium AI, 3 plays
           </button>
         )}
+        {onPlayHandsOfSix && (
+          <button type="button" style={TAP} onClick={onPlayHandsOfSix}>
+            Test: hands of 6, 3 plays
+          </button>
+        )}
         {snapshot.replayReady && (
           <button type="button" style={TAP} onClick={() => setWatching(session.replay())}>
             Watch replay
           </button>
         )}
-        <p data-testid="refusal" role="status">
+        <p data-testid="refusal" role="status" style={REFUSAL_ROOM}>
           {snapshot.refusal ? refusalLine(snapshot.refusal) : "No refusal"}
         </p>
       </div>
@@ -109,13 +123,26 @@ export function TestModeView({
 
 /**
  * Starts a local match on mount and shows it. `clock` comes from appRoot.tsx (hard rule 8). `onPlayThreePlays` opens the
- * owner's playtest of 3 plays a turn against the Medium AI (#940); left out, there is no such button.
+ * owner's playtest of 3 plays a turn against the Medium AI (#940) and `onPlayHandsOfSix` the one with hands of 6 too
+ * (#1106); left out, there is no such button.
  */
 export function TestModeScreen({
   clock,
   onPlayThreePlays,
-}: Readonly<{ clock: () => number; onPlayThreePlays?: (() => void) | undefined }>) {
+  onPlayHandsOfSix,
+}: Readonly<{
+  clock: () => number;
+  onPlayThreePlays?: (() => void) | undefined;
+  onPlayHandsOfSix?: (() => void) | undefined;
+}>) {
   const [session] = useState(() => createTestSession(clock));
   const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
-  return <TestModeView snapshot={snapshot} session={session} onPlayThreePlays={onPlayThreePlays} />;
+  return (
+    <TestModeView
+      snapshot={snapshot}
+      session={session}
+      onPlayThreePlays={onPlayThreePlays}
+      onPlayHandsOfSix={onPlayHandsOfSix}
+    />
+  );
 }

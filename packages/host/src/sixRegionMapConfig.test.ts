@@ -4,10 +4,12 @@ import { SIX_REGION_MAP_SCENARIO } from "@terminal-dusk/content";
 import { describe, expect, it } from "vitest";
 import {
   FIRST_DECK_NOTE,
+  era1FreeConfig,
   SIX_REGION_MAP_NOTE,
   firstDeckConfig,
   scenario2025To2027Config,
   sixRegionMapConfig,
+  sixRegionMapHandsConfig,
   sixRegionMapPlaysConfig,
 } from "./firstDeck.ts";
 
@@ -66,6 +68,21 @@ describe("sixRegionMapPlaysConfig", () => {
   it("starts the score track even, with SAE and LIO level, in every game on the map (owner, 19 Dec 2026)", () => {
     for (const config of [sixRegionMapConfig(), sixRegionMapPlaysConfig(3), scenario2025To2027Config()]) {
       expect(config.setup.map?.scoring?.track.start).toBe(0);
+    }
+  });
+});
+
+// The owner's test game (#1106, answer 6): hands of 6, a lead card and 3 plays. Only Test mode starts this config.
+describe("sixRegionMapHandsConfig", () => {
+  it("is the six-region game with the given hand size and plays a turn, under its own match id", () => {
+    const config = sixRegionMapHandsConfig(6, 3);
+    expect(config.setup).toEqual({ ...sixRegionMapConfig().setup, handSize: 6, playsPerTurn: 3 });
+    expect(config.matchId).toBe("six-region-map-hand-6-3-plays");
+  });
+  it("leaves every shipped config at hands of 8 and 2 plays", () => {
+    sixRegionMapHandsConfig(6, 3);
+    for (const config of [firstDeckConfig(), sixRegionMapConfig(), scenario2025To2027Config(), era1FreeConfig()]) {
+      expect([config.setup.handSize, config.setup.playsPerTurn]).toEqual([8, 2]);
     }
   });
 });
