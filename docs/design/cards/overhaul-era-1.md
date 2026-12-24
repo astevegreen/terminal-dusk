@@ -198,7 +198,7 @@ aside unless that 1 is LIO's best result, and today the engine can only judge th
 - **History:** NATO bombed Yugoslavia, by then only Serbia and Montenegro, from 24 March to 10 June 1999, without the UN Security Council's authorisation. NATO said it was acting to stop attacks on Kosovo's Albanians, hundreds of thousands of whom were driven out during the campaign. On 7 May its aircraft hit the Chinese embassy in Belgrade, killing three Chinese journalists. On 12 June about 200 Russian troops occupied Pristina airport ahead of NATO's forces.
 - **Theme:** proxy wars, alliances
 - **Why it is new:** the owner brought it back. It takes in Primakov's U-turn and the airport dash, and tells the embassy bombing in its history.
-- **Era 2 reads the tag:** Kosovo Declares Independence and Munich Speech 2007.
+- **Era 2 reads the tag:** Munich Speech 2007.
 
 ### e1-lio-016 · Cuba's Special Period 1993 · LIO · Ops 2 · new
 

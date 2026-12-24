@@ -1,13 +1,15 @@
-Proposal, not a rule
+# The new Era 2 cards: approved, not built yet
 
-# Era 2's cards, redrafted: 2001 to 2008
+**Approved by the owner on 24 December 2026, in chat:** "A and C as recommended. B:²". That answers three numbered questions:
 
-The 29 Era 2 cards of the card overhaul (#1106), and September 11, which now happens by itself when Era 2 starts. The
-owner approves them as a whole; nothing here is built. Once approved, it moves into
-[era-2.md](../../design/cards/era-2.md). The owner's answers and the roster are in
-[overhaul.md](../../design/cards/overhaul.md). Era 1's 29 cards are approved and listed in
-[overhaul-era-1.md](../../design/cards/overhaul-era-1.md); this draft uses the same yardstick and reads five of their
-tags.
+- **A, the cards:** build all 29 as listed here (option 1).
+- **B, who places first on September 11:** the side behind on the score (option 2).
+- **C, when it happens:** after both hands are filled, before the lead cards (option 1).
+
+Part of the card overhaul (#1106): the owner's answers and the roster are in [overhaul.md](overhaul.md).
+[era-2.md](era-2.md) describes the cards the game has today. Each building batch moves its own cards from here into that
+file, so that file always matches the game. The cards use the same yardstick as [Era 1's](overhaul-era-1.md) and read five
+of their tags.
 
 ## The era at a glance
 
@@ -18,8 +20,8 @@ tags.
 | Neutral | 7     | 2     | 4     | 1     | 0     | 13         |
 | All     | 29    | 6     | 16    | 5     | 2     | 61         |
 
-- **September 11 is not one of the 29 cards.** It happens by itself when Era 2 starts: see
-  [its own section](#september-11-2001-the-event-that-starts-era-2).
+- **September 11 is not one of the 29 cards.** It happens by itself when Era 2 starts, after both hands are filled, and the
+  side behind on the score places first: see [its own section](#september-11-2001-the-event-that-starts-era-2).
 - **Kept 19, reworked 5, new 5.** The numbers of the five cards that go out (e2-lio-009, e2-sae-002, e2-sae-010,
   e2-neu-004, e2-neu-008) are never used again.
 - **On the map:** 18 of the 29 act on named countries: 7 LIO, 7 SAE and 4 neutral cards. Every region has at least two.
@@ -34,8 +36,8 @@ tags.
 ## What an Era 2 board looks like
 
 The cards were tested on 48 boards: 24 seeded games (Medium against Medium, today's deck) at the start of turns 4 and 5.
-On each, September 11 had already happened, with LIO placing first, the order planned at the time. A small program ran
-each card's Playable line, with both sides spending and answering for the best result. "On the boards" means this. A
+On each, September 11 had already happened, with LIO placing first, the order planned at the time; the approved order came
+later, and the cards were not run again with it. A small program ran each card's Playable line, with both sides spending and answering for the best result. "On the boards" means this. A
 lead card is counted at Escalation 3 and a later play at 4. A range covers which side played the card, and three ways of
 valuing a board: influence for later matters more; a scoring now matters more; or a scoring matters more and a step of
 the score is worth only half a point. A choice counts as lopsided only when one answer is better on 85% of the boards in
@@ -83,7 +85,7 @@ over the other. The yardstick is the one of the approved Era 1 cards, so the two
 
 ## Notation
 
-The **Playable** line uses the notation of [deck-plan.md](../../design/cards/deck-plan.md) and the new steps:
+The **Playable** line uses the notation of [deck-plan.md](deck-plan.md) and the new steps:
 
 | Notation                                   | Means                                                                    |
 | ------------------------------------------ | ------------------------------------------------------------------------ |
@@ -94,6 +96,7 @@ The **Playable** line uses the notation of [deck-plan.md](../../design/cards/dec
 | `in regions(americas)`                     | Only in the countries of those regions                                   |
 | `once per country`                         | At most 1 influence in each country                                      |
 | `escalate -1`                              | Escalation drops by 1                                                    |
+| `spend behind 3`, `spend ahead 3`          | September 11 only: the side behind on the score, then the other side     |
 
 **No step from the "on demand" list is needed.** The Anti-Satellite Test could move the tech race marker, but it is a good
 card without it (see that card), so the step can wait for Era 3, whose AI and chip cards need it more.
@@ -332,7 +335,7 @@ card without it (see that card), so the step can wait for Era 3, whose AI and ch
 - **History:** On 11 January 2007 China destroyed one of its own old weather satellites with a missile, leaving more than 3,000 pieces of debris big enough to track. It confirmed the test on 23 January.
 - **Theme:** space
 - **Changed:** no draw any more, and the debris now hits both sides. It doesn't raise Escalation: too many of SAE's cards did.
-- **The tech race, not proposed:** the test could move the tech race marker 1 towards SAE instead (`moveTechRace`). It would fit the first step, Networks and Orbit, but one move is worth anything from 1 to 8 points by where the marker stands, which is too much for an Ops 2 card. It would also need a new engine step, its display and the AI's judgement of it, about one small build of its own.
+- **The tech race, left out:** the test could move the tech race marker 1 towards SAE instead (`moveTechRace`). It would fit the first step, Networks and Orbit, but one move is worth anything from 1 to 8 points by where the marker stands, which is too much for an Ops 2 card. It would also need a new engine step, its display and the AI's judgement of it, about one small build of its own.
 
 ### e2-sae-014 · Russia-Georgia War 2008 · SAE · Ops 3 · new
 
@@ -466,13 +469,13 @@ happen, so a neutral event is seen most on a card with few Ops.
 ## September 11 2001: the event that starts Era 2
 
 **The owner, in chat on 24 December 2026:** "September 11 should probably always happen when Era 2 starts". So it is no
-longer a card that a side may or may not draw. As the owner said "probably", it has its own row in the summary table, for a
-last look when the era is approved.
+longer a card that a side may or may not draw. The approval of the era the same day confirmed it, with who places first and
+when it happens.
 
 - **Event:** Four hijacked airliners, nearly three thousand dead, and a war on terror that shapes the next twenty years.
 - **Design:** For a moment the world stands together. Then both powers turn to the same few countries at once. Nobody plays it, so nobody profits from the attack.
-- **Playable:** `escalate -1; influence lio +1 in afghanistan; influence sae +1 in afghanistan; if has "Embassy Bombings" { spend sae 4 in countries(afghanistan, pakistan, iraq, saudi-arabia) place only; spend lio 4 in countries(afghanistan, pakistan, iraq, saudi-arabia) place only } else { spend sae 3 in countries(afghanistan, pakistan, iraq, saudi-arabia) place only; spend lio 3 in countries(afghanistan, pakistan, iraq, saudi-arabia) place only }`
-- **Event text:** Era 2 starts. Escalation drops by 1, and each side adds 1 influence in Afghanistan. Then SAE, then LIO, gets 3 points (4 if Embassy Bombings is lasting) for placing influence in Afghanistan, Pakistan, Iraq and Saudi Arabia only.
+- **Playable:** `escalate -1; influence lio +1 in afghanistan; influence sae +1 in afghanistan; if has "Embassy Bombings" { spend behind 4 in countries(afghanistan, pakistan, iraq, saudi-arabia) place only; spend ahead 4 in countries(afghanistan, pakistan, iraq, saudi-arabia) place only } else { spend behind 3 in countries(afghanistan, pakistan, iraq, saudi-arabia) place only; spend ahead 3 in countries(afghanistan, pakistan, iraq, saudi-arabia) place only }`
+- **Event text:** Era 2 starts. Escalation drops by 1, and each side adds 1 influence in Afghanistan. Then each side, the one behind on the score first, gets 3 points (4 if Embassy Bombings is lasting) for placing influence in Afghanistan, Pakistan, Iraq and Saudi Arabia only.
 - **History:** On 11 September 2001 al-Qaeda hijackers crashed airliners into the World Trade Center in New York and the Pentagon near Washington; a fourth came down in a field in Pennsylvania. 2,977 people were killed. Within a month the United States was at war in Afghanistan. In 2003 it invaded Iraq, which had no part in the attacks.
 - **Theme:** proxy wars, alliances
 - **Number:** it keeps e2-neu-002, but has no side and no Ops.
@@ -480,13 +483,14 @@ last look when the era is approved.
 ### The rule, as a player reads it
 
 > **When Era 2 starts.** At the start of turn 4, shuffle Era 2's cards into the draw pile and fill both hands. Then
-> September 11 happens: do what it says before you pick your lead cards. SAE places its points first, then LIO. Points a
-> side can't place are lost. Nobody plays September 11. It is never in a hand or in the deck, and it happens once. A game
+> September 11 happens: do what it says before you pick your lead cards. The side behind on the score places its points
+> first. If the score is level, SAE does. Points a side can't place are lost. Nobody plays September 11. It is never in a hand or in the deck, and it happens once. A game
 > that ends before Era 2 never has it.
 
 - **When exactly:** after Era 1's last scoring, once the new cards are in and both hands are full, and before the lead cards.
-- **Who places first:** SAE, always. Going first is worth something: that side can take Pakistan, and the other then pays
-  double there. With SAE first the event stays close to even, with or without the Embassy Bombings.
+- **Who places first:** the side behind on the score. With the score level it is the rule for two lead cards of equal Ops
+  ([core-loop.md](../core-loop.md), "A turn", step 4): LIO on odd turns and SAE on even ones, so SAE on turn 4. Going first
+  is worth something: that side can take Pakistan, and the other then pays double there.
 - **Nowhere to place:** that can't happen here. Each side has just got 1 influence in Afghanistan, and placing there costs
   2 points at most. Without that influence, LIO reached none of the four countries on 8 of the 48 boards.
 - **The free game** is Era 1 only, so it never reaches the event.
@@ -497,18 +501,28 @@ last look when the era is approved.
 
 ### Is it even?
 
-Close to even. Tested on 48 boards of turn 4, half of them from new games. A player may look ahead or not when going first,
-so both were tried:
+Yes, over many games. In a single game it helps the side that is behind. Tested on 48 boards of turn 4, half of them from new
+games. A player may look ahead or not when going first, so both were tried:
 
-| Gain for LIO, in points            | First side doesn't look ahead | First side foresees the reply |
-| ---------------------------------- | ----------------------------- | ----------------------------- |
-| **SAE first, 3 points each**       | -0.2 to -0.1                  | -0.3 to -0.2                  |
-| **SAE first, 4 points each (tag)** | -0.2 to 0.0                   | -0.2                          |
-| LIO first, 3 points each           | 0.0                           | +0.4 to +0.5                  |
-| LIO first, 4 points each (tag)     | +0.1 to +0.3                  | +0.7 to +0.8                  |
+| Gain for LIO, in points                           | First side doesn't look ahead | First side foresees the reply |
+| ------------------------------------------------- | ----------------------------- | ----------------------------- |
+| **The side behind first, 3 points each**          | -0.1                          | 0.0                           |
+| **The side behind first, 4 points each (tag)**    | 0.0                           | +0.1                          |
+| only the 17 boards with LIO behind, 3 points each | +0.1                          | +0.5                          |
+| only the 17 boards with LIO behind, 4 points each | +0.2 to +0.4                  | +0.7 to +0.8                  |
+| only the 31 boards with SAE first, 3 points each  | -0.3 to -0.2                  | -0.4 to -0.3                  |
+| only the 31 boards with SAE first, 4 points each  | -0.3 to -0.1                  | -0.3 to -0.2                  |
+| SAE always first, 3 points each (not chosen)      | -0.2 to -0.1                  | -0.3 to -0.2                  |
+| SAE always first, 4 points each (not chosen)      | -0.2 to 0.0                   | -0.2                          |
+| LIO always first, 3 points each (not chosen)      | 0.0                           | +0.4 to +0.5                  |
+| LIO always first, 4 points each (not chosen)      | +0.1 to +0.3                  | +0.7 to +0.8                  |
 
-- **SAE first stays within 0.3 of a point.** It leans slightly to SAE, while LIO's cards are slightly the stronger on the
-  boards.
+- **The approved order is the most even of the three on average:** within 0.1 of a point.
+- **The known cost:** when LIO is behind, going first gives it up to 0.5 of a point, or 0.8 with the Embassy Bombings. When
+  SAE is behind, going first gives it about 0.3. The owner was told LIO's figures before choosing.
+- **On these boards SAE was behind on 30, LIO on 17, and one was level.** They come from today's deck, where LIO tends to lead
+  after Era 1. With the new Era 1 cards the split can change, and the average
+  then moves towards the rows for LIO behind or for SAE first.
 - **Both sides always have somewhere to place,** on every board.
 - The drop in Escalation isn't in these figures. It opens East and South Asia to both sides.
 
@@ -517,17 +531,15 @@ so both were tried:
 - **Embassy Bombings** (Era 1) raises the 3 points to 4, for both sides.
 - **No card reads September 11,** in Era 2 or in today's Era 3. It happens in every game that gets there, so a Lasting tag
   would tell a card nothing. Fall of the Taliban, Invasion of Iraq and Mumbai Attacks follow it in the same countries.
-- **The owner's answer 8** lists September 11 as a once-only card. It now happens once by its nature, so it needs no flag.
+- **Once only by its nature:** it is no card and happens once, so it needs no once-only flag
+  ([overhaul.md](overhaul.md), answer 8).
 
-### Two choices for the owner
+### What the owner chose between
 
-1. **Who places first?**
-   - (1) SAE, always. **Recommended:** it is close to even, however well the two sides plan.
-   - (2) The side behind on the score, as with two lead cards of equal Ops. It is a rule players already know, but whenever
-     LIO is behind, going first gives LIO up to 0.5 of a point, or 0.8 with the Embassy Bombings.
-2. **Before or after the hands are filled?**
-   - (1) After. **Recommended:** each side places knowing its new cards, and the lead cards follow at once.
-   - (2) Before: both sides react to the news first, without knowing what they will draw.
+1. **Who places first?** The side behind on the score. The draft had recommended SAE always, which is a little less even on
+   average but never gives LIO the stronger first place.
+2. **Before or after the hands are filled?** After, as recommended: each side places knowing its new cards, and the lead
+   cards follow at once.
 
 ### What it does to a deck of 29 cards
 
@@ -546,12 +558,12 @@ One small step, which also works for a later era:
 
 - **Game data:** an era may name a start event. That event can't also be in a deck, and it can't use steps that need a
   player (`if played`, or a draw from the playing side's deck). The base game and the 1991 to 2027 game name September 11.
-- **Engine:** `startTurn` runs it after `enterEra` and the refill. The lead-card pick, also the one under Quantum Computing,
+- **Engine:** the event's points go to the side behind on the score first, by the same rule as `leadTieFirst`. `startTurn`
+  runs it after `enterEra` and the refill. The lead-card pick, also the one under Quantum Computing,
   waits until its points are placed.
 - **App and computer player:** the screen above, the log and the Codex. The computer player places its points as it does for
   any card.
-- **Tests and pages:** the recorded games change from turn 4 on. eras.md, core-loop.md and overhaul.md (answer 8, and the
-  roster's 30 cards) get the rule.
+- **Tests and pages:** the recorded games change from turn 4 on. eras.md and core-loop.md get the rule.
 
 ## Points tally
 
@@ -576,7 +588,7 @@ its choices have one; in the new deck the two answers are averaged.
 | **Total**             | **25.9** | **32.4** | **Total**                   | **23.9** | **33.6** |
 | **Average of a card** | **2.4**  | **2.9**  | **Average of a card**       | **2.2**  | **3.1**  |
 
-- **Era 1's approved cards** average 2.7 on the same yardstick, with 27.0 for LIO and 27.1 for SAE over 10 cards each.
+- **Era 1's approved cards** average 2.8 on the same yardstick, with 28.0 for LIO and 27.1 for SAE over 10 cards each.
 - **On the boards,** in the three ways of counting, LIO's cards add up to 18.6, 17.8 and 17.2 points and SAE's to 16.8, 15.8
   and 14.3. So paper puts SAE slightly ahead and the boards LIO, each time by 0.3 of a point a card or less. That is no
   reason to change a card yet.
