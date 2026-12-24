@@ -109,6 +109,17 @@ describe("oneIsBest: whether a 1 is at least as good for the side as any other n
     expect(best(TARIFF, "d", "sae")).toBe(false);
   });
 
+  it("a fixed change of influence is good for its side when added and bad for it when removed", () => {
+    const change = (op: "addInfluence" | "removeInfluence", side: Side): Step[] => [
+      atLeast("d", 3, [{ op, side, country: "alpha", amount: 1 }]),
+    ];
+    // What only a 3 or more brings must not help LIO, or its 1 is no longer its best result.
+    expect(best(change("addInfluence", "sae"))).toBe(true);
+    expect(best(change("removeInfluence", "lio"))).toBe(true);
+    expect(best(change("addInfluence", "lio"))).toBe(false);
+    expect(best(change("removeInfluence", "sae"))).toBe(false);
+  });
+
   it("anything it cannot weigh counts as not best, so the redraw happens as before", () => {
     expect(oneIsBest(game(), "lio", "lio", undefined, SARS_HIDES, none)).toBe(false);
     expect(best([marker("drew", "d")])).toBe(false);

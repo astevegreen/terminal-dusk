@@ -46,6 +46,7 @@ export const EVENT_KINDS = [
   "escalationCrisis",
   "handRevealed",
   "handRevealedHidden",
+  "influenceChanged",
   "influencePlaced",
   "intervened",
   "marker",
