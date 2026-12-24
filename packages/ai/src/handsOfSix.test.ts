@@ -1,7 +1,7 @@
-// Every tier in a game with hands of 6, a lead card and 3 plays a turn, as Test mode plays it (#1267, #1106): nothing in
-// the AI may take a turn to be a hand of 8 and 2 plays. The real first deck on the six-region map, both sides alike.
+// Every tier in a game with hands of 6, a lead card and 3 plays a turn, as Test mode plays it (#1267, #1106): no turn
+// may be taken to be a hand of 8 and 2 plays. The real first deck on the six-region map, both sides alike.
+// command.test.ts has the bonus of Unified command at 3 plays.
 import { FIRST_DECK_RULESET } from "@terminal-dusk/content/first-deck";
-import type { AnswerValue } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { easyAnswer } from "./easy.ts";
 import { hardAnswer } from "./hard.ts";
@@ -42,17 +42,17 @@ describe("the AI with hands of 6, a lead card and 3 plays a turn", () => {
     (tier, weights, answerWith) => {
       const start = newSixRegionMapGame(1, { handSize: 6, playsPerTurn: 3 });
       const plays = new Map<string, number>();
-      const count = (turn: number, side: string, value: AnswerValue) => {
-        if (value.kind === "playCardAs") plays.set(`${turn} ${side}`, (plays.get(`${turn} ${side}`) ?? 0) + 1);
-      };
+      const count = (key: string) => plays.set(key, (plays.get(key) ?? 0) + 1);
       const final = playEasy(FIRST_DECK_RULESET, start, weights, seededRandom(1), {
         name: `${tier}'s game`,
         mostAnswers: 2_000,
         ...(answerWith ? { answerWith } : {}),
         applied: (before, _after, _events, answer) => {
           if (!("value" in answer)) return;
-          count(before.public.turn, answer.side, answer.value);
-          if (answer.value.kind === "chooseCard") expect(before.private[answer.side].hand).toHaveLength(6);
+          // Hypersonics' extra play is asked as `extraPlay`, so it is not one of the 3.
+          const asked = before.public.pending.find((d) => d.id === answer.decisionId)?.kind;
+          if (asked === "playCardAs") count(`${before.public.turn} ${answer.side}`);
+          if (asked === "chooseCard") expect(before.private[answer.side].hand).toHaveLength(6);
         },
       });
       // The last turn may stop early, when a score or a crisis ends the game.

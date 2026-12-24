@@ -27,10 +27,17 @@ function atPlay(seed: number, side: Side = "lio"): { state: TestState; side: Sid
   throw new Error(`seed ${seed}: no play of a card by ${side} within 40 answers`);
 }
 
-type Command = { ready?: boolean; used?: number; playsMade?: number; abilities?: boolean; hand?: number };
+type Command = {
+  ready?: boolean;
+  used?: number;
+  playsMade?: number;
+  playsPerTurn?: number;
+  abilities?: boolean;
+  hand?: number;
+};
 
 /**
- * `view` with two plays per turn, `side`'s first play of the turn (or `playsMade`), and `side`'s Unified command
+ * `view` with two plays per turn (or `playsPerTurn`), `side`'s first play of the turn (or `playsMade`), and `side`'s Unified command
  * (bonus 2, neither ready nor used unless said) against the other side's Resilient institutions.
  */
 function withCommand(view: PlayerView, side: Side, c: Command = {}): PlayerView {
@@ -38,7 +45,8 @@ function withCommand(view: PlayerView, side: Side, c: Command = {}): PlayerView 
   const other: AbilityState = { id: "resilientInstitutions", perTurn: 1, used: 0 };
   const abilities = side === "lio" ? { lio: command, sae: other } : { lio: other, sae: command };
   const playsMade = c.playsMade ?? (side === "lio" ? 0 : 1);
-  const pub = { ...view.public, playsPerTurn: 2, playsMade, ...(c.abilities === false ? {} : { abilities }) };
+  const playsPerTurn = c.playsPerTurn ?? 2;
+  const pub = { ...view.public, playsPerTurn, playsMade, ...(c.abilities === false ? {} : { abilities }) };
   if (c.abilities === false) delete (pub as { abilities?: unknown }).abilities;
   const mine = view.mine == null ? view.mine : { ...view.mine, hand: view.mine.hand.slice(0, c.hand) };
   return { ...view, public: pub, mine } as PlayerView;
@@ -75,6 +83,17 @@ describe("primeBonus: what an own card's event sets up for Unified command", () 
     for (const { side, view, answers } of cases()) {
       const v = withCommand(view, side, { playsMade: side === "lio" ? 2 : 3 });
       for (const a of answers) expect(primeBonus(ruleset, v, side, a)).toBe(0);
+    }
+  });
+
+  it("with 3 plays a turn, is still the bonus on the side's second play, and 0 on its third", () => {
+    for (const { side, view, answers } of cases()) {
+      const first = side === "lio" ? 0 : 1;
+      const at = (playsMade: number) => withCommand(view, side, { playsPerTurn: 3, playsMade });
+      for (const a of answers.filter((answer) => ownEvent(answer, side))) {
+        expect(primeBonus(ruleset, at(first + 2), side, a)).toBe(2);
+        expect(primeBonus(ruleset, at(first + 4), side, a)).toBe(0);
+      }
     }
   });
 
