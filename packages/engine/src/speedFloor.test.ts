@@ -10,8 +10,8 @@ import { legalAnswers, pendingFor } from "./decisions.ts";
 import { nextInt, seedRng } from "./rng.ts";
 import type { RngState } from "./rng.ts";
 import { seedHash } from "./sha256.ts";
-import { ruleset } from "./test/game.ts";
 import { mapSetup, testMap } from "./test/map.ts";
+import { speedRuleset as ruleset } from "./test/speedCards.ts";
 import { SIDES } from "./types.ts";
 import type { GameState } from "./types.ts";
 
@@ -30,7 +30,7 @@ const GAMES_PER_BATCH = 100;
 const MAX_ANSWERS = 2_000;
 
 /** Game `i`, played to its end: the answers given and the final state. */
-export function playFixedGame(i: number): { answers: number; state: GameState } {
+export function playFixedGame(i: number, watch?: (state: GameState) => void): { answers: number; state: GameState } {
   const seed = `speed-${i}`;
   const setup = { ...mapSetup(testMap(), TURNS, PLAYS_PER_TURN), seedHash: seedHash(seed) };
   const created = createGame(ruleset, setup, seed);
@@ -49,9 +49,18 @@ export function playFixedGame(i: number): { answers: number; state: GameState } 
     const out = apply(ruleset, state, { decisionId: decision.id, side, value: legal[pick.value]! });
     if (!out.ok) throw new Error(`game ${i}: a legal answer was refused (${out.error.code})`);
     state = out.value.state;
+    watch?.(state);
     answers += 1;
   }
   return { answers, state };
+}
+
+/** The card whose event waits on a side to spend points now, or null. */
+function eventSpendOf({ public: { stack } }: GameState): string | null {
+  const frame = stack.at(-1);
+  const step = frame?.steps[frame.next];
+  if (frame?.kind !== "program" || step?.op !== "spendPoints" || step.cardPoints === true) return null;
+  return frame.source ?? null;
 }
 
 /** The test runner's clock. Engine code has none (hard rule 1), so the engine's types do not declare one. */
@@ -65,6 +74,12 @@ function batchRate(): number {
 }
 
 describe("engine speed floor", () => {
+  it("the games run every step the speed cards carry", () => {
+    const asked = new Set<string>();
+    for (let i = 0; i < 20; i++) playFixedGame(i, (state) => asked.add(eventSpendOf(state) ?? "none"));
+    expect([...asked].sort()).toEqual(["l2", "l3", "none", "s2", "s3"]);
+  });
+
   it("plays the same fixed games to their end every time", () => {
     const first = playFixedGame(0);
     expect(first.state.public.status.kind).toBe("over");

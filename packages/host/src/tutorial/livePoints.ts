@@ -3,6 +3,7 @@
 // rule itself stays in the engine (modifiedOps, pointsBonus, techRaceCost); this file only reads what a card's event
 // would add to it. Anything it cannot work out throws, so a line never shows a wrong or blank number.
 import { isRegionClosed, modifiedOps, placementCost, pointsBonus, techRaceCost } from "@terminal-dusk/engine";
+import { flatCostOf } from "../flatCost.ts";
 import type { Frame } from "../types.ts";
 import type { ActiveModifier, CardDef, PlayerView, Ruleset, Side, Step } from "@terminal-dusk/engine";
 
@@ -151,7 +152,7 @@ export const NONE_PAYABLE = "none you can pay for now";
 
 /**
  * `names` (from influenceIn or homeNeighbours) less those the points `side` is spending now can't pay for: a country
- * the rival controls costs 2, so 1 point places nothing there. With no points being spent, all of them.
+ * the rival controls costs 2 (unless the cost is flat), so 1 point places nothing there. With no points being spent, all of them.
  */
 export function payable(frame: Frame, side: Side, names: readonly string[]): string[] {
   const { decision, view } = frame;
@@ -160,7 +161,7 @@ export function payable(frame: Frame, side: Side, names: readonly string[]): str
   const { points } = decision.options as { points: number };
   const paid = (name: string): boolean => {
     const id = view.public.map?.countries.find((c) => c.name === name)?.id ?? fail(`the map has no ${name}.`);
-    const cost = placementCost(view.public, side, id);
+    const cost = placementCost(view.public, side, id, flatCostOf(decision));
     return cost !== null && cost <= points;
   };
   return names.filter(paid);

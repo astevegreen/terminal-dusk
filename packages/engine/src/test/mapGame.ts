@@ -2,11 +2,17 @@
 // with the influence a test needs, and what one side has in one country.
 import type { AnswerValue } from "../decisionTypes.ts";
 import type { CountryId, GameState, Side, Step } from "../types.ts";
+import type { SpendStep } from "../placingTypes.ts";
 import { playAnswers, ruleset, startGame } from "./game.ts";
 import { mapSetup } from "./map.ts";
 
-/** A spendPoints step: `side` spends `amount` points. */
-export const spend = (side: Side, amount: number): Step => ({ op: "spendPoints", side, amount });
+/** A spendPoints step: `side` spends `amount` points, within `limits` when given (spendLimit.ts). */
+export const spend = (side: Side, amount: number, limits: Partial<SpendStep> = {}): Step => ({
+  op: "spendPoints",
+  side,
+  amount,
+  ...limits,
+});
 
 /** A map game at LIO's first play, with influence set from `counts` (0 where none is given), or the map's start. */
 export function mapGame(counts?: Record<CountryId, { lio?: number; sae?: number }>): GameState {

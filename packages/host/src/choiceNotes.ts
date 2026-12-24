@@ -4,6 +4,7 @@
 // app works out no rule itself.
 import { interventionPreview, placementCost } from "@terminal-dusk/engine";
 import type { AnswerValue } from "@terminal-dusk/engine";
+import { flatCostOf } from "./flatCost.ts";
 import type { Frame } from "./types.ts";
 
 /** A choice's note: `mark`, two or three characters in the country's box; `says`, the same in a whole phrase; `crisis`, it would
@@ -26,7 +27,7 @@ export function choiceNotesIn(frame: Frame): NoteOf {
   return (answer) => {
     if (decision === null || answer.kind !== decision.kind) return null;
     if (answer.kind === "placeInfluence")
-      return placementCost(state, decision.side, answer.country) === 2
+      return placementCost(state, decision.side, answer.country, flatCostOf(decision)) === 2
         ? { mark: "×2", says: "Costs 2 points: your rival controls it" }
         : null;
     if (answer.kind !== "chooseAction" || answer.action !== "intervene" || !("actions" in decision.options))

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { learnerFrameWhere } from "../test/tutorialGame.ts";
 import type { Frame } from "../types.ts";
 import { closedNames, credibilityOwed, crisisNext, inReach, isLastPlay } from "./liveBoard.ts";
+import { payable } from "./livePoints.ts";
 
 const placing = learnerFrameWhere((f) => f.decision?.kind === "placeInfluence" && f.view.public.opening === undefined);
 const withPublic = (change: Partial<PublicState>, f: Frame = placing): Frame => ({
@@ -15,11 +16,12 @@ const board = (
   points: number,
   countries: CountryId[],
   held: Record<CountryId, Partial<InfluenceEntry>> = {},
+  rule: { flatCost?: true; oncePerCountry?: true } = {},
 ): Frame => ({
   ...withPublic({
     influence: placing.view.public.influence!.map((e) => ({ ...e, lio: 0, sae: 0, ...held[e.country] })),
   }),
-  decision: { ...placing.decision!, options: { points, countries } as never },
+  decision: { ...placing.decision!, options: { points, countries, ...rule } as never },
 });
 
 // Mexico and Taiwan are battlegrounds of Era 1 with stability 2 and 3; Canada is not a battleground. LIO may place in
@@ -45,6 +47,20 @@ describe("the battleground in reach", () => {
     );
     expect(found(board(3, ["taiwan"], { taiwan: { lio: 1 } }))!.id).toBe("taiwan");
     expect(found(board(4, ["canada"]))).toBeNull();
+  });
+
+  it("counts 1 point each at a flat cost, and at most 1 influence when the card places once per country", () => {
+    const held = { mexico: { sae: 2 } };
+    expect(found(board(4, ["mexico"], held))).toBeNull();
+    expect(found(board(4, ["mexico"], held, { flatCost: true }))!.needs).toBe(4);
+    expect(found(board(4, ["mexico"], {}, { oncePerCountry: true }))).toBeNull();
+    expect(found(board(4, ["mexico"], { mexico: { lio: 1 } }, { oncePerCountry: true }))!.needs).toBe(1);
+  });
+
+  it("a line's places the points can pay for: a flat cost pays for one SAE controls with 1 point", () => {
+    const held = { mexico: { lio: 1, sae: 9 } };
+    expect(payable(board(1, ["mexico"], held), "lio", ["Mexico"])).toEqual([]);
+    expect(payable(board(1, ["mexico"], held, { flatCost: true }), "lio", ["Mexico"])).toEqual(["Mexico"]);
   });
 
   it("is none when the points are too few, or the side is not placing", () => {
