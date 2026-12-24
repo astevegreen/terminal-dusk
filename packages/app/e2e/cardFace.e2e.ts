@@ -142,6 +142,14 @@ test("the card in play: open on a tap elsewhere, folded by Escape to its tab, op
   await tapNothing(page);
   await expect(playedCard(page)).toHaveCount(1);
 
+  // A piece of the strip saying what it means folds it, as anything else opening does; its tab opens it again.
+  await page.getByRole("button", { name: "What does Escalation mean?" }).click();
+  await expect(page.getByRole("dialog", { name: "Escalation" })).toBeVisible();
+  await expect(playedCard(page)).toHaveCount(0);
+  await playedTab(page).getByRole("button").click();
+  await expect(playedCard(page)).toHaveCount(1);
+  await expect(page.getByRole("dialog", { name: "Escalation" })).toBeHidden();
+
   // Escape folds it to its tab, named for the screen reader, which takes the keyboard; Enter opens it again.
   await playedCard(page).getByRole("button").first().focus();
   await page.keyboard.press("Escape");

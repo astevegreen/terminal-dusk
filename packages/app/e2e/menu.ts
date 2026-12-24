@@ -42,10 +42,10 @@ export async function viewAs(page: Page, viewer: string): Promise<void> {
 export async function tapNothing(page: Page): Promise<void> {
   const top = (await page.locator(".game-top").boundingBox())!;
   const spot = { x: top.x + top.width - 3, y: top.y + 3 };
-  const control = await page.evaluate(
-    ({ x, y }) => document.elementFromPoint(x, y)?.closest("button, a, [role=button]")?.outerHTML ?? null,
-    spot,
-  );
-  if (control !== null) throw new Error(`The strip's edge has a control on it: ${control}`);
+  const empty = await page.evaluate(({ x, y }) => {
+    const hit = document.elementFromPoint(x, y);
+    return hit !== null && hit.closest(".game-top") !== null && hit.closest("button, a, [role=button]") === null;
+  }, spot);
+  if (!empty) throw new Error("The top strip's right-hand edge is covered, or has a control on it.");
   await page.mouse.click(spot.x, spot.y);
 }
