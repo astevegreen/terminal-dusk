@@ -407,7 +407,7 @@ natural lead cards, and good plays when the board suits the side that holds one.
 - **Points:** even. Its use is a foothold in Asia for both, and the step on Escalation: from 2 to 3 it closes Eastern Europe and Central Asia for the turn.
 - **History:** On 7 August 1998 al-Qaeda bombed the US embassies in Nairobi and Dar es Salaam, killing 224 people. On 20 August the United States fired cruise missiles at camps in Afghanistan and a factory in Sudan.
 - **Theme:** proxy wars
-- **Why it is new:** it starts the terror story that September 11 continues. Kenya and Tanzania are not on the map; Afghanistan, where the bombers were based, is.
+- **Why it is new:** it starts the terror story that September 11 continues. Kenya and Tanzania are not on the map; Afghanistan, where al-Qaeda was based, is.
 - **Era 2 reads the tag:** September 11 and Fall of the Taliban.
 
 ## Points tally
