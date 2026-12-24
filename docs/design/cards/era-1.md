@@ -5,7 +5,7 @@ defined there. Every card: LIO 9, SAE 13, neutral 7 (the plan had 13, 13 and 8; 
 starting deck: the turn 1 refill deals both hands from it, so it must hold at least 2 x the hand size (16 cards).
 
 The card overhaul (owner, 24 Dec 2026) will change this era's cards; until then this file describes them as they play today.
-See [overhaul.md](overhaul.md).
+The approved new cards are in [overhaul-era-1.md](overhaul-era-1.md); each moves into this file when it is built.
 
 ## LIO (9)
 
