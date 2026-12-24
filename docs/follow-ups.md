@@ -80,13 +80,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   decisions for owner." Delete this bullet when the engine ever sets an era without a map. [27 Nov 2026, #669]
 - `packages/app/src/online/OnlineScreen.props.test.tsx` checks only the props `OnlineScreen` hands to its flow; nothing
   renders the whole path down to `PlaySetup` inside `SetUpFlow`, which needs a signed-in game rig. [18 Dec 2026, #1219]
-- On a wide screen, country boxes in East Asia and Europe are small and close together: a tester missed Taiwan twice,
-  and three said the per-country numbers are tiny and carry no label (`packages/app/src/game/map/Marker.tsx:9`).
-  [19 Dec 2026, playtest round 2, F3]
-- The rival's moves are still too fast to follow: 11 of 15 testers in round 5 and three in round 2 couldn't say why they
-  lost a country, though they now get the summary line (`packages/app/src/game/movePlayer/moveSummary.ts`). It names only
-  the first card, and leaves out the draw and the cause. Waits on the owner's answer about a recap of the whole turn
-  (`docs/playtests/2026-12-23-round-5.md`, question 2). [23 Dec 2026, playtest rounds 2 and 5]
 - After a payment the home screen says only "Looking for your new purchase…" while the Full Game is still locked and still
   for sale: say that the payment went through and nothing need be paid again (`packages/app/src/purchases/purchaseText.ts`,
   `ARRIVAL`). [23 Dec 2026, playtest round 5]
@@ -100,6 +93,9 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - The coach's "Mexico has stability 2: 2 influence controls it" is fixed text
   (`packages/content/tutorial/first-game.json:169`), wrong once SAE has influence there.
   [23 Dec 2026, playtest round 5, two testers]
+- The tap guard for notes that appear over the map remembers only the last change of height
+  (`packages/app/src/game/map/notesWatch.ts`): two changes within 300 ms can let a stray tap through, or drop a good one.
+  [24 Dec 2026, the recap of the rival's move]
 - Small faults of the coach panel: after "End coaching" its closing line stays up until Next is pressed; a hint about the
   play before stays over the map while an era scores; and the coach goes on asking for an intervention after the learner has made
   one. [23 Dec 2026, playtest round 5]
@@ -108,8 +104,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   card's header shows its printed points, not the points being spent; "Next region" moves as the scoring card's height
   changes; "Are you sure?" on leaving the tutorial doesn't say the game is lost (`packages/app/src/game/homeItem.tsx:17`).
   [23 Dec 2026, playtest round 5]
-- A country the rival controls costs 2 points per influence, but the map shows that only after the tap; a tester
-  found out from a pop-up after clicking Cuba. [19 Dec 2026, playtest round 2, F11]
 - The Full Game offer (`FullGameOffer.tsx`) says the game is owned once it is, but its screen stays open, and between
   paying and the purchase arriving its buy button can be pressed again. [23 Dec 2026, playtest round 4]
 - `migrations/graphql.test.ts` only proves "no data" while the pg_graphql extension is off (as on the stack today); if the extension is ever enabled, add a function (RPC) field to its query and mutation and make it fail while the extension is unexpectedly on. [11 Dec 2026, #1057]

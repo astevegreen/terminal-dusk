@@ -21,7 +21,7 @@ test("continue game list: online games newest first, the keyboard walks them, an
   await expect(rows).toHaveCount(3);
   await expect(rows.nth(0)).toContainText("You play LIO, ranked. Your move.");
   await expect(rows.nth(1)).toContainText("You play SAE. Your move.");
-  await expect(page.getByText("The 2025-2027 game. You play SAE. AI difficulty: Hard.")).toBeVisible();
+  await expect(page.getByText("The 1991 to 2027 game. You play SAE. AI difficulty: Hard.")).toBeVisible();
   const open = page.getByRole("button", { name: "Open" });
   await open.nth(0).focus();
   await page.keyboard.press("Tab");

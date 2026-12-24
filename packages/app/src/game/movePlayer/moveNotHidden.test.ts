@@ -43,9 +43,9 @@ function watched(state: MoveState): { seen: GameEvent[]; end: MoveState } {
   }
   return { seen, end: next };
 }
-const names = { country: (id: string): string => id, card: (id: string): string => id };
+const names = { country: String, card: String, era: String, region: String };
 const summaryOf = (state: MoveState): string | null =>
-  moveSummary(state.trail, state.shown.viewer, names, state.ownPlay);
+  moveSummary(state.trail, state.shown.viewer, names, state.ownPlay)?.join(" ") ?? null;
 const revealed: GameEvent = {
   kind: "openingRevealed",
   visibility: "public",
@@ -199,6 +199,6 @@ describe("the summary of the rival's move", () => {
 
   it("counts only the rival's points and countries when the player's card also acted", () => {
     const trail = [spent("sae", 2), placed("sae", "e1"), spent("lio", 3)];
-    expect(moveSummary(trail, "lio", names)).toBe("SAE played for 2 points: e1 +1.");
+    expect(moveSummary(trail, "lio", names)).toEqual(["SAE played for 2 points: e1 +1."]);
   });
 });

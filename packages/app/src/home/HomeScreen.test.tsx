@@ -15,7 +15,7 @@ import type { Screen } from "./HomeScreen.tsx";
 
 const ENTRIES: readonly (readonly [string, Screen])[] = [
   ["Play against the AI", "vsAi"],
-  ["Play the 2025-2027 game", "vsAiFuture"],
+  ["Play 1991 to 2027", "vsAiFuture"],
   [ERA_1_FREE_BUTTON, "vsAiFree"],
   ["Tutorial", "tutorial"],
   ["Continue game", "continue"],

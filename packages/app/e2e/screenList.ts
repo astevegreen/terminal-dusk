@@ -55,7 +55,7 @@ export const SCREEN_ROWS: Record<Screen, Row> = {
   },
   vsAiFuture: {
     name: "Full Game offer (the 2025-2027 game)",
-    open: offerFromHome("Play the 2025-2027 game Full Game"),
+    open: offerFromHome("Play 1991 to 2027 Full Game"),
     root: "main.home",
     panel: ".home-panel",
     button: ".home-panel > button",

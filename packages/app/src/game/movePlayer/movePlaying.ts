@@ -46,9 +46,10 @@ export const MoveTrail = createContext<readonly GameEvent[] | null>(null);
 
 export const MoveBeat = createContext<MoveBeatValue | null>(null);
 
-/** The line under the banner after the rival's move (#892): its words, and what tapping it does (show the move again),
- *  or null when that cannot be done (Instant, or a move whose start was not seen). Null context: no line. */
-export type MoveSummaryValue = { text: string; replay: (() => void) | null };
+/** The recap of the rival's move (#892): its lines, `close`, which tapping it does, and `replay`, which shows the move
+ *  again, or null when that cannot be done (Instant, a move whose start was not seen, or the player has acted since).
+ *  Null context: no recap. */
+export type MoveSummaryValue = { lines: readonly string[]; close: () => void; replay: (() => void) | null };
 export const MoveSummary = createContext<MoveSummaryValue | null>(null);
 
 /** The log line whose countries the map outlines (#892): tapping a line sets it, tapping it again clears it. Null where

@@ -146,7 +146,8 @@ it lasts; tapping it opens the card. When it fires, the chip pulses; when it end
 
 - After the rival's move, a one-line summary stays under the banner until you act: "SAE played (card) for 3 points:
   Poland +1, Ukraine +2."
-- Tapping it shows the move again, at the chosen speed.
+- "Show again" shows the move again, at the chosen speed. Since 24 Dec 2026 (owner, in chat) the summary is a recap with a
+  line for each cause, and it stays until tapped away: `docs/design/screen-layout.md`, "The move player".
 - In the log, a move's lines sit together under its card; tapping a line outlines its countries on the map.
 
 ## Build order

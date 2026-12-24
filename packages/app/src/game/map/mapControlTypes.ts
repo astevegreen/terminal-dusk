@@ -55,9 +55,9 @@ export type MapControl = {
   aimed: () => string | undefined;
   /** How much of the map area's top the header covers now, in CSS px: 0 on the whole map. */
   top: () => number;
-  /** A plaque's size on screen now, in CSS px, from the stylesheet (it is larger on a large screen). */
+  /** A plaque's size on screen now, in CSS px, from the stylesheet (it is larger on a large screen) and the room there is. */
   plaque: () => Size;
-  /** A badge's size on screen now, in CSS px, from the stylesheet (it grows on a big screen, #879). */
+  /** A badge's size on screen now, in CSS px, from the stylesheet (it grows on a big screen, #879) and the room there is. */
   badge: () => Size;
   /** Where the map stood until its height changed less than RESIZE_TAP_GUARD_MS ago, or null, also once the player
    *  has moved the map since: what a finger already on its way was aimed at. */

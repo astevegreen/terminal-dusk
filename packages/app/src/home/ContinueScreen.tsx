@@ -16,7 +16,7 @@ import type { ContinueAi, ContinueOnline } from "./ContinueView.tsx";
 export const SAVED_GAME_NAME: Record<SavedGameKey, string> = {
   mapGame: "The base game",
   freeMapGame: "The free game",
-  futureGame: "The 2025-2027 game",
+  futureGame: "The 1991 to 2027 game",
 };
 
 /** The screens' games against the AI for this player, by the home entry that opens each (App's playerGames). */

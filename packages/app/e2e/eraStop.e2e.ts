@@ -12,7 +12,7 @@ const GAMES = [
     full: /^First deck, the base game: 10 turns/,
     turns: 10,
   },
-  { button: "Play the 2025-2027 game", game: "The 2025-2027 game", full: /^The 2025-2027 game: 11 turns/, turns: 11 },
+  { button: "Play 1991 to 2027", game: "The 1991 to 2027 game", full: /^The 1991 to 2027 game: 11 turns/, turns: 11 },
 ] as const;
 /** A seed whose games against the gentler Easy go on past Era 1: on the map the score track can end one before (6 did
  *  until #1090). */

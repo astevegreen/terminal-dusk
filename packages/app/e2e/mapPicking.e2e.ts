@@ -18,6 +18,7 @@ import {
   nextDecision,
   playedTab,
 } from "./answer.ts";
+import { expectDrawsMarked } from "./drawMarks.ts";
 import { mapForm, nextFrames, tapMiddle, watchViewMoves } from "./mapTaps.ts";
 import { startSixRegionGame } from "./start.ts";
 
@@ -182,9 +183,24 @@ test("in a placing, a glowing plaque picks at once, and a glowing badge on the w
   expect((await viewMoves()).whileAsked).toEqual([]);
 });
 
+/** Taps "Intervene", checks the glowing countries and their marks, and tries the first; whether the game took it. */
+async function tryIntervention(page: Page, onceMarked: () => Promise<void>): Promise<boolean> {
+  await expect(choiceButtons(page).getByText("Place influence", { exact: true })).toBeVisible();
+  await expect(countryButtons(page)).toHaveCount(0);
+  await choiceButtons(page).getByText("Intervene", { exact: true }).click();
+  await expect(countryButtons(page).first()).toBeVisible();
+  expect(await countryButtons(page).first().textContent()).toMatch(/^Intervene in [A-Z]/);
+  await expectDrawsMarked(page);
+  await onceMarked();
+  await expectDimTapIgnored(page);
+  const { taken } = await tapCountry(page, countryButtons(page).first());
+  if (!taken) await playedTab(page).getByRole("button", { name: "Cancel", exact: true }).click();
+  return taken;
+}
+
 test("an intervention and a realignment are each answered by tapping a glowing country, never a dim one", async ({
   page,
-}) => {
+}, testInfo) => {
   await startSixRegionGame(page, INTERVENE_SEED);
   // The card in play's folded tab at its widest, whatever the fonts: a zoom must keep the glowing countries clear of it
   // (#775; CI's wider fonts once left the only target under it).
@@ -195,19 +211,15 @@ test("an intervention and a realignment are each answered by tapping a glowing c
   // countries glow only once "Intervene" is tapped, which folds the card to its tab, with Cancel.
   await playUntil(page, MENU);
   let intervened = false;
+  let intervenedShot = false;
   for (let turn = 0; turn < 12 && !intervened; turn++) {
     await playUntil(page, MENU);
     const intervene = choiceButtons(page).getByText("Intervene", { exact: true });
     if ((await intervene.isVisible()) && (await intervene.isEnabled())) {
-      await expect(choiceButtons(page).getByText("Place influence", { exact: true })).toBeVisible();
-      await expect(countryButtons(page)).toHaveCount(0);
-      await intervene.click();
-      await expect(countryButtons(page).first()).toBeVisible();
-      expect(await countryButtons(page).first().textContent()).toMatch(/^Intervene in [A-Z]/);
-      await expectDimTapIgnored(page);
-      const { taken } = await tapCountry(page, countryButtons(page).first());
-      intervened = taken;
-      if (!taken) await playedTab(page).getByRole("button", { name: "Cancel", exact: true }).click();
+      intervened = await tryIntervention(page, async () => {
+        if (!intervenedShot) await shoot(page, testInfo, "intervening");
+        intervenedShot = true;
+      });
     } else {
       // No intervention offered yet: place, so the game goes on.
       await choiceButtons(page).getByText("Place influence", { exact: true }).click();

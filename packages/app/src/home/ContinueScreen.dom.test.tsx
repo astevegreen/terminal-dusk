@@ -111,7 +111,7 @@ describe("the unfinished game against the AI", () => {
     const store = memoryStore();
     await saveAiGame(store, SAVED);
     const opened = await mount({ store });
-    expect(screen.textContent).toContain("The 2025-2027 game. You play SAE. AI difficulty: Hard.");
+    expect(screen.textContent).toContain("The 1991 to 2027 game. You play SAE. AI difficulty: Hard.");
     expect(screen.textContent).not.toContain(NOTHING_TO_CONTINUE);
     await press("Continue");
     expect(opened.ai).toHaveLength(1);

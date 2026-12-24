@@ -1,6 +1,6 @@
 {
   "id": "2025-2027",
-  "name": "The 2025-2027 game, 1991 to 2027 (11 turns, 2 plays each per turn, hands of 8; Era 2 enters on turn 4, Era 3 on turn 6, the future cards on turn 11; Era 3 scores once, at the end of 2027)",
+  "name": "The 1991 to 2027 game (11 turns, 2 plays each per turn, hands of 8; Era 2 enters on turn 4, Era 3 on turn 6, the future cards on turn 11; Era 3 scores once, at the end of 2027)",
   "turns": 11,
   "playsPerTurn": 2,
   "handSize": 8,

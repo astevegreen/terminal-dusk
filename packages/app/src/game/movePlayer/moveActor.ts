@@ -34,6 +34,24 @@ export const firstActor = (events: readonly GameEvent[]): Side | undefined => {
   return undefined;
 };
 
+/** A draw and what can come with it, none of which says whose action it is for: an intervention or a realignment tells
+ *  its side only after its draws, and in a realignment both sides draw, so a redraw can be the other side's. */
+const DRAWING: ReadonlySet<GameEvent["kind"]> = new Set([
+  "contingencyDrawn",
+  "contingencyDeckReshuffled",
+  "abilityRedraw",
+]);
+
+/** The side acting at the event `index` of `events`: for a draw, the side of the result it leads to; otherwise, or for
+ *  a card's draw, the last one to act by then, or else the first to act after. Undefined when no event names a side. */
+export function actorAt(events: readonly GameEvent[], index: number): Side | undefined {
+  const at = events.slice(index).find((event) => !DRAWING.has(event.kind));
+  const forDraw = DRAWING.has(events[index]!.kind) && at !== undefined ? actedBy(at) : undefined;
+  if (forDraw !== undefined && at?.kind !== "cardPlayed") return forDraw;
+  const acts = (list: readonly GameEvent[]) => list.filter((event) => !DRAWING.has(event.kind));
+  return actor(acts(events.slice(0, index + 1))) ?? firstActor(acts(events.slice(index + 1)));
+}
+
 /** The kinds that make a side's move, as against the draws and markers around it. */
 export const MOVE_KINDS: ReadonlySet<GameEvent["kind"]> = new Set([
   "cardPlayed",

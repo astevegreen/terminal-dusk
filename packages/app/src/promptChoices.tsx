@@ -5,7 +5,7 @@
 // that names a country (L7, #487) is tapped on the map. The rest are buttons above the hand strip. The prompt is
 // drawn once per place, and each place shows only its own part; left out, everything is drawn in one place.
 import type { AnswerValue, CardId, CountryId, Decision } from "@terminal-dusk/engine";
-import type { Unavailable } from "@terminal-dusk/host";
+import type { ChoiceNote, NoteOf, Unavailable } from "@terminal-dusk/host";
 import { createContext, memo, useContext } from "react";
 import type { ReactNode } from "react";
 import { useScreenFlags } from "./screenFlags.tsx";
@@ -34,6 +34,8 @@ export type Choice = {
   disabled?: true;
   /** Why the choice cannot be sent, from the host (#916): shown beside it, and read with it. */
   why?: string;
+  /** What a country's choice costs or needs, from the host: marked on the map before the tap, and read with it. */
+  note?: ChoiceNote;
   /** A yes/no answer drawn as one half of the decision card, with the line under it (#776); the half styles it. */
   half?: "yes" | "no";
   /** The card's own rules text for this answer, under its name inside the button (#776); left out, none. */
@@ -94,9 +96,19 @@ const LIST_BUTTON: Readonly<Partial<Record<AnswerValue["kind"], string>>> = {
 /** The hint for country choices in List view (#1093). */
 export const listHint = (kind: AnswerValue["kind"]): string => LIST_BUTTON[kind] ?? "Tap a button in the list.";
 
-function CountryHintInner({ kind }: Readonly<{ kind: AnswerValue["kind"] }>) {
+/** What the marks on the glowing countries mean, in a few words after the hint; empty when no country has one. */
+export function markWords(kind: AnswerValue["kind"], notes: readonly ChoiceNote[]): string {
+  if (notes.length === 0) return "";
+  if (kind === "placeInfluence") return " ×2 costs 2 points.";
+  return notes.some((note) => note.crisis)
+    ? " 4+ needs a draw of 4 or more; ! causes a crisis."
+    : " 4+ needs a draw of 4 or more.";
+}
+
+function CountryHintInner({ kind, marks }: Readonly<{ kind: AnswerValue["kind"]; marks: string }>) {
   const { list } = useScreenFlags();
-  return <span className="decision-hint">{` — ${list ? listHint(kind) : TAP_A_COUNTRY}`}</span>;
+  const hint = list ? listHint(kind) : TAP_A_COUNTRY + marks;
+  return <span className="decision-hint">{` — ${hint}`}</span>;
 }
 
 /** The hint for country choices: the map's, or in List view the list's buttons. Memo-wrapped as it holds a hook, so
@@ -220,6 +232,7 @@ export function Choices({
   onAnswer,
   place,
   unavailable,
+  noteOf,
   asking,
   note,
 }: Readonly<{
@@ -234,6 +247,8 @@ export function Choices({
   asking?: ReactNode;
   /** Given: a choice it gives a reason for is drawn unavailable, with the reason (the tutorial, #641; #916). */
   unavailable?: MaybeUnavailable;
+  /** Given: the notes the map marks on the country choices, which the hint explains. */
+  noteOf?: NoteOf | undefined;
 }>) {
   const questionId = questionIdOf(decision);
   if (onAnswer && typeof place === "object") {
@@ -254,7 +269,11 @@ export function Choices({
   }
   if (typeof place === "object") return null;
   if (onAnswer && place === "thin") {
-    const countryKind = choices.find((choice) => choice.country !== undefined)?.value.kind;
+    const countries = choices.filter((choice) => choice.country !== undefined);
+    const countryKind = countries[0]?.value.kind;
+    const notes = countries
+      .filter((choice) => canTap(choice, unavailable))
+      .flatMap((choice) => noteOf?.(choice.value) ?? []);
     return (
       <p className="decision-question">
         <span id={questionId}>{question}</span>
@@ -262,7 +281,7 @@ export function Choices({
           <span className="decision-hint">{` — ${TAP_A_CARD}`}</span>
         )}
         {choices.some((choice) => choice.inPlay === true) && <OnCardInPlayHint />}
-        {countryKind !== undefined && <CountryHint kind={countryKind} />}
+        {countryKind !== undefined && <CountryHint kind={countryKind} marks={markWords(countryKind, notes)} />}
       </p>
     );
   }

@@ -78,6 +78,9 @@
   --map-focus: #9dffa8;
   --map-pick: #c8ffce;
   --map-pick-glow: rgba(90, 255, 120, 0.85);
+  --map-mark-text: #101620;
+  --map-mark-crisis: #b3261e;
+  --map-mark-crisis-text: #ffffff;
 
   --map-chip-text: #ffffff;
 

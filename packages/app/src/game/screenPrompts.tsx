@@ -6,7 +6,7 @@ import { countryNames } from "../countryChoices.ts";
 import type { CardPoints } from "../displayText.ts";
 import { askingCard, decisionPrompts } from "../decisionPrompts.tsx";
 import { AskingCard } from "./askingCard.tsx";
-import { reasonsFor } from "./choiceReasons.ts";
+import { notesFor, reasonsFor } from "./choiceReasons.ts";
 import type { GameScreenProps } from "./GameScreen.tsx";
 import { chipsOf } from "./handCards.tsx";
 import { WithIntervene } from "./playedCard.tsx";
@@ -56,6 +56,7 @@ function shared(data: Readonly<PromptData>) {
     question,
     affiliation,
     unavailable,
+    noteOf: notesFor(frame, data.everyChoice),
     points,
     played,
     rules,

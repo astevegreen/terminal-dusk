@@ -312,7 +312,7 @@ export function playerGames(given: GivenGames, owns: boolean) {
 }
 
 /** What a free player is told each Full Game screen is for, before its note says what they play instead (#913). */
-export const FULL_GAME_NAMES = { vsAi: "The base game, all three eras,", vsAiFuture: "The 2025-2027 game" } as const;
+export const FULL_GAME_NAMES = { vsAi: "The base game, all three eras,", vsAiFuture: "The 1991 to 2027 game" } as const;
 
 /** The free game, played on a Full Game screen: its note first says the screen's own game is the Full Game's. */
 function inPlaceOf(name: string, free: VsAiGame | undefined): VsAiGame | undefined {

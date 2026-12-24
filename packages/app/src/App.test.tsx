@@ -32,7 +32,7 @@ describe("the home screen", () => {
     // The base game comes first. It has the map (#767), so there is no second button for the map.
     expect(tree.buttons.map((b) => b.text)).toEqual([
       "Play against the AI",
-      "Play the 2025-2027 game",
+      "Play 1991 to 2027",
       "Play the free game: The Thaw (Era 1)",
       "Tutorial",
       "Continue game",
@@ -42,7 +42,7 @@ describe("the home screen", () => {
       "Test mode",
     ]);
     button(tree, "Play against the AI").press();
-    button(tree, "Play the 2025-2027 game").press();
+    button(tree, "Play 1991 to 2027").press();
     button(tree, "Play the free game: The Thaw (Era 1)").press();
     button(tree, "Tutorial").press();
     expect(picked).toEqual(["vsAi", "vsAiFuture", "vsAiFree", "tutorial"]);

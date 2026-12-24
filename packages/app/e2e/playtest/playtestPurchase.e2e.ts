@@ -82,8 +82,8 @@ test("a tester pays with the test card, comes back and owns the full games", asy
     expect(await readTruth(page)).toMatchObject({ screen: "home", bought: "paid" });
     await expect(page.getByText("Looking for your new purchase…")).toBeHidden({ timeout: 30_000 });
 
-    await page.getByRole("button", { name: "Play the 2025-2027 game", exact: true }).click();
-    await expect(page.getByText(/^The 2025-2027 game: 11 turns/)).toBeVisible();
+    await page.getByRole("button", { name: "Play 1991 to 2027", exact: true }).click();
+    await expect(page.getByText(/^The 1991 to 2027 game: 11 turns/)).toBeVisible();
   });
 });
 

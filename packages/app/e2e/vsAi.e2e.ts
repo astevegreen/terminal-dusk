@@ -118,8 +118,8 @@ test("the free Era 1 game starts from the home screen and plays its 3 turns to t
 
 test("the 2025-2027 game starts from the home screen and plays its 11 turns to the end (#601)", async ({ page }) => {
   test.setTimeout(240_000);
-  await openOwnerGame(page, "Play the 2025-2027 game", "Easy");
-  await expect(page.getByText(/^The 2025-2027 game: 11 turns/)).toBeVisible();
+  await openOwnerGame(page, "Play 1991 to 2027", "Easy");
+  await expect(page.getByText(/^The 1991 to 2027 game: 11 turns/)).toBeVisible();
   await page.getByRole("button", { name: "Play as LIO" }).click();
   await expect(questionOf(page)).toBeVisible();
   await answerToTheEnd(page, 600);

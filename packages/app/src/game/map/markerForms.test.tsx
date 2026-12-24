@@ -103,3 +103,24 @@ describe("a country's details box", () => {
     expect(m).toContain("left:300px;top:200px");
   });
 });
+
+describe("what a glowing country's choice costs or needs, before the tap (owner, 24 Dec 2026)", () => {
+  const note = { mark: "4+", says: "Needs a draw of 4 or more" };
+  const glowing = { pick: "glow", choice: "Intervene in Cuba", ...note } as const;
+
+  it("is marked on the map, and read at the end of the button's name", () => {
+    const m = html(glowing);
+    expect(m).toContain(`<span class="dm-mark" aria-hidden="true">4+</span>`);
+    expect(m).toMatch(/>Intervene in Cuba: [^<]*\. Needs a draw of 4 or more</);
+    expect(m).toContain('title="Cuba. Needs a draw of 4 or more"');
+    expect(m).not.toContain("aria-disabled");
+  });
+  it("adds a warning when it would cause a crisis", () => {
+    expect(html({ ...glowing, crisis: true })).toContain('class="dm-mark" data-crisis="true"');
+    expect(html(glowing)).not.toContain("data-crisis");
+  });
+  it("shows on no country you may not pick", () => {
+    expect(html({ ...note, pick: "dim" })).not.toContain('dm-mark"');
+    expect(html({ ...note })).not.toContain('dm-mark"');
+  });
+});

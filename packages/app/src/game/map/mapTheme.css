@@ -114,6 +114,10 @@
   --map-pick-glow: rgba(120, 220, 255, 0.85);
   --map-pick-blur: calc(20 * var(--ui-px));
   --map-pick-spread: calc(8 * var(--ui-px));
+  /* A choice's cost or draw, on the pick colour; and its warning of a crisis (countryFx.css). */
+  --map-mark-text: #101620;
+  --map-mark-crisis: #b3261e;
+  --map-mark-crisis-text: #ffffff;
   /* What is not to be picked, or has nothing to show, is dimmed by its own colours, never by fading the element (so
      its contrast can be checked): a country you can't pick on the List and the map, and a side chip with nothing
      in its region. */

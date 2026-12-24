@@ -9,6 +9,8 @@ export { legalAnswers, pendingFor } from "./decisions.ts";
 export { eventsFor } from "./events.ts";
 export { controller, placementCost, standings } from "./influence.ts";
 export type { CountryStanding } from "./influence.ts";
+export { interventionPreview } from "./intervening.ts";
+export type { InterventionPreview } from "./intervening.ts";
 export { leadTieFirst } from "./leadOrder.ts";
 export { modifiedOps } from "./modifiers.ts";
 export { pointsParts } from "./pointsParts.ts";

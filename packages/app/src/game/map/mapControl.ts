@@ -22,7 +22,7 @@ import {
 import type { Bounds, View } from "./fitTransform.ts";
 import { NO_GESTURE, pointerDown, pointerMove, pointerUp, wheelFactor } from "./gestures.ts";
 import type { Point, Size } from "./layout.ts";
-import { BADGE, PLAQUE, framePad, markerForm, onScreen, regionsTappable } from "./markerForm.ts";
+import { BADGE, PLAQUE, boxGrowth, framePad, markerForm, onScreen, regionsTappable } from "./markerForm.ts";
 import type { MarkerForm } from "./markerForm.ts";
 import { cssPx } from "./cssPx.ts";
 import { bestView, regionBeside, underNotes } from "./regionBeside.ts";
@@ -67,6 +67,8 @@ export function controlMap(
   let stood = corner();
   let before: (Before & { until: number }) | null = null;
   let form: MarkerForm = "plaque";
+  /** How much larger than the stylesheet's size the boxes are drawn since the view settled. */
+  let grown = 1;
   /** The view when it last settled, and whether it showed the whole map then. */
   let settledView: View | null = null;
   let settledWhole = false;
@@ -88,11 +90,18 @@ export function controlMap(
     w: cssPx(wrapper, "--map-badge-w") ?? BADGE.w,
     h: cssPx(wrapper, "--map-badge-h") ?? BADGE.h,
   });
+  const drawn = ({ w, h }: Size): Size => ({ w: w * grown, h: h * grown });
   const wholeOn = (size: Size): View =>
     frame === undefined
       ? fitTransform({ x: 0, y: 0, ...content }, size)
       : clampView(frameExtent(frame.extent, size, framePad(plaque())), { content, viewport: size });
   const hasSize = (size: Size): boolean => size.w > 0 && size.h > 0;
+  /** The view `at` gives for the plaque's margin; with room there to draw them larger, for the larger ones' margin. */
+  const padded = (at: (pad: Size) => View): View => {
+    const [box, view] = [plaque(), at(framePad(plaque()))];
+    const by = boxGrowth(frame?.countries ?? [], "plaque", box, view.scale);
+    return by === 1 ? view : at(framePad({ w: box.w * by, h: box.h * by }));
+  };
   const show = (view: View): void => {
     saved.current = view;
     shownOn = screen();
@@ -121,11 +130,11 @@ export function controlMap(
   const settle = (): void => {
     const view = saved.current;
     if (view === null) return;
-    form = markerForm(
-      (frame?.countries ?? []).map((p) => onScreen(view, p)),
-      plaque(),
-      screen(),
-    );
+    const now = screen();
+    const centres = (frame?.countries ?? []).map((p) => onScreen(view, p));
+    form = markerForm(centres, plaque(), now);
+    grown = boxGrowth(frame?.countries ?? [], form, form === "plaque" ? plaque() : badge(), view.scale);
+    wrapper.style.setProperty("--dm-grow", String(grown));
     // Settled: without will-change the browser draws the map again at this size, so text and lines are sharp (#877).
     wrapper.style.willChange = "";
     settledView = view;
@@ -133,7 +142,6 @@ export function controlMap(
     wrapper.dataset["form"] = form;
     wrapper.dataset["whole"] = String(settledWhole);
     wrapper.dataset["regions"] = regionsTappable(frame?.regions ?? [], view.scale) ? "shown" : "hidden";
-    const now = screen();
     const middle = { x: (now.w / 2 - view.x) / view.scale, y: ((top() + now.h) / 2 - view.y) / view.scale };
     named = aim ?? nearestRegion(frame?.regions ?? [], middle);
     if (named !== undefined) frame?.onRegion?.(named);
@@ -265,7 +273,7 @@ export function controlMap(
       const least = wholeOn(screen()).scale * PAST_WHOLE;
       const size = { w: screen().w, h: screen().h - header.foot };
       const clamp = (view: View): View => clampView(view, bounds());
-      const next = regionBeside(extent, size, header, framePad(plaque()), { least, largest: largest() }, clamp);
+      const next = padded((pad) => regionBeside(extent, size, header, pad, { least, largest: largest() }, clamp));
       frame?.notesBelow?.(!underNotes(extent, next, screen(), header));
       showSettled(next);
     },
@@ -280,7 +288,7 @@ export function controlMap(
       // Above the folded tab (`foot`), under `room`, and `aside` px clear at the right: each as large as it zooms.
       const framed = (foot: boolean, room: number, aside = 0): View => {
         const size = { w: screen().w - aside, h: screen().h - room - (foot ? header.foot : 0) };
-        return clampView(below(frameExtent(extent, size, framePad(plaque()), largest()), room), bounds());
+        return padded((pad) => clampView(below(frameExtent(extent, size, pad, largest()), room), bounds()));
       };
       const next = bestView(
         [
@@ -312,8 +320,8 @@ export function controlMap(
     region: () => named,
     aimed: () => aim,
     top,
-    plaque,
-    badge,
+    plaque: () => drawn(plaque()),
+    badge: () => drawn(badge()),
     before: () => (before !== null && performance.now() < before.until ? before : null),
     playerMoved,
     resize,

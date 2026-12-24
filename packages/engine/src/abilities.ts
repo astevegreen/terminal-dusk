@@ -67,6 +67,12 @@ export const abilityState = (setup: Setup): { abilities?: Record<Side, AbilitySt
     ? {}
     : { abilities: { lio: startState(setup.abilities.lio), sae: startState(setup.abilities.sae) } };
 
+/** Whether `side`'s Resilient institutions would set a drawn 1 aside now. Reads only the public state. */
+export function redrawReady(state: Pick<PublicState, "abilities">, side: Side): boolean {
+  const ability = state.abilities?.[side];
+  return ability?.id === "resilientInstitutions" && ability.used < ability.perTurn;
+}
+
 /**
  * True when `side`, the side whose bonuses apply to this draw from `deck` (none: no one's), has Resilient
  * institutions left this turn and the draw showed a 1: the use is counted and an abilityRedraw event says so, and
@@ -82,10 +88,8 @@ export function takeRedraw(
   oneStands?: (side: Side) => boolean,
 ): boolean {
   if (value !== REDRAWN || side === undefined) return false;
-  const ability = state.public.abilities?.[side];
-  if (ability?.id !== "resilientInstitutions" || ability.used >= ability.perTurn) return false;
-  if (oneStands?.(side) === true) return false;
-  ability.used += 1;
+  if (!redrawReady(state.public, side) || oneStands?.(side) === true) return false;
+  state.public.abilities![side].used += 1;
   events.push({ kind: "abilityRedraw", visibility: "public", side, deck, setAside: value });
   return true;
 }

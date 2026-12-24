@@ -57,6 +57,32 @@ export function markerForm(centres: readonly Point[], plaque: Size, screen: Size
 }
 
 /**
+ * How much larger the countries' boxes are drawn where there is room for it, largest first (owner, 24 Dec 2026). A badge
+ * stays a badge: larger still, it would be nearly a plaque that says less.
+ */
+const GROWTHS: Record<MarkerForm, readonly number[]> = { plaque: [1.5, 1.25], badge: [1.25] };
+/** The space grown boxes keep between each other, as a part of a box's height: room for a glowing country's ring. */
+const GROWN_GAP = 0.22;
+
+/**
+ * How many times its size each country's box (of `size`, drawn as `form`) is drawn at `scale`: the largest growth that
+ * keeps the closest two of all the `countries` (layout points) clear of each other; 1 when there is no such room,
+ * or no two countries to tell it by. It
+ * hangs on the zoom alone, never on which countries are on screen, so a drag never changes the boxes.
+ */
+export function boxGrowth(countries: readonly Point[], form: MarkerForm, size: Size, scale: number): number {
+  if (countries.length < 2) return 1;
+  const gap = size.h * GROWN_GAP;
+  const fits = (by: number): boolean => {
+    const boxes = countries.map((p) =>
+      boxAt({ x: p.x * scale, y: p.y * scale }, { w: size.w * by + gap, h: size.h * by + gap }),
+    );
+    return boxes.every((box, i) => boxes.slice(i + 1).every((other) => !overlaps(box, other)));
+  };
+  return GROWTHS[form].find(fits) ?? 1;
+}
+
+/**
  * The marker a tap at `at` goes to: of the markers whose tap target (`target`, centred on the marker; a 44 px square
  * for a badge) holds the tap, the one whose centre is nearest; the first in order on a tie. Undefined when the tap is
  * on none.

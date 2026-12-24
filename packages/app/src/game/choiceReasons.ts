@@ -2,8 +2,8 @@
 // host (`unavailableIn`, `closedChoices`), both worked out from the frame. The app only shows them; it works out no rule
 // itself (hard rule 2, .claude/rules/app.md).
 import type { Decision } from "@terminal-dusk/engine";
-import { closedChoices, unavailableIn } from "@terminal-dusk/host";
-import type { Frame, Unavailable } from "@terminal-dusk/host";
+import { choiceNotesIn, closedChoices, unavailableIn } from "@terminal-dusk/host";
+import type { Frame, NoteOf, Unavailable } from "@terminal-dusk/host";
 import type { CountryName } from "../countryChoices.ts";
 import { countryChoices } from "../countryChoices.ts";
 import type { Choice } from "../promptChoices.tsx";
@@ -17,6 +17,10 @@ export function reasonsFor(frame: Frame, coach?: Unavailable, everyChoice = fals
   return (answer) => coach?.(answer) ?? rules(answer);
 }
 
+/** What each country choice costs or needs (host `choiceNotesIn`); nothing with `everyChoice` (Test mode). */
+export const notesFor = (frame: Frame, everyChoice = false): NoteOf =>
+  everyChoice ? () => null : choiceNotesIn(frame);
+
 /** The choice a closed country would be, drawn unavailable with its reason. */
 function closedChoice(decision: Decision, country: string, why: string, name: CountryName): Choice {
   const value: Choice["value"] =
@@ -27,8 +31,9 @@ function closedChoice(decision: Decision, country: string, why: string, name: Co
 
 /**
  * The waiting decision's country choices for the map: each one `unavailable` gives a reason for drawn unavailable with
- * it, then the countries Escalation closed, unavailable with theirs (#916), except with `everyChoice` (Test mode). Empty for
- * a decision that names none.
+ * it, the others with their note (the cost, or the draw it needs), then the countries Escalation closed, unavailable
+ * with theirs (#916). With `everyChoice` (Test mode), no notes and no closed countries. Empty for a decision that names
+ * none.
  */
 export function mapChoices(
   frame: Frame,
@@ -37,9 +42,12 @@ export function mapChoices(
   unavailable: Unavailable,
   everyChoice = false,
 ): Choice[] {
+  const notes = notesFor(frame, everyChoice);
   const listed = countryChoices(decision, name).map((c): Choice => {
     const why = unavailable(c.value);
-    return why === null ? c : { ...c, disabled: true, why };
+    if (why !== null) return { ...c, disabled: true, why };
+    const note = notes(c.value);
+    return note === null ? c : { ...c, note };
   });
   if (everyChoice) return listed;
   const closed = closedChoices(frame).map((c) => closedChoice(decision, c.country, c.why, name));
