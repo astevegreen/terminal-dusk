@@ -120,14 +120,17 @@ async function screen(p: Page): Promise<{ image: ContentBlock; shot: string }> {
   return { image: { type: "image", data: await forModel(buf), mimeType: "image/jpeg" }, shot: `shots/${n}.jpg` };
 }
 
-/** Waits out a move that plays, as a player watches it; gives a picture of each beat held long enough to read. */
-async function watch(p: Page): Promise<{ image: ContentBlock; shot: string }[]> {
-  const seen: { image: ContentBlock; shot: string }[] = [];
+type Moment = { image: ContentBlock; shot: string };
+type Watched = { moments: Moment[]; lines: string[] };
+
+/** Waits out a move that plays, as a player watches it: its lines, and a picture of each beat held long enough to read. */
+async function watch(p: Page): Promise<Watched> {
+  const seen: Moment[] = [];
   const picture = async () => {
     seen.push(await screen(p));
   };
-  await watchPlaying(p, picture, online !== undefined);
-  return seen;
+  const lines = await watchPlaying(p, picture, online !== undefined);
+  return { moments: seen, lines };
 }
 
 function drain(): Pending {
@@ -156,6 +159,17 @@ async function stallStop(): Promise<ToolResult> {
   return text("Your friend needs the computer back, so the session ends here. The game is closed; you can stop now.");
 }
 
+/** What the tester saw go by between their input and the screen now; nothing when no move played. */
+function playedOut(moments: readonly Moment[], lines: readonly string[]): ContentBlock[] {
+  if (moments.length === 0 && lines.length === 0) return [];
+  const said = lines.length > 0 ? `these lines went by at the top of the screen: ${lines.join(" / ")}` : "you saw:";
+  return [
+    { type: "text", text: `While that played out, ${said}` },
+    ...moments.map((m) => m.image),
+    { type: "text", text: "The screen now:" },
+  ];
+}
+
 /** Runs an input action, then shows the screen, as a player would see it. */
 async function act(
   tool: string,
@@ -166,16 +180,19 @@ async function act(
   if (closedMode || stalled) return closed();
   if (quit) return text("You have already stopped playing.");
   const p = await ensurePage();
-  let moments: Awaited<ReturnType<typeof watch>> = [];
+  let { moments, lines }: Watched = { moments: [], lines: [] };
   if (doIt) {
     await doIt(p);
     await settle(p);
-    moments = await watch(p);
+    ({ moments, lines } = await watch(p));
   }
   const { image, shot } = await screen(p);
   const events = drain();
   const truth = await readTruth(p);
-  const played = moments.length > 0 ? { played: moments.map((m) => m.shot) } : {};
+  const played = {
+    ...(moments.length > 0 ? { played: moments.map((m) => m.shot) } : {}),
+    ...(lines.length > 0 ? { lines } : {}),
+  };
   log({ step, tool, args, shot, ...played, truth, ...events });
   if (typeof note === "string" && note.trim()) log({ step, tool: "note", text: note.trim() });
   const key = stateKey(truth);
@@ -187,13 +204,7 @@ async function act(
     type: "text",
     text: `A browser pop-up said: "${d}". You pressed OK.`,
   }));
-  if (moments.length > 0) {
-    content.push({ type: "text", text: "While that played out, you saw:" }, ...moments.map((m) => m.image), {
-      type: "text",
-      text: "The screen now:",
-    });
-  }
-  content.push(image);
+  content.push(...playedOut(moments, lines), image);
   return { content };
 }
 

@@ -4,7 +4,7 @@
 // in the wheel, a finger down that ends a wheel run, a region fit, a resize or a reveal.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mapOn } from "../../test/fakeElement.ts";
-import { WHEEL_SETTLE_MS } from "./mapControl.ts";
+import { RESIZE_TAP_GUARD_MS, WHEEL_SETTLE_MS } from "./mapControl.ts";
 import type { MapFrame, SavedView } from "./mapControl.ts";
 
 const content = { w: 1000, h: 560 };
@@ -227,5 +227,79 @@ describe("plaques or badges, only when the view settles (#772)", () => {
     control.dispose();
     vi.advanceTimersByTime(WHEEL_SETTLE_MS);
     expect(wrapper.dataset["form"]).toBe("badge");
+  });
+});
+
+describe("where the map stood before its height changed, for a tap already on its way", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+  it("is told for a moment after a new height, and not for a new width alone", () => {
+    let now = 1000;
+    vi.spyOn(performance, "now").mockImplementation(() => now);
+    const { viewport, control, view } = setUp();
+    expect(control.before()).toBeNull();
+    viewport.clientWidth = 480;
+    control.resize();
+    expect(control.before()).toBeNull();
+    const was = view();
+    viewport.clientHeight = 200;
+    control.resize();
+    expect(view()).not.toEqual(was);
+    expect(control.before()).toMatchObject({ view: was, left: 10, top: 20 });
+    now += RESIZE_TAP_GUARD_MS;
+    expect(control.before()).toBeNull();
+  });
+
+  /** A map aimed at Europe whose height changed a moment ago. */
+  const shrunk = () => {
+    vi.spyOn(performance, "now").mockImplementation(() => 1000);
+    const made = setUp();
+    made.control.show(europe, "europe");
+    made.viewport.clientHeight = 200;
+    made.control.resize();
+    expect(made.control.before()).not.toBeNull();
+    return made;
+  };
+  const europe = { x: 0, y: 0, w: 100, h: 60 };
+
+  it.each<[string, (made: ReturnType<typeof shrunk>) => void]>([
+    ["the wheel", ({ viewport }) => viewport.fire("wheel", { deltaY: -100, deltaMode: 0, clientX: 110, clientY: 120 })],
+    [
+      "a drag",
+      ({ pointer }) => {
+        pointer("pointerdown", 1, 200, 150);
+        pointer("pointermove", 1, 120, 100);
+      },
+    ],
+    ["a tap's zoom", ({ control }) => control.frame({ x: 600, y: 300, w: 100, h: 60 }, "asia")],
+    [
+      "a button",
+      ({ control }) => {
+        control.playerMoved();
+        control.whole();
+      },
+    ],
+  ])("is forgotten once %s moves the map, and a later resize does not bring it back", (_, move) => {
+    const made = shrunk();
+    move(made);
+    expect(made.control.before()).toBeNull();
+    made.viewport.clientWidth -= 20;
+    made.control.resize();
+    expect(made.control.before()).toBeNull();
+  });
+
+  it("is kept when the map measures again and frames the region it was aimed at anew, as the notes make it", () => {
+    const { control } = shrunk();
+    control.resize();
+    expect(control.before()).not.toBeNull();
+    control.show(europe, control.aimed()!);
+    expect(control.before()).not.toBeNull();
+  });
+
+  it("is kept when the app itself goes back to the whole map, as at a move's end", () => {
+    const { control } = shrunk();
+    control.whole();
+    expect(control.before()).not.toBeNull();
   });
 });

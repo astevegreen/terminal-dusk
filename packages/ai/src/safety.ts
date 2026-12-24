@@ -1,7 +1,7 @@
 // The Medium tier's Escalation safety (docs/design/map-and-points.md, "Escalation"): a raise to 6 is a crisis that
 // costs the side that caused it the number it draws from its own Contingency deck, so Medium never makes one itself.
 // Uses the cards it has not seen to tell whether a high Escalation is a danger to the rival (unseen.ts).
-import { isBattleground, isRegionClosed } from "@terminal-dusk/engine";
+import { isBattleground, isRegionClosed, leadTieFirst } from "@terminal-dusk/engine";
 import type { AnswerValue, CardDef, CardId, PlayerView, PublicState, Ruleset, Side } from "@terminal-dusk/engine";
 import { ESCALATION_MAX } from "./ruleNumbers.ts";
 import { escalationEffect, rivalSpendsBeforeRaise, unseenCards } from "./unseen.ts";
@@ -24,11 +24,11 @@ function eventRuns(card: CardDef, answer: AnswerValue, side: Side): boolean {
 
 /**
  * Whether the rival's opening card may resolve before `card`, Medium's opening pick: the engine resolves more ops first,
- * LIO's card on a tie. The rival's pick is secret, so any card `side` has not seen may be it.
+ * and on a tie the side leadTieFirst names. The rival's pick is secret, so any card `side` has not seen may be it.
  */
 function rivalMayOpenFirst(ruleset: Ruleset, view: PlayerView, side: Side, card: CardDef): boolean {
   const most = Math.max(-1, ...unseenCards(ruleset, view).map((c) => c.ops));
-  return side === "sae" ? most >= card.ops : most > card.ops;
+  return leadTieFirst(view.public) === side ? most > card.ops : most >= card.ops;
 }
 
 /**

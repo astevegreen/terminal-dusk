@@ -66,6 +66,8 @@ export type GameScreenProps = {
   deadlines?: DeadlineRings | undefined;
   /** False (a replay): no home box pulses and the banner names nobody to wait on (#771). Left out, both show. */
   turnCues?: boolean;
+  /** True while the viewer's answer is being sent (online): the banner says so in the question's place. */
+  sending?: boolean;
   /** Present: the lead cards and the game's end show as panels over the map (#779), with these buttons and offer.
    *  Left out (a replay), neither shows. */
   endPanels?: EndPanelProps | undefined;

@@ -28,12 +28,14 @@ import { cssPx } from "./cssPx.ts";
 import { bestView, regionBeside, underNotes } from "./regionBeside.ts";
 import { nearestRegion } from "./regionCycle.ts";
 
-import type { MapControl, MapFrame, SavedView } from "./mapControlTypes.ts";
+import type { Before, MapControl, MapFrame, SavedView } from "./mapControlTypes.ts";
 
 export type { MapControl, MapFrame, SavedView } from "./mapControlTypes.ts";
 
 /** How long after the last wheel event the view counts as settled, in ms. */
 export const WHEEL_SETTLE_MS = 150;
+/** How long after the map area's height changed a tap is checked against where the map stood before, in ms. */
+export const RESIZE_TAP_GUARD_MS = 300;
 /** A hair over the Whole map's zoom still counts as the whole map, after rounding. */
 const WHOLE_SLACK = 1e-6;
 /** The least a zoom to a region goes past the whole map's, so it shows the header (#773). */
@@ -57,6 +59,13 @@ export function controlMap(
 ): MapControl {
   let gesture = NO_GESTURE;
   let shownOn: Size = { w: 0, h: 0 };
+  /** The map area's corner on the page when it was last measured, and where the map stood before its height last changed. */
+  const corner = () => {
+    const { left, top } = viewport.getBoundingClientRect();
+    return { left, top };
+  };
+  let stood = corner();
+  let before: (Before & { until: number }) | null = null;
   let form: MarkerForm = "plaque";
   /** The view when it last settled, and whether it showed the whole map then. */
   let settledView: View | null = null;
@@ -151,6 +160,9 @@ export function controlMap(
     const now = screen();
     if (!hasSize(now)) return;
     const was = saved.current;
+    if (was !== null && hasSize(shownOn) && shownOn.h !== now.h)
+      before = { view: was, ...stood, until: performance.now() + RESIZE_TAP_GUARD_MS };
+    stood = corner();
     // Whether it showed the whole map as it last settled, and has not moved since (a wheel run or a pinch still going
     // keeps its zoom): worked out again now, the old screen's whole map would use the new screen's plaque size from the
     // stylesheet, which a resize across a breakpoint changes (#772).
@@ -160,7 +172,12 @@ export function controlMap(
     showSettled(wasWhole ? wholeOn(now) : clampView(was, bounds()));
   };
 
-  /** The player moves the map: no region is aimed at now, so the notes (#972) stand below the header again (#988). */
+  /** The player moved the map: the next tap is aimed at what it shows now. The app's own moves (a zoom to the region a
+   *  move is in, a frame made anew beside grown notes) keep the check, as a tap may already be on its way. */
+  const playerMoved = (): void => {
+    before = null;
+  };
+  /** The map is moved by hand: no region is aimed at now, so the notes (#972) stand below the header again (#988). */
   const unaim = (): void => {
     if (aim === undefined) return;
     aim = undefined;
@@ -170,6 +187,7 @@ export function controlMap(
   const onWheel = (event: WheelEvent): void => {
     event.preventDefault();
     if (saved.current === null) return;
+    playerMoved();
     unaim();
     show(zoomAt(saved.current, wheelFactor(event.deltaY, event.deltaMode, event.ctrlKey), at(event), bounds()));
     clearTimeout(wheelTimer);
@@ -195,6 +213,7 @@ export function controlMap(
     // Taken only once it is a drag, so a tap's click still reaches the region button under it.
     if (!viewport.hasPointerCapture(event.pointerId)) capture(event.pointerId);
     if (sameView(next.view, saved.current)) return;
+    playerMoved();
     unaim();
     show(next.view);
   };
@@ -274,6 +293,7 @@ export function controlMap(
         (view) => !underNotes(extent, view, screen(), header),
       );
       if (next === undefined) return false;
+      playerMoved();
       aim = region;
       frame?.notesBelow?.(!underNotes(extent, next, screen(), header));
       showSettled(next);
@@ -294,6 +314,8 @@ export function controlMap(
     top,
     plaque,
     badge,
+    before: () => (before !== null && performance.now() < before.until ? before : null),
+    playerMoved,
     resize,
     dispose: () => {
       clearTimeout(wheelTimer);

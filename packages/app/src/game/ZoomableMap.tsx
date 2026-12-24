@@ -19,7 +19,7 @@ import type { DetailsPlace } from "./map/detailsPlace.ts";
 import { countryFacts } from "./map/countryFacts.ts";
 import type { View } from "./map/fitTransform.ts";
 import { markerExtent, regionExtent } from "./map/layout.ts";
-import type { Size } from "./map/layout.ts";
+import type { Point, Size } from "./map/layout.ts";
 import { plaqueRect, regionOf } from "./map/mapRegions.ts";
 import { watchCovers } from "./map/coverPlaques.ts";
 import { watchNotes } from "./map/notesWatch.ts";
@@ -38,7 +38,7 @@ import type { MapControl } from "./map/mapControl.ts";
 import { pickState, tappable, type MapPicks } from "./map/mapPicks.ts";
 import { MapPanel } from "./map/MapPanel.tsx";
 import type { MapMode } from "./map/MapPanel.tsx";
-import { resolveTap, tappedCountry, targetOf } from "./map/mapTaps.ts";
+import { aimedElsewhere, resolveTap, tappedCountry, targetOf } from "./map/mapTaps.ts";
 import type { MarkerHandlers, TapHow } from "./map/Marker.tsx";
 import { nextPulse } from "./map/pulse.ts";
 import { cssLength } from "./map/uiScale.ts";
@@ -140,17 +140,20 @@ function ZoomableMapInner({
         const ctl = control.current;
         const view = ctl?.view();
         const area = viewport.current?.getBoundingClientRect();
+        const pointed =
+          how.keyboard || ctl === null || area === undefined || now.layout === undefined
+            ? null
+            : { ...how.at, countries: now.layout.countries, target: targetOf(ctl.form(), ctl.plaque(), ctl.badge()) };
+        // The pointer's tap as a place on the map area, whose corner is at (`left`, `top`) on the page.
+        const on = (at: Point, { left, top }: { left: number; top: number }): Point => ({
+          x: at.x - left,
+          y: at.y - top,
+        });
         // A pointer's tap goes to the nearer centre where two targets overlap.
         const country =
-          how.keyboard || ctl === null || !view || area === undefined || now.layout === undefined
+          pointed === null || !view || area === undefined
             ? tapped
-            : tappedCountry(
-                tapped,
-                { x: how.at.x - area.left, y: how.at.y - area.top },
-                view,
-                now.layout.countries,
-                targetOf(ctl.form(), ctl.plaque(), ctl.badge()),
-              );
+            : tappedCountry(tapped, on(pointed, area), view, pointed.countries, pointed.target);
         const context = {
           pick: pickState(now.picks, country),
           form: ctl?.form() ?? "plaque",
@@ -164,6 +167,12 @@ function ZoomableMapInner({
         });
         const choice = now.picks === undefined ? undefined : tappable(now.picks.choices, country);
         if (action === "pick" && choice !== undefined && now.onAnswer !== undefined) {
+          // The map changed height a moment ago (the chips' row on a phone), and the finger was aimed at another country.
+          const was = ctl?.before() ?? null;
+          if (pointed !== null && was !== null) {
+            const at = on(pointed, was);
+            if (aimedElsewhere(country, at, was.view, pointed.countries, pointed.target)) return;
+          }
           setOpen(null);
           now.onAnswer(choice.value);
         } else if (action !== "zoom") openDetails(country);
@@ -277,10 +286,15 @@ function ZoomableMapInner({
     else if (!control.current.isWhole()) showRegion(coach.place.region);
     // The step names what to bring into view; the layout is the same object for a map of the same size.
   }, [coach?.step, scoring !== null, move === null, mode, w, h]);
+  /** A move the player asks for with a button: the tap after it is aimed at what it shows (MapControl.playerMoved). */
+  const byPlayer = (moveMap: () => void): void => {
+    control.current?.playerMoved();
+    moveMap();
+  };
   const stepBy = (by: 1 | -1): void => {
     if (layout === undefined || pub.map === undefined) return;
     const id = stepRegion(regionCycle(layout, pub.map), control.current?.region(), by);
-    if (id !== undefined) showRegion(id);
+    if (id !== undefined) byPlayer(() => showRegion(id));
   };
 
   const country = open === null ? undefined : pub.map?.countries.find((c) => c.id === open.country);
@@ -314,8 +328,8 @@ function ZoomableMapInner({
       on={{
         mode: setMode,
         zoom: setZoom,
-        region: showRegion,
-        whole: () => control.current?.whole(),
+        region: (id) => byPlayer(() => showRegion(id)),
+        whole: () => byPlayer(() => control.current?.whole()),
         step: stepBy,
       }}
     />

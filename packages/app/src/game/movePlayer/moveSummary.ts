@@ -4,19 +4,7 @@
 // the side's influence, in the log's wording.
 import type { CardId, CountryId, GameEvent, PlayUse, Side, Viewer } from "@terminal-dusk/engine";
 import { SIDE_NAME } from "../../displayText.ts";
-import { actedBy, actor } from "./moveActor.ts";
-
-/** The kinds that make a side's move, as against the draws and markers around it. */
-const MOVE_KINDS: ReadonlySet<GameEvent["kind"]> = new Set([
-  "cardPlayed",
-  "pointsSpent",
-  "influencePlaced",
-  "realigned",
-  "intervened",
-  "playPassed",
-  "cardsDiscarded",
-  "techRaceAttempted",
-]);
+import { MOVE_KINDS, actedBy, actor } from "./moveActor.ts";
 
 /** One country's change to a side's influence: `+2`, or `-1` for the side's own loss. */
 type Change = { country: CountryId; side: Side; amount: number };

@@ -118,6 +118,12 @@
   align-self: flex-end;
   min-width: calc(44 * var(--ui-px));
   min-height: calc(44 * var(--ui-px));
+  border: 1px solid var(--game-edge);
+  border-radius: calc(4 * var(--ui-px));
+  background: var(--game-button-bg);
+  color: var(--game-fg);
+  font: inherit;
+  cursor: pointer;
 }
 @media (prefers-reduced-motion: reduce) {
   .game .strip-deck-shuffle {

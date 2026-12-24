@@ -5,7 +5,7 @@
 import { useContext } from "react";
 import { BuyButton, RestoreAndRedeem } from "../purchases/PurchaseControls.tsx";
 import { PurchaseDeskContext } from "../purchases/desk.ts";
-import { RESTORE_OR_REDEEM } from "../purchases/purchaseText.ts";
+import { OWNED, RESTORE_OR_REDEEM } from "../purchases/purchaseText.ts";
 import "./tutorial.css";
 
 export { OFFER_BUY } from "../purchases/purchaseText.ts";
@@ -22,10 +22,11 @@ export function FullGameOffer() {
     <section className="full-game-offer" aria-label={OFFER_TITLE}>
       <h2>{OFFER_TITLE}</h2>
       <p>{OFFER_TEXT}</p>
-      <BuyButton />
+      {/* The offer can still be on screen once the game is bought or a code redeemed: nothing is left to buy then. */}
+      {desk?.owned ? <p>{OWNED}</p> : <BuyButton />}
       {desk && (
         <>
-          <p>{desk.note}</p>
+          {!desk.owned && <p>{desk.note}</p>}
           <details>
             <summary style={{ ...TAP, lineHeight: "44px", cursor: "pointer" }}>{RESTORE_OR_REDEEM}</summary>
             <RestoreAndRedeem />

@@ -2,7 +2,7 @@
 // and which country a tap goes to where two tap targets overlap.
 import { describe, expect, it } from "vitest";
 import { PLAQUE, PLAQUE_LARGE } from "./markerForm.ts";
-import { byMouse, tapAction, tappedCountry, targetOf } from "./mapTaps.ts";
+import { aimedElsewhere, byMouse, tapAction, tappedCountry, targetOf } from "./mapTaps.ts";
 import type { TapContext } from "./mapTaps.ts";
 
 const tap = (over: Partial<TapContext>): string =>
@@ -82,5 +82,14 @@ describe("tap targets", () => {
   });
   it("keeps the button the browser chose when the tap is in no target", () => {
     expect(tappedCountry("cuba", { x: 500, y: 500 }, view, countries, targetOf("badge", PLAQUE))).toBe("cuba");
+  });
+  it("knows a finger aimed at another country, or at none, on the map as it stood before (follow-up to #1252)", () => {
+    const target = targetOf("badge", PLAQUE);
+    const cuba = countries.cuba;
+    const mexico = countries.mexico;
+    // The map has moved down since, so the finger that lands on Mexico was aimed at Cuba.
+    expect(aimedElsewhere("mexico", cuba, view, countries, target)).toBe(true);
+    expect(aimedElsewhere("mexico", { x: 500, y: 500 }, view, countries, target)).toBe(true);
+    expect(aimedElsewhere("mexico", mexico, view, countries, target)).toBe(false);
   });
 });

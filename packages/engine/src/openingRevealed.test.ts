@@ -30,7 +30,7 @@ describe("openingRevealed: the opening cards in resolve order, with their picker
       ],
     ],
     [
-      "a tie: the card LIO picked first",
+      "a tie on turn 1: the card LIO picked first",
       2,
       2,
       [
@@ -46,7 +46,7 @@ describe("openingRevealed: the opening cards in resolve order, with their picker
     ]);
   });
 
-  it("a tie where LIO opened with an SAE card: LIO's pick first, by LIO", () => {
+  it("turn 1's tie where LIO opened with an SAE card: LIO's pick first, by LIO", () => {
     const rs = withCards(card("s9", 2, [marker("s9")]), card("s1", 2, [marker("s1")]));
     const s = startGame(2, 1, rs, setupPlus({ lio: ["s9"] }));
     const { events } = openWith(s, "s9", "s1", rs);

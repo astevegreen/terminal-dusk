@@ -1,6 +1,6 @@
 // R26c (#470): Quantum Computing's opening-card power (docs/design/tech-race.md, "The opening-card power"). At the
 // start of a turn, the rival of the side holding Quantum Computing picks its opening card first; the Quantum Computing
-// side sees it, then picks its own. Which opening card resolves first is unchanged: more ops first, LIO's on a tie.
+// side sees it, then picks its own. Which opening card resolves first is unchanged: more ops first; a tie by leadTieFirst.
 import { describe, expect, it } from "vitest";
 import { apply } from "./apply.ts";
 import { legalAnswers } from "./decisions.ts";
@@ -63,7 +63,7 @@ describe("Quantum Computing: the rival picks its opening card first", () => {
     expect(after.public.pending).toMatchObject([{ kind: "chooseCard", side: "sae" }]);
   });
 
-  it("the resolution order is unchanged: both cards' events run, more ops first, LIO's card on a tie", () => {
+  it("the resolution order is unchanged: both cards' events run, more ops first, SAE's on turn 2's tie", () => {
     const state = nextTurn(-4);
     for (const saeCard of state.private.sae.hand) {
       const first = pick(state, saeCard).state;
@@ -73,7 +73,7 @@ describe("Quantum Computing: the rival picks its opening card first", () => {
         expect(both.private.lio.hand).not.toContain(lioCard);
         // Both events ran (the test cards have none that wait), so both cards are put away and LIO's play is next.
         expect(both.public.inPlay).toEqual([]);
-        const saeFirst = ops(saeCard) > ops(lioCard);
+        const saeFirst = ops(saeCard) >= ops(lioCard);
         const tail = both.public.discard.slice(-2);
         expect(tail).toEqual(saeFirst ? [saeCard, lioCard] : [lioCard, saeCard]);
         expect(both.public.pending).toMatchObject([{ kind: "playCardAs", side: "lio" }]);

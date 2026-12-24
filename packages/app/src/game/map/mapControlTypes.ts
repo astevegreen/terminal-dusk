@@ -25,6 +25,9 @@ export type MapFrame = {
   onRegion?: (region: string) => void;
 };
 
+/** The view before the map area's height changed, and where the area's corner stood on the page. */
+export type Before = { view: View; left: number; top: number };
+
 export type MapControl = {
   /** Zooms to `region`, whose countries `extent` holds, below the header, always past the whole map (#773). */
   show: (extent: Rect, region: string) => void;
@@ -56,6 +59,12 @@ export type MapControl = {
   plaque: () => Size;
   /** A badge's size on screen now, in CSS px, from the stylesheet (it grows on a big screen, #879). */
   badge: () => Size;
+  /** Where the map stood until its height changed less than RESIZE_TAP_GUARD_MS ago, or null, also once the player
+   *  has moved the map since: what a finger already on its way was aimed at. */
+  before: () => Before | null;
+  /** The player asked for the move that comes next, with a button: `before` is forgotten, as a drag, the wheel and a
+   *  tap that zooms (`frame`) forget it by themselves. */
+  playerMoved: () => void;
   /** Fits the view to the map area's new size: still the whole map if it was, otherwise within the clamps. */
   resize: () => void;
   dispose: () => void;

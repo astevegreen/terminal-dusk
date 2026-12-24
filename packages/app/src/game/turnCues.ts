@@ -36,6 +36,9 @@ export function waitingText(viewer: Viewer, pub: Turn): string | null {
   return toMove.length > 1 ? "Both sides are deciding…" : cueFor(pub, toMove[0]!);
 }
 
+/** The thin banner's line while the viewer's own answer or resignation is on its way to the server and not yet taken (online). */
+export const SENDING_TEXT = "Sending…";
+
 export const DAY_MS = 86_400_000;
 
 /**

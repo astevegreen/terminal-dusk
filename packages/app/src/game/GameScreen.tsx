@@ -46,7 +46,7 @@ import { ScreenFlags } from "../screenFlags.tsx";
 import { themeFor } from "./themes/eraTheme.ts";
 import { ThinBanner } from "./thinBanner.tsx";
 import { MoveNotes } from "./lastingChips.tsx";
-import { waitingText } from "./turnCues.ts";
+import { SENDING_TEXT, waitingText } from "./turnCues.ts";
 import type { Choice } from "../promptChoices.tsx";
 
 export type { GameScreenProps } from "./gameScreenProps.ts";
@@ -105,6 +105,7 @@ function GameScreenView({
   soundPace,
   deadlines,
   turnCues = true,
+  sending = false,
   endPanels,
   seenHands,
   walking = false,
@@ -157,7 +158,9 @@ function GameScreenView({
             <CrisisBanner />
             <ThinBanner
               log={log}
-              question={waitingPrompt(data, onAnswer, "thin")}
+              question={
+                sending ? <p className="game-waiting">{SENDING_TEXT}</p> : waitingPrompt(data, onAnswer, "thin")
+              }
               refusal={refusal}
               alert={alert}
               result={pub.status.kind === "over" ? gameOverText(pub.status, frame.viewer) : null}

@@ -1,11 +1,11 @@
 // Property test (#812): in random games, every finished turn tells exactly one openingRevealed, naming the cards the
-// two sides picked, in resolve order (more ops first, LIO's pick on a tie); every viewer sees it as it is; and the
+// two sides picked, in resolve order (more ops first, leadTieFirst's side on a tie); every viewer sees it as it is; and the
 // answer that picks first shows no one but the picker which card it picked, in events or in their view. Under Quantum
 // Computing the picks come one by one (turn.ts pickOpening): the first card goes face up for every viewer a step
 // before the reveal, which then tells the same event, once, with the cards and pickers that were answered.
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { eventsFor, legalAnswers, viewFor } from "./index.ts";
+import { eventsFor, leadTieFirst, legalAnswers, viewFor } from "./index.ts";
 import type { CardId, GameEvent, GameState, Ruleset, Side } from "./index.ts";
 import { applied, asks, setupPlus, sideCard, startGame, withCards } from "./test/game.ts";
 import { raceSetup, withRace } from "./test/techRace.ts";
@@ -31,11 +31,12 @@ function strings(value: unknown, out: Set<string> = new Set()): Set<string> {
   return out;
 }
 
-/** The picks a reveal must tell for the cards answered: more ops first, LIO's pick on a tie. */
-function expectedPicks(picked: Picks, opsOf: (card: CardId) => number): Revealed["picks"] {
+/** The picks a reveal must tell for the cards answered: more ops first, on a tie the pick of the side `tie` (leadTieFirst). */
+function expectedPicks(picked: Picks, opsOf: (card: CardId) => number, tie: Side): Revealed["picks"] {
   const lio = { card: picked.lio!, by: "lio" as const };
   const sae = { card: picked.sae!, by: "sae" as const };
-  return opsOf(sae.card) > opsOf(lio.card) ? [sae, lio] : [lio, sae];
+  const lead = opsOf(sae.card) - opsOf(lio.card);
+  return lead > 0 || (lead === 0 && tie === "sae") ? [sae, lio] : [lio, sae];
 }
 
 /**
@@ -47,11 +48,12 @@ function checkTold(
   event: Revealed,
   picked: Picks,
   opsOf: (card: CardId) => number,
+  tie: Side,
   after: GameState,
   events: GameEvent[],
 ): void {
   expect(event.visibility).toBe("public");
-  expect(event.picks).toEqual(expectedPicks(picked, opsOf));
+  expect(event.picks).toEqual(expectedPicks(picked, opsOf, tie));
   for (const viewer of viewers) {
     expect(eventsFor(events, viewer).filter((e) => e.kind === "openingRevealed")).toEqual([event]);
     const seen = viewFor(after, viewer).public;
@@ -64,7 +66,7 @@ function checkTold(
 
 /** A reveal of two simultaneous picks: told as above, from hands that held the cards before and lack them after. */
 function checkReveal(event: Revealed, picked: Picks, before: GameState, after: GameState, events: GameEvent[]): void {
-  checkTold(event, picked, ops, after, events);
+  checkTold(event, picked, ops, leadTieFirst(before.public), after, events);
   for (const p of event.picks) {
     expect(before.private[p.by].hand).toContain(p.card);
     expect(after.private[p.by].hand).not.toContain(p.card);
@@ -169,7 +171,7 @@ describe("openingRevealed under Quantum Computing's one-by-one picks", () => {
             expect(told).toHaveLength(1);
             const picked: Picks = { [firstPick.side]: firstPick.card, [d.side]: value.card };
             expect(d.side).not.toBe(firstPick.side);
-            checkTold(told[0]!, picked, opsOf, result.state, result.events);
+            checkTold(told[0]!, picked, opsOf, leadTieFirst(s.public), result.state, result.events);
             // Every card here asks, so both are still in play, in the order told.
             expect(result.state.public.inPlay).toEqual(told[0]!.picks.map((p) => p.card));
             expect(s.private[firstPick.side].hand).not.toContain(firstPick.card);

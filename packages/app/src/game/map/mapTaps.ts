@@ -71,3 +71,18 @@ export function tappedCountry(
   const centres = new Map(Object.entries(countries).map(([id, p]) => [id, onScreen(view, p)]));
   return nearestTarget(centres, at, target) ?? tapped;
 }
+
+/**
+ * Whether a finger that taps `country` was aimed at something else: at `at`, on the map as it stood before it changed
+ * height a moment ago (`from`, mapControl's `before`), another country or none had its target there.
+ */
+export function aimedElsewhere(
+  country: CountryId,
+  at: Point,
+  from: View,
+  countries: Readonly<Record<CountryId, Point>>,
+  target: Size,
+): boolean {
+  const centres = new Map(Object.entries(countries).map(([id, p]) => [id, onScreen(from, p)]));
+  return nearestTarget(centres, at, target) !== country;
+}

@@ -104,7 +104,7 @@ describe("an opening pick when the rival's opening card may intervene first (#91
   const saeScore = (view: PlayerView, id: string, answer: AnswerValue) =>
     safetyScore(escalationRuleset, view, "sae", card(id), answer, MEDIUM_WEIGHTS);
 
-  it("as SAE at 4, a pick that raises by 1 is charged a crisis: LIO's card resolves first on a tie and may raise to 5", () => {
+  it("as SAE at 4, a pick that raises by 1 is charged a crisis: LIO's card resolves first and may raise to 5", () => {
     const view = saeView(4);
     expect(saeScore(view, "x1", pick("x1"))).toBeCloseTo(crisis * expectedCrisisCost(view, "sae"));
   });
@@ -117,6 +117,15 @@ describe("an opening pick when the rival's opening card may intervene first (#91
     expect(card("x25").ops).toBe(4);
     expect(score(viewAt(4), "x25", pick("x25"))).toBeGreaterThanOrEqual(0);
     expect(score(viewAt(4), "x1", pick("x1"))).toBeCloseTo(crisis * expectedCrisisCost(viewAt(4), "lio"));
+  });
+
+  it("a pick only matched, not beaten, is charged only when the rival wins ties: the side behind goes first (#1256)", () => {
+    const withScore = (n: number): PlayerView => {
+      const view = saeView(4);
+      return { ...view, public: { ...view.public, score: n } } as PlayerView;
+    };
+    expect(saeScore(withScore(2), "x25", pick("x25"))).toBeCloseTo(crisis * expectedCrisisCost(withScore(2), "sae"));
+    expect(saeScore(withScore(-2), "x25", pick("x25"))).toBeGreaterThanOrEqual(0);
   });
 
   it("playing the same card as an event at 4 is not charged: Medium sees the board when it plays", () => {

@@ -2,7 +2,8 @@
 // recorded on main before the engine stopped copying the fixed map; each is Hard's answer, with a seeded search and no
 // clock, to a card choice of a seeded six-region game played on by Medium. Game 3's third answer was recorded again when
 // Medium began to weigh a realignment's draws and a card in play's later draw (an intended change of Medium's scoring,
-// which Hard builds on); the engine is unchanged.
+// which Hard builds on). Game 4's third answer was recorded again when a tie of lead cards began to go to the side
+// behind on the score track (#1256, an intended rules change), which moved that game before the third view.
 import { FIRST_DECK_RULESET } from "@terminal-dusk/content/first-deck";
 import { viewFor } from "@terminal-dusk/engine";
 import type { AnswerValue, Decision, PlayerView, Side } from "@terminal-dusk/engine";
@@ -48,7 +49,7 @@ const RECORDED: Record<number, AnswerValue[]> = {
   1: [choose("e1-lio-006"), play("e1-lio-014", "points"), choose("e1-sae-004")],
   2: [choose("e1-sae-010"), play("e1-sae-004", "event"), choose("e1-neu-008")],
   3: [choose("e1-lio-001"), play("e1-sae-003", "event"), choose("e1-sae-013")],
-  4: [choose("e1-lio-001"), play("e1-sae-013", "event"), choose("e1-neu-004")],
+  4: [choose("e1-lio-001"), play("e1-sae-013", "event"), choose("e1-sae-013")],
 };
 
 describe("Hard's choices on fixed views", () => {

@@ -5,6 +5,7 @@ import type { Decision, GameEvent, Side } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { describe, expect, it } from "vitest";
 import { baseFrame, withMap } from "../test/mapFixture.ts";
+import { moveEvents, ownPlayAfter } from "./moveActor.ts";
 import { advance, playing, receive, replayMove, start } from "./moveQueue.ts";
 import type { MoveOptions, MoveState } from "./moveQueue.ts";
 import { moveSummary } from "./moveSummary.ts";
@@ -135,6 +136,65 @@ describe("the summary of the rival's move", () => {
     const next = at(3, [played("sae"), placed("sae", "e1"), spent("lio", 1)], asks("d"));
     const { end } = watched(fed([ownCard, at(2, [spent("lio", 3)], asks("spend")), next]));
     expect(summaryOf(end)).toBe("SAE played s3 for its event: e1 +1.");
+  });
+
+  // The lead cards: no event says where the first ends and the second starts, but the frame says who picked the one that
+  // resolves (`inPlayBy`, with its program on the stack).
+  const lead = (frame: Frame, by: Side, resolving = true): Frame => ({
+    ...frame,
+    view: {
+      ...frame.view,
+      public: {
+        ...frame.view.public,
+        playsMade: 0,
+        inPlayBy: [by],
+        stack: resolving ? ([{}] as unknown as Frame["view"]["public"]["stack"]) : [],
+      },
+    },
+  });
+  const revealedFirst = (by: Side): GameEvent => ({
+    ...revealed,
+    picks: [
+      { card: "l1", by },
+      { card: "s1", by: by === "lio" ? "sae" : "lio" },
+    ],
+  });
+
+  it("shows when the rival's lead card runs straight on from the player's own last action", () => {
+    const mine = lead(at(1, [revealedFirst("lio"), spent("lio", 2)], asks("place")), "lio");
+    const both = lead(at(2, [placed("lio", "w1"), spent("sae", 2)]), "sae");
+    const { end } = watched(fed([mine, both, lead(at(3, [placed("sae", "e1")], asks("lead", "chooseCard")), "sae")]));
+    expect(summaryOf(end)).toBe("SAE played for 2 points: e1 +1.");
+    expect(summaryOf(watched(replayMove(end, LIVE)).end)).toBe("SAE played for 2 points: e1 +1.");
+  });
+
+  it("shows when the rival played the player's card, whose event the player took first", () => {
+    const event = at(2, [spent("lio", 1)], asks("place"));
+    const rest = at(3, [placed("lio", "w1"), spent("sae", 3), placed("sae", "e1")], asks("d"));
+    const { end } = watched(fed([at(1, [played("sae")]), event, rest]));
+    expect(summaryOf(end)).toBe("SAE played for 3 points: e1 +1.");
+  });
+
+  it("is nothing while the player spends the points of their own lead card, a rival's card that acted first", () => {
+    const event = lead(at(1, [revealedFirst("lio"), spent("sae", 2)]), "lio");
+    const { end } = watched(fed([event, lead(at(2, [placed("sae", "e1"), spent("lio", 1)], asks("d")), "lio")]));
+    expect(summaryOf(end)).toBeNull();
+  });
+
+  it("stays when the rival's lead card ends in the frame the player's own starts in", () => {
+    const theirs = lead(at(1, [revealedFirst("sae"), spent("sae", 1)]), "sae");
+    const { end } = watched(fed([theirs, lead(at(2, [placed("sae", "e1"), spent("lio", 1)], asks("d")), "lio")]));
+    expect(summaryOf(end)).toBe("SAE played for 1 point: e1 +1.");
+  });
+
+  it("does not take a card picked face up, before any card resolves, for a play", () => {
+    expect(ownPlayAfter(true, lead(at(1, []), "sae", false))).toBe(true);
+    expect(ownPlayAfter(true, lead(at(1, []), "sae"))).toBe(false);
+  });
+
+  it("keeps a spectator's trail whole", () => {
+    const frame: Frame = { ...at(1, [placed("lio", "w1"), spent("sae", 2)]), viewer: "spectator" };
+    expect(moveEvents(frame, false)).toEqual(frame.events);
   });
 
   it("counts only the rival's points and countries when the player's card also acted", () => {

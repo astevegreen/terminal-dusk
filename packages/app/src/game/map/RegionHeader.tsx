@@ -88,6 +88,10 @@ function offMap(notes: HTMLElement, area: HTMLElement): boolean {
  * they sit above it, as beside the map tools' row on a large screen.
  */
 export function headerRoom(header: HTMLElement | null, area: HTMLElement, withNotes = true): number {
+  // The tools' block beside the map rather than above it: the move's notes stand under it then (lastingChips.css).
+  const left = area.closest(".dm")?.getBoundingClientRect().left;
+  if (left !== undefined)
+    area.closest(".game")?.toggleAttribute("data-tools-beside", area.getBoundingClientRect().left > left + 1);
   if (header === null) return 0;
   const parts = [header, ...header.querySelectorAll("button")];
   const bottom = Math.max(...parts.map((p) => p.getBoundingClientRect().bottom));

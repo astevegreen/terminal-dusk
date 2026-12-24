@@ -68,6 +68,9 @@ function OpeningPanelInner({ frame, label, affiliation, points, rules, art }: Re
   const open = picks.find((p) => p.card === opened);
   const chip = open && chipsOf([open.card], label, points, affiliation)[0];
   const first = picks[0];
+  // The engine orders the picks; this only says that their points were level, so the order is not a surprise (#1256).
+  const [one, two] = picks.map((p) => points?.(p.card));
+  const level = one !== undefined && one === two;
   return (
     <dialog open className="end-panel" aria-label="Lead cards" data-testid="opening-panel">
       <h2>Lead cards</h2>
@@ -81,7 +84,7 @@ function OpeningPanelInner({ frame, label, affiliation, points, rules, art }: Re
         </CardFace>
       ) : (
         <>
-          <p>{`${first ? SIDE_NAME[first.by] : ""}'s card resolves first.`}</p>
+          <p>{`${level ? "Both cards have the same points. " : ""}${first ? SIDE_NAME[first.by] : ""}'s card resolves first.`}</p>
           <ol className="end-picks">
             {picks.map((p) => (
               <li key={p.card}>

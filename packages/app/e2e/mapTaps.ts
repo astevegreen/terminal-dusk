@@ -3,6 +3,7 @@
 // 44 px each way), so on a zoomed-out map the countries cover much of each region. The wrapper says which form shows
 // and whether the view is the whole map, once the view settles (mapControl.ts).
 import type { Locator, Page } from "@playwright/test";
+import { RESIZE_TAP_GUARD_MS } from "../src/game/map/mapControl.ts";
 
 export type MapForm = { form: "plaque" | "badge"; whole: boolean };
 
@@ -35,9 +36,51 @@ export async function fingerTap(page: Page, x: number, y: number): Promise<void>
   }
 }
 
+/** The map area's height as each page last showed it: a mark that changes with the height, and since when it stood. */
+const heights = new WeakMap<Page, { mark: number; since: number }>();
+
+/** A number that stays while the map area keeps its height, and is another after every change; null with no map. */
+const heightMark = (page: Page): Promise<number | null> =>
+  page.evaluate(() => {
+    type Watched = Element & { heightMark?: number };
+    const view: Watched | null = document.querySelector('[data-testid="map-area"] .dm-view');
+    if (view === null) return null;
+    if (view.heightMark === undefined) {
+      let height = view.clientHeight;
+      view.heightMark = Math.random();
+      new ResizeObserver(() => {
+        if (view.clientHeight === height) return;
+        height = view.clientHeight;
+        view.heightMark = Math.random();
+      }).observe(view);
+    }
+    return view.heightMark;
+  });
+
+/**
+ * Waits until the map area has kept its height for longer than the app's tap guard. For RESIZE_TAP_GUARD_MS after the
+ * height changes the app drops a tap aimed where another country stood before; no person re-aims that fast, but a test
+ * does, and its tap would be lost. A new height can also turn plaques into badges, so a test that reads the form first
+ * waits here before it reads. The first call on a map watches its height from then on, so later calls seldom wait. The
+ * time is the test's own: some pages run with a stopped clock, on which a wait would never end.
+ */
+export async function steadyMap(page: Page): Promise<void> {
+  for (;;) {
+    const mark = await heightMark(page);
+    if (mark === null) return;
+    const known = heights.get(page);
+    const since = known?.mark === mark ? known.since : performance.now();
+    heights.set(page, { mark, since });
+    const left = since + RESIZE_TAP_GUARD_MS + 50 - performance.now();
+    if (left <= 0) return;
+    await new Promise((done) => setTimeout(done, left));
+  }
+}
+
 /** Taps the middle of `target` with a finger: where two countries' targets overlap there, the app sends the tap to the
  *  nearer centre, which is this one. */
 export async function tapMiddle(page: Page, target: Locator): Promise<void> {
+  await steadyMap(page);
   const box = await target.boundingBox();
   if (box === null) throw new Error("nothing to tap");
   await fingerTap(page, box.x + box.width / 2, box.y + box.height / 2);

@@ -7,6 +7,7 @@ import type { Frame } from "@terminal-dusk/host";
 import { act } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { pointsOf } from "../displayText.ts";
+import type { CardPoints } from "../displayText.ts";
 import { testScreen } from "../test/screen.ts";
 import { cardAffiliation, cardName, cardQuestion, fixtureRuleset } from "../testMode/fixture.ts";
 import type { EndPanelProps } from "./endPanels.tsx";
@@ -48,7 +49,11 @@ const scored = (region: string, lio: number, sae: number): GameEvent => ({
   sae,
 });
 
-async function show(frame: Frame, end: EndPanelProps | "none" = {}): Promise<void> {
+async function show(
+  frame: Frame,
+  end: EndPanelProps | "none" = {},
+  points: CardPoints = pointsOf(fixtureRuleset),
+): Promise<void> {
   await render(
     <GameScreen
       frame={frame}
@@ -57,7 +62,7 @@ async function show(frame: Frame, end: EndPanelProps | "none" = {}): Promise<voi
       label={cardName}
       question={cardQuestion}
       affiliation={cardAffiliation}
-      points={pointsOf(fixtureRuleset)}
+      points={points}
       rules={rules}
       endPanels={end === "none" ? undefined : end}
     />,
@@ -89,6 +94,15 @@ describe("the lead cards panel", () => {
     expect(panel.textContent).toContain("SAE's card resolves first.");
     const items = [...panel.querySelectorAll("li button")].map((b) => b.textContent);
     expect(items).toEqual(["SAE picked Test card 9", "LIO picked Test card 3"]);
+  });
+
+  it("says when both cards have the same points, so the order is not a surprise (#1256)", async () => {
+    const pointsAre = (t9: number) => (card: CardId) => (card === "t9" ? t9 : 2);
+    await show(picks(), {}, pointsAre(2));
+    expect(opening()!.textContent).toContain("Both cards have the same points. SAE's card resolves first.");
+    await show(picks(), {}, pointsAre(3));
+    expect(opening()!.textContent).toContain("SAE's card resolves first.");
+    expect(opening()!.textContent).not.toContain("same points");
   });
 
   it("opens a card whole when tapped, and goes back to the picks", async () => {

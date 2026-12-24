@@ -293,12 +293,12 @@ exports[`golden replay: the special abilities > redraws and pays the bonus exact
           "kind": "openingRevealed",
           "picks": [
             {
-              "by": "lio",
-              "card": "s5",
-            },
-            {
               "by": "sae",
               "card": "l5",
+            },
+            {
+              "by": "lio",
+              "card": "s5",
             },
           ],
           "visibility": "public",

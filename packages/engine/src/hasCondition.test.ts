@@ -61,7 +61,7 @@ describe("the has condition", () => {
   });
 
   it("a lasting marker set by an earlier card in the same turn makes has true for a later card", () => {
-    // Both opening cards have 1 op, so LIO's pick, A, resolves first.
+    // Both opening cards have 1 op on turn 1, so LIO's pick, A, resolves first.
     const rs = withCards(sideCard("l1", 1, [lasting("x")]), sideCard("s1", 1, readX));
     expect(markers(openWith(startGame(2, 1, rs), "l1", "s1", rs).events)).toEqual(["x", "yes"]);
   });

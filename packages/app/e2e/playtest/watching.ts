@@ -1,6 +1,6 @@
 // How a tester watches a move at Normal speed, the players' default: after an input, the harness waits while the move
 // player shows its beats, and keeps a picture of each beat that stays long enough to read (a card shown large, a drawn
-// result's 2-second hold), as a player would have seen it. Pure over the reads and the clock it is given.
+// result's 2-second hold), as a player would have seen it, and the words of every beat, the quick ones too. Pure over the reads and the clock it is given.
 
 /** How often the banner is read while a move plays. */
 export const LOOK_MS = 100;
@@ -42,8 +42,13 @@ function heldFor(now: () => number): (line: string) => number {
   };
 }
 
-/** Waits until no move plays, or the one playing waits for the player; calls `picture` for each beat held to be read. */
-export async function watchMove({ startsWithin = 0, beat, sleep, now, picture }: Watching): Promise<void> {
+/**
+ * Waits until no move plays, or the one playing waits for the player; calls `picture` for each beat held to be read.
+ * Gives every line the banner showed, in order: most beats go by too quickly for a picture, but a player reads them.
+ */
+export async function watchMove({ startsWithin = 0, beat, sleep, now, picture }: Watching): Promise<string[]> {
+  const lines: string[] = [];
+  let last: string | null = null;
   const began = now();
   const held = heldFor(now);
   let pictured: string | null = null;
@@ -55,8 +60,10 @@ export async function watchMove({ startsWithin = 0, beat, sleep, now, picture }:
     // Until the first beat, a quiet look counts only once the move has had its time to start.
     started ||= line !== null || now() - began >= startsWithin;
     quiet = line === null && started ? quiet + 1 : 0;
+    if (line !== null && line !== last) lines.push(line);
+    last = line;
     const ms = line === null ? 0 : held(line);
-    if (ms >= WAITS_MS) return;
+    if (ms >= WAITS_MS) return lines;
     if (ms >= READ_MS && line !== pictured && pictures < MAX_PICTURES) {
       pictured = line;
       pictures++;
@@ -64,4 +71,5 @@ export async function watchMove({ startsWithin = 0, beat, sleep, now, picture }:
     }
     await sleep(LOOK_MS);
   }
+  return lines;
 }

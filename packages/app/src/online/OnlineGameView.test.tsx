@@ -4,6 +4,7 @@
 // (The deadline line, Back, secrets, the signed-out alert and the rating line are in OnlineGameView.deadline.test.tsx;
 // the shared helpers are test/onlineGameViewKit.tsx.)
 import { describe, expect, it } from "vitest";
+import { SENDING_TEXT } from "../game/turnCues.ts";
 import { refusalLine } from "../refusalText.ts";
 import { cardAffiliation, cardName, cardQuestion } from "../testMode/fixture.ts";
 import { nextMove } from "../transport/test/remoteGame.ts";
@@ -118,6 +119,17 @@ describe("the board", () => {
     r.fake.commit({ player: "bob", resign: true });
     await poll(r);
     expect(shown(r.game.getSnapshot(), r.game)!.props.onAnswer).toBeUndefined();
+  });
+  it("says the move is being sent while the server has not taken it, and not once it has", async () => {
+    const r = await started();
+    const s = r.game.getSnapshot();
+    expect(page(s, r.game)).not.toContain(SENDING_TEXT);
+    const sending = page({ ...s, answering: true }, r.game);
+    expect(sending).toContain(SENDING_TEXT);
+    // The rival's turn is not a move of ours on its way.
+    await play(r);
+    expect(r.game.getSnapshot().turn).toBe("rival");
+    expect(page({ ...r.game.getSnapshot(), answering: true }, r.game)).not.toContain(SENDING_TEXT);
   });
   it("shows a refused answer", async () => {
     const r = await started();
