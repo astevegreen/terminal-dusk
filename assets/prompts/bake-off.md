@@ -12,7 +12,8 @@ How to use them:
   before, and this one must not pick up a skyline.
 - Throw a picture away and ask again if it shows a face, a flag, an emblem, a signature or any writing. For September 11,
   also if it shows a tower, an aircraft or smoke; for Full-Scale Invasion, also if it shows fire, smoke, damage or a weapon.
-- **Handover of Hong Kong needs another try before it goes in the game:** its flagpoles are too thin and dark at phone size.
+- **Handover of Hong Kong has to be made again before it goes in the game:** its flagpoles came out too thin and dark for
+  phone size. Its prompt below now asks for thick, pale ones and has not been tried yet. Attach `C1` and `C4`.
 
 "No painter's signature" was added to all five after one picture had a smudge like one. Only that picture was made again.
 
@@ -29,7 +30,7 @@ These prompts replace the five cards' older ones in `era-1.md`, `era-2.md` and `
 
 ## e1-sae-002 - Handover of Hong Kong
 
-- Prompt: Two tall, bare flagpoles stand side by side in the middle of an empty, rain-wet stone platform at night, with nothing flying from either. Behind them, across a dark harbour, is a low row of simple lit towers, and one small plain ship is leaving. Heavy rain. The mood is still and ceremonial: one era has ended and the next has not quite begun. Style: a restrained, realistic oil painting. Use broad visible brushwork, muted colours, deep shadow and one soft light, like a quiet still life or an empty landscape. Keep the background loose and simple. Not a photograph. Colours: near-black green shadows, dull moss green, soft pale green light. One accent only: a clear warm red, on the lights of the far shore and their reflection on the wet stone. Composition: upright picture, 3:4. One clear subject, large and in the middle; it must still be clear when the picture is as small as a postage stamp. Keep everything that matters well away from all four edges, with only plain background at the left and right. No people, faces or figures. No writing, letters, numbers or painter's signature. No flags, emblems, logos or brands. No border or frame.
+- Prompt: Two tall, thick, bare flagpoles of pale stone-white stand side by side, close to the viewer, in the middle of an empty, rain-wet stone platform at night, with nothing flying from either. They are clearly lighter than the dark sky behind them. Behind them, across a dark harbour, is a low row of simple lit towers, and one small plain ship is leaving. Heavy rain. The mood is still and ceremonial: one era has ended and the next has not quite begun. Style: a restrained, realistic oil painting. Use broad visible brushwork, muted colours, deep shadow and one soft light, like a quiet still life or an empty landscape. Keep the background loose and simple. Not a photograph. Colours: near-black green shadows, dull moss green, soft pale green light. One accent only: a clear warm red, on the lights of the far shore and their reflection on the wet stone. Composition: upright picture, 3:4. One clear subject, large and in the middle; it must still be clear when the picture is as small as a postage stamp. Keep everything that matters well away from all four edges, with only plain background at the left and right. No people, faces or figures. No writing, letters, numbers or painter's signature. No flags, emblems, logos or brands. No border or frame.
 - Reference images to attach: none for the bake-off
 - Aspect ratio: 3:4 upright
 - Save as: `C2.png`

@@ -356,7 +356,7 @@ Use placeholders until the cards stop changing, then produce AI art and audio th
 
 **Until build phase 5: placeholders.** Claude builds clean card frames, icons and map styling in SVG and CSS. They cost nothing, stay readable on phones, and are swapped out by changing the asset manifest, not the code.
 
-**Style guide first.** Already decided, in `docs/design/art-direction.md`: the world map is real geography from public-domain data, and each era has its own theme on the board, frames, menus, decks and tracks. The style guide works inside that. It is one Notion page, decided in a design session: palette, card frame, illustration style, how the map looks, and what each side's visual identity is. The look of the card pictures is picked: Quiet Canvas, a dark, realistic oil painting (owner, 24 Dec 2026), in `docs/design/card-art-style-guide.md`. It must stay readable at phone size. Two hard rules:
+**Style guide first.** Already decided, in `docs/design/art-direction.md`: the world map is real geography from public-domain data, and each era has its own theme on the board, frames, menus, decks and tracks. The style guide works inside that. The look of the card pictures is picked: Quiet Canvas, a dark, realistic oil painting (owner, 24 Dec 2026), in `docs/design/card-art-style-guide.md`. It must stay readable at phone size. Two hard rules:
 
 - **No likenesses of real people.** Illustrate events through places, objects, symbols, documents and crowds without identifiable faces. This keeps you clear of the store and likeness risks in the architecture review, and image tools often refuse real people anyway.
 - **No imitation of the original game's look**, its card frames or its map.
@@ -371,7 +371,7 @@ Use placeholders until the cards stop changing, then produce AI art and audio th
 **Rules for every illustration**
 
 - **No text in the art.** The game draws card names and rules in HTML. Text baked into an image can't be edited or corrected, and it blurs on phones.
-- **One colour treatment, applied in code.** A duotone or limited-palette filter over every illustration makes images from slightly different generations look like one set, and makes the files smaller.
+- **One colour treatment, applied in code.** A light, limited-palette filter over every illustration makes images from slightly different generations look like one set, and makes the files smaller. It must keep the blue or red accent that shows a card's side, so not a duotone.
 - **Illustrations and key art only.** The map, icons and card frames stay as SVG built in code, so they stay sharp and easy to change.
 - **Turn off Gemini's visible watermark** in its settings (offered since August 2026, except where local law requires a visible mark). The invisible SynthID watermark always remains; it's harmless and fits the Steam disclosure.
 

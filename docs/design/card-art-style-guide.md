@@ -94,13 +94,13 @@ These cards are about real deaths, and some players will have lost someone.
 ## The style: Quiet Canvas
 
 A dark, realistic painting of a place or an object, with soft light and visible brush strokes. It feels like a history
-book's cover. It has the most feeling of the three styles and the strongest sense of real history.
+book's cover, with a strong sense of real history.
 
 Every prompt carries these words: "a restrained, realistic oil painting. Use broad visible brushwork, muted colours, deep
 shadow and one soft light, like a quiet still life or an empty landscape. Keep the background loose and simple. Not a
 photograph."
 
-What the five test pictures taught, so every prompt also deals with it:
+What the five test pictures taught, so every new prompt also deals with it:
 
 - **It goes dark at phone size.** Say what is lighter than what: the subject stands clearly lighter than the background
   behind it, or clearly darker against a light sky.
@@ -108,15 +108,17 @@ What the five test pictures taught, so every prompt also deals with it:
   and close, or choose another one.
 - **It can add a painter's signature.** One picture had a smudge like one in a corner. Every prompt rules one out,
   and every picture is checked for one in all four corners.
-- **It is the likeliest style to drift, and to produce lifelike faces, real flags or stray writing.** Attach the approved
-  pictures every time, and expect to throw more away.
+- **A realistic style drifts easily, and can produce lifelike faces, real flags or stray writing.** Attach the approved
+  pictures every time, and expect to throw some away.
 
 ## The test pictures
 
 Five cards that test different things: Maastricht Treaty (an abstract idea), Handover of Hong Kong (a place), September
 11 (mourning), Stuxnet (a machine) and Full-Scale Invasion (war). They were made in Gemini on 24 December 2026. Their
 prompts are in `assets/prompts/bake-off.md`. None shows a person, a flag, writing or damage. They are the reference pictures
-for every later prompt; Handover of Hong Kong only once it has been made again with thicker, lighter flagpoles.
+for every later prompt: `C1` Maastricht Treaty, `C3` September 11, `C4` Stuxnet and `C5` Full-Scale Invasion. `C2`, Handover of
+Hong Kong, joins them once it has been made again with thicker, lighter flagpoles. The files are kept outside the
+repository, on the owner's PC, until pictures go into the game.
 
 Check every later picture the same way, phone size first:
 
