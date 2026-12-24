@@ -48,6 +48,10 @@ const EFFECTS: Record<string, Step[]> = {
   // SAE's own, no ops: two draws with a spend between them; its own crisis at Escalation 5.
   v11: [...drawThen(4, [spend("sae", 1)], [spend("lio", 1)]), ...drawThen(4, [spend("sae", 6)], [])],
   v26: [{ op: "escalate", by: 1 }],
+  // SAE's own, no ops: the same points free, kept to one region, and kept to a country this map lacks.
+  v41: [spend("sae", 5)],
+  v56: [{ op: "spendPoints", side: "sae", amount: 5, placeOnly: true, in: { regions: ["test-f"] } }],
+  v71: [{ op: "spendPoints", side: "sae", amount: 5, placeOnly: true, in: { countries: ["nowhere"] } }],
   // LIO's, 3 ops: the first gives LIO far more than its points are worth to SAE; the others change SAE's points.
   v19: [spend("lio", 8)],
   v34: [pointsChange(-2)],
@@ -146,6 +150,16 @@ describe("Medium weighs what a play's event does", () => {
     for (let seed = 1; seed <= 6; seed++) {
       const answers = ["v6", "v51", "v21", "v36"].map((id) => answerTo(id, seed));
       expect(answers).toEqual([true, true, false, false].map((yes) => ({ kind: "yesNo", yes })));
+    }
+  });
+
+  it("counts a limit on where an event's points may go, by the rules' own list of countries", () => {
+    for (let seed = 1; seed <= 4; seed++) {
+      const worth = plays(saeToPlay(seed, ["v41", "v56", "v71", "v86"]));
+      expect(worth["v41/event"]).toBeGreaterThan(worth["v56/event"]!);
+      expect(worth["v56/event"]).toBeGreaterThan(worth["v71/event"]!);
+      // Points with nowhere to go are worth what v86 is, a card with no event.
+      expect(worth["v71/event"]).toBeCloseTo(worth["v86/event"]!);
     }
   });
 
