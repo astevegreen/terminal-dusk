@@ -1,7 +1,9 @@
 // Test helper: where in a card's effect a step stands, and whether a player text that names a side or a role ("each
 // side", "that side", "the side that plays this") means that step (#1106). A role stands for two steps, one for each
 // side, so it is only right when their branches are: "each side" for two that run together, "the side that plays this"
-// for one under each side's play, "that side" for one under each side's own answer.
+// for one under each side's play, "that side" for one under each side's own answer. A change one answer or one side's
+// play brings must be said under it. Not read: a draw's result, a lasting marker and a trigger's timing; whether the text
+// says those is for the reviewer of the card.
 import type { Side, Step } from "@terminal-dusk/engine";
 
 /** One condition on the way to a step: who played the card, an answer (`side` when both sides answer), or anything else. */
@@ -79,25 +81,27 @@ const keyOf = (path: Path, mirrored = false): string =>
 /** Whether the role `who` is `side` at the end of `path`. */
 function isRole(who: Exclude<Who, Side | "each">, side: Side, path: Path): boolean {
   if (who === "player") return playedBy(path) === side;
-  if (who === "own") return owner(path) === side;
+  if (who === "own") return owner(path) === side && answers(path).some((turn) => turn.side === side && turn.yes);
   if (who === "refused") return answers(path).some((turn) => turn.side === side && !turn.yes);
   if (who === "backer") return answers(path).some((turn) => turn.side === side && turn.yes);
   return new Set(answers(path).map((turn) => turn.side)).size === 1 && owner(path) === other(side);
 }
 
 /**
- * Whether the words around `said` fit the branch of `made`: "Yes:" and "No:", which `answered` says the text uses for
- * the one side that chooses, and who plays the card, which must be said when the change depends on it.
+ * Whether the words around `said` fit the branch of `made`: "Yes:" or "No:" when the one side that chooses decides it,
+ * a role when each side's own answer does, and who plays the card when that does.
  */
-function fits(said: Said, { path }: Made, answered: boolean): boolean {
+function fits(said: Said, { path }: Made): boolean {
   const single = answers(path).find((turn) => turn.side === undefined);
-  if (answered && single?.yes !== said.yes) return false;
+  if (single?.yes !== said.yes) return false;
+  const byName = said.who === "lio" || said.who === "sae";
+  if (byName && answers(path).some((turn) => turn.side !== undefined)) return false;
   return said.who === "player" ? said.player === null : playedBy(path) === said.player;
 }
 
 /** The changes of `made` that `said` says: one for a named side, one for each side for a role; none when it is wrong. */
-function meant(said: Said, made: readonly Made[], answered: boolean): readonly Made[] {
-  const fitting = made.filter((m) => m.what === said.what && fits(said, m, answered));
+function meant(said: Said, made: readonly Made[]): readonly Made[] {
+  const fitting = made.filter((m) => m.what === said.what && fits(said, m));
   const { who } = said;
   if (who === "lio" || who === "sae") return fitting.filter((m) => m.side === who).slice(0, 1);
   const role = (m: Made): boolean => who === "each" || isRole(who, m.side, m.path);
@@ -113,11 +117,10 @@ function meant(said: Said, made: readonly Made[], answered: boolean): readonly M
  * and "false" once when it says one the card doesn't make, or when it could not be read whole (`unread`).
  */
 export function wrongClaims(said: readonly Said[], made: readonly Made[], unread: boolean): string[] {
-  const answered = said.some((claim) => claim.yes !== undefined);
   let left = [...made];
   let wrong = unread;
   for (const claim of said) {
-    const taken = meant(claim, left, answered);
+    const taken = meant(claim, left);
     if (taken.length === 0) wrong = true;
     left = left.filter((m) => !taken.includes(m));
   }
@@ -144,11 +147,14 @@ const ANTECEDENT = new RegExp(
   "g",
 );
 
-/** Who `subject` is, `before` being the text before it, or null when that isn't clear. "It" is the last its sentence named. */
+/**
+ * Who `subject` is, `before` being the text before it, or null when that isn't clear. "It" is the last its sentence
+ * named, and "that side" the one that said yes, but after "Refuse:" or "Hold back:" the one that said no.
+ */
 export function whoIs(subject: string, before: string): Who | null {
   let who = subject.toLowerCase();
+  const sentence = before.slice(before.lastIndexOf(". ") + 1);
   if (who === "it") {
-    const sentence = before.slice(before.lastIndexOf(". ") + 1);
     who = [...sentence.matchAll(ANTECEDENT)].at(-1)?.[0].toLowerCase() ?? "";
   }
   if (who === "lio" || who === "sae") return who;
@@ -157,5 +163,6 @@ export function whoIs(subject: string, before: string): Who | null {
   if (who === "a backer") return "backer";
   if (who === "its rival" || who.startsWith("the other")) return "rival";
   if (/^(?:the side that|only one) refuse/.test(who)) return "refused";
+  if (who === "that side" && /\b(?:Refuse|Hold back): /.test(sentence)) return "refused";
   return who === "that side" || who.startsWith("the side that") || who.startsWith("only one") ? "own" : null;
 }

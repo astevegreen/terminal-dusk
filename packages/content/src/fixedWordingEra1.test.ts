@@ -33,6 +33,7 @@ const played = (byLio: Step[], bySae: Step[]): Step => ({
 });
 
 const RWANDA = asksBoth((side) => [add(side, "rwanda", 1)]);
+const CUBA = asks("sae", [add("lio", "cuba", 1)]);
 const BROKER = [played([add("lio", "serbia", 1)], [add("sae", "serbia", 1)])];
 
 const APPROVED: readonly (readonly [string, Step[], string])[] = [
@@ -136,6 +137,16 @@ const wrong = (effect: Step[], playerText: string): string[] =>
 const each = (text: string, pattern: RegExp, to: (match: string) => string): string[] =>
   [...text.matchAll(pattern)].map((m) => text.slice(0, m.index) + to(m[0]) + text.slice(m.index + m[0].length));
 
+/** `effect` without its fixed change number `n`, wherever it stands. */
+const without = (effect: Step[], n: number): Step[] => {
+  let at = 0;
+  const strip = (steps: readonly Step[]): Step[] =>
+    steps
+      .filter((step) => !isFixed(step) || at++ !== n)
+      .map((step) => (step.op === "if" ? { ...step, then: strip(step.then), else: strip(step.else ?? []) } : step));
+  return strip(effect);
+};
+
 const VERB = "(?= (?:adds|loses) )";
 const ROLES = ["LIO", "SAE", "each side", "that side", "its rival", "the side that plays this"];
 
@@ -161,6 +172,27 @@ describe("the approved Era 1 sentences about fixed influence", () => {
     for (const changed of [...amounts, ...subjects, ...countries, ...directions]) {
       expect(wrong(effect, changed), changed).not.toEqual([]);
     }
+  });
+
+  it.each(APPROVED)("%s fails with any one change left out of the effect", (_, effect, text) => {
+    const changes = placedIn(effect, isFixed);
+    for (const [n] of changes.entries()) {
+      expect(placedIn(without(effect, n), isFixed)).toHaveLength(changes.length - 1);
+      expect(wrong(without(effect, n), text)).toContain("player: false");
+    }
+  });
+
+  it("the three that name both answers of both sides fail with the two swapped", () => {
+    const LABELS: [string, string][] = [
+      ["Help: ", "Refuse: "],
+      ["Bail out: ", "Refuse: "],
+      ["Court: ", "Hold back: "],
+    ];
+    const swapped = APPROVED.flatMap(([, effect, text]) =>
+      LABELS.filter(([yes]) => text.includes(yes)).map(([yes, no]) => [effect, text.replace(yes, no)] as const),
+    );
+    expect(swapped).toHaveLength(3);
+    for (const [effect, text] of swapped) expect(wrong(effect, text), text).toContain("player: false");
   });
 
   it("each of them that says a change under 'Yes' or 'No' fails with the two answers swapped", () => {
@@ -197,6 +229,13 @@ describe("a role in a player text means the branch each side's change is in", ()
       help,
     ],
     ["'the side that refused' when the helper adds", RWANDA, "The side that refused adds 1 influence in Rwanda."],
+    [
+      "both sides by name, when only the ones that help add",
+      RWANDA,
+      "LIO adds 1 influence in Rwanda. SAE adds 1 influence in Rwanda.",
+    ],
+    ["a change one answer brings, said of both", CUBA, "SAE chooses. Either way, LIO adds 1 influence in Cuba."],
+    ["a change one answer brings, said of none", CUBA, "SAE chooses. LIO adds 1 influence in Cuba. Yes: nothing."],
     ["a role only one side's branch meets", RWANDA.slice(0, 2), help],
   ])("%s fails", (_, effect, text) => {
     expect(wrong(effect, text)).toContain("player: false");
