@@ -12,6 +12,7 @@ import { standingWords, standingsOf } from "./RegionLabel.tsx";
 import { regionCycle } from "./regionCycle.ts";
 import { TONES } from "./artLayer.tsx";
 import { Chevron } from "../icons.tsx";
+import { askOpen } from "../openOne.ts";
 import "./regionHeader.css";
 
 /** A region's line in the header: each side's standing where the map scores, and "closed"; none when neither. */
@@ -55,6 +56,14 @@ export function RegionHeader({
             >
               <strong>{map.regions.find((r) => r.id === id)!.name}</strong>
               {line !== "" && <span>{line}</span>}
+              {closed && (
+                <button
+                  type="button"
+                  className="dm-head-why"
+                  aria-label="Why is this region closed?"
+                  onClick={() => askOpen(document, "escalation")}
+                />
+              )}
             </p>
           );
         })}

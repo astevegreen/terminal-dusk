@@ -1,0 +1,83 @@
+/* Tap to explain (explain.tsx): a button under a piece of the status strip, at least 44 px each way, in the face the
+   era's theme gives every strip button, so the piece looks as tappable as the tech race beside it. The piece is drawn
+   over it and lets taps through. The panel opens under the strip, shared in look with the tech race's (techTrack.css). */
+.game .explained,
+.game .game-status,
+.game .track-score {
+  position: relative;
+  isolation: isolate;
+}
+.game .explained > :not(.explain),
+.game .game-status > :not(.explain),
+.game .track-score > :not(.explain) {
+  pointer-events: none;
+}
+/* The wrapper only says what is inside the panel's own taps: it takes no place in the strip. */
+.game .explain {
+  display: contents;
+}
+.game .explain-button {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  box-sizing: border-box;
+  width: calc(100% + calc(8 * var(--ui-px)));
+  min-width: calc(44 * var(--ui-px));
+  height: calc(44 * var(--ui-px));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  translate: -50% -50%;
+}
+.game .explain-button[aria-expanded="true"] {
+  box-shadow: inset 0 calc(-3 * var(--ui-px)) 0 var(--game-fg);
+}
+/* The open panel lies over the thin banner and the map, centred under the strip like the menu's block. */
+.game .game-top:has(.explain-panel) {
+  z-index: 5;
+}
+.game .explain-panel {
+  position: fixed;
+  top: var(--game-top-h);
+  right: auto;
+  left: 50%;
+  margin: 0;
+  max-width: none;
+  z-index: 4;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: calc(6 * var(--ui-px));
+  width: min(90vw, calc(400 * var(--ui-px)));
+  max-height: calc(100cqh - var(--game-top-h) - calc(8 * var(--ui-px)));
+  overflow: auto;
+  translate: -50% 0;
+  padding: calc(8 * var(--ui-px));
+  border: 1px solid var(--game-edge);
+  background: var(--game-panel-bg);
+  color: var(--game-fg);
+  font-size: var(--type-xs);
+  line-height: 1.3;
+  text-align: left;
+  white-space: normal;
+}
+.game .explain-panel p {
+  margin: 0;
+}
+.game .explain-title {
+  font-weight: bold;
+}
+.game .explain-close {
+  align-self: flex-end;
+  min-width: calc(44 * var(--ui-px));
+  min-height: calc(44 * var(--ui-px));
+}
+/* A phone held upright has no room between the pieces. */
+@media (orientation: portrait) and (max-width: 600px) {
+  .game .explain-button {
+    width: 100%;
+  }
+}

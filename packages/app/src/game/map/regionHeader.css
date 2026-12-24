@@ -120,3 +120,18 @@
 .dm-head-region[data-closed="true"] > strong {
   color: var(--map-region-name-closed);
 }
+/* Over a closed region's words, a see-through button that says why it is closed (the strip's Escalation panel). */
+.dm .dm-head > .dm-head-region[data-closed="true"] {
+  position: relative;
+}
+.dm-head-why {
+  position: absolute;
+  inset: 50% 0 auto;
+  height: calc(44 * var(--ui-px));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  translate: 0 -50%;
+}

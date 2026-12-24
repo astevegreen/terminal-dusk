@@ -15,6 +15,8 @@ import {
 } from "../displayText.ts";
 import type { Choice } from "../promptChoices.tsx";
 import type { CardRules, Label } from "../displayText.ts";
+import { Explain } from "./explain.tsx";
+import { explainCredibility } from "./explainText.ts";
 import { closedText } from "./tracks.tsx";
 import { ZoomableMap } from "./ZoomableMap.tsx";
 
@@ -108,6 +110,7 @@ export function StatusBar({
         )}
       </span>
       {line !== null && <span className="sr-only">{line}</span>}
+      {credibility !== null && <Explain what="credibility" lines={explainCredibility(pub)} />}
       {/* Only the state text is a polite live region, so its change is announced and the rest is not. */}
       <output className="sr-only">{statusText(frame, walking)}</output>
     </Region>

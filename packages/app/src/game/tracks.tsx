@@ -1,7 +1,7 @@
 // The score track and the Escalation track in the status strip, drawn from the frame's public state alone
 // (docs/architecture.md, Decision 6; A15, issue #448; #770). Both are hidden on a map without scoring. The strip
 // shows a short label; the whole sentences are kept for a screen reader (statusStrip.css). The tech race track
-// (techTrack.tsx, #882) sits between them and is the one tappable piece.
+// (techTrack.tsx, #882) sits between them. A tap on any of the three says what it means (explain.tsx).
 // They move with their events (#889): while the move player plays a scoreChanged beat the marker slides from the event's
 // old place with "+2 LIO" over the label; an escalationChanged beat fills or empties the segments one step at a time with
 // a pulse; and during an era's scoring each region's swing shows the same way (scoringSwing.ts). Skip, Instant and a
@@ -14,11 +14,10 @@ import type { CSSProperties } from "react";
 import { TechTrack } from "./techTrack.tsx";
 import { ESCALATION_NAME, regionNamer, scoreShort, scoreText } from "../displayText.ts";
 import { useBeatEvent } from "./movePlayer/beatEvent.ts";
+import { Explain } from "./explain.tsx";
+import { ESCALATION_TOP, explainEscalation, explainScore } from "./explainText.ts";
 import { ScoringSwing, swingText } from "./scoringSwing.ts";
 import "./trackMoves.css";
-
-/** Escalation's top level: the crisis. */
-const ESCALATION_TOP = 6;
 
 type Events = readonly GameEvent[] | undefined;
 
@@ -74,6 +73,7 @@ function ScoreTrackInner({
           {swingText(move)}
         </span>
       )}
+      <Explain what="score" lines={explainScore(pub)} />
     </div>
   );
 }
@@ -153,7 +153,12 @@ export function Tracks({ pub, events }: Readonly<{ pub: PublicState; events?: Ev
     <section aria-label="Score, tech race and Escalation" data-testid="tracks" className="game-tracks">
       {pub.score !== undefined && <ScoreTrack pub={pub} score={pub.score} end={scoring.track.end} events={events} />}
       <TechTrack pub={pub} events={events} />
-      {pub.escalation !== undefined && <EscalationTrack pub={pub} escalation={pub.escalation} events={events} />}
+      {pub.escalation !== undefined && (
+        <div className="explained">
+          <EscalationTrack pub={pub} escalation={pub.escalation} events={events} />
+          <Explain what="escalation" lines={explainEscalation(pub)} />
+        </div>
+      )}
     </section>
   );
 }

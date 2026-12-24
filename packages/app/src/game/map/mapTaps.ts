@@ -30,6 +30,10 @@ export type TapContext = {
 export const byMouse = (event?: { nativeEvent?: object }): boolean =>
   (event?.nativeEvent as { pointerType?: string } | undefined)?.pointerType === "mouse";
 
+/** Whether a click landed on a region label's word "closed", which says why instead of zooming (RegionLabel.tsx). */
+export const onClosed = (event?: { target?: unknown }): boolean =>
+  ((event?.target as Partial<Element> | undefined)?.closest?.(".dm-label-closed") ?? null) !== null;
+
 /** What a tap on a country does. */
 export function tapAction({ pick, form, whole, keyboard, mouse = false }: TapContext): TapAction {
   const zooms = !keyboard && !mouse && form === "badge" && whole;

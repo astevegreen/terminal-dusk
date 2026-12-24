@@ -1,13 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { announceOpen, onOtherOpen } from "./openOne.ts";
+import { announceOpen, askOpen, onAskedOpen, onOtherOpen } from "./openOne.ts";
 
 describe("one thing open at a time, by any means (#503)", () => {
   it("closes an open panel when a card is lifted, and a lifted card when a panel opens", () => {
     const doc = new EventTarget();
     let panelClosed = 0;
     let cardDropped = 0;
-    const stopPanel = onOtherOpen(doc, "panel", () => void panelClosed++);
-    const stopCard = onOtherOpen(doc, "card", () => void cardDropped++);
+    const stopPanel = onOtherOpen(doc, "panel", () => {
+      panelClosed++;
+    });
+    const stopCard = onOtherOpen(doc, "card", () => {
+      cardDropped++;
+    });
     announceOpen(doc, "card");
     expect([panelClosed, cardDropped]).toEqual([1, 0]);
     announceOpen(doc, "panel");
@@ -30,7 +34,9 @@ describe("one thing open at a time, by any means (#503)", () => {
   it("leaves the kind that opened alone: switching between the two panels is the panels' own business", () => {
     const doc = new EventTarget();
     let closed = 0;
-    const stop = onOtherOpen(doc, "panel", () => void closed++);
+    const stop = onOtherOpen(doc, "panel", () => {
+      closed++;
+    });
     announceOpen(doc, "panel");
     expect(closed).toBe(0);
     stop();
@@ -38,11 +44,29 @@ describe("one thing open at a time, by any means (#503)", () => {
   it("hears nothing once stopped, and ignores other events of the same name", () => {
     const doc = new EventTarget();
     let closed = 0;
-    const stop = onOtherOpen(doc, "card", () => void closed++);
+    const stop = onOtherOpen(doc, "card", () => {
+      closed++;
+    });
     doc.dispatchEvent(new Event("td:open"));
     expect(closed).toBe(0);
     stop();
     announceOpen(doc, "panel");
     expect(closed).toBe(0);
+  });
+  it("opens only the explain panel that was asked for, and asking alone closes nothing (tap to explain)", () => {
+    const doc = new EventTarget();
+    const heard: string[] = [];
+    const stops = [
+      onAskedOpen(doc, "escalation", () => heard.push("escalation")),
+      onAskedOpen(doc, "score", () => heard.push("score")),
+      onOtherOpen(doc, "card", () => heard.push("card closed")),
+    ];
+    askOpen(doc, "escalation");
+    announceOpen(doc, "card");
+    doc.dispatchEvent(new Event("td:ask-open"));
+    expect(heard).toEqual(["escalation"]);
+    for (const stop of stops) stop();
+    askOpen(doc, "score");
+    expect(heard).toEqual(["escalation"]);
   });
 });
