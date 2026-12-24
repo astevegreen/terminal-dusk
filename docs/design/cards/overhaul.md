@@ -1,6 +1,6 @@
 # The card overhaul: what the owner decided
 
-Decided by the owner on 24 December 2026, in chat. This file is the source of truth for the overhaul of the card deck
+The eleven answers and the roster below were decided by the owner on 24 December 2026, in chat. This file is the source of truth for the overhaul of the card deck
 (#1106). It overrides older decisions about single cards wherever they differ, including the 13 December 2026 answers on
 #1106; the measurements on that issue stay as evidence.
 
@@ -77,7 +77,10 @@ good deal. The numbers of cards that go out are never used again.
 - **Out:** Heat Dome Summer, Undersea Cable Patrols.
 - **In:** Hormuz Closed (neutral, written last) and Raid on Caracas (LIO). Roles only, no names.
 
-## Rules for the new cards
+## Working rules for the drafts
+
+These are how the drafts are written, from the plan the owner approved in direction; they are not the owner's own words.
+The owner judges the result by approving each era.
 
 - **Drafts first.** Each era is drafted in `docs/proposals/card-overhaul/`, and the owner approves the whole era. Only then
   does it move into that era's file here and get built.

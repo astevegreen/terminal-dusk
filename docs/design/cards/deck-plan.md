@@ -371,6 +371,8 @@ answer follows the question as **Answered**.
     Maastricht Treaty and September 11 join the once-only cards ([overhaul.md](overhaul.md), answer 8).
 18. **Future cards.** Six roles-only 2025-2027 cards are designed (era-3.md). Build them in stage 4 or not?
     **Answered:** keep them; they were built in stage 4 and stay in the deck.
+    **Changed** (owner, 24 Dec 2026): Heat Dome Summer and Undersea Cable Patrols go out in the overhaul, and two new cards
+    come in ([overhaul.md](overhaul.md)).
 19. **Flavour-only choices.** Partnership for Peace and Ghost Stories have a dominant answer. Keep or sharpen?
     **Answered:** keep them for now; look again once points have a designed use (question 7).
     **Answered again for Ghost Stories (owner, 21 Oct):** its two answers now differ: the trade shows SAE's hand to
