@@ -286,14 +286,6 @@
       "count": 1
     }
   },
-  "packages/host/src/tutorial/livePoints.ts": {
-    "sonarjs/cognitive-complexity": {
-      "count": 1
-    },
-    "sonarjs/no-nested-conditional": {
-      "count": 1
-    }
-  },
   "packages/host/src/types.ts": {
     "sonarjs/redundant-type-aliases": {
       "count": 1
