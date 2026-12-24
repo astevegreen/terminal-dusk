@@ -9,7 +9,7 @@ import "./home.css";
 
 const TAP = { minHeight: 44, minWidth: 44 } as const;
 
-/** `name` is what the tapped entry plays, such as "The 2025-2027 game"; `onBack` returns to the home menu. */
+/** `name` is what the tapped entry plays, such as "The 1991 to 2027 game"; `onBack` returns to the home menu. */
 export function FullGameOfferScreen({
   name,
   onBack,

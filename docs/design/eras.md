@@ -35,6 +35,9 @@ The base game runs from 1991 to 2025 in three eras, and always stops at 2025.
 
 ## Optional scenario: 2025–2027
 
+- **Players see it named "1991 to 2027"** (owner, 23 Dec 2026, in chat: let's use "1991 to 2027"), as it starts in
+  1991 like every game; testers took the old name, "the 2025-2027 game", for a short late game. The scenario's id
+  stays `2025-2027`.
 - An optional scenario extends Era 3 with the most recent years and the "future" cards.
 - Future cards name roles, not people.
 - **It adds one turn after 2025** (owner, 21 Nov 2026: era-lengths.md question 4, A): **11 turns**, and the future

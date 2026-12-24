@@ -76,7 +76,7 @@ describe("the games' notes", () => {
     );
     expect(ERA_1_FREE_NOTE).toBe("The free game: The Thaw (Era 1, 1991–2001) only, 3 turns");
     expect(SCENARIO_2025_2027_NOTE).toBe(
-      "The 2025-2027 game: 11 turns, the future cards join on turn 11, " +
+      "The 1991 to 2027 game: 11 turns, the future cards join on turn 11, " +
         "The Fracture (Era 3) scores once at the end of 2027",
     );
   });

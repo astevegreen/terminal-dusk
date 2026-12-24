@@ -24,7 +24,7 @@ const TAP = { minHeight: 44, minWidth: 44 } as const;
 /** The panel's entries, in the order they are read and tabbed through. */
 const ENTRIES: readonly (readonly [Screen, string])[] = [
   ["vsAi", "Play against the AI"],
-  ["vsAiFuture", "Play the 2025-2027 game"],
+  ["vsAiFuture", "Play 1991 to 2027"],
   ["vsAiFree", ERA_1_FREE_BUTTON],
   ["tutorial", "Tutorial"],
   ["continue", "Continue game"],

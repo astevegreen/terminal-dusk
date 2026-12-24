@@ -65,12 +65,12 @@ const chosenTier = (): string | undefined =>
   screen.querySelector<HTMLInputElement>('input[name="ai-difficulty"]:checked')?.value;
 const choose = (name: string): Promise<void> => act(async () => radio(name).click());
 
-const ENTRIES = ["Play against the AI", "Play the 2025-2027 game", ERA_1_FREE_BUTTON] as const;
+const ENTRIES = ["Play against the AI", "Play 1991 to 2027", ERA_1_FREE_BUTTON] as const;
 const FREE_GAME = ENTRIES[2];
 /** The Full Game's two entries as a free player reads them: tagged (#913), and opening the offer (#1103). */
 const FULL_ENTRIES = [
   [`${ENTRIES[0]} ${FULL_GAME_TAG}`, "The base game, all three eras,"],
-  [`${ENTRIES[1]} ${FULL_GAME_TAG}`, "The 2025-2027 game"],
+  [`${ENTRIES[1]} ${FULL_GAME_TAG}`, "The 1991 to 2027 game"],
 ] as const;
 
 describe("each entry opens what its old button opened (#769)", () => {

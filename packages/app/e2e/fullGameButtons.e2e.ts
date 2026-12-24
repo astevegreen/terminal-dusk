@@ -8,7 +8,7 @@ import { OWNER_PAGE } from "./start.ts";
 const FREE_BUTTON = "Play the free game: The Thaw (Era 1)";
 const FULL_GAME = [
   { button: "Play against the AI", name: "The base game, all three eras," },
-  { button: "Play the 2025-2027 game", name: "The 2025-2027 game" },
+  { button: "Play 1991 to 2027", name: "The 1991 to 2027 game" },
 ] as const;
 
 test("a free player sees the Full Game's two buttons tagged, each a tap target, with nothing scrolling", async ({
@@ -61,7 +61,7 @@ test("an owner sees no tag and the Full Game's own notes", async ({ page }) => {
   await page.goto(OWNER_PAGE);
   await expect(page.getByRole("button", { name: "Play against the AI", exact: true })).toBeVisible();
   await expect(page.locator(".home-tag")).toHaveCount(0);
-  await page.getByRole("button", { name: "Play the 2025-2027 game", exact: true }).click();
-  await expect(page.getByText(/^The 2025-2027 game: 11 turns/)).toBeVisible();
+  await page.getByRole("button", { name: "Play 1991 to 2027", exact: true }).click();
+  await expect(page.getByText(/^The 1991 to 2027 game: 11 turns/)).toBeVisible();
   await expect(page.getByText("is part of the Full Game")).toHaveCount(0);
 });

@@ -1,4 +1,4 @@
-// The 2025-2027 game (docs/design/eras.md, "Optional scenario: 2025–2027"; owner, 21 Nov 2026): 11 turns, the
+// The 1991 to 2027 game (docs/design/eras.md, "Optional scenario: 2025–2027"; owner, 21 Nov 2026): 11 turns, the
 // future cards entering on turn 11, and the regions scoring at the ends of turns 3, 5 and 11 only: Era 3 once, at
 // the end of 2027, not also at the end of 2025. Played on the six-region map, as the base game is, so the scoring
 // turns come from the engine's regionScored events.

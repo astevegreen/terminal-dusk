@@ -10,7 +10,7 @@ import { SidePicker } from "../vsAi/VsAiScreen.tsx";
 import { treeOf } from "../online/test/screenTree.ts";
 import { FULL_GAME_TAG, Home } from "./HomeScreen.tsx";
 
-const FULL_GAME_BUTTONS = ["Play against the AI", "Play the 2025-2027 game"];
+const FULL_GAME_BUTTONS = ["Play against the AI", "Play 1991 to 2027"];
 /** Each home button's words, its tag's included, as the page reads them. */
 const entries = (owns?: boolean): string[] => {
   const out = renderToString(<Home onPick={() => {}} {...(owns === undefined ? {} : { owns })} />);
@@ -29,11 +29,11 @@ describe("the side picker's note for a free player (#913)", () => {
   const games = playerGames(appGames, false);
   const freeNote = appGames.freeMapGame.note;
 
-  it('says "Play the 2025-2027 game" is part of the Full Game and this is the free game', () => {
+  it('says "Play 1991 to 2027" is part of the Full Game and this is the free game', () => {
     const note = games.vsAiFuture!.note;
     expect(freeNote).toMatch(/^The free game: /);
-    expect(note).toBe(`The 2025-2027 game is part of the Full Game. This is t${freeNote.slice(1)}`);
-    expect(sidePicker(note)).toContain("The 2025-2027 game is part of the Full Game.");
+    expect(note).toBe(`The 1991 to 2027 game is part of the Full Game. This is t${freeNote.slice(1)}`);
+    expect(sidePicker(note)).toContain("The 1991 to 2027 game is part of the Full Game.");
   });
 
   it('says "Play against the AI" is part of the Full Game and this is the free game', () => {

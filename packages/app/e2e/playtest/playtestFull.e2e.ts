@@ -23,7 +23,7 @@ test.beforeEach(() => {
 // Both start in 1991, Era 1; the 2025-2027 game reaches its future cards on turn 11 (content/scenarios/2025-2027.json).
 const GAMES = [
   { button: "Play against the AI", note: /^First deck, the base game: 10 turns/ },
-  { button: "Play the 2025-2027 game", note: /^The 2025-2027 game: 11 turns/ },
+  { button: "Play 1991 to 2027", note: /^The 1991 to 2027 game: 11 turns/ },
 ] as const;
 
 for (const { button, note } of GAMES) {
