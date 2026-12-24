@@ -116,6 +116,9 @@ picked 13 times by LIO and 11 times by SAE and never played (same command, its o
 
 ## Candidates that are not offered
 
+**Changed since** (owner, 24 Dec 2026): four of these events come back in the card overhaul: Kosovo (the war), Dayton, Colour
+Revolutions and the Iran deal ([overhaul.md](../design/cards/overhaul.md)). The rest are still not offered.
+
 - **The 18 cards the owner removed** (Owner question 8) are not offered back, under any name: Dayton, NAFTA and
   the WTO, Kosovo Air Campaign, GPS Signal Opened, Peso Bailout, Pokhran and Chagai, Jawbreaker, Colour
   Revolutions, Banco Delta Asia, Gas Cutoff, Argentine Default, Iran: SWIFT Cutoff and the Deal, Shale Revolution,
