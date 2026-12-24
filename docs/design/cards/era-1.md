@@ -4,6 +4,9 @@ Part of the [deck plan](deck-plan.md). Notation, rules-text templates and the wi
 defined there. Every card: LIO 9, SAE 13, neutral 7 (the plan had 13, 13 and 8; the owner removed the rest as not well known or significant enough, and their numbers stay unused; the owner then added End of the Soviet Union, Owner question 52). Era string in JSON: `"era-1"`. Era 1 is the
 starting deck: the turn 1 refill deals both hands from it, so it must hold at least 2 x the hand size (16 cards).
 
+The card overhaul (owner, 24 Dec 2026) will change this era's cards; until then this file describes them as they play today.
+See [overhaul.md](overhaul.md).
+
 ## LIO (9)
 
 ### e1-lio-001 · Maastricht Treaty · LIO · Ops 2 · Tempo
