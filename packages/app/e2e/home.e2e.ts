@@ -14,7 +14,7 @@ const AI_ENTRIES = [
   "Play 1991 to 2027 Full Game",
   "Play the free game: The Thaw (Era 1)",
 ];
-const ENTRIES = [...AI_ENTRIES, "Tutorial", "Continue game", "Play online", "Replays", "Settings"];
+const ENTRIES = [...AI_ENTRIES, "Tutorial", "Continue game", "Play online", "Replays", "Codex", "Settings"];
 const TIERS = ["Easy", "Medium", "Hard"];
 
 const panel = (page: Page): Locator => page.locator(".home-panel");
@@ -79,7 +79,7 @@ test("one slim panel holds every entry, the difficulty and the sound, with nothi
   await expect(page.getByRole("heading", { name: "Terminal Dusk" })).toBeInViewport({ ratio: 1 });
   await expect(panel(page)).toHaveCount(1);
   await expectSlimPanel(page);
-  // Eight entries and Mute; Test mode is off the panel.
+  // Nine entries and Mute; Test mode is off the panel.
   await expectControls(page, ENTRIES.length + 1);
   // The three difficulties are one row.
   const rows = await Promise.all(TIERS.map(async (tier) => (await box(radio(page, tier))).top));

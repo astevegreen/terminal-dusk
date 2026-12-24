@@ -206,7 +206,7 @@ in brackets.
 | Details drawer  | slides in from the left                                                              | half the width                     | this game, records, the three Contingency decks, both abilities, how to read the map                                                                                                                  |
 | Replay controls | in place of the hand                                                                 | the strip                          | first, back, play or pause, forward, last; "Move 3 of 6"                                                                                                                                              |
 | Tutorial coach  | near the piece it explains, clear of glowing countries, chips and open cards (#1081) | 300 px wide                        | a ring around the piece, the step's title and its place ("3 of 9"), its text, then Why? (the fuller words), End coaching and OK; between steps only its "Coach" tab, which opens the last words again |
-| Home menu       | a slim panel on the live map                                                         |                                    | the games against the AI, Tutorial, Continue game, Play online, Replays, Settings; the AI difficulty and Mute; Test mode (dev only) in the map corner                                                 |
+| Home menu       | a slim panel on the live map                                                         |                                    | the games against the AI, Tutorial, Continue game, Play online, Replays, Codex, Settings; the AI difficulty and Mute; Test mode (dev only) in the map corner                                          |
 | Credit          | bottom-right corner, small                                                           |                                    | "Blue Marble imagery: NASA Earth Observatory"                                                                                                                                                         |
 
 Card buttons say what they do: "Play the event" and "Spend 3 points" (or "Spend 3 points (SAE's event happens)" for a
@@ -407,6 +407,8 @@ watch link, as today.
   continue.
 - **Replays** lists your finished online games, newest first. Replays past their 5 days (Decision in
   `docs/architecture.md`) are left out. Choosing one opens the replay viewer, as a watch link does today.
+- **Codex** (#1106) shows every card to read, by era and side, with the future cards under their own heading. Free
+  players read the later eras too, under a "Full Game" note (owner, 24 Dec 2026). It plays no card and starts no game.
 - **Settings** holds Move speed, sound volume and the default AI difficulty, and, when you are signed in, the account
   items: sign out and delete account. The home panel keeps its mute toggle.
 - **Map labels:** a region label too long to clear its countries gets a shorter name on the map; countries do not move
