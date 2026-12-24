@@ -1,12 +1,13 @@
 // The fuzz checks for a card's fixed changes (#1106, plan step 3c): what the events of a step say about influence is
 // exactly what changed on the map, so the app may show a move from its events alone, and an influenceChanged never
-// says 0.
-import type { GameEvent, PublicState, Side } from "@terminal-dusk/engine";
+// says 0. The same for the score track (step 3d): each scoreChanged goes on from the last, and the last is where the
+// track stands.
+import type { GameEvent, GameState, PublicState, Side } from "@terminal-dusk/engine";
 import type { GameStep } from "./coverage.ts";
 
-/** What the games reached, counted by checkFixed. */
-export type FixedSeen = { added: number; removed: number };
-export const noFixedSeen = (): FixedSeen => ({ added: 0, removed: 0 });
+/** What the games reached, counted by checkFixed; `wonByCard`: a card's move took the track to its end. */
+export type FixedSeen = { added: number; removed: number; scored: number; wonByCard: number };
+export const noFixedSeen = (): FixedSeen => ({ added: 0, removed: 0, scored: 0, wonByCard: 0 });
 
 /** Each side's influence by country, as "country side" keys, without the zeros. */
 const counts = ({ influence }: PublicState): Map<string, number> =>
@@ -37,14 +38,42 @@ function said(event: GameEvent): [string, Side, number][] {
   }
 }
 
+type ScoreChanged = Extract<GameEvent, { kind: "scoreChanged" }>;
+
+/** Checks a move of the score a card made: it names card and side, and one to the track's end ends the game. */
+function checkCardsMove({ to, source, by }: ScoreChanged, { public: pub }: GameState, seen: FixedSeen): void {
+  if ((source === undefined) !== (by === undefined)) {
+    throw new Error("a scoreChanged names its card without its side, or its side without its card");
+  }
+  if (source === undefined) return;
+  seen.scored++;
+  if (Math.abs(to) !== pub.map?.scoring?.track.end) return;
+  if (pub.status.kind !== "over") throw new Error("a card took the score to its end and the game goes on");
+  seen.wonByCard++;
+}
+
+/** Checks the score track's events: each from where the one before it stopped, and the last where the track stands. */
+function checkScore({ before, events, after }: GameStep, seen: FixedSeen): void {
+  let at = before?.public.score;
+  for (const event of events) {
+    if (event.kind !== "scoreChanged") continue;
+    if (before !== null && event.from !== at) throw new Error(`a scoreChanged goes from ${event.from}, not ${at}`);
+    at = event.to;
+    checkCardsMove(event, after, seen);
+  }
+  if (before !== null && at !== after.public.score) throw new Error("the score track moved without an event");
+}
+
 /** Checks one step of a game: the influence before it, with what its events say added, is the influence after it. */
-export function checkFixed({ before, events, after }: GameStep, seen: FixedSeen): void {
+export function checkFixed(step: GameStep, seen: FixedSeen): void {
+  const { before, events, after } = step;
   for (const event of events) {
     if (event.kind !== "influenceChanged") continue;
     if (event.change === 0) throw new Error(`an influenceChanged in ${event.country} says 0`);
     if (event.change > 0) seen.added++;
     else seen.removed++;
   }
+  checkScore(step, seen);
   if (before === null) return;
   const now = counts(before.public);
   for (const [country, side, change] of events.flatMap(said)) {

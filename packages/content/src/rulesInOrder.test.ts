@@ -2,8 +2,8 @@
 // kind, so text that gave LIO's "2 less" to SAE, moved a discard to the other side, or swapped what happens under
 // "if" and "otherwise" would pass there. This check reads the text's numbers with their sides, in the order the text
 // says them, and compares that list with the effect's own, so each number is tied to its side and its branch:
-// points spent, Ops swings with their floors, Contingency draws and their thresholds, Escalation moves, discards and
-// fixed changes of influence.
+// points spent, Ops swings with their floors, Contingency draws and their thresholds, Escalation moves, discards,
+// fixed changes of influence and moves of the score.
 import { describe, expect, it } from "vitest";
 import { FIRST_DECK_CARDS } from "./firstDeckRules.ts";
 import { nameOf } from "./test/spendWords.ts";
@@ -25,6 +25,7 @@ const PATTERN = new RegExp(
     /(raise|lower) escalation by (\d+)/,
     /(LIO|SAE) discards (\d+) cards?/,
     /(add|remove) (\d+) (LIO|SAE) influence (?:in|from) ([^.;,()]+?)(?=[.;,()]| and |$)/,
+    /move the score track (\d+) steps? towards (LIO|SAE)/,
     /[.;]/,
   ]
     .map((p) => p.source)
@@ -67,6 +68,8 @@ function textSays(rules: string): string[] {
       out.push({ said: `${SIDE[g[14]]} discards ${g[15]}` });
     } else if (g[16] !== undefined) {
       out.push({ said: `${SIDE[g[18]!]} influence ${/^add/i.test(g[16]) ? "+" : "-"}${g[17]} ${g[19]}` });
+    } else if (g[20] !== undefined) {
+      out.push({ said: `score ${SIDE[g[21]!]} ${g[20]}` });
     } else unfloored = [];
   }
   return out.map((o) => o.said);
@@ -128,6 +131,7 @@ function effectSays(value: unknown): string[] {
     const sign = step.op === "addInfluence" ? "+" : "-";
     return [`${side} influence ${sign}${String(step.amount)} ${nameOf(String(step.country))}`];
   }
+  if (step.op === "moveScore") return [`score ${String(step.towards)} ${String(step.by)}`];
   if (step.op === "if") return ifSays(step);
   return Object.values(step).flatMap(effectSays);
 }
@@ -239,6 +243,24 @@ describe("each card's rules text gives each number to the right side, in the rig
     const once = edited("e1-lio-010", "; otherwise, SAE spends 1 point on actions", "");
     expect(agrees(changed, once)).toBe(false);
     expect(agrees(changed, once.replace(/\.$/, "; otherwise, LIO spends 1 point on actions."))).toBe(true);
+  });
+
+  // No real card moves the score yet (#1106), so a made-up one proves the check.
+  it("fails a text that moves the score towards the wrong side, by the wrong number or in the wrong branch", () => {
+    const effect = [
+      {
+        op: "if",
+        cond: { op: "playedBy", side: "lio" },
+        then: [{ op: "moveScore", towards: "lio", by: 2 }],
+        else: [{ op: "moveScore", towards: "sae", by: 1 }],
+      },
+    ];
+    const made = { ...card("e1-lio-002"), effect } as unknown as Card;
+    const [two, one] = ["move the score track 2 steps towards LIO", "move the score track 1 step towards SAE"];
+    expect(agrees(made, `If LIO played this card, ${two}; otherwise, ${one}.`)).toBe(true);
+    expect(agrees(made, `If LIO played this card, ${one}; otherwise, ${two}.`)).toBe(false);
+    expect(agrees(made, `If LIO played this card, ${two.replace("2", "1")}; otherwise, ${one}.`)).toBe(false);
+    expect(agrees(made, `If LIO played this card, ${two.replace("LIO", "SAE")}; otherwise, ${one}.`)).toBe(false);
   });
 
   // No real card has a fixed change of influence yet (#1106), so a made-up one proves the check.

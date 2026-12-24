@@ -41,16 +41,18 @@ async function wholeGame(gameSeed: string, human: Side = "lio", ruleset = firstD
   return frames;
 }
 
-/** The first deck with fixed changes of influence made up for it: a card's whole event, or before or after what it says. */
+/** The first deck with fixed changes of influence and moves of the score made up for it: a card's whole event, or before
+ *  or after what it says. */
 const changing: Ruleset = {
   ...firstDeckRuleset,
   cards: firstDeckRuleset.cards.map((card, i) => {
     const country = ["poland", "ukraine", "iran", "germany"][i % 4]!;
     const change: Step = { op: i % 2 === 0 ? "addInfluence" : "removeInfluence", side: "sae", country, amount: 1 };
     const add: Step = { op: "addInfluence", side: "lio", country, amount: 1 };
+    const score: Step = { op: "moveScore", towards: i % 2 === 0 ? "lio" : "sae", by: 1 };
     const shapes = [
       [change, add],
-      [change, ...card.effect],
+      [score, ...card.effect],
       [...card.effect, add],
       [change, ...card.effect, add],
     ];

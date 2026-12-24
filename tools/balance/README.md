@@ -43,6 +43,7 @@ node tools/balance/run.mjs --scenario 2025-2027    # the optional 2025-2027 game
   the future cards in while another era is in play.
 - Cards that change influence in a named country (#1106) do nothing in the `first-deck` and `test-map` runs: the first
   has no map, and the test map has none of those countries. Judge those cards with `--scenario six-region`.
+  A card's move of the score does nothing in `first-deck` either.
 - Any other value is refused with the allowed values and the usage line, and no game is played.
 
 ## Choosing each side's AI tier

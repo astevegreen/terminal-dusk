@@ -42,7 +42,7 @@ export function raiseEscalation(state: GameState, by: number, causer: Side, even
   if (state.public.escalation !== ESCALATION_MAX) return;
   const value = drawPlain(state, causer, events);
   events.push({ kind: "escalationCrisis", visibility: "public", side: causer, value });
-  if (moveScore(state, causer === "lio" ? value : -value, events, causer)) return;
+  if (moveScore(state, causer === "lio" ? value : -value, events, { crisis: causer })) return;
   moveTo(state, AFTER_CRISIS, events);
 }
 

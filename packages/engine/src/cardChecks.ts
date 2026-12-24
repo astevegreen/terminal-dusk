@@ -1,5 +1,6 @@
 // Card checks for createGame: the ruleset's cards are well formed, and a setup uses only known cards, each once.
 import { badInfluence } from "./influenceStep.ts";
+import { badMoveScore } from "./moveScoreStep.ts";
 import { badModifier } from "./modifiers.ts";
 import { badSpendPoints } from "./spendLimit.ts";
 import { badTrigger } from "./triggers.ts";
@@ -111,6 +112,7 @@ function innerSteps(step: Step): readonly Step[] {
     case "escalate":
     case "addInfluence":
     case "removeInfluence":
+    case "moveScore":
       return [];
   }
 }
@@ -122,7 +124,7 @@ function innerSteps(step: Step): readonly Step[] {
  * reaction of at least one step (badTrigger). A discardFromHand names LIO or SAE and a whole `count`, 1 or more,
  * and a `chosenBy`, if any, of "owner" or "player". A drawContingency's `madeFor`, if any, is "lio" or "sae", on a
  * draw from the player's deck ("player") only. A spendPoints: badSpendPoints (spendLimit.ts).
- * An addInfluence or removeInfluence: badInfluence (influenceStep.ts).
+ * An addInfluence or removeInfluence: badInfluence (influenceStep.ts). A moveScore: badMoveScore (moveScoreStep.ts).
  */
 function badStep(step: Step): string | null {
   switch (step.op) {
@@ -149,6 +151,8 @@ function badStep(step: Step): string | null {
     case "addInfluence":
     case "removeInfluence":
       return badInfluence(step);
+    case "moveScore":
+      return badMoveScore(step);
     case "drawContingency":
       if (step.madeFor === undefined) return null;
       if (step.side !== "player") {

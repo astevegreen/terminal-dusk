@@ -1,5 +1,5 @@
-// Whose move and which card a fixed change of influence belongs to in the recap (#1106; Decision (architect)): its event
-// names both, since a lead card and a reaction have no play of their own to name them.
+// Whose move and which card a fixed change of influence, or a card's move of the score, belongs to in the recap (#1106;
+// Decision (architect)): its event names both, since a lead card and a reaction have no play of their own to name them.
 import type { CardId, Decision, GameEvent, Side } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { describe, expect, it } from "vitest";
@@ -18,6 +18,14 @@ const changed = (card: CardId, side: Side, country: string, change: number): Gam
   change,
   source: card,
   by: by(card),
+});
+/** `card` moves the score from `from` to `to`; the score moves for another reason with no card. */
+const scored = (from: number, to: number, card?: CardId): GameEvent => ({
+  kind: "scoreChanged",
+  visibility: "public",
+  from,
+  to,
+  ...(card === undefined ? {} : { source: card, by: by(card) }),
 });
 const spent = (side: Side, amount: number): GameEvent => ({ kind: "pointsSpent", visibility: "public", side, amount });
 const placed = (side: Side, country: string): GameEvent => ({
@@ -167,6 +175,37 @@ describe("the recap of a fixed change of influence", () => {
       "SAE played S2 for its event.",
       "S1's reaction.",
       "SAE gained 2 influence in Cedaria.",
+    ]);
+  });
+});
+
+describe("the recap of a card's move of the score", () => {
+  const fired: GameEvent = { kind: "triggerFired", visibility: "public", source: "s1", hook: "cardPlayed" };
+  const TO_SAE = "The score track moves from even to SAE 1.";
+
+  it("tells it under the rival's lead card, whichever lead comes first, and none of the viewer's own", () => {
+    const [mine, theirs] = [scored(0, -1, "l1"), scored(0, 1, "s1")];
+    const told = ["SAE's lead card, S1.", TO_SAE];
+    expect(recap({ cards: ["s1"] }, { events: [theirs], decision: yourPlay })).toEqual(told);
+    expect(recap({}, { events: [revealed("s1", "l1"), theirs, mine], decision: yourPlay })).toEqual(told);
+    expect(recap({}, { events: [revealed("l1", "s1"), mine, theirs], decision: yourPlay })).toEqual(told);
+    expect(recap({ cards: ["l1"] }, { events: [mine], decision: yourPlay })).toBeNull();
+  });
+
+  it("tells it with the card the rival played, and with a reaction by its name", () => {
+    const events = [played("s2"), scored(0, 1, "s2"), fired, scored(1, 2, "s1")];
+    expect(recap({ plays: 1 }, { events, plays: 2, decision: yourPlay })).toEqual([
+      "SAE played S2 for its event.",
+      TO_SAE,
+      "S1's reaction.",
+      "The score track moves from SAE 1 to SAE 2.",
+    ]);
+  });
+
+  it("leaves a move no card made, a scoring's or a crisis's, to the log", () => {
+    const events = [played("s2"), spent("sae", 1), placed("sae", "e2"), scored(0, 1)];
+    expect(recap({ plays: 1 }, { events, plays: 2, decision: yourPlay })).toEqual([
+      "SAE played S2 for its event: Dunmoor +1.",
     ]);
   });
 });

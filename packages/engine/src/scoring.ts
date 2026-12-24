@@ -8,7 +8,7 @@ import { isBattleground } from "./battlegrounds.ts";
 import { controller } from "./influence.ts";
 import { endGame } from "./gameEnd.ts";
 import { otherSide } from "./types.ts";
-import type { GameEvent, GameMap, GameState, PublicState, RegionAmounts, Side } from "./types.ts";
+import type { CardId, GameEvent, GameMap, GameState, PublicState, RegionAmounts, Side } from "./types.ts";
 
 /** What each controlled battleground in a scoring region adds, beyond its level (owner: "yes, +1 each"). */
 export const BATTLEGROUND_POINT = 1;
@@ -73,10 +73,15 @@ export function eraEnds(state: GameState): boolean {
  * Moves the score track by `delta` (towards SAE when positive), stopping at its ends, with a scoreChanged event when
  * it moves. Reaching a side's end wins the game for that side at once (reason "trackEnd"): nothing is left pending,
  * no program runs on, no simultaneous pick waits, and no modifier or trigger stays in force. Returns true when the game ended. Does nothing on a map without
- * scoring. `crisis`: the side whose crisis made this move, kept on the final status (#1092). Edits `state`, apply's
- * working copy, in place.
+ * scoring. `cause`: the side whose crisis made this move, kept on the final status (#1092), or the card whose event
+ * did and who played it, kept on the event. Edits `state`, apply's working copy, in place.
  */
-export function moveScore(state: GameState, delta: number, events: GameEvent[], crisis?: Side): boolean {
+export function moveScore(
+  state: GameState,
+  delta: number,
+  events: GameEvent[],
+  cause: { crisis?: Side; card?: { source: CardId; by: Side } } = {},
+): boolean {
   const pub = state.public;
   const scoring = pub.map?.scoring;
   if (scoring === undefined || pub.score === undefined) return false;
@@ -85,10 +90,10 @@ export function moveScore(state: GameState, delta: number, events: GameEvent[], 
   const to = Math.max(-end, Math.min(end, from + delta));
   if (to === from) return false;
   pub.score = to;
-  events.push({ kind: "scoreChanged", visibility: "public", from, to });
+  events.push({ kind: "scoreChanged", visibility: "public", from, to, ...cause.card });
   const winner = atEnd(to, end);
   if (winner === null) return false;
-  endGame(state, winner, "trackEnd", events, crisis);
+  endGame(state, winner, "trackEnd", events, cause.crisis);
   return true;
 }
 
