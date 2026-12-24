@@ -266,6 +266,10 @@ every country clear of the furniture and shows plaques wherever they fit, as at 
 5. **You place influence.**
    - The banner asks "LIO: place 1 influence (3 points left) — tap a glowing country".
    - The countries you may place in glow, and the rest dim. Each tap places one.
+   - A glowing country's box is marked with what the choice costs or needs, and the banner says what the mark means
+     (owner, 24 Dec 2026): "×2" where a placing costs 2 points, "4+" for the draw an intervention needs, and a red
+     "4+!" where it would cause a crisis. A phone's whole map draws no marks: a tap on a badge there only opens its
+     region, where they show before the tap that answers. The List says the same in words.
    - On a phone at "Whole map", tapping a small country first zooms into its region, so every target is at least
      44 px. A mouse click never zooms (3 Dec 2026, the owner: "on the desktop version players can zoom in and out with
      the mouse wheel, so we should eliminate the click to zoom functionality because it is clunky"): it opens a
@@ -307,7 +311,9 @@ Claude's choices, not the owner's words (Decision (architect) on #885):
   event and every country it changed ("SAE played Golden Shield for its event: Mexico +1."), each reaction
   (reactions that fire together share a line, "Reactions (Golden Shield, Open Markets): Mexico +1."), and each
   intervention with its draw or realignment with its totals ("Intervened in Poland, drew 2: LIO -1, SAE +2."). "Show again" beside it
-  plays the move again. On a phone it
+  plays the move again. What the rival does through a card the player played is no move of the rival's: alone it leaves the
+  last recap in place, and it is told under the card's name ("Oslo Accords' event: Poland +1.") only when the rival's own
+  move follows straight on. On a phone it
   stands in the empty strip at the map's left, under the map tools, and scrolls inside itself when long: it covers no
   country or details box and takes no height from the map. In the list view, beside the chips' row under a yes/no's card (one line high, scrolling), or with the folded card, the answers and
   the lasting chips all showing, it stands in the chips' row instead. On a large screen it stands in the map's top right corner beside the map tools.

@@ -168,6 +168,10 @@
 .dm-nums:has(.dm-mark) :is(.dm-lio, .dm-sae, .dm-stab) {
   min-width: calc(8 * var(--ui-px));
 }
+/* "4+!" is the widest mark: its row gives up the space inside its boxes, or it would run past the plaque. */
+.dm-nums:has(.dm-mark[data-crisis]) :is(.dm-lio, .dm-sae, .dm-stab, .dm-mark) {
+  padding-inline: 0;
+}
 .dm-marker > .dm-mark {
   display: none;
 }

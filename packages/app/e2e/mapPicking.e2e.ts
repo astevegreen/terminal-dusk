@@ -18,6 +18,7 @@ import {
   nextDecision,
   playedTab,
 } from "./answer.ts";
+import { expectDrawsMarked } from "./drawMarks.ts";
 import { mapForm, nextFrames, tapMiddle, watchViewMoves } from "./mapTaps.ts";
 import { startSixRegionGame } from "./start.ts";
 
@@ -181,26 +182,6 @@ test("in a placing, a glowing plaque picks at once, and a glowing badge on the w
   // depends on the machine: only a move made while the question was still asked is the tap's.
   expect((await viewMoves()).whileAsked).toEqual([]);
 });
-
-/** Every glowing country names the draw an intervention there needs, whole, inside its box (owner, 24 Dec 2026). */
-async function expectDrawsMarked(page: Page): Promise<void> {
-  const glowing = page.locator('.dm-marker[data-pick="glow"]');
-  const marks = await glowing.evaluateAll((markers) =>
-    markers.map((marker) => {
-      const plaque = marker.querySelector(".dm-plaque")!;
-      const shown = plaque.getBoundingClientRect().width > 0;
-      const mark = (shown ? plaque.querySelector(".dm-mark") : marker.querySelector(":scope > .dm-mark"))!;
-      const [box, around] = [mark.getBoundingClientRect(), plaque.getBoundingClientRect()];
-      const whole = !shown || (box.left >= around.left && box.right <= around.right && box.bottom <= around.bottom);
-      return { says: mark.textContent, whole };
-    }),
-  );
-  expect(marks.length).toBeGreaterThan(0);
-  for (const { says, whole } of marks) {
-    expect(says).toMatch(/^([1-9]\+|no)!?$/);
-    expect(whole, says).toBe(true);
-  }
-}
 
 /** Taps "Intervene", checks the glowing countries and their marks, and tries the first; whether the game took it. */
 async function tryIntervention(page: Page, onceMarked: () => Promise<void>): Promise<boolean> {

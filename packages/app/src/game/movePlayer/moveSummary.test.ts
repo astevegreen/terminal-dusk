@@ -170,7 +170,7 @@ describe("the summary of the rival's move", () => {
   });
 
   it("names the lead card, and a card whose reaction acted", () => {
-    expect(moveSummary([spent(2), placed("pl")], "lio", names, false, "s3")).toEqual([
+    expect(moveSummary([spent(2), placed("pl")], "lio", names, false, { kind: "lead", card: "s3" })).toEqual([
       "SAE's lead card, Pipeline Deal: Poland +1.",
     ]);
     const fired: GameEvent = { kind: "triggerFired", visibility: "public", source: "l2", hook: "cardPlayed" };

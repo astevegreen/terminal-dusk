@@ -127,8 +127,15 @@ function partsOf(trail: readonly GameEvent[], side: Side, names: GameNames): Par
   return told.length === 0 ? [first] : told;
 }
 
+/**
+ * What started a move whose first events name no card, as only its frames can tell (moveCause.ts): the rival's lead card
+ * (`lead`), a reaction that fired before the viewer's last answer (`reaction`), or the rival's side of a card the
+ * viewer played (`ownCard`), which is no move of the rival's.
+ */
+export type MoveCause = { kind: "lead" | "reaction" | "ownCard"; card: CardId } | null;
+
 /** A part's first line: its cause, and the influence it placed. */
-function headOf({ played, reactions, spent, placed }: Part, side: Side, lead: CardId | null, names: GameNames): string {
+function headOf({ played, reactions, spent, placed }: Part, side: Side, cause: MoveCause, names: GameNames): string {
   const name = SIDE_NAME[side];
   const where = [...placed].map(([id, amount]) => `${names.country(id)} +${amount}`).join(", ");
   const end = where === "" ? "." : `: ${where}.`;
@@ -136,7 +143,9 @@ function headOf({ played, reactions, spent, placed }: Part, side: Side, lead: Ca
   const reacted = reactions.map((r) => names.card(r.source));
   if (reacted.length === 1) return `${possessive(reacted[0]!)} reaction${end}`;
   if (reacted.length > 1) return `Reactions (${reacted.join(", ")})${end}`;
-  if (lead !== null) return `${name}'s lead card, ${names.card(lead)}${end}`;
+  if (cause?.kind === "lead") return `${name}'s lead card, ${names.card(cause.card)}${end}`;
+  if (cause !== null)
+    return `${possessive(names.card(cause.card))} ${cause.kind === "reaction" ? "reaction" : "event"}${end}`;
   return spent === null ? `${name}'s move${end}` : `${name} ${playedText(null, "points", spent)}${end}`;
 }
 
@@ -144,16 +153,17 @@ function headOf({ played, reactions, spent, placed }: Part, side: Side, lead: Ca
  * The recap, in lines, of the move whose events are `events`, for `viewer`, or null when it is not the rival's: the
  * viewer's own move, a spectator's view, or no move at all. "SAE played Marshall Plan for 3 points: Poland +1, Ukraine
  * +2."; "SAE played Marshall Plan for its event."; "Intervened in Poland, drew 5: LIO -1, SAE +2."; "SAE's lead card,
- * Marshall Plan: Poland +1." (`lead`, since no event names the card while a lead card resolves); "SAE played for 3
- * points." when nothing says which card; "SAE passed." when it had no card. `ownPlay`: the play is the viewer's own
- * (ownPlayAfter), so once they act it is theirs, though the card's event acted for the rival.
+ * Marshall Plan: Poland +1."; "SAE played for 3 points." when nothing says which card; "SAE passed." when it had no
+ * card. `ownPlay`: the play is the viewer's own (ownPlayAfter), so once they act it is theirs, though the card's event
+ * acted for the rival. What a card of the viewer's did for the rival is told before the rival's own move, under the
+ * card's name ("Oslo Accords' event: Poland +1."), and never alone.
  */
 export function moveSummary(
   events: readonly GameEvent[],
   viewer: Viewer,
   names: GameNames,
   ownPlay = false,
-  lead: CardId | null = null,
+  cause: MoveCause = null,
 ): string[] | null {
   if (ownPlay && actor(events) === viewer) return null;
   // The viewer's own last action can come with the rival's answer: the rival's move starts at the card it played.
@@ -166,5 +176,7 @@ export function moveSummary(
   const side = first === undefined ? undefined : actedBy(first);
   if (side === undefined || viewer === "spectator" || side === viewer) return null;
   if (trail.some((event) => event.kind === "playPassed" && event.side === side)) return [`${SIDE_NAME[side]} passed.`];
-  return partsOf(trail, side, names).flatMap((p) => [headOf(p, side, lead, names), ...p.lines]);
+  const parts = partsOf(trail, side, names);
+  if (cause?.kind === "ownCard" && parts.every((p) => p.played === null && p.reactions.length === 0)) return null;
+  return parts.flatMap((p) => [headOf(p, side, cause, names), ...p.lines]);
 }
