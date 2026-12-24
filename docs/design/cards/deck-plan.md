@@ -4,8 +4,12 @@ Status: stage 1 design, built as cards in stages 2-5 (docs/design/cards/progress
 Later stages build the JSON from the per-era files. The Notion "Card concepts" database was the starting point; it is
 retired, and its copy is `docs/design/cards/notion-card-concepts.md`.
 
+**A card overhaul is coming** (owner, 24 Dec 2026): [overhaul.md](overhaul.md) has the owner's answers and the new list of
+cards, and it wins where this file differs. This file describes the deck as it plays today.
+
 ## Index
 
+- [overhaul.md](overhaul.md): the card overhaul's answers, new roster and rules (24 Dec 2026)
 - [era-1.md](era-1.md): 29 cards, 1991 to 9/11
 - [era-2.md](era-2.md): 30 cards, 9/11 to the 2008 crash
 - [era-3.md](era-3.md): 31 cards, 2008 to 2025, plus 6 optional roles-only "future" cards (2025-2027)
@@ -55,7 +59,8 @@ Justification:
 
 - The central dilemma is playing a rival's card for its Ops and eating its event. That only bites when the Ops are
   worth having, so each side gets exactly one Ops 4 "hot" card and three Ops 3 cards per era: few enough that a
-  rival holding one must think, common enough that it happens most games.
+  rival holding one must think, common enough that it happens most games. (The overhaul keeps one Ops 4 card per side
+  per era, and swaps Era 1's LIO one: End of the Soviet Union goes to 4 and Desert Storm to 3.)
 - Ops 2 is the workhorse (almost half the deck): an event worth about 2 points, or 2 points of actions. A card's
   event is worth roughly its Ops, give or take 1, so no card is strictly better played one way.
 - Ops 1 cards are "openers": cheap events that set the turn's tempo (a +1 or -1 Ops modifier) and are the natural
@@ -135,6 +140,21 @@ is nothing to decide. Variables are `v` (an answer) and `d` (a draw); a second o
 
 Steps separated by `;` are listed in order in `effect`. Braces nest.
 
+A `spend` may carry limits after its amount, in this order (#1106; no card uses one yet), for example
+`spend lio 2 in countries(poland, ukraine) place only once per country flat cost`:
+
+- `in regions(europe, americas)`: `"in": { "regions": ["europe", "americas"] }`. The points go only to countries of
+  these regions, whether they place, intervene or realign.
+- `in countries(poland, ukraine)`: `"in": { "countries": ["poland", "ukraine"] }`. Only to these countries; a step
+  names regions or countries, never both. The ids are the six-region map's, and `pnpm content:check` refuses others.
+- `place only`: `"placeOnly": true`. The points only place influence: no intervention and no realignment.
+- `once per country`: `"oncePerCountry": true`. At most 1 influence in each country; needs `place only`.
+- `flat cost`: `"flatCost": true`. Each influence costs 1, where the rival is in control too; needs `place only`.
+
+A limit only narrows: the side still needs reach to place, and a closed region still takes no intervention or
+realignment. Points that nothing open can take are lost and the card goes on. An Ops swing changes these points like
+any other event points.
+
 Rules-text templates (the rules text says exactly what the JSON does; one sentence per step, in order):
 
 - `marker "x" lasting`: _Lasting: X._ (the label with its first letter a capital, e.g. _Lasting: One country, two
@@ -143,6 +163,10 @@ Rules-text templates (the rules text says exactly what the JSON does; one senten
   lasting tags other cards check; a plain `marker "x"` is not used in cards (it would only log a label the card
   never names), and a branch that does nothing reads _nothing happens_.
 - `spend lio 2`: _LIO spends 2 points._ (the step only records a `pointsSpent` event today; Owner question 7)
+- A `spend` with limits says them all, after what the points are for (`packages/content/src/test/spendWords.ts` builds the
+  exact words, and a test compares them): _LIO spends 2 points on one action in Poland or Ukraine._ / `place only`: _LIO
+  spends 2 points placing influence in Europe_ / then `once per country`: _, at most 1 in each country_ / then
+  `flat cost`: _, at no added cost where SAE is in control_.
 - `draw lio -> d`: _Draw from LIO's Contingency deck._ then _If the result is 4 or more, ...; otherwise ..._
 - `add d +1`: _Add 1 to the result._
 - `ask lio "Q?"`: _LIO chooses: Q If yes, ... If no, ..._ / `ask both`: _Each side chooses: Q LIO, yes: ...; no: ... SAE, yes: ...; no: ..._
@@ -163,6 +187,8 @@ and Escalation moves (`packages/content/src/playerText.test.ts` checks them). It
 - Say what happens first, in play order, in the plainer words the owner approved for every card on 24 Dec 2026. A spend:
   _LIO gets 1 point to use._ / _LIO gets 2 points to use on one action._ / a further one, _LIO gets 1 more point to
   use._ / at the end of the turn, _LIO gets 1 point for placing influence._ Never "spends 1 point".
+- A spend with limits: _LIO gets 2 points to use on one action in Poland or Ukraine._ / _LIO gets 3 points for placing
+  influence in Europe, at most 1 in each country._ / _..., at no added cost where SAE is in control._
 - A choice: _SAE chooses whether to protest._ then _Yes: ... No: ..._; a choice for both sides: _Both sides secretly
   choose whether to ratify._ A step after the answers that happens whatever the answer starts _Either way,_ (or
   _Whatever the draw,_ after a draw, _Whoever plays this,_ after a _When LIO plays this:_ step), so it never reads as
@@ -188,7 +214,7 @@ and Escalation moves (`packages/content/src/playerText.test.ts` checks them). It
 
 Facts every builder must know (engine, not design):
 
-- A `spendPoints` amount is changed by the `opsValue` modifiers in force when the step runs (stack.ts). Every card
+- A `spendPoints` amount is changed by the `opsValue` modifiers in force when the step runs (actionMenu.ts). Every card
   here puts its `spend` steps before its `mod` steps on the same side, so a card's own modifier never shrinks its
   own spend; the test for each card plays it first in a fresh scenario so no earlier modifier applies.
 - A `min 1` modifier floors a spend of 1 at 1, so every `on turnEnd { spend side 1 }` is safe whether the turn's
@@ -206,8 +232,8 @@ real downside), **Split** (a yes/no choice for the named side), **Plain** (point
 
 Counts in this section are the plan's, from before the owner removed 18 cards; the removed cards are no longer named.
 
-- Hot cards (play for Ops, hate the event): the five Ops 4 cards (Desert Storm, Hong Kong Handover, Big Bang
-  Enlargement, Olympic Summer 2008, Full-Scale Invasion) and the Ops 3 one-siders (Second Chechen
+- Hot cards (play for Ops, hate the event): the five Ops 4 cards (Desert Storm, which the overhaul makes Ops 3, Hong
+  Kong Handover, Big Bang Enlargement, Olympic Summer 2008, Full-Scale Invasion) and the Ops 3 one-siders (Second Chechen
   War, Invasion of Iraq, Crimea, Belt and Road, Syrian Intervention, Chip Chokepoint). A rival holding one
   must weigh 3-4 Ops now against 2-3 points and a modifier for the other side.
 - Hold cards (pay again at turn end, so play them while the turn is young): Mogadishu, Shanghai Five,
@@ -328,11 +354,14 @@ answer follows the question as **Answered**.
    accepted updates; I left them as live.
    **Answered:** the trash was deliberate; these events are not well known or significant enough. All 18 cards
    were removed from the deck, their numbers stay unused, and the fresh Draft rows were trashed too.
+   **Changed** (owner, 24 Dec 2026): four of these events come back as new cards with new numbers: Kosovo War, Dayton,
+   Colour Revolutions and the Iran nuclear deal ([overhaul.md](overhaul.md)). The other 14 stay out.
 9. **Row count.** One query returned 93 rows, the full fetch 92. I worked from 92.
 10. **Spy arrests moved to LIO.** Ames (Era 1), Montes (Era 2) and Ghost Stories (Era 3) are now LIO cards (the
     arrest is LIO's win); Hanssen stays SAE (the leak is the event). Montes spied for Cuba, not for Russia or China:
     keep her as an LIO counter-intelligence card or swap for another case?
-    **Answered:** keep Montes.
+    **Answered:** keep Montes. **Changed** (owner, 24 Dec 2026): Ana Montes Unmasked goes out in the overhaul
+    ([overhaul.md](overhaul.md)).
 11. **9/11 and the 2008 crash.** Both are cards (neutral Ops 1 September 11; SAE Ops 2 Global Financial Crisis)
     and both open an era. If you prefer era-opening events instead, cut them and those era counts drop by one.
     **Answered:** keep both as cards.
@@ -359,8 +388,12 @@ answer follows the question as **Answered**.
     cap you want? No card has Ops 0.
     **Answered:** keep the cap at 4; the missing Era 3 LIO Ops 4 card is a balance question for later.
     **Decided** (owner, 21 Oct, #176): design a new Era 3 LIO Ops 4 card (question 51).
+    **Coming** (owner, 24 Dec 2026): once-only will no longer mean Ops 4. Desert Storm stays once-only at Ops 3, and
+    Maastricht Treaty and September 11 join the once-only cards ([overhaul.md](overhaul.md), answer 8).
 18. **Future cards.** Six roles-only 2025-2027 cards are designed (era-3.md). Build them in stage 4 or not?
     **Answered:** keep them; they were built in stage 4 and stay in the deck.
+    **Changed** (owner, 24 Dec 2026): Heat Dome Summer and Undersea Cable Patrols go out in the overhaul, and two new cards
+    come in ([overhaul.md](overhaul.md)).
 19. **Flavour-only choices.** Partnership for Peace and Ghost Stories have a dominant answer. Keep or sharpen?
     **Answered:** keep them for now; look again once points have a designed use (question 7).
     **Answered again for Ghost Stories (owner, 21 Oct):** its two answers now differ: the trade shows SAE's hand to
@@ -489,7 +522,9 @@ answer follows the question as **Answered**.
     - Each new card's design line (era, Ops, effect, rules text, history) is drafted for the owner's approval first,
       from the candidate events in the proposal, and built only once approved, as for question 14. For the Ops 4
       card, the draft offers two or three events and the owner picks one.
-    - The removed and cut cards are not offered again (proposal, "Candidates that are not offered").
+    - The removed and cut cards are not offered again (proposal, "Candidates that are not offered"). **Except four**
+      (owner, 24 Dec 2026): Kosovo War, Dayton, Colour Revolutions and the Iran nuclear deal come back
+      ([overhaul.md](overhaul.md)). The rule still stands for the rest.
       Still open: which events, and each card's design, until the owner approves the drafts.
 52. **The new LIO card drafts.** For question 51, docs/proposals/new-lio-cards.md drafts the Era 3 LIO Ops 4 card
     as three events to pick from (Defence of Kyiv, Revolution of Dignity, Fall of the Caliphate), Ops 2 versions

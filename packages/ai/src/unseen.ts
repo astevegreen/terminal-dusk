@@ -92,7 +92,7 @@ export function escalationEffect(card: CardDef): { up: number; down: number } {
 function spendsOfSteps(steps: readonly Step[], rival: Side, spent: number): { spent: number; before: number } {
   let before = -1;
   for (const step of steps) {
-    if (step.op === "spendPoints" && step.side === rival) spent++;
+    if (step.op === "spendPoints" && step.side === rival && step.placeOnly !== true) spent++;
     else if (step.op === "escalate" && step.by > 0) before = Math.max(before, spent);
     else if (step.op === "if" || step.op === "forEach") {
       const branches = step.op === "if" ? [step.then, step.else ?? []] : [step.do];
@@ -107,7 +107,8 @@ function spendsOfSteps(steps: readonly Step[], rival: Side, spent: number): { sp
 /**
  * How many times, at most, the rival of `player` (the side whose pick or play runs the card's event) spends points
  * in the event before it raises Escalation: 0 when it never does or the event raises nothing. Each spend is one
- * action (#316), so it can raise Escalation by at most 1, with an intervention in a battleground (#910).
+ * action (#316), so it can raise Escalation by at most 1, with an intervention in a battleground (#910); one that only
+ * places influence never does.
  */
 export function rivalSpendsBeforeRaise(card: CardDef, player: Side): number {
   return Math.max(0, spendsOfSteps(card.effect, otherSide(player), 0).before);

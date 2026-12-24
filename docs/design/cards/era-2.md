@@ -3,6 +3,9 @@
 Part of the [deck plan](deck-plan.md). Notation, rules-text templates and the wish-list codes (W1-W8) are
 defined there. Every card: LIO 11, SAE 11, neutral 8 (the plan had 13, 13 and 8; the owner removed the rest as not well known or significant enough, and their numbers stay unused; the owner then added Fall of the Taliban, Owner question 52). Era string in JSON: `"era-2"`.
 
+The card overhaul (owner, 24 Dec 2026) will change this era's cards; until then this file describes them as they play today.
+See [overhaul.md](overhaul.md).
+
 ## LIO (11)
 
 ### e2-lio-002 · Article 5 Invoked · LIO · Ops 1 · Opener
@@ -48,7 +51,7 @@ defined there. Every card: LIO 11, SAE 11, neutral 8 (the plan had 13, 13 and 8;
 ### e2-lio-009 · Ana Montes Unmasked · LIO · Ops 1 · Opener
 
 - **Event:** A senior Pentagon analyst is arrested as a long-serving foreign agent.
-- **Design:** Counter-intelligence win: LIO 1 and SAE -1 Ops this turn. (Montes spied for Cuba, not the SAE blocs; see Owner questions.)
+- **Design:** Counter-intelligence win: LIO 1 and SAE -1 Ops this turn. (Montes spied for Cuba, not the SAE blocs; see Owner questions.) This card goes out in the overhaul (owner, 24 Dec 2026).
 - **Playable:** `spend lio 1; mod sae -1 min 1 (turn)`
 - **History:** Ana Montes, a senior analyst at the US Defense Intelligence Agency, was arrested on 21 September 2001 for spying for Cuba; she was sentenced to 25 years and released in January 2023.
 - **Theme:** gray-zone, intelligence · **Notion:** update `3fceb012942f811192b5ffd6b6fc82de`

@@ -3,10 +3,11 @@
 // countries the side may place in is fixed: influence placed earlier in the same play opens up no neighbours. Each
 // influence costs 1, or 2 in a country the rival controls at that moment. The side places one influence per
 // placeInfluence decision (hard rule 4), and must go on while a placement it can afford is left; points nothing
-// can be bought with are lost (owner, 26 Oct, #315 a).
+// can be bought with are lost (owner, 26 Oct, #315 a). A card's step may say otherwise about the cost and about a second
+// influence in the same country (PlaceRule, spendLimit.ts).
 import { newPlaceDecision } from "./decisions.ts";
 import { addInfluence, affordable, costNow } from "./influence.ts";
-import type { CountryId, EngineError, Frame, GameEvent, GameState, Side } from "./types.ts";
+import type { CountryId, EngineError, Frame, GameEvent, GameState, PlaceRule, Side } from "./types.ts";
 
 const invalidProgram = (message: string): EngineError => ({ code: "invalidProgram", message });
 
@@ -27,22 +28,23 @@ export function resumePlacement(state: GameState, country: CountryId, events: Ga
   ) {
     return invalidProgram("The stack is not paused at a placing.");
   }
-  const { points, countries } = decision.options;
+  const { points, countries, flatCost, oncePerCountry } = decision.options;
   const side = decision.side;
-  if (!affordable(state.public, side, countries, points).includes(country)) {
+  if (!affordable(state.public, side, countries, points, flatCost).includes(country)) {
     return invalidProgram("That country cannot take an influence now.");
   }
-  const cost = costNow(state.public, side, country);
+  const cost = costNow(state.public, side, country, flatCost);
   const influence = addInfluence(state, side, country, 1).public.influence;
   if (influence !== undefined) state.public.influence = influence;
   events.push({ kind: "influencePlaced", visibility: "public", side, country, cost });
-  offerPlacement(state, frame, side, points - cost, countries);
+  const left = oncePerCountry === true ? countries.filter((id) => id !== country) : countries;
+  offerPlacement(state, frame, side, points - cost, left, decision.options);
   return null;
 }
 
 /**
- * Asks `side` to place one influence with `points` left, in one of `countries`, while one is affordable;
- * otherwise clears the pending decision and moves the frame past its spendPoints step.
+ * Asks `side` to place one influence with `points` left, in one of `countries` and under `rule`, while one is
+ * affordable; otherwise clears the pending decision and moves the frame past its spendPoints step.
  */
 export function offerPlacement(
   state: GameState,
@@ -50,9 +52,10 @@ export function offerPlacement(
   side: Side,
   points: number,
   countries: CountryId[],
+  rule: PlaceRule = {},
 ): "ran" | "paused" {
-  if (affordable(state.public, side, countries, points).length > 0) {
-    state.public.pending = [newPlaceDecision(state.meta.seq, side, points, countries)];
+  if (affordable(state.public, side, countries, points, rule.flatCost).length > 0) {
+    state.public.pending = [newPlaceDecision(state.meta.seq, side, points, countries, rule)];
     return "paused";
   }
   state.public.pending = [];

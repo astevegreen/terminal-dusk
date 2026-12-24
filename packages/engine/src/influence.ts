@@ -83,19 +83,20 @@ export function standings(state: PublicState): CountryStanding[] {
  * What one influence costs `side` in `country`, as the state is now: null (not allowed) unless the side has
  * influence there or in a neighbour, or the country is next to the side's home box; then 2 if the rival
  * controls the country, otherwise 1. Null too when the game has no map or the country is unknown. In the opening
- * before turn 1 (opening.ts) it is 1 in the side's own opening list and null anywhere else.
+ * before turn 1 (opening.ts) it is 1 in the side's own opening list and null anywhere else. `flatCost` (a card's step,
+ * PlaceRule) makes it 1 wherever it is allowed.
  */
-export function placementCost(state: PublicState, side: Side, country: CountryId): 1 | 2 | null {
+export function placementCost(state: PublicState, side: Side, country: CountryId, flatCost = false): 1 | 2 | null {
   const found = lookup(state, country);
   if (found === null || state.map === undefined) return null;
   if (state.opening !== undefined) return state.opening.countries[side].includes(country) ? 1 : null;
-  const { def, entry } = found;
+  const { def } = found;
   const influence = state.influence ?? [];
   const hasIn = (id: CountryId): boolean =>
     (entryOf(influence, id, positionIn(state.map!.countries, id))?.[side] ?? 0) > 0;
   const reachable = hasIn(country) || def.neighbours.some(hasIn) || state.map.homeBox[side].includes(country);
   if (!reachable) return null;
-  return controlOf(entry, def.stability) === otherSide(side) ? 2 : 1;
+  return costOf(found, side, flatCost);
 }
 
 /**
@@ -108,17 +109,19 @@ export function reachable(state: PublicState, side: Side): CountryId[] {
 
 /**
  * The countries of `countries` (the list fixed when the play started) where `side` can still afford one
- * influence with `points` left: 2 where the rival controls the country now, otherwise 1. Kept in list order.
+ * influence with `points` left: 2 where the rival controls the country now, otherwise 1, or always 1 with
+ * `flatCost`. Kept in list order.
  */
 export function affordable(
   state: PublicState,
   side: Side,
   countries: readonly CountryId[],
   points: number,
+  flatCost = false,
 ): CountryId[] {
   return countries.filter((id) => {
     const found = lookup(state, id);
-    return found !== null && costOf(found, side) <= points;
+    return found !== null && costOf(found, side, flatCost) <= points;
   });
 }
 
@@ -136,15 +139,15 @@ export function realignTargets(state: PublicState, side: Side): CountryId[] {
   return (state.influence ?? []).filter((e) => e[rival] > 0 && open(e.country)).map((e) => e.country);
 }
 
-/** What one influence costs `side` in `country` now, reach aside: 2 if the rival controls it, otherwise 1. */
-export function costNow(state: PublicState, side: Side, country: CountryId): 1 | 2 {
+/** What one influence costs `side` in `country` now, reach aside: 2 if the rival controls it and not `flatCost`, else 1. */
+export function costNow(state: PublicState, side: Side, country: CountryId, flatCost = false): 1 | 2 {
   const found = lookup(state, country);
-  return found === null ? 1 : costOf(found, side);
+  return found === null ? 1 : costOf(found, side, flatCost);
 }
 
 /** costNow for a country already looked up. */
-const costOf = ({ def, entry }: { def: Country; entry: InfluenceEntry }, side: Side): 1 | 2 =>
-  controlOf(entry, def.stability) === otherSide(side) ? 2 : 1;
+const costOf = ({ def, entry }: { def: Country; entry: InfluenceEntry }, side: Side, flatCost: boolean): 1 | 2 =>
+  !flatCost && controlOf(entry, def.stability) === otherSide(side) ? 2 : 1;
 
 /** `state` with `side`'s count in `country` set by `change`, or `state` itself when nothing may change. */
 function changeInfluence(

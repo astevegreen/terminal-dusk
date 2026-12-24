@@ -51,9 +51,12 @@ export type {
   InfluencePlaced,
   Intervened,
   PlaceOptions,
+  PlaceRule,
   PointsAction,
   PointsSpent,
+  SpendLimit,
 } from "./placingTypes.ts";
+import type { SpendStep } from "./placingTypes.ts";
 export type { Realigned, RealignOptions } from "./realignTypes.ts";
 import type { AnswerValue, Decision } from "./decisionTypes.ts";
 export type {
@@ -184,6 +187,8 @@ export type Condition =
  * `addToNumber` adds the non-zero whole `amount` (negative subtracts) to the number bound to `var`.
  * `modifier` makes a rule change, `mod`, that lasts for `duration`; its source is the card whose effect runs it.
  * A `spendPoints` `amount` is the printed ops: the opsValue modifiers in force change it when the step runs.
+ * Its `in` limits the points to some regions or countries, `placeOnly` to placing influence, with at most one in each
+ * country (`oncePerCountry`) or at 1 point each wherever it goes (`flatCost`) (spendLimit.ts).
  * `trigger` leaves a reaction, `do`, that runs each time `hook` happens until `duration` ends (triggers.ts):
  * only when its `filter`, if given, holds then, and at most once with `once` (cardPlayed only).
  * A `marker` with `lasting: true` also keeps its label in `markers` (PublicState) until the game ends.
@@ -201,7 +206,7 @@ export type Step =
   | { op: "if"; cond: Condition; then: Step[]; else?: Step[] }
   | { op: "forEach"; over: string[]; bind: VarName; do: Step[] }
   | { op: "marker"; label: string; var?: VarName; lasting?: true }
-  | { op: "spendPoints"; side: Side; amount: number; play?: true; cardPoints?: true }
+  | SpendStep
   | { op: "drawContingency"; side: Side | "player"; bind?: VarName; madeFor?: Side }
   | { op: "addToNumber"; var: VarName; amount: number }
   | { op: "modifier"; mod: ModifierSpec; duration: Duration }

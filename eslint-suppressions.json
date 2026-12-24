@@ -251,11 +251,6 @@
       "count": 1
     }
   },
-  "packages/engine/src/stack.ts": {
-    "sonarjs/no-invariant-returns": {
-      "count": 1
-    }
-  },
   "packages/engine/src/test/game.ts": {
     "sonarjs/no-nested-template-literals": {
       "count": 1
