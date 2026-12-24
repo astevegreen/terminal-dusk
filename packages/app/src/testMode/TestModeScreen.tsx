@@ -22,6 +22,9 @@ const VIEWERS: readonly { viewer: Viewer; text: string }[] = [
 ];
 import { themeOfPage } from "../game/themes/eraTheme.ts";
 
+/** A refusal takes what is left of the controls' row and wraps inside it, so it never adds a row and costs the game
+ *  its height. */
+const REFUSAL_ROOM = { flex: "1 1 8em", minWidth: 0 } as const;
 const TAP = { minHeight: 44, minWidth: 44 } as const;
 
 /** The screen's two controls and the frame, drawn from a snapshot. */
@@ -93,7 +96,7 @@ export function TestModeView({
             Watch replay
           </button>
         )}
-        <p data-testid="refusal" role="status">
+        <p data-testid="refusal" role="status" style={REFUSAL_ROOM}>
           {snapshot.refusal ? refusalLine(snapshot.refusal) : "No refusal"}
         </p>
       </div>
