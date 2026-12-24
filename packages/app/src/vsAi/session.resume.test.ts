@@ -164,6 +164,25 @@ describe("resuming a saved game", () => {
   });
 });
 
+describe("a save whose match cannot be made", () => {
+  it("opens no game, and stays until the player removes it", () => {
+    const saves: unknown[] = [];
+    const session = createVsAiSession({
+      human: "lio",
+      gameSeed: "",
+      aiSeed: 11,
+      clock,
+      makeAi: standInAi().makeAi,
+      resume: [],
+      onSave: (moves) => saves.push(moves),
+    });
+    expect(session.getSnapshot()).toMatchObject({ frame: null, saveStuck: true });
+    expect(saves).toEqual([]);
+    session.removeSave();
+    expect(saves).toEqual([null]);
+  });
+});
+
 describe("a save the device refuses (#1156)", () => {
   /** A session whose save always resolves to `kept`. */
   function startSaving(kept: boolean | "rejects"): VsAiSession {

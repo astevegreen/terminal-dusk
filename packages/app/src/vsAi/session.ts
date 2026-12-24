@@ -118,12 +118,15 @@ export function createVsAiSession(options: VsAiOptions): VsAiSession {
         listeners.delete(listener);
       };
     },
+    removeSave(): void {
+      if (snapshot.saveStuck) options.onSave?.(null);
+    },
   };
 
   const made = (options.makeMatch ?? fixtureMatch)(options.gameSeed, clock);
   if (!made.ok) {
-    snapshot = { ...snapshot, refusal: made.error.code };
-    return { ...base, answer: () => Promise.resolve(), replay: () => null, removeSave: () => {}, stop: () => {} };
+    snapshot = { ...snapshot, refusal: made.error.code, saveStuck: options.resume !== undefined };
+    return { ...base, answer: () => Promise.resolve(), replay: () => null, stop: () => {} };
   }
   const humanTransport = made.value.transportFor(human);
   const aiTransport = made.value.transportFor(aiSide);
@@ -264,9 +267,6 @@ export function createVsAiSession(options: VsAiOptions): VsAiSession {
       const archive = made.value.archive();
       // The replay names the AI's difficulty, which explains how the AI played (#508).
       return archive ? { ...toRecording(archive), aiTier: tier } : null;
-    },
-    removeSave() {
-      if (snapshot.saveStuck) options.onSave?.(null);
     },
     stop() {
       stopped = true;

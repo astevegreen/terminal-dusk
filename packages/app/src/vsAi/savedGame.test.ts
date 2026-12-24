@@ -96,7 +96,8 @@ describe("the saved game against the AI", () => {
 });
 
 describe("a save from other rules", () => {
-  const { ruleset: _, ...WITHOUT_ID } = GAME;
+  // JSON leaves an undefined field out, as in a save from before saves named their rules.
+  const WITHOUT_ID = { ...GAME, ruleset: undefined };
   const kept = async (saved: unknown, current: string): Promise<{ read: unknown; same: boolean }> => {
     const store = memoryStore();
     const text = JSON.stringify(saved);
