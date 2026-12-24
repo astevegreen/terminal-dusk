@@ -1,0 +1,101 @@
+// The Codex (#1106), at 844x390 and 1280x800, from the home menu: every card of every era opens with nothing cut off
+// sideways, closed, with History open and with Full rules open; its controls are at least 44 px; the page itself never
+// scrolls; and the keyboard goes from the eras to the list to the card's History and Full rules. The home panel's
+// player is free, so the later eras carry the "Full Game" note.
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { shoot } from "./cardsPage.ts";
+import { expectNoPageScroll } from "./measure.ts";
+
+const ERAS = ["The Thaw (Era 1)", "The Shock (Era 2)", "The Fracture (Era 3)", "Future cards"];
+
+async function openCodex(page: Page): Promise<void> {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Codex", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Codex" })).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+}
+
+/** Opens every listed card in turn, with each disclosure, and says what is cut off or too small to tap. */
+function measureEra(): { count: number; found: string[] } {
+  const found: string[] = [];
+  const cards = [...document.querySelectorAll<HTMLButtonElement>(".codex-card")];
+  const cut = (where: string): void => {
+    for (const el of document.querySelectorAll<HTMLElement>(
+      ".codex-detail, .codex-face, .codex-face p, .codex-face summary, .codex-face .hand-card-name",
+    ))
+      if (el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1) found.push(`${where}: ${el.className} is cut off`);
+  };
+  for (const card of cards) {
+    // React draws a click at once, before the next line runs.
+    card.click();
+    const name = card.getAttribute("aria-label")!;
+    const face = document.querySelector(".codex-face")!;
+    const history = face.querySelector<HTMLDetailsElement>(".card-history")!;
+    const rules = face.querySelector<HTMLDetailsElement>(".card-rules-full")!;
+    for (const [how, open] of [
+      ["closed", null],
+      ["History", history],
+      ["Full rules", rules],
+    ] as const) {
+      history.open = open === history;
+      rules.open = open === rules;
+      cut(`${name} (${how})`);
+      for (const summary of face.querySelectorAll("summary")) {
+        const b = summary.getBoundingClientRect();
+        if (b.width < 44 || b.height < 44) found.push(`${name} (${how}): a summary is ${b.width}x${b.height}`);
+      }
+    }
+    const b = card.getBoundingClientRect();
+    if (b.height < 44 || card.scrollWidth > card.clientWidth + 1) found.push(`${name}: its list row does not fit`);
+  }
+  return { count: cards.length, found };
+}
+
+test("every card can be read, with nothing cut off, and the screen itself never scrolls", async ({
+  page,
+}, testInfo) => {
+  await openCodex(page);
+  let count = 0;
+  for (const era of ERAS) {
+    await page.getByRole("radio", { name: era, exact: true }).check();
+    const measured = await page.evaluate(measureEra);
+    expect(measured.found, era).toEqual([]);
+    count += measured.count;
+    await expectNoPageScroll(page);
+  }
+  expect(count).toBeGreaterThanOrEqual(96);
+  for (const control of await page.locator(".codex-top button, .codex-eras label").all()) {
+    const b = (await control.boundingBox())!;
+    expect(b.height).toBeGreaterThanOrEqual(44);
+    expect(b.width).toBeGreaterThanOrEqual(44);
+  }
+  await page.getByRole("radio", { name: ERAS[0]!, exact: true }).check();
+  await shoot(page, testInfo, 1106, "codex-era1");
+  await page.getByRole("radio", { name: ERAS[2]!, exact: true }).check();
+  await expect(page.locator(".codex-note")).toContainText("Full Game");
+  await page.locator(".card-history > summary").click();
+  await shoot(page, testInfo, 1106, "codex-era3");
+});
+
+test("the keyboard goes from the eras to the list, along it, and on to History and Full rules", async ({ page }) => {
+  await openCodex(page);
+  await page.getByRole("radio", { name: ERAS[0]!, exact: true }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("radio", { name: ERAS[1]!, exact: true })).toBeChecked();
+  const cards = page.getByRole("toolbar", { name: "Cards" }).getByRole("button");
+  await page.keyboard.press("Tab");
+  await expect(cards.first()).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(cards.nth(1)).toBeFocused();
+  await expect(cards.nth(1)).toHaveAttribute("aria-current", "true");
+  // The side's stripe is on the row, thicker than a button's edge.
+  const stripe = await cards.nth(1).evaluate((el) => parseFloat(getComputedStyle(el).borderLeftWidth));
+  expect(stripe).toBeGreaterThanOrEqual(4);
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".card-history > summary")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".card-rules-full > summary")).toBeFocused();
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(page.getByRole("button", { name: "Codex", exact: true })).toBeVisible();
+});
