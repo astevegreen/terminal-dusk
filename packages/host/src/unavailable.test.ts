@@ -51,6 +51,11 @@ describe("a placing the points left do not pay for", () => {
     expect(unavailableIn(frameWith(placing(2), 0, rivalHolds))({ kind: "placeInfluence", country })).toBeNull();
     expect(unavailableIn(frameWith(placing(1), 0))({ kind: "placeInfluence", country })).toBeNull();
   });
+
+  it("says nothing with 1 point left when the card's points place at a flat cost", () => {
+    const flat = decide("placeInfluence", { points: 1, countries: [country], flatCost: true });
+    expect(unavailableIn(frameWith(flat, 0, rivalHolds))({ kind: "placeInfluence", country })).toBeNull();
+  });
 });
 
 describe("a region Escalation closed", () => {

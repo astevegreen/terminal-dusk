@@ -35,6 +35,13 @@ describe("placing", () => {
     expect(note(9)).toEqual({ mark: "×2", says: "Costs 2 points: your rival controls it" });
     expect(note(1)).toBeNull();
   });
+
+  it("marks nothing when the card's points place at a flat cost: 1 point there too", () => {
+    const options = { points: 3, countries: [country], flatCost: true as const };
+    const influence = [{ country, lio: 1, sae: 9 }];
+    const notes = choiceNotesIn(frameWith(decide("placeInfluence", options), { influence } as Partial<PublicState>));
+    expect(notes({ kind: "placeInfluence", country })).toBeNull();
+  });
 });
 
 describe("intervening", () => {

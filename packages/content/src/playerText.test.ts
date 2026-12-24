@@ -120,10 +120,11 @@ describe("the cards' player text (#917)", () => {
     for (const id of Object.keys(SAID_ONCE_FOR_MORE)) expect(ids.has(id), id).toBe(true);
   });
 
-  it("says 'placing influence' exactly when a spend waits for the end of the turn", () => {
+  it("says 'placing influence' exactly when a spend only places: at the end of the turn, or by the card's own limit", () => {
     for (const card of DONE) {
       const atTurnEnd = stepsOf(card, "trigger").some((step) => step.hook === "turnEnd");
-      expect(text(card).includes("placing influence"), card.id).toBe(atTurnEnd);
+      const placeOnly = stepsOf(card, "spendPoints").some((step) => step.placeOnly === true);
+      expect(text(card).includes("placing influence"), card.id).toBe(atTurnEnd || placeOnly);
     }
   });
 

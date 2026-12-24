@@ -1,0 +1,57 @@
+// The card overhaul's new steps (newSteps.ts) in random games, half on the content test map: every check at every step
+// (play.ts), the limits' own checks (limitChecks.ts), and every shape reached. A game that ends has never asked a
+// side for an answer it could not give, so a limit that leaves nothing open lets the game go on.
+import { describe, expect, it } from "vitest";
+import { withSteps } from "./coverage.ts";
+import type { StepWatcher } from "./coverage.ts";
+import { checkLimits, noLimitsSeen } from "./limitChecks.ts";
+import { newStepsRuleset } from "./newSteps.ts";
+import { mapGameCount, playGame, randomChooser, randomGame } from "./play.ts";
+import type { GameRecord } from "./play.ts";
+import { seededRng } from "./random.ts";
+import { onTestMap } from "./testMap.ts";
+
+// tests/ has no Node type definitions; this is the one Node global the suite reads.
+declare const process: { readonly env: Readonly<Record<string, string | undefined>> };
+
+const GAMES = mapGameCount(process.env["FUZZ_GAMES"]);
+
+/** New-steps game `game`: fuzz game `game`'s setup, on the test map when `game` is even, played at random. */
+function playNewStepsGame(game: number, watch?: StepWatcher): GameRecord {
+  const rng = seededRng(game);
+  const { setup, seed } = randomGame(rng, game);
+  const label = `New-steps game ${game} (playNewStepsGame(${game}) in newSteps.test.ts plays it again)`;
+  const chooser = randomChooser(newStepsRuleset, rng);
+  return playGame(newStepsRuleset, label, game % 2 === 0 ? onTestMap(setup) : setup, seed, chooser, watch).record;
+}
+
+describe("the card overhaul's new steps in random games", () => {
+  it("both sides have each shape of limited spend", () => {
+    const spends = newStepsRuleset.cards.flatMap((card) =>
+      card.effect.flatMap((step) => (step.op === "trigger" ? step.do : [step])),
+    );
+    for (const key of ["in", "placeOnly", "oncePerCountry", "flatCost"] as const) {
+      const sides = spends.flatMap((step) => (step.op === "spendPoints" && step[key] !== undefined ? [step.side] : []));
+      expect(new Set(sides), key).toEqual(new Set(["lio", "sae"]));
+    }
+  });
+
+  it(
+    `plays ${GAMES} games to the end, every check at every step, and reaches every shape of limited spend`,
+    () => {
+      const seen = noLimitsSeen();
+      for (let game = 1; game <= GAMES; game++) {
+        const { steps } = withSteps((watch) => playNewStepsGame(game, watch));
+        for (const step of steps) {
+          try {
+            checkLimits(step, seen);
+          } catch (error) {
+            throw new Error(`New-steps game ${game}: ${String(error)}`, { cause: error });
+          }
+        }
+      }
+      for (const [what, n] of Object.entries(seen)) expect(n, what).toBeGreaterThan(0);
+    },
+    Math.max(120_000, GAMES * 300),
+  );
+});
