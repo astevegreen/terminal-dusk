@@ -56,30 +56,30 @@ export function markerForm(centres: readonly Point[], plaque: Size, screen: Size
   return "plaque";
 }
 
-/** How much larger the countries' boxes are drawn where there is room for it, largest first (owner, 24 Dec 2026). */
-const GROWTHS = [1.5, 1.25];
-/** The space grown boxes keep between each other: room for a glowing country's ring. */
-const GROWN_GAP = 8;
-
-const inside = (box: Rect, area: Rect): boolean =>
-  box.x >= area.x && box.y >= area.y && box.x + box.w <= area.x + area.w && box.y + box.h <= area.y + area.h;
+/**
+ * How much larger the countries' boxes are drawn where there is room for it, largest first (owner, 24 Dec 2026). A badge
+ * stays a badge: larger still, it would be nearly a plaque that says less.
+ */
+const GROWTHS: Record<MarkerForm, readonly number[]> = { plaque: [1.5, 1.25], badge: [1.25] };
+/** The space grown boxes keep between each other, as a part of a box's height: room for a glowing country's ring. */
+const GROWN_GAP = 0.22;
 
 /**
- * How many times its size each country's box (`size`, a plaque or a badge) is drawn: the largest growth at which the
- * boxes on screen keep clear of one another, and none that is whole in `area` (the map area less what lies over it)
- * would be cut by its edge; 1 when there is no such room. One answer for all of them, so they stay the same size.
+ * How many times its size each country's box (of `size`, drawn as `form`) is drawn at `scale`: the largest growth that
+ * keeps the closest two of all the `countries` (layout points) clear of each other; 1 when there is no such room,
+ * or no two countries to tell it by. It
+ * hangs on the zoom alone, never on which countries are on screen, so a drag never changes the boxes.
  */
-export function boxGrowth(centres: readonly Point[], size: Size, area: Rect): number {
-  const shown = centres.filter((c) => overlaps(boxAt(c, size), area));
+export function boxGrowth(countries: readonly Point[], form: MarkerForm, size: Size, scale: number): number {
+  if (countries.length < 2) return 1;
+  const gap = size.h * GROWN_GAP;
   const fits = (by: number): boolean => {
-    const grown = { w: size.w * by, h: size.h * by };
-    const spaced = shown.map((c) => boxAt(c, { w: grown.w + GROWN_GAP, h: grown.h + GROWN_GAP }));
-    return (
-      shown.every((c) => inside(boxAt(c, grown), area) || !inside(boxAt(c, size), area)) &&
-      spaced.every((box, i) => spaced.slice(i + 1).every((other) => !overlaps(box, other)))
+    const boxes = countries.map((p) =>
+      boxAt({ x: p.x * scale, y: p.y * scale }, { w: size.w * by + gap, h: size.h * by + gap }),
     );
+    return boxes.every((box, i) => boxes.slice(i + 1).every((other) => !overlaps(box, other)));
   };
-  return GROWTHS.find(fits) ?? 1;
+  return GROWTHS[form].find(fits) ?? 1;
 }
 
 /**

@@ -128,7 +128,6 @@ describe("the four cases with today's map", () => {
 });
 
 describe("boxes drawn larger where there is room (owner, 24 Dec 2026)", () => {
-  const area = { x: 0, y: 0, w: 1000, h: 600 };
   const size = { w: 60, h: 40 };
   const pair = (dx: number, dy: number) => [
     { x: 400, y: 300 },
@@ -136,21 +135,21 @@ describe("boxes drawn larger where there is room (owner, 24 Dec 2026)", () => {
   ];
 
   it("grows by a half, or by a quarter, as far as the closest pair leaves room for a ring between them", () => {
-    expect(boxGrowth(pair(98, 0), size, area)).toBe(1.5);
-    expect(boxGrowth(pair(97, 0), size, area)).toBe(1.25);
-    expect(boxGrowth(pair(82, 0), size, area)).toBe(1);
-    expect(boxGrowth(pair(0, 68), size, area)).toBe(1.5);
+    expect(boxGrowth(pair(99, 0), "plaque", size, 1)).toBe(1.5);
+    expect(boxGrowth(pair(98, 0), "plaque", size, 1)).toBe(1.25);
+    expect(boxGrowth(pair(83, 0), "plaque", size, 1)).toBe(1);
+    expect(boxGrowth(pair(0, 69), "plaque", size, 1)).toBe(1.5);
   });
-  it("never cuts a box at the map's edge that was whole there, and leaves out one already cut", () => {
-    expect(boxGrowth([{ x: 40, y: 300 }], size, area)).toBe(1.25);
-    expect(boxGrowth([{ x: 31, y: 300 }], size, area)).toBe(1);
-    expect(boxGrowth([{ x: 20, y: 300 }], size, area)).toBe(1.5);
+  it("grows a badge by a quarter at most, and nothing with no two countries to tell by", () => {
+    expect(boxGrowth(pair(500, 0), "badge", size, 1)).toBe(1.25);
+    expect(boxGrowth([], "plaque", size, 1)).toBe(1);
+  });
+  it("grows as the map is zoomed", () => {
+    expect([1, 1.7, 2].map((scale) => boxGrowth(pair(50, 0), "plaque", size, scale))).toEqual([1, 1.25, 1.5]);
   });
   it("leaves the whole map at 1280x800 as it is: Europe has no room", () => {
-    const screen = { w: 1280, h: 580 };
-    const view = whole(screen, PLAQUE_LARGE);
-    const centres = Object.values(layout.countries).map((p) => onScreen(view, p));
-    expect(boxGrowth(centres, PLAQUE_LARGE, { x: 0, y: 0, ...screen })).toBe(1);
+    const { scale } = whole({ w: 1280, h: 580 }, PLAQUE_LARGE);
+    expect(boxGrowth(Object.values(layout.countries), "plaque", PLAQUE_LARGE, scale)).toBe(1);
   });
 });
 
