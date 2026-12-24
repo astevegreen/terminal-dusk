@@ -179,12 +179,12 @@ describe("Medium weighs what a play's event does", () => {
     }
   });
 
-  it("charges a crisis a play brings once: its flat loss and its draw, beside the same play at a lower Escalation", () => {
+  it("charges the flat loss of a crisis a play brings once, beside the same play at a lower Escalation", () => {
     const state = saeToPlay(2, ["v26", PLAIN, SPARE]);
     const at = (escalation: number) => plays({ ...state, public: { ...state.public, escalation } });
     const loss = at(1)["v26/event"]! - at(5)["v26/event"]!;
     const cost = CRISIS_ON_BOARD + QUIET.crisis * crisisCost(state.public, "sae");
-    // Besides the crisis, only small terms differ: the safety score's own, and what Escalation closes on the board.
+    // Besides that, only small terms differ: the safety score's own charge for the draw, and what Escalation closes.
     expect(loss).toBeGreaterThan(cost - 100);
     expect(loss).toBeLessThan(cost + 100);
   });

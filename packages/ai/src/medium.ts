@@ -206,7 +206,8 @@ export function scoredAnswers(
  * a crisis it causes on that scale too: half a game, so no board swing of an event ever buys one (#1132). A crisis the
  * card brings whatever the rival does costs what afterValue charges a sure one, so a crisis that only the rival's raise
  * first could bring ranks above it (#1164's tiers replay); on the lead path that is a second charge, meant: it only
- * widens the gap the same way. A play that the look has valued (`looked`) has met its crises there, at their full cost.
+ * widens the gap the same way. A play that the look has valued (`looked`) has met the flat loss of its crises there; what
+ * safetyScore takes for the crisis's own draw stays on top, small and on the careful side.
  */
 function cardSafety(
   ruleset: Ruleset,
