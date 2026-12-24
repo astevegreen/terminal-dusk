@@ -28,7 +28,7 @@ approved, it moves into [era-2.md](../../design/cards/era-2.md). The owner's ans
 ## What an Era 2 board looks like
 
 The choices below were checked against 24 seeded games (Medium against Medium, today's deck) read at the start of turn 4,
-when these cards arrive. Three things matter for the cards:
+when these cards arrive. Four things matter for the cards:
 
 - **Escalation usually starts the era at 4.** Eastern Europe and Central Asia, and East and South Asia, are then closed to
   interventions and realignments. One rise makes it 5: Europe closes too, and nobody owes Credibility that turn. A second
@@ -75,6 +75,7 @@ The **Playable** line uses the notation of [deck-plan.md](../../design/cards/dec
 | `influence sae -1 in lebanon`              | SAE's influence in Lebanon goes down by 1, never below 0                 |
 | `score sae +1`                             | The score moves 1 towards SAE                                            |
 | `spend lio 3 in countries(...) place only` | LIO gets 3 points that only place influence, and only in those countries |
+| `in regions(americas)`                     | Only in the countries of those regions                                   |
 | `once per country`                         | At most 1 influence in each country                                      |
 | `escalate -1`                              | Escalation drops by 1                                                    |
 
@@ -89,8 +90,8 @@ card without it (see that card), so the step can wait for Era 3, whose AI and ch
 - **Design:** The allies rally. SAE can offer its help too, which gives both sides something and calms the world.
 - **Playable:** `ask sae "Offer to help?" -> v; if yes v { escalate -1; spend sae 1 place only; spend lio 2 } else { spend lio 1 }`
 - **Card text:** SAE chooses whether to offer its help. Yes: Escalation drops by 1, SAE gets 1 point for placing influence, then LIO gets 2 points to use on one action. No: LIO gets 1 point to use.
-- **The choice \(SAE\):** yes -1.15 (0.85, less LIO's 2); no -1. "Yes" wins when one placed influence gives SAE a country, or when the drop opens Asia for an intervention SAE needs. "No" wins when LIO's 2 points together would settle its Credibility or flip a country.
-- **Points:** LIO 1.
+- **The choice (SAE):** yes -1.15 (0.85, less LIO's 2); no -1. "Yes" wins when one placed influence gives SAE a country, or when the drop opens Asia for an intervention SAE needs. "No" wins when LIO's 2 points together would settle its Credibility or flip a country.
+- **Points:** LIO 1.1.
 - **History:** NATO invoked Article 5 of its founding treaty on 12 September 2001 and confirmed it on 2 October. Its radar planes then patrolled American skies. Russia shared intelligence and accepted US bases in Central Asia for the war in Afghanistan.
 - **Theme:** alliances
 - **Changed:** it was the same as the Maastricht Treaty (1 point, then 1 extra each time). Now SAE has a say, as it did in 2001.
@@ -101,7 +102,7 @@ card without it (see that card), so the step can wait for Era 3, whose AI and ch
 - **Design:** LIO takes a stronger play in a tenser world that SAE answers, or a smaller one in a calmer world.
 - **Playable:** `ask lio "Leave the treaty?" -> v; if yes v { escalate +1; spend lio 3; on turnEnd { spend sae 1 } } else { spend lio 2; escalate -1 }`
 - **Card text:** LIO chooses whether to leave the treaty. Yes: Escalation rises by 1, LIO gets 3 points to use on one action, and at the end of the turn, SAE gets 1 point for placing influence. No: LIO gets 2 points to use on one action, and Escalation drops by 1.
-- **The choice (LIO):** leave +2.15 (3, less 0.85); stay +2. "Leave" wins when 3 points do what 2 can't, or when Escalation at 5 would excuse LIO from Credibility. "Stay" wins when Escalation is at 5 (a rise is a crisis), when a drop opens a region, or on an era's last turn, when SAE's point lands just before the regions score.
+- **The choice (LIO):** leave +2.15 (3, less 0.85); stay +2. "Leave" wins when 3 points do what 2 can't, or when Escalation at 5 would excuse LIO from Credibility. "Stay" wins when LIO played the card with Escalation at 5 (the rise is then LIO's crisis; if SAE played it, SAE's), when a drop opens a region, or on an era's last turn, when SAE's point lands just before the regions score.
 - **Points:** LIO 2.1.
 - **History:** The United States gave notice on 13 December 2001 that it would leave the 1972 Anti-Ballistic Missile Treaty, and left on 13 June 2002. A day later Russia said it was no longer bound by the START II arms treaty.
 - **Theme:** arms
@@ -160,7 +161,7 @@ card without it (see that card), so the step can wait for Era 3, whose AI and ch
 - **Design:** LIO wins Lebanon. SAE fights for it on a draw that can cost it Syria too, or takes its troops home.
 - **Playable:** `influence lio +2 in lebanon; ask sae "Back the old order?" -> v; if yes v { draw sae -> d; if d >= 4 { influence sae +2 in lebanon } else { influence lio +2 in syria } } else { escalate -1 }`
 - **Card text:** LIO adds 2 influence in Lebanon. Then SAE chooses whether to back the old order. No: Escalation drops by 1. Yes: draw from SAE's deck. 4 or more: SAE adds 2 influence in Lebanon. Otherwise: LIO adds 2 in Syria.
-- **The choice \(SAE\):** yes +0.25 with a full deck (2 or -1.5, one in two), from about -0.6 to +1.1 with what is left in it; no 0, and a calmer world. "Yes" wins when SAE's deck is high, or when Lebanon, a battleground, would decide the region. "No" wins when its high numbers are gone, or when a drop opens Asia for an intervention.
+- **The choice (SAE):** yes +0.25 with a full deck (2 or -1.5, one in two), from -1.5 to +2 with what is left in it; no 0, and a calmer world. "Yes" wins when SAE's deck is high, or when Lebanon, a battleground, would decide the region. "No" wins when its high numbers are gone, or when a drop opens Asia for an intervention.
 - **Points:** LIO 1.9.
 - **History:** A former prime minister was murdered in Beirut on 14 February 2005. A month later about a million people marched against Syria's hold on Lebanon, and the last Syrian troops left on 26 April.
 - **Theme:** populism, proxy wars
@@ -220,7 +221,7 @@ card without it (see that card), so the step can wait for Era 3, whose AI and ch
 - **Design:** LIO takes Iraq, and SAE gains nearly everywhere else. LIO can stake its good name on one informant's story.
 - **Playable:** `influence lio +1 in iraq; escalate +1; if played lio { spend sae 2 } else { spend sae 3 }; marker "coalition fractures" lasting; ask lio "Trust the informant?" -> v; if yes v { draw lio -> d; if d >= 4 { spend lio 1 } else { score sae +2 } } else { spend sae 1 }`
 - **Card text:** LIO adds 1 influence in Iraq. Escalation rises by 1. SAE gets 3 points to use (2 when LIO plays this). Lasting: Coalition fractures. LIO: trust the informant? No: SAE gets 1 point. Yes: draw from LIO's deck. 4 or more: LIO gets 1 point. If not: the score moves 2 to SAE.
-- **The choice (LIO):** trust -0.75 with a full deck (+1 or -2.5, one in two), and it runs from about 0 to -1.6 with what is left in the deck; no -1, certain. "Trust" wins when LIO's low numbers are out of its deck. "No" wins when its high ones are, or when 2 steps could lose the game.
+- **The choice (LIO):** trust -0.75 with a full deck (+1 or -2.5, one in two), and it runs from -2.5 to +1 with what is left in the deck; no -1, certain. "Trust" wins when LIO's low numbers are out of its deck. "No" wins when its high ones are, or when 2 steps could lose the game.
 - **Points:** SAE 2.9 (3 - 1 + 0.9), or 1.9 when LIO plays it.
 - **History:** A US-led coalition invaded Iraq on 20 March 2003 and took Baghdad on 9 April. Claims of mobile weapons laboratories, shown to the UN Security Council that February, rested largely on one informant, code-named Curveball, who had made them up.
 - **Theme:** proxy wars, information
@@ -231,7 +232,7 @@ card without it (see that card), so the step can wait for Era 3, whose AI and ch
 - **Event:** Beijing opens the Games with 2,008 drummers, and the whole world watches.
 - **Design:** SAE's biggest event of the era: prestige on the score at once, and when the turn ends, new friends everywhere.
 - **Playable:** `score sae +1; if played lio { on turnEnd { spend sae 3 place only once per country } } else { on turnEnd { spend sae 4 place only once per country } }; once-only`
-- **Card text:** The score moves 1 towards SAE. At the end of the turn, SAE gets 4 points for placing influence, at most 1 in each country (3 when LIO plays this). The card leaves the game after its event.
+- **Card text:** The score moves 1 towards SAE. At the end of the turn, SAE gets 4 points (3 when LIO plays this) for placing influence, at most 1 in each country. The card leaves the game after its event.
 - **Points:** SAE 4.5 (1.25 + 4 x 0.8, as they must be spread), or 3.7 when LIO plays it. Strongest on an era's last turn, just before the regions score.
 - **History:** The Beijing Olympics ran from 8 to 24 August 2008, with more than 200 teams. China won the most gold medals for the first time.
 - **Theme:** information, alliances
@@ -254,7 +255,7 @@ card without it (see that card), so the step can wait for Era 3, whose AI and ch
 - **Design:** LIO throws out the diplomats and slows SAE down, or keeps quiet and keeps the money flowing.
 - **Playable:** `if has "Second Chechen War" { spend sae 3 } else { spend sae 2 }; ask lio "Expel diplomats?" -> v; if yes v { mod sae -1 min 1 (turn) } else { spend lio 1 place only }`
 - **Card text:** SAE gets 2 points to use on one action (3 if Second Chechen War is lasting). Then LIO chooses whether to expel diplomats. Yes: SAE gets 1 point fewer each time it spends points this turn (never below 1). No: LIO gets 1 point for placing influence.
-- **The choice \(LIO\):** expel about +1.25 on a lead card, less with each SAE play gone, 0 after its last; no +0.85. "Expel" wins early in the turn, when SAE's big plays are still to come. "No" wins later, or when one influence takes something now.
+- **The choice (LIO):** expel about +1.25 on a lead card, less with each SAE play gone, 0 after its last; no +0.85. "Expel" wins early in the turn, when SAE's big plays are still to come. "No" wins later, or when one influence takes something now.
 - **Points:** SAE 1 without the tag, 2 with it.
 - **History:** Alexander Litvinenko, a former Russian security officer and a critic of the war in Chechnya, fell ill in London on 1 November 2006 and died on 23 November. In 2021 the European Court of Human Rights found Russia responsible.
 - **Theme:** gray zone, intelligence
@@ -323,7 +324,7 @@ card without it (see that card), so the step can wait for Era 3, whose AI and ch
 - **Design:** SAE rolls into Georgia. LIO stands by a friend at a cost, or draws its line further west.
 - **Playable:** `influence lio -1 in georgia; influence sae +2 in georgia; escalate +1; if has "Second Chechen War" { spend sae 3 } else { if has "precedent set" { spend sae 3 } else { spend sae 2 } }; ask lio "Stand by Georgia?" -> v; if yes v { influence lio +2 in georgia; mod lio -1 min 1 (turn) } else { influence lio +2 in poland }`
 - **Card text:** LIO loses 1 influence in Georgia, SAE adds 2, and Escalation rises by 1. SAE gets 2 points to use (3 if Second Chechen War or Precedent set is lasting). LIO: stand by Georgia? Yes: LIO adds 2 there, but gets 1 fewer each time it spends this turn. No: LIO adds 2 in Poland.
-- **The choice \(LIO\):** yes +0.75 on a lead card (2, less 1.25), rising to +2 once LIO has no plays left; no +2, but in Poland, where 2 fall one short of control. "Yes" wins when 2 more keep SAE from controlling Georgia, or late in the turn. "No" wins early, when LIO's big play is still to come, or when LIO already stands in Poland (NATO Enlargement) and 2 more take it.
+- **The choice (LIO):** yes +0.75 on a lead card (2, less 1.25), rising to +2 once LIO has no plays left; no +2, but in Poland, where 2 fall one short of control. "Yes" wins when 2 more keep SAE from controlling Georgia, or late in the turn. "No" wins early, when LIO's big play is still to come, or when LIO already stands in Poland (NATO Enlargement) and 2 more take it.
 - **Points:** SAE 3.6 (0.7 + 2 + 2.6 - 1.7).
 - **History:** After fighting around South Ossetia, Georgian forces shelled Tskhinvali, the region's main town, on the night of 7 August 2008, and Russian forces invaded Georgia. France brokered a ceasefire on 12 August. Russia then recognised two breakaway regions as states, pointing to Kosovo. Poland agreed to host US missile interceptors that same month.
 - **Theme:** proxy wars
@@ -335,7 +336,7 @@ card without it (see that card), so the step can wait for Era 3, whose AI and ch
 - **Design:** LIO joins the bidding and the two split Africa's prizes, or stays out and uses the money elsewhere.
 - **Playable:** `influence sae +1 in nigeria; influence sae +2 in south-africa; ask lio "Match the offer?" -> v; if yes v { influence lio +2 in nigeria; influence sae +1 in south-africa } else { spend lio 1 place only }`
 - **Card text:** SAE adds 1 influence in Nigeria and 2 in South Africa. Then LIO chooses whether to match the offer. Yes: LIO adds 2 influence in Nigeria, and SAE adds 1 more in South Africa. No: LIO gets 1 point for placing influence.
-- **The choice \(LIO\):** yes +1 (2, less 1), but SAE then takes an open South Africa; no +0.85, anywhere LIO can reach. "Yes" wins when Nigeria is the prize LIO needs, or when LIO already stands in South Africa, so that 3 don't take it. "No" wins when South Africa must stay open, or when LIO holds Nigeria anyway.
+- **The choice (LIO):** yes +1 (2, less 1), but SAE then takes an open South Africa; no +0.85, anywhere LIO can reach. "Yes" wins when Nigeria is the prize LIO needs, or when LIO already stands in South Africa, so that 3 don't take it. "No" wins when South Africa must stay open, or when LIO holds Nigeria anyway.
 - **Points:** SAE 2.1 (3 - 0.9).
 - **History:** China hosted 48 African states at a summit in Beijing on 4 and 5 November 2006 and promised to double its aid and lend 5 billion dollars. Nigeria sold it oil and South Africa minerals.
 - **Theme:** finance, energy
@@ -350,13 +351,13 @@ happen, so a neutral event is seen most on a card with few Ops.
 
 - **Event:** The world's factory enters the trade club.
 - **Design:** SAE gains from trade whatever LIO does. LIO opens its market wide for a big play now, or keeps its guard up.
-- **Playable:** `spend sae 2; ask lio "Grant permanent normal trade?" -> v; if yes v { spend lio 3; score sae +1 } else { spend lio 2 }`
-- **Card text:** SAE gets 2 points to use on one action. Then LIO chooses whether to grant permanent normal trade. Yes: LIO gets 3 points to use on one action, and the score moves 1 towards SAE. No: LIO gets 2 points to use on one action.
-- **The choice \(LIO\):** yes from +1.5 to +2 (3, less a score step at 1.5 to 1); no +2. "Yes" wins when 3 points in one play do what 2 can't: a country of stability 3, or a rival's country taken back. "No" wins when 2 points are enough, or when the score is tight.
-- **Points:** even (SAE 0.1).
+- **Playable:** `spend sae 2; ask lio "Grant permanent normal trade?" -> v; if yes v { spend lio 3; spend sae 1 place only; score sae +1 } else { spend lio 2 }`
+- **Card text:** SAE gets 2 points to use on one action. Then LIO chooses whether to grant permanent normal trade. No: LIO gets 2 points to use on one action. Yes: LIO gets 3, then SAE gets 1 point for placing influence, and the score moves 1 towards SAE.
+- **The choice (LIO):** yes +0.9 (3, less 0.85 and 1.25); no +2. The sum misses what a third point does in one action: it takes a country of stability 3, or wins an intervention that 2 points lose. Valued on the 24 boards, "yes" is better on 8, "no" on 14, and 2 are even. "Yes" wins when 3 points together take something big. "No" wins when 2 are enough, or when the score is tight.
+- **Points:** SAE 0.5 by the yardstick, which undercounts LIO's third point.
 - **History:** China became the 143rd member of the World Trade Organization on 11 December 2001. The United States had voted in 2000 to give it permanent normal trade relations. China's exports grew about fivefold by 2008.
 - **Theme:** supply chains, finance
-- **Changed:** granting normal trade was worse by 0.6 to 1.5 points. The two answers are now even, and there is no draw.
+- **Changed:** granting normal trade was worse by 0.6 to 1.5 points. The two answers are now close, and there is no draw. With no point for SAE under "yes", "yes" was better on 19 of the 24 boards.
 
 ### e2-neu-002 · September 11 2001 · neutral · Ops 2 · once-only
 
@@ -364,7 +365,7 @@ happen, so a neutral event is seen most on a card with few Ops.
 - **Design:** For a moment the world stands together. Then both powers turn to the same few countries at once, and nobody gains from the attack itself.
 - **Playable:** `escalate -1; if has "Embassy Bombings" { if played lio { spend sae 4 in countries(afghanistan, pakistan, iraq, saudi-arabia) place only; spend lio 4 in countries(afghanistan, pakistan, iraq, saudi-arabia) } else { spend lio 4 in countries(afghanistan, pakistan, iraq, saudi-arabia) place only; spend sae 4 in countries(afghanistan, pakistan, iraq, saudi-arabia) } } else { if played lio { spend sae 3 in countries(afghanistan, pakistan, iraq, saudi-arabia) place only; spend lio 3 in countries(afghanistan, pakistan, iraq, saudi-arabia) } else { spend lio 3 in countries(afghanistan, pakistan, iraq, saudi-arabia) place only; spend sae 3 in countries(afghanistan, pakistan, iraq, saudi-arabia) } }; once-only`
 - **Card text:** Escalation drops by 1. In Afghanistan, Pakistan, Iraq and Saudi Arabia, the rival gets 3 points for placing influence, then the side that plays this gets 3 points to use on one action (4 each if Embassy Bombings is lasting). The card leaves the game after its event.
-- **Points:** about 1 for whichever side plays it: any action rather than only placing, and the last word.
+- **Points:** about 1 for whichever side plays it, from Escalation 4 or lower: any action rather than only placing, and the last word. From 5, Asia stays closed after the drop, and LIO gains nothing by playing it.
 - **History:** On 11 September 2001 al-Qaeda hijackers crashed airliners into the World Trade Center in New York and the Pentagon near Washington; a fourth came down in a field in Pennsylvania. 2,977 people were killed. Within a month the United States was at war in Afghanistan, and in 2003 in Iraq.
 - **Theme:** proxy wars, alliances
 - **Changed:** it was 1 point each, the weakest card in the era. Now it is the landmark: 6 to 8 points land on four battlegrounds that are next to empty when the era starts. The drop in Escalation usually opens Asia for it, and interventions there count for Credibility and raise Escalation again. Once-only, as the owner chose. It reads the Embassy Bombings.
@@ -430,18 +431,18 @@ happen, so a neutral event is seen most on a card with few Ops.
 
 - **Event:** Ten gunmen hold a city hostage for three days, and two nuclear powers stand at the edge of war.
 - **Design:** Someone has to talk Pakistan and India down. An envoy costs a side its plans elsewhere, but if neither side sends one, the crisis grows. Nobody gains from the attack itself.
-- **Playable:** `ask both "Send an envoy?" -> v; if yes v[lio] { if yes v[sae] { escalate -1 } } else { if yes v[sae] {} else { escalate +1 } }; if yes v[lio] { influence lio +2 in pakistan } else { spend lio 2 in regions(americas, europe, eastern-europe-central-asia, middle-east-north-africa, sub-saharan-africa) }; if yes v[sae] { influence sae +2 in pakistan } else { spend sae 2 in regions(americas, europe, eastern-europe-central-asia, middle-east-north-africa, sub-saharan-africa) }`
-- **Card text:** Both sides secretly choose whether to send an envoy to Pakistan. If both do, Escalation drops by 1. If neither does, it rises by 1. Then, LIO first, a side that sent one adds 2 influence there. A side that didn't gets 2 points to use on one action outside East and South Asia.
+- **Playable:** `ask both "Send an envoy?" -> v; if yes v[lio] { if yes v[sae] { escalate -1 } } else { if yes v[sae] {} else { escalate +1 } }; if yes v[lio] { influence lio +2 in pakistan } else { spend lio 1 in regions(americas, europe, eastern-europe-central-asia, middle-east-north-africa, sub-saharan-africa) }; if yes v[sae] { influence sae +2 in pakistan } else { spend sae 1 in regions(americas, europe, eastern-europe-central-asia, middle-east-north-africa, sub-saharan-africa) }`
+- **Card text:** Both sides secretly choose whether to send an envoy to Pakistan. If both do, Escalation drops by 1. If neither does, it rises by 1. Then, LIO first, a side that sent one adds 2 influence there. A side that didn't gets 1 point to use outside East and South Asia.
 - **The choice (both), what happens:**
 
-  | LIO \ SAE | envoy                                             | no envoy                                   |
-  | --------- | ------------------------------------------------- | ------------------------------------------ |
-  | envoy     | +2 each in Pakistan, neither side gets it; calmer | LIO +2 in Pakistan; SAE 2 points elsewhere |
-  | no envoy  | LIO 2 points elsewhere; SAE +2 in Pakistan        | 2 points each elsewhere; tenser            |
+  | LIO \ SAE | envoy                                             | no envoy                                  |
+  | --------- | ------------------------------------------------- | ----------------------------------------- |
+  | envoy     | +2 each in Pakistan, neither side gets it; calmer | LIO +2 in Pakistan; SAE 1 point elsewhere |
+  | no envoy  | LIO 1 point elsewhere; SAE +2 in Pakistan         | 1 point each elsewhere; tenser            |
 
-  Both answers are worth about 2, so the board decides. An envoy wins when Pakistan is open or would decide the region: alone, 2 influence take it, and against a rival's envoy they keep it open. Staying out wins when Pakistan is settled, or when 2 points take or flip a country elsewhere. At Escalation 5 the side that played the card has to send one, or trust its rival to: if neither does, it is a crisis.
+  The right answer depends on the rival's on about 15 of the 24 boards at Escalation 4. LIO wants to do what SAE does, and SAE wants to differ. An envoy wins when Pakistan is open or would decide the region: alone, 2 influence take it, and against a rival's envoy they keep it open. Staying out wins when Pakistan is settled, or when 1 point takes or flips a country elsewhere. At Escalation 5 the side that played the card can always send an envoy to avoid the crisis, but its rival knows that and can leave it to do so.
 
-- **Points:** even.
+- **Points:** even at Escalation 4. At 5 it costs the side that plays it, LIO most.
 - **History:** From 26 to 29 November 2008 ten gunmen from Lashkar-e-Taiba, a group based in Pakistan, attacked Mumbai and killed 166 people. India did not strike back. American and Chinese envoys travelled to the region in December to calm both governments.
 - **Theme:** proxy wars
 - **Why it is new:** the owner asked for it. Pakistan is a battleground in Era 2.
@@ -480,7 +481,8 @@ have one; in the new deck the two answers are averaged.
 | **Total**             | **21.8** | **26.5** | **Total**                   | **21.2** | **27**  |
 | **Average of a card** | **2.0**  | **2.4**  | **Average of a card**       | **1.9**  | **2.5** |
 
-- **The two sides are level** within half a point. No neutral card leans to one side by more than 0.2.
+- **The two sides are level** within half a point. China Joins the WTO leans to SAE by about 0.5 on
+  paper; no other neutral card leans to one side by design.
 - This is arithmetic, not play. A balance run has to confirm it, and long runs wait until the rules are locked in.
 
 ## Where the cards act
