@@ -16,6 +16,7 @@ import {
 import { SIX_REGION_MAP_SCENARIO, TEST_MAP_SCENARIO } from "@terminal-dusk/content";
 import type { CardId, Ruleset, Setup } from "@terminal-dusk/engine";
 import { firstDeckEraName, firstDeckEraTitle, sixRegionMap } from "./homeData.ts";
+import { rulesetIdOf } from "./rulesetId.ts";
 import type { MatchConfig } from "./types.ts";
 
 export { firstDeckEraName, firstDeckEraTitle };
@@ -30,7 +31,22 @@ export const ERA_1_FREE_NOTE = `The free game: ${firstDeckEraName("era-1")} only
 export const SCENARIO_2025_2027_NOTE = `The 1991 to 2027 game: 11 turns, the future cards join on turn 11, ${ERA_3} scores once at the end of 2027`;
 /** "Play against the AI" (the first deck on the six-region map) is the base game to a player: the same note (#912). */
 export const SIX_REGION_MAP_NOTE = FIRST_DECK_NOTE;
-export const firstDeckRuleset: Ruleset = FIRST_DECK_RULESET;
+
+/** What the shipped games start from, for the ruleset id: the three games' numbers, and the map they are played on. */
+export const FIRST_DECK_SETUPS = [
+  scenarioSetup(FIRST_DECK_SCENARIO),
+  scenarioSetup(ERA_1_FREE_SCENARIO),
+  scenarioSetup(SCENARIO_2025_2027),
+  sixRegionMap(),
+];
+/**
+ * The first deck's rules, as the app and the server play them. The id changes by itself when a card's effect, a setup
+ * or the engine's play changes, and never for words alone (rulesetId.ts).
+ */
+export const firstDeckRuleset: Ruleset = {
+  ...FIRST_DECK_RULESET,
+  id: rulesetIdOf(FIRST_DECK_RULESET, FIRST_DECK_SETUPS),
+};
 export { cardName as firstDeckCardName };
 
 const ASKS = "chooses: ";

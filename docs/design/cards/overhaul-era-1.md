@@ -3,6 +3,11 @@
 **Approved by the owner on 24 December 2026, in chat:** build all 29 cards as listed here, with the simpler Kosovo War (a
 choice, no draw).
 
+**Five cards changed later the same day.** A test on real boards found one answer nearly always right on Taiwan Strait
+Crisis, Kosovo War, Kyoto Protocol, Asian Financial Crisis and South Africa Votes. Asked "Should I apply the five small
+fixes (recommended), or keep those cards as approved?", the owner answered: "I approve all recommendations". The versions
+below replace the ones approved earlier that day.
+
 Part of the card overhaul (#1106): the owner's answers and the roster are in [overhaul.md](overhaul.md).
 [era-1.md](era-1.md) describes the cards the game has today. Each building batch moves its own cards from here into that
 file, so that file always matches the game.
@@ -51,6 +56,24 @@ the time over the era.
 
 "Named" matters for the choices: Escalation at 3, 4 and 5 closes Eastern Europe and Central Asia, East and South Asia, then
 Europe, so moving it can be the reason for an answer.
+
+**The board test.** All 29 cards were then played on boards from 24 new games between two Medium players: 72 openings and
+288 later plays, with both sides choosing for the best result. Where a choice below says "on the boards", it gives the
+share of leads on which that answer was better; on the rest the two were about equal, or it hung on the rival's answer. The
+range is over three ways of valuing a board. The two counts can disagree: 3 influence in one named battleground is worth 3 above,
+but on many boards it changes nothing. The test stops right after the card, and doesn't count a drop in Escalation, the
+Credibility duty or a Lasting tag's later use.
+
+Five other cards were tested for the same fault, and stay as approved:
+
+- **Cuba's Special Period:** letting Havana go was right on 99% of leads, and no clean fix was found. Each one tried moved the
+  one-sided choice to another moment of the turn. When SAE plays the card itself, keeping Havana afloat is often right.
+- **Korean Nuclear Crisis:** its "no" can be a crisis when SAE plays it at Escalation 5, but SAE sees that coming and does better
+  with the card's points. Taking the raise out changed no good play.
+- **NATO Enlargement:** letting it pass is better on 83 to 92% of leads, but by less than 1 point and less often later in the
+  turn. More influence in Belarus barely helped.
+- **Oslo Accords:** which answer is right turns wholly on what a step on the score is worth.
+- **Rwandan Genocide:** staying out was right on every lead, and doing nothing being the easy answer is the card's point.
 
 ## Notation
 
@@ -168,10 +191,10 @@ aside unless that 1 is LIO's best result, and today the engine can only judge th
 
 - **Event:** Seventy-eight days of bombing, a deadly hit on China's embassy, and a race for an airport.
 - **Design:** LIO takes Serbia by force. SAE's paratroopers can grab a foothold, or SAE lets it go.
-- **Playable:** `marker "Kosovo War" lasting; influence sae -2 in serbia; influence lio +3 in serbia; ask sae "Race for the airport?" -> v; if yes v { influence sae +1 in serbia } else { spend sae 1 }`
-- **Card text:** SAE loses 2 influence in Serbia (or all it has), and LIO adds 3 there. Then SAE chooses whether to race for the airport. Yes: SAE adds 1 influence in Serbia. No: SAE gets 1 point to use. Either way, Lasting: Kosovo War.
-- **The choice (SAE):** yes +1 on average; no +1.5. The foothold is worth 2 points if SAE means to fight for Serbia, since placing in a country LIO holds costs double, and nothing if it doesn't. The free point is good anywhere.
-- **Points:** LIO 2.75 (1 + 3 - 1.25).
+- **Playable:** `marker "Kosovo War" lasting; influence sae -2 in serbia; influence lio +3 in serbia; spend lio 1; ask sae "Race for the airport?" -> v; if yes v { influence sae +2 in serbia } else { spend sae 1 }`
+- **Card text:** SAE loses 2 influence in Serbia (or all it has), and LIO adds 3 there and gets 1 point to use. Then SAE chooses whether to race for the airport. Yes: SAE adds 2 influence in Serbia. No: SAE gets 1 point to use. Either way, Lasting: Kosovo War.
+- **The choice (SAE):** yes +2; no +1.5. On the boards, "yes" was better on 56 to 58% of leads and "no" on 29 to 32%. "Yes" wins when the 2 break LIO's hold on Serbia, as they did on 52 of 72 openings. "No" wins when LIO holds it anyway, or when a free point does more elsewhere.
+- **Points:** LIO 3.75 (1 + 3 + 1.5 - 1.75).
 - **History:** NATO bombed Yugoslavia, by then only Serbia and Montenegro, from 24 March to 10 June 1999, without the UN Security Council's authorisation. NATO said it was acting to stop attacks on Kosovo's Albanians, hundreds of thousands of whom were driven out during the campaign. On 7 May its aircraft hit the Chinese embassy in Belgrade, killing three Chinese journalists. On 12 June about 200 Russian troops occupied Pristina airport ahead of NATO's forces.
 - **Theme:** proxy wars, alliances
 - **Why it is new:** the owner brought it back. It takes in Primakov's U-turn and the airport dash, and tells the embassy bombing in its history.
@@ -263,13 +286,13 @@ aside unless that 1 is LIO's best result, and today the engine can only judge th
 
 - **Event:** Missiles splash down near Taiwan before its first direct presidential election.
 - **Design:** LIO guards Taiwan and leaves the rest of the map open, or gives ground there.
-- **Playable:** `escalate +1; ask lio "Send the carriers?" -> v; if yes v { spend sae 3 } else { influence lio -1 in taiwan; influence sae +2 in taiwan }`
-- **Card text:** Escalation rises by 1. Then LIO chooses whether to send the carriers. Yes: SAE gets 3 points to use on one action. No: LIO loses 1 influence in Taiwan, and SAE adds 2 there.
-- **The choice (LIO):** yes -3.5, wherever SAE likes; no -3, all in Taiwan. "Yes" wins when "no" would cost LIO its hold on Taiwan. "No" wins when nobody holds it, or when LIO holds it with plenty to spare.
+- **Playable:** `escalate +1; ask lio "Send the carriers?" -> v; if yes v { spend sae 2 } else { influence lio -1 in taiwan; influence sae +3 in taiwan }`
+- **Card text:** Escalation rises by 1. Then LIO chooses whether to send the carriers. Yes: SAE gets 2 points to use on one action. No: LIO loses 1 influence in Taiwan, and SAE adds 3 there.
+- **The choice (LIO):** yes -2.5, wherever SAE likes; no -4, all in Taiwan. On the boards, "yes" was better on 14 to 51% of leads and "no" on 31 to 74%, as influence in one named country often changes nothing. "Yes" wins when "no" would give SAE Taiwan. "No" wins when LIO's hold is safe, or when 2 free points would hurt more elsewhere.
 - **Points:** SAE 3.25.
 - **History:** China fired missiles into the waters near Taiwan and held exercises between July 1995 and March 1996, ahead of Taiwan's first direct presidential election on 23 March 1996. The United States sent two aircraft-carrier groups to the area.
 - **Theme:** gray zone, alliances
-- **Changed:** acts on Taiwan. "Yes" was better by about 3 points, the worst choice in the deck. Now it depends on who holds Taiwan.
+- **Changed:** acts on Taiwan. In today's deck "yes" was better by about 3 points, the worst choice in the deck. The version approved first (3 points, or 2 in Taiwan) made "no" right on 97% of leads.
 
 ### e1-sae-010 · Hainan Island Incident 2001 · SAE · Ops 1
 
@@ -329,13 +352,13 @@ natural lead cards, and good plays when the board suits the side that holds one.
 
 - **Event:** The Thai baht falls, and the "miracle" economies follow.
 - **Design:** Buy a strong place in South Korea, or use the money elsewhere, without knowing what the rival does.
-- **Playable:** `ask both "Bail out South Korea?" -> v; if yes v[lio] { influence lio +3 in south-korea } else { spend lio 2 }; if yes v[sae] { influence sae +3 in south-korea } else { spend sae 2 }`
-- **Card text:** Both sides secretly choose whether to bail out South Korea. Bail out: that side adds 3 influence there. Refuse: that side gets 2 points to use on one action.
-- **The choice (both):** bail out +2.25 (3 x 0.75); refuse +2.5. Alone, 3 takes South Korea; if both pay, nobody has it. "Bail out" wins to take the country, where nobody had any influence in 24 games, or to stop the rival taking it. "Refuse" wins when South Korea is settled, or when 2 points decide something elsewhere.
+- **Playable:** `ask both "Bail out South Korea?" -> v; if yes v[lio] { influence lio +3 in south-korea } else { spend lio 1 }; if yes v[sae] { influence sae +3 in south-korea } else { spend sae 1 }`
+- **Card text:** Both sides secretly choose whether to bail out South Korea. Bail out: that side adds 3 influence there. Refuse: that side gets 1 point to use.
+- **The choice (both):** bail out +2.25 (3 x 0.75); refuse +1.5. Alone, 3 takes South Korea; if both pay, nobody has it. On the boards, "bail out" was better on 6 to 42% of leads for LIO and 24 to 60% for SAE, and "refuse" on 28 to 72% and 24 to 36%; for SAE it often hung on what LIO did. "Bail out" wins to take the country, or to stop the rival taking it. "Refuse" wins when South Korea is settled, or when 1 point decides something elsewhere.
 - **Points:** even.
 - **History:** Thailand floated the baht on 2 July 1997, and the crisis spread to Indonesia, South Korea and beyond. In December South Korea agreed a rescue led by the International Monetary Fund worth about 58 billion dollars, the largest until then.
 - **Theme:** finance
-- **Changed:** acts on South Korea and drops the draw. "Yes" was better for both sides; the text is a third of its old length.
+- **Changed:** acts on South Korea and drops the draw. In today's deck "yes" was better for both sides; the text is a third of its old length. The version approved first gave 2 points for "refuse", which was then right on 83 to 97% of leads.
 
 ### e1-neu-003 · Ruble Default 1998 · neutral · Ops 2
 
@@ -375,14 +398,14 @@ natural lead cards, and good plays when the board suits the side that holds one.
 ### e1-neu-008 · Kyoto Protocol 1997 · neutral · Ops 2
 
 - **Event:** Rich countries promise to cut emissions; the biggest one never ratifies.
-- **Design:** Pay now and gain more later, or take the smaller gain at once.
-- **Playable:** `ask both "Commit to the targets?" -> v; if yes v[lio] { on turnEnd { spend lio 3 } } else { spend lio 2 }; if yes v[sae] { on turnEnd { spend sae 3 } } else { spend sae 2 }`
-- **Card text:** Both sides secretly choose whether to commit to the targets. Commit: at the end of the turn, that side gets 3 points for placing influence. Refuse: that side gets 2 points to use on one action now.
-- **The choice (both):** commit +2.55 at the end of the turn; refuse +2.5 now, for anything. "Commit" wins on an era's last turn, just before the regions score. "Refuse" wins when a country must be taken back now, or when the points are needed for interventions.
+- **Design:** Wait, and shape the map last, or take the same points at once and use them for anything.
+- **Playable:** `ask both "Commit to the targets?" -> v; if yes v[lio] { on turnEnd { spend lio 3 } } else { spend lio 3 }; if yes v[sae] { on turnEnd { spend sae 3 } } else { spend sae 3 }`
+- **Card text:** Both sides secretly choose whether to commit to the targets. Commit: at the end of the turn, that side gets 3 points for placing influence. Refuse: that side gets 3 points to use on one action now.
+- **The choice (both):** commit +2.55 at the end of the turn; refuse +3.5 now, for anything. On the boards, "commit" was still better on 39 to 65% of leads and "refuse" on 10 to 24%, as the last influence of a turn can't be answered. "Commit" wins on an era's last turn, just before the regions score. "Refuse" wins when a country must be taken back now, or when the points are needed for Credibility, which the board test didn't count.
 - **Points:** even.
 - **History:** The Kyoto Protocol was adopted on 11 December 1997 and entered into force on 16 February 2005. The United States signed it in 1998 but never ratified it.
 - **Theme:** climate
-- **Changed:** the old answers hardly mattered (0.3 to 0.8 points). Now it is less now against more later.
+- **Changed:** the old answers hardly mattered (0.3 to 0.8 points). Now it is points late, for placing only, or points now, for anything. The version approved first gave 2 for "refuse", and "commit" was right on 72 to 93% of leads.
 
 ### e1-neu-009 · Srebrenica and Dayton 1995 · neutral · Ops 2 · new
 
@@ -399,9 +422,9 @@ natural lead cards, and good plays when the board suits the side that holds one.
 
 - **Event:** After three centuries of white rule, everyone votes, and the queues stretch for miles.
 - **Design:** Everyone wants to be the new government's friend, and it makes up its own mind.
-- **Playable:** `ask both "Court the new government?" -> v; draw player -> d; if yes v[lio] { if d >= 4 { influence lio +3 in south-africa } } else { spend lio 2 place only }; if yes v[sae] { if d >= 4 { influence sae +3 in south-africa } } else { spend sae 2 place only }`
-- **Card text:** Both sides secretly choose whether to court the new government. Then draw from the playing side's deck. Court: on 4 or more, that side adds 3 influence in South Africa. Hold back: that side gets 2 points for placing influence.
-- **The choice (both):** court +1.5 with a full deck (3 x one in two), and 1.8 once a low number has gone; hold back +1.7, certain. "Court" wins when the deck still holds its high numbers, or South Africa decides the region. "Hold back" wins when they are gone, or two sure points are enough.
+- **Playable:** `ask both "Court the new government?" -> v; draw player -> d; if yes v[lio] { if d >= 3 { influence lio +3 in south-africa } } else { spend lio 1 }; if yes v[sae] { if d >= 3 { influence sae +3 in south-africa } } else { spend sae 1 }`
+- **Card text:** Both sides secretly choose whether to court the new government. Then draw from the playing side's deck. Court: on 3 or more, that side adds 3 influence in South Africa. Hold back: that side gets 1 point to use.
+- **The choice (both):** court +2 with a full deck (3 x two in three); hold back +1.5, certain. On the boards, "court" was better on 15 to 36% of leads for LIO and 31 to 54% for SAE, and "hold back" on 43 to 68% and 25 to 54%. "Court" wins when the deck still holds its high numbers, or South Africa decides the region. "Hold back" wins when they are gone, or when one sure point is enough.
 - **Points:** even.
 - **History:** South Africa held its first election open to all races on 26 to 29 April 1994, and a former political prisoner became president. The new government kept friends in rival camps, and in 1998 it moved its recognition from Taiwan to China.
 - **Theme:** populism, alliances
@@ -435,16 +458,16 @@ have one; in the new deck the two answers are averaged.
 | Oslo Accords            | 0.85     | 1.1      | Taiwan Strait Crisis     | -1.25    | 3.25     |
 | End of the Soviet Union | 2.25     | 4.0      | Hainan Island Incident   | 0        | 1.2      |
 | Partnership for Peace   | 0        | out      | Shock Therapy Backlash   | 1.85     | 2.5      |
-| Kosovo War              | -        | 2.75     | Korean Nuclear Crisis    | -        | 2.1      |
+| Kosovo War              | -        | 3.75     | Korean Nuclear Crisis    | -        | 2.1      |
 | Cuba's Special Period   | -        | 2.4      | Primakov's U-turn        | 1.25     | out      |
 |                         |          |          | Belgrade Embassy Bombing | 1.85     | out      |
 |                         |          |          | Pristina Airport Dash    | 1.5      | out      |
 |                         |          |          | Cox Report               | 1.15     | out      |
-| **Total**               | **21.9** | **27.0** | **Total**                | **24.6** | **27.1** |
-| **Average of a card**   | **2.4**  | **2.7**  | **Average of a card**    | **1.9**  | **2.7**  |
+| **Total**               | **21.9** | **28.0** | **Total**                | **24.6** | **27.1** |
+| **Average of a card**   | **2.4**  | **2.8**  | **Average of a card**    | **1.9**  | **2.7**  |
 
 - **Today** SAE's cards give 2.7 points more, and Al Jazeera Launches, a neutral card that only hurts LIO, adds another 1.25.
-- **New:** the two sides are within half a point over the whole era, and no neutral card leans to one side by design.
+- **New:** the two sides are within 1 point over the whole era (LIO ahead by 0.9), and no neutral card leans to one side by design.
   Rwandan Genocide leans a little against LIO once Intervention fatigue is lasting.
 - This is arithmetic, not play. A balance run has to confirm it, and long runs wait until the rules are locked in.
 

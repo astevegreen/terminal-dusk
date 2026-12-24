@@ -6,6 +6,7 @@ describe("@terminal-dusk/engine entry point", () => {
   it("exports exactly the public functions, SIDES and DECKS (types aside)", () => {
     expect(Object.keys(entry).toSorted(byCodeUnit)).toEqual([
       "DECKS",
+      "ENGINE_VERSION",
       "SIDES",
       "apply",
       "closedRegions",
