@@ -70,10 +70,10 @@ inside a picture.
 These cards are about real deaths, and some players will have lost someone.
 
 - **Show before or after, never the moment.** No impact, explosion, shooting, collapse or falling.
-- **Show no victims:** no bodies, blood, wounded, grieving faces or people in danger.
+- **Show no victims:** no bodies, blood, wounded, grieving faces or people being hurt or running.
 - **Let one quiet thing carry it:** a candle, a lit window, an empty chair, a road, a field.
 - **No glory and no spectacle.** No heroic weapons, no beautiful fire, no low angles that make a machine look grand.
-- **Never name the culprit or take a side in the picture.** On cards about atrocities there is no side accent.
+- **Never name the culprit or take a side in the picture.** Cards about atrocities have no side accent. Nor does a war card where red would look like fire or blame: Full-Scale Invasion has one pale lit window instead.
 - **Leave out real memorials, and real personal things** such as missing-person notices.
 - **September 11:** no towers, aircraft, smoke or rubble, not even as a reflection or an outline.
 - **Full-Scale Invasion:** the quiet hour before it. No damage, fire, missiles or firing.
@@ -106,13 +106,11 @@ like a night-time travel poster for a tense world.
 
 ### B. Phosphor Line
 
-A drawing made of thick glowing lines on black, as if an old computer display had drawn it. Green in Era 1, blue-white in
-Era 2 and teal in Era 3.
+A drawing made of thick glowing lines on black, as if an old computer display had drawn it. Green in Era 1, white in Era 2 and teal in Era 3.
 
 - **Strengths:** the closest match to the game's green terminal. Faces and gore are hard to draw this way, so sober cards
   stay sober.
-- **Risks:** thin lines vanish at phone size. Over 96 cards the pictures may all look the same, and image tools tend to
-  add fake computer writing to this look.
+- **Risks:** thin lines vanish at phone size. Over 96 cards the pictures may all look the same, and image tools tend to add fake computer writing to this look. A side's accent colour is also harder to see when everything is a glowing line.
 
 ### C. Quiet Canvas
 
@@ -121,7 +119,7 @@ book's cover.
 
 - **Strengths:** the most feeling and the strongest sense of real history. The best of the three on a big screen.
 - **Risks:** the hardest to keep alike over 96 cards, and it can turn to mud at phone size. It is also the likeliest to
-  produce lifelike faces, real flags or stray writing, so more pictures get thrown away.
+  produce lifelike faces, real flags or stray writing, so more pictures get thrown away. The project's own earlier advice (`docs/workflow.md`) was to choose a stylised, flat or illustrated look, which this is not.
 
 **Why A:** the phone picture is tiny and there are 96 of them, and A is built for both. This is a judgement from the
 styles' nature: no picture has been made yet, so the bake-off can overturn it.
