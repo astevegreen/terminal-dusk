@@ -60,6 +60,7 @@ export { okTutorial, skipTutorial, startTutorial, stepTutorial } from "./tutoria
 export type { TutorialOutput, TutorialRunner } from "./tutorial/runner.ts";
 export { tutorialConfig } from "./tutorial/config.ts";
 export { neverStuck } from "./tutorial/fallback.ts";
+export { rivalLeadAnswer } from "./tutorial/rivalLead.ts";
 export type { TutorialEdition } from "./tutorial/config.ts";
 // The bundled tutorial lessons, for the app, which may not import content (docs/architecture.md, Guardrails).
 export { TUTORIAL_LESSONS } from "@terminal-dusk/content";

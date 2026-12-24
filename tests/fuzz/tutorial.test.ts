@@ -5,7 +5,15 @@ import { easyAnswer, seededRandom, TUTORIAL_WEIGHTS } from "@terminal-dusk/ai";
 import { TUTORIAL_LESSONS, type Lesson } from "@terminal-dusk/content";
 import { legalAnswers } from "@terminal-dusk/engine";
 import type { AnswerValue } from "@terminal-dusk/engine";
-import { hostCreate, hostSubmit, okTutorial, startTutorial, stepTutorial, tutorialConfig } from "@terminal-dusk/host";
+import {
+  hostCreate,
+  hostSubmit,
+  okTutorial,
+  rivalLeadAnswer,
+  startTutorial,
+  stepTutorial,
+  tutorialConfig,
+} from "@terminal-dusk/host";
 import type { HostResult, TutorialEdition } from "@terminal-dusk/host";
 import { firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import { describe, expect, it } from "vitest";
@@ -82,7 +90,9 @@ function playLesson(lesson: Lesson, edition: TutorialEdition, seed: string): Out
       if (allowed.length === 0) outcome.stuck.push(`${decision.kind} at seq ${frame.seq}`);
       value = (allowed.length > 0 ? allowed : legal)[Math.floor(random() * (allowed.length || legal.length))]!;
     } else {
-      value = easyAnswer(firstDeckRuleset, frame.view, "sae", TUTORIAL_WEIGHTS, random);
+      // As the app answers: the AI is asked first, then the lesson's lead card takes its place.
+      const easy = easyAnswer(firstDeckRuleset, frame.view, "sae", TUTORIAL_WEIGHTS, random);
+      value = rivalLeadAnswer(lesson, frame.view) ?? easy;
     }
     if (value === null) throw new Error(`no answer for ${side}'s ${decision.kind}`);
     const player = host.record.players[side];
@@ -140,4 +150,43 @@ describe("every bundled tutorial lesson plays to the end (#640)", () => {
       );
     }
   }
+});
+
+/** The card SAE leads on turn 1 from `seed`, both sides answering through the opening as the Easy AI does. */
+function saeLead(lesson: Lesson, seed: string, random: () => number): string {
+  let host = unwrap(hostCreate(firstDeckRuleset, tutorialConfig(lesson, "full"), seed, 0));
+  for (let n = 0; n < MAX_ANSWERS; n++) {
+    const side = host.frames.sae.decision !== null ? "sae" : "lio";
+    const frame = host.frames[side];
+    const decision = frame.decision!;
+    const easy = easyAnswer(firstDeckRuleset, frame.view, side, TUTORIAL_WEIGHTS, random);
+    const value = (side === "sae" ? rivalLeadAnswer(lesson, frame.view) : null) ?? easy;
+    if (value === null) throw new Error(`no answer for ${side}'s ${decision.kind}`);
+    if (side === "sae" && value.kind === "chooseCard") return value.card;
+    const player = host.record.players[side];
+    const submission = { player, expectedSeq: host.record.seq, decisionId: decision.id, value };
+    host = unwrap(hostSubmit(firstDeckRuleset, host.record, host.secret, submission, 0));
+  }
+  throw new Error("SAE never led a card");
+}
+
+describe("SAE leads Handover of Hong Kong because the lesson says so (#1106)", () => {
+  const lesson = TUTORIAL_LESSONS.find((l) => l.id === "first-game")!;
+  const HONG_KONG = "e1-sae-002";
+  /** The lesson with two of SAE's cards swapped for Ops 3 ones, which chance alone would often lead instead. */
+  const swaps: Record<string, string> = { "e1-sae-009": "e1-sae-006", "e1-sae-013": "e1-sae-007" };
+  const strongerHand: Lesson = { ...lesson, deckTop: lesson.deckTop.map((card) => swaps[card] ?? card) };
+
+  it.each([
+    ["today's hand", lesson],
+    ["a hand with two Ops 3 cards too", strongerHand],
+  ])(
+    "with %s, from every seed tried",
+    (_, dealt) => {
+      const random = seededRandom(AI_SEED);
+      const leads = Array.from({ length: 100 }, (__, i) => saeLead(dealt, `lead-${i}`, random));
+      expect(leads.filter((card) => card !== HONG_KONG)).toEqual([]);
+    },
+    TIME_LIMIT,
+  );
 });

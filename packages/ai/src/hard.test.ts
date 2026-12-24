@@ -4,7 +4,7 @@ import { legalAnswers, viewFor } from "@terminal-dusk/engine";
 import type { Decision, Side } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { hardAnswer } from "./hard.ts";
-import { mediumAnswer } from "./medium.ts";
+import { mediumAnswer, scoredAnswers } from "./medium.ts";
 import { seededRandom } from "./random.ts";
 import { newFirstDeckMapGame } from "./test/mapGames.ts";
 import { applyTo } from "./test/testGames.ts";
@@ -88,6 +88,28 @@ describe("the Hard tier", () => {
       const hard = hardAnswer(rules, view, decision.side, SMALL, seededRandom(seed), clockAfter(1));
       expect(hard).toEqual(mediumAnswer(rules, view, decision.side, SMALL, seededRandom(seed)));
     }
+  });
+
+  it("counts the time Medium's scoring takes: when that uses it all up, no playout starts", () => {
+    const { state, decision } = reach(4, cardChoice);
+    const view = viewFor(state, decision.side);
+    // Every random number drawn takes the whole budget: the scoring draws many, and so would a playout's guess.
+    const drawsOf = (run: (random: () => number, clock: () => number) => unknown): number => {
+      const random = seededRandom(8);
+      let draws = 0;
+      run(
+        () => {
+          draws++;
+          return random();
+        },
+        () => draws * SMALL.timeMs,
+      );
+      return draws;
+    };
+    const scoring = drawsOf((random) => scoredAnswers(rules, view, decision.side, SMALL, random));
+    expect(scoring).toBeGreaterThan(0);
+    const search = drawsOf((random, clock) => hardAnswer(rules, view, decision.side, SMALL, random, clock));
+    expect(search).toBe(scoring);
   });
 
   it("answers placeInfluence and realign as Medium does", () => {
