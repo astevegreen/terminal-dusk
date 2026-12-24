@@ -2,7 +2,7 @@
 // rules run on Medium's own guess (eventLook.ts), and so is a yes or no inside an event. The cards here are test cards.
 import { TEST_MAP_SCENARIO } from "@terminal-dusk/content";
 import { viewFor } from "@terminal-dusk/engine";
-import type { AnswerValue, CardId, Ruleset, Side, Step } from "@terminal-dusk/engine";
+import type { AnswerValue, CardId, GameEvent, Ruleset, Side, Step } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { mediumAnswer, scoredAnswers } from "./medium.ts";
 import { seededRandom } from "./random.ts";
@@ -203,24 +203,32 @@ describe("Medium weighs what a play's event does", () => {
     expect(loss).toBeLessThan(cost + 100);
   });
 
-  it("on the game's last play, wins without its own crisis when it can, though an intervention ends the game sooner", () => {
-    // SAE's own v5 has 4 points: placed one at a time, they reach the end four answers later than an intervention.
+  it("on the game's last play, wins by placing rather than with its own crisis, though that ends the game sooner", () => {
+    // SAE's own v5 has 4 points: placed one at a time, they reach the end answers later than an intervention.
     expect([card("v5").affiliation, card("v5").ops]).toEqual(["sae", 4]);
+    const crises = (events: GameEvent[]) =>
+      events.filter((e) => e.kind === "escalationCrisis" && e.side === "sae").length;
     for (let seed = 1; seed <= 4; seed++) {
-      const state = saeToPlay(seed, ["v5"]);
-      const { turns, playsPerTurn } = state.public;
+      const start = saeToPlay(seed, ["v5"]);
+      const { turns, playsPerTurn } = start.public;
       const last = { turn: turns, playsMade: 2 * playsPerTurn - 1, escalation: 5, score: 19 };
-      const asked = afterPlay({ ...state, public: { ...state.public, ...last } }, play("v5", "points"));
-      const menu = asked.public.pending[0]!;
-      expect("actions" in menu.options && menu.options.actions).toContain("intervene");
-      const scored = scoredAnswers(rules, viewFor(asked, "sae"), "sae", QUIET, seededRandom(seed))!;
-      const best = (bad: boolean) => {
-        const those = scored.filter(
-          ({ answer }) => (answer.kind === "chooseAction" && answer.action === "intervene") === bad,
-        );
-        return Math.max(...those.map((s) => s.score));
-      };
-      expect(best(false)).toBeGreaterThan(best(true));
+      let state = afterPlay({ ...start, public: { ...start.public, ...last } }, play("v5", "points"));
+      const { id: decisionId } = state.public.pending[0]!;
+      const scored = scoredAnswers(rules, viewFor(state, "sae"), "sae", QUIET, seededRandom(seed))!;
+      const withCrisis = scored.filter(({ answer }) => {
+        const after = applyTo(rules, state, { decisionId, side: "sae", value: answer });
+        return crises(after.events) > 0;
+      });
+      const placing = scored.find(({ answer }) => answer.kind === "chooseAction" && answer.action === "place")!;
+      expect(withCrisis.length).toBeGreaterThan(0);
+      for (const { score } of withCrisis) expect(placing.score).toBeGreaterThan(score);
+      while (state.public.status.kind === "active") {
+        const decision = state.public.pending[0]!;
+        const next = applyTo(rules, state, { decisionId: decision.id, side: "sae", value: picks(state, seed)! });
+        expect(crises(next.events)).toBe(0);
+        state = next.state;
+      }
+      expect(state.public.status).toMatchObject({ kind: "over", winner: "sae" });
     }
   });
 

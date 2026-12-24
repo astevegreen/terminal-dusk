@@ -62,17 +62,10 @@ export function outcomes(
   );
 }
 
-/** Whether the game's last play is being made: whatever is chosen in it, the end of the game follows. */
-export const inLastPlay = (pub: PublicState): boolean =>
-  pub.turn === pub.turns && pub.playsMade >= 2 * pub.playsPerTurn;
-
-/**
- * What `state` is worth to the look's side as it stands: the board (the score is in `charge`), and the game's end once it
- * is over, so of two answers that both win the one with the better board ranks first.
- */
+/** What `state` is worth to the look's side as it stands: the game's end, or the board (the score is in `charge`). */
 export function standing(look: Look, { public: pub }: Guessed): number {
-  const end = pub.status.kind === "over" ? endValue(pub.status.winner, look.side) : 0;
-  return end + boardValue(pub, look.side, look.weights);
+  if (pub.status.kind === "over") return endValue(pub.status.winner, look.side);
+  return boardValue(pub, look.side, look.weights);
 }
 
 /** The value of `value` on the spot, over its draws: what it does at once, the rest unlooked at. */

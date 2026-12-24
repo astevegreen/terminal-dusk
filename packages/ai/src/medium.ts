@@ -8,7 +8,7 @@ import { primeBonus } from "./command.ts";
 import { credibilityRisk, gapsCost } from "./credibility.ts";
 import { answerOps, namedCard } from "./easy.ts";
 import { boardValue } from "./evaluate.ts";
-import { eventLook } from "./eventLook.ts";
+import { eventLook, winToCome } from "./eventLook.ts";
 import { certainEventCrises, possibleEventCrises } from "./eventRest.ts";
 import { guessHidden } from "./guess.ts";
 import { drawBranches, unfixedDraw } from "./laterDraws.ts";
@@ -59,11 +59,12 @@ function afterValue(
   }
   const next = applied.value.state;
   const { status } = next.public;
-  if (status.kind === "over") return endValue(status.winner, side);
   // An answer that makes Escalation reach 6 (an intervention in a battleground) is a crisis for the side that gave it.
   // Its draw has moved the score already, so only the rest of its cost is charged (crisisBeyondScore).
   const crisisLoss =
     crisesOf(applied.value.events, side) * (CRISIS_ON_BOARD + crisisBeyondScore(state.public, side, weights));
+  // An answer that ends the game pays for its crisis too, so the same win without one ranks above it.
+  if (status.kind === "over") return endValue(status.winner, side) - crisisLoss;
   // A credibility gap this answer ran into at the turn's end is a loss, as is one it is heading for (credibility.ts).
   const gapLoss = gapsCost(applied.value.events, next.public, side, weights);
   const following = pendingFor(next, side);
@@ -179,10 +180,15 @@ export function scoredAnswers(
   const unnamed = (answer: AnswerValue): number => {
     if (look !== null || answer.kind === "pass") return 0;
     if (answer.kind !== "chooseAction") return afterValue(ruleset, state, side, answer, weights, 0);
-    if (answer.action === "techRace") return attemptValue(ruleset, view, hidden, side, weights);
     // An intervention draws from the side's own deck too: weigh every draw, not the one this guess put on top (A4).
     if (answer.action === "intervene") return drawnValue(ruleset, view, hidden, side, answer, weights, 1);
-    return afterValue(ruleset, state, side, answer, weights, 1);
+    const after =
+      answer.action === "techRace"
+        ? attemptValue(ruleset, view, hidden, side, weights)
+        : afterValue(ruleset, state, side, answer, weights, 1);
+    // A value past a crisis's counts the game's end already.
+    if ((weights.events ?? 0) === 0 || after > CRISIS_ON_BOARD) return after;
+    return after + winToCome(ruleset, state, side, answer, weights);
   };
   return legal.map((answer) => {
     const card = namedCard(ruleset, answer);
