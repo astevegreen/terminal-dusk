@@ -1,11 +1,12 @@
 // Which games against the AI are kept on the device, and how a saved one starts again (Continue game).
+import { firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import { describe, expect, it } from "vitest";
 import { appGames } from "../appGames.ts";
 import { memoryStore } from "../platform/storage.ts";
 import type { LocalMove } from "../transport/localMatch.ts";
-import { readAiGame } from "./savedGame.ts";
 import type { SavedAiGame } from "./savedGame.ts";
 import { vsAiOptions } from "./sessionOptions.ts";
+import { readSavedGame } from "./test/readSavedGame.ts";
 import { standInAi } from "./test/standInAi.ts";
 
 const setup = {
@@ -17,13 +18,14 @@ const setup = {
 const MOVES: LocalMove[] = [{ side: "lio", decisionId: "d1", expectedSeq: 0, value: { kind: "yesNo", yes: true } }];
 
 describe("saving a game against the AI", () => {
-  it("keeps a home menu game's moves with its seeds, side, difficulty and game", async () => {
+  it("keeps a home menu game's moves with its rules, seeds, side, difficulty and game", async () => {
     const store = memoryStore();
     const options = vsAiOptions("sae", { ...setup, game: appGames.futureGame, tier: "hard", store });
     options.onSave?.(MOVES);
-    const saved = await readAiGame(store);
+    const saved = await readSavedGame(store);
     expect(saved).toEqual({
       v: 1,
+      ruleset: firstDeckRuleset.id,
       game: "futureGame",
       human: "sae",
       tier: "hard",
@@ -46,7 +48,7 @@ describe("saving a game against the AI", () => {
     const options = vsAiOptions("lio", { ...setup, game: appGames.mapGame, store });
     options.onSave?.(MOVES);
     options.onSave?.(null);
-    expect(await readAiGame(store)).toBeNull();
+    expect(await readSavedGame(store)).toBeNull();
   });
 
   it.each([
@@ -76,6 +78,7 @@ describe("resuming a saved game against the AI", () => {
     const store = memoryStore();
     const saved: SavedAiGame = {
       v: 1,
+      ruleset: firstDeckRuleset.id,
       game: "mapGame",
       human: "lio",
       tier: "easy",
@@ -88,6 +91,6 @@ describe("resuming a saved game against the AI", () => {
     expect(options.aiSeed).toBe(77);
     expect(options.resume).toEqual(MOVES);
     options.onSave?.(MOVES);
-    expect((await readAiGame(store))?.gameSeed).toBe("saved-seed");
+    expect((await readSavedGame(store))?.gameSeed).toBe("saved-seed");
   });
 });

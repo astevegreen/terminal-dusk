@@ -246,7 +246,7 @@ type CardDef = {
   };
 };
 type Step =
-  | { op: 'addInfluence'; side: SideRef; where: CountrySelector; amount: Amount }
+  | { op: 'addInfluence' | 'removeInfluence'; side: Side; country: CountryId; amount: number }
   | { op: 'choose'; who: SideRef; decision: DecisionSpec; bind: VarName }
   | { op: 'if'; cond: Condition; then: Step[]; else?: Step[] }
   | { op: 'forEach'; over: FiniteSelector; bind: VarName; do: Step[] }

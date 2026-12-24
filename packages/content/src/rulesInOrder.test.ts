@@ -2,9 +2,11 @@
 // kind, so text that gave LIO's "2 less" to SAE, moved a discard to the other side, or swapped what happens under
 // "if" and "otherwise" would pass there. This check reads the text's numbers with their sides, in the order the text
 // says them, and compares that list with the effect's own, so each number is tied to its side and its branch:
-// points spent, Ops swings with their floors, Contingency draws and their thresholds, Escalation moves and discards.
+// points spent, Ops swings with their floors, Contingency draws and their thresholds, Escalation moves, discards and
+// fixed changes of influence.
 import { describe, expect, it } from "vitest";
 import { FIRST_DECK_CARDS } from "./firstDeckRules.ts";
+import { nameOf } from "./test/spendWords.ts";
 
 type Card = (typeof FIRST_DECK_CARDS)[number];
 type Step = Record<string, unknown>;
@@ -22,6 +24,7 @@ const PATTERN = new RegExp(
     /(\d+) or (more|less)/,
     /(raise|lower) escalation by (\d+)/,
     /(LIO|SAE) discards (\d+) cards?/,
+    /(add|remove) (\d+) (LIO|SAE) influence (?:in|from) ([^.;,()]+?)(?=[.;,()]| and |$)/,
     /[.;]/,
   ]
     .map((p) => p.source)
@@ -62,6 +65,8 @@ function textSays(rules: string): string[] {
       out.push({ said: `escalation ${/^lower/i.test(g[12]) ? -Number(g[13]) : Number(g[13])}` });
     } else if (g[14] !== undefined) {
       out.push({ said: `${SIDE[g[14]]} discards ${g[15]}` });
+    } else if (g[16] !== undefined) {
+      out.push({ said: `${SIDE[g[18]!]} influence ${/^add/i.test(g[16]) ? "+" : "-"}${g[17]} ${g[19]}` });
     } else unfloored = [];
   }
   return out.map((o) => o.said);
@@ -119,6 +124,10 @@ function effectSays(value: unknown): string[] {
   if (step.op === "drawContingency") return [`draw ${side}`];
   if (step.op === "escalate") return [`escalation ${String(step.by)}`];
   if (step.op === "discardFromHand") return [`${side} discards ${String(step.count)}`];
+  if (step.op === "addInfluence" || step.op === "removeInfluence") {
+    const sign = step.op === "addInfluence" ? "+" : "-";
+    return [`${side} influence ${sign}${String(step.amount)} ${nameOf(String(step.country))}`];
+  }
   if (step.op === "if") return ifSays(step);
   return Object.values(step).flatMap(effectSays);
 }
@@ -232,5 +241,36 @@ describe("each card's rules text gives each number to the right side, in the rig
     expect(agrees(changed, once)).toBe(false);
     const said = "SAE spends 1 point on actions";
     expect(agrees(changed, once.replace(said, `${said}; otherwise, ${said}`))).toBe(true);
+  });
+
+  // No real card has a fixed change of influence yet (#1106), so a made-up one proves the check.
+  it("fails a text that gives a fixed change of influence to the wrong side, country, amount or branch", () => {
+    const step = (op: string, side: string, country: string, amount: number) => ({ op, side, country, amount });
+    const effect = [
+      step("addInfluence", "lio", "poland", 2),
+      { op: "drawContingency", side: "lio", bind: "d" },
+      {
+        op: "if",
+        cond: { op: "atLeast", var: "d", value: 4 },
+        then: [step("removeInfluence", "sae", "ukraine", 1)],
+        else: [step("addInfluence", "sae", "belarus", 1)],
+      },
+    ];
+    const made = { ...card("e1-lio-002"), effect } as unknown as Card;
+    const rules =
+      "Add 2 LIO influence in Poland. Draw from LIO's Contingency deck. If the result is 4 or more, remove 1 SAE " +
+      "influence from Ukraine; otherwise, add 1 SAE influence in Belarus.";
+    expect(textSays(rules)).toEqual(effectSays(effect));
+    const wrong = [
+      swapSides(rules),
+      rules.replace("Poland", "Romania"),
+      rules.replace("Add 2", "Add 1"),
+      rules.replace(
+        "remove 1 SAE influence from Ukraine; otherwise, add 1 SAE influence in Belarus",
+        "add 1 SAE influence in Belarus; otherwise, remove 1 SAE influence from Ukraine",
+      ),
+      rules.replace("Add 2 LIO influence in Poland. ", ""),
+    ];
+    for (const text of wrong) expect(agrees(made, text), text).toBe(false);
   });
 });

@@ -242,6 +242,8 @@ describe("the cards' player text (#917)", () => {
     const DOES = new Set([
       "spendPoints",
       "escalate",
+      "addInfluence",
+      "removeInfluence",
       "modifier",
       "trigger",
       "marker",
