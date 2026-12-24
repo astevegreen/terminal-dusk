@@ -35,7 +35,7 @@ function beforeDraw(state: PublicState, side: Side, country: CountryId, points: 
 }
 
 /** What a side can know before it intervenes: the lowest draw with a result above 0 (1 when any draw has one), or null
- *  when no card of its Contingency deck is that high; and whether the rise in Escalation would be its own crisis. */
+ *  when the next draw can't be that high; and whether the rise in Escalation would be its own crisis. */
 export type InterventionPreview = { draw: number | null; crisis: boolean };
 
 /** Previews `side` intervening in `country` with `points` as the state is now. Reads only the public state: the numbers
@@ -47,7 +47,10 @@ export function interventionPreview(
   points: number,
 ): InterventionPreview {
   const draw = Math.max(1, 1 - beforeDraw(state, side, country, points).known);
-  const reachable = state.contingency[side].cards.some((n) => n >= draw);
+  const { cards, left } = state.contingency[side];
+  // A 1 set aside for a second draw (Resilient institutions) can leave two cards, which reshuffles the whole deck.
+  const next = left.length === 3 && left.includes(1) ? cards : left;
+  const reachable = next.some((n) => n >= draw);
   return {
     draw: reachable ? draw : null,
     crisis: isBattleground(state, country) && state.escalation === ESCALATION_MAX - 1,

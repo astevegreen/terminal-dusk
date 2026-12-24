@@ -28,6 +28,30 @@ function changeText(changes: readonly [Side, number][]): string {
 /** The events told in the game log's own words: a draw, and what a card did beyond the map. */
 const TOLD: ReadonlySet<GameEvent["kind"]> = new Set(["contingencyDrawn", "techRaceAttempted", "cardsDiscarded"]);
 
+/** How many draws each result settles: its own line tells them, so the draws have none. */
+const DRAWS_FOR: Partial<Record<GameEvent["kind"], number>> = {
+  intervened: 1,
+  techRaceAttempted: 1,
+  escalationCrisis: 1,
+  realigned: 2,
+};
+
+/** The draws in `trail` that a later result settled, with any 1 that an ability set aside before one of them. */
+function settledDraws(trail: readonly GameEvent[]): ReadonlySet<GameEvent> {
+  const settled = new Set<GameEvent>();
+  trail.forEach((result, at) => {
+    let left = DRAWS_FOR[result.kind] ?? 0;
+    for (let i = at - 1; i >= 0 && left > 0; i--) {
+      const event = trail[i]!;
+      if (event.kind !== "contingencyDrawn" || settled.has(event)) continue;
+      settled.add(event);
+      const before = trail.slice(0, i).findLast((e) => e.kind !== "contingencyDeckReshuffled");
+      if (before?.kind !== "abilityRedraw") left -= 1;
+    }
+  });
+  return settled;
+}
+
 /** An event of `side`'s move as a line of its own, or null when it has none. */
 function eventLine(event: GameEvent, side: Side, names: GameNames): string | null {
   if (event.kind === "intervened") {
@@ -49,18 +73,18 @@ function eventLine(event: GameEvent, side: Side, names: GameNames): string | nul
 
 const possessive = (name: string): string => (name.endsWith("s") ? `${name}'` : `${name}'s`);
 
-/** One cause in the move: a card played, a card's reaction, or neither (the lead card), with what followed from it. */
+/** One cause in the move: a card played, a card's reaction (or several, fired together), or neither (the lead card), with what followed from it. */
 type Part = {
   played: Extract<GameEvent, { kind: "cardPlayed" }> | null;
-  reaction: CardId | null;
+  reactions: Extract<GameEvent, { kind: "triggerFired" }>[];
   spent: number | null;
   /** Influence placed, by country, in the order first touched. */
   placed: Map<CountryId, number>;
   lines: string[];
 };
-const part = (played: Part["played"], reaction: CardId | null = null): Part => ({
+const part = (played: Part["played"], reactions: Part["reactions"] = []): Part => ({
   played,
-  reaction,
+  reactions,
   spent: null,
   placed: new Map(),
   lines: [],
@@ -68,20 +92,24 @@ const part = (played: Part["played"], reaction: CardId | null = null): Part => (
 const isEmpty = (p: Part): boolean =>
   p.played === null && p.spent === null && p.placed.size === 0 && p.lines.length === 0;
 
-/** What `side` did in `trail`, one part for each cause; a reaction that did nothing is left out. */
+/** What `side` did in `trail`, one part for each cause; a reaction that did nothing is left out. Reactions fired
+ *  together share a part: the game says all their names first, and nothing then says which of them did what. */
 function partsOf(trail: readonly GameEvent[], side: Side, names: GameNames): Part[] {
   const first = part(null);
   const parts: Part[] = [first];
   let now = first;
+  const settled = settledDraws(trail);
   for (const event of trail) {
     const by = actedBy(event);
     if (by !== undefined && by !== side) continue;
-    if (event.kind === "cardPlayed" || event.kind === "triggerFired") {
-      now = event.kind === "cardPlayed" ? part(event) : part(null, event.source);
+    if (event.kind === "triggerFired" && isEmpty(now) && now.reactions[0]?.hook === event.hook) {
+      now.reactions.push(event);
+    } else if (event.kind === "cardPlayed" || event.kind === "triggerFired") {
+      now = event.kind === "cardPlayed" ? part(event) : part(null, [event]);
       parts.push(now);
     } else if (event.kind === "pointsSpent") now.spent = (now.spent ?? 0) + event.amount;
     else if (event.kind === "influencePlaced") now.placed.set(event.country, (now.placed.get(event.country) ?? 0) + 1);
-    const line = eventLine(event, side, names);
+    const line = settled.has(event) ? null : eventLine(event, side, names);
     if (line !== null) now.lines.push(line);
   }
   const told = parts.filter((p) => !isEmpty(p));
@@ -89,12 +117,14 @@ function partsOf(trail: readonly GameEvent[], side: Side, names: GameNames): Par
 }
 
 /** A part's first line: its cause, and the influence it placed. */
-function headOf({ played, reaction, spent, placed }: Part, side: Side, lead: CardId | null, names: GameNames): string {
+function headOf({ played, reactions, spent, placed }: Part, side: Side, lead: CardId | null, names: GameNames): string {
   const name = SIDE_NAME[side];
   const where = [...placed].map(([id, amount]) => `${names.country(id)} +${amount}`).join(", ");
   const end = where === "" ? "." : `: ${where}.`;
   if (played !== null) return `${name} ${playedText(names.card(played.card), played.as, spent ?? undefined)}${end}`;
-  if (reaction !== null) return `${possessive(names.card(reaction))} reaction${end}`;
+  const reacted = reactions.map((r) => names.card(r.source));
+  if (reacted.length === 1) return `${possessive(reacted[0]!)} reaction${end}`;
+  if (reacted.length > 1) return `Reactions (${reacted.join(", ")})${end}`;
   if (lead !== null) return `${name}'s lead card, ${names.card(lead)}${end}`;
   return spent === null ? `${name}'s move${end}` : `${name} ${playedText(null, "points", spent)}${end}`;
 }

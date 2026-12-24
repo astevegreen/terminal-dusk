@@ -2,6 +2,7 @@
 // preview must agree with what the intervention then does. Test map (test/map.ts): charlie is a battleground of
 // stability 3, echo has stability 1 and SAE's 3 influence.
 import { describe, expect, it } from "vitest";
+import { copyState } from "./copy.ts";
 import { interventionPreview } from "./index.ts";
 import type { CountryId, GameState } from "./index.ts";
 import { intervene } from "./intervening.ts";
@@ -15,7 +16,7 @@ const FULL = [1, 2, 3, 4, 5, 6];
 
 /** The result of LIO's intervention with `points` in `country` when it draws `draw`, and whether it was a crisis. */
 function played(start: GameState, country: CountryId, points: number, draw: number) {
-  const state = structuredClone(nextDraw(start, "lio", draw));
+  const state = copyState(nextDraw(start, "lio", draw));
   const events: Parameters<typeof intervene>[4] = [];
   intervene(state, "lio", country, points, events);
   const done = events.find((e) => e.kind === "intervened")!;
@@ -33,6 +34,23 @@ describe("interventionPreview", () => {
       const { draw } = interventionPreview(start.public, "lio", country, points);
       expect(draw, `${points} points`).toBe(works[0] ?? null);
     }
+  });
+
+  it("says no draw works once every number high enough is out of the deck, unless a redraw could bring them back", () => {
+    const start = mapGame();
+    const holding = (left: number[]) =>
+      interventionPreview(
+        { ...start.public, contingency: { ...start.public.contingency, lio: { cards: FULL, left } } },
+        "lio",
+        "charlie",
+        3,
+      ).draw;
+    // Charlie needs 4 with 3 points.
+    expect(holding([1, 2, 3, 4])).toBe(4);
+    expect(holding([1, 2, 3, 3])).toBeNull();
+    // A 1 set aside would leave two cards, so the whole deck comes back before the second draw.
+    expect(holding([1, 2, 3])).toBe(4);
+    expect(holding([2, 3, 3])).toBeNull();
   });
 
   it("counts the tech race's +1 for the side that holds AI, and only for it", () => {

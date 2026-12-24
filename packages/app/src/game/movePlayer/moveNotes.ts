@@ -4,6 +4,7 @@ import type { CardId, CountryId } from "@terminal-dusk/engine";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { eraText, mapNames } from "../../displayText.ts";
 import type { Label } from "../../displayText.ts";
+import { actorAt } from "./moveActor.ts";
 import { beatNow, playing } from "./moveQueue.ts";
 import type { MoveRecord, MoveState } from "./moveQueue.ts";
 import { moveSummary } from "./moveSummary.ts";
@@ -26,13 +27,14 @@ type Recap = { lines: readonly string[]; key: string };
 
 /**
  * The recap of the rival's last move, which stays while the player acts, until they tap it away (owner, 24 Dec 2026) or
- * the rival's next move plays. `replay` is what "Show again" does, or null where there is nothing to show again; only
+ * the rival's next move has played; it is not there while the rival's own events play. `replay` is what "Show again" does, or null where there is nothing to show again; only
  * the move just shown can be, so it goes once the player has acted.
  */
 export function useMoveSummary(state: MoveState, replay: (() => void) | null, label: Label): MoveSummaryValue | null {
   const { shown, trail, move, ownPlay } = state;
   const beat = beatNow(state);
-  const rivalPlays = beat !== undefined && !beat.own;
+  const events = state.queue[0]?.frame.events ?? [];
+  const rivalPlays = beat !== undefined && !beat.own && actorAt(events, beat.index) !== shown.viewer;
   const hidden = playing(state) || state.walk;
   const live = useMemo((): Recap | null => {
     if (hidden) return null;
@@ -44,7 +46,6 @@ export function useMoveSummary(state: MoveState, replay: (() => void) | null, la
   const [closed, setClosed] = useState<string | null>(null);
   // Set while drawing, only when they differ, so nothing waits for an effect (see useLogOutline).
   if (live !== null && live.key !== last?.key) setLast(live);
-  else if (rivalPlays && last !== null) setLast(null);
   const recap = rivalPlays || state.walk ? null : (live ?? last);
   const again = live === null || move === null ? null : replay;
   return useMemo(() => {

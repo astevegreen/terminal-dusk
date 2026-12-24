@@ -234,6 +234,29 @@ describe("the summary of the rival's move (#892)", () => {
     expect(summary()?.textContent).not.toBe(SUMMARY);
   });
 
+  it("stays while the player's own intervention plays, whose draw comes first and names no side", async () => {
+    const move = await rivalMoves();
+    await tap(page.querySelector('[data-testid="move-skip"]'));
+    const drawn: GameEvent = { kind: "contingencyDrawn", visibility: "public", deck: "lio", value: 5 };
+    const hit: GameEvent = {
+      kind: "intervened",
+      visibility: "public",
+      side: "lio",
+      country: "e1",
+      stability: 1,
+      points: 1,
+      draw: 5,
+      result: 4,
+      removed: 3,
+      added: 1,
+    };
+    await render(screenAt(speedAt("normal"), moved(move, [drawn, hit])));
+    expect(lineNow()).not.toBeNull();
+    expect(summary()?.textContent).toBe(SUMMARY);
+    for (let beat = 0; beat < 4; beat++) await wait(1500);
+    expect(summary()?.textContent).toBe(SUMMARY);
+  });
+
   it("is never there for the player's own move", async () => {
     const start = quiet();
     await render(screenAt(speedAt("instant"), start));

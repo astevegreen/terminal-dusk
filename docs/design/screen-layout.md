@@ -304,8 +304,9 @@ Claude's choices, not the owner's words (Decision (architect) on #885):
   result still plays, and that result was lost (playtest round 3).
 - A recap of the rival's move stays until the player taps it away or the rival moves again (owner, 24 Dec 2026, in chat,
   who approved it with the move speed unchanged). It has one line for each cause: each card played, with its points or its
-  event and every country it changed ("SAE played Golden Shield for its event: Mexico +1."), each reaction, and each
-  intervention or realignment with its draw ("Intervened in Poland, drew 2: LIO -1, SAE +2."). "Show again" beside it
+  event and every country it changed ("SAE played Golden Shield for its event: Mexico +1."), each reaction
+  (reactions that fire together share a line, "Reactions (Golden Shield, Open Markets): Mexico +1."), and each
+  intervention with its draw or realignment with its totals ("Intervened in Poland, drew 2: LIO -1, SAE +2."). "Show again" beside it
   plays the move again. On a phone it
   stands in the empty strip at the map's left, under the map tools, and scrolls inside itself when long: it covers no
   country or details box and takes no height from the map. In the list view, beside the chips' row under a yes/no's card (one line high, scrolling), or with the folded card, the answers and

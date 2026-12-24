@@ -109,6 +109,57 @@ describe("the summary of the rival's move", () => {
     ]);
   });
 
+  it("tells the draws behind an intervention, a realignment and a crisis once, with their result", () => {
+    const draw = (deck: "lio" | "sae" | "world", value: number): GameEvent => ({
+      kind: "contingencyDrawn",
+      visibility: "public",
+      deck,
+      value,
+    });
+    const hit: GameEvent = {
+      kind: "intervened",
+      visibility: "public",
+      side: "sae",
+      country: "pl",
+      stability: 1,
+      points: 3,
+      draw: 2,
+      result: 3,
+      removed: 1,
+      added: 2,
+    };
+    const reshuffled: GameEvent = { kind: "contingencyDeckReshuffled", visibility: "public", deck: "sae" };
+    const crisis: GameEvent = { kind: "escalationCrisis", visibility: "public", side: "sae", value: 4 };
+    expect(
+      moveSummary(
+        [card("s3", "points"), spent(3), draw("sae", 2), reshuffled, hit, draw("sae", 4), crisis],
+        "lio",
+        names,
+      ),
+    ).toEqual([
+      "SAE played Pipeline Deal for 3 points.",
+      "Intervened in Poland, drew 2: LIO -1, SAE +2.",
+      "Crisis: SAE drew 4.",
+    ]);
+    const realigned: GameEvent = {
+      kind: "realigned",
+      visibility: "public",
+      side: "sae",
+      country: "ua",
+      totals: { lio: 1, sae: 4 },
+      loser: "lio",
+      removed: 2,
+    };
+    // LIO's 1 is set aside and drawn again; the World draw before it is the card's own and keeps its line.
+    const again: GameEvent = { kind: "abilityRedraw", visibility: "public", side: "lio", deck: "lio", setAside: 1 };
+    const trail = [spent(1), draw("world", 6), draw("lio", 1), again, draw("lio", 1), draw("sae", 4), realigned];
+    expect(moveSummary(trail, "lio", names)).toEqual([
+      "SAE played for 1 point.",
+      "A contingency was drawn from the World deck: 6.",
+      "Realigned Ukraine, 4 to 1: LIO -2.",
+    ]);
+  });
+
   it("names the lead card, and a card whose reaction acted", () => {
     expect(moveSummary([spent(2), placed("pl")], "lio", names, false, "s3")).toEqual([
       "SAE's lead card, Pipeline Deal: Poland +1.",
@@ -117,6 +168,25 @@ describe("the summary of the rival's move", () => {
     expect(moveSummary([card("s3", "points"), spent(1), placed("pl"), fired, placed("ua")], "lio", names)).toEqual([
       "SAE played Pipeline Deal for 1 point: Poland +1.",
       "Open Markets' reaction: Ukraine +1.",
+    ]);
+  });
+
+  it("names every reaction fired together, since nothing says which of them did what", () => {
+    const fired = (source: string, hook: "turnEnd" | "cardPlayed" = "turnEnd"): GameEvent => ({
+      kind: "triggerFired",
+      visibility: "public",
+      source,
+      hook,
+    });
+    const move = [card("s3", "points"), spent(1), placed("pl")];
+    expect(moveSummary([...move, fired("l2"), fired("s3"), placed("ua")], "lio", names)).toEqual([
+      "SAE played Pipeline Deal for 1 point: Poland +1.",
+      "Reactions (Open Markets, Pipeline Deal): Ukraine +1.",
+    ]);
+    // Fired at different moments, the first did nothing.
+    expect(moveSummary([...move, fired("l2", "cardPlayed"), fired("s3"), placed("ua")], "lio", names)).toEqual([
+      "SAE played Pipeline Deal for 1 point: Poland +1.",
+      "Pipeline Deal's reaction: Ukraine +1.",
     ]);
   });
 

@@ -34,6 +34,11 @@ export const firstActor = (events: readonly GameEvent[]): Side | undefined => {
   return undefined;
 };
 
+/** The side acting at the event `index` of `events`: the last one to act by then, or, when nobody has, the one the
+ *  events lead to (a draw names no side, and comes before the intervention it is for). */
+export const actorAt = (events: readonly GameEvent[], index: number): Side | undefined =>
+  actor(events.slice(0, index + 1)) ?? firstActor(events);
+
 /** The kinds that make a side's move, as against the draws and markers around it. */
 export const MOVE_KINDS: ReadonlySet<GameEvent["kind"]> = new Set([
   "cardPlayed",
