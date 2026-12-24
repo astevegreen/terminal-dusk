@@ -4,6 +4,7 @@
 // New game then asks for a side); an online game waiting on the player's move opens that game; and a game played
 // from the home menu is kept on the device, so there is one to continue. The AI and the online game screen are stood
 // in for.
+import { firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { App } from "./App.tsx";
 import { appGames } from "./appGames.ts";
@@ -12,7 +13,8 @@ import type { SignIn } from "./online/signIn.ts";
 import { OTHER, PLAYER, TOKEN, createFakeLobby } from "./online/test/fakeLobby.ts";
 import { memoryStore } from "./platform/storage.ts";
 import { settle, testScreen } from "./test/screen.ts";
-import { readAiGame, saveAiGame } from "./vsAi/savedGame.ts";
+import { saveAiGame } from "./vsAi/savedGame.ts";
+import { readSavedGame } from "./vsAi/test/readSavedGame.ts";
 import type { SavedAiGame } from "./vsAi/savedGame.ts";
 import { VsAiScreen, OnlineScreen } from "./lazyScreens.tsx";
 import { preloadOnly } from "./test/preloadOnly.ts";
@@ -46,6 +48,7 @@ const signIn = {
 
 const SAVED: SavedAiGame = {
   v: 1,
+  ruleset: firstDeckRuleset.id,
   game: "freeMapGame",
   human: "sae",
   tier: "hard",
@@ -103,7 +106,7 @@ describe("the home menu's Continue game", () => {
     await render(app(store));
     await press("Play the free game: The Thaw (Era 1)");
     await press("Play as LIO");
-    const saved = await readAiGame(store);
+    const saved = await readSavedGame(store);
     expect(saved?.game).toBe("freeMapGame");
     expect(saved?.human).toBe("lio");
   });
