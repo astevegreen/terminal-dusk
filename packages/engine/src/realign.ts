@@ -9,6 +9,7 @@
 import { drawContingency } from "./contingency.ts";
 import { newRealignDecision } from "./decisions.ts";
 import { controller, realignTargets, removeInfluence } from "./influence.ts";
+import { within } from "./spendLimit.ts";
 import { NETWORKS, techHolds } from "./techRace.ts";
 import { otherSide } from "./types.ts";
 import type { CountryId, EngineError, Frame, GameEvent, GameState, PublicState, Realigned, Side } from "./types.ts";
@@ -31,10 +32,10 @@ export function realignBonus(state: PublicState, side: Side, country: CountryId)
 
 /**
  * Asks `side` for the country of its next attempt, with `attempts` left, while the rival has influence
- * somewhere; otherwise clears the pending decision and moves the frame past its spendPoints step.
+ * somewhere the step's limit leaves open (spendLimit.ts); otherwise clears the pending decision and moves the frame past its spendPoints step.
  */
 export function offerRealign(state: GameState, frame: Frame, side: Side, attempts: number): "ran" | "paused" {
-  const targets = realignTargets(state.public, side);
+  const targets = targetsNow(state, frame, side);
   if (attempts > 0 && targets.length > 0) {
     state.public.pending = [newRealignDecision(state.meta.seq, side, attempts, targets)];
     return "paused";
@@ -62,12 +63,19 @@ export function resumeRealign(state: GameState, country: CountryId | null, event
     offerRealign(state, frame, side, 0);
     return null;
   }
-  if (!realignTargets(state.public, side).includes(country)) {
+  if (!targetsNow(state, frame, side).includes(country)) {
     return invalidProgram("The rival has no influence there to realign.");
   }
   realign(state, side, country, events);
   offerRealign(state, frame, side, decision.options.attempts - 1);
   return null;
+}
+
+/** The countries `side` may realign in now, inside the limit of the spendPoints step `frame` is at. */
+function targetsNow(state: GameState, frame: Frame, side: Side): CountryId[] {
+  const step = frame.steps[frame.next];
+  const targets = realignTargets(state.public, side);
+  return step?.op === "spendPoints" ? within(state.public, step, targets) : targets;
 }
 
 /** One attempt by `side` in `country`: both draws, both totals, and the loser's influence lowered. */

@@ -1,15 +1,34 @@
 // The types of spending points on the action menu: placing influence (R16a), intervening (R16b) and the menu
 // itself, which also offers realigning (R16c; its own types are in realignTypes.ts) (docs/design/map-and-points.md,
 // "Influence" and "Points and actions"). types.ts re-exports them, so index.ts exports the same names.
-import type { CountryId } from "./mapTypes.ts";
+import type { CountryId, RegionId } from "./mapTypes.ts";
 import type { Side } from "./types.ts";
 
 /**
  * What a placeInfluence decision allows: `points` still to spend, and `countries`, the countries the side could
  * place in when the play started, in the map's order. That list stays fixed for the whole play (owner, 26 Oct,
- * #315 option a). All of it is public: the map and influence are.
+ * #315 option a), except that `oncePerCountry` drops each country from it once used. `flatCost`: each influence costs 1,
+ * a country the rival controls too. Both are set only by a card's step that says so (SpendLimit), never false. All of
+ * it is public: the map and influence are.
  */
-export type PlaceOptions = { points: number; countries: CountryId[] };
+export type PlaceOptions = { points: number; countries: CountryId[] } & PlaceRule;
+
+/** How a `placeOnly` spend may change its placings (spendLimit.ts); absent for a plain spend. */
+export type PlaceRule = { flatCost?: true; oncePerCountry?: true };
+
+/** Where a card's spendPoints step may spend: in the countries of the named regions, or in the named countries. */
+export type SpendLimit = { regions: RegionId[] } | { countries: CountryId[] };
+
+/** The spendPoints step (types.ts, Step): its limits are read in spendLimit.ts. */
+export type SpendStep = {
+  op: "spendPoints";
+  side: Side;
+  amount: number;
+  in?: SpendLimit;
+  placeOnly?: true;
+  play?: true;
+  cardPoints?: true;
+} & PlaceRule;
 
 /**
  * A choice on the action menu. All of a play's points go to one action (owner, 26 Oct, #316): placing influence,
@@ -38,7 +57,8 @@ export type ActionAnswer =
  */
 export type PointsSpent = { kind: "pointsSpent"; visibility: "public"; side: Side; amount: number };
 
-/** One influence placed: `side` put 1 influence in `country` for `cost` points (2 where the rival controlled it). */
+/** One influence placed: `side` put 1 influence in `country` for `cost` points (2 where the
+ *  rival controlled it, unless the step's cost was flat). */
 export type InfluencePlaced = {
   kind: "influencePlaced";
   visibility: "public";
