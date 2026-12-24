@@ -60,7 +60,7 @@ Europe, so moving it can be the reason for an answer.
 **The board test.** All 29 cards were then played on boards from 24 new games between two Medium players: 72 openings and
 288 later plays, with both sides choosing for the best result. Where a choice below says "on the boards", it gives the
 share of leads on which that answer was better; on the rest the two were about equal, or it hung on the rival's answer. The
-range is over three ways of valuing a board. The two counts can disagree: 3 influence in one named country is worth 3 above,
+range is over three ways of valuing a board. The two counts can disagree: 3 influence in one named battleground is worth 3 above,
 but on many boards it changes nothing. The test stops right after the card, and doesn't count a drop in Escalation, the
 Credibility duty or a Lasting tag's later use.
 
@@ -401,7 +401,7 @@ natural lead cards, and good plays when the board suits the side that holds one.
 - **Design:** Wait, and shape the map last, or take the same points at once and use them for anything.
 - **Playable:** `ask both "Commit to the targets?" -> v; if yes v[lio] { on turnEnd { spend lio 3 } } else { spend lio 3 }; if yes v[sae] { on turnEnd { spend sae 3 } } else { spend sae 3 }`
 - **Card text:** Both sides secretly choose whether to commit to the targets. Commit: at the end of the turn, that side gets 3 points for placing influence. Refuse: that side gets 3 points to use on one action now.
-- **The choice (both):** commit +2.55 at the end of the turn; refuse +3.5 now, for anything. On the boards, "commit" was still better on 39 to 65% of leads and "refuse" on 10 to 24%, as the last influence of a turn can't be answered. "Commit" wins on an era's last turn, just before the regions score. "Refuse" wins when a country must be taken back now, or when the points are needed for interventions, which the board test didn't count.
+- **The choice (both):** commit +2.55 at the end of the turn; refuse +3.5 now, for anything. On the boards, "commit" was still better on 39 to 65% of leads and "refuse" on 10 to 24%, as the last influence of a turn can't be answered. "Commit" wins on an era's last turn, just before the regions score. "Refuse" wins when a country must be taken back now, or when the points are needed for Credibility, which the board test didn't count.
 - **Points:** even.
 - **History:** The Kyoto Protocol was adopted on 11 December 1997 and entered into force on 16 February 2005. The United States signed it in 1998 but never ratified it.
 - **Theme:** climate
