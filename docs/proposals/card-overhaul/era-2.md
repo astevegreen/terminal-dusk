@@ -442,7 +442,7 @@ happen, so a neutral event is seen most on a card with few Ops.
 
   The right answer depends on the rival's on about 15 of the 24 boards at Escalation 4. LIO wants to do what SAE does, and SAE wants to differ. An envoy wins when Pakistan is open or would decide the region: alone, 2 influence take it, and against a rival's envoy they keep it open. Staying out wins when Pakistan is settled, or when 1 point takes or flips a country elsewhere. At Escalation 5 the side that played the card can always send an envoy to avoid the crisis, but its rival knows that and can leave it to do so.
 
-- **Points:** even at Escalation 4. At 5 it costs the side that plays it, LIO most.
+- **Points:** even. At Escalation 5 the side that plays it all but has to send an envoy, which costs it about nothing.
 - **History:** From 26 to 29 November 2008 ten gunmen from Lashkar-e-Taiba, a group based in Pakistan, attacked Mumbai and killed 166 people. India did not strike back. American and Chinese envoys travelled to the region in December to calm both governments.
 - **Theme:** proxy wars
 - **Why it is new:** the owner asked for it. Pakistan is a battleground in Era 2.
