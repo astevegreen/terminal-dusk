@@ -61,6 +61,7 @@ export function RegionHeader({
                   type="button"
                   className="dm-head-why"
                   aria-label="Why is this region closed?"
+                  aria-haspopup="dialog"
                   onClick={() => askOpen(document, "escalation")}
                 />
               )}

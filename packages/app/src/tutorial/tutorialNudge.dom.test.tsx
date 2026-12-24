@@ -73,6 +73,18 @@ describe("the tutorial nudge", () => {
     expect(button(NUDGE)).toBeUndefined();
   });
 
+  it("stays away when the store answers only after the tutorial has opened", async () => {
+    const late = Promise.withResolvers<string | null>();
+    const store = memoryStore();
+    await open({ ...store, get: (key) => (key === PLAYED_KEY ? late.promise : store.get(key)) });
+    await press("Tutorial");
+    late.resolve(null);
+    await settle();
+    await press("Leave the tutorial");
+    await press(FREE);
+    expect(button(NUDGE)).toBeUndefined();
+  });
+
   it("says nothing where nothing can be kept, or it would come back for ever", async () => {
     await open();
     await press(FREE);

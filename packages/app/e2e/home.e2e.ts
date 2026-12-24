@@ -121,6 +121,15 @@ for (const name of AI_ENTRIES.slice(2)) {
     expect(back.height).toBeGreaterThanOrEqual(44);
     expect(back.width).toBeGreaterThanOrEqual(44);
     await shoot(page, testInfo, "769", "side-picker");
+    // The nudge to the tutorial (tutorialNudge.tsx) fits here and on a phone held upright.
+    const nudge = entry(page, "Play the tutorial first");
+    for (const size of [page.viewportSize()!, { width: 375, height: 667 }]) {
+      await page.setViewportSize(size);
+      await expect(nudge).toBeInViewport({ ratio: 1 });
+      const at = await box(nudge);
+      expect(at.height).toBeGreaterThanOrEqual(44);
+      expect(at.width).toBeGreaterThanOrEqual(44);
+    }
     await entry(page, "Back").click();
     await expect(panel(page)).toBeVisible();
   });

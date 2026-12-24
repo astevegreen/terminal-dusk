@@ -20,9 +20,12 @@ function ExplainInner({ what, lines }: Readonly<{ what: Explained; lines: readon
   const wrap = useRef<HTMLDivElement | null>(null);
   // Where the keyboard was when the panel opened: the button, or a region on the map whose "closed" was tapped.
   const from = useRef<Element | null>(null);
+  const close = useRef<HTMLButtonElement | null>(null);
+  const [asked, setAsked] = useState(false);
   const panelId = useId();
-  const show = (): void => {
+  const show = (byAsking: boolean): void => {
     from.current = document.activeElement;
+    setAsked(byAsking);
     setOpen(true);
   };
   const back = (): void => {
@@ -31,7 +34,11 @@ function ExplainInner({ what, lines }: Readonly<{ what: Explained; lines: readon
     else button.current?.focus();
   };
   useDismiss(what, open, () => setOpen(false), back, wrap);
-  useEffect(() => onAskedOpen(document, what, show), [what]);
+  useEffect(() => onAskedOpen(document, what, () => show(true)), [what]);
+  // Opened from the map, far from the button: the keyboard goes to the panel, so a screen reader reads it out.
+  useEffect(() => {
+    if (open && asked) close.current?.focus();
+  }, [open, asked]);
   const title = TITLE[what];
   return (
     <div ref={wrap} className="explain">
@@ -43,7 +50,7 @@ function ExplainInner({ what, lines }: Readonly<{ what: Explained; lines: readon
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={panelId}
-        onClick={() => (open ? setOpen(false) : show())}
+        onClick={() => (open ? setOpen(false) : show(false))}
       />
       {open && (
         <dialog open id={panelId} aria-label={title} className="explain-panel">
@@ -52,6 +59,7 @@ function ExplainInner({ what, lines }: Readonly<{ what: Explained; lines: readon
             <p key={line}>{line}</p>
           ))}
           <button
+            ref={close}
             type="button"
             className="explain-close"
             onClick={() => {

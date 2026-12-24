@@ -150,7 +150,7 @@ different platforms."
 After the sixth round of AI playthroughs (`docs/playtests/2026-12-24-round-6.md`, questions 2 and 4) the owner said
 "Do all three", which includes both of these.
 
-- **Tap to explain.** A tap on a piece of the board says in a few plain sentences what it means, at any time in any
+- **Tap to explain.** A tap on a piece of the board says in one to three plain sentences what it means, at any time in any
   game:
   - the score track (with the most an era's scoring can move it), Escalation (what closes at which level, and the
     crisis) and Credibility each open a panel under the status strip, like the tech race's. The turn, era and

@@ -1,6 +1,6 @@
 // Tap to explain (owner, 24 Dec 2026), at 844x390 and 1280x800 (the two projects) and on a phone held upright: the
 // score track, Escalation and Credibility each open a panel that is whole on the screen with nothing in it to scroll,
-// no button lies over another's middle, "closed" on the map opens Escalation's by finger and by mouse alike, and a
+// no button lies over another's middle, "closed" on the map opens Escalation's by finger and by mouse, and a
 // number deck's list says what it is for. Set EXPLAIN_SHOTS to a folder to save each open panel.
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
@@ -59,7 +59,7 @@ test("each piece of the strip says what it means in a panel that fits", async ({
   await checkPanels(page);
 });
 
-test('"closed" on the map says why, with a mouse and with a finger, and does not zoom', async ({ page }) => {
+test('"closed" on the map says why to a mouse, and does not zoom', async ({ page }) => {
   const map = await startSixRegionGame(page, 1);
   await map.getByRole("button", { name: "Whole map", exact: true }).click();
   await closeFirst(page);
@@ -67,11 +67,43 @@ test('"closed" on the map says why, with a mouse and with a finger, and does not
   await tag.click();
   await expect(panel(page, "Escalation")).toContainText("Eastern Europe and Central Asia closes at 3");
   await shoot(page, "closed");
-  await panel(page, "Escalation").getByRole("button", { name: "Close" }).click();
-  await expect(panel(page, "Escalation")).toBeHidden();
-  await tag.dispatchEvent("click", { pointerType: "touch" });
-  await expect(panel(page, "Escalation")).toBeVisible();
   await expect(page.locator(".dm-world")).toHaveAttribute("data-whole", "true");
+});
+
+test.describe("with a finger", () => {
+  test.use({ hasTouch: true });
+  test('a tap just below the small word "closed" says why too, and does not zoom', async ({ page }) => {
+    const map = await startSixRegionGame(page, 1);
+    await map.getByRole("button", { name: "Whole map", exact: true }).tap();
+    await closeFirst(page);
+    // The word is about 10 px tall; its room for a finger is 44 px.
+    await map.locator(".dm-label-closed").tap({ position: { x: 18, y: 20 } });
+    await expect(panel(page, "Escalation")).toBeVisible();
+    await expect(page.locator(".dm-world")).toHaveAttribute("data-whole", "true");
+  });
+});
+
+test("zoomed in, a closed region's words are a tap target clear of the header's arrows", async ({ page }) => {
+  const map = await startSixRegionGame(page, 1);
+  await map.locator('.dm-region[data-region="eastern-europe-central-asia"]').focus();
+  await page.keyboard.press("Enter");
+  const shown = map.locator(".dm-head-region:visible");
+  await expect(shown).toHaveCount(1);
+  // The button a closed region has (RegionHeader.tsx), drawn here as it is there.
+  await shown.evaluate((region) => {
+    region.setAttribute("data-closed", "true");
+    const why = document.createElement("button");
+    why.className = "dm-head-why";
+    region.append(why);
+  });
+  const why = (await shown.locator(".dm-head-why").boundingBox())!;
+  expect(why.height).toBeGreaterThanOrEqual(43.9);
+  expect(why.width).toBeGreaterThanOrEqual(43.9);
+  await shown.locator(".dm-head-why").click({ trial: true });
+  for (const step of await map.locator(".dm-step").all()) {
+    const arrow = (await step.boundingBox())!;
+    expect(arrow.x + arrow.width <= why.x + 0.5 || arrow.x >= why.x + why.width - 0.5).toBe(true);
+  }
 });
 
 test("a number deck's list says what the deck is for, and fits", async ({ page }) => {

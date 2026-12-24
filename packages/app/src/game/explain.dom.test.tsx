@@ -45,7 +45,7 @@ describe("the words follow the map's own numbers", () => {
   it("says how the score track is won, when it moves and what holds an era back", () => {
     const words = explainScore(pubAt(2)).join(" ");
     expect(words).toContain(`${pubAt(2).map!.scoring!.track.end} steps from the middle`);
-    expect(words).toContain("One era's scoring moves it 7 steps at most.");
+    expect(words).toContain("scored more there, 7 steps at most.");
   });
 
   it("leaves the cap out on a map without one", () => {
@@ -59,9 +59,9 @@ describe("the words follow the map's own numbers", () => {
     const words = explainEscalation({ ...pubAt(2), map: sixMap }).join(" ");
     const named = "Eastern Europe and Central Asia closes at 3, East and South Asia at 4 and Europe at 5.";
     expect(words).toContain(named);
-    expect(words).toContain("you can still place influence");
     expect(words).toContain("the tech race can move it too");
-    expect(words).toContain("At 6 there is a crisis");
+    expect(words).toContain("At 6, the side that caused the crisis loses steps");
+    expect(explainScore({ ...pubAt(2), map: sixMap }).join(" ")).toContain("the tech race breaks a tie");
   });
 
   it("leaves the closing levels out on a map that closes no region", () => {
@@ -74,7 +74,7 @@ describe("the words follow the map's own numbers", () => {
   it("says what Credibility asks, what a gap costs and when nothing is owed", () => {
     const words = explainCredibility(pubAt(2)).join(" ");
     expect(words).toContain("at least 3 points on interventions");
-    expect(words).toContain("gives the other side 2 steps");
+    expect(words).toContain("or the other side gains 2 steps");
     expect(words).toContain("Escalation reaches 4");
   });
 
@@ -87,7 +87,7 @@ describe("the words follow the map's own numbers", () => {
     ];
     const words = explainCredibility({ ...pub, map: { ...pub.map!, credibility: { bands, gap: 1 } } }).join(" ");
     expect(words).toContain("at least 3 points on interventions (2 once Escalation reaches 3)");
-    expect(words).toContain("the other side 1 step on");
+    expect(words).toContain("the other side gains 1 step on");
   });
 
   it("says what a number deck is for, and when the World deck stands in", () => {
@@ -126,6 +126,8 @@ describe("the panels", () => {
     region.focus();
     await tap(tag);
     expect(names()).toEqual(["Escalation"]);
+    // The panel is drawn far from the tap, so the keyboard and a screen reader go to it.
+    expect(document.activeElement?.textContent).toBe("Close");
     expect(panels()[0]!.textContent).toContain("closes at 3");
     await tap([...panels()[0]!.querySelectorAll("button")].find((b) => b.textContent === "Close")!);
     expect(document.activeElement).toBe(region);

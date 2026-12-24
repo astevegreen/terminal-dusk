@@ -74,6 +74,9 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   it (`packages/app/src/game/movePlayer/MovePlayer.tsx`, its Escape handler, beside `drawerControl.ts`
   `dismissPanel`), as Escape already does during a scoring walk (`ScoringHold`): if players find it surprising, let
   the first Escape close the panel and the next skip the move. [3 Dec 2026, #885 review]
+- While a revealed hand is on screen, Escape closes it before a tech race, number deck or explain panel open over it
+  (`packages/app/src/game/revealPanel.tsx`, `onKey`): give way to those panels as it does to a drawer.
+  [24 Dec 2026, tap to explain review]
 - Decided, no engine change: a game with no map has no era in its frame (`packages/engine/src/createGame.ts:84-92`
   sets it only with a map), and the app hides the "Era not shown yet" line (status bar and Details panel) instead of
   showing it; the rules and goldens do not change. Owner, 1 Dec 2026: "I approve all the recommendations from the
