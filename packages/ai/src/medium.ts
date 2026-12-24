@@ -7,7 +7,6 @@ import { bidAnswer } from "./bid.ts";
 import { primeBonus } from "./command.ts";
 import { credibilityRisk, gapsCost } from "./credibility.ts";
 import { answerOps, namedCard } from "./easy.ts";
-import { boardValue } from "./evaluate.ts";
 import { certainEventCrises, possibleEventCrises } from "./eventRest.ts";
 import { guessHidden } from "./guess.ts";
 import { drawBranches, unfixedDraw } from "./laterDraws.ts";
@@ -18,27 +17,17 @@ import { openingPick, placingOpening } from "./openingPlace.ts";
 import { certainCrisis, crisisCost, forcedCrisis, safetyScore } from "./safety.ts";
 import { drawVariants } from "./techRace.ts";
 import type { MediumWeights } from "./types.ts";
+import { CRISIS_ON_BOARD, crisesOf, crisisBeyondScore, endValue, standingValue } from "./worth.ts";
+
+export { CRISIS_ON_BOARD } from "./worth.ts";
 
 /** The state reconstruct() makes from a view (the name GameState stays with the engine and host, hard rule 2). */
 type Guessed = ReturnType<typeof reconstruct>;
 
-/** The value of winning or losing the game outright: past anything the board can be worth. */
-export const GAME_END = 1000;
-
 /**
- * What a crisis `side` causes costs on the board's scale, before its draw: half a game, more than any board swing, less
- * than a won or lost game (#910: interventions in battlegrounds make crises reachable by board-scale answers).
- */
-export const CRISIS_ON_BOARD = GAME_END / 2;
-
-/** What a finished game is worth to `side`: nothing for a draw, GAME_END for a win, -GAME_END for a loss. */
-function endValue(winner: Side | null, side: Side): number {
-  if (winner === null) return 0;
-  return winner === side ? GAME_END : -GAME_END;
-}
-
-/**
- * How good the state is for `side` after it gives `answer`. An answer that only chooses between ways of spending
+ * How good the state is for `side` after it gives `answer`: the board, and where the score track stands (standingValue),
+ * so an answer that moves the track counts by its move. The track is counted here and never in boardValue, which the
+ * lead card's look and Hard's playouts add their own score to. An answer that only chooses between ways of spending
  * points (place, realign) is worth the best next answer `depth` steps on. A credibility gap the answer runs into at the
  * turn's end costs gapCost, and one it leaves `side` heading for costs credibilityRisk (credibility.ts, #1151).
  * Each Contingency draw the answer makes past the `fixed` ones is weighed over the numbers left (laterDraws.ts), not
@@ -70,8 +59,9 @@ function afterValue(
   const { status } = next.public;
   if (status.kind === "over") return endValue(status.winner, side);
   // An answer that makes Escalation reach 6 (an intervention in a battleground) is a crisis for the side that gave it.
-  const crises = applied.value.events.filter((e) => e.kind === "escalationCrisis" && e.side === side).length;
-  const crisisLoss = crises * (CRISIS_ON_BOARD + weights.crisis * crisisCost(state.public, side));
+  // Its draw has moved the score already, so only the rest of its cost is charged (crisisBeyondScore).
+  const crisisLoss =
+    crisesOf(applied.value.events, side) * (CRISIS_ON_BOARD + crisisBeyondScore(state.public, side, weights));
   // A credibility gap this answer ran into at the turn's end is a loss, as is one it is heading for (credibility.ts).
   const gapLoss = gapsCost(applied.value.events, next.public, side, weights);
   const following = pendingFor(next, side);
@@ -90,7 +80,7 @@ function afterValue(
   const forced = (forcedCrisis(ruleset, next.public, hand, side) ? 1 : 0) + certain;
   const cost = weights.crisis * crisisCost(next.public, side);
   return (
-    boardValue(next.public, side, weights) -
+    standingValue(next.public, side, weights) -
     crisisLoss -
     gapLoss -
     credibilityRisk(ruleset, next.public, hand, side, weights) -
