@@ -7,7 +7,7 @@ import { appGames } from "../appGames.ts";
 import { memoryStore } from "../platform/storage.ts";
 import { testScreen } from "../test/screen.ts";
 import { TutorialScreen } from "../tutorial/TutorialScreen.tsx";
-import { readAiGame } from "../vsAi/savedGame.ts";
+import { readSavedGame } from "../vsAi/test/readSavedGame.ts";
 import { standInAi } from "../vsAi/test/standInAi.ts";
 import { VsAiScreen } from "../vsAi/VsAiScreen.tsx";
 
@@ -45,7 +45,7 @@ describe("the in-game menu's Home item", () => {
     await press("Home");
     expect(screen.textContent).not.toContain("Are you sure?");
     expect(onHome).toHaveBeenCalledTimes(1);
-    expect((await readAiGame(store))?.gameSeed).toBe("menu-home-seed");
+    expect((await readSavedGame(store))?.gameSeed).toBe("menu-home-seed");
   });
 
   it("has no Home item before a side is picked, or when the screen has no home to go to", async () => {

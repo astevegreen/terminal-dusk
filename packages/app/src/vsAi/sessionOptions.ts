@@ -28,15 +28,25 @@ export function vsAiOptions(
   const gameSeed = resume?.gameSeed ?? newSeed();
   const aiSeed = resume?.aiSeed ?? newAiSeed();
   const saveKey = game?.saveKey;
-  // One save on the device: a new game's first save takes the place of the last one, and a game over clears it.
+  // One save on the device: a new game's first save takes the place of the last one, and a game over
+  // clears it.
   const onSave =
-    store && saveKey
+    store && game && saveKey
       ? (moves: VsAiSavedMoves): Promise<boolean> | undefined => {
           if (moves === null) {
             void clearAiGame(store);
             return undefined;
           }
-          return saveAiGame(store, { v: 1, game: saveKey, human: side, tier, gameSeed, aiSeed, moves });
+          return saveAiGame(store, {
+            v: 1,
+            ruleset: game.ruleset.id,
+            game: saveKey,
+            human: side,
+            tier,
+            gameSeed,
+            aiSeed,
+            moves,
+          });
         }
       : undefined;
   return {

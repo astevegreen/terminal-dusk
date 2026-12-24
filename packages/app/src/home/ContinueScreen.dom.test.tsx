@@ -2,6 +2,7 @@
 // Continue game (docs/design/screen-layout.md, "Home menu screens"): the online games waiting on your move, newest
 // first, and the last unfinished game against the AI saved on this device; choosing one opens it; else "Nothing to
 // continue".
+import { firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import { describe, expect, it } from "vitest";
 import { playerGames } from "../App.tsx";
 import { appGames } from "../appGames.ts";
@@ -9,16 +10,19 @@ import type { OnlineSetup } from "../online/OnlineScreen.tsx";
 import type { SignIn, SignInSnapshot } from "../online/signIn.ts";
 import { OTHER, PLAYER, TOKEN, createFakeLobby } from "../online/test/fakeLobby.ts";
 import { memoryStore } from "../platform/storage.ts";
+import { REMOVE_SAVED } from "../refusalText.ts";
 import { settle, testScreen } from "../test/screen.ts";
-import { readAiGame, saveAiGame } from "../vsAi/savedGame.ts";
+import { SAVED_AI_GAME_KEY, saveAiGame } from "../vsAi/savedGame.ts";
+import { readSavedGame } from "../vsAi/test/readSavedGame.ts";
 import type { SavedAiGame } from "../vsAi/savedGame.ts";
 import { ContinueScreen, entryOfSave } from "./ContinueScreen.tsx";
-import { NOTHING_TO_CONTINUE, ONLINE_FAILED, ONLINE_SIGNED_OUT } from "./ContinueView.tsx";
+import { AI_OTHER_RULES, NOTHING_TO_CONTINUE, ONLINE_FAILED, ONLINE_SIGNED_OUT } from "./ContinueView.tsx";
 
 const { screen, render, press, button } = testScreen();
 
 const SAVED: SavedAiGame = {
   v: 1,
+  ruleset: firstDeckRuleset.id,
   game: "futureGame",
   human: "sae",
   tier: "hard",
@@ -124,7 +128,7 @@ describe("the unfinished game against the AI", () => {
     await saveAiGame(store, SAVED);
     await mount({ store, games: free });
     expect(screen.textContent).toContain(NOTHING_TO_CONTINUE);
-    expect(await readAiGame(store)).toBeNull();
+    expect(await readSavedGame(store)).toBeNull();
   });
 
   it("keeps the save, and offers nothing, while what the player owns is not known (W2)", async () => {
@@ -132,13 +136,46 @@ describe("the unfinished game against the AI", () => {
     await saveAiGame(store, SAVED);
     await mount({ store, games: free, clearUnopenable: false });
     expect(screen.textContent).toContain(NOTHING_TO_CONTINUE);
-    expect(await readAiGame(store)).toEqual(SAVED);
+    expect(await readSavedGame(store)).toEqual(SAVED);
   });
 
   it("a free player's saved free game opens on the free game's entry", () => {
     expect(entryOfSave({ ...SAVED, game: "freeMapGame" }, free)).toBe("vsAi");
     expect(entryOfSave({ ...SAVED, game: "freeMapGame" }, owner)).toBe("vsAiFree");
     expect(entryOfSave({ ...SAVED, game: "mapGame" }, owner)).toBe("vsAi");
+  });
+});
+
+describe("a game against the AI saved before the rules changed", () => {
+  const OLD: SavedAiGame = { ...SAVED, ruleset: "rules-before" };
+  const stored = async (over: Partial<Parameters<typeof mount>[0]> = {}) => {
+    const store = memoryStore();
+    await saveAiGame(store, OLD);
+    return { store, opened: await mount({ store, ...over }) };
+  };
+
+  it("says so plainly, offers no Continue, and keeps the save", async () => {
+    const { store, opened } = await stored();
+    expect(screen.textContent).toContain(AI_OTHER_RULES);
+    expect(screen.textContent).not.toContain(NOTHING_TO_CONTINUE);
+    expect(button("Continue")).toBeUndefined();
+    expect(opened.ai).toEqual([]);
+    expect(await store.get(SAVED_AI_GAME_KEY)).toBe(JSON.stringify(OLD));
+  });
+
+  it("says so, and keeps the save, for a player who is not given that game too", async () => {
+    const { store } = await stored({ games: free });
+    expect(screen.textContent).toContain(AI_OTHER_RULES);
+    expect(await store.get(SAVED_AI_GAME_KEY)).not.toBeNull();
+  });
+
+  it("goes only when the player removes it, and the keyboard moves to Back", async () => {
+    const { store } = await stored();
+    await press(REMOVE_SAVED);
+    await settle();
+    expect(await store.get(SAVED_AI_GAME_KEY)).toBeNull();
+    expect(screen.textContent).toContain(NOTHING_TO_CONTINUE);
+    expect(document.activeElement?.textContent).toBe("Back");
   });
 });
 
