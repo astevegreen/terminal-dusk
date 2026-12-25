@@ -26,15 +26,17 @@ export { CRISIS_ON_BOARD } from "./worth.ts";
 /** The state reconstruct() makes from a view (the name GameState stays with the engine and host, hard rule 2). */
 type Guessed = ReturnType<typeof reconstruct>;
 
+/** The draws already set, and what the rules made of the answer in the state, when that has been worked out already. */
+type Sofar = { fixed: Fixed; known?: ReturnType<typeof apply> | undefined };
+
 /**
  * How good the state is for `side` after it gives `answer`: the board, and where the score track stands (leanAfter), so
  * an answer that moves the track counts by its move. The track is counted here and never in boardValue, which the
  * lead card's look and Hard's playouts add their own score to. An answer that only chooses between ways of spending
  * points (place, realign) is worth the best next answer `depth` steps on. A credibility gap the answer runs into at the
  * turn's end costs gapCost, and one it leaves `side` heading for costs credibilityRisk (credibility.ts, #1151).
- * Each Contingency draw the answer makes past the `fixed` ones is weighed over the numbers left (laterDraws.ts), not
- * taken from the guess's order: a realignment's draws, and a card in play's draw after the action. `known`: what the
- * rules made of `answer` in `state`, when that has been worked out already.
+ * Each Contingency draw the answer makes past the ones already set (`sofar`) is weighed over the numbers left
+ * (laterDraws.ts), not taken from the guess's order: a realignment's draws, and a card in play's draw after the action.
  */
 function afterValue(
   ruleset: Ruleset,
@@ -43,9 +45,9 @@ function afterValue(
   answer: AnswerValue,
   weights: MediumWeights,
   depth: number,
-  fixed: Fixed = {},
-  known?: ReturnType<typeof apply>,
+  sofar: Sofar = { fixed: {} },
 ): number {
+  const { fixed, known } = sofar;
   const pending = pendingFor(state, side);
   if (pending === null) return 0;
   const applied = known ?? apply(ruleset, state, { decisionId: pending.id, side, value: answer });
@@ -55,9 +57,9 @@ function afterValue(
     const at = fixed[deck] ?? 0;
     const set = { ...fixed, [deck]: at + 1 };
     // The branch that keeps the guess's own order is this very state, so what the answer does there is known.
-    const same = (b: Guessed) => (b === state ? applied : undefined);
+    const from = (b: Guessed): Sofar => ({ fixed: set, known: b === state ? applied : undefined });
     return drawBranches(state, deck, at).reduce(
-      (sum, b) => sum + b.weight * afterValue(ruleset, b.state, side, answer, weights, depth, set, same(b.state)),
+      (sum, b) => sum + b.weight * afterValue(ruleset, b.state, side, answer, weights, depth, from(b.state)),
       0,
     );
   }
@@ -124,7 +126,7 @@ function drawnValue(
   depth: number,
 ): number {
   return drawn.reduce(
-    (sum, d) => sum + d.weight * afterValue(ruleset, d.state, side, answer, weights, depth, { [side]: 1 }),
+    (sum, d) => sum + d.weight * afterValue(ruleset, d.state, side, answer, weights, depth, { fixed: { [side]: 1 } }),
     0,
   );
 }
