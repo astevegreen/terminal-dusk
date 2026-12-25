@@ -68,8 +68,9 @@ function amountsAt(text: string, start: number, loses: boolean): { whats: string
     const groups: Record<string, string | undefined> = part.groups!;
     const countries = countriesOf(groups, text.slice(0, part.index));
     end = part.index + part[0].length;
-    // The word "influence" may be left out only once the text has said it, and only a loss can be all a side has.
-    const clear = text.slice(0, end).includes("influence") && (groups["all"] === undefined || loses);
+    // The word "influence" may be left out only once a change has said it ("for placing influence" is another step's),
+    // and only a loss can be all a side has.
+    const clear = /(?<!placing )influence/.test(text.slice(0, end)) && (groups["all"] === undefined || loses);
     if (countries.length === 0 || !clear) return null;
     const amount = Number(groups["amount"]);
     whats.push(...countries.map((country) => changeOf(country, loses ? -amount : amount)));

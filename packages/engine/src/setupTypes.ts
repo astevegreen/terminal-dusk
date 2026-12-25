@@ -8,9 +8,10 @@ import type { CardId, EraId, Side } from "./types.ts";
  * An era after the first: its cards, in the setup's order, and the turn at whose start they are
  * shuffled into the draw pile (eras.ts). `extendsEra: true`: this entry adds its cards to the era in play, so the
  * turn before it is not an era's end and nothing scores then (scoring.ts, eraEnds; docs/design/eras.md, the
- * 2025–2027 scenario). Left out for an entry that starts a new era.
+ * 2025–2027 scenario). Left out for an entry that starts a new era. `eraEvent`: the ruleset's era event that happens by
+ * itself when the era starts (eraEvents.ts), of the same era; never on an entry with extendsEra.
  */
-export type EraEntry = { era: EraId; turn: number; cards: CardId[]; extendsEra?: true };
+export type EraEntry = { era: EraId; turn: number; cards: CardId[]; extendsEra?: true; eraEvent?: CardId };
 
 export type Setup = {
   seedHash: string;

@@ -6,7 +6,7 @@ end. Era string in JSON: `"era-3"` (future cards: `"future"`). Events from 2025 
 
 The card overhaul (owner, 24 Dec 2026) will change this era's cards; until then this file describes them as they play today.
 The approved new cards are in [overhaul-era-3.md](overhaul-era-3.md); each moves into this file when it is built. The six
-future cards are not approved yet; see [overhaul.md](overhaul.md).
+new future cards are approved too, in [overhaul-future.md](overhaul-future.md).
 
 ## LIO (11)
 
@@ -268,8 +268,10 @@ AI Compute Race and Tariff Shock. The other three do not draw.
 
 ## Optional future cards: 2025 to 2027 (6)
 
-Only if the owner wants the optional scenario in eras.md. Era string `"future"`; roles only; history notes
-describe the trend, not a dated event. Ops: 2, 1 per side; neutral 2, 1.
+Only in the optional scenario in eras.md. Era string `"future"`; roles only. The history notes were meant to describe
+trends, not dated events, but Cable Cut in the Baltic already tells a dated one. The approved new cards
+([overhaul-future.md](overhaul-future.md)) have three about dated events: Cable Cut in the Baltic 2024, Raid on Caracas 2026
+and Hormuz Closed 2026. Ops: 2, 1 per side; neutral 2, 1.
 
 ### ef-lio-001 · Allied Drone Wall · LIO · Ops 2 · Hold
 

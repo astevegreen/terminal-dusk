@@ -2,6 +2,7 @@
 // tutorial. Each one says who may see it; the per-feature events live in their own *Types.ts files.
 import type { ContingencyDeckReshuffled, ContingencyDrawn } from "./contingencyTypes.ts";
 import type { AbilityEvent } from "./abilityTypes.ts";
+import type { EraEventStarted } from "./eraEventTypes.ts";
 import type { EscalationEvent } from "./escalationTypes.ts";
 import type { ScoreEvent } from "./scoringTypes.ts";
 import type { TechRaceAttempted } from "./techRaceTypes.ts";
@@ -73,6 +74,7 @@ export type PublicEvent =
   | Intervened
   | Realigned
   | EraStarted
+  | EraEventStarted
   | OpeningRevealed
   | CardPlayed
   | DrawPileReshuffled

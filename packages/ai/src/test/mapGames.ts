@@ -71,14 +71,22 @@ export function newPointsMapGame(seed: number, turns = 4): TestState {
   return dealGame(pointsRuleset, "ai-points", seed, turns, onTestMap());
 }
 
+/** The hand size and the plays a side makes each turn, where a test game's are not the scenario's. */
+type Sizes = Partial<Pick<Setup, "handSize" | "playsPerTurn">>;
+
 /** A first-deck game from `seed` set up as the host sets one up (firstDeckConfig), plus the test map. */
-export function newFirstDeckMapGame(seed: number, map: NonNullable<Setup["map"]> = testMap()): TestState {
+export function newFirstDeckMapGame(
+  seed: number,
+  map: NonNullable<Setup["map"]> = testMap(),
+  sizes: Sizes = {},
+): TestState {
   const name = `ai-first-deck-${seed}`;
   const setup: Setup = {
     seedHash: seedHash(name),
     hands: { lio: [], sae: [] },
     deck: ERA_1_CARDS.map((card) => card.id),
     ...scenarioSetup(FIRST_DECK_SCENARIO),
+    ...sizes,
     map,
   };
   const made = createGame(FIRST_DECK_RULESET, setup, name);
@@ -86,9 +94,12 @@ export function newFirstDeckMapGame(seed: number, map: NonNullable<Setup["map"]>
   return made.value.state;
 }
 
-/** A first-deck game from `seed` on a fresh copy of the six-region map, starting influence included. */
-export const newSixRegionMapGame = (seed: number): TestState =>
-  newFirstDeckMapGame(seed, scenarioSetup(SIX_REGION_MAP_SCENARIO).map!);
+/**
+ * A first-deck game from `seed` on a fresh copy of the six-region map, starting influence included; `sizes` may change
+ * its hands and plays.
+ */
+export const newSixRegionMapGame = (seed: number, sizes: Sizes = {}): TestState =>
+  newFirstDeckMapGame(seed, scenarioSetup(SIX_REGION_MAP_SCENARIO).map!, sizes);
 
 /** A 2025-2027 game (#601) from `seed`, set up as the host does: the scenario's 11 turns and eras on the six-region map. */
 export function newScenario2025To2027Game(seed: number): TestState {

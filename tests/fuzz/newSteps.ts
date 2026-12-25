@@ -1,6 +1,6 @@
 // TEST-ONLY FIXTURES, never game content: the fuzz cards with the card overhaul's new steps (#1106, plan step 3),
 // which no real card uses yet: points limited to regions or countries, and points that only place influence, at most
-// once per country or at a flat cost; and influence added to or removed from a named country, by a reaction too. A ruleset of its own, so
+// once per country or at a flat cost; influence added to or removed from a named country, by a reaction too; and moves of the score. A ruleset of its own, so
 // the games other suites record keep their decisions.
 // They name the content test map's regions and countries, and one country it lacks.
 import type { Ruleset, Side, Step } from "@terminal-dusk/engine";
@@ -9,7 +9,7 @@ import { ruleset } from "./play.ts";
 
 /** Fuzz card `i`'s new step: the kinds take turns, and the side changes with each round, so both sides get each. */
 function newStepsOf(i: number): Step[] {
-  const kinds = 10;
+  const kinds = 11;
   const side: Side = Math.floor(i / kinds) % 2 === 0 ? "lio" : "sae";
   const spend = { op: "spendPoints", side } as const;
   const border = { countries: ["test-b2", "test-c1", "test-c2", "test-f1"] };
@@ -42,6 +42,16 @@ function newStepsOf(i: number): Step[] {
       return [
         { op: "removeInfluence", side, country: "test-c1", amount: 2 },
         { op: "removeInfluence", side, country: "nowhere", amount: 1 },
+      ];
+    case 9:
+      return [
+        { op: "moveScore", towards: side, by: i % 2 === 0 ? 1 : 2 },
+        {
+          op: "trigger",
+          hook: "turnEnd",
+          do: [{ op: "moveScore", towards: side, by: 1 }],
+          duration: { kind: "turnEnd" },
+        },
       ];
     default:
       return [

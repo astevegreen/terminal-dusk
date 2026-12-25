@@ -34,3 +34,4 @@
   engine step) is built.
   Then Era 2's 29 cards, with September 11 as the event that starts the era: [overhaul-era-2.md](overhaul-era-2.md).
   Then Era 3's 31 cards: [overhaul-era-3.md](overhaul-era-3.md).
+  Then the six future cards, four of them entering on turn 10: [overhaul-future.md](overhaul-future.md).

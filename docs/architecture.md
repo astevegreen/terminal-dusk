@@ -232,6 +232,7 @@ Cards, the map, scenarios, the tutorial and mods are JSON data checked by one se
 - **Per-card presentation**: name, rules text, a required historical note, art reference, and optional per-platform **variants** for wording or art. The historical notes support Google Play's exception for educational content; variants let one card be softened for one store. Variants never change rules, or cross-play would break.
 - All player-facing text lives in data, even though launch is English-only.
 - **Era names**: each era's number, name and years are display data in `packages/content/eras/`. Rules state holds only the era id.
+- **Era events**: an era may have one event that happens by itself when the era starts, after both hands are filled and before the lead cards. It is no card: it has no side and no ops, nobody plays it, and it is never in a hand or a deck. The ruleset holds it (`eraEvents`), and the scenario's era names it (`eraEvent`). It may use only steps that need no player, listed in `packages/engine/src/eraEventChecks.ts`; the `eraEventStarted` event tells everyone that it starts.
 
 **Spec for agents**
 
@@ -245,8 +246,10 @@ type CardDef = {
     variants?: Partial<Record<PlatformId, { name?: string; rules?: string; art?: ArtRef }>>;
   };
 };
+type EraEventDef = { id: CardId; era: EraId; effect: Step[] }; // happens by itself when its era starts
 type Step =
   | { op: 'addInfluence' | 'removeInfluence'; side: Side; country: CountryId; amount: number }
+  | { op: 'moveScore'; towards: Side; by: 1 | 2 }
   | { op: 'choose'; who: SideRef; decision: DecisionSpec; bind: VarName }
   | { op: 'if'; cond: Condition; then: Step[]; else?: Step[] }
   | { op: 'forEach'; over: FiniteSelector; bind: VarName; do: Step[] }

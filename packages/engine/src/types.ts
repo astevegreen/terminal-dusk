@@ -59,6 +59,9 @@ export type {
 import type { SpendStep } from "./placingTypes.ts";
 export type { InfluenceChanged } from "./influenceTypes.ts";
 import type { InfluenceStep } from "./influenceTypes.ts";
+import type { MoveScoreStep } from "./scoringTypes.ts";
+export type { EraEventDef, EraEventStarted } from "./eraEventTypes.ts";
+import type { EraEventDef } from "./eraEventTypes.ts";
 export type { Realigned, RealignOptions } from "./realignTypes.ts";
 import type { AnswerValue, Decision } from "./decisionTypes.ts";
 export type {
@@ -119,6 +122,8 @@ export type Ruleset = {
   readonly id: RulesetId;
   /** Every card the game may use, each `id` once. It may hold cards no setup uses yet (a later era's). */
   readonly cards: readonly CardDef[];
+  /** What may happen by itself when an era starts (eraEvents.ts), each `id` once and no card's. Left out when none. */
+  readonly eraEvents?: readonly EraEventDef[];
   /** `stepBudget`: most stack steps one call may run (default 10,000). */
   readonly limits?: { readonly stepBudget?: number };
 };
@@ -199,6 +204,7 @@ export type Condition =
  * picked by `chosenBy`: the hand's "owner" or the card's "player", after seeing the hand (discardChoice.ts).
  * `escalate` moves Escalation by the non-zero whole `by`: up, caused by the card's player, or down (escalateStep.ts).
  * `addInfluence` and `removeInfluence` change `side`'s influence in `country` by `amount`, with no choice (influenceStep.ts).
+ * `moveScore` moves the score track `by` 1 or 2 steps `towards` a side, which can end the game (moveScoreStep.ts).
  * A `spendPoints` with `play` is a card played for its points (play.ts), which may make a tech race attempt
  * (techRace.ts); only the engine sets it, never card data (cardChecks.ts). `cardPoints`, also engine-only, marks
  * every play for points, a rival card's event first or not: the one a ready Unified command adds to (abilities.ts).
@@ -217,7 +223,8 @@ export type Step =
   | { op: "revealHand"; side: Side }
   | { op: "discardFromHand"; side: Side; count: number; chosenBy?: "owner" | "player" }
   | { op: "escalate"; by: number }
-  | InfluenceStep;
+  | InfluenceStep
+  | MoveScoreStep;
 
 export type Binding = { name: VarName; value: VarValue };
 /** The block a frame runs, the index of its next step, and the variables bound in it, in binding order. */
@@ -226,8 +233,8 @@ type FrameBase = { steps: Step[]; next: number; vars: Binding[] };
  * One running block on the resolution stack: a program, an `if` branch, or a `forEach` body with its
  * items and the index of the current one. Frames are public: they never hold hidden data. A program run
  * for a card's effect or play records that card as `source`; the blocks inside it read their program's.
- * A program no card started (a turn's opening pick) has none. A card's event also records `player`, the
- * side that picked or played the card (turn.ts), whose deck a neutral event's "player" draws use. When
+ * A program no card started (a turn's opening pick) has none; an era's event has its own id there and no player
+ * (eraEvents.ts). A card's event also records `player`, the side that picked or played the card (turn.ts), whose deck a neutral event's "player" draws use. When
  * that card is the rival's, `worldFor` is its owner: draws naming the owner's deck use the World deck.
  */
 export type Frame =
@@ -291,6 +298,8 @@ export type PublicState = {
   score?: number;
   /** The current era's name, whose battleground list counts (battlegrounds.ts); present exactly when `map` is. */
   era?: EraId;
+  /** The era's event now happening (eraEvents.ts), present only until all it asked for is done. Nobody played it. */
+  eraEvent?: CardId;
   /** The tech race (techRace.ts); present exactly when `map.techRace` is. */
   techRace?: TechRaceState;
   /** Each side's intervention points this turn (credibility.ts); present exactly when `map.credibility` is. */

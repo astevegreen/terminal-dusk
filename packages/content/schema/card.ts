@@ -152,6 +152,12 @@ export const stepSchema = z.discriminatedUnion("op", [
       .int()
       .min(1, { error: "A fixed change of influence is 1 or more; use removeInfluence to take some away." }),
   }),
+  // Moves the score track 1 or 2 steps towards one side (owner, 24 Dec 2026: usually 1, rarely 2).
+  z.strictObject({
+    op: z.literal("moveScore"),
+    towards: side,
+    by: z.union([z.literal(1), z.literal(2)], { error: "A card moves the score track 1 or 2 steps." }),
+  }),
 ]);
 
 /** What a platform changes about a card's text: its wording or art, never its rules. At least one of them. */

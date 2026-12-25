@@ -14,7 +14,8 @@ export type InfluenceStep = {
 /**
  * A card's effect changed `side`'s own influence in `country` by `change`: above 0 added, below 0 removed. It is the
  * change really made, never 0, so a removal that stopped at 0 says how much came off. `side` is whose influence it
- * is; `source` is the card whose effect ran and `by` the side that picked or played it, a rival's card included.
+ * is; `source` is the card whose effect ran and `by` the side that picked or played it, a rival's card included. An
+ * era's event (eraEvents.ts), which nobody plays, is its `source` with no `by`.
  */
 export type InfluenceChanged = {
   kind: "influenceChanged";
@@ -23,5 +24,5 @@ export type InfluenceChanged = {
   country: CountryId;
   change: number;
   source: CardId;
-  by: Side;
+  by?: Side;
 };

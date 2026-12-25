@@ -244,6 +244,7 @@ describe("the cards' player text (#917)", () => {
       "escalate",
       "addInfluence",
       "removeInfluence",
+      "moveScore",
       "modifier",
       "trigger",
       "marker",

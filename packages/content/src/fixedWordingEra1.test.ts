@@ -274,6 +274,11 @@ describe("words that don't say for certain what changes fail", () => {
     ],
     ["no country at all", [lio("poland"), lio("poland")], "LIO adds 1 influence in Poland. LIO adds 1 influence."],
     ["an amount of nothing named yet", [lio("poland")], "LIO adds 1 in Poland."],
+    [
+      "an amount after another step's 'placing influence'",
+      [lio("poland")],
+      "SAE gets 2 points for placing influence. LIO adds 1 in Poland.",
+    ],
     ["all a side has, for influence added", [lio("poland")], "LIO adds 1 influence in Poland (or all it has)."],
     ["'it' with no side named", [lio("poland")], "It adds 1 influence in Poland."],
     ["one of two sides", [lio("poland")], "SAE or LIO adds 1 influence in Poland."],

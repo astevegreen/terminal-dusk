@@ -65,6 +65,8 @@ export type {
   EngineError,
   EngineErrorCode,
   EraEntry,
+  EraEventDef,
+  EraEventStarted,
   EraId,
   EraStarted,
   OpeningBid,

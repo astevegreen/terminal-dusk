@@ -1,7 +1,7 @@
 // Who made a move (#892; Decision (architect) on #892): the side of the last event whose side is the one acting. The move
 // queue uses it to tell one side's move from the next, the move summary to say whose move it was, and the log to start a
 // group. The one rule for all of them: `actedBy`.
-import type { GameEvent, Side } from "@terminal-dusk/engine";
+import type { CardId, GameEvent, Side } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 
 /**
@@ -17,28 +17,32 @@ const NOT_THE_ACTOR: ReadonlySet<GameEvent["kind"]> = new Set([
   "cardDrawnHidden",
 ]);
 
+type EventOf<K extends GameEvent["kind"]> = Extract<GameEvent, { kind: K }>;
+/** What a card's event did with nobody choosing: a fixed change of influence, or a move of the score track. */
+export type CardMade = EventOf<"influenceChanged"> | (EventOf<"scoreChanged"> & { source: CardId });
+
 /**
- * The kinds a card's event does with nobody choosing, whose `by` is who played the card. They are part of that side's
- * move, but where anything else says who acted, that decides whose move it is: a reaction of the viewer's own card can
- * end the rival's play.
+ * Whether a card's event made `event` with nobody choosing; its `by` is then who played the card. It is part of that
+ * side's move, but where anything else says who acted, that decides whose move it is: a reaction of the viewer's own
+ * card can end the rival's play. A scoreChanged that names no card is a scoring's, a crisis's or a Credibility gap's.
  */
-const UNCHOSEN: ReadonlySet<GameEvent["kind"]> = new Set(["influenceChanged"]);
-export const chosen = (event: GameEvent): boolean => !UNCHOSEN.has(event.kind);
+export const madeByCard = (event: GameEvent): event is CardMade =>
+  event.kind === "influenceChanged" || (event.kind === "scoreChanged" && event.source !== undefined);
 
 /**
  * The side that acted in `event`, or undefined when it names none or names someone else (see NOT_THE_ACTOR). A discard's
  * `side` is the hand's owner, the victim of a random or rival-chosen one, and a card's change of influence names whose
- * influence it is: their `by` is who acted.
+ * influence it is: their `by` is who acted, as it is for a card's move of the score.
  */
 export const actedBy = (event: GameEvent): Side | undefined => {
-  if (event.kind === "cardsDiscarded" || event.kind === "influenceChanged") return event.by;
+  if (event.kind === "cardsDiscarded" || madeByCard(event)) return event.by;
   return "side" in event && !NOT_THE_ACTOR.has(event.kind) ? event.side : undefined;
 };
 
 /** Who acted in each of `events` that says so; those nobody chose count only when there is no other. */
 function actorsOf(events: readonly GameEvent[]): Side[] {
   const sides = (list: readonly GameEvent[]): Side[] => list.flatMap((event) => actedBy(event) ?? []);
-  const choosing = sides(events.filter(chosen));
+  const choosing = sides(events.filter((event) => !madeByCard(event)));
   return choosing.length > 0 ? choosing : sides(events);
 }
 
@@ -56,7 +60,8 @@ const DRAWING: ReadonlySet<GameEvent["kind"]> = new Set([
 /** The side acting at the event `index` of `events`: for a draw, the side of the result it leads to; otherwise, or for
  *  a card's draw, the last one to act by then, or else the first to act after. Undefined when no event names a side. */
 export function actorAt(events: readonly GameEvent[], index: number): Side | undefined {
-  if (!chosen(events[index]!)) return actedBy(events[index]!);
+  const asked = events[index]!;
+  if (madeByCard(asked)) return asked.by;
   const at = events.slice(index).find((event) => !DRAWING.has(event.kind));
   const forDraw = DRAWING.has(events[index]!.kind) && at !== undefined ? actedBy(at) : undefined;
   if (forDraw !== undefined && at?.kind !== "cardPlayed") return forDraw;
@@ -65,11 +70,10 @@ export function actorAt(events: readonly GameEvent[], index: number): Side | und
 }
 
 /** The kinds that make a side's move, as against the draws and markers around it. */
-export const MOVE_KINDS: ReadonlySet<GameEvent["kind"]> = new Set([
+const MOVE_KINDS: ReadonlySet<GameEvent["kind"]> = new Set([
   "cardPlayed",
   "pointsSpent",
   "influencePlaced",
-  "influenceChanged",
   "realigned",
   "intervened",
   "playPassed",
@@ -77,10 +81,13 @@ export const MOVE_KINDS: ReadonlySet<GameEvent["kind"]> = new Set([
   "techRaceAttempted",
 ]);
 
+/** Whether `event` makes a side's move: something it chose, or what a card of its did. */
+export const isMove = (event: GameEvent): boolean => MOVE_KINDS.has(event.kind) || madeByCard(event);
+
 /** Whether `event` is one of the rival's own moves, seen by the player `viewer`. */
 const rivalMoved = (event: GameEvent, viewer: Side): boolean => {
   const by = actedBy(event);
-  return by !== undefined && by !== viewer && MOVE_KINDS.has(event.kind);
+  return by !== undefined && by !== viewer && isMove(event);
 };
 
 /**

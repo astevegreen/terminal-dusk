@@ -9,7 +9,7 @@ import { createVsAiSession } from "../../vsAi/session.ts";
 import { playOut } from "../../vsAi/test/scriptedHuman.ts";
 import { standInAi } from "../../vsAi/test/standInAi.ts";
 import { eraText, mapNames } from "../../displayText.ts";
-import { actedBy } from "./moveActor.ts";
+import { actedBy, madeByCard } from "./moveActor.ts";
 import { causeIn, causesOf, same } from "./moveCause.ts";
 import { recapLines } from "./moveNotes.ts";
 import { receive, start } from "./moveQueue.ts";
@@ -41,16 +41,18 @@ async function wholeGame(gameSeed: string, human: Side = "lio", ruleset = firstD
   return frames;
 }
 
-/** The first deck with fixed changes of influence made up for it: a card's whole event, or before or after what it says. */
+/** The first deck with fixed changes of influence and moves of the score made up for it: a card's whole event, or before
+ *  or after what it says. */
 const changing: Ruleset = {
   ...firstDeckRuleset,
   cards: firstDeckRuleset.cards.map((card, i) => {
     const country = ["poland", "ukraine", "iran", "germany"][i % 4]!;
     const change: Step = { op: i % 2 === 0 ? "addInfluence" : "removeInfluence", side: "sae", country, amount: 1 };
     const add: Step = { op: "addInfluence", side: "lio", country, amount: 1 };
+    const score: Step = { op: "moveScore", towards: i % 2 === 0 ? "lio" : "sae", by: 1 };
     const shapes = [
       [change, add],
-      [change, ...card.effect],
+      [score, ...card.effect],
       [...card.effect, add],
       [change, ...card.effect, add],
     ];
@@ -126,7 +128,7 @@ describe("the recap in a whole game", () => {
     WHOLE_GAMES_MS,
   );
 
-  /** What each change of influence came from: the last thing told before it is a lead card, a reaction, or the card
+  /** What each change of influence, or a card's move of the score, came from: the last thing told before it is a lead card, a reaction, or the card
    *  played, whose own event names it. */
   const truthOfChanges = (events: readonly GameEvent[]): [GameEvent, MoveCause | null][] => {
     let acting: "lead" | "reaction" = "lead";
@@ -136,7 +138,7 @@ describe("the recap in a whole game", () => {
       if (event.kind === "triggerFired") acting = "reaction";
       if (event.kind === "cardPlayed") playing = event.card;
       if (event.kind === "openingRevealed" || event.kind === "triggerFired") playing = null;
-      if (event.kind !== "influenceChanged") return [];
+      if (!madeByCard(event)) return [];
       return [[event, event.source === playing ? null : { kind: acting, card: event.source }]];
     });
   };
@@ -182,28 +184,30 @@ describe("the recap in a whole game", () => {
   const unsureIn = ({ move, shown }: MoveState, rival: Side): number => {
     const causes = causesOf(move, shown);
     const events = (move?.frames ?? []).flatMap((f) => f.events);
-    return events.filter((e) => "side" in e && e.side === rival && causes.get(e)?.kind === "unsure").length;
+    return events.filter((e) => actedBy(e) === rival && causes.get(e)?.kind === "unsure").length;
   };
 
   it.each(
     [1, 2, 3, 5, 100].flatMap((size) => [
       { size, deck: "the first deck", ruleset: firstDeckRuleset },
       // Three sizes for time; 2 and 5 passed when this was written (#1106).
-      ...(size === 2 || size === 5 ? [] : [{ size, deck: "cards that change influence", ruleset: changing }]),
+      ...(size === 2 || size === 5
+        ? []
+        : [{ size, deck: "cards that change influence and the score", ruleset: changing }]),
     ]),
   )(
     "never tells what one card did under another's name, with $size steps in a frame, wherever the screen opened: $deck",
     async ({ size, ruleset }) => {
       const wrong: string[] = [];
       let unsure = 0;
-      let changed = 0;
+      const made: GameEvent["kind"][] = [];
       const games = ["six-region-lio", "recap-2", "recap-3", "recap-4"].flatMap((seed) =>
         (["lio", "sae"] as const).map((human) => ({ seed, human })),
       );
       for (const { seed, human } of games) {
         const rival = human === "lio" ? "sae" : "lio";
         const frames = await wholeGame(seed, human, ruleset);
-        changed += frames.flatMap((f) => f.events).filter((e) => e.kind === "influenceChanged").length;
+        made.push(...frames.flatMap((f) => f.events.filter(madeByCard).map((event) => event.kind)));
         const from = truth(frames);
         const polls = polled(frames, size);
         const opts = { pace: "live", walks: false, instant: true } as const;
@@ -221,7 +225,8 @@ describe("the recap in a whole game", () => {
         }
       }
       expect([...new Set(wrong)]).toEqual([]);
-      expect(changed > 0).toBe(ruleset === changing);
+      const kinds = ruleset === changing ? ["influenceChanged", "scoreChanged"] : [];
+      expect([...new Set(made)].toSorted((a, b) => a.localeCompare(b))).toEqual(kinds);
       // Each step as its own frame, as offline: the card is always known.
       if (size === 1) expect(unsure).toBe(0);
     },
