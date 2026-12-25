@@ -63,7 +63,7 @@ export function checkFutureExtendsEra3(eras) {
   if (held.length === 0) return;
   const from = order.findIndex((entry) => entry.era === "era-3");
   const follows = (era, i) => order[from + i + 1]?.era === era && order[from + i + 1].turn > order[from + i].turn;
-  if (from < 0 || !held.every(follows)) {
+  if (from < 0 || !held.every((era, i) => follows(era, i))) {
     throw new Error(
       "--era: on 2025-2027 the future cards must join while Era 3 is in play (after era-3, with no other era " +
         "between, the older cards first), or be left out with --era future@off.",
