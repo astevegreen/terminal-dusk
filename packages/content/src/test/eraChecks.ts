@@ -63,6 +63,7 @@ export const ADDED_CARDS: readonly string[] = [
   "e1-lio-016", // Cuba's Special Period
   "e1-sae-014", // Korean Nuclear Crisis
   "e1-neu-009", // Srebrenica and Dayton
+  "e1-neu-010", // South Africa Votes
   "e1-neu-011", // Embassy Bombings
 ];
 

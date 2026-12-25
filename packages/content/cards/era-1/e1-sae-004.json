@@ -4,37 +4,26 @@
   "ops": 3,
   "affiliation": "sae",
   "effect": [
+    { "op": "addInfluence", "side": "sae", "country": "georgia", "amount": 1 },
+    { "op": "addInfluence", "side": "sae", "country": "azerbaijan", "amount": 1 },
     {
       "op": "if",
-      "cond": {
-        "op": "playedBy",
-        "side": "lio"
-      },
+      "cond": { "op": "playedBy", "side": "lio" },
       "then": [
-        {
-          "op": "spendPoints",
-          "side": "sae",
-          "amount": 2
-        }
+        { "op": "spendPoints", "side": "sae", "amount": 1, "in": { "regions": ["eastern-europe-central-asia"] } }
       ],
       "else": [
-        {
-          "op": "spendPoints",
-          "side": "sae",
-          "amount": 3
-        }
+        { "op": "spendPoints", "side": "sae", "amount": 2, "in": { "regions": ["eastern-europe-central-asia"] } }
       ]
     },
-    {
-      "op": "escalate",
-      "by": 1
-    }
+    { "op": "escalate", "by": 1 },
+    { "op": "marker", "label": "Second Chechen War", "lasting": true }
   ],
   "text": {
-    "name": "Second Chechen War",
-    "rules": "If LIO played this card, SAE spends 2 points on one action; otherwise, SAE spends 3 points on one action. Raise Escalation by 1.",
-    "playerText": "SAE gets 3 points to use on one action (2 when LIO plays this). Then Escalation rises by 1.",
-    "history": "Russia's second war in Chechnya began with fighting in Dagestan in August 1999 and a ground offensive on 1 October 1999; Vladimir Putin, appointed acting prime minister on 9 August 1999 and acting president on 31 December 1999, won the presidential election on 26 March 2000.",
+    "name": "Second Chechen War 1999",
+    "rules": "Add 1 SAE influence in Georgia and add 1 SAE influence in Azerbaijan. SAE spends 2 points on one action in Eastern Europe and Central Asia, or 1 if LIO played this card. Raise Escalation by 1. Lasting: Second Chechen War.",
+    "playerText": "SAE adds 1 influence each in Georgia and Azerbaijan. Then SAE gets 2 points to use on one action in Eastern Europe and Central Asia (1 when LIO plays this). Escalation rises by 1. Lasting: Second Chechen War.",
+    "history": "Russian ground forces entered Chechnya, a breakaway region of Russia, on 1 October 1999, after fighters from there raided neighbouring Dagestan and bombings hit Russian apartment blocks. The prime minister, appointed that August, became acting president on 31 December and won the election of 26 March 2000. Russia accused Georgia of sheltering Chechen fighters in the Pankisi Gorge.",
     "art": "art/e1-sae-004"
   }
 }

@@ -1,38 +1,16 @@
-// e1-neu-003 Ruble Default: one test for each way its effect can play out.
-// A default draws from the deck of the side that played the card: on 3 or more SAE scores 2 and takes -1 Ops;
-// otherwise the reset fails and SAE takes -1 Ops only.
+// e1-neu-003 Ruble Default 1998: LIO gets 1 point, then SAE chooses. A default gives SAE 2 points and then LIO 1 more
+// for placing influence; otherwise SAE gets 1 point. It draws nothing, reads no tag and takes no influence away.
+import { expect, it } from "vitest";
 import { describeCard } from "../../src/test/describeCard.ts";
+import card from "./e1-neu-003.json" with { type: "json" };
 
-describeCard("e1-neu-003", "Ruble Default", [
+describeCard("e1-neu-003", "Ruble Default 1998", [
   {
-    it: "when SAE says yes and the draw is 3",
+    it: "when SAE says yes: LIO's point, SAE's 2, then LIO's placing point",
     yes: { sae: true },
-    draw: 3,
     story: `
-      draw:lio:3
+      points:lio:1
       points:sae:2
-      mod:sae:-1:min1
-      points:sae:1
-      points:lio:2
-      points:sae:1
-    `,
-  },
-  {
-    it: "when SAE says yes and the draw is 2: the reset fails",
-    yes: { sae: true },
-    draw: 2,
-    story: `
-      draw:lio:2
-      mod:sae:-1:min1
-      points:sae:1
-      points:lio:2
-      points:sae:1
-    `,
-  },
-  {
-    it: "when SAE says no",
-    yes: { sae: false },
-    story: `
       points:lio:1
       points:sae:2
       points:lio:2
@@ -40,32 +18,53 @@ describeCard("e1-neu-003", "Ruble Default", [
     `,
   },
   {
-    it: "when SAE plays it and says yes, the draw is from SAE's deck",
-    playedBy: "sae",
-    yes: { sae: true },
-    draw: 3,
+    it: "when SAE says no: LIO's point, then SAE's 1",
+    yes: { sae: false },
     story: `
-      points:lio:2
-      draw:sae:3
-      points:sae:2
-      mod:sae:-1:min1
-      points:lio:2
+      points:lio:1
       points:sae:1
+      points:sae:2
+      points:lio:2
+      points:sae:2
     `,
   },
   {
-    // SAE's draw, from LIO's deck, is made for SAE: LIO's Resilient institutions, still unused, never redraws its 1
-    // (owner, 26 Nov 2026: "No redraw"; contingency-deck.md, "Whose bonuses apply"). A redraw would give 3.
-    it: "when LIO plays it with Resilient institutions and SAE says yes: SAE's 1 from LIO's deck stands",
-    resilient: true,
+    it: "when SAE plays it and says yes: LIO still gets its points first and last",
+    playedBy: "sae",
     yes: { sae: true },
-    draws: [1, 3],
     story: `
-      draw:lio:1
-      mod:sae:-1:min1
+      points:lio:2
+      points:lio:1
+      points:sae:2
+      points:lio:1
+      points:lio:2
+      points:sae:2
+    `,
+  },
+  {
+    it: "when SAE plays it and says no",
+    playedBy: "sae",
+    yes: { sae: false },
+    story: `
+      points:lio:2
+      points:lio:1
       points:sae:1
       points:lio:2
-      points:sae:1
+      points:sae:2
     `,
   },
 ]);
+
+it("e1-neu-003: only LIO's second point is for placing influence alone", () => {
+  const spends = JSON.stringify(card.effect).match(/\{"op":"spendPoints"[^}]*\}/g);
+  expect(spends).toEqual([
+    '{"op":"spendPoints","side":"lio","amount":1}',
+    '{"op":"spendPoints","side":"sae","amount":2}',
+    '{"op":"spendPoints","side":"lio","amount":1,"placeOnly":true}',
+    '{"op":"spendPoints","side":"sae","amount":1}',
+  ]);
+});
+
+it("e1-neu-003 is a neutral Ops 2 card, named with its year", () => {
+  expect([card.affiliation, card.ops, card.text.name]).toEqual(["neutral", 2, "Ruble Default 1998"]);
+});

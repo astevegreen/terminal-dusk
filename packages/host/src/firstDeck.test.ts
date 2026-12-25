@@ -21,10 +21,10 @@ function started(seed: string) {
 }
 
 describe("the first deck as a game", () => {
-  it("starts with empty hands and all 32 Era 1 cards, each once, in the draw pile", () => {
+  it("starts with empty hands and all 33 Era 1 cards, each once, in the draw pile", () => {
     const { hands, deck } = firstDeckConfig().setup;
     expect(hands).toEqual({ lio: [], sae: [] });
-    expect(new Set(deck).size).toBe(32);
+    expect(new Set(deck).size).toBe(33);
     // Only Era 1 starts in the draw pile; later eras wait in the scenario's eras and join it on their turns.
     expect([...deck].sort(byText)).toEqual(
       firstDeckRuleset.cards
@@ -36,13 +36,13 @@ describe("the first deck as a game", () => {
   it("uses the scenario's hand size of 8", () => {
     expect(firstDeckConfig().setup.handSize).toBe(8);
   });
-  it("deals each side 8 Era 1 cards on turn 1, leaving the other 16 in the draw pile", () => {
+  it("deals each side 8 Era 1 cards on turn 1, leaving the other 17 in the draw pile", () => {
     const state = started("a");
     for (const side of SIDES) {
       expect(state.private[side].hand).toHaveLength(8);
       expect(state.private[side].hand.every((id) => id.startsWith("e1-"))).toBe(true);
     }
-    expect(state.secret.deck).toHaveLength(16);
+    expect(state.secret.deck).toHaveLength(17);
   });
   it("deals the same hands for the same seed and different hands for another", () => {
     const hands = (seed: string) => SIDES.map((side) => started(seed).private[side].hand);
