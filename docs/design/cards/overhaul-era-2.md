@@ -1,4 +1,4 @@
-# The new Era 2 cards: approved, September 11 built
+# The new Era 2 cards: approved, September 11 and six cards built
 
 **Approved by the owner on 24 December 2026, in chat:** "A and C as recommended. B:²". That answers three numbered questions:
 
@@ -101,7 +101,7 @@ The **Playable** line uses the notation of [deck-plan.md](deck-plan.md) and the 
 | `spend behind 3`, `spend ahead 3`          | September 11 only: the side behind on the score, then the other side     |
 
 **No step from the "on demand" list is needed.** The Anti-Satellite Test could move the tech race marker, but it is a good
-card without it (see that card), so the step can wait for Era 3, whose AI and chip cards need it more.
+card without it (see its entry in [era-2.md](era-2.md)), so the step can wait for Era 3, whose AI and chip cards need it more.
 
 ## LIO (7 of 11 left to build)
 
