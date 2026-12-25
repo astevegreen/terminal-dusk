@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 // A card that asks each side its own question (#1106, P1), on the yes/no prompt: each side reads its own question and
 // its own Yes and No lines, never the rival's, and nothing of what the rival answers. A game, and a hot-seat game,
 // draw this prompt for the side of the waiting decision. The card is the made-up one of the two-questions deck.
@@ -30,7 +31,7 @@ function shown(side: "lio" | "sae"): string {
       onAnswer={() => {}}
     />,
   );
-  return html.replaceAll(/<[^<>]*>/g, "");
+  return new DOMParser().parseFromString(html, "text/html").body.textContent ?? "";
 }
 
 describe("a card that asks each side its own question", () => {
