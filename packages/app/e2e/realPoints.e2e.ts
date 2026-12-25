@@ -8,6 +8,7 @@ import type { Page, TestInfo } from "@playwright/test";
 import type { AbilityState, ActiveModifier, Side } from "@terminal-dusk/engine";
 import type { CardsChange, CardsPage } from "./cards/cards.tsx";
 import { liftedCard, stripChips } from "./answer.ts";
+import { test as frozenTest } from "./frozenDeck.ts";
 
 async function openCardsPage(page: Page): Promise<void> {
   await page.goto("/e2e/cards/index.html");
@@ -48,31 +49,32 @@ async function cardWorthTwo(page: Page): Promise<{ index: number; printed: numbe
 
 const spendText = (n: number): string => `Spend ${n} point${n === 1 ? "" : "s"}`;
 
-test("with Desert Storm Coalition's -1 in force, the chip, the open card and its Spend button give the points now", async ({
-  page,
-}, testInfo) => {
-  await openCardsPage(page);
-  // A card of LIO's own worth 2: the seeded hand's first such card can be SAE's, whose Spend button says more (#1106).
-  await show(page, { ask: "play", modifiers: [], hand: ["e1-lio-010"] });
-  const { index, printed } = await cardWorthTwo(page);
-  await show(page, { ask: "play", modifiers: [desertStorm] });
-  const now = printed - 1;
-  const why = `${printed}, -1 Desert Storm Coalition`;
-  const chip = stripChips(page).nth(index);
-  const points = chip.locator(".strip-chip-points");
-  await expect(points).toHaveText(String(now));
-  await expect(points).toHaveAttribute("data-changed", "true");
-  await expect(points).toHaveAttribute("title", `${now}: ${why}`);
-  await expect(points).toHaveCSS("text-decoration-line", "underline");
-  await expect(chip).toHaveAttribute("aria-label", new RegExp(`, ${now} points? \\(${why}\\), `));
-  await chip.click();
-  const open = liftedCard(page);
-  const line = open.getByTestId("points-why");
-  await expect(line).toHaveText(`Points now ${now}: ${why}`);
-  await expect(line).toBeInViewport({ ratio: 1 });
-  await expect(open.getByRole("button", { name: spendText(now), exact: true })).toBeVisible();
-  await shoot(page, testInfo, "desert-storm");
-});
+// The hand is the one the frozen deck deals, so a card batch cannot put another kind of card in it.
+frozenTest(
+  "with Desert Storm Coalition's -1 in force, the chip, the open card and its Spend button give the points now",
+  async ({ page }, testInfo) => {
+    await openCardsPage(page);
+    await show(page, { ask: "play", modifiers: [] });
+    const { index, printed } = await cardWorthTwo(page);
+    await show(page, { ask: "play", modifiers: [desertStorm] });
+    const now = printed - 1;
+    const why = `${printed}, -1 Desert Storm Coalition`;
+    const chip = stripChips(page).nth(index);
+    const points = chip.locator(".strip-chip-points");
+    await expect(points).toHaveText(String(now));
+    await expect(points).toHaveAttribute("data-changed", "true");
+    await expect(points).toHaveAttribute("title", `${now}: ${why}`);
+    await expect(points).toHaveCSS("text-decoration-line", "underline");
+    await expect(chip).toHaveAttribute("aria-label", new RegExp(`, ${now} points? \\(${why}\\), `));
+    await chip.click();
+    const open = liftedCard(page);
+    const line = open.getByTestId("points-why");
+    await expect(line).toHaveText(`Points now ${now}: ${why}`);
+    await expect(line).toBeInViewport({ ratio: 1 });
+    await expect(open.getByRole("button", { name: spendText(now), exact: true })).toBeVisible();
+    await shoot(page, testInfo, "desert-storm");
+  },
+);
 
 test("with a ready Unified command, the card's points are 1 more, and the card with the longest text still opens whole", async ({
   page,

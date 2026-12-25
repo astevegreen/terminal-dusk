@@ -3,7 +3,6 @@
 // era change is checked is a real click (`stepOnce`), and its change is read from the era-switch recorder.
 import { expect } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { firstDeckCardRules, firstDeckRuleset, firstDeckCardName } from "@terminal-dusk/host/first-deck";
 import { liftedCard } from "../answer.ts";
 import { tapMiddle, tapRegion } from "../mapTaps.ts";
 import { logButton } from "../menu.ts";
@@ -63,16 +62,6 @@ export async function stepOnce(page: Page, name: "Forward" | "Back" | "First" | 
   const switches = await eraSwitches(page);
   expect(switches.length, `${name} changed the theme at most once`).toBeLessThanOrEqual(1);
   return switches[0] ?? null;
-}
-
-/** Each era's card with the longest rules text, from the content package (the first deck's cards). */
-export function longestCards(): Record<string, string> {
-  const longest: Record<string, { name: string; length: number }> = {};
-  for (const card of firstDeckRuleset.cards) {
-    const length = (firstDeckCardRules(card.id) ?? "").length;
-    if (length > (longest[card.era]?.length ?? -1)) longest[card.era] = { name: firstDeckCardName(card.id), length };
-  }
-  return Object.fromEntries(Object.entries(longest).map(([era, { name }]) => [era, name]));
 }
 
 /** Opens the card named `name` whole from wherever the frame shows it: both hands, Discard, Removed, or the log.

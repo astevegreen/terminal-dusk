@@ -18,7 +18,13 @@ import {
   questionOf,
   stripChips,
 } from "./answer.ts";
-import { tapNothing } from "./menu.ts";
+import { logButton, tapNothing } from "./menu.ts";
+import { movedBetween } from "./states/compareBoxes.ts";
+import { closeLifted } from "./states/era1Views.ts";
+import { ERA_THEMES, inTheme } from "./states/laterEraStates.ts";
+import { liftedBox } from "./states/replaySteps.ts";
+import { checkState, finish, newRun } from "./states/stateChecks.ts";
+import type { Box } from "./states/stateChecks.ts";
 
 /**
  * Opens `card` as the card in play and measures its face with both disclosures closed (as it first opens), then with
@@ -126,6 +132,50 @@ test("History and Full rules open one at a time, by click and keyboard, and keep
   await show(page, { inPlay: ["e2-lio-013"] });
   await expect(card.getByRole("list", { name: "Badges" }).getByRole("listitem").first()).toBeVisible();
   await shoot(page, testInfo, 1106, "badges");
+});
+
+// The shipped deck's longest cards, opened whole from the log as replayEras.e2e.ts opens them, which plays the frozen
+// deck: each era's in its own theme with its text whole and its tap targets large, and Era 1's in every theme with the
+// same left edge, width and bottom edge (#785).
+test("each era's longest card opens whole from the log in its theme, and Era 1's keeps its edges in every theme", async ({
+  page,
+}, testInfo) => {
+  await openCardsPage(page);
+  const longest = await page.evaluate(() => (window as unknown as { cardsPage: CardsPage }).cardsPage.longestOf);
+  const eras = ["era-1", "era-2", "era-3"] as const;
+  const run = newRun("longest-cards");
+  const openFromLog = async (card: string, era: (typeof eras)[number]): Promise<void> => {
+    await show(page, { era, gameEra: era, inPlay: [], ask: null, logCards: [card] });
+    const log = page.getByRole("dialog", { name: "Game log" });
+    if (!(await log.isVisible())) await logButton(page).click();
+    await log.locator(".log-card").click();
+    await expect(liftedCard(page)).toHaveCount(1);
+  };
+  const sameCard: Record<string, { card: Box }> = {};
+  for (const [index, theme] of ERA_THEMES.entries()) {
+    const era = eras[index]!;
+    await openFromLog(longest[era]!, era);
+    await expect(page.locator(".game")).toHaveAttribute("data-theme", theme);
+    await checkState(page, testInfo, run, inTheme(theme, "longest card text opened whole"));
+    await closeLifted(page);
+    await openFromLog(longest["era-1"]!, era);
+    const card = await liftedBox(page);
+    const top = (await page.locator(".game-top").boundingBox())!;
+    expect
+      .soft(card.y, `${theme}: the card opened whole starts below the status strip`)
+      .toBeGreaterThanOrEqual(Math.floor(top.y + top.height));
+    sameCard[theme] = { card };
+    await closeLifted(page);
+  }
+  const edges = Object.fromEntries(
+    Object.entries(sameCard).map(([t, { card }]) => [t, { card: { ...card, y: card.y + card.height, height: 0 } }]),
+  );
+  expect.soft(movedBetween(edges), "the card's left edge, width and bottom edge (as y)").toEqual([]);
+  await finish(
+    testInfo,
+    run,
+    ERA_THEMES.map((theme) => inTheme(theme, "longest card text opened whole")),
+  );
 });
 
 /** The face of the open card, without its buttons. */
