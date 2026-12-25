@@ -366,12 +366,9 @@ draw.
 All 29 cards are built as `packages/content/cards/era-1/<id>.json`, each with a test that plays it in the real engine
 and checks every branch. The rules text of each file is written from the JSON and says what it does today.
 
-- **Neutral cards (all 9): the event is built but cannot run in a game yet.** The engine still lets a neutral card
-  be played for points only (a TEMPORARY rule in the engine, written before neutral events were designed), and it
-  keeps neutral cards out of lead cards. core-loop.md says neutral cards have events. The JSON holds the intended
-  effect and its tests run it as if the card were LIO's; in a real game the event stays dormant. See Owner question 26.
-  **Since lifted (Owner question 26):** the engine now runs neutral events and lets a neutral card open, and the
-  tests play each neutral card as the neutral card it is.
+- **Neutral cards (all 9): the event runs in a game** (Owner question 26). A neutral card is played for its event or
+  its points (core-loop.md, "Playing a card") and may be a lead card, and the tests play each neutral card as the
+  neutral card it is.
 - **Ops swings: "points spent", not "plays for points".** An opsValue modifier changes every point spent while it lasts
   (including points spent by other effects), not only points from playing a card for points. The rules text
   says "each time <side> spends points, it spends N more" (or "fewer"). See Owner question 28.
