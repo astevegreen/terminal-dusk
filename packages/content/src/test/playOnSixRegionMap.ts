@@ -140,7 +140,9 @@ const SPENDING: ReadonlySet<string> = new Set(["chooseAction", "placeInfluence",
 /** Plays card file `file`: the story from the moment the last turn's lead cards are in, and the card's offers. */
 function play(file: unknown, options: SixRegionOptions): { story: string[]; offers: Offer[] } {
   const def = cardDef(cardSchema.parse(file));
-  const forPoints: Side | undefined = options.saePlaysForPoints ? "sae" : options.lioPlaysForPoints ? "lio" : undefined;
+  let forPoints: Side | undefined;
+  if (options.saePlaysForPoints) forPoints = "sae";
+  if (options.lioPlaysForPoints) forPoints = "lio";
   const player: Side = forPoints ?? ownerOf(def);
   const earlier = earlierCards(options.before ?? [], def);
   const game = start(
