@@ -12,7 +12,7 @@ export const ASKS_COUNTRIES: ReadonlySet<Decision["kind"]> = new Set(["placeInfl
 /**
  * The card this screen shows open for the waiting decision about a play, or a placing or realignment that follows:
  * the card whose program asks it (the stack's top program), which is the front of the public inPlay list (the card
- * resolving) except for a spend a trigger gives, such as Golden Shield's later point, which is the card that set up the
+ * resolving) except for a spend a trigger gives, such as Golden Shield's points at the turn's end, which is the card that set up the
  * trigger, not the rival's card just played (#1094). Before any program runs (the order question), the card in play.
  */
 export function playedCardOf(frame: Frame, waiting: Decision | null): CardId | undefined {

@@ -1,5 +1,5 @@
 // #1106: the 16 Era 1 cards with a fixed change of influence, in the words the owner approved on 24 Dec 2026
-// (docs/design/cards/overhaul-era-1.md). Their sentences pass the check the built cards must pass (fixedWords.ts), and
+// (docs/design/cards/era-1.md). Their sentences pass the check the built cards must pass (fixedWords.ts), and
 // each fails once any of its amounts, sides, roles, countries, directions or answers is wrong. Steps that change no
 // influence are left out of the effects here.
 import type { Side, Step } from "@terminal-dusk/engine";
