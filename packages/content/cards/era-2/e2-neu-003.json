@@ -4,140 +4,58 @@
   "ops": 1,
   "affiliation": "neutral",
   "effect": [
-    {
-      "op": "choose",
-      "who": "both",
-      "decision": {
-        "kind": "yesNo"
-      },
-      "bind": "v"
-    },
+    { "op": "choose", "who": "both", "decision": { "kind": "yesNo" }, "bind": "v" },
+    { "op": "drawContingency", "side": "player", "bind": "d" },
     {
       "op": "if",
-      "cond": {
-        "op": "yes",
-        "var": "v",
-        "side": "lio"
-      },
+      "cond": { "op": "atLeast", "var": "d", "value": 4 },
       "then": [
         {
-          "op": "spendPoints",
-          "side": "lio",
-          "amount": 1
-        }
-      ],
-      "else": [
-        {
-          "op": "modifier",
-          "mod": {
-            "hook": "opsValue",
-            "side": "lio",
-            "add": 1
-          },
-          "duration": {
-            "kind": "turnEnd"
-          }
-        },
-        {
-          "op": "drawContingency",
-          "side": "player",
-          "bind": "dLio",
-          "madeFor": "lio"
+          "op": "if",
+          "cond": { "op": "yes", "var": "v", "side": "lio" },
+          "then": [{ "op": "spendPoints", "side": "sae", "amount": 2 }]
         },
         {
           "op": "if",
-          "cond": {
-            "op": "atLeast",
-            "var": "dLio",
-            "value": 3
-          },
-          "then": [
-            {
-              "op": "trigger",
-              "hook": "turnEnd",
-              "do": [
-                {
-                  "op": "spendPoints",
-                  "side": "sae",
-                  "amount": 1
-                }
-              ],
-              "duration": {
-                "kind": "turnEnd"
-              }
-            }
-          ]
+          "cond": { "op": "yes", "var": "v", "side": "sae" },
+          "then": [{ "op": "spendPoints", "side": "lio", "amount": 2 }]
         }
       ]
     },
     {
       "op": "if",
-      "cond": {
-        "op": "yes",
-        "var": "v",
-        "side": "sae"
-      },
+      "cond": { "op": "yes", "var": "v", "side": "lio" },
       "then": [
         {
-          "op": "spendPoints",
-          "side": "sae",
-          "amount": 1
+          "op": "modifier",
+          "mod": { "hook": "opsValue", "side": "lio", "add": 1 },
+          "duration": { "kind": "turnEnd" }
         }
       ],
-      "else": [
+      "else": [{ "op": "spendPoints", "side": "lio", "amount": 1 }]
+    },
+    {
+      "op": "if",
+      "cond": { "op": "yes", "var": "v", "side": "sae" },
+      "then": [
         {
           "op": "modifier",
-          "mod": {
-            "hook": "opsValue",
-            "side": "sae",
-            "add": 1
-          },
-          "duration": {
-            "kind": "turnEnd"
-          }
-        },
-        {
-          "op": "drawContingency",
-          "side": "player",
-          "bind": "dSae",
-          "madeFor": "sae"
-        },
-        {
-          "op": "if",
-          "cond": {
-            "op": "atLeast",
-            "var": "dSae",
-            "value": 3
-          },
-          "then": [
-            {
-              "op": "trigger",
-              "hook": "turnEnd",
-              "do": [
-                {
-                  "op": "spendPoints",
-                  "side": "lio",
-                  "amount": 1
-                }
-              ],
-              "duration": {
-                "kind": "turnEnd"
-              }
-            }
-          ]
+          "mod": { "hook": "opsValue", "side": "sae", "add": 1 },
+          "duration": { "kind": "turnEnd" }
         }
-      ]
+      ],
+      "else": [{ "op": "spendPoints", "side": "sae", "amount": 1 }]
     }
   ],
   "text": {
-    "name": "SARS",
-    "rules": "Each side chooses: Report cases openly? If LIO says yes, LIO spends 1 point on actions; otherwise, for the rest of this turn, each spend by LIO is worth 1 more, then draw from the Contingency deck of the side that played this card, then if the result is 3 or more, at the end of this turn, SAE spends 1 point placing influence. If SAE says yes, SAE spends 1 point on actions; otherwise, for the rest of this turn, each spend by SAE is worth 1 more, then draw from the Contingency deck of the side that played this card, then if the result is 3 or more, at the end of this turn, LIO spends 1 point placing influence. If both say no, each of these end-of-turn spends that happens is for 2 points, because the spender's own \"worth 1 more\" is still in force.",
-    "playerText": "Both sides secretly choose whether to report cases openly. Report: that side gets 1 point to use. Hide: that side gets 1 extra point each time it spends points this turn; draw from the playing side's deck, and on 3 or more its rival gets 1 point for placing influence at turn end.",
+    "name": "SARS 2003",
+    "rules": "Each side chooses: Hide the outbreak? Then draw from the Contingency deck of the side that played this card. If the result is 4 or more, (if LIO says yes, SAE spends 2 points on one action), then (if SAE says yes, LIO spends 2 points on one action). If LIO says yes, for the rest of this turn, each spend by LIO is worth 1 more; otherwise, LIO spends 1 point on actions. If SAE says yes, for the rest of this turn, each spend by SAE is worth 1 more; otherwise, SAE spends 1 point on actions.",
+    "playerText": "Both sides secretly choose whether to hide the outbreak. Draw from the playing side's deck. 4 or more: the rival of a side that hid it gets 2 points to use on one action. Then a side that hid it gets 1 extra point each time it spends this turn. A side that didn't gets 1 point.",
     "answers": {
-      "yes": "{side} spends 1 point on actions.",
-      "no": "Each of its spends is worth 1 more for the rest of the turn. On a Contingency draw of 3 or more, {rival} spends 1 point placing influence at the end of the turn (2 points if {rival} says no too)."
+      "yes": "On a Contingency draw of 4 or more, {rival} spends 2 points on one action. Then each of {side}'s spends is worth 1 more for the rest of the turn.",
+      "no": "{side} spends 1 point on actions."
     },
-    "history": "SARS emerged in Guangdong, China, in November 2002; by the time the WHO declared it contained on 5 July 2003, 8,098 cases and 774 deaths had been recorded.",
+    "history": "SARS appeared in Guangdong, China, in November 2002, and officials played it down for months. The World Health Organization declared it contained on 5 July 2003. By the final count, about 8,100 people fell ill and 774 died.",
     "art": "art/e2-neu-003"
   }
 }
