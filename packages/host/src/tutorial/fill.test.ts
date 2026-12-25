@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { firstDeckRuleset } from "../firstDeck.ts";
 import { hostCreate } from "../hostCreate.ts";
 import { deepFreeze } from "../test/deepFreeze.ts";
-import { inForce, learnerFrames, learnerFrameWhere, racingLio } from "../test/tutorialGame.ts";
+import { eventsFirst, inForce, learnerFrames, learnerFrameWhere, racingLio } from "../test/tutorialGame.ts";
 import type { Frame } from "../types.ts";
 import { tutorialConfig } from "./config.ts";
 import { fillLine, fillText } from "./fill.ts";
@@ -17,8 +17,15 @@ const fill = (words: string, frame: Frame) => fillText(words, frame, firstDeckRu
 const start = deepFreeze(learnerFrames().next().value!);
 /** LIO's second play of turn 1, with Maastricht's +1 for LIO and Handover of Hong Kong's -1 for SAE in force. */
 const maastricht = deepFreeze(learnerFrameWhere((f) => inForce(f, "e1-lio-001") && f.decision?.kind === "playCardAs"));
-/** A turn-4 frame with Rwandan Genocide's -2 for LIO and -1 for SAE in force. */
-const rwanda = deepFreeze(learnerFrameWhere((f) => inForce(f, "e1-neu-001")));
+/**
+ * A turn-4 frame with only Rwandan Genocide's -2 for LIO and -1 for SAE in force, from the game seed "s3": in seed
+ * "s", First Crew on the ISS is in force at the same time since the deck gained the new Era 1 cards (#1106).
+ */
+const rwanda = deepFreeze(
+  [...learnerFrames(eventsFirst, 400, undefined, "s3")].find(
+    (f) => inForce(f, "e1-neu-001") && f.view.public.modifiers.every((m) => m.source === "e1-neu-001"),
+  )!,
+);
 /** A frame after LIO took the tech race's first step, with nothing in force: the next step costs LIO 2. */
 const raced = deepFreeze(
   learnerFrameWhere((f) => techRaceCost(f.view.public, "lio") === 2 && f.view.public.modifiers.length === 0, racingLio),
@@ -102,8 +109,10 @@ describe("each slot, filled from a real game frame", () => {
   it("influenceIn: the countries where LIO has influence, in map order", () => {
     expect(fill("({influenceIn:lio})", start)).toBe("(Taiwan)");
     const later = [...learnerFrames()].find((f) => f.view.public.turn === 2)!;
-    // The test game's LIO places all its opening influence in Canada, the first of its list (#1073).
-    expect(fill("({influenceIn:lio})", later)).toBe("(Japan, Taiwan, Canada)");
+    // The test game's LIO places all its opening influence in Canada, the first of its list (#1073). Its turn 1 also
+    // plays Budapest Memorandum (Ukraine, Kazakhstan) and NATO Enlargement (Poland) for their events, and places a
+    // point in Estonia, within reach of Poland (#1106).
+    expect(fill("({influenceIn:lio})", later)).toBe("(Estonia, Ukraine, Kazakhstan, Japan, Taiwan, Poland, Canada)");
   });
 
   it("homeNeighbours: the countries next to LIO's home box", () => {

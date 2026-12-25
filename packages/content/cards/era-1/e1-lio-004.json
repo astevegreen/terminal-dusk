@@ -4,68 +4,21 @@
   "ops": 3,
   "affiliation": "lio",
   "effect": [
-    {
-      "op": "spendPoints",
-      "side": "lio",
-      "amount": 2
-    },
-    {
-      "op": "choose",
-      "who": "sae",
-      "decision": {
-        "kind": "yesNo"
-      },
-      "bind": "v"
-    },
+    { "op": "addInfluence", "side": "lio", "country": "poland", "amount": 2 },
+    { "op": "spendPoints", "side": "lio", "amount": 2 },
+    { "op": "choose", "who": "sae", "decision": { "kind": "yesNo" }, "bind": "v" },
     {
       "op": "if",
-      "cond": {
-        "op": "yes",
-        "var": "v"
-      },
-      "then": [
-        {
-          "op": "drawContingency",
-          "side": "sae",
-          "bind": "d"
-        },
-        {
-          "op": "if",
-          "cond": {
-            "op": "atLeast",
-            "var": "d",
-            "value": 4
-          },
-          "then": [
-            {
-              "op": "spendPoints",
-              "side": "sae",
-              "amount": 2
-            }
-          ],
-          "else": [
-            {
-              "op": "spendPoints",
-              "side": "lio",
-              "amount": 1
-            }
-          ]
-        }
-      ],
-      "else": [
-        {
-          "op": "spendPoints",
-          "side": "lio",
-          "amount": 1
-        }
-      ]
+      "cond": { "op": "yes", "var": "v" },
+      "then": [{ "op": "addInfluence", "side": "sae", "country": "belarus", "amount": 2 }],
+      "else": [{ "op": "spendPoints", "side": "sae", "amount": 1 }]
     }
   ],
   "text": {
     "name": "NATO Enlargement 1999",
-    "rules": "LIO spends 2 points on one action. SAE chooses: Protest the enlargement? If yes, (draw from SAE's Contingency deck, then if the result is 4 or more, SAE spends 2 points on one action; otherwise, LIO spends 1 point on actions); if no, LIO spends 1 point on actions.",
-    "playerText": "LIO gets 2 points to use on one action. Then SAE chooses whether to protest. No: LIO gets 1 more point to use. Yes: draw from SAE's deck. 4 or more: SAE gets 2 points to use on one action. Otherwise: LIO gets 1 more point to use.",
-    "history": "Poland, Hungary and the Czech Republic became NATO members on 12 March 1999 at a ceremony in Independence, Missouri, the first enlargement since the Cold War.",
+    "rules": "Add 2 LIO influence in Poland. LIO spends 2 points on one action. SAE chooses: Protest the enlargement? If yes, add 2 SAE influence in Belarus; if no, SAE spends 1 point on actions.",
+    "playerText": "LIO adds 2 influence in Poland and gets 2 points to use on one action. Then SAE chooses whether to protest. Yes: SAE adds 2 influence in Belarus. No: SAE gets 1 point to use.",
+    "history": "Poland, Hungary and the Czech Republic joined NATO on 12 March 1999, the first enlargement since the Cold War. NATO had offered its old rivals, Russia included, a Partnership for Peace in 1994. Russia opposed the enlargement. Later that year, on 8 December 1999, it signed a treaty on a Union State with Belarus, building on earlier agreements.",
     "art": "art/e1-lio-004"
   }
 }

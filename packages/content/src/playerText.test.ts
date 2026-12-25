@@ -302,6 +302,9 @@ describe("the cards' player text (#917)", () => {
       const spends = withoutSwings(card);
       const named = new Set([...spends.matchAll(/\b(LIO|SAE) gets (?:\d+ (?:more )?)?points?\b/g)].map((m) => m[1]!));
       for (const m of spends.matchAll(/\b(LIO|SAE), then (LIO|SAE), gets \d+ point/g)) named.add(m[1]!).add(m[2]!);
+      // "LIO adds 2 influence in Poland and gets 2 points": one side does both, with no other side named between.
+      const addsAndGets = /\b(LIO|SAE) adds (?:(?!LIO|SAE)[^.;:])*? and gets \d+ (?:more )?points?\b/g;
+      for (const m of spends.matchAll(addsAndGets)) named.add(m[1]!);
       if (/each side gets \d+ point/.test(spends)) ["LIO", "SAE"].forEach((side) => named.add(side));
       expect([...named].sort(), card.id).toEqual([...spenders].sort());
     }

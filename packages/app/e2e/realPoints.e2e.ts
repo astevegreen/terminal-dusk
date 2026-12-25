@@ -52,7 +52,8 @@ test("with Desert Storm Coalition's -1 in force, the chip, the open card and its
   page,
 }, testInfo) => {
   await openCardsPage(page);
-  await show(page, { ask: "play", modifiers: [] });
+  // A card of LIO's own worth 2: the seeded hand's first such card can be SAE's, whose Spend button says more (#1106).
+  await show(page, { ask: "play", modifiers: [], hand: ["e1-lio-010"] });
   const { index, printed } = await cardWorthTwo(page);
   await show(page, { ask: "play", modifiers: [desertStorm] });
   const now = printed - 1;

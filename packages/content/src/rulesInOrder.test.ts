@@ -152,7 +152,7 @@ const kind = (said: string): string =>
   said
     .replace(/^(lio|sae|both) /, "")
     .replace(/ (lio|sae|player)$/, "")
-    .replace(/ -?\d+.*$/, "");
+    .replace(/ [+-]?\d+.*$/, "");
 
 describe("each card's rules text gives each number to the right side, in the right branch", () => {
   it("every card's text and effect agree, in order", () => {
@@ -166,7 +166,16 @@ describe("each card's rules text gives each number to the right side, in the rig
     }
     // Most cards say a number, and every kind turns up; a pattern that stopped matching would leave fewer.
     expect(checked).toBeGreaterThan(80);
-    expect([...kinds].sort()).toEqual(["at least", "at most", "discards", "draw", "escalation", "spends", "swing"]);
+    expect([...kinds].sort()).toEqual([
+      "at least",
+      "at most",
+      "discards",
+      "draw",
+      "escalation",
+      "influence",
+      "spends",
+      "swing",
+    ]);
   });
 
   it("takes each shortcut only for the card whose text needs it", () => {
@@ -187,9 +196,11 @@ describe("each card's rules text gives each number to the right side, in the rig
   });
 
   it("fails a card whose text swaps what happens under 'if' and 'otherwise'", () => {
-    // e1-lio-002: "If yes, … SAE spends 1 point …; if no, … LIO spends 1 point".
-    const rules = edited("e1-lio-002", "SAE spends 1 point", "XX").replace("LIO spends 1 point", "SAE spends 1 point");
-    expect(agrees(card("e1-lio-002"), rules.replace("XX", "LIO spends 1 point"))).toBe(false);
+    // e1-lio-002: "If yes, SAE spends 1 point …; if no, … remove 1 LIO influence from Ukraine".
+    const answers = /If yes, (.*); if no, (.*)\.$/;
+    const rules = card("e1-lio-002").text.rules;
+    expect(rules).toMatch(answers);
+    expect(agrees(card("e1-lio-002"), rules.replace(answers, "If yes, $2; if no, $1."))).toBe(false);
   });
 
   it("fails e3-sae-003 with its 'if marker' branches swapped, or a spend on the wrong side", () => {
@@ -210,11 +221,11 @@ describe("each card's rules text gives each number to the right side, in the rig
   it("fails a card whose text draws from the wrong deck, or draws in the wrong branch", () => {
     const wrongDeck = edited("e1-sae-009", "SAE's Contingency deck", "LIO's Contingency deck");
     expect(agrees(card("e1-sae-009"), wrongDeck)).toBe(false);
-    // e1-lio-004: the draw and its "4 or more" belong under "If yes", not "if no".
+    // e2-lio-011: the draw and its "4 or more" belong under "If yes", not "if no".
     const yes = /If yes, (\(.*\)); if no, (LIO spends 1 point on actions)/;
-    const rules = card("e1-lio-004").text.rules;
+    const rules = card("e2-lio-011").text.rules;
     expect(rules).toMatch(yes);
-    expect(agrees(card("e1-lio-004"), rules.replace(yes, "If yes, $2; if no, $1"))).toBe(false);
+    expect(agrees(card("e2-lio-011"), rules.replace(yes, "If yes, $2; if no, $1"))).toBe(false);
   });
 
   it("fails a card whose text gives a discard to the wrong side", () => {
@@ -222,8 +233,8 @@ describe("each card's rules text gives each number to the right side, in the rig
   });
 
   it("fails a card whose text moves an Escalation move out of its place", () => {
-    // e1-lio-002 lowers Escalation after the choice, not before LIO's first spend.
-    const rules = edited("e1-lio-002", " Lower Escalation by 1.", "");
+    // e1-lio-002 lowers Escalation after SAE's point, not before LIO's first influence.
+    const rules = edited("e1-lio-002", ", then lower Escalation by 1", "");
     expect(agrees(card("e1-lio-002"), `Lower Escalation by 1. ${rules}`)).toBe(false);
   });
 
@@ -265,7 +276,7 @@ describe("each card's rules text gives each number to the right side, in the rig
     expect(agrees(made, `If LIO played this card, ${two.replace("LIO", "SAE")}; otherwise, ${one}.`)).toBe(false);
   });
 
-  // No real card has a fixed change of influence yet (#1106), so a made-up one proves the check.
+  // A made-up card puts a change in each branch of a draw, to prove the check (#1106).
   it("fails a text that gives a fixed change of influence to the wrong side, country, amount or branch", () => {
     const step = (op: string, side: string, country: string, amount: number) => ({ op, side, country, amount });
     const effect = [

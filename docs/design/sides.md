@@ -18,7 +18,7 @@ of truth; edit it here. The special abilities were decided on 2026-11-21 (owner,
     that card is set aside and LIO draws again. In a card's event it follows whose card play it is (owner,
     26 Nov 2026; docs/design/contingency-deck.md, "Whose bonuses apply"): it works only on a draw from LIO's own deck in
     the event of a card LIO played. It never works on a draw from SAE's deck or the World deck, even in a card LIO
-    played (for example the SAE draw that settles SAE's choice in e1-lio-004, or an SAE card's draw that LIO's play
+    played (for example the SAE draw that settles SAE's choice in e2-lio-011, or an SAE card's draw that LIO's play
     sends to the World deck), and never in the event of a card SAE played, even on a draw from LIO's own deck.
     Nor does it work on a draw from LIO's own deck made for SAE, settling SAE's result or choice in a neutral card
     LIO played (e1-neu-003, e2-neu-003, e2-neu-005, e3-neu-001, e3-neu-002, e3-neu-005). When

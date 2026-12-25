@@ -14,7 +14,7 @@ cards, and it wins where this file differs. This file describes the deck as it p
 - [overhaul-era-2.md](overhaul-era-2.md): the overhaul's 29 Era 2 cards and September 11, approved and not built yet
 - [overhaul-era-3.md](overhaul-era-3.md): the overhaul's 31 Era 3 cards, approved and not built yet
 - [overhaul-future.md](overhaul-future.md): the overhaul's six future cards, approved and not built yet
-- [era-1.md](era-1.md): 29 cards, 1991 to 9/11
+- [era-1.md](era-1.md): 30 cards, 1991 to 9/11
 - [era-2.md](era-2.md): 30 cards, 9/11 to the 2008 crash
 - [era-3.md](era-3.md): 31 cards, 2008 to 2025, plus 6 optional roles-only "future" cards (2025-2027)
 - [name-swap.md](name-swap.md): every real name in card text and a neutral replacement
@@ -24,11 +24,11 @@ cards, and it wins where this file differs. This file describes the deck as it p
 
 | Era                          | LIO    | SAE    | Neutral | Total                                |
 | ---------------------------- | ------ | ------ | ------- | ------------------------------------ |
-| Era 1 (1991-2001)            | 9      | 13     | 7       | 29                                   |
+| Era 1 (1991-2001)            | 11     | 12     | 7       | 30                                   |
 | Era 2 (2001-2008)            | 11     | 11     | 8       | 30                                   |
 | Era 3 (2008-2025)            | 11     | 12     | 8       | 31                                   |
 | Future (2025-2027, optional) | 2      | 2      | 2       | 6                                    |
-| **All**                      | **33** | **38** | **25**  | **96** (90 without the future cards) |
+| **All**                      | **35** | **37** | **25**  | **97** (91 without the future cards) |
 
 The plan had 13 / 13 / 8 per era (108 cards). The owner then removed 18 cards whose Notion rows they had trashed,
 because the events were not well known or significant enough (Owner question 8). Their ids stay unused, so the
@@ -102,8 +102,8 @@ TEST scenario "base-game" (ALL VALUES ARE PLACEHOLDERS)
 ```
 
 Before the refill rule, the stopgap needed 4 x (1 + 1) = 8 non-neutral cards per side at the start; the notes
-below are kept for the record. Now the 29 Era 1 cards are shuffled into the draw pile and the turn 1 refill deals
-8 to each side from it (16 of 29), so a game needs at least 2 x 8 cards when it starts, which createGame checks.
+below are kept for the record. Now the 30 Era 1 cards are shuffled into the draw pile and the turn 1 refill deals
+8 to each side from it (16 of 30), so a game needs at least 2 x 8 cards when it starts, which createGame checks.
 
 - Strict reading (cards at the start, Era 1 only): 8 LIO and 13 SAE. Met exactly on the LIO side, no spare. The
   practice game deals each side 6 of its own cards, 2 of the rival's and 3 neutral ones; the 6 Era 1 cards left
@@ -168,7 +168,7 @@ SAE's spend], "else": [SAE's spend, LIO's spend] }`. "Behind" is the side that g
   spend keeps its own amount and limits.
 - It takes only steps that need no player: no `if played`, no draw, no discard, no reaction, no rise of Escalation.
 
-Steps that change something by a fixed amount, with no choice and no points (#1106; no card uses one yet):
+Steps that change something by a fixed amount, with no choice and no points (#1106):
 
 - `influence lio +2 in poland`: `{ "op": "addInfluence", "side": "lio", "country": "poland", "amount": 2 }`. LIO's own
   influence in Poland rises by 2. It needs no reach, a closed region doesn't stop it, and it is no intervention, so it
@@ -283,21 +283,21 @@ Counts in this section are the plan's, from before the owner removed 18 cards; t
 
 ## Theme coverage (brief's list)
 
-| Theme                    | Cards (era)                                                                                                                                   |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cyber                    | Golden Shield (1), Estonian Cyberattacks (2), Stuxnet (3)                                                                                     |
-| Information warfare      | Al Jazeera, Belgrade Embassy (1), Curveball, Abu Ghraib, Munich Speech (2), The Leaks (3)                                                     |
-| Energy and supply chains | Petrocaribe, Oil at $147, China in the WTO (2), Rare Earth, Belt and Road, Chips, Tariff Shock, Eurozone (3)                                  |
-| Sanctions and finance    | Asian Crisis, Ruble, Shock Therapy (1), Euro Cash, Sovereign Wealth Funds (2), GFC, Parallel Plumbing (3)                                     |
-| Pandemics                | SARS, PEPFAR (2), COVID-19 (3)                                                                                                                |
-| Climate                  | Kyoto (1), IPCC 2007 (2), Paris Agreement (3), Heat Dome (future)                                                                             |
-| AI and technology        | Dot-com (1), Smartphones (2), AI Compute Race, Chips (3), Open-Weight Leak (future)                                                           |
-| Space                    | ISS (1), Anti-Satellite Test (2), Private Constellation (3)                                                                                   |
-| Migration                | Migration Crises (3): Europe 2015 and Venezuela; see Owner question 21                                                                        |
-| Populism and elections   | Chechen War (1), Cedar (2), Arab Spring, Populist Wave (3)                                                                                    |
-| Proxy wars               | Desert Storm, Mogadishu, Oslo (1), Iraq (2), Syria, Assad, Kabul, Neptune Spear (3)                                                           |
-| Alliances                | Maastricht, NATO 1999, PfP, Shanghai Five, Budapest (1), Article 5, Big Bang, India deal, Peace Mission (2), Nordic, AUKUS, Invasion (3)      |
-| Gray-zone                | Taiwan Strait, Hainan, Pristina, Ames, Hanssen, Cox (1), Litvinenko, Montes (2), Crimea, Ghost Stories, HK Security Law, Cable Cut (3/future) |
+| Theme                    | Cards (era)                                                                                                                              |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Cyber                    | Golden Shield (1), Estonian Cyberattacks (2), Stuxnet (3)                                                                                |
+| Information warfare      | Al Jazeera, Belgrade Embassy (1), Curveball, Abu Ghraib, Munich Speech (2), The Leaks (3)                                                |
+| Energy and supply chains | Petrocaribe, Oil at $147, China in the WTO (2), Rare Earth, Belt and Road, Chips, Tariff Shock, Eurozone (3)                             |
+| Sanctions and finance    | Asian Crisis, Ruble, Shock Therapy, Cuba (1), Euro Cash, Sovereign Wealth Funds (2), GFC, Parallel Plumbing (3)                          |
+| Pandemics                | SARS, PEPFAR (2), COVID-19 (3)                                                                                                           |
+| Climate                  | Kyoto (1), IPCC 2007 (2), Paris Agreement (3), Heat Dome (future)                                                                        |
+| AI and technology        | Dot-com (1), Smartphones (2), AI Compute Race, Chips (3), Open-Weight Leak (future)                                                      |
+| Space                    | ISS (1), Anti-Satellite Test (2), Private Constellation (3)                                                                              |
+| Migration                | Migration Crises (3): Europe 2015 and Venezuela; see Owner question 21                                                                   |
+| Populism and elections   | Chechen War (1), Cedar (2), Arab Spring, Populist Wave (3)                                                                               |
+| Proxy wars               | Desert Storm, Mogadishu, Oslo, Kosovo War (1), Iraq (2), Syria, Assad, Kabul, Neptune Spear (3)                                          |
+| Alliances                | Maastricht, NATO 1999, PfP, Shanghai Five, Budapest (1), Article 5, Big Bang, India deal, Peace Mission (2), Nordic, AUKUS, Invasion (3) |
+| Gray-zone                | Taiwan Strait, Hainan, Ames, Hanssen, Cox (1), Litvinenko, Montes (2), Crimea, Ghost Stories, HK Security Law, Cable Cut (3/future)      |
 
 ## Engine wish list (ranked by cards unlocked)
 
@@ -358,6 +358,7 @@ answer follows the question as **Answered**.
    decided 26 Nov 2026, nobody's when the draw is from the playing side's rival's deck
    (`docs/design/contingency-deck.md`, "Whose bonuses apply"). When LIO plays Curveball or Pristina Airport Dash, a
    draw from LIO's deck stays on LIO's deck and is LIO's draw.
+   **Changed** (card overhaul, 24 Dec 2026): NATO Enlargement 1999 no longer draws, and Pristina Airport Dash is out.
 3. **`flags` and the card skill.** `.claude/skills/card/SKILL.md` mentions `flags` and `schema/steps.ts`; the
    schema has neither (`flags` removed until the rules that use them arrive). The skill looks out of date; I did
    not edit `.claude/`.

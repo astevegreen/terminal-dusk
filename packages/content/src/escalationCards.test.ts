@@ -2,7 +2,8 @@
 // what each already does. Owner's answer to the placement question: P2 with B1. The move is the effect's last
 // step (P2), outside every choice and draw (B1); the only exceptions are the two arms-control cards, whose move is
 // the last step of the branch already decided: Test Ban Treaty when both ratify, ABM Treaty Withdrawal when LIO
-// leaves the treaty.
+// leaves the treaty. The new Era 1 cards (#1106) say where their move sits: Budapest Memorandum lowers it only when
+// SAE honours the assurances.
 import type { Step } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { FIRST_DECK_CARDS } from "./firstDeckRules.ts";
@@ -27,7 +28,8 @@ const LOWER = [
   "e2-lio-006", // Libya Disarms
   "e2-lio-013", // India-US Nuclear Deal
 ];
-const ARMS_CONTROL = ["e1-neu-004", "e2-lio-004"];
+/** The cards whose move is the last step of one branch, not of the whole effect; each has its own test below. */
+const IN_A_BRANCH = ["e1-lio-002", "e1-neu-004", "e2-lio-004"];
 
 /** Every escalate step in a block, at any depth: in if branches, forEach bodies and trigger reactions too. */
 function escalates(steps: readonly Step[]): Step[] {
@@ -66,7 +68,7 @@ describe("the sixteen cards that move Escalation", () => {
   });
 
   it("P2 with B1: the move is the effect's last step, outside every choice and draw", () => {
-    for (const id of [...RAISE, ...LOWER].filter((i) => !ARMS_CONTROL.includes(i))) {
+    for (const id of [...RAISE, ...LOWER].filter((i) => !IN_A_BRANCH.includes(i))) {
       expect(effect(id).at(-1)).toEqual(escalates(effect(id))[0]);
     }
   });
@@ -77,6 +79,12 @@ describe("the sixteen cards that move Escalation", () => {
     const [saeRatifies] = lioRatifies.then;
     if (saeRatifies?.op !== "if") throw new Error("Test Ban Treaty's yes branch should start with an if.");
     expect(saeRatifies.then.at(-1)).toEqual({ op: "escalate", by: -1 });
+  });
+
+  it("Budapest Memorandum lowers it as the last step of its honour-the-assurances branch only", () => {
+    const honours = effect("e1-lio-002").at(-1);
+    if (honours?.op !== "if") throw new Error("Budapest Memorandum's last step should be an if.");
+    expect(honours.then.at(-1)).toEqual({ op: "escalate", by: -1 });
   });
 
   it("ABM Treaty Withdrawal raises it as the last step of its leave-the-treaty branch only", () => {
@@ -97,7 +105,7 @@ describe("the sixteen cards that move Escalation", () => {
   });
 
   it("the cards outside a branch say it as its own sentence, after the effect's other sentences", () => {
-    for (const id of [...RAISE, ...LOWER].filter((i) => !ARMS_CONTROL.includes(i))) {
+    for (const id of [...RAISE, ...LOWER].filter((i) => !IN_A_BRANCH.includes(i))) {
       const sentence = RAISE.includes(id) ? "Raise Escalation by 1." : "Lower Escalation by 1.";
       const rules = card(id).text.rules.replace(
         " If this card's event happens, remove it from the game afterwards.",
