@@ -40,7 +40,7 @@ const eventFileIds = (): string[] =>
 
 describe("the eras' events", () => {
   it("every event file is in the game's list, and every event listed is in the ruleset and has its name", () => {
-    expect(ERA_EVENTS.map((e) => e.id)).toEqual(eventFileIds());
+    expect(ERA_EVENTS.map((e) => e.id).toSorted()).toEqual(eventFileIds().toSorted());
     const { id, cards: deck } = FIRST_DECK_RULESET;
     expect(FIRST_DECK_RULESET).toEqual(withEraEvents({ id, cards: deck }, ERA_EVENTS));
     expect(ERA_EVENTS.map((e) => cardName(e.id))).toEqual(ERA_EVENTS.map((e) => e.text.name));

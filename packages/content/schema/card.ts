@@ -198,7 +198,8 @@ export const cardText = z.strictObject({
   // The decision card's labels under Yes and No for a yes/no card whose rules text has no "If yes, ...; if no, ..."
   // pair (#821). Each restates what the rules text says happens on that answer. Display data only.
   answers: answerPair.exactOptional(),
-  // Each side's own Yes and No lines, for a card that asks both sides a question each (#1106; sideQuestions.ts).
+  // Each side's own Yes and No lines, for a card that asks both sides a question each, or one shared question where
+  // a Yes or No does something else for each side (#1106; sideQuestions.ts).
   sideAnswers: z.strictObject({ lio: answerPair, sae: answerPair }).exactOptional(),
   history: name,
   art: name,
@@ -293,7 +294,7 @@ export const cardSchema = z
     for (const path of eraEventOnly(ctx.value.effect, ["effect"])) {
       ctx.issues.push({ code: "custom", input: ctx.value, path, message: FIRST_MESSAGE });
     }
-    for (const { path, message } of sideQuestionIssues(ctx.value.effect, ctx.value.text)) {
+    for (const { path, message } of sideQuestionIssues(ctx.value.effect, ctx.value.text, { sharedToo: true })) {
       ctx.issues.push({ code: "custom", input: ctx.value, path, message });
     }
   });

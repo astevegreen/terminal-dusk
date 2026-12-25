@@ -1,10 +1,25 @@
 // A card that asks each side its own question (#1106, P1), on the made-up card of the two-questions deck: each side is
-// given its own question and its own Yes and No labels, and every other card reads the same for either side.
+// given its own question and its own Yes and No labels, and every other card reads the same for either side. The
+// deck's other made-up card asks one shared question: the same question for either side, each with its own labels.
 import "./test/twoQuestionsDeck.ts";
 import { describe, expect, it } from "vitest";
 import { firstDeckCardAnswers, firstDeckCardQuestion, firstDeckQuestionCards } from "./firstDeck.ts";
 
 const CARD = "test-two-questions";
+const SHARED = "test-shared-question";
+
+describe("a card that asks one shared question, with each side's own answers", () => {
+  it("asks either side, or none, the same question", () => {
+    for (const side of ["lio", "sae", undefined] as const)
+      expect(firstDeckCardQuestion(SHARED, side)).toBe("Press on?");
+    expect(firstDeckQuestionCards).toContain(SHARED);
+  });
+
+  it("gives each side its own Yes and No labels", () => {
+    expect(firstDeckCardAnswers(SHARED, "lio")?.no).toContain("{rival} spends 2 points on one action.");
+    expect(firstDeckCardAnswers(SHARED, "sae")?.no).toContain("{side} spends 1 point on actions.");
+  });
+});
 
 describe("a card that asks each side its own question", () => {
   it("gives each side its own question", () => {
