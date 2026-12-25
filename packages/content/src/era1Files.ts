@@ -24,18 +24,20 @@ import c_e1_sae_009 from "../cards/era-1/e1-sae-009.json" with { type: "json" };
 import c_e1_sae_010 from "../cards/era-1/e1-sae-010.json" with { type: "json" };
 import c_e1_sae_012 from "../cards/era-1/e1-sae-012.json" with { type: "json" };
 import c_e1_sae_013 from "../cards/era-1/e1-sae-013.json" with { type: "json" };
+import c_e1_sae_014 from "../cards/era-1/e1-sae-014.json" with { type: "json" };
 import c_e1_neu_001 from "../cards/era-1/e1-neu-001.json" with { type: "json" };
 import c_e1_neu_002 from "../cards/era-1/e1-neu-002.json" with { type: "json" };
 import c_e1_neu_003 from "../cards/era-1/e1-neu-003.json" with { type: "json" };
 import c_e1_neu_004 from "../cards/era-1/e1-neu-004.json" with { type: "json" };
-import c_e1_neu_006 from "../cards/era-1/e1-neu-006.json" with { type: "json" };
 import c_e1_neu_007 from "../cards/era-1/e1-neu-007.json" with { type: "json" };
 import c_e1_neu_008 from "../cards/era-1/e1-neu-008.json" with { type: "json" };
+import c_e1_neu_009 from "../cards/era-1/e1-neu-009.json" with { type: "json" };
+import c_e1_neu_011 from "../cards/era-1/e1-neu-011.json" with { type: "json" };
 
 /** One Era 1 card file, as the card schema reads it. */
 export type Card = ReturnType<typeof cardSchema.parse>;
 
-/** All 30 Era 1 cards: 11 LIO, 12 SAE and 7 neutral, in file order. */
+/** All 32 Era 1 cards: 11 LIO, 13 SAE and 8 neutral, in file order. */
 export const ERA_1_CARDS: readonly Card[] = [
   c_e1_lio_001,
   c_e1_lio_002,
@@ -60,11 +62,13 @@ export const ERA_1_CARDS: readonly Card[] = [
   c_e1_sae_010,
   c_e1_sae_012,
   c_e1_sae_013,
+  c_e1_sae_014,
   c_e1_neu_001,
   c_e1_neu_002,
   c_e1_neu_003,
   c_e1_neu_004,
-  c_e1_neu_006,
   c_e1_neu_007,
   c_e1_neu_008,
+  c_e1_neu_009,
+  c_e1_neu_011,
 ].map((file) => cardSchema.parse(file));

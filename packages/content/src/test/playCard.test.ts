@@ -17,7 +17,7 @@ const TWO_DRAWS: CardDef = {
 
 describe("playCard: which side plays a neutral card", () => {
   it("plays a neutral card as LIO by default", () => {
-    expect(playCard("e1-neu-006")).toEqual(["mod:lio:-1:min1", "points:sae:2", "points:lio:1", "points:sae:2"]);
+    expect(playCard("e1-neu-007")).toEqual(["mod:both:+1", "points:sae:3", "points:lio:3", "points:sae:3"]);
   });
 
   it("plays a neutral card as SAE when playedBy says SAE", () => {
