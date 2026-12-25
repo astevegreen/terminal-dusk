@@ -91,35 +91,60 @@ test("a forced turn excuses only a crisis on or after it", () => {
   assert.equal(unexcusedCrises([2, 4], [3, 3]), 1);
 });
 
+/**
+ * One game of Medium as SAE against Easy, with the turns on which it was asked a card choice whose every answer was its
+ * own crisis (noSafeCard). With `holdBack`, an intervention it would make at Escalation 5 is a placement instead:
+ * `heldBack` lists the turns where that happened.
+ */
+function saeGame(seed, i, config, holdBack = false) {
+  const forcedTurns = new Set();
+  const heldBack = new Set();
+  const createPlayer = (ruleset, side, playerSeed) => {
+    if (side === "lio") return createEasyPlayer(ruleset, side, playerSeed);
+    const medium = createMediumPlayer(ruleset, side, playerSeed);
+    return (view) => {
+      if (noSafeCard(ruleset, view, side)) forcedTurns.add(view.public.turn);
+      const answer = medium(view);
+      if (!holdBack || view.public.escalation !== 5 || answer.action !== "intervene") return answer;
+      heldBack.add(view.public.turn);
+      return { kind: "chooseAction", action: "place" };
+    };
+  };
+  return { game: playBalanceGame(seed, i, config, { createPlayer }), forcedTurns, heldBack };
+}
+
+/**
+ * The turns that force a crisis on Medium: those saeGame saw, and those where it took one by an intervention that only
+ * came first. The replay proves the second kind: held back from the intervention, it is left no safe card that turn.
+ */
+function forcedOn(seed, i, config) {
+  const { forcedTurns } = saeGame(seed, i, config);
+  const replay = saeGame(seed, i, config, true);
+  for (const turn of replay.heldBack) if (replay.forcedTurns.has(turn)) forcedTurns.add(turn);
+  return [...forcedTurns];
+}
+
 test("Medium as SAE causes no crisis it could have avoided, on the test map and the six-region map", () => {
   // A crisis Medium could not avoid is left out: a turn where it was asked a card choice whose every answer was its own
   // crisis as its safety check sees it (noSafeCard), such as a hand of LIO's Desert Storm card and one other at
-  // Escalation 4 (test-map game 3 of seed tiers-sae-3, #1104). Each such turn excuses one crisis. Any other crisis is
-  // Medium's: in six-region game 2 of tiers-sae-3 it played that card for points, event after, and intervened
-  // (Escalation 3 to 4), so LIO's intervention in the event and the card's +1 could take it to 6; Medium now prices
-  // that crisis at its action (eventRest.ts, possibleEventCrises).
+  // Escalation 4 (test-map game 3 of seed tiers-sae-3, #1104), or where it would have been asked one had it not taken
+  // the crisis first, by an intervention at Escalation 5 (test-map game 1 of seed tiers-sae-8, since the card
+  // overhaul's batch 5, #1106). Each such turn excuses one crisis. Any other crisis is Medium's: in six-region game 2 of
+  // tiers-sae-3 it played that card for points, event after, and intervened (Escalation 3 to 4), so LIO's intervention
+  // in the event and the card's +1 could take it to 6; Medium now prices that crisis at its action (eventRest.ts,
+  // possibleEventCrises).
   for (const scenario of ["test-map", "six-region"]) {
     const config = balanceConfig({ scenario });
     for (const seed of ["tiers-sae-3", "tiers-sae-8"]) {
       for (let i = 0; i < 4; i++) {
-        const forcedTurns = new Set();
-        const createPlayer = (ruleset, side, playerSeed) => {
-          if (side === "lio") return createEasyPlayer(ruleset, side, playerSeed);
-          const medium = createMediumPlayer(ruleset, side, playerSeed);
-          return (view) => {
-            if (noSafeCard(ruleset, view, side)) forcedTurns.add(view.public.turn);
-            return medium(view);
-          };
-        };
-        const game = playBalanceGame(seed, i, config, { createPlayer });
-        const avoidable = unexcusedCrises(
-          game.crisisTurns.filter((c) => c.side === "sae").map((c) => c.turn),
-          [...forcedTurns],
-        );
+        const { game } = saeGame(seed, i, config);
+        const crisisTurns = game.crisisTurns.filter((c) => c.side === "sae").map((c) => c.turn);
+        if (crisisTurns.length === 0) continue;
+        const forced = forcedOn(seed, i, config);
         assert.equal(
-          avoidable,
+          unexcusedCrises(crisisTurns, forced),
           0,
-          `${scenario} ${seed} game ${i}: ${game.crises.sae} crises, forced on turns ${[...forcedTurns]}`,
+          `${scenario} ${seed} game ${i}: ${game.crises.sae} crises, forced on turns ${forced}`,
         );
       }
     }
