@@ -65,14 +65,14 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   "When LIO plays this:" before a score move that has its own "(1 when SAE plays this)"
   (`scoreWords.ts:35`). [25 Dec 2026, card overhaul]
 - `createGame` throws, where it promises an error, on a badly shaped step (a `null` step, an `if` with no `then`, a
-  `forEach` with no `do`): the walk in `packages/engine/src/stepChecks.ts` (`innerSteps`, line 15) reads inside a step
-  before anything checks its shape. [25 Dec 2026, card overhaul]
+  `forEach` with no `do`): the walk in `packages/engine/src/stepChecks.ts` reads a step's `op` (`badStep`, line 77) and
+  its inner steps (`innerSteps`, line 15) before anything checks its shape. [25 Dec 2026, card overhaul]
 - Medium counts a turn-end reaction's score move as part of the answer it is weighing: `leanAfter`
   (`packages/ai/src/worth.ts:38`) stops only at the Credibility gap and the region scoring, which come later.
   [25 Dec 2026, card overhaul]
 - `escalationOfSteps` (`packages/ai/src/unseen.ts:55`) has no check that it knows every step holding other steps, and
   Medium's early exit (#1303) relies on it. [25 Dec 2026, #1303]
-- `copyPart` (`packages/engine/src/copy.ts:56`) shares both `steps` and `do` on stack frames and on triggers, where the
+- `copyPart` (`packages/engine/src/copy.ts:37`) shares both `steps` and `do` on stack frames and on triggers, where the
   comment above `copyState` names one of each. [25 Dec 2026, #1303]
 - A card may name only countries and regions of the six-region map (`packages/content/schema/mapIds.ts`); a future mod
   with its own map needs its ids passed into the schema. [25 Dec 2026, card overhaul]
