@@ -73,11 +73,12 @@ export function scenarioSetup(scenario: Scenario): ScenarioSetup {
   };
   if (scenario.firstEra !== undefined) result.firstEra = scenario.firstEra;
   if (scenario.eras !== undefined) {
-    result.eras = scenario.eras.map(({ era, turn, cards, extendsEra }) => ({
+    result.eras = scenario.eras.map(({ era, turn, cards, extendsEra, eraEvent }) => ({
       era,
       turn,
       cards: [...cards],
       ...(extendsEra === true ? { extendsEra } : {}),
+      ...(eraEvent === undefined ? {} : { eraEvent }),
     }));
   }
   if (scenario.map !== undefined) result.map = copyMap(scenario.map);

@@ -232,7 +232,7 @@ Cards, the map, scenarios, the tutorial and mods are JSON data checked by one se
 - **Per-card presentation**: name, rules text, a required historical note, art reference, and optional per-platform **variants** for wording or art. The historical notes support Google Play's exception for educational content; variants let one card be softened for one store. Variants never change rules, or cross-play would break.
 - All player-facing text lives in data, even though launch is English-only.
 - **Era names**: each era's number, name and years are display data in `packages/content/eras/`. Rules state holds only the era id.
-- **Era events**: an era may have one event that happens by itself when the era starts, after both hands are filled and before the lead cards. It is no card: it has no side and no ops, nobody plays it, and it is never in a hand or a deck. The ruleset holds it (`eraEvents`), and the scenario's era names it (`eraEvent`). It may use only steps that need no player, listed in `packages/engine/src/eraEventChecks.ts`; only it may ask which side goes first (`goesFirst`: the side behind on the score, or on a level score the one that wins a tie between lead cards); the `eraEventStarted` event tells everyone that it starts.
+- **Era events**: an era may have one event that happens by itself when the era starts, after both hands are filled and before the lead cards. It is no card: it has no side and no ops, nobody plays it, and it is never in a hand or a deck. Its file is in `packages/content/eraEvents/`, apart from the cards, so a card list or a card count never holds one, and has the same `text` block as a card's. The ruleset holds it (`eraEvents`), and the scenario's era names it (`eraEvent`). It may use only steps that need no player, listed in `packages/engine/src/eraEventChecks.ts` and checked by the content schema too; only it may ask which side goes first (`goesFirst`: the side behind on the score, or on a level score the one that wins a tie between lead cards); the `eraEventStarted` event tells everyone that it starts.
 
 **Spec for agents**
 
@@ -259,7 +259,7 @@ type Step =
   // plus the other atomic steps
 ```
 
-- The content that decides play is hashed in a canonical form, and the hash is part of the ruleset ID (`packages/host/src/rulesetId.ts`): the cards' rules in deck order and the shipped games' setups with their map. Words (names, card text, history, art) are left out, so changing them keeps the ID. Any mod changes the hash, so modded games are automatically unranked.
+- The content that decides play is hashed in a canonical form, and the hash is part of the ruleset ID (`packages/host/src/rulesetId.ts`): the cards' rules in deck order, the eras' events and the shipped games' setups with their map. Words (names, card text, history, art) are left out, so changing them keeps the ID. Any mod changes the hash, so modded games are automatically unranked.
 - Every card ships with at least one test that plays it and checks the result.
 - Mods are checked by the same schemas on client and server, with size limits and the engine's step budget.
 - Names, map layout and terminology are original. "Twilight Struggle" never appears in content or store metadata.
