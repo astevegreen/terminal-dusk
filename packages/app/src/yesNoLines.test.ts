@@ -180,6 +180,16 @@ const ERA_3_LINES: readonly (readonly [string, string, string])[] = [
     "LIO spends 1 point on actions.",
   ],
   ["e3-neu-008", "Move the score track 1 step towards SAE.", "SAE spends 1 point on actions."],
+  [
+    "e3-lio-009",
+    "Add 3 LIO influence in Turkey.",
+    "Add 2 LIO influence in Finland, then LIO spends 1 point placing influence.",
+  ],
+  [
+    "e3-sae-011",
+    "Move the score track 1 step towards LIO, then at the end of this turn, SAE spends 1 point placing influence.",
+    "Add 1 LIO influence in Taiwan.",
+  ],
 ];
 
 describe("the two lines of the new Era 3 cards", () => {

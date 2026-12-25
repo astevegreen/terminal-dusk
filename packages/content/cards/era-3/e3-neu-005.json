@@ -31,6 +31,10 @@
     "name": "Populist Wave 2016-23",
     "rules": "Remove 1 LIO influence from United Kingdom. Remove 1 LIO influence from Italy. SAE chooses: Amplify it online? If yes, (draw from the Contingency deck of the side that played this card, then if the result is 4 or more, move the score track 1 step towards SAE; otherwise, LIO spends 1 point on actions); if no, nothing happens. At the end of this turn, LIO spends 1 point placing influence.",
     "playerText": "LIO loses 1 influence each in the United Kingdom and Italy. SAE chooses whether to amplify it online. Yes: draw from the playing side's deck. 4 or more: the score moves 1 towards SAE. Otherwise: LIO gets 1 point to use. Either way, LIO gets 1 point for placing at the turn's end.",
+    "answers": {
+      "yes": "Draw from the playing side's Contingency deck: on 4 or more, the score moves 1 towards {side}; otherwise {rival} spends 1 point on actions.",
+      "no": "Nothing happens."
+    },
     "history": "The Brexit vote of 23 June 2016 and Italy's 2018 election were won at the ballot box, though the official Leave campaign was later fined for overspending. The crowds that stormed the US Capitol on 6 January 2021 and Brazil's seats of power on 8 January 2023 broke the law. A US Senate committee found that Russia had tried to influence the 2016 US election through social media.",
     "art": "art/e3-neu-005"
   }

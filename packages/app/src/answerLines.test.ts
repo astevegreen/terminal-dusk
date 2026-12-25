@@ -163,6 +163,31 @@ const ROWS: readonly (readonly [string, Side, string, string])[] = [
     "LIO spends 1 point on actions.",
   ],
   ["e3-neu-008", "sae", "Move the score track 1 step towards SAE.", "SAE spends 1 point on actions."],
+  [
+    "e3-lio-009",
+    "lio",
+    "Add 3 LIO influence in Turkey.",
+    "Add 2 LIO influence in Finland, then LIO spends 1 point placing influence.",
+  ],
+  [
+    "e3-sae-011",
+    "lio",
+    "Move the score track 1 step towards LIO, then at the end of this turn, SAE spends 1 point placing influence.",
+    "Add 1 LIO influence in Taiwan.",
+  ],
+  // South China Sea Islands and Populist Wave have their own labels: their draws read stiffly on a button (#1106).
+  [
+    "e3-sae-014",
+    "lio",
+    "Draw from your Contingency deck: on 4 or more, LIO adds 1 influence in Taiwan; otherwise the score moves 1 towards SAE.",
+    "Nothing happens.",
+  ],
+  [
+    "e3-neu-005",
+    "sae",
+    "Draw from the playing side's Contingency deck: on 4 or more, the score moves 1 towards SAE; otherwise LIO spends 1 point on actions.",
+    "Nothing happens.",
+  ],
 ];
 
 /** The line without its "(you)" and "(your rival)" marks. */
