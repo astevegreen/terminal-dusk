@@ -80,6 +80,16 @@ describe("an era's event in the recap", () => {
   });
 });
 
+describe("a screen that opens while an event's points are placed", () => {
+  it("makes the frames after it wait until the event's panel is closed", () => {
+    const opened = eventFrame("lio", false);
+    const next = after(opened, [placedBy("sae", "w1")], "sae", 2);
+    const waiting = receive(start(opened), next, instant);
+    expect(waiting.shown).toBe(opened);
+    expect(walkClosed(waiting, instant).shown).toBe(next);
+  });
+});
+
 describe("an era's event in the log", () => {
   const names = () => ({ card: label, era: eraText, ...mapNames(eventFrame("lio").view.public) });
   const line = (event: GameEvent) => logEntry(event, names());
