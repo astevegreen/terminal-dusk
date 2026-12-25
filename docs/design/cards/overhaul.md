@@ -15,6 +15,11 @@ era's file changes card by card, as the new cards are built.
 **Era 3 is approved** (owner, 24 Dec 2026, in chat: "Approve all 31"): its 31 cards are in
 [overhaul-era-3.md](overhaul-era-3.md).
 
+**The six future cards are approved** (owner, 24 Dec 2026, in chat: "Older four on turn 10"): they are in
+[overhaul-future.md](overhaul-future.md). Allied Drone Wall, Shadow Fleet, Cable Cut in the Baltic 2024 and Open-Weight Model Leak
+enter on turn 10, Raid on Caracas 2026 and Hormuz Closed 2026 on turn 11. This changes the entry turn of 21 November 2026, once
+the cards are built.
+
 ## The eleven answers
 
 1. **Four removed events come back:** Kosovo War, Dayton, Colour Revolutions and the Iran nuclear deal. They were removed
@@ -96,7 +101,7 @@ These are how the drafts are written, from the plan the owner approved in direct
 The owner judges the result by approving each era.
 
 - **Drafts first.** Each era is drafted in `docs/proposals/card-overhaul/`, and the owner approves the whole era. It then
-  moves here, as the files for Eras 1, 2 and 3 did, and each card goes into its era's file when it is built.
+  moves here, as the files for the three eras and the future cards did, and each card goes into its era's file when it is built.
 - **A choice is a real choice.** Each answer is the better one on some boards. The score is one shared track, so only the
   gap between the two sides counts, and each draft shows that sum.
 - **No two cards in an era do the same thing,** not even with the sides swapped.
