@@ -34,6 +34,10 @@
 .game .game-log li[data-head][data-side="sae"]::before {
   border-left-color: var(--map-sae);
 }
+/* An era's event is neither side's (#1106). */
+.game .game-log li[data-head]:not([data-side])::before {
+  border-left-color: var(--strip-neutral);
+}
 /* The button after a line that touched countries: a ring that outlines them on the map, 44 px each way, lit while on. */
 .game .log-outline {
   display: inline-flex;

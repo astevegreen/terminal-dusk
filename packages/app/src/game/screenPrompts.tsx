@@ -31,7 +31,9 @@ const ON_DECISION_CARD: ReadonlySet<Decision["kind"]> = new Set(["yesNo", "extra
 function askingButton({ frame, label, affiliation, points, rules, art, played }: Readonly<PromptData>): ReactNode {
   const waiting = frame.decision;
   const card = waiting && ON_DECISION_CARD.has(waiting.kind) ? askingCard(frame.view.public.stack) : undefined;
-  const chip = card === undefined || card === played ? undefined : chipsOf([card], label, points, affiliation)[0];
+  // An era's event is no card to open here (#1106).
+  const none = card === undefined || card === played || card === frame.view.public.eraEvent;
+  const chip = none ? undefined : chipsOf([card], label, points, affiliation)[0];
   return chip && <AskingCard key={chip.card} chip={chip} rules={rules} art={art} />;
 }
 

@@ -10,6 +10,7 @@ import { ASKS_COUNTRIES, asksForHandCards } from "./choicePlaces.ts";
 import { CardFace, CloseCard } from "./cardFace.tsx";
 import type { CardArt } from "./cardFace.tsx";
 import { ContingencyStacks } from "./contingencyStacks.tsx";
+import { EraEventOr } from "./eraEventFace.tsx";
 import type { Pile, StripChip } from "./handCards.tsx";
 import { StripCounts, chipsOf, handsPileOf, pilesOf } from "./handCards.tsx";
 import { HandStrip } from "./handStrip.tsx";
@@ -66,9 +67,11 @@ export function GameBottom({
         ]}
         chipOf={(card) => chipsOf([card], label, points, affiliation)[0]!}
         renderPileCard={(chip) => (
-          <CardFace chip={chip} rules={rules} art={art}>
-            <CloseCard />
-          </CardFace>
+          <EraEventOr card={chip.card}>
+            <CardFace chip={chip} rules={rules} art={art}>
+              <CloseCard />
+            </CardFace>
+          </EraEventOr>
         )}
         stacks={<ContingencyStacks pub={pub} />}
         sheets={seen === null ? undefined : [seen]}

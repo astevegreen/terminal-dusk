@@ -39,7 +39,8 @@ export const eventSounds: Record<EventKind, SoundId | null> = {
   intervened: "influence",
   drawPileReshuffled: "shuffle",
   eraStarted: "eraStart",
-  eraEventStarted: "notice",
+  // Silent (#1106): an era's event may tell of a real attack with many dead.
+  eraEventStarted: null,
   openingBid: "reveal",
   // The bid winner's choice of order (#1097): a choice made in the open, like a marker's answer.
   openingOrderChosen: "notice",

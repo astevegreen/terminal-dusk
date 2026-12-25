@@ -5,7 +5,7 @@ import { SIDES } from "@terminal-dusk/engine";
 import type { DecisionKind, PublicState, Side, Viewer } from "@terminal-dusk/engine";
 import { SIDE_NAME } from "../sideName.ts";
 
-type Turn = Pick<PublicState, "pending" | "status">;
+type Turn = Pick<PublicState, "pending" | "status" | "eraEvent">;
 
 /**
  * The sides to move: each side with a pending decision, in the sides' order. Both during a simultaneous pick; a side
@@ -20,8 +20,14 @@ export function sidesToMove(pub: Turn): Side[] {
 const PLAYING: ReadonlySet<DecisionKind> = new Set<DecisionKind>(["chooseCard", "playCardAs", "extraPlay"]);
 
 function cueFor(pub: Turn, side: Side): string {
-  const kind = pub.pending.find((d) => d.side === side)?.kind;
+  const decision = pub.pending.find((d) => d.side === side);
+  const kind = decision?.kind;
   const name = SIDE_NAME[side];
+  // An era's event has a side placing with no card in play to say so (#1106): the line says how much is left.
+  if (pub.eraEvent !== undefined && decision?.kind === "placeInfluence" && "points" in decision.options) {
+    const { points } = decision.options;
+    return `Waiting for ${name} to place (${points} point${points === 1 ? "" : "s"} left)…`;
+  }
   return kind !== undefined && PLAYING.has(kind) ? `${name} is playing…` : `Waiting for ${name} to decide…`;
 }
 

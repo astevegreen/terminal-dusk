@@ -16,6 +16,7 @@ import type { Timers } from "../online/timers.ts";
 import { Chevron } from "./icons.tsx";
 import { BeatLine } from "./movePlayer/beatLine.tsx";
 import { usePanels } from "./panels.tsx";
+import type { Walking } from "./regions.tsx";
 import "./thinBanner.css";
 
 export const NEWEST_LINE_MS = 4000;
@@ -87,7 +88,7 @@ type ThinBannerProps = {
   waiting?: string | null;
   /** True while an era's scoring walks: the newest line, the result and `waiting` show after it, as the question does
    *  (ScoringHold draws the screen with no decision). */
-  walking?: boolean;
+  walking?: Walking;
 };
 
 function after(result: string | null, waiting: string | null): ReactNode {
