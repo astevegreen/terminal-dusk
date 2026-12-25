@@ -7,6 +7,7 @@ import { afterAll, expect, it } from "vitest";
 import { archiveFileName } from "./archiveStore.ts";
 import { freshId } from "./migrations/localStack.ts";
 import { REPLAY_BUCKET, SupabaseArchiveStore } from "./supabaseArchiveStore.ts";
+import { activeMatchStoreContract } from "./test/contracts/activeMatchStore.ts";
 import { archiveStoreContract } from "./test/contracts/archiveStore.ts";
 import { finishedMatch } from "./test/replays.ts";
 import { onLocalStack, putIn, writeOf } from "./test/stack.ts";
@@ -166,6 +167,15 @@ await onLocalStack("the Supabase stores keep the store contracts on the local Su
       const bytes = new Uint8Array(await (data as unknown as { arrayBuffer(): Promise<ArrayBuffer> }).arrayBuffer());
       expect([bytes[0], bytes[1]]).toEqual([0x1f, 0x8b]);
     },
+    TIMEOUT,
+  );
+
+  activeMatchStoreContract(
+    () => ({
+      store: new SupabaseStore(stack.service),
+      fresh: () => fresh(),
+      putIn: (write) => putIn(stack.service, write),
+    }),
     TIMEOUT,
   );
 
