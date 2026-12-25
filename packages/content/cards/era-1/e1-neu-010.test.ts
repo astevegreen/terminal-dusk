@@ -75,23 +75,21 @@ describe("e1-neu-010 South Africa Votes 1994 played by SAE", () => {
 });
 
 // Resilient institutions (#1201) leaves LIO's 1 alone when a 1 is LIO's best result: when LIO's own answer brings it
-// nothing from a higher number. Played on the test map, which lacks South Africa, so the influence does not show.
+// nothing from a higher number. Both sides' answers are asked and given in the engine, on the map with South Africa.
 describe("e1-neu-010 South Africa Votes 1994 with Resilient institutions", () => {
-  const test = (yesYes: string, yesNo: string, noYes: string, noNo: string) => ({ yesYes, yesNo, noYes, noNo });
-  const rest = "\n points:sae:2\n points:lio:2\n points:sae:2\n escalation:2:1";
   const stories = (draw: number) =>
-    test(
-      `draw:lio:${draw}${rest}`,
-      `draw:lio:${draw}\n points:sae:1${rest}`,
-      `draw:lio:${draw}\n points:lio:1${rest}`,
-      `draw:lio:${draw}\n points:lio:1\n points:sae:1${rest}`,
-    );
+    Object.fromEntries(
+      (["yesYes", "yesNo", "noYes", "noNo"] as const).map((key) => {
+        const yes = { lio: key.startsWith("yes"), sae: key.endsWith("Yes") };
+        return [key, expected(draw, yes).join("\n")];
+      }),
+    ) as Record<"yesYes" | "yesNo" | "noYes" | "noNo", string>;
   for (const then of [2, 3]) {
     for (const one of resilientBothAsked(stories(1), stories(then), then, ["noYes", "noNo"])) {
-      const { it: title, story, ...options } = one;
+      const { it: title, story, resilient, yes, draws } = one;
       it(`${title} (then ${then})`, () => {
-        const def = cardDef(cardSchema.parse(card));
-        expect(playCardDef(def, { ...options, map: true })).toEqual(storyLines(story));
+        const options = { resilient: resilient!, yes: yes!, draws: draws! };
+        expect(playOnSixRegionMap(card, options)).toEqual(storyLines(story));
       });
     }
   }
