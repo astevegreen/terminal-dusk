@@ -7,7 +7,7 @@ import { answerLines, worthNow } from "./answerLines.ts";
 const FEWER = "each of its spends is worth 1 less for the rest of the turn (never below 1)";
 /** Rwandan Genocide's Yes, for `side` (#1106): the influence it adds, and what helping costs, more for LIO. */
 const HELPS = (side: string): string =>
-  `${side} adds 1 influence in Rwanda, then each of its spends is worth 1 less this turn (never below 1). If Intervention fatigue is lasting, LIO's are worth 2 less instead.`;
+  `${side} adds 1 influence in Rwanda, then each of its spends is worth 1 less this turn (never below 1). If Intervention fatigue is lasting and LIO says yes, LIO's are worth 2 less instead.`;
 
 /** [card, answering side, the Yes label, the No label] */
 const ROWS: readonly (readonly [string, Side, string, string])[] = [
