@@ -38,21 +38,22 @@ const FUTURE: EraEntry = { ...PLAIN_FUTURE, extendsEra: true };
 /** Four turns: era-1 for turn 1, era-2 from turn 2, the future cards joining era-2 on turn 4. */
 const setupOf = (eras: EraEntry[] = [ERA_2, FUTURE]): Setup => ({ ...mapSetup(map, 4), eras });
 
-function start(setup: Setup): GameState {
-  const r = createGame(rs, { ...setup, seedHash: seedHash("seed-1") }, "seed-1");
+function start(setup: Setup, rules = rs): GameState {
+  const r = createGame(rules, { ...setup, seedHash: seedHash("seed-1") }, "seed-1");
   if (!r.ok) throw new Error(`createGame failed: ${r.error.message}`);
   return r.value.state;
 }
 
 /** Plays `setup` to its end with first legal answers; the turns whose end scored, and the eras each turn was in. */
-function play(setup: Setup): { scored: number[]; eraOn: Record<number, string>; last: GameState } {
-  let state = start(setup);
+function play(setup: Setup, rules = rs): { scored: number[]; eraOn: Record<number, string>; last: GameState } {
+  let state = start(setup, rules);
   const scored: number[] = [];
   const eraOn: Record<number, string> = { 1: state.public.era! };
   while (state.public.status.kind === "active") {
     const d = state.public.pending[0]!;
     const ending = state.public.turn;
-    const r = apply(rs, state, { decisionId: d.id, side: d.side, value: legalAnswers(rs, state, d.side)[0]! });
+    const answer = legalAnswers(rules, state, d.side)[0]!;
+    const r = apply(rules, state, { decisionId: d.id, side: d.side, value: answer });
     if (!r.ok) throw new Error(`answer rejected: ${r.error.code}`);
     state = r.value.state;
     if (r.value.events.some((e) => e.kind === "regionScored") && !scored.includes(ending)) scored.push(ending);
@@ -95,5 +96,22 @@ describe("createGame checks an era entry's extendsEra", () => {
   it("rejects any other value", () => {
     for (const value of [false, "yes", 1, null])
       expect(codeFor([ERA_2, { ...FUTURE, extendsEra: value }])).toBe("invalidSetup");
+  });
+});
+
+/** Two extending entries in a row (#1106): the older future cards on turn 3, the newer ones on turn 4. */
+describe("two entries that extend the era in play, one after the other", () => {
+  const two = rulesetWith([...ruleset.cards.map((card) => card.id), "e1", "g1", "f1"]);
+  const eraOf: Record<string, string> = { e1: "era-2", g1: "future-early", f1: "future" };
+  const cards = two.cards.map((card) => ({ ...card, era: eraOf[card.id] ?? card.era }));
+  const lists = [...map.battlegrounds, { era: "future-early", countries: ["foxtrot"] }];
+  const older: EraEntry = { era: "future-early", turn: 3, cards: ["g1"], extendsEra: true };
+  const setup = { ...mapSetup({ ...map, battlegrounds: lists }, 4), eras: [ERA_2, older, FUTURE] };
+
+  it("scores nothing at the ends before them: era-2's countries score once, at the game's end", () => {
+    const { scored, eraOn, last } = play(setup, { ...two, cards });
+    expect(scored).toEqual([1, 4]);
+    expect(eraOn).toMatchObject({ 1: "era-1", 2: "era-2", 3: "future-early", 4: "future" });
+    expect(last.secret.eras).toEqual([]);
   });
 });

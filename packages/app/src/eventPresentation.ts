@@ -12,6 +12,7 @@ import type {
   VarValue,
 } from "@terminal-dusk/engine";
 import { SIDE_NAME, markerName, scoreText } from "./displayText.ts";
+import { firstDeckEraCardsOf, firstDeckEraTitle } from "@terminal-dusk/host/home";
 import { actedBy } from "./game/movePlayer/moveActor.ts";
 import type { GameNames } from "./displayText.ts";
 
@@ -129,7 +130,14 @@ export const eventPresentation: EventPresentation = {
   },
   eraStarted: {
     beat: 1,
-    log: (event, names) => `${names.era(event.era)} started: ${event.cardsAdded} cards shuffled into the draw pile.`,
+    log: (event, names) => {
+      const added = `${event.cardsAdded} cards shuffled into the draw pile.`;
+      // The older future cards join in a year of the era still in play (#1106): say whose cards, with no years.
+      const cardsOf = firstDeckEraCardsOf(event.era);
+      return cardsOf === undefined
+        ? `${names.era(event.era)} started: ${added}`
+        : `${firstDeckEraTitle(cardsOf)}: ${added}`;
+    },
   },
   eraEventStarted: { beat: 1, log: (event, names) => `${names.card(event.event)} happens.` },
   // The opening's bid before turn 1 (#1073): both numbers at once; the winner then chooses its place (#1097).

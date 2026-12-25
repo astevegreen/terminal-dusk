@@ -183,6 +183,11 @@ node tools/balance/run.mjs --turns 3 --era era-2@2 --era era-3@off  # 3 turns, e
   to the 2025-2027 game, `--scenario 2025-2027`), so `--era future@…` is refused on the other scenarios.
 - On `2025-2027` the future cards extend Era 3: they must join after `era-3` with no other era between (so
   `--era era-3@off` also needs `--era future@off`).
+- The future cards may come in two entries (#1106): the older cards as `future-early`, then the 2026 ones as
+  `future`, both after `era-3` in that order. `--era future@…` speaks for both: `future@off` leaves out both, and
+  `future@<turn>` moves both by the same number of turns (turns 10 and 11 become 8 and 9 with `future@9`).
+  `--era future-early@…` moves or leaves out the older entry alone. The report's title says each entry's turn. No
+  shipped scenario has the `future-early` entry yet.
 - A badly written value, an era named twice, era-1, or an era id the first deck does not have is refused with the
   usage line, and no game is played.
 - The game itself refuses some combinations: an era entering on turn 1 or after the last turn, or two eras on the

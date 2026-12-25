@@ -14,6 +14,17 @@ describe("era data schema", () => {
   it("accepts eras with a name, and one without", () => {
     expect(paths({ eras: [first, future] })).toEqual([]);
   });
+  it("accepts an era that brings another listed era's cards, under its own name and years (#1106)", () => {
+    expect(paths({ eras: [first, { ...first, id: "future-early", cardsOf: "future" }, future] })).toEqual([]);
+  });
+  it.each([
+    ["an era that is not listed", "no-such-era"],
+    ["itself", "era-1"],
+    ["an era that brings another's cards itself", "future-early"],
+  ])("refuses cardsOf naming %s", (_name, cardsOf) => {
+    const early = { ...first, id: "future-early", cardsOf: "future" };
+    expect(paths({ eras: [{ ...first, cardsOf }, early, future] })).toEqual([["eras", 0, "cardsOf"]]);
+  });
   it("is the schema content:check uses for packages/content/eras/", () => {
     expect(schemas.eras).toBe(erasSchema);
   });

@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { makeTempDir } from "../hooks/test-helpers.mjs";
-import { balanceConfig, scenarioConfig, setupNumbers } from "./config.mjs";
+import { balanceConfig, checkFutureExtendsEra3, scenarioConfig, setupNumbers, withArrivals } from "./config.mjs";
 import { playBalanceGame } from "./play.mjs";
 import { parseArgs } from "./run.mjs";
 
@@ -92,4 +92,43 @@ test("--era that brings the future cards in too early exits with the reason and 
   assert.equal(r.status, 1);
   assert.match(r.stderr, ORDER);
   assert.equal(r.stdout, "");
+});
+
+// The future cards' two entries (#1106): the older cards on turn 10, the 2026 ones on turn 11. No shipped scenario
+// holds the older entry yet, so these are made-up entries in that shape.
+const entry = (era, turn) => ({ era, turn, cards: [era] });
+const BOTH = [entry("era-2", 4), entry("era-3", 6), entry("future-early", 10), entry("future", 11)];
+const turnsOf = (entries) => Object.fromEntries(entries.map((e) => [e.era, e.turn]));
+
+test("--era future@… moves both future entries, the older one as far as the newer one", () => {
+  assert.deepEqual(turnsOf(withArrivals(BOTH, { future: 9 })), {
+    "era-2": 4,
+    "era-3": 6,
+    "future-early": 8,
+    future: 9,
+  });
+  assert.deepEqual(turnsOf(BOTH), { "era-2": 4, "era-3": 6, "future-early": 10, future: 11 });
+});
+
+test("--era future@off drops both future entries", () => {
+  assert.deepEqual(turnsOf(withArrivals(BOTH, { future: null })), { "era-2": 4, "era-3": 6 });
+});
+
+test("--era future-early@… moves or drops the older entry alone, also beside --era future@…", () => {
+  assert.equal(turnsOf(withArrivals(BOTH, { "future-early": 8 }))["future-early"], 8);
+  assert.equal(turnsOf(withArrivals(BOTH, { "future-early": null })).future, 11);
+  assert.deepEqual(turnsOf(withArrivals(BOTH, { future: 9, "future-early": 7 }))["future-early"], 7);
+  assert.equal(turnsOf(withArrivals(BOTH, { future: null, "future-early": 10 })).future, undefined);
+});
+
+test("both future entries must follow Era 3, the older one first, with no other era between", () => {
+  const check = (entries) => () => checkFutureExtendsEra3(entries);
+  assert.doesNotThrow(check(BOTH));
+  assert.doesNotThrow(check(withArrivals(BOTH, { "future-early": null })));
+  assert.doesNotThrow(check(withArrivals(BOTH, { future: null, "future-early": 10 })));
+  assert.throws(check(withArrivals(BOTH, { "future-early": 5 })), ORDER);
+  assert.throws(check(withArrivals(BOTH, { "era-2": 9, "era-3": 6, "future-early": 10, future: 8 })), ORDER);
+  assert.throws(check(withArrivals(BOTH, { "era-3": null })), ORDER);
+  assert.throws(check(withArrivals(BOTH, { "era-2": 8, "era-3": 6, "future-early": 7, future: 9 })), ORDER);
+  assert.throws(check([entry("era-3", 6), entry("future-early", 6), entry("future", 11)]), ORDER);
 });

@@ -80,6 +80,17 @@ describe("a scenario's eras and the map's lists", () => {
       ]);
     expect(paths(twice)).toEqual([["eras", 1, "era"]]);
   });
+  it("accepts two entries of future cards in a row, each under its own name (#1106)", () => {
+    const both = (s: Data) => {
+      s.map.battlegrounds.push({ era: "future-early", countries: [] });
+      s.eras = [
+        { era: "era-3", turn: 2, cards: ["x1"] },
+        { era: "future-early", turn: 3, cards: ["x2"], extendsEra: true },
+        { era: "future", turn: 4, cards: ["x3"], extendsEra: true },
+      ] as NonNullable<Data["eras"]>;
+    };
+    expect(paths(both)).toEqual([]);
+  });
   it("accepts a first era with no map", () => {
     expect(paths((s) => delete (s as { map?: unknown }).map)).toEqual([]);
   });

@@ -21,6 +21,7 @@ import { rulesetIdOf } from "./rulesetId.ts";
 import type { MatchConfig } from "./types.ts";
 
 export { firstDeckEraName, firstDeckEraTitle };
+export { firstDeckEraCardsOf, firstDeckShownEra } from "./homeData.ts";
 
 const ERA_1 = firstDeckEraTitle("era-1");
 const ERA_2 = firstDeckEraTitle("era-2");
@@ -216,13 +217,19 @@ export function sixRegionMapHandsConfig(handSize: number, playsPerTurn: number):
   return { ...config, matchId, setup: { ...config.setup, handSize, playsPerTurn } };
 }
 
-/** Whether the map's "future" battleground list is Era 3's, in any order; false when either list is missing. */
+/**
+ * Whether the map's "future" battleground list is Era 3's, in any order, and so is the older future cards'
+ * "future-early" list where the map has one (#1106); false when the "future" or Era 3 list is missing.
+ */
 export function futureBattlegroundsMatchEra3(map: NonNullable<Setup["map"]>): boolean {
-  const list = (era: string) => map.battlegrounds.find((b) => b.era === era)?.countries;
-  const future = list("future");
+  const list = (era: string) =>
+    map.battlegrounds
+      .find((b) => b.era === era)
+      ?.countries.toSorted()
+      .join();
   const era3 = list("era-3");
-  if (future === undefined || era3 === undefined) return false;
-  return future.length === era3.length && future.toSorted().join() === era3.toSorted().join();
+  const early = list("future-early");
+  return era3 !== undefined && list("future") === era3 && (early === undefined || early === era3);
 }
 
 /**

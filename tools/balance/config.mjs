@@ -49,20 +49,44 @@ function withNumbers(config, numbers, scenario) {
   return scenario === "2025-2027" ? scenario2025To2027Config(changed.setup.map) : changed;
 }
 
+/** The entries of the future cards (#1106), the older cards' first: "--era future@…" speaks for both. */
+const FUTURE_ENTRIES = ["future-early", "future"];
+
 /**
  * Throws when 2025-2027's future cards would join while another era is in play: they extend the era before them
- * (#601), which then does not score on its own and is scored from the "future" list, which is Era 3's.
+ * (#601), which then does not score on its own and is scored from the "future" list, which is Era 3's. Both of their
+ * entries follow Era 3 on later turns, the older cards' first.
  */
-function checkFutureExtendsEra3(eras) {
-  const future = eras.find((entry) => entry.era === "future");
-  if (future === undefined) return;
-  const earlier = eras.filter((entry) => entry.turn < future.turn).toSorted((a, b) => a.turn - b.turn);
-  if (earlier.at(-1)?.era !== "era-3") {
+export function checkFutureExtendsEra3(eras) {
+  const order = eras.toSorted((a, b) => a.turn - b.turn);
+  const held = FUTURE_ENTRIES.filter((era) => order.some((entry) => entry.era === era));
+  if (held.length === 0) return;
+  const from = order.findIndex((entry) => entry.era === "era-3");
+  const follows = (era, i) => order[from + i + 1]?.era === era && order[from + i + 1].turn > order[from + i].turn;
+  if (from < 0 || !held.every((era, i) => follows(era, i))) {
     throw new Error(
       "--era: on 2025-2027 the future cards must join while Era 3 is in play (after era-3, with no other era " +
-        "between), or be left out with --era future@off.",
+        "between, the older cards first), or be left out with --era future@off.",
     );
   }
+}
+
+/**
+ * The scenario's later era entries with the run's `--era` choices: a new arrival turn, or null to leave the era out.
+ * "future" speaks for both entries of future cards: they are left out together, or moved by the same number of turns.
+ * A choice that names "future-early" itself counts for that entry.
+ */
+export function withArrivals(entries, eras) {
+  const future = entries.find((entry) => entry.era === "future");
+  const turnOf = (entry) => {
+    if (eras[entry.era] !== undefined) return eras[entry.era];
+    if (entry.era !== "future-early" || eras.future === undefined || future === undefined) return entry.turn;
+    return eras.future === null ? null : eras.future - (future.turn - entry.turn);
+  };
+  return entries.flatMap((entry) => {
+    const turn = turnOf(entry);
+    return turn === null ? [] : [{ ...entry, turn }];
+  });
 }
 
 /**
@@ -79,11 +103,7 @@ export function balanceConfig({ scenario = DEFAULT_SCENARIO, turns, plays, hand,
   if (turns !== undefined) setup.turns = turns;
   if (plays !== undefined) setup.playsPerTurn = plays;
   if (hand !== undefined) setup.handSize = hand;
-  if (setup.eras !== undefined) {
-    setup.eras = setup.eras
-      .filter((entry) => eras[entry.era] !== null)
-      .map((entry) => (eras[entry.era] === undefined ? entry : { ...entry, turn: eras[entry.era] }));
-  }
+  if (setup.eras !== undefined) setup.eras = withArrivals(setup.eras, eras);
   if (scenario === "2025-2027") checkFutureExtendsEra3(setup.eras);
   return config;
 }

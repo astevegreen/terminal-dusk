@@ -2,7 +2,7 @@
 // only, read from the card's own file, so a rewritten card gets the right badges by itself.
 import { FIRST_DECK_CARDS } from "@terminal-dusk/content/first-deck";
 import type { CardId, EraId } from "@terminal-dusk/engine";
-import { firstDeckEraTitle } from "./homeData.ts";
+import { firstDeckEraTitle, firstDeckShownEra } from "./homeData.ts";
 
 /** A badge on a card's face. */
 export type CardBadge = "Once only" | "Escalation up" | "Escalation down" | "Lasting";
@@ -34,7 +34,7 @@ export function cardDetailsOf({ era, effect, text, flags }: Source): CardDetails
     ["Lasting", steps.some((step) => step.op === "marker" && step.lasting === true)],
   ];
   return {
-    era: firstDeckEraTitle(era),
+    era: firstDeckEraTitle(firstDeckShownEra(era)),
     history: text.history,
     badges: shown.filter(([, has]) => has).map(([badge]) => badge),
   };

@@ -88,3 +88,28 @@ describe("the games' notes", () => {
     }
   });
 });
+
+describe("turn 10 of a game whose older future cards enter then (#1106)", () => {
+  const names = () => ({ card: cardName, era: eraText, ...mapNames(frameIn("future-early").view.public) });
+
+  it("shows Era 3 in the status bar, in its theme, and no year past 2025", () => {
+    const out = renderToString(
+      <GameScreen
+        frame={frameIn("future-early")}
+        log={[]}
+        era="future-early"
+        label={cardName}
+        question={cardQuestion}
+        affiliation={cardAffiliation}
+      />,
+    );
+    expect(out).toContain('data-theme="dashboard"');
+    expect(out).toContain('<span class="sr-only">The Fracture (Era 3, 2008–2025)</span>');
+    expect(out).not.toMatch(/2026|2027|Future cards/);
+  });
+
+  it("logs the future cards joining, not Era 3 starting again, with no year", () => {
+    const line = logLine({ kind: "eraStarted", visibility: "public", era: "future-early", cardsAdded: 4 }, names());
+    expect(line).toBe("Future cards: 4 cards shuffled into the draw pile.");
+  });
+});
