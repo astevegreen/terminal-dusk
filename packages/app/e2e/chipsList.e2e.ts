@@ -99,34 +99,34 @@ for (const size of [SWEEP_SIZES[1]!, SWEEP_SIZES[2]!, SWEEP_SIZES[3]!]) {
   });
 }
 
-test("the open list stays on the screen, its words whole, in small windows with other things up beside the row", async ({
-  browser,
-  baseURL,
-}) => {
-  for (const [width, height, ...beside] of [
-    [740, 360, "scoring"],
-    [844, 390, "scoring"],
-    [1200, 560, "tab"],
-    [1280, 600, "tab", "answers"],
-    [1280, 600, "scoring"],
-    [1366, 768, "tab", "log", "scoring"],
-  ] as const) {
-    const name = `${width}x${height} with ${beside.join(" and ")}`;
-    const page = await rowPage(browser, baseURL!, { name, width, height, scale: 1 }, most); // NOSONAR: one after another
-    await putBeside(page, beside); // NOSONAR
-    await openList(page); // NOSONAR
-    const open = await box(list(page)); // NOSONAR
-    expect(open.left, name).toBeGreaterThanOrEqual(0);
-    expect(open.right, name).toBeLessThanOrEqual(width);
-    expect(open.top, name).toBeGreaterThanOrEqual((await box(page.locator(".game-prompt"))).bottom - 1); // NOSONAR
-    expect(open.bottom, name).toBeLessThanOrEqual((await box(page.locator(".game-strip"))).top + 1); // NOSONAR
+for (const [width, height, ...beside] of [
+  [740, 360, "scoring"],
+  [844, 390, "scoring"],
+  [1200, 560, "tab"],
+  [1280, 600, "tab", "answers"],
+  [1280, 600, "scoring"],
+  [1366, 768, "tab", "log", "scoring"],
+] as const) {
+  const name = `${width}x${height}`;
+  test(`the open list stays on the screen, its words whole, at ${name} with ${beside.join(" and ")} up`, async ({
+    browser,
+    baseURL,
+  }) => {
+    const page = await rowPage(browser, baseURL!, { name, width, height, scale: 1 }, most);
+    await putBeside(page, beside);
+    await openList(page);
+    const open = await box(list(page));
+    expect(open.left).toBeGreaterThanOrEqual(0);
+    expect(open.right).toBeLessThanOrEqual(width);
+    expect(open.top).toBeGreaterThanOrEqual((await box(page.locator(".game-prompt"))).bottom - 1);
+    expect(open.bottom).toBeLessThanOrEqual((await box(page.locator(".game-strip"))).top + 1);
     const cut = await list(page)
       .locator(".lasting-entry")
-      .evaluateAll((all) => all.filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent)); // NOSONAR
-    expect(cut, name).toEqual([]);
-    await page.context().close(); // NOSONAR
-  }
-});
+      .evaluateAll((all) => all.filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent));
+    expect(cut).toEqual([]);
+    await page.context().close();
+  });
+}
 
 test("the list closes when a new decision waits, and when every chip fits the row again", async ({
   browser,
