@@ -29,8 +29,28 @@ const MOST_AGAIN = 0.01;
 /** The most states an answer may rebuild from the view: its guess, and one for each number its deck can draw first. */
 const MOST_REBUILT = 16;
 
-/** What one answer asked of the rules: answers tried, those tried on the same state before, and states rebuilt. */
-type Work = { applied: number; again: number; rebuilt: number };
+/**
+ * What one answer asked of the rules: answers tried, those tried on the same state before, states rebuilt, and, after
+ * an action, the most placements tried for one state of a spend (placedPerState).
+ */
+type Work = { applied: number; again: number; rebuilt: number; placed: number };
+
+/**
+ * The most placements at a cost of 1 the answer tried by the rules on one state of a spend with 2 points or more. Each
+ * of those only adds 1 influence and asks again, so one tells what the rest do (medium.ts, placementValues).
+ */
+function placedPerState(): number {
+  const tried = new Map<object, number>();
+  for (const [, state, given] of apply.mock.calls) {
+    const waiting = state.public.pending[0];
+    const value = "value" in given ? given.value : null;
+    if (value?.kind !== "placeInfluence" || waiting?.kind !== "placeInfluence") continue;
+    if ((waiting.options as { points: number }).points < 2) continue;
+    if (engine.placementCost(state.public, waiting.side, value.country) !== 1) continue;
+    tried.set(state, (tried.get(state) ?? 0) + 1);
+  }
+  return Math.max(0, ...tried.values());
+}
 
 /** How many of the calls to `apply` gave an answer to a state it had been given to before. */
 function triedAgain(): number {
@@ -52,7 +72,13 @@ const played = once((): Work[] => {
     apply.mockClear();
     reconstruct.mockClear();
     const answer: AnswerValue | null = mediumAnswer(rules, view, side, weights, random);
-    all.push({ applied: apply.mock.calls.length, again: triedAgain(), rebuilt: reconstruct.mock.calls.length });
+    const choosing = view.public.pending.find((d) => d.side === side)?.kind === "chooseAction";
+    all.push({
+      applied: apply.mock.calls.length,
+      again: triedAgain(),
+      rebuilt: reconstruct.mock.calls.length,
+      placed: choosing ? placedPerState() : 0,
+    });
     return answer;
   };
   for (const seed of [1, 2]) {
@@ -81,6 +107,14 @@ describe("the work in one of Medium's answers", () => {
       const applied = total((w) => w.applied);
       expect(applied).toBeGreaterThan(0);
       expect(total((w) => w.again) / applied).toBeLessThan(MOST_AGAIN);
+    },
+    WHOLE_GAMES_MS,
+  );
+
+  it(
+    "after an action, asks the rules about one placement of a spend with a point left over, not about each country",
+    () => {
+      expect(Math.max(...played().map((w) => w.placed))).toBe(1);
     },
     WHOLE_GAMES_MS,
   );
