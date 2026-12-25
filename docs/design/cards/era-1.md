@@ -207,9 +207,9 @@ The built ones have the overhaul's fuller entries and a year in their names.
 
 ## Neutral (7)
 
-Neutral cards may draw a Contingency card (allowed since #126; see Owner question 1). Three of these now draw one,
-from the deck of the side that played the card (owner, 21 Oct, R9 option B): Asian Financial Crisis, Ruble Default
-and Kyoto Protocol. The other four do not draw.
+Neutral cards may draw a Contingency card (allowed since #126; see Owner question 1). Two of these now draw one,
+from the deck of the side that played the card (owner, 21 Oct, R9 option B): Asian Financial Crisis and Ruble
+Default. The other five do not draw.
 
 ### e1-neu-001 · Rwandan Genocide · neutral · Ops 2 · Swing (both)
 
