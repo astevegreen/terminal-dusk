@@ -2,18 +2,27 @@
 // alone, and none names a card while a lead card resolves, while a reaction runs after the viewer's answer, or while the
 // rival's side of a card the viewer played acts, or while an era's event runs (#1106). The frames do: each says which
 // cards are in play, who picked them and whose program runs. What a card did with nobody choosing names its card itself. It reads the public view and works out no rule.
-import type { GameEvent } from "@terminal-dusk/engine";
+import type { CardId, GameEvent } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { madeByCard } from "./moveActor.ts";
 import type { CardMade } from "./moveActor.ts";
 import type { MoveRecord } from "./moveQueue.ts";
 import type { MoveCause } from "./moveSummary.ts";
 
-/** What the program running in `frame` is, for its viewer; null for none, or for a card its own event names. */
-export function causeIn({ view, viewer }: Frame): MoveCause | null {
+/** The card the viewer of `frame` played and is asked about, event or points first: no program of it runs yet. */
+function orderAsked({ view, viewer }: Frame): CardId | undefined {
+  const { pending, inPlay, inPlayBy } = view.public;
+  const asked = pending.some((decision) => decision.kind === "rivalEventOrder" && decision.side === viewer);
+  return asked && inPlayBy[0] === viewer ? inPlay[0] : undefined;
+}
+
+/** What the program running in `frame` is, for its viewer, or the card waiting for the viewer to order it; null for
+ *  neither, or for a card its own event names. */
+export function causeIn(frame: Frame): MoveCause | null {
+  const { view, viewer } = frame;
   const { stack, inPlay, inPlayBy, playsMade } = view.public;
   const running = stack.findLast((block) => block.kind === "program");
-  const card = running?.kind === "program" ? running.source : undefined;
+  const card = running?.kind === "program" ? running.source : orderAsked(frame);
   if (card === undefined) return null;
   if (card === view.public.eraEvent) return { kind: "eraEvent", card };
   const at = inPlay.indexOf(card);
