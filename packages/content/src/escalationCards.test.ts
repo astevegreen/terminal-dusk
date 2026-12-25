@@ -1,4 +1,4 @@
-// R18b (#345) and #1106: the twenty cards that move Escalation by 1 (map-and-points.md, "Cards that move it"), on top of
+// R18b (#345) and #1106: the twenty-two cards that move Escalation by 1 (map-and-points.md, "Cards that move it"), on top of
 // what each already does. Owner's answer to the placement question: P2 with B1. The move is the effect's last
 // step (P2), outside every choice and draw (B1); the only exception then was Test Ban Treaty, whose move is the last
 // step of the branch already decided, when both ratify. The new Era 2 cards (#1106) keep their approved order: ABM
@@ -10,7 +10,8 @@
 // raises it without one; Embassy Bombings records its tag after raising it; Desert Storm Coalition raises it before
 // its slowing of SAE; Second Chechen War raises it before its tag; Oslo Accords lowers it only when SAE does not back the spoilers.
 // North Korean Nuclear Test raises it before its draw, in its approved order, as Invasion of Iraq raises it before its
-// spend; PEPFAR lowers it last, only when SAE joins the effort.
+// spend; PEPFAR lowers it last, only when SAE joins the effort. The new Era 3 cards (#1106): Paris Agreement lowers it
+// first when LIO stays in, and October 7 and Gaza lowers it last when both sides press for a ceasefire.
 import type { Step } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { FIRST_DECK_CARDS } from "./firstDeckRules.ts";
@@ -36,6 +37,8 @@ const LOWER = [
   "e2-lio-013", // India-US Nuclear Deal (only if SAE does not build reactors for Pakistan)
   "e1-neu-009", // Srebrenica and Dayton
   "e2-neu-009", // Mumbai Attacks (only if both sides send an envoy)
+  "e3-neu-003", // Paris Agreement (only if LIO stays in, as that branch's first step)
+  "e3-neu-009", // October 7 and Gaza (only if both sides press)
 ];
 /** Korean Nuclear Crisis moves it either way, one move in each answer; its own test below says where. */
 const EITHER_WAY = "e1-sae-014";
@@ -60,6 +63,8 @@ const IN_A_BRANCH = [
   "e2-lio-011",
   "e2-lio-013",
   "e2-neu-009",
+  "e3-neu-003",
+  "e3-neu-009",
 ];
 
 /** Every escalate step in a block, at any depth: in if branches, forEach bodies and trigger reactions too. */
@@ -84,11 +89,11 @@ const effect = (id: string) => card(id).effect as readonly Step[];
 /** The cards whose move is the effect's last step. */
 const LAST = [...RAISE, ...LOWER].filter((id) => !IN_A_BRANCH.includes(id) && !(id in ELSEWHERE));
 
-describe("the twenty cards that move Escalation", () => {
-  it("are found in the deck: nine raise, nine lower and two do either", () => {
+describe("the twenty-two cards that move Escalation", () => {
+  it("are found in the deck: nine raise, eleven lower and two do either", () => {
     for (const id of [...RAISE, ...LOWER, EITHER_WAY, ABM]) expect(card(id)).toBeDefined();
     expect(RAISE).toHaveLength(9);
-    expect(LOWER).toHaveLength(9);
+    expect(LOWER).toHaveLength(11);
   });
 
   it("each has exactly one escalate step: by 1 for a raise, by -1 for a lower", () => {
@@ -144,6 +149,24 @@ describe("the twenty cards that move Escalation", () => {
     if (saeSends?.op !== "if") throw new Error("Mumbai Attacks' yes branch should start with an if.");
     expect(saeSends.then).toEqual([{ op: "escalate", by: -1 }]);
     expect(card("e2-neu-009").text.rules).toContain("If LIO says yes, (if SAE says yes, lower Escalation by 1). ");
+  });
+
+  it("Paris Agreement lowers it as the first step of its stay-in branch only", () => {
+    const stays = effect("e3-neu-003").at(-1);
+    if (stays?.op !== "if") throw new Error("Paris Agreement's last step should be an if.");
+    expect(stays.then[0]).toEqual({ op: "escalate", by: -1 });
+    expect(card("e3-neu-003").text.rules).toContain("If yes, lower Escalation by 1, then ");
+  });
+
+  it("October 7 and Gaza lowers it in its both-press branch only", () => {
+    const saePresses = effect("e3-neu-009").at(-1);
+    if (saePresses?.op !== "if") throw new Error("October 7 and Gaza's last step should be an if.");
+    const lioPressesToo = saePresses.then.at(-1);
+    if (lioPressesToo?.op !== "if") throw new Error("October 7 and Gaza's press branch should end with an if.");
+    expect(lioPressesToo.cond).toMatchObject({ op: "yes", side: "lio" });
+    expect(lioPressesToo.then).toEqual([{ op: "escalate", by: -1 }]);
+    expect(lioPressesToo.else).toBeUndefined();
+    expect(card("e3-neu-009").text.rules).toContain("(if LIO says yes, lower Escalation by 1)");
   });
 
   it("Budapest Memorandum lowers it as the last step of its honour-the-assurances branch only", () => {

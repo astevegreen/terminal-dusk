@@ -63,14 +63,20 @@ const APPROVED: readonly (readonly [string, Step[], string])[] = [
  */
 const READ_AS: Readonly<Record<string, readonly [said: string, read: string]>> = {
   "e2-sae-001": ["the score moves 2 to SAE", "the score moves 2 towards SAE"],
+  "e3-neu-002": ["the score also moves", "the score moves"],
 };
 
 /**
- * One card's approved sentence that says its move under words of its own, which the check can't tie to a branch: Natanz
- * Revealed's "Both do:" (#1106). It comes with the move it says, and the card's own tests play each branch.
+ * One card's approved sentence that says its moves under words of its own, which the check can't tie to a branch: Natanz
+ * Revealed's "Both do:", and AI Compute Race's "if LIO published ... if not, it moves" (#1106). It comes with the moves
+ * it says, and the card's own tests play each branch.
  */
-const OWN_WORDS: Readonly<Record<string, { said: string; move: Step }>> = {
-  "e2-neu-006": { said: "Both do: the score moves 1 towards LIO.", move: score("lio") },
+const OWN_WORDS: Readonly<Record<string, { said: string; moves: readonly Step[] }>> = {
+  "e2-neu-006": { said: "Both do: the score moves 1 towards LIO.", moves: [score("lio")] },
+  "e3-neu-007": {
+    said: "Copy: if LIO published, the score moves 1 towards SAE and SAE gets 1 point to use; if not, it moves 1 towards LIO.",
+    moves: [score("sae"), score("lio")],
+  },
 };
 
 /** Every move of the score anywhere in `value` (a card's effect). */
@@ -92,10 +98,10 @@ describe("the words of a move of the score", () => {
   });
 
   it("the cards that say a move under words of their own say them whole, and make just that move", () => {
-    for (const [id, { said, move }] of Object.entries(OWN_WORDS)) {
+    for (const [id, { said, moves }] of Object.entries(OWN_WORDS)) {
       const card = FIRST_DECK_CARDS.find((c) => c.id === id)!;
       expect(card.text.playerText, id).toContain(said);
-      expect(movesIn(card.effect), id).toEqual([move]);
+      expect(movesIn(card.effect), id).toEqual(moves);
     }
   });
 

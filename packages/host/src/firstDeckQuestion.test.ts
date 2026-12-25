@@ -41,10 +41,16 @@ function oneQuestion(rules: string): string | undefined {
   return rules.slice(start + "chooses: ".length, rules.indexOf("?", start) + 1);
 }
 
-describe("every shipped card, which all ask one question (#1106)", () => {
-  it.each(["lio", "sae", undefined] as const)("reads the same to %s as before", (side) => {
+/** The one shipped card that asks each side its own question: each side's, and both for a reader on no side. */
+const OWN_QUESTIONS: Readonly<Record<string, Readonly<Record<"lio" | "sae" | "none", string>>>> = {
+  "e3-neu-007": { lio: "Publish the models?", sae: "Copy them?", none: "LIO: Publish the models? SAE: Copy them?" },
+};
+
+describe("every shipped card, of which only AI Compute Race asks each side its own question (#1106)", () => {
+  it.each(["lio", "sae", undefined] as const)("reads to %s as its rules text says", (side) => {
     for (const card of FIRST_DECK_CARDS) {
-      expect(firstDeckCardQuestion(card.id, side), card.id).toBe(oneQuestion(card.text.rules));
+      const asked = OWN_QUESTIONS[card.id]?.[side ?? "none"] ?? oneQuestion(card.text.rules);
+      expect(firstDeckCardQuestion(card.id, side), card.id).toBe(asked);
       const own = side === undefined ? undefined : (card.text.sideAnswers?.[side] ?? card.text.answers);
       if (side !== undefined) expect(firstDeckCardAnswers(card.id, side), card.id).toEqual(own);
     }

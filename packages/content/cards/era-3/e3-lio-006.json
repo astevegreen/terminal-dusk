@@ -4,63 +4,22 @@
   "ops": 3,
   "affiliation": "lio",
   "effect": [
-    {
-      "op": "choose",
-      "who": "lio",
-      "decision": {
-        "kind": "yesNo"
-      },
-      "bind": "v"
-    },
+    { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
     {
       "op": "if",
-      "cond": {
-        "op": "yes",
-        "var": "v"
-      },
+      "cond": { "op": "yes", "var": "v" },
       "then": [
-        {
-          "op": "drawContingency",
-          "side": "lio",
-          "bind": "d"
-        },
-        {
-          "op": "if",
-          "cond": {
-            "op": "atLeast",
-            "var": "d",
-            "value": 3
-          },
-          "then": [
-            {
-              "op": "spendPoints",
-              "side": "lio",
-              "amount": 3
-            }
-          ],
-          "else": [
-            {
-              "op": "spendPoints",
-              "side": "lio",
-              "amount": 1
-            }
-          ]
-        }
+        { "op": "spendPoints", "side": "lio", "amount": 2, "placeOnly": true },
+        { "op": "moveScore", "towards": "lio", "by": 1 }
       ],
-      "else": [
-        {
-          "op": "spendPoints",
-          "side": "lio",
-          "amount": 2
-        }
-      ]
+      "else": [{ "op": "spendPoints", "side": "lio", "amount": 3 }]
     }
   ],
   "text": {
-    "name": "Chip Chokepoint",
-    "rules": "LIO chooses: Bring the allies in? If yes, (draw from LIO's Contingency deck, then if the result is 3 or more, LIO spends 3 points on one action; otherwise, LIO spends 1 point on actions); if no, LIO spends 2 points on one action.",
-    "playerText": "LIO chooses whether to bring the allies in. No: LIO gets 2 points to use on one action. Yes: draw from LIO's deck (the World deck when SAE plays this). 3 or more: LIO gets 3 points to use on one action. Otherwise: LIO gets 1 point to use.",
-    "history": "The United States added Huawei to its export-control Entity List on 16 May 2019 and on 7 October 2022 imposed sweeping controls on advanced chips and chip-making tools bound for China, tightened again in October 2023.",
+    "name": "Chip Chokepoint 2022",
+    "rules": "LIO chooses: Bring the allies in? If yes, LIO spends 2 points placing influence, then move the score track 1 step towards LIO; if no, LIO spends 3 points on one action.",
+    "playerText": "LIO chooses whether to bring the allies in. Yes: LIO gets 2 points for placing influence, and the score moves 1 towards LIO. No: LIO gets 3 points to use on one action.",
+    "history": "On 7 October 2022 the United States limited sales to China of advanced chips and the tools to make them. The Netherlands and Japan, which make key machines, announced export controls of their own in 2023.",
     "art": "art/e3-lio-006"
   }
 }

@@ -92,6 +92,6 @@ describe("the cards' rules text after the rewording", () => {
         if (/each of its spends is worth \d+ (less|more)/i.test(label)) swings += 1;
       }
     }
-    expect(swings).toBe(5);
+    expect(swings).toBe(3);
   });
 });

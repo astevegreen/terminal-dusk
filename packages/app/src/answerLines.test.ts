@@ -27,6 +27,28 @@ const MUMBAI = (side: string, rival: string): readonly [string, string] => [
   `${side} spends 1 point on actions outside East and South Asia.`,
 ];
 
+/** COVID-19's two labels, for `side`, whose rival is `rival`. */
+const VACCINES = (side: string, rival: string): readonly [string, string] => [
+  `${side} spends 2 points placing influence. If ${rival} keeps its vaccines, the score moves 1 towards ${side}.`,
+  `${side} spends 3 points on one action. If ${rival} shares, the score moves 1 towards ${rival}.`,
+];
+/** October 7 and Gaza's two labels: what `rival` gets for each answer. */
+const CEASEFIRE = (rival: string): readonly [string, string] => [
+  `${rival} spends 1 point placing influence. If ${rival} presses too, Escalation drops by 1.`,
+  `${rival} spends 2 points placing influence in the Middle East and North Africa, at most 1 in each country.`,
+];
+/** AI Compute Race's two labels for each side: LIO publishes or not, SAE copies or not. */
+const COMPUTE: Record<Side, readonly [string, string]> = {
+  lio: [
+    "LIO spends 2 points on one action. SAE spends 1 point on actions either way. If SAE copies, the score also moves 1 towards SAE.",
+    "LIO keeps its models closed. If SAE tries to copy, the score moves 1 towards LIO; if not, SAE spends 1 point on actions.",
+  ],
+  sae: [
+    "If LIO published, the score moves 1 towards SAE and SAE spends 1 point on actions. If not, the score moves 1 towards LIO.",
+    "SAE spends 1 point on actions.",
+  ],
+};
+
 /** [card, answering side, the Yes label, the No label] */
 const ROWS: readonly (readonly [string, Side, string, string])[] = [
   ["e1-neu-001", "lio", HELPS("LIO"), "Nothing happens."],
@@ -86,14 +108,12 @@ const ROWS: readonly (readonly [string, Side, string, string])[] = [
     `Draw from the Contingency deck: on 3 or more, SAE spends 1 point on actions; either way ${FEWER}.`,
     "If LIO says yes, SAE spends 1 point placing influence at the end of the turn. If not, nothing happens.",
   ],
-  [
-    "e3-neu-002",
-    "lio",
-    `LIO spends 1 point on actions, then ${FEWER}.`,
-    "Draw from the Contingency deck: on 3 or more, LIO spends 2 points on one action first. Then SAE spends 1 point on actions.",
-  ],
-  ["e3-neu-009", "lio", `LIO spends 1 point on actions, then ${FEWER}.`, "SAE spends 1 point on actions."],
-  ["e3-neu-009", "sae", `SAE spends 1 point on actions, then ${FEWER}.`, "LIO spends 1 point on actions."],
+  ["e3-neu-002", "lio", ...VACCINES("LIO", "SAE")],
+  ["e3-neu-002", "sae", ...VACCINES("SAE", "LIO")],
+  ["e3-neu-007", "lio", ...COMPUTE.lio],
+  ["e3-neu-007", "sae", ...COMPUTE.sae],
+  ["e3-neu-009", "lio", ...CEASEFIRE("SAE")],
+  ["e3-neu-009", "sae", ...CEASEFIRE("LIO")],
   [
     "e2-neu-001",
     "lio",
@@ -147,7 +167,7 @@ describe("answerLines: the nine cards that had a bare Yes and No", () => {
     expect(worthNow(each, "lio", now)).toBe(each);
     // Its own two answers, asked together: the player's spend is worked out, the rival's is left as printed.
     const no = (side: Side) => answerLines("e3-neu-002", side, firstDeckCardRules("e3-neu-002"), now)!.no;
-    expect(no("sae")).toContain("SAE (you) spends 2 points (worth 3 now) on one action");
+    expect(no("sae")).toContain("SAE (you) spends 3 points (worth 4 now) on one action");
     expect(no("lio")).not.toContain("worth");
   });
 

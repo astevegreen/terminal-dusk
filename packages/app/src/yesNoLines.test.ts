@@ -22,11 +22,12 @@ export const FALLBACK_CARDS: readonly string[] = [
   "e3-lio-015",
   "e3-neu-001",
   "e3-neu-002",
+  "e3-neu-007",
   "e3-neu-009",
 ];
 
 describe("splitYesNo", () => {
-  it("Chip Chokepoint: its two lines are its own rules text for yes and for no", () => {
+  it("a yes part with branches in brackets keeps them (Chip Chokepoint as it once read)", () => {
     expect(splitYesNo(CHIP_CHOKEPOINT)).toEqual({
       yes: 'Draw from LIO\'s Contingency deck, then if the result is 3 or more, record "chokepoint sealed", then LIO spends 3 points on one action; otherwise, record "controls leak", then LIO spends 1 point on actions.',
       no: "LIO spends 2 points on one action.",
@@ -133,6 +134,26 @@ const ERA_2_LINES: readonly (readonly [string, string, string])[] = [
 
 describe("the two lines of the new Era 2 cards", () => {
   it.each(ERA_2_LINES)("%s shows its rules text's own words under Yes and No", (card, yes, no) => {
+    expect(splitYesNo(firstDeckCardRules(card))).toEqual({ yes, no });
+  });
+});
+
+/** [card, its Yes line, its No line], for the new Era 3 cards that ask one side and have no labels of their own. */
+const ERA_3_LINES: readonly (readonly [string, string, string])[] = [
+  [
+    "e3-lio-006",
+    "LIO spends 2 points placing influence, then move the score track 1 step towards LIO.",
+    "LIO spends 3 points on one action.",
+  ],
+  [
+    "e3-neu-003",
+    "Lower Escalation by 1, then move the score track 1 step towards LIO, then SAE spends 1 point placing influence.",
+    "Move the score track 1 step towards SAE, then LIO spends 1 point on actions.",
+  ],
+];
+
+describe("the two lines of the new Era 3 cards", () => {
+  it.each(ERA_3_LINES)("%s shows its rules text's own words under Yes and No", (card, yes, no) => {
     expect(splitYesNo(firstDeckCardRules(card))).toEqual({ yes, no });
   });
 });
