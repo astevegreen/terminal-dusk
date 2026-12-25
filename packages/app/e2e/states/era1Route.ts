@@ -5,7 +5,6 @@
 // that leaves the game for Removed. Escalation closes a region on its own in this seed's game (era1Game.e2e.ts).
 import { expect } from "@playwright/test";
 import type { Locator, Page, TestInfo } from "@playwright/test";
-import { firstDeckCardName, firstDeckCardQuestion, firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import {
   reachable,
   answerOnce,
@@ -19,10 +18,10 @@ import {
 } from "../answer.ts";
 import { releaseOne } from "./holdAi.ts";
 import { lookAround } from "./era1Views.ts";
+import { pageDeck } from "./pageDeck.ts";
+import type { PageCard } from "./pageDeck.ts";
 import { checkState } from "./stateChecks.ts";
 import type { StateRun } from "./stateChecks.ts";
-
-const CARDS = new Map(firstDeckRuleset.cards.map((card) => [firstDeckCardName(card.id), card]));
 
 const saeEmblem = (page: Page): Locator => page.locator('.game-top .side-emblem[data-side="sae"]');
 const banner = (page: Page): Locator => page.getByTestId("prompt");
@@ -30,7 +29,14 @@ const openingPanel = (page: Page): Locator => page.getByTestId("opening-panel");
 const scoringCard = (page: Page): Locator => page.getByTestId("scoring-card");
 const scoringTotal = (page: Page): Locator => page.getByTestId("scoring-total");
 
-type Walk = { page: Page; testInfo: TestInfo; run: StateRun; secret: string | null };
+type Walk = {
+  page: Page;
+  testInfo: TestInfo;
+  run: StateRun;
+  secret: string | null;
+  /** The cards of the page's deck, by name. */
+  cards: ReadonlyMap<string, PageCard>;
+};
 
 const unseen = (walk: Walk, state: string): boolean => !walk.run.seen.includes(state);
 const check = (walk: Walk, state: string): Promise<void> => checkState(walk.page, walk.testInfo, walk.run, state);
@@ -114,7 +120,7 @@ async function expectSecretKept(walk: Walk): Promise<void> {
   const picked = openingPanel(walk.page).getByRole("button", { name: /^SAE picked / });
   const name = (await picked.getAttribute("aria-label")) ?? (await picked.innerText());
   const card = name.replace(/^SAE picked /, "").trim();
-  const id = CARDS.get(card)?.id;
+  const id = walk.cards.get(card)?.id;
   expect(id, `SAE's pick "${card}" is a first-deck card`).toBeDefined();
   expect(walk.secret, "SAE's hidden pick's name on LIO's screen").not.toContain(card);
   expect(walk.secret, "SAE's hidden pick's id on LIO's screen").not.toMatch(new RegExp(String.raw`\b${id!}\b`));
@@ -122,10 +128,10 @@ async function expectSecretKept(walk: Walk): Promise<void> {
 
 /** A card in the hand matching `wanted`, and the button to use it with. */
 function choosePlay(walk: Walk, names: string[]): { name: string; use: string } | null {
-  const lio = (name: string) => CARDS.get(name)?.affiliation !== "sae";
-  const asks = names.find((n) => lio(n) && firstDeckCardQuestion(CARDS.get(n)?.id ?? "") !== undefined);
+  const lio = (name: string) => walk.cards.get(name)?.affiliation !== "sae";
+  const asks = names.find((n) => lio(n) && walk.cards.get(n)?.asks === true);
   if (unseen(walk, "decision card, yes or no") && asks) return { name: asks, use: "Play the event" };
-  const leaves = names.find((n) => lio(n) && CARDS.get(n)?.flags?.removeAfterEvent === true);
+  const leaves = names.find((n) => lio(n) && walk.cards.get(n)?.leaves === true);
   if (unseen(walk, "card opened from Removed") && leaves) return { name: leaves, use: "Play the event" };
   const rival = names.find((n) => !lio(n));
   if (rival) return { name: rival, use: "Spend" };
@@ -227,7 +233,8 @@ async function eraScoring(walk: Walk): Promise<void> {
 
 /** Plays the game from its first decision until Era 1's scoring total has been checked. */
 export async function walkEra1(page: Page, testInfo: TestInfo, run: StateRun): Promise<void> {
-  const walk: Walk = { page, testInfo, run, secret: null };
+  const cards = new Map((await pageDeck(page)).cards.map((card) => [card.name, card]));
+  const walk: Walk = { page, testInfo, run, secret: null, cards };
   for (;;) {
     const next = await nextUp(page);
     if (next === "scoring") return eraScoring(walk);

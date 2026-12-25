@@ -31,6 +31,8 @@ export type CardsChange = {
   /** The rival's cards this side has been shown (#776). */
   shown?: CardId[];
   era?: EraId;
+  /** The era the game is in, whose theme the whole screen wears. */
+  gameEra?: EraId;
   /** True: a game with no map (its map box shows only its one line); false: the six-region map again. */
   noMap?: boolean;
   /** The log: SAE's hidden draw, then LIO discarding these cards, each a card name that opens the card (#775). */
@@ -51,6 +53,8 @@ export type CardsPage = {
   cards: { id: CardId; era: EraId }[];
   /** The card whose rules text is longest. */
   longest: CardId;
+  /** Each era's card with the longest rules text. */
+  longestOf: Partial<Record<EraId, CardId>>;
   /** Every answer the screen has sent. */
   answers: AnswerValue[];
 };
@@ -118,11 +122,18 @@ const held = (influence: Frame["view"]["public"]["influence"], country: string) 
   { country, lio: 1, sae: 9 },
 ];
 
+const rulesLength = (id: CardId): number => firstDeckCardRules(id)?.length ?? 0;
+
+const longestOf: Partial<Record<EraId, CardId>> = {};
+for (const { id, era } of firstDeckRuleset.cards) {
+  const held = longestOf[era];
+  if (held === undefined || rulesLength(id) > rulesLength(held)) longestOf[era] = id;
+}
+
 const page: CardsPage = {
+  longestOf,
   cards: firstDeckRuleset.cards.map(({ id, era }) => ({ id, era })),
-  longest: firstDeckRuleset.cards
-    .map(({ id }) => ({ id, length: firstDeckCardRules(id)?.length ?? 0 }))
-    .reduce((a, b) => (b.length > a.length ? b : a)).id,
+  longest: firstDeckRuleset.cards.reduce((a, b) => (rulesLength(b.id) > rulesLength(a.id) ? b : a)).id,
   answers: view.answers,
   show: (change) => {
     const { ask, asking, shown, era, hand, inPlay, discard, removed, noMap, logCards, escalation, saeHolds } = change;
@@ -137,6 +148,7 @@ const page: CardsPage = {
       discard: discard ?? was.discard,
       removed: removed ?? was.removed,
       stack: stackFor(asking, was.stack),
+      ...(change.gameEra === undefined ? {} : { era: change.gameEra }),
       ...(escalation === undefined ? {} : { escalation }),
       ...(saeHolds === undefined ? {} : { influence: held(was.influence, saeHolds) }),
       ...(change.modifiers === undefined ? {} : { modifiers: change.modifiers }),

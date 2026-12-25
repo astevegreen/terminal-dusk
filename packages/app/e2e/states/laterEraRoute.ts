@@ -73,10 +73,22 @@ async function scoring(live: Live): Promise<void> {
   await expect(scoringTotal(page)).toBeHidden();
 }
 
+/** Back to the whole map, before a state that is compared across themes and does not zoom by itself. A phone's map
+ *  stays on whatever region the last tap zoomed it into, with the region header over it, and that differs between one
+ *  era's turn and another's: the header would show in one theme's state and not in another's. The header's own box is
+ *  compared in the states that zoom on purpose (era1Views.ts). */
+async function wholeMap(page: Page): Promise<void> {
+  const region = page.getByRole("navigation", { name: "Region shown" });
+  if (!(await region.isVisible())) return;
+  await page.getByTestId("map-area").getByRole("button", { name: "Whole map", exact: true }).click();
+  await expect(region).toBeHidden();
+}
+
 /** LIO's play: "your turn" and the looks around first, then a card lifted and spent for its points, so the action
  *  choice and the placing follow; any card's event when none can be spent. */
 async function play(live: Live): Promise<void> {
   const { page } = live;
+  await wholeMap(page);
   if (wants(live, "your turn")) await check(live, "your turn");
   await lookAround(page, live.testInfo, live.run, {
     only: statesOf(live.theme),
@@ -104,18 +116,15 @@ async function decide(live: Live): Promise<void> {
   if (question.includes("play a card for its event or its points")) return play(live);
   if (/spend all \d+ points? on one action/.test(question)) {
     if (wants(live, "decision card, play-as choice")) {
-      // From the whole map in every era, whatever region the last tap zoomed a phone into (#1090 moved that tap).
-      const region = page.getByRole("navigation", { name: "Region shown" });
-      if (await region.isVisible()) {
-        await page.getByTestId("map-area").getByRole("button", { name: "Whole map", exact: true }).click();
-        await expect(region).toBeHidden();
-      }
+      await wholeMap(page);
       await check(live, "decision card, play-as choice");
     }
     const place = playedCard(page).getByRole("button", { name: "Place influence", exact: true });
     if ((await place.count()) > 0 && (await tapAnswer(page, place))) return;
-  } else if (question.includes("place 1 influence") && wants(live, "placing influence"))
+  } else if (question.includes("place 1 influence") && wants(live, "placing influence")) {
+    await wholeMap(page);
     await check(live, "placing influence");
+  }
   await answerOnce(page);
 }
 

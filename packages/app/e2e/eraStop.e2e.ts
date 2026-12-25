@@ -1,7 +1,8 @@
 // The Era 1 stop (#686), in a browser at each project's size (844x390 first): an owner (the e2e/owner test page) plays the
 // same buttons past Era 1 and never sees it. The free game's own button is freeGameOffer.e2e.ts's (#668).
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { test } from "./frozenDeck.ts";
 import { answerOnce, decisionOrGameOver, gameOverLine, questionOf } from "./answer.ts";
 import { OWNER_PAGE, fixRandom, gentleAi } from "./start.ts";
 
@@ -16,6 +17,7 @@ const GAMES = [
 ] as const;
 /** A seed whose games against the gentler Easy go on past Era 1: on the map the score track can end one before (6 did
  *  until #1090). */
+// Played on the frozen deck (frozenDeck.ts), so a card change does not move the game.
 const PAST_ERA_1_SEED = 7;
 
 /** Opens `button`'s game from the page at `url`, against the Easy AI as LIO, once the note above it is the one. */

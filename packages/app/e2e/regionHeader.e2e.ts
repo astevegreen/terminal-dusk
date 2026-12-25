@@ -4,8 +4,9 @@
 // through the six regions and wrap, by mouse and keyboard; none of the shown region's countries lies under it in any
 // region's view; and a badge tapped during a decision brings it up too. A screenshot of each size is saved in the
 // test's output folder and attached.
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
+import { test } from "./frozenDeck.ts";
 import {
   answerOnce,
   choiceButtons,
@@ -40,6 +41,7 @@ const boxOf = async (locator: Locator) => (await locator.boundingBox())!;
 /** The seed of the game zoomed into (fixRandom): its opening leaves SAE ahead in Europe (1 did until the AI's opening
  *  varied, #1104; 2 did until the bid's winner chose its order, #1097, and does again; 4 until the guess of the rival's
  *  hand kept to the eras already started, #1162). */
+// Played on the frozen deck (frozenDeck.ts), so a card change does not move the game.
 const SEED = 2;
 
 /** Starts the game and zooms into `region` from the whole map. */

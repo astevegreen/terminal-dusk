@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import { decisionOrGameOver, gameOverLine, questionOf, scoringWalk, yourDecision } from "./answer.ts";
 import { focusDrops, focusFaults, watchFocus } from "./focusWatch.ts";
+import { test as frozenTest } from "./frozenDeck.ts";
 import { answerByKeyboard, tabTo } from "./keyboardAnswer.ts";
 import { menuBody } from "./menu.ts";
 import { OWNER_PAGE, fixRandom } from "./start.ts";
@@ -56,30 +57,31 @@ async function pastHoldsByKeyboard(page: Page, next: Locator, held: Held): Promi
  *  before turn 1, #1073, and 8 until the AI's opening varied, #1104). */
 const SHOWS_A_HAND_SEED = 10;
 
-test("keyboard only at Fast moves: walk, shown hands and every move keep focus off the page to Game over", async ({
-  page,
-}) => {
-  // Every move plays, beat by beat, so this game takes about a minute and a half where the Instant one takes seconds.
-  test.setTimeout(300_000);
-  await fixRandom(page, SHOWS_A_HAND_SEED);
-  await page.addInitScript(() => localStorage.setItem("move.speed", "fast"));
-  await watchFocus(page);
-  await startByKeyboard(page);
-  const gameOver = gameOverLine(page);
-  const held: Held = { hands: 0, crises: 0 };
-  for (let step = 0; step < 300; step++) {
-    await pastHoldsByKeyboard(page, yourDecision(page).or(gameOver), held);
-    if (await gameOver.isVisible()) break;
-    await answerByKeyboard(page);
-  }
-  // The seed still shows a hand, so the reveal's Close was pressed by keyboard (a change to the cards or the AI may
-  // need another seed).
-  expect(held.hands).toBeGreaterThan(0);
-  await expect(gameOver).toBeVisible();
-  expect(await focusDrops(page)).toEqual([]);
-  // The crisis banner, shown hands and the scoring walk's buttons showed a focus ring and had a name (B59).
-  expect(await focusFaults(page)).toEqual([]);
-});
+frozenTest(
+  "keyboard only at Fast moves: walk, shown hands and every move keep focus off the page to Game over",
+  async ({ page }) => {
+    // Every move plays, beat by beat, so this game takes about a minute and a half where the Instant one takes seconds.
+    test.setTimeout(300_000);
+    await fixRandom(page, SHOWS_A_HAND_SEED);
+    await page.addInitScript(() => localStorage.setItem("move.speed", "fast"));
+    await watchFocus(page);
+    await startByKeyboard(page);
+    const gameOver = gameOverLine(page);
+    const held: Held = { hands: 0, crises: 0 };
+    for (let step = 0; step < 300; step++) {
+      await pastHoldsByKeyboard(page, yourDecision(page).or(gameOver), held);
+      if (await gameOver.isVisible()) break;
+      await answerByKeyboard(page);
+    }
+    // The seed still shows a hand, so the reveal's Close was pressed by keyboard (the frozen deck: a change to the AI or
+    // the engine may need another seed).
+    expect(held.hands).toBeGreaterThan(0);
+    await expect(gameOver).toBeVisible();
+    expect(await focusDrops(page)).toEqual([]);
+    // The crisis banner, shown hands and the scoring walk's buttons showed a focus ring and had a name (B59).
+    expect(await focusFaults(page)).toEqual([]);
+  },
+);
 
 test("keyboard only: start a game against the AI, play it to Game over, then watch and close the replay", async ({
   page,

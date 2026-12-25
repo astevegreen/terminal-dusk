@@ -2,7 +2,8 @@
 // overflows or is cut, every tap target is at least 44 px, and the fixed pieces' boxes are recorded for the later eras'
 // run to compare with. Also the lead card keeps SAE's card secret: while its pick is in and LIO's is open, its card
 // is nowhere on LIO's screen. The route and the checks are in e2e/states/.
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./frozenDeck.ts";
 import { questionOf } from "./answer.ts";
 import { fixRandom, openOwnerGame } from "./start.ts";
 import { ERA1_GAME_STATES, statesAt } from "./states/era1States.ts";
@@ -11,6 +12,7 @@ import { holdAiAnswers } from "./states/holdAi.ts";
 import { finish, newRun } from "./states/stateChecks.ts";
 
 /** The seed whose game reaches every listed state (fixRandom). */
+// Played on the frozen deck (frozenDeck.ts), so a card change does not move the game.
 const SEED = 6;
 
 test("each Era 1 game screen keeps its text whole and its tap targets large, and the lead card stays secret", async ({
