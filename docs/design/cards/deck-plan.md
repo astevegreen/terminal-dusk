@@ -13,7 +13,7 @@ cards, and it wins where this file differs. This file describes the deck as it p
 - [overhaul-era-1.md](overhaul-era-1.md): the overhaul's Era 1 approval, yardstick and points tally; all 29 cards are built
 - [overhaul-era-2.md](overhaul-era-2.md): the overhaul's Era 2 approval, yardstick and points tally, and September 11,
   the event that starts the era; all 29 cards are built
-- [overhaul-era-3.md](overhaul-era-3.md): the overhaul's 31 Era 3 cards, approved, 13 of them built
+- [overhaul-era-3.md](overhaul-era-3.md): the overhaul's 31 Era 3 cards, approved, 18 of them built
 - [overhaul-future.md](overhaul-future.md): the overhaul's six future cards, approved and not built yet
 - [era-1.md](era-1.md): 29 cards, 1991 to 9/11
 - [era-2.md](era-2.md): 29 cards and September 11 as the event that starts the era, 9/11 to the 2008 crash
@@ -239,8 +239,8 @@ and Escalation moves (`packages/content/src/playerText.test.ts` checks them). It
 - An Ops swing: _LIO gets 1 extra point each time it spends points this turn._ / _SAE gets 1 point fewer each time it
   spends points this turn (never below 1)._ (#921)
 - A choice after another step starts _Then SAE chooses whether ..._, where the length allows.
-- Ten long cards nearly fill the 280 characters, so they clip these words: _at turn end_, _1 fewer each time it spends
-  this turn_, _SAE, then LIO, gets 1 point to use_, or _1 point_ without _to use_ (e2-neu-003, e2-sae-001, e3-neu-001
+- Some long cards nearly fill the 280 characters, so they clip these words: _at turn end_, _1 fewer each time it spends
+  this turn_, _SAE, then LIO, gets 1 point to use_, or _1 point_ without _to use_ (e2-neu-003, e2-sae-001
   and e3-neu-008 only; the test also lists October 7 and Gaza, whose approved words say _2 points for placing in_
   without _influence_). Invasion of Iraq also says _3 points to use_ without _on one action_,
   _LIO: trust the informant?_ and _the score moves 2 to SAE_.
