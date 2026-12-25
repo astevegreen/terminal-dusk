@@ -13,8 +13,8 @@ points tally in [overhaul-era-1.md](overhaul-era-1.md).
 **Era 2 is approved and built** (owner, 24 Dec 2026): its 29 cards, and September 11 as the event that starts the era,
 are in [era-2.md](era-2.md), and the approval and points tally in [overhaul-era-2.md](overhaul-era-2.md).
 
-**Era 3 is approved** (owner, 24 Dec 2026, in chat: "Approve all 31") and is being built: the built cards are in
-[era-3.md](era-3.md); the rest, with the approval and points tally, in [overhaul-era-3.md](overhaul-era-3.md).
+**Era 3 is built** (owner, 24 Dec 2026, in chat: "Approve all 31"): the cards are in
+[era-3.md](era-3.md); the approval and points tally are in [overhaul-era-3.md](overhaul-era-3.md).
 
 **The six future cards are approved** (owner, 24 Dec 2026, in chat: "Older four on turn 10"): they are in
 [overhaul-future.md](overhaul-future.md). Allied Drone Wall, Shadow Fleet, Cable Cut in the Baltic 2024 and Open-Weight Model Leak
