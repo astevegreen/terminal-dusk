@@ -14,10 +14,22 @@ import { mountVsAiPage } from "../vsAiPage.tsx";
  * The waiting decision the test may set: the action menu with every action, a placing in every country, the order of
  * the rival's event, a realignment in every country (its "Stop realigning" in the banner above the hand), a yes/no, a
  * discard of two from the rival's shown hand, Hypersonics' extra play (#776), a placing in every country with 1 point
- * left (#916), a play of a card from the hand (#914), or none.
+ * left (#916), a play of a card from the hand (#914), one side's half of a yes/no asked to both at once (#1106), or
+ * none.
  */
 export type CardsAsk =
-  "menu" | "place" | "placeOne" | "order" | "realign" | "yesNo" | "rivalDiscard" | "extraPlay" | "play" | null;
+  | "menu"
+  | "place"
+  | "placeOne"
+  | "order"
+  | "realign"
+  | "yesNo"
+  | "bothLio"
+  | "bothSae"
+  | "rivalDiscard"
+  | "extraPlay"
+  | "play"
+  | null;
 
 /** What the test may change: the hand, the card in play, the piles, the waiting decision and the era (its theme). */
 export type CardsChange = {
@@ -26,6 +38,8 @@ export type CardsChange = {
   discard?: CardId[];
   removed?: CardId[];
   ask?: CardsAsk;
+  /** The side at the screen; left out, as it was (LIO). */
+  human?: Side;
   /** The card whose effect asks the waiting decision (the resolution stack's program source), or none (#776). */
   asking?: CardId | null;
   /** The rival's cards this side has been shown (#776). */
@@ -75,6 +89,8 @@ const DECISIONS: Record<NonNullable<CardsAsk>, Decision> = {
   order: { id: "ask-order", side: "lio", kind: "rivalEventOrder", options: {} },
   realign: { id: "ask-realign", side: "lio", kind: "realign", options: { attempts: 3, targets: countries } },
   yesNo: { id: "ask-yesno", side: "lio", kind: "yesNo", options: {} },
+  bothLio: { id: "ask-both-lio", side: "lio", kind: "yesNo", options: {}, simultaneousGroup: "both" },
+  bothSae: { id: "ask-both-sae", side: "sae", kind: "yesNo", options: {}, simultaneousGroup: "both" },
   rivalDiscard: { id: "ask-discard", side: "lio", kind: "discardCards", options: { from: "rivalHand", count: 2 } },
   extraPlay: { id: "ask-extra", side: "lio", kind: "extraPlay", options: {} },
   play: {
@@ -157,9 +173,15 @@ const page: CardsPage = {
     view.set(
       {
         ...snapshot,
+        human: change.human ?? snapshot.human,
         era: era ?? snapshot.era,
         log: logCards === undefined ? snapshot.log : logOf(pub, logCards),
-        frame: { ...frame, decision, view: { ...frame.view, public: pub, mine: mineWith(frame, hand, shown) } },
+        frame: {
+          ...frame,
+          viewer: change.human ?? frame.viewer,
+          decision,
+          view: { ...frame.view, public: pub, mine: mineWith(frame, hand, shown) },
+        },
       },
       true,
     );
