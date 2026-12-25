@@ -121,7 +121,8 @@ const OTHERWISE_SAID: Readonly<Record<string, string>> = { "e2-sae-004": "2 or l
 const SCORE_BY_PLAYER = /(score moves \d+ towards (?:LIO|SAE)) \(\d+ when (?:LIO|SAE) plays this\)/g;
 
 /** Long cards that say "gets 1 point" without "to use", to stay within 280 characters (owner, 24 Dec 2026). SARS says
- * it of the side that did not hide the outbreak: "A side that didn't gets 1 point." */
+ * it of the side that did not hide the outbreak: "A side that didn't gets 1 point." October 7 and Gaza's approved words
+ * say "2 points for placing in the Middle East and North Africa", without "influence". */
 const SHORT_FORM: readonly string[] = ["e2-neu-003", "e2-sae-001", "e3-neu-001", "e3-neu-008", "e3-neu-009"];
 
 describe("the cards' player text (#917)", () => {

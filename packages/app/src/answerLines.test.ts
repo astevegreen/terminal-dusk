@@ -40,8 +40,8 @@ const CEASEFIRE = (rival: string): readonly [string, string] => [
 /** AI Compute Race's two labels for each side: LIO publishes or not, SAE copies or not. */
 const COMPUTE: Record<Side, readonly [string, string]> = {
   lio: [
-    "LIO spends 2 points on one action. If SAE copies, the score moves 1 towards SAE, and SAE spends 1 point on actions.",
-    "LIO keeps its models closed. If SAE tries to copy, the score moves 1 towards LIO.",
+    "LIO spends 2 points on one action. SAE spends 1 point on actions either way. If SAE copies, the score also moves 1 towards SAE.",
+    "LIO keeps its models closed. If SAE tries to copy, the score moves 1 towards LIO; if not, SAE spends 1 point on actions.",
   ],
   sae: [
     "If LIO published, the score moves 1 towards SAE and SAE spends 1 point on actions. If not, the score moves 1 towards LIO.",
