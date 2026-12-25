@@ -133,7 +133,8 @@ const ERA_2_LINES: readonly (readonly [string, string, string])[] = [
 ];
 
 describe("the two lines of the new Era 2 cards", () => {
-  it.each(ERA_2_LINES)("%s shows its rules text's own words under Yes and No", (card, yes, no) => {
+  // Kosovo (e2-neu-007) has answer lines of its own, so a player reads those (answerLines.test.ts).
+  it.each(ERA_2_LINES)("%s's rules text splits into the Yes and No parts", (card, yes, no) => {
     expect(splitYesNo(firstDeckCardRules(card))).toEqual({ yes, no });
   });
 });

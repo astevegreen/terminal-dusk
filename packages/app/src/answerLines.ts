@@ -26,15 +26,28 @@ export function fillAnswer(label: string, side: Side): string {
 /** What changes a spend's points now: the modifiers in force, and whether both sides answer at once, in secret. */
 export type Now = { modifiers: readonly Pick<ActiveModifier, "mod">[]; together: boolean };
 
-// A spend made at once. "placing influence" is only ever said of a turn-end spend, whose worth isn't known yet.
-const SPEND = /\b(LIO|SAE|[Ee]ach side)( \((?:you|your rival)\))? spends (\d+) points?\b(?! placing influence)/g;
+// "LIO spends 2 points", or "then spends 1 point" for a spender the sentence named earlier.
+const SPEND = /(?:\b(LIO|SAE|[Ee]ach side)(?: \((?:you|your rival)\))?|\bthen) spends (\d+) points?\b/g;
+// The side a sentence's earlier clause is about: "LIO (you) adds ...".
+const SUBJECT = /\b(LIO|SAE)(?: \((?:you|your rival)\))? [a-z]+s\b/g;
+
+/** Whether the spend between `before` and `after`, in one sentence, is made at the turn's end. */
+function atTurnEnd(before: string, after: string): boolean {
+  if (!after.startsWith(" placing influence")) return false;
+  return /at the end of this turn/i.test(before) || /^[^.]*at the end of the turn/.test(after);
+}
 
 /**
- * `line` with "(worth 2 now)" after each spend that the modifiers in force change. When both sides answer at once,
- * the rival's own answer may add a modifier first, so only `side`'s spends are worked out.
+ * `line` with "(worth 2 now)" after each spend made at once that the modifiers in force change; the worth of one at
+ * the turn's end isn't known yet. When both sides answer at once, the rival's own answer may add a modifier first,
+ * so only `side`'s spends are worked out.
  */
 export function worthNow(line: string, side: Side, now: Now): string {
-  return line.replace(SPEND, (spend: string, who: string, _mark: string | undefined, printed: string) => {
+  return line.replace(SPEND, (spend: string, named: string | undefined, printed: string, at: number) => {
+    const before = line.slice(0, at).split(". ").at(-1)!;
+    if (atTurnEnd(before, line.slice(at + spend.length))) return spend;
+    const who = named ?? [...before.matchAll(SUBJECT)].at(-1)?.[1];
+    if (who === undefined) return spend;
     const both = who !== "LIO" && who !== "SAE";
     const sides: Side[] = both ? ["lio", "sae"] : [who === "LIO" ? "lio" : "sae"];
     const worth = sides

@@ -198,7 +198,7 @@ Rules-text templates (the rules text says exactly what the JSON does; one senten
 - `score lio +1`: _Move the score track 1 step towards LIO._ (`+2`: _2 steps_; `packages/content/src/test/scoreWords.ts`)
 - `draw lio -> d`: _Draw from LIO's Contingency deck._ then _If the result is 4 or more, ...; otherwise ..._
 - `add d +1`: _Add 1 to the result._
-- `ask lio "Q?"`: _LIO chooses: Q If yes, ... If no, ..._ / `ask both`: _Each side chooses: Q LIO, yes: ...; no: ... SAE, yes: ...; no: ..._ A question for each side (#1106): _Each side chooses: LIO: Q? SAE: Q? If LIO says yes, ..._, and each side's two lines in the card's `text.sideAnswers`.
+- `ask lio "Q?"`: _LIO chooses: Q If yes, ... If no, ..._ / `ask both`: _Each side chooses: Q LIO, yes: ...; no: ... SAE, yes: ...; no: ..._ A question for each side (#1106): _Each side chooses: LIO: Q? SAE: Q? If LIO says yes, ..._, and each side's two lines in the card's `text.sideAnswers`. One shared question to both sides may hold `text.sideAnswers` too (#1318, `packages/content/schema/sideQuestions.ts`), for a card whose Yes or No does something else for each side: _Each side chooses: Q?_ in the rules text, as usual.
 - `mod lio +1 (turn)`: _For the rest of this turn, each spend by LIO is worth 1 more._ / `-1 min 1`: _... is worth 1 less (never below 1)._ / `side both`: _each spend by either side_ (owner, 4 Dec 2026, #921)
 - `on turnEnd`: _At the end of this turn, ..._ / `on cardPlayed (turn)`: _After every card played this turn, by either side, ..._
 - `flags.removeAfterEvent`: _If this card's event happens, remove it from the game afterwards._
