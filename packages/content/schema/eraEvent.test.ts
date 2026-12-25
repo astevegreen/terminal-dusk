@@ -6,7 +6,7 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 import { eraEventSchema } from "./eraEvent.ts";
 import type { EraEvent } from "./eraEvent.ts";
 import { schemas } from "./index.ts";
-import { drawFor, validCard, yesNo } from "./test/cards.ts";
+import { drawFor, pickCard, validCard, yesNo } from "./test/cards.ts";
 
 const { text } = validCard();
 const marker = { op: "marker", label: "ran" };
@@ -37,6 +37,7 @@ const REFUSED = {
   "a draw": drawFor,
   "a rise of Escalation": { op: "escalate", by: 1 },
   "a discard": { op: "discardFromHand", side: "lio", count: 1 },
+  "a number added to": { op: "addToNumber", var: "n", amount: 1 },
   "a reaction left for later": { op: "trigger", hook: "turnEnd", do: [marker], duration: turnEnd },
 };
 const setup: Setup = {
@@ -77,7 +78,18 @@ describe("the era event schema", () => {
     expect(paths(event([marker, step]))).toEqual([["effect", 1]]);
     const inside = ifOn({ op: "goesFirst", side: "sae" }, [], [{ op: "forEach", over: ["a"], bind: "y", do: [step] }]);
     expect(paths(event([inside]))).toEqual([["effect", 0, "else", 0, "do", 0]]);
+    expect(paths(event([ifOn({ op: "goesFirst", side: "sae" }, [step])]))).toEqual([["effect", 0, "then", 0]]);
     for (const issue of issues(event([step]))) expect(issue.message).toMatch(/^Nobody plays an era's event/);
+    expect(engineSays(step)).toBe("invalidRuleset");
+  });
+
+  it.each([
+    ["a card choice", pickCard],
+    ["points marked as a play's", { ...ALLOWED["points to place"], play: true }],
+    ["points marked as a card's", { ...ALLOWED["points to place"], cardPoints: true }],
+  ])("refuses %s, which no effect may hold, as the engine does", (_what, step) => {
+    expect(issues(event([step])).length).toBeGreaterThan(0);
+    expect(issues(event([ifOn({ op: "goesFirst", side: "sae" }, [step])])).length).toBeGreaterThan(0);
     expect(engineSays(step)).toBe("invalidRuleset");
   });
 
