@@ -35,6 +35,9 @@ test("on 2025-2027, numbers that keep the two lists the same countries play", ()
   const list = (era) => config.setup.map.battlegrounds.find((b) => b.era === era).countries;
   assert.deepEqual(list("era-3"), shorter);
   assert.deepEqual(list("future"), shorter.toReversed());
+  // The older future cards' list goes with "future" (#1106), unless the file names it.
+  assert.deepEqual(list("future-early"), shorter.toReversed());
+  assert.throws(() => numbersRun({ "future-early": shorter }), LISTS);
   assert.equal(config.matchId, SCENARIO);
   assert.equal(config.setup.turns, 11);
   assert.equal(playBalanceGame("future-numbers", 0, config).status.kind, "over");
@@ -75,12 +78,17 @@ test("on 2025-2027, the future cards cannot join while an era other than Era 3 i
 test("on 2025-2027, the future cards may move within Era 3 or be left out", () => {
   const turns = (...args) => setupNumbers(eraRun(...args), SCENARIO).eras;
   assert.equal(turns("--era", "future@8").future, 8);
-  assert.equal(turns("--era", "era-3@9", "--era", "future@10")["era-3"], 9);
+  // The older future cards move with the newer ones, a turn ahead, so they need a turn after Era 3 (#1106).
+  assert.equal(turns("--era", "future@8")["future-early"], 7);
+  assert.equal(turns("--era", "era-3@8", "--era", "future@10")["era-3"], 8);
+  assert.throws(() => eraRun("--era", "era-3@9", "--era", "future@10"), ORDER);
   assert.equal(turns("--era", "future@off").future, null);
+  assert.equal(turns("--era", "future@off")["future-early"], null);
   assert.deepEqual(turns("--era", "era-3@off", "--era", "future@off"), {
     "era-1": 1,
     "era-2": 4,
     "era-3": null,
+    "future-early": null,
     future: null,
   });
   assert.equal(turns("--era", "era-2@off").future, 11);
@@ -94,8 +102,8 @@ test("--era that brings the future cards in too early exits with the reason and 
   assert.equal(r.stdout, "");
 });
 
-// The future cards' two entries (#1106): the older cards on turn 10, the 2026 ones on turn 11. No shipped scenario
-// holds the older entry yet, so these are made-up entries in that shape.
+// The future cards' two entries (#1106): the older cards on turn 10, the 2026 ones on turn 11, as made-up entries in
+// that shape.
 const entry = (era, turn) => ({ era, turn, cards: [era] });
 const BOTH = [entry("era-2", 4), entry("era-3", 6), entry("future-early", 10), entry("future", 11)];
 const turnsOf = (entries) => Object.fromEntries(entries.map((e) => [e.era, e.turn]));

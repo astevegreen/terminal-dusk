@@ -49,7 +49,9 @@ const asRead = (c: (typeof FIRST_DECK_CARDS)[number]): Texts => {
  * One card's approved sentences that say its changes under words of their own, which the check can't tie to a branch:
  * Natanz Revealed's "Only SAE does:" and "Neither does:", Annexation of Crimea's two tags in one bracket, Iran
  * Nuclear Deal's "3 (4 if ... is lasting)", which its effect makes as 3 and then 1 more, and Arab Spring's "Yes: that
- * side adds 3" and "No, it backs the old order:", one sentence for both sides' answers (#1106).
+ * side adds 3" and "No, it backs the old order:", one sentence for both sides' answers (#1106), and Raid on Caracas's
+ * "and LIO adds 2", which leaves out the country just named, and "(2 if Precedent set is lasting)", which its effect
+ * makes as 1 and then 1 more.
  * Each comes with the changes it says, and the card's own tests play each branch.
  */
 const OWN_WORDS: Readonly<Record<string, { said: string; changes: Step[] }>> = {
@@ -78,6 +80,18 @@ const OWN_WORDS: Readonly<Record<string, { said: string; changes: Step[] }>> = {
       "Yes: that side adds 3 influence in Libya. " +
       "No, it backs the old order: LIO adds 3 influence in Saudi Arabia, and SAE adds 2 in Syria.",
     changes: [add("lio", "libya", 3), add("lio", "saudi-arabia", 3), add("sae", "libya", 3), add("sae", "syria", 2)],
+  },
+  "ef-lio-003": {
+    said:
+      "SAE loses 2 influence in Venezuela (or all it has), and LIO adds 2. LIO gets 2 points for placing influence " +
+      "in the Americas. Then SAE chooses whether to condemn the raid. Yes: the score moves 1 towards SAE. " +
+      "No: SAE adds 1 in Taiwan (2 if Precedent set is lasting).",
+    changes: [
+      remove("sae", "venezuela", 2),
+      add("lio", "venezuela", 2),
+      add("sae", "taiwan", 1),
+      add("sae", "taiwan", 1),
+    ],
   },
 };
 

@@ -1,4 +1,4 @@
-// The optional 2025-2027 game as the host hands it to the app (#601): 11 turns, the future cards on turn 11, on the
+// The optional 2025-2027 game as the host hands it to the app (#601): 11 turns, the future cards on turns 10 and 11, on the
 // six-region map, whose future battleground list must be Era 3's because Era 3 scores once, at the end of turn 11.
 import { ERA_1_CARDS, FUTURE_CARDS, SCENARIO_2025_2027 } from "@terminal-dusk/content/first-deck";
 import { describe, expect, it } from "vitest";
@@ -19,16 +19,19 @@ describe("scenario2025To2027Config", () => {
     expect(setup.playsPerTurn).toBe(SCENARIO_2025_2027.playsPerTurn);
     expect(setup.handSize).toBe(SCENARIO_2025_2027.handSize);
   });
-  it("starts with Era 1's cards, and brings Era 2 on turn 4, Era 3 on turn 6 and every future card on turn 11", () => {
+  it("starts with Era 1's cards, and brings Era 2 on turn 4, Era 3 on turn 6 and the future cards on turns 10 and 11", () => {
     const { setup } = scenario2025To2027Config();
     expect(setup.deck).toEqual(ERA_1_CARDS.map((c) => c.id));
     expect(setup.hands).toEqual({ lio: [], sae: [] });
     expect(setup.eras?.map((e) => [e.era, e.turn, e.extendsEra ?? false])).toEqual([
       ["era-2", 4, false],
       ["era-3", 6, false],
+      ["future-early", 10, true],
       ["future", 11, true],
     ]);
-    expect([...setup.eras![2]!.cards].sort()).toEqual(FUTURE_CARDS.map((c) => c.id).sort());
+    const added = (era: string) => FUTURE_CARDS.filter((c) => c.era === era).map((c) => c.id);
+    expect([...setup.eras![2]!.cards].sort()).toEqual(added("future-early").sort());
+    expect([...setup.eras![3]!.cards].sort()).toEqual(added("future").sort());
   });
   it("plays on the six-region map, whose future battlegrounds are Era 3's", () => {
     const { map } = scenario2025To2027Config().setup;
@@ -72,7 +75,7 @@ describe("scenario2025To2027Config on a given map", () => {
   const REFUSAL = /future battlegrounds must be Era 3's/;
 
   it("plays on a given map whose future battlegrounds are Era 3's", () => {
-    const given = changed(["era-3", "future"], dropFirst);
+    const given = changed(["era-3", "future-early", "future"], dropFirst);
     expect(scenario2025To2027Config(given).setup.map).toEqual(given);
   });
   it("refuses a map whose future list alone, or Era 3 list alone, was changed", () => {
@@ -87,12 +90,10 @@ describe("scenario2025To2027Config on a given map", () => {
     expect(() => scenario2025To2027Config(swapped)).toThrow(REFUSAL);
   });
   it("refuses a list for the older future cards that is not Era 3's, and takes one that is", () => {
-    // The turn 10 entry's own list (#1106); no shipped map holds it yet.
+    // The turn 10 entry's own list (#1106).
     const early = (countries: (era3: string[]) => string[]) => {
-      const map = sixRegion();
-      const era3 = map.battlegrounds.find((b) => b.era === "era-3")!.countries;
-      const list = { era: "future-early", countries: countries(era3) };
-      return { ...map, battlegrounds: [...map.battlegrounds, list] };
+      const era3 = sixRegion().battlegrounds.find((b) => b.era === "era-3")!.countries;
+      return changed(["future-early"], () => countries(era3));
     };
     expect(() => scenario2025To2027Config(early(dropFirst))).toThrow(REFUSAL);
     expect(() => scenario2025To2027Config(early((era3) => era3.toReversed()))).not.toThrow();

@@ -26,7 +26,8 @@ export function readNumbers(file) {
  * Why `numbers` does not fit `map` (a setup map), or null. Every part is optional:
  * - `name`: a line of text for the report title;
  * - `stability`: country id -> whole number from 1 up;
- * - `battlegrounds`: era id -> country ids, each once; only eras the map has a list for;
+ * - `battlegrounds`: era id -> country ids, each once; only eras the map has a list for. The "future" list also
+ *   replaces "future-early", unless the file names that list too;
  * - `startingInfluence`: [{ country, lio, sae }], each country once, whole numbers from 0 up;
  * - `scoring`: { track: { end, start }, maxMove?, regions: [{ region, present, ahead, all }] } as the engine's
  *   MapScoring, which gives a map with no scoring its score track and region amounts for this run (regions score in
@@ -145,7 +146,9 @@ export function applyNumbers(config, numbers) {
   const error = numbersError(numbers, map);
   if (error !== null) throw new Error(`--numbers: ${error}`);
   const stability = numbers.stability ?? {};
-  const battlegrounds = numbers.battlegrounds ?? {};
+  const battlegrounds = { ...numbers.battlegrounds };
+  // The "future" list speaks for both entries of future cards (#1106), unless the file names the older one itself.
+  if (battlegrounds.future !== undefined) battlegrounds["future-early"] ??= battlegrounds.future;
   const next = {
     ...map,
     countries: map.countries.map((c) => ({ ...c, stability: stability[c.id] ?? c.stability })),

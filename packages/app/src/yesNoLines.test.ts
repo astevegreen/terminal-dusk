@@ -23,6 +23,7 @@ export const FALLBACK_CARDS: readonly string[] = [
   "e3-neu-002",
   "e3-neu-007",
   "e3-neu-009",
+  "ef-neu-001",
 ];
 
 describe("splitYesNo", () => {

@@ -9,8 +9,11 @@ import { CodexScreen } from "./CodexScreen.tsx";
 
 const { screen, render, press } = testScreen();
 const ERAS = ["era-1", "era-2", "era-3", "future"] as const;
-/** What the Codex lists for an era: its cards, and the event that opens it. */
-const inEra = (era: string) => [...firstDeckRuleset.cards, ...firstDeckEraEvents].filter((card) => card.era === era);
+/** What the Codex lists for an era: its cards, and the event that opens it. The older future cards are future cards. */
+const inEra = (era: string) =>
+  [...firstDeckRuleset.cards, ...firstDeckEraEvents].filter(
+    (card) => (card.era === "future-early" ? "future" : card.era) === era,
+  );
 
 const listed = (): HTMLButtonElement[] => [...screen.querySelectorAll<HTMLButtonElement>(".codex-card")];
 const names = (): string[] => listed().map((b) => b.querySelector(".strip-chip-name")!.textContent);

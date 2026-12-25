@@ -62,8 +62,8 @@ describe("the first deck's lasting tags", () => {
       checks += tested.length;
     }
     // e3-sae-003 and Russia-Georgia War check two each; September 11 and Fall of the Taliban read Embassy Bombings;
-    // Stuxnet and Iran Nuclear Deal read programme revealed.
-    expect(checks).toBe(19);
+    // Stuxnet and Iran Nuclear Deal read programme revealed; Raid on Caracas reads precedent set.
+    expect(checks).toBe(20);
   });
 
   // Decision (architect), #919: a plain marker would log a label the card no longer names, so no card has one.

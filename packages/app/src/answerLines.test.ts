@@ -188,6 +188,45 @@ const ROWS: readonly (readonly [string, Side, string, string])[] = [
     "Draw from the playing side's Contingency deck: on 4 or more, the score moves 1 towards SAE; otherwise LIO spends 1 point on actions.",
     "Nothing happens.",
   ],
+  // The future cards' questions (#1106).
+  ["ef-lio-001", "lio", "Add 2 LIO influence in Ukraine.", "Add 3 LIO influence in Poland."],
+  [
+    "ef-sae-001",
+    "lio",
+    "Add 3 SAE influence in India, then SAE spends 1 point on actions.",
+    "SAE spends 2 points on one action.",
+  ],
+  [
+    "ef-sae-002",
+    "lio",
+    "SAE spends 1 point on actions.",
+    "Remove 1 LIO influence from Poland, then add 2 SAE influence in Poland.",
+  ],
+  [
+    "ef-neu-001",
+    "lio",
+    "SAE spends 1 point on actions, then LIO spends 3 points on one action.",
+    "Draw from your Contingency deck. 4 or more: LIO spends 2 points on one action. Otherwise: SAE spends 1 point on actions, then LIO spends 2 points on one action.",
+  ],
+  [
+    "ef-neu-001",
+    "sae",
+    "LIO spends 1 point on actions, then SAE spends 3 points on one action.",
+    "Draw from your Contingency deck. 4 or more: SAE spends 2 points on one action. Otherwise: LIO spends 1 point on actions, then SAE spends 2 points on one action.",
+  ],
+  // Raid on Caracas has its own labels: the automatic "No" says "add 1 SAE influence in Taiwan" twice over.
+  [
+    "ef-lio-003",
+    "sae",
+    "The score moves 1 towards SAE.",
+    "SAE adds 1 influence in Taiwan (2 if Precedent set is lasting).",
+  ],
+  [
+    "ef-neu-003",
+    "lio",
+    "Add 3 LIO influence in Saudi Arabia, then add 2 SAE influence in Taiwan.",
+    "Add 3 SAE influence in Iran, then LIO spends 1 point on actions.",
+  ],
 ];
 
 /** The line without its "(you)" and "(your rival)" marks. */

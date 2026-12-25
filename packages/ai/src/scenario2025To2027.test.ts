@@ -1,5 +1,5 @@
 // Easy with the real cards in the optional 2025-2027 game (#601): seeded games, both sides Easy, end to end, so the
-// future cards that enter on turn 11 are played by the AI too.
+// future cards that enter on turns 10 and 11 are played by the AI too.
 import { FIRST_DECK_RULESET, FUTURE_CARDS } from "@terminal-dusk/content/first-deck";
 import { describe, expect, it } from "vitest";
 import { seededRandom } from "./random.ts";
