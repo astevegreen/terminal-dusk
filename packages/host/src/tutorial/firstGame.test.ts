@@ -161,16 +161,20 @@ describe("Credibility on turn 1 (#1154)", () => {
 });
 
 describe("box 8 when SAE's first card changes the learner's sum (#1106)", () => {
-  /** SAE plays `card` for its event as its first play of turn 1. */
+  /** SAE plays `card` for its event when it next may, after its lead card. */
   const saePlays =
-    (card: string): Picker =>
-    (side, decision, answers) =>
-      answers.find((a) => side === "sae" && a.kind === "playCardAs" && a.card === card && a.as === "event") ??
-      eventsFirst(side, decision, answers);
+    (card: string, done: () => void): Picker =>
+    (side, decision, answers) => {
+      const event = answers.find((a) => a.kind === "playCardAs" && a.card === card && a.as === "event");
+      if (side !== "sae" || event === undefined) return eventsFirst(side, decision, answers);
+      done();
+      return event;
+    };
 
   /** The game with SAE playing `card`: box 8's words, and the points the engine offers after each order. */
-  const played = (card: string | null) => {
-    const sae = card === null ? eventsFirst : saePlays(card);
+  const played = (card: string) => {
+    let saePlayed = false;
+    const sae = saePlays(card, () => (saePlayed = true));
     const g = playLesson(lesson, sae, undefined, undefined, true);
     const points = (event: "before" | "after"): number => {
       let asked = false;
@@ -202,30 +206,65 @@ describe("box 8 when SAE's first card changes the learner's sum (#1106)", () => 
       if (out.chapter?.id === "order" && out.why !== null) why ||= out.why;
       return f;
     });
-    return { say: text(g, "order/0"), why, before: points("before"), after: points("after") };
+    return { say: text(g, "order/0"), why, before: points("before"), after: points("after"), saePlayed };
   };
 
+  const PLAIN = "Event first: 2, plus 1 from Maastricht, minus 1, gives 2 points.";
+
+  // Every card SAE can play before box 8: its hand, less its lead card.
   it.each([
-    ["no card of SAE's changing it", null, 2, 3, "Event first: 2, plus 1 from Maastricht, minus 1, gives 2 points."],
+    ["Shanghai Five", "e1-sae-006", 2, 3, PLAIN],
+    ["Second Chechen War", "e1-sae-004", 2, 3, PLAIN],
+    ["The Hanssen Leak", "e1-sae-005", 2, 3, PLAIN],
+    ["Ruble Default", "e1-neu-003", 2, 3, PLAIN],
+    ["Embassy Bombings", "e1-neu-011", 2, 3, PLAIN],
     [
-      "Srebrenica and Dayton in force",
+      "Srebrenica and Dayton",
       "e1-neu-009",
       1,
       2,
       "Event first: 2, plus 1 from Maastricht, minus 1, minus 1 from Srebrenica and Dayton, and never below 1, gives 1 point.",
     ],
     [
-      "First Crew on the ISS in force",
+      "First Crew on the ISS",
       "e1-neu-007",
       3,
       4,
       "Event first: 2, plus 1 from Maastricht, minus 1, plus 1 from First Crew on the ISS, gives 3 points.",
     ],
-  ])("with %s, gives the sum the engine then plays", (_, card, before, after, sum) => {
+  ])("after SAE plays %s, gives the sum the engine then plays", (_, card, before, after, sum) => {
     const box = played(card);
+    expect(box.saePlayed, "SAE played the card").toBe(true);
     expect([box.before, box.after]).toEqual([before, after]);
     expect(box.say).toBe(`Choose Points first, so you spend ${after} points now instead of ${before}.`);
     expect(box.why).toContain(sum);
     expect(box.why).toContain(`Points first: you spend ${after} points,`);
+  });
+});
+
+describe("box 7's promise (#1106)", () => {
+  it("SAE still gets Battle of Mogadishu's event after the learner uses its points", () => {
+    let ordered = false;
+    const learner: Picker = (side, decision, answers) => {
+      if (side !== "lio") return eventsFirst(side, decision, answers);
+      if (decision.kind === "rivalEventOrder") {
+        ordered = true;
+        return { kind: "rivalEventOrder", event: "before" };
+      }
+      const coached = answers.find(
+        (a) =>
+          (a.kind === "chooseCard" && a.card === "e1-lio-001") ||
+          (a.kind === "playCardAs" && (a.card === "e1-lio-004" || a.card === "e1-sae-001") && a.as === "points"),
+      );
+      return coached ?? eventsFirst(side, decision, answers);
+    };
+    const somalia = (f: Frame): number => f.view.public.influence!.find((e) => e.country === "somalia")?.sae ?? 0;
+    for (const frame of learnerFrames(learner, 200, lesson)) {
+      if (!ordered || frame.decision?.kind !== "chooseAction") continue;
+      expect(somalia(frame)).toBe(1);
+      expect(frame.view.public.markers).toContain("intervention fatigue");
+      return;
+    }
+    throw new Error("The game never reached Battle of Mogadishu's points.");
   });
 });
