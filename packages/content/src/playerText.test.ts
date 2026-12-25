@@ -83,8 +83,9 @@ const swingsSaid = (card: Card): string[] =>
 /** A move of the score by who played the card, "(1 when SAE plays this)": the bracket there is no amount of points. */
 const SCORE_BY_PLAYER = /(score moves \d+ towards (?:LIO|SAE)) \(\d+ when (?:LIO|SAE) plays this\)/g;
 
-/** Long cards that say "gets 1 point" without "to use", to stay within 280 characters (owner, 24 Dec 2026). */
-const SHORT_FORM: readonly string[] = ["e2-sae-002", "e3-neu-001", "e3-neu-002", "e3-neu-008"];
+/** Long cards that say "gets 1 point" without "to use", to stay within 280 characters (owner, 24 Dec 2026). SARS says
+ * it of the side that did not hide the outbreak: "A side that didn't gets 1 point." */
+const SHORT_FORM: readonly string[] = ["e2-neu-003", "e2-sae-002", "e3-neu-001", "e3-neu-002", "e3-neu-008"];
 
 describe("the cards' player text (#917)", () => {
   it("every card of the eras done so far has one", () => {
@@ -103,7 +104,7 @@ describe("the cards' player text (#917)", () => {
     "e1-neu-004": [1, 1], // "Refuse: that side gets 1 point", for either side, alone or both
     "e1-neu-008": [3, 3], // the same committed and refused spends for either side
     "e1-neu-010": [1], // "Hold back: that side gets 1 point to use", for either side
-    "e2-neu-003": [1, 1], // "that side gets 1 point" and "its rival gets 1 point", for each of the two sides
+    "e2-neu-003": [1, 2], // "the rival of a side that hid it gets 2", "a side that didn't gets 1": once for each side
     "e3-lio-001": [1, 2], // the same two spends for the two draw thresholds (3 or more, 2 or more)
     "e3-sae-003": [3, 4], // the same spend for each play-by branch
     "e3-neu-001": [1, 1, 1], // a backer's spend and the other side's end-of-turn spend, for each side and each outcome

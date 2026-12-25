@@ -47,8 +47,14 @@ const ROWS: readonly (readonly [string, Side, string, string])[] = [
   [
     "e2-neu-003",
     "lio",
+    "On a Contingency draw of 4 or more, SAE spends 2 points on one action. Then each of your spends is worth 1 more for the rest of the turn.",
     "LIO spends 1 point on actions.",
-    "Each of its spends is worth 1 more for the rest of the turn. On a Contingency draw of 3 or more, SAE spends 1 point placing influence at the end of the turn (2 points if SAE says no too).",
+  ],
+  [
+    "e2-neu-003",
+    "sae",
+    "On a Contingency draw of 4 or more, LIO spends 2 points on one action. Then each of your spends is worth 1 more for the rest of the turn.",
+    "SAE spends 1 point on actions.",
   ],
   [
     "e3-neu-001",
@@ -73,8 +79,8 @@ const ROWS: readonly (readonly [string, Side, string, string])[] = [
   [
     "e2-neu-001",
     "lio",
-    "Draw from the Contingency deck: on 3 or more, LIO spends 1 point on actions, then SAE spends 1 point on actions; otherwise SAE spends 1 point on actions.",
-    "Nothing happens.",
+    "LIO spends 3 points on one action, then SAE spends 1 point placing influence.",
+    "LIO spends 2 points on one action.",
   ],
   [
     "e3-lio-015",
@@ -94,9 +100,9 @@ describe("answerLines: the nine cards that had a bare Yes and No", () => {
   });
 
   it("marks who is you and who is your rival, so a No about the rival reads as one (#1156)", () => {
-    expect(answerLines("e2-neu-003", "sae", firstDeckCardRules("e2-neu-003"))).toEqual({
-      yes: "SAE (you) spends 1 point on actions.",
-      no: "Each of its spends is worth 1 more for the rest of the turn. On a Contingency draw of 3 or more, LIO (your rival) spends 1 point placing influence at the end of the turn (2 points if LIO (your rival) says no too).",
+    expect(answerLines("e1-neu-004", "sae", firstDeckCardRules("e1-neu-004"))).toEqual({
+      yes: "If LIO (your rival) says yes too, Escalation drops by 1. If not, the score moves 1 towards SAE (you), and LIO (your rival) spends 1 point placing influence.",
+      no: "SAE (you) spends 1 point placing influence. If LIO (your rival) says yes, the score moves 1 towards LIO (your rival). If not, LIO (your rival) spends 1 point placing influence too.",
     });
   });
 

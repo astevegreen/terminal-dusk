@@ -16,7 +16,6 @@ export const FALLBACK_CARDS: readonly string[] = [
   "e1-neu-004",
   "e1-neu-008",
   "e1-neu-010",
-  "e2-neu-001",
   "e2-neu-003",
   "e3-lio-015",
   "e3-neu-001",
@@ -83,6 +82,16 @@ const ERA_2_LINES: readonly (readonly [string, string, string])[] = [
     "e2-sae-005",
     "For the rest of this turn, each spend by SAE is worth 1 less (never below 1).",
     "LIO spends 1 point placing influence.",
+  ],
+  [
+    "e2-neu-001",
+    "LIO spends 3 points on one action, then SAE spends 1 point placing influence.",
+    "LIO spends 2 points on one action.",
+  ],
+  [
+    "e2-neu-005",
+    "Draw from the Contingency deck of the side that played this card, then if the result is 4 or more, SAE spends 3 points on one action; otherwise, LIO spends 3 points on one action.",
+    "LIO spends 1 point on actions, then SAE spends 1 point on actions.",
   ],
 ];
 
