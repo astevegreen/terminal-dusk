@@ -13,8 +13,9 @@ Part of the card overhaul (#1106): the owner's answers and the roster are in [ov
 file, so that file always matches the game.
 
 **Built so far (batch 1):** Maastricht Treaty, Arrest of Aldrich Ames, Dot-com Boom, The Hanssen Leak, Shock Therapy
-Backlash, First Crew on the ISS and Kyoto Protocol. Their specs are now in [era-1.md](era-1.md); the tables below still
-count all 29 cards.
+Backlash, First Crew on the ISS and Kyoto Protocol. **Batch 2:** Budapest Memorandum, NATO Enlargement 1999, Kosovo War
+and Cuba's Special Period, with Pristina Airport Dash out. Their specs are now in [era-1.md](era-1.md); the tables below
+still count all 29 cards.
 
 ## The era at a glance
 
@@ -99,30 +100,6 @@ aside unless that 1 is LIO's best result, and today the engine can only judge th
 
 ## LIO (10)
 
-### e1-lio-002 · Budapest Memorandum 1994 · LIO · Ops 2
-
-- **Event:** Ukraine gives up the Soviet nuclear weapons on its soil, the world's third-largest stock, for a promise.
-- **Design:** LIO gains ground in Ukraine and Kazakhstan. SAE keeps its word for a free point and a calmer world, or breaks it and hits Ukraine.
-- **Playable:** `influence lio +2 in ukraine; influence lio +1 in kazakhstan; ask sae "Honour the assurances?" -> v; if yes v { spend sae 1; escalate -1 } else { marker "hollow assurance" lasting; influence lio -1 in ukraine }`
-- **Card text:** LIO adds 2 influence in Ukraine and 1 in Kazakhstan. Then SAE chooses whether to honour the assurances. Yes: SAE gets 1 point to use, and Escalation drops by 1. No: LIO loses 1 influence in Ukraine, and Lasting: Hollow assurance.
-- **The choice (SAE):** yes +1.5, a free point; no +1, the loss in Ukraine, and an easier Crimea in Era 3. "No" wins when it breaks LIO's hold on Ukraine, as it does when both sides started with nothing there. "Yes" wins when Ukraine is settled, or when a calmer world reopens a region SAE wants to act in.
-- **Points:** LIO 1.75 (3 - 1.25).
-- **History:** On 5 December 1994 the United States, the United Kingdom and Russia gave Ukraine, Belarus and Kazakhstan security assurances in return for giving up the Soviet nuclear weapons left on their territory. Russia seized Crimea from Ukraine in 2014.
-- **Theme:** alliances, arms
-- **Changed:** acts on Ukraine and Kazakhstan. The old "yes" was better by 2 to 2.7 points; the two are now close. Crimea still reads the tag.
-
-### e1-lio-004 · NATO Enlargement 1999 · LIO · Ops 3
-
-- **Event:** Poland, Hungary and the Czech Republic join the alliance.
-- **Design:** LIO moves into Poland with points to follow up. SAE answers with a union of its own in Belarus, or takes the partnership on offer.
-- **Playable:** `influence lio +2 in poland; spend lio 2; ask sae "Protest the enlargement?" -> v; if yes v { influence sae +2 in belarus } else { spend sae 1 }`
-- **Card text:** LIO adds 2 influence in Poland and gets 2 points to use on one action. Then SAE chooses whether to protest. Yes: SAE adds 2 influence in Belarus. No: SAE gets 1 point to use.
-- **The choice (SAE):** yes +1.5, fixed in Belarus; no +1.5, anywhere. "Yes" is an investment: 2 falls short of taking Belarus, which has stability 3, unless SAE has some there. "No" is worth more now, when one point takes a country or pushes LIO back.
-- **Points:** LIO 3 (2 + 2.5 - 1.5).
-- **History:** Poland, Hungary and the Czech Republic joined NATO on 12 March 1999, the first enlargement since the Cold War. NATO had offered its old rivals, Russia included, a Partnership for Peace in 1994. Russia opposed the enlargement. Later that year, on 8 December 1999, it signed a treaty on a Union State with Belarus, building on earlier agreements.
-- **Theme:** alliances
-- **Changed:** acts on Poland and Belarus. The old protest was better by 1.3 to 1.8 points. It takes in the Partnership for Peace.
-
 ### e1-lio-006 · Desert Storm Coalition 1991 · LIO · Ops 3 · once-only
 
 - **Event:** A coalition of more than thirty nations frees Kuwait in six weeks.
@@ -157,31 +134,6 @@ aside unless that 1 is LIO's best result, and today the engine can only judge th
 - **History:** On 8 December 1991 the leaders of Russia, Ukraine and Belarus agreed to dissolve the Soviet Union and found the Commonwealth of Independent States. The Soviet president resigned on 25 December, and the Union ended the next day. Estonia, Latvia and Lithuania had already won recognition in September.
 - **Theme:** alliances
 - **Changed:** Ops 3 to 4 and once-only, as the owner chose. Acts on the new states. "Yes" was better by about 1 point.
-
-### e1-lio-015 · Kosovo War 1999 · LIO · Ops 3 · new
-
-- **Event:** Seventy-eight days of bombing, a deadly hit on China's embassy, and a race for an airport.
-- **Design:** LIO takes Serbia by force. SAE's paratroopers can grab a foothold, or SAE lets it go.
-- **Playable:** `marker "Kosovo War" lasting; influence sae -2 in serbia; influence lio +3 in serbia; spend lio 1; ask sae "Race for the airport?" -> v; if yes v { influence sae +2 in serbia } else { spend sae 1 }`
-- **Card text:** SAE loses 2 influence in Serbia (or all it has), and LIO adds 3 there and gets 1 point to use. Then SAE chooses whether to race for the airport. Yes: SAE adds 2 influence in Serbia. No: SAE gets 1 point to use. Either way, Lasting: Kosovo War.
-- **The choice (SAE):** yes +2; no +1.5. On the boards, "yes" was better on 56 to 58% of leads and "no" on 29 to 32%. "Yes" wins when the 2 break LIO's hold on Serbia, as they did on 52 of 72 openings. "No" wins when LIO holds it anyway, or when a free point does more elsewhere.
-- **Points:** LIO 3.75 (1 + 3 + 1.5 - 1.75).
-- **History:** NATO bombed Yugoslavia, by then only Serbia and Montenegro, from 24 March to 10 June 1999, without the UN Security Council's authorisation. NATO said it was acting to stop attacks on Kosovo's Albanians, hundreds of thousands of whom were driven out during the campaign. On 7 May its aircraft hit the Chinese embassy in Belgrade, killing three Chinese journalists. On 12 June about 200 Russian troops occupied Pristina airport ahead of NATO's forces.
-- **Theme:** proxy wars, alliances
-- **Why it is new:** the owner brought it back. It takes in Primakov's U-turn and the airport dash, and tells the embassy bombing in its history.
-- **Era 2 reads the tag:** Munich Speech 2007.
-
-### e1-lio-016 · Cuba's Special Period 1993 · LIO · Ops 2 · new
-
-- **Event:** Moscow's cheap oil dries up. Havana goes dark, and Cubans ride bicycles to work.
-- **Design:** SAE pays to keep its old ally afloat, or watches its position in Cuba shrink.
-- **Playable:** `influence lio +1 in cuba; ask sae "Keep Havana afloat?" -> v; if yes v { mod sae -1 min 1 (turn) } else { influence sae -1 in cuba; influence lio +1 in cuba }`
-- **Card text:** LIO adds 1 influence in Cuba. Then SAE chooses whether to keep Havana afloat. Yes: SAE gets 1 point fewer each time it spends points this turn (never below 1). No: SAE loses 1 influence in Cuba, and LIO adds 1 more.
-- **The choice (SAE):** yes -1.25; no -1 when SAE has nothing in Cuba, as in half the games, and -2 when it has. "Yes" wins when Cuba is SAE's one hold in the Americas, or when only cheap plays are left. "No" wins when SAE has little there, or a big play is still to come.
-- **Points:** LIO 2.4 (1 + 1.4).
-- **History:** Soviet aid and cheap oil ended with the Soviet Union in 1991. Cuba called the hardship that followed the Special Period, and its economy shrank by about a third between 1990 and 1993. In the summer of 1994 more than 30,000 Cubans left on rafts for the United States.
-- **Theme:** energy, sanctions
-- **Why it is new:** Cuba is a battleground in Era 1 and had no card.
 
 ## SAE (10)
 

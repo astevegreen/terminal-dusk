@@ -225,7 +225,8 @@ describe("the recap in a whole game", () => {
         }
       }
       expect([...new Set(wrong)]).toEqual([]);
-      const kinds = ruleset === changing ? ["influenceChanged", "scoreChanged"] : [];
+      // The first deck has fixed changes of its own since the new Era 1 influence cards (#1106).
+      const kinds = ruleset === changing ? ["influenceChanged", "scoreChanged"] : ["influenceChanged"];
       expect([...new Set(made)].toSorted((a, b) => a.localeCompare(b))).toEqual(kinds);
       // Each step as its own frame, as offline: the card is always known.
       if (size === 1) expect(unsure).toBe(0);
