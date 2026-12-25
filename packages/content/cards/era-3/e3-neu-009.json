@@ -45,7 +45,7 @@
   ],
   "text": {
     "name": "October 7 and Gaza 2023",
-    "rules": "Each side chooses: Press for a ceasefire? If LIO says yes, SAE spends 1 point placing influence; otherwise, SAE spends 2 points placing influence in the Middle East and North Africa, at most 1 in each country. If SAE says yes, LIO spends 1 point placing influence, then (if LIO says yes, lower Escalation by 1); otherwise, LIO spends 2 points placing influence in the Middle East and North Africa, at most 1 in each country.",
+    "rules": "Each side chooses: Press for a ceasefire? If LIO says yes, SAE spends 1 point placing influence; otherwise, SAE spends 2 points placing influence in Middle East and North Africa, at most 1 in each country. If SAE says yes, LIO spends 1 point placing influence, then (if LIO says yes, lower Escalation by 1); otherwise, LIO spends 2 points placing influence in Middle East and North Africa, at most 1 in each country.",
     "playerText": "Both sides secretly choose whether to press for a ceasefire. If a side presses, its rival gets 1 point for placing influence. If not, its rival gets 2 points for placing in the Middle East and North Africa, at most 1 in each country. If both press, Escalation drops by 1.",
     "answers": {
       "yes": "{rival} spends 1 point placing influence. If {rival} presses too, Escalation drops by 1.",

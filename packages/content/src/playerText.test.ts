@@ -71,6 +71,13 @@ const READ_AS: Readonly<Record<string, readonly (readonly [said: string, read: s
     ["3 points to place in the same way", "3 points for placing influence in the same way"],
   ],
   "e2-neu-009": [["A side that didn't gets", "the side that did not gets"]],
+  // AI Compute Race asks each side its own question (#1106), so its approved words name both.
+  "e3-neu-007": [
+    [
+      "Both secretly choose: LIO whether to publish its models, SAE whether to copy.",
+      "Both sides secretly choose whether to publish models or copy them.",
+    ],
+  ],
 };
 
 const text = (card: Card): string =>
@@ -115,7 +122,7 @@ const SCORE_BY_PLAYER = /(score moves \d+ towards (?:LIO|SAE)) \(\d+ when (?:LIO
 
 /** Long cards that say "gets 1 point" without "to use", to stay within 280 characters (owner, 24 Dec 2026). SARS says
  * it of the side that did not hide the outbreak: "A side that didn't gets 1 point." */
-const SHORT_FORM: readonly string[] = ["e2-neu-003", "e2-sae-001", "e3-neu-001", "e3-neu-002", "e3-neu-008"];
+const SHORT_FORM: readonly string[] = ["e2-neu-003", "e2-sae-001", "e3-neu-001", "e3-neu-008", "e3-neu-009"];
 
 describe("the cards' player text (#917)", () => {
   it("reads one card's approved words in another form only where the card says them", () => {
@@ -145,8 +152,8 @@ describe("the cards' player text (#917)", () => {
     "e3-lio-001": [1, 2], // the same two spends for the two draw thresholds (3 or more, 2 or more)
     "e3-sae-003": [3, 4], // the same spend for each play-by branch
     "e3-neu-001": [1, 1, 1], // a backer's spend and the other side's end-of-turn spend, for each side and each outcome
-    "e3-neu-002": [1, 1, 1, 1, 2], // each side's closing, opening and rival spends
-    "e3-neu-009": [1, 1], // "that side gets 1 point" and "its rival gets 1 point", for each of the two sides
+    "e3-neu-002": [2, 3], // the same shared and kept spends for either side
+    "e3-neu-009": [1, 2], // "its rival gets 1 point" and "its rival gets 2 points", for either side
     "e2-sae-014": [3], // one spend of 3 for each of the two tags: "(3 if ... or ... is lasting)"
     "e2-neu-009": [1], // "a side that didn't gets 1 point", for either side
   };
@@ -375,6 +382,14 @@ describe("the cards' player text (#917)", () => {
   const ASKS_BOTH_ONE_SPENDER: Readonly<Record<string, { side: "lio" | "sae"; said: string }>> = {
     "e2-neu-006": { side: "sae", said: "Only LIO does: SAE gets 1 point to use." },
   };
+  // AI Compute Race's two answers differ by side, so its approved words name LIO and SAE, in these sentences only.
+  const ASKS_BOTH_BY_NAME: Readonly<Record<string, readonly string[]>> = {
+    "e3-neu-007": [
+      "Publish: LIO gets 2 points to use on one action.",
+      "Copy: if LIO published, the score moves 1 towards SAE and SAE gets 1 point to use;",
+      "No copy: SAE gets 1 point to use.",
+    ],
+  };
   it("names the spenders of a card that asks both sides by role, and its effect makes both sides spend", () => {
     const ROLE = /that side|its rival|each side|the other|the side that|\ba backer\b|\bit gets/;
     for (const card of DONE.filter((c) => stepsOf(c, "choose").some((step) => step.who === "both"))) {
@@ -382,6 +397,16 @@ describe("the cards' player text (#917)", () => {
       const one = ASKS_BOTH_ONE_SPENDER[card.id];
       const both = ASKS_BOTH_NO_POINTS.includes(card.id) ? [] : ["lio", "sae"];
       expect([...spenders].sort(), card.id).toEqual(one === undefined ? both : [one.side]);
+      const named = ASKS_BOTH_BY_NAME[card.id];
+      if (named !== undefined) {
+        // Outside these sentences it names neither side as a spender.
+        const rest = named.reduce((words, sentence) => {
+          expect(words, card.id).toContain(sentence);
+          return words.replace(sentence, "");
+        }, text(card));
+        expect(rest, card.id).not.toMatch(/\b(?:LIO|SAE)\b[^.;]* gets\b/);
+        continue;
+      }
       expect(text(card), card.id).toMatch(one === undefined ? ROLE : one.said);
       // Without points to give, such a card names LIO only for its larger swing, "LIO gets 2 points fewer ... instead".
       let said = ASKS_BOTH_NO_POINTS.includes(card.id) ? text(card).replace(LARGER_SWING, "") : text(card);
