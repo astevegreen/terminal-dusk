@@ -1,6 +1,6 @@
 import { FIRST_DECK_CARDS } from "@terminal-dusk/content/first-deck";
 import { describe, expect, it } from "vitest";
-import { firstDeckCardQuestion } from "./firstDeck.ts";
+import { firstDeckCardAnswers, firstDeckCardQuestion } from "./firstDeck.ts";
 
 /** True when `value` holds a yes/no `choose` step anywhere, however deeply it is nested (if, forEach, trigger). */
 function asksYesNo(value: unknown): boolean {
@@ -30,6 +30,22 @@ describe("firstDeckCardQuestion", () => {
     for (const card of yesNoCards) {
       expect(firstDeckCardQuestion(card.id), card.id).toMatch(/^\S.*\?$/);
       expect(card.text.rules.split("chooses: ").length - 1, card.id).toBe(1);
+    }
+  });
+});
+
+/** The question as it was cut before a card could ask each side its own (#1106): after "chooses: ", to the first "?". */
+function oneQuestion(rules: string): string | undefined {
+  const start = rules.indexOf("chooses: ");
+  if (start < 0) return undefined;
+  return rules.slice(start + "chooses: ".length, rules.indexOf("?", start) + 1);
+}
+
+describe("every shipped card, which all ask one question (#1106)", () => {
+  it.each(["lio", "sae", undefined] as const)("reads the same to %s as before", (side) => {
+    for (const card of FIRST_DECK_CARDS) {
+      expect(firstDeckCardQuestion(card.id, side), card.id).toBe(oneQuestion(card.text.rules));
+      if (side !== undefined) expect(firstDeckCardAnswers(card.id, side), card.id).toEqual(card.text.answers);
     }
   });
 });

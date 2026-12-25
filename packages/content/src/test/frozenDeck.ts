@@ -13,6 +13,7 @@ export { cardDef };
 export type { Card } from "../era1.ts";
 export { ERA_NAMES, ERA_TITLES } from "../eraNames.ts";
 export { scenarioSetup } from "../scenario.ts";
+export { sideQuestions } from "../../schema/sideQuestions.ts";
 
 export const FIRST_DECK_CARDS = raw.cards.map((card) => cardSchema.parse(card));
 const ofEra = (era: string) => FIRST_DECK_CARDS.filter((card) => card.era === era);

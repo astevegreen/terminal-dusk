@@ -7,6 +7,7 @@
 import { describe, expect, it } from "vitest";
 import { FIRST_DECK_CARDS } from "./firstDeckRules.ts";
 import { nameOf } from "./test/spendWords.ts";
+import { TWO_QUESTIONS_CARD } from "./test/twoQuestionsDeck.ts";
 
 type Card = (typeof FIRST_DECK_CARDS)[number];
 type Step = Record<string, unknown>;
@@ -178,6 +179,11 @@ describe("each card's rules text gives each number to the right side, in the rig
       "spends",
       "swing",
     ]);
+  });
+
+  it("reads a card that asks each side its own question, written 'LIO: ...? SAE: ...?' (#1106)", () => {
+    expect(textSays(TWO_QUESTIONS_CARD.text.rules)).toEqual(effectSays(TWO_QUESTIONS_CARD.effect));
+    expect(agrees(TWO_QUESTIONS_CARD, swapSides(TWO_QUESTIONS_CARD.text.rules))).toBe(false);
   });
 
   it("takes each shortcut only for the card whose text needs it", () => {
