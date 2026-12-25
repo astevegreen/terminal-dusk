@@ -60,4 +60,5 @@
   Crisis and Tariff Shock; Rare Earth Squeeze out) and batch 6 (Nordic Accession, AUKUS, Fall of Kabul, Hong Kong
   Security Law, South China Sea Islands, Coups in the Sahel and Populist Wave; Hypersonics on Parade out). **Era 3 is
   built:** 31 cards, 11 LIO, 12 SAE and 8 neutral, and the deck 95.
-  Then the six future cards, four of them entering on turn 10: [overhaul-future.md](overhaul-future.md).
+  **The six future cards are built too,** four of them entering on turn 10 and the two of 2026 on turn 11; Undersea Cable
+  Patrols and Heat Dome Summer are out: [era-3.md](era-3.md), [overhaul-future.md](overhaul-future.md).

@@ -48,7 +48,7 @@ Decided by the owner on 28 October 2026, in chat, answering the questions of `do
   changes (Greece 3, Belarus 3, Georgia 1, Kazakhstan 3, Iraq 1, Iran 3, North Korea 4), 106 in all. A balance pass
   sets the final numbers; until then these stand. Its long runs are deferred (`docs/workflow.md`, "Long test runs wait until the rules are locked in").
 - **Battlegrounds by era** (owner: "A, move with history"). Option A's lists: Era 1 has 19, Era 2 has 20, Era 3
-  has 19. The future era of the 2025-2027 scenario keeps Era 3's list.
+  has 19. Both future-card entries of the 2025-2027 scenario (turns 10 and 11) keep Era 3's list.
 
 | Region                          | Era 1 (1991-2001)                 | Era 2 (2001-2008)                         | Era 3 (2008-2025) and the future era |
 | ------------------------------- | --------------------------------- | ----------------------------------------- | ------------------------------------ |

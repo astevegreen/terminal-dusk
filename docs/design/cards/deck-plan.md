@@ -14,7 +14,7 @@ cards, and it wins where this file differs. This file describes the deck as it p
 - [overhaul-era-2.md](overhaul-era-2.md): the overhaul's Era 2 approval, yardstick and points tally, and September 11,
   the event that starts the era; all 29 cards are built
 - [overhaul-era-3.md](overhaul-era-3.md): the overhaul's 31 Era 3 cards, approved and built
-- [overhaul-future.md](overhaul-future.md): the overhaul's six future cards, approved and not built yet
+- [overhaul-future.md](overhaul-future.md): the overhaul's six future cards, approved and built
 - [era-1.md](era-1.md): 29 cards, 1991 to 9/11
 - [era-2.md](era-2.md): 29 cards and September 11 as the event that starts the era, 9/11 to the 2008 crash
 - [era-3.md](era-3.md): 31 cards, 2008 to 2025, plus 6 optional roles-only "future" cards (2025-2027)
@@ -296,7 +296,7 @@ Counts in this section are the plan's, from before the owner removed 18 cards; t
 | Energy and supply chains | Pink Tide, Oil at $147, China in the WTO (2), Belt and Road, Chips, Tariff Shock, Eurozone (3)                                                                                                                                 |
 | Sanctions and finance    | Asian Crisis, Ruble, Shock Therapy, Cuba (1), Euro Cash, China Goes to Africa (2), GFC, BRICS, Iran Nuclear Deal (3)                                                                                                           |
 | Pandemics                | SARS, PEPFAR (2), COVID-19 (3)                                                                                                                                                                                                 |
-| Climate                  | Kyoto (1), Paris Agreement (3), Heat Dome (future)                                                                                                                                                                             |
+| Climate                  | Kyoto (1), Paris Agreement (3)                                                                                                                                                                                                 |
 | AI and technology        | Dot-com (1), Smartphones (2), AI Compute Race, Chips (3), Open-Weight Leak (future)                                                                                                                                            |
 | Space                    | ISS (1), Anti-Satellite Test (2)                                                                                                                                                                                               |
 | Migration                | Migration Crises (3): Europe 2015 and Venezuela; see Owner question 21                                                                                                                                                         |
