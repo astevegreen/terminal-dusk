@@ -131,7 +131,7 @@ const SCORE_BY_PLAYER = /(score moves \d+ towards (?:LIO|SAE)) \(\d+ when (?:LIO
  * it of the side that did not hide the outbreak: "A side that didn't gets 1 point." October 7 and Gaza's approved words
  * say "2 points for placing in the Middle East and North Africa", without "influence", and Full-Scale Invasion's
  * "1 point for placing in Europe". */
-const SHORT_FORM: readonly string[] = ["e2-neu-003", "e2-sae-001", "e3-neu-008", "e3-neu-009", "e3-sae-004"];
+const SHORT_FORM: readonly string[] = ["e2-neu-003", "e2-sae-001", "e3-neu-009", "e3-sae-004"];
 
 describe("the cards' player text (#917)", () => {
   it("reads one card's approved words in another form only where the card says them", () => {

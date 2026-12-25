@@ -17,7 +17,6 @@ import c_e3_sae_002 from "../cards/era-3/e3-sae-002.json" with { type: "json" };
 import c_e3_sae_003 from "../cards/era-3/e3-sae-003.json" with { type: "json" };
 import c_e3_sae_004 from "../cards/era-3/e3-sae-004.json" with { type: "json" };
 import c_e3_sae_005 from "../cards/era-3/e3-sae-005.json" with { type: "json" };
-import c_e3_sae_007 from "../cards/era-3/e3-sae-007.json" with { type: "json" };
 import c_e3_sae_008 from "../cards/era-3/e3-sae-008.json" with { type: "json" };
 import c_e3_sae_009 from "../cards/era-3/e3-sae-009.json" with { type: "json" };
 import c_e3_sae_010 from "../cards/era-3/e3-sae-010.json" with { type: "json" };
@@ -33,7 +32,7 @@ import c_e3_neu_007 from "../cards/era-3/e3-neu-007.json" with { type: "json" };
 import c_e3_neu_008 from "../cards/era-3/e3-neu-008.json" with { type: "json" };
 import c_e3_neu_009 from "../cards/era-3/e3-neu-009.json" with { type: "json" };
 
-/** All 31 Era 3 cards: 11 LIO, 12 SAE and 8 neutral, in file order. */
+/** All 30 Era 3 cards: 11 LIO, 11 SAE and 8 neutral, in file order. */
 export const ERA_3_CARDS = [
   c_e3_lio_001,
   c_e3_lio_002,
@@ -51,7 +50,6 @@ export const ERA_3_CARDS = [
   c_e3_sae_003,
   c_e3_sae_004,
   c_e3_sae_005,
-  c_e3_sae_007,
   c_e3_sae_008,
   c_e3_sae_009,
   c_e3_sae_010,

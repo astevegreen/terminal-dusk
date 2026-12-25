@@ -1,6 +1,6 @@
 // Medium's yes or no inside two real cards, weighed by what follows it (eventLook.ts, #1106). Looked at only as far as
 // the answer itself, yes changes nothing yet, so Medium used to refuse both: the wrong answer on these boards.
-// The overhauled PEPFAR (#1106) no longer has that shape, so the first of the two is PEPFAR as it was, kept here.
+// Neither overhauled card (#1106) has that shape any more, so both are kept here as they were.
 import { FIRST_DECK_RULESET } from "@terminal-dusk/content/first-deck";
 import { viewFor } from "@terminal-dusk/engine";
 import type { AnswerValue, CardId, Side } from "@terminal-dusk/engine";
@@ -27,9 +27,23 @@ const OLD_PEPFAR: (typeof FIRST_DECK_RULESET.cards)[number]["effect"] = [
     else: [{ op: "spendPoints", side: "lio", amount: 1 }],
   },
 ];
+/** The Eurozone Crisis before the overhaul: LIO may pay with 1 point, then 1 fewer each time; else SAE gets 2. */
+const OLD_EUROZONE: (typeof FIRST_DECK_RULESET.cards)[number]["effect"] = [
+  { op: "choose", who: "lio", decision: { kind: "yesNo" }, bind: "v" },
+  {
+    op: "if",
+    cond: { op: "yes", var: "v" },
+    then: [
+      { op: "spendPoints", side: "lio", amount: 1 },
+      { op: "modifier", mod: { hook: "opsValue", side: "lio", add: -1, min: 1 }, duration: { kind: "turnEnd" } },
+    ],
+    else: [{ op: "spendPoints", side: "sae", amount: 2 }],
+  },
+];
+const OLD: Partial<Record<CardId, typeof OLD_PEPFAR>> = { "e2-lio-010": OLD_PEPFAR, "e3-sae-013": OLD_EUROZONE };
 const rules = {
   ...FIRST_DECK_RULESET,
-  cards: FIRST_DECK_RULESET.cards.map((c) => (c.id === "e2-lio-010" ? { ...c, effect: OLD_PEPFAR } : c)),
+  cards: FIRST_DECK_RULESET.cards.map((c) => ({ ...c, effect: OLD[c.id] ?? c.effect })),
 };
 const SEEDS = [1, 2, 3, 4, 5, 6];
 

@@ -37,8 +37,8 @@ const saysYes = (side: Side, then: Step[], otherwise?: Step[]): Step => ({
   ...(otherwise === undefined ? {} : { else: otherwise }),
 });
 
-/** Tariff Shock (e3-neu-008) after its draw: 3 or more, LIO's spends are worth 1 less; then SAE's own choice. */
-const TARIFF: Step[] = [
+/** A made-up card after its draw: 3 or more, LIO's spends are worth 1 less; then SAE's own choice. */
+const PENALTY: Step[] = [
   atLeast("d", 3, [lessOps("lio")]),
   { op: "choose", who: "sae", decision: { kind: "yesNo" }, bind: "w" },
   {
@@ -105,8 +105,8 @@ const best = (rest: Step[], bind = "d", side: Side = "lio", lookup = none, state
   oneIsBest(state, side, "lio", bind, rest, lookup);
 
 describe("oneIsBest: whether a 1 is at least as good for the side as any other number", () => {
-  it("Tariff Shock: a 1 is LIO's best result (no penalty), whatever SAE chooses after", () => {
-    expect(best(TARIFF)).toBe(true);
+  it("a penalty on 3 or more: a 1 is LIO's best result (no penalty), whatever SAE chooses after", () => {
+    expect(best(PENALTY)).toBe(true);
   });
 
   it("SARS when LIO hides: a 1 is LIO's best result (no points for SAE)", () => {
@@ -155,7 +155,7 @@ describe("oneIsBest: whether a 1 is at least as good for the side as any other n
   });
 
   it("it asks for the side whose redraw it is: for SAE, LIO's penalty on 3 or more makes a 1 not SAE's best", () => {
-    expect(best(TARIFF, "d", "sae")).toBe(false);
+    expect(best(PENALTY, "d", "sae")).toBe(false);
   });
 
   it("a fixed change of influence is good for its side when added and bad for it when removed", () => {
@@ -246,8 +246,8 @@ const used = (state: GameState) => (state.public.abilities!.lio as { used: numbe
 const TWO_ONES: Setup = { ...mapSetup(), contingency: { ...mapSetup().contingency, lio: [1, 1, 2, 3, 4, 4] } };
 
 describe("Resilient institutions skips a draw whose 1 is LIO's best, as it skips the crisis draw", () => {
-  it("Tariff Shock's shape: LIO's 1 stands, with no redraw event, and the turn's use is left", () => {
-    const done = event(game(), [{ op: "drawContingency", side: "player", bind: "d", madeFor: "lio" }, ...TARIFF]);
+  it("a penalty on 3 or more: LIO's 1 stands, with no redraw event, and the turn's use is left", () => {
+    const done = event(game(), [{ op: "drawContingency", side: "player", bind: "d", madeFor: "lio" }, ...PENALTY]);
     expect(drawn(done.events)).toEqual(["lio:1"]);
     expect(redraws(done.events)).toEqual([]);
     expect(used(done.state)).toBe(0);
