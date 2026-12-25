@@ -59,9 +59,12 @@ const OWN_WORDS: Readonly<Record<string, { said: string; changes: Step[] }>> = {
     changes: [remove("lio", "crimea", 1), add("sae", "crimea", 3), add("sae", "crimea", 3), add("sae", "crimea", 2)],
   },
   // Iran Nuclear Deal says one total in a bracket, "3 (4 if Programme revealed is lasting)"; its effect adds 3, then 1
-  // more under the tag, and SAE's 3 on "no" is said in full after it.
+  // more under the tag. The words run on to SAE's 3 on "no", so the card must say that change too.
   "e3-lio-018": {
-    said: "LIO adds 3 influence in Iran (4 if Programme revealed is lasting)",
+    said:
+      "LIO adds 3 influence in Iran (4 if Programme revealed is lasting), and the score moves 1 towards LIO. " +
+      "LIO chooses whether to keep the deal. Yes: Escalation drops by 1, and SAE gets 1 point for placing influence. " +
+      "No: SAE adds 3 influence in Iran",
     changes: [add("lio", "iran", 3), add("lio", "iran", 1), add("sae", "iran", 3)],
   },
 };
