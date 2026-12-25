@@ -5,22 +5,65 @@
   "affiliation": "neutral",
   "effect": [
     {
-      "op": "modifier",
-      "mod": {
-        "hook": "opsValue",
-        "side": "both",
-        "add": 1
-      },
-      "duration": {
-        "kind": "turnEnd"
-      }
+      "op": "if",
+      "cond": { "op": "playedBy", "side": "lio" },
+      "then": [
+        { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v" },
+          "then": [
+            { "op": "spendPoints", "side": "sae", "amount": 1 },
+            { "op": "spendPoints", "side": "lio", "amount": 3 }
+          ],
+          "else": [
+            { "op": "drawContingency", "side": "player", "bind": "d" },
+            {
+              "op": "if",
+              "cond": { "op": "atLeast", "var": "d", "value": 4 },
+              "then": [{ "op": "spendPoints", "side": "lio", "amount": 2 }],
+              "else": [
+                { "op": "spendPoints", "side": "sae", "amount": 1 },
+                { "op": "spendPoints", "side": "lio", "amount": 2 }
+              ]
+            }
+          ]
+        }
+      ],
+      "else": [
+        { "op": "choose", "who": "sae", "decision": { "kind": "yesNo" }, "bind": "v" },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v" },
+          "then": [
+            { "op": "spendPoints", "side": "lio", "amount": 1 },
+            { "op": "spendPoints", "side": "sae", "amount": 3 }
+          ],
+          "else": [
+            { "op": "drawContingency", "side": "player", "bind": "d" },
+            {
+              "op": "if",
+              "cond": { "op": "atLeast", "var": "d", "value": 4 },
+              "then": [{ "op": "spendPoints", "side": "sae", "amount": 2 }],
+              "else": [
+                { "op": "spendPoints", "side": "lio", "amount": 1 },
+                { "op": "spendPoints", "side": "sae", "amount": 2 }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "text": {
     "name": "Open-Weight Model Leak",
-    "rules": "For the rest of this turn, each spend by either side is worth 1 more.",
-    "playerText": "Each side gets 1 extra point each time it spends points this turn.",
-    "history": "From 2023 several leading AI developers released model weights openly, and leaked or open models spread capability far beyond their makers.",
+    "rules": "The side that played this card chooses: Ship it now? If LIO played this card: if yes, SAE spends 1 point on actions, then LIO spends 3 points on one action; if no, (draw from the Contingency deck of the side that played this card, then if the result is 4 or more, LIO spends 2 points on one action; otherwise, SAE spends 1 point on actions, then LIO spends 2 points on one action). If SAE played this card: if yes, LIO spends 1 point on actions, then SAE spends 3 points on one action; if no, (draw from the Contingency deck of the side that played this card, then if the result is 4 or more, SAE spends 2 points on one action; otherwise, LIO spends 1 point on actions, then SAE spends 2 points on one action).",
+    "playerText": "The playing side chooses whether to ship its AI model now. Yes: the rival gets 1 point to use, then the playing side gets 3. No: draw from the playing side's deck. 4 or more: it gets 2 points to use. Otherwise the model leaks: the rival gets 1 point, then the playing side gets 2.",
+    "answers": {
+      "yes": "{rival} spends 1 point on actions, then {side} spends 3 points on one action.",
+      "no": "Draw from {side}'s Contingency deck. 4 or more: {side} spends 2 points on one action. Otherwise: {rival} spends 1 point on actions, then {side} spends 2 points on one action."
+    },
+    "history": "Open releases of AI models had come earlier, but they multiplied from 2023, and leaked or open models spread capability far beyond their makers. Weights are the numbers a trained model runs on; once copied, they can't be called back.",
     "art": "art/ef-neu-001"
   }
 }

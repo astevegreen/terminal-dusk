@@ -4,39 +4,23 @@
   "ops": 2,
   "affiliation": "sae",
   "effect": [
-    {
-      "op": "drawContingency",
-      "side": "sae",
-      "bind": "d"
-    },
+    { "op": "addInfluence", "side": "sae", "country": "greece", "amount": 2 },
+    { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
     {
       "op": "if",
-      "cond": {
-        "op": "atLeast",
-        "var": "d",
-        "value": 3
-      },
+      "cond": { "op": "yes", "var": "v" },
       "then": [
-        {
-          "op": "spendPoints",
-          "side": "sae",
-          "amount": 2
-        }
+        { "op": "addInfluence", "side": "sae", "country": "india", "amount": 3 },
+        { "op": "spendPoints", "side": "sae", "amount": 1 }
       ],
-      "else": [
-        {
-          "op": "spendPoints",
-          "side": "lio",
-          "amount": 1
-        }
-      ]
+      "else": [{ "op": "spendPoints", "side": "sae", "amount": 2 }]
     }
   ],
   "text": {
     "name": "Shadow Fleet",
-    "rules": "Draw from SAE's Contingency deck. If the result is 3 or more, SAE spends 2 points on one action; otherwise, LIO spends 1 point on actions.",
-    "playerText": "Draw from SAE's deck (the World deck when LIO plays this). 3 or more: SAE gets 2 points to use on one action. Otherwise: LIO gets 1 point to use.",
-    "history": "From 2022 a growing fleet of ageing, obscurely owned tankers carried Russian oil outside Western insurance and price-cap rules.",
+    "rules": "Add 2 SAE influence in Greece. LIO chooses: Enforce the price cap? If yes, add 3 SAE influence in India, then SAE spends 1 point on actions; if no, SAE spends 2 points on one action.",
+    "playerText": "SAE adds 2 influence in Greece. Then LIO chooses whether to enforce the price cap on Russian oil. Yes: SAE adds 3 influence in India and gets 1 point to use. No: SAE gets 2 points to use on one action.",
+    "history": "From 2022 a growing fleet of ageing, obscurely owned tankers carried Russian oil outside Western insurance and price-cap rules. Press investigations found that many of the ships had been bought from Greek owners. India became one of the largest buyers of that oil.",
     "art": "art/ef-sae-001"
   }
 }
