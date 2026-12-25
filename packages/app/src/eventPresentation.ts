@@ -296,6 +296,8 @@ export type LogEntry = {
   /** The card a card's play put in play, by its name (#891): the log starts a new group there, headed by it. Left out
    *  for every other event. */
   played?: string;
+  /** The name of an era's event as it starts (#1106): the log starts a group headed by it, which is neither side's. */
+  heading?: string;
 };
 /** A line of the game log: plain words naming no card, or an entry whose card names open the card. */
 export type LogLine = string | LogEntry;
@@ -330,6 +332,7 @@ export function logEntry(event: GameEvent, names: GameNames): LogEntry {
     ...(by === undefined ? {} : { side: by }),
     ...(countries.length > 0 ? { countries } : {}),
     ...(event.kind === "cardPlayed" ? { played: names.card(event.card) } : {}),
+    ...(event.kind === "eraEventStarted" ? { heading: names.card(event.event) } : {}),
   };
 }
 

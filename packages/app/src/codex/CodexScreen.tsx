@@ -1,7 +1,8 @@
 // The home menu's Codex (#1106; docs/design/screen-layout.md, "Home menu screens"): every card, by era and side, to
 // read only. The list is on the left and the card's face, the same one the game shows (game/cardFace.tsx) with no
 // buttons under it, on the right; the screen wears the chosen era's theme. A free player reads the Full Game's cards
-// too (owner, 24 Dec 2026), each under a short note; nothing here plays a card or starts a game. The list is one stop
+// too (owner, 24 Dec 2026), each under a short note; nothing here plays a card or starts a game. An event that happens
+// by itself when an era starts is listed first under that era, marked with when it happens (#1106). The list is one stop
 // for Tab: the arrow keys (and Home and End) move along it, and the face follows.
 import type { CardId, EraId } from "@terminal-dusk/engine";
 import {
@@ -11,11 +12,13 @@ import {
   firstDeckEraTitle,
   firstDeckRuleset,
 } from "@terminal-dusk/host/first-deck";
-import { useId, useRef, useState } from "react";
+import { useContext, useId, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { SIDE_NAME } from "../displayText.ts";
+import { EraEventsContext, happensText } from "../eraEvents.ts";
 import { firstDeckArt } from "../game/cardArt.ts";
 import { CardFace } from "../game/cardFace.tsx";
+import { EraEventFace } from "../game/eraEventFace.tsx";
 import { ChipFace, chipName, chipsOf } from "../game/handCards.tsx";
 import type { StripChip } from "../game/handCards.tsx";
 import { stripMove } from "../game/handStrip.tsx";
@@ -55,13 +58,28 @@ export function CodexScreen({ owns, checking, onBack }: Readonly<CodexScreenProp
   const [picked, setPicked] = useState<CardId | null>(null);
   const items = useRef<(HTMLButtonElement | null)[]>([]);
   const radios = useId();
-  const groups = groupsOf(era);
+  // The era's own event is listed first, as the thing its era opens with (#1106). It is no side's and has no points.
+  const events = useContext(EraEventsContext).filter((event) => event.era === era);
+  const eventChips = events.map((event): StripChip => ({
+    card: event.id,
+    name: event.name,
+    points: undefined,
+    side: "neutral",
+  }));
+  const groups = [
+    ...(events.length === 0 ? [] : [{ heading: "When the era starts", chips: eventChips }]),
+    ...groupsOf(era).map(({ side, chips: cards }) => ({
+      heading: side === "neutral" ? "Neutral" : SIDE_NAME[side],
+      chips: cards,
+    })),
+  ];
   const chips = groups.flatMap((group) => group.chips);
   const at = Math.max(
     chips.findIndex((chip) => chip.card === picked),
     0,
   );
   const shown = chips[at];
+  const shownEvent = events.find((event) => event.id === shown?.card);
 
   const onKeyDown = (event: KeyboardEvent): void => {
     const next = stripMove(event.key, at, chips.length);
@@ -99,9 +117,9 @@ export function CodexScreen({ owns, checking, onBack }: Readonly<CodexScreenProp
       </header>
       <div className="codex-body">
         <div key={era} role="toolbar" aria-orientation="vertical" aria-label="Cards" className="codex-list">
-          {groups.map(({ side, chips: cards }) => (
-            <section key={side}>
-              <h2>{side === "neutral" ? "Neutral" : SIDE_NAME[side]}</h2>
+          {groups.map(({ heading, chips: cards }) => (
+            <section key={heading}>
+              <h2>{heading}</h2>
               {cards.map((chip) => {
                 const i = chips.indexOf(chip);
                 return (
@@ -113,7 +131,11 @@ export function CodexScreen({ owns, checking, onBack }: Readonly<CodexScreenProp
                     type="button"
                     className="codex-card"
                     data-side={chip.side}
-                    aria-label={chipName(chip)}
+                    aria-label={
+                      events.some((event) => event.id === chip.card)
+                        ? `${chip.name}, ${happensText(era).replace("Happens", "happens")}`
+                        : chipName(chip)
+                    }
                     aria-current={i === at ? "true" : undefined}
                     tabIndex={i === at ? 0 : -1}
                     onClick={() => setPicked(chip.card)}
@@ -134,7 +156,11 @@ export function CodexScreen({ owns, checking, onBack }: Readonly<CodexScreenProp
           )}
           {shown && (
             <section className="codex-face" data-side={shown.side} aria-label={shown.name}>
-              <CardFace chip={shown} rules={firstDeckCardRules} art={firstDeckArt} />
+              {shownEvent === undefined ? (
+                <CardFace chip={shown} rules={firstDeckCardRules} art={firstDeckArt} />
+              ) : (
+                <EraEventFace event={shownEvent} when={happensText(shownEvent.era)} />
+              )}
             </section>
           )}
         </div>

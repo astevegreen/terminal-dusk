@@ -59,6 +59,15 @@ describe("the thin banner names the rival when the viewer is not to move", () =>
     expect(waitingText("spectator", pub([decision("sae", "discardCards")]))).toBe("Waiting for SAE to decide…");
     expect(waitingText("spectator", pub(opening))).toBe("Both sides are deciding…");
   });
+  it("says what is left to place while an era's event has a side placing (#1106)", () => {
+    const placing = (side: Side, points: number) => ({
+      ...pub([{ ...decision(side, "placeInfluence"), options: { points, countries: ["w1"] } }]),
+      eraEvent: "x1",
+    });
+    expect(waitingText("lio", placing("sae", 3))).toBe("Waiting for SAE to place (3 points left)…");
+    expect(waitingText("spectator", placing("lio", 1))).toBe("Waiting for LIO to place (1 point left)…");
+    expect(waitingText("lio", placing("lio", 1))).toBeNull();
+  });
 });
 
 describe("the deadline ring", () => {

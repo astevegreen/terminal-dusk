@@ -13,6 +13,7 @@ const HOLDS = [
   '[data-testid="reveal-close"]',
   '[data-testid="scoring-card"] .scoring-buttons button',
   '[data-testid="scoring-total"] button',
+  '[data-testid="era-event"] button',
   '[data-testid="opening-panel"] .end-actions button',
 ];
 /** While a move plays: its Skip. Then the hand strip's chip, and last the status strip's Menu, which is always there. */
