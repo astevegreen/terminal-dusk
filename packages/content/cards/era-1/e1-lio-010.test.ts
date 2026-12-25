@@ -1,31 +1,36 @@
-// e1-lio-010 Arrest of Aldrich Ames: one test for each way its effect can play out.
+// e1-lio-010 Arrest of Aldrich Ames: LIO sees SAE's hand at once, and places its 2 points at the end of the turn.
+import { expect, it } from "vitest";
+import { FIRST_DECK_CARDS } from "../../src/firstDeckRules.ts";
 import { describeCard } from "../../src/test/describeCard.ts";
 
-describeCard("e1-lio-010", "Arrest of Aldrich Ames", [
+describeCard("e1-lio-010", "Arrest of Aldrich Ames 1994", [
   {
-    it: "when LIO draws 3",
-    draw: 3,
+    it: "shows SAE's hand now and gives LIO 2 points at the end of the turn",
     story: `
-      points:lio:1
       reveal:sae
-      draw:lio:3
-      points:sae:1
+      triggerSet:turnEnd
       points:sae:2
       points:lio:2
       points:sae:2
+      triggerFired:turnEnd
+      points:lio:2
     `,
   },
   {
-    it: "when LIO draws 4",
-    draw: 4,
+    it: "when SAE plays it for points, LIO still gets both",
+    rival: "points",
     story: `
-      points:lio:1
       reveal:sae
-      draw:lio:4
-      points:lio:1
+      triggerSet:turnEnd
       points:sae:2
       points:lio:2
       points:sae:2
+      triggerFired:turnEnd
+      points:lio:2
     `,
   },
 ]);
+
+it("e1-lio-010 is named with its year, as the approved spec does", () => {
+  expect(FIRST_DECK_CARDS.find((card) => card.id === "e1-lio-010")?.text.name).toBe("Arrest of Aldrich Ames 1994");
+});

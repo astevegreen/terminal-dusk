@@ -76,7 +76,7 @@ test("a card's name wraps only between words in the hand strip", async ({ page }
     const names = page.locator(".strip-chip-name");
     expect(await brokenWords(page, ".strip-chip-name"), "the dealt hand").toEqual([]);
     // The longest words in the card list, in every chip, to make the test's hand the hardest one.
-    const long = ["Maastricht Treaty", "Primakov's U-turn", "Big Bang Enlargement 2004", "Euro Cash"];
+    const long = ["Maastricht Treaty 1992", "Primakov's U-turn", "Big Bang Enlargement 2004", "Euro Cash"];
     // Each word in its own span, as ChipFace (handCards.tsx) draws a name.
     await names.evaluateAll((all, texts) => {
       all.forEach((el, i) => {

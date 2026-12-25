@@ -12,6 +12,10 @@ Part of the card overhaul (#1106): the owner's answers and the roster are in [ov
 [era-1.md](era-1.md) describes the cards the game has today. Each building batch moves its own cards from here into that
 file, so that file always matches the game.
 
+**Built so far (batch 1):** Maastricht Treaty, Arrest of Aldrich Ames, Dot-com Boom, The Hanssen Leak, Shock Therapy
+Backlash, First Crew on the ISS and Kyoto Protocol. Their specs are now in [era-1.md](era-1.md); the tables below still
+count all 29 cards.
+
 ## The era at a glance
 
 | Side    | Cards | Ops 1 | Ops 2 | Ops 3 | Ops 4 | Ops in all |
@@ -95,17 +99,6 @@ aside unless that 1 is LIO's best result, and today the engine can only judge th
 
 ## LIO (10)
 
-### e1-lio-001 · Maastricht Treaty 1992 · LIO · Ops 2 · once-only
-
-- **Event:** Twelve states found the European Union and promise a single currency.
-- **Design:** The tempo card: 1 point now, and every later spend this turn is stronger. Play it early in the turn.
-- **Playable:** `marker "union founded" lasting; spend lio 1; mod lio +1 (turn); once-only`
-- **Card text:** LIO gets 1 point to use. After that, LIO gets 1 extra point each time it spends points this turn. Lasting: Union founded. The card leaves the game after its event.
-- **Points:** LIO 3.5 as a lead card (1.5 + 2), less later in the turn.
-- **History:** Twelve states signed the Treaty on European Union at Maastricht on 7 February 1992. It took effect on 1 November 1993, creating the European Union and the path to a single currency.
-- **Theme:** alliances
-- **Changed:** once-only, as the owner chose. Nothing else: it is the tutorial's first card. Euro Cash and Big Bang Enlargement read its tag.
-
 ### e1-lio-002 · Budapest Memorandum 1994 · LIO · Ops 2
 
 - **Event:** Ukraine gives up the Soviet nuclear weapons on its soil, the world's third-largest stock, for a promise.
@@ -140,28 +133,6 @@ aside unless that 1 is LIO's best result, and today the engine can only judge th
 - **History:** The air campaign began on 17 January 1991 and a ceasefire followed on 28 February. A coalition of more than thirty nations, acting under a UN mandate, drove Iraqi forces out of Kuwait. US combat forces stayed in Saudi Arabia until 2003.
 - **Theme:** alliances, proxy wars
 - **Changed:** Ops 4 to 3, as the owner chose. Acts on Saudi Arabia and Iraq instead of giving 3 points anywhere.
-
-### e1-lio-010 · Arrest of Aldrich Ames 1994 · LIO · Ops 2
-
-- **Event:** The FBI arrests one of the CIA's own counter-intelligence officers after nine years of betrayal.
-- **Design:** The spy card with no gamble: LIO reads SAE's hand now, and builds on what it learnt at the end of the turn.
-- **Playable:** `show sae; on turnEnd { spend lio 2 }`
-- **Card text:** LIO sees SAE's hand. At the end of the turn, LIO gets 2 points for placing influence.
-- **Points:** LIO 2.2 (0.5 + 1.7).
-- **History:** Aldrich Ames, a CIA counter-intelligence officer, was arrested on 21 February 1994 after nine years of spying for the Soviet Union and Russia. His betrayal exposed many Western agents, and at least ten were executed.
-- **Theme:** gray zone, intelligence
-- **Changed:** the draw goes out, and the points come at the end of the turn. Before, it was nearly The Hanssen Leak with the sides swapped.
-
-### e1-lio-011 · Dot-com Boom 1995 · LIO · Ops 2
-
-- **Event:** A browser company's share price doubles on day one and the web goes mainstream.
-- **Design:** Every move SAE makes feeds the boom, so it pays early in the turn. Late in the turn it is a bust.
-- **Playable:** `on cardPlayed by sae (turn) { spend lio 1 }`
-- **Card text:** After each of SAE's later plays this turn (lead cards don't count), LIO gets 1 point to use.
-- **Points:** LIO about 2.5: 3 as a lead card or as LIO's first play, 1.5 as its second. SAE can bury it as the turn's last play.
-- **History:** Netscape's shares more than doubled on their first day of trading, 9 August 1995, often taken as the start of the dot-com boom. The Nasdaq index peaked in March 2000 and had lost more than three quarters of its value by late 2002.
-- **Theme:** technology, information
-- **Changed:** only SAE's plays pay, and the extra point at once goes. The card was worth far more than its Ops.
 
 ### e1-lio-013 · Oslo Accords 1993 · LIO · Ops 1
 
@@ -260,17 +231,6 @@ aside unless that 1 is LIO's best result, and today the engine can only judge th
 - **Changed:** acts on Georgia and Azerbaijan instead of giving 3 points anywhere, and tells the change in the Kremlin.
 - **Era 2 reads the tag:** Russia-Georgia War 2008 and Litvinenko Poisoning.
 
-### e1-sae-005 · The Hanssen Leak 2001 · SAE · Ops 2
-
-- **Event:** An FBI agent sells secrets for two decades before he is caught.
-- **Design:** A strong haul with a small chance that the mole is caught early.
-- **Playable:** `spend sae 2; show lio; draw sae -> d; if d <= 2 { spend lio 1 }`
-- **Card text:** SAE gets 2 points to use on one action and sees LIO's hand. Then draw from SAE's deck (the World deck when LIO plays this). 2 or less: LIO gets 1 point to use.
-- **Points:** SAE 2.5 (2.5 + 0.5 - 0.5).
-- **History:** FBI agent Robert Hanssen was arrested on 18 February 2001, after spying for the Soviet Union and Russia on and off since 1979. He was sentenced to life imprisonment.
-- **Theme:** gray zone, intelligence
-- **Changed:** nothing but the year in its name.
-
 ### e1-sae-006 · Shanghai Five 1996 · SAE · Ops 3
 
 - **Event:** Russia and China turn border talks into a regional club.
@@ -305,18 +265,6 @@ aside unless that 1 is LIO's best result, and today the engine can only judge th
 - **History:** On 1 April 2001 a US Navy reconnaissance plane collided with a Chinese fighter near Hainan Island. The Chinese pilot died, and the 24 US crew were held for eleven days, until China accepted a carefully worded US letter. China let the plane leave only in pieces, in July.
 - **Theme:** gray zone
 - **Changed:** both answers are new. The old card gave SAE about nothing once LIO answered well.
-
-### e1-sae-012 · Shock Therapy Backlash 1993 · SAE · Ops 2
-
-- **Event:** Prices are freed, savings vanish, and tanks shell the parliament.
-- **Design:** LIO can bet on Russia's reformers, and both sides can see how good the odds are.
-- **Playable:** `ask lio "Fund the reformers?" -> v; if yes v { draw lio -> d; if d >= 4 { spend sae 1 } else { spend sae 3 } } else { spend sae 2 }`
-- **Card text:** LIO chooses whether to fund the reformers. No: SAE gets 2 points to use on one action. Yes: draw from LIO's deck. 4 or more: SAE gets 1 point to use. Otherwise: SAE gets 3 points to use on one action.
-- **The choice (LIO):** yes -2.5 with a full deck (a little less when LIO plays the card, as it draws a first 1 again); no -2.5. "Yes" wins when LIO's low numbers are already out of its deck. "No" wins when its high ones are.
-- **Points:** SAE 2.5.
-- **History:** Russia freed most prices on 2 January 1992, and inflation wiped out savings. The struggle between president and parliament ended on 4 October 1993, when tanks shelled the parliament building.
-- **Theme:** finance, populism
-- **Changed:** both answers used to come to the same. Now it is a bet that the state of LIO's deck decides.
 
 ### e1-sae-014 · Korean Nuclear Crisis 1994 · SAE · Ops 2 · new
 
@@ -383,29 +331,6 @@ natural lead cards, and good plays when the board suits the side that holds one.
 - **History:** The Comprehensive Nuclear-Test-Ban Treaty opened for signature on 24 September 1996. India and Pakistan tested in 1998, the US Senate rejected ratification on 13 October 1999, and the treaty has never entered into force.
 - **Theme:** arms
 - **Changed:** refusing used to be better whatever the rival did. Now it is score against points.
-
-### e1-neu-007 · First Crew on the ISS 2000 · neutral · Ops 1
-
-- **Event:** An American and two Russians move into a new space station their countries are building with others.
-- **Design:** Cooperation lifts everyone, and whoever has the bigger plays left gains most.
-- **Playable:** `mod both +1 (turn)`
-- **Card text:** Each side gets 1 extra point each time it spends points this turn.
-- **Points:** even as a lead card. Later in the turn it helps whoever has more plays left.
-- **History:** The station's first crew, one American and two Russians, arrived in November 2000. People have lived there without a break ever since.
-- **Theme:** space
-- **Changed:** nothing but the year in its name.
-
-### e1-neu-008 · Kyoto Protocol 1997 · neutral · Ops 2
-
-- **Event:** Rich countries promise to cut emissions; the biggest one never ratifies.
-- **Design:** Wait, and shape the map last, or take the same points at once and use them for anything.
-- **Playable:** `ask both "Commit to the targets?" -> v; if yes v[lio] { on turnEnd { spend lio 3 } } else { spend lio 3 }; if yes v[sae] { on turnEnd { spend sae 3 } } else { spend sae 3 }`
-- **Card text:** Both sides secretly choose whether to commit to the targets. Commit: at the end of the turn, that side gets 3 points for placing influence. Refuse: that side gets 3 points to use on one action now.
-- **The choice (both):** commit +2.55 at the end of the turn; refuse +3.5 now, for anything. On the boards, "commit" was still better on 39 to 65% of leads and "refuse" on 10 to 24%, as the last influence of a turn can't be answered. "Commit" wins on an era's last turn, just before the regions score. "Refuse" wins when a country must be taken back now, or when the points are needed for Credibility, which the board test didn't count.
-- **Points:** even.
-- **History:** The Kyoto Protocol was adopted on 11 December 1997 and entered into force on 16 February 2005. The United States signed it in 1998 but never ratified it.
-- **Theme:** climate
-- **Changed:** the old answers hardly mattered (0.3 to 0.8 points). Now it is points late, for placing only, or points now, for anything. The version approved first gave 2 for "refuse", and "commit" was right on 72 to 93% of leads.
 
 ### e1-neu-009 · Srebrenica and Dayton 1995 · neutral · Ops 2 · new
 

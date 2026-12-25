@@ -67,8 +67,11 @@ function techMenus(seeds: number[]): TestState[] {
 // event (56 is the first seed that does), and it held one of the rare menus where Medium takes a hopeless attempt with
 // no rival's card in play, so the "never" below is true of these four games, not of every game: 3 of the 626 menus of
 // seeds 1-60 break it, as 3 of 595 did before the change. docs/follow-ups.md has that habit of Medium's.
+// Seed 16 replaced seed 56 when the card overhaul's batch 1 changed seven cards (#1106), which moves Easy's games:
+// seeds 1, 2, 3 and 56 then held no menu where Medium takes a hopeless attempt that cancels a rival's event (16 is the
+// first seed that does).
 // The menus are still all of Easy's tech race menus in these games.
-const MENUS = techMenus([1, 2, 3, 56]);
+const MENUS = techMenus([1, 2, 3, 16]);
 
 /** `state` with `side`'s own Contingency deck holding just `numbers`, in that order, and its bonus `bonus`. */
 function withDeck(state: TestState, side: Side, numbers: number[], bonus = false): TestState {

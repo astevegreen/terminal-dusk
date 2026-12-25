@@ -13,11 +13,6 @@
       "bind": "v"
     },
     {
-      "op": "drawContingency",
-      "side": "player",
-      "bind": "d"
-    },
-    {
       "op": "if",
       "cond": {
         "op": "yes",
@@ -26,31 +21,25 @@
       },
       "then": [
         {
-          "op": "if",
-          "cond": {
-            "op": "atLeast",
-            "var": "d",
-            "value": 3
-          },
-          "then": [
+          "op": "trigger",
+          "hook": "turnEnd",
+          "do": [
             {
               "op": "spendPoints",
               "side": "lio",
-              "amount": 1
+              "amount": 3
             }
-          ]
-        },
-        {
-          "op": "modifier",
-          "mod": {
-            "hook": "opsValue",
-            "side": "lio",
-            "add": -1,
-            "min": 1
-          },
+          ],
           "duration": {
             "kind": "turnEnd"
           }
+        }
+      ],
+      "else": [
+        {
+          "op": "spendPoints",
+          "side": "lio",
+          "amount": 3
         }
       ]
     },
@@ -63,44 +52,38 @@
       },
       "then": [
         {
-          "op": "if",
-          "cond": {
-            "op": "atLeast",
-            "var": "d",
-            "value": 3
-          },
-          "then": [
+          "op": "trigger",
+          "hook": "turnEnd",
+          "do": [
             {
               "op": "spendPoints",
               "side": "sae",
-              "amount": 1
+              "amount": 3
             }
-          ]
-        },
-        {
-          "op": "modifier",
-          "mod": {
-            "hook": "opsValue",
-            "side": "sae",
-            "add": -1,
-            "min": 1
-          },
+          ],
           "duration": {
             "kind": "turnEnd"
           }
+        }
+      ],
+      "else": [
+        {
+          "op": "spendPoints",
+          "side": "sae",
+          "amount": 3
         }
       ]
     }
   ],
   "text": {
-    "name": "Kyoto Protocol",
-    "rules": "Each side chooses: Commit to the targets? Then draw from the Contingency deck of the side that played this card. If LIO says yes, (if the result is 3 or more, LIO spends 1 point on actions), then for the rest of this turn, each spend by LIO is worth 1 less (never below 1). If SAE says yes, (if the result is 3 or more, SAE spends 1 point on actions), then for the rest of this turn, each spend by SAE is worth 1 less (never below 1).",
-    "playerText": "Both sides secretly choose whether to commit to the targets. Draw from the playing side's deck. Commit: on 3 or more, that side gets 1 point to use; whatever the draw, it then gets 1 fewer each time it spends this turn (never below 1). Refuse: nothing happens to that side.",
+    "name": "Kyoto Protocol 1997",
+    "rules": "Each side chooses: Commit to the targets? If LIO says yes, at the end of this turn, LIO spends 3 points placing influence; otherwise, LIO spends 3 points on one action. If SAE says yes, at the end of this turn, SAE spends 3 points placing influence; otherwise, SAE spends 3 points on one action.",
+    "playerText": "Both sides secretly choose whether to commit to the targets. Commit: at the end of the turn, that side gets 3 points for placing influence. Refuse: that side gets 3 points to use on one action now.",
     "answers": {
-      "yes": "On a Contingency draw of 3 or more, {side} spends 1 point on actions; then each of its spends is worth 1 less for the rest of the turn (never below 1).",
-      "no": "Nothing happens to {side}."
+      "yes": "At the end of this turn, {side} spends 3 points placing influence.",
+      "no": "{side} spends 3 points on one action."
     },
-    "history": "The Kyoto Protocol was adopted on 11 December 1997 and entered into force on 16 February 2005; the United States signed it in 1998 but never ratified it.",
+    "history": "The Kyoto Protocol was adopted on 11 December 1997 and entered into force on 16 February 2005. The United States signed it in 1998 but never ratified it.",
     "art": "art/e1-neu-008"
   }
 }

@@ -29,8 +29,8 @@ const ROWS: readonly (readonly [string, Side, string, string])[] = [
   [
     "e1-neu-008",
     "lio",
-    `On a Contingency draw of 3 or more, LIO spends 1 point on actions; then ${FEWER}.`,
-    "Nothing happens to LIO.",
+    "At the end of this turn, LIO spends 3 points placing influence.",
+    "LIO spends 3 points on one action.",
   ],
   [
     "e2-neu-003",
