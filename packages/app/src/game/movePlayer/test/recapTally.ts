@@ -152,7 +152,7 @@ function placedBy(frames: readonly Frame[], rival: Side): Sums {
 /** The cards that a recap's first line credits with the influence it lists; none for a line that names no card. */
 function creditedIn(line: string, name: string): string[] {
   const card =
-    new RegExp(`^${name} played (.+?) for (?:its event|\\d+ points?):`).exec(line) ??
+    new RegExp(String.raw`^${name} played (.+?) for (?:its event|\d+ points?):`).exec(line) ??
     new RegExp(`^${name}'s lead card, (.+?):`).exec(line) ??
     /^(.+?)'s? (?:reaction|event):/.exec(line);
   if (card !== null) return [card[1]!];
@@ -177,7 +177,7 @@ export function toldBy(recaps: readonly (readonly string[])[], rival: Side, keys
   const name = SIDE_NAME[rival];
   for (const line of recaps.flat()) {
     for (const [country, amount] of placedIn(line)) add(told, `placed in ${country}`, amount);
-    const played = new RegExp(`^${name} played (.+?) for (?:its|\\d)`).exec(line);
+    const played = new RegExp(String.raw`^${name} played (.+?) for (?:its|\d)`).exec(line);
     if (played !== null) add(told, `played ${played[1]!}`);
     if (/^(Intervened|Realigned) /.test(line)) add(told, "intervened or realigned");
     if (line === `${name} passed.`) add(told, "passed");
