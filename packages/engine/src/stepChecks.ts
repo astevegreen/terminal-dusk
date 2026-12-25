@@ -112,6 +112,11 @@ function badCondition(cond: Condition): string | null {
   if (cond.op === "playedBy") {
     return isSide(cond.side) ? null : 'tests playedBy with a side that is not "lio" or "sae".';
   }
+  if (cond.op === "goesFirst") {
+    return cond.side === "lio" || cond.side === "sae"
+      ? null
+      : 'tests goesFirst with a side that is not "lio" or "sae".';
+  }
   if (cond.op === "has") {
     return typeof cond.marker === "string" && cond.marker.length > 0
       ? null
@@ -128,6 +133,12 @@ export const findInSteps = (steps: readonly Step[], test: (step: Step) => string
   }
   return null;
 };
+
+/** Why a card's effect may not hold `step` itself, or null: only an era's event asks which side goes first. */
+export const eraEventOnly = (step: Step): string | null =>
+  step.op === "if" && step.cond.op === "goesFirst"
+    ? "tests which side goes first, which only an era's event may."
+    : null;
 
 /** Why the first malformed step in `steps`, at any depth, is malformed (badStep), or null. */
 export const findBadStep = (steps: readonly Step[]): string | null => findInSteps(steps, badStep);
