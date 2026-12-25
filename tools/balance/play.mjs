@@ -96,6 +96,7 @@ export function playBalanceGame(base, i, config = firstDeckConfig(), { createPla
     trackEndCause(publicEvents),
     {
       credibilityMoves: credibilityMoves(publicEvents, frames.spectator.view.public.map?.credibility?.gap ?? 0),
+      cardMoves: cardMoves(publicEvents),
       capHeld: capHeldBack(publicEvents),
     },
   );
@@ -126,6 +127,14 @@ export function crisisMoves(events) {
   let moved = 0;
   for (const event of events)
     if (event.kind === "escalationCrisis") moved += event.side === "lio" ? event.value : -event.value;
+  return moved;
+}
+
+/** How far `events`' cards moved the score track, towards SAE positive: a card's move names its card. */
+export function cardMoves(events) {
+  let moved = 0;
+  for (const event of events)
+    if (event.kind === "scoreChanged" && event.source !== undefined) moved += event.to - event.from;
   return moved;
 }
 
