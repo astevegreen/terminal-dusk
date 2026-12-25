@@ -11,13 +11,13 @@
 import { FIRST_DECK_RULESET } from "@terminal-dusk/content/first-deck";
 import { era1FreeConfig, firstDeckConfig, scenario2025To2027Config } from "@terminal-dusk/host/first-deck";
 import { ENGINE_VERSION, SIDES, apply, createGame, legalAnswers, seedHash } from "@terminal-dusk/engine";
-import type { Answer, AnswerValue, GameState, Ruleset, Setup } from "@terminal-dusk/engine";
+import type { Answer, AnswerValue, GameEvent, GameState, Ruleset, Setup } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { seededRng } from "../fuzz/random.ts";
 import type { Rng } from "../fuzz/random.ts";
 import frozen from "./engineVersionGames.json" with { type: "json" };
 
-const RULESET = { id: "engine-version", cards: frozen.cards } as unknown as Ruleset;
+const RULESET = { id: "engine-version", cards: frozen.cards, eraEvents: frozen.eraEvents } as unknown as Ruleset;
 const SETUPS = [frozen.setups.base, frozen.setups.free, frozen.setups.future] as unknown as Omit<Setup, "seedHash">[];
 /** The shipped map, and the same with an easy tech race, so some games reach the race's last powers. */
 const { map } = frozen;
@@ -78,7 +78,12 @@ const endingsAt = (state: GameState): unknown[] =>
     return ended.ok ? factsOf(ended.value.state) : ended.error.code;
   });
 
-type Played = { facts: string; events: Set<string> };
+type Played = { facts: string; events: Set<string>; eraEvents: Set<string> };
+
+/** Adds to `started` the era events that `events` tells of. */
+function noteEraEvents(events: readonly GameEvent[], started: Set<string>): void {
+  for (const e of events) if (e.kind === "eraEventStarted") started.add(e.event);
+}
 
 /** Plays game `n` to its end with answers picked by a fixed seeded picker, and returns its facts as text. */
 function play(n: number): Played {
@@ -90,6 +95,7 @@ function play(n: number): Played {
   const rng = seededRng(n);
   let state = created.value.state;
   const events = new Set<string>();
+  const eraEvents = new Set<string>();
   const facts: unknown[] = [factsOf(state)];
   while (state.public.status.kind === "active") {
     const decision = state.public.pending[0];
@@ -105,10 +111,11 @@ function play(n: number): Played {
     const next = apply(RULESET, state, covered ? { ...answer, standIn: true } : answer);
     if (!next.ok) throw new Error(`answer refused: ${next.error.code}`);
     state = next.value.state;
+    noteEraEvents(next.value.events, eraEvents);
     state.public.inPlay.forEach((card, i) => state.public.inPlayBy[i] && events.add(card));
     facts.push([id, side, kind, seedHash(legal.join("\n")), chosen, factsOf(state)]);
   }
-  return { facts: JSON.stringify(facts), events };
+  return { facts: JSON.stringify(facts), events, eraEvents };
 }
 
 /**
@@ -133,20 +140,26 @@ const optionsOf = (setup: Partial<Setup>): string[] =>
 
 describe("the engine version", () => {
   it(
-    "comes from games that run every frozen card's event, and is the fingerprint of the fixed games: a change to how existing cards play needs the new value",
+    "comes from games that run every frozen card's event and every frozen era's event, and is the fingerprint of the fixed games: a change to how existing cards play needs the new value",
     () => {
       const played = Array.from({ length: GAMES }, (_, n) => play(n));
       const events = new Set(played.flatMap((game) => [...game.events]));
       expect(RULESET.cards.map((card) => card.id).filter((id) => !events.has(id))).toEqual([]);
+      const started = new Set(played.flatMap((game) => [...game.eraEvents]));
+      expect(RULESET.eraEvents!.map((event) => event.id).filter((id) => !started.has(id))).toEqual([]);
       const version = seedHash(played.map((game) => game.facts).join("\n")).slice(0, 12);
       expect(version, `if this rules change is intended, set ENGINE_VERSION to "${version}"`).toBe(ENGINE_VERSION);
     },
     TIME_LIMIT,
   );
 
-  it("covers every step and option a shipped card uses: a first use adds that card to engineVersionGames.json", () => {
-    const covered = new Set(partsOf(RULESET.cards.map((card) => [card.effect, { flags: card.flags }])));
-    const used = partsOf(FIRST_DECK_RULESET.cards.map((card) => [card.effect, { flags: card.flags }]));
+  it("covers every step and option a shipped card or era's event uses: a first use adds it to engineVersionGames.json", () => {
+    const programs = ({ cards, eraEvents = [] }: Ruleset) => [
+      ...cards.map((card) => [card.effect, { flags: card.flags }]),
+      ...eraEvents.map((event) => [event.effect]),
+    ];
+    const covered = new Set(partsOf(programs(RULESET)));
+    const used = partsOf(programs(FIRST_DECK_RULESET));
     expect([...new Set(used)].filter((part) => !covered.has(part))).toEqual([]);
   });
 

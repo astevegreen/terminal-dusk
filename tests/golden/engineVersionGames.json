@@ -945,6 +945,35 @@
       ]
     },
     {
+      "id": "e1-neu-011",
+      "era": "era-1",
+      "ops": 1,
+      "affiliation": "neutral",
+      "effect": [
+        {
+          "op": "addInfluence",
+          "side": "lio",
+          "country": "afghanistan",
+          "amount": 1
+        },
+        {
+          "op": "addInfluence",
+          "side": "sae",
+          "country": "afghanistan",
+          "amount": 1
+        },
+        {
+          "op": "escalate",
+          "by": 1
+        },
+        {
+          "op": "marker",
+          "label": "Embassy Bombings",
+          "lasting": true
+        }
+      ]
+    },
+    {
       "id": "e2-lio-002",
       "era": "era-2",
       "ops": 1,
@@ -1392,16 +1421,6 @@
             }
           ]
         }
-      ]
-    },
-    {
-      "id": "e2-neu-002",
-      "era": "era-2",
-      "ops": 1,
-      "affiliation": "neutral",
-      "effect": [
-        { "op": "spendPoints", "side": "lio", "amount": 1 },
-        { "op": "spendPoints", "side": "sae", "amount": 1 }
       ]
     },
     {
@@ -2486,6 +2505,135 @@
       ]
     }
   ],
+  "eraEvents": [
+    {
+      "id": "e2-neu-002",
+      "era": "era-2",
+      "effect": [
+        {
+          "op": "escalate",
+          "by": -1
+        },
+        {
+          "op": "addInfluence",
+          "side": "lio",
+          "country": "afghanistan",
+          "amount": 1
+        },
+        {
+          "op": "addInfluence",
+          "side": "sae",
+          "country": "afghanistan",
+          "amount": 1
+        },
+        {
+          "op": "if",
+          "cond": {
+            "op": "has",
+            "marker": "Embassy Bombings"
+          },
+          "then": [
+            {
+              "op": "if",
+              "cond": {
+                "op": "goesFirst",
+                "side": "lio"
+              },
+              "then": [
+                {
+                  "op": "spendPoints",
+                  "side": "lio",
+                  "amount": 4,
+                  "in": {
+                    "countries": ["afghanistan", "pakistan", "iraq", "saudi-arabia"]
+                  },
+                  "placeOnly": true
+                },
+                {
+                  "op": "spendPoints",
+                  "side": "sae",
+                  "amount": 4,
+                  "in": {
+                    "countries": ["afghanistan", "pakistan", "iraq", "saudi-arabia"]
+                  },
+                  "placeOnly": true
+                }
+              ],
+              "else": [
+                {
+                  "op": "spendPoints",
+                  "side": "sae",
+                  "amount": 4,
+                  "in": {
+                    "countries": ["afghanistan", "pakistan", "iraq", "saudi-arabia"]
+                  },
+                  "placeOnly": true
+                },
+                {
+                  "op": "spendPoints",
+                  "side": "lio",
+                  "amount": 4,
+                  "in": {
+                    "countries": ["afghanistan", "pakistan", "iraq", "saudi-arabia"]
+                  },
+                  "placeOnly": true
+                }
+              ]
+            }
+          ],
+          "else": [
+            {
+              "op": "if",
+              "cond": {
+                "op": "goesFirst",
+                "side": "lio"
+              },
+              "then": [
+                {
+                  "op": "spendPoints",
+                  "side": "lio",
+                  "amount": 3,
+                  "in": {
+                    "countries": ["afghanistan", "pakistan", "iraq", "saudi-arabia"]
+                  },
+                  "placeOnly": true
+                },
+                {
+                  "op": "spendPoints",
+                  "side": "sae",
+                  "amount": 3,
+                  "in": {
+                    "countries": ["afghanistan", "pakistan", "iraq", "saudi-arabia"]
+                  },
+                  "placeOnly": true
+                }
+              ],
+              "else": [
+                {
+                  "op": "spendPoints",
+                  "side": "sae",
+                  "amount": 3,
+                  "in": {
+                    "countries": ["afghanistan", "pakistan", "iraq", "saudi-arabia"]
+                  },
+                  "placeOnly": true
+                },
+                {
+                  "op": "spendPoints",
+                  "side": "lio",
+                  "amount": 3,
+                  "in": {
+                    "countries": ["afghanistan", "pakistan", "iraq", "saudi-arabia"]
+                  },
+                  "placeOnly": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "map": {
     "regions": [
       { "id": "eastern-europe-central-asia", "name": "Eastern Europe and Central Asia" },
@@ -2957,7 +3105,8 @@
         "e1-neu-004",
         "e1-neu-006",
         "e1-neu-007",
-        "e1-neu-008"
+        "e1-neu-008",
+        "e1-neu-011"
       ],
       "turns": 10,
       "playsPerTurn": 2,
@@ -2968,6 +3117,7 @@
         {
           "era": "era-2",
           "turn": 4,
+          "eraEvent": "e2-neu-002",
           "cards": [
             "e2-lio-002",
             "e2-lio-004",
@@ -2992,7 +3142,6 @@
             "e2-sae-012",
             "e2-sae-013",
             "e2-neu-001",
-            "e2-neu-002",
             "e2-neu-003",
             "e2-neu-004",
             "e2-neu-005",
@@ -3076,7 +3225,8 @@
         "e1-neu-004",
         "e1-neu-006",
         "e1-neu-007",
-        "e1-neu-008"
+        "e1-neu-008",
+        "e1-neu-011"
       ],
       "turns": 3,
       "playsPerTurn": 2,
@@ -3120,7 +3270,8 @@
         "e1-neu-004",
         "e1-neu-006",
         "e1-neu-007",
-        "e1-neu-008"
+        "e1-neu-008",
+        "e1-neu-011"
       ],
       "turns": 11,
       "playsPerTurn": 2,
@@ -3131,6 +3282,7 @@
         {
           "era": "era-2",
           "turn": 2,
+          "eraEvent": "e2-neu-002",
           "cards": [
             "e2-lio-002",
             "e2-lio-004",
@@ -3155,7 +3307,6 @@
             "e2-sae-012",
             "e2-sae-013",
             "e2-neu-001",
-            "e2-neu-002",
             "e2-neu-003",
             "e2-neu-004",
             "e2-neu-005",

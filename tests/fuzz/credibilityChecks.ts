@@ -185,11 +185,21 @@ export function checkCredibility(step: GameStep, seen: CredibilitySeen): void {
   if (after.public.status.kind !== "active") return;
   expect(after.public.credibility).toEqual({ lio: 0, sae: 0 });
   expect(after.public.credibilityTurn).toEqual({
-    highest: after.public.escalation,
+    highest: openedAt(step),
     answered: [],
     target: [],
     excused: [],
   });
+}
+
+/**
+ * The level the new turn opened at, after the end-of-turn fall. An era's event (#1106) may lower Escalation as the turn
+ * opens, and a turn that only fell is read at the level it started from: the event's own change tells that level.
+ */
+function openedAt({ events, after }: GameStep): number | undefined {
+  const at = events.findIndex((e) => e.kind === "eraEventStarted");
+  const moved = at < 0 ? undefined : events.slice(at).find((e) => e.kind === "escalationChanged");
+  return moved?.kind === "escalationChanged" ? Math.max(moved.from, moved.to) : after.public.escalation;
 }
 
 /** The gaps' move: `gap` towards the rival for each, netted, stopping at the track's ends, told straight after them. */
