@@ -4,6 +4,7 @@
 // branch: in the rules text by rulesInOrder.test.ts, and in the player text by test/branches.ts.
 import type { Step } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
+import { ERA_EVENTS } from "./eraEvents.ts";
 import { FIRST_DECK_CARDS } from "./firstDeckRules.ts";
 import { wrongFixed } from "./test/fixedWords.ts";
 import type { Texts } from "./test/fixedWords.ts";
@@ -29,6 +30,15 @@ const card = (effect: Step[], rules: string, playerText: string): Texts => ({
 describe("the words of a fixed change of influence", () => {
   it("every card of the game says each change its effect makes, and no other", () => {
     for (const c of FIRST_DECK_CARDS) expect(wrongFixed(c), c.id).toEqual([]);
+  });
+
+  it("every era's event says each change its effect makes, in the words a player reads", () => {
+    for (const { id, effect, text } of ERA_EVENTS) {
+      const read = { rules: text.rules, playerText: text.playerText ?? text.rules };
+      // Its one text is in the player's words, so only the player-text form of the check fits it.
+      const wrong = wrongFixed({ id, effect, text: read }).filter((found) => found.startsWith("player:"));
+      expect(wrong, id).toEqual([]);
+    }
   });
 
   it("reads as the templates in deck-plan.md say", () => {

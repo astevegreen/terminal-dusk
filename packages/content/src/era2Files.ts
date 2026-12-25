@@ -24,7 +24,6 @@ import c_e2_sae_011 from "../cards/era-2/e2-sae-011.json" with { type: "json" };
 import c_e2_sae_012 from "../cards/era-2/e2-sae-012.json" with { type: "json" };
 import c_e2_sae_013 from "../cards/era-2/e2-sae-013.json" with { type: "json" };
 import c_e2_neu_001 from "../cards/era-2/e2-neu-001.json" with { type: "json" };
-import c_e2_neu_002 from "../cards/era-2/e2-neu-002.json" with { type: "json" };
 import c_e2_neu_003 from "../cards/era-2/e2-neu-003.json" with { type: "json" };
 import c_e2_neu_004 from "../cards/era-2/e2-neu-004.json" with { type: "json" };
 import c_e2_neu_005 from "../cards/era-2/e2-neu-005.json" with { type: "json" };
@@ -32,7 +31,7 @@ import c_e2_neu_006 from "../cards/era-2/e2-neu-006.json" with { type: "json" };
 import c_e2_neu_007 from "../cards/era-2/e2-neu-007.json" with { type: "json" };
 import c_e2_neu_008 from "../cards/era-2/e2-neu-008.json" with { type: "json" };
 
-/** All 30 Era 2 cards: 11 LIO, 11 SAE and 8 neutral, in file order. */
+/** All 29 Era 2 cards: 11 LIO, 11 SAE and 7 neutral, in file order. September 11 is no card but the era's event (eraEvents.ts). */
 export const ERA_2_CARDS = [
   c_e2_lio_002,
   c_e2_lio_004,
@@ -57,7 +56,6 @@ export const ERA_2_CARDS = [
   c_e2_sae_012,
   c_e2_sae_013,
   c_e2_neu_001,
-  c_e2_neu_002,
   c_e2_neu_003,
   c_e2_neu_004,
   c_e2_neu_005,

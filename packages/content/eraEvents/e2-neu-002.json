@@ -1,0 +1,95 @@
+{
+  "id": "e2-neu-002",
+  "era": "era-2",
+  "effect": [
+    { "op": "escalate", "by": -1 },
+    { "op": "addInfluence", "side": "lio", "country": "afghanistan", "amount": 1 },
+    { "op": "addInfluence", "side": "sae", "country": "afghanistan", "amount": 1 },
+    {
+      "op": "if",
+      "cond": { "op": "has", "marker": "Embassy Bombings" },
+      "then": [
+        {
+          "op": "if",
+          "cond": { "op": "goesFirst", "side": "lio" },
+          "then": [
+            {
+              "op": "spendPoints",
+              "side": "lio",
+              "amount": 4,
+              "in": { "countries": ["afghanistan", "pakistan", "iraq", "saudi-arabia"] },
+              "placeOnly": true
+            },
+            {
+              "op": "spendPoints",
+              "side": "sae",
+              "amount": 4,
+              "in": { "countries": ["afghanistan", "pakistan", "iraq", "saudi-arabia"] },
+              "placeOnly": true
+            }
+          ],
+          "else": [
+            {
+              "op": "spendPoints",
+              "side": "sae",
+              "amount": 4,
+              "in": { "countries": ["afghanistan", "pakistan", "iraq", "saudi-arabia"] },
+              "placeOnly": true
+            },
+            {
+              "op": "spendPoints",
+              "side": "lio",
+              "amount": 4,
+              "in": { "countries": ["afghanistan", "pakistan", "iraq", "saudi-arabia"] },
+              "placeOnly": true
+            }
+          ]
+        }
+      ],
+      "else": [
+        {
+          "op": "if",
+          "cond": { "op": "goesFirst", "side": "lio" },
+          "then": [
+            {
+              "op": "spendPoints",
+              "side": "lio",
+              "amount": 3,
+              "in": { "countries": ["afghanistan", "pakistan", "iraq", "saudi-arabia"] },
+              "placeOnly": true
+            },
+            {
+              "op": "spendPoints",
+              "side": "sae",
+              "amount": 3,
+              "in": { "countries": ["afghanistan", "pakistan", "iraq", "saudi-arabia"] },
+              "placeOnly": true
+            }
+          ],
+          "else": [
+            {
+              "op": "spendPoints",
+              "side": "sae",
+              "amount": 3,
+              "in": { "countries": ["afghanistan", "pakistan", "iraq", "saudi-arabia"] },
+              "placeOnly": true
+            },
+            {
+              "op": "spendPoints",
+              "side": "lio",
+              "amount": 3,
+              "in": { "countries": ["afghanistan", "pakistan", "iraq", "saudi-arabia"] },
+              "placeOnly": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "text": {
+    "name": "September 11 2001",
+    "rules": "Era 2 starts. Escalation drops by 1, and each side adds 1 influence in Afghanistan. Then each side, the one behind on the score first (SAE if level), gets 3 points (4 if Embassy Bombings is lasting) for placing influence in Afghanistan, Pakistan, Iraq and Saudi Arabia only.",
+    "history": "On 11 September 2001 al-Qaeda hijackers crashed airliners into the World Trade Center in New York and the Pentagon near Washington; a fourth came down in a field in Pennsylvania. 2,977 people were killed. Within a month the United States was at war in Afghanistan. In 2003 it invaded Iraq, which had no part in the attacks.",
+    "art": "art/e2-neu-002"
+  }
+}

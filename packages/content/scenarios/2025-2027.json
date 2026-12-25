@@ -13,6 +13,7 @@
     {
       "era": "era-2",
       "turn": 4,
+      "eraEvent": "e2-neu-002",
       "cards": [
         "e2-lio-002",
         "e2-lio-004",
@@ -37,7 +38,6 @@
         "e2-sae-012",
         "e2-sae-013",
         "e2-neu-001",
-        "e2-neu-002",
         "e2-neu-003",
         "e2-neu-004",
         "e2-neu-005",

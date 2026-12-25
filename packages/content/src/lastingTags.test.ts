@@ -2,6 +2,7 @@
 // the game; every other marker stays a one-turn marker. The new Era 1 cards (#1106) also record tags that Era 2 cards
 // will read once Era 2 is rebuilt.
 import { describe, expect, it } from "vitest";
+import { ERA_EVENTS } from "./eraEvents.ts";
 import { FIRST_DECK_CARDS } from "./firstDeckRules.ts";
 
 /** Every object inside `value` (a card's effect as plain JSON), at any depth, triggers and branches included. */
@@ -24,7 +25,7 @@ const WAITING_FOR_ERA_2: Readonly<Record<string, string>> = {
   "e1-lio-015 Kosovo War": "e2-sae-011", // Munich Speech
   "e1-sae-004 Second Chechen War": "e2-sae-005", // Litvinenko Poisoning; Russia-Georgia War, new in Era 2, will read it too
   "e1-sae-014 Korean Crisis": "e2-sae-007", // North Korean Nuclear Test
-  "e1-neu-011 Embassy Bombings": "e2-lio-014", // Fall of the Taliban; September 11, the era's event, will read it too
+  "e1-neu-011 Embassy Bombings": "e2-lio-014", // Fall of the Taliban; the era's event, September 11, reads it already
 };
 
 describe("the first deck's lasting tags", () => {
@@ -65,20 +66,21 @@ describe("the first deck's lasting tags", () => {
     }
   });
 
-  it("read '<Name> is lasting' in every card that checks one", () => {
+  it("read '<Name> is lasting' in every card and era's event that checks one", () => {
     let checks = 0;
-    for (const card of FIRST_DECK_CARDS) {
+    for (const card of [...FIRST_DECK_CARDS, ...ERA_EVENTS]) {
       const tested = objectsIn(card.effect)
         .filter((step) => step.op === "has")
         .map((step) => named(String(step.marker)));
       // "If A is lasting" or "If A or B (or both) is lasting": the names the text says it checks.
-      const said = [...card.text.rules.matchAll(/[Ii]f ([^;]+?) is lasting/g)].flatMap((m) =>
+      // The names follow the nearest "if": an event's "(SAE if level)" comes before its "(4 if ... is lasting)".
+      const said = [...card.text.rules.matchAll(/\b[Ii]f ((?:(?!\bif\b)[^;])+?) is lasting/g)].flatMap((m) =>
         m[1]!.replace(" (or both)", "").split(" or "),
       );
       expect([...new Set(said)].sort(), card.id).toEqual([...new Set(tested)].sort());
       checks += tested.length;
     }
-    expect(checks).toBe(13); // e3-sae-003 checks two
+    expect(checks).toBe(14); // e3-sae-003 checks two; September 11 reads Embassy Bombings
   });
 
   // Decision (architect), #919: a plain marker would log a label the card no longer names, so no card has one.

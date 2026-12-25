@@ -27,6 +27,7 @@ export function byCodeUnit(a: string, b: string): number {
  * ids of the other cards, the Notion rows and the docs keep matching.
  */
 export const REMOVED_CARDS: readonly string[] = [
+  "e2-neu-002", // September 11: no longer a card, it is the event that starts Era 2 (#1106)
   "e1-lio-003",
   "e1-lio-005",
   "e1-lio-007",
