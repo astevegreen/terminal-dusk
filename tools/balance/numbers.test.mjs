@@ -12,6 +12,7 @@ import { balanceConfig, eraIdsOf, scenarioConfig } from "./config.mjs";
 import { applyNumbers, numbersError, readNumbers } from "./numbers.mjs";
 import { playBalanceGame } from "./play.mjs";
 import { parseArgs, runBalance } from "./run.mjs";
+import { firstThat } from "./search.mjs";
 
 const balance = (...args) =>
   spawnSync(process.execPath, [path.join(import.meta.dirname, "run.mjs"), ...args], {
@@ -35,7 +36,13 @@ test("--scenario six-region plays the six-region map with the first deck's eras"
   assert.equal(config.setup.map.countries.length, SIX_REGION_MAP_SCENARIO.map.countries.length);
   assert.equal(config.setup.map.regions.length, 6);
   assert.deepEqual(eraIdsOf("six-region"), eraIdsOf("first-deck"));
-  const game = playBalanceGame("six", 0, config);
+  // A game that runs to the turn limit: one the track ends early has no era end after that (#1106).
+  const game = firstThat(
+    "six-region game of seed six that runs to the turn limit",
+    20,
+    (i) => playBalanceGame("six", i, config),
+    ({ status }) => status.reason === "turnLimitReached",
+  );
   assert.equal(game.status.kind, "over");
   assert.notEqual(game.map, null);
   // One era end per era played: era-1, era-2, era-3 and the future era, in order.
