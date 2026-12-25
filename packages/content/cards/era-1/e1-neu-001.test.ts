@@ -6,56 +6,43 @@ import { bothSidesAsked, describeCard } from "../../src/test/describeCard.ts";
 import { describeSixRegionCard } from "../../src/test/playOnSixRegionMap.ts";
 import card from "./e1-neu-001.json" with { type: "json" };
 
-describeSixRegionCard(card, [
-  {
-    it: "when both help: each side adds 1 in Rwanda and each of its spends is worth 1 less",
-    yes: { lio: true, sae: true },
-    story: `
-      influence:lio:rwanda:+1
-      mod:lio:-1:min1
-      influence:sae:rwanda:+1
-      mod:sae:-1:min1
-      points:sae:1
-      points:lio:1
-      points:sae:1
-      escalation:2:1
-    `,
-  },
-  {
-    it: "when only LIO helps: only LIO adds, and only LIO's spends are worth less",
-    yes: { lio: true, sae: false },
-    story: `
-      influence:lio:rwanda:+1
-      mod:lio:-1:min1
-      points:sae:2
-      points:lio:1
-      points:sae:2
-      escalation:2:1
-    `,
-  },
-  {
-    it: "when only SAE helps: only SAE adds, and only SAE's spends are worth less",
-    yes: { lio: false, sae: true },
-    story: `
-      influence:sae:rwanda:+1
-      mod:sae:-1:min1
-      points:sae:1
-      points:lio:2
-      points:sae:1
-      escalation:2:1
-    `,
-  },
-  {
-    it: "when both stay out: nothing happens",
-    yes: { lio: false, sae: false },
-    story: `
-      points:sae:2
-      points:lio:2
-      points:sae:2
-      escalation:2:1
-    `,
-  },
-]);
+/** With Rwanda on the map: a side that helps adds its influence there first. */
+const ON_THE_MAP = bothSidesAsked({
+  yesYes: `
+    influence:lio:rwanda:+1
+    mod:lio:-1:min1
+    influence:sae:rwanda:+1
+    mod:sae:-1:min1
+    points:sae:1
+    points:lio:1
+    points:sae:1
+    escalation:2:1
+  `,
+  yesNo: `
+    influence:lio:rwanda:+1
+    mod:lio:-1:min1
+    points:sae:2
+    points:lio:1
+    points:sae:2
+    escalation:2:1
+  `,
+  noYes: `
+    influence:sae:rwanda:+1
+    mod:sae:-1:min1
+    points:sae:1
+    points:lio:2
+    points:sae:1
+    escalation:2:1
+  `,
+  noNo: `
+    points:sae:2
+    points:lio:2
+    points:sae:2
+    escalation:2:1
+  `,
+});
+
+describeSixRegionCard(card, ON_THE_MAP);
 
 /** The four pairs of answers after Battle of Mogadishu: only LIO's swing differs, 2 less in place of 1. */
 const AFTER_MOGADISHU = bothSidesAsked({
