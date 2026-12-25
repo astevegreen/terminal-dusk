@@ -5,7 +5,7 @@ import { TUTORIAL_LESSONS, type Lesson } from "@terminal-dusk/content";
 import type { DecisionKind } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { playLesson, type Played, type Showing } from "../test/playLesson.ts";
-import { eventsFirst, type Picker } from "../test/tutorialGame.ts";
+import { eventsFirst, learnerFrames, type Picker } from "../test/tutorialGame.ts";
 import type { Frame } from "../types.ts";
 import { startTutorial, stepTutorial } from "./runner.ts";
 
@@ -41,7 +41,7 @@ describe("the coached turn, played through by a learner who presses OK", () => {
     for (const { text: words } of game.lines) expect(words).not.toMatch(/[{}]/);
     expect(text(game, "event/0")).toMatch(/^You have 1 point\. Press Place influence, then tap a glowing country\./);
     expect(text(game, "points/0")).toBe("Now play NATO Enlargement 1999 for its points. You get 4 to place.");
-    expect(text(game, "order/0")).toBe("Choose Points first, so you spend 2 points now instead of 1.");
+    expect(text(game, "order/0")).toBe("Choose Points first, so you spend 3 points now instead of 2.");
   });
 
   it("fills the places behind Why? from where this learner has influence", () => {
@@ -110,7 +110,7 @@ describe("the answers each box allows", () => {
     for (const [step, decision, card] of [
       ["lead-card/0", "chooseCard", "chooseCard e1-lio-001"],
       ["points/0", "playCardAs", "playCardAs e1-lio-004 points"],
-      ["rival-card/0", "playCardAs", "playCardAs e1-sae-008 points"],
+      ["rival-card/0", "playCardAs", "playCardAs e1-sae-001 points"],
     ] as const) {
       const shown = at(game, step, decision);
       expect(shown.allowed, step).toEqual([card]);
@@ -160,16 +160,72 @@ describe("Credibility on turn 1 (#1154)", () => {
   });
 });
 
-describe("when Rwandan Genocide makes before and after the same", () => {
-  /** SAE plays Rwandan Genocide for its event on turn 1, when it may. */
-  const rwanda: Picker = (side, decision, answers) =>
-    answers.find((a) => side === "sae" && a.kind === "playCardAs" && a.card === "e1-neu-001" && a.as === "event") ??
-    eventsFirst(side, decision, answers);
-  const equal = playLesson(lesson, rwanda);
+describe("box 8 when SAE's first card changes the learner's sum (#1106)", () => {
+  /** SAE plays `card` for its event as its first play of turn 1. */
+  const saePlays =
+    (card: string): Picker =>
+    (side, decision, answers) =>
+      answers.find((a) => side === "sae" && a.kind === "playCardAs" && a.card === card && a.as === "event") ??
+      eventsFirst(side, decision, answers);
 
-  it("says the order makes no difference and lets the learner pick either", () => {
-    expect(text(equal, "order/0")).toBe("Here the order makes no difference: you spend 1 point either way.");
-    const order = at(equal, "order/0", "rivalEventOrder");
-    expect(order.allowed).toEqual(order.legal);
+  /** The game with SAE playing `card`: box 8's words, and the points the engine offers after each order. */
+  const played = (card: string | null) => {
+    const sae = card === null ? eventsFirst : saePlays(card);
+    const g = playLesson(lesson, sae, undefined, undefined, true);
+    const points = (event: "before" | "after"): number => {
+      let asked = false;
+      const pick: Picker = (side, decision, answers) => {
+        if (side !== "lio") return sae(side, decision, answers);
+        if (decision.kind === "rivalEventOrder") {
+          asked = true;
+          return { kind: "rivalEventOrder", event };
+        }
+        // The coached plays: Maastricht leads, then NATO Enlargement and Battle of Mogadishu for their points.
+        const coached = answers.find(
+          (a) =>
+            (a.kind === "chooseCard" && a.card === "e1-lio-001") ||
+            (a.kind === "playCardAs" && (a.card === "e1-lio-004" || a.card === "e1-sae-001") && a.as === "points"),
+        );
+        return coached ?? eventsFirst(side, decision, answers);
+      };
+      for (const frame of learnerFrames(pick, 200, lesson)) {
+        const d = frame.decision;
+        if (asked && d?.kind === "chooseAction") return (d.options as { points: number }).points;
+      }
+      throw new Error("The game never reached Battle of Mogadishu's points.");
+    };
+    let why = "";
+    let runner = startTutorial(lesson);
+    playLesson(lesson, sae, (f) => {
+      const out = stepTutorial(runner, f);
+      runner = out.runner;
+      if (out.chapter?.id === "order" && out.why !== null) why ||= out.why;
+      return f;
+    });
+    return { say: text(g, "order/0"), why, before: points("before"), after: points("after") };
+  };
+
+  it.each([
+    ["no card of SAE's changing it", null, 2, 3, "Event first: 2, plus 1 from Maastricht, minus 1, gives 2 points."],
+    [
+      "Srebrenica and Dayton in force",
+      "e1-neu-009",
+      1,
+      2,
+      "Event first: 2, plus 1 from Maastricht, minus 1, minus 1 from Srebrenica and Dayton, and never below 1, gives 1 point.",
+    ],
+    [
+      "First Crew on the ISS in force",
+      "e1-neu-007",
+      3,
+      4,
+      "Event first: 2, plus 1 from Maastricht, minus 1, plus 1 from First Crew on the ISS, gives 3 points.",
+    ],
+  ])("with %s, gives the sum the engine then plays", (_, card, before, after, sum) => {
+    const box = played(card);
+    expect([box.before, box.after]).toEqual([before, after]);
+    expect(box.say).toBe(`Choose Points first, so you spend ${after} points now instead of ${before}.`);
+    expect(box.why).toContain(sum);
+    expect(box.why).toContain(`Points first: you spend ${after} points,`);
   });
 });

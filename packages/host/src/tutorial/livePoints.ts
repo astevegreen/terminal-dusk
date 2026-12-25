@@ -31,8 +31,8 @@ function condHolds(cond: Cond, card: CardDef, playedBy: Side, markers: ReadonlyS
 
 /**
  * Walks `card`'s event as if `playedBy` played it, from the public `view`: its modifiers and spends, in order. Only the
- * steps Era 1's coaching needs are known (marker, modifier, spendPoints, escalate, and if on has or playedBy); any
- * other step throws rather than guessing.
+ * steps Era 1's coaching needs are known (marker, modifier, spendPoints, escalate, addInfluence, and if on has or
+ * playedBy); any other step throws rather than guessing. escalate and addInfluence change no points, so they are passed by.
  */
 function walk(card: CardDef, playedBy: Side, view: PlayerView): Walked {
   const markers = new Set(view.public.markers);
@@ -47,7 +47,7 @@ function walk(card: CardDef, playedBy: Side, view: PlayerView): Walked {
         out.spends.push({ side: step.side, amount: step.amount, before: [...out.modifiers] });
       } else if (step.op === "if") {
         run(condHolds(step.cond, card, playedBy, markers) ? step.then : (step.else ?? []));
-      } else if (step.op !== "escalate") {
+      } else if (step.op !== "escalate" && step.op !== "addInfluence") {
         fail(`${card.id}'s event has a ${step.op} step, which a line can't read.`);
       }
     }
