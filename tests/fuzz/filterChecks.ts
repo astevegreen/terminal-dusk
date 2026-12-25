@@ -272,7 +272,9 @@ export function checkTriggerFilters(
   // A crisis that reaches the track's end ends the game at once, leaving Escalation at 6 (#910): when that comes
   // before the play's cardPlayed hook, the hook never runs, and the game's end ends every trigger.
   const endedAtCrisis = status.kind === "over" && after.public.escalation === 6;
-  if (play !== null && !cardPlayedDone && !endedAtCrisis) noneFired(waitingCp, play, before, after, counts);
+  const endedInPlay =
+    endedAtCrisis || (status.kind === "over" && status.reason === "trackEnd" && endedByCard(events, play));
+  if (play !== null && !cardPlayedDone && !endedInPlay) noneFired(waitingCp, play, before, after, counts);
   const left = after.public.triggers.map((t) => `${t.source}:${t.hook}`);
   const expected = list.map((e) => `${e.source}:${e.hook}`);
   if (JSON.stringify(left) !== JSON.stringify(expected)) {
@@ -281,6 +283,18 @@ export function checkTriggerFilters(
     );
   }
   return counts;
+}
+
+/**
+ * True when, in the step that ended the game, the card played moved the score onto the track's end (#1106): like a
+ * crisis there, that comes before the play's cardPlayed hook. The step's last score move is then a card's own
+ * (`source`), and no turnEnd reaction, which comes after the hook, can have made it. An era's scoring names no card.
+ */
+function endedByCard(events: readonly GameEvent[], play: Play | null): boolean {
+  const mover = events.findLast((e) => e.kind === "scoreChanged")?.source;
+  // A play whose card is still to be picked before the step has no card yet to compare with.
+  if (mover === undefined || (typeof play?.card === "string" && play.card !== mover)) return false;
+  return !events.some((e) => e.kind === "triggerFired" && e.hook === "turnEnd");
 }
 
 /** Counts the waiting cardPlayed triggers: filtered ones that fired or were skipped, and once ones that fired. */

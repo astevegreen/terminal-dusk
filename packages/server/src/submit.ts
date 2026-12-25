@@ -2,7 +2,7 @@
 // save the result only if nobody moved the match on first. Plain TypeScript; the Edge Function wraps it.
 import type { Ruleset, RulesetId } from "@terminal-dusk/engine";
 import { hostSubmit, hostVoid } from "@terminal-dusk/host";
-import type { HostEffect, HostError, PlayerId, Submission } from "@terminal-dusk/host";
+import type { HostEffect, HostError, PlayerId, Submission, VoidReason } from "@terminal-dusk/host";
 import { writeArchive } from "./archive.ts";
 import type { ArchiveFailure } from "./archive.ts";
 import type { ArchiveStore } from "./archiveStore.ts";
@@ -70,22 +70,28 @@ export async function submit(deps: SubmitDeps, request: SubmitRequest): Promise<
   return { ok: true, value: archive === null ? saved : { ...saved, archive } };
 }
 
-/** A void request: server code only (account deletion), never from the wire. */
-export type VoidRequest = { matchId: string; now: number };
+/**
+ * A void request: server code only (account deletion, and the tool that ends matches on older rules), never from the
+ * wire. Account deletion is the reason when none is given.
+ */
+export type VoidRequest = { matchId: string; now: number; reason?: VoidReason };
 
 /**
  * Ends an active match as voided (the owner's decision of 9 Dec 2026), for account deletion when a match could not be
- * resigned: no winner, and nobody is rated, since it goes around `commitStep`. It needs no ruleset (host `hostVoid`),
+ * resigned, or for a rules change (endOldMatches.ts): no winner, and nobody is rated, since it goes around `commitStep`. It needs no ruleset (host `hostVoid`),
  * and is saved with the same seq-guarded commit as every move: a move saved first gives `staleSeq`. A match already
  * over gives `gameOver`, so it is safe to repeat. A voided game gets no replay archive. It never throws.
  */
-export async function voidMatch(deps: SubmitDeps, request: VoidRequest): Promise<SubmitOutcome> {
-  const { matchId, now } = request;
+export async function voidMatch(
+  deps: Partial<SubmitDeps> & Pick<SubmitDeps, "store">,
+  request: VoidRequest,
+): Promise<SubmitOutcome> {
+  const { matchId, now, reason } = request;
   const loaded = await attempt(() => deps.store.load(matchId));
   if (!loaded.ok) return loaded;
   if (loaded.value === null) return refuse("matchNotFound", "There is no match with that id.");
   const { record, secret }: LoadedMatch = loaded.value;
-  const result = hostVoid(record, secret, now);
+  const result = hostVoid(record, secret, now, reason);
   if (!result.ok) return { ok: false, error: result.error };
   const { effects, ...write } = result.value;
   const committed = await attempt(() => deps.store.commit(matchId, record.seq, write satisfies MatchWrite));

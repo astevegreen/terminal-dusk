@@ -8,6 +8,7 @@ import { deepFreeze } from "./deepFreeze.ts";
 import { checkTriggerFilters } from "./filterChecks.ts";
 import { playGame } from "./play.ts";
 import type { Chooser } from "./play.ts";
+import { onTestMap } from "./testMap.ts";
 
 /** Cards c1 to c20 are LIO's and c21 to c40 SAE's. LIO opens with c1 and plays c2, c3; SAE opens with c21, plays c22, c23. */
 const LIO_CARDS = 20;
@@ -62,8 +63,8 @@ function eventChooser(rules: Ruleset): Chooser {
 
 type StepSeen = { before: GameState; events: GameEvent[]; after: GameState };
 /** Plays the game (playGame runs the check on every step), then returns each step's states and events. */
-function stepsOf(rules: Ruleset, playsPerTurn: number): StepSeen[] {
-  const { record } = playGame(rules, "filters fixture", setup(playsPerTurn), "filters", eventChooser(rules));
+function stepsOf(rules: Ruleset, playsPerTurn: number, from = setup(playsPerTurn)): StepSeen[] {
+  const { record } = playGame(rules, "filters fixture", from, "filters", eventChooser(rules));
   const created = createGame(rules, record.setup, record.seed);
   if (!created.ok) throw new Error(`createGame failed: ${created.error.code}`);
   let state = created.value.state;
@@ -131,6 +132,41 @@ describe("playedBy filters at the cardPlayed hook", () => {
         new RegExp(`${card}'s cardPlayed trigger did not fire for a play by ${side}, though its filter`),
       );
     }
+  });
+});
+
+describe("a play that ends the game at the score track's end", () => {
+  // c1 waits for every play. LIO's c2 moves the score onto LIO's end, so the game is over before the hook (#1285).
+  const rules = rulesOf("track-end", {
+    c1: [trigger("cardPlayed", "waiting")],
+    c2: [{ op: "moveScore", towards: "lio", by: 2 }],
+  });
+  const onMap = onTestMap(setup(1));
+  const { scoring } = onMap.map!;
+  const track = { ...scoring!.track, start: 1 - scoring!.track.end };
+  const last = stepsOf(rules, 1, { ...onMap, map: { ...onMap.map!, scoring: { ...scoring!, track } } }).at(-1)!;
+
+  it("by its own card's move fires no waiting trigger, and that passes", () => {
+    expect(last.after.public.status).toMatchObject({ kind: "over", winner: "lio", reason: "trackEnd" });
+    expect(last.events).toContainEqual(expect.objectContaining({ kind: "scoreChanged", source: "c2", by: "lio" }));
+    expect(last.before.public.triggers.map((t) => t.source)).toEqual(["c1"]);
+    expect(fired(last.events)).toEqual([]);
+    expect(() => check(rules, last)).not.toThrow();
+  });
+  it("fails when no card made the move, when another did, and when the game ended on its last turn", () => {
+    const moved = (change: object) => ({
+      ...last,
+      events: last.events.map((e) => (e.kind === "scoreChanged" ? ({ ...e, ...change } as GameEvent) : e)),
+    });
+    const inPlay = { ...last.before, public: { ...last.before.public, inPlay: ["c2"], playsMade: 1, pending: [] } };
+    const lastTurn = { kind: "over", winner: "lio", reason: "turnLimitReached" } as const;
+    const wrong = [
+      moved({ source: undefined, by: undefined }),
+      { ...moved({ source: "c3" }), before: inPlay },
+      { ...last, after: { ...last.after, public: { ...last.after.public, status: lastTurn } } },
+    ];
+    for (const step of wrong) expect(() => check(rules, step)).toThrow(/c1's cardPlayed trigger did not fire/);
+    expect(() => check(rules, { ...last, before: inPlay })).not.toThrow();
   });
 });
 

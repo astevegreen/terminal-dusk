@@ -2,6 +2,7 @@
 // The secret is passed through unopened: server code never looks inside the game state.
 import type { Viewer } from "@terminal-dusk/engine";
 import type { Frame, MatchRecord, MatchSecret, PlayerId } from "@terminal-dusk/host";
+import type { ActiveMatch, ActiveMatchStore } from "./activeMatchStore.ts";
 import type { DeadlineStore } from "./deadlineStore.ts";
 import { dueIds } from "./deadlineStore.ts";
 import { later } from "./later.ts";
@@ -53,12 +54,12 @@ const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
  * the three `match_view` rows, and adds three `match_event` rows. `saveClock` replaces only the record
  * and the `match` row. It keeps the `rating` rows too, by player.
  */
-const comparePlayers = (a: string, b: string): number => {
+const compareIds = (a: string, b: string): number => {
   if (a === b) return 0;
   return a < b ? -1 : 1;
 };
 
-export class MemoryStore implements MatchStore, ReadStore, DeadlineStore, ReplayEndStore {
+export class MemoryStore implements MatchStore, ReadStore, DeadlineStore, ReplayEndStore, ActiveMatchStore {
   readonly #matches = new Map<string, MatchWrite>();
   readonly #rows = new Map<string, StoredRows>();
   readonly #ratings = new Map<PlayerId, RatingRow>();
@@ -123,7 +124,7 @@ export class MemoryStore implements MatchStore, ReadStore, DeadlineStore, Replay
   ratingChanges(matchId: string): RatingChange[] {
     return [...this.#changes.values()]
       .filter((c) => c.match_id === matchId)
-      .toSorted((a, b) => comparePlayers(a.player, b.player))
+      .toSorted((a, b) => compareIds(a.player, b.player))
       .map(copy);
   }
 
@@ -159,6 +160,16 @@ export class MemoryStore implements MatchStore, ReadStore, DeadlineStore, Replay
         if (!found) return [];
         return [{ matchId, over: found.record.status.kind === "over", updatedAt: found.record.updatedAt }];
       }),
+    );
+  }
+
+  active(after: string | null, limit: number): Promise<ActiveMatch[]> {
+    return later(() =>
+      [...this.#matches]
+        .filter(([id, { record }]) => record.status.kind === "active" && (after === null || id > after))
+        .map(([matchId, { record }]) => ({ matchId, ruleset: record.ruleset }))
+        .toSorted((a, b) => compareIds(a.matchId, b.matchId))
+        .slice(0, limit),
     );
   }
 

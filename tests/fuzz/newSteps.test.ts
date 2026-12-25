@@ -79,4 +79,13 @@ describe("the card overhaul's new steps in random games", () => {
     },
     Math.max(120_000, GAMES * 300),
   );
+
+  it("game 378: SAE's card moves the score onto the track's end before its play's cardPlayed hook (#1285)", () => {
+    // Found by CI's 2,000 games: the game was over at once, with c64's trigger still waiting for that play.
+    const { steps } = withSteps((watch) => playNewStepsGame(378, watch));
+    const { before, events, after } = steps.at(-1)!;
+    expect(after.public.status).toEqual({ kind: "over", winner: "sae", reason: "trackEnd" });
+    expect(before?.public.triggers.map((t) => t.source)).toContain("c64");
+    expect(events.filter((e) => e.kind === "triggerFired")).toEqual([]);
+  });
 });

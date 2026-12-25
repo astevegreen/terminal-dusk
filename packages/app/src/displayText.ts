@@ -11,7 +11,7 @@ import type {
   Side,
   Viewer,
 } from "@terminal-dusk/engine";
-import { isVoided, VOID_REASON } from "@terminal-dusk/host";
+import { isVoided, RULES_CHANGED_REASON, VOID_REASON } from "@terminal-dusk/host";
 import { credibilityRequired } from "@terminal-dusk/host/first-deck";
 import { firstDeckEraName, firstDeckEraTitle } from "@terminal-dusk/host/home";
 import { countryNames } from "./countryChoices.ts";
@@ -166,14 +166,18 @@ const REASON_TEXT: Record<string, string> = {
   resigned: "the other side resigned",
   timeout: "time ran out",
   [VOID_REASON]: "a player's account was deleted",
+  [RULES_CHANGED_REASON]: "the rules changed, so this game could not go on",
 };
 
 /**
  * Why a voided game ended, for whoever reads it (the owner's decision, 9 Dec 2026). Only the opponent of the player who
- * deleted their account still has the game, so a player hears it about their opponent; a watcher, about a player.
+ * deleted their account still has the game, so a player hears it about their opponent; a watcher, about a player. A
+ * rules change (#1106) reads the same to all.
  */
-export const voidedText = (viewer?: Viewer): string =>
-  viewer === "lio" || viewer === "sae" ? "your opponent's account was deleted" : REASON_TEXT[VOID_REASON]!;
+export const voidedText = (status: Extract<GameStatus, { kind: "over" }>, viewer?: Viewer): string =>
+  status.reason === VOID_REASON && (viewer === "lio" || viewer === "sae")
+    ? "your opponent's account was deleted"
+    : reasonText(status.reason);
 
 /** A track end that a crisis's point loss caused (#1092), naming the side that caused the crisis. */
 export const crisisReasonText = (causer: Side): string =>
@@ -197,10 +201,11 @@ export const statusReasonText = (status: Extract<GameStatus, { kind: "over" }>, 
 
 /**
  * "Game over: LIO, the other side resigned", or "Game over: no winner, …"; for a voided game, "Game voided: your
- * opponent's account was deleted" to a player, or "… a player's account was deleted" to a watcher.
+ * opponent's account was deleted" to a player, or "… a player's account was deleted" to a watcher; or "Game voided: the
+ * rules changed, so this game could not go on".
  */
 export const gameOverText = (status: Extract<GameStatus, { kind: "over" }>, viewer?: Viewer): string => {
-  if (isVoided(status)) return `Game voided: ${voidedText(viewer)}`;
+  if (isVoided(status)) return `Game voided: ${voidedText(status, viewer)}`;
   return `Game over: ${status.winner === null ? "no winner" : SIDE_NAME[status.winner]}, ${statusReasonText(status, viewer)}`;
 };
 

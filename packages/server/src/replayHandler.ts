@@ -79,7 +79,7 @@ async function handle(deps: ReplayHandlerDeps, request: HttpRequest): Promise<Ht
   if (record.status.kind === "active") {
     return refused(deps, "gameNotOver", "The game is still being played. Its replay opens when it ends.", matchId);
   }
-  // A match voided by account deletion (host isVoided) was never finished, so it has no replay to build.
+  // A voided match (host isVoided) was never finished, so it has no replay to build.
   if (isVoided(record.status)) {
     return refused(deps, "noReplay", "This game was voided, so it has no replay.", matchId);
   }
