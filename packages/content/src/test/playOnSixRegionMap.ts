@@ -133,7 +133,7 @@ function answerText(value: AnswerValue): string {
   throw new Error(`${value.kind} spends no points`);
 }
 
-const SPENDING: readonly string[] = ["chooseAction", "placeInfluence", "realign"];
+const SPENDING: ReadonlySet<string> = new Set(["chooseAction", "placeInfluence", "realign"]);
 
 /** Plays card file `file`: the story from the moment the last turn's lead cards are in, and the card's offers. */
 function play(file: unknown, options: SixRegionOptions): { story: string[]; offers: Offer[] } {
@@ -185,7 +185,7 @@ function play(file: unknown, options: SixRegionOptions): { story: string[]; offe
   for (let guard = 0; guard < 60 * (earlier.length + 1) && state.public.status.kind !== "over"; guard++) {
     const decision = state.public.pending[0]!;
     const { id: decisionId, side } = decision;
-    if (watching && SPENDING.includes(decision.kind)) {
+    if (watching && SPENDING.has(decision.kind)) {
       const at = state;
       offers.push({
         side,
