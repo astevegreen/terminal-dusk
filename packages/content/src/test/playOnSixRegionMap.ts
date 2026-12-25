@@ -24,6 +24,8 @@ export type SixRegionOptions = {
   saePlaysForPoints?: true;
   /** LIO holds the card and plays it for its points, the event first: how LIO plays a card of SAE's. */
   lioPlaysForPoints?: true;
+  /** LIO holds the card and picks it as its lead card: the other way LIO plays a card of SAE's. */
+  lioLeadsWith?: true;
   /** What SAE's other cards are worth, so each of its spends for points. Default: 2. */
   saeOps?: 1;
   /** Gives both sides Resilient institutions, once a turn (docs/design/sides.md), as playCard does. */
@@ -144,7 +146,8 @@ function play(file: unknown, options: SixRegionOptions): { events: GameEvent[]; 
   let forPoints: Side | undefined;
   if (options.saePlaysForPoints) forPoints = "sae";
   if (options.lioPlaysForPoints) forPoints = "lio";
-  const player: Side = forPoints ?? ownerOf(def);
+  const leader: Side | undefined = options.lioLeadsWith ? "lio" : undefined;
+  const player: Side = leader ?? forPoints ?? ownerOf(def);
   const earlier = earlierCards(options.before ?? [], def);
   const game = start(
     def,
@@ -170,7 +173,11 @@ function play(file: unknown, options: SixRegionOptions): { events: GameEvent[]; 
   /** The side's answer: the turn's card as its first play, a filler card for points otherwise. */
   const answerTo = (kind: string, side: Side): AnswerValue => {
     const spare = () => state.private[side].hand.find((card) => card.startsWith("fill-"))!;
-    if (kind === "chooseCard") return { kind, card: spare() };
+    if (kind === "chooseCard") {
+      if (side !== leader || state.public.turn !== earlier.length + 1) return { kind, card: spare() };
+      playedIn = state.public.turn;
+      return { kind, card: def.id };
+    }
     if (kind === "yesNo") {
       const yes = turnCard().yes?.[side];
       if (yes === undefined) throw new Error(`${side} was asked a yes/no question the test did not answer`);
@@ -205,8 +212,9 @@ function play(file: unknown, options: SixRegionOptions): { events: GameEvent[]; 
     const applied = apply(ruleset, state, answer);
     if (!applied.ok) throw new Error(`answer rejected: ${applied.error.code}`);
     state = applied.value.state;
+    // Both lead cards are in: what follows, a lead card's own event too, is the story.
+    if (decision.kind === "chooseCard" && side === "sae") events.length = 0;
     events.push(...applied.value.events);
-    if (decision.kind === "chooseCard" && side === "sae") events.length = 0; // Both lead cards are in.
   }
   if (playedIn !== earlier.length + 1) throw new Error(`${def.id} was never played`);
   return { events, offers };

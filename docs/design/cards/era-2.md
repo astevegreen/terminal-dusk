@@ -382,7 +382,7 @@ Its JSON is `packages/content/eraEvents/e2-neu-002.json`.
 
 ## Stage 3 build notes
 
-All 30 cards are built as `packages/content/cards/era-2/<id>.json`, each with a test that plays it in the real engine
+All 29 cards are built as `packages/content/cards/era-2/<id>.json`, each with a test that plays it in the real engine
 and checks every branch. The JSON follows the "Playable" line of each card one-for-one; no card was built weaker than
 planned. The rules text of each file is written from the JSON.
 

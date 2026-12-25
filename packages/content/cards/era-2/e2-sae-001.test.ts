@@ -56,6 +56,23 @@ describeSixRegionCard(card, [
       escalation:3:2
     `,
   },
+  {
+    it: "when LIO picks it as its lead card: SAE gets 2 points",
+    lioLeadsWith: true,
+    yes: { lio: false },
+    story: `
+      influence:lio:iraq:+1
+      escalation:2:3
+      points:sae:2
+      lasting:coalition fractures
+      points:sae:1
+      points:lio:2
+      points:sae:2
+      points:lio:2
+      points:sae:2
+      escalation:3:2
+    `,
+  },
 ]);
 
 it("e2-sae-001: from 2 steps short, the lost gamble wins the game for SAE at once: nothing more is asked or spent", () => {

@@ -1,11 +1,14 @@
 // e2-sae-003 Olympic Summer 2008: the score moves 1 towards SAE, and at the end of the turn SAE gets 4 points (3 when
 // LIO plays it) that only place influence, at most 1 in each country. Once-only.
 import { expect, it } from "vitest";
+import { atScore } from "../../src/test/atScore.ts";
+import { storyLines } from "../../src/test/describeCard.ts";
 import { describeOnceOnly } from "../../src/test/cardEnds.ts";
 import {
   describeSixRegionCard,
   eventsOnSixRegionMap,
   offersOnSixRegionMap,
+  playOnSixRegionMap,
 } from "../../src/test/playOnSixRegionMap.ts";
 import card from "./e2-sae-003.json" with { type: "json" };
 
@@ -38,7 +41,27 @@ describeSixRegionCard(card, [
       escalation:2:1
     `,
   },
+  {
+    it: "when LIO picks it as its lead card: 3 points at the end of the turn",
+    lioLeadsWith: true,
+    story: `
+      score:0:1
+      triggerSet:turnEnd
+      points:lio:2
+      points:sae:2
+      points:lio:2
+      points:sae:2
+      triggerFired:turnEnd
+      points:sae:3
+      escalation:2:1
+    `,
+  },
 ]);
+
+it("e2-sae-003: from 1 step short, the score wins the game for SAE at once: no points are left for the turn's end", () => {
+  const told = atScore(19, () => playOnSixRegionMap(card));
+  expect(told).toEqual(storyLines("points:lio:2\n score:19:20"));
+});
 
 it("e2-sae-003: a second point in the same country is refused, though it could otherwise go there", () => {
   const offers = offersOnSixRegionMap(card);
