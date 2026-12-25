@@ -26,15 +26,18 @@ const EXAMPLE: Record<string, string> = {
   "cardPoints:e1-lio-004": "4",
   "inReachNeeds:mexico": "2",
   "inReachCountry:mexico": "Mexico",
-  "pointsBefore:e1-sae-008": "1",
-  "pointsAfter:e1-sae-008": "2",
-  "modifierTakesOff:e1-neu-001": "1",
+  "pointsBefore:e1-sae-001": "2",
+  "pointsAfter:e1-sae-001": "3",
+  "modifierTakesOff:e1-neu-009": "1",
   "credibilityOwed:lio": "2",
   "escalation:": "3",
   "closedRegions:": "Eastern Europe and Central Asia",
 };
-/** Box 8's points when the order makes no difference: the event first leaves as many as the event after. */
-const EQUAL = { ...EXAMPLE, "pointsAfter:e1-sae-008": "1" };
+/** Box 8's points with another card's modifier in force: that card, then the numbers before and after the event. */
+const IN_FORCE: Record<string, Record<string, string>> = {
+  "e1-neu-009": { ...EXAMPLE, "pointsBefore:e1-sae-001": "1", "pointsAfter:e1-sae-001": "2" },
+  "e1-neu-007": { ...EXAMPLE, "pointsBefore:e1-sae-001": "3", "pointsAfter:e1-sae-001": "4" },
+};
 
 /** `line` with each slot filled from `values`, and "point" after 1 or "points" otherwise, as the host fills it. */
 const fill = (line: string, values: Record<string, string> = EXAMPLE): string => {
@@ -103,8 +106,9 @@ describe("its words", () => {
   it("change only as the doc says when the game differs", () => {
     const changed = quotes(section("### When the game differs", "### Tips"));
     const usual = new Set(steps.flatMap(linesOf).map((l) => fill(l)));
-    const equal = (v: (typeof variants)[number]) => v.if.some((c) => c.kind === "pointsBeforeEqualsAfter");
-    const said = variants.flatMap((v) => linesOf(v).map((l) => fill(l, equal(v) ? EQUAL : EXAMPLE)));
+    const values = (v: (typeof variants)[number]) =>
+      v.if.flatMap((c) => (c.kind === "modifierInForce" ? [IN_FORCE[c.card]!] : []))[0] ?? EXAMPLE;
+    const said = variants.flatMap((v) => linesOf(v).map((l) => fill(l, values(v))));
     expect(said.filter((l) => !usual.has(l))).toEqual(changed);
   });
 
@@ -125,7 +129,7 @@ describe("its words", () => {
     expect(step("points", 1)).toMatchObject({ live: true, piece: { inReach: "mexico" } });
     for (const slot of ["{inReachNeeds:mexico}", "{inReachCountry:mexico}"])
       expect(step("points", 1).say).toContain(slot);
-    for (const slot of ["{pointsBefore:e1-sae-008}", "{pointsAfter:e1-sae-008}"])
+    for (const slot of ["{pointsBefore:e1-sae-001}", "{pointsAfter:e1-sae-001}"])
       expect(step("order").say).toContain(slot);
   });
 
@@ -135,10 +139,20 @@ describe("its words", () => {
     for (const why of [usual, ...others]) expect(why).toContain("({homeNeighbours:lio})");
     const order = [step("order"), ...step("order").variants!].map((w) => [w.why ?? []].flat().join(" "));
     for (const why of order)
-      for (const slot of ["{pointsBefore:e1-sae-008}", "{pointsAfter:e1-sae-008}"]) expect(why).toContain(slot);
-    const reduced = order.filter((why) => why.includes("Rwandan Genocide"));
+      for (const slot of ["{pointsBefore:e1-sae-001}", "{pointsAfter:e1-sae-001}"]) expect(why).toContain(slot);
+    const reduced = order.filter((why) => why.includes("Srebrenica and Dayton"));
     expect(reduced.length).toBeGreaterThan(0);
-    for (const why of reduced) expect(why).toContain("minus {modifierTakesOff:e1-neu-001} from Rwandan Genocide");
+    for (const why of reduced) expect(why).toContain("minus {modifierTakesOff:e1-neu-009} from Srebrenica and Dayton");
+  });
+
+  it("explain box 8 for each card SAE can play that changes its sum, and never that the order makes no difference", () => {
+    const versions = step("order").variants!;
+    expect(versions.map((v) => v.if)).toEqual([
+      [{ kind: "modifierInForce", card: "e1-neu-009" }],
+      [{ kind: "modifierInForce", card: "e1-neu-007" }],
+    ]);
+    expect([versions[1]!.why].flat()[0]).toContain("plus 1 from First Crew on the ISS");
+    expect([...steps, ...variants].flatMap(linesOf).join(" ")).not.toContain("no difference");
   });
 });
 

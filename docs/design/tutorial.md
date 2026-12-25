@@ -45,21 +45,22 @@ What it costs: a learner may finish without trying a realignment or the tech rac
   come once more, as it may have been up too briefly to read.
 - When Era 1 scores, its line shows while the scoring plays, then the end line.
 
-## Cards dealt first (owner, 27 Nov 2026, in chat: "Approve as written")
+## Cards dealt first (owner, 27 Nov 2026, in chat: "Approve as written"; the cards, 24 Dec 2026)
 
-The top 16 cards of the Era 1 draw pile are fixed, in this order; the other 16 Era 1 cards are shuffled as usual.
+The top 16 cards of the Era 1 draw pile are fixed, in this order; the other 13 Era 1 cards are shuffled as usual.
+They changed with batch 6 of the card overhaul (#1106), when four of the old 16 left the deck.
 
-- **LIO's first hand (1-8):** e1-lio-001 Maastricht Treaty, e1-lio-004 NATO Enlargement 1999, e1-sae-008
-  Primakov's U-turn, e1-lio-006 Desert Storm Coalition, e1-lio-002 Budapest Memorandum, e1-sae-004 Second Chechen
-  War, e1-lio-012 Partnership for Peace, e1-lio-010 Arrest of Aldrich Ames.
-- **SAE's first hand (9-16):** e1-sae-002 Handover of Hong Kong, e1-sae-001 Battle of Mogadishu, e1-sae-003 Golden
-  Shield, e1-sae-005 The Hanssen Leak, e1-sae-009 Belgrade Embassy Bombing, e1-sae-013 Cox Report, e1-neu-003
-  Ruble Default, e1-neu-001 Rwandan Genocide.
+- **LIO's first hand (1-8):** e1-lio-001 Maastricht Treaty, e1-lio-004 NATO Enlargement 1999, e1-sae-001 Battle of
+  Mogadishu, e1-lio-006 Desert Storm Coalition, e1-lio-002 Budapest Memorandum, e1-sae-010 Hainan Island Incident,
+  e1-lio-013 Oslo Accords, e1-lio-010 Arrest of Aldrich Ames.
+- **SAE's first hand (9-16):** e1-sae-002 Handover of Hong Kong, e1-sae-006 Shanghai Five, e1-sae-004 Second Chechen
+  War, e1-sae-005 The Hanssen Leak, e1-neu-003 Ruble Default, e1-neu-009 Srebrenica and Dayton, e1-neu-007 First Crew
+  on the ISS, e1-neu-011 Embassy Bombings.
 - SAE's lead card is always Handover of Hong Kong: the lesson names it (`rivalLead`), and it is played in place of
   the Easy AI's own pick, so chance cannot pick another card of the hand. The rest of SAE's play is the Easy AI's.
   SAE's hand holds no LIO cards and no "LIO chooses" cards.
-- Turn 1's boxes name the card to play: Maastricht Treaty, NATO Enlargement 1999, then Primakov's U-turn. The first two
-  plays allow placing only, which keeps SAE's influence for the first intervention. From turn 2 no card is named.
+- Turn 1's boxes name the card to play: Maastricht Treaty, NATO Enlargement 1999, then Battle of Mogadishu. The first
+  two plays allow placing only, which keeps SAE's influence for the first intervention. From turn 2 no card is named.
 
 ## Coaching words
 
@@ -74,6 +75,9 @@ owner's own words, or still wait for a word-for-word approval; `git revert` is t
   as no country glows before that; box 8 says "Points first" and "Event first", not "After" and "Before".
 - Worker-written: the Credibility sentences (12 Dec 2026, #1154) and the one on Resilient institutions (18 Dec 2026,
   #1201).
+- Boxes 7 and 8 name Battle of Mogadishu since batch 6 of the card overhaul, in the words the owner approved on 24 Dec
+  2026 with the new cards (#1106). Box 8's versions for Srebrenica and Dayton and for First Crew on the ISS follow the
+  older sentence, with their own names and sums (Claude's words, not the owner's).
 - Awaiting word-for-word approval: how the regions score at the end of turn 3 (#1100, #1096).
 
 **Numbers and places come from the live game** (owner, 27 Nov 2026, in chat: "Yes"). SAE's play is not scripted, so every
@@ -136,16 +140,16 @@ On the map, beside Mexico, or beside the first battleground these points can win
 
 **7. SAE's card**
 
-- "Primakov's U-turn is SAE's card. You can use its points, but SAE still gets its event."
+- "Battle of Mogadishu is SAE's card. You can use its points, but SAE still gets its event."
 - Why? "You can play SAE's cards only for their points, and their events still happen, as SAE's events. The one
   exception: points spent on the tech race cancel the event."
 
 **8. Before or after**
 
-- "Choose Points first, so you spend 2 points now instead of 1."
+- "Choose Points first, so you spend 3 points now instead of 2."
 - Why? "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the
-  turn. Event first: 1, plus 1 from Maastricht, minus 1, gives 1 point. Points first: you spend 2 points, and the penalty only
-  reaches spends later this turn, when you have no plays left."
+  turn. Event first: 2, plus 1 from Maastricht, minus 1, gives 2 points. Points first: you spend 3 points, and the
+  penalty only reaches spends later this turn, when you have no plays left."
 
 **9. Hitting back**
 
@@ -181,29 +185,20 @@ These points win no battleground (box 6):
 
 - "The yellow mark means a battleground: worth extra when regions score."
 
-Rwandan Genocide in force, and Before and After give the same points (box 8):
+Srebrenica and Dayton in force (box 8):
 
-- "Here the order makes no difference: you spend 1 point either way."
+- "Choose Points first, so you spend 2 points now instead of 1."
 - Why? "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the
-  turn. Event first: 1, plus 1 from Maastricht, minus 1, minus 1 from Rwandan Genocide, and never below 1, gives 1 point.
-  Points first: you also spend 1 point, so here the order doesn't change your points, and the penalty only reaches spends
-  later this turn, when you have no plays left. Either way that is short of the 2 points that Credibility asks for
-  interventions each turn, so this turn ends with a credibility gap: 1 step to SAE."
+  turn. Event first: 2, plus 1 from Maastricht, minus 1, minus 1 from Srebrenica and Dayton, and never below 1, gives
+  1 point. Points first: you spend 2 points, and the penalty only reaches spends later this turn, when you have no plays
+  left."
 
-Before and After give the same points (box 8):
+First Crew on the ISS in force (box 8):
 
-- "Here the order makes no difference: you spend 1 point either way."
+- "Choose Points first, so you spend 4 points now instead of 3."
 - Why? "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the
-  turn. Event first: 1, plus 1 from Maastricht, minus 1, gives 1 point. Points first: you also spend 1 point, so here the order
-  doesn't change your points, and the penalty only reaches spends later this turn, when you have no plays left.
-  Either way that is short of the 2 points that Credibility asks for interventions each turn, so this turn ends with
-  a credibility gap: 1 step to SAE."
-
-Rwandan Genocide in force (box 8):
-
-- Why? "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the
-  turn. Event first: 1, plus 1 from Maastricht, minus 1, minus 1 from Rwandan Genocide, and never below 1, gives 1 point.
-  Points first: you spend 2 points, and the penalty only reaches spends later this turn, when you have no plays left."
+  turn. Event first: 2, plus 1 from Maastricht, minus 1, plus 1 from First Crew on the ISS, gives 3 points. Points
+  first: you spend 4 points, and the penalty only reaches spends later this turn, when you have no plays left."
 
 No country is open to interventions (box 9):
 

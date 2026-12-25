@@ -1,4 +1,4 @@
-// R18b (#345) and #1106: the nineteen cards that move Escalation by 1 (map-and-points.md, "Cards that move it"), on top of
+// R18b (#345) and #1106: the eighteen cards that move Escalation by 1 (map-and-points.md, "Cards that move it"), on top of
 // what each already does. Owner's answer to the placement question: P2 with B1. The move is the effect's last
 // step (P2), outside every choice and draw (B1); the only exceptions are the two arms-control cards, whose move is
 // the last step of the branch already decided: Test Ban Treaty when both ratify, ABM Treaty Withdrawal when LIO
@@ -25,7 +25,6 @@ const RAISE = [
 ];
 const LOWER = [
   "e1-lio-002", // Budapest Memorandum
-  "e1-lio-012", // Partnership for Peace
   "e1-lio-013", // Oslo Accords (only if SAE does not back the spoilers)
   "e1-neu-004", // Test Ban Treaty (only if both sides ratify)
   "e2-lio-006", // Libya Disarms
@@ -66,11 +65,11 @@ const effect = (id: string) => card(id).effect as readonly Step[];
 /** The cards whose move is the effect's last step. */
 const LAST = [...RAISE, ...LOWER].filter((id) => !IN_A_BRANCH.includes(id) && !(id in ELSEWHERE));
 
-describe("the nineteen cards that move Escalation", () => {
-  it("are found in the deck: eleven raise, seven lower and one does either", () => {
+describe("the eighteen cards that move Escalation", () => {
+  it("are found in the deck: eleven raise, six lower and one does either", () => {
     for (const id of [...RAISE, ...LOWER, EITHER_WAY]) expect(card(id)).toBeDefined();
     expect(RAISE).toHaveLength(11);
-    expect(LOWER).toHaveLength(7);
+    expect(LOWER).toHaveLength(6);
   });
 
   it("each has exactly one escalate step: by 1 for a raise, by -1 for a lower", () => {

@@ -14,7 +14,7 @@ cards, and it wins where this file differs. This file describes the deck as it p
 - [overhaul-era-2.md](overhaul-era-2.md): the overhaul's 29 Era 2 cards and September 11, approved and not built yet
 - [overhaul-era-3.md](overhaul-era-3.md): the overhaul's 31 Era 3 cards, approved and not built yet
 - [overhaul-future.md](overhaul-future.md): the overhaul's six future cards, approved and not built yet
-- [era-1.md](era-1.md): 33 cards, 1991 to 9/11
+- [era-1.md](era-1.md): 29 cards, 1991 to 9/11
 - [era-2.md](era-2.md): 30 cards, 9/11 to the 2008 crash
 - [era-3.md](era-3.md): 31 cards, 2008 to 2025, plus 6 optional roles-only "future" cards (2025-2027)
 - [name-swap.md](name-swap.md): every real name in card text and a neutral replacement
@@ -269,35 +269,35 @@ Counts in this section are the plan's, from before the owner removed 18 cards; t
   place, Hong Kong Handover, Big Bang Enlargement, Olympic Summer 2008, Full-Scale Invasion) and the Ops 3 one-siders (Second Chechen
   War, Invasion of Iraq, Crimea, Belt and Road, Syrian Intervention, Chip Chokepoint). A rival holding one
   must weigh 3-4 Ops now against 2-3 points and a modifier for the other side.
-- Hold cards (pay again at turn end, so play them while the turn is young): Mogadishu, Euro Cash, Petrocaribe,
-  IPCC, Natanz, Crimea, Syria, AUKUS, Private Constellation, Migration 2015.
+- Hold cards (pay again at turn end, so play them while the turn is young): Euro Cash, Petrocaribe, IPCC, Natanz,
+  Crimea, Syria, AUKUS, Private Constellation, Migration 2015.
   Some hand the _rival_ the turn-end point (Petrocaribe): good now, a cost later, the "hold or dump" decision.
-- Early cards / openers (event only, best as the secret lead card): Primakov, ISS, Article 5,
+- Early cards / openers (event only, best as the secret lead card): ISS, Article 5,
   Montes, Munich Speech, September 11, Fall of Kabul, Neptune Spear.
 - Gambles with a real downside: 16 cards draw a Contingency card and 15 of them can score for the rival.
 - Splits that divide the sides: 38 cards ask a yes/no; 11 ask both sides at once (Asian crisis, Test Ban, Kyoto,
   SARS, Arab Spring, COVID-19 and others), where the stag-hunt shape of the Test Ban Treaty is the purest.
-- Two splits are flavour only because one answer dominates: Partnership for Peace (SAE should join) and Ghost
-  Stories (the trade is symmetric). Kept for history and marked for the owner (Owner question 19). Owner, 21 Oct:
+- Two splits were flavour only because one answer dominated: Partnership for Peace (since out of the deck, #1106)
+  and Ghost Stories (the trade is symmetric). Marked for the owner (Owner question 19). Owner, 21 Oct:
   Ghost Stories' two answers now differ (a look at SAE's hand vs. SAE losing a card at random), built in R12d.
 
 ## Theme coverage (brief's list)
 
-| Theme                    | Cards (era)                                                                                                                                                                                                |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cyber                    | Golden Shield (1), Estonian Cyberattacks (2), Stuxnet (3)                                                                                                                                                  |
-| Information warfare      | Belgrade Embassy (1), Curveball, Abu Ghraib, Munich Speech (2), The Leaks (3)                                                                                                                              |
-| Energy and supply chains | Petrocaribe, Oil at $147, China in the WTO (2), Rare Earth, Belt and Road, Chips, Tariff Shock, Eurozone (3)                                                                                               |
-| Sanctions and finance    | Asian Crisis, Ruble, Shock Therapy, Cuba (1), Euro Cash, Sovereign Wealth Funds (2), GFC, Parallel Plumbing (3)                                                                                            |
-| Pandemics                | SARS, PEPFAR (2), COVID-19 (3)                                                                                                                                                                             |
-| Climate                  | Kyoto (1), IPCC 2007 (2), Paris Agreement (3), Heat Dome (future)                                                                                                                                          |
-| AI and technology        | Dot-com (1), Smartphones (2), AI Compute Race, Chips (3), Open-Weight Leak (future)                                                                                                                        |
-| Space                    | ISS (1), Anti-Satellite Test (2), Private Constellation (3)                                                                                                                                                |
-| Migration                | Migration Crises (3): Europe 2015 and Venezuela; see Owner question 21                                                                                                                                     |
-| Populism and elections   | Chechen War, South Africa Votes (1), Cedar (2), Arab Spring, Populist Wave (3)                                                                                                                             |
-| Proxy wars               | Desert Storm, Mogadishu, Oslo, Kosovo War, Srebrenica and Dayton, Embassy Bombings (1), Iraq (2), Syria, Assad, Kabul, Neptune Spear (3)                                                                   |
-| Alliances                | Maastricht, NATO 1999, PfP, Shanghai Five, Budapest, Korean Nuclear Crisis, Srebrenica and Dayton, South Africa Votes (1), Article 5, Big Bang, India deal, Peace Mission (2), Nordic, AUKUS, Invasion (3) |
-| Gray-zone                | Taiwan Strait, Hainan, Ames, Hanssen, Cox (1), Litvinenko, Montes (2), Crimea, Ghost Stories, HK Security Law, Cable Cut (3/future)                                                                        |
+| Theme                    | Cards (era)                                                                                                                                                                                           |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cyber                    | Golden Shield (1), Estonian Cyberattacks (2), Stuxnet (3)                                                                                                                                             |
+| Information warfare      | Curveball, Abu Ghraib, Munich Speech (2), The Leaks (3)                                                                                                                                               |
+| Energy and supply chains | Petrocaribe, Oil at $147, China in the WTO (2), Rare Earth, Belt and Road, Chips, Tariff Shock, Eurozone (3)                                                                                          |
+| Sanctions and finance    | Asian Crisis, Ruble, Shock Therapy, Cuba (1), Euro Cash, Sovereign Wealth Funds (2), GFC, Parallel Plumbing (3)                                                                                       |
+| Pandemics                | SARS, PEPFAR (2), COVID-19 (3)                                                                                                                                                                        |
+| Climate                  | Kyoto (1), IPCC 2007 (2), Paris Agreement (3), Heat Dome (future)                                                                                                                                     |
+| AI and technology        | Dot-com (1), Smartphones (2), AI Compute Race, Chips (3), Open-Weight Leak (future)                                                                                                                   |
+| Space                    | ISS (1), Anti-Satellite Test (2), Private Constellation (3)                                                                                                                                           |
+| Migration                | Migration Crises (3): Europe 2015 and Venezuela; see Owner question 21                                                                                                                                |
+| Populism and elections   | Chechen War, South Africa Votes (1), Cedar (2), Arab Spring, Populist Wave (3)                                                                                                                        |
+| Proxy wars               | Desert Storm, Mogadishu, Oslo, Kosovo War, Srebrenica and Dayton, Embassy Bombings (1), Iraq (2), Syria, Assad, Kabul, Neptune Spear (3)                                                              |
+| Alliances                | Maastricht, NATO 1999, Shanghai Five, Budapest, Korean Nuclear Crisis, Srebrenica and Dayton, South Africa Votes (1), Article 5, Big Bang, India deal, Peace Mission (2), Nordic, AUKUS, Invasion (3) |
+| Gray-zone                | Taiwan Strait, Hainan, Ames, Hanssen (1), Litvinenko, Montes (2), Crimea, Ghost Stories, HK Security Law, Cable Cut (3/future)                                                                        |
 
 ## Engine wish list (ranked by cards unlocked)
 
@@ -511,7 +511,7 @@ answer follows the question as **Answered**.
     on turn 4 (the last of the placeholder 4) in their own `eras` entry and live in `cards/future/` with ids `ef-...`.
     Say where they should really go, or whether they should be built at all (question 18). **Answered:** keep them (question 18); the arrival turn is set with the turn count (question 30).
 39. **Era 3 enters on turn 3.** A placeholder like Era 2's turn 2 (question 37). **Answered:** set with the turn count (question 30).
-40. **Ruleset size.** The first-deck ruleset now holds 100 cards, future cards included (90 until the owner added October 7 and Gaza, question 14; 91 until the five LIO cards of question 52). An owner who drops the optional
+40. **Ruleset size.** The first-deck ruleset now holds 96 cards, future cards included (100 before the last Era 1 batch took four out, #1106; 90 until the owner added October 7 and Gaza, question 14; 91 until the five LIO cards of question 52). An owner who drops the optional
     cards removes `futureFiles.ts`, its `eras` entry and one line in `firstDeckRules.ts`; nothing else depends on them.
 41. **Era 3 cards still dormant in the AI game.** Same cause as question 34: hands never refill, so no Era 3 or future
     card is ever played in the practice game. They are built, tested and loaded. **Answered by question 27:** fixed when hand refills are built.

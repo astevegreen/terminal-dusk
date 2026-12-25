@@ -32,7 +32,11 @@ export const REMOVED_CARDS: readonly string[] = [
   "e1-lio-007",
   "e1-lio-008",
   "e1-lio-009",
+  "e1-lio-012", // Partnership for Peace: NATO Enlargement tells that story (#1106)
+  "e1-sae-008", // Primakov's U-turn: the Kosovo War tells that story (#1106)
+  "e1-sae-009", // Belgrade Embassy Bombing: the Kosovo War tells that story (#1106)
   "e1-sae-011", // Pristina Airport Dash: the Kosovo War tells that story (#1106)
+  "e1-sae-013", // Cox Report: out of the overhauled deck (#1106)
   "e1-neu-005",
   "e1-neu-006", // Al Jazeera Launches: out of the overhauled deck (#1106)
   "e2-lio-001",

@@ -5,8 +5,8 @@ import { playCard } from "./test/playCard.ts";
 
 describe("playCard with cards played before the card under test", () => {
   it("plays the earlier card in its own turn, so its turn-end effects stay out of the story", () => {
-    // Battle of Mogadishu sets a turn-end trigger; none of it shows in Kosovo's story.
-    expect(playCard("e2-neu-007", { before: ["e1-sae-001"] })).toEqual(playCard("e2-neu-007"));
+    // Arrest of Aldrich Ames sets a turn-end trigger; none of it shows in the later card's story.
+    expect(playCard("e2-neu-007", { before: ["e1-lio-010"] })).toEqual(playCard("e2-neu-007"));
   });
 
   it("lets the card under test read a lasting tag the earlier card recorded", () => {

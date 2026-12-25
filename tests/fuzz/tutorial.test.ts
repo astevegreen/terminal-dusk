@@ -173,13 +173,16 @@ function saeLead(lesson: Lesson, seed: string, random: () => number): string {
 describe("SAE leads Handover of Hong Kong because the lesson says so (#1106)", () => {
   const lesson = TUTORIAL_LESSONS.find((l) => l.id === "first-game")!;
   const HONG_KONG = "e1-sae-002";
-  /** The lesson with two of SAE's cards swapped for Ops 3 ones, which chance alone would often lead instead. */
-  const swaps: Record<string, string> = { "e1-sae-009": "e1-sae-006", "e1-sae-013": "e1-sae-007" };
+  /**
+   * The lesson with two of SAE's cards swapped for stronger ones, which chance alone would often lead instead. SAE's own
+   * hand has two Ops 3 cards already; this adds the third.
+   */
+  const swaps: Record<string, string> = { "e1-sae-005": "e1-sae-007", "e1-neu-003": "e1-sae-014" };
   const strongerHand: Lesson = { ...lesson, deckTop: lesson.deckTop.map((card) => swaps[card] ?? card) };
 
   it.each([
     ["today's hand", lesson],
-    ["a hand with two Ops 3 cards too", strongerHand],
+    ["a hand with three Ops 3 cards", strongerHand],
   ])(
     "with %s, from every seed tried",
     (_, dealt) => {

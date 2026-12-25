@@ -100,10 +100,10 @@ describe("answerLines: the nine cards that had a bare Yes and No", () => {
     const less = { mod: { hook: "opsValue" as const, side: "both" as const, add: -1, min: 1 } };
     const yes = (card: string, modifiers: (typeof more | typeof less)[], together = false, side: Side = "sae") =>
       answerLines(card, side, firstDeckCardRules(card), { modifiers, together })!.yes;
-    // Partnership for Peace: the question said 1 point and SAE got 2.
-    expect(yes("e1-lio-012", [more])).toBe("SAE spends 1 point (worth 2 now) on actions.");
-    expect(yes("e1-lio-012", [])).toBe("SAE spends 1 point on actions.");
-    expect(yes("e1-lio-012", [less])).toBe("SAE spends 1 point on actions.");
+    // Budapest Memorandum: a question that says 1 point must say when SAE would get 2.
+    expect(yes("e1-lio-002", [more])).toBe("SAE spends 1 point (worth 2 now) on actions, then lower Escalation by 1.");
+    expect(yes("e1-lio-002", [])).toBe("SAE spends 1 point on actions, then lower Escalation by 1.");
+    expect(yes("e1-lio-002", [less])).toBe("SAE spends 1 point on actions, then lower Escalation by 1.");
     // Taiwan Strait Crisis: LIO answers, and the spend it hands SAE is certain, as only one side chooses.
     expect(yes("e1-sae-007", [less], false, "lio")).toContain("SAE spends 2 points (worth 1 now) on one action");
     // Both answer at once: only the player's own spends are certain. No card says "each side spends" in an answer since

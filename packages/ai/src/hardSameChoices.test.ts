@@ -15,7 +15,8 @@
 // batch 4 (#1106): Desert Storm Coalition, Oslo Accords, End of the Soviet Union, Handover of Hong Kong, Hainan Island
 // Incident and Test Ban Treaty play differently, and five of them move the score. All were recorded again for
 // batch 5 (#1106): South Africa Votes joins the deck, so every seeded deal changed, and Shanghai Five, Ruble Default and
-// Second Chechen War play differently.
+// Second Chechen War play differently. All were recorded again for batch 6 (#1106): four cards left the deck, so every
+// seeded deal changed, and Battle of Mogadishu plays differently.
 import { FIRST_DECK_RULESET } from "@terminal-dusk/content/first-deck";
 import { viewFor } from "@terminal-dusk/engine";
 import type { AnswerValue, Decision, PlayerView, Side } from "@terminal-dusk/engine";
@@ -58,10 +59,10 @@ function viewsOf(seed: number): { side: Side; view: PlayerView }[] {
 const choose = (card: string): AnswerValue => ({ kind: "chooseCard", card });
 const play = (card: string, as: "event" | "points"): AnswerValue => ({ kind: "playCardAs", card, as });
 const RECORDED: Record<number, AnswerValue[]> = {
-  1: [choose("e1-neu-007"), play("e1-sae-006", "points"), choose("e1-sae-008")],
-  2: [choose("e1-neu-008"), play("e1-sae-006", "event"), choose("e1-sae-003")],
-  3: [choose("e1-lio-015"), play("e1-neu-002", "points"), choose("e1-sae-012")],
-  4: [choose("e1-neu-009"), play("e1-neu-002", "points"), choose("e1-sae-012")],
+  1: [choose("e1-lio-004"), play("e1-neu-010", "points"), choose("e1-sae-003")],
+  2: [choose("e1-lio-001"), play("e1-sae-002", "points"), choose("e1-lio-016")],
+  3: [choose("e1-lio-001"), play("e1-sae-002", "points"), choose("e1-neu-009")],
+  4: [choose("e1-lio-001"), play("e1-neu-002", "points"), choose("e1-sae-002")],
 };
 
 describe("Hard's choices on fixed views", () => {

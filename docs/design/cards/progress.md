@@ -37,7 +37,9 @@
   Srebrenica and Dayton and Embassy Bombings in, Al Jazeera Launches out; Era 1 has 32 cards and the deck 99). So are batch 4
   (Desert Storm Coalition, Oslo Accords, End of the Soviet Union, Handover of Hong Kong, Hainan Island Incident and
   Test Ban Treaty) and batch 5 (Shanghai Five, Ruble Default, Second Chechen War and South Africa Votes, which is new;
-  Era 1 has 33 cards and the deck 100).
+  Era 1 has 33 cards and the deck 100), and batch 6 (Battle of Mogadishu rebuilt; Partnership for Peace, Primakov's
+  U-turn, Belgrade Embassy Bombing and Cox Report out; the tutorial's new first 16 cards; Era 1 has 29 cards and the
+  deck 96).
   Then Era 2's 29 cards, with September 11 as the event that starts the era: [overhaul-era-2.md](overhaul-era-2.md).
   Then Era 3's 31 cards: [overhaul-era-3.md](overhaul-era-3.md).
   Then the six future cards, four of them entering on turn 10: [overhaul-future.md](overhaul-future.md).

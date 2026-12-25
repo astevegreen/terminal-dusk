@@ -168,8 +168,8 @@ describe("the piece of the screen a step explains (#781)", () => {
 
 describe("SAE's scripted lead card (#1106)", () => {
   // The first 8 cards drawn are LIO's first hand, the next 8 SAE's.
-  const lioHand = [1, 2, 4, 6, 10, 11, 12, 13].map((n) => `e1-lio-0${String(n).padStart(2, "0")}`);
-  const saeHand = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `e1-sae-00${n}`);
+  const lioHand = [1, 2, 4, 6, 10, 11, 13, 14].map((n) => `e1-lio-0${String(n).padStart(2, "0")}`);
+  const saeHand = [1, 2, 3, 4, 5, 6, 7, 10].map((n) => `e1-sae-0${String(n).padStart(2, "0")}`);
   const dealt = { ...lesson, deckTop: [...lioHand, ...saeHand] };
   const issues = (data: unknown) => {
     const r = lessonSchema.safeParse(data);
@@ -182,7 +182,7 @@ describe("SAE's scripted lead card (#1106)", () => {
   });
 
   it.each([
-    ["a card the lesson never deals", "e1-sae-009"],
+    ["a card the lesson never deals", "e1-sae-012"],
     ["a card dealt to LIO", "e1-lio-001"],
   ])("refuses %s, saying why", (_, card) => {
     expect(issues({ ...dealt, rivalLead: card })).toEqual([

@@ -10,30 +10,29 @@
       "lasting": true
     },
     {
-      "op": "spendPoints",
+      "op": "addInfluence",
       "side": "sae",
+      "country": "somalia",
       "amount": 1
     },
     {
-      "op": "trigger",
-      "hook": "turnEnd",
-      "do": [
-        {
-          "op": "spendPoints",
-          "side": "sae",
-          "amount": 1
-        }
-      ],
+      "op": "modifier",
+      "mod": {
+        "hook": "opsValue",
+        "side": "lio",
+        "add": -1,
+        "min": 1
+      },
       "duration": {
         "kind": "turnEnd"
       }
     }
   ],
   "text": {
-    "name": "Battle of Mogadishu",
-    "rules": "Lasting: Intervention fatigue. SAE spends 1 point on actions. At the end of this turn, SAE spends 1 point placing influence.",
-    "playerText": "SAE gets 1 point to use. At the end of the turn, SAE gets 1 point for placing influence. Lasting: Intervention fatigue.",
-    "history": "On 3-4 October 1993 a US raid in Mogadishu, Somalia turned into a day-long battle in which 18 US soldiers were killed; US forces withdrew from Somalia by March 1994.",
+    "name": "Battle of Mogadishu 1993",
+    "rules": "Lasting: Intervention fatigue. Add 1 SAE influence in Somalia. For the rest of this turn, each spend by LIO is worth 1 less (never below 1).",
+    "playerText": "SAE adds 1 influence in Somalia. LIO gets 1 point fewer each time it spends points this turn (never below 1). Lasting: Intervention fatigue.",
+    "history": "On 3 and 4 October 1993 a US raid in Mogadishu, Somalia, turned into a day-long battle in which 18 US soldiers and several hundred Somalis were killed. US forces left Somalia by the end of March 1994.",
     "art": "art/e1-sae-001"
   }
 }
