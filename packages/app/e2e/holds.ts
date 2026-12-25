@@ -1,7 +1,7 @@
 // Shared waits for the Playwright smoke tests (not a test file: only *.e2e.ts files are tests): what holds a game's
 // next move back until a player closes it (a shown hand, an era's scoring walk, the lead cards panel), and the waits
 // for the next decision or the game's end past them. answer.ts re-exports all of it.
-import { expect } from "@playwright/test";
+import { errors, expect } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 
 /** The status line's "Your decision": a decision waits for this screen. */
@@ -13,11 +13,16 @@ export const gameOverLine = (page: Page): Locator => page.getByTestId("status-ba
 
 /** Closes the lead cards panel (#779) as a player does, with its Continue button (which leaves the card in play
  *  open): the panel sits over the map and the hand once both picks are revealed, and a tap under it is caught by it.
- *  Does nothing when it is not showing, which is also so once the panel clears itself at the next decision. */
+ *  Does nothing when it is not showing, which is also so once the panel clears itself at the next decision. That can
+ *  fall between the check and the click, so the click gives up after a while, which counts only if the panel stays. */
 export async function closeOpeningPanel(page: Page): Promise<void> {
   const panel = page.getByTestId("opening-panel");
   if (!(await panel.isVisible())) return;
-  await panel.getByRole("button", { name: "Continue" }).click();
+  try {
+    await panel.getByRole("button", { name: "Continue" }).click({ timeout: 5_000 });
+  } catch (error) {
+    if (!(error instanceof errors.TimeoutError) || (await panel.isVisible())) throw error;
+  }
   await expect(panel).toBeHidden();
 }
 

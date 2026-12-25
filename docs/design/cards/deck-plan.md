@@ -11,6 +11,7 @@ cards, and it wins where this file differs. This file describes the deck as it p
 
 - [overhaul.md](overhaul.md): the card overhaul's answers, new roster and rules (24 Dec 2026)
 - [overhaul-era-1.md](overhaul-era-1.md): the overhaul's 29 Era 1 cards, approved and not built yet
+- [overhaul-era-2.md](overhaul-era-2.md): the overhaul's 29 Era 2 cards and September 11, approved and not built yet
 - [era-1.md](era-1.md): 29 cards, 1991 to 9/11
 - [era-2.md](era-2.md): 30 cards, 9/11 to the 2008 crash
 - [era-3.md](era-3.md): 31 cards, 2008 to 2025, plus 6 optional roles-only "future" cards (2025-2027)
@@ -410,7 +411,7 @@ answer follows the question as **Answered**.
     **Answered:** keep the cap at 4; the missing Era 3 LIO Ops 4 card is a balance question for later.
     **Decided** (owner, 21 Oct, #176): design a new Era 3 LIO Ops 4 card (question 51).
     **Coming** (owner, 24 Dec 2026): once-only will no longer mean Ops 4. Desert Storm stays once-only at Ops 3, and
-    Maastricht Treaty and September 11 join the once-only cards ([overhaul.md](overhaul.md), answer 8).
+    End of the Soviet Union and Maastricht Treaty join the once-only cards ([overhaul.md](overhaul.md), answer 8).
 18. **Future cards.** Six roles-only 2025-2027 cards are designed (era-3.md). Build them in stage 4 or not?
     **Answered:** keep them; they were built in stage 4 and stay in the deck.
     **Changed** (owner, 24 Dec 2026): Heat Dome Summer and Undersea Cable Patrols go out in the overhaul, and two new cards
