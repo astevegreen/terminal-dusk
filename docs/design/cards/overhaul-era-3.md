@@ -1,4 +1,4 @@
-# The new Era 3 cards: approved, nine cards built
+# The new Era 3 cards: approved, thirteen cards built
 
 **Approved by the owner on 24 December 2026, in chat:** "Approve all 31". The question was: "Do you approve the 31 Era 3 cards
 as listed?" It came with the table of all 31, and said that 26 of them name countries, that The Leaks changed after the second
@@ -7,9 +7,10 @@ critic saw it, and that no balance run over whole games has been done.
 Part of the card overhaul (#1106): the owner's answers and the roster are in [overhaul.md](overhaul.md).
 [era-3.md](era-3.md) describes the cards the game has today. Each building batch moves its own cards from here into that
 file, so that file always matches the game. **Built so far:** five cards with choices and points but no named country
-(Chip Chokepoint, COVID-19, Paris Agreement, AI Compute Race and October 7 and Gaza) and four on Ukraine and Crimea (Annexation of Crimea, Revolution of
-Dignity, Full-Scale Invasion and Defence of Kyiv, with Private Constellation gone); 22 cards are left below. The cards
-use the same yardstick as [Era 1's](overhaul-era-1.md), and read tags of Eras 1 and [2](overhaul-era-2.md).
+(Chip Chokepoint, COVID-19, Paris Agreement, AI Compute Race and October 7 and Gaza), four on Ukraine and Crimea
+(Annexation of Crimea, Revolution of Dignity, Full-Scale Invasion and Defence of Kyiv, with Private Constellation gone)
+and four of LIO's on Iran, Libya and Pakistan (Stuxnet, Neptune Spear, Libya 2011 and the Iran Nuclear Deal, with Ghost
+Stories gone); 18 cards are left below. The cards use the same yardstick as [Era 1's](overhaul-era-1.md), and read tags of Eras 1 and [2](overhaul-era-2.md).
 
 **What is not known yet:**
 
@@ -109,30 +110,7 @@ The plan asks for lasting effects worth cancelling. Fixed influence does that wi
 puts 3 influence in Syria, and Fall of the Assad Regime takes up to 3 away. An effect that runs for several turns until
 a card cancels it would need two more steps, and no card here needs them.
 
-## LIO (8 of 11 left to build)
-
-### e3-lio-001 · Stuxnet 2010 · LIO · Ops 2
-
-- **Event:** A computer worm wrecks Iranian centrifuges, and nobody admits writing it.
-- **Design:** A gamble: the sabotage opens Iran to LIO, or the weapon escapes and everyone learns from it. A target exposed earlier is easier to hit.
-- **Playable:** `draw lio -> d; if has "programme revealed" { add d +1 }; if d >= 3 { influence lio +3 in iran; spend lio 1 } else { spend sae 1 }`
-- **Card text:** Draw from LIO's deck (the World deck when SAE plays this), adding 1 if Programme revealed is lasting. 3 or more: LIO adds 3 influence in Iran and gets 1 point to use. Otherwise: SAE gets 1 point to use.
-- **Points:** LIO 2.7 (3 when it works, less 0.5 when it doesn't, and 0.2 for the tag). 3 influence take Iran when it is empty.
-- **History:** The worm was discovered in June 2010. It had damaged centrifuges that enrich uranium at Iran's Natanz plant. No government has officially said that it made the worm.
-- **Theme:** cyber
-- **Changed:** acts on Iran. The odds and the link to Natanz Revealed stay.
-
-### e3-lio-002 · Neptune Spear 2011 · LIO · Ops 1
-
-- **Event:** Helicopters cross into Pakistan at night, on what looks like an even chance.
-- **Design:** LIO goes alone, an even gamble that can cost it Pakistan, or tells Pakistan first and builds trust there.
-- **Playable:** `ask lio "Go in alone?" -> v; if yes v { draw lio -> d; if d >= 4 { score lio +1; spend lio 1 place only } else { influence sae +2 in pakistan } } else { influence lio +3 in pakistan }`
-- **Card text:** LIO chooses whether to go in alone. Yes: draw from LIO's deck (the World deck when SAE plays this). 4 or more: the score moves 1 towards LIO, and LIO gets 1 point for placing influence. Otherwise: SAE adds 2 influence in Pakistan. No: LIO adds 3 influence in Pakistan.
-- **The choice (LIO):** alone +0.2 (1.85 or -1.5); tell them +2.25. "Yes" wins when Pakistan is settled either way, or when the score matters more, as on turn 10. "No" wins when 3 influence take Pakistan. Boards: yes 26 to 47%, no 26 to 53%.
-- **Points:** LIO 1.2.
-- **History:** On 2 May 2011 US special forces raided a compound in Abbottabad, Pakistan, and killed the leader of al-Qaeda. Pakistan had not been told in advance, and its parliament condemned the raid.
-- **Theme:** proxy wars, intelligence
-- **Changed:** it was a plain draw. Now LIO chooses the risk, and Pakistan is at stake.
+## LIO (4 of 11 left to build)
 
 ### e3-lio-009 · Nordic Accession 2023-24 · LIO · Ops 2
 
@@ -180,30 +158,6 @@ a card cancels it would need two more steps, and no card here needs them.
 - **History:** The Islamic State group took Mosul in June 2014 and declared a caliphate. A US-led coalition backed the forces that took back Mosul and Raqqa in 2017 and the group's last village, in Syria, on 23 March 2019. Turkey objected to arming the Kurdish fighters.
 - **Theme:** proxy wars, alliances
 - **Changed:** covers the rise as well as the fall, acts on Iraq, Syria and Turkey, and gives LIO a choice.
-
-### e3-lio-017 · Libya 2011 · LIO · Ops 2 · new
-
-- **Event:** Seven months of air strikes help topple a dictator; the country then comes apart.
-- **Design:** A quick win with a long cost: LIO stays and is blamed for it, or leaves and SAE moves in.
-- **Playable:** `influence sae -1 in libya; influence lio +2 in libya; spend lio 1; ask lio "Stay to rebuild?" -> v; if yes v { score sae +1 } else { influence sae +3 in libya }`
-- **Card text:** SAE loses 1 influence in Libya, and LIO adds 2 there and gets 1 point to use. Then LIO chooses whether to stay and rebuild. Yes: the score moves 1 towards SAE. No: SAE adds 3 influence in Libya.
-- **The choice (LIO):** stay -1; leave -3 on paper, but less where LIO already stands strong in Libya or SAE would only waste influence. "Yes" wins when Libya decides the region. "No" wins when LIO can hold or spare Libya, or when SAE stands near its end of the track. Boards: yes 34 to 51%, no 49 to 66%.
-- **Points:** LIO 1.9 (2 + 0.35 + 1.5 - 2).
-- **History:** On 17 March 2011 the UN Security Council allowed force to protect Libya's civilians. NATO's air campaign ended on 31 October, days after rebels killed the country's ruler. A second civil war broke out in 2014, with Russia, Turkey and others taking sides.
-- **Theme:** proxy wars
-- **Why it is new:** the only card about the 2011 war. Libya Disarms in Era 2 is the peaceful win that this one follows.
-
-### e3-lio-018 · Iran Nuclear Deal 2015 · LIO · Ops 3 · new
-
-- **Event:** Iran limits its nuclear work and nuclear sanctions end; three years later Washington walks out.
-- **Design:** The deal opens Iran and wins respect. LIO keeps to it, which calms the world and pays Iran's friends, or walks away for a quick point and loses its grip.
-- **Playable:** `influence lio +3 in iran; if has "programme revealed" { influence lio +1 in iran }; score lio +1; ask lio "Keep the deal?" -> v; if yes v { escalate -1; spend sae 1 place only } else { influence sae +3 in iran; spend lio 1 place only }`
-- **Card text:** LIO adds 3 influence in Iran (4 if Programme revealed is lasting), and the score moves 1 towards LIO. LIO chooses whether to keep the deal. Yes: Escalation drops by 1, and SAE gets 1 point for placing influence. No: SAE adds 3 influence in Iran, and LIO gets 1 point for placing.
-- **The choice (LIO):** keep -0.85, and Iran stays LIO's; walk -2.15 (0.85, less 3). "Yes" wins when Iran is LIO's way into the region, or when a drop reopens Asia. "No" wins when SAE's 1 point would take a country, or when Iran is safe or lost either way. Boards: yes 30 to 63%, no 27 to 49%.
-- **Points:** LIO 2.75 (3.25 + 1 - 1.5).
-- **History:** Iran and six world powers agreed the deal on 14 July 2015: limits and inspections in return for an end to nuclear-related sanctions. The United States left it on 8 May 2018 and brought its sanctions back. From July 2019 Iran went past the limits step by step.
-- **Theme:** arms, sanctions
-- **Why it is new:** a second LIO card about Iran, a battleground that stands empty today, and a second reader for Natanz Revealed.
 
 ## SAE (10 of 12 left to build)
 

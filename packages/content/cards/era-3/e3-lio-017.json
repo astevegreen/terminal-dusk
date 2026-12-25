@@ -1,0 +1,25 @@
+{
+  "id": "e3-lio-017",
+  "era": "era-3",
+  "ops": 2,
+  "affiliation": "lio",
+  "effect": [
+    { "op": "removeInfluence", "side": "sae", "country": "libya", "amount": 1 },
+    { "op": "addInfluence", "side": "lio", "country": "libya", "amount": 2 },
+    { "op": "spendPoints", "side": "lio", "amount": 1 },
+    { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
+    {
+      "op": "if",
+      "cond": { "op": "yes", "var": "v" },
+      "then": [{ "op": "moveScore", "towards": "sae", "by": 1 }],
+      "else": [{ "op": "addInfluence", "side": "sae", "country": "libya", "amount": 3 }]
+    }
+  ],
+  "text": {
+    "name": "Libya 2011",
+    "rules": "Remove 1 SAE influence from Libya. Add 2 LIO influence in Libya. LIO spends 1 point on actions. LIO chooses: Stay to rebuild? If yes, move the score track 1 step towards SAE; if no, add 3 SAE influence in Libya.",
+    "playerText": "SAE loses 1 influence in Libya, and LIO adds 2 there and gets 1 point to use. Then LIO chooses whether to stay and rebuild. Yes: the score moves 1 towards SAE. No: SAE adds 3 influence in Libya.",
+    "history": "On 17 March 2011 the UN Security Council allowed force to protect Libya's civilians. NATO's air campaign ended on 31 October, days after rebels killed the country's ruler. A second civil war broke out in 2014, with Russia, Turkey and others taking sides.",
+    "art": "art/e3-lio-017"
+  }
+}

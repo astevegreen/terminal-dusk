@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 import type { CardId, GameState, Setup, Side, Step } from "./index.ts";
 import { startProgram } from "./stack.ts";
+import { SCORING } from "./test/credibility.ts";
 import { answerYesNo, marker, markers, ruleset } from "./test/game.ts";
 import { mapSetup, testMap } from "./test/map.ts";
 import { drawn, drawsNext, game, redraws } from "./test/redraw.ts";
@@ -131,6 +132,33 @@ describe("Resilient institutions in a card's event", () => {
     expect(drawn(sae.events)).toEqual(["sae:1", "sae:4"]);
     expect(redraws(sae.events)).toEqual([redraw("sae", "sae")]);
     expect(used(sae.state, "lio")).toBe(0);
+  });
+
+  // Stuxnet (e3-lio-001) and Neptune Spear (e3-lio-002) after their draws: a 1 gives SAE something and LIO nothing.
+  const onDraw = (value: number, then: Step[], otherwise: Step[]): Step => ({
+    op: "if",
+    cond: { op: "atLeast", var: "d", value },
+    then,
+    else: otherwise,
+  });
+  const inAlpha = (side: Side, amount: number): Step => ({ op: "addInfluence", side, country: "alpha", amount });
+
+  it("Stuxnet's shape: LIO's 1 is never its best, so it is redrawn and the 4 brings LIO's influence", () => {
+    const steps = [onDraw(3, [inAlpha("lio", 3)], [{ op: "spendPoints", side: "sae", amount: 1 }])];
+    const done = event(game(), [...draw("lio", "d"), ...steps], "l1", "lio");
+    expect(drawn(done.events)).toEqual(["lio:1", "lio:4"]);
+    expect(redraws(done.events)).toEqual([redraw("lio", "lio")]);
+    expect(done.state.public.influence!.find((e) => e.country === "alpha")).toMatchObject({ lio: 5, sae: 0 });
+  });
+
+  it("Neptune Spear's shape: LIO's 1 is redrawn, and the 4 moves the score towards LIO", () => {
+    // The test map has no score track of its own: this game gets one.
+    const before = game(mapSetup({ ...testMap(), scoring: SCORING }));
+    const steps = [onDraw(4, [{ op: "moveScore", towards: "lio", by: 1 }], [inAlpha("sae", 2)])];
+    const done = event(before, [...draw("lio", "d"), ...steps], "l1", "lio");
+    expect(redraws(done.events)).toEqual([redraw("lio", "lio")]);
+    expect(done.state.public.score).toBe(before.public.score! - 1);
+    expect(done.state.public.influence).toEqual(before.public.influence);
   });
 
   it("when LIO's card makes both sides draw, only LIO's draw is redrawn, even with SAE's own redraw left", () => {

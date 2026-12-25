@@ -96,7 +96,8 @@ const shortcuts: string[] = [];
  * What an `if` says, with the two shapes the text writes more briefly than the data:
  * - "If A or B (or both), X; otherwise, Y" is "if A, X; otherwise if B, X; otherwise, Y" (e3-sae-003): pair them.
  * - "If A, the result needs to be 2 or more; otherwise, 3 or more. If it is, X; otherwise, Y" is "if A, (if 2 or
- *   more, X; otherwise, Y); otherwise, (if 3 or more, X; otherwise, Y)" (e3-lio-001): both thresholds, then X and Y.
+ *   more, X; otherwise, Y); otherwise, (if 3 or more, X; otherwise, Y)": both thresholds, then X and Y. No card of the
+ *   deck takes this one since Stuxnet's new text (#1106); a made-up card with Stuxnet's old words keeps its check.
  * Every other `if` says its condition, then its branch, then its otherwise, each in full: an `if` whose two branches
  * do the same still needs the text to say both.
  */
@@ -170,7 +171,6 @@ describe("each card's rules text gives each number to the right side, in the rig
     expect([...kinds].sort()).toEqual([
       "at least",
       "at most",
-      "discards",
       "draw",
       "escalation",
       "influence",
@@ -195,7 +195,7 @@ describe("each card's rules text gives each number to the right side, in the rig
       effectSays(c.effect);
       for (const s of new Set(shortcuts)) (takenBy[s] ??= []).push(c.id);
     }
-    expect(takenBy).toEqual({ paired: ["e2-sae-014", "e3-sae-003"], nested: ["e3-lio-001"] });
+    expect(takenBy).toEqual({ paired: ["e2-sae-014", "e3-sae-003"] });
   });
 
   it("fails a card whose text gives LIO's swing to SAE and SAE's to LIO", () => {
@@ -235,10 +235,28 @@ describe("each card's rules text gives each number to the right side, in the rig
     expect(agrees(card("e1-sae-004"), rules)).toBe(false);
   });
 
+  // A made-up card with Stuxnet's words before #1106: one draw with a threshold that a lasting tag lowers.
   it("fails a card whose text swaps its two thresholds between 'if' and 'otherwise'", () => {
-    // e3-lio-001: "the result needs to be 2 or more; otherwise, 3 or more"; the distinct-number check passes the swap.
-    const rules = edited("e3-lio-001", "2 or more; otherwise, 3 or more", "3 or more; otherwise, 2 or more");
-    expect(agrees(card("e3-lio-001"), rules)).toBe(false);
+    const spend = (side: string, amount: number) => ({ op: "spendPoints", side, amount });
+    const draw = (value: number) => ({
+      op: "if",
+      cond: { op: "atLeast", var: "d", value },
+      then: [spend("lio", 2)],
+      else: [spend("sae", 1)],
+    });
+    const effect = [
+      { op: "drawContingency", side: "lio", bind: "d" },
+      { op: "if", cond: { op: "has", marker: "programme revealed" }, then: [draw(2)], else: [draw(3)] },
+    ];
+    const made = { ...card("e1-lio-002"), effect } as unknown as Card;
+    const rules =
+      "Draw from LIO's Contingency deck. If Programme revealed is lasting, the result needs to be 2 or more; " +
+      "otherwise, 3 or more. If it is, LIO spends 2 points on actions; otherwise, SAE spends 1 point on actions.";
+    expect(agrees(made, rules)).toBe(true);
+    // The distinct-number check passes the swap.
+    expect(agrees(made, rules.replace("2 or more; otherwise, 3 or more", "3 or more; otherwise, 2 or more"))).toBe(
+      false,
+    );
   });
 
   it("fails a card whose text draws from the wrong deck, or draws in the wrong branch", () => {
@@ -251,8 +269,13 @@ describe("each card's rules text gives each number to the right side, in the rig
     expect(agrees(card("e2-lio-011"), rules.replace(yes, "If yes, $2; if no, $1"))).toBe(false);
   });
 
+  // A made-up card: no card of the deck makes a side discard since Ghost Stories left (#1106).
   it("fails a card whose text gives a discard to the wrong side", () => {
-    expect(agrees(card("e3-lio-003"), edited("e3-lio-003", "SAE discards 1 card", "LIO discards 1 card"))).toBe(false);
+    const effect = [{ op: "discardFromHand", side: "sae", count: 1 }];
+    const made = { ...card("e1-lio-002"), effect } as unknown as Card;
+    expect(agrees(made, "SAE discards 1 card at random.")).toBe(true);
+    expect(agrees(made, "LIO discards 1 card at random.")).toBe(false);
+    expect(agrees(made, "SAE discards 2 cards at random.")).toBe(false);
   });
 
   it("fails a card whose text moves an Escalation move out of its place", () => {

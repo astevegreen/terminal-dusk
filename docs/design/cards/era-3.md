@@ -1,7 +1,7 @@
 # Era 3 cards: 2008 to 2025 (the crash to today)
 
 Part of the [deck plan](deck-plan.md). Notation, rules-text templates and the wish-list codes (W1-W8) are
-defined there. Every card: LIO 10, SAE 12, neutral 8 (the plan had 13, 13 and 8; the owner removed the rest as not well known or significant enough, and their numbers stay unused; the owner then added October 7 and Gaza, Owner question 14, and three LIO cards, Owner question 52; the overhaul took Private Constellation out, whose story Defence of Kyiv takes in), plus six optional roles-only "future" cards at the
+defined there. Every card: LIO 11, SAE 12, neutral 8 (the plan had 13, 13 and 8; the owner removed the rest as not well known or significant enough, and their numbers stay unused; the owner then added October 7 and Gaza, Owner question 14, and three LIO cards, Owner question 52; the overhaul took Private Constellation out, whose story Defence of Kyiv takes in, took Ghost Stories out and added Libya 2011 and the Iran Nuclear Deal), plus six optional roles-only "future" cards at the
 end. Era string in JSON: `"era-3"` (future cards: `"future"`). Events from 2025 on name roles, not people.
 
 The card overhaul (owner, 24 Dec 2026, #1106) is changing this era's cards, a few at a time; this file describes them as
@@ -9,31 +9,30 @@ they play today. A built card has the overhaul's entry and a year in its name. T
 [overhaul-era-3.md](overhaul-era-3.md), with the approval, the boards, the yardstick and the points tally; each moves into
 this file when it is built. The six new future cards are approved too, in [overhaul-future.md](overhaul-future.md).
 
-## LIO (10)
+## LIO (11)
 
-### e3-lio-001 · Stuxnet · LIO · Ops 2 · Gamble
+### e3-lio-001 · Stuxnet 2010 · LIO · Ops 2
 
-- **Event:** A worm wrecks Iranian centrifuges; nobody admits writing it.
-- **Design:** The sabotage works (LIO 2) or the weapon escapes and everyone learns from it (SAE 1). Reads the "programme revealed" tag (Natanz Revealed, W3): if it is recorded, the sabotage works on 2 or more instead of 3 or more, as the target is known (owner, 21 Oct).
-- **Playable:** `draw lio -> d; if has "programme revealed" { if d >= 2 { spend lio 2 } else { spend sae 1 } } else { if d >= 3 { spend lio 2 } else { spend sae 1 } }`
-- **History:** The Stuxnet worm, discovered in June 2010, damaged uranium-enrichment centrifuges at Iran's Natanz plant; no government has officially acknowledged creating it.
+- **Event:** A computer worm wrecks Iranian centrifuges, and nobody admits writing it.
+- **Design:** A gamble: the sabotage opens Iran to LIO, or the weapon escapes and everyone learns from it. A target exposed earlier is easier to hit.
+- **Playable:** `draw lio -> d; if has "programme revealed" { add d +1 }; if d >= 3 { influence lio +3 in iran; spend lio 1 } else { spend sae 1 }`
+- **Card text:** Draw from LIO's deck (the World deck when SAE plays this), adding 1 if Programme revealed is lasting. 3 or more: LIO adds 3 influence in Iran and gets 1 point to use. Otherwise: SAE gets 1 point to use.
+- **Points:** LIO 2.7 (3 when it works, less 0.5 when it doesn't, and 0.2 for the tag). 3 influence take Iran when it is empty.
+- **History:** The worm was discovered in June 2010. It had damaged centrifuges that enrich uranium at Iran's Natanz plant. No government has officially said that it made the worm.
 - **Theme:** cyber · **Notion:** update `3fceb012942f8102880ce90256a71ff3`
+- **Changed:** acts on Iran. The odds and the link to Natanz Revealed stay.
 
-### e3-lio-002 · Neptune Spear · LIO · Ops 1 · Gamble
+### e3-lio-002 · Neptune Spear 2011 · LIO · Ops 1
 
-- **Event:** Helicopters cross into Pakistan at night on a 50-50 call.
-- **Design:** A real gamble: the raid succeeds (LIO 2) or fails in public (SAE 1).
-- **Playable:** `draw lio -> d; if d >= 2 { spend lio 2 } else { spend sae 1 }`
-- **History:** On 2 May 2011 US special forces raided a compound in Abbottabad, Pakistan and killed Osama bin Laden, the leader of al-Qaeda.
+- **Event:** Helicopters cross into Pakistan at night, on what looks like an even chance.
+- **Design:** LIO goes alone, an even gamble that can cost it Pakistan, or tells Pakistan first and builds trust there.
+- **Playable:** `ask lio "Go in alone?" -> v; if yes v { draw lio -> d; if d >= 4 { score lio +1; spend lio 1 place only } else { influence sae +2 in pakistan } } else { influence lio +3 in pakistan }`
+- **Card text:** LIO chooses whether to go in alone. Yes: draw from LIO's deck (the World deck when SAE plays this). 4 or more: the score moves 1 towards LIO, and LIO gets 1 point for placing influence. Otherwise: SAE adds 2 influence in Pakistan. No: LIO adds 3 influence in Pakistan.
+- **The choice (LIO):** alone +0.2 (1.85 or -1.5); tell them +2.25. "Yes" wins when Pakistan is settled either way, or when the score matters more, as on turn 10. "No" wins when 3 influence take Pakistan. Boards: yes 26 to 47%, no 26 to 53%.
+- **Points:** LIO 1.2.
+- **History:** On 2 May 2011 US special forces raided a compound in Abbottabad, Pakistan, and killed the leader of al-Qaeda. Pakistan had not been told in advance, and its parliament condemned the raid.
 - **Theme:** proxy wars, intelligence · **Notion:** update `3fceb012942f81cda0dcd8e4014b8076`
-
-### e3-lio-003 · Ghost Stories · LIO · Ops 2 · Split (LIO)
-
-- **Event:** Ten Russian sleeper agents are arrested in American suburbs.
-- **Design:** LIO 2; LIO may trade them for its own people on a Vienna runway (LIO sees SAE's hand, and each side 1 at turn end) or jail them (SAE discards 1 card at random).
-- **Playable:** `spend lio 2; ask lio "Trade them?" -> v; if yes v { show sae; on turnEnd { spend lio 1; spend sae 1 } } else { discard sae 1 }`
-- **History:** On 27 June 2010 the FBI arrested ten Russian agents who had lived under false identities in the United States; on 9 July 2010 they were exchanged in Vienna for four people held in Russia.
-- **Theme:** gray-zone, intelligence · **Notion:** update `3fceb012942f81a58fe9f2ed14425fa7`
+- **Changed:** it was a plain draw. Now LIO chooses the risk, and Pakistan is at stake.
 
 ### e3-lio-006 · Chip Chokepoint 2022 · LIO · Ops 3
 
@@ -101,6 +100,30 @@ this file when it is built. The six new future cards are approved too, in [overh
 - **Playable:** `spend lio 2; if has "proxy war" { spend sae 1 }`
 - **History:** The Islamic State group took Mosul in June 2014 and declared a caliphate. A US-led coalition formed that September backed the forces that retook Mosul in July 2017 and Raqqa in October 2017; its last territory, Baghuz in Syria, fell on 23 March 2019.
 - **Theme:** proxy wars, alliances · **Notion:** create
+
+### e3-lio-017 · Libya 2011 · LIO · Ops 2 · new
+
+- **Event:** Seven months of air strikes help topple a dictator; the country then comes apart.
+- **Design:** A quick win with a long cost: LIO stays and is blamed for it, or leaves and SAE moves in.
+- **Playable:** `influence sae -1 in libya; influence lio +2 in libya; spend lio 1; ask lio "Stay to rebuild?" -> v; if yes v { score sae +1 } else { influence sae +3 in libya }`
+- **Card text:** SAE loses 1 influence in Libya, and LIO adds 2 there and gets 1 point to use. Then LIO chooses whether to stay and rebuild. Yes: the score moves 1 towards SAE. No: SAE adds 3 influence in Libya.
+- **The choice (LIO):** stay -1; leave -3 on paper, but less where LIO already stands strong in Libya or SAE would only waste influence. "Yes" wins when Libya decides the region. "No" wins when LIO can hold or spare Libya, or when SAE stands near its end of the track. Boards: yes 34 to 51%, no 49 to 66%.
+- **Points:** LIO 1.9 (2 + 0.35 + 1.5 - 2).
+- **History:** On 17 March 2011 the UN Security Council allowed force to protect Libya's civilians. NATO's air campaign ended on 31 October, days after rebels killed the country's ruler. A second civil war broke out in 2014, with Russia, Turkey and others taking sides.
+- **Theme:** proxy wars · **Notion:** create
+- **Why it is new:** the only card about the 2011 war. Libya Disarms in Era 2 is the peaceful win that this one follows.
+
+### e3-lio-018 · Iran Nuclear Deal 2015 · LIO · Ops 3 · new
+
+- **Event:** Iran limits its nuclear work and nuclear sanctions end; three years later Washington walks out.
+- **Design:** The deal opens Iran and wins respect. LIO keeps to it, which calms the world and pays Iran's friends, or walks away for a quick point and loses its grip.
+- **Playable:** `influence lio +3 in iran; if has "programme revealed" { influence lio +1 in iran }; score lio +1; ask lio "Keep the deal?" -> v; if yes v { escalate -1; spend sae 1 place only } else { influence sae +3 in iran; spend lio 1 place only }`
+- **Card text:** LIO adds 3 influence in Iran (4 if Programme revealed is lasting), and the score moves 1 towards LIO. LIO chooses whether to keep the deal. Yes: Escalation drops by 1, and SAE gets 1 point for placing influence. No: SAE adds 3 influence in Iran, and LIO gets 1 point for placing.
+- **The choice (LIO):** keep -0.85, and Iran stays LIO's; walk -2.15 (0.85, less 3). "Yes" wins when Iran is LIO's way into the region, or when a drop reopens Asia. "No" wins when SAE's 1 point would take a country, or when Iran is safe or lost either way. Boards: yes 30 to 63%, no 27 to 49%.
+- **Points:** LIO 2.75 (3.25 + 1 - 1.5).
+- **History:** Iran and six world powers agreed the deal on 14 July 2015: limits and inspections in return for an end to nuclear-related sanctions. The United States left it on 8 May 2018 and brought its sanctions back. From July 2019 Iran went past the limits step by step.
+- **Theme:** arms, sanctions · **Notion:** create
+- **Why it is new:** a second LIO card about Iran, a battleground that stands empty today, and a second reader for Natanz Revealed.
 
 ## SAE (12)
 
@@ -332,7 +355,7 @@ and Hormuz Closed 2026. Ops: 2, 1 per side; neutral 2, 1.
 
 ## Stage 4 build notes
 
-All 30 Era 3 cards are built as `packages/content/cards/era-3/<id>.json` and the 6 future cards as
+All 31 Era 3 cards are built as `packages/content/cards/era-3/<id>.json` and the 6 future cards as
 `packages/content/cards/future/<id>.json`, each with a test that plays it in the real engine and checks every branch.
 The JSON follows the "Playable" line of each card one-for-one; no card was built weaker than planned. The rules text
 of each file is written from the JSON.
@@ -346,7 +369,7 @@ of each file is written from the JSON.
   are shuffled into the draw pile then, and the turn-start refill draws them into hands (question 27).
 - **Future cards:** era string `future`, folder `cards/future/`, ids `ef-...` (the plan's choice). Roles only; their
   history notes describe a trend or a dated event, not a named person. Wired in `futureFiles.ts`.
-- **Ruleset:** the first-deck ruleset now holds 94 cards (Eras 1 to 3 and the future cards).
+- **Ruleset:** the first-deck ruleset now holds 95 cards (Eras 1 to 3 and the future cards).
 - **Ops 4 cards:** the five Ops 4 cards (End of the Soviet Union, which took Desert Storm Coalition's place,
   Handover of Hong Kong, Big Bang Enlargement 2004,
   Olympic Summer 2008, Full-Scale Invasion) are now once-only (wish W6, R13): if a card's event happens, it is removed

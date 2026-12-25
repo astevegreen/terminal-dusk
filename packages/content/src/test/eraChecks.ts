@@ -50,6 +50,7 @@ export const REMOVED_CARDS: readonly string[] = [
   "e2-sae-006",
   "e2-sae-009",
   "e2-sae-010", // Peace Mission 2005: out of the overhauled deck (#1106)
+  "e3-lio-003", // Ghost Stories: out of the overhauled deck (#1106)
   "e3-lio-004",
   "e3-lio-005",
   "e3-lio-007",
@@ -69,6 +70,9 @@ export const ADDED_CARDS: readonly string[] = [
   "e3-lio-014", // Defence of Kyiv
   "e3-lio-015", // Revolution of Dignity
   "e3-lio-016", // Fall of the Caliphate
+  // And the new Era 3 cards (#1106):
+  "e3-lio-017", // Libya 2011
+  "e3-lio-018", // Iran Nuclear Deal
   // The owner approved the new Era 1 cards on 24 Dec 2026 (#1106):
   "e1-lio-015", // Kosovo War
   "e1-lio-016", // Cuba's Special Period

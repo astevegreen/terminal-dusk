@@ -2,8 +2,7 @@
 // (rulesWording.test.ts) check the wording's form; this one reads the numbers out of the text (points spent, Ops
 // swings and their floor, Contingency thresholds, Escalation moves, cards discarded) and compares them with the
 // numbers in the effect, so a card whose text and data disagree fails here. It compares the distinct numbers of each
-// kind, not how often each appears: the text states a spend once where the data repeats it in two branches (e3-lio-001
-// spends 2 or 1 under either threshold), and repeats "never below 1" or says it once for two swings.
+// kind, not how often each appears: the text states a spend once where the data repeats it in two branches, and repeats "never below 1" or says it once for two swings.
 // rulesInOrder.test.ts ties each of these numbers to its side and branch, in the order the text says them.
 import { describe, expect, it } from "vitest";
 import { FIRST_DECK_CARDS } from "./firstDeckRules.ts";
@@ -13,6 +12,17 @@ type Step = Record<string, unknown>;
 
 /** Cards left out of a check because their text and data disagree; each is a design question on #584. */
 const DISAGREE: Record<string, readonly string[]> = {};
+
+/**
+ * A made-up card that makes a side discard, so that check still reads a number: no card of the deck does since Ghost
+ * Stories left (#1106).
+ */
+const DISCARDS = {
+  id: "made-up discard",
+  effect: [{ op: "discardFromHand", side: "sae", count: 1 }],
+  text: { rules: "SAE discards 1 card at random." },
+} as unknown as Card;
+const CARDS: readonly Card[] = [...FIRST_DECK_CARDS, DISCARDS];
 
 /** Every object inside `value` (a card's effect), in document order. */
 function steps(value: unknown, out: Step[] = []): Step[] {
@@ -84,7 +94,7 @@ const CHECKS: { name: string; text: (rules: string) => number[]; effect: (card: 
 describe("each card's rules text states the numbers its effect uses", () => {
   it.each(CHECKS.map((check) => [check.name, check] as const))("%s", (name, check) => {
     let checked = 0;
-    for (const card of FIRST_DECK_CARDS) {
+    for (const card of CARDS) {
       if (DISAGREE[card.id]?.includes(name) === true) continue;
       expect(check.text(card.text.rules), `${card.id}: ${card.text.rules}`).toEqual(check.effect(card));
       if (check.effect(card).length > 0) checked++;
@@ -96,7 +106,7 @@ describe("each card's rules text states the numbers its effect uses", () => {
   it.each(CHECKS.map((check) => [check.name, check] as const))(
     "%s: a card whose text says a different number fails the check",
     (name, check) => {
-      const card = FIRST_DECK_CARDS.find((c) => check.effect(c).length > 0 && DISAGREE[c.id]?.includes(name) !== true)!;
+      const card = CARDS.find((c) => check.effect(c).length > 0 && DISAGREE[c.id]?.includes(name) !== true)!;
       const wrong = card.text.rules.replaceAll(/\d+/g, (n) => String(Number(n) + 10));
       expect(check.text(wrong), card.id).not.toEqual(check.effect(card));
     },

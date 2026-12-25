@@ -141,9 +141,20 @@ describe("the two lines of the new Era 2 cards", () => {
 /** [card, its Yes line, its No line], for the new Era 3 cards that ask one side and have no labels of their own. */
 const ERA_3_LINES: readonly (readonly [string, string, string])[] = [
   [
+    "e3-lio-002",
+    "Draw from LIO's Contingency deck, then if the result is 4 or more, move the score track 1 step towards LIO, then LIO spends 1 point placing influence; otherwise, add 2 SAE influence in Pakistan.",
+    "Add 3 LIO influence in Pakistan.",
+  ],
+  [
     "e3-lio-006",
     "LIO spends 2 points placing influence, then move the score track 1 step towards LIO.",
     "LIO spends 3 points on one action.",
+  ],
+  ["e3-lio-017", "Move the score track 1 step towards SAE.", "Add 3 SAE influence in Libya."],
+  [
+    "e3-lio-018",
+    "Lower Escalation by 1, then SAE spends 1 point placing influence.",
+    "Add 3 SAE influence in Iran, then LIO spends 1 point placing influence.",
   ],
   [
     "e3-neu-003",

@@ -131,6 +131,19 @@ const ROWS: readonly (readonly [string, Side, string, string])[] = [
   ["e2-neu-009", "lio", ...MUMBAI("LIO", "SAE")],
   ["e2-neu-009", "sae", ...MUMBAI("SAE", "LIO")],
   ["e3-lio-015", "sae", "Add 2 SAE influence in Ukraine.", "Add 2 SAE influence in Crimea."],
+  [
+    "e3-lio-002",
+    "lio",
+    "Draw from LIO's Contingency deck, then if the result is 4 or more, move the score track 1 step towards LIO, then LIO spends 1 point placing influence; otherwise, add 2 SAE influence in Pakistan.",
+    "Add 3 LIO influence in Pakistan.",
+  ],
+  ["e3-lio-017", "lio", "Move the score track 1 step towards SAE.", "Add 3 SAE influence in Libya."],
+  [
+    "e3-lio-018",
+    "lio",
+    "Lower Escalation by 1, then SAE spends 1 point placing influence.",
+    "Add 3 SAE influence in Iran, then LIO spends 1 point placing influence.",
+  ],
 ];
 
 /** The line without its "(you)" and "(your rival)" marks. */
@@ -233,7 +246,10 @@ describe("answerLines: the nine cards that had a bare Yes and No", () => {
   it("says no worth for points for placing influence given at the turn's end", () => {
     // Said before the spend, for the rest of the sentence; or after it.
     expect(under("e1-neu-008", "lio").yes).not.toContain("worth");
-    expect(under("e3-lio-003", "lio").yes).not.toContain("worth");
+    // Ghost Stories' old Yes, with both spends after the turn's end is named; the card left the deck (#1106).
+    const both =
+      "SAE's hand is shown to LIO (you), then at the end of this turn, LIO (you) spends 1 point placing influence, then SAE (your rival) spends 1 point placing influence.";
+    expect(worthNow(both, "lio", { modifiers: [more], together: false })).toBe(both);
     expect(under("e3-neu-001", "lio").no).not.toContain("worth");
     // The spend at once before it still says its worth.
     expect(under("e2-lio-004", "lio").yes).toBe(
