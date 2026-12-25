@@ -153,7 +153,7 @@ export function CodexScreen({ owns, checking, onBack }: Readonly<CodexScreenProp
         <div key={shown?.card} className="codex-detail">
           <p className="codex-era">{firstDeckEraName(era)}</p>
           {!owns && !checking && era !== FREE_ERA && (
-            <p className="codex-note">Full Game card. You can read it here.</p>
+            <p className="codex-note">Full Game {shownEvent === undefined ? "card" : "event"}. You can read it here.</p>
           )}
           {shown && (
             <section className="codex-face" data-side={shown.side} aria-label={shown.name}>

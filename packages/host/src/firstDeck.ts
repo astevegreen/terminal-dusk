@@ -125,8 +125,8 @@ const SIDE_ANSWERS = new Map(
 );
 
 /**
- * A first-deck card's own Yes and No labels for `side` (#821): that side's own where the card asks each side its own
- * question (#1106), else the card's one pair; with {side} (who answers) and {rival} in them for the app to fill.
+ * A first-deck card's own Yes and No labels for `side` (#821): that side's own where the card has them (a question
+ * each, or one shared question whose answers differ by side, #1106), else the card's one pair; with {side} (who answers) and {rival} in them for the app to fill.
  * Undefined for a card with none. Display data only.
  */
 export const firstDeckCardAnswers = (id: CardId, side: Side): { yes: string; no: string } | undefined =>

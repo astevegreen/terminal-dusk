@@ -45,7 +45,8 @@ describe("every shipped card, which all ask one question (#1106)", () => {
   it.each(["lio", "sae", undefined] as const)("reads the same to %s as before", (side) => {
     for (const card of FIRST_DECK_CARDS) {
       expect(firstDeckCardQuestion(card.id, side), card.id).toBe(oneQuestion(card.text.rules));
-      if (side !== undefined) expect(firstDeckCardAnswers(card.id, side), card.id).toEqual(card.text.answers);
+      const own = side === undefined ? undefined : (card.text.sideAnswers?.[side] ?? card.text.answers);
+      if (side !== undefined) expect(firstDeckCardAnswers(card.id, side), card.id).toEqual(own);
     }
   });
 });

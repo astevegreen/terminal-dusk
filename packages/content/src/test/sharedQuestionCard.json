@@ -1,0 +1,45 @@
+{
+  "id": "test-shared-question",
+  "era": "era-1",
+  "ops": 2,
+  "affiliation": "neutral",
+  "effect": [
+    { "op": "choose", "who": "both", "decision": { "kind": "yesNo" }, "bind": "v" },
+    {
+      "op": "if",
+      "cond": { "op": "yes", "var": "v", "side": "lio" },
+      "then": [
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v", "side": "sae" },
+          "then": [{ "op": "moveScore", "towards": "lio", "by": 1 }],
+          "else": [{ "op": "spendPoints", "side": "sae", "amount": 1 }]
+        }
+      ],
+      "else": [
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v", "side": "sae" },
+          "then": [{ "op": "spendPoints", "side": "sae", "amount": 2 }],
+          "else": [{ "op": "spendPoints", "side": "lio", "amount": 1 }]
+        }
+      ]
+    }
+  ],
+  "text": {
+    "name": "Test Reactor",
+    "rules": "Each side chooses: Press on? If LIO says yes, (if SAE says yes, move the score track 1 step towards LIO; otherwise, SAE spends 1 point on actions); otherwise, (if SAE says yes, SAE spends 2 points on one action; otherwise, LIO spends 1 point on actions).",
+    "sideAnswers": {
+      "lio": {
+        "yes": "If {rival} presses on too, the score moves 1 towards {side}. If not, {rival} spends 1 point on actions.",
+        "no": "If {rival} presses on, {rival} spends 2 points on one action. If not, {side} spends 1 point on actions."
+      },
+      "sae": {
+        "yes": "If {rival} presses on too, the score moves 1 towards {rival}. If not, {side} spends 2 points on one action.",
+        "no": "If {rival} presses on, {side} spends 1 point on actions. If not, {rival} spends 1 point on actions."
+      }
+    },
+    "history": "A made-up card for tests.",
+    "art": "art/test-shared-question"
+  }
+}
