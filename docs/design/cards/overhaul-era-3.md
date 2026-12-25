@@ -1,11 +1,20 @@
-Proposal, not a rule
+# The new Era 3 cards: approved, not built yet
 
-# Era 3's cards, redrafted: 2008 to 2025
+**Approved by the owner on 24 December 2026, in chat:** "Approve all 31". The question was: "Do you approve the 31 Era 3 cards
+as listed?" It came with the table of all 31, and said that 26 of them name countries, that The Leaks changed after the second
+critic saw it, and that no balance run over whole games has been done.
 
-All 31 Era 3 cards of the card overhaul (#1106), for the owner to approve as a whole. Nothing here is built. The owner's
-answers and the roster are in [overhaul.md](../../design/cards/overhaul.md); the cards the game has today are in
-[era-3.md](../../design/cards/era-3.md). It follows the approved [Era 1 specs](../../design/cards/overhaul-era-1.md) and
-the approved Era 2 specs (#1271).
+Part of the card overhaul (#1106): the owner's answers and the roster are in [overhaul.md](overhaul.md).
+[era-3.md](era-3.md) describes the cards the game has today. Each building batch moves its own cards from here into that
+file, so that file always matches the game. The cards use the same yardstick as [Era 1's](overhaul-era-1.md), and read tags of
+Eras 1 and [2](overhaul-era-2.md).
+
+**What is not known yet:**
+
+- **The balance in play.** No balance run has been made; the figures here are on paper and on single boards.
+- **The Leaks in its last version** was run on the same boards as the rest, but no critic has read it.
+- **The sides after two turns of the new cards.** The writer's boards and the second critic's disagree: see
+  [Points tally](#points-tally).
 
 ## The era at a glance
 
@@ -44,7 +53,7 @@ spending for the best result. What matters for the cards:
   and in amounts that can take the country. The new Era 1 and 2 cards will fill some of them.
 - **The tech marker stayed at parity** in nearly every game.
 - **The changed cards were run again** on 125 new games (turns 7 to 10), and on the same boards after two more turns
-  with this draft's own events. No answer is better on 85% of the boards under all three ways of valuing them.
+  with these cards' own events. No answer is better on 85% of the boards under all three ways of valuing them.
 - **Era 3 is scored once, at the end of turn 10.** Influence placed early has time to be answered.
 
 ## How the points are counted
@@ -81,7 +90,7 @@ two sides counts. Each sum is the average gain of one side over the other. The y
 
 ## Notation
 
-The **Playable** line uses the notation of [deck-plan.md](../../design/cards/deck-plan.md) and the new steps:
+The **Playable** line uses the notation of [deck-plan.md](deck-plan.md) and the new steps:
 
 | Notation                                  | Means                                                                  |
 | ----------------------------------------- | ---------------------------------------------------------------------- |
@@ -494,15 +503,15 @@ choices have one; in the new deck the two answers are averaged.
 - **On today's boards the sides are close.** As lead cards on turns 7 to 9, LIO's eleven events come to 18.0, 16.7 and
   15.6 points in all, and SAE's twelve to 18.5, 16.6 and 15.9, over the three ways of valuing a board. On turn 10 SAE is
   ahead by 0.4 to 0.9.
-- **After two turns of the new cards** the picture is less sure: these boards put LIO ahead by 1.5 to 2.2, while the
+- **After two turns of the new cards** the picture is less sure: the writer's boards put LIO ahead by 1.5 to 2.2, while the
   second critic's, made in the same way, had the sides within 0.5 of each other. A balance run has to settle it.
 - **On paper SAE is ahead by 3.9** in all, as it has one card more, which is the agreed list. The average card is about
   even. The yardstick adds up to about twice the boards, for both sides, because it also counts influence that lands
   where it changes nothing.
 - **The neutral cards** together lean 0.1 to 0.5 to LIO on turns 7 to 9, are even on turn 10, and lean 1.0 to 1.3 to LIO
   on the boards with the new cards.
-- **Watch first in the balance run:** Iran Nuclear Deal and Eurozone Crisis. As later plays they are mostly worth less
-  than the card's own points.
+- **Watch first in the balance run:** Iran Nuclear Deal and Eurozone Crisis, which as later plays are mostly worth less
+  than the card's own points, and The Leaks, whose last version no critic has read.
 - **Six of LIO's eleven cards act in the Middle East and North Africa,** and none south of the Sahara. A balance run
   should watch that region.
 - This is arithmetic, not play. A balance run has to confirm it, and long runs wait until the rules are locked in.
@@ -518,8 +527,8 @@ choices have one; in the new deck the two answers are averaged.
 | Sub-Saharan Africa              | Nigeria, South Africa                                   | Coups in the Sahel, BRICS                                                                                                                                                            |
 | The Americas                    | Brazil, Mexico, Venezuela                               | BRICS, The Leaks, Tariff Shock, Migration Crises                                                                                                                                     |
 
-26 of the 31 cards name a country, more than the "about half" of the owner's answer 10. The agreed events are mostly
-about one place, and influence there is what makes them differ from one another.
+26 of the 31 cards name a country, more than the "about half" of the owner's answer 10; the owner accepted that with the
+cards. The agreed events are mostly about one place, and influence there is what makes them differ from one another.
 
 ## Links between the eras
 
