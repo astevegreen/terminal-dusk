@@ -13,6 +13,12 @@ export const speedRuleset: Ruleset = withCards(
     { op: "removeInfluence", side: "lio", country: "charlie", amount: 1 },
     spend("sae", 2, { in: { countries: ["charlie", "delta", "echo"] } }),
   ]),
-  sideCard("l3", 2, [spend("lio", 3, { placeOnly: true, oncePerCountry: true })]),
-  sideCard("s3", 2, [spend("sae", 2, { in: { regions: ["north", "south"] }, placeOnly: true, flatCost: true })]),
+  sideCard("l3", 2, [
+    { op: "moveScore", towards: "lio", by: 1 },
+    spend("lio", 3, { placeOnly: true, oncePerCountry: true }),
+  ]),
+  sideCard("s3", 2, [
+    { op: "moveScore", towards: "sae", by: 1 },
+    spend("sae", 2, { in: { regions: ["north", "south"] }, placeOnly: true, flatCost: true }),
+  ]),
 );

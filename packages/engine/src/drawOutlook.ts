@@ -76,8 +76,8 @@ function together(worths: readonly Worth[]): Worth {
   return others.every((w) => w === first) ? first : "unknown";
 }
 
-/** What `step` does for `side`: points spent, and influence added, are good for their side, influence removed is bad for
- *  its side, and a cheaper or dearer spend goes by its sign. */
+/** What `step` does for `side`: points spent, influence added and a score move are good for their side, influence removed
+ *  is bad for its side, and a cheaper or dearer spend goes by its sign. */
 function worth(step: Step, side: Side): Worth {
   const forSide = (who: Side, good: boolean): Worth => ((who === side) === good ? "good" : "bad");
   switch (step.op) {
@@ -86,6 +86,8 @@ function worth(step: Step, side: Side): Worth {
       return forSide(step.side, true);
     case "removeInfluence":
       return forSide(step.side, false);
+    case "moveScore":
+      return forSide(step.towards, true);
     case "modifier": {
       const { side: who, add } = step.mod;
       if (who === "both") return "unknown";

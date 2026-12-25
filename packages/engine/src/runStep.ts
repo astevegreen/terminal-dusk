@@ -7,6 +7,7 @@ import { newDecision, newGroup } from "./decisions.ts";
 import { runDiscard } from "./discardChoice.ts";
 import { runEscalate } from "./escalateStep.ts";
 import { runInfluence } from "./influenceStep.ts";
+import { runMoveScore } from "./moveScoreStep.ts";
 import { revealHand } from "./knowledge.ts";
 import { keepMarker } from "./markers.ts";
 import { startModifier } from "./modifiers.ts";
@@ -67,6 +68,12 @@ export function runStep(state: GameState, frame: Frame, step: Step, events: Game
     case "addInfluence":
     case "removeInfluence": {
       const error = runInfluence(state, step, programFrame(state.public.stack), events);
+      if (error !== null) return error;
+      frame.next += 1;
+      return "ran";
+    }
+    case "moveScore": {
+      const error = runMoveScore(state, step, programFrame(state.public.stack), events);
       if (error !== null) return error;
       frame.next += 1;
       return "ran";

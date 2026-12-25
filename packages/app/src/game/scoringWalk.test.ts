@@ -42,6 +42,13 @@ describe("scoringBatch", () => {
     expect(scoringBatch([moved(0, 1), scored("west", 2, 2)])?.track).toBeNull();
   });
 
+  it("leaves out a card's own move of the score, the next turn's in the same frame (#1106)", () => {
+    const card: GameEvent = { ...(moved(-3, -2) as object), source: "s1", by: "sae" } as GameEvent;
+    const batch = scoringBatch([scored("west", 5, 2), moved(0, -3), card]);
+    expect(batch?.track).toEqual({ from: 0, to: -3 });
+    expect(scoringBatch([scored("west", 2, 2), card])?.track).toBeNull();
+  });
+
   it("has no track move when the track never moved", () => {
     expect(scoringBatch([scored("west", 2, 2)])?.track).toBeNull();
   });

@@ -166,6 +166,8 @@ Steps that change something by a fixed amount, with no choice and no points (#11
   never counts for Credibility.
 - `influence sae -1 in ukraine`: `{ "op": "removeInfluence", "side": "sae", "country": "ukraine", "amount": 1 }`. SAE's
   influence there drops by 1; it stops at 0. The amount is written as 1 or more in both steps.
+- `score lio +1`: `{ "op": "moveScore", "towards": "lio", "by": 1 }`. The score track moves 1 step towards LIO; `by` is 1
+  or 2, usually 1 (owner, 24 Dec 2026). Reaching a side's end wins the game at once, so the card's later steps don't run.
 
 Rules-text templates (the rules text says exactly what the JSON does; one sentence per step, in order):
 
@@ -181,6 +183,7 @@ Rules-text templates (the rules text says exactly what the JSON does; one senten
   `flat cost`: _, at no added cost where SAE is in control_.
 - `influence lio +2 in poland`: _Add 2 LIO influence in Poland._ / `influence sae -1 in ukraine`: _Remove 1 SAE influence
   from Ukraine._ (`packages/content/src/test/fixedWords.ts`)
+- `score lio +1`: _Move the score track 1 step towards LIO._ (`+2`: _2 steps_; `packages/content/src/test/scoreWords.ts`)
 - `draw lio -> d`: _Draw from LIO's Contingency deck._ then _If the result is 4 or more, ...; otherwise ..._
 - `add d +1`: _Add 1 to the result._
 - `ask lio "Q?"`: _LIO chooses: Q If yes, ... If no, ..._ / `ask both`: _Each side chooses: Q LIO, yes: ...; no: ... SAE, yes: ...; no: ..._
@@ -208,6 +211,8 @@ and Escalation moves (`packages/content/src/playerText.test.ts` checks them). It
   forms of the approved Era 1 cards read too (`packages/content/src/test/fixedSaid.ts`): _LIO adds 2 influence in Ukraine
   and 1 in Kazakhstan_, _1 each in Estonia and Georgia_, _adds 3 there_, _adds 1 more_, _loses 2 influence in Serbia (or
   all it has)_, _each side adds_, and, for the side that played or chose, _it adds_ or _that side adds_.
+- A move of the score: _The score moves 1 towards LIO._ / by who played it, _The score moves 2 towards LIO (1 when SAE
+  plays this)._ / on a card that asks both sides, _Only one ratifies: the score moves 1 towards it._
 - A choice: _SAE chooses whether to protest._ then _Yes: ... No: ..._; a choice for both sides: _Both sides secretly
   choose whether to ratify._ A step after the answers that happens whatever the answer starts _Either way,_ (or
   _Whatever the draw,_ after a draw, _Whoever plays this,_ after a _When LIO plays this:_ step), so it never reads as

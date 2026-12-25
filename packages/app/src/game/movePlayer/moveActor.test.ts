@@ -1,7 +1,7 @@
 // Who acted (#892): a draw's or a shown hand's `side` is not the actor, so a move that ends with one is still its own side's.
 import type { GameEvent } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
-import { actedBy, actor, actorAt, firstActor } from "./moveActor.ts";
+import { actedBy, actor, actorAt, firstActor, isMove, madeByCard } from "./moveActor.ts";
 
 const spent: GameEvent = { kind: "pointsSpent", visibility: "public", side: "sae", amount: 2 };
 
@@ -43,6 +43,20 @@ describe("actor", () => {
     expect(actor([spent, mine])).toBe("sae");
     expect(firstActor([mine, spent])).toBe("sae");
     expect(actorAt([spent, mine], 1)).toBe("lio");
+  });
+
+  it("is the side whose card moved the score, and nobody for a scoring's, a crisis's or a Credibility gap's move", () => {
+    const other: GameEvent = { kind: "scoreChanged", visibility: "public", from: 0, to: 1 };
+    expect(actedBy(other)).toBeUndefined();
+    expect(madeByCard(other)).toBe(false);
+    expect(isMove(other)).toBe(false);
+    const cards: GameEvent = { ...other, source: "l4", by: "lio" };
+    expect(actedBy(cards)).toBe("lio");
+    expect(isMove(cards)).toBe(true);
+    // Nobody chose it, as with a change of influence.
+    expect(actor([spent, cards])).toBe("sae");
+    expect(firstActor([cards, spent])).toBe("sae");
+    expect(actorAt([spent, cards], 1)).toBe("lio");
   });
 
   it("is nothing when only draws and hands name a side", () => {

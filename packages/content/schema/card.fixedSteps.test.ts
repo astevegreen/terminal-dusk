@@ -1,5 +1,5 @@
-// #1106, plan step 3c: the card schema's fixed changes of influence. A card may only name countries of the six-region
-// map, and a slip is refused with the name it got wrong.
+// #1106, plan steps 3c and 3d: the card schema's fixed changes of influence and moves of the score. A card may only name
+// countries of the six-region map, and a slip is refused with the name it got wrong.
 import { describe, expect, it } from "vitest";
 import { issuesOf, lioCard, yesNo } from "./test/cards.ts";
 
@@ -33,6 +33,29 @@ describe.each(["addInfluence", "removeInfluence"])("card schema: an %s step", (o
     ["both sides", { side: "both" }],
     ["the side that played it", { side: "player" }],
     ["a key it doesn't have", { points: 1 }],
+  ])("refuses %s", (_, fields) => {
+    for (const issues of issuesWith(step(fields))) expect(issues).not.toEqual([]);
+  });
+});
+
+describe("card schema: a moveScore step", () => {
+  const step = (fields: object = {}) => ({ op: "moveScore", towards: "lio", by: 1, ...fields });
+
+  it("accepts 1 or 2 steps towards a side", () => {
+    expect(issuesWith(step())).toEqual([[], []]);
+    expect(issuesWith(step({ towards: "sae", by: 2 }))).toEqual([[], []]);
+  });
+
+  it.each([0, 3, -1, 1.5, "1"])("refuses %s steps, saying what it takes", (by) => {
+    for (const issues of issuesWith(step({ by }))) {
+      expect(issues).toEqual(["by: A card moves the score track 1 or 2 steps."]);
+    }
+  });
+
+  it.each<[string, object]>([
+    ["both sides", { towards: "both" }],
+    ["the side that played it", { towards: "player" }],
+    ["a key it doesn't have", { side: "lio" }],
   ])("refuses %s", (_, fields) => {
     for (const issues of issuesWith(step(fields))) expect(issues).not.toEqual([]);
   });

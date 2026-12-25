@@ -120,6 +120,12 @@ describe("oneIsBest: whether a 1 is at least as good for the side as any other n
     expect(best(change("removeInfluence", "sae"))).toBe(false);
   });
 
+  it("a move of the score is good for the side it goes towards", () => {
+    const move = (towards: Side): Step[] => [atLeast("d", 3, [{ op: "moveScore", towards, by: 1 }])];
+    expect(best(move("sae"))).toBe(true);
+    expect(best(move("lio"))).toBe(false);
+  });
+
   it("anything it cannot weigh counts as not best, so the redraw happens as before", () => {
     expect(oneIsBest(game(), "lio", "lio", undefined, SARS_HIDES, none)).toBe(false);
     expect(best([marker("drew", "d")])).toBe(false);

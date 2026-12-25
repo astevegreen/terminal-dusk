@@ -6,7 +6,7 @@ import type { CardId, CountryId, GameEvent, PlayUse, Side, Viewer } from "@termi
 import { SIDE_NAME } from "../../displayText.ts";
 import type { GameNames } from "../../displayText.ts";
 import { logLine } from "../../eventPresentation.ts";
-import { MOVE_KINDS, actedBy, actor, chosen } from "./moveActor.ts";
+import { actedBy, actor, isMove, madeByCard } from "./moveActor.ts";
 import { same } from "./moveCause.ts";
 
 const other = (side: Side): Side => (side === "lio" ? "sae" : "lio");
@@ -28,13 +28,8 @@ function changeText(changes: readonly [Side, number][]): string {
   return made.map(([side, amount]) => `${SIDE_NAME[side]} ${amount > 0 ? "+" : "-"}${Math.abs(amount)}`).join(", ");
 }
 
-/** The events told in the game log's own words: a draw, and what a card did beyond the points it gave. */
-const TOLD: ReadonlySet<GameEvent["kind"]> = new Set([
-  "contingencyDrawn",
-  "techRaceAttempted",
-  "cardsDiscarded",
-  "influenceChanged",
-]);
+/** The events told in the game log's own words, beside what a card did with nobody choosing (madeByCard). */
+const TOLD: ReadonlySet<GameEvent["kind"]> = new Set(["contingencyDrawn", "techRaceAttempted", "cardsDiscarded"]);
 
 /** How many draws each result settles: its own line tells them, so the draws have none. */
 const DRAWS_FOR: Partial<Record<GameEvent["kind"], number>> = {
@@ -76,7 +71,7 @@ function eventLine(event: GameEvent, side: Side, names: GameNames): string | nul
   }
   // What the crisis then did is in the log; the recap only names the draw.
   if (event.kind === "escalationCrisis") return `Crisis: ${SIDE_NAME[event.side]} drew ${event.value}.`;
-  return TOLD.has(event.kind) ? logLine(event, names) : null;
+  return TOLD.has(event.kind) || madeByCard(event) ? logLine(event, names) : null;
 }
 
 const possessive = (name: string): string => (name.endsWith("s") ? `${name}'` : `${name}'s`);
@@ -193,12 +188,12 @@ export function moveSummary(
   ownPlay = false,
   causes: Causes = new Map(),
 ): string[] | null {
-  // The rival's lead card that only changes influence can run in the frame that ends the viewer's own lead.
-  const lead = events.findIndex((event) => event.kind === "influenceChanged" && causes.get(event)?.kind === "lead");
+  // The rival's lead card that asks nobody anything can run in the frame that ends the viewer's own lead.
+  const lead = events.findIndex((event) => madeByCard(event) && causes.get(event)?.kind === "lead");
   // The viewer's own last action can come with the rival's answer: the rival's move starts at the card it played.
   const answer = events.findIndex((event) => event.kind === "cardPlayed" && event.side !== viewer);
-  // What a card of the viewer's changed with nobody choosing is no action of theirs: it starts and ends no move.
-  const makesMove = (event: GameEvent) => MOVE_KINDS.has(event.kind) && (chosen(event) || actedBy(event) !== viewer);
+  // What a card of the viewer's did with nobody choosing is no action of theirs: it starts and ends no move.
+  const makesMove = (event: GameEvent) => isMove(event) && (!madeByCard(event) || actedBy(event) !== viewer);
   const own = events.findIndex((event) => makesMove(event) && actedBy(event) === viewer);
   const starts = Math.min(...[lead, answer].filter((at) => at > own));
   const after = own >= 0 && starts < Infinity;

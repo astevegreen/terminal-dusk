@@ -10,6 +10,7 @@ import { legalAnswers, pendingFor } from "./decisions.ts";
 import { nextInt, seedRng } from "./rng.ts";
 import type { RngState } from "./rng.ts";
 import { seedHash } from "./sha256.ts";
+import { SCORING } from "./test/credibility.ts";
 import { mapSetup, testMap } from "./test/map.ts";
 import { speedRuleset as ruleset } from "./test/speedCards.ts";
 import { SIDES } from "./types.ts";
@@ -32,7 +33,7 @@ const MAX_ANSWERS = 2_000;
 /** Game `i`, played to its end: the answers given and the final state. */
 export function playFixedGame(i: number, watch?: (state: GameState) => void): { answers: number; state: GameState } {
   const seed = `speed-${i}`;
-  const setup = { ...mapSetup(testMap(), TURNS, PLAYS_PER_TURN), seedHash: seedHash(seed) };
+  const setup = { ...mapSetup({ ...testMap(), scoring: SCORING }, TURNS, PLAYS_PER_TURN), seedHash: seedHash(seed) };
   const created = createGame(ruleset, setup, seed);
   if (!created.ok) throw new Error(`createGame failed: ${created.error.code}`);
   let state = created.value.state;

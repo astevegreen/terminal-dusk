@@ -2,7 +2,7 @@
 // (play.ts), the limits' own checks (limitChecks.ts), the fixed changes' (fixedChecks.ts), and every shape reached. A
 // game that ends has never asked a side for an answer it could not give, so a limit that leaves nothing open lets the
 // game go on.
-import type { Side } from "@terminal-dusk/engine";
+import type { Setup, Side } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { withSteps } from "./coverage.ts";
 import type { StepWatcher } from "./coverage.ts";
@@ -19,8 +19,17 @@ declare const process: { readonly env: Readonly<Record<string, string | undefine
 
 const GAMES = mapGameCount(process.env["FUZZ_GAMES"]);
 
+/** `setup` with its score track started 1 short of an end, LIO's or SAE's: there a card's move soon wins the game. */
+function nearEnd(setup: Setup, side: Side): Setup {
+  const { map } = setup;
+  if (map?.scoring === undefined) throw new Error("the test map has no score track");
+  const { end } = map.scoring.track;
+  const track = { end, start: side === "lio" ? 1 - end : end - 1 };
+  return { ...setup, map: { ...map, scoring: { ...map.scoring, track } } };
+}
+
 /** New-steps game `game`: fuzz game `game`'s setup, on the test map when `game` is even, played at random, but for two games
- *  in six, both on the map, where the Easy AI has one side. */
+ *  in six, both on the map, where the Easy AI has one side. Two in ten, on the map, start with the score near an end. */
 function playNewStepsGame(game: number, watch?: StepWatcher): GameRecord {
   const rng = seededRng(game);
   const { setup, seed } = randomGame(rng, game);
@@ -30,7 +39,13 @@ function playNewStepsGame(game: number, watch?: StepWatcher): GameRecord {
     [2, "sae"],
   ]).get(game % 6);
   const chooser = easy === undefined ? randomChooser(newStepsRuleset, rng) : easyChooser(newStepsRuleset, easy, rng);
-  return playGame(newStepsRuleset, label, game % 2 === 0 ? onTestMap(setup) : setup, seed, chooser, watch).record;
+  const onMap = game % 2 === 0 ? onTestMap(setup) : setup;
+  const near = new Map<number, Side>([
+    [4, "lio"],
+    [8, "sae"],
+  ]).get(game % 10);
+  const start = near === undefined ? onMap : nearEnd(onMap, near);
+  return playGame(newStepsRuleset, label, start, seed, chooser, watch).record;
 }
 
 describe("the card overhaul's new steps in random games", () => {
@@ -64,4 +79,13 @@ describe("the card overhaul's new steps in random games", () => {
     },
     Math.max(120_000, GAMES * 300),
   );
+
+  it("game 378: SAE's card moves the score onto the track's end before its play's cardPlayed hook (#1285)", () => {
+    // Found by CI's 2,000 games: the game was over at once, with c64's trigger still waiting for that play.
+    const { steps } = withSteps((watch) => playNewStepsGame(378, watch));
+    const { before, events, after } = steps.at(-1)!;
+    expect(after.public.status).toEqual({ kind: "over", winner: "sae", reason: "trackEnd" });
+    expect(before?.public.triggers.map((t) => t.source)).toContain("c64");
+    expect(events.filter((e) => e.kind === "triggerFired")).toEqual([]);
+  });
 });
