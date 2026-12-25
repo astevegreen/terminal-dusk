@@ -102,8 +102,8 @@ TEST scenario "base-game" (ALL VALUES ARE PLACEHOLDERS)
 ```
 
 Before the refill rule, the stopgap needed 4 x (1 + 1) = 8 non-neutral cards per side at the start; the notes
-below are kept for the record. Now the 29 Era 1 cards are shuffled into the draw pile and the turn 1 refill deals
-8 to each side from it (16 of 29), so a game needs at least 2 x 8 cards when it starts, which createGame checks.
+below are kept for the record. Now the 30 Era 1 cards are shuffled into the draw pile and the turn 1 refill deals
+8 to each side from it (16 of 30), so a game needs at least 2 x 8 cards when it starts, which createGame checks.
 
 - Strict reading (cards at the start, Era 1 only): 8 LIO and 13 SAE. Met exactly on the LIO side, no spare. The
   practice game deals each side 6 of its own cards, 2 of the rival's and 3 neutral ones; the 6 Era 1 cards left
@@ -349,6 +349,7 @@ answer follows the question as **Answered**.
    decided 26 Nov 2026, nobody's when the draw is from the playing side's rival's deck
    (`docs/design/contingency-deck.md`, "Whose bonuses apply"). When LIO plays Curveball or Pristina Airport Dash, a
    draw from LIO's deck stays on LIO's deck and is LIO's draw.
+   **Changed** (card overhaul, 24 Dec 2026): NATO Enlargement 1999 no longer draws, and Pristina Airport Dash is out.
 3. **`flags` and the card skill.** `.claude/skills/card/SKILL.md` mentions `flags` and `schema/steps.ts`; the
    schema has neither (`flags` removed until the rules that use them arrive). The skill looks out of date; I did
    not edit `.claude/`.
