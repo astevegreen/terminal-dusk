@@ -1,13 +1,15 @@
 // Every tier in a game with hands of 6, a lead card and 3 plays a turn, as Test mode plays it (#1267, #1106): no turn
 // may be taken to be a hand of 8 and 2 plays. The real first deck on the six-region map, both sides alike.
-// command.test.ts has the bonus of Unified command at 3 plays.
+// command.test.ts has the bonus of Unified command at 3 plays, and leadCard.test.ts the rule for keeping a card.
 import { FIRST_DECK_RULESET } from "@terminal-dusk/content/first-deck";
+import { viewFor } from "@terminal-dusk/engine";
+import type { PlayerView } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { easyAnswer } from "./easy.ts";
 import { hardAnswer } from "./hard.ts";
 import { mediumAnswer } from "./medium.ts";
 import { seededRandom } from "./random.ts";
-import { forcedCrisis } from "./safety.ts";
+import { certainCrisis, forcedCrisis } from "./safety.ts";
 import { escalationRuleset, newMapGame, newSixRegionMapGame } from "./test/mapGames.ts";
 import { playEasy } from "./test/playEasy.ts";
 import type { EasyOptions } from "./test/playEasy.ts";
@@ -35,6 +37,18 @@ describe("the AI with hands of 6, a lead card and 3 plays a turn", () => {
     expect([forced(2), forced(3)]).toEqual([false, true]);
     // With one play of the 3 made, two are left.
     expect(forced(3, 2)).toBe(false);
+  });
+
+  it("knows a side's third play is its last of the turn: the cards it keeps bring no crisis, as they do after its second", () => {
+    const view = viewFor(newMapGame(1), "sae");
+    const x5 = escalationRuleset.cards.find((card) => card.id === "x5")!;
+    // SAE plays x5, its own card with no event, and keeps two LIO cards that each raise Escalation by 1.
+    const crisisAfter = (playsMade: number) => {
+      const pub = { ...view.public, escalation: 5, playsPerTurn: 3, playsMade };
+      const at = { ...view, public: pub, mine: { ...view.mine!, hand: ["x5", "x1", "x4"] } } as PlayerView;
+      return certainCrisis(escalationRuleset, at, "sae", x5, { kind: "playCardAs", card: "x5", as: "points" });
+    };
+    expect([crisisAfter(3), crisisAfter(5)]).toEqual([true, false]);
   });
 
   it.each(TIERS)(
