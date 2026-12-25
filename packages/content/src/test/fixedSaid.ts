@@ -52,7 +52,7 @@ function lastNamed(before: string): string | null {
 /** The two countries "in each" means: those of the last sentence that names any, unless it names another number. */
 function lastPair(before: string): string[] {
   const named = before.split(/(?<=\.) /).map((sentence) => [...sentence.matchAll(COUNTRIES)].map((match) => match[0]));
-  const last = [...new Set(named.filter((countries) => countries.length > 0).at(-1))];
+  const last = [...new Set(named.findLast((countries) => countries.length > 0))];
   return last.length === 2 ? last : [];
 }
 
