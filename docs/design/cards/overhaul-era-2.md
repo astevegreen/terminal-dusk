@@ -1,4 +1,4 @@
-# The new Era 2 cards: approved, September 11 and nineteen cards built
+# The new Era 2 cards: approved, September 11 and twenty-five cards built
 
 **Approved by the owner on 24 December 2026, in chat:** "A and C as recommended. B:²". That answers three numbered questions:
 
@@ -10,10 +10,11 @@ Part of the card overhaul (#1106): the owner's answers and the roster are in [ov
 [era-2.md](era-2.md) describes the cards the game has today. Each building batch moves its own cards from here into that
 file, so that file always matches the game. **Built so far:** September 11, nine cards with choices, points and draws but no
 map (Article 5 Invoked, ABM Treaty Withdrawal, Smartphones and Social Networks, Euro Cash, Litvinenko Poisoning,
-Chinese Anti-Satellite Test, China Joins the WTO, SARS and Oil at $147), and five of LIO's influence cards (Libya
-Disarms, Big Bang Enlargement, Cedar Revolution, the India-US Nuclear Deal and Fall of the Taliban), and five of SAE's
-(Estonian Cyberattacks, the North Korean Nuclear Test, Pink Tide, Russia-Georgia War and China Goes to Africa); 10 cards are left
-below. The cards use the same yardstick as [Era 1's](overhaul-era-1.md) and read five
+Chinese Anti-Satellite Test, China Joins the WTO, SARS and Oil at $147), five of LIO's influence cards (Libya
+Disarms, Big Bang Enlargement, Cedar Revolution, the India-US Nuclear Deal and Fall of the Taliban), five of SAE's
+(Estonian Cyberattacks, the North Korean Nuclear Test, Pink Tide, Russia-Georgia War and China Goes to Africa), and the
+six score cards (PEPFAR, Colour Revolutions, Invasion of Iraq, Olympic Summer, Munich Speech and Abu Ghraib); the 4
+neutral cards below are left. The cards use the same yardstick as [Era 1's](overhaul-era-1.md) and read five
 of their tags.
 
 ## The era at a glance
@@ -106,79 +107,13 @@ The **Playable** line uses the notation of [deck-plan.md](deck-plan.md) and the 
 **No step from the "on demand" list is needed.** The Anti-Satellite Test could move the tech race marker, but it is a good
 card without it (see its entry in [era-2.md](era-2.md)), so the step can wait for Era 3, whose AI and chip cards need it more.
 
-## LIO (2 of 11 left to build)
+## LIO (0 of 11 left to build)
 
-### e2-lio-010 · PEPFAR 2003 · LIO · Ops 2
+All are built: see [era-2.md](era-2.md).
 
-- **Event:** A 15-billion-dollar US programme puts millions of people with HIV on treatment.
-- **Design:** The aid wins LIO friends in Africa. SAE joins the effort, which does more good for everyone, or leaves LIO all the credit.
-- **Playable:** `influence lio +1 in nigeria; influence lio +1 in rwanda; ask sae "Join the effort?" -> v; if yes v { spend lio 1 place only; escalate -1 } else { score lio +1 }`
-- **Card text:** LIO adds 1 influence in Nigeria and 1 in Rwanda. Then SAE chooses whether to join the effort. Yes: LIO gets 1 point for placing influence, and Escalation drops by 1. No: the score moves 1 towards LIO.
-- **The choice (SAE):** yes -0.85; no -1. On the boards, as a lead card: yes 4-60%, no 21-65%; as a later play: yes 4-60%, no 21-65%. "Yes" wins when LIO has nothing to take with one influence, when the score is tight, or when the drop opens a region for SAE. "No" wins when LIO's one influence would take a country, or while the score is far from the end.
-- **Points:** LIO 2.7 (1.75 + 0.95).
-- **History:** The US President's Emergency Plan for AIDS Relief was announced on 28 January 2003 with 15 billion dollars over five years, mainly for Africa. Nigeria and Rwanda were among its first focus countries. By the programme's own estimate it has saved about 25 million lives.
-- **Theme:** pandemics
-- **Changed:** acts on Nigeria and Rwanda, as the card is about Africa. Matching the aid used to be much the better answer; the two are now close.
+## SAE (0 of 11 left to build)
 
-### e2-lio-015 · Colour Revolutions 2003-05 · LIO · Ops 2 · new
-
-- **Event:** Roses in Tbilisi, orange scarves in Kyiv, tulips in Bishkek: three disputed elections, three crowds.
-- **Design:** LIO picks where the crowds win. SAE sends help to the old rulers in plain view, or lets go and acts elsewhere.
-- **Playable:** `influence lio +1 in georgia; spend lio 3 in countries(georgia, ukraine, kyrgyzstan) place only; ask sae "Crack down?" -> v; if yes v { spend sae 3 in countries(georgia, ukraine, kyrgyzstan) place only; score lio +1 } else { spend sae 1 place only }`
-- **Card text:** LIO adds 1 influence in Georgia, then gets 3 points for placing influence in Georgia, Ukraine and Kyrgyzstan only. SAE chooses whether to crack down. Yes: SAE gets 3 points to place in the same way, and the score moves 1 towards LIO. No: SAE gets 1 point for placing influence.
-- **The choice (SAE):** yes +1.4 (2.4, less 1 of score), less where LIO now controls, as placing there costs double; no +0.85, anywhere SAE can reach. On the boards, as a lead card: yes 31-48%, no 23-52%; as a later play: yes 31-48%, no 23-52%. "Yes" wins when a country LIO took can still be tied up. "No" wins when LIO holds what it took, or when the score is tight.
-- **Points:** LIO 2.3 (1 + 2.4 - 1.1).
-- **History:** Disputed elections led to Georgia's Rose Revolution in November 2003, Ukraine's Orange Revolution between November 2004 and January 2005, and Kyrgyzstan's Tulip Revolution in March 2005. Moscow saw the West's hand in all three.
-- **Theme:** populism
-- **Why it is new:** the owner brought it back. All three countries are battlegrounds in Era 2. The influence in Georgia comes first because it also opens Ukraine next door, so LIO always has somewhere to place.
-
-## SAE (4 of 11 left to build)
-
-### e2-sae-001 · Invasion of Iraq 2003 · SAE · Ops 3
-
-- **Event:** The coalition splits over a war sold on weapons that were not there.
-- **Design:** LIO takes Iraq, and SAE gains nearly everywhere else. LIO can stake its good name on one informant's story.
-- **Playable:** `influence lio +1 in iraq; escalate +1; if played lio { spend sae 2 } else { spend sae 3 }; marker "coalition fractures" lasting; ask lio "Trust the informant?" -> v; if yes v { draw lio -> d; if d >= 4 { spend lio 1 } else { score sae +2 } } else { spend sae 1 }`
-- **Card text:** LIO adds 1 influence in Iraq. Escalation rises by 1. SAE gets 3 points to use (2 when LIO plays this). Lasting: Coalition fractures. LIO: trust the informant? No: SAE gets 1 point. Yes: draw from LIO's deck. 4 or more: LIO gets 1 point. If not: the score moves 2 to SAE.
-- **The choice (LIO):** trust -0.25 with a full deck (+1.5 or -2, one in two), and it runs from -2 to +1.5 with what is left in the deck; no -1.5, certain. On the boards, as a lead card: yes 40-77%, no 13-44%; as a later play: yes 31-75%, no 15-52%. "Trust" wins when LIO's low numbers are out of its deck. "No" wins when its high ones are, or when 2 steps could lose the game.
-- **Points:** SAE 3.4 (3.5 - 1 + 0.9), or 2.4 when LIO plays it.
-- **History:** A US-led coalition invaded Iraq on 20 March 2003 and took Baghdad on 9 April. Claims of mobile weapons laboratories, shown to the UN Security Council that February, rested largely on one informant, code-named Curveball, who had made them up.
-- **Theme:** proxy wars, information
-- **Changed:** acts on Iraq and takes in Curveball, whose gamble leaned "no" by about 2 points. Abu Ghraib still reads its tag.
-
-### e2-sae-003 · Olympic Summer 2008 · SAE · Ops 4 · once-only
-
-- **Event:** Beijing opens the Games with 2,008 drummers, and the whole world watches.
-- **Design:** SAE's biggest event of the era: prestige on the score at once, and when the turn ends, new friends everywhere.
-- **Playable:** `score sae +1; if played lio { on turnEnd { spend sae 3 place only once per country } } else { on turnEnd { spend sae 4 place only once per country } }; once-only`
-- **Card text:** The score moves 1 towards SAE. At the end of the turn, SAE gets 4 points (3 when LIO plays this) for placing influence, at most 1 in each country. The card leaves the game after its event.
-- **Points:** SAE 4.4 (1 + 3.4), or 3.6 when LIO plays it. Strongest on an era's last turn, just before the regions score.
-- **History:** The Beijing Olympics ran from 8 to 24 August 2008, with more than 200 teams. China won the most gold medals for the first time.
-- **Theme:** information, alliances
-- **Changed:** Beijing only: the war in Georgia has its own card now. The score move and the spread-out placing at the end of the turn are new. Handover of Hong Kong also moves the score, but its points come at once, for one action.
-
-### e2-sae-011 · Munich Speech 2007 · SAE · Ops 2
-
-- **Event:** Russia's president tells the West that its time as the only superpower is over.
-- **Design:** LIO takes the warning seriously, and Moscow has won respect; or it shrugs, and SAE acts at once.
-- **Playable:** `if has "Kosovo War" { spend sae 2 place only } else { spend sae 1 place only }; ask lio "Heed the warning?" -> v; if yes v { score sae +1 } else { spend sae 1 }`
-- **Card text:** SAE gets 1 point for placing influence (2 if Kosovo War is lasting). Then LIO chooses whether to heed the warning. Yes: the score moves 1 towards SAE. No: SAE gets 1 point to use.
-- **The choice (LIO):** heed -1; shrug -1.5. On the boards, as a lead card: yes 52-79%, no 8-38%; as a later play: yes 52-79%, no 8-38%. "Heed" wins when SAE's point would take or flip a country. "Shrug" wins when the score is tight, or when one point has nothing big to do.
-- **Points:** SAE 2.1, and 0.85 more with the tag; 2.5 on average.
-- **History:** At the Munich Security Conference on 10 February 2007 Russia's president attacked a world with "one master" and NATO's growth to the east. Many now see the speech as a turning point.
-- **Theme:** information, alliances
-- **Changed:** Ops 1 to 2. It was 1 extra point for the whole turn, which gave nothing as SAE's last play. Now it is worth the same all turn long, and LIO has a choice. It reads the Kosovo War, one of Moscow's grievances.
-
-### e2-sae-012 · Abu Ghraib 2004 · SAE · Ops 2
-
-- **Event:** Photographs from an Iraqi prison undercut the liberators' story.
-- **Design:** LIO's good name pays, and so does its hold on Iraq.
-- **Playable:** `score sae +1; influence sae +1 in iraq; if has "coalition fractures" { influence lio -1 in iraq }`
-- **Card text:** The score moves 1 towards SAE. SAE adds 1 influence in Iraq. If Coalition fractures is lasting, LIO also loses 1 influence there.
-- **Points:** SAE 2.3 (1 + 1 + 0.25).
-- **History:** Photographs of US soldiers abusing prisoners at Abu Ghraib prison in Iraq were broadcast on 28 April 2004. Eleven soldiers were convicted, and the pictures did lasting harm to the standing of the United States.
-- **Theme:** information
-- **Changed:** the score and Iraq, instead of points and 1 fewer for LIO.
+All are built: see [era-2.md](era-2.md).
 
 ## Neutral (4 of 7 left to build)
 
