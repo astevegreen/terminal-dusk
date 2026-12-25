@@ -69,6 +69,15 @@ describe("the countries an action menu offers", () => {
     }
   });
 
+  it("reaches each side's own opening list, and nothing else, before turn 1", () => {
+    const countries = { lio: [ids[4]!, ids[1]!], sae: [ids[2]!] };
+    const opening = { countries } as unknown as NonNullable<PublicState["opening"]>;
+    const pub: PublicState = { ...mapGame().public, opening };
+    expect(reachable(pub, "lio")).toEqual([ids[1], ids[4]]);
+    expect(reachable(pub, "sae")).toEqual([ids[2]]);
+    expect(reachable(pub, "lio")).toEqual(ids.filter((id) => placementCost(pub, "lio", id) !== null));
+  });
+
   it("offers interventions and realignments only where the rival has influence, in regions still open", () => {
     const closed = (pub: PublicState): string[] => {
       const offered = new Set(interveneTargets({ ...pub, influence: everywhere(pub) }, "lio"));
