@@ -52,7 +52,7 @@
     "rules": "Each side chooses: Hide the outbreak? Then draw from the Contingency deck of the side that played this card. If the result is 4 or more, (if LIO says yes, SAE spends 2 points on one action), then (if SAE says yes, LIO spends 2 points on one action). If LIO says yes, for the rest of this turn, each spend by LIO is worth 1 more; otherwise, LIO spends 1 point on actions. If SAE says yes, for the rest of this turn, each spend by SAE is worth 1 more; otherwise, SAE spends 1 point on actions.",
     "playerText": "Both sides secretly choose whether to hide the outbreak. Draw from the playing side's deck. 4 or more: the rival of a side that hid it gets 2 points to use on one action. Then a side that hid it gets 1 extra point each time it spends this turn. A side that didn't gets 1 point.",
     "answers": {
-      "yes": "On a Contingency draw of 4 or more, {rival} spends 2 points on one action. Then each of {side}'s spends is worth 1 more for the rest of the turn.",
+      "yes": "Each of its spends is worth 1 more for the rest of the turn. On a Contingency draw of 4 or more, {rival} spends 2 points on one action first.",
       "no": "{side} spends 1 point on actions."
     },
     "history": "SARS appeared in Guangdong, China, in November 2002, and officials played it down for months. The World Health Organization declared it contained on 5 July 2003. By the final count, about 8,100 people fell ill and 774 died.",

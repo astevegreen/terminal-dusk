@@ -47,13 +47,13 @@ const ROWS: readonly (readonly [string, Side, string, string])[] = [
   [
     "e2-neu-003",
     "lio",
-    "On a Contingency draw of 4 or more, SAE spends 2 points on one action. Then each of your spends is worth 1 more for the rest of the turn.",
+    "Each of its spends is worth 1 more for the rest of the turn. On a Contingency draw of 4 or more, SAE spends 2 points on one action first.",
     "LIO spends 1 point on actions.",
   ],
   [
     "e2-neu-003",
     "sae",
-    "On a Contingency draw of 4 or more, LIO spends 2 points on one action. Then each of your spends is worth 1 more for the rest of the turn.",
+    "Each of its spends is worth 1 more for the rest of the turn. On a Contingency draw of 4 or more, LIO spends 2 points on one action first.",
     "SAE spends 1 point on actions.",
   ],
   [
