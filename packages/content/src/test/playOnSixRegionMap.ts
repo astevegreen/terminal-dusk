@@ -121,3 +121,26 @@ export function describeSixRegionCard(
     }
   });
 }
+
+/** A case's title and story. */
+export type Told = readonly [title: string, story: string];
+
+/**
+ * A SAE card that asks LIO one yes/no question about a country: LIO says yes, then no, both holding 2 there, then no
+ * holding nothing there. It also checks the card's side, Ops and name.
+ */
+export function describeLioChoiceCard(
+  file: { id: string; affiliation: string; ops: number; text: { name: string } },
+  [ops, name, country]: readonly [ops: number, name: string, country: string],
+  [yes, no, bare]: readonly [Told, Told, Told],
+): void {
+  const board = [{ country, lio: 2, sae: 0 }];
+  describeSixRegionCard(file, [
+    { it: yes[0], board, yes: { lio: true }, story: yes[1] },
+    { it: no[0], board, yes: { lio: false }, story: no[1] },
+    { it: bare[0], yes: { lio: false }, story: bare[1] },
+  ]);
+  it(`${file.id} is SAE's Ops ${ops} card, named with its year`, () => {
+    expect([file.affiliation, file.ops, file.text.name]).toEqual(["sae", ops, name]);
+  });
+}
