@@ -19,7 +19,9 @@ export function playedCardOf(frame: Frame, waiting: Decision | null): CardId | u
   if (waiting === null || !(ABOUT_THE_PLAY.has(waiting.kind) || ASKS_COUNTRIES.has(waiting.kind))) return undefined;
   const pub = frame.view.public;
   // A trigger's spend can wait with nothing in play (the rival's card already gone): its setup card still holds it.
-  return askingCard(pub.stack) ?? pub.inPlay[0];
+  // An era's event is no card in play (#1106).
+  const card = askingCard(pub.stack) ?? pub.inPlay[0];
+  return card === pub.eraEvent ? undefined : card;
 }
 
 /** The decisions whose choices go on cards lifted from the hand; a card opened at any other time shows Close. */

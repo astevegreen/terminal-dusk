@@ -28,6 +28,9 @@ describe("sound cues", () => {
     const played = new Set<unknown>([...Object.values(eventSounds), ...Object.values(uiSounds)]);
     expect(SOUND_IDS.filter((id) => !played.has(id))).toEqual([]);
   });
+  it("says nothing as an era's event happens: it may tell of a real attack (#1106)", () => {
+    expect(eventSounds.eraEventStarted).toBeNull();
+  });
   it("gives a drawn card the same sound whether or not the viewer may see which card", () => {
     expect(eventSounds.cardDrawnHidden).toBe(eventSounds.cardDrawn);
     expect(eventSounds.handRevealedHidden).toBe(eventSounds.handRevealed);

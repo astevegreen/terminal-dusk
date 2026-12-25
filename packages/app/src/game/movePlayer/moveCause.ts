@@ -1,7 +1,7 @@
 // Which card each part of a move came from, where its events don't say (#892): the recap (moveSummary.ts) reads events
 // alone, and none names a card while a lead card resolves, while a reaction runs after the viewer's answer, or while the
-// rival's side of a card the viewer played acts. The frames do: each says which cards are in play, who picked them and
-// whose program runs. What a card did with nobody choosing names its card itself. It reads the public view and works out no rule.
+// rival's side of a card the viewer played acts, or while an era's event runs (#1106). The frames do: each says which
+// cards are in play, who picked them and whose program runs. What a card did with nobody choosing names its card itself. It reads the public view and works out no rule.
 import type { GameEvent } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { madeByCard } from "./moveActor.ts";
@@ -15,6 +15,7 @@ export function causeIn({ view, viewer }: Frame): MoveCause | null {
   const running = stack.findLast((block) => block.kind === "program");
   const card = running?.kind === "program" ? running.source : undefined;
   if (card === undefined) return null;
+  if (card === view.public.eraEvent) return { kind: "eraEvent", card };
   const at = inPlay.indexOf(card);
   if (at < 0) return { kind: "reaction", card };
   if (inPlayBy[at] === viewer) return { kind: "ownCard", card };
@@ -65,6 +66,11 @@ type CauseOf = (event: CardMade) => MoveCause | null;
  */
 function madeCause(event: CardMade, frame: Frame, before: Frame | null): MoveCause | null {
   const { source: card, by } = event;
+  const eraEvent =
+    card === frame.view.public.eraEvent ||
+    card === before?.view.public.eraEvent ||
+    frame.events.some((e) => e.kind === "eraEventStarted" && e.event === card);
+  if (eraEvent) return { kind: "eraEvent", card };
   if (by === frame.viewer) return { kind: "ownCard", card };
   const told = frame.events.slice(0, frame.events.indexOf(event));
   if (told.some((e) => e.kind === "triggerFired" && e.source === card)) return { kind: "reaction", card };
@@ -92,6 +98,9 @@ function stretchesOf({ events, viewer }: Frame, first: Omit<Stretch, "events">, 
     } else if (event.kind === "openingRevealed") {
       const { by, card } = event.picks[0];
       now = { events: [], from: { kind: by === viewer ? "ownCard" : "lead", card }, only: false, between: UNSURE };
+    } else if (event.kind === "eraEventStarted") {
+      // Nothing else runs until the event has finished, so what follows is its own.
+      now = { events: [event], from: { kind: "eraEvent", card: event.event }, only: true, between: null };
     } else if (event.kind === "triggerFired") now = { events: [], from: null, only: false, between: null };
     else if (madeByCard(event) && startsCard(event, now, causeOf(event))) {
       // The draws just before it are that card's too.
@@ -144,7 +153,10 @@ function label(frame: Frame, before: Frame | null, causes: Causes): void {
   const was = before === null ? null : causeIn(before);
   // One lead card follows the other, and one waiting reaction the next, with no event between them.
   const leads = before !== null && before.view.public.playsMade === 0;
-  const only = before !== null && was?.kind !== "reaction" && !leads && (now === null || same(was, now));
+  // An era's event runs alone, at a turn's start too.
+  const only =
+    was?.kind === "eraEvent" ||
+    (before !== null && was?.kind !== "reaction" && !leads && (now === null || same(was, now)));
   const given = hasGiven(frame) ? now : null;
   // A screen can open past the points: with none in the stretch, those of the card running came before it.
   const opened = frame.events.some((event) => event.kind === "pointsSpent") ? UNSURE : (given ?? UNSURE);

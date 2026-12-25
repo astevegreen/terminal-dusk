@@ -49,9 +49,13 @@ function viewerText(frame: Frame): string {
   return frame.viewer === "spectator" ? "Spectating" : `You play ${sideFullName(frame.viewer)}`;
 }
 
-/** `walking`: an era's scoring walks, and the decision or the result it runs ahead to waits for Continue (#785). */
-function statusText(frame: Frame, walking: boolean): string {
+/** True while an era's scoring walks, "event" while its next era's event shows (#1106; ScoringWalk.tsx). */
+export type Walking = boolean | "event";
+
+/** `walking`: the decision or the result the screen holds back waits for Continue (#785). */
+function statusText(frame: Frame, walking: Walking): string {
   const { status } = frame.view.public;
+  if (walking === "event") return "A new era's event";
   if (walking) return "Scoring the era";
   if (status.kind === "over") return gameOverText(status, frame.viewer);
   if (frame.viewer === "spectator") return "Game active";
@@ -76,7 +80,7 @@ export function StatusBar({
   frame,
   era,
   walking = false,
-}: Readonly<{ frame: Frame; era: EraId | null; walking?: boolean }>) {
+}: Readonly<{ frame: Frame; era: EraId | null; walking?: Walking }>) {
   const pub = frame.view.public;
   const shown = era ?? pub.era;
   const clock = shown === undefined ? null : eraClock(shown);
@@ -134,7 +138,7 @@ export function ThisGame({
   era: EraId | null;
   label: Label;
   note?: string | undefined;
-  walking?: boolean;
+  walking?: Walking;
   children?: ReactNode;
 }>) {
   const pub = frame.view.public;

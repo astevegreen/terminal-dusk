@@ -11,6 +11,7 @@ import { eraText, mapNames } from "../displayText.ts";
 import { logEntry } from "../eventPresentation.ts";
 import type { CardAffiliation, CardQuestion } from "../decisionPrompts.tsx";
 import type { CardRules } from "../displayText.ts";
+import { ReplayEraEvent } from "../game/eraEventPanel.tsx";
 import { GameScreen } from "../game/GameScreen.tsx";
 import { logLines } from "../online/gameText.ts";
 import type { ReplayRecording } from "./recording.ts";
@@ -142,7 +143,8 @@ export function ReplayScreen({ stepMs = 1500, ...props }: Readonly<ReplayScreenP
     return () => clearInterval(timer);
   }, [playing, stepMs, last]);
   if (playing && index >= last) setPlaying(false);
-  return (
+  const step = props.recording.frames[index];
+  const view = (
     <ReplayView
       {...props}
       index={index}
@@ -153,5 +155,13 @@ export function ReplayScreen({ stepMs = 1500, ...props }: Readonly<ReplayScreenP
       playing={playing}
       onPlay={setPlaying}
     />
+  );
+  // The step that starts an era's event shows it large, and Play stops there (#1106).
+  return step === undefined ? (
+    view
+  ) : (
+    <ReplayEraEvent frame={spectatorFrame(props.recording, step)} onShown={() => setPlaying(false)}>
+      {view}
+    </ReplayEraEvent>
   );
 }

@@ -10,6 +10,7 @@ import type { DeadlineRings, RingDeadline } from "../online/matchClock.ts";
 import { DeadlineRing, SideEmblem } from "./sideEmblem.tsx";
 import { sidesToMove } from "./turnCues.ts";
 import { StatusBar } from "./regions.tsx";
+import type { Walking } from "./regions.tsx";
 import { Tracks } from "./tracks.tsx";
 import "./statusStrip.css";
 
@@ -20,7 +21,7 @@ type StripProps = {
   /** An online game's deadline rings (#771): one for each side to move with a deadline; left out, none. */
   deadlines?: DeadlineRings | undefined;
   /** True while an era's scoring walks: the status text says so (#785). */
-  walking?: boolean;
+  walking?: Walking;
 };
 
 /**

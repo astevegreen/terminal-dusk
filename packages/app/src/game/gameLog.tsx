@@ -72,17 +72,21 @@ const OutlineButton = memo(function OutlineButton({
   );
 });
 
-/** A group's head: the side whose move it is, and the words drawn above its first line. */
-type Head = { side: Side; text: string };
+/** A group's head: the words drawn above its first line, and the side whose move it is, if it is one side's. */
+type Head = { side?: Side; text: string };
 
 /**
  * One side's run of lines, a move's, under its head (#892); a line that names no side joins the run before it. A card
  * played starts a group of its own, headed by its side and its name ("SAE: Marshall Plan", #891), even after a line of
- * the same side's.
+ * the same side's. An era's event (#1106) starts a group under its own name and no side's.
  */
 export function groupHeads(log: readonly LogLine[]): (Head | null)[] {
   let side: Side | undefined;
   return log.map((line) => {
+    if (typeof line !== "string" && line.heading !== undefined) {
+      side = undefined;
+      return { text: line.heading };
+    }
     const now = typeof line === "string" ? undefined : line.side;
     const played = typeof line === "string" ? undefined : line.played;
     if (now === undefined || (now === side && played === undefined)) return null;
