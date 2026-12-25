@@ -11,7 +11,7 @@ cards, and it wins where this file differs. This file describes the deck as it p
 
 - [overhaul.md](overhaul.md): the card overhaul's answers, new roster and rules (24 Dec 2026)
 - [overhaul-era-1.md](overhaul-era-1.md): the overhaul's Era 1 approval, yardstick and points tally; all 29 cards are built
-- [overhaul-era-2.md](overhaul-era-2.md): the overhaul's 29 Era 2 cards, approved, 9 of them built, and September 11,
+- [overhaul-era-2.md](overhaul-era-2.md): the overhaul's 29 Era 2 cards, approved, 14 of them built, and September 11,
   built as the event that starts the era
 - [overhaul-era-3.md](overhaul-era-3.md): the overhaul's 31 Era 3 cards, approved and not built yet
 - [overhaul-future.md](overhaul-future.md): the overhaul's six future cards, approved and not built yet

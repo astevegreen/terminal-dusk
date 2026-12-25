@@ -1,4 +1,4 @@
-# The new Era 2 cards: approved, September 11 and nine cards built
+# The new Era 2 cards: approved, September 11 and fourteen cards built
 
 **Approved by the owner on 24 December 2026, in chat:** "A and C as recommended. B:²". That answers three numbered questions:
 
@@ -8,9 +8,11 @@
 
 Part of the card overhaul (#1106): the owner's answers and the roster are in [overhaul.md](overhaul.md).
 [era-2.md](era-2.md) describes the cards the game has today. Each building batch moves its own cards from here into that
-file, so that file always matches the game. **Built so far:** September 11, and nine cards with choices, points and draws but no
+file, so that file always matches the game. **Built so far:** September 11, nine cards with choices, points and draws but no
 map (Article 5 Invoked, ABM Treaty Withdrawal, Smartphones and Social Networks, Euro Cash, Litvinenko Poisoning,
-Chinese Anti-Satellite Test, China Joins the WTO, SARS and Oil at $147); 20 cards are left below. The cards use the same yardstick as [Era 1's](overhaul-era-1.md) and read five
+Chinese Anti-Satellite Test, China Joins the WTO, SARS and Oil at $147), and five of LIO's influence cards (Libya
+Disarms, Big Bang Enlargement, Cedar Revolution, the India-US Nuclear Deal and Fall of the Taliban); 15 cards are left
+below. The cards use the same yardstick as [Era 1's](overhaul-era-1.md) and read five
 of their tags.
 
 ## The era at a glance
@@ -103,30 +105,7 @@ The **Playable** line uses the notation of [deck-plan.md](deck-plan.md) and the 
 **No step from the "on demand" list is needed.** The Anti-Satellite Test could move the tech race marker, but it is a good
 card without it (see its entry in [era-2.md](era-2.md)), so the step can wait for Era 3, whose AI and chip cards need it more.
 
-## LIO (7 of 11 left to build)
-
-### e2-lio-006 · Libya Disarms 2003 · LIO · Ops 2
-
-- **Event:** Tripoli gives up its secret weapons, and the files hold bomb plans partly written in Chinese.
-- **Design:** LIO cashes in a peaceful win. SAE opens its books, or stays silent and lets LIO build on the find.
-- **Playable:** `influence lio +1 in libya; spend lio 1; ask sae "Open the books?" -> v; if yes v { show sae } else { spend lio 1 place only }`
-- **Card text:** LIO adds 1 influence in Libya and gets 1 point to use. Then SAE chooses whether to open its books. Yes: LIO sees SAE's hand. No: LIO gets 1 point for placing influence.
-- **The choice (SAE):** yes -0.5; no -0.85. On the boards, as a lead card: yes 48-50%, no 31-33%; as a later play: yes 35%, no 48%. "Yes" wins when SAE's hand hides nothing that matters, or when one more influence would give LIO a country. "No" wins when one more influence does little, or when SAE holds a card it must keep secret.
-- **Points:** LIO 2.9 (0.75 + 1.5 + 0.7).
-- **History:** On 19 December 2003 Libya announced that it would give up its nuclear, chemical and long-range missile programmes. Libya handed over files with bomb designs, partly in Chinese, from a Pakistani scientist's smuggling network.
-- **Theme:** arms, sanctions
-- **Changed:** it was a plain 2 points and a drop in Escalation. Now it acts on Libya, and SAE has a choice between a secret and a point.
-
-### e2-lio-007 · Big Bang Enlargement 2004 · LIO · Ops 4 · once-only
-
-- **Event:** Seven states join NATO and ten join the European Union within five weeks.
-- **Design:** LIO's biggest event of the era: the border moves east overnight, and LIO decides where to press on.
-- **Playable:** `influence lio +3 in estonia; if has "union founded" { spend lio 4 in countries(poland, belarus, ukraine) place only } else { spend lio 3 in countries(poland, belarus, ukraine) place only }; once-only`
-- **Card text:** LIO adds 3 influence in Estonia. Then LIO gets 3 points (4 if Union founded is lasting) for placing influence in Poland, Belarus and Ukraine only. The card leaves the game after its event.
-- **Points:** LIO 5.1 (2.25 + 2.4 + 0.4 for the tag), whoever plays it. The 3 influence take Estonia on every board, and Estonia opens Poland and Belarus next door.
-- **History:** Seven countries, Estonia, Latvia and Lithuania among them, joined NATO on 29 March 2004. Ten countries, including the same three and Poland, joined the European Union on 1 May 2004. Its border now ran along Belarus and Ukraine.
-- **Theme:** alliances
-- **Changed:** acts on Estonia and its neighbours instead of giving 3 points anywhere. It still reads the Maastricht Treaty's tag.
+## LIO (2 of 11 left to build)
 
 ### e2-lio-010 · PEPFAR 2003 · LIO · Ops 2
 
@@ -139,41 +118,6 @@ card without it (see its entry in [era-2.md](era-2.md)), so the step can wait fo
 - **History:** The US President's Emergency Plan for AIDS Relief was announced on 28 January 2003 with 15 billion dollars over five years, mainly for Africa. Nigeria and Rwanda were among its first focus countries. By the programme's own estimate it has saved about 25 million lives.
 - **Theme:** pandemics
 - **Changed:** acts on Nigeria and Rwanda, as the card is about Africa. Matching the aid used to be much the better answer; the two are now close.
-
-### e2-lio-011 · Cedar Revolution 2005 · LIO · Ops 2
-
-- **Event:** A million Lebanese march, and Syrian troops leave after 29 years.
-- **Design:** LIO wins Lebanon. SAE fights for it on a draw that can cost it Syria too, or takes its troops home.
-- **Playable:** `influence lio +2 in lebanon; spend lio 1; ask sae "Back the old order?" -> v; if yes v { draw sae -> d; if d >= 4 { influence sae +2 in lebanon } else { influence lio +2 in syria } } else { escalate -1 }`
-- **Card text:** LIO adds 2 influence in Lebanon and gets 1 point to use. Then SAE chooses whether to back the old order. No: Escalation drops by 1. Yes: draw from SAE's deck. 4 or more: SAE adds 2 influence in Lebanon. Otherwise: LIO adds 2 in Syria.
-- **The choice (SAE):** yes +0.25 with a full deck (2 or -1.5, one in two), from -1.5 to +2 with what is left in it; no 0, and a calmer world. On the boards, as a lead card: yes 44%, no 13-19%; as a later play: yes 46%, no 10-17%. "Yes" wins when SAE's deck is high, or when Lebanon, a battleground, would decide the region. "No" wins when its high numbers are gone, or when a drop opens Asia for an intervention.
-- **Points:** LIO 3.4 (2 + 1.5 - 0.1).
-- **History:** A former prime minister was murdered in Beirut on 14 February 2005. A month later about a million people marched against Syria's hold on Lebanon, and the last Syrian troops left on 26 April.
-- **Theme:** populism, proxy wars
-- **Changed:** acts on Lebanon and Syria. Backing the old order was better by about 1.7 points; the two are now close.
-
-### e2-lio-013 · India-US Nuclear Deal 2008 · LIO · Ops 3
-
-- **Event:** Washington brings India in from the nuclear cold.
-- **Design:** LIO wins a giant. SAE spoils it in India itself, or builds up its friend next door.
-- **Playable:** `influence lio +3 in india; spend lio 3 in regions(east-south-asia); ask sae "Build reactors for Pakistan?" -> v; if yes v { influence sae +2 in pakistan } else { influence sae +2 in india; escalate -1 }`
-- **Card text:** LIO adds 3 influence in India and gets 3 points to use on one action in East and South Asia. Then SAE chooses whether to build reactors for Pakistan. Yes: SAE adds 2 influence in Pakistan. No: SAE adds 2 influence in India, and Escalation drops by 1.
-- **The choice (SAE):** 2 either way. On the boards, as a lead card: yes 21-23%, no 29%; as a later play: yes 25%, no 25-48%. "Yes" wins when Pakistan is open: 2 influence take it. "No" wins when India decides the region, as it breaks LIO's hold there, when Pakistan is settled, or when Asia should open again.
-- **Points:** LIO 3.4 (3 + 2.4 - 2).
-- **History:** The United States and India announced nuclear cooperation on 18 July 2005. The Nuclear Suppliers Group agreed to allow trade with India on 6 September 2008, and the agreement was signed on 10 October. Pakistan said that month that China would help it build two more reactors.
-- **Theme:** alliances, energy
-- **Changed:** acts on India and Pakistan instead of giving points anywhere, and SAE's answers are new.
-
-### e2-lio-014 · Fall of the Taliban 2001 · LIO · Ops 3
-
-- **Event:** The Northern Alliance, with special forces on horseback and allied air power, drives the Taliban from Kabul in under six weeks.
-- **Design:** Afghanistan falls fast. The gamble is Pakistan: an ally in the hunt, or a refuge for the men who got away.
-- **Playable:** `influence lio +3 in afghanistan; draw lio -> d; if has "Embassy Bombings" { add d +1 }; if d >= 4 { influence lio +2 in pakistan } else { influence sae +2 in pakistan }`
-- **Card text:** LIO adds 3 influence in Afghanistan. Then draw from LIO's deck (the World deck when SAE plays this), and add 1 if Embassy Bombings is lasting. 4 or more: LIO adds 2 influence in Pakistan. Otherwise: SAE adds 2 there.
-- **Points:** LIO 3.3 (3, and 0.7 more with the tag).
-- **History:** US and British air strikes began on 7 October 2001. The Northern Alliance took Kabul on 13 November, and the Taliban gave up Kandahar, their last stronghold, in early December. Many fighters escaped over the border into Pakistan.
-- **Theme:** proxy wars, alliances
-- **Changed:** acts on Afghanistan and Pakistan. Embassy Bombings helps the draw: the hunters already knew whom to look for.
 
 ### e2-lio-015 · Colour Revolutions 2003-05 · LIO · Ops 2 · new
 
