@@ -52,5 +52,6 @@
   11 LIO, 11 SAE and 7 neutral, and the deck 95), and batch 7 (Natanz Revealed, Kosovo
   Declares Independence, Mumbai Attacks and the Mexican Drug War; IPCC Report and Nobel and Sovereign Wealth Funds
   out). **Era 2 is built:** 29 cards, 11 LIO, 11 SAE and 7 neutral, and September 11.
-  Then Era 3's 31 cards: [overhaul-era-3.md](overhaul-era-3.md).
+  Era 3 has begun: of its 31 cards, batch 1 is built (Chip Chokepoint, COVID-19, Paris Agreement, AI Compute Race
+  and October 7 and Gaza); the other 26 are in [overhaul-era-3.md](overhaul-era-3.md).
   Then the six future cards, four of them entering on turn 10: [overhaul-future.md](overhaul-future.md).
