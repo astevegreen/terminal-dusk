@@ -51,6 +51,21 @@ const EVENT_LIMITS: Readonly<Record<string, { said: string; limit: object }>> = 
   },
 };
 
+/**
+ * Each card whose approved player text says its limit in another form than the template, with that whole sentence and
+ * the limit every limited spend of the card has. Its rules text is in the form, and is checked like every other.
+ */
+const APPROVED_PLAYER_WORDS: Readonly<Record<string, { said: string; limit: object }>> = {
+  "e2-lio-007": {
+    said: "Then LIO gets 3 points (4 if Union founded is lasting) for placing influence in Poland, Belarus and Ukraine only.",
+    limit: { in: { countries: ["poland", "belarus", "ukraine"] }, placeOnly: true },
+  },
+  "e2-lio-013": {
+    said: "LIO adds 3 influence in India and gets 3 points to use on one action in East and South Asia.",
+    limit: { in: { regions: ["east-south-asia"] } },
+  },
+};
+
 const spend = (fields: object): Step => ({ op: "spendPoints", side: "lio", amount: 2, ...fields }) as Step;
 const card = (effect: Step[], rules: string, playerText: string): Texts => ({
   id: "t",
@@ -60,7 +75,23 @@ const card = (effect: Step[], rules: string, playerText: string): Texts => ({
 
 describe("the words of a spend's limits", () => {
   it("every card of the game says each limit its points have, and no other", () => {
-    for (const c of FIRST_DECK_CARDS) expect(wrongLimits(c), c.id).toEqual([]);
+    for (const c of FIRST_DECK_CARDS) {
+      const own = APPROVED_PLAYER_WORDS[c.id];
+      const wrong = wrongLimits(c).filter((found) => own === undefined || !found.startsWith("player: "));
+      expect(wrong, c.id).toEqual([]);
+    }
+  });
+
+  it("the cards that say their limit in their own approved words say them whole, and each limit is that one", () => {
+    for (const [id, { said, limit }] of Object.entries(APPROVED_PLAYER_WORDS)) {
+      const card = FIRST_DECK_CARDS.find((c) => c.id === id)!;
+      expect(card.text.playerText, id).toContain(said);
+      const spends = spendsIn(card.effect)
+        .map(({ step }) => step)
+        .filter((step) => limitWords(step) !== "");
+      expect(spends.length, id).toBeGreaterThan(0);
+      for (const step of spends) expect(step, id).toMatchObject(limit);
+    }
   });
 
   it("every era's event says the limit its points have, whole, and each of its spends has that one", () => {

@@ -23,7 +23,7 @@ describe("the cards' rules text after the rewording", () => {
   it("says 'placing influence' for exactly the spends that only place: at the end of the turn (#426) or placeOnly", () => {
     let turnEndCards = 0;
     for (const card of FIRST_DECK_CARDS) {
-      // "N point(s)", not "spends N point(s)": e2-lio-007 reads "spends 2 points placing influence, or 1 point ...".
+      // "N point(s)", not "spends N point(s)": a second amount said without its own "spends" is counted too.
       const placing = [...rules(card).matchAll(/\d+ points? placing influence/g)].length;
       expect(placing, card.id).toBe(spendsIn(card.effect).filter((spend) => spend.places).length);
       if (placing > 0) turnEndCards++;

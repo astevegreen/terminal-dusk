@@ -73,6 +73,13 @@ const ERA_2_LINES: readonly (readonly [string, string, string])[] = [
     "Raise Escalation by 1 if LIO played this card, then LIO spends 3 points on one action, then at the end of this turn, SAE spends 1 point placing influence.",
     "LIO spends 2 points on one action, then lower Escalation by 1.",
   ],
+  ["e2-lio-006", "SAE's hand is shown to LIO.", "LIO spends 1 point placing influence."],
+  [
+    "e2-lio-011",
+    "Draw from SAE's Contingency deck, then if the result is 4 or more, add 2 SAE influence in Lebanon; otherwise, add 2 LIO influence in Syria.",
+    "Lower Escalation by 1.",
+  ],
+  ["e2-lio-013", "Add 2 SAE influence in Pakistan.", "Add 2 SAE influence in India, then lower Escalation by 1."],
   [
     "e2-lio-008",
     "SAE's hand is shown to LIO, then LIO spends 1 point on actions, then SAE spends 1 point on actions.",

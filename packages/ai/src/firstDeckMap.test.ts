@@ -27,7 +27,7 @@ const ESCALATION_CARDS = [
   "e1-lio-013",
   "e1-neu-004",
   "e2-lio-002",
-  "e2-lio-006",
+  "e2-lio-011",
   "e2-lio-013",
   "e1-neu-009",
   "e1-sae-014",

@@ -79,8 +79,14 @@ const VOTES: Step[] = [
   saysYes("lio", [atLeast("d", 3, [add("lio", "delta", 3)])], [spend("lio", 1)]),
   saysYes("sae", [atLeast("d", 3, [add("sae", "delta", 3)])], [spend("sae", 1)]),
 ];
-/** An LIO card's own draw (as e2-lio-014): 3 or more, LIO spends 1; otherwise SAE does. */
+/** An LIO card's own draw: 3 or more, LIO spends 1; otherwise SAE does. */
 const OWN: Step[] = [atLeast("d", 3, [spend("lio", 1)], [spend("sae", 1)])];
+
+/** Fall of the Taliban (e2-lio-014) after its draw: a lasting tag adds 1; 4 or more, LIO adds 2, otherwise SAE does. */
+const TALIBAN: Step[] = [
+  { op: "if", cond: { op: "has", marker: "tag" }, then: [{ op: "addToNumber", var: "d", amount: 1 }] },
+  atLeast("d", 4, [add("lio", "alpha", 2)], [add("sae", "alpha", 2)]),
+];
 
 const answers =
   (lio: boolean, sae: boolean) =>
@@ -123,6 +129,13 @@ describe("oneIsBest: whether a 1 is at least as good for the side as any other n
     expect(best(OWN)).toBe(false);
     expect(best([atLeast("d", 3, [spend("lio", 3)], [spend("lio", 1)])])).toBe(false);
     expect(best([atLeast("d", 3, [spend("lio", 1), spend("sae", 1)], [spend("sae", 1)])])).toBe(false);
+  });
+
+  it("Fall of the Taliban: a 1 is not LIO's best, with the tag lasting or not", () => {
+    expect(best(TALIBAN)).toBe(false);
+    const tagged = copyJson(game());
+    tagged.public.markers = ["tag"];
+    expect(best(TALIBAN, "d", "lio", none, tagged)).toBe(false);
   });
 
   it("it asks for the side whose redraw it is: for SAE, LIO's penalty on 3 or more makes a 1 not SAE's best", () => {

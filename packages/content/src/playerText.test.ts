@@ -20,7 +20,7 @@ const EVENTS: readonly Card[] = ERA_EVENTS.map((event) => ({
 const DONE: readonly Card[] = [...FIRST_DECK_CARDS, ...EVENTS];
 
 /** Texts whose one amount carries its other value in a bracket: "gets 3 points (4 if ... is lasting) for placing". */
-const BRACKETED_AMOUNT: readonly string[] = ["e2-neu-002"];
+const BRACKETED_AMOUNT: readonly string[] = ["e2-neu-002", "e2-lio-007"];
 
 /** How many card files packages/content/cards holds, in all its era folders. */
 const cardFiles = (): number => {

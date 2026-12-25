@@ -89,4 +89,15 @@ describe("the words of a fixed change of influence", () => {
     expect(wrongFixed(card([both, ...refused], rules, role))).toEqual([]);
     expect(wrongFixed(card(steps, rules, role))).toContain("player: missing");
   });
+
+  it("reads a draw's 'add 1 if X is lasting' as no change of influence only where the effect adds to the number", () => {
+    const rules = "Add 2 LIO influence in Poland.";
+    const player = "LIO adds 2 influence in Poland. Then draw, and add 1 if Embassy Bombings is lasting.";
+    const bonus: Step = { op: "addToNumber", var: "d", amount: 1 };
+    const tagged: Step = { op: "if", cond: { op: "has", marker: "Embassy Bombings" }, then: [bonus] };
+    expect(wrongFixed(card([add("lio", "poland", 2), tagged], rules, player))).toEqual([]);
+    expect(wrongFixed(card([add("lio", "poland", 2)], rules, player))).toEqual(["player: false"]);
+    const two = player.replace("add 1 if", "add 2 if");
+    expect(wrongFixed(card([add("lio", "poland", 2), tagged], rules, two))).toEqual(["player: false"]);
+  });
 });
