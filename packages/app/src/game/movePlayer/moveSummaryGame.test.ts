@@ -12,7 +12,7 @@ import { eraText, mapNames } from "../../displayText.ts";
 import { actedBy, madeByCard } from "./moveActor.ts";
 import { causeIn, causesOf, same } from "./moveCause.ts";
 import { recapLines } from "./moveNotes.ts";
-import { receive, start } from "./moveQueue.ts";
+import { playing, receive, skip, start } from "./moveQueue.ts";
 import type { MoveState } from "./moveQueue.ts";
 import { moveSummary } from "./moveSummary.ts";
 import type { MoveCause } from "./moveSummary.ts";
@@ -20,7 +20,12 @@ import type { MoveCause } from "./moveSummary.ts";
 const WHOLE_GAMES_MS = 60_000;
 
 /** Every frame `human`'s screen gets in one whole game against a scripted AI. */
-async function wholeGame(gameSeed: string, human: Side = "lio", ruleset = firstDeckRuleset): Promise<Frame[]> {
+async function wholeGame(
+  gameSeed: string,
+  human: Side = "lio",
+  ruleset = firstDeckRuleset,
+  config = sixRegionMapConfig(),
+): Promise<Frame[]> {
   const standIn = standInAi();
   const session = createVsAiSession({
     human,
@@ -29,7 +34,7 @@ async function wholeGame(gameSeed: string, human: Side = "lio", ruleset = firstD
     clock: () => 1_700_000_000_000,
     makeAi: standIn.makeAi,
     ruleset,
-    makeMatch: (seed, now) => createLocalMatch(ruleset, sixRegionMapConfig(), seed, now),
+    makeMatch: (seed, now) => createLocalMatch(ruleset, config, seed, now),
     label: firstDeckCardName,
   });
   const frames: Frame[] = [];
@@ -62,14 +67,32 @@ const changing: Ruleset = {
   }),
 };
 
+/** The first deck with a made-up event that Era 2 starts with: LIO gains 1 in Iran, then each side of `order` places 3
+ *  points there or in Poland. */
+const withEvent = (order: readonly Side[]): Ruleset => {
+  const place = (side: Side): Step => {
+    return { op: "spendPoints", side, amount: 3, in: { countries: ["iran", "poland"] }, placeOnly: true };
+  };
+  const gain: Step = { op: "addInfluence", side: "lio", country: "iran", amount: 1 };
+  return { ...firstDeckRuleset, eraEvents: [{ id: "ev", era: "era-2", effect: [gain, ...order.map(place)] }] };
+};
+const eventConfig = () => {
+  const config = sixRegionMapConfig();
+  const eras = config.setup.eras!.map((entry) => (entry.era === "era-2" ? { ...entry, eraEvent: "ev" } : entry));
+  return { ...config, setup: { ...config.setup, eras } };
+};
+
 /** The recap once a frame has settled, whether the play going on is LIO's, and whether SAE spent points in the frame. */
 type Settled = { seq: number; own: boolean; rivalSpent: boolean; lines: readonly string[] };
 
 function settledRecaps(frames: readonly Frame[]): Settled[] {
   let state = start(frames[0]!);
   let lastPlayed: string | undefined;
+  const options = { pace: "live", walks: false, instant: true } as const;
   return frames.slice(1).map((frame) => {
-    state = receive(state, frame, { pace: "live", walks: false, instant: true });
+    state = receive(state, frame, options);
+    // A hand shown to the viewer waits for them to go on, at any speed (#886).
+    while (playing(state)) state = skip(state, options);
     const { inPlayBy, playsMade } = frame.view.public;
     lastPlayed = frame.events.findLast((e) => e.kind === "cardPlayed")?.side ?? lastPlayed;
     return {
@@ -124,6 +147,31 @@ describe("the recap in a whole game", () => {
       expect(settled.flatMap(({ lines }) => lines).filter((l) => /('s|s') event[:.]/.test(l)).length).toBeGreaterThan(
         0,
       );
+    },
+    WHOLE_GAMES_MS,
+  );
+
+  it.each<[Side, Side]>([
+    ["lio", "lio"],
+    ["lio", "sae"],
+    ["sae", "lio"],
+    ["sae", "sae"],
+  ])(
+    "tells the event an era starts with, and what the rival placed in it, to a human %s when %s places first",
+    async (human, first) => {
+      const rival = human === "lio" ? "SAE" : "LIO";
+      const ruleset = withEvent(first === "lio" ? ["lio", "sae"] : ["sae", "lio"]);
+      const frames = await wholeGame("ev-5", human, ruleset, eventConfig());
+      const has = (kind: GameEvent["kind"]) => (frame: Frame) => frame.events.some((e) => e.kind === kind);
+      const from = frames.findIndex(has("eraEventStarted"));
+      const to = frames.findIndex((frame, at) => at > from && has("openingRevealed")(frame));
+      const settled = settledRecaps(frames);
+      const itself = ["ev happens.", "LIO gained 1 influence in Iran."];
+      expect(settled[from - 1]!.lines).toEqual(expect.arrayContaining(itself));
+      const lines = settled.slice(from - 1, to - 1).flatMap((recap) => recap.lines);
+      const placed = lines.filter((line) => line.startsWith(`ev, ${rival} placed: `));
+      expect(placed.length).toBeGreaterThan(0);
+      expect(lines.filter((line) => line.startsWith(`${rival} played for `))).toEqual([]);
     },
     WHOLE_GAMES_MS,
   );

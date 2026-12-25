@@ -113,14 +113,19 @@ export function ownPlayAfter(own: boolean, frame: Frame): boolean {
   return now || !events.some((event) => rivalMoved(event, viewer));
 }
 
+/** Whether `event` is an era's event starting (#1106), or a change it made itself, which no side did. */
+const ofEraEvent = (event: GameEvent): boolean =>
+  event.kind === "eraEventStarted" || (madeByCard(event) && event.by === undefined);
+
 /**
  * The events a new move starts from. In the rival's play the viewer's own last action can come in the same frame: the
- * rival's move starts at the rival's first own event. All of them in the viewer's play, or with nothing of the rival's.
+ * rival's move starts at the rival's first own event, or at an era's event before it, which the recap tells too. All of
+ * them in the viewer's play, or with nothing of either.
  */
 export function moveEvents(frame: Frame, ownPlay: boolean): readonly GameEvent[] {
   const { events, viewer } = frame;
   if (ownPlay || viewer === "spectator") return events;
-  const from = events.findIndex((event) => rivalMoved(event, viewer));
+  const from = events.findIndex((event) => ofEraEvent(event) || rivalMoved(event, viewer));
   return from <= 0 ? events : events.slice(from);
 }
 
