@@ -44,7 +44,7 @@ export const playedTab = (page: Page): Locator => page.getByTestId("played-tab")
  *  it is open (#775: Event first or Points first, and the actions). */
 export const choiceButtons = (page: Page): Locator => decisionButtons(page).or(playedCard(page).getByRole("button"));
 /** A lifted card's buttons that answer a decision: not its Close, which only drops the card (#775). */
-const answerButtons = (card: Locator): Locator => card.locator("button:not(.card-close)");
+export const answerButtons = (card: Locator): Locator => card.locator("button:not(.card-close)");
 /** The waiting decision's question in the thin banner (#770): shown once a decision waits for this screen. */
 export const questionOf = (page: Page): Locator => page.getByTestId("prompt").locator(".decision-question");
 
