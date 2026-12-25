@@ -5,6 +5,10 @@
   "affiliation": "sae",
   "effect": [
     {
+      "op": "escalate",
+      "by": 1
+    },
+    {
       "op": "choose",
       "who": "lio",
       "decision": {
@@ -21,40 +25,31 @@
       "then": [
         {
           "op": "spendPoints",
-          "side": "lio",
+          "side": "sae",
           "amount": 2
-        },
-        {
-          "op": "modifier",
-          "mod": {
-            "hook": "opsValue",
-            "side": "lio",
-            "add": -1,
-            "min": 1
-          },
-          "duration": {
-            "kind": "turnEnd"
-          }
         }
       ],
       "else": [
         {
-          "op": "spendPoints",
+          "op": "removeInfluence",
+          "side": "lio",
+          "country": "taiwan",
+          "amount": 1
+        },
+        {
+          "op": "addInfluence",
           "side": "sae",
+          "country": "taiwan",
           "amount": 3
         }
       ]
-    },
-    {
-      "op": "escalate",
-      "by": 1
     }
   ],
   "text": {
-    "name": "Taiwan Strait Crisis",
-    "rules": "LIO chooses: Send the carriers? If yes, LIO spends 2 points on one action, then for the rest of this turn, each spend by LIO is worth 1 less (never below 1); if no, SAE spends 3 points on one action. Raise Escalation by 1.",
-    "playerText": "LIO chooses whether to send the carriers. Yes: LIO gets 2 points to use on one action. After that, LIO gets 1 point fewer each time it spends points this turn (never below 1). No: SAE gets 3 points to use on one action. Either way, Escalation rises by 1.",
-    "history": "China fired missiles into waters near Taiwan and held exercises from July 1995 to March 1996, ahead of Taiwan's first direct presidential election on 23 March 1996; the United States sent two aircraft-carrier groups to the area in March 1996.",
+    "name": "Taiwan Strait Crisis 1996",
+    "rules": "Raise Escalation by 1. LIO chooses: Send the carriers? If yes, SAE spends 2 points on one action; if no, remove 1 LIO influence from Taiwan, then add 3 SAE influence in Taiwan.",
+    "playerText": "Escalation rises by 1. Then LIO chooses whether to send the carriers. Yes: SAE gets 2 points to use on one action. No: LIO loses 1 influence in Taiwan, and SAE adds 3 there.",
+    "history": "China fired missiles into the waters near Taiwan and held exercises between July 1995 and March 1996, ahead of Taiwan's first direct presidential election on 23 March 1996. The United States sent two aircraft-carrier groups to the area.",
     "art": "art/e1-sae-007"
   }
 }

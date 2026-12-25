@@ -1,0 +1,36 @@
+{
+  "id": "e1-neu-011",
+  "era": "era-1",
+  "ops": 1,
+  "affiliation": "neutral",
+  "effect": [
+    {
+      "op": "addInfluence",
+      "side": "lio",
+      "country": "afghanistan",
+      "amount": 1
+    },
+    {
+      "op": "addInfluence",
+      "side": "sae",
+      "country": "afghanistan",
+      "amount": 1
+    },
+    {
+      "op": "escalate",
+      "by": 1
+    },
+    {
+      "op": "marker",
+      "label": "Embassy Bombings",
+      "lasting": true
+    }
+  ],
+  "text": {
+    "name": "Embassy Bombings 1998",
+    "rules": "Add 1 LIO influence in Afghanistan. Add 1 SAE influence in Afghanistan. Raise Escalation by 1. Lasting: Embassy Bombings.",
+    "playerText": "Each side adds 1 influence in Afghanistan. Escalation rises by 1. Lasting: Embassy Bombings.",
+    "history": "On 7 August 1998 al-Qaeda bombed the US embassies in Nairobi and Dar es Salaam, killing 224 people. On 20 August the United States fired cruise missiles at camps in Afghanistan and a factory in Sudan.",
+    "art": "art/e1-neu-011"
+  }
+}
