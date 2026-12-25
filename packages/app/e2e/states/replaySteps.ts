@@ -3,7 +3,6 @@
 // era change is checked is a real click (`stepOnce`), and its change is read from the era-switch recorder.
 import { expect } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { firstDeckCardRules, firstDeckRuleset, firstDeckCardName } from "@terminal-dusk/host/first-deck";
 import { liftedCard } from "../answer.ts";
 import { tapMiddle, tapRegion } from "../mapTaps.ts";
 import { logButton } from "../menu.ts";
@@ -65,14 +64,12 @@ export async function stepOnce(page: Page, name: "Forward" | "Back" | "First" | 
   return switches[0] ?? null;
 }
 
-/** Each era's card with the longest rules text, from the content package (the first deck's cards). */
-export function longestCards(): Record<string, string> {
-  const longest: Record<string, { name: string; length: number }> = {};
-  for (const card of firstDeckRuleset.cards) {
-    const length = (firstDeckCardRules(card.id) ?? "").length;
-    if (length > (longest[card.era]?.length ?? -1)) longest[card.era] = { name: firstDeckCardName(card.id), length };
-  }
-  return Object.fromEntries(Object.entries(longest).map(([era, { name }]) => [era, name]));
+/** Each era's card with the longest rules text, of the deck the page plays: asked for in the page (deckInPage.ts), so
+ *  that a test on the frozen deck (e2e/frozenDeck.ts) gets the frozen deck's. */
+export async function longestCards(page: Page): Promise<Record<string, string>> {
+  await page.addScriptTag({ url: "/e2e/states/deckInPage.ts", type: "module" });
+  await page.waitForFunction(() => "longestCardNames" in window);
+  return page.evaluate(() => (window as unknown as { longestCardNames: Record<string, string> }).longestCardNames);
 }
 
 /** Opens the card named `name` whole from wherever the frame shows it: both hands, Discard, Removed, or the log.
