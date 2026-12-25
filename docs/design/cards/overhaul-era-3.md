@@ -152,12 +152,12 @@ a card cancels it would need two more steps, and no card here needs them.
 - **Event:** A self-declared caliphate takes Mosul, and falls nearly five years later.
 - **Design:** The rise costs everyone ground, and the coalition wins it back. Arming the Kurdish forces wins Syria too, but offends Turkey.
 - **Playable:** `influence lio -1 in iraq; influence sae -1 in iraq; influence lio +2 in iraq; ask lio "Arm the Kurdish forces?" -> v; if yes v { influence lio +3 in syria; influence sae +1 in turkey } else { spend lio 1 }; if has "proxy war" { influence sae +1 in syria }`
-- **Card text:** Both sides lose 1 influence in Iraq, then LIO adds 2 there. LIO chooses whether to arm the Kurdish forces. Yes: LIO adds 3 influence in Syria, and SAE adds 1 in Turkey. No: LIO gets 1 point to use. If Proxy war is lasting, SAE adds 1 influence in Syria.
+- **Card text:** Both sides lose 1 influence in Iraq, then LIO adds 2 there. LIO chooses whether to arm the Kurdish forces. Yes: LIO adds 3 influence in Syria, and SAE adds 1 in Turkey. No: LIO gets 1 point to use. Either way, if Proxy war is lasting, SAE adds 1 influence in Syria.
 - **The choice (LIO):** arm +2 (3, less 1); don't +1.5. "Yes" wins when 3 influence take Syria, empty on most of today's boards. "No" wins when SAE is strong in Syria, or when LIO has a good target for the 1 point. Boards: yes 15 to 61%, no 19 to 76%. With Proxy war lasting, much the same.
 - **Points:** LIO 3 (1.5 + 1.75 - 0.25).
 - **History:** The Islamic State group took Mosul in June 2014 and declared a caliphate. A US-led coalition backed the forces that took back Mosul and Raqqa in 2017 and the group's last village, in Syria, on 23 March 2019. Turkey objected to arming the Kurdish fighters.
 - **Theme:** proxy wars, alliances
-- **Changed:** covers the rise as well as the fall, acts on Iraq, Syria and Turkey, and gives LIO a choice.
+- **Changed:** covers the rise as well as the fall, acts on Iraq, Syria and Turkey, and gives LIO a choice. The words "Either way" were added on 25 Dec 2026 (owner, in chat: "1").
 
 ## SAE (10 of 12 left to build)
 
