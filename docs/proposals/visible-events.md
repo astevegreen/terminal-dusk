@@ -142,6 +142,10 @@ The Contingency decks replace dice (`docs/design/contingency-deck.md`), so they 
 A card whose change lasts (a modifier, a reaction waiting to fire) shows as a small chip by the status strip while
 it lasts; tapping it opens the card. When it fires, the chip pulses; when it ends, it fades.
 
+Since 25 Dec 2026 (owner, in chat: "1 and 1", the first "1" being the option of one row, then "+N more") the chips keep
+to one row, and "+N more" opens a list of every change, so a change in force can be out of sight until it is tapped.
+The chip of a card that is firing or ending is always in the row: `docs/design/screen-layout.md`, "The move player".
+
 ### 8. "What just happened"
 
 - After the rival's move, a one-line summary stays under the banner until you act: "SAE played (card) for 3 points:

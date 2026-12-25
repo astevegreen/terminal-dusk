@@ -78,6 +78,23 @@ describe("watching the move's notes in a real tree", () => {
     expect(shown).toHaveBeenCalledWith("east");
   });
 
+  it("counts a country under the lasting chips' row, not one under the rest of their dock (#1106)", () => {
+    const { area, notes, made } = build();
+    notes.className = "lasting-dock";
+    const chip = notes.querySelector("button")!;
+    const shown = vi.fn();
+    watchNotes(area, made, { current: shown });
+    const grow = (): void => [40, 80].forEach((height) => report?.([{ contentRect: { height } }]));
+    const at = (left: number, right: number) => (): DOMRect =>
+      ({ left, right, top: 0, bottom: 50, width: right - left }) as DOMRect;
+    chip.getBoundingClientRect = at(100, 140);
+    grow();
+    expect(shown).not.toHaveBeenCalled();
+    chip.getBoundingClientRect = at(100, 160);
+    grow();
+    expect(shown).toHaveBeenCalledWith("east");
+  });
+
   it("a tap on a note that was added a moment ago does nothing", async () => {
     const { notes, taps } = build();
     const note = await addNote(notes, taps);

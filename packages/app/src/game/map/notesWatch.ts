@@ -7,8 +7,10 @@ import type { MapControl } from "./mapControlTypes.ts";
 /** How long after a note is added a tap on it is ignored, in ms (#1028). */
 export const NOTES_TAP_GUARD_MS = 300;
 
-/** Whether any country marker of `within` is drawn under `over`. */
-function overCountry(within: Element, over: Element): boolean {
+/** Whether any country marker of `within` is drawn under `notes`: under the row in it, for the lasting chips' dock, which
+ *  is as wide as the row may grow (#1106). */
+function overCountry(within: Element, notes: Element): boolean {
+  const over = notes.className === "lasting-dock" ? (notes.firstElementChild ?? notes) : notes;
   const n = over.getBoundingClientRect();
   return [...within.querySelectorAll(".dm-marker")].some((m) => {
     const r = m.getBoundingClientRect();

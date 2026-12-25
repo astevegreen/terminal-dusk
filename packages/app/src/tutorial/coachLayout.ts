@@ -63,7 +63,7 @@ const TOUCHED = '.dm-marker[data-touched="true"]';
 const COUNTRIES = ".dm-marker";
 /** What must not lie over the coach's words, or under them: the lasting chips, the "SAE played ..." banner and the
  *  buttons of the panels in the middle of the screen. */
-const NOTES = ".lasting-chip, .move-summary, .end-panel :is(button, summary, input)";
+const NOTES = ".lasting-chip, .lasting-more, .move-summary, .end-panel :is(button, summary, input)";
 /** The cards and panels (such as Game over) open over the screen, and the folded card's tab, which the coach also keeps
  *  off; on a phone the card leaves the coach a column of its own (tutorial.css, #1106). Hidden ones are not counted, so
  *  that opening one is a new screen, placed at once. */

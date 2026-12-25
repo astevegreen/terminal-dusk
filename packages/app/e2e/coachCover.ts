@@ -36,7 +36,7 @@ const underThePanel = (page: Page): Promise<string[]> =>
     const covered = {
       "a button": `${card} button, [data-testid="decision"] button, [data-testid="played-tab"] button`,
       "the card's name or text": `${card} .lifted-head, ${card} .card-points-why, ${card} .card-player-text, ${card} .card-body > .hand-card-rules`,
-      "a chip or banner": ".lasting-chip, .move-summary",
+      "a chip or banner": ".lasting-chips > li:not([data-out]) > *, .move-summary",
     };
     return Object.entries(covered).flatMap(([what, selector]) =>
       [...document.querySelectorAll(selector)]
@@ -71,7 +71,9 @@ const overAGlow = (page: Page): Promise<string[]> =>
     if (!holds(document.querySelector(".tutorial-coach")!.getBoundingClientRect())) return [];
     const top = Math.max(...shown(".game-top, .game-prompt").map((r) => r.bottom)) + 4;
     const bottom = Math.min(innerHeight, ...shown(".game-bottom, .game-banner").map((r) => r.top)) - 4;
-    const keep = shown('.dm-tools, .dm-header, .lasting-chip, .move-summary, .game-lifted, [data-testid="played-tab"]');
+    const keep = shown(
+      '.dm-tools, .dm-header, .lasting-chips > li:not([data-out]) > *, .move-summary, .game-lifted, [data-testid="played-tab"]',
+    );
     // The shortest panel the coach takes beside its piece (coachPlace.ts, MIN_BESIDE), at every spot on an 8 px grid.
     for (let y = top; y + 120 <= bottom; y += 8) {
       for (let x = 4; x + 300 <= innerWidth - 4; x += 8) {
