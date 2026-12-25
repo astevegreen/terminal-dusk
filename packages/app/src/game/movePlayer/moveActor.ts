@@ -113,7 +113,7 @@ export function ownPlayAfter(own: boolean, frame: Frame): boolean {
   return now || !events.some((event) => rivalMoved(event, viewer));
 }
 
-/** Whether `event` is an era's event starting (#1106), or something it did itself, which names no side. */
+/** Whether `event` is an era's event starting (#1106), or a change it made itself, which no side did. */
 const ofEraEvent = (event: GameEvent): boolean =>
   event.kind === "eraEventStarted" || (madeByCard(event) && event.by === undefined);
 

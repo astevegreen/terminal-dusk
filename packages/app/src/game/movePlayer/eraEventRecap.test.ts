@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { eraText, mapNames } from "../../displayText.ts";
 import { logEntry } from "../../eventPresentation.ts";
 import { groupHeads } from "../gameLog.tsx";
-import { EVENT_EVENTS, TEST_EVENT, during, eventFrame, label, lastTurn } from "../test/eraEventKit.ts";
+import { EVENT_EVENTS, TEST_EVENT, during, eventFrame, label, lastTurn, placing } from "../test/eraEventKit.ts";
 import { recapLines } from "./moveNotes.ts";
 import { receive, start, walkClosed } from "./moveQueue.ts";
 import type { MoveOptions, MoveState } from "./moveQueue.ts";
@@ -61,6 +61,21 @@ describe("an era's event in the recap", () => {
     expect(lines).toContain(`${TEST_EVENT.name} happens.`);
     expect(lines).toContain(`${TEST_EVENT.name}, SAE placed: Alderland +1, Cedaria +2.`);
     expect(credited(lines)).toEqual([]);
+  });
+
+  it.each([
+    { order: "the rival places first", then: "sae" },
+    { order: "the viewer places first", then: "lio" },
+  ] as const)("tells the event after the viewer's own last action in the rival's play, when $order", ({ then }) => {
+    const before = lastTurn("lio");
+    const played: GameEvent = { kind: "cardPlayed", visibility: "public", side: "sae", card: "c1", as: "points" };
+    const asked = { ...before, seq: before.seq + 1, events: [played], decision: { ...placing("lio"), id: "answer" } };
+    const starts = EVENT_EVENTS.map((event) => (event.kind === "pointsSpent" ? { ...event, side: then } : event));
+    const start = after(asked, [placedBy("lio", "w2"), ...starts], then, 3);
+    const lines = recapAfter(before, asked, start);
+    expect(lines).toContain(`${TEST_EVENT.name} happens.`);
+    expect(lines).toContain("LIO gained 1 influence in Alderland.");
+    expect(lines).toContain("SAE gained 1 influence in Alderland.");
   });
 
   it("names the event for the placing of the side that goes second, after the viewer's own", () => {
