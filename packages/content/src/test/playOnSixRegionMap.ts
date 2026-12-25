@@ -18,6 +18,8 @@ export type SixRegionOptions = {
   yes?: Partial<Record<Side, boolean>>;
   /** SAE holds the card and plays it for its points, the event first. Default: its own side plays it for its event. */
   saePlaysForPoints?: true;
+  /** What SAE's other cards are worth, so each of its spends for points. Default: 2. */
+  saeOps?: 1;
 };
 
 export type SixRegionCase = SixRegionOptions & { it: string; story: string };
@@ -33,7 +35,9 @@ const filler = (side: Side, n: number): CardDef => ({
 
 /** The one-turn game the card is played in: no opening placement and no abilities. */
 function start(def: CardDef, options: SixRegionOptions, holder: Side) {
-  const fill = SIDES.flatMap((side) => [1, 2, 3, 4].map((n) => filler(side, n)));
+  const fill = SIDES.flatMap((side) => [1, 2, 3, 4].map((n) => filler(side, n))).map((card) =>
+    card.affiliation === "sae" && options.saeOps ? { ...card, ops: options.saeOps } : card,
+  );
   const deck = [1, 2].map((n) => ({ ...filler("lio", n), id: `deck-${n}`, affiliation: "neutral" as const }));
   const ruleset: Ruleset = { id: "card-test", cards: [...fill, ...deck, def] };
   const handOf = (side: Side): CardId[] => [

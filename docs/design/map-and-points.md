@@ -224,9 +224,9 @@ on scoring's numbers and the map; its tech race links are below.
     Bombings (Era 1); ABM Treaty Withdrawal,
     Invasion of Iraq, North Korean Nuclear Test, Chinese Anti-Satellite Test (Era 2); Annexation of Crimea,
     Full-Scale Invasion, Hypersonics on Parade (Era 3).
-  - **Lower:** Budapest Memorandum, Partnership for Peace, Oslo Accords, Test Ban Treaty, Srebrenica and
-    Dayton (Era 1); Libya Disarms,
+  - **Lower:** Partnership for Peace, Oslo Accords, Test Ban Treaty, Srebrenica and Dayton (Era 1); Libya Disarms,
     India-US Nuclear Deal (Era 2).
+  - **Budapest Memorandum** (Era 1) lowers it only if SAE honours the assurances.
   - **Either way:** Korean Nuclear Crisis (Era 1) lowers it if LIO makes the deal and raises it if not.
   - **The arms-control cards** move it as part of their choice, and keep their points: Test Ban Treaty lowers it
     by 1 only if both sides ratify; ABM Treaty Withdrawal raises it by 1 only if LIO leaves the treaty.
