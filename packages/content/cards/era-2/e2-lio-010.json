@@ -4,58 +4,24 @@
   "ops": 2,
   "affiliation": "lio",
   "effect": [
-    {
-      "op": "spendPoints",
-      "side": "lio",
-      "amount": 1
-    },
-    {
-      "op": "choose",
-      "who": "sae",
-      "decision": {
-        "kind": "yesNo"
-      },
-      "bind": "v"
-    },
+    { "op": "addInfluence", "side": "lio", "country": "nigeria", "amount": 1 },
+    { "op": "addInfluence", "side": "lio", "country": "rwanda", "amount": 1 },
+    { "op": "choose", "who": "sae", "decision": { "kind": "yesNo" }, "bind": "v" },
     {
       "op": "if",
-      "cond": {
-        "op": "yes",
-        "var": "v"
-      },
+      "cond": { "op": "yes", "var": "v" },
       "then": [
-        {
-          "op": "spendPoints",
-          "side": "sae",
-          "amount": 1
-        },
-        {
-          "op": "modifier",
-          "mod": {
-            "hook": "opsValue",
-            "side": "sae",
-            "add": -1,
-            "min": 1
-          },
-          "duration": {
-            "kind": "turnEnd"
-          }
-        }
+        { "op": "spendPoints", "side": "lio", "amount": 1, "placeOnly": true },
+        { "op": "escalate", "by": -1 }
       ],
-      "else": [
-        {
-          "op": "spendPoints",
-          "side": "lio",
-          "amount": 1
-        }
-      ]
+      "else": [{ "op": "moveScore", "towards": "lio", "by": 1 }]
     }
   ],
   "text": {
-    "name": "PEPFAR",
-    "rules": "LIO spends 1 point on actions. SAE chooses: Match it with your own aid? If yes, SAE spends 1 point on actions, then for the rest of this turn, each spend by SAE is worth 1 less (never below 1); if no, LIO spends 1 point on actions.",
-    "playerText": "LIO gets 1 point to use. Then SAE chooses whether to match it with its own aid. Yes: SAE gets 1 point to use. After that, SAE gets 1 point fewer each time it spends points this turn (never below 1). No: LIO gets 1 more point to use.",
-    "history": "The US President's Emergency Plan for AIDS Relief was announced on 28 January 2003 with $15 billion over five years for treatment and prevention, mainly in Africa.",
+    "name": "PEPFAR 2003",
+    "rules": "Add 1 LIO influence in Nigeria and add 1 LIO influence in Rwanda. SAE chooses: Join the effort? If yes, LIO spends 1 point placing influence, then lower Escalation by 1; if no, move the score track 1 step towards LIO.",
+    "playerText": "LIO adds 1 influence in Nigeria and 1 in Rwanda. Then SAE chooses whether to join the effort. Yes: LIO gets 1 point for placing influence, and Escalation drops by 1. No: the score moves 1 towards LIO.",
+    "history": "The US President's Emergency Plan for AIDS Relief was announced on 28 January 2003 with 15 billion dollars over five years, mainly for Africa. Nigeria and Rwanda were among its first focus countries. By the programme's own estimate it has saved about 25 million lives.",
     "art": "art/e2-lio-010"
   }
 }

@@ -1,26 +1,28 @@
 {
   "id": "e2-sae-011",
   "era": "era-2",
-  "ops": 1,
+  "ops": 2,
   "affiliation": "sae",
   "effect": [
     {
-      "op": "modifier",
-      "mod": {
-        "hook": "opsValue",
-        "side": "sae",
-        "add": 1
-      },
-      "duration": {
-        "kind": "turnEnd"
-      }
+      "op": "if",
+      "cond": { "op": "has", "marker": "Kosovo War" },
+      "then": [{ "op": "spendPoints", "side": "sae", "amount": 2, "placeOnly": true }],
+      "else": [{ "op": "spendPoints", "side": "sae", "amount": 1, "placeOnly": true }]
+    },
+    { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
+    {
+      "op": "if",
+      "cond": { "op": "yes", "var": "v" },
+      "then": [{ "op": "moveScore", "towards": "sae", "by": 1 }],
+      "else": [{ "op": "spendPoints", "side": "sae", "amount": 1 }]
     }
   ],
   "text": {
     "name": "Munich Speech 2007",
-    "rules": "For the rest of this turn, each spend by SAE is worth 1 more.",
-    "playerText": "SAE gets 1 extra point each time it spends points this turn.",
-    "history": "At the Munich Security Conference on 10 February 2007 President Putin attacked a \"unipolar\" world order and US dominance, in a speech widely seen as a turning point in Russia-West relations.",
+    "rules": "If Kosovo War is lasting, SAE spends 2 points placing influence; otherwise, SAE spends 1 point placing influence. LIO chooses: Heed the warning? If yes, move the score track 1 step towards SAE; if no, SAE spends 1 point on actions.",
+    "playerText": "SAE gets 1 point for placing influence (2 if Kosovo War is lasting). Then LIO chooses whether to heed the warning. Yes: the score moves 1 towards SAE. No: SAE gets 1 point to use.",
+    "history": "At the Munich Security Conference on 10 February 2007 Russia's president attacked a world with \"one master\" and NATO's growth to the east. Many now see the speech as a turning point.",
     "art": "art/e2-sae-011"
   }
 }

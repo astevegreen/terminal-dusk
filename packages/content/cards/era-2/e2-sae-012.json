@@ -4,45 +4,19 @@
   "ops": 2,
   "affiliation": "sae",
   "effect": [
+    { "op": "moveScore", "towards": "sae", "by": 1 },
+    { "op": "addInfluence", "side": "sae", "country": "iraq", "amount": 1 },
     {
       "op": "if",
-      "cond": {
-        "op": "has",
-        "marker": "coalition fractures"
-      },
-      "then": [
-        {
-          "op": "spendPoints",
-          "side": "sae",
-          "amount": 2
-        }
-      ],
-      "else": [
-        {
-          "op": "spendPoints",
-          "side": "sae",
-          "amount": 1
-        }
-      ]
-    },
-    {
-      "op": "modifier",
-      "mod": {
-        "hook": "opsValue",
-        "side": "lio",
-        "add": -1,
-        "min": 1
-      },
-      "duration": {
-        "kind": "turnEnd"
-      }
+      "cond": { "op": "has", "marker": "coalition fractures" },
+      "then": [{ "op": "removeInfluence", "side": "lio", "country": "iraq", "amount": 1 }]
     }
   ],
   "text": {
-    "name": "Abu Ghraib",
-    "rules": "If Coalition fractures is lasting, SAE spends 2 points on one action; otherwise, SAE spends 1 point on actions. For the rest of this turn, each spend by LIO is worth 1 less (never below 1).",
-    "playerText": "SAE gets 1 point to use (2 points to use on one action if Coalition fractures is lasting). LIO gets 1 point fewer each time it spends points this turn (never below 1).",
-    "history": "Photographs of US soldiers abusing detainees at Iraq's Abu Ghraib prison were broadcast on 28 April 2004, damaging the standing of the United States.",
+    "name": "Abu Ghraib 2004",
+    "rules": "Move the score track 1 step towards SAE. Add 1 SAE influence in Iraq. If Coalition fractures is lasting, remove 1 LIO influence from Iraq.",
+    "playerText": "The score moves 1 towards SAE. SAE adds 1 influence in Iraq. If Coalition fractures is lasting, LIO also loses 1 influence there.",
+    "history": "Photographs of US soldiers abusing prisoners at Abu Ghraib prison in Iraq were broadcast on 28 April 2004. Eleven soldiers were convicted, and the pictures did lasting harm to the standing of the United States.",
     "art": "art/e2-sae-012"
   }
 }

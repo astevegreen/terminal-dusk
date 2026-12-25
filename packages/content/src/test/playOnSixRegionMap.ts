@@ -1,7 +1,8 @@
 // Test helper: plays one card for its event on the six-region map, on a board the test sets, and tells the story in
 // playCard's words. playCard's `map` is the 12-country test map, where a fixed change of influence in a named country
 // does nothing (#1106), so the cards with such a step are played here. The card need not be in the deck yet.
-// It tells a card's story (playOnSixRegionMap) or lists what its spends offer (offersOnSixRegionMap).
+// It tells a card's story (playOnSixRegionMap), lists what its spends offer (offersOnSixRegionMap) or gives every event
+// of the play (eventsOnSixRegionMap), for what the story leaves out, such as the regions' score.
 import { apply, createGame, legalAnswers, seedHash } from "@terminal-dusk/engine";
 import type { Answer, AnswerValue, CardDef, CardId, GameEvent, Ruleset, Side } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
@@ -138,7 +139,7 @@ function answerText(value: AnswerValue): string {
 const SPENDING: ReadonlySet<string> = new Set(["chooseAction", "placeInfluence", "realign"]);
 
 /** Plays card file `file`: the story from the moment the last turn's lead cards are in, and the card's offers. */
-function play(file: unknown, options: SixRegionOptions): { story: string[]; offers: Offer[] } {
+function play(file: unknown, options: SixRegionOptions): { events: GameEvent[]; offers: Offer[] } {
   const def = cardDef(cardSchema.parse(file));
   let forPoints: Side | undefined;
   if (options.saePlaysForPoints) forPoints = "sae";
@@ -208,12 +209,17 @@ function play(file: unknown, options: SixRegionOptions): { story: string[]; offe
     if (decision.kind === "chooseCard" && side === "sae") events.length = 0; // Both lead cards are in.
   }
   if (playedIn !== earlier.length + 1) throw new Error(`${def.id} was never played`);
-  return { story: story(events), offers };
+  return { events, offers };
 }
 
 /** Plays card file `file` and returns the story from the moment the last turn's lead cards are in. */
 export function playOnSixRegionMap(file: unknown, options: SixRegionOptions = {}): string[] {
-  return play(file, options).story;
+  return story(play(file, options).events);
+}
+
+/** Every event of the card's play, from the moment the last turn's lead cards are in to the turn's end. */
+export function eventsOnSixRegionMap(file: unknown, options: SixRegionOptions = {}): GameEvent[] {
+  return play(file, options).events;
 }
 
 /** What each spending decision of the card's play offers, in order (of a points play too, when a rival plays it). */

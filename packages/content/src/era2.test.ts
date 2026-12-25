@@ -6,17 +6,17 @@ import { FIRST_DECK_SCENARIO } from "./firstDeckScenario.ts";
 import { byText, eraDeckChecks, opsSpread, startEraOneGame } from "./test/eraChecks.ts";
 
 describe("the Era 2 deck", () => {
-  eraDeckChecks(ERA_2_CARDS, "era-2", [11, 12, 7]);
-  it("follows the Ops spread of the plan less the removed cards, plus Fall of the Taliban, Russia-Georgia War and China Goes to Africa: Ops 1/2/3/4 LIO 3/5/2/1, SAE 3/6/2/1, neutral 2/4/1/0", () => {
+  eraDeckChecks(ERA_2_CARDS, "era-2", [11, 11, 7]);
+  it("follows the Ops spread of the plan less the removed cards, plus Fall of the Taliban, Russia-Georgia War, China Goes to Africa and Colour Revolutions, with Munich Speech at Ops 2: Ops 1/2/3/4 LIO 2/6/2/1, SAE 2/6/2/1, neutral 2/4/1/0", () => {
     expect(opsSpread(ERA_2_CARDS)).toEqual([
-      [3, 5, 2, 1],
-      [3, 6, 2, 1],
+      [2, 6, 2, 1],
+      [2, 6, 2, 1],
       [2, 4, 1, 0],
     ]);
   });
   it("shares no card id with Era 1, and the first-deck ruleset holds both eras", () => {
     const ids = new Set([...ERA_1_CARDS, ...ERA_2_CARDS].map((c) => c.id));
-    expect(ids.size).toBe(59);
+    expect(ids.size).toBe(58);
     const inRuleset = new Set(FIRST_DECK_RULESET.cards.map((c) => c.id));
     for (const id of ids) expect(inRuleset.has(id)).toBe(true);
   });

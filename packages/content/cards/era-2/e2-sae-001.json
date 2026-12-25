@@ -4,47 +4,36 @@
   "ops": 3,
   "affiliation": "sae",
   "effect": [
-    {
-      "op": "marker",
-      "label": "coalition fractures",
-      "lasting": true
-    },
-    {
-      "op": "spendPoints",
-      "side": "sae",
-      "amount": 2
-    },
+    { "op": "addInfluence", "side": "lio", "country": "iraq", "amount": 1 },
+    { "op": "escalate", "by": 1 },
     {
       "op": "if",
-      "cond": {
-        "op": "playedBy",
-        "side": "sae"
-      },
-      "then": [
-        {
-          "op": "modifier",
-          "mod": {
-            "hook": "opsValue",
-            "side": "lio",
-            "add": -1,
-            "min": 1
-          },
-          "duration": {
-            "kind": "turnEnd"
-          }
-        }
-      ]
+      "cond": { "op": "playedBy", "side": "lio" },
+      "then": [{ "op": "spendPoints", "side": "sae", "amount": 2 }],
+      "else": [{ "op": "spendPoints", "side": "sae", "amount": 3 }]
     },
+    { "op": "marker", "label": "coalition fractures", "lasting": true },
+    { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
     {
-      "op": "escalate",
-      "by": 1
+      "op": "if",
+      "cond": { "op": "yes", "var": "v" },
+      "then": [
+        { "op": "drawContingency", "side": "lio", "bind": "d" },
+        {
+          "op": "if",
+          "cond": { "op": "atLeast", "var": "d", "value": 4 },
+          "then": [{ "op": "spendPoints", "side": "lio", "amount": 1 }],
+          "else": [{ "op": "moveScore", "towards": "sae", "by": 2 }]
+        }
+      ],
+      "else": [{ "op": "spendPoints", "side": "sae", "amount": 1 }]
     }
   ],
   "text": {
-    "name": "Invasion of Iraq",
-    "rules": "Lasting: Coalition fractures. SAE spends 2 points on one action. If SAE played this card, for the rest of this turn, each spend by LIO is worth 1 less (never below 1). Raise Escalation by 1.",
-    "playerText": "SAE gets 2 points to use on one action. When SAE plays this: LIO gets 1 point fewer each time it spends points this turn (never below 1). Whoever plays this, Escalation rises by 1. Lasting: Coalition fractures.",
-    "history": "A US-led coalition invaded Iraq on 20 March 2003 and took Baghdad on 9 April 2003. The stated justification, Iraqi weapons of mass destruction, was not borne out.",
+    "name": "Invasion of Iraq 2003",
+    "rules": "Add 1 LIO influence in Iraq. Raise Escalation by 1. If LIO played this card, SAE spends 2 points on one action; otherwise, SAE spends 3 points on one action. Lasting: Coalition fractures. LIO chooses: Trust the informant? If yes, (draw from LIO's Contingency deck, then if the result is 4 or more, LIO spends 1 point on actions; otherwise, move the score track 2 steps towards SAE); if no, SAE spends 1 point on actions.",
+    "playerText": "LIO adds 1 influence in Iraq. Escalation rises by 1. SAE gets 3 points to use (2 when LIO plays this). Lasting: Coalition fractures. LIO: trust the informant? No: SAE gets 1 point. Yes: draw from LIO's deck. 4 or more: LIO gets 1 point. If not: the score moves 2 to SAE.",
+    "history": "A US-led coalition invaded Iraq on 20 March 2003 and took Baghdad on 9 April. Claims of mobile weapons laboratories, shown to the UN Security Council that February, rested largely on one informant, code-named Curveball, who had made them up.",
     "art": "art/e2-sae-001"
   }
 }
