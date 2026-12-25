@@ -19,7 +19,7 @@ const NOT_THE_ACTOR: ReadonlySet<GameEvent["kind"]> = new Set([
 
 type EventOf<K extends GameEvent["kind"]> = Extract<GameEvent, { kind: K }>;
 /** What a card's event did with nobody choosing: a fixed change of influence, or a move of the score track. */
-export type CardMade = EventOf<"influenceChanged"> | (EventOf<"scoreChanged"> & { source: CardId; by: Side });
+export type CardMade = EventOf<"influenceChanged"> | (EventOf<"scoreChanged"> & { source: CardId });
 
 /**
  * Whether a card's event made `event` with nobody choosing; its `by` is then who played the card. It is part of that

@@ -12,7 +12,7 @@ import { addInfluence } from "./influence.ts";
 import type { Budget, Closing } from "./stack.ts";
 import { startTurn } from "./turn.ts";
 import { otherSide, SIDES } from "./types.ts";
-import type { CountryId, EngineError, GameEvent, GameState, Setup, SetupMap, Side } from "./types.ts";
+import type { CountryId, EngineError, GameEvent, GameState, Ruleset, Setup, SetupMap, Side } from "./types.ts";
 
 const isWhole = (v: unknown, min: number): boolean => Number.isInteger(v) && (v as number) >= min;
 
@@ -73,6 +73,7 @@ export function openBid(state: GameState): void {
  * turn 1 starts.
  */
 export function openingAnswer(
+  ruleset: Ruleset,
   state: GameState,
   closing: Closing,
   events: GameEvent[],
@@ -90,7 +91,7 @@ export function openingAnswer(
     return null;
   }
   if (value.kind !== "placeInfluence") return invalid("The opening waits on a placement.");
-  return placeOne(state, who, value.country, events, budget);
+  return placeOne(ruleset, state, who, value.country, events, budget);
 }
 
 const invalid = (message: string): EngineError => ({ code: "invalidProgram", message });
@@ -136,6 +137,7 @@ function askPlacement(state: GameState, side: Side, points: number): void {
  * placer's last, the other side places; after its last, the opening ends and turn 1 starts (turn.ts, startTurn).
  */
 function placeOne(
+  ruleset: Ruleset,
   state: GameState,
   side: Side,
   country: CountryId,
@@ -159,5 +161,5 @@ function placeOne(
   }
   pub.pending = [];
   delete pub.opening;
-  return startTurn(state, events, budget);
+  return startTurn(ruleset, state, events, budget);
 }

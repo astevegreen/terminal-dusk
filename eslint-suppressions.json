@@ -213,7 +213,7 @@
   },
   "packages/engine/src/cardChecks.ts": {
     "sonarjs/cognitive-complexity": {
-      "count": 2
+      "count": 1
     }
   },
   "packages/engine/src/createGame.test.ts": {

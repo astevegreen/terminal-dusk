@@ -24,7 +24,8 @@ export type RegionScored = { kind: "regionScored"; visibility: "public"; region:
 export type MoveScoreStep = { op: "moveScore"; towards: Side; by: 1 | 2 };
 /**
  * The score track moved from `from` to `to`: one event for each change of value. Only a move that a card's event makes
- * itself (moveScore) has `source`, the card, and `by`, the side that picked or played it: both or neither.
+ * itself (moveScore) has `source`, the card, and `by`, the side that picked or played it; an era's event
+ * (eraEvents.ts), which nobody plays, has only `source`.
  */
 export type ScoreChanged = {
   kind: "scoreChanged";

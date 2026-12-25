@@ -131,6 +131,7 @@ export const eventPresentation: EventPresentation = {
     beat: 1,
     log: (event, names) => `${names.era(event.era)} started: ${event.cardsAdded} cards shuffled into the draw pile.`,
   },
+  eraEventStarted: { beat: 1, log: (event, names) => `${names.card(event.event)} happens.` },
   // The opening's bid before turn 1 (#1073): both numbers at once; the winner then chooses its place (#1097).
   openingBid: {
     beat: 1,

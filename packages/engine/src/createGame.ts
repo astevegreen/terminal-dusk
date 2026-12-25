@@ -1,6 +1,7 @@
 import { abilityError, abilityState } from "./abilities.ts";
 import { handSizeError, rulesetError, setupCardsError } from "./cardChecks.ts";
 import { contingencyError, shuffleContingency } from "./contingency.ts";
+import { setupEraEventsError } from "./eraEventChecks.ts";
 import { erasError } from "./eras.ts";
 import { ESCALATION_START } from "./escalation.ts";
 import { mapError, mapState } from "./mapChecks.ts";
@@ -56,7 +57,11 @@ export function createGame(
   }
   const badDecks = contingencyError(setup);
   if (badDecks) return { ok: false, error: badDecks };
-  const badCards = erasError(setup) ?? setupCardsError(ruleset, setup) ?? handSizeError(ruleset, setup);
+  const badCards =
+    erasError(setup) ??
+    setupEraEventsError(ruleset, setup) ??
+    setupCardsError(ruleset, setup) ??
+    handSizeError(ruleset, setup);
   if (badCards) return { ok: false, error: badCards };
   const badMap = mapError(setup) ?? openingDecksError(setup) ?? abilityError(setup) ?? deckTopError(setup);
   if (badMap) return { ok: false, error: badMap };
@@ -118,14 +123,15 @@ export function createGame(
     openBid(state);
     return { ok: true, value: { state, events } };
   }
-  const error = startTurn(state, events, newBudget(ruleset));
+  const error = startTurn(ruleset, state, events, newBudget(ruleset));
   return error ? { ok: false, error } : { ok: true, value: { state, events } };
 }
 
-/** A copy of an era entry, so the state shares nothing with the setup. extendsEra only when the entry has it. */
-const copyEra = ({ era, turn, cards, extendsEra }: EraEntry): EraEntry => ({
+/** A copy of an era entry, so the state shares nothing with the setup. extendsEra and eraEvent only when the entry has them. */
+const copyEra = ({ era, turn, cards, extendsEra, eraEvent }: EraEntry): EraEntry => ({
   era,
   turn,
   cards: [...cards],
   ...(extendsEra === true ? { extendsEra } : {}),
+  ...(eraEvent === undefined ? {} : { eraEvent }),
 });
