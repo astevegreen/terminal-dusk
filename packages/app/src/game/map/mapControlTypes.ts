@@ -22,6 +22,8 @@ export type MapFrame = {
   notesWidth?: () => number;
   notesBelow?: (below: boolean) => void;
   footRoom?: () => number;
+  /** What the folded tab and the chips cover of the map area, in its px: a region zoom leaves no country there. */
+  footCovers?: () => readonly Rect[];
   onRegion?: (region: string) => void;
 };
 

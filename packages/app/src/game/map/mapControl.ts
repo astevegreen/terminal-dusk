@@ -21,11 +21,12 @@ import {
 } from "./fitTransform.ts";
 import type { Bounds, View } from "./fitTransform.ts";
 import { NO_GESTURE, pointerDown, pointerMove, pointerUp, wheelFactor } from "./gestures.ts";
-import type { Point, Size } from "./layout.ts";
+import type { Point, Rect, Size } from "./layout.ts";
 import { BADGE, PLAQUE, boxGrowth, framePad, markerForm, onScreen, regionsTappable } from "./markerForm.ts";
 import type { MarkerForm } from "./markerForm.ts";
 import { cssPx } from "./cssPx.ts";
 import { bestView, regionBeside, underNotes } from "./regionBeside.ts";
+import { clearedZoom } from "./clearFoot.ts";
 import { nearestRegion } from "./regionCycle.ts";
 
 import type { Before, MapControl, MapFrame, SavedView } from "./mapControlTypes.ts";
@@ -265,6 +266,12 @@ export function controlMap(
     return true;
   };
   const largest = (): number => minScale(bounds()) * MAX_ZOOM;
+  /** A region zoom's view, with no country's middle under the folded tab or the chips (#1106). */
+  const cleared = (view: View, extent: Rect): View => {
+    const clamp = (next: View): View => clampView(next, bounds());
+    const [boxes, size] = [{ plaque: plaque(), badge: badge() }, screen()];
+    return clearedZoom(view, { extent, frame, ...boxes, screen: size, rooms: header, clamp });
+  };
 
   return {
     show: (extent, region) => {
@@ -273,7 +280,8 @@ export function controlMap(
       const least = wholeOn(screen()).scale * PAST_WHOLE;
       const size = { w: screen().w, h: screen().h - header.foot };
       const clamp = (view: View): View => clampView(view, bounds());
-      const next = padded((pad) => regionBeside(extent, size, header, pad, { least, largest: largest() }, clamp));
+      const beside = padded((pad) => regionBeside(extent, size, header, pad, { least, largest: largest() }, clamp));
+      const next = cleared(beside, extent);
       frame?.notesBelow?.(!underNotes(extent, next, screen(), header));
       showSettled(next);
     },
@@ -290,7 +298,7 @@ export function controlMap(
         const size = { w: screen().w - aside, h: screen().h - room - (foot ? header.foot : 0) };
         return padded((pad) => clampView(below(frameExtent(extent, size, pad, largest()), room), bounds()));
       };
-      const next = bestView(
+      const best = bestView(
         [
           framed(true, header.room),
           framed(false, header.room),
@@ -300,7 +308,8 @@ export function controlMap(
         header.past,
         (view) => !underNotes(extent, view, screen(), header),
       );
-      if (next === undefined) return false;
+      if (best === undefined) return false;
+      const next = cleared(best, extent);
       playerMoved();
       aim = region;
       frame?.notesBelow?.(!underNotes(extent, next, screen(), header));

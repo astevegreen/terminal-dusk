@@ -2,7 +2,7 @@
 // The room the zoom keeps clear at the map area's foot (#775, #1038), on a real `.game` tree: under the card in play's
 // folded tab, and on a large screen under the lasting chips that stand above the tab in the map's bottom left corner.
 import { afterEach, describe, expect, it } from "vitest";
-import { footRoom } from "./footRoom.ts";
+import { footCovers, footRoom } from "./footRoom.ts";
 
 afterEach(() => {
   document.body.innerHTML = "";
@@ -64,5 +64,42 @@ describe("footRoom", () => {
 
   it("ignores chips drawn below the map's foot", () => {
     expect(footRoom(build({ map: [0, 400], chips: [500, 540] }))).toBe(0);
+  });
+});
+
+/** A game whose map area starts at (100, 40) and is 500 by 360, with `drawn` beside it, each element at its box. */
+function game(drawn: string, boxes: Record<string, [number, number, number, number]>): HTMLElement {
+  document.body.innerHTML = `<div class="game"><div class="dm-area"></div>${drawn}</div>`;
+  for (const [selector, [left, top, width, height]] of Object.entries(boxes)) {
+    const box = { left, top, width, height, right: left + width, bottom: top + height } as DOMRect;
+    document.querySelector<HTMLElement>(selector)!.getBoundingClientRect = () => box;
+  }
+  return document.querySelector<HTMLElement>(".dm-area")!;
+}
+
+describe("footCovers (#1106)", () => {
+  const chips = (out: string) => `<ul class="lasting-chips"><li${out}><button class="chip"></button></li></ul>`;
+  const tab = '<div class="game-played-tab"></div>';
+
+  it("is each box of the folded tab and the chips, in the map area's own px", () => {
+    const area = game(chips("") + tab, {
+      ".dm-area": [100, 40, 500, 360],
+      ".chip": [108, 300, 200, 44],
+      ".game-played-tab": [108, 350, 260, 48],
+    });
+    expect(footCovers(area)).toEqual([
+      { x: 8, y: 260, w: 200, h: 44 },
+      { x: 8, y: 310, w: 260, h: 48 },
+    ]);
+  });
+
+  it("leaves out chips in a row above the map (a phone), and a chip that is on its way out", () => {
+    const boxes: Record<string, [number, number, number, number]> = { ".dm-area": [100, 40, 500, 360] };
+    expect(footCovers(game(chips(""), { ...boxes, ".chip": [600, 0, 200, 40] }))).toEqual([]);
+    expect(footCovers(game(chips(' data-out=""'), { ...boxes, ".chip": [108, 300, 200, 44] }))).toEqual([]);
+  });
+
+  it("is empty with neither", () => {
+    expect(footCovers(game("", { ".dm-area": [100, 40, 500, 360] }))).toEqual([]);
   });
 });
