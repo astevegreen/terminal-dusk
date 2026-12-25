@@ -7,7 +7,9 @@
 // and third answers of games 2 to 4 were recorded again when Medium began to weigh what a play's event does (#1106,
 // an intended change): it plays those games on differently, so Hard is asked about other positions there. Answers
 // were recorded again when the card overhaul's batch 1 changed seven cards (#1106, an intended rules change): every
-// game holds some of them at each view, above all Maastricht Treaty and Arrest of Aldrich Ames.
+// game holds some of them at each view, above all Maastricht Treaty and Arrest of Aldrich Ames. All were recorded
+// again for batch 2 (#1106): Kosovo War and Cuba's Special Period join the deck and Pristina Airport Dash leaves it,
+// so every seeded deal changed, and Budapest Memorandum and NATO Enlargement play differently.
 import { FIRST_DECK_RULESET } from "@terminal-dusk/content/first-deck";
 import { viewFor } from "@terminal-dusk/engine";
 import type { AnswerValue, Decision, PlayerView, Side } from "@terminal-dusk/engine";
@@ -50,10 +52,10 @@ function viewsOf(seed: number): { side: Side; view: PlayerView }[] {
 const choose = (card: string): AnswerValue => ({ kind: "chooseCard", card });
 const play = (card: string, as: "event" | "points"): AnswerValue => ({ kind: "playCardAs", card, as });
 const RECORDED: Record<number, AnswerValue[]> = {
-  1: [choose("e1-lio-001"), play("e1-sae-006", "event"), choose("e1-neu-001")],
-  2: [choose("e1-lio-010"), play("e1-sae-003", "event"), choose("e1-sae-005")],
-  3: [choose("e1-lio-001"), play("e1-sae-003", "event"), choose("e1-sae-009")],
-  4: [choose("e1-lio-001"), play("e1-sae-012", "event"), choose("e1-sae-003")],
+  1: [choose("e1-lio-006"), play("e1-neu-001", "points"), choose("e1-neu-004")],
+  2: [choose("e1-lio-015"), play("e1-sae-002", "event"), choose("e1-sae-004")],
+  3: [choose("e1-lio-001"), play("e1-sae-002", "event"), choose("e1-sae-008")],
+  4: [choose("e1-lio-016"), play("e1-sae-004", "event"), choose("e1-sae-003")],
 };
 
 describe("Hard's choices on fixed views", () => {
