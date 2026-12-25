@@ -151,6 +151,18 @@ describe("answerLines: the nine cards that had a bare Yes and No", () => {
     expect(lines("e2-lio-013").yes).toBe("Add 2 SAE influence in Pakistan.");
   });
 
+  it("says Russia-Georgia War's and China Goes to Africa's lines from their rules text", () => {
+    const lines = (card: string) => answerLines(card, "lio", firstDeckCardRules(card))!;
+    expect(lines("e2-sae-014")).toEqual({
+      yes: "Add 2 LIO influence in Georgia.",
+      no: "Add 1 LIO influence in Poland.",
+    });
+    expect(lines("e2-sae-015")).toEqual({
+      yes: "Add 2 LIO influence in Nigeria, then add 1 SAE influence in South Africa.",
+      no: "LIO spends 1 point placing influence.",
+    });
+  });
+
   it("leaves a spend at the turn's end as printed, since the modifiers may change before it", () => {
     const now = { modifiers: [{ mod: { hook: "opsValue" as const, side: "sae" as const, add: 1 } }], together: false };
     const lines = answerLines("e1-sae-010", "lio", firstDeckCardRules("e1-sae-010"), now)!;

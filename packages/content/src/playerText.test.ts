@@ -80,6 +80,12 @@ const swingsSaid = (card: Card): string[] =>
     return sides.map((side) => `${side} ${add}`);
   });
 
+/** A bracket the points patterns would read as an amount of points: North Korea's influence under its tag. */
+const NOT_POINTS: Readonly<Record<string, string>> = { "e2-sae-007": "(5 if Korean Crisis is lasting)" };
+
+/** A draw's "otherwise", said as its own threshold in the card's approved words: the effect checks only the other. */
+const OTHERWISE_SAID: Readonly<Record<string, string>> = { "e2-sae-004": "2 or less" };
+
 /** A move of the score by who played the card, "(1 when SAE plays this)": the bracket there is no amount of points. */
 const SCORE_BY_PLAYER = /(score moves \d+ towards (?:LIO|SAE)) \(\d+ when (?:LIO|SAE) plays this\)/g;
 
@@ -110,13 +116,18 @@ describe("the cards' player text (#917)", () => {
     "e3-neu-001": [1, 1, 1], // a backer's spend and the other side's end-of-turn spend, for each side and each outcome
     "e3-neu-002": [1, 1, 1, 1, 2], // each side's closing, opening and rival spends
     "e3-neu-009": [1, 1], // "that side gets 1 point" and "its rival gets 1 point", for each of the two sides
+    "e2-sae-014": [3], // one spend of 3 for each of the two tags: "(3 if ... or ... is lasting)"
   };
 
   it("names exactly the amounts of points its effect can spend, spend by spend, as 'N point(s)'", () => {
     for (const card of DONE) {
       const spent = stepsOf(card, "spendPoints").map((step) => Number(step.amount));
       // A swing ("gets 1 point fewer each time ...") is not a spend: the swing check below counts it.
-      const t = withoutSwings(card).replace(SCORE_BY_PLAYER, "$1");
+      const bracket = NOT_POINTS[card.id];
+      if (bracket !== undefined) expect(text(card), card.id).toContain(bracket);
+      const t = withoutSwings(card)
+        .replace(SCORE_BY_PLAYER, "$1")
+        .replace(bracket ?? "", "");
       // "(2 when LIO plays this)" and "(2 if X is lasting)" state an amount too: the other branch of the spend before.
       // "each side gets 2 points" and "SAE, then LIO, gets 1 point" are two spends. The last three are one card's
       // "points for placing influence: 2 if X is lasting, or 1 if not (1 or none when SAE plays this)".
@@ -261,6 +272,12 @@ describe("the cards' player text (#917)", () => {
       const conds = objectsIn(card.effect).filter((step) => step.op === "atLeast" || step.op === "atMost");
       const checked = conds.map((cond) => `${String(cond.value)} or ${cond.op === "atLeast" ? "more" : "less"}`);
       const said = [...text(card).matchAll(/\b\d+ or (?:more|less)/g)].map((match) => match[0]);
+      const otherwise = OTHERWISE_SAID[card.id];
+      if (otherwise !== undefined) {
+        const draw = objectsIn(card.effect).find((step) => objectsIn(step.cond).some((c) => c.op === "atLeast"));
+        expect(draw?.else, card.id).toBeDefined();
+        checked.push(otherwise);
+      }
       expect([...new Set(said)].sort(), card.id).toEqual([...new Set(checked)].sort());
     }
   });

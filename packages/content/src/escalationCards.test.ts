@@ -8,6 +8,7 @@
 // Budapest Memorandum lowers it only when SAE honours the assurances; Taiwan Strait Crisis raises it first; Korean Nuclear Crisis lowers it on a deal and
 // raises it without one; Embassy Bombings records its tag after raising it; Desert Storm Coalition raises it before
 // its slowing of SAE; Second Chechen War raises it before its tag; Oslo Accords lowers it only when SAE does not back the spoilers.
+// North Korean Nuclear Test raises it before its draw, in its approved order.
 import type { Step } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { FIRST_DECK_CARDS } from "./firstDeckRules.ts";
@@ -42,6 +43,7 @@ const ELSEWHERE: Readonly<Record<string, number>> = {
   "e1-sae-007": 0,
   "e1-neu-011": -2,
   "e1-lio-006": -2,
+  "e2-sae-007": 1,
 };
 /** The cards whose move is a step of one branch, not of the whole effect; each has its own test below. */
 const IN_A_BRANCH = ["e1-lio-002", "e1-lio-013", "e1-neu-004", "e2-lio-002", "e2-lio-011", "e2-lio-013"];
@@ -89,7 +91,7 @@ describe("the eighteen cards that move Escalation", () => {
     for (const id of LAST) expect(effect(id).at(-1)).toEqual(escalates(effect(id))[0]);
   });
 
-  it("Taiwan Strait Crisis raises it first; the Chechen War, the Bombings and Desert Storm before their last step", () => {
+  it("Taiwan Strait Crisis raises it first; the Chechen War, the Bombings, Desert Storm and the Test before later steps", () => {
     for (const [id, at] of Object.entries(ELSEWHERE)) {
       expect(effect(id).at(at), id).toEqual({ op: "escalate", by: 1 });
     }
@@ -97,6 +99,7 @@ describe("the eighteen cards that move Escalation", () => {
       expect(effect(id).at(-1), id).toMatchObject({ op: "marker", lasting: true });
     }
     expect(effect("e1-lio-006").at(-1)).toMatchObject({ op: "if", cond: { op: "playedBy", side: "lio" } });
+    expect(effect("e2-sae-007").at(2)).toMatchObject({ op: "drawContingency" });
   });
 
   it("Korean Nuclear Crisis lowers it at the end of its deal and raises it, before its tag, without one", () => {
@@ -197,6 +200,7 @@ describe("the eighteen cards that move Escalation", () => {
     expect(card("e1-sae-004").text.rules).toContain(". Raise Escalation by 1. Lasting: Second Chechen War.");
     expect(card("e1-neu-011").text.rules).toContain(". Raise Escalation by 1. Lasting: Embassy Bombings.");
     expect(card("e1-lio-006").text.rules).toContain(". Raise Escalation by 1. If LIO played this card, ");
+    expect(card("e2-sae-007").text.rules).toContain(". Raise Escalation by 1. Draw from SAE's Contingency deck. ");
   });
 
   it("the cards outside a branch say it as its own sentence, after the effect's other sentences", () => {

@@ -1,4 +1,4 @@
-# The new Era 2 cards: approved, September 11 and fourteen cards built
+# The new Era 2 cards: approved, September 11 and nineteen cards built
 
 **Approved by the owner on 24 December 2026, in chat:** "A and C as recommended. B:²". That answers three numbered questions:
 
@@ -11,7 +11,8 @@ Part of the card overhaul (#1106): the owner's answers and the roster are in [ov
 file, so that file always matches the game. **Built so far:** September 11, nine cards with choices, points and draws but no
 map (Article 5 Invoked, ABM Treaty Withdrawal, Smartphones and Social Networks, Euro Cash, Litvinenko Poisoning,
 Chinese Anti-Satellite Test, China Joins the WTO, SARS and Oil at $147), and five of LIO's influence cards (Libya
-Disarms, Big Bang Enlargement, Cedar Revolution, the India-US Nuclear Deal and Fall of the Taliban); 15 cards are left
+Disarms, Big Bang Enlargement, Cedar Revolution, the India-US Nuclear Deal and Fall of the Taliban), and five of SAE's
+(Estonian Cyberattacks, the North Korean Nuclear Test, Pink Tide, Russia-Georgia War and China Goes to Africa); 10 cards are left
 below. The cards use the same yardstick as [Era 1's](overhaul-era-1.md) and read five
 of their tags.
 
@@ -131,7 +132,7 @@ card without it (see its entry in [era-2.md](era-2.md)), so the step can wait fo
 - **Theme:** populism
 - **Why it is new:** the owner brought it back. All three countries are battlegrounds in Era 2. The influence in Georgia comes first because it also opens Ukraine next door, so LIO always has somewhere to place.
 
-## SAE (9 of 11 left to build)
+## SAE (4 of 11 left to build)
 
 ### e2-sae-001 · Invasion of Iraq 2003 · SAE · Ops 3
 
@@ -156,39 +157,6 @@ card without it (see its entry in [era-2.md](era-2.md)), so the step can wait fo
 - **Theme:** information, alliances
 - **Changed:** Beijing only: the war in Georgia has its own card now. The score move and the spread-out placing at the end of the turn are new. Handover of Hong Kong also moves the score, but its points come at once, for one action.
 
-### e2-sae-004 · Estonian Cyberattacks 2007 · SAE · Ops 1
-
-- **Event:** A row over a Soviet war memorial sets off a wave of attacks on a country's websites.
-- **Design:** The attack leaves a mark, or it makes the target harder than before.
-- **Playable:** `spend sae 1; draw sae -> d; if d >= 3 { influence sae +1 in estonia } else { influence lio +2 in estonia }`
-- **Card text:** SAE gets 1 point to use. Then draw from SAE's deck (the World deck when LIO plays this). 3 or more: SAE adds 1 influence in Estonia. 2 or less: LIO adds 2 there.
-- **Points:** SAE 1.5 (1.5 + 0.5 - 0.5).
-- **History:** From 27 April 2007 Estonia's government, banks and media faced weeks of cyberattacks after the state moved a Soviet war memorial in Tallinn. A cyber defence centre for NATO allies opened there a year later.
-- **Theme:** cyber
-- **Changed:** acts on Estonia.
-
-### e2-sae-007 · North Korean Nuclear Test 2006 · SAE · Ops 2
-
-- **Event:** Pyongyang sets off its first bomb. Nobody is sure how well it worked.
-- **Design:** The North grows stronger either way. A clean blast shakes LIO's friends next door; a fizzle brings them closer.
-- **Playable:** `if has "Korean Crisis" { influence sae +5 in north-korea } else { influence sae +4 in north-korea }; escalate +1; draw sae -> d; if d >= 4 { influence lio -1 in japan; influence sae +1 in south-korea }; if d <= 2 { influence lio +1 in japan; influence lio +1 in south-korea }`
-- **Card text:** SAE adds 4 influence in North Korea (5 if Korean Crisis is lasting). Escalation rises by 1. Draw from SAE's deck (the World deck when LIO plays this). 4 or more: LIO loses 1 in Japan, and SAE adds 1 in South Korea. 3: nothing more. 2 or less: LIO adds 1 in each.
-- **Points:** SAE 4.6 (4 + 0.5 for the tag + 0.1) on paper, but only 1.0 to 1.3 on the boards: it takes one country, and Escalation rises. North Korea has a stability of 4, so 4 influence take it at once.
-- **History:** North Korea announced in January 2003 that it was leaving the Non-Proliferation Treaty, and tested its first nuclear bomb on 9 October 2006. The blast was small, under a kiloton by most estimates.
-- **Theme:** arms
-- **Changed:** acts on North Korea, Japan and South Korea. It reads the Korean Nuclear Crisis: a North that got no deal in 1994 is further along.
-
-### e2-sae-008 · Pink Tide 2005 · SAE · Ops 2
-
-- **Event:** From Caracas to Brasília the left wins, and cheap Venezuelan oil buys friends.
-- **Design:** SAE steps into LIO's back yard, and LIO has until the end of the turn to answer.
-- **Playable:** `influence sae +2 in venezuela; influence sae +1 in brazil; influence sae +1 in cuba; on turnEnd { spend lio 1 in regions(americas) place only }`
-- **Card text:** SAE adds 2 influence in Venezuela, 1 in Brazil and 1 in Cuba. At the end of the turn, LIO gets 1 point for placing influence in the Americas.
-- **Points:** SAE 3 (3.75 - 0.8).
-- **History:** Left-wing presidents took office in Venezuela in 1999 and Brazil in 2003, and more followed. Venezuela founded Petrocaribe on 29 June 2005 to sell its neighbours oil on easy terms. That November the US plan for a free-trade area of the Americas stalled at a summit in Argentina.
-- **Theme:** energy, populism
-- **Changed:** Petrocaribe, widened to Latin America's turn to the left and renamed. Acts on Venezuela, Brazil and Cuba.
-
 ### e2-sae-011 · Munich Speech 2007 · SAE · Ops 2
 
 - **Event:** Russia's president tells the West that its time as the only superpower is over.
@@ -211,30 +179,6 @@ card without it (see its entry in [era-2.md](era-2.md)), so the step can wait fo
 - **History:** Photographs of US soldiers abusing prisoners at Abu Ghraib prison in Iraq were broadcast on 28 April 2004. Eleven soldiers were convicted, and the pictures did lasting harm to the standing of the United States.
 - **Theme:** information
 - **Changed:** the score and Iraq, instead of points and 1 fewer for LIO.
-
-### e2-sae-014 · Russia-Georgia War 2008 · SAE · Ops 3 · new
-
-- **Event:** Five days of war, while the world watches the Olympics.
-- **Design:** SAE rolls into Georgia. LIO stands by a friend, or draws its line further west.
-- **Playable:** `influence lio -1 in georgia; influence sae +2 in georgia; if has "Second Chechen War" { spend sae 3 } else { if has "precedent set" { spend sae 3 } else { spend sae 2 } }; ask lio "Stand by Georgia?" -> v; if yes v { influence lio +2 in georgia } else { influence lio +1 in poland }`
-- **Card text:** LIO loses 1 influence in Georgia, and SAE adds 2. SAE gets 2 points to use on one action (3 if Second Chechen War or Precedent set is lasting). Then LIO chooses whether to stand by Georgia. Yes: LIO adds 2 influence there. No: LIO adds 1 in Poland.
-- **The choice (LIO):** yes +2, but often wasted where SAE already holds Georgia fast; no +1. On the boards, as a lead card: yes 25-27%, no 17-50%; as a later play: yes 25-27%, no 17-52%. "Yes" wins when 2 more keep SAE from controlling Georgia. "No" wins when Georgia is lost anyway, or when LIO already stands in Poland (NATO Enlargement) and 1 more takes it.
-- **Points:** SAE 4.3 (0.7 + 2 + 2.5 + 0.6 for the tags - 1.5).
-- **History:** After fighting around South Ossetia, Georgian forces shelled Tskhinvali, the region's main town, on the night of 7 August 2008, and Russian forces invaded Georgia. France brokered a ceasefire on 12 August. Russia then recognised two breakaway regions as states, pointing to Kosovo. Poland agreed to host US missile interceptors that same month.
-- **Theme:** proxy wars
-- **Why it is new:** the owner asked for it. The Olympic card used to tell this war in half a line.
-
-### e2-sae-015 · China Goes to Africa 2006 · SAE · Ops 2 · new
-
-- **Event:** Forty-eight African states come to Beijing, which offers billions in loans and asks few questions.
-- **Design:** LIO joins the bidding and the two split Africa's prizes, or stays out and uses the money elsewhere.
-- **Playable:** `influence sae +2 in nigeria; influence sae +2 in south-africa; ask lio "Match the offer?" -> v; if yes v { influence lio +2 in nigeria; influence sae +1 in south-africa } else { spend lio 1 place only }`
-- **Card text:** SAE adds 2 influence in Nigeria and 2 in South Africa. Then LIO chooses whether to match the offer. Yes: LIO adds 2 influence in Nigeria, and SAE adds 1 more in South Africa. No: LIO gets 1 point for placing influence.
-- **The choice (LIO):** yes +1 (2, less 1), but SAE then takes an open South Africa; no +0.85, anywhere LIO can reach. On the boards, as a lead card: yes 17%, no 50%; as a later play: yes 17%, no 50%. "Yes" wins when Nigeria is the prize LIO needs, or when LIO already stands in South Africa, so that 3 don't take it. "No" wins when South Africa must stay open, or when Nigeria is settled.
-- **Points:** SAE 3.1 (4 - 0.9).
-- **History:** China hosted 48 African states at a summit in Beijing on 4 and 5 November 2006 and promised to double its aid and lend 5 billion dollars. Chinese firms bought into Nigeria's oil, and South Africa sold China minerals.
-- **Theme:** finance, energy
-- **Why it is new:** Nigeria and South Africa are battlegrounds in every era, and no Era 2 card of SAE's acted on them.
 
 ## Neutral (4 of 7 left to build)
 

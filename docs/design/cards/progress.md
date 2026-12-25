@@ -44,8 +44,10 @@
   Era 2 has begun: September 11 is the event that starts the era, no card any more (Era 2 has 29 cards, 11 LIO, 11 SAE
   and 7 neutral, and the deck 95). Of Era 2's new and reworked cards, batch 2 is built (Article 5 Invoked, ABM Treaty
   Withdrawal, Smartphones and Social Networks, Euro Cash, Litvinenko Poisoning and Chinese Anti-Satellite Test), and
-  batch 3 (China Joins the WTO, SARS and Oil at $147), and batch 4 (Libya Disarms, Big Bang Enlargement, Cedar
-  Revolution, the India-US Nuclear Deal and Fall of the Taliban); the other 15 are in
+  batch 3 (China Joins the WTO, SARS and Oil at $147), batch 4 (Libya Disarms, Big Bang Enlargement, Cedar
+  Revolution, the India-US Nuclear Deal and Fall of the Taliban), and batch 5 (Estonian Cyberattacks, the North Korean
+  Nuclear Test, Pink Tide, Russia-Georgia War and China Goes to Africa in; Peace Mission 2005 out; Era 2 has 30 cards,
+  11 LIO, 12 SAE and 7 neutral, and the deck 96); the other 10 are in
   [overhaul-era-2.md](overhaul-era-2.md).
   Then Era 3's 31 cards: [overhaul-era-3.md](overhaul-era-3.md).
   Then the six future cards, four of them entering on turn 10: [overhaul-future.md](overhaul-future.md).

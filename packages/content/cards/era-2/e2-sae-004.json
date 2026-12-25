@@ -4,39 +4,20 @@
   "ops": 1,
   "affiliation": "sae",
   "effect": [
-    {
-      "op": "drawContingency",
-      "side": "sae",
-      "bind": "d"
-    },
+    { "op": "spendPoints", "side": "sae", "amount": 1 },
+    { "op": "drawContingency", "side": "sae", "bind": "d" },
     {
       "op": "if",
-      "cond": {
-        "op": "atLeast",
-        "var": "d",
-        "value": 3
-      },
-      "then": [
-        {
-          "op": "spendPoints",
-          "side": "sae",
-          "amount": 2
-        }
-      ],
-      "else": [
-        {
-          "op": "spendPoints",
-          "side": "lio",
-          "amount": 1
-        }
-      ]
+      "cond": { "op": "atLeast", "var": "d", "value": 3 },
+      "then": [{ "op": "addInfluence", "side": "sae", "country": "estonia", "amount": 1 }],
+      "else": [{ "op": "addInfluence", "side": "lio", "country": "estonia", "amount": 2 }]
     }
   ],
   "text": {
     "name": "Estonian Cyberattacks 2007",
-    "rules": "Draw from SAE's Contingency deck. If the result is 3 or more, SAE spends 2 points on one action; otherwise, LIO spends 1 point on actions.",
-    "playerText": "Draw from SAE's deck (the World deck when LIO plays this). 3 or more: SAE gets 2 points to use on one action. Otherwise: LIO gets 1 point to use.",
-    "history": "From 27 April 2007 Estonian government, bank and media websites were hit by weeks of denial-of-service attacks after a dispute over moving a Soviet war memorial in Tallinn.",
+    "rules": "SAE spends 1 point on actions. Draw from SAE's Contingency deck. If the result is 3 or more, add 1 SAE influence in Estonia; otherwise, add 2 LIO influence in Estonia.",
+    "playerText": "SAE gets 1 point to use. Then draw from SAE's deck (the World deck when LIO plays this). 3 or more: SAE adds 1 influence in Estonia. 2 or less: LIO adds 2 there.",
+    "history": "From 27 April 2007 Estonia's government, banks and media faced weeks of cyberattacks after the state moved a Soviet war memorial in Tallinn. A cyber defence centre for NATO allies opened there a year later.",
     "art": "art/e2-sae-004"
   }
 }

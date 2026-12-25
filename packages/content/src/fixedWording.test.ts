@@ -100,4 +100,55 @@ describe("the words of a fixed change of influence", () => {
     const two = player.replace("add 1 if", "add 2 if");
     expect(wrongFixed(card([add("lio", "poland", 2), tagged], rules, two))).toEqual(["player: false"]);
   });
+
+  it("reads 'adds 4 influence in X (5 if T is lasting)' only where the effect adds 5 under that tag and 4 without", () => {
+    const rules = "Add 5 LIO influence in Poland. Add 4 LIO influence in Poland.";
+    const player = "LIO adds 4 influence in Poland (5 if Kosovo War is lasting).";
+    const tagged: Step = {
+      op: "if",
+      cond: { op: "has", marker: "Kosovo War" },
+      then: [add("lio", "poland", 5)],
+      else: [add("lio", "poland", 4)],
+    };
+    expect(wrongFixed(card([tagged], rules, player))).toEqual([]);
+    const swaps: [string, string][] = [
+      ["(5", "(3"],
+      ["4 influence", "3 influence"],
+      ["Kosovo War", "Korean Crisis"],
+      ["Poland", "Serbia"],
+      ["LIO", "SAE"],
+    ];
+    for (const [from, to] of swaps) {
+      expect(wrongFixed(card([tagged], rules, player.replace(from, to))), to).toContain("player: false");
+    }
+    expect(wrongFixed(card([add("lio", "poland", 4)], "Add 4 LIO influence in Poland.", player))).toEqual([
+      "player: missing",
+      "player: false",
+    ]);
+  });
+
+  it("reads 'adds 1 in each' as the two countries last named, and no other number of countries", () => {
+    const steps = [add("lio", "poland", 2), add("lio", "serbia", 2), add("sae", "poland", 1), add("sae", "serbia", 1)];
+    const rules =
+      "Add 2 LIO influence in Poland. Add 2 LIO influence in Serbia. Add 1 SAE influence in Poland. Add 1 SAE influence in Serbia.";
+    const player = "LIO adds 2 influence in Poland and 2 in Serbia. Nothing more. SAE adds 1 in each.";
+    expect(wrongFixed(card(steps, rules, player))).toEqual([]);
+    const one = player.replace("in Poland and 2 in Serbia", "in Poland");
+    expect(wrongFixed(card(steps, rules, one))).toContain("player: false");
+    expect(wrongFixed(card(steps, rules, player.replace("SAE adds 1", "SAE adds 2")))).toContain("player: false");
+  });
+
+  it("reads 'in X, and SAE adds 2.' as 2 in X, and a bare amount nowhere else", () => {
+    const steps = [remove("lio", "poland", 1), add("sae", "poland", 2)];
+    const rules = "Remove 1 LIO influence from Poland. Add 2 SAE influence in Poland.";
+    const player = "LIO loses 1 influence in Poland, and SAE adds 2.";
+    expect(wrongFixed(card(steps, rules, player))).toEqual([]);
+    for (const other of [
+      player.replace("SAE adds 2", "SAE adds 1"),
+      "LIO loses 1 influence in Poland. SAE adds 2.",
+      "LIO loses 1 influence in Poland, and SAE adds 2 and gets 1 point to use.",
+    ]) {
+      expect(wrongFixed(card(steps, rules, other)), other).toContain("player: false");
+    }
+  });
 });

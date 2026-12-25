@@ -195,7 +195,7 @@ describe("each card's rules text gives each number to the right side, in the rig
       effectSays(c.effect);
       for (const s of new Set(shortcuts)) (takenBy[s] ??= []).push(c.id);
     }
-    expect(takenBy).toEqual({ paired: ["e3-sae-003"], nested: ["e3-lio-001"] });
+    expect(takenBy).toEqual({ paired: ["e2-sae-014", "e3-sae-003"], nested: ["e3-lio-001"] });
   });
 
   it("fails a card whose text gives LIO's swing to SAE and SAE's to LIO", () => {

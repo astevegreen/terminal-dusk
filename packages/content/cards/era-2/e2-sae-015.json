@@ -1,0 +1,27 @@
+{
+  "id": "e2-sae-015",
+  "era": "era-2",
+  "ops": 2,
+  "affiliation": "sae",
+  "effect": [
+    { "op": "addInfluence", "side": "sae", "country": "nigeria", "amount": 2 },
+    { "op": "addInfluence", "side": "sae", "country": "south-africa", "amount": 2 },
+    { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
+    {
+      "op": "if",
+      "cond": { "op": "yes", "var": "v" },
+      "then": [
+        { "op": "addInfluence", "side": "lio", "country": "nigeria", "amount": 2 },
+        { "op": "addInfluence", "side": "sae", "country": "south-africa", "amount": 1 }
+      ],
+      "else": [{ "op": "spendPoints", "side": "lio", "amount": 1, "placeOnly": true }]
+    }
+  ],
+  "text": {
+    "name": "China Goes to Africa 2006",
+    "rules": "Add 2 SAE influence in Nigeria and add 2 SAE influence in South Africa. LIO chooses: Match the offer? If yes, add 2 LIO influence in Nigeria, then add 1 SAE influence in South Africa; if no, LIO spends 1 point placing influence.",
+    "playerText": "SAE adds 2 influence in Nigeria and 2 in South Africa. Then LIO chooses whether to match the offer. Yes: LIO adds 2 influence in Nigeria, and SAE adds 1 more in South Africa. No: LIO gets 1 point for placing influence.",
+    "history": "China hosted 48 African states at a summit in Beijing on 4 and 5 November 2006 and promised to double its aid and lend 5 billion dollars. Chinese firms bought into Nigeria's oil, and South Africa sold China minerals.",
+    "art": "art/e2-sae-015"
+  }
+}

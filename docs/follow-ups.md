@@ -208,6 +208,11 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 
 ## Tests and tooling
 
+- The wording checks bind `addToNumber` loosely: `withoutDrawBonus` (`packages/content/src/test/fixedWords.ts:31`) accepts
+  any tag name without checking the step's condition, `rulesWording.test.ts:37` reads the step's JSON with a regex that
+  depends on key order, and `rulesInOrder.test.ts` does not check which branch the bonus is in. [25 Dec 2026, agy on
+  #1320]
+- `packages/content/src/playerText.test.ts` is 381 lines, over the 350 limit; split it. [25 Dec 2026, card overhaul]
 - `tools/tsc7.mjs` runs every type check but is no rail (`tools/gemini/rails.mjs`), nor a file whose change makes the
   gate check every package (`tools/gates/gate.mjs`), so an edit that switches type checks off would skip the rail
   audit; move it into `tools/gates/`. [22 Dec 2026, agy's late audit of #1217]
