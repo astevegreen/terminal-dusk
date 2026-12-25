@@ -4,81 +4,35 @@
   "ops": 4,
   "affiliation": "lio",
   "effect": [
-    {
-      "op": "spendPoints",
-      "side": "lio",
-      "amount": 3
-    },
+    { "op": "addInfluence", "side": "lio", "country": "estonia", "amount": 3 },
     {
       "op": "if",
-      "cond": {
-        "op": "playedBy",
-        "side": "lio"
-      },
+      "cond": { "op": "has", "marker": "union founded" },
       "then": [
         {
-          "op": "trigger",
-          "hook": "turnEnd",
-          "do": [
-            {
-              "op": "if",
-              "cond": {
-                "op": "has",
-                "marker": "union founded"
-              },
-              "then": [
-                {
-                  "op": "spendPoints",
-                  "side": "lio",
-                  "amount": 2
-                }
-              ],
-              "else": [
-                {
-                  "op": "spendPoints",
-                  "side": "lio",
-                  "amount": 1
-                }
-              ]
-            }
-          ],
-          "duration": {
-            "kind": "turnEnd"
-          }
+          "op": "spendPoints",
+          "side": "lio",
+          "amount": 4,
+          "in": { "countries": ["poland", "belarus", "ukraine"] },
+          "placeOnly": true
         }
       ],
       "else": [
         {
-          "op": "trigger",
-          "hook": "turnEnd",
-          "do": [
-            {
-              "op": "if",
-              "cond": {
-                "op": "has",
-                "marker": "union founded"
-              },
-              "then": [
-                {
-                  "op": "spendPoints",
-                  "side": "lio",
-                  "amount": 1
-                }
-              ]
-            }
-          ],
-          "duration": {
-            "kind": "turnEnd"
-          }
+          "op": "spendPoints",
+          "side": "lio",
+          "amount": 3,
+          "in": { "countries": ["poland", "belarus", "ukraine"] },
+          "placeOnly": true
         }
       ]
     }
   ],
   "text": {
     "name": "Big Bang Enlargement 2004",
-    "rules": "LIO spends 3 points on one action. At the end of this turn, if Union founded is lasting, LIO spends 2 points placing influence, or 1 point placing influence if SAE played this card; otherwise, LIO spends 1 point placing influence if LIO played this card. If this card's event happens, remove it from the game afterwards.",
-    "playerText": "LIO gets 3 points to use on one action. At the end of the turn, LIO gets points for placing influence: 2 if Union founded is lasting, or 1 if not (1 or none when SAE plays this). The card leaves the game after its event.",
-    "history": "Seven countries, including the three Baltic states, joined NATO on 29 March 2004, and ten countries joined the European Union on 1 May 2004.",
+    "rules": "Add 3 LIO influence in Estonia. If Union founded is lasting, LIO spends 4 points placing influence in Poland, Belarus or Ukraine; otherwise, LIO spends 3 points placing influence in Poland, Belarus or Ukraine. If this card's event happens, remove it from the game afterwards.",
+    "playerText": "LIO adds 3 influence in Estonia. Then LIO gets 3 points (4 if Union founded is lasting) for placing influence in Poland, Belarus and Ukraine only. The card leaves the game after its event.",
+    "history": "Seven countries, Estonia, Latvia and Lithuania among them, joined NATO on 29 March 2004. Ten countries, including the same three and Poland, joined the European Union on 1 May 2004. Its border now ran along Belarus and Ukraine.",
     "art": "art/e2-lio-007"
   },
   "flags": {

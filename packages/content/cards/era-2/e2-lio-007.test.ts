@@ -1,69 +1,57 @@
-// e2-lio-007 Big Bang Enlargement 2004: one test for each way its effect can play out.
-import { describeCard } from "../../src/test/describeCard.ts";
+// e2-lio-007 Big Bang Enlargement 2004: LIO adds 3 in Estonia, then gets 3 points (4 after Maastricht Treaty set
+// union founded) that only place influence, in Poland, Belarus and Ukraine.
+import { describe, expect, it } from "vitest";
+import { describeSixRegionCard, offersOnSixRegionMap, withoutSpendLimits } from "../../src/test/playOnSixRegionMap.ts";
+import card from "./e2-lio-007.json" with { type: "json" };
 
-describeCard("e2-lio-007", "Big Bang Enlargement 2004", [
+/** LIO's play with `points` to place; `fall` is Escalation's drop at the turn's end. */
+const story = (points: number, fall = "2:1") => `
+  influence:lio:estonia:+3
+  points:lio:${points}
+  points:sae:2
+  points:lio:2
+  points:sae:2
+  escalation:${fall}
+`;
+
+describeSixRegionCard(card, [
+  { it: "with no union founded: 3 points", story: story(3) },
+  { it: "after Maastricht Treaty set union founded: 4 points", before: ["e1-lio-001"], story: story(4, "1:0") },
   {
-    it: "plays out as its text says",
+    it: "when SAE plays it for points: LIO still gets its 3",
+    saePlaysForPoints: true,
     story: `
-      points:lio:3
-      triggerSet:turnEnd
-      points:sae:2
       points:lio:2
-      points:sae:2
-      triggerFired:turnEnd
-      points:lio:1
-    `,
-  },
-  {
-    it: "after Maastricht Treaty recorded union founded, LIO spends 2 at turn end",
-    before: ["e1-lio-001"],
-    story: `
+      influence:lio:estonia:+3
       points:lio:3
-      triggerSet:turnEnd
-      points:sae:2
-      points:lio:2
-      points:sae:2
-      triggerFired:turnEnd
-      points:lio:2
-    `,
-  },
-  {
-    it: "when SAE plays it for points with no union founded: LIO 3 and nothing at turn end",
-    rival: "points",
-    story: `
-      points:lio:3
-      triggerSet:turnEnd
       points:sae:4
       points:lio:2
       points:sae:2
-      triggerFired:turnEnd
-    `,
-  },
-  {
-    it: "when SAE plays it for points after Maastricht Treaty recorded union founded: LIO spends 1 at turn end",
-    rival: "points",
-    before: ["e1-lio-001"],
-    story: `
-      points:lio:3
-      triggerSet:turnEnd
-      points:sae:4
-      points:lio:2
-      points:sae:2
-      triggerFired:turnEnd
-      points:lio:1
-    `,
-  },
-  {
-    it: "when SAE picks it as its lead card with no union founded: LIO 3 and nothing at turn end",
-    rival: "opening",
-    story: `
-      points:lio:3
-      triggerSet:turnEnd
-      points:lio:2
-      points:sae:2
-      points:lio:2
-      points:sae:2
-      triggerFired:turnEnd
+      escalation:2:1
     `,
   },
 ]);
+
+describe("e2-lio-007: the points place influence in Poland, Belarus and Ukraine only", () => {
+  // LIO reaches Germany, Estonia, Belarus and Ukraine from Poland, and SAE holds a country LIO could intervene in.
+  const board = [
+    { country: "poland", lio: 1, sae: 0 },
+    { country: "germany", lio: 0, sae: 1 },
+  ];
+  const germany = { kind: "placeInfluence", country: "germany" } as const;
+  const intervention = { kind: "chooseAction", action: "intervene", country: "germany" } as const;
+
+  it("every point is placed in one of the three, as often in one country as LIO likes", () => {
+    const offers = offersOnSixRegionMap(card, { board });
+    expect(offers.map((offer) => offer.answers)).toEqual([1, 2, 3].map(() => ["belarus", "ukraine", "poland"]));
+    expect(offers[0]!.accepts(germany)).toBe(false);
+    expect(offers[0]!.accepts(intervention)).toBe(false);
+  });
+
+  it("without the limit, the same spend could intervene in Germany or place influence there", () => {
+    const [open, placing] = offersOnSixRegionMap(withoutSpendLimits(card), { board });
+    expect(open!.answers).toEqual(expect.arrayContaining(["place", "intervene germany"]));
+    expect(open!.accepts(intervention)).toBe(true);
+    expect(placing!.accepts(germany)).toBe(true);
+  });
+});

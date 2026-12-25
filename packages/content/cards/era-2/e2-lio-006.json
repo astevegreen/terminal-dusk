@@ -4,21 +4,21 @@
   "ops": 2,
   "affiliation": "lio",
   "effect": [
+    { "op": "addInfluence", "side": "lio", "country": "libya", "amount": 1 },
+    { "op": "spendPoints", "side": "lio", "amount": 1 },
+    { "op": "choose", "who": "sae", "decision": { "kind": "yesNo" }, "bind": "v" },
     {
-      "op": "spendPoints",
-      "side": "lio",
-      "amount": 2
-    },
-    {
-      "op": "escalate",
-      "by": -1
+      "op": "if",
+      "cond": { "op": "yes", "var": "v" },
+      "then": [{ "op": "revealHand", "side": "sae" }],
+      "else": [{ "op": "spendPoints", "side": "lio", "amount": 1, "placeOnly": true }]
     }
   ],
   "text": {
-    "name": "Libya Disarms",
-    "rules": "LIO spends 2 points on one action. Lower Escalation by 1.",
-    "playerText": "LIO gets 2 points to use on one action. Escalation drops by 1.",
-    "history": "On 19 December 2003 Libya announced it would give up its nuclear, chemical and long-range missile programmes and admit international inspectors.",
+    "name": "Libya Disarms 2003",
+    "rules": "Add 1 LIO influence in Libya. LIO spends 1 point on actions. SAE chooses: Open the books? If yes, SAE's hand is shown to LIO; if no, LIO spends 1 point placing influence.",
+    "playerText": "LIO adds 1 influence in Libya and gets 1 point to use. Then SAE chooses whether to open its books. Yes: LIO sees SAE's hand. No: LIO gets 1 point for placing influence.",
+    "history": "On 19 December 2003 Libya announced that it would give up its nuclear, chemical and long-range missile programmes. Libya handed over files with bomb designs, partly in Chinese, from a Pakistani scientist's smuggling network.",
     "art": "art/e2-lio-006"
   }
 }
