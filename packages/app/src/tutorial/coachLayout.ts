@@ -64,18 +64,39 @@ const COUNTRIES = ".dm-marker";
 /** What must not lie over the coach's words, or under them: the lasting chips, the "SAE played ..." banner and the
  *  buttons of the panels in the middle of the screen. */
 const NOTES = ".lasting-chip, .move-summary, .end-panel :is(button, summary, input)";
-/** The cards and panels (such as Game over) open over the screen, which the coach also keeps off when there is room. */
-const CARDS = ".game-lifted, .game-card-shown, .end-panel";
+/** The cards and panels (such as Game over) open over the screen, and the folded card's tab, which the coach also keeps
+ *  off; on a phone the card leaves the coach a column of its own (tutorial.css, #1106). Hidden ones are not counted, so
+ *  that opening one is a new screen, placed at once. */
+const CARDS = ".game-lifted:not([hidden]), .game-played-tab, .game-card-shown, .end-panel";
 /** Half the side of the box kept clear round a glowing country's middle, in px. */
 const MIDDLE = 6;
 
+/** Each map drawing's last settled view. */
+const settledViews = new WeakMap<HTMLElement, string>();
+
 /**
- * What the screen is, as far as a pan or zoom cannot change it: the piece the step explains and how many glowing
- * countries, chips and cards are in the page, whether or not they are in view. A new step or a card opening changes it
- * (placed at once); a drag does not, however the countries move in and out of the area.
+ * The view the map last came to rest at. mapControl.ts sets `will-change` while a view is being moved by hand and takes
+ * it off once it settles, which a view the app sets itself (a region, a reveal, the whole map) does at once.
+ */
+function viewOf(page: ParentNode): string {
+  const world = page.querySelector<HTMLElement>(".dm-world");
+  if (world === null) return "";
+  if (!world.style.willChange) settledViews.set(world, world.style.transform);
+  return settledViews.get(world) ?? "";
+}
+
+/**
+ * What the screen is, as far as a drag cannot change it: the piece the step explains, the map's settled view and how
+ * many glowing countries, chips and cards are in the page, whether or not they are in view. A new step, a card opening
+ * or a jump of the map changes it (placed at once); a drag does not, however the countries move in and out of the area.
  */
 const screenOf = (page: ParentNode, piece: TutorialPiece | null): string =>
-  JSON.stringify([piece, [GLOWING, NOTES, CARDS].map((selector) => page.querySelectorAll(selector).length)]);
+  JSON.stringify([
+    piece,
+    viewOf(page),
+    // Each kind of card on its own: the card in play giving way to its tab is a new screen too.
+    [GLOWING, NOTES, ...CARDS.split(", ")].map((selector) => page.querySelectorAll(selector).length),
+  ]);
 
 const middleOf = (box: Box): Box => {
   const x = (box.left + box.right) / 2;
@@ -87,6 +108,7 @@ type Avoidance = {
   /** The lists of boxes the panel keeps off (coachAvoid.ts, Avoid). */
   spare: Box[][];
   otherwise: Box[][];
+  withoutPiece: Box[][];
   /** What a spot kept through a drag must not lie on: the chips, the open cards, the middles of glowing countries. */
   kept: Box[];
 };
@@ -107,6 +129,8 @@ function avoidance(page: ParentNode, area: Box): Avoidance {
       ...(touched.length > 0 ? [kept] : []),
     ],
     otherwise: [[...notes, ...cards], [...middles, ...notes], notes, middles],
+    // An open card outranks the piece the step is about (#1106).
+    withoutPiece: cards.length > 0 ? [kept, [...notes, ...cards], cards] : [],
     kept,
   };
 }

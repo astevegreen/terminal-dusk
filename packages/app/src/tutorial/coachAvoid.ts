@@ -84,12 +84,24 @@ export type Avoid = {
   spare: readonly (readonly Box[])[];
   /** What to keep off when none of those has a free place, strictest first: the first with one decides. */
   otherwise?: readonly (readonly Box[])[];
+  /** What to keep off, strictest first, when an open card leaves no place clear of the piece too: these may lie on the
+   *  piece, and are tried before any list that would leave the card out (#1106). */
+  withoutPiece?: readonly (readonly Box[])[];
   /** Countries it had better not cover: as few as it can. */
   countries?: readonly Box[];
 };
 
+/** The place of the first list with a free one. */
+function firstFree(input: Placing, lists: readonly (readonly Box[])[], countries: readonly Box[]): Place | null {
+  for (const boxes of lists) {
+    const place = tallest(input, boxes, countries);
+    if (place) return place;
+  }
+  return null;
+}
+
 /** Where the panel goes; with no place free for any list, the place coachPlace.ts gives with nothing to avoid. */
-export function placeClear(input: Placing, { spare, otherwise = [], countries = [] }: Avoid): Place {
+export function placeClear(input: Placing, { spare, otherwise = [], withoutPiece = [], countries = [] }: Avoid): Place {
   const full = Math.max(0, Math.min(input.height, input.area.bottom - input.area.top));
   let best: Place | null = null;
   for (const boxes of spare) {
@@ -98,9 +110,10 @@ export function placeClear(input: Placing, { spare, otherwise = [], countries = 
     if (best && best.height >= full) return best;
   }
   if (best) return best;
-  for (const boxes of otherwise) {
-    const place = tallest(input, boxes, countries);
-    if (place) return place;
-  }
-  return placeCoach(input);
+  return (
+    firstFree(input, otherwise.slice(0, 1), countries) ??
+    firstFree({ ...input, target: null }, withoutPiece, countries) ??
+    firstFree(input, otherwise.slice(1), countries) ??
+    placeCoach(input)
+  );
 }

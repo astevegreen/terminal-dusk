@@ -105,3 +105,26 @@ describe("a coach panel with glowing countries to tap (#1081)", () => {
     expect(placeClear(input, { spare: [everywhere] })).toEqual(placeClear(input, { spare: [] }));
   });
 });
+
+describe("an open card outranks the piece a step is about (#1106)", () => {
+  // An open card on the left, and a piece that fills the column the card leaves free.
+  const card = box(8, 150, 524, 184);
+  const piece = box(540, 70, 300, 264);
+
+  it("leaves the piece for the card, with no ring, when nothing beside the piece is clear of the card", () => {
+    const input = phone({ target: piece, height: 140 });
+    const glow = [box(600, 100, 40, 30)];
+    const lists = { spare: [[...glow, card]], otherwise: [[card], []], withoutPiece: [[card]] };
+    const place = placeClear(input, lists);
+    expect(overlaps(panelOf(input, place), card)).toBe(false);
+    expect(place.beside).toBe(false);
+  });
+
+  it("stays off the piece while some place clear of it is clear of the card too", () => {
+    const input = phone({ target: box(150, 80, 56, 44), height: 140 });
+    const lists = { spare: [[card]], withoutPiece: [[card]] };
+    const place = placeClear(input, lists);
+    expect(overlaps(panelOf(input, place), card)).toBe(false);
+    expect(overlaps(panelOf(input, place), input.target!)).toBe(false);
+  });
+});
