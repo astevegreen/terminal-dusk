@@ -243,13 +243,13 @@ describe("box 8 when SAE's first card changes the learner's sum (#1106)", () => 
 });
 
 describe("box 7's promise (#1106)", () => {
-  it("SAE still gets Battle of Mogadishu's event after the learner uses its points", () => {
+  it("SAE still gets Battle of Mogadishu's event after the learner spends its points first", () => {
     let ordered = false;
     const learner: Picker = (side, decision, answers) => {
       if (side !== "lio") return eventsFirst(side, decision, answers);
       if (decision.kind === "rivalEventOrder") {
         ordered = true;
-        return { kind: "rivalEventOrder", event: "before" };
+        return { kind: "rivalEventOrder", event: "after" };
       }
       const coached = answers.find(
         (a) =>
@@ -259,12 +259,17 @@ describe("box 7's promise (#1106)", () => {
       return coached ?? eventsFirst(side, decision, answers);
     };
     const somalia = (f: Frame): number => f.view.public.influence!.find((e) => e.country === "somalia")?.sae ?? 0;
+    let spending = false;
     for (const frame of learnerFrames(learner, 200, lesson)) {
-      if (!ordered || frame.decision?.kind !== "chooseAction") continue;
+      if (!ordered) continue;
+      if (!frame.view.public.markers.includes("intervention fatigue")) {
+        spending ||= Boolean(frame.decision);
+        continue;
+      }
+      expect(spending).toBe(true);
       expect(somalia(frame)).toBe(1);
-      expect(frame.view.public.markers).toContain("intervention fatigue");
       return;
     }
-    throw new Error("The game never reached Battle of Mogadishu's points.");
+    throw new Error("Battle of Mogadishu's event never happened.");
   });
 });
