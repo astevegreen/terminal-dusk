@@ -9,7 +9,7 @@
     }
   },
   "games": 2,
-  "averageAnswers": 28,
+  "averageAnswers": 30.5,
   "noWinner": true,
   "sides": {
     "lio": {
@@ -35,10 +35,10 @@
       "name": "Maastricht Treaty 1992",
       "lio": {
         "picks": 0,
-        "event": 0,
+        "event": 2,
         "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "gamesPlayedIn": 2,
+        "winShare": 0
       },
       "sae": {
         "picks": 0,
@@ -52,18 +52,18 @@
       "id": "e1-lio-002",
       "name": "Budapest Memorandum 1994",
       "lio": {
-        "picks": 1,
-        "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 1,
-        "winShare": 0
-      },
-      "sae": {
         "picks": 0,
         "event": 0,
         "points": 0,
         "gamesPlayedIn": 0,
         "winShare": null
+      },
+      "sae": {
+        "picks": 1,
+        "event": 0,
+        "points": 0,
+        "gamesPlayedIn": 1,
+        "winShare": 0
       }
     },
     {
@@ -72,16 +72,16 @@
       "lio": {
         "picks": 0,
         "event": 0,
-        "points": 1,
-        "gamesPlayedIn": 1,
-        "winShare": 0
-      },
-      "sae": {
-        "picks": 0,
-        "event": 0,
         "points": 0,
         "gamesPlayedIn": 0,
         "winShare": null
+      },
+      "sae": {
+        "picks": 1,
+        "event": 0,
+        "points": 0,
+        "gamesPlayedIn": 1,
+        "winShare": 0
       }
     },
     {
@@ -89,15 +89,15 @@
       "name": "Desert Storm Coalition 1991",
       "lio": {
         "picks": 0,
-        "event": 1,
+        "event": 0,
         "points": 0,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "gamesPlayedIn": 0,
+        "winShare": null
       },
       "sae": {
-        "picks": 0,
+        "picks": 1,
         "event": 0,
-        "points": 1,
+        "points": 0,
         "gamesPlayedIn": 1,
         "winShare": 0
       }
@@ -115,9 +115,9 @@
       "sae": {
         "picks": 0,
         "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "points": 1,
+        "gamesPlayedIn": 1,
+        "winShare": 0
       }
     },
     {
@@ -126,9 +126,9 @@
       "lio": {
         "picks": 0,
         "event": 0,
-        "points": 2,
-        "gamesPlayedIn": 2,
-        "winShare": 0
+        "points": 0,
+        "gamesPlayedIn": 0,
+        "winShare": null
       },
       "sae": {
         "picks": 0,
@@ -151,9 +151,9 @@
       "sae": {
         "picks": 0,
         "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "points": 1,
+        "gamesPlayedIn": 1,
+        "winShare": 0
       }
     },
     {
@@ -185,10 +185,10 @@
         "winShare": null
       },
       "sae": {
-        "picks": 2,
+        "picks": 1,
         "event": 0,
         "points": 0,
-        "gamesPlayedIn": 2,
+        "gamesPlayedIn": 1,
         "winShare": 0
       }
     },
@@ -196,26 +196,26 @@
       "id": "e1-lio-015",
       "name": "Kosovo War 1999",
       "lio": {
+        "picks": 1,
+        "event": 0,
+        "points": 1,
+        "gamesPlayedIn": 2,
+        "winShare": 0
+      },
+      "sae": {
         "picks": 0,
         "event": 0,
         "points": 0,
         "gamesPlayedIn": 0,
         "winShare": null
-      },
-      "sae": {
-        "picks": 2,
-        "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 2,
-        "winShare": 0
       }
     },
     {
       "id": "e1-lio-016",
       "name": "Cuba's Special Period 1993",
       "lio": {
-        "picks": 1,
-        "event": 0,
+        "picks": 0,
+        "event": 1,
         "points": 0,
         "gamesPlayedIn": 1,
         "winShare": 0
@@ -234,34 +234,34 @@
       "lio": {
         "picks": 0,
         "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "points": 1,
+        "gamesPlayedIn": 1,
+        "winShare": 0
       },
       "sae": {
         "picks": 0,
         "event": 0,
-        "points": 1,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "points": 0,
+        "gamesPlayedIn": 0,
+        "winShare": null
       }
     },
     {
       "id": "e1-sae-002",
       "name": "Handover of Hong Kong 1997",
       "lio": {
-        "picks": 1,
+        "picks": 2,
         "event": 0,
         "points": 0,
-        "gamesPlayedIn": 1,
+        "gamesPlayedIn": 2,
         "winShare": 0
       },
       "sae": {
-        "picks": 1,
+        "picks": 0,
         "event": 0,
         "points": 0,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "gamesPlayedIn": 0,
+        "winShare": null
       }
     },
     {
@@ -270,9 +270,9 @@
       "lio": {
         "picks": 0,
         "event": 0,
-        "points": 1,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "points": 0,
+        "gamesPlayedIn": 0,
+        "winShare": null
       },
       "sae": {
         "picks": 0,
@@ -284,13 +284,13 @@
     },
     {
       "id": "e1-sae-004",
-      "name": "Second Chechen War",
+      "name": "Second Chechen War 1999",
       "lio": {
         "picks": 0,
         "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "points": 1,
+        "gamesPlayedIn": 1,
+        "winShare": 0
       },
       "sae": {
         "picks": 0,
@@ -313,14 +313,14 @@
       "sae": {
         "picks": 0,
         "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "points": 1,
+        "gamesPlayedIn": 1,
+        "winShare": 0
       }
     },
     {
       "id": "e1-sae-006",
-      "name": "Shanghai Five",
+      "name": "Shanghai Five 1996",
       "lio": {
         "picks": 0,
         "event": 0,
@@ -330,10 +330,10 @@
       },
       "sae": {
         "picks": 0,
-        "event": 1,
-        "points": 1,
-        "gamesPlayedIn": 2,
-        "winShare": 0
+        "event": 0,
+        "points": 0,
+        "gamesPlayedIn": 0,
+        "winShare": null
       }
     },
     {
@@ -349,9 +349,9 @@
       "sae": {
         "picks": 0,
         "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "points": 1,
+        "gamesPlayedIn": 1,
+        "winShare": 0
       }
     },
     {
@@ -365,11 +365,11 @@
         "winShare": null
       },
       "sae": {
-        "picks": 0,
+        "picks": 1,
         "event": 0,
         "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "gamesPlayedIn": 1,
+        "winShare": 0
       }
     },
     {
@@ -378,15 +378,15 @@
       "lio": {
         "picks": 0,
         "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "points": 1,
+        "gamesPlayedIn": 1,
+        "winShare": 0
       },
       "sae": {
         "picks": 0,
-        "event": 1,
+        "event": 0,
         "points": 1,
-        "gamesPlayedIn": 2,
+        "gamesPlayedIn": 1,
         "winShare": 0
       }
     },
@@ -420,10 +420,10 @@
       },
       "sae": {
         "picks": 0,
-        "event": 0,
+        "event": 1,
         "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "gamesPlayedIn": 1,
+        "winShare": 0
       }
     },
     {
@@ -439,9 +439,9 @@
       "sae": {
         "picks": 0,
         "event": 0,
-        "points": 1,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "points": 0,
+        "gamesPlayedIn": 0,
+        "winShare": null
       }
     },
     {
@@ -457,9 +457,9 @@
       "sae": {
         "picks": 0,
         "event": 0,
-        "points": 1,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "points": 0,
+        "gamesPlayedIn": 0,
+        "winShare": null
       }
     },
     {
@@ -467,17 +467,17 @@
       "name": "Rwandan Genocide",
       "lio": {
         "picks": 0,
-        "event": 1,
-        "points": 0,
+        "event": 0,
+        "points": 1,
         "gamesPlayedIn": 1,
         "winShare": 0
       },
       "sae": {
         "picks": 0,
-        "event": 0,
+        "event": 1,
         "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "gamesPlayedIn": 1,
+        "winShare": 0
       }
     },
     {
@@ -486,8 +486,8 @@
       "lio": {
         "picks": 1,
         "event": 0,
-        "points": 1,
-        "gamesPlayedIn": 2,
+        "points": 0,
+        "gamesPlayedIn": 1,
         "winShare": 0
       },
       "sae": {
@@ -500,7 +500,7 @@
     },
     {
       "id": "e1-neu-003",
-      "name": "Ruble Default",
+      "name": "Ruble Default 1998",
       "lio": {
         "picks": 1,
         "event": 0,
@@ -510,10 +510,10 @@
       },
       "sae": {
         "picks": 0,
-        "event": 0,
+        "event": 1,
         "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "gamesPlayedIn": 1,
+        "winShare": 0
       }
     },
     {
@@ -522,16 +522,16 @@
       "lio": {
         "picks": 0,
         "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "points": 1,
+        "gamesPlayedIn": 1,
+        "winShare": 0
       },
       "sae": {
         "picks": 0,
-        "event": 1,
+        "event": 0,
         "points": 0,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "gamesPlayedIn": 0,
+        "winShare": null
       }
     },
     {
@@ -557,9 +557,9 @@
       "name": "Kyoto Protocol 1997",
       "lio": {
         "picks": 0,
-        "event": 1,
+        "event": 0,
         "points": 1,
-        "gamesPlayedIn": 2,
+        "gamesPlayedIn": 1,
         "winShare": 0
       },
       "sae": {
@@ -583,9 +583,27 @@
       "sae": {
         "picks": 0,
         "event": 0,
-        "points": 1,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "points": 0,
+        "gamesPlayedIn": 0,
+        "winShare": null
+      }
+    },
+    {
+      "id": "e1-neu-010",
+      "name": "South Africa Votes 1994",
+      "lio": {
+        "picks": 0,
+        "event": 0,
+        "points": 0,
+        "gamesPlayedIn": 0,
+        "winShare": null
+      },
+      "sae": {
+        "picks": 0,
+        "event": 0,
+        "points": 0,
+        "gamesPlayedIn": 0,
+        "winShare": null
       }
     },
     {
@@ -629,17 +647,17 @@
       "name": "ABM Treaty Withdrawal",
       "lio": {
         "picks": 0,
-        "event": 1,
-        "points": 0,
-        "gamesPlayedIn": 1,
-        "winShare": 0
-      },
-      "sae": {
-        "picks": 0,
         "event": 0,
         "points": 0,
         "gamesPlayedIn": 0,
         "winShare": null
+      },
+      "sae": {
+        "picks": 1,
+        "event": 0,
+        "points": 1,
+        "gamesPlayedIn": 2,
+        "winShare": 0
       }
     },
     {
@@ -664,11 +682,11 @@
       "id": "e2-lio-007",
       "name": "Big Bang Enlargement 2004",
       "lio": {
-        "picks": 1,
+        "picks": 0,
         "event": 0,
         "points": 0,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "gamesPlayedIn": 0,
+        "winShare": null
       },
       "sae": {
         "picks": 0,
@@ -727,9 +745,9 @@
       "sae": {
         "picks": 0,
         "event": 0,
-        "points": 1,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "points": 0,
+        "gamesPlayedIn": 0,
+        "winShare": null
       }
     },
     {
@@ -745,9 +763,9 @@
       "sae": {
         "picks": 0,
         "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "points": 1,
+        "gamesPlayedIn": 1,
+        "winShare": 0
       }
     },
     {
@@ -774,9 +792,9 @@
       "lio": {
         "picks": 0,
         "event": 0,
-        "points": 1,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "points": 0,
+        "gamesPlayedIn": 0,
+        "winShare": null
       },
       "sae": {
         "picks": 0,
@@ -844,18 +862,18 @@
       "id": "e2-sae-003",
       "name": "Olympic Summer 2008",
       "lio": {
-        "picks": 0,
-        "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
-      },
-      "sae": {
         "picks": 1,
         "event": 0,
         "points": 0,
         "gamesPlayedIn": 1,
         "winShare": 0
+      },
+      "sae": {
+        "picks": 0,
+        "event": 0,
+        "points": 0,
+        "gamesPlayedIn": 0,
+        "winShare": null
       }
     },
     {
@@ -942,10 +960,10 @@
       },
       "sae": {
         "picks": 0,
-        "event": 0,
+        "event": 1,
         "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "gamesPlayedIn": 1,
+        "winShare": 0
       }
     },
     {
@@ -1007,10 +1025,10 @@
       "name": "China Joins the WTO",
       "lio": {
         "picks": 0,
-        "event": 0,
+        "event": 1,
         "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "gamesPlayedIn": 1,
+        "winShare": 0
       },
       "sae": {
         "picks": 0,
@@ -1086,10 +1104,10 @@
       },
       "sae": {
         "picks": 0,
-        "event": 0,
+        "event": 1,
         "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "gamesPlayedIn": 1,
+        "winShare": 0
       }
     },
     {
@@ -1105,9 +1123,9 @@
       "sae": {
         "picks": 0,
         "event": 0,
-        "points": 1,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "points": 0,
+        "gamesPlayedIn": 0,
+        "winShare": null
       }
     },
     {
@@ -1709,18 +1727,18 @@
     {
       "era": "era-1",
       "leftOut": false,
-      "cards": 32,
-      "averageCardsUsed": 15,
-      "shareUsed": 0.469,
-      "averageUses": 15
+      "cards": 33,
+      "averageCardsUsed": 14.5,
+      "shareUsed": 0.439,
+      "averageUses": 14.5
     },
     {
       "era": "era-2",
       "leftOut": false,
       "cards": 30,
-      "averageCardsUsed": 3,
-      "shareUsed": 0.1,
-      "averageUses": 3
+      "averageCardsUsed": 3.5,
+      "shareUsed": 0.117,
+      "averageUses": 3.5
     },
     {
       "era": "era-3",
@@ -1741,12 +1759,12 @@
     ],
     "rivalCards": {
       "lio": {
-        "points": 1,
-        "picks": 0.5
+        "points": 2,
+        "picks": 1.5
       },
       "sae": {
-        "points": 1,
-        "picks": 2
+        "points": 2,
+        "picks": 2.5
       }
     },
     "handsAtEraEnd": [
