@@ -24,6 +24,10 @@ export type NotesPage = {
   fire: () => void;
   endModifier: () => void;
   setMarker: () => void;
+  /** Exactly these changes in force and these lasting markers, with no move before them (chipsLong.e2e.ts). */
+  setLasting: (cards: string[], markers: string[]) => void;
+  /** A placing that offers every country, SAE in control of each, so each box carries a mark (plaqueRows.e2e.ts). */
+  setPicking: () => void;
 };
 
 const speed = speedSettings(webStore(localStorage));
@@ -58,11 +62,19 @@ const plusOne = (influence: readonly InfluenceEntry[], country: string): Influen
   return known ? added : [...added, { country, lio: 0, sae: 1 }];
 };
 
-/** Draws the frame after the current one, with `events` and their log lines. */
+/** A placing in any country: 2 points an influence where the rival controls it, so every box says "×2". */
+const picking: Decision = {
+  id: "notes-place",
+  side: "lio",
+  kind: "placeInfluence",
+  options: { points: 4, countries: map.countries.map((c) => c.id) },
+};
+
+/** Draws the frame after the current one, with `events` and their log lines; `ask` is what it then waits for. */
 function bring(
   events: GameEvent[],
   change: (pub: Frame["view"]["public"]) => Frame["view"]["public"],
-  ask: boolean,
+  ask: Decision | null,
 ): void {
   const { frame, log } = view.snapshot();
   const now = frame ?? first;
@@ -76,8 +88,8 @@ function bring(
         ...now,
         seq: now.seq + 1,
         events,
-        decision: ask ? next : null,
-        view: { ...now.view, public: { ...pub, pending: ask ? [next] : [] } },
+        decision: ask,
+        view: { ...now.view, public: { ...pub, pending: ask === null ? [] : [ask] } },
       },
       log: [...log, ...lines],
     },
@@ -102,21 +114,42 @@ const page: NotesPage = {
         })),
       ],
       (pub) => ({ ...pub, influence: countries.reduce((all, c) => plusOne(all, c.id), pub.influence ?? []) }),
-      true,
+      next,
     ),
   fire: () =>
-    bring([{ kind: "triggerFired", visibility: "public", source: reaction, hook: "cardPlayed" }], (pub) => pub, false),
+    bring([{ kind: "triggerFired", visibility: "public", source: reaction, hook: "cardPlayed" }], (pub) => pub, null),
   endModifier: () =>
     bring(
       [{ kind: "modifierEnded", visibility: "public", source: modifier, mod }],
       (pub) => ({ ...pub, modifiers: [] }),
-      false,
+      null,
     ),
   setMarker: () =>
     bring(
       [{ kind: "marker", visibility: "public", label: "union founded", lasting: true }],
       (pub) => ({ ...pub, markers: [...pub.markers, "union founded"] }),
-      false,
+      null,
+    ),
+  setLasting: (cards, markers) =>
+    bring(
+      [],
+      (pub) => ({
+        ...pub,
+        modifiers: cards.map((source) => ({ source, mod, expires })),
+        triggers: [],
+        markers,
+      }),
+      null,
+    ),
+  setPicking: () =>
+    bring(
+      [],
+      (pub) => ({
+        ...pub,
+        // LIO's 1 lets it place in every country; SAE's 9 controls each, whatever its stability.
+        influence: map.countries.map((c) => ({ country: c.id, lio: 1, sae: 9 })),
+      }),
+      picking,
     ),
 };
 
