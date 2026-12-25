@@ -1,0 +1,24 @@
+{
+  "id": "e3-sae-015",
+  "era": "era-3",
+  "ops": 2,
+  "affiliation": "sae",
+  "effect": [
+    { "op": "addInfluence", "side": "sae", "country": "nigeria", "amount": 1 },
+    { "op": "spendPoints", "side": "sae", "amount": 1, "placeOnly": true },
+    {
+      "op": "trigger",
+      "hook": "cardPlayed",
+      "filter": { "op": "playedBy", "side": "lio" },
+      "do": [{ "op": "addInfluence", "side": "sae", "country": "nigeria", "amount": 1 }],
+      "duration": { "kind": "turnEnd" }
+    }
+  ],
+  "text": {
+    "name": "Coups in the Sahel 2020-23",
+    "rules": "Add 1 SAE influence in Nigeria. SAE spends 1 point placing influence. After each later card LIO plays this turn, add 1 SAE influence in Nigeria.",
+    "playerText": "SAE adds 1 influence in Nigeria and gets 1 point for placing influence. After each of LIO's later plays this turn (lead cards don't count), SAE adds 1 more in Nigeria.",
+    "history": "Soldiers took power in Mali in 2020 and 2021, in Burkina Faso twice in 2022 and in Niger on 26 July 2023. French troops had to leave all three countries, and Russian fighters or trainers arrived. West African states led by Nigeria threatened to step in, but did not.",
+    "art": "art/e3-sae-015"
+  }
+}
