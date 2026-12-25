@@ -254,22 +254,30 @@ Its JSON is `packages/content/eraEvents/e2-neu-002.json`.
 
 ## Neutral (7)
 
-### e2-neu-001 · China Joins the WTO · neutral · Ops 3 · Split (LIO)
+### e2-neu-001 · China Joins the WTO 2001 · neutral · Ops 3
 
 - **Event:** The world's factory enters the trade club.
-- **Design:** Both prosper, SAE more (LIO 1, SAE 2); LIO may grant permanent normal trade. Granting it draws from the deck of the side that played the card (owner, 21 Oct, R9 option B): on 3 or more, LIO 1 and SAE 1 more; otherwise SAE 1 more only.
-- **Playable:** `spend lio 1; spend sae 2; ask lio "Grant permanent normal trade?" -> v; if yes v { draw player -> d; if d >= 3 { spend lio 1; spend sae 1 } else { spend sae 1 } }`
-- **History:** China became the 143rd member of the World Trade Organization on 11 December 2001.
+- **Design:** SAE gains from trade whatever LIO does. LIO opens its market wide for a big play now, or keeps its guard up.
+- **Playable:** `spend sae 2; ask lio "Grant permanent normal trade?" -> v; if yes v { spend lio 3; spend sae 1 place only } else { spend lio 2 }`
+- **Card text:** SAE gets 2 points to use on one action. Then LIO chooses whether to grant permanent normal trade. Yes: LIO gets 3 points to use on one action, then SAE gets 1 point for placing influence. No: LIO gets 2 points to use on one action.
+- **The choice (LIO):** yes +2.65 (3.5, less 0.85); no +2.5. On the boards, as a lead card: yes 50-54%, no 31-38%; as a later play: yes 56-63%, no 27-33%. "Yes" wins when 3 points together do what 2 can't: a country of stability 3, or a rival's country taken back. "No" wins when 2 are enough, or when SAE's one influence would take something.
+- **Points:** even (LIO 0.1).
+- **History:** China became the 143rd member of the World Trade Organization on 11 December 2001. The United States had voted in 2000 to give it permanent normal trade relations. China's exports grew about fivefold by 2008.
 - **Theme:** supply chains, finance · **Notion:** update `3fceb012942f8194ae10d6d2f767788b`
+- **Changed:** granting normal trade used to be worse by 0.6 to 1.5 points. The two answers are now close, and there is no draw. It has the outline of ABM Treaty Withdrawal, but here SAE's gain comes at once, and Escalation plays no part.
 
-### e2-neu-003 · SARS · neutral · Ops 1 · Split (both)
+### e2-neu-003 · SARS 2003 · neutral · Ops 1
 
-- **Event:** A new virus spreads from Guangdong while officials stay quiet.
-- **Design:** Each side: report openly (that side 1) or hide it (+1 Ops now). Then one draw for each side that hid it, LIO's first, each from the deck of the side that played the card (owner, 21 Oct, R9 option B): on 3 or more it leaks, the rival 1 at turn end; otherwise it stays hidden, no leak point.
-- **Rules note:** if both hide it, each leak point that happens counts 2, because the spender's own +1 is still in force; the rules text says so (owner: keep it at 2, question 35).
-- **Playable:** `ask both "Report cases openly?" -> v; if yes v[lio] { spend lio 1 } else { mod lio +1 (turn); draw player -> dLio; if dLio >= 3 { on turnEnd { spend sae 1 } } }; if yes v[sae] { spend sae 1 } else { mod sae +1 (turn); draw player -> dSae; if dSae >= 3 { on turnEnd { spend lio 1 } } }`
-- **History:** SARS emerged in Guangdong, China, in November 2002; by the time the WHO declared it contained on 5 July 2003, 8,098 cases and 774 deaths had been recorded.
+- **Event:** A new virus spreads from southern China while officials stay quiet.
+- **Design:** Come clean for a sure point, or hide it and keep going at full speed, if it doesn't leak.
+- **Playable:** `ask both "Hide the outbreak?" -> v; draw player -> d; if d >= 4 { if yes v[lio] { spend sae 2 }; if yes v[sae] { spend lio 2 } }; if yes v[lio] { mod lio +1 (turn) } else { spend lio 1 }; if yes v[sae] { mod sae +1 (turn) } else { spend sae 1 }`
+- **Card text:** Both sides secretly choose whether to hide the outbreak. Draw from the playing side's deck. 4 or more: the rival of a side that hid it gets 2 points to use on one action. Then a side that hid it gets 1 extra point each time it spends this turn. A side that didn't gets 1 point.
+- **The choice (both):** hide: 1 extra on each of the turn's later spends, less an even chance of 2 points for the rival; report: 1 point, certain. On the boards, as a lead card, hiding is best whatever the rival does on 38-50%, reporting on 27-35%. Later a side with one play left mostly reports (73-81%), and one with two mostly hides (58-63%). "Hide" wins with two plays to come, or when the deck's high numbers are gone. "Report" wins later in the turn, and on a side's last play it is better on 85-100%.
+- **All four pairs:** the rival's answer doesn't change the sum. The clock and the deck do, and they can differ for the two sides: when LIO plays this first, SAE still has two plays and LIO one, so SAE leans to hiding and LIO to reporting.
+- **Points:** even.
+- **History:** SARS appeared in Guangdong, China, in November 2002, and officials played it down for months. The World Health Organization declared it contained on 5 July 2003. By the final count, about 8,100 people fell ill and 774 died.
 - **Theme:** pandemics · **Notion:** create
+- **Changed:** one draw instead of two, the leak comes at once, and the text is much shorter.
 
 ### e2-neu-004 · IPCC Report and Nobel 2007 · neutral · Ops 1 · Hold
 
@@ -279,13 +287,17 @@ Its JSON is `packages/content/eraEvents/e2-neu-002.json`.
 - **History:** The IPCC's Fourth Assessment Report in 2007 called warming unequivocal and very likely human-caused; the panel shared the 2007 Nobel Peace Prize, announced on 12 October 2007.
 - **Theme:** climate · **Notion:** create
 
-### e2-neu-005 · Oil at $147 · neutral · Ops 2 · Split (SAE)
+### e2-neu-005 · Oil at $147 2008 · neutral · Ops 2
 
-- **Event:** Crude breaks $100, then $147, then collapses.
-- **Design:** SAE (the producers) chooses: pump more (SAE 1, LIO 1) or ride the spike. Riding it draws from the deck of the side that played the card (owner, 21 Oct, R9 option B): on 3 or more, SAE 2 but -1 Ops as the economy overheats; otherwise the price collapses: SAE -1 Ops only.
-- **Playable:** `ask sae "Open the taps?" -> v; if yes v { spend sae 1; spend lio 1 } else { draw player -> d; if d >= 3 { spend sae 2; mod sae -1 min 1 (turn) } else { mod sae -1 min 1 (turn) } }`
-- **History:** Crude oil first traded above $100 a barrel on 2 January 2008 and peaked near $147 on 11 July 2008 before collapsing with the financial crisis.
+- **Event:** Crude breaks 100 dollars, then 147, and then the price collapses.
+- **Design:** The era's biggest gamble: SAE's producers calm the market, or ride the spike for all or nothing.
+- **Playable:** `ask sae "Ride the spike?" -> v; if yes v { draw player -> d; if d >= 4 { spend sae 3 } else { spend lio 3 } } else { spend lio 1; spend sae 1 }`
+- **Card text:** SAE chooses whether to ride the spike. No: each side gets 1 point to use, LIO first. Yes: draw from the playing side's deck. 4 or more: SAE gets 3 points to use on one action. Otherwise: the price collapses, and LIO gets 3 points to use on one action.
+- **The choice (SAE):** ride 0 with a full deck (+3.5 or -3.5, one in two), and from -1.75 to +1.75 with what is left in it; no 0. On the boards, as a lead card: yes 35-52%, no 38-48%; as a later play: yes 29-38%, no 52-63%. "Ride" wins when the deck is high. "No" wins when it is low, or when 3 points would let LIO break SAE's hold on a region.
+- **Points:** even.
+- **History:** Oil first traded at 100 dollars a barrel on 2 January 2008 and peaked near 147 dollars on 11 July. By late December it was below 40.
 - **Theme:** energy · **Notion:** create
+- **Changed:** the gamble is bigger and its odds are plain to see. SAE no longer loses points on both outcomes.
 
 ### e2-neu-006 · Natanz Revealed · neutral · Ops 2 · Hold
 
@@ -323,5 +335,4 @@ planned. The rules text of each file is written from the JSON.
   tests play each neutral card as the neutral card it is.
 - **Entering the game:** the TEST scenario `base-game` lists all 34 Era 2 cards in its `eras` at turn 3. They
   are shuffled into the draw pile then, and the turn-start refill draws them into hands (question 27).
-- **SARS (e2-neu-003):** turn-end spends happen while the spender's own Ops swing is still in force, so if both hide it, each leak point that happens counts 2: a side pays 2 only when its leak happens; kept, and the rules text says so (question 35).
 - **Ruleset:** the first-deck ruleset now holds 68 cards (Era 1 and Era 2); it lives in `firstDeckRules.ts`.
