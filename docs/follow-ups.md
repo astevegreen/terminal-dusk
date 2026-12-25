@@ -156,6 +156,9 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - The tap guard for notes that appear over the map remembers only the last change of height
   (`packages/app/src/game/map/notesWatch.ts`): two changes within 300 ms can let a stray tap through, or drop a good one.
   [24 Dec 2026, the recap of the rival's move]
+- A Yes or No line never says "(worth 2 now)" for a spend that only places influence but happens at once (China Joins
+  the WTO, Article 5 Invoked, Litvinenko Poisoning): `SPEND` in `packages/app/src/answerLines.ts` skips every "placing
+  influence", as if each were a turn-end spend. [25 Dec 2026, #1106]
 - The coach panel: after "End coaching" its closing line stays up until OK is pressed
   (`packages/app/src/tutorial/TutorialCoach.tsx`). [23 Dec 2026, playtest round 5]
 - Small wording and layout faults: "SAE lost 0 influence" after a realignment (`packages/app/src/eventPresentation.ts:108`);
