@@ -124,12 +124,12 @@ regions(americas)` only there. `draw lio` draws a Contingency card, 1 to 6, from
 - **Event:** The allies on the eastern border agree to build a line of sensors and drones, and argue where it should end.
 - **Design:** LIO holds its own border in strength, or carries the wall to a war zone where less of it goes further.
 - **Playable:** `ask lio "Extend the wall to Ukraine?" -> v; if yes v { influence lio +2 in ukraine } else { influence lio +3 in poland }; on turnEnd { spend lio 2 }`
-- **Card text:** LIO chooses whether to extend the wall to Ukraine. Yes: LIO adds 2 influence in Ukraine. No: LIO adds 3 influence in Poland. At the end of the turn, LIO gets 2 points for placing influence.
+- **Card text:** LIO chooses whether to extend the wall to Ukraine. Yes: LIO adds 2 influence in Ukraine. No: LIO adds 3 influence in Poland. Either way, at the end of the turn, LIO gets 2 points for placing influence.
 - **The choice (LIO):** Ukraine +2; Poland +3. "Yes" wins when SAE controls Ukraine: 2 more broke that control on 20 of the 37 boards. "No" wins when Poland has no controller: 3 more took it on 15. Boards: yes 32%, no 30%; on the rest neither changes a country, or both do. Fuller boards: yes 27%, no 35%. Turn 10: yes 13 to 25%, no 49 to 79%.
 - **Points:** LIO 4.2. On the boards 2.5 to 2.6; fuller boards 2.2; turn 10 2.8 to 3.
 - **History:** In May 2024 six NATO members on the eastern flank agreed to plan a joint line of drones and sensors along their borders with Russia.
 - **Theme:** alliances
-- **Changed:** acts on Poland or Ukraine, by LIO's choice. It was 1 point now and 1 at the end of the turn.
+- **Changed:** acts on Poland or Ukraine, by LIO's choice. It was 1 point now and 1 at the end of the turn. The words "Either way" were added on 25 Dec 2026 (owner, in chat: "1").
 
 ### ef-lio-003 · Raid on Caracas 2026 · LIO · Ops 1 · new
 
