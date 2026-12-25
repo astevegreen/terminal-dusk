@@ -78,6 +78,23 @@ describe("placementValues", () => {
     WHOLE_GAMES_MS,
   );
 
+  it.each([{ flatCost: true }, { oncePerCountry: true }])(
+    "does so under a card's own placing rule %o, with a country the rival controls",
+    (rule) => {
+      const state = placing().find((s) => waiting(s).options.points >= 2)!;
+      const { side, options } = waiting(state);
+      const rival = side === "lio" ? "sae" : "lio";
+      const influence = state.public.influence!.map((e) =>
+        e.country === options.countries[0] ? { ...e, [side]: 0, [rival]: 9 } : e,
+      );
+      const pending = state.public.pending.map((d) =>
+        d.kind === "placeInfluence" ? { ...d, options: { ...d.options, ...rule } } : d,
+      ) as typeof state.public.pending;
+      expect(compare({ ...state, public: { ...state.public, influence, pending } })).toBeGreaterThan(0);
+    },
+    WHOLE_GAMES_MS,
+  );
+
   it(
     "asks the rules once for all the middle placements of a spend",
     () => {
