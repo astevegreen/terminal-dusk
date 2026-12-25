@@ -4,43 +4,44 @@
   "ops": 2,
   "affiliation": "neutral",
   "effect": [
+    { "op": "choose", "who": "both", "decision": { "kind": "yesNo" }, "bind": "v" },
     {
-      "op": "spendPoints",
-      "side": "lio",
-      "amount": 1
-    },
-    {
-      "op": "spendPoints",
-      "side": "sae",
-      "amount": 1
-    },
-    {
-      "op": "drawContingency",
-      "side": "player",
-      "bind": "d",
-      "madeFor": "lio"
+      "op": "if",
+      "cond": { "op": "yes", "var": "v", "side": "lio" },
+      "then": [{ "op": "spendPoints", "side": "lio", "amount": 2 }]
     },
     {
       "op": "if",
-      "cond": {
-        "op": "atLeast",
-        "var": "d",
-        "value": 4
-      },
+      "cond": { "op": "yes", "var": "v", "side": "sae" },
       "then": [
         {
-          "op": "spendPoints",
-          "side": "lio",
-          "amount": 1
+          "op": "if",
+          "cond": { "op": "yes", "var": "v", "side": "lio" },
+          "then": [
+            { "op": "moveScore", "towards": "sae", "by": 1 },
+            { "op": "spendPoints", "side": "sae", "amount": 1 }
+          ],
+          "else": [{ "op": "moveScore", "towards": "lio", "by": 1 }]
         }
-      ]
+      ],
+      "else": [{ "op": "spendPoints", "side": "sae", "amount": 1 }]
     }
   ],
   "text": {
-    "name": "AI Compute Race",
-    "rules": "LIO spends 1 point on actions, then SAE spends 1 point on actions. Then draw from the Contingency deck of the side that played this card. If the result is 4 or more, LIO spends 1 point on actions.",
-    "playerText": "LIO gets 1 point to use, then SAE gets 1 point to use. Then draw from the playing side's deck. 4 or more: LIO gets 1 more point to use.",
-    "history": "ChatGPT launched on 30 November 2022 and was estimated to have reached 100 million monthly users by January 2023; on 27 January 2025, after the Chinese company DeepSeek released a low-cost model, Nvidia's shares fell about 17 per cent, losing nearly $600 billion in value.",
+    "name": "AI Compute Race 2022-25",
+    "rules": "Each side chooses: LIO: Publish the models? SAE: Copy them? If LIO says yes, LIO spends 2 points on one action. If SAE says yes, (if LIO says yes, move the score track 1 step towards SAE, then SAE spends 1 point on actions; otherwise, move the score track 1 step towards LIO); otherwise, SAE spends 1 point on actions.",
+    "playerText": "Both secretly choose: LIO whether to publish its models, SAE whether to copy. Publish: LIO gets 2 points to use. Copy: if LIO published, the score moves 1 towards SAE and SAE gets 1 point to use; if not, it moves 1 towards LIO. No copy: SAE gets 1 point to use.",
+    "sideAnswers": {
+      "lio": {
+        "yes": "{side} spends 2 points on one action. If {rival} copies, the score moves 1 towards {rival}, and {rival} spends 1 point on actions.",
+        "no": "{side} keeps its models closed. If {rival} tries to copy, the score moves 1 towards {side}."
+      },
+      "sae": {
+        "yes": "If {rival} published, the score moves 1 towards {side} and {side} spends 1 point on actions. If not, the score moves 1 towards {rival}.",
+        "no": "{side} spends 1 point on actions."
+      }
+    },
+    "history": "A chatbot launched in the United States on 30 November 2022 was estimated to have 100 million users two months later. On 27 January 2025, after a Chinese company released a low-cost model, shares in the leading AI chip maker lost nearly $600 billion in value.",
     "art": "art/e3-neu-007"
   }
 }

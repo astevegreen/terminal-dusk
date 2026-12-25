@@ -4,148 +4,45 @@
   "ops": 3,
   "affiliation": "neutral",
   "effect": [
+    { "op": "choose", "who": "both", "decision": { "kind": "yesNo" }, "bind": "v" },
     {
-      "op": "choose",
-      "who": "both",
-      "decision": {
-        "kind": "yesNo"
-      },
-      "bind": "v"
+      "op": "if",
+      "cond": { "op": "yes", "var": "v", "side": "lio" },
+      "then": [
+        { "op": "spendPoints", "side": "lio", "amount": 2, "placeOnly": true },
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v", "side": "sae" },
+          "then": [],
+          "else": [{ "op": "moveScore", "towards": "lio", "by": 1 }]
+        }
+      ],
+      "else": [{ "op": "spendPoints", "side": "lio", "amount": 3 }]
     },
     {
       "op": "if",
-      "cond": {
-        "op": "yes",
-        "var": "v",
-        "side": "lio"
-      },
+      "cond": { "op": "yes", "var": "v", "side": "sae" },
       "then": [
-        {
-          "op": "spendPoints",
-          "side": "lio",
-          "amount": 1
-        },
-        {
-          "op": "modifier",
-          "mod": {
-            "hook": "opsValue",
-            "side": "lio",
-            "add": -1,
-            "min": 1
-          },
-          "duration": {
-            "kind": "turnEnd"
-          }
-        }
-      ],
-      "else": [
-        {
-          "op": "drawContingency",
-          "side": "player",
-          "bind": "dLio",
-          "madeFor": "lio"
-        },
+        { "op": "spendPoints", "side": "sae", "amount": 2, "placeOnly": true },
         {
           "op": "if",
-          "cond": {
-            "op": "atLeast",
-            "var": "dLio",
-            "value": 3
-          },
-          "then": [
-            {
-              "op": "spendPoints",
-              "side": "lio",
-              "amount": 2
-            },
-            {
-              "op": "spendPoints",
-              "side": "sae",
-              "amount": 1
-            }
-          ],
-          "else": [
-            {
-              "op": "spendPoints",
-              "side": "sae",
-              "amount": 1
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "op": "if",
-      "cond": {
-        "op": "yes",
-        "var": "v",
-        "side": "sae"
-      },
-      "then": [
-        {
-          "op": "spendPoints",
-          "side": "sae",
-          "amount": 1
-        },
-        {
-          "op": "modifier",
-          "mod": {
-            "hook": "opsValue",
-            "side": "sae",
-            "add": -1,
-            "min": 1
-          },
-          "duration": {
-            "kind": "turnEnd"
-          }
+          "cond": { "op": "yes", "var": "v", "side": "lio" },
+          "then": [],
+          "else": [{ "op": "moveScore", "towards": "sae", "by": 1 }]
         }
       ],
-      "else": [
-        {
-          "op": "drawContingency",
-          "side": "player",
-          "bind": "dSae",
-          "madeFor": "sae"
-        },
-        {
-          "op": "if",
-          "cond": {
-            "op": "atLeast",
-            "var": "dSae",
-            "value": 3
-          },
-          "then": [
-            {
-              "op": "spendPoints",
-              "side": "sae",
-              "amount": 2
-            },
-            {
-              "op": "spendPoints",
-              "side": "lio",
-              "amount": 1
-            }
-          ],
-          "else": [
-            {
-              "op": "spendPoints",
-              "side": "lio",
-              "amount": 1
-            }
-          ]
-        }
-      ]
+      "else": [{ "op": "spendPoints", "side": "sae", "amount": 3 }]
     }
   ],
   "text": {
-    "name": "COVID-19",
-    "rules": "Each side chooses: Close the borders? If LIO says yes, LIO spends 1 point on actions, then for the rest of this turn, each spend by LIO is worth 1 less (never below 1); otherwise, (draw from the Contingency deck of the side that played this card, then if the result is 3 or more, LIO spends 2 points on one action, then SAE spends 1 point on actions; otherwise, SAE spends 1 point on actions). If SAE says yes, SAE spends 1 point on actions, then for the rest of this turn, each spend by SAE is worth 1 less (never below 1); otherwise, (draw from the Contingency deck of the side that played this card, then if the result is 3 or more, SAE spends 2 points on one action, then LIO spends 1 point on actions; otherwise, LIO spends 1 point on actions).",
-    "playerText": "Both sides secretly choose whether to close the borders. Close: that side gets 1 point, then 1 fewer each time it spends this turn (never below 1). Open: draw from the playing side's deck; on 3 or more, that side gets 2 points to use on one action; its rival gets 1 point anyway.",
+    "name": "COVID-19 2020",
+    "rules": "Each side chooses: Share the vaccines? If LIO says yes, LIO spends 2 points placing influence, then (if SAE says yes, nothing happens; otherwise, move the score track 1 step towards LIO); otherwise, LIO spends 3 points on one action. If SAE says yes, SAE spends 2 points placing influence, then (if LIO says yes, nothing happens; otherwise, move the score track 1 step towards SAE); otherwise, SAE spends 3 points on one action.",
+    "playerText": "Both sides secretly choose whether to share their vaccines. Share: that side gets 2 points for placing influence. Keep: that side gets 3 points to use on one action. If only one side shares, the score also moves 1 towards it.",
     "answers": {
-      "yes": "{side} spends 1 point on actions, then each of its spends is worth 1 less for the rest of the turn (never below 1).",
-      "no": "Draw from the Contingency deck: on 3 or more, {side} spends 2 points on one action first. Then {rival} spends 1 point on actions."
+      "yes": "{side} spends 2 points placing influence. If {rival} keeps its vaccines, the score moves 1 towards {side}.",
+      "no": "{side} spends 3 points on one action. If {rival} shares, the score moves 1 towards {rival}."
     },
-    "history": "The World Health Organization declared COVID-19 a pandemic on 11 March 2020, when about 118,000 cases had been reported in 114 countries; millions of deaths followed worldwide.",
+    "history": "The World Health Organization called it a pandemic on 11 March 2020. Millions died. Vaccines came within a year, but rich countries bought most of the early doses, while China, Russia and India sent many of theirs abroad.",
     "art": "art/e3-neu-002"
   }
 }
