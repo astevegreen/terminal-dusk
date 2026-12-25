@@ -3,6 +3,7 @@
 // is taller than what shows of the map it scrolls inside itself, and its name and Close button stay at its top.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
+import { test as frozenTest } from "./frozenDeck.ts";
 import { answerOnce, nextDecision, playedCard } from "./answer.ts";
 import { mapForm, nextFrames, tapMiddle, tapRegion } from "./mapTaps.ts";
 import { box } from "./measure.ts";
@@ -104,57 +105,59 @@ for (const tall of [false, true]) {
 // The game is seeded to ask a short question here. A long one ("the rival's event happens before or after…") wraps to
 // a second line in CI's fonts, which moves the countries down twice as far as the middles and leaves none between
 // them: random games that asked it failed CI (Dec 2026).
-const SHORT_QUESTION_SEED = 4;
-test("with a card in play, a country between the two middles still opens its box down, and the box fits above the tab", async ({
-  page,
-}) => {
-  // Skipped on a phone, on purpose: its whole map shows badges, which zoom instead of opening, so nothing to check.
-  test.skip(page.viewportSize()!.width < 1000, "a phone's whole map shows badges");
-  await fixRandom(page, SHORT_QUESTION_SEED);
-  await startSixRegionGame(page);
-  await reachCardInPlay(page);
-  await foldToTab(page);
-  const tab = page.getByTestId("played-tab");
-  await expect(tab).toBeVisible();
-  await expect(page.getByRole("region", { name: "Prompt" }), "the seed's short question").toContainText(
-    "spend all 2 points on one action",
-  );
-  await expect.poll(async () => (await mapForm(page)).whole).toBe(true);
-  // Measured again until the map has settled after the fold: on CI one early measure caught it mid-fit (19 Dec 2026).
-  const countriesBetween = async (): Promise<string[]> => {
-    const area = await box(page.getByTestId("map-area").locator(".dm-view"));
-    const tabRoom = area.bottom - (await box(tab)).top + 8;
-    const fullMid = (area.top + area.bottom) / 2;
-    const shortMid = fullMid - tabRoom / 2;
-    return page
-      .getByTestId("map-area")
-      .locator(".dm-marker")
-      .evaluateAll(
-        (all, [low, high]) =>
-          all
-            .map((m) => {
-              const r = m.querySelector("button")!.getBoundingClientRect();
-              return { id: m.getAttribute("data-country")!, y: r.top + r.height / 2 };
-            })
-            .filter((c) => c.y > low! + 4 && c.y < high! - 4)
-            .map((c) => c.id),
-        [shortMid, fullMid],
-      );
-  };
-  await expect
-    .poll(async () => (await countriesBetween()).length, { message: "a country lies between the two middles" })
-    .toBeGreaterThan(0);
-  const between = await countriesBetween();
-  expect(between.length, "a country lies between the two middles").toBeGreaterThan(0);
+// Played on the frozen deck (frozenDeck.ts), so a card change does not move the game.
+const SHORT_QUESTION_SEED = 2;
+frozenTest(
+  "with a card in play, a country between the two middles still opens its box down, and the box fits above the tab",
+  async ({ page }) => {
+    // Skipped on a phone, on purpose: its whole map shows badges, which zoom instead of opening, so nothing to check.
+    test.skip(page.viewportSize()!.width < 1000, "a phone's whole map shows badges");
+    await fixRandom(page, SHORT_QUESTION_SEED);
+    await startSixRegionGame(page);
+    await reachCardInPlay(page);
+    await foldToTab(page);
+    const tab = page.getByTestId("played-tab");
+    await expect(tab).toBeVisible();
+    await expect(page.getByRole("region", { name: "Prompt" }), "the seed's short question").toContainText(
+      "spend all 2 points on one action",
+    );
+    await expect.poll(async () => (await mapForm(page)).whole).toBe(true);
+    // Measured again until the map has settled after the fold: on CI one early measure caught it mid-fit (19 Dec 2026).
+    const countriesBetween = async (): Promise<string[]> => {
+      const area = await box(page.getByTestId("map-area").locator(".dm-view"));
+      const tabRoom = area.bottom - (await box(tab)).top + 8;
+      const fullMid = (area.top + area.bottom) / 2;
+      const shortMid = fullMid - tabRoom / 2;
+      return page
+        .getByTestId("map-area")
+        .locator(".dm-marker")
+        .evaluateAll(
+          (all, [low, high]) =>
+            all
+              .map((m) => {
+                const r = m.querySelector("button")!.getBoundingClientRect();
+                return { id: m.getAttribute("data-country")!, y: r.top + r.height / 2 };
+              })
+              .filter((c) => c.y > low! + 4 && c.y < high! - 4)
+              .map((c) => c.id),
+          [shortMid, fullMid],
+        );
+    };
+    await expect
+      .poll(async () => (await countriesBetween()).length, { message: "a country lies between the two middles" })
+      .toBeGreaterThan(0);
+    const between = await countriesBetween();
+    expect(between.length, "a country lies between the two middles").toBeGreaterThan(0);
 
-  const flag = marker(page, between[0]!);
-  const name = (await flag.getAttribute("title"))!;
-  await tapMiddle(page, flag);
-  const details = page.getByTestId("map-area").getByRole("dialog", { name });
-  await expect(details).toBeVisible();
-  await expect(page.locator(".dm-details")).toHaveAttribute("data-grow", "down");
-  const b = await box(details);
-  const area = await box(page.getByTestId("map-area").locator(".dm-view"));
-  expect(b.top).toBeGreaterThanOrEqual(area.top - 1);
-  expect(b.bottom, "above the tab").toBeLessThanOrEqual((await box(tab)).top + 1);
-});
+    const flag = marker(page, between[0]!);
+    const name = (await flag.getAttribute("title"))!;
+    await tapMiddle(page, flag);
+    const details = page.getByTestId("map-area").getByRole("dialog", { name });
+    await expect(details).toBeVisible();
+    await expect(page.locator(".dm-details")).toHaveAttribute("data-grow", "down");
+    const b = await box(details);
+    const area = await box(page.getByTestId("map-area").locator(".dm-view"));
+    expect(b.top).toBeGreaterThanOrEqual(area.top - 1);
+    expect(b.bottom, "above the tab").toBeLessThanOrEqual((await box(tab)).top + 1);
+  },
+);

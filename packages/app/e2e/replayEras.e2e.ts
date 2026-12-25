@@ -4,9 +4,11 @@
 // reduced motion nothing runs at all. In each era a frame of the replay, and the era's card with the longest rules
 // text opened whole, keep their text whole and their tap targets large; the same country's details keep their box in
 // every theme, and the same card opened keeps its edges (its height is as its lettering needs). Moving about the
-// replay is in e2e/states/replaySteps.ts.
-import { expect, test } from "@playwright/test";
+// replay is in e2e/states/replaySteps.ts. The game is the frozen deck's (e2e/frozenDeck.ts); cardFace.e2e.ts opens
+// the shipped deck's longest cards the same way.
+import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { test } from "./frozenDeck.ts";
 import { playToGameOver } from "./finishGame.ts";
 import { menuClick } from "./menu.ts";
 import { fixRandom, gentleAi } from "./start.ts";
@@ -15,23 +17,16 @@ import { closeLifted } from "./states/era1Views.ts";
 import { recordEraSwitches, themeNow } from "./states/eraSwitch.ts";
 import type { EraSwitch } from "./states/eraSwitch.ts";
 import { ERA_THEMES, inTheme, REPLAY_STATES } from "./states/laterEraStates.ts";
-import {
-  countryDetailsBox,
-  liftedBox,
-  longestCards,
-  movesInAll,
-  openCardNamed,
-  stepOnce,
-  stepTo,
-} from "./states/replaySteps.ts";
+import { countryDetailsBox, liftedBox, movesInAll, openCardNamed, stepOnce, stepTo } from "./states/replaySteps.ts";
+import { pageDeck } from "./states/pageDeck.ts";
 import type { Box } from "./states/stateChecks.ts";
 import { checkState, finish, newRun } from "./states/stateChecks.ts";
 
-/** A seed whose game reaches Era 3 and shows each era's longest card in a hand, Discard or Removed by that era's end
+/** A seed whose game, on the frozen deck, reaches Era 3 and shows each era's longest card in a hand, Discard or Removed by that era's end
  *  (of seeds 1 to 9, only 4 and 5 did until the opening before turn 1, #1073; 8 until the gentler Easy played it,
  *  #1090; 14 until the bid's winner chose its order, #1097; 2 until the guess of the rival's hand kept to the eras
- *  already started, #1162; 16 until the card overhaul's batch 2, #1106). */
-const SEED = 19;
+ *  already started, #1162; of 1 to 30 now only 16 and 20 do). */
+const SEED = 16;
 const ERAS = ["era-1", "era-2", "era-3"] as const;
 
 /** A theme change that started nothing and moved nothing. */
@@ -104,7 +99,7 @@ test("a replay wears each era's theme, keeps each era's screens whole, and chang
 
   // In each era: a frame of the replay, its longest card opened whole, Era 1's longest card and a country's details.
   const run = newRun("replay-eras");
-  const longest = longestCards();
+  const { longest } = await pageDeck(page);
   const sameCard: Record<string, { card: Box }> = {};
   const sameCountry: Record<string, { country: string; box: Box }> = {};
   for (const [era, theme] of ERA_THEMES.entries()) {

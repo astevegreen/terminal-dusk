@@ -18,6 +18,7 @@ import {
   nextDecision,
   playedTab,
 } from "./answer.ts";
+import { test as frozenTest } from "./frozenDeck.ts";
 import { expectDrawsMarked } from "./drawMarks.ts";
 import { mapForm, nextFrames, tapMiddle, watchViewMoves } from "./mapTaps.ts";
 import { startSixRegionGame } from "./start.ts";
@@ -30,6 +31,7 @@ const PLACING = /: place 1 influence \(\d+ points? left\)/;
 const REALIGN = /: realign \(\d+ attempts? left\)/;
 /** A seed whose game offers LIO an intervention and a realignment well before it can end (#505; 1 did until the AI's
  *  opening varied, #1104; 2 until the guess of the rival's hand kept to the eras already started, #1162). */
+// Played on the frozen deck (frozenDeck.ts), so a card change does not move the game.
 const INTERVENE_SEED = 3;
 
 async function shoot(page: Page, testInfo: TestInfo, name: string): Promise<void> {
@@ -198,57 +200,58 @@ async function tryIntervention(page: Page, onceMarked: () => Promise<void>): Pro
   return taken;
 }
 
-test("an intervention and a realignment are each answered by tapping a glowing country, never a dim one", async ({
-  page,
-}, testInfo) => {
-  await startSixRegionGame(page, INTERVENE_SEED);
-  // The card in play's folded tab at its widest, whatever the fonts: a zoom must keep the glowing countries clear of it
-  // (#775; CI's wider fonts once left the only target under it).
-  await page.addStyleTag({
-    content: ".game .game-played-tab .played-tab-name { width: min(400px, calc(50vw - 16px)); max-width: none; }",
-  });
-  // An action menu that offers an intervention, on the card in play beside the other actions (#775): its target
-  // countries glow only once "Intervene" is tapped, which folds the card to its tab, with Cancel.
-  await playUntil(page, MENU);
-  let intervened = false;
-  let intervenedShot = false;
-  for (let turn = 0; turn < 12 && !intervened; turn++) {
+frozenTest(
+  "an intervention and a realignment are each answered by tapping a glowing country, never a dim one",
+  async ({ page }, testInfo) => {
+    await startSixRegionGame(page, INTERVENE_SEED);
+    // The card in play's folded tab at its widest, whatever the fonts: a zoom must keep the glowing countries clear of it
+    // (#775; CI's wider fonts once left the only target under it).
+    await page.addStyleTag({
+      content: ".game .game-played-tab .played-tab-name { width: min(400px, calc(50vw - 16px)); max-width: none; }",
+    });
+    // An action menu that offers an intervention, on the card in play beside the other actions (#775): its target
+    // countries glow only once "Intervene" is tapped, which folds the card to its tab, with Cancel.
     await playUntil(page, MENU);
-    const intervene = choiceButtons(page).getByText("Intervene", { exact: true });
-    if ((await intervene.isVisible()) && (await intervene.isEnabled())) {
-      intervened = await tryIntervention(page, async () => {
-        if (!intervenedShot) await shoot(page, testInfo, "intervening");
-        intervenedShot = true;
-      });
-    } else {
-      // No intervention offered yet: place, so the game goes on.
-      await choiceButtons(page).getByText("Place influence", { exact: true }).click();
+    let intervened = false;
+    let intervenedShot = false;
+    for (let turn = 0; turn < 12 && !intervened; turn++) {
+      await playUntil(page, MENU);
+      const intervene = choiceButtons(page).getByText("Intervene", { exact: true });
+      if ((await intervene.isVisible()) && (await intervene.isEnabled())) {
+        intervened = await tryIntervention(page, async () => {
+          if (!intervenedShot) await shoot(page, testInfo, "intervening");
+          intervenedShot = true;
+        });
+      } else {
+        // No intervention offered yet: place, so the game goes on.
+        await choiceButtons(page).getByText("Place influence", { exact: true }).click();
+      }
     }
-  }
-  expect(intervened).toBe(true);
+    expect(intervened).toBe(true);
 
-  // A realignment: "Realign" in the menu, then its targets glow and "Stop realigning" stays in the banner.
-  let realigned = false;
-  for (let turn = 0; turn < 12 && !realigned; turn++) {
-    await playUntil(page, MENU);
-    const realign = choiceButtons(page).getByText("Realign", { exact: true });
-    if (!(await realign.isVisible())) {
-      await choiceButtons(page).getByText("Place influence", { exact: true }).click();
-      continue;
+    // A realignment: "Realign" in the menu, then its targets glow and "Stop realigning" stays in the banner.
+    let realigned = false;
+    for (let turn = 0; turn < 12 && !realigned; turn++) {
+      await playUntil(page, MENU);
+      const realign = choiceButtons(page).getByText("Realign", { exact: true });
+      if (!(await realign.isVisible())) {
+        await choiceButtons(page).getByText("Place influence", { exact: true }).click();
+        continue;
+      }
+      await realign.click();
+      await expect(banner(page)).toContainText(REALIGN);
+      await expect(decisionButtons(page).getByText("Stop realigning", { exact: true })).toBeVisible();
+      if ((await countryButtons(page).count()) === 0) {
+        await decisionButtons(page).getByText("Stop realigning", { exact: true }).click();
+        continue;
+      }
+      expect(await countryButtons(page).first().textContent()).toMatch(/^Realign in [A-Z]/);
+      await expectDimTapIgnored(page);
+      realigned = (await tapCountry(page, countryButtons(page).first())).taken;
     }
-    await realign.click();
-    await expect(banner(page)).toContainText(REALIGN);
-    await expect(decisionButtons(page).getByText("Stop realigning", { exact: true })).toBeVisible();
-    if ((await countryButtons(page).count()) === 0) {
-      await decisionButtons(page).getByText("Stop realigning", { exact: true }).click();
-      continue;
-    }
-    expect(await countryButtons(page).first().textContent()).toMatch(/^Realign in [A-Z]/);
-    await expectDimTapIgnored(page);
-    realigned = (await tapCountry(page, countryButtons(page).first())).taken;
-  }
-  expect(realigned).toBe(true);
-});
+    expect(realigned).toBe(true);
+  },
+);
 
 test("keyboard: focus lands on a glowing country, the map moves to it, Tab moves along them and Enter picks", async ({
   page,

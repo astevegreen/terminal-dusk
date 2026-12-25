@@ -5,18 +5,19 @@
 // stylesheet really reaches the
 // screen, and the layout is the same in every era: the status strip and the hand strip keep their size. A screenshot of
 // each theme at each size is saved in the test's output folder and attached.
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import type { Page, TestInfo } from "@playwright/test";
+import { test } from "./frozenDeck.ts";
 import { answerOnce, decisionOrGameOver, gameOverLine, questionOf } from "./answer.ts";
 import { fixRandom, gentleAi, openOwnerGame } from "./start.ts";
 
 /**
  * A seed whose game against the Easy AI, answered as below, reaches Era 3 at both sizes. On the map the score track
- * can end a game before Era 2 or Era 3. A change to the cards or the AI may need another seed. (Seed 6 did until the
- * opening before turn 1, #1073; 8 until the bid's winner chose its order, #1097; 12 until the card overhaul's batch 2,
- * #1106.)
+ * can end a game before Era 2 or Era 3. Played on the frozen deck (frozenDeck.ts), so a card change does not move the game. (Seed 6 did until the
+ * opening before turn 1, #1073; 8 until the bid's winner chose its order, #1097; of seeds 9 to 30, only 12, 13, 16
+ * and 27 reach Era 3 now.)
  */
-const WHOLE_GAME_SEED = 1;
+const WHOLE_GAME_SEED = 12;
 
 /** Each theme's furniture background, as its stylesheet in src/game/themes/ sets it. */
 const BACKGROUND: Readonly<Record<string, string>> = {

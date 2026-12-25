@@ -10,6 +10,7 @@
 import { expect, test } from "@playwright/test";
 import type { Page, TestInfo } from "@playwright/test";
 import { questionOf } from "./answer.ts";
+import { playFrozenDeck } from "./frozenDeck.ts";
 import { BIG_SIZES, uiScale } from "./sizes.ts";
 import { fixRandom, openOwnerGame } from "./start.ts";
 import { ERA1_GAME_STATES, statesAt } from "./states/era1States.ts";
@@ -20,6 +21,7 @@ import type { StateRun } from "./states/stateChecks.ts";
 import type { SizedBox } from "./states/sizedPieces.ts";
 
 /** The seed whose game reaches every listed state (era1Game.e2e.ts). */
+// Played on the frozen deck (frozenDeck.ts), so a card change does not move the game.
 const SEED = 6;
 /**
  * How each size of a piece is checked against its 1280x800 size: "scale" is that size times the screen's scale;
@@ -125,6 +127,7 @@ const problemsOf = (run: StateRun, base: StateRun, size: Size): string[] =>
 /** Walks the seeded game at `size`, through every state's checks (stateChecks.ts); returns the run. */
 async function walkAt(page: Page, testInfo: TestInfo, size: Size): Promise<StateRun> {
   await page.setViewportSize(size);
+  const wasServed = await playFrozenDeck(page);
   await fixRandom(page, SEED);
   await holdAiAnswers(page);
   await openOwnerGame(page, "Play against the AI", "Easy");
@@ -132,6 +135,7 @@ async function walkAt(page: Page, testInfo: TestInfo, size: Size): Promise<State
   await expect(questionOf(page)).toBeVisible();
   const run = newRun(`big-${size.width}`);
   await walkEra1(page, testInfo, run);
+  wasServed();
   await finish(testInfo, run, statesAt(ERA1_GAME_STATES, size.width));
   return run;
 }
