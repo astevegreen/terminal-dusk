@@ -4,39 +4,30 @@
   "ops": 1,
   "affiliation": "lio",
   "effect": [
-    {
-      "op": "drawContingency",
-      "side": "lio",
-      "bind": "d"
-    },
+    { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
     {
       "op": "if",
-      "cond": {
-        "op": "atLeast",
-        "var": "d",
-        "value": 2
-      },
+      "cond": { "op": "yes", "var": "v" },
       "then": [
+        { "op": "drawContingency", "side": "lio", "bind": "d" },
         {
-          "op": "spendPoints",
-          "side": "lio",
-          "amount": 2
+          "op": "if",
+          "cond": { "op": "atLeast", "var": "d", "value": 4 },
+          "then": [
+            { "op": "moveScore", "towards": "lio", "by": 1 },
+            { "op": "spendPoints", "side": "lio", "amount": 1, "placeOnly": true }
+          ],
+          "else": [{ "op": "addInfluence", "side": "sae", "country": "pakistan", "amount": 2 }]
         }
       ],
-      "else": [
-        {
-          "op": "spendPoints",
-          "side": "sae",
-          "amount": 1
-        }
-      ]
+      "else": [{ "op": "addInfluence", "side": "lio", "country": "pakistan", "amount": 3 }]
     }
   ],
   "text": {
-    "name": "Neptune Spear",
-    "rules": "Draw from LIO's Contingency deck. If the result is 2 or more, LIO spends 2 points on one action; otherwise, SAE spends 1 point on actions.",
-    "playerText": "Draw from LIO's deck (the World deck when SAE plays this). 2 or more: LIO gets 2 points to use on one action. Otherwise: SAE gets 1 point to use.",
-    "history": "On 2 May 2011 US special forces raided a compound in Abbottabad, Pakistan and killed Osama bin Laden, the leader of al-Qaeda.",
+    "name": "Neptune Spear 2011",
+    "rules": "LIO chooses: Go in alone? If yes, (draw from LIO's Contingency deck, then if the result is 4 or more, move the score track 1 step towards LIO, then LIO spends 1 point placing influence; otherwise, add 2 SAE influence in Pakistan); if no, add 3 LIO influence in Pakistan.",
+    "playerText": "LIO chooses whether to go in alone. Yes: draw from LIO's deck (the World deck when SAE plays this). 4 or more: the score moves 1 towards LIO, and LIO gets 1 point for placing influence. Otherwise: SAE adds 2 influence in Pakistan. No: LIO adds 3 influence in Pakistan.",
+    "history": "On 2 May 2011 US special forces raided a compound in Abbottabad, Pakistan, and killed the leader of al-Qaeda. Pakistan had not been told in advance, and its parliament condemned the raid.",
     "art": "art/e3-lio-002"
   }
 }

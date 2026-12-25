@@ -4,72 +4,27 @@
   "ops": 2,
   "affiliation": "lio",
   "effect": [
+    { "op": "drawContingency", "side": "lio", "bind": "d" },
     {
-      "op": "drawContingency",
-      "side": "lio",
-      "bind": "d"
+      "op": "if",
+      "cond": { "op": "has", "marker": "programme revealed" },
+      "then": [{ "op": "addToNumber", "var": "d", "amount": 1 }]
     },
     {
       "op": "if",
-      "cond": {
-        "op": "has",
-        "marker": "programme revealed"
-      },
+      "cond": { "op": "atLeast", "var": "d", "value": 3 },
       "then": [
-        {
-          "op": "if",
-          "cond": {
-            "op": "atLeast",
-            "var": "d",
-            "value": 2
-          },
-          "then": [
-            {
-              "op": "spendPoints",
-              "side": "lio",
-              "amount": 2
-            }
-          ],
-          "else": [
-            {
-              "op": "spendPoints",
-              "side": "sae",
-              "amount": 1
-            }
-          ]
-        }
+        { "op": "addInfluence", "side": "lio", "country": "iran", "amount": 3 },
+        { "op": "spendPoints", "side": "lio", "amount": 1 }
       ],
-      "else": [
-        {
-          "op": "if",
-          "cond": {
-            "op": "atLeast",
-            "var": "d",
-            "value": 3
-          },
-          "then": [
-            {
-              "op": "spendPoints",
-              "side": "lio",
-              "amount": 2
-            }
-          ],
-          "else": [
-            {
-              "op": "spendPoints",
-              "side": "sae",
-              "amount": 1
-            }
-          ]
-        }
-      ]
+      "else": [{ "op": "spendPoints", "side": "sae", "amount": 1 }]
     }
   ],
   "text": {
-    "name": "Stuxnet",
-    "rules": "Draw from LIO's Contingency deck. If Programme revealed is lasting, the result needs to be 2 or more; otherwise, 3 or more. If it is, LIO spends 2 points on one action; otherwise, SAE spends 1 point on actions.",
-    "playerText": "Draw from LIO's deck (the World deck when SAE plays this). 3 or more (2 or more if Programme revealed is lasting): LIO gets 2 points to use on one action. Otherwise: SAE gets 1 point to use.",
-    "history": "The Stuxnet worm, discovered in June 2010, damaged uranium-enrichment centrifuges at Iran's Natanz plant; no government has officially acknowledged creating it.",
+    "name": "Stuxnet 2010",
+    "rules": "Draw from LIO's Contingency deck. If Programme revealed is lasting, add 1 to the result. If the result is 3 or more, add 3 LIO influence in Iran, then LIO spends 1 point on actions; otherwise, SAE spends 1 point on actions.",
+    "playerText": "Draw from LIO's deck (the World deck when SAE plays this), adding 1 if Programme revealed is lasting. 3 or more: LIO adds 3 influence in Iran and gets 1 point to use. Otherwise: SAE gets 1 point to use.",
+    "history": "The worm was discovered in June 2010. It had damaged centrifuges that enrich uranium at Iran's Natanz plant. No government has officially said that it made the worm.",
     "art": "art/e3-lio-001"
   }
 }
