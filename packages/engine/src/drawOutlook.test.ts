@@ -7,6 +7,7 @@ import { copyJson } from "./copy.ts";
 import { oneIsBest } from "./drawOutlook.ts";
 import type { GameState, Setup, Side, Step, VarValue } from "./index.ts";
 import { startProgram } from "./stack.ts";
+import { deepFreeze } from "./test/deepFreeze.ts";
 import { marker, ruleset } from "./test/game.ts";
 import { mapSetup } from "./test/map.ts";
 import { drawn, drawsNext, game, redraws } from "./test/redraw.ts";
@@ -58,6 +59,25 @@ const KYOTO: Step[] = [
 const CRISIS: Step[] = [
   saysYes("lio", [spend("lio", 2), lessOps("lio")], [atLeast("d", 3, [atTurnEnd([spend("sae", 1)])])]),
   saysYes("sae", [spend("sae", 2), lessOps("sae")], [atLeast("d", 3, [atTurnEnd([spend("lio", 1)])])]),
+];
+const add = (side: Side, country: string, amount: number): Step => ({ op: "addInfluence", side, country, amount });
+const remove = (side: Side, country: string, amount: number): Step => ({
+  op: "removeInfluence",
+  side,
+  country,
+  amount,
+});
+const score = (towards: Side, by: 1 | 2): Step => ({ op: "moveScore", towards, by });
+/** Mexican Drug War (e2-neu-010) after its draw, in `country`: 4 or more, LIO adds 1; otherwise each side loses 2. */
+const drugWar = (country: string): Step[] => [
+  atLeast("d", 4, [add("lio", country, 1)], [remove("lio", country, 2), remove("sae", country, 2)]),
+];
+/** Invasion of Iraq (e2-sae-001) after LIO's draw: 4 or more, LIO spends 1; otherwise the score moves 2 to SAE. */
+const IRAQ: Step[] = [atLeast("d", 4, [spend("lio", 1)], [score("sae", 2)])];
+/** South Africa Votes (e1-neu-010) after its shared draw: a yes brings 3 influence on 3 or more, a no 1 point. */
+const VOTES: Step[] = [
+  saysYes("lio", [atLeast("d", 3, [add("lio", "delta", 3)])], [spend("lio", 1)]),
+  saysYes("sae", [atLeast("d", 3, [add("sae", "delta", 3)])], [spend("sae", 1)]),
 ];
 /** An LIO card's own draw (as e2-lio-014): 3 or more, LIO spends 1; otherwise SAE does. */
 const OWN: Step[] = [atLeast("d", 3, [spend("lio", 1)], [spend("sae", 1)])];
@@ -126,6 +146,49 @@ describe("oneIsBest: whether a 1 is at least as good for the side as any other n
     expect(best(move("lio"))).toBe(false);
   });
 
+  // The rule as written (sides.md): a 1 stands only when nothing a higher number brings helps LIO, and LIO still redraws
+  // when it helps SAE too. So the amounts, and who stands in the country, change nothing (architect's decision, #1106).
+  it("Mexican Drug War: a 4 adds LIO influence, so a 1 is never its best, whoever holds the country", () => {
+    // Only SAE stands in echo and only LIO in alpha; both have 1 in charlie, and neither has any in delta.
+    for (const country of ["echo", "alpha", "charlie", "delta"]) expect(best(drugWar(country)), country).toBe(false);
+  });
+
+  it("a country the map lacks is weighed like any other", () => {
+    expect(best(drugWar("atlantis"))).toBe(false);
+    expect(best([atLeast("d", 3, [add("sae", "atlantis", 1)])])).toBe(true);
+  });
+
+  it("Invasion of Iraq: a 1 moves the score to SAE and a 4 gives LIO a point, so a 1 is not LIO's best", () => {
+    expect(best(IRAQ)).toBe(false);
+    // Each half alone is enough.
+    expect(best([atLeast("d", 4, [], [score("sae", 2)])])).toBe(false);
+    expect(best([atLeast("d", 4, [spend("lio", 1)])])).toBe(false);
+  });
+
+  it("South Africa Votes: a 1 is LIO's best when only SAE courts, or nobody does", () => {
+    expect(best(VOTES, "d", "lio", answers(false, true))).toBe(true);
+    expect(best(VOTES, "d", "lio", answers(false, false))).toBe(true);
+  });
+
+  it("South Africa Votes: not when LIO courts, alone or with SAE", () => {
+    expect(best(VOTES, "d", "lio", answers(true, false))).toBe(false);
+    expect(best(VOTES, "d", "lio", answers(true, true))).toBe(false);
+  });
+
+  it("influence in two countries, or with a score move, is weighed step by step: one gain for LIO is enough", () => {
+    expect(best([atLeast("d", 3, [add("sae", "alpha", 1), remove("lio", "charlie", 1)])])).toBe(true);
+    expect(best([atLeast("d", 3, [remove("lio", "alpha", 1)], [remove("sae", "echo", 1)])])).toBe(true);
+    expect(best([atLeast("d", 3, [add("sae", "alpha", 3), add("lio", "charlie", 1)])])).toBe(false);
+    expect(best([atLeast("d", 3, [add("sae", "alpha", 1), score("sae", 1)])])).toBe(true);
+    expect(best([atLeast("d", 3, [add("sae", "alpha", 3), score("lio", 1)])])).toBe(false);
+  });
+
+  it("it only reads: a frozen state and frozen steps give the same answers", () => {
+    const frozen = deepFreeze(game());
+    expect(best(deepFreeze(drugWar("echo")), "d", "lio", none, frozen)).toBe(false);
+    expect(best(deepFreeze(copyJson(VOTES)), "d", "lio", answers(false, true), frozen)).toBe(true);
+  });
+
   it("anything it cannot weigh counts as not best, so the redraw happens as before", () => {
     expect(oneIsBest(game(), "lio", "lio", undefined, SARS_HIDES, none)).toBe(false);
     expect(best([marker("drew", "d")])).toBe(false);
@@ -182,5 +245,26 @@ describe("Resilient institutions skips a draw whose 1 is LIO's best, as it skips
     expect(drawn(done.events)).toEqual(["lio:1", "lio:4"]);
     expect(redraws(done.events)).toHaveLength(1);
     expect(used(done.state)).toBe(1);
+  });
+
+  it("South Africa Votes's shape when only SAE courts: LIO's 1 stands, SAE adds nothing, and the use is left", () => {
+    const before = game();
+    const steps: Step[] = [
+      { op: "drawContingency", side: "player", bind: "d" },
+      atLeast("d", 3, [add("sae", "delta", 3)]),
+    ];
+    const done = event(before, steps);
+    expect(drawn(done.events)).toEqual(["lio:1"]);
+    expect(redraws(done.events)).toEqual([]);
+    expect(used(done.state)).toBe(0);
+    expect(done.state.public.influence).toEqual(before.public.influence);
+  });
+
+  it("Mexican Drug War's shape where only SAE stands: LIO's 1 is set aside, and the 4 adds LIO's influence", () => {
+    const done = event(game(), [{ op: "drawContingency", side: "player", bind: "d" }, ...drugWar("echo")]);
+    expect(drawn(done.events)).toEqual(["lio:1", "lio:4"]);
+    expect(redraws(done.events)).toHaveLength(1);
+    expect(used(done.state)).toBe(1);
+    expect(done.state.public.influence?.find((e) => e.country === "echo")).toEqual({ country: "echo", lio: 1, sae: 3 });
   });
 });
