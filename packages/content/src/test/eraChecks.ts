@@ -54,6 +54,7 @@ export const REMOVED_CARDS: readonly string[] = [
   "e3-lio-005",
   "e3-lio-007",
   "e3-lio-008",
+  "e3-lio-011", // Private Constellation: Defence of Kyiv takes in its story (#1106)
   "e3-lio-012",
   "e3-sae-006",
   "e3-neu-006",

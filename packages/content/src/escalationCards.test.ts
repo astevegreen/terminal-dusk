@@ -1,4 +1,4 @@
-// R18b (#345) and #1106: the twenty-two cards that move Escalation by 1 (map-and-points.md, "Cards that move it"), on top of
+// R18b (#345) and #1106: the twenty-one cards that move Escalation by 1 (map-and-points.md, "Cards that move it"), on top of
 // what each already does. Owner's answer to the placement question: P2 with B1. The move is the effect's last
 // step (P2), outside every choice and draw (B1); the only exception then was Test Ban Treaty, whose move is the last
 // step of the branch already decided, when both ratify. The new Era 2 cards (#1106) keep their approved order: ABM
@@ -11,7 +11,8 @@
 // its slowing of SAE; Second Chechen War raises it before its tag; Oslo Accords lowers it only when SAE does not back the spoilers.
 // North Korean Nuclear Test raises it before its draw, in its approved order, as Invasion of Iraq raises it before its
 // spend; PEPFAR lowers it last, only when SAE joins the effort. The new Era 3 cards (#1106): Paris Agreement lowers it
-// first when LIO stays in, and October 7 and Gaza lowers it last when both sides press for a ceasefire.
+// first when LIO stays in, and October 7 and Gaza lowers it last when both sides press for a ceasefire. Full-Scale
+// Invasion raises it first; Annexation of Crimea no longer moves it.
 import type { Step } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { FIRST_DECK_CARDS } from "./firstDeckRules.ts";
@@ -23,8 +24,7 @@ const RAISE = [
   "e1-neu-011", // Embassy Bombings (before its tag)
   "e2-sae-001", // Invasion of Iraq
   "e2-sae-007", // North Korean Nuclear Test
-  "e3-sae-003", // Annexation of Crimea
-  "e3-sae-004", // Full-Scale Invasion
+  "e3-sae-004", // Full-Scale Invasion (its first step)
   "e3-sae-012", // Hypersonics on Parade
 ];
 const LOWER = [
@@ -52,6 +52,7 @@ const ELSEWHERE: Readonly<Record<string, number>> = {
   "e1-lio-006": -2,
   "e2-sae-001": 1,
   "e2-sae-007": 1,
+  "e3-sae-004": 0,
 };
 /** The cards whose move is a step of one branch, not of the whole effect; each has its own test below. */
 const IN_A_BRANCH = [
@@ -89,10 +90,10 @@ const effect = (id: string) => card(id).effect as readonly Step[];
 /** The cards whose move is the effect's last step. */
 const LAST = [...RAISE, ...LOWER].filter((id) => !IN_A_BRANCH.includes(id) && !(id in ELSEWHERE));
 
-describe("the twenty-two cards that move Escalation", () => {
-  it("are found in the deck: nine raise, eleven lower and two do either", () => {
+describe("the twenty-one cards that move Escalation", () => {
+  it("are found in the deck: eight raise, eleven lower and two do either", () => {
     for (const id of [...RAISE, ...LOWER, EITHER_WAY, ABM]) expect(card(id)).toBeDefined();
-    expect(RAISE).toHaveLength(9);
+    expect(RAISE).toHaveLength(8);
     expect(LOWER).toHaveLength(11);
   });
 
@@ -110,7 +111,7 @@ describe("the twenty-two cards that move Escalation", () => {
     for (const id of LAST) expect(effect(id).at(-1)).toEqual(escalates(effect(id))[0]);
   });
 
-  it("Taiwan Strait Crisis raises it first; the Chechen War, the Bombings, Desert Storm, Iraq and the Test before later steps", () => {
+  it("Taiwan Strait Crisis and Full-Scale Invasion raise it first; the Chechen War, the Bombings, Desert Storm, Iraq and the Test before later steps", () => {
     for (const [id, at] of Object.entries(ELSEWHERE)) {
       expect(effect(id).at(at), id).toEqual({ op: "escalate", by: 1 });
     }
@@ -252,6 +253,7 @@ describe("the twenty-two cards that move Escalation", () => {
 
   it("the cards that raise it before their last step say it in that place", () => {
     expect(card("e1-sae-007").text.rules.startsWith("Raise Escalation by 1. ")).toBe(true);
+    expect(card("e3-sae-004").text.rules.startsWith("Raise Escalation by 1. ")).toBe(true);
     expect(card("e1-sae-004").text.rules).toContain(". Raise Escalation by 1. Lasting: Second Chechen War.");
     expect(card("e1-neu-011").text.rules).toContain(". Raise Escalation by 1. Lasting: Embassy Bombings.");
     expect(card("e1-lio-006").text.rules).toContain(". Raise Escalation by 1. If LIO played this card, ");

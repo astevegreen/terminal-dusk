@@ -222,11 +222,10 @@ describe("each card's rules text gives each number to the right side, in the rig
   });
 
   it("fails e3-sae-003 with its 'if marker' branches swapped, or a spend on the wrong side", () => {
-    const swapped = edited("e3-sae-003", "4 points on one action, or 3", "XX");
-    const back = edited("e3-sae-003", "3 points on one action, or 2", "4 points on one action, or 3", swapped);
-    expect(agrees(card("e3-sae-003"), back.replace("XX", "3 points on one action, or 2"))).toBe(false);
-    // "or 3 if SAE played this card" would make the 3 SAE's own play, not LIO's.
-    expect(agrees(card("e3-sae-003"), edited("e3-sae-003", "or 3 if LIO played", "or 3 if SAE played"))).toBe(false);
+    const swapped = edited("e3-sae-003", "add 3 SAE influence in Crimea", "XX");
+    const back = edited("e3-sae-003", "add 2 SAE influence in Crimea", "add 3 SAE influence in Crimea", swapped);
+    expect(agrees(card("e3-sae-003"), back.replace("XX", "add 2 SAE influence in Crimea"))).toBe(false);
+    expect(agrees(card("e3-sae-003"), edited("e3-sae-003", "SAE spends", "LIO spends"))).toBe(false);
     expect(agrees(card("e3-sae-003"), swapSides(card("e3-sae-003").text.rules))).toBe(false);
   });
 

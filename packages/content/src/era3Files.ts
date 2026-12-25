@@ -7,7 +7,6 @@ import c_e3_lio_003 from "../cards/era-3/e3-lio-003.json" with { type: "json" };
 import c_e3_lio_006 from "../cards/era-3/e3-lio-006.json" with { type: "json" };
 import c_e3_lio_009 from "../cards/era-3/e3-lio-009.json" with { type: "json" };
 import c_e3_lio_010 from "../cards/era-3/e3-lio-010.json" with { type: "json" };
-import c_e3_lio_011 from "../cards/era-3/e3-lio-011.json" with { type: "json" };
 import c_e3_lio_013 from "../cards/era-3/e3-lio-013.json" with { type: "json" };
 import c_e3_lio_014 from "../cards/era-3/e3-lio-014.json" with { type: "json" };
 import c_e3_lio_015 from "../cards/era-3/e3-lio-015.json" with { type: "json" };
@@ -41,7 +40,6 @@ export const ERA_3_CARDS = [
   c_e3_lio_006,
   c_e3_lio_009,
   c_e3_lio_010,
-  c_e3_lio_011,
   c_e3_lio_013,
   c_e3_lio_014,
   c_e3_lio_015,

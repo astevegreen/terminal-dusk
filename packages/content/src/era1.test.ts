@@ -10,7 +10,7 @@ describe("the Era 1 deck", () => {
     expect(cardName("nope")).toBe("nope");
   });
   it("leaves the engine's rules free of the text", () => {
-    expect(FIRST_DECK_RULESET.cards).toHaveLength(95); // Eras 1 to 3 and the future cards; each era's test counts its own
+    expect(FIRST_DECK_RULESET.cards).toHaveLength(94); // Eras 1 to 3 and the future cards; each era's test counts its own
     for (const def of FIRST_DECK_RULESET.cards) expect("text" in def).toBe(false);
   });
 });

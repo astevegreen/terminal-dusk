@@ -1,6 +1,6 @@
 // Resilient institutions in a card's event follows whose play it is (docs/design/contingency-deck.md, "Whose
 // bonuses apply"; docs/design/sides.md). The redraw covers a draw only from LIO's own deck, in a card LIO played.
-// A draw from SAE's deck in LIO's card (e2-lio-011, e3-lio-015) never redraws, nor does the World deck
+// A draw from SAE's deck in LIO's card (e2-lio-011) never redraws, nor does the World deck
 // standing in for SAE's when LIO plays SAE's card (owner, 26 Nov 2026: "No redraw"); a card SAE played never
 // redraws, even from LIO's deck; when both sides draw, only the player's draw can ("LIO's own draw only"). Draws outside card events: resilientRedrawCallers.test.ts.
 import { describe, expect, it } from "vitest";

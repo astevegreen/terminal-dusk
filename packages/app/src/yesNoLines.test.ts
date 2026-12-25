@@ -19,7 +19,6 @@ export const FALLBACK_CARDS: readonly string[] = [
   "e2-neu-003",
   "e2-neu-006",
   "e2-neu-009",
-  "e3-lio-015",
   "e3-neu-001",
   "e3-neu-002",
   "e3-neu-007",
