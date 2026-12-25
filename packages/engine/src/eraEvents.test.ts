@@ -50,6 +50,11 @@ const kinds = (events: readonly GameEvent[]) => events.map((e) => e.kind);
 const waiting = (state: GameState) => state.public.pending.map((d) => `${d.side} ${d.kind}`);
 const BOTH_PICK = ["lio chooseCard", "sae chooseCard"];
 const scored = (): SetupMap => ({ ...testMap(), scoring: SCORING });
+/** The test map whose regions score nothing, so only a card or an event moves the score. */
+const noPoints = (): SetupMap => {
+  const regions = SCORING.regions.map((r) => ({ ...r, present: 0, ahead: 0, all: 0 }));
+  return { ...testMap(), scoring: { ...SCORING, regions } };
+};
 const withScore = (score: number) => (s: GameState) => ({ ...s, public: { ...s.public, score } });
 
 describe("an era's event", () => {
@@ -123,6 +128,23 @@ describe("an era's event", () => {
     const done = playAnswers(first, 2, rs);
     expect(countOf(done, "echo", "sae")).toBe(countOf(first, "echo", "sae") + 2);
     expect(waiting(done)).toEqual(BOTH_PICK);
+  });
+
+  it.each<[string, number, Step[], Side]>([
+    ["LIO behind", 3, [], "lio"],
+    ["SAE behind", -3, [], "sae"],
+    ["level on an even turn", 0, [], "sae"],
+    ["level until the event itself moves the score to SAE", 0, [{ op: "moveScore", towards: "sae", by: 1 }], "lio"],
+  ])("the side behind places first: %s", (_what, score, moves, first) => {
+    const place = (side: Side): Step => spend(side, 1, { in: { countries: ["delta"] }, placeOnly: true });
+    const [lio, sae] = [place("lio"), place("sae")];
+    const gives = (side: Side): Step => ({ op: "addInfluence", side, country: "delta", amount: 1 });
+    const order: Step = { op: "if", cond: { op: "goesFirst", side: "lio" }, then: [lio, sae], else: [sae, lio] };
+    const rs = rulesFor([gives("lio"), gives("sae"), ...moves, order]);
+    const { state } = intoEra2(rs, noPoints(), withScore(score));
+    expect(waiting(state)).toEqual([`${first} placeInfluence`]);
+    const second = first === "lio" ? "sae" : "lio";
+    expect(waiting(playAnswers(state, 1, rs))).toEqual([`${second} placeInfluence`]);
   });
 
   it.each([
@@ -211,9 +233,7 @@ describe("a game that ends during an era's event leaves nothing of it over", () 
 
   it("by a score move at the track's end: no lead cards follow", () => {
     const rs = rulesFor([{ op: "moveScore", towards: "sae", by: 2 }, marker("after")]);
-    const flat = SCORING.regions.map((r) => ({ ...r, present: 0, ahead: 0, all: 0 }));
-    const map = { ...testMap(), scoring: { ...SCORING, regions: flat } };
-    const { state, events } = intoEra2(rs, map, withScore(9));
+    const { state, events } = intoEra2(rs, noPoints(), withScore(9));
     over(state, "sae", "trackEnd");
     expect(markers(events)).toEqual([]);
   });

@@ -74,7 +74,7 @@ const LEVELS: [string, Answerer, object][] = [
 
 describe("the computer player in an era's event", () => {
   it.each(LEVELS)(
-    "%s answers for both sides, places all its points in the event's countries, and plays on",
+    "%s answers for both sides, places points only in the event's countries, and plays on",
     (_name, answerWith, weights) => {
       const placed: Record<Side, string[]> = { lio: [], sae: [] };
       const asked = new Set<string>();

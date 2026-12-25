@@ -172,7 +172,7 @@ export type VarValue = boolean | BothAnswers | BothCards | string | number;
  * test the number bound to `var` (a contingency draw) against the whole number `value`. `has` is true
  * when a lasting marker labelled `marker` has been set in this game, by any card (markers.ts). `playedBy`
  * is true when the running program's recorded `player` (Frame) is `side`; it reads no variable. `goesFirst` is true when
- * `side` is the one that goes first between equals now (leadOrder.ts): only an era's event asks it (eraEventChecks.ts).
+ * `side` is the one that goes first between equals now (leadOrder.ts): only an era's event asks it (stepChecks.ts).
  */
 export type Condition =
   | { op: "yes"; var: VarName; side?: Side }
