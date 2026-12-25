@@ -32,35 +32,25 @@ test("a panel that clears itself while the keyboard is on the hand leaves the de
   await expect(page.locator("#yes")).toHaveCount(0);
 });
 
-// A card decision the first card cannot answer: lifted, it has only its Close, which answers nothing.
+// A decision no card answers, with the keyboard left on the hand: a lifted card has only its Close.
 const CARDS = `
   <div data-testid="prompt"><p class="decision-question"><span id="q1">Choose a card to discard.</span></p></div>
   <section data-testid="hand">
-    <div role="toolbar"><button class="strip-chip">No answer</button><button class="strip-chip" tabindex="-1">Answers</button></div>
+    <div role="toolbar"><button class="strip-chip">A card</button></div>
     <div class="game-lifted" hidden><button class="card-close">Close</button></div>
-    <div class="game-lifted" hidden><button id="discard">Discard</button><button class="card-close">Close</button></div>
   </section>
   <script>
-    const chips = [...document.querySelectorAll(".strip-chip")];
-    const cards = [...document.querySelectorAll(".game-lifted")];
-    let at = 0;
-    const drop = () => { cards[at].hidden = true; chips[at].focus(); };
-    chips.forEach((chip, i) => chip.addEventListener("click", () => {
-      at = i; cards[i].hidden = false; cards[i].querySelector("button").focus();
-    }));
-    document.querySelectorAll(".card-close").forEach((close) => close.addEventListener("click", drop));
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") drop();
-      if (event.key === "Home") chips[0].focus();
-      if (event.key === "ArrowRight") chips[1].focus();
-    });
-    const discard = document.querySelector("#discard");
-    discard.addEventListener("click", () => discard.remove());
-    chips[0].focus();
+    const chip = document.querySelector(".strip-chip");
+    const card = document.querySelector(".game-lifted");
+    const close = document.querySelector(".card-close");
+    const drop = () => { card.hidden = true; chip.focus(); };
+    chip.addEventListener("click", () => { card.hidden = false; close.focus(); });
+    close.addEventListener("click", drop);
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape") drop(); });
+    chip.focus();
   </script>`;
 
-test("a card with no answer is passed over, its Close left alone", async ({ page }) => {
+test("a hand no card of which answers fails at once, their Close left alone", async ({ page }) => {
   await page.setContent(CARDS);
-  await answerByKeyboard(page);
-  await expect(page.locator("#discard")).toHaveCount(0);
+  await expect(answerByKeyboard(page)).rejects.toThrow("every card's choices were refused");
 });

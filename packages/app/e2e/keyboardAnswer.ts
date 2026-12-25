@@ -140,7 +140,8 @@ export async function answerByKeyboard(page: Page): Promise<void> {
     await expect(chips.nth(i)).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(liftedCard(page)).toHaveCount(1);
-    // Every lifted card has a Close, which drops it and answers nothing: waiting for it to be taken would never end.
+    // A card the decision is not answered from has only a Close, which drops it: waiting for that press to be taken
+    // would never end.
     const choices = answerButtons(liftedCard(page));
     if ((await choices.count()) > 0 && (await enterUntilTaken(page, choices))) return;
     await page.keyboard.press("Escape");
