@@ -17,6 +17,7 @@ import {
   nextDecision,
 } from "./answer.ts";
 import { mapForm, tapMiddle, tapRegion } from "./mapTaps.ts";
+import { shownCountries } from "./shownCountries.ts";
 import { shoot } from "./measure.ts";
 import { startSixRegionGame } from "./start.ts";
 
@@ -53,35 +54,6 @@ async function zoomInto(page: Page, region: string): Promise<Locator> {
   await tapRegion(page, region);
   await expect(header(page)).toBeVisible();
   return map;
-}
-
-/**
- * The countries of the region the header names, as drawn (plaque or badge): how many there are, and which of them
- * share screen area with the header or one of its arrows, or reach past the map area. A neighbouring region's
- * countries may pass behind the header, as the map runs on under every bar (Decision (architect) on #773).
- */
-async function shownCountries(page: Page): Promise<{ drawn: number; under: string[]; outside: string[] }> {
-  const region = (await shownName(page).textContent())!;
-  return page.evaluate((name) => {
-    const parts = [...document.querySelectorAll(".dm-header, .dm-step")].map((el) => el.getBoundingClientRect());
-    const area = document.querySelector(".dm-view")!.getBoundingClientRect();
-    const mine = [...document.querySelectorAll<HTMLElement>(".dm-marker")]
-      .filter((marker) => marker.querySelector(".dm-sr")!.textContent!.includes(`: ${name}, LIO `))
-      .flatMap((marker) =>
-        [...marker.querySelectorAll(".dm-plaque, .dm-badge")]
-          .map((el) => ({ id: marker.dataset["country"]!, r: el.getBoundingClientRect() }))
-          .filter(({ r }) => r.width > 0),
-      );
-    const meets = (r: DOMRect, p: DOMRect) =>
-      r.left < p.right && p.left < r.right && r.top < p.bottom && p.top < r.bottom;
-    return {
-      drawn: mine.length,
-      under: mine.filter(({ r }) => parts.some((p) => meets(r, p))).map(({ id }) => id),
-      outside: mine
-        .filter(({ r }) => r.left < area.left || r.top < area.top || r.right > area.right || r.bottom > area.bottom)
-        .map(({ id }) => id),
-    };
-  }, region);
 }
 
 /** Checks that every country of the shown region is drawn on the map area, clear of the header. */

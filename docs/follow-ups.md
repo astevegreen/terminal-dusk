@@ -132,6 +132,9 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   corner, which only today's six-region layout leaves empty at Whole map; a new map (#479) must keep that corner clear
   (`e2e/cardFace.e2e.ts` `expectClearOf` fails if a country lands there). Zoomed views already keep clear of it
   (`mapControl.ts` `footRoom`). [30 Nov 2026, #775 architect decision]
+- A folded tab or lasting chip that appears after a region zoom, or a wider card name put in play after it, does not
+  move the map, so a neighbouring country can lie under it until the next zoom (`packages/app/src/game/map/clearFoot.ts`
+  runs at the zoom only). [25 Dec 2026, #1106]
 - At the move speed Instant, and with reduced motion, events that arrive in one frame still start their sounds at the
   same instant (`packages/app/src/audio/useEventSounds.tsx` `playEventSounds`; at the other speeds each sounds as its
   beat starts, #885): once sound files exist, listen to a busy move and stagger or merge them. [27 Nov 2026, #645]
