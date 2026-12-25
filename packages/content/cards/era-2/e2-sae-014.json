@@ -1,0 +1,37 @@
+{
+  "id": "e2-sae-014",
+  "era": "era-2",
+  "ops": 3,
+  "affiliation": "sae",
+  "effect": [
+    { "op": "removeInfluence", "side": "lio", "country": "georgia", "amount": 1 },
+    { "op": "addInfluence", "side": "sae", "country": "georgia", "amount": 2 },
+    {
+      "op": "if",
+      "cond": { "op": "has", "marker": "Second Chechen War" },
+      "then": [{ "op": "spendPoints", "side": "sae", "amount": 3 }],
+      "else": [
+        {
+          "op": "if",
+          "cond": { "op": "has", "marker": "precedent set" },
+          "then": [{ "op": "spendPoints", "side": "sae", "amount": 3 }],
+          "else": [{ "op": "spendPoints", "side": "sae", "amount": 2 }]
+        }
+      ]
+    },
+    { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
+    {
+      "op": "if",
+      "cond": { "op": "yes", "var": "v" },
+      "then": [{ "op": "addInfluence", "side": "lio", "country": "georgia", "amount": 2 }],
+      "else": [{ "op": "addInfluence", "side": "lio", "country": "poland", "amount": 1 }]
+    }
+  ],
+  "text": {
+    "name": "Russia-Georgia War 2008",
+    "rules": "Remove 1 LIO influence from Georgia. Add 2 SAE influence in Georgia. If Second Chechen War or Precedent set (or both) is lasting, SAE spends 3 points on one action; otherwise, SAE spends 2 points on one action. LIO chooses: Stand by Georgia? If yes, add 2 LIO influence in Georgia; if no, add 1 LIO influence in Poland.",
+    "playerText": "LIO loses 1 influence in Georgia, and SAE adds 2. SAE gets 2 points to use on one action (3 if Second Chechen War or Precedent set is lasting). Then LIO chooses whether to stand by Georgia. Yes: LIO adds 2 influence there. No: LIO adds 1 in Poland.",
+    "history": "After fighting around South Ossetia, Georgian forces shelled Tskhinvali, the region's main town, on the night of 7 August 2008, and Russian forces invaded Georgia. France brokered a ceasefire on 12 August. Russia then recognised two breakaway regions as states, pointing to Kosovo. Poland agreed to host US missile interceptors that same month.",
+    "art": "art/e2-sae-014"
+  }
+}

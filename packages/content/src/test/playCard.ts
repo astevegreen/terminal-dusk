@@ -10,6 +10,7 @@ import type { Answer, AnswerValue, CardDef, CardId, GameEvent, Ruleset, Side } f
 import { cardDef } from "../era1.ts";
 import { FIRST_DECK_CARDS } from "../firstDeckRules.ts";
 import { scenarioSetup } from "../scenario.ts";
+import { SIX_REGION_MAP_SCENARIO } from "../sixRegionMapScenario.ts";
 import { TEST_MAP_SCENARIO } from "../testMapScenario.ts";
 
 /** Yes/no answers by side. A side asked a question with no answer here fails the test. */
@@ -48,6 +49,11 @@ export type PlayOptions = {
    * story shows its moves, the fall at each turn's end too. Default: off, a game with no map and no Escalation.
    */
   map?: true;
+  /**
+   * Plays the card on the six-region map, holding this influence when the first turn starts and with no opening
+   * placement, so a card that names a country changes it there. Not together with `map`.
+   */
+  board?: readonly { country: string; lio: number; sae: number }[];
   /**
    * Gives both sides Resilient institutions, once a turn (docs/design/sides.md), so the story shows whose draw it
    * sets aside (`redraw:<side>`). Default: off, no abilities.
@@ -139,8 +145,18 @@ export function startCardGame(id: CardId, options: PlayOptions = {}, holder: "ow
   return startCardGameDef(cardDef(firstDeckCard(id)), options, holder);
 }
 
-/** Starts the game of startCardGame for card `def`, which need not be a real card file. */
-function startCardGameDef(def: CardDef, options: PlayOptions, holder: "owner" | "rival") {
+/** The six-region map holding `board`, with no opening placement. */
+function sixRegionBoard(board: NonNullable<PlayOptions["board"]>) {
+  const map = { ...scenarioSetup(SIX_REGION_MAP_SCENARIO).map!, startingInfluence: board.map((e) => ({ ...e })) };
+  delete map.opening;
+  return map;
+}
+
+/**
+ * Starts the game of startCardGame for card `def`, which need not be a real card file, and stands in for the first-deck
+ * card of its id, so a test can play a changed copy of one.
+ */
+export function startCardGameDef(def: CardDef, options: PlayOptions = {}, holder: "owner" | "rival" = "owner") {
   const id = def.id;
   if (options.playedBy !== undefined && def.affiliation !== "neutral") {
     throw new Error(`playedBy is only for neutral cards; ${id} is ${def.affiliation}'s`);
@@ -156,7 +172,7 @@ function startCardGameDef(def: CardDef, options: PlayOptions, holder: "owner" | 
     cards: [
       ...fill.lio,
       ...fill.sae,
-      ...FIRST_DECK_CARDS.map(cardDef),
+      ...FIRST_DECK_CARDS.map((c) => (c.id === id ? def : cardDef(c))),
       ...(isRealCard ? [] : [def]),
       ...[1, 2].map((n) => ({ ...filler("lio", n), id: `deck-${n}`, affiliation: "neutral" as const })),
     ],
@@ -179,6 +195,7 @@ function startCardGameDef(def: CardDef, options: PlayOptions, holder: "owner" | 
       handSize: 3,
       contingency: { lio: deckOf, sae: deckOf, world: deckOf },
       ...(options.map === true ? { firstEra: "era-1", map: scenarioSetup(TEST_MAP_SCENARIO).map! } : {}),
+      ...(options.board ? { firstEra: "era-1", map: sixRegionBoard(options.board) } : {}),
       ...(options.resilient === true ? { abilities: { lio: RESILIENT, sae: RESILIENT } } : {}),
     },
     "card-test",

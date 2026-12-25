@@ -5,59 +5,35 @@
   "affiliation": "sae",
   "effect": [
     {
-      "op": "drawContingency",
-      "side": "sae",
-      "bind": "d"
+      "op": "if",
+      "cond": { "op": "has", "marker": "Korean Crisis" },
+      "then": [{ "op": "addInfluence", "side": "sae", "country": "north-korea", "amount": 5 }],
+      "else": [{ "op": "addInfluence", "side": "sae", "country": "north-korea", "amount": 4 }]
     },
+    { "op": "escalate", "by": 1 },
+    { "op": "drawContingency", "side": "sae", "bind": "d" },
     {
       "op": "if",
-      "cond": {
-        "op": "atLeast",
-        "var": "d",
-        "value": 4
-      },
+      "cond": { "op": "atLeast", "var": "d", "value": 4 },
       "then": [
-        {
-          "op": "spendPoints",
-          "side": "sae",
-          "amount": 2
-        }
-      ],
-      "else": [
-        {
-          "op": "if",
-          "cond": {
-            "op": "atMost",
-            "var": "d",
-            "value": 2
-          },
-          "then": [
-            {
-              "op": "spendPoints",
-              "side": "lio",
-              "amount": 1
-            }
-          ],
-          "else": [
-            {
-              "op": "spendPoints",
-              "side": "sae",
-              "amount": 1
-            }
-          ]
-        }
+        { "op": "removeInfluence", "side": "lio", "country": "japan", "amount": 1 },
+        { "op": "addInfluence", "side": "sae", "country": "south-korea", "amount": 1 }
       ]
     },
     {
-      "op": "escalate",
-      "by": 1
+      "op": "if",
+      "cond": { "op": "atMost", "var": "d", "value": 2 },
+      "then": [
+        { "op": "addInfluence", "side": "lio", "country": "japan", "amount": 1 },
+        { "op": "addInfluence", "side": "lio", "country": "south-korea", "amount": 1 }
+      ]
     }
   ],
   "text": {
-    "name": "North Korean Nuclear Test",
-    "rules": "Draw from SAE's Contingency deck. If the result is 4 or more, SAE spends 2 points on one action; otherwise, (if the result is 2 or less, LIO spends 1 point on actions; otherwise, SAE spends 1 point on actions). Raise Escalation by 1.",
-    "playerText": "Draw from SAE's deck (the World deck when LIO plays this). 4 or more: SAE gets 2 points to use on one action. 3: SAE gets 1 point to use. 2 or less: LIO gets 1 point to use. Whatever the draw, Escalation rises by 1.",
-    "history": "North Korea announced its withdrawal from the Non-Proliferation Treaty in January 2003 and conducted its first nuclear test on 9 October 2006.",
+    "name": "North Korean Nuclear Test 2006",
+    "rules": "If Korean Crisis is lasting, add 5 SAE influence in North Korea; otherwise, add 4 SAE influence in North Korea. Raise Escalation by 1. Draw from SAE's Contingency deck. If the result is 4 or more, remove 1 LIO influence from Japan and add 1 SAE influence in South Korea. If the result is 2 or less, add 1 LIO influence in Japan and add 1 LIO influence in South Korea.",
+    "playerText": "SAE adds 4 influence in North Korea (5 if Korean Crisis is lasting). Escalation rises by 1. Draw from SAE's deck (the World deck when LIO plays this). 4 or more: LIO loses 1 in Japan, and SAE adds 1 in South Korea. 3: nothing more. 2 or less: LIO adds 1 in each.",
+    "history": "North Korea announced in January 2003 that it was leaving the Non-Proliferation Treaty, and tested its first nuclear bomb on 9 October 2006. The blast was small, under a kiloton by most estimates.",
     "art": "art/e2-sae-007"
   }
 }

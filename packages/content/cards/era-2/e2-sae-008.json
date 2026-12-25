@@ -4,31 +4,21 @@
   "ops": 2,
   "affiliation": "sae",
   "effect": [
-    {
-      "op": "spendPoints",
-      "side": "sae",
-      "amount": 2
-    },
+    { "op": "addInfluence", "side": "sae", "country": "venezuela", "amount": 2 },
+    { "op": "addInfluence", "side": "sae", "country": "brazil", "amount": 1 },
+    { "op": "addInfluence", "side": "sae", "country": "cuba", "amount": 1 },
     {
       "op": "trigger",
       "hook": "turnEnd",
-      "do": [
-        {
-          "op": "spendPoints",
-          "side": "lio",
-          "amount": 1
-        }
-      ],
-      "duration": {
-        "kind": "turnEnd"
-      }
+      "do": [{ "op": "spendPoints", "side": "lio", "amount": 1, "in": { "regions": ["americas"] }, "placeOnly": true }],
+      "duration": { "kind": "turnEnd" }
     }
   ],
   "text": {
-    "name": "Petrocaribe",
-    "rules": "SAE spends 2 points on one action. At the end of this turn, LIO spends 1 point placing influence.",
-    "playerText": "SAE gets 2 points to use on one action. At the end of the turn, LIO gets 1 point for placing influence.",
-    "history": "Venezuela founded Petrocaribe on 29 June 2005, offering Caribbean states oil on preferential terms; in November 2005 the US-backed Free Trade Area of the Americas stalled at the Mar del Plata summit.",
+    "name": "Pink Tide 2005",
+    "rules": "Add 2 SAE influence in Venezuela, add 1 SAE influence in Brazil and add 1 SAE influence in Cuba. At the end of this turn, LIO spends 1 point placing influence in the Americas.",
+    "playerText": "SAE adds 2 influence in Venezuela, 1 in Brazil and 1 in Cuba. At the end of the turn, LIO gets 1 point for placing influence in the Americas.",
+    "history": "Left-wing presidents took office in Venezuela in 1999 and Brazil in 2003, and more followed. Venezuela founded Petrocaribe on 29 June 2005 to sell its neighbours oil on easy terms. That November the US plan for a free-trade area of the Americas stalled at a summit in Argentina.",
     "art": "art/e2-sae-008"
   }
 }
