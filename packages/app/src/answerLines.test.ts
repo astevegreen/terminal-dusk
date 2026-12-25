@@ -4,16 +4,23 @@ import type { Side } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { answerLines, worthNow } from "./answerLines.ts";
 
+const SIDES: readonly Side[] = ["lio", "sae"];
 const FEWER = "each of its spends is worth 1 less for the rest of the turn (never below 1)";
 /** Rwandan Genocide's Yes, for `side` (#1106): the influence it adds, and what helping costs, more for LIO. */
 const HELPS = (side: string): string =>
   `${side} adds 1 influence in Rwanda, then each of its spends is worth 1 less this turn (never below 1). If Intervention fatigue is lasting and LIO says yes, LIO's are worth 2 less instead.`;
 
-/** Natanz Revealed's two labels for the side that answers, whose rival is `rival`: only one side can gain a point. */
-const NATANZ = (rival: string): readonly [string, string] => [
-  `If ${rival} presses on too, the score moves 1 towards LIO. If not, SAE spends 1 point on actions when LIO pressed on alone, or adds 2 influence in Iran when SAE did.`,
-  `If ${rival} presses on alone, SAE spends 1 point on actions when that is LIO, or adds 2 influence in Iran when that is SAE. If neither does, LIO adds 1 influence in Iran.`,
-];
+/** Natanz Revealed's two labels for each side: a Yes or a No does something else for LIO than for SAE. */
+const NATANZ: Record<Side, readonly [string, string]> = {
+  lio: [
+    "If SAE presses on too, the score moves 1 towards LIO. If not, SAE spends 1 point on actions.",
+    "If SAE presses on, SAE adds 2 influence in Iran. If not, LIO adds 1 influence in Iran.",
+  ],
+  sae: [
+    "If LIO presses on too, the score moves 1 towards LIO. If not, SAE adds 2 influence in Iran.",
+    "If LIO presses on, SAE spends 1 point on actions. If not, LIO adds 1 influence in Iran.",
+  ],
+};
 /** Mumbai Attacks' two labels, for `side`, whose rival is `rival`. */
 const MUMBAI = (side: string, rival: string): readonly [string, string] => [
   `If ${rival} says yes too, Escalation drops by 1. Either way, ${side} adds 2 influence in Pakistan.`,
@@ -93,8 +100,8 @@ const ROWS: readonly (readonly [string, Side, string, string])[] = [
     "LIO spends 3 points on one action, then SAE spends 1 point placing influence.",
     "LIO spends 2 points on one action.",
   ],
-  ["e2-neu-006", "lio", ...NATANZ("SAE")],
-  ["e2-neu-006", "sae", ...NATANZ("LIO")],
+  ["e2-neu-006", "lio", ...NATANZ.lio],
+  ["e2-neu-006", "sae", ...NATANZ.sae],
   ["e2-neu-009", "lio", ...MUMBAI("LIO", "SAE")],
   ["e2-neu-009", "sae", ...MUMBAI("SAE", "LIO")],
   [
@@ -186,19 +193,21 @@ describe("answerLines: the nine cards that had a bare Yes and No", () => {
 
   it("no answer changes a side's spends before that side's spend at once, so the worth said is what it gives", () => {
     for (const id of firstDeckQuestionCards) {
-      const lines = answerLines(id, "lio", firstDeckCardRules(id))!;
-      for (const line of [lines.yes, lines.no])
-        for (const side of ["LIO", "SAE"]) {
-          const changed = line.search(new RegExp(`each spend by ${side}|each of its spends`, "i"));
-          const after = changed < 0 ? "" : line.slice(changed).split("otherwise")[0]!;
-          expect(after, id).not.toMatch(new RegExp(`${side} spends \\d+ points?\\b(?! placing)`));
-        }
+      for (const answering of SIDES) {
+        const lines = answerLines(id, answering, firstDeckCardRules(id))!;
+        for (const line of [lines.yes, lines.no])
+          for (const side of ["LIO", "SAE"]) {
+            const changed = line.search(new RegExp(`each spend by ${side}|each of its spends`, "i"));
+            const after = changed < 0 ? "" : line.slice(changed).split("otherwise")[0]!;
+            expect(after, id).not.toMatch(new RegExp(`${side} spends \\d+ points?\\b(?! placing)`));
+          }
+      }
     }
   });
 
   it("every yes/no card in the first deck has two lines, so no bare Yes and No is left", () => {
     for (const id of firstDeckQuestionCards) {
-      expect(answerLines(id, "lio", firstDeckCardRules(id)), id).toBeDefined();
+      for (const side of SIDES) expect(answerLines(id, side, firstDeckCardRules(id)), `${id} ${side}`).toBeDefined();
     }
   });
 });
