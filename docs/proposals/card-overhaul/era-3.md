@@ -5,7 +5,7 @@ Proposal, not a rule
 All 31 Era 3 cards of the card overhaul (#1106), for the owner to approve as a whole. Nothing here is built. The owner's
 answers and the roster are in [overhaul.md](../../design/cards/overhaul.md); the cards the game has today are in
 [era-3.md](../../design/cards/era-3.md). It follows the approved [Era 1 specs](../../design/cards/overhaul-era-1.md) and
-the Era 2 draft (#1271), which is not approved yet.
+the approved Era 2 specs (#1271).
 
 ## The era at a glance
 
@@ -19,8 +19,8 @@ the Era 2 draft (#1271), which is not approved yet.
 - **Kept 19, reworked 8, new 4.** The numbers of the four cards that go out (e3-lio-003, e3-lio-011, e3-sae-007,
   e3-sae-012) are never used again.
 - **On the map:** 26 of the 31 act on named countries, 27 countries in all. Every region has at least one card.
-- **Score:** 12 cards can move the score, always by 1, so turns 6 to 9 stay live.
-- **Tech race:** 2 cards move the marker, Chip Chokepoint and AI Compute Race. They need one new step (see Notation).
+- **Score:** 14 cards can move the score, always by 1, so turns 6 to 9 stay live.
+- **No new step:** every card uses steps that Eras 1 and 2 already have.
 - **Escalation:** only Full-Scale Invasion raises it. Three cards can lower it.
 - **Once-only:** Defence of Kyiv and Full-Scale Invasion.
 - **At most one choice on a card.** 22 cards have one.
@@ -43,6 +43,8 @@ spending for the best result. What matters for the cards:
   Greece, Venezuela and Brazil in almost all. "Loses influence" would mean nothing there, so these cards mostly add it,
   and in amounts that can take the country. The new Era 1 and 2 cards will fill some of them.
 - **The tech marker stayed at parity** in nearly every game.
+- **The changed cards were run again** on 125 new games (turns 7 to 10), and on the same boards after two more turns
+  with this draft's own events. No answer is better on 85% of the boards under all three ways of valuing them.
 - **Era 3 is scored once, at the end of turn 10.** Influence placed early has time to be answered.
 
 ## How the points are counted
@@ -61,14 +63,13 @@ two sides counts. Each sum is the average gain of one side over the other. The y
 | 1 influence taken away, where the side may have none                         | its chance   |
 | The score moving 1                                                           | 1            |
 | Seeing a hand                                                                | 0.5          |
-| The tech race marker moving 1, from parity (see Notation)                    | 0.6          |
 | A Lasting tag from an earlier card, there in about a quarter of the games    | a quarter    |
 | Escalation moving 1                                                          | 0, but named |
 
-- **The board figures** in "The choice" are how often each answer came out better by a clear margin on the 77 boards;
-  the rest were close. They are ranges, over a lead card at Escalation 4 and a play at 5, and over three ways of valuing
-  a board: influence for later counts a lot, a scoring now counts most, and the first again with a score step counted as
-  a full point.
+- **The board figures** in "The choice" are how often each answer came out better by a clear margin on the boards; the
+  rest were close. They are ranges, over a lead card at Escalation 4 and a play at 5, and over three ways of valuing a
+  board: influence for later counts a lot, a scoring now counts most, and the first again with a score step counted as a
+  full point.
 - **The score is the weak spot of these figures.** On the boards 1 point to use is worth about 2 to 3 steps of the score
   track, as it can swing a region, so a score step counts there as 0.4 to 0.5 of a point. The Era 1 yardstick says 1.
   The third way above uses the yardstick's 1, which is why cards with a score step have wide ranges.
@@ -90,25 +91,6 @@ The **Playable** line uses the notation of [deck-plan.md](../../design/cards/dec
 | `spend sae 2 place only once per country` | SAE gets 2 points that only place influence, at most 1 in each country |
 | `flat cost`                               | Each influence costs 1, also where the rival is in control             |
 | `in regions(...)` / `in countries(...)`   | Only in the countries of those regions / only in those countries       |
-| `tech lio +1`                             | **New step.** The tech race marker moves 1 step towards LIO            |
-
-### The one new step: the tech race marker
-
-`tech lio +1` is `moveTechRace` from the "on demand" list. The proposed rule: a card moves the marker 1 step, with no
-draw and no cost, onto Networks and Orbit or AI, or back one step towards parity. It never moves it onto Hypersonics or
-Quantum Computing: those still need an attempt, with its cost, its draw and, for Hypersonics, its rise in Escalation. If
-the card can't move the marker, that part does nothing. It isn't that side's attempt for the turn, and a step reached
-first still gives its "first there" bonus.
-
-- **It changes a rule.** [tech-race.md](../../design/tech-race.md) says that the marker moves at most one step per side
-  per turn. With this step, a card and an attempt can move it two, or three if both tech cards come up in one turn. So
-  the owner decides on it apart from the cards.
-- **Cards that need it:** Chip Chokepoint and AI Compute Race. No other card does.
-- **What it is worth** depends on where the marker stands: little from parity, where the first step only helps
-  realignments; more onto AI; most when it takes Hypersonics, and with it the extra play, away from the rival. The two
-  cards count it as 0.6, its value from parity. At 1.5 the allies would nearly always win in Chip Chokepoint, so check
-  this first in a balance run.
-- **If the owner says no,** both cards still work with a score step in its place, but lose their link to the tech race.
 
 ### Lasting effects
 
@@ -144,14 +126,14 @@ a card cancels it would need two more steps, and no card here needs them.
 ### e3-lio-006 · Chip Chokepoint 2022 · LIO · Ops 3
 
 - **Event:** Export rules cut China off from the most advanced chips and the machines that make them.
-- **Design:** LIO goes alone for more points now, or shares the plan with its allies and gains in the tech race.
-- **Playable:** `ask lio "Bring the allies in?" -> v; if yes v { spend lio 2; tech lio +1 } else { spend lio 3 }`
-- **Card text:** LIO chooses whether to bring the allies in. Yes: LIO gets 2 points to use on one action, and the tech race marker moves 1 step towards LIO. No: LIO gets 3 points to use on one action.
-- **The choice (LIO):** allies +3.1 (2.5 and 0.6 for the step); alone +3.5. "Yes" wins when 2 points do the job, or when the step takes a power from SAE or gives LIO one that it will use. "No" wins when only 3 points take a country. Boards: yes 36 to 58%, no 31 to 38%.
-- **Points:** LIO 3.3. **Needs the new step.**
+- **Design:** LIO goes alone for more points now, or shares the plan with its allies, who make the rules stick.
+- **Playable:** `ask lio "Bring the allies in?" -> v; if yes v { spend lio 2 place only; score lio +1 } else { spend lio 3 }`
+- **Card text:** LIO chooses whether to bring the allies in. Yes: LIO gets 2 points for placing influence, and the score moves 1 towards LIO. No: LIO gets 3 points to use on one action.
+- **The choice (LIO):** allies +2.7 (1.7 and the score); alone +3.5. "Yes" wins when 2 influence do the job, or when the score is what LIO needs. "No" wins when only 3 points take a country, or when a strong intervention is open. Boards: yes 31 to 74%, no 15 to 46%.
+- **Points:** LIO 3.1.
 - **History:** On 7 October 2022 the United States limited sales to China of advanced chips and the tools to make them. The Netherlands and Japan, which make key machines, announced export controls of their own in 2023.
 - **Theme:** AI and technology, supply chains
-- **Changed:** no draw. One answer now moves the tech race.
+- **Changed:** no draw. One answer now moves the score.
 
 ### e3-lio-009 · Nordic Accession 2023-24 · LIO · Ops 2
 
@@ -167,7 +149,7 @@ a card cancels it would need two more steps, and no card here needs them.
 
 ### e3-lio-010 · AUKUS 2021 · LIO · Ops 1
 
-- **Event:** Australia, the United Kingdom and the United States agree on submarines that arrive decades later.
+- **Event:** Australia, the United Kingdom and the United States agree on nuclear submarines that Australia will not have until the 2030s.
 - **Design:** Australia moves closer, France is insulted, and the pact pays later.
 - **Playable:** `influence lio +2 in australia; influence lio -1 in france; on turnEnd { spend lio 2 in regions(east-south-asia) }`
 - **Card text:** LIO adds 2 influence in Australia and loses 1 in France. At the end of the turn, LIO gets 2 points for placing influence in East and South Asia.
@@ -207,7 +189,7 @@ a card cancels it would need two more steps, and no card here needs them.
 - **Card text:** LIO adds 3 influence in Ukraine and gets 1 point to use. Then SAE chooses whether to stir unrest in the east. Yes: SAE adds 2 influence in Ukraine. No: SAE adds 2 influence in Crimea.
 - **The choice (SAE):** both +2. "Yes" wins when those 2 keep LIO from controlling Ukraine; "no" when they take or free Crimea, or when Ukraine is out of reach. Boards: yes 21 to 23%, no 39 to 51%.
 - **Points:** LIO 2.5 (3 + 1.5 - 2).
-- **History:** Protests began in Kyiv in November 2013, after the government dropped an agreement with the European Union. More than 100 people were killed. Parliament removed the president on 22 February 2014. That spring armed groups backed by Russia seized towns in the east.
+- **History:** Protests began in Kyiv in November 2013, after the government dropped an agreement with the European Union. About 100 people were killed. Parliament removed the president on 22 February 2014. That spring armed groups backed by Russia seized towns in the east.
 - **Theme:** populism, alliances
 - **Changed:** acts on Ukraine and Crimea. SAE's draw is gone: it now picks a place.
 
@@ -215,10 +197,10 @@ a card cancels it would need two more steps, and no card here needs them.
 
 - **Event:** A self-declared caliphate takes Mosul, and falls nearly five years later.
 - **Design:** The rise costs everyone ground, and the coalition wins it back. Arming the Kurdish forces wins Syria too, but offends Turkey.
-- **Playable:** `influence lio -1 in iraq; influence sae -1 in iraq; influence lio +2 in iraq; ask lio "Arm the Kurdish forces?" -> v; if yes v { influence lio +2 in syria; influence sae +1 in turkey } else { spend lio 1 }; if has "proxy war" { influence sae +1 in syria }`
-- **Card text:** Both sides lose 1 influence in Iraq, then LIO adds 2 there. LIO chooses whether to arm the Kurdish forces. Yes: LIO adds 2 influence in Syria, and SAE adds 1 in Turkey. No: LIO gets 1 point to use. If Proxy war is lasting, SAE adds 1 influence in Syria.
-- **The choice (LIO):** arm +1 (2, less 1); don't +1.5. "Yes" wins when 2 influence take Syria, empty on most boards. "No" wins when SAE is in Syria, or when LIO has a good target for the 1 point. Boards: yes 35 to 45%, no 34 to 51%. With Proxy war lasting, no wins on 57 to 74%, yes on 6 to 10%.
-- **Points:** LIO 2.5 (1.5 + 1.25 - 0.25).
+- **Playable:** `influence lio -1 in iraq; influence sae -1 in iraq; influence lio +2 in iraq; ask lio "Arm the Kurdish forces?" -> v; if yes v { influence lio +3 in syria; influence sae +1 in turkey } else { spend lio 1 }; if has "proxy war" { influence sae +1 in syria }`
+- **Card text:** Both sides lose 1 influence in Iraq, then LIO adds 2 there. LIO chooses whether to arm the Kurdish forces. Yes: LIO adds 3 influence in Syria, and SAE adds 1 in Turkey. No: LIO gets 1 point to use. If Proxy war is lasting, SAE adds 1 influence in Syria.
+- **The choice (LIO):** arm +2 (3, less 1); don't +1.5. "Yes" wins when 3 influence take Syria, empty on most of today's boards. "No" wins when SAE is strong in Syria, or when LIO has a good target for the 1 point. Boards: yes 15 to 61%, no 19 to 76%. With Proxy war lasting, much the same.
+- **Points:** LIO 3 (1.5 + 1.75 - 0.25).
 - **History:** The Islamic State group took Mosul in June 2014 and declared a caliphate. A US-led coalition backed the forces that took back Mosul and Raqqa in 2017 and the group's last village, in Syria, on 23 March 2019. Turkey objected to arming the Kurdish fighters.
 - **Theme:** proxy wars, alliances
 - **Changed:** covers the rise as well as the fall, acts on Iraq, Syria and Turkey, and gives LIO a choice.
@@ -239,10 +221,10 @@ a card cancels it would need two more steps, and no card here needs them.
 
 - **Event:** Iran limits its nuclear work and nuclear sanctions end; three years later Washington walks out.
 - **Design:** The deal opens Iran and wins respect. LIO keeps to it, which calms the world and pays Iran's friends, or walks away for a quick point and loses its grip.
-- **Playable:** `influence lio +3 in iran; if has "programme revealed" { influence lio +1 in iran }; score lio +1; ask lio "Keep to the deal?" -> v; if yes v { escalate -1; spend sae 1 place only } else { influence sae +3 in iran; spend lio 1 }`
-- **Card text:** LIO adds 3 influence in Iran (4 if Programme revealed is lasting), and the score moves 1 towards LIO. LIO chooses whether to keep to the deal. Yes: Escalation drops by 1, and SAE gets 1 point for placing influence. No: SAE adds 3 influence in Iran, and LIO gets 1 point to use.
-- **The choice (LIO):** keep -0.85, and Iran stays LIO's; walk -1.5 (1.5, less 3). "Yes" wins when Iran is LIO's way into the region, or when a drop reopens Asia. "No" wins when SAE's 1 point would take a country, or when LIO has a strong intervention open. Boards: yes 35 to 51%, no 34 to 53%.
-- **Points:** LIO 3.05 (3.25 + 1 - 1.2).
+- **Playable:** `influence lio +3 in iran; if has "programme revealed" { influence lio +1 in iran }; score lio +1; ask lio "Keep the deal?" -> v; if yes v { escalate -1; spend sae 1 place only } else { influence sae +3 in iran; spend lio 1 place only }`
+- **Card text:** LIO adds 3 influence in Iran (4 if Programme revealed is lasting), and the score moves 1 towards LIO. LIO chooses whether to keep the deal. Yes: Escalation drops by 1, and SAE gets 1 point for placing influence. No: SAE adds 3 influence in Iran, and LIO gets 1 point for placing.
+- **The choice (LIO):** keep -0.85, and Iran stays LIO's; walk -2.15 (0.85, less 3). "Yes" wins when Iran is LIO's way into the region, or when a drop reopens Asia. "No" wins when SAE's 1 point would take a country, or when Iran is safe or lost either way. Boards: yes 30 to 63%, no 27 to 49%.
+- **Points:** LIO 2.75 (3.25 + 1 - 1.5).
 - **History:** Iran and six world powers agreed the deal on 14 July 2015: limits and inspections in return for an end to nuclear-related sanctions. The United States left it on 8 May 2018 and brought its sanctions back. From July 2019 Iran went past the limits step by step.
 - **Theme:** arms, sanctions
 - **Why it is new:** a second LIO card about Iran, a battleground that stands empty today, and a second reader for Natanz Revealed.
@@ -267,7 +249,7 @@ a card cancels it would need two more steps, and no card here needs them.
 - **Playable:** `influence sae +1 in kazakhstan; spend sae 2 place only once per country flat cost`
 - **Card text:** SAE adds 1 influence in Kazakhstan. Then SAE gets 2 points for placing influence, at most 1 in each country, at no added cost where LIO is in control.
 - **Points:** SAE 2.8 (1 + 1.6 + 0.2). On the boards it is SAE's strongest event: 1 influence often breaks LIO's control of a country.
-- **History:** China's leader announced the plan in Kazakhstan in September 2013. In 2017 Sri Lanka leased its Chinese-built port of Hambantota to a Chinese company for 99 years; whether debt forced it to is disputed.
+- **History:** China's leader announced the plan's overland half in Kazakhstan in September 2013 and its sea half in Indonesia a month later. In 2017 Sri Lanka leased its Chinese-built port of Hambantota to a Chinese company for 99 years; whether debt forced it to is disputed.
 - **Theme:** supply chains, finance
 - **Changed:** the only card that ignores the added cost anywhere on the map. LIO's choice is gone.
 
@@ -275,21 +257,21 @@ a card cancels it would need two more steps, and no card here needs them.
 
 - **Event:** Soldiers without badges, a referendum held in weeks and a redrawn border.
 - **Design:** One hard blow in one place, harder if a promise or a precedent from an earlier era can be used, with Ukraine itself next in line.
-- **Playable:** `influence lio -1 in crimea; if has "hollow assurance" { influence sae +4 in crimea } else { if has "precedent set" { influence sae +4 in crimea } else { influence sae +3 in crimea } }; influence sae +1 in ukraine`
-- **Card text:** LIO loses 1 influence in Crimea, and SAE adds 3 there (4 if Hollow assurance or Precedent set is lasting). SAE adds 1 influence in Ukraine.
-- **Points:** SAE 4.95 (0.7 + 3.25 + 1). SAE already holds Crimea on about half the boards, so the influence in Ukraine keeps the card useful there.
+- **Playable:** `influence lio -1 in crimea; if has "hollow assurance" { influence sae +3 in crimea } else { if has "precedent set" { influence sae +3 in crimea } else { influence sae +2 in crimea } }; spend sae 2 in regions(eastern-europe-central-asia) place only`
+- **Card text:** LIO loses 1 influence in Crimea, and SAE adds 2 there (3 if Hollow assurance or Precedent set is lasting). Then SAE gets 2 points for placing influence in Eastern Europe and Central Asia.
+- **Points:** SAE 4.55 (0.7 + 2.25 + 1.6). SAE already holds Crimea on more than half the boards, so the 2 free points keep the card useful there.
 - **History:** Russian forces took control of Crimea in late February 2014. After a referendum on 16 March Russia annexed it on 18 March. The UN General Assembly declared the referendum invalid, and the United States and the European Union imposed sanctions.
 - **Theme:** gray-zone, proxy wars
-- **Changed:** acts on Crimea and Ukraine. It was 3 points anywhere, less 1 for LIO later. Budapest Memorandum and Kosovo Declares Independence still make it stronger.
+- **Changed:** acts on Crimea and the countries around it. It was 3 points anywhere, less 1 for LIO later. Budapest Memorandum and Kosovo Declares Independence still make it stronger.
 
 ### e3-sae-004 · Full-Scale Invasion 2022 · SAE · Ops 4 · once-only
 
 - **Event:** The largest war in Europe since 1945 begins.
 - **Design:** SAE breaks LIO's hold on Ukraine and picks where its army goes. LIO arms Ukraine, or strengthens its own side of the border. Best as a lead card.
 - **Playable:** `escalate +1; influence lio -3 in ukraine; spend sae 4 in countries(ukraine, belarus, crimea) place only; ask lio "Send weapons?" -> v; if yes v { influence lio +1 in ukraine } else { spend lio 1 in regions(europe) place only }; once-only`
-- **Card text:** Escalation rises by 1. LIO loses 3 influence in Ukraine (or all it has). SAE gets 4 points for placing influence in Ukraine, Belarus and Crimea only. LIO may send weapons. Yes: LIO adds 1 in Ukraine. No: 1 point for placing in Europe. The card leaves the game after its event.
+- **Card text:** Escalation rises by 1. LIO loses 3 influence in Ukraine (or all it has). SAE gets 4 points for placing influence in Ukraine, Belarus and Crimea. LIO may send weapons. Yes: LIO adds 1 in Ukraine. No: LIO gets 1 point for placing in Europe. The card leaves the game after its event.
 - **The choice (LIO):** weapons +1; Europe +0.8. "Yes" wins when that 1 keeps SAE from controlling Ukraine. "No" wins when Ukraine is lost or safe either way and 1 influence changes a country in Europe. Boards: yes 38%, no 5 to 27%.
-- **Points:** SAE 4.7 (2.4 + 3.2 - 0.9). With Escalation at 5 it is a crisis for the side that plays or leads it, so it wants an early place in the turn. LIO, holding it, can get rid of it in the tech race.
+- **Points:** SAE 4.7 (2.4 + 3.2 - 0.9). With Escalation at 5 it is a crisis for the side that plays or leads it, so it is best as a lead card. LIO, holding it, can get rid of it in the tech race.
 - **History:** Russia invaded Ukraine on 24 February 2022, twenty days after it and China had declared a friendship with "no limits". Western countries answered with sanctions and weapons for Ukraine, and sent more troops to Poland and its neighbours.
 - **Theme:** proxy wars, alliances
 - **Changed:** acts on Ukraine, Belarus, Crimea and Europe, and LIO has a choice. It was 3 points anywhere.
@@ -298,10 +280,10 @@ a card cancels it would need two more steps, and no card here needs them.
 
 - **Event:** Diplomatic cables, then surveillance programmes, spill onto the internet.
 - **Design:** LIO reins in its spies and gives SAE room, or has its files read and loses friends.
-- **Playable:** `ask lio "Rein in the surveillance?" -> v; if yes v { spend sae 1 } else { show lio; influence lio -1 in germany; influence sae +1 in brazil }`
-- **Card text:** LIO chooses whether to rein in its surveillance. Yes: SAE gets 1 point to use. No: SAE sees LIO's hand, LIO loses 1 influence in Germany, and SAE adds 1 in Brazil.
-- **The choice (LIO):** yes -1.5; no -2.1, or -1.5 when LIO has nothing in Germany. "Yes" wins when that 1 in Germany holds the country, or when SAE has nothing left to spend a point on. "No" wins when 1 point would take a country for SAE, mostly early in the turn. Boards: yes 19 to 57%, no 25 to 73%.
-- **Points:** SAE 1.8.
+- **Playable:** `ask lio "Rein in the surveillance?" -> v; if yes v { spend sae 2 place only } else { show lio; influence lio -1 in germany; influence sae +2 in brazil }`
+- **Card text:** LIO chooses whether to rein in its surveillance. Yes: SAE gets 2 points for placing influence. No: SAE sees LIO's hand, LIO loses 1 influence in Germany, and SAE adds 2 in Brazil.
+- **The choice (LIO):** yes -1.7; no -3.1 on average, less when LIO has nothing in Germany. "Yes" wins when 2 influence would give SAE Brazil or free it from LIO. "No" wins when Brazil is settled and SAE's 2 points would take a country elsewhere. Boards: yes 39 to 77%, no 6 to 47%.
+- **Points:** SAE 2.4 (1.7 or 3.1). High for its Ops on paper; the boards show 1.2 to 1.6.
 - **History:** From 28 November 2010 a website published US diplomatic cables. In June 2013 a former contractor exposed large US surveillance programmes. Reports that the leaders of Germany and Brazil had been spied on caused anger, and Brazil's president called off a state visit.
 - **Theme:** information warfare
 - **Changed:** its 1 point after every LIO play copied Dot-com Boom. Now LIO has a choice, and Germany and Brazil are at stake.
@@ -325,7 +307,7 @@ a card cancels it would need two more steps, and no card here needs them.
 - **Card text:** SAE chooses whether to bring South Africa in. Yes: SAE adds 3 influence in South Africa. No: SAE adds 2 influence in Brazil and 1 in India.
 - **The choice (SAE):** both +3. "Yes" takes South Africa, empty on today's boards, and wins when Africa is close or Brazil is settled. "No" wins when 2 influence take Brazil or free it. Boards: yes 13%, no 38%.
 - **Points:** SAE 3.
-- **History:** The first summit met in Yekaterinburg, Russia, on 16 June 2009, and South Africa joined at the end of 2010. In 2014 the five agreed to set up their own development bank, based in Shanghai. China had just become Brazil's biggest trading partner.
+- **History:** The first summit met in Yekaterinburg, Russia, on 16 June 2009, and South Africa joined at the end of 2010. In 2009 China had also passed the United States as the biggest buyer of Brazil's goods. In 2014 the five agreed to set up their own development bank, based in Shanghai.
 - **Theme:** finance
 - **Changed:** was Parallel Plumbing. Renamed; it acts on the three countries, and SAE has a choice. LIO's choice to join the bank is gone.
 
@@ -344,23 +326,23 @@ a card cancels it would need two more steps, and no card here needs them.
 
 - **Event:** China had promised Hong Kong 50 years of its own system; after 23 comes a security law.
 - **Design:** SAE closes the matter. LIO imposes sanctions, which SAE gets around in time, or stands closer to Taiwan.
-- **Playable:** `if has "one country, two systems" { spend sae 3 } else { spend sae 2 }; ask lio "Impose sanctions?" -> v; if yes v { score lio +1; on turnEnd { spend sae 1 } } else { influence lio +1 in taiwan }`
-- **Card text:** SAE gets 2 points to use on one action (3 if One country, two systems is lasting). LIO chooses whether to impose sanctions. Yes: the score moves 1 towards LIO, and at the end of the turn, SAE gets 1 point for placing influence. No: LIO adds 1 influence in Taiwan.
-- **The choice (LIO):** sanctions +0.15 (1, less 0.85); Taiwan +1. "No" wins when 1 influence takes or keeps Taiwan. "Yes" wins when Taiwan is safe or out of reach, or when LIO needs the score. Boards: yes 33 to 59%, no 39 to 63%.
-- **Points:** SAE 2.2 (2.5 + 0.25 - 0.6).
+- **Playable:** `if has "one country, two systems" { spend sae 4 } else { spend sae 3 }; ask lio "Impose sanctions?" -> v; if yes v { score lio +1; on turnEnd { spend sae 1 } } else { influence lio +1 in taiwan }`
+- **Card text:** SAE gets 3 points to use on one action (4 if One country, two systems is lasting). LIO chooses whether to impose sanctions. Yes: the score moves 1 towards LIO, and at the end of the turn, SAE gets 1 point for placing influence. No: LIO adds 1 influence in Taiwan.
+- **The choice (LIO):** sanctions +0.15 (1, less 0.85); Taiwan +1. "No" wins when 1 influence takes or keeps Taiwan. "Yes" wins when Taiwan is safe or out of reach, or when LIO needs the score. Boards: yes 54 to 77%, no 22 to 45%.
+- **Points:** SAE 3.15 (3.5 + 0.25 - 0.6).
 - **History:** The law took effect on 30 June 2020. It punishes secession, subversion, terrorism and working with foreign forces, with sentences up to life. The United States put sanctions on Hong Kong and Chinese officials that August.
 - **Theme:** gray-zone
 - **Changed:** LIO's answers now touch the score or Taiwan. The link to Handover of Hong Kong stays.
 
 ### e3-sae-013 · Eurozone Crisis 2010 · SAE · Ops 2
 
-- **Event:** Greece needs 110 billion euros, and later sells its biggest port to a Chinese company.
+- **Event:** Greece needs 110 billion euros, and later sells control of its biggest port's operator to a Chinese company.
 - **Design:** SAE gains a foothold in Greece. LIO pays to win it back while SAE moves elsewhere, or lets Greece go and does the same.
-- **Playable:** `score sae +1; influence sae +3 in greece; ask lio "Bail Greece out?" -> v; if yes v { influence lio +2 in greece; spend sae 1 place only } else { spend lio 1 }`
-- **Card text:** The score moves 1 towards SAE, and SAE adds 3 influence in Greece. Then LIO chooses whether to bail Greece out. Yes: LIO adds 2 influence in Greece, and SAE gets 1 point for placing influence. No: LIO gets 1 point to use.
-- **The choice (LIO):** bail out +1.15 (2, less 0.85); don't +1.5. "Yes" breaks SAE's hold on Greece, which decides Europe on many boards. "No" wins when SAE's 1 point would take a country, or when LIO has a better use for its own. Boards: yes 44 to 51%, no 38 to 44%.
-- **Points:** SAE 2.7 (1 + 3 - 1.3).
-- **History:** Greece agreed its first bailout, of 110 billion euros, with eurozone countries and the IMF in May 2010. In 2016 the Chinese shipping company COSCO agreed to buy 67 per cent of the port of Piraeus.
+- **Playable:** `score sae +1; influence sae +3 in greece; ask lio "Bail Greece out?" -> v; if yes v { influence lio +3 in greece; spend sae 1 place only } else { spend lio 1 }`
+- **Card text:** The score moves 1 towards SAE, and SAE adds 3 influence in Greece. Then LIO chooses whether to bail Greece out. Yes: LIO adds 3 influence in Greece, and SAE gets 1 point for placing influence. No: LIO gets 1 point to use.
+- **The choice (LIO):** bail out +2.15 (3, less 0.85); don't +1.5. "Yes" levels SAE's 3 in Greece, which decides Europe on many boards. "No" wins when SAE's 1 point would take a country, or when LIO has a better use for its own. Boards: yes 30 to 66%, no 25 to 61%.
+- **Points:** SAE 2.2 (1 + 3 - 1.8).
+- **History:** Greece agreed its first bailout, of 110 billion euros, with eurozone countries and the IMF in May 2010. In 2016 the Chinese shipping company COSCO agreed to buy, in two steps, 67 per cent of the company that runs the port of Piraeus.
 - **Theme:** finance, supply chains
 - **Changed:** acts on Greece and the score, and LIO has a choice on the map.
 
@@ -421,7 +403,7 @@ a card cancels it would need two more steps, and no card here needs them.
 - **Card text:** LIO chooses whether to stay in the agreement. Yes: Escalation drops by 1, the score moves 1 towards LIO, and SAE gets 1 point for placing influence. No: the score moves 1 towards SAE, and LIO gets 1 point to use.
 - **The choice (LIO):** stay +0.15 (1, less 0.85); walk +0.5 (1.5, less 1). "Yes" wins when LIO has no strong use for 1 point, or needs the calm or the score. "No" wins when an intervention is open to it. Boards: yes 19 to 79%, no 19 to 65%.
 - **Points:** LIO 0.3.
-- **History:** The agreement was adopted on 12 December 2015. The United States announced in 2017 that it would leave, left in November 2020, rejoined in February 2021 and announced in January 2025 that it would leave again.
+- **History:** The agreement was adopted on 12 December 2015. The United States announced in 2017 that it would leave, left in November 2020, rejoined in February 2021 and left again on 27 January 2026.
 - **Theme:** climate
 - **Changed:** staying used to be worth almost nothing. Both answers now move the score.
 
@@ -433,7 +415,7 @@ a card cancels it would need two more steps, and no card here needs them.
 - **Card text:** SAE loses 1 influence in Venezuela, and LIO adds 1 in Brazil. If Proxy war is lasting, SAE adds 1 in Greece. LIO chooses whether to open the borders. Yes: LIO adds 1 in Germany, and SAE gets 1 point for placing influence. No: SAE adds 1 each in Italy and Greece.
 - **The choice (LIO):** open +0.15 (1, less 0.85); close -1.75, though 1 influence each in Italy and Greece takes neither at once. "Yes" wins when that 1 in Germany takes or holds the country. "No" wins when 1 point would take a country for SAE. Boards: yes 0 to 64%, no 27 to 36%.
 - **Points:** even (1.1 for LIO, less 0.8 and a little for the tag).
-- **History:** In 2015 just over a million refugees and migrants reached Europe by sea, about half of them from Syria, and more than 3,700 died on the way. By 2019 more than 4 million people had left Venezuela, most of them for other Latin American countries.
+- **History:** In 2015 just over a million refugees and migrants reached Europe by sea, about half of them from Syria, and more than 3,700 died or went missing on the way. By 2019 more than 4 million people had left Venezuela, most of them for other Latin American countries.
 - **Theme:** migration
 - **Changed:** acts on Venezuela, Brazil and Europe, and LIO has a choice. Syrian Intervention still makes it harder.
 
@@ -445,31 +427,31 @@ a card cancels it would need two more steps, and no card here needs them.
 - **Card text:** LIO loses 1 influence each in the United Kingdom and Italy. SAE chooses whether to amplify it online. Yes: draw from the playing side's deck. 4 or more: the score moves 1 towards SAE. Otherwise: LIO gets 1 point to use. At the turn's end, LIO gets 1 point for placing influence.
 - **The choice (SAE):** amplify -0.25 (1, or -1.5, at even odds); don't 0. "Yes" wins when LIO has no good use for 1 point, when SAE needs the score, or when the deck still holds its high cards. "No" wins when 1 point would give LIO a country. Boards: yes 0 to 71%, no 3 to 47%.
 - **Points:** LIO 0.4.
-- **History:** The votes for Brexit on 23 June 2016 and for populists in Italy in 2018 were lawful. The crowds that stormed the US Capitol on 6 January 2021 and Brazil's seats of power on 8 January 2023 were not. A US Senate committee found that Russia had tried to influence the 2016 US election through social media.
+- **History:** The Brexit vote of 23 June 2016 and Italy's 2018 election were won at the ballot box, though the official Leave campaign was later fined for overspending. The crowds that stormed the US Capitol on 6 January 2021 and Brazil's seats of power on 8 January 2023 broke the law. A US Senate committee found that Russia had tried to influence the 2016 US election through social media.
 - **Theme:** populism and elections
 - **Changed:** acts on the United Kingdom and Italy, and the gamble now moves the score. The card judges no voter.
 
 ### e3-neu-007 · AI Compute Race 2022-25 · neutral · Ops 2
 
 - **Event:** A chatbot reaches 100 million users, and a cheap rival model wipes $600 billion off a chip maker in a day.
-- **Design:** A bluff over the tech race. LIO publishes its models for gain or keeps them closed to stay ahead. SAE copies, which works only if there is something to copy, or builds its own.
-- **Playable:** `ask both "LIO: publish the models? SAE: copy them?" -> v; if yes v[lio] { spend lio 2 }; if yes v[sae] { if yes v[lio] { tech sae +1; spend sae 1 } else { tech lio +1 } } else { spend sae 1 }`
-- **Card text:** Both secretly choose: LIO whether to publish its models, SAE whether to copy. Publish: LIO gets 2 points to use. Copy: if LIO published, the tech marker moves 1 step towards SAE and SAE gets 1 point to use; if not, it moves 1 towards LIO. No copy: SAE gets 1 point to use.
-- **The choice (both):** a guess. Against copying, LIO does better closed (+0.6, against +0.4); against building, open (+1, against -1.5). SAE wants to copy when LIO publishes, for the extra step, and to build when it doesn't. The higher the marker stands, the more the step is worth to both. Boards: SAE's best answer depends on LIO's on every board, LIO's on SAE's on 45 to 81%; on the rest LIO publishes.
-- **Points:** LIO 0.1. **Needs the new step.**
+- **Design:** A bluff over the lead in AI. LIO publishes its models for gain or keeps them closed to stay ahead. SAE copies, which works only if there is something to copy, or builds its own.
+- **Playable:** `ask both "LIO: publish the models? SAE: copy them?" -> v; if yes v[lio] { spend lio 2 }; if yes v[sae] { if yes v[lio] { score sae +1; spend sae 1 } else { score lio +1 } } else { spend sae 1 }`
+- **Card text:** Both secretly choose: LIO whether to publish its models, SAE whether to copy. Publish: LIO gets 2 points to use. Copy: if LIO published, the score moves 1 towards SAE and SAE gets 1 point to use; if not, it moves 1 towards LIO. No copy: SAE gets 1 point to use.
+- **The choice (both):** a guess. Against copying, LIO does better closed (+1, against 0); against building, open (+1, against -1.5). SAE wants to copy when LIO publishes, and to build when it doesn't. Boards: SAE's best answer depends on LIO's on every board, LIO's on SAE's on 42 to 99%; on most of the rest LIO publishes.
+- **Points:** LIO 0.1.
 - **History:** A chatbot launched in the United States on 30 November 2022 was estimated to have 100 million users two months later. On 27 January 2025, after a Chinese company released a low-cost model, shares in the leading AI chip maker lost nearly $600 billion in value.
 - **Theme:** AI and technology
-- **Changed:** it was a point each and a draw. Now both sides decide, and it moves the tech race.
+- **Changed:** it was a point each and a draw. Now both sides decide, and it moves the score.
 
 ### e3-neu-008 · Tariff Shock 2025 · neutral · Ops 2
 
 - **Event:** Washington taxes imports from almost everywhere, and China holds back rare-earth magnets.
 - **Design:** LIO gains leverage and strains its own neighbour. SAE hits back with its magnets, or keeps selling and uses the moment.
-- **Playable:** `spend lio 2; influence lio -1 in mexico; ask sae "Hold back the magnets?" -> v; if yes v { score sae +1; spend sae 1 place only } else { spend sae 1 }`
-- **Card text:** LIO gets 2 points to use on one action and loses 1 influence in Mexico. SAE chooses whether to hold back its magnets. Yes: the score moves 1 towards SAE, and SAE gets 1 point for placing influence. No: SAE gets 1 point to use.
-- **The choice (SAE):** magnets +1.85; keep selling +1.5. "Yes" wins when 1 placement is all SAE needs, or when it is near its end of the track. "No" wins when 1 point is enough for an intervention that takes a country. Boards: yes 36 to 95%, no 0 to 51%.
-- **Points:** LIO 0.3.
-- **History:** On 2 April 2025 the US president announced tariffs of at least 10 per cent on imports from almost all countries. Mexico had been hit with separate tariffs in March. On 4 April China began to require export licences for seven rare earths and magnets made with them.
+- **Playable:** `spend lio 2; influence lio -1 in mexico; ask sae "Hold back the magnets?" -> v; if yes v { score sae +1 } else { spend sae 1 }`
+- **Card text:** LIO gets 2 points to use on one action and loses 1 influence in Mexico. SAE chooses whether to hold back its magnets. Yes: the score moves 1 towards SAE. No: SAE gets 1 point to use.
+- **The choice (SAE):** magnets +1; keep selling +1.5. "Yes" wins when SAE has no good target for 1 point, or when it is near its end of the track. "No" wins when 1 point takes a country. Boards: yes 6 to 65%, no 20 to 83%.
+- **Points:** LIO 0.75.
+- **History:** On 2 April 2025 the US president announced tariffs of at least 10 per cent on imports from almost all countries, a month after separate tariffs on Mexico. On 4 April China began to require export licences for seven rare earths and magnets made with them. On 20 February 2026 the Supreme Court ruled that the emergency law used did not allow tariffs; other tariffs replaced them.
 - **Theme:** supply chains, finance
 - **Changed:** takes in Rare Earth Squeeze as the retaliation, touches Mexico and has no draw.
 
@@ -481,7 +463,7 @@ a card cancels it would need two more steps, and no card here needs them.
 - **Card text:** Both sides secretly choose whether to press for a ceasefire. If a side presses, its rival gets 1 point for placing influence. If not, its rival gets 2 points for placing in the Middle East and North Africa, at most 1 in each country. If both press, Escalation drops by 1.
 - **The choice (both):** press -0.85; hold back -1.6. "Press" wins when the region is close. "Hold back" wins when 1 influence elsewhere would give the rival a country and the region is settled. Boards: each side presses on 9 to 61% and holds back on 21 to 31%; the rest are close.
 - **Points:** even.
-- **History:** On 7 October 2023 Hamas-led attacks on Israel killed about 1,200 people, and 251 were taken hostage. The war in Gaza that followed killed tens of thousands of people, according to Gaza's health ministry, and displaced most of its 2.1 million people.
+- **History:** On 7 October 2023 Hamas-led attacks on Israel killed about 1,200 people, and 251 were taken hostage. The war in Gaza that followed displaced most of its 2.1 million people. A ceasefire took effect on 10 October 2025, but the killing went on: by 14 December 2026 Gaza's health ministry counted nearly 75,000 dead, about 1,800 of them since the ceasefire.
 - **Theme:** alliances
 - **Changed:** pressing no longer earns a point for the side that does it, holding back costs friends in the region itself, and both pressing calms the world.
 
@@ -494,27 +476,33 @@ choices have one; in the new deck the two answers are averaged.
 | ------------------------------ | -------- | -------- | ------------------------- | -------- | -------- |
 | Stuxnet                        | 1.2      | 2.7      | Global Financial Crisis   | 1.5      | 2.85     |
 | Neptune Spear                  | 1.85     | 1.2      | Belt and Road             | 3.5      | 2.8      |
-| Chip Chokepoint                | 2.85     | 3.3      | Annexation of Crimea      | 3        | 4.95     |
+| Chip Chokepoint                | 2.85     | 3.1      | Annexation of Crimea      | 3        | 4.55     |
 | Nordic Accession               | 2.5      | 4.2      | Full-Scale Invasion       | 3.9      | 4.7      |
-| AUKUS                          | 2.35     | 2.6      | The Leaks                 | 2.5      | 1.8      |
+| AUKUS                          | 2.35     | 2.6      | The Leaks                 | 2.5      | 2.4      |
 | Fall of the Assad Regime       | 3.75     | 3.85     | Syrian Intervention       | 3.35     | 3.8      |
 | Defence of Kyiv                | 4.6      | 5.7      | BRICS (Parallel Plumbing) | 2.5      | 3        |
 | Revolution of Dignity          | 2.5      | 2.5      | Fall of Kabul             | 2.75     | 3.05     |
-| Rise and Fall of the Caliphate | 2.1      | 2.5      | Hong Kong Security Law    | 2.1      | 2.2      |
-| Libya                          | -        | 1.9      | Eurozone Crisis           | -0.25    | 2.7      |
-| Iran Nuclear Deal              | -        | 3.05     | South China Sea Islands   | -        | 2        |
+| Rise and Fall of the Caliphate | 2.1      | 3        | Hong Kong Security Law    | 2.1      | 3.15     |
+| Libya                          | -        | 1.9      | Eurozone Crisis           | -0.25    | 2.2      |
+| Iran Nuclear Deal              | -        | 2.75     | South China Sea Islands   | -        | 2        |
 | Ghost Stories                  | 3        | out      | Coups in the Sahel        | -        | 2.85     |
 | Private Constellation          | 2.35     | out      | Hypersonics on Parade     | 1        | out      |
 |                                |          |          | Rare Earth Squeeze        | 2.5      | out      |
-| **Total**                      | **29.1** | **33.5** | **Total**                 | **28.4** | **36.7** |
+| **Total**                      | **29.1** | **33.5** | **Total**                 | **28.4** | **37.4** |
 | **Average of a card**          | **2.6**  | **3.0**  | **Average of a card**     | **2.4**  | **3.1**  |
 
-- **On the 77 boards the sides are close:** LIO's eleven events come to 15.1 to 17.5 points in all and SAE's twelve to
-  15.4 to 18.3, over the three ways of valuing a board; SAE is ahead by 0.4 to 0.9 each time. The yardstick adds up to
-  about twice that, for both sides, because it also counts influence that lands where it changes nothing.
-- **On paper SAE is ahead by 3.2** in all, as it has one card more, which is the agreed list. The average card is about
-  even.
-- **The neutral cards** together lean 0.2 to 0.6 to LIO on turns 6 to 9, and 0.7 to SAE on turn 10.
+- **On today's boards the sides are close.** As lead cards on turns 7 to 9, LIO's eleven events come to 18.0, 16.7 and
+  15.6 points in all, and SAE's twelve to 18.5, 16.6 and 15.9, over the three ways of valuing a board. On turn 10 SAE is
+  ahead by 0.4 to 0.9.
+- **After two turns of the new cards** the picture is less sure: these boards put LIO ahead by 1.5 to 2.2, while the
+  second critic's, made in the same way, had the sides within 0.5 of each other. A balance run has to settle it.
+- **On paper SAE is ahead by 3.9** in all, as it has one card more, which is the agreed list. The average card is about
+  even. The yardstick adds up to about twice the boards, for both sides, because it also counts influence that lands
+  where it changes nothing.
+- **The neutral cards** together lean 0.1 to 0.5 to LIO on turns 7 to 9, are even on turn 10, and lean 1.0 to 1.3 to LIO
+  on the boards with the new cards.
+- **Watch first in the balance run:** Iran Nuclear Deal and Eurozone Crisis. As later plays they are mostly worth less
+  than the card's own points.
 - **Six of LIO's eleven cards act in the Middle East and North Africa,** and none south of the Sahara. A balance run
   should watch that region.
 - This is arithmetic, not play. A balance run has to confirm it, and long runs wait until the rules are locked in.
