@@ -4,56 +4,28 @@
   "ops": 4,
   "affiliation": "sae",
   "effect": [
+    { "op": "escalate", "by": 1 },
+    { "op": "removeInfluence", "side": "lio", "country": "ukraine", "amount": 3 },
     {
       "op": "spendPoints",
       "side": "sae",
-      "amount": 3
+      "amount": 4,
+      "in": { "countries": ["ukraine", "belarus", "crimea"] },
+      "placeOnly": true
     },
+    { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
     {
       "op": "if",
-      "cond": {
-        "op": "playedBy",
-        "side": "sae"
-      },
-      "then": [
-        {
-          "op": "modifier",
-          "mod": {
-            "hook": "opsValue",
-            "side": "lio",
-            "add": -1,
-            "min": 1
-          },
-          "duration": {
-            "kind": "turnEnd"
-          }
-        }
-      ]
-    },
-    {
-      "op": "trigger",
-      "hook": "turnEnd",
-      "do": [
-        {
-          "op": "spendPoints",
-          "side": "lio",
-          "amount": 1
-        }
-      ],
-      "duration": {
-        "kind": "turnEnd"
-      }
-    },
-    {
-      "op": "escalate",
-      "by": 1
+      "cond": { "op": "yes", "var": "v" },
+      "then": [{ "op": "addInfluence", "side": "lio", "country": "ukraine", "amount": 1 }],
+      "else": [{ "op": "spendPoints", "side": "lio", "amount": 1, "in": { "regions": ["europe"] }, "placeOnly": true }]
     }
   ],
   "text": {
-    "name": "Full-Scale Invasion",
-    "rules": "SAE spends 3 points on one action. If SAE played this card, for the rest of this turn, each spend by LIO is worth 1 less (never below 1). At the end of this turn, LIO spends 1 point placing influence. Raise Escalation by 1. If this card's event happens, remove it from the game afterwards.",
-    "playerText": "SAE gets 3 points to use on one action. When SAE plays this: LIO gets 1 point fewer each time it spends points this turn (never below 1). Whoever plays this, Escalation rises by 1, and at turn end LIO gets 1 point for placing influence. The card leaves the game after its event.",
-    "history": "Russia launched a full-scale invasion of Ukraine on 24 February 2022, twenty days after Russia and China declared a partnership with \"no limits\" in Beijing on 4 February 2022.",
+    "name": "Full-Scale Invasion 2022",
+    "rules": "Raise Escalation by 1. Remove 3 LIO influence from Ukraine. SAE spends 4 points placing influence in Ukraine, Belarus or Crimea. LIO chooses: Send weapons? If yes, add 1 LIO influence in Ukraine; if no, LIO spends 1 point placing influence in Europe. If this card's event happens, remove it from the game afterwards.",
+    "playerText": "Escalation rises by 1. LIO loses 3 influence in Ukraine (or all it has). SAE gets 4 points for placing influence in Ukraine, Belarus and Crimea. LIO may send weapons. Yes: LIO adds 1 in Ukraine. No: LIO gets 1 point for placing in Europe. The card leaves the game after its event.",
+    "history": "Russia invaded Ukraine on 24 February 2022, twenty days after it and China had declared a friendship with \"no limits\". Western countries answered with sanctions and weapons for Ukraine, and sent more troops to Poland and its neighbours.",
     "art": "art/e3-sae-004"
   },
   "flags": {

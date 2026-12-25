@@ -1,76 +1,138 @@
-// e3-sae-004 Full-Scale Invasion: one test for each way its effect can play out.
-import { describeCard } from "../../src/test/describeCard.ts";
+// e3-sae-004 Full-Scale Invasion 2022: Escalation rises by 1, LIO loses 3 influence in Ukraine (or all it has), SAE
+// gets 4 points for placing influence in Ukraine, Belarus and Crimea, then LIO may send weapons: yes adds 1 LIO
+// influence in Ukraine, no gives LIO 1 point for placing in Europe. Once-only.
+import { expect, it } from "vitest";
+import { atScore } from "../../src/test/atScore.ts";
+import { describeOnceOnly } from "../../src/test/cardEnds.ts";
+import { storyLines } from "../../src/test/describeCard.ts";
+import {
+  describeSixRegionCard,
+  offersOnSixRegionMap,
+  playOnSixRegionMap,
+  withoutSpendLimits,
+} from "../../src/test/playOnSixRegionMap.ts";
+import card from "./e3-sae-004.json" with { type: "json" };
 
-/** LIO's first play when LIO plays the card: its 4 points for points, or a filler's 2 after picking it to open. */
-const lioFirst = { points: 4, opening: 2 } as const;
+const UKRAINE = [{ country: "ukraine", lio: 4, sae: 0 }];
+const WEAPONS = "influence:lio:ukraine:+1";
+const EUROPE = "points:lio:1";
 
-/** The story when LIO plays the card: SAE 3 and LIO 1 at turn end, with no -1 on LIO's points. */
-const invasionByLio = (rival: "points" | "opening") => `
-  points:sae:3
-  triggerSet:turnEnd
-  points:lio:${lioFirst[rival]}
-  points:sae:2
-  points:lio:2
-  points:sae:2
-  triggerFired:turnEnd
-  points:lio:1
+/** The card's steps before LIO's answer, LIO losing `lost` in Ukraine. */
+const invasion = (lost = 3) => `
+  escalation:2:3
+  ${lost === 0 ? "" : `influence:lio:ukraine:-${lost}`}
+  points:sae:4
 `;
 
-describeCard("e3-sae-004", "Full-Scale Invasion", [
+/** SAE plays it: the invasion, LIO's answer, then the rest of the turn. */
+const war = (answer: string, lost = 3) => `
+  points:lio:2
+  ${invasion(lost)}
+  ${answer}
+  points:lio:2
+  points:sae:2
+  escalation:3:2
+`;
+
+describeSixRegionCard(card, [
+  { it: "when LIO sends weapons: it adds 1 in Ukraine", board: UKRAINE, yes: { lio: true }, story: war(WEAPONS) },
+  { it: "when LIO does not: it gets 1 point", board: UKRAINE, yes: { lio: false }, story: war(EUROPE) },
   {
-    it: "plays out as its text says",
+    it: "when LIO has 2 in Ukraine, it loses those 2",
+    board: [{ country: "ukraine", lio: 2, sae: 0 }],
+    yes: { lio: true },
+    story: war(WEAPONS, 2),
+  },
+  { it: "when LIO has nothing in Ukraine, the war goes on", yes: { lio: false }, story: war(EUROPE, 0) },
+  {
+    it: "when LIO plays it for points: the same event, then LIO's own 4 points",
+    board: UKRAINE,
+    lioPlaysForPoints: true,
+    yes: { lio: true },
     story: `
-      points:lio:2
-      points:sae:3
-      mod:lio:-1:min1
-      triggerSet:turnEnd
-      points:lio:1
-      points:sae:2
-      triggerFired:turnEnd
-      points:lio:1
-    `,
-  },
-  {
-    it: "when LIO plays it for points, LIO's points do not count 1 less",
-    rival: "points",
-    story: invasionByLio("points"),
-  },
-  {
-    it: "when LIO picks it as its lead card, LIO's points do not count 1 less",
-    rival: "opening",
-    story: invasionByLio("opening"),
-  },
-  {
-    it: "on the map: Escalation rises 2 to 3 after the turn-end trigger is set, as the event's last step",
-    map: true,
-    story: `
-      points:lio:2
-      points:sae:3
-      mod:lio:-1:min1
-      triggerSet:turnEnd
-      escalation:2:3
-      points:lio:1
-      points:sae:2
-      triggerFired:turnEnd
-      points:lio:1
-      escalation:3:2
-    `,
-  },
-  {
-    it: "on the map, when LIO plays it for points: Escalation still rises 2 to 3",
-    map: true,
-    rival: "points",
-    story: `
-      points:sae:3
-      triggerSet:turnEnd
-      escalation:2:3
+      ${invasion()}
+      ${WEAPONS}
       points:lio:4
       points:sae:2
       points:lio:2
       points:sae:2
-      triggerFired:turnEnd
-      points:lio:1
+      escalation:3:2
+    `,
+  },
+  {
+    it: "when LIO picks it as its lead card: the same event",
+    board: UKRAINE,
+    lioLeadsWith: true,
+    yes: { lio: false },
+    story: `
+      ${invasion()}
+      ${EUROPE}
+      points:lio:2
+      points:sae:2
+      points:lio:2
+      points:sae:2
       escalation:3:2
     `,
   },
 ]);
+
+/**
+ * The card with Escalation brought from the turn's 2 to 5 just before its own steps, to show the crisis its first step
+ * sets off.
+ */
+const atFive = { ...card, effect: [{ op: "escalate", by: 3 }, ...card.effect] };
+
+it("e3-sae-004: at Escalation 5 the rise is a crisis for the side that plays it, before any other step", () => {
+  expect(playOnSixRegionMap(atFive, { board: UKRAINE, yes: { lio: true }, draw: 3 })).toEqual(
+    storyLines(`
+      points:lio:2
+      escalation:2:5
+      escalation:5:6
+      draw:sae:3
+      crisis:sae:3
+      escalation:6:3
+      influence:lio:ukraine:-3
+      points:sae:4
+      ${WEAPONS}
+      points:lio:2
+      points:sae:2
+      escalation:3:2
+    `),
+  );
+});
+
+it("e3-sae-004: a crisis that ends the game comes before any other step: nothing is lost, spent or asked", () => {
+  // LIO leads with it, so the crisis is LIO's, 2 steps short of SAE's end of the track.
+  const options = { board: UKRAINE, lioLeadsWith: true, draw: 3 } as const;
+  expect(atScore(18, () => playOnSixRegionMap(atFive, options))).toEqual(
+    storyLines(`
+      escalation:2:5
+      escalation:5:6
+      draw:lio:3
+      crisis:lio:3
+    `),
+  );
+  expect(atScore(18, () => offersOnSixRegionMap(atFive, options))).toEqual([]);
+});
+
+const INVADED = ["ukraine", "belarus", "crimea"];
+const EUROPEAN = ["united-kingdom", "france", "germany", "italy", "poland", "finland", "serbia", "greece"];
+
+it.each([
+  ["sae", INVADED, "kazakhstan"],
+  ["lio", EUROPEAN, "japan"],
+] as const)("e3-sae-004: %s places only where its points are limited to", (side, allowed, elsewhere) => {
+  const board = [...UKRAINE, { country: "japan", lio: 1, sae: 0 }, { country: "germany", lio: 1, sae: 0 }];
+  const offered = (file: unknown) =>
+    offersOnSixRegionMap(file, { board, yes: { lio: false } }).filter((offer) => offer.side === side);
+  const offers = offered(card);
+  expect(offers.length).toBeGreaterThan(0);
+  for (const offer of offers) {
+    for (const answer of offer.answers) expect([...allowed, "stop"]).toContain(answer);
+    expect(offer.accepts({ kind: "placeInfluence", country: elsewhere })).toBe(false);
+  }
+  // Without the limit, the same spend reaches there.
+  expect(offered(withoutSpendLimits(card)).flatMap((offer) => offer.answers)).toContain(elsewhere);
+});
+
+describeOnceOnly("e3-sae-004", "Full-Scale Invasion 2022", { lio: true });
