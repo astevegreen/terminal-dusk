@@ -2,8 +2,7 @@
 
 Part of the [deck plan](deck-plan.md). Real names appear only in text fields (name, rules, history, art) while
 we develop, so the owner is not confused. Before release, each real name below can be replaced by the neutral
-suggestion in the same row. Card ids never carry a name. Cards with no real name in their text (for example
-`e3-neu-002` COVID-19 names a disease, not listed) are left out.
+suggestion in the same row. Card ids never carry a name. Cards with no real name in their text are left out.
 
 Legend: P = person, C = company or organisation, PL = place or state, E = named event or operation.
 
