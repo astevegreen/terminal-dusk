@@ -4,7 +4,7 @@ import { SIX_REGION_MAP_SCENARIO } from "@terminal-dusk/content";
 import { FIRST_DECK_RULESET, scenarioSetup } from "@terminal-dusk/content/first-deck";
 import { legalAnswers, viewFor } from "@terminal-dusk/engine";
 import type { AnswerValue, Side } from "@terminal-dusk/engine";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { boardValue, techValue } from "./evaluate.ts";
 import { guessHidden } from "./guess.ts";
 import { attemptValue, mediumAnswer } from "./medium.ts";
@@ -17,6 +17,9 @@ import type { TestState } from "./test/testGames.ts";
 import { WHOLE_GAMES_MS } from "./test/shared.ts";
 import { EASY_WEIGHTS } from "./weights/easy.ts";
 import { MEDIUM_WEIGHTS } from "./weights/medium.ts";
+
+// One known game, played on the frozen deck (content/src/test/frozenDeck.ts), so a card change does not move it (#1106).
+vi.mock("@terminal-dusk/content/first-deck", () => import("@terminal-dusk/content/test/frozen-deck"));
 
 const isAttempt = (value: AnswerValue | null): boolean => value?.kind === "chooseAction" && value.action === "techRace";
 
@@ -71,10 +74,7 @@ function techMenus(seeds: number[]): TestState[] {
 // seeds 1, 2, 3 and 56 then held no menu where Medium takes a hopeless attempt that cancels a rival's event (16 is the
 // first seed that does).
 // The menus are still all of Easy's tech race menus in these games.
-// Seeds 4, 5 and 6 replaced 2, 3 and 16 when the card overhaul's batch 3 changed five cards (#1106): games 2, 3 and 16
-// then each held a menu on the last turn (10) where the side loses whatever it does, so no attempt is worth more than
-// another there; 4, 5 and 6 are the next seeds with none, and 5 holds a hopeless attempt Medium takes.
-const MENUS = techMenus([1, 4, 5, 6]);
+const MENUS = techMenus([1, 2, 3, 16]);
 
 /** `state` with `side`'s own Contingency deck holding just `numbers`, in that order, and its bonus `bonus`. */
 function withDeck(state: TestState, side: Side, numbers: number[], bonus = false): TestState {

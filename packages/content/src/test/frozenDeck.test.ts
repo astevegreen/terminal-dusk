@@ -10,8 +10,8 @@ describe("the frozen deck", () => {
   });
 
   it("holds the whole of the deck it was taken from, in every era", () => {
-    expect(frozen.ERA_1_CARDS).toHaveLength(29);
-    expect(frozen.FIRST_DECK_CARDS).toHaveLength(96);
+    expect(frozen.ERA_1_CARDS).toHaveLength(30);
+    expect(frozen.FIRST_DECK_CARDS).toHaveLength(97);
     const counted = [frozen.ERA_1_CARDS, frozen.ERA_2_CARDS, frozen.ERA_3_CARDS, frozen.FUTURE_CARDS];
     expect(counted.flat()).toHaveLength(frozen.FIRST_DECK_CARDS.length);
   });

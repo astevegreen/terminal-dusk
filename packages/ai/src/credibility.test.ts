@@ -5,7 +5,7 @@
 import { FIRST_DECK_RULESET } from "@terminal-dusk/content/first-deck";
 import { legalAnswers, reconstruct, viewFor } from "@terminal-dusk/engine";
 import type { ActionOptions, AnswerValue, CredibilityTurn, PublicState, Side } from "@terminal-dusk/engine";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { credibilityRisk, credibilityShort, gapCost } from "./credibility.ts";
 import { easyAnswer } from "./easy.ts";
 import { guessHidden } from "./guess.ts";
@@ -22,21 +22,24 @@ import { EASY_WEIGHTS } from "./weights/easy.ts";
 import { HARD_WEIGHTS } from "./weights/hard.ts";
 import { MEDIUM_WEIGHTS } from "./weights/medium.ts";
 
+// One known game, played on the frozen deck (content/src/test/frozenDeck.ts), so a card change does not move it (#1106).
+vi.mock("@terminal-dusk/content/first-deck", () => import("@terminal-dusk/content/test/frozen-deck"));
+
 const rules = FIRST_DECK_RULESET;
 /** Medium as it was before #1151: Credibility not weighed. */
 const UNAWARE: MediumWeights = { ...MEDIUM_WEIGHTS, credibility: 0 };
 const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8];
 
 /**
- * Six-region game 55, played on with the first legal answer each time (no AI, so the view stays fixed whatever the
- * weights), to answer 38 (game 1 to answer 30, then game 12 to answer 24 and game 3 to answer 27, until the card
- * overhaul changed the cards in three batches, #1106):
+ * Six-region game 3, played on with the first legal answer each time (no AI, so the view stays fixed whatever the
+ * weights), to answer 27 (game 1 to answer 30, then game 12 to answer 24, until the card overhaul changed the cards
+ * in two batches, #1106):
  * LIO's action menu on its last play of turn 1, at Escalation 2, having spent nothing on
  * interventions, with 2 points and interventions on offer. The band at 0-4 asks for 2.
  */
 function lastPlayMenu(): TestState {
-  let state = pastOpening(rules, newSixRegionMapGame(55));
-  for (let step = 0; step < 38; step++) {
+  let state = pastOpening(rules, newSixRegionMapGame(3));
+  for (let step = 0; step < 27; step++) {
     const decision = state.public.pending[0]!;
     const value = legalAnswers(rules, state, decision.side)[0]!;
     state = applyTo(rules, state, { decisionId: decision.id, side: decision.side, value }).state;
