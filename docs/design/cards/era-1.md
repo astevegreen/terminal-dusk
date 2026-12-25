@@ -4,9 +4,9 @@ Part of the [deck plan](deck-plan.md). Notation, rules-text templates and the wi
 defined there. Every card: LIO 10, SAE 10, neutral 9 (the plan had 13, 13 and 8; the owner removed the rest as not well known or significant enough, and their numbers stay unused; the owner then added End of the Soviet Union, Owner question 52). Era string in JSON: `"era-1"`. Era 1 is the
 starting deck: the turn 1 refill deals both hands from it, so it must hold at least 2 x the hand size (16 cards).
 
-The card overhaul (owner, 24 Dec 2026) is changing this era's cards, and this file describes them as they play today.
-The approved cards not built yet are in [overhaul-era-1.md](overhaul-era-1.md); each moves into this file when it is built.
-The built ones have the overhaul's fuller entries and a year in their names. Pristina Airport Dash (e1-sae-011) went out
+The card overhaul (owner, 24 Dec 2026) changed this era's cards. All 29 it approved are built, and this file describes
+them as they play today; the approval, the yardstick and the points tally are in [overhaul-era-1.md](overhaul-era-1.md).
+The cards the overhaul built or rebuilt have its fuller entries and a year in their names. Pristina Airport Dash (e1-sae-011) went out
 when the Kosovo War came in, Al Jazeera Launches (e1-neu-006) with batch 3, and with batch 6 Partnership for Peace
 (e1-lio-012), Primakov's U-turn (e1-sae-008), Belgrade Embassy Bombing (e1-sae-009) and Cox Report (e1-sae-013); their
 numbers stay unused.
@@ -154,13 +154,17 @@ numbers stay unused.
 - **Theme:** alliances, gray zone · **Notion:** update `3fceb012942f8143974df5a9772fb204`
 - **Changed:** the score move is new. It was a plain 3 points, the same as Second Chechen War. Hong Kong Security Law still reads its tag.
 
-### e1-sae-003 · Golden Shield · SAE · Ops 2 · Tempo
+### e1-sae-003 · Golden Shield 1998 · SAE · Ops 2
 
-- **Event:** China starts building the wall around its internet.
-- **Design:** SAE 1 now and 1 after every later card LIO plays this turn (W2): control compounds.
-- **Playable:** `spend sae 1; on cardPlayed by lio (turn) { spend sae 1 }`
-- **History:** China's Ministry of Public Security launched the Golden Shield project in 1998; the filtering and surveillance system, widely known as the Great Firewall, was operational by 2003.
+- **Event:** China starts building a national system to watch its people, online and off.
+- **Design:** LIO's companies can sell the parts: good money now, a stronger rival by the end of the turn.
+- **Playable:** `spend sae 2; ask lio "Sell the equipment?" -> v; if yes v { spend lio 2; on turnEnd { spend sae 3 } }`
+- **Card text:** SAE gets 2 points to use on one action. Then LIO chooses whether to sell the equipment. Yes: LIO gets 2 points to use on one action, and at the end of the turn, SAE gets 3 points for placing influence. No: nothing more happens.
+- **The choice (LIO):** yes -0.05 (2.5 now, less 2.55 later); no 0. "Yes" wins when 2 points now flip a country or settle Credibility. "No" wins on an era's last turn, when SAE's 3 points land just before the regions score and LIO can't answer.
+- **Points:** SAE 2.5.
+- **History:** China's Ministry of Public Security launched the Golden Shield surveillance project in 1998, with some equipment bought from Western companies. It is closely linked with the Great Firewall, which blocks foreign websites.
 - **Theme:** cyber, information · **Notion:** update `3fceb012942f81e2827be465891b3789`
+- **Changed:** was Dot-com Boom with the sides swapped. Now it is a trade between now and later.
 
 ### e1-sae-004 · Second Chechen War 1999 · SAE · Ops 3
 
@@ -251,13 +255,17 @@ Neutral cards may draw a Contingency card (allowed since #126; see Owner questio
 from the deck of the side that played the card (owner, 21 Oct, R9 option B): South Africa Votes. The other eight do not
 draw.
 
-### e1-neu-001 · Rwandan Genocide · neutral · Ops 2 · Swing (both)
+### e1-neu-001 · Rwandan Genocide 1994 · neutral · Ops 2
 
-- **Event:** Radio calls for murder for a hundred days and the world looks away.
-- **Design:** Both sides -1 Ops this turn: nobody comes out of this with credit. Reads the "intervention fatigue" tag (W3): if it is recorded, LIO -2 Ops and SAE -1 Ops this turn instead, so the fatigue lands on the side that stayed out (owner, 21 Oct).
-- **Playable:** `if has "intervention fatigue" { mod lio -2 min 1 (turn); mod sae -1 min 1 (turn) } else { mod both -1 min 1 (turn) }`
-- **History:** Between April and July 1994 an estimated 500,000 to 800,000 people, mostly Tutsi, were killed in Rwanda; the radio station RTLM, broadcasting from July 1993, incited the killings.
+- **Event:** Radio calls for murder for a hundred days, and the world looks away.
+- **Design:** Only a side that sends help gains anything, and helping costs it the turn. After Mogadishu, it costs LIO more.
+- **Playable:** `ask both "Send help?" -> v; if yes v[lio] { influence lio +1 in rwanda; if has "intervention fatigue" { mod lio -2 min 1 (turn) } else { mod lio -1 min 1 (turn) } }; if yes v[sae] { influence sae +1 in rwanda; mod sae -1 min 1 (turn) }`
+- **Card text:** Both sides secretly choose whether to send help. Help: that side adds 1 influence in Rwanda, then gets 1 point fewer each time it spends points this turn (never below 1). If Intervention fatigue is lasting and LIO helps, LIO gets 2 points fewer each time instead.
+- **The choice (both):** help from -1 early in the turn to +1 at its end (1 influence, less 0 to 2 points; more for LIO with Intervention fatigue); stay out 0. "Help" wins late in the turn, or when Rwanda, which 1 influence can take, decides Africa. "Stay out" wins early, or when the region is settled.
+- **Points:** even.
+- **History:** Between April and July 1994 an estimated 500,000 to 800,000 people, mostly Tutsi, were murdered in Rwanda, urged on by the radio station RTLM. In April the UN cut its force there from about 2,500 troops to 270.
 - **Theme:** information, proxy wars · **Notion:** update `3fceb012942f814cbb1af8b0cbd59a9e` (RTLM row folded in)
+- **Changed:** acts on Rwanda, and is now about who sends help. Nothing in it rewards the killing.
 
 ### e1-neu-002 · Asian Financial Crisis 1997 · neutral · Ops 3
 

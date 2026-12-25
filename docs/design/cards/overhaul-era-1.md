@@ -1,25 +1,16 @@
-# The new Era 1 cards: approved, not built yet
+# The new Era 1 cards: approved and built
 
-**Approved by the owner on 24 December 2026, in chat:** build all 29 cards as listed here, with the simpler Kosovo War (a
-choice, no draw).
+**Approved by the owner on 24 December 2026, in chat:** build all 29 cards as listed, with the simpler Kosovo War (a choice,
+no draw).
 
 **Five cards changed later the same day.** A test on real boards found one answer nearly always right on Taiwan Strait
 Crisis, Kosovo War, Kyoto Protocol, Asian Financial Crisis and South Africa Votes. Asked "Should I apply the five small
-fixes (recommended), or keep those cards as approved?", the owner answered: "I approve all recommendations". The versions
-below replace the ones approved earlier that day.
+fixes (recommended), or keep those cards as approved?", the owner answered: "I approve all recommendations". The fixed
+versions replaced the ones approved earlier that day.
 
-Part of the card overhaul (#1106): the owner's answers and the roster are in [overhaul.md](overhaul.md).
-[era-1.md](era-1.md) describes the cards the game has today. Each building batch moves its own cards from here into that
-file, so that file always matches the game.
-
-**Built so far (batch 1):** Maastricht Treaty, Arrest of Aldrich Ames, Dot-com Boom, The Hanssen Leak, Shock Therapy
-Backlash, First Crew on the ISS and Kyoto Protocol. **Batch 2:** Budapest Memorandum, NATO Enlargement 1999, Kosovo War
-and Cuba's Special Period, with Pristina Airport Dash out. **Batch 3:** Taiwan Strait Crisis, Korean Nuclear Crisis,
-Asian Financial Crisis, Srebrenica and Dayton and Embassy Bombings, with Al Jazeera Launches out. **Batch 4:** Desert Storm Coalition, Oslo Accords, End of the Soviet Union, Handover of
-Hong Kong, Hainan Island Incident and Test Ban Treaty. **Batch 5:** Shanghai Five, Ruble Default, Second Chechen War and
-South Africa Votes. **Batch 6:** Battle of Mogadishu, with Partnership for Peace, Primakov's U-turn, Belgrade Embassy
-Bombing and Cox Report out, and the tutorial's new first 16 cards. Their specs are now in [era-1.md](era-1.md); the
-tables below still count all 29 cards.
+**All 29 are built** (#1106, in seven batches). Each card's spec is in [era-1.md](era-1.md), the file that describes the
+era's cards as they play. This file keeps the approval, the yardstick, which Eras 2 and 3 and the future cards use too,
+and the points tally. The owner's answers and the roster are in [overhaul.md](overhaul.md).
 
 ## The era at a glance
 
@@ -42,7 +33,7 @@ tables below still count all 29 cards.
 
 The score is one shared track, so only the gap between the two sides counts. Each sum below is the average gain of one side
 over the other. The yardstick is a rough one, set against the boards of 24 games between two Medium computer players with
-today's deck; play decides:
+the deck as it was before the overhaul; play decides:
 
 | What a card gives                                                                        | Counted as   |
 | ---------------------------------------------------------------------------------------- | ------------ |
@@ -67,13 +58,13 @@ the time over the era.
 Europe, so moving it can be the reason for an answer.
 
 **The board test.** All 29 cards were then played on boards from 24 new games between two Medium players: 72 openings and
-288 later plays, with both sides choosing for the best result. Where a choice below says "on the boards", it gives the
+288 later plays, with both sides choosing for the best result. Where a card's choice in [era-1.md](era-1.md) says "on the boards", it gives the
 share of leads on which that answer was better; on the rest the two were about equal, or it hung on the rival's answer. The
 range is over three ways of valuing a board. The two counts can disagree: 3 influence in one named battleground is worth 3 above,
 but on many boards it changes nothing. The test stops right after the card, and doesn't count a drop in Escalation, the
 Credibility duty or a Lasting tag's later use.
 
-Five other cards were tested for the same fault, and stay as approved:
+Five other cards were tested for the same fault, and stayed as approved:
 
 - **Cuba's Special Period:** letting Havana go was right on 99% of leads, and no clean fix was found. Each one tried moved the
   one-sided choice to another moment of the turn. When SAE plays the card itself, keeping Havana afloat is often right.
@@ -84,65 +75,12 @@ Five other cards were tested for the same fault, and stay as approved:
 - **Oslo Accords:** which answer is right turns wholly on what a step on the score is worth.
 - **Rwandan Genocide:** staying out was right on every lead, and doing nothing being the easy answer is the card's point.
 
-## Notation
-
-Each card's heading gives its exact name, year included.
-
-The **Playable** line uses the notation of [deck-plan.md](deck-plan.md) and the new steps:
-
-| Notation                                   | Means                                                                    |
-| ------------------------------------------ | ------------------------------------------------------------------------ |
-| `influence lio +2 in poland`               | LIO's influence in Poland goes up by 2, wherever LIO's influence is      |
-| `influence sae -1 in ukraine`              | SAE's influence in Ukraine goes down by 1, never below 0                 |
-| `score lio +1`                             | The score moves 1 towards LIO                                            |
-| `spend sae 4 in countries(...) place only` | SAE gets 4 points that only place influence, and only in those countries |
-| `spend sae 2 in regions(...)`              | SAE gets 2 points for any action, but only in that region                |
-| `escalate +1`                              | Escalation rises by 1 (the `escalate` step today's cards already use)    |
-
-**No step from the "on demand" list is needed.** One small thing for the builder: LIO's Resilient institutions sets a 1
-aside unless that 1 is LIO's best result, and the engine judges that for points, fixed influence and score moves. South Africa Votes needs the influence part, as its one draw settles both sides' answers and carries no `madeFor`.
-
-## LIO (10)
-
-All ten are built: see [era-1.md](era-1.md).
-
-## SAE (10)
-
-### e1-sae-003 · Golden Shield 1998 · SAE · Ops 2
-
-- **Event:** China starts building a national system to watch its people, online and off.
-- **Design:** LIO's companies can sell the parts: good money now, a stronger rival by the end of the turn.
-- **Playable:** `spend sae 2; ask lio "Sell the equipment?" -> v; if yes v { spend lio 2; on turnEnd { spend sae 3 } }`
-- **Card text:** SAE gets 2 points to use on one action. Then LIO chooses whether to sell the equipment. Yes: LIO gets 2 points to use on one action, and at the end of the turn, SAE gets 3 points for placing influence. No: nothing more happens.
-- **The choice (LIO):** yes -0.05 (2.5 now, less 2.55 later); no 0. "Yes" wins when 2 points now flip a country or settle Credibility. "No" wins on an era's last turn, when SAE's 3 points land just before the regions score and LIO can't answer.
-- **Points:** SAE 2.5.
-- **History:** China's Ministry of Public Security launched the Golden Shield surveillance project in 1998, with some equipment bought from Western companies. It is closely linked with the Great Firewall, which blocks foreign websites.
-- **Theme:** cyber, information
-- **Changed:** was Dot-com Boom with the sides swapped. Now it is a trade between now and later.
-
-## Neutral (9)
-
-A neutral card gives both sides the same chance, so its points come out near 0 for either side. That makes these cards the
-natural lead cards, and good plays when the board suits the side that holds one.
-
-### e1-neu-001 · Rwandan Genocide 1994 · neutral · Ops 2
-
-- **Event:** Radio calls for murder for a hundred days, and the world looks away.
-- **Design:** Only a side that sends help gains anything, and helping costs it the turn. After Mogadishu, it costs LIO more.
-- **Playable:** `ask both "Send help?" -> v; if yes v[lio] { influence lio +1 in rwanda; if has "intervention fatigue" { mod lio -2 min 1 (turn) } else { mod lio -1 min 1 (turn) } }; if yes v[sae] { influence sae +1 in rwanda; mod sae -1 min 1 (turn) }`
-- **Card text:** Both sides secretly choose whether to send help. Help: that side adds 1 influence in Rwanda, then gets 1 point fewer each time it spends points this turn (never below 1). If Intervention fatigue is lasting and LIO helps, LIO gets 2 points fewer each time instead.
-- **The choice (both):** help from -1 early in the turn to +1 at its end (1 influence, less 0 to 2 points; more for LIO with Intervention fatigue); stay out 0. "Help" wins late in the turn, or when Rwanda, which 1 influence can take, decides Africa. "Stay out" wins early, or when the region is settled.
-- **Points:** even.
-- **History:** Between April and July 1994 an estimated 500,000 to 800,000 people, mostly Tutsi, were murdered in Rwanda, urged on by the radio station RTLM. In April the UN cut its force there from about 2,500 troops to 270.
-- **Theme:** information, proxy wars
-- **Changed:** acts on Rwanda, and is now about who sends help. Nothing in it rewards the killing.
-
 ## Points tally
 
-The same yardstick on both decks. In today's deck the chooser is taken to pick the better answer, since most of its choices
-have one; in the new deck the two answers are averaged.
+The same yardstick on both decks: the one before the overhaul and the approved one. In the old deck the chooser is taken to
+pick the better answer, since most of its choices had one; in the new deck the two answers are averaged.
 
-| LIO                     | Today    | New      | SAE                      | Today    | New      |
+| LIO                     | Before   | New      | SAE                      | Before   | New      |
 | ----------------------- | -------- | -------- | ------------------------ | -------- | -------- |
 | Maastricht Treaty       | 3.5      | 3.5      | Battle of Mogadishu      | 2.35     | 2        |
 | Budapest Memorandum     | 1        | 1.75     | Handover of Hong Kong    | 3.5      | 4.5      |
@@ -161,56 +99,8 @@ have one; in the new deck the two answers are averaged.
 | **Total**               | **21.9** | **28.0** | **Total**                | **24.6** | **27.1** |
 | **Average of a card**   | **2.4**  | **2.8**  | **Average of a card**    | **1.9**  | **2.7**  |
 
-- **Today** SAE's cards give 2.7 points more, and Al Jazeera Launches, a neutral card that only hurts LIO, adds another 1.25.
+- **Before** the overhaul SAE's cards gave 2.7 points more, and Al Jazeera Launches, a neutral card that only hurt LIO, added
+  another 1.25.
 - **New:** the two sides are within 1 point over the whole era (LIO ahead by 0.9), and no neutral card leans to one side by design.
   Rwandan Genocide leans a little against LIO once Intervention fatigue is lasting.
 - This is arithmetic, not play. A balance run has to confirm it, and long runs wait until the rules are locked in.
-
-## Where the cards act
-
-| Region                          | Named countries                                                                    | Cards                                                                                                       |
-| ------------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Eastern Europe and Central Asia | Ukraine, Kazakhstan, Belarus, Estonia, Georgia, Azerbaijan, Kyrgyzstan, Tajikistan | Budapest Memorandum, NATO Enlargement (Belarus), End of the Soviet Union, Second Chechen War, Shanghai Five |
-| Europe                          | Poland, Serbia                                                                     | NATO Enlargement, Kosovo War, Srebrenica and Dayton                                                         |
-| East and South Asia             | Taiwan, Japan, South Korea, North Korea, Afghanistan, Pakistan, India              | Taiwan Strait Crisis, Korean Nuclear Crisis, Asian Financial Crisis, Embassy Bombings, Shanghai Five        |
-| Middle East and North Africa    | Israel, Lebanon, Saudi Arabia, Iraq                                                | Oslo Accords, Desert Storm Coalition                                                                        |
-| Sub-Saharan Africa              | Rwanda, Somalia, South Africa                                                      | Rwandan Genocide, Battle of Mogadishu, South Africa Votes                                                   |
-| The Americas                    | Cuba                                                                               | Cuba's Special Period                                                                                       |
-
-## The tutorial
-
-The tutorial's first 16 cards are fixed ([tutorial.md](../tutorial.md)). Built in batch 6; what follows is what was
-approved.
-
-**New first hands** (the order matters only for Maastricht, NATO and Mogadishu, which the coach names):
-
-- **LIO:** Maastricht Treaty, NATO Enlargement 1999, Battle of Mogadishu, Desert Storm Coalition, Budapest Memorandum, Hainan
-  Island Incident, Oslo Accords, Arrest of Aldrich Ames.
-- **SAE:** Handover of Hong Kong, Shanghai Five, Second Chechen War, The Hanssen Leak, Ruble Default, Srebrenica and Dayton,
-  First Crew on the ISS, Embassy Bombings.
-
-| Goes from the fixed 16   | Why                                    | Replaced by                                           |
-| ------------------------ | -------------------------------------- | ----------------------------------------------------- |
-| Primakov's U-turn        | out of the deck                        | Battle of Mogadishu, which moves over from SAE's hand |
-| Partnership for Peace    | out of the deck                        | Oslo Accords                                          |
-| Belgrade Embassy Bombing | out of the deck                        | Embassy Bombings                                      |
-| Cox Report               | out of the deck                        | First Crew on the ISS                                 |
-| Golden Shield            | now asks LIO a question, on SAE's turn | Shanghai Five                                         |
-| Rwandan Genocide         | now asks LIO a question, on SAE's turn | Srebrenica and Dayton                                 |
-
-Second Chechen War moves from LIO's hand to SAE's, and Hainan Island Incident takes its place.
-
-**What the coach says:**
-
-- **Box 7:** "Battle of Mogadishu is SAE's card. You can use its points, but SAE still gets its event."
-- **Box 8:** "Choose Points first, so you spend 3 points now instead of 2." Its "Why?" becomes: event first, 2, plus 1 from
-  Maastricht, minus 1, gives 2 points; points first, you spend 3.
-- **Box 8's other versions:** the two "Here the order makes no difference" versions go, as that can't happen with an Ops 2
-  card. The Rwandan Genocide version becomes one for Srebrenica and Dayton (1 fewer), and First Crew on the ISS (1 extra)
-  needs one.
-- **Box 5's "Why?"** says that SAE picked Handover of Hong Kong. SAE's hand now holds two Ops 3 cards, so left to chance it
-  would lead one of those about one time in five, and Second Chechen War would close Eastern Europe before the lesson on
-  intervening. No other eight cards fit SAE's hand, so the tutorial should fix SAE's first lead card as Handover of Hong Kong.
-  That is a small change to the tutorial's code, not to a card.
-- **Boxes 1 to 4, 6 and 9 and the tips** don't change. The learner can still intervene with at least 2 points on turn 1,
-  which is what Credibility asks.

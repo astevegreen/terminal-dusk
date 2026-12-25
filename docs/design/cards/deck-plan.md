@@ -10,7 +10,7 @@ cards, and it wins where this file differs. This file describes the deck as it p
 ## Index
 
 - [overhaul.md](overhaul.md): the card overhaul's answers, new roster and rules (24 Dec 2026)
-- [overhaul-era-1.md](overhaul-era-1.md): the overhaul's approved Era 1 cards that are not built yet
+- [overhaul-era-1.md](overhaul-era-1.md): the overhaul's Era 1 approval, yardstick and points tally; all 29 cards are built
 - [overhaul-era-2.md](overhaul-era-2.md): the overhaul's 29 Era 2 cards and September 11, approved and not built yet
 - [overhaul-era-3.md](overhaul-era-3.md): the overhaul's 31 Era 3 cards, approved and not built yet
 - [overhaul-future.md](overhaul-future.md): the overhaul's six future cards, approved and not built yet
@@ -24,18 +24,19 @@ cards, and it wins where this file differs. This file describes the deck as it p
 
 | Era                          | LIO    | SAE    | Neutral | Total                                |
 | ---------------------------- | ------ | ------ | ------- | ------------------------------------ |
-| Era 1 (1991-2001)            | 11     | 13     | 8       | 32                                   |
+| Era 1 (1991-2001)            | 10     | 10     | 9       | 29                                   |
 | Era 2 (2001-2008)            | 11     | 11     | 8       | 30                                   |
 | Era 3 (2008-2025)            | 11     | 12     | 8       | 31                                   |
 | Future (2025-2027, optional) | 2      | 2      | 2       | 6                                    |
-| **All**                      | **35** | **38** | **26**  | **99** (93 without the future cards) |
+| **All**                      | **34** | **35** | **27**  | **96** (90 without the future cards) |
 
 The plan had 13 / 13 / 8 per era (108 cards). The owner then removed 18 cards whose Notion rows they had trashed,
 because the events were not well known or significant enough (Owner question 8). Their ids stay unused, so the
 other cards keep their ids. The reasoning below is the plan's, kept for the record; the LIO side is now short in
 Era 1 and Era 3, which the TEST scenario's smaller game absorbs (see "Counts and hand size"). The owner chose to
 narrow that gap with new LIO cards (Owner question 51) and added five: one each in Eras 1 and 2 and three in Era 3
-(Owner question 52), so the gap is now 5 cards in Eras 1-3, down from 10.
+(Owner question 52), so the gap came down from 10 cards in Eras 1-3 to 5. The card overhaul made Era 1 even, 10 and
+10, so today the gap is 1 card.
 
 Why 13 / 13 / 8 per era (the plan):
 
@@ -74,12 +75,12 @@ Justification:
   (Asian crisis, China in the WTO, COVID-19) that both sides want to shape.
 - Same spread in all eras so the TEST scenario's balance does not drift when a new era enters the pile.
 
-After the owner removed 18 cards and added five LIO cards (Owner question 52), the built spread (cards of Ops 1 / 2
+After the owner removed 18 cards, added five LIO cards (Owner question 52) and rebuilt Era 1, the built spread (cards of Ops 1 / 2
 / 3 / 4) is:
 
 | Era   | LIO     | SAE     | Neutral |
 | ----- | ------- | ------- | ------- |
-| Era 1 | 2/4/2/1 | 3/6/3/1 | 2/4/1/0 |
+| Era 1 | 1/5/3/1 | 1/5/3/1 | 2/6/1/0 |
 | Era 2 | 3/5/2/1 | 3/5/2/1 | 3/4/1/0 |
 | Era 3 | 2/7/1/1 | 3/5/3/1 | 2/5/1/0 |
 
@@ -102,8 +103,8 @@ TEST scenario "base-game" (ALL VALUES ARE PLACEHOLDERS)
 ```
 
 Before the refill rule, the stopgap needed 4 x (1 + 1) = 8 non-neutral cards per side at the start; the notes
-below are kept for the record. Now the 33 Era 1 cards are shuffled into the draw pile and the turn 1 refill deals
-8 to each side from it (16 of 33), so a game needs at least 2 x 8 cards when it starts, which createGame checks.
+below are kept for the record. Now the 29 Era 1 cards are shuffled into the draw pile and the turn 1 refill deals
+8 to each side from it (16 of 29), so a game needs at least 2 x 8 cards when it starts, which createGame checks.
 
 - Strict reading (cards at the start, Era 1 only): 8 LIO and 13 SAE. Met exactly on the LIO side, no spare. The
   practice game deals each side 6 of its own cards, 2 of the rival's and 3 neutral ones; the 6 Era 1 cards left
@@ -418,7 +419,8 @@ answer follows the question as **Answered**.
     **Answered:** keep them as they are; revisit their wording when W2 is built.
     **Answered again (21 Oct), W2 built:** Golden Shield and The Leaks count LIO's plays only; Dot-com Boom still
     counts either side's (R12e).
-    **Changed** (card overhaul, 24 Dec 2026): Dot-com Boom 1995 now counts SAE's plays only.
+    **Changed** (card overhaul, 24 Dec 2026): Dot-com Boom 1995 now counts SAE's plays only, and Golden Shield 1998 no
+    longer scores after later plays.
 17. **Ops 4 cards.** Five exist (one per side per era, except Era 3 LIO, whose Ops 4 card was removed). Is 4 the
     cap you want? No card has Ops 0.
     **Answered:** keep the cap at 4; the missing Era 3 LIO Ops 4 card is a balance question for later.
