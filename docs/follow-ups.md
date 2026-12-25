@@ -294,3 +294,10 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - `assets/prompts/era-1.md` still has prompts for two cards that left the deck (`e1-neu-006`, `e1-sae-011`) and none for
   `e1-lio-015`, `e1-lio-016`, `e1-neu-009`, `e1-neu-010`, `e1-neu-011` and `e1-sae-014`.
   [25 Dec 2026, card overhaul]
+- In `tools/balance/tiers.test.mjs`, a turn that is both a forced card choice and an excused intervention can excuse
+  two crises (`ownCrises` drops the one and still counts the turn as forced), and the replay answers `place` without
+  checking that it is legal (`saeGame`). [25 Dec 2026, #1307]
+- `docs/design/cards/era-1.md:388` still opens "Neutral cards (all 9): the event is built but cannot run in a game
+  yet", though the same bullet goes on to say that this was lifted; reword it. [25 Dec 2026, #1307]
+- `e1-neu-010.test.ts` sets its draws by editing the scenario (`withDecks`); the six-region helper's `draws` option
+  now does that. [25 Dec 2026, #1307]
