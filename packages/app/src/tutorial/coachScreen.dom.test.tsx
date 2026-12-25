@@ -148,3 +148,50 @@ describe("what is a pan, placed only once the map holds still", () => {
     expect(searches.count).toBe(2);
   });
 });
+
+describe("the map's view: a jump is placed at once, a drag once it is let go", () => {
+  // As mapControl.ts moves the drawing: `will-change` stays on while a hand moves it and comes off once it settles.
+  const world = (): HTMLElement => {
+    rects.set("world", [0, 0, 844, 390]);
+    add("world", "dm-world");
+    const element = document.querySelector<HTMLElement>(".dm-world")!;
+    element.style.transform = "translate(0px, 0px) scale(1)";
+    return element;
+  };
+
+  it("searches on the next frame when the map jumps to another view (#1106)", () => {
+    const map = world();
+    run(0);
+    map.style.transform = "translate(-200px, 0px) scale(2)";
+    rects.set("glow", [20, 90, 40, 30]);
+    run(16);
+    expect(searches.count).toBe(2);
+    run(32);
+    expect(searches.count).toBe(2);
+  });
+
+  it("runs no search on the frames of a drag, and one as soon as it is let go", () => {
+    const map = world();
+    run(0);
+    map.style.willChange = "transform";
+    for (let frame = 1; frame <= 60; frame++) {
+      map.style.transform = `translate(${frame}px, 0px) scale(1)`;
+      rects.set("glow", [500 + frame, 150, 40, 30]);
+      run(frame * 16);
+    }
+    expect(searches.count).toBe(1);
+    map.style.willChange = "";
+    run(61 * 16);
+    expect(searches.count).toBe(2);
+  });
+
+  it("does not search again when a touch leaves the view where it was", () => {
+    const map = world();
+    run(0);
+    map.style.willChange = "transform";
+    run(16);
+    map.style.willChange = "";
+    run(32);
+    expect(searches.count).toBe(1);
+  });
+});

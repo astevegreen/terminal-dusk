@@ -69,13 +69,31 @@ const CARDS = ".game-lifted, .game-card-shown, .end-panel";
 /** Half the side of the box kept clear round a glowing country's middle, in px. */
 const MIDDLE = 6;
 
+/** Each map drawing's last settled view. */
+const settledViews = new WeakMap<HTMLElement, string>();
+
 /**
- * What the screen is, as far as a pan or zoom cannot change it: the piece the step explains and how many glowing
- * countries, chips and cards are in the page, whether or not they are in view. A new step or a card opening changes it
- * (placed at once); a drag does not, however the countries move in and out of the area.
+ * The view the map last came to rest at. mapControl.ts sets `will-change` while a view is being moved by hand and takes
+ * it off once it settles, which a view the app sets itself (a region, a reveal, the whole map) does at once.
+ */
+function viewOf(page: ParentNode): string {
+  const world = page.querySelector<HTMLElement>(".dm-world");
+  if (world === null) return "";
+  if (!world.style.willChange) settledViews.set(world, world.style.transform);
+  return settledViews.get(world) ?? "";
+}
+
+/**
+ * What the screen is, as far as a drag cannot change it: the piece the step explains, the map's settled view and how
+ * many glowing countries, chips and cards are in the page, whether or not they are in view. A new step, a card opening
+ * or a jump of the map changes it (placed at once); a drag does not, however the countries move in and out of the area.
  */
 const screenOf = (page: ParentNode, piece: TutorialPiece | null): string =>
-  JSON.stringify([piece, [GLOWING, NOTES, CARDS].map((selector) => page.querySelectorAll(selector).length)]);
+  JSON.stringify([
+    piece,
+    viewOf(page),
+    [GLOWING, NOTES, CARDS].map((selector) => page.querySelectorAll(selector).length),
+  ]);
 
 const middleOf = (box: Box): Box => {
   const x = (box.left + box.right) / 2;

@@ -1,7 +1,8 @@
 // Places the coach panel only when the screen holds still (audit F5). The free-spot search in coachAvoid.ts tries a spot
 // every 8 px and takes 12 to 80 ms a frame on a phone, so while the map is dragged or zoomed (the glowing countries and
 // the piece move every frame) the panel keeps its last spot, and is placed again once the boxes have stayed put for
-// SETTLE_MS. A change in what is not dragged (the panel's own size, the bars, the screen turning) is placed at once.
+// SETTLE_MS. A change in what is not dragged (the panel's own size, the bars, the screen turning, a view the map jumps
+// to by itself) is placed at once.
 import type { Place } from "./coachPlace.ts";
 
 /** How long the moving boxes must stay put before the panel is placed again, in ms. */
