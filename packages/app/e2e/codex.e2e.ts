@@ -2,13 +2,48 @@
 // sideways, closed, with History open and with Full rules open; its controls are at least 44 px; the page itself never
 // scrolls; and the keyboard goes from the eras to the list to the card's History and Full rules. Era 2 also lists the
 // event that opens it, September 11, whose face shows its words and history at once. The home panel's player is free,
-// so the later eras carry the "Full Game" note.
+// so the later eras carry the "Full Game" note. Each tab lists exactly the cards and era events the content folders
+// hold for it.
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { shoot } from "./cardsPage.ts";
 import { expectNoPageScroll } from "./measure.ts";
 
 const ERAS = ["The Thaw (Era 1)", "The Shock (Era 2)", "The Fracture (Era 3)", "Future cards"];
+
+/** The tab that lists each era a content file can name. */
+const TABS: Record<string, string> = {
+  "era-1": ERAS[0]!,
+  "era-2": ERAS[1]!,
+  "era-3": ERAS[2]!,
+  future: ERAS[3]!,
+  "future-early": ERAS[3]!,
+};
+
+/**
+ * The names each tab must list, read from the card and era event files themselves and not from the lists the game
+ * builds its deck from, so a file left out of those lists is still missed here.
+ */
+function namesByTab(): Map<string, string[]> {
+  const byTab = new Map<string, string[]>(ERAS.map((era) => [era, []]));
+  for (const folder of ["cards", "eraEvents"]) {
+    const root = fileURLToPath(new URL(`../../content/${folder}`, import.meta.url));
+    for (const file of readdirSync(root, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".json"))) {
+      const { era, text } = JSON.parse(readFileSync(path.join(root, file), "utf8")) as {
+        era?: string;
+        text?: { name?: string };
+      };
+      const names = byTab.get(TABS[era ?? ""] ?? "");
+      if (names === undefined || !text?.name)
+        throw new Error(`${folder}/${file}: no name, or no Codex tab for its era`);
+      names.push(text.name);
+    }
+  }
+  return byTab;
+}
 
 async function openCodex(page: Page): Promise<void> {
   await page.goto("/");
@@ -18,7 +53,7 @@ async function openCodex(page: Page): Promise<void> {
 }
 
 /** Opens every listed card in turn, with each disclosure, and says what is cut off or too small to tap. */
-function measureEra(): { count: number; found: string[] } {
+function measureEra(): { names: string[]; found: string[] } {
   const found: string[] = [];
   const cards = [...document.querySelectorAll<HTMLButtonElement>(".codex-card")];
   const cut = (where: string): void => {
@@ -55,22 +90,22 @@ function measureEra(): { count: number; found: string[] } {
       }
     }
   }
-  return { count: cards.length, found };
+  return { names: cards.map((card) => card.querySelector(".strip-chip-name")!.textContent), found };
 }
 
 test("every card can be read, with nothing cut off, and the screen itself never scrolls", async ({
   page,
 }, testInfo) => {
   await openCodex(page);
-  let count = 0;
+  const expected = namesByTab();
   for (const era of ERAS) {
     await page.getByRole("radio", { name: era, exact: true }).check();
     const measured = await page.evaluate(measureEra);
     expect(measured.found, era).toEqual([]);
-    count += measured.count;
+    expect(expected.get(era), era).not.toEqual([]);
+    expect(measured.names.toSorted(), era).toEqual(expected.get(era)!.toSorted());
     await expectNoPageScroll(page);
   }
-  expect(count).toBeGreaterThanOrEqual(96);
   for (const control of await page.locator(".codex-top button, .codex-eras label").all()) {
     const b = (await control.boundingBox())!;
     expect(b.height).toBeGreaterThanOrEqual(44);
