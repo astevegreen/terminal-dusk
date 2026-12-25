@@ -75,8 +75,7 @@ function moved(view: View, way: readonly Move[], map: FootClearing): View | unde
     for (let n = 0; n < TRIES; n++) {
       const under = covered(next, map);
       if (under.length === 0) return next;
-      const longer = (a: Point, b: Point): Point => (length(b) > length(a) ? b : a);
-      const by = under.map((c) => move(c, map)).reduce(longer, { x: 0, y: 0 });
+      const by = under.map((c) => move(c, map)).reduce((a, b) => (length(b) > length(a) ? b : a), { x: 0, y: 0 });
       const to = map.clamp({ scale: next.scale, x: next.x + by.x, y: next.y + by.y });
       if (to.x === next.x && to.y === next.y) break;
       next = to;
