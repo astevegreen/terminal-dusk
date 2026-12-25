@@ -229,6 +229,12 @@ describe("each card's rules text gives each number to the right side, in the rig
     expect(agrees(card("e3-sae-003"), swapSides(card("e3-sae-003").text.rules))).toBe(false);
   });
 
+  it("fails a card whose text gives 'or 1 if LIO played this card' to the other player", () => {
+    // e1-sae-004: Crimea's old text had this form; Second Chechen War still does.
+    const rules = edited("e1-sae-004", "or 1 if LIO played", "or 1 if SAE played");
+    expect(agrees(card("e1-sae-004"), rules)).toBe(false);
+  });
+
   it("fails a card whose text swaps its two thresholds between 'if' and 'otherwise'", () => {
     // e3-lio-001: "the result needs to be 2 or more; otherwise, 3 or more"; the distinct-number check passes the swap.
     const rules = edited("e3-lio-001", "2 or more; otherwise, 3 or more", "3 or more; otherwise, 2 or more");
