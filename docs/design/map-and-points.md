@@ -218,13 +218,13 @@ on scoring's numbers and the map; its tech race links are below.
     (`map.credibility`), and the six-region map scenario carries them, so Credibility is on in every shipped scenario
     that plays on that map. Medium and Hard weigh Credibility since #1151; the re-test is deferred (`docs/follow-ups.md`).
     The runs behind both picks are in `docs/proposals/credibility.md`, "Numbers".
-- **Cards that move it** (owner, 22 Oct). Nineteen cards move Escalation by 1, on top of what each already does.
+- **Cards that move it** (owner, 22 Oct). Eighteen cards move Escalation by 1, on top of what each already does.
   Their design lines are rewritten in the card rewording pass (question 7). The new Era 1 cards (#1106) joined them.
   - **Raise:** Desert Storm Coalition, Second Chechen War, Taiwan Strait Crisis, Embassy
     Bombings (Era 1); ABM Treaty Withdrawal,
     Invasion of Iraq, North Korean Nuclear Test, Chinese Anti-Satellite Test (Era 2); Annexation of Crimea,
     Full-Scale Invasion, Hypersonics on Parade (Era 3).
-  - **Lower:** Partnership for Peace, Oslo Accords, Test Ban Treaty, Srebrenica and Dayton (Era 1); Libya Disarms,
+  - **Lower:** Oslo Accords, Test Ban Treaty, Srebrenica and Dayton (Era 1); Libya Disarms,
     India-US Nuclear Deal (Era 2).
   - **Either way:** Korean Nuclear Crisis (Era 1) lowers it if LIO makes the deal and raises it if not.
   - **The arms-control cards** move it as part of their choice: Test Ban Treaty lowers it by 1 only if both sides

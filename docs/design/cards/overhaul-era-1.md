@@ -17,7 +17,9 @@ Backlash, First Crew on the ISS and Kyoto Protocol. **Batch 2:** Budapest Memora
 and Cuba's Special Period, with Pristina Airport Dash out. **Batch 3:** Taiwan Strait Crisis, Korean Nuclear Crisis,
 Asian Financial Crisis, Srebrenica and Dayton and Embassy Bombings, with Al Jazeera Launches out. **Batch 4:** Desert Storm Coalition, Oslo Accords, End of the Soviet Union, Handover of
 Hong Kong, Hainan Island Incident and Test Ban Treaty. **Batch 5:** Shanghai Five, Ruble Default, Second Chechen War and
-South Africa Votes. Their specs are now in [era-1.md](era-1.md); the tables below still count all 29 cards.
+South Africa Votes. **Batch 6:** Battle of Mogadishu, with Partnership for Peace, Primakov's U-turn, Belgrade Embassy
+Bombing and Cox Report out, and the tutorial's new first 16 cards. Their specs are now in [era-1.md](era-1.md); the
+tables below still count all 29 cards.
 
 ## The era at a glance
 
@@ -106,17 +108,6 @@ All ten are built: see [era-1.md](era-1.md).
 
 ## SAE (10)
 
-### e1-sae-001 · Battle of Mogadishu 1993 · SAE · Ops 2
-
-- **Event:** Eighteen US soldiers die in one battle, and the appetite for intervention fades.
-- **Design:** SAE's friends gain a foothold, and LIO is slowed for the turn, so it teaches when to let a rival's event happen.
-- **Playable:** `marker "intervention fatigue" lasting; influence sae +1 in somalia; mod lio -1 min 1 (turn)`
-- **Card text:** SAE adds 1 influence in Somalia. LIO gets 1 point fewer each time it spends points this turn (never below 1). Lasting: Intervention fatigue.
-- **Points:** SAE 2 (0.75 + 1.25). One influence takes Somalia, and nobody starts there.
-- **History:** On 3 and 4 October 1993 a US raid in Mogadishu, Somalia, turned into a day-long battle in which 18 US soldiers and several hundred Somalis were killed. US forces left Somalia by the end of March 1994.
-- **Theme:** proxy wars
-- **Changed:** acts on Somalia, and takes over the tutorial lesson of Primakov's U-turn. Rwandan Genocide still reads its tag.
-
 ### e1-sae-003 · Golden Shield 1998 · SAE · Ops 2
 
 - **Event:** China starts building a national system to watch its people, online and off.
@@ -188,7 +179,8 @@ have one; in the new deck the two answers are averaged.
 
 ## The tutorial
 
-The tutorial's first 16 cards are fixed ([tutorial.md](../tutorial.md)). It has to change in the same release.
+The tutorial's first 16 cards are fixed ([tutorial.md](../tutorial.md)). Built in batch 6; what follows is what was
+approved.
 
 **New first hands** (the order matters only for Maastricht, NATO and Mogadishu, which the coach names):
 

@@ -51,8 +51,8 @@ const answers = (card: CardId, player: Side, asked: Side) =>
 const YES = SEEDS.map(() => ({ kind: "yesNo", yes: true }));
 
 describe("Medium's yes or no inside a real card", () => {
-  it("SAE joins the Partnership for Peace: a point now, against a point fewer in each spend this turn", () => {
-    expect(answers("e1-lio-012", "lio", "sae")).toEqual(YES);
+  it("SAE matches PEPFAR with its own aid: a point now, though each later spend this turn is then a point fewer", () => {
+    expect(answers("e2-lio-010", "lio", "sae")).toEqual(YES);
   });
 
   it("LIO bails out Greece in the Eurozone Crisis: a point now, rather than 2 points for SAE", () => {

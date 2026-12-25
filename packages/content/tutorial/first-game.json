@@ -5,20 +5,20 @@
   "deckTop": [
     "e1-lio-001",
     "e1-lio-004",
-    "e1-sae-008",
+    "e1-sae-001",
     "e1-lio-006",
     "e1-lio-002",
-    "e1-sae-004",
-    "e1-lio-012",
+    "e1-sae-010",
+    "e1-lio-013",
     "e1-lio-010",
     "e1-sae-002",
-    "e1-sae-001",
-    "e1-sae-003",
+    "e1-sae-006",
+    "e1-sae-004",
     "e1-sae-005",
-    "e1-sae-009",
-    "e1-sae-013",
     "e1-neu-003",
-    "e1-neu-001"
+    "e1-neu-009",
+    "e1-neu-007",
+    "e1-neu-011"
   ],
   "rivalLead": "e1-sae-002",
   "chapters": [
@@ -230,12 +230,12 @@
             "side": "lio",
             "turn": 1
           },
-          "say": "Primakov's U-turn is SAE's card. You can use its points, but SAE still gets its event.",
+          "say": "Battle of Mogadishu is SAE's card. You can use its points, but SAE still gets its event.",
           "why": "You can play SAE's cards only for their points, and their events still happen, as SAE's events. The one exception: points spent on the tech race cancel the event.",
           "allow": [
             {
               "kind": "playCardAs",
-              "card": "e1-sae-008",
+              "card": "e1-sae-001",
               "as": "points"
             }
           ],
@@ -257,59 +257,33 @@
             "side": "lio",
             "turn": 1
           },
-          "say": "Choose Points first, so you spend {pointsAfter:e1-sae-008} points now instead of {pointsBefore:e1-sae-008}.",
+          "say": "Choose Points first, so you spend {pointsAfter:e1-sae-001} points now instead of {pointsBefore:e1-sae-001}.",
           "why": [
-            "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the turn. Event first: 1, plus 1 from Maastricht, minus 1, gives {pointsBefore:e1-sae-008} point. Points first: you spend {pointsAfter:e1-sae-008} points, and the penalty only reaches spends later this turn, when you have no plays left."
+            "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the turn. Event first: 2, plus 1 from Maastricht, minus 1, gives {pointsBefore:e1-sae-001} points. Points first: you spend {pointsAfter:e1-sae-001} points, and the penalty only reaches spends later this turn, when you have no plays left."
           ],
           "variants": [
             {
               "if": [
                 {
                   "kind": "modifierInForce",
-                  "card": "e1-neu-001"
-                },
-                {
-                  "kind": "pointsBeforeEqualsAfter",
-                  "card": "e1-sae-008"
+                  "card": "e1-neu-009"
                 }
               ],
-              "say": "Here the order makes no difference: you spend {pointsAfter:e1-sae-008} point either way.",
+              "say": "Choose Points first, so you spend {pointsAfter:e1-sae-001} points now instead of {pointsBefore:e1-sae-001}.",
               "why": [
-                "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the turn. Event first: 1, plus 1 from Maastricht, minus 1, minus {modifierTakesOff:e1-neu-001} from Rwandan Genocide, and never below 1, gives {pointsBefore:e1-sae-008} point. Points first: you also spend {pointsAfter:e1-sae-008} point, so here the order doesn't change your points, and the penalty only reaches spends later this turn, when you have no plays left. Either way that is short of the 2 points that Credibility asks for interventions each turn, so this turn ends with a credibility gap: 1 step to SAE."
-              ],
-              "allow": [
-                {
-                  "kind": "rivalEventOrder"
-                }
-              ]
-            },
-            {
-              "if": [
-                {
-                  "kind": "pointsBeforeEqualsAfter",
-                  "card": "e1-sae-008"
-                }
-              ],
-              "say": "Here the order makes no difference: you spend {pointsAfter:e1-sae-008} point either way.",
-              "why": [
-                "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the turn. Event first: 1, plus 1 from Maastricht, minus 1, gives {pointsBefore:e1-sae-008} point. Points first: you also spend {pointsAfter:e1-sae-008} point, so here the order doesn't change your points, and the penalty only reaches spends later this turn, when you have no plays left. Either way that is short of the 2 points that Credibility asks for interventions each turn, so this turn ends with a credibility gap: 1 step to SAE."
-              ],
-              "allow": [
-                {
-                  "kind": "rivalEventOrder"
-                }
+                "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the turn. Event first: 2, plus 1 from Maastricht, minus 1, minus {modifierTakesOff:e1-neu-009} from Srebrenica and Dayton, and never below 1, gives {pointsBefore:e1-sae-001} point. Points first: you spend {pointsAfter:e1-sae-001} points, and the penalty only reaches spends later this turn, when you have no plays left."
               ]
             },
             {
               "if": [
                 {
                   "kind": "modifierInForce",
-                  "card": "e1-neu-001"
+                  "card": "e1-neu-007"
                 }
               ],
-              "say": "Choose Points first, so you spend {pointsAfter:e1-sae-008} points now instead of {pointsBefore:e1-sae-008}.",
+              "say": "Choose Points first, so you spend {pointsAfter:e1-sae-001} points now instead of {pointsBefore:e1-sae-001}.",
               "why": [
-                "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the turn. Event first: 1, plus 1 from Maastricht, minus 1, minus {modifierTakesOff:e1-neu-001} from Rwandan Genocide, and never below 1, gives {pointsBefore:e1-sae-008} point. Points first: you spend {pointsAfter:e1-sae-008} points, and the penalty only reaches spends later this turn, when you have no plays left."
+                "You choose whether the event comes before or after you spend. It makes you spend 1 fewer for the rest of the turn. Event first: 2, plus 1 from Maastricht, minus 1, plus 1 from First Crew on the ISS, gives {pointsBefore:e1-sae-001} points. Points first: you spend {pointsAfter:e1-sae-001} points, and the penalty only reaches spends later this turn, when you have no plays left."
               ]
             }
           ],

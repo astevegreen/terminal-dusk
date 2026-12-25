@@ -113,6 +113,6 @@ The owner judges the result by approving each era.
 - **Atrocities are neutral cards,** and no side gains from the killing itself: Rwandan Genocide, Srebrenica and Dayton,
   Mumbai Attacks, October 7 and Gaza.
 - **The tutorial moves with Era 1.** Battle of Mogadishu takes over the lesson on when to let a rival's event happen, which
-  Primakov's U-turn teaches today.
+  Primakov's U-turn taught until batch 6.
 - **Its own work.** Everything is written from the history. No names, art, text or recognisable card designs from Twilight
   Struggle, and no likenesses of real people.
