@@ -1,36 +1,16 @@
-// e1-lio-002 Budapest Memorandum: one test for each way its effect can play out.
-import { describeCard } from "../../src/test/describeCard.ts";
+// e1-lio-002 Budapest Memorandum: ground in Ukraine and Kazakhstan, then SAE honours the assurances (a point, and a
+// calmer world) or breaks them (LIO loses 1 in Ukraine).
+import { expect, it } from "vitest";
+import { describeSixRegionCard } from "../../src/test/playOnSixRegionMap.ts";
+import card from "./e1-lio-002.json" with { type: "json" };
 
-describeCard("e1-lio-002", "Budapest Memorandum", [
+describeSixRegionCard(card, [
   {
-    it: "when SAE says yes",
+    it: "when SAE says yes: LIO gains, SAE gets 1 point and Escalation drops by 1",
     yes: { sae: true },
     story: `
-      points:lio:2
-      points:sae:1
-      points:sae:2
-      points:lio:2
-      points:sae:2
-    `,
-  },
-  {
-    it: "when SAE says no",
-    yes: { sae: false },
-    story: `
-      points:lio:2
-      lasting:hollow assurance
-      points:lio:1
-      points:sae:2
-      points:lio:2
-      points:sae:2
-    `,
-  },
-  {
-    it: "on the map, when SAE says yes: Escalation falls 2 to 1 after the event's points, then to 0 at turn end",
-    map: true,
-    yes: { sae: true },
-    story: `
-      points:lio:2
+      influence:lio:ukraine:+2
+      influence:lio:kazakhstan:+1
       points:sae:1
       escalation:2:1
       points:sae:2
@@ -40,18 +20,21 @@ describeCard("e1-lio-002", "Budapest Memorandum", [
     `,
   },
   {
-    it: "on the map, when SAE says no: Escalation still falls 2 to 1, as the event's last step",
-    map: true,
+    it: "when SAE says no: LIO loses 1 in Ukraine and Hollow assurance is lasting",
     yes: { sae: false },
     story: `
-      points:lio:2
+      influence:lio:ukraine:+2
+      influence:lio:kazakhstan:+1
       lasting:hollow assurance
-      points:lio:1
-      escalation:2:1
+      influence:lio:ukraine:-1
       points:sae:2
       points:lio:2
       points:sae:2
-      escalation:1:0
+      escalation:2:1
     `,
   },
 ]);
+
+it("e1-lio-002 is named with its year, as the approved spec does", () => {
+  expect(card.text.name).toBe("Budapest Memorandum 1994");
+});

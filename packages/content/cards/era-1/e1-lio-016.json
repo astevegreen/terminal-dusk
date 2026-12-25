@@ -1,0 +1,32 @@
+{
+  "id": "e1-lio-016",
+  "era": "era-1",
+  "ops": 2,
+  "affiliation": "lio",
+  "effect": [
+    { "op": "addInfluence", "side": "lio", "country": "cuba", "amount": 1 },
+    { "op": "choose", "who": "sae", "decision": { "kind": "yesNo" }, "bind": "v" },
+    {
+      "op": "if",
+      "cond": { "op": "yes", "var": "v" },
+      "then": [
+        {
+          "op": "modifier",
+          "mod": { "hook": "opsValue", "side": "sae", "add": -1, "min": 1 },
+          "duration": { "kind": "turnEnd" }
+        }
+      ],
+      "else": [
+        { "op": "removeInfluence", "side": "sae", "country": "cuba", "amount": 1 },
+        { "op": "addInfluence", "side": "lio", "country": "cuba", "amount": 1 }
+      ]
+    }
+  ],
+  "text": {
+    "name": "Cuba's Special Period 1993",
+    "rules": "Add 1 LIO influence in Cuba. SAE chooses: Keep Havana afloat? If yes, for the rest of this turn, each spend by SAE is worth 1 less (never below 1); if no, remove 1 SAE influence from Cuba, then add 1 LIO influence in Cuba.",
+    "playerText": "LIO adds 1 influence in Cuba. Then SAE chooses whether to keep Havana afloat. Yes: SAE gets 1 point fewer each time it spends points this turn (never below 1). No: SAE loses 1 influence in Cuba, and LIO adds 1 more.",
+    "history": "Soviet aid and cheap oil ended with the Soviet Union in 1991. Cuba called the hardship that followed the Special Period, and its economy shrank by about a third between 1990 and 1993. In the summer of 1994 more than 30,000 Cubans left on rafts for the United States.",
+    "art": "art/e1-lio-016"
+  }
+}

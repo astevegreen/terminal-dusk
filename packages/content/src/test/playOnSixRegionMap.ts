@@ -1,0 +1,119 @@
+// Test helper: plays one card for its event on the six-region map, on a board the test sets, and tells the story in
+// playCard's words. playCard's `map` is the 12-country test map, where a fixed change of influence in a named country
+// does nothing (#1106), so the cards with such a step are played here. The card need not be in the deck yet.
+import { apply, createGame, legalAnswers, seedHash } from "@terminal-dusk/engine";
+import type { Answer, AnswerValue, CardDef, CardId, GameEvent, Ruleset, Side } from "@terminal-dusk/engine";
+import { describe, expect, it } from "vitest";
+import { cardSchema } from "../../schema/card.ts";
+import { cardDef } from "../era1.ts";
+import { scenarioSetup } from "../scenario.ts";
+import { SIX_REGION_MAP_SCENARIO } from "../sixRegionMapScenario.ts";
+import { storyLines } from "./describeCard.ts";
+import { story } from "./playCard.ts";
+
+export type SixRegionOptions = {
+  /** All the influence on the board when the turn starts. */
+  board?: readonly { country: string; lio: number; sae: number }[];
+  /** What each side answers when its yes/no question comes up. A missing answer fails the test. */
+  yes?: Partial<Record<Side, boolean>>;
+  /** SAE holds the card and plays it for its points, the event first. Default: its own side plays it for its event. */
+  saePlaysForPoints?: true;
+};
+
+export type SixRegionCase = SixRegionOptions & { it: string; story: string };
+
+const SIDES: readonly Side[] = ["lio", "sae"];
+const filler = (side: Side, n: number): CardDef => ({
+  id: `fill-${side}-${n}`,
+  era: "era-1",
+  ops: 2,
+  affiliation: side,
+  effect: [],
+});
+
+/** The one-turn game the card is played in: no opening placement and no abilities. */
+function start(def: CardDef, options: SixRegionOptions, holder: Side) {
+  const fill = SIDES.flatMap((side) => [1, 2, 3, 4].map((n) => filler(side, n)));
+  const deck = [1, 2].map((n) => ({ ...filler("lio", n), id: `deck-${n}`, affiliation: "neutral" as const }));
+  const ruleset: Ruleset = { id: "card-test", cards: [...fill, ...deck, def] };
+  const handOf = (side: Side): CardId[] => [
+    ...fill.filter((card) => card.affiliation === side).map((card) => card.id),
+    ...(holder === side ? [def.id] : []),
+  ];
+  const { map, contingency } = scenarioSetup(SIX_REGION_MAP_SCENARIO);
+  const board = { ...map! };
+  delete board.opening;
+  const made = createGame(
+    ruleset,
+    {
+      seedHash: seedHash("card-test"),
+      hands: { lio: handOf("lio"), sae: handOf("sae") },
+      deck: deck.map((card) => card.id),
+      turns: 1,
+      playsPerTurn: 2,
+      handSize: 3,
+      contingency: contingency!,
+      firstEra: "era-1",
+      map: { ...board, startingInfluence: (options.board ?? []).map((entry) => ({ ...entry })) },
+    },
+    "card-test",
+  );
+  if (!made.ok) throw new Error(`createGame failed: ${made.error.code}`);
+  return { ruleset, state: made.value.state };
+}
+
+/** Plays card file `file` and returns the story from the moment the turn's lead cards are in. */
+export function playOnSixRegionMap(file: unknown, options: SixRegionOptions = {}): string[] {
+  const def = cardDef(cardSchema.parse(file));
+  const own: Side = def.affiliation === "sae" ? "sae" : "lio";
+  const player: Side = options.saePlaysForPoints ? "sae" : own;
+  const game = start(def, options, player);
+  const { ruleset } = game;
+  let { state } = game;
+  const events: GameEvent[] = [];
+  let played = false;
+  /** The side's answer: the card under test as its first play, a filler card for points otherwise. */
+  const answerTo = (kind: string, side: Side): AnswerValue => {
+    const spare = () => state.private[side].hand.find((card) => card.startsWith("fill-"))!;
+    if (kind === "chooseCard") return { kind, card: spare() };
+    if (kind === "yesNo") {
+      const yes = options.yes?.[side];
+      if (yes === undefined) throw new Error(`${side} was asked a yes/no question the test did not answer`);
+      return { kind, yes };
+    }
+    if (kind === "rivalEventOrder") return { kind, event: "before" };
+    if (kind === "playCardAs") {
+      if (side !== player || played) return { kind, card: spare(), as: "points" };
+      played = true;
+      return { kind, card: def.id, as: options.saePlaysForPoints ? "points" : "event" };
+    }
+    // Points are placed where the side may (the first legal answer), never used to realign.
+    return legalAnswers(ruleset, state, side).find((a) => !(a.kind === "chooseAction" && a.action === "realign"))!;
+  };
+  for (let guard = 0; guard < 60 && state.public.status.kind !== "over"; guard++) {
+    const decision = state.public.pending[0]!;
+    const value = answerTo(decision.kind, decision.side);
+    const answer: Answer = { decisionId: decision.id, side: decision.side, value };
+    const applied = apply(ruleset, state, answer);
+    if (!applied.ok) throw new Error(`answer rejected: ${applied.error.code}`);
+    state = applied.value.state;
+    events.push(...applied.value.events);
+    if (decision.kind === "chooseCard" && decision.side === "sae") events.length = 0; // Both lead cards are in.
+  }
+  if (!played) throw new Error(`${def.id} was never played`);
+  return story(events);
+}
+
+/** One `describe` block named after the card file, with one test per case. */
+export function describeSixRegionCard(
+  file: { id: string; text: { name: string } },
+  cases: readonly SixRegionCase[],
+): void {
+  describe(`${file.id} ${file.text.name} on the six-region map`, () => {
+    for (const { it: title, story: told, ...options } of cases) {
+      it(title, () => {
+        expect(playOnSixRegionMap(file, options)).toEqual(storyLines(told));
+      });
+    }
+  });
+}
