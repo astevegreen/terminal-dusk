@@ -43,7 +43,8 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   its points: 3 of 626 menus in Easy's six-region games 1-60 (seeds 21, 29 and 54), and 3 of 595 before the tie rule
   of #1256. The one read closely (seed 69) was SAE's last play of the turn with Escalation at 5. Find what it fears from
   placing instead (`attemptValue`, `packages/ai/src/medium.ts`); the menus come from `techMenus` in `techRace.test.ts`,
-  whose own test says "never" and holds only for its four games. [24 Dec 2026, #1256]
+  whose own test says "never" and holds only for its four games, on seeds that avoid the hopeless attempt.
+  `attemptValue` itself is called only by that test. [24 Dec 2026, #1256; 25 Dec 2026, #1303]
 - Medium's and Hard's look at what a card's event does (#1273) has known gaps on a side's last play of the turn: it
   doesn't count a loss still to come, gives no credit for an intervention that wins a few answers later, and can rank a
   likely win now above a sure win later. Crises are also priced unevenly: a side's own draw is charged twice, and a
@@ -57,11 +58,53 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   changes; it could cover more, such as crisis status and abilities. [24 Dec 2026, audit of #1276]
 - No test covers 3 plays a turn in `winToCome` (`packages/ai/src/eventLook.ts:242`), nor in `canKeep`
   (`packages/ai/src/medium.ts:140`; `leadCard.test.ts:111` has 1 play). [24 Dec 2026, #1290]
-- `packages/engine/src/drawOutlook.test.ts` (lines 52, 82 and 87) names its case "Kyoto Protocol", but the card
+- `packages/engine/src/drawOutlook.test.ts` (lines 53, 102 and 107) names its case "Kyoto Protocol", but the card
   overhaul changed that card, so the case is only a shape of steps now; give it a neutral name. [24 Dec 2026, #1288]
+- The check of card wording (`packages/content/src/test/branches.ts`) doesn't read a draw's result, a lasting marker
+  or a trigger's timing, nor whether "its rival" stands for a yes or a no (`isRole`, line 87), and it passes an unneeded
+  "When LIO plays this:" before a score move that has its own "(1 when SAE plays this)"
+  (`scoreWords.ts:35`). [25 Dec 2026, card overhaul]
+- `createGame` throws, where it promises an error, on a badly shaped step (a `null` step, an `if` with no `then`, a
+  `forEach` with no `do`): the walk in `packages/engine/src/stepChecks.ts` (`innerSteps`, line 15) reads inside a step
+  before anything checks its shape. [25 Dec 2026, card overhaul]
+- Medium counts a turn-end reaction's score move as part of the answer it is weighing: `leanAfter`
+  (`packages/ai/src/worth.ts:38`) stops only at the Credibility gap and the region scoring, which come later.
+  [25 Dec 2026, card overhaul]
+- `escalationOfSteps` (`packages/ai/src/unseen.ts:55`) has no check that it knows every step holding other steps, and
+  Medium's early exit (#1303) relies on it. [25 Dec 2026, #1303]
+- `copyPart` (`packages/engine/src/copy.ts:56`) shares both `steps` and `do` on stack frames and on triggers, where the
+  comment above `copyState` names one of each. [25 Dec 2026, #1303]
+- A card may name only countries and regions of the six-region map (`packages/content/schema/mapIds.ts`); a future mod
+  with its own map needs its ids passed into the schema. [25 Dec 2026, card overhaul]
 
 ## App, host and server
 
+- A rival's move that ends before the screen stands still on it is never told: `follow()`
+  (`packages/app/src/game/movePlayer/moveQueue.ts:97`) puts the next move in its place. It happens with reactions at a
+  turn's end just before the player's own, and with the rival's lead card resolving just before the player's.
+  [25 Dec 2026, #1301]
+- The summary of the rival's move can also miss or misname things (`movePlayer/moveSummary.ts`, `moveCause.ts`): a
+  rival's reaction that only changes influence or the score is left out in the frame that ends the player's action, as
+  may be a lead card of that kind when the rival's play comes in the next frame; a discard by the second lead card goes
+  under the first's name; and online, one frame running past an era's event into the lead cards may lose the rival's
+  placements. [25 Dec 2026, card overhaul; read, not reproduced]
+- Test Ban Treaty's answer lines never say "(worth N now)" for its point spent at once when a modifier is in force:
+  `SPEND` (`packages/app/src/answerLines.ts:29`) takes "placing influence" to mean a turn-end spend.
+  [25 Dec 2026, card overhaul]
+- The score track's explanation names only the eras' scoring as what moves the marker, not cards
+  (`explainScore`, `packages/app/src/game/explainText.ts:16`). [25 Dec 2026, card overhaul]
+- Rarely, when a frame holds both an era's scoring and the next turn's card move of the score, and the scoring moved
+  nothing, the scoring walk's marker already shows the card's move (`placeAt`, `packages/app/src/game/ScoringWalk.tsx:188`).
+  [25 Dec 2026, card overhaul]
+- A plaque with 10 or more for both sides beside a red crisis mark runs a few px past its edge
+  (`packages/app/e2e/plaqueRows.e2e.ts:19` leaves that case out). [25 Dec 2026, #1305]
+- The mouse wheel over a lasting chip doesn't zoom the map: the chips (`packages/app/src/game/lastingChips.tsx`) lie
+  outside the element that listens (`map/mapControl.ts:251`). [25 Dec 2026, #1305]
+- One late tutorial tip (turn 3, card folded, a map full of glowing countries) has no free spot on a phone, so the coach
+  sits over some of them; phones narrower than 844 px were not sized for. [25 Dec 2026, #1306]
+- The tutorial's reading of a card's points (`packages/host/src/tutorial/livePoints.ts`) ignores a spend's limits, and
+  `walk` (line 37) throws on newer steps such as `addInfluence`, and on newer conditions, so no line can quote such a
+  card's event points. [25 Dec 2026, card overhaul]
 - Three rare gaps are left in the summary of the rival's move (`moveActor.ts`, `ownPlayAfter`): a lead card's line names
   no card; when the rival's lead card runs straight into the player's and that one acts for the rival too, the two are
   summed together; and a lead card of the rival's that asks nobody anything, straight after the player's last action,
@@ -156,13 +199,14 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - When an era starts with an event, `beforeEvent` (`packages/app/src/game/scoringWalk.ts:78`) holds back only influence,
   Escalation and the score until the event shows; anything else the event changes shows as the scoring walk opens. The one
   event planned so far may need more held back: check it when its card data lands. [24 Dec 2026, #1292]
-- In Test mode, switching sides while an era's event panel is open keeps the first side's screen under the panel.
-  [24 Dec 2026, #1292]
+- In Test mode, switching sides while an era's event panel is open keeps the first side's screen under the panel, and
+  switching may keep the other side's summary of the last move (`moveNotes.ts:54`; read, not tried).
+  [24 Dec 2026, #1292; 25 Dec 2026, #1301]
 - `packages/app/src/eventPresentation.ts` is at 350 lines, the limit; split it before the next event kind.
   [24 Dec 2026, #1292]
-- With other seeds, the later-eras browser test (`packages/app/e2e/laterEras.e2e.ts`) reported two things nobody has
-  looked into: seed 8, "Close is 66x44" as too small a tap target on the desktop (country details); seed 10, a region
-  header that shows in one era's theme only. Card changes have since moved those games. [24 Dec 2026, #1288]
+- With seed 8 the later-eras browser test (`packages/app/e2e/laterEras.e2e.ts`) reported "Close is 66x44" as too small
+  a tap target on the desktop (country details), and nobody has looked into it. Card changes have since moved that game.
+  [24 Dec 2026, #1288]
 
 ## Tests and tooling
 
@@ -173,7 +217,9 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   push (CI still checks it); split at the last one. [22 Dec 2026, agy's late audit of #1222]
 - `tools/hooks/hookspath-ask.mjs` refuses any clone word holding `@` (its `EXPANDS` test), so an ordinary SSH clone
   (`git@github.com:o/r`) is refused, not asked; allow the `user@host:path` form and record it in the edge tests
-  (a hooks edit: asks the owner). [18 Dec 2026, reviewer on #1231]
+  (a hooks edit: asks the owner). It also refuses a command that only reads when the word `move` or `copy` is followed
+  by `*`, `?` or `[` (`writesGlob`, line 148), such as `ls` of `game/move*`. [18 Dec 2026, reviewer on #1231;
+  25 Dec 2026, card overhaul]
 - `trackEndCause` in `tools/balance/play.mjs` names "region" when Quantum Computing's step ends the game right after a
   region the era cap fully swallowed (a move only when the worth comes back to the cap, with no scoringCapped event);
   telling them apart needs the region walk's running worth against the cap. Rare. [18 Dec 2026, reviewer on #1232]
@@ -223,3 +269,30 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   [24 Dec 2026, #1280]
 - `packages/app/src/tutorial/tutorialEnd.dom.test.tsx` took about 100 s of its 120 s limit (`GAME_LIMIT`, line 39) on the
   owner's PC while other test runs were going, so a slower day could time it out. [24 Dec 2026, #1288]
+- The balance report's text and its totals leave card moves of the score out of "Track moved per game"
+  (`tools/balance/report.mjs:97`, `score-stats.mjs`, `moves`); only each game's numbers hold them.
+  [25 Dec 2026, card overhaul]
+- `tools/balance/tiers.test.mjs` lets a forced turn excuse any one crisis on that turn or later (`unexcusedCrises`,
+  line 70), and `noSafeCard` looks at card choices only, so a crisis Medium takes by intervening can go unreported.
+  [25 Dec 2026, card overhaul]
+- Card tests missing: Hainan's and Test Ban Treaty's don't show that their points only place influence, or Hainan's
+  region limit, and `e1-neu-009.test.ts` never reaches "never below 1". [25 Dec 2026, card overhaul]
+- The random games' `checkCredit` (`tests/fuzz/fixedChecks.ts:50`) passes an `influenceChanged` that names neither a
+  card nor who made it, and no failing case covers `scoreChanged` (`eraEvents.test.ts:117`).
+  [25 Dec 2026, card overhaul]
+- A card change can still break `tests/fuzz/sixRegionBase.test.ts` and `packages/ai/src/firstDeckMap.test.ts`; nothing
+  asserts that the tests swapping in the frozen deck (`vi.mock`) really got it; and no seeded browser screen shows a new
+  card's wording any more. [25 Dec 2026, #1302]
+- `tests/fuzz/sixRegionBase.test.ts` failed once with `bothShort` 0 over its 50 fixed-seed games, then passed 6 of 6 on
+  the same commit: unexplained. Print the counts when it fails. [25 Dec 2026, card overhaul]
+- `packages/app/e2e/leadCardName.test.ts` reads `docs/design/`, but a documents-only pull request doesn't run it, so
+  main can turn red after the merge (#1263); the fix is a workflow change. [25 Dec 2026, card overhaul]
+- The gate and the push hook can time out on a busy PC; `VITEST_MAX_WORKERS=2` or `3` helps, and no doc says so.
+  [25 Dec 2026, card overhaul]
+- `packages/app/e2e/tutorialCoach.e2e.ts:173` allows any extra "Playing for points" box; only the Mexico one needs to be
+  allowed. [25 Dec 2026, #1299]
+- `packages/app/e2e/tutorialCoachCard.e2e.ts` takes about 1.3 minutes a screen size, on three sizes. [25 Dec 2026, #1306]
+- `packages/host/src/tutorial/fill.test.ts` is 365 lines, past the 350 limit; split it.
+  [25 Dec 2026, card overhaul]
+- `assets/prompts/era-1.md` still has prompts for two cards that left the deck (`e1-neu-006`, `e1-sae-011`) and none for
+  `e1-lio-015`, `e1-lio-016`, `e1-neu-009`, `e1-neu-011` and `e1-sae-014`. [25 Dec 2026, card overhaul]
