@@ -9,7 +9,7 @@
     }
   },
   "games": 2,
-  "averageAnswers": 30.5,
+  "averageAnswers": 29.5,
   "noWinner": true,
   "sides": {
     "lio": {
@@ -35,10 +35,10 @@
       "name": "Maastricht Treaty 1992",
       "lio": {
         "picks": 0,
-        "event": 2,
+        "event": 0,
         "points": 0,
-        "gamesPlayedIn": 2,
-        "winShare": 0
+        "gamesPlayedIn": 0,
+        "winShare": null
       },
       "sae": {
         "picks": 0,
@@ -59,11 +59,11 @@
         "winShare": null
       },
       "sae": {
-        "picks": 1,
+        "picks": 0,
         "event": 0,
         "points": 0,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "gamesPlayedIn": 0,
+        "winShare": null
       }
     },
     {
@@ -72,16 +72,16 @@
       "lio": {
         "picks": 0,
         "event": 0,
+        "points": 2,
+        "gamesPlayedIn": 2,
+        "winShare": 0
+      },
+      "sae": {
+        "picks": 0,
+        "event": 0,
         "points": 0,
         "gamesPlayedIn": 0,
         "winShare": null
-      },
-      "sae": {
-        "picks": 1,
-        "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 1,
-        "winShare": 0
       }
     },
     {
@@ -89,28 +89,28 @@
       "name": "Desert Storm Coalition 1991",
       "lio": {
         "picks": 0,
+        "event": 1,
+        "points": 1,
+        "gamesPlayedIn": 2,
+        "winShare": 0
+      },
+      "sae": {
+        "picks": 0,
         "event": 0,
         "points": 0,
         "gamesPlayedIn": 0,
         "winShare": null
-      },
-      "sae": {
-        "picks": 1,
-        "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 1,
-        "winShare": 0
       }
     },
     {
       "id": "e1-lio-010",
       "name": "Arrest of Aldrich Ames 1994",
       "lio": {
-        "picks": 0,
+        "picks": 1,
         "event": 0,
         "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "gamesPlayedIn": 1,
+        "winShare": 0
       },
       "sae": {
         "picks": 0,
@@ -126,34 +126,16 @@
       "lio": {
         "picks": 0,
         "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
-      },
-      "sae": {
-        "picks": 0,
-        "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
-      }
-    },
-    {
-      "id": "e1-lio-012",
-      "name": "Partnership for Peace",
-      "lio": {
-        "picks": 0,
-        "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
-      },
-      "sae": {
-        "picks": 0,
-        "event": 0,
         "points": 1,
         "gamesPlayedIn": 1,
         "winShare": 0
+      },
+      "sae": {
+        "picks": 0,
+        "event": 0,
+        "points": 0,
+        "gamesPlayedIn": 0,
+        "winShare": null
       }
     },
     {
@@ -178,11 +160,11 @@
       "id": "e1-lio-014",
       "name": "End of the Soviet Union 1991",
       "lio": {
-        "picks": 0,
+        "picks": 1,
         "event": 0,
         "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "gamesPlayedIn": 1,
+        "winShare": 0
       },
       "sae": {
         "picks": 1,
@@ -196,18 +178,18 @@
       "id": "e1-lio-015",
       "name": "Kosovo War 1999",
       "lio": {
-        "picks": 1,
-        "event": 0,
-        "points": 1,
-        "gamesPlayedIn": 2,
-        "winShare": 0
-      },
-      "sae": {
         "picks": 0,
         "event": 0,
         "points": 0,
         "gamesPlayedIn": 0,
         "winShare": null
+      },
+      "sae": {
+        "picks": 1,
+        "event": 0,
+        "points": 1,
+        "gamesPlayedIn": 2,
+        "winShare": 0
       }
     },
     {
@@ -223,14 +205,14 @@
       "sae": {
         "picks": 0,
         "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "points": 1,
+        "gamesPlayedIn": 1,
+        "winShare": 0
       }
     },
     {
       "id": "e1-sae-001",
-      "name": "Battle of Mogadishu",
+      "name": "Battle of Mogadishu 1993",
       "lio": {
         "picks": 0,
         "event": 0,
@@ -250,11 +232,11 @@
       "id": "e1-sae-002",
       "name": "Handover of Hong Kong 1997",
       "lio": {
-        "picks": 2,
+        "picks": 0,
         "event": 0,
         "points": 0,
-        "gamesPlayedIn": 2,
-        "winShare": 0
+        "gamesPlayedIn": 0,
+        "winShare": null
       },
       "sae": {
         "picks": 0,
@@ -288,16 +270,16 @@
       "lio": {
         "picks": 0,
         "event": 0,
-        "points": 1,
-        "gamesPlayedIn": 1,
-        "winShare": 0
-      },
-      "sae": {
-        "picks": 0,
-        "event": 0,
         "points": 0,
         "gamesPlayedIn": 0,
         "winShare": null
+      },
+      "sae": {
+        "picks": 0,
+        "event": 1,
+        "points": 1,
+        "gamesPlayedIn": 2,
+        "winShare": 0
       }
     },
     {
@@ -306,9 +288,9 @@
       "lio": {
         "picks": 0,
         "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "points": 1,
+        "gamesPlayedIn": 1,
+        "winShare": 0
       },
       "sae": {
         "picks": 0,
@@ -330,64 +312,28 @@
       },
       "sae": {
         "picks": 0,
-        "event": 0,
+        "event": 1,
         "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "gamesPlayedIn": 1,
+        "winShare": 0
       }
     },
     {
       "id": "e1-sae-007",
       "name": "Taiwan Strait Crisis 1996",
       "lio": {
-        "picks": 0,
-        "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
-      },
-      "sae": {
-        "picks": 0,
-        "event": 0,
-        "points": 1,
-        "gamesPlayedIn": 1,
-        "winShare": 0
-      }
-    },
-    {
-      "id": "e1-sae-008",
-      "name": "Primakov's U-turn",
-      "lio": {
-        "picks": 0,
-        "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
-      },
-      "sae": {
         "picks": 1,
         "event": 0,
         "points": 0,
         "gamesPlayedIn": 1,
         "winShare": 0
-      }
-    },
-    {
-      "id": "e1-sae-009",
-      "name": "Belgrade Embassy Bombing",
-      "lio": {
-        "picks": 0,
-        "event": 0,
-        "points": 1,
-        "gamesPlayedIn": 1,
-        "winShare": 0
       },
       "sae": {
         "picks": 0,
         "event": 0,
-        "points": 1,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "points": 0,
+        "gamesPlayedIn": 0,
+        "winShare": null
       }
     },
     {
@@ -412,9 +358,9 @@
       "id": "e1-sae-012",
       "name": "Shock Therapy Backlash 1993",
       "lio": {
-        "picks": 0,
+        "picks": 1,
         "event": 0,
-        "points": 1,
+        "points": 0,
         "gamesPlayedIn": 1,
         "winShare": 0
       },
@@ -424,24 +370,6 @@
         "points": 0,
         "gamesPlayedIn": 1,
         "winShare": 0
-      }
-    },
-    {
-      "id": "e1-sae-013",
-      "name": "Cox Report",
-      "lio": {
-        "picks": 0,
-        "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
-      },
-      "sae": {
-        "picks": 0,
-        "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
       }
     },
     {
@@ -468,27 +396,9 @@
       "lio": {
         "picks": 0,
         "event": 0,
-        "points": 1,
-        "gamesPlayedIn": 1,
-        "winShare": 0
-      },
-      "sae": {
-        "picks": 0,
-        "event": 1,
         "points": 0,
-        "gamesPlayedIn": 1,
-        "winShare": 0
-      }
-    },
-    {
-      "id": "e1-neu-002",
-      "name": "Asian Financial Crisis 1997",
-      "lio": {
-        "picks": 1,
-        "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "gamesPlayedIn": 0,
+        "winShare": null
       },
       "sae": {
         "picks": 0,
@@ -499,18 +409,36 @@
       }
     },
     {
-      "id": "e1-neu-003",
-      "name": "Ruble Default 1998",
+      "id": "e1-neu-002",
+      "name": "Asian Financial Crisis 1997",
       "lio": {
+        "picks": 0,
+        "event": 0,
+        "points": 0,
+        "gamesPlayedIn": 0,
+        "winShare": null
+      },
+      "sae": {
         "picks": 1,
         "event": 0,
         "points": 0,
         "gamesPlayedIn": 1,
         "winShare": 0
+      }
+    },
+    {
+      "id": "e1-neu-003",
+      "name": "Ruble Default 1998",
+      "lio": {
+        "picks": 0,
+        "event": 0,
+        "points": 0,
+        "gamesPlayedIn": 0,
+        "winShare": null
       },
       "sae": {
-        "picks": 0,
-        "event": 1,
+        "picks": 1,
+        "event": 0,
         "points": 0,
         "gamesPlayedIn": 1,
         "winShare": 0
@@ -521,9 +449,9 @@
       "name": "Test Ban Treaty 1996",
       "lio": {
         "picks": 0,
-        "event": 0,
+        "event": 1,
         "points": 1,
-        "gamesPlayedIn": 1,
+        "gamesPlayedIn": 2,
         "winShare": 0
       },
       "sae": {
@@ -558,16 +486,16 @@
       "lio": {
         "picks": 0,
         "event": 0,
-        "points": 1,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "points": 0,
+        "gamesPlayedIn": 0,
+        "winShare": null
       },
       "sae": {
         "picks": 0,
         "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "points": 1,
+        "gamesPlayedIn": 1,
+        "winShare": 0
       }
     },
     {
@@ -575,17 +503,17 @@
       "name": "Srebrenica and Dayton 1995",
       "lio": {
         "picks": 0,
-        "event": 0,
+        "event": 1,
         "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "gamesPlayedIn": 1,
+        "winShare": 0
       },
       "sae": {
         "picks": 0,
         "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "points": 1,
+        "gamesPlayedIn": 1,
+        "winShare": 0
       }
     },
     {
@@ -599,11 +527,11 @@
         "winShare": null
       },
       "sae": {
-        "picks": 0,
+        "picks": 1,
         "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "points": 1,
+        "gamesPlayedIn": 2,
+        "winShare": 0
       }
     },
     {
@@ -653,11 +581,11 @@
         "winShare": null
       },
       "sae": {
-        "picks": 1,
+        "picks": 0,
         "event": 0,
-        "points": 1,
-        "gamesPlayedIn": 2,
-        "winShare": 0
+        "points": 0,
+        "gamesPlayedIn": 0,
+        "winShare": null
       }
     },
     {
@@ -763,9 +691,9 @@
       "sae": {
         "picks": 0,
         "event": 0,
-        "points": 1,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "points": 0,
+        "gamesPlayedIn": 0,
+        "winShare": null
       }
     },
     {
@@ -815,11 +743,11 @@
         "winShare": null
       },
       "sae": {
-        "picks": 0,
+        "picks": 1,
         "event": 0,
         "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "gamesPlayedIn": 1,
+        "winShare": 0
       }
     },
     {
@@ -852,21 +780,21 @@
       },
       "sae": {
         "picks": 0,
-        "event": 0,
+        "event": 1,
         "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "gamesPlayedIn": 1,
+        "winShare": 0
       }
     },
     {
       "id": "e2-sae-003",
       "name": "Olympic Summer 2008",
       "lio": {
-        "picks": 1,
+        "picks": 0,
         "event": 0,
         "points": 0,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "gamesPlayedIn": 0,
+        "winShare": null
       },
       "sae": {
         "picks": 0,
@@ -952,18 +880,18 @@
       "id": "e2-sae-010",
       "name": "Peace Mission 2005",
       "lio": {
+        "picks": 1,
+        "event": 0,
+        "points": 1,
+        "gamesPlayedIn": 2,
+        "winShare": 0
+      },
+      "sae": {
         "picks": 0,
         "event": 0,
         "points": 0,
         "gamesPlayedIn": 0,
         "winShare": null
-      },
-      "sae": {
-        "picks": 0,
-        "event": 1,
-        "points": 0,
-        "gamesPlayedIn": 1,
-        "winShare": 0
       }
     },
     {
@@ -1025,10 +953,10 @@
       "name": "China Joins the WTO",
       "lio": {
         "picks": 0,
-        "event": 1,
+        "event": 0,
         "points": 0,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "gamesPlayedIn": 0,
+        "winShare": null
       },
       "sae": {
         "picks": 0,
@@ -1104,10 +1032,10 @@
       },
       "sae": {
         "picks": 0,
-        "event": 1,
+        "event": 0,
         "points": 0,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "gamesPlayedIn": 0,
+        "winShare": null
       }
     },
     {
@@ -1132,11 +1060,11 @@
       "id": "e2-neu-007",
       "name": "Kosovo Declares Independence",
       "lio": {
-        "picks": 0,
+        "picks": 1,
         "event": 0,
         "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "gamesPlayedIn": 1,
+        "winShare": 0
       },
       "sae": {
         "picks": 0,
@@ -1727,18 +1655,18 @@
     {
       "era": "era-1",
       "leftOut": false,
-      "cards": 33,
-      "averageCardsUsed": 14.5,
-      "shareUsed": 0.439,
-      "averageUses": 14.5
+      "cards": 29,
+      "averageCardsUsed": 15.5,
+      "shareUsed": 0.534,
+      "averageUses": 15.5
     },
     {
       "era": "era-2",
       "leftOut": false,
       "cards": 30,
-      "averageCardsUsed": 3.5,
-      "shareUsed": 0.117,
-      "averageUses": 3.5
+      "averageCardsUsed": 2.5,
+      "shareUsed": 0.083,
+      "averageUses": 2.5
     },
     {
       "era": "era-3",
@@ -1759,12 +1687,12 @@
     ],
     "rivalCards": {
       "lio": {
-        "points": 2,
+        "points": 1.5,
         "picks": 1.5
       },
       "sae": {
-        "points": 2,
-        "picks": 2.5
+        "points": 1.5,
+        "picks": 1.5
       }
     },
     "handsAtEraEnd": [
