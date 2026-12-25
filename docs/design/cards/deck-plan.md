@@ -123,6 +123,7 @@ is nothing to decide. Variables are `v` (an answer) and `d` (a draw); a second o
 | `marker "label"`                  | `{ "op": "marker", "label": "label" }`                                                                                                   |
 | `marker "label" lasting`          | `{ "op": "marker", "label": "label", "lasting": true }` (kept for the rest of the game)                                                  |
 | `spend lio 2`                     | `{ "op": "spendPoints", "side": "lio", "amount": 2 }`                                                                                    |
+| `escalate +1` / `escalate -1`     | `{ "op": "escalate", "by": 1 }` (or `-1`)                                                                                                |
 | `draw lio -> d`                   | `{ "op": "drawContingency", "side": "lio", "bind": "d" }`                                                                                |
 | `add d +1`                        | `{ "op": "addToNumber", "var": "d", "amount": 1 }`                                                                                       |
 | `if d >= 4 { A } else { B }`      | `{ "op": "if", "cond": { "op": "atLeast", "var": "d", "value": 4 }, "then": [A], "else": [B] }`                                          |
