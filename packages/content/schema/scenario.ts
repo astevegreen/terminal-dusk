@@ -11,13 +11,15 @@ const name = z.string().min(1);
 
 /**
  * A later era: its name, the turn it enters on, and the cards it shuffles into the draw pile. `extendsEra: true` when
- * its cards join the era in play, so the turn before it is not an era's end (the engine's EraEntry).
+ * its cards join the era in play, so the turn before it is not an era's end (the engine's EraEntry). `eraEvent` names
+ * the event that happens by itself as the era starts (eraEvent.ts): no card, so it is never among the cards.
  */
 const eraEntry = z.strictObject({
   era: name,
   turn: z.number(),
   cards: z.array(name).min(1),
   extendsEra: z.literal(true).exactOptional(),
+  eraEvent: name.exactOptional(),
 });
 
 /** One Contingency deck (a side's or the World deck): at least 3 cards, each a whole number, 1 or more. */
@@ -75,6 +77,23 @@ function checkHandSize(scenario: { playsPerTurn: number; handSize: number }, ctx
   }
 }
 
+type EventEntry = { cards: readonly string[]; extendsEra?: true | undefined; eraEvent?: string | undefined };
+
+/** Checks the eras' events: each named once, by an entry that starts a new era, and never listed as a card. */
+function checkEraEvents(scenario: { eras?: readonly EventEntry[] | undefined }, ctx: z.RefinementCtx): void {
+  const eras = scenario.eras ?? [];
+  const cards = new Set(eras.flatMap((entry) => entry.cards));
+  const used = new Set<string>();
+  eras.forEach(({ eraEvent, extendsEra }, i) => {
+    if (eraEvent === undefined) return;
+    const refuse = (message: string): void => ctx.addIssue({ code: "custom", path: ["eras", i, "eraEvent"], message });
+    if (extendsEra === true) refuse("An era that adds to the era in play can't have an event.");
+    if (cards.has(eraEvent)) refuse(`${eraEvent} is listed as a card; an era's event is never in a deck.`);
+    if (used.has(eraEvent)) refuse(`Two eras have the event ${eraEvent}.`);
+    used.add(eraEvent);
+  });
+}
+
 type EraShape = {
   firstEra?: string | undefined;
   eras?: readonly { era: string }[] | undefined;
@@ -128,6 +147,7 @@ export const scenarioSchema = z
   })
   .superRefine(checkEras)
   .superRefine(checkEraNames)
+  .superRefine(checkEraEvents)
   .superRefine(checkHandSize);
 
 /** A scenario as it reads from its file. */
