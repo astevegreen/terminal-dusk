@@ -2,7 +2,7 @@
 // "Log should go from top to bottom, not bottom to top." Run at both configured sizes in the six-region game.
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { answerOnce, decisionOrGameOver, gameOverLine } from "./answer.ts";
+import { answerOnce, closeOpeningPanel, decisionOrGameOver, gameOverLine } from "./answer.ts";
 import { logButton } from "./menu.ts";
 import { startSixRegionGame } from "./start.ts";
 
@@ -12,15 +12,19 @@ const atBottom = (page: Page): Promise<boolean> =>
     .getByTestId("log")
     .evaluate((box) => box.scrollHeight > box.clientHeight && box.scrollHeight - box.scrollTop - box.clientHeight <= 2);
 
-/** Plays on until the log is longer than the drawer is tall. */
+/**
+ * Plays on until the log is longer than the drawer is tall and the rival has finished moving. A new decision closes the
+ * log drawer (drawerControl.ts), so a log opened while one is still on its way can close before it is read.
+ */
 async function playUntilLogScrolls(page: Page): Promise<void> {
   const over = gameOverLine(page);
   for (let step = 0; step < 150; step++) {
-    if ((await items(page).count()) >= 40) return;
     await decisionOrGameOver(page);
-    if (await over.isVisible()) break;
+    if ((await items(page).count()) >= 40 || (await over.isVisible())) break;
     await answerOnce(page);
   }
+  // The lead cards panel, when it shows, lies over the hand and its Log button.
+  await closeOpeningPanel(page);
 }
 
 test.setTimeout(120_000);
