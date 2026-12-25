@@ -71,7 +71,8 @@ export const polled = (frames: readonly Frame[], size: number): Frame[] => {
   let steps = 0;
   for (const frame of frames) {
     events = [...events, ...frame.events];
-    if (++steps < size && frame.decision === null) continue;
+    // The game's last steps come in a last poll, however few they are.
+    if (++steps < size && frame.decision === null && frame !== frames.at(-1)) continue;
     polls.push({ ...frame, events });
     [events, steps] = [[], 0];
   }

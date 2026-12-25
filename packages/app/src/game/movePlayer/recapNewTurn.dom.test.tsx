@@ -149,6 +149,15 @@ describe.each(["lio", "sae"] as const)("the recap when new lead cards are shown 
     expect(recap()).toBeNull();
   });
 
+  it("never shows a side its own move as the rival's when the developer's hot-seat view changes sides", async () => {
+    const from = await withRecap(viewer);
+    expect(recap()).not.toBeNull();
+    // Test mode hands the same screen the same step, seen by the side whose move the recap told.
+    await render(screenAt(speedAt("normal"), { ...from, viewer: other(viewer) }));
+    expect(recap()).toBeNull();
+    expect(page.querySelector('[aria-label="Show the move again"]')).toBeNull();
+  });
+
   it("does not bring the old recap back when the developer's hot-seat view changes sides", async () => {
     const from = await withRecap(viewer);
     const old = recap()!;

@@ -120,10 +120,10 @@ describe("the recap of a fixed change of influence", () => {
     ]);
   });
 
-  it("calls a change by a lead card's later reaction no lead, in the frame that revealed it", () => {
+  it("tells a change by a lead card's later reaction as its reaction, not its lead, in the frame that revealed it", () => {
     const fired: GameEvent = { kind: "triggerFired", visibility: "public", source: "s1", hook: "cardPlayed" };
     const events = [revealed("s1", "l1"), played("l2"), fired, theirs];
-    expect(recap({}, { events, plays: 1 })).toBeNull();
+    expect(recap({}, { events, plays: 1 })).toEqual(["S1's reaction.", "SAE gained 2 influence in Cedaria."]);
   });
 
   it("gives a change before the second lead's points to that lead, not to the one before it", () => {

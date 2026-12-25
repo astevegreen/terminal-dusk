@@ -99,7 +99,8 @@ const rivalMoved = (event: GameEvent, viewer: Side): boolean => {
  */
 export function ownPlayAfter(own: boolean, frame: Frame): boolean {
   const { events, viewer } = frame;
-  if (viewer === "spectator") return false;
+  // No card is played in the opening, so what the rival places there is in no play of the viewer's.
+  if (viewer === "spectator" || frame.view.public.opening !== undefined) return false;
   let now = own;
   for (const event of events) {
     if (event.kind === "openingRevealed") now = event.picks[0]?.by === viewer;
@@ -111,6 +112,18 @@ export function ownPlayAfter(own: boolean, frame: Frame): boolean {
   if (lead !== viewer) return false;
   // The rival's lead card can end in the frame the viewer's starts in: what the frame shows is then still the rival's.
   return now || !events.some((event) => rivalMoved(event, viewer));
+}
+
+/**
+ * Whether a screen that opens on `frame` (a reload, another viewer) may be in the viewer's own play, before events say
+ * more (ownPlayAfter): not when the view names the rival as who played the card in play, or, where it names nobody (a
+ * card played for its points), when the game waits on the rival alone.
+ */
+export function openedInOwnPlay({ viewer, view }: Frame): boolean {
+  const { inPlayBy, pending } = view.public;
+  const player = inPlayBy[0];
+  if (player !== undefined && player !== null) return player === viewer;
+  return pending.length === 0 || pending.some((decision) => decision.side === viewer);
 }
 
 /** Whether `event` is an era's event starting (#1106), or a change it made itself, which no side did. */
