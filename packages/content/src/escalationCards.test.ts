@@ -5,14 +5,14 @@
 // leaves the treaty. The new Era 1 cards (#1106) say where their move sits: Budapest Memorandum lowers it only when
 // SAE honours the assurances; Taiwan Strait Crisis raises it first; Korean Nuclear Crisis lowers it on a deal and
 // raises it without one; Embassy Bombings records its tag after raising it; Desert Storm Coalition raises it before
-// its slowing of SAE; Oslo Accords lowers it only when SAE does not back the spoilers.
+// its slowing of SAE; Second Chechen War raises it before its tag; Oslo Accords lowers it only when SAE does not back the spoilers.
 import type { Step } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { FIRST_DECK_CARDS } from "./firstDeckRules.ts";
 
 const RAISE = [
   "e1-lio-006", // Desert Storm Coalition (before its slowing of SAE)
-  "e1-sae-004", // Second Chechen War
+  "e1-sae-004", // Second Chechen War (before its tag)
   "e1-sae-007", // Taiwan Strait Crisis (its first step)
   "e1-neu-011", // Embassy Bombings (before its tag)
   "e2-lio-004", // ABM Treaty Withdrawal (only if LIO leaves the treaty)
@@ -36,6 +36,7 @@ const LOWER = [
 const EITHER_WAY = "e1-sae-014";
 /** The cards whose move is a step of the whole effect but not the last one, by where that step stands. */
 const ELSEWHERE: Readonly<Record<string, number>> = {
+  "e1-sae-004": -2,
   "e1-sae-007": 0,
   "e1-neu-011": -2,
   "e1-lio-006": -2,
@@ -86,11 +87,13 @@ describe("the nineteen cards that move Escalation", () => {
     for (const id of LAST) expect(effect(id).at(-1)).toEqual(escalates(effect(id))[0]);
   });
 
-  it("Taiwan Strait Crisis raises it first, Embassy Bombings and Desert Storm before their last step", () => {
+  it("Taiwan Strait Crisis raises it first; the Chechen War, the Bombings and Desert Storm before their last step", () => {
     for (const [id, at] of Object.entries(ELSEWHERE)) {
       expect(effect(id).at(at), id).toEqual({ op: "escalate", by: 1 });
     }
-    expect(effect("e1-neu-011").at(-1)).toMatchObject({ op: "marker", lasting: true });
+    for (const id of ["e1-sae-004", "e1-neu-011"]) {
+      expect(effect(id).at(-1), id).toMatchObject({ op: "marker", lasting: true });
+    }
     expect(effect("e1-lio-006").at(-1)).toMatchObject({ op: "if", cond: { op: "playedBy", side: "lio" } });
   });
 
@@ -151,6 +154,7 @@ describe("the nineteen cards that move Escalation", () => {
 
   it("the cards that raise it before their last step say it in that place", () => {
     expect(card("e1-sae-007").text.rules.startsWith("Raise Escalation by 1. ")).toBe(true);
+    expect(card("e1-sae-004").text.rules).toContain(". Raise Escalation by 1. Lasting: Second Chechen War.");
     expect(card("e1-neu-011").text.rules).toContain(". Raise Escalation by 1. Lasting: Embassy Bombings.");
     expect(card("e1-lio-006").text.rules).toContain(". Raise Escalation by 1. If LIO played this card, ");
   });

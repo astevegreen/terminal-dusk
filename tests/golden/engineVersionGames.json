@@ -496,12 +496,12 @@
       "ops": 3,
       "affiliation": "sae",
       "effect": [
-        { "op": "spendPoints", "side": "sae", "amount": 2 },
         {
-          "op": "trigger",
-          "hook": "turnEnd",
-          "do": [{ "op": "spendPoints", "side": "sae", "amount": 1 }],
-          "duration": { "kind": "turnEnd" }
+          "op": "spendPoints",
+          "side": "sae",
+          "amount": 4,
+          "in": { "countries": ["kazakhstan", "kyrgyzstan", "tajikistan", "pakistan", "india"] },
+          "placeOnly": true
         }
       ]
     },

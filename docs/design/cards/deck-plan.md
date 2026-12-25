@@ -269,8 +269,8 @@ Counts in this section are the plan's, from before the owner removed 18 cards; t
   place, Hong Kong Handover, Big Bang Enlargement, Olympic Summer 2008, Full-Scale Invasion) and the Ops 3 one-siders (Second Chechen
   War, Invasion of Iraq, Crimea, Belt and Road, Syrian Intervention, Chip Chokepoint). A rival holding one
   must weigh 3-4 Ops now against 2-3 points and a modifier for the other side.
-- Hold cards (pay again at turn end, so play them while the turn is young): Mogadishu, Shanghai Five,
-  Euro Cash, Petrocaribe, IPCC, Natanz, Crimea, Syria, AUKUS, Private Constellation, Migration 2015.
+- Hold cards (pay again at turn end, so play them while the turn is young): Mogadishu, Euro Cash, Petrocaribe,
+  IPCC, Natanz, Crimea, Syria, AUKUS, Private Constellation, Migration 2015.
   Some hand the _rival_ the turn-end point (Petrocaribe): good now, a cost later, the "hold or dump" decision.
 - Early cards / openers (event only, best as the secret lead card): Primakov, ISS, Article 5,
   Montes, Munich Speech, September 11, Fall of Kabul, Neptune Spear.

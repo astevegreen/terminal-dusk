@@ -5,4 +5,4 @@
 // (docs/workflow.md, "Releasing a rules change"). New steps no card uses yet leave it as it is.
 
 /** How the rules behave, as 12 hex characters. Change it only to the value the golden test prints. */
-export const ENGINE_VERSION = "27e157bc066e";
+export const ENGINE_VERSION = "440acb677c16";
