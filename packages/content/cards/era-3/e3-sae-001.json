@@ -4,29 +4,15 @@
   "ops": 2,
   "affiliation": "sae",
   "effect": [
-    {
-      "op": "modifier",
-      "mod": {
-        "hook": "opsValue",
-        "side": "both",
-        "add": -1,
-        "min": 1
-      },
-      "duration": {
-        "kind": "turnEnd"
-      }
-    },
-    {
-      "op": "spendPoints",
-      "side": "sae",
-      "amount": 1
-    }
+    { "op": "moveScore", "towards": "sae", "by": 1 },
+    { "op": "removeInfluence", "side": "lio", "country": "germany", "amount": 2 },
+    { "op": "spendPoints", "side": "sae", "amount": 1, "placeOnly": true }
   ],
   "text": {
-    "name": "Global Financial Crisis",
-    "rules": "For the rest of this turn, each spend by either side is worth 1 less (never below 1). SAE spends 1 point on actions.",
-    "playerText": "Each side gets 1 point fewer each time it spends points this turn (never below 1). Then SAE gets 1 point to use.",
-    "history": "Lehman Brothers filed for bankruptcy on 15 September 2008, the largest in US history, and the first G20 leaders' summit met in Washington in November 2008 to coordinate the response.",
+    "name": "Global Financial Crisis 2008",
+    "rules": "Move the score track 1 step towards SAE. Remove 2 LIO influence from Germany. SAE spends 1 point placing influence.",
+    "playerText": "The score moves 1 towards SAE. LIO loses 2 influence in Germany (or all it has). SAE gets 1 point for placing influence.",
+    "history": "Lehman Brothers went bankrupt on 15 September 2008, the largest bankruptcy in US history. World trade shrank in 2009. China announced a spending plan of 4 trillion yuan in November 2008 and kept growing.",
     "art": "art/e3-sae-001"
   }
 }

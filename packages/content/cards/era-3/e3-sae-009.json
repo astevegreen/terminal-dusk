@@ -4,44 +4,22 @@
   "ops": 2,
   "affiliation": "sae",
   "effect": [
-    {
-      "op": "spendPoints",
-      "side": "sae",
-      "amount": 2
-    },
-    {
-      "op": "choose",
-      "who": "lio",
-      "decision": {
-        "kind": "yesNo"
-      },
-      "bind": "v"
-    },
+    { "op": "choose", "who": "sae", "decision": { "kind": "yesNo" }, "bind": "v" },
     {
       "op": "if",
-      "cond": {
-        "op": "yes",
-        "var": "v"
-      },
-      "then": [
-        {
-          "op": "spendPoints",
-          "side": "lio",
-          "amount": 1
-        },
-        {
-          "op": "spendPoints",
-          "side": "sae",
-          "amount": 1
-        }
+      "cond": { "op": "yes", "var": "v" },
+      "then": [{ "op": "addInfluence", "side": "sae", "country": "south-africa", "amount": 3 }],
+      "else": [
+        { "op": "addInfluence", "side": "sae", "country": "brazil", "amount": 2 },
+        { "op": "addInfluence", "side": "sae", "country": "india", "amount": 1 }
       ]
     }
   ],
   "text": {
-    "name": "Parallel Plumbing",
-    "rules": "SAE spends 2 points on one action. LIO chooses: Join the bank? If yes, LIO spends 1 point on actions, then SAE spends 1 point on actions; if no, nothing happens.",
-    "playerText": "SAE gets 2 points to use on one action. Then LIO chooses whether to join the bank. Yes: LIO gets 1 point to use, then SAE gets 1 more point to use. No: nothing more happens.",
-    "history": "Brazil, Russia, India and China held their first BRIC summit in Yekaterinburg on 16 June 2009; the China-led Asian Infrastructure Investment Bank opened on 16 January 2016 with 57 founding members, and China has built its own cross-border payment system.",
+    "name": "BRICS 2009",
+    "rules": "SAE chooses: Bring South Africa in? If yes, add 3 SAE influence in South Africa; if no, add 2 SAE influence in Brazil, then add 1 SAE influence in India.",
+    "playerText": "SAE chooses whether to bring South Africa in. Yes: SAE adds 3 influence in South Africa. No: SAE adds 2 influence in Brazil and 1 in India.",
+    "history": "The first summit met in Yekaterinburg, Russia, on 16 June 2009, and South Africa joined at the end of 2010. In 2009 China had also passed the United States as the biggest buyer of Brazil's goods. In 2014 the five agreed to set up their own development bank, based in Shanghai.",
     "art": "art/e3-sae-009"
   }
 }

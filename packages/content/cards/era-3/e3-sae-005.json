@@ -4,34 +4,23 @@
   "ops": 1,
   "affiliation": "sae",
   "effect": [
+    { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
     {
-      "op": "revealHand",
-      "side": "lio"
-    },
-    {
-      "op": "trigger",
-      "hook": "cardPlayed",
-      "filter": {
-        "op": "playedBy",
-        "side": "lio"
-      },
-      "do": [
-        {
-          "op": "spendPoints",
-          "side": "sae",
-          "amount": 1
-        }
-      ],
-      "duration": {
-        "kind": "turnEnd"
-      }
+      "op": "if",
+      "cond": { "op": "yes", "var": "v" },
+      "then": [{ "op": "spendPoints", "side": "sae", "amount": 2, "placeOnly": true }],
+      "else": [
+        { "op": "revealHand", "side": "lio" },
+        { "op": "removeInfluence", "side": "lio", "country": "germany", "amount": 1 },
+        { "op": "addInfluence", "side": "sae", "country": "brazil", "amount": 2 }
+      ]
     }
   ],
   "text": {
-    "name": "The Leaks",
-    "rules": "LIO's hand is shown to SAE. After each later card LIO plays this turn, SAE spends 1 point on actions.",
-    "playerText": "SAE sees LIO's hand. SAE gets 1 point to use after each later card LIO plays this turn.",
-    "history": "WikiLeaks began publishing some 250,000 US diplomatic cables on 28 November 2010; in June 2013 documents leaked by Edward Snowden revealed large-scale US surveillance programmes.",
+    "name": "The Leaks 2010-13",
+    "rules": "LIO chooses: Rein in the surveillance? If yes, SAE spends 2 points placing influence; if no, LIO's hand is shown to SAE, then remove 1 LIO influence from Germany, then add 2 SAE influence in Brazil.",
+    "playerText": "LIO chooses whether to rein in its surveillance. Yes: SAE gets 2 points for placing influence. No: SAE sees LIO's hand, LIO loses 1 influence in Germany, and SAE adds 2 in Brazil.",
+    "history": "From 28 November 2010 a website published US diplomatic cables. In June 2013 a former contractor exposed large US surveillance programmes. Reports that the leaders of Germany and Brazil had been spied on caused anger, and Brazil's president called off a state visit.",
     "art": "art/e3-sae-005"
   }
 }

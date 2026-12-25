@@ -4,53 +4,24 @@
   "ops": 2,
   "affiliation": "sae",
   "effect": [
-    {
-      "op": "choose",
-      "who": "lio",
-      "decision": {
-        "kind": "yesNo"
-      },
-      "bind": "v"
-    },
+    { "op": "moveScore", "towards": "sae", "by": 1 },
+    { "op": "addInfluence", "side": "sae", "country": "greece", "amount": 3 },
+    { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
     {
       "op": "if",
-      "cond": {
-        "op": "yes",
-        "var": "v"
-      },
+      "cond": { "op": "yes", "var": "v" },
       "then": [
-        {
-          "op": "spendPoints",
-          "side": "lio",
-          "amount": 1
-        },
-        {
-          "op": "modifier",
-          "mod": {
-            "hook": "opsValue",
-            "side": "lio",
-            "add": -1,
-            "min": 1
-          },
-          "duration": {
-            "kind": "turnEnd"
-          }
-        }
+        { "op": "addInfluence", "side": "lio", "country": "greece", "amount": 3 },
+        { "op": "spendPoints", "side": "sae", "amount": 1, "placeOnly": true }
       ],
-      "else": [
-        {
-          "op": "spendPoints",
-          "side": "sae",
-          "amount": 2
-        }
-      ]
+      "else": [{ "op": "spendPoints", "side": "lio", "amount": 1 }]
     }
   ],
   "text": {
-    "name": "Eurozone Crisis",
-    "rules": "LIO chooses: Bail out Greece? If yes, LIO spends 1 point on actions, then for the rest of this turn, each spend by LIO is worth 1 less (never below 1); if no, SAE spends 2 points on one action.",
-    "playerText": "LIO chooses whether to bail out Greece. Yes: LIO gets 1 point to use. After that, LIO gets 1 point fewer each time it spends points this turn (never below 1). No: SAE gets 2 points to use on one action.",
-    "history": "Greece agreed its first €110 billion bailout from eurozone countries and the IMF on 3 May 2010; in 2016 China's COSCO bought a 67 per cent stake in the Piraeus Port Authority.",
+    "name": "Eurozone Crisis 2010",
+    "rules": "Move the score track 1 step towards SAE. Add 3 SAE influence in Greece. LIO chooses: Bail Greece out? If yes, add 3 LIO influence in Greece, then SAE spends 1 point placing influence; if no, LIO spends 1 point on actions.",
+    "playerText": "The score moves 1 towards SAE, and SAE adds 3 influence in Greece. Then LIO chooses whether to bail Greece out. Yes: LIO adds 3 influence in Greece, and SAE gets 1 point for placing influence. No: LIO gets 1 point to use.",
+    "history": "Greece agreed its first bailout, of 110 billion euros, with eurozone countries and the IMF in May 2010. In 2016 the Chinese shipping company COSCO agreed to buy, in two steps, 67 per cent of the company that runs the port of Piraeus.",
     "art": "art/e3-sae-013"
   }
 }
