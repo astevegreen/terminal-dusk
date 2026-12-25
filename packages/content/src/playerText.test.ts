@@ -70,6 +70,7 @@ const READ_AS: Readonly<Record<string, readonly (readonly [said: string, read: s
     [", then gets 3 points", " and gets 3 points"],
     ["3 points to place in the same way", "3 points for placing influence in the same way"],
   ],
+  "e2-neu-009": [["A side that didn't gets", "the side that did not gets"]],
 };
 
 const text = (card: Card): string =>
@@ -147,6 +148,7 @@ describe("the cards' player text (#917)", () => {
     "e3-neu-002": [1, 1, 1, 1, 2], // each side's closing, opening and rival spends
     "e3-neu-009": [1, 1], // "that side gets 1 point" and "its rival gets 1 point", for each of the two sides
     "e2-sae-014": [3], // one spend of 3 for each of the two tags: "(3 if ... or ... is lasting)"
+    "e2-neu-009": [1], // "a side that didn't gets 1 point", for either side
   };
 
   it("names exactly the amounts of points its effect can spend, spend by spend, as 'N point(s)'", () => {
@@ -369,14 +371,21 @@ describe("the cards' player text (#917)", () => {
   // Rwandan Genocide asks both sides and gives neither points (#1106): each side that helps adds influence.
   const ASKS_BOTH_NO_POINTS: readonly string[] = ["e1-neu-001"];
   const LARGER_SWING = /\b(?:LIO|SAE) gets \d+ points fewer each time instead/g;
+  // Natanz Revealed asks both sides, and only SAE can get a point from it, so its approved words name SAE (#1106).
+  const ASKS_BOTH_ONE_SPENDER: Readonly<Record<string, { side: "lio" | "sae"; said: string }>> = {
+    "e2-neu-006": { side: "sae", said: "Only LIO does: SAE gets 1 point to use." },
+  };
   it("names the spenders of a card that asks both sides by role, and its effect makes both sides spend", () => {
     const ROLE = /that side|its rival|each side|the other|the side that|\ba backer\b|\bit gets/;
     for (const card of DONE.filter((c) => stepsOf(c, "choose").some((step) => step.who === "both"))) {
       const spenders = new Set(stepsOf(card, "spendPoints").map((step) => step.side));
-      expect([...spenders].sort(), card.id).toEqual(ASKS_BOTH_NO_POINTS.includes(card.id) ? [] : ["lio", "sae"]);
-      expect(text(card), card.id).toMatch(ROLE);
+      const one = ASKS_BOTH_ONE_SPENDER[card.id];
+      const both = ASKS_BOTH_NO_POINTS.includes(card.id) ? [] : ["lio", "sae"];
+      expect([...spenders].sort(), card.id).toEqual(one === undefined ? both : [one.side]);
+      expect(text(card), card.id).toMatch(one === undefined ? ROLE : one.said);
       // Without points to give, such a card names LIO only for its larger swing, "LIO gets 2 points fewer ... instead".
-      const said = ASKS_BOTH_NO_POINTS.includes(card.id) ? text(card).replace(LARGER_SWING, "") : text(card);
+      let said = ASKS_BOTH_NO_POINTS.includes(card.id) ? text(card).replace(LARGER_SWING, "") : text(card);
+      said = said.replace(one?.said ?? "", "");
       expect(said, card.id).not.toMatch(/\b(?:LIO|SAE)(?:, then (?:LIO|SAE),)? gets\b/);
     }
   });

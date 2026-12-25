@@ -304,3 +304,7 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   yet", though the same bullet goes on to say that this was lifted; reword it. [25 Dec 2026, #1307]
 - `e1-neu-010.test.ts` sets its draws by editing the scenario (`withDecks`); the six-region helper's `draws` option
   now does that. [25 Dec 2026, #1307]
+- Three score-card paths are only checked from the card files, not played: Colour Revolutions' Ukraine and
+  Kyrgyzstan spends (`e2-lio-015.test.ts`), Olympic Summer's one-per-country limit when LIO plays it
+  (`e2-sae-003.test.ts`), and Iraq's informant draw when LIO plays it (`e2-sae-001.test.ts`). [25 Dec 2026, #1322,
+  agy's notes]

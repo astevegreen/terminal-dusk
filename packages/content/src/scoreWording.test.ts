@@ -65,14 +65,37 @@ const READ_AS: Readonly<Record<string, readonly [said: string, read: string]>> =
   "e2-sae-001": ["the score moves 2 to SAE", "the score moves 2 towards SAE"],
 };
 
+/**
+ * One card's approved sentence that says its move under words of its own, which the check can't tie to a branch: Natanz
+ * Revealed's "Both do:" (#1106). It comes with the move it says, and the card's own tests play each branch.
+ */
+const OWN_WORDS: Readonly<Record<string, { said: string; move: Step }>> = {
+  "e2-neu-006": { said: "Both do: the score moves 1 towards LIO.", move: score("lio") },
+};
+
+/** Every move of the score anywhere in `value` (a card's effect). */
+const movesIn = (value: unknown): unknown[] => {
+  if (value === null || typeof value !== "object") return [];
+  if ((value as { op?: unknown }).op === "moveScore") return [value];
+  return Object.values(value).flatMap(movesIn);
+};
+
 describe("the words of a move of the score", () => {
   it("every card of the game says each move its effect makes, and no other", () => {
     for (const c of FIRST_DECK_CARDS) {
-      const [said, read] = READ_AS[c.id] ?? ["", ""];
-      expect(
-        wrongScore({ ...c, text: { ...c.text, playerText: c.text.playerText?.replace(said, read) } }),
-        c.id,
-      ).toEqual([]);
+      const own = OWN_WORDS[c.id];
+      const [said, read] = own === undefined ? (READ_AS[c.id] ?? ["", ""]) : [own.said, ""];
+      const found = wrongScore({ ...c, text: { ...c.text, playerText: c.text.playerText?.replace(said, read) } });
+      // Without its own approved sentence, only that sentence's move is missing: no other claim passes.
+      expect(own === undefined ? found : found.filter((wrong) => wrong !== "player: missing"), c.id).toEqual([]);
+    }
+  });
+
+  it("the cards that say a move under words of their own say them whole, and make just that move", () => {
+    for (const [id, { said, move }] of Object.entries(OWN_WORDS)) {
+      const card = FIRST_DECK_CARDS.find((c) => c.id === id)!;
+      expect(card.text.playerText, id).toContain(said);
+      expect(movesIn(card.effect), id).toEqual([move]);
     }
   });
 

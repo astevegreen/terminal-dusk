@@ -26,6 +26,8 @@ export type SixRegionOptions = {
   lioPlaysForPoints?: true;
   /** LIO holds the card and picks it as its lead card: the other way LIO plays a card of SAE's. */
   lioLeadsWith?: true;
+  /** The side that plays a neutral card under test for its event. Default: LIO. Only for neutral cards. */
+  playedBy?: Side;
   /** What SAE's other cards are worth, so each of its spends for points. Default: 2. */
   saeOps?: 1;
   /** Gives both sides Resilient institutions, once a turn (docs/design/sides.md), as playCard does. */
@@ -140,14 +142,22 @@ function answerText(value: AnswerValue): string {
 
 const SPENDING: ReadonlySet<string> = new Set(["chooseAction", "placeInfluence", "realign"]);
 
-/** Plays card file `file`: the story from the moment the last turn's lead cards are in, and the card's offers. */
-function play(file: unknown, options: SixRegionOptions): { events: GameEvent[]; offers: Offer[] } {
+/** LIO's uses of Resilient institutions so far, when these events set a draw aside. */
+function usesAfter(events: readonly GameEvent[], lio: unknown): number | undefined {
+  return events.some((e) => e.kind === "abilityRedraw") ? (lio as { used: number }).used : undefined;
+}
+
+/**
+ * Plays card file `file`: the story from the moment the last turn's lead cards are in, the card's offers, and how many
+ * times LIO had used Resilient institutions this turn once it last set a draw aside.
+ */
+function play(file: unknown, options: SixRegionOptions) {
   const def = cardDef(cardSchema.parse(file));
   let forPoints: Side | undefined;
   if (options.saePlaysForPoints) forPoints = "sae";
   if (options.lioPlaysForPoints) forPoints = "lio";
   const leader: Side | undefined = options.lioLeadsWith ? "lio" : undefined;
-  const player: Side = leader ?? forPoints ?? ownerOf(def);
+  const player: Side = leader ?? forPoints ?? options.playedBy ?? ownerOf(def);
   const earlier = earlierCards(options.before ?? [], def);
   const game = start(
     def,
@@ -159,6 +169,7 @@ function play(file: unknown, options: SixRegionOptions): { events: GameEvent[]; 
   let { state } = game;
   const events: GameEvent[] = [];
   const offers: Offer[] = [];
+  let redrawsUsed = 0;
   let playedIn = 0; // The latest turn whose card (an earlier one, or the card under test) has been played.
   let watching = false; // The card under test was the latest play.
   /** This turn's card, who plays it and how: an earlier card, or in the last turn the card under test. */
@@ -215,9 +226,10 @@ function play(file: unknown, options: SixRegionOptions): { events: GameEvent[]; 
     // Both lead cards are in: what follows, a lead card's own event too, is the story.
     if (decision.kind === "chooseCard" && side === "sae") events.length = 0;
     events.push(...applied.value.events);
+    redrawsUsed = usesAfter(applied.value.events, state.public.abilities?.lio) ?? redrawsUsed;
   }
   if (playedIn !== earlier.length + 1) throw new Error(`${def.id} was never played`);
-  return { events, offers };
+  return { events, offers, redrawsUsed };
 }
 
 /** Plays card file `file` and returns the story from the moment the last turn's lead cards are in. */
@@ -228,6 +240,11 @@ export function playOnSixRegionMap(file: unknown, options: SixRegionOptions = {}
 /** Every event of the card's play, from the moment the last turn's lead cards are in to the turn's end. */
 export function eventsOnSixRegionMap(file: unknown, options: SixRegionOptions = {}): GameEvent[] {
   return play(file, options).events;
+}
+
+/** LIO's uses of Resilient institutions in the card's turn, read just after the latest draw it set aside. */
+export function redrawsUsedOnSixRegionMap(file: unknown, options: SixRegionOptions): number {
+  return play(file, options).redrawsUsed;
 }
 
 /** What each spending decision of the card's play offers, in order (of a points play too, when a rival plays it). */

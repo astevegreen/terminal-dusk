@@ -51,6 +51,8 @@ Owner, 11 Dec 2026, in chat (docs/proposals/opening-placement.md quotes each ans
    has made **2 plays** (owner, 21 Nov 2026: docs/proposals/era-lengths.md, question 2). LIO plays
    first in every turn, so the order is LIO, SAE, LIO, SAE. A side holding the tech race's Hypersonics step then
    makes one extra play (docs/design/tech-race.md).
+7. **End of the turn.** What a card does "at the end of the turn" comes before the regions score on an era's last
+   turn (as Olympic Summer's approved entry in docs/design/cards/era-2.md counts it: "just before the regions score").
 
 ## Refilling hands
 

@@ -1,0 +1,73 @@
+{
+  "id": "e2-neu-009",
+  "era": "era-2",
+  "ops": 2,
+  "affiliation": "neutral",
+  "effect": [
+    { "op": "choose", "who": "both", "decision": { "kind": "yesNo" }, "bind": "v" },
+    {
+      "op": "if",
+      "cond": { "op": "yes", "var": "v", "side": "lio" },
+      "then": [
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v", "side": "sae" },
+          "then": [{ "op": "escalate", "by": -1 }]
+        }
+      ]
+    },
+    {
+      "op": "if",
+      "cond": { "op": "yes", "var": "v", "side": "lio" },
+      "then": [{ "op": "addInfluence", "side": "lio", "country": "pakistan", "amount": 2 }],
+      "else": [
+        {
+          "op": "spendPoints",
+          "side": "lio",
+          "amount": 1,
+          "in": {
+            "regions": [
+              "americas",
+              "europe",
+              "eastern-europe-central-asia",
+              "middle-east-north-africa",
+              "sub-saharan-africa"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "op": "if",
+      "cond": { "op": "yes", "var": "v", "side": "sae" },
+      "then": [{ "op": "addInfluence", "side": "sae", "country": "pakistan", "amount": 2 }],
+      "else": [
+        {
+          "op": "spendPoints",
+          "side": "sae",
+          "amount": 1,
+          "in": {
+            "regions": [
+              "americas",
+              "europe",
+              "eastern-europe-central-asia",
+              "middle-east-north-africa",
+              "sub-saharan-africa"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "text": {
+    "name": "Mumbai Attacks 2008",
+    "rules": "Each side chooses: Send an envoy? If LIO says yes, (if SAE says yes, lower Escalation by 1). If LIO says yes, add 2 LIO influence in Pakistan; otherwise, LIO spends 1 point on actions in the Americas, Europe, Eastern Europe and Central Asia, Middle East and North Africa or Sub-Saharan Africa. If SAE says yes, add 2 SAE influence in Pakistan; otherwise, SAE spends 1 point on actions in the Americas, Europe, Eastern Europe and Central Asia, Middle East and North Africa or Sub-Saharan Africa.",
+    "playerText": "Both sides secretly choose whether to send an envoy to Pakistan. If both do, Escalation drops by 1. Then, LIO first, a side that sent one adds 2 influence there. A side that didn't gets 1 point to use outside East and South Asia.",
+    "answers": {
+      "yes": "If {rival} says yes too, Escalation drops by 1. Either way, {side} adds 2 influence in Pakistan.",
+      "no": "{side} spends 1 point on actions outside East and South Asia."
+    },
+    "history": "From 26 to 29 November 2008 ten gunmen from Lashkar-e-Taiba, a group based in Pakistan, attacked Mumbai and killed 166 people. India did not strike back. American and Chinese envoys travelled to the region in December to calm both governments.",
+    "art": "art/e2-neu-009"
+  }
+}

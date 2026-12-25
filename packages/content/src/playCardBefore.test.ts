@@ -6,7 +6,9 @@ import { playCard } from "./test/playCard.ts";
 describe("playCard with cards played before the card under test", () => {
   it("plays the earlier card in its own turn, so its turn-end effects stay out of the story", () => {
     // Arrest of Aldrich Ames sets a turn-end trigger; none of it shows in the later card's story.
-    expect(playCard("e2-neu-007", { before: ["e1-lio-010"] })).toEqual(playCard("e2-neu-007"));
+    const recognises = { lio: true };
+    const after = playCard("e2-neu-007", { before: ["e1-lio-010"], yes: recognises });
+    expect(after).toEqual(playCard("e2-neu-007", { yes: recognises }));
   });
 
   // Rwandan Genocide asks both sides whether to send help, and only a side that helps counts less (#1106).

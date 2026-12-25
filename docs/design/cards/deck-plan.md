@@ -11,8 +11,8 @@ cards, and it wins where this file differs. This file describes the deck as it p
 
 - [overhaul.md](overhaul.md): the card overhaul's answers, new roster and rules (24 Dec 2026)
 - [overhaul-era-1.md](overhaul-era-1.md): the overhaul's Era 1 approval, yardstick and points tally; all 29 cards are built
-- [overhaul-era-2.md](overhaul-era-2.md): the overhaul's 29 Era 2 cards, approved, 25 of them built, and September 11,
-  built as the event that starts the era
+- [overhaul-era-2.md](overhaul-era-2.md): the overhaul's Era 2 approval, yardstick and points tally, and September 11,
+  the event that starts the era; all 29 cards are built
 - [overhaul-era-3.md](overhaul-era-3.md): the overhaul's 31 Era 3 cards, approved and not built yet
 - [overhaul-future.md](overhaul-future.md): the overhaul's six future cards, approved and not built yet
 - [era-1.md](era-1.md): 29 cards, 1991 to 9/11
@@ -147,7 +147,7 @@ is nothing to decide. Variables are `v` (an answer) and `d` (a draw); a second o
 
 Steps separated by `;` are listed in order in `effect`. Braces nest.
 
-A `spend` may carry limits after its amount, in this order (#1106; no card uses one yet), for example
+A `spend` may carry limits after its amount, in this order (#1106), for example
 `spend lio 2 in countries(poland, ukraine) place only once per country flat cost`:
 
 - `in regions(europe, americas)`: `"in": { "regions": ["europe", "americas"] }`. The points go only to countries of
@@ -273,7 +273,7 @@ Counts in this section are the plan's, from before the owner removed 18 cards; t
   place, Hong Kong Handover, Big Bang Enlargement, Olympic Summer 2008, Full-Scale Invasion) and the Ops 3 one-siders (Second Chechen
   War, Invasion of Iraq, Crimea, Belt and Road, Syrian Intervention, Chip Chokepoint). A rival holding one
   must weigh 3-4 Ops now against 2-3 points and a modifier for the other side.
-- Hold cards (pay again at turn end, so play them while the turn is young): Pink Tide, IPCC, Natanz,
+- Hold cards (pay again at turn end, so play them while the turn is young): Pink Tide,
   Crimea, Syria, AUKUS, Private Constellation, Migration 2015.
   Some hand the _rival_ the turn-end point (Pink Tide): good now, a cost later, the "hold or dump" decision.
 - Early cards / openers (event only, best as the secret lead card): ISS,
@@ -292,14 +292,14 @@ Counts in this section are the plan's, from before the owner removed 18 cards; t
 | Cyber                    | Golden Shield (1), Estonian Cyberattacks (2), Stuxnet (3)                                                                                                                                                             |
 | Information warfare      | Invasion of Iraq, Abu Ghraib, Olympic Summer, Munich Speech (2), The Leaks (3)                                                                                                                                        |
 | Energy and supply chains | Pink Tide, Oil at $147, China in the WTO (2), Rare Earth, Belt and Road, Chips, Tariff Shock, Eurozone (3)                                                                                                            |
-| Sanctions and finance    | Asian Crisis, Ruble, Shock Therapy, Cuba (1), Euro Cash, Sovereign Wealth Funds, China Goes to Africa (2), GFC, Parallel Plumbing (3)                                                                                 |
+| Sanctions and finance    | Asian Crisis, Ruble, Shock Therapy, Cuba (1), Euro Cash, China Goes to Africa (2), GFC, Parallel Plumbing (3)                                                                                                         |
 | Pandemics                | SARS, PEPFAR (2), COVID-19 (3)                                                                                                                                                                                        |
-| Climate                  | Kyoto (1), IPCC 2007 (2), Paris Agreement (3), Heat Dome (future)                                                                                                                                                     |
+| Climate                  | Kyoto (1), Paris Agreement (3), Heat Dome (future)                                                                                                                                                                    |
 | AI and technology        | Dot-com (1), Smartphones (2), AI Compute Race, Chips (3), Open-Weight Leak (future)                                                                                                                                   |
 | Space                    | ISS (1), Anti-Satellite Test (2), Private Constellation (3)                                                                                                                                                           |
 | Migration                | Migration Crises (3): Europe 2015 and Venezuela; see Owner question 21                                                                                                                                                |
 | Populism and elections   | Chechen War, South Africa Votes (1), Cedar, Colour Revolutions (2), Arab Spring, Populist Wave (3)                                                                                                                    |
-| Proxy wars               | Desert Storm, Mogadishu, Oslo, Kosovo War, Srebrenica and Dayton, Embassy Bombings (1), Iraq, Russia-Georgia War (2), Syria, Assad, Kabul, Neptune Spear (3)                                                          |
+| Proxy wars               | Desert Storm, Mogadishu, Oslo, Kosovo War, Srebrenica and Dayton, Embassy Bombings (1), Iraq, Russia-Georgia War, Mumbai Attacks, Mexican Drug War (2), Syria, Assad, Kabul, Neptune Spear (3)                        |
 | Alliances                | Maastricht, NATO 1999, Shanghai Five, Budapest, Korean Nuclear Crisis, Srebrenica and Dayton, South Africa Votes (1), Article 5, Big Bang, India deal, Olympic Summer, Munich Speech (2), Nordic, AUKUS, Invasion (3) |
 | Gray-zone                | Taiwan Strait, Hainan, Ames, Hanssen (1), Litvinenko (2), Crimea, Ghost Stories, HK Security Law, Cable Cut (3/future)                                                                                                |
 

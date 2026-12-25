@@ -17,6 +17,8 @@ export const FALLBACK_CARDS: readonly string[] = [
   "e1-neu-008",
   "e1-neu-010",
   "e2-neu-003",
+  "e2-neu-006",
+  "e2-neu-009",
   "e3-lio-015",
   "e3-neu-001",
   "e3-neu-002",
@@ -121,6 +123,11 @@ const ERA_2_LINES: readonly (readonly [string, string, string])[] = [
     "e2-neu-005",
     "Draw from the Contingency deck of the side that played this card, then if the result is 4 or more, SAE spends 3 points on one action; otherwise, LIO spends 3 points on one action.",
     "LIO spends 1 point on actions, then SAE spends 1 point on actions.",
+  ],
+  [
+    "e2-neu-007",
+    "LIO spends 2 points on one action, then add 2 SAE influence in Serbia, then add Lasting: Precedent set.",
+    "Add 1 LIO influence in Serbia, then LIO spends 1 point placing influence.",
   ],
 ];
 

@@ -31,6 +31,10 @@ const crimeaByLio = (rival: "points" | "opening", n: number) => `
 /** Budapest Memorandum with SAE saying no, which records "hollow assurance". */
 const budapestNo: EarlierCard = { card: "e1-lio-002", yes: { sae: false } };
 
+/** Kosovo Declares Independence: recognising it records "precedent set", and not recognising it records nothing. */
+const kosovoYes: EarlierCard = { card: "e2-neu-007", yes: { lio: true } };
+const kosovoNo: EarlierCard = { card: "e2-neu-007", yes: { lio: false } };
+
 describeCard("e3-sae-003", "Annexation of Crimea", [
   {
     it: "without hollow assurance or precedent set, SAE spends 3",
@@ -43,12 +47,17 @@ describeCard("e3-sae-003", "Annexation of Crimea", [
   },
   {
     it: "after Kosovo Declares Independence recorded precedent set, SAE spends 4",
-    before: ["e2-neu-007"],
+    before: [kosovoYes],
     story: crimea(4),
   },
   {
+    it: "after LIO did not recognise Kosovo, no precedent is set and SAE spends 3",
+    before: [kosovoNo],
+    story: crimea(3),
+  },
+  {
     it: "with both hollow assurance and precedent set recorded, SAE spends 4 once",
-    before: [budapestNo, "e2-neu-007"],
+    before: [budapestNo, kosovoYes],
     story: crimea(4),
   },
   {
@@ -70,8 +79,14 @@ describeCard("e3-sae-003", "Annexation of Crimea", [
   {
     it: "when LIO plays it for points after Kosovo Declares Independence recorded precedent set, SAE spends 3",
     rival: "points",
-    before: ["e2-neu-007"],
+    before: [kosovoYes],
     story: crimeaByLio("points", 3),
+  },
+  {
+    it: "when LIO plays it for points after not recognising Kosovo, SAE spends 2",
+    rival: "points",
+    before: [kosovoNo],
+    story: crimeaByLio("points", 2),
   },
   {
     it: "on the map: Escalation rises 2 to 3 after the turn-end trigger is set, as the event's last step",

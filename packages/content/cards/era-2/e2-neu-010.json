@@ -1,0 +1,25 @@
+{
+  "id": "e2-neu-010",
+  "era": "era-2",
+  "ops": 1,
+  "affiliation": "neutral",
+  "effect": [
+    { "op": "drawContingency", "side": "player", "bind": "d" },
+    {
+      "op": "if",
+      "cond": { "op": "atLeast", "var": "d", "value": 4 },
+      "then": [{ "op": "addInfluence", "side": "lio", "country": "mexico", "amount": 1 }],
+      "else": [
+        { "op": "removeInfluence", "side": "lio", "country": "mexico", "amount": 2 },
+        { "op": "removeInfluence", "side": "sae", "country": "mexico", "amount": 2 }
+      ]
+    }
+  ],
+  "text": {
+    "name": "Mexican Drug War 2006",
+    "rules": "Draw from the Contingency deck of the side that played this card. If the result is 4 or more, add 1 LIO influence in Mexico; otherwise, remove 2 LIO influence from Mexico, then remove 2 SAE influence from Mexico.",
+    "playerText": "Draw from the playing side's deck. 4 or more: LIO adds 1 influence in Mexico. Otherwise: each side loses 2 influence in Mexico (or all it has).",
+    "history": "On 11 December 2006 Mexico's new president sent about 6,500 soldiers and federal police into the state of Michoacán against the cartels. From 2008 the United States paid for training and equipment under the Mérida Initiative.",
+    "art": "art/e2-neu-010"
+  }
+}

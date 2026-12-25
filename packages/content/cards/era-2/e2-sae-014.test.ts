@@ -1,6 +1,6 @@
 // e2-sae-014 Russia-Georgia War 2008: LIO loses 1 influence in Georgia and SAE adds 2, then SAE gets 2 points (3 if
 // Second Chechen War or precedent set is lasting), then LIO chooses whether to stand by Georgia: yes adds 2 there, no
-// adds 1 in Poland. Precedent set comes from Kosovo Declares Independence.
+// adds 1 in Poland. Precedent set comes from Kosovo Declares Independence, when LIO recognises Kosovo.
 import { describeSixRegionCard } from "../../src/test/playOnSixRegionMap.ts";
 import card from "./e2-sae-014.json" with { type: "json" };
 
@@ -44,11 +44,18 @@ describeSixRegionCard(card, [
     story: war(3, BACKS_OFF),
   },
   {
-    it: "after Kosovo Declares Independence has set precedent set, SAE gets 3 points",
-    before: ["e2-neu-007"],
+    it: "after LIO recognised Kosovo, which set precedent set, SAE gets 3 points",
+    before: [{ card: "e2-neu-007", yes: { lio: true } }],
     board: GEORGIA,
     yes: { lio: false },
     // Kosovo's turn raises no Escalation, so this one starts a step lower.
     story: war(3, BACKS_OFF, "1:0"),
+  },
+  {
+    it: "after LIO did not recognise Kosovo, no precedent is set and SAE gets 2 points",
+    before: [{ card: "e2-neu-007", yes: { lio: false } }],
+    board: GEORGIA,
+    yes: { lio: false },
+    story: war(2, BACKS_OFF, "1:0"),
   },
 ]);

@@ -10,9 +10,8 @@ Each era's file changes card by card, as the new cards are built.
 **Era 1 is approved and built** (owner, 24 Dec 2026): its 29 cards are in [era-1.md](era-1.md), and the approval and
 points tally in [overhaul-era-1.md](overhaul-era-1.md).
 
-**Era 2 is approved** (owner, 24 Dec 2026): its 29 cards, and September 11 as the event that starts the era, are in
-[overhaul-era-2.md](overhaul-era-2.md). September 11 and 25 of the cards are built (#1106), and their words are in
-[era-2.md](era-2.md); the other 4 cards are not built yet.
+**Era 2 is approved and built** (owner, 24 Dec 2026): its 29 cards, and September 11 as the event that starts the era,
+are in [era-2.md](era-2.md), and the approval and points tally in [overhaul-era-2.md](overhaul-era-2.md).
 
 **Era 3 is approved** (owner, 24 Dec 2026, in chat: "Approve all 31"): its 31 cards are in
 [overhaul-era-3.md](overhaul-era-3.md).
