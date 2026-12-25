@@ -18,6 +18,8 @@ export type SixRegionOptions = {
   yes?: Partial<Record<Side, boolean>>;
   /** SAE holds the card and plays it for its points, the event first. Default: its own side plays it for its event. */
   saePlaysForPoints?: true;
+  /** What SAE's other cards are worth, so each of its spends for points. Default: 2. */
+  saeOps?: 1;
 };
 
 export type SixRegionCase = SixRegionOptions & { it: string; story: string };
@@ -33,7 +35,9 @@ const filler = (side: Side, n: number): CardDef => ({
 
 /** The one-turn game the card is played in: no opening placement and no abilities. */
 function start(def: CardDef, options: SixRegionOptions, holder: Side) {
-  const fill = SIDES.flatMap((side) => [1, 2, 3, 4].map((n) => filler(side, n)));
+  const fill = SIDES.flatMap((side) => [1, 2, 3, 4].map((n) => filler(side, n))).map((card) =>
+    card.affiliation === "sae" && options.saeOps ? { ...card, ops: options.saeOps } : card,
+  );
   const deck = [1, 2].map((n) => ({ ...filler("lio", n), id: `deck-${n}`, affiliation: "neutral" as const }));
   const ruleset: Ruleset = { id: "card-test", cards: [...fill, ...deck, def] };
   const handOf = (side: Side): CardId[] => [
@@ -115,5 +119,28 @@ export function describeSixRegionCard(
         expect(playOnSixRegionMap(file, options)).toEqual(storyLines(told));
       });
     }
+  });
+}
+
+/** A case's title and story. */
+export type Told = readonly [title: string, story: string];
+
+/**
+ * A SAE card that asks LIO one yes/no question about a country: LIO says yes, then no, both holding 2 there, then no
+ * holding nothing there. It also checks the card's side, Ops and name.
+ */
+export function describeLioChoiceCard(
+  file: { id: string; affiliation: string; ops: number; text: { name: string } },
+  [ops, name, country]: readonly [ops: number, name: string, country: string],
+  [yes, no, bare]: readonly [Told, Told, Told],
+): void {
+  const board = [{ country, lio: 2, sae: 0 }];
+  describeSixRegionCard(file, [
+    { it: yes[0], board, yes: { lio: true }, story: yes[1] },
+    { it: no[0], board, yes: { lio: false }, story: no[1] },
+    { it: bare[0], yes: { lio: false }, story: bare[1] },
+  ]);
+  it(`${file.id} is SAE's Ops ${ops} card, named with its year`, () => {
+    expect([file.affiliation, file.ops, file.text.name]).toEqual(["sae", ops, name]);
   });
 }

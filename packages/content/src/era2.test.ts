@@ -16,7 +16,7 @@ describe("the Era 2 deck", () => {
   });
   it("shares no card id with Era 1, and the first-deck ruleset holds both eras", () => {
     const ids = new Set([...ERA_1_CARDS, ...ERA_2_CARDS].map((c) => c.id));
-    expect(ids.size).toBe(60);
+    expect(ids.size).toBe(62);
     const inRuleset = new Set(FIRST_DECK_RULESET.cards.map((c) => c.id));
     for (const id of ids) expect(inRuleset.has(id)).toBe(true);
   });

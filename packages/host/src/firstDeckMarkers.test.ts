@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { firstDeckMarkerCard } from "./firstDeck.ts";
 
 describe("the card that sets a lasting marker", () => {
-  it("is the one card whose effect records that label, for each of the nine", () => {
+  it("is the one card whose effect records that label, for each of the eleven", () => {
     const labels = {
       "union founded": "e1-lio-001",
       "hollow assurance": "e1-lio-002",
@@ -14,6 +14,8 @@ describe("the card that sets a lasting marker", () => {
       "precedent set": "e2-neu-007",
       "proxy war": "e3-sae-008",
       "Kosovo War": "e1-lio-015",
+      "Korean Crisis": "e1-sae-014",
+      "Embassy Bombings": "e1-neu-011",
     };
     for (const [label, card] of Object.entries(labels)) expect(firstDeckMarkerCard(label), label).toBe(card);
   });

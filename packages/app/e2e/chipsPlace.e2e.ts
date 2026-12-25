@@ -6,6 +6,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { firstDeckCardName } from "@terminal-dusk/host/first-deck";
 import { wheelToDeepest } from "./deepZoom.ts";
+import { playFrozenDeck } from "./frozenDeck.ts";
 import { tapRegion } from "./mapTaps.ts";
 import type { NotesPage } from "./notes/notes.tsx";
 import { SWEEP_SIZES, sizedPage } from "./sweepSizes.ts";
@@ -14,9 +15,13 @@ import type { SweepSize } from "./sweepSizes.ts";
 /** Opens the notes page at `size` with the three chips showing (two changes in force and a lasting marker). */
 async function chipsPage(browser: Parameters<typeof sizedPage>[0], baseURL: string, size: SweepSize): Promise<Page> {
   const page = await sizedPage(browser, baseURL, size);
+  // The frozen deck (#1106): the chips take the names of the seeded hand's first two cards, so a card change would
+  // otherwise make the row wider or narrower.
+  const wasServed = await playFrozenDeck(page);
   await page.addInitScript(() => localStorage.setItem("move.speed", "normal"));
   await page.goto("/e2e/notes/index.html");
   await expect(page.getByTestId("map-area")).toBeVisible();
+  wasServed();
   await page.evaluate(() => document.fonts.ready);
   await page.evaluate(() => (window as unknown as { notesPage: NotesPage }).notesPage.setMarker());
   await expect(page.locator(".lasting-chip")).toHaveCount(3);

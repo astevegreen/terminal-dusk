@@ -1,53 +1,45 @@
-// e1-sae-007 Taiwan Strait Crisis: one test for each way its effect can play out.
-import { describeCard } from "../../src/test/describeCard.ts";
+// e1-sae-007 Taiwan Strait Crisis 1996: Escalation rises first, then LIO sends the carriers (SAE gets 2 points) or
+// gives ground in Taiwan (LIO loses 1 there and SAE adds 3).
+import { describeLioChoiceCard } from "../../src/test/playOnSixRegionMap.ts";
+import card from "./e1-sae-007.json" with { type: "json" };
 
-describeCard("e1-sae-007", "Taiwan Strait Crisis", [
-  {
-    it: "when LIO says yes",
-    yes: { lio: true },
-    story: `
+describeLioChoiceCard(
+  card,
+  [3, "Taiwan Strait Crisis 1996", "taiwan"],
+  [
+    [
+      "when LIO says yes: SAE gets 2 points to use on one action",
+      `
       points:lio:2
-      points:lio:2
-      mod:lio:-1:min1
-      points:lio:1
-      points:sae:2
-    `,
-  },
-  {
-    it: "when LIO says no",
-    yes: { lio: false },
-    story: `
-      points:lio:2
-      points:sae:3
-      points:lio:2
-      points:sae:2
-    `,
-  },
-  {
-    it: "on the map, when LIO says yes: Escalation rises 2 to 3 as the event's last step",
-    map: true,
-    yes: { lio: true },
-    story: `
-      points:lio:2
-      points:lio:2
-      mod:lio:-1:min1
       escalation:2:3
-      points:lio:1
       points:sae:2
-      escalation:3:2
-    `,
-  },
-  {
-    it: "on the map, when LIO says no: Escalation still rises 2 to 3 as the event's last step",
-    map: true,
-    yes: { lio: false },
-    story: `
-      points:lio:2
-      points:sae:3
-      escalation:2:3
       points:lio:2
       points:sae:2
       escalation:3:2
     `,
-  },
-]);
+    ],
+    [
+      "when LIO says no: LIO loses 1 in Taiwan and SAE adds 3 there",
+      `
+      points:lio:2
+      escalation:2:3
+      influence:lio:taiwan:-1
+      influence:sae:taiwan:+3
+      points:lio:2
+      points:sae:2
+      escalation:3:2
+    `,
+    ],
+    [
+      "when LIO says no with nothing in Taiwan, it loses nothing and SAE still adds 3",
+      `
+      points:lio:2
+      escalation:2:3
+      influence:sae:taiwan:+3
+      points:lio:2
+      points:sae:2
+      escalation:3:2
+    `,
+    ],
+  ],
+);

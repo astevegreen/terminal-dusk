@@ -82,7 +82,7 @@ describe("the cards' player text (#917)", () => {
   // different branches, the text says it once for all of them; those repeats are listed here per card, so that a card
   // whose text or effect changes is looked at again.
   const SAID_ONCE_FOR_MORE: Readonly<Record<string, readonly number[]>> = {
-    "e1-neu-002": [1, 2], // both sides choose the same way: the same two spends, one per side
+    "e1-neu-002": [1], // "Refuse: that side gets 1 point to use", for either side
     "e1-neu-004": [1], // "Only one ratifies: the side that refused gets 1 point" and "Neither ratifies: each side ..." (2)
     "e1-neu-008": [3, 3], // the same committed and refused spends for either side
     "e2-neu-003": [1, 1], // "that side gets 1 point" and "its rival gets 1 point", for each of the two sides
@@ -215,6 +215,9 @@ describe("the cards' player text (#917)", () => {
     }
   });
 
+  // Srebrenica and Dayton does the same for whoever plays it, in the words the owner approved (#1106): "Then the side
+  // that plays this brokers the peace". No other card may use them in place of "when X plays this".
+  const BY_ITS_PLAYER: Readonly<Record<string, string>> = { "e1-neu-009": "the side that plays this" };
   it("says 'when X plays this' for a card that depends on who played it, never 'If X played this card'", () => {
     for (const card of DONE) {
       // A playedBy branch, not a trigger's filter ("after each later card LIO plays this turn").
@@ -222,7 +225,9 @@ describe("the cards' player text (#917)", () => {
         .map((step) => step.cond as Record<string, unknown>)
         .filter((cond) => cond.op === "playedBy");
       // Either side may be named: "(2 when LIO plays this)" or, for the other branch, "when SAE plays this".
-      if (played.length > 0) expect(text(card), card.id).toMatch(/[Ww]hen (LIO|SAE) plays this/);
+      const own = BY_ITS_PLAYER[card.id];
+      if (own !== undefined) expect(text(card), card.id).toContain(own);
+      else if (played.length > 0) expect(text(card), card.id).toMatch(/[Ww]hen (LIO|SAE) plays this/);
       expect(text(card), card.id).not.toMatch(/played this card/);
     }
   });

@@ -8,12 +8,7 @@ const FEWER = "each of its spends is worth 1 less for the rest of the turn (neve
 
 /** [card, answering side, the Yes label, the No label] */
 const ROWS: readonly (readonly [string, Side, string, string])[] = [
-  [
-    "e1-neu-002",
-    "lio",
-    `LIO spends 2 points on one action, then ${FEWER}.`,
-    "On a Contingency draw of 3 or more, SAE spends 1 point placing influence at the end of the turn.",
-  ],
+  ["e1-neu-002", "lio", "LIO adds 3 influence in South Korea.", "LIO spends 1 point on actions."],
   [
     "e1-neu-004",
     "lio",
@@ -82,9 +77,9 @@ describe("answerLines: the nine cards that had a bare Yes and No", () => {
   });
 
   it("marks who is you and who is your rival, so a No about the rival reads as one (#1156)", () => {
-    expect(answerLines("e1-neu-002", "sae", firstDeckCardRules("e1-neu-002"))).toEqual({
-      yes: `SAE (you) spends 2 points on one action, then ${FEWER}.`,
-      no: "On a Contingency draw of 3 or more, LIO (your rival) spends 1 point placing influence at the end of the turn.",
+    expect(answerLines("e2-neu-003", "sae", firstDeckCardRules("e2-neu-003"))).toEqual({
+      yes: "SAE (you) spends 1 point on actions.",
+      no: "Each of its spends is worth 1 more for the rest of the turn. On a Contingency draw of 3 or more, LIO (your rival) spends 1 point placing influence at the end of the turn (2 points if LIO (your rival) says no too).",
     });
   });
 
@@ -97,7 +92,8 @@ describe("answerLines: the nine cards that had a bare Yes and No", () => {
     expect(yes("e1-lio-012", [more])).toBe("SAE spends 1 point (worth 2 now) on actions.");
     expect(yes("e1-lio-012", [])).toBe("SAE spends 1 point on actions.");
     expect(yes("e1-lio-012", [less])).toBe("SAE spends 1 point on actions.");
-    expect(yes("e1-sae-007", [less], false, "lio")).toContain("LIO spends 2 points (worth 1 now) on one action");
+    // Taiwan Strait Crisis: LIO answers, and the spend it hands SAE is certain, as only one side chooses.
+    expect(yes("e1-sae-007", [less], false, "lio")).toContain("SAE spends 2 points (worth 1 now) on one action");
     // Both answer at once: only the player's own spends are certain.
     expect(yes("e1-neu-004", [more], true)).toContain("each side spends 2 points (worth 3 now for SAE) on one action");
     expect(yes("e1-neu-004", [more], true, "lio")).not.toContain("worth");
