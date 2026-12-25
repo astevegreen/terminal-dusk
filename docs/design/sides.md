@@ -21,7 +21,7 @@ of truth; edit it here. The special abilities were decided on 2026-11-21 (owner,
     played (for example the SAE draw that settles SAE's choice in e2-lio-011, or an SAE card's draw that LIO's play
     sends to the World deck), and never in the event of a card SAE played, even on a draw from LIO's own deck.
     Nor does it work on a draw from LIO's own deck made for SAE, settling SAE's result or choice in a neutral card
-    LIO played (e1-neu-003, e2-neu-003, e2-neu-005, e3-neu-001, e3-neu-002, e3-neu-005). When
+    LIO played (e2-neu-003, e2-neu-005, e3-neu-001, e3-neu-002, e3-neu-005). When
     an event makes both sides draw, only LIO's own draw can redraw (owner, 26 Nov 2026, in chat: "LIO's own draw
     only"; "No redraw", three times). Draws outside card events (interventions, realignments, the tech race)
     are unchanged: LIO's own deck only. It does not apply to a crisis draw (where a 1 is LIO's best
@@ -30,8 +30,8 @@ of truth; edit it here. The special abilities were decided on 2026-11-21 (owner,
     number the deck could show: nothing a higher number brings helps LIO, and nothing a 1 brings hurts LIO. Then the
     1 stands, and the draw does not use up the once-per-turn redraw (owner, 12 Dec 2026, plan decision 8: "I approve
     all recommendations"; #1201). So a 1 stands in Tariff Shock (3 or more is LIO's penalty), in SARS when LIO
-    hides (3 or more gives SAE a point). When a higher number also helps LIO, LIO still redraws its 1, even when it helps SAE too. The engine weighs only
-    what it can tell for certain (points spent, a spend worth more or less, a turn-end spend); when a number brings
+    hides (3 or more gives SAE a point), and in South Africa Votes when LIO holds back. When a higher number also helps LIO, LIO still redraws its 1, even when it helps SAE too. The engine weighs only
+    what it can tell for certain (points spent, a spend worth more or less, a turn-end spend, influence added or removed, a score move); when a number brings
     anything else, or the same kind of result in a different amount, it cannot tell, and LIO redraws as before.
   - **SAE: Unified command.** After SAE plays one of its own cards for its event, the next card SAE plays for its
     action points in the same turn counts 1 more. Only card plays after the lead cards count: an SAE lead

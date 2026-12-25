@@ -47,6 +47,30 @@ export function bothSidesAsked(
   });
 }
 
+type BothStories = Readonly<Record<keyof typeof BOTH_ANSWERS, string>>;
+
+/**
+ * The four cases of a card that asks both sides, played by LIO with Resilient institutions on (docs/design/sides.md)
+ * and LIO's draws 1 then `then` (#1201). A pair named in `stands` keeps the 1, as a 1 is LIO's best result: its story
+ * is `low`'s, a pair's story for a draw too low to count, with the 1 drawn instead. Any other pair redraws the 1: its
+ * story is the redraw, then `high`'s, the pair's story for a draw of `then`.
+ */
+export function resilientBothAsked(
+  low: BothStories,
+  high: BothStories,
+  then: number,
+  stands: readonly (keyof typeof BOTH_ANSWERS)[],
+): CardCase[] {
+  return Object.entries(BOTH_ANSWERS).map(([key, yes]) => {
+    const keeps = stands.includes(key as keyof typeof BOTH_ANSWERS);
+    const lines = storyLines((keeps ? low : high)[key as keyof typeof BOTH_ANSWERS]);
+    const told = keeps ? ["draw:lio:1", ...lines.slice(1)] : ["draw:lio:1", "redraw:lio", ...lines];
+    const pair = `LIO says ${said(yes.lio)} and SAE says ${said(yes.sae)}`;
+    const it = `with Resilient institutions, ${pair}: LIO's 1 ${keeps ? "stands, as a 1 is LIO's best result" : "is redrawn"}`;
+    return { it, resilient: true, yes: { ...yes }, draws: [1, then], story: told.join("\n") };
+  });
+}
+
 /** One `describe` block named "<id> <name>" with one test per case. */
 export function describeCard(id: CardId, name: string, cases: readonly CardCase[]): void {
   describe(`${id} ${name}`, () => {

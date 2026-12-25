@@ -16,8 +16,8 @@ file, so that file always matches the game.
 Backlash, First Crew on the ISS and Kyoto Protocol. **Batch 2:** Budapest Memorandum, NATO Enlargement 1999, Kosovo War
 and Cuba's Special Period, with Pristina Airport Dash out. **Batch 3:** Taiwan Strait Crisis, Korean Nuclear Crisis,
 Asian Financial Crisis, Srebrenica and Dayton and Embassy Bombings, with Al Jazeera Launches out. **Batch 4:** Desert Storm Coalition, Oslo Accords, End of the Soviet Union, Handover of
-Hong Kong, Hainan Island Incident and Test Ban Treaty. Their specs are now in [era-1.md](era-1.md); the tables below still
-count all 29 cards.
+Hong Kong, Hainan Island Incident and Test Ban Treaty. **Batch 5:** Shanghai Five, Ruble Default, Second Chechen War and
+South Africa Votes. Their specs are now in [era-1.md](era-1.md); the tables below still count all 29 cards.
 
 ## The era at a glance
 
@@ -98,7 +98,7 @@ The **Playable** line uses the notation of [deck-plan.md](deck-plan.md) and the 
 | `escalate +1`                              | Escalation rises by 1 (the `escalate` step today's cards already use)    |
 
 **No step from the "on demand" list is needed.** One small thing for the builder: LIO's Resilient institutions sets a 1
-aside unless that 1 is LIO's best result, and today the engine can only judge that for points. It should learn fixed influence too, for South Africa Votes, whose one draw settles both sides' answers and carries no `madeFor`.
+aside unless that 1 is LIO's best result, and the engine judges that for points, fixed influence and score moves. South Africa Votes needs the influence part, as its one draw settles both sides' answers and carries no `madeFor`.
 
 ## LIO (10)
 
@@ -129,29 +129,6 @@ All ten are built: see [era-1.md](era-1.md).
 - **Theme:** cyber, information
 - **Changed:** was Dot-com Boom with the sides swapped. Now it is a trade between now and later.
 
-### e1-sae-004 · Second Chechen War 1999 · SAE · Ops 3
-
-- **Event:** A new prime minister goes to war, and the war helps win him the Kremlin.
-- **Design:** A harder Kremlin leans on its southern neighbours, and has points left for the rest of the old Union.
-- **Playable:** `influence sae +1 in georgia; influence sae +1 in azerbaijan; if played lio { spend sae 1 in regions(eastern-europe-central-asia) } else { spend sae 2 in regions(eastern-europe-central-asia) }; escalate +1; marker "Second Chechen War" lasting`
-- **Card text:** SAE adds 1 influence each in Georgia and Azerbaijan. Then SAE gets 2 points to use on one action in Eastern Europe and Central Asia (1 when LIO plays this). Escalation rises by 1. Lasting: Second Chechen War.
-- **Points:** SAE 3.35 (1 + 0.75 + 1.6), or 2.55 when LIO plays it. That region is usually closed to interventions after turn 1, so the points mostly place influence.
-- **History:** Russian ground forces entered Chechnya, a breakaway region of Russia, on 1 October 1999, after fighters from there raided neighbouring Dagestan and bombings hit Russian apartment blocks. The prime minister, appointed that August, became acting president on 31 December and won the election of 26 March 2000. Russia accused Georgia of sheltering Chechen fighters in the Pankisi Gorge.
-- **Theme:** proxy wars, populism
-- **Changed:** acts on Georgia and Azerbaijan instead of giving 3 points anywhere, and tells the change in the Kremlin.
-- **Era 2 reads the tag:** Russia-Georgia War 2008 and Litvinenko Poisoning.
-
-### e1-sae-006 · Shanghai Five 1996 · SAE · Ops 3
-
-- **Event:** Russia and China turn border talks into a regional club.
-- **Design:** SAE builds up its Asian neighbours, the club's first members and two that joined later, and chooses how to spread the points.
-- **Playable:** `spend sae 4 in countries(kazakhstan, kyrgyzstan, tajikistan, pakistan, india) place only`
-- **Card text:** SAE gets 4 points for placing influence in Kazakhstan, Kyrgyzstan, Tajikistan, Pakistan or India.
-- **Points:** SAE 3.2 (4 x 0.8).
-- **History:** China, Russia, Kazakhstan, Kyrgyzstan and Tajikistan met in Shanghai on 26 April 1996 to build military trust along their borders. With Uzbekistan they founded the Shanghai Cooperation Organisation there on 15 June 2001. India and Pakistan joined it in June 2017.
-- **Theme:** alliances
-- **Changed:** acts on the club's members, first and later, instead of giving points anywhere.
-
 ## Neutral (9)
 
 A neutral card gives both sides the same chance, so its points come out near 0 for either side. That makes these cards the
@@ -168,30 +145,6 @@ natural lead cards, and good plays when the board suits the side that holds one.
 - **History:** Between April and July 1994 an estimated 500,000 to 800,000 people, mostly Tutsi, were murdered in Rwanda, urged on by the radio station RTLM. In April the UN cut its force there from about 2,500 troops to 270.
 - **Theme:** information, proxy wars
 - **Changed:** acts on Rwanda, and is now about who sends help. Nothing in it rewards the killing.
-
-### e1-neu-003 · Ruble Default 1998 · neutral · Ops 2
-
-- **Event:** Russia defaults on its own debt, and the shock nearly sinks a giant American hedge fund.
-- **Design:** Investors run to safety, which helps LIO. SAE can wipe its debts for a bigger play, and send LIO more of the money.
-- **Playable:** `spend lio 1; ask sae "Default?" -> v; if yes v { spend sae 2; spend lio 1 place only } else { spend sae 1 }`
-- **Card text:** LIO gets 1 point to use. Then SAE chooses whether to default. Yes: SAE gets 2 points to use on one action, then LIO gets 1 more point for placing influence. No: SAE gets 1 point to use.
-- **The choice (SAE):** yes +1.65 (2.5, less LIO's 0.85); no +1.5. "Yes" wins when 2 points together flip a country or settle Credibility. "No" wins when 1 more influence would take a country for LIO.
-- **Points:** about even (LIO 1.5, SAE 1.6).
-- **History:** On 17 August 1998 Russia devalued the ruble and defaulted on its domestic debt. The shock led to a 3.6 billion dollar rescue of the hedge fund Long-Term Capital Management that September.
-- **Theme:** finance
-- **Changed:** the draw goes out. "Default" was better by about 1 point; the two are now close.
-
-### e1-neu-010 · South Africa Votes 1994 · neutral · Ops 2 · new
-
-- **Event:** After three centuries of white rule, everyone votes, and the queues stretch for miles.
-- **Design:** Everyone wants to be the new government's friend, and it makes up its own mind.
-- **Playable:** `ask both "Court the new government?" -> v; draw player -> d; if yes v[lio] { if d >= 3 { influence lio +3 in south-africa } } else { spend lio 1 }; if yes v[sae] { if d >= 3 { influence sae +3 in south-africa } } else { spend sae 1 }`
-- **Card text:** Both sides secretly choose whether to court the new government. Then draw from the playing side's deck. Court: on 3 or more, that side adds 3 influence in South Africa. Hold back: that side gets 1 point to use.
-- **The choice (both):** court +2 with a full deck (3 x two in three); hold back +1.5, certain. On the boards, "court" was better on 15 to 36% of leads for LIO and 31 to 54% for SAE, and "hold back" on 43 to 68% and 25 to 54%. "Court" wins when the deck still holds its high numbers, or South Africa decides the region. "Hold back" wins when they are gone, or when one sure point is enough.
-- **Points:** even.
-- **History:** South Africa held its first election open to all races on 26 to 29 April 1994, and a former political prisoner became president. The new government kept friends in rival camps, and in 1998 it moved its recognition from Taiwan to China.
-- **Theme:** populism, alliances
-- **Why it is new:** South Africa is a battleground in every era and had no card.
 
 ## Points tally
 

@@ -28,6 +28,18 @@ const ROWS: readonly (readonly [string, Side, string, string])[] = [
     "LIO spends 3 points on one action.",
   ],
   [
+    "e1-neu-010",
+    "lio",
+    "On a Contingency draw of 3 or more, LIO adds 3 influence in South Africa.",
+    "LIO spends 1 point on actions.",
+  ],
+  [
+    "e1-neu-010",
+    "sae",
+    "On a Contingency draw of 3 or more, SAE adds 3 influence in South Africa.",
+    "SAE spends 1 point on actions.",
+  ],
+  [
     "e2-neu-003",
     "lio",
     "LIO spends 1 point on actions.",

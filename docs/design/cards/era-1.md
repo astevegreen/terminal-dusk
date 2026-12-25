@@ -1,7 +1,7 @@
 # Era 1 cards: 1991 to 2001 (the Cold War's end to 9/11)
 
 Part of the [deck plan](deck-plan.md). Notation, rules-text templates and the wish-list codes (W1-W8) are
-defined there. Every card: LIO 11, SAE 13, neutral 8 (the plan had 13, 13 and 8; the owner removed the rest as not well known or significant enough, and their numbers stay unused; the owner then added End of the Soviet Union, Owner question 52). Era string in JSON: `"era-1"`. Era 1 is the
+defined there. Every card: LIO 11, SAE 13, neutral 9 (the plan had 13, 13 and 8; the owner removed the rest as not well known or significant enough, and their numbers stay unused; the owner then added End of the Soviet Union, Owner question 52). Era string in JSON: `"era-1"`. Era 1 is the
 starting deck: the turn 1 refill deals both hands from it, so it must hold at least 2 x the hand size (16 cards).
 
 The card overhaul (owner, 24 Dec 2026) is changing this era's cards, and this file describes them as they play today.
@@ -165,13 +165,17 @@ when the Kosovo War came in, and Al Jazeera Launches (e1-neu-006) with batch 3; 
 - **History:** China's Ministry of Public Security launched the Golden Shield project in 1998; the filtering and surveillance system, widely known as the Great Firewall, was operational by 2003.
 - **Theme:** cyber, information · **Notion:** update `3fceb012942f81e2827be465891b3789`
 
-### e1-sae-004 · Second Chechen War · SAE · Ops 3 · Hot
+### e1-sae-004 · Second Chechen War 1999 · SAE · Ops 3
 
-- **Event:** A new prime minister wins a war and the presidency in seven months.
-- **Design:** SAE 3: power consolidated. A "strongman" tag (W1). If LIO plays it: SAE 2 instead of 3.
-- **Playable:** `if played lio { spend sae 2 } else { spend sae 3 }`
-- **History:** Russia's second war in Chechnya began with fighting in Dagestan in August 1999 and a ground offensive on 1 October 1999; Vladimir Putin, appointed acting prime minister on 9 August 1999 and acting president on 31 December 1999, won the presidential election on 26 March 2000.
+- **Event:** A new prime minister goes to war, and the war helps win him the Kremlin.
+- **Design:** A harder Kremlin leans on its southern neighbours, and has points left for the rest of the old Union.
+- **Playable:** `influence sae +1 in georgia; influence sae +1 in azerbaijan; if played lio { spend sae 1 in regions(eastern-europe-central-asia) } else { spend sae 2 in regions(eastern-europe-central-asia) }; escalate +1; marker "Second Chechen War" lasting`
+- **Card text:** SAE adds 1 influence each in Georgia and Azerbaijan. Then SAE gets 2 points to use on one action in Eastern Europe and Central Asia (1 when LIO plays this). Escalation rises by 1. Lasting: Second Chechen War.
+- **Points:** SAE 3.35 (1 + 0.75 + 1.6), or 2.55 when LIO plays it. That region is usually closed to interventions after turn 1, so the points mostly place influence.
+- **History:** Russian ground forces entered Chechnya, a breakaway region of Russia, on 1 October 1999, after fighters from there raided neighbouring Dagestan and bombings hit Russian apartment blocks. The prime minister, appointed that August, became acting president on 31 December and won the election of 26 March 2000. Russia accused Georgia of sheltering Chechen fighters in the Pankisi Gorge.
 - **Theme:** proxy wars, populism · **Notion:** update `3fceb012942f81f6b6c9c3534e43b1a2`
+- **Changed:** acts on Georgia and Azerbaijan instead of giving 3 points anywhere, and tells the change in the Kremlin.
+- **Era 2 reads the tag:** Russia-Georgia War 2008 and Litvinenko Poisoning.
 
 ### e1-sae-005 · The Hanssen Leak 2001 · SAE · Ops 2
 
@@ -184,13 +188,16 @@ when the Kosovo War came in, and Al Jazeera Launches (e1-neu-006) with batch 3; 
 - **Theme:** gray zone, intelligence · **Notion:** update `3fceb012942f81fd8aafecba4f2e3341`
 - **Changed:** nothing but the year in its name.
 
-### e1-sae-006 · Shanghai Five · SAE · Ops 3 · Hold
+### e1-sae-006 · Shanghai Five 1996 · SAE · Ops 3
 
-- **Event:** Russia and China turn a border talk into a bloc.
-- **Design:** SAE 2 now and 1 at turn end; the entente's founding tag (W1).
-- **Playable:** `spend sae 2; on turnEnd { spend sae 1 }`
-- **History:** China, Russia, Kazakhstan, Kyrgyzstan and Tajikistan formed the Shanghai Five at a summit on 26 April 1996; with Uzbekistan they founded the Shanghai Cooperation Organisation on 15 June 2001.
+- **Event:** Russia and China turn border talks into a regional club.
+- **Design:** SAE builds up its Asian neighbours, the club's first members and two that joined later, and chooses how to spread the points.
+- **Playable:** `spend sae 4 in countries(kazakhstan, kyrgyzstan, tajikistan, pakistan, india) place only`
+- **Card text:** SAE gets 4 points for placing influence in Kazakhstan, Kyrgyzstan, Tajikistan, Pakistan or India.
+- **Points:** SAE 3.2 (4 x 0.8).
+- **History:** China, Russia, Kazakhstan, Kyrgyzstan and Tajikistan met in Shanghai on 26 April 1996 to build military trust along their borders. With Uzbekistan they founded the Shanghai Cooperation Organisation there on 15 June 2001. India and Pakistan joined it in June 2017.
 - **Theme:** alliances · **Notion:** create
+- **Changed:** acts on the club's members, first and later, instead of giving points anywhere.
 
 ### e1-sae-007 · Taiwan Strait Crisis 1996 · SAE · Ops 3
 
@@ -265,10 +272,10 @@ when the Kosovo War came in, and Al Jazeera Launches (e1-neu-006) with batch 3; 
 - **Why it is new:** North Korea is a battleground in Era 1 and had no card.
 - **Era 2 reads the tag:** North Korean Nuclear Test.
 
-## Neutral (8)
+## Neutral (9)
 
 Neutral cards may draw a Contingency card (allowed since #126; see Owner question 1). One of these now draws one,
-from the deck of the side that played the card (owner, 21 Oct, R9 option B): Ruble Default. The other seven do not
+from the deck of the side that played the card (owner, 21 Oct, R9 option B): South Africa Votes. The other eight do not
 draw.
 
 ### e1-neu-001 · Rwandan Genocide · neutral · Ops 2 · Swing (both)
@@ -291,13 +298,17 @@ draw.
 - **Theme:** finance · **Notion:** update `3fceb012942f81b481a1cfad9e3915ae`
 - **Changed:** acts on South Korea and drops the draw. In today's deck "yes" was better for both sides; the text is a third of its old length. The version approved first gave 2 points for "refuse", which was then right on 83 to 97% of leads.
 
-### e1-neu-003 · Ruble Default · neutral · Ops 2 · Split (SAE)
+### e1-neu-003 · Ruble Default 1998 · neutral · Ops 2
 
-- **Event:** Russia defaults on its own debt and a Wall Street fund nearly takes the system down.
-- **Design:** SAE decides: default or keep paying (LIO 1 as the lenders are made whole). A default draws from the deck of the side that played the card (owner, 21 Oct, R9 option B): on 3 or more, SAE 2 but -1 Ops this turn, the state resets; otherwise the reset fails: SAE -1 Ops only.
-- **Playable:** `ask sae "Default?" -> v; if yes v { draw player -> d; if d >= 3 { spend sae 2; mod sae -1 min 1 (turn) } else { mod sae -1 min 1 (turn) } } else { spend lio 1 }`
-- **History:** On 17 August 1998 Russia devalued the ruble and defaulted on its domestic debt; the shock led to the $3.6 billion rescue of the hedge fund Long-Term Capital Management in September 1998.
+- **Event:** Russia defaults on its own debt, and the shock nearly sinks a giant American hedge fund.
+- **Design:** Investors run to safety, which helps LIO. SAE can wipe its debts for a bigger play, and send LIO more of the money.
+- **Playable:** `spend lio 1; ask sae "Default?" -> v; if yes v { spend sae 2; spend lio 1 place only } else { spend sae 1 }`
+- **Card text:** LIO gets 1 point to use. Then SAE chooses whether to default. Yes: SAE gets 2 points to use on one action, then LIO gets 1 more point for placing influence. No: SAE gets 1 point to use.
+- **The choice (SAE):** yes +1.65 (2.5, less LIO's 0.85); no +1.5. "Yes" wins when 2 points together flip a country or settle Credibility. "No" wins when 1 more influence would take a country for LIO.
+- **Points:** about even (LIO 1.5, SAE 1.6).
+- **History:** On 17 August 1998 Russia devalued the ruble and defaulted on its domestic debt. The shock led to a 3.6 billion dollar rescue of the hedge fund Long-Term Capital Management that September.
 - **Theme:** finance · **Notion:** update `3fceb012942f81788030deb4c013ea60`
+- **Changed:** the draw goes out. "Default" was better by about 1 point; the two are now close.
 
 ### e1-neu-004 · Test Ban Treaty 1996 · neutral · Ops 2
 
@@ -345,6 +356,18 @@ draw.
 - **Theme:** proxy wars, alliances · **Notion:** create
 - **Why it is new:** the owner brought Dayton back. Bosnia is not on the map, so the card acts on Serbia next door, whose president signed the peace.
 
+### e1-neu-010 · South Africa Votes 1994 · neutral · Ops 2 · new
+
+- **Event:** After three centuries of white rule, everyone votes, and the queues stretch for miles.
+- **Design:** Everyone wants to be the new government's friend, and it makes up its own mind.
+- **Playable:** `ask both "Court the new government?" -> v; draw player -> d; if yes v[lio] { if d >= 3 { influence lio +3 in south-africa } } else { spend lio 1 }; if yes v[sae] { if d >= 3 { influence sae +3 in south-africa } } else { spend sae 1 }`
+- **Card text:** Both sides secretly choose whether to court the new government. Then draw from the playing side's deck. Court: on 3 or more, that side adds 3 influence in South Africa. Hold back: that side gets 1 point to use.
+- **The choice (both):** court +2 with a full deck (3 x two in three); hold back +1.5, certain. On the boards, "court" was better on 15 to 36% of leads for LIO and 31 to 54% for SAE, and "hold back" on 43 to 68% and 25 to 54%. "Court" wins when the deck still holds its high numbers, or South Africa decides the region. "Hold back" wins when they are gone, or when one sure point is enough.
+- **Points:** even.
+- **History:** South Africa held its first election open to all races on 26 to 29 April 1994, and a former political prisoner became president. The new government kept friends in rival camps, and in 1998 it moved its recognition from Taiwan to China.
+- **Theme:** populism, alliances · **Notion:** create
+- **Why it is new:** South Africa is a battleground in every era and had no card.
+
 ### e1-neu-011 · Embassy Bombings 1998 · neutral · Ops 1 · new
 
 - **Event:** Two truck bombs in East Africa, minutes apart.
@@ -359,10 +382,10 @@ draw.
 
 ## Stage 2 build notes
 
-All 32 cards are built as `packages/content/cards/era-1/<id>.json`, each with a test that plays it in the real engine
+All 33 cards are built as `packages/content/cards/era-1/<id>.json`, each with a test that plays it in the real engine
 and checks every branch. The rules text of each file is written from the JSON and says what it does today.
 
-- **Neutral cards (all 8): the event is built but cannot run in a game yet.** The engine still lets a neutral card
+- **Neutral cards (all 9): the event is built but cannot run in a game yet.** The engine still lets a neutral card
   be played for points only (a TEMPORARY rule in the engine, written before neutral events were designed), and it
   keeps neutral cards out of lead cards. core-loop.md says neutral cards have events. The JSON holds the intended
   effect and its tests run it as if the card were LIO's; in a real game the event stays dormant. See Owner question 26.

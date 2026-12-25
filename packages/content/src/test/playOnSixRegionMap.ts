@@ -20,11 +20,16 @@ export type SixRegionOptions = {
   saePlaysForPoints?: true;
   /** What SAE's other cards are worth, so each of its spends for points. Default: 2. */
   saeOps?: 1;
+  /** Gives both sides Resilient institutions, once a turn (docs/design/sides.md), as playCard does. */
+  resilient?: true;
+  /** The first numbers drawn from every Contingency deck, in order. Default: the scenario's decks. */
+  draws?: readonly number[];
 };
 
 export type SixRegionCase = SixRegionOptions & { it: string; story: string };
 
 const SIDES: readonly Side[] = ["lio", "sae"];
+const RESILIENT = { id: "resilientInstitutions", perTurn: 1 } as const;
 const filler = (side: Side, n: number): CardDef => ({
   id: `fill-${side}-${n}`,
   era: "era-1",
@@ -45,6 +50,8 @@ function start(def: CardDef, options: SixRegionOptions, holder: Side) {
     ...(holder === side ? [def.id] : []),
   ];
   const { map, contingency } = scenarioSetup(SIX_REGION_MAP_SCENARIO);
+  // The numbers asked for, then 1 to 6, as playCard's decks are.
+  const order = options.draws && [...options.draws, 1, 2, 3, 4, 5, 6];
   const board = { ...map! };
   delete board.opening;
   const made = createGame(
@@ -56,14 +63,21 @@ function start(def: CardDef, options: SixRegionOptions, holder: Side) {
       turns: 1,
       playsPerTurn: 2,
       handSize: 3,
-      contingency: contingency!,
+      contingency: order ? { lio: order, sae: order, world: order } : contingency!,
+      ...(options.resilient ? { abilities: { lio: RESILIENT, sae: RESILIENT } } : {}),
       firstEra: "era-1",
       map: { ...board, startingInfluence: (options.board ?? []).map((entry) => ({ ...entry })) },
     },
     "card-test",
   );
   if (!made.ok) throw new Error(`createGame failed: ${made.error.code}`);
-  return { ruleset, state: made.value.state };
+  let { state } = made.value;
+  if (order) {
+    // createGame shuffles each deck; stack it in the order asked instead. Same cards, so the public view still fits.
+    const stacked = { lio: [...order], sae: [...order], world: [...order] };
+    state = { ...state, secret: { ...state.secret, contingency: stacked } };
+  }
+  return { ruleset, state };
 }
 
 /** Plays card file `file` and returns the story from the moment the turn's lead cards are in. */
