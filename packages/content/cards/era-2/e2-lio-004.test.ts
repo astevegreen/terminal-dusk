@@ -1,52 +1,51 @@
-// e2-lio-004 ABM Treaty Withdrawal: one test for each way its effect can play out.
+// e2-lio-004 ABM Treaty Withdrawal 2001: LIO leaves the treaty (Escalation rises only when LIO played the card; LIO
+// gets 3 points, and SAE 1 for placing influence at the end of the turn) or stays (LIO gets 2, Escalation drops).
 import { describeCard } from "../../src/test/describeCard.ts";
 
-describeCard("e2-lio-004", "ABM Treaty Withdrawal", [
+describeCard("e2-lio-004", "ABM Treaty Withdrawal 2001", [
   {
-    it: "when LIO says no",
-    yes: { lio: false },
-    story: `
-      points:lio:1
-      points:sae:2
-      points:lio:2
-      points:sae:2
-    `,
-  },
-  {
-    it: "when LIO says yes",
+    it: "when LIO plays it and leaves: Escalation rises before LIO's 3 points, and SAE places 1 at turn end",
+    map: true,
     yes: { lio: true },
     story: `
+      escalation:2:3
+      points:lio:3
+      triggerSet:turnEnd
+      points:sae:2
       points:lio:2
+      points:sae:2
+      triggerFired:turnEnd
       points:sae:1
-      points:sae:2
-      points:lio:2
-      points:sae:2
+      escalation:3:2
     `,
   },
   {
-    it: "on the map, when LIO says no: Escalation does not move until the turn-end fall",
+    it: "when SAE plays it and LIO leaves: Escalation does not rise",
     map: true,
-    yes: { lio: false },
+    rival: "points",
+    yes: { lio: true },
     story: `
-      points:lio:1
+      points:lio:3
+      triggerSet:turnEnd
       points:sae:2
       points:lio:2
       points:sae:2
+      triggerFired:turnEnd
+      points:sae:1
       escalation:2:1
     `,
   },
   {
-    it: "on the map, when LIO says yes: Escalation rises 2 to 3 after both sides' points, then falls to 2 at turn end",
+    it: "when LIO stays: LIO gets 2 points, and Escalation drops by 1",
     map: true,
-    yes: { lio: true },
+    yes: { lio: false },
     story: `
       points:lio:2
-      points:sae:1
-      escalation:2:3
+      escalation:2:1
       points:sae:2
       points:lio:2
       points:sae:2
-      escalation:3:2
+      escalation:1:0
     `,
   },
 ]);

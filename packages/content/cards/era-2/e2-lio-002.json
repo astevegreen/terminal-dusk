@@ -4,28 +4,23 @@
   "ops": 1,
   "affiliation": "lio",
   "effect": [
+    { "op": "choose", "who": "sae", "decision": { "kind": "yesNo" }, "bind": "v" },
     {
-      "op": "spendPoints",
-      "side": "lio",
-      "amount": 1
-    },
-    {
-      "op": "modifier",
-      "mod": {
-        "hook": "opsValue",
-        "side": "lio",
-        "add": 1
-      },
-      "duration": {
-        "kind": "turnEnd"
-      }
+      "op": "if",
+      "cond": { "op": "yes", "var": "v" },
+      "then": [
+        { "op": "escalate", "by": -1 },
+        { "op": "spendPoints", "side": "sae", "amount": 1, "placeOnly": true },
+        { "op": "spendPoints", "side": "lio", "amount": 2 }
+      ],
+      "else": [{ "op": "spendPoints", "side": "lio", "amount": 1 }]
     }
   ],
   "text": {
-    "name": "Article 5 Invoked",
-    "rules": "LIO spends 1 point on actions. For the rest of this turn, each spend by LIO is worth 1 more.",
-    "playerText": "LIO gets 1 point to use. After that, LIO gets 1 extra point each time it spends points this turn.",
-    "history": "NATO invoked Article 5 of its founding treaty for the first time after the 11 September 2001 attacks, provisionally on 12 September and definitively on 2 October 2001.",
+    "name": "Article 5 Invoked 2001",
+    "rules": "SAE chooses: Offer to help? If yes, lower Escalation by 1, then SAE spends 1 point placing influence, then LIO spends 2 points on one action; if no, LIO spends 1 point on actions.",
+    "playerText": "SAE chooses whether to offer its help. Yes: Escalation drops by 1, SAE gets 1 point for placing influence, then LIO gets 2 points to use on one action. No: LIO gets 1 point to use.",
+    "history": "NATO invoked Article 5 of its founding treaty on 12 September 2001 and confirmed it on 2 October. Its radar planes then patrolled American skies. Russia shared intelligence and accepted US bases in Central Asia for the war in Afghanistan.",
     "art": "art/e2-lio-002"
   }
 }
