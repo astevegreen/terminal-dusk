@@ -46,6 +46,7 @@ async function nextUp(page: Page): Promise<"mine" | "scoring" | "over"> {
     () => {
       if (document.querySelector('[data-testid="reveal-panel"]')) return "reveal";
       if (document.querySelector('[data-testid="scoring-card"], [data-testid="scoring-total"]')) return "scoring";
+      if (document.querySelector('[data-testid="era-event"]')) return "event";
       const status = document.querySelector('[data-testid="status-bar"]')?.textContent ?? "";
       if (status.includes("Game over: ")) return "over";
       return status.includes("Your decision") ? "mine" : false;
@@ -53,10 +54,11 @@ async function nextUp(page: Page): Promise<"mine" | "scoring" | "over"> {
     undefined,
     { polling: 100 },
   );
-  const next = (await handle.jsonValue()) as "reveal" | "mine" | "scoring" | "over";
-  // A hand shown to the player (#886) holds the move until its panel is closed.
-  if (next !== "reveal") return next;
-  await closeReveal(page);
+  const next = (await handle.jsonValue()) as "reveal" | "event" | "mine" | "scoring" | "over";
+  // A hand shown to the player (#886) and an era's event (#1106) each hold the move until their panel is closed.
+  if (next === "reveal") await closeReveal(page);
+  else if (next === "event") await page.getByTestId("era-event").getByRole("button", { name: "Continue" }).click();
+  else return next;
   return nextUp(page);
 }
 

@@ -1,5 +1,5 @@
 // Shared waits for the Playwright smoke tests (not a test file: only *.e2e.ts files are tests): what holds a game's
-// next move back until a player closes it (a shown hand, an era's scoring walk, the lead cards panel), and the waits
+// next move back until a player closes it (a shown hand, an era's scoring walk, an era's event, the lead cards panel), and the waits
 // for the next decision or the game's end past them. answer.ts re-exports all of it.
 import { errors, expect } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
@@ -27,11 +27,15 @@ export async function closeOpeningPanel(page: Page): Promise<void> {
 }
 
 /**
- * What holds the newer frames of a game until it is closed: an era's scoring card or total panel (#777) and the panel
- * of a hand shown to the player (#886).
+ * What holds the newer frames of a game until it is closed: an era's scoring card or total panel (#777), the panel of
+ * the event that opens the next era (#1106) and the panel of a hand shown to the player (#886).
  */
 export const scoringWalk = (page: Page): Locator =>
-  page.getByTestId("scoring-card").or(page.getByTestId("scoring-total")).or(page.getByTestId("reveal-panel"));
+  page
+    .getByTestId("scoring-card")
+    .or(page.getByTestId("scoring-total"))
+    .or(page.getByTestId("era-event"))
+    .or(page.getByTestId("reveal-panel"));
 
 /** Closes the panel of a hand shown to the player (#886) with its Close button, when it shows. */
 export async function closeReveal(page: Page): Promise<void> {
@@ -41,7 +45,7 @@ export async function closeReveal(page: Page): Promise<void> {
 
 /**
  * Closes what holds the move when something does: a shown hand's panel with its Close button, an era's scoring walk
- * with Escape (it skips to its total and then closes it).
+ * with Escape (it skips to its total and then closes it), and an era's event with Escape too.
  */
 export async function endScoringWalk(page: Page): Promise<void> {
   if (!(await scoringWalk(page).isVisible())) return;
