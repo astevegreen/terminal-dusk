@@ -1,8 +1,9 @@
 // The Hard tier looks ahead (A18, issue #507): on a real position, Medium's greedy card hands the rival the score
-// track within two card plays a side, and Hard picks another. The position is game 62 of the base game on the test
+// track within two card plays a side, and Hard picks another. The position is game 347 of the base game on the test
 // map, played by noise-free Medium up to LIO's first card play of turn 3, the last turn of Era 1, so the track is
-// scored as Era 1 ends (2 plays per turn, Era 2 entering on turn 4; owner, 21 Nov 2026). There Medium plays SAE's
-// e1-sae-005 for points, and SAE takes the track. The game is played by noise-free Medium, so a change to Medium moves
+// scored as Era 1 ends (2 plays per turn, Era 2 entering on turn 4; owner, 21 Nov 2026). There Medium plays Kyoto
+// Protocol (e1-neu-008) for points, and the track moves 13 steps SAE's way. The game is played by noise-free Medium, so a
+// change to Medium moves
 // it. (Game 5 held the position until LIO's redraw began to follow whose play a card is, #626, game 79 until an
 // intervention in a battleground began to raise Escalation, #910, which also made Medium price the crises it can cause
 // on the board's scale, and game 34 until Medium began to count the rival's interventions that may come before its own
@@ -11,7 +12,8 @@
 // already started, #1162, and game 107 until Medium began to weigh a realignment's draws and a card in play's later
 // draw, and game 27 until a tie of lead cards began to go to the side behind on the score track, #1256, and game 174
 // until Medium began to weigh what a play's event does, #1106, which brought game 27 back, and game 27 again until the card
-// overhaul's batch 1 changed seven cards, #1106; each moved its game.)
+// overhaul's batch 1 changed seven cards, #1106, and game 62 until its batch 2 changed four, #1106; each moved its
+// game.)
 import { FIRST_DECK_RULESET } from "@terminal-dusk/content/first-deck";
 import { apply, viewFor } from "@terminal-dusk/engine";
 import type { AnswerValue, Side } from "@terminal-dusk/engine";
@@ -71,11 +73,11 @@ describe("the Hard tier's lookahead", () => {
   it(
     "avoids the card that lets the rival take the score track within 2 rounds, which Medium plays",
     () => {
-      const state = lioFirstPlayOf(62, 3);
+      const state = lioFirstPlayOf(347, 3);
       const decision = state.public.pending.find((d) => d.side === "lio")!;
       const view = viewFor(state, "lio");
       const medium = mediumAnswer(rules, view, "lio", MEDIUM_WEIGHTS, seededRandom(7));
-      expect(medium).toEqual({ kind: "playCardAs", card: "e1-sae-005", as: "points" });
+      expect(medium).toEqual({ kind: "playCardAs", card: "e1-neu-008", as: "points" });
       const hard = hardAnswer(rules, view, "lio", LOOK, seededRandom(7));
       expect(decision.kind).toBe("playCardAs");
       expect(hard).not.toEqual(medium);

@@ -1,8 +1,7 @@
 // #1106, plan step 3c: a card that adds or removes influence says it, side, amount and country, in its rules text and
 // its player text (test/fixedWords.ts), and no text claims a change the effect lacks. Every card of the game is checked;
-// no real card has such a step yet, so test cards prove the check, and fixedWordingEra1.test.ts tries the approved
-// sentences. Each change is tied to its branch: in the rules text by rulesInOrder.test.ts, and in the player text by
-// test/branches.ts.
+// test cards prove the check, and fixedWordingEra1.test.ts tries the approved sentences. Each change is tied to its
+// branch: in the rules text by rulesInOrder.test.ts, and in the player text by test/branches.ts.
 import type { Step } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { FIRST_DECK_CARDS } from "./firstDeckRules.ts";

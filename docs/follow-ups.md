@@ -55,6 +55,10 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   differently since. Say which side of it a run is on. [24 Dec 2026, #1273]
 - The rules fingerprint in the ruleset id (`packages/engine/src/engineVersion.ts`) caught 21 of 23 deliberate rule
   changes; it could cover more, such as crisis status and abilities. [24 Dec 2026, audit of #1276]
+- No test covers 3 plays a turn in `winToCome` (`packages/ai/src/eventLook.ts:242`), nor in `canKeep`
+  (`packages/ai/src/medium.ts:140`; `leadCard.test.ts:111` has 1 play). [24 Dec 2026, #1290]
+- `packages/engine/src/drawOutlook.test.ts` (lines 52, 82 and 87) names its case "Kyoto Protocol", but the card
+  overhaul changed that card, so the case is only a shape of steps now; give it a neutral name. [24 Dec 2026, #1288]
 
 ## App, host and server
 
@@ -149,6 +153,16 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - `packages/server/scripts/end-old-matches.mjs` reads the address and the key separately, each with a fallback name, so
   it can pair one project's address with another's key when only one `SUPABASE_*` variable is set. It prints the project
   first; refuse a mixed pair. [24 Dec 2026, audit of #1283]
+- When an era starts with an event, `beforeEvent` (`packages/app/src/game/scoringWalk.ts:78`) holds back only influence,
+  Escalation and the score until the event shows; anything else the event changes shows as the scoring walk opens. The one
+  event planned so far may need more held back: check it when its card data lands. [24 Dec 2026, #1292]
+- In Test mode, switching sides while an era's event panel is open keeps the first side's screen under the panel.
+  [24 Dec 2026, #1292]
+- `packages/app/src/eventPresentation.ts` is at 350 lines, the limit; split it before the next event kind.
+  [24 Dec 2026, #1292]
+- With other seeds, the later-eras browser test (`packages/app/e2e/laterEras.e2e.ts`) reported two things nobody has
+  looked into: seed 8, "Close is 66x44" as too small a tap target on the desktop (country details); seed 10, a region
+  header that shows in one era's theme only. Card changes have since moved those games. [24 Dec 2026, #1288]
 
 ## Tests and tooling
 
@@ -207,3 +221,5 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   voided by a rules change (`rulesChanged`). [24 Dec 2026, audit of #1283]
 - `packages/app/e2e/tutorial.e2e.ts:194` failed once in CI and passed when repeated; the cause wasn't looked for.
   [24 Dec 2026, #1280]
+- `packages/app/src/tutorial/tutorialEnd.dom.test.tsx` took about 100 s of its 120 s limit (`GAME_LIMIT`, line 39) on the
+  owner's PC while other test runs were going, so a slower day could time it out. [24 Dec 2026, #1288]

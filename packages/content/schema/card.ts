@@ -182,8 +182,8 @@ const answerLabel = name
 /** The longest player text, in characters: it must fit CardFace's short layout (LONG_TEXT = 320) at 844x390. */
 export const PLAYER_TEXT_MAX = 280;
 
-/** A card's text: name, rules text, history note and art, with optional changes for each platform. */
-const text = z.strictObject({
+/** A card's text, and an era event's (eraEvent.ts): name, rules text, history note and art, with optional changes for each platform. */
+export const cardText = z.strictObject({
   name,
   rules: name,
   // The card face's short text for players (#917): what the effect does, in plain words, beside the exact rules
@@ -277,7 +277,7 @@ export const cardSchema = z
     ops: wholeNumber,
     affiliation: z.enum(["lio", "sae", "neutral"]),
     effect: block,
-    text,
+    text: cardText,
     flags: flags.exactOptional(),
   })
   .check((ctx) => {

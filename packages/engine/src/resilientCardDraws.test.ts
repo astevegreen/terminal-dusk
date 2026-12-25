@@ -1,6 +1,6 @@
 // Resilient institutions in a card's event follows whose play it is (docs/design/contingency-deck.md, "Whose
 // bonuses apply"; docs/design/sides.md). The redraw covers a draw only from LIO's own deck, in a card LIO played.
-// A draw from SAE's deck in LIO's card (e1-lio-004, e2-lio-011, e3-lio-015) never redraws, nor does the World deck
+// A draw from SAE's deck in LIO's card (e2-lio-011, e3-lio-015) never redraws, nor does the World deck
 // standing in for SAE's when LIO plays SAE's card (owner, 26 Nov 2026: "No redraw"); a card SAE played never
 // redraws, even from LIO's deck; when both sides draw, only the player's draw can ("LIO's own draw only"). Draws outside card events: resilientRedrawCallers.test.ts.
 import { describe, expect, it } from "vitest";
@@ -69,13 +69,13 @@ describe("Resilient institutions in a card's event", () => {
     expect(used(done.state, "lio")).toBe(0);
   });
 
-  it("LIO plays SAE's card drawing LIO's deck (e1-sae-011, e2-sae-002): LIO's draw is redrawn", () => {
+  it("LIO plays SAE's card drawing LIO's deck (e2-sae-002): LIO's draw is redrawn", () => {
     const done = event(game(), draw("lio", "n"), "s1", "lio", "sae");
     expect(drawn(done.events)).toEqual(["lio:1", "lio:4"]);
     expect(redraws(done.events)).toEqual([redraw("lio", "lio")]);
   });
 
-  it("LIO's own card drawing SAE's deck (e1-lio-004): the draw is SAE's, so neither side redraws it", () => {
+  it("LIO's own card drawing SAE's deck (e2-lio-011): the draw is SAE's, so neither side redraws it", () => {
     const start = drawsNext(game(mapSetup(), ruleset, BOTH), "sae", [1, 4]);
     const done = event(start, draw("sae", "n"), "l1", "lio");
     expect(drawn(done.events)).toEqual(["sae:1"]);

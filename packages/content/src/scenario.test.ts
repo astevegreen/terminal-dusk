@@ -45,6 +45,15 @@ describe("scenarioSetup", () => {
     expect(got).toEqual(eras);
     expect(Object.hasOwn(got[0]!, "extendsEra")).toBe(false);
   });
+  it("passes the event an era starts with through, and adds none to an era without one", () => {
+    const eras = [
+      { era: "mid", turn: 2, cards: ["a"] },
+      { era: "late", turn: 3, cards: ["b"], eraEvent: "e" },
+    ];
+    const got = scenarioSetup({ ...base, eras }).eras!;
+    expect(got).toEqual(eras);
+    expect(Object.hasOwn(got[0]!, "eraEvent")).toBe(false);
+  });
   it("keeps eras: [] and the eras it is given", () => {
     expect(scenarioSetup({ ...base, eras: [] }).eras).toEqual([]);
     expect(scenarioSetup(withEras).eras).toEqual(withEras.eras);

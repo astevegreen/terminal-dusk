@@ -2,7 +2,7 @@
 // a card change cannot be released under the id of the games already saved or being played.
 import { FIRST_DECK_CARDS, cardDef } from "@terminal-dusk/content/first-deck";
 import { ENGINE_VERSION } from "@terminal-dusk/engine";
-import type { CardDef } from "@terminal-dusk/engine";
+import type { CardDef, Step } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { FIRST_DECK_SETUPS, firstDeckRuleset } from "./firstDeck.ts";
 import { canonicalJson, rulesetIdOf } from "./rulesetId.ts";
@@ -66,6 +66,20 @@ describe("the first deck's ruleset id", () => {
   it("changes with the ruleset's step limit", () => {
     const limited = rulesetIdOf({ id: "first-deck", cards, limits: { stepBudget: 5 } }, FIRST_DECK_SETUPS);
     expect(limited).not.toBe(firstDeckRuleset.id);
+  });
+
+  it("changes with an event an era starts with, what it does, and the game that names it", () => {
+    const withEvent = (effect: Step[], setups: readonly unknown[] = FIRST_DECK_SETUPS) =>
+      rulesetIdOf({ id: "first-deck", cards, eraEvents: [{ id: "event", era: "era-2", effect }] }, setups);
+    const base = FIRST_DECK_SETUPS[0] as { eras: object[] };
+    const naming = [{ ...base, eras: [{ ...base.eras[0], eraEvent: "event" }, ...base.eras.slice(1)] }];
+    const ran: Step[] = [{ op: "marker", label: "ran" }];
+    const ids = [
+      withEvent(ran),
+      withEvent([...ran, { op: "escalate", by: -1 }]),
+      withEvent(ran, [...naming, ...FIRST_DECK_SETUPS.slice(1)]),
+    ];
+    expect(new Set([firstDeckRuleset.id, ...ids]).size).toBe(4);
   });
 
   it("changes with a game's length, plays, hand size or map", () => {

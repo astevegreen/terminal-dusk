@@ -98,6 +98,24 @@ describe("scenario schema", () => {
       ]);
     }
   });
+  it("accepts an era that names the event of its start, and refuses an empty name or undefined there", () => {
+    const withEvent = [eras[0], { ...eras[1], eraEvent: "e" }];
+    expect(paths({ ...base, eras: withEvent })).toEqual([]);
+    for (const value of ["", 1, undefined]) {
+      expect(paths({ ...base, eras: [eras[0], { ...eras[1], eraEvent: value }] })).toEqual([["eras", 1, "eraEvent"]]);
+    }
+  });
+  it("refuses an era's event that is also a card, is named twice, or is on an era that extends the one in play", () => {
+    const at = [["eras", 1, "eraEvent"]];
+    const card = (eras[0] as { cards: string[] }).cards[0];
+    expect(paths({ ...base, eras: [eras[0], { ...eras[1], eraEvent: card }] })).toEqual(at);
+    const both = [
+      { ...eras[0], eraEvent: "e" },
+      { ...eras[1], eraEvent: "e" },
+    ];
+    expect(paths({ ...base, eras: both })).toEqual(at);
+    expect(paths({ ...base, eras: [eras[0], { ...eras[1], extendsEra: true, eraEvent: "e" }] })).toEqual(at);
+  });
   it("refuses a Contingency list with fewer than 3 cards, at the list", () => {
     expect(paths({ ...base, contingency: { lio: [1, 2] } })).toEqual([["contingency", "lio"]]);
     expect(paths({ ...base, contingency: { sae: [4, 4] } })).toEqual([["contingency", "sae"]]);
