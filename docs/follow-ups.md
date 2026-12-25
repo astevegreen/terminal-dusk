@@ -138,8 +138,8 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   (`packages/app/src/game/cardFace.css`). Fix it before the first pictures ship. [24 Dec 2026, #1269]
 - Two faces of the same card on screen at once share the open state of History and Full rules (they share a
   `name`, `packages/app/src/game/cardFace.tsx`). [24 Dec 2026, #1269]
-- A card whose effect is a `builtin` shows no badges, because the badges are read from the declarative steps.
-  [24 Dec 2026, #1269]
+- A future `builtin` card would get no Escalation or Lasting badge, because those two are read from the declarative steps
+  (`packages/host/src/cardDetails.ts`). No such card exists today. [24 Dec 2026, #1269]
 - The "update required" check that `docs/architecture.md` describes (each build asks the server on start whether its
   ruleset is still supported) isn't built. [24 Dec 2026, #1283]
 - A finished match with no stored replay can't have one rebuilt once the ruleset id has changed. [24 Dec 2026, #1283]
