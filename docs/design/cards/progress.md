@@ -53,5 +53,7 @@
   Declares Independence, Mumbai Attacks and the Mexican Drug War; IPCC Report and Nobel and Sovereign Wealth Funds
   out). **Era 2 is built:** 29 cards, 11 LIO, 11 SAE and 7 neutral, and September 11.
   Era 3 has begun: of its 31 cards, batch 1 is built (Chip Chokepoint, COVID-19, Paris Agreement, AI Compute Race
-  and October 7 and Gaza); the other 26 are in [overhaul-era-3.md](overhaul-era-3.md).
+  and October 7 and Gaza) and batch 2 (Annexation of Crimea, Revolution of Dignity, Full-Scale Invasion and Defence
+  of Kyiv; Private Constellation out; Era 3 has 30 cards, 10 LIO, 12 SAE and 8 neutral, and the deck 94). The other
+  22 are in [overhaul-era-3.md](overhaul-era-3.md).
   Then the six future cards, four of them entering on turn 10: [overhaul-future.md](overhaul-future.md).

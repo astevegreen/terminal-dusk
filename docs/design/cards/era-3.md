@@ -1,7 +1,7 @@
 # Era 3 cards: 2008 to 2025 (the crash to today)
 
 Part of the [deck plan](deck-plan.md). Notation, rules-text templates and the wish-list codes (W1-W8) are
-defined there. Every card: LIO 11, SAE 12, neutral 8 (the plan had 13, 13 and 8; the owner removed the rest as not well known or significant enough, and their numbers stay unused; the owner then added October 7 and Gaza, Owner question 14, and three LIO cards, Owner question 52), plus six optional roles-only "future" cards at the
+defined there. Every card: LIO 10, SAE 12, neutral 8 (the plan had 13, 13 and 8; the owner removed the rest as not well known or significant enough, and their numbers stay unused; the owner then added October 7 and Gaza, Owner question 14, and three LIO cards, Owner question 52; the overhaul took Private Constellation out, whose story Defence of Kyiv takes in), plus six optional roles-only "future" cards at the
 end. Era string in JSON: `"era-3"` (future cards: `"future"`). Events from 2025 on name roles, not people.
 
 The card overhaul (owner, 24 Dec 2026, #1106) is changing this era's cards, a few at a time; this file describes them as
@@ -9,7 +9,7 @@ they play today. A built card has the overhaul's entry and a year in its name. T
 [overhaul-era-3.md](overhaul-era-3.md), with the approval, the boards, the yardstick and the points tally; each moves into
 this file when it is built. The six new future cards are approved too, in [overhaul-future.md](overhaul-future.md).
 
-## LIO (11)
+## LIO (10)
 
 ### e3-lio-001 · Stuxnet · LIO · Ops 2 · Gamble
 
@@ -63,14 +63,6 @@ this file when it is built. The six new future cards are approved too, in [overh
 - **History:** Australia, the United Kingdom and the United States announced the AUKUS security partnership on 15 September 2021, including a plan for Australian nuclear-powered submarines; Australia cancelled a French submarine contract the same day.
 - **Theme:** alliances · **Notion:** update `3fceb012942f81939790c9643c53ad35`
 
-### e3-lio-011 · Private Constellation · LIO · Ops 2 · Hold
-
-- **Event:** A private company's satellites keep a country online in wartime.
-- **Design:** LIO 1 now and 1 at turn end; a "private space" tag (W3). The dependence on one company is the design-layer sting (owner question on company names).
-- **Playable:** `spend lio 1; on turnEnd { spend lio 1 }`
-- **History:** SpaceX launched the first 60 Starlink satellites on 23 May 2019; within days of Russia's February 2022 invasion the service was activated in Ukraine and became an important part of its communications.
-- **Theme:** space, technology · **Notion:** update `3fceb012942f8141aae4f4a79d9efbf8`
-
 ### e3-lio-013 · Fall of the Assad Regime · LIO · Ops 2 · Swing
 
 - **Event:** Damascus falls in eleven days and Russia's Mediterranean bases hang by a thread.
@@ -79,21 +71,28 @@ this file when it is built. The six new future cards are approved too, in [overh
 - **History:** Syrian rebel forces took Damascus on 8 December 2024 and President Bashar al-Assad fled to Russia, ending more than fifty years of his family's rule; the future of Russia's air and naval bases in Syria became uncertain.
 - **Theme:** proxy wars · **Notion:** update `3fceb012942f81af9c28e803d68d0ffa`
 
-### e3-lio-014 · Defence of Kyiv · LIO · Ops 4 · Hot
+### e3-lio-014 · Defence of Kyiv 2022 · LIO · Ops 4 · once-only
 
-- **Event:** The armoured columns stall outside the capital, and the invaders pull back from the north.
-- **Design:** LIO 2 now and 1 at turn end, and SAE -1 Ops this turn: the quick war fails. Hot: an SAE holder wants the 4 Ops but hands LIO the event. If SAE plays it: no SAE -1 Ops (LIO 2 and 1 at turn end). The mirror of Full-Scale Invasion (SAE 3, LIO -1 Ops, LIO 1 at turn end). Added by the owner as Era 3's LIO Ops 4 card (Owner questions 51 and 52; drafted in [new-lio-cards.md](../../proposals/new-lio-cards.md)).
-- **Playable:** `spend lio 2; if played lio { mod sae -1 min 1 (turn) }; on turnEnd { spend lio 1 }; once-only`
-- **History:** Russian forces advancing from the north in the first days of the invasion of 24 February 2022 were stopped short of Kyiv, where a military convoy about 60 kilometres long stalled; by early April 2022 Russia had withdrawn from the whole Kyiv region.
+- **Event:** Armoured columns stall outside the capital, and a private satellite network keeps the country online.
+- **Design:** LIO's biggest event of the era: the attack is thrown back, the world takes note, and help keeps coming. A hot card for SAE to hold.
+- **Playable:** `influence sae -2 in ukraine; influence lio +2 in ukraine; score lio +1; on turnEnd { spend lio 1 }; once-only`
+- **Card text:** SAE loses 2 influence in Ukraine (or all it has), and LIO adds 2 there. The score moves 1 towards LIO. At the end of the turn, LIO gets 1 point for placing influence. The card leaves the game after its event.
+- **Points:** LIO 5.7 (1.85 + 2 + 1 + 0.85).
+- **History:** Russian forces were stopped short of Kyiv in the weeks after 24 February 2022, and a convoy about 60 kilometres long stalled. By early April they had left the whole Kyiv region. A private satellite network, switched on within days, helped Ukraine stay online.
 - **Theme:** proxy wars, alliances · **Notion:** create
+- **Changed:** acts on Ukraine and the score, and takes in Private Constellation. It no longer makes SAE spend less.
 
-### e3-lio-015 · Revolution of Dignity · LIO · Ops 2 · Split/Gamble (SAE)
+### e3-lio-015 · Revolution of Dignity 2014 · LIO · Ops 2
 
 - **Event:** Months of protest on Kyiv's Maidan end with the president fleeing to Russia.
-- **Design:** LIO 2: Ukraine turns west. SAE may stir unrest in the east, a gamble on SAE's own deck: on 4 or more, SAE 1 as the east breaks away; otherwise LIO 1 as the country unites against it. Annexation of Crimea (e3-sae-003) is SAE's answer and stays unchanged. Added by the owner (Owner question 52; drafted in [new-lio-cards.md](../../proposals/new-lio-cards.md)).
-- **Playable:** `spend lio 2; ask sae "Stir unrest in the east?" -> v; if yes v { draw sae -> d; if d >= 4 { spend sae 1 } else { spend lio 1 } }`
-- **History:** Protests began on Kyiv's Maidan square on 21 November 2013, after Ukraine's government dropped plans to sign an association agreement with the European Union. After more than 100 people were killed in February 2014, the president fled to Russia and parliament removed him on 22 February; Ukraine signed the agreement that year.
+- **Design:** Ukraine turns west. SAE saves what it can: the east of the country, or Crimea.
+- **Playable:** `influence lio +3 in ukraine; spend lio 1; ask sae "Stir unrest in the east?" -> v; if yes v { influence sae +2 in ukraine } else { influence sae +2 in crimea }`
+- **Card text:** LIO adds 3 influence in Ukraine and gets 1 point to use. Then SAE chooses whether to stir unrest in the east. Yes: SAE adds 2 influence in Ukraine. No: SAE adds 2 influence in Crimea.
+- **The choice (SAE):** both +2. "Yes" wins when those 2 keep LIO from controlling Ukraine; "no" when they take or free Crimea, or when Ukraine is out of reach. Boards: yes 21 to 23%, no 39 to 51%.
+- **Points:** LIO 2.5 (3 + 1.5 - 2).
+- **History:** Protests began in Kyiv in November 2013, after the government dropped an agreement with the European Union. About 100 people were killed. Parliament removed the president on 22 February 2014. That spring armed groups backed by Russia seized towns in the east.
 - **Theme:** populism, alliances · **Notion:** create
+- **Changed:** acts on Ukraine and Crimea. SAE's draw is gone: it now picks a place.
 
 ### e3-lio-016 · Fall of the Caliphate · LIO · Ops 2 · Plain
 
@@ -121,21 +120,28 @@ this file when it is built. The six new future cards are approved too, in [overh
 - **History:** China's leader announced the "Silk Road Economic Belt" in Astana on 7 September 2013 and a maritime counterpart in Jakarta that October; in December 2017 Sri Lanka handed the Chinese-financed port of Hambantota to a Chinese company on a 99-year lease.
 - **Theme:** supply chains, finance · **Notion:** update `3fceb012942f81478758f96150bc0d64` (Sri Lanka/Zambia row folded in)
 
-### e3-sae-003 · Annexation of Crimea · SAE · Ops 3 · Hold
+### e3-sae-003 · Annexation of Crimea 2014 · SAE · Ops 3
 
-- **Event:** Unmarked soldiers, a two-week referendum and a redrawn border.
-- **Design:** SAE 3; LIO 1 at turn end as sanctions begin. Reads the "hollow assurance" (Budapest Memorandum) and "precedent set" (Kosovo Declares Independence) tags (W3): if either or both is recorded, SAE 4 instead of 3, once (owner, 21 Oct). If LIO plays it: SAE 1 less in each case (2, or 3 with a tag).
-- **Playable:** `if has "hollow assurance" { if played lio { spend sae 3 } else { spend sae 4 } } else { if has "precedent set" { if played lio { spend sae 3 } else { spend sae 4 } } else { if played lio { spend sae 2 } else { spend sae 3 } } }; on turnEnd { spend lio 1 }`
-- **History:** Russian forces took control of Crimea in late February 2014; after a referendum on 16 March 2014 Russia annexed the peninsula on 18 March, and the UN General Assembly declared the referendum invalid on 27 March 2014.
+- **Event:** Soldiers without badges, a referendum held in weeks and a redrawn border.
+- **Design:** One hard blow in one place, harder if a promise or a precedent from an earlier era can be used, with Ukraine itself next in line.
+- **Playable:** `influence lio -1 in crimea; if has "hollow assurance" { influence sae +3 in crimea } else { if has "precedent set" { influence sae +3 in crimea } else { influence sae +2 in crimea } }; spend sae 2 in regions(eastern-europe-central-asia) place only`
+- **Card text:** LIO loses 1 influence in Crimea, and SAE adds 2 there (3 if Hollow assurance or Precedent set is lasting). Then SAE gets 2 points for placing influence in Eastern Europe and Central Asia.
+- **Points:** SAE 4.55 (0.7 + 2.25 + 1.6). SAE already holds Crimea on more than half the boards, so the 2 free points keep the card useful there.
+- **History:** Russian forces took control of Crimea in late February 2014. After a referendum on 16 March Russia annexed it on 18 March. The UN General Assembly declared the referendum invalid, and the United States and the European Union imposed sanctions.
 - **Theme:** gray-zone, proxy wars · **Notion:** update `3fceb012942f8126818be1c71b7818e1`
+- **Changed:** acts on Crimea and the countries around it. It was 3 points anywhere, less 1 for LIO later. Budapest Memorandum and Kosovo Declares Independence still make it stronger.
 
-### e3-sae-004 · Full-Scale Invasion · SAE · Ops 4 · Hot
+### e3-sae-004 · Full-Scale Invasion 2022 · SAE · Ops 4 · once-only
 
 - **Event:** The largest war in Europe since 1945 begins.
-- **Design:** SAE 3 and LIO -1 Ops this turn; LIO 1 at turn end as the West rallies. Hot: 4 Ops for LIO holders who can stomach the event. If LIO plays it: SAE 3 and LIO 1 at turn end, no LIO -1 Ops.
-- **Playable:** `spend sae 3; if played sae { mod lio -1 min 1 (turn) }; on turnEnd { spend lio 1 }; once-only`
-- **History:** Russia launched a full-scale invasion of Ukraine on 24 February 2022, twenty days after Russia and China declared a partnership with "no limits" in Beijing on 4 February 2022.
+- **Design:** SAE breaks LIO's hold on Ukraine and picks where its army goes. LIO arms Ukraine, or strengthens its own side of the border. Best as a lead card.
+- **Playable:** `escalate +1; influence lio -3 in ukraine; spend sae 4 in countries(ukraine, belarus, crimea) place only; ask lio "Send weapons?" -> v; if yes v { influence lio +1 in ukraine } else { spend lio 1 in regions(europe) place only }; once-only`
+- **Card text:** Escalation rises by 1. LIO loses 3 influence in Ukraine (or all it has). SAE gets 4 points for placing influence in Ukraine, Belarus and Crimea. LIO may send weapons. Yes: LIO adds 1 in Ukraine. No: LIO gets 1 point for placing in Europe. The card leaves the game after its event.
+- **The choice (LIO):** weapons +1; Europe +0.8. "Yes" wins when that 1 keeps SAE from controlling Ukraine. "No" wins when Ukraine is lost or safe either way and 1 influence changes a country in Europe. Boards: yes 38%, no 5 to 27%.
+- **Points:** SAE 4.7 (2.4 + 3.2 - 0.9). With Escalation at 5 it is a crisis for the side that plays or leads it, so it is best as a lead card. LIO, holding it, can get rid of it in the tech race.
+- **History:** Russia invaded Ukraine on 24 February 2022, twenty days after it and China had declared a friendship with "no limits". Western countries answered with sanctions and weapons for Ukraine, and sent more troops to Poland and its neighbours.
 - **Theme:** proxy wars, alliances · **Notion:** update `3fceb012942f8135ba48ebf191eafbef`
+- **Changed:** acts on Ukraine, Belarus, Crimea and Europe, and LIO has a choice. It was 3 points anywhere.
 
 ### e3-sae-005 · The Leaks · SAE · Ops 1 · Tempo
 
@@ -326,7 +332,7 @@ and Hormuz Closed 2026. Ops: 2, 1 per side; neutral 2, 1.
 
 ## Stage 4 build notes
 
-All 31 Era 3 cards are built as `packages/content/cards/era-3/<id>.json` and the 6 future cards as
+All 30 Era 3 cards are built as `packages/content/cards/era-3/<id>.json` and the 6 future cards as
 `packages/content/cards/future/<id>.json`, each with a test that plays it in the real engine and checks every branch.
 The JSON follows the "Playable" line of each card one-for-one; no card was built weaker than planned. The rules text
 of each file is written from the JSON.
@@ -340,7 +346,7 @@ of each file is written from the JSON.
   are shuffled into the draw pile then, and the turn-start refill draws them into hands (question 27).
 - **Future cards:** era string `future`, folder `cards/future/`, ids `ef-...` (the plan's choice). Roles only; their
   history notes describe a trend or a dated event, not a named person. Wired in `futureFiles.ts`.
-- **Ruleset:** the first-deck ruleset now holds 95 cards (Eras 1 to 3 and the future cards).
+- **Ruleset:** the first-deck ruleset now holds 94 cards (Eras 1 to 3 and the future cards).
 - **Ops 4 cards:** the five Ops 4 cards (End of the Soviet Union, which took Desert Storm Coalition's place,
   Handover of Hong Kong, Big Bang Enlargement 2004,
   Olympic Summer 2008, Full-Scale Invasion) are now once-only (wish W6, R13): if a card's event happens, it is removed

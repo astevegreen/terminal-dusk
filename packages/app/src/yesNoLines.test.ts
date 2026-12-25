@@ -19,7 +19,6 @@ export const FALLBACK_CARDS: readonly string[] = [
   "e2-neu-003",
   "e2-neu-006",
   "e2-neu-009",
-  "e3-lio-015",
   "e3-neu-001",
   "e3-neu-002",
   "e3-neu-007",
@@ -151,6 +150,7 @@ const ERA_3_LINES: readonly (readonly [string, string, string])[] = [
     "Lower Escalation by 1, then move the score track 1 step towards LIO, then SAE spends 1 point placing influence.",
     "Move the score track 1 step towards SAE, then LIO spends 1 point on actions.",
   ],
+  ["e3-sae-004", "Add 1 LIO influence in Ukraine.", "LIO spends 1 point placing influence in Europe."],
 ];
 
 describe("the two lines of the new Era 3 cards", () => {

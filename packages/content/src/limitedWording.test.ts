@@ -94,6 +94,20 @@ const APPROVED_PLAYER_WORDS: Readonly<Record<string, { said: string; limit: obje
   },
 };
 
+/**
+ * A card whose two limited spends have different limits, each said in the owner's approved words: one entry for each
+ * spend, in the effect's order. Full-Scale Invasion lists its countries with "and" and says "for placing in Europe".
+ */
+const APPROVED_WORDS_PER_SPEND: Readonly<Record<string, readonly { said: string; limit: object }[]>> = {
+  "e3-sae-004": [
+    {
+      said: "SAE gets 4 points for placing influence in Ukraine, Belarus and Crimea.",
+      limit: { in: { countries: ["ukraine", "belarus", "crimea"] }, placeOnly: true },
+    },
+    { said: "No: LIO gets 1 point for placing in Europe.", limit: { in: { regions: ["europe"] }, placeOnly: true } },
+  ],
+};
+
 /** The limit fields of a spend, all of them and nothing else. */
 const limitOf = (step: Step): object =>
   Object.fromEntries(
@@ -110,13 +124,15 @@ const card = (effect: Step[], rules: string, playerText: string): Texts => ({
 describe("the words of a spend's limits", () => {
   it("every card of the game says each limit its points have, and no other", () => {
     for (const c of FIRST_DECK_CARDS) {
-      const own = APPROVED_PLAYER_WORDS[c.id];
+      const one = APPROVED_PLAYER_WORDS[c.id];
+      const own = one === undefined ? APPROVED_WORDS_PER_SPEND[c.id] : [one];
       if (own === undefined) {
         expect(wrongLimits(c), c.id).toEqual([]);
         continue;
       }
-      // Without its approved sentence, only that sentence's limit is missing: no other claim passes.
-      const rest = { ...c, text: { ...c.text, playerText: c.text.playerText?.replace(own.said, "") } };
+      // Without its approved sentences, only their limits are missing: no other claim passes.
+      const playerText = own.reduce((words, { said }) => words.replace(said, ""), c.text.playerText ?? "");
+      const rest = { ...c, text: { ...c.text, playerText } };
       expect(
         wrongLimits(rest).filter((found) => found !== "player: missing"),
         c.id,
@@ -133,6 +149,17 @@ describe("the words of a spend's limits", () => {
         .filter((step) => limitWords(step) !== "");
       expect(spends.length, id).toBeGreaterThan(0);
       for (const step of spends) expect(limitOf(step), id).toEqual(limit);
+    }
+  });
+
+  it("a card with a limit for each spend says each whole, and its spends have those limits in that order", () => {
+    for (const [id, each] of Object.entries(APPROVED_WORDS_PER_SPEND)) {
+      const card = FIRST_DECK_CARDS.find((c) => c.id === id)!;
+      for (const { said } of each) expect(card.text.playerText, id).toContain(said);
+      const spends = spendsIn(card.effect)
+        .map(({ step }) => step)
+        .filter((step) => limitWords(step) !== "");
+      expect(spends.map(limitOf), id).toEqual(each.map(({ limit }) => limit));
     }
   });
 

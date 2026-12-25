@@ -130,12 +130,7 @@ const ROWS: readonly (readonly [string, Side, string, string])[] = [
   ["e2-neu-006", "sae", ...NATANZ.sae],
   ["e2-neu-009", "lio", ...MUMBAI("LIO", "SAE")],
   ["e2-neu-009", "sae", ...MUMBAI("SAE", "LIO")],
-  [
-    "e3-lio-015",
-    "lio",
-    "Draw from your Contingency deck: on 4 or more, LIO spends 1 point on actions; otherwise SAE spends 1 point on actions.",
-    "Nothing happens.",
-  ],
+  ["e3-lio-015", "sae", "Add 2 SAE influence in Ukraine.", "Add 2 SAE influence in Crimea."],
 ];
 
 /** The line without its "(you)" and "(your rival)" marks. */

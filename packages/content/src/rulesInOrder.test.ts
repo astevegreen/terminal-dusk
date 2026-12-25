@@ -222,12 +222,17 @@ describe("each card's rules text gives each number to the right side, in the rig
   });
 
   it("fails e3-sae-003 with its 'if marker' branches swapped, or a spend on the wrong side", () => {
-    const swapped = edited("e3-sae-003", "4 points on one action, or 3", "XX");
-    const back = edited("e3-sae-003", "3 points on one action, or 2", "4 points on one action, or 3", swapped);
-    expect(agrees(card("e3-sae-003"), back.replace("XX", "3 points on one action, or 2"))).toBe(false);
-    // "or 3 if SAE played this card" would make the 3 SAE's own play, not LIO's.
-    expect(agrees(card("e3-sae-003"), edited("e3-sae-003", "or 3 if LIO played", "or 3 if SAE played"))).toBe(false);
+    const swapped = edited("e3-sae-003", "add 3 SAE influence in Crimea", "XX");
+    const back = edited("e3-sae-003", "add 2 SAE influence in Crimea", "add 3 SAE influence in Crimea", swapped);
+    expect(agrees(card("e3-sae-003"), back.replace("XX", "add 2 SAE influence in Crimea"))).toBe(false);
+    expect(agrees(card("e3-sae-003"), edited("e3-sae-003", "SAE spends", "LIO spends"))).toBe(false);
     expect(agrees(card("e3-sae-003"), swapSides(card("e3-sae-003").text.rules))).toBe(false);
+  });
+
+  it("fails a card whose text gives 'or 1 if LIO played this card' to the other player", () => {
+    // e1-sae-004: Crimea's old text had this form; Second Chechen War still does.
+    const rules = edited("e1-sae-004", "or 1 if LIO played", "or 1 if SAE played");
+    expect(agrees(card("e1-sae-004"), rules)).toBe(false);
   });
 
   it("fails a card whose text swaps its two thresholds between 'if' and 'otherwise'", () => {

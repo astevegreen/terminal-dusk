@@ -332,3 +332,8 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - `docs/design/cards/name-swap.md` has not been checked row by row against Era 2's new history notes: `e2-lio-002`
   lacks Russia, the United States and Afghanistan, `e2-lio-008` lacks China, Facebook and Twitter, and `e2-neu-001`
   lacks the United States. [25 Dec 2026, card overhaul]
+- The card tests of Chip Chokepoint, COVID-19, Paris Agreement and October 7's 1-point spend (`e3-lio-006`,
+  `e3-neu-002`, `e3-neu-003`, `e3-neu-009`) show a place-only spend only by its count, so dropping `placeOnly` is
+  caught by the shared wording checks alone. [25 Dec 2026, #1324, agy's notes]
+- `assets/prompts/era-2.md` and `era-3.md` still have prompts for cards that left the deck (for example `e2-sae-002`
+  and `e3-lio-011`). [25 Dec 2026, card overhaul]

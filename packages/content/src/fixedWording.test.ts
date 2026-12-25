@@ -42,13 +42,20 @@ const asRead = (c: (typeof FIRST_DECK_CARDS)[number]): Texts => {
 
 /**
  * One card's approved sentences that say its changes under words of their own, which the check can't tie to a branch:
- * Natanz Revealed's "Only SAE does:" and "Neither does:" (#1106). Each comes with the changes it says, and the card's
- * own tests play each branch.
+ * Natanz Revealed's "Only SAE does:" and "Neither does:", and Annexation of Crimea's two tags in one bracket (#1106).
+ * Each comes with the changes it says, and the card's own tests play each branch.
  */
 const OWN_WORDS: Readonly<Record<string, { said: string; changes: Step[] }>> = {
   "e2-neu-006": {
     said: "Only SAE does: SAE adds 2 influence in Iran. Neither does: LIO adds 1 influence in Iran.",
     changes: [add("sae", "iran", 2), add("lio", "iran", 1)],
+  },
+  // Annexation of Crimea's bracket hangs on either of two tags, "(3 if Hollow assurance or Precedent set is lasting)";
+  // the reader knows one tag only. Its changes are the removal and, in the effect's three branches, 3, 3 and 2.
+  "e3-sae-003": {
+    said:
+      "LIO loses 1 influence in Crimea, and SAE adds 2 there " + "(3 if Hollow assurance or Precedent set is lasting).",
+    changes: [remove("lio", "crimea", 1), add("sae", "crimea", 3), add("sae", "crimea", 3), add("sae", "crimea", 2)],
   },
 };
 

@@ -71,6 +71,7 @@ const READ_AS: Readonly<Record<string, readonly (readonly [said: string, read: s
     ["3 points to place in the same way", "3 points for placing influence in the same way"],
   ],
   "e2-neu-009": [["A side that didn't gets", "the side that did not gets"]],
+  "e3-sae-004": [["LIO may send weapons.", "LIO chooses whether to send weapons."]],
   // AI Compute Race asks each side its own question (#1106), so its approved words name both.
   "e3-neu-007": [
     [
@@ -111,8 +112,11 @@ const swingsSaid = (card: Card): string[] =>
     return sides.map((side) => `${side} ${add}`);
   });
 
-/** A bracket the points patterns would read as an amount of points: North Korea's influence under its tag. */
-const NOT_POINTS: Readonly<Record<string, string>> = { "e2-sae-007": "(5 if Korean Crisis is lasting)" };
+/** A bracket the points patterns would read as an amount of points: an amount of influence under a tag. */
+const NOT_POINTS: Readonly<Record<string, string>> = {
+  "e2-sae-007": "(5 if Korean Crisis is lasting)",
+  "e3-sae-003": "(3 if Hollow assurance or Precedent set is lasting)",
+};
 
 /** A draw's "otherwise", said as its own threshold in the card's approved words: the effect checks only the other. */
 const OTHERWISE_SAID: Readonly<Record<string, string>> = { "e2-sae-004": "2 or less" };
@@ -122,8 +126,16 @@ const SCORE_BY_PLAYER = /(score moves \d+ towards (?:LIO|SAE)) \(\d+ when (?:LIO
 
 /** Long cards that say "gets 1 point" without "to use", to stay within 280 characters (owner, 24 Dec 2026). SARS says
  * it of the side that did not hide the outbreak: "A side that didn't gets 1 point." October 7 and Gaza's approved words
- * say "2 points for placing in the Middle East and North Africa", without "influence". */
-const SHORT_FORM: readonly string[] = ["e2-neu-003", "e2-sae-001", "e3-neu-001", "e3-neu-008", "e3-neu-009"];
+ * say "2 points for placing in the Middle East and North Africa", without "influence", and Full-Scale Invasion's
+ * "1 point for placing in Europe". */
+const SHORT_FORM: readonly string[] = [
+  "e2-neu-003",
+  "e2-sae-001",
+  "e3-neu-001",
+  "e3-neu-008",
+  "e3-neu-009",
+  "e3-sae-004",
+];
 
 describe("the cards' player text (#917)", () => {
   it("reads one card's approved words in another form only where the card says them", () => {
@@ -151,7 +163,6 @@ describe("the cards' player text (#917)", () => {
     "e1-neu-010": [1], // "Hold back: that side gets 1 point to use", for either side
     "e2-neu-003": [1, 2], // "the rival of a side that hid it gets 2", "a side that didn't gets 1": once for each side
     "e3-lio-001": [1, 2], // the same two spends for the two draw thresholds (3 or more, 2 or more)
-    "e3-sae-003": [3, 4], // the same spend for each play-by branch
     "e3-neu-001": [1, 1, 1], // a backer's spend and the other side's end-of-turn spend, for each side and each outcome
     "e3-neu-002": [2, 3], // the same shared and kept spends for either side
     "e3-neu-009": [1, 2], // "its rival gets 1 point" and "its rival gets 2 points", for either side
