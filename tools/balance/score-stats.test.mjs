@@ -215,9 +215,10 @@ test("a real game that a crisis ends at the track's end has the crisis as its ca
   const config = balanceConfig({ ...RUN, numbers: { scoring: scoring(20, 0, FLAT) } });
   // The first game of seed x13 that reached the track's end by the loser's own crisis, as blunder.mjs reads it from the
   // events, with regions already scored: whichever game a card change leaves (#1106).
+  // Such ends are rare (the first one was game 994 after Era 3's third card group), so the search goes far.
   const game = firstThat(
     "game of seed x13 that its loser's crisis ended at the track's end, after a region scored",
-    300,
+    5000,
     (i) => playBalanceGame("x13", i, config),
     ({ status, blunder, score }) => status.reason === "trackEnd" && blunder !== null && score.rows.length > 0,
   );
