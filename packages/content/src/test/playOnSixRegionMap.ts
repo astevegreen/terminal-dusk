@@ -21,6 +21,8 @@ export type SixRegionOptions = {
   yes?: Partial<Record<Side, boolean>>;
   /** SAE holds the card and plays it for its points, the event first. Default: its own side plays it for its event. */
   saePlaysForPoints?: true;
+  /** LIO holds the card and plays it for its points, the event first: how LIO plays a card of SAE's. */
+  lioPlaysForPoints?: true;
   /** What SAE's other cards are worth, so each of its spends for points. Default: 2. */
   saeOps?: 1;
   /** Gives both sides Resilient institutions, once a turn (docs/design/sides.md), as playCard does. */
@@ -114,7 +116,7 @@ function start(def: CardDef, options: SixRegionOptions, holder: Side, earlier: r
   return { ruleset, state };
 }
 
-/** A decision about spending points, during the play of the card under test. */
+/** A decision about spending points, during the play of the card under test or by a program it left waiting. */
 export type Offer = {
   side: Side;
   /**
@@ -138,7 +140,8 @@ const SPENDING: ReadonlySet<string> = new Set(["chooseAction", "placeInfluence",
 /** Plays card file `file`: the story from the moment the last turn's lead cards are in, and the card's offers. */
 function play(file: unknown, options: SixRegionOptions): { story: string[]; offers: Offer[] } {
   const def = cardDef(cardSchema.parse(file));
-  const player: Side = options.saePlaysForPoints ? "sae" : ownerOf(def);
+  const forPoints: Side | undefined = options.saePlaysForPoints ? "sae" : options.lioPlaysForPoints ? "lio" : undefined;
+  const player: Side = forPoints ?? ownerOf(def);
   const earlier = earlierCards(options.before ?? [], def);
   const game = start(
     def,
@@ -158,7 +161,7 @@ function play(file: unknown, options: SixRegionOptions): { story: string[]; offe
     if (before !== undefined) {
       return { card: before.def.id, by: ownerOf(before.def), as: "event", yes: before.yes, tested: false } as const;
     }
-    const as = options.saePlaysForPoints ? "points" : "event";
+    const as = forPoints === undefined ? "event" : "points";
     return { card: def.id, by: player, as, yes: options.yes, tested: true } as const;
   };
   /** The side's answer: the turn's card as its first play, a filler card for points otherwise. */
@@ -185,7 +188,9 @@ function play(file: unknown, options: SixRegionOptions): { story: string[]; offe
   for (let guard = 0; guard < 60 * (earlier.length + 1) && state.public.status.kind !== "over"; guard++) {
     const decision = state.public.pending[0]!;
     const { id: decisionId, side } = decision;
-    if (watching && SPENDING.has(decision.kind)) {
+    // A spend the card left for the turn's end comes after other plays: its program still waits on the stack.
+    const fromCard = state.public.stack.some((frame) => frame.kind === "program" && frame.source === def.id);
+    if ((watching || fromCard) && SPENDING.has(decision.kind)) {
       const at = state;
       offers.push({
         side,
@@ -209,7 +214,7 @@ export function playOnSixRegionMap(file: unknown, options: SixRegionOptions = {}
   return play(file, options).story;
 }
 
-/** What each spending decision of the card's play offers, in order (of a points play too, under saePlaysForPoints). */
+/** What each spending decision of the card's play offers, in order (of a points play too, when a rival plays it). */
 export function offersOnSixRegionMap(file: unknown, options: SixRegionOptions = {}): Offer[] {
   return play(file, options).offers;
 }

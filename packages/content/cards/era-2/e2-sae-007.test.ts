@@ -2,7 +2,7 @@
 // Escalation rises by 1, then one draw from SAE's deck (the World deck when LIO plays it). On 4 or more LIO loses 1 in
 // Japan and SAE adds 1 in South Korea; on 3 nothing more; on 2 or less LIO adds 1 in each. Korean Crisis is set by the
 // Korean Nuclear Crisis when LIO says no to a deal.
-import { describeBoardCard } from "../../src/test/boardCard.ts";
+import { describeSixRegionCard } from "../../src/test/playOnSixRegionMap.ts";
 import card from "./e2-sae-007.json" with { type: "json" };
 
 /** Something of LIO's next door, so that a loss there shows. */
@@ -31,7 +31,7 @@ const bySae = (north: number, draw: number, then = "", at = 2) => `
 
 const crisisBefore = (deal: boolean) => [{ card: "e1-sae-014", yes: { lio: deal } }];
 
-describeBoardCard(card, [
+describeSixRegionCard(card, [
   { it: "when SAE draws 4: the blast is clean", board: NEIGHBOURS, draw: 4, story: bySae(4, 4, CLEAN) },
   { it: "when SAE draws 3: nothing more happens", board: NEIGHBOURS, draw: 3, story: bySae(4, 3) },
   { it: "when SAE draws 2: the test fizzles", board: NEIGHBOURS, draw: 2, story: bySae(4, 2, FIZZLE) },
@@ -56,7 +56,7 @@ describeBoardCard(card, [
   },
   {
     it: "when LIO plays it: the draw is from the World deck",
-    rival: "points",
+    lioPlaysForPoints: true,
     board: NEIGHBOURS,
     draw: 4,
     story: `

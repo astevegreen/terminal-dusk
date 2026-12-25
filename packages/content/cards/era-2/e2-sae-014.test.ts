@@ -1,7 +1,7 @@
 // e2-sae-014 Russia-Georgia War 2008: LIO loses 1 influence in Georgia and SAE adds 2, then SAE gets 2 points (3 if
 // Second Chechen War or precedent set is lasting), then LIO chooses whether to stand by Georgia: yes adds 2 there, no
 // adds 1 in Poland. Precedent set comes from Kosovo Declares Independence.
-import { describeBoardCard } from "../../src/test/boardCard.ts";
+import { describeSixRegionCard } from "../../src/test/playOnSixRegionMap.ts";
 import card from "./e2-sae-014.json" with { type: "json" };
 
 const GEORGIA = [{ country: "georgia", lio: 2, sae: 0 }];
@@ -20,7 +20,7 @@ const war = (points: number, answer: string, escalation = "2:1") => `
   escalation:${escalation}
 `;
 
-describeBoardCard(card, [
+describeSixRegionCard(card, [
   { it: "when LIO stands by Georgia: it adds 2 there", board: GEORGIA, yes: { lio: true }, story: war(2, STANDS) },
   { it: "when LIO does not: it adds 1 in Poland", board: GEORGIA, yes: { lio: false }, story: war(2, BACKS_OFF) },
   {

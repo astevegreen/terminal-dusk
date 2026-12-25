@@ -1,6 +1,6 @@
 // e2-sae-004 Estonian Cyberattacks 2007: SAE gets 1 point, then draws from its own deck (the World deck when LIO plays
 // it). On 3 or more SAE adds 1 influence in Estonia; on 2 or less LIO adds 2 there.
-import { describeBoardCard } from "../../src/test/boardCard.ts";
+import { describeSixRegionCard } from "../../src/test/playOnSixRegionMap.ts";
 import card from "./e2-sae-004.json" with { type: "json" };
 
 /** SAE plays it: its point, the draw, then whose influence Estonia gets. */
@@ -26,18 +26,18 @@ const byLio = (draw: number, lands: string) => `
   escalation:2:1
 `;
 
-describeBoardCard(card, [
+describeSixRegionCard(card, [
   { it: "when SAE draws 3: SAE adds 1 in Estonia", draw: 3, story: bySae(3, "influence:sae:estonia:+1") },
   { it: "when SAE draws 2: LIO adds 2 in Estonia", draw: 2, story: bySae(2, "influence:lio:estonia:+2") },
   {
     it: "when LIO plays it and the World deck shows 3: SAE adds 1 in Estonia",
-    rival: "points",
+    lioPlaysForPoints: true,
     draw: 3,
     story: byLio(3, "influence:sae:estonia:+1"),
   },
   {
     it: "when LIO plays it and the World deck shows 2: LIO adds 2 in Estonia",
-    rival: "points",
+    lioPlaysForPoints: true,
     draw: 2,
     story: byLio(2, "influence:lio:estonia:+2"),
   },
