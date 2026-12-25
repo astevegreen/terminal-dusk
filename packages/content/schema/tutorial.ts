@@ -41,6 +41,7 @@ export const EVENT_KINDS = [
   "credibilityExcused",
   "credibilityGap",
   "drawPileReshuffled",
+  "eraEventStarted",
   "eraStarted",
   "escalationChanged",
   "escalationCrisis",

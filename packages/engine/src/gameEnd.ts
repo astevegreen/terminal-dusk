@@ -10,7 +10,8 @@ import type { GameEvent, GameState, Side } from "./types.ts";
 /**
  * Ends the game with `winner` (null: nobody) for `reason`: nothing is left pending, no program runs on, no
  * simultaneous pick waits, and no modifier or trigger stays in force, each ending with its modifierEnded or
- * triggerEnded event, modifiers first; an era's event stops where it is. `crisis` is the side whose crisis moved the track to its end (escalation.ts). Edits `state`, apply's working copy, in place.
+ * triggerEnded event, modifiers first; an era's event stops where it is. `crisis` is the side whose crisis moved the
+ * track to its end (escalation.ts). Edits `state`, apply's working copy, in place.
  */
 export function endGame(
   state: GameState,

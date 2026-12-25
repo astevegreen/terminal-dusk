@@ -6,10 +6,10 @@ import type { GameEvent, GameState, Ruleset, Setup, SetupMap, Side, Step } from 
 import { startProgram } from "./stack.ts";
 import { SCORING } from "./test/credibility.ts";
 import { deepFreeze } from "./test/deepFreeze.ts";
-import { applied, asks, choose, makeSetup, marker, markers, playAnswers, rulesetWith } from "./test/game.ts";
+import { applied, asks, choose as ask, makeSetup, marker, markers, playAnswers, rulesetWith } from "./test/game.ts";
 import { answerYesNo, ruleset } from "./test/game.ts";
 import { testMap } from "./test/map.ts";
-import { countOf, spend } from "./test/mapGame.ts";
+import { choose, countOf, interveneIn, spend } from "./test/mapGame.ts";
 import { TECH_RACE, withRace } from "./test/techRace.ts";
 
 /** The test ruleset with four era 2 cards, and the era 2 event x1, which does `effect`. */
@@ -42,8 +42,8 @@ function intoEra2(rs: Ruleset, map?: SetupMap, change: (s: GameState) => GameSta
   const before = deepFreeze(change(lastAnswerOfTurn1(rs, map)));
   const d = before.public.pending[0]!;
   const next = applied(before, { decisionId: d.id, side: d.side, value: legalAnswers(rs, before, d.side)[0]! }, rs);
-  const extra = next.state.public.pending[0]!;
-  if (extra.kind !== "extraPlay") return next;
+  const extra = next.state.public.pending[0];
+  if (extra?.kind !== "extraPlay") return next;
   return applied(next.state, { decisionId: extra.id, side: extra.side, value: { kind: "pass" } }, rs);
 }
 const kinds = (events: readonly GameEvent[]) => events.map((e) => e.kind);
@@ -74,7 +74,7 @@ describe("an era's event", () => {
   });
 
   it("the lead cards wait until everything it asks is answered, by one side or by both at once", () => {
-    const rs = rulesFor([...asks("sae", "sae said"), choose("b", "both"), marker("both said", "b")]);
+    const rs = rulesFor([...asks("sae", "sae said"), ask("b", "both"), marker("both said", "b")]);
     const first = intoEra2(rs).state;
     expect(waiting(first)).toEqual(["sae yesNo"]);
     expect(first.public.eraEvent).toBe("x1");
@@ -187,6 +187,23 @@ describe("a game that ends during an era's event leaves nothing of it over", () 
     const { state, events } = intoEra2(rs, map, withScore(9));
     over(state, "sae", "trackEnd");
     expect(markers(events)).toEqual([]);
+  });
+
+  it("by a crisis a side causes with the points it gives, or opens the lead cards when the crisis ends nothing", () => {
+    const rs = rulesFor([spend("lio", 2, { in: { countries: ["charlie"] } }), marker("after")]);
+    const crisisAt = (score: number): Played => {
+      const { state } = intoEra2(rs, scored(), withScore(0));
+      const tense = deepFreeze({ ...state, public: { ...state.public, escalation: 5, score } });
+      return applied(tense, choose(tense, interveneIn("charlie")), rs);
+    };
+    const ended = crisisAt(9);
+    expect(kinds(ended.events)).toContain("escalationCrisis");
+    over(ended.state, "sae", "trackEnd");
+    expect(markers(ended.events)).toEqual([]);
+    const goesOn = crisisAt(0);
+    expect(kinds(goesOn.events)).toContain("escalationCrisis");
+    expect(markers(goesOn.events)).toEqual(["after"]);
+    expect(waiting(goesOn.state)).toEqual(BOTH_PICK);
   });
 
   it("by a resignation or a time-out while a side has points to place", () => {

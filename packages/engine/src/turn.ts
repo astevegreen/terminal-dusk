@@ -166,9 +166,9 @@ function revealOpening(
 }
 
 /**
- * Runs the game on while nothing waits on the stack. An era's event that has finished opens the turn's opening picks. The first card in play has finished its event (and
- * any reactions to it), so it leaves play (putAway) and the next card's event starts. With no card in
- * play, the next side plays, or passes with no card in hand. Once both have made all their plays, the side holding Hypersonics may make one more
+ * Runs the game on while nothing waits on the stack. An era's event that has finished opens the turn's opening picks.
+ * The first card in play has finished its event (and any reactions to it), so it leaves play (putAway) and the next
+ * card's event starts. With no card in play, the next side plays, or passes with no card in hand. Once both have made all their plays, the side holding Hypersonics may make one more
  * (offerExtraPlay); then the turnEnd hook fires, and when its reactions have finished, the turn ends.
  */
 function settle(ruleset: Ruleset, state: GameState, events: GameEvent[], budget: Budget): EngineError | null {

@@ -9,7 +9,7 @@ import { isBattleground } from "./battlegrounds.ts";
 import { controller } from "./influence.ts";
 import { endGame } from "./gameEnd.ts";
 import { otherSide } from "./types.ts";
-import type { CardId, GameEvent, GameMap, GameState, PublicState, RegionAmounts, Side } from "./types.ts";
+import type { GameEvent, GameMap, GameState, PublicState, RegionAmounts, Side } from "./types.ts";
 
 /** What each controlled battleground in a scoring region adds, beyond its level (owner: "yes, +1 each"). */
 export const BATTLEGROUND_POINT = 1;
