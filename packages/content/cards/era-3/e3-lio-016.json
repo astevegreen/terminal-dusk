@@ -4,31 +4,30 @@
   "ops": 2,
   "affiliation": "lio",
   "effect": [
+    { "op": "removeInfluence", "side": "lio", "country": "iraq", "amount": 1 },
+    { "op": "removeInfluence", "side": "sae", "country": "iraq", "amount": 1 },
+    { "op": "addInfluence", "side": "lio", "country": "iraq", "amount": 2 },
+    { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
     {
-      "op": "spendPoints",
-      "side": "lio",
-      "amount": 2
+      "op": "if",
+      "cond": { "op": "yes", "var": "v" },
+      "then": [
+        { "op": "addInfluence", "side": "lio", "country": "syria", "amount": 3 },
+        { "op": "addInfluence", "side": "sae", "country": "turkey", "amount": 1 }
+      ],
+      "else": [{ "op": "spendPoints", "side": "lio", "amount": 1 }]
     },
     {
       "op": "if",
-      "cond": {
-        "op": "has",
-        "marker": "proxy war"
-      },
-      "then": [
-        {
-          "op": "spendPoints",
-          "side": "sae",
-          "amount": 1
-        }
-      ]
+      "cond": { "op": "has", "marker": "proxy war" },
+      "then": [{ "op": "addInfluence", "side": "sae", "country": "syria", "amount": 1 }]
     }
   ],
   "text": {
-    "name": "Fall of the Caliphate",
-    "rules": "LIO spends 2 points on one action. If Proxy war is lasting, SAE spends 1 point on actions.",
-    "playerText": "LIO gets 2 points to use on one action. If Proxy war is lasting, SAE gets 1 point to use.",
-    "history": "The Islamic State group took Mosul in June 2014 and declared a caliphate. A US-led coalition formed that September backed the forces that retook Mosul in July 2017 and Raqqa in October 2017; its last territory, Baghuz in Syria, fell on 23 March 2019.",
+    "name": "Rise and Fall of the Caliphate 2014-19",
+    "rules": "Remove 1 LIO influence from Iraq. Remove 1 SAE influence from Iraq. Add 2 LIO influence in Iraq. LIO chooses: Arm the Kurdish forces? If yes, add 3 LIO influence in Syria, then add 1 SAE influence in Turkey; if no, LIO spends 1 point on actions. If Proxy war is lasting, add 1 SAE influence in Syria.",
+    "playerText": "Both sides lose 1 influence in Iraq, then LIO adds 2 there. LIO chooses whether to arm the Kurdish forces. Yes: LIO adds 3 influence in Syria, and SAE adds 1 in Turkey. No: LIO gets 1 point to use. If Proxy war is lasting, SAE adds 1 influence in Syria.",
+    "history": "The Islamic State group took Mosul in June 2014 and declared a caliphate. A US-led coalition backed the forces that took back Mosul and Raqqa in 2017 and the group's last village, in Syria, on 23 March 2019. Turkey objected to arming the Kurdish fighters.",
     "art": "art/e3-lio-016"
   }
 }
