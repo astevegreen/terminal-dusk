@@ -2,24 +2,15 @@
 // intervention are picked by the board each would make, read without the rules to save time; the rules then play the
 // pick out.
 import { interventionPreview, isBattleground, legalAnswers, pendingFor } from "@terminal-dusk/engine";
-import type { AnswerValue, CountryId, Decision, PublicState, Side } from "@terminal-dusk/engine";
+import type { AnswerValue, Decision, PublicState, Side } from "@terminal-dusk/engine";
 import { credibilityShort, gapCost } from "./credibility.ts";
-import { boardValue, otherSide } from "./evaluate.ts";
+import { boardValueWith, otherSide } from "./evaluate.ts";
 import { interventionResults } from "./interventionOdds.ts";
 import { bestFor, onTheSpot, outcomes, standing } from "./lookState.ts";
 import type { Guessed, Look } from "./lookState.ts";
 
-/** What the board would be worth with `gain` more influence for each side in `country`, read without the rules. */
-function boardWith(look: Look, pub: PublicState, country: CountryId, gain: Record<Side, number>, raised = 0): number {
-  const influence = (pub.influence ?? []).map((e) =>
-    e.country === country ? { ...e, lio: e.lio + gain.lio, sae: e.sae + gain.sae } : e,
-  );
-  const escalation = pub.escalation === undefined ? {} : { escalation: pub.escalation + raised };
-  return boardValue({ ...pub, influence, ...escalation }, look.side, look.weights);
-}
-
 /**
- * `decision`'s placements, one point at a time, each where the board it makes helps its side most (boardWith picks,
+ * `decision`'s placements, one point at a time, each where the board it makes helps its side most (boardValueWith picks,
  * the rules then place it), and what they come to on the spot.
  */
 export function placements(look: Look, start: Guessed, decision: Decision): { answers: AnswerValue[]; value: number } {
@@ -32,7 +23,8 @@ export function placements(look: Look, start: Guessed, decision: Decision): { an
     const pub = state.public;
     const legal = legalAnswers(look.ruleset, state, side);
     const gain = side === "lio" ? { lio: 1, sae: 0 } : { lio: 0, sae: 1 };
-    const boards = legal.map((a) => (a.kind === "placeInfluence" ? boardWith(look, pub, a.country, gain) : 0));
+    const boardWith = boardValueWith(pub, look.side, look.weights);
+    const boards = legal.map((a) => (a.kind === "placeInfluence" ? boardWith(a.country, gain) : 0));
     const answer = legal[bestFor(look, side, boards).at];
     const [placed] = answer === undefined ? [] : outcomes(look, state, now, answer, false);
     if (answer === undefined || placed === undefined) break;
@@ -52,7 +44,7 @@ function nextPlacement(asked: Decision, next: Decision | null): Decision | null 
 
 /**
  * The intervention that comes out best for `decision`'s side over its draws, judged by the board each result would make
- * (boardWith); null when it has none worth trying: no draw left makes a result, or it would be the side's own crisis.
+ * (boardValueWith); null when it has none worth trying: no draw left makes a result, or it would be the side's own crisis.
  * One that covers the credibility gap its side is short of (`covers`) is worth trying whatever its draw.
  */
 function bestIntervention(look: Look, pub: PublicState, decision: Decision, covers: boolean): AnswerValue | null {
@@ -63,13 +55,17 @@ function bestIntervention(look: Look, pub: PublicState, decision: Decision, cove
     const { draw, crisis } = interventionPreview(pub, side, country, options.points);
     return !crisis && (draw !== null || covers);
   });
+  // An intervention in a battleground raises Escalation by 1 whatever its draw.
+  const raised = pub.escalation === undefined ? pub : { ...pub, escalation: pub.escalation + 1 };
+  const calmBoard = boardValueWith(pub, look.side, look.weights);
+  const raisedBoard = boardValueWith(raised, look.side, look.weights);
   const boards = open.map((country) => {
     const has = pub.influence?.find((e) => e.country === country)?.[rival] ?? 0;
-    const raised = isBattleground(pub, country) ? 1 : 0;
+    const boardWith = isBattleground(pub, country) ? raisedBoard : calmBoard;
     return interventionResults(pub, side, country, options.points).reduce((sum, { result, chance }) => {
       const removed = Math.min(result, has);
       const gain = { [side]: result - removed, [rival]: 0 - removed } as Record<Side, number>;
-      return sum + chance * boardWith(look, pub, country, gain, raised);
+      return sum + chance * boardWith(country, gain);
     }, 0);
   });
   const country = open[bestFor(look, side, boards).at];

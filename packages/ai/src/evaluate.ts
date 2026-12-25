@@ -1,7 +1,18 @@
 // The Medium tier's board evaluation: how good the map is for a side, in era-end region scoring terms
 // (docs/design/map-and-points.md, "Scoring"). Reads only the public state, so it works on a view or a guessed state.
-import { closedRegions, standings } from "@terminal-dusk/engine";
-import type { Country, EraId, InfluenceEntry, PublicState, RegionAmounts, RegionId, Side } from "@terminal-dusk/engine";
+import { closedRegions, controller, standings } from "@terminal-dusk/engine";
+import type {
+  Country,
+  CountryId,
+  CountryStanding,
+  EraId,
+  InfluenceEntry,
+  MapScoring,
+  PublicState,
+  RegionAmounts,
+  RegionId,
+  Side,
+} from "@terminal-dusk/engine";
 import { techLean } from "./ruleNumbers.ts";
 import type { MediumWeights } from "./types.ts";
 
@@ -66,8 +77,17 @@ function progressOf(entry: InfluenceEntry | undefined, country: Country, side: S
 /** How much a region's terms count: more when it is closed, half as much more when it closes at the next level. */
 export function regionFactor(pub: PublicState, region: RegionId, weights: MediumWeights): number {
   const closed = closedRegions(pub);
+  return factorOf(region, closed, pub.map?.closingOrder[closed.length], weights);
+}
+
+/** regionFactor with the closed regions and the one that closes `next` already read. */
+function factorOf(
+  region: RegionId,
+  closed: readonly RegionId[],
+  next: RegionId | undefined,
+  weights: MediumWeights,
+): number {
   if (closed.includes(region)) return 1 + weights.closed;
-  const next = pub.map?.closingOrder[closed.length];
   return next === region ? 1 + weights.closed / 2 : 1;
 }
 
@@ -118,28 +138,116 @@ export function capShare(net: number, maxMove: number | undefined, later: number
 }
 
 type GameMap = NonNullable<PublicState["map"]>;
-/** An era's battlegrounds on one map, and those of the eras after it. */
-type EraLists = { now: ReadonlySet<string>; later: ReadonlySet<string> };
+/** A map as one era's board score reads it: every region it names, and for each country (in map order) what is fixed. */
+type Lay = {
+  regions: readonly RegionId[];
+  /** Each scoring region's place in `regions`, in the scoring order. */
+  scored: readonly number[];
+  countries: readonly Spot[];
+  /** Each country's place in `countries`. */
+  at: ReadonlyMap<CountryId, number>;
+};
+/** A country's place in Lay.regions, and whether it is a battleground now or only in a later era. */
+type Spot = { region: number; now: boolean; later: boolean };
 
 /**
- * Each map's battleground sets by era, kept while the map is in use: the AI scores thousands of boards of one map per
- * decision, and every one of them shares the map object (engine copyState). Nothing writes a map, so a set never goes stale.
+ * Each map's lay by era, kept while the map is in use: the AI scores thousands of boards of one map per decision, and
+ * every one of them shares the map object (engine copyState). Nothing writes a map, so a lay never goes stale.
  */
-const eraLists = new WeakMap<GameMap, Map<EraId | undefined, EraLists>>();
+const lays = new WeakMap<GameMap, Map<EraId | undefined, Lay>>();
 
-function eraListsOf(map: GameMap, era: EraId | undefined): EraLists {
-  const known = eraLists.get(map) ?? new Map<EraId | undefined, EraLists>();
+function layOf(map: GameMap, era: EraId | undefined): Lay {
+  const known = lays.get(map) ?? new Map<EraId | undefined, Lay>();
   const kept = known.get(era);
   if (kept !== undefined) return kept;
   // The lists run in era order, so the ones after the current era's are the later eras'; past eras' no longer count.
   const at = map.battlegrounds.findIndex((l) => l.era === era);
-  const made = {
-    now: new Set(map.battlegrounds[at]?.countries),
-    later: new Set(map.battlegrounds.slice(at + 1).flatMap((l) => l.countries)),
-  };
+  const now = new Set(map.battlegrounds[at]?.countries);
+  const later = new Set(map.battlegrounds.slice(at + 1).flatMap((l) => l.countries));
+  const scoring = map.scoring?.regions.map((r) => r.region) ?? [];
+  const regions = [...new Set([...map.regions.map((r) => r.id), ...scoring, ...map.countries.map((c) => c.region)])];
+  const countries = map.countries.map((c) => ({
+    region: regions.indexOf(c.region),
+    now: now.has(c.id),
+    later: later.has(c.id),
+  }));
+  const scored = scoring.map((region) => regions.indexOf(region));
+  const made = { regions, scored, countries, at: new Map(map.countries.map((c, i) => [c.id, i])) };
   known.set(era, made);
-  eraLists.set(map, known);
+  lays.set(map, known);
   return made;
+}
+
+/**
+ * One board read for `side`, ready to be summed: `countries` and `terms` (termOf) go by country, `tallies` and
+ * `factors` (regionFactor) by region; `tech` is the tech race's worth (techValue).
+ */
+type Board = {
+  scoring: MapScoring;
+  side: Side;
+  weights: MediumWeights;
+  lay: Lay;
+  countries: readonly CountryStanding[];
+  terms: number[];
+  tallies: Tally[];
+  factors: number[];
+  tech: number;
+};
+
+/** `pub`'s board as `side` reads it; null on a map with no scoring. */
+function readBoard(pub: PublicState, side: Side, weights: MediumWeights): Board | null {
+  const { map } = pub;
+  if (map?.scoring === undefined) return null;
+  const lay = layOf(map, pub.era);
+  const closed = closedRegions(pub);
+  const next = map.closingOrder[closed.length];
+  const factors = lay.regions.map((region) => factorOf(region, closed, next, weights));
+  const tallies = lay.regions.map(emptyTally);
+  const countries = standings(pub);
+  const tech = techValue(pub, side, weights);
+  const board: Board = { scoring: map.scoring, side, weights, lay, countries, terms: [], tallies, factors, tech };
+  for (const [i, { entry, held }] of countries.entries()) {
+    const spot = lay.countries[i]!;
+    count(tallies[spot.region]!, held, spot.now);
+    board.terms.push(termOf(board, i, entry));
+  }
+  return board;
+}
+
+/** What country `i` with influence `entry` adds: the lead in the progress towards controlling it, a battleground more. */
+function termOf(
+  { side, weights, lay, countries, factors }: Board,
+  i: number,
+  entry: InfluenceEntry | undefined,
+): number {
+  // Where neither side has influence neither leads, so the country adds nothing.
+  if (entry === undefined || (entry.lio === 0 && entry.sae === 0)) return 0;
+  const { region, now, later } = lay.countries[i]!;
+  const { def } = countries[i]!;
+  let bg = 0;
+  if (now) bg = 1;
+  else if (later) bg = weights.later;
+  const lead = progressOf(entry, def, side) - progressOf(entry, def, otherSide(side));
+  return weights.progress * (1 + weights.battleground * bg) * factors[region]! * lead;
+}
+
+/** `board`'s value (boardValue), as if country `at` added `term` and its region stood at `tally` when `at` is given. */
+function sumBoard(board: Board, at = -1, term = 0, tally?: Tally): number {
+  const { scoring, side, weights, lay, terms, tallies, factors, tech } = board;
+  const changed = at < 0 ? -1 : lay.countries[at]!.region;
+  let net = 0;
+  let weighted = 0;
+  for (const [i, amounts] of scoring.regions.entries()) {
+    const region = lay.scored[i]!;
+    const counted = region === changed && tally !== undefined ? tally : tallies[region]!;
+    const lead = tallyPoints(amounts, counted, side) - tallyPoints(amounts, counted, otherSide(side));
+    net += lead;
+    weighted += factors[region]! * lead;
+  }
+  // Always added up in the map's order: another order could round differently, and so change a close pick.
+  let value = weights.region * weighted * capShare(net, scoring.maxMove, weights.later);
+  for (let i = 0; i < terms.length; i++) value += i === at ? term : terms[i]!;
+  return value + tech;
 }
 
 /**
@@ -149,36 +257,42 @@ function eraListsOf(map: GameMap, era: EraId | undefined): EraLists {
  * (techValue). 0 on a map with no scoring.
  */
 export function boardValue(pub: PublicState, side: Side, weights: MediumWeights): number {
-  const map = pub.map;
-  const scoring = map?.scoring;
-  if (map === undefined || scoring === undefined) return 0;
-  const rival = otherSide(side);
-  const { now, later } = eraListsOf(map, pub.era);
-  const factors = new Map(map.regions.map((r) => [r.id, regionFactor(pub, r.id, weights)]));
-  const board = standings(pub);
-  const tallies = new Map<RegionId, Tally>();
-  for (const { def, held } of board) {
-    const tally = tallies.get(def.region) ?? emptyTally();
-    tallies.set(def.region, tally);
-    count(tally, held, now.has(def.id));
-  }
-  let net = 0;
-  let weighted = 0;
-  for (const amounts of scoring.regions) {
-    const tally = tallies.get(amounts.region) ?? emptyTally();
-    const lead = tallyPoints(amounts, tally, side) - tallyPoints(amounts, tally, rival);
-    net += lead;
-    weighted += (factors.get(amounts.region) ?? 1) * lead;
-  }
-  let value = weights.region * weighted * capShare(net, scoring.maxMove, weights.later);
-  for (const { def: country, entry } of board) {
-    // Where neither side has influence neither leads, so the country adds nothing.
-    if (entry === undefined || (entry.lio === 0 && entry.sae === 0)) continue;
-    let bg = 0;
-    if (now.has(country.id)) bg = 1;
-    else if (later.has(country.id)) bg = weights.later;
-    const lead = progressOf(entry, country, side) - progressOf(entry, country, rival);
-    value += weights.progress * (1 + weights.battleground * bg) * (factors.get(country.region) ?? 1) * lead;
-  }
-  return value + techValue(pub, side, weights);
+  const board = readBoard(pub, side, weights);
+  return board === null ? 0 : sumBoard(board);
+}
+
+/**
+ * boardValue for a board that differs from `pub` in one country: a function from the country and the influence each
+ * side gains there (below 0 for a loss) to the very number boardValue gives that board. The rest of the map is read
+ * once, so trying every country costs little more than one board.
+ */
+export function boardValueWith(
+  pub: PublicState,
+  side: Side,
+  weights: MediumWeights,
+): (country: CountryId, gain: Record<Side, number>) => number {
+  const board = readBoard(pub, side, weights);
+  if (board === null) return () => 0;
+  const before = sumBoard(board);
+  const probe: PublicState = { ...pub };
+  return (country, gain) => {
+    const at = board.lay.at.get(country);
+    const was = at === undefined ? undefined : board.countries[at];
+    if (at === undefined || was?.entry === undefined) return before;
+    const entry = { ...was.entry, lio: was.entry.lio + gain.lio, sae: was.entry.sae + gain.sae };
+    probe.influence = [entry];
+    const spot = board.lay.countries[at]!;
+    const tally = recount(board.tallies[spot.region]!, was.held, controller(probe, country), spot.now);
+    return sumBoard(board, at, termOf(board, at, entry), tally);
+  };
+}
+
+/** A copy of `tally` with one of its countries, a battleground or not, held by `now` instead of `was`. */
+function recount(tally: Tally, was: Side | null, now: Side | null, battleground: boolean): Tally {
+  const next = { held: { ...tally.held }, bgs: tally.bgs, heldBgs: { ...tally.heldBgs } };
+  if (was !== null) next.held[was] -= 1;
+  if (now !== null) next.held[now] += 1;
+  if (battleground && was !== null) next.heldBgs[was] -= 1;
+  if (battleground && now !== null) next.heldBgs[now] += 1;
+  return next;
 }

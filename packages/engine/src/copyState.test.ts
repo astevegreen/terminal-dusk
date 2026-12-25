@@ -1,6 +1,6 @@
 // copyState (#1202): apply's working copy of a whole state. It is copyJson's copy, key order and JSON included, except
-// that the fixed map and the influence list are shared with the original instead of copied; every other part is the
-// copy's own.
+// that the fixed map and the influence list are shared with the original instead of copied, as are the steps of a card's
+// event while it runs (copySteps.test.ts); every other part is the copy's own.
 import { describe, expect, it } from "vitest";
 import { apply } from "./apply.ts";
 import { copyJson, copyState } from "./copy.ts";
@@ -34,7 +34,7 @@ describe("copyState", () => {
     }
   });
 
-  it("shares only the fixed map and the influence list with the original", () => {
+  it("shares only the fixed map and the influence list with the original while no event is running", () => {
     const state = mapGame();
     const copy = copyState(state);
     expect(copy.public.map).toBe(state.public.map);

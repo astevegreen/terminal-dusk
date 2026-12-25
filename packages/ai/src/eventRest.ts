@@ -3,10 +3,10 @@
 // `side`'s action, on the rival's decisions, where Medium's one-answer look (afterValue) does not reach. Reads only the
 // guessed state Medium already made from its view.
 import { apply, legalAnswers, pendingFor, reconstruct } from "@terminal-dusk/engine";
-import type { DecisionKind, Ruleset, Side } from "@terminal-dusk/engine";
+import type { CardDef, DecisionKind, Ruleset, Side } from "@terminal-dusk/engine";
 import { ESCALATION_MAX } from "./ruleNumbers.ts";
 import { rivalCanRaise } from "./safety.ts";
-import { escalationEffect, rivalSpendsBeforeRaise } from "./unseen.ts";
+import { escalationEffect, escalationOfSteps, rivalSpendsBeforeRaise } from "./unseen.ts";
 
 type Guessed = ReturnType<typeof reconstruct>;
 /** A rival answer's rank, lowest first: the rival's own crises, then `side`'s, then Escalation's level. */
@@ -46,6 +46,21 @@ function kindestStep(ruleset: Ruleset, state: Guessed, rival: Side, side: Side, 
 }
 
 /**
+ * Whether a step still to run in `state` before the next play or lead card may raise Escalation: one of the programs
+ * running, a card still in play, a reaction left in force, or an era's event. Without one, only an action of the
+ * rival's own can (an intervention, the tech race), and the crisis that makes is the rival's, never `side`'s.
+ */
+function raiseToCome(ruleset: Ruleset, { public: pub }: Guessed): boolean {
+  const raises = (steps: CardDef["effect"]): boolean => escalationOfSteps(steps).up > 0;
+  return (
+    pub.stack.some((frame) => raises(frame.steps)) ||
+    pub.triggers.some((trigger) => raises(trigger.do)) ||
+    ruleset.cards.some((card) => pub.inPlay.includes(card.id) && escalationEffect(card).up > 0) ||
+    (ruleset.eraEvents ?? []).some((event) => raises(event.effect))
+  );
+}
+
+/**
  * The crises charged to `side` that the rest of the event in `state` brings whatever the rival does: the rival answers
  * each of its decisions in the event avoiding its own crisis, then sparing `side` one (kindestStep), so
  * a crisis that still comes is the event's own raise (an intervention of `side`'s that left Escalation at 5, then the
@@ -53,6 +68,7 @@ function kindestStep(ruleset: Ruleset, state: Guessed, rival: Side, side: Side, 
  * not a proof. Zero when `side` is to answer next or the rival has no event decision pending.
  */
 export function certainEventCrises(ruleset: Ruleset, state: Guessed, side: Side): number {
+  if (!raiseToCome(ruleset, state)) return 0;
   const rival: Side = side === "lio" ? "sae" : "lio";
   let current = state;
   let crises = 0;

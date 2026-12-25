@@ -52,7 +52,7 @@ export function unseenCards(ruleset: Ruleset, view: PlayerView): CardDef[] {
 }
 
 /** How far the steps move Escalation in the worst case: up (a raise) and down (a lower), both 0 or more. */
-function escalationOfSteps(steps: readonly Step[]): { up: number; down: number } {
+export function escalationOfSteps(steps: readonly Step[]): { up: number; down: number } {
   let up = 0;
   let down = 0;
   for (const step of steps) {
@@ -79,9 +79,17 @@ const bigger = (a: { up: number; down: number }, b: { up: number; down: number }
   down: Math.min(a.down, b.down),
 });
 
+/** Each card's escalationEffect, read from its steps once: card data never changes, and every look asks for it often. */
+const effects = new WeakMap<CardDef, { up: number; down: number }>();
+
 /** What the card's event adds to Escalation at most (`up`) and takes off at least (`down`). */
 export function escalationEffect(card: CardDef): { up: number; down: number } {
-  return escalationOfSteps(card.effect);
+  let effect = effects.get(card);
+  if (effect === undefined) {
+    effect = escalationOfSteps(card.effect);
+    effects.set(card, effect);
+  }
+  return effect;
 }
 
 /**
