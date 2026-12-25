@@ -1,6 +1,7 @@
 // The room the zoom keeps clear at the map's foot when the lasting chips and the card in play's folded tab are both
 // there (#775, #1038, #1106): zoomed into each region (by a tap on it, then by the arrows) and all the way in at three
-// places, no country's tap target has its middle under a chip or under the tab. On a large screen (1280x800 and
+// places, no country's tap target has its middle under a chip or under the tab, and in a region none of its own drawn
+// countries is under its header. On a large screen (1280x800 and
 // 2560x1440) the chips stand in the map's bottom left corner above the tab; on a phone they are in a row above the map.
 // On the card face test page (cards/cards.tsx): a placing, which folds the card to its tab, with a modifier in force,
 // which shows as a chip. Played with the card whose text is longest, on the large screens, and on every screen with the
@@ -13,6 +14,7 @@ import type { CardsPage } from "./cards/cards.tsx";
 import { wheelToDeepest } from "./deepZoom.ts";
 import { longestCard, openCardsPage, show } from "./cardsPage.ts";
 import { tapRegion } from "./mapTaps.ts";
+import { shownCountries } from "./shownCountries.ts";
 import { SWEEP_SIZES, sizedPage } from "./sweepSizes.ts";
 
 const desertStorm: ActiveModifier = {
@@ -88,6 +90,10 @@ for (const { size, which, pick } of RUNS) {
         .poll(() => area.locator(".dm-world").evaluate((el) => (el as HTMLElement).style.willChange))
         .toBe(""); // NOSONAR: one region after another
       await expect.poll(() => underFoot(page), { message: `region ${n}` }).toEqual([]); // NOSONAR
+      // Panning clear of the tab never puts what is drawn of the region's own countries under its header.
+      const shown = await shownCountries(page); // NOSONAR
+      expect(shown.drawn, `region ${n}`).toBeGreaterThan(0);
+      expect(shown.under, `region ${n}: under the header`).toEqual([]);
       await area.getByRole("button", { name: "Next region" }).click(); // NOSONAR
     }
     const view = (await area.locator(".dm-view").boundingBox())!;

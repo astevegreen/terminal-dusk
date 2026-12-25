@@ -79,6 +79,13 @@ describe("clearOfFoot (#1106)", () => {
     expect(view).toEqual({ scale: 1, x: 0, y: -11 });
   });
 
+  it("takes a longer move that keeps the region's tap targets before a shorter one that keeps only what is drawn", () => {
+    // Up 11 px hides part of the top targets; 51 px to the right hides nothing.
+    const extent = { x: 150, y: 40, w: 100, h: 60 };
+    const clamp = within([0, 500], [-500, 0]);
+    expect(clearOfFoot(VIEW, map([{ x: 50, y: 250 }], { extent, clamp }))).toEqual({ scale: 1, x: 51, y: 0 });
+  });
+
   it("refuses a move that would put what is drawn of the region under the header", () => {
     const extent = { x: 150, y: 30, w: 100, h: 60 };
     expect(clearOfFoot(VIEW, map([{ x: 50, y: 250 }], { extent, clamp: UP_ONLY }))).toBe(VIEW);
