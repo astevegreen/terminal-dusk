@@ -7,7 +7,7 @@ import { expect } from "vitest";
 import type { GameStep } from "./coverage.ts";
 
 const EVENT = "e2-neu-002";
-const COUNTRIES = ["afghanistan", "pakistan", "iraq", "saudi-arabia"];
+const COUNTRIES = new Set(["afghanistan", "pakistan", "iraq", "saudi-arabia"]);
 
 /** What the games reached: events that happened, answers they waited for, and games that reached turn 4. */
 export type SeptemberSeen = { started: number; asked: number; reached: number };
@@ -32,7 +32,7 @@ function checkStep({ events, after }: GameStep): void {
   expect(pub.pending.map((d) => d.kind)).toEqual(["placeInfluence"]);
   const { side, options } = pub.pending[0]!;
   const { points, countries } = options as { points: number; countries: string[] };
-  expect(countries.filter((country) => !COUNTRIES.includes(country))).toEqual([]);
+  expect(countries.filter((country) => !COUNTRIES.has(country))).toEqual([]);
   expect(points).toBeLessThanOrEqual(pub.markers.includes("Embassy Bombings") ? 4 : 3);
   // Above 0 the score favours SAE, so LIO is behind.
   if (at >= 0) expect(side).toBe((pub.score ?? 0) > 0 ? "lio" : "sae");
