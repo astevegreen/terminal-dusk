@@ -32,7 +32,7 @@ import c_e3_neu_007 from "../cards/era-3/e3-neu-007.json" with { type: "json" };
 import c_e3_neu_008 from "../cards/era-3/e3-neu-008.json" with { type: "json" };
 import c_e3_neu_009 from "../cards/era-3/e3-neu-009.json" with { type: "json" };
 
-/** All 31 Era 3 cards: 11 LIO, 12 SAE and 8 neutral, in file order. */
+/** All 30 Era 3 cards: 10 LIO, 12 SAE and 8 neutral, in file order. */
 export const ERA_3_CARDS = [
   c_e3_lio_001,
   c_e3_lio_002,

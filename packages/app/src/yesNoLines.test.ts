@@ -149,6 +149,7 @@ const ERA_3_LINES: readonly (readonly [string, string, string])[] = [
     "Lower Escalation by 1, then move the score track 1 step towards LIO, then SAE spends 1 point placing influence.",
     "Move the score track 1 step towards SAE, then LIO spends 1 point on actions.",
   ],
+  ["e3-sae-004", "Add 1 LIO influence in Ukraine.", "LIO spends 1 point placing influence in Europe."],
 ];
 
 describe("the two lines of the new Era 3 cards", () => {

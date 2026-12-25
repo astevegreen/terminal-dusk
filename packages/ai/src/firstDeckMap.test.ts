@@ -72,7 +72,7 @@ describe("Easy with the real first deck on the test map", () => {
     WHOLE_GAMES_MS,
   );
 
-  it("at least one of the twenty-two cards that move Escalation is played across those games", () => {
+  it("at least one of the twenty-one cards that move Escalation is played across those games", () => {
     const { cards } = played();
     expect(ESCALATION_CARDS.some((id) => cards.has(id))).toBe(true);
   });
