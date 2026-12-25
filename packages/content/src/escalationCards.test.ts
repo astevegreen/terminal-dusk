@@ -3,7 +3,8 @@
 // step (P2), outside every choice and draw (B1); the only exception then was Test Ban Treaty, whose move is the last
 // step of the branch already decided, when both ratify. The new Era 2 cards (#1106) keep their approved order: ABM
 // Treaty Withdrawal raises it first when LIO leaves and LIO played the card, and lowers it last when LIO stays;
-// Article 5 Invoked lowers it first when SAE offers help. The new Era 1 cards (#1106) say where their move sits:
+// Article 5 Invoked lowers it first when SAE offers help, and Cedar Revolution and India-US Nuclear Deal lower it last,
+// only on SAE's "no" (Libya Disarms no longer moves it). The new Era 1 cards (#1106) say where their move sits:
 // Budapest Memorandum lowers it only when SAE honours the assurances; Taiwan Strait Crisis raises it first; Korean Nuclear Crisis lowers it on a deal and
 // raises it without one; Embassy Bombings records its tag after raising it; Desert Storm Coalition raises it before
 // its slowing of SAE; Second Chechen War raises it before its tag; Oslo Accords lowers it only when SAE does not back the spoilers.
@@ -27,8 +28,8 @@ const LOWER = [
   "e1-lio-013", // Oslo Accords (only if SAE does not back the spoilers)
   "e1-neu-004", // Test Ban Treaty (only if both sides ratify)
   "e2-lio-002", // Article 5 Invoked (only if SAE offers help, as that branch's first step)
-  "e2-lio-006", // Libya Disarms
-  "e2-lio-013", // India-US Nuclear Deal
+  "e2-lio-011", // Cedar Revolution (only if SAE does not back the old order)
+  "e2-lio-013", // India-US Nuclear Deal (only if SAE does not build reactors for Pakistan)
   "e1-neu-009", // Srebrenica and Dayton
 ];
 /** Korean Nuclear Crisis moves it either way, one move in each answer; its own test below says where. */
@@ -43,7 +44,7 @@ const ELSEWHERE: Readonly<Record<string, number>> = {
   "e1-lio-006": -2,
 };
 /** The cards whose move is a step of one branch, not of the whole effect; each has its own test below. */
-const IN_A_BRANCH = ["e1-lio-002", "e1-lio-013", "e1-neu-004", "e2-lio-002"];
+const IN_A_BRANCH = ["e1-lio-002", "e1-lio-013", "e1-neu-004", "e2-lio-002", "e2-lio-011", "e2-lio-013"];
 
 /** Every escalate step in a block, at any depth: in if branches, forEach bodies and trigger reactions too. */
 function escalates(steps: readonly Step[]): Step[] {
@@ -158,6 +159,20 @@ describe("the eighteen cards that move Escalation", () => {
     if (offers?.op !== "if") throw new Error("Article 5 Invoked's last step should be an if.");
     expect(offers.then[0]).toEqual({ op: "escalate", by: -1 });
     expect(card("e2-lio-002").text.rules).toContain("If yes, lower Escalation by 1, then ");
+  });
+
+  it("Cedar Revolution lowers it as the only step of its no-backing branch", () => {
+    const backs = effect("e2-lio-011").at(-1);
+    if (backs?.op !== "if") throw new Error("Cedar Revolution's last step should be an if.");
+    expect(backs.else).toEqual([{ op: "escalate", by: -1 }]);
+    expect(card("e2-lio-011").text.rules).toMatch(/if no, lower Escalation by 1\.$/);
+  });
+
+  it("India-US Nuclear Deal lowers it as the last step of its no-reactors branch", () => {
+    const reactors = effect("e2-lio-013").at(-1);
+    if (reactors?.op !== "if") throw new Error("India-US Nuclear Deal's last step should be an if.");
+    expect(reactors.else?.at(-1)).toEqual({ op: "escalate", by: -1 });
+    expect(card("e2-lio-013").text.rules).toMatch(/if no, [^.]*, then lower Escalation by 1\.$/);
   });
 
   it("each says its move in its rules text, once: Raise or Lower Escalation by 1", () => {

@@ -23,12 +23,26 @@ describe("the cards' rules text after the rewording", () => {
   it("says 'placing influence' for exactly the spends that only place: at the end of the turn (#426) or placeOnly", () => {
     let turnEndCards = 0;
     for (const card of FIRST_DECK_CARDS) {
-      // "N point(s)", not "spends N point(s)": e2-lio-007 reads "spends 2 points placing influence, or 1 point ...".
+      // "N point(s)", not "spends N point(s)": a second amount said without its own "spends" is counted too.
       const placing = [...rules(card).matchAll(/\d+ points? placing influence/g)].length;
       expect(placing, card.id).toBe(spendsIn(card.effect).filter((spend) => spend.places).length);
       if (placing > 0) turnEndCards++;
     }
     expect(turnEndCards).toBeGreaterThan(0);
+  });
+
+  it("says each bonus to a number drawn, 'add N to the result', for exactly the steps that add to it", () => {
+    let bonusCards = 0;
+    for (const card of FIRST_DECK_CARDS) {
+      const bonuses = [...effectJson(card).matchAll(/"op":"addToNumber","var":"\w+","amount":(-?\d+)/g)];
+      const said = [...rules(card).matchAll(/\badd (\d+) to the result\b/gi)];
+      expect(
+        said.map(([, n]) => n),
+        card.id,
+      ).toEqual(bonuses.map(([, n]) => n));
+      if (bonuses.length > 0) bonusCards++;
+    }
+    expect(bonusCards).toBeGreaterThan(0);
   });
 
   it("a card with a spendPoints step says so, and a card without one does not", () => {

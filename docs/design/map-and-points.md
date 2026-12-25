@@ -223,7 +223,7 @@ on scoring's numbers and the map; its tech race links are below.
   - **Raise:** Desert Storm Coalition, Second Chechen War, Taiwan Strait Crisis, Embassy
     Bombings (Era 1); Invasion of Iraq, North Korean Nuclear Test (Era 2); Annexation of Crimea,
     Full-Scale Invasion, Hypersonics on Parade (Era 3).
-  - **Lower:** Oslo Accords, Test Ban Treaty, Srebrenica and Dayton (Era 1); Article 5 Invoked, Libya Disarms,
+  - **Lower:** Oslo Accords, Test Ban Treaty, Srebrenica and Dayton (Era 1); Article 5 Invoked, Cedar Revolution,
     India-US Nuclear Deal (Era 2). September 11, the event that starts Era 2 and no card, lowers it too.
   - **Either way:** Korean Nuclear Crisis (Era 1) lowers it if LIO makes the deal and raises it if not. ABM Treaty
     Withdrawal (Era 2) raises it if LIO plays the card and leaves the treaty, and lowers it if LIO stays.

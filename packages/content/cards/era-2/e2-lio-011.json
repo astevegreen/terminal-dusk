@@ -4,63 +4,29 @@
   "ops": 2,
   "affiliation": "lio",
   "effect": [
-    {
-      "op": "choose",
-      "who": "sae",
-      "decision": {
-        "kind": "yesNo"
-      },
-      "bind": "v"
-    },
+    { "op": "addInfluence", "side": "lio", "country": "lebanon", "amount": 2 },
+    { "op": "spendPoints", "side": "lio", "amount": 1 },
+    { "op": "choose", "who": "sae", "decision": { "kind": "yesNo" }, "bind": "v" },
     {
       "op": "if",
-      "cond": {
-        "op": "yes",
-        "var": "v"
-      },
+      "cond": { "op": "yes", "var": "v" },
       "then": [
-        {
-          "op": "drawContingency",
-          "side": "sae",
-          "bind": "d"
-        },
+        { "op": "drawContingency", "side": "sae", "bind": "d" },
         {
           "op": "if",
-          "cond": {
-            "op": "atLeast",
-            "var": "d",
-            "value": 4
-          },
-          "then": [
-            {
-              "op": "spendPoints",
-              "side": "sae",
-              "amount": 2
-            }
-          ],
-          "else": [
-            {
-              "op": "spendPoints",
-              "side": "lio",
-              "amount": 2
-            }
-          ]
+          "cond": { "op": "atLeast", "var": "d", "value": 4 },
+          "then": [{ "op": "addInfluence", "side": "sae", "country": "lebanon", "amount": 2 }],
+          "else": [{ "op": "addInfluence", "side": "lio", "country": "syria", "amount": 2 }]
         }
       ],
-      "else": [
-        {
-          "op": "spendPoints",
-          "side": "lio",
-          "amount": 1
-        }
-      ]
+      "else": [{ "op": "escalate", "by": -1 }]
     }
   ],
   "text": {
-    "name": "Cedar Revolution",
-    "rules": "SAE chooses: Back the old order? If yes, (draw from SAE's Contingency deck, then if the result is 4 or more, SAE spends 2 points on one action; otherwise, LIO spends 2 points on one action); if no, LIO spends 1 point on actions.",
-    "playerText": "SAE chooses whether to back the old order. No: LIO gets 1 point to use. Yes: draw from SAE's deck. 4 or more: SAE gets 2 points to use on one action. Otherwise: LIO gets 2 points to use on one action.",
-    "history": "Mass protests in Lebanon after the assassination of former prime minister Rafik Hariri on 14 February 2005 led to the withdrawal of Syrian troops by the end of April 2005.",
+    "name": "Cedar Revolution 2005",
+    "rules": "Add 2 LIO influence in Lebanon. LIO spends 1 point on actions. SAE chooses: Back the old order? If yes, (draw from SAE's Contingency deck, then if the result is 4 or more, add 2 SAE influence in Lebanon; otherwise, add 2 LIO influence in Syria); if no, lower Escalation by 1.",
+    "playerText": "LIO adds 2 influence in Lebanon and gets 1 point to use. Then SAE chooses whether to back the old order. No: Escalation drops by 1. Yes: draw from SAE's deck. 4 or more: SAE adds 2 influence in Lebanon. Otherwise: LIO adds 2 in Syria.",
+    "history": "A former prime minister was murdered in Beirut on 14 February 2005. A month later about a million people marched against Syria's hold on Lebanon, and the last Syrian troops left on 26 April.",
     "art": "art/e2-lio-011"
   }
 }

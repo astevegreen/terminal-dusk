@@ -1175,13 +1175,18 @@
       "ops": 3,
       "affiliation": "lio",
       "effect": [
-        { "op": "spendPoints", "side": "lio", "amount": 2 },
+        { "op": "addInfluence", "side": "lio", "country": "afghanistan", "amount": 3 },
         { "op": "drawContingency", "side": "lio", "bind": "d" },
         {
           "op": "if",
-          "cond": { "op": "atLeast", "var": "d", "value": 3 },
-          "then": [{ "op": "spendPoints", "side": "lio", "amount": 1 }],
-          "else": [{ "op": "spendPoints", "side": "sae", "amount": 1 }]
+          "cond": { "op": "has", "marker": "Embassy Bombings" },
+          "then": [{ "op": "addToNumber", "var": "d", "amount": 1 }]
+        },
+        {
+          "op": "if",
+          "cond": { "op": "atLeast", "var": "d", "value": 4 },
+          "then": [{ "op": "addInfluence", "side": "lio", "country": "pakistan", "amount": 2 }],
+          "else": [{ "op": "addInfluence", "side": "sae", "country": "pakistan", "amount": 2 }]
         }
       ]
     },

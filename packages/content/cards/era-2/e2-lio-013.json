@@ -4,62 +4,24 @@
   "ops": 3,
   "affiliation": "lio",
   "effect": [
-    {
-      "op": "spendPoints",
-      "side": "lio",
-      "amount": 2
-    },
-    {
-      "op": "choose",
-      "who": "sae",
-      "decision": {
-        "kind": "yesNo"
-      },
-      "bind": "v"
-    },
+    { "op": "addInfluence", "side": "lio", "country": "india", "amount": 3 },
+    { "op": "spendPoints", "side": "lio", "amount": 3, "in": { "regions": ["east-south-asia"] } },
+    { "op": "choose", "who": "sae", "decision": { "kind": "yesNo" }, "bind": "v" },
     {
       "op": "if",
-      "cond": {
-        "op": "yes",
-        "var": "v"
-      },
-      "then": [
-        {
-          "op": "spendPoints",
-          "side": "sae",
-          "amount": 1
-        },
-        {
-          "op": "modifier",
-          "mod": {
-            "hook": "opsValue",
-            "side": "sae",
-            "add": -1,
-            "min": 1
-          },
-          "duration": {
-            "kind": "turnEnd"
-          }
-        }
-      ],
+      "cond": { "op": "yes", "var": "v" },
+      "then": [{ "op": "addInfluence", "side": "sae", "country": "pakistan", "amount": 2 }],
       "else": [
-        {
-          "op": "spendPoints",
-          "side": "lio",
-          "amount": 1
-        }
+        { "op": "addInfluence", "side": "sae", "country": "india", "amount": 2 },
+        { "op": "escalate", "by": -1 }
       ]
-    },
-    {
-      "op": "escalate",
-      "by": -1
     }
   ],
   "text": {
-    "name": "India-US Nuclear Deal",
-    "rules": "LIO spends 2 points on one action. SAE chooses: Court India too? If yes, SAE spends 1 point on actions, then for the rest of this turn, each spend by SAE is worth 1 less (never below 1); if no, LIO spends 1 point on actions. Lower Escalation by 1.",
-    "playerText": "LIO gets 2 points to use on one action. Then SAE chooses whether to court India too. Yes: SAE gets 1 point to use. After that, SAE gets 1 point fewer each time it spends points this turn (never below 1). No: LIO gets 1 more point to use. Either way, Escalation drops by 1.",
-    "history": "The United States and India announced a civil nuclear cooperation initiative on 18 July 2005; the Nuclear Suppliers Group granted India a waiver on 6 September 2008 and the bilateral \"123 Agreement\" was signed on 10 October 2008.",
+    "name": "India-US Nuclear Deal 2008",
+    "rules": "Add 3 LIO influence in India. LIO spends 3 points on one action in East and South Asia. SAE chooses: Build reactors for Pakistan? If yes, add 2 SAE influence in Pakistan; if no, add 2 SAE influence in India, then lower Escalation by 1.",
+    "playerText": "LIO adds 3 influence in India and gets 3 points to use on one action in East and South Asia. Then SAE chooses whether to build reactors for Pakistan. Yes: SAE adds 2 influence in Pakistan. No: SAE adds 2 influence in India, and Escalation drops by 1.",
+    "history": "The United States and India announced nuclear cooperation on 18 July 2005. The Nuclear Suppliers Group agreed to allow trade with India on 6 September 2008, and the agreement was signed on 10 October. Pakistan said that month that China would help it build two more reactors.",
     "art": "art/e2-lio-013"
   }
 }

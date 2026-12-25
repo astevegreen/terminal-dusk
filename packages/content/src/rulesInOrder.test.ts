@@ -240,7 +240,7 @@ describe("each card's rules text gives each number to the right side, in the rig
     const wrongDeck = edited("e1-sae-005", "SAE's Contingency deck", "LIO's Contingency deck");
     expect(agrees(card("e1-sae-005"), wrongDeck)).toBe(false);
     // e2-lio-011: the draw and its "4 or more" belong under "If yes", not "if no".
-    const yes = /If yes, (\(.*\)); if no, (LIO spends 1 point on actions)/;
+    const yes = /If yes, (\(.*\)); if no, (lower Escalation by 1)/;
     const rules = card("e2-lio-011").text.rules;
     expect(rules).toMatch(yes);
     expect(agrees(card("e2-lio-011"), rules.replace(yes, "If yes, $2; if no, $1"))).toBe(false);

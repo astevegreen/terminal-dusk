@@ -141,6 +141,16 @@ describe("answerLines: the nine cards that had a bare Yes and No", () => {
     expect(yes("e2-lio-008")).not.toContain("worth");
   });
 
+  it("says Libya Disarms', Cedar Revolution's and India-US Nuclear Deal's lines from their rules text", () => {
+    const lines = (card: string) => answerLines(card, "sae", firstDeckCardRules(card))!;
+    expect(lines("e2-lio-006")).toEqual({
+      yes: "SAE's hand is shown to LIO.",
+      no: "LIO spends 1 point placing influence.",
+    });
+    expect(lines("e2-lio-011").no).toBe("Lower Escalation by 1.");
+    expect(lines("e2-lio-013").yes).toBe("Add 2 SAE influence in Pakistan.");
+  });
+
   it("leaves a spend at the turn's end as printed, since the modifiers may change before it", () => {
     const now = { modifiers: [{ mod: { hook: "opsValue" as const, side: "sae" as const, add: 1 } }], together: false };
     const lines = answerLines("e1-sae-010", "lio", firstDeckCardRules("e1-sae-010"), now)!;
