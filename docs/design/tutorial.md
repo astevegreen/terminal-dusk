@@ -47,7 +47,7 @@ What it costs: a learner may finish without trying a realignment or the tech rac
 
 ## Cards dealt first (owner, 27 Nov 2026, in chat: "Approve as written")
 
-The top 16 cards of the Era 1 draw pile are fixed, in this order; the other 13 Era 1 cards are shuffled as usual.
+The top 16 cards of the Era 1 draw pile are fixed, in this order; the other 14 Era 1 cards are shuffled as usual.
 
 - **LIO's first hand (1-8):** e1-lio-001 Maastricht Treaty, e1-lio-004 NATO Enlargement 1999, e1-sae-008
   Primakov's U-turn, e1-lio-006 Desert Storm Coalition, e1-lio-002 Budapest Memorandum, e1-sae-004 Second Chechen

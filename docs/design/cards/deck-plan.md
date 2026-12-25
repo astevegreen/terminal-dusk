@@ -24,11 +24,11 @@ cards, and it wins where this file differs. This file describes the deck as it p
 
 | Era                          | LIO    | SAE    | Neutral | Total                                |
 | ---------------------------- | ------ | ------ | ------- | ------------------------------------ |
-| Era 1 (1991-2001)            | 9      | 13     | 7       | 29                                   |
+| Era 1 (1991-2001)            | 11     | 12     | 7       | 30                                   |
 | Era 2 (2001-2008)            | 11     | 11     | 8       | 30                                   |
 | Era 3 (2008-2025)            | 11     | 12     | 8       | 31                                   |
 | Future (2025-2027, optional) | 2      | 2      | 2       | 6                                    |
-| **All**                      | **33** | **38** | **25**  | **96** (90 without the future cards) |
+| **All**                      | **35** | **37** | **25**  | **97** (91 without the future cards) |
 
 The plan had 13 / 13 / 8 per era (108 cards). The owner then removed 18 cards whose Notion rows they had trashed,
 because the events were not well known or significant enough (Owner question 8). Their ids stay unused, so the

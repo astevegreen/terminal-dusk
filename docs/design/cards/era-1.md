@@ -301,7 +301,7 @@ Default. The other five do not draw.
 
 ## Stage 2 build notes
 
-All 29 cards are built as `packages/content/cards/era-1/<id>.json`, each with a test that plays it in the real engine
+All 30 cards are built as `packages/content/cards/era-1/<id>.json`, each with a test that plays it in the real engine
 and checks every branch. The rules text of each file is written from the JSON and says what it does today.
 
 - **Neutral cards (all 7): the event is built but cannot run in a game yet.** The engine still lets a neutral card
