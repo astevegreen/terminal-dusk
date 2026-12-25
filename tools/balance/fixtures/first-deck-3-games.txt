@@ -71,7 +71,7 @@ e2-neu-010  Mexican Drug War 2006                 0          0          0       
 e3-lio-001  Stuxnet                               1          1          0           2          1          0          0           1
 e3-lio-002  Neptune Spear                         0          0          0           0          0          0          0           0
 e3-lio-003  Ghost Stories                         0          0          0           0          1          0          0           1
-e3-lio-006  Chip Chokepoint                       0          0          0           0          1          0          0           1
+e3-lio-006  Chip Chokepoint 2022                  0          0          0           0          1          0          0           1
 e3-lio-009  Nordic Accession                      1          0          0           1          0          0          1           1
 e3-lio-010  AUKUS                                 0          0          0           0          0          0          0           0
 e3-lio-011  Private Constellation                 0          1          0           1          0          0          2           2
@@ -92,13 +92,13 @@ e3-sae-011  Hong Kong Security Law                1          0          1       
 e3-sae-012  Hypersonics on Parade                 0          0          0           0          0          0          0           0
 e3-sae-013  Eurozone Crisis                       2          0          0           2          0          0          0           0
 e3-neu-001  Arab Spring                           0          0          0           0          1          0          0           1
-e3-neu-002  COVID-19                              1          0          0           1          0          0          0           0
-e3-neu-003  Paris Agreement                       0          0          1           1          0          0          0           0
+e3-neu-002  COVID-19 2020                         1          0          0           1          0          0          0           0
+e3-neu-003  Paris Agreement 2015                  0          0          1           1          0          0          0           0
 e3-neu-004  Migration Crises                      0          0          0           0          0          0          0           0
 e3-neu-005  Populist Wave                         0          0          1           1          1          1          0           2
-e3-neu-007  AI Compute Race                       0          0          1           1          0          0          0           0
+e3-neu-007  AI Compute Race 2022-25               0          0          1           1          0          0          0           0
 e3-neu-008  Tariff Shock                          0          0          0           0          1          1          1           3
-e3-neu-009  October 7 and Gaza                    0          0          1           1          1          0          0           1
+e3-neu-009  October 7 and Gaza 2023               0          0          1           1          1          0          0           1
 
 By era (used per game: distinct cards of the era picked or played by either side, per game; share used: that out of the era's cards; uses per game: picks plus plays of its cards)
 era    cards  used per game  share used  uses per game
