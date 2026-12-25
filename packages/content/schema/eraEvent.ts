@@ -5,6 +5,7 @@ import type { Step } from "@terminal-dusk/engine";
 import "./zodSetup.ts";
 import * as z from "zod";
 import { cardText, stepSchema } from "./card.ts";
+import { sideQuestionIssues } from "./sideQuestions.ts";
 
 const name = z.string().min(1);
 
@@ -54,7 +55,8 @@ export const eraEventSchema = z
     text: cardText,
   })
   .check((ctx) => {
-    for (const { path, message } of refusedSteps(ctx.value.effect, ["effect"])) {
+    const refused = refusedSteps(ctx.value.effect, ["effect"]);
+    for (const { path, message } of [...refused, ...sideQuestionIssues(ctx.value.effect, ctx.value.text)]) {
       ctx.issues.push({ code: "custom", input: ctx.value, path, message });
     }
   });

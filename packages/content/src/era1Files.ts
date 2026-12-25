@@ -32,12 +32,13 @@ import c_e1_neu_004 from "../cards/era-1/e1-neu-004.json" with { type: "json" };
 import c_e1_neu_007 from "../cards/era-1/e1-neu-007.json" with { type: "json" };
 import c_e1_neu_008 from "../cards/era-1/e1-neu-008.json" with { type: "json" };
 import c_e1_neu_009 from "../cards/era-1/e1-neu-009.json" with { type: "json" };
+import c_e1_neu_010 from "../cards/era-1/e1-neu-010.json" with { type: "json" };
 import c_e1_neu_011 from "../cards/era-1/e1-neu-011.json" with { type: "json" };
 
 /** One Era 1 card file, as the card schema reads it. */
 export type Card = ReturnType<typeof cardSchema.parse>;
 
-/** All 32 Era 1 cards: 11 LIO, 13 SAE and 8 neutral, in file order. */
+/** All 33 Era 1 cards: 11 LIO, 13 SAE and 9 neutral, in file order. */
 export const ERA_1_CARDS: readonly Card[] = [
   c_e1_lio_001,
   c_e1_lio_002,
@@ -70,5 +71,6 @@ export const ERA_1_CARDS: readonly Card[] = [
   c_e1_neu_007,
   c_e1_neu_008,
   c_e1_neu_009,
+  c_e1_neu_010,
   c_e1_neu_011,
 ].map((file) => cardSchema.parse(file));

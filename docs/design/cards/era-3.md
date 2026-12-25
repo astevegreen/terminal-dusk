@@ -319,7 +319,7 @@ of each file is written from the JSON.
   are shuffled into the draw pile then, and the turn-start refill draws them into hands (question 27).
 - **Future cards:** era string `future`, folder `cards/future/`, ids `ef-...` (the plan's choice). Roles only; their
   history notes describe a trend or a dated event, not a named person. Wired in `futureFiles.ts`.
-- **Ruleset:** the first-deck ruleset now holds 99 cards (Eras 1 to 3 and the future cards).
+- **Ruleset:** the first-deck ruleset now holds 100 cards (Eras 1 to 3 and the future cards).
 - **Ops 4 cards:** the five Ops 4 cards (End of the Soviet Union, which took Desert Storm Coalition's place,
   Handover of Hong Kong, Big Bang Enlargement 2004,
   Olympic Summer 2008, Full-Scale Invasion) are now once-only (wish W6, R13): if a card's event happens, it is removed

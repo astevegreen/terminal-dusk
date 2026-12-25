@@ -7,28 +7,16 @@
     {
       "op": "spendPoints",
       "side": "sae",
-      "amount": 2
-    },
-    {
-      "op": "trigger",
-      "hook": "turnEnd",
-      "do": [
-        {
-          "op": "spendPoints",
-          "side": "sae",
-          "amount": 1
-        }
-      ],
-      "duration": {
-        "kind": "turnEnd"
-      }
+      "amount": 4,
+      "in": { "countries": ["kazakhstan", "kyrgyzstan", "tajikistan", "pakistan", "india"] },
+      "placeOnly": true
     }
   ],
   "text": {
-    "name": "Shanghai Five",
-    "rules": "SAE spends 2 points on one action. At the end of this turn, SAE spends 1 point placing influence.",
-    "playerText": "SAE gets 2 points to use on one action. At the end of the turn, SAE gets 1 point for placing influence.",
-    "history": "China, Russia, Kazakhstan, Kyrgyzstan and Tajikistan formed the Shanghai Five at a summit on 26 April 1996; with Uzbekistan they founded the Shanghai Cooperation Organisation on 15 June 2001.",
+    "name": "Shanghai Five 1996",
+    "rules": "SAE spends 4 points placing influence in Kazakhstan, Kyrgyzstan, Tajikistan, Pakistan or India.",
+    "playerText": "SAE gets 4 points for placing influence in Kazakhstan, Kyrgyzstan, Tajikistan, Pakistan or India.",
+    "history": "China, Russia, Kazakhstan, Kyrgyzstan and Tajikistan met in Shanghai on 26 April 1996 to build military trust along their borders. With Uzbekistan they founded the Shanghai Cooperation Organisation there on 15 June 2001. India and Pakistan joined it in June 2017.",
     "art": "art/e1-sae-006"
   }
 }

@@ -88,6 +88,7 @@ describe("the cards' player text (#917)", () => {
     "e1-neu-002": [1], // "Refuse: that side gets 1 point to use", for either side
     "e1-neu-004": [1, 1], // "Refuse: that side gets 1 point", for either side, alone or both
     "e1-neu-008": [3, 3], // the same committed and refused spends for either side
+    "e1-neu-010": [1], // "Hold back: that side gets 1 point to use", for either side
     "e2-neu-003": [1, 1], // "that side gets 1 point" and "its rival gets 1 point", for each of the two sides
     "e3-lio-001": [1, 2], // the same two spends for the two draw thresholds (3 or more, 2 or more)
     "e3-sae-003": [3, 4], // the same spend for each play-by branch

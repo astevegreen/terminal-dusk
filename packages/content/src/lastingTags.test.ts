@@ -22,6 +22,7 @@ const lastingTags = (): string[] =>
 /** Tags nothing reads yet, each with the Era 2 card that will: the list empties as Era 2 is built (#1106). */
 const WAITING_FOR_ERA_2: Readonly<Record<string, string>> = {
   "e1-lio-015 Kosovo War": "e2-sae-011", // Munich Speech
+  "e1-sae-004 Second Chechen War": "e2-sae-005", // Litvinenko Poisoning; Russia-Georgia War, new in Era 2, will read it too
   "e1-sae-014 Korean Crisis": "e2-sae-007", // North Korean Nuclear Test
   "e1-neu-011 Embassy Bombings": "e2-lio-014", // Fall of the Taliban; September 11, the era's event, will read it too
 };
@@ -44,6 +45,7 @@ describe("the first deck's lasting tags", () => {
       "e1-lio-015 Kosovo War",
       "e1-sae-001 intervention fatigue",
       "e1-sae-002 one country, two systems",
+      "e1-sae-004 Second Chechen War",
       "e1-sae-014 Korean Crisis",
       "e1-neu-011 Embassy Bombings",
       "e2-sae-001 coalition fractures",

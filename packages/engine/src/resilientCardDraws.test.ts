@@ -6,8 +6,8 @@
 import { describe, expect, it } from "vitest";
 import type { CardId, GameState, Setup, Side, Step } from "./index.ts";
 import { startProgram } from "./stack.ts";
-import { marker, markers, ruleset } from "./test/game.ts";
-import { mapSetup } from "./test/map.ts";
+import { answerYesNo, marker, markers, ruleset } from "./test/game.ts";
+import { mapSetup, testMap } from "./test/map.ts";
 import { drawn, drawsNext, game, redraws } from "./test/redraw.ts";
 
 /** Both sides with Resilient institutions, to show it is the player's that applies, never the deck owner's. */
@@ -32,6 +32,44 @@ function event(start: GameState, steps: Step[], card: CardId, player: Side, worl
   const r = startProgram(ruleset, start, steps, card, player, worldFor);
   if (!r.ok) throw new Error(r.error.code);
   return r.value;
+}
+
+/** The test map with South Africa on it, a country of stability 2 where neither side has any influence yet. */
+const SOUTH_AFRICA = mapSetup({
+  ...testMap(),
+  countries: [
+    ...testMap().countries,
+    { id: "south-africa", name: "South Africa", region: "south", stability: 2, neighbours: [] },
+  ],
+});
+
+/** South Africa Votes's effect, step for step: both answer, then one draw from the player's deck settles both. */
+const courts = (side: Side): Step => ({
+  op: "if",
+  cond: { op: "yes", var: "v", side },
+  then: [
+    {
+      op: "if",
+      cond: { op: "atLeast", var: "d", value: 3 },
+      then: [{ op: "addInfluence", side, country: "south-africa", amount: 3 }],
+    },
+  ],
+  else: [{ op: "spendPoints", side, amount: 1 }],
+});
+const VOTES: Step[] = [
+  { op: "choose", who: "both", decision: { kind: "yesNo" }, bind: "v" },
+  { op: "drawContingency", side: "player", bind: "d" },
+  courts("lio"),
+  courts("sae"),
+];
+
+const inSouthAfrica = (state: GameState) => state.public.influence!.find((e) => e.country === "south-africa");
+
+/** LIO plays South Africa Votes and both sides answer; LIO's next draws are 1 then 4. */
+function votes(lio: boolean, sae: boolean) {
+  const asked = event(game(SOUTH_AFRICA), VOTES, "n1", "lio");
+  const first = answerYesNo(asked.state, lio, ruleset, "lio");
+  return answerYesNo(first.state, sae, ruleset, "sae");
 }
 
 const used = (state: GameState, side: Side) => (state.public.abilities![side] as { used: number }).used;
@@ -141,5 +179,21 @@ describe("Resilient institutions in a card's event", () => {
     expect(redraws(done.events)).toEqual([redraw("lio", "lio")]);
     expect(markers(done.events)).toEqual(["drew-a:4", "drew-b:1"]);
     expect(used(done.state, "lio")).toBe(1);
+  });
+
+  // South Africa Votes (e1-neu-010): the board has nobody in South Africa, so SAE's 3 would take it on a 3 or more.
+  it("South Africa Votes: LIO holds back and SAE courts, so a 1 is LIO's best result and stands", () => {
+    const done = votes(false, true);
+    expect(drawn(done.events)).toEqual(["lio:1"]);
+    expect(redraws(done.events)).toEqual([]);
+    expect(used(done.state, "lio")).toBe(0);
+    expect(inSouthAfrica(done.state)).toEqual({ country: "south-africa", lio: 0, sae: 0 });
+  });
+
+  it("South Africa Votes: LIO courts and SAE holds back, so LIO's 1 is redrawn and LIO takes its 3", () => {
+    const done = votes(true, false);
+    expect(drawn(done.events)).toEqual(["lio:1", "lio:4"]);
+    expect(redraws(done.events)).toEqual([redraw("lio", "lio")]);
+    expect(inSouthAfrica(done.state)).toEqual({ country: "south-africa", lio: 3, sae: 0 });
   });
 });

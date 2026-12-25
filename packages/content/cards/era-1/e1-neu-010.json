@@ -1,0 +1,45 @@
+{
+  "id": "e1-neu-010",
+  "era": "era-1",
+  "ops": 2,
+  "affiliation": "neutral",
+  "effect": [
+    { "op": "choose", "who": "both", "decision": { "kind": "yesNo" }, "bind": "v" },
+    { "op": "drawContingency", "side": "player", "bind": "d" },
+    {
+      "op": "if",
+      "cond": { "op": "yes", "var": "v", "side": "lio" },
+      "then": [
+        {
+          "op": "if",
+          "cond": { "op": "atLeast", "var": "d", "value": 3 },
+          "then": [{ "op": "addInfluence", "side": "lio", "country": "south-africa", "amount": 3 }]
+        }
+      ],
+      "else": [{ "op": "spendPoints", "side": "lio", "amount": 1 }]
+    },
+    {
+      "op": "if",
+      "cond": { "op": "yes", "var": "v", "side": "sae" },
+      "then": [
+        {
+          "op": "if",
+          "cond": { "op": "atLeast", "var": "d", "value": 3 },
+          "then": [{ "op": "addInfluence", "side": "sae", "country": "south-africa", "amount": 3 }]
+        }
+      ],
+      "else": [{ "op": "spendPoints", "side": "sae", "amount": 1 }]
+    }
+  ],
+  "text": {
+    "name": "South Africa Votes 1994",
+    "rules": "Each side chooses: Court the new government? Then draw from the Contingency deck of the side that played this card. If LIO says yes, (if the result is 3 or more, add 3 LIO influence in South Africa); otherwise, LIO spends 1 point on actions. If SAE says yes, (if the result is 3 or more, add 3 SAE influence in South Africa); otherwise, SAE spends 1 point on actions.",
+    "playerText": "Both sides secretly choose whether to court the new government. Then draw from the playing side's deck. Court: on 3 or more, that side adds 3 influence in South Africa. Hold back: that side gets 1 point to use.",
+    "answers": {
+      "yes": "On a Contingency draw of 3 or more, {side} adds 3 influence in South Africa.",
+      "no": "{side} spends 1 point on actions."
+    },
+    "history": "South Africa held its first election open to all races on 26 to 29 April 1994, and a former political prisoner became president. The new government kept friends in rival camps, and in 1998 it moved its recognition from Taiwan to China.",
+    "art": "art/e1-neu-010"
+  }
+}

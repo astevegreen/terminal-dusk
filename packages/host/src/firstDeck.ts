@@ -12,9 +12,10 @@ import {
   SCENARIO_2025_2027,
   cardName,
   scenarioSetup,
+  sideQuestions,
 } from "@terminal-dusk/content/first-deck";
 import { SIX_REGION_MAP_SCENARIO, TEST_MAP_SCENARIO } from "@terminal-dusk/content";
-import type { CardId, Ruleset, Setup } from "@terminal-dusk/engine";
+import type { CardId, Ruleset, Setup, Side } from "@terminal-dusk/engine";
 import {
   firstDeckEraCardsOf,
   firstDeckEraName,
@@ -56,8 +57,16 @@ export const firstDeckRuleset: Ruleset = {
 export { cardName as firstDeckCardName };
 
 const ASKS = "chooses: ";
-/** The question in a card's rules text: after "chooses: ", up to and including the first "?". */
+const SIDE_QUESTIONS = new Map(
+  FIRST_DECK_CARDS.flatMap((card) => {
+    const questions = sideQuestions(card.text.rules);
+    return questions === undefined ? [] : [[card.id, questions] as const];
+  }),
+);
+/** The question in a card's rules text: after "chooses: ", up to and including the first "?"; both of a card's two. */
 function questionIn(rules: string): string | undefined {
+  const both = sideQuestions(rules);
+  if (both !== undefined) return `LIO: ${both.lio} SAE: ${both.sae}`;
   const start = rules.indexOf(ASKS);
   if (start < 0) return undefined;
   const end = rules.indexOf("?", start);
@@ -68,10 +77,13 @@ const QUESTIONS = new Map<CardId, string | undefined>(
 );
 
 /**
- * The yes/no question a first-deck card asks, taken from its rules text (docs/design/cards/deck-plan.md: "the
- * question is the rules text"). Undefined for a card that asks nothing or an unknown id. Display data only.
+ * The yes/no question a first-deck card asks `side`, taken from its rules text (docs/design/cards/deck-plan.md: "the
+ * question is the rules text"): a card that asks both sides a question each (#1106) gives `side` its own, and both
+ * with no side; any other card asks either side the same. Undefined for a card that asks nothing or an unknown id.
+ * Display data only.
  */
-export const firstDeckCardQuestion = (id: CardId): string | undefined => QUESTIONS.get(id);
+export const firstDeckCardQuestion = (id: CardId, side?: Side): string | undefined =>
+  (side === undefined ? undefined : SIDE_QUESTIONS.get(id)?.[side]) ?? QUESTIONS.get(id);
 
 /** Every first-deck card that asks a yes/no question, in the deck's order. Display data, for the app's tests (#776). */
 export const firstDeckQuestionCards: readonly CardId[] = FIRST_DECK_CARDS.filter(
@@ -99,11 +111,19 @@ const ANSWERS = new Map<CardId, { yes: string; no: string }>(
   FIRST_DECK_CARDS.flatMap((card) => (card.text.answers === undefined ? [] : [[card.id, card.text.answers] as const])),
 );
 
+const SIDE_ANSWERS = new Map(
+  FIRST_DECK_CARDS.flatMap((card) =>
+    card.text.sideAnswers === undefined ? [] : [[card.id, card.text.sideAnswers] as const],
+  ),
+);
+
 /**
- * A first-deck card's own Yes and No labels (#821), with {side} (who answers) and {rival} in them for the app to fill;
- * undefined for a card with none. Display data only.
+ * A first-deck card's own Yes and No labels for `side` (#821): that side's own where the card asks each side its own
+ * question (#1106), else the card's one pair; with {side} (who answers) and {rival} in them for the app to fill.
+ * Undefined for a card with none. Display data only.
  */
-export const firstDeckCardAnswers = (id: CardId): { yes: string; no: string } | undefined => ANSWERS.get(id);
+export const firstDeckCardAnswers = (id: CardId, side: Side): { yes: string; no: string } | undefined =>
+  SIDE_ANSWERS.get(id)?.[side] ?? ANSWERS.get(id);
 
 const ART = new Map<CardId, string>(FIRST_DECK_CARDS.map((card) => [card.id, card.text.art]));
 

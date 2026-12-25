@@ -4,6 +4,7 @@ import type { Step } from "@terminal-dusk/engine";
 import "./zodSetup.ts";
 import * as z from "zod";
 import { countryId } from "./mapIds.ts";
+import { sideQuestionIssues } from "./sideQuestions.ts";
 import { spendPoints } from "./spendPoints.ts";
 
 /**
@@ -179,6 +180,9 @@ const answerLabel = name
     error: "An answer label may only use the placeholders {side} and {rival}.",
   });
 
+/** One side's Yes and No lines. */
+const answerPair = z.strictObject({ yes: answerLabel, no: answerLabel });
+
 /** The longest player text, in characters: it must fit CardFace's short layout (LONG_TEXT = 320) at 844x390. */
 export const PLAYER_TEXT_MAX = 280;
 
@@ -193,7 +197,9 @@ export const cardText = z.strictObject({
     .exactOptional(),
   // The decision card's labels under Yes and No for a yes/no card whose rules text has no "If yes, ...; if no, ..."
   // pair (#821). Each restates what the rules text says happens on that answer. Display data only.
-  answers: z.strictObject({ yes: answerLabel, no: answerLabel }).exactOptional(),
+  answers: answerPair.exactOptional(),
+  // Each side's own Yes and No lines, for a card that asks both sides a question each (#1106; sideQuestions.ts).
+  sideAnswers: z.strictObject({ lio: answerPair, sae: answerPair }).exactOptional(),
   history: name,
   art: name,
   variants: z.partialRecord(z.enum(["web", "steam", "ios", "android"]), variant).exactOptional(),
@@ -286,5 +292,8 @@ export const cardSchema = z
     }
     for (const path of eraEventOnly(ctx.value.effect, ["effect"])) {
       ctx.issues.push({ code: "custom", input: ctx.value, path, message: FIRST_MESSAGE });
+    }
+    for (const { path, message } of sideQuestionIssues(ctx.value.effect, ctx.value.text)) {
+      ctx.issues.push({ code: "custom", input: ctx.value, path, message });
     }
   });
