@@ -507,9 +507,10 @@ answer follows the question as **Answered**.
     before the Ops swings expire. If both sides say no to the SARS card, the penalty each side pays at turn end is
     spent while the other side's "+1" is still in force, so it counts 2 instead of 1. The plan's "never below 1"
     safety note does not cover this. Built as the engine behaves; please say if the penalty should stay 1. **Answered:** keep it at 2 (a joint cover-up costs both more). The rules text now says so.
+    **Since #1106** SARS has no turn-end spend, and "yes" now means hide; the answer stands for other cards.
 36. **Several turn-end triggers are logged before any of them spends.** When two turn-end triggers are waiting, the
     engine records both as fired and then runs their spends. This only changes the order of the history log, not the
-    result. SARS (both say no) shows it.
+    result. SARS (both say no) showed it, until its new version (#1106).
 37. **Era 2 test scenario is still a test.** Era 2 enters at turn 2 of the placeholder 4-turn scenario purely to
     exercise the `eras` setup; the real turn of entry depends on the unresolved turn count (question 30). **Answered:** set with the turn count (question 30).
 38. **Future cards enter on turn 4.** The plan names the era string `future` but no turn. They enter the TEST scenario
