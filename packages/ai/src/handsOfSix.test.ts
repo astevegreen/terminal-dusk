@@ -39,7 +39,7 @@ describe("the AI with hands of 6, a lead card and 3 plays a turn", () => {
     expect(forced(3, 2)).toBe(false);
   });
 
-  it("knows a side's third play is its last of the turn: the cards it keeps bring no crisis, as they do after its second", () => {
+  it("knows a side's third play is its last of the turn: two crisis cards it keeps cost it a crisis after its second play, not after its third", () => {
     const view = viewFor(newMapGame(1), "sae");
     const x5 = escalationRuleset.cards.find((card) => card.id === "x5")!;
     // SAE plays x5, its own card with no event, and keeps two LIO cards that each raise Escalation by 1.
