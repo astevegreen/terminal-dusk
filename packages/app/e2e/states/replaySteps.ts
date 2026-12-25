@@ -64,14 +64,6 @@ export async function stepOnce(page: Page, name: "Forward" | "Back" | "First" | 
   return switches[0] ?? null;
 }
 
-/** Each era's card with the longest rules text, of the deck the page plays: asked for in the page (deckInPage.ts), so
- *  that a test on the frozen deck (e2e/frozenDeck.ts) gets the frozen deck's. */
-export async function longestCards(page: Page): Promise<Record<string, string>> {
-  await page.addScriptTag({ url: "/e2e/states/deckInPage.ts", type: "module" });
-  await page.waitForFunction(() => "longestCardNames" in window);
-  return page.evaluate(() => (window as unknown as { longestCardNames: Record<string, string> }).longestCardNames);
-}
-
 /** Opens the card named `name` whole from wherever the frame shows it: both hands, Discard, Removed, or the log.
  *  Returns where it was found, or null (everything opened is closed again). */
 export async function openCardNamed(page: Page, name: string): Promise<string | null> {

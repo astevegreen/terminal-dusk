@@ -17,15 +17,8 @@ import { closeLifted } from "./states/era1Views.ts";
 import { recordEraSwitches, themeNow } from "./states/eraSwitch.ts";
 import type { EraSwitch } from "./states/eraSwitch.ts";
 import { ERA_THEMES, inTheme, REPLAY_STATES } from "./states/laterEraStates.ts";
-import {
-  countryDetailsBox,
-  liftedBox,
-  longestCards,
-  movesInAll,
-  openCardNamed,
-  stepOnce,
-  stepTo,
-} from "./states/replaySteps.ts";
+import { countryDetailsBox, liftedBox, movesInAll, openCardNamed, stepOnce, stepTo } from "./states/replaySteps.ts";
+import { pageDeck } from "./states/pageDeck.ts";
 import type { Box } from "./states/stateChecks.ts";
 import { checkState, finish, newRun } from "./states/stateChecks.ts";
 
@@ -106,7 +99,7 @@ test("a replay wears each era's theme, keeps each era's screens whole, and chang
 
   // In each era: a frame of the replay, its longest card opened whole, Era 1's longest card and a country's details.
   const run = newRun("replay-eras");
-  const longest = await longestCards(page);
+  const { longest } = await pageDeck(page);
   const sameCard: Record<string, { card: Box }> = {};
   const sameCountry: Record<string, { country: string; box: Box }> = {};
   for (const [era, theme] of ERA_THEMES.entries()) {
