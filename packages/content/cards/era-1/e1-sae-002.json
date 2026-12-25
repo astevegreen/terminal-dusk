@@ -4,38 +4,20 @@
   "ops": 4,
   "affiliation": "sae",
   "effect": [
-    {
-      "op": "marker",
-      "label": "one country, two systems",
-      "lasting": true
-    },
+    { "op": "marker", "label": "one country, two systems", "lasting": true },
+    { "op": "moveScore", "towards": "sae", "by": 1 },
     {
       "op": "if",
-      "cond": {
-        "op": "playedBy",
-        "side": "lio"
-      },
-      "then": [
-        {
-          "op": "spendPoints",
-          "side": "sae",
-          "amount": 2
-        }
-      ],
-      "else": [
-        {
-          "op": "spendPoints",
-          "side": "sae",
-          "amount": 3
-        }
-      ]
+      "cond": { "op": "playedBy", "side": "lio" },
+      "then": [{ "op": "spendPoints", "side": "sae", "amount": 2 }],
+      "else": [{ "op": "spendPoints", "side": "sae", "amount": 3 }]
     }
   ],
   "text": {
-    "name": "Handover of Hong Kong",
-    "rules": "Lasting: One country, two systems. If LIO played this card, SAE spends 2 points on one action; otherwise, SAE spends 3 points on one action. If this card's event happens, remove it from the game afterwards.",
-    "playerText": "SAE gets 3 points to use on one action (2 when LIO plays this). Lasting: One country, two systems. The card leaves the game after its event.",
-    "history": "Britain returned Hong Kong to China on 1 July 1997; under the 1990 Basic Law the territory was promised a high degree of autonomy for fifty years, to 2047.",
+    "name": "Handover of Hong Kong 1997",
+    "rules": "Lasting: One country, two systems. Move the score track 1 step towards SAE. If LIO played this card, SAE spends 2 points on one action; otherwise, SAE spends 3 points on one action. If this card's event happens, remove it from the game afterwards.",
+    "playerText": "The score moves 1 towards SAE. SAE gets 3 points to use on one action (2 when LIO plays this). Lasting: One country, two systems. The card leaves the game after its event.",
+    "history": "Britain returned Hong Kong to China on 1 July 1997. Under the 1990 Basic Law the territory was promised a high degree of autonomy for fifty years, to 2047.",
     "art": "art/e1-sae-002"
   },
   "flags": {

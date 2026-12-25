@@ -1,46 +1,19 @@
-// e1-lio-006 Desert Storm Coalition: one test for each way its effect can play out.
+// e1-lio-006 Desert Storm Coalition 1991: LIO gains in Saudi Arabia and Iraq and Escalation rises; only when LIO plays
+// it are SAE's spends worth 1 less this turn. It reads no tag, takes no influence away and leaves the score alone.
+import { expect, it } from "vitest";
 import { describeOnceOnly } from "../../src/test/cardEnds.ts";
 import { describeCard } from "../../src/test/describeCard.ts";
+import { describeSixRegionCard } from "../../src/test/playOnSixRegionMap.ts";
+import card from "./e1-lio-006.json" with { type: "json" };
 
-describeCard("e1-lio-006", "Desert Storm Coalition", [
+describeSixRegionCard(card, [
   {
-    it: "plays out as its text says",
+    it: "when LIO plays it: LIO adds 2 in Saudi Arabia and 1 in Iraq, and SAE's spends are worth 1 less",
     story: `
-      points:lio:3
-      mod:sae:-1:min1
-      points:sae:1
-      points:lio:2
-      points:sae:1
-    `,
-  },
-  {
-    it: "when SAE plays it for points: LIO 3 only, no SAE -1 Ops",
-    rival: "points",
-    story: `
-      points:lio:3
-      points:sae:4
-      points:lio:2
-      points:sae:2
-    `,
-  },
-  {
-    it: "when SAE picks it as its lead card: LIO 3 only, no SAE -1 Ops",
-    rival: "opening",
-    story: `
-      points:lio:3
-      points:lio:2
-      points:sae:2
-      points:lio:2
-      points:sae:2
-    `,
-  },
-  {
-    it: "on the map: Escalation rises 2 to 3 as the event's last step, then falls to 2 at turn end",
-    map: true,
-    story: `
-      points:lio:3
-      mod:sae:-1:min1
+      influence:lio:saudi-arabia:+2
+      influence:lio:iraq:+1
       escalation:2:3
+      mod:sae:-1:min1
       points:sae:1
       points:lio:2
       points:sae:1
@@ -48,13 +21,14 @@ describeCard("e1-lio-006", "Desert Storm Coalition", [
     `,
   },
   {
-    it: "on the map, when SAE plays it for points: Escalation still rises 2 to 3",
-    map: true,
-    rival: "points",
+    it: "when SAE plays it for points: the same influence and Escalation, and no spend is worth less",
+    saePlaysForPoints: true,
     story: `
-      points:lio:3
+      points:lio:2
+      influence:lio:saudi-arabia:+2
+      influence:lio:iraq:+1
       escalation:2:3
-      points:sae:4
+      points:sae:3
       points:lio:2
       points:sae:2
       escalation:3:2
@@ -62,4 +36,24 @@ describeCard("e1-lio-006", "Desert Storm Coalition", [
   },
 ]);
 
-describeOnceOnly("e1-lio-006", "Desert Storm Coalition");
+describeCard("e1-lio-006", "Desert Storm Coalition 1991 as SAE's lead card", [
+  {
+    it: "no spend is worth less, and without the countries on the map nothing is placed",
+    map: true,
+    rival: "opening",
+    story: `
+      escalation:2:3
+      points:lio:2
+      points:sae:2
+      points:lio:2
+      points:sae:2
+      escalation:3:2
+    `,
+  },
+]);
+
+describeOnceOnly("e1-lio-006", "Desert Storm Coalition 1991");
+
+it("e1-lio-006 is LIO's Ops 3 card, named with its year", () => {
+  expect([card.affiliation, card.ops, card.text.name]).toEqual(["lio", 3, "Desert Storm Coalition 1991"]);
+});

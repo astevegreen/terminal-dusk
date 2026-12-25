@@ -1,70 +1,34 @@
 {
   "id": "e1-lio-014",
   "era": "era-1",
-  "ops": 3,
+  "ops": 4,
   "affiliation": "lio",
   "effect": [
     {
-      "op": "spendPoints",
-      "side": "lio",
-      "amount": 2
+      "op": "if",
+      "cond": { "op": "playedBy", "side": "lio" },
+      "then": [{ "op": "moveScore", "towards": "lio", "by": 2 }],
+      "else": [{ "op": "moveScore", "towards": "lio", "by": 1 }]
     },
-    {
-      "op": "choose",
-      "who": "sae",
-      "decision": {
-        "kind": "yesNo"
-      },
-      "bind": "v"
-    },
+    { "op": "addInfluence", "side": "lio", "country": "ukraine", "amount": 2 },
+    { "op": "addInfluence", "side": "lio", "country": "estonia", "amount": 1 },
+    { "op": "addInfluence", "side": "lio", "country": "georgia", "amount": 1 },
+    { "op": "choose", "who": "sae", "decision": { "kind": "yesNo" }, "bind": "v" },
     {
       "op": "if",
-      "cond": {
-        "op": "yes",
-        "var": "v"
-      },
-      "then": [
-        {
-          "op": "spendPoints",
-          "side": "sae",
-          "amount": 1
-        },
-        {
-          "op": "modifier",
-          "mod": {
-            "hook": "opsValue",
-            "side": "sae",
-            "add": -1,
-            "min": 1
-          },
-          "duration": {
-            "kind": "turnEnd"
-          }
-        }
-      ],
-      "else": [
-        {
-          "op": "trigger",
-          "hook": "turnEnd",
-          "do": [
-            {
-              "op": "spendPoints",
-              "side": "lio",
-              "amount": 1
-            }
-          ],
-          "duration": {
-            "kind": "turnEnd"
-          }
-        }
-      ]
+      "cond": { "op": "yes", "var": "v" },
+      "then": [{ "op": "addInfluence", "side": "sae", "country": "kazakhstan", "amount": 2 }],
+      "else": [{ "op": "spendPoints", "side": "sae", "amount": 1 }]
     }
   ],
   "text": {
-    "name": "End of the Soviet Union",
-    "rules": "LIO spends 2 points on one action. SAE chooses: Hold the new states in a commonwealth? If yes, SAE spends 1 point on actions, then for the rest of this turn, each spend by SAE is worth 1 less (never below 1); if no, at the end of this turn, LIO spends 1 point placing influence.",
-    "playerText": "LIO gets 2 points to use on one action. Then SAE chooses whether to hold the new states in a commonwealth. Yes: SAE gets 1 point to use, then 1 point fewer each time it spends points this turn (never below 1). No: at the end of the turn, LIO gets 1 point for placing influence.",
-    "history": "The Soviet Union recognised the independence of Estonia, Latvia and Lithuania on 6 September 1991. On 8 December the leaders of Russia, Ukraine and Belarus agreed to dissolve the Union and found the Commonwealth of Independent States; the Soviet president resigned on 25 December 1991 and the Union ended the next day.",
+    "name": "End of the Soviet Union 1991",
+    "rules": "If LIO played this card, move the score track 2 steps towards LIO; otherwise, move the score track 1 step towards LIO. Add 2 LIO influence in Ukraine. Add 1 LIO influence in Estonia. Add 1 LIO influence in Georgia. SAE chooses: Rebuild next door? If yes, add 2 SAE influence in Kazakhstan; if no, SAE spends 1 point on actions. If this card's event happens, remove it from the game afterwards.",
+    "playerText": "The score moves 2 towards LIO (1 when SAE plays this). LIO adds 2 influence in Ukraine, and 1 each in Estonia and Georgia. SAE chooses whether to rebuild. Yes: SAE adds 2 in Kazakhstan. No: SAE gets 1 point to use. The card leaves the game after its event.",
+    "history": "On 8 December 1991 the leaders of Russia, Ukraine and Belarus agreed to dissolve the Soviet Union and found the Commonwealth of Independent States. The Soviet president resigned on 25 December, and the Union ended the next day. Estonia, Latvia and Lithuania had already won recognition in September.",
     "art": "art/e1-lio-014"
+  },
+  "flags": {
+    "removeAfterEvent": true
   }
 }
