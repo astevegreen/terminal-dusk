@@ -38,10 +38,13 @@ const firstWords = [chapterOne.steps[0]!.variants![0]!.say].flat()[0]!;
 /** A whole game takes seconds, and several times as long on a loaded machine: the longest took 9 s alone and 26 s beside the other packages. */
 const GAME_LIMIT = 120_000;
 
-// The coach's placing does nothing for this file: here every box measures zero (no layout engine), so it finds nothing
-// to keep off, yet it searches the whole screen at every render and every animation frame, which was most of this file's
-// time. coachScreen.dom.test.tsx, coachFrames.dom.test.tsx and the browser tests cover the placing.
-vi.mock("./coachLayout.ts", () => ({ useCoachLayout: () => {} }));
+// With no move speed setting the screen runs at Instant, where the rival waits two real seconds while new coach words
+// show (coachBeat.ts, which has its own tests). Nothing here asks about that wait, and the coach places itself every
+// animation frame throughout it, which made these tests slow. playUntil also counts the wait in turns of its loop.
+vi.mock("./coachBeat.ts", async (original) => ({
+  ...(await original<typeof import("./coachBeat.ts")>()),
+  coachBeatFor: () => 0,
+}));
 
 /** Every way the page could reach the network; each call is recorded and none gets through. */
 const network = vi.fn();
