@@ -445,12 +445,12 @@ a card cancels it would need two more steps, and no card here needs them.
 - **Event:** A chatbot reaches 100 million users, and a cheap rival model wipes $600 billion off a chip maker in a day.
 - **Design:** A bluff over the lead in AI. LIO publishes its models for gain or keeps them closed to stay ahead. SAE copies, which works only if there is something to copy, or builds its own.
 - **Playable:** `ask both "LIO: publish the models? SAE: copy them?" -> v; if yes v[lio] { spend lio 2 }; if yes v[sae] { if yes v[lio] { score sae +1; spend sae 1 } else { score lio +1 } } else { spend sae 1 }`
-- **Card text:** Both secretly choose: LIO whether to publish its models, SAE whether to copy. Publish: LIO gets 2 points to use. Copy: if LIO published, the score moves 1 towards SAE and SAE gets 1 point to use; if not, it moves 1 towards LIO. No copy: SAE gets 1 point to use.
+- **Card text:** Both secretly choose: LIO whether to publish its models, SAE whether to copy. Publish: LIO gets 2 points to use on one action. Copy: if LIO published, the score moves 1 towards SAE and SAE gets 1 point to use; if not, it moves 1 towards LIO. No copy: SAE gets 1 point to use.
 - **The choice (both):** a guess. Against copying, LIO does better closed (+1, against 0); against building, open (+1, against -1.5). SAE wants to copy when LIO publishes, and to build when it doesn't. Boards: SAE's best answer depends on LIO's on every board, LIO's on SAE's on 42 to 99%; on most of the rest LIO publishes.
 - **Points:** LIO 0.1.
 - **History:** A chatbot launched in the United States on 30 November 2022 was estimated to have 100 million users two months later. On 27 January 2025, after a Chinese company released a low-cost model, shares in the leading AI chip maker lost nearly $600 billion in value.
 - **Theme:** AI and technology
-- **Changed:** it was a point each and a draw. Now both sides decide, and it moves the score.
+- **Changed:** it was a point each and a draw. Now both sides decide, and it moves the score. The words "on one action" were added on 25 Dec 2026 (owner, in chat: "1").
 
 ### e3-neu-008 · Tariff Shock 2025 · neutral · Ops 2
 
