@@ -9,7 +9,7 @@
     }
   },
   "games": 2,
-  "averageAnswers": 29.5,
+  "averageAnswers": 29,
   "noWinner": true,
   "sides": {
     "lio": {
@@ -41,11 +41,11 @@
         "winShare": null
       },
       "sae": {
-        "picks": 0,
+        "picks": 1,
         "event": 0,
         "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "gamesPlayedIn": 1,
+        "winShare": 0
       }
     },
     {
@@ -71,8 +71,8 @@
       "name": "NATO Enlargement 1999",
       "lio": {
         "picks": 0,
-        "event": 0,
-        "points": 2,
+        "event": 1,
+        "points": 1,
         "gamesPlayedIn": 2,
         "winShare": 0
       },
@@ -88,9 +88,9 @@
       "id": "e1-lio-006",
       "name": "Desert Storm Coalition 1991",
       "lio": {
-        "picks": 0,
+        "picks": 1,
         "event": 1,
-        "points": 1,
+        "points": 0,
         "gamesPlayedIn": 2,
         "winShare": 0
       },
@@ -113,9 +113,9 @@
         "winShare": 0
       },
       "sae": {
-        "picks": 0,
+        "picks": 1,
         "event": 0,
-        "points": 1,
+        "points": 0,
         "gamesPlayedIn": 1,
         "winShare": 0
       }
@@ -124,9 +124,9 @@
       "id": "e1-lio-011",
       "name": "Dot-com Boom 1995",
       "lio": {
-        "picks": 0,
+        "picks": 1,
         "event": 0,
-        "points": 1,
+        "points": 0,
         "gamesPlayedIn": 1,
         "winShare": 0
       },
@@ -185,9 +185,9 @@
         "winShare": null
       },
       "sae": {
-        "picks": 1,
+        "picks": 0,
         "event": 0,
-        "points": 1,
+        "points": 2,
         "gamesPlayedIn": 2,
         "winShare": 0
       }
@@ -197,8 +197,8 @@
       "name": "Cuba's Special Period 1993",
       "lio": {
         "picks": 0,
-        "event": 1,
-        "points": 0,
+        "event": 0,
+        "points": 1,
         "gamesPlayedIn": 1,
         "winShare": 0
       },
@@ -214,18 +214,18 @@
       "id": "e1-sae-001",
       "name": "Battle of Mogadishu 1993",
       "lio": {
-        "picks": 0,
+        "picks": 1,
         "event": 0,
-        "points": 1,
+        "points": 0,
         "gamesPlayedIn": 1,
         "winShare": 0
       },
       "sae": {
         "picks": 0,
         "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "points": 1,
+        "gamesPlayedIn": 1,
+        "winShare": 0
       }
     },
     {
@@ -259,9 +259,9 @@
       "sae": {
         "picks": 0,
         "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "points": 1,
+        "gamesPlayedIn": 1,
+        "winShare": 0
       }
     },
     {
@@ -275,9 +275,9 @@
         "winShare": null
       },
       "sae": {
-        "picks": 0,
-        "event": 1,
-        "points": 1,
+        "picks": 2,
+        "event": 0,
+        "points": 0,
         "gamesPlayedIn": 2,
         "winShare": 0
       }
@@ -286,18 +286,18 @@
       "id": "e1-sae-005",
       "name": "The Hanssen Leak 2001",
       "lio": {
-        "picks": 0,
+        "picks": 1,
         "event": 0,
-        "points": 1,
+        "points": 0,
         "gamesPlayedIn": 1,
         "winShare": 0
       },
       "sae": {
         "picks": 0,
         "event": 0,
-        "points": 1,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "points": 0,
+        "gamesPlayedIn": 0,
+        "winShare": null
       }
     },
     {
@@ -312,8 +312,8 @@
       },
       "sae": {
         "picks": 0,
-        "event": 1,
-        "points": 0,
+        "event": 0,
+        "points": 1,
         "gamesPlayedIn": 1,
         "winShare": 0
       }
@@ -322,11 +322,11 @@
       "id": "e1-sae-007",
       "name": "Taiwan Strait Crisis 1996",
       "lio": {
-        "picks": 1,
+        "picks": 0,
         "event": 0,
         "points": 0,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "gamesPlayedIn": 0,
+        "winShare": null
       },
       "sae": {
         "picks": 0,
@@ -358,16 +358,16 @@
       "id": "e1-sae-012",
       "name": "Shock Therapy Backlash 1993",
       "lio": {
-        "picks": 1,
+        "picks": 0,
         "event": 0,
         "points": 0,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "gamesPlayedIn": 0,
+        "winShare": null
       },
       "sae": {
         "picks": 0,
-        "event": 1,
-        "points": 0,
+        "event": 0,
+        "points": 1,
         "gamesPlayedIn": 1,
         "winShare": 0
       }
@@ -395,17 +395,17 @@
       "name": "Rwandan Genocide 1994",
       "lio": {
         "picks": 0,
-        "event": 0,
+        "event": 1,
         "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "gamesPlayedIn": 1,
+        "winShare": 0
       },
       "sae": {
         "picks": 0,
         "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "points": 1,
+        "gamesPlayedIn": 1,
+        "winShare": 0
       }
     },
     {
@@ -419,8 +419,8 @@
         "winShare": null
       },
       "sae": {
-        "picks": 1,
-        "event": 0,
+        "picks": 0,
+        "event": 1,
         "points": 0,
         "gamesPlayedIn": 1,
         "winShare": 0
@@ -437,11 +437,11 @@
         "winShare": null
       },
       "sae": {
-        "picks": 1,
+        "picks": 0,
         "event": 0,
         "points": 0,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "gamesPlayedIn": 0,
+        "winShare": null
       }
     },
     {
@@ -449,8 +449,8 @@
       "name": "Test Ban Treaty 1996",
       "lio": {
         "picks": 0,
-        "event": 1,
-        "points": 1,
+        "event": 2,
+        "points": 0,
         "gamesPlayedIn": 2,
         "winShare": 0
       },
@@ -493,9 +493,9 @@
       "sae": {
         "picks": 0,
         "event": 0,
-        "points": 1,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "points": 0,
+        "gamesPlayedIn": 0,
+        "winShare": null
       }
     },
     {
@@ -503,17 +503,17 @@
       "name": "Srebrenica and Dayton 1995",
       "lio": {
         "picks": 0,
-        "event": 1,
-        "points": 0,
+        "event": 0,
+        "points": 1,
         "gamesPlayedIn": 1,
         "winShare": 0
       },
       "sae": {
         "picks": 0,
         "event": 0,
-        "points": 1,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "points": 0,
+        "gamesPlayedIn": 0,
+        "winShare": null
       }
     },
     {
@@ -527,10 +527,10 @@
         "winShare": null
       },
       "sae": {
-        "picks": 1,
+        "picks": 0,
         "event": 0,
         "points": 1,
-        "gamesPlayedIn": 2,
+        "gamesPlayedIn": 1,
         "winShare": 0
       }
     },
@@ -619,9 +619,9 @@
       "sae": {
         "picks": 0,
         "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "points": 1,
+        "gamesPlayedIn": 1,
+        "winShare": 0
       }
     },
     {
@@ -629,10 +629,10 @@
       "name": "Smartphones and Social Networks",
       "lio": {
         "picks": 0,
-        "event": 0,
+        "event": 2,
         "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "gamesPlayedIn": 2,
+        "winShare": 0
       },
       "sae": {
         "picks": 0,
@@ -673,9 +673,9 @@
       "sae": {
         "picks": 0,
         "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "points": 1,
+        "gamesPlayedIn": 1,
+        "winShare": 0
       }
     },
     {
@@ -743,11 +743,11 @@
         "winShare": null
       },
       "sae": {
-        "picks": 1,
+        "picks": 0,
         "event": 0,
         "points": 0,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "gamesPlayedIn": 0,
+        "winShare": null
       }
     },
     {
@@ -780,10 +780,10 @@
       },
       "sae": {
         "picks": 0,
-        "event": 1,
+        "event": 0,
         "points": 0,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "gamesPlayedIn": 0,
+        "winShare": null
       }
     },
     {
@@ -797,11 +797,11 @@
         "winShare": null
       },
       "sae": {
-        "picks": 0,
+        "picks": 1,
         "event": 0,
         "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "gamesPlayedIn": 1,
+        "winShare": 0
       }
     },
     {
@@ -864,9 +864,9 @@
       "lio": {
         "picks": 0,
         "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "points": 1,
+        "gamesPlayedIn": 1,
+        "winShare": 0
       },
       "sae": {
         "picks": 0,
@@ -880,11 +880,11 @@
       "id": "e2-sae-010",
       "name": "Peace Mission 2005",
       "lio": {
-        "picks": 1,
+        "picks": 0,
         "event": 0,
-        "points": 1,
-        "gamesPlayedIn": 2,
-        "winShare": 0
+        "points": 0,
+        "gamesPlayedIn": 0,
+        "winShare": null
       },
       "sae": {
         "picks": 0,
@@ -953,28 +953,10 @@
       "name": "China Joins the WTO",
       "lio": {
         "picks": 0,
-        "event": 0,
+        "event": 1,
         "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
-      },
-      "sae": {
-        "picks": 0,
-        "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
-      }
-    },
-    {
-      "id": "e2-neu-002",
-      "name": "September 11",
-      "lio": {
-        "picks": 0,
-        "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "gamesPlayedIn": 1,
+        "winShare": 0
       },
       "sae": {
         "picks": 0,
@@ -1060,11 +1042,11 @@
       "id": "e2-neu-007",
       "name": "Kosovo Declares Independence",
       "lio": {
-        "picks": 1,
+        "picks": 0,
         "event": 0,
         "points": 0,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "gamesPlayedIn": 0,
+        "winShare": null
       },
       "sae": {
         "picks": 0,
@@ -1656,17 +1638,17 @@
       "era": "era-1",
       "leftOut": false,
       "cards": 29,
-      "averageCardsUsed": 15.5,
-      "shareUsed": 0.534,
-      "averageUses": 15.5
+      "averageCardsUsed": 14.5,
+      "shareUsed": 0.5,
+      "averageUses": 14.5
     },
     {
       "era": "era-2",
       "leftOut": false,
-      "cards": 30,
-      "averageCardsUsed": 2.5,
-      "shareUsed": 0.083,
-      "averageUses": 2.5
+      "cards": 29,
+      "averageCardsUsed": 3.5,
+      "shareUsed": 0.121,
+      "averageUses": 3.5
     },
     {
       "era": "era-3",
@@ -1687,11 +1669,11 @@
     ],
     "rivalCards": {
       "lio": {
-        "points": 1.5,
-        "picks": 1.5
+        "points": 0.5,
+        "picks": 1
       },
       "sae": {
-        "points": 1.5,
+        "points": 2.5,
         "picks": 1.5
       }
     },
