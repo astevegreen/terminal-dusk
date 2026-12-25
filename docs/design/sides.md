@@ -31,7 +31,7 @@ of truth; edit it here. The special abilities were decided on 2026-11-21 (owner,
     1 stands, and the draw does not use up the once-per-turn redraw (owner, 12 Dec 2026, plan decision 8: "I approve
     all recommendations"; #1201). So a 1 stands in Tariff Shock (3 or more is LIO's penalty), in SARS when LIO
     hides (3 or more gives SAE a point), and in South Africa Votes when LIO holds back. When a higher number also helps LIO, LIO still redraws its 1, even when it helps SAE too. The engine weighs only
-    what it can tell for certain (points spent, a spend worth more or less, a turn-end spend); when a number brings
+    what it can tell for certain (points spent, a spend worth more or less, a turn-end spend, influence added or removed, a score move); when a number brings
     anything else, or the same kind of result in a different amount, it cannot tell, and LIO redraws as before.
   - **SAE: Unified command.** After SAE plays one of its own cards for its event, the next card SAE plays for its
     action points in the same turn counts 1 more. Only card plays after the lead cards count: an SAE lead

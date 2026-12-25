@@ -14,7 +14,7 @@ cards, and it wins where this file differs. This file describes the deck as it p
 - [overhaul-era-2.md](overhaul-era-2.md): the overhaul's 29 Era 2 cards and September 11, approved and not built yet
 - [overhaul-era-3.md](overhaul-era-3.md): the overhaul's 31 Era 3 cards, approved and not built yet
 - [overhaul-future.md](overhaul-future.md): the overhaul's six future cards, approved and not built yet
-- [era-1.md](era-1.md): 32 cards, 1991 to 9/11
+- [era-1.md](era-1.md): 33 cards, 1991 to 9/11
 - [era-2.md](era-2.md): 30 cards, 9/11 to the 2008 crash
 - [era-3.md](era-3.md): 31 cards, 2008 to 2025, plus 6 optional roles-only "future" cards (2025-2027)
 - [name-swap.md](name-swap.md): every real name in card text and a neutral replacement
@@ -102,8 +102,8 @@ TEST scenario "base-game" (ALL VALUES ARE PLACEHOLDERS)
 ```
 
 Before the refill rule, the stopgap needed 4 x (1 + 1) = 8 non-neutral cards per side at the start; the notes
-below are kept for the record. Now the 32 Era 1 cards are shuffled into the draw pile and the turn 1 refill deals
-8 to each side from it (16 of 32), so a game needs at least 2 x 8 cards when it starts, which createGame checks.
+below are kept for the record. Now the 33 Era 1 cards are shuffled into the draw pile and the turn 1 refill deals
+8 to each side from it (16 of 33), so a game needs at least 2 x 8 cards when it starts, which createGame checks.
 
 - Strict reading (cards at the start, Era 1 only): 8 LIO and 13 SAE. Met exactly on the LIO side, no spare. The
   practice game deals each side 6 of its own cards, 2 of the rival's and 3 neutral ones; the 6 Era 1 cards left
@@ -511,7 +511,7 @@ answer follows the question as **Answered**.
     on turn 4 (the last of the placeholder 4) in their own `eras` entry and live in `cards/future/` with ids `ef-...`.
     Say where they should really go, or whether they should be built at all (question 18). **Answered:** keep them (question 18); the arrival turn is set with the turn count (question 30).
 39. **Era 3 enters on turn 3.** A placeholder like Era 2's turn 2 (question 37). **Answered:** set with the turn count (question 30).
-40. **Ruleset size.** The first-deck ruleset now holds 99 cards, future cards included (90 until the owner added October 7 and Gaza, question 14; 91 until the five LIO cards of question 52). An owner who drops the optional
+40. **Ruleset size.** The first-deck ruleset now holds 100 cards, future cards included (90 until the owner added October 7 and Gaza, question 14; 91 until the five LIO cards of question 52). An owner who drops the optional
     cards removes `futureFiles.ts`, its `eras` entry and one line in `firstDeckRules.ts`; nothing else depends on them.
 41. **Era 3 cards still dormant in the AI game.** Same cause as question 34: hands never refill, so no Era 3 or future
     card is ever played in the practice game. They are built, tested and loaded. **Answered by question 27:** fixed when hand refills are built.

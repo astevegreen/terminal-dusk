@@ -98,7 +98,7 @@ The **Playable** line uses the notation of [deck-plan.md](deck-plan.md) and the 
 | `escalate +1`                              | Escalation rises by 1 (the `escalate` step today's cards already use)    |
 
 **No step from the "on demand" list is needed.** One small thing for the builder: LIO's Resilient institutions sets a 1
-aside unless that 1 is LIO's best result, and today the engine can only judge that for points. It should learn fixed influence too, for South Africa Votes, whose one draw settles both sides' answers and carries no `madeFor`.
+aside unless that 1 is LIO's best result, and the engine judges that for points, fixed influence and score moves. South Africa Votes needs the influence part, as its one draw settles both sides' answers and carries no `madeFor`.
 
 ## LIO (10)
 

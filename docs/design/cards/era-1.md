@@ -385,7 +385,7 @@ draw.
 All 33 cards are built as `packages/content/cards/era-1/<id>.json`, each with a test that plays it in the real engine
 and checks every branch. The rules text of each file is written from the JSON and says what it does today.
 
-- **Neutral cards (all 8): the event is built but cannot run in a game yet.** The engine still lets a neutral card
+- **Neutral cards (all 9): the event is built but cannot run in a game yet.** The engine still lets a neutral card
   be played for points only (a TEMPORARY rule in the engine, written before neutral events were designed), and it
   keeps neutral cards out of lead cards. core-loop.md says neutral cards have events. The JSON holds the intended
   effect and its tests run it as if the card were LIO's; in a real game the event stays dormant. See Owner question 26.

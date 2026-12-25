@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createEasyPlayer, createMediumPlayer, noSafeCard } from "@terminal-dusk/ai";
+import { isBattleground } from "@terminal-dusk/engine";
 import { balanceConfig } from "./config.mjs";
 import { countBySide, playBalanceGame } from "./play.mjs";
 import { formatText } from "./report.mjs";
@@ -92,37 +93,73 @@ test("a forced turn excuses only a crisis on or after it", () => {
 });
 
 /**
- * One game of Medium as SAE against Easy, with the turns on which it was asked a card choice whose every answer was its
- * own crisis (noSafeCard). With `holdBack`, an intervention it would make at Escalation 5 is a placement instead:
- * `heldBack` lists the turns where that happened.
+ * One game of Medium as SAE against Easy. `forced` are the turns on which it was asked a card choice whose every answer
+ * was its own crisis (noSafeCard). `taken` are its interventions that caused a crisis at once (Escalation 5, in a
+ * battleground), each by its place among SAE's answers. With `holdBack`, that one answer is a placement instead, and
+ * `forcedAfter` holds the turns of the card choices with no safe answer that came after it.
  */
-function saeGame(seed, i, config, holdBack = false) {
-  const forcedTurns = new Set();
-  const heldBack = new Set();
+function saeGame(seed, i, config, holdBack = null) {
+  const forced = new Set();
+  const forcedAfter = new Set();
+  const taken = [];
+  let asked = 0;
   const createPlayer = (ruleset, side, playerSeed) => {
     if (side === "lio") return createEasyPlayer(ruleset, side, playerSeed);
     const medium = createMediumPlayer(ruleset, side, playerSeed);
     return (view) => {
-      if (noSafeCard(ruleset, view, side)) forcedTurns.add(view.public.turn);
+      const { turn, escalation } = view.public;
+      const n = asked++;
+      if (noSafeCard(ruleset, view, side)) {
+        forced.add(turn);
+        if (holdBack !== null && n > holdBack) forcedAfter.add(turn);
+      }
       const answer = medium(view);
-      if (!holdBack || view.public.escalation !== 5 || answer.action !== "intervene") return answer;
-      heldBack.add(view.public.turn);
-      return { kind: "chooseAction", action: "place" };
+      if (n === holdBack) return { kind: "chooseAction", action: "place" };
+      if (escalation === 5 && answer.action === "intervene" && isBattleground(view.public, answer.country)) {
+        taken.push({ n, turn });
+      }
+      return answer;
     };
   };
-  return { game: playBalanceGame(seed, i, config, { createPlayer }), forcedTurns, heldBack };
+  return { game: playBalanceGame(seed, i, config, { createPlayer }), forced, forcedAfter, taken };
 }
 
 /**
- * The turns that force a crisis on Medium: those saeGame saw, and those where it took one by an intervention that only
- * came first. The replay proves the second kind: held back from the intervention, it is left no safe card that turn.
+ * How many crises are Medium's own. A crisis it took by an intervention is left out only if `forcedLater` shows that,
+ * held back from that one intervention, it had no safe card later the same turn: the crisis only came first. The rest
+ * are excused by the forced turns as before.
  */
-function forcedOn(seed, i, config) {
-  const { forcedTurns } = saeGame(seed, i, config);
-  const replay = saeGame(seed, i, config, true);
-  for (const turn of replay.heldBack) if (replay.forcedTurns.has(turn)) forcedTurns.add(turn);
-  return [...forcedTurns];
+function ownCrises(crisisTurns, forcedTurns, taken, forcedLater) {
+  const left = [...crisisTurns];
+  for (const { n, turn } of taken) {
+    const at = left.indexOf(turn);
+    if (at >= 0 && forcedLater(n).has(turn)) left.splice(at, 1);
+  }
+  return unexcusedCrises(left, forcedTurns);
 }
+
+test("a crisis taken by an intervention is excused only if the same turn was forced without it", () => {
+  const taken = [{ n: 3, turn: 2 }];
+  assert.equal(
+    ownCrises([2], [], taken, () => new Set([2])),
+    0,
+  );
+  assert.equal(
+    ownCrises([2], [], taken, () => new Set([4])),
+    1,
+    "a later turn forced without it proves nothing",
+  );
+  assert.equal(
+    ownCrises([2, 4], [], taken, () => new Set([2, 4])),
+    1,
+    "it excuses only its own crisis",
+  );
+  assert.equal(
+    ownCrises([2], [], [], () => new Set([2])),
+    1,
+    "a crisis that no intervention caused",
+  );
+});
 
 test("Medium as SAE causes no crisis it could have avoided, on the test map and the six-region map", () => {
   // A crisis Medium could not avoid is left out: a turn where it was asked a card choice whose every answer was its own
@@ -137,14 +174,13 @@ test("Medium as SAE causes no crisis it could have avoided, on the test map and 
     const config = balanceConfig({ scenario });
     for (const seed of ["tiers-sae-3", "tiers-sae-8"]) {
       for (let i = 0; i < 4; i++) {
-        const { game } = saeGame(seed, i, config);
+        const { game, forced, taken } = saeGame(seed, i, config);
         const crisisTurns = game.crisisTurns.filter((c) => c.side === "sae").map((c) => c.turn);
-        if (crisisTurns.length === 0) continue;
-        const forced = forcedOn(seed, i, config);
+        const forcedLater = (n) => saeGame(seed, i, config, n).forcedAfter;
         assert.equal(
-          unexcusedCrises(crisisTurns, forced),
+          ownCrises(crisisTurns, [...forced], taken, forcedLater),
           0,
-          `${scenario} ${seed} game ${i}: ${game.crises.sae} crises, forced on turns ${forced}`,
+          `${scenario} ${seed} game ${i}: ${game.crises.sae} crises, forced on turns ${[...forced]}`,
         );
       }
     }
