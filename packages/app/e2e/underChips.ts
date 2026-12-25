@@ -1,4 +1,4 @@
-// Which countries a lasting chip lies over (not a test file): shared by chipsPlace.e2e.ts and chipsLong.e2e.ts.
+// Which countries a lasting chip in the row, or its "+N more" (#1106), lies over (not a test file): shared by chipsPlace.e2e.ts and chipsLong.e2e.ts.
 import type { Page } from "@playwright/test";
 
 /**
@@ -8,7 +8,9 @@ import type { Page } from "@playwright/test";
  */
 export const underChips = (page: Page): Promise<string[]> =>
   page.evaluate(() => {
-    const chips = [...document.querySelectorAll(".lasting-chip")].map((c) => c.getBoundingClientRect());
+    const chips = [...document.querySelectorAll(".lasting-chips > li:not([data-out]) > *")].map((c) =>
+      c.getBoundingClientRect(),
+    );
     const view = document.querySelector(".dm-view")!.getBoundingClientRect();
     return [...document.querySelectorAll<HTMLElement>(".dm-marker")].flatMap((marker) => {
       const r = (marker.querySelector("button") ?? marker).getBoundingClientRect();

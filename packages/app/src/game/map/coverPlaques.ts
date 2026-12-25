@@ -26,11 +26,12 @@ const boxOf = (el: Element): Box => el.getBoundingClientRect();
  *  the hand strip and, on the replay screen, the step controls (drawn in the bottom edge above the hand strip). */
 const SCREEN_COVERS = ".game-top, .game-prompt, .game-strip, .replay-controls";
 
-/** The boxes inside the game that hold strips: the status strip's, the bottom edge and the map's own. */
-const STRIP_BOXES = ".game-top, .game-bottom, .dm";
+/** The boxes inside the game that hold strips: the status strip's, the bottom edge, the map's own and the lasting
+ *  chips' dock, which keeps its size whatever row of chips stands in it (#1106). */
+const STRIP_BOXES = ".game-top, .game-bottom, .dm, .lasting-dock";
 
 /** The strips whose size the watching follows: what `watchCovers` observes, in the game or replay root. */
-const WATCHED_STRIPS = `:scope > .move-notes, :scope > .lasting-dock, .dm-header, .dm-tools, ${SCREEN_COVERS}`;
+const WATCHED_STRIPS = `:scope > .move-notes, :scope > .lasting-dock, :scope > .lasting-dock > *, .dm-header, .dm-tools, ${SCREEN_COVERS}`;
 
 /**
  * The watched strips of `root` that sit where no arrival is heard: the watching listens to the root and the boxes of

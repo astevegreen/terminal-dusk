@@ -1,18 +1,18 @@
 // The lasting changes' chips and the move's recap (#892; lastingChips.css): on a phone the
-// chips in a row of their own under the thin banner and the summary in the strip under the map tools; on a large screen
+// chips in one row of their own under the thin banner and the summary in the strip under the map tools; on a large screen
 // the summary over the top right of the map and the chips in its bottom left, where they lie over no country (#1038). A
-// chip is a card's name, or a lasting marker's (#920): tapping it opens the card (openCard.ts).
+// chip is a card's name, or a lasting marker's (#920): tapping it opens the card. Those that don't fit the one row are
+// behind its "+N more" (chipRow.tsx, #1106).
 // Its pulse and fade run from the beat playing now (lastingChips.ts); with Skip, Instant or reduced motion no beat
 // plays and the chips only follow the frame. The summary, a recap of the rival's move, stays until it is tapped away
 // or the rival moves again, and "Show again" plays the move again (MoveSummary, movePlaying.ts).
 import type { GameEvent } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { memo, useContext, useState } from "react";
-import { markerName } from "../displayText.ts";
 import type { Label } from "../displayText.ts";
-import { askOpenCard } from "./openCard.ts";
+import { keepOrder } from "./chipFit.ts";
+import { ChipRow } from "./chipRow.tsx";
 import { chipsOf } from "./lastingChips.ts";
-import type { Chip } from "./lastingChips.ts";
 import { MoveBeat, MoveSummary } from "./movePlayer/movePlaying.ts";
 import "./lastingChips.css";
 
@@ -44,7 +44,14 @@ function useSetMarkers(frame: Frame, beat: GameEvent | undefined): readonly stri
   return labels;
 }
 
-function Chips({ frame, label }: Readonly<{ frame: Frame; label: Label }>) {
+type NotesProps = {
+  frame: Frame;
+  label: Label;
+  /** The decision behind a held frame, which itself has none (ScoringHold): the list closes for it, as the drawers do. */
+  panelsFor?: string | null | undefined;
+};
+
+function Chips({ frame, label, panelsFor = null }: Readonly<NotesProps>) {
   const move = useContext(MoveBeat);
   const beat = move?.events[0];
   const held = useSetMarkers(frame, beat);
@@ -52,48 +59,13 @@ function Chips({ frame, label }: Readonly<{ frame: Frame; label: Label }>) {
   const id = move === null ? 0 : beatId(move.events);
   if (chips.length === 0) return null;
   return (
-    <ul className="lasting-chips" aria-label="Lasting changes" data-testid="lasting-chips">
-      {chips.map((chip) => {
-        const key = chip.marker === undefined ? chip.card : `marker ${chip.marker}`;
-        return (
-          <li key={chip.beat === null ? key : `${key} ${id}`}>
-            <ChipButton chip={chip} label={label} />
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-/** A chip's face and what it says: a card's name, or a lasting marker's name and the card that set it (#920). */
-function ChipButton({ chip, label }: Readonly<{ chip: Chip; label: Label }>) {
-  const { card, marker, beat } = chip;
-  const name = marker === undefined ? label(card ?? "") : markerName(marker);
-  // A marker that no known card sets (a test ruleset) is named only: there is no card to open.
-  if (card === undefined) {
-    return (
-      <span className="lasting-chip" data-marker={marker} data-beat={beat ?? undefined}>
-        <span className="lasting-chip-face">{name}</span>
-      </span>
-    );
-  }
-  const said = marker === undefined ? `${name}: still in force` : `${name}: lasting, from ${label(card)}`;
-  return (
-    <button
-      type="button"
-      className="lasting-chip"
-      data-card={card}
-      data-marker={marker}
-      data-beat={beat ?? undefined}
-      aria-label={`${said}. Open the card`}
-      aria-haspopup="dialog"
-      onClick={(event) => {
-        const button = event.currentTarget;
-        askOpenCard(document, card, () => (button.isConnected ? button : document.body).focus());
-      }}
-    >
-      <span className="lasting-chip-face">{name}</span>
-    </button>
+    <ChipRow
+      chips={chips}
+      order={keepOrder(chips, frame.view.public)}
+      beatId={id}
+      label={label}
+      waitingId={frame.decision?.id ?? panelsFor}
+    />
   );
 }
 
@@ -130,14 +102,14 @@ function Summary() {
  * strip under the map tools and the "chips" row, on a large screen over the map's top right and bottom left corners
  * (lastingChips.css).
  */
-function MoveNotesInner({ frame, label }: Readonly<{ frame: Frame; label: Label }>) {
+function MoveNotesInner({ frame, label, panelsFor }: Readonly<NotesProps>) {
   return (
     <>
       <div className="move-notes">
         <Summary />
       </div>
       <div className="lasting-dock">
-        <Chips frame={frame} label={label} />
+        <Chips frame={frame} label={label} panelsFor={panelsFor} />
       </div>
     </>
   );

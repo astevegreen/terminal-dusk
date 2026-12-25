@@ -1,13 +1,21 @@
 // A country's details box with a card in play (#839, #775), at 844x390 and 1280x800, and again on a shorter screen:
 // the card folds to its tab at the map's foot when the map is tapped, and the box stays above that tab. Where the box
 // is taller than what shows of the map it scrolls inside itself, and its name and Close button stay at its top.
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { test as frozenTest } from "./frozenDeck.ts";
+import { test } from "./frozenDeck.ts";
 import { answerOnce, nextDecision, playedCard } from "./answer.ts";
 import { mapForm, nextFrames, tapMiddle, tapRegion } from "./mapTaps.ts";
 import { box } from "./measure.ts";
-import { fixRandom, startSixRegionGame } from "./start.ts";
+import { startSixRegionGame } from "./start.ts";
+
+// Every test here plays one known game, on the frozen deck (frozenDeck.ts) so a card change does not move it. An
+// unseeded game can show its first card in play with lasting-change chips enough to draw the whole map's regions under
+// 44 px, where they hide by design (#772), and then there is no region to tap: it failed CI (Dec 2026). The seed also
+// asks a short question at that card. A long one ("the rival's event happens before or after…") wraps to a second line
+// in CI's fonts, which moves the countries down twice as far as the middles and leaves none between them, which the
+// last test needs.
+const SEED = 4;
 
 const marker = (page: Page, country: string): Locator =>
   page.getByTestId("map-area").locator(`.dm-marker[data-country="${country}"]`);
@@ -32,11 +40,15 @@ async function foldToTab(page: Page): Promise<void> {
   await nextFrames(page);
 }
 
-/** Plays on until a card is in play, open over the map: a tap on the map then folds it to the tab. */
+/**
+ * Plays on until a card is in play, open over the map: a tap on the map then folds it to the tab. It looks once a
+ * decision waits: looked at sooner, the card may not be drawn yet, or the lead cards may still hide it, and the step
+ * would answer the very card it looks for.
+ */
 async function reachCardInPlay(page: Page): Promise<void> {
   for (let step = 0; step < 40; step++) {
-    if (await playedCard(page).isVisible()) return;
     await nextDecision(page);
+    if (await playedCard(page).isVisible()) return;
     await answerOnce(page);
   }
   throw new Error("no card came into play");
@@ -47,7 +59,7 @@ for (const tall of [false, true]) {
     test(`with a card in play${tall ? " and a box taller than the map" : ""}, ${country}'s box stays above the tab and Close can be tapped`, async ({
       page,
     }) => {
-      await startSixRegionGame(page);
+      await startSixRegionGame(page, SEED);
       await reachCardInPlay(page);
       // Escape folds the open card to its tab at the map's foot.
       await foldToTab(page);
@@ -102,62 +114,55 @@ for (const tall of [false, true]) {
 // play folded to its tab, a country whose centre lies between the two middles still opens its box DOWN, as it did
 // before the tab was counted, and the box still fits. (ZoomableMap passes the split; detailsPlace.test.ts covers the
 // function.) Only where the whole map shows plaques; a phone's badge would zoom instead.
-// The game is seeded to ask a short question here. A long one ("the rival's event happens before or after…") wraps to
-// a second line in CI's fonts, which moves the countries down twice as far as the middles and leaves none between
-// them: random games that asked it failed CI (Dec 2026).
-// Played on the frozen deck (frozenDeck.ts), so a card change does not move the game.
-const SHORT_QUESTION_SEED = 4;
-frozenTest(
-  "with a card in play, a country between the two middles still opens its box down, and the box fits above the tab",
-  async ({ page }) => {
-    // Skipped on a phone, on purpose: its whole map shows badges, which zoom instead of opening, so nothing to check.
-    test.skip(page.viewportSize()!.width < 1000, "a phone's whole map shows badges");
-    await fixRandom(page, SHORT_QUESTION_SEED);
-    await startSixRegionGame(page);
-    await reachCardInPlay(page);
-    await foldToTab(page);
-    const tab = page.getByTestId("played-tab");
-    await expect(tab).toBeVisible();
-    await expect(page.getByRole("region", { name: "Prompt" }), "the seed's short question").toContainText(
-      "spend all 2 points on one action",
-    );
-    await expect.poll(async () => (await mapForm(page)).whole).toBe(true);
-    // Measured again until the map has settled after the fold: on CI one early measure caught it mid-fit (19 Dec 2026).
-    const countriesBetween = async (): Promise<string[]> => {
-      const area = await box(page.getByTestId("map-area").locator(".dm-view"));
-      const tabRoom = area.bottom - (await box(tab)).top + 8;
-      const fullMid = (area.top + area.bottom) / 2;
-      const shortMid = fullMid - tabRoom / 2;
-      return page
-        .getByTestId("map-area")
-        .locator(".dm-marker")
-        .evaluateAll(
-          (all, [low, high]) =>
-            all
-              .map((m) => {
-                const r = m.querySelector("button")!.getBoundingClientRect();
-                return { id: m.getAttribute("data-country")!, y: r.top + r.height / 2 };
-              })
-              .filter((c) => c.y > low! + 4 && c.y < high! - 4)
-              .map((c) => c.id),
-          [shortMid, fullMid],
-        );
-    };
-    await expect
-      .poll(async () => (await countriesBetween()).length, { message: "a country lies between the two middles" })
-      .toBeGreaterThan(0);
-    const between = await countriesBetween();
-    expect(between.length, "a country lies between the two middles").toBeGreaterThan(0);
-
-    const flag = marker(page, between[0]!);
-    const name = (await flag.getAttribute("title"))!;
-    await tapMiddle(page, flag);
-    const details = page.getByTestId("map-area").getByRole("dialog", { name });
-    await expect(details).toBeVisible();
-    await expect(page.locator(".dm-details")).toHaveAttribute("data-grow", "down");
-    const b = await box(details);
+test("with a card in play, a country between the two middles still opens its box down, and the box fits above the tab", async ({
+  page,
+}) => {
+  // Skipped on a phone, on purpose: its whole map shows badges, which zoom instead of opening, so nothing to check.
+  test.skip(page.viewportSize()!.width < 1000, "a phone's whole map shows badges");
+  await startSixRegionGame(page, SEED);
+  await reachCardInPlay(page);
+  await foldToTab(page);
+  const tab = page.getByTestId("played-tab");
+  await expect(tab).toBeVisible();
+  await expect(page.getByRole("region", { name: "Prompt" }), "the seed's short question").toContainText(
+    "spend all 2 points on one action",
+  );
+  await expect.poll(async () => (await mapForm(page)).whole).toBe(true);
+  // Measured again until the map has settled after the fold: on CI one early measure caught it mid-fit (19 Dec 2026).
+  const countriesBetween = async (): Promise<string[]> => {
     const area = await box(page.getByTestId("map-area").locator(".dm-view"));
-    expect(b.top).toBeGreaterThanOrEqual(area.top - 1);
-    expect(b.bottom, "above the tab").toBeLessThanOrEqual((await box(tab)).top + 1);
-  },
-);
+    const tabRoom = area.bottom - (await box(tab)).top + 8;
+    const fullMid = (area.top + area.bottom) / 2;
+    const shortMid = fullMid - tabRoom / 2;
+    return page
+      .getByTestId("map-area")
+      .locator(".dm-marker")
+      .evaluateAll(
+        (all, [low, high]) =>
+          all
+            .map((m) => {
+              const r = m.querySelector("button")!.getBoundingClientRect();
+              return { id: m.getAttribute("data-country")!, y: r.top + r.height / 2 };
+            })
+            .filter((c) => c.y > low! + 4 && c.y < high! - 4)
+            .map((c) => c.id),
+        [shortMid, fullMid],
+      );
+  };
+  await expect
+    .poll(async () => (await countriesBetween()).length, { message: "a country lies between the two middles" })
+    .toBeGreaterThan(0);
+  const between = await countriesBetween();
+  expect(between.length, "a country lies between the two middles").toBeGreaterThan(0);
+
+  const flag = marker(page, between[0]!);
+  const name = (await flag.getAttribute("title"))!;
+  await tapMiddle(page, flag);
+  const details = page.getByTestId("map-area").getByRole("dialog", { name });
+  await expect(details).toBeVisible();
+  await expect(page.locator(".dm-details")).toHaveAttribute("data-grow", "down");
+  const b = await box(details);
+  const area = await box(page.getByTestId("map-area").locator(".dm-view"));
+  expect(b.top).toBeGreaterThanOrEqual(area.top - 1);
+  expect(b.bottom, "above the tab").toBeLessThanOrEqual((await box(tab)).top + 1);
+});

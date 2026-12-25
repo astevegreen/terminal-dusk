@@ -34,7 +34,7 @@ type Seen = {
   ticker: string;
   newest: string;
   log: string;
-  touched: { id: string; animation: string; outline: string; width: string }[];
+  touched: { id: string; animation: string; outline: string; width: string; designed: string }[];
 };
 
 /**
@@ -45,6 +45,18 @@ async function watchTheAi(page: Page): Promise<void> {
   await page.evaluate(() => {
     const seen: Seen[] = [];
     (window as unknown as { l9Seen: Seen[] }).l9Seen = seen;
+    // What the designed outline, 5 px wide, reads as on an element zoomed by `zoom`. The map draws a country larger
+    // with CSS zoom where it has room (--dm-grow, markers.css), and the browser draws an outline in whole screen pixels,
+    // then reports it divided by the zoom: at 1.25 the 5 px outline is 6 px on screen and reads "4.8px". The element
+    // goes outside <body>, so adding it is not a change the observer sees.
+    const designedAt = (zoom: string): string => {
+      const sample = document.createElement("div");
+      sample.style.cssText = `outline: 5px solid; zoom: ${zoom}`;
+      document.documentElement.append(sample);
+      const width = getComputedStyle(sample).outlineWidth;
+      sample.remove();
+      return width;
+    };
     const look = (): void => {
       const ticker = document.querySelector(".game-ticker-line")?.textContent ?? "";
       const touched = [...document.querySelectorAll<HTMLElement>('.dm-marker[data-touched="true"]')].map((el) => {
@@ -58,6 +70,7 @@ async function watchTheAi(page: Page): Promise<void> {
           animation: s.animationName,
           outline: s.outlineStyle,
           width: s.outlineWidth,
+          designed: designedAt(s.zoom),
         };
       });
       if (!ticker.startsWith("SAE ") || touched.length === 0) return;
@@ -118,8 +131,8 @@ test.describe("with reduced motion", () => {
   test("the countries the AI touched get a steady outline instead of a pulse", async ({ page }) => {
     await startSixRegionGame(page);
     const seen = await untilTheAiMoved(page);
-    for (const marker of seen.touched) {
-      expect(marker, marker.id).toEqual({ id: marker.id, animation: "none", outline: "solid", width: "5px" });
+    for (const { designed, ...marker } of seen.touched) {
+      expect(marker, marker.id).toEqual({ id: marker.id, animation: "none", outline: "solid", width: designed });
     }
   });
 });

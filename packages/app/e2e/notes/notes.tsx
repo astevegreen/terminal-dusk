@@ -2,7 +2,7 @@
 // game, from the first frame with one change in force (a modifier of the hand's first card) and one reaction waiting (of
 // its second), inside the app's move speed setting. `window.notesPage` brings, each as a frame of its own with its log
 // lines: SAE's move (3 points, two placements), the reaction firing, the modifier ending, and a card setting a lasting
-// marker (#920).
+// marker (#920); and it puts any set of lasting changes in force at once (#1106).
 import type { Decision, GameEvent, InfluenceEntry } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { firstDeckCardName } from "@terminal-dusk/host/first-deck";
@@ -26,9 +26,14 @@ export type NotesPage = {
   setMarker: () => void;
   /** A chip for each of these lasting markers and no other, with no move before them (chipsLong.e2e.ts). */
   setLasting: (markers: string[]) => void;
+  /** Exactly these changes in force, with no move before them, in this era's theme (chipsRow.e2e.ts). */
+  setInForce: (inForce: InForce) => void;
   /** A placing that offers every country, SAE in control of each, so each box carries a mark (plaqueRows.e2e.ts). */
   setPicking: () => void;
 };
+
+/** The cards of the modifiers and of the waiting reactions, the lasting markers, and the era. */
+export type InForce = { modifiers: string[]; triggers: string[]; markers: string[]; era: string };
 
 const speed = speedSettings(webStore(localStorage));
 const view = mountVsAiPage((game) => <MoveSpeedContext.Provider value={speed}>{game}</MoveSpeedContext.Provider>);
@@ -131,6 +136,18 @@ const page: NotesPage = {
       null,
     ),
   setLasting: (markers) => bring([], (pub) => ({ ...pub, modifiers: [], triggers: [], markers }), null),
+  setInForce: ({ modifiers, triggers, markers, era }) =>
+    bring(
+      [],
+      (pub) => ({
+        ...pub,
+        era,
+        modifiers: modifiers.map((source) => ({ source, mod, expires })),
+        triggers: triggers.map((source) => ({ source, hook: "cardPlayed" as const, do: [], expires })),
+        markers,
+      }),
+      null,
+    ),
   setPicking: () =>
     bring(
       [],

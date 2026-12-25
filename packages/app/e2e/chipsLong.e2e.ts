@@ -84,10 +84,10 @@ for (const size of SWEEP_SIZES.slice(2)) {
 
       const view = (await area.locator(".dm-view").boundingBox())!;
       await wheelToDeepest(page, area, { x: view.x + view.width / 2, y: view.y + view.height / 2 });
-      // Drag the country onto the last chip, in the lowest row wherever the names have put it: as low as that with its
+      // Drag the country onto the last chip that stands in the row (#1106): as low as that with its
       // plaque still above the hand strip, so that only the chips can be why the plaque is put aside.
       const marker = area.locator(`.dm-marker[data-country="${COUNTRY}"]`);
-      const chip = await middleOf(page, ".lasting-chips li:last-child .lasting-chip");
+      const chip = await middleOf(page, ".lasting-chips > :nth-last-child(1 of li:not([data-out])) > *");
       const at = await middleOf(page, `.dm-marker[data-country="${COUNTRY}"]`);
       const height = (await marker.locator(".dm-plaque").boundingBox())!.height;
       await drag(page, chip.x - at.x, Math.min(chip.y, view.y + view.height - height / 2 - 2) - at.y);

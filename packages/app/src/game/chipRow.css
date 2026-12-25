@@ -1,0 +1,136 @@
+/* The one row of lasting chips, its "+N more" and the list that opens (#1106; chipRow.tsx). The row never wraps: what does
+   not fit is taken out of it by chipRow.tsx and counted by "+N more", drawn like a chip in the same 44 px tap target.
+   On a phone the list opens down from the row over the map; on a large screen, where the row stands at the map's foot,
+   it opens up. */
+.game .lasting-chips {
+  position: relative;
+  display: flex;
+  flex: none;
+  gap: calc(4 * var(--ui-px));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.game .lasting-chips > li {
+  flex: none;
+}
+.game .lasting-more {
+  box-sizing: border-box;
+  min-width: calc(44 * var(--ui-px));
+  min-height: calc(44 * var(--ui-px));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--game-ticker-fg);
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.game .lasting-more > .lasting-chip-face {
+  border-style: dashed;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+/* As wide as its largest number would be, so that a new number never changes what fits. */
+.game .lasting-more > .lasting-chip-face::after {
+  content: attr(data-widest) / "";
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+.game .lasting-more[aria-expanded="true"] > .lasting-chip-face {
+  border-style: solid;
+  box-shadow: inset 0 calc(-2 * var(--ui-px)) 0 var(--game-fg);
+}
+/* Over the map, the summary and the hand strip, under an open menu. */
+.game > .lasting-dock:has(.lasting-list) {
+  z-index: 4;
+}
+.game .lasting-list {
+  position: absolute;
+  inset: 100% 0 auto auto;
+  z-index: 1;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  /* --chips-side: what the scoring card and the pinned log take of the row's side (scoringWalk.css). */
+  width: min(calc(92cqw - var(--chips-side, 0px)), calc(500 * var(--ui-px)));
+  max-width: none;
+  max-height: calc(100cqh - var(--game-top-h) - var(--game-prompt-h) - var(--game-strip-h) - calc(52 * var(--ui-px)));
+  margin: 0;
+  padding: calc(4 * var(--ui-px)) calc(8 * var(--ui-px));
+  border: 1px solid var(--game-edge);
+  background: var(--game-panel-bg);
+  color: var(--game-fg);
+  font-size: var(--type-xs);
+  line-height: 1.2;
+  text-align: left;
+  white-space: normal;
+  pointer-events: auto;
+}
+.game .lasting-list-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+}
+.game .lasting-list-head > p {
+  margin: 0;
+  font-weight: bold;
+}
+.game .lasting-list-close {
+  box-sizing: border-box;
+  min-width: calc(44 * var(--ui-px));
+  min-height: calc(44 * var(--ui-px));
+  padding: 0 calc(8 * var(--ui-px));
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.game .lasting-list > ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 calc(8 * var(--ui-px));
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden auto;
+  list-style: none;
+}
+.game .lasting-entry {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  min-height: calc(44 * var(--ui-px));
+  margin: 0;
+  padding: calc(4 * var(--ui-px)) 0;
+  border: 0;
+  border-top: 1px solid var(--game-edge);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.game button.lasting-entry {
+  cursor: pointer;
+}
+.game .lasting-entry > span:first-child {
+  font-weight: bold;
+}
+@media (min-width: 1200px) {
+  .game .lasting-list {
+    inset: auto auto 100% 0;
+    /* Above the folded card's tab the row stands that much higher (--notes-tab, lastingChips.css). */
+    max-height: calc(
+      100cqh - var(--game-top-h) - var(--game-prompt-h) - var(--game-strip-h) - var(--notes-tab, 0px) -
+        var(--notes-answers, 0px) - calc(52 * var(--ui-px))
+    );
+  }
+}
