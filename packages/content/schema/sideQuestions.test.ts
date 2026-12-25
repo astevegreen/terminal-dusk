@@ -3,6 +3,7 @@
 // and every half-made form the card schema refuses.
 import { describe, expect, it } from "vitest";
 import { cardSchema } from "./card.ts";
+import { eraEventSchema } from "./eraEvent.ts";
 import { sideQuestions } from "./sideQuestions.ts";
 
 const RULES =
@@ -84,5 +85,13 @@ describe("the card schema and a question for each side", () => {
     expect(messagesOf(card({ sideAnswers: { lio: answers } }))).not.toEqual([]);
     const long = { lio: answers, sae: { yes: "a".repeat(201), no: "b" } };
     expect(messagesOf(card({ sideAnswers: long }))).toEqual([expect.stringContaining("at most 200")]);
+  });
+});
+
+describe("the era event schema and a question for each side", () => {
+  it("refuses one on an era's event, which asks one side at a time", () => {
+    const { id, era, effect, text } = card({}, [{ ...ask, who: "lio" }]);
+    const refused = eraEventSchema.safeParse({ id, era, effect, text }).error?.issues.map((i) => i.message);
+    expect(refused).toEqual([expect.stringContaining("exactly one question")]);
   });
 });
