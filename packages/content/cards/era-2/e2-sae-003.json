@@ -4,37 +4,33 @@
   "ops": 4,
   "affiliation": "sae",
   "effect": [
-    {
-      "op": "spendPoints",
-      "side": "sae",
-      "amount": 3
-    },
+    { "op": "moveScore", "towards": "sae", "by": 1 },
     {
       "op": "if",
-      "cond": {
-        "op": "playedBy",
-        "side": "sae"
-      },
+      "cond": { "op": "playedBy", "side": "lio" },
       "then": [
         {
-          "op": "modifier",
-          "mod": {
-            "hook": "opsValue",
-            "side": "sae",
-            "add": 1
-          },
-          "duration": {
-            "kind": "turnEnd"
-          }
+          "op": "trigger",
+          "hook": "turnEnd",
+          "do": [{ "op": "spendPoints", "side": "sae", "amount": 3, "placeOnly": true, "oncePerCountry": true }],
+          "duration": { "kind": "turnEnd" }
+        }
+      ],
+      "else": [
+        {
+          "op": "trigger",
+          "hook": "turnEnd",
+          "do": [{ "op": "spendPoints", "side": "sae", "amount": 4, "placeOnly": true, "oncePerCountry": true }],
+          "duration": { "kind": "turnEnd" }
         }
       ]
     }
   ],
   "text": {
     "name": "Olympic Summer 2008",
-    "rules": "SAE spends 3 points on one action. If SAE played this card, for the rest of this turn, each spend by SAE is worth 1 more. If this card's event happens, remove it from the game afterwards.",
-    "playerText": "SAE gets 3 points to use on one action. When SAE plays this: after that, SAE gets 1 extra point each time it spends points this turn. The card leaves the game after its event.",
-    "history": "The Beijing Olympics opened on 8 August 2008; the same week, Russian forces fought a five-day war with Georgia that ended in a ceasefire brokered by France.",
+    "rules": "Move the score track 1 step towards SAE. If LIO played this card, at the end of this turn, SAE spends 3 points placing influence, at most 1 in each country; otherwise, at the end of this turn, SAE spends 4 points placing influence, at most 1 in each country. If this card's event happens, remove it from the game afterwards.",
+    "playerText": "The score moves 1 towards SAE. At the end of the turn, SAE gets 4 points (3 when LIO plays this) for placing influence, at most 1 in each country. The card leaves the game after its event.",
+    "history": "The Beijing Olympics ran from 8 to 24 August 2008, with more than 200 teams. China won the most gold medals for the first time.",
     "art": "art/e2-sae-003"
   },
   "flags": {

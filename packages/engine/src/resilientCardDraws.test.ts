@@ -107,7 +107,7 @@ describe("Resilient institutions in a card's event", () => {
     expect(used(done.state, "lio")).toBe(0);
   });
 
-  it("LIO plays SAE's card drawing LIO's deck (e2-sae-002): LIO's draw is redrawn", () => {
+  it("LIO plays SAE's card drawing LIO's deck (e2-sae-001): LIO's draw is redrawn", () => {
     const done = event(game(), draw("lio", "n"), "s1", "lio", "sae");
     expect(drawn(done.events)).toEqual(["lio:1", "lio:4"]);
     expect(redraws(done.events)).toEqual([redraw("lio", "lio")]);

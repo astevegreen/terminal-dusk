@@ -1,4 +1,4 @@
-// R18b (#345) and #1106: the eighteen cards that move Escalation by 1 (map-and-points.md, "Cards that move it"), on top of
+// R18b (#345) and #1106: the nineteen cards that move Escalation by 1 (map-and-points.md, "Cards that move it"), on top of
 // what each already does. Owner's answer to the placement question: P2 with B1. The move is the effect's last
 // step (P2), outside every choice and draw (B1); the only exception then was Test Ban Treaty, whose move is the last
 // step of the branch already decided, when both ratify. The new Era 2 cards (#1106) keep their approved order: ABM
@@ -8,7 +8,8 @@
 // Budapest Memorandum lowers it only when SAE honours the assurances; Taiwan Strait Crisis raises it first; Korean Nuclear Crisis lowers it on a deal and
 // raises it without one; Embassy Bombings records its tag after raising it; Desert Storm Coalition raises it before
 // its slowing of SAE; Second Chechen War raises it before its tag; Oslo Accords lowers it only when SAE does not back the spoilers.
-// North Korean Nuclear Test raises it before its draw, in its approved order.
+// North Korean Nuclear Test raises it before its draw, in its approved order, as Invasion of Iraq raises it before its
+// spend; PEPFAR lowers it last, only when SAE joins the effort.
 import type { Step } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { FIRST_DECK_CARDS } from "./firstDeckRules.ts";
@@ -28,6 +29,7 @@ const LOWER = [
   "e1-lio-002", // Budapest Memorandum
   "e1-lio-013", // Oslo Accords (only if SAE does not back the spoilers)
   "e1-neu-004", // Test Ban Treaty (only if both sides ratify)
+  "e2-lio-010", // PEPFAR (only if SAE joins the effort)
   "e2-lio-002", // Article 5 Invoked (only if SAE offers help, as that branch's first step)
   "e2-lio-011", // Cedar Revolution (only if SAE does not back the old order)
   "e2-lio-013", // India-US Nuclear Deal (only if SAE does not build reactors for Pakistan)
@@ -43,10 +45,11 @@ const ELSEWHERE: Readonly<Record<string, number>> = {
   "e1-sae-007": 0,
   "e1-neu-011": -2,
   "e1-lio-006": -2,
+  "e2-sae-001": 1,
   "e2-sae-007": 1,
 };
 /** The cards whose move is a step of one branch, not of the whole effect; each has its own test below. */
-const IN_A_BRANCH = ["e1-lio-002", "e1-lio-013", "e1-neu-004", "e2-lio-002", "e2-lio-011", "e2-lio-013"];
+const IN_A_BRANCH = ["e1-lio-002", "e1-lio-013", "e1-neu-004", "e2-lio-002", "e2-lio-010", "e2-lio-011", "e2-lio-013"];
 
 /** Every escalate step in a block, at any depth: in if branches, forEach bodies and trigger reactions too. */
 function escalates(steps: readonly Step[]): Step[] {
@@ -70,11 +73,11 @@ const effect = (id: string) => card(id).effect as readonly Step[];
 /** The cards whose move is the effect's last step. */
 const LAST = [...RAISE, ...LOWER].filter((id) => !IN_A_BRANCH.includes(id) && !(id in ELSEWHERE));
 
-describe("the eighteen cards that move Escalation", () => {
-  it("are found in the deck: nine raise, seven lower and two do either", () => {
+describe("the nineteen cards that move Escalation", () => {
+  it("are found in the deck: nine raise, eight lower and two do either", () => {
     for (const id of [...RAISE, ...LOWER, EITHER_WAY, ABM]) expect(card(id)).toBeDefined();
     expect(RAISE).toHaveLength(9);
-    expect(LOWER).toHaveLength(7);
+    expect(LOWER).toHaveLength(8);
   });
 
   it("each has exactly one escalate step: by 1 for a raise, by -1 for a lower", () => {
@@ -91,7 +94,7 @@ describe("the eighteen cards that move Escalation", () => {
     for (const id of LAST) expect(effect(id).at(-1)).toEqual(escalates(effect(id))[0]);
   });
 
-  it("Taiwan Strait Crisis raises it first; the Chechen War, the Bombings, Desert Storm and the Test before later steps", () => {
+  it("Taiwan Strait Crisis raises it first; the Chechen War, the Bombings, Desert Storm, Iraq and the Test before later steps", () => {
     for (const [id, at] of Object.entries(ELSEWHERE)) {
       expect(effect(id).at(at), id).toEqual({ op: "escalate", by: 1 });
     }
@@ -99,6 +102,7 @@ describe("the eighteen cards that move Escalation", () => {
       expect(effect(id).at(-1), id).toMatchObject({ op: "marker", lasting: true });
     }
     expect(effect("e1-lio-006").at(-1)).toMatchObject({ op: "if", cond: { op: "playedBy", side: "lio" } });
+    expect(effect("e2-sae-001").at(2)).toMatchObject({ op: "if", cond: { op: "playedBy", side: "lio" } });
     expect(effect("e2-sae-007").at(2)).toMatchObject({ op: "drawContingency" });
   });
 
@@ -171,6 +175,13 @@ describe("the eighteen cards that move Escalation", () => {
     expect(card("e2-lio-011").text.rules).toMatch(/if no, lower Escalation by 1\.$/);
   });
 
+  it("PEPFAR lowers it as the last step of its join-the-effort branch only", () => {
+    const joins = effect("e2-lio-010").at(-1);
+    if (joins?.op !== "if") throw new Error("PEPFAR's last step should be an if.");
+    expect(joins.then.at(-1)).toEqual({ op: "escalate", by: -1 });
+    expect(card("e2-lio-010").text.rules).toMatch(/If yes, [^;]*, then lower Escalation by 1;/);
+  });
+
   it("India-US Nuclear Deal lowers it as the last step of its no-reactors branch", () => {
     const reactors = effect("e2-lio-013").at(-1);
     if (reactors?.op !== "if") throw new Error("India-US Nuclear Deal's last step should be an if.");
@@ -200,6 +211,7 @@ describe("the eighteen cards that move Escalation", () => {
     expect(card("e1-sae-004").text.rules).toContain(". Raise Escalation by 1. Lasting: Second Chechen War.");
     expect(card("e1-neu-011").text.rules).toContain(". Raise Escalation by 1. Lasting: Embassy Bombings.");
     expect(card("e1-lio-006").text.rules).toContain(". Raise Escalation by 1. If LIO played this card, ");
+    expect(card("e2-sae-001").text.rules).toContain(". Raise Escalation by 1. If LIO played this card, ");
     expect(card("e2-sae-007").text.rules).toContain(". Raise Escalation by 1. Draw from SAE's Contingency deck. ");
   });
 

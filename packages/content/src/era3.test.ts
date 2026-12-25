@@ -19,7 +19,7 @@ describe("the Era 3 deck", () => {
   it("shares no card id with Eras 1 and 2, and the first-deck ruleset holds every era", () => {
     const all = [...ERA_1_CARDS, ...ERA_2_CARDS, ...ERA_3_CARDS, ...FUTURE_CARDS];
     const ids = new Set(all.map((c) => c.id));
-    expect(ids.size).toBe(96);
+    expect(ids.size).toBe(95);
     expect(new Set(FIRST_DECK_RULESET.cards.map((c) => c.id))).toEqual(ids);
   });
 });

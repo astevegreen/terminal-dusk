@@ -1253,14 +1253,23 @@
       "ops": 4,
       "affiliation": "sae",
       "effect": [
-        { "op": "spendPoints", "side": "sae", "amount": 3 },
+        { "op": "moveScore", "towards": "sae", "by": 1 },
         {
           "op": "if",
-          "cond": { "op": "playedBy", "side": "sae" },
+          "cond": { "op": "playedBy", "side": "lio" },
           "then": [
             {
-              "op": "modifier",
-              "mod": { "hook": "opsValue", "side": "sae", "add": 1 },
+              "op": "trigger",
+              "hook": "turnEnd",
+              "do": [{ "op": "spendPoints", "side": "sae", "amount": 3, "placeOnly": true, "oncePerCountry": true }],
+              "duration": { "kind": "turnEnd" }
+            }
+          ],
+          "else": [
+            {
+              "op": "trigger",
+              "hook": "turnEnd",
+              "do": [{ "op": "spendPoints", "side": "sae", "amount": 4, "placeOnly": true, "oncePerCountry": true }],
               "duration": { "kind": "turnEnd" }
             }
           ]

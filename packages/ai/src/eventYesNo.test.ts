@@ -1,5 +1,6 @@
 // Medium's yes or no inside two real cards, weighed by what follows it (eventLook.ts, #1106). Looked at only as far as
 // the answer itself, yes changes nothing yet, so Medium used to refuse both: the wrong answer on these boards.
+// The overhauled PEPFAR (#1106) no longer has that shape, so the first of the two is PEPFAR as it was, kept here.
 import { FIRST_DECK_RULESET } from "@terminal-dusk/content/first-deck";
 import { viewFor } from "@terminal-dusk/engine";
 import type { AnswerValue, CardId, Side } from "@terminal-dusk/engine";
@@ -12,7 +13,24 @@ import { applyTo } from "./test/testGames.ts";
 import type { TestState } from "./test/testGames.ts";
 import { MEDIUM_WEIGHTS } from "./weights/medium.ts";
 
-const rules = FIRST_DECK_RULESET;
+/** PEPFAR before the overhaul: LIO's point, then SAE may match it, with 1 point fewer on each later spend this turn. */
+const OLD_PEPFAR: (typeof FIRST_DECK_RULESET.cards)[number]["effect"] = [
+  { op: "spendPoints", side: "lio", amount: 1 },
+  { op: "choose", who: "sae", decision: { kind: "yesNo" }, bind: "v" },
+  {
+    op: "if",
+    cond: { op: "yes", var: "v" },
+    then: [
+      { op: "spendPoints", side: "sae", amount: 1 },
+      { op: "modifier", mod: { hook: "opsValue", side: "sae", add: -1, min: 1 }, duration: { kind: "turnEnd" } },
+    ],
+    else: [{ op: "spendPoints", side: "lio", amount: 1 }],
+  },
+];
+const rules = {
+  ...FIRST_DECK_RULESET,
+  cards: FIRST_DECK_RULESET.cards.map((c) => (c.id === "e2-lio-010" ? { ...c, effect: OLD_PEPFAR } : c)),
+};
 const SEEDS = [1, 2, 3, 4, 5, 6];
 
 /** Six-region game `seed` with `player` just having played its own `card` for its event, and `asked` to say yes or no. */
@@ -51,7 +69,7 @@ const answers = (card: CardId, player: Side, asked: Side) =>
 const YES = SEEDS.map(() => ({ kind: "yesNo", yes: true }));
 
 describe("Medium's yes or no inside a real card", () => {
-  it("SAE matches PEPFAR with its own aid: a point now, though each later spend this turn is then a point fewer", () => {
+  it("SAE matches the old PEPFAR with its own aid: a point now, though each later spend this turn is then a point fewer", () => {
     expect(answers("e2-lio-010", "lio", "sae")).toEqual(YES);
   });
 

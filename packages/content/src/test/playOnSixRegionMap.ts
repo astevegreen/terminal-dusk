@@ -1,7 +1,8 @@
 // Test helper: plays one card for its event on the six-region map, on a board the test sets, and tells the story in
 // playCard's words. playCard's `map` is the 12-country test map, where a fixed change of influence in a named country
 // does nothing (#1106), so the cards with such a step are played here. The card need not be in the deck yet.
-// It tells a card's story (playOnSixRegionMap) or lists what its spends offer (offersOnSixRegionMap).
+// It tells a card's story (playOnSixRegionMap), lists what its spends offer (offersOnSixRegionMap) or gives every event
+// of the play (eventsOnSixRegionMap), for what the story leaves out, such as the regions' score.
 import { apply, createGame, legalAnswers, seedHash } from "@terminal-dusk/engine";
 import type { Answer, AnswerValue, CardDef, CardId, GameEvent, Ruleset, Side } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
@@ -23,6 +24,8 @@ export type SixRegionOptions = {
   saePlaysForPoints?: true;
   /** LIO holds the card and plays it for its points, the event first: how LIO plays a card of SAE's. */
   lioPlaysForPoints?: true;
+  /** LIO holds the card and picks it as its lead card: the other way LIO plays a card of SAE's. */
+  lioLeadsWith?: true;
   /** What SAE's other cards are worth, so each of its spends for points. Default: 2. */
   saeOps?: 1;
   /** Gives both sides Resilient institutions, once a turn (docs/design/sides.md), as playCard does. */
@@ -138,12 +141,13 @@ function answerText(value: AnswerValue): string {
 const SPENDING: ReadonlySet<string> = new Set(["chooseAction", "placeInfluence", "realign"]);
 
 /** Plays card file `file`: the story from the moment the last turn's lead cards are in, and the card's offers. */
-function play(file: unknown, options: SixRegionOptions): { story: string[]; offers: Offer[] } {
+function play(file: unknown, options: SixRegionOptions): { events: GameEvent[]; offers: Offer[] } {
   const def = cardDef(cardSchema.parse(file));
   let forPoints: Side | undefined;
   if (options.saePlaysForPoints) forPoints = "sae";
   if (options.lioPlaysForPoints) forPoints = "lio";
-  const player: Side = forPoints ?? ownerOf(def);
+  const leader: Side | undefined = options.lioLeadsWith ? "lio" : undefined;
+  const player: Side = leader ?? forPoints ?? ownerOf(def);
   const earlier = earlierCards(options.before ?? [], def);
   const game = start(
     def,
@@ -169,7 +173,11 @@ function play(file: unknown, options: SixRegionOptions): { story: string[]; offe
   /** The side's answer: the turn's card as its first play, a filler card for points otherwise. */
   const answerTo = (kind: string, side: Side): AnswerValue => {
     const spare = () => state.private[side].hand.find((card) => card.startsWith("fill-"))!;
-    if (kind === "chooseCard") return { kind, card: spare() };
+    if (kind === "chooseCard") {
+      if (side !== leader || state.public.turn !== earlier.length + 1) return { kind, card: spare() };
+      playedIn = state.public.turn;
+      return { kind, card: def.id };
+    }
     if (kind === "yesNo") {
       const yes = turnCard().yes?.[side];
       if (yes === undefined) throw new Error(`${side} was asked a yes/no question the test did not answer`);
@@ -204,16 +212,22 @@ function play(file: unknown, options: SixRegionOptions): { story: string[]; offe
     const applied = apply(ruleset, state, answer);
     if (!applied.ok) throw new Error(`answer rejected: ${applied.error.code}`);
     state = applied.value.state;
+    // Both lead cards are in: what follows, a lead card's own event too, is the story.
+    if (decision.kind === "chooseCard" && side === "sae") events.length = 0;
     events.push(...applied.value.events);
-    if (decision.kind === "chooseCard" && side === "sae") events.length = 0; // Both lead cards are in.
   }
   if (playedIn !== earlier.length + 1) throw new Error(`${def.id} was never played`);
-  return { story: story(events), offers };
+  return { events, offers };
 }
 
 /** Plays card file `file` and returns the story from the moment the last turn's lead cards are in. */
 export function playOnSixRegionMap(file: unknown, options: SixRegionOptions = {}): string[] {
-  return play(file, options).story;
+  return story(play(file, options).events);
+}
+
+/** Every event of the card's play, from the moment the last turn's lead cards are in to the turn's end. */
+export function eventsOnSixRegionMap(file: unknown, options: SixRegionOptions = {}): GameEvent[] {
+  return play(file, options).events;
 }
 
 /** What each spending decision of the card's play offers, in order (of a points play too, when a rival plays it). */

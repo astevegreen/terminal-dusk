@@ -81,18 +81,18 @@ describe("the first deck as a game", () => {
     for (const side of SIDES) expect(fourth.private[side].hand).toHaveLength(8);
     expect(fourth.secret.deck.some((id) => id.startsWith("e2-"))).toBe(true);
   });
-  it("lets Era 2 enter on turn 4 with all 30 of its cards, none of them in the starting draw pile (owner, 21 Nov 2026)", () => {
+  it("lets Era 2 enter on turn 4 with all 29 of its cards, none of them in the starting draw pile (owner, 21 Nov 2026)", () => {
     const { eras, deck } = firstDeckConfig().setup;
     const era2 = eras?.find((e) => e.era === "era-2");
     expect(era2).toMatchObject({ era: "era-2", turn: 4 });
-    expect(era2?.cards).toHaveLength(30);
+    expect(era2?.cards).toHaveLength(29);
     expect(era2?.cards.every((id) => id.startsWith("e2-"))).toBe(true);
     for (const id of era2?.cards ?? []) expect(deck).not.toContain(id);
   });
   it("lets Era 3 enter on turn 6 with its 31 cards, and no future cards in the base game, none in the first pile", () => {
     const { eras, deck } = firstDeckConfig().setup;
     expect(eras?.map((e) => [e.era, e.turn, e.cards.length])).toEqual([
-      ["era-2", 4, 30],
+      ["era-2", 4, 29],
       ["era-3", 6, 31],
     ]);
     expect(eras?.find((e) => e.era === "era-3")?.cards.every((id) => id.startsWith("e3-"))).toBe(true);

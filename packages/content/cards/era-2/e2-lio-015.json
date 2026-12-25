@@ -1,0 +1,39 @@
+{
+  "id": "e2-lio-015",
+  "era": "era-2",
+  "ops": 2,
+  "affiliation": "lio",
+  "effect": [
+    { "op": "addInfluence", "side": "lio", "country": "georgia", "amount": 1 },
+    {
+      "op": "spendPoints",
+      "side": "lio",
+      "amount": 3,
+      "in": { "countries": ["georgia", "ukraine", "kyrgyzstan"] },
+      "placeOnly": true
+    },
+    { "op": "choose", "who": "sae", "decision": { "kind": "yesNo" }, "bind": "v" },
+    {
+      "op": "if",
+      "cond": { "op": "yes", "var": "v" },
+      "then": [
+        {
+          "op": "spendPoints",
+          "side": "sae",
+          "amount": 3,
+          "in": { "countries": ["georgia", "ukraine", "kyrgyzstan"] },
+          "placeOnly": true
+        },
+        { "op": "moveScore", "towards": "lio", "by": 1 }
+      ],
+      "else": [{ "op": "spendPoints", "side": "sae", "amount": 1, "placeOnly": true }]
+    }
+  ],
+  "text": {
+    "name": "Colour Revolutions 2003-05",
+    "rules": "Add 1 LIO influence in Georgia. LIO spends 3 points placing influence in Georgia, Ukraine or Kyrgyzstan. SAE chooses: Crack down? If yes, SAE spends 3 points placing influence in Georgia, Ukraine or Kyrgyzstan, then move the score track 1 step towards LIO; if no, SAE spends 1 point placing influence.",
+    "playerText": "LIO adds 1 influence in Georgia, then gets 3 points for placing influence in Georgia, Ukraine and Kyrgyzstan only. SAE chooses whether to crack down. Yes: SAE gets 3 points to place in the same way, and the score moves 1 towards LIO. No: SAE gets 1 point for placing influence.",
+    "history": "Disputed elections led to Georgia's Rose Revolution in November 2003, Ukraine's Orange Revolution between November 2004 and January 2005, and Kyrgyzstan's Tulip Revolution in March 2005. Moscow saw the West's hand in all three.",
+    "art": "art/e2-lio-015"
+  }
+}

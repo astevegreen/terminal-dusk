@@ -60,6 +60,16 @@ const APPROVED_PLAYER_WORDS: Readonly<Record<string, { said: string; limit: obje
     said: "Then LIO gets 3 points (4 if Union founded is lasting) for placing influence in Poland, Belarus and Ukraine only.",
     limit: { in: { countries: ["poland", "belarus", "ukraine"] }, placeOnly: true },
   },
+  "e2-lio-015": {
+    said:
+      "LIO adds 1 influence in Georgia, then gets 3 points for placing influence in Georgia, Ukraine and Kyrgyzstan " +
+      "only. SAE chooses whether to crack down. Yes: SAE gets 3 points to place in the same way",
+    limit: { in: { countries: ["georgia", "ukraine", "kyrgyzstan"] }, placeOnly: true },
+  },
+  "e2-sae-003": {
+    said: "SAE gets 4 points (3 when LIO plays this) for placing influence, at most 1 in each country.",
+    limit: { placeOnly: true, oncePerCountry: true },
+  },
   "e2-lio-013": {
     said: "LIO adds 3 influence in India and gets 3 points to use on one action in East and South Asia.",
     limit: { in: { regions: ["east-south-asia"] } },

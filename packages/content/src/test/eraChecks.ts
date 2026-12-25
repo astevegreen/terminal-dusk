@@ -43,6 +43,8 @@ export const REMOVED_CARDS: readonly string[] = [
   "e2-lio-001",
   "e2-lio-003",
   "e2-lio-005",
+  "e2-lio-009", // Ana Montes Unmasked: out of the overhauled deck (#1106)
+  "e2-sae-002", // Curveball: Invasion of Iraq takes over its gamble (#1106)
   "e2-sae-006",
   "e2-sae-009",
   "e2-sae-010", // Peace Mission 2005: out of the overhauled deck (#1106)
@@ -74,6 +76,7 @@ export const ADDED_CARDS: readonly string[] = [
   // And the new Era 2 cards (#1106):
   "e2-sae-014", // Russia-Georgia War
   "e2-sae-015", // China Goes to Africa
+  "e2-lio-015", // Colour Revolutions
 ];
 
 /**
