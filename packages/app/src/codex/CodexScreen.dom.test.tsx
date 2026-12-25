@@ -2,14 +2,15 @@
 // The Codex (#1106): every card, by era and side, to read only. A free player reads Era 2, Era 3 and future cards too,
 // with a "Full Game" note on those (owner, 24 Dec 2026), and nothing on the screen plays a card or starts a game.
 import { firstDeckCardDetails } from "@terminal-dusk/host/card-details";
-import { firstDeckCardName, firstDeckRuleset } from "@terminal-dusk/host/first-deck";
+import { firstDeckCardName, firstDeckEraEvents, firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import { describe, expect, it, vi } from "vitest";
 import { acted, testScreen } from "../test/screen.ts";
 import { CodexScreen } from "./CodexScreen.tsx";
 
 const { screen, render, press } = testScreen();
 const ERAS = ["era-1", "era-2", "era-3", "future"] as const;
-const inEra = (era: string) => firstDeckRuleset.cards.filter((card) => card.era === era);
+/** What the Codex lists for an era: its cards, and the event that opens it. */
+const inEra = (era: string) => [...firstDeckRuleset.cards, ...firstDeckEraEvents].filter((card) => card.era === era);
 
 const listed = (): HTMLButtonElement[] => [...screen.querySelectorAll<HTMLButtonElement>(".codex-card")];
 const names = (): string[] => listed().map((b) => b.querySelector(".strip-chip-name")!.textContent);
@@ -32,7 +33,7 @@ describe("the Codex", () => {
     expect(listed()[0]!.getAttribute("aria-current")).toBe("true");
   });
 
-  it("holds every card, each in its own era, the future cards under their own", async () => {
+  it("holds every card and era's event, each in its own era, the future cards under their own", async () => {
     await open();
     const seen: string[] = [];
     for (const era of ERAS) {
@@ -44,7 +45,7 @@ describe("the Codex", () => {
       );
       seen.push(...names());
     }
-    expect(seen).toHaveLength(firstDeckRuleset.cards.length);
+    expect(seen).toHaveLength(firstDeckRuleset.cards.length + firstDeckEraEvents.length);
     expect(screen.querySelector(".codex-era")!.textContent).toContain("Future cards");
   });
 

@@ -3,6 +3,7 @@
 // prove the check itself.
 import type { Step } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
+import { ERA_EVENTS } from "./eraEvents.ts";
 import { FIRST_DECK_CARDS } from "./firstDeckRules.ts";
 import { wrongPhrases } from "./test/phrases.ts";
 import {
@@ -39,6 +40,17 @@ function wrongLimits(card: Texts): string[] {
   });
 }
 
+/**
+ * Each event's limit in the owner's approved words, which list the places with "and" and end "only", not in the cards'
+ * form. Every spend of the event has exactly this limit.
+ */
+const EVENT_LIMITS: Readonly<Record<string, { said: string; limit: object }>> = {
+  "e2-neu-002": {
+    said: "for placing influence in Afghanistan, Pakistan, Iraq and Saudi Arabia only.",
+    limit: { in: { countries: ["afghanistan", "pakistan", "iraq", "saudi-arabia"] }, placeOnly: true },
+  },
+};
+
 const spend = (fields: object): Step => ({ op: "spendPoints", side: "lio", amount: 2, ...fields }) as Step;
 const card = (effect: Step[], rules: string, playerText: string): Texts => ({
   id: "t",
@@ -49,6 +61,23 @@ const card = (effect: Step[], rules: string, playerText: string): Texts => ({
 describe("the words of a spend's limits", () => {
   it("every card of the game says each limit its points have, and no other", () => {
     for (const c of FIRST_DECK_CARDS) expect(wrongLimits(c), c.id).toEqual([]);
+  });
+
+  it("every era's event says the limit its points have, whole, and each of its spends has that one", () => {
+    for (const event of ERA_EVENTS) {
+      const spends = spendsIn(event.effect).map(({ step }) => step);
+      const wanted = EVENT_LIMITS[event.id];
+      if (wanted === undefined) {
+        expect(
+          spends.filter((step) => limitWords(step) !== ""),
+          event.id,
+        ).toEqual([]);
+        continue;
+      }
+      expect(spends.length, event.id).toBeGreaterThan(0);
+      for (const step of spends) expect(step, event.id).toMatchObject(wanted.limit);
+      expect(event.text.rules, event.id).toContain(wanted.said);
+    }
   });
 
   it.each<[string, Step, string, string]>([

@@ -5,6 +5,7 @@
 // "Refilling hands").
 import {
   ERA_1_CARDS,
+  ERA_EVENTS,
   FIRST_DECK_CARDS,
   FIRST_DECK_RULESET,
   ERA_1_FREE_SCENARIO,
@@ -51,6 +52,21 @@ export const firstDeckRuleset: Ruleset = {
 };
 export { cardName as firstDeckCardName };
 
+/** What has words of its own in the first deck: its cards and the eras' events (#1106), each found by its id. */
+const WORDED = [...FIRST_DECK_CARDS, ...ERA_EVENTS];
+
+/**
+ * The eras' events as a screen reads them (#1106): the app's list of events. The words are the player text, or the
+ * rules text for an event without one.
+ */
+export const firstDeckEraEvents = ERA_EVENTS.map(({ id, era, text }) => ({
+  id,
+  era,
+  name: text.name,
+  text: text.playerText ?? text.rules,
+  history: text.history,
+}));
+
 const ASKS = "chooses: ";
 const SIDE_QUESTIONS = new Map(
   FIRST_DECK_CARDS.flatMap((card) => {
@@ -67,9 +83,7 @@ function questionIn(rules: string): string | undefined {
   const end = rules.indexOf("?", start);
   return end < 0 ? undefined : rules.slice(start + ASKS.length, end + 1);
 }
-const QUESTIONS = new Map<CardId, string | undefined>(
-  FIRST_DECK_CARDS.map((card) => [card.id, questionIn(card.text.rules)]),
-);
+const QUESTIONS = new Map<CardId, string | undefined>(WORDED.map((card) => [card.id, questionIn(card.text.rules)]));
 
 /**
  * The yes/no question a first-deck card asks `side`, taken from its rules text (docs/design/cards/deck-plan.md: "the
@@ -85,15 +99,13 @@ export const firstDeckQuestionCards: readonly CardId[] = FIRST_DECK_CARDS.filter
   (card) => questionIn(card.text.rules) !== undefined,
 ).map((card) => card.id);
 
-const RULES = new Map<CardId, string>(FIRST_DECK_CARDS.map((card) => [card.id, card.text.rules]));
+const RULES = new Map<CardId, string>(WORDED.map((card) => [card.id, card.text.rules]));
 
 /** A first-deck card's rules text as its card file has it, shown under its name; undefined for an unknown id. */
 export const firstDeckCardRules = (id: CardId): string | undefined => RULES.get(id);
 
 const PLAYER_TEXTS = new Map<CardId, string>(
-  FIRST_DECK_CARDS.flatMap((card) =>
-    card.text.playerText === undefined ? [] : [[card.id, card.text.playerText] as const],
-  ),
+  WORDED.flatMap((card) => (card.text.playerText === undefined ? [] : [[card.id, card.text.playerText] as const])),
 );
 
 /**
@@ -103,7 +115,7 @@ const PLAYER_TEXTS = new Map<CardId, string>(
 export const firstDeckCardPlayerText = (id: CardId): string | undefined => PLAYER_TEXTS.get(id);
 
 const ANSWERS = new Map<CardId, { yes: string; no: string }>(
-  FIRST_DECK_CARDS.flatMap((card) => (card.text.answers === undefined ? [] : [[card.id, card.text.answers] as const])),
+  WORDED.flatMap((card) => (card.text.answers === undefined ? [] : [[card.id, card.text.answers] as const])),
 );
 
 const SIDE_ANSWERS = new Map(
@@ -120,7 +132,7 @@ const SIDE_ANSWERS = new Map(
 export const firstDeckCardAnswers = (id: CardId, side: Side): { yes: string; no: string } | undefined =>
   SIDE_ANSWERS.get(id)?.[side] ?? ANSWERS.get(id);
 
-const ART = new Map<CardId, string>(FIRST_DECK_CARDS.map((card) => [card.id, card.text.art]));
+const ART = new Map<CardId, string>(WORDED.map((card) => [card.id, card.text.art]));
 
 /** A first-deck card's art name as its card file has it, such as "art/e1-lio-001"; undefined for an unknown id.
  *  Display data only: the app shows the picture when a file of that name exists (#775). */
@@ -135,7 +147,7 @@ const objectsIn = (value: unknown): Record<string, unknown>[] => {
 };
 
 const MARKER_CARDS = new Map<string, CardId>(
-  FIRST_DECK_CARDS.flatMap((card) =>
+  WORDED.flatMap((card) =>
     objectsIn(card.effect)
       .filter((step) => step.op === "marker" && step.lasting === true && typeof step.label === "string")
       .map((step) => [step.label as string, card.id] as const),

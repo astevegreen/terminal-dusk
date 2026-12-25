@@ -31,7 +31,8 @@ Owner, 11 Dec 2026, in chat (docs/proposals/opening-placement.md quotes each ans
 ## A turn
 
 1. **Refill.** At the start of each turn, both players refill their hands to the hand size (see "Refilling
-   hands" below).
+   hands" below). At the start of turn 4 September 11 then happens, before the lead cards (docs/design/eras.md,
+   "When a new era starts").
 2. **Lead cards.** Then both players pick one card from their hand at the same time, in secret. Neither
    player sees the other's pick until both have picked. A player may pick one of their rival's cards. The one
    exception: a side holding the tech race's Quantum Computing step sees its rival's pick first
@@ -57,7 +58,8 @@ Owner, 11 Dec 2026, in chat (docs/proposals/opening-placement.md quotes each ans
   draw pile**. The draw pile holds any side's cards and neutral cards. Cards still in a hand stay there and
   count toward the hand size.
 - **When.** If a new era starts on this turn, its cards are shuffled into the draw pile first
-  (docs/design/eras.md). Then the hands refill. Then the lead cards are picked.
+  (docs/design/eras.md). Then the hands refill. Then the era's event happens, if it has one (September 11, for Era 2).
+  Then the lead cards are picked.
 - **The first hand.** There is no separate deal. The first era's cards start in the shuffled draw pile, and the
   refill at the start of turn 1 deals each side its first hand.
 - **When the draw pile runs out** while a side still needs cards, the discard pile is shuffled to become the new

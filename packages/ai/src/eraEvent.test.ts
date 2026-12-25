@@ -1,11 +1,13 @@
 // Every level of the computer player answers an era's event (#1106): points to place in a few countries while no card is
-// in play and nobody played what is running. The event is a test one, on the six-region map with the real deck.
+// in play and nobody played what is running. A test event asks both sides a question too; September 11 is the real one.
+// Both run on the six-region map with the real deck.
 import { ERA_1_CARDS, FIRST_DECK_RULESET, FIRST_DECK_SCENARIO, scenarioSetup } from "@terminal-dusk/content/first-deck";
 import { SIX_REGION_MAP_SCENARIO } from "@terminal-dusk/content";
-import { createGame, seedHash } from "@terminal-dusk/engine";
+import { createGame, seedHash, viewFor } from "@terminal-dusk/engine";
 import type { AnswerValue, PlayerView, Ruleset, Setup, Side, Step } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { easyAnswer } from "./easy.ts";
+import { guessHidden } from "./guess.ts";
 import { hardAnswer } from "./hard.ts";
 import { mediumAnswer } from "./medium.ts";
 import { seededRandom } from "./random.ts";
@@ -38,11 +40,16 @@ const effect: Step[] = [
   },
 ];
 
-/** The first deck's game cut to two turns of two plays a side, its second era on turn 2 with the test event. */
-function eventGame(seed: number): { rules: Ruleset; start: TestState } {
+/** The first deck's rules with the test event beside the game's own. */
+const TEST_RULES: Ruleset = {
+  ...FIRST_DECK_RULESET,
+  eraEvents: [...FIRST_DECK_RULESET.eraEvents!, { id: "test-event", era: "era-2", effect }],
+};
+
+/** The first deck's game cut to two turns of two plays a side, its second era on turn 2 with `event`. */
+function eventGame(seed: number, event = "test-event", rules = TEST_RULES): { rules: Ruleset; start: TestState } {
   const scenario = scenarioSetup(FIRST_DECK_SCENARIO);
   const second = scenario.eras![0]!;
-  const rules: Ruleset = { ...FIRST_DECK_RULESET, eraEvents: [{ id: "test-event", era: second.era, effect }] };
   const name = `ai-era-event-${seed}`;
   const setup: Setup = {
     seedHash: seedHash(name),
@@ -51,7 +58,7 @@ function eventGame(seed: number): { rules: Ruleset; start: TestState } {
     ...scenario,
     turns: 2,
     playsPerTurn: 2,
-    eras: [{ ...second, turn: 2, eraEvent: "test-event" }],
+    eras: [{ ...second, turn: 2, eraEvent: event }],
     map: scenarioSetup(SIX_REGION_MAP_SCENARIO).map!,
   };
   const made = createGame(rules, setup, name);
@@ -97,4 +104,48 @@ describe("the computer player in an era's event", () => {
     },
     WHOLE_GAMES_MS,
   );
+});
+
+const SEPTEMBER = "e2-neu-002";
+const FOUR = ["afghanistan", "pakistan", "iraq", "saudi-arabia"];
+
+describe("the computer player and September 11 2001", () => {
+  it.each(LEVELS)(
+    "%s places for both sides, the one that goes first and the one that goes second, in its four countries",
+    (_name, answerWith, weights) => {
+      const order: Side[] = [];
+      const placed: Record<Side, string[]> = { lio: [], sae: [] };
+      const { rules, start } = eventGame(2, SEPTEMBER, FIRST_DECK_RULESET);
+      const final = playEasy(rules, start, weights as never, seededRandom(2), {
+        answerWith,
+        applied: (before, _after, _events, answer) => {
+          if (before.public.eraEvent !== SEPTEMBER || !("value" in answer)) return;
+          if (answer.value.kind !== "placeInfluence") throw new Error(`the event asked for ${answer.value.kind}`);
+          if (order.at(-1) !== answer.side) order.push(answer.side);
+          placed[answer.side].push(answer.value.country);
+        },
+      });
+      expect(final.public.status.kind).toBe("over");
+      expect([...order].sort()).toEqual(["lio", "sae"]);
+      for (const side of ["lio", "sae"] as const) {
+        for (const country of placed[side]) expect(FOUR).toContain(country);
+      }
+    },
+    WHOLE_GAMES_MS,
+  );
+
+  it("never guesses September 11 2001 as a card in the rival's hand or the draw pile: it is no card", () => {
+    const { rules, start } = eventGame(3, SEPTEMBER, FIRST_DECK_RULESET);
+    let guessed = 0;
+    playEasy(rules, start, EASY_WEIGHTS, seededRandom(3), {
+      applied: (_before, after) => {
+        if (after.public.turn < 2 || after.public.status.kind !== "active") return;
+        for (const side of ["lio", "sae"] as const) {
+          const guess = guessHidden(rules, viewFor(after, side), side, seededRandom(++guessed));
+          expect([...guess.opponent.hand, ...guess.secret.deck]).not.toContain(SEPTEMBER);
+        }
+      },
+    });
+    expect(guessed).toBeGreaterThan(0);
+  });
 });

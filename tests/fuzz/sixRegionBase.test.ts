@@ -1,8 +1,9 @@
 // The shipped base game (#1139): random games and Easy-against-random games of the host's six-region config, set up as
 // the app starts a real game (the first deck, the six-region map with its Credibility, opening and era-scoring cap).
 // playGame runs every fuzz check on every step (hard rules 1, 3, 4 and 5 among them); on top, each step's Credibility
-// and cap (baseGameChecks.ts) and each game's opening (openingChecks.ts) are checked. The suite fails unless random
-// play reaches each rule: gaps, both sides short at once, a scoring held at the cap, and both bid winners.
+// and cap (baseGameChecks.ts), each game's opening (openingChecks.ts) and the event that opens Era 2 (september.ts) are
+// checked. The suite fails unless random play reaches each rule: gaps, both sides short at once, a scoring held at the
+// cap, both bid winners and September 11.
 import { FIRST_DECK_RULESET } from "@terminal-dusk/content/first-deck";
 import { sixRegionMapConfig } from "@terminal-dusk/host/first-deck";
 import { seedHash } from "@terminal-dusk/engine";
@@ -16,6 +17,7 @@ import { checkOpening, noOpeningSeen } from "./openingChecks.ts";
 import { easyChooser, gameCount, playGame, randomChooser } from "./play.ts";
 import type { Chooser, Played } from "./play.ts";
 import { seededRng } from "./random.ts";
+import { checkSeptember, noSeptemberSeen } from "./september.ts";
 
 // tests/ has no Node type definitions; this is the one Node global the suite reads.
 declare const process: { readonly env: Readonly<Record<string, string | undefined>> };
@@ -90,10 +92,12 @@ describe("random games of the shipped base game on the six-region map", () => {
       expect(map.scoring?.maxMove).toBe(10);
       const seen = noBaseGameSeen();
       const opening = noOpeningSeen();
+      const september = noSeptemberSeen();
       for (let game = 1; game <= GAMES; game++) {
         const { played, steps } = withSteps((watch) => playBaseGame(game, watch));
         checkGameSteps(game, steps, seen);
         checkOpening(map.opening!, steps, opening);
+        checkSeptember(steps, september);
         expect(played.final.public.status.kind).toBe("over");
       }
       // Random play reaches each rule: gaps, both sides short at one turn's end, a side short but excused (#1140), a
@@ -108,6 +112,8 @@ describe("random games of the shipped base game on the six-region map", () => {
       expect(seen.capped).toBeGreaterThan(0);
       expect(opening.winners.lio).toBeGreaterThan(0);
       expect(opening.winners.sae).toBeGreaterThan(0);
+      expect(september.started).toBeGreaterThan(0);
+      expect(september.asked).toBeGreaterThan(0);
     },
     Math.max(300_000, GAMES * 5000),
   );

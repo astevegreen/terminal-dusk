@@ -1,13 +1,26 @@
 // #917: every card's short player text (text.playerText) says what its effect does and nothing it does not: the same
 // sides, amounts, branches and Escalation moves, in deck-plan.md's "Player-text guidelines". The rules text stays the
-// authority. It covers every card in packages/content/cards: Era 1, 2, 3 and the future cards.
+// authority. It covers every card in packages/content/cards: Era 1, 2, 3 and the future cards, and the eras' events,
+// whose rules text is what a player reads when the event has no shorter playerText.
 import { readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Card } from "./era1.ts";
+import { ERA_EVENTS } from "./eraEvents.ts";
 import { FIRST_DECK_CARDS } from "./firstDeckRules.ts";
 import { POINTS_SAID, SWING_ONLY } from "./test/spendWords.ts";
 
-const DONE: readonly Card[] = FIRST_DECK_CARDS;
+/** Each event as the checks read a card: its words are its player text, or its rules text without one. */
+const EVENTS: readonly Card[] = ERA_EVENTS.map((event) => ({
+  ...event,
+  ops: 1,
+  affiliation: "neutral" as const,
+  text: { ...event.text, playerText: event.text.playerText ?? event.text.rules },
+}));
+
+const DONE: readonly Card[] = [...FIRST_DECK_CARDS, ...EVENTS];
+
+/** Texts whose one amount carries its other value in a bracket: "gets 3 points (4 if ... is lasting) for placing". */
+const BRACKETED_AMOUNT: readonly string[] = ["e2-neu-002"];
 
 /** How many card files packages/content/cards holds, in all its era folders. */
 const cardFiles = (): number => {
@@ -75,7 +88,7 @@ const SHORT_FORM: readonly string[] = ["e2-sae-002", "e3-neu-001", "e3-neu-002",
 
 describe("the cards' player text (#917)", () => {
   it("every card of the eras done so far has one", () => {
-    expect(DONE).toHaveLength(cardFiles());
+    expect(FIRST_DECK_CARDS).toHaveLength(cardFiles());
     for (const card of DONE) expect(card.text.playerText, card.id).toBeTruthy();
   });
 
@@ -85,6 +98,7 @@ describe("the cards' player text (#917)", () => {
   // different branches, the text says it once for all of them; those repeats are listed here per card, so that a card
   // whose text or effect changes is looked at again.
   const SAID_ONCE_FOR_MORE: Readonly<Record<string, readonly number[]>> = {
+    "e2-neu-002": [3, 3, 3, 4, 4, 4], // one spend of 3, or 4, for each side, whichever of them is behind
     "e1-neu-002": [1], // "Refuse: that side gets 1 point to use", for either side
     "e1-neu-004": [1, 1], // "Refuse: that side gets 1 point", for either side, alone or both
     "e1-neu-008": [3, 3], // the same committed and refused spends for either side
@@ -166,7 +180,8 @@ describe("the cards' player text (#917)", () => {
       // Outside a swing, "extra" and "fewer" have no use, and points say what they are for.
       const spends = withoutSwings(card);
       expect(spends, card.id).not.toMatch(SWING_ONLY);
-      const bare = /\bgets \d+ (?!(?:more )?points? (?:to use|for placing influence)\b)/.test(spends);
+      const read = BRACKETED_AMOUNT.includes(card.id) ? spends.replace(/ \(\d+ if [^)]* is lasting\)/, "") : spends;
+      const bare = /\bgets \d+ (?!(?:more )?points? (?:to use|for placing influence)\b)/.test(read);
       expect(bare, card.id).toBe(SHORT_FORM.includes(card.id));
       // One point is used as the player likes; two or more go on one action.
       for (const [, amount, one] of spends.matchAll(/\bgets (\d+) (?:more )?points? to use( on one action)?/g)) {
@@ -319,7 +334,9 @@ describe("the cards' player text (#917)", () => {
       // "LIO adds 2 influence in Poland and gets 2 points": one side does both, with no other side named between.
       const addsAndGets = /\b(LIO|SAE) adds (?:(?!LIO|SAE)[^.;:])*? and gets \d+ (?:more )?points?\b/g;
       for (const m of spends.matchAll(addsAndGets)) named.add(m[1]!);
-      if (/each side gets \d+ point/.test(spends)) ["LIO", "SAE"].forEach((side) => named.add(side));
+      // The event's order between the two sides stands between the words: "each side, ... (SAE if level), gets".
+      const both = /each side(?: gets|, the one behind on the score first \(SAE if level\), gets) \d+ point/;
+      if (both.test(spends)) ["LIO", "SAE"].forEach((side) => named.add(side));
       expect([...named].sort(), card.id).toEqual([...spenders].sort());
     }
   });

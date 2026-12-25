@@ -225,7 +225,7 @@ on scoring's numbers and the map; its tech race links are below.
     Invasion of Iraq, North Korean Nuclear Test, Chinese Anti-Satellite Test (Era 2); Annexation of Crimea,
     Full-Scale Invasion, Hypersonics on Parade (Era 3).
   - **Lower:** Oslo Accords, Test Ban Treaty, Srebrenica and Dayton (Era 1); Libya Disarms,
-    India-US Nuclear Deal (Era 2).
+    India-US Nuclear Deal (Era 2). September 11, the event that starts Era 2 and no card, lowers it too.
   - **Either way:** Korean Nuclear Crisis (Era 1) lowers it if LIO makes the deal and raises it if not.
   - **The arms-control cards** move it as part of their choice: Test Ban Treaty lowers it by 1 only if both sides
     ratify; ABM Treaty Withdrawal keeps its points and raises it by 1 only if LIO leaves the treaty.

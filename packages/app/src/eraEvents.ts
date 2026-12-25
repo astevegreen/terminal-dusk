@@ -1,13 +1,14 @@
 // The events that happen by themselves when an era starts (#1106), as the screen reads them: their words, by id.
-// Display data only; the rules run them. None ships yet (September 11 comes with Era 2's first batch), so no real game
-// can meet one; a test gives its own through the context.
+// Display data only; the rules run them. The list is the game's own (content, by way of the host); a test may give its
+// own through the context.
 import type { CardId, EraId, GameEvent } from "@terminal-dusk/engine";
+import { firstDeckEraEvents } from "@terminal-dusk/host/first-deck";
 import { createContext } from "react";
 import { eraClock } from "./displayText.ts";
 
 export type EraEventCard = { id: CardId; era: EraId; name: string; text: string; history: string };
 
-export const FIRST_DECK_ERA_EVENTS: readonly EraEventCard[] = [];
+export const FIRST_DECK_ERA_EVENTS: readonly EraEventCard[] = firstDeckEraEvents;
 
 export const EraEventsContext = createContext(FIRST_DECK_ERA_EVENTS);
 

@@ -11,11 +11,12 @@ cards, and it wins where this file differs. This file describes the deck as it p
 
 - [overhaul.md](overhaul.md): the card overhaul's answers, new roster and rules (24 Dec 2026)
 - [overhaul-era-1.md](overhaul-era-1.md): the overhaul's Era 1 approval, yardstick and points tally; all 29 cards are built
-- [overhaul-era-2.md](overhaul-era-2.md): the overhaul's 29 Era 2 cards and September 11, approved and not built yet
+- [overhaul-era-2.md](overhaul-era-2.md): the overhaul's 29 Era 2 cards, approved and not built yet, and September 11,
+  built as the event that starts the era
 - [overhaul-era-3.md](overhaul-era-3.md): the overhaul's 31 Era 3 cards, approved and not built yet
 - [overhaul-future.md](overhaul-future.md): the overhaul's six future cards, approved and not built yet
 - [era-1.md](era-1.md): 29 cards, 1991 to 9/11
-- [era-2.md](era-2.md): 30 cards, 9/11 to the 2008 crash
+- [era-2.md](era-2.md): 29 cards and September 11 as the event that starts the era, 9/11 to the 2008 crash
 - [era-3.md](era-3.md): 31 cards, 2008 to 2025, plus 6 optional roles-only "future" cards (2025-2027)
 - [name-swap.md](name-swap.md): every real name in card text and a neutral replacement
 - [progress.md](progress.md): stage tracker
@@ -25,10 +26,10 @@ cards, and it wins where this file differs. This file describes the deck as it p
 | Era                          | LIO    | SAE    | Neutral | Total                                |
 | ---------------------------- | ------ | ------ | ------- | ------------------------------------ |
 | Era 1 (1991-2001)            | 10     | 10     | 9       | 29                                   |
-| Era 2 (2001-2008)            | 11     | 11     | 8       | 30                                   |
+| Era 2 (2001-2008)            | 11     | 11     | 7       | 29                                   |
 | Era 3 (2008-2025)            | 11     | 12     | 8       | 31                                   |
 | Future (2025-2027, optional) | 2      | 2      | 2       | 6                                    |
-| **All**                      | **34** | **35** | **27**  | **96** (90 without the future cards) |
+| **All**                      | **34** | **35** | **26**  | **95** (89 without the future cards) |
 
 The plan had 13 / 13 / 8 per era (108 cards). The owner then removed 18 cards whose Notion rows they had trashed,
 because the events were not well known or significant enough (Owner question 8). Their ids stay unused, so the
@@ -81,7 +82,7 @@ After the owner removed 18 cards, added five LIO cards (Owner question 52) and r
 | Era   | LIO     | SAE     | Neutral |
 | ----- | ------- | ------- | ------- |
 | Era 1 | 1/5/3/1 | 1/5/3/1 | 2/6/1/0 |
-| Era 2 | 3/5/2/1 | 3/5/2/1 | 3/4/1/0 |
+| Era 2 | 3/5/2/1 | 3/5/2/1 | 2/4/1/0 |
 | Era 3 | 2/7/1/1 | 3/5/3/1 | 2/5/1/0 |
 
 Era 3 LIO lost its Ops 4 card when Sanctions Wall was removed. The owner chose to add a new one (Owner question 51):
@@ -161,7 +162,7 @@ A limit only narrows: the side still needs reach to place, and a closed region s
 realignment. Points that nothing open can take are lost and the card goes on. An Ops swing changes these points like
 any other event points.
 
-An era's event (#1106; none in a game yet) happens by itself when its era starts, and nobody plays it. Its points go to
+An era's event (#1106; September 11 opens Era 2) happens by itself when its era starts, and nobody plays it. Its points go to
 both sides, the one behind on the score first, and with the score level by the rule for lead cards of equal Ops. Only such
 an event may ask who goes first:
 
@@ -275,7 +276,7 @@ Counts in this section are the plan's, from before the owner removed 18 cards; t
   Crimea, Syria, AUKUS, Private Constellation, Migration 2015.
   Some hand the _rival_ the turn-end point (Petrocaribe): good now, a cost later, the "hold or dump" decision.
 - Early cards / openers (event only, best as the secret lead card): ISS, Article 5,
-  Montes, Munich Speech, September 11, Fall of Kabul, Neptune Spear.
+  Montes, Munich Speech, Fall of Kabul, Neptune Spear.
 - Gambles with a real downside: 16 cards draw a Contingency card and 15 of them can score for the rival.
 - Splits that divide the sides: 38 cards ask a yes/no; 11 ask both sides at once (Asian crisis, Test Ban, Kyoto,
   SARS, Arab Spring, COVID-19 and others), where the stag-hunt shape of the Test Ban Treaty is the purest.
@@ -400,7 +401,8 @@ answer follows the question as **Answered**.
     ([overhaul.md](overhaul.md)).
 11. **9/11 and the 2008 crash.** Both are cards (neutral Ops 1 September 11; SAE Ops 2 Global Financial Crisis)
     and both open an era. If you prefer era-opening events instead, cut them and those era counts drop by one.
-    **Answered:** keep both as cards.
+    **Answered:** keep both as cards. **Changed** (owner, 24 Dec 2026): September 11 is no longer a card; it happens by
+    itself when Era 2 starts ([overhaul.md](overhaul.md)).
 12. **Real names, legal.** Living people named in text: Putin, Snowden, Assad, Ames, Montes. Also named: Hariri (killed 2005), Litvinenko (died 2006), Hanssen (died 2023), Primakov (died 2015). Companies:
     Huawei, SpaceX/Starlink, Netscape, Apple, Nvidia, DeepSeek, COSCO, Citigroup, Morgan Stanley, Lehman Brothers,
     WikiLeaks. All in [name-swap.md](name-swap.md) with replacements. The owner chose to keep the Huawei mention in
@@ -514,7 +516,7 @@ answer follows the question as **Answered**.
     on turn 4 (the last of the placeholder 4) in their own `eras` entry and live in `cards/future/` with ids `ef-...`.
     Say where they should really go, or whether they should be built at all (question 18). **Answered:** keep them (question 18); the arrival turn is set with the turn count (question 30).
 39. **Era 3 enters on turn 3.** A placeholder like Era 2's turn 2 (question 37). **Answered:** set with the turn count (question 30).
-40. **Ruleset size.** The first-deck ruleset now holds 96 cards, future cards included (100 before the last Era 1 batch took four out, #1106; 90 until the owner added October 7 and Gaza, question 14; 91 until the five LIO cards of question 52). An owner who drops the optional
+40. **Ruleset size.** The first-deck ruleset now holds 95 cards, future cards included (96 until September 11 became an era event; 100 before the last Era 1 batch took four out, #1106; 90 until the owner added October 7 and Gaza, question 14; 91 until the five LIO cards of question 52). An owner who drops the optional
     cards removes `futureFiles.ts`, its `eras` entry and one line in `firstDeckRules.ts`; nothing else depends on them.
 41. **Era 3 cards still dormant in the AI game.** Same cause as question 34: hands never refill, so no Era 3 or future
     card is ever played in the practice game. They are built, tested and loaded. **Answered by question 27:** fixed when hand refills are built.

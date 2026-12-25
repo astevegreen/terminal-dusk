@@ -1,7 +1,8 @@
 // The Codex (#1106), at 844x390 and 1280x800, from the home menu: every card of every era opens with nothing cut off
 // sideways, closed, with History open and with Full rules open; its controls are at least 44 px; the page itself never
-// scrolls; and the keyboard goes from the eras to the list to the card's History and Full rules. The home panel's
-// player is free, so the later eras carry the "Full Game" note.
+// scrolls; and the keyboard goes from the eras to the list to the card's History and Full rules. Era 2 also lists the
+// event that opens it, September 11, whose face shows its words and history at once. The home panel's player is free,
+// so the later eras carry the "Full Game" note.
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { shoot } from "./cardsPage.ts";
@@ -22,7 +23,7 @@ function measureEra(): { count: number; found: string[] } {
   const cards = [...document.querySelectorAll<HTMLButtonElement>(".codex-card")];
   const cut = (where: string): void => {
     for (const el of document.querySelectorAll<HTMLElement>(
-      ".codex-detail, .codex-face, .codex-face p, .codex-face summary, .codex-face .hand-card-name",
+      ".codex-detail, .codex-face, .codex-face p, .codex-face summary, .codex-face :is(.hand-card-name, h2, h3)",
     ))
       if (el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1) found.push(`${where}: ${el.className} is cut off`);
   };
@@ -31,6 +32,13 @@ function measureEra(): { count: number; found: string[] } {
     card.click();
     const name = card.getAttribute("aria-label")!;
     const face = document.querySelector(".codex-face")!;
+    const b = card.getBoundingClientRect();
+    if (b.height < 44 || card.scrollWidth > card.clientWidth + 1) found.push(`${name}: its list row does not fit`);
+    // An era's event has nothing to open: its words and history show at once.
+    if (face.querySelector(".era-event-face") !== null) {
+      cut(name);
+      continue;
+    }
     const history = face.querySelector<HTMLDetailsElement>(".card-history")!;
     const rules = face.querySelector<HTMLDetailsElement>(".card-rules-full")!;
     for (const [how, open] of [
@@ -46,8 +54,6 @@ function measureEra(): { count: number; found: string[] } {
         if (b.width < 44 || b.height < 44) found.push(`${name} (${how}): a summary is ${b.width}x${b.height}`);
       }
     }
-    const b = card.getBoundingClientRect();
-    if (b.height < 44 || card.scrollWidth > card.clientWidth + 1) found.push(`${name}: its list row does not fit`);
   }
   return { count: cards.length, found };
 }
@@ -76,6 +82,24 @@ test("every card can be read, with nothing cut off, and the screen itself never 
   await expect(page.locator(".codex-note")).toContainText("Full Game");
   await page.locator(".card-history > summary").click();
   await shoot(page, testInfo, 1106, "codex-era3");
+});
+
+test("September 11 2001 is listed under Era 2, with its words and history whole", async ({ page }, testInfo) => {
+  await openCodex(page);
+  await page.getByRole("radio", { name: ERAS[1]!, exact: true }).check();
+  await page.getByRole("button", { name: "September 11 2001, happens when Era 2 starts" }).click();
+  const face = page.locator(".codex-face");
+  await expect(face).toContainText("Happens when Era 2 starts");
+  await expect(face.locator(".era-event-name")).toHaveText("September 11 2001");
+  await expect(face.locator(".era-event-text")).toContainText("Era 2 starts. Escalation drops by 1");
+  await expect(face.locator(".era-event-text")).toContainText("Iraq and Saudi Arabia only.");
+  await expect(face.locator(".era-event-history")).toContainText("2,977 people were killed.");
+  expect(await face.evaluate((node) => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
+  // What does not fit at once is reached by scrolling the panel, never lost below the screen.
+  await face.locator(".era-event-history").scrollIntoViewIfNeeded();
+  await expect(face.locator(".era-event-history")).toBeInViewport({ ratio: 1 });
+  await expectNoPageScroll(page);
+  await shoot(page, testInfo, 1106, "codex-september-11");
 });
 
 test("the keyboard goes from the eras to the list, along it, and on to History and Full rules", async ({ page }) => {

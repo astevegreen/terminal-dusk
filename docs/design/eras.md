@@ -32,6 +32,14 @@ The base game runs from 1991 to 2025 in three eras, and always stops at 2025.
 
 - The new era's cards are shuffled into the **draw pile**: the cards not yet drawn.
 - The discard pile is **not** part of that shuffle and stays where it is.
+- Then both hands are filled, and after that the era's own event happens, if it has one, before the lead cards. Only
+  Era 2 has one.
+
+**When Era 2 starts** (owner, 24 Dec 2026). At the start of turn 4, shuffle Era 2's cards into the draw pile and fill
+both hands. Then September 11 happens: do what it says before you pick your lead cards. The side behind on the score
+places its points first. If the score is level, SAE does. Points a side can't place are lost. Nobody plays September 11.
+It is never in a hand or in the deck, and it happens once. A game that ends before Era 2 never has it. Its words and
+numbers: [cards/era-2.md](cards/era-2.md), "The event that starts Era 2".
 
 ## Optional scenario: 2025–2027
 

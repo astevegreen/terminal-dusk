@@ -10,5 +10,6 @@ export { FIRST_DECK_SCENARIO } from "./firstDeckScenario.ts";
 export { ERA_1_FREE_SCENARIO } from "./eraOneFreeScenario.ts";
 export { SCENARIO_2025_2027 } from "./scenario2025To2027.ts";
 export { ERA_CARDS_OF, ERA_NAMES, ERA_TITLES } from "./eraNames.ts";
+export { ERA_EVENTS } from "./eraEvents.ts";
 export { scenarioSetup } from "./scenario.ts";
 export { sideQuestions } from "../schema/sideQuestions.ts";

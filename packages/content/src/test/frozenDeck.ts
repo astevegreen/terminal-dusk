@@ -5,6 +5,7 @@
 // The map is not frozen: it comes from its own live file.
 import type { CardId, Ruleset } from "@terminal-dusk/engine";
 import { cardSchema } from "../../schema/card.ts";
+import type { EraEvent } from "../../schema/eraEvent.ts";
 import { scenarioSchema } from "../../schema/scenario.ts";
 import { cardDef } from "../era1.ts";
 import raw from "./frozenDeck.json" with { type: "json" };
@@ -14,6 +15,9 @@ export type { Card } from "../era1.ts";
 export { ERA_CARDS_OF, ERA_NAMES, ERA_TITLES } from "../eraNames.ts";
 export { scenarioSetup } from "../scenario.ts";
 export { sideQuestions } from "../../schema/sideQuestions.ts";
+
+/** The frozen deck has no era event: September 11 was still one of its cards. */
+export const ERA_EVENTS: readonly EraEvent[] = [];
 
 export const FIRST_DECK_CARDS = raw.cards.map((card) => cardSchema.parse(card));
 const ofEra = (era: string) => FIRST_DECK_CARDS.filter((card) => card.era === era);
