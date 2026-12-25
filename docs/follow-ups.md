@@ -308,3 +308,8 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   Kyrgyzstan spends (`e2-lio-015.test.ts`), Olympic Summer's one-per-country limit when LIO plays it
   (`e2-sae-003.test.ts`), and Iraq's informant draw when LIO plays it (`e2-sae-001.test.ts`). [25 Dec 2026, #1322,
   agy's notes]
+- The card tests of Chip Chokepoint, COVID-19, Paris Agreement and October 7's 1-point spend (`e3-lio-006`,
+  `e3-neu-002`, `e3-neu-003`, `e3-neu-009`) show a place-only spend only by its count, so dropping `placeOnly` is
+  caught by the shared wording checks alone. [25 Dec 2026, #1324, agy's notes]
+- `assets/prompts/era-2.md` and `era-3.md` still have prompts for cards that left the deck (for example `e2-sae-002`
+  and `e3-lio-011`). [25 Dec 2026, card overhaul]
