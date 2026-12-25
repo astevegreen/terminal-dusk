@@ -4,115 +4,33 @@
   "ops": 3,
   "affiliation": "sae",
   "effect": [
+    { "op": "removeInfluence", "side": "lio", "country": "crimea", "amount": 1 },
     {
       "op": "if",
-      "cond": {
-        "op": "has",
-        "marker": "hollow assurance"
-      },
-      "then": [
-        {
-          "op": "if",
-          "cond": {
-            "op": "playedBy",
-            "side": "lio"
-          },
-          "then": [
-            {
-              "op": "spendPoints",
-              "side": "sae",
-              "amount": 3
-            }
-          ],
-          "else": [
-            {
-              "op": "spendPoints",
-              "side": "sae",
-              "amount": 4
-            }
-          ]
-        }
-      ],
+      "cond": { "op": "has", "marker": "hollow assurance" },
+      "then": [{ "op": "addInfluence", "side": "sae", "country": "crimea", "amount": 3 }],
       "else": [
         {
           "op": "if",
-          "cond": {
-            "op": "has",
-            "marker": "precedent set"
-          },
-          "then": [
-            {
-              "op": "if",
-              "cond": {
-                "op": "playedBy",
-                "side": "lio"
-              },
-              "then": [
-                {
-                  "op": "spendPoints",
-                  "side": "sae",
-                  "amount": 3
-                }
-              ],
-              "else": [
-                {
-                  "op": "spendPoints",
-                  "side": "sae",
-                  "amount": 4
-                }
-              ]
-            }
-          ],
-          "else": [
-            {
-              "op": "if",
-              "cond": {
-                "op": "playedBy",
-                "side": "lio"
-              },
-              "then": [
-                {
-                  "op": "spendPoints",
-                  "side": "sae",
-                  "amount": 2
-                }
-              ],
-              "else": [
-                {
-                  "op": "spendPoints",
-                  "side": "sae",
-                  "amount": 3
-                }
-              ]
-            }
-          ]
+          "cond": { "op": "has", "marker": "precedent set" },
+          "then": [{ "op": "addInfluence", "side": "sae", "country": "crimea", "amount": 3 }],
+          "else": [{ "op": "addInfluence", "side": "sae", "country": "crimea", "amount": 2 }]
         }
       ]
     },
     {
-      "op": "trigger",
-      "hook": "turnEnd",
-      "do": [
-        {
-          "op": "spendPoints",
-          "side": "lio",
-          "amount": 1
-        }
-      ],
-      "duration": {
-        "kind": "turnEnd"
-      }
-    },
-    {
-      "op": "escalate",
-      "by": 1
+      "op": "spendPoints",
+      "side": "sae",
+      "amount": 2,
+      "in": { "regions": ["eastern-europe-central-asia"] },
+      "placeOnly": true
     }
   ],
   "text": {
-    "name": "Annexation of Crimea",
-    "rules": "If Hollow assurance or Precedent set (or both) is lasting, SAE spends 4 points on one action, or 3 if LIO played this card; otherwise, SAE spends 3 points on one action, or 2 if LIO played this card. At the end of this turn, LIO spends 1 point placing influence. Raise Escalation by 1.",
-    "playerText": "SAE gets 3 points to use on one action (2 when LIO plays this); if Hollow assurance or Precedent set is lasting, 4 points (3 when LIO plays this). At the end of the turn, LIO gets 1 point for placing influence. Escalation rises by 1.",
-    "history": "Russian forces took control of Crimea in late February 2014; after a referendum on 16 March 2014 Russia annexed the peninsula on 18 March, and the UN General Assembly declared the referendum invalid on 27 March 2014.",
+    "name": "Annexation of Crimea 2014",
+    "rules": "Remove 1 LIO influence from Crimea. If Hollow assurance or Precedent set (or both) is lasting, add 3 SAE influence in Crimea; otherwise, add 2 SAE influence in Crimea. SAE spends 2 points placing influence in Eastern Europe and Central Asia.",
+    "playerText": "LIO loses 1 influence in Crimea, and SAE adds 2 there (3 if Hollow assurance or Precedent set is lasting). Then SAE gets 2 points for placing influence in Eastern Europe and Central Asia.",
+    "history": "Russian forces took control of Crimea in late February 2014. After a referendum on 16 March Russia annexed it on 18 March. The UN General Assembly declared the referendum invalid, and the United States and the European Union imposed sanctions.",
     "art": "art/e3-sae-003"
   }
 }
