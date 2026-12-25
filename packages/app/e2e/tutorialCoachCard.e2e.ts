@@ -110,9 +110,7 @@ for (const screen of screens) {
       const now = await shownNow(page);
       if (!seen.has(now) && (await coach(page).locator(".coaching-text").isVisible())) {
         seen.add(now);
-        console.log(`STEP ${step} ${now.slice(0, 90)} ${Date.now()} ${found.length}`);
         await checkStep(page, now.slice(0, 70), found);
-        console.log(`FOUND ${step} ${JSON.stringify(found.slice(-30).map((f) => f.slice(f.indexOf(": "))))}`);
       }
       await answerOnce(page);
     }

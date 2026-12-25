@@ -99,6 +99,17 @@ describe("what is a new screen, placed at once", () => {
     run(16);
     expect(searches.count).toBe(2);
   });
+
+  it("is the card in play folding to its tab (#1106)", () => {
+    rects.set("card", [8, 150, 524, 184]);
+    add("card", "game-lifted");
+    run(0);
+    document.querySelector(".game-lifted")!.setAttribute("hidden", "");
+    rects.set("tab", [8, 290, 190, 48]);
+    add("tab", "game-played-tab");
+    run(16);
+    expect(searches.count).toBe(2);
+  });
 });
 
 describe("what is a pan, placed only once the map holds still", () => {

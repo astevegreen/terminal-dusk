@@ -45,6 +45,14 @@ const underThePanel = (page: Page): Promise<string[]> =>
     );
   });
 
+/** A card that scrolls inside, so its buttons or text are cut off (the card's face never needs to). */
+const cardScrolls = (page: Page): Promise<string[]> =>
+  page.evaluate(() =>
+    [...document.querySelectorAll(".game-lifted:not([hidden])")]
+      .filter((card) => card.scrollHeight > card.clientHeight + 1)
+      .map((card) => `the card scrolls inside: ${card.scrollHeight - card.clientHeight} px more`),
+  );
+
 /**
  * Whether the middle of a glowing country lies under the panel although there is a place for a panel that would cover
  * none. A map full of glowing countries can leave no such place on a phone, and then the coach has to lie over some.
@@ -79,23 +87,31 @@ export const coveredNow = async (page: Page): Promise<string[]> => [
   ...(await overThePanel(page)),
   ...(await underThePanel(page)),
   ...(await overAGlow(page)),
+  ...(await cardScrolls(page)),
 ];
 
-/** With the coach put away by OK, what of the card cannot be tapped (History, Full rules); then opens it again. */
+/**
+ * With the coach put away by OK, what of the open card cannot be tapped (History, Full rules, both of which every card
+ * has here) and whether the "Coach" tab can be; then opens the coach again. OK may bring the next words at once, so it
+ * is pressed until the panel folds.
+ */
 export async function coveredAfterOk(page: Page): Promise<string[]> {
   const coach = page.locator(".tutorial-coach");
-  await coach.getByRole("button", { name: "OK", exact: true }).dispatchEvent("click");
-  await settled(page);
-  const hidden = await page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>(".game-lifted summary, .tutorial-coach-tab")]
-      .filter((el) => el.getClientRects().length > 0)
-      .filter((el) => {
-        const r = el.getBoundingClientRect();
-        return !el.contains(document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2));
-      })
-      .map((el) => `cannot be tapped: ${el.textContent ?? ""}`),
-  );
-  // OK may bring the next words at once, with no tab to open.
+  for (let i = 0; i < 4 && (await coach.getAttribute("data-folded")) !== "true"; i++) {
+    await coach.getByRole("button", { name: "OK", exact: true }).dispatchEvent("click");
+    await settled(page);
+  }
+  const hidden = await page.evaluate(() => {
+    if (document.querySelector('.tutorial-coach[data-folded="true"]') === null) return ["OK never folds the coach"];
+    const summaries = [...document.querySelectorAll<HTMLElement>(".game-lifted:not([hidden]) summary")];
+    const wanted = [...summaries, document.querySelector<HTMLElement>(".tutorial-coach-tab")!];
+    const tappable = (el: HTMLElement): boolean => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && el.contains(document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2));
+    };
+    const lost = wanted.filter((el) => !tappable(el)).map((el) => `cannot be tapped: ${el.textContent ?? ""}`);
+    return summaries.length < 2 ? [...lost, "the open card has no History and Full rules"] : lost;
+  });
   const tab = coach.getByRole("button", { name: "Coach", exact: true });
   if (await tab.isVisible()) await tab.dispatchEvent("click");
   await settled(page);

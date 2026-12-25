@@ -94,7 +94,8 @@ const screenOf = (page: ParentNode, piece: TutorialPiece | null): string =>
   JSON.stringify([
     piece,
     viewOf(page),
-    [GLOWING, NOTES, CARDS].map((selector) => page.querySelectorAll(selector).length),
+    // Each kind of card on its own: the card in play giving way to its tab is a new screen too.
+    [GLOWING, NOTES, ...CARDS.split(", ")].map((selector) => page.querySelectorAll(selector).length),
   ]);
 
 const middleOf = (box: Box): Box => {
