@@ -143,6 +143,26 @@ const ROWS: readonly (readonly [string, Side, string, string])[] = [
     "Lower Escalation by 1, then SAE spends 1 point placing influence.",
     "Add 3 SAE influence in Iran, then LIO spends 1 point placing influence.",
   ],
+  // The Leaks has its own labels: its rules text's "no" part reads stiffly on a button (#1106).
+  [
+    "e3-sae-005",
+    "lio",
+    "SAE spends 2 points placing influence.",
+    "SAE sees your hand, LIO loses 1 influence in Germany, and SAE adds 2 influence in Brazil.",
+  ],
+  [
+    "e3-sae-009",
+    "sae",
+    "Add 3 SAE influence in South Africa.",
+    "Add 2 SAE influence in Brazil, then add 1 SAE influence in India.",
+  ],
+  [
+    "e3-sae-013",
+    "lio",
+    "Add 3 LIO influence in Greece, then SAE spends 1 point placing influence.",
+    "LIO spends 1 point on actions.",
+  ],
+  ["e3-neu-008", "sae", "Move the score track 1 step towards SAE.", "SAE spends 1 point on actions."],
 ];
 
 /** The line without its "(you)" and "(your rival)" marks. */

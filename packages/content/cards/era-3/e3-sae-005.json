@@ -20,6 +20,10 @@
     "name": "The Leaks 2010-13",
     "rules": "LIO chooses: Rein in the surveillance? If yes, SAE spends 2 points placing influence; if no, LIO's hand is shown to SAE, then remove 1 LIO influence from Germany, then add 2 SAE influence in Brazil.",
     "playerText": "LIO chooses whether to rein in its surveillance. Yes: SAE gets 2 points for placing influence. No: SAE sees LIO's hand, LIO loses 1 influence in Germany, and SAE adds 2 in Brazil.",
+    "answers": {
+      "yes": "{rival} spends 2 points placing influence.",
+      "no": "{rival} sees {side}'s hand, {side} loses 1 influence in Germany, and {rival} adds 2 influence in Brazil."
+    },
     "history": "From 28 November 2010 a website published US diplomatic cables. In June 2013 a former contractor exposed large US surveillance programmes. Reports that the leaders of Germany and Brazil had been spied on caused anger, and Brazil's president called off a state visit.",
     "art": "art/e3-sae-005"
   }
