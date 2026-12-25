@@ -130,4 +130,32 @@ describe.each(["lio", "sae"] as const)("the recap when new lead cards are shown 
     await playOut();
     expect(recap()).toBe(told);
   });
+
+  it("goes when a tap skips the lead cards and stops at a hand shown after them", async () => {
+    const [lead, asks] = ownLead(await withRecap(viewer));
+    const rival = other(viewer);
+    const hand: GameEvent = {
+      kind: "handRevealed",
+      visibility: viewer,
+      side: rival,
+      cards: ["c3"],
+      publicForm: { kind: "handRevealedHidden", visibility: "public", side: rival, cards: 1 },
+    };
+    await render(screenAt(speedAt("normal"), lead));
+    await render(screenAt(speedAt("normal"), { ...asks, events: [hand, ...asks.events] }));
+    await tap(page.querySelector('[data-testid="move-skip"]'));
+    await wait(0);
+    expect(line()).not.toBeNull();
+    expect(recap()).toBeNull();
+  });
+
+  it("does not bring the old recap back when the developer's hot-seat view changes sides", async () => {
+    const from = await withRecap(viewer);
+    const old = recap()!;
+    const [lead, asks] = ownLead(from);
+    await render(screenAt(speedAt("instant"), asks, { recent: [lead] }));
+    // Test mode hands the same screen the same step, seen by the other side.
+    await render(screenAt(speedAt("instant"), { ...asks, viewer: other(viewer), events: asks.events }));
+    expect(recap() ?? "").not.toContain(old);
+  });
 });
