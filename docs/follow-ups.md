@@ -84,6 +84,8 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   lead cards may lose the rival's placements [25 Dec 2026, card overhaul; read, not reproduced]; and online, one poll
   that brings the player's last action, a turn-end reaction of the rival's that fired in the poll before and an era's
   scoring loses that reaction's placement (`ONLINE_UNTOLD`, `recapEveryMove.test.ts`). [25 Dec 2026, #1106, a test]
+- In Test mode's hot-seat, a side switched to is told only the last step of the other side's play: it has been sent none
+  of the frames before (`setViewer`, `packages/app/src/testMode/session.ts`). [25 Dec 2026, #1106, review]
 - Test Ban Treaty's answer lines never say "(worth N now)" for its point spent at once when a modifier is in force:
   `SPEND` (`packages/app/src/answerLines.ts:29`) takes "placing influence" to mean a turn-end spend.
   [25 Dec 2026, card overhaul]

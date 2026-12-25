@@ -232,9 +232,13 @@ function trimmed(state: MoveState, options: MoveOptions): MoveState {
 /** A newer copy of the newest step (the same seq) in place of the one held. */
 function replaced(state: MoveState, frame: Frame): MoveState {
   const last = state.queue.at(-1);
-  // The developer's view can change sides on one step: what was to be told to the other side is dropped.
-  if (last === undefined)
-    return { ...state, shown: frame, earlier: frame.viewer === state.shown.viewer ? state.earlier : [] };
+  if (last === undefined) {
+    if (frame.viewer === state.shown.viewer) return { ...state, shown: frame };
+    // The developer's view changed sides on one step: the other side is told from this step, as after a reload, and
+    // nothing held for the first side is kept, its frames least of all for "Show again".
+    const { trail, earlier, telling, ownPlay, spend, move } = start(frame);
+    return { ...state, shown: frame, trail, earlier, telling, ownPlay, spend, move };
+  }
   return { ...state, queue: [...state.queue.slice(0, -1), { ...last, frame }] };
 }
 

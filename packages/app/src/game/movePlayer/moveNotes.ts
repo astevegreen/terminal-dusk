@@ -1,6 +1,6 @@
 // What the move player gives the screen besides the beat (#892): the recap of the rival's move, and the log
 // line whose countries the map outlines. Kept out of MovePlayer.tsx to keep it short.
-import type { CountryId } from "@terminal-dusk/engine";
+import type { CountryId, Viewer } from "@terminal-dusk/engine";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { eraText, mapNames } from "../../displayText.ts";
 import type { Label } from "../../displayText.ts";
@@ -27,9 +27,9 @@ function rivalPlaying(state: MoveState): boolean {
   return by === undefined ? !ownPlayAfter(state.ownPlay, frame) : by !== frame.viewer;
 }
 
-/** A recap, which telling it is of (MoveState.telling), and the newest lead cards shown when it was told
- *  (MoveState.leadsAt). */
-type Recap = { lines: readonly string[]; telling: number; key: string; leadsAt: number | null };
+/** A recap, who it was told to, which telling it is of (MoveState.telling), and the newest lead cards shown when it was
+ *  told (MoveState.leadsAt). */
+type Recap = { lines: readonly string[]; viewer: Viewer; telling: number; key: string; leadsAt: number | null };
 
 /** The lines of `recap` that the viewer has not tapped away: a telling that grows does not bring back those closed. */
 export function unclosed(recap: Recap, closed: Recap | null): readonly string[] {
@@ -52,14 +52,17 @@ export function useMoveSummary(state: MoveState, replay: (() => void) | null, la
     if (hidden) return null;
     const lines = recapLines(state, label);
     if (lines === null) return null;
-    return { lines, telling, key: `${telling} ${lines.join(" ")}`, leadsAt: state.leadsAt };
+    const key = `${telling} ${lines.join(" ")}`;
+    return { lines, viewer: state.shown.viewer, telling, key, leadsAt: state.leadsAt };
   }, [hidden, state, telling, label]);
   const [last, setLast] = useState<Recap | null>(null);
   const [closed, setClosed] = useState<Recap | null>(null);
   // Set while drawing, only when they differ, so nothing waits for an effect (see useLogOutline).
   // Newer lead cards than the recap's: the rival has moved again, even when its lead leaves nothing to tell. The screen
   // need not have stood still on the frame that showed them.
-  const kept = live ?? (last?.leadsAt === state.leadsAt ? last : null);
+  // The developer's view can change sides under the same screen: the other side's recap is not this side's to read.
+  const still = last?.viewer === state.shown.viewer && last.leadsAt === state.leadsAt ? last : null;
+  const kept = live ?? still;
   if (kept?.key !== last?.key) setLast(kept);
   const recap = rivalPlays || state.walk ? null : kept;
   const again = live === null || move === null ? null : replay;
