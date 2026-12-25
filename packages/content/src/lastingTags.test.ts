@@ -23,7 +23,6 @@ const lastingTags = (): string[] =>
 /** Tags nothing reads yet, each with the Era 2 card that will: the list empties as Era 2 is built (#1106). */
 const WAITING_FOR_ERA_2: Readonly<Record<string, string>> = {
   "e1-lio-015 Kosovo War": "e2-sae-011", // Munich Speech
-  "e1-sae-014 Korean Crisis": "e2-sae-007", // North Korean Nuclear Test
 };
 
 describe("the first deck's lasting tags", () => {
@@ -78,7 +77,8 @@ describe("the first deck's lasting tags", () => {
       expect([...new Set(said)].sort(), card.id).toEqual([...new Set(tested)].sort());
       checks += tested.length;
     }
-    expect(checks).toBe(15); // e3-sae-003 checks two; September 11 and Fall of the Taliban read Embassy Bombings
+    // e3-sae-003 and Russia-Georgia War check two each; September 11 and Fall of the Taliban read Embassy Bombings.
+    expect(checks).toBe(18);
   });
 
   // Decision (architect), #919: a plain marker would log a label the card no longer names, so no card has one.

@@ -85,6 +85,12 @@ const ERA_2_LINES: readonly (readonly [string, string, string])[] = [
     "SAE's hand is shown to LIO, then LIO spends 1 point on actions, then SAE spends 1 point on actions.",
     "Nothing happens.",
   ],
+  ["e2-sae-014", "Add 2 LIO influence in Georgia.", "Add 1 LIO influence in Poland."],
+  [
+    "e2-sae-015",
+    "Add 2 LIO influence in Nigeria, then add 1 SAE influence in South Africa.",
+    "LIO spends 1 point placing influence.",
+  ],
   [
     "e2-sae-005",
     "For the rest of this turn, each spend by SAE is worth 1 less (never below 1).",

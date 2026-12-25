@@ -45,6 +45,7 @@ export const REMOVED_CARDS: readonly string[] = [
   "e2-lio-005",
   "e2-sae-006",
   "e2-sae-009",
+  "e2-sae-010", // Peace Mission 2005: out of the overhauled deck (#1106)
   "e3-lio-004",
   "e3-lio-005",
   "e3-lio-007",
@@ -70,6 +71,9 @@ export const ADDED_CARDS: readonly string[] = [
   "e1-neu-009", // Srebrenica and Dayton
   "e1-neu-010", // South Africa Votes
   "e1-neu-011", // Embassy Bombings
+  // And the new Era 2 cards (#1106):
+  "e2-sae-014", // Russia-Georgia War
+  "e2-sae-015", // China Goes to Africa
 ];
 
 /**
