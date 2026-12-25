@@ -27,9 +27,27 @@ const card = (effect: Step[], rules: string, playerText: string): Texts => ({
   text: { rules, playerText },
 });
 
+/**
+ * Words in one card's approved player text (#1106) that stand for the form the check reads: each is read as that form,
+ * on that card only, and the card must still say it.
+ */
+const READ_AS: Readonly<Record<string, readonly [said: string, read: string]>> = {
+  "e2-sae-012": ["LIO also loses 1 influence there", "LIO loses 1 influence there"],
+};
+const asRead = (c: (typeof FIRST_DECK_CARDS)[number]): Texts => {
+  const [said, read] = READ_AS[c.id] ?? ["", ""];
+  return { ...c, text: { ...c.text, playerText: c.text.playerText?.replace(said, read) } };
+};
+
 describe("the words of a fixed change of influence", () => {
+  it("reads one card's approved words in another form only where the card says them", () => {
+    for (const [id, [said]] of Object.entries(READ_AS)) {
+      expect(FIRST_DECK_CARDS.find((c) => c.id === id)?.text.playerText, id).toContain(said);
+    }
+  });
+
   it("every card of the game says each change its effect makes, and no other", () => {
-    for (const c of FIRST_DECK_CARDS) expect(wrongFixed(c), c.id).toEqual([]);
+    for (const c of FIRST_DECK_CARDS) expect(wrongFixed(asRead(c)), c.id).toEqual([]);
   });
 
   it("every era's event says each change its effect makes, in the words a player reads", () => {

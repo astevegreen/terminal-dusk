@@ -85,6 +85,22 @@ const ERA_2_LINES: readonly (readonly [string, string, string])[] = [
     "SAE's hand is shown to LIO, then LIO spends 1 point on actions, then SAE spends 1 point on actions.",
     "Nothing happens.",
   ],
+  [
+    "e2-sae-001",
+    "Draw from LIO's Contingency deck, then if the result is 4 or more, LIO spends 1 point on actions; otherwise, move the score track 2 steps towards SAE.",
+    "SAE spends 1 point on actions.",
+  ],
+  ["e2-sae-011", "Move the score track 1 step towards SAE.", "SAE spends 1 point on actions."],
+  [
+    "e2-lio-010",
+    "LIO spends 1 point placing influence, then lower Escalation by 1.",
+    "Move the score track 1 step towards LIO.",
+  ],
+  [
+    "e2-lio-015",
+    "SAE spends 3 points placing influence in Georgia, Ukraine or Kyrgyzstan, then move the score track 1 step towards LIO.",
+    "SAE spends 1 point placing influence.",
+  ],
   ["e2-sae-014", "Add 2 LIO influence in Georgia.", "Add 1 LIO influence in Poland."],
   [
     "e2-sae-015",

@@ -50,7 +50,30 @@ const stepListsIn = (value: unknown): Record<string, unknown>[][] => {
 };
 
 const stepsOf = (card: Card, op: string) => objectsIn(card.effect).filter((step) => step.op === op);
-const text = (card: Card): string => card.text.playerText ?? "";
+
+/**
+ * Words in one card's approved player text (#1106) that stand for the form the checks below read: each is read as that
+ * form, on that card only, and the card must still say it.
+ */
+const READ_AS: Readonly<Record<string, readonly (readonly [said: string, read: string])[]>> = {
+  "e2-sae-001": [
+    ["LIO: trust the informant?", "LIO chooses whether to trust the informant."],
+    ["3 points to use (2 when LIO plays this)", "3 points to use on one action (2 when LIO plays this)"],
+  ],
+  "e2-sae-003": [
+    [
+      "4 points (3 when LIO plays this) for placing influence",
+      "4 points for placing influence (3 when LIO plays this)",
+    ],
+  ],
+  "e2-lio-015": [
+    [", then gets 3 points", " and gets 3 points"],
+    ["3 points to place in the same way", "3 points for placing influence in the same way"],
+  ],
+};
+
+const text = (card: Card): string =>
+  (READ_AS[card.id] ?? []).reduce((words, [said, read]) => words.replace(said, read), card.text.playerText ?? "");
 const capitalised = (label: string) => label.charAt(0).toUpperCase() + label.slice(1);
 
 /** How many times each value occurs, as sorted "value x count" pairs: a multiset, so a second spend of one size counts. */
@@ -91,9 +114,16 @@ const SCORE_BY_PLAYER = /(score moves \d+ towards (?:LIO|SAE)) \(\d+ when (?:LIO
 
 /** Long cards that say "gets 1 point" without "to use", to stay within 280 characters (owner, 24 Dec 2026). SARS says
  * it of the side that did not hide the outbreak: "A side that didn't gets 1 point." */
-const SHORT_FORM: readonly string[] = ["e2-neu-003", "e2-sae-002", "e3-neu-001", "e3-neu-002", "e3-neu-008"];
+const SHORT_FORM: readonly string[] = ["e2-neu-003", "e2-sae-001", "e3-neu-001", "e3-neu-002", "e3-neu-008"];
 
 describe("the cards' player text (#917)", () => {
+  it("reads one card's approved words in another form only where the card says them", () => {
+    for (const [id, forms] of Object.entries(READ_AS)) {
+      const card = DONE.find((c) => c.id === id);
+      for (const [said] of forms) expect(card?.text.playerText, id).toContain(said);
+    }
+  });
+
   it("every card of the eras done so far has one", () => {
     expect(FIRST_DECK_CARDS).toHaveLength(cardFiles());
     for (const card of DONE) expect(card.text.playerText, card.id).toBeTruthy();

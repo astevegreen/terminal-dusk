@@ -1,6 +1,5 @@
 // The lasting tags of the first deck (#202, owner 21 Oct): the tags a later card reads are recorded for the rest of
-// the game; every other marker stays a one-turn marker. The new Era 1 cards (#1106) also record tags that Era 2 cards
-// will read once Era 2 is rebuilt.
+// the game; every other marker stays a one-turn marker.
 import { describe, expect, it } from "vitest";
 import { ERA_EVENTS } from "./eraEvents.ts";
 import { FIRST_DECK_CARDS } from "./firstDeckRules.ts";
@@ -20,23 +19,8 @@ const lastingTags = (): string[] =>
       .map((step) => `${card.id} ${String(step.label)}`),
   );
 
-/** Tags nothing reads yet, each with the Era 2 card that will: the list empties as Era 2 is built (#1106). */
-const WAITING_FOR_ERA_2: Readonly<Record<string, string>> = {
-  "e1-lio-015 Kosovo War": "e2-sae-011", // Munich Speech
-};
-
 describe("the first deck's lasting tags", () => {
-  it("are still waiting for Era 2 only while the card that will read them does not", () => {
-    for (const [line, reader] of Object.entries(WAITING_FOR_ERA_2)) {
-      const label = line.slice(line.indexOf(" ") + 1);
-      const card = FIRST_DECK_CARDS.find((c) => c.id === reader);
-      expect(card, reader).toBeDefined();
-      const reads = objectsIn(card!.effect).some((step) => step.op === "has" && step.marker === label);
-      expect(reads, `${reader} reads ${label}: take it off the waiting list`).toBe(false);
-    }
-  });
-
-  it("are exactly the eight tags a later card reads and those waiting for Era 2, each set by its own card", () => {
+  it("are exactly these twelve, each set by its own card", () => {
     expect(lastingTags()).toEqual([
       "e1-lio-001 union founded",
       "e1-lio-002 hollow assurance",
