@@ -86,6 +86,17 @@ describe("scenario2025To2027Config on a given map", () => {
     const swapped = changed(["future"], (c) => [...dropFirst(c), other]);
     expect(() => scenario2025To2027Config(swapped)).toThrow(REFUSAL);
   });
+  it("refuses a list for the older future cards that is not Era 3's, and takes one that is", () => {
+    // The turn 10 entry's own list (#1106); no shipped map holds it yet.
+    const early = (countries: (era3: string[]) => string[]) => {
+      const map = sixRegion();
+      const era3 = map.battlegrounds.find((b) => b.era === "era-3")!.countries;
+      const list = { era: "future-early", countries: countries(era3) };
+      return { ...map, battlegrounds: [...map.battlegrounds, list] };
+    };
+    expect(() => scenario2025To2027Config(early(dropFirst))).toThrow(REFUSAL);
+    expect(() => scenario2025To2027Config(early((era3) => era3.toReversed()))).not.toThrow();
+  });
   it("refuses a map with no future list or no Era 3 list", () => {
     for (const era of ["future", "era-3"]) {
       expect(() => scenario2025To2027Config(without(era)), era).toThrow(REFUSAL);
