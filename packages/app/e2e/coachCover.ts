@@ -45,19 +45,33 @@ const underThePanel = (page: Page): Promise<string[]> =>
     );
   });
 
-/** Whether the middle of a glowing country lies under the panel. */
+/**
+ * Whether the middle of a glowing country lies under the panel although there is a place for a panel that would cover
+ * none. A map full of glowing countries can leave no such place on a phone, and then the coach has to lie over some.
+ */
 const overAGlow = (page: Page): Promise<string[]> =>
   page.evaluate(() => {
-    const box = document.querySelector(".tutorial-coach")!.getBoundingClientRect();
-    const under = [...document.querySelectorAll('.dm-marker[data-pick="glow"], .map-badge[data-pick="glow"]')].some(
-      (el) => {
-        const r = el.getBoundingClientRect();
-        const x = (r.left + r.right) / 2;
-        const y = (r.top + r.bottom) / 2;
-        return r.width > 0 && x > box.left && x < box.right && y > box.top && y < box.bottom;
-      },
+    const shown = (selector: string): DOMRect[] =>
+      [...document.querySelectorAll(selector)].map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0);
+    const glows = shown('.dm-marker[data-pick="glow"], .map-badge[data-pick="glow"]').map(
+      (r) => new DOMRect((r.left + r.right) / 2, (r.top + r.bottom) / 2),
     );
-    return under ? ["coach over a glowing country"] : [];
+    const meets = (a: DOMRect, b: DOMRect): boolean =>
+      a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+    const holds = (box: DOMRect): boolean =>
+      glows.some((g) => g.x > box.left && g.x < box.right && g.y > box.top && g.y < box.bottom);
+    if (!holds(document.querySelector(".tutorial-coach")!.getBoundingClientRect())) return [];
+    const top = Math.max(...shown(".game-top, .game-prompt").map((r) => r.bottom)) + 4;
+    const bottom = Math.min(innerHeight, ...shown(".game-bottom, .game-banner").map((r) => r.top)) - 4;
+    const keep = shown('.dm-tools, .dm-header, .lasting-chip, .move-summary, .game-lifted, [data-testid="played-tab"]');
+    // The shortest panel the coach takes beside its piece (coachPlace.ts, MIN_BESIDE), at every spot on an 8 px grid.
+    for (let y = top; y + 120 <= bottom; y += 8) {
+      for (let x = 4; x + 300 <= innerWidth - 4; x += 8) {
+        const spot = new DOMRect(x, y, 300, 120);
+        if (!holds(spot) && !keep.some((box) => meets(spot, box))) return ["coach over a glowing country"];
+      }
+    }
+    return [];
   });
 
 /** Everything wrong on the screen now, in words. */
