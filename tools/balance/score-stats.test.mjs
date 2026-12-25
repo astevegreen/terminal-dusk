@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { balanceConfig } from "./config.mjs";
 import { numbersError, applyNumbers } from "./numbers.mjs";
 import { scenarioConfig } from "./config.mjs";
-import { crisesIn, crisisMoves, playBalanceGame, trackEndCause } from "./play.mjs";
+import { cardMoves, crisesIn, crisisMoves, playBalanceGame, trackEndCause } from "./play.mjs";
 import { capHeldBack, howEnded, scoreNumbers, scoreSummary } from "./score-stats.mjs";
 import { runBalance } from "./run.mjs";
 import { formatText } from "./report.mjs";
@@ -120,6 +120,12 @@ test("numbers can give the map scoring, and refuse scoring that does not fit", (
     [{ scoring: scoring(20, 0, { present: -1, ahead: 3, all: 5 }) }, /present amount .* whole number from 0 up/],
   ];
   for (const [numbers, reason] of cases) assert.match(numbersError(numbers, map) ?? "fits", reason);
+});
+
+test("a card's move of the track counts towards the side it helped, and no other move does (#1106)", () => {
+  const moved = (from, to, source) => ({ kind: "scoreChanged", from, to, source });
+  assert.equal(cardMoves([moved(0, 2, "a"), moved(2, -1, "b")]), -1, "2 towards SAE, then 3 towards LIO");
+  assert.equal(cardMoves([moved(0, 5), { kind: "regionScored", region: "x", lio: 2, sae: 0 }]), 0);
 });
 
 test("each escalation crisis moves the track towards the rival of the side that caused it (#910)", () => {
