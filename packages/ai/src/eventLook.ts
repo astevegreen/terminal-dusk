@@ -217,7 +217,7 @@ export function eventLook(
   const looked: DecisionKind[] = ["playCardAs", "extraPlay", "yesNo", "rivalEventOrder"];
   if (decision === null || !looked.includes(decision.kind) || start.public.map?.scoring === undefined) return null;
   const reactions = new Map<string, number>();
-  const fresh = (): Look => ({ ruleset, side, weights, start, left: MOST_TRIED, reactions });
+  const fresh = (): Look => ({ ruleset, side, weights, start, left: MOST_TRIED, reactions, known: new WeakMap() });
   const before = standing(fresh(), start);
   if (decision.simultaneousGroup !== undefined) {
     const { values, reply } = pairValues(fresh(), withBothAsked(start, decision), 1);
@@ -248,6 +248,6 @@ export function winToCome(
 ): number {
   const pub = start.public;
   if (pub.turn !== pub.turns || pub.playsMade < 2 * pub.playsPerTurn) return 0;
-  const look: Look = { ruleset, side, weights, start, left: MOST_TRIED, reactions: null };
+  const look: Look = { ruleset, side, weights, start, left: MOST_TRIED, reactions: null, known: new WeakMap() };
   return valueOf(look, start, side, [answer], 1) > CRISIS_ON_BOARD ? WIN_TO_COME : 0;
 }

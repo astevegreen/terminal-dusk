@@ -1,7 +1,7 @@
 // The influence rules (docs/design/map-and-points.md, "Influence"): who controls a country, whether a side may
 // place one influence there and at what cost, and adding and removing influence, which always stops at 0.
 // controller and placementCost read only the public state, so the app and AI can call them on a view.
-import { isRegionClosed } from "./closedRegions.ts";
+import { closedRegions } from "./closedRegions.ts";
 import { otherSide, SIDES } from "./types.ts";
 import type { Country, CountryId, GameState, InfluenceEntry, PublicState, Side } from "./types.ts";
 
@@ -104,7 +104,19 @@ export function placementCost(state: PublicState, side: Side, country: CountryId
  * null. A play that spends points on placing fixes this list when it starts (owner, 26 Oct, #315 option a).
  */
 export function reachable(state: PublicState, side: Side): CountryId[] {
-  return (state.map?.countries ?? []).map((c) => c.id).filter((id) => placementCost(state, side, id) !== null);
+  const { map, influence } = state;
+  if (map === undefined || influence === undefined) return [];
+  const known = map.countries.filter((c, at) => entryOf(influence, c.id, at) !== undefined);
+  if (state.opening !== undefined) {
+    const list = state.opening.countries[side];
+    return known.map((c) => c.id).filter((id) => list.includes(id));
+  }
+  const present = new Set(influence.filter((e) => e[side] > 0).map((e) => e.country));
+  const home = map.homeBox[side];
+  // The same reach as placementCost's, read in one pass: every action menu asks for the whole map.
+  const reach = (c: Country): boolean =>
+    present.has(c.id) || c.neighbours.some((id) => present.has(id)) || home.includes(c.id);
+  return known.filter(reach).map((c) => c.id);
 }
 
 /**
@@ -119,10 +131,19 @@ export function affordable(
   points: number,
   flatCost = false,
 ): CountryId[] {
-  return countries.filter((id) => {
-    const found = lookup(state, id);
-    return found !== null && costOf(found, side, flatCost) <= points;
-  });
+  return countries.filter((id) => canAfford(state, side, id, points, flatCost));
+}
+
+/** Whether `side` can still afford one influence in `country` with `points` left: what `affordable` asks of each. */
+export function canAfford(
+  state: PublicState,
+  side: Side,
+  country: CountryId,
+  points: number,
+  flatCost = false,
+): boolean {
+  const found = lookup(state, country);
+  return found !== null && costOf(found, side, flatCost) <= points;
 }
 
 /**
@@ -132,9 +153,10 @@ export function affordable(
  */
 export function realignTargets(state: PublicState, side: Side): CountryId[] {
   const rival = otherSide(side);
+  const closed = closedRegions(state);
   const open = (id: CountryId): boolean => {
     const region = lookup(state, id)?.def.region;
-    return region !== undefined && !isRegionClosed(state, region);
+    return region !== undefined && !closed.includes(region);
   };
   return (state.influence ?? []).filter((e) => e[rival] > 0 && open(e.country)).map((e) => e.country);
 }

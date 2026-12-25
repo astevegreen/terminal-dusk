@@ -33,7 +33,8 @@ type Guessed = ReturnType<typeof reconstruct>;
  * points (place, realign) is worth the best next answer `depth` steps on. A credibility gap the answer runs into at the
  * turn's end costs gapCost, and one it leaves `side` heading for costs credibilityRisk (credibility.ts, #1151).
  * Each Contingency draw the answer makes past the `fixed` ones is weighed over the numbers left (laterDraws.ts), not
- * taken from the guess's order: a realignment's draws, and a card in play's draw after the action.
+ * taken from the guess's order: a realignment's draws, and a card in play's draw after the action. `known`: what the
+ * rules made of `answer` in `state`, when that has been worked out already.
  */
 function afterValue(
   ruleset: Ruleset,
@@ -43,17 +44,20 @@ function afterValue(
   weights: MediumWeights,
   depth: number,
   fixed: Fixed = {},
+  known?: ReturnType<typeof apply>,
 ): number {
   const pending = pendingFor(state, side);
   if (pending === null) return 0;
-  const applied = apply(ruleset, state, { decisionId: pending.id, side, value: answer });
+  const applied = known ?? apply(ruleset, state, { decisionId: pending.id, side, value: answer });
   if (!applied.ok) return -Infinity;
   const deck = unfixedDraw(applied.value.events, fixed);
   if (deck !== null) {
     const at = fixed[deck] ?? 0;
     const set = { ...fixed, [deck]: at + 1 };
+    // The branch that keeps the guess's own order is this very state, so what the answer does there is known.
+    const same = (b: Guessed) => (b === state ? applied : undefined);
     return drawBranches(state, deck, at).reduce(
-      (sum, b) => sum + b.weight * afterValue(ruleset, b.state, side, answer, weights, depth, set),
+      (sum, b) => sum + b.weight * afterValue(ruleset, b.state, side, answer, weights, depth, set, same(b.state)),
       0,
     );
   }
@@ -95,25 +99,32 @@ function afterValue(
 
 const ATTEMPT: AnswerValue = { kind: "chooseAction", action: "techRace" };
 
+/** One way the first draw from a side's own deck can go: the guessed state with its number on top, and its chance. */
+type Drawn = { state: Guessed; weight: number };
+
+/** The ways the first draw from `side`'s own Contingency deck can go (techRace.ts), the same for every such action. */
+function drawnStates(view: PlayerView, hidden: HiddenPart, side: Side): Drawn[] {
+  return drawVariants(view, hidden, side).map((v) => ({
+    state: reconstruct(v.view ?? view, v.hidden),
+    weight: v.weight,
+  }));
+}
+
 /**
  * What `answer`, an action that draws from `side`'s own Contingency deck, is worth: the board each number left in that
- * deck would leave drawn first (techRace.ts), weighted by its share, looking `depth` answers on (afterValue). So the
- * odds are the public ones, not one guessed order of the deck (A4, #1164).
+ * deck would leave drawn first (`drawn`, from drawnStates), weighted by its share, looking `depth` answers on
+ * (afterValue). So the odds are the public ones, not one guessed order of the deck (A4, #1164).
  */
 function drawnValue(
   ruleset: Ruleset,
-  view: PlayerView,
-  hidden: HiddenPart,
+  drawn: readonly Drawn[],
   side: Side,
   answer: AnswerValue,
   weights: MediumWeights,
   depth: number,
 ): number {
-  return drawVariants(view, hidden, side).reduce(
-    (sum, v) =>
-      sum +
-      v.weight *
-        afterValue(ruleset, reconstruct(v.view ?? view, v.hidden), side, answer, weights, depth, { [side]: 1 }),
+  return drawn.reduce(
+    (sum, d) => sum + d.weight * afterValue(ruleset, d.state, side, answer, weights, depth, { [side]: 1 }),
     0,
   );
 }
@@ -129,7 +140,7 @@ export function attemptValue(
   side: Side,
   weights: MediumWeights,
 ): number {
-  return drawnValue(ruleset, view, hidden, side, ATTEMPT, weights, 0);
+  return drawnValue(ruleset, drawnStates(view, hidden, side), side, ATTEMPT, weights, 0);
 }
 
 /**
@@ -179,16 +190,19 @@ export function scoredAnswers(
   let scale: Scale = "points";
   if (lead !== null) scale = "lead";
   else if (look !== null) scale = "look";
+  // Every intervention and the tech race attempt draw first from the same deck, so its draws are rebuilt once.
+  let drawn: Drawn[] | null = null;
+  const draws = (): Drawn[] => (drawn ??= drawnStates(view, hidden, side));
   const mayPass = legal.some((answer) => answer.kind === "pass");
   /** What an answer that names no card is worth, past its points: its look, its draws or the board it leaves. */
   const unnamed = (answer: AnswerValue): number => {
     if (look !== null || answer.kind === "pass") return 0;
     if (answer.kind !== "chooseAction") return afterValue(ruleset, state, side, answer, weights, 0);
     // An intervention draws from the side's own deck too: weigh every draw, not the one this guess put on top (A4).
-    if (answer.action === "intervene") return drawnValue(ruleset, view, hidden, side, answer, weights, 1);
+    if (answer.action === "intervene") return drawnValue(ruleset, draws(), side, answer, weights, 1);
     const after =
       answer.action === "techRace"
-        ? attemptValue(ruleset, view, hidden, side, weights)
+        ? drawnValue(ruleset, draws(), side, answer, weights, 0)
         : afterValue(ruleset, state, side, answer, weights, 1);
     // A value past a crisis's counts the game's end already.
     if ((weights.events ?? 0) === 0 || after > CRISIS_ON_BOARD) return after;
