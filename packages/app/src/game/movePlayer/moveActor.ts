@@ -114,6 +114,18 @@ export function ownPlayAfter(own: boolean, frame: Frame): boolean {
   return now || !events.some((event) => rivalMoved(event, viewer));
 }
 
+/**
+ * Whether a screen that opens on `frame` (a reload, another viewer) may be in the viewer's own play, before events say
+ * more (ownPlayAfter): not when the view names the rival as who played the card in play, or, where it names nobody (a
+ * card played for its points), when the game waits on the rival alone.
+ */
+export function openedInOwnPlay({ viewer, view }: Frame): boolean {
+  const { inPlayBy, pending } = view.public;
+  const player = inPlayBy[0];
+  if (player !== undefined && player !== null) return player === viewer;
+  return pending.length === 0 || pending.some((decision) => decision.side === viewer);
+}
+
 /** Whether `event` is an era's event starting (#1106), or a change it made itself, which no side did. */
 const ofEraEvent = (event: GameEvent): boolean =>
   event.kind === "eraEventStarted" || (madeByCard(event) && event.by === undefined);

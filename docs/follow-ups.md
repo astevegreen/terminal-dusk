@@ -79,15 +79,11 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 
 ## App, host and server
 
-- A rival's move that ends before the screen stands still on it is never told: `follow()`
-  (`packages/app/src/game/movePlayer/moveQueue.ts:97`) puts the next move in its place. It happens with reactions at a
-  turn's end just before the player's own, and with the rival's lead card resolving just before the player's.
-  [25 Dec 2026, #1301]
-- The summary of the rival's move can also miss or misname things (`movePlayer/moveSummary.ts`, `moveCause.ts`): a
-  rival's reaction that only changes influence or the score is left out in the frame that ends the player's action, as
-  may be a lead card of that kind when the rival's play comes in the next frame; a discard by the second lead card goes
-  under the first's name; and online, one frame running past an era's event into the lead cards may lose the rival's
-  placements. [25 Dec 2026, card overhaul; read, not reproduced]
+- The summary of the rival's move can also miss or misname things (`movePlayer/moveSummary.ts`, `recapStretches.ts`):
+  a discard by the second lead card goes under the first's name; online, one frame running past an era's event into the
+  lead cards may lose the rival's placements [25 Dec 2026, card overhaul; read, not reproduced]; and online, one poll
+  that brings the player's last action, a turn-end reaction of the rival's that fired in the poll before and an era's
+  scoring loses that reaction's placement (`ONLINE_UNTOLD`, `recapEveryMove.test.ts`). [25 Dec 2026, #1106, a test]
 - Test Ban Treaty's answer lines never say "(worth N now)" for its point spent at once when a modifier is in force:
   `SPEND` (`packages/app/src/answerLines.ts:29`) takes "placing influence" to mean a turn-end spend.
   [25 Dec 2026, card overhaul]

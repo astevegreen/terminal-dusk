@@ -53,10 +53,13 @@ export function follow(from: Following, frame: Frame): Following {
   // A move whose start was not seen (the screen opened on the frame before it) is recorded from the frame before.
   const start = { before: shown, spend: kept, ownPlay: own, frames: [] };
   const record = goesOn ? (move ?? start) : start;
+  // The stretches still to tell: the one before this frame joins them when this frame starts another.
+  let toTell = goesOn ? earlier : [];
+  if (goesOn && !same) toTell = [...earlier, { events: trail, ownPlay: own }];
   return {
     shown: frame,
     trail: same ? [...trail, ...frame.events] : moveEvents(frame, ownPlay),
-    earlier: goesOn ? (same ? earlier : [...earlier, { events: trail, ownPlay: own }]) : [],
+    earlier: toTell,
     telling: acted ? frame.seq : from.telling,
     spend,
     ownPlay,

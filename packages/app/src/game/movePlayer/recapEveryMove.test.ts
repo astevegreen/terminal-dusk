@@ -8,7 +8,7 @@ import type { Side } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { beforeAll, describe, expect, it } from "vitest";
 import { wholeGame } from "./test/recapGames.ts";
-import { miscounted, miscredited, owed, recapsOn, toldBy } from "./test/recapTally.ts";
+import { changedShownAgain, miscounted, miscredited, owed, recapsOn, toldBy } from "./test/recapTally.ts";
 import type { Screening } from "./test/recapTally.ts";
 
 const GAMES_MS = 120_000;
@@ -76,6 +76,22 @@ describe("every move of the rival's is told once, under the card that made it", 
           return miscounted({ must, may }, told).map((line) => `${name} from step ${frame.seq}: ${line}`);
         }),
       );
+      expect(wrong).toEqual([]);
+    },
+    GAMES_MS,
+  );
+
+  it(
+    'keeps the same lines through "Show again", also on a screen opened part way through a move',
+    () => {
+      const wrong = games.flatMap(({ name, frames }) => {
+        const opened = frames.flatMap((frame, from) => {
+          if (from === 0 || frame.decision !== null) return [];
+          const end = frames.findIndex((f, at) => at > from && f.decision !== null);
+          return changedShownAgain(frames.slice(from, end < 0 ? frames.length : end + 1));
+        });
+        return [...changedShownAgain(frames), ...opened].map((line) => `${name} ${line}`);
+      });
       expect(wrong).toEqual([]);
     },
     GAMES_MS,

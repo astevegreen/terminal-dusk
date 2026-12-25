@@ -149,7 +149,10 @@ function partsOf(trail: readonly GameEvent[], side: Side, names: GameNames, caus
   for (const event of trail) {
     const by = actedBy(event);
     // A card the viewer plays ends the part before it: what follows is not the rival's earlier card's.
-    if (event.kind === "cardPlayed" && by !== side) parts.push((now = part(null)));
+    if (event.kind === "cardPlayed" && by !== side) {
+      now = part(null);
+      parts.push(now);
+    }
     const theirs = by === undefined || by === side;
     const started = theirs || causes.has(event) ? startedBy(event, now, causes) : null;
     if (started !== null) parts.push(started);
@@ -187,7 +190,8 @@ function headOf({ played, reactions, cause, spent, passed, placed }: Part, side:
   const where = placedText(placed, names);
   const end = where === "" ? "." : `: ${where}.`;
   if (played !== null) return `${name} ${playedText(names.card(played.card), played.as, spent ?? undefined)}${end}`;
-  const reacted = reactions.map((r) => names.card(r.source));
+  // A card can have two reactions fire together: it is named once.
+  const reacted = [...new Set(reactions.map((r) => names.card(r.source)))];
   if (reacted.length === 1) return `${possessive(reacted[0]!)} reaction${end}`;
   if (reacted.length > 1) return `Reactions (${reacted.join(", ")})${end}`;
   if (cause?.kind === "unsure") return unsureText(name, spent, where);

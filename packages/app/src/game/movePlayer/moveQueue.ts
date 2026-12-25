@@ -8,7 +8,7 @@ import type { GameEvent, RegionId } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import type { Pace } from "../../audio/useEventSounds.tsx";
 import { beatOf, touchedCountries } from "../../eventPresentation.ts";
-import { actedBy, ownPlayAfter } from "./moveActor.ts";
+import { actedBy, ownPlayAfter, openedInOwnPlay, moveEvents } from "./moveActor.ts";
 import { follow, leadsAfter } from "./moveFollow.ts";
 import type { Following } from "./moveFollow.ts";
 import type { Stretch } from "./recapStretches.ts";
@@ -88,21 +88,24 @@ const NO_CUES: readonly GameEvent[] = [];
 export type MoveRecord = { before: Frame; spend: Spend | null; ownPlay: boolean; frames: readonly Frame[] };
 /** A screen's first frame: it shows at once and never plays. In the middle of an era's event (#1106), the frames after
  *  it wait for its panel, as for a walk; the move player closes a walk that never opens. */
-export const start = (frame: Frame): MoveState => ({
-  shown: frame,
-  shownFrom: 0,
-  queue: [],
-  at: 0,
-  walk: frame.view.public.eraEvent !== undefined,
-  spend: null,
-  trail: frame.events,
-  earlier: [],
-  telling: frame.seq,
-  ownPlay: ownPlayAfter(true, frame),
-  leadsAt: leadsAfter(null, frame),
-  move: null,
-  cues: NO_CUES,
-});
+export const start = (frame: Frame): MoveState => {
+  const ownPlay = ownPlayAfter(openedInOwnPlay(frame), frame);
+  return {
+    shown: frame,
+    shownFrom: 0,
+    queue: [],
+    at: 0,
+    walk: frame.view.public.eraEvent !== undefined,
+    spend: null,
+    trail: moveEvents(frame, ownPlay),
+    earlier: [],
+    telling: frame.seq,
+    ownPlay,
+    leadsAt: leadsAfter(null, frame),
+    move: null,
+    cues: NO_CUES,
+  };
+};
 
 /** True while a beat plays: frames wait, and no scoring walk is open. */
 export const playing = (state: MoveState): boolean => state.queue.length > 0 && !state.walk;
@@ -282,7 +285,7 @@ export function replayMove(state: MoveState, options: MoveOptions): MoveState {
     ownPlay: move.ownPlay,
     // The record is made again as the frames are handed on, so they are never added to it twice.
     move: null,
-    trail: move.before.events,
+    trail: moveEvents(move.before, move.ownPlay),
     earlier: [],
     cues: NO_CUES,
   };

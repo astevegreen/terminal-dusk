@@ -9,7 +9,7 @@ import { logLine } from "../../../eventPresentation.ts";
 import { actedBy, madeByCard } from "../moveActor.ts";
 import { causeIn } from "../moveCause.ts";
 import { recapLines } from "../moveNotes.ts";
-import { advance, playing, receive, skip, start, walkClosed } from "../moveQueue.ts";
+import { advance, playing, receive, replayMove, skip, start, walkClosed } from "../moveQueue.ts";
 import type { MoveOptions, MoveState } from "../moveQueue.ts";
 import { polled } from "./recapGames.ts";
 
@@ -52,6 +52,25 @@ export function recapsOn(frames: readonly Frame[], how: Screening): string[][] {
     if (lines !== null) told.set(state.telling, lines);
   }
   return [...told.values()];
+}
+
+/** Where "Show again" told other lines than the recap it was tapped on, on a screen that opened on `frames[0]`. */
+export function changedShownAgain(frames: readonly Frame[]): string[] {
+  const changed: string[] = [];
+  let state = start(frames[0]!);
+  for (const [at, frame] of frames.entries()) {
+    if (at === 0) continue;
+    state = receive(state, frame, options("watched"));
+    if (frame.decision === null && at !== frames.length - 1) continue;
+    state = settled(state, "watched");
+    const lines = recapLines(state, firstDeckCardName);
+    if (lines === null) continue;
+    state = settled(replayMove(state, options("watched")), "watched");
+    const again = recapLines(state, firstDeckCardName);
+    if (again?.join(" ") !== lines.join(" "))
+      changed.push(`step ${frame.seq}: ${lines.join(" ")} became ${again?.join(" ") ?? "nothing"}`);
+  }
+  return changed;
 }
 
 /** Countries and how much each got. */
@@ -105,19 +124,27 @@ export function owed(frames: readonly Frame[], rival: Side): Tally {
   return { must, may };
 }
 
-/** The card a rival's placement came from, as a recap's first line would name it: the reaction, lead card or card of the
- *  player's running in the frame before, or else the rival's card played last. */
+/** The card `event` places the rival's influence for: the one running before its frame, or else the rival's card played
+ *  last; null when `event` is no placement of the rival's. */
+function cardOfPlacement(event: GameEvent, rival: Side, running: string | null, played: string | null): string | null {
+  return event.kind === "influencePlaced" && event.side === rival ? (running ?? played) : null;
+}
+
+/** How much each card placed for the rival in each country, as a recap's first line would name the card: the reaction,
+ *  lead card or card of the player's running in the frame before, or else the rival's card played last. */
 function placedBy(frames: readonly Frame[], rival: Side): Sums {
   const placed: Sums = new Map();
   let played: string | null = null;
-  for (const [at, frame] of frames.entries()) {
+  let running: string | null = null;
+  for (const frame of frames) {
     const names = namesIn(frame);
     for (const event of frame.events) {
       if (event.kind === "cardPlayed") played = event.side === rival ? event.card : null;
-      if (at === 0 || event.kind !== "influencePlaced" || event.side !== rival) continue;
-      const card = causeIn(frames[at - 1]!)?.card ?? played;
-      if (card !== null) add(placed, `${names.card(card)}: ${names.country(event.country)}`);
+      const card = cardOfPlacement(event, rival, running, played);
+      if (card !== null && event.kind === "influencePlaced")
+        add(placed, `${names.card(card)}: ${names.country(event.country)}`);
     }
+    running = causeIn(frame)?.card ?? null;
   }
   return placed;
 }
