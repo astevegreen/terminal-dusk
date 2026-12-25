@@ -4,36 +4,38 @@
   "ops": 2,
   "affiliation": "neutral",
   "effect": [
+    { "op": "marker", "label": "programme revealed", "lasting": true },
+    { "op": "choose", "who": "both", "decision": { "kind": "yesNo" }, "bind": "v" },
     {
-      "op": "marker",
-      "label": "programme revealed",
-      "lasting": true
-    },
-    {
-      "op": "spendPoints",
-      "side": "sae",
-      "amount": 1
-    },
-    {
-      "op": "trigger",
-      "hook": "turnEnd",
-      "do": [
+      "op": "if",
+      "cond": { "op": "yes", "var": "v", "side": "lio" },
+      "then": [
         {
-          "op": "spendPoints",
-          "side": "lio",
-          "amount": 1
+          "op": "if",
+          "cond": { "op": "yes", "var": "v", "side": "sae" },
+          "then": [{ "op": "moveScore", "towards": "lio", "by": 1 }],
+          "else": [{ "op": "spendPoints", "side": "sae", "amount": 1 }]
         }
       ],
-      "duration": {
-        "kind": "turnEnd"
-      }
+      "else": [
+        {
+          "op": "if",
+          "cond": { "op": "yes", "var": "v", "side": "sae" },
+          "then": [{ "op": "addInfluence", "side": "sae", "country": "iran", "amount": 2 }],
+          "else": [{ "op": "addInfluence", "side": "lio", "country": "iran", "amount": 1 }]
+        }
+      ]
     }
   ],
   "text": {
-    "name": "Natanz Revealed",
-    "rules": "Lasting: Programme revealed. SAE spends 1 point on actions. At the end of this turn, LIO spends 1 point placing influence.",
-    "playerText": "SAE gets 1 point to use. At the end of the turn, LIO gets 1 point for placing influence. Lasting: Programme revealed.",
-    "history": "An Iranian opposition group publicised a secret uranium-enrichment site at Natanz in August 2002; Iran acknowledged the facility to the IAEA in February 2003.",
+    "name": "Natanz Revealed 2002",
+    "rules": "Lasting: Programme revealed. Each side chooses: Press on? If LIO says yes, (if SAE says yes, move the score track 1 step towards LIO; otherwise, SAE spends 1 point on actions); otherwise, (if SAE says yes, add 2 SAE influence in Iran; otherwise, add 1 LIO influence in Iran).",
+    "playerText": "Lasting: Programme revealed. Both sides secretly choose whether to press on. Both do: the score moves 1 towards LIO. Only LIO does: SAE gets 1 point to use. Only SAE does: SAE adds 2 influence in Iran. Neither does: LIO adds 1 influence in Iran.",
+    "answers": {
+      "yes": "If {rival} presses on too, the score moves 1 towards LIO. If not, SAE spends 1 point on actions when LIO pressed on alone, or adds 2 influence in Iran when SAE did.",
+      "no": "If {rival} presses on alone, SAE spends 1 point on actions when that is LIO, or adds 2 influence in Iran when that is SAE. If neither does, LIO adds 1 influence in Iran."
+    },
+    "history": "An Iranian opposition group exposed the secret enrichment site at Natanz in August 2002. Iran agreed with Britain, France and Germany to pause in October 2003, and started again in 2006. The UN Security Council's first sanctions followed in December 2006.",
     "art": "art/e2-neu-006"
   }
 }
