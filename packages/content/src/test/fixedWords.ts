@@ -11,6 +11,7 @@ import { nameOf } from "./spendWords.ts";
 export type FixedStep = Extract<Step, { op: "addInfluence" | "removeInfluence" }>;
 export type Texts = { id: string; effect: unknown; text: { rules: string; playerText?: string | undefined } };
 const SIDE = { lio: "LIO", sae: "SAE" } as const;
+type IfStep = Extract<Step, { op: "if" }>;
 
 /** Whether `step` is a fixed change of influence. */
 export const isFixed = (step: Step): step is FixedStep => step.op === "addInfluence" || step.op === "removeInfluence";
@@ -37,16 +38,42 @@ function withoutDrawBonus(effect: readonly Step[], playerText: string): string {
 }
 
 /**
+ * The changes and the player text without "(5 if Korean Crisis is lasting)" for each change the effect makes in another
+ * size under that tag: "adds 4 influence in North Korea (5 if ... is lasting)". The bracket then stands for the tag's
+ * step, so only the bracket's own side, country, amounts and tag pass.
+ */
+function withoutTaggedAmounts(effect: readonly Step[], playerText: string) {
+  const tagged = placedIn(effect, (step): step is IfStep => step.op === "if" && step.cond.op === "has");
+  let rest = playerText;
+  const said = new Set<Step>();
+  for (const { step } of tagged) {
+    const [then, otherwise] = [step.then[0], step.else?.[0]];
+    if (step.cond.op !== "has" || step.then.length !== 1 || step.else?.length !== 1) continue;
+    if (then?.op !== "addInfluence" || otherwise?.op !== "addInfluence") continue;
+    if (then.side !== otherwise.side || then.country !== otherwise.country) continue;
+    const plain = `adds ${otherwise.amount} influence in ${nameOf(then.country)}`;
+    const bracket = ` (${then.amount} if ${step.cond.marker} is lasting)`;
+    if (!rest.includes(plain + bracket)) continue;
+    rest = rest.replace(plain + bracket, plain);
+    said.add(then);
+  }
+  return { rest, said };
+}
+
+/**
  * What is wrong with `card`'s two texts: "rules: missing" or "player: missing" for each change of the effect a text
  * lacks, and "rules: false" or "player: false" once for a text that says one the effect lacks, or one that can't be read.
  */
 export function wrongFixed({ effect, text }: Texts): string[] {
   const placed = placedIn(effect as Step[], isFixed);
   const patterns = placed.map(({ step }) => rulesPattern(step));
-  const made = placed.map(({ step: { op, side, country, amount }, path }) => {
-    return { side, what: changeOf(nameOf(country), op === "addInfluence" ? amount : -amount), path };
-  });
-  const { said, unread } = changesSaid(withoutDrawBonus(effect as Step[], text.playerText ?? ""));
+  const bracketed = withoutTaggedAmounts(effect as Step[], text.playerText ?? "");
+  const made = placed
+    .filter(({ step }) => !bracketed.said.has(step))
+    .map(({ step: { op, side, country, amount }, path }) => {
+      return { side, what: changeOf(nameOf(country), op === "addInfluence" ? amount : -amount), path };
+    });
+  const { said, unread } = changesSaid(withoutDrawBonus(effect as Step[], bracketed.rest));
   return [
     ...wrongPhrases(text.rules, patterns, RULES_CLAIM).map((wrong) => `rules: ${wrong}`),
     ...wrongClaims(said, made, unread).map((wrong) => `player: ${wrong}`),
