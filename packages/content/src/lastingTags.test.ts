@@ -61,8 +61,9 @@ describe("the first deck's lasting tags", () => {
       expect([...new Set(said)].sort(), card.id).toEqual([...new Set(tested)].sort());
       checks += tested.length;
     }
-    // e3-sae-003 and Russia-Georgia War check two each; September 11 and Fall of the Taliban read Embassy Bombings.
-    expect(checks).toBe(18);
+    // e3-sae-003 and Russia-Georgia War check two each; September 11 and Fall of the Taliban read Embassy Bombings;
+    // Stuxnet and Iran Nuclear Deal read programme revealed.
+    expect(checks).toBe(19);
   });
 
   // Decision (architect), #919: a plain marker would log a label the card no longer names, so no card has one.

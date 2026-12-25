@@ -88,6 +88,14 @@ const TALIBAN: Step[] = [
   atLeast("d", 4, [add("lio", "alpha", 2)], [add("sae", "alpha", 2)]),
 ];
 
+/** Stuxnet (e3-lio-001) after LIO's draw: a lasting tag adds 1; 3 or more brings LIO influence and a point, otherwise SAE's. */
+const STUXNET: Step[] = [
+  { op: "if", cond: { op: "has", marker: "tag" }, then: [{ op: "addToNumber", var: "d", amount: 1 }] },
+  atLeast("d", 3, [add("lio", "alpha", 3), spend("lio", 1)], [spend("sae", 1)]),
+];
+/** Neptune Spear (e3-lio-002) after LIO's draw: 4 or more moves the score to LIO with a point, otherwise SAE adds. */
+const NEPTUNE: Step[] = [atLeast("d", 4, [score("lio", 1), spend("lio", 1)], [add("sae", "alpha", 2)])];
+
 const answers =
   (lio: boolean, sae: boolean) =>
   (name: string): VarValue | undefined =>
@@ -136,6 +144,14 @@ describe("oneIsBest: whether a 1 is at least as good for the side as any other n
     const tagged = copyJson(game());
     tagged.public.markers = ["tag"];
     expect(best(TALIBAN, "d", "lio", none, tagged)).toBe(false);
+  });
+
+  it("Stuxnet and Neptune Spear: a 1 is never LIO's best number, with programme revealed lasting or not", () => {
+    expect(best(STUXNET)).toBe(false);
+    const tagged = copyJson(game());
+    tagged.public.markers = ["tag"];
+    expect(best(STUXNET, "d", "lio", none, tagged)).toBe(false);
+    expect(best(NEPTUNE)).toBe(false);
   });
 
   it("it asks for the side whose redraw it is: for SAE, LIO's penalty on 3 or more makes a 1 not SAE's best", () => {

@@ -42,7 +42,8 @@ const asRead = (c: (typeof FIRST_DECK_CARDS)[number]): Texts => {
 
 /**
  * One card's approved sentences that say its changes under words of their own, which the check can't tie to a branch:
- * Natanz Revealed's "Only SAE does:" and "Neither does:", and Annexation of Crimea's two tags in one bracket (#1106).
+ * Natanz Revealed's "Only SAE does:" and "Neither does:", Annexation of Crimea's two tags in one bracket, and Iran
+ * Nuclear Deal's "3 (4 if ... is lasting)", which its effect makes as 3 and then 1 more (#1106).
  * Each comes with the changes it says, and the card's own tests play each branch.
  */
 const OWN_WORDS: Readonly<Record<string, { said: string; changes: Step[] }>> = {
@@ -56,6 +57,12 @@ const OWN_WORDS: Readonly<Record<string, { said: string; changes: Step[] }>> = {
     said:
       "LIO loses 1 influence in Crimea, and SAE adds 2 there " + "(3 if Hollow assurance or Precedent set is lasting).",
     changes: [remove("lio", "crimea", 1), add("sae", "crimea", 3), add("sae", "crimea", 3), add("sae", "crimea", 2)],
+  },
+  // Iran Nuclear Deal says one total in a bracket, "3 (4 if Programme revealed is lasting)"; its effect adds 3, then 1
+  // more under the tag, and SAE's 3 on "no" is said in full after it.
+  "e3-lio-018": {
+    said: "LIO adds 3 influence in Iran (4 if Programme revealed is lasting)",
+    changes: [add("lio", "iran", 3), add("lio", "iran", 1), add("sae", "iran", 3)],
   },
 };
 

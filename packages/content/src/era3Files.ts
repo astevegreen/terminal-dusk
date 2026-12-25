@@ -3,7 +3,6 @@
 import { cardSchema } from "../schema/card.ts";
 import c_e3_lio_001 from "../cards/era-3/e3-lio-001.json" with { type: "json" };
 import c_e3_lio_002 from "../cards/era-3/e3-lio-002.json" with { type: "json" };
-import c_e3_lio_003 from "../cards/era-3/e3-lio-003.json" with { type: "json" };
 import c_e3_lio_006 from "../cards/era-3/e3-lio-006.json" with { type: "json" };
 import c_e3_lio_009 from "../cards/era-3/e3-lio-009.json" with { type: "json" };
 import c_e3_lio_010 from "../cards/era-3/e3-lio-010.json" with { type: "json" };
@@ -34,11 +33,10 @@ import c_e3_neu_007 from "../cards/era-3/e3-neu-007.json" with { type: "json" };
 import c_e3_neu_008 from "../cards/era-3/e3-neu-008.json" with { type: "json" };
 import c_e3_neu_009 from "../cards/era-3/e3-neu-009.json" with { type: "json" };
 
-/** All 30 Era 3 cards: 10 LIO, 12 SAE and 8 neutral, in file order. */
+/** All 31 Era 3 cards: 11 LIO, 12 SAE and 8 neutral, in file order. */
 export const ERA_3_CARDS = [
   c_e3_lio_001,
   c_e3_lio_002,
-  c_e3_lio_003,
   c_e3_lio_006,
   c_e3_lio_009,
   c_e3_lio_010,

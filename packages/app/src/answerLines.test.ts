@@ -131,6 +131,19 @@ const ROWS: readonly (readonly [string, Side, string, string])[] = [
   ["e2-neu-009", "lio", ...MUMBAI("LIO", "SAE")],
   ["e2-neu-009", "sae", ...MUMBAI("SAE", "LIO")],
   ["e3-lio-015", "sae", "Add 2 SAE influence in Ukraine.", "Add 2 SAE influence in Crimea."],
+  [
+    "e3-lio-002",
+    "lio",
+    "Draw from LIO's Contingency deck, then if the result is 4 or more, move the score track 1 step towards LIO, then LIO spends 1 point placing influence; otherwise, add 2 SAE influence in Pakistan.",
+    "Add 3 LIO influence in Pakistan.",
+  ],
+  ["e3-lio-017", "lio", "Move the score track 1 step towards SAE.", "Add 3 SAE influence in Libya."],
+  [
+    "e3-lio-018",
+    "lio",
+    "Lower Escalation by 1, then SAE spends 1 point placing influence.",
+    "Add 3 SAE influence in Iran, then LIO spends 1 point placing influence.",
+  ],
 ];
 
 /** The line without its "(you)" and "(your rival)" marks. */

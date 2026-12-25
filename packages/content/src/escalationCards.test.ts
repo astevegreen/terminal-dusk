@@ -1,4 +1,4 @@
-// R18b (#345) and #1106: the twenty-one cards that move Escalation by 1 (map-and-points.md, "Cards that move it"), on top of
+// R18b (#345) and #1106: the twenty-two cards that move Escalation by 1 (map-and-points.md, "Cards that move it"), on top of
 // what each already does. Owner's answer to the placement question: P2 with B1. The move is the effect's last
 // step (P2), outside every choice and draw (B1); the only exception then was Test Ban Treaty, whose move is the last
 // step of the branch already decided, when both ratify. The new Era 2 cards (#1106) keep their approved order: ABM
@@ -12,7 +12,8 @@
 // North Korean Nuclear Test raises it before its draw, in its approved order, as Invasion of Iraq raises it before its
 // spend; PEPFAR lowers it last, only when SAE joins the effort. The new Era 3 cards (#1106): Paris Agreement lowers it
 // first when LIO stays in, and October 7 and Gaza lowers it last when both sides press for a ceasefire. Full-Scale
-// Invasion raises it first; Annexation of Crimea no longer moves it.
+// Invasion raises it first; Annexation of Crimea no longer moves it. Iran Nuclear Deal lowers it first when LIO keeps
+// the deal.
 import type { Step } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { FIRST_DECK_CARDS } from "./firstDeckRules.ts";
@@ -39,6 +40,7 @@ const LOWER = [
   "e2-neu-009", // Mumbai Attacks (only if both sides send an envoy)
   "e3-neu-003", // Paris Agreement (only if LIO stays in, as that branch's first step)
   "e3-neu-009", // October 7 and Gaza (only if both sides press)
+  "e3-lio-018", // Iran Nuclear Deal (only if LIO keeps the deal, as that branch's first step)
 ];
 /** Korean Nuclear Crisis moves it either way, one move in each answer; its own test below says where. */
 const EITHER_WAY = "e1-sae-014";
@@ -66,6 +68,7 @@ const IN_A_BRANCH = [
   "e2-neu-009",
   "e3-neu-003",
   "e3-neu-009",
+  "e3-lio-018",
 ];
 
 /** Every escalate step in a block, at any depth: in if branches, forEach bodies and trigger reactions too. */
@@ -90,11 +93,11 @@ const effect = (id: string) => card(id).effect as readonly Step[];
 /** The cards whose move is the effect's last step. */
 const LAST = [...RAISE, ...LOWER].filter((id) => !IN_A_BRANCH.includes(id) && !(id in ELSEWHERE));
 
-describe("the twenty-one cards that move Escalation", () => {
-  it("are found in the deck: eight raise, eleven lower and two do either", () => {
+describe("the twenty-two cards that move Escalation", () => {
+  it("are found in the deck: eight raise, twelve lower and two do either", () => {
     for (const id of [...RAISE, ...LOWER, EITHER_WAY, ABM]) expect(card(id)).toBeDefined();
     expect(RAISE).toHaveLength(8);
-    expect(LOWER).toHaveLength(11);
+    expect(LOWER).toHaveLength(12);
   });
 
   it("each has exactly one escalate step: by 1 for a raise, by -1 for a lower", () => {
@@ -168,6 +171,14 @@ describe("the twenty-one cards that move Escalation", () => {
     expect(lioPressesToo.then).toEqual([{ op: "escalate", by: -1 }]);
     expect(lioPressesToo.else).toBeUndefined();
     expect(card("e3-neu-009").text.rules).toContain("(if LIO says yes, lower Escalation by 1)");
+  });
+
+  it("Iran Nuclear Deal lowers it as the first step of its keep-the-deal branch only", () => {
+    const keeps = effect("e3-lio-018").at(-1);
+    if (keeps?.op !== "if") throw new Error("Iran Nuclear Deal's last step should be an if.");
+    expect(keeps.then[0]).toEqual({ op: "escalate", by: -1 });
+    expect(escalates(keeps.else ?? [])).toEqual([]);
+    expect(card("e3-lio-018").text.rules).toContain("If yes, lower Escalation by 1, then ");
   });
 
   it("Budapest Memorandum lowers it as the last step of its honour-the-assurances branch only", () => {
