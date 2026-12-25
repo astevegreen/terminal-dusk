@@ -162,7 +162,7 @@ A limit only narrows: the side still needs reach to place, and a closed region s
 realignment. Points that nothing open can take are lost and the card goes on. An Ops swing changes these points like
 any other event points.
 
-An era's event (#1106; none in a game yet) happens by itself when its era starts, and nobody plays it. Its points go to
+An era's event (#1106; September 11 opens Era 2) happens by itself when its era starts, and nobody plays it. Its points go to
 both sides, the one behind on the score first, and with the score level by the rule for lead cards of equal Ops. Only such
 an event may ask who goes first:
 
@@ -516,7 +516,7 @@ answer follows the question as **Answered**.
     on turn 4 (the last of the placeholder 4) in their own `eras` entry and live in `cards/future/` with ids `ef-...`.
     Say where they should really go, or whether they should be built at all (question 18). **Answered:** keep them (question 18); the arrival turn is set with the turn count (question 30).
 39. **Era 3 enters on turn 3.** A placeholder like Era 2's turn 2 (question 37). **Answered:** set with the turn count (question 30).
-40. **Ruleset size.** The first-deck ruleset now holds 96 cards, future cards included (100 before the last Era 1 batch took four out, #1106; 90 until the owner added October 7 and Gaza, question 14; 91 until the five LIO cards of question 52). An owner who drops the optional
+40. **Ruleset size.** The first-deck ruleset now holds 95 cards, future cards included (96 until September 11 became an era event; 100 before the last Era 1 batch took four out, #1106; 90 until the owner added October 7 and Gaza, question 14; 91 until the five LIO cards of question 52). An owner who drops the optional
     cards removes `futureFiles.ts`, its `eras` entry and one line in `firstDeckRules.ts`; nothing else depends on them.
 41. **Era 3 cards still dormant in the AI game.** Same cause as question 34: hands never refill, so no Era 3 or future
     card is ever played in the practice game. They are built, tested and loaded. **Answered by question 27:** fixed when hand refills are built.

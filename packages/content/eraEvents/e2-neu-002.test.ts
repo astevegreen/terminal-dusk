@@ -66,14 +66,18 @@ type Options = {
   embassy?: true;
   /** What to change just before the answer that ends turn 3. */
   change?: (state: GameState) => GameState;
+  /** The regions score their real points when Era 1 ends. */
+  scoring?: true;
 };
 
 /**
  * The base game played with each side's first legal answer up to the answer that ends turn 3, then that answer: the
  * state and events as the event has started.
  */
-function intoEra2({ seed = "september", embassy, change = (s) => s }: Options = {}): Step {
-  const made = createGame(FIRST_DECK_RULESET, setupFor(seed), seed);
+function intoEra2({ seed = "september", embassy, change = (s) => s, scoring }: Options = {}): Step {
+  const setup = setupFor(seed);
+  if (scoring) setup.map!.scoring = scenarioSetup(SIX_REGION_MAP_SCENARIO).map!.scoring!;
+  const made = createGame(FIRST_DECK_RULESET, setup, seed);
   if (!made.ok) throw new Error(`createGame refused: ${made.error.message}`);
   let state = embassy ? inLioHand(made.value.state, EMBASSY) : made.value.state;
   let played = false;
@@ -186,6 +190,27 @@ describe("e2-neu-002 September 11 2001", () => {
     if (!resigned.ok) throw new Error(resigned.error.message);
     expect(resigned.value.state.public).toMatchObject({ turn: 1, pending: [] });
     expect(resigned.value.events.map((e) => e.kind)).not.toContain("eraEventStarted");
+  });
+
+  it("never happens when Era 1's scoring ends the game at the end of turn 3", () => {
+    // LIO holds every country and stands one point short of its end of the track.
+    const lioAhead = (s: GameState) => ({
+      ...s,
+      public: {
+        ...s.public,
+        score: -19,
+        influence: s.public.map!.countries.map(({ id }) => ({
+          country: id,
+          lio: 20,
+          sae: s.public.influence!.find((i) => i.country === id)?.sae ?? 0,
+        })),
+      },
+    });
+    const { state, events } = intoEra2({ change: lioAhead, scoring: true });
+    expect(state.public).toMatchObject({ turn: 3, pending: [], status: { kind: "over", winner: "lio" } });
+    expect(events.map((e) => e.kind)).toContain("regionScored");
+    expect(events.map((e) => e.kind)).not.toContain("eraEventStarted");
+    expect(state.public.eraEvent).toBeUndefined();
   });
 
   it("drops Escalation by 1, and each side adds 1 influence in Afghanistan, naming no side as having done it", () => {
