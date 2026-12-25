@@ -4,31 +4,20 @@
   "ops": 1,
   "affiliation": "lio",
   "effect": [
-    {
-      "op": "spendPoints",
-      "side": "lio",
-      "amount": 1
-    },
+    { "op": "addInfluence", "side": "lio", "country": "australia", "amount": 2 },
+    { "op": "removeInfluence", "side": "lio", "country": "france", "amount": 1 },
     {
       "op": "trigger",
       "hook": "turnEnd",
-      "do": [
-        {
-          "op": "spendPoints",
-          "side": "lio",
-          "amount": 1
-        }
-      ],
-      "duration": {
-        "kind": "turnEnd"
-      }
+      "do": [{ "op": "spendPoints", "side": "lio", "amount": 2, "in": { "regions": ["east-south-asia"] } }],
+      "duration": { "kind": "turnEnd" }
     }
   ],
   "text": {
-    "name": "AUKUS",
-    "rules": "LIO spends 1 point on actions. At the end of this turn, LIO spends 1 point placing influence.",
-    "playerText": "LIO gets 1 point to use. At the end of the turn, LIO gets 1 point for placing influence.",
-    "history": "Australia, the United Kingdom and the United States announced the AUKUS security partnership on 15 September 2021, including a plan for Australian nuclear-powered submarines; Australia cancelled a French submarine contract the same day.",
+    "name": "AUKUS 2021",
+    "rules": "Add 2 LIO influence in Australia. Remove 1 LIO influence from France. At the end of this turn, LIO spends 2 points placing influence in East and South Asia.",
+    "playerText": "LIO adds 2 influence in Australia and loses 1 in France. At the end of the turn, LIO gets 2 points for placing influence in East and South Asia.",
+    "history": "The three countries announced the pact on 15 September 2021. Australia dropped a large order for French submarines, and France called back its ambassadors from Washington and Canberra.",
     "art": "art/e3-lio-010"
   }
 }

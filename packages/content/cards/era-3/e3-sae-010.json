@@ -4,29 +4,15 @@
   "ops": 1,
   "affiliation": "sae",
   "effect": [
-    {
-      "op": "spendPoints",
-      "side": "sae",
-      "amount": 1
-    },
-    {
-      "op": "modifier",
-      "mod": {
-        "hook": "opsValue",
-        "side": "lio",
-        "add": -1,
-        "min": 1
-      },
-      "duration": {
-        "kind": "turnEnd"
-      }
-    }
+    { "op": "removeInfluence", "side": "lio", "country": "afghanistan", "amount": 2 },
+    { "op": "addInfluence", "side": "sae", "country": "afghanistan", "amount": 2 },
+    { "op": "spendPoints", "side": "sae", "amount": 1, "placeOnly": true }
   ],
   "text": {
-    "name": "Fall of Kabul",
-    "rules": "SAE spends 1 point on actions. For the rest of this turn, each spend by LIO is worth 1 less (never below 1).",
-    "playerText": "SAE gets 1 point to use. LIO gets 1 point fewer each time it spends points this turn (never below 1).",
-    "history": "Taliban forces entered Kabul on 15 August 2021 as the Afghan government collapsed during the withdrawal of US and allied forces.",
+    "name": "Fall of Kabul 2021",
+    "rules": "Remove 2 LIO influence from Afghanistan. Add 2 SAE influence in Afghanistan. SAE spends 1 point placing influence.",
+    "playerText": "LIO loses 2 influence in Afghanistan (or all it has), and SAE adds 2 there. SAE gets 1 point for placing influence.",
+    "history": "Taliban forces entered Kabul on 15 August 2021 as the Afghan government collapsed. An airlift took out more than 120,000 people, and the last US forces left on 30 August.",
     "art": "art/e3-sae-010"
   }
 }
