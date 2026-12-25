@@ -249,9 +249,9 @@ when the Kosovo War came in, and Al Jazeera Launches (e1-neu-006) with batch 3; 
 
 ## Neutral (8)
 
-Neutral cards may draw a Contingency card (allowed since #126; see Owner question 1). Two of these now draw one,
-from the deck of the side that played the card (owner, 21 Oct, R9 option B): Asian Financial Crisis and Ruble
-Default. The other five do not draw.
+Neutral cards may draw a Contingency card (allowed since #126; see Owner question 1). One of these now draws one,
+from the deck of the side that played the card (owner, 21 Oct, R9 option B): Ruble Default. The other seven do not
+draw.
 
 ### e1-neu-001 · Rwandan Genocide · neutral · Ops 2 · Swing (both)
 
