@@ -40,7 +40,9 @@ describeSixRegionCard(card, [
 it("e3-sae-008: proxy war lasts, so Fall of the Assad Regime still reads it two turns later", () => {
   // Migration Crises' turn lies between; it reads the tag too and leaves it in place.
   const before = ["e3-sae-008", { card: "e3-neu-004", yes: { lio: true } }] as const;
-  expect(playOnSixRegionMap(fall, { before, yes: { sae: true } })).toContain("points:lio:2");
+  const story = playOnSixRegionMap(fall, { before, yes: { sae: true } });
+  // The card's own point line comes right after its 3 influence: 2 with the tag, 1 without.
+  expect(story[story.indexOf("influence:lio:syria:+3") + 1]).toBe("points:lio:2");
 });
 
 it("e3-sae-008: its point places only in the Middle East and North Africa", () => {
