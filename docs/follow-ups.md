@@ -272,9 +272,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - The balance report's text and its totals leave card moves of the score out of "Track moved per game"
   (`tools/balance/report.mjs:97`, `score-stats.mjs`, `moves`); only each game's numbers hold them.
   [25 Dec 2026, card overhaul]
-- `tools/balance/tiers.test.mjs` lets a forced turn excuse any one crisis on that turn or later (`unexcusedCrises`,
-  line 70), and `noSafeCard` looks at card choices only, so a crisis Medium takes by intervening can go unreported.
-  [25 Dec 2026, card overhaul]
 - Card tests missing: Hainan's and Test Ban Treaty's don't show that their points only place influence, or Hainan's
   region limit, and `e1-neu-009.test.ts` never reaches "never below 1". [25 Dec 2026, card overhaul]
 - The random games' `checkCredit` (`tests/fuzz/fixedChecks.ts:50`) passes an `influenceChanged` that names neither a
@@ -295,4 +292,5 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - `packages/host/src/tutorial/fill.test.ts` is 365 lines, past the 350 limit; split it.
   [25 Dec 2026, card overhaul]
 - `assets/prompts/era-1.md` still has prompts for two cards that left the deck (`e1-neu-006`, `e1-sae-011`) and none for
-  `e1-lio-015`, `e1-lio-016`, `e1-neu-009`, `e1-neu-011` and `e1-sae-014`. [25 Dec 2026, card overhaul]
+  `e1-lio-015`, `e1-lio-016`, `e1-neu-009`, `e1-neu-010`, `e1-neu-011` and `e1-sae-014`.
+  [25 Dec 2026, card overhaul]
