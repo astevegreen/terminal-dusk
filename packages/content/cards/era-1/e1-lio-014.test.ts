@@ -2,6 +2,7 @@
 // states, then SAE rebuilds in Kazakhstan or takes 1 point. It reads no tag and takes no influence away.
 import { expect, it } from "vitest";
 import { atScore } from "../../src/test/atScore.ts";
+import { describeOnceOnly } from "../../src/test/cardEnds.ts";
 import { storyLines } from "../../src/test/describeCard.ts";
 import { describeSixRegionCard, playOnSixRegionMap } from "../../src/test/playOnSixRegionMap.ts";
 import card from "./e1-lio-014.json" with { type: "json" };
@@ -85,9 +86,7 @@ it("e1-lio-014 SAE's play from 2 steps short moves only 1, and the game goes on"
   expect(told.slice(1, 3)).toEqual(storyLines("score:-18:-19\n influence:lio:ukraine:+2"));
 });
 
-it("e1-lio-014 leaves the game after its event", () => {
-  expect(card.flags).toEqual({ removeAfterEvent: true });
-});
+describeOnceOnly("e1-lio-014", "End of the Soviet Union 1991", { sae: true });
 
 it("e1-lio-014 is LIO's Ops 4 card, named with its year", () => {
   expect([card.affiliation, card.ops, card.text.name]).toEqual(["lio", 4, "End of the Soviet Union 1991"]);

@@ -46,13 +46,16 @@ when the Kosovo War came in, and Al Jazeera Launches (e1-neu-006) with batch 3; 
 - **Theme:** alliances · **Notion:** update `3fceb012942f81528f67f03656d2a2e8` (was "Visegrád NATO Enlargement"; Slovakia joined only in 2004)
 - **Changed:** acts on Poland and Belarus. The old protest was better by 1.3 to 1.8 points. It takes in the Partnership for Peace.
 
-### e1-lio-006 · Desert Storm Coalition · LIO · Ops 4 · Hot
+### e1-lio-006 · Desert Storm Coalition 1991 · LIO · Ops 3 · once-only
 
-- **Event:** A 34-nation coalition frees Kuwait in six weeks.
-- **Design:** LIO 3 and SAE -1 Ops this turn: the unipolar moment. Hot: an SAE holder wants 4 Ops but hands LIO the event. If SAE plays it: LIO 3 only, no SAE -1 Ops.
-- **Playable:** `spend lio 3; if played lio { mod sae -1 min 1 (turn) }; once-only`
-- **History:** Operation Desert Storm began on 17 January 1991 and ended with a ceasefire on 28 February 1991; a coalition of some 34 nations under a UN mandate expelled Iraqi forces from Kuwait.
+- **Event:** A coalition of more than thirty nations frees Kuwait in six weeks.
+- **Design:** The one moment with a single superpower: a foothold in the Gulf, and SAE is slowed for the turn if LIO plays it.
+- **Playable:** `influence lio +2 in saudi-arabia; influence lio +1 in iraq; escalate +1; if played lio { mod sae -1 min 1 (turn) }; once-only`
+- **Card text:** LIO adds 2 influence in Saudi Arabia and 1 in Iraq. Escalation rises by 1. When LIO plays this: SAE gets 1 point fewer each time it spends points this turn (never below 1). The card leaves the game after its event.
+- **Points:** LIO 3.75 (1.5 + 1 + 1.25), or 2.5 when SAE plays it.
+- **History:** The air campaign began on 17 January 1991 and a ceasefire followed on 28 February. A coalition of more than thirty nations, acting under a UN mandate, drove Iraqi forces out of Kuwait. US combat forces stayed in Saudi Arabia until 2003.
 - **Theme:** alliances, proxy wars · **Notion:** create
+- **Changed:** Ops 4 to 3, as the owner chose. Acts on Saudi Arabia and Iraq instead of giving 3 points anywhere.
 
 ### e1-lio-010 · Arrest of Aldrich Ames 1994 · LIO · Ops 2
 
@@ -84,21 +87,29 @@ when the Kosovo War came in, and Al Jazeera Launches (e1-neu-006) with batch 3; 
 - **History:** NATO launched the Partnership for Peace at its Brussels summit on 10-11 January 1994, open to former Warsaw Pact states and Soviet republics; Russia signed the framework document on 22 June 1994.
 - **Theme:** alliances · **Notion:** create
 
-### e1-lio-013 · Oslo Accords · LIO · Ops 1 · Split (SAE)
+### e1-lio-013 · Oslo Accords 1993 · LIO · Ops 1
 
 - **Event:** A handshake on the White House lawn promises peace in the Middle East.
-- **Design:** LIO 1; SAE may back the spoilers (SAE 1 now, but LIO 1 at turn end as the broker rallies support) or stay out (LIO 1 more).
-- **Playable:** `spend lio 1; ask sae "Back the spoilers?" -> v; if yes v { spend sae 1; on turnEnd { spend lio 1 } } else { spend lio 1 }`
-- **History:** Israel and the Palestine Liberation Organization signed the Oslo Declaration of Principles at the White House on 13 September 1993, setting out a framework for Palestinian self-government.
+- **Design:** A small gain in Israel. SAE can win ground by backing the groups that reject the peace, and is blamed for it.
+- **Playable:** `influence lio +1 in israel; ask sae "Back the spoilers?" -> v; if yes v { influence sae +1 in lebanon; score lio +1 } else { escalate -1 }`
+- **Card text:** LIO adds 1 influence in Israel. Then SAE chooses whether to back the spoilers. Yes: SAE adds 1 influence in Lebanon, and the score moves 1 towards LIO. No: Escalation drops by 1.
+- **The choice (SAE):** yes -0.25 (0.75 in Lebanon, less 1 of score); no 0. "Yes" wins when 1 influence takes Lebanon and puts SAE on the board in the Middle East, which is worth more than a step when the region scores. "No" wins when Lebanon is settled, the score is tight, or a calmer world reopens a region.
+- **Points:** LIO 1.1 (1 + 0.1).
+- **History:** Israel and the Palestine Liberation Organization signed the Declaration of Principles at the White House on 13 September 1993, a framework for Palestinian self-government. Hezbollah in Lebanon and other groups opposed it. In November 1995 an Israeli extremist opposed to the deal murdered the prime minister who had agreed to it.
 - **Theme:** proxy wars, alliances · **Notion:** create
+- **Changed:** acts on Israel and Lebanon. "Yes" leaned better by about 1 point; the two are now close.
 
-### e1-lio-014 · End of the Soviet Union · LIO · Ops 3 · Split (SAE)
+### e1-lio-014 · End of the Soviet Union 1991 · LIO · Ops 4 · once-only
 
 - **Event:** The red flag comes down over the Kremlin on Christmas night, and fifteen states take its place.
-- **Design:** LIO 2: the rival superpower is gone. SAE chooses: hold the new states together in a commonwealth (SAE 1, but SAE -1 Ops this turn as Moscow props them up) or let them go (LIO 1 at turn end as they look west). The Baltic recognition is folded in here rather than drafted as its own card. Added by the owner (Owner question 52; drafted in [new-lio-cards.md](../../proposals/new-lio-cards.md)).
-- **Playable:** `spend lio 2; ask sae "Hold the new states in a commonwealth?" -> v; if yes v { spend sae 1; mod sae -1 min 1 (turn) } else { on turnEnd { spend lio 1 } }`
-- **History:** The Soviet Union recognised the independence of Estonia, Latvia and Lithuania on 6 September 1991. On 8 December the leaders of Russia, Ukraine and Belarus agreed to dissolve the Union and found the Commonwealth of Independent States; the Soviet president resigned on 25 December 1991 and the Union ended the next day.
+- **Design:** The biggest event of the era: a jump on the score and a foothold in three new states. SAE rebuilds in the east, or saves its strength for elsewhere.
+- **Playable:** `if played lio { score lio +2 } else { score lio +1 }; influence lio +2 in ukraine; influence lio +1 in estonia; influence lio +1 in georgia; ask sae "Rebuild next door?" -> v; if yes v { influence sae +2 in kazakhstan } else { spend sae 1 }; once-only`
+- **Card text:** The score moves 2 towards LIO (1 when SAE plays this). LIO adds 2 influence in Ukraine, and 1 each in Estonia and Georgia. SAE chooses whether to rebuild. Yes: SAE adds 2 in Kazakhstan. No: SAE gets 1 point to use. The card leaves the game after its event.
+- **The choice (SAE):** yes +2, all in Kazakhstan; no +1.5, wherever SAE likes, and more when it can push LIO back out of Georgia. "Yes" wins when 2 more takes Kazakhstan. "No" wins when SAE holds it already, or on turn 1, when Georgia is open to interventions.
+- **Points:** LIO 4 (2 + 3.75 - 1.75), or 3 when SAE plays it.
+- **History:** On 8 December 1991 the leaders of Russia, Ukraine and Belarus agreed to dissolve the Soviet Union and found the Commonwealth of Independent States. The Soviet president resigned on 25 December, and the Union ended the next day. Estonia, Latvia and Lithuania had already won recognition in September.
 - **Theme:** alliances · **Notion:** create
+- **Changed:** Ops 3 to 4 and once-only, as the owner chose. Acts on the new states. "Yes" was better by about 1 point.
 
 ### e1-lio-015 · Kosovo War 1999 · LIO · Ops 3 · new
 
@@ -135,13 +146,16 @@ when the Kosovo War came in, and Al Jazeera Launches (e1-neu-006) with batch 3; 
 - **History:** On 3-4 October 1993 a US raid in Mogadishu, Somalia turned into a day-long battle in which 18 US soldiers were killed; US forces withdrew from Somalia by March 1994.
 - **Theme:** proxy wars · **Notion:** update `3fceb012942f812a8826d4661acad5d6` (was "Black Hawk Down", a film title)
 
-### e1-sae-002 · Handover of Hong Kong · SAE · Ops 4 · Hot
+### e1-sae-002 · Handover of Hong Kong 1997 · SAE · Ops 4 · once-only
 
 - **Event:** The Union flag comes down over a territory promised fifty years of autonomy.
-- **Design:** SAE 3; a lasting "one country, two systems" tag that the 2020 security law card reads; nothing closes it (W1, W3; owner, 21 Oct). Hot: 4 Ops tempts LIO holders. If LIO plays it: SAE 2 instead of 3.
-- **Playable:** `marker "one country, two systems" lasting; if played lio { spend sae 2 } else { spend sae 3 }; once-only`
-- **History:** Britain returned Hong Kong to China on 1 July 1997; under the 1990 Basic Law the territory was promised a high degree of autonomy for fifty years, to 2047.
-- **Theme:** alliances, gray-zone · **Notion:** update `3fceb012942f8143974df5a9772fb204`
+- **Design:** SAE's biggest event: prestige on the score, and points to use with it.
+- **Playable:** `marker "one country, two systems" lasting; score sae +1; if played lio { spend sae 2 } else { spend sae 3 }; once-only`
+- **Card text:** The score moves 1 towards SAE. SAE gets 3 points to use on one action (2 when LIO plays this). Lasting: One country, two systems. The card leaves the game after its event.
+- **Points:** SAE 4.5 (1 + 3.5), or 3.5 when LIO plays it.
+- **History:** Britain returned Hong Kong to China on 1 July 1997. Under the 1990 Basic Law the territory was promised a high degree of autonomy for fifty years, to 2047.
+- **Theme:** alliances, gray zone · **Notion:** update `3fceb012942f8143974df5a9772fb204`
+- **Changed:** the score move is new. It was a plain 3 points, the same as Second Chechen War. Hong Kong Security Law still reads its tag.
 
 ### e1-sae-003 · Golden Shield · SAE · Ops 2 · Tempo
 
@@ -206,13 +220,17 @@ when the Kosovo War came in, and Al Jazeera Launches (e1-neu-006) with batch 3; 
 - **History:** On 7 May 1999 NATO aircraft bombed the Chinese embassy in Belgrade, killing three Chinese journalists; the United States called it a targeting error and paid compensation, and large anti-US protests followed in China.
 - **Theme:** information, alliances · **Notion:** create
 
-### e1-sae-010 · Hainan Island Incident · SAE · Ops 1 · Split (LIO)
+### e1-sae-010 · Hainan Island Incident 2001 · SAE · Ops 1
 
 - **Event:** A US spy plane and a Chinese fighter collide; 24 crew are held for eleven days.
-- **Design:** SAE 1; LIO may say sorry (LIO 1, the crew comes home) or refuse (LIO keeps face, +1 Ops this turn, but SAE 1 more).
-- **Playable:** `spend sae 1; ask lio "Say sorry?" -> v; if yes v { spend lio 1 } else { mod lio +1 (turn); spend sae 1 }`
-- **History:** On 1 April 2001 a US Navy EP-3 reconnaissance aircraft collided with a Chinese fighter near Hainan Island; the Chinese pilot died and the 24 US crew were held for eleven days until a carefully worded US letter was accepted.
-- **Theme:** gray-zone · **Notion:** create
+- **Design:** An apology costs face at once. Refusing leaves SAE more time with the plane, and it pays later.
+- **Playable:** `ask lio "Say sorry?" -> v; if yes v { score sae +1 } else { on turnEnd { spend sae 2 in regions(east-south-asia) place only } }`
+- **Card text:** LIO chooses whether to say sorry. Yes: the score moves 1 towards SAE. No: at the end of the turn, SAE gets 2 points for placing influence in East and South Asia.
+- **The choice (LIO):** yes -1; no -1.4 (2 x 0.7). "Yes" wins while Asia is open, above all on an era's last turn. "No" wins when Asia is settled, or when the score is tight.
+- **Points:** SAE 1.2.
+- **History:** On 1 April 2001 a US Navy reconnaissance plane collided with a Chinese fighter near Hainan Island. The Chinese pilot died, and the 24 US crew were held for eleven days, until China accepted a carefully worded US letter. China let the plane leave only in pieces, in July.
+- **Theme:** gray zone · **Notion:** create
+- **Changed:** both answers are new. The old card gave SAE about nothing once LIO answered well.
 
 ### e1-sae-012 · Shock Therapy Backlash 1993 · SAE · Ops 2
 
@@ -281,13 +299,17 @@ draw.
 - **History:** On 17 August 1998 Russia devalued the ruble and defaulted on its domestic debt; the shock led to the $3.6 billion rescue of the hedge fund Long-Term Capital Management in September 1998.
 - **Theme:** finance · **Notion:** update `3fceb012942f81788030deb4c013ea60`
 
-### e1-neu-004 · Test Ban Treaty · neutral · Ops 2 · Split (both, stag hunt)
+### e1-neu-004 · Test Ban Treaty 1996 · neutral · Ops 2
 
-- **Event:** The world agrees to stop testing nuclear weapons, if everyone signs.
-- **Design:** Both ratify: 2 each and the treaty is in force. One ratifies alone: the other free-rides for 1. Neither: 1 each and the treaty stalls. Trust pays; defection is safe.
-- **Playable:** `ask both "Ratify?" -> v; if yes v[lio] { if yes v[sae] { spend lio 2; spend sae 2 } else { spend sae 1 } } else { if yes v[sae] { spend lio 1 } else { spend lio 1; spend sae 1 } }`
-- **History:** The Comprehensive Nuclear-Test-Ban Treaty opened for signature on 24 September 1996; the US Senate rejected ratification on 13 October 1999 and the treaty has never entered into force.
+- **Event:** Most of the world agrees to stop nuclear test explosions, but the treaty needs 44 named states to ratify it.
+- **Design:** The credit for signing, or a free hand. If both sign, the world calms down instead.
+- **Playable:** `ask both "Ratify?" -> v; if yes v[lio] { if yes v[sae] { escalate -1 } else { score lio +1; spend sae 1 place only } } else { spend lio 1 place only; if yes v[sae] { score sae +1 } else { spend sae 1 place only } }`
+- **Card text:** Both sides secretly choose whether to ratify. Refuse: that side gets 1 point for placing influence. Only one ratifies: the score moves 1 towards it. Both ratify: Escalation drops by 1 instead.
+- **The choice (both):** ratify +1 of score; refuse +0.85. The gap is the same whatever the rival does. "Refuse" wins when 1 influence takes a country. "Ratify" wins when it doesn't, when a side is a step from the end of the track, or to reopen a region.
+- **Points:** even.
+- **History:** The Comprehensive Nuclear-Test-Ban Treaty opened for signature on 24 September 1996. India and Pakistan tested in 1998, the US Senate rejected ratification on 13 October 1999, and the treaty has never entered into force.
 - **Theme:** arms · **Notion:** update `3fceb012942f8133a5eacd533718fe5e`
+- **Changed:** refusing used to be better whatever the rival did. Now it is score against points.
 
 ### e1-neu-007 · First Crew on the ISS 2000 · neutral · Ops 1
 

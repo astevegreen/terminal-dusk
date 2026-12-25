@@ -230,6 +230,8 @@ on scoring's numbers and the map; its tech race links are below.
   - **Either way:** Korean Nuclear Crisis (Era 1) lowers it if LIO makes the deal and raises it if not.
   - **The arms-control cards** move it as part of their choice, and keep their points: Test Ban Treaty lowers it
     by 1 only if both sides ratify; ABM Treaty Withdrawal raises it by 1 only if LIO leaves the treaty.
+  - **Other choices:** Budapest Memorandum lowers it only if SAE honours the assurances, and Oslo Accords only if
+    SAE does not back the spoilers.
 - **Tech race links** (owner, 28 Oct; `docs/design/tech-race.md`): entering the Hypersonics step raises
   Escalation by 1, and a crisis it causes is the advancing side's. Tech race attempts do not count toward
   Credibility, and Escalation's thresholds never close the tech race.

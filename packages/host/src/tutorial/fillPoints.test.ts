@@ -9,7 +9,7 @@ import { fillLine, fillText } from "./fill.ts";
 
 const fill = (words: string, frame: Frame) => fillText(words, frame, firstDeckRuleset);
 const start = deepFreeze(learnerFrames().next().value!);
-/** Maastricht's +1 for LIO in force: Desert Storm Coalition (4) has 5 points. */
+/** Maastricht's +1 for LIO in force: End of the Soviet Union (4) has 5 points. */
 const maastricht = deepFreeze(learnerFrameWhere((f) => inForce(f, "e1-lio-001") && f.decision?.kind === "playCardAs"));
 /** Rwandan Genocide's -2 for LIO in force: Budapest Memorandum (e1-lio-002, 2) has 1 point, never below 1. */
 const rwanda = deepFreeze(learnerFrameWhere((f) => inForce(f, "e1-neu-001")));
@@ -29,15 +29,15 @@ describe("a filled number of points reads 1 point or N points", () => {
 
 describe("chapter 4 above 4 points", () => {
   it("aboveDraw: how far above the draw a stability-2 intervention's result falls, the card's points minus 4", () => {
-    expect(fill("a result {aboveDraw:e1-lio-006} above your draw", maastricht)).toBe("a result 1 above your draw");
-    expect(() => fill("{aboveDraw:e1-lio-006}", start)).toThrow(/is 0: the result is not above the draw/);
+    expect(fill("a result {aboveDraw:e1-lio-014} above your draw", maastricht)).toBe("a result 1 above your draw");
+    expect(() => fill("{aboveDraw:e1-lio-014}", start)).toThrow(/is 0: the result is not above the draw/);
   });
 
   it("resultAboveDraw: a variant for a card with more than 4 points", () => {
     const line = {
       say: "equal",
       variants: [
-        { if: [{ kind: "resultAboveDraw" as const, card: "e1-lio-006" }], say: "{aboveDraw:e1-lio-006} above" },
+        { if: [{ kind: "resultAboveDraw" as const, card: "e1-lio-014" }], say: "{aboveDraw:e1-lio-014} above" },
       ],
     };
     expect(fillLine(line, maastricht, firstDeckRuleset).text).toBe("1 above");

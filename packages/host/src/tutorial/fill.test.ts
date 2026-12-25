@@ -15,7 +15,7 @@ const fill = (words: string, frame: Frame) => fillText(words, frame, firstDeckRu
 
 /** The game's first frame: LIO holds Taiwan, nothing is in force, and the tech race starts at its first step. */
 const start = deepFreeze(learnerFrames().next().value!);
-/** LIO's second play of turn 1, with Maastricht's +1 for LIO and Handover of Hong Kong's -1 for SAE in force. */
+/** LIO's second play of turn 1, with Maastricht's +1 for LIO in force. */
 const maastricht = deepFreeze(learnerFrameWhere((f) => inForce(f, "e1-lio-001") && f.decision?.kind === "playCardAs"));
 /**
  * A turn-4 frame with only Rwandan Genocide's -2 for LIO and -1 for SAE in force, from the game seed "s3": in seed
@@ -48,10 +48,7 @@ describe("the frames these tests use", () => {
   it("are the moments the slots and conditions describe", () => {
     const mods = (f: Frame) => f.view.public.modifiers.map((m) => [m.source, m.mod.side, m.mod.add]);
     expect(mods(start)).toEqual([]);
-    expect(mods(maastricht)).toEqual([
-      ["e1-lio-014", "sae", -1],
-      ["e1-lio-001", "lio", 1],
-    ]);
+    expect(mods(maastricht)).toEqual([["e1-lio-001", "lio", 1]]);
     expect(mods(rwanda)).toEqual([
       ["e1-neu-001", "lio", -2],
       ["e1-neu-001", "sae", -1],
@@ -67,7 +64,7 @@ describe("each slot, filled from a real game frame", () => {
     // Freedom Agenda (e1-lio-002) is a 2-point card: 2 at the start, 3 with Maastricht's +1, 1 under Rwandan Genocide.
     expect(fill("{cardPoints:e1-lio-002}", start)).toBe("2");
     expect(fill("{cardPoints:e1-lio-002}", maastricht)).toBe("3");
-    expect(fill("{cardPoints:e1-lio-006}", rwanda)).toBe("2");
+    expect(fill("{cardPoints:e1-lio-014}", rwanda)).toBe("2");
     expect(fill("{cardPoints:e1-lio-012}", rwanda)).toBe("1");
   });
 
@@ -92,17 +89,17 @@ describe("each slot, filled from a real game frame", () => {
   });
 
   it("eventPoints: the points a rival card's event gives its side when the learner plays it", () => {
-    // Second Chechen War (e1-sae-004) gives SAE 2 when LIO plays it; Handover of Hong Kong's -1 for SAE stops at 1.
+    // Second Chechen War (e1-sae-004) gives SAE 2 when LIO plays it; Rwandan Genocide's -1 for SAE leaves 1.
     expect(fill("would give SAE {eventPoints:e1-sae-004}", start)).toBe("would give SAE 2");
-    expect(fill("would give SAE {eventPoints:e1-sae-004}", maastricht)).toBe("would give SAE 1");
+    expect(fill("would give SAE {eventPoints:e1-sae-004}", rwanda)).toBe("would give SAE 1");
   });
 
   it("belowDraw: how far below the draw a stability-2 intervention's result falls, 4 minus the card's points", () => {
-    // Freedom Agenda (e1-lio-002) has 2 points at the start, 3 with Maastricht's +1; Desert Storm Coalition
-    // (e1-lio-006) has 2 under Rwandan Genocide, and Partnership for Peace (e1-lio-012) has 1.
+    // Freedom Agenda (e1-lio-002) has 2 points at the start, 3 with Maastricht's +1; End of the Soviet Union
+    // (e1-lio-014) has 2 under Rwandan Genocide, and Partnership for Peace (e1-lio-012) has 1.
     expect(fill("a result {belowDraw:e1-lio-002} below", start)).toBe("a result 2 below");
     expect(fill("{belowDraw:e1-lio-002}", maastricht)).toBe("1");
-    expect(fill("{belowDraw:e1-lio-006}", rwanda)).toBe("2");
+    expect(fill("{belowDraw:e1-lio-014}", rwanda)).toBe("2");
     expect(fill("{belowDraw:e1-lio-012}", rwanda)).toBe("3");
   });
 
@@ -110,9 +107,9 @@ describe("each slot, filled from a real game frame", () => {
     expect(fill("({influenceIn:lio})", start)).toBe("(Taiwan)");
     const later = [...learnerFrames()].find((f) => f.view.public.turn === 2)!;
     // The test game's LIO places all its opening influence in Canada, the first of its list (#1073). Its turn 1 also
-    // plays Budapest Memorandum (Ukraine, Kazakhstan) and NATO Enlargement (Poland) for their events, and places a
-    // point in Estonia, within reach of Poland (#1106).
-    expect(fill("({influenceIn:lio})", later)).toBe("(Estonia, Ukraine, Kazakhstan, Japan, Taiwan, Poland, Canada)");
+    // leads End of the Soviet Union (Ukraine, Estonia, Georgia) and plays Budapest Memorandum (Ukraine, Kazakhstan) and
+    // NATO Enlargement (Poland) for their events (#1106).
+    expect(fill("({influenceIn:lio})", later)).toBe("(Estonia, Ukraine, Georgia, Kazakhstan, Taiwan, Poland, Canada)");
   });
 
   it("homeNeighbours: the countries next to LIO's home box", () => {
@@ -279,12 +276,12 @@ describe("each condition, picking its variant from a real game frame", () => {
   });
 
   it("resultBelowDraw: a variant for a card with fewer than 4 points, whose result falls below the draw", () => {
-    const below = { kind: "resultBelowDraw" as const, card: "e1-lio-006" };
+    const below = { kind: "resultBelowDraw" as const, card: "e1-lio-014" };
     const line = {
-      say: "With {cardPoints:e1-lio-006} points, the result equals your draw.",
-      variants: [{ if: [below], say: "With {cardPoints:e1-lio-006} points, a result {belowDraw:e1-lio-006} below." }],
+      say: "With {cardPoints:e1-lio-014} points, the result equals your draw.",
+      variants: [{ if: [below], say: "With {cardPoints:e1-lio-014} points, a result {belowDraw:e1-lio-014} below." }],
     };
-    // Desert Storm Coalition has its printed 4 at the start, and 2 under Rwandan Genocide.
+    // End of the Soviet Union has its printed 4 at the start, and 2 under Rwandan Genocide.
     expect(fillLine(line, start, firstDeckRuleset)).toEqual({
       variant: null,
       text: "With 4 points, the result equals your draw.",
@@ -325,7 +322,7 @@ describe("a line the frame and content cannot fill", () => {
     expect(() => fill("{cardPoints:e9-lio-001}", start)).toThrow(/no card e9-lio-001/);
     expect(() => fill("a { b", start)).toThrow(/never closes/);
     expect(() => fill("{eventPoints:e1-sae-001}", start)).toThrow(/trigger step/);
-    expect(() => fill("{belowDraw:e1-lio-006}", start)).toThrow(/is 0: the result is not below the draw/);
+    expect(() => fill("{belowDraw:e1-lio-014}", start)).toThrow(/is 0: the result is not below the draw/);
   });
 
   it("throws for a frame from another ruleset, or a spectator's frame", () => {
@@ -350,7 +347,7 @@ describe("hidden cards", () => {
       "{techRaceCost:lio} ({influenceIn:lio}) ({homeNeighbours:lio})";
     const publicOnly = deepFreeze({ ...maastricht, view: { public: maastricht.view.public } } as unknown as Frame);
     const text = fill(line, maastricht);
-    expect(text).toBe("3 1 2 1 1 (Japan, Taiwan, Canada) (Mexico, Cuba, Canada)");
+    expect(text).toBe("3 1 2 2 1 (Estonia, Ukraine, Georgia, Taiwan, Canada) (Mexico, Cuba, Canada)");
     expect(fill(line, publicOnly)).toBe(text);
     for (const id of hidden) expect(text).not.toContain(id);
   });

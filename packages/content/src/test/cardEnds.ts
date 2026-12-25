@@ -4,6 +4,7 @@ import { apply } from "@terminal-dusk/engine";
 import type { Answer, CardId, Side } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { startCardGame } from "./playCard.ts";
+import type { YesAnswers } from "./playCard.ts";
 
 /**
  * How the card is used: its owner plays it for its event or for its points, the rival plays it for its points
@@ -25,9 +26,10 @@ const rivalOf = (side: Side): Side => (side === "lio" ? "sae" : "lio");
 
 /**
  * Plays first-deck card `id` (the real file) once, used as `use`, in the one-turn card-test game; every other
- * pick and play is a filler card played for its points. Returns where the card is when the game is over.
+ * pick and play is a filler card played for its points. `yes` answers the card's own yes/no question, if it asks one.
+ * Returns where the card is when the game is over.
  */
-export function whereCardEnds(id: CardId, use: CardUse): string {
+export function whereCardEnds(id: CardId, use: CardUse, yes: YesAnswers = {}): string {
   const { ruleset, state: start, owner } = startCardGame(id, {}, use === "rivalPoints" ? "rival" : "owner");
   const user: Side = use === "rivalPoints" ? rivalOf(owner) : owner;
   let state = start;
@@ -57,6 +59,8 @@ export function whereCardEnds(id: CardId, use: CardUse): string {
       }
     } else if (d.kind === "rivalEventOrder") {
       step({ decisionId: d.id, side: d.side, value: { kind: "rivalEventOrder", event: "before" } });
+    } else if (d.kind === "yesNo" && yes[d.side] !== undefined) {
+      step({ decisionId: d.id, side: d.side, value: { kind: "yesNo", yes: yes[d.side]! } });
     } else {
       throw new Error(`unexpected decision ${d.kind}`);
     }
@@ -70,19 +74,19 @@ export function whereCardEnds(id: CardId, use: CardUse): string {
  * event, played by the rival for its points, or picked as a lead card), and goes to the discard pile when its
  * own side plays it for its points only.
  */
-export function describeOnceOnly(id: CardId, name: string): void {
+export function describeOnceOnly(id: CardId, name: string, yes: YesAnswers = {}): void {
   describe(`${id} ${name} is once-only`, () => {
     it("played by its own side for its event, it is removed from the game, not discarded", () => {
-      expect(whereCardEnds(id, "event")).toBe("removed");
+      expect(whereCardEnds(id, "event", yes)).toBe("removed");
     });
     it("played by its own side for its points, it goes to the discard pile", () => {
-      expect(whereCardEnds(id, "points")).toBe("discard");
+      expect(whereCardEnds(id, "points", yes)).toBe("discard");
     });
     it("played by the rival for its points, its event still runs and it is removed from the game", () => {
-      expect(whereCardEnds(id, "rivalPoints")).toBe("removed");
+      expect(whereCardEnds(id, "rivalPoints", yes)).toBe("removed");
     });
     it("picked as a lead card, it is removed from the game", () => {
-      expect(whereCardEnds(id, "opening")).toBe("removed");
+      expect(whereCardEnds(id, "opening", yes)).toBe("removed");
     });
   });
 }

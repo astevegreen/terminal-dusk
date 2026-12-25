@@ -1,6 +1,6 @@
 // #1106, plan step 3b: a card whose points have a limit says it, whole, in its rules text and its player text, in one
-// form (spendWords.ts), and no spend claims a limit it lacks. Every card of the game is checked; no real card has a
-// limit yet, so test cards prove the check.
+// form (spendWords.ts), and no spend claims a limit it lacks. Every card of the game is checked, and test cards
+// prove the check itself.
 import type { Step } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { FIRST_DECK_CARDS } from "./firstDeckRules.ts";
