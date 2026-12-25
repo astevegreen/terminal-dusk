@@ -10,6 +10,7 @@
 import { endTurnAbilities } from "./abilities.ts";
 import { newDecision } from "./decisions.ts";
 import { countCredibility, startCredibilityTurn } from "./credibility.ts";
+import { startEraEvent } from "./eraEvents.ts";
 import { enterEra } from "./eras.ts";
 import { lowerEscalation } from "./escalation.ts";
 import { refillHands } from "./refill.ts";
@@ -23,19 +24,28 @@ import type { Budget, Closing } from "./stack.ts";
 import { extraPlayer, quantumHolder } from "./techRace.ts";
 import { endTurnTriggers, fireTurnEnd } from "./triggers.ts";
 import { otherSide } from "./types.ts";
-import type { CardId, EngineError, GameEvent, GameState, Ruleset, Side, Step } from "./types.ts";
+import type { CardId, EngineError, GameEvent, GameState, PublicState, Ruleset, Side, Step } from "./types.ts";
 
 /** The program each turn opens with: both sides secretly pick a card ("the both sides choose step"). */
 const OPENING: Step[] = [{ op: "choose", who: "both", decision: { kind: "chooseCard" }, bind: "opening" }];
 
 /**
  * Opens the current turn: an era entering on it is shuffled into the draw pile, both hands are refilled
- * to the hand size (refill.ts), then both sides make their opening pick. While a side holds Quantum Computing,
- * its rival picks first, alone (pickOpening). Edits `state`, a working copy, in place.
+ * to the hand size (refill.ts), then the era's event happens, if it has one (eraEvents.ts), and the opening picks
+ * follow it (settleStep); otherwise they open now. Edits `state`, a working copy, in place.
  */
-export function startTurn(state: GameState, events: GameEvent[], budget: Budget): EngineError | null {
-  enterEra(state, events);
+export function startTurn(ruleset: Ruleset, state: GameState, events: GameEvent[], budget: Budget): EngineError | null {
+  const eraEvent = enterEra(state, events);
   refillHands(state, events);
+  if (eraEvent !== undefined) return startEraEvent(ruleset, state, eraEvent, events, budget);
+  return openPicks(state, events, budget);
+}
+
+/**
+ * Asks for the turn's opening picks: both sides' at once, or, while a side holds Quantum Computing, its rival's first,
+ * alone and off the stack (pickOpening). Edits `state` in place.
+ */
+function openPicks(state: GameState, events: GameEvent[], budget: Budget): EngineError | null {
   const holder = quantumHolder(state.public);
   if (holder === null) return runProgram(state, OPENING, events, budget);
   state.public.pending = [newDecision(state.meta.seq, otherSide(holder), "chooseCard")];
@@ -83,7 +93,7 @@ export function afterAnswer(
   budget: Budget,
 ): EngineError | null {
   // Before turn 1 the opening's bid and placements move the game on (opening.ts), up to turn 1's opening picks.
-  if (state.public.opening !== undefined) return openingAnswer(state, closing, events, budget);
+  if (state.public.opening !== undefined) return openingAnswer(ruleset, state, closing, events, budget);
   const error = applyAnswer(ruleset, state, closing, events, budget);
   if (error || waitsAfter(state, closing)) return error;
   return settle(ruleset, state, events, budget);
@@ -156,7 +166,7 @@ function revealOpening(
 }
 
 /**
- * Runs the game on while nothing waits on the stack. The first card in play has finished its event (and
+ * Runs the game on while nothing waits on the stack. An era's event that has finished opens the turn's opening picks. The first card in play has finished its event (and
  * any reactions to it), so it leaves play (putAway) and the next card's event starts. With no card in
  * play, the next side plays, or passes with no card in hand. Once both have made all their plays, the side holding Hypersonics may make one more
  * (offerExtraPlay); then the turnEnd hook fires, and when its reactions have finished, the turn ends.
@@ -178,6 +188,10 @@ function settleStep(
   budget: Budget,
 ): EngineError | "waits" | null {
   const pub = state.public;
+  if (pub.eraEvent !== undefined) {
+    delete pub.eraEvent;
+    return openPicks(state, events, budget) ?? waitsOffStack(pub);
+  }
   const finished = pub.inPlay.shift();
   const player = pub.inPlayBy.shift();
   if (finished !== undefined) {
@@ -201,9 +215,11 @@ function settleStep(
     fireTurnEnd(state, events);
     return runStack(state, events, budget);
   }
-  // Under Quantum Computing the next turn opens on a single opening pick, which waits off the stack.
-  return endTurn(state, events, budget) ?? (pub.pending.length > 0 ? "waits" : null);
+  return endTurn(ruleset, state, events, budget) ?? waitsOffStack(pub);
 }
+
+/** "waits" when a decision is pending: under Quantum Computing a turn opens on one pick, which waits off the stack. */
+const waitsOffStack = (pub: PublicState): "waits" | null => (pub.pending.length > 0 ? "waits" : null);
 
 /**
  * Offers Hypersonics' extra play to the side holding it, if any (techRace.ts, extraPlayer), recording it as offered
@@ -235,7 +251,7 @@ function putAway(ruleset: Ruleset, state: GameState, card: CardId, player: Side 
  * game on a track end. Then the next turn opens, or after the last turn the game is over: the side the score track
  * leans towards wins, or nobody when it is even or the map has no scoring.
  */
-function endTurn(state: GameState, events: GameEvent[], budget: Budget): EngineError | null {
+function endTurn(ruleset: Ruleset, state: GameState, events: GameEvent[], budget: Budget): EngineError | null {
   const pub = state.public;
   endTurnTriggers(state, events);
   endTurnModifiers(state, events);
@@ -257,7 +273,7 @@ function endTurn(state: GameState, events: GameEvent[], budget: Budget): EngineE
     delete pub.techRace.extraPlay;
   }
   endTurnAbilities(pub);
-  return startTurn(state, events, budget);
+  return startTurn(ruleset, state, events, budget);
 }
 
 /** True while a rival's card is in play and its player has yet to say when its event happens. */

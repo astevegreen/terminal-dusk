@@ -10,7 +10,7 @@ import type { GameEvent, GameState, Side } from "./types.ts";
 /**
  * Ends the game with `winner` (null: nobody) for `reason`: nothing is left pending, no program runs on, no
  * simultaneous pick waits, and no modifier or trigger stays in force, each ending with its modifierEnded or
- * triggerEnded event, modifiers first. `crisis` is the side whose crisis moved the track to its end (escalation.ts). Edits `state`, apply's working copy, in place.
+ * triggerEnded event, modifiers first; an era's event stops where it is. `crisis` is the side whose crisis moved the track to its end (escalation.ts). Edits `state`, apply's working copy, in place.
  */
 export function endGame(
   state: GameState,
@@ -22,6 +22,7 @@ export function endGame(
   const pub = state.public;
   pub.pending = [];
   pub.stack.length = 0; // In place: runStack's loop holds this same array, so it stops after the current step.
+  delete pub.eraEvent;
   for (const side of SIDES) state.private[side].picks = [];
   // Nothing lasts past the game's end, as nothing lasts past its turn's end (#89, #90).
   endAllModifiers(state, events);

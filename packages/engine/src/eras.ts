@@ -2,7 +2,7 @@
 // compartment until the start of its turn, then its cards are shuffled into the draw pile only: the
 // discard pile stays where it is. Which cards, and on which turn, is setup data.
 import { shuffle } from "./rng.ts";
-import type { EngineError, GameEvent, GameState, Setup } from "./types.ts";
+import type { CardId, EngineError, GameEvent, GameState, Setup } from "./types.ts";
 
 /**
  * Why the setup's eras are unusable, or null. Each needs a name, a list of at least one card, and a whole-number
@@ -34,11 +34,12 @@ export function erasError(setup: Setup): EngineError | null {
 /**
  * Runs at the start of a turn, before its opening picks. If an era enters on this turn, its cards
  * leave the secret compartment and the draw pile becomes a shuffle, with the game's generator, of
- * the draw pile followed by the era's cards in the setup's order. Edits `state` in place.
+ * the draw pile followed by the era's cards in the setup's order. Returns the era's event, if it has one, which
+ * happens once the hands are filled (turn.ts, startTurn). Edits `state` in place.
  */
-export function enterEra(state: GameState, events: GameEvent[]): void {
+export function enterEra(state: GameState, events: GameEvent[]): CardId | undefined {
   const entering = state.secret.eras.find((entry) => entry.turn === state.public.turn);
-  if (entering === undefined) return;
+  if (entering === undefined) return undefined;
   const shuffled = shuffle(state.secret.rng, [...state.secret.deck, ...entering.cards]);
   state.secret.rng = shuffled.state;
   state.secret.deck = shuffled.items;
@@ -46,6 +47,7 @@ export function enterEra(state: GameState, events: GameEvent[]): void {
   // A game with a map moves on to the entering era's battleground list (battlegrounds.ts).
   if (state.public.map !== undefined) state.public.era = entering.era;
   events.push({ kind: "eraStarted", visibility: "public", era: entering.era, cardsAdded: entering.cards.length });
+  return entering.eraEvent;
 }
 
 const invalidSetup = (message: string): EngineError => ({ code: "invalidSetup", message });

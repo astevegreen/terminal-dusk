@@ -4,6 +4,7 @@
 // moves once per region, by the difference, but one era scoring moves it at most the scenario's maxMove (#1096). A
 // side that reaches its end of the track wins at once; after the final era, the side the track leans towards wins.
 // The amounts, the cap and the track's size are scenario data (MapScoring).
+import type { Credit } from "./credit.ts";
 import { isBattleground } from "./battlegrounds.ts";
 import { controller } from "./influence.ts";
 import { endGame } from "./gameEnd.ts";
@@ -80,7 +81,7 @@ export function moveScore(
   state: GameState,
   delta: number,
   events: GameEvent[],
-  cause: { crisis?: Side; card?: { source: CardId; by: Side } } = {},
+  cause: { crisis?: Side; card?: Credit } = {},
 ): boolean {
   const pub = state.public;
   const scoring = pub.map?.scoring;
