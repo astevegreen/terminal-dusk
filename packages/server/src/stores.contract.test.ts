@@ -16,6 +16,7 @@ import { giftCodeStoreContract } from "./test/contracts/giftCodeStore.ts";
 import { inviteStoreContract } from "./test/contracts/inviteStore.ts";
 import { matchStoreContract } from "./test/contracts/matchStore.ts";
 import { notifyStoreContract } from "./test/contracts/notifyStore.ts";
+import { activeMatchStoreContract } from "./test/contracts/activeMatchStore.ts";
 import { replayEndStoreContract } from "./test/contracts/replayEndStore.ts";
 import { createdWithClock } from "./test/deadlines.ts";
 import { created } from "./test/match.ts";
@@ -53,6 +54,17 @@ describe("MemoryStore keeps the ReplayEndStore contract", () => {
       store,
       fresh: () => created(freshMatchId()),
       unknownId: freshMatchId,
+      putIn: (write) => Promise.resolve(store.insert(write.record.matchId, write)),
+    };
+  });
+});
+
+describe("MemoryStore keeps the ActiveMatchStore contract", () => {
+  activeMatchStoreContract(() => {
+    const store = new MemoryStore();
+    return {
+      store,
+      fresh: () => created(freshMatchId()),
       putIn: (write) => Promise.resolve(store.insert(write.record.matchId, write)),
     };
   });

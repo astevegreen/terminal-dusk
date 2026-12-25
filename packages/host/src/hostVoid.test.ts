@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { hostSubmit } from "./hostSubmit.ts";
 import { hostTimeout } from "./hostTimeout.ts";
-import { hostVoid, VOID_REASON } from "./hostVoid.ts";
+import { hostVoid, isVoided, RULES_CHANGED_REASON, VOID_REASON } from "./hostVoid.ts";
 import { deepFreeze } from "./test/deepFreeze.ts";
 import { NOW, ruleset } from "./test/match.ts";
 import { accept, nextSide, started, submissionFor } from "./test/play.ts";
@@ -52,6 +52,19 @@ describe("hostVoid", () => {
       expect(leaksFor(JSON.stringify(r.value.frames[viewer]), host.secret, viewer)).toEqual([]);
     }
     expect(leaksFor(JSON.stringify(r.value.record), host.secret, "spectator")).toEqual([]);
+  });
+
+  it("gives the rules change as the reason when told so, and both reasons are a void", () => {
+    const host = midGame();
+    const r = hostVoid(host.record, host.secret, NOW + 5, RULES_CHANGED_REASON);
+    if (!r.ok) throw new Error(r.error.code);
+    const status = { kind: "over", winner: null, reason: "rulesChanged" } as const;
+    expect(r.value.record.status).toEqual(status);
+    for (const viewer of VIEWERS) expect(r.value.frames[viewer].view.public.status).toEqual(status);
+    expect(isVoided(status)).toBe(true);
+    expect(isVoided({ ...status, reason: VOID_REASON })).toBe(true);
+    expect(isVoided({ ...status, reason: "resigned" })).toBe(false);
+    expect(isVoided({ kind: "active" })).toBe(false);
   });
 
   it("a clock time earlier than the last update (invalidTime for a move) still voids, at the last update", () => {

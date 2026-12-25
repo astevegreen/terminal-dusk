@@ -319,6 +319,17 @@ Every game records its ruleset id, and the id changes by itself when a card's ef
 
 - **A merge to `main` updates only the preview app.** No workflow deploys the server, so a merge never touches an online match.
 - **Batches may merge one at a time.** Each batch with a changed effect gets a new id, and that needs no extra step.
+- **Unfinished games against the AI:** one saved on a device before the new id cannot be continued. The app says so and keeps the save until the player removes it or starts a new game.
+
+**Deploying the server with a new ruleset id.** Until v1 the server knows one ruleset at a time, so online matches on the old one cannot go on. Ending them belongs to this deploy, by hand, never to a merge. `packages/server/scripts/end-old-matches.mjs` counts them, and ends them only when told exactly which and how many. Every match it ends has no winner and rates nobody, and both players read "Game voided: the rules changed, so this game could not go on".
+
+1. **Take one commit.** Check out the commit being deployed, run `pnpm install --frozen-lockfile`, and take every step from there. The published app must already know this ending: any build from #1106 step 3g onwards does; an older one would call it a draw.
+2. **Count.** Set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` for the hosted project in the terminal, never in a file in the repository, and run `node packages/server/scripts/end-old-matches.mjs`. It prints the project it reads and the number of active matches on each ruleset id, and changes nothing.
+3. **Warn the owner before any live match is ended.** Tell them how many matches would end, that each ends with no winner and no rating change, that the number can still rise until step 5 is done, and that it cannot be undone. Go on only with their yes, in their own words. When the count is 0 there is nothing to ask yet.
+4. Deploy the migrations (see "Release order" above).
+5. Deploy the server functions. First run `pnpm --filter @terminal-dusk/server bundle`: the functions are served from built files that a checkout does not refresh, so without it the old rules could be deployed. From here on, moves in the old matches are refused and new matches use the new rules, so do step 6 right away.
+6. **Count again, always, then end the old matches.** Count twice, a minute apart: a match can start on the old rules until step 5 is done, even after a count of 0. If more matches would end than the owner said yes to, ask again first. If an old id's number rises between the two, the old functions are still running: stop, and end nothing. Then, for each old id: `node packages/server/scripts/end-old-matches.mjs --end <ruleset id> --expect <number>`. It refuses the checkout's own id, and a number other than the one it finds. Count once more, and finish only when no match is on an old id.
+7. Deploy the app.
 
 ## Long test runs wait until the rules are locked in
 
