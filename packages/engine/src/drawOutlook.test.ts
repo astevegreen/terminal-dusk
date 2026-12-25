@@ -146,8 +146,9 @@ describe("oneIsBest: whether a 1 is at least as good for the side as any other n
     expect(best(move("lio"))).toBe(false);
   });
 
-  // The rule as written (sides.md): a 1 stands only when nothing a higher number brings helps LIO, and LIO still redraws
-  // when it helps SAE too. So the amounts, and who stands in the country, change nothing (architect's decision, #1106).
+  // The rule as written (sides.md): a 1 stands only when nothing a higher number brings helps LIO and nothing a 1 brings
+  // hurts it, and LIO still redraws when the higher number helps SAE too. So here, where a 4 always adds LIO influence,
+  // who stands in the country changes nothing (architect's decision, #1106).
   it("Mexican Drug War: a 4 adds LIO influence, so a 1 is never its best, whoever holds the country", () => {
     // Only SAE stands in echo and only LIO in alpha; both have 1 in charlie, and neither has any in delta.
     for (const country of ["echo", "alpha", "charlie", "delta"]) expect(best(drugWar(country)), country).toBe(false);
