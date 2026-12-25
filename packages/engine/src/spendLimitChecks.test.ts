@@ -45,6 +45,7 @@ describe("a limited spend's card checks", () => {
     ["once per country without placing only", { oncePerCountry: true }, "without placeOnly"],
     ["a flat cost without placing only", { flatCost: true }, "without placeOnly"],
     ["the engine's own play", { play: true }, "only the engine may"],
+    ["the engine's own card points", { cardPoints: true }, "only the engine may"],
   ])("refuses %s", (_, limits, reason) => {
     expect(verdict([odd(limits)])).toContain(reason);
   });

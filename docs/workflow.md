@@ -313,6 +313,13 @@ Five layers check every change, cheapest first, so most problems are caught befo
 
 **Release order: database before app.** Deploy the database migrations to the hosted Supabase project before the app build that needs them; an app that reads a column the database does not have yet stops every online game from updating. Pending: migration `20261029000000` (the `stand_in` column on `match_event`, #611) must be deployed before any app build from #611 onwards (#616).
 
+### Releasing a rules change
+
+Every game records its ruleset id, and the id changes by itself when a card's effect, a shipped setup or the engine's play changes (`docs/architecture.md`, Decisions 1 and 4). Nobody writes an id by hand, and changing only words (names, card text, history, art) keeps it. If the golden test `engineVersion` fails after an intended rules change, put the value it prints into `packages/engine/src/engineVersion.ts`; in any other change, that failure is a bug.
+
+- **A merge to `main` updates only the preview app.** No workflow deploys the server, so a merge never touches an online match.
+- **Batches may merge one at a time.** Each batch with a changed effect gets a new id, and that needs no extra step.
+
 ## Long test runs wait until the rules are locked in
 
 Temporary rule (owner, 15 Dec 2026): long test runs tell us little while the rules and mechanics still change, so they wait. It ends when the owner says the rules and mechanics are locked in. Read this before choosing what to test.
@@ -349,7 +356,7 @@ Use placeholders until the cards stop changing, then produce AI art and audio th
 
 **Until build phase 5: placeholders.** Claude builds clean card frames, icons and map styling in SVG and CSS. They cost nothing, stay readable on phones, and are swapped out by changing the asset manifest, not the code.
 
-**Style guide first.** Already decided, in `docs/design/art-direction.md`: the world map is real geography from public-domain data, and each era has its own theme on the board, frames, menus, decks and tracks. The style guide works inside that. It is one Notion page, decided in a design session: palette, card frame, illustration style, how the map looks, and what each side's visual identity is. Pick a stylised, flat or illustrated look that stays readable at phone size. Two hard rules:
+**Style guide first.** Already decided, in `docs/design/art-direction.md`: the world map is real geography from public-domain data, and each era has its own theme on the board, frames, menus, decks and tracks. The style guide works inside that. The look of the card pictures is picked: Quiet Canvas, a dark, realistic oil painting (owner, 24 Dec 2026), in `docs/design/card-art-style-guide.md`. It must stay readable at phone size. Two hard rules:
 
 - **No likenesses of real people.** Illustrate events through places, objects, symbols, documents and crowds without identifiable faces. This keeps you clear of the store and likeness risks in the architecture review, and image tools often refuse real people anyway.
 - **No imitation of the original game's look**, its card frames or its map.
@@ -364,7 +371,7 @@ Use placeholders until the cards stop changing, then produce AI art and audio th
 **Rules for every illustration**
 
 - **No text in the art.** The game draws card names and rules in HTML. Text baked into an image can't be edited or corrected, and it blurs on phones.
-- **One colour treatment, applied in code.** A duotone or limited-palette filter over every illustration makes images from slightly different generations look like one set, and makes the files smaller.
+- **One colour treatment, applied in code.** A light, limited-palette filter over every illustration makes images from slightly different generations look like one set, and makes the files smaller. It must keep the blue or red accent that shows a card's side, so not a duotone.
 - **Illustrations and key art only.** The map, icons and card frames stay as SVG built in code, so they stay sharp and easy to change.
 - **Turn off Gemini's visible watermark** in its settings (offered since August 2026, except where local law requires a visible mark). The invisible SynthID watermark always remains; it's harmless and fits the Steam disclosure.
 

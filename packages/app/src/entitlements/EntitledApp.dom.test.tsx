@@ -3,6 +3,7 @@
 // fake Supabase. No request for a signed-out player, a failed check said in words, a sign-in followed by a read, and
 // a running game that an answer arriving late never restarts.
 import { act } from "react";
+import { firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { appGames } from "../appGames.ts";
 import { playerGames } from "../App.tsx";
@@ -17,7 +18,8 @@ import type { VsAiSession } from "../vsAi/session.ts";
 import { playOut } from "../vsAi/test/scriptedHuman.ts";
 import { standInAi } from "../vsAi/test/standInAi.ts";
 import { OFFER_TEXT } from "../tutorial/FullGameOffer.tsx";
-import { readAiGame, saveAiGame } from "../vsAi/savedGame.ts";
+import { saveAiGame } from "../vsAi/savedGame.ts";
+import { readSavedGame } from "../vsAi/test/readSavedGame.ts";
 import type { SavedAiGame } from "../vsAi/savedGame.ts";
 import { VsAiScreen } from "../vsAi/VsAiScreen.tsx";
 import type { VsAiGame } from "../vsAi/VsAiScreen.tsx";
@@ -206,6 +208,7 @@ async function walkScoring(): Promise<void> {
 describe("a saved Full Game against the AI survives an unknown or failed ownership check (W2)", () => {
   const SAVED: SavedAiGame = {
     v: 1,
+    ruleset: firstDeckRuleset.id,
     game: "futureGame",
     human: "sae",
     tier: "hard",
@@ -225,21 +228,21 @@ describe("a saved Full Game against the AI survives an unknown or failed ownersh
     const fake = fakeEntitlements();
     fake.hold();
     const store = await tapContinue(fake);
-    expect(await readAiGame(store)).toEqual(SAVED);
+    expect(await readSavedGame(store)).toEqual(SAVED);
   });
 
   it("after the check failed, tapping Continue game leaves the save", async () => {
     const fake = fakeEntitlements();
     fake.answerNext("throw");
     const store = await tapContinue(fake);
-    expect(await readAiGame(store)).toEqual(SAVED);
+    expect(await readSavedGame(store)).toEqual(SAVED);
   });
 
   it("once the check says the player is free, the save they cannot open is cleared", async () => {
     const fake = fakeEntitlements();
     fake.answerNext({ status: 200, body: [] });
     const store = await tapContinue(fake);
-    expect(await readAiGame(store)).toBeNull();
+    expect(await readSavedGame(store)).toBeNull();
   });
 
   it("a signed-out player's Full Game save is kept, as their ownership is not known", async () => {
@@ -248,14 +251,14 @@ describe("a saved Full Game against the AI survives an unknown or failed ownersh
     await mount(false, fakeEntitlements(), store);
     await press("Continue game");
     await settle();
-    expect(await readAiGame(store)).toEqual(SAVED);
+    expect(await readSavedGame(store)).toEqual(SAVED);
   });
 
   it("an owner's save is kept", async () => {
     const fake = fakeEntitlements();
     fake.answerNext({ status: 200, body: [WEB_ROW] });
     const store = await tapContinue(fake);
-    expect(await readAiGame(store)).toEqual(SAVED);
+    expect(await readSavedGame(store)).toEqual(SAVED);
   });
 });
 

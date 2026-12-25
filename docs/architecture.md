@@ -77,7 +77,7 @@ The engine is a pure TypeScript package: it takes a game state and an answer, an
 - **System actions** (timeout, resignation, adjudication) go through the same path, so the move log is always complete.
 - The engine has **no clock**. The match host (Decision 3) tracks time and submits a Timeout action when a deadline passes.
 - Each answer produces **events** (influence placed, contingency drawn, card drawn), each tagged with who may see it. The UI animates them, the game log prints them, sounds play from them and the tutorial reacts to them.
-- Every game records an `engineVersion` and a `contentHash`. Together they form the **ruleset ID**, which drives the "update required" check now and the compatibility window after v1.
+- Every game records its **ruleset ID**, worked out from an engine version and a content hash, never written by hand: `ENGINE_VERSION` is the fingerprint of fixed games on a frozen copy of the cards (`tests/golden/engineVersion.test.ts` fails when existing play changes and it doesn't), and the hash is in Decision 4. The ID drives the "update required" check now and the compatibility window after v1.
 
 **Spec for agents**
 
@@ -246,7 +246,7 @@ type CardDef = {
   };
 };
 type Step =
-  | { op: 'addInfluence'; side: SideRef; where: CountrySelector; amount: Amount }
+  | { op: 'addInfluence' | 'removeInfluence'; side: Side; country: CountryId; amount: number }
   | { op: 'choose'; who: SideRef; decision: DecisionSpec; bind: VarName }
   | { op: 'if'; cond: Condition; then: Step[]; else?: Step[] }
   | { op: 'forEach'; over: FiniteSelector; bind: VarName; do: Step[] }
@@ -256,7 +256,7 @@ type Step =
   // plus the other atomic steps
 ```
 
-- The content bundle is hashed in a canonical form, and the hash is part of the ruleset ID. Any mod changes the hash, so modded games are automatically unranked.
+- The content that decides play is hashed in a canonical form, and the hash is part of the ruleset ID (`packages/host/src/rulesetId.ts`): the cards' rules in deck order and the shipped games' setups with their map. Words (names, card text, history, art) are left out, so changing them keeps the ID. Any mod changes the hash, so modded games are automatically unranked.
 - Every card ships with at least one test that plays it and checks the result.
 - Mods are checked by the same schemas on client and server, with size limits and the engine's step budget.
 - Names, map layout and terminology are original. "Twilight Struggle" never appears in content or store metadata.

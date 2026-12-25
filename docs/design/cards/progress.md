@@ -31,3 +31,4 @@
   (Era 1: 9 LIO, 13 SAE, 7 neutral; Era 2: 11, 11, 8; Era 3: 11, 12, 8; plus the 6 future cards).
 - Card overhaul (24 Dec 2026): the owner's answers and the new roster are in [overhaul.md](overhaul.md). Nothing of it is
   built yet. The owner approved Era 1's 29 cards the same day: [overhaul-era-1.md](overhaul-era-1.md).
+  Then Era 2's 29 cards, with September 11 as the event that starts the era: [overhaul-era-2.md](overhaul-era-2.md).

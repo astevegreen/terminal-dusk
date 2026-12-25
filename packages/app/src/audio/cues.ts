@@ -34,6 +34,7 @@ export const eventSounds: Record<EventKind, SoundId | null> = {
   marker: null,
   pointsSpent: null,
   influencePlaced: "influence",
+  influenceChanged: "influence",
   realigned: "influence",
   intervened: "influence",
   drawPileReshuffled: "shuffle",

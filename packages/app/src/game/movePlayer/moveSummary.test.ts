@@ -32,6 +32,21 @@ describe("the summary of the rival's move", () => {
     expect(said(trail, "lio", names)).toBe("SAE played for 3 points: Poland +1, Ukraine +2.");
   });
 
+  it("tells what the rival's card did to either side's influence, in the log's words", () => {
+    const changed = (side: "lio" | "sae", change: number): GameEvent => ({
+      kind: "influenceChanged",
+      visibility: "public",
+      side,
+      country: "pl",
+      change,
+      source: "s3",
+      by: "sae",
+    });
+    expect(said([card("s3", "event"), changed("lio", -1), changed("sae", 2)], "lio", names)).toBe(
+      "SAE played Pipeline Deal for its event. LIO lost 1 influence in Poland. SAE gained 2 influence in Poland.",
+    );
+  });
+
   it("says one point in the singular", () => {
     expect(said([spent(1), placed("pl")], "lio", names)).toBe("SAE played for 1 point: Poland +1.");
   });

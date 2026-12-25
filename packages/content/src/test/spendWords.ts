@@ -24,11 +24,15 @@ export function spendsIn(value: unknown, atTurnEnd = false): Spend[] {
 const NAMES = new Map([...raw.map.regions, ...raw.map.countries].map(({ id, name }) => [id, name]));
 
 /** A place's name inside a sentence: "The Americas" is "the Americas" there. */
-function nameOf(id: string): string {
+export function nameOf(id: string): string {
   const name = NAMES.get(id);
   if (name === undefined) throw new Error(`the six-region map has no place "${id}"`);
   return name.replace(/^The /, "the ");
 }
+
+/** Every country's and region's name inside a sentence. */
+export const COUNTRY_NAMES: readonly string[] = raw.map.countries.map(({ id }) => nameOf(id));
+export const REGION_NAMES: readonly string[] = raw.map.regions.map(({ id }) => nameOf(id));
 
 /** "A", "A or B", "A, B or C". */
 const either = (names: readonly string[]): string =>
@@ -62,19 +66,75 @@ const ROLE =
 /** Who a player text says a step is for, as a pattern: the side, or both; on a card that asks both sides, a role. */
 export const whoSaid = (side: "lio" | "sae", asksBoth: boolean): string => (asksBoth ? ROLE : NAMED(SIDE[side]));
 
+/** Two amounts of one spend, by who played the card: `own` when `side` did, else `other`. */
+export type Swap = { side: "lio" | "sae"; own: Spend; other: Spend };
+
+/**
+ * The amount swaps anywhere in `value` (a card's effect): an `if` on who played the card whose two branches each hold
+ * one spend, the same but for its amount, and nothing else. One phrase may say both: "2 points to use on one action
+ * (1 when LIO plays this)".
+ */
+export function swapsIn(value: unknown, atTurnEnd = false): Swap[] {
+  if (Array.isArray(value)) return value.flatMap((v) => swapsIn(v, atTurnEnd));
+  if (value === null || typeof value !== "object") return [];
+  const step = value as Step;
+  if (step.op === "if" && step.cond.op === "playedBy") {
+    const only = (steps: readonly Step[] = []): Spend | undefined =>
+      steps.length === 1 && steps[0]!.op === "spendPoints" ? spendsIn(steps, atTurnEnd)[0] : undefined;
+    const [own, other] = [only(step.then), only(step.else)];
+    const same = (spend: Spend | undefined) => JSON.stringify({ ...spend, step: { ...spend?.step, amount: 0 } });
+    if (own !== undefined && other !== undefined && same(own) === same(other)) {
+      return [{ side: step.cond.side, own, other }];
+    }
+  }
+  const inside = atTurnEnd || (step.op === "trigger" && step.hook === "turnEnd");
+  return Object.values(value).flatMap((v) => swapsIn(v, inside));
+}
+
+/** How one spend reads up to the end of its limits, as pattern text. */
+function spendWords(spend: Spend, asksBoth: boolean): { rules: string; player: string } {
+  const { side, amount } = spend.step;
+  const use = useOf(spend);
+  const points = amount === 1 ? "point" : "points";
+  const limits = limitWords(spend.step);
+  return {
+    rules: String.raw`\b${SIDE[side]} spends ${amount} ${points} ${use.rules}${limits}`,
+    player: String.raw`\b${whoSaid(side, asksBoth)} gets ${amount} (?:more )?${points} ${use.player}${limits}`,
+  };
+}
+
+/**
+ * How a swap reads in one phrase, as patterns: either amount may come first, the other with the side that gives it. But
+ * "1 point to use (2 when ...)" leaves out that the 2 go on one action, so there the larger comes first.
+ */
+export function swapPatterns({ side, own, other }: Swap, asksBoth: boolean): { rules: RegExp; player: RegExp } {
+  const phrase = (first: Spend, second: Spend, by: string) => {
+    const { rules, player } = spendWords(first, asksBoth);
+    const { amount } = second.step;
+    return {
+      rules: String.raw`${rules}, or ${amount} if ${by} played this card\b`,
+      player: String.raw`${player} \(${amount} when ${by} plays this\)`,
+    };
+  };
+  const says = (first: Spend, second: Spend): boolean =>
+    first.step.amount > 1 || useOf(first).player === useOf(second).player;
+  const phrases = [
+    ...(says(other, own) ? [phrase(other, own, SIDE[side])] : []),
+    ...(says(own, other) ? [phrase(own, other, RIVAL[side])] : []),
+  ];
+  return {
+    rules: new RegExp(phrases.map((p) => p.rules).join("|")),
+    player: new RegExp(phrases.map((p) => p.player).join("|")),
+  };
+}
+
 /**
  * How one spend reads, its limits included, as patterns: in the exact rules text, and in the card face's plainer words.
  * A limit's last word ends its clause, so "in Poland" is not said by "in Poland or Ukraine". `asksBoth`: the card
  * asks both sides, so its player text names the spender by role (playerText.test.ts).
  */
 export function spendPatterns(spend: Spend, asksBoth: boolean): { rules: RegExp; player: RegExp } {
-  const { side, amount } = spend.step;
-  const use = useOf(spend);
-  const plural = amount === 1 ? "" : "s";
-  const end = String.raw`${limitWords(spend.step)}(?=[.;)]|, (?:then|and)\b|$)`;
-  const who = whoSaid(side, asksBoth);
-  return {
-    rules: new RegExp(String.raw`\b${SIDE[side]} spends ${amount} point${plural} ${use.rules}${end}`),
-    player: new RegExp(String.raw`\b${who} gets ${amount} (?:more )?point${plural} ${use.player}${end}`),
-  };
+  const { rules, player } = spendWords(spend, asksBoth);
+  const end = String.raw`(?=[.;)]|, (?:then|and)\b|$)`;
+  return { rules: new RegExp(rules + end), player: new RegExp(player + end) };
 }
