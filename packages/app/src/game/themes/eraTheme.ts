@@ -12,11 +12,12 @@ export const THEMES = ["terminal", "newsDesk", "dashboard"] as const;
 export type ThemeName = (typeof THEMES)[number];
 
 /** The theme of each era that has one. The future cards (2025-2027) extend Era 3, so they share its theme until the
- *  owner chooses one of their own. */
+ *  owner chooses one of their own; so does the older future cards' entry, which is still in Era 3's years (#1106). */
 const BY_ERA: Readonly<Record<string, ThemeName>> = {
   "era-1": "terminal",
   "era-2": "newsDesk",
   "era-3": "dashboard",
+  "future-early": "dashboard",
   future: "dashboard",
 };
 

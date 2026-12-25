@@ -11,7 +11,7 @@ import raw from "./frozenDeck.json" with { type: "json" };
 
 export { cardDef };
 export type { Card } from "../era1.ts";
-export { ERA_NAMES, ERA_TITLES } from "../eraNames.ts";
+export { ERA_CARDS_OF, ERA_NAMES, ERA_TITLES } from "../eraNames.ts";
 export { scenarioSetup } from "../scenario.ts";
 
 export const FIRST_DECK_CARDS = raw.cards.map((card) => cardSchema.parse(card));

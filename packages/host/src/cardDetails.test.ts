@@ -3,6 +3,7 @@
 import { FIRST_DECK_CARDS } from "@terminal-dusk/content/first-deck";
 import { describe, expect, it } from "vitest";
 import { cardDetailsOf, firstDeckCardDetails } from "./cardDetails.ts";
+import { firstDeckShownEra } from "./homeData.ts";
 
 const card = (effect: unknown[], flags?: { removeAfterEvent: true }) => ({
   era: "era-1" as const,
@@ -16,6 +17,12 @@ describe("a card's details for its face", () => {
   it("give its era by name and its history note", () => {
     expect(cardDetailsOf(card([]))).toEqual({ era: "The Thaw (Era 1)", history: "It happened.", badges: [] });
     expect(cardDetailsOf({ ...card([]), era: "future" }).era).toBe("Future cards");
+  });
+
+  it("give an older future card, which enters on turn 10, as a future card (#1106)", () => {
+    expect(cardDetailsOf({ ...card([]), era: "future-early" }).era).toBe("Future cards");
+    expect(firstDeckShownEra("future-early")).toBe("future");
+    expect(["era-1", "era-3", "future"].map(firstDeckShownEra)).toEqual(["era-1", "era-3", "future"]);
   });
 
   it("badge a once-only card", () => {

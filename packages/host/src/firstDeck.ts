@@ -15,11 +15,17 @@ import {
 } from "@terminal-dusk/content/first-deck";
 import { SIX_REGION_MAP_SCENARIO, TEST_MAP_SCENARIO } from "@terminal-dusk/content";
 import type { CardId, Ruleset, Setup } from "@terminal-dusk/engine";
-import { firstDeckEraName, firstDeckEraTitle, sixRegionMap } from "./homeData.ts";
+import {
+  firstDeckEraCardsOf,
+  firstDeckEraName,
+  firstDeckEraTitle,
+  firstDeckShownEra,
+  sixRegionMap,
+} from "./homeData.ts";
 import { rulesetIdOf } from "./rulesetId.ts";
 import type { MatchConfig } from "./types.ts";
 
-export { firstDeckEraName, firstDeckEraTitle };
+export { firstDeckEraCardsOf, firstDeckEraName, firstDeckEraTitle, firstDeckShownEra };
 
 const ERA_1 = firstDeckEraTitle("era-1");
 const ERA_2 = firstDeckEraTitle("era-2");

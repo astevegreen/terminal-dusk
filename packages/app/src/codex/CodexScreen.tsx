@@ -11,6 +11,7 @@ import {
   firstDeckEraName,
   firstDeckEraTitle,
   firstDeckRuleset,
+  firstDeckShownEra,
 } from "@terminal-dusk/host/first-deck";
 import { useContext, useId, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
@@ -29,8 +30,8 @@ import "./codex.css";
 
 const TAP = { minHeight: 44, minWidth: 44 } as const;
 
-/** The first deck's eras, in the order their cards come. */
-const ERAS: readonly EraId[] = [...new Set(firstDeckRuleset.cards.map((card) => card.era))];
+/** The first deck's eras, in the order their cards come; the older future cards are among the future cards (#1106). */
+const ERAS: readonly EraId[] = [...new Set(firstDeckRuleset.cards.map((card) => firstDeckShownEra(card.era)))];
 /** The free game's era: every other era's cards belong to the Full Game. */
 const FREE_ERA: EraId = "era-1";
 const SIDES_LISTED = ["lio", "sae", "neutral"] as const;
@@ -40,7 +41,7 @@ const affiliation = (id: CardId) => firstDeckRuleset.cards.find((card) => card.i
 
 /** An era's cards: LIO's, then SAE's, then the neutral ones, each side's by name. */
 function groupsOf(era: EraId): { side: StripChip["side"]; chips: StripChip[] }[] {
-  const ids = firstDeckRuleset.cards.filter((card) => card.era === era).map((card) => card.id);
+  const ids = firstDeckRuleset.cards.filter((card) => firstDeckShownEra(card.era) === era).map((card) => card.id);
   const chips = chipsOf(ids, firstDeckCardName, points, affiliation).sort((a, b) => a.name.localeCompare(b.name));
   return SIDES_LISTED.map((side) => ({ side, chips: chips.filter((chip) => chip.side === side) }));
 }

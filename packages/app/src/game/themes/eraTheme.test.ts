@@ -15,6 +15,9 @@ describe("the era-to-theme choice", () => {
   it("gives the 2025-2027 future cards Era 3's theme, until the owner chooses one of their own", () => {
     expect(themeFor("future")).toBe("dashboard");
   });
+  it("gives the older future cards' entry, still in 2022-2025, Era 3's theme (#1106)", () => {
+    expect(themeFor("future-early")).toBe("dashboard");
+  });
   it("shows a game whose era is not known yet in Era 1's theme: every game starts in Era 1", () => {
     expect(themeFor(null)).toBe("terminal");
   });
