@@ -31,6 +31,21 @@ describeSixRegionCard(card, [
       escalation:2:1
     `,
   },
+  {
+    it: "when SAE plays it for points, LIO's event happens first",
+    saePlaysForPoints: true,
+    yes: { sae: true },
+    story: `
+      points:lio:2
+      influence:lio:libya:+1
+      points:lio:1
+      reveal:sae
+      points:sae:2
+      points:lio:2
+      points:sae:2
+      escalation:2:1
+    `,
+  },
 ]);
 
 describe("e2-lio-006: the second point only places influence", () => {

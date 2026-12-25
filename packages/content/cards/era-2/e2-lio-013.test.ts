@@ -33,6 +33,20 @@ describeSixRegionCard(card, [
       escalation:1:0
     `,
   },
+  {
+    it: "when SAE plays it for points, LIO's event happens first",
+    saePlaysForPoints: true,
+    yes: { sae: true },
+    story: `
+      points:lio:2
+      ${OPENING}
+      influence:sae:pakistan:+2
+      points:sae:3
+      points:lio:2
+      points:sae:2
+      escalation:2:1
+    `,
+  },
 ]);
 
 describe("e2-lio-013: the 3 points are for one action in East and South Asia", () => {
