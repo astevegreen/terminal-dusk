@@ -290,7 +290,10 @@ test("the List offers the same countries as buttons, by name, and still answers"
   expect(pick.height).toBeGreaterThanOrEqual(44);
   expect(pick.width).toBeGreaterThanOrEqual(44);
   const question = await questionIdOf(page);
-  await picks.first().click();
+  // The List also shows a country that cannot be taken now, greyed with why (#916), and a click on one waits for it to
+  // be offered. The first button can be one (Tajikistan with 1 point left, on an unseeded game, failed CI in Dec 2026),
+  // so the answer is the first one offered.
+  await map.locator('.map-pick:not(:disabled, [aria-disabled="true"])').first().click();
   expect(await answeredOrRefused(page, question)).toBe(true);
 });
 
