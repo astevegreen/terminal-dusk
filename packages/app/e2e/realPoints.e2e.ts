@@ -49,12 +49,13 @@ async function cardWorthTwo(page: Page): Promise<{ index: number; printed: numbe
 
 const spendText = (n: number): string => `Spend ${n} point${n === 1 ? "" : "s"}`;
 
-// The hand is the one the frozen deck deals, so a card batch cannot put another kind of card in it.
+// On the frozen deck (frozenDeck.ts), so a card batch cannot take away or change the card named below.
 frozenTest(
   "with Desert Storm Coalition's -1 in force, the chip, the open card and its Spend button give the points now",
   async ({ page }, testInfo) => {
     await openCardsPage(page);
-    await show(page, { ask: "play", modifiers: [] });
+    // A card of LIO's own worth 2: the seeded hand's first such card can be SAE's, whose Spend button says more (#1106).
+    await show(page, { ask: "play", modifiers: [], hand: ["e1-lio-010"] });
     const { index, printed } = await cardWorthTwo(page);
     await show(page, { ask: "play", modifiers: [desertStorm] });
     const now = printed - 1;

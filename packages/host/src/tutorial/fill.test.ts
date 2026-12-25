@@ -2,7 +2,7 @@
 // game"). Every frame here comes from a real first-deck tutorial game (test/tutorialGame.ts).
 import { TUTORIAL_LESSONS } from "@terminal-dusk/content";
 import { techRaceCost, type InfluenceEntry } from "@terminal-dusk/engine";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { firstDeckRuleset } from "../firstDeck.ts";
 import { hostCreate } from "../hostCreate.ts";
 import { deepFreeze } from "../test/deepFreeze.ts";
@@ -10,6 +10,14 @@ import { eventsFirst, inForce, learnerFrames, learnerFrameWhere, racingLio } fro
 import type { Frame } from "../types.ts";
 import { tutorialConfig } from "./config.ts";
 import { fillLine, fillText } from "./fill.ts";
+
+// One known game, played on the frozen deck (content/src/test/frozenDeck.ts), so a card change does not move it (#1106).
+vi.mock("@terminal-dusk/content/first-deck", () => import("@terminal-dusk/content/test/frozen-deck"));
+// The lessons too: their decks name cards, and the frozen deck holds the ones of its day.
+vi.mock("@terminal-dusk/content", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@terminal-dusk/content")>()),
+  TUTORIAL_LESSONS: (await import("@terminal-dusk/content/test/frozen-lessons")).FROZEN_LESSONS,
+}));
 
 const fill = (words: string, frame: Frame) => fillText(words, frame, firstDeckRuleset);
 

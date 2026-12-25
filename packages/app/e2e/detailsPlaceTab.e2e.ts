@@ -106,7 +106,7 @@ for (const tall of [false, true]) {
 // a second line in CI's fonts, which moves the countries down twice as far as the middles and leaves none between
 // them: random games that asked it failed CI (Dec 2026).
 // Played on the frozen deck (frozenDeck.ts), so a card change does not move the game.
-const SHORT_QUESTION_SEED = 2;
+const SHORT_QUESTION_SEED = 4;
 frozenTest(
   "with a card in play, a country between the two middles still opens its box down, and the box fits above the tab",
   async ({ page }) => {

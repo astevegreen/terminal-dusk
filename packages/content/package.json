@@ -9,6 +9,7 @@
     "./schema": "./schema/index.ts",
     "./first-deck": "./src/firstDeck.ts",
     "./test/frozen-deck": "./src/test/frozenDeck.ts",
+    "./test/frozen-lessons": "./src/test/frozenLessons.ts",
     "./home": "./src/homeEntry.ts"
   },
   "scripts": {
