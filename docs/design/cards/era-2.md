@@ -1,11 +1,11 @@
 # Era 2 cards: 2001 to 2008 (9/11 to the crash)
 
 Part of the [deck plan](deck-plan.md). Notation, rules-text templates and the wish-list codes (W1-W8) are
-defined there. Every card: LIO 11, SAE 11, neutral 7 (the plan had 13, 13 and 8; the owner removed the rest as not well known or significant enough, and their numbers stay unused; the owner then added Fall of the Taliban, Owner question 52; the overhaul took Peace Mission 2005 out and added Russia-Georgia War and China Goes to Africa, then took Curveball and Ana Montes Unmasked out and added Colour Revolutions; September 11 is no longer a card but the event that starts the era, below). Era string in JSON: `"era-2"`.
+defined there. Every card: LIO 11, SAE 11, neutral 7 (the plan had 13, 13 and 8; the owner removed the rest as not well known or significant enough, and their numbers stay unused; the owner then added Fall of the Taliban, Owner question 52; the overhaul took Peace Mission 2005 out and added Russia-Georgia War and China Goes to Africa, then took Curveball and Ana Montes Unmasked out and added Colour Revolutions, and last took IPCC Report and Sovereign Wealth Funds out and added Mumbai Attacks and Mexican Drug War; September 11 is no longer a card but the event that starts the era, below). Era string in JSON: `"era-2"`.
 
-The card overhaul (owner, 24 Dec 2026) is changing this era's cards, and this file describes them as they play today.
-The approved cards not built yet are in [overhaul-era-2.md](overhaul-era-2.md); each moves into this file when it is built.
-The built ones have the overhaul's fuller entries and a year in their names.
+The card overhaul (owner, 24 Dec 2026, #1106) is built: this file describes the era's cards as they play, each with
+the overhaul's entry and a year in its name. The approval, what an Era 2 board looks like, the yardstick and the points
+tally are in [overhaul-era-2.md](overhaul-era-2.md).
 
 ## The event that starts Era 2
 
@@ -336,14 +336,6 @@ Its JSON is `packages/content/eraEvents/e2-neu-002.json`.
 - **Theme:** pandemics · **Notion:** create
 - **Changed:** one draw instead of two, the leak comes at once, and the text is much shorter.
 
-### e2-neu-004 · IPCC Report and Nobel 2007 · neutral · Ops 1 · Hold
-
-- **Event:** The scientific verdict on warming becomes unarguable.
-- **Design:** Both sides 1 at turn end (the agenda arrives later than the report).
-- **Playable:** `on turnEnd { spend lio 1; spend sae 1 }`
-- **History:** The IPCC's Fourth Assessment Report in 2007 called warming unequivocal and very likely human-caused; the panel shared the 2007 Nobel Peace Prize, announced on 12 October 2007.
-- **Theme:** climate · **Notion:** create
-
 ### e2-neu-005 · Oil at $147 2008 · neutral · Ops 2
 
 - **Event:** Crude breaks 100 dollars, then 147, and then the price collapses.
@@ -356,29 +348,70 @@ Its JSON is `packages/content/eraEvents/e2-neu-002.json`.
 - **Theme:** energy · **Notion:** create
 - **Changed:** the gamble is bigger and its odds are plain to see. SAE no longer loses points on both outcomes.
 
-### e2-neu-006 · Natanz Revealed · neutral · Ops 2 · Hold
+### e2-neu-006 · Natanz Revealed 2002 · neutral · Ops 2
 
-- **Event:** A secret Iranian enrichment site is exposed.
-- **Design:** SAE 1 now (a new client); LIO 1 at turn end (inspections and sanctions begin). Sets the Iran tag Stuxnet and the Iran deal build on (W3).
-- **Playable:** `marker "programme revealed" lasting; spend sae 1; on turnEnd { spend lio 1 }`
-- **History:** An Iranian opposition group publicised a secret uranium-enrichment site at Natanz in August 2002; Iran acknowledged the facility to the IAEA in February 2003.
-- **Theme:** arms, proxy · **Notion:** create
+- **Event:** A secret Iranian enrichment site is exposed, and the guessing game begins.
+- **Design:** A game of bluff: LIO presses on with inspections, SAE's client presses on with the centrifuges, and each has to guess.
+- **Playable:** `marker "programme revealed" lasting; ask both "Press on?" -> v; if yes v[lio] { if yes v[sae] { score lio +1 } else { spend sae 1 } } else { if yes v[sae] { influence sae +2 in iran } else { influence lio +1 in iran } }`
+- **Card text:** Lasting: Programme revealed. Both sides secretly choose whether to press on. Both do: the score moves 1 towards LIO. Only LIO does: SAE gets 1 point to use. Only SAE does: SAE adds 2 influence in Iran. Neither does: LIO adds 1 influence in Iran.
+- **The choice (both), as LIO's gain:**
 
-### e2-neu-007 · Kosovo Declares Independence · neutral · Ops 2 · Plain
+  | LIO \ SAE  | presses on                | holds back           |
+  | ---------- | ------------------------- | -------------------- |
+  | presses on | +1 (caught in the act)    | -1.5 (a false alarm) |
+  | holds back | -2 (the site is finished) | +1 (a deal)          |
 
-- **Event:** A precedent both sides will quote back at each other.
-- **Design:** Each side 1; the "precedent" tag is cited by Crimea (W3).
-- **Playable:** `marker "precedent set" lasting; spend lio 1; spend sae 1`
-- **History:** Kosovo declared independence from Serbia on 17 February 2008. The United States and most EU states recognised it; Serbia and Russia did not.
-- **Theme:** alliances, gray-zone · **Notion:** create
+  Neither side has a best answer: each wants to guess the other. LIO wants to match SAE, and SAE wants to differ.
 
-### e2-neu-008 · Sovereign Wealth Funds · neutral · Ops 2 · Split (LIO)
+- **Points:** even on the boards, where the right answer always depends on the rival's. The yardstick gives SAE 0.4.
+- **History:** An Iranian opposition group exposed the secret enrichment site at Natanz in August 2002. Iran agreed with Britain, France and Germany to pause in October 2003, and started again in 2006. The UN Security Council's first sanctions followed in December 2006.
+- **Theme:** arms · **Notion:** create
+- **Changed:** acts on Iran, which had no card, and is now a contest of nerves. Stuxnet still reads its tag.
 
-- **Event:** Gulf and Chinese state funds buy into wobbling Western banks.
-- **Design:** LIO may take the money or refuse it (LIO 1). Taking it draws from the deck of the side that played the card (owner, 21 Oct, R9 option B): on 3 or more, LIO 2 now and SAE 1 at turn end as leverage; otherwise the stakes sour: LIO 1 now and SAE 1 at turn end.
-- **Playable:** `ask lio "Let them buy in?" -> v; if yes v { draw player -> d; if d >= 3 { spend lio 2 } else { spend lio 1 }; on turnEnd { spend sae 1 } } else { spend lio 1 }`
-- **History:** As the credit crisis spread in late 2007, state funds bought stakes in Western banks, including Abu Dhabi's $7.5 billion investment in Citigroup in November 2007 and China Investment Corporation's purchase of a Morgan Stanley stake in December 2007.
-- **Theme:** sanctions and finance · **Notion:** create
+### e2-neu-007 · Kosovo Declares Independence 2008 · neutral · Ops 2
+
+- **Event:** Europe's newest state is a precedent that both sides will quote.
+- **Design:** LIO recognises it and gains now, but SAE wins Serbia over and gets a precedent to use later.
+- **Playable:** `spend sae 1; ask lio "Recognise it?" -> v; if yes v { spend lio 2; influence sae +2 in serbia; marker "precedent set" lasting } else { influence lio +1 in serbia; spend lio 1 place only }`
+- **Card text:** SAE gets 1 point to use. Then LIO chooses whether to recognise it. Yes: LIO gets 2 points to use on one action, and SAE adds 2 influence in Serbia. Lasting: Precedent set. No: LIO adds 1 influence in Serbia and gets 1 point for placing influence.
+- **The choice (LIO):** yes +1 (2.5, less 1.5), and the tag helps SAE with two later cards; no +1.6 (0.75 + 0.85). On the boards, as a lead card: yes 52-67%, no 17-27%; as a later play: yes 48-60%, no 21-35%. "Yes" wins when 2 points together flip a country, or when Serbia is lost or settled anyway. "No" wins when Serbia is closely fought, or when the Russia-Georgia War or Annexation of Crimea is still to come.
+- **Points:** even (SAE 0.2).
+- **History:** Kosovo declared independence from Serbia on 17 February 2008. The United States and most EU states recognised it; Serbia and Russia did not. Russia quoted it over Georgia that summer and over Crimea in 2014.
+- **Theme:** alliances, gray zone · **Notion:** create
+- **Changed:** acts on Serbia, and has a choice. The precedent is now set only when LIO recognises Kosovo.
+
+### e2-neu-009 · Mumbai Attacks 2008 · neutral · Ops 2
+
+- **Event:** Ten gunmen hold a city hostage for three days, and two nuclear powers stand at the edge of war.
+- **Design:** Someone has to talk Pakistan and India down. An envoy costs a side its plans elsewhere, and only two envoys together calm the crisis. Nobody gains from the attack itself.
+- **Playable:** `ask both "Send an envoy?" -> v; if yes v[lio] { if yes v[sae] { escalate -1 } }; if yes v[lio] { influence lio +2 in pakistan } else { spend lio 1 in regions(americas, europe, eastern-europe-central-asia, middle-east-north-africa, sub-saharan-africa) }; if yes v[sae] { influence sae +2 in pakistan } else { spend sae 1 in regions(americas, europe, eastern-europe-central-asia, middle-east-north-africa, sub-saharan-africa) }`
+- **Card text:** Both sides secretly choose whether to send an envoy to Pakistan. If both do, Escalation drops by 1. Then, LIO first, a side that sent one adds 2 influence there. A side that didn't gets 1 point to use outside East and South Asia.
+- **The choice (both), what happens:**
+
+  | LIO \ SAE | envoy                                                           | no envoy                                  |
+  | --------- | --------------------------------------------------------------- | ----------------------------------------- |
+  | envoy     | +2 each in Pakistan, and nobody takes it if it was open; calmer | LIO +2 in Pakistan; SAE 1 point elsewhere |
+  | no envoy  | LIO 1 point elsewhere; SAE +2 in Pakistan                       | 1 point each elsewhere                    |
+
+  On the boards an envoy is best whatever the rival does on 19-29% for LIO and 2-13% for SAE, staying out on 31-60% and 60-69%, and on the rest it depends on the rival. SAE stays out more often because it already holds Pakistan on many boards after September 11. An envoy wins when Pakistan is open or would decide the region: alone, 2 influence take it, and against a rival's envoy they keep it open. Staying out wins when Pakistan is settled, or when 1 point takes or flips a country elsewhere.
+
+- **Points:** even.
+- **History:** From 26 to 29 November 2008 ten gunmen from Lashkar-e-Taiba, a group based in Pakistan, attacked Mumbai and killed 166 people. India did not strike back. American and Chinese envoys travelled to the region in December to calm both governments.
+- **Theme:** proxy wars · **Notion:** create
+- **Why it is new:** the owner asked for it. Pakistan is a battleground in Era 2.
+
+### e2-neu-010 · Mexican Drug War 2006 · neutral · Ops 1
+
+- **Event:** Mexico sends its army against the drug cartels. Tens of thousands die in the years that follow.
+- **Design:** The army and its American helpers hold the state together, or the violence hollows it out for everyone.
+- **Playable:** `draw player -> d; if d >= 4 { influence lio +1 in mexico } else { influence lio -2 in mexico; influence sae -2 in mexico }`
+- **Card text:** Draw from the playing side's deck. 4 or more: LIO adds 1 influence in Mexico. Otherwise: each side loses 2 influence in Mexico (or all it has).
+- **Points:** even. It depends on who stands in Mexico and on what is left in the playing side's deck.
+- **History:** On 11 December 2006 Mexico's new president sent about 6,500 soldiers and federal police into the state of Michoacán against the cartels. From 2008 the United States paid for training and equipment under the Mérida Initiative.
+- **Theme:** proxy wars · **Notion:** create
+- **Why it is new:** the owner chose it. Mexico is a battleground in every era and had no card. It is the one card that makes a deck full of low numbers useful: to loosen a rival's hold on Mexico.
+- **Resilient institutions** (owner, 25 Dec 2026, in chat: "1 and 1", the second "1"): the redraw rule stays as it
+  is, so LIO redraws a 1 here whenever a higher number would help it ([sides.md](../sides.md)).
 
 ## Stage 3 build notes
 

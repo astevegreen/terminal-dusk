@@ -218,14 +218,14 @@ on scoring's numbers and the map; its tech race links are below.
     (`map.credibility`), and the six-region map scenario carries them, so Credibility is on in every shipped scenario
     that plays on that map. Medium and Hard weigh Credibility since #1151; the re-test is deferred (`docs/follow-ups.md`).
     The runs behind both picks are in `docs/proposals/credibility.md`, "Numbers".
-- **Cards that move it** (owner, 22 Oct). Nineteen cards move Escalation by 1, on top of what each already does.
+- **Cards that move it** (owner, 22 Oct). Twenty cards move Escalation by 1, on top of what each already does.
   Their design lines are rewritten in the card rewording pass (question 7). The new Era 1 cards (#1106) joined them.
   - **Raise:** Desert Storm Coalition, Second Chechen War, Taiwan Strait Crisis, Embassy
     Bombings (Era 1); Invasion of Iraq, North Korean Nuclear Test (Era 2); Annexation of Crimea,
     Full-Scale Invasion, Hypersonics on Parade (Era 3).
   - **Lower:** Budapest Memorandum, Oslo Accords, Test Ban Treaty, Srebrenica and
     Dayton (Era 1); Article 5 Invoked, Cedar Revolution,
-    India-US Nuclear Deal, PEPFAR (Era 2). September 11, the event that starts Era 2 and no card, lowers it too.
+    India-US Nuclear Deal, PEPFAR, Mumbai Attacks (Era 2). September 11, the event that starts Era 2 and no card, lowers it too.
   - **Either way:** Korean Nuclear Crisis (Era 1) lowers it if LIO makes the deal and raises it if not. ABM Treaty
     Withdrawal (Era 2) raises it if LIO plays the card and leaves the treaty, and lowers it if LIO stays.
   - **The arms-control cards** move it as part of their choice, and keep their points: Test Ban Treaty lowers it
@@ -233,7 +233,8 @@ on scoring's numbers and the map; its tech race links are below.
     lowers it by 1 if LIO stays. When SAE plays it and LIO leaves, Escalation doesn't move.
   - **Other choices:** Article 5 Invoked lowers it only if SAE offers its help, Budapest Memorandum lowers it only if
     SAE honours the assurances, Oslo Accords only if
-    SAE does not back the spoilers, and PEPFAR only if SAE joins the effort.
+    SAE does not back the spoilers, PEPFAR only if SAE joins the effort, and Mumbai Attacks only if both sides send an
+    envoy.
 - **Tech race links** (owner, 28 Oct; `docs/design/tech-race.md`): entering the Hypersonics step raises
   Escalation by 1, and a crisis it causes is the advancing side's. Tech race attempts do not count toward
   Credibility, and Escalation's thresholds never close the tech race.

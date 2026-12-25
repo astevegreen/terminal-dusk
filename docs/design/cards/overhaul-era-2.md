@@ -1,4 +1,4 @@
-# The new Era 2 cards: approved, September 11 and twenty-five cards built
+# The new Era 2 cards: approved and built
 
 **Approved by the owner on 24 December 2026, in chat:** "A and C as recommended. B:²". That answers three numbered questions:
 
@@ -7,15 +7,11 @@
 - **C, when it happens:** after both hands are filled, before the lead cards (option 1).
 
 Part of the card overhaul (#1106): the owner's answers and the roster are in [overhaul.md](overhaul.md).
-[era-2.md](era-2.md) describes the cards the game has today. Each building batch moves its own cards from here into that
-file, so that file always matches the game. **Built so far:** September 11, nine cards with choices, points and draws but no
-map (Article 5 Invoked, ABM Treaty Withdrawal, Smartphones and Social Networks, Euro Cash, Litvinenko Poisoning,
-Chinese Anti-Satellite Test, China Joins the WTO, SARS and Oil at $147), five of LIO's influence cards (Libya
-Disarms, Big Bang Enlargement, Cedar Revolution, the India-US Nuclear Deal and Fall of the Taliban), five of SAE's
-(Estonian Cyberattacks, the North Korean Nuclear Test, Pink Tide, Russia-Georgia War and China Goes to Africa), and the
-six score cards (PEPFAR, Colour Revolutions, Invasion of Iraq, Olympic Summer, Munich Speech and Abu Ghraib); the 4
-neutral cards below are left. The cards use the same yardstick as [Era 1's](overhaul-era-1.md) and read five
-of their tags.
+
+**All 29 are built, and September 11** (#1106). Each card's spec is in [era-2.md](era-2.md), the file that describes the
+era's cards as they play. This file keeps the approval, what the boards look like, the yardstick, why September 11 is
+what it is, the points tally and the links between the eras. The cards use the same yardstick as
+[Era 1's](overhaul-era-1.md) and read five of their tags.
 
 ## The era at a glance
 
@@ -41,20 +37,20 @@ of their tags.
 
 ## What an Era 2 board looks like
 
-The cards were tested on 48 boards: 24 seeded games (Medium against Medium, today's deck) at the start of turns 4 and 5.
+The cards were tested on 48 boards: 24 seeded games (Medium against Medium, the deck as it was before the overhaul) at the start of turns 4 and 5.
 On each, September 11 had already happened, with LIO placing first, the order planned at the time; the approved order came
-later, and the cards were not run again with it. A small program ran each card's Playable line, with both sides spending and answering for the best result. "On the boards" means this. A
+later, and the cards were not run again with it. A small program ran each card's Playable line, with both sides spending and answering for the best result. "On the boards" means this, here and in the choices in [era-2.md](era-2.md). A
 lead card is counted at Escalation 3 and a later play at 4. A range covers which side played the card, and three ways of
 valuing a board: influence for later matters more; a scoring now matters more; or a scoring matters more and a step of
 the score is worth only half a point. A choice counts as lopsided only when one answer is better on 85% of the boards in
 all three. No choice is, as a lead card or with plays still to come; the closest is Article 5 Invoked, with "no" on
 73-77%. Two are on a side's last play of the turn, by timing: Litvinenko Poisoning is then always "no", and SARS is
 "report" on 85-100%. A gap under 0.15 of a point is a tie, and ties make up the rest to 100%. It is a yardstick, not
-play. It doesn't value a drop in Escalation, and the boards come from today's deck, not the new one.
+play. It doesn't value a drop in Escalation, and the boards come from the old deck, not the new one.
 
 - **Escalation is usually 4 when Era 2 starts, and September 11 drops it to 3.** At 3, Eastern Europe and Central Asia are
   closed to interventions and realignments; at 4 also East and South Asia; at 5 also Europe. At 5 a further rise is a
-  crisis for the side that played the card. In today's games it was 5 for about three quarters of the card plays in turns
+  crisis for the side that played the card. In those games it was 5 for about three quarters of the card plays in turns
   4 and 5. The drop, and fewer cards that raise it, should bring that down.
 - **Many countries are still empty:** India, Iran, Poland, Estonia, South Korea, Saudi Arabia, South Africa, Venezuela and
   Brazil in almost every game. "Loses influence" would mean nothing there, so these cards add influence instead.
@@ -89,100 +85,6 @@ over the other. The yardstick is the one of the approved Era 1 cards, so the two
 - **Battlegrounds of Era 2:** Ukraine, Georgia, Kyrgyzstan, Germany, France, Poland, Iraq, Iran, Lebanon, Saudi Arabia,
   Nigeria, Somalia, South Africa, North Korea, India, Pakistan, Afghanistan, Mexico, Venezuela, Brazil.
 
-## Notation
-
-The **Playable** line uses the notation of [deck-plan.md](deck-plan.md) and the new steps:
-
-| Notation                                   | Means                                                                    |
-| ------------------------------------------ | ------------------------------------------------------------------------ |
-| `influence lio +2 in estonia`              | LIO's influence in Estonia goes up by 2, wherever LIO's influence is     |
-| `influence sae -1 in lebanon`              | SAE's influence in Lebanon goes down by 1, never below 0                 |
-| `score sae +1`                             | The score moves 1 towards SAE                                            |
-| `spend lio 3 in countries(...) place only` | LIO gets 3 points that only place influence, and only in those countries |
-| `in regions(americas)`                     | Only in the countries of those regions                                   |
-| `once per country`                         | At most 1 influence in each country                                      |
-| `escalate -1`                              | Escalation drops by 1                                                    |
-| `spend behind 3`, `spend ahead 3`          | September 11 only: the side behind on the score, then the other side     |
-
-**No step from the "on demand" list is needed.** The Anti-Satellite Test could move the tech race marker, but it is a good
-card without it (see its entry in [era-2.md](era-2.md)), so the step can wait for Era 3, whose AI and chip cards need it more.
-
-## LIO (0 of 11 left to build)
-
-All are built: see [era-2.md](era-2.md).
-
-## SAE (0 of 11 left to build)
-
-All are built: see [era-2.md](era-2.md).
-
-## Neutral (4 of 7 left to build)
-
-A neutral card gives both sides the same chance, or comes out near 0. Playing one for its points means its event does not
-happen, so a neutral event is seen most on a card with few Ops.
-
-### e2-neu-006 · Natanz Revealed 2002 · neutral · Ops 2
-
-- **Event:** A secret Iranian enrichment site is exposed, and the guessing game begins.
-- **Design:** A game of bluff: LIO presses on with inspections, SAE's client presses on with the centrifuges, and each has to guess.
-- **Playable:** `marker "programme revealed" lasting; ask both "Press on?" -> v; if yes v[lio] { if yes v[sae] { score lio +1 } else { spend sae 1 } } else { if yes v[sae] { influence sae +2 in iran } else { influence lio +1 in iran } }`
-- **Card text:** Lasting: Programme revealed. Both sides secretly choose whether to press on. Both do: the score moves 1 towards LIO. Only LIO does: SAE gets 1 point to use. Only SAE does: SAE adds 2 influence in Iran. Neither does: LIO adds 1 influence in Iran.
-- **The choice (both), as LIO's gain:**
-
-  | LIO \ SAE  | presses on                | holds back           |
-  | ---------- | ------------------------- | -------------------- |
-  | presses on | +1 (caught in the act)    | -1.5 (a false alarm) |
-  | holds back | -2 (the site is finished) | +1 (a deal)          |
-
-  Neither side has a best answer: each wants to guess the other. LIO wants to match SAE, and SAE wants to differ.
-
-- **Points:** even on the boards, where the right answer always depends on the rival's. The yardstick gives SAE 0.4.
-- **History:** An Iranian opposition group exposed the secret enrichment site at Natanz in August 2002. Iran agreed with Britain, France and Germany to pause in October 2003, and started again in 2006. The UN Security Council's first sanctions followed in December 2006.
-- **Theme:** arms
-- **Changed:** acts on Iran, which had no card, and is now a contest of nerves. Stuxnet still reads its tag.
-
-### e2-neu-007 · Kosovo Declares Independence 2008 · neutral · Ops 2
-
-- **Event:** Europe's newest state is a precedent that both sides will quote.
-- **Design:** LIO recognises it and gains now, but SAE wins Serbia over and gets a precedent to use later.
-- **Playable:** `spend sae 1; ask lio "Recognise it?" -> v; if yes v { spend lio 2; influence sae +2 in serbia; marker "precedent set" lasting } else { influence lio +1 in serbia; spend lio 1 place only }`
-- **Card text:** SAE gets 1 point to use. Then LIO chooses whether to recognise it. Yes: LIO gets 2 points to use on one action, and SAE adds 2 influence in Serbia. Lasting: Precedent set. No: LIO adds 1 influence in Serbia and gets 1 point for placing influence.
-- **The choice (LIO):** yes +1 (2.5, less 1.5), and the tag helps SAE with two later cards; no +1.6 (0.75 + 0.85). On the boards, as a lead card: yes 52-67%, no 17-27%; as a later play: yes 48-60%, no 21-35%. "Yes" wins when 2 points together flip a country, or when Serbia is lost or settled anyway. "No" wins when Serbia is closely fought, or when the Russia-Georgia War or Annexation of Crimea is still to come.
-- **Points:** even (SAE 0.2).
-- **History:** Kosovo declared independence from Serbia on 17 February 2008. The United States and most EU states recognised it; Serbia and Russia did not. Russia quoted it over Georgia that summer and over Crimea in 2014.
-- **Theme:** alliances, gray zone
-- **Changed:** acts on Serbia, and has a choice. The precedent is now set only when LIO recognises Kosovo.
-
-### e2-neu-009 · Mumbai Attacks 2008 · neutral · Ops 2 · new
-
-- **Event:** Ten gunmen hold a city hostage for three days, and two nuclear powers stand at the edge of war.
-- **Design:** Someone has to talk Pakistan and India down. An envoy costs a side its plans elsewhere, and only two envoys together calm the crisis. Nobody gains from the attack itself.
-- **Playable:** `ask both "Send an envoy?" -> v; if yes v[lio] { if yes v[sae] { escalate -1 } }; if yes v[lio] { influence lio +2 in pakistan } else { spend lio 1 in regions(americas, europe, eastern-europe-central-asia, middle-east-north-africa, sub-saharan-africa) }; if yes v[sae] { influence sae +2 in pakistan } else { spend sae 1 in regions(americas, europe, eastern-europe-central-asia, middle-east-north-africa, sub-saharan-africa) }`
-- **Card text:** Both sides secretly choose whether to send an envoy to Pakistan. If both do, Escalation drops by 1. Then, LIO first, a side that sent one adds 2 influence there. A side that didn't gets 1 point to use outside East and South Asia.
-- **The choice (both), what happens:**
-
-  | LIO \ SAE | envoy                                                           | no envoy                                  |
-  | --------- | --------------------------------------------------------------- | ----------------------------------------- |
-  | envoy     | +2 each in Pakistan, and nobody takes it if it was open; calmer | LIO +2 in Pakistan; SAE 1 point elsewhere |
-  | no envoy  | LIO 1 point elsewhere; SAE +2 in Pakistan                       | 1 point each elsewhere                    |
-
-  On the boards an envoy is best whatever the rival does on 19-29% for LIO and 2-13% for SAE, staying out on 31-60% and 60-69%, and on the rest it depends on the rival. SAE stays out more often because it already holds Pakistan on many boards after September 11. An envoy wins when Pakistan is open or would decide the region: alone, 2 influence take it, and against a rival's envoy they keep it open. Staying out wins when Pakistan is settled, or when 1 point takes or flips a country elsewhere.
-
-- **Points:** even.
-- **History:** From 26 to 29 November 2008 ten gunmen from Lashkar-e-Taiba, a group based in Pakistan, attacked Mumbai and killed 166 people. India did not strike back. American and Chinese envoys travelled to the region in December to calm both governments.
-- **Theme:** proxy wars
-- **Why it is new:** the owner asked for it. Pakistan is a battleground in Era 2.
-
-### e2-neu-010 · Mexican Drug War 2006 · neutral · Ops 1 · new
-
-- **Event:** Mexico sends its army against the drug cartels. Tens of thousands die in the years that follow.
-- **Design:** The army and its American helpers hold the state together, or the violence hollows it out for everyone.
-- **Playable:** `draw player -> d; if d >= 4 { influence lio +1 in mexico } else { influence lio -2 in mexico; influence sae -2 in mexico }`
-- **Card text:** Draw from the playing side's deck. 4 or more: LIO adds 1 influence in Mexico. Otherwise: each side loses 2 influence in Mexico (or all it has).
-- **Points:** even. It depends on who stands in Mexico and on what is left in the playing side's deck.
-- **History:** On 11 December 2006 Mexico's new president sent about 6,500 soldiers and federal police into the state of Michoacán against the cartels. From 2008 the United States paid for training and equipment under the Mérida Initiative.
-- **Theme:** proxy wars
-- **Why it is new:** the owner chose it. Mexico is a battleground in every era and had no card. It is the one card that makes a deck full of low numbers useful: to loosen a rival's hold on Mexico.
-
 ## September 11 2001: the event that starts Era 2
 
 **Built** (#1106, batch 1). What it does, its words and the rule as a player reads it are in [era-2.md](era-2.md), "The
@@ -213,7 +115,7 @@ games. A player may look ahead or not when going first, so both were tried:
 - **The approved order is the most even of the three on average:** within 0.1 of a point.
 - **The known cost:** when LIO is behind, going first gives it up to 0.5 of a point, or 0.8 with the Embassy Bombings. When
   SAE is behind, going first gives it about 0.3. The owner was told LIO's figures before choosing.
-- **On these boards SAE was behind on 30, LIO on 17, and one was level.** They come from today's deck, where LIO tends to lead
+- **On these boards SAE was behind on 30, LIO on 17, and one was level.** They come from the old deck, where LIO tended to lead
   after Era 1. With the new Era 1 cards the split can change, and the average
   then moves towards the rows for LIO behind or for SAE first.
 - **Both sides always have somewhere to place,** on every board.
@@ -239,10 +141,10 @@ games. A player may look ahead or not when going first, so both were tried:
 
 ## Points tally
 
-The same yardstick on both decks, on paper. In today's deck the chooser is taken to pick the better answer, since most of
-its choices have one; in the new deck the two answers are averaged.
+The same yardstick on both decks, on paper: the one before the overhaul and the approved one. In the old deck the chooser
+is taken to pick the better answer, since most of its choices had one; in the new deck the two answers are averaged.
 
-| LIO                   | Today    | New      | SAE                         | Today    | New      |
+| LIO                   | Before   | New      | SAE                         | Before   | New      |
 | --------------------- | -------- | -------- | --------------------------- | -------- | -------- |
 | Article 5 Invoked     | 3.5      | 1.6      | Invasion of Iraq            | 3.75     | 3.4      |
 | ABM Treaty Withdrawal | 1.5      | 2.6      | Olympic Summer 2008         | 5.5      | 4.4      |
@@ -266,17 +168,6 @@ its choices have one; in the new deck the two answers are averaged.
   reason to change a card yet.
 - **No neutral card leans to one side by design.** Oil at $147 leans to LIO by about half a point on the boards.
 - A balance run has to confirm all this, and long runs wait until the rules are locked in.
-
-## Where the cards act
-
-| Region                          | Named countries                                               | Cards                                                                                               |
-| ------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Eastern Europe and Central Asia | Georgia, Ukraine, Kyrgyzstan, Estonia, Belarus                | Colour Revolutions, Russia-Georgia War, Big Bang Enlargement, Estonian Cyberattacks                 |
-| East and South Asia             | India, Pakistan, Afghanistan, North Korea, South Korea, Japan | India-US Nuclear Deal, Fall of the Taliban, Mumbai Attacks, September 11, North Korean Nuclear Test |
-| Europe                          | Poland, Serbia                                                | Big Bang Enlargement, Kosovo Declares Independence, Russia-Georgia War                              |
-| Middle East and North Africa    | Iraq, Iran, Lebanon, Syria, Saudi Arabia, Libya               | Invasion of Iraq, Abu Ghraib, Natanz Revealed, Cedar Revolution, Libya Disarms, September 11        |
-| Sub-Saharan Africa              | Nigeria, South Africa, Rwanda                                 | China Goes to Africa, PEPFAR                                                                        |
-| The Americas                    | Venezuela, Brazil, Cuba, Mexico                               | Pink Tide, Mexican Drug War                                                                         |
 
 ## Links between the eras
 
