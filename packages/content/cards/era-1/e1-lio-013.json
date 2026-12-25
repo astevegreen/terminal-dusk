@@ -4,64 +4,23 @@
   "ops": 1,
   "affiliation": "lio",
   "effect": [
-    {
-      "op": "spendPoints",
-      "side": "lio",
-      "amount": 1
-    },
-    {
-      "op": "choose",
-      "who": "sae",
-      "decision": {
-        "kind": "yesNo"
-      },
-      "bind": "v"
-    },
+    { "op": "addInfluence", "side": "lio", "country": "israel", "amount": 1 },
+    { "op": "choose", "who": "sae", "decision": { "kind": "yesNo" }, "bind": "v" },
     {
       "op": "if",
-      "cond": {
-        "op": "yes",
-        "var": "v"
-      },
+      "cond": { "op": "yes", "var": "v" },
       "then": [
-        {
-          "op": "spendPoints",
-          "side": "sae",
-          "amount": 1
-        },
-        {
-          "op": "trigger",
-          "hook": "turnEnd",
-          "do": [
-            {
-              "op": "spendPoints",
-              "side": "lio",
-              "amount": 1
-            }
-          ],
-          "duration": {
-            "kind": "turnEnd"
-          }
-        }
+        { "op": "addInfluence", "side": "sae", "country": "lebanon", "amount": 1 },
+        { "op": "moveScore", "towards": "lio", "by": 1 }
       ],
-      "else": [
-        {
-          "op": "spendPoints",
-          "side": "lio",
-          "amount": 1
-        }
-      ]
-    },
-    {
-      "op": "escalate",
-      "by": -1
+      "else": [{ "op": "escalate", "by": -1 }]
     }
   ],
   "text": {
-    "name": "Oslo Accords",
-    "rules": "LIO spends 1 point on actions. SAE chooses: Back the spoilers? If yes, SAE spends 1 point on actions, then at the end of this turn, LIO spends 1 point placing influence; if no, LIO spends 1 point on actions. Lower Escalation by 1.",
-    "playerText": "LIO gets 1 point to use. Then SAE chooses whether to back the spoilers. Yes: SAE gets 1 point to use, and at the end of the turn, LIO gets 1 point for placing influence. No: LIO gets 1 more point to use. Either way, Escalation drops by 1.",
-    "history": "Israel and the Palestine Liberation Organization signed the Oslo Declaration of Principles at the White House on 13 September 1993, setting out a framework for Palestinian self-government.",
+    "name": "Oslo Accords 1993",
+    "rules": "Add 1 LIO influence in Israel. SAE chooses: Back the spoilers? If yes, add 1 SAE influence in Lebanon, then move the score track 1 step towards LIO; if no, lower Escalation by 1.",
+    "playerText": "LIO adds 1 influence in Israel. Then SAE chooses whether to back the spoilers. Yes: SAE adds 1 influence in Lebanon, and the score moves 1 towards LIO. No: Escalation drops by 1.",
+    "history": "Israel and the Palestine Liberation Organization signed the Declaration of Principles at the White House on 13 September 1993, a framework for Palestinian self-government. Hezbollah in Lebanon and other groups opposed it. In November 1995 an Israeli extremist opposed to the deal murdered the prime minister who had agreed to it.",
     "art": "art/e1-lio-013"
   }
 }

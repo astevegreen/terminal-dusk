@@ -162,14 +162,19 @@
   background: var(--map-mark-crisis);
   color: var(--map-mark-crisis-text);
 }
+/* With a fourth box the row gives up the space inside the numbers' boxes and between the boxes (space-between still
+   spreads what room there is), or the mark would run past the plaque. "4+!" is the widest: it gives up its own too. */
 .dm-nums:has(.dm-mark) {
-  gap: 1px;
+  gap: 0;
 }
 .dm-nums:has(.dm-mark) :is(.dm-lio, .dm-sae, .dm-stab) {
-  min-width: calc(8 * var(--ui-px));
+  min-width: calc(9 * var(--ui-px));
+  padding-inline: 0;
 }
-/* "4+!" is the widest mark: its row gives up the space inside its boxes, or it would run past the plaque. */
-.dm-nums:has(.dm-mark[data-crisis]) :is(.dm-lio, .dm-sae, .dm-stab, .dm-mark) {
+.dm-nums .dm-mark {
+  padding-inline: calc(1 * var(--ui-px));
+}
+.dm-nums .dm-mark[data-crisis] {
   padding-inline: 0;
 }
 .dm-marker > .dm-mark {

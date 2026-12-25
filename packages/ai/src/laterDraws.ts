@@ -34,7 +34,8 @@ export function unfixedDraw(events: readonly GameEvent[], fixed: Fixed): DeckId 
 /**
  * The ways the draw from `deck` after its first `at` numbers can go: each different number left after them, in
  * ascending order, put next in the deck's order (the rest after it), weighted by how many of it are left over how many
- * cards are. The weights add up to 1.
+ * cards are. The weights add up to 1. The branch whose order is the guess's own is `state` itself, so what an answer
+ * does there is known already.
  */
 export function drawBranches(state: Guessed, deck: DeckId, at: number): DrawBranch[] {
   const order = state.secret.contingency[deck];
@@ -42,12 +43,11 @@ export function drawBranches(state: Guessed, deck: DeckId, at: number): DrawBran
   const rest = order.slice(at);
   const numbers = [...new Set(rest)].sort((a, b) => a - b);
   return numbers.map((next) => {
+    const weight = rest.filter((n) => n === next).length / rest.length;
+    if (next === rest[0]) return { state, weight };
     const others = [...rest];
     others.splice(others.indexOf(next), 1);
     const contingency = { ...state.secret.contingency, [deck]: [...before, next, ...others] };
-    return {
-      state: { ...state, secret: { ...state.secret, contingency } },
-      weight: rest.filter((n) => n === next).length / rest.length,
-    };
+    return { state: { ...state, secret: { ...state.secret, contingency } }, weight };
   });
 }

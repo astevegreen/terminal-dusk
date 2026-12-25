@@ -173,6 +173,8 @@ describe("each card's rules text gives each number to the right side, in the rig
       "draw",
       "escalation",
       "influence",
+      "score lio",
+      "score sae",
       "spends",
       "swing",
     ]);
@@ -258,7 +260,7 @@ describe("each card's rules text gives each number to the right side, in the rig
     expect(agrees(changed, once.replace(said, `${said}; otherwise, ${said}`))).toBe(true);
   });
 
-  // No real card moves the score yet (#1106), so a made-up one proves the check.
+  // A made-up card puts a move of the score in each branch, to prove the check (#1106).
   it("fails a text that moves the score towards the wrong side, by the wrong number or in the wrong branch", () => {
     const effect = [
       {

@@ -73,10 +73,13 @@
 .dm-bg {
   color: var(--map-battleground);
 }
+/* The row's three boxes are no wider than the plaque's room for them (54 px of the phone's 60): a wider row runs out
+   of the plaque's right edge. So a single figure's boxes are 16, 18 and 16 px with 1 px between, and two figures on
+   both sides still end on the plaque (plaqueRows.e2e.ts). */
 .dm-nums {
   display: flex;
   justify-content: space-between;
-  gap: calc(2 * var(--ui-px));
+  gap: calc(1 * var(--ui-px));
   font-size: var(--map-plaque-num-size);
   font-weight: bold;
   font-variant-numeric: tabular-nums;
@@ -84,7 +87,7 @@
 .dm-lio,
 .dm-sae,
 .dm-stab {
-  min-width: calc(14 * var(--ui-px));
+  min-width: calc(12 * var(--ui-px));
   padding: 1px calc(2 * var(--ui-px));
   border-radius: calc(3 * var(--ui-px));
   text-align: center;

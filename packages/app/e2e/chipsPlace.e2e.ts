@@ -11,6 +11,7 @@ import { tapRegion } from "./mapTaps.ts";
 import type { NotesPage } from "./notes/notes.tsx";
 import { SWEEP_SIZES, sizedPage } from "./sweepSizes.ts";
 import type { SweepSize } from "./sweepSizes.ts";
+import { underChips } from "./underChips.ts";
 
 /** Opens the notes page at `size` with the three chips showing (two changes in force and a lasting marker). */
 async function chipsPage(browser: Parameters<typeof sizedPage>[0], baseURL: string, size: SweepSize): Promise<Page> {
@@ -29,26 +30,6 @@ async function chipsPage(browser: Parameters<typeof sizedPage>[0], baseURL: stri
   await expect(page.locator(".lasting-chip[data-beat]")).toHaveCount(0);
   return page;
 }
-
-/**
- * The countries on the map's view whose tap target's middle lies inside a chip's box. The map's picture goes on under
- * the status strip and the other bars, so a neighbouring region's country can lie under any of them (the picture must
- * cover the view, clampView): those are not on the view, and the chips' row on a phone is outside it.
- */
-const underChips = (page: Page): Promise<string[]> =>
-  page.evaluate(() => {
-    const chips = [...document.querySelectorAll(".lasting-chip")].map((c) => c.getBoundingClientRect());
-    const view = document.querySelector(".dm-view")!.getBoundingClientRect();
-    return [...document.querySelectorAll<HTMLElement>(".dm-marker")].flatMap((marker) => {
-      const r = (marker.querySelector("button") ?? marker).getBoundingClientRect();
-      if (r.width === 0) return [];
-      const [x, y] = [(r.left + r.right) / 2, (r.top + r.bottom) / 2];
-      if (x < view.left || x > view.right || y < view.top || y > view.bottom) return [];
-      return chips.some((c) => x > c.left && x < c.right && y > c.top && y < c.bottom)
-        ? [marker.dataset["country"] ?? "?"]
-        : [];
-    });
-  });
 
 for (const size of SWEEP_SIZES) {
   test(`no country's tap target has its middle under a lasting chip, whole map, each region and all the way in, at ${size.name}`, async ({

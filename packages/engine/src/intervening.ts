@@ -8,11 +8,11 @@
 // ("Escalation": Rises, Who caused it; #910).
 import { redrawReady } from "./abilities.ts";
 import { isBattleground } from "./battlegrounds.ts";
-import { isRegionClosed } from "./closedRegions.ts";
+import { closedRegions } from "./closedRegions.ts";
 import { drawContingency } from "./contingency.ts";
 import { countIntervention } from "./credibility.ts";
 import { ESCALATION_MAX, raiseEscalation } from "./escalation.ts";
-import { addInfluence, removeInfluence } from "./influence.ts";
+import { addInfluence, removeInfluence, standings } from "./influence.ts";
 import { AI_STEP, techHolds } from "./techRace.ts";
 import { otherSide } from "./types.ts";
 import type { CountryId, GameEvent, GameState, Intervened, PublicState, Side } from "./types.ts";
@@ -23,8 +23,10 @@ import type { CountryId, GameEvent, GameState, Intervened, PublicState, Side } f
  */
 export function interveneTargets(state: PublicState, side: Side): CountryId[] {
   const rival = otherSide(side);
-  const has = (id: CountryId): boolean => (state.influence?.find((e) => e.country === id)?.[rival] ?? 0) > 0;
-  return (state.map?.countries ?? []).filter((c) => !isRegionClosed(state, c.region) && has(c.id)).map((c) => c.id);
+  const closed = closedRegions(state);
+  return standings(state)
+    .filter(({ def, entry }) => (entry?.[rival] ?? 0) > 0 && !closed.includes(def.region))
+    .map(({ def }) => def.id);
 }
 
 /** The part of an intervention's result that is known before the draw: points - 2 x stability, and +1 to the side that

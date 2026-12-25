@@ -139,8 +139,8 @@ test("on the shipped map, regions, crises and credibility gaps, less what the ca
     );
     assert.equal(game.score.how, "ahead");
     assert.equal(game.score.credibilityMoves, moved);
-    const { start, rows, crisisMoves, credibilityMoves: gaps, capHeld } = game.score;
-    const sum = start + rows.reduce((n, r) => n + r.sae - r.lio, 0) + crisisMoves + gaps - capHeld;
+    const { start, rows, crisisMoves, credibilityMoves: gaps, cardMoves, capHeld } = game.score;
+    const sum = start + rows.reduce((n, r) => n + r.sae - r.lio, 0) + crisisMoves + gaps + cardMoves - capHeld;
     assert.equal(game.score.final, sum, `${side}'s gap: the gap's move is part of the sum`);
     assert.equal(game.credibility.gaps.length, game.credibilityGaps.lio + game.credibilityGaps.sae);
   }

@@ -4,13 +4,14 @@
 // the last step of the branch already decided: Test Ban Treaty when both ratify, ABM Treaty Withdrawal when LIO
 // leaves the treaty. The new Era 1 cards (#1106) say where their move sits: Budapest Memorandum lowers it only when
 // SAE honours the assurances; Taiwan Strait Crisis raises it first; Korean Nuclear Crisis lowers it on a deal and
-// raises it without one; Embassy Bombings records its tag after raising it.
+// raises it without one; Embassy Bombings records its tag after raising it; Desert Storm Coalition raises it before
+// its slowing of SAE; Oslo Accords lowers it only when SAE does not back the spoilers.
 import type { Step } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { FIRST_DECK_CARDS } from "./firstDeckRules.ts";
 
 const RAISE = [
-  "e1-lio-006", // Desert Storm Coalition
+  "e1-lio-006", // Desert Storm Coalition (before its slowing of SAE)
   "e1-sae-004", // Second Chechen War
   "e1-sae-007", // Taiwan Strait Crisis (its first step)
   "e1-neu-011", // Embassy Bombings (before its tag)
@@ -25,7 +26,7 @@ const RAISE = [
 const LOWER = [
   "e1-lio-002", // Budapest Memorandum
   "e1-lio-012", // Partnership for Peace
-  "e1-lio-013", // Oslo Accords
+  "e1-lio-013", // Oslo Accords (only if SAE does not back the spoilers)
   "e1-neu-004", // Test Ban Treaty (only if both sides ratify)
   "e2-lio-006", // Libya Disarms
   "e2-lio-013", // India-US Nuclear Deal
@@ -34,9 +35,13 @@ const LOWER = [
 /** Korean Nuclear Crisis moves it either way, one move in each answer; its own test below says where. */
 const EITHER_WAY = "e1-sae-014";
 /** The cards whose move is a step of the whole effect but not the last one, by where that step stands. */
-const ELSEWHERE: Readonly<Record<string, number>> = { "e1-sae-007": 0, "e1-neu-011": -2 };
+const ELSEWHERE: Readonly<Record<string, number>> = {
+  "e1-sae-007": 0,
+  "e1-neu-011": -2,
+  "e1-lio-006": -2,
+};
 /** The cards whose move is the last step of one branch, not of the whole effect; each has its own test below. */
-const IN_A_BRANCH = ["e1-lio-002", "e1-neu-004", "e2-lio-004"];
+const IN_A_BRANCH = ["e1-lio-002", "e1-lio-013", "e1-neu-004", "e2-lio-004"];
 
 /** Every escalate step in a block, at any depth: in if branches, forEach bodies and trigger reactions too. */
 function escalates(steps: readonly Step[]): Step[] {
@@ -81,11 +86,12 @@ describe("the nineteen cards that move Escalation", () => {
     for (const id of LAST) expect(effect(id).at(-1)).toEqual(escalates(effect(id))[0]);
   });
 
-  it("Taiwan Strait Crisis raises it first and Embassy Bombings just before its tag, outside every choice", () => {
+  it("Taiwan Strait Crisis raises it first, Embassy Bombings and Desert Storm before their last step", () => {
     for (const [id, at] of Object.entries(ELSEWHERE)) {
       expect(effect(id).at(at), id).toEqual({ op: "escalate", by: 1 });
     }
     expect(effect("e1-neu-011").at(-1)).toMatchObject({ op: "marker", lasting: true });
+    expect(effect("e1-lio-006").at(-1)).toMatchObject({ op: "if", cond: { op: "playedBy", side: "lio" } });
   });
 
   it("Korean Nuclear Crisis lowers it at the end of its deal and raises it, before its tag, without one", () => {
@@ -113,6 +119,13 @@ describe("the nineteen cards that move Escalation", () => {
     expect(honours.then.at(-1)).toEqual({ op: "escalate", by: -1 });
   });
 
+  it("Oslo Accords lowers it as the only step of its no-spoilers branch", () => {
+    const spoilers = effect("e1-lio-013").at(-1);
+    if (spoilers?.op !== "if") throw new Error("Oslo Accords' last step should be an if.");
+    expect(spoilers.else).toEqual([{ op: "escalate", by: -1 }]);
+    expect(card("e1-lio-013").text.rules).toMatch(/if no, lower Escalation by 1\.$/);
+  });
+
   it("ABM Treaty Withdrawal raises it as the last step of its leave-the-treaty branch only", () => {
     const [, leaves] = effect("e2-lio-004");
     if (leaves?.op !== "if") throw new Error("ABM Treaty Withdrawal's second step should be an if.");
@@ -136,9 +149,10 @@ describe("the nineteen cards that move Escalation", () => {
     expect(rules.match(/Escalation/g)).toHaveLength(2);
   });
 
-  it("the cards that raise it first or before a tag say it in that place", () => {
+  it("the cards that raise it before their last step say it in that place", () => {
     expect(card("e1-sae-007").text.rules.startsWith("Raise Escalation by 1. ")).toBe(true);
     expect(card("e1-neu-011").text.rules).toContain(". Raise Escalation by 1. Lasting: Embassy Bombings.");
+    expect(card("e1-lio-006").text.rules).toContain(". Raise Escalation by 1. If LIO played this card, ");
   });
 
   it("the cards outside a branch say it as its own sentence, after the effect's other sentences", () => {

@@ -30,20 +30,29 @@ export type RegionStanding = Record<Side, { level: RegionLevel; points: number }
  * can show a region's standing before it scores (docs/architecture.md, Decision 6).
  */
 export function regionStanding(pub: PublicState, amounts: RegionAmounts): RegionStanding {
-  const ids = (pub.map?.countries ?? []).filter((c) => c.region === amounts.region).map((c) => c.id);
-  const battlegrounds = ids.filter((id) => isBattleground(pub, id));
-  const held = (side: Side, list: string[]): number => list.filter((id) => controller(pub, id) === side).length;
-  const level = (side: Side, bgs: number): RegionLevel => {
+  // Counted in one pass, as the AI's look-ahead scores the map thousands of times in a decision near an era's end.
+  const held = { lio: 0, sae: 0 };
+  const heldBgs = { lio: 0, sae: 0 };
+  let bgs = 0;
+  for (const country of pub.map?.countries ?? []) {
+    if (country.region !== amounts.region) continue;
+    const battleground = isBattleground(pub, country.id);
+    const holder = controller(pub, country.id);
+    if (battleground) bgs += 1;
+    if (holder === null) continue;
+    held[holder] += 1;
+    if (battleground) heldBgs[holder] += 1;
+  }
+  const level = (side: Side): RegionLevel => {
     const rival = otherSide(side);
-    if (battlegrounds.length > 0 && bgs === battlegrounds.length) return "all";
-    const moreBgs = battlegrounds.length === 0 || bgs > held(rival, battlegrounds);
-    if (held(side, ids) > held(rival, ids) && moreBgs) return "ahead";
-    return held(side, ids) > 0 ? "present" : "none";
+    if (bgs > 0 && heldBgs[side] === bgs) return "all";
+    const moreBgs = bgs === 0 || heldBgs[side] > heldBgs[rival];
+    if (held[side] > held[rival] && moreBgs) return "ahead";
+    return held[side] > 0 ? "present" : "none";
   };
   const standing = (side: Side): { level: RegionLevel; points: number } => {
-    const bgs = held(side, battlegrounds);
-    const reached = level(side, bgs);
-    return { level: reached, points: reached === "none" ? 0 : amounts[reached] + BATTLEGROUND_POINT * bgs };
+    const reached = level(side);
+    return { level: reached, points: reached === "none" ? 0 : amounts[reached] + BATTLEGROUND_POINT * heldBgs[side] };
   };
   return { lio: standing("lio"), sae: standing("sae") };
 }

@@ -2,7 +2,7 @@
 import { firstDeckCardRules, firstDeckQuestionCards } from "@terminal-dusk/host/first-deck";
 import type { Side } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
-import { answerLines } from "./answerLines.ts";
+import { answerLines, worthNow } from "./answerLines.ts";
 
 const FEWER = "each of its spends is worth 1 less for the rest of the turn (never below 1)";
 
@@ -12,14 +12,14 @@ const ROWS: readonly (readonly [string, Side, string, string])[] = [
   [
     "e1-neu-004",
     "lio",
-    "If SAE says yes too, each side spends 2 points on one action, then Escalation drops by 1. If not, SAE spends 1 point on actions.",
-    "If SAE says yes, LIO spends 1 point on actions. If not, each side spends 1 point on actions.",
+    "If SAE says yes too, Escalation drops by 1. If not, the score moves 1 towards LIO, and SAE spends 1 point placing influence.",
+    "LIO spends 1 point placing influence. If SAE says yes, the score moves 1 towards SAE. If not, SAE spends 1 point placing influence too.",
   ],
   [
     "e1-neu-004",
     "sae",
-    "If LIO says yes too, each side spends 2 points on one action, then Escalation drops by 1. If not, LIO spends 1 point on actions.",
-    "If LIO says yes, SAE spends 1 point on actions. If not, each side spends 1 point on actions.",
+    "If LIO says yes too, Escalation drops by 1. If not, the score moves 1 towards SAE, and LIO spends 1 point placing influence.",
+    "SAE spends 1 point placing influence. If LIO says yes, the score moves 1 towards LIO. If not, LIO spends 1 point placing influence too.",
   ],
   [
     "e1-neu-008",
@@ -94,15 +94,22 @@ describe("answerLines: the nine cards that had a bare Yes and No", () => {
     expect(yes("e1-lio-012", [less])).toBe("SAE spends 1 point on actions.");
     // Taiwan Strait Crisis: LIO answers, and the spend it hands SAE is certain, as only one side chooses.
     expect(yes("e1-sae-007", [less], false, "lio")).toContain("SAE spends 2 points (worth 1 now) on one action");
-    // Both answer at once: only the player's own spends are certain.
-    expect(yes("e1-neu-004", [more], true)).toContain("each side spends 2 points (worth 3 now for SAE) on one action");
-    expect(yes("e1-neu-004", [more], true, "lio")).not.toContain("worth");
+    // Both answer at once: only the player's own spends are certain. No card says "each side spends" in an answer since
+    // Test Ban Treaty's new version (#1106), so the line is made up.
+    const each = "Each side spends 2 points on one action.";
+    const now = { modifiers: [more], together: true };
+    expect(worthNow(each, "sae", now)).toBe("Each side spends 2 points (worth 3 now for SAE) on one action.");
+    expect(worthNow(each, "lio", now)).toBe(each);
+    // Its own two answers, asked together: the player's spend is worked out, the rival's is left as printed.
+    const no = (side: Side) => answerLines("e3-neu-002", side, firstDeckCardRules("e3-neu-002"), now)!.no;
+    expect(no("sae")).toContain("SAE (you) spends 2 points (worth 3 now) on one action");
+    expect(no("lio")).not.toContain("worth");
   });
 
   it("leaves a spend at the turn's end as printed, since the modifiers may change before it", () => {
-    const now = { modifiers: [{ mod: { hook: "opsValue" as const, side: "lio" as const, add: 1 } }], together: false };
-    const lines = answerLines("e1-lio-014", "sae", firstDeckCardRules("e1-lio-014"), now)!;
-    expect(lines.no).toBe("At the end of this turn, LIO spends 1 point placing influence.");
+    const now = { modifiers: [{ mod: { hook: "opsValue" as const, side: "sae" as const, add: 1 } }], together: false };
+    const lines = answerLines("e1-sae-010", "lio", firstDeckCardRules("e1-sae-010"), now)!;
+    expect(lines.no).toBe("At the end of this turn, SAE spends 2 points placing influence in East and South Asia.");
   });
 
   it("no answer changes a side's spends before that side's spend at once, so the worth said is what it gives", () => {

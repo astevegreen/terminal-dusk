@@ -2,16 +2,24 @@
 // what it cannot see, with each draw weighed over the numbers left in its deck (laterDraws.ts), and what the state it
 // leaves is worth to the look's side. Sees only the state Medium guessed from its view.
 import { apply, reconstruct } from "@terminal-dusk/engine";
-import type { AnswerValue, Decision, GameEvent, PublicState, Ruleset, Side } from "@terminal-dusk/engine";
+import type { AnswerValue, Decision, DeckId, GameEvent, PublicState, Ruleset, Side } from "@terminal-dusk/engine";
 import { gapsCost } from "./credibility.ts";
 import { boardValue, otherSide } from "./evaluate.ts";
 import { drawBranches, unfixedDraw } from "./laterDraws.ts";
-import type { Fixed } from "./laterDraws.ts";
+import type { DrawBranch, Fixed } from "./laterDraws.ts";
 import type { MediumWeights } from "./types.ts";
 import { CRISIS_ON_BOARD, crisesOf, crisisBeyondScore, endValue, leanAfter, scoreLean } from "./worth.ts";
 
 /** The state reconstruct() makes from a view (the name GameState stays with the engine and host, hard rule 2). */
 export type Guessed = ReturnType<typeof reconstruct>;
+
+type Applied = ReturnType<typeof apply>;
+/**
+ * What the rules made of each answer tried on a state, and the ways each of its draws can go. The look prices a spend
+ * to pick it and then plays the pick out from the same state, so it asks for the same steps again: states are never
+ * edited (hard rule 5), so the first result stands. Kept for one look only.
+ */
+export type Known = WeakMap<Guessed, { applied: Map<string, Applied>; draws: Map<string, DrawBranch[]> }>;
 
 export type Look = {
   ruleset: Ruleset;
@@ -23,6 +31,7 @@ export type Look = {
   left: number;
   /** What one firing of each reaction left in force is worth, by its source and steps; null while one is being run. */
   reactions: Map<string, number> | null;
+  known: Known;
 };
 /** One way an answer can go: the state after it, what its score moves, crises and gaps are worth, and its chance. */
 export type Outcome = { state: Guessed; charge: number; weight: number };
@@ -35,6 +44,40 @@ function chargeOf(look: Look, before: PublicState, events: readonly GameEvent[],
   const theirs = crisesOf(events, rival) * crisisBeyondScore(before, rival, weights);
   const moved = leanAfter(before, events, side) - scoreLean(before, side);
   return weights.region * moved + theirs - own - gapsCost(events, after, side, weights);
+}
+
+/** What `look` knows of `state` so far (Known). */
+function knownOf(look: Look, state: Guessed) {
+  let known = look.known.get(state);
+  if (known === undefined) {
+    known = { applied: new Map(), draws: new Map() };
+    look.known.set(state, known);
+  }
+  return known;
+}
+
+/** What the rules make of `value` as the answer to `decision` in `state`, worked out once a look. */
+function appliedTo(look: Look, state: Guessed, decision: Decision, value: AnswerValue): Applied {
+  const { applied } = knownOf(look, state);
+  const key = `${decision.id} ${JSON.stringify(value)}`;
+  let made = applied.get(key);
+  if (made === undefined) {
+    made = apply(look.ruleset, state, { decisionId: decision.id, side: decision.side, value });
+    applied.set(key, made);
+  }
+  return made;
+}
+
+/** drawBranches, worked out once a look, so that each branch is the same state each time. */
+function branchesOf(look: Look, state: Guessed, deck: DeckId, at: number): DrawBranch[] {
+  const { draws } = knownOf(look, state);
+  const key = `${deck} ${at}`;
+  let made = draws.get(key);
+  if (made === undefined) {
+    made = drawBranches(state, deck, at);
+    draws.set(key, made);
+  }
+  return made;
 }
 
 /**
@@ -50,14 +93,14 @@ export function outcomes(
   fixed: Fixed = {},
 ): Outcome[] {
   look.left--;
-  const applied = apply(look.ruleset, state, { decisionId: decision.id, side: decision.side, value });
+  const applied = appliedTo(look, state, decision, value);
   if (!applied.ok) return [];
   const { state: next, events } = applied.value;
   const deck = weigh ? unfixedDraw(events, fixed) : null;
   if (deck === null) return [{ state: next, charge: chargeOf(look, state.public, events, next.public), weight: 1 }];
   const at = fixed[deck] ?? 0;
   const set = { ...fixed, [deck]: at + 1 };
-  return drawBranches(state, deck, at).flatMap((b) =>
+  return branchesOf(look, state, deck, at).flatMap((b) =>
     outcomes(look, b.state, decision, value, weigh, set).map((o) => ({ ...o, weight: o.weight * b.weight })),
   );
 }

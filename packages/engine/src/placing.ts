@@ -6,7 +6,7 @@
 // can be bought with are lost (owner, 26 Oct, #315 a). A card's step may say otherwise about the cost and about a second
 // influence in the same country (PlaceRule, spendLimit.ts).
 import { newPlaceDecision } from "./decisions.ts";
-import { addInfluence, affordable, costNow } from "./influence.ts";
+import { addInfluence, canAfford, costNow } from "./influence.ts";
 import type { CountryId, EngineError, Frame, GameEvent, GameState, PlaceRule, Side } from "./types.ts";
 
 const invalidProgram = (message: string): EngineError => ({ code: "invalidProgram", message });
@@ -30,7 +30,7 @@ export function resumePlacement(state: GameState, country: CountryId, events: Ga
   }
   const { points, countries, flatCost, oncePerCountry } = decision.options;
   const side = decision.side;
-  if (!affordable(state.public, side, countries, points, flatCost).includes(country)) {
+  if (!countries.includes(country) || !canAfford(state.public, side, country, points, flatCost)) {
     return invalidProgram("That country cannot take an influence now.");
   }
   const cost = costNow(state.public, side, country, flatCost);
@@ -54,7 +54,7 @@ export function offerPlacement(
   countries: CountryId[],
   rule: PlaceRule = {},
 ): "ran" | "paused" {
-  if (affordable(state.public, side, countries, points, rule.flatCost).length > 0) {
+  if (countries.some((id) => canAfford(state.public, side, id, points, rule.flatCost))) {
     state.public.pending = [newPlaceDecision(state.meta.seq, side, points, countries, rule)];
     return "paused";
   }

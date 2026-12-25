@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { balanceConfig } from "./config.mjs";
 import { numbersError, applyNumbers } from "./numbers.mjs";
 import { scenarioConfig } from "./config.mjs";
-import { crisesIn, crisisMoves, playBalanceGame, trackEndCause } from "./play.mjs";
+import { cardMoves, crisesIn, crisisMoves, playBalanceGame, trackEndCause } from "./play.mjs";
 import { capHeldBack, howEnded, scoreNumbers, scoreSummary } from "./score-stats.mjs";
 import { runBalance } from "./run.mjs";
 import { formatText } from "./report.mjs";
@@ -122,6 +122,12 @@ test("numbers can give the map scoring, and refuse scoring that does not fit", (
   for (const [numbers, reason] of cases) assert.match(numbersError(numbers, map) ?? "fits", reason);
 });
 
+test("a card's move of the track counts towards the side it helped, and no other move does (#1106)", () => {
+  const moved = (from, to, source) => ({ kind: "scoreChanged", from, to, source });
+  assert.equal(cardMoves([moved(0, 2, "a"), moved(2, -1, "b")]), -1, "2 towards SAE, then 3 towards LIO");
+  assert.equal(cardMoves([moved(0, 5), { kind: "regionScored", region: "x", lio: 2, sae: 0 }]), 0);
+});
+
 test("each escalation crisis moves the track towards the rival of the side that caused it (#910)", () => {
   const events = [
     { kind: "escalationCrisis", side: "lio", value: 3 },
@@ -191,9 +197,10 @@ test("a real scored game ends with a track position, and its regions' points add
   const order = [...new Set(eras)];
   assert.deepEqual(order, ["era-1", "era-2", "era-3"].slice(0, order.length), "eras come in order, none skipped");
   for (const era of order) assert.ok(eras.filter((e) => e === era).length <= 6, `${era} scores each region once`);
-  // Region scoring and escalation crises are the only things that move the track (#910 made crises common); the cap
+  // Region scoring, escalation crises and cards are what move the track here (#910, #1106); the cap
   // holds the scorings back by what capHeld counts.
-  const moved = game.score.rows.reduce((n, r) => n + r.sae - r.lio, 0) + game.score.crisisMoves - game.score.capHeld;
+  const { rows, crisisMoves: crises, cardMoves, capHeld } = game.score;
+  const moved = rows.reduce((n, r) => n + r.sae - r.lio, 0) + crises + cardMoves - capHeld;
   assert.notEqual(game.score.capHeld, 0, "the cap held a scoring back in this game");
   if (game.score.how !== "trackEnd")
     assert.equal(game.score.final, moved, "the points, less what the cap held, add up");

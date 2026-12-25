@@ -1,5 +1,5 @@
 Balance report, first deck, the base game, base seed "fixture", 10 turns, 2 plays per turn, era-1 on turn 1, era-2 on turn 4, era-3 on turn 6: 3 games
-Average answers per game: 98
+Average answers per game: 98.33
 
 Results by side
 side  wins  losses  draws  end reasons
@@ -10,105 +10,105 @@ Every game ended with no winner (there is no victory rule yet), so win shares ar
 
 Cards, per side (picks: opening picks; event, points: plays; games: games played in; win: win share)
 id          name                             LIO picks  LIO event  LIO points  LIO games  SAE picks  SAE event  SAE points  SAE games
-e1-lio-001  Maastricht Treaty 1992           1          0          2           3          0          0          0           0
-e1-lio-002  Budapest Memorandum 1994         0          1          0           1          0          0          1           1
-e1-lio-004  NATO Enlargement 1999            0          1          0           1          1          0          1           2
-e1-lio-006  Desert Storm Coalition           2          0          0           2          1          0          0           1
+e1-lio-001  Maastricht Treaty 1992           2          0          1           3          0          0          0           0
+e1-lio-002  Budapest Memorandum 1994         0          1          0           1          0          0          0           0
+e1-lio-004  NATO Enlargement 1999            0          0          1           1          1          0          1           2
+e1-lio-006  Desert Storm Coalition 1991      1          1          0           2          0          0          1           1
 e1-lio-010  Arrest of Aldrich Ames 1994      0          0          1           1          0          0          2           2
-e1-lio-011  Dot-com Boom 1995                0          2          0           2          0          0          1           1
+e1-lio-011  Dot-com Boom 1995                0          1          1           2          0          0          1           1
 e1-lio-012  Partnership for Peace            1          1          0           2          0          0          1           1
-e1-lio-013  Oslo Accords                     0          0          0           0          0          0          0           0
-e1-lio-014  End of the Soviet Union          2          0          0           2          1          0          0           1
-e1-lio-015  Kosovo War 1999                  0          1          1           2          0          0          1           1
+e1-lio-013  Oslo Accords 1993                0          0          0           0          0          0          0           0
+e1-lio-014  End of the Soviet Union 1991     2          0          0           2          1          0          0           1
+e1-lio-015  Kosovo War 1999                  1          0          1           2          0          0          1           1
 e1-lio-016  Cuba's Special Period 1993       1          1          0           2          1          0          0           1
-e1-sae-001  Battle of Mogadishu              0          0          0           0          0          0          3           3
-e1-sae-002  Handover of Hong Kong            0          0          1           1          1          0          1           2
-e1-sae-003  Golden Shield                    1          0          1           2          0          0          0           0
-e1-sae-004  Second Chechen War               0          0          0           0          0          1          1           2
+e1-sae-001  Battle of Mogadishu              0          0          0           0          1          0          2           3
+e1-sae-002  Handover of Hong Kong 1997       1          0          0           1          2          0          0           2
+e1-sae-003  Golden Shield                    0          0          2           2          0          0          0           0
+e1-sae-004  Second Chechen War               0          0          0           0          0          0          2           2
 e1-sae-005  The Hanssen Leak 2001            0          0          1           1          1          0          0           1
-e1-sae-006  Shanghai Five                    0          0          1           1          0          2          0           2
+e1-sae-006  Shanghai Five                    0          0          1           1          0          1          1           2
 e1-sae-007  Taiwan Strait Crisis 1996        1          0          1           2          0          0          1           1
-e1-sae-008  Primakov's U-turn                0          0          0           0          0          0          1           1
-e1-sae-009  Belgrade Embassy Bombing         0          0          1           1          2          0          0           2
-e1-sae-010  Hainan Island Incident           1          0          1           2          0          0          0           0
+e1-sae-008  Primakov's U-turn                0          0          1           1          0          0          1           1
+e1-sae-009  Belgrade Embassy Bombing         0          0          1           1          1          1          0           2
+e1-sae-010  Hainan Island Incident 2001      0          0          1           1          0          0          0           0
 e1-sae-012  Shock Therapy Backlash 1993      0          0          2           2          0          0          1           1
-e1-sae-013  Cox Report                       0          0          1           1          0          1          1           2
-e1-sae-014  Korean Nuclear Crisis 1994       1          0          1           2          0          0          1           1
-e1-neu-001  Rwandan Genocide                 0          0          1           1          0          1          0           1
-e1-neu-002  Asian Financial Crisis 1997      0          0          1           1          1          0          1           2
-e1-neu-003  Ruble Default                    0          1          1           2          1          0          0           1
-e1-neu-004  Test Ban Treaty                  0          1          0           1          1          0          1           2
-e1-neu-007  First Crew on the ISS 2000       0          0          1           1          0          0          1           1
-e1-neu-008  Kyoto Protocol 1997              1          1          0           2          0          1          0           1
-e1-neu-009  Srebrenica and Dayton 1995       0          0          0           0          1          1          1           3
-e1-neu-011  Embassy Bombings 1998            0          0          0           0          0          0          2           2
-e2-lio-002  Article 5 Invoked                0          1          1           2          0          0          0           0
-e2-lio-004  ABM Treaty Withdrawal            0          0          0           0          0          0          1           1
-e2-lio-006  Libya Disarms                    0          1          0           1          1          0          0           1
+e1-sae-013  Cox Report                       1          0          0           1          0          2          0           2
+e1-sae-014  Korean Nuclear Crisis 1994       0          0          2           2          0          0          1           1
+e1-neu-001  Rwandan Genocide                 0          0          1           1          1          0          0           1
+e1-neu-002  Asian Financial Crisis 1997      0          0          1           1          2          0          0           2
+e1-neu-003  Ruble Default                    2          0          0           2          1          0          0           1
+e1-neu-004  Test Ban Treaty 1996             0          1          0           1          1          1          0           2
+e1-neu-007  First Crew on the ISS 2000       0          0          1           1          0          2          0           2
+e1-neu-008  Kyoto Protocol 1997              0          1          1           2          0          1          0           1
+e1-neu-009  Srebrenica and Dayton 1995       0          0          0           0          0          1          2           3
+e1-neu-011  Embassy Bombings 1998            0          0          0           0          0          2          1           3
+e2-lio-002  Article 5 Invoked                0          0          1           1          0          0          0           0
+e2-lio-004  ABM Treaty Withdrawal            0          0          0           0          1          0          0           1
+e2-lio-006  Libya Disarms                    0          1          0           1          0          0          1           1
 e2-lio-007  Big Bang Enlargement 2004        0          0          1           1          1          0          0           1
-e2-lio-008  Smartphones and Social Networks  0          1          0           1          1          0          0           1
+e2-lio-008  Smartphones and Social Networks  0          0          1           1          1          0          0           1
 e2-lio-009  Ana Montes Unmasked              0          0          0           0          0          0          0           0
-e2-lio-010  PEPFAR                           0          1          0           1          1          0          0           1
-e2-lio-011  Cedar Revolution                 0          1          1           2          0          0          1           1
-e2-lio-012  Euro Cash                        0          0          1           1          0          0          0           0
-e2-lio-013  India-US Nuclear Deal            2          0          0           2          1          0          0           1
+e2-lio-010  PEPFAR                           1          0          0           1          0          0          1           1
+e2-lio-011  Cedar Revolution                 0          1          1           2          1          0          0           1
+e2-lio-012  Euro Cash                        0          0          0           0          0          0          0           0
+e2-lio-013  India-US Nuclear Deal            1          1          0           2          1          0          0           1
 e2-lio-014  Fall of the Taliban              0          1          0           1          0          0          0           0
 e2-sae-001  Invasion of Iraq                 1          0          0           1          0          0          1           1
-e2-sae-002  Curveball                        1          0          1           2          0          1          0           1
+e2-sae-002  Curveball                        1          0          1           2          0          0          1           1
 e2-sae-003  Olympic Summer 2008              0          0          0           0          0          0          0           0
-e2-sae-004  Estonian Cyberattacks 2007       0          0          0           0          0          1          1           2
+e2-sae-004  Estonian Cyberattacks 2007       0          0          0           0          0          2          0           2
 e2-sae-005  Litvinenko Poisoning             0          0          1           1          0          0          0           0
-e2-sae-007  North Korean Nuclear Test        0          0          2           2          0          0          0           0
-e2-sae-008  Petrocaribe                      0          0          0           0          1          1          0           2
-e2-sae-010  Peace Mission 2005               1          0          0           1          1          0          0           1
-e2-sae-011  Munich Speech 2007               0          0          1           1          0          1          0           1
-e2-sae-012  Abu Ghraib                       0          0          1           1          1          0          0           1
+e2-sae-007  North Korean Nuclear Test        1          0          1           2          0          0          0           0
+e2-sae-008  Petrocaribe                      0          0          0           0          0          1          1           2
+e2-sae-010  Peace Mission 2005               1          0          0           1          0          0          1           1
+e2-sae-011  Munich Speech 2007               0          0          2           2          0          0          0           0
+e2-sae-012  Abu Ghraib                       0          0          1           1          0          0          0           0
 e2-sae-013  Chinese Anti-Satellite Test      0          0          0           0          0          0          1           1
-e2-neu-001  China Joins the WTO              1          0          0           1          1          0          0           1
-e2-neu-002  September 11                     0          0          0           0          1          0          0           1
-e2-neu-003  SARS                             0          0          0           0          0          1          0           1
+e2-neu-001  China Joins the WTO              0          1          0           1          1          0          0           1
+e2-neu-002  September 11                     0          0          0           0          0          0          0           0
+e2-neu-003  SARS                             0          1          0           1          0          0          0           0
 e2-neu-004  IPCC Report and Nobel 2007       0          1          0           1          0          0          0           0
 e2-neu-005  Oil at $147                      0          0          0           0          0          0          2           2
-e2-neu-006  Natanz Revealed                  1          0          0           1          1          0          0           1
-e2-neu-007  Kosovo Declares Independence     1          0          0           1          0          1          0           1
-e2-neu-008  Sovereign Wealth Funds           1          0          0           1          0          1          0           1
-e3-lio-001  Stuxnet                          0          0          1           1          0          0          1           1
+e2-neu-006  Natanz Revealed                  0          0          1           1          1          0          0           1
+e2-neu-007  Kosovo Declares Independence     0          1          0           1          0          1          0           1
+e2-neu-008  Sovereign Wealth Funds           0          0          1           1          0          1          0           1
+e3-lio-001  Stuxnet                          0          0          1           1          1          0          1           2
 e3-lio-002  Neptune Spear                    0          0          0           0          0          0          0           0
-e3-lio-003  Ghost Stories                    1          0          1           2          0          0          1           1
+e3-lio-003  Ghost Stories                    0          1          1           2          0          0          1           1
 e3-lio-006  Chip Chokepoint                  0          0          0           0          0          0          2           2
-e3-lio-009  Nordic Accession                 0          0          1           1          1          0          0           1
+e3-lio-009  Nordic Accession                 1          0          0           1          1          0          0           1
 e3-lio-010  AUKUS                            0          0          0           0          0          0          0           0
-e3-lio-011  Private Constellation            1          0          0           1          1          0          0           1
+e3-lio-011  Private Constellation            0          1          0           1          1          0          1           2
 e3-lio-013  Fall of the Assad Regime         0          0          0           0          0          0          1           1
-e3-lio-014  Defence of Kyiv                  0          0          1           1          1          0          0           1
-e3-lio-015  Revolution of Dignity            0          0          1           1          0          0          2           2
+e3-lio-014  Defence of Kyiv                  1          0          0           1          1          0          0           1
+e3-lio-015  Revolution of Dignity            1          0          0           1          0          0          2           2
 e3-lio-016  Fall of the Caliphate            1          0          0           1          0          0          0           0
 e3-sae-001  Global Financial Crisis          0          0          0           0          0          0          0           0
-e3-sae-002  Belt and Road                    1          0          0           1          2          0          0           2
+e3-sae-002  Belt and Road                    1          0          0           1          1          1          0           2
 e3-sae-003  Annexation of Crimea             1          0          0           1          0          0          0           0
 e3-sae-004  Full-Scale Invasion              1          0          0           1          2          0          0           2
 e3-sae-005  The Leaks                        0          0          0           0          0          0          0           0
-e3-sae-007  Rare Earth Squeeze               0          0          0           0          0          1          1           2
-e3-sae-008  Syrian Intervention              0          0          1           1          0          0          0           0
+e3-sae-007  Rare Earth Squeeze               0          0          0           0          0          0          2           2
+e3-sae-008  Syrian Intervention              1          0          0           1          0          0          0           0
 e3-sae-009  Parallel Plumbing                0          0          2           2          0          0          1           1
 e3-sae-010  Fall of Kabul                    0          0          0           0          0          1          0           1
 e3-sae-011  Hong Kong Security Law           1          0          1           2          0          0          0           0
 e3-sae-012  Hypersonics on Parade            0          0          0           0          0          0          0           0
-e3-sae-013  Eurozone Crisis                  0          0          0           0          0          0          2           2
-e3-neu-001  Arab Spring                      0          0          0           0          0          1          1           2
-e3-neu-002  COVID-19                         1          0          0           1          0          0          0           0
+e3-sae-013  Eurozone Crisis                  0          0          0           0          1          0          1           2
+e3-neu-001  Arab Spring                      0          0          0           0          1          0          1           2
+e3-neu-002  COVID-19                         0          1          0           1          0          0          0           0
 e3-neu-003  Paris Agreement                  0          0          0           0          0          0          0           0
 e3-neu-004  Migration Crises                 0          0          0           0          0          0          0           0
-e3-neu-005  Populist Wave                    0          2          0           2          0          0          0           0
-e3-neu-007  AI Compute Race                  1          0          1           2          0          0          0           0
-e3-neu-008  Tariff Shock                     0          1          0           1          0          0          0           0
-e3-neu-009  October 7 and Gaza               0          0          1           1          0          0          1           1
+e3-neu-005  Populist Wave                    0          1          1           2          0          0          0           0
+e3-neu-007  AI Compute Race                  1          1          0           2          0          0          0           0
+e3-neu-008  Tariff Shock                     0          0          1           1          1          0          0           1
+e3-neu-009  October 7 and Gaza               1          0          0           1          0          0          1           1
 
 By era (used per game: distinct cards of the era picked or played by either side, per game; share used: that out of the era's cards; uses per game: picks plus plays of its cards)
 era    cards  used per game  share used  uses per game
-era-1  32     27.67          0.865       27.67
-era-2  30     17             0.567       17
-era-3  31     15.33          0.495       15.33
+era-1  32     28             0.875       28
+era-2  30     15.67          0.522       15.67
+era-3  31     16.33          0.527       16.33
 
 Game ends (3 games: how each ended, its average end turn and the games ended on each turn)
 end reason        games  average turn  ended on
@@ -116,8 +116,8 @@ turnLimitReached  3      10            turn 10: 3
 
 Rival cards, per side (averages per game: the rival's cards it played for points, each giving the rival its event, and the rival's cards it chose as its opening card)
 side  played for points  opening picks
-LIO   7                  3.67
-SAE   5.33               4
+LIO   7                  4
+SAE   5.67               4
 
 Cards left in hand at each era's end (averages over the games that reached it)
 era    games  LIO  SAE

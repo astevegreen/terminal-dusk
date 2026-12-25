@@ -185,11 +185,6 @@
       "count": 1
     }
   },
-  "packages/content/src/test/cardEnds.ts": {
-    "sonarjs/cognitive-complexity": {
-      "count": 1
-    }
-  },
   "packages/content/src/test/playCard.ts": {
     "sonarjs/cognitive-complexity": {
       "count": 1

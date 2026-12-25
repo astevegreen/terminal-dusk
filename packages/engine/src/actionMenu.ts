@@ -10,7 +10,7 @@
 // may limit its points to some regions or countries, or to placing (spendLimit.ts): what that closes is not offered.
 import { takeCommandBonus } from "./abilities.ts";
 import { newActionDecision } from "./decisions.ts";
-import { affordable, reachable, realignTargets } from "./influence.ts";
+import { canAfford, reachable, realignTargets } from "./influence.ts";
 import { intervene, interveneTargets } from "./intervening.ts";
 import { opsValue } from "./modifiers.ts";
 import { offerPlacement, resumePlacement } from "./placing.ts";
@@ -50,7 +50,7 @@ export function runSpendPoints(state: GameState, frame: Frame, step: SpendStep, 
   if (state.public.turnEndFired || step.placeOnly === true) {
     return offerPlacement(state, frame, side, amount, inReach, step);
   }
-  const canPlace = affordable(state.public, side, inReach, amount).length > 0;
+  const canPlace = inReach.some((id) => canAfford(state.public, side, id, amount));
   const targets = amount > 0 ? within(state.public, step, interveneTargets(state.public, side)) : [];
   const canRealign = amount > 0 && within(state.public, step, realignTargets(state.public, side)).length > 0;
   const canTech = step.play === true && canRace(state.public, side, amount);
