@@ -5,9 +5,14 @@ import { describe, expect, it } from "vitest";
 import { answerLines, worthNow } from "./answerLines.ts";
 
 const FEWER = "each of its spends is worth 1 less for the rest of the turn (never below 1)";
+/** Rwandan Genocide's Yes, for `side` (#1106): the influence it adds, and what helping costs, more for LIO. */
+const HELPS = (side: string): string =>
+  `${side} adds 1 influence in Rwanda, then each of its spends is worth 1 less this turn (never below 1). If Intervention fatigue is lasting and LIO says yes, LIO's are worth 2 less instead.`;
 
 /** [card, answering side, the Yes label, the No label] */
 const ROWS: readonly (readonly [string, Side, string, string])[] = [
+  ["e1-neu-001", "lio", HELPS("LIO"), "Nothing happens."],
+  ["e1-neu-001", "sae", HELPS("SAE"), "Nothing happens."],
   ["e1-neu-002", "lio", "LIO adds 3 influence in South Korea.", "LIO spends 1 point on actions."],
   [
     "e1-neu-004",

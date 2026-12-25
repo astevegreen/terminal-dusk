@@ -36,7 +36,7 @@ const PATTERN = new RegExp(
 
 /**
  * What the text says, in order. A "never below N" belongs to every Ops swing before it in the same clause (one floor
- * covers both swings in e1-neu-001). The alternative ", or 3 if LIO played this card" goes before the spend it
+ * may cover two swings, as e1-neu-001's did before #1106). The alternative ", or 3 if LIO played this card" goes before the spend it
  * qualifies, as the data asks "did LIO play it?" first; ", or 1 … if SAE played this card" goes after.
  */
 function textSays(rules: string): string[] {
@@ -199,8 +199,18 @@ describe("each card's rules text gives each number to the right side, in the rig
   });
 
   it("fails a card whose text gives LIO's swing to SAE and SAE's to LIO", () => {
-    // e1-neu-001: "LIO is worth 2 less and … SAE is worth 1 less"; the distinct-number check passes the swap.
+    // e1-neu-001: "LIO is worth 2 less … or 1 less … SAE is worth 1 less"; the distinct-number check passes the swap.
     expect(agrees(card("e1-neu-001"), swapSides(card("e1-neu-001").text.rules))).toBe(false);
+  });
+
+  // A made-up card with Rwandan Genocide's words before #1106: one floor covers both sides' swings.
+  it("reads one 'never below' at a clause's end as the floor of both swings in it", () => {
+    const swing = (side: string, add: number) => ({ mod: { hook: "opsValue", side, add, min: 1 } });
+    const made = { ...card("e1-lio-002"), effect: [swing("lio", -2), swing("sae", -1)] } as unknown as Card;
+    const rules = "For the rest of this turn, each spend by LIO is worth 2 less and each spend by SAE is worth 1 less";
+    expect(agrees(made, `${rules} (never below 1).`)).toBe(true);
+    expect(agrees(made, `${rules}.`)).toBe(false);
+    expect(agrees(made, swapSides(`${rules} (never below 1).`))).toBe(false);
   });
 
   it("fails a card whose text swaps what happens under 'if' and 'otherwise'", () => {
