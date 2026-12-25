@@ -2,7 +2,7 @@
 // start of turn 4, after both hands are filled and before the lead cards. Played in the real base game on the
 // six-region map, with the regions' points at 0 and no Credibility, so only the test moves the score.
 import { apply, createGame, eventsFor, legalAnswers, seedHash, viewFor } from "@terminal-dusk/engine";
-import type { AnswerValue, CardId, GameEvent, GameState, Setup, Side } from "@terminal-dusk/engine";
+import type { AnswerValue, CardId, GameEvent, Setup, Side } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import type { Scenario } from "../schema/scenario.ts";
 import { ERA_1_CARDS } from "../src/era1.ts";
@@ -33,9 +33,11 @@ function setupFor(seed: string, played: Scenario = FIRST_DECK_SCENARIO): Setup {
   };
 }
 
-type Step = { state: GameState; events: readonly GameEvent[] };
+/** What `apply` hands back; the state's type is read from it, as this package may not name it (hard rule 2). */
+type Step = Extract<ReturnType<typeof apply>, { ok: true }>["value"];
+type State = Step["state"];
 
-function applied(state: GameState, side: Side, value: AnswerValue): Step {
+function applied(state: State, side: Side, value: AnswerValue): Step {
   const decision = state.public.pending.find((d) => d.side === side)!;
   const next = apply(FIRST_DECK_RULESET, state, { decisionId: decision.id, side, value });
   if (!next.ok) throw new Error(`apply refused: ${next.error.code} ${next.error.message}`);
@@ -43,7 +45,7 @@ function applied(state: GameState, side: Side, value: AnswerValue): Step {
 }
 
 /** `state` with `card` swapped into LIO's hand for its first card, wherever it was. */
-function inLioHand(state: GameState, card: CardId): GameState {
+function inLioHand(state: State, card: CardId): State {
   const out = state.private.lio.hand.find((id) => id !== card)!;
   const other = new Map([
     [card, out],
@@ -65,7 +67,7 @@ type Options = {
   /** LIO plays Embassy Bombings for its event in turn 1. */
   embassy?: true;
   /** What to change just before the answer that ends turn 3. */
-  change?: (state: GameState) => GameState;
+  change?: (state: State) => State;
   /** The regions score their real points when Era 1 ends. */
   scoring?: true;
 };
@@ -99,18 +101,18 @@ function intoEra2({ seed = "september", embassy, change = (s) => s, scoring }: O
 /** The score set to `score` (above 0 favours SAE, so LIO is behind), with the tech race at parity. */
 const scoreAt =
   (score: number) =>
-  (s: GameState): GameState => ({
+  (s: State): State => ({
     ...s,
     public: { ...s.public, score, techRace: { ...s.public.techRace!, marker: 0 } },
   });
 
-const waiting = (state: GameState) => state.public.pending.map((d) => `${d.side} ${d.kind}`);
+const waiting = (state: State) => state.public.pending.map((d) => `${d.side} ${d.kind}`);
 const BOTH_PICK = ["lio chooseCard", "sae chooseCard"];
 
 type Turn = { side: Side; points: number; countries: string[] };
 
 /** Every point of the event placed, each on the first country offered: who placed, with how many, and where it could. */
-function placeAll(state: GameState): { turns: Turn[]; after: GameState; placed: Record<Side, number> } {
+function placeAll(state: State): { turns: Turn[]; after: State; placed: Record<Side, number> } {
   const turns: Turn[] = [];
   const placed = { lio: 0, sae: 0 };
   let now = state;
@@ -151,7 +153,7 @@ function wholeGame(setup: Setup): { started: number; asCard: boolean; turn: numb
 const eventEvents = (events: readonly GameEvent[]) =>
   events.slice(events.findIndex((e) => e.kind === "eraEventStarted"));
 const order = (turns: readonly Turn[]) => turns.map((t) => `${t.side} ${t.points}`);
-const influence = (state: GameState, side: Side, country: string) =>
+const influence = (state: State, side: Side, country: string) =>
   state.public.influence!.find((i) => i.country === country)?.[side] ?? 0;
 
 describe("e2-neu-002 September 11 2001", () => {
@@ -194,7 +196,7 @@ describe("e2-neu-002 September 11 2001", () => {
 
   it("never happens when Era 1's scoring ends the game at the end of turn 3", () => {
     // LIO holds every country and stands one point short of its end of the track.
-    const lioAhead = (s: GameState) => ({
+    const lioAhead = (s: State) => ({
       ...s,
       public: {
         ...s.public,
@@ -214,7 +216,7 @@ describe("e2-neu-002 September 11 2001", () => {
   });
 
   it("drops Escalation by 1, and each side adds 1 influence in Afghanistan, naming no side as having done it", () => {
-    const high = (s: GameState) => ({ ...s, public: { ...s.public, escalation: 4 } });
+    const high = (s: State) => ({ ...s, public: { ...s.public, escalation: 4 } });
     const { events } = intoEra2({ change: high });
     const [, fall, lio, sae] = eventEvents(events);
     expect(fall).toMatchObject({ kind: "escalationChanged" });
@@ -256,7 +258,7 @@ describe("e2-neu-002 September 11 2001", () => {
   });
 
   it("still comes before the lead cards under Quantum Computing, whose rival then picks first", () => {
-    const holds = (s: GameState): GameState => {
+    const holds = (s: State): State => {
       const marker = -s.public.map!.techRace!.steps.length;
       // Quantum Computing is the last step, so LIO holds Hypersonics too: its extra play counts as already offered.
       const techRace = { ...s.public.techRace!, marker, extraPlay: "lio" as const };
