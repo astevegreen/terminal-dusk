@@ -66,6 +66,12 @@ const APPROVED_PLAYER_WORDS: Readonly<Record<string, { said: string; limit: obje
   },
 };
 
+/** The limit fields of a spend, all of them and nothing else. */
+const limitOf = (step: Step): object =>
+  Object.fromEntries(
+    Object.entries(step).filter(([key]) => ["in", "placeOnly", "oncePerCountry", "flatCost"].includes(key)),
+  );
+
 const spend = (fields: object): Step => ({ op: "spendPoints", side: "lio", amount: 2, ...fields }) as Step;
 const card = (effect: Step[], rules: string, playerText: string): Texts => ({
   id: "t",
@@ -77,8 +83,16 @@ describe("the words of a spend's limits", () => {
   it("every card of the game says each limit its points have, and no other", () => {
     for (const c of FIRST_DECK_CARDS) {
       const own = APPROVED_PLAYER_WORDS[c.id];
-      const wrong = wrongLimits(c).filter((found) => own === undefined || !found.startsWith("player: "));
-      expect(wrong, c.id).toEqual([]);
+      if (own === undefined) {
+        expect(wrongLimits(c), c.id).toEqual([]);
+        continue;
+      }
+      // Without its approved sentence, only that sentence's limit is missing: no other claim passes.
+      const rest = { ...c, text: { ...c.text, playerText: c.text.playerText?.replace(own.said, "") } };
+      expect(
+        wrongLimits(rest).filter((found) => found !== "player: missing"),
+        c.id,
+      ).toEqual([]);
     }
   });
 
@@ -90,7 +104,7 @@ describe("the words of a spend's limits", () => {
         .map(({ step }) => step)
         .filter((step) => limitWords(step) !== "");
       expect(spends.length, id).toBeGreaterThan(0);
-      for (const step of spends) expect(step, id).toMatchObject(limit);
+      for (const step of spends) expect(limitOf(step), id).toEqual(limit);
     }
   });
 

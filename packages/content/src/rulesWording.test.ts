@@ -31,6 +31,20 @@ describe("the cards' rules text after the rewording", () => {
     expect(turnEndCards).toBeGreaterThan(0);
   });
 
+  it("says each bonus to a number drawn, 'add N to the result', for exactly the steps that add to it", () => {
+    let bonusCards = 0;
+    for (const card of FIRST_DECK_CARDS) {
+      const bonuses = [...effectJson(card).matchAll(/"op":"addToNumber","var":"\w+","amount":(-?\d+)/g)];
+      const said = [...rules(card).matchAll(/\badd (\d+) to the result\b/gi)];
+      expect(
+        said.map(([, n]) => n),
+        card.id,
+      ).toEqual(bonuses.map(([, n]) => n));
+      if (bonuses.length > 0) bonusCards++;
+    }
+    expect(bonusCards).toBeGreaterThan(0);
+  });
+
   it("a card with a spendPoints step says so, and a card without one does not", () => {
     for (const card of FIRST_DECK_CARDS) {
       expect(/spends \d+ points?/.test(rules(card)), card.id).toBe(effectJson(card).includes('"op":"spendPoints"'));
