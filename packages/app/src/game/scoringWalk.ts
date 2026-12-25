@@ -7,6 +7,7 @@ import { controller } from "@terminal-dusk/engine";
 import type { EraId, GameEvent, PublicState, RegionId, RegionLevel, ScoreChanged, Side } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import type { LogLine } from "../eventPresentation.ts";
+import { overlayOf, withInfluence } from "./movePlayer/countryBeat.ts";
 import { closedRegions, isBattleground, regionStanding } from "@terminal-dusk/host/first-deck";
 
 /** One region as the events scored it, and the track's move that followed it, if there was one. */
@@ -67,6 +68,31 @@ export function scoringBatch(events: readonly GameEvent[], cap = Infinity): Scor
   const first = moves[0];
   const end = moves.at(-1);
   return { regions, track: first === undefined || end === undefined ? null : { from: first.from, to: end.to } };
+}
+
+/**
+ * `pub` as it stood before the event that started the next era, whose changes came in the scoring's own frame (#1106):
+ * its influence, Escalation and score are put back from the event's events, so the walk shows the era being scored and
+ * the changes show with the event. `pub` itself when no event started.
+ */
+export function beforeEvent(pub: PublicState, events: readonly GameEvent[]): PublicState {
+  const start = events.findIndex((event) => event.kind === "eraEventStarted");
+  if (start < 0) return pub;
+  const since = events.slice(start);
+  const back = new Map(
+    [...overlayOf(since, since.length - 1)].map(([country, by]) => [country, { lio: -by.lio, sae: -by.sae }]),
+  );
+  let { escalation, score } = pub;
+  // Backwards, so the first change's "from" is the one left.
+  for (const event of since.toReversed()) {
+    if (event.kind === "escalationChanged") escalation = event.from;
+    if (event.kind === "scoreChanged" && event.source !== undefined) score = event.from;
+  }
+  return {
+    ...withInfluence(pub, back),
+    ...(escalation === undefined ? {} : { escalation }),
+    ...(score === undefined ? {} : { score }),
+  };
 }
 
 /**

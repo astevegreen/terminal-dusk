@@ -2,7 +2,7 @@
 // reads from the frame: levels, countries, battlegrounds and closed.
 import type { GameEvent, GameMap, PublicState } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
-import { LEVEL_WORDS, cappedAt, cappedText, regionFacts, scoringBatch } from "./scoringWalk.ts";
+import { LEVEL_WORDS, beforeEvent, cappedAt, cappedText, regionFacts, scoringBatch } from "./scoringWalk.ts";
 import { baseFrame, map, withMap } from "./test/mapFixture.ts";
 
 const scored = (region: string, lio: number, sae: number): GameEvent => ({
@@ -201,5 +201,30 @@ describe("cappedAt (#1156)", () => {
 
   it("says the cap in a line", () => {
     expect(cappedText(10)).toBe("Capped: the score track moves at most 10 steps in one era's scoring.");
+  });
+});
+
+describe("the board the walk shows when an era's event came in the scoring's frame (#1106)", () => {
+  const pub = { ...withMap(baseFrame()).view.public, escalation: 0, score: 3 };
+  const events: GameEvent[] = [
+    { kind: "influenceChanged", visibility: "public", side: "sae", country: "w1", change: 2, source: "before" },
+    { kind: "eraEventStarted", visibility: "public", era: "era-2", event: "x1" },
+    { kind: "escalationChanged", visibility: "public", from: 1, to: 0 },
+    { kind: "influenceChanged", visibility: "public", side: "lio", country: "w1", change: 1, source: "x1" },
+    { kind: "influenceChanged", visibility: "public", side: "sae", country: "w3", change: -1, source: "x1" },
+    { kind: "scoreChanged", visibility: "public", from: 1, to: 3, source: "x1" },
+  ];
+  const held = (entries: PublicState, id: string) => entries.influence!.find((e) => e.country === id);
+
+  it("is the board before the event: its influence, Escalation and score", () => {
+    const before = beforeEvent(pub, events);
+    expect(held(before, "w1")).toEqual({ country: "w1", lio: 2, sae: 0 });
+    expect(held(before, "w3")).toEqual({ country: "w3", lio: 1, sae: 2 });
+    expect(before.escalation).toBe(1);
+    expect(before.score).toBe(1);
+  });
+
+  it("is the frame's own board when no event started", () => {
+    expect(beforeEvent(pub, events.slice(0, 1))).toBe(pub);
   });
 });

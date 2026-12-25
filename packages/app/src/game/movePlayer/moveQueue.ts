@@ -30,7 +30,8 @@ export type Beat = {
   holds: boolean;
 };
 
-/** A frame waiting to be shown, with its beats, and whether it scores an era (it goes to the scoring walk). */
+/** A frame waiting to be shown, with its beats, and whether the screen holds it (the scoring walk, or an era's event,
+ *  #1106: ScoringWalk.tsx). */
 export type Play = { frame: Frame; beats: readonly Beat[]; scores: boolean };
 
 export type MoveState = {
@@ -110,13 +111,14 @@ function follow({ shown, trail, spend: spent, move, ownPlay: own }: Following, f
   return { trail: [...trail, ...frame.events], spend, ownPlay, move: { ...record, frames } };
 }
 
-/** A screen's first frame: it shows at once and never plays. */
+/** A screen's first frame: it shows at once and never plays. In the middle of an era's event (#1106), the frames after
+ *  it wait for its panel, as for a walk; the move player closes a walk that never opens. */
 export const start = (frame: Frame): MoveState => ({
   shown: frame,
   shownFrom: 0,
   queue: [],
   at: 0,
-  walk: false,
+  walk: frame.view.public.eraEvent !== undefined,
   spend: null,
   trail: frame.events,
   ownPlay: ownPlayAfter(true, frame),
@@ -139,11 +141,13 @@ export const held = (frame: Frame): Frame => ({
   view: { ...frame.view, public: { ...frame.view.public, pending: [] } },
 });
 
-const scoresAt = (frame: Frame): number => frame.events.findIndex((event) => event.kind === "regionScored");
+/** The events the screen holds on: from here the scoring walk, or an era's event (#1106), shows the rest. */
+const holdsOn = (event: GameEvent): boolean => event.kind === "regionScored" || event.kind === "eraEventStarted";
+const scoresAt = (frame: Frame): number => frame.events.findIndex(holdsOn);
 
 /**
- * The beats of `frame`: one for each event whose presentation has one, in order, up to its first `regionScored` (the
- * scoring walk shows the rest). An event with a side is the viewer's own when that side is the viewer's, and only when
+ * The beats of `frame`: one for each event whose presentation has one, in order, up to its first `regionScored` or
+ * `eraEventStarted` (the scoring walk and the event's panel show the rest). An event with a side is the viewer's own when that side is the viewer's, and only when
  * `ownFast` (a live game, not a replay); an event with no side goes with the last event before it that had one.
  */
 export function beatsOf(frame: Frame, ownFast: boolean): Beat[] {
@@ -152,7 +156,7 @@ export function beatsOf(frame: Frame, ownFast: boolean): Beat[] {
   let own = false;
   let cueFrom = 0;
   for (const [index, event] of frame.events.entries()) {
-    if (event.kind === "regionScored") break;
+    if (holdsOn(event)) break;
     // `side` is not always who acted (a shown hand's is whose hand it was, a draw's who drew): actedBy tells.
     const by = actedBy(event);
     if (by !== undefined) own = ownFast && by === frame.viewer;

@@ -79,9 +79,11 @@ const possessive = (name: string): string => (name.endsWith("s") ? `${name}'` : 
 /**
  * A card that acts though no event names it, as only the frames can tell (moveCause.ts): the rival's lead card (`lead`),
  * a reaction that fired before the viewer's last answer (`reaction`), or the rival's side of a card the viewer played
- * (`ownCard`), which is no move of the rival's. `unsure` when the frames don't tell which of several cards acted.
+ * (`ownCard`), which is no move of the rival's, or the event an era started with (`eraEvent`, #1106), which is nobody's.
+ * `unsure` when the frames don't tell which of several cards acted.
  */
-export type MoveCause = { kind: "lead" | "reaction" | "ownCard"; card: CardId } | { kind: "unsure"; card: null };
+export type MoveCause =
+  { kind: "lead" | "reaction" | "ownCard" | "eraEvent"; card: CardId } | { kind: "unsure"; card: null };
 type Causes = ReadonlyMap<GameEvent, MoveCause>;
 
 /** One cause in the move: a card played, a card's reaction (or several, fired together), or neither (the lead card), with what followed from it. */
@@ -153,6 +155,10 @@ function unsureText(name: string, spent: number | null, where: string): string {
   return spent === null ? `${name}'s move.` : `${name} got ${pointsText(spent)} to spend.`;
 }
 
+/** "Alderland +1, Cedaria +2", or "" for none. */
+const placedText = (placed: ReadonlyMap<CountryId, number>, names: GameNames): string =>
+  [...placed].map(([id, amount]) => `${names.country(id)} +${amount}`).join(", ");
+
 const causeText = ({ kind, card }: Exclude<MoveCause, { kind: "unsure" }>, name: string, names: GameNames): string => {
   if (kind === "lead") return `${name}'s lead card, ${names.card(card)}`;
   return `${possessive(names.card(card))} ${kind === "reaction" ? "reaction" : "event"}`;
@@ -161,7 +167,7 @@ const causeText = ({ kind, card }: Exclude<MoveCause, { kind: "unsure" }>, name:
 /** A part's first line: its cause, and the influence it placed. */
 function headOf({ played, reactions, cause, spent, placed }: Part, side: Side, names: GameNames): string {
   const name = SIDE_NAME[side];
-  const where = [...placed].map(([id, amount]) => `${names.country(id)} +${amount}`).join(", ");
+  const where = placedText(placed, names);
   const end = where === "" ? "." : `: ${where}.`;
   if (played !== null) return `${name} ${playedText(names.card(played.card), played.as, spent ?? undefined)}${end}`;
   const reacted = reactions.map((r) => names.card(r.source));
@@ -173,13 +179,34 @@ function headOf({ played, reactions, cause, spent, placed }: Part, side: Side, n
 }
 
 /**
+ * An era's event, told under its own name and never as a side's play (#1106): that it happens, what it changed in the
+ * log's words, and where the rival placed its points. The viewer's own placing is not told back to them.
+ */
+function eraEventLines(events: readonly GameEvent[], viewer: Side, names: GameNames, causes: Causes): string[] {
+  const lines: string[] = [];
+  const placed = new Map<CountryId, number>();
+  let card: CardId | null = null;
+  for (const event of events) {
+    card = causes.get(event)?.card ?? card;
+    if (event.kind === "eraEventStarted" || TOLD.has(event.kind) || madeByCard(event))
+      lines.push(logLine(event, names));
+    if (event.kind === "influencePlaced" && event.side !== viewer)
+      placed.set(event.country, (placed.get(event.country) ?? 0) + 1);
+  }
+  if (card !== null && placed.size > 0)
+    lines.push(`${names.card(card)}, ${SIDE_NAME[other(viewer)]} placed: ${placedText(placed, names)}.`);
+  return lines;
+}
+
+/**
  * The recap, in lines, of the move whose events are `events`, for `viewer`, or null when it is not the rival's: the
  * viewer's own move, a spectator's view, or no move at all. "SAE played Marshall Plan for 3 points: Poland +1, Ukraine
  * +2."; "SAE played Marshall Plan for its event."; "Intervened in Poland, drew 5: LIO -1, SAE +2."; "SAE's lead card,
  * Marshall Plan: Poland +1."; "SAE played for 3 points." when nothing says which card; "SAE passed." when it had no
  * card. `ownPlay`: the play is the viewer's own (ownPlayAfter), so once they act it is theirs, though the card's event
  * acted for the rival. What a card of the viewer's did for the rival is told before the rival's own move, under the
- * card's name ("Oslo Accords' event: Poland +1."), and never alone.
+ * card's name ("Oslo Accords' event: Poland +1."), and never alone. An era's event (#1106) is told apart, under its
+ * own name, whoever moved: "September 11 happens."
  */
 export function moveSummary(
   events: readonly GameEvent[],
@@ -187,6 +214,27 @@ export function moveSummary(
   names: GameNames,
   ownPlay = false,
   causes: Causes = new Map(),
+): string[] | null {
+  if (viewer === "spectator") return null;
+  const ofEvent = (event: GameEvent): boolean =>
+    event.kind === "eraEventStarted" || causes.get(event)?.kind === "eraEvent";
+  const rest = events.filter((event) => !ofEvent(event));
+  const moved = sideSummary(rest, viewer, names, ownPlay, causes);
+  if (rest.length === events.length) return moved;
+  const told = eraEventLines(events.filter(ofEvent), viewer, names, causes);
+  // A side's move that came before the event is told first.
+  const before = events.slice(0, events.findIndex(ofEvent)).some((event) => actedBy(event) !== undefined);
+  const lines = before ? [...(moved ?? []), ...told] : [...told, ...(moved ?? [])];
+  return lines.length === 0 ? null : lines;
+}
+
+/** The recap of the rival's own move among `events`, or null when there is none to tell. */
+function sideSummary(
+  events: readonly GameEvent[],
+  viewer: Side,
+  names: GameNames,
+  ownPlay: boolean,
+  causes: Causes,
 ): string[] | null {
   // The rival's lead card that asks nobody anything can run in the frame that ends the viewer's own lead.
   const lead = events.findIndex((event) => madeByCard(event) && causes.get(event)?.kind === "lead");
@@ -203,7 +251,7 @@ export function moveSummary(
   // touches the rival) is theirs, and the rival's stays the rival's when it ends by giving the viewer points to spend.
   const first = trail.find((event) => actedBy(event) !== undefined && makesMove(event));
   const side = first === undefined ? undefined : actedBy(first);
-  if (side === undefined || viewer === "spectator" || side === viewer) return null;
+  if (side === undefined || side === viewer) return null;
   if (trail.some((event) => event.kind === "playPassed" && event.side === side)) return [`${SIDE_NAME[side]} passed.`];
   const parts = partsOf(trail, side, names, causes);
   if (parts.every((p) => p.cause?.kind === "ownCard")) return null;

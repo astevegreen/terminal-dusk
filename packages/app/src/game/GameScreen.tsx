@@ -36,6 +36,8 @@ import { GamePanels } from "./panels.tsx";
 import { MapChoices, PlayedCardState } from "./playedCard.tsx";
 import { ScoringNow } from "./ScoringNow.tsx";
 import { Contingency, MapArea, MapKey, Records, Region, ThisGame } from "./regions.tsx";
+import type { Walking } from "./regions.tsx";
+import { EraEventPanel } from "./eraEventPanel.tsx";
 import { ScoringHold, ScoringPanels } from "./ScoringWalk.tsx";
 import { waitingPrompt } from "./screenPrompts.tsx";
 import { PlayedCardLarge } from "./playedCardLarge.tsx";
@@ -110,7 +112,7 @@ function GameScreenView({
   seenHands,
   walking = false,
   panelsFor = null,
-}: Readonly<GameScreenProps & { walking?: boolean; panelsFor?: string | null }>) {
+}: Readonly<GameScreenProps & { walking?: Walking; panelsFor?: string | null }>) {
   const pub = frame.view.public;
   // The viewer's own cards show the points they give now, and why when not printed (#914); every other card, printed.
   const own = handPointsOf(frame, points, label);
@@ -195,6 +197,8 @@ function GameScreenView({
             />
             {/* An era's scoring walks region by region over the map (#777; ScoringHold holds the frame). */}
             <ScoringPanels />
+            {/* The event that starts the next era shows large after it (#1106). */}
+            <EraEventPanel />
             {/* A hand shown to this player holds the move and opens here until it is closed (#886). */}
             <RevealPanel label={label} points={points} affiliation={affiliation} rules={rules} art={art} />
             {/* The card a Contingency draw turns over, in the middle, while its beat plays (#888). */}
