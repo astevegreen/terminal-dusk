@@ -1,4 +1,4 @@
-# The new Era 2 cards: approved, not built yet
+# The new Era 2 cards: approved, September 11 built
 
 **Approved by the owner on 24 December 2026, in chat:** "A and C as recommended. B:²". That answers three numbered questions:
 
@@ -468,36 +468,12 @@ happen, so a neutral event is seen most on a card with few Ops.
 
 ## September 11 2001: the event that starts Era 2
 
+**Built** (#1106, batch 1). What it does, its words and the rule as a player reads it are in [era-2.md](era-2.md), "The
+event that starts Era 2". This section keeps why it is what it is.
+
 **The owner, in chat on 24 December 2026:** "September 11 should probably always happen when Era 2 starts". So it is no
 longer a card that a side may or may not draw. The approval of the era the same day confirmed it, with who places first and
 when it happens.
-
-- **Event:** Four hijacked airliners, nearly three thousand dead, and a war on terror that shapes the next twenty years.
-- **Design:** For a moment the world stands together. Then both powers turn to the same few countries at once. Nobody plays it, so nobody profits from the attack.
-- **Playable:** `escalate -1; influence lio +1 in afghanistan; influence sae +1 in afghanistan; if has "Embassy Bombings" { spend behind 4 in countries(afghanistan, pakistan, iraq, saudi-arabia) place only; spend ahead 4 in countries(afghanistan, pakistan, iraq, saudi-arabia) place only } else { spend behind 3 in countries(afghanistan, pakistan, iraq, saudi-arabia) place only; spend ahead 3 in countries(afghanistan, pakistan, iraq, saudi-arabia) place only }`
-- **Event text:** Era 2 starts. Escalation drops by 1, and each side adds 1 influence in Afghanistan. Then each side, the one behind on the score first (SAE if level), gets 3 points (4 if Embassy Bombings is lasting) for placing influence in Afghanistan, Pakistan, Iraq and Saudi Arabia only.
-- **History:** On 11 September 2001 al-Qaeda hijackers crashed airliners into the World Trade Center in New York and the Pentagon near Washington; a fourth came down in a field in Pennsylvania. 2,977 people were killed. Within a month the United States was at war in Afghanistan. In 2003 it invaded Iraq, which had no part in the attacks.
-- **Theme:** proxy wars, alliances
-- **Number:** it keeps e2-neu-002, but has no side and no Ops.
-
-### The rule, as a player reads it
-
-> **When Era 2 starts.** At the start of turn 4, shuffle Era 2's cards into the draw pile and fill both hands. Then
-> September 11 happens: do what it says before you pick your lead cards. The side behind on the score places its points
-> first. If the score is level, SAE does. Points a side can't place are lost. Nobody plays September 11. It is never in a hand or in the deck, and it happens once. A game
-> that ends before Era 2 never has it.
-
-- **When exactly:** after Era 1's last scoring, once the new cards are in and both hands are full, and before the lead cards.
-- **Who places first:** the side behind on the score. With the score level it is the rule for two lead cards of equal Ops
-  ([core-loop.md](../core-loop.md), "A turn", step 4): LIO on odd turns and SAE on even ones, so SAE on turn 4. Going first
-  is worth something: that side can take Pakistan, and the other then pays double there.
-- **Nowhere to place:** that can't happen here. Each side has just got 1 influence in Afghanistan, and placing there costs
-  2 points at most. Without that influence, LIO reached none of the four countries on 8 of the 48 boards.
-- **The free game** is Era 1 only, so it never reaches the event.
-- **How it is shown:** first the era's title, The Shock, as today. Then September 11 appears large for both players at the
-  same time, with its text and history, and the map shows whose turn it is to place. It is in the log. The Codex lists it
-  under Era 2, marked "Happens when Era 2 starts" instead of a side and Ops. So both players can see it coming, and may
-  prepare in turn 3.
 
 ### Is it even?
 
@@ -526,14 +502,6 @@ games. A player may look ahead or not when going first, so both were tried:
 - **Both sides always have somewhere to place,** on every board.
 - The drop in Escalation isn't in these figures. It opens East and South Asia to both sides.
 
-### Its links
-
-- **Embassy Bombings** (Era 1) raises the 3 points to 4, for both sides.
-- **No card reads September 11,** in Era 2 or in today's Era 3. It happens in every game that gets there, so a Lasting tag
-  would tell a card nothing. Fall of the Taliban, Invasion of Iraq and Mumbai Attacks follow it in the same countries.
-- **Once only by its nature:** it is no card and happens once, so it needs no once-only flag
-  ([overhaul.md](overhaul.md), answer 8).
-
 ### What the owner chose between
 
 1. **Who places first?** The side behind on the score. The draft had recommended SAE always, which is a little less even on
@@ -551,19 +519,6 @@ games. A player may look ahead or not when going first, so both were tried:
   deals 76 of 95. The test game (hands of 6, 3 plays) deals 84 of 89: only 5 are left, so extra plays from the tech race
   could empty the pile. The discards are then shuffled into a new one, as the rules already say.
 - **No card is needed to fill the gap.** It would only make each of the others rarer.
-
-### What has to be built
-
-One small step, which also works for a later era:
-
-- **Game data:** an era may name a start event. That event can't also be in a deck, and it can't use steps that need a
-  player (`if played`, or a draw from the playing side's deck). The base game and the 1991 to 2027 game name September 11.
-- **Engine:** the event's points go to the side behind on the score first, by the same rule as `leadTieFirst`. `startTurn`
-  runs it after `enterEra` and the refill. The lead-card pick, also the one under Quantum Computing,
-  waits until its points are placed.
-- **App and computer player:** the screen above, the log and the Codex. The computer player places its points as it does for
-  any card.
-- **Tests and pages:** the recorded games change from turn 4 on. eras.md and core-loop.md get the rule.
 
 ## Points tally
 

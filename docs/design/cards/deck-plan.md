@@ -11,11 +11,12 @@ cards, and it wins where this file differs. This file describes the deck as it p
 
 - [overhaul.md](overhaul.md): the card overhaul's answers, new roster and rules (24 Dec 2026)
 - [overhaul-era-1.md](overhaul-era-1.md): the overhaul's Era 1 approval, yardstick and points tally; all 29 cards are built
-- [overhaul-era-2.md](overhaul-era-2.md): the overhaul's 29 Era 2 cards and September 11, approved and not built yet
+- [overhaul-era-2.md](overhaul-era-2.md): the overhaul's 29 Era 2 cards, approved and not built yet, and September 11,
+  built as the event that starts the era
 - [overhaul-era-3.md](overhaul-era-3.md): the overhaul's 31 Era 3 cards, approved and not built yet
 - [overhaul-future.md](overhaul-future.md): the overhaul's six future cards, approved and not built yet
 - [era-1.md](era-1.md): 29 cards, 1991 to 9/11
-- [era-2.md](era-2.md): 30 cards, 9/11 to the 2008 crash
+- [era-2.md](era-2.md): 29 cards and September 11 as the event that starts the era, 9/11 to the 2008 crash
 - [era-3.md](era-3.md): 31 cards, 2008 to 2025, plus 6 optional roles-only "future" cards (2025-2027)
 - [name-swap.md](name-swap.md): every real name in card text and a neutral replacement
 - [progress.md](progress.md): stage tracker
@@ -25,10 +26,10 @@ cards, and it wins where this file differs. This file describes the deck as it p
 | Era                          | LIO    | SAE    | Neutral | Total                                |
 | ---------------------------- | ------ | ------ | ------- | ------------------------------------ |
 | Era 1 (1991-2001)            | 10     | 10     | 9       | 29                                   |
-| Era 2 (2001-2008)            | 11     | 11     | 8       | 30                                   |
+| Era 2 (2001-2008)            | 11     | 11     | 7       | 29                                   |
 | Era 3 (2008-2025)            | 11     | 12     | 8       | 31                                   |
 | Future (2025-2027, optional) | 2      | 2      | 2       | 6                                    |
-| **All**                      | **34** | **35** | **27**  | **96** (90 without the future cards) |
+| **All**                      | **34** | **35** | **26**  | **95** (89 without the future cards) |
 
 The plan had 13 / 13 / 8 per era (108 cards). The owner then removed 18 cards whose Notion rows they had trashed,
 because the events were not well known or significant enough (Owner question 8). Their ids stay unused, so the
@@ -81,7 +82,7 @@ After the owner removed 18 cards, added five LIO cards (Owner question 52) and r
 | Era   | LIO     | SAE     | Neutral |
 | ----- | ------- | ------- | ------- |
 | Era 1 | 1/5/3/1 | 1/5/3/1 | 2/6/1/0 |
-| Era 2 | 3/5/2/1 | 3/5/2/1 | 3/4/1/0 |
+| Era 2 | 3/5/2/1 | 3/5/2/1 | 2/4/1/0 |
 | Era 3 | 2/7/1/1 | 3/5/3/1 | 2/5/1/0 |
 
 Era 3 LIO lost its Ops 4 card when Sanctions Wall was removed. The owner chose to add a new one (Owner question 51):
@@ -400,7 +401,8 @@ answer follows the question as **Answered**.
     ([overhaul.md](overhaul.md)).
 11. **9/11 and the 2008 crash.** Both are cards (neutral Ops 1 September 11; SAE Ops 2 Global Financial Crisis)
     and both open an era. If you prefer era-opening events instead, cut them and those era counts drop by one.
-    **Answered:** keep both as cards.
+    **Answered:** keep both as cards. **Changed** (owner, 24 Dec 2026): September 11 is no longer a card; it happens by
+    itself when Era 2 starts ([overhaul.md](overhaul.md)).
 12. **Real names, legal.** Living people named in text: Putin, Snowden, Assad, Ames, Montes. Also named: Hariri (killed 2005), Litvinenko (died 2006), Hanssen (died 2023), Primakov (died 2015). Companies:
     Huawei, SpaceX/Starlink, Netscape, Apple, Nvidia, DeepSeek, COSCO, Citigroup, Morgan Stanley, Lehman Brothers,
     WikiLeaks. All in [name-swap.md](name-swap.md) with replacements. The owner chose to keep the Huawei mention in

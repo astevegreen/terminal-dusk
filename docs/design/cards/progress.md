@@ -41,6 +41,7 @@
   U-turn, Belgrade Embassy Bombing and Cox Report out; the tutorial's new first 16 cards; Era 1 has 29 cards and the
   deck 96), and batch 7 (Golden Shield and Rwandan Genocide). **Era 1 is built:** 29 cards, 10 LIO, 10 SAE and 9
   neutral.
-  Then Era 2's 29 cards, with September 11 as the event that starts the era: [overhaul-era-2.md](overhaul-era-2.md).
+  Era 2 has begun: September 11 is the event that starts the era, no card any more (Era 2 has 29 cards, 11 LIO, 11 SAE
+  and 7 neutral, and the deck 95). Then Era 2's new and reworked cards: [overhaul-era-2.md](overhaul-era-2.md).
   Then Era 3's 31 cards: [overhaul-era-3.md](overhaul-era-3.md).
   Then the six future cards, four of them entering on turn 10: [overhaul-future.md](overhaul-future.md).

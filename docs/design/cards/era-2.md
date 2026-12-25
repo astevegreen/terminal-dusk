@@ -1,10 +1,52 @@
 # Era 2 cards: 2001 to 2008 (9/11 to the crash)
 
 Part of the [deck plan](deck-plan.md). Notation, rules-text templates and the wish-list codes (W1-W8) are
-defined there. Every card: LIO 11, SAE 11, neutral 8 (the plan had 13, 13 and 8; the owner removed the rest as not well known or significant enough, and their numbers stay unused; the owner then added Fall of the Taliban, Owner question 52). Era string in JSON: `"era-2"`.
+defined there. Every card: LIO 11, SAE 11, neutral 7 (the plan had 13, 13 and 8; the owner removed the rest as not well known or significant enough, and their numbers stay unused; the owner then added Fall of the Taliban, Owner question 52; September 11 is no longer a card but the event that starts the era, below). Era string in JSON: `"era-2"`.
 
 The card overhaul (owner, 24 Dec 2026) will change this era's cards; until then this file describes them as they play today.
 The approved new cards are in [overhaul-era-2.md](overhaul-era-2.md); each moves into this file when it is built.
+
+## The event that starts Era 2
+
+It is no card: it has no side and no Ops, is never in a hand or in the deck, and needs no once-only flag. It keeps the
+number e2-neu-002. Why it is what it is: [overhaul-era-2.md](overhaul-era-2.md#september-11-2001-the-event-that-starts-era-2).
+Its JSON is `packages/content/eraEvents/e2-neu-002.json`.
+
+### e2-neu-002 · September 11 2001 · happens when Era 2 starts
+
+- **Event:** Four hijacked airliners, nearly three thousand dead, and a war on terror that shapes the next twenty years.
+- **Design:** For a moment the world stands together. Then both powers turn to the same few countries at once. Nobody plays it, so nobody profits from the attack.
+- **Playable:** `escalate -1; influence lio +1 in afghanistan; influence sae +1 in afghanistan; if has "Embassy Bombings" { spend behind 4 in countries(afghanistan, pakistan, iraq, saudi-arabia) place only; spend ahead 4 in countries(afghanistan, pakistan, iraq, saudi-arabia) place only } else { spend behind 3 in countries(afghanistan, pakistan, iraq, saudi-arabia) place only; spend ahead 3 in countries(afghanistan, pakistan, iraq, saudi-arabia) place only }`
+- **Event text:** Era 2 starts. Escalation drops by 1, and each side adds 1 influence in Afghanistan. Then each side, the one behind on the score first (SAE if level), gets 3 points (4 if Embassy Bombings is lasting) for placing influence in Afghanistan, Pakistan, Iraq and Saudi Arabia only.
+- **History:** On 11 September 2001 al-Qaeda hijackers crashed airliners into the World Trade Center in New York and the Pentagon near Washington; a fourth came down in a field in Pennsylvania. 2,977 people were killed. Within a month the United States was at war in Afghanistan. In 2003 it invaded Iraq, which had no part in the attacks.
+- **Theme:** proxy wars, alliances · **Notion:** update `3fceb012942f81c2b5d4c49a01a7aea5`
+
+### The rule, as a player reads it
+
+> **When Era 2 starts.** At the start of turn 4, shuffle Era 2's cards into the draw pile and fill both hands. Then
+> September 11 happens: do what it says before you pick your lead cards. The side behind on the score places its points
+> first. If the score is level, SAE does. Points a side can't place are lost. Nobody plays September 11. It is never in a hand or in the deck, and it happens once. A game
+> that ends before Era 2 never has it.
+
+- **When exactly:** after Era 1's last scoring, once the new cards are in and both hands are full, and before the lead cards.
+- **Who places first:** the side behind on the score. With the score level it is the rule for two lead cards of equal Ops
+  ([core-loop.md](../core-loop.md), "A turn", step 4): LIO on odd turns and SAE on even ones, so SAE on turn 4. Going first
+  is worth something: that side can take Pakistan, and the other then pays double there.
+- **Nowhere to place:** that can't happen here. Each side has just got 1 influence in Afghanistan, and placing there costs
+  2 points at most. Without that influence, LIO reached none of the four countries on 8 of the 48 boards.
+- **The free game** is Era 1 only, so it never reaches the event.
+- **How it is shown:** first the era's title, The Shock, as today. Then September 11 appears large for both players at the
+  same time, with its text and history, and the map shows whose turn it is to place. It is in the log. The Codex lists it
+  under Era 2, marked "Happens when Era 2 starts" instead of a side and Ops. So both players can see it coming, and may
+  prepare in turn 3.
+
+#### Its links
+
+- **Embassy Bombings** (Era 1) raises the 3 points to 4, for both sides.
+- **No card reads September 11,** in Era 2 or in today's Era 3. It happens in every game that gets there, so a Lasting tag
+  would tell a card nothing. Fall of the Taliban, Invasion of Iraq and Mumbai Attacks follow it in the same countries.
+- **Once only by its nature:** it is no card and happens once, so it needs no once-only flag
+  ([overhaul.md](overhaul.md), answer 8).
 
 ## LIO (11)
 
@@ -186,7 +228,7 @@ The approved new cards are in [overhaul-era-2.md](overhaul-era-2.md); each moves
 - **History:** On 11 January 2007 China destroyed one of its own defunct weather satellites with a ground-launched missile, creating more than 3,000 pieces of trackable debris; it acknowledged the test on 23 January.
 - **Theme:** space · **Notion:** create
 
-## Neutral (8)
+## Neutral (7)
 
 ### e2-neu-001 · China Joins the WTO · neutral · Ops 3 · Split (LIO)
 
@@ -195,14 +237,6 @@ The approved new cards are in [overhaul-era-2.md](overhaul-era-2.md); each moves
 - **Playable:** `spend lio 1; spend sae 2; ask lio "Grant permanent normal trade?" -> v; if yes v { draw player -> d; if d >= 3 { spend lio 1; spend sae 1 } else { spend sae 1 } }`
 - **History:** China became the 143rd member of the World Trade Organization on 11 December 2001.
 - **Theme:** supply chains, finance · **Notion:** update `3fceb012942f8194ae10d6d2f767788b`
-
-### e2-neu-002 · September 11 · neutral · Ops 1 · Opener
-
-- **Event:** Hijacked airliners strike New York and Washington.
-- **Design:** Shock to both: each side 1. The era's opening card if the owner wants one (see Owner questions).
-- **Playable:** `spend lio 1; spend sae 1`
-- **History:** On 11 September 2001 hijacked airliners were crashed into the World Trade Center in New York and the Pentagon, killing thousands of people.
-- **Theme:** proxy wars, alliances · **Notion:** update `3fceb012942f81c2b5d4c49a01a7aea5`
 
 ### e2-neu-003 · SARS · neutral · Ops 1 · Split (both)
 
@@ -255,7 +289,7 @@ The approved new cards are in [overhaul-era-2.md](overhaul-era-2.md); each moves
 
 ## Stage 3 build notes
 
-All 30 cards are built as `packages/content/cards/era-2/<id>.json`, each with a test that plays it in the real engine
+All 29 cards are built as `packages/content/cards/era-2/<id>.json`, each with a test that plays it in the real engine
 and checks every branch. The JSON follows the "Playable" line of each card one-for-one; no card was built weaker than
 planned. The rules text of each file is written from the JSON.
 
