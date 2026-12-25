@@ -2,7 +2,7 @@
 // exactly what changed on the map, so the app may show a move from its events alone, and an influenceChanged never
 // says 0. The same for the score track (step 3d): each scoreChanged goes on from the last, and the last is where the
 // track stands.
-import type { GameEvent, GameState, PublicState, Side } from "@terminal-dusk/engine";
+import type { GameEvent, PublicState, Side } from "@terminal-dusk/engine";
 import type { GameStep } from "./coverage.ts";
 
 /** What the games reached, counted by checkFixed; `wonByCard`: a card's move took the track to its end. */
@@ -40,9 +40,15 @@ function said(event: GameEvent): [string, Side, number][] {
 
 type ScoreChanged = Extract<GameEvent, { kind: "scoreChanged" }>;
 
-/** Checks a move of the score a card made: it names card and side, and one to the track's end ends the game. */
-function checkCardsMove({ to, source, by }: ScoreChanged, { public: pub }: GameState, seen: FixedSeen): void {
-  if ((source === undefined) !== (by === undefined)) {
+/** Whether `source` is the era's event that ran in the step, which nobody plays. */
+const isEraEvent = (source: string | undefined, { before, events }: GameStep): boolean =>
+  source !== undefined &&
+  (before?.public.eraEvent === source || events.some((e) => e.kind === "eraEventStarted" && e.event === source));
+
+/** Checks a move of the score a card made: it names card and side (an era's event only itself), and one to the track's end ends the game. */
+function checkCardsMove({ to, source, by }: ScoreChanged, step: GameStep, seen: FixedSeen): void {
+  const { public: pub } = step.after;
+  if ((source === undefined) !== (by === undefined) && !(by === undefined && isEraEvent(source, step))) {
     throw new Error("a scoreChanged names its card without its side, or its side without its card");
   }
   if (source === undefined) return;
@@ -53,13 +59,14 @@ function checkCardsMove({ to, source, by }: ScoreChanged, { public: pub }: GameS
 }
 
 /** Checks the score track's events: each from where the one before it stopped, and the last where the track stands. */
-function checkScore({ before, events, after }: GameStep, seen: FixedSeen): void {
+function checkScore(step: GameStep, seen: FixedSeen): void {
+  const { before, events, after } = step;
   let at = before?.public.score;
   for (const event of events) {
     if (event.kind !== "scoreChanged") continue;
     if (before !== null && event.from !== at) throw new Error(`a scoreChanged goes from ${event.from}, not ${at}`);
     at = event.to;
-    checkCardsMove(event, after, seen);
+    checkCardsMove(event, step, seen);
   }
   if (before !== null && at !== after.public.score) throw new Error("the score track moved without an event");
 }

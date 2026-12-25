@@ -2,7 +2,7 @@
 // (play.ts), the limits' own checks (limitChecks.ts), the fixed changes' (fixedChecks.ts), and every shape reached. A
 // game that ends has never asked a side for an answer it could not give, so a limit that leaves nothing open lets the
 // game go on.
-import type { Setup, Side } from "@terminal-dusk/engine";
+import type { Side } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { withSteps } from "./coverage.ts";
 import type { StepWatcher } from "./coverage.ts";
@@ -12,21 +12,12 @@ import { newStepsRuleset } from "./newSteps.ts";
 import { easyChooser, mapGameCount, playGame, randomChooser, randomGame } from "./play.ts";
 import type { GameRecord } from "./play.ts";
 import { seededRng } from "./random.ts";
-import { onTestMap } from "./testMap.ts";
+import { nearEnd, onTestMap } from "./testMap.ts";
 
 // tests/ has no Node type definitions; this is the one Node global the suite reads.
 declare const process: { readonly env: Readonly<Record<string, string | undefined>> };
 
 const GAMES = mapGameCount(process.env["FUZZ_GAMES"]);
-
-/** `setup` with its score track started 1 short of an end, LIO's or SAE's: there a card's move soon wins the game. */
-function nearEnd(setup: Setup, side: Side): Setup {
-  const { map } = setup;
-  if (map?.scoring === undefined) throw new Error("the test map has no score track");
-  const { end } = map.scoring.track;
-  const track = { end, start: side === "lio" ? 1 - end : end - 1 };
-  return { ...setup, map: { ...map, scoring: { ...map.scoring, track } } };
-}
 
 /** New-steps game `game`: fuzz game `game`'s setup, on the test map when `game` is even, played at random, but for two games
  *  in six, both on the map, where the Easy AI has one side. Two in ten, on the map, start with the score near an end. */

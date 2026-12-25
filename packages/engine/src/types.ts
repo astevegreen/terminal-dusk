@@ -171,13 +171,15 @@ export type VarValue = boolean | BothAnswers | BothCards | string | number;
  * names whose answer to read; for one side's answer it is left out. `atLeast`, `atMost` and `equals`
  * test the number bound to `var` (a contingency draw) against the whole number `value`. `has` is true
  * when a lasting marker labelled `marker` has been set in this game, by any card (markers.ts). `playedBy`
- * is true when the running program's recorded `player` (Frame) is `side`; it reads no variable.
+ * is true when the running program's recorded `player` (Frame) is `side`; it reads no variable. `goesFirst` is true when
+ * `side` is the one that goes first between equals now (leadOrder.ts): only an era's event asks it (eraEventChecks.ts).
  */
 export type Condition =
   | { op: "yes"; var: VarName; side?: Side }
   | { op: "atLeast" | "atMost" | "equals"; var: VarName; value: number }
   | { op: "has"; marker: string }
-  | { op: "playedBy"; side: Side };
+  | { op: "playedBy"; side: Side }
+  | { op: "goesFirst"; side: Side };
 /**
  * One step of an effect program (docs/architecture.md, section 4). More kinds arrive with later tasks.
  * A card choice is only ever both sides at once: the turn's opening pick (turn.ts). Card effects may
