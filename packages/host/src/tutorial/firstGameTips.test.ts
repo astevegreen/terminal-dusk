@@ -59,6 +59,9 @@ describe("the tips of a real game", () => {
     const still = playLesson(lesson, undefined, undefined, "s2");
     const pressed = playLesson(lesson, undefined, undefined, "s2", true);
     expect(still.tips.map((t) => t.id).toSorted()).toEqual(pressed.tips.map((t) => t.id).toSorted());
+    // On the default seed too, where only that repeat differs, no tip is lost.
+    const read = (run: ReturnType<typeof playLesson>): string[] => [...new Set(run.tips.map((t) => t.id))].toSorted();
+    expect(read(playLesson(lesson))).toEqual(read(playLesson(lesson, undefined, undefined, undefined, true)));
   });
 });
 
