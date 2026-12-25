@@ -62,7 +62,7 @@ export function isRatedFinish(before: MatchRecord, after: MatchRecord): boolean 
     after.players.lio !== after.players.sae &&
     before.status.kind === "active" &&
     after.status.kind === "over" &&
-    !isVoided(after.status) // a match voided by account deletion rates nobody (the owner's decision, 9 Dec 2026)
+    !isVoided(after.status) // a voided match rates nobody (for account deletion: the owner's decision, 9 Dec 2026)
   );
 }
 

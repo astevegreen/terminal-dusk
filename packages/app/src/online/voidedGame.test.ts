@@ -1,6 +1,6 @@
 // A game voided because a player deleted their account (the owner's decision, 9 Dec 2026): the opponent is told so,
-// and their games list shows it as voided, never as a win, loss or draw.
-import { VOID_REASON } from "@terminal-dusk/host";
+// and their games list shows it as voided, never as a win, loss or draw. A game ended by a rules change reads so to both.
+import { RULES_CHANGED_REASON, VOID_REASON } from "@terminal-dusk/host";
 import { describe, expect, it } from "vitest";
 import { gameOverText, reasonText } from "../displayText.ts";
 import { gameLine } from "./lobbyText.ts";
@@ -31,6 +31,14 @@ describe("a voided game", () => {
 
   it("gives the reason in words", () => {
     expect(reasonText(VOID_REASON)).toBe("a player's account was deleted");
+  });
+
+  it("tells both players and a watcher that the rules changed, with no loss for either (#1106)", () => {
+    const status = { kind: "over", winner: null, reason: RULES_CHANGED_REASON } as const;
+    const told = "Game voided: the rules changed, so this game could not go on";
+    for (const viewer of ["lio", "sae", "spectator"] as const) expect(gameOverText(status, viewer)).toBe(told);
+    expect(gameLine(status, "lio")).toBe(told);
+    expect(gameLine(status, "sae")).toBe(told);
   });
 
   it("other endings read as before", () => {

@@ -1,5 +1,6 @@
 // The online game screen's words as tables: time left before a deadline, the extra-deadline note, whose turn.
 import { describe, expect, it } from "vitest";
+import { RULES_CHANGED_REASON, VOID_REASON } from "@terminal-dusk/host";
 import type { Frame } from "@terminal-dusk/host";
 import type { OnlineDeadline } from "./matchClock.ts";
 import type { GameEvent } from "@terminal-dusk/engine";
@@ -210,5 +211,10 @@ describe("turnText", () => {
     expect(turnText({ turn: "over", frame: frameWith("lio", [], over("lio")) })).toBe("You won");
     expect(turnText({ turn: "over", frame: frameWith("lio", [], over("sae")) })).toBe("You lost");
     expect(turnText({ turn: "over", frame: frameWith("sae", [], over(null)) })).toBe("Draw");
+  });
+  it.each([VOID_REASON, RULES_CHANGED_REASON])("says Game voided, never Draw, for a game voided as %s", (reason) => {
+    const voided = { kind: "over", winner: null, reason };
+    for (const viewer of ["lio", "sae"] as const)
+      expect(turnText({ turn: "over", frame: frameWith(viewer, [], voided) })).toBe("Game voided");
   });
 });
