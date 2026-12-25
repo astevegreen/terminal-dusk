@@ -11,7 +11,7 @@ cards, and it wins where this file differs. This file describes the deck as it p
 
 - [overhaul.md](overhaul.md): the card overhaul's answers, new roster and rules (24 Dec 2026)
 - [overhaul-era-1.md](overhaul-era-1.md): the overhaul's Era 1 approval, yardstick and points tally; all 29 cards are built
-- [overhaul-era-2.md](overhaul-era-2.md): the overhaul's 29 Era 2 cards, approved and not built yet, and September 11,
+- [overhaul-era-2.md](overhaul-era-2.md): the overhaul's 29 Era 2 cards, approved, 6 of them built, and September 11,
   built as the event that starts the era
 - [overhaul-era-3.md](overhaul-era-3.md): the overhaul's 31 Era 3 cards, approved and not built yet
 - [overhaul-future.md](overhaul-future.md): the overhaul's six future cards, approved and not built yet
@@ -272,10 +272,10 @@ Counts in this section are the plan's, from before the owner removed 18 cards; t
   place, Hong Kong Handover, Big Bang Enlargement, Olympic Summer 2008, Full-Scale Invasion) and the Ops 3 one-siders (Second Chechen
   War, Invasion of Iraq, Crimea, Belt and Road, Syrian Intervention, Chip Chokepoint). A rival holding one
   must weigh 3-4 Ops now against 2-3 points and a modifier for the other side.
-- Hold cards (pay again at turn end, so play them while the turn is young): Euro Cash, Petrocaribe, IPCC, Natanz,
+- Hold cards (pay again at turn end, so play them while the turn is young): Petrocaribe, IPCC, Natanz,
   Crimea, Syria, AUKUS, Private Constellation, Migration 2015.
   Some hand the _rival_ the turn-end point (Petrocaribe): good now, a cost later, the "hold or dump" decision.
-- Early cards / openers (event only, best as the secret lead card): ISS, Article 5,
+- Early cards / openers (event only, best as the secret lead card): ISS,
   Montes, Munich Speech, Fall of Kabul, Neptune Spear.
 - Gambles with a real downside: 16 cards draw a Contingency card and 15 of them can score for the rival.
 - Splits that divide the sides: 38 cards ask a yes/no; 11 ask both sides at once (Asian crisis, Test Ban, Kyoto,
