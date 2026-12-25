@@ -34,6 +34,7 @@ const card = (effect: Step[], rules: string, playerText: string): Texts => ({
 const READ_AS: Readonly<Record<string, readonly [said: string, read: string]>> = {
   "e2-sae-012": ["LIO also loses 1 influence there", "LIO loses 1 influence there"],
   "e2-neu-009": ["a side that sent one adds 2 influence there", "the side that sent one adds 2 influence there"],
+  "e3-lio-016": ["Both sides lose 1 influence in Iraq", "Each side loses 1 influence in Iraq"],
 };
 const asRead = (c: (typeof FIRST_DECK_CARDS)[number]): Texts => {
   const [said, read] = READ_AS[c.id] ?? ["", ""];
@@ -42,8 +43,9 @@ const asRead = (c: (typeof FIRST_DECK_CARDS)[number]): Texts => {
 
 /**
  * One card's approved sentences that say its changes under words of their own, which the check can't tie to a branch:
- * Natanz Revealed's "Only SAE does:" and "Neither does:", Annexation of Crimea's two tags in one bracket, and Iran
- * Nuclear Deal's "3 (4 if ... is lasting)", which its effect makes as 3 and then 1 more (#1106).
+ * Natanz Revealed's "Only SAE does:" and "Neither does:", Annexation of Crimea's two tags in one bracket, Iran
+ * Nuclear Deal's "3 (4 if ... is lasting)", which its effect makes as 3 and then 1 more, and Arab Spring's "Yes: that
+ * side adds 3" and "No, it backs the old order:", one sentence for both sides' answers (#1106).
  * Each comes with the changes it says, and the card's own tests play each branch.
  */
 const OWN_WORDS: Readonly<Record<string, { said: string; changes: Step[] }>> = {
@@ -66,6 +68,12 @@ const OWN_WORDS: Readonly<Record<string, { said: string; changes: Step[] }>> = {
       "LIO chooses whether to keep the deal. Yes: Escalation drops by 1, and SAE gets 1 point for placing influence. " +
       "No: SAE adds 3 influence in Iran",
     changes: [add("lio", "iran", 3), add("lio", "iran", 1), add("sae", "iran", 3)],
+  },
+  "e3-neu-001": {
+    said:
+      "Yes: that side adds 3 influence in Libya. " +
+      "No, it backs the old order: LIO adds 3 influence in Saudi Arabia, and SAE adds 2 in Syria.",
+    changes: [add("lio", "libya", 3), add("lio", "saudi-arabia", 3), add("sae", "libya", 3), add("sae", "syria", 2)],
   },
 };
 

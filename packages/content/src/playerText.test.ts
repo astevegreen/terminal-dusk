@@ -131,14 +131,7 @@ const SCORE_BY_PLAYER = /(score moves \d+ towards (?:LIO|SAE)) \(\d+ when (?:LIO
  * it of the side that did not hide the outbreak: "A side that didn't gets 1 point." October 7 and Gaza's approved words
  * say "2 points for placing in the Middle East and North Africa", without "influence", and Full-Scale Invasion's
  * "1 point for placing in Europe". */
-const SHORT_FORM: readonly string[] = [
-  "e2-neu-003",
-  "e2-sae-001",
-  "e3-neu-001",
-  "e3-neu-008",
-  "e3-neu-009",
-  "e3-sae-004",
-];
+const SHORT_FORM: readonly string[] = ["e2-neu-003", "e2-sae-001", "e3-neu-008", "e3-neu-009", "e3-sae-004"];
 
 describe("the cards' player text (#917)", () => {
   it("reads one card's approved words in another form only where the card says them", () => {
@@ -165,7 +158,6 @@ describe("the cards' player text (#917)", () => {
     "e1-neu-008": [3, 3], // the same committed and refused spends for either side
     "e1-neu-010": [1], // "Hold back: that side gets 1 point to use", for either side
     "e2-neu-003": [1, 2], // "the rival of a side that hid it gets 2", "a side that didn't gets 1": once for each side
-    "e3-neu-001": [1, 1, 1], // a backer's spend and the other side's end-of-turn spend, for each side and each outcome
     "e3-neu-002": [2, 3], // the same shared and kept spends for either side
     "e3-neu-009": [1, 2], // "its rival gets 1 point" and "its rival gets 2 points", for either side
     "e2-sae-014": [3], // one spend of 3 for each of the two tags: "(3 if ... or ... is lasting)"
@@ -389,8 +381,9 @@ describe("the cards' player text (#917)", () => {
 
   // A card that asks both sides names its spender by role ("that side", "its rival", "each side", "the side that
   // refused"), never as LIO or SAE: its effect must spend for both sides, and its text must not name one side a spender.
-  // Rwandan Genocide asks both sides and gives neither points (#1106): each side that helps adds influence.
-  const ASKS_BOTH_NO_POINTS: readonly string[] = ["e1-neu-001"];
+  // Rwandan Genocide asks both sides and gives neither points (#1106): each side that helps adds influence. So does
+  // Arab Spring, whichever way each side answers.
+  const ASKS_BOTH_NO_POINTS: readonly string[] = ["e1-neu-001", "e3-neu-001"];
   const LARGER_SWING = /\b(?:LIO|SAE) gets \d+ points fewer each time instead/g;
   // Natanz Revealed asks both sides, and only SAE can get a point from it, so its approved words name SAE (#1106).
   const ASKS_BOTH_ONE_SPENDER: Readonly<Record<string, { side: "lio" | "sae"; said: string }>> = {

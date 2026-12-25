@@ -22,9 +22,15 @@
     "name": "Arab Spring 2011",
     "rules": "Each side chooses: Back the protesters? If LIO says yes, add 3 LIO influence in Libya; otherwise, add 3 LIO influence in Saudi Arabia. If SAE says yes, add 3 SAE influence in Libya; otherwise, add 2 SAE influence in Syria.",
     "playerText": "Both sides secretly choose whether to back the protesters. Yes: that side adds 3 influence in Libya. No, it backs the old order: LIO adds 3 influence in Saudi Arabia, and SAE adds 2 in Syria.",
-    "answers": {
-      "yes": "{side} backs the protesters and adds 3 influence in Libya.",
-      "no": "{side} backs the old order. LIO adds 3 influence in Saudi Arabia; SAE adds 2 in Syria."
+    "sideAnswers": {
+      "lio": {
+        "yes": "{side} backs the protesters and adds 3 influence in Libya.",
+        "no": "{side} backs the old order and adds 3 influence in Saudi Arabia."
+      },
+      "sae": {
+        "yes": "{side} backs the protesters and adds 3 influence in Libya.",
+        "no": "{side} backs the old order and adds 2 influence in Syria."
+      }
     },
     "history": "Protests that began in Tunisia in December 2010 spread across the Arab world. The rulers of Tunisia, Egypt, Libya and Yemen lost power within about a year. Syria's protests were met with force and grew into a civil war.",
     "art": "art/e3-neu-001"
