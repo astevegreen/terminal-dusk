@@ -1,7 +1,7 @@
 # Era 2 cards: 2001 to 2008 (9/11 to the crash)
 
 Part of the [deck plan](deck-plan.md). Notation, rules-text templates and the wish-list codes (W1-W8) are
-defined there. Every card: LIO 11, SAE 11, neutral 7 (the plan had 13, 13 and 8; the owner removed the rest as not well known or significant enough, and their numbers stay unused; the owner then added Fall of the Taliban, Owner question 52; September 11 is no longer a card but the event that starts the era, below). Era string in JSON: `"era-2"`.
+defined there. Every card: LIO 11, SAE 12, neutral 7 (the plan had 13, 13 and 8; the owner removed the rest as not well known or significant enough, and their numbers stay unused; the owner then added Fall of the Taliban, Owner question 52; the overhaul took Peace Mission 2005 out and added Russia-Georgia War and China Goes to Africa; September 11 is no longer a card but the event that starts the era, below). Era string in JSON: `"era-2"`.
 
 The card overhaul (owner, 24 Dec 2026) is changing this era's cards, and this file describes them as they play today.
 The approved cards not built yet are in [overhaul-era-2.md](overhaul-era-2.md); each moves into this file when it is built.
@@ -172,7 +172,7 @@ Its JSON is `packages/content/eraEvents/e2-neu-002.json`.
 - **Theme:** proxy wars, alliances · **Notion:** create
 - **Changed:** acts on Afghanistan and Pakistan. Embassy Bombings helps the draw: the hunters already knew whom to look for.
 
-## SAE (11)
+## SAE (12)
 
 ### e2-sae-001 · Invasion of Iraq · SAE · Ops 3 · Hot
 
@@ -198,13 +198,16 @@ Its JSON is `packages/content/eraEvents/e2-neu-002.json`.
 - **History:** The Beijing Olympics opened on 8 August 2008; the same week, Russian forces fought a five-day war with Georgia that ended in a ceasefire brokered by France.
 - **Theme:** gray-zone, proxy wars · **Notion:** update `3fceb012942f81b2a70ace2419b7112e`
 
-### e2-sae-004 · Estonian Cyberattacks 2007 · SAE · Ops 1 · Gamble
+### e2-sae-004 · Estonian Cyberattacks 2007 · SAE · Ops 1
 
-- **Event:** A row over a Soviet war memorial knocks a whole country's websites offline.
-- **Design:** The attack lands (SAE 2) or hardens the target (LIO 1 and a cyber-defence tag, W3).
-- **Playable:** `draw sae -> d; if d >= 3 { spend sae 2 } else { spend lio 1 }`
-- **History:** From 27 April 2007 Estonian government, bank and media websites were hit by weeks of denial-of-service attacks after a dispute over moving a Soviet war memorial in Tallinn.
+- **Event:** A row over a Soviet war memorial sets off a wave of attacks on a country's websites.
+- **Design:** The attack leaves a mark, or it makes the target harder than before.
+- **Playable:** `spend sae 1; draw sae -> d; if d >= 3 { influence sae +1 in estonia } else { influence lio +2 in estonia }`
+- **Card text:** SAE gets 1 point to use. Then draw from SAE's deck (the World deck when LIO plays this). 3 or more: SAE adds 1 influence in Estonia. 2 or less: LIO adds 2 there.
+- **Points:** SAE 1.5 (1.5 + 0.5 - 0.5).
+- **History:** From 27 April 2007 Estonia's government, banks and media faced weeks of cyberattacks after the state moved a Soviet war memorial in Tallinn. A cyber defence centre for NATO allies opened there a year later.
 - **Theme:** cyber · **Notion:** update `3fceb012942f8102bdc6cfe489750ff1`
+- **Changed:** acts on Estonia.
 
 ### e2-sae-005 · Litvinenko Poisoning 2006 · SAE · Ops 1
 
@@ -218,29 +221,27 @@ Its JSON is `packages/content/eraEvents/e2-neu-002.json`.
 - **Theme:** gray zone, intelligence · **Notion:** update `3fceb012942f81d58bdec2e6d2fb0185`
 - **Changed:** both answers used to come to about the same. Now it is timing. It reads the Second Chechen War, which he had written against.
 
-### e2-sae-007 · North Korean Nuclear Test · SAE · Ops 2 · Gamble
+### e2-sae-007 · North Korean Nuclear Test 2006 · SAE · Ops 2
 
-- **Event:** Pyongyang leaves the NPT and sets off its first bomb.
-- **Design:** A three-way draw: big success (SAE 2), fizzle (SAE 1) or a backlash that unites LIO (LIO 1).
-- **Playable:** `draw sae -> d; if d >= 4 { spend sae 2 } else { if d <= 2 { spend lio 1 } else { spend sae 1 } }`
-- **History:** North Korea announced its withdrawal from the Non-Proliferation Treaty in January 2003 and conducted its first nuclear test on 9 October 2006.
-- **Theme:** arms, proxy · **Notion:** update `3fceb012942f81f2abe5c87e24d373c1`
+- **Event:** Pyongyang sets off its first bomb. Nobody is sure how well it worked.
+- **Design:** The North grows stronger either way. A clean blast shakes LIO's friends next door; a fizzle brings them closer.
+- **Playable:** `if has "Korean Crisis" { influence sae +5 in north-korea } else { influence sae +4 in north-korea }; escalate +1; draw sae -> d; if d >= 4 { influence lio -1 in japan; influence sae +1 in south-korea }; if d <= 2 { influence lio +1 in japan; influence lio +1 in south-korea }`
+- **Card text:** SAE adds 4 influence in North Korea (5 if Korean Crisis is lasting). Escalation rises by 1. Draw from SAE's deck (the World deck when LIO plays this). 4 or more: LIO loses 1 in Japan, and SAE adds 1 in South Korea. 3: nothing more. 2 or less: LIO adds 1 in each.
+- **Points:** SAE 4.6 (4 + 0.5 for the tag + 0.1) on paper, but only 1.0 to 1.3 on the boards: it takes one country, and Escalation rises. North Korea has a stability of 4, so 4 influence take it at once.
+- **History:** North Korea announced in January 2003 that it was leaving the Non-Proliferation Treaty, and tested its first nuclear bomb on 9 October 2006. The blast was small, under a kiloton by most estimates.
+- **Theme:** arms · **Notion:** update `3fceb012942f81f2abe5c87e24d373c1`
+- **Changed:** acts on North Korea, Japan and South Korea. It reads the Korean Nuclear Crisis: a North that got no deal in 1994 is further along.
 
-### e2-sae-008 · Petrocaribe · SAE · Ops 2 · Hold
+### e2-sae-008 · Pink Tide 2005 · SAE · Ops 2
 
-- **Event:** Cheap Venezuelan oil buys friends as the US free-trade area dies.
-- **Design:** SAE 2 now; LIO 1 at turn end as the subsidies bite.
-- **Playable:** `spend sae 2; on turnEnd { spend lio 1 }`
-- **History:** Venezuela founded Petrocaribe on 29 June 2005, offering Caribbean states oil on preferential terms; in November 2005 the US-backed Free Trade Area of the Americas stalled at the Mar del Plata summit.
-- **Theme:** energy, finance · **Notion:** update `3fceb012942f81eda8fdc6cdba372363`
-
-### e2-sae-010 · Peace Mission 2005 · SAE · Ops 3 · Tempo
-
-- **Event:** Russian and Chinese troops exercise together for the first time.
-- **Design:** SAE 2 and +1 Ops this turn; the entente becomes military (W1 tag).
-- **Playable:** `spend sae 2; mod sae +1 (turn)`
-- **History:** In August 2005 Russia and China held Peace Mission 2005, their first joint military exercise, with around 10,000 troops in Russia's Far East and on China's Shandong peninsula.
-- **Theme:** alliances · **Notion:** create
+- **Event:** From Caracas to Brasília the left wins, and cheap Venezuelan oil buys friends.
+- **Design:** SAE steps into LIO's back yard, and LIO has until the end of the turn to answer.
+- **Playable:** `influence sae +2 in venezuela; influence sae +1 in brazil; influence sae +1 in cuba; on turnEnd { spend lio 1 in regions(americas) place only }`
+- **Card text:** SAE adds 2 influence in Venezuela, 1 in Brazil and 1 in Cuba. At the end of the turn, LIO gets 1 point for placing influence in the Americas.
+- **Points:** SAE 3 (3.75 - 0.8).
+- **History:** Left-wing presidents took office in Venezuela in 1999 and Brazil in 2003, and more followed. Venezuela founded Petrocaribe on 29 June 2005 to sell its neighbours oil on easy terms. That November the US plan for a free-trade area of the Americas stalled at a summit in Argentina.
+- **Theme:** energy, populism · **Notion:** update `3fceb012942f81eda8fdc6cdba372363`
+- **Changed:** Petrocaribe, widened to Latin America's turn to the left and renamed. Acts on Venezuela, Brazil and Cuba.
 
 ### e2-sae-011 · Munich Speech 2007 · SAE · Ops 1 · Opener
 
@@ -269,6 +270,30 @@ Its JSON is `packages/content/eraEvents/e2-neu-002.json`.
 - **Theme:** space · **Notion:** create
 - **Changed:** no draw any more, and the debris now hits both sides. It doesn't raise Escalation: too many of SAE's cards did.
 - **The tech race, left out:** the test could move the tech race marker 1 towards SAE instead (`moveTechRace`). It would fit the first step, Networks and Orbit, but one move is worth anything from 1 to 8 points by where the marker stands, which is too much for an Ops 2 card. It would also need a new engine step, its display and the AI's judgement of it, about one small build of its own.
+
+### e2-sae-014 · Russia-Georgia War 2008 · SAE · Ops 3
+
+- **Event:** Five days of war, while the world watches the Olympics.
+- **Design:** SAE rolls into Georgia. LIO stands by a friend, or draws its line further west.
+- **Playable:** `influence lio -1 in georgia; influence sae +2 in georgia; if has "Second Chechen War" { spend sae 3 } else { if has "precedent set" { spend sae 3 } else { spend sae 2 } }; ask lio "Stand by Georgia?" -> v; if yes v { influence lio +2 in georgia } else { influence lio +1 in poland }`
+- **Card text:** LIO loses 1 influence in Georgia, and SAE adds 2. SAE gets 2 points to use on one action (3 if Second Chechen War or Precedent set is lasting). Then LIO chooses whether to stand by Georgia. Yes: LIO adds 2 influence there. No: LIO adds 1 in Poland.
+- **The choice (LIO):** yes +2, but often wasted where SAE already holds Georgia fast; no +1. On the boards, as a lead card: yes 25-27%, no 17-50%; as a later play: yes 25-27%, no 17-52%. "Yes" wins when 2 more keep SAE from controlling Georgia. "No" wins when Georgia is lost anyway, or when LIO already stands in Poland (NATO Enlargement) and 1 more takes it.
+- **Points:** SAE 4.3 (0.7 + 2 + 2.5 + 0.6 for the tags - 1.5).
+- **History:** After fighting around South Ossetia, Georgian forces shelled Tskhinvali, the region's main town, on the night of 7 August 2008, and Russian forces invaded Georgia. France brokered a ceasefire on 12 August. Russia then recognised two breakaway regions as states, pointing to Kosovo. Poland agreed to host US missile interceptors that same month.
+- **Theme:** proxy wars · **Notion:** create
+- **Why it is new:** the owner asked for it. The Olympic card used to tell this war in half a line.
+
+### e2-sae-015 · China Goes to Africa 2006 · SAE · Ops 2
+
+- **Event:** Forty-eight African states come to Beijing, which offers billions in loans and asks few questions.
+- **Design:** LIO joins the bidding and the two split Africa's prizes, or stays out and uses the money elsewhere.
+- **Playable:** `influence sae +2 in nigeria; influence sae +2 in south-africa; ask lio "Match the offer?" -> v; if yes v { influence lio +2 in nigeria; influence sae +1 in south-africa } else { spend lio 1 place only }`
+- **Card text:** SAE adds 2 influence in Nigeria and 2 in South Africa. Then LIO chooses whether to match the offer. Yes: LIO adds 2 influence in Nigeria, and SAE adds 1 more in South Africa. No: LIO gets 1 point for placing influence.
+- **The choice (LIO):** yes +1 (2, less 1), but SAE then takes an open South Africa; no +0.85, anywhere LIO can reach. On the boards, as a lead card: yes 17%, no 50%; as a later play: yes 17%, no 50%. "Yes" wins when Nigeria is the prize LIO needs, or when LIO already stands in South Africa, so that 3 don't take it. "No" wins when South Africa must stay open, or when Nigeria is settled.
+- **Points:** SAE 3.1 (4 - 0.9).
+- **History:** China hosted 48 African states at a summit in Beijing on 4 and 5 November 2006 and promised to double its aid and lend 5 billion dollars. Chinese firms bought into Nigeria's oil, and South Africa sold China minerals.
+- **Theme:** finance, energy · **Notion:** create
+- **Why it is new:** Nigeria and South Africa are battlegrounds in every era, and no Era 2 card of SAE's acted on them.
 
 ## Neutral (7)
 
@@ -343,7 +368,7 @@ Its JSON is `packages/content/eraEvents/e2-neu-002.json`.
 
 ## Stage 3 build notes
 
-All 29 cards are built as `packages/content/cards/era-2/<id>.json`, each with a test that plays it in the real engine
+All 30 cards are built as `packages/content/cards/era-2/<id>.json`, each with a test that plays it in the real engine
 and checks every branch. The JSON follows the "Playable" line of each card one-for-one; no card was built weaker than
 planned. The rules text of each file is written from the JSON.
 
