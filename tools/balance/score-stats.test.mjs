@@ -190,9 +190,11 @@ test("a real scored game ends with a track position, and its regions' points add
   const order = [...new Set(eras)];
   assert.deepEqual(order, ["era-1", "era-2", "era-3"].slice(0, order.length), "eras come in order, none skipped");
   for (const era of order) assert.ok(eras.filter((e) => e === era).length <= 6, `${era} scores each region once`);
-  // Region scoring and escalation crises are the only things that move the track (#910 made crises common); the cap
-  // holds the scorings back by what capHeld counts.
-  const moved = game.score.rows.reduce((n, r) => n + r.sae - r.lio, 0) + game.score.crisisMoves - game.score.capHeld;
+  // Region scoring, escalation crises and cards are what move the track here (#910 made crises common, #1106 gave
+  // cards a move); the cap holds the scorings back by what capHeld counts.
+  const { rows, crisisMoves: crises, cardMoves, capHeld } = game.score;
+  const moved = rows.reduce((n, r) => n + r.sae - r.lio, 0) + crises + cardMoves - capHeld;
+  assert.notEqual(cardMoves, 0, "a card moved the track in this game");
   assert.notEqual(game.score.capHeld, 0, "the cap held a scoring back in this game");
   if (game.score.how !== "trackEnd")
     assert.equal(game.score.final, moved, "the points, less what the cap held, add up");
@@ -205,12 +207,13 @@ test("a real scored game ends with a track position, and its regions' points add
 
 test("a real game that a crisis ends at the track's end has the crisis as its cause and no deciding region", () => {
   const config = balanceConfig({ ...RUN, numbers: { scoring: scoring(20, 0, FLAT) } });
-  // Seed x13, game 146: found by playing games 0-399 (a crisis ends it); game 6 until the opening before turn 1 (#1073),
+  // Seed x13, game 51: found by playing games 0-399 (a crisis ends it); game 146 until the card overhaul's batch 4 (#1106),
+  // game 6 until the opening before turn 1 (#1073),
   // game 13 until Easy weighed its intervention odds (#1090), game 0 until the bid's winner chose its order (#1097),
   // game 25 until the AI's guess kept to the eras already started (#1162), game 3 until Easy avoided its own crisis
   // (#1164), game 7 until the tie rule for two lead cards (#1256), game 3 until the card overhaul's batch 1 (#1106), game 4 until its batch 2 (#1106),
   // game 88 until its batch 3 (#1106).
-  const game = playBalanceGame("x13", 146, config);
+  const game = playBalanceGame("x13", 51, config);
   assert.equal(game.score.how, "trackEnd");
   assert.equal(game.score.endCause, "crisis");
   assert.equal(game.score.decider, null);

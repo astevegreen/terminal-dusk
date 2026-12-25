@@ -117,21 +117,21 @@ test("the report's Credibility numbers add the gaps up by side, and say what eac
 test("on the shipped map, regions, crises and credibility gaps, less what the cap held back, add up to the track's move", () => {
   assert.notEqual(scenarioConfig("six-region").setup.map.scoring.maxMove, undefined, "the shipped map has the cap");
   assert.notEqual(scenarioConfig("six-region").setup.map.credibility, undefined, "the shipped map has Credibility");
-  // Seed b34, games 13 (a LIO gap) and 31 (a SAE gap): found by playing games 0-299; both end after the last era.
+  // Seed b34, games 5 (a LIO gap) and 40 (a SAE gap): found by playing games 0-299; both end after the last era.
   // (Games 4 and 22 until the AI's guess kept to the eras already started, #1162; game 73 for LIO until the track
   // started even, 19 Dec 2026, when it began to end at the track's end;
   // games 14 and 27 until the tie rule for two lead cards, #1256;
   // games 26 and 4 until the card overhaul's batch 1 changed seven cards, #1106; games 6 and 21 until its
-  // batch 2, #1106; games 28 and 72 until its batch 3, #1106.)
+  // batch 2, #1106; games 28 and 72 until its batch 3, #1106; games 13 and 31 until its batch 4, #1106.)
   for (const [i, moved] of [
-    [13, 1],
-    [31, -1],
+    [5, 1],
+    [40, -1],
   ]) {
     const game = playBalanceGame("b34", i, balanceConfig({ scenario: "six-region" }));
     assert.equal(game.score.how, "ahead");
     assert.equal(game.score.credibilityMoves, moved);
-    const { start, rows, crisisMoves, credibilityMoves: gaps, capHeld } = game.score;
-    const sum = start + rows.reduce((n, r) => n + r.sae - r.lio, 0) + crisisMoves + gaps - capHeld;
+    const { start, rows, crisisMoves, credibilityMoves: gaps, cardMoves, capHeld } = game.score;
+    const sum = start + rows.reduce((n, r) => n + r.sae - r.lio, 0) + crisisMoves + gaps + cardMoves - capHeld;
     assert.equal(game.score.final, sum, `game ${i}: the gaps' move is part of the sum`);
     assert.equal(game.credibility.gaps.length, game.credibilityGaps.lio + game.credibilityGaps.sae);
   }

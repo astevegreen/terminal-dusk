@@ -74,7 +74,9 @@ function techMenus(seeds: number[]): TestState[] {
 // Seeds 4, 5 and 6 replaced 2, 3 and 16 when the card overhaul's batch 3 changed five cards (#1106): games 2, 3 and 16
 // then each held a menu on the last turn (10) where the side loses whatever it does, so no attempt is worth more than
 // another there; 4, 5 and 6 are the next seeds with none, and 5 holds a hopeless attempt Medium takes.
-const MENUS = techMenus([1, 4, 5, 6]);
+// Seed 11 replaced seed 5 when the card overhaul's batch 4 changed six cards (#1106): seeds 1-10 then held no menu where
+// Medium takes a hopeless attempt that cancels a rival's event.
+const MENUS = techMenus([1, 4, 6, 11]);
 
 /** `state` with `side`'s own Contingency deck holding just `numbers`, in that order, and its bonus `bonus`. */
 function withDeck(state: TestState, side: Side, numbers: number[], bonus = false): TestState {
