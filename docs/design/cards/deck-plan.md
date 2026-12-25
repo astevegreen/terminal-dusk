@@ -13,7 +13,7 @@ cards, and it wins where this file differs. This file describes the deck as it p
 - [overhaul-era-1.md](overhaul-era-1.md): the overhaul's Era 1 approval, yardstick and points tally; all 29 cards are built
 - [overhaul-era-2.md](overhaul-era-2.md): the overhaul's Era 2 approval, yardstick and points tally, and September 11,
   the event that starts the era; all 29 cards are built
-- [overhaul-era-3.md](overhaul-era-3.md): the overhaul's 31 Era 3 cards, approved and not built yet
+- [overhaul-era-3.md](overhaul-era-3.md): the overhaul's 31 Era 3 cards, approved, 5 of them built
 - [overhaul-future.md](overhaul-future.md): the overhaul's six future cards, approved and not built yet
 - [era-1.md](era-1.md): 29 cards, 1991 to 9/11
 - [era-2.md](era-2.md): 29 cards and September 11 as the event that starts the era, 9/11 to the 2008 crash
@@ -198,7 +198,7 @@ Rules-text templates (the rules text says exactly what the JSON does; one senten
 - `score lio +1`: _Move the score track 1 step towards LIO._ (`+2`: _2 steps_; `packages/content/src/test/scoreWords.ts`)
 - `draw lio -> d`: _Draw from LIO's Contingency deck._ then _If the result is 4 or more, ...; otherwise ..._
 - `add d +1`: _Add 1 to the result._
-- `ask lio "Q?"`: _LIO chooses: Q If yes, ... If no, ..._ / `ask both`: _Each side chooses: Q LIO, yes: ...; no: ... SAE, yes: ...; no: ..._ A question for each side (#1106): _Each side chooses: LIO: Q? SAE: Q? If LIO says yes, ..._, and each side's two lines in the card's `text.sideAnswers`.
+- `ask lio "Q?"`: _LIO chooses: Q If yes, ... If no, ..._ / `ask both`: _Each side chooses: Q LIO, yes: ...; no: ... SAE, yes: ...; no: ..._ A question for each side (#1106): _Each side chooses: LIO: Q? SAE: Q? If LIO says yes, ..._, and each side's two lines in the card's `text.sideAnswers`. One shared question to both sides may hold `text.sideAnswers` too (#1318, `packages/content/schema/sideQuestions.ts`), for a card whose Yes or No does something else for each side: _Each side chooses: Q?_ in the rules text, as usual.
 - `mod lio +1 (turn)`: _For the rest of this turn, each spend by LIO is worth 1 more._ / `-1 min 1`: _... is worth 1 less (never below 1)._ / `side both`: _each spend by either side_ (owner, 4 Dec 2026, #921)
 - `on turnEnd`: _At the end of this turn, ..._ / `on cardPlayed (turn)`: _After every card played this turn, by either side, ..._
 - `flags.removeAfterEvent`: _If this card's event happens, remove it from the game afterwards._
@@ -240,8 +240,9 @@ and Escalation moves (`packages/content/src/playerText.test.ts` checks them). It
   spends points this turn (never below 1)._ (#921)
 - A choice after another step starts _Then SAE chooses whether ..._, where the length allows.
 - Ten long cards nearly fill the 280 characters, so they clip these words: _at turn end_, _1 fewer each time it spends
-  this turn_, _SAE, then LIO, gets 1 point to use_, or _1 point_ without _to use_ (e2-sae-001, e3-neu-001, e3-neu-002
-  and e3-neu-008 only, which the test lists). Invasion of Iraq also says _3 points to use_ without _on one action_,
+  this turn_, _SAE, then LIO, gets 1 point to use_, or _1 point_ without _to use_ (e2-neu-003, e2-sae-001, e3-neu-001
+  and e3-neu-008 only; the test also lists October 7 and Gaza, whose approved words say _2 points for placing in_
+  without _influence_). Invasion of Iraq also says _3 points to use_ without _on one action_,
   _LIO: trust the informant?_ and _the score moves 2 to SAE_.
 - Escalation moves at once, so it comes before an _at turn end_ in the same sentence.
 - Escalation: _Escalation rises by 1._ / _Escalation drops by 1._

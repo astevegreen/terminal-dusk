@@ -4,92 +4,54 @@
   "ops": 2,
   "affiliation": "neutral",
   "effect": [
-    {
-      "op": "choose",
-      "who": "both",
-      "decision": {
-        "kind": "yesNo"
-      },
-      "bind": "v"
-    },
+    { "op": "choose", "who": "both", "decision": { "kind": "yesNo" }, "bind": "v" },
     {
       "op": "if",
-      "cond": {
-        "op": "yes",
-        "var": "v",
-        "side": "lio"
-      },
-      "then": [
-        {
-          "op": "spendPoints",
-          "side": "lio",
-          "amount": 1
-        },
-        {
-          "op": "modifier",
-          "mod": {
-            "hook": "opsValue",
-            "side": "lio",
-            "add": -1,
-            "min": 1
-          },
-          "duration": {
-            "kind": "turnEnd"
-          }
-        }
-      ],
+      "cond": { "op": "yes", "var": "v", "side": "lio" },
+      "then": [{ "op": "spendPoints", "side": "sae", "amount": 1, "placeOnly": true }],
       "else": [
         {
           "op": "spendPoints",
           "side": "sae",
-          "amount": 1
+          "amount": 2,
+          "in": { "regions": ["middle-east-north-africa"] },
+          "placeOnly": true,
+          "oncePerCountry": true
         }
       ]
     },
     {
       "op": "if",
-      "cond": {
-        "op": "yes",
-        "var": "v",
-        "side": "sae"
-      },
+      "cond": { "op": "yes", "var": "v", "side": "sae" },
       "then": [
+        { "op": "spendPoints", "side": "lio", "amount": 1, "placeOnly": true },
         {
-          "op": "spendPoints",
-          "side": "sae",
-          "amount": 1
-        },
-        {
-          "op": "modifier",
-          "mod": {
-            "hook": "opsValue",
-            "side": "sae",
-            "add": -1,
-            "min": 1
-          },
-          "duration": {
-            "kind": "turnEnd"
-          }
+          "op": "if",
+          "cond": { "op": "yes", "var": "v", "side": "lio" },
+          "then": [{ "op": "escalate", "by": -1 }]
         }
       ],
       "else": [
         {
           "op": "spendPoints",
           "side": "lio",
-          "amount": 1
+          "amount": 2,
+          "in": { "regions": ["middle-east-north-africa"] },
+          "placeOnly": true,
+          "oncePerCountry": true
         }
       ]
     }
   ],
   "text": {
-    "name": "October 7 and Gaza",
-    "rules": "Each side chooses: Press for a ceasefire? If LIO says yes, LIO spends 1 point on actions, then for the rest of this turn, each spend by LIO is worth 1 less (never below 1); otherwise, SAE spends 1 point on actions. If SAE says yes, SAE spends 1 point on actions, then for the rest of this turn, each spend by SAE is worth 1 less (never below 1); otherwise, LIO spends 1 point on actions.",
-    "playerText": "Both sides secretly choose whether to press for a ceasefire. Press: that side gets 1 point to use, then 1 point fewer each time it spends points this turn (never below 1). Refuse: its rival gets 1 point to use.",
+    "name": "October 7 and Gaza 2023",
+    "rules": "Each side chooses: Press for a ceasefire? If LIO says yes, SAE spends 1 point placing influence; otherwise, SAE spends 2 points placing influence in Middle East and North Africa, at most 1 in each country. If SAE says yes, LIO spends 1 point placing influence, then (if LIO says yes, lower Escalation by 1); otherwise, LIO spends 2 points placing influence in Middle East and North Africa, at most 1 in each country.",
+    "playerText": "Both sides secretly choose whether to press for a ceasefire. If a side presses, its rival gets 1 point for placing influence. If not, its rival gets 2 points for placing in the Middle East and North Africa, at most 1 in each country. If both press, Escalation drops by 1.",
     "answers": {
-      "yes": "{side} spends 1 point on actions, then each of its spends is worth 1 less for the rest of the turn (never below 1).",
-      "no": "{rival} spends 1 point on actions."
+      "yes": "{rival} spends 1 point placing influence. If {rival} presses too, Escalation drops by 1.",
+      "no": "{rival} spends 2 points placing influence in the Middle East and North Africa, at most 1 in each country."
     },
-    "history": "On 7 October 2023 Hamas-led attacks on Israel killed about 1,200 people and took 251 hostages. The war in Gaza that followed killed tens of thousands of people, according to Gaza's health ministry, and displaced most of its 2.1 million people.",
+    "history": "On 7 October 2023 Hamas-led attacks on Israel killed about 1,200 people, and 251 were taken hostage. The war in Gaza that followed displaced most of its 2.1 million people. A ceasefire took effect on 10 October 2025, but the killing went on: by 14 December 2026 Gaza's health ministry counted nearly 75,000 dead, about 1,800 of them since the ceasefire.",
     "art": "art/e3-neu-009"
   }
 }

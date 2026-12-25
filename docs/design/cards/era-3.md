@@ -4,9 +4,10 @@ Part of the [deck plan](deck-plan.md). Notation, rules-text templates and the wi
 defined there. Every card: LIO 11, SAE 12, neutral 8 (the plan had 13, 13 and 8; the owner removed the rest as not well known or significant enough, and their numbers stay unused; the owner then added October 7 and Gaza, Owner question 14, and three LIO cards, Owner question 52), plus six optional roles-only "future" cards at the
 end. Era string in JSON: `"era-3"` (future cards: `"future"`). Events from 2025 on name roles, not people.
 
-The card overhaul (owner, 24 Dec 2026) will change this era's cards; until then this file describes them as they play today.
-The approved new cards are in [overhaul-era-3.md](overhaul-era-3.md); each moves into this file when it is built. The six
-new future cards are approved too, in [overhaul-future.md](overhaul-future.md).
+The card overhaul (owner, 24 Dec 2026, #1106) is changing this era's cards, a few at a time; this file describes them as
+they play today. A built card has the overhaul's entry and a year in its name. The approved cards still to build are in
+[overhaul-era-3.md](overhaul-era-3.md), with the approval, the boards, the yardstick and the points tally; each moves into
+this file when it is built. The six new future cards are approved too, in [overhaul-future.md](overhaul-future.md).
 
 ## LIO (11)
 
@@ -34,13 +35,17 @@ new future cards are approved too, in [overhaul-future.md](overhaul-future.md).
 - **History:** On 27 June 2010 the FBI arrested ten Russian agents who had lived under false identities in the United States; on 9 July 2010 they were exchanged in Vienna for four people held in Russia.
 - **Theme:** gray-zone, intelligence · **Notion:** update `3fceb012942f81a58fe9f2ed14425fa7`
 
-### e3-lio-006 · Chip Chokepoint · LIO · Ops 3 · Split/Gamble (LIO)
+### e3-lio-006 · Chip Chokepoint 2022 · LIO · Ops 3
 
 - **Event:** Export rules cut China off from the most advanced chips and the machines that make them.
-- **Design:** LIO may bring the allies in: a gamble between a sealed chokepoint (LIO 3) and leaky controls (LIO 1); or go alone for a sure 2.
-- **Playable:** `ask lio "Bring the allies in?" -> v; if yes v { draw lio -> d; if d >= 3 { spend lio 3 } else { spend lio 1 } } else { spend lio 2 }`
-- **History:** The United States added Huawei to its export-control Entity List on 16 May 2019 and on 7 October 2022 imposed sweeping controls on advanced chips and chip-making tools bound for China, tightened again in October 2023.
+- **Design:** LIO goes alone for more points now, or shares the plan with its allies, who make the rules stick.
+- **Playable:** `ask lio "Bring the allies in?" -> v; if yes v { spend lio 2 place only; score lio +1 } else { spend lio 3 }`
+- **Card text:** LIO chooses whether to bring the allies in. Yes: LIO gets 2 points for placing influence, and the score moves 1 towards LIO. No: LIO gets 3 points to use on one action.
+- **The choice (LIO):** allies +2.7 (1.7 and the score); alone +3.5. "Yes" wins when 2 influence do the job, or when the score is what LIO needs. "No" wins when only 3 points take a country, or when a strong intervention is open. Boards: yes 31 to 74%, no 15 to 46%.
+- **Points:** LIO 3.1.
+- **History:** On 7 October 2022 the United States limited sales to China of advanced chips and the tools to make them. The Netherlands and Japan, which make key machines, announced export controls of their own in 2023.
 - **Theme:** AI and technology, supply chains · **Notion:** update `3fceb012942f8124ba44eea677565da7` (5G/Huawei row folded in)
+- **Changed:** no draw. One answer now moves the score.
 
 ### e3-lio-009 · Nordic Accession · LIO · Ops 2 · Plain
 
@@ -198,9 +203,9 @@ new future cards are approved too, in [overhaul-future.md](overhaul-future.md).
 
 ## Neutral (8)
 
-Neutral cards may draw a Contingency card (allowed since #126; see Owner question 1). Five of these now draw one,
-from the deck of the side that played the card (owner, 21 Oct, R9 option B): Arab Spring, COVID-19, Populist Wave,
-AI Compute Race and Tariff Shock. The other three do not draw.
+Neutral cards may draw a Contingency card (allowed since #126; see Owner question 1). Three of these draw one,
+from the deck of the side that played the card (owner, 21 Oct, R9 option B): Arab Spring, Populist Wave and Tariff
+Shock. The other five do not draw.
 
 ### e3-neu-001 · Arab Spring · neutral · Ops 2 · Split (both)
 
@@ -210,21 +215,29 @@ AI Compute Race and Tariff Shock. The other three do not draw.
 - **History:** Protests that began in Sidi Bouzid, Tunisia in December 2010 spread across the Arab world; Tunisia's president fled on 14 January 2011, Egypt's resigned on 11 February 2011, and Libya's was killed in October 2011.
 - **Theme:** populism, information · **Notion:** update `3fceb012942f816ca3d2cbd72a486695`
 
-### e3-neu-002 · COVID-19 · neutral · Ops 3 · Split (both)
+### e3-neu-002 · COVID-19 2020 · neutral · Ops 3
 
-- **Event:** A virus closes the world.
-- **Design:** Each side chooses: close the borders (that side 1 and -1 Ops this turn) or keep them open. Keeping them open makes a draw for that side, LIO's first, each from the deck of the side that played the card (owner, 21 Oct, R9 option B): on 3 or more, that side 2 but the rival 1 as the outbreak spreads; otherwise the outbreak hits home: the rival 1 only. Big Ops because the whole world stopped.
-- **Playable:** `ask both "Close the borders?" -> v; if yes v[lio] { spend lio 1; mod lio -1 min 1 (turn) } else { draw player -> dLio; if dLio >= 3 { spend lio 2; spend sae 1 } else { spend sae 1 } }; if yes v[sae] { spend sae 1; mod sae -1 min 1 (turn) } else { draw player -> dSae; if dSae >= 3 { spend sae 2; spend lio 1 } else { spend lio 1 } }`
-- **History:** The World Health Organization declared COVID-19 a pandemic on 11 March 2020, when about 118,000 cases had been reported in 114 countries; millions of deaths followed worldwide.
+- **Event:** A virus closes the world, and the race for vaccines begins.
+- **Design:** Each side keeps its doses for strength now, or shares them. A side that shares alone wins respect.
+- **Playable:** `ask both "Share the vaccines?" -> v; if yes v[lio] { spend lio 2 place only; if yes v[sae] { } else { score lio +1 } } else { spend lio 3 }; if yes v[sae] { spend sae 2 place only; if yes v[lio] { } else { score sae +1 } } else { spend sae 3 }`
+- **Card text:** Both sides secretly choose whether to share their vaccines. Share: that side gets 2 points for placing influence. Keep: that side gets 3 points to use on one action. If only one side shares, the score also moves 1 towards it.
+- **The choice (both):** share +1.7, or +2.7 if the rival keeps; keep +3.5, less 1 if the rival shares. "Share" wins when 2 points do the job, or when the score matters. "Keep" wins when a country needs 3, or an intervention is open. Boards: both sides share on 35 to 73% and keep on 13 to 49%.
+- **Points:** even; the boards lean 0.1 to 0.2 to SAE.
+- **History:** The World Health Organization called it a pandemic on 11 March 2020. Millions died. Vaccines came within a year, but rich countries bought most of the early doses, while China, Russia and India sent many of theirs abroad.
 - **Theme:** pandemics · **Notion:** update `3fceb012942f8110aa71d0baf95b9275`
+- **Changed:** it asked about borders, with two draws. Its question is now the vaccines, so it no longer resembles SARS.
 
-### e3-neu-003 · Paris Agreement · neutral · Ops 1 · Split (LIO)
+### e3-neu-003 · Paris Agreement 2015 · neutral · Ops 1
 
-- **Event:** Every country pledges to limit warming; the biggest economy leaves, returns and leaves again.
-- **Design:** LIO decides: stay in (LIO 1 but -1 Ops this turn) or walk out (SAE 1 as the leadership passes).
-- **Playable:** `ask lio "Stay in the agreement?" -> v; if yes v { spend lio 1; mod lio -1 min 1 (turn) } else { spend sae 1 }`
-- **History:** The Paris Agreement on climate change was adopted on 12 December 2015 and entered into force in November 2016; the United States announced its withdrawal in June 2017, rejoined in February 2021 and announced a second withdrawal in 2025.
+- **Event:** Almost every country pledges to limit warming; the biggest economy leaves, returns and leaves again.
+- **Design:** LIO keeps the lead on climate and shares the gains, or walks out and helps itself.
+- **Playable:** `ask lio "Stay in the agreement?" -> v; if yes v { escalate -1; score lio +1; spend sae 1 place only } else { score sae +1; spend lio 1 }`
+- **Card text:** LIO chooses whether to stay in the agreement. Yes: Escalation drops by 1, the score moves 1 towards LIO, and SAE gets 1 point for placing influence. No: the score moves 1 towards SAE, and LIO gets 1 point to use.
+- **The choice (LIO):** stay +0.15 (1, less 0.85); walk +0.5 (1.5, less 1). "Yes" wins when LIO has no strong use for 1 point, or needs the calm or the score. "No" wins when an intervention is open to it. Boards: yes 19 to 79%, no 19 to 65%.
+- **Points:** LIO 0.3.
+- **History:** The agreement was adopted on 12 December 2015. The United States announced in 2017 that it would leave, left in November 2020, rejoined in February 2021 and left again on 27 January 2026.
 - **Theme:** climate · **Notion:** create
+- **Changed:** staying used to be worth almost nothing. Both answers now move the score.
 
 ### e3-neu-004 · Migration Crises · neutral · Ops 1 · Hold
 
@@ -242,13 +255,17 @@ AI Compute Race and Tariff Shock. The other three do not draw.
 - **History:** The United Kingdom voted to leave the European Union on 23 June 2016 by 51.9 per cent to 48.1, and on 1 June 2018 a coalition of the Five Star Movement and the League took office in Italy. On 6 January 2021 a crowd stormed the US Capitol during the certification of the presidential election; on 8 January 2023 supporters of Brazil's defeated former president stormed the country's Congress, Supreme Court and presidential palace.
 - **Theme:** populism and elections · **Notion:** update `3fceb012942f81b79b47c9c908c0c373` (was "Brexit", SAE; Jan 6 and 2000 election rows folded in; Italy 2018 and Brasília 2023 added by the owner, Owner question 15)
 
-### e3-neu-007 · AI Compute Race · neutral · Ops 2 · Gamble
+### e3-neu-007 · AI Compute Race 2022-25 · neutral · Ops 2
 
-- **Event:** A chatbot reaches 100 million users; a cheap rival model wipes $600 billion off the leader.
-- **Design:** LIO 1, SAE 1, then a draw from the deck of the side that played the card: on 4 or more, the controls bite: LIO 1 more; otherwise nothing more. The choice was removed (owner, 21 Oct, R9 option B).
-- **Playable:** `spend lio 1; spend sae 1; draw player -> d; if d >= 4 { spend lio 1 }`
-- **History:** ChatGPT launched on 30 November 2022 and was estimated to have reached 100 million monthly users by January 2023; on 27 January 2025, after the Chinese company DeepSeek released a low-cost model, Nvidia's shares fell about 17 per cent, losing nearly $600 billion in value.
+- **Event:** A chatbot reaches 100 million users, and a cheap rival model wipes $600 billion off a chip maker in a day.
+- **Design:** A bluff over the lead in AI. LIO publishes its models for gain or keeps them closed to stay ahead. SAE copies, which works only if there is something to copy, or builds its own.
+- **Playable:** `ask both "LIO: publish the models? SAE: copy them?" -> v; if yes v[lio] { spend lio 2 }; if yes v[sae] { if yes v[lio] { score sae +1; spend sae 1 } else { score lio +1 } } else { spend sae 1 }`
+- **Card text:** Both secretly choose: LIO whether to publish its models, SAE whether to copy. Publish: LIO gets 2 points to use on one action. Copy: if LIO published, the score moves 1 towards SAE and SAE gets 1 point to use; if not, it moves 1 towards LIO. No copy: SAE gets 1 point to use.
+- **The choice (both):** a guess. Against copying, LIO does better closed (+1, against 0); against building, open (+1, against -1.5). SAE wants to copy when LIO publishes, and to build when it doesn't. Boards: SAE's best answer depends on LIO's on every board, LIO's on SAE's on 42 to 99%; on most of the rest LIO publishes.
+- **Points:** LIO 0.1.
+- **History:** A chatbot launched in the United States on 30 November 2022 was estimated to have 100 million users two months later. On 27 January 2025, after a Chinese company released a low-cost model, shares in the leading AI chip maker lost nearly $600 billion in value.
 - **Theme:** AI and technology · **Notion:** update `3fceb012942f819ea8cbc7011590fa3d`
+- **Changed:** it was a point each and a draw. Now both sides decide, and it moves the score. The words "on one action" were added on 25 Dec 2026 (owner, in chat: "1").
 
 ### e3-neu-008 · Tariff Shock · neutral · Ops 2 · Split (SAE)
 
@@ -258,13 +275,17 @@ AI Compute Race and Tariff Shock. The other three do not draw.
 - **History:** On 2 April 2025 the U.S. President announced a 10 per cent tariff on imports from almost all countries, effective 5 April, with higher rates for many trading partners announced for 9 April; the rates changed repeatedly in the following months.
 - **Theme:** supply chains, finance · **Notion:** update `3fceb012942f816887d1e8e9b0bc1aee` (TPP and "Return of Trump" rows folded in)
 
-### e3-neu-009 · October 7 and Gaza · neutral · Ops 2 · Split (both)
+### e3-neu-009 · October 7 and Gaza 2023 · neutral · Ops 2
 
 - **Event:** Hamas-led attacks on Israel are followed by a war in Gaza.
-- **Design:** Each side chooses whether to press for a ceasefire: pressing scores 1 but costs 1 Ops this turn; holding back gives the rival 1. Approved by the owner (Owner question 14), who chose this over a version with no choice.
-- **Playable:** `ask both "Press for a ceasefire?" -> v; if yes v[lio] { spend lio 1; mod lio -1 min 1 (turn) } else { spend sae 1 }; if yes v[sae] { spend sae 1; mod sae -1 min 1 (turn) } else { spend lio 1 }`
-- **History:** On 7 October 2023 Hamas-led attacks on Israel killed about 1,200 people and took 251 hostages. The war in Gaza that followed killed tens of thousands of people, according to Gaza's health ministry, and displaced most of its 2.1 million people.
+- **Design:** A side's own answer never gains it anything: it only decides what its rival gets. Pressing takes effort that is missed elsewhere; holding back costs friends in the region.
+- **Playable:** `ask both "Press for a ceasefire?" -> v; if yes v[lio] { spend sae 1 place only } else { spend sae 2 in regions(middle-east-north-africa) place only once per country }; if yes v[sae] { spend lio 1 place only; if yes v[lio] { escalate -1 } } else { spend lio 2 in regions(middle-east-north-africa) place only once per country }`
+- **Card text:** Both sides secretly choose whether to press for a ceasefire. If a side presses, its rival gets 1 point for placing influence. If not, its rival gets 2 points for placing in the Middle East and North Africa, at most 1 in each country. If both press, Escalation drops by 1.
+- **The choice (both):** press -0.85; hold back -1.6. "Press" wins when the region is close. "Hold back" wins when 1 influence elsewhere would give the rival a country and the region is settled. Boards: each side presses on 9 to 61% and holds back on 21 to 31%; the rest are close.
+- **Points:** even.
+- **History:** On 7 October 2023 Hamas-led attacks on Israel killed about 1,200 people, and 251 were taken hostage. The war in Gaza that followed displaced most of its 2.1 million people. A ceasefire took effect on 10 October 2025, but the killing went on: by 14 December 2026 Gaza's health ministry counted nearly 75,000 dead, about 1,800 of them since the ceasefire.
 - **Theme:** alliances · **Notion:** `3feeb012942f817ca0a0e37c453e86e2`
+- **Changed:** pressing no longer earns a point for the side that does it, holding back costs friends in the region itself, and both pressing calms the world.
 
 ## Optional future cards: 2025 to 2027 (6)
 

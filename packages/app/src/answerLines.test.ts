@@ -27,6 +27,28 @@ const MUMBAI = (side: string, rival: string): readonly [string, string] => [
   `${side} spends 1 point on actions outside East and South Asia.`,
 ];
 
+/** COVID-19's two labels, for `side`, whose rival is `rival`. */
+const VACCINES = (side: string, rival: string): readonly [string, string] => [
+  `${side} spends 2 points placing influence. If ${rival} keeps its vaccines, the score moves 1 towards ${side}.`,
+  `${side} spends 3 points on one action. If ${rival} shares, the score moves 1 towards ${rival}.`,
+];
+/** October 7 and Gaza's two labels: what `rival` gets for each answer. */
+const CEASEFIRE = (rival: string): readonly [string, string] => [
+  `${rival} spends 1 point placing influence. If ${rival} presses too, Escalation drops by 1.`,
+  `${rival} spends 2 points placing influence in the Middle East and North Africa, at most 1 in each country.`,
+];
+/** AI Compute Race's two labels for each side: LIO publishes or not, SAE copies or not. */
+const COMPUTE: Record<Side, readonly [string, string]> = {
+  lio: [
+    "LIO spends 2 points on one action. SAE spends 1 point on actions either way. If SAE copies, the score also moves 1 towards SAE.",
+    "LIO keeps its models closed. If SAE tries to copy, the score moves 1 towards LIO; if not, SAE spends 1 point on actions.",
+  ],
+  sae: [
+    "If LIO published, the score moves 1 towards SAE and SAE spends 1 point on actions. If not, the score moves 1 towards LIO.",
+    "SAE spends 1 point on actions.",
+  ],
+};
+
 /** [card, answering side, the Yes label, the No label] */
 const ROWS: readonly (readonly [string, Side, string, string])[] = [
   ["e1-neu-001", "lio", HELPS("LIO"), "Nothing happens."],
@@ -86,19 +108,23 @@ const ROWS: readonly (readonly [string, Side, string, string])[] = [
     `Draw from the Contingency deck: on 3 or more, SAE spends 1 point on actions; either way ${FEWER}.`,
     "If LIO says yes, SAE spends 1 point placing influence at the end of the turn. If not, nothing happens.",
   ],
-  [
-    "e3-neu-002",
-    "lio",
-    `LIO spends 1 point on actions, then ${FEWER}.`,
-    "Draw from the Contingency deck: on 3 or more, LIO spends 2 points on one action first. Then SAE spends 1 point on actions.",
-  ],
-  ["e3-neu-009", "lio", `LIO spends 1 point on actions, then ${FEWER}.`, "SAE spends 1 point on actions."],
-  ["e3-neu-009", "sae", `SAE spends 1 point on actions, then ${FEWER}.`, "LIO spends 1 point on actions."],
+  ["e3-neu-002", "lio", ...VACCINES("LIO", "SAE")],
+  ["e3-neu-002", "sae", ...VACCINES("SAE", "LIO")],
+  ["e3-neu-007", "lio", ...COMPUTE.lio],
+  ["e3-neu-007", "sae", ...COMPUTE.sae],
+  ["e3-neu-009", "lio", ...CEASEFIRE("SAE")],
+  ["e3-neu-009", "sae", ...CEASEFIRE("LIO")],
   [
     "e2-neu-001",
     "lio",
     "LIO spends 3 points on one action, then SAE spends 1 point placing influence.",
     "LIO spends 2 points on one action.",
+  ],
+  [
+    "e2-neu-007",
+    "lio",
+    "LIO spends 2 points on one action, and SAE adds 2 influence in Serbia. Lasting: Precedent set.",
+    "LIO adds 1 influence in Serbia, then spends 1 point placing influence.",
   ],
   ["e2-neu-006", "lio", ...NATANZ.lio],
   ["e2-neu-006", "sae", ...NATANZ.sae],
@@ -147,7 +173,7 @@ describe("answerLines: the nine cards that had a bare Yes and No", () => {
     expect(worthNow(each, "lio", now)).toBe(each);
     // Its own two answers, asked together: the player's spend is worked out, the rival's is left as printed.
     const no = (side: Side) => answerLines("e3-neu-002", side, firstDeckCardRules("e3-neu-002"), now)!.no;
-    expect(no("sae")).toContain("SAE (you) spends 2 points (worth 3 now) on one action");
+    expect(no("sae")).toContain("SAE (you) spends 3 points (worth 4 now) on one action");
     expect(no("lio")).not.toContain("worth");
   });
 
@@ -191,6 +217,35 @@ describe("answerLines: the nine cards that had a bare Yes and No", () => {
     expect(lines.no).toBe("At the end of this turn, SAE spends 2 points placing influence in East and South Asia.");
   });
 
+  const more = { mod: { hook: "opsValue" as const, side: "both" as Side | "both", add: 1 } };
+  const under = (card: string, side: Side, modifiers: (typeof more)[] = [more], together = false) =>
+    answerLines(card, side, firstDeckCardRules(card), { modifiers, together })!;
+
+  it("says what points for placing influence given at once are worth now", () => {
+    // Kosovo's No names its spender once, at the start of the sentence.
+    expect(under("e2-neu-007", "lio").no).toBe(
+      "LIO (you) adds 1 influence in Serbia, then spends 1 point (worth 2 now) placing influence.",
+    );
+    const saes = { mod: { ...more.mod, side: "sae" as const } };
+    expect(under("e2-neu-007", "lio", [saes]).no).not.toContain("worth");
+    // Test Ban Treaty: both answer at once, so only the player's own spend is certain.
+    expect(under("e1-neu-004", "lio", [more], true).no).toBe(
+      "LIO (you) spends 1 point (worth 2 now) placing influence. If SAE (your rival) says yes, the score moves 1 towards SAE (your rival). If not, SAE (your rival) spends 1 point placing influence too.",
+    );
+    expect(under("e2-lio-015", "sae").yes).toContain("SAE spends 3 points (worth 4 now) placing influence in Georgia");
+  });
+
+  it("says no worth for points for placing influence given at the turn's end", () => {
+    // Said before the spend, for the rest of the sentence; or after it.
+    expect(under("e1-neu-008", "lio").yes).not.toContain("worth");
+    expect(under("e3-lio-003", "lio").yes).not.toContain("worth");
+    expect(under("e3-neu-001", "lio").no).not.toContain("worth");
+    // The spend at once before it still says its worth.
+    expect(under("e2-lio-004", "lio").yes).toBe(
+      "Raise Escalation by 1 if LIO played this card, then LIO spends 3 points (worth 4 now) on one action, then at the end of this turn, SAE spends 1 point placing influence.",
+    );
+  });
+
   it("no answer changes a side's spends before that side's spend at once, so the worth said is what it gives", () => {
     for (const id of firstDeckQuestionCards) {
       for (const answering of SIDES) {
@@ -199,7 +254,8 @@ describe("answerLines: the nine cards that had a bare Yes and No", () => {
           for (const side of ["LIO", "SAE"]) {
             const changed = line.search(new RegExp(`each spend by ${side}|each of its spends`, "i"));
             const after = changed < 0 ? "" : line.slice(changed).split("otherwise")[0]!;
-            expect(after, id).not.toMatch(new RegExp(`${side} spends \\d+ points?\\b(?! placing)`));
+            const atOnce = after.split(/at the end of this turn/i)[0]!;
+            expect(atOnce, id).not.toMatch(new RegExp(`${side} spends \\d+ points?\\b`));
           }
       }
     }

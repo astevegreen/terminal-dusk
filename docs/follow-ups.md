@@ -109,9 +109,14 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   gets no line. An engine event would close them, at the price of re-recorded goldens. [23 Dec 2026, architect]
 - On a phone, a yes/no's card whose answers have their own lines lies over the map tools' "Whole map" while the lasting
   chips' row is up, so the button can't be tapped until the question is answered. It is so on main as well (seed 6's
-  Easy game, "Fund the reformers?"). Without the chips' row, the same tall card hides most of the rival's move summary. With several
-  long chips the summary beside them can also wrap them to a second line, which moves the tools down (by arithmetic).
-  `closedRegion` in `e2e/states/era1Route.ts` steps round it; drop that when fixed. [23 Dec 2026, #1252]
+  Easy game, "Fund the reformers?"). Without the chips' row, the same tall card hides most of the rival's move summary.
+  `closedRegion` in `e2e/states/era1Route.ts` steps round it; drop that when fixed. An open card also covers the recap
+  on a phone. The architect's fix for that: on a sideways phone at least 840 px wide with no tutorial coach,
+  `.game .game-played` always keeps `left: calc(var(--game-tools-block) + 4 * var(--ui-px))` and a matching
+  max-width (the widest faces left out). It moves a placement the owner approved, so **ask the owner before building
+  it**. [23 Dec 2026, #1252; 25 Dec 2026, card overhaul]
+- At about 1200x560, with a folded card, answers and a pinned log, the row of lasting chips touches Brazil (optional).
+  [25 Dec 2026, #1315]
 - CI's unit tests failed once with "window is not defined" from React's scheduler: a test left React work queued when its
   page was torn down. Never reproduced; the first suspect, the 400-frame test in `lastingNotes.dom.test.tsx`, now waits
   for that work. Delete this if CI stays clean; look for another test that renders outside `act` if it comes back.
@@ -215,7 +220,8 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   any tag name without checking the step's condition, `rulesWording.test.ts:37` reads the step's JSON with a regex that
   depends on key order, and `rulesInOrder.test.ts` does not check which branch the bonus is in. [25 Dec 2026, agy on
   #1320]
-- `packages/content/src/playerText.test.ts` is 381 lines, over the 350 limit; split it. [25 Dec 2026, card overhaul]
+- `packages/content/src/playerText.test.ts` is 420 lines, over the 350 limit; split it only once every card of #1106
+  is in (each batch touches it). [25 Dec 2026, card overhaul]
 - `tools/tsc7.mjs` runs every type check but is no rail (`tools/gemini/rails.mjs`), nor a file whose change makes the
   gate check every package (`tools/gates/gate.mjs`), so an edit that switches type checks off would skip the rail
   audit; move it into `tools/gates/`. [22 Dec 2026, agy's late audit of #1217]
@@ -273,8 +279,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   voided by a rules change (`rulesChanged`). [24 Dec 2026, audit of #1283]
 - `packages/app/e2e/tutorial.e2e.ts:194` failed once in CI and passed when repeated; the cause wasn't looked for.
   [24 Dec 2026, #1280]
-- `packages/app/src/tutorial/tutorialEnd.dom.test.tsx` took about 100 s of its 120 s limit (`GAME_LIMIT`, line 39) on the
-  owner's PC while other test runs were going, so a slower day could time it out. [24 Dec 2026, #1288]
 - The balance report's text and its totals leave card moves of the score out of "Track moved per game"
   (`tools/balance/report.mjs:97`, `score-stats.mjs`, `moves`); only each game's numbers hold them.
   [25 Dec 2026, card overhaul]
@@ -303,11 +307,31 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - In `tools/balance/tiers.test.mjs`, a turn that is both a forced card choice and an excused intervention can excuse
   two crises (`ownCrises` drops the one and still counts the turn as forced), and the replay answers `place` without
   checking that it is legal (`saeGame`). [25 Dec 2026, #1307]
-- `docs/design/cards/era-1.md:388` still opens "Neutral cards (all 9): the event is built but cannot run in a game
-  yet", though the same bullet goes on to say that this was lifted; reword it. [25 Dec 2026, #1307]
 - `e1-neu-010.test.ts` sets its draws by editing the scenario (`withDecks`); the six-region helper's `draws` option
   now does that. [25 Dec 2026, #1307]
 - Three score-card paths are only checked from the card files, not played: Colour Revolutions' Ukraine and
   Kyrgyzstan spends (`e2-lio-015.test.ts`), Olympic Summer's one-per-country limit when LIO plays it
   (`e2-sae-003.test.ts`), and Iraq's informant draw when LIO plays it (`e2-sae-001.test.ts`). [25 Dec 2026, #1322,
   agy's notes]
+- The size sweep in `packages/app/e2e/decisionCard.e2e.ts:75` measures SAE's card only where the two sides are asked
+  different words, so LIO's card is never measured with the "answers in secret" line, nor SAE's own answer lines under
+  a shared question (Natanz). [25 Dec 2026, card overhaul]
+- A card whose rules text drops the "LIO: " and "SAE: " prefixes and has no `text.sideAnswers` is not refused
+  (`BY_SIDE` in `packages/content/schema/sideQuestions.ts`). [25 Dec 2026, card overhaul]
+- The two-question test card's SAE Yes line leaves out its "otherwise" outcome
+  (`packages/content/src/test/twoQuestionsCard.json`). [25 Dec 2026, card overhaul]
+- The log line for future cards joining an era takes the first deck's era title directly (`firstDeckEraTitle`,
+  `packages/app/src/eventPresentation.ts:139`), not the names the screen is given. [25 Dec 2026, card overhaul]
+- CI's e2e shard 5 once hit its 15-minute limit after a slow font install. [25 Dec 2026, card overhaul]
+- `packages/host/src/tutorial/firstGameTips.test.ts:63` compares the tips as sets, so a second repeated tip would pass;
+  it could name the one extra `closed-regions`. [25 Dec 2026, card overhaul]
+- `SLOWEST_MS = 500` (`packages/ai/src/medium.test.ts:16`) is wall-clock time and failed once on CI (546 ms, run
+  51735881411); `thinkWork.test.ts` counts work instead. [25 Dec 2026, card overhaul]
+- `SIDE_QUESTIONS`, `SIDE_ANSWERS` and `firstDeckQuestionCards` (`packages/host/src/firstDeck.ts`) read cards only, so
+  an era event with a question for each side would need them. [25 Dec 2026, card overhaul]
+- After a reload the recap of the rival's move does not repeat the lines shown before it. [25 Dec 2026, card overhaul]
+- `.claude/rules/content.md` says a history note is 1 to 3 sentences, and approved notes have 4 (September 11,
+  `packages/content/eraEvents/e2-neu-002.json`; a `.claude/` edit). [25 Dec 2026, card overhaul]
+- `docs/design/cards/name-swap.md` has not been checked row by row against Era 2's new history notes: `e2-lio-002`
+  lacks Russia, the United States and Afghanistan, `e2-lio-008` lacks China, Facebook and Twitter, and `e2-neu-001`
+  lacks the United States. [25 Dec 2026, card overhaul]

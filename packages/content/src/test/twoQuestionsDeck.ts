@@ -1,5 +1,5 @@
-// The frozen first deck with one made-up card that asks each side its own question (#1106, P1), in the form of the
-// approved AI Compute Race (docs/design/cards/overhaul-era-3.md) before any shipped card has that form; the card is
+// The frozen first deck with one made-up card that asks each side its own question (#1106, P1), in the form of AI
+// Compute Race (docs/design/cards/era-3.md), so the tests hold whatever that card's words become; the card is
 // twoQuestionsCard.json. A second made-up card asks both sides one shared question, with each side's own lines, as
 // Natanz Revealed will (sharedQuestionCard.json). The module exports the names src/firstDeck.ts exports, so a test can
 // put it in that one's place, as with frozenDeck.ts. Never import src/firstDeck.ts here: the swap would loop. No

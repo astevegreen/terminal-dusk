@@ -88,6 +88,10 @@ const APPROVED_PLAYER_WORDS: Readonly<Record<string, { said: string; limit: obje
       },
     },
   },
+  "e3-neu-009": {
+    said: "If not, its rival gets 2 points for placing in the Middle East and North Africa, at most 1 in each country.",
+    limit: { in: { regions: ["middle-east-north-africa"] }, placeOnly: true, oncePerCountry: true },
+  },
 };
 
 /** The limit fields of a spend, all of them and nothing else. */
