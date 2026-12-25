@@ -81,6 +81,8 @@ const READ_AS: Readonly<Record<string, readonly (readonly [said: string, read: s
       "Both sides secretly choose whether to publish models or copy them.",
     ],
   ],
+  // The owner's words of 25 Dec 2026: with "Either way" in front, the full form goes past 280 characters.
+  "e3-neu-005": [["1 point for placing at the turn's end", "1 point for placing influence at the turn's end"]],
 };
 
 const text = (card: Card): string =>

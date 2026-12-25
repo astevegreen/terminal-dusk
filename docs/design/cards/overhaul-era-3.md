@@ -193,12 +193,12 @@ a card cancels it would need two more steps, and no card here needs them.
 - **Event:** From the Brexit vote to crowds storming the Capitol and Brazil's seats of power, the establishment is shaken.
 - **Design:** LIO's friends turn inward, but its institutions hold in the end. SAE can fan the flames online and risk being caught.
 - **Playable:** `influence lio -1 in united-kingdom; influence lio -1 in italy; ask sae "Amplify it online?" -> v; if yes v { draw player -> d; if d >= 4 { score sae +1 } else { spend lio 1 } }; on turnEnd { spend lio 1 }`
-- **Card text:** LIO loses 1 influence each in the United Kingdom and Italy. SAE chooses whether to amplify it online. Yes: draw from the playing side's deck. 4 or more: the score moves 1 towards SAE. Otherwise: LIO gets 1 point to use. At the turn's end, LIO gets 1 point for placing influence.
+- **Card text:** LIO loses 1 influence each in the United Kingdom and Italy. SAE chooses whether to amplify it online. Yes: draw from the playing side's deck. 4 or more: the score moves 1 towards SAE. Otherwise: LIO gets 1 point to use. Either way, LIO gets 1 point for placing at the turn's end.
 - **The choice (SAE):** amplify -0.25 (1, or -1.5, at even odds); don't 0. "Yes" wins when LIO has no good use for 1 point, when SAE needs the score, or when the deck still holds its high cards. "No" wins when 1 point would give LIO a country. Boards: yes 0 to 71%, no 3 to 47%.
 - **Points:** LIO 0.4.
 - **History:** The Brexit vote of 23 June 2016 and Italy's 2018 election were won at the ballot box, though the official Leave campaign was later fined for overspending. The crowds that stormed the US Capitol on 6 January 2021 and Brazil's seats of power on 8 January 2023 broke the law. A US Senate committee found that Russia had tried to influence the 2016 US election through social media.
 - **Theme:** populism and elections
-- **Changed:** acts on the United Kingdom and Italy, and the gamble now moves the score. The card judges no voter.
+- **Changed:** acts on the United Kingdom and Italy, and the gamble now moves the score. The card judges no voter. The last sentence was "At the turn's end, LIO gets 1 point for placing influence." until 25 Dec 2026 (owner, in chat: "1").
 
 ## Points tally
 
