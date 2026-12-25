@@ -221,8 +221,8 @@ describe("each card's rules text gives each number to the right side, in the rig
   });
 
   it("fails a card whose text draws from the wrong deck, or draws in the wrong branch", () => {
-    const wrongDeck = edited("e1-sae-009", "SAE's Contingency deck", "LIO's Contingency deck");
-    expect(agrees(card("e1-sae-009"), wrongDeck)).toBe(false);
+    const wrongDeck = edited("e1-sae-005", "SAE's Contingency deck", "LIO's Contingency deck");
+    expect(agrees(card("e1-sae-005"), wrongDeck)).toBe(false);
     // e2-lio-011: the draw and its "4 or more" belong under "If yes", not "if no".
     const yes = /If yes, (\(.*\)); if no, (LIO spends 1 point on actions)/;
     const rules = card("e2-lio-011").text.rules;

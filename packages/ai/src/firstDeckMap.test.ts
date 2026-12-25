@@ -1,4 +1,4 @@
-// Easy with the real first-deck cards on the test map, so the nineteen R18 cards that move Escalation are in play
+// Easy with the real first-deck cards on the test map, so the eighteen cards that move Escalation are in play
 // (A11a, issue #359).
 import { FIRST_DECK_RULESET } from "@terminal-dusk/content/first-deck";
 import { describe, expect, it } from "vitest";
@@ -11,7 +11,7 @@ import { EASY_WEIGHTS } from "./weights/easy.ts";
 
 const GAMES = 10;
 
-/** The nineteen cards that move Escalation by 1, as listed in packages/content/src/escalationCards.test.ts. */
+/** The eighteen cards that move Escalation by 1, as listed in packages/content/src/escalationCards.test.ts. */
 const ESCALATION_CARDS = [
   "e1-lio-006",
   "e1-sae-004",
@@ -25,7 +25,6 @@ const ESCALATION_CARDS = [
   "e3-sae-004",
   "e3-sae-012",
   "e1-lio-002",
-  "e1-lio-012",
   "e1-lio-013",
   "e1-neu-004",
   "e2-lio-006",
@@ -70,7 +69,7 @@ describe("Easy with the real first deck on the test map", () => {
     WHOLE_GAMES_MS,
   );
 
-  it("at least one of the nineteen cards that move Escalation is played across those games", () => {
+  it("at least one of the eighteen cards that move Escalation is played across those games", () => {
     const { cards } = played();
     expect(ESCALATION_CARDS.some((id) => cards.has(id))).toBe(true);
   });

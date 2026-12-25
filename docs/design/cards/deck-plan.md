@@ -269,35 +269,35 @@ Counts in this section are the plan's, from before the owner removed 18 cards; t
   place, Hong Kong Handover, Big Bang Enlargement, Olympic Summer 2008, Full-Scale Invasion) and the Ops 3 one-siders (Second Chechen
   War, Invasion of Iraq, Crimea, Belt and Road, Syrian Intervention, Chip Chokepoint). A rival holding one
   must weigh 3-4 Ops now against 2-3 points and a modifier for the other side.
-- Hold cards (pay again at turn end, so play them while the turn is young): Mogadishu, Euro Cash, Petrocaribe,
-  IPCC, Natanz, Crimea, Syria, AUKUS, Private Constellation, Migration 2015.
+- Hold cards (pay again at turn end, so play them while the turn is young): Euro Cash, Petrocaribe, IPCC, Natanz,
+  Crimea, Syria, AUKUS, Private Constellation, Migration 2015.
   Some hand the _rival_ the turn-end point (Petrocaribe): good now, a cost later, the "hold or dump" decision.
-- Early cards / openers (event only, best as the secret lead card): Primakov, ISS, Article 5,
+- Early cards / openers (event only, best as the secret lead card): ISS, Article 5,
   Montes, Munich Speech, September 11, Fall of Kabul, Neptune Spear.
 - Gambles with a real downside: 16 cards draw a Contingency card and 15 of them can score for the rival.
 - Splits that divide the sides: 38 cards ask a yes/no; 11 ask both sides at once (Asian crisis, Test Ban, Kyoto,
   SARS, Arab Spring, COVID-19 and others), where the stag-hunt shape of the Test Ban Treaty is the purest.
-- Two splits are flavour only because one answer dominates: Partnership for Peace (SAE should join) and Ghost
-  Stories (the trade is symmetric). Kept for history and marked for the owner (Owner question 19). Owner, 21 Oct:
+- Two splits were flavour only because one answer dominated: Partnership for Peace (since out of the deck, #1106)
+  and Ghost Stories (the trade is symmetric). Marked for the owner (Owner question 19). Owner, 21 Oct:
   Ghost Stories' two answers now differ (a look at SAE's hand vs. SAE losing a card at random), built in R12d.
 
 ## Theme coverage (brief's list)
 
-| Theme                    | Cards (era)                                                                                                                                                                                                |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cyber                    | Golden Shield (1), Estonian Cyberattacks (2), Stuxnet (3)                                                                                                                                                  |
-| Information warfare      | Belgrade Embassy (1), Curveball, Abu Ghraib, Munich Speech (2), The Leaks (3)                                                                                                                              |
-| Energy and supply chains | Petrocaribe, Oil at $147, China in the WTO (2), Rare Earth, Belt and Road, Chips, Tariff Shock, Eurozone (3)                                                                                               |
-| Sanctions and finance    | Asian Crisis, Ruble, Shock Therapy, Cuba (1), Euro Cash, Sovereign Wealth Funds (2), GFC, Parallel Plumbing (3)                                                                                            |
-| Pandemics                | SARS, PEPFAR (2), COVID-19 (3)                                                                                                                                                                             |
-| Climate                  | Kyoto (1), IPCC 2007 (2), Paris Agreement (3), Heat Dome (future)                                                                                                                                          |
-| AI and technology        | Dot-com (1), Smartphones (2), AI Compute Race, Chips (3), Open-Weight Leak (future)                                                                                                                        |
-| Space                    | ISS (1), Anti-Satellite Test (2), Private Constellation (3)                                                                                                                                                |
-| Migration                | Migration Crises (3): Europe 2015 and Venezuela; see Owner question 21                                                                                                                                     |
-| Populism and elections   | Chechen War, South Africa Votes (1), Cedar (2), Arab Spring, Populist Wave (3)                                                                                                                             |
-| Proxy wars               | Desert Storm, Mogadishu, Oslo, Kosovo War, Srebrenica and Dayton, Embassy Bombings (1), Iraq (2), Syria, Assad, Kabul, Neptune Spear (3)                                                                   |
-| Alliances                | Maastricht, NATO 1999, PfP, Shanghai Five, Budapest, Korean Nuclear Crisis, Srebrenica and Dayton, South Africa Votes (1), Article 5, Big Bang, India deal, Peace Mission (2), Nordic, AUKUS, Invasion (3) |
-| Gray-zone                | Taiwan Strait, Hainan, Ames, Hanssen, Cox (1), Litvinenko, Montes (2), Crimea, Ghost Stories, HK Security Law, Cable Cut (3/future)                                                                        |
+| Theme                    | Cards (era)                                                                                                                                                                                           |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cyber                    | Golden Shield (1), Estonian Cyberattacks (2), Stuxnet (3)                                                                                                                                             |
+| Information warfare      | Curveball, Abu Ghraib, Munich Speech (2), The Leaks (3)                                                                                                                                               |
+| Energy and supply chains | Petrocaribe, Oil at $147, China in the WTO (2), Rare Earth, Belt and Road, Chips, Tariff Shock, Eurozone (3)                                                                                          |
+| Sanctions and finance    | Asian Crisis, Ruble, Shock Therapy, Cuba (1), Euro Cash, Sovereign Wealth Funds (2), GFC, Parallel Plumbing (3)                                                                                       |
+| Pandemics                | SARS, PEPFAR (2), COVID-19 (3)                                                                                                                                                                        |
+| Climate                  | Kyoto (1), IPCC 2007 (2), Paris Agreement (3), Heat Dome (future)                                                                                                                                     |
+| AI and technology        | Dot-com (1), Smartphones (2), AI Compute Race, Chips (3), Open-Weight Leak (future)                                                                                                                   |
+| Space                    | ISS (1), Anti-Satellite Test (2), Private Constellation (3)                                                                                                                                           |
+| Migration                | Migration Crises (3): Europe 2015 and Venezuela; see Owner question 21                                                                                                                                |
+| Populism and elections   | Chechen War, South Africa Votes (1), Cedar (2), Arab Spring, Populist Wave (3)                                                                                                                        |
+| Proxy wars               | Desert Storm, Mogadishu, Oslo, Kosovo War, Srebrenica and Dayton, Embassy Bombings (1), Iraq (2), Syria, Assad, Kabul, Neptune Spear (3)                                                              |
+| Alliances                | Maastricht, NATO 1999, Shanghai Five, Budapest, Korean Nuclear Crisis, Srebrenica and Dayton, South Africa Votes (1), Article 5, Big Bang, India deal, Peace Mission (2), Nordic, AUKUS, Invasion (3) |
+| Gray-zone                | Taiwan Strait, Hainan, Ames, Hanssen (1), Litvinenko, Montes (2), Crimea, Ghost Stories, HK Security Law, Cable Cut (3/future)                                                                        |
 
 ## Engine wish list (ranked by cards unlocked)
 

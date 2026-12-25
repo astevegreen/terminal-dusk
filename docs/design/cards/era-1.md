@@ -1,15 +1,17 @@
 # Era 1 cards: 1991 to 2001 (the Cold War's end to 9/11)
 
 Part of the [deck plan](deck-plan.md). Notation, rules-text templates and the wish-list codes (W1-W8) are
-defined there. Every card: LIO 11, SAE 13, neutral 9 (the plan had 13, 13 and 8; the owner removed the rest as not well known or significant enough, and their numbers stay unused; the owner then added End of the Soviet Union, Owner question 52). Era string in JSON: `"era-1"`. Era 1 is the
+defined there. Every card: LIO 10, SAE 10, neutral 9 (the plan had 13, 13 and 8; the owner removed the rest as not well known or significant enough, and their numbers stay unused; the owner then added End of the Soviet Union, Owner question 52). Era string in JSON: `"era-1"`. Era 1 is the
 starting deck: the turn 1 refill deals both hands from it, so it must hold at least 2 x the hand size (16 cards).
 
 The card overhaul (owner, 24 Dec 2026) is changing this era's cards, and this file describes them as they play today.
 The approved cards not built yet are in [overhaul-era-1.md](overhaul-era-1.md); each moves into this file when it is built.
 The built ones have the overhaul's fuller entries and a year in their names. Pristina Airport Dash (e1-sae-011) went out
-when the Kosovo War came in, and Al Jazeera Launches (e1-neu-006) with batch 3; their numbers stay unused.
+when the Kosovo War came in, Al Jazeera Launches (e1-neu-006) with batch 3, and with batch 6 Partnership for Peace
+(e1-lio-012), Primakov's U-turn (e1-sae-008), Belgrade Embassy Bombing (e1-sae-009) and Cox Report (e1-sae-013); their
+numbers stay unused.
 
-## LIO (11)
+## LIO (10)
 
 ### e1-lio-001 · Maastricht Treaty 1992 · LIO · Ops 2 · once-only
 
@@ -79,14 +81,6 @@ when the Kosovo War came in, and Al Jazeera Launches (e1-neu-006) with batch 3; 
 - **Theme:** technology, information · **Notion:** create
 - **Changed:** only SAE's plays pay, and the extra point at once goes. The card was worth far more than its Ops.
 
-### e1-lio-012 · Partnership for Peace · LIO · Ops 1 · Split (SAE)
-
-- **Event:** NATO offers the old enemies a partnership, not membership.
-- **Design:** LIO 1; SAE may join (SAE 1, a "partner" tag) or stay out (SAE -1 Ops this turn as it isolates itself).
-- **Playable:** `spend lio 1; ask sae "Join the partnership?" -> v; if yes v { spend sae 1 } else { mod sae -1 min 1 (turn) }`
-- **History:** NATO launched the Partnership for Peace at its Brussels summit on 10-11 January 1994, open to former Warsaw Pact states and Soviet republics; Russia signed the framework document on 22 June 1994.
-- **Theme:** alliances · **Notion:** create
-
 ### e1-lio-013 · Oslo Accords 1993 · LIO · Ops 1
 
 - **Event:** A handshake on the White House lawn promises peace in the Middle East.
@@ -136,15 +130,18 @@ when the Kosovo War came in, and Al Jazeera Launches (e1-neu-006) with batch 3; 
 - **Theme:** energy, sanctions · **Notion:** create
 - **Why it is new:** Cuba is a battleground in Era 1 and had no card.
 
-## SAE (13)
+## SAE (10)
 
-### e1-sae-001 · Battle of Mogadishu · SAE · Ops 2 · Hold
+### e1-sae-001 · Battle of Mogadishu 1993 · SAE · Ops 2
 
-- **Event:** Eighteen US soldiers die in one night and the appetite for intervention dies with them.
-- **Design:** SAE 1 now and 1 at turn end; an "intervention fatigue" tag that the Rwanda card would read (W3).
-- **Playable:** `marker "intervention fatigue" lasting; spend sae 1; on turnEnd { spend sae 1 }`
-- **History:** On 3-4 October 1993 a US raid in Mogadishu, Somalia turned into a day-long battle in which 18 US soldiers were killed; US forces withdrew from Somalia by March 1994.
+- **Event:** Eighteen US soldiers die in one battle, and the appetite for intervention fades.
+- **Design:** SAE's friends gain a foothold, and LIO is slowed for the turn, so it teaches when to let a rival's event happen.
+- **Playable:** `marker "intervention fatigue" lasting; influence sae +1 in somalia; mod lio -1 min 1 (turn)`
+- **Card text:** SAE adds 1 influence in Somalia. LIO gets 1 point fewer each time it spends points this turn (never below 1). Lasting: Intervention fatigue.
+- **Points:** SAE 2 (0.75 + 1.25). One influence takes Somalia, and nobody starts there.
+- **History:** On 3 and 4 October 1993 a US raid in Mogadishu, Somalia, turned into a day-long battle in which 18 US soldiers and several hundred Somalis were killed. US forces left Somalia by the end of March 1994.
 - **Theme:** proxy wars · **Notion:** update `3fceb012942f812a8826d4661acad5d6` (was "Black Hawk Down", a film title)
+- **Changed:** acts on Somalia, and takes over the tutorial lesson of Primakov's U-turn. Rwandan Genocide still reads its tag.
 
 ### e1-sae-002 · Handover of Hong Kong 1997 · SAE · Ops 4 · once-only
 
@@ -211,22 +208,6 @@ when the Kosovo War came in, and Al Jazeera Launches (e1-neu-006) with batch 3; 
 - **Theme:** gray zone, alliances · **Notion:** create
 - **Changed:** acts on Taiwan. In today's deck "yes" was better by about 3 points, the worst choice in the deck. The version approved first (3 points, or 2 in Taiwan) made "no" right on 97% of leads.
 
-### e1-sae-008 · Primakov's U-turn · SAE · Ops 1 · Opener
-
-- **Event:** Russia's prime minister turns his plane around over the Atlantic as the bombs fall on Belgrade.
-- **Design:** LIO -1 Ops this turn: the partnership of the 1990s is over.
-- **Playable:** `mod lio -1 min 1 (turn)`
-- **History:** On 24 March 1999 Russian prime minister Yevgeny Primakov, flying to Washington, ordered his plane to turn back over the Atlantic when told that NATO's bombing of Yugoslavia was about to begin.
-- **Theme:** alliances · **Notion:** create
-
-### e1-sae-009 · Belgrade Embassy Bombing · SAE · Ops 2 · Gamble
-
-- **Event:** NATO bombs hit the Chinese embassy and Chinese cities erupt.
-- **Design:** Usually a propaganda windfall (SAE 3); sometimes the apology lands and the anger fades (LIO 1).
-- **Playable:** `draw sae -> d; if d >= 3 { spend sae 3 } else { spend lio 1 }`
-- **History:** On 7 May 1999 NATO aircraft bombed the Chinese embassy in Belgrade, killing three Chinese journalists; the United States called it a targeting error and paid compensation, and large anti-US protests followed in China.
-- **Theme:** information, alliances · **Notion:** create
-
 ### e1-sae-010 · Hainan Island Incident 2001 · SAE · Ops 1
 
 - **Event:** A US spy plane and a Chinese fighter collide; 24 crew are held for eleven days.
@@ -250,14 +231,6 @@ when the Kosovo War came in, and Al Jazeera Launches (e1-neu-006) with batch 3; 
 - **History:** Russia freed most prices on 2 January 1992, and inflation wiped out savings. The struggle between president and parliament ended on 4 October 1993, when tanks shelled the parliament building.
 - **Theme:** finance, populism · **Notion:** create
 - **Changed:** both answers used to come to the same. Now it is a bet that the state of LIO's deck decides.
-
-### e1-sae-013 · Cox Report · SAE · Ops 2 · Gamble
-
-- **Event:** Congress says China stole designs for every deployed US warhead.
-- **Design:** The designs are copied (SAE 2) or the ring is exposed and security tightens (LIO 1).
-- **Playable:** `draw sae -> d; if d >= 3 { spend sae 2 } else { spend lio 1 }`
-- **History:** The US congressional Cox Report, released on 25 May 1999, alleged that China had obtained design information on US nuclear warheads through espionage over two decades.
-- **Theme:** gray-zone, arms · **Notion:** create
 
 ### e1-sae-014 · Korean Nuclear Crisis 1994 · SAE · Ops 2 · new
 
@@ -382,7 +355,7 @@ draw.
 
 ## Stage 2 build notes
 
-All 33 cards are built as `packages/content/cards/era-1/<id>.json`, each with a test that plays it in the real engine
+All 29 cards are built as `packages/content/cards/era-1/<id>.json`, each with a test that plays it in the real engine
 and checks every branch. The rules text of each file is written from the JSON and says what it does today.
 
 - **Neutral cards (all 9): the event is built but cannot run in a game yet.** The engine still lets a neutral card

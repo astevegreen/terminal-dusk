@@ -5,12 +5,12 @@ import { FIRST_DECK_SCENARIO } from "./firstDeckScenario.ts";
 import { eraDeckChecks, startEraOneGame } from "./test/eraChecks.ts";
 
 describe("the Era 1 deck", () => {
-  eraDeckChecks(ERA_1_CARDS, "era-1", [11, 13, 9]);
+  eraDeckChecks(ERA_1_CARDS, "era-1", [10, 10, 9]);
   it("shows the id for a card it does not know, so a missing name is visible", () => {
     expect(cardName("nope")).toBe("nope");
   });
   it("leaves the engine's rules free of the text", () => {
-    expect(FIRST_DECK_RULESET.cards).toHaveLength(100); // Eras 1 to 3 and the future cards; each era's test counts its own
+    expect(FIRST_DECK_RULESET.cards).toHaveLength(96); // Eras 1 to 3 and the future cards; each era's test counts its own
     for (const def of FIRST_DECK_RULESET.cards) expect("text" in def).toBe(false);
   });
 });
