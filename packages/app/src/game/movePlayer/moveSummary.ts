@@ -6,8 +6,10 @@ import type { CardId, CountryId, GameEvent, PlayUse, Side, Viewer } from "@termi
 import { SIDE_NAME } from "../../displayText.ts";
 import type { GameNames } from "../../displayText.ts";
 import { logLine } from "../../eventPresentation.ts";
-import { actedBy, actor, isMove, madeByCard } from "./moveActor.ts";
+import { actedBy, madeByCard } from "./moveActor.ts";
 import { same } from "./moveCause.ts";
+import { ofEraEvent, toldOf, toldOfEarlier } from "./recapStretches.ts";
+import type { Stretch } from "./recapStretches.ts";
 
 const other = (side: Side): Side => (side === "lio" ? "sae" : "lio");
 
@@ -93,6 +95,10 @@ type Part = {
   /** The card acting, where no event names it. */
   cause: MoveCause | null;
   spent: number | null;
+  /** The rival passed. */
+  passed: boolean;
+  /** The rival acted in it. */
+  theirs: boolean;
   /** Influence placed, by country, in the order first touched. */
   placed: Map<CountryId, number>;
   lines: string[];
@@ -102,15 +108,20 @@ const part = (played: Part["played"], cause: MoveCause | null = null): Part => (
   cause,
   reactions: [],
   spent: null,
+  passed: false,
+  theirs: false,
   placed: new Map(),
   lines: [],
 });
 const isEmpty = (p: Part): boolean =>
-  p.played === null && p.spent === null && p.placed.size === 0 && p.lines.length === 0;
+  p.played === null && !p.passed && p.spent === null && p.placed.size === 0 && p.lines.length === 0;
 
 /** The part `event` starts, or null when it goes on with `now`. */
 function startedBy(event: GameEvent, now: Part, causes: Causes): Part | null {
   if (event.kind === "cardPlayed") return part(event);
+  // A pass is a line of its own, and nothing that follows it goes under it.
+  if (event.kind === "playPassed" || (now.passed && (event.kind === "pointsSpent" || event.kind === "influencePlaced")))
+    return part(null);
   if (event.kind !== "triggerFired") {
     const cause = causes.get(event);
     // Reactions fired together share their part, whichever of them runs.
@@ -123,6 +134,7 @@ function startedBy(event: GameEvent, now: Part, causes: Causes): Part | null {
 /** Adds what `event` did to the part it is in. */
 function addTo(p: Part, event: GameEvent): void {
   if (event.kind === "triggerFired") p.reactions.push(event);
+  if (event.kind === "playPassed") p.passed = true;
   if (event.kind === "pointsSpent") p.spent = (p.spent ?? 0) + event.amount;
   if (event.kind === "influencePlaced") p.placed.set(event.country, (p.placed.get(event.country) ?? 0) + 1);
 }
@@ -136,16 +148,20 @@ function partsOf(trail: readonly GameEvent[], side: Side, names: GameNames, caus
   const settled = settledDraws(trail);
   for (const event of trail) {
     const by = actedBy(event);
+    // A card the viewer plays ends the part before it: what follows is not the rival's earlier card's.
+    if (event.kind === "cardPlayed" && by !== side) parts.push((now = part(null)));
     const theirs = by === undefined || by === side;
     const started = theirs || causes.has(event) ? startedBy(event, now, causes) : null;
     if (started !== null) parts.push(started);
     now = started ?? now;
     if (!theirs) continue;
+    now.theirs ||= by === side;
     addTo(now, event);
     const line = settled.has(event) ? null : eventLine(event, side, names);
     if (line !== null) now.lines.push(line);
   }
-  const told = parts.filter((p) => !isEmpty(p));
+  // Without the rival in it, a part says nothing of the rival's move (a draw of the viewer's own card).
+  const told = parts.filter((p) => !isEmpty(p) && p.theirs);
   return told.length === 0 ? [first] : told;
 }
 
@@ -165,8 +181,9 @@ const causeText = ({ kind, card }: Exclude<MoveCause, { kind: "unsure" }>, name:
 };
 
 /** A part's first line: its cause, and the influence it placed. */
-function headOf({ played, reactions, cause, spent, placed }: Part, side: Side, names: GameNames): string {
+function headOf({ played, reactions, cause, spent, passed, placed }: Part, side: Side, names: GameNames): string {
   const name = SIDE_NAME[side];
+  if (passed) return `${name} passed.`;
   const where = placedText(placed, names);
   const end = where === "" ? "." : `: ${where}.`;
   if (played !== null) return `${name} ${playedText(names.card(played.card), played.as, spent ?? undefined)}${end}`;
@@ -199,14 +216,15 @@ function eraEventLines(events: readonly GameEvent[], viewer: Side, names: GameNa
 }
 
 /**
- * The recap, in lines, of the move whose events are `events`, for `viewer`, or null when it is not the rival's: the
- * viewer's own move, a spectator's view, or no move at all. "SAE played Marshall Plan for 3 points: Poland +1, Ukraine
- * +2."; "SAE played Marshall Plan for its event."; "Intervened in Poland, drew 5: LIO -1, SAE +2."; "SAE's lead card,
- * Marshall Plan: Poland +1."; "SAE played for 3 points." when nothing says which card; "SAE passed." when it had no
- * card. `ownPlay`: the play is the viewer's own (ownPlayAfter), so once they act it is theirs, though the card's event
- * acted for the rival. What a card of the viewer's did for the rival is told before the rival's own move, under the
- * card's name ("Oslo Accords' event: Poland +1."), and never alone. An era's event (#1106) is told apart, under its
- * own name, whoever moved: "September 11 happens."
+ * The recap, in lines, of the rival's move for `viewer`, or null when there is none to tell: the viewer's own move, a
+ * spectator's view, or no move at all. "SAE played Marshall Plan for 3 points: Poland +1, Ukraine +2."; "SAE played
+ * Marshall Plan for its event."; "Intervened in Poland, drew 5: LIO -1, SAE +2."; "SAE's lead card, Marshall Plan:
+ * Poland +1."; "SAE played for 3 points." when nothing says which card; "SAE passed." when it had no card. `events` are
+ * those of the move's newest stretch and `ownPlay` says whether the play going on after it is the viewer's own
+ * (ownPlayAfter); `earlier` are the stretches before it that no answer of the viewer's followed, told first. Which of
+ * them are the rival's to tell is recapStretches.ts's rule. What a card of the viewer's did for the rival is told
+ * beside the rival's own move, under the card's name ("Oslo Accords' event: Poland +1."), and never alone. An era's
+ * event (#1106) is told apart, under its own name, whoever moved: "September 11 happens."
  */
 export function moveSummary(
   events: readonly GameEvent[],
@@ -214,46 +232,26 @@ export function moveSummary(
   names: GameNames,
   ownPlay = false,
   causes: Causes = new Map(),
+  earlier: readonly Stretch[] = [],
 ): string[] | null {
   if (viewer === "spectator") return null;
-  const ofEvent = (event: GameEvent): boolean =>
-    event.kind === "eraEventStarted" || causes.get(event)?.kind === "eraEvent";
-  const rest = events.filter((event) => !ofEvent(event));
-  const moved = sideSummary(rest, viewer, names, ownPlay, causes);
-  if (rest.length === events.length) return moved;
-  const told = eraEventLines(events.filter(ofEvent), viewer, names, causes);
-  // A side's move that came before the event is told first.
-  const before = events.slice(0, events.findIndex(ofEvent)).some((event) => actedBy(event) !== undefined);
-  const lines = before ? [...(moved ?? []), ...told] : [...told, ...(moved ?? [])];
+  const told = [
+    ...earlier.flatMap((stretch) => toldOfEarlier(stretch, viewer, causes)),
+    ...toldOf({ events, ownPlay }, viewer, causes),
+  ];
+  const ofEvent = (event: GameEvent): boolean => ofEraEvent(event, causes);
+  const first = told.findIndex(ofEvent);
+  // The rival's moves before an era's event are told before it, and those after it after.
+  const sides = (first < 0 ? [told] : [told.slice(0, first), told.slice(first)]).map((list) => {
+    const rest = list.filter((event) => !ofEvent(event));
+    return rest.length === 0 ? [] : partsOf(rest, other(viewer), names, causes);
+  });
+  // What the rival did through the viewer's cards is told only beside a move of its own.
+  const alone = sides.flat().every((p) => p.cause?.kind === "ownCard");
+  const [before = [], after = []] = sides.map((parts) =>
+    alone ? [] : parts.flatMap((p) => [headOf(p, other(viewer), names), ...p.lines]),
+  );
+  const event = first < 0 ? [] : eraEventLines(told.filter(ofEvent), viewer, names, causes);
+  const lines = [...before, ...event, ...after];
   return lines.length === 0 ? null : lines;
-}
-
-/** The recap of the rival's own move among `events`, or null when there is none to tell. */
-function sideSummary(
-  events: readonly GameEvent[],
-  viewer: Side,
-  names: GameNames,
-  ownPlay: boolean,
-  causes: Causes,
-): string[] | null {
-  // The rival's lead card that asks nobody anything can run in the frame that ends the viewer's own lead.
-  const lead = events.findIndex((event) => madeByCard(event) && causes.get(event)?.kind === "lead");
-  // The viewer's own last action can come with the rival's answer: the rival's move starts at the card it played.
-  const answer = events.findIndex((event) => event.kind === "cardPlayed" && event.side !== viewer);
-  // What a card of the viewer's did with nobody choosing is no action of theirs: it starts and ends no move.
-  const makesMove = (event: GameEvent) => isMove(event) && (!madeByCard(event) || actedBy(event) !== viewer);
-  const own = events.findIndex((event) => makesMove(event) && actedBy(event) === viewer);
-  const starts = Math.min(...[lead, answer].filter((at) => at > own));
-  const after = own >= 0 && starts < Infinity;
-  if (ownPlay && !(after && starts === lead) && actor(events) === viewer) return null;
-  const trail = after ? events.slice(starts) : events;
-  // A move is its first event's side's: one that began with the viewer's own event (a card of theirs whose event then
-  // touches the rival) is theirs, and the rival's stays the rival's when it ends by giving the viewer points to spend.
-  const first = trail.find((event) => actedBy(event) !== undefined && makesMove(event));
-  const side = first === undefined ? undefined : actedBy(first);
-  if (side === undefined || side === viewer) return null;
-  if (trail.some((event) => event.kind === "playPassed" && event.side === side)) return [`${SIDE_NAME[side]} passed.`];
-  const parts = partsOf(trail, side, names, causes);
-  if (parts.every((p) => p.cause?.kind === "ownCard")) return null;
-  return parts.flatMap((p) => [headOf(p, side, names), ...p.lines]);
 }

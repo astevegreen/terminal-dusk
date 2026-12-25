@@ -13,9 +13,9 @@ import type { LogOutlineValue, MoveSummaryValue } from "./movePlaying.ts";
 
 /** The recap's lines for the move `state` has just shown, or null when it has none of its own. */
 export function recapLines(state: MoveState, label: Label): string[] | null {
-  const { shown, trail, move, ownPlay } = state;
+  const { shown, trail, earlier, move, ownPlay } = state;
   const names = { ...mapNames(shown.view.public), card: label, era: eraText };
-  return moveSummary(trail, shown.viewer, names, ownPlay, causesOf(move, shown));
+  return moveSummary(trail, shown.viewer, names, ownPlay, causesOf(move, shown), earlier);
 }
 
 /** Whether a beat of the rival's plays now. Events that name no side at all are of the play going on. */
@@ -27,8 +27,16 @@ function rivalPlaying(state: MoveState): boolean {
   return by === undefined ? !ownPlayAfter(state.ownPlay, frame) : by !== frame.viewer;
 }
 
-/** A recap, which move it is of, and the newest lead cards shown when it was told (MoveState.leadsAt). */
-type Recap = { lines: readonly string[]; key: string; leadsAt: number | null };
+/** A recap, which telling it is of (MoveState.telling), and the newest lead cards shown when it was told
+ *  (MoveState.leadsAt). */
+type Recap = { lines: readonly string[]; telling: number; key: string; leadsAt: number | null };
+
+/** The lines of `recap` that the viewer has not tapped away: a telling that grows does not bring back those closed. */
+export function unclosed(recap: Recap, closed: Recap | null): readonly string[] {
+  if (closed?.telling !== recap.telling) return recap.lines;
+  const from = recap.lines.findIndex((line, i) => line !== closed.lines[i]);
+  return from < 0 ? [] : recap.lines.slice(from);
+}
 
 /**
  * The recap of the rival's last move, which stays while the player acts, until they tap it away (owner, 24 Dec 2026) or
@@ -37,17 +45,17 @@ type Recap = { lines: readonly string[]; key: string; leadsAt: number | null };
  * be, so it goes once the player has acted.
  */
 export function useMoveSummary(state: MoveState, replay: (() => void) | null, label: Label): MoveSummaryValue | null {
-  const { move } = state;
+  const { move, telling } = state;
   const rivalPlays = rivalPlaying(state);
   const hidden = playing(state) || state.walk;
   const live = useMemo((): Recap | null => {
     if (hidden) return null;
     const lines = recapLines(state, label);
     if (lines === null) return null;
-    return { lines, key: `${move?.before.seq ?? "start"} ${lines.join(" ")}`, leadsAt: state.leadsAt };
-  }, [hidden, state, move, label]);
+    return { lines, telling, key: `${telling} ${lines.join(" ")}`, leadsAt: state.leadsAt };
+  }, [hidden, state, telling, label]);
   const [last, setLast] = useState<Recap | null>(null);
-  const [closed, setClosed] = useState<string | null>(null);
+  const [closed, setClosed] = useState<Recap | null>(null);
   // Set while drawing, only when they differ, so nothing waits for an effect (see useLogOutline).
   // Newer lead cards than the recap's: the rival has moved again, even when its lead leaves nothing to tell. The screen
   // need not have stood still on the frame that showed them.
@@ -56,8 +64,10 @@ export function useMoveSummary(state: MoveState, replay: (() => void) | null, la
   const recap = rivalPlays || state.walk ? null : kept;
   const again = live === null || move === null ? null : replay;
   return useMemo(() => {
-    if (recap === null || recap.key === closed) return null;
-    return { lines: recap.lines, replay: again, close: () => setClosed(recap.key) };
+    if (recap === null) return null;
+    const lines = unclosed(recap, closed);
+    if (lines.length === 0) return null;
+    return { lines, replay: again, close: () => setClosed(recap) };
   }, [recap, closed, again]);
 }
 

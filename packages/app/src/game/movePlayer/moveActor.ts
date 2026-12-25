@@ -99,7 +99,8 @@ const rivalMoved = (event: GameEvent, viewer: Side): boolean => {
  */
 export function ownPlayAfter(own: boolean, frame: Frame): boolean {
   const { events, viewer } = frame;
-  if (viewer === "spectator") return false;
+  // No card is played in the opening, so what the rival places there is in no play of the viewer's.
+  if (viewer === "spectator" || frame.view.public.opening !== undefined) return false;
   let now = own;
   for (const event of events) {
     if (event.kind === "openingRevealed") now = event.picks[0]?.by === viewer;

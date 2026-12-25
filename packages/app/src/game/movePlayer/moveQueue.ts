@@ -8,8 +8,10 @@ import type { GameEvent, RegionId } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import type { Pace } from "../../audio/useEventSounds.tsx";
 import { beatOf, touchedCountries } from "../../eventPresentation.ts";
-import { foldSpend } from "./countryBeat.ts";
-import { actedBy, actor, firstActor, moveEvents, ownPlayAfter } from "./moveActor.ts";
+import { actedBy, ownPlayAfter } from "./moveActor.ts";
+import { follow, leadsAfter } from "./moveFollow.ts";
+import type { Following } from "./moveFollow.ts";
+import type { Stretch } from "./recapStretches.ts";
 import type { Spend } from "./countryBeat.ts";
 
 /** One event's turn on the screen. */
@@ -49,9 +51,13 @@ export type MoveState = {
   /** The points the shown frame's events left being spent (the banner counts them down, #887): what the frame at
    *  the head of the queue starts from. Folded from events as frames are handed on or skipped. */
   spend: Spend | null;
-  /** The events of the move so far: those of every frame shown since the viewer last had a decision of their own. Their
+  /** The events of the move so far: those of one side's frames since the viewer last had a decision of their own. Their
    *  countries stay outlined when the move ends, until the player acts (#887). */
   trail: readonly GameEvent[];
+  /** The stretches before `trail` since that decision that the recap has still to tell, oldest first (moveFollow.ts). */
+  earlier: readonly Stretch[];
+  /** The step the recap's telling began with: it changes when the viewer answers, so a closed recap stays closed. */
+  telling: number;
   /** The play going on is the viewer's own, or may be (a screen that opened in the middle of one): see ownPlayAfter. */
   ownPlay: boolean;
   /** The step of the newest frame handed on that showed new lead cards, or null: a recap from before them goes. */
@@ -80,46 +86,6 @@ const NO_CUES: readonly GameEvent[] = [];
 /** The move as it was shown (#892), to show again: the frame before its first frame, the points left being spent then,
  *  and the frames of the move so far. Replaying them from the frame before gives the same trail again. */
 export type MoveRecord = { before: Frame; spend: Spend | null; ownPlay: boolean; frames: readonly Frame[] };
-type Following = Pick<MoveState, "shown" | "trail" | "spend" | "move" | "ownPlay" | "leadsAt">;
-
-/** The step of the newest lead cards, once `frame` is shown after those at `before`. */
-const leadsAfter = (before: number | null, frame: Frame): number | null =>
-  frame.events.some((event) => event.kind === "openingRevealed") ? frame.seq : before;
-
-/**
- * The move's events once `frame` is shown after `shown`: those of the frames of one side's move. A frame after one that
- * asked the viewer something (their action) starts them again, and so does a frame whose side is not the side before
- * it (a spectator's or a replay's next move, where nobody is asked). A frame that still asks the same thing is not
- * their action: the rival picked its lead card in secret. A frame that goes on to ask the viewer is the move of the
- * side it starts with, and goes on with the rival's when it only gives the viewer points to spend; in the viewer's
- * own play those are the points of the card they played, and start the viewer's part.
- */
-function follow(from: Following, frame: Frame): Omit<Following, "shown"> {
-  const { shown, trail, spend: spent, move, ownPlay: own } = from;
-  const ownPlay = ownPlayAfter(own, frame);
-  const leadsAt = leadsAfter(from.leadsAt, frame);
-  const before = actor(trail);
-  const asked = frame.decision !== null && !ownPlay;
-  const now = asked ? firstActor(frame.events) : actor(frame.events);
-  const acted = shown.decision !== null && shown.decision.id !== frame.decision?.id;
-  const same =
-    !acted && (before === undefined || now === undefined || before === now || (asked && now === frame.viewer));
-  // The points a side was spending are not the next side's (a side's own placements, each after its answer, go on).
-  const spend = before !== undefined && now !== undefined && before !== now ? null : spent;
-  if (!same)
-    return {
-      trail: moveEvents(frame, ownPlay),
-      spend,
-      ownPlay,
-      leadsAt,
-      move: { before: shown, spend, ownPlay: own, frames: [frame] },
-    };
-  // A move whose start was not seen (the screen opened on the frame before it) is recorded from the frame before.
-  const record = move ?? { before: shown, spend, ownPlay: own, frames: [] };
-  const frames = [...record.frames, frame];
-  return { trail: [...trail, ...frame.events], spend, ownPlay, leadsAt, move: { ...record, frames } };
-}
-
 /** A screen's first frame: it shows at once and never plays. In the middle of an era's event (#1106), the frames after
  *  it wait for its panel, as for a walk; the move player closes a walk that never opens. */
 export const start = (frame: Frame): MoveState => ({
@@ -130,6 +96,8 @@ export const start = (frame: Frame): MoveState => ({
   walk: frame.view.public.eraEvent !== undefined,
   spend: null,
   trail: frame.events,
+  earlier: [],
+  telling: frame.seq,
   ownPlay: ownPlayAfter(true, frame),
   leadsAt: leadsAfter(null, frame),
   move: null,
@@ -183,33 +151,19 @@ export function beatsOf(frame: Frame, ownFast: boolean): Beat[] {
 /** Hands on the first waiting frame (its beats have played), then each one after it with nothing to play, stopping at
  *  one that goes to the scoring walk. The sounds of those it passes are kept in `cues`. */
 function handOn(state: MoveState, options: MoveOptions): MoveState {
-  let { queue, shown, shownFrom, spend, trail, move, ownPlay, leadsAt } = state;
+  let { queue, shownFrom } = state;
+  let now: Following = state;
   const cues: GameEvent[] = [];
   let walk = false;
   for (let first = true; queue.length > 0 && !walk && (first || queue[0]!.beats.length === 0); first = false) {
     const play = queue[0]!;
-    if (!first) cues.push(...shown.events.slice(shownFrom));
-    ({ trail, move, spend, ownPlay, leadsAt } = follow({ shown, trail, spend, move, ownPlay, leadsAt }, play.frame));
-    shown = play.frame;
-    spend = foldSpend(spend, play.frame.events);
+    if (!first) cues.push(...now.shown.events.slice(shownFrom));
+    now = follow(now, play.frame);
     shownFrom = (play.beats.at(-1)?.index ?? -1) + 1;
     queue = queue.slice(1);
     walk = options.walks && play.scores;
   }
-  return {
-    ...state,
-    shown,
-    shownFrom,
-    queue,
-    spend,
-    trail,
-    move,
-    ownPlay,
-    leadsAt,
-    at: 0,
-    walk,
-    cues: cues.length === 0 ? NO_CUES : cues,
-  };
+  return { ...state, ...now, shownFrom, queue, at: 0, walk, cues: cues.length === 0 ? NO_CUES : cues };
 }
 
 /** The next beat, or, after the last, the frame handed on. Nothing while a scoring walk is open. */
@@ -226,25 +180,21 @@ export function advance(state: MoveState, options: MoveOptions): MoveState {
  */
 export function skip(state: MoveState, options: MoveOptions): MoveState {
   if (!playing(state)) return state;
-  let { queue, shown, shownFrom, spend, trail, move, ownPlay, leadsAt } = state;
+  let { queue, shownFrom } = state;
+  let now: Following = state;
   let from = state.at + 1;
   let walk = false;
   while (queue.length > 0 && !walk) {
     const play = queue[0]!;
     const hold = play.beats.findIndex((beat, i) => i >= from && beat.holds);
-    if (hold >= 0) {
-      const handed = { shown, shownFrom, queue, spend, trail, move, ownPlay, leadsAt };
-      return { ...state, ...handed, at: hold, walk: false, cues: NO_CUES };
-    }
-    ({ trail, move, spend, ownPlay, leadsAt } = follow({ shown, trail, spend, move, ownPlay, leadsAt }, play.frame));
-    shown = play.frame;
-    spend = foldSpend(spend, play.frame.events);
+    if (hold >= 0) return { ...state, ...now, shownFrom, queue, at: hold, walk: false, cues: NO_CUES };
+    now = follow(now, play.frame);
     walk = options.walks && play.scores;
     shownFrom = walk ? scoresAt(play.frame) : Infinity;
     queue = queue.slice(1);
     from = 0;
   }
-  return { ...state, shown, shownFrom, queue, spend, trail, move, ownPlay, leadsAt, at: 0, walk, cues: NO_CUES };
+  return { ...state, ...now, shownFrom, queue, at: 0, walk, cues: NO_CUES };
 }
 
 /** The scoring walk has closed: the frames that waited for it play on. */
@@ -270,16 +220,7 @@ function trimmed(state: MoveState, options: MoveOptions): MoveState {
     waitingBeats(next) > MAX_WAITING_BEATS
   ) {
     const [dropped, ...rest] = next.queue;
-    const followed = follow(next, dropped!.frame);
-    next = {
-      ...next,
-      shown: dropped!.frame,
-      shownFrom: Infinity,
-      queue: rest,
-      ...followed,
-      spend: foldSpend(followed.spend, dropped!.frame.events),
-      at: 0,
-    };
+    next = { ...next, ...follow(next, dropped!.frame), shownFrom: Infinity, queue: rest, at: 0 };
     if (rest[0]!.beats.length === 0) next = handOn(next, options);
   }
   return next;
@@ -288,7 +229,9 @@ function trimmed(state: MoveState, options: MoveOptions): MoveState {
 /** A newer copy of the newest step (the same seq) in place of the one held. */
 function replaced(state: MoveState, frame: Frame): MoveState {
   const last = state.queue.at(-1);
-  if (last === undefined) return { ...state, shown: frame };
+  // The developer's view can change sides on one step: what was to be told to the other side is dropped.
+  if (last === undefined)
+    return { ...state, shown: frame, earlier: frame.viewer === state.shown.viewer ? state.earlier : [] };
   return { ...state, queue: [...state.queue.slice(0, -1), { ...last, frame }] };
 }
 
@@ -340,6 +283,7 @@ export function replayMove(state: MoveState, options: MoveOptions): MoveState {
     // The record is made again as the frames are handed on, so they are never added to it twice.
     move: null,
     trail: move.before.events,
+    earlier: [],
     cues: NO_CUES,
   };
   return plays[0]!.beats.length === 0 ? handOn(back, options) : back;
