@@ -28,10 +28,11 @@ export function howEnded(status) {
  * end (trackEndCause in play.mjs): only "region" names a deciding region; after a crisis or any other end the last
  * region scored did not decide the game, so there is none. `crisisMoves` is how far the game's escalation
  * crises moved the track, towards SAE positive (#910: interventions make crises common, and each moves the score).
- * The last argument holds `credibilityMoves`, how far its credibility gaps moved it (#1105, audit B34), and `capHeld`,
- * how far the era scorings' cap (`maxMove`, #1112) held the track back from where their worth would have put it
- * (capHeldBack), each towards SAE positive. Unless the track's end cut a move short, the region rows, the crisis moves and the credibility moves,
- * less what the cap held back, add up to the track's whole move (a card or the tech race's era bonus can move it too).
+ * The last argument holds `credibilityMoves`, how far its credibility gaps moved it (#1105, audit B34), `cardMoves`,
+ * how far its cards moved it (#1106), and `capHeld`, how far the era scorings' cap (`maxMove`, #1112) held the track
+ * back from where their worth would have put it (capHeldBack), each towards SAE positive. Unless the track's end cut a
+ * move short, the region rows and the crisis, credibility and card moves, less what the cap held back, add up to the
+ * track's whole move (the tech race's era bonus can move it too).
  */
 export function scoreSummary(
   start,
@@ -40,7 +41,7 @@ export function scoreSummary(
   rows,
   crisisMoves = 0,
   endCause = "region",
-  { credibilityMoves = 0, capHeld = 0 } = {},
+  { credibilityMoves = 0, cardMoves = 0, capHeld = 0 } = {},
 ) {
   if (start === undefined || final === undefined) return null;
   const how = howEnded(status);
@@ -67,6 +68,7 @@ export function scoreSummary(
     rows,
     crisisMoves,
     credibilityMoves,
+    cardMoves,
     capHeld,
     endCause: how === "trackEnd" ? endCause : null,
   };

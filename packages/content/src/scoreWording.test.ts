@@ -1,7 +1,7 @@
 // #1106, plan step 3d: a card that moves the score track says it, the side and the number of steps, in its rules text and
 // its player text (test/scoreWords.ts), and no text claims a move the effect lacks. Every card of the game is checked;
-// no real card has such a step yet, so the sentences of the five Era 1 cards the owner approved on 24 Dec 2026
-// (docs/design/cards/overhaul-era-1.md) prove the check. A card's other steps are left out of its effect here.
+// the sentences of the five Era 1 cards the owner approved on 24 Dec 2026, on made-up effects, also
+// prove the check itself. A card's other steps are left out of those effects here.
 import type { Side, Step } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { FIRST_DECK_CARDS } from "./firstDeckRules.ts";

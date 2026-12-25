@@ -67,6 +67,9 @@ const swingsSaid = (card: Card): string[] =>
     return sides.map((side) => `${side} ${add}`);
   });
 
+/** A move of the score by who played the card, "(1 when SAE plays this)": the bracket there is no amount of points. */
+const SCORE_BY_PLAYER = /(score moves \d+ towards (?:LIO|SAE)) \(\d+ when (?:LIO|SAE) plays this\)/g;
+
 /** Long cards that say "gets 1 point" without "to use", to stay within 280 characters (owner, 24 Dec 2026). */
 const SHORT_FORM: readonly string[] = ["e2-sae-002", "e3-neu-001", "e3-neu-002", "e3-neu-008"];
 
@@ -83,7 +86,7 @@ describe("the cards' player text (#917)", () => {
   // whose text or effect changes is looked at again.
   const SAID_ONCE_FOR_MORE: Readonly<Record<string, readonly number[]>> = {
     "e1-neu-002": [1], // "Refuse: that side gets 1 point to use", for either side
-    "e1-neu-004": [1], // "Only one ratifies: the side that refused gets 1 point" and "Neither ratifies: each side ..." (2)
+    "e1-neu-004": [1, 1], // "Refuse: that side gets 1 point", for either side, alone or both
     "e1-neu-008": [3, 3], // the same committed and refused spends for either side
     "e2-neu-003": [1, 1], // "that side gets 1 point" and "its rival gets 1 point", for each of the two sides
     "e3-lio-001": [1, 2], // the same two spends for the two draw thresholds (3 or more, 2 or more)
@@ -97,7 +100,7 @@ describe("the cards' player text (#917)", () => {
     for (const card of DONE) {
       const spent = stepsOf(card, "spendPoints").map((step) => Number(step.amount));
       // A swing ("gets 1 point fewer each time ...") is not a spend: the swing check below counts it.
-      const t = withoutSwings(card);
+      const t = withoutSwings(card).replace(SCORE_BY_PLAYER, "$1");
       // "(2 when LIO plays this)" and "(2 if X is lasting)" state an amount too: the other branch of the spend before.
       // "each side gets 2 points" and "SAE, then LIO, gets 1 point" are two spends. The last three are one card's
       // "points for placing influence: 2 if X is lasting, or 1 if not (1 or none when SAE plays this)".

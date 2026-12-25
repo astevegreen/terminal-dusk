@@ -265,8 +265,8 @@ real downside), **Split** (a yes/no choice for the named side), **Plain** (point
 
 Counts in this section are the plan's, from before the owner removed 18 cards; the removed cards are no longer named.
 
-- Hot cards (play for Ops, hate the event): the five Ops 4 cards (Desert Storm, which the overhaul makes Ops 3, Hong
-  Kong Handover, Big Bang Enlargement, Olympic Summer 2008, Full-Scale Invasion) and the Ops 3 one-siders (Second Chechen
+- Hot cards (play for Ops, hate the event): the Ops 4 cards (End of the Soviet Union, which took Desert Storm's
+  place, Hong Kong Handover, Big Bang Enlargement, Olympic Summer 2008, Full-Scale Invasion) and the Ops 3 one-siders (Second Chechen
   War, Invasion of Iraq, Crimea, Belt and Road, Syrian Intervention, Chip Chokepoint). A rival holding one
   must weigh 3-4 Ops now against 2-3 points and a modifier for the other side.
 - Hold cards (pay again at turn end, so play them while the turn is young): Mogadishu, Shanghai Five,
@@ -423,9 +423,8 @@ answer follows the question as **Answered**.
     cap you want? No card has Ops 0.
     **Answered:** keep the cap at 4; the missing Era 3 LIO Ops 4 card is a balance question for later.
     **Decided** (owner, 21 Oct, #176): design a new Era 3 LIO Ops 4 card (question 51).
-    **Changing** (owner, 24 Dec 2026): once-only no longer means Ops 4. Maastricht Treaty is once-only (built). Desert
-    Storm will stay once-only at Ops 3, and End of the Soviet Union joins the once-only cards
-    ([overhaul.md](overhaul.md), answer 8).
+    **Changing** (owner, 24 Dec 2026): once-only no longer means Ops 4. Maastricht Treaty (Ops 2) and Desert Storm
+    (now Ops 3) are once-only, and so is End of the Soviet Union (now Ops 4) ([overhaul.md](overhaul.md), answer 8).
 18. **Future cards.** Six roles-only 2025-2027 cards are designed (era-3.md). Build them in stage 4 or not?
     **Answered:** keep them; they were built in stage 4 and stay in the deck.
     **Changed** (owner, 24 Dec 2026): Heat Dome Summer and Undersea Cable Patrols go out in the overhaul, and two new cards
