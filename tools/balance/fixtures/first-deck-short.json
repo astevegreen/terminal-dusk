@@ -9,7 +9,7 @@
     }
   },
   "games": 2,
-  "averageAnswers": 29,
+  "averageAnswers": 30,
   "noWinner": true,
   "sides": {
     "lio": {
@@ -61,9 +61,9 @@
       "sae": {
         "picks": 0,
         "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "points": 1,
+        "gamesPlayedIn": 1,
+        "winShare": 0
       }
     },
     {
@@ -367,9 +367,9 @@
       "sae": {
         "picks": 0,
         "event": 0,
-        "points": 1,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "points": 0,
+        "gamesPlayedIn": 0,
+        "winShare": null
       }
     },
     {
@@ -554,7 +554,7 @@
     },
     {
       "id": "e2-lio-002",
-      "name": "Article 5 Invoked",
+      "name": "Article 5 Invoked 2001",
       "lio": {
         "picks": 0,
         "event": 0,
@@ -572,7 +572,7 @@
     },
     {
       "id": "e2-lio-004",
-      "name": "ABM Treaty Withdrawal",
+      "name": "ABM Treaty Withdrawal 2001",
       "lio": {
         "picks": 0,
         "event": 0,
@@ -626,7 +626,7 @@
     },
     {
       "id": "e2-lio-008",
-      "name": "Smartphones and Social Networks",
+      "name": "Smartphones and Social Networks 2007",
       "lio": {
         "picks": 0,
         "event": 2,
@@ -673,9 +673,9 @@
       "sae": {
         "picks": 0,
         "event": 0,
-        "points": 1,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "points": 0,
+        "gamesPlayedIn": 0,
+        "winShare": null
       }
     },
     {
@@ -698,7 +698,7 @@
     },
     {
       "id": "e2-lio-012",
-      "name": "Euro Cash",
+      "name": "Euro Cash 2002",
       "lio": {
         "picks": 0,
         "event": 0,
@@ -824,7 +824,7 @@
     },
     {
       "id": "e2-sae-005",
-      "name": "Litvinenko Poisoning",
+      "name": "Litvinenko Poisoning 2006",
       "lio": {
         "picks": 0,
         "event": 0,
@@ -932,7 +932,7 @@
     },
     {
       "id": "e2-sae-013",
-      "name": "Chinese Anti-Satellite Test",
+      "name": "Chinese Anti-Satellite Test 2007",
       "lio": {
         "picks": 0,
         "event": 0,
@@ -950,7 +950,7 @@
     },
     {
       "id": "e2-neu-001",
-      "name": "China Joins the WTO",
+      "name": "China Joins the WTO 2001",
       "lio": {
         "picks": 0,
         "event": 1,
@@ -968,7 +968,7 @@
     },
     {
       "id": "e2-neu-003",
-      "name": "SARS",
+      "name": "SARS 2003",
       "lio": {
         "picks": 0,
         "event": 0,
@@ -1004,7 +1004,7 @@
     },
     {
       "id": "e2-neu-005",
-      "name": "Oil at $147",
+      "name": "Oil at $147 2008",
       "lio": {
         "picks": 0,
         "event": 0,
@@ -1032,10 +1032,10 @@
       },
       "sae": {
         "picks": 0,
-        "event": 0,
+        "event": 1,
         "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "gamesPlayedIn": 1,
+        "winShare": 0
       }
     },
     {
