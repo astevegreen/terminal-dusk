@@ -150,6 +150,8 @@ const ERA_3_LINES: readonly (readonly [string, string, string])[] = [
     "LIO spends 2 points placing influence, then move the score track 1 step towards LIO.",
     "LIO spends 3 points on one action.",
   ],
+  ["e3-lio-013", "Add 2 SAE influence in Libya.", "SAE spends 1 point placing influence."],
+  ["e3-lio-016", "Add 3 LIO influence in Syria, then add 1 SAE influence in Turkey.", "LIO spends 1 point on actions."],
   ["e3-lio-017", "Move the score track 1 step towards SAE.", "Add 3 SAE influence in Libya."],
   [
     "e3-lio-018",
@@ -160,6 +162,11 @@ const ERA_3_LINES: readonly (readonly [string, string, string])[] = [
     "e3-neu-003",
     "Lower Escalation by 1, then move the score track 1 step towards LIO, then SAE spends 1 point placing influence.",
     "Move the score track 1 step towards SAE, then LIO spends 1 point on actions.",
+  ],
+  [
+    "e3-neu-004",
+    "Add 1 LIO influence in Germany, then SAE spends 1 point placing influence.",
+    "Add 1 SAE influence in Italy and add 1 SAE influence in Greece.",
   ],
   ["e3-sae-004", "Add 1 LIO influence in Ukraine.", "LIO spends 1 point placing influence in Europe."],
 ];
