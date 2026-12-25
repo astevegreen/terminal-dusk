@@ -7,7 +7,7 @@ import type { Label } from "../../displayText.ts";
 import { actorAt, ownPlayAfter } from "./moveActor.ts";
 import { causesOf } from "./moveCause.ts";
 import { beatNow, playing } from "./moveQueue.ts";
-import type { MoveRecord, MoveState } from "./moveQueue.ts";
+import type { MoveState } from "./moveQueue.ts";
 import { moveSummary } from "./moveSummary.ts";
 import type { LogOutlineValue, MoveSummaryValue } from "./movePlaying.ts";
 
@@ -27,12 +27,8 @@ function rivalPlaying(state: MoveState): boolean {
   return by === undefined ? !ownPlayAfter(state.ownPlay, frame) : by !== frame.viewer;
 }
 
-/** Whether `move` showed a new turn's lead cards: the rival has moved again, even when its lead leaves nothing to tell. */
-const newLeads = (move: MoveRecord | null): boolean =>
-  move?.frames.some(({ events }) => events.some((event) => event.kind === "openingRevealed")) ?? false;
-
-/** A recap, and which move it is of. */
-type Recap = { lines: readonly string[]; key: string };
+/** A recap, which move it is of, and the newest lead cards shown when it was told (MoveState.leadsAt). */
+type Recap = { lines: readonly string[]; key: string; leadsAt: number | null };
 
 /**
  * The recap of the rival's last move, which stays while the player acts, until they tap it away (owner, 24 Dec 2026) or
@@ -47,12 +43,15 @@ export function useMoveSummary(state: MoveState, replay: (() => void) | null, la
   const live = useMemo((): Recap | null => {
     if (hidden) return null;
     const lines = recapLines(state, label);
-    return lines === null ? null : { lines, key: `${move?.before.seq ?? "start"} ${lines.join(" ")}` };
+    if (lines === null) return null;
+    return { lines, key: `${move?.before.seq ?? "start"} ${lines.join(" ")}`, leadsAt: state.leadsAt };
   }, [hidden, state, move, label]);
   const [last, setLast] = useState<Recap | null>(null);
   const [closed, setClosed] = useState<string | null>(null);
   // Set while drawing, only when they differ, so nothing waits for an effect (see useLogOutline).
-  const kept = live ?? (!hidden && newLeads(move) ? null : last);
+  // Newer lead cards than the recap's: the rival has moved again, even when its lead leaves nothing to tell. The screen
+  // need not have stood still on the frame that showed them.
+  const kept = live ?? (last?.leadsAt === state.leadsAt ? last : null);
   if (kept?.key !== last?.key) setLast(kept);
   const recap = rivalPlays || state.walk ? null : kept;
   const again = live === null || move === null ? null : replay;

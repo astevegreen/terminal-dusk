@@ -1,0 +1,54 @@
+{
+  "id": "e1-neu-009",
+  "era": "era-1",
+  "ops": 2,
+  "affiliation": "neutral",
+  "effect": [
+    {
+      "op": "modifier",
+      "mod": {
+        "hook": "opsValue",
+        "side": "both",
+        "add": -1,
+        "min": 1
+      },
+      "duration": {
+        "kind": "turnEnd"
+      }
+    },
+    {
+      "op": "if",
+      "cond": {
+        "op": "playedBy",
+        "side": "lio"
+      },
+      "then": [
+        {
+          "op": "addInfluence",
+          "side": "lio",
+          "country": "serbia",
+          "amount": 1
+        }
+      ],
+      "else": [
+        {
+          "op": "addInfluence",
+          "side": "sae",
+          "country": "serbia",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "op": "escalate",
+      "by": -1
+    }
+  ],
+  "text": {
+    "name": "Srebrenica and Dayton 1995",
+    "rules": "For the rest of this turn, each spend by either side is worth 1 less (never below 1). If LIO played this card, add 1 LIO influence in Serbia; otherwise, add 1 SAE influence in Serbia. Lower Escalation by 1.",
+    "playerText": "Each side gets 1 point fewer each time it spends points this turn (never below 1). Then the side that plays this brokers the peace: it adds 1 influence in Serbia, and Escalation drops by 1.",
+    "history": "In July 1995, during the war in Bosnia, Bosnian Serb forces murdered more than 8,000 Bosniak men and boys at Srebrenica, which the UN had declared a safe area. NATO air strikes began in August. A peace ending the war was agreed at Dayton, Ohio, on 21 November and signed in Paris on 14 December.",
+    "art": "art/e1-neu-009"
+  }
+}

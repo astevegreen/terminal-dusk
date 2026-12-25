@@ -33,7 +33,8 @@
   approved Era 1's 29 cards the same day: [overhaul-era-1.md](overhaul-era-1.md). Batch 1 (seven cards with no new
   engine step) is built. So is batch 2
   (Budapest Memorandum, NATO Enlargement 1999, Kosovo War and Cuba's Special Period in, Pristina Airport Dash out; Era 1
-  has 30 cards and the deck 97).
+  has 30 cards and the deck 97), and batch 3 (Taiwan Strait Crisis, Korean Nuclear Crisis, Asian Financial Crisis,
+  Srebrenica and Dayton and Embassy Bombings in, Al Jazeera Launches out; Era 1 has 32 cards and the deck 99).
   Then Era 2's 29 cards, with September 11 as the event that starts the era: [overhaul-era-2.md](overhaul-era-2.md).
   Then Era 3's 31 cards: [overhaul-era-3.md](overhaul-era-3.md).
   Then the six future cards, four of them entering on turn 10: [overhaul-future.md](overhaul-future.md).

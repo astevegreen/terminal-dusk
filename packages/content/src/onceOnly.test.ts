@@ -40,10 +40,10 @@ describe("the once-only cards", () => {
 });
 
 describe("the base game with once-only cards", () => {
-  it("keeps 27 of Era 1's 30 cards in the game, at least twice the hand size of 8", () => {
-    expect(ERA_1_CARDS).toHaveLength(30);
+  it("keeps 29 of Era 1's 32 cards in the game, at least twice the hand size of 8", () => {
+    expect(ERA_1_CARDS).toHaveLength(32);
     const staying = ERA_1_CARDS.filter((card) => card.flags?.removeAfterEvent !== true);
-    expect(staying).toHaveLength(27);
+    expect(staying).toHaveLength(29);
     expect(staying.length).toBeGreaterThanOrEqual(2 * FIRST_DECK_SCENARIO.handSize);
   });
 });

@@ -158,12 +158,18 @@ test("every step's panel is on screen beside its piece, never over it, with a ri
   }
 
   // Every box showed, naming its own piece, in the lesson's order, then the tips. The box on the map follows the
-  // points left to place, so it may go on from Mexico to another battleground, or to none.
+  // points left to place, so it may go on from Mexico to another battleground, or to none: then it stays on Mexico
+  // and shows again without its "makes it yours" sentence (#1106).
   const steps = await stepsOf(page);
   const boxes = steps.filter((s) => s.chapter !== "Tip").map((s) => [s.chapter, s.about]);
   const wanted = lesson.chapters.flatMap((c) => c.steps.map((s) => [c.title, aboutOf(s.piece)]));
-  const followed = boxes.filter((b) => !wanted.some((w) => w[0] === b[0] && w[1] === b[1]));
-  expect(boxes.filter((b) => !followed.includes(b))).toEqual(wanted);
+  const left = [...wanted];
+  const followed = boxes.filter((b) => {
+    if (b[0] !== left[0]?.[0] || b[1] !== left[0]?.[1]) return true;
+    left.shift();
+    return false;
+  });
+  expect(left, "lesson boxes not shown, in order").toEqual([]);
   for (const [title] of followed) expect(title).toBe("Playing for points");
   expect(steps.filter((s) => s.chapter === "Tip").length, "tips showed").toBeGreaterThanOrEqual(2);
   for (const step of steps) {

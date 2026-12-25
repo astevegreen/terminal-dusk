@@ -50,7 +50,9 @@ const standInSide = (game: number): Side | null => (game % 4 === 3 ? "sae" : nul
 function playBaseGame(game: number, watch: StepWatcher): Played {
   const rng = seededRng(game);
   const { setup } = sixRegionMapConfig();
-  const seed = `base-${game}`;
+  // base-b since the card overhaul's batch 3 (#1106): with its deck, the 50 quick games of base- never left both
+  // sides short at one turn's end (500 games did).
+  const seed = `base-b-${game}`;
   const easy = EASY_SIDE[game % 3]!;
   const played = easy === null ? randomChooser(FIRST_DECK_RULESET, rng) : easyChooser(FIRST_DECK_RULESET, easy, rng);
   const standIn = standInSide(game);

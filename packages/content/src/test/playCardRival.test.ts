@@ -53,9 +53,9 @@ describe("playCard: who plays the card under test", () => {
 
 describe("playCard: the rival's use together with earlier cards", () => {
   it("rival points and rival opening still tell the last turn's story after a `before` card", () => {
-    // e1-neu-006's modifier ends with its own turn, so the last turn's story is the same as with no earlier card.
+    // e1-neu-007's modifier ends with its own turn, so the last turn's story is the same as with no earlier card.
     for (const rival of ["points", "opening"] as const) {
-      expect(playCardDef(SMALL, { rival, before: ["e1-neu-006"] })).toEqual(playCardDef(SMALL, { rival }));
+      expect(playCardDef(SMALL, { rival, before: ["e1-neu-007"] })).toEqual(playCardDef(SMALL, { rival }));
     }
   });
 });

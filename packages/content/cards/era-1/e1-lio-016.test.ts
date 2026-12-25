@@ -21,6 +21,20 @@ describeSixRegionCard(card, [
     `,
   },
   {
+    it: "when SAE says yes, a spend of 1 point stays 1: the reduction never goes below 1",
+    board: holds(2),
+    yes: { sae: true },
+    saeOps: 1,
+    story: `
+      influence:lio:cuba:+1
+      mod:sae:-1:min1
+      points:sae:1
+      points:lio:2
+      points:sae:1
+      escalation:2:1
+    `,
+  },
+  {
     it: "when SAE says no: SAE loses 1 in Cuba and LIO adds 1 more",
     board: holds(2),
     yes: { sae: false },

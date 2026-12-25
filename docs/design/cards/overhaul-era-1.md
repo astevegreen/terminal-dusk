@@ -14,7 +14,8 @@ file, so that file always matches the game.
 
 **Built so far (batch 1):** Maastricht Treaty, Arrest of Aldrich Ames, Dot-com Boom, The Hanssen Leak, Shock Therapy
 Backlash, First Crew on the ISS and Kyoto Protocol. **Batch 2:** Budapest Memorandum, NATO Enlargement 1999, Kosovo War
-and Cuba's Special Period, with Pristina Airport Dash out. Their specs are now in [era-1.md](era-1.md); the tables below
+and Cuba's Special Period, with Pristina Airport Dash out. **Batch 3:** Taiwan Strait Crisis, Korean Nuclear Crisis,
+Asian Financial Crisis, Srebrenica and Dayton and Embassy Bombings, with Al Jazeera Launches out. Their specs are now in [era-1.md](era-1.md); the tables below
 still count all 29 cards.
 
 ## The era at a glance
@@ -194,18 +195,6 @@ aside unless that 1 is LIO's best result, and today the engine can only judge th
 - **Theme:** alliances
 - **Changed:** acts on the club's members, first and later, instead of giving points anywhere.
 
-### e1-sae-007 · Taiwan Strait Crisis 1996 · SAE · Ops 3
-
-- **Event:** Missiles splash down near Taiwan before its first direct presidential election.
-- **Design:** LIO guards Taiwan and leaves the rest of the map open, or gives ground there.
-- **Playable:** `escalate +1; ask lio "Send the carriers?" -> v; if yes v { spend sae 2 } else { influence lio -1 in taiwan; influence sae +3 in taiwan }`
-- **Card text:** Escalation rises by 1. Then LIO chooses whether to send the carriers. Yes: SAE gets 2 points to use on one action. No: LIO loses 1 influence in Taiwan, and SAE adds 3 there.
-- **The choice (LIO):** yes -2.5, wherever SAE likes; no -4, all in Taiwan. On the boards, "yes" was better on 14 to 51% of leads and "no" on 31 to 74%, as influence in one named country often changes nothing. "Yes" wins when "no" would give SAE Taiwan. "No" wins when LIO's hold is safe, or when 2 free points would hurt more elsewhere.
-- **Points:** SAE 3.25.
-- **History:** China fired missiles into the waters near Taiwan and held exercises between July 1995 and March 1996, ahead of Taiwan's first direct presidential election on 23 March 1996. The United States sent two aircraft-carrier groups to the area.
-- **Theme:** gray zone, alliances
-- **Changed:** acts on Taiwan. In today's deck "yes" was better by about 3 points, the worst choice in the deck. The version approved first (3 points, or 2 in Taiwan) made "no" right on 97% of leads.
-
 ### e1-sae-010 · Hainan Island Incident 2001 · SAE · Ops 1
 
 - **Event:** A US spy plane and a Chinese fighter collide; 24 crew are held for eleven days.
@@ -217,19 +206,6 @@ aside unless that 1 is LIO's best result, and today the engine can only judge th
 - **History:** On 1 April 2001 a US Navy reconnaissance plane collided with a Chinese fighter near Hainan Island. The Chinese pilot died, and the 24 US crew were held for eleven days, until China accepted a carefully worded US letter. China let the plane leave only in pieces, in July.
 - **Theme:** gray zone
 - **Changed:** both answers are new. The old card gave SAE about nothing once LIO answered well.
-
-### e1-sae-014 · Korean Nuclear Crisis 1994 · SAE · Ops 2 · new
-
-- **Event:** North Korea starts unloading fuel that could give it bomb material, and Washington draws up plans to strike.
-- **Design:** LIO buys a deal that props up the North, or stands firm and worries its own allies.
-- **Playable:** `influence sae +1 in north-korea; ask lio "Make a deal?" -> v; if yes v { influence sae +1 in north-korea; escalate -1 } else { influence lio -1 in japan; influence sae +1 in south-korea; escalate +1; marker "Korean Crisis" lasting }`
-- **Card text:** SAE adds 1 influence in North Korea. Then LIO chooses whether to make a deal. Yes: SAE adds 1 more there, and Escalation drops by 1. No: LIO loses 1 influence in Japan, SAE adds 1 in South Korea, Escalation rises by 1, and Lasting: Korean Crisis.
-- **The choice (LIO):** yes -1; no -0.75 when LIO has nothing in Japan, as in half the games, and -1.75 when it has, and a worse test in Era 2. "Yes" wins when LIO leans on Japan, or wants a calmer world. "No" wins when it has nothing to lose there, or when one more would give SAE North Korea. At Escalation 5, "no" is a crisis for whichever side played the card.
-- **Points:** SAE 2.1 (1 + 1.1).
-- **History:** In 1994 North Korea removed fuel from its Yongbyon reactor, and the United States prepared plans for a strike. Under the Agreed Framework of 21 October 1994 the North froze its reactors in return for fuel oil and two new ones. The deal collapsed in 2002, and North Korea tested a bomb in 2006.
-- **Theme:** arms
-- **Why it is new:** North Korea is a battleground in Era 1 and had no card.
-- **Era 2 reads the tag:** North Korean Nuclear Test.
 
 ## Neutral (9)
 
@@ -247,18 +223,6 @@ natural lead cards, and good plays when the board suits the side that holds one.
 - **History:** Between April and July 1994 an estimated 500,000 to 800,000 people, mostly Tutsi, were murdered in Rwanda, urged on by the radio station RTLM. In April the UN cut its force there from about 2,500 troops to 270.
 - **Theme:** information, proxy wars
 - **Changed:** acts on Rwanda, and is now about who sends help. Nothing in it rewards the killing.
-
-### e1-neu-002 · Asian Financial Crisis 1997 · neutral · Ops 3
-
-- **Event:** The Thai baht falls, and the "miracle" economies follow.
-- **Design:** Buy a strong place in South Korea, or use the money elsewhere, without knowing what the rival does.
-- **Playable:** `ask both "Bail out South Korea?" -> v; if yes v[lio] { influence lio +3 in south-korea } else { spend lio 1 }; if yes v[sae] { influence sae +3 in south-korea } else { spend sae 1 }`
-- **Card text:** Both sides secretly choose whether to bail out South Korea. Bail out: that side adds 3 influence there. Refuse: that side gets 1 point to use.
-- **The choice (both):** bail out +2.25 (3 x 0.75); refuse +1.5. Alone, 3 takes South Korea; if both pay, nobody has it. On the boards, "bail out" was better on 6 to 42% of leads for LIO and 24 to 60% for SAE, and "refuse" on 28 to 72% and 24 to 36%; for SAE it often hung on what LIO did. "Bail out" wins to take the country, or to stop the rival taking it. "Refuse" wins when South Korea is settled, or when 1 point decides something elsewhere.
-- **Points:** even.
-- **History:** Thailand floated the baht on 2 July 1997, and the crisis spread to Indonesia, South Korea and beyond. In December South Korea agreed a rescue led by the International Monetary Fund worth about 58 billion dollars, the largest until then.
-- **Theme:** finance
-- **Changed:** acts on South Korea and drops the draw. In today's deck "yes" was better for both sides; the text is a third of its old length. The version approved first gave 2 points for "refuse", which was then right on 83 to 97% of leads.
 
 ### e1-neu-003 · Ruble Default 1998 · neutral · Ops 2
 
@@ -284,17 +248,6 @@ natural lead cards, and good plays when the board suits the side that holds one.
 - **Theme:** arms
 - **Changed:** refusing used to be better whatever the rival did. Now it is score against points.
 
-### e1-neu-009 · Srebrenica and Dayton 1995 · neutral · Ops 2 · new
-
-- **Event:** The world waits too long to stop a war in Bosnia. Then a peace is signed.
-- **Design:** The cost of waiting falls on both sides. What there is to gain comes from making the peace.
-- **Playable:** `mod both -1 min 1 (turn); if played lio { influence lio +1 in serbia } else { influence sae +1 in serbia }; escalate -1`
-- **Card text:** Each side gets 1 point fewer each time it spends points this turn (never below 1). Then the side that plays this brokers the peace: it adds 1 influence in Serbia, and Escalation drops by 1.
-- **Points:** 1 for whichever side plays it. That is low for its Ops on purpose: nobody should gain much here.
-- **History:** In July 1995, during the war in Bosnia, Bosnian Serb forces murdered more than 8,000 Bosniak men and boys at Srebrenica, which the UN had declared a safe area. NATO air strikes began in August. A peace ending the war was agreed at Dayton, Ohio, on 21 November and signed in Paris on 14 December.
-- **Theme:** proxy wars, alliances
-- **Why it is new:** the owner brought Dayton back. Bosnia is not on the map, so the card acts on Serbia next door, whose president signed the peace.
-
 ### e1-neu-010 · South Africa Votes 1994 · neutral · Ops 2 · new
 
 - **Event:** After three centuries of white rule, everyone votes, and the queues stretch for miles.
@@ -306,18 +259,6 @@ natural lead cards, and good plays when the board suits the side that holds one.
 - **History:** South Africa held its first election open to all races on 26 to 29 April 1994, and a former political prisoner became president. The new government kept friends in rival camps, and in 1998 it moved its recognition from Taiwan to China.
 - **Theme:** populism, alliances
 - **Why it is new:** South Africa is a battleground in every era and had no card.
-
-### e1-neu-011 · Embassy Bombings 1998 · neutral · Ops 1 · new
-
-- **Event:** Two truck bombs in East Africa, minutes apart.
-- **Design:** A new kind of enemy: both sides are drawn into Afghanistan, tension rises, and nobody pulls ahead.
-- **Playable:** `influence lio +1 in afghanistan; influence sae +1 in afghanistan; escalate +1; marker "Embassy Bombings" lasting`
-- **Card text:** Each side adds 1 influence in Afghanistan. Escalation rises by 1. Lasting: Embassy Bombings.
-- **Points:** even. Its use is a foothold in Asia for both, and the step on Escalation. On turn 1 that goes from 2 to 3 and closes Eastern Europe and Central Asia. Turns 2 and 3 usually start at 4, so it goes to 5, which closes Europe too and lifts both sides' Credibility duty for the turn.
-- **History:** On 7 August 1998 al-Qaeda bombed the US embassies in Nairobi and Dar es Salaam, killing 224 people. On 20 August the United States fired cruise missiles at camps in Afghanistan and a factory in Sudan.
-- **Theme:** proxy wars
-- **Why it is new:** it starts the terror story that September 11 continues. Kenya and Tanzania are not on the map; Afghanistan, where al-Qaeda was based, is.
-- **Era 2 reads the tag:** September 11 and Fall of the Taliban.
 
 ## Points tally
 

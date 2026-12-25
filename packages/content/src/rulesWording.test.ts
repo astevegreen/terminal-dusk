@@ -39,14 +39,12 @@ describe("the cards' rules text after the rewording", () => {
 
   it("states each Escalation move: raise for +1, lower for -1, and nothing for a card that does not move it", () => {
     for (const card of FIRST_DECK_CARDS) {
-      const by = /"op":"escalate","by":(-?\d+)/.exec(effectJson(card))?.[1];
+      const moves = [...effectJson(card).matchAll(/"op":"escalate","by":(-?\d+)/g)].map(
+        ([, by]) => `${Number(by) > 0 ? "raise" : "lower"} escalation by ${Math.abs(Number(by))}`,
+      );
       const text = rules(card).toLowerCase();
-      if (by === undefined) expect(text.includes("escalation"), card.id).toBe(false);
-      else
-        expect(
-          text.includes(`${Number(by) > 0 ? "raise" : "lower"} escalation by ${Math.abs(Number(by))}`),
-          card.id,
-        ).toBe(true);
+      expect(text.match(/(?:raise|lower) escalation by \d+/g) ?? [], card.id).toEqual(moves);
+      expect(text.match(/escalation/g) ?? [], card.id).toHaveLength(moves.length);
     }
   });
 
@@ -79,6 +77,6 @@ describe("the cards' rules text after the rewording", () => {
         if (/each of its spends is worth \d+ (less|more)/i.test(label)) swings += 1;
       }
     }
-    expect(swings).toBe(5);
+    expect(swings).toBe(4);
   });
 });
