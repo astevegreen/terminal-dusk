@@ -25,7 +25,7 @@ export const NOTE_BOXES = ":scope > .move-notes, :scope > .lasting-dock";
  *  the eye. */
 const backInRow = (records: readonly MutationRecord[]): Node[] =>
   records
-    .filter(({ type, target }) => type === "attributes" && !(target as Element).hasAttribute("data-out"))
+    .filter(({ type, target }) => type === "attributes" && (target as HTMLElement).dataset["out"] === undefined)
     .map(({ target }) => target);
 
 /** Watches one note `notes` beside `area`'s map: see watchNotes. */
