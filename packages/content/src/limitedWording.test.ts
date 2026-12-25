@@ -74,6 +74,20 @@ const APPROVED_PLAYER_WORDS: Readonly<Record<string, { said: string; limit: obje
     said: "LIO adds 3 influence in India and gets 3 points to use on one action in East and South Asia.",
     limit: { in: { regions: ["east-south-asia"] } },
   },
+  "e2-neu-009": {
+    said: "A side that didn't gets 1 point to use outside East and South Asia.",
+    limit: {
+      in: {
+        regions: [
+          "americas",
+          "europe",
+          "eastern-europe-central-asia",
+          "middle-east-north-africa",
+          "sub-saharan-africa",
+        ],
+      },
+    },
+  },
 };
 
 /** The limit fields of a spend, all of them and nothing else. */

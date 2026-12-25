@@ -9,6 +9,17 @@ const FEWER = "each of its spends is worth 1 less for the rest of the turn (neve
 const HELPS = (side: string): string =>
   `${side} adds 1 influence in Rwanda, then each of its spends is worth 1 less this turn (never below 1). If Intervention fatigue is lasting and LIO says yes, LIO's are worth 2 less instead.`;
 
+/** Natanz Revealed's two labels for the side that answers, whose rival is `rival`: only one side can gain a point. */
+const NATANZ = (rival: string): readonly [string, string] => [
+  `If ${rival} presses on too, the score moves 1 towards LIO. If not, SAE spends 1 point on actions when LIO pressed on alone, or adds 2 influence in Iran when SAE did.`,
+  `If ${rival} presses on alone, SAE spends 1 point on actions when that is LIO, or adds 2 influence in Iran when that is SAE. If neither does, LIO adds 1 influence in Iran.`,
+];
+/** Mumbai Attacks' two labels, for `side`, whose rival is `rival`. */
+const MUMBAI = (side: string, rival: string): readonly [string, string] => [
+  `If ${rival} says yes too, Escalation drops by 1. Either way, ${side} adds 2 influence in Pakistan.`,
+  `${side} spends 1 point on actions outside East and South Asia.`,
+];
+
 /** [card, answering side, the Yes label, the No label] */
 const ROWS: readonly (readonly [string, Side, string, string])[] = [
   ["e1-neu-001", "lio", HELPS("LIO"), "Nothing happens."],
@@ -82,6 +93,10 @@ const ROWS: readonly (readonly [string, Side, string, string])[] = [
     "LIO spends 3 points on one action, then SAE spends 1 point placing influence.",
     "LIO spends 2 points on one action.",
   ],
+  ["e2-neu-006", "lio", ...NATANZ("SAE")],
+  ["e2-neu-006", "sae", ...NATANZ("LIO")],
+  ["e2-neu-009", "lio", ...MUMBAI("LIO", "SAE")],
+  ["e2-neu-009", "sae", ...MUMBAI("SAE", "LIO")],
   [
     "e3-lio-015",
     "lio",

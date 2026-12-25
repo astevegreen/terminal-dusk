@@ -33,10 +33,31 @@ const card = (effect: Step[], rules: string, playerText: string): Texts => ({
  */
 const READ_AS: Readonly<Record<string, readonly [said: string, read: string]>> = {
   "e2-sae-012": ["LIO also loses 1 influence there", "LIO loses 1 influence there"],
+  "e2-neu-009": ["a side that sent one adds 2 influence there", "the side that sent one adds 2 influence there"],
 };
 const asRead = (c: (typeof FIRST_DECK_CARDS)[number]): Texts => {
   const [said, read] = READ_AS[c.id] ?? ["", ""];
   return { ...c, text: { ...c.text, playerText: c.text.playerText?.replace(said, read) } };
+};
+
+/**
+ * One card's approved sentences that say its changes under words of their own, which the check can't tie to a branch:
+ * Natanz Revealed's "Only SAE does:" and "Neither does:" (#1106). Each comes with the changes it says, and the card's
+ * own tests play each branch.
+ */
+const OWN_WORDS: Readonly<Record<string, { said: string; changes: Step[] }>> = {
+  "e2-neu-006": {
+    said: "Only SAE does: SAE adds 2 influence in Iran. Neither does: LIO adds 1 influence in Iran.",
+    changes: [add("sae", "iran", 2), add("lio", "iran", 1)],
+  },
+};
+
+/** Every fixed change of influence anywhere in `value` (a card's effect), in document order. */
+const changesIn = (value: unknown): unknown[] => {
+  if (value === null || typeof value !== "object") return [];
+  const op = (value as { op?: unknown }).op;
+  if (op === "addInfluence" || op === "removeInfluence") return [value];
+  return Object.values(value).flatMap(changesIn);
 };
 
 describe("the words of a fixed change of influence", () => {
@@ -47,7 +68,25 @@ describe("the words of a fixed change of influence", () => {
   });
 
   it("every card of the game says each change its effect makes, and no other", () => {
-    for (const c of FIRST_DECK_CARDS) expect(wrongFixed(asRead(c)), c.id).toEqual([]);
+    for (const c of FIRST_DECK_CARDS) {
+      const own = OWN_WORDS[c.id];
+      if (own === undefined) {
+        expect(wrongFixed(asRead(c)), c.id).toEqual([]);
+        continue;
+      }
+      // Without its approved sentences, only their changes are missing: no other claim passes.
+      const rest = { ...c, text: { ...c.text, playerText: c.text.playerText?.replace(own.said, "") } };
+      const found = wrongFixed(rest).filter((wrong) => wrong !== "player: missing");
+      expect(found, c.id).toEqual([]);
+    }
+  });
+
+  it("the cards that say changes under words of their own say them whole, and make just those changes", () => {
+    for (const [id, { said, changes }] of Object.entries(OWN_WORDS)) {
+      const card = FIRST_DECK_CARDS.find((c) => c.id === id)!;
+      expect(card.text.playerText, id).toContain(said);
+      expect(changesIn(card.effect), id).toEqual(changes);
+    }
   });
 
   it("every era's event says each change its effect makes, in the words a player reads", () => {

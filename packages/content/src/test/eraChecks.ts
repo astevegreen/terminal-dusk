@@ -44,6 +44,8 @@ export const REMOVED_CARDS: readonly string[] = [
   "e2-lio-003",
   "e2-lio-005",
   "e2-lio-009", // Ana Montes Unmasked: out of the overhauled deck (#1106)
+  "e2-neu-004", // IPCC Report and Nobel 2007: out of the overhauled deck (#1106)
+  "e2-neu-008", // Sovereign Wealth Funds: out of the overhauled deck (#1106)
   "e2-sae-002", // Curveball: Invasion of Iraq takes over its gamble (#1106)
   "e2-sae-006",
   "e2-sae-009",
@@ -77,6 +79,8 @@ export const ADDED_CARDS: readonly string[] = [
   "e2-sae-014", // Russia-Georgia War
   "e2-sae-015", // China Goes to Africa
   "e2-lio-015", // Colour Revolutions
+  "e2-neu-009", // Mumbai Attacks
+  "e2-neu-010", // Mexican Drug War
 ];
 
 /**
