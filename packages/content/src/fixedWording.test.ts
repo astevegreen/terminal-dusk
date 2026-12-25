@@ -34,9 +34,11 @@ const card = (effect: Step[], rules: string, playerText: string): Texts => ({
 const READ_AS: Readonly<Record<string, readonly [said: string, read: string]>> = {
   "e2-sae-012": ["LIO also loses 1 influence there", "LIO loses 1 influence there"],
   "e2-neu-009": ["a side that sent one adds 2 influence there", "the side that sent one adds 2 influence there"],
+  "e3-lio-010": ["Australia and loses 1 in France", "Australia. LIO loses 1 influence in France"],
   "e3-lio-016": ["Both sides lose 1 influence in Iraq", "Each side loses 1 influence in Iraq"],
   "e3-sae-013": ["towards SAE, and SAE adds 3 influence", "towards SAE. SAE adds 3 influence"],
   "e3-neu-008": ["on one action and loses 1 influence", "on one action. LIO loses 1 influence"],
+  "e3-neu-005": ["each in the United Kingdom and Italy", "each in United Kingdom and Italy"],
 };
 const asRead = (c: (typeof FIRST_DECK_CARDS)[number]): Texts => {
   const [said, read] = READ_AS[c.id] ?? ["", ""];

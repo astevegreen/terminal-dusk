@@ -59,12 +59,15 @@ export const REMOVED_CARDS: readonly string[] = [
   "e3-lio-012",
   "e3-sae-006",
   "e3-sae-007", // Rare Earth Squeeze: now the magnets in Tariff Shock (#1106)
+  "e3-sae-012", // Hypersonics on Parade: out of the overhauled deck (#1106)
   "e3-neu-006",
 ];
 
 /** Cards the owner added after the plan was numbered; each takes the next free number of its side. */
 export const ADDED_CARDS: readonly string[] = [
   "e3-neu-009", // October 7 and Gaza (deck-plan.md, Owner question 14)
+  "e3-sae-014", // South China Sea Islands (#1106)
+  "e3-sae-015", // Coups in the Sahel (#1106)
   // The owner added five LIO cards (deck-plan.md, Owner question 52):
   "e1-lio-014", // End of the Soviet Union
   "e2-lio-014", // Fall of the Taliban

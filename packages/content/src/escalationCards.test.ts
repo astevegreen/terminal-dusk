@@ -1,4 +1,4 @@
-// R18b (#345) and #1106: the twenty-two cards that move Escalation by 1 (map-and-points.md, "Cards that move it"), on top of
+// R18b (#345) and #1106: the twenty-one cards that move Escalation by 1 (map-and-points.md, "Cards that move it"), on top of
 // what each already does. Owner's answer to the placement question: P2 with B1. The move is the effect's last
 // step (P2), outside every choice and draw (B1); the only exception then was Test Ban Treaty, whose move is the last
 // step of the branch already decided, when both ratify. The new Era 2 cards (#1106) keep their approved order: ABM
@@ -13,7 +13,7 @@
 // spend; PEPFAR lowers it last, only when SAE joins the effort. The new Era 3 cards (#1106): Paris Agreement lowers it
 // first when LIO stays in, and October 7 and Gaza lowers it last when both sides press for a ceasefire. Full-Scale
 // Invasion raises it first; Annexation of Crimea no longer moves it. Iran Nuclear Deal lowers it first when LIO keeps
-// the deal.
+// the deal. Hypersonics on Parade has left the deck (#1106).
 import type { Step } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { FIRST_DECK_CARDS } from "./firstDeckRules.ts";
@@ -26,7 +26,6 @@ const RAISE = [
   "e2-sae-001", // Invasion of Iraq
   "e2-sae-007", // North Korean Nuclear Test
   "e3-sae-004", // Full-Scale Invasion (its first step)
-  "e3-sae-012", // Hypersonics on Parade
 ];
 const LOWER = [
   "e1-lio-002", // Budapest Memorandum
@@ -93,10 +92,10 @@ const effect = (id: string) => card(id).effect as readonly Step[];
 /** The cards whose move is the effect's last step. */
 const LAST = [...RAISE, ...LOWER].filter((id) => !IN_A_BRANCH.includes(id) && !(id in ELSEWHERE));
 
-describe("the twenty-two cards that move Escalation", () => {
-  it("are found in the deck: eight raise, twelve lower and two do either", () => {
+describe("the twenty-one cards that move Escalation", () => {
+  it("are found in the deck: seven raise, twelve lower and two do either", () => {
     for (const id of [...RAISE, ...LOWER, EITHER_WAY, ABM]) expect(card(id)).toBeDefined();
-    expect(RAISE).toHaveLength(8);
+    expect(RAISE).toHaveLength(7);
     expect(LOWER).toHaveLength(12);
   });
 

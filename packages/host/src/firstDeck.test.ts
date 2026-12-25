@@ -89,11 +89,11 @@ describe("the first deck as a game", () => {
     expect(era2?.cards.every((id) => id.startsWith("e2-"))).toBe(true);
     for (const id of era2?.cards ?? []) expect(deck).not.toContain(id);
   });
-  it("lets Era 3 enter on turn 6 with its 30 cards, and no future cards in the base game, none in the first pile", () => {
+  it("lets Era 3 enter on turn 6 with its 31 cards, and no future cards in the base game, none in the first pile", () => {
     const { eras, deck } = firstDeckConfig().setup;
     expect(eras?.map((e) => [e.era, e.turn, e.cards.length])).toEqual([
       ["era-2", 4, 29],
-      ["era-3", 6, 30],
+      ["era-3", 6, 31],
     ]);
     expect(eras?.find((e) => e.era === "era-3")?.cards.every((id) => id.startsWith("e3-"))).toBe(true);
     for (const id of (eras ?? []).flatMap((e) => e.cards)) expect(deck).not.toContain(id);
