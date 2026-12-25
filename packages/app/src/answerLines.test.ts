@@ -123,6 +123,18 @@ describe("answerLines: the nine cards that had a bare Yes and No", () => {
     expect(no("lio")).not.toContain("worth");
   });
 
+  // Chinese Anti-Satellite Test's debris costs both sides a point on each spend (#1106).
+  it("says what Article 5 Invoked's and Smartphones' spends are worth under the debris", () => {
+    const debris = { mod: { hook: "opsValue" as const, side: "both" as const, add: -1, min: 1 } };
+    const now = { modifiers: [debris], together: false };
+    const yes = (card: string) => answerLines(card, "sae", firstDeckCardRules(card), now)!.yes;
+    expect(yes("e2-lio-002")).toBe(
+      "Lower Escalation by 1, then SAE spends 1 point placing influence, then LIO spends 2 points (worth 1 now) on one action.",
+    );
+    // A spend of 1 is never worth less than 1.
+    expect(yes("e2-lio-008")).not.toContain("worth");
+  });
+
   it("leaves a spend at the turn's end as printed, since the modifiers may change before it", () => {
     const now = { modifiers: [{ mod: { hook: "opsValue" as const, side: "sae" as const, add: 1 } }], together: false };
     const lines = answerLines("e1-sae-010", "lio", firstDeckCardRules("e1-sae-010"), now)!;

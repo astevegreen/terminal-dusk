@@ -1,9 +1,10 @@
 // R18b (#345) and #1106: the eighteen cards that move Escalation by 1 (map-and-points.md, "Cards that move it"), on top of
 // what each already does. Owner's answer to the placement question: P2 with B1. The move is the effect's last
-// step (P2), outside every choice and draw (B1); the only exceptions are the two arms-control cards, whose move is
-// the last step of the branch already decided: Test Ban Treaty when both ratify, ABM Treaty Withdrawal when LIO
-// leaves the treaty. The new Era 1 cards (#1106) say where their move sits: Budapest Memorandum lowers it only when
-// SAE honours the assurances; Taiwan Strait Crisis raises it first; Korean Nuclear Crisis lowers it on a deal and
+// step (P2), outside every choice and draw (B1); the only exception then was Test Ban Treaty, whose move is the last
+// step of the branch already decided, when both ratify. The new Era 2 cards (#1106) keep their approved order: ABM
+// Treaty Withdrawal raises it first when LIO leaves and LIO played the card, and lowers it last when LIO stays;
+// Article 5 Invoked lowers it first when SAE offers help. The new Era 1 cards (#1106) say where their move sits:
+// Budapest Memorandum lowers it only when SAE honours the assurances; Taiwan Strait Crisis raises it first; Korean Nuclear Crisis lowers it on a deal and
 // raises it without one; Embassy Bombings records its tag after raising it; Desert Storm Coalition raises it before
 // its slowing of SAE; Second Chechen War raises it before its tag; Oslo Accords lowers it only when SAE does not back the spoilers.
 import type { Step } from "@terminal-dusk/engine";
@@ -15,10 +16,8 @@ const RAISE = [
   "e1-sae-004", // Second Chechen War (before its tag)
   "e1-sae-007", // Taiwan Strait Crisis (its first step)
   "e1-neu-011", // Embassy Bombings (before its tag)
-  "e2-lio-004", // ABM Treaty Withdrawal (only if LIO leaves the treaty)
   "e2-sae-001", // Invasion of Iraq
   "e2-sae-007", // North Korean Nuclear Test
-  "e2-sae-013", // Chinese Anti-Satellite Test
   "e3-sae-003", // Annexation of Crimea
   "e3-sae-004", // Full-Scale Invasion
   "e3-sae-012", // Hypersonics on Parade
@@ -27,12 +26,15 @@ const LOWER = [
   "e1-lio-002", // Budapest Memorandum
   "e1-lio-013", // Oslo Accords (only if SAE does not back the spoilers)
   "e1-neu-004", // Test Ban Treaty (only if both sides ratify)
+  "e2-lio-002", // Article 5 Invoked (only if SAE offers help, as that branch's first step)
   "e2-lio-006", // Libya Disarms
   "e2-lio-013", // India-US Nuclear Deal
   "e1-neu-009", // Srebrenica and Dayton
 ];
 /** Korean Nuclear Crisis moves it either way, one move in each answer; its own test below says where. */
 const EITHER_WAY = "e1-sae-014";
+/** ABM Treaty Withdrawal moves it either way too: up when LIO leaves its own card's treaty, down when LIO stays. */
+const ABM = "e2-lio-004";
 /** The cards whose move is a step of the whole effect but not the last one, by where that step stands. */
 const ELSEWHERE: Readonly<Record<string, number>> = {
   "e1-sae-004": -2,
@@ -40,8 +42,8 @@ const ELSEWHERE: Readonly<Record<string, number>> = {
   "e1-neu-011": -2,
   "e1-lio-006": -2,
 };
-/** The cards whose move is the last step of one branch, not of the whole effect; each has its own test below. */
-const IN_A_BRANCH = ["e1-lio-002", "e1-lio-013", "e1-neu-004", "e2-lio-004"];
+/** The cards whose move is a step of one branch, not of the whole effect; each has its own test below. */
+const IN_A_BRANCH = ["e1-lio-002", "e1-lio-013", "e1-neu-004", "e2-lio-002"];
 
 /** Every escalate step in a block, at any depth: in if branches, forEach bodies and trigger reactions too. */
 function escalates(steps: readonly Step[]): Step[] {
@@ -66,10 +68,10 @@ const effect = (id: string) => card(id).effect as readonly Step[];
 const LAST = [...RAISE, ...LOWER].filter((id) => !IN_A_BRANCH.includes(id) && !(id in ELSEWHERE));
 
 describe("the eighteen cards that move Escalation", () => {
-  it("are found in the deck: eleven raise, six lower and one does either", () => {
-    for (const id of [...RAISE, ...LOWER, EITHER_WAY]) expect(card(id)).toBeDefined();
-    expect(RAISE).toHaveLength(11);
-    expect(LOWER).toHaveLength(6);
+  it("are found in the deck: nine raise, seven lower and two do either", () => {
+    for (const id of [...RAISE, ...LOWER, EITHER_WAY, ABM]) expect(card(id)).toBeDefined();
+    expect(RAISE).toHaveLength(9);
+    expect(LOWER).toHaveLength(7);
   });
 
   it("each has exactly one escalate step: by 1 for a raise, by -1 for a lower", () => {
@@ -79,7 +81,7 @@ describe("the eighteen cards that move Escalation", () => {
 
   it("no other card moves Escalation", () => {
     const moving = FIRST_DECK_CARDS.filter((c) => escalates(c.effect as readonly Step[]).length > 0).map((c) => c.id);
-    expect([...moving].sort()).toEqual([...RAISE, ...LOWER, EITHER_WAY].sort());
+    expect([...moving].sort()).toEqual([...RAISE, ...LOWER, EITHER_WAY, ABM].sort());
   });
 
   it("P2 with B1: the move is the effect's last step, outside every choice and draw", () => {
@@ -128,10 +130,34 @@ describe("the eighteen cards that move Escalation", () => {
     expect(card("e1-lio-013").text.rules).toMatch(/if no, lower Escalation by 1\.$/);
   });
 
-  it("ABM Treaty Withdrawal raises it as the last step of its leave-the-treaty branch only", () => {
-    const [, leaves] = effect("e2-lio-004");
-    if (leaves?.op !== "if") throw new Error("ABM Treaty Withdrawal's second step should be an if.");
-    expect(leaves.then.at(-1)).toEqual({ op: "escalate", by: 1 });
+  it("ABM Treaty Withdrawal raises it first for LIO's own card when LIO leaves, and lowers it last when LIO stays", () => {
+    const answered = effect(ABM).at(-1);
+    if (answered?.op !== "if") throw new Error("ABM Treaty Withdrawal's last step should be an if.");
+    expect(escalates(effect(ABM))).toEqual([
+      { op: "escalate", by: 1 },
+      { op: "escalate", by: -1 },
+    ]);
+    expect(answered.then[0]).toEqual({
+      op: "if",
+      cond: { op: "playedBy", side: "lio" },
+      then: [{ op: "escalate", by: 1 }],
+    });
+    expect(answered.else?.at(-1)).toEqual({ op: "escalate", by: -1 });
+  });
+
+  it("ABM Treaty Withdrawal says each move under its own answer in its rules text", () => {
+    const rules = card(ABM).text.rules;
+    expect(rules).toMatch(
+      /If yes, raise Escalation by 1 if LIO played this card, [^;]*; if no, [^.]*, then lower Escalation by 1\.$/,
+    );
+    expect(rules.match(/Escalation/g)).toHaveLength(2);
+  });
+
+  it("Article 5 Invoked lowers it as the first step of its offer-help branch only", () => {
+    const offers = effect("e2-lio-002").at(-1);
+    if (offers?.op !== "if") throw new Error("Article 5 Invoked's last step should be an if.");
+    expect(offers.then[0]).toEqual({ op: "escalate", by: -1 });
+    expect(card("e2-lio-002").text.rules).toContain("If yes, lower Escalation by 1, then ");
   });
 
   it("each says its move in its rules text, once: Raise or Lower Escalation by 1", () => {

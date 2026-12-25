@@ -62,6 +62,36 @@ describe("splitYesNo", () => {
   });
 });
 
+/** [card, the Yes line, the No line]: the Era 2 cards of the overhaul that ask one side (#1106). */
+const ERA_2_LINES: readonly (readonly [string, string, string])[] = [
+  [
+    "e2-lio-002",
+    "Lower Escalation by 1, then SAE spends 1 point placing influence, then LIO spends 2 points on one action.",
+    "LIO spends 1 point on actions.",
+  ],
+  [
+    "e2-lio-004",
+    "Raise Escalation by 1 if LIO played this card, then LIO spends 3 points on one action, then at the end of this turn, SAE spends 1 point placing influence.",
+    "LIO spends 2 points on one action, then lower Escalation by 1.",
+  ],
+  [
+    "e2-lio-008",
+    "SAE's hand is shown to LIO, then LIO spends 1 point on actions, then SAE spends 1 point on actions.",
+    "Nothing happens.",
+  ],
+  [
+    "e2-sae-005",
+    "For the rest of this turn, each spend by SAE is worth 1 less (never below 1).",
+    "LIO spends 1 point placing influence.",
+  ],
+];
+
+describe("the two lines of the new Era 2 cards", () => {
+  it.each(ERA_2_LINES)("%s shows its rules text's own words under Yes and No", (card, yes, no) => {
+    expect(splitYesNo(firstDeckCardRules(card))).toEqual({ yes, no });
+  });
+});
+
 describe("every yes/no card of the first deck", () => {
   it("splits into two lines, or is on the fallback list the pull request names", () => {
     const unsplit = firstDeckQuestionCards.filter((id) => splitYesNo(firstDeckCardRules(id)) === undefined);

@@ -235,8 +235,12 @@ describe("the cards' player text (#917)", () => {
   });
 
   // Srebrenica and Dayton does the same for whoever plays it, in the words the owner approved (#1106): "Then the side
-  // that plays this brokers the peace". No other card may use them in place of "when X plays this".
-  const BY_ITS_PLAYER: Readonly<Record<string, string>> = { "e1-neu-009": "the side that plays this" };
+  // that plays this brokers the peace". ABM Treaty Withdrawal's approved words put the condition after the one step it
+  // holds back: "Escalation rises by 1 if LIO plays this". No other card may use such words for "when X plays this".
+  const BY_ITS_PLAYER: Readonly<Record<string, string>> = {
+    "e1-neu-009": "the side that plays this",
+    "e2-lio-004": "Yes: Escalation rises by 1 if LIO plays this, ",
+  };
   it("says 'when X plays this' for a card that depends on who played it, never 'If X played this card'", () => {
     for (const card of DONE) {
       // A playedBy branch, not a trigger's filter ("after each later card LIO plays this turn").
@@ -260,6 +264,11 @@ describe("the cards' player text (#917)", () => {
     }
   });
 
+  // ABM Treaty Withdrawal's condition trails its own step, so what follows it is plainly for either player: its
+  // approved words name LIO's points right after, with no "Whoever plays this,".
+  const AFTER_A_TRAILING_CONDITION: Readonly<Record<string, string>> = {
+    "e2-lio-004": "if LIO plays this, LIO gets 3 points to use on one action",
+  };
   // A step after a draw's or a one-side choice's branches happens whatever the result, so it must not read as part of
   // the last branch (the reviewer, #932 and era 2): "Whatever the draw, ..." / "Either way, ...".
   it("says 'Whatever the draw,' or 'Either way,' for a step that follows a draw's or a choice's branches", () => {
@@ -288,7 +297,7 @@ describe("the cards' player text (#917)", () => {
           if (cond.op === "yes" && cond.side === undefined) expect(text(card), card.id).toContain("Either way,");
           // agy on #934: after "When SAE plays this: ...", a step for either player says "Whoever plays this, ...".
           if (cond.op === "playedBy" && step.else === undefined) {
-            expect(text(card), card.id).toContain("Whoever plays this,");
+            expect(text(card), card.id).toContain(AFTER_A_TRAILING_CONDITION[card.id] ?? "Whoever plays this,");
           }
         });
       }
