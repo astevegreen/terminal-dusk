@@ -9,7 +9,7 @@
     }
   },
   "games": 2,
-  "averageAnswers": 31.5,
+  "averageAnswers": 30.5,
   "noWinner": true,
   "sides": {
     "lio": {
@@ -258,8 +258,8 @@
       },
       "sae": {
         "picks": 0,
-        "event": 1,
-        "points": 0,
+        "event": 0,
+        "points": 1,
         "gamesPlayedIn": 1,
         "winShare": 0
       }
@@ -378,9 +378,9 @@
       "lio": {
         "picks": 0,
         "event": 0,
-        "points": 1,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "points": 0,
+        "gamesPlayedIn": 0,
+        "winShare": null
       },
       "sae": {
         "picks": 0,
@@ -485,10 +485,10 @@
       "name": "Kyoto Protocol 1997",
       "lio": {
         "picks": 0,
-        "event": 0,
+        "event": 1,
         "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "gamesPlayedIn": 1,
+        "winShare": 0
       },
       "sae": {
         "picks": 0,
@@ -799,9 +799,9 @@
       "sae": {
         "picks": 0,
         "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "points": 1,
+        "gamesPlayedIn": 1,
+        "winShare": 0
       }
     },
     {
@@ -985,24 +985,6 @@
       }
     },
     {
-      "id": "e2-neu-004",
-      "name": "IPCC Report and Nobel 2007",
-      "lio": {
-        "picks": 0,
-        "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
-      },
-      "sae": {
-        "picks": 0,
-        "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
-      }
-    },
-    {
       "id": "e2-neu-005",
       "name": "Oil at $147 2008",
       "lio": {
@@ -1022,7 +1004,7 @@
     },
     {
       "id": "e2-neu-006",
-      "name": "Natanz Revealed",
+      "name": "Natanz Revealed 2002",
       "lio": {
         "picks": 0,
         "event": 0,
@@ -1040,7 +1022,7 @@
     },
     {
       "id": "e2-neu-007",
-      "name": "Kosovo Declares Independence",
+      "name": "Kosovo Declares Independence 2008",
       "lio": {
         "picks": 0,
         "event": 0,
@@ -1057,8 +1039,8 @@
       }
     },
     {
-      "id": "e2-neu-008",
-      "name": "Sovereign Wealth Funds",
+      "id": "e2-neu-009",
+      "name": "Mumbai Attacks 2008",
       "lio": {
         "picks": 0,
         "event": 0,
@@ -1068,10 +1050,28 @@
       },
       "sae": {
         "picks": 0,
-        "event": 1,
+        "event": 0,
         "points": 0,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "gamesPlayedIn": 0,
+        "winShare": null
+      }
+    },
+    {
+      "id": "e2-neu-010",
+      "name": "Mexican Drug War 2006",
+      "lio": {
+        "picks": 0,
+        "event": 0,
+        "points": 0,
+        "gamesPlayedIn": 0,
+        "winShare": null
+      },
+      "sae": {
+        "picks": 0,
+        "event": 0,
+        "points": 0,
+        "gamesPlayedIn": 0,
+        "winShare": null
       }
     },
     {
@@ -1669,7 +1669,7 @@
     ],
     "rivalCards": {
       "lio": {
-        "points": 1,
+        "points": 0.5,
         "picks": 1.5
       },
       "sae": {
