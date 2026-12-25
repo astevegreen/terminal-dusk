@@ -44,6 +44,17 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   of #1256. The one read closely (seed 69) was SAE's last play of the turn with Escalation at 5. Find what it fears from
   placing instead (`attemptValue`, `packages/ai/src/medium.ts`); the menus come from `techMenus` in `techRace.test.ts`,
   whose own test says "never" and holds only for its four games. [24 Dec 2026, #1256]
+- Medium's and Hard's look at what a card's event does (#1273) has known gaps on a side's last play of the turn: it
+  doesn't count a loss still to come, gives no credit for an intervention that wins a few answers later, and can rank a
+  likely win now above a sure win later. Crises are also priced unevenly: a side's own draw is charged twice, and a
+  crisis that the rival may choose is charged 1.5 times. [24 Dec 2026, #1273]
+- Tests missing for that look (#1273): a tech race attempt over every number, a reaction valued with its own card's
+  rule change, the rival's possible crisis, a prepared answer that the rules refuse, and a realignment or tech race
+  attempt on the last play. [24 Dec 2026, #1273]
+- Balance numbers measured before a81aaaf5 (#1273) can't be compared with newer ones, as both AI levels play
+  differently since. Say which side of it a run is on. [24 Dec 2026, #1273]
+- The rules fingerprint in the ruleset id (`packages/engine/src/engineVersion.ts`) caught 21 of 23 deliberate rule
+  changes; it could cover more, such as crisis status and abilities. [24 Dec 2026, audit of #1276]
 
 ## App, host and server
 
@@ -123,6 +134,21 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - The Full Game offer (`FullGameOffer.tsx`) says the game is owned once it is, but its screen stays open, and between
   paying and the purchase arriving its buy button can be pressed again. [23 Dec 2026, playtest round 4]
 - `migrations/graphql.test.ts` only proves "no data" while the pg_graphql extension is off (as on the stack today); if the extension is ever enabled, add a function (RPC) field to its query and mutation and make it fail while the extension is unexpectedly on. [11 Dec 2026, #1057]
+- On a desktop, a card with a 3:4 picture is taller for 79 of the 96 cards when opened from the hand, by up to 71 px
+  (`packages/app/src/game/cardFace.css`). Fix it before the first pictures ship. [24 Dec 2026, #1269]
+- Two faces of the same card on screen at once share the open state of History and Full rules (they share a
+  `name`, `packages/app/src/game/cardFace.tsx`). [24 Dec 2026, #1269]
+- A future `builtin` card would get no Escalation or Lasting badge, because those two are read from the declarative steps
+  (`packages/host/src/cardDetails.ts`). No such card exists today. [24 Dec 2026, #1269]
+- The "update required" check that `docs/architecture.md` describes (each build asks the server on start whether its
+  ruleset is still supported) isn't built. [24 Dec 2026, #1283]
+- A finished match with no stored replay can't have one rebuilt once the ruleset id has changed. [24 Dec 2026, #1283]
+- "Releasing a rules change" in `docs/workflow.md` has no written commands for deploying the migrations and the
+  functions, as there is no hosted project yet. Write them when there is one, and check then that a new match gets the
+  new ruleset id. [24 Dec 2026, reviewer on #1283]
+- `packages/server/scripts/end-old-matches.mjs` reads the address and the key separately, each with a fallback name, so
+  it can pair one project's address with another's key when only one `SUPABASE_*` variable is set. It prints the project
+  first; refuse a mixed pair. [24 Dec 2026, audit of #1283]
 
 ## Tests and tooling
 
@@ -171,3 +197,13 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   audits (`tools/gemini/gemini-api.mjs`, `apiPrompt` and `apiFor`). Each is a choice the code comments explain; a PR
   touching a rail waits for a local run (`retry`), and a high-risk one gets a second reviewer. [7 Nov 2026, reviewer
   on #538]
+- Card face fit tests missing (`packages/app/e2e/cardFace.e2e.ts`): History open in the revealed-hand panel, the large
+  played card with badges that wrap, and the hand chips' icons in the Discard and Removed sheets and the revealed hand.
+  [24 Dec 2026, #1269]
+- No test reads the play counter on a drawn game screen in the test game with hands of 6. [24 Dec 2026, #1267]
+- `tools/balance/hand.test.mjs` miscounts lead cards if a lead card's event forces a discard before the first play, and
+  checks only that a side has at least 3 plays, never more than allowed. [24 Dec 2026, #1267]
+- `packages/server/src/ratings.test.ts` and `replayHandler.test.ts` check a match voided by account deletion, not one
+  voided by a rules change (`rulesChanged`). [24 Dec 2026, audit of #1283]
+- `packages/app/e2e/tutorial.e2e.ts:194` failed once in CI and passed when repeated; the cause wasn't looked for.
+  [24 Dec 2026, #1280]
