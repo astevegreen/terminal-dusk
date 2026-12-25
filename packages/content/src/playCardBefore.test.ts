@@ -9,8 +9,10 @@ describe("playCard with cards played before the card under test", () => {
     expect(playCard("e2-neu-007", { before: ["e1-lio-010"] })).toEqual(playCard("e2-neu-007"));
   });
 
+  // Rwandan Genocide asks both sides whether to send help, and only a side that helps counts less (#1106).
+  const yes = { lio: true, sae: true };
   it("lets the card under test read a lasting tag the earlier card recorded", () => {
-    expect(playCard("e1-neu-001", { before: ["e1-sae-001"] }).slice(0, 2)).toEqual([
+    expect(playCard("e1-neu-001", { before: ["e1-sae-001"], yes }).slice(0, 2)).toEqual([
       "mod:lio:-2:min1",
       "mod:sae:-1:min1",
     ]);
@@ -18,6 +20,7 @@ describe("playCard with cards played before the card under test", () => {
 
   it("plays several earlier cards, one per turn, each with its own answers", () => {
     const story = playCard("e1-neu-001", {
+      yes,
       before: [{ card: "e1-lio-002", yes: { sae: false } }, "e1-sae-001"],
     });
     expect(story.slice(0, 2)).toEqual(["mod:lio:-2:min1", "mod:sae:-1:min1"]);
@@ -29,6 +32,6 @@ describe("playCard with cards played before the card under test", () => {
   });
 
   it("without earlier cards, a card that reads a tag plays as if the tag was never recorded", () => {
-    expect(playCard("e1-neu-001").slice(0, 1)).toEqual(["mod:both:-1:min1"]);
+    expect(playCard("e1-neu-001", { yes }).slice(0, 2)).toEqual(["mod:lio:-1:min1", "mod:sae:-1:min1"]);
   });
 });

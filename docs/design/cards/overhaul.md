@@ -7,8 +7,8 @@ The eleven answers and the roster below were decided by the owner on 24 December
 **Being built, a batch at a time.** [deck-plan.md](deck-plan.md) and the era files describe the cards as they play today.
 Each era's file changes card by card, as the new cards are built.
 
-**Era 1 is approved** (owner, 24 Dec 2026): its 29 cards are in [overhaul-era-1.md](overhaul-era-1.md), or in
-[era-1.md](era-1.md) once built.
+**Era 1 is approved and built** (owner, 24 Dec 2026): its 29 cards are in [era-1.md](era-1.md), and the approval and
+points tally in [overhaul-era-1.md](overhaul-era-1.md).
 
 **Era 2 is approved** (owner, 24 Dec 2026): its 29 cards, and September 11 as the event that starts the era, are in
 [overhaul-era-2.md](overhaul-era-2.md).

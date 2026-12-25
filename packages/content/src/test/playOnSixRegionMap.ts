@@ -6,6 +6,7 @@ import type { Answer, AnswerValue, CardDef, CardId, GameEvent, Ruleset, Side } f
 import { describe, expect, it } from "vitest";
 import { cardSchema } from "../../schema/card.ts";
 import { cardDef } from "../era1.ts";
+import { FIRST_DECK_CARDS } from "../firstDeckRules.ts";
 import { scenarioSetup } from "../scenario.ts";
 import { SIX_REGION_MAP_SCENARIO } from "../sixRegionMapScenario.ts";
 import { storyLines } from "./describeCard.ts";
@@ -44,7 +45,9 @@ function start(def: CardDef, options: SixRegionOptions, holder: Side) {
     card.affiliation === "sae" && options.saeOps ? { ...card, ops: options.saeOps } : card,
   );
   const deck = [1, 2].map((n) => ({ ...filler("lio", n), id: `deck-${n}`, affiliation: "neutral" as const }));
-  const ruleset: Ruleset = { id: "card-test", cards: [...fill, ...deck, def] };
+  // The real cards are in the ruleset too, held by nobody: the engine refuses a card that reads a lasting tag no card sets.
+  const others = FIRST_DECK_CARDS.filter((card) => card.id !== def.id).map(cardDef);
+  const ruleset: Ruleset = { id: "card-test", cards: [...fill, ...deck, ...others, def] };
   const handOf = (side: Side): CardId[] => [
     ...fill.filter((card) => card.affiliation === side).map((card) => card.id),
     ...(holder === side ? [def.id] : []),

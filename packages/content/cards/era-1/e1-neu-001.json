@@ -4,59 +4,54 @@
   "ops": 2,
   "affiliation": "neutral",
   "effect": [
+    { "op": "choose", "who": "both", "decision": { "kind": "yesNo" }, "bind": "v" },
     {
       "op": "if",
-      "cond": {
-        "op": "has",
-        "marker": "intervention fatigue"
-      },
+      "cond": { "op": "yes", "var": "v", "side": "lio" },
       "then": [
+        { "op": "addInfluence", "side": "lio", "country": "rwanda", "amount": 1 },
         {
-          "op": "modifier",
-          "mod": {
-            "hook": "opsValue",
-            "side": "lio",
-            "add": -2,
-            "min": 1
-          },
-          "duration": {
-            "kind": "turnEnd"
-          }
-        },
-        {
-          "op": "modifier",
-          "mod": {
-            "hook": "opsValue",
-            "side": "sae",
-            "add": -1,
-            "min": 1
-          },
-          "duration": {
-            "kind": "turnEnd"
-          }
+          "op": "if",
+          "cond": { "op": "has", "marker": "intervention fatigue" },
+          "then": [
+            {
+              "op": "modifier",
+              "mod": { "hook": "opsValue", "side": "lio", "add": -2, "min": 1 },
+              "duration": { "kind": "turnEnd" }
+            }
+          ],
+          "else": [
+            {
+              "op": "modifier",
+              "mod": { "hook": "opsValue", "side": "lio", "add": -1, "min": 1 },
+              "duration": { "kind": "turnEnd" }
+            }
+          ]
         }
-      ],
-      "else": [
+      ]
+    },
+    {
+      "op": "if",
+      "cond": { "op": "yes", "var": "v", "side": "sae" },
+      "then": [
+        { "op": "addInfluence", "side": "sae", "country": "rwanda", "amount": 1 },
         {
           "op": "modifier",
-          "mod": {
-            "hook": "opsValue",
-            "side": "both",
-            "add": -1,
-            "min": 1
-          },
-          "duration": {
-            "kind": "turnEnd"
-          }
+          "mod": { "hook": "opsValue", "side": "sae", "add": -1, "min": 1 },
+          "duration": { "kind": "turnEnd" }
         }
       ]
     }
   ],
   "text": {
-    "name": "Rwandan Genocide",
-    "rules": "If Intervention fatigue is lasting, for the rest of this turn, each spend by LIO is worth 2 less and each spend by SAE is worth 1 less (never below 1); otherwise, for the rest of this turn, each spend by either side is worth 1 less (never below 1).",
-    "playerText": "Each side gets 1 point fewer each time it spends points this turn (never below 1). If Intervention fatigue is lasting, LIO gets 2 points fewer each time instead.",
-    "history": "Between April and July 1994 an estimated 500,000 to 800,000 people, mostly Tutsi, were killed in Rwanda; the radio station RTLM, broadcasting from July 1993, incited the killings.",
+    "name": "Rwandan Genocide 1994",
+    "rules": "Each side chooses: Send help? If LIO says yes, (add 1 LIO influence in Rwanda; then, if Intervention fatigue is lasting, for the rest of this turn, each spend by LIO is worth 2 less (never below 1); otherwise, for the rest of this turn, each spend by LIO is worth 1 less (never below 1)). If SAE says yes, add 1 SAE influence in Rwanda, then for the rest of this turn, each spend by SAE is worth 1 less (never below 1).",
+    "playerText": "Both sides secretly choose whether to send help. Help: that side adds 1 influence in Rwanda, then gets 1 point fewer each time it spends points this turn (never below 1). If Intervention fatigue is lasting and LIO helps, LIO gets 2 points fewer each time instead.",
+    "answers": {
+      "yes": "{side} adds 1 influence in Rwanda, then each of its spends is worth 1 less this turn (never below 1). If Intervention fatigue is lasting and LIO says yes, LIO's are worth 2 less instead.",
+      "no": "Nothing happens."
+    },
+    "history": "Between April and July 1994 an estimated 500,000 to 800,000 people, mostly Tutsi, were murdered in Rwanda, urged on by the radio station RTLM. In April the UN cut its force there from about 2,500 troops to 270.",
     "art": "art/e1-neu-001"
   }
 }

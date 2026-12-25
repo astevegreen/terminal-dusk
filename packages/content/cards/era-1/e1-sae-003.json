@@ -4,35 +4,27 @@
   "ops": 2,
   "affiliation": "sae",
   "effect": [
+    { "op": "spendPoints", "side": "sae", "amount": 2 },
+    { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
     {
-      "op": "spendPoints",
-      "side": "sae",
-      "amount": 1
-    },
-    {
-      "op": "trigger",
-      "hook": "cardPlayed",
-      "filter": {
-        "op": "playedBy",
-        "side": "lio"
-      },
-      "do": [
+      "op": "if",
+      "cond": { "op": "yes", "var": "v" },
+      "then": [
+        { "op": "spendPoints", "side": "lio", "amount": 2 },
         {
-          "op": "spendPoints",
-          "side": "sae",
-          "amount": 1
+          "op": "trigger",
+          "hook": "turnEnd",
+          "do": [{ "op": "spendPoints", "side": "sae", "amount": 3 }],
+          "duration": { "kind": "turnEnd" }
         }
-      ],
-      "duration": {
-        "kind": "turnEnd"
-      }
+      ]
     }
   ],
   "text": {
-    "name": "Golden Shield",
-    "rules": "SAE spends 1 point on actions. After each later card LIO plays this turn, SAE spends 1 point on actions.",
-    "playerText": "SAE gets 1 point to use now, and 1 more point to use after each later card LIO plays this turn.",
-    "history": "China's Ministry of Public Security launched the Golden Shield project in 1998; the filtering and surveillance system, widely known as the Great Firewall, was operational by 2003.",
+    "name": "Golden Shield 1998",
+    "rules": "SAE spends 2 points on one action. LIO chooses: Sell the equipment? If yes, LIO spends 2 points on one action, then at the end of this turn, SAE spends 3 points placing influence; if no, nothing happens.",
+    "playerText": "SAE gets 2 points to use on one action. Then LIO chooses whether to sell the equipment. Yes: LIO gets 2 points to use on one action, and at the end of the turn, SAE gets 3 points for placing influence. No: nothing more happens.",
+    "history": "China's Ministry of Public Security launched the Golden Shield surveillance project in 1998, with some equipment bought from Western companies. It is closely linked with the Great Firewall, which blocks foreign websites.",
     "art": "art/e1-sae-003"
   }
 }

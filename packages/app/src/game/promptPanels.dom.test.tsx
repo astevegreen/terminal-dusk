@@ -101,7 +101,7 @@ describe("the lead cards and the card in play are never open together (#1091)", 
 });
 
 describe("a spend a trigger gives is titled with the card that set the trigger up (#1094)", () => {
-  /** Golden Shield (t3) set the trigger; the rival's t9, just played, is in play. */
+  /** A card like Golden Shield (t3) set the trigger; the rival's t9, just played, is in play. */
   const program = (source: CardId) => ({ kind: "program", steps: [], next: 0, vars: [], source }) as never;
 
   it("titles the panel with the trigger's card, not the card just played", async () => {

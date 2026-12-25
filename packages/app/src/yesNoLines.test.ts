@@ -11,6 +11,7 @@ const CHIP_CHOKEPOINT =
  * cards that ask both sides, the cards with only a "yes" part, and any whose lines pass the length cap (none now: the longest fits at both sizes).
  */
 export const FALLBACK_CARDS: readonly string[] = [
+  "e1-neu-001",
   "e1-neu-002",
   "e1-neu-004",
   "e1-neu-008",

@@ -294,13 +294,18 @@ describe("the cards' player text (#917)", () => {
 
   // A card that asks both sides names its spender by role ("that side", "its rival", "each side", "the side that
   // refused"), never as LIO or SAE: its effect must spend for both sides, and its text must not name one side a spender.
+  // Rwandan Genocide asks both sides and gives neither points (#1106): each side that helps adds influence.
+  const ASKS_BOTH_NO_POINTS: readonly string[] = ["e1-neu-001"];
+  const LARGER_SWING = /\b(?:LIO|SAE) gets \d+ points fewer each time instead/g;
   it("names the spenders of a card that asks both sides by role, and its effect makes both sides spend", () => {
     const ROLE = /that side|its rival|each side|the other|the side that|\ba backer\b|\bit gets/;
     for (const card of DONE.filter((c) => stepsOf(c, "choose").some((step) => step.who === "both"))) {
       const spenders = new Set(stepsOf(card, "spendPoints").map((step) => step.side));
-      expect([...spenders].sort(), card.id).toEqual(["lio", "sae"]);
+      expect([...spenders].sort(), card.id).toEqual(ASKS_BOTH_NO_POINTS.includes(card.id) ? [] : ["lio", "sae"]);
       expect(text(card), card.id).toMatch(ROLE);
-      expect(text(card), card.id).not.toMatch(/\b(?:LIO|SAE)(?:, then (?:LIO|SAE),)? gets\b/);
+      // Without points to give, such a card names LIO only for its larger swing, "LIO gets 2 points fewer ... instead".
+      const said = ASKS_BOTH_NO_POINTS.includes(card.id) ? text(card).replace(LARGER_SWING, "") : text(card);
+      expect(said, card.id).not.toMatch(/\b(?:LIO|SAE)(?:, then (?:LIO|SAE),)? gets\b/);
     }
   });
 
