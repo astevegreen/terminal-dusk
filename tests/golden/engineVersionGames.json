@@ -1842,29 +1842,14 @@
       "ops": 3,
       "affiliation": "sae",
       "effect": [
+        { "op": "addInfluence", "side": "sae", "country": "kazakhstan", "amount": 1 },
         {
-          "op": "if",
-          "cond": { "op": "playedBy", "side": "lio" },
-          "then": [{ "op": "spendPoints", "side": "sae", "amount": 2 }],
-          "else": [{ "op": "spendPoints", "side": "sae", "amount": 3 }]
-        },
-        { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
-        {
-          "op": "if",
-          "cond": { "op": "yes", "var": "v" },
-          "then": [
-            {
-              "op": "modifier",
-              "mod": { "hook": "opsValue", "side": "lio", "add": -1, "min": 1 },
-              "duration": { "kind": "turnEnd" }
-            },
-            {
-              "op": "trigger",
-              "hook": "turnEnd",
-              "do": [{ "op": "spendPoints", "side": "lio", "amount": 1 }],
-              "duration": { "kind": "turnEnd" }
-            }
-          ]
+          "op": "spendPoints",
+          "side": "sae",
+          "amount": 2,
+          "placeOnly": true,
+          "oncePerCountry": true,
+          "flatCost": true
         }
       ]
     },
