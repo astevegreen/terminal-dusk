@@ -20,8 +20,8 @@ const desertStorm: ActiveModifier = {
 /** The countries of the map's view whose tap target's middle lies inside a lasting chip or the folded tab. */
 const underFoot = (page: Page): Promise<string[]> =>
   page.evaluate(() => {
-    const covers = [...document.querySelectorAll(".lasting-chip, .game-played-tab")].map((c) =>
-      c.getBoundingClientRect(),
+    const covers = [...document.querySelectorAll(".lasting-chips > li:not([data-out]) > *, .game-played-tab")].map(
+      (c) => c.getBoundingClientRect(),
     );
     const view = document.querySelector(".dm-view")!.getBoundingClientRect();
     return [...document.querySelectorAll<HTMLElement>(".dm-marker")].flatMap((marker) => {

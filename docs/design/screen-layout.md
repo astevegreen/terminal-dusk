@@ -194,6 +194,7 @@ in brackets.
 | Region labels   | on the map, at "Whole map" only                                                                                                                       | small                              | the region's name, each side's level as one to three pips and its points now; "closed" when Escalation shuts it                                                                                       |
 | Region header   | under the strip, zoomed in, not scoring                                                                                                               | 42 px tall (50)                    | arrows to the previous and next region, the region's name, both sides' standing, closed or not                                                                                                        |
 | Map tools       | floating, top-left corner of the map                                                                                                                  | 44 px buttons                      | Whole map, List                                                                                                                                                                                       |
+| Lasting chips   | on a phone in a row of its own above the map, at the right; on a large screen in the map's bottom left corner                                         | one row, 44 px tall                | a small chip for each card change or lasting marker in force, a tap opens its card; what does not fit is behind "+N more", which lists every change                                                   |
 | Country plaque  | on the country, wherever plaques fit                                                                                                                  | 60x44 (62x36)                      | name, stability, LIO and SAE influence, a battleground mark, the controller's colour along the top                                                                                                    |
 | Country badge   | on the country, where plaques would overlap                                                                                                           | 26x17, 44 px to tap                | net influence: filled when controlled, outlined when only ahead, "=" when tied, a dot when empty; a battleground ring                                                                                 |
 | Country details | beside a tapped country                                                                                                                               | 230 px wide                        | the country in words: region, stability, battleground, both influences, who controls it                                                                                                               |
@@ -333,11 +334,19 @@ Claude's choices, not the owner's words (Decision (architect) on #885):
   last recap in place, and it is told under the card's name ("Oslo Accords' event: Poland +1.") only beside a
   move of the rival's own (its lead card, or its next card). Where nothing tells which card did something, the recap names none ("For SAE: Poland +1."). On a phone it
   stands in the empty strip at the map's left, under the map tools, and scrolls inside itself when long: it covers no
-  country or details box and takes no height from the map. In the list view, beside the chips' row under a yes/no's card (one line high, scrolling), or with the folded card, the answers and
-  the lasting chips all showing, it stands in the chips' row instead. On a large screen it stands in the map's top right corner beside the map tools.
+  country or details box and takes no height from the map. In the list view, beside the chips' row under a yes/no's card, or with the folded card, the answers and
+  the lasting chips all showing, it stands in the chips' row instead, one line high and scrolling while any chip shows. On a large screen it stands in the map's top right corner beside the map tools.
 - Several of the rival's moves before you answer are told in one recap, their lines in the order they happened: its
   lead card that resolves just before yours, or reactions at a turn's end, then what it does next. "Show again" plays
   them all, and lines you have tapped away do not come back with a later move (Decision (architect), #1106).
+- The lasting chips stay in one row at every size, and "+N more" at its end counts those that don't fit (owner, 25 Dec
+  2026, in chat: "1 and 1", the first "1" being the option of one row, then "+N more"). So a change in force can be out of
+  sight until "+N more" is tapped; before, the chips wrapped into more rows, which squeezed the map on a phone and covered
+  countries on a large screen. What fits is measured, and no name is cut. Kept in the row first is the chip whose card is
+  firing, ending or being set, then the modifiers, the waiting reactions and the lasting markers, the newest first; the
+  order on screen doesn't change. "+N more" opens a list of every change beside the row, and the game goes on around it:
+  it closes on a second tap, Close, a tap outside, Escape, a new decision, or when everything fits again (Decision
+  (architect), #1106).
 - When the device asks for less motion, the menu says so and keeps the chosen speed for later.
 
 ## What stays the same

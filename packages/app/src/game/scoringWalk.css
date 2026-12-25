@@ -43,11 +43,18 @@
     grid-row: chips-start / map-end;
   }
   .game:has(> .game-scoring) > .lasting-dock {
-    margin-right: calc(var(--game-scoring-w) + 4 * var(--ui-px));
+    margin-right: calc(var(--chips-side) + 4 * var(--ui-px));
   }
-  .game:has(> .game-scoring):has(> .game-drawer[data-pinned="true"]:not([hidden])) > .lasting-dock {
-    margin-right: calc(var(--game-scoring-w) + var(--game-drawer-pinned-w) + 4 * var(--ui-px));
-  }
+}
+/* What the card and the pinned log take of the chips' row (#1106; lastingChips.css). */
+.game:has(> .game-drawer[data-pinned="true"]:not([hidden])) > .lasting-dock {
+  --chips-side: var(--game-drawer-pinned-w);
+}
+.game:has(> .game-scoring) > .lasting-dock {
+  --chips-side: var(--game-scoring-w);
+}
+.game:has(> .game-scoring):has(> .game-drawer[data-pinned="true"]:not([hidden])) > .lasting-dock {
+  --chips-side: calc(var(--game-scoring-w) + var(--game-drawer-pinned-w));
 }
 .game > .game-scoring-total {
   /* A native dialog's own styles reset: it is an ordinary panel in the grid. */

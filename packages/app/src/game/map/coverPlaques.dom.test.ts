@@ -97,6 +97,25 @@ describe("watching strips that appear later", () => {
   });
 });
 
+describe("the row of lasting chips in its dock, which keeps its size (#1106)", () => {
+  it("watches the row that comes into the dock, and puts aside a plaque under the row, not one under the empty dock", async () => {
+    const { area, wrapper, marker } = build('<div class="lasting-dock"></div>');
+    const dock = document.querySelector<HTMLElement>(".lasting-dock")!;
+    dock.getBoundingClientRect = () => rect(0, 10, 400, 30);
+    const stop = watchCovers(area, wrapper);
+    vi.advanceTimersByTime(COVER_SETTLE_MS);
+    expect(marker.dataset["covered"]).toBeUndefined();
+    const row = document.createElement("ul");
+    row.getBoundingClientRect = () => rect(0, 10, 40, 30);
+    dock.append(row);
+    await Promise.resolve();
+    expect(observed).toContain(row);
+    vi.advanceTimersByTime(COVER_SETTLE_MS);
+    expect(marker.dataset["covered"]).toBe("true");
+    stop();
+  });
+});
+
 describe("strips that leave the page", () => {
   it("stops watching a strip once it is removed, and checks the plaques again", async () => {
     const { area, wrapper, marker } = build('<div class="game-bottom"><nav class="replay-controls"></nav></div>');

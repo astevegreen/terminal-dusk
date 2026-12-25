@@ -37,7 +37,7 @@ function underCoach(page: Page): Promise<{ glowing: number; meeting: number; pan
         const y = (b.top + b.bottom) / 2;
         return x > panel.left && x < panel.right && y > panel.top && y < panel.bottom;
       });
-    const meeting = [...document.querySelectorAll(".lasting-chip, .move-summary")]
+    const meeting = [...document.querySelectorAll(".lasting-chips > li:not([data-out]) > *, .move-summary")]
       .map(box)
       .filter(shown)
       .filter((b) => b.left < panel.right && b.right > panel.left && b.top < panel.bottom && b.bottom > panel.top);

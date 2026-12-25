@@ -104,7 +104,7 @@ export async function measureSteps(page: Page): Promise<void> {
         glowing: [...document.querySelectorAll('.dm-marker[data-pick="glow"], .map-badge[data-pick="glow"]')]
           .map(rect)
           .filter((box) => box.width > 0 && box.height > 0),
-        notes: [...document.querySelectorAll(".lasting-chip, .move-summary")]
+        notes: [...document.querySelectorAll(".lasting-chips > li:not([data-out]) > *, .move-summary")]
           .map(rect)
           .filter((box) => box.width > 0 && box.height > 0),
         buttons: [...panel.querySelectorAll("button")]
