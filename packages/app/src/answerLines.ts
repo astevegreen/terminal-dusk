@@ -1,7 +1,8 @@
 // The two lines under a yes/no card's Yes and No (#776, #821): the card's own answer labels from its card data when it
-// has them, with {side} and {rival} filled in for the side that answers; else its "If yes" and "if no" lines from its
-// rules text (yesNoLines.ts); else none. A spend whose points the modifiers in force change says what it is worth
-// now, by the engine's own rule (the host's eventSpendNow). Display data only.
+// has them (the answering side's own where the card asks each side its own question, #1106), with {side} and {rival}
+// filled in for the side that answers; else its "If yes" and "if no" lines from its rules text (yesNoLines.ts); else
+// none. A spend whose points the modifiers in force change says what it is worth now, by the engine's own rule (the
+// host's eventSpendNow). Display data only.
 import type { ActiveModifier, CardId, Side } from "@terminal-dusk/engine";
 import { eventSpendNow } from "@terminal-dusk/host";
 import { firstDeckCardAnswers } from "@terminal-dusk/host/first-deck";
@@ -57,7 +58,7 @@ export function answerLines(
   now?: Now,
 ): YesNoLines | undefined {
   if (card === undefined) return undefined;
-  const own = firstDeckCardAnswers(card);
+  const own = firstDeckCardAnswers(card, side);
   const lines = own ? { yes: fillAnswer(own.yes, side), no: fillAnswer(own.no, side) } : splitYesNo(rules);
   if (lines === undefined || now === undefined) return lines;
   return { yes: worthNow(lines.yes, side, now), no: worthNow(lines.no, side, now) };

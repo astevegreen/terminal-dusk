@@ -2,7 +2,7 @@
 // first deck opens its card wholly between the status strip and the hand strip with no scrolling, both answers at least
 // 44 px and each name including its line; a card that asks both sides shows its own labels (#821), not a bare Yes and No; the card that asks
 // opens whole when tapped; Pass, Stop realigning and a discard of two from the rival's hand answer from the card.
-import { firstDeckCardRules, firstDeckQuestionCards } from "@terminal-dusk/host/first-deck";
+import { firstDeckCardQuestion, firstDeckCardRules, firstDeckQuestionCards } from "@terminal-dusk/host/first-deck";
 import { expect, test } from "@playwright/test";
 import type { ActiveModifier } from "@terminal-dusk/engine";
 import type { Page, TestInfo } from "@playwright/test";
@@ -71,14 +71,19 @@ for (const { name, modifiers } of MODIFIED)
   }) => {
     await openCardsPage(page);
     await show(page, { modifiers });
-    const cards = firstDeckQuestionCards.map((id) => ({
-      id,
-      split: answerLines(id, "lio", firstDeckCardRules(id)) !== undefined,
-    }));
+    // A card that asks each side its own question (#1106) is measured for SAE too: other words, other lines.
+    const cards = firstDeckQuestionCards.flatMap((id) => {
+      const same = firstDeckCardQuestion(id, "lio") === firstDeckCardQuestion(id, "sae");
+      return (same ? (["lio"] as const) : (["lio", "sae"] as const)).map((side) => ({
+        id,
+        side,
+        split: answerLines(id, side, firstDeckCardRules(id)) !== undefined,
+      }));
+    });
     const measured: Measured[] = await page.evaluate((list) => {
       const cardsPage = (window as unknown as { cardsPage: CardsPage }).cardsPage;
-      return list.map(({ id, split }) => {
-        cardsPage.show({ ask: "yesNo", asking: id, hand: [] });
+      return list.map(({ id, side, split }) => {
+        cardsPage.show({ ask: side === "lio" ? "yesNo" : "bothSae", human: side, asking: id, hand: [] });
         const card = document.querySelector<HTMLElement>('[data-testid="decision"] .decision-card[data-size="big"]');
         const r = card?.getBoundingClientRect() ?? new DOMRect();
         const prompt = document.querySelector('[data-testid="prompt"]')?.getBoundingClientRect().bottom ?? 0;

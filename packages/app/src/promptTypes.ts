@@ -8,8 +8,11 @@ import type { PromptPlace } from "./promptChoices.tsx";
 
 export type { PromptPlace } from "./promptChoices.tsx";
 
-/** A card's yes/no question, from its rules text, or undefined when it has none. Display data only. */
-export type CardQuestion = (card: CardId) => string | undefined;
+/**
+ * The yes/no question a card asks `side`, from its rules text, or undefined when it has none. A card may ask each side
+ * its own (#1106). Display data only.
+ */
+export type CardQuestion = (card: CardId, side: Side) => string | undefined;
 
 /** Whose card it is ("lio", "sae" or "neutral"), or undefined for an unknown card. Display data only. */
 export type CardAffiliation = (card: CardId) => Side | "neutral" | undefined;

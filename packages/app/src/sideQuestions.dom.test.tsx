@@ -1,0 +1,64 @@
+// @vitest-environment happy-dom
+// A card that asks each side its own question (#1106, P1), on the yes/no prompt: each side reads its own question and
+// its own Yes and No lines, never the rival's, and nothing of what the rival answers. A game, and a hot-seat game,
+// draw this prompt for the side of the waiting decision. The card is the made-up one of the two-questions deck.
+import "@terminal-dusk/host/test/two-questions-deck";
+import type { Decision } from "@terminal-dusk/engine";
+import { firstDeckCardName, firstDeckCardQuestion, firstDeckCardRules } from "@terminal-dusk/host/first-deck";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { answerLines } from "./answerLines.ts";
+import { decisionPrompts } from "./decisionPrompts.tsx";
+import { decision } from "./test/decisionPromptsKit.tsx";
+import { testCountryName } from "./test/promptProps.ts";
+
+const CARD = "test-two-questions";
+
+/** What the prompt shows `side` while both sides are asked, as text. */
+function shown(side: "lio" | "sae"): string {
+  const asked: Decision = { ...decision("yesNo", {}), side, simultaneousGroup: "g1" };
+  const html = renderToStaticMarkup(
+    <decisionPrompts.yesNo
+      decision={asked}
+      hand={[]}
+      known={[]}
+      label={firstDeckCardName}
+      country={testCountryName}
+      stack={[{ kind: "program", steps: [], next: 0, vars: [], source: CARD }]}
+      question={firstDeckCardQuestion}
+      rules={firstDeckCardRules}
+      affiliation={() => "neutral"}
+      onAnswer={() => {}}
+    />,
+  );
+  return new DOMParser().parseFromString(html, "text/html").body.textContent ?? "";
+}
+
+describe("a card that asks each side its own question", () => {
+  it("asks LIO its own question, with its own lines, and nothing of SAE's", () => {
+    const text = shown("lio");
+    expect(text).toContain("LIO, Test AI Race: Publish the models?");
+    expect(text).toContain("LIO (you) spends 2 points on one action.");
+    expect(text).toContain("LIO (you) keeps the models closed.");
+    expect(text).not.toContain("Copy them?");
+    expect(text).not.toContain("published");
+    expect(text).toContain("SAE answers at the same time, in secret.");
+  });
+
+  it("asks SAE its own question, with its own lines, and nothing of LIO's", () => {
+    const text = shown("sae");
+    expect(text).toContain("SAE, Test AI Race: Copy them?");
+    expect(text).toContain("If LIO (your rival) published");
+    expect(text).toContain("SAE (you) spends 1 point on actions.");
+    expect(text).not.toContain("Publish the models?");
+    expect(text).not.toContain("keeps the models closed");
+    expect(text).toContain("LIO answers at the same time, in secret.");
+  });
+
+  it("says what each side's spend is worth now on that side's own line only", () => {
+    const now = { modifiers: [{ mod: { hook: "opsValue" as const, side: "both" as const, add: 1 } }], together: true };
+    const lines = (side: "lio" | "sae") => answerLines(CARD, side, firstDeckCardRules(CARD), now)!;
+    expect(lines("lio").yes).toContain("LIO (you) spends 2 points (worth 3 now) on one action.");
+    expect(lines("sae").no).toContain("SAE (you) spends 1 point (worth 2 now) on actions.");
+  });
+});

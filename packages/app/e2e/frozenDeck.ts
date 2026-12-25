@@ -9,13 +9,13 @@ import type { Page } from "@playwright/test";
 const SHIPPED = /\/packages\/content\/src\/firstDeck\.ts(\?|$)/;
 
 /**
- * Makes `page` play the frozen deck, before the app loads. Returns a check, for the test's end, that the app really was
+ * Makes `page` play the frozen deck, or `deck`, another file beside it (content/src/test), before the app loads. Returns a check, for the test's end, that the app really was
  * given it: a module path that moved would otherwise put the seeded game on the shipped deck without a word.
  */
-export async function playFrozenDeck(page: Page): Promise<() => void> {
+export async function playFrozenDeck(page: Page, deck = "frozenDeck.ts"): Promise<() => void> {
   let served = 0;
   await page.route(SHIPPED, async (route) => {
-    const url = route.request().url().replace("/src/firstDeck.ts", "/src/test/frozenDeck.ts");
+    const url = route.request().url().replace("/src/firstDeck.ts", `/src/test/${deck}`);
     const response = await route.fetch({ url });
     expect(response.ok(), url).toBe(true);
     served += 1;
