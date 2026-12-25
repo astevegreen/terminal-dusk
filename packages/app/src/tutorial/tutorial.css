@@ -163,3 +163,25 @@
   min-width: calc(52 * var(--ui-px));
   margin-right: auto;
 }
+/* A phone has no room beside or above an open card, so while the coach is on the page the card leaves it a column at the
+   right: the panel's width, or the folded "Coach" tab's. coachLayout.ts keeps the panel off the card, so it goes there
+   (#1106). With the panel open, the narrower card draws a narrower picture and not its closed History and Full rules,
+   to stay about as tall; OK brings both back. */
+@media (max-width: 1199.98px) and (max-height: 500px) {
+  .game-page:has(> .tutorial-coach) {
+    --coach-room: calc(84 * var(--ui-px));
+  }
+  .game-page:has(> .tutorial-coach[data-folded="false"]) {
+    --coach-room: calc(304 * var(--ui-px));
+  }
+  .game-page:has(> .tutorial-coach) .game .game-lifted {
+    right: calc(8 * var(--ui-px) + var(--coach-room));
+    max-width: calc(100% - 16 * var(--ui-px) - var(--coach-room));
+  }
+  .game-page:has(> .tutorial-coach[data-folded="false"]) .game .game-lifted .card-picture {
+    width: var(--card-picture-longest-w);
+  }
+  .game-page:has(> .tutorial-coach[data-folded="false"]) .game .game-lifted .card-more:not(:has(> details[open])) {
+    display: none;
+  }
+}

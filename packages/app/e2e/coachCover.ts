@@ -1,0 +1,89 @@
+// What lies over what between the tutorial's coach and the rest of the screen, for tutorialCoachCard.e2e.ts (#1106).
+// Not a test file: only *.e2e.ts files are tests.
+import type { Page } from "@playwright/test";
+
+/** Waits past the coach's settle time (coachSettle.ts) and two frames, so the panel stands where it will stay. */
+export const settled = (page: Page): Promise<unknown> =>
+  page.evaluate(
+    () =>
+      new Promise((done) => {
+        setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(done)), 250);
+      }),
+  );
+
+/** What is drawn over the panel, by what a tap would hit on points 8 px apart. */
+const overThePanel = (page: Page): Promise<string[]> =>
+  page.evaluate(() => {
+    const panel = document.querySelector<HTMLElement>(".tutorial-coach")!;
+    const box = panel.getBoundingClientRect();
+    const found = new Set<string>();
+    for (let y = box.top + 4; y < box.bottom - 3; y += 8) {
+      for (let x = box.left + 4; x < box.right - 3; x += 8) {
+        const top = document.elementFromPoint(x, y);
+        if (!panel.contains(top)) found.add(`over the coach: ${top?.tagName}.${top?.getAttribute("class") ?? ""}`);
+      }
+    }
+    return [...found];
+  });
+
+/** What the panel covers: a button that may be asked for, the card's name and text, a chip or banner. */
+const underThePanel = (page: Page): Promise<string[]> =>
+  page.evaluate(() => {
+    const box = document.querySelector(".tutorial-coach")!.getBoundingClientRect();
+    const meets = (r: DOMRect): boolean =>
+      r.width > 0 && r.left < box.right && r.right > box.left && r.top < box.bottom && r.bottom > box.top;
+    const card = ".game-lifted";
+    const covered = {
+      "a button": `${card} button, [data-testid="decision"] button, [data-testid="played-tab"] button`,
+      "the card's name or text": `${card} .lifted-head, ${card} .card-points-why, ${card} .card-player-text, ${card} .card-body > .hand-card-rules`,
+      "a chip or banner": ".lasting-chip, .move-summary",
+    };
+    return Object.entries(covered).flatMap(([what, selector]) =>
+      [...document.querySelectorAll(selector)]
+        .filter((el) => meets(el.getBoundingClientRect()))
+        .map((el) => `coach over ${what}: ${(el.textContent ?? "").slice(0, 30)}`),
+    );
+  });
+
+/** Whether the middle of a glowing country lies under the panel. */
+const overAGlow = (page: Page): Promise<string[]> =>
+  page.evaluate(() => {
+    const box = document.querySelector(".tutorial-coach")!.getBoundingClientRect();
+    const under = [...document.querySelectorAll('.dm-marker[data-pick="glow"], .map-badge[data-pick="glow"]')].some(
+      (el) => {
+        const r = el.getBoundingClientRect();
+        const x = (r.left + r.right) / 2;
+        const y = (r.top + r.bottom) / 2;
+        return r.width > 0 && x > box.left && x < box.right && y > box.top && y < box.bottom;
+      },
+    );
+    return under ? ["coach over a glowing country"] : [];
+  });
+
+/** Everything wrong on the screen now, in words. */
+export const coveredNow = async (page: Page): Promise<string[]> => [
+  ...(await overThePanel(page)),
+  ...(await underThePanel(page)),
+  ...(await overAGlow(page)),
+];
+
+/** With the coach put away by OK, what of the card cannot be tapped (History, Full rules); then opens it again. */
+export async function coveredAfterOk(page: Page): Promise<string[]> {
+  const coach = page.locator(".tutorial-coach");
+  await coach.getByRole("button", { name: "OK", exact: true }).dispatchEvent("click");
+  await settled(page);
+  const hidden = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>(".game-lifted summary, .tutorial-coach-tab")]
+      .filter((el) => el.getClientRects().length > 0)
+      .filter((el) => {
+        const r = el.getBoundingClientRect();
+        return !el.contains(document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2));
+      })
+      .map((el) => `cannot be tapped: ${el.textContent ?? ""}`),
+  );
+  // OK may bring the next words at once, with no tab to open.
+  const tab = coach.getByRole("button", { name: "Coach", exact: true });
+  if (await tab.isVisible()) await tab.dispatchEvent("click");
+  await settled(page);
+  return hidden;
+}

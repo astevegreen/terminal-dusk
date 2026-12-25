@@ -64,8 +64,10 @@ const COUNTRIES = ".dm-marker";
 /** What must not lie over the coach's words, or under them: the lasting chips, the "SAE played ..." banner and the
  *  buttons of the panels in the middle of the screen. */
 const NOTES = ".lasting-chip, .move-summary, .end-panel :is(button, summary, input)";
-/** The cards and panels (such as Game over) open over the screen, which the coach also keeps off when there is room. */
-const CARDS = ".game-lifted, .game-card-shown, .end-panel";
+/** The cards and panels (such as Game over) open over the screen, and the folded card's tab, which the coach also keeps
+ *  off; on a phone the card leaves the coach a column of its own (tutorial.css, #1106). Hidden ones are not counted, so
+ *  that opening one is a new screen, placed at once. */
+const CARDS = ".game-lifted:not([hidden]), .game-played-tab, .game-card-shown, .end-panel";
 /** Half the side of the box kept clear round a glowing country's middle, in px. */
 const MIDDLE = 6;
 
@@ -105,6 +107,7 @@ type Avoidance = {
   /** The lists of boxes the panel keeps off (coachAvoid.ts, Avoid). */
   spare: Box[][];
   otherwise: Box[][];
+  withoutPiece: Box[][];
   /** What a spot kept through a drag must not lie on: the chips, the open cards, the middles of glowing countries. */
   kept: Box[];
 };
@@ -125,6 +128,8 @@ function avoidance(page: ParentNode, area: Box): Avoidance {
       ...(touched.length > 0 ? [kept] : []),
     ],
     otherwise: [[...notes, ...cards], [...middles, ...notes], notes, middles],
+    // An open card outranks the piece the step is about (#1106).
+    withoutPiece: cards.length > 0 ? [kept, [...notes, ...cards], cards] : [],
     kept,
   };
 }

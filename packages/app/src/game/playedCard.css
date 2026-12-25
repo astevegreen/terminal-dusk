@@ -29,7 +29,7 @@
   gap: calc(4 * var(--ui-px));
   width: fit-content;
   /* It stays in the empty left half of the map's foot: South Africa sits at the middle. Like the lifted card, it is
-     drawn over the tutorial's coach box (.game-bottom's layer). */
+     in .game-bottom's layer, over the tutorial's coach box, which keeps off both (coachLayout.ts, #1106). */
   max-width: min(calc(400 * var(--ui-px)), calc(50% - calc(16 * var(--ui-px))));
   height: var(--played-tab-h);
   margin: 0;
