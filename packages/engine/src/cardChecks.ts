@@ -1,6 +1,6 @@
 // Card checks for createGame: the ruleset's cards are well formed, and a setup uses only known cards, each once.
 import { eraEventsError } from "./eraEventChecks.ts";
-import { findBadStep, innerSteps, stepsIn } from "./stepChecks.ts";
+import { eraEventOnly, findBadStep, findInSteps, innerSteps, stepsIn } from "./stepChecks.ts";
 import type { CardId, EngineError, Ruleset, Setup, Side, Step } from "./types.ts";
 
 /**
@@ -23,7 +23,7 @@ export function rulesetError(ruleset: Ruleset): EngineError | null {
     if (flags !== null) return invalidRuleset(`Card ${card.id}'s flags ${flags}`);
     if (Array.isArray(card.effect)) {
       // Malformed steps first, so the walks below only ever meet lists of steps where steps hold them.
-      const badStep = findBadStep(card.effect);
+      const badStep = findBadStep(card.effect) ?? findInSteps(card.effect, eraEventOnly);
       if (badStep !== null) return invalidRuleset(`Card ${card.id}'s effect ${badStep}`);
       if (holdsCardChoice(card.effect)) {
         return invalidRuleset(`Card ${card.id}'s effect asks both sides to pick a card; only a turn's opening does.`);

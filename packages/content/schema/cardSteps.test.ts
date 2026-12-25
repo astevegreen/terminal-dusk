@@ -2,6 +2,7 @@
 // revealHand steps (#184); and discardFromHand steps (#186), with who picks the cards (#192).
 import { describe, expect, it } from "vitest";
 import { issuesOf, lioCard, pathsOf, pickCard, yesNo } from "./test/cards.ts";
+import { stepSchema } from "./card.ts";
 
 /** An LIO card whose effect is `effect`. */
 const lioWith = (effect: unknown[]) => ({ ...lioCard(), effect });
@@ -151,6 +152,26 @@ describe("card schema: playedBy conditions (#169)", () => {
   ])("refuses a playedBy with %s, at any depth", (_what, cond) => {
     for (const effect of placed(ifOn(cond))) expect(issuesOf(lioWith(effect)).length).toBeGreaterThan(0);
   });
+});
+
+describe("card schema: which side goes first (#1106)", () => {
+  const first = (cond: object) => ({ op: "if", cond, then: [], else: [] });
+
+  it("only an era's event may ask it: a card may not, at any depth, and is told where it does", () => {
+    for (const side of ["lio", "sae"]) {
+      const step = first({ op: "goesFirst", side });
+      expect(stepSchema.safeParse(step).success).toBe(true);
+      for (const effect of placed(step)) {
+        expect(issuesOf(lioWith(effect)).map((issue) => issue.message)).toEqual([expect.stringMatching(/era's event/)]);
+        expect(pathsOf(lioWith(effect))[0]!.at(-1)).toBe("cond");
+      }
+    }
+  });
+
+  it.each([{ op: "goesFirst" }, { op: "goesFirst", side: "both" }, { op: "goesFirst", side: "lio", value: 1 }])(
+    "is refused as a step when it names no one side, or more: %j",
+    (cond) => expect(stepSchema.safeParse(first(cond)).success).toBe(false),
+  );
 });
 
 describe("card schema: revealHand steps (#184)", () => {

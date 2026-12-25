@@ -162,6 +162,7 @@ describe("a play that ends the game at the score track's end", () => {
     const lastTurn = { kind: "over", winner: "lio", reason: "turnLimitReached" } as const;
     const wrong = [
       moved({ source: undefined, by: undefined }),
+      moved({ source: "c3" }),
       { ...moved({ source: "c3" }), before: inPlay },
       { ...last, after: { ...last.after, public: { ...last.after.public, status: lastTurn } } },
     ];

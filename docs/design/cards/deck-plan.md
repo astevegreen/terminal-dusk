@@ -159,6 +159,15 @@ A limit only narrows: the side still needs reach to place, and a closed region s
 realignment. Points that nothing open can take are lost and the card goes on. An Ops swing changes these points like
 any other event points.
 
+An era's event (#1106; none in a game yet) happens by itself when its era starts, and nobody plays it. Its points go to
+both sides, the one behind on the score first, and with the score level by the rule for lead cards of equal Ops. Only such
+an event may ask who goes first:
+
+- `spend behind 3 …; spend ahead 3 …`: `{ "op": "if", "cond": { "op": "goesFirst", "side": "lio" }, "then": [LIO's spend,
+SAE's spend], "else": [SAE's spend, LIO's spend] }`. "Behind" is the side that goes first, on a level score too. Each
+  spend keeps its own amount and limits.
+- It takes only steps that need no player: no `if played`, no draw, no discard, no reaction, no rise of Escalation.
+
 Steps that change something by a fixed amount, with no choice and no points (#1106):
 
 - `influence lio +2 in poland`: `{ "op": "addInfluence", "side": "lio", "country": "poland", "amount": 2 }`. LIO's own
