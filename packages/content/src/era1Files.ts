@@ -7,7 +7,6 @@ import c_e1_lio_004 from "../cards/era-1/e1-lio-004.json" with { type: "json" };
 import c_e1_lio_006 from "../cards/era-1/e1-lio-006.json" with { type: "json" };
 import c_e1_lio_010 from "../cards/era-1/e1-lio-010.json" with { type: "json" };
 import c_e1_lio_011 from "../cards/era-1/e1-lio-011.json" with { type: "json" };
-import c_e1_lio_012 from "../cards/era-1/e1-lio-012.json" with { type: "json" };
 import c_e1_lio_013 from "../cards/era-1/e1-lio-013.json" with { type: "json" };
 import c_e1_lio_014 from "../cards/era-1/e1-lio-014.json" with { type: "json" };
 import c_e1_lio_015 from "../cards/era-1/e1-lio-015.json" with { type: "json" };
@@ -19,11 +18,8 @@ import c_e1_sae_004 from "../cards/era-1/e1-sae-004.json" with { type: "json" };
 import c_e1_sae_005 from "../cards/era-1/e1-sae-005.json" with { type: "json" };
 import c_e1_sae_006 from "../cards/era-1/e1-sae-006.json" with { type: "json" };
 import c_e1_sae_007 from "../cards/era-1/e1-sae-007.json" with { type: "json" };
-import c_e1_sae_008 from "../cards/era-1/e1-sae-008.json" with { type: "json" };
-import c_e1_sae_009 from "../cards/era-1/e1-sae-009.json" with { type: "json" };
 import c_e1_sae_010 from "../cards/era-1/e1-sae-010.json" with { type: "json" };
 import c_e1_sae_012 from "../cards/era-1/e1-sae-012.json" with { type: "json" };
-import c_e1_sae_013 from "../cards/era-1/e1-sae-013.json" with { type: "json" };
 import c_e1_sae_014 from "../cards/era-1/e1-sae-014.json" with { type: "json" };
 import c_e1_neu_001 from "../cards/era-1/e1-neu-001.json" with { type: "json" };
 import c_e1_neu_002 from "../cards/era-1/e1-neu-002.json" with { type: "json" };
@@ -38,7 +34,7 @@ import c_e1_neu_011 from "../cards/era-1/e1-neu-011.json" with { type: "json" };
 /** One Era 1 card file, as the card schema reads it. */
 export type Card = ReturnType<typeof cardSchema.parse>;
 
-/** All 33 Era 1 cards: 11 LIO, 13 SAE and 9 neutral, in file order. */
+/** All 29 Era 1 cards: 10 LIO, 10 SAE and 9 neutral, in file order. */
 export const ERA_1_CARDS: readonly Card[] = [
   c_e1_lio_001,
   c_e1_lio_002,
@@ -46,7 +42,6 @@ export const ERA_1_CARDS: readonly Card[] = [
   c_e1_lio_006,
   c_e1_lio_010,
   c_e1_lio_011,
-  c_e1_lio_012,
   c_e1_lio_013,
   c_e1_lio_014,
   c_e1_lio_015,
@@ -58,11 +53,8 @@ export const ERA_1_CARDS: readonly Card[] = [
   c_e1_sae_005,
   c_e1_sae_006,
   c_e1_sae_007,
-  c_e1_sae_008,
-  c_e1_sae_009,
   c_e1_sae_010,
   c_e1_sae_012,
-  c_e1_sae_013,
   c_e1_sae_014,
   c_e1_neu_001,
   c_e1_neu_002,
