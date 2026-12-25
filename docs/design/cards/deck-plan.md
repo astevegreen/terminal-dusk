@@ -276,7 +276,7 @@ Counts in this section are the plan's, from before the owner removed 18 cards; t
   Crimea, Syria, AUKUS, Private Constellation, Migration 2015.
   Some hand the _rival_ the turn-end point (Petrocaribe): good now, a cost later, the "hold or dump" decision.
 - Early cards / openers (event only, best as the secret lead card): ISS, Article 5,
-  Montes, Munich Speech, September 11, Fall of Kabul, Neptune Spear.
+  Montes, Munich Speech, Fall of Kabul, Neptune Spear.
 - Gambles with a real downside: 16 cards draw a Contingency card and 15 of them can score for the rival.
 - Splits that divide the sides: 38 cards ask a yes/no; 11 ask both sides at once (Asian crisis, Test Ban, Kyoto,
   SARS, Arab Spring, COVID-19 and others), where the stag-hunt shape of the Test Ban Treaty is the purest.

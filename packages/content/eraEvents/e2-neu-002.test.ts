@@ -238,6 +238,7 @@ describe("e2-neu-002 September 11 2001", () => {
     const tagged = intoEra2({ embassy: true, change: scoreAt(0) }).state;
     expect(tagged.public.markers).toContain("Embassy Bombings");
     expect(order(placeAll(tagged).turns)).toEqual(["sae 4", "lio 4"]);
+    expect(order(placeAll(intoEra2({ embassy: true, change: scoreAt(3) }).state).turns)).toEqual(["lio 4", "sae 4"]);
     expect(order(placeAll(intoEra2({ change: scoreAt(3) }).state).turns)).toEqual(["lio 3", "sae 3"]);
     expect(intoEra2({ change: scoreAt(3) }).state.public.markers).not.toContain("Embassy Bombings");
   });
