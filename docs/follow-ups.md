@@ -109,7 +109,7 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   gets no line. An engine event would close them, at the price of re-recorded goldens. [23 Dec 2026, architect]
 - On a phone, a yes/no's card whose answers have their own lines lies over the map tools' "Whole map" while the lasting
   chips' row is up, so the button can't be tapped until the question is answered. It is so on main as well (seed 6's
-  Easy game, "Fund the reformers?"). Without the chips' row, the same tall card hides most of the rival's move summary. With several
+  Easy game, "Fund the reformers?"). Without the chips' row, the same tall card hides most of the rival's move summary.
   `closedRegion` in `e2e/states/era1Route.ts` steps round it; drop that when fixed. An open card also covers the recap
   on a phone. The architect's fix for that: on a sideways phone at least 840 px wide with no tutorial coach,
   `.game .game-played` always keeps `left: calc(var(--game-tools-block) + 4 * var(--ui-px))` and a matching
