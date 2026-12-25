@@ -292,8 +292,9 @@ export function checkTriggerFilters(
  */
 function endedByCard(events: readonly GameEvent[], play: Play | null): boolean {
   const mover = events.findLast((e) => e.kind === "scoreChanged")?.source;
-  // A play whose card is still to be picked before the step has no card yet to compare with.
-  if (mover === undefined || (typeof play?.card === "string" && play.card !== mover)) return false;
+  // A play whose card was picked in this step names it in its cardPlayed event, not in the state before.
+  const played = play?.card ?? events.find((e) => e.kind === "cardPlayed")?.card;
+  if (mover === undefined || mover !== played) return false;
   return !events.some((e) => e.kind === "triggerFired" && e.hook === "turnEnd");
 }
 

@@ -234,15 +234,17 @@ describe("each card's rules text gives each number to the right side, in the rig
   });
 
   it("an 'if' whose branches do the same still needs the text to say both", () => {
-    // e1-lio-010 with LIO's 1 in both branches: text naming that spend in one branch only fails.
-    const both = { op: "spendPoints", side: "lio", amount: 1 };
-    const effect = (card("e1-lio-010").effect as Step[]).map((s) =>
-      s.op === "if" ? { ...s, then: [both], else: [both] } : s,
+    // e1-sae-012's draw with SAE's 1 in both branches: text naming that spend in one branch only fails.
+    const both = { op: "spendPoints", side: "sae", amount: 1 };
+    const inBoth = (s: Step): Step => (s.op === "if" ? { ...s, then: [both], else: [both] } : s);
+    const effect = (card("e1-sae-012").effect as Step[]).map((s) =>
+      s.op === "if" ? { ...s, then: (s.then as Step[]).map(inBoth) } : s,
     );
-    const changed = { ...card("e1-lio-010"), effect } as Card;
-    const once = edited("e1-lio-010", "; otherwise, SAE spends 1 point on actions", "");
+    const changed = { ...card("e1-sae-012"), effect } as Card;
+    const once = edited("e1-sae-012", "; otherwise, SAE spends 3 points on one action", "");
     expect(agrees(changed, once)).toBe(false);
-    expect(agrees(changed, once.replace(/\.$/, "; otherwise, LIO spends 1 point on actions."))).toBe(true);
+    const said = "SAE spends 1 point on actions";
+    expect(agrees(changed, once.replace(said, `${said}; otherwise, ${said}`))).toBe(true);
   });
 
   // No real card moves the score yet (#1106), so a made-up one proves the check.

@@ -4,18 +4,22 @@ Part of the [deck plan](deck-plan.md). Notation, rules-text templates and the wi
 defined there. Every card: LIO 9, SAE 13, neutral 7 (the plan had 13, 13 and 8; the owner removed the rest as not well known or significant enough, and their numbers stay unused; the owner then added End of the Soviet Union, Owner question 52). Era string in JSON: `"era-1"`. Era 1 is the
 starting deck: the turn 1 refill deals both hands from it, so it must hold at least 2 x the hand size (16 cards).
 
-The card overhaul (owner, 24 Dec 2026) will change this era's cards; until then this file describes them as they play today.
-The approved new cards are in [overhaul-era-1.md](overhaul-era-1.md); each moves into this file when it is built.
+The card overhaul (owner, 24 Dec 2026) is changing this era's cards, and this file describes them as they play today.
+The approved cards not built yet are in [overhaul-era-1.md](overhaul-era-1.md); each moves into this file when it is built.
+The built ones have the overhaul's fuller entries and a year in their names.
 
 ## LIO (9)
 
-### e1-lio-001 · Maastricht Treaty · LIO · Ops 2 · Tempo
+### e1-lio-001 · Maastricht Treaty 1992 · LIO · Ops 2 · once-only
 
 - **Event:** Twelve states found the European Union and promise a single currency.
-- **Design:** LIO 1 and +1 Ops this turn; a lasting "union" tag that Euro Cash and Big Bang build on (W1, W3).
-- **Playable:** `marker "union founded" lasting; spend lio 1; mod lio +1 (turn)`
-- **History:** The Treaty on European Union was signed at Maastricht on 7 February 1992 and entered into force on 1 November 1993, creating the European Union and the path to a single currency.
+- **Design:** The tempo card: 1 point now, and every later spend this turn is stronger. Play it early in the turn.
+- **Playable:** `marker "union founded" lasting; spend lio 1; mod lio +1 (turn); once-only`
+- **Card text:** LIO gets 1 point to use. After that, LIO gets 1 extra point each time it spends points this turn. Lasting: Union founded. The card leaves the game after its event.
+- **Points:** LIO 3.5 as a lead card (1.5 + 2), less later in the turn.
+- **History:** Twelve states signed the Treaty on European Union at Maastricht on 7 February 1992. It took effect on 1 November 1993, creating the European Union and the path to a single currency.
 - **Theme:** alliances · **Notion:** update `3fceb012942f811086dde641d138fee3`
+- **Changed:** once-only, as the owner chose. Nothing else: it is the tutorial's first card. Euro Cash and Big Bang Enlargement read its tag.
 
 ### e1-lio-002 · Budapest Memorandum · LIO · Ops 2 · Split (SAE)
 
@@ -42,21 +46,27 @@ The approved new cards are in [overhaul-era-1.md](overhaul-era-1.md); each moves
 - **History:** Operation Desert Storm began on 17 January 1991 and ended with a ceasefire on 28 February 1991; a coalition of some 34 nations under a UN mandate expelled Iraqi forces from Kuwait.
 - **Theme:** alliances, proxy wars · **Notion:** create
 
-### e1-lio-010 · Arrest of Aldrich Ames · LIO · Ops 2 · Gamble
+### e1-lio-010 · Arrest of Aldrich Ames 1994 · LIO · Ops 2
 
-- **Event:** The CIA catches its own counter-intelligence officer after nine years of betrayal.
-- **Design:** LIO 1 for the arrest, and LIO sees SAE's hand; then the damage assessment: either the network is rebuilt (LIO 1 more) or the losses were already fatal (SAE 1).
-- **Playable:** `spend lio 1; show sae; draw lio -> d; if d >= 4 { spend lio 1 } else { spend sae 1 }`
-- **History:** Aldrich Ames, a CIA counter-intelligence officer, was arrested on 21 February 1994 after nine years of spying for the Soviet Union and Russia; his betrayal exposed many Western agents.
-- **Theme:** gray-zone, intelligence · **Notion:** update `3fceb012942f8116b044c7a78f26fddf` (side changed from SAE to LIO: the arrest is LIO's win; see Owner questions)
+- **Event:** The FBI arrests one of the CIA's own counter-intelligence officers after nine years of betrayal.
+- **Design:** The spy card with no gamble: LIO reads SAE's hand now, and builds on what it learnt at the end of the turn.
+- **Playable:** `show sae; on turnEnd { spend lio 2 }`
+- **Card text:** LIO sees SAE's hand. At the end of the turn, LIO gets 2 points for placing influence.
+- **Points:** LIO 2.2 (0.5 + 1.7).
+- **History:** Aldrich Ames, a CIA counter-intelligence officer, was arrested on 21 February 1994 after nine years of spying for the Soviet Union and Russia. His betrayal exposed many Western agents, and at least ten were executed.
+- **Theme:** gray zone, intelligence · **Notion:** update `3fceb012942f8116b044c7a78f26fddf` (side changed from SAE to LIO: the arrest is LIO's win; see Owner questions)
+- **Changed:** the draw goes out, and the points come at the end of the turn. Before, it was nearly The Hanssen Leak with the sides swapped.
 
-### e1-lio-011 · Dot-com Boom · LIO · Ops 2 · Tempo
+### e1-lio-011 · Dot-com Boom 1995 · LIO · Ops 2
 
 - **Event:** A browser company's share price doubles on day one and the web goes mainstream.
-- **Design:** LIO 1 now and 1 more after every card played this turn, by either side: network effects. (The engine's cardPlayed trigger fires for both sides' plays, W2.)
-- **Playable:** `spend lio 1; on cardPlayed (turn) { spend lio 1 }`
-- **History:** Netscape's initial public offering on 9 August 1995 saw its shares more than double on the first day of trading and is often taken as the start of the dot-com boom.
+- **Design:** Every move SAE makes feeds the boom, so it pays early in the turn. Late in the turn it is a bust.
+- **Playable:** `on cardPlayed by sae (turn) { spend lio 1 }`
+- **Card text:** After each of SAE's later plays this turn (lead cards don't count), LIO gets 1 point to use.
+- **Points:** LIO about 2.5: 3 as a lead card or as LIO's first play, 1.5 as its second. SAE can bury it as the turn's last play.
+- **History:** Netscape's shares more than doubled on their first day of trading, 9 August 1995, often taken as the start of the dot-com boom. The Nasdaq index peaked in March 2000 and had lost more than three quarters of its value by late 2002.
 - **Theme:** technology, information · **Notion:** create
+- **Changed:** only SAE's plays pay, and the extra point at once goes. The card was worth far more than its Ops.
 
 ### e1-lio-012 · Partnership for Peace · LIO · Ops 1 · Split (SAE)
 
@@ -116,13 +126,16 @@ The approved new cards are in [overhaul-era-1.md](overhaul-era-1.md); each moves
 - **History:** Russia's second war in Chechnya began with fighting in Dagestan in August 1999 and a ground offensive on 1 October 1999; Vladimir Putin, appointed acting prime minister on 9 August 1999 and acting president on 31 December 1999, won the presidential election on 26 March 2000.
 - **Theme:** proxy wars, populism · **Notion:** update `3fceb012942f81f6b6c9c3534e43b1a2`
 
-### e1-sae-005 · The Hanssen Leak · SAE · Ops 2 · Gamble
+### e1-sae-005 · The Hanssen Leak 2001 · SAE · Ops 2
 
 - **Event:** An FBI agent sells secrets for two decades before he is caught.
-- **Design:** SAE 2 for the intelligence, and SAE sees LIO's hand; a small chance the mole is caught early (LIO 1).
+- **Design:** A strong haul with a small chance that the mole is caught early.
 - **Playable:** `spend sae 2; show lio; draw sae -> d; if d <= 2 { spend lio 1 }`
-- **History:** FBI agent Robert Hanssen was arrested on 18 February 2001 after spying for the Soviet Union and Russia on and off since 1979; he was sentenced to life imprisonment.
-- **Theme:** gray-zone, intelligence · **Notion:** update `3fceb012942f81fd8aafecba4f2e3341`
+- **Card text:** SAE gets 2 points to use on one action and sees LIO's hand. Then draw from SAE's deck (the World deck when LIO plays this). 2 or less: LIO gets 1 point to use.
+- **Points:** SAE 2.5 (2.5 + 0.5 - 0.5).
+- **History:** FBI agent Robert Hanssen was arrested on 18 February 2001, after spying for the Soviet Union and Russia on and off since 1979. He was sentenced to life imprisonment.
+- **Theme:** gray zone, intelligence · **Notion:** update `3fceb012942f81fd8aafecba4f2e3341`
+- **Changed:** nothing but the year in its name.
 
 ### e1-sae-006 · Shanghai Five · SAE · Ops 3 · Hold
 
@@ -172,13 +185,17 @@ The approved new cards are in [overhaul-era-1.md](overhaul-era-1.md); each moves
 - **History:** On 12 June 1999 around 200 Russian paratroopers drove from Bosnia to occupy Pristina airport in Kosovo ahead of NATO forces; NATO's commander refused an order to block them and the stand-off was resolved by negotiation.
 - **Theme:** gray-zone · **Notion:** create
 
-### e1-sae-012 · Shock Therapy Backlash · SAE · Ops 2 · Split (LIO)
+### e1-sae-012 · Shock Therapy Backlash 1993 · SAE · Ops 2
 
-- **Event:** Prices are freed, savings vanish and tanks shell the parliament.
-- **Design:** SAE 2 as reform curdles into resentment; LIO may fund the reformers (LIO 1, but SAE 1 at turn end as the money is blamed too).
-- **Playable:** `spend sae 2; ask lio "Fund the reformers?" -> v; if yes v { spend lio 1; on turnEnd { spend sae 1 } }`
-- **History:** Russia freed most prices in January 1992 and inflation wiped out savings; the confrontation between president and parliament ended when tanks shelled the parliament building on 4 October 1993.
+- **Event:** Prices are freed, savings vanish, and tanks shell the parliament.
+- **Design:** LIO can bet on Russia's reformers, and both sides can see how good the odds are.
+- **Playable:** `ask lio "Fund the reformers?" -> v; if yes v { draw lio -> d; if d >= 4 { spend sae 1 } else { spend sae 3 } } else { spend sae 2 }`
+- **Card text:** LIO chooses whether to fund the reformers. No: SAE gets 2 points to use on one action. Yes: draw from LIO's deck. 4 or more: SAE gets 1 point to use. Otherwise: SAE gets 3 points to use on one action.
+- **The choice (LIO):** yes -2.5 with a full deck (a little less when LIO plays the card, as it draws a first 1 again); no -2.5. "Yes" wins when LIO's low numbers are already out of its deck. "No" wins when its high ones are.
+- **Points:** SAE 2.5.
+- **History:** Russia freed most prices on 2 January 1992, and inflation wiped out savings. The struggle between president and parliament ended on 4 October 1993, when tanks shelled the parliament building.
 - **Theme:** finance, populism · **Notion:** create
+- **Changed:** both answers used to come to the same. Now it is a bet that the state of LIO's deck decides.
 
 ### e1-sae-013 · Cox Report · SAE · Ops 2 · Gamble
 
@@ -190,9 +207,9 @@ The approved new cards are in [overhaul-era-1.md](overhaul-era-1.md); each moves
 
 ## Neutral (7)
 
-Neutral cards may draw a Contingency card (allowed since #126; see Owner question 1). Three of these now draw one,
-from the deck of the side that played the card (owner, 21 Oct, R9 option B): Asian Financial Crisis, Ruble Default
-and Kyoto Protocol. The other four do not draw.
+Neutral cards may draw a Contingency card (allowed since #126; see Owner question 1). Two of these now draw one,
+from the deck of the side that played the card (owner, 21 Oct, R9 option B): Asian Financial Crisis and Ruble
+Default. The other five do not draw.
 
 ### e1-neu-001 · Rwandan Genocide · neutral · Ops 2 · Swing (both)
 
@@ -234,21 +251,28 @@ and Kyoto Protocol. The other four do not draw.
 - **History:** Al Jazeera began broadcasting from Doha, Qatar on 1 November 1996 as the first independent Arabic-language satellite news channel.
 - **Theme:** information · **Notion:** update `3fceb012942f81a7ae43d0118efec22e`
 
-### e1-neu-007 · First Crew on the ISS · neutral · Ops 1 · Opener
+### e1-neu-007 · First Crew on the ISS 2000 · neutral · Ops 1
 
-- **Event:** An American and two Russians move into a station built by both.
-- **Design:** +1 Ops for both this turn: cooperation lifts everyone.
+- **Event:** An American and two Russians move into a new space station their countries are building with others.
+- **Design:** Cooperation lifts everyone, and whoever has the bigger plays left gains most.
 - **Playable:** `mod both +1 (turn)`
-- **History:** Expedition 1, one American and two Russian crew members, arrived at the International Space Station in November 2000 and began continuous human occupation of the station.
+- **Card text:** Each side gets 1 extra point each time it spends points this turn.
+- **Points:** even as a lead card. Later in the turn it helps whoever has more plays left.
+- **History:** The station's first crew, one American and two Russians, arrived in November 2000. People have lived there without a break ever since.
 - **Theme:** space · **Notion:** update `3fceb012942f81d0b641cea4155c452d`
+- **Changed:** nothing but the year in its name.
 
-### e1-neu-008 · Kyoto Protocol · neutral · Ops 2 · Split (both)
+### e1-neu-008 · Kyoto Protocol 1997 · neutral · Ops 2
 
 - **Event:** Rich countries promise to cut emissions; the biggest one never ratifies.
-- **Design:** Each side: commit or stay out (nothing). Then one draw from the deck of the side that played the card (owner, 21 Oct, R9 option B). On 3 or more, the commitments hold: each side that committed scores 1, but -1 Ops this turn as the costs bite. Otherwise ratification stalls: each side that committed takes -1 Ops but scores nothing.
-- **Playable:** `ask both "Commit to the targets?" -> v; draw player -> d; if yes v[lio] { if d >= 3 { spend lio 1 }; mod lio -1 min 1 (turn) }; if yes v[sae] { if d >= 3 { spend sae 1 }; mod sae -1 min 1 (turn) }`
-- **History:** The Kyoto Protocol was adopted on 11 December 1997 and entered into force on 16 February 2005; the United States signed it in 1998 but never ratified it.
+- **Design:** Wait, and shape the map last, or take the same points at once and use them for anything.
+- **Playable:** `ask both "Commit to the targets?" -> v; if yes v[lio] { on turnEnd { spend lio 3 } } else { spend lio 3 }; if yes v[sae] { on turnEnd { spend sae 3 } } else { spend sae 3 }`
+- **Card text:** Both sides secretly choose whether to commit to the targets. Commit: at the end of the turn, that side gets 3 points for placing influence. Refuse: that side gets 3 points to use on one action now.
+- **The choice (both):** commit +2.55 at the end of the turn; refuse +3.5 now, for anything. On the boards, "commit" was still better on 39 to 65% of leads and "refuse" on 10 to 24%, as the last influence of a turn can't be answered. "Commit" wins on an era's last turn, just before the regions score. "Refuse" wins when a country must be taken back now, or when the points are needed for Credibility, which the board test didn't count.
+- **Points:** even.
+- **History:** The Kyoto Protocol was adopted on 11 December 1997 and entered into force on 16 February 2005. The United States signed it in 1998 but never ratified it.
 - **Theme:** climate · **Notion:** create
+- **Changed:** the old answers hardly mattered (0.3 to 0.8 points). Now it is points late, for placing only, or points now, for anything. The version approved first gave 2 for "refuse", and "commit" was right on 72 to 93% of leads.
 
 ## Stage 2 build notes
 

@@ -43,11 +43,15 @@ const has = z.strictObject({ op: z.literal("has"), marker: name });
 // True when the side that picked or played the card is `side`: LIO or SAE, never "both" or "player".
 // In a trigger's filter, the side that made the play that fired the hook.
 const playedBy = z.strictObject({ op: z.literal("playedBy"), side });
+// True when `side` goes first between equals: the side behind on the score, or on a level score the one that wins a
+// tie between lead cards. Only an era's event asks it, so a card may not (eraEventOnly, below).
+const goesFirst = z.strictObject({ op: z.literal("goesFirst"), side });
 const condition = z.discriminatedUnion("op", [
   z.strictObject({ op: z.literal("yes"), var: name, side: side.exactOptional() }),
   z.strictObject({ op: z.enum(["atLeast", "atMost", "equals"]), var: name, value: z.int() }),
   has,
   playedBy,
+  goesFirst,
 ]);
 
 /** A marker: a plain one says so in the game log; a lasting one (`lasting: true`) also stays, and needs a label. */
@@ -240,6 +244,21 @@ function misplacedDraws(
   });
 }
 
+const FIRST_MESSAGE = "Only an era's event may ask which side goes first; a card's effect may not.";
+
+/** The path to the condition of every `if`, at any depth in `steps`, that asks which side goes first. */
+const eraEventOnly = (steps: readonly Step[], path: (string | number)[]): (string | number)[][] =>
+  steps.flatMap((step, i) => {
+    const here = [...path, i];
+    if (step.op === "forEach" || step.op === "trigger") return eraEventOnly(step.do, [...here, "do"]);
+    if (step.op !== "if") return [];
+    return [
+      ...(step.cond.op === "goesFirst" ? [[...here, "cond"]] : []),
+      ...eraEventOnly(step.then, [...here, "then"]),
+      ...eraEventOnly(step.else ?? [], [...here, "else"]),
+    ];
+  });
+
 /**
  * A card's flags. The one flag so far: `removeAfterEvent: true`, the card leaves the game once its event
  * happens. Left out for a card that stays; `scoring` arrives with scoring.
@@ -264,5 +283,8 @@ export const cardSchema = z
   .check((ctx) => {
     for (const { path, message } of misplacedDraws(ctx.value.effect, ctx.value.affiliation, ["effect"])) {
       ctx.issues.push({ code: "custom", input: ctx.value, path, message });
+    }
+    for (const path of eraEventOnly(ctx.value.effect, ["effect"])) {
+      ctx.issues.push({ code: "custom", input: ctx.value, path, message: FIRST_MESSAGE });
     }
   });

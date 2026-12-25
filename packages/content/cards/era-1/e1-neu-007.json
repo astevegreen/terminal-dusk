@@ -17,10 +17,10 @@
     }
   ],
   "text": {
-    "name": "First Crew on the ISS",
+    "name": "First Crew on the ISS 2000",
     "rules": "For the rest of this turn, each spend by either side is worth 1 more.",
     "playerText": "Each side gets 1 extra point each time it spends points this turn.",
-    "history": "Expedition 1, one American and two Russian crew members, arrived at the International Space Station in November 2000 and began continuous human occupation of the station.",
+    "history": "The station's first crew, one American and two Russians, arrived in November 2000. People have lived there without a break ever since.",
     "art": "art/e1-neu-007"
   }
 }

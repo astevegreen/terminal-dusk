@@ -325,7 +325,7 @@ of each file is written from the JSON.
   from the game afterwards. Sanctions Wall, the other Ops 4 card first planned here, was removed.
   **Since added (Owner questions 51 and 52):** Defence of Kyiv is Era 3's LIO Ops 4 card and once-only too, so there
   are now six; Revolution of Dignity and Fall of the Caliphate join it as Ops 2 cards, built with tests like the rest.
-  The overhaul will add End of the Soviet Union and Maastricht Treaty to the once-only cards (owner, 24 Dec 2026).
+  The overhaul also makes Maastricht Treaty once-only (built) and will add End of the Soviet Union (owner, 24 Dec 2026).
 - **Turn-end spends under a "count more" bonus:** Arab Spring and the two neutral Ops swings follow question 35: a
   turn-end spend may happen while a "+1" for that side is still in force. Only Arab Spring has both a turn-end spend
   and a side modifier on different sides, so no spend of 1 is raised to 2 by this card's own modifiers.

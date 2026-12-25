@@ -2,7 +2,7 @@
 // exactly what changed on the map, so the app may show a move from its events alone, and an influenceChanged never
 // says 0. The same for the score track (step 3d): each scoreChanged goes on from the last, and the last is where the
 // track stands.
-import type { GameEvent, GameState, PublicState, Side } from "@terminal-dusk/engine";
+import type { GameEvent, PublicState, Side } from "@terminal-dusk/engine";
 import type { GameStep } from "./coverage.ts";
 
 /** What the games reached, counted by checkFixed; `wonByCard`: a card's move took the track to its end. */
@@ -39,12 +39,23 @@ function said(event: GameEvent): [string, Side, number][] {
 }
 
 type ScoreChanged = Extract<GameEvent, { kind: "scoreChanged" }>;
+type InfluenceChanged = Extract<GameEvent, { kind: "influenceChanged" }>;
 
-/** Checks a move of the score a card made: it names card and side, and one to the track's end ends the game. */
-function checkCardsMove({ to, source, by }: ScoreChanged, { public: pub }: GameState, seen: FixedSeen): void {
-  if ((source === undefined) !== (by === undefined)) {
-    throw new Error("a scoreChanged names its card without its side, or its side without its card");
+/** Whether `source` is the era's event that ran in the step, which nobody plays. */
+const isEraEvent = (source: string | undefined, { before, events }: GameStep): boolean =>
+  source !== undefined &&
+  (before?.public.eraEvent === source || events.some((e) => e.kind === "eraEventStarted" && e.event === source));
+
+/** Checks whose doing a card's own change is: it names card and side together, and an era's event only itself. */
+function checkCredit({ kind, source, by }: ScoreChanged | InfluenceChanged, step: GameStep): void {
+  const played = source !== undefined && !isEraEvent(source, step);
+  if (played !== (by !== undefined)) {
+    throw new Error(`a ${kind} of ${source} names ${by ?? "no side"} as the side that made it`);
   }
+}
+
+/** Checks a move of the score a card made: one to the track's end ends the game. */
+function checkCardsMove({ to, source }: ScoreChanged, { after: { public: pub } }: GameStep, seen: FixedSeen): void {
   if (source === undefined) return;
   seen.scored++;
   if (Math.abs(to) !== pub.map?.scoring?.track.end) return;
@@ -53,13 +64,15 @@ function checkCardsMove({ to, source, by }: ScoreChanged, { public: pub }: GameS
 }
 
 /** Checks the score track's events: each from where the one before it stopped, and the last where the track stands. */
-function checkScore({ before, events, after }: GameStep, seen: FixedSeen): void {
+function checkScore(step: GameStep, seen: FixedSeen): void {
+  const { before, events, after } = step;
   let at = before?.public.score;
   for (const event of events) {
     if (event.kind !== "scoreChanged") continue;
     if (before !== null && event.from !== at) throw new Error(`a scoreChanged goes from ${event.from}, not ${at}`);
     at = event.to;
-    checkCardsMove(event, after, seen);
+    checkCredit(event, step);
+    checkCardsMove(event, step, seen);
   }
   if (before !== null && at !== after.public.score) throw new Error("the score track moved without an event");
 }
@@ -69,6 +82,7 @@ export function checkFixed(step: GameStep, seen: FixedSeen): void {
   const { before, events, after } = step;
   for (const event of events) {
     if (event.kind !== "influenceChanged") continue;
+    checkCredit(event, step);
     if (event.change === 0) throw new Error(`an influenceChanged in ${event.country} says 0`);
     if (event.change > 0) seen.added++;
     else seen.removed++;
