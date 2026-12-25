@@ -616,7 +616,7 @@ its choices have one; in the new deck the two answers are averaged.
 | Second Chechen War  | Second Chechen War                             | Russia-Georgia War, Litvinenko Poisoning          |
 | Korean Crisis       | Korean Nuclear Crisis (if LIO stands firm)     | North Korean Nuclear Test                         |
 | Coalition fractures | Invasion of Iraq                               | Abu Ghraib                                        |
-| Programme revealed  | Natanz Revealed                                | nothing in Era 2; Stuxnet in Era 3                |
+| Programme revealed  | Natanz Revealed                                | Stuxnet and Iran Nuclear Deal in Era 3            |
 | Precedent set       | Kosovo Declares Independence (if LIO says yes) | Russia-Georgia War; Annexation of Crimea in Era 3 |
 
 No tag is new from Era 2 to Era 3. Every card that reads a tag also works without it.
