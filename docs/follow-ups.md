@@ -87,8 +87,8 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - In Test mode's hot-seat, a side switched to is told only the last step of the other side's play: it has been sent none
   of the frames before (`setViewer`, `packages/app/src/testMode/session.ts`). [25 Dec 2026, #1106, review]
 - Test Ban Treaty's answer lines never say "(worth N now)" for its point spent at once when a modifier is in force:
-  `SPEND` (`packages/app/src/answerLines.ts:29`) takes "placing influence" to mean a turn-end spend.
-  [25 Dec 2026, card overhaul]
+  `SPEND` (`packages/app/src/answerLines.ts:29`) takes "placing influence" to mean a turn-end spend. China Joins the
+  WTO, Article 5 Invoked and Litvinenko Poisoning have such spends too. [25 Dec 2026, card overhaul]
 - The score track's explanation names only the eras' scoring as what moves the marker, not cards
   (`explainScore`, `packages/app/src/game/explainText.ts:16`). [25 Dec 2026, card overhaul]
 - Rarely, when a frame holds both an era's scoring and the next turn's card move of the score, and the scoring moved

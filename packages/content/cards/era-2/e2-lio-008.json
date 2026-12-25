@@ -4,28 +4,23 @@
   "ops": 2,
   "affiliation": "lio",
   "effect": [
+    { "op": "spendPoints", "side": "lio", "amount": 2 },
+    { "op": "choose", "who": "sae", "decision": { "kind": "yesNo" }, "bind": "v" },
     {
-      "op": "spendPoints",
-      "side": "lio",
-      "amount": 1
-    },
-    {
-      "op": "modifier",
-      "mod": {
-        "hook": "opsValue",
-        "side": "both",
-        "add": 1
-      },
-      "duration": {
-        "kind": "turnEnd"
-      }
+      "op": "if",
+      "cond": { "op": "yes", "var": "v" },
+      "then": [
+        { "op": "revealHand", "side": "sae" },
+        { "op": "spendPoints", "side": "lio", "amount": 1 },
+        { "op": "spendPoints", "side": "sae", "amount": 1 }
+      ]
     }
   ],
   "text": {
-    "name": "Smartphones and Social Networks",
-    "rules": "LIO spends 1 point on actions. For the rest of this turn, each spend by either side is worth 1 more.",
-    "playerText": "LIO gets 1 point to use. After that, each side gets 1 extra point each time it spends points this turn.",
-    "history": "Apple's first iPhone went on sale on 29 June 2007, and social networks grew rapidly in the same years, putting always-on communication into ordinary hands.",
+    "name": "Smartphones and Social Networks 2007",
+    "rules": "LIO spends 2 points on one action. SAE chooses: Let the platforms in? If yes, SAE's hand is shown to LIO, then LIO spends 1 point on actions, then SAE spends 1 point on actions; if no, nothing happens.",
+    "playerText": "LIO gets 2 points to use on one action. Then SAE chooses whether to let the platforms in. Yes: LIO sees SAE's hand, then each side gets 1 point to use, LIO first. No: nothing more happens.",
+    "history": "The first iPhone went on sale on 29 June 2007, and social networks grew into the hundreds of millions in the years that followed. China blocked Facebook and Twitter in 2009.",
     "art": "art/e2-lio-008"
   }
 }

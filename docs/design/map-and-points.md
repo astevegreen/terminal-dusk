@@ -221,15 +221,17 @@ on scoring's numbers and the map; its tech race links are below.
 - **Cards that move it** (owner, 22 Oct). Eighteen cards move Escalation by 1, on top of what each already does.
   Their design lines are rewritten in the card rewording pass (question 7). The new Era 1 cards (#1106) joined them.
   - **Raise:** Desert Storm Coalition, Second Chechen War, Taiwan Strait Crisis, Embassy
-    Bombings (Era 1); ABM Treaty Withdrawal,
-    Invasion of Iraq, North Korean Nuclear Test, Chinese Anti-Satellite Test (Era 2); Annexation of Crimea,
+    Bombings (Era 1); Invasion of Iraq, North Korean Nuclear Test (Era 2); Annexation of Crimea,
     Full-Scale Invasion, Hypersonics on Parade (Era 3).
-  - **Lower:** Oslo Accords, Test Ban Treaty, Srebrenica and Dayton (Era 1); Libya Disarms,
+  - **Lower:** Oslo Accords, Test Ban Treaty, Srebrenica and Dayton (Era 1); Article 5 Invoked, Libya Disarms,
     India-US Nuclear Deal (Era 2). September 11, the event that starts Era 2 and no card, lowers it too.
-  - **Either way:** Korean Nuclear Crisis (Era 1) lowers it if LIO makes the deal and raises it if not.
-  - **The arms-control cards** move it as part of their choice: Test Ban Treaty lowers it by 1 only if both sides
-    ratify; ABM Treaty Withdrawal keeps its points and raises it by 1 only if LIO leaves the treaty.
-  - **Other choices:** Budapest Memorandum lowers it only if SAE honours the assurances, and Oslo Accords only if
+  - **Either way:** Korean Nuclear Crisis (Era 1) lowers it if LIO makes the deal and raises it if not. ABM Treaty
+    Withdrawal (Era 2) raises it if LIO plays the card and leaves the treaty, and lowers it if LIO stays.
+  - **The arms-control cards** move it as part of their choice, and keep their points: Test Ban Treaty lowers it
+    by 1 only if both sides ratify; ABM Treaty Withdrawal raises it by 1 only if LIO leaves its own card's treaty, and
+    lowers it by 1 if LIO stays. When SAE plays it and LIO leaves, Escalation doesn't move.
+  - **Other choices:** Article 5 Invoked lowers it only if SAE offers its help, Budapest Memorandum lowers it only if
+    SAE honours the assurances, and Oslo Accords only if
     SAE does not back the spoilers.
 - **Tech race links** (owner, 28 Oct; `docs/design/tech-race.md`): entering the Hypersonics step raises
   Escalation by 1, and a crisis it causes is the advancing side's. Tech race attempts do not count toward

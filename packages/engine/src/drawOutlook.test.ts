@@ -48,8 +48,8 @@ const TARIFF: Step[] = [
     else: [atTurnEnd([spend("sae", 1)])],
   },
 ];
-/** SARS (e2-neu-003) after LIO's draw when LIO hides: 3 or more, SAE spends 1 at turn end. */
-const SARS_HIDES: Step[] = [atLeast("dLio", 3, [atTurnEnd([spend("sae", 1)])])];
+/** SARS (e2-neu-003) after its draw when only LIO hid the outbreak: 4 or more, SAE spends 2 at once. */
+const SARS_HIDES: Step[] = [atLeast("dLio", 4, [spend("sae", 2)])];
 /** Kyoto Protocol (e1-neu-008) after its shared draw. */
 const KYOTO: Step[] = [
   saysYes("lio", [atLeast("d", 3, [spend("lio", 1)]), lessOps("lio")]),
@@ -95,7 +95,7 @@ describe("oneIsBest: whether a 1 is at least as good for the side as any other n
     expect(best(TARIFF)).toBe(true);
   });
 
-  it("SARS when LIO hides: a 1 is LIO's best result (no point for SAE)", () => {
+  it("SARS when LIO hides: a 1 is LIO's best result (no points for SAE)", () => {
     expect(best(SARS_HIDES, "dLio")).toBe(true);
   });
 

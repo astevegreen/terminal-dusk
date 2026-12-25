@@ -47,8 +47,14 @@ const ROWS: readonly (readonly [string, Side, string, string])[] = [
   [
     "e2-neu-003",
     "lio",
+    "Each of its spends is worth 1 more for the rest of the turn. On a Contingency draw of 4 or more, SAE spends 2 points on one action first.",
     "LIO spends 1 point on actions.",
-    "Each of its spends is worth 1 more for the rest of the turn. On a Contingency draw of 3 or more, SAE spends 1 point placing influence at the end of the turn (2 points if SAE says no too).",
+  ],
+  [
+    "e2-neu-003",
+    "sae",
+    "Each of its spends is worth 1 more for the rest of the turn. On a Contingency draw of 4 or more, LIO spends 2 points on one action first.",
+    "SAE spends 1 point on actions.",
   ],
   [
     "e3-neu-001",
@@ -73,8 +79,8 @@ const ROWS: readonly (readonly [string, Side, string, string])[] = [
   [
     "e2-neu-001",
     "lio",
-    "Draw from the Contingency deck: on 3 or more, LIO spends 1 point on actions, then SAE spends 1 point on actions; otherwise SAE spends 1 point on actions.",
-    "Nothing happens.",
+    "LIO spends 3 points on one action, then SAE spends 1 point placing influence.",
+    "LIO spends 2 points on one action.",
   ],
   [
     "e3-lio-015",
@@ -94,9 +100,9 @@ describe("answerLines: the nine cards that had a bare Yes and No", () => {
   });
 
   it("marks who is you and who is your rival, so a No about the rival reads as one (#1156)", () => {
-    expect(answerLines("e2-neu-003", "sae", firstDeckCardRules("e2-neu-003"))).toEqual({
-      yes: "SAE (you) spends 1 point on actions.",
-      no: "Each of its spends is worth 1 more for the rest of the turn. On a Contingency draw of 3 or more, LIO (your rival) spends 1 point placing influence at the end of the turn (2 points if LIO (your rival) says no too).",
+    expect(answerLines("e1-neu-004", "sae", firstDeckCardRules("e1-neu-004"))).toEqual({
+      yes: "If LIO (your rival) says yes too, Escalation drops by 1. If not, the score moves 1 towards SAE (you), and LIO (your rival) spends 1 point placing influence.",
+      no: "SAE (you) spends 1 point placing influence. If LIO (your rival) says yes, the score moves 1 towards LIO (your rival). If not, LIO (your rival) spends 1 point placing influence too.",
     });
   });
 
@@ -121,6 +127,18 @@ describe("answerLines: the nine cards that had a bare Yes and No", () => {
     const no = (side: Side) => answerLines("e3-neu-002", side, firstDeckCardRules("e3-neu-002"), now)!.no;
     expect(no("sae")).toContain("SAE (you) spends 2 points (worth 3 now) on one action");
     expect(no("lio")).not.toContain("worth");
+  });
+
+  // Chinese Anti-Satellite Test's debris costs both sides a point on each spend (#1106).
+  it("says what Article 5 Invoked's and Smartphones' spends are worth under the debris", () => {
+    const debris = { mod: { hook: "opsValue" as const, side: "both" as const, add: -1, min: 1 } };
+    const now = { modifiers: [debris], together: false };
+    const yes = (card: string) => answerLines(card, "sae", firstDeckCardRules(card), now)!.yes;
+    expect(yes("e2-lio-002")).toBe(
+      "Lower Escalation by 1, then SAE spends 1 point placing influence, then LIO spends 2 points (worth 1 now) on one action.",
+    );
+    // A spend of 1 is never worth less than 1.
+    expect(yes("e2-lio-008")).not.toContain("worth");
   });
 
   it("leaves a spend at the turn's end as printed, since the modifiers may change before it", () => {

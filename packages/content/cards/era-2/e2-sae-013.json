@@ -4,48 +4,18 @@
   "ops": 2,
   "affiliation": "sae",
   "effect": [
+    { "op": "spendPoints", "side": "sae", "amount": 2 },
     {
-      "op": "drawContingency",
-      "side": "sae",
-      "bind": "d"
-    },
-    {
-      "op": "if",
-      "cond": {
-        "op": "atLeast",
-        "var": "d",
-        "value": 3
-      },
-      "then": [
-        {
-          "op": "spendPoints",
-          "side": "sae",
-          "amount": 2
-        }
-      ],
-      "else": [
-        {
-          "op": "spendPoints",
-          "side": "sae",
-          "amount": 1
-        },
-        {
-          "op": "spendPoints",
-          "side": "lio",
-          "amount": 1
-        }
-      ]
-    },
-    {
-      "op": "escalate",
-      "by": 1
+      "op": "modifier",
+      "mod": { "hook": "opsValue", "side": "both", "add": -1, "min": 1 },
+      "duration": { "kind": "turnEnd" }
     }
   ],
   "text": {
-    "name": "Chinese Anti-Satellite Test",
-    "rules": "Draw from SAE's Contingency deck. If the result is 3 or more, SAE spends 2 points on one action; otherwise, SAE spends 1 point on actions, then LIO spends 1 point on actions. Raise Escalation by 1.",
-    "playerText": "Draw from SAE's deck (the World deck when LIO plays this). 3 or more: SAE gets 2 points to use on one action. Otherwise: SAE gets 1 point to use, then LIO gets 1 point to use. Whatever the draw, Escalation rises by 1.",
-    "history": "On 11 January 2007 China destroyed one of its own defunct weather satellites with a ground-launched missile, creating more than 3,000 pieces of trackable debris; it acknowledged the test on 23 January.",
+    "name": "Chinese Anti-Satellite Test 2007",
+    "rules": "SAE spends 2 points on one action. For the rest of this turn, each spend by either side is worth 1 less (never below 1).",
+    "playerText": "SAE gets 2 points to use on one action. Then each side gets 1 point fewer each time it spends points this turn (never below 1).",
+    "history": "On 11 January 2007 China destroyed one of its own old weather satellites with a missile, leaving more than 3,000 pieces of debris big enough to track. It confirmed the test on 23 January.",
     "art": "art/e2-sae-013"
   }
 }

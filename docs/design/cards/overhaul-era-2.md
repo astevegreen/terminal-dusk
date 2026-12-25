@@ -1,4 +1,4 @@
-# The new Era 2 cards: approved, September 11 built
+# The new Era 2 cards: approved, September 11 and nine cards built
 
 **Approved by the owner on 24 December 2026, in chat:** "A and C as recommended. B:²". That answers three numbered questions:
 
@@ -8,7 +8,9 @@
 
 Part of the card overhaul (#1106): the owner's answers and the roster are in [overhaul.md](overhaul.md).
 [era-2.md](era-2.md) describes the cards the game has today. Each building batch moves its own cards from here into that
-file, so that file always matches the game. The cards use the same yardstick as [Era 1's](overhaul-era-1.md) and read five
+file, so that file always matches the game. **Built so far:** September 11, and nine cards with choices, points and draws but no
+map (Article 5 Invoked, ABM Treaty Withdrawal, Smartphones and Social Networks, Euro Cash, Litvinenko Poisoning,
+Chinese Anti-Satellite Test, China Joins the WTO, SARS and Oil at $147); 20 cards are left below. The cards use the same yardstick as [Era 1's](overhaul-era-1.md) and read five
 of their tags.
 
 ## The era at a glance
@@ -99,33 +101,9 @@ The **Playable** line uses the notation of [deck-plan.md](deck-plan.md) and the 
 | `spend behind 3`, `spend ahead 3`          | September 11 only: the side behind on the score, then the other side     |
 
 **No step from the "on demand" list is needed.** The Anti-Satellite Test could move the tech race marker, but it is a good
-card without it (see that card), so the step can wait for Era 3, whose AI and chip cards need it more.
+card without it (see its entry in [era-2.md](era-2.md)), so the step can wait for Era 3, whose AI and chip cards need it more.
 
-## LIO (11)
-
-### e2-lio-002 · Article 5 Invoked 2001 · LIO · Ops 1
-
-- **Event:** For the first time ever, NATO declares an attack on one member an attack on all.
-- **Design:** The allies rally. SAE can offer its help too, which gives both sides something and calms the world.
-- **Playable:** `ask sae "Offer to help?" -> v; if yes v { escalate -1; spend sae 1 place only; spend lio 2 } else { spend lio 1 }`
-- **Card text:** SAE chooses whether to offer its help. Yes: Escalation drops by 1, SAE gets 1 point for placing influence, then LIO gets 2 points to use on one action. No: LIO gets 1 point to use.
-- **The choice (SAE):** yes -1.65 (0.85, less LIO's 2.5); no -1.5. On the boards, as a lead card: yes 19%, no 73%; as a later play: yes 15-17%, no 73-77%. "Yes" wins when one placed influence gives SAE a country, or when the drop opens Asia for an intervention SAE needs. "No" wins when LIO's 2 points together would settle its Credibility or flip a country.
-- **Points:** LIO 1.6.
-- **History:** NATO invoked Article 5 of its founding treaty on 12 September 2001 and confirmed it on 2 October. Its radar planes then patrolled American skies. Russia shared intelligence and accepted US bases in Central Asia for the war in Afghanistan.
-- **Theme:** alliances
-- **Changed:** it was the same as the Maastricht Treaty (1 point, then 1 extra each time). Now SAE has a say, as it did in 2001.
-
-### e2-lio-004 · ABM Treaty Withdrawal 2001 · LIO · Ops 2
-
-- **Event:** Washington leaves the 1972 missile-defence treaty to build interceptors.
-- **Design:** LIO takes a stronger play in a tenser world that SAE answers, or a smaller one in a calmer world.
-- **Playable:** `ask lio "Leave the treaty?" -> v; if yes v { if played lio { escalate +1 }; spend lio 3; on turnEnd { spend sae 1 } } else { spend lio 2; escalate -1 }`
-- **Card text:** LIO chooses whether to leave the treaty. Yes: Escalation rises by 1 if LIO plays this, LIO gets 3 points to use on one action, and at the end of the turn, SAE gets 1 point for placing influence. No: LIO gets 2 points to use on one action, and Escalation drops by 1.
-- **The choice (LIO):** leave +2.65 (3.5, less 0.85); stay +2.5. On the boards, as a lead card: yes 27-46%, no 42-48%; as a later play: yes 46-52%, no 33-42%. "Leave" wins when 3 points do what 2 can't. "Stay" wins when a drop opens a region, or on an era's last turn, when SAE's point lands just before the regions score. If LIO plays it itself at Escalation 5, leaving is a crisis, so it stays.
-- **Points:** LIO 2.6.
-- **History:** The United States gave notice on 13 December 2001 that it would leave the 1972 Anti-Ballistic Missile Treaty, and left on 13 June 2002. A day later Russia said it was no longer bound by the START II arms treaty.
-- **Theme:** arms
-- **Changed:** both answers used to come to about the same small gain, and leaving also raised Escalation, so it leaned "no". Staying now calms the world, both answers are worth more, and Escalation rises only when LIO plays the card itself: LIO's answer can't hand SAE a crisis.
+## LIO (7 of 11 left to build)
 
 ### e2-lio-006 · Libya Disarms 2003 · LIO · Ops 2
 
@@ -150,18 +128,6 @@ card without it (see that card), so the step can wait for Era 3, whose AI and ch
 - **Theme:** alliances
 - **Changed:** acts on Estonia and its neighbours instead of giving 3 points anywhere. It still reads the Maastricht Treaty's tag.
 
-### e2-lio-008 · Smartphones and Social Networks 2007 · LIO · Ops 2
-
-- **Event:** The internet moves into everyone's pocket, and everyone starts posting.
-- **Design:** The platforms are LIO's. SAE can let them in: both sides gain from them, but LIO reads along.
-- **Playable:** `spend lio 2; ask sae "Let the platforms in?" -> v; if yes v { show sae; spend lio 1; spend sae 1 }`
-- **Card text:** LIO gets 2 points to use on one action. Then SAE chooses whether to let the platforms in. Yes: LIO sees SAE's hand, then each side gets 1 point to use, LIO first. No: nothing more happens.
-- **The choice (SAE):** yes -0.5 (1.5 each, less the secret); no 0. On the boards, as a lead card: yes 50-52%, no 42-44%; as a later play: yes 46-58%, no 38-40%. "Yes" wins when SAE's one point, played last, takes or flips something. "No" wins when LIO's one point would, or when SAE's hand must stay secret.
-- **Points:** LIO 2.8.
-- **History:** The first iPhone went on sale on 29 June 2007, and social networks grew into the hundreds of millions in the years that followed. China blocked Facebook and Twitter in 2009.
-- **Theme:** technology, information
-- **Changed:** the extra points used to come whatever SAE wanted, and helped whoever had more plays left, as on First Crew on the ISS. Now SAE decides, and pays with its secrets.
-
 ### e2-lio-010 · PEPFAR 2003 · LIO · Ops 2
 
 - **Event:** A 15-billion-dollar US programme puts millions of people with HIV on treatment.
@@ -185,17 +151,6 @@ card without it (see that card), so the step can wait for Era 3, whose AI and ch
 - **History:** A former prime minister was murdered in Beirut on 14 February 2005. A month later about a million people marched against Syria's hold on Lebanon, and the last Syrian troops left on 26 April.
 - **Theme:** populism, proxy wars
 - **Changed:** acts on Lebanon and Syria. Backing the old order was better by about 1.7 points; the two are now close.
-
-### e2-lio-012 · Euro Cash 2002 · LIO · Ops 1
-
-- **Event:** Twelve countries swap their notes and coins for the euro overnight.
-- **Design:** A small gain that grows into a strong early play if the union was founded.
-- **Playable:** `spend lio 1; if has "union founded" { on cardPlayed by lio (turn) { spend lio 1 } }`
-- **Card text:** LIO gets 1 point to use. If Union founded is lasting: after each of LIO's later plays this turn (lead cards don't count), LIO gets 1 more point to use.
-- **Points:** LIO 2.3: 1.5, and up to 3 more with the tag as a lead card, 1.5 more as LIO's first play.
-- **History:** Euro notes and coins entered circulation on 1 January 2002 in twelve European Union countries with about 300 million people.
-- **Theme:** finance
-- **Changed:** the late point at the end of the turn goes out. The Maastricht Treaty's tag now matters much more.
 
 ### e2-lio-013 · India-US Nuclear Deal 2008 · LIO · Ops 3
 
@@ -232,7 +187,7 @@ card without it (see that card), so the step can wait for Era 3, whose AI and ch
 - **Theme:** populism
 - **Why it is new:** the owner brought it back. All three countries are battlegrounds in Era 2. The influence in Georgia comes first because it also opens Ukraine next door, so LIO always has somewhere to place.
 
-## SAE (11)
+## SAE (9 of 11 left to build)
 
 ### e2-sae-001 · Invasion of Iraq 2003 · SAE · Ops 3
 
@@ -267,18 +222,6 @@ card without it (see that card), so the step can wait for Era 3, whose AI and ch
 - **History:** From 27 April 2007 Estonia's government, banks and media faced weeks of cyberattacks after the state moved a Soviet war memorial in Tallinn. A cyber defence centre for NATO allies opened there a year later.
 - **Theme:** cyber
 - **Changed:** acts on Estonia.
-
-### e2-sae-005 · Litvinenko Poisoning 2006 · SAE · Ops 1
-
-- **Event:** A former Russian officer dies of polonium in a London hospital.
-- **Design:** LIO throws out the diplomats and slows SAE down, or keeps quiet and keeps the money flowing.
-- **Playable:** `if has "Second Chechen War" { spend sae 3 } else { spend sae 2 }; ask lio "Expel diplomats?" -> v; if yes v { mod sae -1 min 1 (turn) } else { spend lio 1 place only }`
-- **Card text:** SAE gets 2 points to use on one action (3 if Second Chechen War is lasting). Then LIO chooses whether to expel diplomats. Yes: SAE gets 1 point fewer each time it spends points this turn (never below 1). No: LIO gets 1 point for placing influence.
-- **The choice (LIO):** expel +1.25 on a lead card, less with each SAE play gone, 0 after its last; no +0.85. On the boards, as a lead card: yes 63-67%, no 15-19%; as a later play: yes 38-67%, no 15-48%. As SAE's last play it is always "no", as nothing is left to slow down. "Expel" wins early in the turn, when SAE's big plays are still to come. "No" wins later, or when one influence takes something now.
-- **Points:** SAE 1.5 without the tag, 2.5 with it; 2 on average.
-- **History:** Alexander Litvinenko, a former Russian security officer and a critic of the war in Chechnya, fell ill in London on 1 November 2006 and died on 23 November. In 2021 the European Court of Human Rights found Russia responsible.
-- **Theme:** gray zone, intelligence
-- **Changed:** both answers used to come to about the same. Now it is timing. It reads the Second Chechen War, which he had written against.
 
 ### e2-sae-007 · North Korean Nuclear Test 2006 · SAE · Ops 2
 
@@ -325,18 +268,6 @@ card without it (see that card), so the step can wait for Era 3, whose AI and ch
 - **Theme:** information
 - **Changed:** the score and Iraq, instead of points and 1 fewer for LIO.
 
-### e2-sae-013 · Chinese Anti-Satellite Test 2007 · SAE · Ops 2
-
-- **Event:** A missile shatters an old weather satellite and fills an orbit with debris.
-- **Design:** A show of strength, and then a mess that slows everybody. SAE wants it after its big play, or before LIO's.
-- **Playable:** `spend sae 2; mod both -1 min 1 (turn)`
-- **Card text:** SAE gets 2 points to use on one action. Then each side gets 1 point fewer each time it spends points this turn (never below 1).
-- **Points:** SAE 2.5. The debris is even on a lead card; after that it hurts whoever still has the bigger plays to make.
-- **History:** On 11 January 2007 China destroyed one of its own old weather satellites with a missile, leaving more than 3,000 pieces of debris big enough to track. It confirmed the test on 23 January.
-- **Theme:** space
-- **Changed:** no draw any more, and the debris now hits both sides. It doesn't raise Escalation: too many of SAE's cards did.
-- **The tech race, left out:** the test could move the tech race marker 1 towards SAE instead (`moveTechRace`). It would fit the first step, Networks and Orbit, but one move is worth anything from 1 to 8 points by where the marker stands, which is too much for an Ops 2 card. It would also need a new engine step, its display and the AI's judgement of it, about one small build of its own.
-
 ### e2-sae-014 · Russia-Georgia War 2008 · SAE · Ops 3 · new
 
 - **Event:** Five days of war, while the world watches the Olympics.
@@ -361,47 +292,10 @@ card without it (see that card), so the step can wait for Era 3, whose AI and ch
 - **Theme:** finance, energy
 - **Why it is new:** Nigeria and South Africa are battlegrounds in every era, and no Era 2 card of SAE's acted on them.
 
-## Neutral (7)
+## Neutral (4 of 7 left to build)
 
 A neutral card gives both sides the same chance, or comes out near 0. Playing one for its points means its event does not
 happen, so a neutral event is seen most on a card with few Ops.
-
-### e2-neu-001 · China Joins the WTO 2001 · neutral · Ops 3
-
-- **Event:** The world's factory enters the trade club.
-- **Design:** SAE gains from trade whatever LIO does. LIO opens its market wide for a big play now, or keeps its guard up.
-- **Playable:** `spend sae 2; ask lio "Grant permanent normal trade?" -> v; if yes v { spend lio 3; spend sae 1 place only } else { spend lio 2 }`
-- **Card text:** SAE gets 2 points to use on one action. Then LIO chooses whether to grant permanent normal trade. Yes: LIO gets 3 points to use on one action, then SAE gets 1 point for placing influence. No: LIO gets 2 points to use on one action.
-- **The choice (LIO):** yes +2.65 (3.5, less 0.85); no +2.5. On the boards, as a lead card: yes 50-54%, no 31-38%; as a later play: yes 56-63%, no 27-33%. "Yes" wins when 3 points together do what 2 can't: a country of stability 3, or a rival's country taken back. "No" wins when 2 are enough, or when SAE's one influence would take something.
-- **Points:** even (LIO 0.1).
-- **History:** China became the 143rd member of the World Trade Organization on 11 December 2001. The United States had voted in 2000 to give it permanent normal trade relations. China's exports grew about fivefold by 2008.
-- **Theme:** supply chains, finance
-- **Changed:** granting normal trade used to be worse by 0.6 to 1.5 points. The two answers are now close, and there is no draw. It has the outline of ABM Treaty Withdrawal, but here SAE's gain comes at once, and Escalation plays no part.
-
-### e2-neu-003 · SARS 2003 · neutral · Ops 1
-
-- **Event:** A new virus spreads from southern China while officials stay quiet.
-- **Design:** Come clean for a sure point, or hide it and keep going at full speed, if it doesn't leak.
-- **Playable:** `ask both "Hide the outbreak?" -> v; draw player -> d; if d >= 4 { if yes v[lio] { spend sae 2 }; if yes v[sae] { spend lio 2 } }; if yes v[lio] { mod lio +1 (turn) } else { spend lio 1 }; if yes v[sae] { mod sae +1 (turn) } else { spend sae 1 }`
-- **Card text:** Both sides secretly choose whether to hide the outbreak. Draw from the playing side's deck. 4 or more: the rival of a side that hid it gets 2 points to use on one action. Then a side that hid it gets 1 extra point each time it spends this turn. A side that didn't gets 1 point.
-- **The choice (both):** hide: 1 extra on each of the turn's later spends, less an even chance of 2 points for the rival; report: 1 point, certain. On the boards, as a lead card, hiding is best whatever the rival does on 38-50%, reporting on 27-35%. Later a side with one play left mostly reports (73-81%), and one with two mostly hides (58-63%). "Hide" wins with two plays to come, or when the deck's high numbers are gone. "Report" wins later in the turn, and on a side's last play it is better on 85-100%.
-- **All four pairs:** the rival's answer doesn't change the sum. The clock and the deck do, and they can differ for the two sides: when LIO plays this first, SAE still has two plays and LIO one, so SAE leans to hiding and LIO to reporting.
-- **Points:** even.
-- **History:** SARS appeared in Guangdong, China, in November 2002, and officials played it down for months. The World Health Organization declared it contained on 5 July 2003. By the final count, about 8,100 people fell ill and 774 died.
-- **Theme:** pandemics
-- **Changed:** one draw instead of two, the leak comes at once, and the text is much shorter.
-
-### e2-neu-005 · Oil at $147 2008 · neutral · Ops 2
-
-- **Event:** Crude breaks 100 dollars, then 147, and then the price collapses.
-- **Design:** The era's biggest gamble: SAE's producers calm the market, or ride the spike for all or nothing.
-- **Playable:** `ask sae "Ride the spike?" -> v; if yes v { draw player -> d; if d >= 4 { spend sae 3 } else { spend lio 3 } } else { spend lio 1; spend sae 1 }`
-- **Card text:** SAE chooses whether to ride the spike. No: each side gets 1 point to use, LIO first. Yes: draw from the playing side's deck. 4 or more: SAE gets 3 points to use on one action. Otherwise: the price collapses, and LIO gets 3 points to use on one action.
-- **The choice (SAE):** ride 0 with a full deck (+3.5 or -3.5, one in two), and from -1.75 to +1.75 with what is left in it; no 0. On the boards, as a lead card: yes 35-52%, no 38-48%; as a later play: yes 29-38%, no 52-63%. "Ride" wins when the deck is high. "No" wins when it is low, or when 3 points would let LIO break SAE's hold on a region.
-- **Points:** even.
-- **History:** Oil first traded at 100 dollars a barrel on 2 January 2008 and peaked near 147 dollars on 11 July. By late December it was below 40.
-- **Theme:** energy
-- **Changed:** the gamble is bigger and its odds are plain to see. SAE no longer loses points on both outcomes.
 
 ### e2-neu-006 · Natanz Revealed 2002 · neutral · Ops 2
 

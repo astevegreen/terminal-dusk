@@ -83,8 +83,9 @@ const swingsSaid = (card: Card): string[] =>
 /** A move of the score by who played the card, "(1 when SAE plays this)": the bracket there is no amount of points. */
 const SCORE_BY_PLAYER = /(score moves \d+ towards (?:LIO|SAE)) \(\d+ when (?:LIO|SAE) plays this\)/g;
 
-/** Long cards that say "gets 1 point" without "to use", to stay within 280 characters (owner, 24 Dec 2026). */
-const SHORT_FORM: readonly string[] = ["e2-sae-002", "e3-neu-001", "e3-neu-002", "e3-neu-008"];
+/** Long cards that say "gets 1 point" without "to use", to stay within 280 characters (owner, 24 Dec 2026). SARS says
+ * it of the side that did not hide the outbreak: "A side that didn't gets 1 point." */
+const SHORT_FORM: readonly string[] = ["e2-neu-003", "e2-sae-002", "e3-neu-001", "e3-neu-002", "e3-neu-008"];
 
 describe("the cards' player text (#917)", () => {
   it("every card of the eras done so far has one", () => {
@@ -103,7 +104,7 @@ describe("the cards' player text (#917)", () => {
     "e1-neu-004": [1, 1], // "Refuse: that side gets 1 point", for either side, alone or both
     "e1-neu-008": [3, 3], // the same committed and refused spends for either side
     "e1-neu-010": [1], // "Hold back: that side gets 1 point to use", for either side
-    "e2-neu-003": [1, 1], // "that side gets 1 point" and "its rival gets 1 point", for each of the two sides
+    "e2-neu-003": [1, 2], // "the rival of a side that hid it gets 2", "a side that didn't gets 1": once for each side
     "e3-lio-001": [1, 2], // the same two spends for the two draw thresholds (3 or more, 2 or more)
     "e3-sae-003": [3, 4], // the same spend for each play-by branch
     "e3-neu-001": [1, 1, 1], // a backer's spend and the other side's end-of-turn spend, for each side and each outcome
@@ -235,8 +236,12 @@ describe("the cards' player text (#917)", () => {
   });
 
   // Srebrenica and Dayton does the same for whoever plays it, in the words the owner approved (#1106): "Then the side
-  // that plays this brokers the peace". No other card may use them in place of "when X plays this".
-  const BY_ITS_PLAYER: Readonly<Record<string, string>> = { "e1-neu-009": "the side that plays this" };
+  // that plays this brokers the peace". ABM Treaty Withdrawal's approved words put the condition after the one step it
+  // holds back: "Escalation rises by 1 if LIO plays this". No other card may use such words for "when X plays this".
+  const BY_ITS_PLAYER: Readonly<Record<string, string>> = {
+    "e1-neu-009": "the side that plays this",
+    "e2-lio-004": "Yes: Escalation rises by 1 if LIO plays this, ",
+  };
   it("says 'when X plays this' for a card that depends on who played it, never 'If X played this card'", () => {
     for (const card of DONE) {
       // A playedBy branch, not a trigger's filter ("after each later card LIO plays this turn").
@@ -260,6 +265,11 @@ describe("the cards' player text (#917)", () => {
     }
   });
 
+  // ABM Treaty Withdrawal's condition trails its own step, so what follows it is plainly for either player: its
+  // approved words name LIO's points right after, with no "Whoever plays this,".
+  const AFTER_A_TRAILING_CONDITION: Readonly<Record<string, string>> = {
+    "e2-lio-004": "if LIO plays this, LIO gets 3 points to use on one action",
+  };
   // A step after a draw's or a one-side choice's branches happens whatever the result, so it must not read as part of
   // the last branch (the reviewer, #932 and era 2): "Whatever the draw, ..." / "Either way, ...".
   it("says 'Whatever the draw,' or 'Either way,' for a step that follows a draw's or a choice's branches", () => {
@@ -288,7 +298,7 @@ describe("the cards' player text (#917)", () => {
           if (cond.op === "yes" && cond.side === undefined) expect(text(card), card.id).toContain("Either way,");
           // agy on #934: after "When SAE plays this: ...", a step for either player says "Whoever plays this, ...".
           if (cond.op === "playedBy" && step.else === undefined) {
-            expect(text(card), card.id).toContain("Whoever plays this,");
+            expect(text(card), card.id).toContain(AFTER_A_TRAILING_CONDITION[card.id] ?? "Whoever plays this,");
           }
         });
       }

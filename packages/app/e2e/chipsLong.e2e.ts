@@ -17,7 +17,7 @@ import { underChips } from "./underChips.ts";
  * change alters what this test shows.
  */
 const CARDS = [
-  "Smartphones and Social Networks",
+  "Chinese Anti-Satellite Test 2007",
   "Arrest of Aldrich Ames 1994",
   "Cuba's Special Period 1993",
   "First Crew on the ISS 2000",
