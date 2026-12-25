@@ -9,7 +9,7 @@
     }
   },
   "games": 2,
-  "averageAnswers": 27.5,
+  "averageAnswers": 28,
   "noWinner": true,
   "sides": {
     "lio": {
@@ -32,7 +32,7 @@
   "cards": [
     {
       "id": "e1-lio-001",
-      "name": "Maastricht Treaty",
+      "name": "Maastricht Treaty 1992",
       "lio": {
         "picks": 0,
         "event": 0,
@@ -71,8 +71,8 @@
       "name": "NATO Enlargement 1999",
       "lio": {
         "picks": 0,
-        "event": 0,
-        "points": 2,
+        "event": 1,
+        "points": 1,
         "gamesPlayedIn": 2,
         "winShare": 0
       },
@@ -104,7 +104,7 @@
     },
     {
       "id": "e1-lio-010",
-      "name": "Arrest of Aldrich Ames",
+      "name": "Arrest of Aldrich Ames 1994",
       "lio": {
         "picks": 0,
         "event": 0,
@@ -115,14 +115,14 @@
       "sae": {
         "picks": 0,
         "event": 0,
-        "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "points": 1,
+        "gamesPlayedIn": 1,
+        "winShare": 0
       }
     },
     {
       "id": "e1-lio-011",
-      "name": "Dot-com Boom",
+      "name": "Dot-com Boom 1995",
       "lio": {
         "picks": 0,
         "event": 0,
@@ -205,9 +205,9 @@
       "sae": {
         "picks": 0,
         "event": 0,
-        "points": 1,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "points": 0,
+        "gamesPlayedIn": 0,
+        "winShare": null
       }
     },
     {
@@ -266,7 +266,7 @@
     },
     {
       "id": "e1-sae-005",
-      "name": "The Hanssen Leak",
+      "name": "The Hanssen Leak 2001",
       "lio": {
         "picks": 0,
         "event": 0,
@@ -392,7 +392,7 @@
     },
     {
       "id": "e1-sae-012",
-      "name": "Shock Therapy Backlash",
+      "name": "Shock Therapy Backlash 1993",
       "lio": {
         "picks": 0,
         "event": 0,
@@ -438,8 +438,8 @@
       },
       "sae": {
         "picks": 0,
-        "event": 1,
-        "points": 0,
+        "event": 0,
+        "points": 1,
         "gamesPlayedIn": 1,
         "winShare": 0
       }
@@ -473,11 +473,11 @@
         "winShare": null
       },
       "sae": {
-        "picks": 0,
+        "picks": 1,
         "event": 0,
         "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "gamesPlayedIn": 1,
+        "winShare": 0
       }
     },
     {
@@ -491,8 +491,8 @@
         "winShare": null
       },
       "sae": {
-        "picks": 1,
-        "event": 0,
+        "picks": 0,
+        "event": 1,
         "points": 0,
         "gamesPlayedIn": 1,
         "winShare": 0
@@ -518,7 +518,7 @@
     },
     {
       "id": "e1-neu-007",
-      "name": "First Crew on the ISS",
+      "name": "First Crew on the ISS 2000",
       "lio": {
         "picks": 0,
         "event": 0,
@@ -536,7 +536,7 @@
     },
     {
       "id": "e1-neu-008",
-      "name": "Kyoto Protocol",
+      "name": "Kyoto Protocol 1997",
       "lio": {
         "picks": 0,
         "event": 0,
@@ -547,8 +547,8 @@
       "sae": {
         "picks": 0,
         "event": 0,
-        "points": 2,
-        "gamesPlayedIn": 2,
+        "points": 1,
+        "gamesPlayedIn": 1,
         "winShare": 0
       }
     },
@@ -576,9 +576,9 @@
       "lio": {
         "picks": 0,
         "event": 0,
-        "points": 1,
-        "gamesPlayedIn": 1,
-        "winShare": 0
+        "points": 0,
+        "gamesPlayedIn": 0,
+        "winShare": null
       },
       "sae": {
         "picks": 0,
@@ -629,10 +629,10 @@
       "name": "Smartphones and Social Networks",
       "lio": {
         "picks": 0,
-        "event": 0,
+        "event": 1,
         "points": 0,
-        "gamesPlayedIn": 0,
-        "winShare": null
+        "gamesPlayedIn": 1,
+        "winShare": 0
       },
       "sae": {
         "picks": 0,
@@ -743,9 +743,9 @@
         "winShare": null
       },
       "sae": {
-        "picks": 0,
+        "picks": 1,
         "event": 0,
-        "points": 1,
+        "points": 0,
         "gamesPlayedIn": 1,
         "winShare": 0
       }
@@ -779,8 +779,8 @@
         "winShare": null
       },
       "sae": {
-        "picks": 1,
-        "event": 0,
+        "picks": 0,
+        "event": 1,
         "points": 0,
         "gamesPlayedIn": 1,
         "winShare": 0
@@ -1025,8 +1025,8 @@
       "name": "Oil at $147",
       "lio": {
         "picks": 0,
-        "event": 1,
-        "points": 0,
+        "event": 0,
+        "points": 1,
         "gamesPlayedIn": 1,
         "winShare": 0
       },
@@ -1692,7 +1692,7 @@
       },
       "sae": {
         "points": 1,
-        "picks": 1
+        "picks": 1.5
       }
     },
     "handsAtEraEnd": [

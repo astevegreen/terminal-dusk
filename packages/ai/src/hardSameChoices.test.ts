@@ -5,7 +5,9 @@
 // which Hard builds on). Game 4's third answer was recorded again when a tie of lead cards began to go to the side
 // behind on the score track (#1256, an intended rules change), which moved that game before the third view. The second
 // and third answers of games 2 to 4 were recorded again when Medium began to weigh what a play's event does (#1106,
-// an intended change): it plays those games on differently, so Hard is asked about other positions there.
+// an intended change): it plays those games on differently, so Hard is asked about other positions there. Answers
+// were recorded again when the card overhaul's batch 1 changed seven cards (#1106, an intended rules change): every
+// game holds some of them at each view, above all Maastricht Treaty and Arrest of Aldrich Ames.
 import { FIRST_DECK_RULESET } from "@terminal-dusk/content/first-deck";
 import { viewFor } from "@terminal-dusk/engine";
 import type { AnswerValue, Decision, PlayerView, Side } from "@terminal-dusk/engine";
@@ -48,10 +50,10 @@ function viewsOf(seed: number): { side: Side; view: PlayerView }[] {
 const choose = (card: string): AnswerValue => ({ kind: "chooseCard", card });
 const play = (card: string, as: "event" | "points"): AnswerValue => ({ kind: "playCardAs", card, as });
 const RECORDED: Record<number, AnswerValue[]> = {
-  1: [choose("e1-lio-006"), play("e1-lio-014", "points"), choose("e1-sae-004")],
-  2: [choose("e1-sae-010"), play("e1-sae-003", "event"), choose("e1-sae-005")],
-  3: [choose("e1-lio-001"), play("e1-lio-013", "points"), choose("e1-lio-010")],
-  4: [choose("e1-lio-001"), play("e1-sae-012", "points"), choose("e1-sae-013")],
+  1: [choose("e1-lio-001"), play("e1-sae-006", "event"), choose("e1-neu-001")],
+  2: [choose("e1-lio-010"), play("e1-sae-003", "event"), choose("e1-sae-005")],
+  3: [choose("e1-lio-001"), play("e1-sae-003", "event"), choose("e1-sae-009")],
+  4: [choose("e1-lio-001"), play("e1-sae-012", "event"), choose("e1-sae-003")],
 };
 
 describe("Hard's choices on fixed views", () => {

@@ -5,47 +5,29 @@
   "affiliation": "lio",
   "effect": [
     {
-      "op": "spendPoints",
-      "side": "lio",
-      "amount": 1
-    },
-    {
       "op": "revealHand",
       "side": "sae"
     },
     {
-      "op": "drawContingency",
-      "side": "lio",
-      "bind": "d"
-    },
-    {
-      "op": "if",
-      "cond": {
-        "op": "atLeast",
-        "var": "d",
-        "value": 4
-      },
-      "then": [
+      "op": "trigger",
+      "hook": "turnEnd",
+      "do": [
         {
           "op": "spendPoints",
           "side": "lio",
-          "amount": 1
+          "amount": 2
         }
       ],
-      "else": [
-        {
-          "op": "spendPoints",
-          "side": "sae",
-          "amount": 1
-        }
-      ]
+      "duration": {
+        "kind": "turnEnd"
+      }
     }
   ],
   "text": {
-    "name": "Arrest of Aldrich Ames",
-    "rules": "LIO spends 1 point on actions. SAE's hand is shown to LIO. Draw from LIO's Contingency deck. If the result is 4 or more, LIO spends 1 point on actions; otherwise, SAE spends 1 point on actions.",
-    "playerText": "LIO gets 1 point to use and sees SAE's hand. Then draw from LIO's deck (the World deck when SAE plays this). 4 or more: LIO gets 1 more point to use. Otherwise: SAE gets 1 point to use.",
-    "history": "Aldrich Ames, a CIA counter-intelligence officer, was arrested on 21 February 1994 after nine years of spying for the Soviet Union and Russia; his betrayal exposed many Western agents.",
+    "name": "Arrest of Aldrich Ames 1994",
+    "rules": "SAE's hand is shown to LIO. At the end of this turn, LIO spends 2 points placing influence.",
+    "playerText": "LIO sees SAE's hand. At the end of the turn, LIO gets 2 points for placing influence.",
+    "history": "Aldrich Ames, a CIA counter-intelligence officer, was arrested on 21 February 1994 after nine years of spying for the Soviet Union and Russia. His betrayal exposed many Western agents, and at least ten were executed.",
     "art": "art/e1-lio-010"
   }
 }

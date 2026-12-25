@@ -5,13 +5,12 @@
   "affiliation": "lio",
   "effect": [
     {
-      "op": "spendPoints",
-      "side": "lio",
-      "amount": 1
-    },
-    {
       "op": "trigger",
       "hook": "cardPlayed",
+      "filter": {
+        "op": "playedBy",
+        "side": "sae"
+      },
       "do": [
         {
           "op": "spendPoints",
@@ -25,10 +24,10 @@
     }
   ],
   "text": {
-    "name": "Dot-com Boom",
-    "rules": "LIO spends 1 point on actions. After each later card played this turn, by either side, LIO spends 1 point on actions.",
-    "playerText": "LIO gets 1 point to use now, and 1 more point to use after each later card played this turn, by either side.",
-    "history": "Netscape's initial public offering on 9 August 1995 saw its shares more than double on the first day of trading and is often taken as the start of the dot-com boom.",
+    "name": "Dot-com Boom 1995",
+    "rules": "After each later card SAE plays this turn, LIO spends 1 point on actions.",
+    "playerText": "After each of SAE's later plays this turn (lead cards don't count), LIO gets 1 point to use.",
+    "history": "Netscape's shares more than doubled on their first day of trading, 9 August 1995, often taken as the start of the dot-com boom. The Nasdaq index peaked in March 2000 and had lost more than three quarters of its value by late 2002.",
     "art": "art/e1-lio-011"
   }
 }
