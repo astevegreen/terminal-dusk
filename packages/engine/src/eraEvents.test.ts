@@ -125,6 +125,35 @@ describe("an era's event", () => {
     expect(waiting(done)).toEqual(BOTH_PICK);
   });
 
+  it.each([
+    ["set", ["tag"], 3, 1],
+    ["not set", [], 2, 0],
+  ])("may pause inside a branch: a lasting marker %s", (_what, set, points, extra) => {
+    const place = (n: number): Step => spend("sae", n, { in: { countries: ["echo"] }, placeOnly: true });
+    const also: Step = { op: "addInfluence", side: "sae", country: "foxtrot", amount: 1 };
+    const shows: Step = { op: "revealHand", side: "lio" };
+    const base = rulesFor([
+      { op: "if", cond: { op: "has", marker: "tag" }, then: [also, place(3), shows], else: [place(2)] },
+      marker("after"),
+    ]);
+    const tags: Step = { op: "marker", label: "tag", lasting: true };
+    const rs = { ...base, cards: base.cards.map((card) => (card.id === "e1" ? { ...card, effect: [tags] } : card)) };
+    const tagged = (s: GameState) => ({ ...s, public: { ...s.public, markers: [...set] } });
+    let step = intoEra2(rs, testMap(), tagged);
+    const before = countOf(step.state, "echo", "sae");
+    expect(countOf(step.state, "foxtrot", "sae")).toBe(extra);
+    const seen: string[] = [];
+    for (let i = 0; i < points; i++) {
+      expect(waiting(step.state)).toEqual(["sae placeInfluence"]);
+      const answer = legalAnswers(rs, step.state, "sae")[0]!;
+      step = applied(step.state, { decisionId: step.state.public.pending[0]!.id, side: "sae", value: answer }, rs);
+      seen.push(...kinds(step.events));
+    }
+    expect(countOf(step.state, "echo", "sae")).toBe(before + points);
+    expect([seen.includes("handRevealed"), markers(step.events)]).toEqual([extra === 1, ["after"]]);
+    expect(waiting(step.state)).toEqual(BOTH_PICK);
+  });
+
   it("in a game without a map does what it can, and the lead cards follow", () => {
     const { state, events } = intoEra2(
       rulesFor([

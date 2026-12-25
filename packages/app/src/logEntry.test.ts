@@ -141,6 +141,8 @@ const NAMED: Partial<Record<EventKind, CardId[]>> = {
   triggerEnded: ["t3"],
   handRevealed: ["s2", "n2"],
   cardsDiscarded: ["a1", "b2", "a1"],
+  // No card, but named as one, as the source of what it does is.
+  eraEventStarted: ["x1"],
 };
 
 const cardsOf = (entry: LogEntry): CardId[] =>
