@@ -3,8 +3,13 @@ import { describe, expect, it } from "vitest";
 import {
   ERA_1_FREE_BUTTON,
   FIRST_DECK_NOTE,
+  firstDeckCardArt,
   firstDeckCardName,
+  firstDeckCardPlayerText,
+  firstDeckCardQuestion,
+  firstDeckCardRules,
   firstDeckConfig,
+  firstDeckEraEvents,
   firstDeckEraName,
   firstDeckEraTitle,
   firstDeckRuleset,
@@ -76,18 +81,18 @@ describe("the first deck as a game", () => {
     for (const side of SIDES) expect(fourth.private[side].hand).toHaveLength(8);
     expect(fourth.secret.deck.some((id) => id.startsWith("e2-"))).toBe(true);
   });
-  it("lets Era 2 enter on turn 4 with all 30 of its cards, none of them in the starting draw pile (owner, 21 Nov 2026)", () => {
+  it("lets Era 2 enter on turn 4 with all 29 of its cards, none of them in the starting draw pile (owner, 21 Nov 2026)", () => {
     const { eras, deck } = firstDeckConfig().setup;
     const era2 = eras?.find((e) => e.era === "era-2");
     expect(era2).toMatchObject({ era: "era-2", turn: 4 });
-    expect(era2?.cards).toHaveLength(30);
+    expect(era2?.cards).toHaveLength(29);
     expect(era2?.cards.every((id) => id.startsWith("e2-"))).toBe(true);
     for (const id of era2?.cards ?? []) expect(deck).not.toContain(id);
   });
   it("lets Era 3 enter on turn 6 with its 31 cards, and no future cards in the base game, none in the first pile", () => {
     const { eras, deck } = firstDeckConfig().setup;
     expect(eras?.map((e) => [e.era, e.turn, e.cards.length])).toEqual([
-      ["era-2", 4, 30],
+      ["era-2", 4, 29],
       ["era-3", 6, 31],
     ]);
     expect(eras?.find((e) => e.era === "era-3")?.cards.every((id) => id.startsWith("e3-"))).toBe(true);
@@ -102,6 +107,36 @@ describe("the first deck as a game", () => {
     expect(firstDeckCardName("e1-lio-001")).not.toBe("e1-lio-001");
     expect(FIRST_DECK_NOTE).toMatch(/the base game: 10 turns/);
     expect(FIRST_DECK_NOTE).not.toMatch(/TEST|placeholder|future/);
+  });
+});
+
+// The event that opens Era 2 (#1106) is no card, yet the screens name it and read its words as they do a card's.
+describe("September 11 2001, the event that opens Era 2", () => {
+  const text =
+    "Era 2 starts. Escalation drops by 1, and each side adds 1 influence in Afghanistan. Then each side, the one behind on the score first (SAE if level), gets 3 points (4 if Embassy Bombings is lasting) for placing influence in Afghanistan, Pakistan, Iraq and Saudi Arabia only.";
+
+  it("is named by its id, for the log, the recap and the headings", () => {
+    expect(firstDeckCardName("e2-neu-002")).toBe("September 11 2001");
+  });
+
+  it("has its rules text and its art found by its id, and no question, answers or player text", () => {
+    expect([firstDeckCardRules("e2-neu-002"), firstDeckCardArt("e2-neu-002")]).toEqual([text, "art/e2-neu-002"]);
+    expect([firstDeckCardQuestion("e2-neu-002"), firstDeckCardPlayerText("e2-neu-002")]).toEqual([
+      undefined,
+      undefined,
+    ]);
+  });
+
+  it("is in the list of events the screens read, with its era, its words and its history", () => {
+    expect(firstDeckEraEvents).toEqual([
+      { id: "e2-neu-002", era: "era-2", name: "September 11 2001", text, history: expect.any(String) },
+    ]);
+    expect(firstDeckEraEvents[0]!.history).toMatch(/^On 11 September 2001 al-Qaeda hijackers/);
+  });
+
+  it("is the event each shipped ruleset runs, and no card of it", () => {
+    expect(firstDeckRuleset.eraEvents?.map((event) => event.id)).toEqual(["e2-neu-002"]);
+    expect(firstDeckRuleset.cards.map((card) => card.id)).not.toContain("e2-neu-002");
   });
 });
 

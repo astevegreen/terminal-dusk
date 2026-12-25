@@ -110,14 +110,12 @@ async function finishedGame(edition: TutorialEdition): Promise<TutorialSession> 
   return started;
 }
 
+/** What waits for the player before the end shows: a scoring walk, a reveal, or an era's event (#1106). */
+const HOLDS = ["scoring-card", "scoring-total", "reveal-panel", "era-event"].map((id) => `[data-testid="${id}"]`);
+
 /** An era's scoring walks before its frame shows (#777): Escape skips each walk and closes its total. */
 async function walkScoring(): Promise<void> {
-  for (
-    let i = 0;
-    i < 12 &&
-    screen.querySelector('[data-testid="scoring-card"], [data-testid="scoring-total"], [data-testid="reveal-panel"]');
-    i++
-  )
+  for (let i = 0; i < 12 && screen.querySelector(HOLDS.join()); i++)
     await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
 }
 

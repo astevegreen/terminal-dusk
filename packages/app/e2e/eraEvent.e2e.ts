@@ -1,8 +1,8 @@
 // An event that happens by itself when an era starts (#1106), on the game screen and in the Codex, at 844x390 and at
 // 1280x800: after the scoring walk its panel shows whole with a 44 px Continue, then the side to place is asked over
 // the map; its name in the log opens its words; the Codex lists it under Era 2. Its own test page shows a made-up
-// event (eraEvent/eraEvent.tsx), since no real game holds one yet: Era 2's first batch takes this to codex.e2e.ts and
-// a real game.
+// event (eraEvent/eraEvent.tsx), which keeps these checks apart from the deck's words; the real event, September 11,
+// is read in the Codex by codex.e2e.ts.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import { shoot } from "./cardsPage.ts";
