@@ -13,11 +13,11 @@ cards, and it wins where this file differs. This file describes the deck as it p
 - [overhaul-era-1.md](overhaul-era-1.md): the overhaul's Era 1 approval, yardstick and points tally; all 29 cards are built
 - [overhaul-era-2.md](overhaul-era-2.md): the overhaul's Era 2 approval, yardstick and points tally, and September 11,
   the event that starts the era; all 29 cards are built
-- [overhaul-era-3.md](overhaul-era-3.md): the overhaul's 31 Era 3 cards, approved, 18 of them built
+- [overhaul-era-3.md](overhaul-era-3.md): the overhaul's 31 Era 3 cards, approved, 24 of them built
 - [overhaul-future.md](overhaul-future.md): the overhaul's six future cards, approved and not built yet
 - [era-1.md](era-1.md): 29 cards, 1991 to 9/11
 - [era-2.md](era-2.md): 29 cards and September 11 as the event that starts the era, 9/11 to the 2008 crash
-- [era-3.md](era-3.md): 31 cards, 2008 to 2025, plus 6 optional roles-only "future" cards (2025-2027)
+- [era-3.md](era-3.md): 30 cards, 2008 to 2025, plus 6 optional roles-only "future" cards (2025-2027)
 - [name-swap.md](name-swap.md): every real name in card text and a neutral replacement
 - [progress.md](progress.md): stage tracker
 
@@ -27,9 +27,9 @@ cards, and it wins where this file differs. This file describes the deck as it p
 | ---------------------------- | ------ | ------ | ------- | ------------------------------------ |
 | Era 1 (1991-2001)            | 10     | 10     | 9       | 29                                   |
 | Era 2 (2001-2008)            | 11     | 11     | 7       | 29                                   |
-| Era 3 (2008-2025)            | 11     | 12     | 8       | 31                                   |
+| Era 3 (2008-2025)            | 11     | 11     | 8       | 30                                   |
 | Future (2025-2027, optional) | 2      | 2      | 2       | 6                                    |
-| **All**                      | **34** | **35** | **26**  | **95** (89 without the future cards) |
+| **All**                      | **34** | **34** | **26**  | **94** (88 without the future cards) |
 
 The plan had 13 / 13 / 8 per era (108 cards). The owner then removed 18 cards whose Notion rows they had trashed,
 because the events were not well known or significant enough (Owner question 8). Their ids stay unused, so the
@@ -83,7 +83,7 @@ After the owner removed 18 cards, added five LIO cards (Owner question 52) and r
 | ----- | ------- | ------- | ------- |
 | Era 1 | 1/5/3/1 | 1/5/3/1 | 2/6/1/0 |
 | Era 2 | 2/6/2/1 | 2/6/2/1 | 2/4/1/0 |
-| Era 3 | 2/6/2/1 | 3/5/3/1 | 2/5/1/0 |
+| Era 3 | 2/6/2/1 | 3/4/3/1 | 2/5/1/0 |
 
 Era 3 LIO lost its Ops 4 card when Sanctions Wall was removed. The owner chose to add a new one (Owner question 51):
 Defence of Kyiv (Owner question 52).
@@ -240,8 +240,8 @@ and Escalation moves (`packages/content/src/playerText.test.ts` checks them). It
   spends points this turn (never below 1)._ (#921)
 - A choice after another step starts _Then SAE chooses whether ..._, where the length allows.
 - Some long cards nearly fill the 280 characters, so they clip these words: _at turn end_, _1 fewer each time it spends
-  this turn_, _SAE, then LIO, gets 1 point to use_, or _1 point_ without _to use_ (e2-neu-003, e2-sae-001
-  and e3-neu-008 only; the test also lists October 7 and Gaza, whose approved words say _2 points for placing in_
+  this turn_, _SAE, then LIO, gets 1 point to use_, or _1 point_ without _to use_ (e2-neu-003 and e2-sae-001
+  only; the test also lists October 7 and Gaza, whose approved words say _2 points for placing in_
   without _influence_). Invasion of Iraq also says _3 points to use_ without _on one action_,
   _LIO: trust the informant?_ and _the score moves 2 to SAE_.
 - Escalation moves at once, so it comes before an _at turn end_ in the same sentence.
@@ -292,8 +292,8 @@ Counts in this section are the plan's, from before the owner removed 18 cards; t
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Cyber                    | Golden Shield (1), Estonian Cyberattacks (2), Stuxnet (3)                                                                                                                                                             |
 | Information warfare      | Invasion of Iraq, Abu Ghraib, Olympic Summer, Munich Speech (2), The Leaks (3)                                                                                                                                        |
-| Energy and supply chains | Pink Tide, Oil at $147, China in the WTO (2), Rare Earth, Belt and Road, Chips, Tariff Shock, Eurozone (3)                                                                                                            |
-| Sanctions and finance    | Asian Crisis, Ruble, Shock Therapy, Cuba (1), Euro Cash, China Goes to Africa (2), GFC, Parallel Plumbing, Iran Nuclear Deal (3)                                                                                      |
+| Energy and supply chains | Pink Tide, Oil at $147, China in the WTO (2), Belt and Road, Chips, Tariff Shock, Eurozone (3)                                                                                                                        |
+| Sanctions and finance    | Asian Crisis, Ruble, Shock Therapy, Cuba (1), Euro Cash, China Goes to Africa (2), GFC, BRICS, Iran Nuclear Deal (3)                                                                                                  |
 | Pandemics                | SARS, PEPFAR (2), COVID-19 (3)                                                                                                                                                                                        |
 | Climate                  | Kyoto (1), Paris Agreement (3), Heat Dome (future)                                                                                                                                                                    |
 | AI and technology        | Dot-com (1), Smartphones (2), AI Compute Race, Chips (3), Open-Weight Leak (future)                                                                                                                                   |
@@ -334,10 +334,10 @@ works without it.
 | JCPOA & Max Pressure                                                                             | Folded into Iran: SWIFT Cutoff and the Deal, since removed by the owner                                                              |
 | Nord Stream & LNG                                                                                | Blame for the 2022 pipeline sabotage is contested; Gas Cutoff and Shale covered the theme (both since removed by the owner)          |
 | Sochi & Doping, "No Limits" Olympics / Sportswashing, 2008 Beijing Olympics (as a separate card) | Three Olympics cards overlap; Beijing 2008 survives inside Olympic Summer 2008                                                       |
-| First BRIC Summit                                                                                | Folded into Parallel Plumbing                                                                                                        |
+| First BRIC Summit                                                                                | Folded into BRICS                                                                                                                    |
 | WikiLeaks Cablegate, Snowden/PRISM                                                               | Merged into The Leaks (the Snowden row is the one updated)                                                                           |
 | Jan 6, Brexit (as SAE cards)                                                                     | Merged into neutral Populist Wave (the Brexit row is the one updated)                                                                |
-| RCEP                                                                                             | Low hook; Belt and Road and Parallel Plumbing cover it                                                                               |
+| RCEP                                                                                             | Low hook; Belt and Road and BRICS cover it                                                                                           |
 | Oct 7 & Gaza                                                                                     | Omitted for tone at first; added by the owner as neutral e3-neu-009 (Owner question 14)                                              |
 | Fukushima, Yellow Vests, Pegasus                                                                 | Low LIO/SAE angle; cut to make room                                                                                                  |
 | Return of Trump, TPP & Section 301                                                               | Folded into Tariff Shock (roles only)                                                                                                |
@@ -519,7 +519,7 @@ answer follows the question as **Answered**.
     on turn 4 (the last of the placeholder 4) in their own `eras` entry and live in `cards/future/` with ids `ef-...`.
     Say where they should really go, or whether they should be built at all (question 18). **Answered:** keep them (question 18); the arrival turn is set with the turn count (question 30).
 39. **Era 3 enters on turn 3.** A placeholder like Era 2's turn 2 (question 37). **Answered:** set with the turn count (question 30).
-40. **Ruleset size.** The first-deck ruleset now holds 95 cards, future cards included (94 before Libya 2011 and the Iran Nuclear Deal came in and Ghost Stories went out, #1106; 95 before Private Constellation went out, #1106; 96 before Colour Revolutions came in and Curveball and Ana Montes Unmasked went out, #1106; 95 before Era 2's two new SAE cards came in and Peace Mission 2005 went out, #1106; 96 until September 11 became an era event; 100 before the last Era 1 batch took four out, #1106; 90 until the owner added October 7 and Gaza, question 14; 91 until the five LIO cards of question 52). An owner who drops the optional
+40. **Ruleset size.** The first-deck ruleset now holds 94 cards, future cards included (95 before Rare Earth Squeeze went out, #1106; 94 before Libya 2011 and the Iran Nuclear Deal came in and Ghost Stories went out, #1106; 95 before Private Constellation went out, #1106; 96 before Colour Revolutions came in and Curveball and Ana Montes Unmasked went out, #1106; 95 before Era 2's two new SAE cards came in and Peace Mission 2005 went out, #1106; 96 until September 11 became an era event; 100 before the last Era 1 batch took four out, #1106; 90 until the owner added October 7 and Gaza, question 14; 91 until the five LIO cards of question 52). An owner who drops the optional
     cards removes `futureFiles.ts`, its `eras` entry and one line in `firstDeckRules.ts`; nothing else depends on them.
 41. **Era 3 cards still dormant in the AI game.** Same cause as question 34: hands never refill, so no Era 3 or future
     card is ever played in the practice game. They are built, tested and loaded. **Answered by question 27:** fixed when hand refills are built.

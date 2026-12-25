@@ -1,4 +1,4 @@
-# The new Era 3 cards: approved, eighteen cards built
+# The new Era 3 cards: approved, twenty-four cards built
 
 **Approved by the owner on 24 December 2026, in chat:** "Approve all 31". The question was: "Do you approve the 31 Era 3 cards
 as listed?" It came with the table of all 31, and said that 26 of them name countries, that The Leaks changed after the second
@@ -10,9 +10,10 @@ file, so that file always matches the game. **Built so far:** five cards with ch
 (Chip Chokepoint, COVID-19, Paris Agreement, AI Compute Race and October 7 and Gaza), four on Ukraine and Crimea
 (Annexation of Crimea, Revolution of Dignity, Full-Scale Invasion and Defence of Kyiv, with Private Constellation gone),
 four of LIO's on Iran, Libya and Pakistan (Stuxnet, Neptune Spear, Libya 2011 and the Iran Nuclear Deal, with Ghost
-Stories gone) and five on Syria and the Arab Spring (Syrian Intervention, Fall of the Assad Regime, Rise and Fall of the
-Caliphate, Migration Crises and Arab Spring); 13 cards are left below. The cards use the same yardstick as
-[Era 1's](overhaul-era-1.md), and read tags of Eras 1 and [2](overhaul-era-2.md).
+Stories gone), five on Syria and the Arab Spring (Syrian Intervention, Fall of the Assad Regime, Rise and Fall of the
+Caliphate, Migration Crises and Arab Spring) and six on the crash, trade and the leaks (Global Financial Crisis, Belt and
+Road, The Leaks, BRICS, Eurozone Crisis and Tariff Shock, with Rare Earth Squeeze gone); 7 cards are left below. The
+cards use the same yardstick as [Era 1's](overhaul-era-1.md), and read tags of Eras 1 and [2](overhaul-era-2.md).
 
 **What is not known yet:**
 
@@ -137,53 +138,7 @@ a card cancels it would need two more steps, and no card here needs them.
 - **Theme:** alliances
 - **Changed:** acts on Australia, Asia and France. It was 1 point now and 1 later anywhere.
 
-## SAE (9 of 12 left to build)
-
-### e3-sae-001 · Global Financial Crisis 2008 · SAE · Ops 2
-
-- **Event:** A Wall Street bank fails, and the Western model loses its shine.
-- **Design:** The crisis hits Europe's biggest exporter as well as Wall Street, while China spends its way through.
-- **Playable:** `score sae +1; influence lio -2 in germany; spend sae 1 place only`
-- **Card text:** The score moves 1 towards SAE. LIO loses 2 influence in Germany (or all it has). SAE gets 1 point for placing influence.
-- **Points:** SAE 2.85 (1 + 1 + 0.85).
-- **History:** Lehman Brothers went bankrupt on 15 September 2008, the largest bankruptcy in US history. World trade shrank in 2009. China announced a spending plan of 4 trillion yuan in November 2008 and kept growing.
-- **Theme:** finance
-- **Changed:** it was too weak: 1 point, and both sides spent 1 less. Now it moves the score and hits Europe.
-
-### e3-sae-002 · Belt and Road 2013 · SAE · Ops 3
-
-- **Event:** China lends the world its roads, ports and railways.
-- **Design:** SAE spreads wide, and its loans buy a way in even where LIO is in control.
-- **Playable:** `influence sae +1 in kazakhstan; spend sae 2 place only once per country flat cost`
-- **Card text:** SAE adds 1 influence in Kazakhstan. Then SAE gets 2 points for placing influence, at most 1 in each country, at no added cost where LIO is in control.
-- **Points:** SAE 2.8 (1 + 1.6 + 0.2). On the boards it is SAE's strongest event: 1 influence often breaks LIO's control of a country.
-- **History:** China's leader announced the plan's overland half in Kazakhstan in September 2013 and its sea half in Indonesia a month later. In 2017 Sri Lanka leased its Chinese-built port of Hambantota to a Chinese company for 99 years; whether debt forced it to is disputed.
-- **Theme:** supply chains, finance
-- **Changed:** the only card that ignores the added cost anywhere on the map. LIO's choice is gone.
-
-### e3-sae-005 · The Leaks 2010-13 · SAE · Ops 1
-
-- **Event:** Diplomatic cables, then surveillance programmes, spill onto the internet.
-- **Design:** LIO reins in its spies and gives SAE room, or has its files read and loses friends.
-- **Playable:** `ask lio "Rein in the surveillance?" -> v; if yes v { spend sae 2 place only } else { show lio; influence lio -1 in germany; influence sae +2 in brazil }`
-- **Card text:** LIO chooses whether to rein in its surveillance. Yes: SAE gets 2 points for placing influence. No: SAE sees LIO's hand, LIO loses 1 influence in Germany, and SAE adds 2 in Brazil.
-- **The choice (LIO):** yes -1.7; no -3.1 on average, less when LIO has nothing in Germany. "Yes" wins when 2 influence would give SAE Brazil or free it from LIO. "No" wins when Brazil is settled and SAE's 2 points would take a country elsewhere. Boards: yes 39 to 77%, no 6 to 47%.
-- **Points:** SAE 2.4 (1.7 or 3.1). High for its Ops on paper; the boards show 1.2 to 1.6.
-- **History:** From 28 November 2010 a website published US diplomatic cables. In June 2013 a former contractor exposed large US surveillance programmes. Reports that the leaders of Germany and Brazil had been spied on caused anger, and Brazil's president called off a state visit.
-- **Theme:** information warfare
-- **Changed:** its 1 point after every LIO play copied Dot-com Boom. Now LIO has a choice, and Germany and Brazil are at stake.
-
-### e3-sae-009 · BRICS 2009 · SAE · Ops 2
-
-- **Event:** Brazil, Russia, India and China hold their first summit, and South Africa soon joins.
-- **Design:** SAE deepens the first four's ties, or brings in a fifth member and opens Africa.
-- **Playable:** `ask sae "Bring South Africa in?" -> v; if yes v { influence sae +3 in south-africa } else { influence sae +2 in brazil; influence sae +1 in india }`
-- **Card text:** SAE chooses whether to bring South Africa in. Yes: SAE adds 3 influence in South Africa. No: SAE adds 2 influence in Brazil and 1 in India.
-- **The choice (SAE):** both +3. "Yes" takes South Africa, empty on today's boards, and wins when Africa is close or Brazil is settled. "No" wins when 2 influence take Brazil or free it. Boards: yes 13%, no 38%.
-- **Points:** SAE 3.
-- **History:** The first summit met in Yekaterinburg, Russia, on 16 June 2009, and South Africa joined at the end of 2010. In 2009 China had also passed the United States as the biggest buyer of Brazil's goods. In 2014 the five agreed to set up their own development bank, based in Shanghai.
-- **Theme:** finance
-- **Changed:** was Parallel Plumbing. Renamed; it acts on the three countries, and SAE has a choice. LIO's choice to join the bank is gone.
+## SAE (4 of 12 left to build)
 
 ### e3-sae-010 · Fall of Kabul 2021 · SAE · Ops 1
 
@@ -208,18 +163,6 @@ a card cancels it would need two more steps, and no card here needs them.
 - **Theme:** gray-zone
 - **Changed:** LIO's answers now touch the score or Taiwan. The link to Handover of Hong Kong stays.
 
-### e3-sae-013 · Eurozone Crisis 2010 · SAE · Ops 2
-
-- **Event:** Greece needs 110 billion euros, and later sells control of its biggest port's operator to a Chinese company.
-- **Design:** SAE gains a foothold in Greece. LIO pays to win it back while SAE moves elsewhere, or lets Greece go and does the same.
-- **Playable:** `score sae +1; influence sae +3 in greece; ask lio "Bail Greece out?" -> v; if yes v { influence lio +3 in greece; spend sae 1 place only } else { spend lio 1 }`
-- **Card text:** The score moves 1 towards SAE, and SAE adds 3 influence in Greece. Then LIO chooses whether to bail Greece out. Yes: LIO adds 3 influence in Greece, and SAE gets 1 point for placing influence. No: LIO gets 1 point to use.
-- **The choice (LIO):** bail out +2.15 (3, less 0.85); don't +1.5. "Yes" levels SAE's 3 in Greece, which decides Europe on many boards. "No" wins when SAE's 1 point would take a country, or when LIO has a better use for its own. Boards: yes 30 to 66%, no 25 to 61%.
-- **Points:** SAE 2.2 (1 + 3 - 1.8).
-- **History:** Greece agreed its first bailout, of 110 billion euros, with eurozone countries and the IMF in May 2010. In 2016 the Chinese shipping company COSCO agreed to buy, in two steps, 67 per cent of the company that runs the port of Piraeus.
-- **Theme:** finance, supply chains
-- **Changed:** acts on Greece and the score, and LIO has a choice on the map.
-
 ### e3-sae-014 · South China Sea Islands 2013-16 · SAE · Ops 2 · new
 
 - **Event:** China turns reefs into islands with runways.
@@ -243,7 +186,7 @@ a card cancels it would need two more steps, and no card here needs them.
 - **Theme:** gray-zone, proxy wars
 - **Why it is new:** besides BRICS, the only Era 3 card about Africa south of the Sahara. It takes the place of Rare Earth Squeeze, now part of Tariff Shock.
 
-## Neutral (2 of 8 left to build)
+## Neutral (1 of 8 left to build)
 
 ### e3-neu-005 · Populist Wave 2016-23 · neutral · Ops 2
 
@@ -256,18 +199,6 @@ a card cancels it would need two more steps, and no card here needs them.
 - **History:** The Brexit vote of 23 June 2016 and Italy's 2018 election were won at the ballot box, though the official Leave campaign was later fined for overspending. The crowds that stormed the US Capitol on 6 January 2021 and Brazil's seats of power on 8 January 2023 broke the law. A US Senate committee found that Russia had tried to influence the 2016 US election through social media.
 - **Theme:** populism and elections
 - **Changed:** acts on the United Kingdom and Italy, and the gamble now moves the score. The card judges no voter.
-
-### e3-neu-008 · Tariff Shock 2025 · neutral · Ops 2
-
-- **Event:** Washington taxes imports from almost everywhere, and China holds back rare-earth magnets.
-- **Design:** LIO gains leverage and strains its own neighbour. SAE hits back with its magnets, or keeps selling and uses the moment.
-- **Playable:** `spend lio 2; influence lio -1 in mexico; ask sae "Hold back the magnets?" -> v; if yes v { score sae +1 } else { spend sae 1 }`
-- **Card text:** LIO gets 2 points to use on one action and loses 1 influence in Mexico. SAE chooses whether to hold back its magnets. Yes: the score moves 1 towards SAE. No: SAE gets 1 point to use.
-- **The choice (SAE):** magnets +1; keep selling +1.5. "Yes" wins when SAE has no good target for 1 point, or when it is near its end of the track. "No" wins when 1 point takes a country. Boards: yes 6 to 65%, no 20 to 83%.
-- **Points:** LIO 0.75.
-- **History:** On 2 April 2025 the US president announced tariffs of at least 10 per cent on imports from almost all countries, a month after separate tariffs on Mexico. On 4 April China began to require export licences for seven rare earths and magnets made with them. On 20 February 2026 the Supreme Court ruled that the emergency law used did not allow tariffs; other tariffs replaced them.
-- **Theme:** supply chains, finance
-- **Changed:** takes in Rare Earth Squeeze as the retaliation, touches Mexico and has no draw.
 
 ## Points tally
 

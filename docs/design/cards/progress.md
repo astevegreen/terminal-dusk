@@ -56,6 +56,7 @@
   and October 7 and Gaza) and batch 2 (Annexation of Crimea, Revolution of Dignity, Full-Scale Invasion and Defence
   of Kyiv; Private Constellation out), batch 3 (Stuxnet, Neptune Spear, Libya 2011 and the Iran Nuclear Deal;
   Ghost Stories out) and batch 4 (Syrian Intervention, Fall of the Assad Regime, Rise and Fall of the Caliphate,
-  Migration Crises and Arab Spring). Era 3 has 31 cards, 11 LIO, 12 SAE and 8 neutral, and the deck 95. The other 13
-  are in [overhaul-era-3.md](overhaul-era-3.md).
+  Migration Crises and Arab Spring) and batch 5 (Global Financial Crisis, Belt and Road, The Leaks, BRICS, Eurozone
+  Crisis and Tariff Shock; Rare Earth Squeeze out). Era 3 has 30 cards, 11 LIO, 11 SAE and 8 neutral, and the deck 94.
+  The other 7 are in [overhaul-era-3.md](overhaul-era-3.md).
   Then the six future cards, four of them entering on turn 10: [overhaul-future.md](overhaul-future.md).

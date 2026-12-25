@@ -29,7 +29,7 @@ of truth; edit it here. The special abilities were decided on 2026-11-21 (owner,
     In the same way, in a card's event it does not apply to a draw whose 1 is at least as good for LIO as any other
     number the deck could show: nothing a higher number brings helps LIO, and nothing a 1 brings hurts LIO. Then the
     1 stands, and the draw does not use up the once-per-turn redraw (owner, 12 Dec 2026, plan decision 8: "I approve
-    all recommendations"; #1201). So a 1 stands in Tariff Shock (3 or more is LIO's penalty), in SARS when only LIO
+    all recommendations"; #1201). So a 1 stands in SARS when only LIO
     hides (4 or more gives SAE points), and in South Africa Votes when LIO holds back. When a higher number also helps LIO, LIO still redraws its 1, even when it helps SAE too. The engine weighs only
     what it can tell for certain (points spent, a spend worth more or less, a turn-end spend, influence added or removed, a score move); when a number brings
     anything else, or the same kind of result in a different amount, it cannot tell, and LIO redraws as before.
