@@ -4,7 +4,7 @@ import { SIX_REGION_MAP_SCENARIO } from "@terminal-dusk/content";
 import { FIRST_DECK_RULESET, scenarioSetup } from "@terminal-dusk/content/first-deck";
 import { legalAnswers, viewFor } from "@terminal-dusk/engine";
 import type { AnswerValue, Side } from "@terminal-dusk/engine";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { boardValue, techValue } from "./evaluate.ts";
 import { guessHidden } from "./guess.ts";
 import { attemptValue, mediumAnswer } from "./medium.ts";
@@ -17,6 +17,9 @@ import type { TestState } from "./test/testGames.ts";
 import { WHOLE_GAMES_MS } from "./test/shared.ts";
 import { EASY_WEIGHTS } from "./weights/easy.ts";
 import { MEDIUM_WEIGHTS } from "./weights/medium.ts";
+
+// One known game, played on the frozen deck (content/src/test/frozenDeck.ts), so a card change does not move it (#1106).
+vi.mock("@terminal-dusk/content/first-deck", () => import("@terminal-dusk/content/test/frozen-deck"));
 
 const isAttempt = (value: AnswerValue | null): boolean => value?.kind === "chooseAction" && value.action === "techRace";
 

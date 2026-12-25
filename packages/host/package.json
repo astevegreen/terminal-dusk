@@ -7,6 +7,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./first-deck": "./src/firstDeck.ts",
+    "./test/frozen-deck": "./src/test/frozenDeck.ts",
     "./home": "./src/homeData.ts",
     "./card-details": "./src/cardDetails.ts",
     "./entitlement": "./src/entitlement.ts",

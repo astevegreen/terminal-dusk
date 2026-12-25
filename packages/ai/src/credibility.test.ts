@@ -5,7 +5,7 @@
 import { FIRST_DECK_RULESET } from "@terminal-dusk/content/first-deck";
 import { legalAnswers, reconstruct, viewFor } from "@terminal-dusk/engine";
 import type { ActionOptions, AnswerValue, CredibilityTurn, PublicState, Side } from "@terminal-dusk/engine";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { credibilityRisk, credibilityShort, gapCost } from "./credibility.ts";
 import { easyAnswer } from "./easy.ts";
 import { guessHidden } from "./guess.ts";
@@ -21,6 +21,9 @@ import type { MediumWeights } from "./types.ts";
 import { EASY_WEIGHTS } from "./weights/easy.ts";
 import { HARD_WEIGHTS } from "./weights/hard.ts";
 import { MEDIUM_WEIGHTS } from "./weights/medium.ts";
+
+// One known game, played on the frozen deck (content/src/test/frozenDeck.ts), so a card change does not move it (#1106).
+vi.mock("@terminal-dusk/content/first-deck", () => import("@terminal-dusk/content/test/frozen-deck"));
 
 const rules = FIRST_DECK_RULESET;
 /** Medium as it was before #1151: Credibility not weighed. */

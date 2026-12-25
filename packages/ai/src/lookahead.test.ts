@@ -17,7 +17,7 @@
 import { FIRST_DECK_RULESET } from "@terminal-dusk/content/first-deck";
 import { apply, viewFor } from "@terminal-dusk/engine";
 import type { AnswerValue, Side } from "@terminal-dusk/engine";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { hardAnswer } from "./hard.ts";
 import { mediumAnswer } from "./medium.ts";
 import { seededRandom } from "./random.ts";
@@ -27,6 +27,9 @@ import { WHOLE_GAMES_MS } from "./test/shared.ts";
 import type { HardWeights } from "./types.ts";
 import { HARD_WEIGHTS } from "./weights/hard.ts";
 import { MEDIUM_WEIGHTS } from "./weights/medium.ts";
+
+// One known game, played on the frozen deck (content/src/test/frozenDeck.ts), so a card change does not move it (#1106).
+vi.mock("@terminal-dusk/content/first-deck", () => import("@terminal-dusk/content/test/frozen-deck"));
 
 const rules = FIRST_DECK_RULESET;
 /** A search small enough for a unit test that still looks two card plays a side ahead. */

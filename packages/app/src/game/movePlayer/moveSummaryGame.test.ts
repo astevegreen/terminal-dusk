@@ -1,5 +1,8 @@
 // The recap of the rival's moves in a whole game on the six-region map, from the engine's own events: every draw behind an
 // intervention or a realignment is told once, with its result (owner, 24 Dec 2026).
+// Known games, played on the frozen deck (host/src/test/frozenDeck.ts), so a card change does not move them (#1106).
+// Imported first: it puts that deck in place before anything reads one.
+import "@terminal-dusk/host/test/frozen-deck";
 import type { GameEvent, Ruleset, Side, Step } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { firstDeckCardName, firstDeckRuleset, sixRegionMapConfig } from "@terminal-dusk/host/first-deck";

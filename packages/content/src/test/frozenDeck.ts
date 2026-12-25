@@ -1,4 +1,4 @@
-// The first deck as it was on 24 December 2026 (main 08f10eeb), for tests that play one known game (#1106): the cards
+// The first deck as it was on 24 December 2026 (main 9c838100, after the card overhaul's batch 2), for tests that play one known game (#1106): the cards
 // and the three games' scenarios, frozen in frozenDeck.json, under the names src/firstDeck.ts exports, so a test can
 // put this module in that one's place. A card change then moves none of those games. Never copy a new card into the
 // JSON: a test about the shipped cards plays the shipped deck. Change it only when the card or scenario schema does.

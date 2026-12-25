@@ -14,6 +14,7 @@ import {
 import { playBalanceGame } from "./play.mjs";
 import { formatText } from "./report.mjs";
 import { runBalance } from "./run.mjs";
+import { firstThat } from "./search.mjs";
 
 const gapOf = (side, required = 2, spent = 0) => ({ kind: "credibilityGap", side, spent, required });
 const TABLE = {
@@ -117,22 +118,30 @@ test("the report's Credibility numbers add the gaps up by side, and say what eac
 test("on the shipped map, regions, crises and credibility gaps, less what the cap held back, add up to the track's move", () => {
   assert.notEqual(scenarioConfig("six-region").setup.map.scoring.maxMove, undefined, "the shipped map has the cap");
   assert.notEqual(scenarioConfig("six-region").setup.map.credibility, undefined, "the shipped map has Credibility");
-  // Seed b34, games 28 (a LIO gap) and 72 (a SAE gap): found by playing games 0-149; both end after the last era.
-  // (Games 4 and 22 until the AI's guess kept to the eras already started, #1162; game 73 for LIO until the track
-  // started even, 19 Dec 2026, when it began to end at the track's end;
-  // games 14 and 27 until the tie rule for two lead cards, #1256;
-  // games 26 and 4 until the card overhaul's batch 1 changed seven cards, #1106; games 6 and 21 until its
-  // batch 2, #1106.)
-  for (const [i, moved] of [
-    [28, 1],
-    [72, -1],
+  // A game played to the last turn with a winner and one gap, LIO's then SAE's, as the gap tracker saw it: the first of
+  // seed b34, whichever games a card change leaves (#1106). What the score summary makes of it is what is asserted.
+  const config = balanceConfig({ scenario: "six-region" });
+  const played = [];
+  const gameAt = (i) => (played[i] ??= playBalanceGame("b34", i, config));
+  for (const [side, moved] of [
+    ["lio", 1],
+    ["sae", -1],
   ]) {
-    const game = playBalanceGame("b34", i, balanceConfig({ scenario: "six-region" }));
+    const game = firstThat(
+      `game of seed b34 won at the turn limit with one gap, ${side}'s`,
+      300,
+      gameAt,
+      ({ status, credibility }) =>
+        status.reason === "turnLimitReached" &&
+        status.winner !== null &&
+        credibility.gaps.length === 1 &&
+        credibility.gaps[0].side === side,
+    );
     assert.equal(game.score.how, "ahead");
     assert.equal(game.score.credibilityMoves, moved);
     const { start, rows, crisisMoves, credibilityMoves: gaps, capHeld } = game.score;
     const sum = start + rows.reduce((n, r) => n + r.sae - r.lio, 0) + crisisMoves + gaps - capHeld;
-    assert.equal(game.score.final, sum, `game ${i}: the gaps' move is part of the sum`);
+    assert.equal(game.score.final, sum, `${side}'s gap: the gap's move is part of the sum`);
     assert.equal(game.credibility.gaps.length, game.credibilityGaps.lio + game.credibilityGaps.sae);
   }
 });
