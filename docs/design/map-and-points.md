@@ -218,11 +218,11 @@ on scoring's numbers and the map; its tech race links are below.
     (`map.credibility`), and the six-region map scenario carries them, so Credibility is on in every shipped scenario
     that plays on that map. Medium and Hard weigh Credibility since #1151; the re-test is deferred (`docs/follow-ups.md`).
     The runs behind both picks are in `docs/proposals/credibility.md`, "Numbers".
-- **Cards that move it** (owner, 22 Oct). Twenty-two cards move Escalation by 1, on top of what each already does.
+- **Cards that move it** (owner, 22 Oct). Twenty-one cards move Escalation by 1, on top of what each already does.
   Their design lines are rewritten in the card rewording pass (question 7). The new Era 1 cards (#1106) joined them.
   - **Raise:** Desert Storm Coalition, Second Chechen War, Taiwan Strait Crisis, Embassy
-    Bombings (Era 1); Invasion of Iraq, North Korean Nuclear Test (Era 2); Annexation of Crimea,
-    Full-Scale Invasion, Hypersonics on Parade (Era 3).
+    Bombings (Era 1); Invasion of Iraq, North Korean Nuclear Test (Era 2); Full-Scale Invasion,
+    Hypersonics on Parade (Era 3).
   - **Lower:** Budapest Memorandum, Oslo Accords, Test Ban Treaty, Srebrenica and
     Dayton (Era 1); Article 5 Invoked, Cedar Revolution,
     India-US Nuclear Deal, PEPFAR, Mumbai Attacks (Era 2); Paris Agreement, October 7 and Gaza (Era 3). September 11,

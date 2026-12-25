@@ -1,4 +1,4 @@
-# The new Era 3 cards: approved, five cards built
+# The new Era 3 cards: approved, nine cards built
 
 **Approved by the owner on 24 December 2026, in chat:** "Approve all 31". The question was: "Do you approve the 31 Era 3 cards
 as listed?" It came with the table of all 31, and said that 26 of them name countries, that The Leaks changed after the second
@@ -7,7 +7,8 @@ critic saw it, and that no balance run over whole games has been done.
 Part of the card overhaul (#1106): the owner's answers and the roster are in [overhaul.md](overhaul.md).
 [era-3.md](era-3.md) describes the cards the game has today. Each building batch moves its own cards from here into that
 file, so that file always matches the game. **Built so far:** five cards with choices and points but no named country
-(Chip Chokepoint, COVID-19, Paris Agreement, AI Compute Race and October 7 and Gaza); 26 cards are left below. The cards
+(Chip Chokepoint, COVID-19, Paris Agreement, AI Compute Race and October 7 and Gaza) and four on Ukraine and Crimea (Annexation of Crimea, Revolution of
+Dignity, Full-Scale Invasion and Defence of Kyiv, with Private Constellation gone); 22 cards are left below. The cards
 use the same yardstick as [Era 1's](overhaul-era-1.md), and read tags of Eras 1 and [2](overhaul-era-2.md).
 
 **What is not known yet:**
@@ -108,7 +109,7 @@ The plan asks for lasting effects worth cancelling. Fixed influence does that wi
 puts 3 influence in Syria, and Fall of the Assad Regime takes up to 3 away. An effect that runs for several turns until
 a card cancels it would need two more steps, and no card here needs them.
 
-## LIO (10 of 11 left to build)
+## LIO (8 of 11 left to build)
 
 ### e3-lio-001 · Stuxnet 2010 · LIO · Ops 2
 
@@ -168,29 +169,6 @@ a card cancels it would need two more steps, and no card here needs them.
 - **Theme:** proxy wars
 - **Changed:** acts on Syria and Libya, and SAE has a choice. It no longer makes SAE spend less.
 
-### e3-lio-014 · Defence of Kyiv 2022 · LIO · Ops 4 · once-only
-
-- **Event:** Armoured columns stall outside the capital, and a private satellite network keeps the country online.
-- **Design:** LIO's biggest event of the era: the attack is thrown back, the world takes note, and help keeps coming. A hot card for SAE to hold.
-- **Playable:** `influence sae -2 in ukraine; influence lio +2 in ukraine; score lio +1; on turnEnd { spend lio 1 }; once-only`
-- **Card text:** SAE loses 2 influence in Ukraine (or all it has), and LIO adds 2 there. The score moves 1 towards LIO. At the end of the turn, LIO gets 1 point for placing influence. The card leaves the game after its event.
-- **Points:** LIO 5.7 (1.85 + 2 + 1 + 0.85).
-- **History:** Russian forces were stopped short of Kyiv in the weeks after 24 February 2022, and a convoy about 60 kilometres long stalled. By early April they had left the whole Kyiv region. A private satellite network, switched on within days, helped Ukraine stay online.
-- **Theme:** proxy wars, alliances
-- **Changed:** acts on Ukraine and the score, and takes in Private Constellation. It no longer makes SAE spend less.
-
-### e3-lio-015 · Revolution of Dignity 2014 · LIO · Ops 2
-
-- **Event:** Months of protest on Kyiv's Maidan end with the president fleeing to Russia.
-- **Design:** Ukraine turns west. SAE saves what it can: the east of the country, or Crimea.
-- **Playable:** `influence lio +3 in ukraine; spend lio 1; ask sae "Stir unrest in the east?" -> v; if yes v { influence sae +2 in ukraine } else { influence sae +2 in crimea }`
-- **Card text:** LIO adds 3 influence in Ukraine and gets 1 point to use. Then SAE chooses whether to stir unrest in the east. Yes: SAE adds 2 influence in Ukraine. No: SAE adds 2 influence in Crimea.
-- **The choice (SAE):** both +2. "Yes" wins when those 2 keep LIO from controlling Ukraine; "no" when they take or free Crimea, or when Ukraine is out of reach. Boards: yes 21 to 23%, no 39 to 51%.
-- **Points:** LIO 2.5 (3 + 1.5 - 2).
-- **History:** Protests began in Kyiv in November 2013, after the government dropped an agreement with the European Union. About 100 people were killed. Parliament removed the president on 22 February 2014. That spring armed groups backed by Russia seized towns in the east.
-- **Theme:** populism, alliances
-- **Changed:** acts on Ukraine and Crimea. SAE's draw is gone: it now picks a place.
-
 ### e3-lio-016 · Rise and Fall of the Caliphate 2014-19 · LIO · Ops 2
 
 - **Event:** A self-declared caliphate takes Mosul, and falls nearly five years later.
@@ -227,7 +205,7 @@ a card cancels it would need two more steps, and no card here needs them.
 - **Theme:** arms, sanctions
 - **Why it is new:** a second LIO card about Iran, a battleground that stands empty today, and a second reader for Natanz Revealed.
 
-## SAE (12)
+## SAE (10 of 12 left to build)
 
 ### e3-sae-001 · Global Financial Crisis 2008 · SAE · Ops 2
 
@@ -250,29 +228,6 @@ a card cancels it would need two more steps, and no card here needs them.
 - **History:** China's leader announced the plan's overland half in Kazakhstan in September 2013 and its sea half in Indonesia a month later. In 2017 Sri Lanka leased its Chinese-built port of Hambantota to a Chinese company for 99 years; whether debt forced it to is disputed.
 - **Theme:** supply chains, finance
 - **Changed:** the only card that ignores the added cost anywhere on the map. LIO's choice is gone.
-
-### e3-sae-003 · Annexation of Crimea 2014 · SAE · Ops 3
-
-- **Event:** Soldiers without badges, a referendum held in weeks and a redrawn border.
-- **Design:** One hard blow in one place, harder if a promise or a precedent from an earlier era can be used, with Ukraine itself next in line.
-- **Playable:** `influence lio -1 in crimea; if has "hollow assurance" { influence sae +3 in crimea } else { if has "precedent set" { influence sae +3 in crimea } else { influence sae +2 in crimea } }; spend sae 2 in regions(eastern-europe-central-asia) place only`
-- **Card text:** LIO loses 1 influence in Crimea, and SAE adds 2 there (3 if Hollow assurance or Precedent set is lasting). Then SAE gets 2 points for placing influence in Eastern Europe and Central Asia.
-- **Points:** SAE 4.55 (0.7 + 2.25 + 1.6). SAE already holds Crimea on more than half the boards, so the 2 free points keep the card useful there.
-- **History:** Russian forces took control of Crimea in late February 2014. After a referendum on 16 March Russia annexed it on 18 March. The UN General Assembly declared the referendum invalid, and the United States and the European Union imposed sanctions.
-- **Theme:** gray-zone, proxy wars
-- **Changed:** acts on Crimea and the countries around it. It was 3 points anywhere, less 1 for LIO later. Budapest Memorandum and Kosovo Declares Independence still make it stronger.
-
-### e3-sae-004 · Full-Scale Invasion 2022 · SAE · Ops 4 · once-only
-
-- **Event:** The largest war in Europe since 1945 begins.
-- **Design:** SAE breaks LIO's hold on Ukraine and picks where its army goes. LIO arms Ukraine, or strengthens its own side of the border. Best as a lead card.
-- **Playable:** `escalate +1; influence lio -3 in ukraine; spend sae 4 in countries(ukraine, belarus, crimea) place only; ask lio "Send weapons?" -> v; if yes v { influence lio +1 in ukraine } else { spend lio 1 in regions(europe) place only }; once-only`
-- **Card text:** Escalation rises by 1. LIO loses 3 influence in Ukraine (or all it has). SAE gets 4 points for placing influence in Ukraine, Belarus and Crimea. LIO may send weapons. Yes: LIO adds 1 in Ukraine. No: LIO gets 1 point for placing in Europe. The card leaves the game after its event.
-- **The choice (LIO):** weapons +1; Europe +0.8. "Yes" wins when that 1 keeps SAE from controlling Ukraine. "No" wins when Ukraine is lost or safe either way and 1 influence changes a country in Europe. Boards: yes 38%, no 5 to 27%.
-- **Points:** SAE 4.7 (2.4 + 3.2 - 0.9). With Escalation at 5 it is a crisis for the side that plays or leads it, so it is best as a lead card. LIO, holding it, can get rid of it in the tech race.
-- **History:** Russia invaded Ukraine on 24 February 2022, twenty days after it and China had declared a friendship with "no limits". Western countries answered with sanctions and weapons for Ukraine, and sent more troops to Poland and its neighbours.
-- **Theme:** proxy wars, alliances
-- **Changed:** acts on Ukraine, Belarus, Crimea and Europe, and LIO has a choice. It was 3 points anywhere.
 
 ### e3-sae-005 · The Leaks 2010-13 · SAE · Ops 1
 
