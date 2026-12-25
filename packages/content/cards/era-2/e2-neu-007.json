@@ -24,6 +24,10 @@
     "name": "Kosovo Declares Independence 2008",
     "rules": "SAE spends 1 point on actions. LIO chooses: Recognise it? If yes, LIO spends 2 points on one action, then add 2 SAE influence in Serbia, then add Lasting: Precedent set; if no, add 1 LIO influence in Serbia, then LIO spends 1 point placing influence.",
     "playerText": "SAE gets 1 point to use. Then LIO chooses whether to recognise it. Yes: LIO gets 2 points to use on one action, and SAE adds 2 influence in Serbia. Lasting: Precedent set. No: LIO adds 1 influence in Serbia and gets 1 point for placing influence.",
+    "answers": {
+      "yes": "{side} spends 2 points on one action, and {rival} adds 2 influence in Serbia. Lasting: Precedent set.",
+      "no": "{side} adds 1 influence in Serbia, then spends 1 point placing influence."
+    },
     "history": "Kosovo declared independence from Serbia on 17 February 2008. The United States and most EU states recognised it; Serbia and Russia did not. Russia quoted it over Georgia that summer and over Crimea in 2014.",
     "art": "art/e2-neu-007"
   }
