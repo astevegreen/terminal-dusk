@@ -16,8 +16,8 @@ const MARKS = ["×2", "1+", "4+", "6+", "no", "4+!", "6+!", "no!"];
 
 /**
  * LIO's and SAE's influence as written in the boxes: single figures (the digits are all one width), one side in double
- * figures, and, with no mark, both. Both in double figures beside a crisis mark is more than the row holds, and more
- * than a game reaches.
+ * figures, and both. Both in double figures beside a crisis mark does not fit and is left out: nothing caps influence,
+ * but it takes twenty points in one country.
  */
 const UNMARKED: [string, string][] = [
   ["8", "8"],
@@ -28,13 +28,16 @@ const MARKED: [string, string][] = [
   ["8", "8"],
   ["10", "8"],
   ["8", "10"],
+  ["10", "10"],
 ];
 
 /** What to write into every plaque's number row: both sides' influence and the mark, "" for a row with none. */
 type Written = { lio: string; sae: string; says: string };
 
 const writtenRows = (rows: [string, string][], marks: string[]): Written[] =>
-  rows.flatMap(([lio, sae]) => (marks.length === 0 ? [""] : marks).map((says) => ({ lio, sae, says })));
+  rows
+    .flatMap(([lio, sae]) => (marks.length === 0 ? [""] : marks).map((says) => ({ lio, sae, says })))
+    .filter(({ lio, sae, says }) => !(says.endsWith("!") && lio === "10" && sae === "10"));
 
 /**
  * Writes each of `rows` into every plaque's number row and returns the boxes that reach past their plaque, as

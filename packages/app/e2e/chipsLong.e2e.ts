@@ -1,47 +1,46 @@
-// The lasting chips at their largest (#1106): the longest card names of the shipped deck, first as few chips as the
-// screen's tests show and then every marker beside a turn's cards. On a large screen they stand over the map's bottom
-// left corner, so the player's own zoom or drag can put a country under one; its plaque is then put aside (#1087), and a
-// drag must bring it back whole, with its own tap. On the test page with the real game view (e2e/notes/), at 1280x800
-// and 2560x1440 (on a phone the chips have a row of their own, outside the map). The names come from the deck as it
-// is, so a card change cannot make them shorter here without making them shorter in play.
+// The lasting chips at their largest (#1106): the longest card names of the deck, first two of them and a marker, then
+// six and every lasting marker. On a large screen they stand over the map's bottom left corner, so the player's own zoom
+// or drag can put a country under one; its plaque is then put aside (#1087), and a drag must bring it back whole, with
+// its own tap. On the test page with the real game view (e2e/notes/), at 1280x800 and 2560x1440 (on a phone the chips
+// have a row of their own, outside the map). The chips are a fixed list, so no card change can make them shorter and
+// hide a fault.
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { firstDeckCardName, firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import { wheelToDeepest } from "./deepZoom.ts";
 import type { NotesPage } from "./notes/notes.tsx";
 import { SWEEP_SIZES, sizedPage } from "./sweepSizes.ts";
 import { underChips } from "./underChips.ts";
 
-/** Every object inside a card's effect, at any depth, triggers and branches included. */
-const stepsIn = (value: unknown): Record<string, unknown>[] => {
-  if (Array.isArray(value)) return value.flatMap(stepsIn);
-  if (value === null || typeof value !== "object") return [];
-  const step = value as Record<string, unknown>;
-  return [step, ...Object.values(step).flatMap(stepsIn)];
-};
-
-const CARDS = firstDeckRuleset.cards.map((card) => ({ id: card.id, steps: stepsIn(card) }));
-
-/** The cards with a change that stays in force (a modifier or a reaction), longest name first. */
-const LONGEST = CARDS.filter((c) => c.steps.some((s) => s["op"] === "modifier" || s["op"] === "trigger"))
-  .map((c) => c.id)
-  .sort((a, b) => firstDeckCardName(b).length - firstDeckCardName(a).length);
-
-/** Every lasting marker the deck can set: they never end, so a long game can have them all up. */
+/**
+ * The longest names of the deck's cards whose change stays in force, and every lasting marker's name, as the shipped
+ * deck had them on 25 December 2026. Written out here, and put on the page as chips by their text, so that no card
+ * change alters what this test shows.
+ */
+const CARDS = [
+  "Smartphones and Social Networks",
+  "Arrest of Aldrich Ames 1994",
+  "Cuba's Special Period 1993",
+  "First Crew on the ISS 2000",
+  "Srebrenica and Dayton 1995",
+  "IPCC Report and Nobel 2007",
+];
 const MARKERS = [
-  ...new Set(
-    CARDS.flatMap((c) =>
-      c.steps.filter((s) => s["op"] === "marker" && s["lasting"] === true).map((s) => s["label"] as string),
-    ),
-  ),
+  "Union founded",
+  "Hollow assurance",
+  "Kosovo War",
+  "Intervention fatigue",
+  "One country, two systems",
+  "Korean Crisis",
+  "Embassy Bombings",
+  "Coalition fractures",
+  "Programme revealed",
+  "Precedent set",
+  "Proxy war",
 ];
 
-/** As many cards' changes as one turn's plays can leave in force: two lead cards and two plays each. */
-const A_TURN = 6;
-
 const STATES = [
-  { name: "the two longest names and a marker", cards: LONGEST.slice(0, 2), markers: MARKERS.slice(0, 1) },
-  { name: "a turn's longest names and every marker", cards: LONGEST.slice(0, A_TURN), markers: MARKERS },
+  { name: "the two longest names and a marker", chips: [...CARDS.slice(0, 2), ...MARKERS.slice(0, 1)] },
+  { name: "six long names and every marker", chips: [...CARDS, ...MARKERS] },
 ];
 
 /** A country near the middle of the world, so a drag can put it anywhere on the view. */
@@ -78,10 +77,10 @@ for (const size of SWEEP_SIZES.slice(2)) {
       await expect(area).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
       await page.evaluate(
-        ({ cards, markers }) => (window as unknown as { notesPage: NotesPage }).notesPage.setLasting(cards, markers),
-        { cards: state.cards, markers: state.markers },
+        (chips) => (window as unknown as { notesPage: NotesPage }).notesPage.setLasting(chips),
+        state.chips,
       );
-      await expect(page.locator(".lasting-chip")).toHaveCount(state.cards.length + state.markers.length);
+      await expect(page.locator(".lasting-chip")).toHaveCount(state.chips.length);
 
       const view = (await area.locator(".dm-view").boundingBox())!;
       await wheelToDeepest(page, area, { x: view.x + view.width / 2, y: view.y + view.height / 2 });

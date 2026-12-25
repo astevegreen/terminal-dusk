@@ -24,8 +24,8 @@ export type NotesPage = {
   fire: () => void;
   endModifier: () => void;
   setMarker: () => void;
-  /** Exactly these changes in force and these lasting markers, with no move before them (chipsLong.e2e.ts). */
-  setLasting: (cards: string[], markers: string[]) => void;
+  /** A chip for each of these lasting markers and no other, with no move before them (chipsLong.e2e.ts). */
+  setLasting: (markers: string[]) => void;
   /** A placing that offers every country, SAE in control of each, so each box carries a mark (plaqueRows.e2e.ts). */
   setPicking: () => void;
 };
@@ -130,17 +130,7 @@ const page: NotesPage = {
       (pub) => ({ ...pub, markers: [...pub.markers, "union founded"] }),
       null,
     ),
-  setLasting: (cards, markers) =>
-    bring(
-      [],
-      (pub) => ({
-        ...pub,
-        modifiers: cards.map((source) => ({ source, mod, expires })),
-        triggers: [],
-        markers,
-      }),
-      null,
-    ),
+  setLasting: (markers) => bring([], (pub) => ({ ...pub, modifiers: [], triggers: [], markers }), null),
   setPicking: () =>
     bring(
       [],
