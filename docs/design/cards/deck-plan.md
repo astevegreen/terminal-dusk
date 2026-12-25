@@ -127,7 +127,7 @@ is nothing to decide. Variables are `v` (an answer) and `d` (a draw); a second o
 | `if d >= 4 { A } else { B }`      | `{ "op": "if", "cond": { "op": "atLeast", "var": "d", "value": 4 }, "then": [A], "else": [B] }`                                          |
 | `if d <= 2 { A }`                 | `{ "op": "if", "cond": { "op": "atMost", "var": "d", "value": 2 }, "then": [A] }`                                                        |
 | `ask lio "Q?" -> v`               | `{ "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" }` (the question is the rules text)                        |
-| `ask both "Q?" -> v`              | same with `"who": "both"`                                                                                                                |
+| `ask both "Q?" -> v`              | same with `"who": "both"`; `"LIO: Q? SAE: Q?"` asks each side its own                                                                    |
 | `if yes v { A } else { B }`       | `{ "op": "if", "cond": { "op": "yes", "var": "v" }, "then": [A], "else": [B] }`                                                          |
 | `if yes v[lio] { A } else { B }`  | `{ "op": "if", "cond": { "op": "yes", "var": "v", "side": "lio" }, "then": [A], "else": [B] }`                                           |
 | `if has "label" { A } else { B }` | `{ "op": "if", "cond": { "op": "has", "marker": "label" }, "then": [A], "else": [B] }`                                                   |
@@ -195,7 +195,7 @@ Rules-text templates (the rules text says exactly what the JSON does; one senten
 - `score lio +1`: _Move the score track 1 step towards LIO._ (`+2`: _2 steps_; `packages/content/src/test/scoreWords.ts`)
 - `draw lio -> d`: _Draw from LIO's Contingency deck._ then _If the result is 4 or more, ...; otherwise ..._
 - `add d +1`: _Add 1 to the result._
-- `ask lio "Q?"`: _LIO chooses: Q If yes, ... If no, ..._ / `ask both`: _Each side chooses: Q LIO, yes: ...; no: ... SAE, yes: ...; no: ..._
+- `ask lio "Q?"`: _LIO chooses: Q If yes, ... If no, ..._ / `ask both`: _Each side chooses: Q LIO, yes: ...; no: ... SAE, yes: ...; no: ..._ A question for each side (#1106): _Each side chooses: LIO: Q? SAE: Q? If LIO says yes, ..._, and each side's two lines in the card's `text.sideAnswers`.
 - `mod lio +1 (turn)`: _For the rest of this turn, each spend by LIO is worth 1 more._ / `-1 min 1`: _... is worth 1 less (never below 1)._ / `side both`: _each spend by either side_ (owner, 4 Dec 2026, #921)
 - `on turnEnd`: _At the end of this turn, ..._ / `on cardPlayed (turn)`: _After every card played this turn, by either side, ..._
 - `flags.removeAfterEvent`: _If this card's event happens, remove it from the game afterwards._

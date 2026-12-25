@@ -2,12 +2,21 @@
 // evaluation of the board it would leave, in era-end region scoring terms, and of Escalation. Same inputs and output
 // as easyAnswer; the tier is the weights. Sees only its own view and guesses the rest.
 import { apply, legalAnswers, pendingFor, reconstruct } from "@terminal-dusk/engine";
-import type { AnswerValue, CardDef, HiddenPart, PlayerView, Ruleset, Side } from "@terminal-dusk/engine";
+import type {
+  AnswerValue,
+  CardDef,
+  CountryId,
+  HiddenPart,
+  PlaceOptions,
+  PlayerView,
+  Ruleset,
+  Side,
+} from "@terminal-dusk/engine";
 import { bidAnswer } from "./bid.ts";
 import { primeBonus } from "./command.ts";
 import { credibilityRisk, gapsCost } from "./credibility.ts";
 import { answerOps, namedCard } from "./easy.ts";
-import { boardValue } from "./evaluate.ts";
+import { boardValue, boardValueWith } from "./evaluate.ts";
 import { eventLook, winToCome } from "./eventLook.ts";
 import { certainEventCrises, possibleEventCrises } from "./eventRest.ts";
 import { guessHidden } from "./guess.ts";
@@ -15,6 +24,7 @@ import { drawBranches, unfixedDraw } from "./laterDraws.ts";
 import type { Fixed } from "./laterDraws.ts";
 import { leadValues } from "./lead.ts";
 import { orderAnswer } from "./openingOrder.ts";
+import { isMiddlePlacement } from "./middlePlacement.ts";
 import { openingPick, placingOpening } from "./openingPlace.ts";
 import { certainCrisis, crisisCost, forcedCrisis, safetyScore } from "./safety.ts";
 import { drawVariants } from "./techRace.ts";
@@ -29,6 +39,8 @@ type Guessed = ReturnType<typeof reconstruct>;
 /** The draws already set, and what the rules made of the answer in the state, when that has been worked out already. */
 type Sofar = { fixed: Fixed; known?: ReturnType<typeof apply> | undefined };
 const NOTHING_SET: Sofar = { fixed: {} };
+/** What the rules made of an answer they accepted. */
+type Applied = Extract<ReturnType<typeof apply>, { ok: true }>["value"];
 
 /**
  * How good the state is for `side` after it gives `answer`: the board, and where the score track stands (leanAfter), so
@@ -39,7 +51,7 @@ const NOTHING_SET: Sofar = { fixed: {} };
  * Each Contingency draw the answer makes past the ones already set (`sofar`) is weighed over the numbers left
  * (laterDraws.ts), not taken from the guess's order: a realignment's draws, and a card in play's draw after the action.
  */
-function afterValue(
+export function afterValue(
   ruleset: Ruleset,
   state: Guessed,
   side: Side,
@@ -64,40 +76,89 @@ function afterValue(
       0,
     );
   }
-  const next = applied.value.state;
+  const { state: next, events } = applied.value;
   const { status } = next.public;
-  // An answer that makes Escalation reach 6 (an intervention in a battleground) is a crisis for the side that gave it.
-  // Its draw has moved the score already, so only the rest of its cost is charged (crisisBeyondScore).
-  const crisisLoss =
-    crisesOf(applied.value.events, side) * (CRISIS_ON_BOARD + crisisBeyondScore(state.public, side, weights));
   // An answer that ends the game pays for its crisis too, so the same win without one ranks above it.
-  if (status.kind === "over") return endValue(status.winner, side) - crisisLoss;
-  // A credibility gap this answer ran into at the turn's end is a loss, as is one it is heading for (credibility.ts).
-  const gapLoss = gapsCost(applied.value.events, next.public, side, weights);
+  if (status.kind === "over") return endValue(status.winner, side) - crisisLoss(state, events, side, weights);
   const following = pendingFor(next, side);
   if (depth > 0 && following !== null && (following.kind === "placeInfluence" || following.kind === "realign")) {
+    const values =
+      following.kind === "placeInfluence" && depth === 1
+        ? placementValues(ruleset, next, side, weights)
+        : legalAnswers(ruleset, next, side).map((a) => afterValue(ruleset, next, side, a, weights, depth - 1));
     // The placement or realignment that follows (a turn-end trigger's, say) does not undo the crisis this answer caused.
-    const values = legalAnswers(ruleset, next, side).map((a) => afterValue(ruleset, next, side, a, weights, depth - 1));
-    return Math.max(...values) - crisisLoss - gapLoss;
+    return (
+      Math.max(...values) - crisisLoss(state, events, side, weights) - gapsCost(events, next.public, side, weights)
+    );
   }
+  return besideBoard(ruleset, state, applied.value, side, weights)(boardValue(next.public, side, weights));
+}
+
+/**
+ * What the crises among `events` cost `side`: an answer that makes Escalation reach 6 (an intervention in a
+ * battleground) is one for the side that gave it. Its draw has moved the score already, so only the rest of its cost is
+ * charged (crisisBeyondScore).
+ */
+function crisisLoss(before: Guessed, events: Applied["events"], side: Side, weights: MediumWeights): number {
+  return crisesOf(events, side) * (CRISIS_ON_BOARD + crisisBeyondScore(before.public, side, weights));
+}
+
+/**
+ * The score of what the rules made of an answer in `before`, but for its board: a function from the board's value to
+ * the score. One order of sums, so a board's value put in from elsewhere (placementValues) rounds as its own does.
+ */
+function besideBoard(
+  ruleset: Ruleset,
+  before: Guessed,
+  { state: next, events }: Applied,
+  side: Side,
+  weights: MediumWeights,
+): (board: number) => number {
+  const lean = weights.region * leanAfter(before.public, events, side);
+  const crisis = crisisLoss(before, events, side, weights);
+  // A credibility gap this answer ran into at the turn's end is a loss, as is one it is heading for (credibility.ts).
+  const gap = gapsCost(events, next.public, side, weights);
   // A state that leaves it only cards that must cause a crisis this turn costs one more (#910's rise can do that), as
   // does each crisis the rest of a rival card's event must bring after this answer (eventRest.ts).
   // A crisis the rival may choose to bring in the rest of the event costs half a sure one's board charge (eventRest.ts).
+  const following = pendingFor(next, side);
   const hand = next.private[side].hand;
   const certain = following === null ? certainEventCrises(ruleset, next, side) : 0;
   // Never below 0: a sure crisis the static check misses (a rival placing, say) keeps its full charge above.
   const possible = following === null ? Math.max(0, possibleEventCrises(ruleset, next, side) - certain) : 0;
   const forced = (forcedCrisis(ruleset, next.public, hand, side) ? 1 : 0) + certain;
   const cost = weights.crisis * crisisCost(next.public, side);
-  return (
-    boardValue(next.public, side, weights) +
-    weights.region * leanAfter(state.public, applied.value.events, side) -
-    crisisLoss -
-    gapLoss -
-    credibilityRisk(ruleset, next.public, hand, side, weights) -
-    forced * (CRISIS_ON_BOARD + cost) -
-    possible * (CRISIS_ON_BOARD / 2 + cost)
-  );
+  const risk = credibilityRisk(ruleset, next.public, hand, side, weights);
+  const sure = forced * (CRISIS_ON_BOARD + cost);
+  const maybe = possible * (CRISIS_ON_BOARD / 2 + cost);
+  return (board) => board + lean - crisis - gap - risk - sure - maybe;
+}
+
+/**
+ * What each of `side`'s placements in `state` is worth, as afterValue at depth 0 has it, in legal-answer order. Middle
+ * placements (middlePlacement.ts) differ only in their country's part of the board, so the rules are asked about one
+ * and the rest are scored from it: the same numbers for far fewer calls (#1106).
+ */
+export function placementValues(ruleset: Ruleset, state: Guessed, side: Side, weights: MediumWeights): number[] {
+  const pending = pendingFor(state, side);
+  if (pending?.kind !== "placeInfluence") return [];
+  const options = pending.options as PlaceOptions;
+  const gain = side === "lio" ? { lio: 1, sae: 0 } : { lio: 0, sae: 1 };
+  const fromOne = (answer: AnswerValue): ((country: CountryId) => number) | null => {
+    const applied = apply(ruleset, state, { decisionId: pending.id, side, value: answer });
+    if (!applied.ok) return null;
+    const score = besideBoard(ruleset, state, applied.value, side, weights);
+    const boardWith = boardValueWith(state.public, side, weights);
+    return (country) => score(boardWith(country, gain));
+  };
+  let middle: ((country: CountryId) => number) | null = null;
+  return legalAnswers(ruleset, state, side).map((answer) => {
+    if (answer.kind === "placeInfluence" && isMiddlePlacement(state.public, side, options, answer.country)) {
+      middle ??= fromOne(answer);
+      if (middle !== null) return middle(answer.country);
+    }
+    return afterValue(ruleset, state, side, answer, weights, 0);
+  });
 }
 
 const ATTEMPT: AnswerValue = { kind: "chooseAction", action: "techRace" };

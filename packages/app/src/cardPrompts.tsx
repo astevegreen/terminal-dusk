@@ -12,7 +12,7 @@ import type { PromptProps } from "./promptTypes.ts";
 /** "<side>, <card name>: <question>" when the asking card has a question; "<side>: yes or no?" otherwise. */
 function yesNoText({ decision, label, stack, question }: Readonly<PromptProps>): string {
   const card = askingCard(stack);
-  const asked = card === undefined ? undefined : question(card);
+  const asked = card === undefined ? undefined : question(card, decision.side);
   return card === undefined || asked === undefined
     ? `${SIDE_NAME[decision.side]}: yes or no?`
     : `${SIDE_NAME[decision.side]}, ${label(card)}: ${asked}`;
