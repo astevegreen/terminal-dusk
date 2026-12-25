@@ -1,5 +1,5 @@
 // The two lines under a yes/no card's Yes and No (#776, #821): the card's own answer labels from its card data when it
-// has them (the answering side's own where the card asks each side its own question, #1106), with {side} and {rival}
+// has them (the answering side's own where the card holds a pair for each side, #1106), with {side} and {rival}
 // filled in for the side that answers; else its "If yes" and "if no" lines from its rules text (yesNoLines.ts); else
 // none. A spend whose points the modifiers in force change says what it is worth now, by the engine's own rule (the
 // host's eventSpendNow). Display data only.

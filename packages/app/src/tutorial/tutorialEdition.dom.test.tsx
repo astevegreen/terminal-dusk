@@ -29,6 +29,14 @@ vi.mock("./tutorialSession.ts", async () => {
 
 /** A whole game takes seconds, and several times as long on a loaded machine. */
 const GAME_LIMIT = 60_000;
+
+// As tutorialEnd.dom.test.tsx: at Instant the rival waits two real seconds while new coach words show (coachBeat.ts,
+// which has its own tests). Nothing here asks about that wait, and playUntil counts it in turns of its loop.
+vi.mock("./coachBeat.ts", async (original) => ({
+  ...(await original<typeof import("./coachBeat.ts")>()),
+  coachBeatFor: () => 0,
+}));
+
 const clock = (): number => 1_700_000_000_000;
 const newSeed = (): string => "tutorial-edition-seed";
 const newAiSeed = (): number => 5;

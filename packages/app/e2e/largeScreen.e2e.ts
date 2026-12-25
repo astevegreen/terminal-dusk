@@ -8,7 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { playFromStrip, questionOf, stripChips } from "./answer.ts";
+import { nextDecision, playFromStrip, questionOf, stripChips } from "./answer.ts";
 import { box, coveredOnMap, expectNoPageScroll, expectTapTargets, shoot } from "./measure.ts";
 import { logButton, openDetails, tapNothing } from "./menu.ts";
 import { isLarge, sizesFor, uiScale } from "./sizes.ts";
@@ -66,6 +66,8 @@ test("on a large screen the log can be pinned open at the side, leaving the midd
     await page.keyboard.press("Escape");
     await expect(drawer).toBeVisible();
     await playFromStrip(page);
+    // The game is random: the rival's lead card may show a hand first, which holds the decision until it is closed.
+    await nextDecision(page);
     await expect(questionOf(page)).toBeVisible();
     await expect(drawer).toBeVisible();
     await expect(drawer.getByTestId("log").locator("li")).not.toHaveCount(0);
