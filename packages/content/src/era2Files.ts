@@ -31,7 +31,7 @@ import c_e2_neu_007 from "../cards/era-2/e2-neu-007.json" with { type: "json" };
 import c_e2_neu_009 from "../cards/era-2/e2-neu-009.json" with { type: "json" };
 import c_e2_neu_010 from "../cards/era-2/e2-neu-010.json" with { type: "json" };
 
-/** All 30 Era 2 cards: 11 LIO, 12 SAE and 7 neutral, in file order. September 11 is no card but the era's event (eraEvents.ts). */
+/** All 29 Era 2 cards: 11 LIO, 11 SAE and 7 neutral, in file order. September 11 is no card but the era's event (eraEvents.ts). */
 export const ERA_2_CARDS = [
   c_e2_lio_002,
   c_e2_lio_004,
