@@ -8,6 +8,7 @@ import type { TechRaceAttempted } from "./techRaceTypes.ts";
 import type { CredibilityExcused, CredibilityGap } from "./credibilityTypes.ts";
 import type { HookId, ModifierEnded, ModifierStarted } from "./lastingTypes.ts";
 import type { CardsDiscarded, HandRevealed, HandRevealedHidden } from "./knowledgeTypes.ts";
+import type { InfluenceChanged } from "./influenceTypes.ts";
 import type { InfluencePlaced, Intervened, PointsSpent } from "./placingTypes.ts";
 import type { Realigned } from "./realignTypes.ts";
 import type { OpeningBid, OpeningOrderChosen } from "./openingTypes.ts";
@@ -68,6 +69,7 @@ export type PublicEvent =
   | MarkerEvent
   | PointsSpent
   | InfluencePlaced
+  | InfluenceChanged
   | Intervened
   | Realigned
   | EraStarted

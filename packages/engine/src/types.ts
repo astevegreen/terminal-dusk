@@ -57,6 +57,8 @@ export type {
   SpendLimit,
 } from "./placingTypes.ts";
 import type { SpendStep } from "./placingTypes.ts";
+export type { InfluenceChanged } from "./influenceTypes.ts";
+import type { InfluenceStep } from "./influenceTypes.ts";
 export type { Realigned, RealignOptions } from "./realignTypes.ts";
 import type { AnswerValue, Decision } from "./decisionTypes.ts";
 export type {
@@ -196,6 +198,7 @@ export type Condition =
  * `discardFromHand` makes `side` discard `count` (1 or more) cards from its hand, at random (discard.ts), or
  * picked by `chosenBy`: the hand's "owner" or the card's "player", after seeing the hand (discardChoice.ts).
  * `escalate` moves Escalation by the non-zero whole `by`: up, caused by the card's player, or down (escalateStep.ts).
+ * `addInfluence` and `removeInfluence` change `side`'s influence in `country` by `amount`, with no choice (influenceStep.ts).
  * A `spendPoints` with `play` is a card played for its points (play.ts), which may make a tech race attempt
  * (techRace.ts); only the engine sets it, never card data (cardChecks.ts). `cardPoints`, also engine-only, marks
  * every play for points, a rival card's event first or not: the one a ready Unified command adds to (abilities.ts).
@@ -213,7 +216,8 @@ export type Step =
   | { op: "trigger"; hook: HookId; filter?: TriggerFilter; once?: true; do: Step[]; duration: Duration }
   | { op: "revealHand"; side: Side }
   | { op: "discardFromHand"; side: Side; count: number; chosenBy?: "owner" | "player" }
-  | { op: "escalate"; by: number };
+  | { op: "escalate"; by: number }
+  | InfluenceStep;
 
 export type Binding = { name: VarName; value: VarValue };
 /** The block a frame runs, the index of its next step, and the variables bound in it, in binding order. */

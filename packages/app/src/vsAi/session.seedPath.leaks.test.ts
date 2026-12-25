@@ -13,7 +13,7 @@ import type { LocalMatch } from "../transport/localMatch.ts";
 import type { MakeAi } from "./aiOpponent.ts";
 import { createVsAiSession } from "./session.ts";
 import type { VsAiOptions } from "./session.ts";
-import { readAiGame } from "./savedGame.ts";
+import { readSavedGame } from "./test/readSavedGame.ts";
 import { vsAiOptions } from "./sessionOptions.ts";
 import { flush, playOut, pressFirst } from "./test/scriptedHuman.ts";
 import { standInAi } from "./test/standInAi.ts";
@@ -222,7 +222,7 @@ describe("the game seed's value past the AI session", () => {
         else if (firstAi.release() === 0) break;
       }
       await flush();
-      const saved = await readAiGame(store);
+      const saved = await readSavedGame(store);
       earlier.stop();
       expect(saved?.moves.length).toBeGreaterThan(0);
       expect(saved?.gameSeed).toBe(SEED);

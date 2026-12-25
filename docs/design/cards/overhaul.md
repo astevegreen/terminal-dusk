@@ -9,6 +9,12 @@ era's file changes card by card, as the new cards are built.
 
 **Era 1 is approved** (owner, 24 Dec 2026): its 29 cards are in [overhaul-era-1.md](overhaul-era-1.md).
 
+**Era 2 is approved** (owner, 24 Dec 2026): its 29 cards, and September 11 as the event that starts the era, are in
+[overhaul-era-2.md](overhaul-era-2.md).
+
+**Era 3 is approved** (owner, 24 Dec 2026, in chat: "Approve all 31"): its 31 cards are in
+[overhaul-era-3.md](overhaul-era-3.md).
+
 ## The eleven answers
 
 1. **Four removed events come back:** Kosovo War, Dayton, Colour Revolutions and the Iran nuclear deal. They were removed
@@ -23,8 +29,11 @@ era's file changes card by card, as the new cards are built.
 7. **The card face shows more:** the card's history, its era's name, and small badges.
 8. **Once-only cards:** today's six (Desert Storm Coalition, Handover of Hong Kong, Big Bang Enlargement 2004, Olympic
    Summer 2008, Defence of Kyiv, Full-Scale Invasion), plus End of the Soviet Union, Maastricht Treaty and September 11.
+   **Changed the same day:** September 11 is no longer a card. It happens by itself, once, when Era 2 starts ("September 11
+   should probably always happen when Era 2 starts"), so it needs no once-only flag.
 9. **A card may move the score,** usually by 1 and rarely by 2, with no other limit.
 10. **About half of each era's cards act on named countries or regions.** Era 1 comes first.
+    **Changed for Era 3** (owner, 24 Dec 2026): 26 of its 31 cards name countries. The owner was told so and approved all 31.
 11. **Free players may look at the Era 2 and Era 3 cards** in the Codex, but not play them.
 
 ## The new roster
@@ -35,7 +44,7 @@ good deal. The numbers of cards that go out are never used again.
 | Era    | Cards | LIO / SAE / neutral today | LIO / SAE / neutral after |
 | ------ | ----- | ------------------------- | ------------------------- |
 | Era 1  | 29    | 9 / 13 / 7                | 10 / 10 / 9               |
-| Era 2  | 30    | 11 / 11 / 8               | 11 / 11 / 8               |
+| Era 2  | 29    | 11 / 11 / 8               | 11 / 11 / 7               |
 | Era 3  | 31    | 11 / 12 / 8               | 11 / 12 / 8               |
 | Future | 6     | 2 / 2 / 2                 | 2 / 2 / 2                 |
 
@@ -51,13 +60,15 @@ good deal. The numbers of cards that go out are never used again.
 - **In:** Kosovo War 1999 (LIO), Srebrenica and Dayton 1995 (neutral), South Africa Votes 1994 (neutral), Cuba's Special
   Period (LIO), Embassy Bombings 1998 (neutral), Korean Nuclear Crisis 1994 (SAE).
 
-### Era 2: 19 keep, 6 rework, 5 out, 5 in
+### Era 2: 19 keep, 5 rework, 5 out, 5 in, and September 11 as an event
+
+- **No longer a card:** September 11 happens by itself when Era 2 starts.
 
 - **Keep:** ABM Treaty Withdrawal, Big Bang Enlargement 2004, India-US Nuclear Deal, Fall of the Taliban, Cedar Revolution,
   PEPFAR, Smartphones and Social Networks, China Joins the WTO, SARS, Oil at $147, Natanz Revealed, Kosovo Declares
   Independence, Invasion of Iraq (takes over Curveball's gamble), Litvinenko Poisoning, North Korean Nuclear Test, Estonian
   Cyberattacks 2007, Munich Speech 2007, Abu Ghraib, Chinese Anti-Satellite Test.
-- **Rework:** September 11, Olympic Summer 2008 (Beijing only), Petrocaribe (widened to Latin America's turn to the left),
+- **Rework:** Olympic Summer 2008 (Beijing only), Petrocaribe (widened to Latin America's turn to the left),
   Article 5 Invoked, Libya Disarms, Euro Cash.
 - **Out:** IPCC Report and Nobel 2007, Peace Mission 2005, Sovereign Wealth Funds, Curveball, Ana Montes Unmasked.
 - **In:** Russia-Georgia War 2008 (SAE), Colour Revolutions 2003-05 (LIO), Mumbai Attacks 2008 (neutral), China Goes to
@@ -85,7 +96,7 @@ These are how the drafts are written, from the plan the owner approved in direct
 The owner judges the result by approving each era.
 
 - **Drafts first.** Each era is drafted in `docs/proposals/card-overhaul/`, and the owner approves the whole era. It then
-  moves here, as `overhaul-era-1.md` did, and each card goes into its era's file when it is built.
+  moves here, as the files for Eras 1, 2 and 3 did, and each card goes into its era's file when it is built.
 - **A choice is a real choice.** Each answer is the better one on some boards. The score is one shared track, so only the
   gap between the two sides counts, and each draft shows that sum.
 - **No two cards in an era do the same thing,** not even with the sides swapped.

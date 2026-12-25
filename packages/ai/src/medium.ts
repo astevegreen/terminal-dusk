@@ -8,6 +8,7 @@ import { primeBonus } from "./command.ts";
 import { credibilityRisk, gapsCost } from "./credibility.ts";
 import { answerOps, namedCard } from "./easy.ts";
 import { boardValue } from "./evaluate.ts";
+import { eventLook, winToCome } from "./eventLook.ts";
 import { certainEventCrises, possibleEventCrises } from "./eventRest.ts";
 import { guessHidden } from "./guess.ts";
 import { drawBranches, unfixedDraw } from "./laterDraws.ts";
@@ -58,11 +59,12 @@ function afterValue(
   }
   const next = applied.value.state;
   const { status } = next.public;
-  if (status.kind === "over") return endValue(status.winner, side);
   // An answer that makes Escalation reach 6 (an intervention in a battleground) is a crisis for the side that gave it.
   // Its draw has moved the score already, so only the rest of its cost is charged (crisisBeyondScore).
   const crisisLoss =
     crisesOf(applied.value.events, side) * (CRISIS_ON_BOARD + crisisBeyondScore(state.public, side, weights));
+  // An answer that ends the game pays for its crisis too, so the same win without one ranks above it.
+  if (status.kind === "over") return endValue(status.winner, side) - crisisLoss;
   // A credibility gap this answer ran into at the turn's end is a loss, as is one it is heading for (credibility.ts).
   const gapLoss = gapsCost(applied.value.events, next.public, side, weights);
   const following = pendingFor(next, side);
@@ -139,16 +141,24 @@ function canKeep(view: PlayerView): boolean {
   return (view.mine?.hand.length ?? 0) - 1 > view.public.playsPerTurn;
 }
 
+/**
+ * Added to each safe card of Hypersonics' extra play that the look has valued: past any swing of the board, so a side
+ * with a safe card plays it rather than pass, as when it scored its points. A card that risks a crisis gets none.
+ */
+const EXTRA_PLAY = CRISIS_ON_BOARD / 2;
+
 /** A legal answer and the score Medium gives it. */
 export type Scored = { answer: AnswerValue; score: number };
 
 /**
  * Every legal answer for `side` with its Medium score, in legal-answer order, or null when nothing is pending for it.
  * A score is Easy's `ops * points (answerOps) + rivalCard * (1 if the card is the rival's) + noise * random()` (with `lead`
- * set, a lead card's points term is `lead` times what its event does to the board instead: lead.ts, #1132), plus for a
- * card answer its safety (safety.ts) and `ops` times the Unified command bonus it sets up (command.ts), for a tech race
+ * set, a lead card's points term is `lead` times what its event does to the board instead: lead.ts, #1132; with `events`
+ * set, the points term of a card play, and of a yes or no or the order inside an event, is `events` times what the play
+ * comes to: eventLook.ts, #1106), plus for a card answer its safety (safety.ts) and `ops` (with `events` set, `point`)
+ * times the Unified command bonus it sets up (command.ts), for a tech race
  * attempt or an intervention its value over the draws it could make (drawnValue, #1164), for passing
- * Hypersonics' extra play nothing (so it is on the cards' scale, and a card safe to play beats it), and for any other
+ * Hypersonics' extra play nothing more (a card safe to play beats it, EXTRA_PLAY), and for any other
  * answer the board it leaves (evaluate.ts) and where the score track then stands (worth.ts), less the credibility gap it runs into or heads for (credibility.ts, #1151).
  */
 export function scoredAnswers(
@@ -164,31 +174,53 @@ export function scoredAnswers(
   const legal = legalAnswers(ruleset, state, side);
   const leading = (weights.lead ?? 0) > 0 && legal.some((answer) => answer.kind === "chooseCard") && canKeep(view);
   const lead = leading ? leadValues(ruleset, view, hidden, side, weights, random) : null;
+  const look = (weights.events ?? 0) > 0 ? eventLook(ruleset, state, side, weights) : null;
+  // The look never values a lead card (eventLook), so at most one of the two is set.
+  let scale: Scale = "points";
+  if (lead !== null) scale = "lead";
+  else if (look !== null) scale = "look";
+  const mayPass = legal.some((answer) => answer.kind === "pass");
+  /** What an answer that names no card is worth, past its points: its look, its draws or the board it leaves. */
+  const unnamed = (answer: AnswerValue): number => {
+    if (look !== null || answer.kind === "pass") return 0;
+    if (answer.kind !== "chooseAction") return afterValue(ruleset, state, side, answer, weights, 0);
+    // An intervention draws from the side's own deck too: weigh every draw, not the one this guess put on top (A4).
+    if (answer.action === "intervene") return drawnValue(ruleset, view, hidden, side, answer, weights, 1);
+    const after =
+      answer.action === "techRace"
+        ? attemptValue(ruleset, view, hidden, side, weights)
+        : afterValue(ruleset, state, side, answer, weights, 1);
+    // A value past a crisis's counts the game's end already.
+    if ((weights.events ?? 0) === 0 || after > CRISIS_ON_BOARD) return after;
+    return after + winToCome(ruleset, state, side, answer, weights);
+  };
   return legal.map((answer) => {
     const card = namedCard(ruleset, answer);
     const rival = card !== null && card.affiliation !== "neutral" && card.affiliation !== side ? 1 : 0;
     // A lead card's points are never spent (#1132): with `lead` set it is worth its event, not its points.
-    const worth = lead === null ? weights.ops * answerOps(ruleset, view, side, answer) : weights.lead! * lead(answer);
-    let score = worth + weights.rivalCard * rival + weights.noise * random();
-    if (card !== null) score += cardSafety(ruleset, view, side, card, answer, weights, lead !== null);
-    if (card !== null) score += weights.ops * primeBonus(ruleset, view, side, answer);
-    else if (answer.kind === "chooseAction" && answer.action === "techRace") {
-      score += attemptValue(ruleset, view, hidden, side, weights);
-    } else if (answer.kind === "chooseAction" && answer.action === "intervene") {
-      // An intervention draws from the side's own deck too: weigh every draw, not the one this guess put on top (A4).
-      score += drawnValue(ruleset, view, hidden, side, answer, weights, 1);
-    } else if (answer.kind !== "pass")
-      score += afterValue(ruleset, state, side, answer, weights, answer.kind === "chooseAction" ? 1 : 0);
-    return { answer, score };
+    // Nor are a play's points worth a set number (#1106): with `events` set the play is worth what it comes to.
+    let worth = weights.ops * answerOps(ruleset, view, side, answer);
+    if (lead !== null) worth = weights.lead! * lead(answer);
+    else if (look !== null) worth = weights.events! * look(answer);
+    const score = worth + weights.rivalCard * rival + weights.noise * random();
+    if (card === null) return { answer, score: score + unnamed(answer) };
+    const safety = cardSafety(ruleset, view, side, card, answer, weights, scale);
+    const point = look === null ? weights.ops : (weights.point ?? 0);
+    const extra = look !== null && safety >= 0 && mayPass ? EXTRA_PLAY : 0;
+    return { answer, score: score + safety + extra + point * primeBonus(ruleset, view, side, answer) };
   });
 }
 
+/** What a card answer's worth is measured by: its points, what leading it does (lead.ts), or the look (eventLook.ts). */
+type Scale = "points" | "lead" | "look";
+
 /**
- * The safety term of an answer naming `card` (safetyScore). A lead card scored on the board's scale (`leading`) prices
+ * The safety term of an answer naming `card` (safetyScore). A lead card scored on the board's scale ("lead") prices
  * a crisis it causes on that scale too: half a game, so no board swing of an event ever buys one (#1132). A crisis the
  * card brings whatever the rival does costs what afterValue charges a sure one, so a crisis that only the rival's raise
  * first could bring ranks above it (#1164's tiers replay); on the lead path that is a second charge, meant: it only
- * widens the gap the same way.
+ * widens the gap the same way. A play that the look has valued ("look") has met the flat loss of its crises there; what
+ * safetyScore takes for the crisis's own draw stays on top, small and on the careful side.
  */
 function cardSafety(
   ruleset: Ruleset,
@@ -197,12 +229,12 @@ function cardSafety(
   card: CardDef,
   answer: AnswerValue,
   weights: MediumWeights,
-  leading: boolean,
+  scale: Scale,
 ): number {
   const safety = safetyScore(ruleset, view, side, card, answer, weights);
-  if (safety >= 0) return safety;
+  if (safety >= 0 || scale === "look") return safety;
   const sure = certainCrisis(ruleset, view, side, card, answer) ? CRISIS_ON_BOARD : 0;
-  return safety - (leading ? CRISIS_ON_BOARD : 0) - sure;
+  return safety - (scale === "lead" ? CRISIS_ON_BOARD : 0) - sure;
 }
 
 /** The highest-scoring answer in `scored`; ties go to the earlier one. Null when `scored` is empty. */

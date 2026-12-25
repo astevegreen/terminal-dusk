@@ -94,6 +94,12 @@ export const eventPresentation: EventPresentation = {
     log: (event, names) =>
       `${SIDE_NAME[event.side]} placed 1 influence in ${names.country(event.country)} for ${event.cost} point${event.cost === 1 ? "" : "s"}.`,
   },
+  influenceChanged: {
+    beat: 1,
+    countries: itsCountry,
+    log: (event, names) =>
+      `${SIDE_NAME[event.side]} ${event.change > 0 ? "gained" : "lost"} ${Math.abs(event.change)} influence in ${names.country(event.country)}.`,
+  },
   realigned: {
     beat: 1,
     countries: itsCountry,

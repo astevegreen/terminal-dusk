@@ -6,7 +6,7 @@ import type { CardId, CountryId, GameEvent, PlayUse, Side, Viewer } from "@termi
 import { SIDE_NAME } from "../../displayText.ts";
 import type { GameNames } from "../../displayText.ts";
 import { logLine } from "../../eventPresentation.ts";
-import { MOVE_KINDS, actedBy, actor } from "./moveActor.ts";
+import { MOVE_KINDS, actedBy, actor, chosen } from "./moveActor.ts";
 import { same } from "./moveCause.ts";
 
 const other = (side: Side): Side => (side === "lio" ? "sae" : "lio");
@@ -28,8 +28,13 @@ function changeText(changes: readonly [Side, number][]): string {
   return made.map(([side, amount]) => `${SIDE_NAME[side]} ${amount > 0 ? "+" : "-"}${Math.abs(amount)}`).join(", ");
 }
 
-/** The events told in the game log's own words: a draw, and what a card did beyond the map. */
-const TOLD: ReadonlySet<GameEvent["kind"]> = new Set(["contingencyDrawn", "techRaceAttempted", "cardsDiscarded"]);
+/** The events told in the game log's own words: a draw, and what a card did beyond the points it gave. */
+const TOLD: ReadonlySet<GameEvent["kind"]> = new Set([
+  "contingencyDrawn",
+  "techRaceAttempted",
+  "cardsDiscarded",
+  "influenceChanged",
+]);
 
 /** How many draws each result settles: its own line tells them, so the draws have none. */
 const DRAWS_FOR: Partial<Record<GameEvent["kind"], number>> = {
@@ -188,14 +193,20 @@ export function moveSummary(
   ownPlay = false,
   causes: Causes = new Map(),
 ): string[] | null {
-  if (ownPlay && actor(events) === viewer) return null;
+  // The rival's lead card that only changes influence can run in the frame that ends the viewer's own lead.
+  const lead = events.findIndex((event) => event.kind === "influenceChanged" && causes.get(event)?.kind === "lead");
   // The viewer's own last action can come with the rival's answer: the rival's move starts at the card it played.
   const answer = events.findIndex((event) => event.kind === "cardPlayed" && event.side !== viewer);
-  const own = events.findIndex((event) => MOVE_KINDS.has(event.kind) && actedBy(event) === viewer);
-  const trail = own >= 0 && own < answer ? events.slice(answer) : events;
+  // What a card of the viewer's changed with nobody choosing is no action of theirs: it starts and ends no move.
+  const makesMove = (event: GameEvent) => MOVE_KINDS.has(event.kind) && (chosen(event) || actedBy(event) !== viewer);
+  const own = events.findIndex((event) => makesMove(event) && actedBy(event) === viewer);
+  const starts = Math.min(...[lead, answer].filter((at) => at > own));
+  const after = own >= 0 && starts < Infinity;
+  if (ownPlay && !(after && starts === lead) && actor(events) === viewer) return null;
+  const trail = after ? events.slice(starts) : events;
   // A move is its first event's side's: one that began with the viewer's own event (a card of theirs whose event then
   // touches the rival) is theirs, and the rival's stays the rival's when it ends by giving the viewer points to spend.
-  const first = trail.find((event) => actedBy(event) !== undefined && MOVE_KINDS.has(event.kind));
+  const first = trail.find((event) => actedBy(event) !== undefined && makesMove(event));
   const side = first === undefined ? undefined : actedBy(first);
   if (side === undefined || viewer === "spectator" || side === viewer) return null;
   if (trail.some((event) => event.kind === "playPassed" && event.side === side)) return [`${SIDE_NAME[side]} passed.`];

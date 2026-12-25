@@ -67,6 +67,12 @@ export function aiRefusalLine(code: string): string {
 export const SAVE_REFUSED =
   "This game cannot be saved on this device, so Continue game will not find it. A private window or full storage can cause this.";
 
+/** Shown when a saved game against the AI will not replay under its own rules, so it opens no game. */
+export const SAVED_GAME_STUCK = "Your saved game cannot be opened. A new game takes its place.";
+
+/** The button that takes a saved game that cannot be played off the device. */
+export const REMOVE_SAVED = "Remove the saved game";
+
 /** Why a game could not start, in a sentence. */
 export function startFailureLine(code: string | null): string {
   if (code === null) return "Could not start the game.";
