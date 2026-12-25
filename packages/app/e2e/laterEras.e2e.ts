@@ -17,10 +17,10 @@ import { finish, newRun } from "./states/stateChecks.ts";
 
 /** The seed whose game lasts all 10 turns and reaches every listed state (fixRandom; seed 6 lasted 10 turns until
  *  Credibility came on, #1071, seed 1 until the opening before turn 1, #1073, and 28 until the gentler Easy played it,
- *  #1090, 13 until the guess of the rival's hand kept to the eras already started, #1162, and 7 until the card
- *  overhaul's batch 1, #1106, ended its game before Era 3). */
+ *  #1090, 13 until the guess of the rival's hand kept to the eras already started, #1162, 7 until the card
+ *  overhaul's batch 1, #1106, ended its game before Era 3, and 15 until its batch 2 ended that game on turn 9). */
 // Played on the frozen deck (frozenDeck.ts), so a card change does not move the game.
-const SEED = 15;
+const SEED = 1;
 
 test("each Era 2 and Era 3 game screen keeps its text whole and its tap targets large, and changing era moves nothing", async ({
   page,

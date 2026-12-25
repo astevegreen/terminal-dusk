@@ -6,6 +6,7 @@ import { balanceConfig } from "./config.mjs";
 import { countBySide, playBalanceGame } from "./play.mjs";
 import { formatText } from "./report.mjs";
 import { parseArgs, runBalance, sumBySide } from "./run.mjs";
+import { firstThat } from "./search.mjs";
 
 test("--lio-tier and --sae-tier parse into this run's tiers; a side left out stays Easy", () => {
   assert.deepEqual(parseArgs(["--lio-tier", "medium"]).tiers, { lio: "medium" });
@@ -27,15 +28,31 @@ test("a run without tiers has no tier line, so the default report is unchanged",
   assert.doesNotMatch(formatText(stats), /Tiers:/);
 });
 
+/** Whether LIO, as Medium, had a card choice in every one of these games that was not its own crisis: a turn without
+ *  one is a crisis it could not have avoided (the test below excuses it too). Asks only what LIO was offered. */
+function lioNeverForced(run) {
+  let forced = false;
+  const createPlayer = (ruleset, side, playerSeed) => {
+    if (side === "sae") return createEasyPlayer(ruleset, side, playerSeed);
+    const medium = createMediumPlayer(ruleset, side, playerSeed);
+    return (view) => {
+      forced ||= noSafeCard(ruleset, view, side);
+      return medium(view);
+    };
+  };
+  const config = balanceConfig({ scenario: run.scenario });
+  for (let i = 0; i < run.games && !forced; i++) playBalanceGame(run.seed, i, config, { createPlayer });
+  return !forced;
+}
+
 test("a Medium-vs-Easy run reports the tiers and the crises each side caused, and Medium causes none", () => {
-  const stats = runBalance({
-    scenario: "test-map",
-    games: 6,
-    // "tiers-test" until the card overhaul's batch 2 (#1106): in one of its games LIO then had no card choice
-    // that was not its own crisis (noSafeCard), a crisis the test below excuses too.
-    seed: "tiers-test-3",
-    tiers: { lio: "medium", sae: "easy" },
-  });
+  const run = firstThat(
+    "seed tiers-test-1 to -20 in whose six games LIO is never left only crises of its own to choose",
+    20,
+    (i) => ({ scenario: "test-map", games: 6, seed: `tiers-test-${i + 1}` }),
+    lioNeverForced,
+  );
+  const stats = runBalance({ ...run, tiers: { lio: "medium", sae: "easy" } });
   assert.deepEqual(stats.tiers, { lio: "medium", sae: "easy" });
   assert.equal(stats.crises.lio, 0);
   assert.match(

@@ -4,6 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { formatText } from "./report.mjs";
 import { runBalance } from "./run.mjs";
+import { firstThat } from "./search.mjs";
 import { balanceStats } from "./stats.mjs";
 import { rivalCards, turnNumbers, turnTracker } from "./turn-stats.mjs";
 
@@ -121,15 +122,21 @@ test("hand-made summaries without an end turn add no turns numbers, so older rep
 });
 
 test("a real six-region run at 3 plays a turn reports the turns section from its own games", () => {
-  const stats = runBalance({
-    scenario: "six-region",
-    games: 2,
-    // "turns-test" until the card overhaul's batch 1 (#1106) ended one of its games by the track in the middle of
-    // a turn, which leaves a hand with a card more.
-    seed: "turns-test-2",
-    plays: 3,
-    tiers: { lio: "medium", sae: "medium" },
-  });
+  // The first seed whose two games both run to the last turn: a game the track ends in the middle of a turn leaves a
+  // hand with a card more (#1106).
+  const stats = firstThat(
+    "seed turns-test-1 to -20 whose two games both run to the turn limit",
+    20,
+    (i) =>
+      runBalance({
+        scenario: "six-region",
+        games: 2,
+        seed: `turns-test-${i + 1}`,
+        plays: 3,
+        tiers: { lio: "medium", sae: "medium" },
+      }),
+    ({ turns }) => turns.endings.every((ending) => ending.reason === "turnLimitReached"),
+  );
   const { turns } = stats;
   assert.equal(stats.setup.playsPerTurn, 3);
   assert.equal(turns.games, 2);

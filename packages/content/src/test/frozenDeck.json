@@ -46,9 +46,16 @@
       "affiliation": "lio",
       "effect": [
         {
-          "op": "spendPoints",
+          "op": "addInfluence",
           "side": "lio",
+          "country": "ukraine",
           "amount": 2
+        },
+        {
+          "op": "addInfluence",
+          "side": "lio",
+          "country": "kazakhstan",
+          "amount": 1
         },
         {
           "op": "choose",
@@ -69,6 +76,10 @@
               "op": "spendPoints",
               "side": "sae",
               "amount": 1
+            },
+            {
+              "op": "escalate",
+              "by": -1
             }
           ],
           "else": [
@@ -78,22 +89,19 @@
               "lasting": true
             },
             {
-              "op": "spendPoints",
+              "op": "removeInfluence",
               "side": "lio",
+              "country": "ukraine",
               "amount": 1
             }
           ]
-        },
-        {
-          "op": "escalate",
-          "by": -1
         }
       ],
       "text": {
-        "name": "Budapest Memorandum",
-        "rules": "LIO spends 2 points on one action. SAE chooses: Honour the assurances? If yes, SAE spends 1 point on actions; if no, add Lasting: Hollow assurance, then LIO spends 1 point on actions. Lower Escalation by 1.",
-        "playerText": "LIO gets 2 points to use on one action. Then SAE chooses whether to honour the assurances. Yes: SAE gets 1 point to use. No: LIO gets 1 more point to use, and Lasting: Hollow assurance. Either way, Escalation drops by 1.",
-        "history": "On 5 December 1994 Ukraine, Kazakhstan and Belarus received security assurances from the United States, the United Kingdom and Russia in the Budapest Memorandum, in return for giving up Soviet nuclear weapons left on their territory. US Nunn-Lugar funding paid for much of the dismantling.",
+        "name": "Budapest Memorandum 1994",
+        "rules": "Add 2 LIO influence in Ukraine. Add 1 LIO influence in Kazakhstan. SAE chooses: Honour the assurances? If yes, SAE spends 1 point on actions, then lower Escalation by 1; if no, add Lasting: Hollow assurance, then remove 1 LIO influence from Ukraine.",
+        "playerText": "LIO adds 2 influence in Ukraine and 1 in Kazakhstan. Then SAE chooses whether to honour the assurances. Yes: SAE gets 1 point to use, and Escalation drops by 1. No: LIO loses 1 influence in Ukraine, and Lasting: Hollow assurance.",
+        "history": "On 5 December 1994 the United States, the United Kingdom and Russia gave Ukraine, Belarus and Kazakhstan security assurances in return for giving up the Soviet nuclear weapons left on their territory. Russia seized Crimea from Ukraine in 2014.",
         "art": "art/e1-lio-002"
       }
     },
@@ -104,6 +112,12 @@
       "affiliation": "lio",
       "effect": [
         {
+          "op": "addInfluence",
+          "side": "lio",
+          "country": "poland",
+          "amount": 2
+        },
+        {
           "op": "spendPoints",
           "side": "lio",
           "amount": 2
@@ -124,37 +138,16 @@
           },
           "then": [
             {
-              "op": "drawContingency",
+              "op": "addInfluence",
               "side": "sae",
-              "bind": "d"
-            },
-            {
-              "op": "if",
-              "cond": {
-                "op": "atLeast",
-                "var": "d",
-                "value": 4
-              },
-              "then": [
-                {
-                  "op": "spendPoints",
-                  "side": "sae",
-                  "amount": 2
-                }
-              ],
-              "else": [
-                {
-                  "op": "spendPoints",
-                  "side": "lio",
-                  "amount": 1
-                }
-              ]
+              "country": "belarus",
+              "amount": 2
             }
           ],
           "else": [
             {
               "op": "spendPoints",
-              "side": "lio",
+              "side": "sae",
               "amount": 1
             }
           ]
@@ -162,9 +155,9 @@
       ],
       "text": {
         "name": "NATO Enlargement 1999",
-        "rules": "LIO spends 2 points on one action. SAE chooses: Protest the enlargement? If yes, (draw from SAE's Contingency deck, then if the result is 4 or more, SAE spends 2 points on one action; otherwise, LIO spends 1 point on actions); if no, LIO spends 1 point on actions.",
-        "playerText": "LIO gets 2 points to use on one action. Then SAE chooses whether to protest. No: LIO gets 1 more point to use. Yes: draw from SAE's deck. 4 or more: SAE gets 2 points to use on one action. Otherwise: LIO gets 1 more point to use.",
-        "history": "Poland, Hungary and the Czech Republic became NATO members on 12 March 1999 at a ceremony in Independence, Missouri, the first enlargement since the Cold War.",
+        "rules": "Add 2 LIO influence in Poland. LIO spends 2 points on one action. SAE chooses: Protest the enlargement? If yes, add 2 SAE influence in Belarus; if no, SAE spends 1 point on actions.",
+        "playerText": "LIO adds 2 influence in Poland and gets 2 points to use on one action. Then SAE chooses whether to protest. Yes: SAE adds 2 influence in Belarus. No: SAE gets 1 point to use.",
+        "history": "Poland, Hungary and the Czech Republic joined NATO on 12 March 1999, the first enlargement since the Cold War. NATO had offered its old rivals, Russia included, a Partnership for Peace in 1994. Russia opposed the enlargement. Later that year, on 8 December 1999, it signed a treaty on a Union State with Belarus, building on earlier agreements.",
         "art": "art/e1-lio-004"
       }
     },
@@ -477,6 +470,137 @@
         "playerText": "LIO gets 2 points to use on one action. Then SAE chooses whether to hold the new states in a commonwealth. Yes: SAE gets 1 point to use, then 1 point fewer each time it spends points this turn (never below 1). No: at the end of the turn, LIO gets 1 point for placing influence.",
         "history": "The Soviet Union recognised the independence of Estonia, Latvia and Lithuania on 6 September 1991. On 8 December the leaders of Russia, Ukraine and Belarus agreed to dissolve the Union and found the Commonwealth of Independent States; the Soviet president resigned on 25 December 1991 and the Union ended the next day.",
         "art": "art/e1-lio-014"
+      }
+    },
+    {
+      "id": "e1-lio-015",
+      "era": "era-1",
+      "ops": 3,
+      "affiliation": "lio",
+      "effect": [
+        {
+          "op": "marker",
+          "label": "Kosovo War",
+          "lasting": true
+        },
+        {
+          "op": "removeInfluence",
+          "side": "sae",
+          "country": "serbia",
+          "amount": 2
+        },
+        {
+          "op": "addInfluence",
+          "side": "lio",
+          "country": "serbia",
+          "amount": 3
+        },
+        {
+          "op": "spendPoints",
+          "side": "lio",
+          "amount": 1
+        },
+        {
+          "op": "choose",
+          "who": "sae",
+          "decision": {
+            "kind": "yesNo"
+          },
+          "bind": "v"
+        },
+        {
+          "op": "if",
+          "cond": {
+            "op": "yes",
+            "var": "v"
+          },
+          "then": [
+            {
+              "op": "addInfluence",
+              "side": "sae",
+              "country": "serbia",
+              "amount": 2
+            }
+          ],
+          "else": [
+            {
+              "op": "spendPoints",
+              "side": "sae",
+              "amount": 1
+            }
+          ]
+        }
+      ],
+      "text": {
+        "name": "Kosovo War 1999",
+        "rules": "Add Lasting: Kosovo War. Remove 2 SAE influence from Serbia. Add 3 LIO influence in Serbia. LIO spends 1 point on actions. SAE chooses: Race for the airport? If yes, add 2 SAE influence in Serbia; if no, SAE spends 1 point on actions.",
+        "playerText": "SAE loses 2 influence in Serbia (or all it has), and LIO adds 3 there and gets 1 point to use. Then SAE chooses whether to race for the airport. Yes: SAE adds 2 influence in Serbia. No: SAE gets 1 point to use. Either way, Lasting: Kosovo War.",
+        "history": "NATO bombed Yugoslavia, by then only Serbia and Montenegro, from 24 March to 10 June 1999, without the UN Security Council's authorisation. NATO said it was acting to stop attacks on Kosovo's Albanians, hundreds of thousands of whom were driven out during the campaign. On 7 May its aircraft hit the Chinese embassy in Belgrade, killing three Chinese journalists. On 12 June about 200 Russian troops occupied Pristina airport ahead of NATO's forces.",
+        "art": "art/e1-lio-015"
+      }
+    },
+    {
+      "id": "e1-lio-016",
+      "era": "era-1",
+      "ops": 2,
+      "affiliation": "lio",
+      "effect": [
+        {
+          "op": "addInfluence",
+          "side": "lio",
+          "country": "cuba",
+          "amount": 1
+        },
+        {
+          "op": "choose",
+          "who": "sae",
+          "decision": {
+            "kind": "yesNo"
+          },
+          "bind": "v"
+        },
+        {
+          "op": "if",
+          "cond": {
+            "op": "yes",
+            "var": "v"
+          },
+          "then": [
+            {
+              "op": "modifier",
+              "mod": {
+                "hook": "opsValue",
+                "side": "sae",
+                "add": -1,
+                "min": 1
+              },
+              "duration": {
+                "kind": "turnEnd"
+              }
+            }
+          ],
+          "else": [
+            {
+              "op": "removeInfluence",
+              "side": "sae",
+              "country": "cuba",
+              "amount": 1
+            },
+            {
+              "op": "addInfluence",
+              "side": "lio",
+              "country": "cuba",
+              "amount": 1
+            }
+          ]
+        }
+      ],
+      "text": {
+        "name": "Cuba's Special Period 1993",
+        "rules": "Add 1 LIO influence in Cuba. SAE chooses: Keep Havana afloat? If yes, for the rest of this turn, each spend by SAE is worth 1 less (never below 1); if no, remove 1 SAE influence from Cuba, then add 1 LIO influence in Cuba.",
+        "playerText": "LIO adds 1 influence in Cuba. Then SAE chooses whether to keep Havana afloat. Yes: SAE gets 1 point fewer each time it spends points this turn (never below 1). No: SAE loses 1 influence in Cuba, and LIO adds 1 more.",
+        "history": "Soviet aid and cheap oil ended with the Soviet Union in 1991. Cuba called the hardship that followed the Special Period, and its economy shrank by about a third between 1990 and 1993. In the summer of 1994 more than 30,000 Cubans left on rafts for the United States.",
+        "art": "art/e1-lio-016"
       }
     },
     {
@@ -905,70 +1029,6 @@
         "playerText": "SAE gets 1 point to use. Then LIO chooses whether to say sorry. Yes: LIO gets 1 point to use. No: LIO gets 1 extra point each time it spends points this turn, and SAE gets 1 more point to use.",
         "history": "On 1 April 2001 a US Navy EP-3 reconnaissance aircraft collided with a Chinese fighter near Hainan Island; the Chinese pilot died and the 24 US crew were held for eleven days until a carefully worded US letter was accepted.",
         "art": "art/e1-sae-010"
-      }
-    },
-    {
-      "id": "e1-sae-011",
-      "era": "era-1",
-      "ops": 1,
-      "affiliation": "sae",
-      "effect": [
-        {
-          "op": "spendPoints",
-          "side": "sae",
-          "amount": 1
-        },
-        {
-          "op": "choose",
-          "who": "lio",
-          "decision": {
-            "kind": "yesNo"
-          },
-          "bind": "v"
-        },
-        {
-          "op": "if",
-          "cond": {
-            "op": "yes",
-            "var": "v"
-          },
-          "then": [
-            {
-              "op": "drawContingency",
-              "side": "lio",
-              "bind": "d"
-            },
-            {
-              "op": "if",
-              "cond": {
-                "op": "atLeast",
-                "var": "d",
-                "value": 4
-              },
-              "then": [
-                {
-                  "op": "spendPoints",
-                  "side": "lio",
-                  "amount": 2
-                }
-              ],
-              "else": [
-                {
-                  "op": "spendPoints",
-                  "side": "sae",
-                  "amount": 2
-                }
-              ]
-            }
-          ]
-        }
-      ],
-      "text": {
-        "name": "Pristina Airport Dash",
-        "rules": "SAE spends 1 point on actions. LIO chooses: Confront them? If yes, (draw from LIO's Contingency deck, then if the result is 4 or more, LIO spends 2 points on one action; otherwise, SAE spends 2 points on one action); if no, nothing happens.",
-        "playerText": "SAE gets 1 point to use. Then LIO chooses whether to confront them. Yes: draw from LIO's deck. 4 or more: LIO gets 2 points to use on one action. Otherwise: SAE gets 2 points to use on one action. No: nothing more happens.",
-        "history": "On 12 June 1999 around 200 Russian paratroopers drove from Bosnia to occupy Pristina airport in Kosovo ahead of NATO forces; NATO's commander refused an order to block them and the stand-off was resolved by negotiation.",
-        "art": "art/e1-sae-011"
       }
     },
     {
