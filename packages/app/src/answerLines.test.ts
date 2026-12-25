@@ -246,7 +246,10 @@ describe("answerLines: the nine cards that had a bare Yes and No", () => {
   it("says no worth for points for placing influence given at the turn's end", () => {
     // Said before the spend, for the rest of the sentence; or after it.
     expect(under("e1-neu-008", "lio").yes).not.toContain("worth");
-    expect(under("e3-lio-003", "lio").yes).not.toContain("worth");
+    // Ghost Stories' old Yes, with both spends after the turn's end is named; the card left the deck (#1106).
+    const both =
+      "SAE's hand is shown to LIO (you), then at the end of this turn, LIO (you) spends 1 point placing influence, then SAE (your rival) spends 1 point placing influence.";
+    expect(worthNow(both, "lio", { modifiers: [more], together: false })).toBe(both);
     expect(under("e3-neu-001", "lio").no).not.toContain("worth");
     // The spend at once before it still says its worth.
     expect(under("e2-lio-004", "lio").yes).toBe(
