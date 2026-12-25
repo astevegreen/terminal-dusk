@@ -36,6 +36,19 @@
 .game:has(> .game-drawer[data-pinned="true"]:not([hidden])) > .game-scoring {
   margin-right: var(--game-drawer-pinned-w);
 }
+/* On a phone the lasting changes' chips have a row of their own above the map (#1038), which left a tall card's buttons
+   past the screen's foot: the card takes that row too, and the chips stand beside it (#1106). */
+@media (max-width: 1199.98px) {
+  .game > .game-scoring {
+    grid-row: chips-start / map-end;
+  }
+  .game:has(> .game-scoring) > .lasting-dock {
+    margin-right: calc(var(--game-scoring-w) + 4 * var(--ui-px));
+  }
+  .game:has(> .game-scoring):has(> .game-drawer[data-pinned="true"]:not([hidden])) > .lasting-dock {
+    margin-right: calc(var(--game-scoring-w) + var(--game-drawer-pinned-w) + 4 * var(--ui-px));
+  }
+}
 .game > .game-scoring-total {
   /* A native dialog's own styles reset: it is an ordinary panel in the grid. */
   position: static;
