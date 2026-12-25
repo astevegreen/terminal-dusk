@@ -2,7 +2,7 @@
 // The opening-picks and game-over panels (#779), with the game screen mounted in a stand-in page. Sizes, 44 px taps,
 // fitting without a scroll and the keyboard in a real browser are in e2e/endPanels.e2e.ts.
 import type { CardId, GameEvent, GameStatus } from "@terminal-dusk/engine";
-import { VOID_REASON } from "@terminal-dusk/host";
+import { RULES_CHANGED_REASON, VOID_REASON } from "@terminal-dusk/host";
 import type { Frame } from "@terminal-dusk/host";
 import { act } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -200,6 +200,15 @@ describe("the game over panel", () => {
     expect(panel.querySelector("h2")?.textContent).toBe("Game voided");
     expect(panel.querySelector(".end-headline")?.textContent).toBe("No winner");
     expect(panel.textContent).toContain("Why: your opponent's account was deleted.");
+    expect(panel.textContent).not.toContain("draw");
+  });
+
+  it("a game voided because the rules changed says so, with no winner, loser or draw (#1106)", async () => {
+    await show(frameWith(4, { status: over(null, RULES_CHANGED_REASON) }));
+    const panel = gameOver()!;
+    expect(panel.querySelector("h2")?.textContent).toBe("Game voided");
+    expect(panel.querySelector(".end-headline")?.textContent).toBe("No winner");
+    expect(panel.textContent).toContain("Why: the rules changed, so this game could not go on.");
     expect(panel.textContent).not.toContain("draw");
   });
 

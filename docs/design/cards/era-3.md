@@ -5,7 +5,8 @@ defined there. Every card: LIO 11, SAE 12, neutral 8 (the plan had 13, 13 and 8;
 end. Era string in JSON: `"era-3"` (future cards: `"future"`). Events from 2025 on name roles, not people.
 
 The card overhaul (owner, 24 Dec 2026) will change this era's cards; until then this file describes them as they play today.
-See [overhaul.md](overhaul.md).
+The approved new cards are in [overhaul-era-3.md](overhaul-era-3.md); each moves into this file when it is built. The six
+future cards are not approved yet; see [overhaul.md](overhaul.md).
 
 ## LIO (11)
 

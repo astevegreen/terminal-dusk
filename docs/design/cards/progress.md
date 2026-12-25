@@ -33,3 +33,4 @@
   approved Era 1's 29 cards the same day: [overhaul-era-1.md](overhaul-era-1.md). Batch 1 (seven cards with no new
   engine step) is built.
   Then Era 2's 29 cards, with September 11 as the event that starts the era: [overhaul-era-2.md](overhaul-era-2.md).
+  Then Era 3's 31 cards: [overhaul-era-3.md](overhaul-era-3.md).

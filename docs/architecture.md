@@ -287,7 +287,7 @@ Supabase Pro hosts accounts, data and exactly one write path for games: the `sub
 | `notify_queue` | pending notifications | server only |
 | Storage bucket `replays` | one gzipped replay archive per finished match, `<matchId>.json.gz`: one omniscient frame per step, plus the seed, setup and move log (#811). Written by `submit` and the deadline sweep when a step ends the game, or by `replay` on its first request; kept 5 days after the game ends (from the finishing step's `updated_at` on the `match` row), then deleted by the daily `expire-replays` job | server only (private bucket, no Storage policy) |
 
-The `replay` edge function (#811) is how clients read a finished game's archive: for 5 days after the game ends it gives its players and anyone with the game's watch link, signed in or not, only the match id, seed hash, final status and frames, never the seed, setup or move log. An active match gets 409 `gameNotOver`, an expired one 410 `replayExpired`, and one voided by account deletion 410 `noReplay` (it has no archive).
+The `replay` edge function (#811) is how clients read a finished game's archive: for 5 days after the game ends it gives its players and anyone with the game's watch link, signed in or not, only the match id, seed hash, final status and frames, never the seed, setup or move log. An active match gets 409 `gameNotOver`, an expired one 410 `replayExpired`, and a voided one 410 `noReplay` (it has no archive).
 
 The `expire-replays` edge function (#862) deletes expired replays. pg_cron calls it once a day at 03:30 UTC with the service role key. It lists the `replays` bucket's file names and reads only each listed match's `status` and `updated_at`. It then deletes every `<matchId>.json.gz` whose game is over and ended more than 5 days ago, by the same rule `replay` refuses with. It never opens a file and deletes no row. It keeps a file whose match is still active or has no row. It is safe to run twice, also at once, and logs only counts and match ids.
 
@@ -311,7 +311,7 @@ The `expire-replays` edge function (#862) deletes expired replays. pg_cron calls
 
 **Ruleset compatibility window**
 
-- **Before v1**: one ruleset at a time. A rules change wipes games, and old clients see "update required".
+- **Before v1**: one ruleset at a time. A rules change wipes games, and old clients see "update required". A person ends the online matches on the old ruleset when the server with the new one is deployed (`docs/workflow.md`, "Releasing a rules change"), with `voidMatch` and the reason `rulesChanged`: no winner, nobody rated (as for an account deletion; owner, 24 Dec 2026, asked whether such a game should count for neither player: "Yes, for neither", #1106). A game against the AI saved on a device under other rules is never replayed: the app says the rules have changed.
 - **After v1**: the server supports the current and the previous ruleset. New matches use the newest ruleset that every platform has shipped, because App Store review can lag the web by days. A match always finishes on the ruleset it started with.
 
 **Rules out:** any client write to game tables; Realtime subscriptions for spectators (they poll, which avoids Supabase Pro's 500-connection limit); finished games kept in Postgres.

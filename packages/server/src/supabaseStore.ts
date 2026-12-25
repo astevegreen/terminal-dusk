@@ -3,6 +3,7 @@
 // The secret is passed through unopened, and no error it throws carries a row, the secret, a seed or a key.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { MatchRecord, MatchSecret, PlayerId } from "@terminal-dusk/host";
+import type { ActiveMatch, ActiveMatchStore } from "./activeMatchStore.ts";
 import type { DeadlineStore } from "./deadlineStore.ts";
 import { matchRowFor, recordFromRow } from "./matchRow.ts";
 import type { ReplayEnd, ReplayEndStore } from "./replayEndStore.ts";
@@ -32,9 +33,9 @@ type LoadedRow = MatchRow & { match_secret: SecretRow | SecretRow[] | null };
  * can be logged: never the database's own message or details, which may quote a row.
  */
 export class StorageError extends Error {
-  /** `matchId` is null for a step about no one match (`due`, `ratings`, `ended`). */
+  /** `matchId` is null for a step about no one match (`due`, `ratings`, `ended`, `active`). */
   constructor(
-    step: "load" | "commit" | "ratings" | "due" | "saveClock" | "ended",
+    step: "load" | "commit" | "ratings" | "due" | "saveClock" | "ended" | "active",
     matchId: string | null,
     reason: string,
   ) {
@@ -50,7 +51,7 @@ const reasonOf = (error: { code?: string } | null | undefined): string =>
  * A `MatchStore` over the `match`, `match_secret`, `match_view` and `match_event` tables, and the deadline
  * sweep's `DeadlineStore` over the `match` table's `clock` and `next_deadline` columns.
  */
-export class SupabaseStore implements MatchStore, DeadlineStore, ReplayEndStore {
+export class SupabaseStore implements MatchStore, DeadlineStore, ReplayEndStore, ActiveMatchStore {
   readonly #db: SupabaseClient;
 
   /** `db` must be made with the service role key. */
@@ -154,6 +155,25 @@ export class SupabaseStore implements MatchStore, DeadlineStore, ReplayEndStore 
       }
     }
     return ends;
+  }
+
+  /** Active matches after the id `after`, by match id: only `match_id` and `ruleset`, never the secret or seed. */
+  async active(after: string | null, limit: number): Promise<ActiveMatch[]> {
+    let answer;
+    try {
+      const query = this.#db.from("match").select("match_id, ruleset").eq("status->>kind", "active");
+      answer = await (after === null ? query : query.gt("match_id", after))
+        .order("match_id", { ascending: true })
+        .limit(limit);
+    } catch {
+      throw new StorageError("active", null, "the database did not answer");
+    }
+    const { data, error } = answer;
+    if (error) throw new StorageError("active", null, reasonOf(error));
+    return (data as Pick<MatchRow, "match_id" | "ruleset">[]).map((row) => ({
+      matchId: row.match_id,
+      ruleset: row.ruleset,
+    }));
   }
 
   /**

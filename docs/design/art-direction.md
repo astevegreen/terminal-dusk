@@ -2,7 +2,8 @@
 
 Decided by the owner in chat on 2026-10-28. Notes and the wider art plan: issue #478. Build tasks: #479 (the
 real-geography map) and #481 (the era themes). The pipeline for card art and
-audio is in `docs/workflow.md`, "Art and audio pipeline".
+audio is in `docs/workflow.md`, "Art and audio pipeline". The rules for every card picture are in
+`docs/design/card-art-style-guide.md`: read it before writing a card art prompt.
 
 ## The world map: real geography, the same in every era
 
