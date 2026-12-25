@@ -32,6 +32,7 @@ export const REMOVED_CARDS: readonly string[] = [
   "e1-lio-007",
   "e1-lio-008",
   "e1-lio-009",
+  "e1-sae-011", // Pristina Airport Dash: the Kosovo War tells that story (#1106)
   "e1-neu-005",
   "e2-lio-001",
   "e2-lio-003",
@@ -56,6 +57,9 @@ export const ADDED_CARDS: readonly string[] = [
   "e3-lio-014", // Defence of Kyiv
   "e3-lio-015", // Revolution of Dignity
   "e3-lio-016", // Fall of the Caliphate
+  // The owner approved the new Era 1 cards on 24 Dec 2026 (#1106):
+  "e1-lio-015", // Kosovo War
+  "e1-lio-016", // Cuba's Special Period
 ];
 
 /**

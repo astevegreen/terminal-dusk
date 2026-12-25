@@ -31,7 +31,9 @@
   (Era 1: 9 LIO, 13 SAE, 7 neutral; Era 2: 11, 11, 8; Era 3: 11, 12, 8; plus the 6 future cards).
 - Card overhaul (24 Dec 2026): the owner's answers and the new roster are in [overhaul.md](overhaul.md). The owner
   approved Era 1's 29 cards the same day: [overhaul-era-1.md](overhaul-era-1.md). Batch 1 (seven cards with no new
-  engine step) is built.
+  engine step) is built. So is batch 2
+  (Budapest Memorandum, NATO Enlargement 1999, Kosovo War and Cuba's Special Period in, Pristina Airport Dash out; Era 1
+  has 30 cards and the deck 97).
   Then Era 2's 29 cards, with September 11 as the event that starts the era: [overhaul-era-2.md](overhaul-era-2.md).
   Then Era 3's 31 cards: [overhaul-era-3.md](overhaul-era-3.md).
   Then the six future cards, four of them entering on turn 10: [overhaul-future.md](overhaul-future.md).
