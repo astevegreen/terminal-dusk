@@ -28,6 +28,7 @@ type Guessed = ReturnType<typeof reconstruct>;
 
 /** The draws already set, and what the rules made of the answer in the state, when that has been worked out already. */
 type Sofar = { fixed: Fixed; known?: ReturnType<typeof apply> | undefined };
+const NOTHING_SET: Sofar = { fixed: {} };
 
 /**
  * How good the state is for `side` after it gives `answer`: the board, and where the score track stands (leanAfter), so
@@ -45,7 +46,7 @@ function afterValue(
   answer: AnswerValue,
   weights: MediumWeights,
   depth: number,
-  sofar: Sofar = { fixed: {} },
+  sofar: Sofar = NOTHING_SET,
 ): number {
   const { fixed, known } = sofar;
   const pending = pendingFor(state, side);
