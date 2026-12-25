@@ -79,18 +79,11 @@ describe("guessHidden when the started eras cannot fill the hidden places", () =
 });
 
 // The 1991 to 2027 game's two entries of future cards (#1106): the older ones' list comes before the 2026 ones', so
-// each group counts from its own turn. Made-up cards and lists, since no shipped scenario holds the older entry yet.
+// each group counts from its own turn. Made-up cards, on the six-region map's own lists.
 describe("two entries of future cards", () => {
   const card = (id: string, era: string) => ({ ...rules.cards[0]!, id, era });
   const two = { ...rules, cards: [...rules.cards, card("test-older", "future-early"), card("test-newer", "future")] };
-  const viewIn = (era: string): PlayerView => {
-    const view = inEra(viewFor(newSixRegionMapGame(3), "lio"), era);
-    const map = view.public.map!;
-    const lists = map.battlegrounds.flatMap((list) =>
-      list.era === "future" ? [{ ...list, era: "future-early" }, list] : [list],
-    );
-    return { ...view, public: { ...view.public, map: { ...map, battlegrounds: lists } } };
-  };
+  const viewIn = (era: string): PlayerView => inEra(viewFor(newSixRegionMapGame(3), "lio"), era);
   const made = (era: string) => unseenCards(two, viewIn(era)).filter((c) => c.id.startsWith("test-"));
 
   it.each([

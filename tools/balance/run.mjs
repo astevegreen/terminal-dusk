@@ -124,7 +124,7 @@ export function sumBySide(summaries, key) {
 
 const SCENARIO_TITLES = {
   "2025-2027":
-    "the 2025-2027 game on the six-region map (11 turns, the future cards on turn 11: a smoke check, not a verdict on balance)",
+    "the 2025-2027 game on the six-region map (11 turns, the future cards on turns 10 and 11: a smoke check, not a verdict on balance)",
   "first-deck": "first deck, the base game",
   "test-map": "test-map scenario (a made-up test map, not the game's map: a smoke check, not a verdict on balance)",
   "six-region":

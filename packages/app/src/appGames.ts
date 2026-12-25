@@ -63,7 +63,7 @@ export const appGames = {
   /** The free game with no map (L12, #575): Era 1's cards only, 3 turns. No button opens it (#767). */
   freeGame: withConfig(era1FreeConfig, ERA_1_FREE_NOTE),
   freeMapGame: withConfig(era1FreeMapConfig, ERA_1_FREE_NOTE, "freeMapGame"),
-  /** The optional 2025-2027 game (#601): the whole first deck plus the future cards on turn 11, on the six-region map. */
+  /** The optional 2025-2027 game (#601): the whole first deck plus the future cards on turns 10 and 11, on the six-region map. */
   futureGame: withConfig(scenario2025To2027Config, SCENARIO_2025_2027_NOTE, "futureGame"),
   /** The owner's playtest (#940): the base game on the six-region map at 3 plays a turn. Only Test mode opens it. */
   testPlaysGame: withConfig(() => sixRegionMapPlaysConfig(3), `Playtest, 3 plays a turn. ${SIX_REGION_MAP_NOTE}`),

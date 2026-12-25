@@ -19,8 +19,8 @@ export const DEFAULT_SCENARIO = SCENARIOS[0];
  * base game's (content's scenarioSetup); that scenario has no later eras, so only Era 1 cards play. "six-region" is
  * the first deck's config with the six-region map scenario's own numbers, map and starting influence; it keeps the
  * first deck's eras (their cards and arrival turns), since the map scenario has a battleground list for each of
- * them but no cards of its own. "2025-2027" is the host's config for that game (#601): 11 turns, the future cards on
- * turn 11, on the six-region map.
+ * them but no cards of its own. "2025-2027" is the host's config for that game (#601): 11 turns, the future cards on turns
+ * 10 and 11, on the six-region map.
  */
 export function scenarioConfig(scenario = DEFAULT_SCENARIO) {
   const config = firstDeckConfig();

@@ -21,7 +21,7 @@ every game ends at the turn limit with no winner. The report is a tool for later
 node tools/balance/run.mjs --scenario first-deck   # the first deck's base game (the same as no --scenario)
 node tools/balance/run.mjs --scenario test-map     # the made-up test map (packages/content/scenarios/test-map.json)
 node tools/balance/run.mjs --scenario six-region   # the six-region map (packages/content/scenarios/six-region-map.json)
-node tools/balance/run.mjs --scenario 2025-2027    # the optional 2025-2027 game: 11 turns, future cards on turn 11
+node tools/balance/run.mjs --scenario 2025-2027    # the optional 2025-2027 game: 11 turns, future cards on turns 10 and 11
 ```
 
 - `first-deck` (the default) prints the same report as no `--scenario`.
@@ -37,9 +37,10 @@ node tools/balance/run.mjs --scenario 2025-2027    # the optional 2025-2027 game
   those numbers for a run.
   Either way it is not a verdict on balance, and its first line says so.
 - `2025-2027` plays the optional 2025-2027 game (#601) as the host starts it: the six-region map, 11 turns, and
-  the future cards entering on turn 11. Like `six-region` its report is a smoke check, not a verdict on balance.
+  the future cards entering on turns 10 and 11. Like `six-region` its report is a smoke check, not a verdict on balance.
   Era 3 scores once, at the end, from the map's `future` battleground list, so a run is refused when a `--numbers`
-  file leaves that list different from `era-3`'s (name both, with the same countries), or when `--era` options bring
+  file leaves that list different from `era-3`'s (name both, with the same countries; the `future` list is also the
+  `future-early` one unless the file names that too), or when `--era` options bring
   the future cards in while another era is in play.
 - Cards that change influence in a named country (#1106) do nothing in the `first-deck` and `test-map` runs: the first
   has no map, and the test map has none of those countries. Judge those cards with `--scenario six-region`.
@@ -186,8 +187,8 @@ node tools/balance/run.mjs --turns 3 --era era-2@2 --era era-3@off  # 3 turns, e
 - The future cards may come in two entries (#1106): the older cards as `future-early`, then the 2026 ones as
   `future`, both after `era-3` in that order. `--era future@…` speaks for both: `future@off` leaves out both, and
   `future@<turn>` moves both by the same number of turns (turns 10 and 11 become 8 and 9 with `future@9`).
-  `--era future-early@…` moves or leaves out the older entry alone. The report's title says each entry's turn. No
-  shipped scenario has the `future-early` entry yet.
+  `--era future-early@…` moves or leaves out the older entry alone. The report's title says each entry's turn. The
+  2025-2027 scenario has both entries, on turns 10 and 11.
 - A badly written value, an era named twice, era-1, or an era id the first deck does not have is refused with the
   usage line, and no game is played.
 - The game itself refuses some combinations: an era entering on turn 1 or after the last turn, or two eras on the

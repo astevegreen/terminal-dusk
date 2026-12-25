@@ -460,7 +460,7 @@ turn 11 (`"future"`). Three are about dated events: Cable Cut in the Baltic 2024
 - **Points:** SAE 1.4, and 1.7 for the side that plays it. On the boards LIO gains 1.2 to 1.4 when it plays the card, and SAE 1.8 to 2 when it does; fuller boards 1.1 to 1.3 and 1.6 to 1.8.
 - **History:** On 28 February 2026 the United States and Israel began air strikes on Iran. In early March shipping through the Strait of Hormuz, which had carried about a fifth of the world's oil, almost stopped.
 - **Theme:** energy
-- **Why it is new:** the owner's pick. The note stops in March 2026 on purpose, and should be read again just before the card is built. So should the choice, against the final Era 3 cards on Iran and Saudi Arabia.
+- **Why it is new:** the owner's pick. The note stops in March 2026 on purpose; it was read again against the news on 25 Dec 2026, before the card was built, and stands. The choice was compared with the built Era 3 cards on Iran and Saudi Arabia: its "No" is close to the "No" of Iran Nuclear Deal 2015.
 
 ## Stage 4 build notes
 
