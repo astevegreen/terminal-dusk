@@ -2,7 +2,7 @@
 
 **Approved by the owner on 24 December 2026, in chat:** "A and C as recommended. B:²". That answers three numbered questions:
 
-- **A, the cards:** build all 29 as listed here (option 1).
+- **A, the cards:** build all 29 as listed (option 1).
 - **B, who places first on September 11:** the side behind on the score (option 2).
 - **C, when it happens:** after both hands are filled, before the lead cards (option 1).
 

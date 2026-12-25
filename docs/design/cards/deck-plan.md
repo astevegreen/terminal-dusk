@@ -147,7 +147,7 @@ is nothing to decide. Variables are `v` (an answer) and `d` (a draw); a second o
 
 Steps separated by `;` are listed in order in `effect`. Braces nest.
 
-A `spend` may carry limits after its amount, in this order (#1106; no card uses one yet), for example
+A `spend` may carry limits after its amount, in this order (#1106), for example
 `spend lio 2 in countries(poland, ukraine) place only once per country flat cost`:
 
 - `in regions(europe, americas)`: `"in": { "regions": ["europe", "americas"] }`. The points go only to countries of

@@ -12,6 +12,7 @@ points tally in [overhaul-era-1.md](overhaul-era-1.md).
 
 **Era 2 is approved and built** (owner, 24 Dec 2026): its 29 cards, and September 11 as the event that starts the era,
 are in [era-2.md](era-2.md), and the approval and points tally in [overhaul-era-2.md](overhaul-era-2.md).
+
 **Era 3 is approved** (owner, 24 Dec 2026, in chat: "Approve all 31"): its 31 cards are in
 [overhaul-era-3.md](overhaul-era-3.md).
 
