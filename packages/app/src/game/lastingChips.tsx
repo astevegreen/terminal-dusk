@@ -44,7 +44,14 @@ function useSetMarkers(frame: Frame, beat: GameEvent | undefined): readonly stri
   return labels;
 }
 
-function Chips({ frame, label }: Readonly<{ frame: Frame; label: Label }>) {
+type NotesProps = {
+  frame: Frame;
+  label: Label;
+  /** The decision behind a held frame, which itself has none (ScoringHold): the list closes for it, as the drawers do. */
+  panelsFor?: string | null | undefined;
+};
+
+function Chips({ frame, label, panelsFor = null }: Readonly<NotesProps>) {
   const move = useContext(MoveBeat);
   const beat = move?.events[0];
   const held = useSetMarkers(frame, beat);
@@ -57,7 +64,7 @@ function Chips({ frame, label }: Readonly<{ frame: Frame; label: Label }>) {
       order={keepOrder(chips, frame.view.public)}
       beatId={id}
       label={label}
-      waitingId={frame.decision?.id ?? null}
+      waitingId={frame.decision?.id ?? panelsFor}
     />
   );
 }
@@ -95,14 +102,14 @@ function Summary() {
  * strip under the map tools and the "chips" row, on a large screen over the map's top right and bottom left corners
  * (lastingChips.css).
  */
-function MoveNotesInner({ frame, label }: Readonly<{ frame: Frame; label: Label }>) {
+function MoveNotesInner({ frame, label, panelsFor }: Readonly<NotesProps>) {
   return (
     <>
       <div className="move-notes">
         <Summary />
       </div>
       <div className="lasting-dock">
-        <Chips frame={frame} label={label} />
+        <Chips frame={frame} label={label} panelsFor={panelsFor} />
       </div>
     </>
   );

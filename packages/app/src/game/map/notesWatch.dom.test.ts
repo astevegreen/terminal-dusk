@@ -103,6 +103,20 @@ describe("watching the move's notes in a real tree", () => {
     expect(taps).not.toHaveBeenCalled();
   });
 
+  it("a tap on a chip that came back into the row a moment ago does nothing; one that stood there counts (#1106)", async () => {
+    const { notes, chip, taps } = build();
+    chip.dataset["out"] = "true";
+    await Promise.resolve();
+    delete chip.dataset["out"];
+    await Promise.resolve();
+    now += NOTES_TAP_GUARD_MS - 1;
+    tap(chip);
+    expect(taps).not.toHaveBeenCalled();
+    now += 2;
+    tap(notes.querySelector("button")!);
+    expect(taps).toHaveBeenCalledTimes(2);
+  });
+
   it("a tap on something inside a note that was added a moment ago does nothing", async () => {
     const { notes, taps } = build();
     const note = await addNote(notes, taps, true);

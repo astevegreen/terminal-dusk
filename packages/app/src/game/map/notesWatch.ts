@@ -21,6 +21,13 @@ function overCountry(within: Element, notes: Element): boolean {
 /** The move's notes and the lasting chips' dock (#1038), the children of the game that the zoom watches. */
 export const NOTE_BOXES = ":scope > .move-notes, :scope > .lasting-dock";
 
+/** The chips, and "+N more", that `records` bring back into the row: there all along, but unseen (chipRow.tsx), so new to
+ *  the eye. */
+const backInRow = (records: readonly MutationRecord[]): Node[] =>
+  records
+    .filter(({ type, target }) => type === "attributes" && !(target as Element).hasAttribute("data-out"))
+    .map(({ target }) => target);
+
 /** Watches one note `notes` beside `area`'s map: see watchNotes. */
 function watchOne(
   area: HTMLElement,
@@ -52,6 +59,7 @@ function watchOne(
     const now = performance.now();
     const gone = new Map<string, number | undefined>();
     for (const record of records) for (const node of record.removedNodes) gone.set(looks(node), addedAt.get(node));
+    for (const back of backInRow(records)) addedAt.set(back, now);
     for (const record of records) {
       for (const node of record.addedNodes) {
         const same = looks(node);
@@ -62,7 +70,7 @@ function watchOne(
       }
     }
   });
-  changes.observe(notes, { childList: true, subtree: true });
+  changes.observe(notes, { childList: true, subtree: true, attributeFilter: ["data-out"] });
   const guard = (event: Event): void => {
     const now = performance.now();
     for (let node = event.target as Node | null; node && node !== notes; node = node.parentNode) {

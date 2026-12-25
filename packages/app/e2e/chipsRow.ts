@@ -76,12 +76,37 @@ export async function rowPage(browser: Browser, baseURL: string, size: SweepSize
   return page;
 }
 
-/** Everything wrong with the row now, in words, or []: see rowFaults, mapFaults. */
-export const rowTrouble = async (page: Page, total: number): Promise<string[]> => [
-  ...(await rowFaults(page, total)),
-  ...(await leftOutFaults(page)),
-  ...(await mapFaults(page)),
-];
+/**
+ * What takes room beside the chips' row, each a stand-in with the game's own classes, as in summaryStrip.e2e.ts: the
+ * card in play's folded tab, the answers' line above the hand, the log pinned at the side and the scoring card.
+ */
+const BESIDE = {
+  tab: [".game-bottom", '<div class="game-played-tab" data-stand-in><button>Grain deal</button></div>'],
+  answers: [
+    ".game-banner",
+    '<section class="decision-card" data-size="slim" data-stand-in><button>Pass</button></section>',
+  ],
+  log: [".game", '<section class="game-drawer" data-pinned="true" data-stand-in></section>'],
+  scoring: [".game", '<section class="game-scoring" data-stand-in><button>Continue</button></section>'],
+} as const;
+export type Beside = keyof typeof BESIDE;
+
+/** Puts exactly these beside the row, in place of the ones before. */
+export const putBeside = (page: Page, whats: readonly Beside[]): Promise<void> =>
+  page.evaluate(
+    (all) => {
+      for (const old of document.querySelectorAll("[data-stand-in]")) old.remove();
+      for (const [where, html] of all) document.querySelector(where)!.insertAdjacentHTML("beforeend", html);
+    },
+    whats.map((what) => BESIDE[what]),
+  );
+
+/** Everything wrong with the row now, in words, or []: see rowFaults, leftOutFaults and mapFaults. */
+export async function rowTrouble(page: Page, total: number): Promise<string[]> {
+  // Two frames, in which the row and the map take a change of their room.
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  return [...(await rowFaults(page, total)), ...(await leftOutFaults(page)), ...(await mapFaults(page))];
+}
 
 /** More than one row, a chip cut off, over another or outside the row's room, or a small tap. */
 const rowFaults = (page: Page, total: number): Promise<string[]> =>

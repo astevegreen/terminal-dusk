@@ -1,11 +1,13 @@
 // The lasting chips keep to one row (#1106; the owner, 25 Dec 2026: "one row, then +N more"): with the most changes a
 // real game reaches in each era, in that era's theme, on a phone at two screen densities and on two large screens, the
 // row is one chip tall, cuts no name, says how many are out of it, and lies over no country, on the whole map and
-// zoomed all the way in. Also with the longest names there are, in windows of other shapes, beside the scoring card and
-// beside the recap of the rival's move where that stands in the chips' row (a phone's list view).
+// zoomed all the way in. Also in windows of other shapes, with the folded card's tab, the answers and the scoring card up,
+// and beside the recap of the rival's move where that stands in the chips' row (a phone's list view). The longest names
+// are in chipsLong.e2e.ts.
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { MOST, countOf, rowPage, rowTrouble, setInForce } from "./chipsRow.ts";
+import type { Beside } from "./chipsRow.ts";
+import { MOST, countOf, putBeside, rowPage, rowTrouble, setInForce } from "./chipsRow.ts";
 import { wheelToDeepest } from "./deepZoom.ts";
 import { box, shoot } from "./measure.ts";
 import type { NotesPage } from "./notes/notes.tsx";
@@ -52,6 +54,15 @@ for (const size of SWEEP_SIZES) {
   });
 }
 
+/** The pinned log is a large screen's only. */
+const BESIDE_ROW: readonly (readonly Beside[])[] = [
+  ["tab"],
+  ["tab", "answers"],
+  ["tab", "scoring"],
+  ["tab", "log"],
+  ["tab", "log", "scoring"],
+];
+
 test("the row meets no country on the whole map in windows of other shapes, with a change more or less", async ({
   browser,
   baseURL,
@@ -65,6 +76,8 @@ test("the row meets no country on the whole map in windows of other shapes, with
     [1200, 560],
     [1200, 800],
     [1280, 600],
+    [1280, 660],
+    [1280, 720],
     [1366, 768],
     [1920, 1080],
   ] as const) {
@@ -76,16 +89,15 @@ test("the row meets no country on the whole map in windows of other shapes, with
       const message = `${size.name} with ${countOf(inForce)} changes`;
       await expect.poll(() => rowTrouble(page, countOf(inForce)), { message }).toEqual([]); // NOSONAR
     }
-    // Above the card in play's folded tab, a stand-in with the game's own class (summaryStrip.e2e.ts), the row stands
-    // higher on a large screen: short of South Africa there, and of Brazil in a low window.
+    // Above the card in play's folded tab, and above the answers' line too, the row stands higher on a large screen:
+    // short of South Africa there, and of Brazil in a low window. The scoring card and the pinned log take their part of
+    // the map's width, and so of the row's.
     await setInForce(page, most); // NOSONAR
-    await page
-      .locator(".game-bottom")
-      .evaluate((el) =>
-        el.insertAdjacentHTML("beforeend", '<div class="game-played-tab"><button>Grain deal</button></div>'),
-      ); // NOSONAR
-    const message = `${size.name} above the folded card's tab`;
-    await expect.poll(() => rowTrouble(page, countOf(most)), { message }).toEqual([]); // NOSONAR
+    for (const beside of BESIDE_ROW.filter((all) => width >= 1200 || !all.includes("log"))) {
+      await putBeside(page, beside); // NOSONAR
+      const message = `${size.name} with ${beside.join(" and ")}`;
+      await expect.poll(() => rowTrouble(page, countOf(most)), { message }).toEqual([]); // NOSONAR
+    }
     await page.context().close(); // NOSONAR
   }
 });

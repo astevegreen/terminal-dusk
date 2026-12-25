@@ -169,7 +169,7 @@ function GameScreenView({
               waiting={turnCues ? waitingText(frame.viewer, pub) : null}
               walking={walking}
             />
-            <MoveNotes frame={frame} label={label} />
+            <MoveNotes frame={frame} label={label} panelsFor={panelsFor} />
             {/* The Details panel (#780): This game, the scoring now (#1101), the records, the Contingency decks, the
             abilities and the map's key. */}
             <Drawers

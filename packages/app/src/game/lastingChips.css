@@ -26,17 +26,19 @@
     grid-area: map;
     align-self: end;
     justify-content: flex-start;
-    margin: 0 calc(50% + 8 * var(--ui-px)) calc(4 * var(--ui-px)) calc(8 * var(--ui-px));
+    /* Half of the map's width, which the scoring card and the pinned log make less (--chips-side, scoringWalk.css). */
+    margin: 0 calc(50% + var(--chips-side, 0px) / 2 + 8 * var(--ui-px)) calc(4 * var(--ui-px)) calc(8 * var(--ui-px));
   }
   /* The card in play's folded tab is in that corner too: the chips stand above it. */
   .game:has(.game-played-tab) > .lasting-dock {
     margin-bottom: calc(var(--played-tab-h) + 4 * var(--ui-px));
   }
 }
-/* In a low window the row above the tab reaches Brazil on the whole map: it stops short of it (#1106). */
-@media (min-width: 1200px) and (max-height: 620px) {
+/* In a low window the row above the tab, or above the tab and the answers' line, reaches Brazil on the whole map: it
+   stops short of it (#1106). */
+@media (min-width: 1200px) and (max-height: 700px) {
   .game:has(.game-played-tab) > .lasting-dock {
-    margin-right: calc(70% + 8 * var(--ui-px));
+    margin-right: calc(max(70%, 50% + var(--chips-side, 0px) / 2) + 8 * var(--ui-px));
   }
 }
 .game > .move-notes {
@@ -86,6 +88,9 @@
 @media (min-width: 1200px) {
   .game:has(.game-played-tab) {
     --notes-tab: var(--played-tab-h);
+  }
+  .game:has(> .game-banner:not(:empty)) {
+    --notes-answers: var(--game-banner-h);
   }
   .game:has(> .lasting-dock > *) {
     --notes-chips: calc(52 * var(--ui-px));

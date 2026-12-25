@@ -5,7 +5,7 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { NOTES_TAP_GUARD_MS } from "../src/game/map/notesWatch.ts";
-import { MOST, countOf, rowPage, setInForce } from "./chipsRow.ts";
+import { MOST, countOf, putBeside, rowPage, setInForce } from "./chipsRow.ts";
 import { box, shoot } from "./measure.ts";
 import type { NotesPage } from "./notes/notes.tsx";
 import { SWEEP_SIZES } from "./sweepSizes.ts";
@@ -15,13 +15,19 @@ const list = (page: Page) => page.getByRole("dialog", { name: "Lasting changes" 
 const most = MOST[2]!;
 const total = countOf(most);
 
-/** Opens the list, and waits out the moment in which a tap on something new over the map is ignored (notesWatch.ts). */
-async function openList(page: Page): Promise<void> {
-  await more(page).click();
-  await expect(list(page)).toBeVisible();
-  // The page's own clock past the guard, as lastingNotes.e2e.ts waits for the summary.
+/** Waits out the moment in which a tap on something new over the map is ignored (notesWatch.ts): the page's own clock
+ *  past the guard, as lastingNotes.e2e.ts waits for the summary. */
+async function tappable(page: Page): Promise<void> {
   const at = await page.evaluate(() => performance.now());
   await page.waitForFunction((until) => performance.now() > until, at + NOTES_TAP_GUARD_MS + 16);
+}
+
+async function openList(page: Page): Promise<void> {
+  await expect(more(page)).toBeVisible();
+  await tappable(page);
+  await more(page).click();
+  await expect(list(page)).toBeVisible();
+  await tappable(page);
 }
 
 for (const size of [SWEEP_SIZES[1]!, SWEEP_SIZES[2]!, SWEEP_SIZES[3]!]) {
@@ -92,6 +98,35 @@ for (const size of [SWEEP_SIZES[1]!, SWEEP_SIZES[2]!, SWEEP_SIZES[3]!]) {
     await page.context().close();
   });
 }
+
+test("the open list stays on the screen, its words whole, in small windows with other things up beside the row", async ({
+  browser,
+  baseURL,
+}) => {
+  for (const [width, height, ...beside] of [
+    [740, 360, "scoring"],
+    [844, 390, "scoring"],
+    [1200, 560, "tab"],
+    [1280, 600, "tab", "answers"],
+    [1280, 600, "scoring"],
+    [1366, 768, "tab", "log", "scoring"],
+  ] as const) {
+    const name = `${width}x${height} with ${beside.join(" and ")}`;
+    const page = await rowPage(browser, baseURL!, { name, width, height, scale: 1 }, most); // NOSONAR: one after another
+    await putBeside(page, beside); // NOSONAR
+    await openList(page); // NOSONAR
+    const open = await box(list(page)); // NOSONAR
+    expect(open.left, name).toBeGreaterThanOrEqual(0);
+    expect(open.right, name).toBeLessThanOrEqual(width);
+    expect(open.top, name).toBeGreaterThanOrEqual((await box(page.locator(".game-prompt"))).bottom - 1); // NOSONAR
+    expect(open.bottom, name).toBeLessThanOrEqual((await box(page.locator(".game-strip"))).top + 1); // NOSONAR
+    const cut = await list(page)
+      .locator(".lasting-entry")
+      .evaluateAll((all) => all.filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent)); // NOSONAR
+    expect(cut, name).toEqual([]);
+    await page.context().close(); // NOSONAR
+  }
+});
 
 test("the list closes when a new decision waits, and when every chip fits the row again", async ({
   browser,

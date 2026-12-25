@@ -55,7 +55,8 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  width: min(92cqw, calc(500 * var(--ui-px)));
+  /* --chips-side: what the scoring card and the pinned log take of the row's side (scoringWalk.css). */
+  width: min(calc(92cqw - var(--chips-side, 0px)), calc(500 * var(--ui-px)));
   max-width: none;
   max-height: calc(100cqh - var(--game-top-h) - var(--game-prompt-h) - var(--game-strip-h) - calc(52 * var(--ui-px)));
   margin: 0;
@@ -126,5 +127,10 @@
 @media (min-width: 1200px) {
   .game .lasting-list {
     inset: auto auto 100% 0;
+    /* Above the folded card's tab the row stands that much higher (--notes-tab, lastingChips.css). */
+    max-height: calc(
+      100cqh - var(--game-top-h) - var(--game-prompt-h) - var(--game-strip-h) - var(--notes-tab, 0px) -
+        var(--notes-answers, 0px) - calc(52 * var(--ui-px))
+    );
   }
 }

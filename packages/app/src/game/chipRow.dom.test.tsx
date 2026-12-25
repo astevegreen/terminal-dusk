@@ -48,10 +48,10 @@ const frameWith = (cards: string[], markers: string[] = [], decision: string | n
     },
   }) as unknown as Frame;
 const FIVE = frameWith(["a", "b", "c", "d", "e"]);
-const show = (frame: Frame, beat: GameEvent | null = null) =>
+const show = (frame: Frame, beat: GameEvent | null = null, panelsFor: string | null = null) =>
   render(
     <MoveBeat value={beat === null ? null : ({ events: [beat] } as unknown as MoveBeatValue)}>
-      <MoveNotes frame={frame} label={(id) => id} />
+      <MoveNotes frame={frame} label={(id) => id} panelsFor={panelsFor} />
       <button type="button">elsewhere</button>
     </MoveBeat>,
   );
@@ -161,6 +161,14 @@ describe("the list behind the button", () => {
     await show(frameWith(["a", "b", "c", "d", "e"], [], "d2"));
     expect(list()).toBeNull();
     await show(FIVE);
+    expect(list()).toBeNull();
+  });
+
+  it("closes for the decision behind an era's scoring, whose held frame has none of its own", async () => {
+    const held = frameWith(["a", "b", "c", "d", "e"], [], null);
+    await show(held);
+    await open();
+    await show(held, null, "d2");
     expect(list()).toBeNull();
   });
 
