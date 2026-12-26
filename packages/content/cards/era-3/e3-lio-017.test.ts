@@ -45,4 +45,34 @@ describeSixRegionCard(card, [
       influence:sae:libya:+3
       ${REST}`,
   },
+  {
+    it: "when SAE plays it for points and LIO stays: LIO still chooses, gets its point, and the score moves 1 towards SAE",
+    board,
+    saePlaysForPoints: true,
+    yes: { lio: true },
+    story: `
+      points:lio:2
+      influence:sae:libya:-1
+      ${WAR}
+      score:0:1
+      points:sae:2
+      points:lio:2
+      points:sae:2
+      escalation:2:1`,
+  },
+  {
+    it: "when SAE plays it for points and LIO leaves: SAE adds 3 influence in Libya before its own points",
+    board,
+    saePlaysForPoints: true,
+    yes: { lio: false },
+    story: `
+      points:lio:2
+      influence:sae:libya:-1
+      ${WAR}
+      influence:sae:libya:+3
+      points:sae:2
+      points:lio:2
+      points:sae:2
+      escalation:2:1`,
+  },
 ]);

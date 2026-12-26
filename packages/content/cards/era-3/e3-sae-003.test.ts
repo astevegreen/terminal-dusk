@@ -140,14 +140,19 @@ const EASTERN_EUROPE_AND_CENTRAL_ASIA = [
 ];
 
 it("e3-sae-003: SAE's 2 points place influence only in Eastern Europe and Central Asia", () => {
-  const offered = (file: unknown) => offersOnSixRegionMap(file, { board: CRIMEA }).filter((o) => o.side === "sae");
+  // LIO stands in Ukraine, so a spend that could do more than place could intervene there.
+  const board = [...CRIMEA, { country: "ukraine", lio: 1, sae: 0 }];
+  const intervention = { kind: "chooseAction", action: "intervene", country: "ukraine" } as const;
+  const offered = (file: unknown) => offersOnSixRegionMap(file, { board }).filter((o) => o.side === "sae");
   const offers = offered(card);
   expect(offers.length).toBeGreaterThan(0);
   for (const offer of offers) {
     for (const answer of offer.answers) expect([...EASTERN_EUROPE_AND_CENTRAL_ASIA, "stop"]).toContain(answer);
     expect(offer.accepts({ kind: "placeInfluence", country: "poland" })).toBe(false);
+    expect(offer.accepts(intervention)).toBe(false);
   }
   expect(offers[0]!.accepts({ kind: "placeInfluence", country: "ukraine" })).toBe(true);
   // Without the limit, the same spend reaches Poland.
   expect(offered(withoutSpendLimits(card)).flatMap((offer) => offer.answers)).toContain("poland");
+  expect(offered(withoutSpendLimits(card))[0]!.accepts(intervention)).toBe(true);
 });
