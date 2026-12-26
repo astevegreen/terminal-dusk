@@ -24,6 +24,10 @@
     "name": "Budapest Memorandum 1994",
     "rules": "Add 2 LIO influence in Ukraine. Add 1 LIO influence in Kazakhstan. SAE chooses: Honour the assurances? If yes, SAE spends 1 point on actions, then lower Escalation by 1; if no, add Lasting: Hollow assurance, then remove 1 LIO influence from Ukraine.",
     "playerText": "LIO adds 2 influence in Ukraine and 1 in Kazakhstan. Then SAE chooses whether to honour the assurances. Yes: SAE gets 1 point to use, and Escalation drops by 1. No: LIO loses 1 influence in Ukraine, and Lasting: Hollow assurance.",
+    "answers": {
+      "yes": "{side} spends 1 point on actions, then Escalation drops by 1.",
+      "no": "{rival} loses 1 influence in Ukraine. Lasting: Hollow assurance."
+    },
     "history": "On 5 December 1994 the United States, the United Kingdom and Russia gave Ukraine, Belarus and Kazakhstan security assurances in return for giving up the Soviet nuclear weapons left on their territory. Russia seized Crimea from Ukraine in 2014.",
     "art": "art/e1-lio-002"
   }

@@ -19,6 +19,10 @@
     "name": "BRICS 2009",
     "rules": "SAE chooses: Bring South Africa in? If yes, add 3 SAE influence in South Africa; if no, add 2 SAE influence in Brazil, then add 1 SAE influence in India.",
     "playerText": "SAE chooses whether to bring South Africa in. Yes: SAE adds 3 influence in South Africa. No: SAE adds 2 influence in Brazil and 1 in India.",
+    "answers": {
+      "yes": "{side} adds 3 influence in South Africa.",
+      "no": "{side} adds 2 influence in Brazil and 1 in India."
+    },
     "history": "The first summit met in Yekaterinburg, Russia, on 16 June 2009, and South Africa joined at the end of 2010. In 2009 China had also passed the United States as the biggest buyer of Brazil's goods. In 2014 the five agreed to set up their own development bank, based in Shanghai.",
     "art": "art/e3-sae-009"
   }

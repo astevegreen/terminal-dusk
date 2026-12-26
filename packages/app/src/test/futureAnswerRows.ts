@@ -7,19 +7,15 @@ const SHIPS = (side: string, rival: string): readonly [string, string] => [
   `Draw from your Contingency deck. 4 or more: ${side} spends 2 points on one action. Otherwise: ${rival} spends 1 point on actions, then ${side} spends 2 points on one action.`,
 ];
 
-/** The other five, by card. Raid on Caracas has its own labels: the automatic "No" says "add 1 SAE influence in Taiwan" twice over. */
+/** The other five, by card. Five of the six have their own labels: Raid on Caracas's automatic "No" said "add 1 SAE influence in Taiwan" twice over, and three read stiffly on a button. */
 const ONE_ASKED: Readonly<Record<string, readonly [Side, string, string]>> = {
   "ef-lio-001": ["lio", "Add 2 LIO influence in Ukraine.", "Add 3 LIO influence in Poland."],
   "ef-sae-001": [
     "lio",
-    "Add 3 SAE influence in India, then SAE spends 1 point on actions.",
+    "SAE adds 3 influence in India, then spends 1 point on actions.",
     "SAE spends 2 points on one action.",
   ],
-  "ef-sae-002": [
-    "lio",
-    "SAE spends 1 point on actions.",
-    "Remove 1 LIO influence from Poland, then add 2 SAE influence in Poland.",
-  ],
+  "ef-sae-002": ["lio", "SAE spends 1 point on actions.", "LIO loses 1 influence in Poland, and SAE adds 2 there."],
   "ef-lio-003": [
     "sae",
     "The score moves 1 towards SAE.",
@@ -27,8 +23,8 @@ const ONE_ASKED: Readonly<Record<string, readonly [Side, string, string]>> = {
   ],
   "ef-neu-003": [
     "lio",
-    "Add 3 LIO influence in Saudi Arabia, then add 2 SAE influence in Taiwan.",
-    "Add 3 SAE influence in Iran, then LIO spends 1 point on actions.",
+    "LIO adds 3 influence in Saudi Arabia, and SAE adds 2 in Taiwan.",
+    "SAE adds 3 influence in Iran, then LIO spends 1 point on actions.",
   ],
 };
 

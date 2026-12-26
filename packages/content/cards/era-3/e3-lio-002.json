@@ -27,6 +27,10 @@
     "name": "Neptune Spear 2011",
     "rules": "LIO chooses: Go in alone? If yes, (draw from LIO's Contingency deck, then if the result is 4 or more, move the score track 1 step towards LIO, then LIO spends 1 point placing influence; otherwise, add 2 SAE influence in Pakistan); if no, add 3 LIO influence in Pakistan.",
     "playerText": "LIO chooses whether to go in alone. Yes: draw from LIO's deck (the World deck when SAE plays this). 4 or more: the score moves 1 towards LIO, and LIO gets 1 point for placing influence. Otherwise: SAE adds 2 influence in Pakistan. No: LIO adds 3 influence in Pakistan.",
+    "answers": {
+      "yes": "Draw from {side}'s Contingency deck: on 4 or more, the score moves 1 towards {side}, then {side} spends 1 point placing influence; otherwise {rival} adds 2 influence in Pakistan.",
+      "no": "{side} adds 3 influence in Pakistan."
+    },
     "history": "On 2 May 2011 US special forces raided a compound in Abbottabad, Pakistan, and killed the leader of al-Qaeda. Pakistan had not been told in advance, and its parliament condemned the raid.",
     "art": "art/e3-lio-002"
   }

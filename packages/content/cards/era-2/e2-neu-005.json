@@ -27,6 +27,10 @@
     "name": "Oil at $147 2008",
     "rules": "SAE chooses: Ride the spike? If yes, (draw from the Contingency deck of the side that played this card, then if the result is 4 or more, SAE spends 3 points on one action; otherwise, LIO spends 3 points on one action); if no, LIO spends 1 point on actions, then SAE spends 1 point on actions.",
     "playerText": "SAE chooses whether to ride the spike. No: each side gets 1 point to use, LIO first. Yes: draw from the playing side's deck. 4 or more: SAE gets 3 points to use on one action. Otherwise: the price collapses, and LIO gets 3 points to use on one action.",
+    "answers": {
+      "yes": "Draw from the playing side's Contingency deck: on 4 or more, {side} spends 3 points on one action; otherwise {rival} spends 3 points on one action.",
+      "no": "{rival} spends 1 point on actions, then {side} spends 1 point on actions."
+    },
     "history": "Oil first traded at 100 dollars a barrel on 2 January 2008 and peaked near 147 dollars on 11 July. By late December it was below 40.",
     "art": "art/e2-neu-005"
   }

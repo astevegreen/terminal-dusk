@@ -30,6 +30,10 @@
     "name": "Hong Kong Security Law 2020",
     "rules": "If One country, two systems is lasting, SAE spends 4 points on one action; otherwise, SAE spends 3 points on one action. LIO chooses: Impose sanctions? If yes, move the score track 1 step towards LIO, then at the end of this turn, SAE spends 1 point placing influence; if no, add 1 LIO influence in Taiwan.",
     "playerText": "SAE gets 3 points to use on one action (4 if One country, two systems is lasting). LIO chooses whether to impose sanctions. Yes: the score moves 1 towards LIO, and at the end of the turn, SAE gets 1 point for placing influence. No: LIO adds 1 influence in Taiwan.",
+    "answers": {
+      "yes": "The score moves 1 towards {side}, and at the end of this turn {rival} spends 1 point placing influence.",
+      "no": "{side} adds 1 influence in Taiwan."
+    },
     "history": "The law took effect on 30 June 2020. It punishes secession, subversion, terrorism and working with foreign forces, with sentences up to life. The United States put sanctions on Hong Kong and Chinese officials that August.",
     "art": "art/e3-sae-011"
   }

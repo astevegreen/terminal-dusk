@@ -65,6 +65,10 @@
     "name": "Korean Nuclear Crisis 1994",
     "rules": "Add 1 SAE influence in North Korea. LIO chooses: Make a deal? If yes, add 1 SAE influence in North Korea, then lower Escalation by 1; if no, remove 1 LIO influence from Japan, add 1 SAE influence in South Korea, raise Escalation by 1, then add Lasting: Korean Crisis.",
     "playerText": "SAE adds 1 influence in North Korea. Then LIO chooses whether to make a deal. Yes: SAE adds 1 more there, and Escalation drops by 1. No: LIO loses 1 influence in Japan, SAE adds 1 in South Korea, Escalation rises by 1, and Lasting: Korean Crisis.",
+    "answers": {
+      "yes": "{rival} adds 1 influence in North Korea, and Escalation drops by 1.",
+      "no": "{side} loses 1 influence in Japan, {rival} adds 1 in South Korea, and Escalation rises by 1. Lasting: Korean Crisis."
+    },
     "history": "In 1994 North Korea removed fuel from its Yongbyon reactor, and the United States prepared plans for a strike. Under the Agreed Framework of 21 October 1994 the North froze its reactors in return for fuel oil and two new ones. The deal collapsed in 2002, and North Korea tested a bomb in 2006.",
     "art": "art/e1-sae-014"
   }

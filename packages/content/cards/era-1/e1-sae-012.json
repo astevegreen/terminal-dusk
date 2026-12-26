@@ -60,6 +60,10 @@
     "name": "Shock Therapy Backlash 1993",
     "rules": "LIO chooses: Fund the reformers? If yes, (draw from LIO's Contingency deck, then if the result is 4 or more, SAE spends 1 point on actions; otherwise, SAE spends 3 points on one action); if no, SAE spends 2 points on one action.",
     "playerText": "LIO chooses whether to fund the reformers. No: SAE gets 2 points to use on one action. Yes: draw from LIO's deck. 4 or more: SAE gets 1 point to use. Otherwise: SAE gets 3 points to use on one action.",
+    "answers": {
+      "yes": "Draw from {side}'s Contingency deck: on 4 or more, {rival} spends 1 point on actions; otherwise {rival} spends 3 points on one action.",
+      "no": "{rival} spends 2 points on one action."
+    },
     "history": "Russia freed most prices on 2 January 1992, and inflation wiped out savings. The struggle between president and parliament ended on 4 October 1993, when tanks shelled the parliament building.",
     "art": "art/e1-sae-012"
   }

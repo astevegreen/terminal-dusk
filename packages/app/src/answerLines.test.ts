@@ -4,6 +4,7 @@ import type { Side } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { answerLines, worthNow } from "./answerLines.ts";
 import { FUTURE_ANSWER_ROWS } from "./test/futureAnswerRows.ts";
+import { SENTENCE_ANSWER_ROWS } from "./test/sentenceAnswerRows.ts";
 
 const SIDES: readonly Side[] = ["lio", "sae"];
 /** Rwandan Genocide's Yes, for `side` (#1106): the influence it adds, and what helping costs, more for LIO. */
@@ -131,19 +132,7 @@ const ROWS: readonly (readonly [string, Side, string, string])[] = [
   ["e2-neu-009", "lio", ...MUMBAI("LIO", "SAE")],
   ["e2-neu-009", "sae", ...MUMBAI("SAE", "LIO")],
   ["e3-lio-015", "sae", "Add 2 SAE influence in Ukraine.", "Add 2 SAE influence in Crimea."],
-  [
-    "e3-lio-002",
-    "lio",
-    "Draw from LIO's Contingency deck, then if the result is 4 or more, move the score track 1 step towards LIO, then LIO spends 1 point placing influence; otherwise, add 2 SAE influence in Pakistan.",
-    "Add 3 LIO influence in Pakistan.",
-  ],
   ["e3-lio-017", "lio", "Move the score track 1 step towards SAE.", "Add 3 SAE influence in Libya."],
-  [
-    "e3-lio-018",
-    "lio",
-    "Lower Escalation by 1, then SAE spends 1 point placing influence.",
-    "Add 3 SAE influence in Iran, then LIO spends 1 point placing influence.",
-  ],
   // The Leaks has its own labels: its rules text's "no" part reads stiffly on a button (#1106).
   [
     "e3-sae-005",
@@ -151,31 +140,7 @@ const ROWS: readonly (readonly [string, Side, string, string])[] = [
     "SAE spends 2 points placing influence.",
     "SAE sees your hand, LIO loses 1 influence in Germany, and SAE adds 2 influence in Brazil.",
   ],
-  [
-    "e3-sae-009",
-    "sae",
-    "Add 3 SAE influence in South Africa.",
-    "Add 2 SAE influence in Brazil, then add 1 SAE influence in India.",
-  ],
-  [
-    "e3-sae-013",
-    "lio",
-    "Add 3 LIO influence in Greece, then SAE spends 1 point placing influence.",
-    "LIO spends 1 point on actions.",
-  ],
   ["e3-neu-008", "sae", "Move the score track 1 step towards SAE.", "SAE spends 1 point on actions."],
-  [
-    "e3-lio-009",
-    "lio",
-    "Add 3 LIO influence in Turkey.",
-    "Add 2 LIO influence in Finland, then LIO spends 1 point placing influence.",
-  ],
-  [
-    "e3-sae-011",
-    "lio",
-    "Move the score track 1 step towards LIO, then at the end of this turn, SAE spends 1 point placing influence.",
-    "Add 1 LIO influence in Taiwan.",
-  ],
   // South China Sea Islands and Populist Wave have their own labels: their draws read stiffly on a button (#1106).
   [
     "e3-sae-014",
@@ -189,6 +154,7 @@ const ROWS: readonly (readonly [string, Side, string, string])[] = [
     "Draw from the playing side's Contingency deck: on 4 or more, the score moves 1 towards SAE; otherwise LIO spends 1 point on actions.",
     "Nothing happens.",
   ],
+  ...SENTENCE_ANSWER_ROWS,
   ...FUTURE_ANSWER_ROWS,
 ];
 
@@ -214,11 +180,15 @@ describe("answerLines: the nine cards that had a bare Yes and No", () => {
     const yes = (card: string, modifiers: (typeof more | typeof less)[], together = false, side: Side = "sae") =>
       answerLines(card, side, firstDeckCardRules(card), { modifiers, together })!.yes;
     // Budapest Memorandum: a question that says 1 point must say when SAE would get 2.
-    expect(yes("e1-lio-002", [more])).toBe("SAE spends 1 point (worth 2 now) on actions, then lower Escalation by 1.");
-    expect(yes("e1-lio-002", [])).toBe("SAE spends 1 point on actions, then lower Escalation by 1.");
-    expect(yes("e1-lio-002", [less])).toBe("SAE spends 1 point on actions, then lower Escalation by 1.");
+    expect(yes("e1-lio-002", [more])).toBe(
+      "SAE (you) spends 1 point (worth 2 now) on actions, then Escalation drops by 1.",
+    );
+    expect(yes("e1-lio-002", [])).toBe("SAE (you) spends 1 point on actions, then Escalation drops by 1.");
+    expect(yes("e1-lio-002", [less])).toBe("SAE (you) spends 1 point on actions, then Escalation drops by 1.");
     // Taiwan Strait Crisis: LIO answers, and the spend it hands SAE is certain, as only one side chooses.
-    expect(yes("e1-sae-007", [less], false, "lio")).toContain("SAE spends 2 points (worth 1 now) on one action");
+    expect(yes("e1-sae-007", [less], false, "lio")).toContain(
+      "SAE (your rival) spends 2 points (worth 1 now) on one action",
+    );
     // Both answer at once: only the player's own spends are certain. No card says "each side spends" in an answer since
     // Test Ban Treaty's new version (#1106), so the line is made up.
     const each = "Each side spends 2 points on one action.";
@@ -243,13 +213,12 @@ describe("answerLines: the nine cards that had a bare Yes and No", () => {
     expect(yes("e2-lio-008")).not.toContain("worth");
   });
 
-  it("says Libya Disarms', Cedar Revolution's and India-US Nuclear Deal's lines from their rules text", () => {
+  it("says Libya Disarms' and India-US Nuclear Deal's lines from their rules text", () => {
     const lines = (card: string) => answerLines(card, "sae", firstDeckCardRules(card))!;
     expect(lines("e2-lio-006")).toEqual({
       yes: "SAE's hand is shown to LIO.",
       no: "LIO spends 1 point placing influence.",
     });
-    expect(lines("e2-lio-011").no).toBe("Lower Escalation by 1.");
     expect(lines("e2-lio-013").yes).toBe("Add 2 SAE influence in Pakistan.");
   });
 
@@ -289,6 +258,31 @@ describe("answerLines: the nine cards that had a bare Yes and No", () => {
     expect(under("e2-lio-015", "sae").yes).toContain("SAE spends 3 points (worth 4 now) placing influence in Georgia");
   });
 
+  it("says what the future cards' spends are worth now", () => {
+    // Shadow Fleet's Yes names its spender once; both answers hand SAE points.
+    expect(under("ef-sae-001", "lio")).toEqual({
+      yes: "SAE (your rival) adds 3 influence in India, then spends 1 point (worth 2 now) on actions.",
+      no: "SAE (your rival) spends 2 points (worth 3 now) on one action.",
+    });
+    expect(under("ef-sae-002", "lio").yes).toBe("SAE (your rival) spends 1 point (worth 2 now) on actions.");
+    // Hormuz Closed's No: SAE's influence comes first, but the spend is LIO's.
+    expect(under("ef-neu-003", "lio").no).toBe(
+      "SAE (your rival) adds 3 influence in Iran, then LIO (you) spends 1 point (worth 2 now) on actions.",
+    );
+    expect(under("ef-neu-001", "sae").no.match(/worth \d now/g)).toEqual(["worth 3 now", "worth 2 now", "worth 3 now"]);
+    for (const card of ["ef-lio-001", "ef-lio-003"])
+      expect(Object.values(under(card, "lio")).join()).not.toContain("worth");
+  });
+
+  it("says no worth for a spend at the turn's end, and says it for each side of a draw", () => {
+    // Hong Kong Security Law's Yes: SAE's point comes at the turn's end.
+    expect(under("e3-sae-011", "lio").yes).not.toContain("worth");
+    // Shock Therapy Backlash's Yes: the spender is named in both branches, so both say their worth.
+    expect(under("e1-sae-012", "lio").yes).toBe(
+      "Draw from your Contingency deck: on 4 or more, SAE (your rival) spends 1 point (worth 2 now) on actions; otherwise SAE (your rival) spends 3 points (worth 4 now) on one action.",
+    );
+  });
+
   it("says no worth for points for placing influence given at the turn's end", () => {
     // Said before the spend, for the rest of the sentence; or after it.
     expect(under("e1-neu-008", "lio").yes).not.toContain("worth");
@@ -302,7 +296,7 @@ describe("answerLines: the nine cards that had a bare Yes and No", () => {
     expect(worthNow(after, "lio", { modifiers: [more], together: false })).toBe(after);
     // The spend at once before it still says its worth.
     expect(under("e2-lio-004", "lio").yes).toBe(
-      "Raise Escalation by 1 if LIO played this card, then LIO spends 3 points (worth 4 now) on one action, then at the end of this turn, SAE spends 1 point placing influence.",
+      "If LIO (you) played this card, Escalation rises by 1. Then LIO (you) spends 3 points (worth 4 now) on one action, and at the end of this turn SAE (your rival) spends 1 point placing influence.",
     );
   });
 
@@ -312,7 +306,9 @@ describe("answerLines: the nine cards that had a bare Yes and No", () => {
         const lines = answerLines(id, answering, firstDeckCardRules(id))!;
         for (const line of [lines.yes, lines.no])
           for (const side of ["LIO", "SAE"]) {
-            const changed = line.search(new RegExp(`each spend by ${side}|each of its spends`, "i"));
+            const changed = line.search(
+              new RegExp(`each spend by ${side}|each of (its|your|your rival's) spends`, "i"),
+            );
             const after = changed < 0 ? "" : line.slice(changed).split("otherwise")[0]!;
             const atOnce = after.split(/at the end of this turn/i)[0]!;
             expect(atOnce, id).not.toMatch(new RegExp(`${side} spends \\d+ points?\\b`));

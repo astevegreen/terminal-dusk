@@ -27,6 +27,10 @@
     "name": "Rise and Fall of the Caliphate 2014-19",
     "rules": "Remove 1 LIO influence from Iraq. Remove 1 SAE influence from Iraq. Add 2 LIO influence in Iraq. LIO chooses: Arm the Kurdish forces? If yes, add 3 LIO influence in Syria, then add 1 SAE influence in Turkey; if no, LIO spends 1 point on actions. Then, if Proxy war is lasting, add 1 SAE influence in Syria.",
     "playerText": "Both sides lose 1 influence in Iraq, then LIO adds 2 there. LIO chooses whether to arm the Kurdish forces. Yes: LIO adds 3 influence in Syria, and SAE adds 1 in Turkey. No: LIO gets 1 point to use. Either way, if Proxy war is lasting, SAE adds 1 influence in Syria.",
+    "answers": {
+      "yes": "{side} adds 3 influence in Syria, and {rival} adds 1 in Turkey.",
+      "no": "{side} spends 1 point on actions."
+    },
     "history": "The Islamic State group took Mosul in June 2014 and declared a caliphate. A US-led coalition backed the forces that took back Mosul and Raqqa in 2017 and the group's last village, in Syria, on 23 March 2019. Turkey objected to arming the Kurdish fighters.",
     "art": "art/e3-lio-016"
   }

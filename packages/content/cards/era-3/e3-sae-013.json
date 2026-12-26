@@ -21,6 +21,10 @@
     "name": "Eurozone Crisis 2010",
     "rules": "Move the score track 1 step towards SAE. Add 3 SAE influence in Greece. LIO chooses: Bail Greece out? If yes, add 3 LIO influence in Greece, then SAE spends 1 point placing influence; if no, LIO spends 1 point on actions.",
     "playerText": "The score moves 1 towards SAE, and SAE adds 3 influence in Greece. Then LIO chooses whether to bail Greece out. Yes: LIO adds 3 influence in Greece, and SAE gets 1 point for placing influence. No: LIO gets 1 point to use.",
+    "answers": {
+      "yes": "{side} adds 3 influence in Greece, then {rival} spends 1 point placing influence.",
+      "no": "{side} spends 1 point on actions."
+    },
     "history": "Greece agreed its first bailout, of 110 billion euros, with eurozone countries and the IMF in May 2010. In 2016 the Chinese shipping company COSCO agreed to buy, in two steps, 67 per cent of the company that runs the port of Piraeus.",
     "art": "art/e3-sae-013"
   }

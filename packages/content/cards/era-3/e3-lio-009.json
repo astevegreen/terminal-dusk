@@ -20,6 +20,10 @@
     "name": "Nordic Accession 2023-24",
     "rules": "Add 2 LIO influence in Finland. LIO chooses: Meet Turkey's terms? If yes, add 3 LIO influence in Turkey; if no, add 2 LIO influence in Finland, then LIO spends 1 point placing influence.",
     "playerText": "LIO adds 2 influence in Finland. Then LIO chooses whether to meet Turkey's terms. Yes: LIO adds 3 influence in Turkey. No: LIO adds 2 more in Finland and gets 1 point for placing influence.",
+    "answers": {
+      "yes": "{side} adds 3 influence in Turkey.",
+      "no": "{side} adds 2 influence in Finland, then spends 1 point placing influence."
+    },
     "history": "Finland joined NATO on 4 April 2023. Sweden joined on 7 March 2024, after Turkey and Hungary had held up its entry. Turkey wanted action against Kurdish groups, and was allowed to buy American fighter jets days after its parliament said yes.",
     "art": "art/e3-lio-009"
   }

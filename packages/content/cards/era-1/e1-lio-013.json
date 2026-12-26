@@ -20,6 +20,10 @@
     "name": "Oslo Accords 1993",
     "rules": "Add 1 LIO influence in Israel. SAE chooses: Back the spoilers? If yes, add 1 SAE influence in Lebanon, then move the score track 1 step towards LIO; if no, lower Escalation by 1.",
     "playerText": "LIO adds 1 influence in Israel. Then SAE chooses whether to back the spoilers. Yes: SAE adds 1 influence in Lebanon, and the score moves 1 towards LIO. No: Escalation drops by 1.",
+    "answers": {
+      "yes": "{side} adds 1 influence in Lebanon, and the score moves 1 towards {rival}.",
+      "no": "Escalation drops by 1."
+    },
     "history": "Israel and the Palestine Liberation Organization signed the Declaration of Principles at the White House on 13 September 1993, a framework for Palestinian self-government. Hezbollah in Lebanon and other groups opposed it. In November 1995 an Israeli extremist opposed to the deal murdered the prime minister who had agreed to it.",
     "art": "art/e1-lio-013"
   }

@@ -20,6 +20,10 @@
     "name": "Cable Cut in the Baltic 2024",
     "rules": "Remove 2 LIO influence from Germany. LIO chooses: Board the ship? If yes, SAE spends 1 point on actions; if no, remove 1 LIO influence from Poland, then add 2 SAE influence in Poland.",
     "playerText": "LIO loses 2 influence in Germany (or all it has). Then LIO chooses whether to board the suspected ship. Yes: SAE gets 1 point to use. No: LIO loses 1 influence in Poland, and SAE adds 2 there.",
+    "answers": {
+      "yes": "{rival} spends 1 point on actions.",
+      "no": "{side} loses 1 influence in Poland, and {rival} adds 2 there."
+    },
     "history": "On 25 December 2024 the Estlink 2 power cable and several data cables between Finland and Estonia were damaged, and Finland boarded a tanker suspected of dragging its anchor across them. In November 2024 two other Baltic cables, one between Finland and Germany and one between Sweden and Lithuania, had been damaged as well. In October 2025 a Helsinki court dismissed the case against the ship's officers for lack of jurisdiction, but in August 2026 the Court of Appeal ruled that Finland does have jurisdiction and sent the case back.",
     "art": "art/ef-sae-002"
   }
