@@ -89,9 +89,9 @@ describe("the cards' rules text after the rewording", () => {
       const { answers, sideAnswers } = card.text;
       for (const label of [answers, sideAnswers?.lio, sideAnswers?.sae].flatMap((pair) => Object.values(pair ?? {}))) {
         expect(label, card.id).not.toMatch(/cost \d+ (fewer|more)|spends \d+ (fewer|more)\b/);
-        if (/each of its spends is worth \d+ (less|more)/i.test(label)) swings += 1;
+        if (/each of (its|\{side\}'s|\{rival\}'s) spends is worth \d+ (less|more)/i.test(label)) swings += 1;
       }
     }
-    expect(swings).toBe(2);
+    expect(swings).toBe(4);
   });
 });

@@ -20,6 +20,10 @@
     "name": "Shadow Fleet",
     "rules": "Add 2 SAE influence in Greece. LIO chooses: Enforce the price cap? If yes, add 3 SAE influence in India, then SAE spends 1 point on actions; if no, SAE spends 2 points on one action.",
     "playerText": "SAE adds 2 influence in Greece. Then LIO chooses whether to enforce the price cap on Russian oil. Yes: SAE adds 3 influence in India and gets 1 point to use. No: SAE gets 2 points to use on one action.",
+    "answers": {
+      "yes": "{rival} adds 3 influence in India, then spends 1 point on actions.",
+      "no": "{rival} spends 2 points on one action."
+    },
     "history": "From 2022 a growing fleet of ageing, obscurely owned tankers carried Russian oil outside Western insurance and price-cap rules. Press investigations found that many of the ships had been bought from Greek owners. India became one of the largest buyers of that oil.",
     "art": "art/ef-sae-001"
   }

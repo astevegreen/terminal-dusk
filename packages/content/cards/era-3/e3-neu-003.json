@@ -23,6 +23,10 @@
     "name": "Paris Agreement 2015",
     "rules": "LIO chooses: Stay in the agreement? If yes, lower Escalation by 1, then move the score track 1 step towards LIO, then SAE spends 1 point placing influence; if no, move the score track 1 step towards SAE, then LIO spends 1 point on actions.",
     "playerText": "LIO chooses whether to stay in the agreement. Yes: Escalation drops by 1, the score moves 1 towards LIO, and SAE gets 1 point for placing influence. No: the score moves 1 towards SAE, and LIO gets 1 point to use.",
+    "answers": {
+      "yes": "Escalation drops by 1, the score moves 1 towards {side}, and {rival} spends 1 point placing influence.",
+      "no": "The score moves 1 towards {rival}, then {side} spends 1 point on actions."
+    },
     "history": "The agreement was adopted on 12 December 2015. The United States announced in 2017 that it would leave, left in November 2020, rejoined in February 2021 and left again on 27 January 2026.",
     "art": "art/e3-neu-003"
   }

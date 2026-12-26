@@ -124,10 +124,12 @@ test("Chip Chokepoint shows Yes filled and No outlined, with its own line under 
     decision(page).getByRole("button", { name: /^Yes/ }),
     decision(page).getByRole("button", { name: /^No/ }),
   ];
-  await expect(yes).toContainText("LIO spends 2 points placing influence");
-  await expect(no).toContainText("LIO spends 3 points on one action.");
+  await expect(yes).toContainText("LIO (you) spends 2 points placing influence");
+  await expect(no).toContainText("LIO (you) spends 3 points on one action.");
   // Each name includes its line, so a screen reader tells the two answers apart.
-  await expect(decision(page).getByRole("button", { name: /^Yes.*move the score track 1 step/ })).toBeVisible();
+  await expect(
+    decision(page).getByRole("button", { name: /^Yes.*the score moves 1 towards LIO \(you\)/ }),
+  ).toBeVisible();
   const [a, b] = [await yes.boundingBox(), await no.boundingBox()];
   expect(b!.x - (a!.x + a!.width), "a visible break").toBeGreaterThanOrEqual(8);
   const fill = (button: typeof yes) => button.evaluate((el) => getComputedStyle(el).backgroundColor);

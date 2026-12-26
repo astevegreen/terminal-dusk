@@ -49,6 +49,10 @@
     "name": "Taiwan Strait Crisis 1996",
     "rules": "Raise Escalation by 1. LIO chooses: Send the carriers? If yes, SAE spends 2 points on one action; if no, remove 1 LIO influence from Taiwan, then add 3 SAE influence in Taiwan.",
     "playerText": "Escalation rises by 1. Then LIO chooses whether to send the carriers. Yes: SAE gets 2 points to use on one action. No: LIO loses 1 influence in Taiwan, and SAE adds 3 there.",
+    "answers": {
+      "yes": "{rival} spends 2 points on one action.",
+      "no": "{side} loses 1 influence in Taiwan, and {rival} adds 3 there."
+    },
     "history": "China fired missiles into the waters near Taiwan and held exercises between July 1995 and March 1996, ahead of Taiwan's first direct presidential election on 23 March 1996. The United States sent two aircraft-carrier groups to the area.",
     "art": "art/e1-sae-007"
   }

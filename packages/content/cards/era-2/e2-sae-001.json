@@ -33,6 +33,10 @@
     "name": "Invasion of Iraq 2003",
     "rules": "Add 1 LIO influence in Iraq. Raise Escalation by 1. If LIO played this card, SAE spends 2 points on one action; otherwise, SAE spends 3 points on one action. Lasting: Coalition fractures. LIO chooses: Trust the informant? If yes, (draw from LIO's Contingency deck, then if the result is 4 or more, LIO spends 1 point on actions; otherwise, move the score track 2 steps towards SAE); if no, SAE spends 1 point on actions.",
     "playerText": "LIO adds 1 influence in Iraq. Escalation rises by 1. SAE gets 3 points to use (2 when LIO plays this). Lasting: Coalition fractures. LIO: trust the informant? No: SAE gets 1 point. Yes: draw from LIO's deck. 4 or more: LIO gets 1 point. If not: the score moves 2 to SAE.",
+    "answers": {
+      "yes": "Draw from {side}'s Contingency deck: on 4 or more, {side} spends 1 point on actions; otherwise the score moves 2 towards {rival}.",
+      "no": "{rival} spends 1 point on actions."
+    },
     "history": "A US-led coalition invaded Iraq on 20 March 2003 and took Baghdad on 9 April. Claims of mobile weapons laboratories, shown to the UN Security Council that February, rested largely on one informant, code-named Curveball, who had made them up.",
     "art": "art/e2-sae-001"
   }

@@ -19,6 +19,10 @@
     "name": "Chip Chokepoint 2022",
     "rules": "LIO chooses: Bring the allies in? If yes, LIO spends 2 points placing influence, then move the score track 1 step towards LIO; if no, LIO spends 3 points on one action.",
     "playerText": "LIO chooses whether to bring the allies in. Yes: LIO gets 2 points for placing influence, and the score moves 1 towards LIO. No: LIO gets 3 points to use on one action.",
+    "answers": {
+      "yes": "{side} spends 2 points placing influence, then the score moves 1 towards {side}.",
+      "no": "{side} spends 3 points on one action."
+    },
     "history": "On 7 October 2022 the United States limited sales to China of advanced chips and the tools to make them. The Netherlands and Japan, which make key machines, announced export controls of their own in 2023.",
     "art": "art/e3-lio-006"
   }

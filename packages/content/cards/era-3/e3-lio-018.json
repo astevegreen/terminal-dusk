@@ -29,6 +29,10 @@
     "name": "Iran Nuclear Deal 2015",
     "rules": "Add 3 LIO influence in Iran. If Programme revealed is lasting, add 1 LIO influence in Iran. Move the score track 1 step towards LIO. LIO chooses: Keep the deal? If yes, lower Escalation by 1, then SAE spends 1 point placing influence; if no, add 3 SAE influence in Iran, then LIO spends 1 point placing influence.",
     "playerText": "LIO adds 3 influence in Iran (4 if Programme revealed is lasting), and the score moves 1 towards LIO. LIO chooses whether to keep the deal. Yes: Escalation drops by 1, and SAE gets 1 point for placing influence. No: SAE adds 3 influence in Iran, and LIO gets 1 point for placing.",
+    "answers": {
+      "yes": "Escalation drops by 1, then {rival} spends 1 point placing influence.",
+      "no": "{rival} adds 3 influence in Iran, then {side} spends 1 point placing influence."
+    },
     "history": "Iran and six world powers agreed the deal on 14 July 2015: limits and inspections in return for an end to nuclear-related sanctions. The United States left it on 8 May 2018 and brought its sanctions back. From July 2019 Iran went past the limits step by step.",
     "art": "art/e3-lio-018"
   }

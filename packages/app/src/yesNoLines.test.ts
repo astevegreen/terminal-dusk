@@ -133,13 +133,13 @@ const ERA_2_LINES: readonly (readonly [string, string, string])[] = [
 ];
 
 describe("the two lines of the new Era 2 cards", () => {
-  // Kosovo (e2-neu-007) has answer lines of its own, so a player reads those (answerLines.test.ts).
+  // The cards with answer lines of their own show those to a player instead (answerLines.test.ts).
   it.each(ERA_2_LINES)("%s's rules text splits into the Yes and No parts", (card, yes, no) => {
     expect(splitYesNo(firstDeckCardRules(card))).toEqual({ yes, no });
   });
 });
 
-/** [card, its Yes line, its No line], for the new Era 3 cards that ask one side and have no labels of their own. */
+/** [card, its Yes line, its No line], for the new Era 3 cards that ask one side: those with labels of their own show those instead. */
 const ERA_3_LINES: readonly (readonly [string, string, string])[] = [
   [
     "e3-lio-002",
@@ -194,7 +194,7 @@ const ERA_3_LINES: readonly (readonly [string, string, string])[] = [
 ];
 
 describe("the two lines of the new Era 3 cards", () => {
-  it.each(ERA_3_LINES)("%s shows its rules text's own words under Yes and No", (card, yes, no) => {
+  it.each(ERA_3_LINES)("%s's rules text splits into the Yes and No parts", (card, yes, no) => {
     expect(splitYesNo(firstDeckCardRules(card))).toEqual({ yes, no });
   });
 });

@@ -28,6 +28,10 @@
     "name": "Litvinenko Poisoning 2006",
     "rules": "If Second Chechen War is lasting, SAE spends 3 points on one action; otherwise, SAE spends 2 points on one action. LIO chooses: Expel diplomats? If yes, for the rest of this turn, each spend by SAE is worth 1 less (never below 1); if no, LIO spends 1 point placing influence.",
     "playerText": "SAE gets 2 points to use on one action (3 if Second Chechen War is lasting). Then LIO chooses whether to expel diplomats. Yes: SAE gets 1 point fewer each time it spends points this turn (never below 1). No: LIO gets 1 point for placing influence.",
+    "answers": {
+      "yes": "Each of {rival}'s spends is worth 1 less for the rest of this turn (never below 1).",
+      "no": "{side} spends 1 point placing influence."
+    },
     "history": "Alexander Litvinenko, a former Russian security officer and a critic of the war in Chechnya, fell ill in London on 1 November 2006 and died on 23 November. In 2021 the European Court of Human Rights found Russia responsible.",
     "art": "art/e2-sae-005"
   }

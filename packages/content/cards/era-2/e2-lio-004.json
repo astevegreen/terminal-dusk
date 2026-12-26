@@ -28,6 +28,10 @@
     "name": "ABM Treaty Withdrawal 2001",
     "rules": "LIO chooses: Leave the treaty? If yes, raise Escalation by 1 if LIO played this card, then LIO spends 3 points on one action, then at the end of this turn, SAE spends 1 point placing influence; if no, LIO spends 2 points on one action, then lower Escalation by 1.",
     "playerText": "LIO chooses whether to leave the treaty. Yes: Escalation rises by 1 if LIO plays this, LIO gets 3 points to use on one action, and at the end of the turn, SAE gets 1 point for placing influence. No: LIO gets 2 points to use on one action, and Escalation drops by 1.",
+    "answers": {
+      "yes": "If {side} played this card, Escalation rises by 1. Then {side} spends 3 points on one action, and at the end of this turn {rival} spends 1 point placing influence.",
+      "no": "{side} spends 2 points on one action, then Escalation drops by 1."
+    },
     "history": "The United States gave notice on 13 December 2001 that it would leave the 1972 Anti-Ballistic Missile Treaty, and left on 13 June 2002. A day later Russia said it was no longer bound by the START II arms treaty.",
     "art": "art/e2-lio-004"
   }
