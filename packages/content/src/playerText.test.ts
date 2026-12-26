@@ -5,7 +5,6 @@
 // The points are checked in playerTextPoints.test.ts and the named sides in playerTextSides.test.ts.
 import { readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { Card } from "./era1.ts";
 import { FIRST_DECK_CARDS } from "./firstDeckRules.ts";
 import { DONE, objectsIn, READ_AS, SIDE, stepsOf, text } from "./test/playerTextCards.ts";
 

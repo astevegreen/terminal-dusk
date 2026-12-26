@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import type { Card } from "./era1.ts";
 import { POINTS_SAID, SWING_ONLY } from "./test/spendWords.ts";
-import { DONE, objectsIn, stepsOf, SWING, text, withoutSwings } from "./test/playerTextCards.ts";
+import { DONE, stepsOf, SWING, text, withoutSwings } from "./test/playerTextCards.ts";
 
 /** Texts whose one amount carries its other value in a bracket: "gets 3 points (4 if ... is lasting) for placing". */
 const BRACKETED_AMOUNT: readonly string[] = ["e2-neu-002", "e2-lio-007"];

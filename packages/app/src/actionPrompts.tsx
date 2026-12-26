@@ -1,5 +1,5 @@
 // The prompts about the map and the points: placing, the action menu and realigning (split from decisionPrompts.tsx).
-import type { PointsAction, Side } from "@terminal-dusk/engine";
+import type { DecisionOptions, PointsAction, Side } from "@terminal-dusk/engine";
 import { countryChoices } from "./countryChoices.ts";
 import { SIDE_NAME } from "./displayText.ts";
 import { Choices, canTap, onPlayed, whyNot } from "./promptChoices.tsx";
@@ -16,9 +16,9 @@ function placingOrderNote(first: Side | undefined): string {
 }
 
 /** The limits a card sets on where its points go, in the folded card's words (#1106); empty without any. */
-function placingLimits(options: Readonly<{ oncePerCountry?: boolean; flatCost?: boolean }>): string {
-  const once = options.oncePerCountry === true ? ", at most 1 in each country" : "";
-  return once + (options.flatCost === true ? ", at no added cost" : "");
+function placingLimits(options: DecisionOptions): string {
+  const once = "oncePerCountry" in options && options.oncePerCountry === true ? ", at most 1 in each country" : "";
+  return once + ("flatCost" in options && options.flatCost === true ? ", at no added cost" : "");
 }
 
 /**
