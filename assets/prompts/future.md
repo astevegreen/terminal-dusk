@@ -6,6 +6,8 @@ Look: these cards use Era 3's theme, the data dashboard (charcoal, thin neon lin
 
 Assumption: aspect ratio 3:2 landscape for every card. The repo gives no ratio; the owner may change it.
 
+- Prompts that ask for an upright 3:4 picture were written for the new card list and follow `docs/design/card-art-style-guide.md` instead of the look, the ratio and any added words given here; attach its approved test pictures to them. The older 3:2 prompts are still to be rewritten to that guide.
+
 Reference images: each card's art reference is its `art` key (`art/<card-id>`); no image file exists for any card yet, so it is the slot the approved image will fill. Also attach the 3-5 approved style-guide cards (owner picks them).
 
 Global rules for every prompt:
@@ -21,11 +23,11 @@ Global rules for every prompt:
 - Reference images to attach: art reference `art/ef-lio-001`; the 3-5 approved style-guide cards (owner picks them)
 - Aspect ratio: 3:2 landscape
 
-## ef-lio-002 - Undersea Cable Patrols
+## ef-lio-003 - Raid on Caracas 2026
 
-- Prompt: A cutaway of the Baltic seabed under cold grey water, with a thick cable lying across the sand and a sleek naval patrol vessel and small underwater drone sweeping a light beam above it. At the surface, a pale northern horizon. Watchful, protective mood. Split composition, surface above and seabed below. Limited palette: charcoal, deep teal, thin neon cyan.
-- Reference images to attach: art reference `art/ef-lio-002`; the 3-5 approved style-guide cards (owner picks them)
-- Aspect ratio: 3:2 landscape
+- Prompt: An empty armchair beside an open window at night, its curtain stirring, looking out over the lights of a city in a long valley under one great dark mountain. The chair is clearly darker than the window. No damage, aircraft or weapons. The mood is sudden absence. One accent only: a clear light blue, on the light on the window frame. Style: a restrained, realistic oil painting. Use broad visible brushwork, muted colours, deep shadow and one soft light, like a quiet still life or an empty landscape. Keep the background loose and simple. Not a photograph. Colours: charcoal, cold grey, thin touches of teal, low cold light. Composition: upright picture, 3:4. One clear subject, large and in the middle, clear even at postage-stamp size. Keep everything that matters well away from all four edges. No people, faces or figures. No writing, letters, numbers or painter's signature. No flags, emblems, logos or brands. No border or frame.
+- Reference images to attach: art reference `art/ef-lio-003`; the approved style-guide test pictures
+- Aspect ratio: 3:4 upright
 
 ## ef-neu-001 - Open-Weight Model Leak
 
@@ -33,11 +35,11 @@ Global rules for every prompt:
 - Reference images to attach: art reference `art/ef-neu-001`; the 3-5 approved style-guide cards (owner picks them)
 - Aspect ratio: 3:2 landscape
 
-## ef-neu-002 - Heat Dome Summer
+## ef-neu-003 - Hormuz Closed 2026
 
-- Prompt: A scorching city midday under a hard, pale sun, with shimmering air over empty asphalt, cracked dry reservoir mud and wilting trees in the foreground. Rooftop fans and a street thermometer-shaped column glow red. Crowds shown only as tiny figures seeking shade from behind. Oppressive mood. Wide frame, sun high above. Limited palette: charcoal, burnt orange, bleached sand.
-- Reference images to attach: art reference `art/ef-neu-002`; the 3-5 approved style-guide cards (owner picks them)
-- Aspect ratio: 3:2 landscape
+- Prompt: Three great oil tankers lie anchored and idle on a flat, narrow sea at first light, the nearest one large, with bare brown mountains close behind. The ships are clearly darker than the hazy sky. No fire, smoke or weapons. The mood is stopped and anxious. No blue or red highlights: one small white anchor light. Style: a restrained, realistic oil painting. Use broad visible brushwork, muted colours, deep shadow and one soft light, like a quiet still life or an empty landscape. Keep the background loose and simple. Not a photograph. Colours: charcoal, cold grey, thin touches of teal, low cold light. Composition: upright picture, 3:4. One clear subject, large and in the middle, clear even at postage-stamp size. Keep everything that matters well away from all four edges. No people, faces or figures. No writing, letters, numbers or painter's signature. No flags, emblems, logos or brands. No border or frame.
+- Reference images to attach: art reference `art/ef-neu-003`; the approved style-guide test pictures
+- Aspect ratio: 3:4 upright
 
 ## ef-sae-001 - Shadow Fleet
 

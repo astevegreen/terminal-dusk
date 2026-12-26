@@ -135,4 +135,15 @@ it.each([
   expect(offered(withoutSpendLimits(card)).flatMap((offer) => offer.answers)).toContain(elsewhere);
 });
 
+it("e3-sae-004: LIO's point for Europe only places influence", () => {
+  // SAE stands in Serbia, so a spend that could do more than place could intervene there.
+  const board = [...UKRAINE, { country: "serbia", lio: 0, sae: 1 }];
+  const intervention = { kind: "chooseAction", action: "intervene", country: "serbia" } as const;
+  const offer = (file: unknown) =>
+    offersOnSixRegionMap(file, { board, yes: { lio: false } }).find((o) => o.side === "lio")!;
+  expect(offer(card).answers).toContain("serbia");
+  expect(offer(card).accepts(intervention)).toBe(false);
+  expect(offer(withoutSpendLimits(card)).accepts(intervention)).toBe(true);
+});
+
 describeOnceOnly("e3-sae-004", "Full-Scale Invasion 2022", { lio: true });

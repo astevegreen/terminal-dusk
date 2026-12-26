@@ -77,6 +77,32 @@ describeSixRegionCard(card, [
       points:sae:1
       ${REST}`,
   },
+  {
+    it: "when SAE plays it for points and LIO keeps the deal: LIO still chooses, then SAE gets the deal's point and its own",
+    saePlaysForPoints: true,
+    yes: { lio: true },
+    story: `
+      points:lio:2
+      ${OPENED}
+      escalation:2:1
+      points:sae:1
+      points:sae:3
+      points:lio:2
+      points:sae:2
+      escalation:1:0`,
+  },
+  {
+    it: "when SAE plays it for points and LIO walks away: SAE adds 3 in Iran and LIO gets 1 point before SAE's own",
+    saePlaysForPoints: true,
+    yes: { lio: false },
+    story: `
+      points:lio:2
+      ${OPENED} ${WALKS}
+      points:sae:3
+      points:lio:2
+      points:sae:2
+      escalation:2:1`,
+  },
 ]);
 
 describe("e3-lio-018", () => {
