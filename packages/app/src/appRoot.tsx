@@ -24,8 +24,11 @@ const randomWords = (count: number): Uint32Array => crypto.getRandomValues(new U
 const newSeed = (): string => Array.from(randomWords(4), (n) => n.toString(16).padStart(8, "0")).join("");
 const newAiSeed = (): number => randomWords(1)[0] ?? 0;
 
-/** Starts the app. Without `online`, this build has no online play and no account, so the player is free. */
-export function mountApp(sounds: SoundFiles, online: OnlineSetup | undefined): void {
+/**
+ * Starts the app. Without `online`, this build has no online play and no account, so the player is free. Returns what
+ * closes it again: the app itself never does, a test must before its page is torn down.
+ */
+export function mountApp(sounds: SoundFiles, online: OnlineSetup | undefined): () => void {
   // Sound, the same on every platform: the manifest's files, unlocked by the player's first tap or key press, as loud
   // as the player's saved setting says (#646).
   const audio = webAudio(sounds, () => new AudioContext());
@@ -39,9 +42,10 @@ export function mountApp(sounds: SoundFiles, online: OnlineSetup | undefined): v
   // loses the connection once it is up (a phone on a train) can still open the tutorial and play against the AI.
   // A fetch that fails is tried again when the screen is opened (lazyScreen.tsx), so nothing is said here.
   preloadScreens().catch(() => {});
-  const root = document.getElementById("root");
-  if (!root) throw new Error("the page has no #root element");
-  createRoot(root).render(
+  const page = document.getElementById("root");
+  if (!page) throw new Error("the page has no #root element");
+  const root = createRoot(page);
+  root.render(
     <StrictMode>
       <AudioPlayerContext.Provider value={audio}>
         <SoundSettingsContext.Provider value={sound}>
@@ -68,4 +72,5 @@ export function mountApp(sounds: SoundFiles, online: OnlineSetup | undefined): v
       </AudioPlayerContext.Provider>
     </StrictMode>,
   );
+  return () => root.unmount();
 }
