@@ -285,9 +285,9 @@ describe("each card's rules text gives each number to the right side, in the rig
   });
 
   it("fails a card whose text leaves the floor off one of two swings in different clauses", () => {
-    // e3-neu-008: LIO's swing and SAE's each say "never below 1"; the later floor does not cover the first swing.
-    const rules = edited("e3-neu-008", "is worth 1 less (never below 1). SAE", "is worth 1 less. SAE");
-    expect(agrees(card("e3-neu-008"), rules)).toBe(false);
+    // e1-neu-001: LIO's swing and SAE's each say "never below 1"; the later floor does not cover the first swing.
+    const rules = edited("e1-neu-001", "is worth 1 less (never below 1)). If SAE", "is worth 1 less). If SAE");
+    expect(agrees(card("e1-neu-001"), rules)).toBe(false);
   });
 
   it("an 'if' whose branches do the same still needs the text to say both", () => {

@@ -169,6 +169,17 @@ const ERA_3_LINES: readonly (readonly [string, string, string])[] = [
     "Add 1 SAE influence in Italy and add 1 SAE influence in Greece.",
   ],
   ["e3-sae-004", "Add 1 LIO influence in Ukraine.", "LIO spends 1 point placing influence in Europe."],
+  [
+    "e3-sae-009",
+    "Add 3 SAE influence in South Africa.",
+    "Add 2 SAE influence in Brazil, then add 1 SAE influence in India.",
+  ],
+  [
+    "e3-sae-013",
+    "Add 3 LIO influence in Greece, then SAE spends 1 point placing influence.",
+    "LIO spends 1 point on actions.",
+  ],
+  ["e3-neu-008", "Move the score track 1 step towards SAE.", "SAE spends 1 point on actions."],
 ];
 
 describe("the two lines of the new Era 3 cards", () => {

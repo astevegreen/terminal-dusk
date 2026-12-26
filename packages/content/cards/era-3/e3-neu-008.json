@@ -4,90 +4,21 @@
   "ops": 2,
   "affiliation": "neutral",
   "effect": [
-    {
-      "op": "drawContingency",
-      "side": "player",
-      "bind": "d",
-      "madeFor": "lio"
-    },
+    { "op": "spendPoints", "side": "lio", "amount": 2 },
+    { "op": "removeInfluence", "side": "lio", "country": "mexico", "amount": 1 },
+    { "op": "choose", "who": "sae", "decision": { "kind": "yesNo" }, "bind": "v" },
     {
       "op": "if",
-      "cond": {
-        "op": "atLeast",
-        "var": "d",
-        "value": 3
-      },
-      "then": [
-        {
-          "op": "modifier",
-          "mod": {
-            "hook": "opsValue",
-            "side": "lio",
-            "add": -1,
-            "min": 1
-          },
-          "duration": {
-            "kind": "turnEnd"
-          }
-        }
-      ]
-    },
-    {
-      "op": "choose",
-      "who": "sae",
-      "decision": {
-        "kind": "yesNo"
-      },
-      "bind": "v"
-    },
-    {
-      "op": "if",
-      "cond": {
-        "op": "yes",
-        "var": "v"
-      },
-      "then": [
-        {
-          "op": "spendPoints",
-          "side": "sae",
-          "amount": 1
-        },
-        {
-          "op": "modifier",
-          "mod": {
-            "hook": "opsValue",
-            "side": "sae",
-            "add": -1,
-            "min": 1
-          },
-          "duration": {
-            "kind": "turnEnd"
-          }
-        }
-      ],
-      "else": [
-        {
-          "op": "trigger",
-          "hook": "turnEnd",
-          "do": [
-            {
-              "op": "spendPoints",
-              "side": "sae",
-              "amount": 1
-            }
-          ],
-          "duration": {
-            "kind": "turnEnd"
-          }
-        }
-      ]
+      "cond": { "op": "yes", "var": "v" },
+      "then": [{ "op": "moveScore", "towards": "sae", "by": 1 }],
+      "else": [{ "op": "spendPoints", "side": "sae", "amount": 1 }]
     }
   ],
   "text": {
-    "name": "Tariff Shock",
-    "rules": "Draw from the Contingency deck of the side that played this card. If the result is 3 or more, for the rest of this turn, each spend by LIO is worth 1 less (never below 1). SAE chooses: Retaliate? If yes, SAE spends 1 point on actions, then for the rest of this turn, each spend by SAE is worth 1 less (never below 1); if no, at the end of this turn, SAE spends 1 point placing influence.",
-    "playerText": "Draw from the playing side's deck. 3 or more: LIO gets 1 point fewer each time it spends this turn (never below 1). Whatever the draw, SAE chooses whether to retaliate. Yes: SAE gets 1 point, then the same 1 point fewer. No: SAE gets 1 point for placing influence at turn end.",
-    "history": "On 2 April 2025 the U.S. President announced a 10 per cent tariff on imports from almost all countries, effective 5 April, with higher rates for many trading partners announced for 9 April; the rates changed repeatedly in the following months.",
+    "name": "Tariff Shock 2025",
+    "rules": "LIO spends 2 points on one action. Remove 1 LIO influence from Mexico. SAE chooses: Hold back the magnets? If yes, move the score track 1 step towards SAE; if no, SAE spends 1 point on actions.",
+    "playerText": "LIO gets 2 points to use on one action and loses 1 influence in Mexico. SAE chooses whether to hold back its magnets. Yes: the score moves 1 towards SAE. No: SAE gets 1 point to use.",
+    "history": "On 2 April 2025 the US president announced tariffs of at least 10 per cent on imports from almost all countries, a month after separate tariffs on Mexico. On 4 April China began to require export licences for seven rare earths and magnets made with them. On 20 February 2026 the Supreme Court ruled that the emergency law used did not allow tariffs; other tariffs replaced them.",
     "art": "art/e3-neu-008"
   }
 }
