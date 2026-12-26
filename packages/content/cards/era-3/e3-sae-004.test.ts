@@ -146,4 +146,17 @@ it("e3-sae-004: LIO's point for Europe only places influence", () => {
   expect(offer(withoutSpendLimits(card)).accepts(intervention)).toBe(true);
 });
 
+it("e3-sae-004: SAE's 4 points only place influence", () => {
+  // LIO stands in Belarus. Two earlier turns that leave these countries alone bring Escalation from 2 to 0, so the card's
+  // rise still leaves Eastern Europe open to interventions.
+  const board = [...UKRAINE, { country: "belarus", lio: 1, sae: 0 }];
+  const before = ["e2-neu-010", "e2-lio-006"].map((id) => ({ card: id, yes: { sae: false } }) as const);
+  const intervention = { kind: "chooseAction", action: "intervene", country: "belarus" } as const;
+  const offer = (file: unknown) =>
+    offersOnSixRegionMap(file, { board, before, yes: { lio: false } }).find((o) => o.side === "sae")!;
+  expect(offer(card).answers).toContain("belarus");
+  expect(offer(card).accepts(intervention)).toBe(false);
+  expect(offer(withoutSpendLimits(card)).accepts(intervention)).toBe(true);
+});
+
 describeOnceOnly("e3-sae-004", "Full-Scale Invasion 2022", { lio: true });

@@ -35,13 +35,13 @@ Global rules for every prompt:
 - Reference images to attach: art reference `art/e3-lio-006`; the 3-5 approved style-guide cards (owner picks them)
 - Aspect ratio: 3:2 landscape
 
-## e3-lio-009 - Nordic Accession
+## e3-lio-009 - Nordic Accession 2023-24
 
 - Prompt: Two ceremonial flagpoles with plain, unmarked blue banners rising beside an alliance headquarters entrance, with a stretch of northern coastline and pine forest behind. Official delegates seen from behind walking up a wide approach. Calm, resolved mood. Wide symmetrical composition, low winter light. Limited palette: slate blue, pale grey, charcoal.
 - Reference images to attach: art reference `art/e3-lio-009`; the 3-5 approved style-guide cards (owner picks them)
 - Aspect ratio: 3:2 landscape
 
-## e3-lio-010 - AUKUS
+## e3-lio-010 - AUKUS 2021
 
 - Prompt: A dark, sleek submarine hull surfacing at dawn in open Pacific water, with the outline of a shipyard crane and drydock on the horizon. Three bands of faint light on the water suggest three partners converging. Purposeful, strategic mood. Low horizon, long diagonal hull. Limited palette: deep charcoal, steel blue, a touch of pale amber.
 - Reference images to attach: art reference `art/e3-lio-010`; the 3-5 approved style-guide cards (owner picks them)
@@ -73,7 +73,7 @@ Global rules for every prompt:
 
 ## e3-lio-017 - Libya 2011
 
-- Prompt: A long, empty coast road between desert and sea in the hour before dawn, with two thin pale contrails high above a low white town. The road and town are clearly lighter than the sea. No fire, damage or weapons. The mood is uncertain and watchful. One accent only: a clear light blue, on the contrails. Style: a restrained, realistic oil painting. Use broad visible brushwork, muted colours, deep shadow and one soft light, like a quiet still life or an empty landscape. Keep the background loose and simple. Not a photograph. Colours: charcoal, cold grey, thin touches of teal, low cold light. Composition: upright picture, 3:4. One clear subject, large and in the middle, clear even at postage-stamp size. Keep everything that matters well away from all four edges. No people, faces or figures. No writing, letters, numbers or painter's signature. No flags, emblems, logos or brands. No border or frame.
+- Prompt: A long, empty coast road between desert and sea in the hour before dawn, with a low white town at the far end of the road. The road and town are clearly lighter than the sea. No fire, damage or weapons. The mood is uncertain and watchful. One accent only: a clear light blue, on a broad band of sky above the town. Style: a restrained, realistic oil painting. Use broad visible brushwork, muted colours, deep shadow and one soft light, like a quiet still life or an empty landscape. Keep the background loose and simple. Not a photograph. Colours: charcoal, cold grey, thin touches of teal, low cold light. Composition: upright picture, 3:4. One clear subject, large and in the middle, clear even at postage-stamp size. Keep everything that matters well away from all four edges. No people, faces or figures. No writing, letters, numbers or painter's signature. No flags, emblems, logos or brands. No border or frame.
 - Reference images to attach: art reference `art/e3-lio-017`; the approved style-guide test pictures
 - Aspect ratio: 3:4 upright
 
@@ -107,7 +107,7 @@ Global rules for every prompt:
 - Reference images to attach: art reference `art/e3-neu-004`; the 3-5 approved style-guide cards (owner picks them)
 - Aspect ratio: 3:2 landscape
 
-## e3-neu-005 - Populist Wave
+## e3-neu-005 - Populist Wave 2016-23
 
 - Prompt: A collage-like montage of four national parliament and government buildings, each with a crowd seen from behind at its steps, and a ballot box in the foreground tipped over with papers spilling. A broken-glass cracked pattern runs across the sky. Agitated, divided mood. Four-panel arrangement over one skyline. Limited palette: charcoal, fog grey, restrained red and blue accents.
 - Reference images to attach: art reference `art/e3-neu-005`; the 3-5 approved style-guide cards (owner picks them)
@@ -173,13 +173,13 @@ Global rules for every prompt:
 - Reference images to attach: art reference `art/e3-sae-009`; the approved style-guide test pictures
 - Aspect ratio: 3:4 upright
 
-## e3-sae-010 - Fall of Kabul
+## e3-sae-010 - Fall of Kabul 2021
 
 - Prompt: Ground-level view of an airport apron as a transport aircraft rolls, with a large crowd gathered at the perimeter fence seen from behind and discarded equipment on the tarmac. In the distance, mountains and the old city's rooftops under a dusty orange sky. Sombre, uncertain mood. Wide frame with the fence as foreground. Limited palette: dust tan, charcoal, muted orange.
 - Reference images to attach: art reference `art/e3-sae-010`; the 3-5 approved style-guide cards (owner picks them)
 - Aspect ratio: 3:2 landscape
 
-## e3-sae-011 - Hong Kong Security Law
+## e3-sae-011 - Hong Kong Security Law 2020
 
 - Prompt: A dense harbour skyline of towers at dusk, with a heavy closed law-book and a gavel resting on a ledge in the foreground, and an umbrella left furled on the pavement below. Streets nearly empty, one lit window in a high tower. Hushed, restrained mood. Low angle, strong vertical lines. Limited palette: charcoal, harbour blue, faint red accent.
 - Reference images to attach: art reference `art/e3-sae-011`; the 3-5 approved style-guide cards (owner picks them)

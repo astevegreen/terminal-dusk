@@ -47,7 +47,7 @@ Global rules for every prompt:
 - Reference images to attach: art reference `art/ef-sae-001`; the 3-5 approved style-guide cards (owner picks them)
 - Aspect ratio: 3:2 landscape
 
-## ef-sae-002 - Cable Cut in the Baltic
+## ef-sae-002 - Cable Cut in the Baltic 2024
 
 - Prompt: A winter dawn on the Gulf of Finland with ice floes on grey water, a lone tanker anchored offshore with its anchor chain trailing deep below, and a cutaway beneath showing a snapped power cable and cut data lines sparking on the seabed. A patrol boat approaches from the shore. Tense, investigative mood. Split above and below the waterline. Limited palette: charcoal, cold blue-grey, a spark of amber.
 - Reference images to attach: art reference `art/ef-sae-002`; the 3-5 approved style-guide cards (owner picks them)
