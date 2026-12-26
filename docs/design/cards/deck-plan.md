@@ -553,8 +553,8 @@ answer follows the question as **Answered**.
 49. **One wording for "both sides" Ops changes.** Five cards said "points spent by both sides count 1 more" and two
     said "either side" for the same step. All seven now say "either side" (Era 1's wording). The plan's template list
     has no line for this case; please confirm the wording. **Answered:** keep "either side".
-50. **Future cards' plan lines.** The six future cards use a combined "Design/Playable:" line in era-3.md rather than
-    separate lines. Their JSON matches it; noted so a tool that reads "Playable:" lines does not miss them.
+50. **Future cards' plan lines.** The first six future cards used a combined "Design/Playable:" line in era-3.md rather
+    than separate lines. **Since changed (#1106):** the overhaul's six have their own "Design:" and "Playable:" lines.
 51. **The LIO/SAE card-count gap and the Era 3 LIO Ops 4 card.** The removals (question 8) left LIO with 26 cards
     in Eras 1-3 against SAE's 36, and Era 3 with no LIO Ops 4 card (question 17). The options are in
     docs/proposals/card-count-gap.md (X5, #176).

@@ -41,6 +41,21 @@ describeCard("ef-neu-001", "Open-Weight Model Leak", [
     `,
   },
   {
+    it: "when LIO locks it down, LIO's Resilient institutions redraws LIO's 1",
+    resilient: true,
+    yes: { lio: false },
+    draws: [1, 4],
+    story: `
+      draw:lio:1
+      redraw:lio
+      draw:lio:4
+      points:lio:2
+      points:sae:2
+      points:lio:2
+      points:sae:2
+    `,
+  },
+  {
     it: "when SAE ships it: LIO gets 1 point, then SAE 3",
     playedBy: "sae",
     yes: { sae: true },
