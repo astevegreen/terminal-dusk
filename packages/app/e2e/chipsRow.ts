@@ -43,7 +43,8 @@ export const MOST: readonly InForce[] = [
   {
     era: "era-3",
     modifiers: ["e3-sae-013", "e2-lio-012", "e3-lio-011"],
-    triggers: ["e3-lio-010"],
+    // Arab Spring stands in for AUKUS 2021, whose name the frozen deck has without its year.
+    triggers: ["e3-neu-001"],
     markers: [
       "one country, two systems",
       "Kosovo War",

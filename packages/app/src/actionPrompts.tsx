@@ -1,5 +1,5 @@
 // The prompts about the map and the points: placing, the action menu and realigning (split from decisionPrompts.tsx).
-import type { PointsAction, Side } from "@terminal-dusk/engine";
+import type { DecisionOptions, PointsAction, Side } from "@terminal-dusk/engine";
 import { countryChoices } from "./countryChoices.ts";
 import { SIDE_NAME } from "./displayText.ts";
 import { Choices, canTap, onPlayed, whyNot } from "./promptChoices.tsx";
@@ -15,8 +15,14 @@ function placingOrderNote(first: Side | undefined): string {
   return first === undefined ? "" : `. ${SIDE_NAME[first]} places first.`;
 }
 
+/** The limits a card sets on where its points go, in the folded card's words (#1106); empty without any. */
+function placingLimits(options: DecisionOptions): string {
+  const once = "oncePerCountry" in options && options.oncePerCountry === true ? ", at most 1 in each country" : "";
+  return once + ("flatCost" in options && options.flatCost === true ? ", at no added cost" : "");
+}
+
 /**
- * A placing (R16a): one choice per country the decision lists, in its order, with the points left in the
+ * A placing (R16a): one choice per country the decision lists, in its order, with the points left and any limits in the
  * question. A country the side cannot afford now is refused by the transport, like any illegal pick.
  */
 export function PlaceInfluencePrompt({
@@ -36,6 +42,7 @@ export function PlaceInfluencePrompt({
       decision={decision}
       question={
         `${SIDE_NAME[decision.side]}: place 1 influence (${points} point${points === 1 ? "" : "s"} left)` +
+        placingLimits(options) +
         placingOrderNote(opening?.first)
       }
       choices={countryChoices(decision, country)}
