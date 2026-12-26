@@ -242,8 +242,9 @@ and Escalation moves (`packages/content/src/playerText.test.ts` checks them). It
 - Some long cards nearly fill the 280 characters, so they clip these words: _at turn end_, _1 fewer each time it spends
   this turn_, _SAE, then LIO, gets 1 point to use_, or _1 point_ without _to use_ (e2-neu-003 and e2-sae-001
   only; the test also lists October 7 and Gaza, whose approved words say _2 points for placing in_
-  without _influence_). Invasion of Iraq also says _3 points to use_ without _on one action_,
-  _LIO: trust the informant?_ and _the score moves 2 to SAE_.
+  without _influence_, and Populist Wave, whose approved words say _1 point for placing at the turn's end_).
+  Invasion of Iraq also says _3 points to use_ without _on one action_, _LIO: trust the informant?_ and _the score
+  moves 2 to SAE_.
 - Escalation moves at once, so it comes before an _at turn end_ in the same sentence.
 - Escalation: _Escalation rises by 1._ / _Escalation drops by 1._
 - A shown hand: _LIO sees SAE's hand._ A discard: _SAE discards 1 card at random._ A once-only card: _The card leaves
