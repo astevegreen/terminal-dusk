@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GAMES_FAILED, GAMES_RETRY } from "./Games.tsx";
 import { lazyScreen, SCREEN_FAILED } from "./lazyScreen.tsx";
 import type { OnlineSetup } from "./online/OnlineScreen.tsx";
-import { settle, testScreen } from "./test/screen.ts";
+import { acted, settle, testScreen } from "./test/screen.ts";
 
 const offline = vi.hoisted(() => ({ games: false, mounted: [] as (OnlineSetup | undefined)[] }));
 // The games file is fetched by a dynamic import in appRoot.tsx; the test turns that fetch off and on.
@@ -38,15 +38,27 @@ describe("a screen whose file cannot be fetched", () => {
   });
 });
 
+let closeApp = (): void => {};
+
 /** Mounts the real app (appRoot.tsx) into a #root of its own and waits for what it draws. */
 async function openApp(): Promise<HTMLElement> {
   const { mountApp } = await import("./appRoot.tsx");
   const root = document.createElement("div");
   root.id = "root";
   document.body.appendChild(root);
-  mountApp({ sounds: [] }, undefined);
+  closeApp = mountApp({ sounds: [] }, undefined);
   await settle();
   return root;
+}
+
+/**
+ * Closes the app openApp mounted. Left open, it draws again when a file it fetches in the background arrives, and once
+ * the page is torn down that fails the whole run with "window is not defined".
+ */
+async function shutApp(): Promise<void> {
+  await acted(closeApp);
+  closeApp = () => {};
+  document.getElementById("root")?.remove();
 }
 
 const blockStorage = (): void => {
@@ -62,9 +74,9 @@ describe("the app with the games file that cannot be fetched", () => {
   beforeEach(() => {
     offline.games = true;
   });
-  afterEach(() => {
+  afterEach(async () => {
     offline.games = false;
-    document.getElementById("root")?.remove();
+    await shutApp();
   });
 
   it("opens with a notice and Try again, and the games load once a retry succeeds", async () => {
@@ -84,8 +96,8 @@ describe("the app with the games file that cannot be fetched", () => {
 
 describe("storage that throws on every access", () => {
   const original = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
-  afterEach(() => {
-    document.getElementById("root")?.remove();
+  afterEach(async () => {
+    await shutApp();
     vi.doUnmock("./appRoot.tsx");
     vi.unstubAllEnvs();
     vi.resetModules();

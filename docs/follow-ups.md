@@ -117,10 +117,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   it**. [23 Dec 2026, #1252; 25 Dec 2026, card overhaul]
 - At about 1200x560, with a folded card, answers and a pinned log, the row of lasting chips touches Brazil (optional).
   [25 Dec 2026, #1315]
-- CI's unit tests failed once with "window is not defined" from React's scheduler: a test left React work queued when its
-  page was torn down. Never reproduced; the first suspect, the 400-frame test in `lastingNotes.dom.test.tsx`, now waits
-  for that work. Delete this if CI stays clean; look for another test that renders outside `act` if it comes back.
-  [23 Dec 2026, #1252]
 - The Electron and Capacitor shells, once built, need their own content security policy (a meta tag, or Electron's
   session headers): they never read the web build's `_headers` (`packages/app/securityHeaders.ts`). [10 Dec 2026,
   client and shells review]
