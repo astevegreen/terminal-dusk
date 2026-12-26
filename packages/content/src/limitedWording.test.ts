@@ -74,6 +74,10 @@ const APPROVED_PLAYER_WORDS: Readonly<Record<string, { said: string; limit: obje
     said: "LIO adds 3 influence in India and gets 3 points to use on one action in East and South Asia.",
     limit: { in: { regions: ["east-south-asia"] } },
   },
+  "e3-sae-008": {
+    said: "SAE adds 3 influence in Syria and gets 1 point for placing influence in the Middle East and North Africa.",
+    limit: { in: { regions: ["middle-east-north-africa"] }, placeOnly: true },
+  },
   "e2-neu-009": {
     said: "A side that didn't gets 1 point to use outside East and South Asia.",
     limit: {

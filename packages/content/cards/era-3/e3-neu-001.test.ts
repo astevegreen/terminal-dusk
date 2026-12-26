@@ -1,209 +1,66 @@
-// e3-neu-001 Arab Spring: one test for each way its effect can play out.
-// Each side chooses; then one draw for each side that backs the protesters (LIO's first, dLio then dSae), each from
-// the deck of the side that played the card: on 3 or more, that side 1 and -1 Ops; otherwise the uprising stalls:
-// that side -1 Ops only. If exactly one side backs them, the other scores 1 at turn end, whatever the draw gives.
-import { describeCard } from "../../src/test/describeCard.ts";
+// e3-neu-001 Arab Spring 2011: each side, in secret, backs the protesters (3 influence in Libya) or the old order (LIO
+// adds 3 in Saudi Arabia, SAE adds 2 in Syria). LIO's answer counts first. Nothing is drawn. The influence shows on the
+// six-region map.
+import { expect, it } from "vitest";
+import { describeSixRegionCard, eventsOnSixRegionMap } from "../../src/test/playOnSixRegionMap.ts";
+import card from "./e3-neu-001.json" with { type: "json" };
 
-describeCard("e3-neu-001", "Arab Spring", [
+/** LIO plays it: what the two answers bring, then the rest of the turn. */
+const spring = (outcome: string) => `
+  ${outcome}
+  points:sae:2
+  points:lio:2
+  points:sae:2
+  escalation:2:1
+`;
+
+const LIO_BACKS = "influence:lio:libya:+3";
+const LIO_HOLDS = "influence:lio:saudi-arabia:+3";
+const SAE_BACKS = "influence:sae:libya:+3";
+const SAE_HOLDS = "influence:sae:syria:+2";
+
+describeSixRegionCard(card, [
   {
-    it: "when LIO says no and SAE says no, there is no draw",
+    it: "when both back the protesters: each adds 3 in Libya, LIO first",
+    yes: { lio: true, sae: true },
+    story: spring(`${LIO_BACKS}\n${SAE_BACKS}`),
+  },
+  {
+    it: "when only LIO backs them: LIO adds 3 in Libya, and SAE adds 2 in Syria",
+    yes: { lio: true, sae: false },
+    story: spring(`${LIO_BACKS}\n${SAE_HOLDS}`),
+  },
+  {
+    it: "when only SAE backs them: LIO adds 3 in Saudi Arabia, and SAE adds 3 in Libya",
+    yes: { lio: false, sae: true },
+    story: spring(`${LIO_HOLDS}\n${SAE_BACKS}`),
+  },
+  {
+    it: "when neither does: LIO adds 3 in Saudi Arabia, and SAE adds 2 in Syria",
     yes: { lio: false, sae: false },
-    story: `
-      points:sae:2
-      points:lio:2
-      points:sae:2
-    `,
+    story: spring(`${LIO_HOLDS}\n${SAE_HOLDS}`),
   },
   {
-    it: "when LIO says no and SAE says yes and SAE's draw is 3",
-    yes: { lio: false, sae: true },
-    draws: [3],
-    story: `
-      draw:lio:3
-      points:sae:1
-      mod:sae:-1:min1
-      triggerSet:turnEnd
-      points:sae:1
-      points:lio:2
-      points:sae:1
-      triggerFired:turnEnd
-      points:lio:1
-    `,
-  },
-  {
-    it: "when LIO says no and SAE says yes and SAE's draw is 2, the uprising stalls",
-    yes: { lio: false, sae: true },
-    draws: [2],
-    story: `
-      draw:lio:2
-      mod:sae:-1:min1
-      triggerSet:turnEnd
-      points:sae:1
-      points:lio:2
-      points:sae:1
-      triggerFired:turnEnd
-      points:lio:1
-    `,
-  },
-  {
-    it: "when LIO says yes and SAE says no and LIO's draw is 3",
-    yes: { lio: true, sae: false },
-    draws: [3],
-    story: `
-      draw:lio:3
-      points:lio:1
-      mod:lio:-1:min1
-      triggerSet:turnEnd
-      points:sae:2
-      points:lio:1
-      points:sae:2
-      triggerFired:turnEnd
-      points:sae:1
-    `,
-  },
-  {
-    it: "when LIO says yes and SAE says no and LIO's draw is 2, the uprising stalls",
-    yes: { lio: true, sae: false },
-    draws: [2],
-    story: `
-      draw:lio:2
-      mod:lio:-1:min1
-      triggerSet:turnEnd
-      points:sae:2
-      points:lio:1
-      points:sae:2
-      triggerFired:turnEnd
-      points:sae:1
-    `,
-  },
-  {
-    it: "when both say yes and both draws are 3",
-    yes: { lio: true, sae: true },
-    draws: [3, 3],
-    story: `
-      draw:lio:3
-      points:lio:1
-      mod:lio:-1:min1
-      draw:lio:3
-      points:sae:1
-      mod:sae:-1:min1
-      points:sae:1
-      points:lio:1
-      points:sae:1
-    `,
-  },
-  {
-    it: "when both say yes and both draws are 2",
-    yes: { lio: true, sae: true },
-    draws: [2, 2],
-    story: `
-      draw:lio:2
-      mod:lio:-1:min1
-      draw:lio:2
-      mod:sae:-1:min1
-      points:sae:1
-      points:lio:1
-      points:sae:1
-    `,
-  },
-  {
-    it: "when both say yes, LIO's draw is 5 and SAE's draw is 2",
-    yes: { lio: true, sae: true },
-    draws: [5, 2],
-    story: `
-      draw:lio:5
-      points:lio:1
-      mod:lio:-1:min1
-      draw:lio:2
-      mod:sae:-1:min1
-      points:sae:1
-      points:lio:1
-      points:sae:1
-    `,
-  },
-  {
-    it: "when both say yes, LIO's draw is 1 and SAE's draw is 4",
-    yes: { lio: true, sae: true },
-    draws: [1, 4],
-    story: `
-      draw:lio:1
-      mod:lio:-1:min1
-      draw:lio:4
-      points:sae:1
-      mod:sae:-1:min1
-      points:sae:1
-      points:lio:1
-      points:sae:1
-    `,
-  },
-  {
-    it: "when SAE plays it, the draw is from SAE's deck",
+    it: "when SAE plays it, the answers count the same",
     playedBy: "sae",
     yes: { lio: true, sae: false },
-    draws: [4],
     story: `
       points:lio:2
-      draw:sae:4
-      points:lio:1
-      mod:lio:-1:min1
-      triggerSet:turnEnd
-      points:lio:1
+      ${LIO_BACKS}
+      ${SAE_HOLDS}
+      points:lio:2
       points:sae:2
-      triggerFired:turnEnd
-      points:sae:1
-    `,
-  },
-  {
-    // SAE's draw, from LIO's deck, is made for SAE: LIO's Resilient institutions, still unused, never redraws its 1
-    // (owner, 26 Nov 2026: "No redraw"; contingency-deck.md, "Whose bonuses apply"). A redraw would give 3.
-    it: "when LIO plays it with Resilient institutions and only SAE says yes: SAE's 1 from LIO's deck stands",
-    resilient: true,
-    yes: { lio: false, sae: true },
-    draws: [1, 3],
-    story: `
-      draw:lio:1
-      mod:sae:-1:min1
-      triggerSet:turnEnd
-      points:sae:1
-      points:lio:2
-      points:sae:1
-      triggerFired:turnEnd
-      points:lio:1
-    `,
-  },
-  {
-    // The same when both say yes: LIO's 2 stands as it is, and SAE's 1 from LIO's deck is not redrawn either.
-    it: "when LIO plays it with Resilient institutions and both say yes: SAE's 1 from LIO's deck stands",
-    resilient: true,
-    yes: { lio: true, sae: true },
-    draws: [2, 1, 3],
-    story: `
-      draw:lio:2
-      mod:lio:-1:min1
-      draw:lio:1
-      mod:sae:-1:min1
-      points:sae:1
-      points:lio:1
-      points:sae:1
-    `,
-  },
-  {
-    // The mirror: when SAE plays it, LIO's draw, from SAE's deck, is made for LIO, so SAE's own redraw never
-    // touches it. A redraw would give 3.
-    it: "when SAE plays it with Resilient institutions and only LIO says yes: LIO's 1 from SAE's deck stands",
-    playedBy: "sae",
-    resilient: true,
-    yes: { lio: true, sae: false },
-    draws: [1, 3],
-    story: `
-      points:lio:2
-      draw:sae:1
-      mod:lio:-1:min1
-      triggerSet:turnEnd
-      points:lio:1
-      points:sae:2
-      triggerFired:turnEnd
-      points:sae:1
+      escalation:2:1
     `,
   },
 ]);
+
+it("e3-neu-001: no answer draws a number", () => {
+  for (const lio of [true, false]) {
+    for (const sae of [true, false]) {
+      const events = eventsOnSixRegionMap(card, { yes: { lio, sae }, resilient: true });
+      expect(events.filter((e) => e.kind === "contingencyDrawn")).toEqual([]);
+    }
+  }
+  expect(JSON.stringify(card.effect)).not.toContain("drawContingency");
+});

@@ -62,13 +62,17 @@ this file when it is built. The six new future cards are approved too, in [overh
 - **History:** Australia, the United Kingdom and the United States announced the AUKUS security partnership on 15 September 2021, including a plan for Australian nuclear-powered submarines; Australia cancelled a French submarine contract the same day.
 - **Theme:** alliances · **Notion:** update `3fceb012942f81939790c9643c53ad35`
 
-### e3-lio-013 · Fall of the Assad Regime · LIO · Ops 2 · Swing
+### e3-lio-013 · Fall of the Assad Regime 2024 · LIO · Ops 2
 
-- **Event:** Damascus falls in eleven days and Russia's Mediterranean bases hang by a thread.
-- **Design:** LIO 2 and SAE -1 Ops this turn: a client lost. Reads the "proxy war" tag (Syrian Intervention, W3): if it is recorded, LIO 3 instead of 2, as SAE had a client to lose. The card only reads the tag; it does not remove it (owner, 21 Oct).
-- **Playable:** `if has "proxy war" { spend lio 3 } else { spend lio 2 }; mod sae -1 min 1 (turn)`
-- **History:** Syrian rebel forces took Damascus on 8 December 2024 and President Bashar al-Assad fled to Russia, ending more than fifty years of his family's rule; the future of Russia's air and naval bases in Syria became uncertain.
+- **Event:** Damascus falls in eleven days, and Russia's Mediterranean bases hang by a thread.
+- **Design:** The answer to Syrian Intervention: it takes away what SAE built there. SAE moves its bases to Libya, or gives up on the region and turns elsewhere.
+- **Playable:** `influence sae -3 in syria; influence lio +3 in syria; if has "proxy war" { spend lio 2 } else { spend lio 1 }; ask sae "Move the bases to Libya?" -> v; if yes v { influence sae +2 in libya } else { spend sae 1 place only }`
+- **Card text:** SAE loses 3 influence in Syria (or all it has). LIO adds 3 there and gets 1 point to use (2 if Proxy war is lasting). Then SAE chooses whether to move its bases to Libya. Yes: SAE adds 2 influence in Libya. No: SAE gets 1 point for placing influence.
+- **The choice (SAE):** Libya +2; elsewhere +0.85. "Yes" wins when the 2 take Libya or free it. "No" wins when Libya is settled and 1 influence changes a country somewhere else. Boards: yes 47 to 64%, no 17 to 46%.
+- **Points:** LIO 3.85 (3 + 0.5 + 1.75 - 1.4). SAE has nothing in Syria on most of today's boards, so the 3 it loses count little until Syrian Intervention has been played.
+- **History:** Rebel forces took Damascus on 8 December 2024, and Syria's president fled to Russia, ending more than fifty years of his family's rule. Russia moved military equipment out of Syria, part of it reportedly to Libya.
 - **Theme:** proxy wars · **Notion:** update `3fceb012942f81af9c28e803d68d0ffa`
+- **Changed:** acts on Syria and Libya, and SAE has a choice. It no longer makes SAE spend less.
 
 ### e3-lio-014 · Defence of Kyiv 2022 · LIO · Ops 4 · once-only
 
@@ -93,13 +97,17 @@ this file when it is built. The six new future cards are approved too, in [overh
 - **Theme:** populism, alliances · **Notion:** create
 - **Changed:** acts on Ukraine and Crimea. SAE's draw is gone: it now picks a place.
 
-### e3-lio-016 · Fall of the Caliphate · LIO · Ops 2 · Plain
+### e3-lio-016 · Rise and Fall of the Caliphate 2014-19 · LIO · Ops 2
 
-- **Event:** The last village of the self-declared caliphate falls, nearly five years after it took Mosul.
-- **Design:** LIO 2. Both sides fought the caliphate, so the card reads the lasting "proxy war" tag (Syrian Intervention, W3): if it is recorded, SAE 1 as Moscow claims a share of the victory. Added by the owner (Owner question 52; drafted in [new-lio-cards.md](../../proposals/new-lio-cards.md)).
-- **Playable:** `spend lio 2; if has "proxy war" { spend sae 1 }`
-- **History:** The Islamic State group took Mosul in June 2014 and declared a caliphate. A US-led coalition formed that September backed the forces that retook Mosul in July 2017 and Raqqa in October 2017; its last territory, Baghuz in Syria, fell on 23 March 2019.
+- **Event:** A self-declared caliphate takes Mosul, and falls nearly five years later.
+- **Design:** The rise costs everyone ground, and the coalition wins it back. Arming the Kurdish forces wins Syria too, but offends Turkey.
+- **Playable:** `influence lio -1 in iraq; influence sae -1 in iraq; influence lio +2 in iraq; ask lio "Arm the Kurdish forces?" -> v; if yes v { influence lio +3 in syria; influence sae +1 in turkey } else { spend lio 1 }; if has "proxy war" { influence sae +1 in syria }`
+- **Card text:** Both sides lose 1 influence in Iraq, then LIO adds 2 there. LIO chooses whether to arm the Kurdish forces. Yes: LIO adds 3 influence in Syria, and SAE adds 1 in Turkey. No: LIO gets 1 point to use. Either way, if Proxy war is lasting, SAE adds 1 influence in Syria.
+- **The choice (LIO):** arm +2 (3, less 1); don't +1.5. "Yes" wins when 3 influence take Syria, empty on most of today's boards. "No" wins when SAE is strong in Syria, or when LIO has a good target for the 1 point. Boards: yes 15 to 61%, no 19 to 76%. With Proxy war lasting, much the same.
+- **Points:** LIO 3 (1.5 + 1.75 - 0.25).
+- **History:** The Islamic State group took Mosul in June 2014 and declared a caliphate. A US-led coalition backed the forces that took back Mosul and Raqqa in 2017 and the group's last village, in Syria, on 23 March 2019. Turkey objected to arming the Kurdish fighters.
 - **Theme:** proxy wars, alliances · **Notion:** create
+- **Changed:** covers the rise as well as the fall, acts on Iraq, Syria and Turkey, and gives LIO a choice. The words "Either way" were added on 25 Dec 2026 (owner, in chat: "1").
 
 ### e3-lio-017 · Libya 2011 · LIO · Ops 2 · new
 
@@ -182,13 +190,16 @@ this file when it is built. The six new future cards are approved too, in [overh
 - **History:** After a Chinese trawler collided with Japanese coastguard vessels near disputed islands on 7 September 2010, Japanese importers reported a halt in Chinese rare-earth shipments that lasted into late September; China denied an embargo, and later analysts have disputed how complete the halt was.
 - **Theme:** supply chains · **Notion:** update `3fceb012942f81f8ad01f236094047b5`
 
-### e3-sae-008 · Syrian Intervention · SAE · Ops 3 · Hold
+### e3-sae-008 · Syrian Intervention 2015 · SAE · Ops 3
 
-- **Event:** Russian jets save a client and Russia returns to the Middle East.
-- **Design:** SAE 2 now and 1 at turn end; a lasting "proxy war" tag (the "foothold" of the plan) that Fall of the Assad Regime only reads; nothing removes it (W1, W3; owner, 21 Oct). If LIO plays it: SAE 2 now and no turn-end point.
-- **Playable:** `marker "proxy war" lasting; spend sae 2; if played sae { on turnEnd { spend sae 1 } }`
-- **History:** Russia began air strikes in Syria on 30 September 2015 in support of the Assad government, its first major military operation outside the former Soviet Union since the Cold War.
+- **Event:** Russian jets save a client, and Russia returns to the Middle East.
+- **Design:** SAE takes Syria from nothing in one move and builds on it. It lasts until someone undoes it: Fall of the Assad Regime can.
+- **Playable:** `marker "proxy war" lasting; influence sae +3 in syria; spend sae 1 in regions(middle-east-north-africa) place only`
+- **Card text:** SAE adds 3 influence in Syria and gets 1 point for placing influence in the Middle East and North Africa. Lasting: Proxy war.
+- **Points:** SAE 3.8 (3 + 0.8).
+- **History:** Russia began air strikes in Syria on 30 September 2015 in support of its government. It was Russia's first large military operation outside the former Soviet Union since the Cold War.
 - **Theme:** proxy wars · **Notion:** update `3fceb012942f8115abd1c8c2714da8f8`
+- **Changed:** acts on Syria and its region. It was 2 points now and 1 later. Three cards still read its tag.
 
 ### e3-sae-009 · Parallel Plumbing · SAE · Ops 2 · Split (LIO)
 
@@ -232,17 +243,21 @@ this file when it is built. The six new future cards are approved too, in [overh
 
 ## Neutral (8)
 
-Neutral cards may draw a Contingency card (allowed since #126; see Owner question 1). Three of these draw one,
-from the deck of the side that played the card (owner, 21 Oct, R9 option B): Arab Spring, Populist Wave and Tariff
-Shock. The other five do not draw.
+Neutral cards may draw a Contingency card (allowed since #126; see Owner question 1). Two of these draw one,
+from the deck of the side that played the card (owner, 21 Oct, R9 option B): Populist Wave and Tariff Shock. The other
+six do not draw.
 
-### e3-neu-001 · Arab Spring · neutral · Ops 2 · Split (both)
+### e3-neu-001 · Arab Spring 2011 · neutral · Ops 2
 
-- **Event:** A protest in a Tunisian town topples four governments.
-- **Design:** Each side chooses whether to back the protesters; standing by scores nothing. Then one draw for each side that backs them, LIO's first, each from the deck of the side that played the card (owner, 21 Oct, R9 option B): on 3 or more, that side scores 1 but -1 Ops this turn; otherwise the uprising stalls: that side -1 Ops this turn only. If exactly one side backs them, the other scores 1 at turn end as the old order regroups, whatever the draws give (nested ifs).
-- **Playable:** `ask both "Back the protesters?" -> v; if yes v[lio] { draw player -> dLio; if dLio >= 3 { spend lio 1; mod lio -1 min 1 (turn) } else { mod lio -1 min 1 (turn) }; if yes v[sae] { draw player -> dSae; if dSae >= 3 { spend sae 1; mod sae -1 min 1 (turn) } else { mod sae -1 min 1 (turn) } } else { on turnEnd { spend sae 1 } } } else { if yes v[sae] { draw player -> dSae; if dSae >= 3 { spend sae 1; mod sae -1 min 1 (turn) } else { mod sae -1 min 1 (turn) }; on turnEnd { spend lio 1 } } }`
-- **History:** Protests that began in Sidi Bouzid, Tunisia in December 2010 spread across the Arab world; Tunisia's president fled on 14 January 2011, Egypt's resigned on 11 February 2011, and Libya's was killed in October 2011.
+- **Event:** A protest in a Tunisian town brings down four rulers.
+- **Design:** A guess. Backing the protesters leads both sides to Libya, where one can cancel the other. Backing the old order is a safe gain elsewhere.
+- **Playable:** `ask both "Back the protesters?" -> v; if yes v[lio] { influence lio +3 in libya } else { influence lio +3 in saudi-arabia }; if yes v[sae] { influence sae +3 in libya } else { influence sae +2 in syria }`
+- **Card text:** Both sides secretly choose whether to back the protesters. Yes: that side adds 3 influence in Libya. No, it backs the old order: LIO adds 3 influence in Saudi Arabia, and SAE adds 2 in Syria.
+- **The choice (both):** protesters +3; the old order about +2 each. If both back them, nobody gains control of Libya. So a side that needs Libya must guess whether the other will come. On about half the boards at least one side's best answer depends on the rival's; on the rest a side already strong in Libya backs them, or one that has lost it backs the old order.
+- **Points:** SAE 0.1 at most; the boards lean 0.5 to SAE.
+- **History:** Protests that began in Tunisia in December 2010 spread across the Arab world. The rulers of Tunisia, Egypt, Libya and Yemen lost power within about a year. Syria's protests were met with force and grew into a civil war.
 - **Theme:** populism, information · **Notion:** update `3fceb012942f816ca3d2cbd72a486695`
+- **Changed:** two draws and three delays are gone, and so is a text at the limit. Now it is a short guess on the map.
 
 ### e3-neu-002 · COVID-19 2020 · neutral · Ops 3
 
@@ -268,13 +283,17 @@ Shock. The other five do not draw.
 - **Theme:** climate · **Notion:** create
 - **Changed:** staying used to be worth almost nothing. Both answers now move the score.
 
-### e3-neu-004 · Migration Crises · neutral · Ops 1 · Hold
+### e3-neu-004 · Migration Crises 2015-19 · neutral · Ops 1
 
 - **Event:** A million people cross the Mediterranean in one year, and millions more leave Venezuela.
-- **Design:** LIO -1 Ops this turn under the strain; LIO 1 at turn end as the arrivals are absorbed. Reads the "proxy war" tag (Syrian Intervention, W3): if it is recorded, no LIO 1 at turn end, as the arrivals are not absorbed in time (owner, 21 Oct).
-- **Playable:** `mod lio -1 min 1 (turn); if has "proxy war" { } else { on turnEnd { spend lio 1 } }`
-- **History:** In 2015 just over one million refugees and migrants reached Europe by sea, more than 800,000 of them via Greece, and about half of them from Syria; at least 3,700 died or went missing at sea. By 2024 more than 7 million people had left Venezuela since its economic collapse began in 2014, most of them for other Latin American countries.
+- **Design:** Millions leave Venezuela, and Brazil takes some of them in. Europe opens its borders and is divided over it, or shuts them and leaves its south alone.
+- **Playable:** `influence sae -1 in venezuela; influence lio +1 in brazil; if has "proxy war" { influence sae +1 in greece }; ask lio "Open the borders?" -> v; if yes v { influence lio +1 in germany; spend sae 1 place only } else { influence sae +1 in italy; influence sae +1 in greece }`
+- **Card text:** SAE loses 1 influence in Venezuela, and LIO adds 1 in Brazil. If Proxy war is lasting, SAE adds 1 in Greece. LIO chooses whether to open the borders. Yes: LIO adds 1 in Germany, and SAE gets 1 point for placing influence. No: SAE adds 1 each in Italy and Greece.
+- **The choice (LIO):** open +0.15 (1, less 0.85); close -1.75, though 1 influence each in Italy and Greece takes neither at once. "Yes" wins when that 1 in Germany takes or holds the country. "No" wins when 1 point would take a country for SAE. Boards: yes 0 to 64%, no 27 to 36%.
+- **Points:** even (1.1 for LIO, less 0.8 and a little for the tag).
+- **History:** In 2015 just over a million refugees and migrants reached Europe by sea, about half of them from Syria, and more than 3,700 died or went missing on the way. By 2019 more than 4 million people had left Venezuela, most of them for other Latin American countries.
 - **Theme:** migration · **Notion:** update `3fceb012942f815a99d4d82893c377f3` (side changed from SAE to neutral; renamed from "Migration Crisis 2015" and Venezuela added by the owner, Owner question 21)
+- **Changed:** acts on Venezuela, Brazil and Europe, and LIO has a choice. Syrian Intervention still makes it harder.
 
 ### e3-neu-005 · Populist Wave · neutral · Ops 2 · Split (SAE)
 
@@ -378,6 +397,6 @@ of each file is written from the JSON.
   are now six; Revolution of Dignity and Fall of the Caliphate join it as Ops 2 cards, built with tests like the rest.
   The overhaul also makes Maastricht Treaty once-only, and Desert Storm Coalition stays once-only at Ops 3 (owner,
   24 Dec 2026).
-- **Turn-end spends under a "count more" bonus:** Arab Spring and the two neutral Ops swings follow question 35: a
-  turn-end spend may happen while a "+1" for that side is still in force. Only Arab Spring has both a turn-end spend
-  and a side modifier on different sides, so no spend of 1 is raised to 2 by this card's own modifiers.
+- **Turn-end spends under a "count more" bonus:** the neutral Ops swings follow question 35: a turn-end spend may
+  happen while a "+1" for that side is still in force. (Arab Spring had a turn-end spend too until the card overhaul,
+  #1106.)

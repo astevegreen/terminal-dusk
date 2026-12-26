@@ -143,8 +143,8 @@ test("a card that asks both sides shows its own label under Yes and No, not a ba
   await openCardsPage(page);
   await show(page, { ask: "yesNo", asking: "e3-neu-001", hand: [] });
   await expect(decision(page).locator(".answer-line")).toHaveCount(2);
-  await expect(decision(page).getByRole("button", { name: /^Yes.*Draw from the Contingency deck/ })).toBeVisible();
-  await expect(decision(page).getByRole("button", { name: /^No.*placing influence/ })).toBeVisible();
+  await expect(decision(page).getByRole("button", { name: /^Yes.*backs the protesters/ })).toBeVisible();
+  await expect(decision(page).getByRole("button", { name: /^No.*backs the old order/ })).toBeVisible();
   await shoot(page, testInfo, "labelled");
 });
 

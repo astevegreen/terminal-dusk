@@ -5,7 +5,6 @@ import { describe, expect, it } from "vitest";
 import { answerLines, worthNow } from "./answerLines.ts";
 
 const SIDES: readonly Side[] = ["lio", "sae"];
-const FEWER = "each of its spends is worth 1 less for the rest of the turn (never below 1)";
 /** Rwandan Genocide's Yes, for `side` (#1106): the influence it adds, and what helping costs, more for LIO. */
 const HELPS = (side: string): string =>
   `${side} adds 1 influence in Rwanda, then each of its spends is worth 1 less this turn (never below 1). If Intervention fatigue is lasting and LIO says yes, LIO's are worth 2 less instead.`;
@@ -99,14 +98,14 @@ const ROWS: readonly (readonly [string, Side, string, string])[] = [
   [
     "e3-neu-001",
     "lio",
-    `Draw from the Contingency deck: on 3 or more, LIO spends 1 point on actions; either way ${FEWER}.`,
-    "If SAE says yes, LIO spends 1 point placing influence at the end of the turn. If not, nothing happens.",
+    "LIO backs the protesters and adds 3 influence in Libya.",
+    "LIO backs the old order and adds 3 influence in Saudi Arabia.",
   ],
   [
     "e3-neu-001",
     "sae",
-    `Draw from the Contingency deck: on 3 or more, SAE spends 1 point on actions; either way ${FEWER}.`,
-    "If LIO says yes, SAE spends 1 point placing influence at the end of the turn. If not, nothing happens.",
+    "SAE backs the protesters and adds 3 influence in Libya.",
+    "SAE backs the old order and adds 2 influence in Syria.",
   ],
   ["e3-neu-002", "lio", ...VACCINES("LIO", "SAE")],
   ["e3-neu-002", "sae", ...VACCINES("SAE", "LIO")],
@@ -250,7 +249,10 @@ describe("answerLines: the nine cards that had a bare Yes and No", () => {
     const both =
       "SAE's hand is shown to LIO (you), then at the end of this turn, LIO (you) spends 1 point placing influence, then SAE (your rival) spends 1 point placing influence.";
     expect(worthNow(both, "lio", { modifiers: [more], together: false })).toBe(both);
-    expect(under("e3-neu-001", "lio").no).not.toContain("worth");
+    // Arab Spring's old No, with the turn's end named after the spend; the card now acts at once (#1106).
+    const after =
+      "If SAE (your rival) says yes, LIO (you) spends 1 point placing influence at the end of the turn. If not, nothing happens.";
+    expect(worthNow(after, "lio", { modifiers: [more], together: false })).toBe(after);
     // The spend at once before it still says its worth.
     expect(under("e2-lio-004", "lio").yes).toBe(
       "Raise Escalation by 1 if LIO played this card, then LIO spends 3 points (worth 4 now) on one action, then at the end of this turn, SAE spends 1 point placing influence.",

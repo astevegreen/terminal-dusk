@@ -4,48 +4,32 @@
   "ops": 1,
   "affiliation": "neutral",
   "effect": [
-    {
-      "op": "modifier",
-      "mod": {
-        "hook": "opsValue",
-        "side": "lio",
-        "add": -1,
-        "min": 1
-      },
-      "duration": {
-        "kind": "turnEnd"
-      }
-    },
+    { "op": "removeInfluence", "side": "sae", "country": "venezuela", "amount": 1 },
+    { "op": "addInfluence", "side": "lio", "country": "brazil", "amount": 1 },
     {
       "op": "if",
-      "cond": {
-        "op": "has",
-        "marker": "proxy war"
-      },
-      "then": [],
+      "cond": { "op": "has", "marker": "proxy war" },
+      "then": [{ "op": "addInfluence", "side": "sae", "country": "greece", "amount": 1 }]
+    },
+    { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
+    {
+      "op": "if",
+      "cond": { "op": "yes", "var": "v" },
+      "then": [
+        { "op": "addInfluence", "side": "lio", "country": "germany", "amount": 1 },
+        { "op": "spendPoints", "side": "sae", "amount": 1, "placeOnly": true }
+      ],
       "else": [
-        {
-          "op": "trigger",
-          "hook": "turnEnd",
-          "do": [
-            {
-              "op": "spendPoints",
-              "side": "lio",
-              "amount": 1
-            }
-          ],
-          "duration": {
-            "kind": "turnEnd"
-          }
-        }
+        { "op": "addInfluence", "side": "sae", "country": "italy", "amount": 1 },
+        { "op": "addInfluence", "side": "sae", "country": "greece", "amount": 1 }
       ]
     }
   ],
   "text": {
-    "name": "Migration Crises",
-    "rules": "For the rest of this turn, each spend by LIO is worth 1 less (never below 1). If Proxy war is lasting, LIO spends nothing at the end of this turn; otherwise, at the end of this turn, LIO spends 1 point placing influence.",
-    "playerText": "LIO gets 1 point fewer each time it spends points this turn (never below 1). Unless Proxy war is lasting, LIO gets 1 point for placing influence at the end of the turn.",
-    "history": "In 2015 just over one million refugees and migrants reached Europe by sea, more than 800,000 of them via Greece, and about half of them from Syria; at least 3,700 died or went missing at sea. By 2024 more than 7 million people had left Venezuela since its economic collapse began in 2014, most of them for other Latin American countries.",
+    "name": "Migration Crises 2015-19",
+    "rules": "Remove 1 SAE influence from Venezuela. Add 1 LIO influence in Brazil. If Proxy war is lasting, add 1 SAE influence in Greece. LIO chooses: Open the borders? If yes, add 1 LIO influence in Germany, then SAE spends 1 point placing influence; if no, add 1 SAE influence in Italy and add 1 SAE influence in Greece.",
+    "playerText": "SAE loses 1 influence in Venezuela, and LIO adds 1 in Brazil. If Proxy war is lasting, SAE adds 1 in Greece. LIO chooses whether to open the borders. Yes: LIO adds 1 in Germany, and SAE gets 1 point for placing influence. No: SAE adds 1 each in Italy and Greece.",
+    "history": "In 2015 just over a million refugees and migrants reached Europe by sea, about half of them from Syria, and more than 3,700 died or went missing on the way. By 2019 more than 4 million people had left Venezuela, most of them for other Latin American countries.",
     "art": "art/e3-neu-004"
   }
 }

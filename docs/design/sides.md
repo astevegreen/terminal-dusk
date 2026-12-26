@@ -21,7 +21,7 @@ of truth; edit it here. The special abilities were decided on 2026-11-21 (owner,
     played (for example the SAE draw that settles SAE's choice in e2-lio-011, or an SAE card's draw that LIO's play
     sends to the World deck), and never in the event of a card SAE played, even on a draw from LIO's own deck.
     Nor does it work on a draw from LIO's own deck made for SAE, settling SAE's result or choice in a neutral card
-    LIO played (e2-neu-005, e3-neu-001, e3-neu-005). When
+    LIO played (e2-neu-005, e3-neu-005). When
     an event makes both sides draw, only LIO's own draw can redraw (owner, 26 Nov 2026, in chat: "LIO's own draw
     only"; "No redraw", three times). Draws outside card events (interventions, realignments, the tech race)
     are unchanged: LIO's own deck only. It does not apply to a crisis draw (where a 1 is LIO's best

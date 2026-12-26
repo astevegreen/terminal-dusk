@@ -4,45 +4,21 @@
   "ops": 3,
   "affiliation": "sae",
   "effect": [
-    {
-      "op": "marker",
-      "label": "proxy war",
-      "lasting": true
-    },
+    { "op": "marker", "label": "proxy war", "lasting": true },
+    { "op": "addInfluence", "side": "sae", "country": "syria", "amount": 3 },
     {
       "op": "spendPoints",
       "side": "sae",
-      "amount": 2
-    },
-    {
-      "op": "if",
-      "cond": {
-        "op": "playedBy",
-        "side": "sae"
-      },
-      "then": [
-        {
-          "op": "trigger",
-          "hook": "turnEnd",
-          "do": [
-            {
-              "op": "spendPoints",
-              "side": "sae",
-              "amount": 1
-            }
-          ],
-          "duration": {
-            "kind": "turnEnd"
-          }
-        }
-      ]
+      "amount": 1,
+      "in": { "regions": ["middle-east-north-africa"] },
+      "placeOnly": true
     }
   ],
   "text": {
-    "name": "Syrian Intervention",
-    "rules": "Lasting: Proxy war. SAE spends 2 points on one action. If SAE played this card, at the end of this turn, SAE spends 1 point placing influence.",
-    "playerText": "SAE gets 2 points to use on one action. When SAE plays this: at the end of the turn, SAE gets 1 point for placing influence. Lasting: Proxy war.",
-    "history": "Russia began air strikes in Syria on 30 September 2015 in support of the Assad government, its first major military operation outside the former Soviet Union since the Cold War.",
+    "name": "Syrian Intervention 2015",
+    "rules": "Lasting: Proxy war. Add 3 SAE influence in Syria. SAE spends 1 point placing influence in Middle East and North Africa.",
+    "playerText": "SAE adds 3 influence in Syria and gets 1 point for placing influence in the Middle East and North Africa. Lasting: Proxy war.",
+    "history": "Russia began air strikes in Syria on 30 September 2015 in support of its government. It was Russia's first large military operation outside the former Soviet Union since the Cold War.",
     "art": "art/e3-sae-008"
   }
 }
